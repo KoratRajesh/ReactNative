@@ -128,6 +128,7 @@ const Tile = ({ name, posterUrl, onPress }: TileProps) => {
       <IconButton
         icon={<PlusIcon color={colors.common.white} size={dimensions[3]} />}
         size="sm"
+        onPress={onPress}
       />
     </Pressable>
   );

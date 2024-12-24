@@ -5,7 +5,6 @@ import {
   CrossIcon,
   TopNavIconButton,
   ScreenFrame,
-  Toast,
   OutlinedText,
 } from '@components';
 import {
@@ -15,7 +14,7 @@ import {
   VibeSeedsSection,
 } from './components';
 
-import { ToastProvider, useQueryClient } from '@providers';
+import { useQueryClient } from '@providers';
 import { dimensions } from '@foundation';
 
 import styles from './styles';
@@ -133,45 +132,43 @@ const MemeVibeScreen = ({ navigation, route }: Props) => {
   }, [navigation, saveSeedQueryData]);
 
   return (
-    <ToastProvider toastComponent={Toast}>
-      <ScreenFrame screenName="Memevibe screen">
-        <View style={[styles.wrapper, wrapperStyle]}>
-          <View style={styles.headerRow}>
-            <View style={styles.title}>
-              <TopNavIconButton
-                icon={<CrossIcon size={dimensions[5]} />}
-                size="md"
-                onPress={navigateToPreviousScreen}
-              />
-              <OutlinedText variant="h2-pro">Meme vibe</OutlinedText>
-            </View>
+    <ScreenFrame screenName="Memevibe screen">
+      <View style={[styles.wrapper, wrapperStyle]}>
+        <View style={styles.headerRow}>
+          <View style={styles.title}>
+            <TopNavIconButton
+              icon={<CrossIcon size={dimensions[5]} />}
+              size="md"
+              onPress={navigateToPreviousScreen}
+            />
+            <OutlinedText variant="h2-pro">Meme vibe</OutlinedText>
           </View>
-
-          <ScrollView
-            ref={scrollRef}
-            contentContainerStyle={[styles.list, listStyle]}
-            showsVerticalScrollIndicator={false}
-          >
-            <VibeSeedsSection
-              ref={vibeSeedsSectionRef}
-              setIsPreferenceChanged={setIsPreferenceChanged}
-            />
-            <SpecificSeedsSection
-              ref={specificSeedsSectionRef}
-              setIsPreferenceChanged={setIsPreferenceChanged}
-            />
-            <LanguageSeedsSection
-              ref={languageSeedsSectionRef}
-              setIsPreferenceChanged={setIsPreferenceChanged}
-            />
-            <CategorySeedsSection
-              ref={categorySeedsSectionRef}
-              setIsPreferenceChanged={setIsPreferenceChanged}
-            />
-          </ScrollView>
         </View>
-      </ScreenFrame>
-    </ToastProvider>
+
+        <ScrollView
+          ref={scrollRef}
+          contentContainerStyle={[styles.list, listStyle]}
+          showsVerticalScrollIndicator={false}
+        >
+          <VibeSeedsSection
+            ref={vibeSeedsSectionRef}
+            setIsPreferenceChanged={setIsPreferenceChanged}
+          />
+          <SpecificSeedsSection
+            ref={specificSeedsSectionRef}
+            setIsPreferenceChanged={setIsPreferenceChanged}
+          />
+          <LanguageSeedsSection
+            ref={languageSeedsSectionRef}
+            setIsPreferenceChanged={setIsPreferenceChanged}
+          />
+          <CategorySeedsSection
+            ref={categorySeedsSectionRef}
+            setIsPreferenceChanged={setIsPreferenceChanged}
+          />
+        </ScrollView>
+      </View>
+    </ScreenFrame>
   );
 };
 

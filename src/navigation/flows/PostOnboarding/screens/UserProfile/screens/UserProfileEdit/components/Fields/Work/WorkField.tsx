@@ -17,7 +17,7 @@ import TextArea from '../../TextArea';
 import { colors } from '@foundation';
 import styles from './styles';
 import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
-import { useToast } from '@providers';
+import Toast from 'react-native-toast-message';
 
 const WorkField = forwardRef<FieldRef>((props, ref) => {
   const { data: workplace = '' } = useUserDetailsQuery({
@@ -27,12 +27,11 @@ const WorkField = forwardRef<FieldRef>((props, ref) => {
 
   const hasData = workplace.length > 0;
 
-  const showToast = useToast();
   const { mutateAsync, isLoading } = useUserDetailsMutation({
     onError: () => {
-      showToast({
-        label: 'Failed to save work. Please try again later.',
-        type: 'warning',
+      Toast.show({
+        text1: 'Failed to save work. Please try again later.',
+        type: 'warningToast',
       });
     },
   });

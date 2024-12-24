@@ -4,6 +4,7 @@ import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import type { Props } from './types';
 import Toast from 'react-native-toast-message';
 import { ProfessionWrapper } from '@navigation/flows/Common';
+import { capitalizeFirstLetter } from '@utils';
 
 const ProfessionScreen = ({ navigation }: Props) => {
   const { isLoading, mutateAsync, isPaused } = useUserDetailsMutation();
@@ -52,7 +53,7 @@ const ProfessionScreen = ({ navigation }: Props) => {
   useEffect(() => {
     if (userData?.occupationalStatus) {
       setSelectedProfession(
-        userData?.occupationalStatus.capitalizeFirstLetter()
+        capitalizeFirstLetter(userData?.occupationalStatus)
       );
       if (userData?.occupationalStatus === 'studying') {
         setName((prev) => ({

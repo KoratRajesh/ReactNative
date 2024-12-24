@@ -10,7 +10,6 @@ import {
 } from '@components';
 import BottomSheetContent from './BottomSheetContent';
 
-import { useToast } from '@providers';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
@@ -19,6 +18,7 @@ import type { FieldRef } from '../types';
 import { BasicDetailsTile } from '../../BasicDetailsTile';
 
 import { Props } from './types';
+import Toast from 'react-native-toast-message';
 
 const SchoolField = forwardRef<FieldRef, Props>(({ isUnderAge }, ref) => {
   const { data: school = '' } = useUserDetailsQuery({
@@ -28,12 +28,11 @@ const SchoolField = forwardRef<FieldRef, Props>(({ isUnderAge }, ref) => {
 
   const hasData = school.length > 0;
 
-  const showToast = useToast();
   const { mutateAsync, isLoading } = useUserDetailsMutation({
     onError: () => {
-      showToast({
-        label: 'Failed to save school. Please try again later.',
-        type: 'warning',
+      Toast.show({
+        text1: 'Failed to save school. Please try again later.',
+        type: 'warningToast',
       });
     },
   });

@@ -119,7 +119,7 @@ import {
   QueryKeyGenerator,
   checkInstalledApps,
 } from '@utils';
-import { ToastProvider, useQueryClient } from '@providers';
+import { useQueryClient } from '@providers';
 import {
   endConnection,
   finishTransaction,
@@ -844,24 +844,30 @@ const PostOnboardingFlow = () => {
     return !hideSYSuccessToast.includes(lastRouteName);
   }, []);
 
+  const disableSYIntervention = useCallback(() => {
+    client.setQueryData(QueryKeyGenerator.InitData(), (data: InitData) => {
+      if (!data) {
+        return;
+      }
+      return {
+        ...data,
+        userAppConfig: {
+          ...data.userAppConfig,
+          showSchmoozedYouIntervention: false,
+        },
+      };
+    });
+  }, [client]);
+
   const checkForSchmoozedYouMatches = useCallback(
     (firstTime?: boolean) => {
-      if (schmoozedYouMatchList) {
-        if (!navigationCheckedforSchmoozedYou.current) {
-          navigationCheckedforSchmoozedYou.current = true;
-          if (schmoozedYouMatchList.length > 0) {
-            if (firstTime) {
-              if ((config?.activityDateSet.length ?? 0) <= 2) {
-                Toast.hide();
-                navigation.navigate('Home', {
-                  screen: 'SchmoozedYou',
-                });
-                AnalyticsManager.logEvent({
-                  eventType: EventEnum.SchmoozedYouAutoOpen,
-                  eventName: 'appeared',
-                });
-              }
-            } else {
+      if (!schmoozedYouMatchList?.length) return;
+
+      if (!navigationCheckedforSchmoozedYou.current) {
+        navigationCheckedforSchmoozedYou.current = true;
+        if (schmoozedYouMatchList.length > 0) {
+          if (firstTime) {
+            if ((config?.activityDateSet.length ?? 0) <= 2) {
               Toast.hide();
               navigation.navigate('Home', {
                 screen: 'SchmoozedYou',
@@ -871,126 +877,93 @@ const PostOnboardingFlow = () => {
                 eventName: 'appeared',
               });
             }
-          }
-        } else if (schmoozedYouMatchList.length > 0) {
-          if (
-            config &&
-            !config.schmoozedYouIntroductionShown &&
-            config.showSchmoozedYouIntervention
-          ) {
-            if (navigation.getState()) {
-              const routes = navigation.getState().routes;
-              if (
-                routes[routes.length - 1].name === 'Home' &&
-                routes[routes.length - 1].state?.index != 1
-              ) {
-                client.setQueryData(
-                  QueryKeyGenerator.InitData(),
-                  (data: InitData) => {
-                    if (!data) {
-                      return;
-                    }
-                    return {
-                      ...data,
-                      userAppConfig: {
-                        ...data.userAppConfig,
-                        showSchmoozedYouIntervention: false,
-                      },
-                    };
-                  }
-                );
-                // AnalyticsManager.logEvent({
-                //   eventType: EventEnum.SchmoozedYouTooltip,
-                //   eventName: 'appeared',
-                // });
-                const routes = navigation.getState()
-                  ? navigation.getState().routes
-                  : [];
-                const route = routes[routes.length - 1];
-                if (!notShowAnyModal.includes(route.name)) {
-                  setShowSchmoozedYouIntroduction(true);
-                  initMutate({
-                    schmoozedYouIntroductionShown: true,
-                  });
-                  return;
-                }
-              }
-            }
-            return;
-          } else if (
-            config &&
-            pendingMatchList &&
-            schmoozedYouToastCountRef.current < 2 &&
-            pendingMatchList.length == 0 &&
-            showMatchToastRef.current
-          ) {
-            showMatchToastRef.current = false;
-
-            client.setQueryData(
-              QueryKeyGenerator.InitData(),
-              (data: InitData) => {
-                if (!data) {
-                  return;
-                }
-                return {
-                  ...data,
-                  userAppConfig: {
-                    ...data.userAppConfig,
-                    showSchmoozedYouIntervention: false,
-                  },
-                };
-              }
-            );
-            const routes = navigation.getState()
-              ? navigation.getState().routes
-              : [];
-            if (!routes || routes.length == 0) return;
-            schmoozedYouToastCountRef.current += 1;
-            const route = routes[routes.length - 1];
-            if (
-              !(route.name === 'Home' && route.state?.index == 1) &&
-              !hideSYSuccessToast.includes(route.name)
-            ) {
-              Toast.show({
-                props: {
-                  profilePicUrl:
-                    schmoozedYouMatchList[0].otherUserProfile.userMedia[0]
-                      .photoUrl,
-                  name: schmoozedYouMatchList[0].otherUserProfile.firstName,
-                  onPressView: () => {
-                    onPressToastViewProfile();
-                  },
-                },
-                type: 'schmoozedYouToast',
-                autoHide: false,
-                topOffset: 60,
-              });
-            }
-
-            return;
           } else {
-            client.setQueryData(
-              QueryKeyGenerator.InitData(),
-              (data: InitData) => {
-                if (!data) {
-                  return;
-                }
-                return {
-                  ...data,
-                  userAppConfig: {
-                    ...data.userAppConfig,
-                    showSchmoozedYouIntervention: false,
-                  },
-                };
-              }
-            );
+            Toast.hide();
+            navigation.navigate('Home', {
+              screen: 'SchmoozedYou',
+            });
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.SchmoozedYouAutoOpen,
+              eventName: 'appeared',
+            });
           }
+        }
+      } else if (schmoozedYouMatchList.length > 0) {
+        if (
+          !config?.schmoozedYouIntroductionShown &&
+          config?.showSchmoozedYouIntervention
+        ) {
+          if (navigation.getState()) {
+            const routes = navigation.getState().routes;
+            if (
+              routes[routes.length - 1].name === 'Home' &&
+              routes[routes.length - 1].state?.index != 1
+            ) {
+              disableSYIntervention();
+              // AnalyticsManager.logEvent({
+              //   eventType: EventEnum.SchmoozedYouTooltip,
+              //   eventName: 'appeared',
+              // });
+              const routes = navigation.getState()
+                ? navigation.getState().routes
+                : [];
+              const route = routes[routes.length - 1];
+              if (!notShowAnyModal.includes(route.name)) {
+                setShowSchmoozedYouIntroduction(true);
+                initMutate({
+                  schmoozedYouIntroductionShown: true,
+                });
+                return;
+              }
+            }
+          }
+          return;
+        } else if (
+          pendingMatchList &&
+          schmoozedYouToastCountRef.current < 2 &&
+          pendingMatchList.length == 0 &&
+          showMatchToastRef.current
+        ) {
+          showMatchToastRef.current = false;
+
+          disableSYIntervention();
+          const routes = navigation.getState()
+            ? navigation.getState().routes
+            : [];
+          if (!routes || routes.length == 0) return;
+          schmoozedYouToastCountRef.current += 1;
+          const route = routes[routes.length - 1];
+          if (
+            !(route.name === 'Home' && route.state?.index == 1) &&
+            !hideSYSuccessToast.includes(route.name)
+          ) {
+            Toast.show({
+              props: {
+                profilePicUrl:
+                  schmoozedYouMatchList[0].otherUserProfile.userMedia[0]
+                    .photoUrl,
+                name: schmoozedYouMatchList[0].otherUserProfile.firstName,
+                onPressView: () => {
+                  onPressToastViewProfile();
+                },
+              },
+              type: 'schmoozedYouToast',
+              autoHide: false,
+              topOffset: 60,
+            });
+          }
+
+          return;
+        } else {
+          disableSYIntervention();
         }
       }
     },
     [
-      client,
-      config,
+      config?.activityDateSet.length,
+      config?.schmoozedYouIntroductionShown,
+      config?.showSchmoozedYouIntervention,
+      disableSYIntervention,
       initMutate,
       navigation,
       onPressToastViewProfile,
@@ -2319,175 +2292,173 @@ const PostOnboardingFlow = () => {
 
   return (
     <BottomSheetProvider>
-      <ToastProvider toastComponent={Toast}>
-        <PostOnboardingFlowStack.Navigator
-          initialRouteName={'Home'}
-          screenOptions={navigatorOptions}
-        >
-          <PostOnboardingFlowStack.Screen
-            component={AllChatsScreen}
-            name="AllChats"
-          />
-          <PostOnboardingFlowStack.Screen
-            component={ArchivedChatsScreen}
-            name="ArchivedChats"
-          />
-          <PostOnboardingFlowStack.Screen
-            component={ChatMessagesScreen}
-            name="ChatMessages"
-          />
-          <PostOnboardingFlowStack.Screen
-            component={EditWatchlistPreferencesScreen}
-            name="EditWatchlistPreferences"
-          />
+      <PostOnboardingFlowStack.Navigator
+        initialRouteName={'Home'}
+        screenOptions={navigatorOptions}
+      >
+        <PostOnboardingFlowStack.Screen
+          component={AllChatsScreen}
+          name="AllChats"
+        />
+        <PostOnboardingFlowStack.Screen
+          component={ArchivedChatsScreen}
+          name="ArchivedChats"
+        />
+        <PostOnboardingFlowStack.Screen
+          component={ChatMessagesScreen}
+          name="ChatMessages"
+        />
+        <PostOnboardingFlowStack.Screen
+          component={EditWatchlistPreferencesScreen}
+          name="EditWatchlistPreferences"
+        />
 
-          <PostOnboardingFlowStack.Screen component={FAQScreen} name="FAQ" />
+        <PostOnboardingFlowStack.Screen component={FAQScreen} name="FAQ" />
 
-          <PostOnboardingFlowStack.Screen
-            component={EditArtistPreferencesScreen}
-            name="EditArtistPreferences"
-          />
-          <PostOnboardingFlowStack.Screen component={HomeScreen} name="Home" />
-          <PostOnboardingFlowStack.Screen
-            component={DiscountModalScreen}
-            name="PremiumDiscount"
-            options={{ presentation: 'transparentModal', animation: 'fade' }}
-          />
-          <PostOnboardingFlowStack.Screen
-            component={Monetization}
-            name="Monetization"
-            options={{ animation: 'slide_from_bottom' }}
-          />
-          <PostOnboardingFlowStack.Screen
-            component={MatchProfileScreen}
-            name="MatchProfile"
-          />
-          <PostOnboardingFlowStack.Screen
-            component={RelateScreen}
-            name="RelateMeme"
-            options={{
-              animation: 'slide_from_bottom',
-              animationDuration: 300,
-              // presentation: 'transparentModal',
-            }}
-          />
-          <PostOnboardingFlowStack.Screen
-            component={ChatMatchGuideScreen}
-            name="ChatMatchGuide"
-          />
-          <PostOnboardingFlowStack.Screen
-            component={MatchFUEScreen}
-            name="MatchFUE"
-          />
+        <PostOnboardingFlowStack.Screen
+          component={EditArtistPreferencesScreen}
+          name="EditArtistPreferences"
+        />
+        <PostOnboardingFlowStack.Screen component={HomeScreen} name="Home" />
+        <PostOnboardingFlowStack.Screen
+          component={DiscountModalScreen}
+          name="PremiumDiscount"
+          options={{ presentation: 'transparentModal', animation: 'fade' }}
+        />
+        <PostOnboardingFlowStack.Screen
+          component={Monetization}
+          name="Monetization"
+          options={{ animation: 'slide_from_bottom' }}
+        />
+        <PostOnboardingFlowStack.Screen
+          component={MatchProfileScreen}
+          name="MatchProfile"
+        />
+        <PostOnboardingFlowStack.Screen
+          component={RelateScreen}
+          name="RelateMeme"
+          options={{
+            animation: 'slide_from_bottom',
+            animationDuration: 300,
+            // presentation: 'transparentModal',
+          }}
+        />
+        <PostOnboardingFlowStack.Screen
+          component={ChatMatchGuideScreen}
+          name="ChatMatchGuide"
+        />
+        <PostOnboardingFlowStack.Screen
+          component={MatchFUEScreen}
+          name="MatchFUE"
+        />
 
-          <PostOnboardingFlowStack.Screen
-            component={CustomerSupportScreen}
-            name="CustomerSupport"
-          />
+        <PostOnboardingFlowStack.Screen
+          component={CustomerSupportScreen}
+          name="CustomerSupport"
+        />
 
-          <PostOnboardingFlowStack.Screen
-            component={SuggestionScreen}
-            name="MatchSuggestion"
-            options={{
-              animation: 'slide_from_bottom',
-              // presentation: 'fullScreenModal',
-              animationDuration: 300,
-              gestureEnabled: false,
-            }}
-          />
-          <PostOnboardingFlowStack.Screen
-            component={MemePreferencesScreen}
-            name="MemePreferences"
-            options={{
-              animation: 'slide_from_bottom',
-              animationDuration: 300,
-              gestureEnabled: Platform.OS == 'android',
-            }}
-          />
-          <PostOnboardingFlowStack.Screen
-            component={MyMemesPreviewScreen}
-            name="MyMemesPreview"
-          />
-          <PostOnboardingFlowStack.Screen
-            component={SettingsScreen}
-            name="Settings"
-          />
-          <PostOnboardingFlowStack.Screen
-            component={PersonalSettingsScreen}
-            name="PersonalSettings"
-          />
-          <PostOnboardingFlowStack.Screen
-            component={UserProfileScreen}
-            name="UserProfile"
-          />
-          <PostOnboardingFlowStack.Screen
-            component={ComplimentScreen}
-            name="Compliment"
-            options={{
-              animation: 'slide_from_bottom',
-              animationDuration: 300,
-              gestureEnabled: false,
-            }}
-          />
-          <PostOnboardingFlowStack.Screen
-            component={CameraCaptureScreen}
-            name="CameraCapture"
-          />
-          <PostOnboardingFlowStack.Screen
-            component={SchmoozeGuideScreen}
-            name="SchmoozeGuide"
-          />
-          <PostOnboardingFlowStack.Screen
-            component={OtherTGLocationsScreen}
-            name="OtherTGLocations"
-          />
-          <PostOnboardingFlowStack.Screen
-            component={ProfileVerificationScreen}
-            name="ProfileVerification"
-            options={{
-              animation: 'slide_from_bottom',
-            }}
-          />
-          <PostOnboardingFlowStack.Screen
-            component={SharedScreen}
-            name="Shared"
-            options={{
-              animation: 'fade_from_bottom',
-              gestureDirection: 'vertical',
-              presentation: 'card',
-            }}
-          />
-          <PostOnboardingFlowStack.Screen
-            component={MediaPicker}
-            name="MediaPicker"
-          />
-          <PostOnboardingFlowStack.Screen
-            component={AlbumPickerScreen}
-            name="AlbumPicker"
-          />
-          <PostOnboardingFlowStack.Screen
-            component={UGCScreen}
-            name="UGC"
-            options={{ gestureEnabled: false }}
-          />
-          <PostOnboardingFlowStack.Screen
-            component={DeleteScreen}
-            name="Delete"
-          />
-          <PostOnboardingFlowStack.Screen
-            component={UnderageScreen}
-            name="Underage"
-          />
-          <PostOnboardingFlowStack.Screen
-            component={InviteYourCrush}
-            name="InviteYourCrush"
-          />
-          <PostOnboardingFlowStack.Screen
-            component={NotificationCenter}
-            name="NotificationCenter"
-          />
-        </PostOnboardingFlowStack.Navigator>
-      </ToastProvider>
+        <PostOnboardingFlowStack.Screen
+          component={SuggestionScreen}
+          name="MatchSuggestion"
+          options={{
+            animation: 'slide_from_bottom',
+            // presentation: 'fullScreenModal',
+            animationDuration: 300,
+            gestureEnabled: false,
+          }}
+        />
+        <PostOnboardingFlowStack.Screen
+          component={MemePreferencesScreen}
+          name="MemePreferences"
+          options={{
+            animation: 'slide_from_bottom',
+            animationDuration: 300,
+            gestureEnabled: Platform.OS == 'android',
+          }}
+        />
+        <PostOnboardingFlowStack.Screen
+          component={MyMemesPreviewScreen}
+          name="MyMemesPreview"
+        />
+        <PostOnboardingFlowStack.Screen
+          component={SettingsScreen}
+          name="Settings"
+        />
+        <PostOnboardingFlowStack.Screen
+          component={PersonalSettingsScreen}
+          name="PersonalSettings"
+        />
+        <PostOnboardingFlowStack.Screen
+          component={UserProfileScreen}
+          name="UserProfile"
+        />
+        <PostOnboardingFlowStack.Screen
+          component={ComplimentScreen}
+          name="Compliment"
+          options={{
+            animation: 'slide_from_bottom',
+            animationDuration: 300,
+            gestureEnabled: false,
+          }}
+        />
+        <PostOnboardingFlowStack.Screen
+          component={CameraCaptureScreen}
+          name="CameraCapture"
+        />
+        <PostOnboardingFlowStack.Screen
+          component={SchmoozeGuideScreen}
+          name="SchmoozeGuide"
+        />
+        <PostOnboardingFlowStack.Screen
+          component={OtherTGLocationsScreen}
+          name="OtherTGLocations"
+        />
+        <PostOnboardingFlowStack.Screen
+          component={ProfileVerificationScreen}
+          name="ProfileVerification"
+          options={{
+            animation: 'slide_from_bottom',
+          }}
+        />
+        <PostOnboardingFlowStack.Screen
+          component={SharedScreen}
+          name="Shared"
+          options={{
+            animation: 'fade_from_bottom',
+            gestureDirection: 'vertical',
+            presentation: 'card',
+          }}
+        />
+        <PostOnboardingFlowStack.Screen
+          component={MediaPicker}
+          name="MediaPicker"
+        />
+        <PostOnboardingFlowStack.Screen
+          component={AlbumPickerScreen}
+          name="AlbumPicker"
+        />
+        <PostOnboardingFlowStack.Screen
+          component={UGCScreen}
+          name="UGC"
+          options={{ gestureEnabled: false }}
+        />
+        <PostOnboardingFlowStack.Screen
+          component={DeleteScreen}
+          name="Delete"
+        />
+        <PostOnboardingFlowStack.Screen
+          component={UnderageScreen}
+          name="Underage"
+        />
+        <PostOnboardingFlowStack.Screen
+          component={InviteYourCrush}
+          name="InviteYourCrush"
+        />
+        <PostOnboardingFlowStack.Screen
+          component={NotificationCenter}
+          name="NotificationCenter"
+        />
+      </PostOnboardingFlowStack.Navigator>
 
       <Modal
         transparent

@@ -5,3 +5,7 @@ export interface ItemRowProps {
   onClick: (item: InitWatchlist) => void;
   selectedItems: Set<number | string>;
 }
+
+export type PlusButtonProps = {
+  onClickItem: () => void;
+};

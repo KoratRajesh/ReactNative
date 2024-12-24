@@ -9,7 +9,6 @@ import {
   OutlinedText,
   ScreenFrame,
   StyledText,
-  Toast,
   TopNavIconButton,
 } from '@components';
 import {
@@ -18,7 +17,7 @@ import {
   VerificationResultModal,
   ViewProfileSheet,
 } from './components';
-import { ToastProvider, queryClient, useQueryClient } from '@providers';
+import { queryClient, useQueryClient } from '@providers';
 import { colors, dimensions, newColors } from '@foundation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFetchInitData, useUserDetailsQuery } from '@hooks';
@@ -252,175 +251,167 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
 
   // TODO: Move provider at the root entry point where all providers are defined.
   return (
-    <ToastProvider toastComponent={Toast}>
-      <BottomSheetProvider>
-        <ScreenFrame screenName="Edit profile screen">
-          <View style={[styles.wrapper, wrapperStyle]}>
-            <View style={styles.headerWrapper}>
-              <View style={styles.titleWrapper}>
-                <TopNavIconButton
-                  size="md"
-                  icon={
-                    <CrossIcon
-                      color={colors.primary.yaleBlue}
-                      size={dimensions[4.5]}
-                    />
-                  }
-                  onPress={navigateToPreviousScreen}
-                />
-                <OutlinedText variant="h2-pro">Edit Profile</OutlinedText>
-              </View>
+    <BottomSheetProvider>
+      <ScreenFrame screenName="Edit profile screen">
+        <View style={[styles.wrapper, wrapperStyle]}>
+          <View style={styles.headerWrapper}>
+            <View style={styles.titleWrapper}>
+              <TopNavIconButton
+                size="md"
+                icon={
+                  <CrossIcon
+                    color={colors.primary.yaleBlue}
+                    size={dimensions[4.5]}
+                  />
+                }
+                onPress={navigateToPreviousScreen}
+              />
+              <OutlinedText variant="h2-pro">Edit Profile</OutlinedText>
             </View>
-            {(data?.badges?.length ?? 0) >
-            0 ? null : overallConfig?.isEarlyUserFlowEnabled ? (
-              <View style={styles.earlyUserBadgeWrapper}>
-                <StyledText variant="b2-b">
-                  Get your early user badge
-                </StyledText>
-                <StyledText
-                  variant="c1-m"
-                  style={{
-                    color: colors.typography.onyx,
-                  }}
-                >
-                  Complete & verify your profile
-                </StyledText>
-                <FastImage
-                  source={require('@images/user-profile-edit-screen/crown.webp')}
-                  style={{
-                    position: 'absolute',
-                    right: 0,
-                    bottom: 0,
-                    height: dimensions[8],
-                    width: dimensions[8],
-                  }}
-                />
-              </View>
-            ) : null}
-            <View style={styles.innerWrapper}>
-              <ProfileProgressBar />
-
-              <Card
-                ref={editCardRef}
-                openProfileCompleteModal={showProfileCompleteModal}
-                routeToProfileVerification={routeToProfileVerification}
-                scrollTo={route.params.scrollToSection}
-                navigateToCSChatRoom={() => {
-                  navigation.navigate('CustomerSupport', {
-                    screen: 'CsFaq',
-                  });
+          </View>
+          {(data?.badges?.length ?? 0) >
+          0 ? null : overallConfig?.isEarlyUserFlowEnabled ? (
+            <View style={styles.earlyUserBadgeWrapper}>
+              <StyledText variant="b2-b">Get your early user badge</StyledText>
+              <StyledText
+                variant="c1-m"
+                style={{
+                  color: colors.typography.onyx,
                 }}
-                navigateToEditArtistPreferences={() => {
-                  navigation.navigate('EditArtistPreferences');
-                }}
-                navigateToWatchlistPreferences={() => {
-                  navigation.navigate('EditWatchlistPreferences');
-                }}
-                routeToRejectedPose={() => {
-                  navigation.navigate('ProfileVerification', {
-                    screen: 'PhotoConfirmation',
-                    params: {
-                      isRejectedPose: true,
-                      photoPath: '',
-                    },
-                  });
+              >
+                Complete & verify your profile
+              </StyledText>
+              <FastImage
+                source={require('@images/user-profile-edit-screen/crown.webp')}
+                style={{
+                  position: 'absolute',
+                  right: 0,
+                  bottom: 0,
+                  height: dimensions[8],
+                  width: dimensions[8],
                 }}
               />
             </View>
-          </View>
-          <Animated.View style={styles.floatingButton}>
-            <FloatingButton
-              colorScheme="blue"
-              icon={
-                <FastImage
-                  source={require('@images/user-profile-edit-screen/Eye.webp')}
-                  style={styles.floatingButtonIcon}
-                />
-              }
-              onPress={onPressFloatingButton}
+          ) : null}
+          <View style={styles.innerWrapper}>
+            <ProfileProgressBar />
+
+            <Card
+              ref={editCardRef}
+              openProfileCompleteModal={showProfileCompleteModal}
+              routeToProfileVerification={routeToProfileVerification}
+              scrollTo={route.params.scrollToSection}
+              navigateToCSChatRoom={() => {
+                navigation.navigate('CustomerSupport', {
+                  screen: 'CsFaq',
+                });
+              }}
+              navigateToEditArtistPreferences={() => {
+                navigation.navigate('EditArtistPreferences');
+              }}
+              navigateToWatchlistPreferences={() => {
+                navigation.navigate('EditWatchlistPreferences');
+              }}
+              routeToRejectedPose={() => {
+                navigation.navigate('ProfileVerification', {
+                  screen: 'PhotoConfirmation',
+                  params: {
+                    isRejectedPose: true,
+                    photoPath: '',
+                  },
+                });
+              }}
             />
-          </Animated.View>
-        </ScreenFrame>
-        <Modal
-          transparent
-          animationType="fade"
-          visible={isModalOpen}
-          onRequestClose={() => setIsModalOpen(false)}
-        >
-          <VerificationResultModal
-            onClose={closeModal}
-            onPressCTA={() => {
-              closeModal();
-              setTimeout(() => {
-                editCardRef.current?.onAddPhotos('verification');
-              }, 100);
-            }}
+          </View>
+        </View>
+        <Animated.View style={styles.floatingButton}>
+          <FloatingButton
+            colorScheme="blue"
+            icon={
+              <FastImage
+                source={require('@images/user-profile-edit-screen/Eye.webp')}
+                style={styles.floatingButtonIcon}
+              />
+            }
+            onPress={onPressFloatingButton}
           />
-        </Modal>
-        <Modal animationType="fade" visible={isBlockerModalVisible}>
-          <RejectedPhotoBlocker
-            onClickChallengeDismiss={() => {
-              setIsBlockerModalVisible(false);
-            }}
-            onClickCustomerSupport={() => {
-              navigation.navigate('ChatMessages', {
-                screen: 'CsAdminMessages',
-                params: {
-                  messageList: [{ type: 'text', content: rejectedMessageText }],
-                  showMailBlocker: true,
-                },
-              });
-            }}
-            onClickIncognitoCallback={() => {
-              navigation.navigate('UserProfile', {
-                screen: 'UserProfileIncognito',
-              });
-            }}
-            onClickUploadCallback={() => {
-              setIsBlockerModalVisible(false);
-            }}
-          />
-        </Modal>
-        <Modal
-          transparent
-          animationType="fade"
-          visible={isIncognitoModalVisible}
-        >
-          <IncognitoOnModal
-            screen="photo"
-            onClose={() => setIsIncognitoModalVisible(false)}
-            onPressCTA={() => setIsIncognitoModalVisible(false)}
-          />
-        </Modal>
-        <Modal transparent animationType="fade" visible={showPauseModal}>
-          <PauseInfoModal
-            type={'editProfile'}
-            onDismiss={() => {
-              setShowPauseModal(false);
-            }}
-            onPressCTAText={() => {
-              setShowPauseModal(false);
-            }}
-          />
-        </Modal>
-        <BottomSheet
-          ref={viewProfileRef}
-          snapPoints={['90%']}
-          backgroundStyle={{
-            backgroundColor: newColors.background.backgroundArcticBlue,
+        </Animated.View>
+      </ScreenFrame>
+      <Modal
+        transparent
+        animationType="fade"
+        visible={isModalOpen}
+        onRequestClose={() => setIsModalOpen(false)}
+      >
+        <VerificationResultModal
+          onClose={closeModal}
+          onPressCTA={() => {
+            closeModal();
+            setTimeout(() => {
+              editCardRef.current?.onAddPhotos('verification');
+            }, 100);
           }}
-          handleIndicatorStyle={{
-            backgroundColor: colors.common.white,
-            width: 60,
-            height: 6,
-            marginTop: 6,
-            marginBottom: 12,
+        />
+      </Modal>
+      <Modal animationType="fade" visible={isBlockerModalVisible}>
+        <RejectedPhotoBlocker
+          onClickChallengeDismiss={() => {
+            setIsBlockerModalVisible(false);
           }}
-        >
-          <ViewProfileSheet />
-        </BottomSheet>
-      </BottomSheetProvider>
-    </ToastProvider>
+          onClickCustomerSupport={() => {
+            navigation.navigate('ChatMessages', {
+              screen: 'CsAdminMessages',
+              params: {
+                messageList: [{ type: 'text', content: rejectedMessageText }],
+                showMailBlocker: true,
+              },
+            });
+          }}
+          onClickIncognitoCallback={() => {
+            navigation.navigate('UserProfile', {
+              screen: 'UserProfileIncognito',
+            });
+          }}
+          onClickUploadCallback={() => {
+            setIsBlockerModalVisible(false);
+          }}
+        />
+      </Modal>
+      <Modal transparent animationType="fade" visible={isIncognitoModalVisible}>
+        <IncognitoOnModal
+          screen="photo"
+          onClose={() => setIsIncognitoModalVisible(false)}
+          onPressCTA={() => setIsIncognitoModalVisible(false)}
+        />
+      </Modal>
+      <Modal transparent animationType="fade" visible={showPauseModal}>
+        <PauseInfoModal
+          type={'editProfile'}
+          onDismiss={() => {
+            setShowPauseModal(false);
+          }}
+          onPressCTAText={() => {
+            setShowPauseModal(false);
+          }}
+        />
+      </Modal>
+      <BottomSheet
+        ref={viewProfileRef}
+        snapPoints={['90%']}
+        backgroundStyle={{
+          backgroundColor: newColors.background.backgroundArcticBlue,
+        }}
+        handleIndicatorStyle={{
+          backgroundColor: colors.common.white,
+          width: 60,
+          height: 6,
+          marginTop: 6,
+          marginBottom: 12,
+        }}
+      >
+        <ViewProfileSheet />
+      </BottomSheet>
+    </BottomSheetProvider>
   );
 };
 
