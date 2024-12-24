@@ -296,7 +296,7 @@ const useReactToMatchMutation = ({
     },
     ...options,
   });
-  return mutation;
+  return { ...mutation, updatePendingMatches, updateSchmoozedYouData };
 };
 
 export default useReactToMatchMutation;
