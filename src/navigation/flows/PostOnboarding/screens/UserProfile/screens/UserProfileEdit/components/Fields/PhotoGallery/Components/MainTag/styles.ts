@@ -1,7 +1,7 @@
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
-const bg_color = 'rgba(0,0,0,0.8)';
+const bg_color = 'rgba(5,5,5,0.5)';
 
 const styles = StyleSheet.create({
   text: {
@@ -9,9 +9,8 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     backgroundColor: bg_color,
-    borderRadius: dimensions[5],
-    paddingHorizontal: dimensions[1],
-    paddingVertical: 2,
+    borderRadius: borderRadii.full,
+    padding: dimensions[1],
   },
 });
 

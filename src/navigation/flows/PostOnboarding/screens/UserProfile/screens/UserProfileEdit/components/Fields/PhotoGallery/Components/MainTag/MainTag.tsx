@@ -5,8 +5,8 @@ import styles from './styles';
 const MainTag = () => {
   return (
     <View style={styles.wrapper}>
-      <StyledText style={styles.text} variant="c1-m">
-        Main
+      <StyledText style={styles.text} variant="c2-m">
+        Main photo
       </StyledText>
     </View>
   );
