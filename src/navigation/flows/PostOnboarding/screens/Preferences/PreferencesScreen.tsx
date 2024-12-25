@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { View } from 'react-native';
 import { Props, PreferenceTypes } from './types';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -14,7 +14,7 @@ import {
 import styles from './styles';
 import MemePreferencesScreen from './components/MemePreferences/MemePreferencesScreen';
 import SettingsScreen from './components/Settings/SettingsScreen';
-import { TabView, SceneMap, TabBar } from 'react-native-tab-view';
+import { TabView, TabBar } from 'react-native-tab-view';
 import Animated from 'react-native-reanimated';
 import { AnalyticsManager } from '@managers';
 import { SeedRef } from './components/MemePreferences/types';
@@ -22,12 +22,28 @@ import Toast from 'react-native-toast-message';
 import * as Haptics from 'expo-haptics';
 import FastImage from 'react-native-fast-image';
 
-const routes = [
-  { key: PreferenceTypes.MATCH_PREFERENCE, title: 'Match' },
-  { key: PreferenceTypes.MEME_PREFERENCE, title: 'Meme' },
-];
-
 const PreferencesScreen = ({ navigation, route }: Props) => {
+  const vibeSeedsSectionRef = useRef<SeedRef>(null);
+  const routes = useMemo(
+    () => [
+      {
+        key: PreferenceTypes.MATCH_PREFERENCE,
+        title: 'Match',
+        params: { scrollToPauseAccount: route.params.scrollToPauseAccount },
+      },
+      {
+        key: PreferenceTypes.MEME_PREFERENCE,
+        title: 'Meme',
+        params: {
+          removedSeed: route.params.removedSeed,
+          vibeSeed: route.params.vibeSeed,
+          vibeSeedsSectionRef: vibeSeedsSectionRef,
+        },
+      },
+    ],
+    [route.params, vibeSeedsSectionRef]
+  );
+
   const [index, setIndex] = useState(() => {
     const initialPreference = route.params.preference;
     const initialIndex = routes.findIndex(
@@ -35,7 +51,6 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
     );
     return initialIndex !== -1 ? initialIndex : 0;
   });
-  const vibeSeedsSectionRef = useRef<SeedRef>(null);
 
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
@@ -46,7 +61,7 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
         ? 'Preferences screen'
         : 'Memevibe screen';
     AnalyticsManager.registerScreen(screenName);
-  }, [index]);
+  }, [index, routes]);
 
   const navigateToPreviousScreen = () => {
     if (navigation.canGoBack()) {
@@ -88,22 +103,28 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
     }
   };
 
-  const renderScene = SceneMap({
-    MatchPreference: () => (
-      <SettingsScreen
-        goToMemePreferences={goToMemePreferences}
-        scrollToPauseAccount={route.params.scrollToPauseAccount}
-      />
-    ),
-    MemePreference: () => (
-      <MemePreferencesScreen
-        goToMatchPreferences={goToMatchPreferences}
-        removedSeed={route.params.removedSeed}
-        vibeSeed={route.params.vibeSeed}
-        vibeSeedsSectionRef={vibeSeedsSectionRef}
-      />
-    ),
-  });
+  const renderScene = ({ route }) => {
+    switch (route.key) {
+      case PreferenceTypes.MATCH_PREFERENCE:
+        return (
+          <SettingsScreen
+            goToMemePreferences={goToMemePreferences}
+            scrollToPauseAccount={route.params?.scrollToPauseAccount}
+          />
+        );
+      case PreferenceTypes.MEME_PREFERENCE:
+        return (
+          <MemePreferencesScreen
+            goToMatchPreferences={goToMatchPreferences}
+            removedSeed={route.params?.removedSeed}
+            vibeSeed={route.params?.vibeSeed}
+            vibeSeedsSectionRef={route.params?.vibeSeedsSectionRef}
+          />
+        );
+      default:
+        return null;
+    }
+  };
 
   const renderLazyPlaceholder = ({ route }) => {
     if (route.key === PreferenceTypes.MATCH_PREFERENCE) {
