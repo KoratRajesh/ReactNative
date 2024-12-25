@@ -27,31 +27,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.common.white,
     borderWidth: 1.2,
   },
-  photoPickerCards: {
-    columnGap: dimensions[3],
-    flexDirection: 'row',
-    flex: 1,
-    flexWrap: 'wrap',
-    rowGap: dimensions[4],
-  },
-  placeholderInsideWrap: {
-    flexDirection: 'row',
-    marginHorizontal: 16,
-  },
-  placeholderText: {
-    color: colors.typography.blueDisabled,
-    textAlign: 'center',
-  },
-  placeholderWrap: {
-    alignContent: 'center',
-    bottom: 0,
-    flexDirection: 'row',
-    height: dimensions[9],
-    justifyContent: 'center',
-    left: 0,
-    position: 'absolute',
-    right: 0,
-  },
   plusButton: {
     alignSelf: 'center',
     position: 'absolute',

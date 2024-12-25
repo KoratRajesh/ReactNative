@@ -5,7 +5,7 @@ import AnimatedLottieView from 'lottie-react-native';
 import * as Haptics from 'expo-haptics';
 import { useSharedValue } from 'react-native-reanimated';
 
-import { borderWidths, colors, dimensions, gradients } from '@foundation';
+import { borderWidths, dimensions } from '@foundation';
 import { UserMedia } from '@types';
 import {
   useAppAssets,
@@ -20,25 +20,24 @@ import {
   PlusIcon,
   Show,
   SortableList,
-  StyledText,
-  TipsIcon,
 } from '@components';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 import { areObjectsEqual } from '@utils';
 
-import MainTag from '../MainTag';
-
 import { styles } from './styles';
 
 import type {
   EditButtonProps,
-  PlaceholderProps,
   PlusButtonProps,
   Props,
   RenderCardProps,
 } from './types';
 import { Positions } from '@components/shared/SortableList/config';
+import {
+  MainPhotoTag,
+  PhotoPlaceHolder,
+} from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/components';
 
 const PhotoTile = ({
   selectedPhotos,
@@ -246,31 +245,14 @@ const RenderCard = ({
           photoData?.status !== 'loading' && photoData?.status !== 'success'
         }
       >
-        <PlaceholderInfo placeholderText={placeholderText} />
+        <PhotoPlaceHolder placeholderText={placeholderText} />
       </Show>
       <Show when={index === 0 && !isLoading && isMainTagVisible}>
         <View style={styles.mainTag}>
-          <MainTag />
+          <MainPhotoTag />
         </View>
       </Show>
     </Pressable>
-  );
-};
-
-const PlaceholderInfo = ({ placeholderText }: PlaceholderProps) => {
-  return (
-    <View style={styles.placeholderWrap}>
-      <View style={styles.placeholderInsideWrap}>
-        <TipsIcon
-          color={colors.typography.blueDisabled}
-          gradientColors={gradients.primaryWhite}
-          size={12}
-        />
-        <StyledText style={styles.placeholderText} variant="c1-m">
-          {placeholderText}
-        </StyledText>
-      </View>
-    </View>
   );
 };
 

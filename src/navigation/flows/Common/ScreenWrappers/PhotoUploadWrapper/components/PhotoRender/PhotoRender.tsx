@@ -4,7 +4,7 @@ import FastImage from 'react-native-fast-image';
 import AnimatedLottieView from 'lottie-react-native';
 import * as Haptics from 'expo-haptics';
 import { useSharedValue } from 'react-native-reanimated';
-import { borderWidths, colors, dimensions, gradients } from '@foundation';
+import { borderWidths, colors, dimensions } from '@foundation';
 import { useAppAssets, useFetchInitData, useUserDetailsQuery } from '@hooks';
 import {
   EditIcon,
@@ -13,20 +13,20 @@ import {
   Show,
   SortableList,
   StyledText,
-  TipsIcon,
 } from '@components';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { styles } from './styles';
 
 import type {
   EditButtonProps,
-  PlaceholderProps,
   PlusButtonProps,
   Props,
   RenderCardProps,
 } from './types';
 import { Positions } from '@components/shared/SortableList/config';
 import { areObjectsEqual } from '@utils';
+import MainPhotoTag from '../MainPhotoTag';
+import PhotoPlaceHolder from '../PhotoPlaceHolder';
 
 const PhotoRender = ({
   selectedPhotos,
@@ -216,7 +216,7 @@ const RenderCard = ({
           photoData?.status !== 'loading' && photoData?.status !== 'success'
         }
       >
-        <PlaceholderInfo placeholderText={placeholderText} />
+        <PhotoPlaceHolder placeholderText={placeholderText} />
       </Show>
       <Show
         when={index === 0 && photoData.status === 'success' && isMainTagVisible}
@@ -261,33 +261,6 @@ const PlusButton = ({ onPressPlusBotton, picState }: PlusButtonProps) => {
           style={styles.loader}
         />
       </Show>
-    </View>
-  );
-};
-
-const PlaceholderInfo = ({ placeholderText }: PlaceholderProps) => {
-  return (
-    <View style={styles.placeholderWrap}>
-      <View style={styles.placeholderInsideWrap}>
-        <TipsIcon
-          color={colors.typography.blueDisabled}
-          gradientColors={gradients.primaryWhite}
-          size={12}
-        />
-        <StyledText style={styles.placeholderText} variant="c1-m">
-          {placeholderText}
-        </StyledText>
-      </View>
-    </View>
-  );
-};
-
-const MainPhotoTag = () => {
-  return (
-    <View style={styles.mainPhotoWrapper}>
-      <StyledText style={styles.mainPhotoText} variant="c2-m">
-        Main photo
-      </StyledText>
     </View>
   );
 };

@@ -1,15 +1,15 @@
 import { borderRadii, colors, dimensions } from '@foundation';
+import { convertBase100ToHex } from '@utils';
 import { StyleSheet } from 'react-native';
-
-const bg_color = 'rgba(5,5,5,0.5)';
 
 const styles = StyleSheet.create({
   text: {
     color: colors.common.white,
   },
   wrapper: {
-    backgroundColor: bg_color,
+    backgroundColor: colors.typography.vampireBlack + convertBase100ToHex(55),
     borderRadius: borderRadii.full,
+    overflow: 'hidden',
     padding: dimensions[1],
   },
 });
