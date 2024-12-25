@@ -57,4 +57,5 @@ export enum MetaInfoStorageKeys {
   CloudinaryKeys = 'meta.cloudinaryKeys',
   LastSentMessageTime = 'meta.lastSentMessageTime',
   BioTipsShown = 'meta.bioTipsShown',
+  OpenEditProfileFirstTime = 'meta.openEditProfileFirstTime',
 }
