@@ -1,9 +1,16 @@
-import { Logger, retryCondition, retryDelayCondition } from '@utils';
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
 import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 
 import { useAuth } from '../auth';
 import { viewProfile } from '@api';
-
+import { useQueryClient } from '@providers';
+import { useCallback } from 'react';
+import { SchmoozedYouCacheData } from '../matchData/useSchmoozedYouCache';
 type Api = typeof viewProfile;
 type ApiParams = Parameters<Api>[0];
 type ApiReturnType = ReturnType<Api>;
@@ -21,17 +28,39 @@ const useViewProfileMutation = ({
   ...options
 }: Options) => {
   const authToken = useAuth((auth) => auth.token);
+  const queryClient = useQueryClient();
+
+  const calculateActualNewIds = useCallback(
+    (newIds: number[]) => {
+      const queryData = queryClient.getQueryData<SchmoozedYouCacheData>(
+        QueryKeyGenerator.SchmoozedYouCache()
+      );
+      const oldIds = new Set(queryData?.viewedProfileIds) || new Set<number>();
+      const actualNewIds = newIds.filter((id) => !oldIds.has(id));
+      actualNewIds.forEach((id) => {
+        oldIds.add(id);
+      });
+      queryClient.setQueryData(
+        QueryKeyGenerator.SchmoozedYouCache(),
+        (prev: SchmoozedYouCacheData) => {
+          return { ...prev, viewedProfileIds: oldIds };
+        }
+      );
+      return actualNewIds;
+    },
+    [queryClient]
+  );
 
   if (!authToken) {
     throw Error('not auth');
   }
 
   const mutation = useMutation({
-    mutationFn: async ({ payload, otherUserId }) => {
+    mutationFn: async ({ payload }) => {
+      if (payload.other_user_ids.length === 0) return;
       return await viewProfile({
         authToken,
         payload,
-        otherUserId,
       });
     },
     onMutate: (data) => {
@@ -40,7 +69,7 @@ const useViewProfileMutation = ({
       }
     },
     onSuccess: (data, variables, context) => {
-      if (onSuccess) {
+      if (onSuccess && data) {
         onSuccess(data, variables, context);
       }
     },
@@ -58,7 +87,7 @@ const useViewProfileMutation = ({
     },
     ...options,
   });
-  return mutation;
+  return { ...mutation, calculateActualNewIds };
 };
 
 export default useViewProfileMutation;

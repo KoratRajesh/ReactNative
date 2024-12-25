@@ -10,7 +10,7 @@ import { ChatRoom } from '@types';
 import { blockAndReportUser } from '@api';
 import { useAuth } from '../auth';
 import { useQueryClient } from '@providers';
-
+import useReactToMatchMutation from '../matchData/useReactToMatchMutation';
 type BlockUserApi = typeof blockAndReportUser;
 type ApiParams = Parameters<BlockUserApi>[0];
 type ApiReturnType = ReturnType<BlockUserApi>;
@@ -39,30 +39,18 @@ const useBlockUserMutation = ({
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
+  const { updatePendingMatches, updateSchmoozedYouData } =
+    useReactToMatchMutation({});
 
   const chatMessageMutation = useMutation({
-    mutationFn: async ({
-      isReport,
-      reportReason,
-      reportedFromFlow,
-      userId,
-      reportSubReason,
-      reportReasonMoreText,
-      meta,
-    }) => {
+    mutationFn: async (payload) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
 
       return await blockAndReportUser({
         authToken,
-        isReport,
-        reportReason,
-        reportedFromFlow,
-        reportSubReason,
-        userId,
-        reportReasonMoreText,
-        meta,
+        ...payload,
       });
     },
     retry: (count: number, error: Error) => {
@@ -72,6 +60,10 @@ const useBlockUserMutation = ({
       return retryDelayCondition(failureCount, error);
     },
     onMutate: async (variables) => {
+      if (variables.reportedFromFlow === 'match') {
+        updatePendingMatches(variables.userId);
+        updateSchmoozedYouData(variables.userId);
+      }
       if (
         variables.chatroomId &&
         variables.chatroomType &&

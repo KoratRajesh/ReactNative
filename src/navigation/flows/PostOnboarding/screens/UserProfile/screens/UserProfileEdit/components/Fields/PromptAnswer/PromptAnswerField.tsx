@@ -4,13 +4,13 @@ import FastImage from 'react-native-fast-image';
 import { ArrowIcon, Show, StyledText } from '@components';
 import BottomSheets, { BottomSheetsRef } from './BottomSheets';
 
-import { useToast } from '@providers';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
 
 import type { FieldRef } from '../types';
+import Toast from 'react-native-toast-message';
 
 const PromptAnswerField = forwardRef<FieldRef>((_, ref) => {
   const { data: answer = '' } = useUserDetailsQuery({
@@ -24,12 +24,11 @@ const PromptAnswerField = forwardRef<FieldRef>((_, ref) => {
 
   const hasData = prompt.length > 0 && answer.length > 0;
 
-  const showToast = useToast();
   const { mutate } = useUserDetailsMutation({
     onError: () => {
-      showToast({
-        label: 'Failed to save prompt and answer. Please try again later.',
-        type: 'warning',
+      Toast.show({
+        text1: 'Failed to save prompt and answer. Please try again later.',
+        type: 'warningToast',
       });
     },
   });

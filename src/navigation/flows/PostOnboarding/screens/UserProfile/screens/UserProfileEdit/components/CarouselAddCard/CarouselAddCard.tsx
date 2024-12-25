@@ -10,6 +10,7 @@ const CarouselAddImageCard = ({ onPress }: Props) => {
     <Pressable style={styles.wrapper} onPress={onPress}>
       <IconButton
         icon={<PlusIcon color={colors.common.white} size={dimensions[3]} />}
+        onPress={onPress}
       />
     </Pressable>
   );

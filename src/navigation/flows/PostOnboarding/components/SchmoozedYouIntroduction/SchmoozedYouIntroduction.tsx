@@ -1,6 +1,6 @@
 import { StyledText } from '@components';
 import { dimensions } from '@foundation';
-import { useSchmoozedYouMatches } from '@hooks';
+import { useSchmoozedYouMatchesV2 } from '@hooks';
 import { getAge } from '@utils';
 import FastImage from 'react-native-fast-image';
 import AnimatedLottieView from 'lottie-react-native';
@@ -11,13 +11,13 @@ import { useMemo } from 'react';
 import styles from './styles';
 
 const SchmoozedYouIntroduction = ({ onPressSchmoozeTab, onClose }) => {
-  const { data } = useSchmoozedYouMatches();
+  const { data } = useSchmoozedYouMatchesV2();
 
   const { bottom } = useSafeAreaInsets();
 
   const schmoozedYouMatchList = useMemo(() => {
     if (!data) return [];
-    return data.pages.flatMap((page) => page.schmoozedYouMatches);
+    return data.bucketedSyMatches.flatMap((bucket) => bucket.matches);
   }, [data]);
 
   if (!schmoozedYouMatchList || schmoozedYouMatchList.length <= 0) {
@@ -43,8 +43,8 @@ const SchmoozedYouIntroduction = ({ onPressSchmoozeTab, onClose }) => {
         <View style={styles.imageWrapper}>
           <FastImage
             source={{
-              uri: schmoozedYouMatchList[0].matchSuggestion.otherUserProfile
-                .userMedia[0].photoUrl,
+              uri: schmoozedYouMatchList[0].otherUserProfile.userMedia[0]
+                .photoUrl,
             }}
             style={{
               aspectRatio: 1,
@@ -52,16 +52,8 @@ const SchmoozedYouIntroduction = ({ onPressSchmoozeTab, onClose }) => {
             }}
           />
           <StyledText variant="b2-m">
-            {
-              schmoozedYouMatchList[0].matchSuggestion.otherUserProfile
-                .firstName
-            }
-            ,{' '}
-            {getAge(
-              new Date(
-                schmoozedYouMatchList[0].matchSuggestion.otherUserProfile.dob
-              )
-            )}
+            {schmoozedYouMatchList[0].otherUserProfile.firstName},{' '}
+            {getAge(new Date(schmoozedYouMatchList[0].otherUserProfile.dob))}
           </StyledText>
         </View>
         <View style={styles.divider} />

@@ -1,6 +1,8 @@
 import type {
   GetMatchEquationAPIPayload,
   GetMatchEquationAPIResponse,
+  GetSingleSchmoozedYouMatchAPIPayload,
+  GetSingleSchmoozedYouMatchAPIResponse,
   InviteCrushAPIResponse,
   InvitedCrushAPIRawResponse,
   ReactToMatchAPIPayload,
@@ -11,6 +13,7 @@ import { crushDataTransformer, transformMatchReactionData } from './utils';
 import { fetcher, getHeaders } from '../../utils';
 
 import { transformAvailableItemsData } from '../products/utils';
+import { transformSingleMatch } from '@api/v3/matches/utils';
 
 const PATH_PREFIX = '/v1/matches';
 
@@ -30,6 +33,19 @@ const getMatchEquation = async ({
     throw new Error('Failed to get match equation');
   }
   return { equation: data.match_equation };
+};
+
+const getSingleSchmoozedYouMatch = async ({
+  authToken,
+  otherUserId,
+}: GetSingleSchmoozedYouMatchAPIPayload) => {
+  const { data } = await fetcher<GetSingleSchmoozedYouMatchAPIResponse>(
+    `${PATH_PREFIX}/schmoozed-you/details/${otherUserId}`,
+    {
+      headers: getHeaders({ authToken }),
+    }
+  );
+  return transformSingleMatch(data);
 };
 
 const reactToMatch = async ({
@@ -94,4 +110,10 @@ const inviteCrush = async ({
   return data;
 };
 
-export { getMatchEquation, reactToMatch, getInvitedCrushes, inviteCrush };
+export {
+  getMatchEquation,
+  reactToMatch,
+  getInvitedCrushes,
+  inviteCrush,
+  getSingleSchmoozedYouMatch,
+};

@@ -4,13 +4,13 @@ import FastImage from 'react-native-fast-image';
 
 import { EditIcon, IconButton } from '@components';
 
-import { useToast } from '@providers';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import { uploadImageToCloudinary } from '@api';
 import { obtainPicFromGallery } from '../../utils';
 
 import styles from './styles';
+import Toast from 'react-native-toast-message';
 
 const ProfilePic = () => {
   const { data: profilePic } = useUserDetailsQuery({
@@ -19,12 +19,11 @@ const ProfilePic = () => {
   });
   const [localPicUrl, setLocalPicUrl] = useState<string | null>(null);
 
-  const showToast = useToast();
   const { mutate } = useUserDetailsMutation({
     onError: () => {
-      showToast({
-        label: 'Failed to save profile picture. Please try again later.',
-        type: 'warning',
+      Toast.show({
+        text1: 'Failed to save profile picture. Please try again later.',
+        type: 'warningToast',
       });
     },
   });
