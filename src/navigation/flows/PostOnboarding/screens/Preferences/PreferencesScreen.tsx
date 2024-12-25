@@ -20,6 +20,7 @@ import { AnalyticsManager } from '@managers';
 import { SeedRef } from './components/MemePreferences/types';
 import Toast from 'react-native-toast-message';
 import * as Haptics from 'expo-haptics';
+import FastImage from 'react-native-fast-image';
 
 const routes = [
   { key: PreferenceTypes.MATCH_PREFERENCE, title: 'Match' },
@@ -104,6 +105,31 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
     ),
   });
 
+  const renderLazyPlaceholder = ({ route }) => {
+    if (route.key === PreferenceTypes.MATCH_PREFERENCE) {
+      return (
+        <View style={{ padding: 16, gap: 28 }}>
+          <FastImage
+            source={require('@assets/images/settings-screen/match-pref-loading.webp')}
+            style={{ height: '100%', borderRadius: 16 }}
+          />
+        </View>
+      );
+    }
+
+    if (route.key === PreferenceTypes.MEME_PREFERENCE) {
+      return (
+        <View style={{ padding: 16, gap: 28 }}>
+          <FastImage
+            source={require('@assets/images/settings-screen/meme-pref-loading.webp')}
+            style={{ height: '100%', borderRadius: 16 }}
+          />
+        </View>
+      );
+    }
+    return null;
+  };
+
   const renderLabel = ({ route }) => {
     const currentIndex = routes.findIndex((item) => item.key === route.key);
     if (index === currentIndex) {
@@ -167,6 +193,7 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
         <TabView
           lazy
           navigationState={{ index, routes }}
+          renderLazyPlaceholder={renderLazyPlaceholder}
           renderScene={renderScene}
           renderTabBar={renderTabBar}
           swipeEnabled={false}

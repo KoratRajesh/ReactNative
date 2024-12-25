@@ -116,7 +116,7 @@ const SettingsScreen = ({
         <ScrollView
           ref={scrollRef}
           bounces={false}
-          contentContainerStyle={[styles.scrollWrapper]}
+          contentContainerStyle={styles.scrollWrapper}
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.innerScrollWrapper}>
