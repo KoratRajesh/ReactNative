@@ -23,6 +23,7 @@ import { PreferenceTypes } from '../../types';
 import FastImage from 'react-native-fast-image';
 import Toast from 'react-native-toast-message';
 import { useNavigation } from '@react-navigation/native';
+import * as Haptics from 'expo-haptics';
 
 const VIBE_SEED_HEIGHT = dimensions[28];
 
@@ -54,6 +55,7 @@ const MemeVibeScreen = ({
           MemeSeed
         >;
       if (selectedVibeSeeds.size < 3) {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
         Toast.show({
           type: 'infoIconToast',
           props: {
@@ -137,6 +139,7 @@ const MemeVibeScreen = ({
     const selectedVibeSeeds =
       vibeSeedsSectionRef.current?.getSelectedSeeds() as Map<number, MemeSeed>;
     if (selectedVibeSeeds.size < 3) {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       Toast.show({
         type: 'infoIconToast',
         props: {

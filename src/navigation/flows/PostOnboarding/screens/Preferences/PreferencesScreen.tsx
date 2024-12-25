@@ -19,6 +19,7 @@ import Animated from 'react-native-reanimated';
 import { AnalyticsManager } from '@managers';
 import { SeedRef } from './components/MemePreferences/types';
 import Toast from 'react-native-toast-message';
+import * as Haptics from 'expo-haptics';
 
 const routes = [
   { key: PreferenceTypes.MATCH_PREFERENCE, title: 'Match' },
@@ -55,6 +56,7 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
   const navigateToPersonalSettingsScreen = () => {
     const selectedSeeds = vibeSeedsSectionRef.current?.getSelectedSeeds().size;
     if (selectedSeeds && selectedSeeds < 3) {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       Toast.show({
         type: 'infoIconToast',
         props: {
@@ -117,6 +119,7 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
                 vibeSeedsSectionRef.current?.getSelectedSeeds().size;
               if (selectedSeeds && selectedSeeds < 3) {
                 e.preventDefault();
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
                 Toast.show({
                   type: 'infoIconToast',
                   props: {

@@ -23,6 +23,7 @@ import type { MemeSeed } from '@types';
 import type { Props } from './types';
 import { SeedRef } from '../../types';
 import Toast from 'react-native-toast-message';
+import * as Haptics from 'expo-haptics';
 
 const MIN_MEME_VIBE_SELECTIONS: number =
   Constants.expoConfig?.extra?.userMemeVibeMinCount;
@@ -55,6 +56,7 @@ const VibeSeedsSection = forwardRef<SeedRef, Props>(
 
     useEffect(() => {
       if (isDataInitializedRef.current && selectedSeeds.size < 1) {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
         Toast.show({
           type: 'infoIconToast',
           props: {
