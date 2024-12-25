@@ -1,8 +1,7 @@
 import { MemeSeed } from '@types';
-import { PreferenceTypes } from '../../types';
 
 export interface Props {
-  handlePreferencesChange: (preference: PreferenceTypes) => void;
+  goToMatchPreferences: () => void;
   vibeSeed?: string;
   removedSeed?: () => void;
   vibeSeedsSectionRef: React.RefObject<SeedRef>;

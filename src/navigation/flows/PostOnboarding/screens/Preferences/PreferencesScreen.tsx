@@ -69,8 +69,19 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
     navigation.navigate('PersonalSettings');
   };
 
-  const handlePreferencesChange = (preference: PreferenceTypes) => {
-    const newIndex = routes.findIndex((route) => route.key === preference);
+  const goToMemePreferences = () => {
+    const newIndex = routes.findIndex(
+      (route) => route.key === PreferenceTypes.MEME_PREFERENCE
+    );
+    if (newIndex !== -1) {
+      setIndex(newIndex);
+    }
+  };
+
+  const goToMatchPreferences = () => {
+    const newIndex = routes.findIndex(
+      (route) => route.key === PreferenceTypes.MATCH_PREFERENCE
+    );
     if (newIndex !== -1) {
       setIndex(newIndex);
     }
@@ -79,13 +90,13 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
   const renderScene = SceneMap({
     MatchPreference: () => (
       <SettingsScreen
-        handlePreferencesChange={handlePreferencesChange}
+        goToMemePreferences={goToMemePreferences}
         scrollToPauseAccount={route.params.scrollToPauseAccount}
       />
     ),
     MemePreference: () => (
       <MemePreferencesScreen
-        handlePreferencesChange={handlePreferencesChange}
+        goToMatchPreferences={goToMatchPreferences}
         removedSeed={route.params.removedSeed}
         vibeSeed={route.params.vibeSeed}
         vibeSeedsSectionRef={vibeSeedsSectionRef}
@@ -154,6 +165,7 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
           />
         </View>
         <TabView
+          lazy
           navigationState={{ index, routes }}
           renderScene={renderScene}
           renderTabBar={renderTabBar}

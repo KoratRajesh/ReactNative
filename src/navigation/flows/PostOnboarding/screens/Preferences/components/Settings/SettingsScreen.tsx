@@ -32,12 +32,11 @@ import {
 import { useIsFocused } from '@react-navigation/native';
 import { getAge } from '@utils';
 import FastImage from 'react-native-fast-image';
-import { PreferenceTypes } from '../../types';
 import { useNavigation } from '@react-navigation/native';
 import { dimensions } from '@foundation';
 
 const SettingsScreen = ({
-  handlePreferencesChange,
+  goToMemePreferences,
   scrollToPauseAccount = false,
 }: Props) => {
   const scrollRef = useRef<ScrollView>(null);
@@ -109,10 +108,6 @@ const SettingsScreen = ({
       eventType: EventEnum.PreferencesScreen,
       eventName: 'Invite friends',
     });
-  };
-
-  const goToMemePreferences = () => {
-    handlePreferencesChange(PreferenceTypes.MEME_PREFERENCE);
   };
 
   return (

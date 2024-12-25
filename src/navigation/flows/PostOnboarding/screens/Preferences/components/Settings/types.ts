@@ -1,7 +1,5 @@
-import { PreferenceTypes } from '../../types';
-
 export interface Props {
-  handlePreferencesChange: (preference: PreferenceTypes) => void;
+  goToMemePreferences: () => void;
   scrollToPauseAccount?: boolean;
 }
 

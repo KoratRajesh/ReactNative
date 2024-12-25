@@ -19,7 +19,6 @@ import { QueryKeyGenerator } from '@utils';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { MemeSeed } from '@types';
 import { useMemeSeedsQuery } from '@hooks';
-import { PreferenceTypes } from '../../types';
 import FastImage from 'react-native-fast-image';
 import Toast from 'react-native-toast-message';
 import { useNavigation } from '@react-navigation/native';
@@ -28,7 +27,7 @@ import * as Haptics from 'expo-haptics';
 const VIBE_SEED_HEIGHT = dimensions[28];
 
 const MemeVibeScreen = ({
-  handlePreferencesChange,
+  goToMatchPreferences,
   vibeSeed,
   removedSeed,
   vibeSeedsSectionRef,
@@ -135,7 +134,7 @@ const MemeVibeScreen = ({
     };
   }, [navigation, saveSeedQueryData]);
 
-  const goToMatchPreferences = () => {
+  const switchToMatchPreferences = () => {
     const selectedVibeSeeds =
       vibeSeedsSectionRef.current?.getSelectedSeeds() as Map<number, MemeSeed>;
     if (selectedVibeSeeds.size < 3) {
@@ -149,7 +148,7 @@ const MemeVibeScreen = ({
       });
       return;
     }
-    handlePreferencesChange(PreferenceTypes.MATCH_PREFERENCE);
+    goToMatchPreferences();
   };
 
   return (
@@ -177,7 +176,7 @@ const MemeVibeScreen = ({
         />
         <Pressable
           style={styles.preferenceButtonWrap}
-          onPress={goToMatchPreferences}
+          onPress={switchToMatchPreferences}
         >
           <FastImage
             source={require('@assets/images/common/Forward.webp')}
