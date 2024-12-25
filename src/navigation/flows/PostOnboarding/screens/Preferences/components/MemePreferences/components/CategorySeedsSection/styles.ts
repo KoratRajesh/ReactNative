@@ -22,9 +22,10 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii['sm'],
     borderWidth: borderWidths['normal'],
     flexDirection: 'row',
+    flex: 1,
+    gap: dimensions[1],
     height: dimensions[11],
-    paddingHorizontal: dimensions[3],
-    width: '50%',
+    padding: dimensions[3],
   },
   wrapper: {
     gap: dimensions[4],

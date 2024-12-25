@@ -1,5 +1,4 @@
 import { ScrollView, View, Pressable } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StyledText } from '@components';
 import {
   LanguageSeedsSection,
@@ -8,7 +7,7 @@ import {
   VibeSeedsSection,
 } from './components';
 
-import { ToastProvider, useQueryClient } from '@providers';
+import { useQueryClient } from '@providers';
 import { dimensions } from '@foundation';
 
 import styles from './styles';
@@ -23,7 +22,6 @@ import { useMemeSeedsQuery } from '@hooks';
 import { PreferenceTypes } from '../../types';
 import FastImage from 'react-native-fast-image';
 import Toast from 'react-native-toast-message';
-import { Toast as LocalToast } from '@components';
 import { useNavigation } from '@react-navigation/native';
 
 const VIBE_SEED_HEIGHT = dimensions[28];
@@ -34,8 +32,6 @@ const MemeVibeScreen = ({
   removedSeed,
   vibeSeedsSectionRef,
 }: Props) => {
-  const { bottom } = useSafeAreaInsets();
-  const listStyle = { paddingBottom: Math.max(dimensions[20], bottom) };
   const [isPreferenceChanged, setIsPreferenceChanged] = useState(false);
   const navigation = useNavigation();
 
@@ -154,45 +150,42 @@ const MemeVibeScreen = ({
   };
 
   return (
-    <ToastProvider toastComponent={LocalToast}>
-      {/* // check padding top */}
-      <View style={{ paddingTop: 70 }}>
-        <ScrollView
-          ref={scrollRef}
-          contentContainerStyle={[styles.list, listStyle]}
-          showsVerticalScrollIndicator={false}
+    <View style={{ marginTop: dimensions[4] }}>
+      <ScrollView
+        ref={scrollRef}
+        contentContainerStyle={styles.list}
+        showsVerticalScrollIndicator={false}
+      >
+        <VibeSeedsSection
+          ref={vibeSeedsSectionRef}
+          setIsPreferenceChanged={setIsPreferenceChanged}
+        />
+        <SpecificSeedsSection
+          ref={specificSeedsSectionRef}
+          setIsPreferenceChanged={setIsPreferenceChanged}
+        />
+        <CategorySeedsSection
+          ref={categorySeedsSectionRef}
+          setIsPreferenceChanged={setIsPreferenceChanged}
+        />
+        <LanguageSeedsSection
+          ref={languageSeedsSectionRef}
+          setIsPreferenceChanged={setIsPreferenceChanged}
+        />
+        <Pressable
+          style={styles.preferenceButtonWrap}
+          onPress={goToMatchPreferences}
         >
-          <VibeSeedsSection
-            ref={vibeSeedsSectionRef}
-            setIsPreferenceChanged={setIsPreferenceChanged}
+          <FastImage
+            source={require('@assets/images/common/Forward.webp')}
+            style={styles.image}
           />
-          <SpecificSeedsSection
-            ref={specificSeedsSectionRef}
-            setIsPreferenceChanged={setIsPreferenceChanged}
-          />
-          <CategorySeedsSection
-            ref={categorySeedsSectionRef}
-            setIsPreferenceChanged={setIsPreferenceChanged}
-          />
-          <LanguageSeedsSection
-            ref={languageSeedsSectionRef}
-            setIsPreferenceChanged={setIsPreferenceChanged}
-          />
-          <Pressable
-            style={styles.preferenceButtonWrap}
-            onPress={goToMatchPreferences}
-          >
-            <FastImage
-              source={require('@assets/images/common/Forward.webp')}
-              style={styles.image}
-            />
-            <StyledText style={styles.preferenceButtonText} variant="b1-m">
-              Match Preferences
-            </StyledText>
-          </Pressable>
-        </ScrollView>
-      </View>
-    </ToastProvider>
+          <StyledText style={styles.preferenceButtonText} variant="b1-m">
+            Match Preferences
+          </StyledText>
+        </Pressable>
+      </ScrollView>
+    </View>
   );
 };
 

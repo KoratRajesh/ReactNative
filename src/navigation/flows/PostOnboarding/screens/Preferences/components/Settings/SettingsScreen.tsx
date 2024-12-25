@@ -34,6 +34,7 @@ import { getAge } from '@utils';
 import FastImage from 'react-native-fast-image';
 import { PreferenceTypes } from '../../types';
 import { useNavigation } from '@react-navigation/native';
+import { dimensions } from '@foundation';
 
 const SettingsScreen = ({
   handlePreferencesChange,
@@ -116,7 +117,7 @@ const SettingsScreen = ({
 
   return (
     <BottomSheetProvider>
-      <View style={{ paddingTop: 70 }}>
+      <View style={{ marginTop: dimensions[4] }}>
         <ScrollView
           ref={scrollRef}
           bounces={false}
@@ -160,7 +161,6 @@ const SettingsScreen = ({
           </View>
         </ScrollView>
         <InviteConnectionsBottomSheet ref={referralSheetRef} showRewardCard />
-        {/* test InviteConnectionsBottomSheet */}
       </View>
     </BottomSheetProvider>
   );

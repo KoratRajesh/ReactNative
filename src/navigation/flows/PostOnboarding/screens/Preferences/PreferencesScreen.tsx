@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { View, Dimensions } from 'react-native';
+import { View } from 'react-native';
 import { Props, PreferenceTypes } from './types';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { dimensions } from '@foundation';
@@ -78,14 +78,12 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
     MatchPreference: () => (
       <SettingsScreen
         handlePreferencesChange={handlePreferencesChange}
-        // navigation={navigation}
         scrollToPauseAccount={route.params.scrollToPauseAccount}
       />
     ),
     MemePreference: () => (
       <MemePreferencesScreen
         handlePreferencesChange={handlePreferencesChange}
-        // navigation={navigation}
         removedSeed={route.params.removedSeed}
         vibeSeed={route.params.vibeSeed}
         vibeSeedsSectionRef={vibeSeedsSectionRef}
@@ -107,7 +105,7 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
 
   const renderTabBar = (props) => {
     return (
-      <Animated.View style={styles.tabbarWrapper}>
+      <Animated.View>
         <TabBar
           {...props}
           indicatorStyle={styles.indicator}
@@ -157,10 +155,6 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
           renderScene={renderScene}
           renderTabBar={renderTabBar}
           swipeEnabled={false}
-          initialLayout={{
-            height: 0,
-            width: Dimensions.get('window').width,
-          }}
           onIndexChange={setIndex}
         />
       </View>

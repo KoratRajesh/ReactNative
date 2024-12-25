@@ -24,6 +24,7 @@ const styles = StyleSheet.create({
   },
   list: {
     gap: dimensions[10],
+    paddingBottom: dimensions[8],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
   preferenceButtonText: {
@@ -50,7 +51,6 @@ const styles = StyleSheet.create({
   wrapper: {
     flex: 1,
     gap: dimensions[4],
-    // position: 'relative',
   },
 });
 

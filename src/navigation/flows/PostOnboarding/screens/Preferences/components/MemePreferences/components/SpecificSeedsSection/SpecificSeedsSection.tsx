@@ -119,7 +119,9 @@ const SpecificSeedsSection = forwardRef<SeedRef, Props>(
               vibe={secondSeedItem.name}
               onChange={toggleSecondSeed}
             />
-          ) : null}
+          ) : (
+            <View style={styles.emptyWrapper} />
+          )}
         </View>
       );
     }

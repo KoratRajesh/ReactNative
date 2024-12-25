@@ -24,7 +24,7 @@ const SpecificVibeCard = ({
       onPress={pressHandler}
     >
       <FastImage source={{ uri: imageSource }} style={styles.gif} />
-      <StyledText style={{ marginRight: 20 }} variant="b2-m">
+      <StyledText style={{ flex: 1 }} variant="b2-m">
         {vibe}
       </StyledText>
     </Pressable>

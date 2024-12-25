@@ -5,6 +5,10 @@ const styles = StyleSheet.create({
   cards: {
     gap: dimensions[3],
   },
+  emptyWrapper: {
+    flex: 1,
+    paddingHorizontal: dimensions[2],
+  },
   row: {
     flexDirection: 'row',
     gap: dimensions[3],
@@ -14,7 +18,7 @@ const styles = StyleSheet.create({
     borderColor: colors.divider.dividerBlueDiv,
   },
   wrapper: {
-    gap: dimensions[2],
+    gap: dimensions[4],
   },
 });
 
