@@ -75,6 +75,7 @@ import {
 } from './interventions';
 import type {
   ChatroomInterventionData,
+  ChatroomInterventionProps,
   ItemType,
   PostOnboardingFlowStackParamList,
   PostOnboardingNavigationProp,
@@ -867,9 +868,7 @@ const PostOnboardingFlow = () => {
           if (firstTime) {
             if ((config?.activityDateSet.length ?? 0) <= 2) {
               Toast.hide();
-              navigation.navigate('Home', {
-                screen: 'SchmoozedYou',
-              });
+              navigateToSchmoozedYouMatches();
               AnalyticsManager.logEvent({
                 eventType: EventEnum.SchmoozedYouAutoOpen,
                 eventName: 'appeared',
@@ -877,9 +876,7 @@ const PostOnboardingFlow = () => {
             }
           } else {
             Toast.hide();
-            navigation.navigate('Home', {
-              screen: 'SchmoozedYou',
-            });
+            navigateToSchmoozedYouMatches();
             AnalyticsManager.logEvent({
               eventType: EventEnum.SchmoozedYouAutoOpen,
               eventName: 'appeared',
@@ -963,6 +960,7 @@ const PostOnboardingFlow = () => {
       config?.showSchmoozedYouIntervention,
       disableSYIntervention,
       initMutate,
+      navigateToSchmoozedYouMatches,
       navigation,
       onPressToastViewProfile,
       pendingMatchList,
@@ -1780,20 +1778,6 @@ const PostOnboardingFlow = () => {
         interventionData.modal_meta.other_meta?.other_user_pic_url ?? '',
       ],
     });
-  interface ChatroomInterventionProps {
-    interventionData: Intervention;
-    userId: number;
-    config;
-    initMutate;
-    chatroomsIntervention: React.MutableRefObject<string[]>;
-    isMultipleChatrooms: React.MutableRefObject<boolean>;
-    setChatroomCreatedData: (
-      data:
-        | ChatroomInterventionData
-        | ((prev: ChatroomInterventionData) => ChatroomInterventionData)
-    ) => void;
-    setExternalChatroomData: (data) => void;
-  }
 
   const handleChatroomIntervention = async ({
     interventionData,

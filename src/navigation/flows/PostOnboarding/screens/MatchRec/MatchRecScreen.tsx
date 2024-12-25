@@ -549,10 +549,13 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   };
 
   const navigateToChatScreen = () => {
+    const chatroomId = localMatchData?.matchDetails.chatroomId;
+    if (!chatroomId) return;
+
     navigation.navigate('ChatMessages', {
       screen: 'NonCSChatMessagesList',
       params: {
-        chatRoomId: localMatchData?.matchDetails.chatroomId ?? '',
+        chatRoomId: chatroomId,
         fromSchmoozedYou: true,
       },
     });

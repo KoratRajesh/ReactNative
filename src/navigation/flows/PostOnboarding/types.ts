@@ -10,7 +10,12 @@ import type {
   UnderageScreenStackParamList,
   UserProfileScreenStackParamList,
 } from './screens';
-import type { ChatRoom, OfferVisibleOn, PurchasableGroupTypes } from '@types';
+import type {
+  ChatRoom,
+  Intervention,
+  OfferVisibleOn,
+  PurchasableGroupTypes,
+} from '@types';
 import { LocationPromptMeta, UserMoveRegion } from '@api/v3/users/types';
 import { MatchUgcMemes } from '@api/v3/matches/types';
 
@@ -210,3 +215,18 @@ export type {
   PostOnboardingFlowStackParamList,
   ChatroomInterventionData,
 };
+
+export interface ChatroomInterventionProps {
+  interventionData: Intervention;
+  userId: number;
+  config;
+  initMutate;
+  chatroomsIntervention: React.MutableRefObject<string[]>;
+  isMultipleChatrooms: React.MutableRefObject<boolean>;
+  setChatroomCreatedData: (
+    data:
+      | ChatroomInterventionData
+      | ((prev: ChatroomInterventionData) => ChatroomInterventionData)
+  ) => void;
+  setExternalChatroomData: (data) => void;
+}

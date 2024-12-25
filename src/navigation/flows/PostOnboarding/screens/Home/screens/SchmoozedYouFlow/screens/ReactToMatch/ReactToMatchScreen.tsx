@@ -169,10 +169,12 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
   const onReportPress = () => reportProfileRef.current?.openL1Sheet();
 
   const navigateToChatScreen = () => {
+    const chatroomId = localMatchData.matchDetails.chatroomId;
+    if (!chatroomId) return;
     navigation.replace('ChatMessages', {
       screen: 'NonCSChatMessagesList',
       params: {
-        chatRoomId: localMatchData.matchDetails.chatroomId ?? '',
+        chatRoomId: chatroomId,
         fromSchmoozedYou: true,
       },
     });
