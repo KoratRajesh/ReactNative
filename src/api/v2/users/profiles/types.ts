@@ -132,6 +132,20 @@ interface OtherUserProfileRawData extends BaseUserProfileRawData {
   };
 }
 
+export type RegisterProfileViewPayload = {
+  authToken: string;
+  payload: {
+    flow_name:
+      | 'SY_MINI_VIEW'
+      | 'SY_FULL_VIEW'
+      | 'SY_POST_MATCH_VIEW'
+      | 'CHAT_PROFILE_VIEW'
+      | 'MATCH_REC_VIEW'
+      | 'U1_MATCH_REC_VIEW';
+    other_user_ids: number[];
+  };
+};
+
 interface UserProfileRawData extends BaseUserProfileRawData {
   email_notification_meta: {
     is_notification_on: boolean;

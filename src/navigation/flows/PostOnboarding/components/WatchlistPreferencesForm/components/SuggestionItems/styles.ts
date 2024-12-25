@@ -17,9 +17,9 @@ const styles = StyleSheet.create({
   },
   rowItemIconButton: {
     alignItems: 'center',
+    aspectRatio: 1,
     backgroundColor: colors.primary.yaleBlue,
     borderRadius: borderRadii['full'],
-    height: dimensions[4],
     justifyContent: 'center',
     position: 'absolute',
     right: -dimensions[1.5],

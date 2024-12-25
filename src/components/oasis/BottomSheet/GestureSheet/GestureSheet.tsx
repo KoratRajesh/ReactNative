@@ -21,7 +21,6 @@ const screenHeight = Dimensions.get('window').height;
 
 // const statusBarHeight = StatusBar.currentHeight ?? 0;
 // const isWeirdDevice = Platform.OS === 'android' && statusBarHeight < 28;
-// console.log('isWeirdDevice', isWeirdDevice);
 // const diff = 44 + 48 + 20;
 // const diff = isWeirdDevice ? 44 + 48 + 20 : 96;
 const sheetMaxHeight = screenHeight - 52;

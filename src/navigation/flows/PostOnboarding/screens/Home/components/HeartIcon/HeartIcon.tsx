@@ -12,7 +12,7 @@ import { animatedIconPropAdapter } from '@utils';
 import { colors } from '@foundation';
 
 import type { TabBarIconProps } from '../types';
-import { useSchmoozedYouMatches } from '@hooks';
+import { useSchmoozedYouMatchesV2 } from '@hooks';
 import { useMemo } from 'react';
 import styles from './styles';
 
@@ -20,11 +20,11 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
 
 const HeartIcon = ({ isActive }: TabBarIconProps) => {
   const activeAnimation = useTabBarIconAnimation({ isActive });
-  const { data } = useSchmoozedYouMatches();
+  const { data } = useSchmoozedYouMatchesV2();
 
-  const schmoozedYouMatchList = useMemo(() => {
-    if (!data) return [];
-    return data.pages.flatMap((page) => page.schmoozedYouMatches);
+  const hasMatches = useMemo(() => {
+    if (!data) return false;
+    return data.bucketedSyMatches.some((bucket) => bucket.matches.length > 0);
   }, [data]);
 
   const shapeProps = useAnimatedProps(
@@ -59,9 +59,7 @@ const HeartIcon = ({ isActive }: TabBarIconProps) => {
           strokeWidth={1.2}
         />
       </Svg>
-      {(schmoozedYouMatchList.length ?? 0) > 0 && (
-        <View style={styles.heartIcon} />
-      )}
+      {hasMatches ? <View style={styles.heartIcon} /> : null}
     </View>
   );
 };
