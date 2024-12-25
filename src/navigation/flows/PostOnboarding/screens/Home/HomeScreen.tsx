@@ -523,7 +523,6 @@ const HomeScreen = ({ navigation }: Props) => {
               });
             }}
             onClose={() => {
-              // updateProfileInterventionTimeStamp();
               setEditProfile100thMemeModal(false);
             }}
           />

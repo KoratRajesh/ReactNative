@@ -13,6 +13,23 @@ const EditProfileIntervention = ({ onClose, onClickEdit }) => {
   });
   const percentCompleteLabel = `${percentComplete}% completed`;
 
+  const getProfileText = () => {
+    if (data?.gender === 'Male') {
+      return {
+        title:
+          'Complete your profile to rank higher and get seen first by potential matches.',
+        highlightedText: ['rank higher'],
+      };
+    } else {
+      return {
+        title:
+          'Complete your profile to attract the people who match your vibe.',
+        highlightedText: ['attract', 'match your vibe.'],
+      };
+    }
+  };
+  const result = getProfileText();
+
   return (
     <Pressable style={styles.outerWrapper} onPress={onClose}>
       <View style={styles.contentWrapper}>
@@ -40,10 +57,10 @@ const EditProfileIntervention = ({ onClose, onClickEdit }) => {
         <HighlightedText
           color={colors.primary.blueShadesBlue_4}
           colorVariant="h3"
-          coloredWords={['attract', 'match your vibe.']}
+          coloredWords={result.highlightedText}
           normalColor={colors.typography.vampireBlack}
           style={styles.descriptionText}
-          text="Complete your profile to attract the people who match your vibe."
+          text={result.title}
           variant="b-ultra"
         />
         <View
