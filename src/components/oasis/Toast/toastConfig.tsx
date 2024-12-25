@@ -203,11 +203,7 @@ const toastConfig: ToastConfig = {
         <StyledText style={styles.label} variant="b1-m">
           {props.text}
         </StyledText>
-        <FastImage
-          resizeMode="contain"
-          source={props.imageSource}
-          style={{ flex: 1 }}
-        />
+        <FastImage resizeMode="contain" source={props.imageSource} />
       </View>
     );
   },
@@ -228,6 +224,21 @@ const toastConfig: ToastConfig = {
     return (
       <View style={[styles.limitWrapper, props.extraStyles]}>
         <StyledText style={styles.infoText} variant="b1-m">
+          {props.text}
+        </StyledText>
+      </View>
+    );
+  },
+
+  infoIconToast: ({ props }) => {
+    return (
+      <View style={styles.infoIconWrapper}>
+        <FastImage
+          resizeMode="contain"
+          source={require('@assets/images/toast/info-toast.webp')}
+          style={styles.infoIcon}
+        />
+        <StyledText style={styles.infoIconText} variant="b1-m">
           {props.text}
         </StyledText>
       </View>

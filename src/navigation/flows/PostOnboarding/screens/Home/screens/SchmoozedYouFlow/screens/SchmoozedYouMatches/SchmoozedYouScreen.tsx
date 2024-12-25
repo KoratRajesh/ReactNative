@@ -35,7 +35,7 @@ import {
   IncognitoModalValueContext,
 } from './providers';
 import styles from './sstyles';
-
+import { PreferenceTypes } from '@navigation/flows/PostOnboarding/screens/Preferences/types';
 import { getGridMatches } from './utils';
 
 const MATCHES_PER_PAGE = 12;
@@ -120,7 +120,10 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   }, [navigation]);
 
   const goToSettingsScreen = useCallback(() => {
-    navigation.navigate('Settings', { scrollToPauseAccount: false });
+    navigation.navigate('Preferences', {
+      preference: PreferenceTypes.MATCH_PREFERENCE,
+      scrollToPauseAccount: false,
+    });
     AnalyticsManager.logEvent({
       eventType: EventEnum.SchmoozedYouScreen,
       eventName: 'Preferences screen',

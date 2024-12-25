@@ -1,4 +1,10 @@
-import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react';
 import { Pressable, View } from 'react-native';
 import Constants from 'expo-constants';
 
@@ -15,15 +21,16 @@ import styles from './styles';
 
 import type { MemeSeed } from '@types';
 import type { Props } from './types';
-import { MemePreferenceRoute, SeedRef } from '../../types';
-import { useRoute } from '@react-navigation/native';
+import { SeedRef } from '../../types';
+import Toast from 'react-native-toast-message';
+
 const MIN_MEME_VIBE_SELECTIONS: number =
   Constants.expoConfig?.extra?.userMemeVibeMinCount;
 
 const VibeSeedsSection = forwardRef<SeedRef, Props>(
-  ({ setIsPreferenceChanged }, ref) => {
+  ({ setIsPreferenceChanged, vibeSeed }, ref) => {
     const isDataInitializedRef = useRef(false);
-    const route = useRoute<MemePreferenceRoute>();
+
     const { data = [] } = useMemeSeedsQuery({
       select: (data) => data.vibeSeeds,
       onSuccess: (data) => {
@@ -45,6 +52,18 @@ const VibeSeedsSection = forwardRef<SeedRef, Props>(
       seeds: new Map<number, MemeSeed>(),
     }));
     const { seeds: selectedSeeds } = selectedSeedsData;
+
+    useEffect(() => {
+      if (isDataInitializedRef.current && selectedSeeds.size < 1) {
+        Toast.show({
+          type: 'infoIconToast',
+          props: {
+            text: 'Please select at least 3 topics to continue',
+          },
+          position: 'bottom',
+        });
+      }
+    }, [selectedSeeds.size]);
 
     useImperativeHandle(ref, () => ({
       getSelectedSeeds: () => {
@@ -87,7 +106,7 @@ const VibeSeedsSection = forwardRef<SeedRef, Props>(
             imageUrl={seed.imageUrl}
             isNew={seed.isNew}
             isSelected={selectedSeeds.has(seed.id)}
-            scrolledToSeed={route.params.vibeSeed == seed.serverName}
+            scrolledToSeed={vibeSeed == seed.serverName}
             title={seed.name}
           />
         </Pressable>
@@ -96,9 +115,12 @@ const VibeSeedsSection = forwardRef<SeedRef, Props>(
 
     return (
       <View style={styles.wrapper}>
-        <StyledText>
-          Select {MIN_MEME_VIBE_SELECTIONS} or more categories
-        </StyledText>
+        <View style={styles.titleWrapper}>
+          <StyledText variant="h4">Meme vibe</StyledText>
+          <StyledText style={styles.text} variant="b2-m">
+            Select {MIN_MEME_VIBE_SELECTIONS} or more categories
+          </StyledText>
+        </View>
         {renderedTiles}
       </View>
     );

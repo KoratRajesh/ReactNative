@@ -6,6 +6,7 @@ import {
   OutlinedText,
   Show,
   TopNavIconButton,
+  PreferenceIcon,
 } from '@components';
 import { borderRadii, colors, dimensions } from '@foundation';
 import {
@@ -18,7 +19,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { CreateHandleBottomSheet } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
 import { DBNotificationItem } from '@types';
-import FastImage from 'react-native-fast-image';
 import { HeaderProfileButton } from '../../../../components';
 import { MemeOfficerCard } from '@navigation/flows/PostOnboarding/components';
 import { NavigationProp } from '../../types';
@@ -27,6 +27,7 @@ import firestore from '@react-native-firebase/firestore';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
 import { useRealm } from '@realm/react';
+import { PreferenceTypes } from '@navigation/flows/PostOnboarding/screens/Preferences/types';
 
 const Header = () => {
   const ugcSheetRef = useRef<BottomSheetRef>(null);
@@ -65,7 +66,9 @@ const Header = () => {
   };
 
   const navigateToMemePreferencesScreen = () => {
-    navigation.navigate('MemePreferences', {});
+    navigation.navigate('Preferences', {
+      preference: PreferenceTypes.MEME_PREFERENCE,
+    });
   };
 
   const navigateToAddMemes = (images) => {
@@ -197,14 +200,16 @@ const Header = () => {
       </Show>
 
       <TopNavIconButton
+        size="md"
         icon={
-          <FastImage
-            source={require('@assets/images/meme-swipe-screen/sparkles.webp')}
-            style={styles.headerIcon}
+          <PreferenceIcon
+            color={colors.primary.yaleBlue}
+            size={dimensions[4]}
           />
         }
         onPress={navigateToMemePreferencesScreen}
       />
+
       <BottomSheet ref={createHandleRef} snapPoints={['100%']}>
         <CreateHandleBottomSheet
           closeBottomSheet={() => createHandleRef.current?.dismiss()}

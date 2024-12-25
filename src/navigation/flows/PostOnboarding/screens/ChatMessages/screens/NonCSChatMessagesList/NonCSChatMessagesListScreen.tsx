@@ -78,6 +78,7 @@ import firestore from '@react-native-firebase/firestore';
 import styles from './styles';
 import { useBothUserDetails } from './hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { PreferenceTypes } from '../../../Preferences/types';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
 
@@ -549,7 +550,11 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       },
     });
     pauseAccountSheetRef.current?.dismiss();
-    navigation.navigate('Settings', { scrollToPauseAccount: true });
+    navigation.navigate('Preferences', {
+      preference: PreferenceTypes.MATCH_PREFERENCE,
+      scrollToPauseAccount: true,
+    });
+    // navigation.navigate('Settings', { scrollToPauseAccount: true });
   };
 
   const onReportCatfish = async () => {

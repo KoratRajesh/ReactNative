@@ -24,7 +24,6 @@ import {
   InviteYourCrush,
   MatchFUEScreen,
   MatchProfileScreen,
-  MemePreferencesScreen,
   MyMemesPreviewScreen,
   NotificationCenter,
   OtherTGLocationsScreen,
@@ -33,7 +32,6 @@ import {
   RejectedPhotoBlocker,
   RelateScreen,
   SchmoozeGuideScreen,
-  SettingsScreen,
   SharedScreen,
   SuggestionScreen,
   UGCScreen,
@@ -155,6 +153,8 @@ import { transformRawChatRoom } from '@hooks/chatData/utils';
 import { useDevCycleClient } from '@devcycle/react-native-client-sdk';
 import { useNavigation } from '@react-navigation/native';
 import { useRealm } from '@realm/react';
+import PreferencesScreen from './screens/Preferences';
+import { PreferenceTypes } from './screens/Preferences/types';
 
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
@@ -715,7 +715,11 @@ const PostOnboardingFlow = () => {
       },
     });
     pauseAccountSheetRef.current?.dismiss();
-    navigation.navigate('Settings', { scrollToPauseAccount: true });
+    navigation.navigate('Preferences', {
+      preference: PreferenceTypes.MATCH_PREFERENCE,
+      scrollToPauseAccount: true,
+    });
+    // navigation.navigate('Settings', { scrollToPauseAccount: true });
   };
 
   const onDismissWeMetGuideSheet = () => {
@@ -2279,7 +2283,9 @@ const PostOnboardingFlow = () => {
 
   const onPressSelectVibe = () => {
     setShowResetModal(false);
-    navigation.navigate('MemePreferences', {});
+    navigation.navigate('Preferences', {
+      preference: PreferenceTypes.MEME_PREFERENCE,
+    });
   };
 
   const onPressDismissExternalModal = () => {
@@ -2394,21 +2400,12 @@ const PostOnboardingFlow = () => {
             }}
           />
           <PostOnboardingFlowStack.Screen
-            component={MemePreferencesScreen}
-            name="MemePreferences"
-            options={{
-              animation: 'slide_from_bottom',
-              animationDuration: 300,
-              gestureEnabled: Platform.OS == 'android',
-            }}
+            component={PreferencesScreen}
+            name="Preferences"
           />
           <PostOnboardingFlowStack.Screen
             component={MyMemesPreviewScreen}
             name="MyMemesPreview"
-          />
-          <PostOnboardingFlowStack.Screen
-            component={SettingsScreen}
-            name="Settings"
           />
           <PostOnboardingFlowStack.Screen
             component={PersonalSettingsScreen}

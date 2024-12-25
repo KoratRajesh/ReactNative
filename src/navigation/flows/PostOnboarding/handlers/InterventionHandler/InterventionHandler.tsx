@@ -31,6 +31,7 @@ import {
 } from '../../interventions';
 import { ReferredModal } from '../../components';
 import { Props } from './types';
+import { PreferenceTypes } from '../../screens/Preferences/types';
 
 const InterventionHandler = ({ setPaymentSuccessData }: Props) => {
   const client = useQueryClient();
@@ -516,7 +517,10 @@ const InterventionHandler = ({ setPaymentSuccessData }: Props) => {
         <ResetCompleteIntervention
           onPressSelectVibe={() => {
             setShowResetModal(false);
-            navigation.navigate('MemePreferences', {});
+            navigation.navigate('Preferences', {
+              preference: PreferenceTypes.MEME_PREFERENCE,
+            });
+            // navigation.navigate('MemePreferences', {});
           }}
         />
       </Modal>

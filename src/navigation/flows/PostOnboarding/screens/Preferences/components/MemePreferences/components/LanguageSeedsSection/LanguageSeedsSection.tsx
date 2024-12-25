@@ -5,13 +5,9 @@ import {
   useRef,
   useState,
 } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
-import {
-  Experimental_RadioChip as ExperimentalRadioChip,
-  Show,
-  StyledText,
-} from '@components';
+import { Show, StyledText } from '@components';
 
 import { useMemeSeedsQuery, useUserDetailsMutation } from '@hooks';
 import { useToast } from '@providers';
@@ -23,6 +19,7 @@ import styles from './styles';
 import type { MemeSeed } from '@types';
 import type { Props } from './types';
 import { SeedRef } from '../../types';
+
 const LanguageSection = forwardRef<SeedRef, Props>(
   ({ setIsPreferenceChanged }, ref) => {
     const showToast = useToast();
@@ -120,22 +117,37 @@ const LanguageSection = forwardRef<SeedRef, Props>(
 
       renderedChips.push(
         <View key={`row-${index}`} style={styles.row}>
-          <View style={styles.tileWrapper}>
-            <ExperimentalRadioChip
-              isSelected={isFirstSeedSelected}
-              label={firstSeedItem.name}
-              onChange={toggleFirstSeed}
-            />
-          </View>
-          <View style={styles.tileWrapper}>
+          <Pressable
+            style={[
+              styles.pressableWrapper,
+              isFirstSeedSelected ? styles.selectedWrapper : null,
+            ]}
+            onPress={() => toggleFirstSeed(!isFirstSeedSelected)}
+          >
+            <StyledText
+              style={isFirstSeedSelected ? styles.selectedSeedColor : null}
+              variant="b1-m"
+            >
+              {firstSeedItem.name}
+            </StyledText>
+          </Pressable>
+
+          <Pressable
+            style={[
+              styles.pressableWrapper,
+              isSecondSeedSelected ? styles.selectedWrapper : null,
+            ]}
+            onPress={() => toggleSecondSeed(!isSecondSeedSelected)}
+          >
             <Show when={!!secondSeedItem}>
-              <ExperimentalRadioChip
-                isSelected={isSecondSeedSelected}
-                label={secondSeedItem?.name}
-                onChange={toggleSecondSeed}
-              />
+              <StyledText
+                style={isSecondSeedSelected ? styles.selectedSeedColor : null}
+                variant="b1-m"
+              >
+                {secondSeedItem.name}
+              </StyledText>
             </Show>
-          </View>
+          </Pressable>
         </View>
       );
     }
