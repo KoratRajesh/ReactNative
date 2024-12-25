@@ -12,7 +12,6 @@ import {
   StyledText,
 } from '@components';
 
-import { useToast } from '@providers';
 import { useMemeSeedsQuery, useUserDetailsMutation } from '@hooks';
 
 import { dimensions } from '@foundation';
@@ -22,12 +21,12 @@ import type { MemeSeed } from '@types';
 import type { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { ProfileProgressBar } from '@navigation/flows/Onboarding/components';
+import Toast from 'react-native-toast-message';
 
 const MIN_MEME_VIBE_SELECTIONS: number =
   Constants.expoConfig?.extra?.userMemeVibeMinCount;
 
 const Form = ({ onSubmit, flow }: Props) => {
-  const showToast = useToast();
   const { bottom } = useSafeAreaInsets();
   const bottomMenuStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
 
@@ -65,9 +64,9 @@ const Form = ({ onSubmit, flow }: Props) => {
       },
     });
     if (selectedSeeds.size < MIN_MEME_VIBE_SELECTIONS) {
-      showToast({
-        label: `Select at least ${MIN_MEME_VIBE_SELECTIONS} topics`,
-        type: 'warning',
+      Toast.show({
+        text1: `Select at least ${MIN_MEME_VIBE_SELECTIONS} topics`,
+        type: 'warningToast',
       });
     } else {
       const parsedSelectedSeeds: Array<MemeSeed> = [];
