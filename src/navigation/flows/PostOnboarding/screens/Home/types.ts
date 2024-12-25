@@ -7,7 +7,7 @@ import type { PostOnboardingFlowStackParamList } from '../../types';
 const HomeScreenRoutes = [
   'ChatList',
   'MemeSwipe',
-  'SchmoozedYouMatches',
+  'SchmoozedYou',
   'AIBot',
 ] as const;
 type HomeScreenRoute = typeof HomeScreenRoutes[number];
@@ -15,7 +15,7 @@ type HomeScreenRoute = typeof HomeScreenRoutes[number];
 type HomeScreenTabParamList = {
   ChatList: { tab?: 'Matches' | 'Friends' };
   MemeSwipe: undefined;
-  SchmoozedYouMatches: undefined;
+  SchmoozedYou: undefined;
   AIBot: undefined;
 };
 

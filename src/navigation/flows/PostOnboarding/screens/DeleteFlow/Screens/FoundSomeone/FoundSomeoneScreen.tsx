@@ -5,6 +5,7 @@ import {
   LinkText,
   LoadingModal,
   ScreenFrame,
+  Show,
   StyledText,
   TopNavIconButton,
 } from '@components';
@@ -189,16 +190,18 @@ const FoundSomeoneScreen = ({ navigation }: Props) => {
             </View>
           </View>
         </View>
-        <StyledText
-          style={{ textAlign: 'center', marginTop: 4 }}
-          variant="b2-m"
-        >
-          Your lifetime subscription will be lost, refer to{' '}
-          <LinkText style={{ color: colors.primary.yaleBlue }} url={tncUri}>
-            Terms of use
-          </LinkText>{' '}
-          for details
-        </StyledText>
+        <Show when={availableItems?.premiumDetails.validityType === 'LIFETIME'}>
+          <StyledText
+            style={{ textAlign: 'center', marginTop: 4 }}
+            variant="b2-m"
+          >
+            Your lifetime subscription will be lost, refer to{' '}
+            <LinkText style={{ color: colors.primary.yaleBlue }} url={tncUri}>
+              Terms of use
+            </LinkText>{' '}
+            for details
+          </StyledText>
+        </Show>
         <View
           style={{
             flex: 1,

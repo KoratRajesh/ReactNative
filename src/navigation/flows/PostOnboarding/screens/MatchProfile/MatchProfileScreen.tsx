@@ -26,9 +26,10 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
   useEffect(() => {
     if (matchId)
       mutate({
-        otherUserId: matchId,
         payload: {
-          flow_name: from == 'schmoozedYou' ? 'schmoozed_you' : 'chat',
+          flow_name:
+            from == 'schmoozedYou' ? 'SY_POST_MATCH_VIEW' : 'CHAT_PROFILE_VIEW',
+          other_user_ids: [matchId],
         },
       });
   }, [from, matchId, mutate]);

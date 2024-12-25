@@ -31,7 +31,6 @@ import {
   useLocalComplimentData,
   usePendingMatches,
   useReactToMatchMutation,
-  useScreenCapture,
   useUserDetailsQuery,
   useViewProfileMutation,
 } from '@hooks';
@@ -47,7 +46,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import FastImage from 'react-native-fast-image';
 import { MatchProfile } from '@api/v3/matches/types';
-import { MatchSuccessModal } from '../ReactToMatch/components';
 import { PendingMatchCard } from '../../components';
 import { PendingMatchRef } from '../../components/profile/PendingMatchCard/types';
 import { QueryKeyGenerator } from '@utils';
@@ -56,6 +54,7 @@ import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import styles from './styles';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { MatchSuccessModal } from '../Home/screens/SchmoozedYouFlow/screens/ReactToMatch/components';
 
 const BACKGROUND = [colors.background.tidalGreen, colors.background.tidalGreen];
 
@@ -567,14 +566,17 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   }, [matchProfileData]);
 
   useEffect(() => {
-    if (matchProfileData)
+    if (matchProfileData) {
       viewProfileMutate({
-        otherUserId: matchProfileData?.otherUserProfile.userId,
         payload: {
           flow_name:
-            route.params.type === 'pending' ? 'match_rec' : 'u1_match_rec',
+            route.params.type === 'pending'
+              ? 'MATCH_REC_VIEW'
+              : 'U1_MATCH_REC_VIEW',
+          other_user_ids: [matchProfileData.otherUserProfile.userId],
         },
       });
+    }
   }, [matchProfileData, route.params.type, viewProfileMutate]);
 
   useFocusEffect(() => {
@@ -608,7 +610,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     return listener;
   }, [navigation, matchList, queryClient, onDismissSchmoozedYouSheet]);
 
-  useScreenCapture();
+  // useScreenCapture();
 
   return (
     <BottomSheetProvider>

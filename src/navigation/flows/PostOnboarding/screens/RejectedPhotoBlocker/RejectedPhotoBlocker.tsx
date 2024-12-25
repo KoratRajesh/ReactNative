@@ -1,3 +1,5 @@
+import { Alert, Dimensions, Pressable, View } from 'react-native';
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BaseButton,
   ForwardIcon,
@@ -13,17 +15,15 @@ import {
   useFetchInitData,
   useUserDetailsQuery,
 } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { useQueryClient } from '@providers';
-import { UserProfile } from '@types';
-import { QueryKeyGenerator } from '@utils';
 import { useEffect, useRef } from 'react';
-import { Alert, Dimensions, Pressable, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
 
-import styles from './styles';
-import { Props } from './types';
 import { ExtraQuestion } from '@navigation/flows/Common/ScreenWrappers/RejectedPhotoWrapper/components';
+import FastImage from 'react-native-fast-image';
+import { Props } from './types';
+import { QueryKeyGenerator } from '@utils';
+import { UserProfile } from '@types';
+import styles from './styles';
+import { useQueryClient } from '@providers';
 
 const RejectedPhotoBlocker = ({
   onClickChallengeDismiss,
@@ -172,7 +172,7 @@ const RejectedPhotoBlocker = ({
                 : 'Please upload a different photo with your face clearly visible to continue.'}
             </StyledText>
           </View>
-          <View
+          {/* <View
             style={{
               backgroundColor: colors.monoVariants.chillGrey_1,
               borderRadius: dimensions[2],
@@ -191,7 +191,7 @@ const RejectedPhotoBlocker = ({
               No one can take screenshots of photos or details you add to your
               profile
             </StyledText>
-          </View>
+          </View> */}
           <View
             style={{
               width: '100%',

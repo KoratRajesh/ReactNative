@@ -1,23 +1,15 @@
 import { PlusIcon, Show, TickIcon } from '@components';
 import { colors, dimensions } from '@foundation';
-import { ReactNode, useCallback, useMemo } from 'react';
+import { ReactNode, useMemo } from 'react';
 import { Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import { ItemRowProps } from './types';
+import { ItemRowProps, PlusButtonProps } from './types';
 import styles from './styles';
 import { LinearGradient } from 'expo-linear-gradient';
-import { InitWatchlist } from '@types';
 
 const MAX_ITEMS = 4;
 
 const SuggestionItems = ({ items, onClick, selectedItems }: ItemRowProps) => {
-  const onClickItem = useCallback(
-    (movie: InitWatchlist) => {
-      onClick(movie);
-    },
-    [onClick]
-  );
-
   const renderedItems = useMemo(() => {
     const renderedItems: ReactNode[] = [];
     const moviesToRender = items.slice(0, MAX_ITEMS);
@@ -26,10 +18,7 @@ const SuggestionItems = ({ items, onClick, selectedItems }: ItemRowProps) => {
       const imgSource = item.thumbnailUrl;
       renderedItems.push(
         <View key={item?.externalId ?? ''} style={styles.rowItem}>
-          <Pressable
-            style={styles.rowItemImage}
-            onPress={() => onClickItem(item)}
-          >
+          <Pressable style={styles.rowItemImage} onPress={() => onClick(item)}>
             <FastImage
               source={{ uri: imgSource, cache: 'web' }}
               style={{ aspectRatio: 0.7, width: '100%', borderRadius: 6 }}
@@ -39,7 +28,7 @@ const SuggestionItems = ({ items, onClick, selectedItems }: ItemRowProps) => {
             </Show>
           </Pressable>
           <Show
-            fallback={<PlusButton onClickItem={onClickItem} />}
+            fallback={<PlusButton onClickItem={() => onClick(item)} />}
             when={selectedItems.has(item?.externalId ?? '')}
           >
             <TickButton />
@@ -49,7 +38,7 @@ const SuggestionItems = ({ items, onClick, selectedItems }: ItemRowProps) => {
     });
 
     return renderedItems;
-  }, [items, onClickItem, selectedItems]);
+  }, [items, onClick, selectedItems]);
 
   const renderedView = useMemo(() => {
     return <View style={styles.row}>{renderedItems}</View>;
@@ -71,7 +60,7 @@ const TickButton = () => (
   </LinearGradient>
 );
 
-const PlusButton = ({ onClickItem }) => (
+const PlusButton = ({ onClickItem }: PlusButtonProps) => (
   <Pressable style={styles.rowItemIconButton} onPress={onClickItem}>
     <PlusIcon color={colors.common.white} size={dimensions[3]} />
   </Pressable>
