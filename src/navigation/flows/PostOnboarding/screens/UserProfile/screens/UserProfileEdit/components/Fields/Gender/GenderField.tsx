@@ -23,7 +23,6 @@ const GenderField = ({
     notifyOnChangeProps: ['data'],
   });
 
-  // const showToast = useToast();
   // const { mutateAsync } = useUserDetailsMutation({
   // onSuccess: () => bottomSheetRef.current?.dismiss(),
   // onError: () => {

@@ -4,6 +4,7 @@ import FastImage from 'react-native-fast-image';
 import { View } from 'react-native';
 import styles from './styles';
 import type { Props } from './types';
+import { capitalizeFirstLetter } from '@utils';
 
 const PurchaseDetail = ({ source, title, value }: Props) => {
   return (
@@ -18,7 +19,7 @@ const PurchaseDetail = ({ source, title, value }: Props) => {
         style={{ color: colors.typography.vampireBlack }}
         variant="b1-m"
       >
-        {value.capitalizeFirstLetter()}
+        {capitalizeFirstLetter(value)}
       </StyledText>
     </View>
   );

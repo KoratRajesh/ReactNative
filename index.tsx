@@ -6,8 +6,8 @@ import {
   Message,
   NotificationItem,
 } from '@db/realm';
-import { DevCycleProvider, QueryProvider, ToastProvider } from '@providers';
-import { Toast as LocalToast, toastConfig } from '@components';
+import { DevCycleProvider, QueryProvider } from '@providers';
+import { toastConfig } from '@components';
 
 import App from './src/App';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -48,10 +48,8 @@ const AppWithProviders = () => {
               <PortalProvider>
                 <GestureHandlerRootView style={{ flex: 1 }}>
                   <StrictMode>
-                    <ToastProvider toastComponent={LocalToast}>
-                      <App />
-                      <Toast config={toastConfig} />
-                    </ToastProvider>
+                    <App />
+                    <Toast config={toastConfig} />
                   </StrictMode>
                 </GestureHandlerRootView>
               </PortalProvider>

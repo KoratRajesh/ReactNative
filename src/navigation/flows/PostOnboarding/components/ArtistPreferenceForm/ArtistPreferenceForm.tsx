@@ -140,7 +140,7 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
 
         Toast.show({
           text1: 'Failed to save artists. Please try again later.',
-          type: 'warning',
+          type: 'warningToast',
         });
       },
       onSuccess: () => {

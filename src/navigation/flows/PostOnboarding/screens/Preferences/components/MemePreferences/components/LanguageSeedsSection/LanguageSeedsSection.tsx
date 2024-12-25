@@ -10,7 +10,6 @@ import { Pressable, View } from 'react-native';
 import { Show, StyledText } from '@components';
 
 import { useMemeSeedsQuery, useUserDetailsMutation } from '@hooks';
-import { useToast } from '@providers';
 
 import { debounce } from '@utils';
 
@@ -19,10 +18,9 @@ import styles from './styles';
 import type { MemeSeed } from '@types';
 import type { Props } from './types';
 import { SeedRef } from '../../types';
-
+import Toast from 'react-native-toast-message';
 const LanguageSection = forwardRef<SeedRef, Props>(
   ({ setIsPreferenceChanged }, ref) => {
-    const showToast = useToast();
     const [selectedSeedsData, setSelectedSeedsData] = useState(() => ({
       seeds: new Map<number, MemeSeed>(),
     }));
@@ -84,9 +82,9 @@ const LanguageSection = forwardRef<SeedRef, Props>(
             return { seeds };
           });
         } else {
-          showToast({
-            label: 'Cannot deselect English',
-            type: 'warning',
+          Toast.show({
+            text1: 'Cannot deselect English',
+            type: 'warningToast',
           });
         }
       };
@@ -108,9 +106,9 @@ const LanguageSection = forwardRef<SeedRef, Props>(
             return { seeds };
           });
         } else {
-          showToast({
-            label: 'Cannot deselect English',
-            type: 'warning',
+          Toast.show({
+            text1: 'Cannot deselect English',
+            type: 'warningToast',
           });
         }
       };
