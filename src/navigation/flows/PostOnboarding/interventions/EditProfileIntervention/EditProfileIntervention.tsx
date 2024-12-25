@@ -1,16 +1,13 @@
-import { BaseButton, EditIcon, StyledText } from '@components';
-import { borderRadii, colors, dimensions } from '@foundation';
-import { convertBase100ToHex } from '@utils';
-import { Pressable, View, StyleSheet } from 'react-native';
-
+import { BaseButton, EditIcon, HighlightedText, StyledText } from '@components';
+import { Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
-
 import { useUserDetailsQuery } from '@hooks';
 import { ProfileProgressRing } from '../../screens/UserProfile/screens/UserProfileOverview/components/Avatar';
+import styles from './styles';
+import { colors } from '@foundation';
 
 const EditProfileIntervention = ({ onClose, onClickEdit }) => {
   const { data } = useUserDetailsQuery();
-
   const { data: percentComplete = 10 } = useUserDetailsQuery({
     select: (data) => data.profileCompletionPercentage,
   });
@@ -19,12 +16,7 @@ const EditProfileIntervention = ({ onClose, onClickEdit }) => {
   return (
     <Pressable style={styles.outerWrapper} onPress={onClose}>
       <View style={styles.contentWrapper}>
-        <StyledText variant="h3">Update profile</StyledText>
-
-        <View
-          style={styles.imageTile}
-          // onPress={onPress}
-        >
+        <View style={styles.imageTile}>
           <View style={styles.circleWrapper}>
             <View style={styles.imageWrapper}>
               <ProfileProgressRing />
@@ -39,13 +31,21 @@ const EditProfileIntervention = ({ onClose, onClickEdit }) => {
               />
             </View>
             <View style={styles.tagWrapper}>
-              <StyledText variant="b2-m">{percentCompleteLabel}</StyledText>
+              <StyledText style={styles.progressText} variant="b2-m">
+                {percentCompleteLabel}
+              </StyledText>
             </View>
           </View>
         </View>
-        <StyledText style={styles.descriptionText} variant="b2-m">
-          Get upto 5x more schmoozes by completing at least 80% of your profile
-        </StyledText>
+        <HighlightedText
+          color={colors.primary.blueShadesBlue_4}
+          colorVariant="h3"
+          coloredWords={['attract', 'match your vibe.']}
+          normalColor={colors.typography.vampireBlack}
+          style={styles.descriptionText}
+          text="Complete your profile to attract the people who match your vibe."
+          variant="b-ultra"
+        />
         <View
           style={{
             width: '100%',
@@ -53,7 +53,7 @@ const EditProfileIntervention = ({ onClose, onClickEdit }) => {
         >
           <BaseButton
             icon={<EditIcon />}
-            label="Edit Profile"
+            label="Update profile"
             size="lg"
             onPress={onClickEdit}
           />
@@ -62,62 +62,5 @@ const EditProfileIntervention = ({ onClose, onClickEdit }) => {
     </Pressable>
   );
 };
-
-const styles = StyleSheet.create({
-  circleWrapper: {
-    alignItems: 'center',
-
-    justifyContent: 'center',
-  },
-  contentWrapper: {
-    alignItems: 'center',
-    backgroundColor: colors.common.white,
-    borderRadius: 12,
-    bottom: 50,
-    gap: dimensions[3],
-    padding: dimensions[5],
-    position: 'absolute',
-    width: '100%',
-  },
-  descriptionText: {
-    color: colors.typography.onyx,
-    marginTop: dimensions[3],
-    textAlign: 'center',
-  },
-  image: {
-    aspectRatio: 1 / 1,
-    borderRadius: borderRadii.full,
-  },
-  imageTile: {
-    alignItems: 'center',
-  },
-  imageWrapper: {
-    aspectRatio: 1 / 1,
-    backgroundColor: colors.common.white,
-    borderRadius: borderRadii.full,
-
-    height: dimensions[32],
-
-    padding: dimensions[1.5],
-    width: dimensions[32],
-  },
-  outerWrapper: {
-    alignItems: 'center',
-    backgroundColor: colors.common.black + convertBase100ToHex(80),
-    height: '100%',
-    padding: dimensions[5],
-
-    width: '100%',
-  },
-
-  tagWrapper: {
-    backgroundColor: colors.semantics.cosmicYellowYellow_1,
-    borderRadius: 20,
-    bottom: 0,
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    position: 'absolute',
-  },
-});
 
 export default EditProfileIntervention;

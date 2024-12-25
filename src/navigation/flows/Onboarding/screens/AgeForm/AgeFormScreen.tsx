@@ -175,7 +175,7 @@ const AgeFormScreen = ({ navigation }: Props) => {
         </View>
         <CenterModal ref={confirmationModalRef}>
           <ConfirmationModal
-            highlightWord={`${usersAge}`}
+            highlightWords={[`${usersAge}`]}
             icon={<BirthdayIcon />}
             subtitle="Make sure this is your correct age as you can’t change this later"
             title={`You are ${usersAge}`}

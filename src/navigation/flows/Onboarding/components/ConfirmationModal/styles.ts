@@ -18,10 +18,6 @@ const styles = StyleSheet.create({
   buttonText: {
     color: colors.primary.yaleBlue,
   },
-  highlightWord: {
-    color: colors.primary.blueShadesBlue_4,
-    textAlign: 'center',
-  },
   iconWraper: {
     alignItems: 'center',
     backgroundColor: colors.primary.blueShadesBlue_10,
@@ -35,7 +31,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   title: {
-    color: colors.typography.vampireBlack,
     textAlign: 'center',
   },
   titleWraper: { gap: 8 },

@@ -131,7 +131,7 @@ const Form = ({ initialSelectedGenders = [], onSubmit, flow }: Props) => {
       </View>
       <CenterModal ref={confirmationModalRef}>
         <ConfirmationModal
-          highlightWord={gendersString}
+          highlightWords={[gendersString]}
           subtitle="If not, edit your preferences now"
           title={`You want to match with ${gendersString}?`}
           icon={

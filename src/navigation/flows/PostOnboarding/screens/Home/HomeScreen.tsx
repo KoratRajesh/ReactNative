@@ -116,7 +116,7 @@ const HomeScreen = ({ navigation }: Props) => {
 
   const [editProfileModal, setEditProfileModal] = useState(false);
   const [editProfile100thMemeModal, setEditProfile100thMemeModal] =
-    useState(true);
+    useState(false);
 
   const client = useQueryClient();
 
