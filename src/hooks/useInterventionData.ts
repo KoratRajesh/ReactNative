@@ -13,6 +13,7 @@ export type QueryData = {
   showNotificationIntervention: boolean;
   showChatIntervention: boolean;
   showEditProfileIntervention: boolean;
+  show100thMemeEditProfileIntervention: boolean;
   showRatingReviewIntervention: boolean;
   showRatingReferralPrompt: boolean;
   showPauseModeIntervention: boolean;

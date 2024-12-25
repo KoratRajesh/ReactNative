@@ -25,6 +25,7 @@ import {
   NotificationIntervention,
   RatingReviewAnswerContent,
   RatingReviewInterventionContent,
+  UpdateProfileIntervention,
 } from '../../interventions';
 import {
   EmailSuccessSheet,
@@ -110,6 +111,8 @@ const HomeScreen = ({ navigation }: Props) => {
   const [showChatIntervention, setShowChatIntervention] = useState(false);
 
   const [editProfileModal, setEditProfileModal] = useState(false);
+  const [editProfile100thMemeModal, setEditProfile100thMemeModal] =
+    useState(true);
 
   const client = useQueryClient();
 
@@ -265,6 +268,17 @@ const HomeScreen = ({ navigation }: Props) => {
           return {
             ...data,
             showEmailNotificationPrompt: false,
+          };
+        }
+      );
+    } else if (interventionData?.show100thMemeEditProfileIntervention) {
+      setEditProfile100thMemeModal(true);
+      client.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            show100thMemeEditProfileIntervention: false,
           };
         }
       );
@@ -486,6 +500,25 @@ const HomeScreen = ({ navigation }: Props) => {
                 eventName: 'Dismissed',
               });
               setEditProfileModal(false);
+            }}
+          />
+        </Modal>
+        <Modal
+          transparent
+          animationType="fade"
+          visible={editProfile100thMemeModal ? isFocused : false}
+        >
+          <UpdateProfileIntervention
+            onClickEdit={() => {
+              setEditProfile100thMemeModal(false);
+              navigation.navigate('UserProfile', {
+                screen: 'UserProfileEdit',
+                params: { incognitoStatus: false },
+              });
+            }}
+            onClose={() => {
+              // updateProfileInterventionTimeStamp();
+              setEditProfile100thMemeModal(false);
             }}
           />
         </Modal>
