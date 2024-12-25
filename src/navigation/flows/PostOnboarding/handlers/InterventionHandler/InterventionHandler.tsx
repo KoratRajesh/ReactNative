@@ -520,7 +520,6 @@ const InterventionHandler = ({ setPaymentSuccessData }: Props) => {
             navigation.navigate('Preferences', {
               preference: PreferenceTypes.MEME_PREFERENCE,
             });
-            // navigation.navigate('MemePreferences', {});
           }}
         />
       </Modal>

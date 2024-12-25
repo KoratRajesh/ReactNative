@@ -41,7 +41,6 @@ const FaqCta = ({ faq }: Props) => {
       preference: PreferenceTypes.MATCH_PREFERENCE,
       scrollToPauseAccount: false,
     });
-    // navigation.navigate('Settings', { scrollToPauseAccount: false });
   }, [navigation]);
 
   const navigateToProfileView = useCallback(() => {

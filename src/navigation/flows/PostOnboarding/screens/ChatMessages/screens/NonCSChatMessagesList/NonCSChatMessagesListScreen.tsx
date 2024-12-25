@@ -554,7 +554,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       preference: PreferenceTypes.MATCH_PREFERENCE,
       scrollToPauseAccount: true,
     });
-    // navigation.navigate('Settings', { scrollToPauseAccount: true });
   };
 
   const onReportCatfish = async () => {

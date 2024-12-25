@@ -203,7 +203,11 @@ const toastConfig: ToastConfig = {
         <StyledText style={styles.label} variant="b1-m">
           {props.text}
         </StyledText>
-        <FastImage resizeMode="contain" source={props.imageSource} />
+        <FastImage
+          resizeMode="contain"
+          source={props.imageSource}
+          style={{ flex: 1 }}
+        />
       </View>
     );
   },

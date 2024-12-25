@@ -719,7 +719,6 @@ const PostOnboardingFlow = () => {
       preference: PreferenceTypes.MATCH_PREFERENCE,
       scrollToPauseAccount: true,
     });
-    // navigation.navigate('Settings', { scrollToPauseAccount: true });
   };
 
   const onDismissWeMetGuideSheet = () => {
