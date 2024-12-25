@@ -1,6 +1,7 @@
 import type { Compliment, ComplimentRaw, MatchReaction } from '@types';
 import { CamelCasedPropertiesDeep } from 'type-fest';
 import { AvailableItemRaw } from '../products/types';
+import { MatchRaw } from '@api/v3/matches/types';
 
 export interface InviteCrushAPIResponse {
   success: boolean;
@@ -109,6 +110,15 @@ interface GetMatchEquationAPIResponse extends BaseAPIResponse {
   data: { match_equation: number[] };
 }
 
+interface GetSingleSchmoozedYouMatchAPIPayload extends BaseAPIPayload {
+  otherUserId: number;
+}
+
+interface GetSingleSchmoozedYouMatchAPIResponse extends BaseAPIResponse {
+  success: boolean;
+  data: MatchRaw;
+}
+
 export type {
   GetMatchEquationAPIPayload,
   GetMatchEquationAPIResponse,
@@ -118,4 +128,6 @@ export type {
   ReactToMatchData,
   InvitedCrushDataRaw,
   InvitedCrushData,
+  GetSingleSchmoozedYouMatchAPIPayload,
+  GetSingleSchmoozedYouMatchAPIResponse,
 };

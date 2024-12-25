@@ -1,0 +1,69 @@
+import { useQuery, UseQueryOptions } from '@tanstack/react-query';
+import Constants from 'expo-constants';
+
+import { useQueryClient } from '@providers';
+import { Logger, QueryKeyGenerator } from '@utils';
+
+import { useSignInStatus } from '@hooks';
+import { MatchProfile } from '@api/v3/matches/types';
+
+const REQUEST_RETRY_COUNT: number =
+  Constants.expoConfig?.extra?.requestRetryCount;
+
+type QueryData = {
+  visitCounter: number;
+  lastVisitDuration: number;
+  currentVisitStartTime: number | null;
+  didVisitViewProfileInLastVisit: boolean;
+  didSchmoozeSomeoneInLastVisit: boolean;
+  viewedProfileIds: Set<number>;
+  recentMatches: MatchProfile[];
+};
+interface Options<TData>
+  extends Omit<
+    UseQueryOptions<QueryData, unknown, TData, string[]>,
+    'queryKey' | 'queryFn' | 'cacheTime' | 'select'
+  > {
+  select?: (data: QueryData) => TData;
+}
+
+const useSchmoozedYouCache = <T = QueryData>(options?: Options<T>) => {
+  const { isSignedIn } = useSignInStatus();
+  const queryClient = useQueryClient();
+
+  const schmoozedYouCacheQuery = useQuery({
+    queryKey: QueryKeyGenerator.SchmoozedYouCache(),
+    queryFn: async ({ queryKey }) => {
+      const previousData = queryClient.getQueryData<QueryData>(queryKey);
+
+      if (previousData) {
+        return previousData;
+      } else {
+        return {
+          visitCounter: 0,
+          lastVisitDuration: 0,
+          currentVisitStartTime: 0,
+          didVisitViewProfileInLastVisit: false,
+          didSchmoozeSomeoneInLastVisit: false,
+          viewedProfileIds: new Set<number>(),
+          recentMatches: [],
+        };
+      }
+    },
+    enabled: isSignedIn,
+    refetchOnReconnect: false,
+    refetchOnWindowFocus: false,
+    retry: REQUEST_RETRY_COUNT,
+    onError: () => {
+      Logger.error({
+        error: new Error('Failed to fetch schmoozed you data'),
+      });
+    },
+    ...options,
+  });
+
+  return schmoozedYouCacheQuery;
+};
+
+export default useSchmoozedYouCache;
+export { QueryData as SchmoozedYouCacheData };

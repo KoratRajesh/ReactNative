@@ -32,8 +32,8 @@ import MenuSheetContent from './components/MenuSheetContent/MenuSheetContent';
 import { useNavigation } from '@react-navigation/native';
 import { EditProfileNavigationProp } from '../../../types';
 import { BioPromtType } from './components/AddPromptSheetContent/types';
-import { useToast } from '@providers';
 import { AnalyticsManager, EventEnum } from '@managers';
+import Toast from 'react-native-toast-message';
 
 const MAX_PROMPTS = 2;
 
@@ -43,7 +43,6 @@ const PromptsField = (props, ref) => {
   const navigation = useNavigation<EditProfileNavigationProp>();
   const [localPrompt, setLocalPrompt] = useState<Prompt>();
   const [index, setIndex] = useState(0);
-  const showToast = useToast();
 
   const { data: userConfig } = useFetchInitData({
     select: (data) => data.userAppConfig,
@@ -56,9 +55,9 @@ const PromptsField = (props, ref) => {
   const { mutateAsync } = useUserDetailsMutation({
     onSuccess: () => {},
     onError: () => {
-      showToast({
-        label: 'Failed to save prompt and answer. Please try again later.',
-        type: 'warning',
+      Toast.show({
+        text1: 'Failed to save prompt and answer. Please try again later.',
+        type: 'warningToast',
       });
     },
   });

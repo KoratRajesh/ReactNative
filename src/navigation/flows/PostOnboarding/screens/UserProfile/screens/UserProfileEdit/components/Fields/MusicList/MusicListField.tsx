@@ -20,7 +20,7 @@ import {
 
 import SectionHeader from '../../SectionHeader';
 
-import { useQueryClient, useToast } from '@providers';
+import { useQueryClient } from '@providers';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import {
@@ -37,6 +37,7 @@ import type { FieldRef } from '../types';
 import type { UnregisteredArtist, UserProfile } from '@types';
 
 import { QueryKeyGenerator } from '@utils';
+import Toast from 'react-native-toast-message';
 
 const ITEMS_MAX_COUNT: number =
   Constants.expoConfig?.extra?.userPlaylistMaxCount;
@@ -68,16 +69,15 @@ const MusicListField = forwardRef<FieldRef, Props>(
       }
     }, [artistList]);
     const queryClient = useQueryClient();
-    const showToast = useToast();
     const { mutate } = useUserDetailsMutation({
       onError: (_, __, oldData) => {
         if (oldData?.artists) {
           dispatch({ action: 'RE_INITIALIZE', list: oldData.artists });
         }
 
-        showToast({
-          label: 'Failed to save artists. Please try again later.',
-          type: 'warning',
+        Toast.show({
+          text1: 'Failed to save artists. Please try again later.',
+          type: 'warningToast',
         });
       },
     });

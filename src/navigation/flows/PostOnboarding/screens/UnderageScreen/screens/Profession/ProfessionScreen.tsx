@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
-import { capitalizeFirstLetter } from '@utils';
-
 import type { Props } from './types';
 import Toast from 'react-native-toast-message';
 import { ProfessionWrapper } from '@navigation/flows/Common';
+import { capitalizeFirstLetter } from '@utils';
 
 const ProfessionScreen = ({ navigation }: Props) => {
   const { isLoading, mutateAsync, isPaused } = useUserDetailsMutation();
