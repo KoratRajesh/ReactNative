@@ -1,4 +1,5 @@
 import {
+  AddPromptsScreen,
   AgeBlockerScreen,
   AgeFormScreen,
   ArtistPreferencesScreen,
@@ -23,6 +24,7 @@ import {
   PermissionsScreen,
   PhotoUploadScreen,
   ProfessionScreen,
+  PromptsScreen,
   RejectedPhotoUploadScreen,
   SchmoozerScreen,
   WatchlistPreferencesScreen,
@@ -347,6 +349,14 @@ const OnboardingFlow = ({ onComplete }: Props) => {
             <OnboardingFlowStack.Screen
               component={AlbumPickerScreen}
               name="AlbumPicker"
+            />
+            <OnboardingFlowStack.Screen
+              component={PromptsScreen}
+              name="Prompts"
+            />
+            <OnboardingFlowStack.Screen
+              component={AddPromptsScreen}
+              name="AddPrompts"
             />
             <OnboardingFlowStack.Screen
               component={MemeSwipeFUEScreen}
