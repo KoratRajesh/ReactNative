@@ -3,8 +3,8 @@ import { colors, dimensions } from '@foundation';
 import {
   BottomSheet,
   BottomSheetRef,
+  HighlightedText,
   PlusIcon,
-  StyledText,
   TopNavIconButton,
 } from '@components';
 import type { Props } from './types';
@@ -16,7 +16,13 @@ import { BioPromtType } from '@navigation/flows/Onboarding/screens/AddPrompts/ty
 import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
 import { useNavigation } from '@react-navigation/native';
 
-const NudgeFillPrompt = ({ borderRadius, variant, matchUserPic }: Props) => {
+const NudgeFillPrompt = ({
+  borderRadius,
+  variant,
+  matchUserPic,
+  nudgeMessage,
+  nudgeHighlightedWords,
+}: Props) => {
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
 
   const addPromptSheetRef = useRef<BottomSheetRef>(null);
@@ -33,9 +39,6 @@ const NudgeFillPrompt = ({ borderRadius, variant, matchUserPic }: Props) => {
   const onPressNudge = () => {
     addPromptSheetRef.current?.present();
   };
-
-  const complimentText =
-    '<User> likes profile with prompts. Add your prompt to impress them';
 
   const wrapeprStyles: ViewStyle = {
     backgroundColor: colors.typography.vampireBlack,
@@ -59,7 +62,7 @@ const NudgeFillPrompt = ({ borderRadius, variant, matchUserPic }: Props) => {
         params: {
           type: type,
           promt: type === BioPromtType.AddBio ? 'Bio' : '',
-          index: 0,
+          index: prompts.length > 0 ? 1 : 0,
           response: '',
           matchUserPic: matchUserPic,
         },
@@ -81,9 +84,15 @@ const NudgeFillPrompt = ({ borderRadius, variant, matchUserPic }: Props) => {
             }
             onPress={onPressNudge}
           />
-          <StyledText style={styles.complimentText} variant="b2-m">
-            {complimentText}
-          </StyledText>
+          <HighlightedText
+            color={colors.background.tidalGreen}
+            colorVariant="b2-m"
+            coloredWords={nudgeHighlightedWords}
+            normalColor={colors.background.white}
+            style={styles.complimentText}
+            text={nudgeMessage}
+            variant="b2-m"
+          />
         </Pressable>
       </View>
       <BottomSheet ref={addPromptSheetRef}>

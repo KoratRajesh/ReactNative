@@ -7,7 +7,6 @@ const styles = StyleSheet.create({
     height: dimensions[3],
   },
   complimentText: {
-    color: colors.background.white,
     flex: 1,
   },
   complimentView: {

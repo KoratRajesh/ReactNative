@@ -5,4 +5,7 @@ export interface Props {
   index: number;
   matchType?: 'pending' | 'schmooze';
   matchUserPic?: string;
+  showPromtNudge?: boolean;
+  nudgeMessage?: string;
+  nudgeHighlightedWords?: string[];
 }

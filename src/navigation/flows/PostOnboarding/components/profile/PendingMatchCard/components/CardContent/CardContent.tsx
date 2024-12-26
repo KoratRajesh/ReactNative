@@ -1,4 +1,4 @@
-import { createContext, useCallback, useState } from 'react';
+import { createContext, useCallback, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import {
   BingeListField,
@@ -27,6 +27,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { dimensions } from '@foundation';
 import { MatchUgcMemes } from '@api/v3/matches/types';
 import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
+import { usePromptNudgeBeforeMatch } from '@hooks';
 
 const getHasData = (field?: string | Array<unknown>) => {
   return !!field && field.length > 0;
@@ -59,7 +60,17 @@ const CardContent = ({
   } = data;
 
   const [indexToCompliment, setIndexToCompliment] = useState<number>(0);
-
+  const { getDynamicMessage, shouldShowPromptNudge } =
+    usePromptNudgeBeforeMatch();
+  const showNudge = useMemo(
+    () => shouldShowPromptNudge(otherUserProfile),
+    [otherUserProfile, shouldShowPromptNudge]
+  );
+  const { message, highlightedWords } = useMemo(
+    () => getDynamicMessage(otherUserProfile.firstName),
+    [getDynamicMessage, otherUserProfile.firstName]
+  );
+  console.log('======> showNudge==> ' + showNudge);
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
   const profession = {
     Work: otherUserProfile.work,
@@ -199,7 +210,10 @@ const CardContent = ({
               index={0}
               matchType={matchType}
               matchUserPic={otherUserProfile.userMedia[0].photoUrl ?? ''}
+              nudgeHighlightedWords={highlightedWords}
+              nudgeMessage={message}
               prompt={otherUserProfile.bioPromptResponses[0].prompt}
+              showPromtNudge={showNudge}
               variant={variant}
             />
           </PaddedWrapper>

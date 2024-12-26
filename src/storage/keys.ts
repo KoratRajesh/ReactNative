@@ -59,4 +59,5 @@ export enum MetaInfoStorageKeys {
   LastRouteName = 'meta.lastRouteName',
   SYRefetchCondition = 'meta.syRefetchCondition',
   BioTipsShown = 'meta.bioTipsShown',
+  MatchRecPromtNudge = 'meta.matchRecPromtNudge',
 }

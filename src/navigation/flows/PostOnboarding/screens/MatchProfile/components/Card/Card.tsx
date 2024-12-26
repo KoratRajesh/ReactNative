@@ -15,7 +15,11 @@ import {
 } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields';
 import type { CardWithDataProps, Props } from './types';
 import { ScrollIndicator, Show } from '@components';
-import { useOtherUserDetailsQuery, useScrollPercent } from '@hooks';
+import {
+  useOtherUserDetailsQuery,
+  usePromptNudgeAfterMatch,
+  useScrollPercent,
+} from '@hooks';
 
 import Animated from 'react-native-reanimated';
 import AnimatedLottieView from 'lottie-react-native';
@@ -24,6 +28,7 @@ import { dimensions } from '@foundation';
 import { getAge } from '@utils';
 import { getHasData } from '../../utils';
 import styles from './styles';
+import { useMemo } from 'react';
 
 const Card = ({ userId }: CardWithDataProps) => {
   const { data } = useOtherUserDetailsQuery({ userId });
@@ -72,6 +77,16 @@ const CardContent = ({ userData }: Props) => {
     obj: Record<string, string | undefined>
   ): boolean => Object.values(obj).some((value) => value != null);
 
+  const { getDynamicMessage, shouldShowPromptNudge } =
+    usePromptNudgeAfterMatch();
+  const showNudge = useMemo(
+    () => shouldShowPromptNudge(otherUserProfile),
+    [otherUserProfile, shouldShowPromptNudge]
+  );
+  const { message, highlightedWords } = useMemo(
+    () => getDynamicMessage(),
+    [getDynamicMessage]
+  );
   const hasMoreSections = hasValueNotUndefined(moreSections);
   return isBFF ? (
     <View style={styles.wrapper}>
@@ -204,7 +219,10 @@ const CardContent = ({ userData }: Props) => {
             <PromptAnswerField
               answer={otherUserProfile.bioPromptResponses[0].response}
               index={0}
+              nudgeHighlightedWords={highlightedWords}
+              nudgeMessage={message}
               prompt={otherUserProfile.bioPromptResponses[0].prompt}
+              showPromtNudge={showNudge}
               variant={variant}
             />
           </PaddedWrapper>

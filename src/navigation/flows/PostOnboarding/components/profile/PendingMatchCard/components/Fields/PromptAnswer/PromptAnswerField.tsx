@@ -18,6 +18,9 @@ const PromptAnswerField = ({
   index,
   matchType,
   matchUserPic,
+  nudgeMessage = '',
+  nudgeHighlightedWords = [],
+  showPromtNudge = false,
 }: Props) => {
   const backgroundStyles = {
     backgroundColor:
@@ -69,10 +72,12 @@ const PromptAnswerField = ({
           />
         </Show>
       </View>
-      <Show when={index === 0}>
+      <Show when={showPromtNudge}>
         <NudgeFillPrompt
           borderRadius={16}
           matchUserPic={matchUserPic}
+          nudgeHighlightedWords={nudgeHighlightedWords}
+          nudgeMessage={nudgeMessage}
           variant={variant}
         />
       </Show>
