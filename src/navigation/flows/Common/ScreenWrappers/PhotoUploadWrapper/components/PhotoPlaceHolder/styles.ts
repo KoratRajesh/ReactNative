@@ -4,6 +4,7 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   placeholderInsideWrap: {
     flexDirection: 'row',
+    gap: 2,
     marginHorizontal: 16,
   },
   placeholderText: {

@@ -31,9 +31,11 @@ import { Prompt } from '@types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { LinearGradient } from 'expo-linear-gradient';
 import FastImage from 'react-native-fast-image';
+import Toast from 'react-native-toast-message';
 
 const AddPromptsScreen = ({ navigation, route }: Props) => {
-  const { onPromtSave, promt, response, type, matchUserPic } = route.params;
+  const { onPromtSave, promt, response, type, matchUserPic, showToast } =
+    route.params;
   const addPromptSheetRef = useRef<BottomSheetRef>(null);
   const isPromtSave = useRef(false);
   const promtTypeRef = useRef<BioPromtType | null>(null);
@@ -56,6 +58,12 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
   const { mutateAsync, isLoading } = useUserDetailsMutation({
     onSuccess: () => {
       isPromtSave.current = true;
+      if (showToast) {
+        Toast.show({
+          type: 'successToast',
+          text1: `The prompt has been added successfully.`,
+        });
+      }
       onPressBack();
     },
   });

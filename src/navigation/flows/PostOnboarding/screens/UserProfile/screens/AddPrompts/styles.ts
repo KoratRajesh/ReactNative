@@ -13,8 +13,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 4,
     padding: 4,
+    paddingRight: 8,
     position: 'absolute',
-    right: 12,
+    right: 16,
   },
   keyboardAvoidingView: {
     flex: 1,

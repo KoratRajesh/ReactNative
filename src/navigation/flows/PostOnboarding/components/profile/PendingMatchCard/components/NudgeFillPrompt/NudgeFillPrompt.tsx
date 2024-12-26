@@ -65,6 +65,7 @@ const NudgeFillPrompt = ({
           index: prompts.length > 0 ? 1 : 0,
           response: '',
           matchUserPic: matchUserPic,
+          showToast: true,
         },
       });
     }, 250);
