@@ -68,6 +68,7 @@ interface OtherUserProfileRaw {
   hometown: string;
   dating_intentions: string;
   religious_belief: string;
+  profile_completion_percentage: number;
   height: string;
   drinking_habit: string;
   smoking_habit: string;

@@ -61,4 +61,5 @@ export enum MetaInfoStorageKeys {
   BioTipsShown = 'meta.bioTipsShown',
   OpenEditProfileFirstTime = 'meta.openEditProfileFirstTime',
   MemeSwipeEditProfileInfo = 'meta.memeSwipeEditProfileInfo',
+  MatchRecPromtNudge = 'meta.matchRecPromtNudge',
 }

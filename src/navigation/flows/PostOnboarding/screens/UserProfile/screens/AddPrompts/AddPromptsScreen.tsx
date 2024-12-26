@@ -1,5 +1,17 @@
-import { BottomSheet, BottomSheetRef, ScreenFrame } from '@components';
-import { Keyboard, KeyboardAvoidingView, Platform, View } from 'react-native';
+import {
+  BottomSheet,
+  BottomSheetRef,
+  ScreenFrame,
+  Show,
+  StyledText,
+} from '@components';
+import {
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  View,
+} from 'react-native';
 import { gradients } from '@foundation';
 import { Props } from './types';
 import styles from './styles';
@@ -17,9 +29,11 @@ import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import AddPromtAnswer from './components/AddPromtAnswer';
 import { Prompt } from '@types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { LinearGradient } from 'expo-linear-gradient';
+import FastImage from 'react-native-fast-image';
 
 const AddPromptsScreen = ({ navigation, route }: Props) => {
-  const { onPromtSave, promt, response, type } = route.params;
+  const { onPromtSave, promt, response, type, matchUserPic } = route.params;
   const addPromptSheetRef = useRef<BottomSheetRef>(null);
   const isPromtSave = useRef(false);
   const promtTypeRef = useRef<BioPromtType | null>(null);
@@ -46,11 +60,11 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
     },
   });
 
-  const onPressBack = () => {
+  const onPressBack = useCallback(() => {
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
-  };
+  }, [navigation]);
 
   const selectPromptAndCloseSheet = (type: BioPromtType) => {
     AnalyticsManager.logEvent({
@@ -101,7 +115,6 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
   const saveAnswerAndCloseSheet = useCallback(
     ({ answer, prompt, isExternal }) => {
       handleEvent();
-      const isExternalEdit = isExternal ?? route.params.isExternal;
       const formattedText = answer.replace(/\s/g, '');
       if (formattedText.length === 0) return;
 
@@ -109,7 +122,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
       newPrompts[route.params.index] = {
         prompt: prompt ?? localPrompt.prompt,
         response: answer,
-        ...(!!isExternalEdit && { is_external: isExternalEdit }),
+        ...(!!isExternal && { is_external: isExternal }),
       };
       mutateAsync({ bioPromptResponses: newPrompts });
     },
@@ -183,7 +196,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
         setCurrentPromtType(promtTypeRef.current);
         promtTypeRef.current = null;
       }
-      onPromtSave(isPromtSave.current);
+      if (onPromtSave) onPromtSave(isPromtSave.current);
     });
     return () => {
       listener();
@@ -202,6 +215,32 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
             onPressBack={onPressBack}
             onPressHeader={onPressHeader}
           />
+          <Show
+            when={
+              currentPromtType === BioPromtType.PickPrompt ||
+              currentPromtType === BioPromtType.ExplorePrompts
+            }
+          >
+            <Pressable onPress={onPressBack}>
+              <LinearGradient
+                colors={gradients.extraDarkBlue}
+                style={styles.backToMatchWrap}
+              >
+                <FastImage
+                  resizeMode="cover"
+                  source={{ uri: matchUserPic ?? '' }}
+                  style={{
+                    height: 24,
+                    aspectRatio: 1,
+                    borderRadius: 60,
+                  }}
+                />
+                <StyledText style={styles.backToMatchText} variant="b2-m">
+                  Back to match
+                </StyledText>
+              </LinearGradient>
+            </Pressable>
+          </Show>
         </View>
         <BottomSheet ref={addPromptSheetRef}>
           <AddPromptSheetContent
