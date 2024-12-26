@@ -1,15 +1,15 @@
 import { StyledText } from '@components';
-import { View } from 'react-native';
 import styles from './styles';
+import { BlurView } from 'expo-blur';
 
-const MainTag = () => {
+const MainPhotoTag = () => {
   return (
-    <View style={styles.wrapper}>
+    <BlurView intensity={20} style={styles.wrapper} tint="dark">
       <StyledText style={styles.text} variant="c2-m">
         Main photo
       </StyledText>
-    </View>
+    </BlurView>
   );
 };
 
-export default MainTag;
+export default MainPhotoTag;
