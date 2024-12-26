@@ -60,4 +60,5 @@ export enum MetaInfoStorageKeys {
   SYRefetchCondition = 'meta.syRefetchCondition',
   BioTipsShown = 'meta.bioTipsShown',
   OpenEditProfileFirstTime = 'meta.openEditProfileFirstTime',
+  MemeSwipeEditProfileInfo = 'meta.memeSwipeEditProfileInfo',
 }

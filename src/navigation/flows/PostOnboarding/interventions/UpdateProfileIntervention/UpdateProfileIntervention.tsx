@@ -1,9 +1,10 @@
 import { BaseButton, CircularTimer, EditIcon, StyledText } from '@components';
 import FastImage from 'react-native-fast-image';
-import { useUserDetailsQuery } from '@hooks';
+import { useMemeSwipeEditProfileHandler, useUserDetailsQuery } from '@hooks';
 import { ProfileProgressRing } from '../../screens/UserProfile/screens/UserProfileOverview/components/Avatar';
 import { View } from 'react-native';
 import styles from './styles';
+import { useEffect } from 'react';
 
 const UpdateProfileIntervention = ({ onClose, onClickEdit }) => {
   const { data } = useUserDetailsQuery();
@@ -11,6 +12,11 @@ const UpdateProfileIntervention = ({ onClose, onClickEdit }) => {
     select: (data) => data.profileCompletionPercentage,
   });
   const percentCompleteLabel = `${percentComplete}% completed`;
+  const { modalIsOpen } = useMemeSwipeEditProfileHandler();
+
+  useEffect(() => {
+    modalIsOpen();
+  }, [modalIsOpen]);
 
   return (
     <View style={styles.outerWrapper}>

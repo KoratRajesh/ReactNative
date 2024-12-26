@@ -115,7 +115,7 @@ const HomeScreen = ({ navigation }: Props) => {
   const [showChatIntervention, setShowChatIntervention] = useState(false);
 
   const [editProfileModal, setEditProfileModal] = useState(false);
-  const [editProfile100thMemeModal, setEditProfile100thMemeModal] =
+  const [memeSwipesEditProfileModal, setMemeSwipesEditProfileModal] =
     useState(false);
 
   const client = useQueryClient();
@@ -275,14 +275,14 @@ const HomeScreen = ({ navigation }: Props) => {
           };
         }
       );
-    } else if (interventionData?.show100thMemeEditProfileIntervention) {
-      setEditProfile100thMemeModal(true);
+    } else if (interventionData?.showMemeSwipesEditProfileIntervention) {
+      setMemeSwipesEditProfileModal(true);
       client.setQueryData(
         QueryKeyGenerator.Intervention(),
         (data: InterventionQueryData) => {
           return {
             ...data,
-            show100thMemeEditProfileIntervention: false,
+            showMemeSwipesEditProfileIntervention: false,
           };
         }
       );
@@ -512,18 +512,18 @@ const HomeScreen = ({ navigation }: Props) => {
         <Modal
           transparent
           animationType="fade"
-          visible={editProfile100thMemeModal ? isFocused : false}
+          visible={memeSwipesEditProfileModal ? isFocused : false}
         >
           <UpdateProfileIntervention
             onClickEdit={() => {
-              setEditProfile100thMemeModal(false);
+              setMemeSwipesEditProfileModal(false);
               navigation.navigate('UserProfile', {
                 screen: 'UserProfileEdit',
                 params: { incognitoStatus: false },
               });
             }}
             onClose={() => {
-              setEditProfile100thMemeModal(false);
+              setMemeSwipesEditProfileModal(false);
             }}
           />
         </Modal>

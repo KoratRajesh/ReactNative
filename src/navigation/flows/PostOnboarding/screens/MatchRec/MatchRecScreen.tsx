@@ -21,6 +21,7 @@ import {
 import { Dimensions, Keyboard, Modal, View } from 'react-native';
 import type { InitData, Interest, MatchReaction } from '@types';
 import {
+  InterventionQueryData,
   LocalComplimentData,
   PendingMatchQueryData,
   useBlockUserMutation,
@@ -29,6 +30,7 @@ import {
   useFetchOfferProducts,
   useInitDataMutation,
   useLocalComplimentData,
+  useMemeSwipeEditProfileHandler,
   usePendingMatches,
   useReactToMatchMutation,
   useUserDetailsQuery,
@@ -106,6 +108,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   });
 
   const initMutation = useInitDataMutation();
+  const { canShowMemeSwipeEditProfile } = useMemeSwipeEditProfileHandler();
 
   const matchProfileData = matchList.length > 0 ? matchList[0] : null;
 
@@ -134,6 +137,17 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
   const { mutate } = useReactToMatchMutation({
     onSuccess: () => {
+      if (canShowMemeSwipeEditProfile()) {
+        queryClient.setQueryData(
+          QueryKeyGenerator.Intervention(),
+          (data: InterventionQueryData) => {
+            return {
+              ...data,
+              showMemeSwipesEditProfileIntervention: true,
+            };
+          }
+        );
+      }
       const matchData =
         action === 'schmooze' || action === 'superlike'
           ? widgetState?.widgetDetails.reactedSchmooze

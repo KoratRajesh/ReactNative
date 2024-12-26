@@ -1,7 +1,7 @@
 import { CrossIcon, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
 import { useEffect, useRef, useState } from 'react';
-import { View, Animated, Pressable } from 'react-native';
+import { View, Animated, Pressable, Easing } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import styles from './styles';
 import { CircularTimerProps } from './types';
@@ -19,9 +19,10 @@ const CircularTimer = ({ onClose, seconds }: CircularTimerProps) => {
 
   useEffect(() => {
     Animated.timing(animatedProgress, {
-      toValue: 100,
+      toValue: 1,
       duration: (seconds + 1) * 1000,
-      useNativeDriver: false,
+      easing: Easing.inOut(Easing.quad),
+      useNativeDriver: true,
     }).start();
   }, [animatedProgress, seconds]);
 
@@ -37,7 +38,7 @@ const CircularTimer = ({ onClose, seconds }: CircularTimerProps) => {
   }, [secondsLeft]);
 
   const strokeDashoffset = animatedProgress.interpolate({
-    inputRange: [0, 100],
+    inputRange: [0, 1],
     outputRange: [circumference, 0],
   });
 
