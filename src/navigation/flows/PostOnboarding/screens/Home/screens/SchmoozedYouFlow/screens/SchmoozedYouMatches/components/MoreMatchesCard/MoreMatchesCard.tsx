@@ -14,25 +14,15 @@ const MoreMatchesCard = () => {
   const { data: matchWithGenders } = useUserDetailsQuery({
     select: (data) => data.matchWithGenders,
   });
-  const { data: buckets } = useSchmoozedYouMatchesV2({
-    select: (data) => data.bucketedSyMatches,
+  const { data: totalVerifiedProfiles } = useSchmoozedYouMatchesV2({
+    select: (data) => data.totalVerifiedProfiles,
   });
   const { data: onlyVerifiedProfiles } = useFetchSYFilters({
     select: (data) => data.onlyVerifiedProfiles,
   });
 
-  const verifiedMatchesCount = useMemo(() => {
-    const verifiedBucket = buckets?.find(
-      (bucket) => bucket.name === 'VERIFIED'
-    );
-    return (
-      (verifiedBucket?.matches.length ?? 0) +
-      (verifiedBucket?.remainingCount ?? 0)
-    );
-  }, [buckets]);
-
   const renderedText = useMemo(() => {
-    if (!onlyVerifiedProfiles) {
+    if (!onlyVerifiedProfiles || !totalVerifiedProfiles) {
       return (
         <StyledText style={styles.text}>
           {`Don't miss out! Respond above matches to unlock your hidden likes.`}
@@ -40,23 +30,23 @@ const MoreMatchesCard = () => {
       );
     }
 
-    if (verifiedMatchesCount >= 12) {
+    if (totalVerifiedProfiles >= 12) {
       return (
         <HighlightedText
           color={colors.primary.yaleBlue}
-          coloredWords={['verified', 'profiles']}
+          coloredWords={['verified', 'users']}
           style={styles.text}
-          text="Unlock other verified profiles who liked you once you respond to the above 👆🏽 people!"
+          text="Unlock likes from other verified users by responding to the above 👆🏽 people first!"
         />
       );
     } else {
       return (
         <StyledText style={styles.text}>
-          {`You're only seeing verified profiles right now. Turn off the filter to view all likes.`}
+          {`You're only seeing likes from verified users, turn off the filter to see all likes.`}
         </StyledText>
       );
     }
-  }, [onlyVerifiedProfiles, verifiedMatchesCount]);
+  }, [onlyVerifiedProfiles, totalVerifiedProfiles]);
 
   const lottieSource = useMemo(() => {
     if (!matchWithGenders || matchWithGenders.length > 1) {
