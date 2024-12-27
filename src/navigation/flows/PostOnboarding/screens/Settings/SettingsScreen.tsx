@@ -132,15 +132,13 @@ const SettingsScreen = ({ navigation, route }: Props) => {
           <View style={styles.headerRow}>
             <View style={styles.titleAlign}>
               <TopNavIconButton
-                icon={<BackWithShaftIcon size={dimensions[4]} />}
-                size="md"
+                icon={<BackWithShaftIcon size={dimensions[5]} />}
                 onPress={navigateToPreviousScreen}
               />
               <OutlinedText variant="h2-pro">Preferences</OutlinedText>
             </View>
             <TopNavIconButton
-              icon={<SettingsIcon size={dimensions[4]} />}
-              size="md"
+              icon={<SettingsIcon size={dimensions[5]} />}
               onPress={navigateToPersonalSettingsScreen}
             />
 

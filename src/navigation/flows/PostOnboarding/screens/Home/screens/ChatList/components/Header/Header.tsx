@@ -37,7 +37,6 @@ const Header = ({ selectedTab, changeSelectedTab }: Props) => {
           <OutlinedText variant="h2-pro">Chats</OutlinedText>
         </View>
         <TopNavIconButton
-          size="md"
           icon={
             <View>
               <ArchiveIcon size={dimensions[5]} />

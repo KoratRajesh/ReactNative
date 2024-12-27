@@ -18,8 +18,7 @@ const MessagesPageHeader = ({
   return (
     <View style={styles.header}>
       <TopNavIconButton
-        icon={<BackWithShaftIcon size={dimensions[4]} />}
-        size="md"
+        icon={<BackWithShaftIcon size={dimensions[5]} />}
         onPress={onBackPress}
       />
       <Pressable style={styles.headingWrapper} onPress={onProfilePress}>

@@ -37,7 +37,7 @@ const ProfileEdit = ({ navigation }: Props) => {
       <View style={styles.wrapper}>
         <View style={[styles.header, wrapperStyles]}>
           <TopNavIconButton
-            icon={<BackWithShaftIcon size={dimensions[4]} />}
+            icon={<BackWithShaftIcon size={dimensions[5]} />}
             onPress={() => navigation.goBack()}
           />
         </View>

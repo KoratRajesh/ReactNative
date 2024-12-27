@@ -89,11 +89,7 @@ const QuickQuestionList = ({
       }}
     >
       <View style={{ paddingRight: 8 }}>
-        <TopNavIconButton
-          icon={<ShuffleIcon />}
-          size="md"
-          onPress={shuffleItems}
-        />
+        <TopNavIconButton icon={<ShuffleIcon />} onPress={shuffleItems} />
       </View>
       <FlatList
         horizontal

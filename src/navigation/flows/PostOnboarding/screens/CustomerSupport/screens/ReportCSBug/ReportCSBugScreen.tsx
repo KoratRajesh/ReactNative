@@ -149,12 +149,8 @@ const ReportCSBugScreen = ({ navigation }: Props) => {
       <View style={[styles.wrapper, wrapperStyle]}>
         <View style={styles.headerWrapper}>
           <TopNavIconButton
-            size="md"
             icon={
-              <CrossIcon
-                color={colors.primary.yaleBlue}
-                size={dimensions[4.5]}
-              />
+              <CrossIcon color={colors.primary.yaleBlue} size={dimensions[5]} />
             }
             onPress={navigateToPreviousScreen}
           />

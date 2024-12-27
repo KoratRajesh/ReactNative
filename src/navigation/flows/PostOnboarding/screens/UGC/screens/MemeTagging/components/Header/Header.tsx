@@ -22,7 +22,7 @@ const Header = () => {
   return (
     <View style={styles.wrapper}>
       <TopNavIconButton
-        icon={<BackWithShaftIcon size={dimensions[4]} />}
+        icon={<BackWithShaftIcon size={dimensions[5]} />}
         onPress={navigateToPrevScreen}
       />
       <OutlinedText variant="h2-pro">Tag the memes</OutlinedText>

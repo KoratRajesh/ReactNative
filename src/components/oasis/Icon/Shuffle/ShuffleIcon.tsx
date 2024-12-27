@@ -3,9 +3,9 @@ import Svg, { Path } from 'react-native-svg';
 const SVGComponent = (props) => (
   <Svg
     fill="none"
-    height={16}
+    height={20}
     viewBox="0 0 16 16"
-    width={16}
+    width={20}
     xmlns="http://www.w3.org/2000/svg"
     {...props}
   >

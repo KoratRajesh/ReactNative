@@ -129,7 +129,7 @@ const Header = ({
     <View style={styles.header}>
       <TopNavIconButton
         icon={
-          <CrossIcon color={colors.primary.yaleBlue} size={dimensions[4]} />
+          <CrossIcon color={colors.primary.yaleBlue} size={dimensions[5]} />
         }
         onPress={navigateToPreviousScreen}
       />
@@ -141,7 +141,7 @@ const Header = ({
           icon={
             <MenuHorizontalIcon
               color={colors.primary.yaleBlue}
-              size={dimensions[4]}
+              size={dimensions[5]}
             />
           }
           onPress={onPressMenu}

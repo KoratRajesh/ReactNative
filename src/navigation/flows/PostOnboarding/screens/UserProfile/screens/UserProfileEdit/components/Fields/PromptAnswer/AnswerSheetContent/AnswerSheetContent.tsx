@@ -27,7 +27,6 @@ const AnswerSheetContent = (props: Props) => {
       <View style={styles.header}>
         <TopNavIconButton
           icon={<BackWithShaftIcon size={dimensions[5]} />}
-          size="md"
           onPress={onBackPress}
         />
         <StyledText

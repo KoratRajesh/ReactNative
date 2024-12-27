@@ -16,7 +16,7 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
 
 const CrossIcon = ({
   color = colors.primary.yaleBlue,
-  size = dimensions[4],
+  size = dimensions[5],
   strokeWidth = 1.6,
 }: Props) => {
   return (

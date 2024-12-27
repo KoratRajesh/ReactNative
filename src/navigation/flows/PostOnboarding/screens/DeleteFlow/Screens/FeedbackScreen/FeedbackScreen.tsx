@@ -179,8 +179,7 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
         <View style={styles.header}>
           <TopNavIconButton
             colorScheme="white"
-            icon={<BackWithShaftIcon size={dimensions[4]} />}
-            size="md"
+            icon={<BackWithShaftIcon size={dimensions[5]} />}
             onPress={() => {
               navigation.goBack();
             }}

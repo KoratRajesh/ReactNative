@@ -47,7 +47,6 @@ const AIMessageFeedbackBottomSheet = ({ onClose }) => {
         >
           <TopNavIconButton
             icon={<BackWithShaftIcon />}
-            size="md"
             onPress={saveFeedbackAndCloseSheet}
           />
           <StyledText

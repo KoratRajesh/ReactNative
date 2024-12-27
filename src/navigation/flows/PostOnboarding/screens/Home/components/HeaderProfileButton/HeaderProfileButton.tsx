@@ -47,7 +47,7 @@ const HeaderProfileButton = ({ onPress }: Props) => {
         paddingBottom: 6,
       }}
     >
-      <TopNavIconButton icon={renderedIcon} size="md" onPress={onPress} />
+      <TopNavIconButton icon={renderedIcon} onPress={onPress} />
 
       {percentComplete == 100 ? null : (
         <>

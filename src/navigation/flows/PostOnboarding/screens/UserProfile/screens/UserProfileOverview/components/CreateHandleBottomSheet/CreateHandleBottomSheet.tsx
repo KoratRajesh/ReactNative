@@ -94,7 +94,7 @@ const CreateHandleBottomSheet = ({
         <View style={styles.header}>
           <TopNavIconButton
             icon={
-              <CrossIcon color={colors.primary.yaleBlue} size={dimensions[4]} />
+              <CrossIcon color={colors.primary.yaleBlue} size={dimensions[5]} />
             }
             onPress={onPressCross}
           />

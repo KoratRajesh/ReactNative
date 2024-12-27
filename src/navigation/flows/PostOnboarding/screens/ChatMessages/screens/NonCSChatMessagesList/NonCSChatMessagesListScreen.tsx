@@ -905,11 +905,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                 otherUserData?.userId === 18868 ||
                 (data?.isInputDisabled ?? false) ? null : (
                   <TopNavIconButton
-                    size="md"
                     icon={
                       <MenuHorizontalIcon
                         color={colors.primary.yaleBlue}
-                        size={dimensions[4]}
+                        size={dimensions[5]}
                       />
                     }
                     onPress={() => {

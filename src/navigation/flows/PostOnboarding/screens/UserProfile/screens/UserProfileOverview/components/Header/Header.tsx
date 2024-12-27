@@ -101,12 +101,10 @@ const Header = ({ scrollOffset }: Props) => {
       <View style={styles.row} onLayout={barLayoutHandler}>
         <TopNavIconButton
           icon={<BackWithShaftIcon size={dimensions[5]} />}
-          size="md"
           onPress={navigateToPreviousScreen}
         />
         <View style={styles.rightIconsWrapper}>
           <TopNavIconButton
-            size="md"
             icon={
               <BookmarkIcon
                 color={colors.primary.yaleBlue}
@@ -117,7 +115,6 @@ const Header = ({ scrollOffset }: Props) => {
             onPress={navigateToBookmark}
           />
           <TopNavIconButton
-            size="md"
             icon={
               <PreferenceIcon
                 color={colors.primary.yaleBlue}

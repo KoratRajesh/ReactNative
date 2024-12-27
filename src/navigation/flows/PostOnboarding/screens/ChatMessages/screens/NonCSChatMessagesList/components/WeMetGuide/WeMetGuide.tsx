@@ -18,11 +18,10 @@ const WeMetGuide = ({ onPressButton, onDismiss }) => {
       <View style={styles.headerWrapper}>
         <View style={styles.topHeader}>
           <TopNavIconButton
-            size="md"
             icon={
               <MenuHorizontalIcon
                 color={colors.primary.yaleBlue}
-                size={dimensions[4]}
+                size={dimensions[5]}
               />
             }
             onPress={() => {

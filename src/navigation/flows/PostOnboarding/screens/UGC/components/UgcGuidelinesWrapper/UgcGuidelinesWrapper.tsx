@@ -41,7 +41,7 @@ const UgcGuidelinesWrapper = ({
               icon={
                 <CrossIcon
                   color={colors.primary.yaleBlue}
-                  size={dimensions[4]}
+                  size={dimensions[5]}
                 />
               }
               onPress={onHeaderButtonPress}

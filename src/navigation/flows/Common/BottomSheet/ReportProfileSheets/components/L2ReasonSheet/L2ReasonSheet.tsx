@@ -133,8 +133,7 @@ const L2ReasonSheet = ({
       >
         <View style={styles.header}>
           <TopNavIconButton
-            icon={<BackWithShaftIcon size={dimensions[3]} />}
-            size="sm"
+            icon={<BackWithShaftIcon size={dimensions[5]} />}
             onPress={onPressBack}
           />
           <View style={{ flex: 1 }}>

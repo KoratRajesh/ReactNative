@@ -116,8 +116,7 @@ const MatchSuccessModal = ({
       <View style={[styles.wrapper, wrapperStyle]}>
         <View style={styles.headerWrapper}>
           <TopNavIconButton
-            icon={<CrossIcon size={dimensions[4]} />}
-            size="md"
+            icon={<CrossIcon size={dimensions[5]} />}
             onPress={onPressBack}
           />
           <View style={styles.headerTextWrapper}>

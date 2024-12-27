@@ -236,11 +236,10 @@ const MediaPicker = () => {
               <View style={styles.header}>
                 <TopNavIconButton
                   colorScheme="white"
-                  size="md"
                   icon={
                     <CrossIcon
                       color={colors.primary.yaleBlue}
-                      size={dimensions[4]}
+                      size={dimensions[5]}
                     />
                   }
                   onPress={() => {

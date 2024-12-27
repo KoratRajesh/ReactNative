@@ -84,7 +84,7 @@ const AnimatedCircle = Animated.createAnimatedComponent(Circle);
  * irrespective of the value passed to `colorValue` prop of `AnimatedIconColorProvider`
  * component.
  */
-const MenuHorizontalIcon = ({ color, size = dimensions[4] }: Props) => {
+const MenuHorizontalIcon = ({ color, size = dimensions[5] }: Props) => {
   return (
     <View style={{ aspectRatio: 1 / 1, width: size }}>
       <Svg fill="none" height="100%" viewBox="0 0 16 16" width="100%">

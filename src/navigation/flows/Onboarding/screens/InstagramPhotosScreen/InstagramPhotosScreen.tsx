@@ -100,9 +100,8 @@ const InstagramPhotosScreen = ({
         <View style={styles.header}>
           <TopNavIconButton
             colorScheme="white"
-            size="md"
             icon={
-              <CrossIcon color={colors.primary.yaleBlue} size={dimensions[4]} />
+              <CrossIcon color={colors.primary.yaleBlue} size={dimensions[5]} />
             }
             onPress={() => {
               onClose();

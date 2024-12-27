@@ -85,7 +85,7 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
  */
 const BackWithShaftIcon = ({
   color = colors.primary.yaleBlue,
-  size = dimensions[4],
+  size = dimensions[5],
 }: Props) => {
   return (
     <View style={{ aspectRatio: 1 / 1, width: size }}>

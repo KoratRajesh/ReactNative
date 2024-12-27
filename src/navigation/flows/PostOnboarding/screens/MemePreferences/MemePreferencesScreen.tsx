@@ -138,7 +138,6 @@ const MemeVibeScreen = ({ navigation, route }: Props) => {
           <View style={styles.title}>
             <TopNavIconButton
               icon={<CrossIcon size={dimensions[5]} />}
-              size="md"
               onPress={navigateToPreviousScreen}
             />
             <OutlinedText variant="h2-pro">Meme vibe</OutlinedText>

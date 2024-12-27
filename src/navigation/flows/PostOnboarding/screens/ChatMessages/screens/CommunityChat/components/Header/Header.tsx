@@ -49,7 +49,7 @@ const Header = forwardRef<CommunityHeaderRef, Props>(
               icon={
                 <BackWithShaftIcon
                   color={colors.primary.yaleBlue}
-                  size={dimensions[6]}
+                  size={dimensions[5]}
                 />
               }
               onPress={navigateToPrevScreen}

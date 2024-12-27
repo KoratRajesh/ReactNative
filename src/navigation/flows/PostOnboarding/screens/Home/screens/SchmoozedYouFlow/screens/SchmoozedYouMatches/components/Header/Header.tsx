@@ -13,11 +13,10 @@ const Header = ({ goToProfileScreen, goToSettingsScreen }: Props) => {
         <OutlinedText variant="h2-pro">Schmoozed you</OutlinedText>
       </View>
       <TopNavIconButton
-        size="md"
         icon={
           <PreferenceIcon
             color={colors.primary.yaleBlue}
-            size={dimensions[4]}
+            size={dimensions[5]}
           />
         }
         onPress={goToSettingsScreen}

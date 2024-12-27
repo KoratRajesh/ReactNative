@@ -141,8 +141,7 @@ const UserProfileBookmarks = ({ navigation }: Props) => {
           <View style={[styles.wrapper, wrapperStyles]}>
             <View style={styles.headerWrapper}>
               <TopNavIconButton
-                icon={<BackWithShaftIcon size={dimensions[4.5]} />}
-                size="md"
+                icon={<BackWithShaftIcon size={dimensions[5]} />}
                 onPress={navigateToPreviousScreen}
               />
               <OutlinedText variant="h2-pro">Bookmarks</OutlinedText>

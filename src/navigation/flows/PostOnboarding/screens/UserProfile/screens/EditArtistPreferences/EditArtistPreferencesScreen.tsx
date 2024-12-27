@@ -45,11 +45,10 @@ const EditArtistPreferences = ({ navigation }: Props) => {
         <View style={styles.headerWrapper}>
           <View style={styles.titleWrapper}>
             <TopNavIconButton
-              size="md"
               icon={
                 <BackWithShaftIcon
                   color={colors.primary.yaleBlue}
-                  size={dimensions[4.5]}
+                  size={dimensions[5]}
                 />
               }
               onPress={navigateToPreviousScreen}

@@ -261,11 +261,10 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
           <View style={styles.headerWrapper}>
             <View style={styles.titleWrapper}>
               <TopNavIconButton
-                size="md"
                 icon={
                   <CrossIcon
                     color={colors.primary.yaleBlue}
-                    size={dimensions[4.5]}
+                    size={dimensions[5]}
                   />
                 }
                 onPress={navigateToPreviousScreen}
