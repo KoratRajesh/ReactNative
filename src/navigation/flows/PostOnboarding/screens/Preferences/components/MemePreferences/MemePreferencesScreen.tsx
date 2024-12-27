@@ -18,7 +18,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { QueryKeyGenerator } from '@utils';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { MemeSeed } from '@types';
-import { useMemeSeedsQuery } from '@hooks';
+import { useMemeSeedsQuery, useUserDetailsMutation } from '@hooks';
 import FastImage from 'react-native-fast-image';
 import Toast from 'react-native-toast-message';
 import { useNavigation } from '@react-navigation/native';
@@ -46,6 +46,10 @@ const MemeVibeScreen = ({
 
   const queryClient = useQueryClient();
 
+  const { mutate } = useUserDetailsMutation({
+    onSettled: () => setIsPreferenceChanged(true),
+  });
+
   const saveSeedQueryData = useCallback(
     (errorCallBack?: () => void) => {
       const selectedVibeSeeds =
@@ -53,18 +57,24 @@ const MemeVibeScreen = ({
           number,
           MemeSeed
         >;
+      const seedList: MemeSeed[] = [];
+      selectedVibeSeeds.forEach((seed) => {
+        seedList.push(seed);
+      });
+
       if (selectedVibeSeeds.size < 3) {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
         Toast.show({
           type: 'infoIconToast',
           props: {
-            text: 'Please select at least 3 topics to continue',
+            text: 'Select at least 3 topics to continue',
           },
           position: 'bottom',
         });
         if (errorCallBack) errorCallBack();
         return;
       }
+
       if (navigation.canGoBack()) {
         if (isPreferenceChanged) {
           if (vibeSeed) {
@@ -76,6 +86,8 @@ const MemeVibeScreen = ({
               if (removedSeed) removedSeed();
             }
           }
+
+          mutate({ memeSeedItems: seedList });
           queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
           queryClient.invalidateQueries({
             queryKey: QueryKeyGenerator.SwipeableMemes(),
@@ -98,6 +110,7 @@ const MemeVibeScreen = ({
       vibeSeed,
       removedSeed,
       vibeSeedsSectionRef,
+      mutate,
     ]
   );
 
@@ -142,7 +155,7 @@ const MemeVibeScreen = ({
       Toast.show({
         type: 'infoIconToast',
         props: {
-          text: 'Please select at least 3 topics to continue',
+          text: 'Select at least 3 topics to continue',
         },
         position: 'bottom',
       });

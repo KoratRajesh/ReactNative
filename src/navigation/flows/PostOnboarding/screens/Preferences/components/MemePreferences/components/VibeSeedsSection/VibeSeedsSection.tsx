@@ -13,9 +13,7 @@ import {
   StyledText,
 } from '@components';
 
-import { useMemeSeedsQuery, useUserDetailsMutation } from '@hooks';
-
-import { debounce } from '@utils';
+import { useMemeSeedsQuery } from '@hooks';
 
 import styles from './styles';
 
@@ -60,7 +58,7 @@ const VibeSeedsSection = forwardRef<SeedRef, Props>(
         Toast.show({
           type: 'infoIconToast',
           props: {
-            text: 'Please select at least 3 topics to continue',
+            text: 'Select at least 3 topics to continue',
           },
           position: 'bottom',
         });
@@ -73,21 +71,6 @@ const VibeSeedsSection = forwardRef<SeedRef, Props>(
       },
     }));
 
-    const { mutate } = useUserDetailsMutation({
-      onSettled: () => setIsPreferenceChanged(true),
-    });
-    const debouncedMutate = debounce(
-      'vibeSeedsMutation',
-      (seedMap: Map<number, MemeSeed>) => {
-        const seedList: MemeSeed[] = [];
-        seedMap.forEach((seed) => {
-          seedList.push(seed);
-        });
-
-        mutate({ memeSeedItems: seedList });
-      }
-    );
-
     const renderedTiles = data.map((seed) => {
       const toggleSeed = () => {
         setSelectedSeedsData(({ seeds }) => {
@@ -96,10 +79,9 @@ const VibeSeedsSection = forwardRef<SeedRef, Props>(
           } else {
             seeds.set(seed.id, seed);
           }
-
-          debouncedMutate(seeds);
           return { seeds };
         });
+        setIsPreferenceChanged(true);
       };
       return (
         <Pressable key={seed.id} onPress={toggleSeed}>

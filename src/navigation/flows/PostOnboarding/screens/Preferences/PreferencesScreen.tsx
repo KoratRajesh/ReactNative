@@ -76,7 +76,7 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
       Toast.show({
         type: 'infoIconToast',
         props: {
-          text: 'Please select at least 3 topics to continue',
+          text: 'Select at least 3 topics to continue',
         },
         position: 'bottom',
       });
@@ -181,7 +181,7 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
                 Toast.show({
                   type: 'infoIconToast',
                   props: {
-                    text: 'Please select at least 3 topics to continue',
+                    text: 'Select at least 3 topics to continue',
                   },
                   position: 'bottom',
                 });
