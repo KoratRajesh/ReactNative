@@ -213,6 +213,7 @@ const MemeCard = ({
       videoRef.current.replayAsync();
     }
   }, []);
+
   return (
     <Pressable
       onLayout={(event) => setCardHeight(event.nativeEvent.layout.height)}

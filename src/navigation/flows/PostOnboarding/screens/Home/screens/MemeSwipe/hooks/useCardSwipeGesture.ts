@@ -7,7 +7,6 @@ import {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
-
 import type { MemeSwipeAction } from '../types';
 
 const SCREEN_WIDTH = Dimensions.get('screen').width;
@@ -36,7 +35,6 @@ const useCardSwipeGesture = ({
 }: Args) => {
   const translationX = useSharedValue(0);
   const translationY = useSharedValue(0);
-  const doubleTapLottieScale = useSharedValue(0);
   const doubleTapOffsetY = useSharedValue(0);
   const doubleTapOpacity = useSharedValue(0);
 
@@ -48,11 +46,10 @@ const useCardSwipeGesture = ({
           runOnJS(onSwipe)('RELATE');
         }
       };
-      doubleTapLottieScale.value = withTiming(1, { duration: 300 });
       doubleTapOpacity.value = withTiming(1, { duration: 600 });
       doubleTapOffsetY.value = withDelay(
         1000,
-        withTiming(-1000, { duration: 600 }, animationEndCallback)
+        withTiming(-1000, { duration: 1000 }, animationEndCallback)
       );
     });
 
@@ -131,7 +128,6 @@ const useCardSwipeGesture = ({
     translationY,
     swipeGesture,
     doubleTapGesture,
-    doubleTapLottieScale,
     doubleTapOffsetY,
     doubleTapOpacity,
   };

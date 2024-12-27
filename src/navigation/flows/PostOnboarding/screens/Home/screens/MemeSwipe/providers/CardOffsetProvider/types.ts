@@ -5,7 +5,6 @@ export interface Props {
   children: ReactNode;
   offsetX: SharedValue<number>;
   offsetY: SharedValue<number>;
-  doubleTapLottieScale: SharedValue<number>;
   doubleTapOffsetY: SharedValue<number>;
   doubleTapOpacity: SharedValue<number>;
 }
@@ -13,7 +12,6 @@ export interface Props {
 export interface ContextData {
   offsetX: SharedValue<number>;
   offsetY: SharedValue<number>;
-  doubleTapLottieScale: SharedValue<number>;
   doubleTapOffsetY: SharedValue<number>;
   doubleTapOpacity: SharedValue<number>;
 }

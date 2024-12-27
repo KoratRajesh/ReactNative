@@ -8,6 +8,7 @@ import {
   useCardStyle,
   useCardSwipeGesture,
   useCardSwipeStyle,
+  useCardDoubleTapStyle,
 } from '../../hooks';
 
 import styles from './styles';
@@ -32,7 +33,6 @@ const Swipeable = ({
     translationX,
     translationY,
     doubleTapGesture,
-    doubleTapLottieScale,
     doubleTapOffsetY,
     doubleTapOpacity,
   } = useCardSwipeGesture({
@@ -49,13 +49,23 @@ const Swipeable = ({
     horizontalBoundary: SCREEN_WIDTH / 2,
   });
 
+  const superLikeDoubleTapStyle = useCardDoubleTapStyle({
+    doubleTapOffsetY,
+  });
+
   const gesture = Gesture.Exclusive(swipeGesture, doubleTapGesture);
 
   return (
     <GestureDetector gesture={gesture}>
-      <Animated.View style={[styles.wrapper, cardSwipeStyle, wrapperStyle]}>
+      <Animated.View
+        style={[
+          styles.wrapper,
+          superLikeDoubleTapStyle,
+          cardSwipeStyle,
+          wrapperStyle,
+        ]}
+      >
         <CardOffsetProvider
-          doubleTapLottieScale={doubleTapLottieScale}
           doubleTapOffsetY={doubleTapOffsetY}
           doubleTapOpacity={doubleTapOpacity}
           offsetX={translationX}

@@ -8,7 +8,6 @@ const CardOffsetProvider = ({
   children,
   offsetX,
   offsetY,
-  doubleTapLottieScale,
   doubleTapOffsetY,
   doubleTapOpacity,
 }: Props) => {
@@ -16,17 +15,10 @@ const CardOffsetProvider = ({
     return {
       offsetX,
       offsetY,
-      doubleTapLottieScale,
       doubleTapOffsetY,
       doubleTapOpacity,
     };
-  }, [
-    offsetX,
-    offsetY,
-    doubleTapLottieScale,
-    doubleTapOffsetY,
-    doubleTapOpacity,
-  ]);
+  }, [offsetX, offsetY, doubleTapOffsetY, doubleTapOpacity]);
 
   return (
     <OffsetContext.Provider value={data}>{children}</OffsetContext.Provider>
