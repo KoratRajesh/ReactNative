@@ -15,9 +15,11 @@ const styles = StyleSheet.create({
     borderRadius: dimensions[25],
     flexDirection: 'column',
     gap: dimensions[1],
+    height: dimensions[43],
     justifyContent: 'center',
     paddingHorizontal: dimensions[5],
     paddingVertical: dimensions[6],
+    width: dimensions[30],
   },
   overlay: StyleSheet.absoluteFillObject,
   superLikeText: {

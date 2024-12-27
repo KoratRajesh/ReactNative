@@ -89,9 +89,8 @@ const CardContentOverlay = ({
           ]}
         >
           <GradientOverlay
-            colors={['#A4D9FB', '#38769F']}
-            end={1}
-            start={0.0132}
+            colors={['#A3C6DE', '#8AC3E8', '#438FC1']}
+            locations={[0, 0.5, 1]}
           >
             <Animated.View style={styles.lottieWrapper}>
               <AnimatedLottieView
