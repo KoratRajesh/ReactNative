@@ -3,6 +3,7 @@ import { Gesture } from 'react-native-gesture-handler';
 import {
   runOnJS,
   useSharedValue,
+  withDelay,
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
@@ -35,6 +36,25 @@ const useCardSwipeGesture = ({
 }: Args) => {
   const translationX = useSharedValue(0);
   const translationY = useSharedValue(0);
+  const doubleTapLottieScale = useSharedValue(0);
+  const doubleTapOffsetY = useSharedValue(0);
+  const doubleTapOpacity = useSharedValue(0);
+
+  const doubleTapGesture = Gesture.Tap()
+    .numberOfTaps(2)
+    .onEnd(() => {
+      const animationEndCallback = (hasFinished: boolean) => {
+        if (hasFinished && onSwipe) {
+          runOnJS(onSwipe)('RELATE');
+        }
+      };
+      doubleTapLottieScale.value = withTiming(1, { duration: 300 });
+      doubleTapOpacity.value = withTiming(1, { duration: 600 });
+      doubleTapOffsetY.value = withDelay(
+        1000,
+        withTiming(-1000, { duration: 600 }, animationEndCallback)
+      );
+    });
 
   const swipeGesture = Gesture.Pan()
     .enabled(isEnabled)
@@ -110,6 +130,10 @@ const useCardSwipeGesture = ({
     translationX,
     translationY,
     swipeGesture,
+    doubleTapGesture,
+    doubleTapLottieScale,
+    doubleTapOffsetY,
+    doubleTapOpacity,
   };
 };
 

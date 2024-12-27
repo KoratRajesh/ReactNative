@@ -3,6 +3,7 @@ import FastImage from 'react-native-fast-image';
 import Animated, {
   interpolate,
   useAnimatedStyle,
+  withTiming,
 } from 'react-native-reanimated';
 import { StyledText } from '@components';
 import GradientOverlay from '../GradientOverlay';
@@ -11,6 +12,7 @@ import { useCardOffset } from '../../providers';
 
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
+import AnimatedLottieView from 'lottie-react-native';
 
 import type { Props } from './types';
 
@@ -22,9 +24,15 @@ const CardContentOverlay = ({
   swipeCutoffY,
   hideRelate,
 }: Props) => {
-  const { offsetX, offsetY } = useCardOffset();
+  const {
+    offsetX,
+    offsetY,
+    doubleTapLottieScale,
+    doubleTapOffsetY,
+    doubleTapOpacity,
+  } = useCardOffset();
 
-  const bookmarkOverlayStyle = useAnimatedStyle(() => {
+  const superLikeSwipeUpStyle = useAnimatedStyle(() => {
     // Bookmark gesture is swiping upwards hence offsetY becomes negative when swiped up.
     return {
       opacity: interpolate(
@@ -68,26 +76,68 @@ const CardContentOverlay = ({
     };
   });
 
+  const lottieStyle = useAnimatedStyle(() => {
+    return {
+      transform: [
+        {
+          scale: interpolate(
+            offsetY.value,
+            [swipeCutoffY, ANIMATION_CUTOFF],
+            [0, 0.1]
+          ),
+        },
+      ],
+    };
+  });
+
+  const doubleTapLottieStyle = useAnimatedStyle(() => {
+    return {
+      transform: [
+        {
+          scale: withTiming(doubleTapLottieScale.value, { duration: 300 }),
+        },
+      ],
+    };
+  });
+
+  const superLikeDoubleTapStyle = useAnimatedStyle(() => {
+    return {
+      opacity: doubleTapOpacity.value,
+      transform: [{ translateY: doubleTapOffsetY.value }],
+    };
+  });
+
   return (
     <View style={styles.wrapper}>
       {children}
 
       {/* Bookmark overlay */}
       {!hideRelate && (
-        <Animated.View style={[styles.overlay, bookmarkOverlayStyle]}>
+        <Animated.View
+          style={[
+            styles.overlay,
+            superLikeSwipeUpStyle,
+            superLikeDoubleTapStyle,
+          ]}
+        >
           <GradientOverlay
-            colors={['#9AA2EE', colors.common.white]}
+            colors={['#A4D9FB', '#38769F']}
             end={1}
             start={0.0132}
           >
-            <FastImage
-              source={require('@assets/images/meme-swipe-screen/relate.webp')}
-              style={{
-                height: dimensions[24],
-                width: dimensions[24],
-              }}
-            />
-            <StyledText variant="h2">Relate</StyledText>
+            <Animated.View
+              style={[styles.lottieWrapper, lottieStyle, doubleTapLottieStyle]}
+            >
+              <AnimatedLottieView
+                autoPlay
+                cacheComposition={false}
+                source={require('@lottie/meme-swipe/super-like.json')}
+                style={styles.lottie}
+              />
+              <StyledText style={styles.superLikeText} variant="h4">
+                SUPER LIKE
+              </StyledText>
+            </Animated.View>
           </GradientOverlay>
         </Animated.View>
       )}

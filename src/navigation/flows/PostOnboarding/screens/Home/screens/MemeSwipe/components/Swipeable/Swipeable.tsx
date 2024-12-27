@@ -1,5 +1,5 @@
 import { Dimensions } from 'react-native';
-import { GestureDetector } from 'react-native-gesture-handler';
+import { GestureDetector, Gesture } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
 
 import { CardOffsetProvider } from '../../providers';
@@ -27,7 +27,15 @@ const Swipeable = ({
   isEnabled = true,
 }: Props) => {
   const wrapperStyle = useCardStyle({ position, totalCards });
-  const { swipeGesture, translationX, translationY } = useCardSwipeGesture({
+  const {
+    swipeGesture,
+    translationX,
+    translationY,
+    doubleTapGesture,
+    doubleTapLottieScale,
+    doubleTapOffsetY,
+    doubleTapOpacity,
+  } = useCardSwipeGesture({
     onSwipe,
     xCutoff,
     yCutoff,
@@ -41,10 +49,18 @@ const Swipeable = ({
     horizontalBoundary: SCREEN_WIDTH / 2,
   });
 
+  const gesture = Gesture.Exclusive(swipeGesture, doubleTapGesture);
+
   return (
-    <GestureDetector gesture={swipeGesture}>
+    <GestureDetector gesture={gesture}>
       <Animated.View style={[styles.wrapper, cardSwipeStyle, wrapperStyle]}>
-        <CardOffsetProvider offsetX={translationX} offsetY={translationY}>
+        <CardOffsetProvider
+          doubleTapLottieScale={doubleTapLottieScale}
+          doubleTapOffsetY={doubleTapOffsetY}
+          doubleTapOpacity={doubleTapOpacity}
+          offsetX={translationX}
+          offsetY={translationY}
+        >
           {children}
         </CardOffsetProvider>
       </Animated.View>

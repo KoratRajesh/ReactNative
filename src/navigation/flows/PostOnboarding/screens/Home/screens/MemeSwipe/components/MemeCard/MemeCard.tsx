@@ -33,6 +33,7 @@ import ReAnimated from 'react-native-reanimated';
 import { Video } from 'expo-av';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 import { AnalyticsManager, EventEnum } from '@managers';
+
 const ANIMATION_CUTOFF = 10;
 
 /**
