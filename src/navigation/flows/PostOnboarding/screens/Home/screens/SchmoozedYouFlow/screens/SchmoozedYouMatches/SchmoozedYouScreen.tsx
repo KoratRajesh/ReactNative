@@ -1,10 +1,11 @@
-import { useCallback, useContext, useMemo, useState } from 'react';
+import { useCallback, useContext, useMemo } from 'react';
 import { Modal, Pressable, SectionList, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FlashIcon, HeartIcon, Show, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
 import {
+  SchmoozedYouCacheData,
   useSchmoozedYouCache,
   useSchmoozedYouMatchesV2,
   useUserDetailsQuery,
@@ -36,18 +37,21 @@ import {
 import styles from './sstyles';
 
 import { useCalculateSyGrid } from './hooks';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
 
 const MATCHES_PER_PAGE = 12;
 const NUM_COLS = 2;
 const SchmoozedYouScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
-  const [hasUserDismissedNudge, setHasUserDismissedNudge] = useState(false);
+  const queryClient = useQueryClient();
 
   const { data, isRefetching } = useSchmoozedYouMatchesV2();
   const { data: syCacheData } = useSchmoozedYouCache({
     select: (data) => ({
       recentMatches: data.recentMatches,
       profileVisitSet: data.profileVisitSet,
+      hasUserDismissedReactionNudge: data.hasUserDismissedReactionNudge,
     }),
   });
 
@@ -64,6 +68,19 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   const incognitoModalState = useContext(IncognitoModalValueContext);
   const setIncognitoModalState = useContext(IncognitoModalSetterContext);
 
+  const dismissRefreshNudge = useCallback(() => {
+    queryClient.setQueryData<SchmoozedYouCacheData>(
+      QueryKeyGenerator.SchmoozedYouCache(),
+      (prev) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          hasUserDismissedReactionNudge: true,
+        };
+      }
+    );
+  }, [queryClient]);
+
   const hasMatches = useMemo(() => {
     if (!dataToRender) return false;
     return dataToRender.length > 0;
@@ -79,10 +96,14 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     return Boolean(
       profileVisitSet &&
         totalMatchesCount >= 12 &&
-        profileVisitSet.size > 3 &&
-        !hasUserDismissedNudge
+        profileVisitSet.size >= 3 &&
+        !syCacheData?.hasUserDismissedReactionNudge
     );
-  }, [hasUserDismissedNudge, syCacheData?.profileVisitSet, totalMatchesCount]);
+  }, [
+    syCacheData?.hasUserDismissedReactionNudge,
+    syCacheData?.profileVisitSet,
+    totalMatchesCount,
+  ]);
 
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
   const goToProfileScreen = useCallback(() => {
@@ -185,7 +206,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
               color={colors.primary.blueShadesBlue_4}
               gradientColors={['#BEECFE', '#F5FDFF']}
               size={16}
-              strokeWidth={3}
+              strokeWidth={1.6}
             />
           }
         >
@@ -208,7 +229,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           <Show fallback={<MatchLoadingFallback />} when={!isRefetching}>
             <>
               <Show when={showRefreshNudge}>
-                <RefreshNudge onClose={() => setHasUserDismissedNudge(true)} />
+                <RefreshNudge onClose={dismissRefreshNudge} />
               </Show>
               <SectionList
                 ListFooterComponent={renderFooter}
@@ -224,7 +245,9 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                     when={!!incognitoStatus}
                     fallback={
                       <Show when={showVerificationFilter}>
-                        <VerificationFilter />
+                        <View style={{ marginTop: showRefreshNudge ? 12 : 0 }}>
+                          <VerificationFilter />
+                        </View>
                       </Show>
                     }
                   >

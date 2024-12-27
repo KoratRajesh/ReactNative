@@ -115,9 +115,23 @@ interface GetSingleSchmoozedYouMatchAPIPayload extends BaseAPIPayload {
 }
 
 interface GetSingleSchmoozedYouMatchAPIResponse extends BaseAPIResponse {
-  success: boolean;
   data: MatchRaw;
 }
+
+interface GetSyFiltersAPIResponseRaw extends BaseAPIResponse {
+  data: {
+    only_verified_profiles: boolean;
+  };
+}
+
+interface UpdateSyFiltersPayload extends BaseAPIPayload {
+  payload: {
+    only_verified_profiles: boolean;
+  };
+}
+
+type GetSyFiltersAPIResponse =
+  CamelCasedPropertiesDeep<GetSyFiltersAPIResponseRaw>;
 
 export type {
   GetMatchEquationAPIPayload,
@@ -130,4 +144,8 @@ export type {
   InvitedCrushData,
   GetSingleSchmoozedYouMatchAPIPayload,
   GetSingleSchmoozedYouMatchAPIResponse,
+  GetSyFiltersAPIResponseRaw,
+  GetSyFiltersAPIResponse,
+  UpdateSyFiltersPayload,
+  BaseAPIResponse,
 };

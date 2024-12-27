@@ -138,10 +138,6 @@ const useReactToMatchMutation = ({
     },
 
     onMutate: (variables) => {
-      if (onMutate) {
-        onMutate(variables);
-      }
-
       if (variables.payload.screenType === 'PENDING_MATCH') {
         updateMatchesCache('PENDING_MATCH', 'pendingMatches', variables);
         updatePendingMatches(variables.matchId);
@@ -179,6 +175,9 @@ const useReactToMatchMutation = ({
             }
           );
         }
+      }
+      if (onMutate) {
+        onMutate(variables);
       }
     },
     onError(error, variables, context) {

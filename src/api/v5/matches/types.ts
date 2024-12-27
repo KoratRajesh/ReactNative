@@ -4,11 +4,12 @@ import { MatchRaw } from '../../v3/matches/types';
 export type GetSchmoozedYouAPIPayload = {
   authToken: string;
   refresh_buckets?: number[];
-  is_verification_filter_enabled: boolean;
+  onlyVerifiedProfiles: boolean;
 };
 export type GetSchmoozedYouAPIResponse = {
   success: boolean;
   data: {
+    total_verified_profiles: number;
     bucketed_sy_matches: SyBucketRaw[];
   };
 };
@@ -25,6 +26,7 @@ export type SyBucketRaw = {
 export type SyMatchesResponse = {
   success: boolean;
   data: {
+    totalVerifiedProfiles: number;
     bucketedSyMatches: SyBucket[];
   };
 };

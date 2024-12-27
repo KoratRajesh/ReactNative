@@ -10,7 +10,7 @@ const PATH_PREFIX = '/v5/matches';
 const getSchmoozedYouBucketedMatches = async ({
   authToken,
   refresh_buckets,
-  is_verification_filter_enabled,
+  onlyVerifiedProfiles,
 }: GetSchmoozedYouAPIPayload) => {
   // Construct the URL with query parameters
   let url = `${PATH_PREFIX}/schmoozed-you`;
@@ -24,7 +24,7 @@ const getSchmoozedYouBucketedMatches = async ({
     });
   }
 
-  url += `&is_verification_filter_enabled=${is_verification_filter_enabled}`;
+  url += `&only_verified_profiles=${onlyVerifiedProfiles}`;
 
   const response = await fetcher<GetSchmoozedYouAPIResponse>(url, {
     headers: getHeaders({ authToken }),

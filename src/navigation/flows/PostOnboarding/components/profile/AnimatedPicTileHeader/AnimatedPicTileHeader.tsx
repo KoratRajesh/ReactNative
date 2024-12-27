@@ -6,7 +6,6 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import FastImage from 'react-native-fast-image';
-import AnimatedLottieView from 'lottie-react-native';
 
 import {
   BottomSheet,
@@ -25,7 +24,6 @@ import { useHeaderAnimation, useIconAnimation } from './hooks';
 
 import { colors } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { useAppAssets } from '@hooks';
 
 const duration = 500;
 const horizontalMargin = 16;
@@ -38,17 +36,6 @@ const AnimatedPicTileHeader = ({
   name,
   variant,
 }: Props) => {
-  const { data: lotties } = useAppAssets({ select: (data) => data.lotties });
-
-  const lottieUri = useMemo(() => {
-    if (!lotties) return '';
-    if (variant === 'green') {
-      return lotties['green-shimmer'];
-    } else {
-      return lotties['yellow-shimmer'];
-    }
-  }, [lotties, variant]);
-
   const isComplimented = useMemo(() => !!compliment, [compliment]);
   const estimatedHeight = useMemo(() => {
     if (!isComplimented || !compliment?.message) return 0;
@@ -56,8 +43,6 @@ const AnimatedPicTileHeader = ({
     const lines = Math.ceil(compliment.message.length / charPerLine);
     return Math.min(160, 120 + (lines - 1) * 15);
   }, [compliment?.message, isComplimented]);
-
-  const lottieRef = useRef<AnimatedLottieView>(null);
 
   const topSectionHeight = useSharedValue(0);
   const topSectionBottomMargin = useSharedValue(0);
@@ -67,7 +52,6 @@ const AnimatedPicTileHeader = ({
   const iconScale = useSharedValue(1);
 
   const [isDividerVisible, setIsDividerVisible] = useState(false);
-  const [lottieCount, setLottieCount] = useState(0);
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
 
@@ -174,12 +158,6 @@ const AnimatedPicTileHeader = ({
 
   useIconAnimation(isComplimented, expandIcon, collapseIcon);
 
-  const onAnimationFinish = useCallback(() => {
-    if (lottieCount == 1) return;
-    setLottieCount((count) => count + 1);
-    lottieRef.current?.play();
-  }, [lottieCount]);
-
   const animatedStyle = useAnimatedStyle(() => {
     return {
       opacity: topSectionOpacity.value,
@@ -208,22 +186,14 @@ const AnimatedPicTileHeader = ({
     <>
       <View>
         <Pressable
-          style={[styles.actionWrapper, borderStyle]}
+          style={[
+            styles.actionWrapper,
+            borderStyle,
+            { borderBottomWidth: isDividerVisible ? 0 : 1.2 },
+          ]}
           onPress={onPress}
         >
-          <Show when={!isComplimented}>
-            <AnimatedLottieView
-              ref={lottieRef}
-              autoPlay
-              loop={false}
-              resizeMode="cover"
-              source={{ uri: lottieUri }}
-              speed={0.75}
-              style={styles.lottie}
-              onAnimationFinish={onAnimationFinish}
-            />
-          </Show>
-          <Animated.View style={[iconScaleStyle, styles.innerActionRow]}>
+          <Animated.View style={[styles.innerActionRow, iconScaleStyle]}>
             <StyledText
               variant="h4"
               style={{

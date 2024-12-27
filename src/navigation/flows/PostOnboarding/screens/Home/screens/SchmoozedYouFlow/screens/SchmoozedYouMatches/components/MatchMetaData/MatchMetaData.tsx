@@ -40,10 +40,11 @@ const MatchMetaData = ({
             />
           </Show>
         </View>
-        <StyledText
-          style={styles.flashText}
-          variant="c1-m"
-        >{`${humorMatchPercentage.toFixed(1)}% match`}</StyledText>
+        <StyledText style={styles.flashText} variant="c1-m">{`${
+          humorMatchPercentage % 1 > 0.09
+            ? humorMatchPercentage.toFixed(1)
+            : Math.floor(humorMatchPercentage)
+        }% match`}</StyledText>
       </View>
     </LinearGradient>
   );

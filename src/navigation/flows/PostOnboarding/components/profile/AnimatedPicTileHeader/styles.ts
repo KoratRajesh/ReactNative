@@ -5,10 +5,6 @@ const styles = StyleSheet.create({
   actionIcon: { aspectRatio: 1, height: 16 },
   actionWrapper: {
     alignItems: 'center',
-    borderBottomWidth: 0,
-    borderTopLeftRadius: dimensions[4],
-    borderTopRightRadius: dimensions[4],
-    borderWidth: 1.2,
     flexDirection: 'row',
     gap: dimensions[2],
     justifyContent: 'center',
@@ -17,7 +13,7 @@ const styles = StyleSheet.create({
   },
   actionWrapperBlue: {
     backgroundColor: colors.common.white,
-    borderColor: colors.divider.dividerBlueDiv,
+    borderColor: colors.divider.dividerWhiteDiv,
   },
   actionWrapperGreen: {
     backgroundColor: colors.greenShades.matchRecCard,

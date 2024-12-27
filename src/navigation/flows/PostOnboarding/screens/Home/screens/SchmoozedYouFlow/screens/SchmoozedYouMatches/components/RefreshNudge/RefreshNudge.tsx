@@ -1,9 +1,10 @@
 import { View } from 'react-native';
-import styles from './styles';
 import AnimatedLottieView from 'lottie-react-native';
 import { CrossIcon, IconButton, StyledText } from '@components';
 import { colors } from '@foundation';
+
 import { Props } from './types';
+import styles from './styles';
 
 const RefreshNudge = ({ onClose }: Props) => {
   return (
@@ -11,7 +12,8 @@ const RefreshNudge = ({ onClose }: Props) => {
       <AnimatedLottieView
         autoPlay
         loop
-        source={require('@assets/lottie/common/paymentProccessing.json')}
+        resizeMode="cover"
+        source={require('@assets/lottie/match-recommendation/sy-timer.json')}
         style={styles.clock}
       />
       <StyledText style={styles.text} variant="b2-m">

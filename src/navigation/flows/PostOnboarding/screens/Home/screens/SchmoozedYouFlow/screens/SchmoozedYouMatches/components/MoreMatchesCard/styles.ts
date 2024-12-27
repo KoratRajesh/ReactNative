@@ -6,10 +6,11 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   text: {
+    paddingHorizontal: 20,
     textAlign: 'center',
   },
   wrapper: {
-    paddingBottom: 20,
+    paddingBottom: 36,
   },
 });
 

@@ -16,6 +16,7 @@ const HeartIcon = ({
   size = dimensions[4],
   fillColor,
   gradientColors,
+  strokeWidth,
 }: Props) => {
   const fColor = fillColor
     ? fillColor
@@ -43,6 +44,7 @@ const HeartIcon = ({
           <IconPath
             color={color}
             fillColor={gradientColors ? 'url(#heartGradient)' : fColor}
+            strokeWidth={strokeWidth}
           />
         </Show>
       </Svg>
@@ -53,6 +55,7 @@ const HeartIcon = ({
 const IconPath = ({
   color = colors.typography.vampireBlack,
   fillColor,
+  strokeWidth = 1.2,
 }: PathProps) => {
   return (
     <Path
@@ -61,7 +64,7 @@ const IconPath = ({
       stroke={color}
       strokeLinecap="round"
       strokeLinejoin="round"
-      strokeWidth={1.2}
+      strokeWidth={strokeWidth}
     />
   );
 };

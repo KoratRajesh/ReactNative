@@ -167,9 +167,13 @@ const useCalculateSyGrid = () => {
   }, [dataToRender]);
 
   const showVerificationFilter = useMemo(() => {
-    if (gender === 'Male') return false;
-    return true;
-  }, [gender]);
+    if (!data) return false;
+    const hasSufficientMatches =
+      gender === 'Female' ? totalMatchesCount >= 12 : totalMatchesCount >= 8;
+    const hasSufficientVerifiedLikes = data?.totalVerifiedProfiles >= 1;
+
+    return hasSufficientMatches && hasSufficientVerifiedLikes;
+  }, [data, gender, totalMatchesCount]);
 
   return {
     sections,

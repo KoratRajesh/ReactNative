@@ -3,6 +3,7 @@ import { useAuth, useSignInStatus } from '../auth';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { SchmoozedYouMatchesV2QueryData } from './useSchmoozedYouMatchesV2';
+import { SYFiltersData } from './useFetchSYFilters';
 
 const useFetchSyBucketData = () => {
   const { isSignedIn } = useSignInStatus();
@@ -36,9 +37,14 @@ const useFetchSyBucketData = () => {
     if (!isSignedIn || !authToken) {
       throw new Error('User not authenticated!');
     }
+    const onlyVerifiedProfiles = queryClient.getQueryData<SYFiltersData>(
+      QueryKeyGenerator.SyFilters()
+    )?.onlyVerifiedProfiles;
+
     const { data } = await getSchmoozedYouBucketedMatches({
       authToken: authToken,
       refresh_buckets: refresh_buckets,
+      onlyVerifiedProfiles: onlyVerifiedProfiles ?? false,
     });
     queryClient.setQueryData<SchmoozedYouMatchesV2QueryData>(
       QueryKeyGenerator.SchmoozedYouBucketedMatches(),

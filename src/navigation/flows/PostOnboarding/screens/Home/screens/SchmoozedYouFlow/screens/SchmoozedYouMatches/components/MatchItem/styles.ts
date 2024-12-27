@@ -9,7 +9,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.semantics.aquaGreenGreen_2,
     borderRadius: borderRadii.full,
     justifyContent: 'center',
-    padding: 2,
+    padding: 3,
   },
   activeIndicatorDot: {
     backgroundColor: colors.semantics.aquaGreen,
@@ -25,7 +25,8 @@ const styles = StyleSheet.create({
     borderWidth: 0.8,
     flexDirection: 'row',
     gap: dimensions[1],
-    padding: dimensions[1],
+    paddingHorizontal: dimensions[1],
+    paddingVertical: 2,
     position: 'absolute',
     right: 4,
     top: 4,
@@ -58,7 +59,7 @@ const styles = StyleSheet.create({
   },
   recentMatchIndicator: {
     backgroundColor: colors.common.white,
-    borderColor: colors.primary.blueShadesBlue_4,
+    borderColor: colors.divider.dividerBlueDiv,
     borderRadius: borderRadii.full,
     borderWidth: 0.8,
     paddingHorizontal: 3,

@@ -5,9 +5,10 @@ import { BottomModal, BottomModalRef, StyledText, TickIcon } from '@components';
 import { Checkbox } from '@navigation/flows/Onboarding/screens/NameGenderForm/components';
 import { colors } from '@foundation';
 import {
-  SchmoozedYouCacheData,
-  useSchmoozedYouCache,
+  SYFiltersData,
+  useFetchSYFilters,
   useSchmoozedYouMatchesV2,
+  useUpdateSYFilters,
   useUserDetailsQuery,
 } from '@hooks';
 
@@ -19,9 +20,10 @@ import { useCallback, useRef } from 'react';
 import VerificationModal from '../VerificationModal';
 
 const VerificationFilter = () => {
-  const { data: isVerificationFilterEnabled } = useSchmoozedYouCache({
-    select: (data) => data.isVerificationFilterEnabled,
+  const { data: onlyVerifiedProfiles } = useFetchSYFilters({
+    select: (data) => data.onlyVerifiedProfiles,
   });
+  const { mutate: updateSYFilters } = useUpdateSYFilters();
 
   const { data: verificationState } = useUserDetailsQuery({
     select: (data) => data.verificationState,
@@ -32,24 +34,35 @@ const VerificationFilter = () => {
   const verificationModalRef = useRef<BottomModalRef>(null);
 
   const onPressCheckbox = useCallback(() => {
-    if (verificationState === 'VERIFIED') {
-      queryClient.setQueryData<SchmoozedYouCacheData>(
-        QueryKeyGenerator.SchmoozedYouCache(),
+    if (verificationState !== 'VERIFIED') {
+      queryClient.setQueryData<SYFiltersData>(
+        QueryKeyGenerator.SyFilters(),
         (prev) => {
           if (!prev) return prev;
           return {
             ...prev,
-            isVerificationFilterEnabled: !prev.isVerificationFilterEnabled,
+            onlyVerifiedProfiles: !prev.onlyVerifiedProfiles,
           };
         }
       );
       setTimeout(() => {
         refetch();
+        updateSYFilters({
+          payload: {
+            only_verified_profiles: !onlyVerifiedProfiles,
+          },
+        });
       }, 500);
     } else {
       verificationModalRef.current?.present();
     }
-  }, [queryClient, refetch, verificationState]);
+  }, [
+    onlyVerifiedProfiles,
+    queryClient,
+    refetch,
+    updateSYFilters,
+    verificationState,
+  ]);
 
   return (
     <View style={styles.wrapper}>
@@ -62,7 +75,7 @@ const VerificationFilter = () => {
       </StyledText>
       <Checkbox
         icon={<TickIcon color={colors.common.white} />}
-        isSelected={isVerificationFilterEnabled ?? false}
+        isSelected={onlyVerifiedProfiles ?? false}
         onPress={onPressCheckbox}
       />
       <BottomModal ref={verificationModalRef}>

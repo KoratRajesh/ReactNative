@@ -368,8 +368,8 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         return {
           supervibeMatch: () => superVibeMatch(true),
           navigateToPricing,
-          scrollToTop: () => {
-            scrollRef.current?.scrollTo({ y: 0, animated: false });
+          scrollToTop: (animated: boolean) => {
+            scrollRef.current?.scrollTo({ y: 0, animated });
           },
           handleModalToggle: () => {
             if (actionModalOpacity.value === 1) {

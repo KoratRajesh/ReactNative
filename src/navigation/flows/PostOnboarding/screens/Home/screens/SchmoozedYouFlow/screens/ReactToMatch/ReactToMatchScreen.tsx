@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { Dimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
@@ -47,7 +47,7 @@ const snapPercent = ((width + 44 + 65) * 100) / height;
 
 const ReactToMatchScreen = ({ route, navigation }: Props) => {
   const { top } = useSafeAreaInsets();
-  const { indexOfMatch } = route.params;
+  const { indexOfMatch, item: currentMatch } = route.params;
   const { checkForRefetch } = useFetchSyBucketData();
 
   const { sections } = useCalculateSyGrid();
@@ -63,50 +63,52 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
   const { mutate: viewProfileMutate } = useViewProfileMutation({});
   const { mutate: initMutate } = useInitDataMutation();
   const actionRef = useRef<string>('');
-  const handlePostMatchAction = useCallback(() => {
-    if (actionRef.current === 'snooze') {
-      pendingMatchRef.current?.scrollToTop();
-      // navigateToPrevScreen();
-      return;
-    }
-    if (actionRef.current === 'schmooze' || actionRef.current === 'superlike') {
-      successMatchRef.current?.present();
-      return;
-    }
-  }, []);
 
-  const { mutate } = useReactToMatchMutation({
-    onMutate: () => {
-      // setCurrentIndex(currentIndex + 1);
-      if (!!config && !config?.userAppConfig.firstSchmoozedYouMatchShown) {
-        initMutate({
-          firstSchmoozedYouMatchShown: true,
-        });
-      }
-    },
-    onSuccess: () => {
-      checkForRefetch();
-    },
-  });
-
-  const currentMatch = useMemo(() => {
+  const calculateNextMatch = useCallback(() => {
     const flattenedMatches = sections.flatMap((section) => section.data);
-    const positiveActions = ['superlike', 'schmooze'];
-
-    if (
-      flattenedMatches.length === 0 &&
-      !positiveActions.includes(actionRef.current)
-    ) {
-      navigateToPrevScreen();
+    if (flattenedMatches.length === 0) {
       return null;
     }
 
     if (indexOfMatch >= flattenedMatches.length) {
       return flattenedMatches[0];
     }
-    return flattenedMatches[indexOfMatch];
-  }, [indexOfMatch, navigateToPrevScreen, sections]);
-  const cachedMatch = useRef(currentMatch); // Cache the current match
+    return flattenedMatches[indexOfMatch + 1];
+  }, [indexOfMatch, sections]);
+
+  const handlePostMatchAction = useCallback(() => {
+    if (actionRef.current === 'snooze') {
+      const nextMatch = calculateNextMatch();
+      if (!nextMatch) {
+        navigateToPrevScreen();
+        return;
+      }
+
+      navigation.replace('ReactToMatch', {
+        item: nextMatch,
+        indexOfMatch: indexOfMatch,
+      });
+      return;
+    }
+    if (actionRef.current === 'schmooze' || actionRef.current === 'superlike') {
+      successMatchRef.current?.present();
+      return;
+    }
+  }, [calculateNextMatch, navigation, indexOfMatch, navigateToPrevScreen]);
+
+  const { mutate } = useReactToMatchMutation({
+    onMutate: () => {
+      if (!!config && !config?.userAppConfig.firstSchmoozedYouMatchShown) {
+        initMutate({
+          firstSchmoozedYouMatchShown: true,
+        });
+      }
+      handlePostMatchAction();
+    },
+    onSuccess: () => {
+      checkForRefetch();
+    },
+  });
 
   const ugcRef = useRef<BottomSheetRef>(null);
   const reportProfileRef = useRef<ReportSheetRef>(null);
@@ -153,9 +155,6 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
   const fireReactMutation = useCallback(
     async (type: MatchReaction) => {
       actionRef.current = type;
-      cachedMatch.current = currentMatch;
-
-      handlePostMatchAction();
 
       mutate({
         matchId: currentMatch?.otherUserProfile.userId ?? -1,
@@ -167,7 +166,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
         },
       });
     },
-    [currentMatch, handlePostMatchAction, mutate]
+    [currentMatch, mutate]
   );
 
   const openVerifiedSheet = () => {
@@ -201,12 +200,11 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
   const onReportPress = () => reportProfileRef.current?.openL1Sheet();
 
   const navigateToChatScreen = () => {
-    const chatroomId = cachedMatch.current?.matchDetails.chatroomId ?? '';
-    if (!chatroomId) return;
+    if (!currentMatch?.matchDetails.chatroomId) return;
     navigation.replace('ChatMessages', {
       screen: 'NonCSChatMessagesList',
       params: {
-        chatRoomId: chatroomId,
+        chatRoomId: currentMatch?.matchDetails.chatroomId ?? '',
         fromSchmoozedYou: true,
       },
     });
@@ -324,12 +322,11 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
           navigateToMatchProfile={navigateToMatchProfile}
           navigateToPrevScreen={navigateToPrevScreen}
           routeParams={{
-            matchId: cachedMatch.current?.otherUserProfile.userId ?? -1,
-            matchName: cachedMatch.current?.otherUserProfile.firstName ?? '',
-            chatRoomId: cachedMatch.current?.matchDetails.chatroomId ?? '',
+            matchId: currentMatch?.otherUserProfile.userId ?? -1,
+            matchName: currentMatch?.otherUserProfile.firstName ?? '',
+            chatRoomId: currentMatch?.matchDetails.chatroomId ?? '',
             matchProfilePicUrl:
-              cachedMatch.current?.otherUserProfile.userMedia?.[0]?.photoUrl ??
-              '',
+              currentMatch?.otherUserProfile.userMedia?.[0]?.photoUrl ?? '',
             variant: 'blue',
             action: actionRef.current,
           }}

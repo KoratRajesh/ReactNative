@@ -1,23 +1,24 @@
 import {
-  useSchmoozedYouCache,
+  useFetchSYFilters,
   useSchmoozedYouMatchesV2,
   useUserDetailsQuery,
 } from '@hooks';
-import AnimatedLottieView, { LottieViewProps } from 'lottie-react-native';
-import { useMemo } from 'react';
+import AnimatedLottieView from 'lottie-react-native';
+import { useEffect, useMemo, useRef } from 'react';
 import styles from './styles';
 import { View } from 'react-native';
 import { HighlightedText, StyledText } from '@components';
 import { colors } from '@foundation';
 const MoreMatchesCard = () => {
-  const { data: gender } = useUserDetailsQuery({
-    select: (data) => data.gender,
+  const lottieRef = useRef<AnimatedLottieView>(null);
+  const { data: matchWithGenders } = useUserDetailsQuery({
+    select: (data) => data.matchWithGenders,
   });
   const { data: buckets } = useSchmoozedYouMatchesV2({
     select: (data) => data.bucketedSyMatches,
   });
-  const { data: isVerificationFilterEnabled } = useSchmoozedYouCache({
-    select: (data) => data.isVerificationFilterEnabled,
+  const { data: onlyVerifiedProfiles } = useFetchSYFilters({
+    select: (data) => data.onlyVerifiedProfiles,
   });
 
   const verifiedMatchesCount = useMemo(() => {
@@ -31,7 +32,7 @@ const MoreMatchesCard = () => {
   }, [buckets]);
 
   const renderedText = useMemo(() => {
-    if (!isVerificationFilterEnabled) {
+    if (!onlyVerifiedProfiles) {
       return (
         <StyledText style={styles.text}>
           {`Don't miss out! Respond above matches to unlock your hidden likes.`}
@@ -55,31 +56,41 @@ const MoreMatchesCard = () => {
         </StyledText>
       );
     }
-  }, [isVerificationFilterEnabled, verifiedMatchesCount]);
+  }, [onlyVerifiedProfiles, verifiedMatchesCount]);
 
   const lottieSource = useMemo(() => {
-    let source: LottieViewProps['source'] | undefined = undefined;
-    switch (gender) {
-      case 'Male':
-        source = require('@lottie/match-recommendation/sy-more-likes-men.json');
-        break;
-      case 'Female':
-        source = require('@lottie/match-recommendation/sy-more-likes-female.json');
-        break;
-      case 'Non-Binary':
-        source = require('@lottie/match-recommendation/sy-more-likes-nb.json');
-        break;
-      default:
-        break;
+    if (!matchWithGenders || matchWithGenders.length > 1) {
+      return require('@lottie/match-recommendation/sy-more-likes-nb.json');
     }
-    return source;
-  }, [gender]);
+
+    const gender = matchWithGenders[0];
+    if (gender === 'Male') {
+      return require('@lottie/match-recommendation/sy-more-likes-men.json');
+    }
+    if (gender === 'Female') {
+      return require('@lottie/match-recommendation/sy-more-likes-female.json');
+    }
+
+    return require('@lottie/match-recommendation/sy-more-likes-nb.json');
+  }, [matchWithGenders]);
+
+  useEffect(() => {
+    let timeout: NodeJS.Timeout;
+    if (lottieRef.current) {
+      timeout = setTimeout(() => {
+        lottieRef.current?.play();
+      }, 400);
+    }
+    return () => clearTimeout(timeout);
+  }, [lottieRef]);
+
   return (
     <View style={styles.wrapper}>
       <AnimatedLottieView
-        autoPlay
+        ref={lottieRef}
         loop
         source={lottieSource}
+        speed={0.75}
         style={styles.lottie}
       />
       {renderedText}

@@ -35,5 +35,5 @@ export type PendingMatchRef = {
   supervibeMatch: () => void;
   navigateToPricing: (groupType: PurchasableGroupTypes) => void;
   handleModalToggle: () => void;
-  scrollToTop: () => void;
+  scrollToTop: (animated: boolean) => void;
 };

@@ -4,7 +4,7 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   clock: {
     aspectRatio: 1,
-    height: dimensions[8],
+    height: dimensions[10],
   },
   text: {
     flex: 1,
@@ -12,11 +12,16 @@ const styles = StyleSheet.create({
   wrapper: {
     alignItems: 'center',
     backgroundColor: colors.common.white,
-    elevation: 15,
+    elevation: 5,
     flexDirection: 'row',
-    gap: dimensions[2],
-    paddingHorizontal: dimensions[4],
+    gap: dimensions[1],
+    paddingLeft: dimensions[1],
+    paddingRight: dimensions[4],
     paddingVertical: dimensions[3],
+    shadowColor: colors.common.black,
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.8,
+    shadowRadius: 1,
   },
 });
 

@@ -43,6 +43,7 @@ const useSchmoozedYouTabVisit = ({ fetchNewMatches }: Props) => {
         viewedProfileIds: new Set<number>(),
         profileVisitSet: new Set<{ userId: number; didTakeAction: boolean }>(),
         recentMatches: [],
+        hasUserDismissedReactionNudge: false,
       };
     });
   }, [queryClient, updateVisitCounter, key]);
