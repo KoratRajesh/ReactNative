@@ -4,25 +4,45 @@ import { Dimensions, StyleSheet } from 'react-native';
 const imageWidth = (Dimensions.get('screen').width - 56) / 2;
 const aspectRatio = 159 / 233;
 const styles = StyleSheet.create({
+  activeIndicator: {
+    alignItems: 'center',
+    backgroundColor: colors.semantics.aquaGreenGreen_2,
+    borderRadius: borderRadii.full,
+    justifyContent: 'center',
+    padding: 2,
+  },
+  activeIndicatorDot: {
+    backgroundColor: colors.semantics.aquaGreen,
+    borderRadius: borderRadii.full,
+    height: dimensions[1],
+    width: dimensions[1],
+  },
+  activeTag: {
+    alignItems: 'center',
+    backgroundColor: colors.common.white,
+    borderColor: colors.divider.dividerBlueDiv,
+    borderRadius: 20,
+    borderWidth: 0.8,
+    flexDirection: 'row',
+    gap: dimensions[1],
+    padding: dimensions[1],
+    position: 'absolute',
+    right: 4,
+    top: 4,
+  },
+  activeText: { color: colors.semantics.aquaGreen },
+  animatedWrapper: {
+    aspectRatio,
+    flex: 1,
+    overflow: 'hidden',
+    width: imageWidth,
+  },
+
   bottomRadius: {
     borderBottomLeftRadius: dimensions[3],
     borderBottomRightRadius: dimensions[3],
     overflow: 'hidden',
   },
-  complimentHeight: { height: dimensions[16.5] },
-  detailWrapper: { flexDirection: 'column' },
-  flashText: { color: colors.monoVariants.chillGrey_5 },
-  matchAction: {
-    alignItems: 'center',
-    backgroundColor: colors.common.transparent,
-    borderTopLeftRadius: dimensions[3],
-    borderTopRightRadius: dimensions[3],
-    flexDirection: 'row',
-    gap: dimensions[2],
-    paddingHorizontal: dimensions[2],
-    paddingVertical: dimensions[2],
-  },
-  matchActionImage: { aspectRatio: 1, height: dimensions[5] },
   matchActionWrapper: {
     width: imageWidth,
   },
@@ -30,22 +50,11 @@ const styles = StyleSheet.create({
     flex: 1,
     width: '100%',
   },
-  metaData: {
-    paddingBottom: dimensions[2],
-    paddingLeft: dimensions[2],
-    paddingTop: dimensions[5],
-  },
   metaDataWrapper: {
     borderRadius: dimensions[3],
     bottom: 0,
     position: 'absolute',
     width: imageWidth,
-  },
-  nameWrapper: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    flex: 1,
-    paddingRight: dimensions[2],
   },
   recentMatchIndicator: {
     backgroundColor: colors.common.white,
@@ -57,25 +66,16 @@ const styles = StyleSheet.create({
     right: 4,
     top: 4,
   },
+
   recentText: { color: colors.primary.blueShadesBlue_4 },
-  superlikePadding: { paddingVertical: dimensions[3] },
-  text: { color: colors.common.white },
-  thunder: {
-    height: dimensions[7],
-    opacity: 0.6,
-    position: 'absolute',
-    right: 4,
-    width: dimensions[5],
-  },
   topRadius: {
     borderTopLeftRadius: dimensions[3],
     borderTopRightRadius: dimensions[3],
     overflow: 'hidden',
   },
-  verifiedIcon: { aspectRatio: 1, marginLeft: 4, width: 12 },
   wrapper: {
     aspectRatio,
-    backgroundColor: colors.common.transparent,
+    backgroundColor: colors.common.white,
     borderRadius: dimensions[3],
     margin: dimensions[2],
     width: imageWidth,

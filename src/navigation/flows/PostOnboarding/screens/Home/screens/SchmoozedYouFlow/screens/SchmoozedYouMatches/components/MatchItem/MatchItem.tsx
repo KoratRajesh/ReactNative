@@ -1,16 +1,29 @@
 import { Show, StyledText } from '@components';
 import { View } from 'react-native';
-import type { MatchActionProps, MatchDataProps, Props } from './types';
+import type { Props } from './types';
 import FastImage, { FastImageProps } from 'react-native-fast-image';
 import styles from './styles';
-import { getAge } from '@utils';
 import { colors, gradients } from '@foundation';
-import { LinearGradient } from 'expo-linear-gradient';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
+import MatchAction from '../MatchAction';
+import MatchMetaData from '../MatchMetaData';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+  withDelay,
+} from 'react-native-reanimated';
 
-const MatchItem = ({ item, isRecentMatch }: Props) => {
+const ANIMATION_DURATION = 300;
+const ANIMATION_DELAY = 200;
+
+const MatchItem = ({ item, isRecentMatch, rowIndex }: Props) => {
   const isSuperliked = item.matchUserActions.isSuperliked;
   const isComplimented = item.matchUserActions.compliments.length > 0;
+  const imageOpacity = useSharedValue(0);
+  const imageScale = useSharedValue(0.6);
+  const translateY = useSharedValue(-50); // Controls translation from top
+
   const compliment = isComplimented
     ? item.matchUserActions.compliments[0].message
     : '';
@@ -32,141 +45,102 @@ const MatchItem = ({ item, isRecentMatch }: Props) => {
     return { uri: item.otherUserProfile.userMedia[0].photoUrl };
   }, [item.otherUserProfile.userMedia]);
 
+  const animatedStyles = useAnimatedStyle(
+    () => ({
+      opacity: imageOpacity.value,
+      transform: [
+        { translateY: translateY.value }, // Translate down as it scales
+        { scale: imageScale.value }, // Scale uniformly (zoom effect)
+      ],
+    }),
+    []
+  );
+
+  useEffect(() => {
+    const delay = rowIndex * ANIMATION_DELAY;
+    imageOpacity.value = withDelay(
+      delay,
+      withTiming(1, { duration: ANIMATION_DURATION })
+    );
+    imageScale.value = withDelay(
+      delay,
+      withTiming(1, { duration: ANIMATION_DURATION })
+    );
+    translateY.value = withDelay(
+      delay,
+      withTiming(0, { duration: ANIMATION_DURATION })
+    );
+  }, [imageOpacity, imageScale, rowIndex, translateY]);
+
+  const tagToRender = useMemo(() => {
+    if (isRecentMatch) {
+      return <NewTag />;
+    }
+    if (!item.otherUserProfile.activityStatus) {
+      return null;
+    }
+    return <ActiveTag title={item.otherUserProfile.activityStatus} />;
+  }, [isRecentMatch, item.otherUserProfile.activityStatus]);
+
   return (
     <View style={styles.wrapper}>
-      <View style={[{ flex: 1 }, hasUserAction ? null : styles.bottomRadius]}>
-        <FastImage
-          source={imageSource}
-          style={[
-            styles.media,
-            styles.topRadius,
-            hasUserAction ? null : styles.bottomRadius,
-          ]}
-        />
+      <Animated.View style={[styles.animatedWrapper, animatedStyles]}>
+        <View style={[{ flex: 1 }, hasUserAction ? null : styles.bottomRadius]}>
+          <FastImage
+            source={imageSource}
+            style={[
+              styles.media,
+              styles.topRadius,
+              hasUserAction ? null : styles.bottomRadius,
+            ]}
+          />
 
-        <View style={styles.metaDataWrapper}>
-          <MetaData
-            dob={item.otherUserProfile.dob}
-            humorMatchPercentage={item.matchDetails.humorMatchPercentage}
-            isVerified={isVerified}
-            name={item.otherUserProfile.firstName}
-          />
+          <View style={styles.metaDataWrapper}>
+            <MatchMetaData
+              dob={item.otherUserProfile.dob}
+              humorMatchPercentage={item.matchDetails.humorMatchPercentage}
+              isVerified={isVerified}
+              name={item.otherUserProfile.firstName}
+            />
+          </View>
         </View>
-      </View>
-      <Show when={hasUserAction}>
-        <View style={styles.matchActionWrapper}>
-          <MatchAction
-            compliment={compliment}
-            crushText={crushText}
-            gradientColors={gradientColors}
-            isCrushMatch={isCrushMatch}
-            isSuperLiked={isSuperliked}
-          />
-        </View>
-      </Show>
-      <Show when={isRecentMatch}>
-        <View style={styles.recentMatchIndicator}>
-          <StyledText style={styles.recentText} variant="c1-m">
-            New
-          </StyledText>
-        </View>
-      </Show>
+        <Show when={hasUserAction}>
+          <View style={styles.matchActionWrapper}>
+            <MatchAction
+              compliment={compliment}
+              crushText={crushText}
+              gradientColors={gradientColors}
+              isCrushMatch={isCrushMatch}
+              isSuperLiked={isSuperliked}
+            />
+          </View>
+        </Show>
+        {tagToRender}
+      </Animated.View>
     </View>
   );
 };
 
-const MatchAction = ({
-  compliment,
-  isSuperLiked,
-  isCrushMatch,
-  gradientColors,
-  crushText,
-}: MatchActionProps) => {
-  const matchActionAsset = isCrushMatch
-    ? null
-    : isSuperLiked
-    ? require('@images/common/YellowStar.webp')
-    : require('@images/match-recommendation-screen/blueThunder.webp');
+const NewTag = () => {
   return (
-    <LinearGradient colors={gradientColors} style={styles.bottomRadius}>
-      <Show when={compliment.length > 0}>
-        <FastImage
-          source={require('@images/schmoozed-you-matches-screen/iceBreaker.webp')}
-          style={styles.thunder}
-        />
-      </Show>
-      <View
-        style={[
-          styles.matchAction,
-          isSuperLiked ? styles.superlikePadding : null,
-          compliment.length > 0 ? styles.complimentHeight : null,
-        ]}
-      >
-        <Show when={isSuperLiked}>
-          <FastImage
-            source={matchActionAsset}
-            style={styles.matchActionImage}
-          />
-        </Show>
-        <StyledText
-          numberOfLines={3}
-          variant="b2-m"
-          style={[
-            { flex: 1 },
-            isSuperLiked ? { color: colors.common.white } : null,
-          ]}
-        >
-          {isCrushMatch
-            ? crushText
-            : isSuperLiked
-            ? `Supervibed you`
-            : compliment}
-        </StyledText>
-      </View>
-    </LinearGradient>
+    <View style={styles.recentMatchIndicator}>
+      <StyledText style={styles.recentText} variant="c1-m">
+        New
+      </StyledText>
+    </View>
   );
 };
 
-const MetaData = ({
-  name,
-  dob,
-  humorMatchPercentage,
-  isVerified,
-}: MatchDataProps) => {
-  const age = getAge(new Date(dob));
+const ActiveTag = ({ title }: { title: string }) => {
   return (
-    <LinearGradient
-      locations={[0, 0.3, 0.6, 1]}
-      style={styles.metaData}
-      colors={[
-        'rgba(0, 0, 0, 0)',
-        'rgba(0, 0, 0, 0.3)',
-        'rgba(0, 0, 0, 0.7)',
-        'rgba(0, 0, 0, 0.8)',
-      ]}
-    >
-      <View style={styles.detailWrapper}>
-        <View style={styles.nameWrapper}>
-          <StyledText
-            ellipsizeMode="tail"
-            numberOfLines={1}
-            style={[styles.text, { maxWidth: isVerified ? '70%' : '80%' }]}
-            variant="h4"
-          >{`${name}`}</StyledText>
-          <StyledText style={styles.text}>{`, ${age}`}</StyledText>
-          <Show when={isVerified}>
-            <FastImage
-              source={require('@images/profile-verification-screen/verified-icon.webp')}
-              style={styles.verifiedIcon}
-            />
-          </Show>
-        </View>
-        <StyledText
-          style={styles.flashText}
-          variant="b2-m"
-        >{`${humorMatchPercentage}% match`}</StyledText>
+    <View style={styles.activeTag}>
+      <View style={styles.activeIndicator}>
+        <View style={styles.activeIndicatorDot} />
       </View>
-    </LinearGradient>
+      <StyledText style={styles.activeText} variant="c1-m">
+        {title}
+      </StyledText>
+    </View>
   );
 };
 

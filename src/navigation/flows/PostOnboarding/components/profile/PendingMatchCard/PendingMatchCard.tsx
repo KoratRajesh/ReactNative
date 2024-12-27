@@ -32,11 +32,10 @@ import {
 } from '@hooks';
 
 import styles from './styles';
-import { colors, gradients } from '@foundation';
+import { colors } from '@foundation';
 
 import type { PendingMatchRef, Props } from './types';
 import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
-import { LinearGradient } from 'expo-linear-gradient';
 import { ActionModal } from './components';
 
 import { useNavigation } from '@react-navigation/native';
@@ -47,6 +46,7 @@ import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboa
 import { ScrollHandlerProvider } from '@navigation/flows/PostOnboarding/providers';
 import { ScrollHandlerProviderValueContext } from '@navigation/flows/PostOnboarding/providers/ScrollHandlerProvider/ScrollHandlerProvider';
 import { OfferVisibleOn, PurchasableGroupTypes } from '@types';
+import AnimatedPicTileHeader from '../AnimatedPicTileHeader';
 
 const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
   (
@@ -336,11 +336,6 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       ]
     );
 
-    const gradientColors =
-      variant === 'blue'
-        ? gradients.primaryBlue
-        : [colors.common.transparent, colors.common.transparent];
-
     const actionModalStyle = useAnimatedStyle(() => {
       return {
         display: actionModalOpacity.value === 0 ? 'none' : 'flex',
@@ -373,6 +368,9 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         return {
           supervibeMatch: () => superVibeMatch(true),
           navigateToPricing,
+          scrollToTop: () => {
+            scrollRef.current?.scrollTo({ y: 0, animated: false });
+          },
           handleModalToggle: () => {
             if (actionModalOpacity.value === 1) {
               hideActionModal();
@@ -385,6 +383,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         hideActionModal,
         navigateToPricing,
         superVibeMatch,
+        scrollRef,
       ]
     );
 
@@ -430,64 +429,80 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     };
 
     return (
-      <Reanimated.View style={styles.wrapper}>
-        <LinearGradient colors={gradientColors}>
-          <ScrollView
-            ref={scrollRef}
-            bounces={false}
-            scrollEventThrottle={8}
-            showsVerticalScrollIndicator={false}
-            onMomentumScrollEnd={onMomentumScrollEnd}
-            onScroll={updateScrollPercent}
-            onScrollBeginDrag={onScrollBeginDrag}
-            onScrollEndDrag={onScrollEndDrag}
-            onTouchStart={hideActionModal}
-          >
-            <CardContent
-              data={data}
-              matchType={matchType}
-              openUgcSheet={openUgcSheet}
-              openVerifiedSheet={openVerifiedSheet}
-              profileNudgePrompted={profileNudgePrompted}
-              schmoozeMatch={() => schmoozeMatch(false)}
-              scrollPercent={scrollPercent}
-              snoozeMatch={() => snoozeMatch(false)}
-              superVibeMatch={() => superVibeMatch(false)}
-              variant={variant}
-              onReportPress={onReportPress}
-            />
-          </ScrollView>
-          <Show when={variant === 'green'}>
-            <View style={styles.scrollIndicatorWrapper}>
-              <ScrollIndicator scrollPercentProgress={scrollPercent} />
-            </View>
-          </Show>
-          <Fab
-            floatingButtonOpacity={floatingButtonOpacity}
-            onModalPress={onPressFab}
+      <Reanimated.View
+        style={[
+          styles.wrapper,
+          {
+            backgroundColor:
+              variant === 'blue'
+                ? colors.background.arcticBlue
+                : colors.common.transparent,
+          },
+        ]}
+      >
+        <Show when={matchType ? matchType === 'schmooze' : false}>
+          <AnimatedPicTileHeader
+            isSuperliked={data.matchUserActions.isSuperliked}
+            name={data.otherUserProfile.firstName}
+            variant={variant}
+            compliment={
+              data.matchUserActions.compliments.length > 0
+                ? data.matchUserActions.compliments[0]
+                : null
+            }
           />
-          <Reanimated.View style={actionModalStyle}>
-            <ActionModal
-              isPendingMatchRec={variant === 'green' && matchType === 'pending'}
-              opacity={actionModalOpacity}
-              onClose={onCloseActionModal}
-              onSchmoozePress={() => schmoozeMatch(true)}
-              onSnoozePress={() => snoozeMatch(true)}
-              onSupervibePress={() => superVibeMatch(true)}
-            />
-          </Reanimated.View>
-          <Modal
-            transparent
-            animationType="fade"
-            visible={isInvoiceModalVisible}
-          >
-            <PaymentInvoiceModal
-              title={invoiceTitle}
-              type={type}
-              onClose={() => setIsInvoiceModalVisible(false)}
-            />
-          </Modal>
-        </LinearGradient>
+        </Show>
+        <ScrollView
+          ref={scrollRef}
+          bounces={false}
+          scrollEventThrottle={8}
+          showsVerticalScrollIndicator={false}
+          onMomentumScrollEnd={onMomentumScrollEnd}
+          onScroll={updateScrollPercent}
+          onScrollBeginDrag={onScrollBeginDrag}
+          onScrollEndDrag={onScrollEndDrag}
+          onTouchStart={hideActionModal}
+        >
+          <CardContent
+            data={data}
+            matchType={matchType}
+            openUgcSheet={openUgcSheet}
+            openVerifiedSheet={openVerifiedSheet}
+            profileNudgePrompted={profileNudgePrompted}
+            schmoozeMatch={() => schmoozeMatch(false)}
+            scrollPercent={scrollPercent}
+            snoozeMatch={() => snoozeMatch(false)}
+            superVibeMatch={() => superVibeMatch(false)}
+            variant={variant}
+            onReportPress={onReportPress}
+          />
+        </ScrollView>
+        <Show when={variant === 'green'}>
+          <View style={styles.scrollIndicatorWrapper}>
+            <ScrollIndicator scrollPercentProgress={scrollPercent} />
+          </View>
+        </Show>
+        <Fab
+          floatingButtonOpacity={floatingButtonOpacity}
+          onModalPress={onPressFab}
+        />
+        <Reanimated.View style={actionModalStyle}>
+          <ActionModal
+            isPendingMatchRec={variant === 'green' && matchType === 'pending'}
+            opacity={actionModalOpacity}
+            onClose={onCloseActionModal}
+            onSchmoozePress={() => schmoozeMatch(true)}
+            onSnoozePress={() => snoozeMatch(true)}
+            onSupervibePress={() => superVibeMatch(true)}
+          />
+        </Reanimated.View>
+        <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>
+          <PaymentInvoiceModal
+            title={invoiceTitle}
+            type={type}
+            onClose={() => setIsInvoiceModalVisible(false)}
+          />
+        </Modal>
       </Reanimated.View>
     );
   }

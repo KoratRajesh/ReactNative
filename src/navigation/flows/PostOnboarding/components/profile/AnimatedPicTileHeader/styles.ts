@@ -2,7 +2,7 @@ import { colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  actionIcon: { aspectRatio: 1, height: 24 },
+  actionIcon: { aspectRatio: 1, height: 16 },
   actionWrapper: {
     alignItems: 'center',
     borderBottomWidth: 0,

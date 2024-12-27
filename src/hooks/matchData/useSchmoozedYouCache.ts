@@ -16,8 +16,11 @@ type QueryData = {
   currentVisitStartTime: number | null;
   didVisitViewProfileInLastVisit: boolean;
   didSchmoozeSomeoneInLastVisit: boolean;
+  profileVisitSet: Set<{ userId: number; didTakeAction: boolean }>;
   viewedProfileIds: Set<number>;
   recentMatches: MatchProfile[];
+  isVerificationFilterEnabled: boolean;
+  renderedSections: { title: string; data: MatchProfile[] }[];
 };
 interface Options<TData>
   extends Omit<
@@ -47,6 +50,11 @@ const useSchmoozedYouCache = <T = QueryData>(options?: Options<T>) => {
           didSchmoozeSomeoneInLastVisit: false,
           viewedProfileIds: new Set<number>(),
           recentMatches: [],
+          isVerificationFilterEnabled: false,
+          profileVisitSet: new Set<{
+            userId: number;
+            didTakeAction: boolean;
+          }>(),
         };
       }
     },

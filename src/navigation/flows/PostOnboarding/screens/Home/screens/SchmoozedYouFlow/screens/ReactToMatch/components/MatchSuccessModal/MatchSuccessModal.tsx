@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FastImage from 'react-native-fast-image';
 import * as Haptics from 'expo-haptics';
 import firestore from '@react-native-firebase/firestore';
+import { useSharedValue, withTiming } from 'react-native-reanimated';
 
 import {
   CrossIcon,
@@ -15,6 +16,7 @@ import {
   Tooltip,
   Show,
   BaseButton,
+  ProgressBar,
 } from '@components';
 
 import { useFetchAvailableItems, useUserDetailsQuery } from '@hooks';
@@ -42,6 +44,8 @@ const MatchSuccessModal = ({
   const age = getAge(new Date(dob));
   const isUnderage = age ? age < 18 : false;
 
+  const progress = useSharedValue(10);
+
   const background_gradient =
     routeParams.variant === 'blue'
       ? gradients.primaryBlue
@@ -67,7 +71,7 @@ const MatchSuccessModal = ({
     // });
   };
 
-  const onPressChat = () => {
+  const onPressChat = useCallback(() => {
     navigateToChatScreen();
     AnalyticsManager.logEvent({
       eventType: EventEnum.MatchSuccessScreen,
@@ -76,7 +80,7 @@ const MatchSuccessModal = ({
         matchId: routeParams.matchId,
       },
     });
-  };
+  }, [navigateToChatScreen, routeParams.matchId]);
 
   useEffect(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
@@ -92,64 +96,82 @@ const MatchSuccessModal = ({
   const { matchId, matchProfilePicUrl, matchName, chatRoomId } = routeParams;
 
   useEffect(() => {
+    let timeout: NodeJS.Timeout;
     const listener = firestore()
       .collection('chatrooms_v2')
       .doc(chatRoomId)
       .onSnapshot((doc) => {
         if (doc.exists) {
-          setIsDisabled(false);
+          progress.value = withTiming(100, { duration: 0.5 * 1000 });
+          timeout = setTimeout(() => {
+            navigateToChatScreen();
+            setIsDisabled(false);
+          }, 0.5 * 1000);
         }
       });
 
     return () => {
       listener();
+      clearTimeout(timeout);
     };
-  }, [chatRoomId]);
+  }, [chatRoomId, navigateToChatScreen, progress]);
 
   const clockDir =
     routeParams.variant === 'blue'
       ? require('@images/common/alarm-clock.webp')
       : require('@images/common/clock-green.webp');
 
+  useEffect(() => {
+    progress.value = withTiming(100, { duration: 3 * 1000 });
+  }, [progress]);
+
   return (
     <ScreenFrame colors={background_gradient} screenName="Match Success screen">
       <View style={[styles.wrapper, wrapperStyle]}>
-        <View style={styles.headerWrapper}>
-          <TopNavIconButton
-            icon={<CrossIcon size={dimensions[4]} />}
-            size="md"
-            onPress={onPressBack}
-          />
-          <View style={styles.headerTextWrapper}>
-            <OutlinedText shadowVariant="sm" variant="h2-pro">
-              {title}
-            </OutlinedText>
-          </View>
-          <Show
-            when={routeParams.action === 'superlike'}
-            fallback={
-              <View
-                style={{ height: 36, aspectRatio: 1, borderRadius: 9999 }}
-              />
-            }
-          >
-            <CircularProgress
-              size={36}
-              strokeWidth={4}
-              availableItems={
-                availableItems && availableItems?.itemsAvailable.superlike >= 0
-                  ? (availableItems?.itemsAvailable.superlike - 1).toString()
-                  : '0'
-              }
-              percentage={
-                availableItems && availableItems.itemsAvailable.superlike >= 0
-                  ? ((availableItems.itemsAvailable.superlike - 1) /
-                      availableItems.itemsAllocated.superlike) *
-                    100
-                  : 0
-              }
+        <View style={{ gap: dimensions[3] }}>
+          <View style={styles.headerWrapper}>
+            <TopNavIconButton
+              icon={<CrossIcon size={dimensions[4]} />}
+              size="md"
+              onPress={onPressBack}
             />
-          </Show>
+            <View style={styles.headerTextWrapper}>
+              <OutlinedText shadowVariant="sm" variant="h2-pro">
+                {title}
+              </OutlinedText>
+            </View>
+            <Show
+              when={routeParams.action === 'superlike'}
+              fallback={
+                <View
+                  style={{ height: 36, aspectRatio: 1, borderRadius: 9999 }}
+                />
+              }
+            >
+              <CircularProgress
+                size={36}
+                strokeWidth={4}
+                availableItems={
+                  availableItems &&
+                  availableItems?.itemsAvailable.superlike >= 0
+                    ? (availableItems?.itemsAvailable.superlike - 1).toString()
+                    : '0'
+                }
+                percentage={
+                  availableItems && availableItems.itemsAvailable.superlike >= 0
+                    ? ((availableItems.itemsAvailable.superlike - 1) /
+                        availableItems.itemsAllocated.superlike) *
+                      100
+                    : 0
+                }
+              />
+            </Show>
+          </View>
+          <ProgressBar
+            backgroundColor={colors.common.white}
+            progress={progress}
+            variant="sm"
+          />
         </View>
         <Show when={routeParams.action === 'superlike'}>
           <View

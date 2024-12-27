@@ -22,6 +22,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   sectionHeader: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[2],
     marginBottom: dimensions[1],
     marginLeft: dimensions[3],
     marginTop: dimensions[4],

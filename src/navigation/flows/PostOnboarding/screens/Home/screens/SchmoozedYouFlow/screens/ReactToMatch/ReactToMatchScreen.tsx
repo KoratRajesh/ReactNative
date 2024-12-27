@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { Dimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
@@ -39,44 +39,49 @@ import {
   VerifiedBottomSheet,
 } from '@navigation/flows/PostOnboarding/screens/MatchRec/components';
 import { PendingMatchCard } from '@navigation/flows/PostOnboarding/components';
+import { useCalculateSyGrid } from '../SchmoozedYouMatches/hooks';
+import { PendingMatchRef } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/types';
 
 const { width, height } = Dimensions.get('screen');
 const snapPercent = ((width + 44 + 65) * 100) / height;
 
 const ReactToMatchScreen = ({ route, navigation }: Props) => {
   const { top } = useSafeAreaInsets();
-  const { item: localMatchData } = route.params;
+  const { indexOfMatch } = route.params;
   const { checkForRefetch } = useFetchSyBucketData();
+
+  const { sections } = useCalculateSyGrid();
+
+  const navigateToPrevScreen = useCallback(() => {
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    }
+  }, [navigation]);
 
   const { data: config } = useFetchInitData();
 
   const { mutate: viewProfileMutate } = useViewProfileMutation({});
-
-  const navigateToPrevScreen = () => {
-    if (navigation.canGoBack()) {
-      navigation.goBack();
-    }
-  };
   const { mutate: initMutate } = useInitDataMutation();
   const actionRef = useRef<string>('');
+  const handlePostMatchAction = useCallback(() => {
+    if (actionRef.current === 'snooze') {
+      pendingMatchRef.current?.scrollToTop();
+      // navigateToPrevScreen();
+      return;
+    }
+    if (actionRef.current === 'schmooze' || actionRef.current === 'superlike') {
+      successMatchRef.current?.present();
+      return;
+    }
+  }, []);
 
   const { mutate } = useReactToMatchMutation({
     onMutate: () => {
+      // setCurrentIndex(currentIndex + 1);
       if (!!config && !config?.userAppConfig.firstSchmoozedYouMatchShown) {
         initMutate({
           firstSchmoozedYouMatchShown: true,
         });
-      }
-      if (actionRef.current === 'snooze') {
-        navigation.goBack();
-        return;
-      }
-      if (
-        actionRef.current === 'schmooze' ||
-        actionRef.current === 'superlike'
-      ) {
-        successMatchRef.current?.present();
-        return;
       }
     },
     onSuccess: () => {
@@ -84,15 +89,35 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     },
   });
 
+  const currentMatch = useMemo(() => {
+    const flattenedMatches = sections.flatMap((section) => section.data);
+    const positiveActions = ['superlike', 'schmooze'];
+
+    if (
+      flattenedMatches.length === 0 &&
+      !positiveActions.includes(actionRef.current)
+    ) {
+      navigateToPrevScreen();
+      return null;
+    }
+
+    if (indexOfMatch >= flattenedMatches.length) {
+      return flattenedMatches[0];
+    }
+    return flattenedMatches[indexOfMatch];
+  }, [indexOfMatch, navigateToPrevScreen, sections]);
+  const cachedMatch = useRef(currentMatch); // Cache the current match
+
   const ugcRef = useRef<BottomSheetRef>(null);
   const reportProfileRef = useRef<ReportSheetRef>(null);
   const verifiedRef = useRef<BottomSheetRef>(null);
   const successMatchRef = useRef<BottomSheetRef>(null);
+  const pendingMatchRef = useRef<PendingMatchRef>(null);
 
   const queryClient = useQueryClient();
   const { mutateAsync: unmatchMutate } = useBlockUserMutation({
     onMutate: () => {
-      const matchId = localMatchData.otherUserProfile.userId;
+      const matchId = currentMatch?.otherUserProfile.userId ?? -1;
       reportProfileRef.current?.dismissAll();
       queryClient.setQueryData<SchmoozedYouMatchesV2QueryData>(
         QueryKeyGenerator.SchmoozedYouBucketedMatches(),
@@ -125,19 +150,26 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     },
   });
 
-  const fireReactMutation = async (type: MatchReaction) => {
-    actionRef.current = type;
+  const fireReactMutation = useCallback(
+    async (type: MatchReaction) => {
+      actionRef.current = type;
+      cachedMatch.current = currentMatch;
 
-    mutate({
-      matchId: localMatchData.otherUserProfile.userId,
-      payload: {
-        matchReaction: type,
-        screenType: 'SCHMOOZED_YOU',
-        status: type,
-        userActions: { isSuperliked: type === 'superlike' },
-      },
-    });
-  };
+      handlePostMatchAction();
+
+      mutate({
+        matchId: currentMatch?.otherUserProfile.userId ?? -1,
+        payload: {
+          matchReaction: type,
+          screenType: 'SCHMOOZED_YOU',
+          status: type,
+          userActions: { isSuperliked: type === 'superlike' },
+        },
+      });
+    },
+    [currentMatch, handlePostMatchAction, mutate]
+  );
+
   const openVerifiedSheet = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.MatchRecCard,
@@ -151,13 +183,13 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       eventType: EventEnum.MatchRecCard,
       eventName: 'Report Profile',
       properties: {
-        otherUserId: localMatchData.otherUserProfile.userId,
+        otherUserId: currentMatch?.otherUserProfile.userId ?? -1,
         reason: data.l1Reason,
         screen: 'SchmoozedYou',
       },
     });
     await unmatchMutate({
-      userId: localMatchData.otherUserProfile.userId,
+      userId: currentMatch?.otherUserProfile.userId ?? -1,
       isReport: data.isReport ?? true,
       reportReason: data.l1Reason,
       reportSubReason: data.l2Reason,
@@ -169,7 +201,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
   const onReportPress = () => reportProfileRef.current?.openL1Sheet();
 
   const navigateToChatScreen = () => {
-    const chatroomId = localMatchData.matchDetails.chatroomId;
+    const chatroomId = cachedMatch.current?.matchDetails.chatroomId ?? '';
     if (!chatroomId) return;
     navigation.replace('ChatMessages', {
       screen: 'NonCSChatMessagesList',
@@ -183,8 +215,8 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
 
   const navigateToMatchProfile = () => {
     navigation.navigate('MatchProfile', {
-      chatRoomId: localMatchData.matchDetails.chatroomId,
-      userId: localMatchData.otherUserProfile.userId,
+      chatRoomId: currentMatch?.matchDetails.chatroomId ?? '',
+      userId: currentMatch?.otherUserProfile.userId ?? -1,
       from: 'schmoozedYou',
     });
   };
@@ -197,10 +229,22 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
         QueryKeyGenerator.SchmoozedYouCache(),
         (prev) => {
           if (!prev) return prev;
+          const newProfileVisitSet = new Set(prev.profileVisitSet);
+          newProfileVisitSet.add({
+            userId: currentMatch?.otherUserProfile.userId ?? -1,
+            didTakeAction: !!actionRef.current,
+          });
+
+          // if the user has taken any action, clear the set
+          if (actionRef.current.length > 0) {
+            newProfileVisitSet.clear();
+          }
+
           return {
             ...prev,
             didVisitViewProfileInLastVisit: true,
             didSchmoozeSomeoneInLastVisit: actionRef.current === 'schmooze',
+            profileVisitSet: newProfileVisitSet,
           };
         }
       );
@@ -208,7 +252,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     return () => {
       listener();
     };
-  }, [navigation, queryClient]);
+  }, [currentMatch?.otherUserProfile.userId, navigation, queryClient]);
 
   useEffect(() => {
     viewProfileMutate({
@@ -226,16 +270,19 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
           <View style={{ paddingHorizontal: 20 }}>
             <Header onBackPress={navigateToPrevScreen} />
           </View>
-          <PendingMatchCard
-            data={localMatchData}
-            isOnTop={false}
-            matchType="schmooze"
-            openUgcSheet={() => ugcRef.current?.present()}
-            openVerifiedSheet={openVerifiedSheet}
-            variant="blue"
-            onAction={fireReactMutation}
-            onReportPress={onReportPress}
-          />
+          {currentMatch ? (
+            <PendingMatchCard
+              ref={pendingMatchRef}
+              data={currentMatch}
+              isOnTop={false}
+              matchType="schmooze"
+              openUgcSheet={() => ugcRef.current?.present()}
+              openVerifiedSheet={openVerifiedSheet}
+              variant="blue"
+              onAction={fireReactMutation}
+              onReportPress={onReportPress}
+            />
+          ) : null}
         </View>
       </ScreenFrame>
       <BottomSheet
@@ -243,9 +290,11 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
         snapPoints={[`${snapPercent}%`]}
         backgroundComponent={({ ...props }) => (
           <UgcProfileSheet
-            imageSource={localMatchData.otherUserProfile.userMedia[0].photoUrl}
-            matchName={localMatchData.otherUserProfile.firstName}
-            ugcData={localMatchData.otherUserProfile.ugcUserData}
+            matchName={currentMatch?.otherUserProfile.firstName ?? ''}
+            ugcData={currentMatch?.otherUserProfile.ugcUserData}
+            imageSource={
+              currentMatch?.otherUserProfile.userMedia[0].photoUrl ?? ''
+            }
             {...props}
           />
         )}
@@ -275,11 +324,12 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
           navigateToMatchProfile={navigateToMatchProfile}
           navigateToPrevScreen={navigateToPrevScreen}
           routeParams={{
-            matchId: localMatchData.otherUserProfile.userId,
-            matchName: localMatchData.otherUserProfile.firstName,
-            chatRoomId: localMatchData.matchDetails.chatroomId ?? '',
+            matchId: cachedMatch.current?.otherUserProfile.userId ?? -1,
+            matchName: cachedMatch.current?.otherUserProfile.firstName ?? '',
+            chatRoomId: cachedMatch.current?.matchDetails.chatroomId ?? '',
             matchProfilePicUrl:
-              localMatchData.otherUserProfile.userMedia?.[0]?.photoUrl ?? '',
+              cachedMatch.current?.otherUserProfile.userMedia?.[0]?.photoUrl ??
+              '',
             variant: 'blue',
             action: actionRef.current,
           }}

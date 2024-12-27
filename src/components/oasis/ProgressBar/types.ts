@@ -4,7 +4,7 @@ import type { SharedValue } from 'react-native-reanimated';
 export interface Props {
   borderColor?: ColorValue;
   color?: ColorValue;
-  progress: number;
+  progress: number | SharedValue<number>;
   variant?: 'sm' | 'md' | 'lg' | 'xs';
   backgroundColor?: ColorValue;
 }

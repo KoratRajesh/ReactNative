@@ -11,6 +11,7 @@ import { getSchmoozedYouBucketedMatches } from '@api';
 import { useRef } from 'react';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import useSchmoozedYouCache from './useSchmoozedYouCache';
 
 type APIResponse = Awaited<ReturnType<typeof getSchmoozedYouBucketedMatches>>;
 type QueryData = APIResponse['data'];
@@ -29,6 +30,9 @@ const useSchmoozedYouMatchesV2 = <T = QueryData>({
   const { isSignedIn } = useSignInStatus();
   const authToken = useAuth((auth) => auth.token);
   const hasSentRefreshEvent = useRef(false);
+  const { data: isVerificationFilterEnabled } = useSchmoozedYouCache({
+    select: (data) => data.isVerificationFilterEnabled,
+  });
 
   const logAnalyticsEvent = (data: QueryData, refreshCondition: string) => {
     const totalRemainingCount = data.bucketedSyMatches.reduce(
@@ -61,6 +65,7 @@ const useSchmoozedYouMatchesV2 = <T = QueryData>({
       const { data } = await getSchmoozedYouBucketedMatches({
         authToken: authToken,
         refresh_buckets: [0],
+        is_verification_filter_enabled: isVerificationFilterEnabled ?? false,
       });
       if (!hasSentRefreshEvent.current) {
         logAnalyticsEvent(data, 'others');

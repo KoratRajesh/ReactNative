@@ -155,6 +155,7 @@ export interface OtherUserMetaRaw {
 }
 
 export interface OtherUserProfileRaw {
+  activity_status: string | null;
   prompt: string;
   pronouns: string[];
   user_media: UserMediaRaw[];

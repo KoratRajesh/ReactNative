@@ -76,21 +76,21 @@ const AnimatedPicTileHeader = ({
   const rootElementData = useMemo(() => {
     if (isSuperliked) {
       return {
-        icon: require('@images/user-profile/SuperlikeCircle.webp'),
-        text: 'Supervibed you',
+        icon: require('@images/match-recommendation-screen/SuperlikeBlue.webp'),
+        text: `${name} supervibed you!`,
       };
     } else if (compliment) {
       return {
-        icon: require('@images/user-profile/ThunderCircle.webp'),
-        text: 'Sent a compliment',
+        icon: require('@images/match-recommendation-screen/blueThunder.webp'),
+        text: `${name} complimented you!`,
       };
     } else {
       return {
         icon: require('@images/common/schmooze.webp'),
-        text: 'Schmoozed you',
+        text: `${name} schmoozed you!`,
       };
     }
-  }, [compliment, isSuperliked]);
+  }, [compliment, isSuperliked, name]);
 
   const expandHeader = useCallback(() => {
     if (topSectionHeight.value) return;
@@ -192,12 +192,6 @@ const AnimatedPicTileHeader = ({
     };
   });
 
-  const animatedMarginStyles = useAnimatedStyle(() => {
-    return {
-      marginHorizontal: topSectionHorizontalMargin.value,
-    };
-  });
-
   const borderStyle = useMemo(
     () =>
       variant === 'blue' ? styles.actionWrapperBlue : styles.actionWrapperGreen,
@@ -212,7 +206,7 @@ const AnimatedPicTileHeader = ({
 
   return (
     <>
-      <Animated.View style={animatedMarginStyles}>
+      <View>
         <Pressable
           style={[styles.actionWrapper, borderStyle]}
           onPress={onPress}
@@ -230,11 +224,6 @@ const AnimatedPicTileHeader = ({
             />
           </Show>
           <Animated.View style={[iconScaleStyle, styles.innerActionRow]}>
-            <FastImage
-              resizeMode="contain"
-              source={rootElementData.icon}
-              style={styles.actionIcon}
-            />
             <StyledText
               variant="h4"
               style={{
@@ -246,6 +235,11 @@ const AnimatedPicTileHeader = ({
             >
               {rootElementData.text}
             </StyledText>
+            <FastImage
+              resizeMode="contain"
+              source={rootElementData.icon}
+              style={styles.actionIcon}
+            />
           </Animated.View>
         </Pressable>
         <Show when={isComplimented}>
@@ -279,7 +273,7 @@ const AnimatedPicTileHeader = ({
             </Show>
           </>
         </Show>
-      </Animated.View>
+      </View>
       <BottomSheet ref={bottomSheetRef}>
         <View style={styles.bottomSheetContent}>
           <FastImage

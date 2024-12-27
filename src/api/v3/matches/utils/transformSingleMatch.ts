@@ -86,6 +86,7 @@ const transformSingleMatch = (match: MatchRaw): MatchProfile => {
               shouldNudge: false,
             },
       firstName: other_user_profile.first_name,
+      activityStatus: other_user_profile.activity_status ?? null,
       bioPromptResponses: other_user_profile.bio_prompt_responses ?? [],
       datingIntentions: other_user_profile.dating_intentions,
       drinkingHabit: other_user_profile.drinking_habit,

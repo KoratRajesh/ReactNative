@@ -21,6 +21,7 @@ import {
 import { Dimensions, Keyboard, Modal, View } from 'react-native';
 import type { InitData, Interest, MatchReaction } from '@types';
 import {
+  InterventionQueryData,
   LocalComplimentData,
   PendingMatchQueryData,
   useBlockUserMutation,
@@ -142,6 +143,29 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       queryClient.setQueryData(QueryKeyGenerator.WidgetData(), () => {
         return { ...matchData };
       });
+
+      // check for verification nudges
+      // if logged in user is not verified but the other user is, show verification nudge
+      if (
+        userDetails?.verificationState !== 'VERIFIED' &&
+        !localMatchData?.otherUserProfile.isProfileVerified
+      ) {
+        queryClient.setQueryData(
+          QueryKeyGenerator.Intervention(),
+          (data: InterventionQueryData) => {
+            return {
+              ...data,
+              verificationNudgePostMatchRec: {
+                name: localMatchData?.otherUserProfile.firstName ?? '',
+                photoUrl:
+                  localMatchData?.otherUserProfile.userMedia[0].photoUrl ?? '',
+                showIntervention: true,
+              },
+            };
+          }
+        );
+        // verifiedRef.current?.present();
+      }
     },
   });
 

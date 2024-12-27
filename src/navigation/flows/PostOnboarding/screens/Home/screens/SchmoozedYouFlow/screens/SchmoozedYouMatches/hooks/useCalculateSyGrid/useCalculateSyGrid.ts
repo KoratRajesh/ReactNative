@@ -3,6 +3,7 @@ import {
   useReactedMatchesCache,
   useSchmoozedYouCache,
   useSchmoozedYouMatchesV2,
+  useUserDetailsQuery,
   useViewProfileMutation,
 } from '@hooks';
 import { useCallback, useMemo, useState } from 'react';
@@ -13,10 +14,12 @@ const MATCHES_PER_PAGE = 12;
 const COMPLIMENT_SLOTS = 4;
 
 const useCalculateSyGrid = () => {
-  console.log('reached calc sy');
   const { data } = useSchmoozedYouMatchesV2();
   const [totalMatchesCount, setTotalMatchesCount] = useState(0);
   const { data: reactedMatchesCache } = useReactedMatchesCache({});
+  const { data: gender } = useUserDetailsQuery({
+    select: (data) => data.gender,
+  });
   const { data: syCacheData } = useSchmoozedYouCache({
     select: (data) => ({
       recentMatches: data.recentMatches,
@@ -141,29 +144,40 @@ const useCalculateSyGrid = () => {
       data: MatchProfile[];
       startIndex: number;
     }[] = [];
-    let startIndex = 0; // Initialize the starting index for the first section
+    let startIndex = 0;
 
     if (compliments.length > 0) {
       results.push({
         title: 'Complimented you',
         data: compliments,
-        startIndex, // Assign the starting index for this section
+        startIndex,
       });
-      startIndex += compliments.length; // Increment the start index by the length of the compliments array
+      startIndex += compliments.length;
     }
 
     if (others.length > 0) {
       results.push({
         title: 'Liked you',
         data: others,
-        startIndex, // Assign the starting index for this section
+        startIndex,
       });
     }
 
     return results;
   }, [dataToRender]);
 
-  return { sections, totalMatchesCount, matchList, dataToRender };
+  const showVerificationFilter = useMemo(() => {
+    if (gender === 'Male') return false;
+    return true;
+  }, [gender]);
+
+  return {
+    sections,
+    totalMatchesCount,
+    matchList,
+    dataToRender,
+    showVerificationFilter,
+  };
 };
 
 export default useCalculateSyGrid;

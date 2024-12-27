@@ -16,17 +16,22 @@ const ProgressBar = ({
 }: Props) => {
   const progressAnimation = useSharedValue(0);
   useEffect(() => {
-    progressAnimation.value = withSpring(Math.min(progress, 100), {
-      damping: 15,
-    });
+    if (typeof progress === 'number') {
+      progressAnimation.value = withSpring(Math.min(progress, 100), {
+        damping: 15,
+      });
+    }
   }, [progress, progressAnimation]);
+
+  const progressValue =
+    typeof progress === 'number' ? progressAnimation : progress;
 
   return (
     <ProgressBarBase
       backgroundColor={backgroundColor}
       borderColor={borderColor}
       color={color}
-      progress={progressAnimation}
+      progress={progressValue}
       variant={variant}
     />
   );

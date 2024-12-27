@@ -3,7 +3,7 @@ import navigatorOptions from '@navigation/flows/navigatorOptions';
 
 import { SchmoozedYouFlowStackParamList } from './types';
 import { ReactToMatchScreen, SchmoozedYouMatchesScreen } from './screens';
-import { useSchmoozedYouTabVisit } from './screens/SchmoozedYouMatches/utils';
+import { useSchmoozedYouTabVisit } from './screens/SchmoozedYouMatches/hooks';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 

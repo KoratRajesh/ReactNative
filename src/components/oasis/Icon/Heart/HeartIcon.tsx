@@ -31,7 +31,7 @@ const HeartIcon = ({
             <LinearGradient id="heartGradient" x1="0" x2="1" y1="0" y2="1">
               {gradientColors.map((stopColor, index) => (
                 <Stop
-                  key={index}
+                  key={stopColor}
                   offset={index / (gradientColors.length - 1)}
                   stopColor={stopColor}
                 />

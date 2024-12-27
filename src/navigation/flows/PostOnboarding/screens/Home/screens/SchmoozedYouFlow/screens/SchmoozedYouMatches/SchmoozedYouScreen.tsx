@@ -2,14 +2,12 @@ import { useCallback, useContext, useMemo, useState } from 'react';
 import { Modal, Pressable, SectionList, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Show, StyledText } from '@components';
-import { dimensions } from '@foundation';
+import { FlashIcon, HeartIcon, Show, StyledText } from '@components';
+import { colors, dimensions } from '@foundation';
 import {
-  useReactedMatchesCache,
   useSchmoozedYouCache,
   useSchmoozedYouMatchesV2,
   useUserDetailsQuery,
-  useViewProfileMutation,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 
@@ -23,11 +21,12 @@ import {
   MoreMatchesCard,
   NoSchmoozedYouMatchesLayer,
   PauseModeContent,
+  RefreshNudge,
+  VerificationFilter,
 } from './components';
 
 import { MatchProfile } from '@api/v3/matches/types';
 import { IncognitoOffModal } from '@navigation/flows/PostOnboarding/components';
-import { MatchReaction } from '@types';
 import FirstMatchTip from './components/FirstMatchTip';
 import {
   IncognitoModalProvider,
@@ -36,33 +35,28 @@ import {
 } from './providers';
 import styles from './sstyles';
 
-import { getGridMatches } from './utils';
+import { useCalculateSyGrid } from './hooks';
 
 const MATCHES_PER_PAGE = 12;
 const NUM_COLS = 2;
-const COMPLIMENT_SLOTS = 4;
-
-const hasMatchId = (
-  matchSet: Set<{ matchId: number; reaction: MatchReaction }>,
-  targetMatchId: number
-): boolean => {
-  if (!matchSet) return false;
-  return [...matchSet].some(({ matchId }) => matchId === targetMatchId);
-};
-
 const SchmoozedYouScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
-  const [totalMatchesCount, setTotalMatchesCount] = useState(0);
+  const [hasUserDismissedNudge, setHasUserDismissedNudge] = useState(false);
 
   const { data, isRefetching } = useSchmoozedYouMatchesV2();
-  const { mutate: viewProfile, calculateActualNewIds } = useViewProfileMutation(
-    {}
-  );
-  const { data: recentMatchesData } = useSchmoozedYouCache({
-    select: (data) => data.recentMatches,
+  const { data: syCacheData } = useSchmoozedYouCache({
+    select: (data) => ({
+      recentMatches: data.recentMatches,
+      profileVisitSet: data.profileVisitSet,
+    }),
   });
 
-  const { data: reactedMatchesCache } = useReactedMatchesCache({});
+  const {
+    sections: syGrid,
+    totalMatchesCount,
+    dataToRender,
+    showVerificationFilter,
+  } = useCalculateSyGrid();
 
   const { data: incognitoStatus } = useUserDetailsQuery({
     select: (data) => data.incognitoStatus,
@@ -71,45 +65,24 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   const setIncognitoModalState = useContext(IncognitoModalSetterContext);
 
   const hasMatches = useMemo(() => {
-    if (!data) return false;
-    return data.bucketedSyMatches.some((bucket) => bucket.matches.length > 0);
-  }, [data]);
+    if (!dataToRender) return false;
+    return dataToRender.length > 0;
+  }, [dataToRender]);
 
   const recentMatches = useMemo(() => {
-    if (!recentMatchesData) return [];
-    return recentMatchesData;
-  }, [recentMatchesData]);
+    if (!syCacheData?.recentMatches) return [];
+    return syCacheData.recentMatches;
+  }, [syCacheData?.recentMatches]);
 
-  const matchList = useMemo(() => {
-    if (!data) return [];
-
-    const uniqueMatches = new Set();
-    const result: MatchProfile[] = [];
-
-    const { data: topMatches, totalMatchesCount } = getGridMatches(
-      data.bucketedSyMatches,
-      MATCHES_PER_PAGE
+  const showRefreshNudge = useMemo(() => {
+    const profileVisitSet = syCacheData?.profileVisitSet;
+    return Boolean(
+      profileVisitSet &&
+        totalMatchesCount >= 12 &&
+        profileVisitSet.size > 3 &&
+        !hasUserDismissedNudge
     );
-    setTotalMatchesCount(totalMatchesCount);
-
-    topMatches.forEach((match) => {
-      const identifier = match.otherUserProfile.userId;
-
-      // If match is already processed or has been reacted to, skip it
-      const isAlreadyProcessed = uniqueMatches.has(identifier);
-      const isReactedMatch = reactedMatchesCache
-        ? hasMatchId(reactedMatchesCache.schmoozedYouMatches, identifier) ||
-          hasMatchId(reactedMatchesCache.pendingMatchScmYouRec, identifier)
-        : false;
-
-      if (!isAlreadyProcessed && !isReactedMatch) {
-        uniqueMatches.add(identifier);
-        result.push(match);
-      }
-    });
-
-    return result;
-  }, [data, reactedMatchesCache]);
+  }, [hasUserDismissedNudge, syCacheData?.profileVisitSet, totalMatchesCount]);
 
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
   const goToProfileScreen = useCallback(() => {
@@ -161,20 +134,33 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     } else return null;
   };
 
+  const hasCrushMatches = useMemo(() => {
+    if (!data || !data.bucketedSyMatches.length) return false;
+    const firstMatch = data.bucketedSyMatches[0].matches[0];
+    if (!firstMatch) return false;
+    return !!firstMatch.inviteYourCrushDetails;
+  }, [data]);
+
   const renderSection = useCallback(
     ({ section, index }) => {
       if (index % NUM_COLS !== 0) return null;
 
       const items: JSX.Element[] = [];
+      const sectionStartIndex = section.startIndex || 0; // Precomputed start index of the section
 
       for (let i = index; i < NUM_COLS + index; i++) {
         if (i >= section.data.length) break;
+        const flattenedIndex = sectionStartIndex + i;
+
         items.push(
           <Pressable
-            onPress={() => navigateToMatchScreen(index, section.data[i])}
+            onPress={() =>
+              navigateToMatchScreen(flattenedIndex, section.data[i])
+            }
           >
             <MatchItem
               item={section.data[i]}
+              rowIndex={Math.floor(flattenedIndex / NUM_COLS)}
               isRecentMatch={recentMatches
                 .map((match) => match.otherUserProfile.userId)
                 .includes(section.data[i].otherUserProfile.userId)}
@@ -188,99 +174,26 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     [navigateToMatchScreen, recentMatches]
   );
 
-  const dataToRender = useMemo(() => {
-    const compliments: MatchProfile[] = [];
-    const superliked: MatchProfile[] = [];
-    const others: MatchProfile[] = [];
-
-    // Classify the matchList into categories
-    matchList.forEach((item) => {
-      if (item.matchUserActions.compliments.length > 0) {
-        compliments.push(item);
-      } else if (item.matchUserActions.isSuperliked) {
-        superliked.push(item);
-      } else {
-        others.push(item);
-      }
-    });
-
-    // Calculate how much space is left for the rest of the matches
-    const totalItems =
-      compliments.length + superliked.length + recentMatches.length;
-    const remainingSlots = MATCHES_PER_PAGE - totalItems;
-
-    let finalList = [
-      ...compliments.slice(0, COMPLIMENT_SLOTS), // Compliments with a cap
-      ...superliked,
-      ...recentMatches,
-      ...others.slice(0, remainingSlots), // Fill remaining slots with others
-    ];
-
-    // If the final list is less than MATCHES_PER_PAGE, add more compliments
-    if (finalList.length < MATCHES_PER_PAGE) {
-      const remainingCompliments = compliments.slice(
-        COMPLIMENT_SLOTS,
-        COMPLIMENT_SLOTS + (MATCHES_PER_PAGE - finalList.length)
-      );
-      finalList = [...finalList, ...remainingCompliments];
-    }
-
-    const actualNewIds = calculateActualNewIds(
-      finalList.map((item) => item.otherUserProfile.userId)
-    );
-    viewProfile({
-      payload: {
-        other_user_ids: actualNewIds,
-        flow_name: 'SY_MINI_VIEW',
-      },
-    });
-
-    return finalList.slice(0, MATCHES_PER_PAGE);
-  }, [calculateActualNewIds, matchList, recentMatches, viewProfile]);
-
-  const sections = useMemo(() => {
-    // Recreate the compliments and others arrays based on dataToRender
-    const compliments: MatchProfile[] = [];
-    const others: MatchProfile[] = [];
-
-    dataToRender.forEach((item) => {
-      if (item.matchUserActions.compliments.length > 0) {
-        compliments.push(item);
-      } else {
-        others.push(item);
-      }
-    });
-    const results: { title: string; data: MatchProfile[] }[] = [];
-
-    if (compliments.length > 0) {
-      results.push({
-        title: 'Complimented you',
-        data: compliments,
-      });
-    }
-
-    if (others.length > 0) {
-      results.push({
-        title: 'Liked you',
-        data: others,
-      });
-    }
-
-    return results;
-  }, [dataToRender]);
-
-  const hasCrushMatches = useMemo(() => {
-    if (!data || !data.bucketedSyMatches.length) return false;
-    const firstMatch = data.bucketedSyMatches[0].matches[0];
-    if (!firstMatch) return false;
-    return !!firstMatch.inviteYourCrushDetails;
-  }, [data]);
-
   const renderSectionHeader = useCallback(
     ({ section: { title } }) => (
-      <StyledText style={styles.sectionHeader} variant="h4">
-        {title}
-      </StyledText>
+      <View style={styles.sectionHeader}>
+        <Show
+          when={title === 'Complimented you'}
+          fallback={
+            <HeartIcon
+              isFilled
+              color={colors.primary.blueShadesBlue_4}
+              gradientColors={['#BEECFE', '#F5FDFF']}
+              size={16}
+              strokeWidth={3}
+            />
+          }
+        >
+          <FlashIcon />
+        </Show>
+
+        <StyledText variant="h4">{title}</StyledText>
+      </View>
     ),
     []
   );
@@ -294,17 +207,27 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
         <Show fallback={<NoSchmoozedYouMatchesLayer />} when={hasMatches}>
           <Show fallback={<MatchLoadingFallback />} when={!isRefetching}>
             <>
+              <Show when={showRefreshNudge}>
+                <RefreshNudge onClose={() => setHasUserDismissedNudge(true)} />
+              </Show>
               <SectionList
                 ListFooterComponent={renderFooter}
                 contentContainerStyle={{ paddingHorizontal: 12 }}
                 keyExtractor={(item) => item.matchDetails.chatroomId}
                 renderItem={renderSection}
                 renderSectionHeader={renderSectionHeader}
-                sections={sections}
+                sections={syGrid}
                 showsVerticalScrollIndicator={false}
                 stickySectionHeadersEnabled={false}
                 ListHeaderComponent={
-                  <Show when={!!incognitoStatus}>
+                  <Show
+                    when={!!incognitoStatus}
+                    fallback={
+                      <Show when={showVerificationFilter}>
+                        <VerificationFilter />
+                      </Show>
+                    }
+                  >
                     <IncognitoInfoCard />
                   </Show>
                 }
