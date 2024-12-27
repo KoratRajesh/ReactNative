@@ -927,28 +927,6 @@ const PostOnboardingFlow = () => {
             : [];
           if (!routes || routes.length == 0) return;
           schmoozedYouToastCountRef.current += 1;
-          const route = routes[routes.length - 1];
-          if (
-            !(route.name === 'Home' && route.state?.index == 1) &&
-            !hideSYSuccessToast.includes(route.name)
-          ) {
-            Toast.show({
-              props: {
-                profilePicUrl:
-                  schmoozedYouMatchList[0].otherUserProfile.userMedia[0]
-                    .photoUrl,
-                name: schmoozedYouMatchList[0].otherUserProfile.firstName,
-                onPressView: () => {
-                  onPressToastViewProfile();
-                },
-              },
-              type: 'schmoozedYouToast',
-              autoHide: false,
-              topOffset: 60,
-            });
-          }
-
-          return;
         } else {
           disableSYIntervention();
         }
@@ -962,7 +940,6 @@ const PostOnboardingFlow = () => {
       initMutate,
       navigateToSchmoozedYouMatches,
       navigation,
-      onPressToastViewProfile,
       pendingMatchList,
       schmoozedYouMatchList,
     ]

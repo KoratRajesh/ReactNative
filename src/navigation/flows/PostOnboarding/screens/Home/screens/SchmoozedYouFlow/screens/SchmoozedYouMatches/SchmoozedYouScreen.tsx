@@ -180,6 +180,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
             }
           >
             <MatchItem
+              flattenedIndex={flattenedIndex}
               item={section.data[i]}
               rowIndex={Math.floor(flattenedIndex / NUM_COLS)}
               isRecentMatch={recentMatches
@@ -233,7 +234,6 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
               </Show>
               <SectionList
                 ListFooterComponent={renderFooter}
-                contentContainerStyle={{ paddingHorizontal: 12 }}
                 keyExtractor={(item) => item.matchDetails.chatroomId}
                 renderItem={renderSection}
                 renderSectionHeader={renderSectionHeader}
@@ -245,7 +245,12 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                     when={!!incognitoStatus}
                     fallback={
                       <Show when={showVerificationFilter}>
-                        <View style={{ marginTop: showRefreshNudge ? 12 : 0 }}>
+                        <View
+                          style={{
+                            marginTop: showRefreshNudge ? 12 : 8,
+                            paddingHorizontal: 20,
+                          }}
+                        >
                           <VerificationFilter />
                         </View>
                       </Show>

@@ -29,7 +29,7 @@ const VerificationModal = ({ onClose, name, photoUrl }: Props) => {
       <View style={styles.textWrapper}>
         <HighlightedText
           color={colors.primary.yaleBlue}
-          coloredWords={[name]}
+          coloredWords={[name, 'Verify', 'your', 'profile']}
           style={styles.text}
           text={`${name} only sees likes from verified users first. Verify your profile to make sure you're in the spotlight!`}
         />

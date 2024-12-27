@@ -89,6 +89,7 @@ const MoreMatchesCard = () => {
       <AnimatedLottieView
         ref={lottieRef}
         loop
+        resizeMode="cover"
         source={lottieSource}
         speed={0.75}
         style={styles.lottie}

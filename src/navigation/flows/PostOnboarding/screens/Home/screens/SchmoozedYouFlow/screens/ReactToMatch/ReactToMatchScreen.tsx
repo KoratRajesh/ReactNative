@@ -13,6 +13,7 @@ import {
 import {
   SchmoozedYouCacheData,
   SchmoozedYouMatchesV2QueryData,
+  SYFiltersData,
   useBlockUserMutation,
   useFetchInitData,
   useFetchSyBucketData,
@@ -48,7 +49,7 @@ const snapPercent = ((width + 44 + 65) * 100) / height;
 const ReactToMatchScreen = ({ route, navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const { indexOfMatch, item: currentMatch } = route.params;
-  const { checkForRefetch } = useFetchSyBucketData();
+  const { checkForRefetch, toggleVerificationFilter } = useFetchSyBucketData();
 
   const { sections } = useCalculateSyGrid();
 
@@ -117,6 +118,20 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
   const pendingMatchRef = useRef<PendingMatchRef>(null);
 
   const queryClient = useQueryClient();
+
+  const verificationRefetchCheck = () => {
+    const filters = queryClient.getQueryData<SYFiltersData>(
+      QueryKeyGenerator.SyFilters()
+    );
+    const onlyVerifiedProfiles = filters?.onlyVerifiedProfiles ?? false;
+    if (!onlyVerifiedProfiles) return;
+    Toast.show({
+      type: 'successToast',
+      text1:
+        "You've reacted to all verified profiles. Here are other liked profiles!",
+    });
+    toggleVerificationFilter();
+  };
   const { mutateAsync: unmatchMutate } = useBlockUserMutation({
     onMutate: () => {
       const matchId = currentMatch?.otherUserProfile.userId ?? -1;
@@ -125,17 +140,28 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
         QueryKeyGenerator.SchmoozedYouBucketedMatches(),
         (data) => {
           if (!data) return data;
-          return {
-            ...data,
-            bucketedSyMatches: data.bucketedSyMatches.map((bucket) => {
+          const newData = { ...data };
+          newData.bucketedSyMatches = newData.bucketedSyMatches.map(
+            (bucket) => {
               return {
                 ...bucket,
                 matches: bucket.matches.filter(
                   (item) => item.otherUserProfile.userId !== matchId
                 ),
               };
-            }),
-          };
+            }
+          );
+
+          const matchesCount = newData.bucketedSyMatches.reduce(
+            (acc, bucket) => acc + bucket.matches.length,
+            0
+          );
+
+          if (matchesCount === 0 && newData.totalVerifiedProfiles === 0) {
+            verificationRefetchCheck();
+          }
+
+          return newData;
         }
       );
       checkForRefetch();
@@ -209,14 +235,6 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       },
     });
     successMatchRef.current?.dismiss();
-  };
-
-  const navigateToMatchProfile = () => {
-    navigation.navigate('MatchProfile', {
-      chatRoomId: currentMatch?.matchDetails.chatroomId ?? '',
-      userId: currentMatch?.otherUserProfile.userId ?? -1,
-      from: 'schmoozedYou',
-    });
   };
 
   // useScreenCapture();
@@ -319,7 +337,6 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       >
         <MatchSuccessModal
           navigateToChatScreen={navigateToChatScreen}
-          navigateToMatchProfile={navigateToMatchProfile}
           navigateToPrevScreen={navigateToPrevScreen}
           routeParams={{
             matchId: currentMatch?.otherUserProfile.userId ?? -1,

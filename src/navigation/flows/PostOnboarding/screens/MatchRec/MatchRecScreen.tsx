@@ -133,6 +133,13 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     return localMatchData.otherUserProfile.userMedia[0].photoUrl;
   }, [localMatchData]);
 
+  const shouldNudgeToVerify = useMemo(() => {
+    return (
+      route.params.type === 'pending' &&
+      localMatchData?.otherUserProfile.nudgeToVerify
+    );
+  }, [localMatchData, route.params.type]);
+
   const { mutate } = useReactToMatchMutation({
     onSuccess: () => {
       const matchData =
@@ -146,10 +153,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
       // check for verification nudges
       // if logged in user is not verified but the other user is, show verification nudge
-      if (
-        userDetails?.verificationState !== 'VERIFIED' &&
-        !localMatchData?.otherUserProfile.isProfileVerified
-      ) {
+      if (shouldNudgeToVerify) {
         queryClient.setQueryData(
           QueryKeyGenerator.Intervention(),
           (data: InterventionQueryData) => {
@@ -334,6 +338,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             complimentBuyDropOffNudgeMeta: { nudgeShown: nudgeShown ?? false },
             status: type,
             userActions: { isSuperliked: type === 'superlike' },
+            nudge_to_verify_meta: shouldNudgeToVerify
+              ? {
+                  is_nudged: shouldNudgeToVerify,
+                }
+              : undefined,
             popularProfileNudgeMeta: localMatchData?.otherUserProfile
               .popularProfileMeta.isPopularProfile
               ? {
@@ -361,6 +370,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       mutate,
       nudgePrompted,
       route.params.type,
+      shouldNudgeToVerify,
       updateInitData,
     ]
   );
@@ -564,14 +574,6 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     );
   }, [localMatchData?.otherUserProfile.userId, queryClient]);
 
-  const navigateToMatchProfile = () => {
-    navigation.navigate('MatchProfile', {
-      chatRoomId: localMatchData?.matchDetails.chatroomId ?? '',
-      userId: localMatchData?.otherUserProfile.userId ?? -1,
-      from: 'schmoozedYou',
-    });
-  };
-
   const navigateToChatScreen = () => {
     const chatroomId = localMatchData?.matchDetails.chatroomId;
     if (!chatroomId) return;
@@ -767,7 +769,6 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       >
         <MatchSuccessModal
           navigateToChatScreen={navigateToChatScreen}
-          navigateToMatchProfile={navigateToMatchProfile}
           navigateToPrevScreen={navigateToPrevScreen}
           routeParams={{
             matchId: localMatchData?.otherUserProfile.userId ?? -1,

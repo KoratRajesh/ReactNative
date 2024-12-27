@@ -1,9 +1,9 @@
-import { StyleSheet } from 'react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   lottie: {
     aspectRatio: 375 / 233,
-    width: '100%',
+    width: Dimensions.get('window').width,
   },
   text: {
     paddingHorizontal: 20,
@@ -11,6 +11,7 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     paddingBottom: 36,
+    paddingTop: 8,
   },
 });
 

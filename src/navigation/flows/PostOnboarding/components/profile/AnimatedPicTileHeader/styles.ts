@@ -9,7 +9,7 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
     justifyContent: 'center',
     overflow: 'hidden',
-    paddingVertical: 12,
+    paddingVertical: 8,
   },
   actionWrapperBlue: {
     backgroundColor: colors.common.white,

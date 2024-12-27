@@ -15,12 +15,7 @@ import SelfTile from '../SelfTile';
 import styles from './styles';
 import type { Props } from './types';
 
-const TileFrame = ({
-  matchId,
-  matchPicUrl,
-  navigateToMatchProfile,
-  variant,
-}: Props) => {
+const TileFrame = ({ matchId, matchPicUrl, variant }: Props) => {
   const progress = useSharedValue(0);
   useEffect(() => {
     progress.value = withSpring(1);
@@ -66,7 +61,6 @@ const TileFrame = ({
       <Animated.View style={firstTileStyle}>
         <MatchTile
           matchId={matchId}
-          navigateToMatchProfile={navigateToMatchProfile}
           profilePicUrl={matchPicUrl}
           variant={variant}
         />

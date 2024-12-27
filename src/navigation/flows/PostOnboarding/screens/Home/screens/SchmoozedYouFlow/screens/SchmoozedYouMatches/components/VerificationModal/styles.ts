@@ -12,23 +12,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     width: 120,
   },
-  notifText: {
-    flex: 1,
-  },
-  notifTile: {
-    alignItems: 'center',
-    backgroundColor: colors.primary.blueShadesBlue_10,
-    borderRadius: 8,
-    flexDirection: 'row',
-    gap: 12,
-    padding: 8,
-  },
-  notifTitleWrapper: {
-    alignItems: 'flex-start',
-    flexDirection: 'row',
-    flex: 1,
-    gap: 4,
-  },
+
   offlineIcon: {
     aspectRatio: 1,
     bottom: 0,
@@ -40,10 +24,10 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   textWrapper: {
-    gap: 12,
+    gap: 8,
   },
   wrapper: {
-    gap: 20,
+    gap: 24,
     paddingHorizontal: 16,
     paddingVertical: 24,
   },

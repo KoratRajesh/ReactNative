@@ -2,18 +2,25 @@ import { getSchmoozedYouBucketedMatches } from '@api';
 import { useAuth, useSignInStatus } from '../auth';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
-import { SchmoozedYouMatchesV2QueryData } from './useSchmoozedYouMatchesV2';
+import useSchmoozedYouMatchesV2, {
+  SchmoozedYouMatchesV2QueryData,
+} from './useSchmoozedYouMatchesV2';
 import { SYFiltersData } from './useFetchSYFilters';
+import useUpdateSYFilters from './useUpdateSYFilters';
 
 const useFetchSyBucketData = () => {
   const { isSignedIn } = useSignInStatus();
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
 
+  const { refetch } = useSchmoozedYouMatchesV2();
+  const { mutate: updateSYFilters } = useUpdateSYFilters();
+
   const checkForRefetch = async () => {
     const data = queryClient.getQueryData<SchmoozedYouMatchesV2QueryData>(
       QueryKeyGenerator.SchmoozedYouBucketedMatches()
     );
+
     if (!data) {
       return [];
     }
@@ -78,7 +85,31 @@ const useFetchSyBucketData = () => {
     );
   };
 
-  return { checkForRefetch };
+  const toggleVerificationFilter = () => {
+    const onlyVerifiedProfiles = queryClient.getQueryData<SYFiltersData>(
+      QueryKeyGenerator.SyFilters()
+    )?.onlyVerifiedProfiles;
+    queryClient.setQueryData<SYFiltersData>(
+      QueryKeyGenerator.SyFilters(),
+      (prev) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          onlyVerifiedProfiles: !prev.onlyVerifiedProfiles,
+        };
+      }
+    );
+    setTimeout(() => {
+      refetch();
+      updateSYFilters({
+        payload: {
+          only_verified_profiles: !onlyVerifiedProfiles,
+        },
+      });
+    }, 500);
+  };
+
+  return { checkForRefetch, toggleVerificationFilter };
 };
 
 export default useFetchSyBucketData;

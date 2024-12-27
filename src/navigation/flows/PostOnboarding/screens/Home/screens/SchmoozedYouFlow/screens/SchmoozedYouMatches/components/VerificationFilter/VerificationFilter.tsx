@@ -1,19 +1,14 @@
-import { View } from 'react-native';
+import { Pressable } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { BottomModal, BottomModalRef, StyledText, TickIcon } from '@components';
 
 import { Checkbox } from '@navigation/flows/Onboarding/screens/NameGenderForm/components';
 import { colors } from '@foundation';
 import {
-  SYFiltersData,
+  useFetchSyBucketData,
   useFetchSYFilters,
-  useSchmoozedYouMatchesV2,
-  useUpdateSYFilters,
   useUserDetailsQuery,
 } from '@hooks';
-
-import { useQueryClient } from '@providers';
-import { QueryKeyGenerator } from '@utils';
 
 import styles from './styles';
 import { useCallback, useRef } from 'react';
@@ -23,49 +18,25 @@ const VerificationFilter = () => {
   const { data: onlyVerifiedProfiles } = useFetchSYFilters({
     select: (data) => data.onlyVerifiedProfiles,
   });
-  const { mutate: updateSYFilters } = useUpdateSYFilters();
+
+  const { toggleVerificationFilter } = useFetchSyBucketData();
 
   const { data: verificationState } = useUserDetailsQuery({
     select: (data) => data.verificationState,
   });
 
-  const { refetch } = useSchmoozedYouMatchesV2();
-  const queryClient = useQueryClient();
   const verificationModalRef = useRef<BottomModalRef>(null);
 
   const onPressCheckbox = useCallback(() => {
-    if (verificationState !== 'VERIFIED') {
-      queryClient.setQueryData<SYFiltersData>(
-        QueryKeyGenerator.SyFilters(),
-        (prev) => {
-          if (!prev) return prev;
-          return {
-            ...prev,
-            onlyVerifiedProfiles: !prev.onlyVerifiedProfiles,
-          };
-        }
-      );
-      setTimeout(() => {
-        refetch();
-        updateSYFilters({
-          payload: {
-            only_verified_profiles: !onlyVerifiedProfiles,
-          },
-        });
-      }, 500);
+    if (verificationState === 'VERIFIED') {
+      toggleVerificationFilter();
     } else {
       verificationModalRef.current?.present();
     }
-  }, [
-    onlyVerifiedProfiles,
-    queryClient,
-    refetch,
-    updateSYFilters,
-    verificationState,
-  ]);
+  }, [toggleVerificationFilter, verificationState]);
 
   return (
-    <View style={styles.wrapper}>
+    <Pressable style={styles.wrapper} onPress={onPressCheckbox}>
       <FastImage
         source={require('@assets/images/profile-verification-screen/verified-icon.webp')}
         style={styles.verifyBadge}
@@ -83,7 +54,7 @@ const VerificationFilter = () => {
           onClose={() => verificationModalRef.current?.dismiss()}
         />
       </BottomModal>
-    </View>
+    </Pressable>
   );
 };
 

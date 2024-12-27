@@ -2,8 +2,14 @@ import { AppState, View } from 'react-native';
 import FastImage, { FastImageProps } from 'react-native-fast-image';
 import styles from './styles';
 import { useAuth, useUserDetailsQuery } from '@hooks';
-import { useEffect, useMemo, useState } from 'react';
-import { BaseButton, BellIcon, Show, StyledText, Switch } from '@components';
+import { useEffect, useMemo } from 'react';
+import {
+  ArrowIcon,
+  BaseButton,
+  Show,
+  StyledText,
+  TextButton,
+} from '@components';
 import { useNavigation } from '@react-navigation/native';
 import { SchmoozedYouMatchesScreenNavigationProp } from '../../types';
 import { Props } from './types';
@@ -30,6 +36,7 @@ const VerificationModal = ({ onClose }: Props) => {
     indicatorIcon: FastImageProps['source'];
     title: string;
     description: string;
+    ctaText: string;
   } | null = useMemo(() => {
     switch (data?.verificationState) {
       case 'NA':
@@ -38,6 +45,7 @@ const VerificationModal = ({ onClose }: Props) => {
           title: 'Get verified to use filter',
           description:
             'Only verified users can use this filter to see verified profiles in your likes.',
+          ctaText: 'Verify now',
         };
       case 'REJECTED__FACE_NOT_MATCH':
       case 'REJECTED__POSE_NOT_MATCH':
@@ -46,15 +54,16 @@ const VerificationModal = ({ onClose }: Props) => {
           indicatorIcon: require('@images/profile-verification-screen/rejected-icon.webp'),
           title: 'Your verification failed!',
           description: 'Please try again to access verified profiles filter',
+          ctaText: 'Try again',
         };
       case 'UNDER_REVIEW__FACE_NOT_MATCH':
       case 'UNDER_REVIEW__POSE_NOT_MATCH':
       case 'UNDER_REVIEW':
         return {
           indicatorIcon: require('@images/profile-verification-screen/pending-icon.webp'),
-          title: '',
-          description:
-            'Your verification is under review, please wait for approval',
+          title: 'Your verification is under review, please wait for approval',
+          description: '',
+          ctaText: 'Verify now',
         };
       default:
         return null;
@@ -77,20 +86,20 @@ const VerificationModal = ({ onClose }: Props) => {
         />
       </View>
       <View style={styles.textWrapper}>
-        <Show when={!!modalData?.title}>
-          <StyledText style={styles.text} variant="h3">
-            {modalData?.title}
+        <StyledText style={styles.text} variant="h3">
+          {modalData?.title}
+        </StyledText>
+        <Show when={!!modalData?.description}>
+          <StyledText style={[styles.desc, styles.text]} variant="b2-m">
+            {modalData?.description}
           </StyledText>
         </Show>
-        <StyledText style={[styles.desc, styles.text]} variant="b2-m">
-          {modalData?.description}
-        </StyledText>
       </View>
       <Show
         fallback={<NotificationTile />}
         when={!underReviewStates.includes(data?.verificationState ?? '')}
       >
-        <BaseButton label="Verify now" onPress={onPressVerify} />
+        <BaseButton label={modalData?.ctaText ?? ''} onPress={onPressVerify} />
       </Show>
     </View>
   );
@@ -99,12 +108,9 @@ const VerificationModal = ({ onClose }: Props) => {
 export default VerificationModal;
 
 const NotificationTile = () => {
-  const [isEnabled, setIsEnabled] = useState(false);
   const authToken = useAuth((auth) => auth.token);
 
   const changeNotificationPreference = async (isEnabled: boolean) => {
-    setIsEnabled(isEnabled);
-
     try {
       const status = await NotificationManager.getPermissionStatus();
       // Only perform the work (requesting permissions) if the switch is enabled.
@@ -119,7 +125,6 @@ const NotificationTile = () => {
       }
     } catch (error) {
       // Revert back to previous state if the operation fails.
-      setIsEnabled((isNotificationEnabled) => !isNotificationEnabled);
       Logger.error({ error });
     }
   };
@@ -135,8 +140,6 @@ const NotificationTile = () => {
         if (authToken) {
           const status = await NotificationManager.getPermissionStatus();
           const isPermissionGranted = status === 'GRANTED';
-
-          setIsEnabled(isPermissionGranted);
 
           await NotificationManager.updatePreferencesOnServer({
             authToken,
@@ -159,17 +162,12 @@ const NotificationTile = () => {
   }, [authToken]);
 
   return (
-    <View style={styles.notifTile}>
-      <View style={styles.notifTitleWrapper}>
-        <BellIcon color={colors.primary.yaleBlue} />
-        <StyledText style={styles.notifText} variant="b2-m">
-          Turn on notifications to stay updated
-        </StyledText>
-      </View>
-      <Switch
-        isSelected={isEnabled}
-        variant="experimental"
-        onChange={changeNotificationPreference}
+    <View style={{ alignSelf: 'center' }}>
+      <TextButton
+        icon={<ArrowIcon color={colors.primary.yaleBlue} />}
+        label="Turn on notifications to stay updated"
+        size="md"
+        onPress={() => changeNotificationPreference(true)}
       />
     </View>
   );

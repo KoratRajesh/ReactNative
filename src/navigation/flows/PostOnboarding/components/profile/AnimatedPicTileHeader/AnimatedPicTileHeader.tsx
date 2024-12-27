@@ -195,7 +195,7 @@ const AnimatedPicTileHeader = ({
         >
           <Animated.View style={[styles.innerActionRow, iconScaleStyle]}>
             <StyledText
-              variant="h4"
+              variant="b2-b"
               style={{
                 color:
                   variant === 'green'

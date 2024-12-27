@@ -17,7 +17,12 @@ import Animated, {
 const ANIMATION_DURATION = 300;
 const ANIMATION_DELAY = 200;
 
-const MatchItem = ({ item, isRecentMatch, rowIndex }: Props) => {
+const MatchItem = ({
+  item,
+  isRecentMatch,
+  flattenedIndex,
+  rowIndex,
+}: Props) => {
   const isSuperliked = item.matchUserActions.isSuperliked;
   const isComplimented = item.matchUserActions.compliments.length > 0;
   const imageOpacity = useSharedValue(0);
@@ -83,7 +88,12 @@ const MatchItem = ({ item, isRecentMatch, rowIndex }: Props) => {
   }, [isRecentMatch, item.otherUserProfile.activityStatus]);
 
   return (
-    <View style={styles.wrapper}>
+    <View
+      style={[
+        styles.wrapper,
+        { marginLeft: flattenedIndex % 2 === 0 ? 20 : 8 },
+      ]}
+    >
       <Animated.View style={[styles.animatedWrapper, animatedStyles]}>
         <View style={[{ flex: 1 }, hasUserAction ? null : styles.bottomRadius]}>
           <FastImage

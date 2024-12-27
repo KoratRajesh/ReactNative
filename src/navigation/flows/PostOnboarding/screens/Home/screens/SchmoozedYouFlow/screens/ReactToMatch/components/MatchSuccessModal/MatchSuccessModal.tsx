@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FastImage from 'react-native-fast-image';
 import * as Haptics from 'expo-haptics';
 import firestore from '@react-native-firebase/firestore';
-import { useSharedValue, withTiming } from 'react-native-reanimated';
+import { runOnJS, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import {
   CrossIcon,
@@ -15,8 +15,8 @@ import {
   CircularProgress,
   Tooltip,
   Show,
-  BaseButton,
   ProgressBar,
+  BaseButton,
 } from '@components';
 
 import { useFetchAvailableItems, useUserDetailsQuery } from '@hooks';
@@ -24,7 +24,6 @@ import { useFetchAvailableItems, useUserDetailsQuery } from '@hooks';
 import styles from './styles';
 import { colors, dimensions, gradients } from '@foundation';
 
-import { AnalyticsManager, EventEnum } from '@managers';
 import AnimatedRings from '../AnimatedRings';
 import TileFrame from '../TileFrame';
 import type { Props } from './types';
@@ -34,7 +33,6 @@ const MIN_BOTTOM_PADDING = dimensions[5];
 const MatchSuccessModal = ({
   navigateToPrevScreen,
   navigateToChatScreen,
-  navigateToMatchProfile,
   routeParams,
 }: Props) => {
   const { data: availableItems } = useFetchAvailableItems();
@@ -58,7 +56,6 @@ const MatchSuccessModal = ({
     paddingTop: dimensions[6],
   };
   const [alertOpacity, setAlertOpacity] = useState(1);
-  const [isDisabled, setIsDisabled] = useState(true);
 
   const onPressBack = () => {
     navigateToPrevScreen();
@@ -70,17 +67,6 @@ const MatchSuccessModal = ({
     //   },
     // });
   };
-
-  const onPressChat = useCallback(() => {
-    navigateToChatScreen();
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MatchSuccessScreen,
-      eventName: 'Chat sent',
-      properties: {
-        matchId: routeParams.matchId,
-      },
-    });
-  }, [navigateToChatScreen, routeParams.matchId]);
 
   useEffect(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
@@ -95,35 +81,41 @@ const MatchSuccessModal = ({
 
   const { matchId, matchProfilePicUrl, matchName, chatRoomId } = routeParams;
 
+  const [chatRoomExists, setChatRoomExists] = useState(false);
+
   useEffect(() => {
-    let timeout: NodeJS.Timeout;
-    const listener = firestore()
+    // Start the progress animation
+    progress.value = withTiming(100, { duration: 4000 }, (isFinished) => {
+      if (isFinished && chatRoomExists) {
+        runOnJS(navigateToChatScreen)();
+      }
+    });
+  }, [progress, chatRoomExists, navigateToChatScreen]);
+
+  useEffect(() => {
+    // Check chatroom existence
+    const unsubscribe = firestore()
       .collection('chatrooms_v2')
       .doc(chatRoomId)
       .onSnapshot((doc) => {
         if (doc.exists) {
-          progress.value = withTiming(100, { duration: 0.5 * 1000 });
-          timeout = setTimeout(() => {
+          setChatRoomExists(true);
+
+          // If progress is already complete, navigate immediately
+          if (progress.value === 100) {
             navigateToChatScreen();
-            setIsDisabled(false);
-          }, 0.5 * 1000);
+          }
         }
       });
 
     return () => {
-      listener();
-      clearTimeout(timeout);
+      unsubscribe();
     };
-  }, [chatRoomId, navigateToChatScreen, progress]);
-
+  }, [chatRoomId, progress, navigateToChatScreen]);
   const clockDir =
     routeParams.variant === 'blue'
       ? require('@images/common/alarm-clock.webp')
       : require('@images/common/clock-green.webp');
-
-  useEffect(() => {
-    progress.value = withTiming(100, { duration: 3 * 1000 });
-  }, [progress]);
 
   return (
     <ScreenFrame colors={background_gradient} screenName="Match Success screen">
@@ -169,8 +161,10 @@ const MatchSuccessModal = ({
           </View>
           <ProgressBar
             backgroundColor={colors.common.white}
+            borderRadius={0}
+            isDamped={false}
             progress={progress}
-            variant="sm"
+            variant="xs"
           />
         </View>
         <Show when={routeParams.action === 'superlike'}>
@@ -192,7 +186,6 @@ const MatchSuccessModal = ({
             <TileFrame
               matchId={matchId}
               matchPicUrl={matchProfilePicUrl}
-              navigateToMatchProfile={navigateToMatchProfile}
               variant={routeParams.variant}
             />
           </AnimatedRings>
@@ -229,7 +222,7 @@ const MatchSuccessModal = ({
             </View>
             <View style={{ paddingHorizontal: dimensions[16] }}>
               <BaseButton
-                isDisabled={isDisabled}
+                isDisabled={false}
                 label="Start Chatting"
                 icon={
                   <FastImage
@@ -237,7 +230,7 @@ const MatchSuccessModal = ({
                     style={{ aspectRatio: 1, width: 16 }}
                   />
                 }
-                onPress={onPressChat}
+                onPress={() => {}}
               />
             </View>
           </View>

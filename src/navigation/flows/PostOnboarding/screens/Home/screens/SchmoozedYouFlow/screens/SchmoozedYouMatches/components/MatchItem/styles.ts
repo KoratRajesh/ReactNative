@@ -12,10 +12,10 @@ const styles = StyleSheet.create({
     padding: 3,
   },
   activeIndicatorDot: {
+    aspectRatio: 1,
     backgroundColor: colors.semantics.aquaGreen,
     borderRadius: borderRadii.full,
-    height: dimensions[1],
-    width: dimensions[1],
+    height: 5,
   },
   activeTag: {
     alignItems: 'center',
@@ -28,8 +28,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[1],
     paddingVertical: 2,
     position: 'absolute',
-    right: 4,
-    top: 4,
+    right: 8,
+    top: 8,
   },
   activeText: { color: colors.semantics.aquaGreen },
   animatedWrapper: {
@@ -64,8 +64,8 @@ const styles = StyleSheet.create({
     borderWidth: 0.8,
     paddingHorizontal: 3,
     position: 'absolute',
-    right: 4,
-    top: 4,
+    right: 8,
+    top: 8,
   },
 
   recentText: { color: colors.primary.blueShadesBlue_4 },
@@ -79,6 +79,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.common.white,
     borderRadius: dimensions[3],
     margin: dimensions[2],
+    marginLeft: 12,
     width: imageWidth,
   },
 });
