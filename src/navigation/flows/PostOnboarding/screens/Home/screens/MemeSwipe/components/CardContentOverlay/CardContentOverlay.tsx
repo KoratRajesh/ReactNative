@@ -3,7 +3,6 @@ import FastImage from 'react-native-fast-image';
 import Animated, {
   interpolate,
   useAnimatedStyle,
-  withTiming,
 } from 'react-native-reanimated';
 import { StyledText } from '@components';
 import GradientOverlay from '../GradientOverlay';
@@ -24,13 +23,7 @@ const CardContentOverlay = ({
   swipeCutoffY,
   hideRelate,
 }: Props) => {
-  const {
-    offsetX,
-    offsetY,
-    doubleTapLottieScale,
-    doubleTapOffsetY,
-    doubleTapOpacity,
-  } = useCardOffset();
+  const { offsetX, offsetY, doubleTapOpacity } = useCardOffset();
 
   const superLikeSwipeUpStyle = useAnimatedStyle(() => {
     // Bookmark gesture is swiping upwards hence offsetY becomes negative when swiped up.
@@ -76,34 +69,10 @@ const CardContentOverlay = ({
     };
   });
 
-  const lottieStyle = useAnimatedStyle(() => {
-    return {
-      transform: [
-        {
-          scale: interpolate(
-            offsetY.value,
-            [swipeCutoffY, ANIMATION_CUTOFF],
-            [0, 0.1]
-          ),
-        },
-      ],
-    };
-  });
-
-  const doubleTapLottieStyle = useAnimatedStyle(() => {
-    return {
-      transform: [
-        {
-          scale: withTiming(doubleTapLottieScale.value, { duration: 300 }),
-        },
-      ],
-    };
-  });
-
   const superLikeDoubleTapStyle = useAnimatedStyle(() => {
     return {
       opacity: doubleTapOpacity.value,
-      transform: [{ translateY: doubleTapOffsetY.value }],
+      // transform: [{ translateY: doubleTapOffsetY.value }],
     };
   });
 
@@ -125,9 +94,7 @@ const CardContentOverlay = ({
             end={1}
             start={0.0132}
           >
-            <Animated.View
-              style={[styles.lottieWrapper, lottieStyle, doubleTapLottieStyle]}
-            >
+            <Animated.View style={styles.lottieWrapper}>
               <AnimatedLottieView
                 autoPlay
                 cacheComposition={false}
