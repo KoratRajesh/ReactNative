@@ -72,7 +72,6 @@ const CardContentOverlay = ({
   const superLikeDoubleTapStyle = useAnimatedStyle(() => {
     return {
       opacity: doubleTapOpacity.value,
-      // transform: [{ translateY: doubleTapOffsetY.value }],
     };
   });
 
