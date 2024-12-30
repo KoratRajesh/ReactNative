@@ -86,7 +86,7 @@ const AnimatedCircle = Animated.createAnimatedComponent(Circle);
  */
 const MenuHorizontalIcon = ({ color, size = dimensions[5] }: Props) => {
   return (
-    <View style={{ aspectRatio: 1 / 1, width: size }}>
+    <View style={{ aspectRatio: 1 / 1, width: size, height: size }}>
       <Svg fill="none" height="100%" viewBox="0 0 16 16" width="100%">
         <Show fallback={<AnimatedCircles />} when={!!color}>
           <Circles color={color} />

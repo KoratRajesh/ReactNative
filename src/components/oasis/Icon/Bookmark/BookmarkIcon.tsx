@@ -85,7 +85,7 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
  */
 const BookmarkIcon = ({
   color,
-  size = dimensions[4],
+  size = dimensions[5],
   fillColor,
   strokeWidth = 1.6,
 }: Props) => {
