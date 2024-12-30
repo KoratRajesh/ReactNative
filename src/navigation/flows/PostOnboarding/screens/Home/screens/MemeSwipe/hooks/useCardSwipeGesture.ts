@@ -48,8 +48,8 @@ const useCardSwipeGesture = ({
       };
       doubleTapOpacity.value = withTiming(1, { duration: 600 });
       doubleTapOffsetY.value = withDelay(
-        1000,
-        withTiming(-1000, { duration: 1000 }, animationEndCallback)
+        600,
+        withTiming(-1000, { duration: 600 }, animationEndCallback)
       );
     });
 
