@@ -90,7 +90,7 @@ const BookmarkIcon = ({
   strokeWidth = 1.6,
 }: Props) => {
   return (
-    <View style={{ aspectRatio: 1 / 1, width: size }}>
+    <View style={{ aspectRatio: 1 / 1, width: size, height: size }}>
       <Svg fill="none" height="100%" viewBox="0 0 24 24" width="100%">
         <G clipPath="url(#a)">
           <Show fallback={<AnimatedIconPath />} when={!!color}>

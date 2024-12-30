@@ -83,9 +83,9 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
  * In the above example, the `PreferenceIcon` icon will be `pink` in color irrespective of
  * the value passed to `colorValue` prop of `AnimatedIconColorProvider` component.
  */
-const PreferenceIcon = ({ color, size = dimensions[4] }: Props) => {
+const PreferenceIcon = ({ color, size = dimensions[5] }: Props) => {
   return (
-    <View style={{ aspectRatio: 16 / 17, width: size }}>
+    <View style={{ aspectRatio: 16 / 17, width: size, height: size }}>
       <Svg fill="none" height="100%" viewBox="0 0 16 17" width="100%">
         <Show fallback={<AnimatedIconPath />} when={!!color}>
           <IconPath color={color} />

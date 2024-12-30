@@ -20,7 +20,7 @@ const CrossIcon = ({
   strokeWidth = 1.6,
 }: Props) => {
   return (
-    <View style={{ aspectRatio: 1 / 1, width: size }}>
+    <View style={{ aspectRatio: 1 / 1, width: size, height: size }}>
       <Svg fill="none" height="100%" viewBox="0 0 16 16" width="100%">
         <Show fallback={<AnimatedIconPath />} when={!!color}>
           <IconPath color={color} strokeWidth={strokeWidth} />
