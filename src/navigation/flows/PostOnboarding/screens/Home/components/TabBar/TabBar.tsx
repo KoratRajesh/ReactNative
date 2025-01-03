@@ -9,7 +9,7 @@ import HeartIcon from '../HeartIcon';
 import type { HomeScreenRoute } from '../../types';
 import type { Props } from './types';
 import type { TabBarIconProps } from '../types';
-import { Show, WavyTopContainer } from '@components';
+import { WavyTopContainer } from '@components';
 import { dimensions } from '@foundation';
 import styles from './styles';
 import { useAIBotFeatureQuery } from '@hooks';
@@ -121,23 +121,24 @@ const TabBar = ({ navigation, state }: Props) => {
   });
 
   const isOnReactToMatch = useMemo(() => {
-    if (state.index !== 1) return false;
-    const syRoute = state.routes.find((item) => item.name === 'SchmoozedYou');
+    const stateFromNavigation = navigation.getState();
+    if (stateFromNavigation.index !== 1) return false;
+    const syRoute = stateFromNavigation.routes.find(
+      (item) => item.name === 'SchmoozedYou'
+    );
     if (!syRoute || !syRoute.state) return false;
     const lastRouteName =
       syRoute.state.routes[syRoute.state.routes.length - 1].name;
     return lastRouteName === 'ReactToMatch';
-  }, [state]);
+  }, [navigation]);
 
-  const hideTabBar =
-    isOnReactToMatch || (state.index === 2 && data?.isFeatureEnabled);
-
+  if (isOnReactToMatch || (state.index === 2 && data?.isFeatureEnabled)) {
+    return null;
+  }
   return (
-    <Show when={!hideTabBar}>
-      <WavyTopContainer style={footerStyle} variant="experimental">
-        <View style={styles.iconsWrapper}>{renderedTabIcons}</View>
-      </WavyTopContainer>
-    </Show>
+    <WavyTopContainer style={footerStyle} variant="experimental">
+      <View style={styles.iconsWrapper}>{renderedTabIcons}</View>
+    </WavyTopContainer>
   );
 };
 
