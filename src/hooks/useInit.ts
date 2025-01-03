@@ -27,6 +27,7 @@ import {
 } from './metaData';
 
 import { type InterventionQueryData } from './useInterventionData';
+import { useFetchSYFilters } from './matchData';
 
 const APPSFLYER_KEYS: Record<string, string> =
   Constants.expoConfig?.extra?.appsflyerKeys;
@@ -56,6 +57,7 @@ const useInit = () => {
 
   AnalyticsManager.initialize();
   useWelcomeApiQuery();
+  useFetchSYFilters();
 
   const logAppEvents = async () => {
     if (sentAppOpenEvent.current) return;
@@ -314,7 +316,7 @@ const useInit = () => {
     const appStateSubscription = AppState.addEventListener(
       'change',
       async (status) => {
-        if (Platform.OS == 'web') return;
+        if (Platform.OS === 'web') return;
         const yayPressed = primitiveStorage.getBoolean(
           MetaInfoStorageKeys.YayPressedRecently
         );

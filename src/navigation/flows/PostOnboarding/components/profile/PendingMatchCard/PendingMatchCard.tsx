@@ -343,6 +343,14 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       };
     }, []);
 
+    const scrollToTop = useCallback((animated: boolean) => {
+      scrollRef.current?.scrollTo({ y: 0, animated });
+    }, []);
+
+    const onPressHeader = useCallback(() => {
+      scrollToTop(true);
+    }, [scrollToTop]);
+
     const onCloseActionModal = () => {
       // AnalyticsManager.logEvent({
       //   eventType: EventEnum.MatchRecCard,
@@ -403,6 +411,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       (e: NativeSyntheticEvent<NativeScrollEvent>) => {
         if (!scrollFunctions?.expandHeader) return;
         const currentOffset = e.nativeEvent.contentOffset.y;
+
         if (yOffset == 0 && currentOffset <= 0) {
           if (scrollFunctions?.expandHeader) {
             AnalyticsManager.logEvent({
@@ -420,8 +429,12 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     const onMomentumScrollEnd = useCallback(
       (e: NativeSyntheticEvent<NativeScrollEvent>) => {
         setYOffset(Math.max(e.nativeEvent.contentOffset.y, 0));
+        const yScroll = e.nativeEvent.contentOffset.y;
+        if (yScroll <= 0) {
+          scrollFunctions?.expandHeader();
+        }
       },
-      []
+      [scrollFunctions]
     );
 
     const onPressFab = () => {
@@ -450,6 +463,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
                 ? data.matchUserActions.compliments[0]
                 : null
             }
+            onPressHeader={onPressHeader}
           />
         </Show>
         <ScrollView

@@ -7,7 +7,7 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: dimensions[3],
     overflow: 'hidden',
   },
-  complimentHeight: { height: dimensions[16.5] },
+  complimentHeight: { minHeight: dimensions[14] },
   matchAction: {
     alignItems: 'center',
     backgroundColor: colors.common.transparent,

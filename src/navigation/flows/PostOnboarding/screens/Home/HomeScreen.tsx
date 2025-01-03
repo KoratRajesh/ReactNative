@@ -14,8 +14,6 @@ import {
   BottomSheetProvider,
   BottomSheetRef,
   ScreenFrame,
-  BottomModal,
-  BottomModalRef,
 } from '@components';
 import {
   BottomTabNavigationOptions,
@@ -46,7 +44,7 @@ import {
   useSchmoozedYouCache,
   useUserDetailsQuery,
 } from '@hooks';
-import { TabBar, TabBarProps, VerifiedFilterModal } from './components';
+import { TabBar, TabBarProps } from './components';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { InitData } from '@types';
@@ -83,7 +81,6 @@ const HomeScreen = ({ navigation }: Props) => {
   const isFocused = useIsFocused();
 
   const notificationInterventionRef = useRef<BottomSheetRef>(null);
-  const verificationNudgeRef = useRef<BottomModalRef>(null);
   const { data: hasSignedUpViaEmail = false } = useFetchInitData({
     select: (data) => data.hasSignedUpViaEmail,
   });
@@ -112,10 +109,6 @@ const HomeScreen = ({ navigation }: Props) => {
   const [mailPromptData, setMailPromptData] = useState({
     icon: '',
     label: '',
-  });
-  const [verificationNudgeData, setVerificationNudgeData] = useState({
-    name: '',
-    photoUrl: '',
   });
 
   const [showChatIntervention, setShowChatIntervention] = useState(false);
@@ -246,43 +239,80 @@ const HomeScreen = ({ navigation }: Props) => {
   }, [updateFCMToken]);
 
   useEffect(() => {
-    const hideIntervention = (intervention: keyof InterventionQueryData) => {
+    if (interventionData?.showChatIntervention) {
+      setShowChatIntervention(true);
       client.setQueryData(
         QueryKeyGenerator.Intervention(),
         (data: InterventionQueryData) => {
           return {
             ...data,
-            [intervention]: false,
+            showChatIntervention: false,
           };
         }
       );
-    };
-    if (interventionData?.showChatIntervention) {
-      setShowChatIntervention(true);
-      hideIntervention('showChatIntervention');
     } else if (interventionData?.showEmailSecurityIntervention) {
       secureEmailSheetRef.current?.present();
-      hideIntervention('showEmailSecurityIntervention');
+      client.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showEmailSecurityIntervention: false,
+          };
+        }
+      );
     } else if (interventionData?.showEmailNotificationPrompt) {
       openMailPromptSheet();
-      hideIntervention('showEmailNotificationPrompt');
+      client.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showEmailNotificationPrompt: false,
+          };
+        }
+      );
     } else if (interventionData?.showEditProfileIntervention) {
       setEditProfileModal(true);
-      hideIntervention('showEditProfileIntervention');
+      client.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showEditProfileIntervention: false,
+          };
+        }
+      );
       // AnalyticsManager.logEvent({
       //   eventType: EventEnum.EditProfileInterventionPrompt,
       //   eventName: 'Appeared',
       // });
     } else if (interventionData?.showNotificationIntervention) {
       notificationInterventionRef.current?.present();
-      hideIntervention('showNotificationIntervention');
+      client.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showNotificationIntervention: false,
+          };
+        }
+      );
     } else if (interventionData?.showRatingReviewIntervention && isFocused) {
       AnalyticsManager.logEvent({
         eventType: EventEnum.AppReview,
         eventName: 'Appeared',
       });
       ratingReviewRef.current?.present();
-      hideIntervention('showRatingReviewIntervention');
+      client.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showRatingReviewIntervention: false,
+          };
+        }
+      );
     } else if (interventionData?.showRatingReferralPrompt) {
       setIsReferralModalVisible((prev) => ({
         ...prev,
@@ -291,25 +321,23 @@ const HomeScreen = ({ navigation }: Props) => {
         item_type: 'SUPERVIBE',
         showModal: true,
       }));
-      hideIntervention('showRatingReferralPrompt');
-    } else if (interventionData?.showPauseModeIntervention) {
-      setShowPauseModal(true);
-      hideIntervention('showPauseModeIntervention');
-    } else if (
-      interventionData?.verificationNudgePostMatchRec?.showIntervention
-    ) {
-      verificationNudgeRef.current?.present();
-      setVerificationNudgeData(interventionData?.verificationNudgePostMatchRec);
       client.setQueryData(
         QueryKeyGenerator.Intervention(),
         (data: InterventionQueryData) => {
           return {
             ...data,
-            verificationNudgePostMatchRec: {
-              name: '',
-              photoUrl: '',
-              showIntervention: false,
-            },
+            showRatingReferralPrompt: false,
+          };
+        }
+      );
+    } else if (interventionData?.showPauseModeIntervention) {
+      setShowPauseModal(true);
+      client.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showPauseModeIntervention: false,
           };
         }
       );
@@ -553,13 +581,6 @@ const HomeScreen = ({ navigation }: Props) => {
           }}
         />
       </Modal>
-      <BottomModal ref={verificationNudgeRef}>
-        <VerifiedFilterModal
-          name={verificationNudgeData.name}
-          photoUrl={verificationNudgeData.photoUrl}
-          onClose={() => verificationNudgeRef.current?.dismiss()}
-        />
-      </BottomModal>
     </>
   );
 };

@@ -1,5 +1,6 @@
 import { MatchProfile } from '@api/v3/matches/types';
 import {
+  useFetchSYFilters,
   useReactedMatchesCache,
   useSchmoozedYouCache,
   useSchmoozedYouMatchesV2,
@@ -13,10 +14,20 @@ import { MatchReaction } from '@types';
 const MATCHES_PER_PAGE = 12;
 const COMPLIMENT_SLOTS = 4;
 
+const hasMatchId = (
+  matchSet: Set<{ matchId: number; reaction: MatchReaction }>,
+  targetMatchId: number
+): boolean => {
+  if (!matchSet) return false;
+  return [...matchSet].some(({ matchId }) => matchId === targetMatchId);
+};
+
 const useCalculateSyGrid = () => {
   const { data } = useSchmoozedYouMatchesV2();
+
   const [totalMatchesCount, setTotalMatchesCount] = useState(0);
   const { data: reactedMatchesCache } = useReactedMatchesCache({});
+  const { data: syFilters } = useFetchSYFilters();
   const { data: gender } = useUserDetailsQuery({
     select: (data) => data.gender,
   });
@@ -27,17 +38,6 @@ const useCalculateSyGrid = () => {
   });
   const { mutate: viewProfile, calculateActualNewIds } = useViewProfileMutation(
     {}
-  );
-
-  const hasMatchId = useCallback(
-    (
-      matchSet: Set<{ matchId: number; reaction: MatchReaction }>,
-      targetMatchId: number
-    ): boolean => {
-      if (!matchSet) return false;
-      return [...matchSet].some(({ matchId }) => matchId === targetMatchId);
-    },
-    []
   );
 
   const recentMatches = useMemo(() => {
@@ -74,7 +74,7 @@ const useCalculateSyGrid = () => {
     });
 
     return result;
-  }, [data, hasMatchId, reactedMatchesCache]);
+  }, [data, reactedMatchesCache]);
 
   const dataToRender = useMemo(() => {
     const compliments: MatchProfile[] = [];
@@ -167,13 +167,34 @@ const useCalculateSyGrid = () => {
   }, [dataToRender]);
 
   const showVerificationFilter = useMemo(() => {
-    if (!data) return false;
-    const hasSufficientMatches =
-      gender === 'Female' ? totalMatchesCount >= 12 : totalMatchesCount >= 8;
+    if (!data || !syFilters) return false;
+    const sufficientMatches = gender === 'Female' ? 12 : 8;
+    const hasSufficientMatches = totalMatchesCount >= sufficientMatches;
     const hasSufficientVerifiedLikes = data?.totalVerifiedProfiles >= 1;
 
-    return hasSufficientMatches && hasSufficientVerifiedLikes;
-  }, [data, gender, totalMatchesCount]);
+    return (
+      (hasSufficientMatches && hasSufficientVerifiedLikes) ||
+      syFilters.onlyVerifiedProfiles
+    );
+  }, [data, gender, syFilters, totalMatchesCount]);
+
+  // For calculating the next match in the list after snoozing someone
+  // if null is returned, it means that the user has no more matches to show and we will navigate back to the previous screen
+  const calculateNextMatch = useCallback(
+    (indexOfMatch: number) => {
+      const flattenedMatches = sections.flatMap((section) => section.data);
+
+      if (flattenedMatches.length === 0) {
+        return null;
+      }
+
+      if (indexOfMatch >= flattenedMatches.length) {
+        return flattenedMatches[0];
+      }
+      return flattenedMatches[indexOfMatch + 1];
+    },
+    [sections]
+  );
 
   return {
     sections,
@@ -181,6 +202,7 @@ const useCalculateSyGrid = () => {
     matchList,
     dataToRender,
     showVerificationFilter,
+    calculateNextMatch,
   };
 };
 

@@ -44,9 +44,11 @@ const MATCHES_PER_PAGE = 12;
 const NUM_COLS = 2;
 const SchmoozedYouScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
+  const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
+
   const queryClient = useQueryClient();
 
-  const { data, isRefetching } = useSchmoozedYouMatchesV2();
+  const { isRefetching } = useSchmoozedYouMatchesV2();
   const { data: syCacheData } = useSchmoozedYouCache({
     select: (data) => ({
       recentMatches: data.recentMatches,
@@ -67,19 +69,6 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   });
   const incognitoModalState = useContext(IncognitoModalValueContext);
   const setIncognitoModalState = useContext(IncognitoModalSetterContext);
-
-  const dismissRefreshNudge = useCallback(() => {
-    queryClient.setQueryData<SchmoozedYouCacheData>(
-      QueryKeyGenerator.SchmoozedYouCache(),
-      (prev) => {
-        if (!prev) return prev;
-        return {
-          ...prev,
-          hasUserDismissedReactionNudge: true,
-        };
-      }
-    );
-  }, [queryClient]);
 
   const hasMatches = useMemo(() => {
     if (!dataToRender) return false;
@@ -105,7 +94,19 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     totalMatchesCount,
   ]);
 
-  const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
+  const dismissRefreshNudge = useCallback(() => {
+    queryClient.setQueryData<SchmoozedYouCacheData>(
+      QueryKeyGenerator.SchmoozedYouCache(),
+      (prev) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          hasUserDismissedReactionNudge: true,
+        };
+      }
+    );
+  }, [queryClient]);
+
   const goToProfileScreen = useCallback(() => {
     navigation.navigate('UserProfile', {
       screen: 'UserProfileOverview',
@@ -149,18 +150,18 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     [navigation]
   );
 
+  const hasCrushMatches = useMemo(() => {
+    if (!dataToRender) return false;
+    const firstMatch = dataToRender[0];
+    if (!firstMatch) return false;
+    return !!firstMatch.inviteYourCrushDetails;
+  }, [dataToRender]);
+
   const renderFooter = () => {
     if (totalMatchesCount > MATCHES_PER_PAGE) {
       return <MoreMatchesCard />;
     } else return null;
   };
-
-  const hasCrushMatches = useMemo(() => {
-    if (!data || !data.bucketedSyMatches.length) return false;
-    const firstMatch = data.bucketedSyMatches[0].matches[0];
-    if (!firstMatch) return false;
-    return !!firstMatch.inviteYourCrushDetails;
-  }, [data]);
 
   const renderSection = useCallback(
     ({ section, index }) => {
@@ -234,7 +235,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
               </Show>
               <SectionList
                 ListFooterComponent={renderFooter}
-                keyExtractor={(item) => item.matchDetails.chatroomId}
+                keyExtractor={(item) => item.otherUserProfile.userId.toString()}
                 renderItem={renderSection}
                 renderSectionHeader={renderSectionHeader}
                 sections={syGrid}
@@ -246,10 +247,12 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                     fallback={
                       <Show when={showVerificationFilter}>
                         <View
-                          style={{
-                            marginTop: showRefreshNudge ? 12 : 8,
-                            paddingHorizontal: 20,
-                          }}
+                          style={[
+                            styles.filterWrapper,
+                            {
+                              marginTop: showRefreshNudge ? 12 : 8,
+                            },
+                          ]}
                         >
                           <VerificationFilter />
                         </View>

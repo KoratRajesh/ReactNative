@@ -35,6 +35,7 @@ const AnimatedPicTileHeader = ({
   isSuperliked,
   name,
   variant,
+  onPressHeader,
 }: Props) => {
   const isComplimented = useMemo(() => !!compliment, [compliment]);
   const estimatedHeight = useMemo(() => {
@@ -131,6 +132,9 @@ const AnimatedPicTileHeader = ({
   }, [collapseHeader, expandHeader, isComplimented, isDividerVisible]);
 
   const onPress = useCallback(() => {
+    if (onPressHeader) {
+      onPressHeader();
+    }
     if (isComplimented) {
       toggleHeader();
     } else {
@@ -138,7 +142,7 @@ const AnimatedPicTileHeader = ({
         bottomSheetRef.current.present();
       }
     }
-  }, [isComplimented, toggleHeader]);
+  }, [isComplimented, onPressHeader, toggleHeader]);
 
   const expandIcon = useCallback(() => {
     iconScale.value = withTiming(1.375, { duration });

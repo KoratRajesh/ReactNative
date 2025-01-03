@@ -9,7 +9,7 @@ import HeartIcon from '../HeartIcon';
 import type { HomeScreenRoute } from '../../types';
 import type { Props } from './types';
 import type { TabBarIconProps } from '../types';
-import { WavyTopContainer } from '@components';
+import { Show, WavyTopContainer } from '@components';
 import { dimensions } from '@foundation';
 import styles from './styles';
 import { useAIBotFeatureQuery } from '@hooks';
@@ -129,13 +129,15 @@ const TabBar = ({ navigation, state }: Props) => {
     return lastRouteName === 'ReactToMatch';
   }, [state]);
 
-  if (isOnReactToMatch || (state.index === 2 && data?.isFeatureEnabled)) {
-    return null;
-  }
+  const hideTabBar =
+    isOnReactToMatch || (state.index === 2 && data?.isFeatureEnabled);
+
   return (
-    <WavyTopContainer style={footerStyle} variant="experimental">
-      <View style={styles.iconsWrapper}>{renderedTabIcons}</View>
-    </WavyTopContainer>
+    <Show when={!hideTabBar}>
+      <WavyTopContainer style={footerStyle} variant="experimental">
+        <View style={styles.iconsWrapper}>{renderedTabIcons}</View>
+      </WavyTopContainer>
+    </Show>
   );
 };
 

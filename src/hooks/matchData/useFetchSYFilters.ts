@@ -48,6 +48,7 @@ const useFetchSYFilters = <T = QueryData>({
     },
     staleTime: Infinity,
     cacheTime: Infinity,
+    // initialData: getSYFiltersFromStorage,
     onError: (error) => {
       if (onError) {
         onError(error);

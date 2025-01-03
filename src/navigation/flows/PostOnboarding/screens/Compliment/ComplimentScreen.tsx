@@ -321,6 +321,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     mutate({
       matchId: localMatch?.otherUserProfile.userId ?? 0,
       payload: complimentPayload,
+      isVerified: localMatch?.otherUserProfile.isProfileVerified ?? false,
     });
   };
 

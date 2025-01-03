@@ -40,7 +40,7 @@ const MatchAction = ({
           />
         </Show>
         <StyledText
-          numberOfLines={3}
+          numberOfLines={2}
           variant="b2-m"
           style={[
             { flex: 1 },

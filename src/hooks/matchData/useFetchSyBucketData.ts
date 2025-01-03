@@ -7,13 +7,15 @@ import useSchmoozedYouMatchesV2, {
 } from './useSchmoozedYouMatchesV2';
 import { SYFiltersData } from './useFetchSYFilters';
 import useUpdateSYFilters from './useUpdateSYFilters';
+import { useCallback } from 'react';
+import { SchmoozedYouCacheData } from './useSchmoozedYouCache';
 
 const useFetchSyBucketData = () => {
   const { isSignedIn } = useSignInStatus();
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
 
-  const { refetch } = useSchmoozedYouMatchesV2();
+  const { refetchWithParams } = useSchmoozedYouMatchesV2();
   const { mutate: updateSYFilters } = useUpdateSYFilters();
 
   const checkForRefetch = async () => {
@@ -85,29 +87,39 @@ const useFetchSyBucketData = () => {
     );
   };
 
-  const toggleVerificationFilter = () => {
-    const onlyVerifiedProfiles = queryClient.getQueryData<SYFiltersData>(
-      QueryKeyGenerator.SyFilters()
-    )?.onlyVerifiedProfiles;
+  const toggleVerificationFilter = useCallback(() => {
     queryClient.setQueryData<SYFiltersData>(
       QueryKeyGenerator.SyFilters(),
       (prev) => {
         if (!prev) return prev;
-        return {
+        const newData = {
           ...prev,
           onlyVerifiedProfiles: !prev.onlyVerifiedProfiles,
         };
+        updateSYFilters({
+          payload: {
+            only_verified_profiles: newData.onlyVerifiedProfiles,
+          },
+        });
+        refetchWithParams({
+          onlyVerifiedProfiles: newData.onlyVerifiedProfiles,
+        });
+        return newData;
       }
     );
-    setTimeout(() => {
-      refetch();
-      updateSYFilters({
-        payload: {
-          only_verified_profiles: !onlyVerifiedProfiles,
-        },
-      });
-    }, 500);
-  };
+
+    // remove recent matches from cache because the grid should purely rely on the data sent from the server
+    queryClient.setQueryData<SchmoozedYouCacheData>(
+      QueryKeyGenerator.SchmoozedYouCache(),
+      (prev) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          recentMatches: [],
+        };
+      }
+    );
+  }, [queryClient, refetchWithParams, updateSYFilters]);
 
   return { checkForRefetch, toggleVerificationFilter };
 };

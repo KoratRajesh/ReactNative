@@ -7,7 +7,7 @@ import firestore from '@react-native-firebase/firestore';
 import { runOnJS, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import {
-  CrossIcon,
+  BackWithShaftIcon,
   TopNavIconButton,
   OutlinedText,
   ScreenFrame,
@@ -16,7 +16,6 @@ import {
   Tooltip,
   Show,
   ProgressBar,
-  BaseButton,
 } from '@components';
 
 import { useFetchAvailableItems, useUserDetailsQuery } from '@hooks';
@@ -123,7 +122,7 @@ const MatchSuccessModal = ({
         <View style={{ gap: dimensions[3] }}>
           <View style={styles.headerWrapper}>
             <TopNavIconButton
-              icon={<CrossIcon size={dimensions[4]} />}
+              icon={<BackWithShaftIcon size={dimensions[4]} />}
               size="md"
               onPress={onPressBack}
             />
@@ -219,19 +218,6 @@ const MatchSuccessModal = ({
               >
                 48 hrs left!
               </StyledText>
-            </View>
-            <View style={{ paddingHorizontal: dimensions[16] }}>
-              <BaseButton
-                isDisabled={false}
-                label="Start Chatting"
-                icon={
-                  <FastImage
-                    source={require('@images/common/chat-icon-white.webp')}
-                    style={{ aspectRatio: 1, width: 16 }}
-                  />
-                }
-                onPress={() => {}}
-              />
             </View>
           </View>
         </View>

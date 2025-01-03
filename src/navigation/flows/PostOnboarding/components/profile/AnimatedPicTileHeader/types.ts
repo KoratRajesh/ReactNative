@@ -5,4 +5,5 @@ export type Props = {
   compliment: Compliment | null;
   name: string;
   variant: 'blue' | 'green';
+  onPressHeader?: () => void;
 };

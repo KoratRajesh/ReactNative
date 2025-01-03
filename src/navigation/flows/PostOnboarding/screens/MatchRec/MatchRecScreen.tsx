@@ -260,9 +260,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         reportReason: data.l1Reason,
         reportSubReason: data.l2Reason,
         reportReasonMoreText: data.otherReason,
+        isVerified: localMatchData?.otherUserProfile.isProfileVerified ?? false,
       });
     },
     [
+      localMatchData?.otherUserProfile.isProfileVerified,
       localMatchData?.otherUserProfile.userId,
       matchProfileData,
       route.params.type,
@@ -329,6 +331,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
         mutate({
           matchId: matchProfileData.otherUserProfile.userId,
+          isVerified:
+            localMatchData?.otherUserProfile.isProfileVerified ?? false,
           payload: {
             matchReaction: type,
             screenType:

@@ -22,6 +22,8 @@ interface Options<TData>
   > {
   select?: (data: QueryData) => TData;
 }
+type APIParams = Parameters<typeof getSchmoozedYouBucketedMatches>[0];
+type RefetchParams = Omit<APIParams, 'authToken'>;
 
 const useSchmoozedYouMatchesV2 = <T = QueryData>({
   onError,
@@ -32,6 +34,10 @@ const useSchmoozedYouMatchesV2 = <T = QueryData>({
   const hasSentRefreshEvent = useRef(false);
   const { data: onlyVerifiedProfiles } = useFetchSYFilters({
     select: (data) => data.onlyVerifiedProfiles,
+  });
+  const currentParams = useRef<RefetchParams>({
+    refresh_buckets: [0],
+    onlyVerifiedProfiles: onlyVerifiedProfiles ?? false,
   });
 
   const logAnalyticsEvent = (data: QueryData, refreshCondition: string) => {
@@ -64,8 +70,9 @@ const useSchmoozedYouMatchesV2 = <T = QueryData>({
 
       const { data } = await getSchmoozedYouBucketedMatches({
         authToken: authToken,
-        refresh_buckets: [0],
-        onlyVerifiedProfiles: onlyVerifiedProfiles ?? false,
+        refresh_buckets: currentParams.current.refresh_buckets,
+        onlyVerifiedProfiles:
+          currentParams.current.onlyVerifiedProfiles ?? false,
       });
       if (!hasSentRefreshEvent.current) {
         logAnalyticsEvent(data, 'others');
@@ -105,7 +112,20 @@ const useSchmoozedYouMatchesV2 = <T = QueryData>({
     ...options,
   });
 
-  return query;
+  const refetchWithParams = async (params?: RefetchParams) => {
+    if (params) {
+      currentParams.current = {
+        ...currentParams.current,
+        ...params,
+      };
+    }
+    return query.refetch();
+  };
+
+  return {
+    ...query,
+    refetchWithParams,
+  };
 };
 
 export default useSchmoozedYouMatchesV2;

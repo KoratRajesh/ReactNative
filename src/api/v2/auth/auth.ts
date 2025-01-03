@@ -51,7 +51,6 @@ const getConnectedAccounts = async ({
       body: JSON.stringify(payload),
     }
   );
-  console.log('data', data);
 
   return {
     profiles: data.connected_profiles.map((profile) =>

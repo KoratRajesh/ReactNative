@@ -7,6 +7,9 @@ const styles = StyleSheet.create({
     marginTop: dimensions[4],
     paddingHorizontal: dimensions[5],
   },
+  filterWrapper: {
+    paddingHorizontal: 20,
+  },
   firstMatchTipWrapper: {
     bottom: 20,
     position: 'absolute',

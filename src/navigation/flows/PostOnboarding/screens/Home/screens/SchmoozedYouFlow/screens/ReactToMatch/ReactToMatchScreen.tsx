@@ -12,8 +12,6 @@ import {
 } from '@components';
 import {
   SchmoozedYouCacheData,
-  SchmoozedYouMatchesV2QueryData,
-  SYFiltersData,
   useBlockUserMutation,
   useFetchInitData,
   useFetchSyBucketData,
@@ -49,9 +47,21 @@ const snapPercent = ((width + 44 + 65) * 100) / height;
 const ReactToMatchScreen = ({ route, navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const { indexOfMatch, item: currentMatch } = route.params;
-  const { checkForRefetch, toggleVerificationFilter } = useFetchSyBucketData();
 
-  const { sections } = useCalculateSyGrid();
+  const ugcRef = useRef<BottomSheetRef>(null);
+  const reportProfileRef = useRef<ReportSheetRef>(null);
+  const verifiedRef = useRef<BottomSheetRef>(null);
+  const successMatchRef = useRef<BottomSheetRef>(null);
+  const pendingMatchRef = useRef<PendingMatchRef>(null);
+  const actionRef = useRef<string>('');
+  const queryClient = useQueryClient();
+
+  const { data: config } = useFetchInitData();
+  const { mutate: viewProfileMutate } = useViewProfileMutation({});
+  const { mutate: initMutate } = useInitDataMutation();
+
+  const { checkForRefetch } = useFetchSyBucketData();
+  const { calculateNextMatch } = useCalculateSyGrid();
 
   const navigateToPrevScreen = useCallback(() => {
     if (navigation.canGoBack()) {
@@ -59,27 +69,9 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     }
   }, [navigation]);
 
-  const { data: config } = useFetchInitData();
-
-  const { mutate: viewProfileMutate } = useViewProfileMutation({});
-  const { mutate: initMutate } = useInitDataMutation();
-  const actionRef = useRef<string>('');
-
-  const calculateNextMatch = useCallback(() => {
-    const flattenedMatches = sections.flatMap((section) => section.data);
-    if (flattenedMatches.length === 0) {
-      return null;
-    }
-
-    if (indexOfMatch >= flattenedMatches.length) {
-      return flattenedMatches[0];
-    }
-    return flattenedMatches[indexOfMatch + 1];
-  }, [indexOfMatch, sections]);
-
   const handlePostMatchAction = useCallback(() => {
     if (actionRef.current === 'snooze') {
-      const nextMatch = calculateNextMatch();
+      const nextMatch = calculateNextMatch(indexOfMatch);
       if (!nextMatch) {
         navigateToPrevScreen();
         return;
@@ -95,9 +87,10 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       successMatchRef.current?.present();
       return;
     }
-  }, [calculateNextMatch, navigation, indexOfMatch, navigateToPrevScreen]);
+  }, [calculateNextMatch, indexOfMatch, navigation, navigateToPrevScreen]);
 
   const { mutate } = useReactToMatchMutation({
+    // this function (onMutate) is called at the end of the original onMutation function
     onMutate: () => {
       if (!!config && !config?.userAppConfig.firstSchmoozedYouMatchShown) {
         initMutate({
@@ -111,59 +104,9 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     },
   });
 
-  const ugcRef = useRef<BottomSheetRef>(null);
-  const reportProfileRef = useRef<ReportSheetRef>(null);
-  const verifiedRef = useRef<BottomSheetRef>(null);
-  const successMatchRef = useRef<BottomSheetRef>(null);
-  const pendingMatchRef = useRef<PendingMatchRef>(null);
-
-  const queryClient = useQueryClient();
-
-  const verificationRefetchCheck = () => {
-    const filters = queryClient.getQueryData<SYFiltersData>(
-      QueryKeyGenerator.SyFilters()
-    );
-    const onlyVerifiedProfiles = filters?.onlyVerifiedProfiles ?? false;
-    if (!onlyVerifiedProfiles) return;
-    Toast.show({
-      type: 'successToast',
-      text1:
-        "You've reacted to all verified profiles. Here are other liked profiles!",
-    });
-    toggleVerificationFilter();
-  };
   const { mutateAsync: unmatchMutate } = useBlockUserMutation({
     onMutate: () => {
-      const matchId = currentMatch?.otherUserProfile.userId ?? -1;
       reportProfileRef.current?.dismissAll();
-      queryClient.setQueryData<SchmoozedYouMatchesV2QueryData>(
-        QueryKeyGenerator.SchmoozedYouBucketedMatches(),
-        (data) => {
-          if (!data) return data;
-          const newData = { ...data };
-          newData.bucketedSyMatches = newData.bucketedSyMatches.map(
-            (bucket) => {
-              return {
-                ...bucket,
-                matches: bucket.matches.filter(
-                  (item) => item.otherUserProfile.userId !== matchId
-                ),
-              };
-            }
-          );
-
-          const matchesCount = newData.bucketedSyMatches.reduce(
-            (acc, bucket) => acc + bucket.matches.length,
-            0
-          );
-
-          if (matchesCount === 0 && newData.totalVerifiedProfiles === 0) {
-            verificationRefetchCheck();
-          }
-
-          return newData;
-        }
-      );
       checkForRefetch();
       navigateToPrevScreen();
       return true;
@@ -184,6 +127,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
 
       mutate({
         matchId: currentMatch?.otherUserProfile.userId ?? -1,
+        isVerified: currentMatch?.otherUserProfile.isProfileVerified ?? false,
         payload: {
           matchReaction: type,
           screenType: 'SCHMOOZED_YOU',
@@ -203,25 +147,33 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     verifiedRef.current?.present();
   };
 
-  const reportProfile = async (data: ReportFnProps) => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MatchRecCard,
-      eventName: 'Report Profile',
-      properties: {
-        otherUserId: currentMatch?.otherUserProfile.userId ?? -1,
-        reason: data.l1Reason,
-        screen: 'SchmoozedYou',
-      },
-    });
-    await unmatchMutate({
-      userId: currentMatch?.otherUserProfile.userId ?? -1,
-      isReport: data.isReport ?? true,
-      reportReason: data.l1Reason,
-      reportSubReason: data.l2Reason,
-      reportReasonMoreText: data.otherReason,
-      reportedFromFlow: 'scm_you_match',
-    });
-  };
+  const reportProfile = useCallback(
+    async (data: ReportFnProps) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchRecCard,
+        eventName: 'Report Profile',
+        properties: {
+          otherUserId: currentMatch?.otherUserProfile.userId ?? -1,
+          reason: data.l1Reason,
+          screen: 'SchmoozedYou',
+        },
+      });
+      await unmatchMutate({
+        userId: currentMatch?.otherUserProfile.userId ?? -1,
+        isReport: data.isReport ?? true,
+        reportReason: data.l1Reason,
+        reportSubReason: data.l2Reason,
+        reportReasonMoreText: data.otherReason,
+        reportedFromFlow: 'scm_you_match',
+        isVerified: currentMatch?.otherUserProfile.isProfileVerified ?? false,
+      });
+    },
+    [
+      currentMatch?.otherUserProfile.isProfileVerified,
+      currentMatch?.otherUserProfile.userId,
+      unmatchMutate,
+    ]
+  );
 
   const onReportPress = () => reportProfileRef.current?.openL1Sheet();
 
@@ -286,19 +238,17 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
           <View style={{ paddingHorizontal: 20 }}>
             <Header onBackPress={navigateToPrevScreen} />
           </View>
-          {currentMatch ? (
-            <PendingMatchCard
-              ref={pendingMatchRef}
-              data={currentMatch}
-              isOnTop={false}
-              matchType="schmooze"
-              openUgcSheet={() => ugcRef.current?.present()}
-              openVerifiedSheet={openVerifiedSheet}
-              variant="blue"
-              onAction={fireReactMutation}
-              onReportPress={onReportPress}
-            />
-          ) : null}
+          <PendingMatchCard
+            ref={pendingMatchRef}
+            data={currentMatch}
+            isOnTop={false}
+            matchType="schmooze"
+            openUgcSheet={() => ugcRef.current?.present()}
+            openVerifiedSheet={openVerifiedSheet}
+            variant="blue"
+            onAction={fireReactMutation}
+            onReportPress={onReportPress}
+          />
         </View>
       </ScreenFrame>
       <BottomSheet

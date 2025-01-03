@@ -2,7 +2,7 @@ import { AppState, View } from 'react-native';
 import FastImage, { FastImageProps } from 'react-native-fast-image';
 import styles from './styles';
 import { useAuth, useUserDetailsQuery } from '@hooks';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowIcon,
   BaseButton,
@@ -26,6 +26,7 @@ const underReviewStates = [
 
 const VerificationModal = ({ onClose }: Props) => {
   const navigation = useNavigation<SchmoozedYouMatchesScreenNavigationProp>();
+  const [isNotifEnabled, setIsNotifEnabled] = useState(false);
   const { data } = useUserDetailsQuery({});
   const profilePhoto = useMemo(() => {
     if (!data) return '';
@@ -48,6 +49,13 @@ const VerificationModal = ({ onClose }: Props) => {
           ctaText: 'Verify now',
         };
       case 'REJECTED__FACE_NOT_MATCH':
+        return {
+          indicatorIcon: require('@images/profile-verification-screen/rejected-icon.webp'),
+          title: 'Your verification failed!',
+          description:
+            'Please ensure at least one of your profile photos shows your face clearly.',
+          ctaText: 'Try again',
+        };
       case 'REJECTED__POSE_NOT_MATCH':
       case 'REJECTED':
         return {
@@ -76,6 +84,13 @@ const VerificationModal = ({ onClose }: Props) => {
       params: { scrollToSection: 'verify' },
     });
   };
+  useEffect(() => {
+    const updateNotificationPreference = async () => {
+      const status = await NotificationManager.getPermissionStatus();
+      setIsNotifEnabled(status === 'GRANTED');
+    };
+    updateNotificationPreference();
+  }, []);
   return (
     <View style={styles.wrapper}>
       <View>
@@ -96,8 +111,12 @@ const VerificationModal = ({ onClose }: Props) => {
         </Show>
       </View>
       <Show
-        fallback={<NotificationTile />}
         when={!underReviewStates.includes(data?.verificationState ?? '')}
+        fallback={
+          <Show when={!isNotifEnabled}>
+            <NotificationTile />
+          </Show>
+        }
       >
         <BaseButton label={modalData?.ctaText ?? ''} onPress={onPressVerify} />
       </Show>
