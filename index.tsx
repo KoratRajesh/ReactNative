@@ -13,7 +13,6 @@ import { Toast as LocalToast, toastConfig } from '@components';
 import App from './src/App';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
-import { Linking } from 'react-native';
 import { PortalProvider } from '@gorhom/portal';
 import { RealmProvider } from '@realm/react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -54,22 +53,7 @@ Adjust.initSdk(adjustConfig);
 Adjust.getIdfv((a) => {
   console.log('idfv', a);
 });
-const handleDeepLink = (deeplink: { url: string }) => {
-  console.log('url', deeplink.url);
-  if (deeplink.url.includes('adj')) {
-    Adjust.processDeeplink(new AdjustDeeplink(deeplink.url));
-  }
-};
-Linking.addEventListener('url', handleDeepLink);
-Linking.getInitialURL().then((url) => {
-  if (url) {
-    handleDeepLink({ url });
-  }
-});
 
-Adjust.getAttribution((a) => {
-  console.log('attribution', a);
-});
 Adjust.processAndResolveDeeplink(
   new AdjustDeeplink('url'),
   function (resolvedLink) {
