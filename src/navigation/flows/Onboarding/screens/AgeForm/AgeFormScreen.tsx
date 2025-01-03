@@ -27,6 +27,7 @@ import {
   useUserDetailsMutation,
   useUserDetailsQuery,
 } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const AgeFormScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -116,6 +117,10 @@ const AgeFormScreen = ({ navigation }: Props) => {
       const dob = ageRef.current?.getDob();
       const age = getAge(dob);
       increaseProgress();
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.OnboardingBasicDetails,
+        eventName: 'DOB Save',
+      });
       await mutateAsync({
         dob,
         onboardingStatus: 'AGE',

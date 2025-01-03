@@ -34,6 +34,7 @@ const PhotoRender = ({
   updatePhoto,
   isLoading,
   onShuffleImages,
+  flow,
 }: Props) => {
   const { data: photoPlaceholders } = useFetchInitData({
     select: (data) => data.onboardingProfilePhotoGuide,
@@ -101,11 +102,17 @@ const PhotoRender = ({
         initialPositionRef.current
       );
       if (!positionsRemainedSame) {
+        if (flow === 'onboarding') {
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.OnboardingPictures,
+            eventName: 'Rearrange Items',
+          });
+        }
         onShuffleImages(newPositions, initialPositionRef.current);
         initialPositionRef.current = newPositions;
       }
     },
-    [onShuffleImages]
+    [flow, onShuffleImages]
   );
 
   const renderCards = dataToRender().map((photo, index) => {

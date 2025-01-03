@@ -15,6 +15,7 @@ import { useUserDetailsQuery } from '@hooks';
 import { BioPromtType } from '@navigation/flows/Onboarding/screens/AddPrompts/types';
 import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
 import { useNavigation } from '@react-navigation/native';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const NudgeFillPrompt = ({
   borderRadius,
@@ -37,6 +38,14 @@ const NudgeFillPrompt = ({
   }, [prompts]);
 
   const onPressNudge = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfileInterventionPrompt,
+      eventName: 'Update Profile Nudge Clicked',
+      properties: {
+        action: 'plus_button',
+        type: 'u1_match_rec_prompt',
+      },
+    });
     addPromptSheetRef.current?.present();
   };
 
@@ -56,6 +65,14 @@ const NudgeFillPrompt = ({
 
   const selectPromtTypeCloseSheet = (type: BioPromtType) => {
     addPromptSheetRef.current?.dismiss();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.PromptBottomSheet,
+      eventName: 'Option Selected',
+      properties: {
+        option: type,
+        from: 'u1_match_rec',
+      },
+    });
     setTimeout(() => {
       navigation.navigate('UserProfile', {
         screen: 'AddPrompts',

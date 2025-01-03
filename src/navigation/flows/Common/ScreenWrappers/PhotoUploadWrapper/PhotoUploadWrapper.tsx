@@ -746,6 +746,7 @@ const PhotoUploadScreen = ({
               </StyledText>
             </View>
             <PhotoRender
+              flow={flow}
               isLoading={isLoading || isRearranging}
               selectedPhotos={selectedPhotos}
               updatePhoto={onPressEditButton}

@@ -7,6 +7,7 @@ export type Props = {
   onShuffleImages: (newPositions: Positions, oldPositions: Positions) => void;
   updatePhoto: (transformData: TransformedData) => void;
   isLoading: boolean;
+  flow: 'underage' | 'onboarding';
 };
 
 export type CrossButtonProps = {

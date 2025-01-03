@@ -17,7 +17,7 @@ import {
   useSendFacebookEventMutation,
   useUserDetailsMutation,
 } from '@hooks';
-import { AnalyticsManager } from '@managers';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { GenderField } from '../NameGenderForm';
 import FastImage from 'react-native-fast-image';
 import Toast from 'react-native-toast-message';
@@ -78,6 +78,13 @@ const GenderFormScreen = ({ navigation }: Props) => {
       return;
     }
     increaseProgress(1);
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingBasicDetails,
+      eventName: 'Gender Save',
+      properties: {
+        gender: gender,
+      },
+    });
     await mutateAsync({
       isOnboarding: true,
       gender: gender as GenderFields,

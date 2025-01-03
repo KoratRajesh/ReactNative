@@ -10,6 +10,7 @@ import { useUserDetailsQuery } from '@hooks';
 import { PickPrompt, SinglePrompt } from './components';
 import { Prompt } from '@types';
 import { useCallback, useMemo } from 'react';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const MAX_PROMPTS = 2;
 
@@ -47,6 +48,13 @@ const PromptsScreen = ({ navigation }: Props) => {
 
   const onPressPickPrompt = useCallback(
     (index: number) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.OnboardingPrompts,
+        eventName: 'Prompt Screen',
+        properties: {
+          action: 'add_prompt',
+        },
+      });
       navigation.navigate('AddPrompts', {
         promt: '',
         index: totalPrompts > 0 ? index : 0,
@@ -76,6 +84,14 @@ const PromptsScreen = ({ navigation }: Props) => {
 
   const onSubmit = async () => {
     increaseProgress();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingPrompts,
+      eventName: 'Prompt Screen',
+      properties: {
+        action: buttonLabel,
+        ...(totalPrompts > 0 && { prompts_added: totalPrompts }),
+      },
+    });
     navigation.navigate('Schmoozer', {
       profilePic: userDetails?.firstImage ?? '',
     });

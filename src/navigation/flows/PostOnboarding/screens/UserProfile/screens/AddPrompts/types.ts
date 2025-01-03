@@ -15,6 +15,8 @@ export interface AnswerFormProps {
   onSubmit?: (params: SubmitParams) => void;
   isLoading?: boolean;
   theme?: 'white' | 'blue';
+  onSelectCategory?: (name: string) => void;
+  onTipsClick?: () => void;
 }
 
 interface SubmitParams {

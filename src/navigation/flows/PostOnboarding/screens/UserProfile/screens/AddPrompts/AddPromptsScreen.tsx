@@ -107,7 +107,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
     addPromptSheetRef.current?.present();
   };
 
-  const handleEvent = () => {
+  const handleEvent = useCallback(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfilePrompt,
       eventName: 'Save Button',
@@ -116,7 +116,15 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
           promtTypeRef.current === null
             ? BioPromtType.AddBio
             : promtTypeRef.current,
+        ...(showToast && { from: 'u1_match_rec' }),
       },
+    });
+  }, [showToast]);
+
+  const onTipsClick = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfilePrompt,
+      eventName: 'Bio Hint Clicked',
     });
   };
 
@@ -134,7 +142,13 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
       };
       mutateAsync({ bioPromptResponses: newPrompts });
     },
-    [bioPromptResponses, route.params, localPrompt, mutateAsync]
+    [
+      handleEvent,
+      bioPromptResponses,
+      route.params.index,
+      localPrompt.prompt,
+      mutateAsync,
+    ]
   );
 
   const renderComponent = useMemo(() => {
@@ -146,6 +160,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
             isLoading={isLoading}
             selectedPrompt={localPrompt.prompt}
             onSubmit={saveAnswerAndCloseSheet}
+            onTipsClick={onTipsClick}
           />
         );
       case BioPromtType.CreatePrompt:

@@ -492,7 +492,11 @@ const HomeScreen = ({ navigation }: Props) => {
               setEditProfileModal(false);
               AnalyticsManager.logEvent({
                 eventType: EventEnum.EditProfileInterventionPrompt,
-                eventName: 'Edit Profile',
+                eventName: 'Update Profile Nudge Clicked',
+                properties: {
+                  type: 'first_profile_rec',
+                  action: 'click',
+                },
               });
               navigation.navigate('UserProfile', {
                 screen: 'UserProfileEdit',
@@ -503,7 +507,11 @@ const HomeScreen = ({ navigation }: Props) => {
               updateProfileInterventionTimeStamp();
               AnalyticsManager.logEvent({
                 eventType: EventEnum.EditProfileInterventionPrompt,
-                eventName: 'Dismissed',
+                eventName: 'Update Profile Nudge Clicked',
+                properties: {
+                  type: 'first_profile_rec',
+                  action: 'cross',
+                },
               });
               setEditProfileModal(false);
             }}
@@ -517,6 +525,14 @@ const HomeScreen = ({ navigation }: Props) => {
           <UpdateProfileIntervention
             onClickEdit={() => {
               setMemeSwipesEditProfileModal(false);
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.EditProfileInterventionPrompt,
+                eventName: 'Update Profile Nudge Clicked',
+                properties: {
+                  type: '100_meme_swipe',
+                  action: 'click',
+                },
+              });
               navigation.navigate('UserProfile', {
                 screen: 'UserProfileEdit',
                 params: { incognitoStatus: false },
@@ -524,6 +540,14 @@ const HomeScreen = ({ navigation }: Props) => {
             }}
             onClose={() => {
               setMemeSwipesEditProfileModal(false);
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.EditProfileInterventionPrompt,
+                eventName: 'Update Profile Nudge Clicked',
+                properties: {
+                  type: '100_meme_swipe',
+                  action: 'cross',
+                },
+              });
             }}
           />
         </Modal>

@@ -20,6 +20,7 @@ import type { AgeProp, Props } from './types';
 import { getAge } from '@utils';
 import { ConfirmationModal } from '@navigation/flows/Onboarding/components';
 import { colors } from '@foundation';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const MIN_AGE: number = Constants.expoConfig?.extra?.userMinAge;
 const MAX_AGE: number = Constants.expoConfig?.extra?.userMaxAge;
@@ -100,6 +101,10 @@ const Form = ({ initialSelectedGenders = [], onSubmit, flow }: Props) => {
 
   const onPressConfirm = useCallback(async () => {
     confirmationModalRef.current?.dismiss();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingDatingPreferences,
+      eventName: 'Save',
+    });
     const uploadObj = {
       matchWithGenders: [...selectedGenders],
       matchWithMaxAge: ageRange[1],
