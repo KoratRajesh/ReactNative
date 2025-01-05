@@ -44,14 +44,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { FinishOnboardingProvider } from './providers';
 import NetInfo from '@react-native-community/netinfo';
-import { default as RNToast } from 'react-native-toast-message';
 import { ReplyProvider } from '../PostOnboarding/screens/ChatMessages/providers';
-import { StepOnboardModal } from './components';
+import { NoInternetModal, StepOnboardModal } from './components';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import navigatorOptions from '../navigatorOptions';
 import { preloadImages } from '@utils';
 import { progressMap } from './hooks/progressMap';
 import { useProfileProgress } from './hooks';
+import { CenterModal, CenterModalRef } from '@components';
 
 const OnboardingFlowStack =
   createNativeStackNavigator<OnboardingFlowStackParamList>();
@@ -62,6 +62,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
 
   const sentDropOffEvent = useRef(false);
   const [isStepModalVisible, setIsStepModalVisible] = useState(false);
+  const noInternetModalRef = useRef<CenterModalRef>(null);
   const initializeProgress = useProfileProgress((state) => state.initialize);
   const { data: isMovieTvMusicEnabledInOnboarding } = useFetchInitData({
     select: (data) => data.isMovieTvMusicEnabledInOnboarding,
@@ -74,22 +75,24 @@ const OnboardingFlow = ({ onComplete }: Props) => {
     }),
   });
 
-  useEffect(() => {
-    NetInfo.addEventListener((event) => {
-      const isInternetReachable = event.isInternetReachable;
-      if (isInternetReachable === null || isInternetReachable) {
-        RNToast.hide();
-      } else {
-        RNToast.show({
-          type: 'customToast',
-          autoHide: false,
-          props: {
-            imageSource: require('@images/common/no-internet.webp'),
-          },
-          text1: 'Please check your internet connection',
-        });
+  const onRetryInternet = () => {
+    NetInfo.fetch().then((state) => {
+      if (state.isInternetReachable) {
+        noInternetModalRef.current?.dismiss();
       }
     });
+  };
+
+  useEffect(() => {
+    const unsubscribe = NetInfo.addEventListener((event) => {
+      const isInternetReachable = event.isInternetReachable;
+      if (isInternetReachable === null || isInternetReachable) {
+        noInternetModalRef.current?.dismiss();
+      } else {
+        noInternetModalRef.current?.present();
+      }
+    });
+    return () => unsubscribe();
   }, []);
 
   const increaseProgress = useProfileProgress(
@@ -387,6 +390,9 @@ const OnboardingFlow = ({ onComplete }: Props) => {
       >
         <StepOnboardModal onClose={() => setIsStepModalVisible(false)} />
       </Modal>
+      <CenterModal ref={noInternetModalRef} dismissible={false}>
+        <NoInternetModal onRetry={onRetryInternet} />
+      </CenterModal>
     </>
   );
 };

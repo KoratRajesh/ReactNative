@@ -50,6 +50,14 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
     select: (data) => data.bioPromptResponses,
   });
 
+  const showBackToMatch = useMemo(() => {
+    return matchUserPic &&
+      (currentPromtType === BioPromtType.PickPrompt ||
+        currentPromtType === BioPromtType.ExplorePrompts)
+      ? true
+      : false;
+  }, [matchUserPic, currentPromtType]);
+
   const isBioAdded = useMemo(() => {
     const promptsMap = bioPromptResponses?.map((prompt) => prompt.prompt) ?? [];
     return promptsMap.includes('Bio');
@@ -238,12 +246,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
             onPressBack={onPressBack}
             onPressHeader={onPressHeader}
           />
-          <Show
-            when={
-              currentPromtType === BioPromtType.PickPrompt ||
-              currentPromtType === BioPromtType.ExplorePrompts
-            }
-          >
+          <Show when={showBackToMatch}>
             <Pressable onPress={onPressBack}>
               <LinearGradient
                 colors={gradients.extraDarkBlue}
