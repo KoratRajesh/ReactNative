@@ -14,12 +14,14 @@ type QueryData = {
   visitCounter: number;
   lastVisitDuration: number;
   currentVisitStartTime: number | null;
-  didVisitViewProfileInLastVisit: boolean;
+  didVisitProfileInLastVisit: boolean;
   didSchmoozeSomeoneInLastVisit: boolean;
   profileVisitSet: Set<{ userId: number; didTakeAction: boolean }>;
   hasUserDismissedReactionNudge: boolean;
   viewedProfileIds: Set<number>;
   recentMatches: MatchProfile[];
+  isGoingToReactToMatch: boolean;
+  currentSyGrid: Set<number>;
 };
 interface Options<TData>
   extends Omit<
@@ -45,7 +47,7 @@ const useSchmoozedYouCache = <T = QueryData>(options?: Options<T>) => {
           visitCounter: 0,
           lastVisitDuration: 0,
           currentVisitStartTime: 0,
-          didVisitViewProfileInLastVisit: false,
+          didVisitProfileInLastVisit: false,
           didSchmoozeSomeoneInLastVisit: false,
           viewedProfileIds: new Set<number>(),
           recentMatches: [],
@@ -54,6 +56,8 @@ const useSchmoozedYouCache = <T = QueryData>(options?: Options<T>) => {
             didTakeAction: boolean;
           }>(),
           hasUserDismissedReactionNudge: false,
+          isGoingToReactToMatch: false,
+          currentSyGrid: new Set<number>(),
         };
       }
     },

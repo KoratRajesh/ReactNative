@@ -17,7 +17,7 @@ import type {
   PurchasableGroupTypes,
 } from '@types';
 import { LocationPromptMeta, UserMoveRegion } from '@api/v3/users/types';
-import { MatchUgcMemes } from '@api/v3/matches/types';
+import { MatchProfile, MatchUgcMemes } from '@api/v3/matches/types';
 
 import { MonetizationFlowStackParamList } from './screens/Monetization';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -160,6 +160,10 @@ type PostOnboardingFlowStackParamList = {
       shareThumbnailUrl: string;
     };
     callbackFn: () => void;
+  };
+  ReactToMatch: {
+    item: MatchProfile;
+    indexOfMatch: number;
   };
 
   SchmoozeGuide: { guideType: 'meme' | 'match' | 'schmooze' };

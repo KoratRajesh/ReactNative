@@ -47,8 +47,8 @@ const MatchItem = ({
     : [colors.common.white, colors.common.white];
 
   const imageSource: FastImageProps['source'] = useMemo(() => {
-    return { uri: item.otherUserProfile.userMedia[0].photoUrl };
-  }, [item.otherUserProfile.userMedia]);
+    return { uri: item?.otherUserProfile?.userMedia?.[0]?.photoUrl ?? '' };
+  }, [item]);
 
   const animatedStyles = useAnimatedStyle(
     () => ({

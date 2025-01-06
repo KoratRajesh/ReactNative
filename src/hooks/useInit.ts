@@ -27,7 +27,6 @@ import {
 } from './metaData';
 
 import { type InterventionQueryData } from './useInterventionData';
-import { useFetchSYFilters } from './matchData';
 
 const APPSFLYER_KEYS: Record<string, string> =
   Constants.expoConfig?.extra?.appsflyerKeys;
@@ -57,7 +56,6 @@ const useInit = () => {
 
   AnalyticsManager.initialize();
   useWelcomeApiQuery();
-  useFetchSYFilters();
 
   const logAppEvents = async () => {
     if (sentAppOpenEvent.current) return;

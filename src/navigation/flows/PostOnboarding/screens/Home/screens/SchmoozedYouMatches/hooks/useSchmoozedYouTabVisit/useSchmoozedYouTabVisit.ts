@@ -15,12 +15,11 @@ const useSchmoozedYouTabVisit = ({ fetchNewMatches }: Props) => {
   const updateVisitCounter = useCallback(
     (count: number, isDelta: boolean = false) => {
       queryClient.setQueryData<SchmoozedYouCacheData>(key, (prev) => {
-        if (!prev) {
-          return prev;
-        }
+        if (!prev) return prev;
+        const newCount = !isDelta ? count : prev.visitCounter + count;
         return {
           ...prev,
-          visitCounter: !isDelta ? count : prev.visitCounter + count,
+          visitCounter: newCount,
         };
       });
     },
@@ -38,8 +37,9 @@ const useSchmoozedYouTabVisit = ({ fetchNewMatches }: Props) => {
       if (!prev) return prev;
       return {
         ...prev,
+        isGoingToReactToMatch: false,
         didSchmoozeSomeoneInLastVisit: false,
-        didVisitViewProfileInLastVisit: false,
+        didVisitProfileInLastVisit: false,
         viewedProfileIds: new Set<number>(),
         profileVisitSet: new Set<{ userId: number; didTakeAction: boolean }>(),
         recentMatches: [],
@@ -62,7 +62,13 @@ const useSchmoozedYouTabVisit = ({ fetchNewMatches }: Props) => {
   const handleScreenBlur = useCallback(() => {
     const queryData = queryClient.getQueryData<SchmoozedYouCacheData>(key);
 
-    if (!queryData || !queryData.currentVisitStartTime) return;
+    if (
+      !queryData ||
+      !queryData.currentVisitStartTime ||
+      queryData.isGoingToReactToMatch
+    ) {
+      return;
+    }
     const visitEndTime = Date.now();
     const previousVisitDuration =
       (visitEndTime - queryData?.currentVisitStartTime) / 1000;
@@ -79,14 +85,17 @@ const useSchmoozedYouTabVisit = ({ fetchNewMatches }: Props) => {
 
   useFocusEffect(
     useCallback(() => {
-      handleScreenFocus();
       const queryData = queryClient.getQueryData<SchmoozedYouCacheData>(key);
-      if (!queryData) return;
+      const cameFromMatchProfile =
+        primitiveStorage.getString(MetaInfoStorageKeys.LastRouteName) ===
+        'ReactToMatch';
+      if (!queryData || cameFromMatchProfile) return;
+      handleScreenFocus();
 
       const visitCounterCondition = queryData.visitCounter === 3;
       const longEngagementCondition =
         // queryData.lastVisitDuration > 10 &&
-        queryData.didVisitViewProfileInLastVisit &&
+        queryData.didVisitProfileInLastVisit &&
         !queryData.didSchmoozeSomeoneInLastVisit;
 
       const shouldFetchNewMatches =

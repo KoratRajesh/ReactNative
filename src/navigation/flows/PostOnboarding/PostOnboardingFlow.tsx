@@ -9,6 +9,7 @@ import {
   WeMetGuideSheet,
   WeMetQuestionSheet,
 } from '../Common';
+
 import {
   AllChatsScreen,
   ArchivedChatsScreen,
@@ -32,6 +33,7 @@ import {
   ProfileVerificationScreen,
   RejectedPhotoBlocker,
   RelateScreen,
+  ReactToMatchScreen,
   SchmoozeGuideScreen,
   SettingsScreen,
   SharedScreen,
@@ -40,12 +42,14 @@ import {
   UnderageScreen,
   UserProfileScreen,
 } from './screens';
+
 import {
   AnalyticsManager,
   ContactsManager,
   EventEnum,
   NotificationManager,
 } from '@managers';
+
 import { AppState, AppStateStatus, Modal, Platform, View } from 'react-native';
 import {
   BottomModal,
@@ -54,6 +58,7 @@ import {
   BottomSheetProvider,
   BottomSheetRef,
 } from '@components';
+
 import {
   ChatRoom,
   ChatRoomRaw,
@@ -63,6 +68,7 @@ import {
   PurchasableGroupTypes,
   UserProfile,
 } from '@types';
+
 import {
   ChatroomCreatedModal,
   CouponDetails,
@@ -73,6 +79,7 @@ import {
   SurpriseGiftIntervention,
   SwiggyCouponModal,
 } from './interventions';
+
 import type {
   ChatroomInterventionData,
   ChatroomInterventionProps,
@@ -80,16 +87,19 @@ import type {
   PostOnboardingFlowStackParamList,
   PostOnboardingNavigationProp,
 } from './types';
+
 import {
   EditArtistPreferencesScreen,
   EditWatchlistPreferencesScreen,
 } from './screens/UserProfile/screens';
+
 import {
   ForceVerificationModal,
   PaymentInvoiceModal,
   ReferredModal,
   SchmoozedYouIntroduction,
 } from './components';
+
 import {
   type InterventionQueryData,
   useAIPromptsQuery,
@@ -114,7 +124,9 @@ import {
   useVerifyPendingPurchasesMutation,
   useWeMetMutation,
 } from '@hooks';
+
 import { MetaInfoStorageKeys, StorageKeys, primitiveStorage } from '@storage';
+
 import {
   NotificationHandler,
   QueryKeyGenerator,
@@ -160,19 +172,19 @@ import { useRealm } from '@realm/react';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
 const hideSYSuccessToast = [
-  'SchmoozedYouMatches',
+  'SchmoozedYou',
   'ReactToMatch',
   'MatchSuccess',
   'RelateMeme',
 ];
 
 const notShowAnyModal = ['MatchSuggestion'];
+const AnimatedView = RNAnimated.createAnimatedComponent(View);
 
 const PostOnboardingFlow = () => {
   const twoXMemeModalRef = useRef<BottomModalRef>(null);
   const surpriseGiftRef = useRef<BottomSheetRef>(null);
   const couponDetailsRef = useRef<BottomSheetRef>(null);
-  const AnimatedView = RNAnimated.createAnimatedComponent(View);
   const [showCouponModal, setShowCouponModal] = useState(false);
   const hasTakenSwiggyCouponAction = useRef(false);
   const hasTakenSurpriseGiftAction = useRef(false);
@@ -2391,6 +2403,10 @@ const PostOnboardingFlow = () => {
         <PostOnboardingFlowStack.Screen
           component={MediaPicker}
           name="MediaPicker"
+        />
+        <PostOnboardingFlowStack.Screen
+          component={ReactToMatchScreen}
+          name="ReactToMatch"
         />
         <PostOnboardingFlowStack.Screen
           component={AlbumPickerScreen}

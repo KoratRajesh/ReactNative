@@ -38,8 +38,8 @@ import {
   VerifiedBottomSheet,
 } from '@navigation/flows/PostOnboarding/screens/MatchRec/components';
 import { PendingMatchCard } from '@navigation/flows/PostOnboarding/components';
-import { useCalculateSyGrid } from '../SchmoozedYouMatches/hooks';
 import { PendingMatchRef } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/types';
+import { useCalculateSyGrid } from '../Home/screens/SchmoozedYouMatches/hooks';
 
 const { width, height } = Dimensions.get('screen');
 const snapPercent = ((width + 44 + 65) * 100) / height;
@@ -62,32 +62,11 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
 
   const { checkForRefetch } = useFetchSyBucketData();
   const { calculateNextMatch } = useCalculateSyGrid();
-
   const navigateToPrevScreen = useCallback(() => {
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
   }, [navigation]);
-
-  const handlePostMatchAction = useCallback(() => {
-    if (actionRef.current === 'snooze') {
-      const nextMatch = calculateNextMatch(indexOfMatch);
-      if (!nextMatch) {
-        navigateToPrevScreen();
-        return;
-      }
-
-      navigation.replace('ReactToMatch', {
-        item: nextMatch,
-        indexOfMatch: indexOfMatch,
-      });
-      return;
-    }
-    if (actionRef.current === 'schmooze' || actionRef.current === 'superlike') {
-      successMatchRef.current?.present();
-      return;
-    }
-  }, [calculateNextMatch, indexOfMatch, navigation, navigateToPrevScreen]);
 
   const { mutate } = useReactToMatchMutation({
     // this function (onMutate) is called at the end of the original onMutation function
@@ -103,6 +82,36 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       checkForRefetch();
     },
   });
+
+  const handlePostMatchAction = useCallback(() => {
+    if (actionRef.current === 'snooze') {
+      const nextMatch = calculateNextMatch(
+        indexOfMatch,
+        currentMatch.otherUserProfile.userId
+      );
+
+      if (!nextMatch) {
+        navigateToPrevScreen();
+        return;
+      }
+
+      navigation.replace('ReactToMatch', {
+        item: nextMatch,
+        indexOfMatch: indexOfMatch,
+      });
+      return;
+    }
+    if (actionRef.current === 'schmooze' || actionRef.current === 'superlike') {
+      successMatchRef.current?.present();
+      return;
+    }
+  }, [
+    calculateNextMatch,
+    indexOfMatch,
+    currentMatch.otherUserProfile.userId,
+    navigation,
+    navigateToPrevScreen,
+  ]);
 
   const { mutateAsync: unmatchMutate } = useBlockUserMutation({
     onMutate: () => {
@@ -210,9 +219,10 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
 
           return {
             ...prev,
-            didVisitViewProfileInLastVisit: true,
+            didVisitProfileInLastVisit: true,
             didSchmoozeSomeoneInLastVisit: actionRef.current === 'schmooze',
             profileVisitSet: newProfileVisitSet,
+            isGoingToReactToMatch: false,
           };
         }
       );

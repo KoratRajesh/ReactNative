@@ -8,6 +8,7 @@ import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from '../auth';
 
 import { getSyFilters } from '@api';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 type APIResponse = Awaited<ReturnType<typeof getSyFilters>>;
 type QueryData = APIResponse['data'];
@@ -21,8 +22,9 @@ interface Options<TData>
 
 const useFetchSYFilters = <T = QueryData>({
   onError,
+  enabled = true,
   ...options
-}: Options<T> = {}) => {
+}: Options<T>) => {
   const { isSignedIn } = useSignInStatus();
   const authToken = useAuth((auth) => auth.token);
 
@@ -34,10 +36,14 @@ const useFetchSYFilters = <T = QueryData>({
       }
 
       const data = await getSyFilters({ authToken });
+      primitiveStorage.set(
+        MetaInfoStorageKeys.SYVerificationCheck,
+        data.data.onlyVerifiedProfiles
+      );
 
       return data.data;
     },
-    enabled: isSignedIn,
+    enabled: isSignedIn && enabled,
     refetchOnReconnect: false,
     refetchOnWindowFocus: false,
     retry: (count: number, error: Error) => {

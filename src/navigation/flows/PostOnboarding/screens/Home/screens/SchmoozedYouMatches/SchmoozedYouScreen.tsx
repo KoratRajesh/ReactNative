@@ -24,11 +24,11 @@ import {
   PauseModeContent,
   RefreshNudge,
   VerificationFilter,
+  FirstMatchTip,
 } from './components';
 
 import { MatchProfile } from '@api/v3/matches/types';
 import { IncognitoOffModal } from '@navigation/flows/PostOnboarding/components';
-import FirstMatchTip from './components/FirstMatchTip';
 import {
   IncognitoModalProvider,
   IncognitoModalSetterContext,
@@ -36,7 +36,7 @@ import {
 } from './providers';
 import styles from './sstyles';
 
-import { useCalculateSyGrid } from './hooks';
+import { useCalculateSyGrid, useSchmoozedYouTabVisit } from './hooks';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 
@@ -60,8 +60,8 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   const {
     sections: syGrid,
     totalMatchesCount,
-    dataToRender,
     showVerificationFilter,
+    calculateNextNMatches,
   } = useCalculateSyGrid();
 
   const { data: incognitoStatus } = useUserDetailsQuery({
@@ -71,9 +71,9 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   const setIncognitoModalState = useContext(IncognitoModalSetterContext);
 
   const hasMatches = useMemo(() => {
-    if (!dataToRender) return false;
-    return dataToRender.length > 0;
-  }, [dataToRender]);
+    if (!syGrid) return false;
+    return syGrid.some((section) => section.data.length > 0);
+  }, [syGrid]);
 
   const recentMatches = useMemo(() => {
     if (!syCacheData?.recentMatches) return [];
@@ -125,11 +125,18 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   const navigateToMatchScreen = useCallback(
     (index: number, item?: MatchProfile) => {
       if (!item || index < 0) return;
-
-      navigation.navigate('ReactToMatch', {
-        item,
-        indexOfMatch: index,
-      });
+      const nextNMatches = calculateNextNMatches(index);
+      queryClient.setQueryData<SchmoozedYouCacheData>(
+        QueryKeyGenerator.SchmoozedYouCache(),
+        (prev) => {
+          if (!prev) return prev;
+          return {
+            ...prev,
+            isGoingToReactToMatch: true,
+            currentSyGrid: new Set([...nextNMatches]),
+          };
+        }
+      );
       const action =
         item.matchUserActions.compliments.length > 0
           ? 'Complimented'
@@ -146,16 +153,20 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           action,
         },
       });
+      navigation.navigate('ReactToMatch', {
+        item,
+        indexOfMatch: index,
+      });
     },
-    [navigation]
+    [calculateNextNMatches, navigation, queryClient]
   );
 
   const hasCrushMatches = useMemo(() => {
-    if (!dataToRender) return false;
-    const firstMatch = dataToRender[0];
-    if (!firstMatch) return false;
-    return !!firstMatch.inviteYourCrushDetails;
-  }, [dataToRender]);
+    if (!syGrid) return false;
+    return syGrid.some((section) =>
+      section.data.some((match) => !!match.inviteYourCrushDetails)
+    );
+  }, [syGrid]);
 
   const renderFooter = () => {
     if (totalMatchesCount > MATCHES_PER_PAGE) {
@@ -220,6 +231,14 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     ),
     []
   );
+  useSchmoozedYouTabVisit({
+    fetchNewMatches: () => {
+      queryClient.invalidateQueries({
+        queryKey: QueryKeyGenerator.SchmoozedYouBucketedMatches(),
+        exact: true,
+      });
+    },
+  });
   return (
     <>
       <View style={[styles.wrapper, wrapperStyle]}>

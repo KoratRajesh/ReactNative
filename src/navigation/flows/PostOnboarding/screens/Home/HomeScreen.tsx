@@ -6,7 +6,7 @@ import {
   AIBotFlow,
   ChatListScreen,
   MemeSwipeScreen,
-  SchmoozedYouFlow,
+  SchmoozedYouMatchesScreen,
 } from './screens';
 import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 import {
@@ -393,7 +393,7 @@ const HomeScreen = ({ navigation }: Props) => {
                 name="MemeSwipe"
               />
               <HomeScreenTabs.Screen
-                component={SchmoozedYouFlow}
+                component={SchmoozedYouMatchesScreen}
                 name="SchmoozedYou"
               />
 
@@ -427,7 +427,7 @@ const HomeScreen = ({ navigation }: Props) => {
                 name="MemeSwipe"
               />
               <HomeScreenTabs.Screen
-                component={SchmoozedYouFlow}
+                component={SchmoozedYouMatchesScreen}
                 name="SchmoozedYou"
               />
 

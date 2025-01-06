@@ -53,6 +53,20 @@ const useReactToMatchMutation = ({
   });
   const queryClient = useQueryClient();
 
+  const verificationRefetchCheck = useCallback(() => {
+    const filters = queryClient.getQueryData<SYFiltersData>(
+      QueryKeyGenerator.SyFilters()
+    );
+    const onlyVerifiedProfiles = filters?.onlyVerifiedProfiles ?? false;
+    if (!onlyVerifiedProfiles) return;
+    Toast.show({
+      type: 'successToast',
+      text1:
+        "You've reacted to all verified profiles. Here are other liked profiles!",
+    });
+    toggleVerificationFilter();
+  }, [queryClient, toggleVerificationFilter]);
+
   const updateMatchesCache = (
     screenTypeKey: ReactToMatchData['screenType'],
     matchKey: string,
@@ -95,19 +109,6 @@ const useReactToMatchMutation = ({
       ),
     }));
   };
-  const verificationRefetchCheck = useCallback(() => {
-    const filters = queryClient.getQueryData<SYFiltersData>(
-      QueryKeyGenerator.SyFilters()
-    );
-    const onlyVerifiedProfiles = filters?.onlyVerifiedProfiles ?? false;
-    if (!onlyVerifiedProfiles) return;
-    Toast.show({
-      type: 'successToast',
-      text1:
-        "You've reacted to all verified profiles. Here are other liked profiles!",
-    });
-    toggleVerificationFilter();
-  }, [queryClient, toggleVerificationFilter]);
 
   const updateSchmoozedYouData = (matchId: number, isVerified: boolean) => {
     queryClient.setQueryData<SchmoozedYouMatchesV2QueryData>(
@@ -228,6 +229,10 @@ const useReactToMatchMutation = ({
       Logger.error({ error: error as Error });
     },
     onSuccess: (data, payload, context) => {
+      if (onSuccess) {
+        onSuccess(data, payload, context);
+      }
+
       queryClient.setQueryData(QueryKeyGenerator.AvailableItems(), () => {
         return data;
       });
@@ -251,9 +256,6 @@ const useReactToMatchMutation = ({
 
       if (Object.keys(localUserAppConfig).length > 0) {
         initMutation(localUserAppConfig);
-      }
-      if (onSuccess) {
-        onSuccess(data, payload, context);
       }
 
       if (!!config && !config.userAppConfig.adEvents['First Match Reaction']) {

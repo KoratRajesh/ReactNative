@@ -9,13 +9,14 @@ import { SYFiltersData } from './useFetchSYFilters';
 import useUpdateSYFilters from './useUpdateSYFilters';
 import { useCallback } from 'react';
 import { SchmoozedYouCacheData } from './useSchmoozedYouCache';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 const useFetchSyBucketData = () => {
   const { isSignedIn } = useSignInStatus();
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
 
-  const { refetchWithParams } = useSchmoozedYouMatchesV2();
+  const { refetch: refetchMatches } = useSchmoozedYouMatchesV2();
   const { mutate: updateSYFilters } = useUpdateSYFilters();
 
   const checkForRefetch = async () => {
@@ -101,9 +102,11 @@ const useFetchSyBucketData = () => {
             only_verified_profiles: newData.onlyVerifiedProfiles,
           },
         });
-        refetchWithParams({
-          onlyVerifiedProfiles: newData.onlyVerifiedProfiles,
-        });
+        primitiveStorage.set(
+          MetaInfoStorageKeys.SYVerificationCheck,
+          newData.onlyVerifiedProfiles
+        );
+
         return newData;
       }
     );
@@ -119,7 +122,12 @@ const useFetchSyBucketData = () => {
         };
       }
     );
-  }, [queryClient, refetchWithParams, updateSYFilters]);
+
+    // refetch the matches
+    setTimeout(() => {
+      refetchMatches();
+    }, 400);
+  }, [queryClient, refetchMatches, updateSYFilters]);
 
   return { checkForRefetch, toggleVerificationFilter };
 };

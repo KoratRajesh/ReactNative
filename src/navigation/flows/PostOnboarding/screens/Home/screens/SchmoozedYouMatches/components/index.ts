@@ -8,3 +8,4 @@ export { default as Header } from './Header';
 export { default as MatchLoadingFallback } from './MatchLoadingFallback';
 export { default as RefreshNudge } from './RefreshNudge';
 export { default as VerificationFilter } from './VerificationFilter';
+export { default as FirstMatchTip } from './FirstMatchTip';

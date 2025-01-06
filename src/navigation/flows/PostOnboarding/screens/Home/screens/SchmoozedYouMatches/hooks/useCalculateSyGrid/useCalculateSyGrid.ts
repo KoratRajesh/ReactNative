@@ -1,5 +1,6 @@
 import { MatchProfile } from '@api/v3/matches/types';
 import {
+  SchmoozedYouCacheData,
   useFetchSYFilters,
   useReactedMatchesCache,
   useSchmoozedYouCache,
@@ -10,6 +11,8 @@ import {
 import { useCallback, useMemo, useState } from 'react';
 import { getGridMatches } from '../../utils';
 import { MatchReaction } from '@types';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
 
 const MATCHES_PER_PAGE = 12;
 const COMPLIMENT_SLOTS = 4;
@@ -24,16 +27,18 @@ const hasMatchId = (
 
 const useCalculateSyGrid = () => {
   const { data } = useSchmoozedYouMatchesV2();
+  const queryClient = useQueryClient();
 
   const [totalMatchesCount, setTotalMatchesCount] = useState(0);
   const { data: reactedMatchesCache } = useReactedMatchesCache({});
-  const { data: syFilters } = useFetchSYFilters();
+  const { data: syFilters } = useFetchSYFilters({});
   const { data: gender } = useUserDetailsQuery({
     select: (data) => data.gender,
   });
   const { data: syCacheData } = useSchmoozedYouCache({
     select: (data) => ({
       recentMatches: data.recentMatches,
+      currentSyGrid: data.currentSyGrid,
     }),
   });
   const { mutate: viewProfile, calculateActualNewIds } = useViewProfileMutation(
@@ -41,8 +46,7 @@ const useCalculateSyGrid = () => {
   );
 
   const recentMatches = useMemo(() => {
-    if (!syCacheData?.recentMatches) return [];
-    return syCacheData.recentMatches;
+    return syCacheData?.recentMatches ?? [];
   }, [syCacheData?.recentMatches]);
 
   const matchList = useMemo(() => {
@@ -126,7 +130,7 @@ const useCalculateSyGrid = () => {
     return finalList.slice(0, MATCHES_PER_PAGE);
   }, [calculateActualNewIds, matchList, recentMatches, viewProfile]);
 
-  const sections = useMemo(() => {
+  const calculateGrid = useCallback(() => {
     // Recreate the compliments and others arrays based on dataToRender
     const compliments: MatchProfile[] = [];
     const others: MatchProfile[] = [];
@@ -166,43 +170,117 @@ const useCalculateSyGrid = () => {
     return results;
   }, [dataToRender]);
 
+  const sections = useMemo(() => {
+    const grid = calculateGrid();
+    return grid;
+  }, [calculateGrid]);
+
   const showVerificationFilter = useMemo(() => {
     if (!data || !syFilters) return false;
-    const sufficientMatches = gender === 'Female' ? 12 : 8;
-    const hasSufficientMatches = totalMatchesCount >= sufficientMatches;
+    const sufficientMatches = gender === 'Female' ? 8 : 12;
+    const hasSufficientMatches =
+      totalMatchesCount + recentMatches.length >= sufficientMatches;
     const hasSufficientVerifiedLikes = data?.totalVerifiedProfiles >= 1;
 
     return (
       (hasSufficientMatches && hasSufficientVerifiedLikes) ||
       syFilters.onlyVerifiedProfiles
     );
-  }, [data, gender, syFilters, totalMatchesCount]);
+  }, [data, gender, recentMatches.length, syFilters, totalMatchesCount]);
 
-  // For calculating the next match in the list after snoozing someone
-  // if null is returned, it means that the user has no more matches to show and we will navigate back to the previous screen
-  const calculateNextMatch = useCallback(
-    (indexOfMatch: number) => {
-      const flattenedMatches = sections.flatMap((section) => section.data);
+  const calculateNextNMatches = useCallback(
+    (index: number) => {
+      const matchIds = sections.flatMap((section) =>
+        section.data.map((item) => item.otherUserProfile.userId)
+      );
+      const nextNMatches = matchIds.slice(index);
 
-      if (flattenedMatches.length === 0) {
-        return null;
-      }
-
-      if (indexOfMatch >= flattenedMatches.length) {
-        return flattenedMatches[0];
-      }
-      return flattenedMatches[indexOfMatch + 1];
+      return nextNMatches;
     },
     [sections]
   );
 
+  const addOrDeleteMatchesInSyGrid = useCallback(
+    (matches: number[], action: 'add' | 'delete'): Set<number> => {
+      const oldCacheData = queryClient.getQueryData<SchmoozedYouCacheData>(
+        QueryKeyGenerator.SchmoozedYouCache()
+      );
+      if (!oldCacheData) return new Set();
+      const updatedSet =
+        action === 'add'
+          ? new Set([...oldCacheData.currentSyGrid, ...matches])
+          : new Set(
+              [...oldCacheData.currentSyGrid].filter(
+                (id) => !matches.includes(id)
+              )
+            );
+      queryClient.setQueryData<SchmoozedYouCacheData>(
+        QueryKeyGenerator.SchmoozedYouCache(),
+        (prev) => {
+          if (!prev) return prev;
+          return {
+            ...prev,
+            currentSyGrid: updatedSet,
+          };
+        }
+      );
+      return updatedSet!;
+    },
+    [queryClient]
+  );
+
+  const calculateNextMatch = useCallback(
+    (initialIndex: number, itemId: number): MatchProfile | null => {
+      if (!syCacheData?.currentSyGrid || !data?.bucketedSyMatches) {
+        return null;
+      }
+
+      let syGridSet = new Set(syCacheData.currentSyGrid);
+
+      // Recalculate next matches only if the set size is smaller than 3
+      if (syGridSet.size <= 3) {
+        const indexToStart =
+          dataToRender.length > initialIndex + 1 ? initialIndex : 0;
+        const nextMatches = calculateNextNMatches(indexToStart);
+        if (nextMatches.length > 0) {
+          syGridSet = addOrDeleteMatchesInSyGrid(nextMatches, 'add');
+        }
+      }
+
+      // Remove the current item from the set
+      syGridSet = addOrDeleteMatchesInSyGrid([itemId], 'delete');
+
+      // Get the next item from the set
+      const nextItem = syGridSet.values().next().value;
+
+      // If there's no next item, return null
+      if (!nextItem) {
+        return null;
+      }
+
+      const allMatches = data.bucketedSyMatches.flatMap((item) => item.matches);
+      const matchItem = allMatches.find(
+        (item) => item.otherUserProfile.userId === nextItem
+      );
+      return matchItem ?? null;
+    },
+    [
+      syCacheData?.currentSyGrid,
+      data?.bucketedSyMatches,
+      addOrDeleteMatchesInSyGrid,
+      dataToRender.length,
+      calculateNextNMatches,
+    ]
+  );
+
   return {
     sections,
-    totalMatchesCount,
+    totalMatchesCount: totalMatchesCount + recentMatches.length,
     matchList,
     dataToRender,
     showVerificationFilter,
     calculateNextMatch,
+    calculateNextNMatches,
   };
 };
 

@@ -55,7 +55,7 @@ import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import styles from './styles';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { MatchSuccessModal } from '../Home/screens/SchmoozedYouFlow/screens/ReactToMatch/components';
+import { MatchSuccessModal } from '../ReactToMatch/components';
 
 const BACKGROUND = [colors.background.tidalGreen, colors.background.tidalGreen];
 
