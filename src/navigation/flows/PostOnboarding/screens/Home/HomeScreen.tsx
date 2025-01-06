@@ -349,7 +349,7 @@ const HomeScreen = ({ navigation }: Props) => {
         }
       );
     } else if (
-      interventionData?.verificationNudgePostMatchRec.showIntervention
+      interventionData?.verificationNudgePostMatchRec?.showIntervention
     ) {
       verifiedRef.current?.present();
       setVerifiedModalData({
