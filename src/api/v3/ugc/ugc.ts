@@ -85,9 +85,9 @@ export const deleteUgcMemes = async ({
   ugc_meme_ids,
 }: ApiTypes.DeleteMemePayload) => {
   const data = await fetcher<ApiTypes.CommonSuccessResponse>(
-    `${PATH_PREFIX}/user/me/memes`,
+    `${PATH_PREFIX}/user/me/memes/delete/bulk`,
     {
-      method: 'DELETE',
+      method: 'POST',
       body: JSON.stringify({ ugc_meme_ids }),
       headers: getHeaders({ authToken }),
     }
