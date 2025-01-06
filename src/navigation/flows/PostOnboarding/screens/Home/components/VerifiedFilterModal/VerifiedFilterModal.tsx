@@ -1,0 +1,42 @@
+import { View } from 'react-native';
+import FastImage from 'react-native-fast-image';
+import styles from './styles';
+import { BaseButton, HighlightedText } from '@components';
+import { useNavigation } from '@react-navigation/native';
+import { SchmoozedYouMatchesScreenNavigationProp } from '../../types';
+import { Props } from './types';
+import { colors } from '@foundation';
+
+const VerificationModal = ({ onClose, name, photoUrl }: Props) => {
+  const navigation = useNavigation<SchmoozedYouMatchesScreenNavigationProp>();
+
+  const onPressVerify = () => {
+    onClose();
+    navigation.navigate('UserProfile', {
+      screen: 'UserProfileEdit',
+      params: { scrollToSection: 'verify' },
+    });
+  };
+  return (
+    <View style={styles.wrapper}>
+      <View>
+        <FastImage source={{ uri: photoUrl }} style={styles.image} />
+        <FastImage
+          source={require('@images/profile-verification-screen/verified-icon.webp')}
+          style={styles.offlineIcon}
+        />
+      </View>
+      <View style={styles.textWrapper}>
+        <HighlightedText
+          color={colors.primary.yaleBlue}
+          coloredWords={[name, 'Verify', 'your', 'profile']}
+          style={styles.text}
+          text={`${name} only sees likes from verified users first. Verify your profile to make sure you're in the spotlight!`}
+        />
+      </View>
+      <BaseButton label="Verify now" onPress={onPressVerify} />
+    </View>
+  );
+};
+
+export default VerificationModal;

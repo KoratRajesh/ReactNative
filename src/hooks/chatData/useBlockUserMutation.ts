@@ -15,7 +15,9 @@ type BlockUserApi = typeof blockAndReportUser;
 type ApiParams = Parameters<BlockUserApi>[0];
 type ApiReturnType = ReturnType<BlockUserApi>;
 
-type MutationArgs = Omit<ApiParams, 'abortSignal' | 'authToken'>;
+type MutationArgs = Omit<ApiParams, 'abortSignal' | 'authToken'> & {
+  isVerified?: boolean;
+};
 
 type Options = Omit<
   UseMutationOptions<
@@ -60,9 +62,12 @@ const useBlockUserMutation = ({
       return retryDelayCondition(failureCount, error);
     },
     onMutate: async (variables) => {
-      if (variables.reportedFromFlow === 'match') {
+      if (
+        variables.reportedFromFlow === 'match' ||
+        variables.reportedFromFlow === 'scm_you_match'
+      ) {
         updatePendingMatches(variables.userId);
-        updateSchmoozedYouData(variables.userId);
+        updateSchmoozedYouData(variables.userId, variables.isVerified ?? false);
       }
       if (
         variables.chatroomId &&

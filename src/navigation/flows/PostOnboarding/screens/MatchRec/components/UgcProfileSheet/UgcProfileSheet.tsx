@@ -53,7 +53,7 @@ const UgcProfileSheet: React.FC<BottomSheetBackgroundProps & Props> = ({
             ]}
           />
           <FastImage
-            source={{ uri: ugcData.badgeUrl }}
+            source={{ uri: ugcData?.badgeUrl ?? '' }}
             style={{
               alignSelf: 'center',
               width: 102,
@@ -108,7 +108,7 @@ const UgcProfileSheet: React.FC<BottomSheetBackgroundProps & Props> = ({
         <>
           <View style={styles.metricCard}>
             <StyledText style={{ color: colors.common.white }} variant="h4">
-              {ugcData.totalMemes}
+              {ugcData?.totalMemes ?? 0}
             </StyledText>
             <StyledText style={{ color: colors.common.white }} variant="c1-m">
               Memes
@@ -116,7 +116,7 @@ const UgcProfileSheet: React.FC<BottomSheetBackgroundProps & Props> = ({
           </View>
           <View style={styles.metricCard}>
             <StyledText style={{ color: colors.common.white }} variant="h4">
-              {ugcData.rightSwipes}
+              {ugcData?.rightSwipes ?? 0}
             </StyledText>
             <StyledText style={{ color: colors.common.white }} variant="c1-m">
               Right Swipes

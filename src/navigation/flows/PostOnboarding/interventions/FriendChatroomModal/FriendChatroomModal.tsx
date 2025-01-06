@@ -197,6 +197,7 @@ const FriendChatroomModal = ({
             }
             onPress={() => {
               onDismiss();
+              if (!data.otherMeta?.chatroomId) return;
               if (!isMultiple) {
                 navigation.navigate('ChatMessages', {
                   screen: 'NonCSChatMessagesList',

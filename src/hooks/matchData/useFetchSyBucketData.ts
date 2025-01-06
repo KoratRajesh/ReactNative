@@ -2,17 +2,28 @@ import { getSchmoozedYouBucketedMatches } from '@api';
 import { useAuth, useSignInStatus } from '../auth';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
-import { SchmoozedYouMatchesV2QueryData } from './useSchmoozedYouMatchesV2';
+import useSchmoozedYouMatchesV2, {
+  SchmoozedYouMatchesV2QueryData,
+} from './useSchmoozedYouMatchesV2';
+import { SYFiltersData } from './useFetchSYFilters';
+import useUpdateSYFilters from './useUpdateSYFilters';
+import { useCallback } from 'react';
+import { SchmoozedYouCacheData } from './useSchmoozedYouCache';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 const useFetchSyBucketData = () => {
   const { isSignedIn } = useSignInStatus();
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
 
+  const { refetch: refetchMatches } = useSchmoozedYouMatchesV2();
+  const { mutate: updateSYFilters } = useUpdateSYFilters();
+
   const checkForRefetch = async () => {
     const data = queryClient.getQueryData<SchmoozedYouMatchesV2QueryData>(
       QueryKeyGenerator.SchmoozedYouBucketedMatches()
     );
+
     if (!data) {
       return [];
     }
@@ -36,9 +47,14 @@ const useFetchSyBucketData = () => {
     if (!isSignedIn || !authToken) {
       throw new Error('User not authenticated!');
     }
+    const onlyVerifiedProfiles = queryClient.getQueryData<SYFiltersData>(
+      QueryKeyGenerator.SyFilters()
+    )?.onlyVerifiedProfiles;
+
     const { data } = await getSchmoozedYouBucketedMatches({
       authToken: authToken,
       refresh_buckets: refresh_buckets,
+      onlyVerifiedProfiles: onlyVerifiedProfiles ?? false,
     });
     queryClient.setQueryData<SchmoozedYouMatchesV2QueryData>(
       QueryKeyGenerator.SchmoozedYouBucketedMatches(),
@@ -72,7 +88,48 @@ const useFetchSyBucketData = () => {
     );
   };
 
-  return { checkForRefetch };
+  const toggleVerificationFilter = useCallback(() => {
+    queryClient.setQueryData<SYFiltersData>(
+      QueryKeyGenerator.SyFilters(),
+      (prev) => {
+        if (!prev) return prev;
+        const newData = {
+          ...prev,
+          onlyVerifiedProfiles: !prev.onlyVerifiedProfiles,
+        };
+        updateSYFilters({
+          payload: {
+            only_verified_profiles: newData.onlyVerifiedProfiles,
+          },
+        });
+        primitiveStorage.set(
+          MetaInfoStorageKeys.SYVerificationCheck,
+          newData.onlyVerifiedProfiles
+        );
+
+        return newData;
+      }
+    );
+
+    // remove recent matches from cache because the grid should purely rely on the data sent from the server
+    queryClient.setQueryData<SchmoozedYouCacheData>(
+      QueryKeyGenerator.SchmoozedYouCache(),
+      (prev) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          recentMatches: [],
+        };
+      }
+    );
+
+    // refetch the matches
+    setTimeout(() => {
+      refetchMatches();
+    }, 400);
+  }, [queryClient, refetchMatches, updateSYFilters]);
+
+  return { checkForRefetch, toggleVerificationFilter };
 };
 
 export default useFetchSyBucketData;
