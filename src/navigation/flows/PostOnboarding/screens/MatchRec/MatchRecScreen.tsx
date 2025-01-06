@@ -152,8 +152,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       });
 
       // check for verification nudges
-      // if logged in user is not verified but the other user is, show verification nudge
-      if (shouldNudgeToVerify) {
+      if (!shouldNudgeToVerify) {
         queryClient.setQueryData(
           QueryKeyGenerator.Intervention(),
           (data: InterventionQueryData) => {
