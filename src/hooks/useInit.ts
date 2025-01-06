@@ -26,6 +26,8 @@ import {
   useAppOpenAttributionMutation,
   useWelcomeApiMutation,
   useWelcomeApiQuery,
+  useAppsflyerAppOpenAttributionMutation,
+  useAppsflyerInstallAttributionMutation,
 } from './metaData';
 
 import { type InterventionQueryData } from './useInterventionData';
@@ -62,6 +64,11 @@ const useInit = () => {
   const { mutate: adjustAppOpenMutate } = useAdjustAppOpenAttributionMutation(
     {}
   );
+  const { mutate: appsflyerAppOpenMutate } =
+    useAppsflyerAppOpenAttributionMutation({});
+  const { mutate: appsflyerInstallMutate } =
+    useAppsflyerInstallAttributionMutation({});
+
   AnalyticsManager.initialize();
   useWelcomeApiQuery();
   Adjust.getAttribution((a) => {
@@ -300,7 +307,7 @@ const useInit = () => {
     appsFlyer.setAppInviteOneLinkID(APPSFLYER_KEYS.oneLinkId);
     appsFlyer.onAppOpenAttribution(async (data) => {
       appsFlyer.getAppsFlyerUID(async (e, uid) => {
-        appOpenMutate({
+        appsflyerAppOpenMutate({
           trackingData: data.data as Record<string, unknown>,
           deviceKey: (await getDeviceKey()).deviceKey,
           platformName: Platform.OS,
@@ -312,7 +319,7 @@ const useInit = () => {
       if (data.status === 'success' && !sentAttributionData.current) {
         appsFlyer.getAppsFlyerUID(async (e, uid) => {
           console.log(e);
-          mutate({
+          appsflyerInstallMutate({
             trackingData: data.data as Record<string, unknown>,
             deviceKey: (await getDeviceKey()).deviceKey,
             appsflyerId: uid,
@@ -344,7 +351,7 @@ const useInit = () => {
     };
 
     return unsubscribeEverything;
-  }, [appOpenMutate, mutate]);
+  }, [appOpenMutate, appsflyerAppOpenMutate, appsflyerInstallMutate, mutate]);
 
   useEffect(() => {
     const updateQueryData = async () => {

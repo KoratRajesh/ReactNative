@@ -10,3 +10,5 @@ export { default as useWelcomeApiMutation } from './useWelcomeApiMutation';
 export { default as useAppOpenAttributionMutation } from './useAppOpenAttributionMutation';
 export { default as useAdjustInstallAttributionMutation } from './useAdjustInstallAttributionMutation';
 export { default as useAdjustAppOpenAttributionMutation } from './useAdjustAppOpenAttributionMutation';
+export { default as useAppsflyerAppOpenAttributionMutation } from './useAppsflyerAppOpenAttributionMutation';
+export { default as useAppsflyerInstallAttributionMutation } from './useAppsflyerInstallAttributionMutation';
