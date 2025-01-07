@@ -39,6 +39,14 @@
     <package android:name="com.urbanclap.urbanclap"/>
     <package android:name="com.dream11.fantasy.cricket.football.kabaddi"/>
     <package android:name="com.spotify.music"/>
+    <package android:name="com.eterno.shortvideos"/>
+    <package android:name="in.mohalla.sharechat"/>
+    <package android:name="in.mohalla.video"/>
+    <package android:name="in.amazon.mShop.android.shopping"/>
+    <package android:name="com.badoo.mobile"/>
+    <package android:name="com.myntra.android"/>
+    <package android:name="com.flipkart.android"/>
+    <package android:name="com.meesho.supply"/>
     <intent>
       <action android:name="android.intent.action.VIEW"/>
       <category android:name="android.intent.category.BROWSABLE"/>
