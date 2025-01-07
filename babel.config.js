@@ -27,7 +27,7 @@ module.exports = function (api) {
           },
         },
       ],
-
+      '@babel/plugin-transform-class-static-block',
       /**
        * @note Reanimated plugin has to be the last item in the array.
        * @refer https://docs.swmansion.com/react-native-reanimated/docs/next/fundamentals/installation#babel-plugin
