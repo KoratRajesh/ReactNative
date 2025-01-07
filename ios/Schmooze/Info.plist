@@ -27,7 +27,7 @@
 	<key>CFBundlePackageType</key>
 	<string>$(PRODUCT_BUNDLE_PACKAGE_TYPE)</string>
 	<key>CFBundleShortVersionString</key>
-	<string>4.5.2</string>
+	<string>4.5.1</string>
 	<key>CFBundleSignature</key>
 	<string>????</string>
 	<key>CFBundleURLTypes</key>
@@ -93,6 +93,14 @@
 		<string>urbanclap</string>
 		<string>dream11</string>
 		<string>spotify</string>
+		<string>amzn-com.meesho.Meesho</string>
+		<string>flipkart</string>
+		<string>josh</string>
+		<string>myntra</string>
+		<string>sharechat</string>
+		<string>com.amazon.mobile.shopping</string>
+		<string>bds</string>
+		<string>fb643944182870605</string>
 	</array>
 	<key>NSAdvertisingAttributionReportEndpoint</key>
 	<string>https://appsflyer-skadnetwork.com/</string>
