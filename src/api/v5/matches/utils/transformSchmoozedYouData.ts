@@ -7,6 +7,7 @@ const transformSchmoozedYouData = (
   return {
     success: rawData.success,
     data: {
+      totalVerifiedProfiles: rawData.data.total_verified_profiles ?? 0,
       bucketedSyMatches: rawData.data.bucketed_sy_matches.map((bucket) => {
         return {
           id: bucket.id,

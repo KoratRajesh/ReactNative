@@ -62,4 +62,5 @@ export enum MetaInfoStorageKeys {
   OpenEditProfileFirstTime = 'meta.openEditProfileFirstTime',
   MemeSwipeEditProfileInfo = 'meta.memeSwipeEditProfileInfo',
   MatchRecPromtNudge = 'meta.matchRecPromtNudge',
+  SYVerificationCheck = 'meta.syVerificationCheck',
 }

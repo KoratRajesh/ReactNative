@@ -6,10 +6,12 @@ import {
   AIBotFlow,
   ChatListScreen,
   MemeSwipeScreen,
-  SchmoozedYouFlow,
+  SchmoozedYouMatchesScreen,
 } from './screens';
 import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 import {
+  BottomModal,
+  BottomModalRef,
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
@@ -45,7 +47,7 @@ import {
   useSchmoozedYouCache,
   useUserDetailsQuery,
 } from '@hooks';
-import { TabBar, TabBarProps } from './components';
+import { TabBar, TabBarProps, VerifiedFilterModal } from './components';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { InitData } from '@types';
@@ -101,6 +103,7 @@ const HomeScreen = ({ navigation }: Props) => {
   const secureEmailSheetRef = useRef<BottomSheetRef>(null);
   const successSheetRef = useRef<BottomSheetRef>(null);
   const mailPromptSheetRef = useRef<BottomSheetRef>(null);
+  const verifiedRef = useRef<BottomModalRef>(null);
 
   const [reason, setReason] = useState('');
   const [successEmailText, setSuccessEmailText] = useState({
@@ -110,6 +113,10 @@ const HomeScreen = ({ navigation }: Props) => {
   const [mailPromptData, setMailPromptData] = useState({
     icon: '',
     label: '',
+  });
+  const [verifiedModalData, setVerifiedModalData] = useState({
+    name: '',
+    photoUrl: '',
   });
 
   const [showChatIntervention, setShowChatIntervention] = useState(false);
@@ -355,6 +362,26 @@ const HomeScreen = ({ navigation }: Props) => {
           };
         }
       );
+    } else if (
+      interventionData?.verificationNudgePostMatchRec?.showIntervention
+    ) {
+      verifiedRef.current?.present();
+      setVerifiedModalData({
+        name: interventionData?.verificationNudgePostMatchRec.name ?? '',
+        photoUrl:
+          interventionData?.verificationNudgePostMatchRec.photoUrl ?? '',
+      });
+      client.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            verificationNudgePostMatchRec: {
+              showIntervention: false,
+            },
+          };
+        }
+      );
     }
   }, [
     hasSignedUpViaEmail,
@@ -407,7 +434,7 @@ const HomeScreen = ({ navigation }: Props) => {
                 name="MemeSwipe"
               />
               <HomeScreenTabs.Screen
-                component={SchmoozedYouFlow}
+                component={SchmoozedYouMatchesScreen}
                 name="SchmoozedYou"
               />
 
@@ -441,7 +468,7 @@ const HomeScreen = ({ navigation }: Props) => {
                 name="MemeSwipe"
               />
               <HomeScreenTabs.Screen
-                component={SchmoozedYouFlow}
+                component={SchmoozedYouMatchesScreen}
                 name="SchmoozedYou"
               />
 
@@ -637,6 +664,13 @@ const HomeScreen = ({ navigation }: Props) => {
           }}
         />
       </Modal>
+      <BottomModal ref={verifiedRef}>
+        <VerifiedFilterModal
+          name={verifiedModalData.name}
+          photoUrl={verifiedModalData.photoUrl}
+          onClose={() => verifiedRef.current?.dismiss()}
+        />
+      </BottomModal>
     </>
   );
 };

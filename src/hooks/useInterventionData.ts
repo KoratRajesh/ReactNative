@@ -19,6 +19,11 @@ export type QueryData = {
   showPauseModeIntervention: boolean;
   showEmailSecurityIntervention: boolean;
   showEmailNotificationPrompt: boolean;
+  verificationNudgePostMatchRec: {
+    showIntervention: boolean;
+    name: string;
+    photoUrl: string;
+  };
 };
 interface Options<TData>
   extends Omit<
