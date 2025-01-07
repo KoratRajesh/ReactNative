@@ -9,7 +9,7 @@ import { useFetchInitData } from '@hooks';
 import { colors } from '@foundation';
 
 import { FlatList } from 'react-native-gesture-handler';
-import Pagination from '@navigation/flows/PostOnboarding/screens/Home/screens/SchmoozedYouFlow/screens/SchmoozedYouMatches/components/TipsCard/components/TipsCarousel/Pagination';
+import Pagination from '@navigation/flows/PostOnboarding/screens/Home/screens/SchmoozedYouMatches/components/TipsCard/components/TipsCarousel/Pagination';
 
 const PhotoAssistantModal = ({ onPress }: Props) => {
   const [activeIndex, setActiveIndex] = useState(0);

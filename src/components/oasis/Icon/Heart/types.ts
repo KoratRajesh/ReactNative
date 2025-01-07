@@ -10,6 +10,7 @@ export interface Props extends BaseProps {
 export interface PathProps {
   color?: ColorValue;
   fillColor: ColorValue;
+  strokeWidth?: number;
 }
 
 export type AnimatedPathProps = Omit<PathProps, 'color'>;

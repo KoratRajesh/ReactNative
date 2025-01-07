@@ -5,6 +5,11 @@ const transformData = (data: ReactToMatchData) => {
   const transformedData: ReactToMatchAPIRawPayload = {
     status: data.status === 'snooze' ? false : true,
     match_reaction: data.matchReaction,
+    nudge_to_verify_meta: data.nudge_to_verify_meta
+      ? {
+          is_nudged: data.nudge_to_verify_meta?.is_nudged,
+        }
+      : undefined,
     popular_profile_nudge_meta: data.popularProfileNudgeMeta
       ? {
           nudge_prompted: data.popularProfileNudgeMeta.nudgePrompted,

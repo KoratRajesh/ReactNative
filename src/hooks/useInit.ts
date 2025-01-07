@@ -316,7 +316,7 @@ const useInit = () => {
     const appStateSubscription = AppState.addEventListener(
       'change',
       async (status) => {
-        if (Platform.OS == 'web') return;
+        if (Platform.OS === 'web') return;
         const yayPressed = primitiveStorage.getBoolean(
           MetaInfoStorageKeys.YayPressedRecently
         );
