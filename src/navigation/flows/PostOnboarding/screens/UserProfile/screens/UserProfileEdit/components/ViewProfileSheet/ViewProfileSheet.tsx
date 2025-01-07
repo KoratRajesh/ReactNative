@@ -1,4 +1,11 @@
-import { OutlinedText, ScreenFrame, Show } from '@components';
+import {
+  IconButton,
+  PlusIcon,
+  ScreenFrame,
+  Show,
+  StyledText,
+  TipsIcon,
+} from '@components';
 import styles from './styles';
 import {
   BasicUserDetails,
@@ -16,19 +23,26 @@ import {
   PromptAnswerField,
   MoreSectionsField,
   UgcMemesField,
+  EmptyAboutMe,
 } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields';
 import { Artist, ProfileUgcMeme, WatchlistItem } from '@types';
-import { View } from 'react-native';
-import { dimensions } from '@foundation';
+import { Pressable, View } from 'react-native';
+import { colors, dimensions, gradients } from '@foundation';
 import { useMemo } from 'react';
+import FastImage from 'react-native-fast-image';
+import { Props } from './types';
+import EmptyPromtField from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields/EmptyPromt';
 
 type WatchList = Pick<WatchlistItem, 'externalId' | 'name' | 'thumbnailUrl'>[];
 
-const getHasData = (field?: string | Array<unknown>) => {
-  return !!field && field.length > 0;
-};
-
-const ViewProfileSheet = () => {
+const ViewProfileSheet = ({
+  onAddBingeList,
+  onAddMusicList,
+  onAddPhoto,
+  onTapAddHometown,
+  onAddPromt,
+  onAddAboutMe,
+}: Props) => {
   const { data: memes } = useFetchMemesQuery({ publishSection: 1 });
   const { data } = useUserDetailsQuery();
   const ugcMemes = useMemo(() => {
@@ -57,29 +71,38 @@ const ViewProfileSheet = () => {
   };
   const hasValueNotUndefined = (
     obj: Record<string, string | undefined>
-  ): boolean => Object.values(obj).some((value) => value != null);
+  ): boolean => {
+    return Object.values(obj).some(
+      (value) =>
+        value !== undefined && value !== null && value.trim().length > 0
+    );
+  };
   const userMedia = data.userMedia || [];
 
   const hasMoreSections = hasValueNotUndefined(moreSections);
   return (
-    <ScreenFrame screenName="View Self Profile">
-      <OutlinedText
-        style={{ alignSelf: 'center', paddingBottom: 16 }}
-        variant="h2-pro"
-      >
-        View Profile
-      </OutlinedText>
+    <ScreenFrame colors={gradients.tidalGreen} screenName="View Self Profile">
       <BottomSheetScrollView
         contentContainerStyle={styles.wrapper}
         showsVerticalScrollIndicator={false}
       >
+        <View style={styles.headerInfoWrap}>
+          <FastImage
+            source={require('@images/Onboarding/show-icon.webp')}
+            style={styles.eyeIconWrap}
+          />
+          <StyledText style={styles.infoText} variant="b2-m">
+            Looks empty! That’s how your matches will see it. Complete your
+            profile to stand out
+          </StyledText>
+        </View>
         <PaddedWrapper>
           <ProfilePicTile
             compliment={null}
             isSuperLiked={false}
             name={data.firstName ?? ''}
             showUGCBadge={false}
-            variant={'blue'}
+            variant={'green'}
             mediaDetails={{
               blurHash: '',
               url: data.userMedia.length > 0 ? data.userMedia[0].photoUrl : '',
@@ -104,15 +127,29 @@ const ViewProfileSheet = () => {
           }
         >
           <PaddedWrapper>
-            <ProfessionField profession={profession} variant={'blue'} />
+            <ProfessionField profession={profession} variant={'green'} />
           </PaddedWrapper>
         </Show>
-        <Show when={data.userMedia.length > 1}>
+        <Show
+          when={data.userMedia.length > 1}
+          fallback={
+            <PaddedWrapper>
+              <View style={styles.photoDumpView}>
+                <StyledText style={styles.photoDumpText} variant="h4">
+                  My photo dump
+                </StyledText>
+                <Pressable onPress={onAddPhoto}>
+                  <PhotoDumpEmptyCard />
+                </Pressable>
+              </View>
+            </PaddedWrapper>
+          }
+        >
           <PaddedWrapper>
             <PhotoDumpField
               otherUserId={data.userId}
               ownerName={data.firstName}
-              variant={'blue'}
+              variant={'green'}
               data={userMedia
                 .map((item) => ({
                   ...item,
@@ -122,23 +159,32 @@ const ViewProfileSheet = () => {
             />
           </PaddedWrapper>
         </Show>
-        <Show when={hasMoreSections}>
+        <Show
+          when={hasMoreSections}
+          fallback={
+            <PaddedWrapper>
+              <EmptyAboutMe variant={'green'} onAddAboutMe={onAddAboutMe} />
+            </PaddedWrapper>
+          }
+        >
           <PaddedWrapper>
-            <MoreSectionsField moreSections={moreSections} variant={'blue'} />
+            <MoreSectionsField moreSections={moreSections} variant={'green'} />
           </PaddedWrapper>
         </Show>
-
         {data.bioPromptResponses.length > 0 ? (
           <PaddedWrapper>
             <PromptAnswerField
               answer={data.bioPromptResponses[0].response}
               index={0}
               prompt={data.bioPromptResponses[0].prompt}
-              variant={'blue'}
+              variant={'green'}
             />
           </PaddedWrapper>
-        ) : null}
-
+        ) : (
+          <PaddedWrapper>
+            <EmptyPromtField variant={'green'} onAddPromt={onAddPromt} />
+          </PaddedWrapper>
+        )}
         <Show when={totalMemes > 0}>
           <PaddedWrapper>
             <UgcMemesField
@@ -147,37 +193,35 @@ const ViewProfileSheet = () => {
               otherUserId={data.userId}
               ownerName={data.firstName}
               totalCount={totalMemes}
-              variant={'blue'}
+              variant={'green'}
             />
           </PaddedWrapper>
         </Show>
-
-        <Show when={getHasData(data.watchlist)}>
-          <PaddedWrapper>
-            <BingeListField
-              data={data.watchlist as WatchList}
-              ownerName={data.firstName}
-              variant={'blue'}
-            />
-          </PaddedWrapper>
-        </Show>
-
-        <Show when={getHasData(data.artists)}>
-          <PaddedWrapper>
-            <MusicListField
-              data={data.artists as Artist[]}
-              ownerName={data.firstName}
-              variant={'blue'}
-            />
-          </PaddedWrapper>
-        </Show>
+        <PaddedWrapper>
+          <BingeListField
+            data={data.watchlist as WatchList}
+            ownerName={data.firstName}
+            showEmptyState={data.watchlist?.length === 0}
+            variant={'green'}
+            onAddItem={onAddBingeList}
+          />
+        </PaddedWrapper>
+        <PaddedWrapper>
+          <MusicListField
+            data={data.artists as Artist[]}
+            ownerName={data.firstName}
+            showEmptyState={data.artists?.length === 0}
+            variant={'green'}
+            onAddItem={onAddMusicList}
+          />
+        </PaddedWrapper>
         {data.bioPromptResponses.length > 1 ? (
           <PaddedWrapper>
             <PromptAnswerField
               answer={data.bioPromptResponses[1].response}
               index={0}
               prompt={data.bioPromptResponses[1].prompt}
-              variant={'blue'}
+              variant={'green'}
             />
           </PaddedWrapper>
         ) : null}
@@ -185,7 +229,9 @@ const ViewProfileSheet = () => {
           <LocationField
             hometown={data.hometown}
             location={`${data.city}, ${data.state}` as string}
-            variant={'blue'}
+            showEmptyHometown={(data.hometown?.length ?? 0) < 1}
+            variant={'green'}
+            onAddHometown={onTapAddHometown}
           />
         </PaddedWrapper>
       </BottomSheetScrollView>
@@ -195,6 +241,35 @@ const ViewProfileSheet = () => {
 
 export default ViewProfileSheet;
 
+const PhotoDumpEmptyCard = () => {
+  return (
+    <View style={styles.photoDumpEmptyCard}>
+      <View style={styles.photoPlaceholderWrap}>
+        <IconButton icon={<PlusIcon size={dimensions[4]} />} size="lg" />
+        <View style={styles.photoHint}>
+          <TipsIcon
+            color={colors.typography.onyx}
+            size={16}
+            gradientColors={[
+              colors.greenShades.matchRecCard,
+              colors.greenShades.matchRecCard,
+            ]}
+          />
+          <StyledText style={styles.photoEmptyPlaceholder} variant="b2-m">
+            Your favorite outfit
+          </StyledText>
+        </View>
+      </View>
+    </View>
+  );
+};
+
 const PaddedWrapper = ({ children }: { children: JSX.Element }) => {
-  return <View style={{ paddingHorizontal: dimensions[5] }}>{children}</View>;
+  return (
+    <View
+      style={{ paddingHorizontal: dimensions[5], paddingBottom: dimensions[9] }}
+    >
+      {children}
+    </View>
+  );
 };

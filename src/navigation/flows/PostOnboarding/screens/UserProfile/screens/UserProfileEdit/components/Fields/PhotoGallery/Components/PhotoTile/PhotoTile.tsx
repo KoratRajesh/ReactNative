@@ -175,7 +175,7 @@ const PhotoTile = ({
   }, [finalSetOfImages, isLoading, positions]);
 
   return (
-    <View style={{ marginLeft: 7 }}>
+    <View style={{ marginLeft: 10 }}>
       <SortableList
         isEditingEnabled={!isLoading}
         positions={positions}

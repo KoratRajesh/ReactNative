@@ -1,17 +1,14 @@
 import {
   BaseButton,
-  BottomModal,
-  BottomModalRef,
   BottomSheet,
   BottomSheetRef,
   StyledText,
 } from '@components';
-import { Keyboard, Pressable, View } from 'react-native';
+import { Keyboard, View } from 'react-native';
 import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
-
 import { BasicDetailsTile } from '../../BasicDetailsTile';
-import type { BottomSheetContentProps } from './types';
+import type { BottomSheetContentProps, Props } from './types';
 import type { FieldRef } from '../types';
 import TextArea from '../../TextArea';
 import { colors } from '@foundation';
@@ -19,13 +16,11 @@ import styles from './styles';
 import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import Toast from 'react-native-toast-message';
 
-const WorkField = forwardRef<FieldRef>((props, ref) => {
+const WorkField = forwardRef<FieldRef, Props>(({ onSave }, ref) => {
   const { data: workplace = '' } = useUserDetailsQuery({
     select: (userData) => userData.work ?? '',
     notifyOnChangeProps: ['data'],
   });
-
-  const hasData = workplace.length > 0;
 
   const { mutateAsync, isLoading } = useUserDetailsMutation({
     onError: () => {
@@ -34,6 +29,9 @@ const WorkField = forwardRef<FieldRef>((props, ref) => {
         type: 'warningToast',
       });
     },
+    onSuccess: () => {
+      if (workplace.length) onSave();
+    },
   });
   const updateWork = async (newWorkplace: string) => {
     await mutateAsync({ work: newWorkplace });
@@ -41,29 +39,9 @@ const WorkField = forwardRef<FieldRef>((props, ref) => {
     onClose();
   };
 
-  const menuSheetRef = useRef<BottomModalRef>(null);
-  const openMenuSheet = () => {
-    menuSheetRef.current?.present();
-  };
-
-  const closeMenuAndDeleteWork = async () => {
-    await mutateAsync({ work: '' });
-
-    menuSheetRef.current?.dismiss();
-  };
-
   const bottomSheetRef = useRef<BottomSheetRef>(null);
-  const closeMenuAndOpenBottomSheet = () => {
-    menuSheetRef.current?.dismiss();
-    bottomSheetRef.current?.present();
-  };
-
   const onclickEdit = () => {
-    if (hasData) {
-      openMenuSheet();
-    } else {
-      bottomSheetRef.current?.present();
-    }
+    bottomSheetRef.current?.present();
   };
 
   useImperativeHandle(ref, () => ({
@@ -88,27 +66,6 @@ const WorkField = forwardRef<FieldRef>((props, ref) => {
           onSave={updateWork}
         />
       </BottomSheet>
-
-      <BottomModal ref={menuSheetRef}>
-        <View style={styles.menu}>
-          <Pressable
-            style={styles.menuOption}
-            onPress={closeMenuAndOpenBottomSheet}
-          >
-            <StyledText style={styles.optionText} variant="b1-m">
-              Update your work
-            </StyledText>
-          </Pressable>
-
-          <View style={styles.divider} />
-
-          <Pressable style={styles.menuOption} onPress={closeMenuAndDeleteWork}>
-            <StyledText style={styles.deleteOptionText} variant="b1-m">
-              Remove this section
-            </StyledText>
-          </Pressable>
-        </View>
-      </BottomModal>
     </View>
   );
 });
@@ -125,10 +82,6 @@ const BottomSheetContent = ({
     onSave(workplace);
   };
 
-  /**
-   * Based on Bottom sheet keyboard handling guide for custom text inputs.
-   * @see {@link https://gorhom.github.io/react-native-bottom-sheet/keyboard-handling}
-   */
   const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
   const focusHandler = () => {
     shouldHandleKeyboardEvents.value = true;

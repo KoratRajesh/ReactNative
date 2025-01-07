@@ -18,7 +18,7 @@ import {
   ViewProfileSheet,
 } from './components';
 import { queryClient, useQueryClient } from '@providers';
-import { colors, dimensions, newColors } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFetchInitData, useUserDetailsQuery } from '@hooks';
 
@@ -253,6 +253,39 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
     console.log('focused');
   });
 
+  const performActionAfterDismiss = (action, delay = 750) => {
+    viewProfileRef.current?.dismiss();
+    setTimeout(action, delay);
+  };
+
+  const onAddPromt = () => {
+    performActionAfterDismiss(() => editCardRef.current?.onAddPromt());
+  };
+
+  const onTapAddHometown = () => {
+    performActionAfterDismiss(() => editCardRef.current?.onAddHometown());
+  };
+
+  const openAddPhoto = () => {
+    performActionAfterDismiss(() => editCardRef.current?.onAddPhotos('normal'));
+  };
+
+  const onAddBingeList = () => {
+    performActionAfterDismiss(() =>
+      navigation.navigate('EditWatchlistPreferences')
+    );
+  };
+
+  const onAddMusicList = () => {
+    performActionAfterDismiss(() =>
+      navigation.navigate('EditArtistPreferences')
+    );
+  };
+
+  const onAddAboutMe = () => {
+    performActionAfterDismiss(() => editCardRef.current?.onAddAboutMe());
+  };
+
   // TODO: Move provider at the root entry point where all providers are defined.
   return (
     <BottomSheetProvider>
@@ -403,17 +436,22 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
         ref={viewProfileRef}
         snapPoints={['90%']}
         backgroundStyle={{
-          backgroundColor: newColors.background.backgroundArcticBlue,
+          backgroundColor: colors.background.tidalGreen,
         }}
         handleIndicatorStyle={{
-          backgroundColor: colors.common.white,
+          backgroundColor: colors.greenShades.matchRecCard,
           width: 60,
           height: 6,
-          marginTop: 6,
-          marginBottom: 12,
         }}
       >
-        <ViewProfileSheet />
+        <ViewProfileSheet
+          onAddAboutMe={onAddAboutMe}
+          onAddBingeList={onAddBingeList}
+          onAddMusicList={onAddMusicList}
+          onAddPhoto={openAddPhoto}
+          onAddPromt={onAddPromt}
+          onTapAddHometown={onTapAddHometown}
+        />
       </BottomSheet>
     </BottomSheetProvider>
   );

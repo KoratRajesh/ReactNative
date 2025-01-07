@@ -79,10 +79,11 @@ const styles = StyleSheet.create({
   },
   toolTipTextWrapper: {
     backgroundColor: colors.common.black,
-    borderRadius: 16,
+    borderRadius: borderRadii['full'],
     paddingHorizontal: 12,
     paddingVertical: 8,
   },
+  tooltipText: { color: colors.common.white },
   tooltipWrapper: { position: 'absolute', right: 0, top: -44 },
 });
 

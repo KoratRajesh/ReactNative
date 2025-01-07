@@ -1,11 +1,14 @@
 import { StyleSheet } from 'react-native';
 
-import { colors, dimensions, textVariants } from '@foundation';
+import { borderWidths, colors, dimensions } from '@foundation';
+
+const TILE_ASPECT_RATIO = 115 / 172;
 
 const styles = StyleSheet.create({
   carouselAddCardWrapper: {
-    paddingBottom: dimensions[3] + textVariants['b2-m'].lineHeight,
+    aspectRatio: TILE_ASPECT_RATIO,
     paddingTop: dimensions[2],
+    width: 115,
   },
   carouselContentCard: {
     flex: 1,
@@ -13,11 +16,17 @@ const styles = StyleSheet.create({
   },
   carouselContentCardName: { color: colors.typography.vampireBlack },
   carouselContentCardWrapper: {
-    gap: dimensions[3],
-    height: '100%',
+    aspectRatio: TILE_ASPECT_RATIO,
+    flex: 1,
+    padding: borderWidths.normal,
+    width: 115,
   },
   contentWrapper: { gap: dimensions[2] },
-  wrapper: { gap: dimensions[7] },
+  headerWrapper: { flexDirection: 'row', justifyContent: 'space-between' },
+  infoText: { color: colors.typography.vampireBlack },
+  itemsWrapper: { marginHorizontal: -dimensions[5] },
+  listContent: { gap: 15, paddingHorizontal: dimensions[5] },
+  titleText: { color: colors.typography.vampireBlack },
 });
 
 export default styles;

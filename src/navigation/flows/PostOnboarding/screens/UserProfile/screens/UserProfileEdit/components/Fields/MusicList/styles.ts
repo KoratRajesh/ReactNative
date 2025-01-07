@@ -1,30 +1,34 @@
 import { StyleSheet } from 'react-native';
 
-import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
+import { borderWidths, colors, dimensions, textVariants } from '@foundation';
+
+const TILE_ASPECT_RATIO = 115 / 137;
 
 const styles = StyleSheet.create({
-  addChip: {
-    borderColor: colors.common.transparent,
-    borderWidth: borderWidths['normal'],
+  carouselAddCardWrapper: {
+    aspectRatio: TILE_ASPECT_RATIO,
+    paddingBottom: dimensions[2] + textVariants['b2-m'].lineHeight,
+    paddingTop: dimensions[2],
+    width: 115,
   },
-  addChipText: { color: colors.primary.yaleBlue },
-  addIcon: { aspectRatio: 1, width: dimensions[5] },
-  chip: {
-    alignItems: 'center',
-    backgroundColor: colors.common.white,
-    borderRadius: borderRadii['xs'],
-    flexDirection: 'row',
+  carouselContentCard: {
+    flex: 1,
+    paddingTop: dimensions[2],
+  },
+  carouselContentCardName: { color: colors.typography.vampireBlack },
+  carouselContentCardWrapper: {
+    aspectRatio: TILE_ASPECT_RATIO,
+    flex: 1,
     gap: dimensions[2],
-    height: dimensions[12],
-    padding: dimensions[2],
+    padding: borderWidths.normal,
+    width: 115,
   },
-  chipsWrapper: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: dimensions[3],
-  },
-  contentWrapper: { gap: dimensions[4] },
-  wrapper: { gap: dimensions[7] },
+  contentWrapper: { gap: dimensions[2] },
+  headerWrapper: { flexDirection: 'row', justifyContent: 'space-between' },
+  infoText: { color: colors.typography.vampireBlack },
+  itemsWrapper: { marginHorizontal: -dimensions[5] },
+  listContent: { gap: 15, paddingHorizontal: dimensions[5] },
+  titleText: { color: colors.typography.vampireBlack },
 });
 
 export default styles;

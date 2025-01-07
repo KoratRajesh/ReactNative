@@ -12,3 +12,5 @@ export { default as ProfessionField } from './Profession';
 export { default as PromptAnswerField } from './PromptAnswer';
 
 export { default as UgcMemesField } from './UgcMemes';
+export { default as EmptyPromt } from './EmptyPromt';
+export { default as EmptyAboutMe } from './EmptyAboutMe';

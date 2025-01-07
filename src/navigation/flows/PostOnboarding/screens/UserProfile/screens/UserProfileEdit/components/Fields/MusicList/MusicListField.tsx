@@ -5,20 +5,10 @@ import {
   useImperativeHandle,
   useReducer,
 } from 'react';
-import { Pressable, View } from 'react-native';
+import { FlatList, Pressable, View } from 'react-native';
 import Constants from 'expo-constants';
 
-import {
-  CrossIcon,
-  Divider,
-  IconButton,
-  PlusIcon,
-  Show,
-  StyledText,
-  TileChip,
-} from '@components';
-
-import SectionHeader from '../../SectionHeader';
+import { Divider, Show, StyledText } from '@components';
 
 import { useQueryClient } from '@providers';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
@@ -30,17 +20,20 @@ import {
 } from '../../../utils';
 
 import styles from './styles';
-import { colors, dimensions } from '@foundation';
+import { colors } from '@foundation';
 
-import type { AddArtistChipProps, Props } from './types';
+import type { Props } from './types';
 import type { FieldRef } from '../types';
 import type { UnregisteredArtist, UserProfile } from '@types';
 
 import { QueryKeyGenerator } from '@utils';
 import Toast from 'react-native-toast-message';
+import CarouselImageCard from '../../CarouselImageCard';
+import CarouselAddCard from '../../CarouselAddCard';
 
 const ITEMS_MAX_COUNT: number =
   Constants.expoConfig?.extra?.userPlaylistMaxCount;
+const ITEM_NAME_CHAR_LIMIT = 25;
 
 const MusicListField = forwardRef<FieldRef, Props>(
   ({ navigateToEditArtistPreferences }, ref) => {
@@ -53,7 +46,7 @@ const MusicListField = forwardRef<FieldRef, Props>(
     );
 
     const hasData = musicItems.size > 0;
-    const sectionSubHeading = `Added ${musicItems.size} of ${ITEMS_MAX_COUNT} artists`;
+    const sectionSubHeading = `Added ${musicItems.size}/${ITEMS_MAX_COUNT}`;
 
     const { data: watchList } = useUserDetailsQuery({
       select: (userData) => userData.watchlist ?? [],
@@ -124,52 +117,81 @@ const MusicListField = forwardRef<FieldRef, Props>(
       navigateToEditArtistPreferences();
     };
     useImperativeHandle(ref, () => ({ onAddField: editPreferences }));
-    const renderedChips: ReactNode[] = [];
-    musicItems.forEach((item) => {
-      const removeItem = () => {
-        dispatch({
-          item,
-          action: 'REMOVE',
-          callback: updateOnServer,
-        });
-      };
 
-      renderedChips.push(
-        <TileChip
-          key={item.externalId}
-          background="blue"
-          imageUrl={item.thumbnailUrl}
-          label={item.name}
-          icon={
-            <Pressable
-              style={{ marginLeft: dimensions[2] }}
-              onPress={removeItem}
-            >
-              <CrossIcon color={colors.primary.yaleBlue} size={dimensions[4]} />
-            </Pressable>
-          }
-        />
+    const removeItem = (item: UnregisteredArtist) => {
+      dispatch({
+        item,
+        action: 'REMOVE',
+        callback: updateOnServer,
+      });
+    };
+
+    const renderedTiles: ReactNode[] = [];
+    musicItems.forEach((item) => {
+      const name =
+        item.name.length <= ITEM_NAME_CHAR_LIMIT
+          ? item.name
+          : `${item.name.substring(0, ITEM_NAME_CHAR_LIMIT)}...`;
+      renderedTiles.push(
+        <View key={item.externalId} style={styles.carouselContentCardWrapper}>
+          <View style={styles.carouselContentCard}>
+            <CarouselImageCard
+              resizeMode="cover"
+              url={item.thumbnailUrl}
+              onRemove={() => removeItem(item)}
+            />
+          </View>
+          <StyledText style={styles.carouselContentCardName} variant="b2-m">
+            {name}
+          </StyledText>
+        </View>
       );
     });
 
-    const renderedAddArtistChip =
-      musicItems.size < ITEMS_MAX_COUNT ? (
-        <AddArtistChip onPress={editPreferences} />
-      ) : null;
+    const emptyCardsCount = Math.max(0, ITEMS_MAX_COUNT - musicItems.size);
+    const emptyCards = Array.from({ length: emptyCardsCount }, (_, index) => (
+      <Pressable
+        key={`empty-card-${index}`}
+        style={styles.carouselAddCardWrapper}
+      >
+        <CarouselAddCard onPress={editPreferences} />
+      </Pressable>
+    ));
+    const renderedChildren: ReactNode[] = [...emptyCards, ...renderedTiles];
 
     return (
       <Show when={hasData}>
         <>
-          <View style={styles.wrapper}>
-            <View style={styles.contentWrapper}>
-              <SectionHeader
-                heading="My playlist"
-                subHeading={sectionSubHeading}
+          <View style={styles.contentWrapper}>
+            <View style={styles.headerWrapper}>
+              <StyledText style={styles.titleText} variant="h4">
+                My playlist
+              </StyledText>
+              <StyledText style={styles.infoText} variant="b2-m">
+                {sectionSubHeading}
+              </StyledText>
+            </View>
+            <View style={styles.itemsWrapper}>
+              <FlatList
+                horizontal
+                contentContainerStyle={styles.listContent}
+                decelerationRate="fast"
+                showsHorizontalScrollIndicator={false}
+                data={
+                  renderedChildren
+                    ? renderedChildren.map((_, index) => index)
+                    : []
+                }
+                renderItem={({ item: index }) => (
+                  <View
+                    style={
+                      index === ITEMS_MAX_COUNT - 1 ? { marginRight: 8 } : null
+                    }
+                  >
+                    {renderedChildren[index]}
+                  </View>
+                )}
               />
-              <View style={styles.chipsWrapper}>
-                {renderedChips}
-                {renderedAddArtistChip}
-              </View>
             </View>
           </View>
           <Show when={watchList ? watchList?.length <= 0 : true}>
@@ -180,19 +202,5 @@ const MusicListField = forwardRef<FieldRef, Props>(
     );
   }
 );
-
-const AddArtistChip = ({ onPress }: AddArtistChipProps) => {
-  return (
-    <Pressable style={[styles.chip, styles.addChip]} onPress={onPress}>
-      <IconButton
-        icon={<PlusIcon color={colors.common.white} size={dimensions[3]} />}
-        size="sm"
-      />
-      <StyledText style={styles.addChipText} variant="b2-m">
-        Add artist
-      </StyledText>
-    </Pressable>
-  );
-};
 
 export default MusicListField;

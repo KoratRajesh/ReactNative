@@ -21,7 +21,7 @@ import {
   WorkField,
 } from '../Fields';
 import { BottomModal, BottomModalRef, Show, StyledText } from '@components';
-import type { EditCardRef, Props } from './types';
+import { AboutMeFields, BasicDetailsFields, EditCardRef, Props } from './types';
 import { Modal, Pressable, View } from 'react-native';
 import { QueryKeyGenerator, getAge } from '@utils';
 import { colors, dimensions } from '@foundation';
@@ -85,7 +85,15 @@ const Card = forwardRef<EditCardRef, Props>(
     const hometownFieldRef = useRef<FieldRef>(null);
     const promptsFieldRef = useRef<FieldRef>(null);
     const languageFieldRef = useRef<FieldRef>(null);
+    const pronounsFieldRef = useRef<FieldRef>(null);
+    const workFieldRef = useRef<FieldRef>(null);
+    const schoolFieldRef = useRef<FieldRef>(null);
     const datingIntentionFieldRef = useRef<DatingIntentionFieldRef>(null);
+
+    const religionFieldRef = useRef<FieldRef>(null);
+    const heightFieldRef = useRef<FieldRef>(null);
+    const drinkingFieldRef = useRef<FieldRef>(null);
+    const smokingFieldRef = useRef<FieldRef>(null);
 
     const moreSectionViewRef = useRef<View>(null);
     const promptViewRef = useRef<View>(null);
@@ -316,17 +324,7 @@ const Card = forwardRef<EditCardRef, Props>(
           languageFieldRef.current?.onAddField();
           break;
         case 'More':
-          scrollViewRef.current?.scrollTo({
-            y: moreSectionsOffset.y,
-            animated: true,
-          });
-          setTimeout(() => {
-            setHighlightMoreSection(true);
-          }, 500);
-          setTimeout(() => {
-            setHighlightMoreSection(false);
-          }, 1500);
-
+          openMoreAboutMeFields();
           break;
         case 'Work/College':
           scrollViewRef.current?.scrollTo({
@@ -342,18 +340,136 @@ const Card = forwardRef<EditCardRef, Props>(
       }, 250);
     };
 
+    const saveField = useCallback(
+      (currentField?: BasicDetailsFields) => {
+        const checkAndAddField = () => {
+          switch (currentField) {
+            case undefined:
+              if (!user?.pronouns?.length) {
+                pronounsFieldRef?.current?.onAddField();
+              }
+              break;
+            case BasicDetailsFields.pronouns:
+              if (!user?.work?.length) {
+                workFieldRef?.current?.onAddField();
+              } else if (!user?.school?.length) {
+                schoolFieldRef?.current?.onAddField();
+              } else if (!user?.hometown?.length) {
+                hometownFieldRef?.current?.onAddField();
+              } else if (!user?.datingIntentions?.length) {
+                datingIntentionFieldRef?.current?.openSelectionSheet(
+                  DatingGoalsFlowType.normal
+                );
+              }
+              break;
+            case BasicDetailsFields.work:
+              if (!user?.school?.length) {
+                schoolFieldRef?.current?.onAddField();
+              } else if (!user?.hometown?.length) {
+                hometownFieldRef?.current?.onAddField();
+              } else if (!user?.datingIntentions?.length) {
+                datingIntentionFieldRef?.current?.openSelectionSheet(
+                  DatingGoalsFlowType.normal
+                );
+              }
+              break;
+            case BasicDetailsFields.school:
+              if (!user?.hometown?.length) {
+                hometownFieldRef?.current?.onAddField();
+              } else if (!user?.datingIntentions?.length) {
+                datingIntentionFieldRef?.current?.openSelectionSheet(
+                  DatingGoalsFlowType.normal
+                );
+              }
+              break;
+            case BasicDetailsFields.hometown:
+              if (!user?.datingIntentions?.length) {
+                datingIntentionFieldRef?.current?.openSelectionSheet(
+                  DatingGoalsFlowType.normal
+                );
+              }
+              break;
+            default:
+              break;
+          }
+        };
+
+        setTimeout(checkAndAddField, 700);
+      },
+      [
+        user?.pronouns,
+        user?.work,
+        user?.school,
+        user?.hometown,
+        user?.datingIntentions,
+      ]
+    );
+
+    const openMoreAboutMe = useCallback(
+      (currentField?: AboutMeFields) => {
+        if (isUnderAge) return;
+        const getNextFieldRef = (): React.RefObject<FieldRef> | undefined => {
+          if (!currentField && !user?.religiousBelief?.length) {
+            return religionFieldRef;
+          }
+          switch (currentField) {
+            case AboutMeFields.religiousBelief:
+              if (!user?.height?.length) return heightFieldRef;
+              if (!user?.drinkingHabit?.length) return drinkingFieldRef;
+              if (!user?.smokingHabit?.length) return smokingFieldRef;
+              break;
+            case AboutMeFields.height:
+              if (!user?.drinkingHabit?.length) return drinkingFieldRef;
+              if (!user?.smokingHabit?.length) return smokingFieldRef;
+              break;
+            case AboutMeFields.drinkingHabit:
+              if (!user?.smokingHabit?.length) return smokingFieldRef;
+              break;
+            default:
+              break;
+          }
+        };
+        const nextFieldRef = getNextFieldRef();
+        if (nextFieldRef) {
+          setTimeout(() => {
+            nextFieldRef.current?.onAddField();
+          }, 700);
+        }
+      },
+      [
+        isUnderAge,
+        user?.religiousBelief,
+        user?.height,
+        user?.drinkingHabit,
+        user?.smokingHabit,
+      ]
+    );
+
+    const openMoreAboutMeFields = useCallback(() => {
+      scrollViewRef.current?.scrollTo({
+        y: moreSectionsOffset.y + 320,
+        animated: true,
+      });
+      setTimeout(() => setHighlightMoreSection(true), 500);
+      setTimeout(() => setHighlightMoreSection(false), 1500);
+      openMoreAboutMe();
+    }, [openMoreAboutMe, moreSectionsOffset.y]);
+
     useImperativeHandle(
       editCardRef,
       () => {
         return {
+          onAddHometown: () => hometownFieldRef.current?.onAddField(),
           onAddPhotos: (flow) => galleryFieldRef.current?.onAddPhotos(flow),
+          onAddAboutMe: () => openMoreAboutMeFields(),
+          onAddPromt: () => promptsFieldRef.current?.onAddField(),
           onOpenDatingIntention: () =>
             datingIntentionFieldRef.current?.openSelectionSheet(
               DatingGoalsFlowType.notification
             ),
         };
       },
-      []
+      [openMoreAboutMeFields]
     );
 
     return (
@@ -369,15 +485,12 @@ const Card = forwardRef<EditCardRef, Props>(
         >
           <View style={styles.formWrapper}>
             <Show when={(user?.profileCompletionPercentage ?? 0) < 100}>
-              <Pressable
-                style={{ paddingHorizontal: 20 }}
-                onPress={onPressFreeCompliments}
-              >
+              <Pressable onPress={onPressFreeCompliments}>
                 <FreePremiumCard />
               </Pressable>
             </Show>
             <PhotoGallery ref={galleryFieldRef} />
-            <View style={{ paddingHorizontal: 20, gap: dimensions[7] }}>
+            <View style={styles.insidewrapper}>
               <Show
                 when={['APPROVED', 'UNDER_REVIEW', 'CHALLENGED'].includes(
                   user?.humanFaceReviewState ?? 'NA'
@@ -390,7 +503,7 @@ const Card = forwardRef<EditCardRef, Props>(
               </Show>
               <View style={styles.sectionDivider} />
               <View
-                style={{ gap: 20 }}
+                style={styles.basicDetailsWrap}
                 onLayout={(e) => {
                   setWorkOffset(e.nativeEvent.layout.y);
                 }}
@@ -399,37 +512,62 @@ const Card = forwardRef<EditCardRef, Props>(
                   scrollTo={scrollTo}
                   section="profession,hometown"
                 />
-                <StyledText variant="h4">Basic details</StyledText>
+                <StyledText style={styles.basicDetailsText} variant="h3">
+                  Basic details
+                </StyledText>
                 <View style={styles.primaryDetailsWrapper}>
                   <NameField />
                   <View style={styles.divider} />
                   <GenderField navigateToCSChatRoom={navigateToCSChatRoom} />
                   <View style={styles.divider} />
-                  <PronounsField />
+                  <PronounsField
+                    ref={pronounsFieldRef}
+                    onSave={() => {
+                      saveField(BasicDetailsFields.pronouns);
+                    }}
+                  />
                   <Show when={!isUnderAge}>
                     <>
                       <View style={styles.divider} />
-
-                      <WorkField />
+                      <WorkField
+                        ref={workFieldRef}
+                        onSave={() => {
+                          saveField(BasicDetailsFields.work);
+                        }}
+                      />
                     </>
                   </Show>
                   <View style={styles.divider} />
-                  <SchoolField isUnderAge={isUnderAge} />
+                  <SchoolField
+                    ref={schoolFieldRef}
+                    isUnderAge={isUnderAge}
+                    onSave={() => {
+                      saveField(BasicDetailsFields.school);
+                    }}
+                  />
                   <View style={styles.divider} />
-                  <HometownField ref={hometownFieldRef} />
+                  <HometownField
+                    ref={hometownFieldRef}
+                    onSave={() => {
+                      saveField(BasicDetailsFields.hometown);
+                    }}
+                  />
                   <View style={styles.divider} />
                   <LanguagesField ref={languageFieldRef} />
                   <View style={styles.divider} />
                   <DatingIntentionField ref={datingIntentionFieldRef} />
                 </View>
               </View>
+              <View ref={promptViewRef} style={styles.sectionDivider} />
+              <MoreOptionsTip scrollTo={scrollTo} section="prompts" />
+              <PromptsField ref={promptsFieldRef} />
               <Show when={!isUnderAge}>
                 <>
                   <View style={styles.sectionDivider} />
                   <MoreOptionsTip scrollTo={scrollTo} section="aboutMe" />
                   <View
                     ref={moreSectionViewRef}
-                    style={{ gap: 20 }}
+                    style={styles.aboutMeWrap}
                     onLayout={(e) => {
                       setMoreSectionsOffset({
                         y: e.nativeEvent.layout.y,
@@ -437,7 +575,9 @@ const Card = forwardRef<EditCardRef, Props>(
                       });
                     }}
                   >
-                    <StyledText variant="h4">More about me</StyledText>
+                    <StyledText style={styles.aboutMeText} variant="h3">
+                      More about me
+                    </StyledText>
                     <View
                       style={[
                         styles.primaryDetailsWrapper,
@@ -449,20 +589,35 @@ const Card = forwardRef<EditCardRef, Props>(
                           : {},
                       ]}
                     >
-                      <ReligionField />
+                      <ReligionField
+                        ref={religionFieldRef}
+                        onSave={() =>
+                          openMoreAboutMe(AboutMeFields.religiousBelief)
+                        }
+                      />
                       <View style={styles.divider} />
-                      <HeightField />
+                      <HeightField
+                        ref={heightFieldRef}
+                        onSave={() => openMoreAboutMe(AboutMeFields.height)}
+                      />
                       <View style={styles.divider} />
-                      <DrinkingField />
+                      <DrinkingField
+                        ref={drinkingFieldRef}
+                        onSave={() =>
+                          openMoreAboutMe(AboutMeFields.drinkingHabit)
+                        }
+                      />
                       <View style={styles.divider} />
-                      <SmokingField />
+                      <SmokingField
+                        ref={smokingFieldRef}
+                        onSave={() =>
+                          openMoreAboutMe(AboutMeFields.smokingHabit)
+                        }
+                      />
                     </View>
                   </View>
                 </>
               </Show>
-              <View ref={promptViewRef} style={styles.sectionDivider} />
-              <MoreOptionsTip scrollTo={scrollTo} section="prompts" />
-              <PromptsField ref={promptsFieldRef} />
               <View style={styles.sectionDivider} />
               <Show when={(user?.watchlist?.length ?? 0) > 0}>
                 <MoreOptionsTip scrollTo={scrollTo} section="bingelist" />

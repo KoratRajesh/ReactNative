@@ -4,3 +4,7 @@ export interface BottomSheetContentProps {
   onClose: () => void;
   isLoading: boolean;
 }
+
+export interface Props {
+  onSave: () => void;
+}

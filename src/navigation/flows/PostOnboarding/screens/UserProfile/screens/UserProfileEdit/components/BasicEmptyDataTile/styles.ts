@@ -8,7 +8,7 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
   },
   headingText: {
-    color: colors.typography.onyx,
+    color: colors.primary.yaleBlue,
     flex: 1,
   },
   icon: { aspectRatio: 1, height: dimensions[5] },

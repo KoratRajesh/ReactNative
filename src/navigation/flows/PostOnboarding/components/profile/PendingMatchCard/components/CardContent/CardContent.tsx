@@ -70,7 +70,6 @@ const CardContent = ({
     () => getDynamicMessage(otherUserProfile.firstName),
     [getDynamicMessage, otherUserProfile.firstName]
   );
-  console.log('======> showNudge==> ' + showNudge);
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
   const profession = {
     Work: otherUserProfile.work,
