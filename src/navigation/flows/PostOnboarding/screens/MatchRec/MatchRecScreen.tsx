@@ -152,7 +152,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       });
 
       // check for verification nudges
-      if (!shouldNudgeToVerify) {
+      if (shouldNudgeToVerify) {
         queryClient.setQueryData(
           QueryKeyGenerator.Intervention(),
           (data: InterventionQueryData) => {
