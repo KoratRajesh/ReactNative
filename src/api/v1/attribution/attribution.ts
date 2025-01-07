@@ -24,23 +24,27 @@ const sendAppsflyerInstallAttribution = async ({
   const ram = await DeviceInfo.getTotalMemory();
   const deviceId = DeviceInfo.getDeviceId();
   const brand = DeviceInfo.getBrand();
-  const rawPayload = {
-    device_key: deviceKey,
-    tracking_data: trackingData,
-    phone_number: phoneNumber,
-    platform: platformName,
-    app_version:
-      (Application.nativeApplicationVersion ?? '') +
-      Constants.expoConfig?.extra?.otaVersion,
-    appsflyer_id: appsflyerId,
-    os_version: osVersion,
-    ram,
-    model_id: deviceId,
-    brand: brand,
-  };
-  const response = await fetcher(`${PATH_PREFIX}/appsflyer`, {
+
+  const response = await fetcher(`${PATH_PREFIX}/install/appsflyer`, {
     method: 'POST',
-    body: JSON.stringify(rawPayload),
+    body: JSON.stringify({
+      device_details: {
+        device_id: deviceKey,
+        phone_number: phoneNumber,
+        platform: platformName,
+        app_version:
+          (Application.nativeApplicationVersion ?? '') +
+          Constants.expoConfig?.extra?.otaVersion,
+        os_version: osVersion,
+        ram,
+        model_id: deviceId,
+        brand: brand,
+      },
+      attribution_details: {
+        ...trackingData,
+        appsflyer_id: appsflyerId,
+      },
+    }),
     headers: getHeaders(),
   });
   return response;
