@@ -63,91 +63,100 @@ const useSendMessageMutation = ({
   });
   const awsUploadEnabled = uploadSources ? uploadSources['chat'] : false;
   const realm = useRealm();
+  const uploadImage = async (localPath: string) => {
+    const data = awsUploadEnabled
+      ? await uploadImageToS3({
+          type: 'CHAT_IMAGE',
+          // base64: '',
+          filePath: localPath,
+        })
+      : await uploadImageToCloudinary({
+          type: 'CHAT_IMAGE',
+          base64: '',
+          filePath: localPath,
+        });
+    return data;
+  };
+
   const chatMessageMutation = useMutation({
     mutationFn: async ({ chatRoomId, message, isRetry }) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
+      if (!chatRoomId) return;
       if (message.type === 'mediaReply' || message.type === 'textReply') {
         const parentMessageId = message.reply.messageId;
 
         const queryData = queryClient.getQueryData<InfiniteData<Message[]>>(
           QueryKeyGenerator.ChatMessages(chatRoomId)
         );
+
         if (!queryData) return;
+
         const { messageIndex, pageIndex } = findMessageInPages(
           parentMessageId,
           queryData.pages
         );
-        if (messageIndex !== -1 && pageIndex !== -1) {
-          const parentMessageJSON = queryData.pages[pageIndex][messageIndex];
-          const sender = parentMessageJSON['senderId'];
-          if (
-            parentMessageJSON.status === 'failed' ||
-            (parentMessageJSON.status === 'sending' &&
-              (Date.now() - parentMessageJSON.createdAt) / 1000 > 15 &&
-              sender === message.senderId)
-          ) {
-            await sendMessage({
-              authToken,
-              chatRoomId,
-              message: parentMessageJSON,
-              isRetry: true,
-            });
-          }
-          if (
-            message.type === 'mediaReply' &&
-            message.content[0].type === 'image'
-          ) {
-            const localPath = message.content[0].url;
+        if (messageIndex === -1 || pageIndex === -1) return;
 
-            const data = awsUploadEnabled
-              ? await uploadImageToS3({
-                  type: 'CHAT_IMAGE',
-                  // base64: '',
-                  filePath: localPath,
-                })
-              : await uploadImageToCloudinary({
-                  type: 'CHAT_IMAGE',
-                  base64: '',
-                  filePath: localPath,
-                });
+        const parentMessageJSON = queryData.pages[pageIndex][messageIndex];
+        const sender = parentMessageJSON['senderId'];
+        console.log('parentMessageJSON', parentMessageJSON);
+        if (
+          parentMessageJSON.status === 'failed' ||
+          (parentMessageJSON.status === 'sending' &&
+            (Date.now() - parentMessageJSON.createdAt) / 1000 > 15 &&
+            sender === message.senderId)
+        ) {
+          await sendMessage({
+            authToken,
+            chatRoomId,
+            message: parentMessageJSON,
+            isRetry: true,
+          });
+        }
+        if (
+          message.type === 'mediaReply' &&
+          message.content[0].type === 'image'
+        ) {
+          const localPath = message.content[0].url;
 
-            //       /**
-            //        * At the time of writing, sending only a single image was supported. For that
-            //        * reason, the image sending mechanism was designed to work for sending a single
-            //        * image.
-            //        */
-            return await sendMessage({
-              authToken,
-              chatRoomId,
-              message: {
-                ...message,
-                content: [
-                  awsUploadEnabled
-                    ? {
-                        ...message.content[0],
-                        url: data?.url ?? '',
-                        awsPublicId: data?.awsId,
-                        thumbnailUrl: data?.url ?? '',
-                      }
-                    : {
-                        ...message.content[0],
-                        url: data?.url ?? '',
-                        cloudinaryPublicId: data?.cloudinaryPublicId,
-                      },
-                ],
-              },
-              isRetry: isRetry,
-            });
-          }
+          const data = await uploadImage(localPath);
+
+          //       /**
+          //        * At the time of writing, sending only a single image was supported. For that
+          //        * reason, the image sending mechanism was designed to work for sending a single
+          //        * image.
+          //        */
           return await sendMessage({
             authToken,
             chatRoomId,
-            message,
+            message: {
+              ...message,
+              content: [
+                awsUploadEnabled
+                  ? {
+                      ...message.content[0],
+                      url: data?.url ?? '',
+                      awsPublicId: data?.awsId,
+                      thumbnailUrl: data?.url ?? '',
+                    }
+                  : {
+                      ...message.content[0],
+                      url: data?.url ?? '',
+                      cloudinaryPublicId: data?.cloudinaryPublicId,
+                    },
+              ],
+            },
             isRetry: isRetry,
           });
         }
+        return await sendMessage({
+          authToken,
+          chatRoomId,
+          message,
+          isRetry: isRetry,
+        });
       }
 
       if (message.type === 'povReply' && typeof message.content !== 'string') {
@@ -160,17 +169,7 @@ const useSendMessageMutation = ({
             isRetry: isRetry,
           });
         }
-        const data = awsUploadEnabled
-          ? await uploadImageToS3({
-              type: 'CHAT_IMAGE',
-              // base64: '',
-              filePath: localPath,
-            })
-          : await uploadImageToCloudinary({
-              type: 'CHAT_IMAGE',
-              base64: '',
-              filePath: localPath,
-            });
+        const data = await uploadImage(localPath);
         return await sendMessage({
           authToken,
           chatRoomId,
@@ -201,18 +200,7 @@ const useSendMessageMutation = ({
       ) {
         const localPath = message.content[0].url;
 
-        const data = awsUploadEnabled
-          ? await uploadImageToS3({
-              type: 'CHAT_IMAGE',
-              // base64: '',
-              filePath: localPath,
-            })
-          : await uploadImageToCloudinary({
-              type: 'CHAT_IMAGE',
-              base64: '',
-              filePath: localPath,
-            });
-
+        const data = await uploadImage(localPath);
         /**
          * At the time of writing, sending only a single image was supported. For that
          * reason, the image sending mechanism was designed to work for sending a single
@@ -240,8 +228,6 @@ const useSendMessageMutation = ({
           },
           isRetry: isRetry,
         });
-
-        return;
       }
 
       return await sendMessage({
@@ -263,39 +249,22 @@ const useSendMessageMutation = ({
         message.sendStatus = 'autoResending';
         message.updatedAt = message.updatedAt + 10;
       }
-      // await addMessageToDB({
-      //   database,
-      //   message: message,
-      //   chatroomId: chatRoomId,
-      //   messagesRef: null,
-      // });
-      if (!isRetry) {
-        addMessageToRealm({
-          realm,
-          message: {
-            chatMessage: JSON.stringify(message),
-            chatroomId: chatRoomId,
-            createdAt: message.createdAt,
-            messageId: message.messageId,
-            status: 'sending',
-            type: message.type,
-            updatedAt: message.updatedAt,
-          },
-        });
-      } else {
-        addOrUpdateMessageToRealm({
-          realm,
-          message: {
-            chatMessage: JSON.stringify(message),
-            chatroomId: chatRoomId,
-            createdAt: message.createdAt,
-            messageId: message.messageId,
-            status: 'sending',
-            type: message.type,
-            updatedAt: message.updatedAt,
-          },
-        });
-      }
+
+      const realmUpdater = isRetry
+        ? addOrUpdateMessageToRealm
+        : addMessageToRealm;
+      realmUpdater({
+        realm,
+        message: {
+          chatMessage: JSON.stringify(message),
+          chatroomId: chatRoomId,
+          createdAt: message.createdAt,
+          messageId: message.messageId,
+          status: 'sending',
+          type: message.type,
+          updatedAt: message.updatedAt,
+        },
+      });
       queryClient.setQueryData<InfiniteData<Message[]>>(query, (data) => {
         if (!data) {
           return;
@@ -363,61 +332,56 @@ const useSendMessageMutation = ({
     },
     onSuccess: async (data, { chatRoomId, message }) => {
       const query = QueryKeyGenerator.ChatMessages(chatRoomId);
-      if (data) {
-        if (data.msg_failure_reason === 'PARENT_DOCUMENT_MISSING') {
-          if (message.type === 'mediaReply' || message.type === 'textReply') {
-            const parentMessageId = message.reply.messageId;
-            const parentMessage = getRealmMessageById({
-              realm,
-              messageId: parentMessageId,
-            }) as DBMessage;
+      if (!data) return;
+      if (data.msg_failure_reason !== 'PARENT_DOCUMENT_MISSING') return;
 
-            if (parentMessage && authToken) {
-              const messagePayload = JSON.parse(
-                parentMessage.chatMessage as string
-              ) as Message;
-              await sendMessage({
-                authToken,
-                chatRoomId: chatRoomId,
-                message: messagePayload,
-              });
-              await sendMessage({
-                authToken,
-                chatRoomId: chatRoomId,
-                message: message,
-              });
+      if (message.type === 'mediaReply' || message.type === 'textReply') {
+        const parentMessageId = message.reply.messageId;
+        const parentMessage = getRealmMessageById({
+          realm,
+          messageId: parentMessageId,
+        }) as DBMessage;
+
+        if (parentMessage && authToken) {
+          const messagePayload = JSON.parse(
+            parentMessage.chatMessage as string
+          ) as Message;
+          await sendMessage({
+            authToken,
+            chatRoomId: chatRoomId,
+            message: messagePayload,
+          });
+          await sendMessage({
+            authToken,
+            chatRoomId: chatRoomId,
+            message: message,
+          });
+          return;
+        } else {
+          deleteMessageFromRealm({ realm, messageId: parentMessageId });
+          deleteMessageFromRealm({ realm, messageId: message.messageId });
+          const data = queryClient.getQueryData<InfiniteData<Message[]>>(query);
+          if (!data) return;
+          const { pages: updatedPages } = deleteMessageFromPages(
+            parentMessageId,
+            data.pages
+          );
+          const { pages: updatedMsgPages } = deleteMessageFromPages(
+            message.messageId,
+            updatedPages
+          );
+
+          Toast.show({
+            type: 'warningToast',
+            text1:
+              'You cannot reply to this message as it was already deleted!',
+          });
+          queryClient.setQueryData<InfiniteData<Message[]>>(query, (data) => {
+            if (!data) {
               return;
-            } else {
-              deleteMessageFromRealm({ realm, messageId: parentMessageId });
-              deleteMessageFromRealm({ realm, messageId: message.messageId });
-              const data =
-                queryClient.getQueryData<InfiniteData<Message[]>>(query);
-              if (!data) return;
-              const { pages: updatedPages } = deleteMessageFromPages(
-                parentMessageId,
-                data.pages
-              );
-              const { pages: updatedMsgPages } = deleteMessageFromPages(
-                message.messageId,
-                updatedPages
-              );
-
-              Toast.show({
-                type: 'warningToast',
-                text1:
-                  'You cannot reply to this message as it was already deleted!',
-              });
-              queryClient.setQueryData<InfiniteData<Message[]>>(
-                query,
-                (data) => {
-                  if (!data) {
-                    return;
-                  }
-                  return { ...data, pages: updatedMsgPages };
-                }
-              );
             }
-          }
+            return { ...data, pages: updatedMsgPages };
+          });
         }
       }
       // const newMessage = { ...message, sendStatus: 'sent' };

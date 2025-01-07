@@ -45,7 +45,10 @@ const MoreSections = ({ moreSections, variant }: Props) => {
   const renderItem = ({ item }) => {
     if (item[0] === 'datingIntentions') {
       return (
-        <View style={[styles.datingIntentionsWrapper, backgroundStyles]}>
+        <View
+          key={item[0]}
+          style={[styles.datingIntentionsWrapper, backgroundStyles]}
+        >
           <FastImage source={assetsMap[item[0]][variant]} style={styles.icon} />
           <View style={{ rowGap: 4, flex: 1 }}>
             <StyledText style={styles.titleWrapper} variant="b1-m">

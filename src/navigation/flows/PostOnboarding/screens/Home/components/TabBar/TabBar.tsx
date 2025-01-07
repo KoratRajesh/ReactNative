@@ -121,13 +121,16 @@ const TabBar = ({ navigation, state }: Props) => {
   });
 
   const isOnReactToMatch = useMemo(() => {
-    if (state.index !== 1) return false;
-    const syRoute = state.routes.find((item) => item.name === 'SchmoozedYou');
+    const stateFromNavigation = navigation.getState();
+    if (stateFromNavigation.index !== 1) return false;
+    const syRoute = stateFromNavigation.routes.find(
+      (item) => item.name === 'SchmoozedYou'
+    );
     if (!syRoute || !syRoute.state) return false;
     const lastRouteName =
       syRoute.state.routes[syRoute.state.routes.length - 1].name;
     return lastRouteName === 'ReactToMatch';
-  }, [state]);
+  }, [navigation]);
 
   if (isOnReactToMatch || (state.index === 2 && data?.isFeatureEnabled)) {
     return null;

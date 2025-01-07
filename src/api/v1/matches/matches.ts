@@ -1,15 +1,22 @@
 import type {
+  BaseAPIResponse,
   GetMatchEquationAPIPayload,
   GetMatchEquationAPIResponse,
   GetSingleSchmoozedYouMatchAPIPayload,
   GetSingleSchmoozedYouMatchAPIResponse,
+  GetSyFiltersAPIResponseRaw,
   InviteCrushAPIResponse,
   InvitedCrushAPIRawResponse,
   ReactToMatchAPIPayload,
   ReactToMatchAPIRawPayload,
   ReactToMatchAPIResponse,
+  UpdateSyFiltersPayload,
 } from './types';
-import { crushDataTransformer, transformMatchReactionData } from './utils';
+import {
+  crushDataTransformer,
+  transformMatchReactionData,
+  transformSyFilters,
+} from './utils';
 import { fetcher, getHeaders } from '../../utils';
 
 import { transformAvailableItemsData } from '../products/utils';
@@ -110,10 +117,36 @@ const inviteCrush = async ({
   return data;
 };
 
+const getSyFilters = async ({ authToken }: { authToken: string }) => {
+  const response = await fetcher<GetSyFiltersAPIResponseRaw>(
+    `${PATH_PREFIX}/schmoozed-you/filters`,
+    {
+      headers: getHeaders({ authToken }),
+    }
+  );
+  return transformSyFilters(response);
+};
+
+const updateSyFilters = async ({
+  authToken,
+  payload,
+}: UpdateSyFiltersPayload) => {
+  return await fetcher<BaseAPIResponse>(
+    `${PATH_PREFIX}/schmoozed-you/filters`,
+    {
+      headers: getHeaders({ authToken }),
+      body: JSON.stringify(payload),
+      method: 'POST',
+    }
+  );
+};
+
 export {
   getMatchEquation,
   reactToMatch,
   getInvitedCrushes,
   inviteCrush,
   getSingleSchmoozedYouMatch,
+  getSyFilters,
+  updateSyFilters,
 };

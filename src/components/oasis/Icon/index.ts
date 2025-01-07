@@ -19,6 +19,7 @@ export { default as EyeIcon } from './Eye';
 export { default as FlipIcon } from './Flip';
 export { default as ForwardIcon } from './Forward';
 export { default as FullScreenIcon } from './FullScreen';
+export { default as FlashIcon } from './Flash';
 
 export { default as HeartIcon } from './Heart';
 

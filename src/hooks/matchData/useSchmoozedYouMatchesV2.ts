@@ -1,16 +1,19 @@
+import { useRef } from 'react';
+import { UseQueryOptions, useQuery } from '@tanstack/react-query';
+
+import { getSchmoozedYouBucketedMatches } from '@api';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import {
   Logger,
   QueryKeyGenerator,
   retryCondition,
   retryDelayCondition,
 } from '@utils';
-import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from '../auth';
+import useFetchSYFilters from './useFetchSYFilters';
 
-import { getSchmoozedYouBucketedMatches } from '@api';
-import { useRef } from 'react';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { SyBucket } from '@api/v5/matches/types';
 
 type APIResponse = Awaited<ReturnType<typeof getSchmoozedYouBucketedMatches>>;
 type QueryData = APIResponse['data'];
@@ -29,13 +32,14 @@ const useSchmoozedYouMatchesV2 = <T = QueryData>({
   const { isSignedIn } = useSignInStatus();
   const authToken = useAuth((auth) => auth.token);
   const hasSentRefreshEvent = useRef(false);
+  const { data: syFilters } = useFetchSYFilters({});
 
-  const logAnalyticsEvent = (data: QueryData, refreshCondition: string) => {
-    const totalRemainingCount = data.bucketedSyMatches.reduce(
+  const logAnalyticsEvent = (buckets: SyBucket[], refreshCondition: string) => {
+    const totalRemainingCount = buckets.reduce(
       (acc, bucket) => acc + bucket.remainingCount,
       0
     );
-    const totalMatches = data.bucketedSyMatches.reduce(
+    const totalMatches = buckets.reduce(
       (acc, bucket) => acc + bucket.matches.length,
       0
     );
@@ -57,13 +61,17 @@ const useSchmoozedYouMatchesV2 = <T = QueryData>({
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
+      const onlyVerifiedProfiles = primitiveStorage.getBoolean(
+        MetaInfoStorageKeys.SYVerificationCheck
+      );
 
       const { data } = await getSchmoozedYouBucketedMatches({
         authToken: authToken,
         refresh_buckets: [0],
+        onlyVerifiedProfiles: onlyVerifiedProfiles ?? false,
       });
       if (!hasSentRefreshEvent.current) {
-        logAnalyticsEvent(data, 'others');
+        logAnalyticsEvent(data.bucketedSyMatches, 'others');
         hasSentRefreshEvent.current = true;
       } else {
         const refetchCondition = primitiveStorage.getString(
@@ -74,12 +82,13 @@ const useSchmoozedYouMatchesV2 = <T = QueryData>({
           return;
         }
 
-        logAnalyticsEvent(data, refetchCondition);
+        logAnalyticsEvent(data.bucketedSyMatches, refetchCondition);
         primitiveStorage.delete(MetaInfoStorageKeys.SYRefetchCondition);
       }
       return data;
     },
-    enabled: isSignedIn,
+
+    enabled: isSignedIn && !!syFilters, // Only fetch matches if syFilters are loaded
     refetchOnReconnect: false,
     refetchOnWindowFocus: false,
     retry: (count: number, error: Error) => {

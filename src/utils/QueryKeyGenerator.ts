@@ -186,6 +186,7 @@ const QueryKeyGenerator = {
   CommunityInfo: () => ['Community', 'Info'],
   JoinedCommunities: () => ['Joined', 'Communities'],
   NotificationCenter: (topics: string) => ['Notification', 'Center', topics],
+  SyFilters: () => ['sy', 'filters'],
 
   CsFaqs: () => ['customer-support', 'faqs'],
   CreateTicketLocalCache: () => [

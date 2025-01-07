@@ -2,22 +2,18 @@ import { colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  actionIcon: { aspectRatio: 1, height: 24 },
+  actionIcon: { aspectRatio: 1, height: 16 },
   actionWrapper: {
     alignItems: 'center',
-    borderBottomWidth: 0,
-    borderTopLeftRadius: dimensions[4],
-    borderTopRightRadius: dimensions[4],
-    borderWidth: 1.2,
     flexDirection: 'row',
     gap: dimensions[2],
     justifyContent: 'center',
     overflow: 'hidden',
-    paddingVertical: 12,
+    paddingVertical: 8,
   },
   actionWrapperBlue: {
     backgroundColor: colors.common.white,
-    borderColor: colors.divider.dividerBlueDiv,
+    borderColor: colors.divider.dividerWhiteDiv,
   },
   actionWrapperGreen: {
     backgroundColor: colors.greenShades.matchRecCard,
