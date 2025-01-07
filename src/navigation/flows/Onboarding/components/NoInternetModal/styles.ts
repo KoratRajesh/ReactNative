@@ -2,6 +2,10 @@ import { colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
+  bottomWrapper: {
+    alignItems: 'center',
+    gap: dimensions[6],
+  },
   lottie: {
     aspectRatio: 1 / 1,
     width: dimensions[22],
@@ -12,7 +16,7 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     alignItems: 'center',
-    gap: dimensions[6],
+    gap: dimensions[1],
   },
 });
 

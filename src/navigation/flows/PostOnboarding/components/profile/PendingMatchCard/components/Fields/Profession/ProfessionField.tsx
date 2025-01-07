@@ -29,10 +29,7 @@ const ProfessionField = ({ profession, variant }: Props) => {
   };
   const keys = useMemo(() => {
     const items: string[] = [];
-    if (
-      (!profession.Work || profession.Work.length === 0) &&
-      (!profession.College || profession.College.length === 0)
-    ) {
+    if (!profession.Work?.length && !profession.College?.length) {
       if (profession.occupationalStatus === 'studying') {
         items.push('Currently studying');
       } else if (profession.occupationalStatus === 'working') {

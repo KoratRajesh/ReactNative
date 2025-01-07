@@ -9,10 +9,9 @@ import { useEffect, useState } from 'react';
 const UpdateProfileIntervention = ({ onClose, onClickEdit }) => {
   const [isCloseEnable, setIsCloseEnable] = useState(false);
   const { data } = useUserDetailsQuery();
-  const { data: percentComplete = 10 } = useUserDetailsQuery({
-    select: (data) => data.profileCompletionPercentage,
-  });
-  const percentCompleteLabel = `${percentComplete}% completed`;
+  const percentCompleteLabel = `${
+    data?.profileCompletionPercentage ?? 10
+  }% completed`;
   const { modalIsOpen } = useMemeSwipeEditProfileHandler();
 
   useEffect(() => {
@@ -58,10 +57,7 @@ const UpdateProfileIntervention = ({ onClose, onClickEdit }) => {
               <FastImage
                 style={styles.image}
                 source={{
-                  uri:
-                    (data && data.userMedia.length > 0
-                      ? data.userMedia[0].photoUrl
-                      : '') ?? '',
+                  uri: data?.userMedia?.at(0)?.photoUrl ?? '',
                 }}
               />
             </View>

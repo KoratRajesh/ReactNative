@@ -62,12 +62,12 @@ const PhotoTile = ({
   const { data: gender } = useUserDetailsQuery({
     select: (data) => data.gender,
   });
-  const sourceList: string[] =
-    gender === 'Male'
-      ? photoPlaceholders?.male ?? []
-      : gender === 'Female'
-      ? photoPlaceholders?.female ?? []
-      : photoPlaceholders?.nonBinary ?? [];
+  const genderMap = new Map([
+    ['Male', photoPlaceholders?.male],
+    ['Female', photoPlaceholders?.female],
+    ['Non-Binary', photoPlaceholders?.nonBinary],
+  ]);
+  const sourceList: string[] = genderMap.get(gender ?? 'Male') ?? [];
 
   const dataToRender = useCallback(() => {
     const selectedPhotosArray = Array.from(selectedPhotos);

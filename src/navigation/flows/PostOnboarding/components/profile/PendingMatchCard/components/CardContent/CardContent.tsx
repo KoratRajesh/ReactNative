@@ -27,7 +27,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { dimensions } from '@foundation';
 import { MatchUgcMemes } from '@api/v3/matches/types';
 import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
-import { usePromptNudgeBeforeMatch } from '@hooks';
+import { usePromptNudge } from '@hooks';
 
 const getHasData = (field?: string | Array<unknown>) => {
   return !!field && field.length > 0;
@@ -60,8 +60,9 @@ const CardContent = ({
   } = data;
 
   const [indexToCompliment, setIndexToCompliment] = useState<number>(0);
-  const { getDynamicMessage, shouldShowPromptNudge } =
-    usePromptNudgeBeforeMatch();
+  const { getDynamicMessage, shouldShowPromptNudge } = usePromptNudge({
+    beforeMatch: true,
+  });
   const showNudge = useMemo(
     () => shouldShowPromptNudge(otherUserProfile),
     [otherUserProfile, shouldShowPromptNudge]
@@ -70,7 +71,6 @@ const CardContent = ({
     () => getDynamicMessage(otherUserProfile.firstName),
     [getDynamicMessage, otherUserProfile.firstName]
   );
-  console.log('======> showNudge==> ' + showNudge);
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
   const profession = {
     Work: otherUserProfile.work,

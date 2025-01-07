@@ -255,11 +255,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
                 <FastImage
                   resizeMode="cover"
                   source={{ uri: matchUserPic ?? '' }}
-                  style={{
-                    height: 24,
-                    aspectRatio: 1,
-                    borderRadius: 60,
-                  }}
+                  style={styles.profilePicWrap}
                 />
                 <StyledText style={styles.backToMatchText} variant="b2-m">
                   Back to match

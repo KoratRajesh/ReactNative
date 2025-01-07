@@ -5,6 +5,7 @@ import { useUserDetailsQuery } from '@hooks';
 import { ProfileProgressRing } from '../../screens/UserProfile/screens/UserProfileOverview/components/Avatar';
 import styles from './styles';
 import { colors } from '@foundation';
+import { useMemo } from 'react';
 
 const EditProfileIntervention = ({ onClose, onClickEdit }) => {
   const { data } = useUserDetailsQuery();
@@ -13,7 +14,7 @@ const EditProfileIntervention = ({ onClose, onClickEdit }) => {
   });
   const percentCompleteLabel = `${percentComplete}% completed`;
 
-  const getProfileText = () => {
+  const result = useMemo(() => {
     if (data?.gender === 'Male') {
       return {
         title:
@@ -27,8 +28,7 @@ const EditProfileIntervention = ({ onClose, onClickEdit }) => {
         highlightedText: ['attract', 'match your vibe.'],
       };
     }
-  };
-  const result = getProfileText();
+  }, [data?.gender]);
 
   return (
     <Pressable style={styles.outerWrapper} onPress={onClose}>

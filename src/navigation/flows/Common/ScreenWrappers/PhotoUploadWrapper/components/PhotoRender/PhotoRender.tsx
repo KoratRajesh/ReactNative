@@ -45,17 +45,13 @@ const PhotoRender = ({
   const { data: placeholder } = useAppAssets({
     select: (data) => data.other['user-placeholder'],
   });
-  const { data: userData } = useUserDetailsQuery({
-    select: (data) => ({
-      gender: data.gender,
-    }),
-  });
-  const sourceList: string[] =
-    userData?.gender === 'Male'
-      ? photoPlaceholders?.male ?? []
-      : userData?.gender === 'Female'
-      ? photoPlaceholders?.female ?? []
-      : photoPlaceholders?.nonBinary ?? [];
+  const { data: userData } = useUserDetailsQuery();
+  const genderMap = new Map([
+    ['Male', photoPlaceholders?.male],
+    ['Female', photoPlaceholders?.female],
+    ['Non-Binary', photoPlaceholders?.nonBinary],
+  ]);
+  const sourceList: string[] = genderMap.get(userData?.gender ?? 'Male') ?? [];
 
   const dataToRender = useCallback(() => {
     const selectedPhotosArray = Array.from(selectedPhotos);
