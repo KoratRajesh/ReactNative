@@ -2,11 +2,12 @@ import { BaseButton, CircularTimer, EditIcon, StyledText } from '@components';
 import FastImage from 'react-native-fast-image';
 import { useMemeSwipeEditProfileHandler, useUserDetailsQuery } from '@hooks';
 import { ProfileProgressRing } from '../../screens/UserProfile/screens/UserProfileOverview/components/Avatar';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import styles from './styles';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 const UpdateProfileIntervention = ({ onClose, onClickEdit }) => {
+  const [isCloseEnable, setIsCloseEnable] = useState(false);
   const { data } = useUserDetailsQuery();
   const { data: percentComplete = 10 } = useUserDetailsQuery({
     select: (data) => data.profileCompletionPercentage,
@@ -18,8 +19,15 @@ const UpdateProfileIntervention = ({ onClose, onClickEdit }) => {
     modalIsOpen();
   }, [modalIsOpen]);
 
+  const onTapOutside = () => {
+    if (isCloseEnable) onClose();
+  };
+  const onTimeout = () => {
+    setIsCloseEnable(true);
+  };
+
   return (
-    <View style={styles.outerWrapper}>
+    <Pressable style={styles.outerWrapper} onPress={onTapOutside}>
       <View style={styles.contentWrapper}>
         <View>
           <FastImage
@@ -28,7 +36,11 @@ const UpdateProfileIntervention = ({ onClose, onClickEdit }) => {
             style={styles.topImageWrapper}
           />
           <View style={styles.timerWrapper}>
-            <CircularTimer seconds={5} onClose={onClose} />
+            <CircularTimer
+              seconds={5}
+              onClose={onClose}
+              onTimeout={onTimeout}
+            />
           </View>
           <View style={styles.waitaMinuteTextWrap}>
             <StyledText style={styles.waitaMinuteText} variant="b2-m">
@@ -69,7 +81,7 @@ const UpdateProfileIntervention = ({ onClose, onClickEdit }) => {
           />
         </View>
       </View>
-    </View>
+    </Pressable>
   );
 };
 

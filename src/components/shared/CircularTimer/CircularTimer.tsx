@@ -7,7 +7,7 @@ import styles from './styles';
 import { CircularTimerProps } from './types';
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
-const CircularTimer = ({ onClose, seconds }: CircularTimerProps) => {
+const CircularTimer = ({ onClose, seconds, onTimeout }: CircularTimerProps) => {
   const [secondsLeft, setSecondsLeft] = useState(seconds);
   const [showCloseIcon, setShowCloseIcon] = useState(false);
   const animatedProgress = useRef(new Animated.Value(0)).current;
@@ -34,8 +34,9 @@ const CircularTimer = ({ onClose, seconds }: CircularTimerProps) => {
       return () => clearInterval(interval);
     } else {
       setShowCloseIcon(true);
+      onTimeout();
     }
-  }, [secondsLeft]);
+  }, [onTimeout, secondsLeft]);
 
   const strokeDashoffset = animatedProgress.interpolate({
     inputRange: [0, 1],
