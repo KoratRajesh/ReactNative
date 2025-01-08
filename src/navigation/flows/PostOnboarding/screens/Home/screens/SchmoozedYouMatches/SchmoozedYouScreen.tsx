@@ -124,9 +124,10 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
 
   const checkIfIsRecentMatch = useCallback(
     (match: MatchProfile) => {
-      return recentMatches
-        .map((recentMatch) => recentMatch.otherUserProfile.userId)
-        .includes(match.otherUserProfile.userId);
+      const isRecentMatch = recentMatches.some(
+        (item) => item.otherUserProfile.userId === match.otherUserProfile.userId
+      );
+      return isRecentMatch;
     },
     [recentMatches]
   );
@@ -174,7 +175,8 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
             : undefined,
           prompt_count: item.otherUserProfile.bioPromptResponses.length,
           photo_count: item.otherUserProfile.userMedia.length,
-          // profile_completition: item.otherUserProfile
+          profile_completition:
+            item.otherUserProfile.profileCompletionPercentage,
         },
       });
       navigation.navigate('ReactToMatch', {

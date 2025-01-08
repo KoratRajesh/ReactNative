@@ -148,6 +148,13 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     [currentMatch, mutate]
   );
 
+  const onActionPress = useCallback(
+    async (type: MatchReaction) => {
+      await fireReactMutation(type);
+    },
+    [fireReactMutation]
+  );
+
   const openVerifiedSheet = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.MatchRecCard,
@@ -256,7 +263,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
             openUgcSheet={() => ugcRef.current?.present()}
             openVerifiedSheet={openVerifiedSheet}
             variant="blue"
-            onAction={fireReactMutation}
+            onAction={onActionPress}
             onReportPress={onReportPress}
           />
         </View>

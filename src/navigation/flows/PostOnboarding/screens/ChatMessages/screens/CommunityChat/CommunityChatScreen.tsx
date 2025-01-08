@@ -91,10 +91,10 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
   const onPressVerify = () => {
     verificationSheetRef.current?.dismiss();
     AnalyticsManager.logEvent({
-      eventType: EventEnum.CommunityChat,
-      eventName: 'Verification Button Pressed',
+      eventType: EventEnum.VerifyProfileNudge,
+      eventName: 'Clicked',
       properties: {
-        flow: 'Bottom sheet',
+        flow: 'community_chat',
       },
     });
     setTimeout(() => {
@@ -106,16 +106,6 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
       });
     }, 10);
   };
-  // const onHeightChange = (height: number) => {
-  //   const range = [-162, 0];
-  //   if (height < range[0]) {
-  //     sheetRef.setValue(range[0]);
-  //   } else if (height > range[1]) {
-  //     sheetRef.setValue(range[1]);
-  //   } else {
-  //     sheetRef.setValue(height);
-  //   }
-  // };
 
   const presentHandleInfoSheet = () => {
     userHandleSheetRef.current?.presentHandleInfoSheet();

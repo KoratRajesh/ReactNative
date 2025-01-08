@@ -44,6 +44,13 @@ const CsAdminMessagesScreen = ({ navigation, route }: Props) => {
   }, [navigation]);
 
   const navigateToVerifyProfile = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.VerifyProfileNudge,
+      eventName: 'Clicked',
+      properties: {
+        flow: 'cs_notification',
+      },
+    });
     navigation.navigate('UserProfile', {
       screen: 'UserProfileEdit',
       params: {
