@@ -88,7 +88,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
   useEffect(() => {
     const unsubscribe = NetInfo.addEventListener((event) => {
       const isInternetReachable = event.isInternetReachable;
-      if (!isInternetReachable === null || !isInternetReachable) {
+      if (isInternetReachable === null || isInternetReachable) {
         noInternetModalRef.current?.dismiss();
       } else {
         noInternetModalRef.current?.present();
