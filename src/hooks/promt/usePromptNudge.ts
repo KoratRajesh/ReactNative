@@ -122,11 +122,10 @@ export const usePromptNudge = ({ beforeMatch }: UsePromptNudgeProps) => {
         const nudgeData = JSON.parse(nudgeDataString);
         const count = nudgeData.count || 0;
 
-        const messageIndex =
-          count % genderCopies[beforeMatch ? 'before' : 'after'].length;
-        return genderCopies[beforeMatch ? 'before' : 'after'][messageIndex];
+        const messageIndex = count % genderCopies['before'].length;
+        return genderCopies['before'][messageIndex];
       } else {
-        return genderCopies[beforeMatch ? 'before' : 'after'][0];
+        return genderCopies['after'][0];
       }
     },
     [userData?.gender, beforeMatch]
