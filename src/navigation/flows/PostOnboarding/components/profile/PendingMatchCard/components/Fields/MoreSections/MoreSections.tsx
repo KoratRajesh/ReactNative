@@ -50,7 +50,7 @@ const MoreSections = ({ moreSections, variant }: Props) => {
           style={[styles.datingIntentionsWrapper, backgroundStyles]}
         >
           <FastImage source={assetsMap[item[0]][variant]} style={styles.icon} />
-          <View style={{ rowGap: 4 }}>
+          <View style={{ rowGap: 4, flex: 1 }}>
             <StyledText style={styles.titleWrapper} variant="b1-m">
               {item[1]}
             </StyledText>

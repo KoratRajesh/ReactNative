@@ -28,13 +28,18 @@ import { ScrollIndicator, Show } from '@components';
 import {
   useFetchAvailableItems,
   useFetchOfferLimits,
+  useSchmoozedYouCache,
   useScrollPercent,
 } from '@hooks';
 
 import styles from './styles';
 import { colors } from '@foundation';
 
-import type { PendingMatchRef, Props } from './types';
+import type {
+  MatchReactionEventProperties,
+  PendingMatchRef,
+  Props,
+} from './types';
 import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
 import { ActionModal } from './components';
 
@@ -68,8 +73,6 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
     const [yOffset, setYOffset] = useState(0);
 
-    // const [showGuide, setShowGuide] = useState(false);
-
     const [type, setType] = useState<PurchasableGroupTypes | ''>('');
     const [invoiceTitle, setInvoiceTitle] = useState('');
 
@@ -78,13 +81,47 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     const scrollFunctions = useContext(ScrollHandlerProviderValueContext);
     const { data: offerLimits } = useFetchOfferLimits();
 
-    const commonMixPanelProperties = useMemo(
-      () => ({
+    const { data: syCacheData } = useSchmoozedYouCache({
+      select: (data) => ({
+        recentMatches: data.recentMatches,
+      }),
+    });
+
+    const recentMatches = useMemo(() => {
+      if (!syCacheData?.recentMatches) return [];
+      return syCacheData.recentMatches;
+    }, [syCacheData?.recentMatches]);
+
+    const commonMixPanelProperties = useMemo(() => {
+      const isRecentMatch = recentMatches.some(
+        (match) =>
+          match.otherUserProfile.userId === data.otherUserProfile.userId
+      );
+      return {
         otherUserId: data.otherUserProfile.userId,
         screen: variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
-      }),
-      [data.otherUserProfile.userId, variant]
-    );
+        tag_name: isRecentMatch
+          ? 'new_match'
+          : data.otherUserProfile.activityStatus
+          ? 'active_match'
+          : undefined,
+        profile_verified: data.otherUserProfile.isProfileVerified,
+        premium_interaction: data.matchUserActions.isSuperliked
+          ? 'superliked'
+          : data.matchUserActions.compliments.length > 0
+          ? 'complimented'
+          : undefined,
+        prompt_count: data.otherUserProfile.bioPromptResponses.length,
+        photo_count: data.otherUserProfile.userMedia.length,
+        profile_completition: data.otherUserProfile.profileCompletionPercentage,
+        matchType:
+          variant == 'blue'
+            ? 'schmoozed_you'
+            : matchType === 'pending'
+            ? 'match_rec'
+            : 'u1_match_rec',
+      };
+    }, [data, matchType, recentMatches, variant]);
 
     const onOfferPaymentSuccess = useCallback(
       (
@@ -145,27 +182,6 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     const hideActionModal = useCallback(() => {
       actionModalOpacity.value = withTiming(0, { duration: 100 });
     }, [actionModalOpacity]);
-    // const onScroll = (e) => {
-    //   if (focused) return;
-    //   const y = e.nativeEvent.contentOffset.y;
-    //   if (y > scrollValue && headerVisible && y > headerHeight / 2) {
-    //     Animated.spring(animation, {
-    //       toValue: 0,
-    //       useNativeDriver: true,
-    //       bounciness: 0,
-    //     }).start();
-    //     headerVisible = false;
-    //   }
-    //   if (y < scrollValue && !headerVisible) {
-    //     Animated.spring(animation, {
-    //       toValue: 1,
-    //       useNativeDriver: true,
-    //       bounciness: 0,
-    //     }).start();
-    //     headerVisible = true;
-    //   }
-    //   scrollValue = y;
-    // };
 
     const { scrollPercent, updateScrollPercent } = useScrollPercent({
       onUpdate: (percent) => {
@@ -175,100 +191,6 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         });
       },
     });
-
-    const schmoozeMatch = (floatingButton: boolean) => {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-      const action =
-        data.matchUserActions.compliments.length > 0
-          ? 'Complimented'
-          : data.matchUserActions.isSuperliked
-          ? 'Supervibed'
-          : 'Liked';
-      if (floatingButton) {
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.MatchRecCard,
-          eventName: 'Reaction Floating Action Button',
-          properties: {
-            otherUserId: data.otherUserProfile.userId,
-            button: 'schmooze',
-            action,
-            screen:
-              variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
-            matchType:
-              variant == 'blue'
-                ? 'schmoozed_you'
-                : matchType === 'pending'
-                ? 'match_rec'
-                : 'u1_match_rec',
-          },
-        });
-      } else {
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.MatchRecCard,
-          eventName: 'Schmooze Button',
-          properties: {
-            otherUserId: data.otherUserProfile.userId,
-            action,
-            screen:
-              variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
-            matchType:
-              variant == 'blue'
-                ? 'schmoozed_you'
-                : matchType === 'pending'
-                ? 'match_rec'
-                : 'u1_match_rec',
-          },
-        });
-      }
-      hideActionModal();
-      if (switchToCustomState) {
-        primitiveStorage.set(
-          MetaInfoStorageKeys.TempMatchCountSnapshot,
-          MemeSwipeCountManager.swipeCount
-        );
-      }
-      onAction('schmooze');
-    };
-
-    const snoozeMatch = async (floatingButton: boolean) => {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.MatchRecCard,
-        eventName: 'Snooze Button',
-        properties: {
-          ...commonMixPanelProperties,
-          button: 'snooze',
-          screen:
-            variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
-          matchType:
-            variant == 'blue'
-              ? 'schmoozed_you'
-              : matchType === 'pending'
-              ? 'match_rec'
-              : 'u1_match_rec',
-        },
-      });
-      if (floatingButton) {
-        // AnalyticsManager.logEvent({
-        //   eventType: EventEnum.MatchRecCard,
-        //   eventName: 'Reaction Floating Action Button',
-        //   properties: {
-        //     ...commonMixPanelProperties,
-        //     button: 'snooze',
-        //     screen:
-        //       variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
-        //   },
-        // });
-      } else {
-        // AnalyticsManager.logEvent({
-        //   eventType: EventEnum.MatchRecCard,
-        //   eventName: 'Snooze Button',
-        //   properties: commonMixPanelProperties,
-        // });
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-      }
-      hideActionModal();
-      onAction('snooze');
-    };
 
     const navigateToPricing = useCallback(
       (groupType: PurchasableGroupTypes) => {
@@ -284,57 +206,85 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       [navigate, onPaymentSuccess]
     );
 
+    const getOtherUserAction = useCallback((): string => {
+      const matchUserActions = data.matchUserActions;
+      if (matchUserActions.compliments.length > 0) return 'Complimented';
+      if (matchUserActions.isSuperliked) return 'Supervibed';
+      return 'Liked';
+    }, [data.matchUserActions]);
+
+    const logMatchEvent = useCallback(
+      (eventName: string, properties: MatchReactionEventProperties) => {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.MatchRecCard,
+          eventName: eventName,
+          properties: {
+            ...commonMixPanelProperties,
+            ...properties,
+          },
+        });
+      },
+      [commonMixPanelProperties]
+    );
+
     const superVibeMatch = useCallback(
       async (floatingButton: boolean) => {
+        logMatchEvent('Superlike Button', {
+          isFloatingButton: floatingButton,
+        });
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-        if (floatingButton) {
-          AnalyticsManager.logEvent({
-            eventType: EventEnum.MatchRecCard,
-            eventName: 'Reaction Floating Action Button',
-            properties: {
-              ...commonMixPanelProperties,
-              button: 'superlike',
-              matchType:
-                variant == 'blue'
-                  ? 'schmoozed_you'
-                  : matchType === 'pending'
-                  ? 'match_rec'
-                  : 'u1_match_rec',
-            },
-          });
-        } else {
-          AnalyticsManager.logEvent({
-            eventType: EventEnum.MatchRecCard,
-            eventName: 'Superlike Button',
-            properties: {
-              ...commonMixPanelProperties,
-              matchType:
-                variant == 'blue'
-                  ? 'schmoozed_you'
-                  : matchType === 'pending'
-                  ? 'match_rec'
-                  : 'u1_match_rec',
-            },
-          });
-        }
-        if (
-          purchasedItemsDetails &&
-          purchasedItemsDetails?.itemsAvailable.superlike > 0
-        ) {
+
+        if (purchasedItemsDetails?.itemsAvailable?.superlike ?? 0 > 0) {
           onAction('superlike');
         } else {
           navigateToPricing('SUPERLIKE');
         }
       },
       [
-        commonMixPanelProperties,
-        matchType,
+        logMatchEvent,
         navigateToPricing,
         onAction,
-        purchasedItemsDetails,
-        variant,
+        purchasedItemsDetails?.itemsAvailable?.superlike,
       ]
     );
+
+    const schmoozeMatch = useCallback(
+      (floatingButton: boolean) => {
+        const otherUserAction = getOtherUserAction();
+        logMatchEvent('Schmooze Button', {
+          isFloatingButton: floatingButton,
+          otherUserAction,
+        });
+
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+        hideActionModal();
+        if (switchToCustomState) {
+          primitiveStorage.set(
+            MetaInfoStorageKeys.TempMatchCountSnapshot,
+            MemeSwipeCountManager.swipeCount
+          );
+        }
+        onAction('schmooze');
+      },
+      [
+        getOtherUserAction,
+        hideActionModal,
+        logMatchEvent,
+        onAction,
+        switchToCustomState,
+      ]
+    );
+
+    const snoozeMatch = async (floatingButton: boolean) => {
+      const otherUserAction = getOtherUserAction();
+      logMatchEvent('Snooze Button', {
+        isFloatingButton: floatingButton,
+        otherUserAction,
+      });
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      hideActionModal();
+      onAction('snooze');
+    };
 
     const actionModalStyle = useAnimatedStyle(() => {
       return {
@@ -350,19 +300,6 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     const onPressHeader = useCallback(() => {
       scrollToTop(true);
     }, [scrollToTop]);
-
-    const onCloseActionModal = () => {
-      // AnalyticsManager.logEvent({
-      //   eventType: EventEnum.MatchRecCard,
-      //   eventName: 'Close Reaction Options Button',
-      //   properties: commonMixPanelProperties,
-      // });
-      hideActionModal();
-    };
-
-    // const onPressGuideModal = () => {
-    //   setShowGuide(false);
-    // };
 
     useEffect(() => {
       if (!!type && !!invoiceTitle) {
@@ -397,11 +334,6 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
 
     const onScrollBeginDrag = useCallback(() => {
       if (scrollFunctions?.collapseHeader) {
-        AnalyticsManager.logEvent({
-          eventName: 'Collapse Compliment Card',
-          eventType: EventEnum.MatchRecCard,
-          properties: { action: 'drag' },
-        });
         scrollFunctions.collapseHeader();
       }
       hideActionModal();
@@ -504,7 +436,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           <ActionModal
             isPendingMatchRec={variant === 'green' && matchType === 'pending'}
             opacity={actionModalOpacity}
-            onClose={onCloseActionModal}
+            onClose={hideActionModal}
             onSchmoozePress={() => schmoozeMatch(true)}
             onSnoozePress={() => snoozeMatch(true)}
             onSupervibePress={() => superVibeMatch(true)}

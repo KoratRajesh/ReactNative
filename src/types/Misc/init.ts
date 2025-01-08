@@ -30,6 +30,11 @@ interface Init_Raw {
     title: string;
     description: string;
   }[];
+  onboarding_profile_photo_guide: {
+    Male: string[];
+    Female: string[];
+    'Non-Binary': string[];
+  };
   profile_verification_placeholder: {
     images: {
       url: string;

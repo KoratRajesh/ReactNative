@@ -13,6 +13,7 @@ import {
 import styles from './styles';
 import { useCallback, useRef } from 'react';
 import VerificationModal from '../VerificationModal';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const VerificationFilter = () => {
   const { data: onlyVerifiedProfiles } = useFetchSYFilters({
@@ -28,12 +29,20 @@ const VerificationFilter = () => {
   const verificationModalRef = useRef<BottomModalRef>(null);
 
   const onPressCheckbox = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.SchmoozedYouScreen,
+      eventName: 'Verification Filter Clicked',
+      properties: {
+        user_verification_state: verificationState,
+        only_verified_profiles: !onlyVerifiedProfiles,
+      },
+    });
     if (verificationState === 'VERIFIED') {
       toggleVerificationFilter();
     } else {
       verificationModalRef.current?.present();
     }
-  }, [toggleVerificationFilter, verificationState]);
+  }, [onlyVerifiedProfiles, toggleVerificationFilter, verificationState]);
 
   return (
     <Pressable style={styles.wrapper} onPress={onPressCheckbox}>

@@ -36,9 +36,9 @@ const PhotoAssistantModal = ({ onPress }: Props) => {
     <View style={styles.wrapper}>
       <View style={styles.topWrapper}>
         <StyledText style={styles.safelyTitle} variant="h3">
-          Choose the right photo
+          Choose the right photos, get better matches
         </StyledText>
-        <StyledText style={styles.grayText} variant="b2-m">
+        <StyledText style={styles.grayText} variant="c1-m">
           by Schmooze Security
         </StyledText>
       </View>

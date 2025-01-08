@@ -1,38 +1,31 @@
 import { View, Pressable } from 'react-native';
 import styles from './styles';
-import { StyledText } from '@components';
+import { HighlightedText, StyledText } from '@components';
 import { Props } from './types';
+import { colors } from '@foundation';
 
 const ConfirmationModal = ({
   icon,
   title,
   subtitle,
-  highlightWord,
+  highlightWords,
   onConfirm,
   onCancel,
   confirmText = 'Yes',
   cancelText = 'No',
 }: Props) => {
-  const parts = title.split(new RegExp(`(${highlightWord})`, 'gi'));
   return (
     <View style={styles.wrapper}>
       <View style={styles.iconWraper}>{icon}</View>
       <View style={styles.titleWraper}>
-        <StyledText style={styles.title} variant="h3">
-          {parts.map((part) => (
-            <StyledText
-              key={part}
-              variant="h3"
-              style={
-                part.toLowerCase() === highlightWord.toLowerCase()
-                  ? styles.highlightWord
-                  : styles.title
-              }
-            >
-              {part}
-            </StyledText>
-          ))}
-        </StyledText>
+        <HighlightedText
+          color={colors.primary.blueShadesBlue_4}
+          colorVariant="h3"
+          coloredWords={highlightWords}
+          style={styles.title}
+          text={title}
+          variant="h3"
+        />
         <StyledText style={styles.subtitle} variant="b2-m">
           {subtitle}
         </StyledText>

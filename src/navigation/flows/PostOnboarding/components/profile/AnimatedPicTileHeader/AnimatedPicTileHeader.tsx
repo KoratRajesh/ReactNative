@@ -115,17 +115,12 @@ const AnimatedPicTileHeader = ({
   const toggleHeader = useCallback(() => {
     if (!isComplimented) return;
     if (isDividerVisible) {
-      AnalyticsManager.logEvent({
-        eventName: 'Collapse Compliment Card',
-        eventType: EventEnum.MatchRecCard,
-        properties: { action: 'touch' },
-      });
       collapseHeader();
     } else {
       AnalyticsManager.logEvent({
         eventName: 'Expand Compliment Card',
         eventType: EventEnum.MatchRecCard,
-        properties: { action: 'touch' },
+        properties: { action: 'tap' },
       });
       expandHeader();
     }

@@ -5,6 +5,7 @@ export { default as ExternalModal } from './ExternalModal';
 export { default as ForceUpdateIntervention } from './ForceUpdateIntervention';
 export { default as NotificationIntervention } from './NotificationIntervention';
 export { default as ResetCompleteIntervention } from './ResetCompleteIntervention';
+export { default as UpdateProfileIntervention } from './UpdateProfileIntervention';
 
 export {
   RatingReviewModal as RatingReviewInterventionContent,

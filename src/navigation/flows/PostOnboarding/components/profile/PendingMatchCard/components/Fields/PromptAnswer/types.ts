@@ -4,4 +4,8 @@ export interface Props {
   variant: 'blue' | 'green';
   index: number;
   matchType?: 'pending' | 'schmooze';
+  matchUserPic?: string;
+  showPromtNudge?: boolean;
+  nudgeMessage?: string;
+  nudgeHighlightedWords?: string[];
 }

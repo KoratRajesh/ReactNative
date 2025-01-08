@@ -4,12 +4,14 @@ import Toast from 'react-native-toast-message';
 import {
   SchmoozedYouCacheData,
   SchmoozedYouMatchesV2QueryData,
+  SYFiltersData,
   useAuth,
 } from '@hooks';
 import { QueryKeyGenerator } from '@utils';
 import { useQueryClient } from '@providers';
 import { getSingleSchmoozedYouMatch } from '@api';
 import type { MatchProfile } from '@api/v3/matches/types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const useUpdateSchmoozedYouMatches = () => {
   const queryClient = useQueryClient();
@@ -116,6 +118,14 @@ const useUpdateSchmoozedYouMatches = () => {
       if (isCached) return;
       const matchData = await fetchMatchData(userId);
       if (!matchData) return;
+
+      const isMatchVerified = matchData.otherUserProfile.isProfileVerified;
+      const isVerificationFilterOn = queryClient.getQueryData<SYFiltersData>(
+        QueryKeyGenerator.SyFilters()
+      )?.onlyVerifiedProfiles;
+
+      if (isVerificationFilterOn && !isMatchVerified) return;
+
       const allMatchesIds = queryClient
         .getQueryData<SchmoozedYouMatchesV2QueryData>(
           QueryKeyGenerator.SchmoozedYouBucketedMatches()
@@ -130,6 +140,10 @@ const useUpdateSchmoozedYouMatches = () => {
               matchData?.otherUserProfile.userMedia[0].photoUrl ?? '',
             name: matchData?.otherUserProfile.firstName ?? '',
             onPressView: () => {
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.SchmoozedYouScreen,
+                eventName: 'Snackbar Clicked',
+              });
               onPressToastViewProfile();
             },
           },

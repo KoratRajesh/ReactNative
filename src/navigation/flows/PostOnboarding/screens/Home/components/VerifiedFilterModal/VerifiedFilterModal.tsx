@@ -6,12 +6,20 @@ import { useNavigation } from '@react-navigation/native';
 import { SchmoozedYouMatchesScreenNavigationProp } from '../../types';
 import { Props } from './types';
 import { colors } from '@foundation';
+import { AnalyticsManager, EventEnum } from '@managers';
 
-const VerificationModal = ({ onClose, name, photoUrl }: Props) => {
+const VerifiedFilterModal = ({ onClose, name, photoUrl }: Props) => {
   const navigation = useNavigation<SchmoozedYouMatchesScreenNavigationProp>();
 
   const onPressVerify = () => {
     onClose();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.VerifyProfileNudge,
+      eventName: 'Clicked',
+      properties: {
+        flow: 'other_user_verified_filter',
+      },
+    });
     navigation.navigate('UserProfile', {
       screen: 'UserProfileEdit',
       params: { scrollToSection: 'verify' },
@@ -39,4 +47,4 @@ const VerificationModal = ({ onClose, name, photoUrl }: Props) => {
   );
 };
 
-export default VerificationModal;
+export default VerifiedFilterModal;

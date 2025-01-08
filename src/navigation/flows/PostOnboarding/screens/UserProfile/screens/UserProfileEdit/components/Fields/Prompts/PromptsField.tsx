@@ -109,7 +109,6 @@ const PromptsField = (props, ref) => {
         promt: type === BioPromtType.AddBio ? 'Bio' : '',
         index: index,
         response: '',
-        isExternal: false,
         onPromtSave: onPromtSave,
       });
     }, 250);
@@ -170,7 +169,6 @@ const PromptsField = (props, ref) => {
         promt: prompt,
         index: index,
         response: localPrompt?.response ?? '',
-        isExternal: localPrompt?.is_external,
         onPromtSave: onPromtSave,
       });
     }, 500);

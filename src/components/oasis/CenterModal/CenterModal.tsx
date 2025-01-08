@@ -5,7 +5,7 @@ import styles from './styles';
 import { CenterModalRef, Props } from './types';
 
 const CenterModal = forwardRef<CenterModalRef, Props>(
-  ({ children, onDismiss, ...props }, ref) => {
+  ({ children, dismissible = true, onDismiss, ...props }, ref) => {
     const [isVisible, setIsVisible] = useState(false);
     const present = () => {
       setIsVisible(true);
@@ -16,6 +16,7 @@ const CenterModal = forwardRef<CenterModalRef, Props>(
       }
       setIsVisible(false);
     }, [onDismiss]);
+
     useImperativeHandle(
       ref,
       () => ({
@@ -24,8 +25,9 @@ const CenterModal = forwardRef<CenterModalRef, Props>(
       }),
       [dismiss]
     );
+
     const onClose = () => {
-      dismiss();
+      if (dismissible) dismiss();
     };
     return (
       <Modal

@@ -46,6 +46,7 @@ const ViewProfileSheet = () => {
     Work: data.work,
     College: data.school,
     'Languages I know': data.languages?.join(', '),
+    occupationalStatus: data.occupationalStatus,
   };
   const moreSections = {
     datingIntentions: data.datingIntentions,
@@ -97,7 +98,9 @@ const ViewProfileSheet = () => {
         </PaddedWrapper>
         <Show
           when={
-            !!profession.Work || !!profession.College || !!profession.Languages
+            !!profession.Work ||
+            !!profession.College ||
+            !!profession['Languages I know']
           }
         >
           <PaddedWrapper>

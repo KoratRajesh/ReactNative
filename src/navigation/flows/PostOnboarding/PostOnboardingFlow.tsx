@@ -2124,6 +2124,20 @@ const PostOnboardingFlow = () => {
                   title: interventionData.modal_meta.title,
                 });
               }
+            } else if (interventionData.type === 'EDIT_PROFILE') {
+              if (
+                interventionData.subtype === 'PROFILE_COMPLETION_MEME_SWIPES'
+              ) {
+                client.setQueryData(
+                  QueryKeyGenerator.Intervention(),
+                  (data: InterventionQueryData) => {
+                    return {
+                      ...data,
+                      showMemeSwipesEditProfileIntervention: true,
+                    };
+                  }
+                );
+              }
             } else if (
               interventionData.type === 'INVITE_YOUR_CRUSH' &&
               interventionData.subtype === 'CRUSH_JOINED'
