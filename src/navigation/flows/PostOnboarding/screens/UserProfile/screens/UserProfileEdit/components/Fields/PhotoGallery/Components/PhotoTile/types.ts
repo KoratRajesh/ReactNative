@@ -30,6 +30,7 @@ export type RenderCardProps = {
   photoData: TransformedData;
   editPhoto: (transformData: TransformedData) => void;
   onPressPlusBotton: () => void;
+  placeholderText: string;
   isLoading: boolean;
   id?: string;
   index: number;

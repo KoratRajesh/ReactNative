@@ -34,9 +34,10 @@ const SchmoozerScreen = ({ navigation, route }: Props) => {
     <ScreenFrame screenName="Onboarding">
       <View style={[styles.contentWrapper, contentWrapperStyle]}>
         <View style={styles.metaText}>
-          <StyledText variant="h1">You are awesome</StyledText>
+          <StyledText variant="h1">Welcome, Trailblazer!</StyledText>
           <StyledText style={styles.extraMetaText} variant="b1-m">
-            Glad to have you in the growing community of schmoozers
+            You’ve joined 2 Million+ users finding their vibe match on Schmooze.
+            Ready to shine?
           </StyledText>
         </View>
         <View style={styles.card}>

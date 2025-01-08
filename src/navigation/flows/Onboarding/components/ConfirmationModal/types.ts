@@ -3,7 +3,7 @@ import { ReactElement } from 'react';
 export type Props = {
   icon: ReactElement;
   title: string;
-  highlightWord: string;
+  highlightWords: string[];
   subtitle: string;
   onConfirm: () => void;
   onCancel: () => void;

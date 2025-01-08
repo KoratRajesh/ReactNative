@@ -20,6 +20,7 @@ import type { AgeProp, Props } from './types';
 import { getAge } from '@utils';
 import { ConfirmationModal } from '@navigation/flows/Onboarding/components';
 import { colors } from '@foundation';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const MIN_AGE: number = Constants.expoConfig?.extra?.userMinAge;
 const MAX_AGE: number = Constants.expoConfig?.extra?.userMaxAge;
@@ -27,6 +28,10 @@ const MAX_AGE: number = Constants.expoConfig?.extra?.userMaxAge;
 const Form = ({ initialSelectedGenders = [], onSubmit, flow }: Props) => {
   const { data } = useUserDetailsQuery();
   const confirmationModalRef = useRef<CenterModalRef>(null);
+  const genderMap: { [key: string]: string } = {
+    Male: 'Men',
+    Female: 'Women',
+  };
 
   const calculateAge = useCallback((birthday: Date) => {
     const calculatedAge = getAge(birthday);
@@ -96,6 +101,10 @@ const Form = ({ initialSelectedGenders = [], onSubmit, flow }: Props) => {
 
   const onPressConfirm = useCallback(async () => {
     confirmationModalRef.current?.dismiss();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingDatingPreferences,
+      eventName: 'Save',
+    });
     const uploadObj = {
       matchWithGenders: [...selectedGenders],
       matchWithMaxAge: ageRange[1],
@@ -108,6 +117,9 @@ const Form = ({ initialSelectedGenders = [], onSubmit, flow }: Props) => {
     mutate(uploadObj);
   }, [ageRange, flow, mutate, selectedGenders]);
 
+  const gendersString = [...selectedGenders]
+    .map((gender) => genderMap[gender] || gender)
+    .join(', ');
   return (
     <>
       <View style={styles.wrapper}>
@@ -124,9 +136,9 @@ const Form = ({ initialSelectedGenders = [], onSubmit, flow }: Props) => {
       </View>
       <CenterModal ref={confirmationModalRef}>
         <ConfirmationModal
-          highlightWord={[...selectedGenders].join(', ')}
+          highlightWords={[gendersString]}
           subtitle="If not, edit your preferences now"
-          title={`You want to match with ${[...selectedGenders].join(', ')}?`}
+          title={`You want to match with ${gendersString}?`}
           icon={
             <HeartIcon
               isFilled

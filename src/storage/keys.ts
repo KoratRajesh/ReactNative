@@ -59,5 +59,8 @@ export enum MetaInfoStorageKeys {
   LastRouteName = 'meta.lastRouteName',
   SYRefetchCondition = 'meta.syRefetchCondition',
   BioTipsShown = 'meta.bioTipsShown',
+  OpenEditProfileFirstTime = 'meta.openEditProfileFirstTime',
+  MemeSwipeEditProfileInfo = 'meta.memeSwipeEditProfileInfo',
+  MatchRecPromtNudge = 'meta.matchRecPromtNudge',
   SYVerificationCheck = 'meta.syVerificationCheck',
 }

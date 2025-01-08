@@ -49,6 +49,8 @@ const transformSingleMatch = (match: MatchRaw): MatchProfile => {
       distance: match_details.distance ?? -1,
     },
     otherUserProfile: {
+      profileCompletionPercentage:
+        other_user_profile.profile_completion_percentage,
       artists: other_user_profile.artists?.map((artistRaw) => {
         return {
           externalId: artistRaw.external_id,

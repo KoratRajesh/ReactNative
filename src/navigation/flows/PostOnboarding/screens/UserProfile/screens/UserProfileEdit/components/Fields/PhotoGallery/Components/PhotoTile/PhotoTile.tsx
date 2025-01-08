@@ -5,9 +5,14 @@ import AnimatedLottieView from 'lottie-react-native';
 import * as Haptics from 'expo-haptics';
 import { useSharedValue } from 'react-native-reanimated';
 
-import { dimensions } from '@foundation';
+import { borderWidths, dimensions } from '@foundation';
 import { UserMedia } from '@types';
-import { useAppAssets, useImageHeaders, useUserDetailsQuery } from '@hooks';
+import {
+  useAppAssets,
+  useFetchInitData,
+  useImageHeaders,
+  useUserDetailsQuery,
+} from '@hooks';
 
 import {
   EditIcon,
@@ -17,11 +22,8 @@ import {
   SortableList,
 } from '@components';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
 
 import { areObjectsEqual } from '@utils';
-
-import MainTag from '../MainTag';
 
 import { styles } from './styles';
 
@@ -32,6 +34,10 @@ import type {
   RenderCardProps,
 } from './types';
 import { Positions } from '@components/shared/SortableList/config';
+import {
+  MainPhotoTag,
+  PhotoPlaceHolder,
+} from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/components';
 
 const PhotoTile = ({
   selectedPhotos,
@@ -41,6 +47,9 @@ const PhotoTile = ({
   onShuffleImages,
   presentUnclearPhotoSheet,
 }: Props) => {
+  const { data: photoPlaceholders } = useFetchInitData({
+    select: (data) => data.onboardingProfilePhotoGuide,
+  });
   const { data: userData } = useUserDetailsQuery({
     select: (data) => ({
       userMedia: data.userMedia,
@@ -50,20 +59,29 @@ const PhotoTile = ({
   const { data: placeholder } = useAppAssets({
     select: (data) => data.other['user-placeholder'],
   });
+  const { data: gender } = useUserDetailsQuery({
+    select: (data) => data.gender,
+  });
+  const genderMap = new Map([
+    ['Male', photoPlaceholders?.male],
+    ['Female', photoPlaceholders?.female],
+    ['Non-Binary', photoPlaceholders?.nonBinary],
+  ]);
+  const sourceList: string[] = genderMap.get(gender ?? 'Male') ?? [];
+
   const dataToRender = useCallback(() => {
     const selectedPhotosArray = Array.from(selectedPhotos);
-    if (selectedPhotosArray.length < 5) {
-      const transformedDataItem: TransformedData = {
-        local: placeholder ?? '',
-        status: 'initial',
-        cloudinary: placeholder ?? '',
-        uuid: '',
-      };
-      const addImageItem = [placeholder ?? '', transformedDataItem] as [
-        string,
-        TransformedData
-      ];
-      selectedPhotosArray.push(addImageItem);
+    //Ensure 5 cards
+    while (selectedPhotosArray.length < 5) {
+      selectedPhotosArray.push([
+        placeholder ?? '',
+        {
+          local: '',
+          status: 'initial',
+          cloudinary: placeholder ?? '',
+          uuid: `placeholder-${selectedPhotosArray.length}`,
+        },
+      ]);
     }
     return selectedPhotosArray;
   }, [placeholder, selectedPhotos]);
@@ -138,6 +156,7 @@ const PhotoTile = ({
         isLoading={isLoading}
         isMainTagVisible={index === 0}
         photoData={photoData}
+        placeholderText={sourceList[index % sourceList.length]}
         editPhoto={() => {
           updatePhoto(photoData);
         }}
@@ -178,13 +197,10 @@ const RenderCard = ({
   isLoading,
   index,
   isMainTagVisible,
+  placeholderText,
 }: RenderCardProps) => {
   const editImage = () => editPhoto(photoData);
   const status = photoData.status;
-  const { data: placeholder } = useAppAssets({
-    select: (data) => data.other['user-placeholder'],
-  });
-
   const onPressPlus = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfilePictures,
@@ -195,25 +211,25 @@ const RenderCard = ({
   const onClick = photoData.status === 'success' ? editImage : onPressPlus;
   const headers = useImageHeaders();
   return (
-    <Pressable style={styles.card} onPress={onClick}>
+    <Pressable
+      style={[
+        styles.card,
+        styles.nonEmptyCard,
+        {
+          borderWidth:
+            status === 'initial' ? borderWidths.normal : borderWidths.zero,
+        },
+      ]}
+      onPress={onClick}
+    >
       <FastImage
         resizeMode="cover"
-        source={{ uri: placeholder, headers }}
         style={[styles.image, { ...StyleSheet.absoluteFillObject }]}
-      />
-      <FastImage
-        resizeMode="cover"
         source={{
           uri: photoData.local ?? photoData.cloudinary,
           cache: 'web',
           headers,
         }}
-        style={[
-          styles.image,
-          {
-            borderWidth: status === 'initial' ? 1.2 : 0,
-          },
-        ]}
       />
       <Show when={photoData.status === 'loading'}>
         <View style={[styles.image, styles.scrim]} />
@@ -224,9 +240,16 @@ const RenderCard = ({
       <Show when={photoData?.status !== 'success'}>
         <PlusButton picState={photoData} onPressPlusBotton={onPressPlus} />
       </Show>
+      <Show
+        when={
+          photoData?.status !== 'loading' && photoData?.status !== 'success'
+        }
+      >
+        <PhotoPlaceHolder placeholderText={placeholderText} />
+      </Show>
       <Show when={index === 0 && !isLoading && isMainTagVisible}>
         <View style={styles.mainTag}>
-          <MainTag />
+          <MainPhotoTag />
         </View>
       </Show>
     </Pressable>

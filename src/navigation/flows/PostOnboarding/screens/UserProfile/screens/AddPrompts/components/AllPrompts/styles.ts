@@ -10,6 +10,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   chip: {
+    backgroundColor: colors.common.white,
     borderColor: colors.divider.dividerBlueDiv,
     borderRadius: borderRadii['full'],
     borderWidth: borderWidths['normal'],
@@ -19,7 +20,11 @@ const styles = StyleSheet.create({
   chipText: {
     color: colors.typography.onyx,
   },
-  divider: {
+  dividerBlue: {
+    backgroundColor: colors.divider.dividerBlueDiv,
+    height: stroke['md'],
+  },
+  dividerWhite: {
     backgroundColor: colors.divider.dividerWhiteDiv,
     height: stroke['md'],
   },

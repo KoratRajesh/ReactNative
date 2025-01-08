@@ -1,7 +1,7 @@
 import { Dispatch, SetStateAction } from 'react';
 
 export type Props = {
-  navigateToNextScreen: (profileImage: string) => void;
+  navigateToNextScreen: () => void;
   navigateToCameraCapture: (callback: (uri: string) => void) => void;
   navigateToMediaPicker: ({
     maxLimit,

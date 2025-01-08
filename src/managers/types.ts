@@ -94,6 +94,7 @@ export enum EventEnum {
   OnboardingProfession = 'Onboarding Work/Study',
   OnboardingPictures = 'Onboarding Pictures',
   OnboardingDatingPreferences = 'Onboarding Dating Preferences',
+  OnboardingPrompts = 'Onboarding Prompts',
   OnboardingMemeVibe = 'Onboarding Meme Vibe',
   OnboardingPermissionsScreen = 'Onboarding Permissions Screen',
   OnboardingPlaylist = 'Onboarding Playlist',

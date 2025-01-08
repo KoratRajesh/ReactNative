@@ -1,5 +1,17 @@
-import { BottomSheet, BottomSheetRef, ScreenFrame } from '@components';
-import { Keyboard, KeyboardAvoidingView, Platform, View } from 'react-native';
+import {
+  BottomSheet,
+  BottomSheetRef,
+  ScreenFrame,
+  Show,
+  StyledText,
+} from '@components';
+import {
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  View,
+} from 'react-native';
 import { gradients } from '@foundation';
 import { Props } from './types';
 import styles from './styles';
@@ -17,9 +29,13 @@ import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import AddPromtAnswer from './components/AddPromtAnswer';
 import { Prompt } from '@types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { LinearGradient } from 'expo-linear-gradient';
+import FastImage from 'react-native-fast-image';
+import Toast from 'react-native-toast-message';
 
 const AddPromptsScreen = ({ navigation, route }: Props) => {
-  const { onPromtSave, promt, response, type } = route.params;
+  const { onPromtSave, promt, response, type, matchUserPic, showToast } =
+    route.params;
   const addPromptSheetRef = useRef<BottomSheetRef>(null);
   const isPromtSave = useRef(false);
   const promtTypeRef = useRef<BioPromtType | null>(null);
@@ -34,6 +50,14 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
     select: (data) => data.bioPromptResponses,
   });
 
+  const showBackToMatch = useMemo(() => {
+    return (
+      matchUserPic &&
+      (currentPromtType === BioPromtType.PickPrompt ||
+        currentPromtType === BioPromtType.ExplorePrompts)
+    );
+  }, [matchUserPic, currentPromtType]);
+
   const isBioAdded = useMemo(() => {
     const promptsMap = bioPromptResponses?.map((prompt) => prompt.prompt) ?? [];
     return promptsMap.includes('Bio');
@@ -42,15 +66,21 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
   const { mutateAsync, isLoading } = useUserDetailsMutation({
     onSuccess: () => {
       isPromtSave.current = true;
+      if (showToast) {
+        Toast.show({
+          type: 'successToast',
+          text1: `The prompt has been added successfully.`,
+        });
+      }
       onPressBack();
     },
   });
 
-  const onPressBack = () => {
+  const onPressBack = useCallback(() => {
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
-  };
+  }, [navigation]);
 
   const selectPromptAndCloseSheet = (type: BioPromtType) => {
     AnalyticsManager.logEvent({
@@ -85,7 +115,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
     addPromptSheetRef.current?.present();
   };
 
-  const handleEvent = () => {
+  const handleEvent = useCallback(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfilePrompt,
       eventName: 'Save Button',
@@ -94,14 +124,21 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
           promtTypeRef.current === null
             ? BioPromtType.AddBio
             : promtTypeRef.current,
+        ...(showToast && { from: 'u1_match_rec' }),
       },
+    });
+  }, [showToast]);
+
+  const onTipsClick = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfilePrompt,
+      eventName: 'Bio Hint Clicked',
     });
   };
 
   const saveAnswerAndCloseSheet = useCallback(
     ({ answer, prompt, isExternal }) => {
       handleEvent();
-      const isExternalEdit = isExternal ?? route.params.isExternal;
       const formattedText = answer.replace(/\s/g, '');
       if (formattedText.length === 0) return;
 
@@ -109,11 +146,17 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
       newPrompts[route.params.index] = {
         prompt: prompt ?? localPrompt.prompt,
         response: answer,
-        ...(!!isExternalEdit && { is_external: isExternalEdit }),
+        ...(!!isExternal && { is_external: isExternal }),
       };
       mutateAsync({ bioPromptResponses: newPrompts });
     },
-    [bioPromptResponses, route.params, localPrompt, mutateAsync]
+    [
+      handleEvent,
+      bioPromptResponses,
+      route.params.index,
+      localPrompt.prompt,
+      mutateAsync,
+    ]
   );
 
   const renderComponent = useMemo(() => {
@@ -125,6 +168,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
             isLoading={isLoading}
             selectedPrompt={localPrompt.prompt}
             onSubmit={saveAnswerAndCloseSheet}
+            onTipsClick={onTipsClick}
           />
         );
       case BioPromtType.CreatePrompt:
@@ -183,7 +227,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
         setCurrentPromtType(promtTypeRef.current);
         promtTypeRef.current = null;
       }
-      onPromtSave(isPromtSave.current);
+      if (onPromtSave) onPromtSave(isPromtSave.current);
     });
     return () => {
       listener();
@@ -202,6 +246,23 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
             onPressBack={onPressBack}
             onPressHeader={onPressHeader}
           />
+          <Show when={!!showBackToMatch}>
+            <Pressable onPress={onPressBack}>
+              <LinearGradient
+                colors={gradients.extraDarkBlue}
+                style={styles.backToMatchWrap}
+              >
+                <FastImage
+                  resizeMode="cover"
+                  source={{ uri: matchUserPic ?? '' }}
+                  style={styles.profilePicWrap}
+                />
+                <StyledText style={styles.backToMatchText} variant="b2-m">
+                  Back to match
+                </StyledText>
+              </LinearGradient>
+            </Pressable>
+          </Show>
         </View>
         <BottomSheet ref={addPromptSheetRef}>
           <AddPromptSheetContent

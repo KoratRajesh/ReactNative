@@ -27,6 +27,7 @@ import firestore from '@react-native-firebase/firestore';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
 import { useRealm } from '@realm/react';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 const Header = () => {
   const ugcSheetRef = useRef<BottomSheetRef>(null);
@@ -41,10 +42,21 @@ const Header = () => {
   const navigation = useNavigation<NavigationProp>();
 
   const navigateToProfileScreen = () => {
-    navigation.navigate('UserProfile', {
-      screen: 'UserProfileOverview',
-      params: { initialCard: 'SUBSCRIPTION' },
-    });
+    const openEditProfile = primitiveStorage.getBoolean(
+      MetaInfoStorageKeys.OpenEditProfileFirstTime
+    );
+    if (openEditProfile) {
+      primitiveStorage.delete(MetaInfoStorageKeys.OpenEditProfileFirstTime);
+      navigation.navigate('UserProfile', {
+        screen: 'UserProfileEdit',
+        params: { openCompletetionModal: true },
+      });
+    } else {
+      navigation.navigate('UserProfile', {
+        screen: 'UserProfileOverview',
+        params: { initialCard: 'SUBSCRIPTION' },
+      });
+    }
     // AnalyticsManager.logEvent({
     //   eventType: EventEnum.FeedScreen,
     //   eventName: 'Profile Button',
