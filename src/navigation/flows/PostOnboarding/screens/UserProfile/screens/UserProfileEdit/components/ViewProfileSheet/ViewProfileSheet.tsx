@@ -24,6 +24,7 @@ import {
   MoreSectionsField,
   UgcMemesField,
   EmptyAboutMe,
+  DatingIntentionsField,
 } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields';
 import { Artist, ProfileUgcMeme, WatchlistItem } from '@types';
 import { Pressable, View } from 'react-native';
@@ -63,7 +64,6 @@ const ViewProfileSheet = ({
     occupationalStatus: data.occupationalStatus,
   };
   const moreSections = {
-    datingIntentions: data.datingIntentions,
     religiousBelief: data.religiousBelief,
     height: data.height,
     drinkingHabit: data.drinkingHabit,
@@ -158,6 +158,19 @@ const ViewProfileSheet = ({
                 .slice(1)}
             />
           </PaddedWrapper>
+        </Show>
+        <Show when={!!data.datingIntentions}>
+          <View
+            style={{
+              paddingHorizontal: dimensions[5],
+              paddingBottom: dimensions[3],
+            }}
+          >
+            <DatingIntentionsField
+              datingIntentions={data.datingIntentions}
+              variant={'green'}
+            />
+          </View>
         </Show>
         <Show
           when={hasMoreSections}

@@ -350,7 +350,7 @@ const Card = forwardRef<EditCardRef, Props>(
               }
               break;
             case BasicDetailsFields.pronouns:
-              if (!user?.work?.length) {
+              if (!isUnderAge && !user?.work?.length) {
                 workFieldRef?.current?.onAddField();
               } else if (!user?.school?.length) {
                 schoolFieldRef?.current?.onAddField();
@@ -394,14 +394,15 @@ const Card = forwardRef<EditCardRef, Props>(
           }
         };
 
-        setTimeout(checkAndAddField, 700);
+        setTimeout(checkAndAddField, 800);
       },
       [
-        user?.pronouns,
-        user?.work,
-        user?.school,
-        user?.hometown,
-        user?.datingIntentions,
+        isUnderAge,
+        user?.pronouns?.length,
+        user?.work?.length,
+        user?.school?.length,
+        user?.hometown?.length,
+        user?.datingIntentions?.length,
       ]
     );
 
