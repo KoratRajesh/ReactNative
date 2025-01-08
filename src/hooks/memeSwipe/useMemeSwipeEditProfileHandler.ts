@@ -6,13 +6,15 @@ const MODAL_STORAGE_KEY = MetaInfoStorageKeys.MemeSwipeEditProfileInfo;
 const MIN_TIME_GAP = 6 * 60 * 60 * 1000;
 const MAX_SHOW_COUNT = 2;
 
-const useMemeSwipeEditProfileHandler = () => {
+const getStoredData = (): { lastShownTime: string | null; count: number } => {
   const storedData = primitiveStorage.getString(MODAL_STORAGE_KEY);
-  const getData = useCallback(
-    () =>
-      storedData ? JSON.parse(storedData) : { lastShownTime: null, count: 0 },
-    [storedData]
-  );
+  return storedData
+    ? JSON.parse(storedData)
+    : { lastShownTime: null, count: 0 };
+};
+
+const useMemeSwipeEditProfileHandler = () => {
+  const getData = useCallback(() => getStoredData(), []);
 
   const saveData = useCallback((data: SaveDataProps) => {
     primitiveStorage.set(MODAL_STORAGE_KEY, JSON.stringify(data));
