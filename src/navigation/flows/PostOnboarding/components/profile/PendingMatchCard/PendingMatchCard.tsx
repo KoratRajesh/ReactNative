@@ -397,11 +397,6 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
 
     const onScrollBeginDrag = useCallback(() => {
       if (scrollFunctions?.collapseHeader) {
-        AnalyticsManager.logEvent({
-          eventName: 'Collapse Compliment Card',
-          eventType: EventEnum.MatchRecCard,
-          properties: { action: 'drag' },
-        });
         scrollFunctions.collapseHeader();
       }
       hideActionModal();

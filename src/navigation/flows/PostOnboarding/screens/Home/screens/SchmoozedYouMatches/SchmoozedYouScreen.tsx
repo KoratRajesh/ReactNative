@@ -122,6 +122,15 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     });
   }, [navigation]);
 
+  const checkIfIsRecentMatch = useCallback(
+    (match: MatchProfile) => {
+      return recentMatches
+        .map((recentMatch) => recentMatch.otherUserProfile.userId)
+        .includes(match.otherUserProfile.userId);
+    },
+    [recentMatches]
+  );
+
   const navigateToMatchScreen = useCallback(
     (index: number, item?: MatchProfile) => {
       if (!item || index < 0) return;
@@ -143,6 +152,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           : item.matchUserActions.isSuperliked
           ? 'Supervibed'
           : 'Liked';
+      const isRecentMatch = checkIfIsRecentMatch(item);
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchesTab,
         eventName: 'Match card',
@@ -151,6 +161,20 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           screen: 'SchmoozedYou',
           other_user_id: item.otherUserProfile.userId,
           action,
+          tag_name: isRecentMatch
+            ? 'new_match'
+            : item.otherUserProfile.activityStatus
+            ? 'active_match'
+            : undefined,
+          profile_verified: item.otherUserProfile.isProfileVerified,
+          premium_interaction: item.matchUserActions.isSuperliked
+            ? 'superliked'
+            : item.matchUserActions.compliments.length > 0
+            ? 'complimented'
+            : undefined,
+          prompt_count: item.otherUserProfile.bioPromptResponses.length,
+          photo_count: item.otherUserProfile.userMedia.length,
+          // profile_completition: item.otherUserProfile
         },
       });
       navigation.navigate('ReactToMatch', {
@@ -158,7 +182,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
         indexOfMatch: index,
       });
     },
-    [calculateNextNMatches, navigation, queryClient]
+    [calculateNextNMatches, checkIfIsRecentMatch, navigation, queryClient]
   );
 
   const hasCrushMatches = useMemo(() => {
@@ -193,11 +217,9 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           >
             <MatchItem
               flattenedIndex={flattenedIndex}
+              isRecentMatch={checkIfIsRecentMatch(section.data[i])}
               item={section.data[i]}
               rowIndex={Math.floor(flattenedIndex / NUM_COLS)}
-              isRecentMatch={recentMatches
-                .map((match) => match.otherUserProfile.userId)
-                .includes(section.data[i].otherUserProfile.userId)}
             />
           </Pressable>
         );
@@ -205,7 +227,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
 
       return <View style={styles.sectionContainer}>{items}</View>;
     },
-    [navigateToMatchScreen, recentMatches]
+    [checkIfIsRecentMatch, navigateToMatchScreen]
   );
 
   const renderSectionHeader = useCallback(
