@@ -122,7 +122,7 @@ const HomeScreen = ({ navigation }: Props) => {
   const [showChatIntervention, setShowChatIntervention] = useState(false);
 
   const [editProfileModal, setEditProfileModal] = useState(false);
-  const [memeSwipesEditProfileModal, setMemeSwipesEditProfileModal] =
+  const [isMemeSwipesEditModalOpen, setIsMemeSwipesEditModalOpen] =
     useState(false);
 
   const client = useQueryClient();
@@ -283,7 +283,7 @@ const HomeScreen = ({ navigation }: Props) => {
         }
       );
     } else if (interventionData?.showMemeSwipesEditProfileIntervention) {
-      setMemeSwipesEditProfileModal(true);
+      setIsMemeSwipesEditModalOpen(true);
       client.setQueryData(
         QueryKeyGenerator.Intervention(),
         (data: InterventionQueryData) => {
@@ -415,6 +415,17 @@ const HomeScreen = ({ navigation }: Props) => {
     }
   }, [client, mutateAsync]);
 
+  const logProfileInterventionEvent = (type: string, action: string) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfileInterventionPrompt,
+      eventName: 'Update Profile Nudge Clicked',
+      properties: {
+        type,
+        action,
+      },
+    });
+  };
+
   return (
     <>
       <BottomSheetProvider>
@@ -517,14 +528,7 @@ const HomeScreen = ({ navigation }: Props) => {
           <EditProfileIntervention
             onClickEdit={() => {
               setEditProfileModal(false);
-              AnalyticsManager.logEvent({
-                eventType: EventEnum.EditProfileInterventionPrompt,
-                eventName: 'Update Profile Nudge Clicked',
-                properties: {
-                  type: 'first_profile_rec',
-                  action: 'click',
-                },
-              });
+              logProfileInterventionEvent('first_profile_rec', 'click');
               navigation.navigate('UserProfile', {
                 screen: 'UserProfileEdit',
                 params: { incognitoStatus: false },
@@ -532,14 +536,7 @@ const HomeScreen = ({ navigation }: Props) => {
             }}
             onClose={() => {
               updateProfileInterventionTimeStamp();
-              AnalyticsManager.logEvent({
-                eventType: EventEnum.EditProfileInterventionPrompt,
-                eventName: 'Update Profile Nudge Clicked',
-                properties: {
-                  type: 'first_profile_rec',
-                  action: 'cross',
-                },
-              });
+              logProfileInterventionEvent('first_profile_rec', 'cross');
               setEditProfileModal(false);
             }}
           />
@@ -547,34 +544,20 @@ const HomeScreen = ({ navigation }: Props) => {
         <Modal
           transparent
           animationType="fade"
-          visible={memeSwipesEditProfileModal ? isFocused : false}
+          visible={isMemeSwipesEditModalOpen ? isFocused : false}
         >
           <UpdateProfileIntervention
             onClickEdit={() => {
-              setMemeSwipesEditProfileModal(false);
-              AnalyticsManager.logEvent({
-                eventType: EventEnum.EditProfileInterventionPrompt,
-                eventName: 'Update Profile Nudge Clicked',
-                properties: {
-                  type: '100_meme_swipe',
-                  action: 'click',
-                },
-              });
+              setIsMemeSwipesEditModalOpen(false);
+              logProfileInterventionEvent('100_meme_swipe', 'click');
               navigation.navigate('UserProfile', {
                 screen: 'UserProfileEdit',
                 params: { incognitoStatus: false },
               });
             }}
             onClose={() => {
-              setMemeSwipesEditProfileModal(false);
-              AnalyticsManager.logEvent({
-                eventType: EventEnum.EditProfileInterventionPrompt,
-                eventName: 'Update Profile Nudge Clicked',
-                properties: {
-                  type: '100_meme_swipe',
-                  action: 'cross',
-                },
-              });
+              setIsMemeSwipesEditModalOpen(false);
+              logProfileInterventionEvent('100_meme_swipe', 'cross');
             }}
           />
         </Modal>

@@ -57,7 +57,7 @@ const GenderCard = ({
   });
   return (
     <Pressable
-      style={variant === 'horizontal' ? {} : styles.pressable}
+      style={variant === 'horizontal' ? null : styles.pressable}
       onPress={pressHandler}
     >
       <Animated.View

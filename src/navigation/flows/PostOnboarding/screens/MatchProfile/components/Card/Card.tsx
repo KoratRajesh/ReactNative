@@ -17,7 +17,7 @@ import type { CardWithDataProps, Props } from './types';
 import { ScrollIndicator, Show } from '@components';
 import {
   useOtherUserDetailsQuery,
-  usePromptNudgeAfterMatch,
+  usePromptNudge,
   useScrollPercent,
 } from '@hooks';
 
@@ -77,8 +77,9 @@ const CardContent = ({ userData }: Props) => {
     obj: Record<string, string | undefined>
   ): boolean => Object.values(obj).some((value) => value != null);
 
-  const { getDynamicMessage, shouldShowPromptNudge } =
-    usePromptNudgeAfterMatch();
+  const { getDynamicMessage, shouldShowPromptNudge } = usePromptNudge({
+    beforeMatch: false,
+  });
   const showNudge = useMemo(
     () => shouldShowPromptNudge(otherUserProfile),
     [otherUserProfile, shouldShowPromptNudge]

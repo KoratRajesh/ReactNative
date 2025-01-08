@@ -18,15 +18,17 @@ const NoInternetModal = ({ onRetry }: Props) => {
         source={require('@lottie/common/no-internet.json')}
         style={styles.lottie}
       />
-      <StyledText style={styles.title} variant="b1-m">
-        Please check your internet connection and try again
-      </StyledText>
-      <BaseButton
-        icon={<RefreshIcon />}
-        label={'Retry'}
-        size="sm"
-        onPress={onRetry}
-      />
+      <View style={styles.bottomWrapper}>
+        <StyledText style={styles.title} variant="b1-m">
+          Please check your internet connection and try again
+        </StyledText>
+        <BaseButton
+          icon={<RefreshIcon />}
+          label={'Retry'}
+          size="sm"
+          onPress={onRetry}
+        />
+      </View>
     </View>
   );
 };

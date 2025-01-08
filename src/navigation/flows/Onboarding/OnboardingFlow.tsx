@@ -52,6 +52,7 @@ import { preloadImages } from '@utils';
 import { progressMap } from './hooks/progressMap';
 import { useProfileProgress } from './hooks';
 import { CenterModal, CenterModalRef } from '@components';
+import * as Haptics from 'expo-haptics';
 
 const OnboardingFlowStack =
   createNativeStackNavigator<OnboardingFlowStackParamList>();
@@ -76,6 +77,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
   });
 
   const onRetryInternet = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     NetInfo.fetch().then((state) => {
       if (state.isInternetReachable) {
         noInternetModalRef.current?.dismiss();

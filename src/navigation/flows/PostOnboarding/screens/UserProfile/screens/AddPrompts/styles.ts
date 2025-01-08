@@ -20,6 +20,11 @@ const styles = StyleSheet.create({
   keyboardAvoidingView: {
     flex: 1,
   },
+  profilePicWrap: {
+    aspectRatio: 1,
+    borderRadius: 60,
+    height: 24,
+  },
   wrapper: {
     flex: 1,
   },

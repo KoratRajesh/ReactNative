@@ -51,11 +51,11 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
   });
 
   const showBackToMatch = useMemo(() => {
-    return matchUserPic &&
+    return (
+      matchUserPic &&
       (currentPromtType === BioPromtType.PickPrompt ||
         currentPromtType === BioPromtType.ExplorePrompts)
-      ? true
-      : false;
+    );
   }, [matchUserPic, currentPromtType]);
 
   const isBioAdded = useMemo(() => {
@@ -246,7 +246,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
             onPressBack={onPressBack}
             onPressHeader={onPressHeader}
           />
-          <Show when={showBackToMatch}>
+          <Show when={!!showBackToMatch}>
             <Pressable onPress={onPressBack}>
               <LinearGradient
                 colors={gradients.extraDarkBlue}
@@ -255,11 +255,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
                 <FastImage
                   resizeMode="cover"
                   source={{ uri: matchUserPic ?? '' }}
-                  style={{
-                    height: 24,
-                    aspectRatio: 1,
-                    borderRadius: 60,
-                  }}
+                  style={styles.profilePicWrap}
                 />
                 <StyledText style={styles.backToMatchText} variant="b2-m">
                   Back to match
