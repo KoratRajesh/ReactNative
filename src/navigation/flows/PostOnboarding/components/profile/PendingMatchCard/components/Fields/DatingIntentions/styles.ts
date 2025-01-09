@@ -5,6 +5,7 @@ const styles = StyleSheet.create({
   datingIntentionsWrapper: {
     borderRadius: dimensions[3],
     flexDirection: 'row',
+    flex: 1,
     gap: dimensions[2],
     padding: 12,
     width: '100%',
@@ -18,10 +19,6 @@ const styles = StyleSheet.create({
   },
   titleWrapper: {
     color: colors.typography.vampireBlack,
-  },
-  wrapper: {
-    flex: 1,
-    flexDirection: 'row',
   },
 });
 

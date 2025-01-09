@@ -394,7 +394,7 @@ const Card = forwardRef<EditCardRef, Props>(
           }
         };
 
-        setTimeout(checkAndAddField, 800);
+        setTimeout(checkAndAddField, 950);
       },
       [
         isUnderAge,

@@ -9,6 +9,7 @@ import { BasicDetailsTile } from '../../BasicDetailsTile';
 
 import { Props } from './types';
 import Toast from 'react-native-toast-message';
+import { Keyboard } from 'react-native';
 
 const SchoolField = forwardRef<FieldRef, Props>(
   ({ isUnderAge, onSave }, ref) => {
@@ -39,6 +40,7 @@ const SchoolField = forwardRef<FieldRef, Props>(
       onAddField: () => bottomSheetRef.current?.present(),
     }));
     const onClose = () => {
+      Keyboard.dismiss();
       setTimeout(() => {
         bottomSheetRef.current?.dismiss();
       }, 200);

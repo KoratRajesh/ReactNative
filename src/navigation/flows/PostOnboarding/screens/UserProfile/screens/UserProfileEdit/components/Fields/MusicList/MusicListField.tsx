@@ -33,7 +33,7 @@ import CarouselAddCard from '../../CarouselAddCard';
 
 const ITEMS_MAX_COUNT: number =
   Constants.expoConfig?.extra?.userPlaylistMaxCount;
-const ITEM_NAME_CHAR_LIMIT = 25;
+const ITEM_NAME_CHAR_LIMIT = 20;
 
 const MusicListField = forwardRef<FieldRef, Props>(
   ({ navigateToEditArtistPreferences }, ref) => {
@@ -141,7 +141,7 @@ const MusicListField = forwardRef<FieldRef, Props>(
               onRemove={() => removeItem(item)}
             />
           </View>
-          <StyledText style={styles.carouselContentCardName} variant="b2-m">
+          <StyledText style={styles.carouselContentCardName} variant="c1">
             {name}
           </StyledText>
         </View>

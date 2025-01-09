@@ -26,17 +26,15 @@ const DatingIntentionsField = ({ datingIntentions, variant }: Props) => {
   };
 
   return (
-    <View style={styles.wrapper}>
-      <View style={[styles.datingIntentionsWrapper, backgroundStyles]}>
-        <FastImage source={assetsMap[variant]} style={styles.icon} />
-        <View style={{ rowGap: 4, flex: 1 }}>
-          <StyledText style={styles.titleWrapper} variant="b1-m">
-            {datingIntentions}
-          </StyledText>
-          <StyledText style={styles.descriptionWrapper} variant="b2-m">
-            {findDatingIntentionsByTitle()}
-          </StyledText>
-        </View>
+    <View style={[styles.datingIntentionsWrapper, backgroundStyles]}>
+      <FastImage source={assetsMap[variant]} style={styles.icon} />
+      <View style={{ rowGap: 4, flex: 1 }}>
+        <StyledText style={styles.titleWrapper} variant="b1-m">
+          {datingIntentions}
+        </StyledText>
+        <StyledText style={styles.descriptionWrapper} variant="b2-m">
+          {findDatingIntentionsByTitle()}
+        </StyledText>
       </View>
     </View>
   );

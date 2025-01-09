@@ -35,7 +35,6 @@ const WorkField = forwardRef<FieldRef, Props>(({ onSave }, ref) => {
   });
   const updateWork = async (newWorkplace: string) => {
     await mutateAsync({ work: newWorkplace });
-    // Keyboard.dismiss();
     onClose();
   };
 
@@ -52,7 +51,7 @@ const WorkField = forwardRef<FieldRef, Props>(({ onSave }, ref) => {
     Keyboard.dismiss();
     setTimeout(() => {
       bottomSheetRef.current?.dismiss();
-    }, 0);
+    }, 200);
   };
 
   return (
