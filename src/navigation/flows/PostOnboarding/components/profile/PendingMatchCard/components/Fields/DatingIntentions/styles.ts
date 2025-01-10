@@ -17,6 +17,10 @@ const styles = StyleSheet.create({
     height: dimensions[5],
     width: dimensions[5],
   },
+  innerWrapper: {
+    flex: 1,
+    rowGap: 4,
+  },
   titleWrapper: {
     color: colors.typography.vampireBlack,
   },

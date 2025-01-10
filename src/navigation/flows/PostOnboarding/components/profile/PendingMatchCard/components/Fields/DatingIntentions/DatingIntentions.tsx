@@ -28,7 +28,7 @@ const DatingIntentionsField = ({ datingIntentions, variant }: Props) => {
   return (
     <View style={[styles.datingIntentionsWrapper, backgroundStyles]}>
       <FastImage source={assetsMap[variant]} style={styles.icon} />
-      <View style={{ rowGap: 4, flex: 1 }}>
+      <View style={styles.innerWrapper}>
         <StyledText style={styles.titleWrapper} variant="b1-m">
           {datingIntentions}
         </StyledText>
