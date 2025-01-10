@@ -289,9 +289,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const reactToMatch = useCallback(
     async (type: MatchReaction, flow: 'normal' | 'popular-modal') => {
       if (!config) return;
-      if (!config.firstMatchRecShown) {
+      if (config.matchRecCount < 2) {
         initMutation.mutate({
-          firstMatchRecShown: true,
+          matchRecCount:
+            config.matchRecCount + (config.firstMatchRecShown ? 2 : 1),
         });
       }
       if (localMatchData && flow === 'normal' && type === 'schmooze') {

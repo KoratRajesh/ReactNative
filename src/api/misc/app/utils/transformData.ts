@@ -272,6 +272,7 @@ const transformInitData = (rawData: Init_Raw) => {
       notificationPromptShownAt:
         rawData.user_app_config.notificationPromptShownAt ?? null,
       firstMatchRecShown: rawData.user_app_config.firstMatchRecShown ?? false,
+      matchRecCount: rawData.user_app_config.matchRecCount ?? 0,
       firstSchmoozedYouMatchShown:
         rawData.user_app_config.firstSchmoozedYouMatchShown ?? false,
       schmoozedYouChatroomId:
