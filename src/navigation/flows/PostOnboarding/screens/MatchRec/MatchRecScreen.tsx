@@ -291,7 +291,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       if (!config) return;
       if (config.matchRecCount < 2) {
         initMutation.mutate({
-          matchRecCount: config.matchRecCount + 1,
+          matchRecCount:
+            config.matchRecCount + (config.firstMatchRecShown ? 2 : 1),
         });
       }
       if (localMatchData && flow === 'normal' && type === 'schmooze') {
