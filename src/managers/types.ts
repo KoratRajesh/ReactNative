@@ -60,6 +60,7 @@ export enum EventEnum {
   EditProfileName = 'Edit Profile - Name',
   EditProfileIncognito = 'Edit Profile Incognito',
   CustomerSupport = 'Customer Support-v2',
+  VerifyProfileNudge = 'Verify Profile Nudge',
 
   PopularProfile = 'Popular Profile V3',
 

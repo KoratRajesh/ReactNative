@@ -50,7 +50,7 @@ const transformSingleMatch = (match: MatchRaw): MatchProfile => {
     },
     otherUserProfile: {
       profileCompletionPercentage:
-        other_user_profile.profile_completion_percentage,
+        other_user_profile.profile_completion_percentage ?? 0,
       artists: other_user_profile.artists?.map((artistRaw) => {
         return {
           externalId: artistRaw.external_id,

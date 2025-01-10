@@ -188,6 +188,13 @@ const NotificationCenterScreen = ({ navigation }: Props) => {
           });
           break;
         case 'VERIFY_PROFILE':
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.VerifyProfileNudge,
+            eventName: 'Clicked',
+            properties: {
+              flow: 'notification_center',
+            },
+          });
           navigation.navigate('UserProfile', {
             screen: 'UserProfileEdit',
             params: {

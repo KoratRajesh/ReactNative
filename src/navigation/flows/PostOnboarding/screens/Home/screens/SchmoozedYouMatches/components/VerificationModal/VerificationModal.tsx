@@ -15,7 +15,7 @@ import { SchmoozedYouMatchesScreenNavigationProp } from '../../types';
 import { Props } from './types';
 import { colors } from '@foundation';
 import { Logger } from '@utils';
-import { NotificationManager } from '@managers';
+import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 import { openNotificationSettings } from '@utils';
 
 const underReviewStates = [
@@ -79,6 +79,13 @@ const VerificationModal = ({ onClose }: Props) => {
   }, [data]);
   const onPressVerify = () => {
     onClose();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.VerifyProfileNudge,
+      eventName: 'Clicked',
+      properties: {
+        flow: 'sy_verification_filter',
+      },
+    });
     navigation.navigate('UserProfile', {
       screen: 'UserProfileEdit',
       params: { scrollToSection: 'verify' },

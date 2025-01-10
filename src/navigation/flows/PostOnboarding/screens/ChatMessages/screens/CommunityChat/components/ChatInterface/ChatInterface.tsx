@@ -154,8 +154,11 @@ const ChatInterface = ({
 
   const onPressVerification = () => {
     AnalyticsManager.logEvent({
-      eventType: EventEnum.CommunityChat,
-      eventName: 'Verification Button Pressed',
+      eventType: EventEnum.VerifyProfileNudge,
+      eventName: 'Clicked',
+      properties: {
+        flow: 'community_nudge',
+      },
     });
     navigation.navigate('UserProfile', {
       screen: 'UserProfileEdit',
