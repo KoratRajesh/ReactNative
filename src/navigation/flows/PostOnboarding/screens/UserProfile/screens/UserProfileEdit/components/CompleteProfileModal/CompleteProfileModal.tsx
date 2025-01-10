@@ -13,7 +13,7 @@ import {
 import { colors } from '@foundation';
 import { useUserDetailsQuery } from '@hooks';
 import styles from './styles';
-import { ProfileCompletionInfo } from './types';
+import { HeaderProps, ProfileCompletionInfo } from './types';
 import { useMemo } from 'react';
 import { VerificationState } from '@api/v2/users/profiles/types';
 import FastImage from 'react-native-fast-image';
@@ -114,7 +114,7 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
 
       if ((watchlist?.length ?? 0) < 3) {
         addProfileField(
-          'Bingelist',
+          'Binge list',
           'ADD',
           'Bingelist',
           `${watchlist?.length ?? 0} of 3`
@@ -143,7 +143,7 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
     'Dating goal': require('@images/user-profile-edit-screen/dating-intention.webp'),
     Languages: require('@images/user-profile-edit-screen/language.webp'),
     'More about me': require('@assets/images/common/moreAboutMe.webp'),
-    Bingelist: require('@assets/images/common/tvseries.webp'),
+    'Binge list': require('@assets/images/common/tvseries.webp'),
     Playlist: require('@assets/images/common/artist.webp'),
   };
 
@@ -151,7 +151,10 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
     <View style={styles.wrapper}>
       <Pressable style={styles.bgWrapper} onPress={onDismiss} />
       <View style={styles.innerWrapper}>
-        <Header showButton={!!profile?.userMedia} />
+        <Header
+          gender={profile?.gender ?? 'Male'}
+          showButton={!!profile?.userMedia}
+        />
         <ScrollView bounces={false}>
           {profileFields.map((item, index) => {
             return (
@@ -192,6 +195,7 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
                         <ArrowIcon color={colors.common.white} size={12} />
                       )
                     }
+                    onPress={() => onPressField(item.name)}
                   />
                 </View>
                 <Show when={index !== profileFields.length - 1}>
@@ -209,7 +213,21 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
 export default CompleteProfileModal;
 
 // eslint-disable-next-line react/boolean-prop-naming
-const Header = ({ showButton }: { showButton: boolean }) => {
+const Header = ({ showButton, gender }: HeaderProps) => {
+  const copies = {
+    Male: {
+      message: `Complete your profile and get more likes than ususal`,
+      highlightedWords: ['get more likes than ususal'],
+    },
+    Female: {
+      message: `Complete your profile so the perfect match doesn’t slip away`,
+      highlightedWords: ['perfect match doesn’t slip away'],
+    },
+    'Non-Binary': {
+      message: `Complete your profile so the perfect match doesn’t slip away`,
+      highlightedWords: ['perfect match doesn’t slip away'],
+    },
+  };
   return (
     <View style={styles.headerWrapper}>
       <Show when={showButton}>
@@ -218,9 +236,9 @@ const Header = ({ showButton }: { showButton: boolean }) => {
       <HighlightedText
         color={colors.primary.blueShadesBlue_4}
         colorVariant="b2-m"
-        coloredWords={['perfect match doesn’t slip away']}
+        coloredWords={copies[gender].highlightedWords}
         style={styles.titleText}
-        text={'Complete your profile so the perfect match doesn’t slip away'}
+        text={copies[gender].message}
         variant="b2-m"
       />
     </View>

@@ -2,15 +2,14 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 
-import { BaseButton, StyledText } from '@components';
+import { BaseButton, StyledText, TextField } from '@components';
 
 import styles from './styles';
 
 import type { Props } from './types';
-import TextArea from '../../../TextArea';
-import { colors } from '@foundation';
 
 const BottomSheetContent = ({
+  isForUpdate,
   initialValue,
   onSave,
   // onClose,
@@ -38,21 +37,16 @@ const BottomSheetContent = ({
   return (
     <View style={styles.bottomSheet}>
       <View style={styles.bottomSheetContent}>
-        <StyledText style={{ alignSelf: 'flex-start' }} variant="h4">
-          {initialValue?.length === 0
-            ? 'Add your college'
-            : 'Update your college'}
+        <StyledText variant="h3">
+          {isForUpdate ? 'Update your college' : 'Add your college'}
         </StyledText>
         <View style={styles.bottomSheetBodyWrapper}>
-          <TextArea
+          <TextField
             autoFocus
-            isSingleLine
             blurOnSubmit={false}
             defaultValue={initialValue}
-            label="Bangalore University"
             maxLength={60}
-            placeholder={'Enter your college'}
-            placeholderTextColor={colors.typography.tDisabled}
+            placeholder={'Bangalore University'}
             onBlur={blurHandler}
             onChangeText={setCollege}
             onFocus={focusHandler}

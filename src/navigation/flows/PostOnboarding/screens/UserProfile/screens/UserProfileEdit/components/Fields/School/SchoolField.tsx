@@ -1,4 +1,4 @@
-import { forwardRef, useImperativeHandle, useRef } from 'react';
+import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import { BottomSheet, BottomSheetRef } from '@components';
 import BottomSheetContent from './BottomSheetContent';
 
@@ -17,6 +17,7 @@ const SchoolField = forwardRef<FieldRef, Props>(
       select: (userData) => userData.school ?? '',
       notifyOnChangeProps: ['data'],
     });
+    const [isForUpdate, setIsForUpdate] = useState(false);
 
     const { mutateAsync, isLoading } = useUserDetailsMutation({
       onError: () => {
@@ -37,7 +38,10 @@ const SchoolField = forwardRef<FieldRef, Props>(
     const bottomSheetRef = useRef<BottomSheetRef>(null);
 
     useImperativeHandle(ref, () => ({
-      onAddField: () => bottomSheetRef.current?.present(),
+      onAddField: () => {
+        setIsForUpdate(!!school?.length);
+        bottomSheetRef.current?.present();
+      },
     }));
     const onClose = () => {
       Keyboard.dismiss();
@@ -52,12 +56,14 @@ const SchoolField = forwardRef<FieldRef, Props>(
           field={isUnderAge ? 'School' : 'College'}
           value={school}
           onPress={() => {
+            setIsForUpdate(!!school?.length);
             bottomSheetRef.current?.present();
           }}
         />
         <BottomSheet ref={bottomSheetRef} name="schoolSheet">
           <BottomSheetContent
             initialValue={school}
+            isForUpdate={isForUpdate}
             isLoading={isLoading}
             onClose={onClose}
             onSave={updateSchool}

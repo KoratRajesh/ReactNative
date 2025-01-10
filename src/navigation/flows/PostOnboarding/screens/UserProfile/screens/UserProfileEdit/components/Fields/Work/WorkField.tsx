@@ -3,6 +3,7 @@ import {
   BottomSheet,
   BottomSheetRef,
   StyledText,
+  TextField,
 } from '@components';
 import { Keyboard, View } from 'react-native';
 import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
@@ -10,8 +11,6 @@ import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import { BasicDetailsTile } from '../../BasicDetailsTile';
 import type { BottomSheetContentProps, Props } from './types';
 import type { FieldRef } from '../types';
-import TextArea from '../../TextArea';
-import { colors } from '@foundation';
 import styles from './styles';
 import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import Toast from 'react-native-toast-message';
@@ -21,6 +20,7 @@ const WorkField = forwardRef<FieldRef, Props>(({ onSave }, ref) => {
     select: (userData) => userData.work ?? '',
     notifyOnChangeProps: ['data'],
   });
+  const [isForUpdate, setIsForUpdate] = useState(false);
 
   const { mutateAsync, isLoading } = useUserDetailsMutation({
     onError: () => {
@@ -40,11 +40,15 @@ const WorkField = forwardRef<FieldRef, Props>(({ onSave }, ref) => {
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const onclickEdit = () => {
+    setIsForUpdate(!!workplace?.length);
     bottomSheetRef.current?.present();
   };
 
   useImperativeHandle(ref, () => ({
-    onAddField: () => bottomSheetRef.current?.present(),
+    onAddField: () => {
+      setIsForUpdate(!!workplace?.length);
+      bottomSheetRef.current?.present();
+    },
   }));
 
   const onClose = () => {
@@ -60,6 +64,7 @@ const WorkField = forwardRef<FieldRef, Props>(({ onSave }, ref) => {
       <BottomSheet ref={bottomSheetRef} name="workSheet">
         <BottomSheetContent
           initialValue={workplace}
+          isForUpdate={isForUpdate}
           isLoading={isLoading}
           onClose={onClose}
           onSave={updateWork}
@@ -70,6 +75,7 @@ const WorkField = forwardRef<FieldRef, Props>(({ onSave }, ref) => {
 });
 
 const BottomSheetContent = ({
+  isForUpdate,
   initialValue,
   isLoading,
   onSave,
@@ -80,7 +86,6 @@ const BottomSheetContent = ({
     // onClose();
     onSave(workplace);
   };
-
   const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
   const focusHandler = () => {
     shouldHandleKeyboardEvents.value = true;
@@ -92,19 +97,16 @@ const BottomSheetContent = ({
   return (
     <View style={styles.bottomSheet}>
       <View style={styles.bottomSheetContent}>
-        <StyledText style={{ alignSelf: 'flex-start' }} variant="h4">
-          {initialValue?.length === 0 ? 'Add your work' : 'Update your work'}
+        <StyledText variant="h3">
+          {isForUpdate ? 'Update your work' : 'Add your work'}
         </StyledText>
         <View style={styles.bottomSheetBodyWrapper}>
-          <TextArea
+          <TextField
             autoFocus
-            isSingleLine
             blurOnSubmit={false}
             defaultValue={initialValue}
-            label="I work at"
             maxLength={60}
             placeholder="Data science at Microsoft"
-            placeholderTextColor={colors.typography.tDisabled}
             onBlur={blurHandler}
             onChangeText={setWorkplace}
             onFocus={focusHandler}

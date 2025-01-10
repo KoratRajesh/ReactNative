@@ -1,8 +1,8 @@
 import { Pressable } from 'react-native';
-import { StyledText } from '@components';
+import { IconButton, PlusIcon, StyledText } from '@components';
 import styles from './styles';
 import type { Props } from './types';
-import { colors } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 const EmptyAboutMe = ({ variant, onAddAboutMe }: Props) => {
   const backgroundStyles = {
@@ -20,6 +20,10 @@ const EmptyAboutMe = ({ variant, onAddAboutMe }: Props) => {
       <StyledText style={styles.title} variant="b2-m">
         Add more about you
       </StyledText>
+      <IconButton
+        icon={<PlusIcon size={dimensions[3]} />}
+        onPress={onAddAboutMe}
+      />
     </Pressable>
   );
 };

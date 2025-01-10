@@ -1,4 +1,5 @@
 export interface BottomSheetContentProps {
+  isForUpdate: boolean;
   initialValue?: string;
   onSave: (work: string) => void;
   onClose: () => void;

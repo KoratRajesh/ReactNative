@@ -1,10 +1,10 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { AppState, AppStateStatus, Modal, View } from 'react-native';
 import {
+  BackWithShaftIcon,
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
-  CrossIcon,
   FloatingButton,
   OutlinedText,
   ScreenFrame,
@@ -372,13 +372,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
           <View style={styles.headerWrapper}>
             <View style={styles.titleWrapper}>
               <TopNavIconButton
-                size="md"
-                icon={
-                  <CrossIcon
-                    color={colors.primary.yaleBlue}
-                    size={dimensions[4.5]}
-                  />
-                }
+                icon={<BackWithShaftIcon size={dimensions[4.5]} />}
                 onPress={navigateToPreviousScreen}
               />
               <OutlinedText variant="h2-pro">Edit Profile</OutlinedText>
