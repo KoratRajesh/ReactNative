@@ -636,14 +636,8 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     });
     setSelectedPhoto(data);
     setOperation('UPDATE');
-    // const photos = getSelectedPhotosArray();
     setTimeout(() => {
-      // const isFirstPhoto = photos[0].id === data.id;
-      // if (!isFirstPhoto) {
-      //   menuSheetRef.current?.present();
-      // } else {
       bottomSheetRef.current?.present();
-      // }
     }, 0);
   };
 
@@ -718,8 +712,8 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         <View style={styles.titleHeaderWrapper}>
           <SectionHeader
             field="photo-gallery"
-            heading="Add Photos"
-            subHeading={'Hold and drag to reorder your photos'}
+            heading="Add your photos"
+            subHeading={'Hold and drag to reorder the photos'}
           />
         </View>
 

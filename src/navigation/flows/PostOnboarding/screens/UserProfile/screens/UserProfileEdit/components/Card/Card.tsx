@@ -351,7 +351,7 @@ const Card = forwardRef<EditCardRef, Props>(
         ];
 
         const executeWithDelay = (callback: () => void) => {
-          setTimeout(callback, 700);
+          setTimeout(callback, 1100);
         };
 
         const handleFieldAction = (field: BasicDetailsFields) => {
@@ -456,7 +456,7 @@ const Card = forwardRef<EditCardRef, Props>(
             if (nextFieldRef) {
               setTimeout(() => {
                 nextFieldRef.current?.onAddField();
-              }, 700);
+              }, 750);
               break;
             }
           }

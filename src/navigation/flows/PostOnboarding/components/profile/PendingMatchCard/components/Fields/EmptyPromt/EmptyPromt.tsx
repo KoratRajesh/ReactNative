@@ -1,9 +1,9 @@
 import { Pressable } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import { StyledText } from '@components';
+import { IconButton, PlusIcon, StyledText } from '@components';
 import styles from './styles';
 import type { Props } from './types';
-import { colors } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 const EmptyPromtField = ({ variant, onAddPromt }: Props) => {
   const backgroundStyles = {
@@ -30,6 +30,10 @@ const EmptyPromtField = ({ variant, onAddPromt }: Props) => {
       <StyledText style={styles.title} variant="b2-m">
         Prompts make you stand out. Add yours to reveal who you are!
       </StyledText>
+      <IconButton
+        icon={<PlusIcon size={dimensions[3]} />}
+        onPress={onAddPromt}
+      />
     </Pressable>
   );
 };
