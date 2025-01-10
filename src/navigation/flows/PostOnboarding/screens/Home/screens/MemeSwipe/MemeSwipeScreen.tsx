@@ -83,24 +83,36 @@ const MemeSwipeScreen = () => {
    *     If user has not granted permission, show notification prompt intervention.
    * 2. Edit profile prompt
    */
+  const currentMatchRecCount = useRef(0);
+  const showenEmailSecurityIntervention = useRef(false);
   const handleInterventions = useCallback(async () => {
     if (!config) return;
-    if (config.firstMatchRecShown || config.firstSchmoozedYouMatchShown) {
+    if (config.matchRecCount === 1) {
       const status = await NotificationManager.getPermissionStatus();
       const isPermissionGranted = status === 'GRANTED';
-      if (!config.notificationPromptShownAt) {
-        if (!isPermissionGranted) {
-          client.setQueryData(
-            QueryKeyGenerator.Intervention(),
-            (data: InterventionQueryData) => {
-              return {
-                ...data,
-                showNotificationIntervention: true,
-              };
-            }
-          );
+      if (isPermissionGranted) {
+        if (!config.notificationPromptShownAt && percentComplete < 80) {
+          if (!config.editProfileInterventionShownAt) {
+            currentMatchRecCount.current = 1;
+            client.setQueryData(
+              QueryKeyGenerator.Intervention(),
+              (data: InterventionQueryData) => {
+                return {
+                  ...data,
+                  showEditProfileIntervention: true,
+                };
+              }
+            );
+            return;
+          }
         } else {
-          if (!hasSignedUpViaEmail) {
+          if (
+            !hasSignedUpViaEmail &&
+            currentMatchRecCount.current !== 1 &&
+            !showenEmailSecurityIntervention.current
+          ) {
+            currentMatchRecCount.current = 1;
+            showenEmailSecurityIntervention.current = true;
             client.setQueryData(
               QueryKeyGenerator.Intervention(),
               (data: InterventionQueryData) => {
@@ -110,18 +122,51 @@ const MemeSwipeScreen = () => {
                 };
               }
             );
+            return;
           }
         }
-        return;
-      }
-      if (percentComplete < 70) {
-        if (!config.editProfileInterventionShownAt) {
+      } else {
+        if (!config.notificationPromptShownAt) {
+          currentMatchRecCount.current = 1;
           client.setQueryData(
             QueryKeyGenerator.Intervention(),
             (data: InterventionQueryData) => {
               return {
                 ...data,
-                showEditProfileIntervention: true,
+                showNotificationIntervention: true,
+              };
+            }
+          );
+          return;
+        }
+      }
+    } else if (config.matchRecCount === 2) {
+      if (!config.editProfileInterventionShownAt && percentComplete < 80) {
+        currentMatchRecCount.current = 2;
+        client.setQueryData(
+          QueryKeyGenerator.Intervention(),
+          (data: InterventionQueryData) => {
+            return {
+              ...data,
+              showEditProfileIntervention: true,
+            };
+          }
+        );
+        return;
+      } else {
+        if (
+          !hasSignedUpViaEmail &&
+          currentMatchRecCount.current !== 2 &&
+          !showenEmailSecurityIntervention.current
+        ) {
+          currentMatchRecCount.current = 2;
+          showenEmailSecurityIntervention.current = true;
+          client.setQueryData(
+            QueryKeyGenerator.Intervention(),
+            (data: InterventionQueryData) => {
+              return {
+                ...data,
+                showEmailSecurityIntervention: true,
               };
             }
           );

@@ -233,7 +233,7 @@ interface UserAppConfig {
   earlyUserModalShown: boolean;
   editProfileInterventionShownAt: number;
   firstChatroomId: string;
-  firstMatchRecShown: boolean;
+  matchRecCount: number;
   firstSchmoozedYou: {
     matchId: number;
     reaction: 'schmooze' | 'snooze' | 'cross' | 'superlike' | 'compliment';
