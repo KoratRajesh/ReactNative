@@ -341,60 +341,77 @@ const Card = forwardRef<EditCardRef, Props>(
     };
 
     const saveField = useCallback(
-      (currentField?: BasicDetailsFields) => {
-        const checkAndAddField = () => {
-          switch (currentField) {
-            case undefined:
-              if (!user?.pronouns?.length) {
-                pronounsFieldRef?.current?.onAddField();
-              }
-              break;
+      (currentField: BasicDetailsFields) => {
+        const fieldsSequence: BasicDetailsFields[] = [
+          BasicDetailsFields.pronouns,
+          BasicDetailsFields.work,
+          BasicDetailsFields.school,
+          BasicDetailsFields.hometown,
+          BasicDetailsFields.datingIntentions,
+        ];
+
+        const executeWithDelay = (callback: () => void) => {
+          setTimeout(callback, 700);
+        };
+
+        const handleFieldAction = (field: BasicDetailsFields) => {
+          switch (field) {
             case BasicDetailsFields.pronouns:
-              if (!isUnderAge && !user?.work?.length) {
-                workFieldRef?.current?.onAddField();
-              } else if (!user?.school?.length) {
-                schoolFieldRef?.current?.onAddField();
-              } else if (!user?.hometown?.length) {
-                hometownFieldRef?.current?.onAddField();
-              } else if (!user?.datingIntentions?.length) {
-                datingIntentionFieldRef?.current?.openSelectionSheet(
-                  DatingGoalsFlowType.normal
-                );
+              if (!user?.pronouns?.length) {
+                executeWithDelay(() => {
+                  pronounsFieldRef?.current?.onAddField();
+                });
+                return true;
               }
               break;
             case BasicDetailsFields.work:
-              if (!user?.school?.length) {
-                schoolFieldRef?.current?.onAddField();
-              } else if (!user?.hometown?.length) {
-                hometownFieldRef?.current?.onAddField();
-              } else if (!user?.datingIntentions?.length) {
-                datingIntentionFieldRef?.current?.openSelectionSheet(
-                  DatingGoalsFlowType.normal
-                );
+              if (!isUnderAge && !user?.work?.length) {
+                executeWithDelay(() => {
+                  workFieldRef?.current?.onAddField();
+                });
+                return true;
               }
               break;
             case BasicDetailsFields.school:
-              if (!user?.hometown?.length) {
-                hometownFieldRef?.current?.onAddField();
-              } else if (!user?.datingIntentions?.length) {
-                datingIntentionFieldRef?.current?.openSelectionSheet(
-                  DatingGoalsFlowType.normal
-                );
+              if (!user?.school?.length) {
+                executeWithDelay(() => {
+                  schoolFieldRef?.current?.onAddField();
+                });
+                return true;
               }
               break;
             case BasicDetailsFields.hometown:
+              if (!user?.hometown?.length) {
+                executeWithDelay(() => {
+                  hometownFieldRef?.current?.onAddField();
+                });
+                return true;
+              }
+              break;
+            case BasicDetailsFields.datingIntentions:
               if (!user?.datingIntentions?.length) {
-                datingIntentionFieldRef?.current?.openSelectionSheet(
-                  DatingGoalsFlowType.normal
-                );
+                executeWithDelay(() => {
+                  datingIntentionFieldRef?.current?.openSelectionSheet(
+                    DatingGoalsFlowType.normal
+                  );
+                });
+                return true;
               }
               break;
             default:
-              break;
+              return false;
           }
+          return false;
         };
-
-        setTimeout(checkAndAddField, 950);
+        const currentFieldIndex = fieldsSequence.indexOf(currentField);
+        if (currentFieldIndex !== -1) {
+          for (let i = currentFieldIndex; i < fieldsSequence.length; i++) {
+            const field = fieldsSequence[i];
+            if (handleFieldAction(field)) {
+              break;
+            }
+          }
+        }
       },
       [
         isUnderAge,
@@ -407,34 +424,42 @@ const Card = forwardRef<EditCardRef, Props>(
     );
 
     const openMoreAboutMe = useCallback(
-      (currentField?: AboutMeFields) => {
+      (currentField: AboutMeFields) => {
         if (isUnderAge) return;
-        const getNextFieldRef = (): React.RefObject<FieldRef> | undefined => {
-          if (!currentField && !user?.religiousBelief?.length) {
-            return religionFieldRef;
-          }
-          switch (currentField) {
+        const fieldsSequence: AboutMeFields[] = [
+          AboutMeFields.religiousBelief,
+          AboutMeFields.height,
+          AboutMeFields.drinkingHabit,
+          AboutMeFields.smokingHabit,
+        ];
+        const handleFieldAction = (field: AboutMeFields) => {
+          switch (field) {
             case AboutMeFields.religiousBelief:
-              if (!user?.height?.length) return heightFieldRef;
-              if (!user?.drinkingHabit?.length) return drinkingFieldRef;
-              if (!user?.smokingHabit?.length) return smokingFieldRef;
+              if (!user?.religiousBelief?.length) return religionFieldRef;
               break;
             case AboutMeFields.height:
-              if (!user?.drinkingHabit?.length) return drinkingFieldRef;
-              if (!user?.smokingHabit?.length) return smokingFieldRef;
+              if (!user?.height?.length) return heightFieldRef;
               break;
             case AboutMeFields.drinkingHabit:
-              if (!user?.smokingHabit?.length) return smokingFieldRef;
+              if (!user?.drinkingHabit?.length) return drinkingFieldRef;
               break;
-            default:
+            case AboutMeFields.smokingHabit:
+              if (!user?.smokingHabit?.length) return smokingFieldRef;
               break;
           }
         };
-        const nextFieldRef = getNextFieldRef();
-        if (nextFieldRef) {
-          setTimeout(() => {
-            nextFieldRef.current?.onAddField();
-          }, 700);
+        const currentFieldIndex = fieldsSequence.indexOf(currentField);
+        if (currentFieldIndex !== -1) {
+          for (let i = currentFieldIndex; i < fieldsSequence.length; i++) {
+            const field = fieldsSequence[i];
+            const nextFieldRef = handleFieldAction(field);
+            if (nextFieldRef) {
+              setTimeout(() => {
+                nextFieldRef.current?.onAddField();
+              }, 700);
+              break;
+            }
+          }
         }
       },
       [
@@ -453,7 +478,7 @@ const Card = forwardRef<EditCardRef, Props>(
       });
       setTimeout(() => setHighlightMoreSection(true), 500);
       setTimeout(() => setHighlightMoreSection(false), 1500);
-      openMoreAboutMe();
+      openMoreAboutMe(AboutMeFields.religiousBelief);
     }, [openMoreAboutMe, moreSectionsOffset.y]);
 
     useImperativeHandle(
