@@ -107,7 +107,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     select: (data) => data.meta,
   });
 
-  const initMutation = useInitDataMutation();
+  const initMutation = useInitDataMutation({
+    onSuccess: () => {
+      primitiveStorage.set(MetaInfoStorageKeys.ShowMatchRecInterventions, true);
+    },
+  });
   const { canShowMemeSwipeEditProfile } = useMemeSwipeEditProfileHandler();
 
   const matchProfileData = matchList.length > 0 ? matchList[0] : null;
