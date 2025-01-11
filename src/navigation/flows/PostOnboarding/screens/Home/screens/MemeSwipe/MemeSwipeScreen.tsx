@@ -37,6 +37,7 @@ import styles from './styles';
 import { useIsFocused } from '@react-navigation/native';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -83,35 +84,34 @@ const MemeSwipeScreen = () => {
    *     If user has not granted permission, show notification prompt intervention.
    * 2. Edit profile prompt
    */
-  const currentMatchRecCount = useRef(0);
   const showenEmailSecurityIntervention = useRef(false);
   const handleInterventions = useCallback(async () => {
     if (!config) return;
+    const showInterventions = primitiveStorage.getBoolean(
+      MetaInfoStorageKeys.ShowMatchRecInterventions
+    );
+    if (!showInterventions) return;
+    primitiveStorage.set(MetaInfoStorageKeys.ShowMatchRecInterventions, false);
     if (config.matchRecCount === 1) {
       const status = await NotificationManager.getPermissionStatus();
       const isPermissionGranted = status === 'GRANTED';
       if (isPermissionGranted) {
-        if (!config.notificationPromptShownAt && percentComplete < 80) {
-          if (!config.editProfileInterventionShownAt) {
-            currentMatchRecCount.current = 1;
-            client.setQueryData(
-              QueryKeyGenerator.Intervention(),
-              (data: InterventionQueryData) => {
-                return {
-                  ...data,
-                  showEditProfileIntervention: true,
-                };
-              }
-            );
-            return;
-          }
+        if (!config.editProfileInterventionShownAt && percentComplete < 80) {
+          client.setQueryData(
+            QueryKeyGenerator.Intervention(),
+            (data: InterventionQueryData) => {
+              return {
+                ...data,
+                showEditProfileIntervention: true,
+              };
+            }
+          );
+          return;
         } else {
           if (
             !hasSignedUpViaEmail &&
-            currentMatchRecCount.current !== 1 &&
             !showenEmailSecurityIntervention.current
           ) {
-            currentMatchRecCount.current = 1;
             showenEmailSecurityIntervention.current = true;
             client.setQueryData(
               QueryKeyGenerator.Intervention(),
@@ -127,7 +127,6 @@ const MemeSwipeScreen = () => {
         }
       } else {
         if (!config.notificationPromptShownAt) {
-          currentMatchRecCount.current = 1;
           client.setQueryData(
             QueryKeyGenerator.Intervention(),
             (data: InterventionQueryData) => {
@@ -142,7 +141,6 @@ const MemeSwipeScreen = () => {
       }
     } else if (config.matchRecCount === 2) {
       if (!config.editProfileInterventionShownAt && percentComplete < 80) {
-        currentMatchRecCount.current = 2;
         client.setQueryData(
           QueryKeyGenerator.Intervention(),
           (data: InterventionQueryData) => {
@@ -154,12 +152,7 @@ const MemeSwipeScreen = () => {
         );
         return;
       } else {
-        if (
-          !hasSignedUpViaEmail &&
-          currentMatchRecCount.current !== 2 &&
-          !showenEmailSecurityIntervention.current
-        ) {
-          currentMatchRecCount.current = 2;
+        if (!hasSignedUpViaEmail && !showenEmailSecurityIntervention.current) {
           showenEmailSecurityIntervention.current = true;
           client.setQueryData(
             QueryKeyGenerator.Intervention(),
