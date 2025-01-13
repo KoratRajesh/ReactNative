@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { forwardRef, useImperativeHandle, useRef } from 'react';
 import Toast from 'react-native-toast-message';
 
 import {
@@ -12,9 +12,11 @@ import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import { BasicDetailsTile } from '../../BasicDetailsTile';
 import MoreSectionSheet from '../../MoreSectionSheet';
 import SectionUpdateSheet from '../../SectionUpdateSheet';
+import { FieldRef } from '../types';
+import { Props } from './types';
 
 const field = 'Drinking';
-const DrinkingField = () => {
+const DrinkingField = ({ onSave }, ref) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomModalRef>(null);
   const { data: drinkingHabit = '' } = useUserDetailsQuery({
@@ -22,7 +24,10 @@ const DrinkingField = () => {
   });
   const hasData = drinkingHabit ? drinkingHabit.length > 0 : false;
   const { mutateAsync, isLoading } = useUserDetailsMutation({
-    onSuccess: () => bottomSheetRef.current?.dismiss(),
+    onSuccess: () => {
+      bottomSheetRef.current?.dismiss();
+      if (hasData) onSave();
+    },
     onError: () => {
       Toast.show({
         text1: 'Failed to save drinking preferences. Please try again later.',
@@ -40,7 +45,7 @@ const DrinkingField = () => {
     bottomSheetRef.current?.present();
   };
   const deleteCTA = () => {
-    onSave('');
+    onSaveHabit('');
   };
 
   const onPressTile = () => {
@@ -50,12 +55,14 @@ const DrinkingField = () => {
       openBottomSheet();
     }
   };
-  const onSave = (label: string) => {
+  const onSaveHabit = (label: string) => {
     mutateAsync({ drinkingHabit: label });
     if (label == '') {
       menuSheetRef.current?.dismiss();
     }
   };
+  useImperativeHandle(ref, () => ({ onAddField: openBottomSheet }));
+
   return (
     <>
       <BasicDetailsTile
@@ -68,7 +75,7 @@ const DrinkingField = () => {
           field={field}
           initialData={drinkingHabit}
           isLoading={isLoading}
-          onPress={onSave}
+          onPress={onSaveHabit}
         />
       </BottomSheet>
       <BottomModal ref={menuSheetRef}>
@@ -82,4 +89,4 @@ const DrinkingField = () => {
   );
 };
 
-export default DrinkingField;
+export default forwardRef<FieldRef, Props>(DrinkingField);

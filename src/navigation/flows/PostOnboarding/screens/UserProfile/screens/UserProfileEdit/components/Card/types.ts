@@ -31,4 +31,22 @@ export type FieldData = {
 export type EditCardRef = {
   onAddPhotos: (flow: 'normal' | 'verification') => void;
   onOpenDatingIntention: () => void;
+  onAddHometown: () => void;
+  onAddPromt: () => void;
+  onAddAboutMe: () => void;
 };
+
+export enum AboutMeFields {
+  religiousBelief,
+  height,
+  drinkingHabit,
+  smokingHabit,
+}
+
+export enum BasicDetailsFields {
+  pronouns,
+  work,
+  school,
+  hometown,
+  datingIntentions,
+}

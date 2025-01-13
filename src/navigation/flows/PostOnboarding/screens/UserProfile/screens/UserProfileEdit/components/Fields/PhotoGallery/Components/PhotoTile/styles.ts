@@ -1,5 +1,5 @@
 import { MARGIN } from '@components/shared/SortableList/config';
-import { colors, dimensions } from '@foundation';
+import { borderWidths, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -25,7 +25,7 @@ const styles = StyleSheet.create({
   mainTag: { bottom: 8, left: 8, position: 'absolute' },
   nonEmptyCard: {
     backgroundColor: colors.common.white,
-    borderWidth: 1.2,
+    borderWidth: borderWidths.normal,
   },
   plusButton: {
     alignSelf: 'center',

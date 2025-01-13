@@ -22,6 +22,7 @@ const gradients = {
   twoXMemeCommonGradient: ['#010302', '#0B2D2A', '#196A62'],
   twoXMemeBlueGradient: ['#032730', '#0C475C'],
   primaryBlack: [colors.common.black, colors.common.black],
+  tidalGreen: [colors.background.tidalGreen, colors.background.tidalGreen],
 };
 
 export default gradients;

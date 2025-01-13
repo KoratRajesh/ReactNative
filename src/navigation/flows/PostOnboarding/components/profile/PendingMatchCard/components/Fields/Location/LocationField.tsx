@@ -1,4 +1,4 @@
-import { Divider, Show, StyledText } from '@components';
+import { Divider, IconButton, PlusIcon, Show, StyledText } from '@components';
 import { View } from 'react-native';
 import { styles } from './styles';
 import type { Props } from './types';
@@ -16,7 +16,13 @@ const assetMap = {
   },
 };
 
-const LocationField = ({ location, variant, hometown }: Props) => {
+const LocationField = ({
+  location,
+  variant,
+  hometown,
+  showEmptyHometown = false,
+  onAddHometown,
+}: Props) => {
   const backgroundStyles = {
     backgroundColor:
       variant === 'blue'
@@ -25,7 +31,7 @@ const LocationField = ({ location, variant, hometown }: Props) => {
   };
   return (
     <View style={[styles.wrapper, backgroundStyles]}>
-      <Show when={!!hometown}>
+      <Show when={!!hometown || showEmptyHometown}>
         <>
           <View style={styles.profession}>
             <FastImage
@@ -37,9 +43,16 @@ const LocationField = ({ location, variant, hometown }: Props) => {
                 From
               </StyledText>
               <StyledText style={styles.professionText} variant="h4">
-                {hometown}
+                {showEmptyHometown ? '-' : hometown}
               </StyledText>
             </View>
+            <Show when={showEmptyHometown}>
+              <IconButton
+                icon={<PlusIcon size={dimensions[4]} />}
+                size="md"
+                onPress={onAddHometown}
+              />
+            </Show>
           </View>
           <Divider
             color={

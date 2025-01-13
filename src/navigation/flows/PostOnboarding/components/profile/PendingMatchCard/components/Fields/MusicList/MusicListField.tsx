@@ -1,41 +1,49 @@
 import { Pressable, View, ViewStyle } from 'react-native';
-
-import { Show, StyledText, TileChip } from '@components';
-
+import { IconButton, PlusIcon, Show, StyledText, TileChip } from '@components';
 import { useModalDisclosure } from '@hooks';
-
 import styles from './styles';
-
 import type { Props } from './types';
 import ImageListModal from '../../../../ImageListModal';
-import { ScrollView } from 'react-native-gesture-handler';
 import { colors, dimensions } from '@foundation';
 import ComplimentSection from '../../ComplimentSection';
+import { FlatList } from 'react-native-gesture-handler';
 
-const MusicListField = ({ data, ownerName, variant, matchType }: Props) => {
+const MusicListField = ({
+  data,
+  ownerName,
+  variant,
+  matchType,
+  showEmptyState = false,
+  onAddItem,
+}: Props) => {
   const modalTitle = `${ownerName}'s artists`;
   const { isModalOpen, initialVisibleIndex, closeModal, openModal } =
     useModalDisclosure();
-  const interestList: Array<{ contentUrl: string; title: string }> = [];
+  const interestList = data.map((artist) => ({
+    contentUrl: artist.thumbnailUrl,
+    title: artist.name,
+    externalId: artist.externalId,
+  }));
 
-  const renderedChips = data.map((artist, index) => {
+  const renderChip = ({
+    item,
+    index,
+  }: {
+    item: typeof interestList[0];
+    index: number;
+  }) => {
     const showModal = () => openModal(index);
-    interestList.push({
-      contentUrl: artist.thumbnailUrl,
-      title: artist.name,
-    });
-
     return (
-      <Pressable key={artist.externalId} onPress={showModal}>
+      <Pressable key={item.externalId} onPress={showModal}>
         <TileChip
           background="white"
-          imageUrl={artist.thumbnailUrl}
-          label={artist.name}
+          imageUrl={item.contentUrl}
+          label={item.title}
           variant={variant === 'blue' ? 'experimental' : 'pending-match'}
         />
       </Pressable>
     );
-  });
+  };
   const backgroundStyles = {
     backgroundColor:
       variant === 'blue'
@@ -49,6 +57,24 @@ const MusicListField = ({ data, ownerName, variant, matchType }: Props) => {
 
   const showComplimentSection = variant == 'green' && matchType === 'pending';
 
+  const placeholders = Array(4).fill({});
+  const renderEmptyCards = ({ index }) => {
+    return (
+      <Pressable key={`empty-card-${index}`}>
+        <Pressable style={styles.emptyCardWrapper} onPress={onAddItem}>
+          <View>
+            <IconButton
+              icon={
+                <PlusIcon color={colors.common.white} size={dimensions[3]} />
+              }
+              onPress={onAddItem}
+            />
+          </View>
+        </Pressable>
+      </Pressable>
+    );
+  };
+
   return (
     <View style={{ gap: 1.5 }}>
       <View
@@ -61,13 +87,28 @@ const MusicListField = ({ data, ownerName, variant, matchType }: Props) => {
         <StyledText style={styles.title} variant="h4">
           My playlist
         </StyledText>
-        <ScrollView
-          horizontal
-          contentContainerStyle={{ gap: 12, paddingHorizontal: dimensions[4] }}
-          showsHorizontalScrollIndicator={false}
+        <Show
+          when={!showEmptyState}
+          fallback={
+            <FlatList
+              horizontal
+              contentContainerStyle={styles.emptyDataContentStyle}
+              data={placeholders}
+              renderItem={renderEmptyCards}
+              showsHorizontalScrollIndicator={false}
+            />
+          }
         >
-          {renderedChips}
-        </ScrollView>
+          <FlatList
+            horizontal
+            contentContainerStyle={styles.dataContentStyle}
+            data={interestList}
+            keyExtractor={(item) => item.externalId}
+            renderItem={renderChip}
+            scrollEnabled={interestList.length > 1}
+            showsHorizontalScrollIndicator={false}
+          />
+        </Show>
       </View>
       <ImageListModal
         isVisible={isModalOpen}

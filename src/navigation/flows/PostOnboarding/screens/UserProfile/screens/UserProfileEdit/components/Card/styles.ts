@@ -9,6 +9,18 @@ import {
 } from '@foundation';
 
 const styles = StyleSheet.create({
+  aboutMeText: {
+    color: colors.typography.vampireBlack,
+  },
+  aboutMeWrap: {
+    gap: dimensions[5],
+  },
+  basicDetailsText: {
+    color: colors.typography.vampireBlack,
+  },
+  basicDetailsWrap: {
+    gap: dimensions[5],
+  },
   detailWrapper: { marginBottom: dimensions[7] },
   divider: {
     backgroundColor: colors.divider.dividerWhiteDiv,
@@ -16,9 +28,13 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   formWrapper: {
-    gap: dimensions[7],
-    paddingBottom: dimensions[10],
-    paddingTop: dimensions[5],
+    gap: dimensions[5],
+    paddingBottom: dimensions[15],
+    paddingTop: dimensions[3],
+  },
+  insidewrapper: {
+    gap: dimensions[8],
+    paddingHorizontal: dimensions[5],
   },
   modalWrapper: {
     alignItems: 'center',
@@ -27,12 +43,10 @@ const styles = StyleSheet.create({
 
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
-
   primaryDetailsWrapper: {
     backgroundColor: colors.common.white,
     borderRadius: borderRadii['sm'],
     flex: 1,
-    gap: dimensions[0],
     paddingHorizontal: dimensions[3],
   },
   scrollIndicatorWrapper: {
@@ -43,7 +57,6 @@ const styles = StyleSheet.create({
   sectionDivider: {
     backgroundColor: colors.divider.dividerBlueDiv,
     height: stroke['md'],
-    marginTop: 8,
     width: '100%',
   },
   tipWrapper: {
@@ -60,7 +73,6 @@ const styles = StyleSheet.create({
   tooltipWrapper: { width: 250 },
   wrapper: {
     backgroundColor: colors.common.transparent,
-
     flex: 1,
     overflow: 'hidden',
   },

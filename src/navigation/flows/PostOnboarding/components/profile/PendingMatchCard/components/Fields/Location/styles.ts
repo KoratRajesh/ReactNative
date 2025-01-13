@@ -10,6 +10,10 @@ const styles = StyleSheet.create({
     aspectRatio: 1 / 1,
     height: dimensions[5],
   },
+  hometownWrap: {
+    flexDirection: 'row',
+    gap: dimensions[2],
+  },
   profession: {
     flexDirection: 'row',
     gap: dimensions[2],
@@ -20,6 +24,7 @@ const styles = StyleSheet.create({
   professionTextWrapper: {
     alignItems: 'flex-start',
     flexDirection: 'column',
+    flex: 1,
     gap: dimensions[1],
     justifyContent: 'center',
   },

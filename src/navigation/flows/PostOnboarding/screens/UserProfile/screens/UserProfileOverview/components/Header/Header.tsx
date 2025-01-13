@@ -25,12 +25,17 @@ import type { NavigationProp } from '../../types';
 
 import { AnalyticsManager, EventEnum } from '@managers';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useUserDetailsQuery } from '@hooks';
 
 const EXPANDED_PADDING = dimensions[44];
 const COLLAPSED_PADDING = dimensions[5];
 const COLLAPSE_OFFSET = EXPANDED_PADDING - COLLAPSED_PADDING;
 const AnimatedGradient = Animated.createAnimatedComponent(LinearGradient);
 const Header = ({ scrollOffset }: Props) => {
+  const { data: percentComplete = 10 } = useUserDetailsQuery({
+    select: (data) => data.profileCompletionPercentage,
+  });
+
   const navigation = useNavigation<NavigationProp>();
 
   const collapseProgress = useDerivedValue(() => {
@@ -73,6 +78,9 @@ const Header = ({ scrollOffset }: Props) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.MyProfileScreen,
       eventName: 'Edit profile top button',
+      properties: {
+        current_profile_completion_score: percentComplete,
+      },
     });
     navigation.navigate('UserProfileEdit', { incognitoStatus: false });
   };
