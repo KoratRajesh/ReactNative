@@ -11,7 +11,11 @@ import {
 import AgeRange from '../AgeRange';
 import GenderList from '../GenderList';
 
-import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
+import {
+  useOnboardingStepsCompletion,
+  useUserDetailsMutation,
+  useUserDetailsQuery,
+} from '@hooks';
 import { useSelectedGenders } from '../../hooks';
 
 import styles from './styles';
@@ -25,13 +29,22 @@ import { AnalyticsManager, EventEnum } from '@managers';
 const MIN_AGE: number = Constants.expoConfig?.extra?.userMinAge;
 const MAX_AGE: number = Constants.expoConfig?.extra?.userMaxAge;
 
-const Form = ({ initialSelectedGenders = [], onSubmit, flow }: Props) => {
+const Form = ({
+  initialSelectedGenders = [],
+  onSubmit,
+  flow,
+  hideLoading,
+}: Props) => {
   const { data } = useUserDetailsQuery();
   const confirmationModalRef = useRef<CenterModalRef>(null);
   const genderMap: { [key: string]: string } = {
     Male: 'Men',
     Female: 'Women',
   };
+  const { setSuccessStatus, getFailedKeysForScreen, getStoredValuesForKeys } =
+    useOnboardingStepsCompletion();
+  const keys = getFailedKeysForScreen('matchPreferences');
+  const storedValues = getStoredValuesForKeys(keys);
 
   const calculateAge = useCallback((birthday: Date) => {
     const calculatedAge = getAge(birthday);
@@ -85,7 +98,11 @@ const Form = ({ initialSelectedGenders = [], onSubmit, flow }: Props) => {
   const isButtonDisabled = selectedGenders.size === 0;
   const { mutate, isLoading } = useUserDetailsMutation({
     onSuccess: () => {
-      if (onSubmit) {
+      if (flow === 'onboarding') {
+        console.log('saved success: matchPreferences');
+        setSuccessStatus('matchPreferences');
+      }
+      if (!hideLoading && onSubmit) {
         onSubmit();
       }
     },
@@ -113,9 +130,21 @@ const Form = ({ initialSelectedGenders = [], onSubmit, flow }: Props) => {
     if (flow === 'onboarding') {
       uploadObj['onboardingStatus'] = 'MATCHPREFERENCES';
       uploadObj['isOnboarding'] = true;
+      Object.assign(uploadObj, storedValues);
     }
     mutate(uploadObj);
-  }, [ageRange, flow, mutate, selectedGenders]);
+    if (hideLoading && onSubmit) {
+      onSubmit();
+    }
+  }, [
+    ageRange,
+    flow,
+    hideLoading,
+    mutate,
+    onSubmit,
+    selectedGenders,
+    storedValues,
+  ]);
 
   const gendersString = [...selectedGenders]
     .map((gender) => genderMap[gender] || gender)

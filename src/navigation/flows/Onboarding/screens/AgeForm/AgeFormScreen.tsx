@@ -24,6 +24,7 @@ import { getAge } from '@utils';
 import { formatNumber } from './utils';
 import {
   useFetchInitData,
+  useOnboardingStepsCompletion,
   useUserDetailsMutation,
   useUserDetailsQuery,
 } from '@hooks';
@@ -33,7 +34,19 @@ const AgeFormScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
 
-  const { isLoading, mutateAsync } = useUserDetailsMutation();
+  const { setSuccessStatus, getFailedKeysForScreen, getStoredValuesForKeys } =
+    useOnboardingStepsCompletion();
+  const keys = getFailedKeysForScreen('dob');
+  const storedValues = getStoredValuesForKeys(keys);
+  console.log('======>>>>> ' + JSON.stringify(storedValues));
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { dob, ...filteredStoredValues } = storedValues;
+  const { isLoading, mutateAsync } = useUserDetailsMutation({
+    onSuccess: () => {
+      console.log('saved success: dob');
+      setSuccessStatus('dob');
+    },
+  });
   const { data: config } = useFetchInitData();
   const { data: userData } = useUserDetailsQuery();
 
@@ -121,10 +134,11 @@ const AgeFormScreen = ({ navigation }: Props) => {
         eventType: EventEnum.OnboardingBasicDetails,
         eventName: 'DOB Save',
       });
-      await mutateAsync({
+      mutateAsync({
         dob,
         onboardingStatus: 'AGE',
         isOnboarding: true,
+        ...filteredStoredValues,
       });
       if (age && age < 18) {
         const isUnderageFlowActive = config?.isUnderageFlowActive ?? false;
@@ -137,7 +151,13 @@ const AgeFormScreen = ({ navigation }: Props) => {
         navigation.navigate('NotificationPermission');
       }
     }
-  }, [config?.isUnderageFlowActive, increaseProgress, mutateAsync, navigation]);
+  }, [
+    config?.isUnderageFlowActive,
+    filteredStoredValues,
+    increaseProgress,
+    mutateAsync,
+    navigation,
+  ]);
 
   const isDisabled = !hasMaxLengthReached || !showOnCalendar;
 

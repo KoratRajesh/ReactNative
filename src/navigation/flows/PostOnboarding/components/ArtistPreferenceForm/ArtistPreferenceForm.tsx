@@ -24,6 +24,7 @@ import {
   useUserDetailsMutation,
   useUserDetailsQuery,
   useFetchInitData,
+  useOnboardingStepsCompletion,
 } from '@hooks';
 
 import { UserProfile } from '@types';
@@ -70,6 +71,11 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
         );
       },
     });
+    const { getFailedKeysForScreen, getStoredValuesForKeys } =
+      useOnboardingStepsCompletion();
+    const keys = getFailedKeysForScreen('artists');
+    const storedValues = getStoredValuesForKeys(keys);
+    console.log('======>>>>> ' + JSON.stringify(storedValues));
 
     // AuthSession.startAsync()
     const [request, response, promptAsync] = AuthSession.useAuthRequest(
@@ -186,10 +192,11 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
         };
         if (flow == 'onboarding') {
           mutationObj['onboardingStatus'] = 'ARTISTS';
+          Object.assign(mutationObj, storedValues);
         }
         mutate(mutationObj);
       },
-      [flow, mutate, queryClient]
+      [flow, mutate, queryClient, storedValues]
     );
 
     const replaceItemsAndCloseSheet = useCallback(

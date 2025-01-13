@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react';
-import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
+import {
+  useOnboardingStepsCompletion,
+  useUserDetailsMutation,
+  useUserDetailsQuery,
+} from '@hooks';
 
 import { AnalyticsManager } from '@managers';
 import { EventEnum } from '@managers';
@@ -10,9 +14,20 @@ import { useProfileProgress } from '../../hooks';
 import { capitalizeFirstLetter } from '@utils';
 
 const ProfessionScreen = ({ navigation }: Props) => {
-  const { isLoading, mutateAsync, isPaused } = useUserDetailsMutation();
+  const { isLoading, mutateAsync, isPaused } = useUserDetailsMutation({
+    onSuccess: () => {
+      console.log('saved success: occupationalStatus');
+      setSuccessStatus('occupationalStatus');
+    },
+  });
   const { data: userData } = useUserDetailsQuery();
-
+  const { setSuccessStatus, getFailedKeysForScreen, getStoredValuesForKeys } =
+    useOnboardingStepsCompletion();
+  const keys = getFailedKeysForScreen('occupationalStatus');
+  const storedValues = getStoredValuesForKeys(keys);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { occupationalStatus, ...filteredStoredValues } = storedValues;
+  console.log('======>>>>> ' + JSON.stringify(storedValues));
   const [name, setName] = useState({
     school: '',
     work: '',
@@ -61,11 +76,12 @@ const ProfessionScreen = ({ navigation }: Props) => {
       },
     });
     increaseProgress();
-    await mutateAsync({
+    mutateAsync({
       occupationalStatus: selectedProfession.toLowerCase(),
       ...basicDetails,
       onboardingStatus: 'OCCUPATION',
       isOnboarding: true,
+      ...filteredStoredValues,
     });
 
     navigation.navigate('PhotoUpload', {

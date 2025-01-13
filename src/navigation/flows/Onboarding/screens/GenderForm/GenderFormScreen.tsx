@@ -14,6 +14,7 @@ import { useProfileProgress } from '../../hooks';
 import {
   useFetchInitData,
   useInitDataMutation,
+  useOnboardingStepsCompletion,
   useSendFacebookEventMutation,
   useUserDetailsMutation,
 } from '@hooks';
@@ -33,7 +34,14 @@ const GenderFormScreen = ({ navigation }: Props) => {
     select: (data) => data.userAppConfig,
   });
   const { mutate: initMutate } = useInitDataMutation();
-  const { isLoading, mutateAsync, isPaused } = useUserDetailsMutation();
+  const { setSuccessStatus, getFailedKeysForScreen, getStoredValuesForKeys } =
+    useOnboardingStepsCompletion();
+  const { isLoading, mutateAsync, isPaused } = useUserDetailsMutation({
+    onSuccess: () => {
+      console.log('saved success: gender');
+      setSuccessStatus('gender');
+    },
+  });
 
   const genderFieldRef = useRef<FormFieldRef<'GENDER'>>(null);
 
@@ -71,6 +79,11 @@ const GenderFormScreen = ({ navigation }: Props) => {
 
   const [isDisabled, setIsDisabled] = useState(true);
 
+  const keys = getFailedKeysForScreen('gender');
+  const storedValues = getStoredValuesForKeys(keys);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { gender, ...filteredStoredValues } = storedValues;
+  console.log('======>>>>> ' + storedValues);
   const onProceed = async () => {
     const gender = await validateAndRetrieveValue(genderFieldRef);
 
@@ -85,10 +98,11 @@ const GenderFormScreen = ({ navigation }: Props) => {
         gender: gender,
       },
     });
-    await mutateAsync({
+    mutateAsync({
       isOnboarding: true,
       gender: gender as GenderFields,
       onboardingStatus: 'GENDER',
+      ...filteredStoredValues,
     });
 
     navigation.navigate('AgeForm');

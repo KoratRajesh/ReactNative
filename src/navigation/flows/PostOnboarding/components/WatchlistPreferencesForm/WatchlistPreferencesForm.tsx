@@ -19,7 +19,11 @@ import {
   useContext,
 } from 'react';
 import Toast from 'react-native-toast-message';
-import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
+import {
+  useOnboardingStepsCompletion,
+  useUserDetailsMutation,
+  useUserDetailsQuery,
+} from '@hooks';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import type { Props, WatchlistItem, WatchlistPreferenceRef } from './types';
@@ -44,6 +48,12 @@ const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
       ) => interestReducer<WatchlistItem>(state, payload),
       { items: new Map() }
     );
+
+    const { getFailedKeysForScreen, getStoredValuesForKeys } =
+      useOnboardingStepsCompletion();
+    const keys = getFailedKeysForScreen('watchlist');
+    const storedValues = getStoredValuesForKeys(keys);
+    console.log('======>>>>> ' + JSON.stringify(storedValues));
 
     const onSuccessMutation = useCallback(() => {
       if (onSuccess) {
@@ -123,10 +133,11 @@ const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
         if (flow == 'onboarding') {
           mutationObj['onboardingStatus'] = 'WATCHLIST';
           mutationObj['isOnboarding'] = true;
+          Object.assign(mutationObj, storedValues);
         }
         mutate(mutationObj);
       },
-      [flow, mutate, queryClient]
+      [flow, mutate, queryClient, storedValues]
     );
 
     const onPressContinue = useCallback(

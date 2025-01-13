@@ -11,7 +11,7 @@ import type { FieldRef, FormFieldRef, Props } from './types';
 import { styles } from './styles';
 import { useProfileProgress } from '../../hooks';
 import { NameField } from './components';
-import { useUserDetailsMutation } from '@hooks';
+import { useOnboardingStepsCompletion, useUserDetailsMutation } from '@hooks';
 
 import Toast from 'react-native-toast-message';
 import { useQueryClient } from '@tanstack/react-query';
@@ -23,7 +23,13 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
 
-  const { isLoading, mutateAsync, isPaused } = useUserDetailsMutation({});
+  const { setSuccessStatus } = useOnboardingStepsCompletion();
+  const { isLoading, mutateAsync, isPaused } = useUserDetailsMutation({
+    onSuccess: () => {
+      console.log('saved success: firstName');
+      setSuccessStatus('firstName');
+    },
+  });
 
   useEffect(() => {
     if (isPaused) {
@@ -79,7 +85,7 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
       return;
     }
     increaseProgress(hasUnderageDetails ? 2 : 1);
-    await mutateAsync({
+    mutateAsync({
       isOnboarding: true,
       firstName: name,
       isNameHidden: nameFieldRef.current?.isCheckboxSelected,

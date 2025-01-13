@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BaseButton, ScreenFrame, StyledText } from '@components';
 import { dimensions } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { useUserDetailsMutation } from '@hooks';
+import { useOnboardingStepsCompletion, useUserDetailsMutation } from '@hooks';
 
 import { ProfileProgressBar } from '@navigation/flows/Onboarding/components';
 
@@ -19,8 +19,20 @@ const MemeLanguage = ({ onMutateSuccess, flow }: Props) => {
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
   const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[8]) };
 
+  const { setSuccessStatus, getFailedKeysForScreen, getStoredValuesForKeys } =
+    useOnboardingStepsCompletion();
+  const keys = getFailedKeysForScreen('memeLanguage');
+  const storedValues = getStoredValuesForKeys(keys);
+  console.log('======>>>>> ' + JSON.stringify(storedValues));
+
   const { isLoading: isSavingSeeds, mutate } = useUserDetailsMutation({
-    onSuccess: onMutateSuccess,
+    onSuccess: () => {
+      if (flow === 'onboarding') {
+        console.log('saved success: memeLanguage');
+        setSuccessStatus('memeLanguage');
+      }
+      onMutateSuccess();
+    },
   });
 
   const categorySectionRef = useRef<SectionRef>(null);
@@ -53,6 +65,7 @@ const MemeLanguage = ({ onMutateSuccess, flow }: Props) => {
       if (flow === 'onboarding') {
         uploadObj['onboardingStatus'] = 'MEMELANGUAGE';
         uploadObj['isOnboarding'] = true;
+        Object.assign(uploadObj, storedValues);
       }
       mutate(uploadObj);
     }

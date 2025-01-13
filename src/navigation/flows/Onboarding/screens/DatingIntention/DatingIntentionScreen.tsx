@@ -6,7 +6,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import styles from './styles';
 import { Props } from './types';
 import { useState } from 'react';
-import { useFetchInitData, useUserDetailsMutation } from '@hooks';
+import {
+  useFetchInitData,
+  useOnboardingStepsCompletion,
+  useUserDetailsMutation,
+} from '@hooks';
 import { DatingGoals, DatingIntentionTile } from './components';
 import { AnalyticsManager, EventEnum } from '@managers';
 
@@ -14,11 +18,24 @@ const DatingIntentionScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
   const [selectedIntention, setSelectedIntention] = useState<DatingGoals>();
+  const { setSuccessStatus, getFailedKeysForScreen, getStoredValuesForKeys } =
+    useOnboardingStepsCompletion();
+  const keys = getFailedKeysForScreen('datingIntentions');
+  const storedValues = getStoredValuesForKeys(keys);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { datingIntentions, ...filteredStoredValues } = storedValues;
+  console.log('======>>>>> ' + JSON.stringify(storedValues));
+
   const { data } = useFetchInitData({
     select: (data) => data.datingIntentionChoicesWithDescription,
   });
 
-  const { isLoading, mutateAsync } = useUserDetailsMutation();
+  const { isLoading, mutateAsync } = useUserDetailsMutation({
+    onSuccess: () => {
+      console.log('saved success: datingIntentions');
+      setSuccessStatus('datingIntentions');
+    },
+  });
   const submitHandler = async () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.DatingGoals,
@@ -27,8 +44,9 @@ const DatingIntentionScreen = ({ navigation }: Props) => {
         option: selectedIntention?.title,
       },
     });
-    await mutateAsync({
+    mutateAsync({
       datingIntentions: selectedIntention?.title,
+      ...filteredStoredValues,
     });
     navigation.navigate('MemeVibeInit');
   };
