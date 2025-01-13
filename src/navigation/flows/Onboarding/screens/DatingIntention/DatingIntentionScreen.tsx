@@ -18,21 +18,14 @@ const DatingIntentionScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
   const [selectedIntention, setSelectedIntention] = useState<DatingGoals>();
-  const { setSuccessStatus, getFailedKeysForScreen, getStoredValuesForKeys } =
+  const { setSuccessStatus, getFailedKeysWithValues } =
     useOnboardingStepsCompletion();
-  const keys = getFailedKeysForScreen('datingIntentions');
-  const storedValues = getStoredValuesForKeys(keys);
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { datingIntentions, ...filteredStoredValues } = storedValues;
-  console.log('======>>>>> ' + JSON.stringify(storedValues));
-
   const { data } = useFetchInitData({
     select: (data) => data.datingIntentionChoicesWithDescription,
   });
 
   const { isLoading, mutateAsync } = useUserDetailsMutation({
     onSuccess: () => {
-      console.log('saved success: datingIntentions');
       setSuccessStatus('datingIntentions');
     },
   });
@@ -44,9 +37,12 @@ const DatingIntentionScreen = ({ navigation }: Props) => {
         option: selectedIntention?.title,
       },
     });
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { datingIntentions: sortedDI, ...storedValues } =
+      getFailedKeysWithValues('datingIntentions');
     mutateAsync({
       datingIntentions: selectedIntention?.title,
-      ...filteredStoredValues,
+      ...storedValues,
     });
     navigation.navigate('MemeVibeInit');
   };

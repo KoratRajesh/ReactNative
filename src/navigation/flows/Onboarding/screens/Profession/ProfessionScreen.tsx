@@ -12,22 +12,20 @@ import type { Props } from './types';
 import Toast from 'react-native-toast-message';
 import { useProfileProgress } from '../../hooks';
 import { capitalizeFirstLetter } from '@utils';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
+import type { UserProfile } from '@types';
 
 const ProfessionScreen = ({ navigation }: Props) => {
   const { isLoading, mutateAsync, isPaused } = useUserDetailsMutation({
     onSuccess: () => {
-      console.log('saved success: occupationalStatus');
       setSuccessStatus('occupationalStatus');
     },
   });
   const { data: userData } = useUserDetailsQuery();
-  const { setSuccessStatus, getFailedKeysForScreen, getStoredValuesForKeys } =
+  const { setSuccessStatus, getFailedKeysWithValues } =
     useOnboardingStepsCompletion();
-  const keys = getFailedKeysForScreen('occupationalStatus');
-  const storedValues = getStoredValuesForKeys(keys);
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { occupationalStatus, ...filteredStoredValues } = storedValues;
-  console.log('======>>>>> ' + JSON.stringify(storedValues));
+  const queryClient = useQueryClient();
   const [name, setName] = useState({
     school: '',
     work: '',
@@ -76,12 +74,25 @@ const ProfessionScreen = ({ navigation }: Props) => {
       },
     });
     increaseProgress();
+    //store memeSeeds in UserProfile
+    queryClient.setQueryData(
+      QueryKeyGenerator.SelfUser(),
+      (oldData: UserProfile) => {
+        return {
+          ...oldData,
+          occupationalStatus: selectedProfession.toLowerCase(),
+        };
+      }
+    );
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { occupationalStatus: sortedOS, ...storedValues } =
+      getFailedKeysWithValues('occupationalStatus');
     mutateAsync({
       occupationalStatus: selectedProfession.toLowerCase(),
       ...basicDetails,
       onboardingStatus: 'OCCUPATION',
       isOnboarding: true,
-      ...filteredStoredValues,
+      ...storedValues,
     });
 
     navigation.navigate('PhotoUpload', {

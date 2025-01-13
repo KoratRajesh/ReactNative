@@ -41,11 +41,8 @@ const Form = ({
     Male: 'Men',
     Female: 'Women',
   };
-  const { setSuccessStatus, getFailedKeysForScreen, getStoredValuesForKeys } =
+  const { setSuccessStatus, getFailedKeysWithValues } =
     useOnboardingStepsCompletion();
-  const keys = getFailedKeysForScreen('matchPreferences');
-  const storedValues = getStoredValuesForKeys(keys);
-
   const calculateAge = useCallback((birthday: Date) => {
     const calculatedAge = getAge(birthday);
     let start = calculatedAge - 2;
@@ -99,7 +96,6 @@ const Form = ({
   const { mutate, isLoading } = useUserDetailsMutation({
     onSuccess: () => {
       if (flow === 'onboarding') {
-        console.log('saved success: matchPreferences');
         setSuccessStatus('matchPreferences');
       }
       if (!hideLoading && onSubmit) {
@@ -130,7 +126,7 @@ const Form = ({
     if (flow === 'onboarding') {
       uploadObj['onboardingStatus'] = 'MATCHPREFERENCES';
       uploadObj['isOnboarding'] = true;
-      Object.assign(uploadObj, storedValues);
+      Object.assign(uploadObj, getFailedKeysWithValues('matchPreferences'));
     }
     mutate(uploadObj);
     if (hideLoading && onSubmit) {
@@ -139,11 +135,11 @@ const Form = ({
   }, [
     ageRange,
     flow,
+    getFailedKeysWithValues,
     hideLoading,
     mutate,
     onSubmit,
     selectedGenders,
-    storedValues,
   ]);
 
   const gendersString = [...selectedGenders]

@@ -71,12 +71,7 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
         );
       },
     });
-    const { getFailedKeysForScreen, getStoredValuesForKeys } =
-      useOnboardingStepsCompletion();
-    const keys = getFailedKeysForScreen('artists');
-    const storedValues = getStoredValuesForKeys(keys);
-    console.log('======>>>>> ' + JSON.stringify(storedValues));
-
+    const { getFailedKeysWithValues } = useOnboardingStepsCompletion();
     // AuthSession.startAsync()
     const [request, response, promptAsync] = AuthSession.useAuthRequest(
       {
@@ -192,11 +187,11 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
         };
         if (flow == 'onboarding') {
           mutationObj['onboardingStatus'] = 'ARTISTS';
-          Object.assign(mutationObj, storedValues);
+          Object.assign(mutationObj, getFailedKeysWithValues('artists'));
         }
         mutate(mutationObj);
       },
-      [flow, mutate, queryClient, storedValues]
+      [flow, getFailedKeysWithValues, mutate, queryClient]
     );
 
     const replaceItemsAndCloseSheet = useCallback(

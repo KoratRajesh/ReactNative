@@ -31,7 +31,6 @@ const WatchlistPreferencesScreen = ({ navigation }: Props) => {
   };
   const { setSuccessStatus } = useOnboardingStepsCompletion();
   const onDataUploadSuccess = () => {
-    console.log('saved success: watchlist');
     setSuccessStatus('watchlist');
   };
 

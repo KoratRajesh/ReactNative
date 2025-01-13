@@ -1,6 +1,8 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState, useCallback } from 'react';
 import { OnboardStepKey, OnboardStepStatus } from './types';
 import { useUserDetailsQuery } from '@hooks/userDetails';
+import { UserProfile } from '@types';
 
 const stepsSequence: OnboardStepKey[] = [
   'firstName',
@@ -18,103 +20,94 @@ const stepsSequence: OnboardStepKey[] = [
 
 const useOnboardingStepsCompletion = () => {
   const { data: userDetails } = useUserDetailsQuery();
-  const [status, setStatus] = useState<OnboardStepStatus>({
-    firstName: false,
-    gender: false,
-    dob: false,
-    occupationalStatus: false,
-    photos: false,
-    artists: false,
-    watchlist: false,
-    matchPreferences: false,
-    datingIntentions: false,
-    memeVibe: false,
-    memeLanguage: false,
-  });
-  const setSuccessStatus = useCallback((key: OnboardStepKey) => {
-    setStatus((prevStatus) => ({ ...prevStatus, [key]: false }));
-  }, []);
-
-  const getFailedKeysForScreen = useCallback(
-    (screenKey: OnboardStepKey): OnboardStepKey[] => {
-      const screenIndex = stepsSequence.indexOf(screenKey);
-      if (screenIndex === -1) return [];
-      const dependencies = stepsSequence.slice(0, screenIndex);
-      return dependencies.filter((key) => !status[key]);
-    },
-    [status]
+  const [status, setStatus] = useState<OnboardStepStatus>(
+    Object.fromEntries(
+      stepsSequence.map((key) => [key, false])
+    ) as OnboardStepStatus
   );
 
-  const getStoredValuesForKeys = useCallback(
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (keys: OnboardStepKey[]): Record<OnboardStepKey, any> => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const setSuccessStatus = useCallback((key: OnboardStepKey) => {
+    setStatus((prev) => ({ ...prev, [key]: true }));
+  }, []);
+
+  const processSpecialKeys = (
+    key: OnboardStepKey,
+    value: any,
+    userDetails?: UserProfile
+  ): any => {
+    switch (key) {
+      case 'occupationalStatus':
+        return value === 'studying'
+          ? userDetails?.school
+            ? { school: userDetails.school }
+            : {}
+          : userDetails?.work
+          ? { work: userDetails.work }
+          : {};
+      case 'watchlist':
+        return {
+          entities: (userDetails?.watchlist ?? []).map((item) => ({
+            externalId: item.externalId,
+            type: item.type,
+          })),
+          externalSource: userDetails?.watchlist?.[0]?.externalSource,
+        };
+      case 'artists':
+        return {
+          externalIds: (userDetails?.artists ?? []).map(
+            (artist) => artist.externalId
+          ),
+          externalSource: userDetails?.artists?.[0]?.externalSource,
+        };
+      case 'matchPreferences':
+        return {
+          matchWithGenders: userDetails?.matchWithGenders,
+          matchWithMaxAge: userDetails?.matchWithMaxAge,
+          matchWithMinAge: userDetails?.matchWithMinAge,
+        };
+      case 'memeVibe':
+        return { memeSeedItems: userDetails?.memeSeeds };
+      default:
+        return null;
+    }
+  };
+
+  const getFailedKeysWithValues = useCallback(
+    (screenKey: OnboardStepKey): Record<OnboardStepKey, any> => {
+      const screenIndex = stepsSequence.indexOf(screenKey);
+      if (screenIndex === -1) return {} as Record<OnboardStepKey, any>;
+      const failedKeys = stepsSequence
+        .slice(0, screenIndex)
+        .filter((key) => !status[key]);
       const values: Record<OnboardStepKey, any> = {} as Record<
         OnboardStepKey,
-        string | Date
+        any
       >;
-      keys.forEach((key) => {
+      failedKeys.forEach((key) => {
         const value = userDetails?.[key];
-        if (value !== undefined && value !== null) {
+        if (value !== null) {
           values[key] = value;
         }
-        if (key === 'occupationalStatus') {
-          if (value === 'studying') {
-            values['school'] = userDetails?.school;
+        const specialValue = processSpecialKeys(key, value, userDetails);
+        if (specialValue) {
+          if (key === 'watchlist' || key === 'artists') {
+            values[key] = specialValue;
           } else {
-            values['work'] = userDetails?.work;
+            Object.entries(specialValue).forEach(([subKey, subValue]) => {
+              values[subKey as OnboardStepKey] = subValue;
+            });
           }
         }
-        if (key === 'watchlist') {
-          let watchlistDataSource: string | undefined;
-          const watchlistItemList: {
-            externalId: number;
-            type: string;
-          }[] = [];
-          const watchlist = userDetails?.watchlist ?? [];
-          watchlist.forEach((item) => {
-            watchlistItemList.push({
-              externalId: item.externalId,
-              type: item.type,
-            });
-            watchlistDataSource = item.externalSource;
-          });
-          values[key] = {
-            entities: watchlistItemList,
-            externalSource: watchlistDataSource,
-          };
-        }
-        if (key === 'artists') {
-          const artistIdList: string[] = [];
-          let artistDataSource: string | undefined;
-          const artistslist = userDetails?.artists ?? [];
-          artistslist.forEach((artist) => {
-            artistIdList.push(artist.externalId);
-            artistDataSource = artist.externalSource;
-          });
-          values[key] = {
-            externalIds: artistIdList,
-            externalSource: artistDataSource,
-          };
-        }
-        if (key === 'matchPreferences') {
-          values['matchWithGenders'] = userDetails?.matchWithGenders;
-          values['matchWithMaxAge'] = userDetails?.matchWithMaxAge;
-          values['matchWithMinAge'] = userDetails?.matchWithMinAge;
-        }
-        if (key === 'memeVibe') {
-          values['memeSeedItems'] = userDetails?.memeSeeds;
-        }
       });
+      console.log('======>>>>> ', JSON.stringify(values));
       return values;
     },
-    [userDetails]
+    [status, userDetails]
   );
 
   return {
     setSuccessStatus,
-    getFailedKeysForScreen,
-    getStoredValuesForKeys,
+    getFailedKeysWithValues,
   };
 };
 

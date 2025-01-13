@@ -26,7 +26,6 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
   const { setSuccessStatus } = useOnboardingStepsCompletion();
   const { isLoading, mutateAsync, isPaused } = useUserDetailsMutation({
     onSuccess: () => {
-      console.log('saved success: firstName');
       setSuccessStatus('firstName');
     },
   });

@@ -34,16 +34,10 @@ const AgeFormScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
 
-  const { setSuccessStatus, getFailedKeysForScreen, getStoredValuesForKeys } =
+  const { setSuccessStatus, getFailedKeysWithValues } =
     useOnboardingStepsCompletion();
-  const keys = getFailedKeysForScreen('dob');
-  const storedValues = getStoredValuesForKeys(keys);
-  console.log('======>>>>> ' + JSON.stringify(storedValues));
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { dob, ...filteredStoredValues } = storedValues;
   const { isLoading, mutateAsync } = useUserDetailsMutation({
     onSuccess: () => {
-      console.log('saved success: dob');
       setSuccessStatus('dob');
     },
   });
@@ -125,6 +119,8 @@ const AgeFormScreen = ({ navigation }: Props) => {
   };
 
   const onPressConfirm = useCallback(async () => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { dob: storedDOB, ...storedValues } = getFailedKeysWithValues('dob');
     confirmationModalRef.current?.dismiss();
     if (ageRef.current) {
       const dob = ageRef.current?.getDob();
@@ -138,7 +134,7 @@ const AgeFormScreen = ({ navigation }: Props) => {
         dob,
         onboardingStatus: 'AGE',
         isOnboarding: true,
-        ...filteredStoredValues,
+        ...storedValues,
       });
       if (age && age < 18) {
         const isUnderageFlowActive = config?.isUnderageFlowActive ?? false;
@@ -153,7 +149,7 @@ const AgeFormScreen = ({ navigation }: Props) => {
     }
   }, [
     config?.isUnderageFlowActive,
-    filteredStoredValues,
+    getFailedKeysWithValues,
     increaseProgress,
     mutateAsync,
     navigation,

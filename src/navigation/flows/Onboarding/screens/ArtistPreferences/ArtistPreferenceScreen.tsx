@@ -32,7 +32,6 @@ const ArtistPreferencesScreen = ({ navigation }: Props) => {
   };
   const { setSuccessStatus } = useOnboardingStepsCompletion();
   const onDataUploadSuccess = () => {
-    console.log('saved success: artists');
     setSuccessStatus('artists');
   };
 

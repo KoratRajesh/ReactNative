@@ -34,11 +34,10 @@ const GenderFormScreen = ({ navigation }: Props) => {
     select: (data) => data.userAppConfig,
   });
   const { mutate: initMutate } = useInitDataMutation();
-  const { setSuccessStatus, getFailedKeysForScreen, getStoredValuesForKeys } =
+  const { setSuccessStatus, getFailedKeysWithValues } =
     useOnboardingStepsCompletion();
   const { isLoading, mutateAsync, isPaused } = useUserDetailsMutation({
     onSuccess: () => {
-      console.log('saved success: gender');
       setSuccessStatus('gender');
     },
   });
@@ -79,17 +78,15 @@ const GenderFormScreen = ({ navigation }: Props) => {
 
   const [isDisabled, setIsDisabled] = useState(true);
 
-  const keys = getFailedKeysForScreen('gender');
-  const storedValues = getStoredValuesForKeys(keys);
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { gender, ...filteredStoredValues } = storedValues;
-  console.log('======>>>>> ' + storedValues);
   const onProceed = async () => {
     const gender = await validateAndRetrieveValue(genderFieldRef);
 
     if (!gender) {
       return;
     }
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { gender: storedGender, ...storedValues } =
+      getFailedKeysWithValues('gender');
     increaseProgress(1);
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingBasicDetails,
@@ -102,7 +99,7 @@ const GenderFormScreen = ({ navigation }: Props) => {
       isOnboarding: true,
       gender: gender as GenderFields,
       onboardingStatus: 'GENDER',
-      ...filteredStoredValues,
+      ...storedValues,
     });
 
     navigation.navigate('AgeForm');
