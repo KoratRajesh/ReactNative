@@ -38,17 +38,17 @@ const APP_CONFIG = {
     android: 'com.dream11.fantasy.cricket.football.kabaddi',
   },
   spotify: { ios: 'spotify://', android: 'com.spotify.music' },
-  // josh: { ios: 'josh://', android: 'com.eterno.shortvideos' },
-  // moj: { ios: 'fb643944182870605://', android: 'in.mohalla.video' },
-  // sharechat: { ios: 'sharechat://', android: 'in.mohalla.sharechat' },
-  // badoo: { ios: 'bds://', android: 'com.badoo.mobile' },
-  // meesho: { ios: 'amzn-com.meesho.Meesho://', android: 'com.meesho.supply' },
-  // myntra: { ios: 'myntra://', android: 'com.myntra.android' },
-  // flipkart: { ios: 'flipkart://', android: 'com.flipkart.android' },
-  // amazon: {
-  //   ios: 'com.amazon.mobile.shopping://',
-  //   android: 'in.amazon.mShop.android.shopping',
-  // },
+  josh: { ios: 'josh://', android: 'com.eterno.shortvideos' },
+  moj: { ios: 'fb643944182870605://', android: 'in.mohalla.video' },
+  sharechat: { ios: 'sharechat://', android: 'in.mohalla.sharechat' },
+  badoo: { ios: 'bds://', android: 'com.badoo.mobile' },
+  meesho: { ios: 'amzn-com.meesho.Meesho://', android: 'com.meesho.supply' },
+  myntra: { ios: 'myntra://', android: 'com.myntra.android' },
+  flipkart: { ios: 'flipkart://', android: 'com.flipkart.android' },
+  amazon: {
+    ios: 'com.amazon.mobile.shopping://',
+    android: 'in.amazon.mShop.android.shopping',
+  },
 };
 
 const checkAppInstalled = async (app: string): Promise<boolean> => {
