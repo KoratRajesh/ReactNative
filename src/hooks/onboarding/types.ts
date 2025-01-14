@@ -11,6 +11,6 @@ export type OnboardStepKey =
   | 'memeVibe'
   | 'memeLanguage';
 
-export type OnboardStepStatus = {
+export type QueryData = {
   [key in OnboardStepKey]: boolean;
 };

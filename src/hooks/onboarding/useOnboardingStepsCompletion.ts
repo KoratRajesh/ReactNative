@@ -1,9 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useState, useCallback } from 'react';
-import { OnboardStepKey, OnboardStepStatus } from './types';
+import { useCallback } from 'react';
+import { OnboardStepKey, QueryData } from './types';
 import { useUserDetailsQuery } from '@hooks/userDetails';
 import { UserProfile } from '@types';
-
+import { queryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
 const stepsSequence: OnboardStepKey[] = [
   'firstName',
   'gender',
@@ -19,16 +20,19 @@ const stepsSequence: OnboardStepKey[] = [
 ];
 
 const useOnboardingStepsCompletion = () => {
+  const quaryKey = QueryKeyGenerator.OnboardingStepsData();
   const { data: userDetails } = useUserDetailsQuery();
-  const [status, setStatus] = useState<OnboardStepStatus>(
-    Object.fromEntries(
-      stepsSequence.map((key) => [key, false])
-    ) as OnboardStepStatus
-  );
 
-  const setSuccessStatus = useCallback((key: OnboardStepKey) => {
-    setStatus((prev) => ({ ...prev, [key]: true }));
-  }, []);
+  const setSuccessStatus = (key: OnboardStepKey) => {
+    const queryData = queryClient.getQueryData<QueryData>(quaryKey);
+    const stepIndex = stepsSequence.indexOf(key);
+    if (stepIndex === -1) return;
+    const updatedStatus = { ...queryData };
+    for (let i = 0; i <= stepIndex; i++) {
+      updatedStatus[stepsSequence[i]] = true;
+    }
+    queryClient.setQueryData(quaryKey, updatedStatus);
+  };
 
   const processSpecialKeys = (
     key: OnboardStepKey,
@@ -74,11 +78,13 @@ const useOnboardingStepsCompletion = () => {
 
   const getFailedKeysWithValues = useCallback(
     (screenKey: OnboardStepKey): Record<OnboardStepKey, any> => {
+      const queryData = queryClient.getQueryData<QueryData>(quaryKey);
       const screenIndex = stepsSequence.indexOf(screenKey);
-      if (screenIndex === -1) return {} as Record<OnboardStepKey, any>;
+      if (screenIndex === -1 || !queryData)
+        return {} as Record<OnboardStepKey, any>;
       const failedKeys = stepsSequence
         .slice(0, screenIndex)
-        .filter((key) => !status[key]);
+        .filter((key) => !queryData[key]);
       const values: Record<OnboardStepKey, any> = {} as Record<
         OnboardStepKey,
         any
@@ -99,10 +105,9 @@ const useOnboardingStepsCompletion = () => {
           }
         }
       });
-      console.log('======>>>>> ', JSON.stringify(values));
       return values;
     },
-    [status, userDetails]
+    [quaryKey, userDetails]
   );
 
   return {
