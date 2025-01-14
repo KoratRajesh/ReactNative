@@ -33,21 +33,31 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     gap: 12,
     paddingHorizontal: 16,
-    paddingVertical: 16,
+    paddingTop: 16,
     width: '100%',
   },
+  leadingIcon: {
+    height: 16,
+    width: 16,
+  },
   rowWrapper: {
-    alignItems: 'center',
+    alignItems: 'flex-start',
     flexDirection: 'row',
+    gap: 12,
     marginVertical: 16,
   },
   subText: { color: colors.typography.onyx },
   textView: {
     gap: 4,
   },
+  titleText: {
+    color: colors.typography.vampireBlack,
+    flex: 1,
+  },
   wrapper: {
     flex: 1,
-    justifyContent: 'center',
+    justifyContent: 'flex-end',
+    paddingBottom: dimensions[8],
     paddingHorizontal: dimensions[5],
   },
 });

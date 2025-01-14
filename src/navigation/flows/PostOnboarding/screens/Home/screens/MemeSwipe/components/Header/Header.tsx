@@ -42,6 +42,10 @@ const Header = () => {
   const navigation = useNavigation<NavigationProp>();
 
   const navigateToProfileScreen = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MyProfileScreen,
+      eventName: 'Opened',
+    });
     const openEditProfile = primitiveStorage.getBoolean(
       MetaInfoStorageKeys.OpenEditProfileFirstTime
     );

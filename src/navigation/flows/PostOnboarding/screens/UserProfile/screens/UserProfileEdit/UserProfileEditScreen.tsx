@@ -1,10 +1,10 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { AppState, AppStateStatus, Modal, View } from 'react-native';
 import {
+  BackWithShaftIcon,
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
-  CrossIcon,
   FloatingButton,
   OutlinedText,
   ScreenFrame,
@@ -18,7 +18,7 @@ import {
   ViewProfileSheet,
 } from './components';
 import { queryClient, useQueryClient } from '@providers';
-import { colors, dimensions, newColors } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFetchInitData, useUserDetailsQuery } from '@hooks';
 
@@ -87,6 +87,64 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
       });
     }
   }, [data, isFocused]);
+
+  const getChangeStatus = (oldValue?: string, newValue?: string) => {
+    if (!oldValue && newValue) return 1; // Added
+    if (!newValue) return 2; // Does Not Exist or Removed
+    if (oldValue && newValue) return 0; // Exists
+  };
+
+  const logEvent = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfile,
+      eventName: 'Save',
+      properties: {
+        new_pc_score: data?.profileCompletionPercentage || 0,
+        old_pc_score: profileRef.current?.profileCompletionPercentage || 0,
+        new_photo_count: data?.userMedia?.length || 0,
+        old_photo_count: profileRef.current?.userMedia?.length || 0,
+        new_prompt_count: data?.bioPromptResponses?.length || 0,
+        old_prompt_count: profileRef.current?.bioPromptResponses?.length || 0,
+        new_bl_count: data?.watchlist?.length || 0,
+        old_bl_count: profileRef.current?.watchlist?.length || 0,
+        new_ma_count: data?.artists?.length || 0,
+        old_ma_count: profileRef.current?.artists?.length || 0,
+        name_hidden: data?.isNameHidden,
+        work: getChangeStatus(profileRef.current?.work, data?.work),
+        school: getChangeStatus(profileRef.current?.school, data?.school),
+        height: getChangeStatus(profileRef.current?.height, data?.height),
+        hometown: getChangeStatus(profileRef.current?.hometown, data?.hometown),
+        religious_beliefs: getChangeStatus(
+          profileRef.current?.religiousBelief,
+          data?.religiousBelief
+        ),
+        drinking: getChangeStatus(
+          profileRef.current?.drinkingHabit,
+          data?.drinkingHabit
+        ),
+        smoking: getChangeStatus(
+          profileRef.current?.smokingHabit,
+          data?.smokingHabit
+        ),
+        dating_goals: getChangeStatus(
+          profileRef.current?.datingIntentions,
+          data?.datingIntentions
+        ),
+      },
+    });
+  }, [data, profileRef]);
+
+  useEffect(() => {
+    const handleBeforeRemove = () => {
+      logEvent();
+    };
+    const navListener = navigation.addListener(
+      'beforeRemove',
+      handleBeforeRemove
+    );
+    return navListener;
+  }, [navigation, logEvent]);
+
   const appState = useRef(AppState.currentState);
   const handleAppStateChange = useCallback(
     (nextAppState: AppStateStatus) => {
@@ -126,6 +184,10 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
   }, [handleAppStateChange]);
 
   const onPressFloatingButton = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfile,
+      eventName: 'View My Profile',
+    });
     viewProfileRef.current?.present();
   };
 
@@ -253,6 +315,55 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
     console.log('focused');
   });
 
+  const performActionAfterDismiss = (action: () => void, delay = 750) => {
+    viewProfileRef.current?.dismiss();
+    setTimeout(action, delay);
+  };
+
+  const logPlaceholderClickedEvent = (placeholder_name: string) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfile,
+      eventName: 'Profile Placeholder Clicked',
+      properties: {
+        placeholder_name,
+      },
+    });
+  };
+
+  const onAddPromt = () => {
+    logPlaceholderClickedEvent('prompt');
+    performActionAfterDismiss(() => editCardRef.current?.onAddPromt());
+  };
+
+  const onTapAddHometown = () => {
+    logPlaceholderClickedEvent('hometown');
+    performActionAfterDismiss(() => editCardRef.current?.onAddHometown());
+  };
+
+  const openAddPhoto = () => {
+    logPlaceholderClickedEvent('photos');
+    performActionAfterDismiss(() => editCardRef.current?.onAddPhotos('normal'));
+  };
+
+  const onAddBingeList = () => {
+    logPlaceholderClickedEvent('binge_list');
+    performActionAfterDismiss(() =>
+      navigation.navigate('EditWatchlistPreferences')
+    );
+  };
+
+  const onAddMusicList = () => {
+    logPlaceholderClickedEvent('artist_list');
+    performActionAfterDismiss(() =>
+      navigation.navigate('EditArtistPreferences')
+    );
+  };
+
+  const onAddAboutMe = () => {
+    logPlaceholderClickedEvent('more_about_me');
+    performActionAfterDismiss(() => editCardRef.current?.onAddAboutMe());
+  };
+
   // TODO: Move provider at the root entry point where all providers are defined.
   return (
     <BottomSheetProvider>
@@ -261,13 +372,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
           <View style={styles.headerWrapper}>
             <View style={styles.titleWrapper}>
               <TopNavIconButton
-                size="md"
-                icon={
-                  <CrossIcon
-                    color={colors.primary.yaleBlue}
-                    size={dimensions[4.5]}
-                  />
-                }
+                icon={<BackWithShaftIcon size={dimensions[4.5]} />}
                 onPress={navigateToPreviousScreen}
               />
               <OutlinedText variant="h2-pro">Edit Profile</OutlinedText>
@@ -403,17 +508,22 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
         ref={viewProfileRef}
         snapPoints={['90%']}
         backgroundStyle={{
-          backgroundColor: newColors.background.backgroundArcticBlue,
+          backgroundColor: colors.background.tidalGreen,
         }}
         handleIndicatorStyle={{
-          backgroundColor: colors.common.white,
+          backgroundColor: colors.greenShades.matchRecCard,
           width: 60,
           height: 6,
-          marginTop: 6,
-          marginBottom: 12,
         }}
       >
-        <ViewProfileSheet />
+        <ViewProfileSheet
+          onAddAboutMe={onAddAboutMe}
+          onAddBingeList={onAddBingeList}
+          onAddMusicList={onAddMusicList}
+          onAddPhoto={openAddPhoto}
+          onAddPromt={onAddPromt}
+          onTapAddHometown={onTapAddHometown}
+        />
       </BottomSheet>
     </BottomSheetProvider>
   );

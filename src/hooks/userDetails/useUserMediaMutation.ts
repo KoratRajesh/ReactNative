@@ -80,6 +80,7 @@ const useUserMediaMutation = ({ onError, ...options }: Options) => {
               poseChallengeState: data.pose_challenge_log.pose_challenge_state,
               url: data.pose_challenge_log.url,
             },
+            profileCompletionPercentage: data.profile_completion_percentage,
             verificationState: data.verification_state,
             humanFaceReviewState: data.human_face_review_state,
             userMedia: data.user_gallery_media.map((media) => {

@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { forwardRef, useImperativeHandle, useRef } from 'react';
 import Toast from 'react-native-toast-message';
 
 import {
@@ -13,9 +13,11 @@ import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import { HeightSheet } from './components';
 import { centimetersToFeetAndInches } from '../../../utils';
 import SectionUpdateSheet from '../../SectionUpdateSheet';
+import { FieldRef } from '../types';
+import { Props } from './types';
 
 const field = 'Height';
-const HeightField = () => {
+const HeightField = ({ onSave }, ref) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomModalRef>(null);
   const { data: height = '' } = useUserDetailsQuery({
@@ -25,6 +27,7 @@ const HeightField = () => {
   const { mutateAsync, isLoading } = useUserDetailsMutation({
     onSuccess: () => {
       bottomSheetRef.current?.dismiss();
+      if (hasData) onSave();
     },
     onError: () => {
       Toast.show({
@@ -38,7 +41,7 @@ const HeightField = () => {
     menuSheetRef.current?.present();
   };
   const deleteCTA = () => {
-    onSave(0);
+    onSaveHeight(0);
   };
 
   const openBottomSheet = () => {
@@ -53,18 +56,20 @@ const HeightField = () => {
       openBottomSheet();
     }
   };
-  const onSave = (label: number) => {
+  const onSaveHeight = (label: number) => {
     const heightStr = centimetersToFeetAndInches(label);
     mutateAsync({ height: heightStr });
     if (!label) {
       menuSheetRef.current?.dismiss();
     }
   };
+  useImperativeHandle(ref, () => ({ onAddField: openBottomSheet }));
+
   return (
     <>
       <BasicDetailsTile field={field} value={height} onPress={onPressTile} />
       <BottomSheet ref={bottomSheetRef} name="heightSheet">
-        <HeightSheet isLoading={isLoading} onSave={onSave} />
+        <HeightSheet isLoading={isLoading} onSave={onSaveHeight} />
       </BottomSheet>
 
       <BottomModal ref={menuSheetRef}>
@@ -78,4 +83,4 @@ const HeightField = () => {
   );
 };
 
-export default HeightField;
+export default forwardRef<FieldRef, Props>(HeightField);

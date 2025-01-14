@@ -6,13 +6,12 @@ import {
   useReducer,
   useRef,
 } from 'react';
-import { View } from 'react-native';
+import { FlatList, Pressable, View } from 'react-native';
 import Constants from 'expo-constants';
 
 import {
   BottomSheet,
   BottomSheetRef,
-  Carousel,
   Divider,
   Show,
   StyledText,
@@ -20,7 +19,6 @@ import {
 import BottomSheetContent from './BottomSheetContent';
 import CarouselAddCard from '../../CarouselAddCard';
 import CarouselImageCard from '../../CarouselImageCard';
-import SectionHeader from '../../SectionHeader';
 
 import { useQueryClient } from '@providers';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
@@ -32,7 +30,7 @@ import {
 } from '../../../utils';
 
 import styles from './styles';
-import { borderWidths, colors } from '@foundation';
+import { colors } from '@foundation';
 
 import type { UnregisteredWatchlistItem, UserProfile } from '@types';
 import type { FieldRef } from '../types';
@@ -42,9 +40,6 @@ import type { Props } from './types';
 import Toast from 'react-native-toast-message';
 const ITEMS_MAX_COUNT: number =
   Constants.expoConfig?.extra?.userBingeListMaxCount;
-const ITEM_NAME_CHAR_LIMIT = 25;
-
-const TILE_ASPECT_RATIO = 590 / 908;
 
 const BingeListField = forwardRef<FieldRef, Props>(
   ({ navigateToWatchlistPreferences }, ref) => {
@@ -57,7 +52,7 @@ const BingeListField = forwardRef<FieldRef, Props>(
     );
 
     const hasData = mediaItems.size > 0;
-    const addedItemsCountLabel = `Added ${mediaItems.size} of ${ITEMS_MAX_COUNT} movies/shows`;
+    const addedItemsCountLabel = `Added ${mediaItems.size}/${ITEMS_MAX_COUNT}`;
 
     const { data: watchList } = useUserDetailsQuery({
       select: (userData) => userData.watchlist ?? [],
@@ -156,10 +151,6 @@ const BingeListField = forwardRef<FieldRef, Props>(
 
     const renderedTiles: ReactNode[] = [];
     mediaItems.forEach((item) => {
-      const name =
-        item.name.length <= ITEM_NAME_CHAR_LIMIT
-          ? item.name
-          : `${item.name.substring(0, ITEM_NAME_CHAR_LIMIT)}...`;
       renderedTiles.push(
         <View key={item.externalId} style={styles.carouselContentCardWrapper}>
           <View style={styles.carouselContentCard}>
@@ -169,40 +160,55 @@ const BingeListField = forwardRef<FieldRef, Props>(
               onRemove={() => removeItem(item)}
             />
           </View>
-          <StyledText style={styles.carouselContentCardName} variant="b2-m">
-            {name}
-          </StyledText>
         </View>
       );
     });
 
-    const renderedAddShowTile =
-      mediaItems.size < ITEMS_MAX_COUNT ? (
-        <View style={styles.carouselAddCardWrapper}>
-          <CarouselAddCard onPress={openSheet} />
+    const emptyCardsCount = Math.max(0, ITEMS_MAX_COUNT - mediaItems.size);
+    const emptyCards = Array.from({ length: emptyCardsCount }, (_, index) => (
+      <Pressable
+        key={`empty-card-${index}`}
+        style={styles.carouselAddCardWrapper}
+      >
+        <CarouselAddCard onPress={openSheet} />
+      </Pressable>
+    ));
+    const renderedChildren: ReactNode[] = [...emptyCards, ...renderedTiles];
+
+    const renderBingeListCards = ({ item: index }) => {
+      return (
+        <View style={index === ITEMS_MAX_COUNT - 1 ? { marginRight: 8 } : null}>
+          {renderedChildren[index]}
         </View>
-      ) : null;
+      );
+    };
 
     return (
       <>
         <Show when={hasData}>
           <>
-            <View style={styles.wrapper}>
-              <View style={styles.contentWrapper}>
-                <SectionHeader
-                  heading="My binge list"
-                  subHeading={addedItemsCountLabel}
+            <View style={styles.contentWrapper}>
+              <View style={styles.headerWrapper}>
+                <StyledText style={styles.titleText} variant="h4">
+                  My binge list
+                </StyledText>
+                <StyledText style={styles.infoText} variant="b2-m">
+                  {addedItemsCountLabel}
+                </StyledText>
+              </View>
+              <View style={styles.itemsWrapper}>
+                <FlatList
+                  horizontal
+                  contentContainerStyle={styles.listContent}
+                  decelerationRate="fast"
+                  renderItem={renderBingeListCards}
+                  showsHorizontalScrollIndicator={false}
+                  data={
+                    renderedChildren
+                      ? renderedChildren.map((_, index) => index)
+                      : []
+                  }
                 />
-                <Carousel
-                  isNested
-                  aspectRatio={TILE_ASPECT_RATIO}
-                  columnsPerTile={4}
-                  hasBullets={false}
-                  widthDeviation={2 * borderWidths.normal}
-                >
-                  {renderedAddShowTile}
-                  {renderedTiles}
-                </Carousel>
               </View>
             </View>
             <Divider color={colors.divider.dividerBlueDiv} />

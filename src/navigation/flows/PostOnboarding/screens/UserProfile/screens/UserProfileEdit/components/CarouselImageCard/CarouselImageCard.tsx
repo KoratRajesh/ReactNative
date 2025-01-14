@@ -17,7 +17,6 @@ const CarouselImageCard = ({
   const renderedBackground =
     resizeMode === 'contain' ? (
       <FastImage
-        //blurRadius={50}
         source={{ uri: localImageUrl ?? url }}
         style={styles.cardImageBackground}
       />
@@ -26,17 +25,13 @@ const CarouselImageCard = ({
   return (
     <View style={styles.card}>
       {renderedBackground}
-
       <FastImage
         resizeMode={resizeMode}
-        // placeholder={localImageUrl}
-        // placeholderContentFit={resizeMode}
         source={{ uri: url }}
         style={styles.cardImage}
       />
-
       <Pressable style={styles.cardCrossButton} onPress={onRemove}>
-        <CrossIcon color={colors.common.white} size={dimensions[4]} />
+        <CrossIcon color={colors.common.white} size={dimensions[3]} />
       </Pressable>
     </View>
   );

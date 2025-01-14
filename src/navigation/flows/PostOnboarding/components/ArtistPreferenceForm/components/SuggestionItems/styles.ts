@@ -5,9 +5,14 @@ const ROW_ITEM_CARD_PADDING = dimensions[0.5];
 const ROW_ITEM_CARD_RADIUS = borderRadii['xs'];
 
 const styles = StyleSheet.create({
+  artiestName: {
+    marginTop: 8,
+    textAlign: 'left',
+  },
+  coverImage: { aspectRatio: 1, borderRadius: 6, width: '100%' },
   emptyRowItem: {
     alignItems: 'center',
-    aspectRatio: 75 / 104,
+    aspectRatio: 1,
     backgroundColor: colors.common.white,
     borderColor: colors.divider.dividerBlueDiv,
     borderRadius: ROW_ITEM_CARD_RADIUS,
@@ -23,7 +28,7 @@ const styles = StyleSheet.create({
     paddingBottom: dimensions[5],
   },
   rowItem: {
-    aspectRatio: 75 / 104,
+    aspectRatio: 1,
     borderRadius: ROW_ITEM_CARD_RADIUS,
     flex: 1,
     position: 'relative',
@@ -45,12 +50,12 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   selectedItem: {
+    aspectRatio: 1,
     backgroundColor: colors.common.black,
-    opacity: 0.5,
+    borderRadius: 6,
+    opacity: 0.6,
     position: 'absolute',
-  },
-  wrapper: {
-    flex: 1,
+    width: '100%',
   },
 });
 
