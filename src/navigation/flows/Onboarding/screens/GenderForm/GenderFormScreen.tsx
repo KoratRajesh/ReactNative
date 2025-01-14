@@ -14,6 +14,7 @@ import { useProfileProgress } from '../../hooks';
 import {
   useFetchInitData,
   useInitDataMutation,
+  useOnboardingStepsCompletion,
   useSendFacebookEventMutation,
   useUserDetailsMutation,
 } from '@hooks';
@@ -33,7 +34,13 @@ const GenderFormScreen = ({ navigation }: Props) => {
     select: (data) => data.userAppConfig,
   });
   const { mutate: initMutate } = useInitDataMutation();
-  const { isLoading, mutateAsync, isPaused } = useUserDetailsMutation();
+  const { setSuccessStatus, getFailedKeysWithValues } =
+    useOnboardingStepsCompletion();
+  const { isLoading, mutateAsync, isPaused } = useUserDetailsMutation({
+    onSuccess: () => {
+      setSuccessStatus('gender');
+    },
+  });
 
   const genderFieldRef = useRef<FormFieldRef<'GENDER'>>(null);
 
@@ -77,6 +84,9 @@ const GenderFormScreen = ({ navigation }: Props) => {
     if (!gender) {
       return;
     }
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { gender: storedGender, ...storedValues } =
+      getFailedKeysWithValues('gender');
     increaseProgress(1);
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingBasicDetails,
@@ -85,10 +95,11 @@ const GenderFormScreen = ({ navigation }: Props) => {
         gender: gender,
       },
     });
-    await mutateAsync({
+    mutateAsync({
       isOnboarding: true,
       gender: gender as GenderFields,
       onboardingStatus: 'GENDER',
+      ...storedValues,
     });
 
     navigation.navigate('AgeForm');

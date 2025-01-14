@@ -16,6 +16,7 @@ import { InitData, UserMedia, UserProfile } from '@types';
 import {
   InstagramMediaItem,
   useFetchInitData,
+  useOnboardingStepsCompletion,
   useUserDetailsMutation,
   useUserDetailsQuery,
   useUserMediaMutation,
@@ -76,10 +77,15 @@ const PhotoUploadScreen = ({
   const { top } = useSafeAreaInsets();
   const isFocused = useIsFocused();
   const { mutateAsync, isLoading, isPaused } = useUserMediaMutation({});
-  const { mutateAsync: userMutation } = useUserDetailsMutation({});
+  const { mutateAsync: userMutation } = useUserDetailsMutation({
+    onSuccess: () => {
+      setSuccessStatus('photos');
+    },
+  });
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
   const [isRearranging, setIsRearranging] = useState(false);
-
+  const { setSuccessStatus, getFailedKeysWithValues } =
+    useOnboardingStepsCompletion();
   const { data: configData } = useFetchInitData({});
 
   const uploadToAws = configData
@@ -643,6 +649,7 @@ const PhotoUploadScreen = ({
         userMutation({
           onboardingStatus: 'PROFILE_PHOTOS',
           isOnboarding: true,
+          ...getFailedKeysWithValues('photos'),
         });
       }
       AnalyticsManager.logEvent({

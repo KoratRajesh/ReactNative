@@ -24,6 +24,7 @@ import { getAge } from '@utils';
 import { formatNumber } from './utils';
 import {
   useFetchInitData,
+  useOnboardingStepsCompletion,
   useUserDetailsMutation,
   useUserDetailsQuery,
 } from '@hooks';
@@ -33,7 +34,13 @@ const AgeFormScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
 
-  const { isLoading, mutateAsync } = useUserDetailsMutation();
+  const { setSuccessStatus, getFailedKeysWithValues } =
+    useOnboardingStepsCompletion();
+  const { isLoading, mutateAsync } = useUserDetailsMutation({
+    onSuccess: () => {
+      setSuccessStatus('dob');
+    },
+  });
   const { data: config } = useFetchInitData();
   const { data: userData } = useUserDetailsQuery();
 
@@ -112,6 +119,8 @@ const AgeFormScreen = ({ navigation }: Props) => {
   };
 
   const onPressConfirm = useCallback(async () => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { dob: storedDOB, ...storedValues } = getFailedKeysWithValues('dob');
     confirmationModalRef.current?.dismiss();
     if (ageRef.current) {
       const dob = ageRef.current?.getDob();
@@ -121,10 +130,11 @@ const AgeFormScreen = ({ navigation }: Props) => {
         eventType: EventEnum.OnboardingBasicDetails,
         eventName: 'DOB Save',
       });
-      await mutateAsync({
+      mutateAsync({
         dob,
         onboardingStatus: 'AGE',
         isOnboarding: true,
+        ...storedValues,
       });
       if (age && age < 18) {
         const isUnderageFlowActive = config?.isUnderageFlowActive ?? false;
@@ -137,7 +147,13 @@ const AgeFormScreen = ({ navigation }: Props) => {
         navigation.navigate('NotificationPermission');
       }
     }
-  }, [config?.isUnderageFlowActive, increaseProgress, mutateAsync, navigation]);
+  }, [
+    config?.isUnderageFlowActive,
+    getFailedKeysWithValues,
+    increaseProgress,
+    mutateAsync,
+    navigation,
+  ]);
 
   const isDisabled = !hasMaxLengthReached || !showOnCalendar;
 
