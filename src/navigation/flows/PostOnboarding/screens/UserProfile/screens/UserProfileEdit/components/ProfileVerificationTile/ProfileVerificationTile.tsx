@@ -95,7 +95,7 @@ const ProfileVerificationTile = ({ onPress }: Props) => {
       const timeDiffText = calculateTimeDiff(retryVerificationAfterTs);
       if (timeDiffText) {
         setRetryVerificationText(
-          `Your attempt to verify your photo has failed, please try again after ${timeDiffText}`
+          `You have exceeded the number of attempts allowed to verify your photo in ${timeDiffText}. Try again later!`
         );
         setIsVerificationOnHault(true);
       } else {

@@ -1,7 +1,7 @@
 import { Pressable, View, ViewStyle } from 'react-native';
 
 import ImageWithSkeleton from '../../../../ImageWithSkeleton';
-import { Show, StyledText } from '@components';
+import { IconButton, PlusIcon, Show, StyledText } from '@components';
 
 import { useModalDisclosure } from '@hooks';
 
@@ -13,18 +13,22 @@ import ImageListModal from '../../../../ImageListModal';
 import ComplimentSection from '../../ComplimentSection';
 import { colors, dimensions } from '@foundation';
 
-const BingeListField = ({ data, ownerName, variant, matchType }: Props) => {
+const BingeListField = ({
+  data,
+  ownerName,
+  variant,
+  matchType,
+  showEmptyState = false,
+  onAddItem,
+}: Props) => {
   const { isModalOpen, initialVisibleIndex, closeModal, openModal } =
     useModalDisclosure();
   const modalTitle = `${ownerName}'s binge list`;
-  const interestList: Array<{ contentUrl: string; title: string }> = data.map(
-    (list) => {
-      return {
-        contentUrl: list.thumbnailUrl,
-        title: list.name,
-      };
-    }
-  );
+  const interestList = data.map((artist) => ({
+    contentUrl: artist.thumbnailUrl,
+    title: artist.name,
+    externalId: artist.externalId,
+  }));
   const backgroundStyles = {
     backgroundColor:
       variant === 'blue'
@@ -38,7 +42,6 @@ const BingeListField = ({ data, ownerName, variant, matchType }: Props) => {
 
   const renderItem = ({ item, index }) => {
     const showModal = () => openModal(index);
-
     return (
       <Pressable
         key={item.externalId}
@@ -52,14 +55,32 @@ const BingeListField = ({ data, ownerName, variant, matchType }: Props) => {
             variant={variant}
           />
         </View>
-        <StyledText style={styles.tileName} variant="c1-m">
-          {item.name.length > 18 ? item.name.slice(0, 18) + '...' : item.name}
+        <StyledText style={styles.tileName} variant="b2-m">
+          {item.name.length > 18 ? item.name.slice(0, 15) + '...' : item.name}
         </StyledText>
       </Pressable>
     );
   };
 
   const showComplimentSection = variant == 'green' && matchType === 'pending';
+
+  const placeholders = Array(4).fill({});
+  const renderEmptyCards = ({ index }) => {
+    return (
+      <Pressable key={`empty-card-${index}`}>
+        <Pressable style={styles.emptyCardWrapper} onPress={onAddItem}>
+          <View>
+            <IconButton
+              icon={
+                <PlusIcon color={colors.common.white} size={dimensions[3]} />
+              }
+              onPress={onAddItem}
+            />
+          </View>
+        </Pressable>
+      </Pressable>
+    );
+  };
 
   return (
     <View style={{ gap: 1.5 }}>
@@ -73,13 +94,27 @@ const BingeListField = ({ data, ownerName, variant, matchType }: Props) => {
         <StyledText style={styles.title} variant="h4">
           My binge list
         </StyledText>
-        <FlatList
-          horizontal
-          contentContainerStyle={{ paddingHorizontal: dimensions[4] }}
-          data={data}
-          renderItem={renderItem}
-          showsHorizontalScrollIndicator={false}
-        />
+        <Show
+          when={!showEmptyState}
+          fallback={
+            <FlatList
+              horizontal
+              contentContainerStyle={styles.emptyDataContentStyle}
+              data={placeholders}
+              renderItem={renderEmptyCards}
+              showsHorizontalScrollIndicator={false}
+            />
+          }
+        >
+          <FlatList
+            horizontal
+            contentContainerStyle={styles.dataContentStyle}
+            data={data}
+            renderItem={renderItem}
+            scrollEnabled={interestList.length > 2}
+            showsHorizontalScrollIndicator={false}
+          />
+        </Show>
       </View>
       <ImageListModal
         isVisible={isModalOpen}

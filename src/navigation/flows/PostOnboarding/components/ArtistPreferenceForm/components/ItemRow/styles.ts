@@ -13,7 +13,7 @@ const styles = StyleSheet.create({
   },
   emptyRowItem: {
     alignItems: 'center',
-    aspectRatio: 75 / 104,
+    aspectRatio: 1,
     backgroundColor: colors.primary.blueShadesBlue_10,
     borderColor: colors.divider.dividerBlueDiv,
     borderRadius: ROW_ITEM_CARD_RADIUS,
@@ -29,7 +29,7 @@ const styles = StyleSheet.create({
     zIndex: -1,
   },
   rowItem: {
-    aspectRatio: 75 / 104,
+    aspectRatio: 1,
     borderRadius: ROW_ITEM_CARD_RADIUS,
     flex: 1,
     position: 'relative',

@@ -70,6 +70,9 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.lg - dimensions[0.5],
     flex: 1,
   },
+  titleHeaderWrapper: {
+    paddingHorizontal: 20,
+  },
 });
 
 export { styles };

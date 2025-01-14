@@ -100,7 +100,7 @@ const PromptsScreen = ({ navigation }: Props) => {
   return (
     <ScreenFrame screenName="Onboarding">
       <View style={[styles.contentWrapper, wrapperStyle]}>
-        <ProfileProgressBar progress={4} />
+        <ProfileProgressBar progress={8} />
         <View style={styles.metaText}>
           <StyledText variant="h3">👀 Add prompts, get noticed!</StyledText>
           <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">

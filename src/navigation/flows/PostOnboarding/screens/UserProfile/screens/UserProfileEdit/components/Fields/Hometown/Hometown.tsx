@@ -1,31 +1,24 @@
 import { forwardRef, useImperativeHandle, useRef } from 'react';
 import Toast from 'react-native-toast-message';
-
-import {
-  BottomModal,
-  BottomModalRef,
-  BottomSheet,
-  BottomSheetRef,
-} from '@components';
+import { BottomSheet, BottomSheetRef } from '@components';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
-
 import { BasicDetailsTile } from '../../BasicDetailsTile';
-import SectionUpdateSheet from '../../SectionUpdateSheet';
 import { HometownSheet } from './components';
-
 import { FieldRef } from '../types';
+import { Props } from './types';
 
 const field = 'Hometown';
 
-const HometownField = (props, ref) => {
+const HometownField = ({ onSave }, ref) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
-  const menuSheetRef = useRef<BottomModalRef>(null);
   const { data: hometown = '' } = useUserDetailsQuery({
     select: (data) => data.hometown,
   });
-  const hasData = hometown ? hometown.length > 0 : false;
   const { mutateAsync } = useUserDetailsMutation({
-    onSuccess: () => bottomSheetRef.current?.dismiss(),
+    onSuccess: () => {
+      bottomSheetRef.current?.dismiss();
+      if (hometown.length) onSave();
+    },
     onError: () => {
       Toast.show({
         text1: 'Failed to save hometown. Please try again later.',
@@ -34,31 +27,18 @@ const HometownField = (props, ref) => {
     },
   });
   useImperativeHandle(ref, () => ({ onAddField: onPressTile }));
-  const openMenuSheet = () => {
-    menuSheetRef.current?.present();
-  };
 
   const openBottomSheet = () => {
-    menuSheetRef.current?.dismiss();
     bottomSheetRef.current?.present();
   };
 
   const onPressTile = () => {
-    if (hasData) {
-      openMenuSheet();
-    } else {
-      openBottomSheet();
-    }
+    openBottomSheet();
   };
-  const onSave = (label: string) => {
+  const onSaveHomeTown = (label: string) => {
     mutateAsync({ hometown: label });
-    if (label == '') {
-      menuSheetRef.current?.dismiss();
-    }
   };
-  const deleteCTA = () => {
-    onSave('');
-  };
+
   return (
     <>
       <BasicDetailsTile field={field} value={hometown} onPress={onPressTile} />
@@ -67,17 +47,10 @@ const HometownField = (props, ref) => {
         name="HometownSheet"
         snapPoints={['90%']}
       >
-        <HometownSheet onPress={onSave} />
+        <HometownSheet onPress={onSaveHomeTown} />
       </BottomSheet>
-      <BottomModal ref={menuSheetRef}>
-        <SectionUpdateSheet
-          field={field}
-          removeCTA={deleteCTA}
-          updateCTA={openBottomSheet}
-        />
-      </BottomModal>
     </>
   );
 };
 
-export default forwardRef<FieldRef>(HometownField);
+export default forwardRef<FieldRef, Props>(HometownField);

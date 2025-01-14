@@ -4,12 +4,11 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
-    flex: 1,
     gap: 8,
   },
   headingText: {
     color: colors.typography.onyx,
-    flex: 1,
+    flex: 0,
   },
   icon: { aspectRatio: 1, height: dimensions[5] },
   placeholderText: {
@@ -25,10 +24,15 @@ const styles = StyleSheet.create({
   valueWrapper: {
     alignItems: 'center',
     flexDirection: 'row',
-    flex: 0.7,
+    flex: 1,
     gap: 4,
+    justifyContent: 'space-between',
   },
-  wrapper: { flexDirection: 'row', gap: 16, paddingVertical: dimensions[5] },
+  wrapper: {
+    flexDirection: 'row',
+    gap: dimensions[5],
+    paddingVertical: dimensions[4],
+  },
 });
 
 export default styles;

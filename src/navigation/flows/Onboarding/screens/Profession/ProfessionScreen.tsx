@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react';
-import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
+import {
+  useOnboardingStepsCompletion,
+  useUserDetailsMutation,
+  useUserDetailsQuery,
+} from '@hooks';
 
 import { AnalyticsManager } from '@managers';
 import { EventEnum } from '@managers';
@@ -8,11 +12,20 @@ import type { Props } from './types';
 import Toast from 'react-native-toast-message';
 import { useProfileProgress } from '../../hooks';
 import { capitalizeFirstLetter } from '@utils';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
+import type { UserProfile } from '@types';
 
 const ProfessionScreen = ({ navigation }: Props) => {
-  const { isLoading, mutateAsync, isPaused } = useUserDetailsMutation();
+  const { isLoading, mutateAsync, isPaused } = useUserDetailsMutation({
+    onSuccess: () => {
+      setSuccessStatus('occupationalStatus');
+    },
+  });
   const { data: userData } = useUserDetailsQuery();
-
+  const { setSuccessStatus, getFailedKeysWithValues } =
+    useOnboardingStepsCompletion();
+  const queryClient = useQueryClient();
   const [name, setName] = useState({
     school: '',
     work: '',
@@ -61,11 +74,25 @@ const ProfessionScreen = ({ navigation }: Props) => {
       },
     });
     increaseProgress();
-    await mutateAsync({
+    //store memeSeeds in UserProfile
+    queryClient.setQueryData(
+      QueryKeyGenerator.SelfUser(),
+      (oldData: UserProfile) => {
+        return {
+          ...oldData,
+          occupationalStatus: selectedProfession.toLowerCase(),
+        };
+      }
+    );
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { occupationalStatus: sortedOS, ...storedValues } =
+      getFailedKeysWithValues('occupationalStatus');
+    mutateAsync({
       occupationalStatus: selectedProfession.toLowerCase(),
       ...basicDetails,
       onboardingStatus: 'OCCUPATION',
       isOnboarding: true,
+      ...storedValues,
     });
 
     navigation.navigate('PhotoUpload', {

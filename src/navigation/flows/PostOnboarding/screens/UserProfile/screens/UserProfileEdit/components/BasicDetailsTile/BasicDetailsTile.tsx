@@ -19,7 +19,7 @@ const assetMapping = {
   Height: require('@images/user-profile-edit-screen/height.webp'),
   Hometown: require('@images/user-profile-edit-screen/hometown.webp'),
   'Languages I know': require('@images/user-profile-edit-screen/language.webp'),
-  'Religious Beliefs': require('@images/user-profile-edit-screen/religious-beliefs.webp'),
+  'Religious beliefs': require('@images/user-profile-edit-screen/religious-beliefs.webp'),
   'Dating goal': require('@images/user-profile-edit-screen/dating-intention.webp'),
 };
 const BasicDetailsTile = ({ onPress, field, value }: Props) => {

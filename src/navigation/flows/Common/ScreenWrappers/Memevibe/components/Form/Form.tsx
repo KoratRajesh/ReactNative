@@ -12,7 +12,11 @@ import {
   StyledText,
 } from '@components';
 
-import { useMemeSeedsQuery, useUserDetailsMutation } from '@hooks';
+import {
+  useMemeSeedsQuery,
+  useOnboardingStepsCompletion,
+  useUserDetailsMutation,
+} from '@hooks';
 
 import { dimensions } from '@foundation';
 import styles from './styles';
@@ -22,14 +26,20 @@ import type { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { ProfileProgressBar } from '@navigation/flows/Onboarding/components';
 import Toast from 'react-native-toast-message';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
+import type { UserProfile } from '@types';
 
 const MIN_MEME_VIBE_SELECTIONS: number =
   Constants.expoConfig?.extra?.userMemeVibeMinCount;
 
-const Form = ({ onSubmit, flow }: Props) => {
+const Form = ({ onSubmit, flow, hideLoading }: Props) => {
   const { bottom } = useSafeAreaInsets();
   const bottomMenuStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
 
+  const queryClient = useQueryClient();
+  const { setSuccessStatus, getFailedKeysWithValues } =
+    useOnboardingStepsCompletion();
   const isDataInitializedRef = useRef(false);
   const { data = [] } = useMemeSeedsQuery({
     select: (data) => data.vibeSeeds,
@@ -52,8 +62,15 @@ const Form = ({ onSubmit, flow }: Props) => {
   }));
   const { seeds: selectedSeeds } = selectedSeedsData;
 
-  const { isLoading: isSavingSeeds, mutate } = useUserDetailsMutation({
-    onSuccess: onSubmit,
+  const { mutate } = useUserDetailsMutation({
+    onSuccess: () => {
+      if (!hideLoading && onSubmit) {
+        onSubmit();
+      }
+      if (flow === 'onboarding') {
+        setSuccessStatus('memeVibe');
+      }
+    },
   });
   const saveMemeSeeds = () => {
     AnalyticsManager.logEvent({
@@ -73,15 +90,28 @@ const Form = ({ onSubmit, flow }: Props) => {
       selectedSeeds.forEach((seed) => {
         parsedSelectedSeeds.push(seed);
       });
+      //store memeSeeds in UserProfile
+      queryClient.setQueryData(
+        QueryKeyGenerator.SelfUser(),
+        (oldData: UserProfile) => {
+          return {
+            ...oldData,
+            memeSeedItems: parsedSelectedSeeds,
+          };
+        }
+      );
       const uploadObj = {
         memeSeedItems: parsedSelectedSeeds,
       };
       if (flow === 'onboarding') {
         uploadObj['onboardingStatus'] = 'MEMEVIBE';
         uploadObj['isOnboarding'] = true;
+        Object.assign(uploadObj, getFailedKeysWithValues('memeVibe'));
       }
-
-      mutate(uploadObj, { onSuccess: onSubmit });
+      mutate(uploadObj);
+      if (hideLoading && onSubmit) {
+        onSubmit();
+      }
     }
   };
 
@@ -141,8 +171,6 @@ const Form = ({ onSubmit, flow }: Props) => {
             <View style={{ paddingTop: 4 }}>
               <IconButton
                 icon={<ForwardIcon size={20} />}
-                isDisabled={isSavingSeeds}
-                isLoading={isSavingSeeds}
                 size="lg"
                 onPress={saveMemeSeeds}
               />

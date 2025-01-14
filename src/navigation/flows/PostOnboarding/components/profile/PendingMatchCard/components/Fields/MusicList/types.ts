@@ -5,4 +5,6 @@ export interface Props {
   ownerName: string;
   variant: 'blue' | 'green';
   matchType?: 'pending' | 'schmooze';
+  showEmptyState?: boolean;
+  onAddItem?: () => void;
 }

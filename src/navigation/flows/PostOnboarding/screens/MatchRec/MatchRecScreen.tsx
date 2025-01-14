@@ -107,7 +107,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     select: (data) => data.meta,
   });
 
-  const initMutation = useInitDataMutation();
+  const initMutation = useInitDataMutation({
+    onSuccess: () => {
+      primitiveStorage.set(MetaInfoStorageKeys.ShowMatchRecInterventions, true);
+    },
+  });
   const { canShowMemeSwipeEditProfile } = useMemeSwipeEditProfileHandler();
 
   const matchProfileData = matchList.length > 0 ? matchList[0] : null;
@@ -289,9 +293,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const reactToMatch = useCallback(
     async (type: MatchReaction, flow: 'normal' | 'popular-modal') => {
       if (!config) return;
-      if (!config.firstMatchRecShown) {
+      if (config.matchRecCount < 2) {
         initMutation.mutate({
-          firstMatchRecShown: true,
+          matchRecCount:
+            config.matchRecCount + (config.firstMatchRecShown ? 2 : 1),
         });
       }
       if (localMatchData && flow === 'normal' && type === 'schmooze') {

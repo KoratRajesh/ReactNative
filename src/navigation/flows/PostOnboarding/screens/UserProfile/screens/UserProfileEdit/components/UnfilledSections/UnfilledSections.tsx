@@ -1,22 +1,20 @@
-import { Pressable, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
-import { IconButton, PlusIcon, Show, StyledText } from '@components';
-
+import { View } from 'react-native';
+import { Show, StyledText } from '@components';
 import { useUnfilledSections } from '../../hooks';
-
 import styles from './styles';
-
-import type { ProfileSectionsDataMap, Props, TileProps } from './types';
-import { colors, dimensions } from '@foundation';
+import type { ProfileSectionsDataMap, Props } from './types';
+import { BasicEmptyDataTile } from '../BasicEmptyDataTile';
 
 const SECTION_DATA = {
   SHOWS: {
-    imageSource: require('@images/user-profile-edit-screen/tv.webp'),
-    label: 'Shows',
+    imageSource: require('@assets/images/common/tvseries.webp'),
+    label: 'Add Movies',
+    field: 'Shows',
   },
   MUSIC: {
-    imageSource: require('@images/user-profile-edit-screen/music.webp'),
-    label: 'Music',
+    imageSource: require('@assets/images/common/artist.webp'),
+    label: 'Add Playlist',
+    field: 'Music',
   },
 } satisfies ProfileSectionsDataMap;
 
@@ -26,64 +24,30 @@ const UnfilledSections = ({ pressHandler }: Props) => {
 
   const renderedSections = unfilledSections.map((sectionName) => {
     const sectionData = SECTION_DATA[sectionName];
-
     return (
-      <Tile
+      <BasicEmptyDataTile
         key={sectionName}
         imageSource={sectionData.imageSource}
-        label={sectionData.label}
-        onPress={() => pressHandler(sectionData.label)}
+        title={sectionData.label}
+        onPress={() => pressHandler(sectionData.field)}
       />
     );
   });
 
-  if (unfilledSections.length % 2) {
-    renderedSections.push(<View key="empty-tile" style={styles.tile} />);
-  }
-
   return (
     <Show when={hasUnfilledSections}>
-      <>
+      <View style={styles.wrapper}>
         <Show when={hasUnfilledSections}>
-          <View style={{ gap: dimensions[2] }}>
+          <View style={styles.headerWrapper}>
             <StyledText variant="h3">Flaunt your taste</StyledText>
-            <StyledText
-              style={{ color: colors.typography.onyx }}
-              variant="b2-m"
-            >
+            <StyledText style={styles.subtitleText} variant="b2-m">
               Favourite music artists, movies, and tv shows
             </StyledText>
           </View>
         </Show>
-        <View style={styles.wrapper}>
-          <View style={styles.contentWrapper}>
-            <View style={styles.listWrapper}>{renderedSections}</View>
-          </View>
-        </View>
-      </>
-    </Show>
-  );
-};
-
-const Tile = ({ label, imageSource, onPress }: TileProps) => {
-  return (
-    <Pressable style={[styles.tile, styles.nonEmptyTile]} onPress={onPress}>
-      <FastImage
-        resizeMode="contain"
-        source={imageSource}
-        style={styles.tileImage}
-      />
-
-      <View style={styles.ctaWrapper}>
-        <IconButton
-          icon={<PlusIcon color={colors.common.white} size={16} />}
-          size="md"
-        />
-        <StyledText style={{ color: colors.primary.yaleBlue }}>
-          Add {label}
-        </StyledText>
+        <View style={styles.listWrapper}>{renderedSections}</View>
       </View>
-    </Pressable>
+    </Show>
   );
 };
 

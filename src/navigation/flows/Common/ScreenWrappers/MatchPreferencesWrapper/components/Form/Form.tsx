@@ -11,7 +11,11 @@ import {
 import AgeRange from '../AgeRange';
 import GenderList from '../GenderList';
 
-import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
+import {
+  useOnboardingStepsCompletion,
+  useUserDetailsMutation,
+  useUserDetailsQuery,
+} from '@hooks';
 import { useSelectedGenders } from '../../hooks';
 
 import styles from './styles';
@@ -19,20 +23,26 @@ import styles from './styles';
 import type { AgeProp, Props } from './types';
 import { getAge } from '@utils';
 import { ConfirmationModal } from '@navigation/flows/Onboarding/components';
-import { colors } from '@foundation';
+import { colors, gradients } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 const MIN_AGE: number = Constants.expoConfig?.extra?.userMinAge;
 const MAX_AGE: number = Constants.expoConfig?.extra?.userMaxAge;
 
-const Form = ({ initialSelectedGenders = [], onSubmit, flow }: Props) => {
+const Form = ({
+  initialSelectedGenders = [],
+  onSubmit,
+  flow,
+  hideLoading,
+}: Props) => {
   const { data } = useUserDetailsQuery();
   const confirmationModalRef = useRef<CenterModalRef>(null);
   const genderMap: { [key: string]: string } = {
     Male: 'Men',
     Female: 'Women',
   };
-
+  const { setSuccessStatus, getFailedKeysWithValues } =
+    useOnboardingStepsCompletion();
   const calculateAge = useCallback((birthday: Date) => {
     const calculatedAge = getAge(birthday);
     let start = calculatedAge - 2;
@@ -85,7 +95,10 @@ const Form = ({ initialSelectedGenders = [], onSubmit, flow }: Props) => {
   const isButtonDisabled = selectedGenders.size === 0;
   const { mutate, isLoading } = useUserDetailsMutation({
     onSuccess: () => {
-      if (onSubmit) {
+      if (flow === 'onboarding') {
+        setSuccessStatus('matchPreferences');
+      }
+      if (!hideLoading && onSubmit) {
         onSubmit();
       }
     },
@@ -113,9 +126,21 @@ const Form = ({ initialSelectedGenders = [], onSubmit, flow }: Props) => {
     if (flow === 'onboarding') {
       uploadObj['onboardingStatus'] = 'MATCHPREFERENCES';
       uploadObj['isOnboarding'] = true;
+      Object.assign(uploadObj, getFailedKeysWithValues('matchPreferences'));
     }
     mutate(uploadObj);
-  }, [ageRange, flow, mutate, selectedGenders]);
+    if (hideLoading && onSubmit) {
+      onSubmit();
+    }
+  }, [
+    ageRange,
+    flow,
+    getFailedKeysWithValues,
+    hideLoading,
+    mutate,
+    onSubmit,
+    selectedGenders,
+  ]);
 
   const gendersString = [...selectedGenders]
     .map((gender) => genderMap[gender] || gender)
@@ -143,7 +168,7 @@ const Form = ({ initialSelectedGenders = [], onSubmit, flow }: Props) => {
             <HeartIcon
               isFilled
               color={colors.primary.blueShadesBlue_4}
-              gradientColors={['#BEECFE', '#F5FDFF']}
+              gradientColors={gradients.iconGradient}
               size={30}
               strokeWidth={2}
             />
