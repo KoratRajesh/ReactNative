@@ -96,7 +96,7 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
         (oldData: UserProfile) => {
           return {
             ...oldData,
-            memeSeeds: parsedSelectedSeeds,
+            memeSeedItems: parsedSelectedSeeds,
           };
         }
       );

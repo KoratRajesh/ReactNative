@@ -70,7 +70,7 @@ const useOnboardingStepsCompletion = () => {
           matchWithMinAge: userDetails?.matchWithMinAge,
         };
       case 'memeVibe':
-        return { memeSeedItems: userDetails?.memeSeeds };
+        return { memeSeedItems: userDetails?.memeSeedItems };
       default:
         return null;
     }

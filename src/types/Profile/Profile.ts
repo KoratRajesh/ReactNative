@@ -103,7 +103,7 @@ interface UserProfile extends BaseProfile {
   watchlist?: WatchlistItem[];
   hasEnabledReadReceipts: boolean;
   communityHandleName?: string;
-  memeSeeds?: MemeSeed[];
+  memeSeedItems?: MemeSeed[];
 }
 
 export type { MatchProfile, UserProfile };
