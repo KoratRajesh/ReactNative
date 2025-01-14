@@ -175,6 +175,14 @@ const BingeListField = forwardRef<FieldRef, Props>(
     ));
     const renderedChildren: ReactNode[] = [...emptyCards, ...renderedTiles];
 
+    const renderBingeListCards = ({ item: index }) => {
+      return (
+        <View style={index === ITEMS_MAX_COUNT - 1 ? { marginRight: 8 } : null}>
+          {renderedChildren[index]}
+        </View>
+      );
+    };
+
     return (
       <>
         <Show when={hasData}>
@@ -193,23 +201,13 @@ const BingeListField = forwardRef<FieldRef, Props>(
                   horizontal
                   contentContainerStyle={styles.listContent}
                   decelerationRate="fast"
+                  renderItem={renderBingeListCards}
                   showsHorizontalScrollIndicator={false}
                   data={
                     renderedChildren
                       ? renderedChildren.map((_, index) => index)
                       : []
                   }
-                  renderItem={({ item: index }) => (
-                    <View
-                      style={
-                        index === ITEMS_MAX_COUNT - 1
-                          ? { marginRight: 8 }
-                          : null
-                      }
-                    >
-                      {renderedChildren[index]}
-                    </View>
-                  )}
                 />
               </View>
             </View>

@@ -262,11 +262,8 @@ const PhotoDumpEmptyCard = () => {
         <View style={styles.photoHint}>
           <TipsIcon
             color={colors.typography.onyx}
+            gradientColors={gradients.matchRecCardGradient}
             size={16}
-            gradientColors={[
-              colors.greenShades.matchRecCard,
-              colors.greenShades.matchRecCard,
-            ]}
           />
           <StyledText style={styles.photoEmptyPlaceholder} variant="b2-m">
             Your favorite outfit

@@ -159,6 +159,14 @@ const MusicListField = forwardRef<FieldRef, Props>(
     ));
     const renderedChildren: ReactNode[] = [...emptyCards, ...renderedTiles];
 
+    const renderMusicListCards = ({ item: index }) => {
+      return (
+        <View style={index === ITEMS_MAX_COUNT - 1 ? { marginRight: 8 } : null}>
+          {renderedChildren[index]}
+        </View>
+      );
+    };
+
     return (
       <Show when={hasData}>
         <>
@@ -176,21 +184,13 @@ const MusicListField = forwardRef<FieldRef, Props>(
                 horizontal
                 contentContainerStyle={styles.listContent}
                 decelerationRate="fast"
+                renderItem={renderMusicListCards}
                 showsHorizontalScrollIndicator={false}
                 data={
                   renderedChildren
                     ? renderedChildren.map((_, index) => index)
                     : []
                 }
-                renderItem={({ item: index }) => (
-                  <View
-                    style={
-                      index === ITEMS_MAX_COUNT - 1 ? { marginRight: 8 } : null
-                    }
-                  >
-                    {renderedChildren[index]}
-                  </View>
-                )}
               />
             </View>
           </View>
