@@ -23,7 +23,7 @@ import styles from './styles';
 import type { AgeProp, Props } from './types';
 import { getAge } from '@utils';
 import { ConfirmationModal } from '@navigation/flows/Onboarding/components';
-import { colors } from '@foundation';
+import { colors, gradients } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 const MIN_AGE: number = Constants.expoConfig?.extra?.userMinAge;
@@ -168,7 +168,7 @@ const Form = ({
             <HeartIcon
               isFilled
               color={colors.primary.blueShadesBlue_4}
-              gradientColors={['#BEECFE', '#F5FDFF']}
+              gradientColors={gradients.iconGradient}
               size={30}
               strokeWidth={2}
             />

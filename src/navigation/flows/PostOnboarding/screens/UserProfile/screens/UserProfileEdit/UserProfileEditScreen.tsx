@@ -315,7 +315,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
     console.log('focused');
   });
 
-  const performActionAfterDismiss = (action, delay = 750) => {
+  const performActionAfterDismiss = (action: () => void, delay = 750) => {
     viewProfileRef.current?.dismiss();
     setTimeout(action, delay);
   };

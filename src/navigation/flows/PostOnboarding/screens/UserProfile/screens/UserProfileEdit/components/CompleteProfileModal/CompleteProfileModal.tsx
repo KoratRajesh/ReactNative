@@ -19,6 +19,19 @@ import { VerificationState } from '@api/v2/users/profiles/types';
 import FastImage from 'react-native-fast-image';
 import { HeaderProfileButton } from '@navigation/flows/PostOnboarding/screens/Home/components';
 
+const assetMapping = {
+  'Upload photos': require('@assets/images/common/gallery.webp'),
+  'Verify photo': require('@assets/images/common/verified.webp'),
+  'About you': require('@assets/images/common/bio.webp'),
+  'Add work / college': require('@assets/images/common/school.webp'),
+  Hometown: require('@images/user-profile-edit-screen/hometown.webp'),
+  'Dating goal': require('@images/user-profile-edit-screen/dating-intention.webp'),
+  Languages: require('@images/user-profile-edit-screen/language.webp'),
+  'More about me': require('@assets/images/common/moreAboutMe.webp'),
+  'Binge list': require('@assets/images/common/tvseries.webp'),
+  Playlist: require('@assets/images/common/artist.webp'),
+};
+
 const CompleteProfileModal = ({ onDismiss, onPressField }) => {
   const { data: profile } = useUserDetailsQuery();
 
@@ -133,19 +146,6 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
 
     return fields;
   }, [profile]);
-
-  const assetMapping = {
-    'Upload photos': require('@assets/images/common/gallery.webp'),
-    'Verify photo': require('@assets/images/common/verified.webp'),
-    'About you': require('@assets/images/common/bio.webp'),
-    'Add work / college': require('@assets/images/common/school.webp'),
-    Hometown: require('@images/user-profile-edit-screen/hometown.webp'),
-    'Dating goal': require('@images/user-profile-edit-screen/dating-intention.webp'),
-    Languages: require('@images/user-profile-edit-screen/language.webp'),
-    'More about me': require('@assets/images/common/moreAboutMe.webp'),
-    'Binge list': require('@assets/images/common/tvseries.webp'),
-    Playlist: require('@assets/images/common/artist.webp'),
-  };
 
   return (
     <View style={styles.wrapper}>
