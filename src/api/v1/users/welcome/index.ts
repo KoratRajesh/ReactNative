@@ -1,1 +1,1 @@
-export { getCountryCode, onAppOpenAttribution } from './welcome';
+export { getCountryCode } from './welcome';

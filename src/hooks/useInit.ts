@@ -23,8 +23,6 @@ import { getInitData } from '@api';
 import {
   useAdjustInstallAttributionMutation,
   useAdjustAppOpenAttributionMutation,
-  useAppOpenAttributionMutation,
-  useWelcomeApiMutation,
   useWelcomeApiQuery,
   useAppsflyerAppOpenAttributionMutation,
   useAppsflyerInstallAttributionMutation,
@@ -53,11 +51,9 @@ const useInit = () => {
   const sentAppOpenEvent = useRef(false);
   const authToken = useAuth((auth) => auth.token);
 
-  const { mutate } = useWelcomeApiMutation({});
-
   const sentAttributionData = useRef(false);
   const sentAdjustInstallData = useRef(false);
-  const { mutate: appOpenMutate } = useAppOpenAttributionMutation({});
+
   const { mutate: adjustInstallMutate } = useAdjustInstallAttributionMutation(
     {}
   );
@@ -351,7 +347,7 @@ const useInit = () => {
     };
 
     return unsubscribeEverything;
-  }, [appOpenMutate, appsflyerAppOpenMutate, appsflyerInstallMutate, mutate]);
+  }, [appsflyerAppOpenMutate, appsflyerInstallMutate]);
 
   useEffect(() => {
     const updateQueryData = async () => {
