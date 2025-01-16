@@ -3,14 +3,17 @@ import { StyleSheet } from 'react-native';
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
+  lgNormal: { height: dimensions[12] },
   lgShadowView: {
     alignItems: 'center',
-    // borderWidth: borderWidths.thicker,
     height: '100%',
     justifyContent: 'center',
     width: '100%',
   },
   lgWrapper: { height: dimensions[10] },
+  mdNormal: {
+    height: dimensions[8],
+  },
   mdShadowView: {
     alignItems: 'center',
     height: '100%',
@@ -22,6 +25,9 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.full,
     borderWidth: borderWidths.normal,
     height: dimensions[9],
+  },
+  smNormal: {
+    height: dimensions[8],
   },
   smShadowView: {
     alignItems: 'center',

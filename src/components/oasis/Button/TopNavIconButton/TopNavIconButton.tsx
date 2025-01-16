@@ -24,6 +24,7 @@ const IconButton = ({
   isLoading = false,
   size = 'md',
   showShadow = true,
+  withBackground = false,
   ...props
 }: Props) => {
   const colors = colorSchemes[colorScheme];
@@ -66,7 +67,7 @@ const IconButton = ({
       testID={testID}
       style={[
         styles.wrapper,
-        styles[`${size}Wrapper`],
+        withBackground ? styles[`${size}Wrapper`] : styles[`${size}Normal`],
         isDisabled ? disabledStyles : null,
       ]}
       onPress={onPress}
@@ -74,20 +75,24 @@ const IconButton = ({
       onPressOut={extrudeButton}
       {...props}
     >
-      <AnimatedShadowView
-        backgroundColor={animatedBackgroundColor}
-        borderColor={animatedBorderColor}
-        borderRadius={borderRadii.full}
-        shadowOffset={animatedShadowOffset}
-        style={styles[`${size}ShadowView`]}
-      >
-        {/* Button contents */}
-        <Animated.View style={contentWrapperStyle}>
-          <AnimatedIconColorProvider colorValue={animatedContentColor}>
-            {renderedIcon}
-          </AnimatedIconColorProvider>
-        </Animated.View>
-      </AnimatedShadowView>
+      {withBackground ? (
+        <AnimatedShadowView
+          backgroundColor={animatedBackgroundColor}
+          borderColor={animatedBorderColor}
+          borderRadius={borderRadii.full}
+          shadowOffset={animatedShadowOffset}
+          style={styles[`${size}ShadowView`]}
+        >
+          {/* Button contents */}
+          <Animated.View style={contentWrapperStyle}>
+            <AnimatedIconColorProvider colorValue={animatedContentColor}>
+              {renderedIcon}
+            </AnimatedIconColorProvider>
+          </Animated.View>
+        </AnimatedShadowView>
+      ) : (
+        renderedIcon
+      )}
     </Pressable>
   );
 };

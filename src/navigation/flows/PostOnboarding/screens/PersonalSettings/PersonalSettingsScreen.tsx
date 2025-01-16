@@ -176,7 +176,7 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
         <View style={[styles.wrapper, wrapperStyle]}>
           <View style={styles.headerRow}>
             <TopNavIconButton
-              icon={<BackWithShaftIcon size={dimensions[4]} />}
+              icon={<BackWithShaftIcon size={dimensions[5]} />}
               size="md"
               onPress={navigateToPreviousScreen}
             />

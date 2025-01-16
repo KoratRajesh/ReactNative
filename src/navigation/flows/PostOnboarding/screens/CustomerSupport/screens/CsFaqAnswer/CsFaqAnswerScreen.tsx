@@ -200,7 +200,7 @@ const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
               icon={
                 <CrossIcon
                   color={colors.primary.yaleBlue}
-                  size={dimensions[4.5]}
+                  size={dimensions[5]}
                 />
               }
               onPress={navigateToPreviousScreen}

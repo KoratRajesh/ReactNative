@@ -90,6 +90,7 @@ const QuickQuestionList = ({
     >
       <View style={{ paddingRight: 8 }}>
         <TopNavIconButton
+          withBackground
           icon={<ShuffleIcon />}
           size="md"
           onPress={shuffleItems}

@@ -9,6 +9,10 @@ const styles = StyleSheet.create({
     gap: dimensions[3],
     width: '100%',
   },
+  headerButtons: {
+    flexDirection: 'row',
+    gap: dimensions[2],
+  },
   headerIcon: {
     aspectRatio: 1 / 1,
     height: dimensions[4.5],
