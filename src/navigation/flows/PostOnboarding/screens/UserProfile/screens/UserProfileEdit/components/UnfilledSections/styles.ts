@@ -1,42 +1,20 @@
 import { StyleSheet } from 'react-native';
-
-import { borderWidths, colors, dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
-  contentWrapper: { gap: dimensions[4] },
-  ctaWrapper: {
-    alignItems: 'center',
-    flexDirection: 'row',
+  headerWrapper: {
     gap: dimensions[2],
   },
   listWrapper: {
-    columnGap: dimensions[3],
-    flexDirection: 'row',
     flexWrap: 'wrap',
-    rowGap: dimensions[4],
+    rowGap: dimensions[5],
   },
-  nonEmptyTile: {
-    backgroundColor: colors.common.white,
-    borderColor: colors.common.transparent,
-
-    borderWidth: borderWidths.normal,
+  subtitleText: {
+    color: colors.typography.onyx,
   },
-  subHeading: { color: colors.typography.onyx },
-  tile: {
-    alignItems: 'flex-start',
-    borderRadius: dimensions[3],
-    flex: 1,
-    gap: dimensions[7],
-    justifyContent: 'flex-start',
-    minWidth: '33%',
-    padding: dimensions[4],
+  wrapper: {
+    gap: dimensions[5],
   },
-  tileImage: {
-    alignSelf: 'flex-start',
-    height: dimensions[13],
-    width: dimensions[13],
-  },
-  wrapper: { gap: dimensions[7] },
 });
 
 export default styles;

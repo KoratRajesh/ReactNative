@@ -32,13 +32,11 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
       setOperation,
     });
   };
-  const navigateToNextScreen = (pic: string) => {
+  const navigateToNextScreen = () => {
     if (configData?.isMovieTvMusicEnabledInOnboarding) {
       navigation.navigate('WatchlistPreferences');
     } else {
-      navigation.navigate('Schmoozer', {
-        profilePic: pic,
-      });
+      navigation.navigate('Prompts');
     }
   };
 

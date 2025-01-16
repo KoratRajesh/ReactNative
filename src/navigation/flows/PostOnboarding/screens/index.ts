@@ -38,6 +38,8 @@ export { default as DiscountModalScreen } from './PremiumDiscount';
 export { default as InviteYourCrush } from './InviteYourCrush';
 export { default as NotificationCenter } from './NotificationCenter';
 
+export { default as ReactToMatchScreen } from './ReactToMatch';
+
 export * from './AllChats';
 export * from './ArchivedChats';
 export * from './ChatMessages';

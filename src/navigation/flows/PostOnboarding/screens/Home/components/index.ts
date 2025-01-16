@@ -4,3 +4,4 @@ export { default as PhotoRejectedModal } from './PhotoRejectedModal';
 export { default as LoaderModal } from './LoaderModal';
 export { default as HeartIcon } from './HeartIcon';
 export { default as BotIcon } from './BotIcon';
+export { default as VerifiedFilterModal } from './VerifiedFilterModal';

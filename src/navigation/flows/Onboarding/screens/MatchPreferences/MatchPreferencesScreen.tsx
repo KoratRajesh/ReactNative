@@ -7,7 +7,11 @@ const MatchPreferencesScreen = ({ navigation }: Props) => {
   };
 
   return (
-    <MatchPreferencesWrapper flow="onboarding" submitHandler={submitHandler} />
+    <MatchPreferencesWrapper
+      hideLoading
+      flow="onboarding"
+      submitHandler={submitHandler}
+    />
   );
 };
 

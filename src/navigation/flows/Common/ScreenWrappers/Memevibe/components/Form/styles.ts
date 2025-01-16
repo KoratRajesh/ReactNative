@@ -25,10 +25,10 @@ const styles = StyleSheet.create({
     width: dimensions[10],
   },
   contentWrapper: { flex: 1 },
-  header: { gap: dimensions[2], marginTop: dimensions[3] },
+  header: { gap: dimensions[2], marginTop: dimensions[2] },
   headerDescription: { color: colors.typography.onyx },
   headerWrapper: {
-    gap: dimensions[6],
+    gap: dimensions[5],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
   listWrapper: {

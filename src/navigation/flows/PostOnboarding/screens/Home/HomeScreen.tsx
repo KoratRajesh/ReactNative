@@ -6,10 +6,12 @@ import {
   AIBotFlow,
   ChatListScreen,
   MemeSwipeScreen,
-  SchmoozedYouFlow,
+  SchmoozedYouMatchesScreen,
 } from './screens';
 import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 import {
+  BottomModal,
+  BottomModalRef,
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
@@ -25,6 +27,7 @@ import {
   NotificationIntervention,
   RatingReviewAnswerContent,
   RatingReviewInterventionContent,
+  UpdateProfileIntervention,
 } from '../../interventions';
 import {
   EmailSuccessSheet,
@@ -44,7 +47,7 @@ import {
   useSchmoozedYouCache,
   useUserDetailsQuery,
 } from '@hooks';
-import { TabBar, TabBarProps } from './components';
+import { TabBar, TabBarProps, VerifiedFilterModal } from './components';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { InitData } from '@types';
@@ -100,6 +103,7 @@ const HomeScreen = ({ navigation }: Props) => {
   const secureEmailSheetRef = useRef<BottomSheetRef>(null);
   const successSheetRef = useRef<BottomSheetRef>(null);
   const mailPromptSheetRef = useRef<BottomSheetRef>(null);
+  const verifiedRef = useRef<BottomModalRef>(null);
 
   const [reason, setReason] = useState('');
   const [successEmailText, setSuccessEmailText] = useState({
@@ -110,10 +114,16 @@ const HomeScreen = ({ navigation }: Props) => {
     icon: '',
     label: '',
   });
+  const [verifiedModalData, setVerifiedModalData] = useState({
+    name: '',
+    photoUrl: '',
+  });
 
   const [showChatIntervention, setShowChatIntervention] = useState(false);
 
   const [editProfileModal, setEditProfileModal] = useState(false);
+  const [isMemeSwipesEditModalOpen, setIsMemeSwipesEditModalOpen] =
+    useState(false);
 
   const client = useQueryClient();
 
@@ -239,108 +249,145 @@ const HomeScreen = ({ navigation }: Props) => {
   }, [updateFCMToken]);
 
   useEffect(() => {
-    if (interventionData?.showChatIntervention) {
-      setShowChatIntervention(true);
-      client.setQueryData(
-        QueryKeyGenerator.Intervention(),
-        (data: InterventionQueryData) => {
-          return {
-            ...data,
-            showChatIntervention: false,
-          };
-        }
-      );
-    } else if (interventionData?.showEmailSecurityIntervention) {
-      secureEmailSheetRef.current?.present();
-      client.setQueryData(
-        QueryKeyGenerator.Intervention(),
-        (data: InterventionQueryData) => {
-          return {
-            ...data,
-            showEmailSecurityIntervention: false,
-          };
-        }
-      );
-    } else if (interventionData?.showEmailNotificationPrompt) {
-      openMailPromptSheet();
-      client.setQueryData(
-        QueryKeyGenerator.Intervention(),
-        (data: InterventionQueryData) => {
-          return {
-            ...data,
-            showEmailNotificationPrompt: false,
-          };
-        }
-      );
-    } else if (interventionData?.showEditProfileIntervention) {
-      setEditProfileModal(true);
-      client.setQueryData(
-        QueryKeyGenerator.Intervention(),
-        (data: InterventionQueryData) => {
-          return {
-            ...data,
-            showEditProfileIntervention: false,
-          };
-        }
-      );
-      // AnalyticsManager.logEvent({
-      //   eventType: EventEnum.EditProfileInterventionPrompt,
-      //   eventName: 'Appeared',
-      // });
-    } else if (interventionData?.showNotificationIntervention) {
-      notificationInterventionRef.current?.present();
-      client.setQueryData(
-        QueryKeyGenerator.Intervention(),
-        (data: InterventionQueryData) => {
-          return {
-            ...data,
-            showNotificationIntervention: false,
-          };
-        }
-      );
-    } else if (interventionData?.showRatingReviewIntervention && isFocused) {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.AppReview,
-        eventName: 'Appeared',
-      });
-      ratingReviewRef.current?.present();
-      client.setQueryData(
-        QueryKeyGenerator.Intervention(),
-        (data: InterventionQueryData) => {
-          return {
-            ...data,
-            showRatingReviewIntervention: false,
-          };
-        }
-      );
-    } else if (interventionData?.showRatingReferralPrompt) {
-      setIsReferralModalVisible((prev) => ({
-        ...prev,
-        title: 'Get 3 FREE Supervibes',
-        body: 'Refer your friends to get a Schmooze premium feature for free!',
-        item_type: 'SUPERVIBE',
-        showModal: true,
-      }));
-      client.setQueryData(
-        QueryKeyGenerator.Intervention(),
-        (data: InterventionQueryData) => {
-          return {
-            ...data,
-            showRatingReferralPrompt: false,
-          };
-        }
-      );
-    } else if (interventionData?.showPauseModeIntervention) {
-      setShowPauseModal(true);
-      client.setQueryData(
-        QueryKeyGenerator.Intervention(),
-        (data: InterventionQueryData) => {
-          return {
-            ...data,
-            showPauseModeIntervention: false,
-          };
-        }
-      );
+    const routes = navigation.getState().routes;
+    if (
+      routes[routes.length - 1].name === 'Home' &&
+      routes[routes.length - 1].state?.index === 0
+    ) {
+      if (interventionData?.showChatIntervention) {
+        setShowChatIntervention(true);
+        client.setQueryData(
+          QueryKeyGenerator.Intervention(),
+          (data: InterventionQueryData) => {
+            return {
+              ...data,
+              showChatIntervention: false,
+            };
+          }
+        );
+      } else if (interventionData?.showEmailSecurityIntervention) {
+        secureEmailSheetRef.current?.present();
+        client.setQueryData(
+          QueryKeyGenerator.Intervention(),
+          (data: InterventionQueryData) => {
+            return {
+              ...data,
+              showEmailSecurityIntervention: false,
+            };
+          }
+        );
+      } else if (interventionData?.showEmailNotificationPrompt) {
+        openMailPromptSheet();
+        client.setQueryData(
+          QueryKeyGenerator.Intervention(),
+          (data: InterventionQueryData) => {
+            return {
+              ...data,
+              showEmailNotificationPrompt: false,
+            };
+          }
+        );
+      } else if (interventionData?.showMemeSwipesEditProfileIntervention) {
+        setIsMemeSwipesEditModalOpen(true);
+        client.setQueryData(
+          QueryKeyGenerator.Intervention(),
+          (data: InterventionQueryData) => {
+            return {
+              ...data,
+              showMemeSwipesEditProfileIntervention: false,
+            };
+          }
+        );
+      } else if (interventionData?.showEditProfileIntervention) {
+        setEditProfileModal(true);
+        client.setQueryData(
+          QueryKeyGenerator.Intervention(),
+          (data: InterventionQueryData) => {
+            return {
+              ...data,
+              showEditProfileIntervention: false,
+            };
+          }
+        );
+        // AnalyticsManager.logEvent({
+        //   eventType: EventEnum.EditProfileInterventionPrompt,
+        //   eventName: 'Appeared',
+        // });
+      } else if (interventionData?.showNotificationIntervention) {
+        notificationInterventionRef.current?.present();
+        client.setQueryData(
+          QueryKeyGenerator.Intervention(),
+          (data: InterventionQueryData) => {
+            return {
+              ...data,
+              showNotificationIntervention: false,
+            };
+          }
+        );
+      } else if (interventionData?.showRatingReviewIntervention && isFocused) {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.AppReview,
+          eventName: 'Appeared',
+        });
+        ratingReviewRef.current?.present();
+        client.setQueryData(
+          QueryKeyGenerator.Intervention(),
+          (data: InterventionQueryData) => {
+            return {
+              ...data,
+              showRatingReviewIntervention: false,
+            };
+          }
+        );
+      } else if (interventionData?.showRatingReferralPrompt) {
+        setIsReferralModalVisible((prev) => ({
+          ...prev,
+          title: 'Get 3 FREE Supervibes',
+          body: 'Refer your friends to get a Schmooze premium feature for free!',
+          item_type: 'SUPERVIBE',
+          showModal: true,
+        }));
+        client.setQueryData(
+          QueryKeyGenerator.Intervention(),
+          (data: InterventionQueryData) => {
+            return {
+              ...data,
+              showRatingReferralPrompt: false,
+            };
+          }
+        );
+      } else if (interventionData?.showPauseModeIntervention) {
+        setShowPauseModal(true);
+        client.setQueryData(
+          QueryKeyGenerator.Intervention(),
+          (data: InterventionQueryData) => {
+            return {
+              ...data,
+              showPauseModeIntervention: false,
+            };
+          }
+        );
+      } else if (
+        interventionData?.verificationNudgePostMatchRec?.showIntervention
+      ) {
+        verifiedRef.current?.present();
+        setVerifiedModalData({
+          name: interventionData?.verificationNudgePostMatchRec.name ?? '',
+          photoUrl:
+            interventionData?.verificationNudgePostMatchRec.photoUrl ?? '',
+        });
+        client.setQueryData(
+          QueryKeyGenerator.Intervention(),
+          (data: InterventionQueryData) => {
+            return {
+              ...data,
+              verificationNudgePostMatchRec: {
+                showIntervention: false,
+              },
+            };
+          }
+        );
+      }
     }
   }, [
     hasSignedUpViaEmail,
@@ -348,6 +395,7 @@ const HomeScreen = ({ navigation }: Props) => {
     interventionData,
     isFocused,
     openMailPromptSheet,
+    navigation,
   ]);
 
   const onNotificationInterventionDismiss = useCallback(async () => {
@@ -374,6 +422,17 @@ const HomeScreen = ({ navigation }: Props) => {
     }
   }, [client, mutateAsync]);
 
+  const logProfileInterventionEvent = (type: string, action: string) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfileInterventionPrompt,
+      eventName: 'Update Profile Nudge Clicked',
+      properties: {
+        type,
+        action,
+      },
+    });
+  };
+
   return (
     <>
       <BottomSheetProvider>
@@ -393,7 +452,7 @@ const HomeScreen = ({ navigation }: Props) => {
                 name="MemeSwipe"
               />
               <HomeScreenTabs.Screen
-                component={SchmoozedYouFlow}
+                component={SchmoozedYouMatchesScreen}
                 name="SchmoozedYou"
               />
 
@@ -427,7 +486,7 @@ const HomeScreen = ({ navigation }: Props) => {
                 name="MemeSwipe"
               />
               <HomeScreenTabs.Screen
-                component={SchmoozedYouFlow}
+                component={SchmoozedYouMatchesScreen}
                 name="SchmoozedYou"
               />
 
@@ -476,10 +535,7 @@ const HomeScreen = ({ navigation }: Props) => {
           <EditProfileIntervention
             onClickEdit={() => {
               setEditProfileModal(false);
-              AnalyticsManager.logEvent({
-                eventType: EventEnum.EditProfileInterventionPrompt,
-                eventName: 'Edit Profile',
-              });
+              logProfileInterventionEvent('first_profile_rec', 'click');
               navigation.navigate('UserProfile', {
                 screen: 'UserProfileEdit',
                 params: { incognitoStatus: false },
@@ -487,11 +543,28 @@ const HomeScreen = ({ navigation }: Props) => {
             }}
             onClose={() => {
               updateProfileInterventionTimeStamp();
-              AnalyticsManager.logEvent({
-                eventType: EventEnum.EditProfileInterventionPrompt,
-                eventName: 'Dismissed',
-              });
+              logProfileInterventionEvent('first_profile_rec', 'cross');
               setEditProfileModal(false);
+            }}
+          />
+        </Modal>
+        <Modal
+          transparent
+          animationType="fade"
+          visible={isMemeSwipesEditModalOpen ? isFocused : false}
+        >
+          <UpdateProfileIntervention
+            onClickEdit={() => {
+              setIsMemeSwipesEditModalOpen(false);
+              logProfileInterventionEvent('100_meme_swipe', 'click');
+              navigation.navigate('UserProfile', {
+                screen: 'UserProfileEdit',
+                params: { incognitoStatus: false },
+              });
+            }}
+            onClose={() => {
+              setIsMemeSwipesEditModalOpen(false);
+              logProfileInterventionEvent('100_meme_swipe', 'cross');
             }}
           />
         </Modal>
@@ -581,6 +654,13 @@ const HomeScreen = ({ navigation }: Props) => {
           }}
         />
       </Modal>
+      <BottomModal ref={verifiedRef}>
+        <VerifiedFilterModal
+          name={verifiedModalData.name}
+          photoUrl={verifiedModalData.photoUrl}
+          onClose={() => verifiedRef.current?.dismiss()}
+        />
+      </BottomModal>
     </>
   );
 };

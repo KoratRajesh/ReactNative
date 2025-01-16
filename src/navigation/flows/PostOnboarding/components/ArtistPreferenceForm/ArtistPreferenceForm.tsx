@@ -24,6 +24,7 @@ import {
   useUserDetailsMutation,
   useUserDetailsQuery,
   useFetchInitData,
+  useOnboardingStepsCompletion,
 } from '@hooks';
 
 import { UserProfile } from '@types';
@@ -70,7 +71,7 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
         );
       },
     });
-
+    const { getFailedKeysWithValues } = useOnboardingStepsCompletion();
     // AuthSession.startAsync()
     const [request, response, promptAsync] = AuthSession.useAuthRequest(
       {
@@ -186,10 +187,11 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
         };
         if (flow == 'onboarding') {
           mutationObj['onboardingStatus'] = 'ARTISTS';
+          Object.assign(mutationObj, getFailedKeysWithValues('artists'));
         }
         mutate(mutationObj);
       },
-      [flow, mutate, queryClient]
+      [flow, getFailedKeysWithValues, mutate, queryClient]
     );
 
     const replaceItemsAndCloseSheet = useCallback(
@@ -262,7 +264,7 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
 
     return (
       <TouchableWithoutFeedback onPress={onScreenPress}>
-        <View style={{ flex: 1, gap: 24, marginTop: 12 }}>
+        <View style={{ flex: 1, gap: 24, marginTop: 8 }}>
           <View style={styles.headerText}>
             <StyledText variant="h3">
               🎵 Tell ‘em who’s in your playlist

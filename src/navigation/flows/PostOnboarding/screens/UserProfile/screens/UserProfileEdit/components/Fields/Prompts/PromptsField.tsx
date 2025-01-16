@@ -6,7 +6,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { View, StyleSheet, Pressable } from 'react-native';
+import { View, Pressable } from 'react-native';
 import {
   BottomModal,
   BottomModalRef,
@@ -17,14 +17,14 @@ import {
   StyledText,
   Tooltip,
 } from '@components';
-import { borderRadii, colors, dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import {
   useFetchInitData,
   useInitDataMutation,
   useUserDetailsMutation,
   useUserDetailsQuery,
 } from '@hooks';
-import { PickPrompt, SinglePrompt } from './components';
+import { SinglePrompt } from './components';
 import { Prompt } from '@types';
 import { FieldRef } from '../types';
 import AddPromptSheetContent from './components/AddPromptSheetContent';
@@ -34,8 +34,13 @@ import { EditProfileNavigationProp } from '../../../types';
 import { BioPromtType } from './components/AddPromptSheetContent/types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import Toast from 'react-native-toast-message';
+import { styles } from './styles';
+import { BasicEmptyDataTile } from '../../BasicEmptyDataTile';
 
 const MAX_PROMPTS = 2;
+const title = 'Written prompts';
+const subTitle =
+  "Drop truth bombs, get faster matches. Write something they'd swipe right for ;)";
 
 const PromptsField = (props, ref) => {
   const addPromptSheetRef = useRef<BottomSheetRef>(null);
@@ -78,7 +83,6 @@ const PromptsField = (props, ref) => {
   }, [prompts]);
 
   const totalPrompts = prompts.length;
-  const header = 'Pick a prompt to answer from the list';
   const onPressEdit = (item: Prompt, index: number) => {
     setIndex(index);
     setLocalPrompt(item);
@@ -109,7 +113,6 @@ const PromptsField = (props, ref) => {
         promt: type === BioPromtType.AddBio ? 'Bio' : '',
         index: index,
         response: '',
-        isExternal: false,
         onPromtSave: onPromtSave,
       });
     }, 250);
@@ -170,7 +173,6 @@ const PromptsField = (props, ref) => {
         promt: prompt,
         index: index,
         response: localPrompt?.response ?? '',
-        isExternal: localPrompt?.is_external,
         onPromtSave: onPromtSave,
       });
     }, 500);
@@ -218,23 +220,22 @@ const PromptsField = (props, ref) => {
               }
             />
           </Show>
-          <View style={{ gap: dimensions[2] }}>
-            <StyledText variant="h3">Written prompts</StyledText>
-            <StyledText
-              style={{ color: colors.typography.onyx }}
-              variant="b2-m"
-            >
-              {
-                "Drop truth bombs, get faster matches. Write something they'd swipe right for ;)"
-              }
+          <View style={styles.headerWrapper}>
+            <StyledText style={styles.titleText} variant="h3">
+              {title}
+            </StyledText>
+            <StyledText style={styles.subTitleText} variant="b2-m">
+              {subTitle}
             </StyledText>
           </View>
         </View>
         {renderPrompts}
         <Show when={totalPrompts < MAX_PROMPTS}>
-          <Pressable onPress={onPressPickPrompt}>
-            <PickPrompt header={header} />
-          </Pressable>
+          <BasicEmptyDataTile
+            imageSource={require('@assets/images/common/moreAboutMe.webp')}
+            title={'Pick a prompt & answer'}
+            onPress={onPressPickPrompt}
+          />
         </Show>
       </View>
       <BottomSheet ref={addPromptSheetRef}>
@@ -255,16 +256,3 @@ const PromptsField = (props, ref) => {
 };
 
 export default forwardRef<FieldRef>(PromptsField);
-
-const styles = StyleSheet.create({
-  toolTipHeadingWrap: {
-    justifyContent: 'space-between',
-  },
-  toolTipInnerWrap: {
-    alignItems: 'stretch',
-    borderRadius: borderRadii['full'],
-  },
-  wrapper: {
-    gap: dimensions[5],
-  },
-});

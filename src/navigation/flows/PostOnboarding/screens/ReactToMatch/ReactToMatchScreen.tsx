@@ -1,0 +1,337 @@
+import { useCallback, useEffect, useRef } from 'react';
+import { Dimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
+import * as Haptics from 'expo-haptics';
+
+import {
+  BottomSheet,
+  BottomSheetProvider,
+  BottomSheetRef,
+  ScreenFrame,
+} from '@components';
+import {
+  SchmoozedYouCacheData,
+  useBlockUserMutation,
+  useFetchInitData,
+  useFetchSyBucketData,
+  useInitDataMutation,
+  useReactToMatchMutation,
+  useViewProfileMutation,
+} from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { useQueryClient } from '@providers';
+import { MatchReaction } from '@types';
+import { QueryKeyGenerator } from '@utils';
+
+import { Header, MatchSuccessModal } from './components';
+import styles from './styles';
+import type { Props } from './types';
+import { colors } from '@foundation';
+import { ReportProfileSheets } from '@navigation/flows/Common';
+import {
+  ReportFnProps,
+  ReportSheetRef,
+} from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
+import {
+  UgcProfileSheet,
+  VerifiedBottomSheet,
+} from '@navigation/flows/PostOnboarding/screens/MatchRec/components';
+import { PendingMatchCard } from '@navigation/flows/PostOnboarding/components';
+import { PendingMatchRef } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/types';
+import { useCalculateSyGrid } from '../Home/screens/SchmoozedYouMatches/hooks';
+
+const { width, height } = Dimensions.get('screen');
+const snapPercent = ((width + 44 + 65) * 100) / height;
+
+const ReactToMatchScreen = ({ route, navigation }: Props) => {
+  const { top } = useSafeAreaInsets();
+  const { indexOfMatch, item: currentMatch } = route.params;
+
+  const ugcRef = useRef<BottomSheetRef>(null);
+  const reportProfileRef = useRef<ReportSheetRef>(null);
+  const verifiedRef = useRef<BottomSheetRef>(null);
+  const successMatchRef = useRef<BottomSheetRef>(null);
+  const pendingMatchRef = useRef<PendingMatchRef>(null);
+  const actionRef = useRef<string>('');
+  const queryClient = useQueryClient();
+
+  const { data: config } = useFetchInitData();
+  const { mutate: viewProfileMutate } = useViewProfileMutation({});
+  const { mutate: initMutate } = useInitDataMutation();
+
+  const { checkForRefetch } = useFetchSyBucketData();
+  const { calculateNextMatch } = useCalculateSyGrid();
+  const navigateToPrevScreen = useCallback(() => {
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    }
+  }, [navigation]);
+
+  const { mutate } = useReactToMatchMutation({
+    // this function (onMutate) is called at the end of the original onMutation function
+    onMutate: () => {
+      if (!!config && !config?.userAppConfig.firstSchmoozedYouMatchShown) {
+        initMutate({
+          firstSchmoozedYouMatchShown: true,
+        });
+      }
+      handlePostMatchAction();
+    },
+    onSuccess: () => {
+      checkForRefetch();
+    },
+  });
+
+  const handlePostMatchAction = useCallback(() => {
+    if (actionRef.current === 'snooze') {
+      const nextMatch = calculateNextMatch(
+        indexOfMatch,
+        currentMatch.otherUserProfile.userId
+      );
+
+      if (!nextMatch) {
+        navigateToPrevScreen();
+        return;
+      }
+
+      navigation.replace('ReactToMatch', {
+        item: nextMatch,
+        indexOfMatch: indexOfMatch,
+      });
+      return;
+    }
+    if (actionRef.current === 'schmooze' || actionRef.current === 'superlike') {
+      successMatchRef.current?.present();
+      return;
+    }
+  }, [
+    calculateNextMatch,
+    indexOfMatch,
+    currentMatch.otherUserProfile.userId,
+    navigation,
+    navigateToPrevScreen,
+  ]);
+
+  const { mutateAsync: unmatchMutate } = useBlockUserMutation({
+    onMutate: () => {
+      reportProfileRef.current?.dismissAll();
+      checkForRefetch();
+      navigateToPrevScreen();
+      return true;
+    },
+    onSuccess: () => {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      Toast.show({
+        type: 'successToast',
+        text1: 'Profile reported',
+        text2: 'We will take appropriate actions',
+      });
+    },
+  });
+
+  const fireReactMutation = useCallback(
+    async (type: MatchReaction) => {
+      actionRef.current = type;
+
+      mutate({
+        matchId: currentMatch?.otherUserProfile.userId ?? -1,
+        isVerified: currentMatch?.otherUserProfile.isProfileVerified ?? false,
+        payload: {
+          matchReaction: type,
+          screenType: 'SCHMOOZED_YOU',
+          status: type,
+          userActions: { isSuperliked: type === 'superlike' },
+        },
+      });
+    },
+    [currentMatch, mutate]
+  );
+
+  const onActionPress = useCallback(
+    async (type: MatchReaction) => {
+      await fireReactMutation(type);
+    },
+    [fireReactMutation]
+  );
+
+  const openVerifiedSheet = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchRecCard,
+      eventName: 'Other User Verified Button',
+    });
+    verifiedRef.current?.present();
+  };
+
+  const reportProfile = useCallback(
+    async (data: ReportFnProps) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchRecCard,
+        eventName: 'Report Profile',
+        properties: {
+          otherUserId: currentMatch?.otherUserProfile.userId ?? -1,
+          reason: data.l1Reason,
+          screen: 'SchmoozedYou',
+        },
+      });
+      await unmatchMutate({
+        userId: currentMatch?.otherUserProfile.userId ?? -1,
+        isReport: data.isReport ?? true,
+        reportReason: data.l1Reason,
+        reportSubReason: data.l2Reason,
+        reportReasonMoreText: data.otherReason,
+        reportedFromFlow: 'scm_you_match',
+        isVerified: currentMatch?.otherUserProfile.isProfileVerified ?? false,
+      });
+    },
+    [
+      currentMatch?.otherUserProfile.isProfileVerified,
+      currentMatch?.otherUserProfile.userId,
+      unmatchMutate,
+    ]
+  );
+
+  const onReportPress = () => reportProfileRef.current?.openL1Sheet();
+
+  const navigateToChatScreen = () => {
+    if (!currentMatch?.matchDetails.chatroomId) return;
+    navigation.replace('ChatMessages', {
+      screen: 'NonCSChatMessagesList',
+      params: {
+        chatRoomId: currentMatch?.matchDetails.chatroomId ?? '',
+        fromSchmoozedYou: true,
+      },
+    });
+    successMatchRef.current?.dismiss();
+  };
+
+  // useScreenCapture();
+
+  useEffect(() => {
+    const listener = navigation.addListener('beforeRemove', () => {
+      queryClient.setQueryData<SchmoozedYouCacheData>(
+        QueryKeyGenerator.SchmoozedYouCache(),
+        (prev) => {
+          if (!prev) return prev;
+          const newProfileVisitSet = new Set(prev.profileVisitSet);
+          newProfileVisitSet.add({
+            userId: currentMatch?.otherUserProfile.userId ?? -1,
+            didTakeAction: !!actionRef.current,
+          });
+
+          // if the user has taken any action, clear the set
+          if (actionRef.current.length > 0) {
+            newProfileVisitSet.clear();
+          }
+
+          return {
+            ...prev,
+            didVisitProfileInLastVisit: true,
+            didSchmoozeSomeoneInLastVisit: actionRef.current === 'schmooze',
+            profileVisitSet: newProfileVisitSet,
+            isGoingToReactToMatch: false,
+          };
+        }
+      );
+    });
+    return () => {
+      listener();
+    };
+  }, [currentMatch?.otherUserProfile.userId, navigation, queryClient]);
+
+  useEffect(() => {
+    viewProfileMutate({
+      payload: {
+        flow_name: 'SY_FULL_VIEW',
+        other_user_ids: [route.params.item.otherUserProfile.userId],
+      },
+    });
+  }, [route.params, viewProfileMutate]);
+
+  return (
+    <BottomSheetProvider>
+      <ScreenFrame>
+        <View style={[styles.wrapper, { paddingTop: Math.max(48, top) }]}>
+          <View style={{ paddingHorizontal: 20 }}>
+            <Header onBackPress={navigateToPrevScreen} />
+          </View>
+          <PendingMatchCard
+            ref={pendingMatchRef}
+            data={currentMatch}
+            isOnTop={false}
+            matchType="schmooze"
+            openUgcSheet={() => ugcRef.current?.present()}
+            openVerifiedSheet={openVerifiedSheet}
+            variant="blue"
+            onAction={onActionPress}
+            onReportPress={onReportPress}
+          />
+        </View>
+      </ScreenFrame>
+      <BottomSheet
+        ref={ugcRef}
+        snapPoints={[`${snapPercent}%`]}
+        backgroundComponent={({ ...props }) => (
+          <UgcProfileSheet
+            matchName={currentMatch?.otherUserProfile.firstName ?? ''}
+            ugcData={currentMatch?.otherUserProfile.ugcUserData}
+            imageSource={
+              currentMatch?.otherUserProfile.userMedia[0].photoUrl ?? ''
+            }
+            {...props}
+          />
+        )}
+      >
+        {/* TODO: Rendering empty view is not the "ideal" solution */}
+        <View />
+      </BottomSheet>
+
+      <ReportProfileSheets
+        ref={reportProfileRef}
+        flow="match"
+        reportProfile={reportProfile}
+      />
+
+      <BottomSheet
+        ref={successMatchRef}
+        autoClose={false}
+        enablePanDownToClose={false}
+        handleIndicatorStyle={{ opacity: 0 }}
+        snapPoints={['100%']}
+        backgroundStyle={{
+          backgroundColor: colors.background.arcticBlue,
+        }}
+      >
+        <MatchSuccessModal
+          navigateToChatScreen={navigateToChatScreen}
+          navigateToPrevScreen={navigateToPrevScreen}
+          routeParams={{
+            matchId: currentMatch?.otherUserProfile.userId ?? -1,
+            matchName: currentMatch?.otherUserProfile.firstName ?? '',
+            chatRoomId: currentMatch?.matchDetails.chatroomId ?? '',
+            matchProfilePicUrl:
+              currentMatch?.otherUserProfile.userMedia?.[0]?.photoUrl ?? '',
+            variant: 'blue',
+            action: actionRef.current,
+          }}
+        />
+      </BottomSheet>
+
+      <BottomSheet ref={verifiedRef}>
+        <VerifiedBottomSheet
+          onPressVerify={() => {
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.MatchRecCard,
+              eventName: 'Pressed verify from bottom sheet',
+            });
+            navigation.navigate('ProfileVerification', {
+              screen: 'PoseVerificationInstructions',
+            });
+          }}
+        />
+      </BottomSheet>
+    </BottomSheetProvider>
+  );
+};
+
+export default ReactToMatchScreen;

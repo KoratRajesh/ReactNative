@@ -3,6 +3,11 @@ import { InitData, InitDataPublic, InitDataPublicRaw, Init_Raw } from '@types';
 const transformInitData = (rawData: Init_Raw) => {
   const { delete_profile, ugc_terms_and_conditions } = rawData;
   const transformedData: InitData = {
+    onboardingProfilePhotoGuide: {
+      male: rawData.onboarding_profile_photo_guide.Male,
+      female: rawData.onboarding_profile_photo_guide.Female,
+      nonBinary: rawData.onboarding_profile_photo_guide['Non-Binary'],
+    },
     showUpdateDatingIntentionsBottomSheet:
       rawData.show_update_dating_intentions_bottom_sheet,
     datingIntentionChoicesWithDescription:
@@ -267,6 +272,7 @@ const transformInitData = (rawData: Init_Raw) => {
       notificationPromptShownAt:
         rawData.user_app_config.notificationPromptShownAt ?? null,
       firstMatchRecShown: rawData.user_app_config.firstMatchRecShown ?? false,
+      matchRecCount: rawData.user_app_config.matchRecCount ?? 0,
       firstSchmoozedYouMatchShown:
         rawData.user_app_config.firstSchmoozedYouMatchShown ?? false,
       schmoozedYouChatroomId:

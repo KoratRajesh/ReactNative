@@ -60,6 +60,7 @@ export enum EventEnum {
   EditProfileName = 'Edit Profile - Name',
   EditProfileIncognito = 'Edit Profile Incognito',
   CustomerSupport = 'Customer Support-v2',
+  VerifyProfileNudge = 'Verify Profile Nudge',
 
   PopularProfile = 'Popular Profile V3',
 
@@ -94,6 +95,7 @@ export enum EventEnum {
   OnboardingProfession = 'Onboarding Work/Study',
   OnboardingPictures = 'Onboarding Pictures',
   OnboardingDatingPreferences = 'Onboarding Dating Preferences',
+  OnboardingPrompts = 'Onboarding Prompts',
   OnboardingMemeVibe = 'Onboarding Meme Vibe',
   OnboardingPermissionsScreen = 'Onboarding Permissions Screen',
   OnboardingPlaylist = 'Onboarding Playlist',

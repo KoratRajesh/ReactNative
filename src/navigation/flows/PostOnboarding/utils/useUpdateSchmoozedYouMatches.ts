@@ -1,19 +1,20 @@
+import { useCallback } from 'react';
+import Toast from 'react-native-toast-message';
+
 import {
   SchmoozedYouCacheData,
   SchmoozedYouMatchesV2QueryData,
+  SYFiltersData,
   useAuth,
 } from '@hooks';
-
 import { QueryKeyGenerator } from '@utils';
 import { useQueryClient } from '@providers';
-import { useCallback, useRef } from 'react';
-import Toast from 'react-native-toast-message';
 import { getSingleSchmoozedYouMatch } from '@api';
-import { MatchProfile } from '@api/v3/matches/types';
+import type { MatchProfile } from '@api/v3/matches/types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const useUpdateSchmoozedYouMatches = () => {
   const queryClient = useQueryClient();
-  const addedToRecents = useRef(false);
   const authToken = useAuth((auth) => auth.token);
 
   const fetchMatchData = useCallback(
@@ -72,7 +73,7 @@ const useUpdateSchmoozedYouMatches = () => {
 
         // If there are already 2 recent matches, move the last one to the last bucket
         if (existingMatches.length === 2) {
-          const matchToMove = existingMatches.pop(); // Remove the last recent match
+          const matchToMove = existingMatches.pop();
 
           // Add the last recent match to the last bucket's last item
           if (matchToMove) {
@@ -117,6 +118,14 @@ const useUpdateSchmoozedYouMatches = () => {
       if (isCached) return;
       const matchData = await fetchMatchData(userId);
       if (!matchData) return;
+
+      const isMatchVerified = matchData.otherUserProfile.isProfileVerified;
+      const isVerificationFilterOn = queryClient.getQueryData<SYFiltersData>(
+        QueryKeyGenerator.SyFilters()
+      )?.onlyVerifiedProfiles;
+
+      if (isVerificationFilterOn && !isMatchVerified) return;
+
       const allMatchesIds = queryClient
         .getQueryData<SchmoozedYouMatchesV2QueryData>(
           QueryKeyGenerator.SchmoozedYouBucketedMatches()
@@ -126,41 +135,28 @@ const useUpdateSchmoozedYouMatches = () => {
         );
       if (showToast && !allMatchesIds?.includes(userId)) {
         Toast.show({
-          onHide: () => {
-            if (!addedToRecents.current) {
-              addMatchToOthers(matchData);
-            }
-            addedToRecents.current = false;
-          },
           props: {
             profilePicUrl:
               matchData?.otherUserProfile.userMedia[0].photoUrl ?? '',
             name: matchData?.otherUserProfile.firstName ?? '',
             onPressView: () => {
-              if (!addedToRecents.current) {
-                addMatchToRecents(matchData);
-                addedToRecents.current = true;
-              }
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.SchmoozedYouScreen,
+                eventName: 'Snackbar Clicked',
+              });
               onPressToastViewProfile();
             },
           },
           type: 'schmoozedYouToast',
           topOffset: 60,
         });
-      } else {
-        addMatchToRecents(matchData);
       }
+      addMatchToRecents(matchData);
     },
-    [
-      addMatchToOthers,
-      addMatchToRecents,
-      fetchMatchData,
-      isAlreadyInCache,
-      queryClient,
-    ]
+    [addMatchToRecents, fetchMatchData, isAlreadyInCache, queryClient]
   );
 
-  return { updateMatchesData, isAlreadyInCache };
+  return { updateMatchesData };
 };
 
 export default useUpdateSchmoozedYouMatches;

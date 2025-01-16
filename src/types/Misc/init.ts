@@ -30,6 +30,11 @@ interface Init_Raw {
     title: string;
     description: string;
   }[];
+  onboarding_profile_photo_guide: {
+    Male: string[];
+    Female: string[];
+    'Non-Binary': string[];
+  };
   profile_verification_placeholder: {
     images: {
       url: string;
@@ -229,6 +234,7 @@ interface UserAppConfig {
   editProfileInterventionShownAt: number;
   firstChatroomId: string;
   firstMatchRecShown: boolean;
+  matchRecCount: number;
   firstSchmoozedYou: {
     matchId: number;
     reaction: 'schmooze' | 'snooze' | 'cross' | 'superlike' | 'compliment';

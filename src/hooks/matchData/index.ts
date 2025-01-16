@@ -10,6 +10,8 @@ export { default as useLocalPremiumIntervention } from './useLocalPremiumInterve
 export { default as useSchmoozedYouMatchesV2 } from './useSchmoozedYouMatchesV2';
 export { default as useFetchSyBucketData } from './useFetchSyBucketData';
 export { default as useSchmoozedYouCache } from './useSchmoozedYouCache';
+export { default as useFetchSYFilters } from './useFetchSYFilters';
+export { default as useUpdateSYFilters } from './useUpdateSYFilters';
 
 export * from './useMatchEquationQuery';
 export * from './useMatchSuggestionsQuery';
@@ -20,3 +22,4 @@ export * from './useCrushListQuery';
 export * from './useLocalComplimentData';
 export * from './useLocalPremiumIntervention';
 export * from './useSchmoozedYouCache';
+export * from './useFetchSYFilters';

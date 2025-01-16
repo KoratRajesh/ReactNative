@@ -14,10 +14,11 @@ import { useProfileProgress } from '../../hooks';
 import {
   useFetchInitData,
   useInitDataMutation,
+  useOnboardingStepsCompletion,
   useSendFacebookEventMutation,
   useUserDetailsMutation,
 } from '@hooks';
-import { AnalyticsManager } from '@managers';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { GenderField } from '../NameGenderForm';
 import FastImage from 'react-native-fast-image';
 import Toast from 'react-native-toast-message';
@@ -33,7 +34,13 @@ const GenderFormScreen = ({ navigation }: Props) => {
     select: (data) => data.userAppConfig,
   });
   const { mutate: initMutate } = useInitDataMutation();
-  const { isLoading, mutateAsync, isPaused } = useUserDetailsMutation();
+  const { setSuccessStatus, getFailedKeysWithValues } =
+    useOnboardingStepsCompletion();
+  const { isLoading, mutateAsync, isPaused } = useUserDetailsMutation({
+    onSuccess: () => {
+      setSuccessStatus('gender');
+    },
+  });
 
   const genderFieldRef = useRef<FormFieldRef<'GENDER'>>(null);
 
@@ -77,11 +84,22 @@ const GenderFormScreen = ({ navigation }: Props) => {
     if (!gender) {
       return;
     }
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { gender: storedGender, ...storedValues } =
+      getFailedKeysWithValues('gender');
     increaseProgress(1);
-    await mutateAsync({
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingBasicDetails,
+      eventName: 'Gender Save',
+      properties: {
+        gender: gender,
+      },
+    });
+    mutateAsync({
       isOnboarding: true,
       gender: gender as GenderFields,
       onboardingStatus: 'GENDER',
+      ...storedValues,
     });
 
     navigation.navigate('AgeForm');
@@ -145,7 +163,6 @@ const GenderFormScreen = ({ navigation }: Props) => {
           style={{
             flexDirection: 'row',
             alignSelf: 'center',
-            alignItems: 'center',
             gap: 8,
             position: 'absolute',
             bottom: 120,

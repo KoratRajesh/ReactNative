@@ -186,6 +186,7 @@ const QueryKeyGenerator = {
   CommunityInfo: () => ['Community', 'Info'],
   JoinedCommunities: () => ['Joined', 'Communities'],
   NotificationCenter: (topics: string) => ['Notification', 'Center', topics],
+  SyFilters: () => ['sy', 'filters'],
 
   CsFaqs: () => ['customer-support', 'faqs'],
   CreateTicketLocalCache: () => [
@@ -195,6 +196,7 @@ const QueryKeyGenerator = {
   ],
   CsFaqsSearch: (query: string) => ['customer-support', 'faqs', query],
   BingelistData: () => ['bingelist', 'data'],
+  OnboardingStepsData: () => ['Onboarding', 'Steps', 'Data'],
 } as const;
 
 export default QueryKeyGenerator;

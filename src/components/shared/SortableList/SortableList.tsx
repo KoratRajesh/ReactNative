@@ -40,10 +40,16 @@ const List = ({
           <DraggableItem
             key={child.props.id}
             id={child.props.id}
-            isEditingEnabled={isEditingEnabled}
             positions={positions}
             scrollView={scrollView}
             scrollY={scrollY}
+            isEditingEnabled={
+              isEditingEnabled
+                ? child.props.id.includes('placeholder-')
+                  ? false
+                  : true
+                : false
+            }
             onActivated={onActivated}
             onDragEnd={onDragEnd}
           >

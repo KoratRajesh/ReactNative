@@ -19,7 +19,6 @@ import { ComplimentSection } from '../PendingMatchCard/components';
 import { Blurhash } from 'react-native-blurhash';
 import { InfoBottomSheet } from '@navigation/flows/PostOnboarding/screens/InviteYourCrush/screens/CrushList/components';
 import { useAppAssets } from '@hooks';
-import AnimatedPicTileHeader from '../AnimatedPicTileHeader';
 
 const gradientColors = [
   'rgba(0, 0, 0, 0)',
@@ -32,7 +31,6 @@ const ProfilePicTile = ({
   mediaDetails,
   openUgcSheet,
   showUGCBadge,
-  compliment,
   isSuperLiked,
   variant,
   onPressPhoto,
@@ -69,14 +67,6 @@ const ProfilePicTile = ({
 
   return (
     <View>
-      <Show when={matchType ? matchType === 'schmooze' : false}>
-        <AnimatedPicTileHeader
-          compliment={compliment}
-          isSuperliked={isSuperLiked}
-          name={name}
-          variant={variant}
-        />
-      </Show>
       <View style={[styles.wrapper, { marginBottom: isSuperLiked ? 20 : 0 }]}>
         <Show when={showUGCBadge}>
           <Pressable style={styles.ugcBadge} onPress={openUgcSheet}>

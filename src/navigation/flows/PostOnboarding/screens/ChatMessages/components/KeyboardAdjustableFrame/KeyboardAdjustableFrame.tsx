@@ -4,6 +4,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKeyboardInsets } from '@hooks';
 
 import { dimensions } from '@foundation';
+import { useEffect, useState } from 'react';
+import { Keyboard } from 'react-native';
 
 import type { Props } from './types';
 
@@ -11,12 +13,28 @@ const MIN_BOTTOM_PADDING = dimensions[5];
 
 const KeyboardAdjustableFrame = ({ children, style, extraPadding }: Props) => {
   const { height } = useKeyboardInsets();
+  const [keyboardHeight, setKeyboardHeight] = useState(height.value);
+  const [isEmojiKeyboard, setIsEmojiKeyboard] = useState(false);
 
-  /**
-   * This block tightly couples the component to this screen. If this component is planned
-   * for re-use, kindly remove this block and adjust the `paddingBottom` in styles to only
-   * use `height` shared value.
-   */
+  useEffect(() => {
+    const keyboardShowListener = Keyboard.addListener(
+      'keyboardDidShow',
+      (event) => {
+        const { height: keyboardHeight } = event.endCoordinates;
+        setKeyboardHeight(keyboardHeight);
+        setIsEmojiKeyboard(keyboardHeight > 300);
+      }
+    );
+    const keyboardHideListener = Keyboard.addListener('keyboardDidHide', () => {
+      setKeyboardHeight(0);
+      setIsEmojiKeyboard(false);
+    });
+    return () => {
+      keyboardShowListener.remove();
+      keyboardHideListener.remove();
+    };
+  }, []);
+
   const { bottom } = useSafeAreaInsets();
   const noKeyboardBottomOffset = Math.max(MIN_BOTTOM_PADDING, bottom);
 
@@ -26,7 +44,9 @@ const KeyboardAdjustableFrame = ({ children, style, extraPadding }: Props) => {
       paddingBottom: Math.max(
         0,
         extraPadding ??
-          height.value - noKeyboardBottomOffset + MIN_BOTTOM_PADDING
+          (isEmojiKeyboard
+            ? keyboardHeight - noKeyboardBottomOffset + MIN_BOTTOM_PADDING
+            : height.value - noKeyboardBottomOffset + MIN_BOTTOM_PADDING)
       ),
     };
   });

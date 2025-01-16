@@ -155,6 +155,8 @@ export interface OtherUserMetaRaw {
 }
 
 export interface OtherUserProfileRaw {
+  activity_status: string | null;
+  nudge_to_verify: boolean;
   prompt: string;
   pronouns: string[];
   user_media: UserMediaRaw[];
@@ -166,6 +168,7 @@ export interface OtherUserProfileRaw {
   ugc_user_data: UgcUserDataRaw;
   watchlist: WatchlistRaw[];
   artists: ArtistRaw[];
+  profile_completion_percentage: number;
   memes: string[];
   is_profile_verified: boolean;
   occupational_status: string;

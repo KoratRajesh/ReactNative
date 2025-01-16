@@ -53,7 +53,7 @@
 		</dict>
 	</array>
 	<key>CFBundleVersion</key>
-	<string>202412202038</string>
+	<string>202501131901</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>LSApplicationQueriesSchemes</key>
@@ -93,6 +93,14 @@
 		<string>urbanclap</string>
 		<string>dream11</string>
 		<string>spotify</string>
+		<string>amzn-com.meesho.Meesho</string>
+		<string>flipkart</string>
+		<string>josh</string>
+		<string>myntra</string>
+		<string>sharechat</string>
+		<string>com.amazon.mobile.shopping</string>
+		<string>bds</string>
+		<string>fb643944182870605</string>
 	</array>
 	<key>NSAdvertisingAttributionReportEndpoint</key>
 	<string>https://appsflyer-skadnetwork.com/</string>

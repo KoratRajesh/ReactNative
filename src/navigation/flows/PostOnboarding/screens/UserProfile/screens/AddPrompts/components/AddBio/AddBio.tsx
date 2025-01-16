@@ -15,14 +15,18 @@ import TextArea from '../TextArea';
 import { AnswerFormProps } from '../../types';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import { AnalyticsManager, EventEnum } from '@managers';
 import Tip from '@components/oasis/Tooltip/Tip';
 import SavePromtFooter from '../SavePromtFooter';
 
 const ANSWER_MAX_LENGTH: number =
   Constants.expoConfig?.extra?.userPromptAnswerMaxLength;
 
-const AddBio = ({ onSubmit, isLoading, initialAnswer }: AnswerFormProps) => {
+const AddBio = ({
+  onSubmit,
+  isLoading,
+  initialAnswer,
+  onTipsClick,
+}: AnswerFormProps) => {
   const bioTipsSheetRef = useRef<BottomSheetRef>(null);
   const [bioText, setBioText] = useState(initialAnswer);
   const isBelowTen = bioText.trim().length < 10;
@@ -37,10 +41,9 @@ const AddBio = ({ onSubmit, isLoading, initialAnswer }: AnswerFormProps) => {
 
   const onPressTips = () => {
     Keyboard.dismiss();
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.EditProfilePrompt,
-      eventName: 'Bio Hint Clicked',
-    });
+    if (onTipsClick) {
+      onTipsClick();
+    }
     setTimeout(() => {
       bioTipsSheetRef.current?.present();
     }, 100);
@@ -98,7 +101,7 @@ const AddBio = ({ onSubmit, isLoading, initialAnswer }: AnswerFormProps) => {
             </StyledText>{' '}
             <StyledText style={styles.suggestionText} variant="c1-i">
               Profiles with a good Bio are 60% more likely to get matches.
-            </StyledText>{' '}
+            </StyledText>
           </StyledText>
         </View>
         <SavePromtFooter

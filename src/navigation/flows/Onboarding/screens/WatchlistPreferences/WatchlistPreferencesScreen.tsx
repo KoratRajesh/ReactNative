@@ -15,12 +15,12 @@ import { useRef, useState } from 'react';
 import WatchlistPreferencesForm from '@navigation/flows/PostOnboarding/components/WatchlistPreferencesForm';
 import { WatchlistPreferenceRef } from '@navigation/flows/PostOnboarding/components/WatchlistPreferencesForm/types';
 import SearchTermProvider from '../ArtistPreferences/providers/SearchTermValueContext';
+import { useOnboardingStepsCompletion } from '@hooks';
 
 const WatchlistPreferencesScreen = ({ navigation }: Props) => {
   const watchListRef = useRef<WatchlistPreferenceRef>(null);
   const { top } = useSafeAreaInsets();
-  const [loading, setLoading] = useState(false);
-  const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
+  const wrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
   const [watchlistLength, setWatchlistLength] = useState(0);
   const increaseProgress = useProfileProgress(
     (progress) => progress.increaseProgress
@@ -28,7 +28,10 @@ const WatchlistPreferencesScreen = ({ navigation }: Props) => {
   const onUploadSuccess = () => {
     increaseProgress();
     navigation.navigate('ArtistPreferences');
-    setLoading(false);
+  };
+  const { setSuccessStatus } = useOnboardingStepsCompletion();
+  const onDataUploadSuccess = () => {
+    setSuccessStatus('watchlist');
   };
 
   const handleCountChange = (mapSize: number) => {
@@ -38,11 +41,10 @@ const WatchlistPreferencesScreen = ({ navigation }: Props) => {
   const onPressContinue = () => {
     const items = watchListRef.current?.getWatchlistItems();
     if (items?.size === 0) {
-      onUploadSuccess();
-      return;
+      return onUploadSuccess();
     }
-    setLoading(true);
     watchListRef.current?.onSubmit();
+    onUploadSuccess();
   };
 
   return (
@@ -54,23 +56,16 @@ const WatchlistPreferencesScreen = ({ navigation }: Props) => {
             ref={watchListRef}
             flow="onboarding"
             handleCountChange={handleCountChange}
-            onSuccess={onUploadSuccess}
+            onSuccess={onDataUploadSuccess}
           />
         </View>
         <View style={styles.buttonWrapper}>
           <View style={styles.leftIcon}>
-            <IconButton
-              isDisabled
-              icon={<ForwardIcon size={20} />}
-              isLoading={loading}
-              size="xl"
-            />
+            <IconButton isDisabled icon={<ForwardIcon size={20} />} size="xl" />
           </View>
           <StyledText>{watchlistLength} of 4 selected</StyledText>
           <IconButton
             icon={<ForwardIcon size={20} />}
-            isDisabled={loading}
-            isLoading={loading}
             size="xl"
             onPress={onPressContinue}
           />

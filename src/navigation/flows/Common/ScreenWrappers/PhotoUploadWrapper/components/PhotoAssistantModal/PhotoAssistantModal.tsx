@@ -9,7 +9,7 @@ import { useFetchInitData } from '@hooks';
 import { colors } from '@foundation';
 
 import { FlatList } from 'react-native-gesture-handler';
-import Pagination from '@navigation/flows/PostOnboarding/screens/Home/screens/SchmoozedYouFlow/screens/SchmoozedYouMatches/components/TipsCard/components/TipsCarousel/Pagination';
+import Pagination from '@navigation/flows/PostOnboarding/screens/Home/screens/SchmoozedYouMatches/components/TipsCard/components/TipsCarousel/Pagination';
 
 const PhotoAssistantModal = ({ onPress }: Props) => {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -36,9 +36,9 @@ const PhotoAssistantModal = ({ onPress }: Props) => {
     <View style={styles.wrapper}>
       <View style={styles.topWrapper}>
         <StyledText style={styles.safelyTitle} variant="h3">
-          Choose the right photo
+          Choose the right photos, get better matches
         </StyledText>
-        <StyledText style={styles.grayText} variant="b2-m">
+        <StyledText style={styles.grayText} variant="c1-m">
           by Schmooze Security
         </StyledText>
       </View>

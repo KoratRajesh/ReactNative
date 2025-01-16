@@ -21,6 +21,7 @@ import { FueWrapper } from '../../../PostOnboarding/components';
 import { useFinishOnboardingHandler } from '../../providers';
 import styles from './styles';
 import type { Props } from './types';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 const MemeSwipeFUE = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -120,6 +121,7 @@ const MemeSwipeFUE = ({ navigation }: Props) => {
       },
     });
     finishOnboarding();
+    primitiveStorage.set(MetaInfoStorageKeys.OpenEditProfileFirstTime, true);
     Haptics.selectionAsync();
   };
 

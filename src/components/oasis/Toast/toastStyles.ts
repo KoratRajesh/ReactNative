@@ -39,7 +39,6 @@ const styles = StyleSheet.create({
     borderWidth: 1.2,
     flexDirection: 'row',
     gap: 12,
-    height: 88,
     justifyContent: 'center',
     marginHorizontal: dimensions[4],
     shadowColor: colors.common.black + convertBase100ToHex(40),

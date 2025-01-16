@@ -1,48 +1,30 @@
 import { StyleSheet } from 'react-native';
-
 import { borderRadii, colors, dimensions } from '@foundation';
-const BORDER_COLOR = '#B8B608';
 
 const styles = StyleSheet.create({
   image: {
     aspectRatio: 1 / 1,
     borderRadius: borderRadii.full,
-    height: dimensions[9],
+    height: dimensions[7],
   },
   percentWrapper: {
     alignContent: 'center',
     alignItems: 'center',
-    backgroundColor: colors.others.fluorescentYellow,
-    borderColor: BORDER_COLOR,
-    borderRadius: 14,
+    backgroundColor: colors.semantics.cosmicYellowYellow_1,
+    borderColor: colors.common.white,
+    borderRadius: borderRadii.full,
     borderWidth: 1.2,
     bottom: 1,
     height: 16,
     left: 0,
     position: 'absolute',
-    shadowColor: colors.others.fluorescentYellow,
-    shadowOffset: {
-      width: 0,
-      height: 0,
-    },
-    shadowOpacity: 1,
-    width: 36,
+    width: 28,
   },
-  pressablePercentWrapper: {
+  wrapper: {
     alignContent: 'center',
     alignItems: 'center',
-    backgroundColor: colors.others.fluorescentYellow,
-    borderColor: BORDER_COLOR,
-    borderRadius: 14,
-    borderWidth: 1.2,
-    height: 16,
-    shadowColor: colors.others.fluorescentYellow,
-    shadowOffset: {
-      width: 0,
-      height: 0,
-    },
-    shadowOpacity: 0.8,
-    width: 36,
+    alignSelf: 'center',
+    paddingBottom: 6,
   },
 });
 

@@ -13,7 +13,11 @@ import { useFetchInitData, useUserDetailsQuery } from '@hooks';
 import * as Haptics from 'expo-haptics';
 import { AnswerFormProps } from '../../types';
 
-const AllPrompts = ({ onSelectPrompt }: AnswerFormProps) => {
+const AllPrompts = ({
+  onSelectPrompt,
+  theme = 'white',
+  onSelectCategory,
+}: AnswerFormProps) => {
   const { data: allPrompts } = useFetchInitData({
     select: (data) => data.promptsWithCategories,
   });
@@ -34,18 +38,25 @@ const AllPrompts = ({ onSelectPrompt }: AnswerFormProps) => {
   const [selectedTab, setSelectedTab] = useState(0);
   const pagerRef = useRef<PagerView>(null);
   const tabListRef = useRef<FlatList>(null);
+  const keysArray = Array.from(promptsMap.keys());
 
   const onTabPress = (index: number) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    setSelectedTab(index);
-    pagerRef.current?.setPage(index);
-    scrollToTab(index);
+    if (selectedTab !== index) {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      setSelectedTab(index);
+      pagerRef.current?.setPage(index);
+      scrollToTab(index);
+      onSelectCategory?.(keysArray[index]);
+    }
   };
 
   const onPageChange = (position: number) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    setSelectedTab(position);
-    scrollToTab(position);
+    if (selectedTab !== position) {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      setSelectedTab(position);
+      scrollToTab(position);
+      onSelectCategory?.(keysArray[position]);
+    }
   };
 
   const scrollToTab = (index: number) => {
@@ -84,11 +95,15 @@ const AllPrompts = ({ onSelectPrompt }: AnswerFormProps) => {
     const prompts = promptsMap.get(category) || [];
     return (
       <Animated.FlatList
-        ItemSeparatorComponent={() => <View style={styles.divider} />}
         data={prompts}
         keyExtractor={(item) => `${item}`}
         renderItem={renderPromtList}
         showsVerticalScrollIndicator={false}
+        ItemSeparatorComponent={() => (
+          <View
+            style={theme === 'white' ? styles.dividerWhite : styles.dividerBlue}
+          />
+        )}
       />
     );
   };
@@ -109,7 +124,7 @@ const AllPrompts = ({ onSelectPrompt }: AnswerFormProps) => {
             ref={tabListRef}
             horizontal
             contentContainerStyle={styles.pagerheader}
-            data={Array.from(promptsMap.keys())}
+            data={keysArray}
             keyExtractor={(index) => `${index}`}
             renderItem={renderHeaderList}
             showsHorizontalScrollIndicator={false}

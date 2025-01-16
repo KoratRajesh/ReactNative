@@ -304,7 +304,7 @@ const Form = forwardRef<LoginFormRef, Props>(
               </StyledText>
             </Pressable>
           </Show>
-          <StyledText variant="h4">Login or sign up</StyledText>
+          <StyledText variant="h4">Login or Sign up</StyledText>
           <TextField
             dataDetectorTypes="phoneNumber"
             icon={<CountryCodeText />}

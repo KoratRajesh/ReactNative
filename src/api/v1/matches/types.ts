@@ -32,6 +32,7 @@ interface ReactToMatchData {
     compliments?: Compliment[];
     isSuperliked?: boolean;
   };
+  nudge_to_verify_meta?: { is_nudged: boolean };
   complimentBuyDropOffNudgeMeta?: {
     nudgeShown: boolean;
   };
@@ -50,6 +51,7 @@ interface ReactToMatchAPIRawPayload {
   };
   screen_type: 'SCHMOOZED_YOU' | 'PENDING_MATCH' | 'PENDING_MATCH_SCM_YOU_REC';
   match_reaction: MatchReaction;
+  nudge_to_verify_meta?: { is_nudged: boolean };
   /*
    Only required in pending match reactions and not is schmoozed you reactions
    */
@@ -115,9 +117,23 @@ interface GetSingleSchmoozedYouMatchAPIPayload extends BaseAPIPayload {
 }
 
 interface GetSingleSchmoozedYouMatchAPIResponse extends BaseAPIResponse {
-  success: boolean;
   data: MatchRaw;
 }
+
+interface GetSyFiltersAPIResponseRaw extends BaseAPIResponse {
+  data: {
+    only_verified_profiles: boolean;
+  };
+}
+
+interface UpdateSyFiltersPayload extends BaseAPIPayload {
+  payload: {
+    only_verified_profiles: boolean;
+  };
+}
+
+type GetSyFiltersAPIResponse =
+  CamelCasedPropertiesDeep<GetSyFiltersAPIResponseRaw>;
 
 export type {
   GetMatchEquationAPIPayload,
@@ -130,4 +146,8 @@ export type {
   InvitedCrushData,
   GetSingleSchmoozedYouMatchAPIPayload,
   GetSingleSchmoozedYouMatchAPIResponse,
+  GetSyFiltersAPIResponseRaw,
+  GetSyFiltersAPIResponse,
+  UpdateSyFiltersPayload,
+  BaseAPIResponse,
 };

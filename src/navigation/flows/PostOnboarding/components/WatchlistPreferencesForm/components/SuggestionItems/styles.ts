@@ -5,6 +5,7 @@ const ROW_ITEM_CARD_PADDING = dimensions[0.5];
 const ROW_ITEM_CARD_RADIUS = borderRadii['xs'];
 
 const styles = StyleSheet.create({
+  coverImage: { aspectRatio: 0.7, borderRadius: 6, width: '100%' },
   row: {
     flexDirection: 'row',
     gap: dimensions[3],
@@ -34,7 +35,7 @@ const styles = StyleSheet.create({
   selectedItem: {
     backgroundColor: colors.common.black,
     borderRadius: 8,
-    opacity: 0.5,
+    opacity: 0.6,
     position: 'absolute',
   },
   wrapper: {

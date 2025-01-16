@@ -1,6 +1,6 @@
-import { StyledText } from '@components';
+import { HighlightedText } from '@components';
 import Tip from '@components/oasis/Tooltip/Tip';
-import { colors, dimensions } from '@foundation';
+import { colors } from '@foundation';
 
 import AnimatedLottieView from 'lottie-react-native';
 import { Pressable, View } from 'react-native';
@@ -16,7 +16,11 @@ const MatchTimerModal = ({ onClose, children, listCoordinates }: Props) => {
         <View style={styles.chatList}>{children}</View>
         <View style={{}}>
           <View style={styles.topTipWrapper}>
-            <Tip color={colors.background.tidalGreen} size={dimensions[4.5]} />
+            <Tip
+              color={colors.background.tidalGreen}
+              size={12}
+              tipPosition="down"
+            />
           </View>
           <View style={styles.tooltip}>
             <AnimatedLottieView
@@ -26,16 +30,14 @@ const MatchTimerModal = ({ onClose, children, listCoordinates }: Props) => {
               source={require('@lottie/common/timer.json')}
               style={{ height: 44, aspectRatio: 1 }}
             />
-            <StyledText style={{ flex: 1 }} variant="b2-m">
-              New matches expire in{' '}
-              <StyledText
-                style={{ color: colors.primary.yaleBlue }}
-                variant="b2-m"
-              >
-                48 hrs
-              </StyledText>{' '}
-              if no one sends a message
-            </StyledText>
+            <HighlightedText
+              color={colors.primary.yaleBlue}
+              colorVariant="b2-m"
+              coloredWords={['48 hrs']}
+              style={{ flex: 1 }}
+              text="New matches expire in 48 hrs if no one sends a message"
+              variant="b2-m"
+            />
           </View>
         </View>
       </View>

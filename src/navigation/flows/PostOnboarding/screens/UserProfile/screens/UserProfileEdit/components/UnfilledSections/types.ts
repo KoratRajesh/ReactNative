@@ -5,22 +5,11 @@ export interface Props {
   pressHandler: (label: string) => void;
 }
 
-export interface TileProps {
-  label: string;
-  imageSource: FastImageProps['source'];
-  onPress: () => void;
-}
-
-export type SectionData = {
-  id: number;
-  imageSource: number;
-  label: string;
-}[];
-
 export type ProfileSectionsDataMap = Record<
   ExtraProfileSection,
   {
     label: string;
     imageSource: FastImageProps['source'];
+    field: string;
   }
 >;

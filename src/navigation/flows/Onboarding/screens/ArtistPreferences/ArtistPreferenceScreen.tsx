@@ -15,29 +15,26 @@ import { useRef, useState } from 'react';
 import { ArtistPreferenceForm } from '@navigation/flows/PostOnboarding/components/ArtistPreferenceForm';
 import { ArtistPreferenceRef } from '@navigation/flows/PostOnboarding/components/ArtistPreferenceForm/types';
 import SearchTermProvider from './providers/SearchTermValueContext';
-import { useUserDetailsQuery } from '@hooks';
+import { useOnboardingStepsCompletion } from '@hooks';
 
 const ArtistPreferencesScreen = ({ navigation }: Props) => {
   const artistRef = useRef<ArtistPreferenceRef>(null);
   const { top } = useSafeAreaInsets();
-  const [loading, setLoading] = useState(false);
   const [watchlistLength, setWatchlistLength] = useState(0);
-  const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
-  const { data: firstImage } = useUserDetailsQuery({
-    select: (data) => data.userMedia[0],
-  });
-
+  const wrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
   const increaseProgress = useProfileProgress(
     (progress) => progress.increaseProgress
   );
 
   const onUploadSuccess = () => {
     increaseProgress();
-    navigation.navigate('Schmoozer', {
-      profilePic: firstImage?.photoUrl ?? '',
-    });
-    setLoading(false);
+    navigation.navigate('Prompts');
   };
+  const { setSuccessStatus } = useOnboardingStepsCompletion();
+  const onDataUploadSuccess = () => {
+    setSuccessStatus('artists');
+  };
+
   const handleCountChange = (mapSize: number) => {
     setWatchlistLength(mapSize);
   };
@@ -45,11 +42,10 @@ const ArtistPreferencesScreen = ({ navigation }: Props) => {
   const onPressContinue = () => {
     const items = artistRef.current?.getMusicItems();
     if (items?.size === 0) {
-      onUploadSuccess();
-      return;
+      return onUploadSuccess();
     }
-    setLoading(true);
     artistRef.current?.onSubmit();
+    onUploadSuccess();
   };
 
   return (
@@ -62,7 +58,7 @@ const ArtistPreferencesScreen = ({ navigation }: Props) => {
               ref={artistRef}
               flow="onboarding"
               handleCountChange={handleCountChange}
-              onSuccess={onUploadSuccess}
+              onSuccess={onDataUploadSuccess}
             />
           </View>
           <View style={styles.buttonWrapper}>
@@ -70,15 +66,12 @@ const ArtistPreferencesScreen = ({ navigation }: Props) => {
               <IconButton
                 isDisabled
                 icon={<ForwardIcon size={20} />}
-                isLoading={loading}
                 size="xl"
               />
             </View>
             <StyledText>{watchlistLength} of 4 selected</StyledText>
             <IconButton
               icon={<ForwardIcon size={20} />}
-              isDisabled={loading}
-              isLoading={loading}
               size="xl"
               onPress={onPressContinue}
             />
