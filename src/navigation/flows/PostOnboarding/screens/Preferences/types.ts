@@ -1,17 +1,12 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-
 import type { PostOnboardingFlowStackParamList } from '../../types';
-import { MemeSeed } from '@types';
 
 export type Props = NativeStackScreenProps<
   PostOnboardingFlowStackParamList,
-  'MemePreferences'
+  'Preferences'
 >;
 
-export type SeedRef = {
-  getSelectedSeeds: () => Map<number, MemeSeed>;
-};
-
-export type SeedMap = Map<number, MemeSeed>;
-
-export type MemePreferenceRoute = Props['route'];
+export enum PreferenceTypes {
+  MEME_PREFERENCE = 'MemePreference',
+  MATCH_PREFERENCE = 'MatchPreference',
+}

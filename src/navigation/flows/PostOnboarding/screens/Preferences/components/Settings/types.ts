@@ -1,11 +1,7 @@
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-
-import type { PostOnboardingFlowStackParamList } from '../../types';
-
-export type Props = NativeStackScreenProps<
-  PostOnboardingFlowStackParamList,
-  'Settings'
->;
+export interface Props {
+  goToMemePreferences: () => void;
+  scrollToPauseAccount?: boolean;
+}
 
 export type PreferencePayload = {
   matchWithGenders?: ('Male' | 'Female' | 'Non-Binary')[];

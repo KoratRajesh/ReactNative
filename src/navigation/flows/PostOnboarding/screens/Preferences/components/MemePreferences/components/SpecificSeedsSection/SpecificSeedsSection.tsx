@@ -67,36 +67,68 @@ const SpecificSeedsSection = forwardRef<SeedRef, Props>(
 
     const renderedContent: ReactNode[] = [];
 
-    data.map((seed) => {
-      const isSeedSelected = selectedSeeds.has(seed.id);
-      const toggleSeed = (isSelected: boolean) => {
+    for (let index = 0; index < data.length; index += 2) {
+      const firstSeedItem = data[index];
+      const isFirstSeedSelected = selectedSeeds.has(firstSeedItem.id);
+      const secondSeedItem = data[index + 1] ?? null;
+      const isSecondSeedSelected = secondSeedItem
+        ? selectedSeeds.has(secondSeedItem.id)
+        : false;
+
+      const toggleFirstSeed = (isSelected: boolean) => {
         setSelectedSeedsData(({ seeds }) => {
           if (isSelected) {
-            seeds.set(seed.id, seed);
+            seeds.set(firstSeedItem.id, firstSeedItem);
           } else {
-            seeds.delete(seed.id);
+            seeds.delete(firstSeedItem.id);
           }
 
           debouncedMutate(seeds);
           return { seeds };
         });
       };
+
+      const toggleSecondSeed = (isSelected: boolean) => {
+        setSelectedSeedsData(({ seeds }) => {
+          if (isSelected) {
+            seeds.set(secondSeedItem.id, secondSeedItem);
+          } else {
+            seeds.delete(secondSeedItem.id);
+          }
+
+          debouncedMutate(seeds);
+          return { seeds };
+        });
+      };
+
       renderedContent.push(
-        <View style={styles.cardWrapper}>
+        <View style={styles.row}>
           <SpecificVibeCard
-            key={seed.id}
-            imageSource={seed.imageUrl}
-            isSelected={isSeedSelected}
-            vibe={seed.name}
-            onChange={toggleSeed}
+            key={firstSeedItem.id}
+            imageSource={firstSeedItem.imageUrl}
+            isSelected={isFirstSeedSelected}
+            vibe={firstSeedItem.name}
+            onChange={toggleFirstSeed}
           />
+
+          {secondSeedItem ? (
+            <SpecificVibeCard
+              key={secondSeedItem.id}
+              imageSource={secondSeedItem.imageUrl}
+              isSelected={isSecondSeedSelected}
+              vibe={secondSeedItem.name}
+              onChange={toggleSecondSeed}
+            />
+          ) : (
+            <View style={styles.emptyWrapper} />
+          )}
         </View>
       );
-    });
+    }
 
     return (
       <View style={styles.wrapper}>
-        <StyledText variant="b1-m">Add more topics</StyledText>
+        <StyledText variant="h4">Other interests</StyledText>
         <View style={styles.cards}>{renderedContent}</View>
       </View>
     );

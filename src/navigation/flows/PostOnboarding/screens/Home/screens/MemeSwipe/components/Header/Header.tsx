@@ -28,6 +28,7 @@ import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
 import { useRealm } from '@realm/react';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { PreferenceTypes } from '@navigation/flows/PostOnboarding/screens/Preferences/types';
 
 const Header = () => {
   const ugcSheetRef = useRef<BottomSheetRef>(null);
@@ -81,7 +82,9 @@ const Header = () => {
   };
 
   const navigateToMemePreferencesScreen = () => {
-    navigation.navigate('MemePreferences', {});
+    navigation.navigate('Preferences', {
+      preference: PreferenceTypes.MEME_PREFERENCE,
+    });
   };
 
   const navigateToAddMemes = (images) => {

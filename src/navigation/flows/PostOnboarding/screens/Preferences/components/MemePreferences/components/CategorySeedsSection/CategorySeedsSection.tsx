@@ -5,9 +5,9 @@ import {
   useRef,
   useState,
 } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
-import { StyledText, Switch } from '@components';
+import { StyledText } from '@components';
 
 import { useMemeSeedsQuery, useUserDetailsMutation } from '@hooks';
 
@@ -66,7 +66,7 @@ const CategorySeedsSection = forwardRef<SeedRef, Props>(
     );
 
     const renderedContent: ReactNode[] = [];
-    data.forEach((seed, index) => {
+    data.forEach((seed) => {
       const isSeedSelected = selectedSeeds.has(seed.id);
       const toggleSeed = (isSelected: boolean) => {
         setSelectedSeedsData(({ seeds }) => {
@@ -82,34 +82,33 @@ const CategorySeedsSection = forwardRef<SeedRef, Props>(
       };
 
       renderedContent.push(
-        <View key={seed.id} style={styles.tile}>
-          <StyledText style={styles.tileLabel} variant="b1-m">
+        <Pressable
+          key={seed.id}
+          style={[styles.title, isSeedSelected && styles.selectedTitle]}
+          onPress={() => toggleSeed(!isSeedSelected)}
+        >
+          <StyledText
+            variant="b1-m"
+            style={[
+              styles.tileLabel,
+              isSeedSelected && styles.selectedTitleLabel,
+            ]}
+          >
             {seed.name}
           </StyledText>
-          <Switch
-            isSelected={isSeedSelected}
-            variant="experimental"
-            onChange={toggleSeed}
-          />
-        </View>
+        </Pressable>
       );
-
-      if (index !== data.length - 1) {
-        renderedContent.push(
-          <View key={`divider-${data.length - 1}`} style={styles.divider} />
-        );
-      }
     });
 
     return (
       <View style={styles.wrapper}>
         <StyledText
           style={{ color: colors.typography.vampireBlack }}
-          variant="b1-m"
+          variant="h4"
         >
-          Select if you like to see memes in below category
+          Safety filters
         </StyledText>
-        {renderedContent}
+        <View style={styles.categorySeedsWrapper}>{renderedContent}</View>
       </View>
     );
   }

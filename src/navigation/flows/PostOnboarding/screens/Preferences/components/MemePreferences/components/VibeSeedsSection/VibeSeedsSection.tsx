@@ -1,4 +1,10 @@
-import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react';
 import { Pressable, View } from 'react-native';
 import Constants from 'expo-constants';
 
@@ -7,23 +13,23 @@ import {
   StyledText,
 } from '@components';
 
-import { useMemeSeedsQuery, useUserDetailsMutation } from '@hooks';
-
-import { debounce } from '@utils';
+import { useMemeSeedsQuery } from '@hooks';
 
 import styles from './styles';
 
 import type { MemeSeed } from '@types';
 import type { Props } from './types';
-import { MemePreferenceRoute, SeedRef } from '../../types';
-import { useRoute } from '@react-navigation/native';
+import { SeedRef } from '../../types';
+import Toast from 'react-native-toast-message';
+import * as Haptics from 'expo-haptics';
+
 const MIN_MEME_VIBE_SELECTIONS: number =
   Constants.expoConfig?.extra?.userMemeVibeMinCount;
 
 const VibeSeedsSection = forwardRef<SeedRef, Props>(
-  ({ setIsPreferenceChanged }, ref) => {
+  ({ setIsPreferenceChanged, vibeSeed }, ref) => {
     const isDataInitializedRef = useRef(false);
-    const route = useRoute<MemePreferenceRoute>();
+
     const { data = [] } = useMemeSeedsQuery({
       select: (data) => data.vibeSeeds,
       onSuccess: (data) => {
@@ -46,26 +52,24 @@ const VibeSeedsSection = forwardRef<SeedRef, Props>(
     }));
     const { seeds: selectedSeeds } = selectedSeedsData;
 
+    useEffect(() => {
+      if (isDataInitializedRef.current && selectedSeeds.size < 1) {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+        Toast.show({
+          type: 'infoIconToast',
+          props: {
+            text: 'Select at least 3 topics to continue',
+          },
+          position: 'bottom',
+        });
+      }
+    }, [selectedSeeds.size]);
+
     useImperativeHandle(ref, () => ({
       getSelectedSeeds: () => {
         return selectedSeeds;
       },
     }));
-
-    const { mutate } = useUserDetailsMutation({
-      onSettled: () => setIsPreferenceChanged(true),
-    });
-    const debouncedMutate = debounce(
-      'vibeSeedsMutation',
-      (seedMap: Map<number, MemeSeed>) => {
-        const seedList: MemeSeed[] = [];
-        seedMap.forEach((seed) => {
-          seedList.push(seed);
-        });
-
-        mutate({ memeSeedItems: seedList });
-      }
-    );
 
     const renderedTiles = data.map((seed) => {
       const toggleSeed = () => {
@@ -75,10 +79,9 @@ const VibeSeedsSection = forwardRef<SeedRef, Props>(
           } else {
             seeds.set(seed.id, seed);
           }
-
-          debouncedMutate(seeds);
           return { seeds };
         });
+        setIsPreferenceChanged(true);
       };
       return (
         <Pressable key={seed.id} onPress={toggleSeed}>
@@ -87,7 +90,7 @@ const VibeSeedsSection = forwardRef<SeedRef, Props>(
             imageUrl={seed.imageUrl}
             isNew={seed.isNew}
             isSelected={selectedSeeds.has(seed.id)}
-            scrolledToSeed={route.params.vibeSeed == seed.serverName}
+            scrolledToSeed={vibeSeed == seed.serverName}
             title={seed.name}
           />
         </Pressable>
@@ -96,9 +99,12 @@ const VibeSeedsSection = forwardRef<SeedRef, Props>(
 
     return (
       <View style={styles.wrapper}>
-        <StyledText>
-          Select {MIN_MEME_VIBE_SELECTIONS} or more categories
-        </StyledText>
+        <View style={styles.titleWrapper}>
+          <StyledText variant="h4">Meme vibe</StyledText>
+          <StyledText style={styles.text} variant="b2-m">
+            Select {MIN_MEME_VIBE_SELECTIONS} or more categories
+          </StyledText>
+        </View>
         {renderedTiles}
       </View>
     );
