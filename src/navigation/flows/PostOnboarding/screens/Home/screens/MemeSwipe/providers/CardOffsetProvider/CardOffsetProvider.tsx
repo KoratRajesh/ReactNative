@@ -4,10 +4,21 @@ import type { ContextData, Props } from './types';
 
 const OffsetContext = createContext<ContextData | null>(null);
 
-const CardOffsetProvider = ({ children, offsetX, offsetY }: Props) => {
+const CardOffsetProvider = ({
+  children,
+  offsetX,
+  offsetY,
+  doubleTapOffsetY,
+  doubleTapOpacity,
+}: Props) => {
   const data: ContextData = useMemo(() => {
-    return { offsetX, offsetY };
-  }, [offsetX, offsetY]);
+    return {
+      offsetX,
+      offsetY,
+      doubleTapOffsetY,
+      doubleTapOpacity,
+    };
+  }, [offsetX, offsetY, doubleTapOffsetY, doubleTapOpacity]);
 
   return (
     <OffsetContext.Provider value={data}>{children}</OffsetContext.Provider>

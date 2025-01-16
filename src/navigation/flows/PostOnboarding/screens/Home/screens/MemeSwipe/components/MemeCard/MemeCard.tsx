@@ -33,6 +33,7 @@ import ReAnimated from 'react-native-reanimated';
 import { Video } from 'expo-av';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 import { AnalyticsManager, EventEnum } from '@managers';
+
 const ANIMATION_CUTOFF = 10;
 
 /**
@@ -53,7 +54,7 @@ const MemeCard = ({
   const isVideo = data.type === 'video';
   const videoRef = useRef<Video>(null);
   const opacityAnimation = useRef(new Animated.Value(0)).current;
-  const { offsetX, offsetY } = useCardOffset();
+  const { offsetX, offsetY, doubleTapOpacity } = useCardOffset();
   const [cardHeight, setCardHeight] = useState(0);
 
   const buttonOverlayStyles = useAnimatedStyle(() => {
@@ -74,6 +75,12 @@ const MemeCard = ({
 
     return {
       opacity,
+    };
+  });
+
+  const bottomOverlayDoubleTapStyles = useAnimatedStyle(() => {
+    return {
+      opacity: 1 - doubleTapOpacity.value,
     };
   });
 
@@ -212,6 +219,7 @@ const MemeCard = ({
       videoRef.current.replayAsync();
     }
   }, []);
+
   return (
     <Pressable
       onLayout={(event) => setCardHeight(event.nativeEvent.layout.height)}
@@ -323,7 +331,9 @@ const MemeCard = ({
         </CardContentOverlay>
       </CardFrame>
       <Show when={isFirst}>
-        <ReAnimated.View style={buttonOverlayStyles}>
+        <ReAnimated.View
+          style={[bottomOverlayDoubleTapStyles, buttonOverlayStyles]}
+        >
           <MemeActionBar
             showButtons={showButtons}
             bookmarkFillColor={
