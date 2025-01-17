@@ -908,27 +908,29 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
               rightButton={
                 otherUserData?.userId === 18868 ||
                 (data?.isInputDisabled ?? false) ? null : (
-                  <TopNavIconButton
-                    size="md"
-                    icon={
-                      <MenuHorizontalIcon
-                        color={colors.primary.yaleBlue}
-                        size={dimensions[4]}
-                      />
-                    }
-                    onPress={() => {
-                      Keyboard.dismiss();
-                      AnalyticsManager.logEvent({
-                        eventType: EventEnum.Chatroom,
-                        eventName: 'More options button',
-                      });
-                      setTimeout(() => {
-                        isDeleted
-                          ? deletedBottomMenuSheetRef.current?.present()
-                          : bottomMenuSheetRef.current?.present();
-                      }, 300);
-                    }}
-                  />
+                  <View style={styles.moreButton}>
+                    <TopNavIconButton
+                      size="md"
+                      icon={
+                        <MenuHorizontalIcon
+                          color={colors.primary.yaleBlue}
+                          size={dimensions[5]}
+                        />
+                      }
+                      onPress={() => {
+                        Keyboard.dismiss();
+                        AnalyticsManager.logEvent({
+                          eventType: EventEnum.Chatroom,
+                          eventName: 'More options button',
+                        });
+                        setTimeout(() => {
+                          isDeleted
+                            ? deletedBottomMenuSheetRef.current?.present()
+                            : bottomMenuSheetRef.current?.present();
+                        }, 300);
+                      }}
+                    />
+                  </View>
                 )
               }
               onBackPress={navigateToPrevScreen}

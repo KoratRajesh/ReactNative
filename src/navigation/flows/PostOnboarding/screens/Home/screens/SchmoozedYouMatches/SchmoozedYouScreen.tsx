@@ -121,7 +121,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
 
   const goToSettingsScreen = useCallback(() => {
     navigation.navigate('Preferences', {
-      preference: PreferenceTypes.MEME_PREFERENCE,
+      preference: PreferenceTypes.MATCH_PREFERENCE,
       scrollToPauseAccount: false,
     });
     AnalyticsManager.logEvent({

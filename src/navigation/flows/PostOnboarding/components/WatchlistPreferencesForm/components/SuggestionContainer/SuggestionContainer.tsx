@@ -141,7 +141,7 @@ const SuggestionContainer = forwardRef<SuggestionRef, Props>(
           </StyledText>
           <TopNavIconButton
             withBackground
-            icon={<ShuffleIcon />}
+            icon={<ShuffleIcon size={dimensions[4.5]} />}
             onPress={shuffleItems}
           />
           <Show when={showTip}>

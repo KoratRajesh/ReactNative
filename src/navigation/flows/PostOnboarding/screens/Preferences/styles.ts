@@ -43,7 +43,7 @@ const styles = StyleSheet.create({
   titleAlign: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: dimensions[3],
+    gap: dimensions[2],
   },
   wrapper: {
     flex: 1,

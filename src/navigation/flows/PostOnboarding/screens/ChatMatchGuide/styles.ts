@@ -6,7 +6,7 @@ const styles = StyleSheet.create({
   header: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: dimensions[4],
+    gap: dimensions[2],
   },
   image: { height: 100, width: 112 },
   imageWrapper: {

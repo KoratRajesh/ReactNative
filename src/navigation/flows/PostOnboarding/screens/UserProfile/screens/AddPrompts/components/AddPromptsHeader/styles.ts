@@ -10,7 +10,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background.white,
     elevation: 4,
     flexDirection: 'row',
-    gap: 12,
+    gap: 8,
     paddingBottom: 16,
     paddingLeft: 20,
     shadowColor: colors.common.black,

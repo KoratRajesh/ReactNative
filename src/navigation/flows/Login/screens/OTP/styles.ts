@@ -7,7 +7,7 @@ const styles = StyleSheet.create({
   header: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: dimensions[3],
+    gap: dimensions[2],
   },
   messageWrapper: { gap: dimensions[1] },
   wrapper: {

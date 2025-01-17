@@ -110,9 +110,7 @@ const PoseVerificationInstructions = ({ navigation }: Props) => {
       <View style={[styles.wrapper, wrapperStyle]}>
         <View style={styles.header}>
           <TopNavIconButton
-            colorScheme="white"
-            icon={<BackWithShaftIcon size={dimensions[4]} />}
-            size="md"
+            icon={<BackWithShaftIcon size={dimensions[5]} />}
             onPress={navigateToPreviousScreen}
           />
           <OutlinedText>Photo Verification</OutlinedText>

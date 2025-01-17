@@ -22,7 +22,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'flex-start',
     flexDirection: 'row',
-    gap: dimensions[3],
+    gap: dimensions[2],
     paddingBottom: dimensions[2],
   },
   instructionImage: {

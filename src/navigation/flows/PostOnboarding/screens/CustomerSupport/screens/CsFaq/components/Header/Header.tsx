@@ -12,7 +12,7 @@ import {
   BottomSheetRef,
   SearchIcon,
   StyledText,
-  TopNavOutlinedButton,
+  TopNavIconButton,
 } from '@components';
 import { colors, dimensions, gradients } from '@foundation';
 
@@ -67,13 +67,8 @@ const Header = () => {
       colors={gradients.extraDarkBlue}
       style={[styles.wrapper, wrapperStyles]}
     >
-      <TopNavOutlinedButton
-        icon={
-          <BackWithShaftIcon
-            color={colors.common.white}
-            size={dimensions[3.5]}
-          />
-        }
+      <TopNavIconButton
+        icon={<BackWithShaftIcon color={colors.common.white} />}
         onPress={navigateToPreviousScreen}
       />
       <View style={styles.innerHeader}>

@@ -138,7 +138,6 @@ const PersonaSelectionScreen = ({ navigation }: Props) => {
       <View style={styles.backBtn}>
         <TopNavIconButton
           icon={<BackWithShaftIcon size={dimensions[5]} />}
-          size="md"
           onPress={navigateBack}
         />
       </View>

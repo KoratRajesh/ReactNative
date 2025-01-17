@@ -196,11 +196,10 @@ const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
         <View style={[styles.wrapper, wrapperStyle]}>
           <View style={styles.headerWrapper}>
             <TopNavIconButton
-              size="md"
               icon={
                 <CrossIcon
                   color={colors.primary.yaleBlue}
-                  size={dimensions[5]}
+                  size={dimensions[6]}
                 />
               }
               onPress={navigateToPreviousScreen}
