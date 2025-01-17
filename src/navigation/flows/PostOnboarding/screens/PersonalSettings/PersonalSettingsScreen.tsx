@@ -182,7 +182,7 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
             />
             <OutlinedText variant="h2-pro">Settings</OutlinedText>
           </View>
-          <ScrollView bounces={false}>
+          <ScrollView bounces={false} showsVerticalScrollIndicator={false}>
             <View style={styles.card}>
               <View style={styles.providerMeta}>
                 <StyledText style={styles.sectionTitle} variant="b1-m">
