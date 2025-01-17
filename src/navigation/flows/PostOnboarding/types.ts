@@ -4,6 +4,7 @@ import type {
   DeleteFlowStackParamList,
   HomeScreenTabParamList,
   InviteYourCrushStackParamList,
+  MpiScreenStackParamList,
   ProfileVerificationScreenStackParamList,
   SharedScreenStackParamList,
   UGCScreenStackParamList,
@@ -73,6 +74,7 @@ const PostOnboardingFlowRoutes = [
   'Delete',
   'InviteYourCrush',
   'NotificationCenter',
+  'MemePersonalityInsights',
 ] as const;
 
 type ShareableItem = {
@@ -192,6 +194,7 @@ type PostOnboardingFlowStackParamList = {
   InviteYourCrush: NavigatorScreenParams<InviteYourCrushStackParamList>;
 
   NotificationCenter: undefined;
+  MemePersonalityInsights: NavigatorScreenParams<MpiScreenStackParamList>;
 };
 
 type ChatroomInterventionData = {

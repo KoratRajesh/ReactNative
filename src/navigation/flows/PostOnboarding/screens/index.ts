@@ -37,6 +37,7 @@ export { default as CameraCaptureScreen } from './CameraCapture';
 export { default as DiscountModalScreen } from './PremiumDiscount';
 export { default as InviteYourCrush } from './InviteYourCrush';
 export { default as NotificationCenter } from './NotificationCenter';
+export { default as MemePersonalityInsights } from './MemePersonalityInsights';
 
 export { default as ReactToMatchScreen } from './ReactToMatch';
 
@@ -57,3 +58,4 @@ export * from './UserProfile';
 export * from './UnderageScreen';
 export * from './InviteYourCrush';
 export * from './CustomerSupport';
+export * from './MemePersonalityInsights';

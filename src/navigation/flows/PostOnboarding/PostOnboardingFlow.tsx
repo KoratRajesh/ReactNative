@@ -41,6 +41,7 @@ import {
   UGCScreen,
   UnderageScreen,
   UserProfileScreen,
+  MemePersonalityInsights,
 } from './screens';
 
 import {
@@ -2446,6 +2447,13 @@ const PostOnboardingFlow = () => {
         <PostOnboardingFlowStack.Screen
           component={NotificationCenter}
           name="NotificationCenter"
+        />
+        <PostOnboardingFlowStack.Screen
+          component={MemePersonalityInsights}
+          name="MemePersonalityInsights"
+          options={{
+            animation: 'slide_from_bottom',
+          }}
         />
       </PostOnboardingFlowStack.Navigator>
 

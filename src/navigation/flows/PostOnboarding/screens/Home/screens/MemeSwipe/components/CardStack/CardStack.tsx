@@ -16,6 +16,7 @@ import SexualWellnessCard from '../SexualWellnessCard';
 import Swipeable from '../Swipeable';
 import TwoXExhaustedCard from '../TwoXExhaustedCard';
 import styles from './styles';
+import PersonalityInsightsIntroCard from '../PersonalityInsightsIntroCard';
 
 const memeExhaustBucketList: string[] = [
   'exhaustion_prompt_for_purchase',
@@ -47,7 +48,7 @@ const CardStack = ({
   for (let index = 0; index < maxRenderedCardsCount; index++) {
     const isFirstCard = index === 0;
     const itemData = list[index];
-    const isSwipeDisabled =
+    let isSwipeDisabled =
       memeExhaustBucketList.includes(itemData.bucket) || index != 0;
     let renderedCard: ReactNode;
     const sharePressHandler = (
@@ -102,6 +103,10 @@ const CardStack = ({
         break;
       case 'sexual_wellness_discovery_card':
         renderedCard = <SexualWellnessCard />;
+        break;
+      case 'personality_insights_card':
+        isSwipeDisabled = true;
+        renderedCard = <PersonalityInsightsIntroCard isFirst={isFirstCard} />;
         break;
       default:
         renderedCard = (
