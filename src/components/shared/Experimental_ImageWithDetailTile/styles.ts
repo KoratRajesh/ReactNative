@@ -2,7 +2,7 @@ import { StyleSheet } from 'react-native';
 
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
-const CARD_RADIUS = borderRadii['sm'];
+const CARD_RADIUS = borderRadii['xs'];
 const SELECTED_CARD_BORDER_WIDTH = borderWidths['normal'];
 
 const styles = StyleSheet.create({
@@ -11,13 +11,13 @@ const styles = StyleSheet.create({
     gap: dimensions[1],
     justifyContent: 'center',
     paddingHorizontal: dimensions[3],
-    paddingVertical: dimensions[5],
+    paddingVertical: dimensions[2],
   },
   image: {
     borderBottomLeftRadius: CARD_RADIUS,
     borderTopLeftRadius: CARD_RADIUS,
     height: '100%',
-    width: dimensions[28],
+    width: dimensions[20],
   },
   imageGradient: {
     bottom: 0,
@@ -46,8 +46,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.common.white,
     borderRadius: CARD_RADIUS,
     flexDirection: 'row',
-    maxHeight: dimensions[28],
-    minHeight: dimensions[23],
+    maxHeight: dimensions[16.5],
+    minHeight: dimensions[16.5],
   },
 });
 

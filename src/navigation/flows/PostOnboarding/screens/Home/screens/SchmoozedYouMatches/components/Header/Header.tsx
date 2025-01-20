@@ -17,7 +17,7 @@ const Header = ({ goToProfileScreen, goToSettingsScreen }: Props) => {
         icon={
           <PreferenceIcon
             color={colors.primary.yaleBlue}
-            size={dimensions[4]}
+            size={dimensions[5]}
           />
         }
         onPress={goToSettingsScreen}

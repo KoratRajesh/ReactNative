@@ -18,7 +18,7 @@
 		9D377E78323A474DB96F54B6 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = B19779AF61B34934B028C7CF /* GoogleService-Info.plist */; };
 		AF73F0AD20A05013A3230FF8 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 684259135F2C2F7305CA566E /* PrivacyInfo.xcprivacy */; };
 		B18059E884C0ABDD17F3DC3D /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAC715A2D49A985799AEE119 /* ExpoModulesProvider.swift */; };
-		B945CD4CE31E6A3FB342127A /* BuildFile in Frameworks */ = {isa = PBXBuildFile; };
+		B945CD4CE31E6A3FB342127A /* (null) in Frameworks */ = {isa = PBXBuildFile; };
 		BB2F792D24A3F905000567C9 /* Expo.plist in Resources */ = {isa = PBXBuildFile; fileRef = BB2F792C24A3F905000567C9 /* Expo.plist */; };
 /* End PBXBuildFile section */
 
@@ -49,7 +49,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				B945CD4CE31E6A3FB342127A /* BuildFile in Frameworks */,
+				B945CD4CE31E6A3FB342127A /* (null) in Frameworks */,
 				8FD5AB512AEB27A9271FDEBC /* Pods_Schmooze.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -478,7 +478,6 @@
 				CURRENT_PROJECT_VERSION = 10;
 				DEVELOPMENT_TEAM = 2LT7Q9Y27K;
 				ENABLE_BITCODE = NO;
-				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = arm64;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"$(inherited)",
 					"FB_SONARKIT_ENABLED=1",

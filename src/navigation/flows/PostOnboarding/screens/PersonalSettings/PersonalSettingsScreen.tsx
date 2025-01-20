@@ -176,13 +176,13 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
         <View style={[styles.wrapper, wrapperStyle]}>
           <View style={styles.headerRow}>
             <TopNavIconButton
-              icon={<BackWithShaftIcon size={dimensions[4]} />}
+              icon={<BackWithShaftIcon size={dimensions[5]} />}
               size="md"
               onPress={navigateToPreviousScreen}
             />
             <OutlinedText variant="h2-pro">Settings</OutlinedText>
           </View>
-          <ScrollView bounces={false}>
+          <ScrollView bounces={false} showsVerticalScrollIndicator={false}>
             <View style={styles.card}>
               <View style={styles.providerMeta}>
                 <StyledText style={styles.sectionTitle} variant="b1-m">

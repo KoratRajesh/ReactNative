@@ -39,6 +39,7 @@ import styles from './sstyles';
 import { useCalculateSyGrid, useSchmoozedYouTabVisit } from './hooks';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
+import { PreferenceTypes } from '../../../Preferences/types';
 
 const MATCHES_PER_PAGE = 12;
 const NUM_COLS = 2;
@@ -119,7 +120,10 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   }, [navigation]);
 
   const goToSettingsScreen = useCallback(() => {
-    navigation.navigate('Settings', { scrollToPauseAccount: false });
+    navigation.navigate('Preferences', {
+      preference: PreferenceTypes.MATCH_PREFERENCE,
+      scrollToPauseAccount: false,
+    });
     AnalyticsManager.logEvent({
       eventType: EventEnum.SchmoozedYouScreen,
       eventName: 'Preferences screen',

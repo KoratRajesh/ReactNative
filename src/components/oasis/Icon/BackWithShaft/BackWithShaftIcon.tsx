@@ -1,5 +1,5 @@
 import { ColorValue, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { ClipPath, Defs, G, Path, Rect } from 'react-native-svg';
 import Animated, { useAnimatedProps } from 'react-native-reanimated';
 
 import Show from '../../Show';
@@ -85,13 +85,14 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
  */
 const BackWithShaftIcon = ({
   color = colors.primary.yaleBlue,
-  size = dimensions[4],
+  size = dimensions[5],
+  strokeWidth,
 }: Props) => {
   return (
     <View style={{ aspectRatio: 1 / 1, width: size }}>
-      <Svg fill="none" height="100%" viewBox="0 0 16 16" width="100%">
+      <Svg fill="none" height="100%" viewBox="0 0 20 20" width="100%">
         <Show fallback={<AnimatedIconPath />} when={!!color}>
-          <IconPath color={color} />
+          <IconPath color={color} strokeWidth={strokeWidth} />
         </Show>
       </Svg>
     </View>
@@ -100,17 +101,35 @@ const BackWithShaftIcon = ({
 
 const IconPath = ({
   color = colors.typography.vampireBlack,
+  strokeWidth = 2,
 }: {
   color?: ColorValue;
+  strokeWidth?: number;
 }) => {
   return (
-    <Path
-      d="M6.222 3.778c-1.627 1.25-2.44 2.046-3.703 3.704 1.266 1.627 2.09 2.423 3.703 3.703M3.482 7.481h10"
-      stroke={color}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={1.6}
-    />
+    <>
+      <G clipPath="url(#clip0_3040_13787)">
+        <Path
+          d="M9.375 3.12494C5.40269 6.56248 5.40269 6.56248 1.73602 10C5.40269 13.4376 5.40269 13.4376 9.375 16.8751"
+          stroke={color}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={strokeWidth}
+        />
+        <Path
+          d="M3.25031 9.97186L18.2505 9.97186"
+          stroke={color}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={strokeWidth}
+        />
+      </G>
+      <Defs>
+        <ClipPath id="clip0_3040_13787">
+          <Rect fill="white" height={20} width={20} />
+        </ClipPath>
+      </Defs>
+    </>
   );
 };
 

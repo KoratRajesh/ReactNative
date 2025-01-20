@@ -3,6 +3,7 @@ import { ReactNode } from 'react';
 export interface GradientOverlayProps {
   children: ReactNode;
   colors: string[];
-  end: number;
-  start: number;
+  end?: number;
+  locations?: number[];
+  start?: number;
 }

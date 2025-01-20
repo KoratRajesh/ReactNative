@@ -139,7 +139,11 @@ const SuggestionContainer = forwardRef<SuggestionRef, Props>(
           <StyledText style={styles.suggestionHeader}>
             💡 Popular on Schmooze
           </StyledText>
-          <TopNavIconButton icon={<ShuffleIcon />} onPress={shuffleItems} />
+          <TopNavIconButton
+            withBackground
+            icon={<ShuffleIcon size={dimensions[4.5]} />}
+            onPress={shuffleItems}
+          />
           <Show when={showTip}>
             <MoreOptionsTip />
           </Show>

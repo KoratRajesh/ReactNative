@@ -49,7 +49,7 @@ const EditWatchlistPreferencesScreen = ({ navigation }) => {
         <View style={styles.headerWrapper}>
           <View style={styles.titleWrapper}>
             <TopNavIconButton
-              icon={<BackWithShaftIcon size={dimensions[4.5]} />}
+              icon={<BackWithShaftIcon size={dimensions[5]} />}
               size="md"
               onPress={navigateToPreviousScreen}
             />

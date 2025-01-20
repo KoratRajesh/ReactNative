@@ -1,4 +1,4 @@
-import { colors, dimensions, gridSystem } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 import { StyleSheet } from 'react-native';
 
@@ -18,9 +18,12 @@ const styles = StyleSheet.create({
     marginTop: dimensions[2],
     width: dimensions[15],
   },
-  headerWrapper: { paddingHorizontal: gridSystem.screenGrid.horizontalPadding },
+  headerWrapper: { paddingLeft: dimensions[5], paddingRight: dimensions[3] },
   keyboardFrame: {
     gap: dimensions[0],
+  },
+  moreButton: {
+    transform: [{ rotate: '-90deg' }],
   },
   wrapper: {
     flex: 1,

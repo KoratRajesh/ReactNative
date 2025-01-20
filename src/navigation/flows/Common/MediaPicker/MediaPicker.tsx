@@ -239,8 +239,8 @@ const MediaPicker = () => {
                   size="md"
                   icon={
                     <CrossIcon
-                      color={colors.primary.yaleBlue}
-                      size={dimensions[4]}
+                      color={colors.common.white}
+                      size={dimensions[6]}
                     />
                   }
                   onPress={() => {

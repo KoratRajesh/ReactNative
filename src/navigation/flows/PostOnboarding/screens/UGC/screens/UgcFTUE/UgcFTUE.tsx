@@ -74,7 +74,7 @@ const UgcFTUE = ({ navigation }: Props) => {
       <View style={{ flex: 1, paddingTop: Math.max(top, 48) }}>
         <View style={styles.header}>
           <TopNavIconButton
-            icon={<CrossIcon size={dimensions[4.5]} />}
+            icon={<CrossIcon size={dimensions[5]} />}
             onPress={navigateToPreviousScreen}
           />
           <OutlinedText>{`Upload Guide`}</OutlinedText>

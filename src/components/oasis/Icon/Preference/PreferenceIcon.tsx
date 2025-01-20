@@ -85,7 +85,7 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
  */
 const PreferenceIcon = ({ color, size = dimensions[4] }: Props) => {
   return (
-    <View style={{ aspectRatio: 16 / 17, width: size }}>
+    <View style={{ aspectRatio: 16 / 17, width: size, height: size }}>
       <Svg fill="none" height="100%" viewBox="0 0 16 17" width="100%">
         <Show fallback={<AnimatedIconPath />} when={!!color}>
           <IconPath color={color} />
@@ -105,7 +105,7 @@ const IconPath = ({
       d="M3.333 13.083H1m2.333 0a2.333 2.333 0 0 0 4.667 0m-4.667 0a2.333 2.333 0 1 1 4.667 0m7 0H8m0-9.166H1m7 0a2.333 2.333 0 1 0 4.667 0M8 3.917a2.333 2.333 0 1 1 4.667 0m2.333 0h-2.333"
       stroke={color}
       strokeLinecap="round"
-      strokeWidth={2}
+      strokeWidth={1.6}
     />
   );
 };

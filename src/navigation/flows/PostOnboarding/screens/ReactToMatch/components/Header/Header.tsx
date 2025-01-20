@@ -11,7 +11,7 @@ const Header = ({ onBackPress }: Props) => {
   return (
     <View style={styles.wrapper}>
       <TopNavIconButton
-        icon={<BackWithShaftIcon size={dimensions[4]} />}
+        icon={<BackWithShaftIcon size={dimensions[5]} />}
         size="md"
         onPress={onBackPress}
       />

@@ -17,6 +17,7 @@ import { NavigationProp } from '../../types';
 
 import EditMemeVibeSheet from '../EditMemeVibeSheet';
 import { useNavigation } from '@react-navigation/native';
+import { PreferenceTypes } from '@navigation/flows/PostOnboarding/screens/Preferences/types';
 
 const RiskyReasons = [
   'Hurts my sentiments',
@@ -136,7 +137,8 @@ const ReportPostBottomSheet = ({
             closeSheet();
             // dangerSheetRef.current?.dismiss()
             setTimeout(() => {
-              navigation.navigate('MemePreferences', {
+              navigation.navigate('Preferences', {
+                preference: PreferenceTypes.MEME_PREFERENCE,
                 vibeSeed: reportableTag,
                 removedSeed: () => {
                   dangerSheetRef.current?.dismiss();
