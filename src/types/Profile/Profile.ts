@@ -103,6 +103,7 @@ interface UserProfile extends BaseProfile {
   watchlist?: WatchlistItem[];
   hasEnabledReadReceipts: boolean;
   communityHandleName?: string;
+  obfuscatedReferrerId?: string;
 }
 
 export type { MatchProfile, UserProfile };

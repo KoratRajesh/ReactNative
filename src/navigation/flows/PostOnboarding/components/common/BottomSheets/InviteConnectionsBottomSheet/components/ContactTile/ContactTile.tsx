@@ -1,16 +1,11 @@
-import { BaseButton, StyledText } from '@components';
-import { colors, GTMaruFont } from '@foundation';
-import { useInviteContactMutation, useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager, AppsFlyerCampaignEnum, EventEnum } from '@managers';
-import { Logger } from '@utils';
-import Constants from 'expo-constants';
+import { BaseButton, StyledText } from '@components';
+import { Dimensions, Linking, View } from 'react-native';
+import { GTMaruFont, colors } from '@foundation';
+import { useInviteContactMutation, useUserDetailsQuery } from '@hooks';
+
 import { useMemo } from 'react';
 
-import { Dimensions, Linking, View } from 'react-native';
-import appsFlyer from 'react-native-appsflyer';
-
-const appsFlyerOptions: Record<string, string> =
-  Constants.expoConfig?.extra?.appsFlyerOptions;
 const tileColors = ['#92CCF3', colors.semantics.cinnamonRed];
 
 const ContactTile = (data: {
@@ -26,8 +21,8 @@ const ContactTile = (data: {
   //   select: (dataa) => dataa.shareMessage,
   // });
 
-  const { data: userId } = useUserDetailsQuery({
-    select: (profile) => profile.userId,
+  const { data: obfuscatedReferrerId } = useUserDetailsQuery({
+    select: (profile) => profile?.obfuscatedReferrerId,
   });
 
   const {
@@ -61,26 +56,37 @@ const ContactTile = (data: {
       isRemind: hasInvited,
     });
 
-    appsFlyer.generateInviteLink(
-      {
-        brandDomain: appsFlyerOptions.brandDomain,
-        channel: '',
-        campaign: AppsFlyerCampaignEnum.ContactConnectionsInvite,
-        customerID: data ? userId?.toString() : '0000',
-      },
-      async (link: string) => {
-        Linking.openURL(
-          `whatsapp://send?phone=${mobileNumber}&text=` +
-            encodeURIComponent(isResend ? remindText ?? '' : inviteText ?? '') +
-            link
-        );
-      },
-      async () => {
-        Logger.error({
-          error: new Error('Failed to share invite link'),
-        });
-      }
+    const inviteLink = AnalyticsManager.generateAdjustInviteLink(
+      `rid_${obfuscatedReferrerId}`,
+      AppsFlyerCampaignEnum.ContactConnectionsInvite
     );
+    if (inviteLink) {
+      Linking.openURL(
+        `whatsapp://send?phone=${mobileNumber}&text=` +
+          encodeURIComponent(isResend ? remindText ?? '' : inviteText ?? '') +
+          inviteLink
+      );
+    }
+    // appsFlyer.generateInviteLink(
+    //   {
+    //     brandDomain: appsFlyerOptions.brandDomain,
+    //     channel: '',
+    //     campaign: AppsFlyerCampaignEnum.ContactConnectionsInvite,
+    //     customerID: data ? userId?.toString() : '0000',
+    //   },
+    //   async (link: string) => {
+    //     Linking.openURL(
+    //       `whatsapp://send?phone=${mobileNumber}&text=` +
+    //         encodeURIComponent(isResend ? remindText ?? '' : inviteText ?? '') +
+    //         link
+    //     );
+    //   },
+    //   async () => {
+    //     Logger.error({
+    //       error: new Error('Failed to share invite link'),
+    //     });
+    //   }
+    // );
   };
 
   return (

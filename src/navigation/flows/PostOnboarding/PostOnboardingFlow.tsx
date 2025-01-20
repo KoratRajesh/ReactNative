@@ -812,11 +812,11 @@ const PostOnboardingFlow = () => {
       RNUxcam.default.setUserIdentity((user?.userId ?? 0).toString());
 
       AnalyticsManager.registerUserProperties({ user_id: user?.userId ?? 0 });
-      AnalyticsManager.setInviteLink(user?.userId ?? 0);
+      AnalyticsManager.setInviteLink(user?.obfuscatedReferrerId ?? '');
 
       devcycleClient.identifyUser({ user_id: (user?.userId ?? 0).toString() });
     }
-  }, [devcycleClient, user?.firstName, user?.userId]);
+  }, [devcycleClient, user?.obfuscatedReferrerId, user?.userId]);
 
   useEffect(() => {
     checkInstalledApps();

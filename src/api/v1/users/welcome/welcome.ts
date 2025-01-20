@@ -23,7 +23,7 @@ const getCountryCode = async ({
   const deviceId = DeviceInfo.getDeviceId();
   const brand = DeviceInfo.getBrand();
   const rawPayload: GetCountryCodeRawPayload = {
-    device_key: deviceKey,
+    device_id: deviceKey,
 
     phone_number: phoneNumber,
     platform: platformName,

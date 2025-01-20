@@ -159,6 +159,7 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     showRatingCard: data.show_rating_card,
     hasEnabledReadReceipts: data.has_enabled_read_receipts,
     communityHandleName: data.community_handle_name,
+    obfuscatedReferrerId: data.obfuscated_refferrer_id,
   };
 };
 
