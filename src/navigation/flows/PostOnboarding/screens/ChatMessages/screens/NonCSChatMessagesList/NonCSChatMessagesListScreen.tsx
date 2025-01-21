@@ -79,6 +79,7 @@ import styles from './styles';
 import { useBothUserDetails } from './hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PreferenceTypes } from '../../../Preferences/types';
+import { StackActions } from '@react-navigation/native';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
 
@@ -891,7 +892,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
 
   useEffect(() => {
     const listener = BackHandler.addEventListener('hardwareBackPress', () => {
-      navigation.navigate('Home', { screen: 'SchmoozedYou' });
+      navigation.dispatch(StackActions.pop(2));
       return true;
     });
     return () => listener.remove();

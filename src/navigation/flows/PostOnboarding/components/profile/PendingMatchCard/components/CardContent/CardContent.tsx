@@ -50,6 +50,7 @@ const CardContent = ({
   superVibeMatch,
   variant,
   profileNudgePrompted = false,
+  onPressMatchRec,
 }: Props) => {
   const {
     matchDetails,
@@ -141,6 +142,7 @@ const CardContent = ({
             showUGCBadge={
               otherUserProfile.ugcUserData.type === 'UGC_FEATURED_CREATOR'
             }
+            onPressMatchRec={onPressMatchRec}
           >
             <BasicUserDetails
               age={getAge(new Date(otherUserProfile.dob)) ?? 0}

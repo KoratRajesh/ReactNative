@@ -1,4 +1,4 @@
-import { useCallback, useContext, useMemo, useRef, useState } from 'react';
+import { useCallback, useContext, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
@@ -7,17 +7,11 @@ import Animated, {
 } from 'react-native-reanimated';
 import FastImage from 'react-native-fast-image';
 
-import {
-  BottomSheet,
-  BottomSheetRef,
-  Divider,
-  Show,
-  StyledText,
-} from '@components';
+import { Divider, Show, StyledText } from '@components';
 
 import { ScrollHandlerProviderSetterContext } from '@navigation/flows/PostOnboarding/providers/ScrollHandlerProvider/ScrollHandlerProvider';
 import { ComplimentCard } from '../PendingMatchCard/components';
-
+import AnimatedLottieView from 'lottie-react-native';
 import styles from './styles';
 import { Props } from './types';
 import { useHeaderAnimation, useIconAnimation } from './hooks';
@@ -27,7 +21,6 @@ import { AnalyticsManager, EventEnum } from '@managers';
 
 const duration = 500;
 const horizontalMargin = 16;
-
 const charPerLine = 32;
 
 const AnimatedPicTileHeader = ({
@@ -40,10 +33,13 @@ const AnimatedPicTileHeader = ({
   const isComplimented = useMemo(() => !!compliment, [compliment]);
   const estimatedHeight = useMemo(() => {
     if (!isComplimented || !compliment?.message) return 0;
+    const charCount = compliment.message.length;
+    const minHeight = compliment.section === 'WATCHLIST' ? 100 : 72;
 
-    const lines = Math.ceil(compliment.message.length / charPerLine);
-    return Math.min(160, 120 + (lines - 1) * 15);
-  }, [compliment?.message, isComplimented]);
+    const lines = Math.ceil(charCount / charPerLine);
+    return Math.max(minHeight, 28 + lines * 20);
+    // return 160;
+  }, [compliment?.message, compliment?.section, isComplimented]);
 
   const topSectionHeight = useSharedValue(0);
   const topSectionBottomMargin = useSharedValue(0);
@@ -54,8 +50,6 @@ const AnimatedPicTileHeader = ({
 
   const [isDividerVisible, setIsDividerVisible] = useState(false);
 
-  const bottomSheetRef = useRef<BottomSheetRef>(null);
-
   const setOnScrollDragFn = useContext(ScrollHandlerProviderSetterContext);
 
   const rootElementData = useMemo(() => {
@@ -63,16 +57,19 @@ const AnimatedPicTileHeader = ({
       return {
         icon: require('@images/match-recommendation-screen/SuperlikeBlue.webp'),
         text: `${name} supervibed you!`,
+        isLottie: false,
       };
     } else if (compliment) {
       return {
         icon: require('@images/match-recommendation-screen/blueThunder.webp'),
         text: `${name} complimented you!`,
+        isLottie: false,
       };
     } else {
       return {
-        icon: require('@images/common/schmooze.webp'),
+        icon: require('@assets/lottie/match-recommendation/sy-nudge.json'),
         text: `${name} schmoozed you!`,
+        isLottie: true,
       };
     }
   }, [compliment, isSuperliked, name]);
@@ -132,10 +129,6 @@ const AnimatedPicTileHeader = ({
     }
     if (isComplimented) {
       toggleHeader();
-    } else {
-      if (bottomSheetRef.current) {
-        bottomSheetRef.current.present();
-      }
     }
   }, [isComplimented, onPressHeader, toggleHeader]);
 
@@ -182,86 +175,79 @@ const AnimatedPicTileHeader = ({
   });
 
   return (
-    <>
-      <View>
-        <Pressable
-          style={[
-            styles.actionWrapper,
-            borderStyle,
-            { borderBottomWidth: isDividerVisible ? 0 : 1.2 },
-          ]}
-          onPress={onPress}
-        >
-          <Animated.View style={[styles.innerActionRow, iconScaleStyle]}>
-            <StyledText
-              variant="b2-b"
-              style={{
-                color:
-                  variant === 'green'
-                    ? colors.greenShades.gShadesGreen_3
-                    : colors.primary.yaleBlue,
-              }}
-            >
-              {rootElementData.text}
-            </StyledText>
+    <View>
+      <Pressable
+        style={[
+          styles.actionWrapper,
+          borderStyle,
+          { borderBottomWidth: isDividerVisible ? 0 : 1.2 },
+        ]}
+        onPress={onPress}
+      >
+        <Animated.View style={[styles.innerActionRow, iconScaleStyle]}>
+          <StyledText
+            variant="b2-b"
+            style={{
+              color:
+                variant === 'green'
+                  ? colors.greenShades.gShadesGreen_3
+                  : colors.primary.yaleBlue,
+            }}
+          >
+            {rootElementData.text}
+          </StyledText>
+          <Show
+            when={!rootElementData.isLottie}
+            fallback={
+              <AnimatedLottieView
+                autoPlay
+                loop
+                source={rootElementData.icon}
+                speed={0.65}
+                style={styles.actionIcon}
+              />
+            }
+          >
             <FastImage
               resizeMode="contain"
               source={rootElementData.icon}
               style={styles.actionIcon}
             />
+          </Show>
+        </Animated.View>
+      </Pressable>
+      <Show when={isComplimented}>
+        <>
+          <Show when={isDividerVisible}>
+            <Divider
+              color={
+                variant === 'green'
+                  ? colors.greenShades.greenDull2
+                  : colors.divider.dividerWhiteDiv
+              }
+            />
+          </Show>
+          <Animated.View
+            style={[styles.complimentView, borderStyle, animatedStyle]}
+          >
+            <ComplimentCard
+              compliment={compliment!}
+              contentOpacity={contentOpacity}
+            />
           </Animated.View>
-        </Pressable>
-        <Show when={isComplimented}>
-          <>
-            <Show when={isDividerVisible}>
-              <Divider
-                color={
-                  variant === 'green'
-                    ? colors.greenShades.greenDull2
-                    : colors.divider.dividerWhiteDiv
-                }
-              />
-            </Show>
-            <Animated.View
-              style={[styles.complimentView, borderStyle, animatedStyle]}
-            >
-              <ComplimentCard
-                compliment={compliment!}
-                contentOpacity={contentOpacity}
-              />
-            </Animated.View>
-            <Show when={isDividerVisible}>
-              <FastImage
-                style={styles.heartDivider}
-                source={
-                  variant === 'blue'
-                    ? require('@images/match-recommendation-screen/heart-divider-blue.webp')
-                    : require('@images/match-recommendation-screen/heart-divider-green.webp')
-                }
-              />
-            </Show>
-          </>
-        </Show>
-      </View>
-      <BottomSheet ref={bottomSheetRef}>
-        <View style={styles.bottomSheetContent}>
-          <FastImage
-            style={styles.schmoozedYouBadge}
-            source={
-              isSuperliked
-                ? require('@images/match-recommendation-screen/GreenSupervibe.webp')
-                : require('@images/match-recommendation-screen/schmoozeBadge.webp')
-            }
-          />
-          <View style={styles.bottomSheetTextWrapper}>
-            <StyledText style={styles.bottomSheetDescription} variant="b1-m">
-              {name} {isSuperliked ? 'Supervibed' : `Schmozed`} you. Schmooze
-              them back to connect instantly.
-            </StyledText>
-          </View>
-        </View>
-      </BottomSheet>
-    </>
+          <Show when={isDividerVisible}>
+            <FastImage
+              style={styles.heartDivider}
+              source={
+                variant === 'blue'
+                  ? require('@images/match-recommendation-screen/heart-divider-blue.webp')
+                  : require('@images/match-recommendation-screen/heart-divider-green.webp')
+              }
+            />
+          </Show>
+        </>
+      </Show>
+    </View>
   );
 };
 
