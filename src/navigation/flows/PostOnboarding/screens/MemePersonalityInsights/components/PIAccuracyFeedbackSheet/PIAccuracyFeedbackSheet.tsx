@@ -1,15 +1,17 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
-import { BaseButton, StyledText, TextField } from '@components';
+import { BaseButton, StyledText } from '@components';
 import styles from './styles';
 import type { Props } from './types';
+import TextArea from '../TextArea';
+
+const FEEDBACK_MAX_LENGTH: number = 60;
+// Constants.expoConfig?.extra?.userPromptAnswerMaxLength;
 
 const PIAccuracyFeedbackSheet = ({ onSubmit, isLoading }: Props) => {
   const [feedback, setFeedback] = useState<string>('');
-  const saveCollegeAndCloseSheet = () => {
-    onSubmit(feedback);
-  };
+  const isFeedbackBelowTen = feedback.trim().length < 10;
 
   const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
   const focusHandler = () => {
@@ -19,19 +21,27 @@ const PIAccuracyFeedbackSheet = ({ onSubmit, isLoading }: Props) => {
     shouldHandleKeyboardEvents.value = false;
   };
 
+  const saveFeedbackAndCloseSheet = () => {
+    onSubmit(feedback);
+  };
+
   return (
     <View style={styles.bottomSheet}>
       <View style={styles.bottomSheetContent}>
-        <StyledText variant="h3">Your feedback matters</StyledText>
-        <StyledText variant="b2-m">
-          It seems the insights aren’t very accurate. Let us know how we can
-          improve.
-        </StyledText>
+        <View style={styles.headerWrap}>
+          <StyledText variant="h3">Your feedback matters</StyledText>
+          <StyledText style={styles.infoText} variant="b2-m">
+            It seems the insights aren’t very accurate. Let us know how we can
+            improve.
+          </StyledText>
+        </View>
         <View style={styles.bottomSheetBodyWrapper}>
-          <TextField
+          <TextArea
             autoFocus
+            multiline
             blurOnSubmit={false}
-            maxLength={60}
+            maxLength={FEEDBACK_MAX_LENGTH}
+            numberOfLines={3}
             placeholder={'Write your feedback..'}
             onBlur={blurHandler}
             onChangeText={setFeedback}
@@ -41,11 +51,10 @@ const PIAccuracyFeedbackSheet = ({ onSubmit, isLoading }: Props) => {
       </View>
       <View style={styles.bottomSheetFooter}>
         <BaseButton
-          isDisabled={isLoading}
+          isDisabled={isLoading || isFeedbackBelowTen}
           isLoading={isLoading}
           label="Submit"
-          size="sm"
-          onPress={saveCollegeAndCloseSheet}
+          onPress={saveFeedbackAndCloseSheet}
         />
       </View>
     </View>

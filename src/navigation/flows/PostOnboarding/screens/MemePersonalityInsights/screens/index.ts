@@ -1,2 +1,2 @@
 export { default as PersonalityFTU } from './PersonalityFTU';
-export { default as PersonalityInsightsHomeScreen } from './PersonalityInsightsHomeScreen';
+export { default as PersonalityInsightsHome } from './PersonalityInsightsHome';

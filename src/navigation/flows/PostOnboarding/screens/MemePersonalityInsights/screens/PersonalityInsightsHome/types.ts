@@ -4,9 +4,6 @@ import { MpiScreenStackParamList } from '../../types';
 import { CompositeScreenProps } from '@react-navigation/native';
 
 export type Props = CompositeScreenProps<
-  NativeStackScreenProps<
-    MpiScreenStackParamList,
-    'PersonalityInsightsHomeScreen'
-  >,
+  NativeStackScreenProps<MpiScreenStackParamList, 'PersonalityInsightsHome'>,
   NativeStackScreenProps<PostOnboardingFlowStackParamList>
 >;

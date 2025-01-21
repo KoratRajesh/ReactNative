@@ -1,4 +1,4 @@
 export type MpiScreenStackParamList = {
   PersonalityFTU: undefined;
-  PersonalityInsightsHomeScreen: undefined;
+  PersonalityInsightsHome: undefined;
 };

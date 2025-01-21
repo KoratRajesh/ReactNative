@@ -43,7 +43,7 @@ const PersonalityFTU = ({ navigation }: Props) => {
           [translateContent, translateInfo, translateFooter],
           0,
           500
-        ), // Animate content, info, and footer
+        ),
         ...runAnimation([opacityInfo, opacityFooter], 1, 500),
       ]).start();
     }, 2000);
@@ -61,7 +61,7 @@ const PersonalityFTU = ({ navigation }: Props) => {
   const onTapRevealInsight = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     navigation.navigate('MemePersonalityInsights', {
-      screen: 'PersonalityInsightsHomeScreen',
+      screen: 'PersonalityInsightsHome',
     });
   };
 

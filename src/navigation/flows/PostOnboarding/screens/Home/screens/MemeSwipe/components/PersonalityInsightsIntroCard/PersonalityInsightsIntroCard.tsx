@@ -13,7 +13,7 @@ const PersonalityInsightsIntroCard = ({ isFirst }: Props) => {
   const onAnimationFinish = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     navigation.navigate('MemePersonalityInsights', {
-      screen: 'MemePIFirstIntroScreen',
+      screen: 'PersonalityFTU',
     });
   };
 

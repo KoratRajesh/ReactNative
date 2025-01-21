@@ -1,7 +1,7 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import navigatorOptions from '../../../navigatorOptions';
 import { MpiScreenStackParamList } from './types';
-import { PersonalityFTU, PersonalityInsightsHomeScreen } from './screens';
+import { PersonalityFTU, PersonalityInsightsHome } from './screens';
 
 const MemePersonalityInsightsStack =
   createNativeStackNavigator<MpiScreenStackParamList>();
@@ -21,8 +21,8 @@ const MemePersonalityInsightsFlow = () => {
         }}
       />
       <MemePersonalityInsightsStack.Screen
-        component={PersonalityInsightsHomeScreen}
-        name="PersonalityInsightsHomeScreen"
+        component={PersonalityInsightsHome}
+        name="PersonalityInsightsHome"
       />
     </MemePersonalityInsightsStack.Navigator>
   );

@@ -1,24 +1,28 @@
 import { StyleSheet } from 'react-native';
 
-import { dimensions, gridSystem } from '@foundation';
+import { colors, dimensions, gridSystem } from '@foundation';
 
 const styles = StyleSheet.create({
   bottomSheet: {
     gap: dimensions[6],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
-    paddingTop: dimensions[2.5],
   },
   bottomSheetBodyWrapper: {
     position: 'relative',
     width: '100%',
   },
   bottomSheetContent: {
-    alignItems: 'center',
-    gap: dimensions[4],
+    gap: dimensions[6],
     width: '100%',
   },
   bottomSheetFooter: {
     width: '100%',
+  },
+  headerWrap: {
+    gap: dimensions[2],
+  },
+  infoText: {
+    color: colors.typography.onyx,
   },
 });
 
