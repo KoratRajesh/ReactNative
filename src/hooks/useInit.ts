@@ -21,15 +21,12 @@ import { getDeviceKey, QueryKeyGenerator } from '@utils';
 import { useQueryClient } from '@providers';
 import { getInitData } from '@api';
 import {
-  useAdjustInstallAttributionMutation,
-  useAdjustAppOpenAttributionMutation,
   useWelcomeApiQuery,
   useAppsflyerAppOpenAttributionMutation,
   useAppsflyerInstallAttributionMutation,
 } from './metaData';
 
 import { type InterventionQueryData } from './useInterventionData';
-import { Adjust } from 'react-native-adjust';
 
 const APPSFLYER_KEYS: Record<string, string> =
   Constants.expoConfig?.extra?.appsflyerKeys;
@@ -52,14 +49,13 @@ const useInit = () => {
   const authToken = useAuth((auth) => auth.token);
 
   const sentAttributionData = useRef(false);
-  const sentAdjustInstallData = useRef(false);
 
-  const { mutate: adjustInstallMutate } = useAdjustInstallAttributionMutation(
-    {}
-  );
-  const { mutate: adjustAppOpenMutate } = useAdjustAppOpenAttributionMutation(
-    {}
-  );
+  // const { mutate: adjustInstallMutate } = useAdjustInstallAttributionMutation(
+  //   {}
+  // );
+  // const { mutate: adjustAppOpenMutate } = useAdjustAppOpenAttributionMutation(
+  //   {}
+  // );
   const { mutate: appsflyerAppOpenMutate } =
     useAppsflyerAppOpenAttributionMutation({});
   const { mutate: appsflyerInstallMutate } =
@@ -67,46 +63,43 @@ const useInit = () => {
 
   AnalyticsManager.initialize();
   useWelcomeApiQuery();
-  Adjust.getAttribution((a) => {
-    Adjust.getAdid((id) => {
-      if (sentAdjustInstallData.current) return;
-      sentAdjustInstallData.current = true;
-      adjustInstallMutate({
-        trackingData: a,
-        adjustId: id,
-        phoneNumber: '',
-      });
-    });
-    console.log('attribution', a);
-  });
-  const handleDeepLink = useCallback(
-    (deeplink: { url: string }) => {
-      console.log('url', deeplink.url);
-      if (deeplink.url.includes('adj')) {
-        const params = new URLSearchParams(deeplink.url.split('?')[1]);
-        console.log('params', params);
-        const campaign = params.get('adj_campaign');
-        const adgroup = params.get('adj_adgroup');
-        const label = params.get('adj_label');
-        const creative = params.get('adj_creative');
-        Adjust.getAdid(async (id) => {
-          adjustAppOpenMutate({
-            trackingData: {
-              campaign,
-              adgroup,
-              clickLabel: label,
-              creative: creative ?? '',
-            },
-            adjustId: id,
-            phoneNumber: '',
-            deviceKey: (await getDeviceKey()).deviceKey,
-            platformName: Platform.OS,
-          });
-        });
-      }
-    },
-    [adjustAppOpenMutate]
-  );
+  // Adjust.getAttribution((a) => {
+  //   Adjust.getAdid((id) => {
+  //     if (sentAdjustInstallData.current) return;
+  //     sentAdjustInstallData.current = true;
+  //     // adjustInstallMutate({
+  //     //   trackingData: a,
+  //     //   adjustId: id,
+  //     //   phoneNumber: '',
+  //     // });
+  //   });
+  //   console.log('attribution', a);
+  // });
+  const handleDeepLink = useCallback((deeplink: { url: string }) => {
+    console.log('url', deeplink.url);
+    if (deeplink.url.includes('adj')) {
+      const params = new URLSearchParams(deeplink.url.split('?')[1]);
+      console.log('params', params);
+      // const campaign = params.get('adj_campaign');
+      // const adgroup = params.get('adj_adgroup');
+      // const label = params.get('adj_label');
+      // const creative = params.get('adj_creative');
+      // Adjust.getAdid(async (id) => {
+      //   adjustAppOpenMutate({
+      //     trackingData: {
+      //       campaign,
+      //       adgroup,
+      //       clickLabel: label,
+      //       creative: creative ?? '',
+      //     },
+      //     adjustId: id,
+      //     phoneNumber: '',
+      //     deviceKey: (await getDeviceKey()).deviceKey,
+      //     platformName: Platform.OS,
+      //   });
+      // });
+    }
+  }, []);
 
   useEffect(() => {
     Linking.addEventListener('url', handleDeepLink);

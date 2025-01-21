@@ -25,7 +25,7 @@ const sendAppsflyerInstallAttribution = async ({
   const deviceId = DeviceInfo.getDeviceId();
   const brand = DeviceInfo.getBrand();
 
-  const response = await fetcher(`${PATH_PREFIX}/install/appsflyer`, {
+  const response = await fetcher(`${PATH_PREFIX}/appsflyer/install`, {
     method: 'POST',
     body: JSON.stringify({
       device_details: {
@@ -154,7 +154,7 @@ const sendAppsflyerAppOpenAttribution = async ({
   const deviceId = DeviceInfo.getDeviceId();
   const brand = DeviceInfo.getBrand();
 
-  const response = await fetcher(`${PATH_PREFIX}/open/appsflyer`, {
+  const response = await fetcher(`${PATH_PREFIX}/appsflyer/open`, {
     method: 'POST',
     body: JSON.stringify({
       device_details: {
