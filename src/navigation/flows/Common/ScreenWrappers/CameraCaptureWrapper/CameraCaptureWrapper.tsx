@@ -83,7 +83,9 @@ const CameraCaptureWrapper = ({ navigateToPrevScreen, onTakePhoto }: Props) => {
       <View style={[styles.wrapper, wrapperStyles]}>
         <View style={styles.header}>
           <TopNavIconButton
-            icon={<CrossIcon />}
+            icon={
+              <CrossIcon color={colors.common.white} size={dimensions[6]} />
+            }
             onPress={navigateToPrevScreen}
           />
         </View>

@@ -1,4 +1,4 @@
-import { borderRadii, dimensions } from '@foundation';
+import { dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const bg_color = 'rgba(0,0,0,0.4)';
@@ -22,19 +22,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     aspectRatio: 1,
     backgroundColor: bg_color,
-    borderRadius: borderRadii['full'],
-    height: dimensions[9],
+    borderRadius: dimensions[4],
+    gap: dimensions[1],
     justifyContent: 'center',
-    // overflow: 'hidden',
+    padding: dimensions[1.5],
   },
   flatBtnWrapper: {
     alignItems: 'center',
     backgroundColor: bg_color,
-    borderRadius: dimensions[3],
-    flexDirection: 'row',
-    gap: dimensions[1.5],
-    paddingHorizontal: dimensions[2],
-    paddingVertical: dimensions[2],
+    borderRadius: dimensions[4],
+    gap: dimensions[1],
+    padding: dimensions[1.5],
   },
 });
 

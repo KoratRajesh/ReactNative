@@ -11,6 +11,7 @@ import { useCardOffset } from '../../providers';
 
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
+import AnimatedLottieView from 'lottie-react-native';
 
 import type { Props } from './types';
 
@@ -22,9 +23,9 @@ const CardContentOverlay = ({
   swipeCutoffY,
   hideRelate,
 }: Props) => {
-  const { offsetX, offsetY } = useCardOffset();
+  const { offsetX, offsetY, doubleTapOpacity } = useCardOffset();
 
-  const bookmarkOverlayStyle = useAnimatedStyle(() => {
+  const superLikeSwipeUpStyle = useAnimatedStyle(() => {
     // Bookmark gesture is swiping upwards hence offsetY becomes negative when swiped up.
     return {
       opacity: interpolate(
@@ -68,26 +69,40 @@ const CardContentOverlay = ({
     };
   });
 
+  const superLikeDoubleTapStyle = useAnimatedStyle(() => {
+    return {
+      opacity: doubleTapOpacity.value,
+    };
+  });
+
   return (
     <View style={styles.wrapper}>
       {children}
 
       {/* Bookmark overlay */}
       {!hideRelate && (
-        <Animated.View style={[styles.overlay, bookmarkOverlayStyle]}>
+        <Animated.View
+          style={[
+            styles.overlay,
+            superLikeSwipeUpStyle,
+            superLikeDoubleTapStyle,
+          ]}
+        >
           <GradientOverlay
-            colors={['#9AA2EE', colors.common.white]}
-            end={1}
-            start={0.0132}
+            colors={['#A3C6DE', '#8AC3E8', '#438FC1']}
+            locations={[0, 0.5, 1]}
           >
-            <FastImage
-              source={require('@assets/images/meme-swipe-screen/relate.webp')}
-              style={{
-                height: dimensions[24],
-                width: dimensions[24],
-              }}
-            />
-            <StyledText variant="h2">Relate</StyledText>
+            <Animated.View style={styles.lottieWrapper}>
+              <AnimatedLottieView
+                autoPlay
+                cacheComposition={false}
+                source={require('@lottie/meme-swipe/super-like.json')}
+                style={styles.lottie}
+              />
+              <StyledText style={styles.superLikeText} variant="h4">
+                SUPER LIKE
+              </StyledText>
+            </Animated.View>
           </GradientOverlay>
         </Animated.View>
       )}

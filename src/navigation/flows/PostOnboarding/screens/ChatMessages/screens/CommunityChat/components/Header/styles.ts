@@ -3,21 +3,10 @@ import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  backButton: {
-    alignContent: 'center',
-    alignItems: 'center',
-    backgroundColor: colors.common.transparent,
-    borderColor: colors.primary.yaleBlue,
-    borderRadius: borderRadii['full'],
-    borderWidth: 1.2,
-    height: 32,
-    justifyContent: 'center',
-    padding: 8,
-    width: 32,
-  },
   description: { color: colors.common.white, textAlign: 'center' },
   header: {
-    paddingHorizontal: dimensions[5],
+    paddingLeft: dimensions[5],
+    paddingRight: dimensions[3],
   },
   largeHeader: {
     alignItems: 'center',
@@ -36,7 +25,7 @@ const styles = StyleSheet.create({
   smallHeader: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: dimensions[4],
+    gap: dimensions[2],
     paddingBottom: dimensions[3],
   },
   smallTitleContainer: {

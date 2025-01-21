@@ -36,7 +36,7 @@ const styles = StyleSheet.create({
   headerWrapper: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: dimensions[3],
+    gap: dimensions[2],
   },
   innerWrapper: {
     gap: dimensions[7],

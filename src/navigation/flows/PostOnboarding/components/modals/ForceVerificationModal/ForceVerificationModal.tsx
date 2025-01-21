@@ -239,7 +239,7 @@ const ForceVerificationModal = ({ navigateToProfileEdit }) => {
         <Pressable
           style={{
             position: 'absolute',
-            top: Math.max(top, 24),
+            top: Math.max(top, dimensions[12]),
             right: 24,
           }}
           onPress={onPressSignout}

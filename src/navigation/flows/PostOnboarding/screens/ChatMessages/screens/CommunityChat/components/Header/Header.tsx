@@ -1,4 +1,9 @@
-import { BackWithShaftIcon, MenuHorizontalIcon, StyledText } from '@components';
+import {
+  BackWithShaftIcon,
+  MenuHorizontalIcon,
+  StyledText,
+  TopNavIconButton,
+} from '@components';
 import { CommunityHeaderRef, Props } from './types';
 import { Modal, Pressable, View, ViewStyle } from 'react-native';
 import { colors, dimensions } from '@foundation';
@@ -45,21 +50,10 @@ const Header = forwardRef<CommunityHeaderRef, Props>(
       <>
         <View style={styles.header}>
           <View style={[styles.smallHeader, wrapperStyles]}>
-            {/* <TopNavIconButton
-              icon={
-                <BackWithShaftIcon
-                  color={colors.primary.yaleBlue}
-                  size={dimensions[6]}
-                />
-              }
+            <TopNavIconButton
+              icon={<BackWithShaftIcon color={colors.common.white} />}
               onPress={navigateToPrevScreen}
-            /> */}
-            <Pressable style={styles.backButton} onPress={navigateToPrevScreen}>
-              <BackWithShaftIcon
-                color={colors.common.white}
-                size={dimensions[4]}
-              />
-            </Pressable>
+            />
             <Pressable
               style={styles.smallTitleContainer}
               onPress={onPressHeader}

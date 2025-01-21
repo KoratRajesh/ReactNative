@@ -78,6 +78,7 @@ import firestore from '@react-native-firebase/firestore';
 import styles from './styles';
 import { useBothUserDetails } from './hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { PreferenceTypes } from '../../../Preferences/types';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
 
@@ -549,7 +550,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       },
     });
     pauseAccountSheetRef.current?.dismiss();
-    navigation.navigate('Settings', { scrollToPauseAccount: true });
+    navigation.navigate('Preferences', {
+      preference: PreferenceTypes.MATCH_PREFERENCE,
+      scrollToPauseAccount: true,
+    });
   };
 
   const onReportCatfish = async () => {
@@ -904,27 +908,29 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
               rightButton={
                 otherUserData?.userId === 18868 ||
                 (data?.isInputDisabled ?? false) ? null : (
-                  <TopNavIconButton
-                    size="md"
-                    icon={
-                      <MenuHorizontalIcon
-                        color={colors.primary.yaleBlue}
-                        size={dimensions[4]}
-                      />
-                    }
-                    onPress={() => {
-                      Keyboard.dismiss();
-                      AnalyticsManager.logEvent({
-                        eventType: EventEnum.Chatroom,
-                        eventName: 'More options button',
-                      });
-                      setTimeout(() => {
-                        isDeleted
-                          ? deletedBottomMenuSheetRef.current?.present()
-                          : bottomMenuSheetRef.current?.present();
-                      }, 300);
-                    }}
-                  />
+                  <View style={styles.moreButton}>
+                    <TopNavIconButton
+                      size="md"
+                      icon={
+                        <MenuHorizontalIcon
+                          color={colors.primary.yaleBlue}
+                          size={dimensions[5]}
+                        />
+                      }
+                      onPress={() => {
+                        Keyboard.dismiss();
+                        AnalyticsManager.logEvent({
+                          eventType: EventEnum.Chatroom,
+                          eventName: 'More options button',
+                        });
+                        setTimeout(() => {
+                          isDeleted
+                            ? deletedBottomMenuSheetRef.current?.present()
+                            : bottomMenuSheetRef.current?.present();
+                        }, 300);
+                      }}
+                    />
+                  </View>
                 )
               }
               onBackPress={navigateToPrevScreen}

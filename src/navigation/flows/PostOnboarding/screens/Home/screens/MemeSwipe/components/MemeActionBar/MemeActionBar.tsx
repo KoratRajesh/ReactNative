@@ -1,13 +1,7 @@
 import { View, Pressable } from 'react-native';
 import { Props } from './types';
 import styles from './styles';
-import {
-  BookmarkIcon,
-  ShareIcon,
-  Show,
-  ReplayIcon,
-  StyledText,
-} from '@components';
+import { BookmarkIcon, ShareIcon, Show, ReplayIcon } from '@components';
 import { colors, dimensions } from '@foundation';
 import { useVariableValue } from '@devcycle/react-native-client-sdk';
 
@@ -30,9 +24,6 @@ const MemeActionBar = ({
   const shareBtn = (
     <Pressable style={[styles.flatBtnWrapper, blackBgStyles]} onPress={onShare}>
       <ShareIcon color={colors.common.white} size={dimensions[5]} />
-      <StyledText style={{ color: colors.common.white }} variant="b1">
-        Share
-      </StyledText>
     </Pressable>
   );
 

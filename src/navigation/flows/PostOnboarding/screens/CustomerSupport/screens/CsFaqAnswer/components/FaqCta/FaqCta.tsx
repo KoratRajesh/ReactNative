@@ -17,6 +17,7 @@ import VideoModalSection from '../VideoModalSection';
 import { colors, dimensions } from '@foundation';
 import { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { PreferenceTypes } from '@navigation/flows/PostOnboarding/screens/Preferences/types';
 
 const FaqCta = ({ faq }: Props) => {
   const navigation = useNavigation<CsFaqAnswerNavigationProp>();
@@ -26,7 +27,9 @@ const FaqCta = ({ faq }: Props) => {
       eventType: EventEnum.CustomerSupport,
       eventName: 'CTA: Meme preferences',
     });
-    navigation.navigate('MemePreferences', {});
+    navigation.navigate('Preferences', {
+      preference: PreferenceTypes.MEME_PREFERENCE,
+    });
   }, [navigation]);
 
   const navigateToPreferences = useCallback(() => {
@@ -34,7 +37,10 @@ const FaqCta = ({ faq }: Props) => {
       eventType: EventEnum.CustomerSupport,
       eventName: 'CTA: Preferences',
     });
-    navigation.navigate('Settings', { scrollToPauseAccount: false });
+    navigation.navigate('Preferences', {
+      preference: PreferenceTypes.MATCH_PREFERENCE,
+      scrollToPauseAccount: false,
+    });
   }, [navigation]);
 
   const navigateToProfileView = useCallback(() => {

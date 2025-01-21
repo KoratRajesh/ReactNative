@@ -14,6 +14,7 @@ interface Props extends AccessibilityProps {
   size?: ButtonSize;
   testID?: string;
   onPress?: () => void;
+  withBackground?: boolean;
   showShadow?: boolean;
 }
 

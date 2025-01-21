@@ -692,6 +692,7 @@ const Card = forwardRef<EditCardRef, Props>(
           />
         </Modal>
         <Modal
+          statusBarTranslucent
           transparent
           animationType="fade"
           visible={showProfileCompleteModal}

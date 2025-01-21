@@ -227,6 +227,21 @@ const toastConfig: ToastConfig = {
       </View>
     );
   },
+
+  infoIconToast: ({ props }) => {
+    return (
+      <View style={styles.infoIconWrapper}>
+        <FastImage
+          resizeMode="contain"
+          source={require('@assets/images/toast/info-toast.webp')}
+          style={styles.infoIcon}
+        />
+        <StyledText style={styles.infoIconText} variant="b1-m">
+          {props.text}
+        </StyledText>
+      </View>
+    );
+  },
 };
 
 export default toastConfig;

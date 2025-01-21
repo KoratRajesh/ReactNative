@@ -33,6 +33,7 @@ import ReAnimated from 'react-native-reanimated';
 import { Video } from 'expo-av';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 import { AnalyticsManager, EventEnum } from '@managers';
+
 const ANIMATION_CUTOFF = 10;
 
 /**
@@ -53,7 +54,7 @@ const MemeCard = ({
   const isVideo = data.type === 'video';
   const videoRef = useRef<Video>(null);
   const opacityAnimation = useRef(new Animated.Value(0)).current;
-  const { offsetX, offsetY } = useCardOffset();
+  const { offsetX, offsetY, doubleTapOpacity } = useCardOffset();
   const [cardHeight, setCardHeight] = useState(0);
 
   const buttonOverlayStyles = useAnimatedStyle(() => {
@@ -77,6 +78,12 @@ const MemeCard = ({
     };
   });
 
+  const bottomOverlayDoubleTapStyles = useAnimatedStyle(() => {
+    return {
+      opacity: 1 - doubleTapOpacity.value,
+    };
+  });
+
   const { data: isMuted } = useVideoPlayQuery({
     select: (data) => data.isMuted,
   });
@@ -86,6 +93,21 @@ const MemeCard = ({
     replay: data.type === 'video' && !hideButtons,
   };
   const [autoPlayDisabled, setAutoPlayDisabled] = useState(false);
+  const [isDoubleTap, setIsDoubleTap] = useState(false);
+  const singleTapTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const handlePress = () => {
+    if (isDoubleTap) {
+      clearTimeout(singleTapTimeoutRef.current!);
+      setIsDoubleTap(false);
+    } else {
+      setIsDoubleTap(true);
+      singleTapTimeoutRef.current = setTimeout(() => {
+        if (!isDoubleTap) onPressMeme();
+        setIsDoubleTap(false);
+      }, 300);
+    }
+  };
+
   const onPressMeme = useCallback(() => {
     if (data.type == 'video') {
       if (autoPlayDisabled) {
@@ -212,10 +234,11 @@ const MemeCard = ({
       videoRef.current.replayAsync();
     }
   }, []);
+
   return (
     <Pressable
       onLayout={(event) => setCardHeight(event.nativeEvent.layout.height)}
-      onPress={onPressMeme}
+      onPress={handlePress}
       onLongPress={() => {
         if (onLongPress) onLongPress();
       }}
@@ -323,7 +346,9 @@ const MemeCard = ({
         </CardContentOverlay>
       </CardFrame>
       <Show when={isFirst}>
-        <ReAnimated.View style={buttonOverlayStyles}>
+        <ReAnimated.View
+          style={[bottomOverlayDoubleTapStyles, buttonOverlayStyles]}
+        >
           <MemeActionBar
             showButtons={showButtons}
             bookmarkFillColor={
