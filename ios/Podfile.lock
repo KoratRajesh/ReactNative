@@ -946,11 +946,11 @@ PODS:
     - abseil/meta/type_traits
     - abseil/xcprivacy
   - abseil/xcprivacy (1.20240116.2)
-  - AppAuth (1.7.5):
-    - AppAuth/Core (= 1.7.5)
-    - AppAuth/ExternalUserAgent (= 1.7.5)
-  - AppAuth/Core (1.7.5)
-  - AppAuth/ExternalUserAgent (1.7.5):
+  - AppAuth (1.7.6):
+    - AppAuth/Core (= 1.7.6)
+    - AppAuth/ExternalUserAgent (= 1.7.6)
+  - AppAuth/Core (1.7.6)
+  - AppAuth/ExternalUserAgent (1.7.6):
     - AppAuth/Core
   - AppsFlyerFramework (6.15.1):
     - AppsFlyerFramework/Main (= 6.15.1)
@@ -2631,16 +2631,16 @@ PODS:
     - sqlite3/common (= 3.42.0)
   - sqlite3/common (3.42.0)
   - TOCropViewController (2.7.4)
-  - UXCam (3.6.17)
+  - UXCam (3.6.19)
   - VisionCamera (3.9.2):
     - React
     - React-callinvoker
     - React-Core
-  - WebEngage (6.13.1):
-    - WebEngage/Core (= 6.13.1)
-    - WebEngage/Location (= 6.13.1)
-  - WebEngage/Core (6.13.1)
-  - WebEngage/Location (6.13.1):
+  - WebEngage (6.13.3):
+    - WebEngage/Core (= 6.13.3)
+    - WebEngage/Location (= 6.13.3)
+  - WebEngage/Core (6.13.3)
+  - WebEngage/Location (6.13.3):
     - WebEngage/Core
   - Yoga (1.14.0)
 
@@ -3110,7 +3110,7 @@ EXTERNAL SOURCES:
 
 SPEC CHECKSUMS:
   abseil: d121da9ef7e2ff4cab7666e76c5a3e0915ae08c3
-  AppAuth: 501c04eda8a8d11f179dbe8637b7a91bb7e5d2fa
+  AppAuth: d4f13a8fe0baf391b2108511793e4b479691fb73
   AppsFlyerFramework: 375c63ff47da664031d2723947867caf0205058c
   boost: d3f49c53809116a5d38da093a8aa78bf551aed09
   BoringSSL-GRPC: 1e2348957acdbcad360b80a264a90799984b2ba6
@@ -3291,9 +3291,9 @@ SPEC CHECKSUMS:
   SocketRocket: f32cd54efbe0f095c4d7594881e52619cfe80b17
   sqlite3: f163dbbb7aa3339ad8fc622782c2d9d7b72f7e9c
   TOCropViewController: 80b8985ad794298fb69d3341de183f33d1853654
-  UXCam: 14826c417263c24c3eca11b4d00c4aa017e700c5
+  UXCam: 94f02257f93ea393e76581c25dd0c6844260a89a
   VisionCamera: 36c460338692788a0d377dce7d32f8ba049fb4f2
-  WebEngage: 8c650ef97a3e1e86a6410e8001ba9464cd47ed27
+  WebEngage: a2b7038ce39caa2a6abe7eb6999626aa785389a0
   Yoga: 805bf71192903b20fc14babe48080582fee65a80
 
 PODFILE CHECKSUM: cc0e5f0871c57b4abc268bf6928ddf9f3bcf3016

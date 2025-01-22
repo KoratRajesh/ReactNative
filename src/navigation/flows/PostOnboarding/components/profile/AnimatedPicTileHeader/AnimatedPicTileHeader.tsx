@@ -34,7 +34,11 @@ const AnimatedPicTileHeader = ({
   const estimatedHeight = useMemo(() => {
     if (!isComplimented || !compliment?.message) return 0;
     const charCount = compliment.message.length;
-    const minHeight = compliment.section === 'WATCHLIST' ? 100 : 72;
+
+    const minHeight =
+      compliment.section === 'WATCHLIST' || compliment.section === 'ARTISTS'
+        ? 100
+        : 72;
 
     const lines = Math.ceil(charCount / charPerLine);
     return Math.max(minHeight, 28 + lines * 20);
