@@ -11,6 +11,21 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: '100%',
   },
+  bottomSheetContent: {
+    alignItems: 'center',
+    gap: dimensions[5],
+    paddingHorizontal: dimensions[5],
+    paddingVertical: dimensions[3],
+  },
+  bottomSheetDescription: {
+    color: colors.common.black,
+    textAlign: 'center',
+  },
+  bottomSheetTextWrapper: {
+    alignItems: 'center',
+    gap: dimensions[3],
+    justifyContent: 'center',
+  },
   floatingButton: {
     borderRadius: dimensions[3],
     bottom: dimensions[7],
@@ -28,6 +43,10 @@ const styles = StyleSheet.create({
     borderRadius: dimensions[3],
     flex: 1,
     justifyContent: 'center',
+  },
+  schmoozedYouBadge: {
+    aspectRatio: 1 / 1,
+    height: dimensions[25],
   },
   scrollIndicatorWrapper: {
     position: 'absolute',

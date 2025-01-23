@@ -15,7 +15,6 @@ const styles = StyleSheet.create({
     height: 36,
     width: 173,
   },
-  crushTooltipWrapper: {},
 
   gradient: {
     alignItems: 'flex-start',
@@ -31,6 +30,11 @@ const styles = StyleSheet.create({
   imageFallback: {
     ...StyleSheet.absoluteFillObject,
   },
+  matchRecToolTip: {
+    height: 20,
+    width: 20,
+  },
+  matchRecToolTipWrapper: { bottom: -4, position: 'absolute', zIndex: 3 },
   supervibeSheet: {
     alignItems: 'center',
     backgroundColor: colors.common.white,
@@ -57,7 +61,6 @@ const styles = StyleSheet.create({
     width: 32,
   },
   wrapper: {
-    // borderTopRightRadius: dimensions[5],
     overflow: 'visible',
     width: '100%',
     zIndex: 2,

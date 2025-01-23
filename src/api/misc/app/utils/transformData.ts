@@ -8,6 +8,7 @@ const transformInitData = (rawData: Init_Raw) => {
       female: rawData.onboarding_profile_photo_guide.Female,
       nonBinary: rawData.onboarding_profile_photo_guide['Non-Binary'],
     },
+    showPositiveReactionNudge: rawData.show_positive_reaction_nudge ?? false,
     showUpdateDatingIntentionsBottomSheet:
       rawData.show_update_dating_intentions_bottom_sheet,
     datingIntentionChoicesWithDescription:

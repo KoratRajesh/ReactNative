@@ -50,6 +50,7 @@ const Tooltip = ({
   };
   const innerStyles: ViewStyle = {
     paddingVertical: dimensions[size == 'lg' ? 3 : 2],
+    paddingHorizontal: dimensions[3],
   };
 
   const hasHeadingWrapper = !!headingIcon && !!heading;
@@ -61,15 +62,10 @@ const Tooltip = ({
         style={{
           ...styles.innerWrapper,
           ...shadowStyle,
-          ...innerStyles,
           ...innerWrapExtraStyle,
         }}
       >
-        <LinearGradient
-          colors={backgroundColors}
-          end={{ x: 1, y: 1 }}
-          start={{ x: 0, y: 0 }}
-        >
+        <LinearGradient colors={backgroundColors} style={innerStyles}>
           <Show when={hasHeadingWrapper}>
             <View style={[styles.headingWrapper, headingWrapExtraStyle]}>
               <Show when={!!headingIcon}>{headingIcon!}</Show>

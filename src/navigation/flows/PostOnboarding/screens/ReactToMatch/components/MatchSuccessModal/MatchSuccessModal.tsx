@@ -41,7 +41,7 @@ const MatchSuccessModal = ({
   const age = getAge(new Date(dob));
   const isUnderage = age ? age < 18 : false;
 
-  const progress = useSharedValue(10);
+  const progress = useSharedValue(100);
 
   const background_gradient =
     routeParams.variant === 'blue'
@@ -84,7 +84,7 @@ const MatchSuccessModal = ({
 
   useEffect(() => {
     // Start the progress animation
-    progress.value = withTiming(100, { duration: 4000 }, (isFinished) => {
+    progress.value = withTiming(0, { duration: 4000 }, (isFinished) => {
       if (isFinished && chatRoomExists) {
         runOnJS(navigateToChatScreen)();
       }

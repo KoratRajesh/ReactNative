@@ -21,7 +21,6 @@ const styles = StyleSheet.create({
     borderRadius: OUTER_RADIUS - BORDER_WIDTH,
     gap: dimensions[1],
     margin: BORDER_WIDTH,
-    paddingHorizontal: dimensions[3],
   },
   tipImage: {
     height: dimensions[4],

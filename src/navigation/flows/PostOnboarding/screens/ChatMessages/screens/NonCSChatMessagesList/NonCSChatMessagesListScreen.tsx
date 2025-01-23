@@ -71,14 +71,15 @@ import { BottomMenuSheetContent } from './components';
 import FastImage from 'react-native-fast-image';
 import { FlatList } from 'react-native-gesture-handler';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
+import { PreferenceTypes } from '../../../Preferences/types';
 import type { Props } from './types';
+import { StackActions } from '@react-navigation/native';
 import SuspiciousActivityPrompt from './components/SuspiciousActivityPrompt/SuspiciousActivityPrompt';
 import Toast from 'react-native-toast-message';
 import firestore from '@react-native-firebase/firestore';
 import styles from './styles';
 import { useBothUserDetails } from './hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { PreferenceTypes } from '../../../Preferences/types';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
 
@@ -891,7 +892,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
 
   useEffect(() => {
     const listener = BackHandler.addEventListener('hardwareBackPress', () => {
-      navigation.navigate('Home', { screen: 'SchmoozedYou' });
+      navigation.dispatch(StackActions.pop(2));
       return true;
     });
     return () => listener.remove();
@@ -903,8 +904,16 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         <View style={[styles.wrapper, wrapperStyle]}>
           <View style={styles.headerWrapper}>
             <MessagesPageHeader
-              avatarUrl={isDeleted ? icon ?? '' : avatarUrl}
               name={otherUserData?.userId === 18868 ? 'Schmooze Stories' : name}
+              avatarUrl={
+                isDeleted
+                  ? icon ?? ''
+                  : avatarUrl.includes('cloudinary')
+                  ? `https://drogon.schmooze.tech/v1/third-party/s3/cloudinary-ex/?source=chatlist&url=${encodeURIComponent(
+                      avatarUrl
+                    )}`
+                  : avatarUrl
+              }
               rightButton={
                 otherUserData?.userId === 18868 ||
                 (data?.isInputDisabled ?? false) ? null : (
