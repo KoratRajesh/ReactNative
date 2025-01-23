@@ -9,9 +9,9 @@ import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 import { Platform } from 'react-native';
 import { sendAdjustAppOpenAttribution } from '@api';
 
-type MemeShareApi = typeof sendAdjustAppOpenAttribution;
-type ApiParams = Parameters<MemeShareApi>[0];
-type ApiReturnType = ReturnType<MemeShareApi>;
+type AdjustApi = typeof sendAdjustAppOpenAttribution;
+type ApiParams = Parameters<AdjustApi>[0];
+type ApiReturnType = ReturnType<AdjustApi>;
 
 interface MutationArgs extends ApiParams {
   phoneNumber?: string;
@@ -23,18 +23,18 @@ type Options = Omit<
   UseMutationOptions<Awaited<ApiReturnType>, unknown, MutationArgs>,
   'mutationFn'
 >;
-const useAdjustInstallAttributionMutation = ({
+const useAdjustAppOpenAttributionMutation = ({
   onSuccess,
   onError,
   ...options
 }: Options) => {
   const mutation = useMutation({
-    mutationFn: async ({ trackingData, phoneNumber, adjustId }) => {
+    mutationFn: async ({ trackingData, adjustId }) => {
       const { deviceKey } = await getDeviceKey();
 
       return await sendAdjustAppOpenAttribution({
         deviceKey,
-        phoneNumber,
+
         trackingData,
         adjustId,
         platformName: Platform.OS,
@@ -63,4 +63,4 @@ const useAdjustInstallAttributionMutation = ({
   return mutation;
 };
 
-export default useAdjustInstallAttributionMutation;
+export default useAdjustAppOpenAttributionMutation;
