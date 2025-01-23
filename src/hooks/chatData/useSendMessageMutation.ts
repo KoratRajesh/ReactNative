@@ -24,11 +24,10 @@ import {
   findMessageInPages,
   updateMessageInPages,
 } from './utils';
-import { sendMessage, uploadImageToCloudinary, uploadImageToS3 } from '@api';
+import { sendMessage, uploadImageToS3 } from '@api';
 
 import Toast from 'react-native-toast-message';
 import { useAuth } from '../auth';
-import { useFetchInitData } from '@hooks';
 import { useQueryClient } from '@providers';
 import { useRealm } from '@realm/react';
 
@@ -58,23 +57,13 @@ const useSendMessageMutation = ({
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
-  const { data: uploadSources } = useFetchInitData({
-    select: (data) => data.awsUploadSources,
-  });
-  const awsUploadEnabled = uploadSources ? uploadSources['chat'] : false;
   const realm = useRealm();
   const uploadImage = async (localPath: string) => {
-    const data = awsUploadEnabled
-      ? await uploadImageToS3({
-          type: 'CHAT_IMAGE',
-          // base64: '',
-          filePath: localPath,
-        })
-      : await uploadImageToCloudinary({
-          type: 'CHAT_IMAGE',
-          base64: '',
-          filePath: localPath,
-        });
+    const data = await uploadImageToS3({
+      type: 'CHAT_IMAGE',
+      // base64: '',
+      filePath: localPath,
+    });
     return data;
   };
 
@@ -101,7 +90,6 @@ const useSendMessageMutation = ({
 
         const parentMessageJSON = queryData.pages[pageIndex][messageIndex];
         const sender = parentMessageJSON['senderId'];
-        console.log('parentMessageJSON', parentMessageJSON);
         if (
           parentMessageJSON.status === 'failed' ||
           (parentMessageJSON.status === 'sending' &&
@@ -134,18 +122,12 @@ const useSendMessageMutation = ({
             message: {
               ...message,
               content: [
-                awsUploadEnabled
-                  ? {
-                      ...message.content[0],
-                      url: data?.url ?? '',
-                      awsPublicId: data?.awsId,
-                      thumbnailUrl: data?.url ?? '',
-                    }
-                  : {
-                      ...message.content[0],
-                      url: data?.url ?? '',
-                      cloudinaryPublicId: data?.cloudinaryPublicId,
-                    },
+                {
+                  ...message.content[0],
+                  url: data?.url ?? '',
+                  awsPublicId: data?.awsId,
+                  thumbnailUrl: data?.url ?? '',
+                },
               ],
             },
             isRetry: isRetry,
@@ -176,18 +158,12 @@ const useSendMessageMutation = ({
           message: {
             ...message,
             content: [
-              awsUploadEnabled
-                ? {
-                    ...message.content[0],
-                    url: data?.url ?? '',
-                    awsPublicId: data?.awsId,
-                    thumbnailUrl: data?.url ?? '',
-                  }
-                : {
-                    ...message.content[0],
-                    url: data?.url ?? '',
-                    cloudinaryPublicId: data?.cloudinaryPublicId,
-                  },
+              {
+                ...message.content[0],
+                url: data?.url ?? '',
+                awsPublicId: data?.awsId,
+                thumbnailUrl: data?.url ?? '',
+              },
             ],
           },
           isRetry: isRetry,
@@ -212,18 +188,12 @@ const useSendMessageMutation = ({
           message: {
             ...message,
             content: [
-              awsUploadEnabled
-                ? {
-                    ...message.content[0],
-                    url: data?.url ?? '',
-                    awsPublicId: data?.awsId,
-                    thumbnailUrl: data?.url ?? '',
-                  }
-                : {
-                    ...message.content[0],
-                    url: data?.url ?? '',
-                    cloudinaryPublicId: data?.cloudinaryPublicId,
-                  },
+              {
+                ...message.content[0],
+                url: data?.url ?? '',
+                awsPublicId: data?.awsId,
+                thumbnailUrl: data?.url ?? '',
+              },
             ],
           },
           isRetry: isRetry,

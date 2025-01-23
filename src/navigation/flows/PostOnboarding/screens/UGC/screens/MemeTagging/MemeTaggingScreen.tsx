@@ -204,8 +204,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
       const { user_memes } = await getSelectedTags(
         memeTaaggingData,
         setUploadProgress,
-        configData?.allUgcRelatedConfigs?.generateBlurhash ?? false,
-        configData ? configData.awsUploadSources['ugc_memes'] : false
+        configData?.allUgcRelatedConfigs?.generateBlurhash ?? false
       );
 
       const functionsList = [mutateAsync({ payload: { user_memes } })];
