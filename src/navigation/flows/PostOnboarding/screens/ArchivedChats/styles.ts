@@ -29,7 +29,7 @@ const styles = StyleSheet.create({
   header: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: dimensions[4],
+    gap: dimensions[2],
     justifyContent: 'space-between',
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
     width: '100%',

@@ -144,15 +144,17 @@ const Header = ({ navigateToPrevScreen, tabIndex }: Props) => {
         />
         <OutlinedText variant="h2-pro">Your Memes</OutlinedText>
       </View>
-      <TopNavIconButton
-        icon={
-          <MenuHorizontalIcon
-            color={colors.primary.yaleBlue}
-            size={dimensions[5]}
-          />
-        }
-        onPress={onPressMoreOptions}
-      />
+      <View style={styles.moreButton}>
+        <TopNavIconButton
+          icon={
+            <MenuHorizontalIcon
+              color={colors.primary.yaleBlue}
+              size={dimensions[5]}
+            />
+          }
+          onPress={onPressMoreOptions}
+        />
+      </View>
       <Modal transparent animationType="fade" visible={isModalVisible}>
         <MemeProfileOptionsModal
           presentEditHandleSheet={presentEditHandleSheet}

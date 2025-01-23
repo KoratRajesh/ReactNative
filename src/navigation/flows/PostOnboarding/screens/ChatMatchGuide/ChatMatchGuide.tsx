@@ -83,7 +83,7 @@ const ChatMatchGuide = ({ navigation, route }: Props) => {
       <View style={[styles.wrapper, wrapperStyles]}>
         <View style={styles.header}>
           <TopNavIconButton
-            icon={<BackWithShaftIcon size={dimensions[4.5]} />}
+            icon={<BackWithShaftIcon size={dimensions[5]} />}
             onPress={navigateToPreviousScreen}
           />
           <OutlinedText>{pageTitle}</OutlinedText>

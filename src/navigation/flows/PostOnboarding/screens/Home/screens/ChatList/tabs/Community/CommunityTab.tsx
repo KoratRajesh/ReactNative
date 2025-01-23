@@ -19,7 +19,12 @@ const CommunityTab = () => {
   };
   return (
     <View style={styles.wrapper}>
-      <FlatList data={communities} renderItem={renderItem} />
+      <FlatList
+        contentContainerStyle={styles.flatlist}
+        data={communities}
+        renderItem={renderItem}
+        showsVerticalScrollIndicator={false}
+      />
     </View>
   );
 };

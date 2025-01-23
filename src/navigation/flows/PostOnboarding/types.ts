@@ -23,6 +23,7 @@ import { MonetizationFlowStackParamList } from './screens/Monetization';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { NavigatorScreenParams } from '@react-navigation/native';
 import { SectionType } from './screens/Compliment/types';
+import { PreferenceTypes } from './screens/Preferences/types';
 
 export type PostOnboardingFlowNavigationProp = Props['navigation'];
 export type PaymentSuccessModalData = {
@@ -57,8 +58,6 @@ const PostOnboardingFlowRoutes = [
   'MatchProfile',
   'MatchSuccess',
   'MatchSuggestion',
-  'MemePreferences',
-  'Settings',
   'Shared',
   'UserProfile',
   'ProfileVerification',
@@ -73,6 +72,7 @@ const PostOnboardingFlowRoutes = [
   'Delete',
   'InviteYourCrush',
   'NotificationCenter',
+  'Preferences',
 ] as const;
 
 type ShareableItem = {
@@ -137,7 +137,6 @@ type PostOnboardingFlowStackParamList = {
     isOnboarding: boolean;
   };
   CameraCapture: { callback: (uri: string) => void };
-  MemePreferences: { vibeSeed?: string; removedSeed?: () => void };
   MemeSwipeFUE: { showRelate: boolean };
   Monetization: NavigatorScreenParams<MonetizationFlowStackParamList>;
 
@@ -167,9 +166,6 @@ type PostOnboardingFlowStackParamList = {
   };
 
   SchmoozeGuide: { guideType: 'meme' | 'match' | 'schmooze' };
-  Settings: {
-    scrollToPauseAccount?: boolean;
-  };
   MyMemesPreview: {
     otherUserId: number;
     index: number;
@@ -192,6 +188,12 @@ type PostOnboardingFlowStackParamList = {
   InviteYourCrush: NavigatorScreenParams<InviteYourCrushStackParamList>;
 
   NotificationCenter: undefined;
+  Preferences: {
+    preference: PreferenceTypes;
+    scrollToPauseAccount?: boolean;
+    vibeSeed?: string;
+    removedSeed?: () => void;
+  };
 };
 
 type ChatroomInterventionData = {

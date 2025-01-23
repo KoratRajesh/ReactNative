@@ -32,6 +32,10 @@ const styles = StyleSheet.create({
   gradient: {
     ...StyleSheet.absoluteFillObject,
   },
+  lottie: {
+    height: dimensions[20],
+    width: dimensions[20],
+  },
   pressablePlay: {
     alignItems: 'center',
     aspectRatio: 1,

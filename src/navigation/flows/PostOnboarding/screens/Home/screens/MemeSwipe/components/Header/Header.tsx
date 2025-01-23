@@ -4,6 +4,7 @@ import {
   BottomSheet,
   BottomSheetRef,
   OutlinedText,
+  PreferenceIcon,
   Show,
   TopNavIconButton,
 } from '@components';
@@ -18,7 +19,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { CreateHandleBottomSheet } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
 import { DBNotificationItem } from '@types';
-import FastImage from 'react-native-fast-image';
 import { HeaderProfileButton } from '../../../../components';
 import { MemeOfficerCard } from '@navigation/flows/PostOnboarding/components';
 import { NavigationProp } from '../../types';
@@ -28,6 +28,7 @@ import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
 import { useRealm } from '@realm/react';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { PreferenceTypes } from '@navigation/flows/PostOnboarding/screens/Preferences/types';
 
 const Header = () => {
   const ugcSheetRef = useRef<BottomSheetRef>(null);
@@ -81,7 +82,9 @@ const Header = () => {
   };
 
   const navigateToMemePreferencesScreen = () => {
-    navigation.navigate('MemePreferences', {});
+    navigation.navigate('Preferences', {
+      preference: PreferenceTypes.MEME_PREFERENCE,
+    });
   };
 
   const navigateToAddMemes = (images) => {
@@ -180,47 +183,47 @@ const Header = () => {
           SCHMOOZE
         </OutlinedText>
       </View>
-      <Show
-        when={initData?.isNotificationCentreEnabled ? hasNotifications : false}
-      >
+      <View style={styles.headerButtons}>
+        <Show
+          when={
+            initData?.isNotificationCentreEnabled ? hasNotifications : false
+          }
+        >
+          <TopNavIconButton
+            icon={
+              <View>
+                <BellIcon color={colors.primary.yaleBlue} size={20} />
+                <Show when={hasUnreadNotifications}>
+                  <View
+                    style={{
+                      position: 'absolute',
+                      backgroundColor: colors.semantics.cinnamonRed,
+                      borderColor: colors.background.white,
+                      borderWidth: 1.2,
+                      height: dimensions[3],
+                      width: dimensions[3],
+                      borderRadius: borderRadii['full'],
+                      top: -3,
+                      right: -3,
+                    }}
+                  />
+                </Show>
+              </View>
+            }
+            onPress={navigateToNotificationCenter}
+          />
+        </Show>
+
         <TopNavIconButton
           icon={
-            <View>
-              <BellIcon
-                color={colors.primary.yaleBlue}
-                size={16}
-                strokeWidth={1.6}
-              />
-              <Show when={hasUnreadNotifications}>
-                <View
-                  style={{
-                    position: 'absolute',
-                    backgroundColor: colors.semantics.cinnamonRed,
-                    borderColor: colors.background.white,
-                    borderWidth: 1.2,
-                    height: dimensions[3],
-                    width: dimensions[3],
-                    borderRadius: borderRadii['full'],
-                    top: -3,
-                    right: -3,
-                  }}
-                />
-              </Show>
-            </View>
+            <PreferenceIcon
+              color={colors.primary.yaleBlue}
+              size={dimensions[5]}
+            />
           }
-          onPress={navigateToNotificationCenter}
+          onPress={navigateToMemePreferencesScreen}
         />
-      </Show>
-
-      <TopNavIconButton
-        icon={
-          <FastImage
-            source={require('@assets/images/meme-swipe-screen/sparkles.webp')}
-            style={styles.headerIcon}
-          />
-        }
-        onPress={navigateToMemePreferencesScreen}
-      />
+      </View>
       <BottomSheet ref={createHandleRef} snapPoints={['100%']}>
         <CreateHandleBottomSheet
           closeBottomSheet={() => createHandleRef.current?.dismiss()}

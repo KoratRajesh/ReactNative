@@ -368,7 +368,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
           <View style={styles.headerWrapper}>
             <View style={styles.titleWrapper}>
               <TopNavIconButton
-                icon={<BackWithShaftIcon size={dimensions[4.5]} />}
+                icon={<BackWithShaftIcon size={dimensions[5]} />}
                 onPress={navigateToPreviousScreen}
               />
               <OutlinedText variant="h2-pro">Edit Profile</OutlinedText>

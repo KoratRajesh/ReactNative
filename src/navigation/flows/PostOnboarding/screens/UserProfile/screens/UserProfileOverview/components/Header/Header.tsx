@@ -26,6 +26,7 @@ import type { NavigationProp } from '../../types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useUserDetailsQuery } from '@hooks';
+import { PreferenceTypes } from '@navigation/flows/PostOnboarding/screens/Preferences/types';
 
 const EXPANDED_PADDING = dimensions[44];
 const COLLAPSED_PADDING = dimensions[5];
@@ -90,7 +91,9 @@ const Header = ({ scrollOffset }: Props) => {
     //   eventType: EventEnum.MyProfileScreen,
     //   eventName: 'Preferences screen',
     // });
-    navigation.navigate('Settings', { scrollToPauseAccount: false });
+    navigation.navigate('Preferences', {
+      preference: PreferenceTypes.MATCH_PREFERENCE,
+    });
   };
 
   const navigateToBookmark = () => {
@@ -118,7 +121,7 @@ const Header = ({ scrollOffset }: Props) => {
             icon={
               <BookmarkIcon
                 color={colors.primary.yaleBlue}
-                size={dimensions[4.5]}
+                size={dimensions[5]}
                 strokeWidth={2.4}
               />
             }
@@ -129,7 +132,7 @@ const Header = ({ scrollOffset }: Props) => {
             icon={
               <PreferenceIcon
                 color={colors.primary.yaleBlue}
-                size={dimensions[3.5]}
+                size={dimensions[5]}
               />
             }
             onPress={navigateToSettingsScreen}

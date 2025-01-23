@@ -300,10 +300,15 @@ const NotificationCenterScreen = ({ navigation }: Props) => {
     );
   };
   const { top, bottom } = useSafeAreaInsets();
+  const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
+
   return (
     <ScreenFrame>
       <View
-        style={{ paddingTop: top, paddingBottom: bottom, flex: 1, gap: 16 }}
+        style={[
+          { paddingBottom: bottom, flex: 1, gap: 16 },
+          contentWrapperStyle,
+        ]}
       >
         <View
           style={{

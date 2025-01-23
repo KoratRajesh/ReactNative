@@ -21,7 +21,7 @@ const styles = StyleSheet.create({
   headerRow: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: dimensions[4],
+    gap: dimensions[2],
     paddingBottom: dimensions[5],
   },
   legal: {

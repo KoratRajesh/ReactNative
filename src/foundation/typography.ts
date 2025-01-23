@@ -122,7 +122,6 @@ const textVariants = {
   'h-ultra': {
     fontSize: 28,
     fontFamily: GTMaruFont.Black,
-
     letterSpacing: 0,
     lineHeight: 40,
   },

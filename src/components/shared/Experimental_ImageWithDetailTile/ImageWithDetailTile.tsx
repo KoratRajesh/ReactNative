@@ -1,6 +1,5 @@
 import { View } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import { LinearGradient } from 'expo-linear-gradient';
 
 import { Show, StyledText } from '../../oasis';
 
@@ -10,15 +9,10 @@ import { borderWidths, colors } from '@foundation';
 import type { Props, SelectedStyles } from './types';
 import { useEffect, useState } from 'react';
 
-const GRADIENT_COLOR = [colors.common.transparent, colors.common.white];
-const SELECTED_GRADIENT_COLOR = [
-  colors.common.transparent,
-  colors.background.tidalGreen,
-];
 const SELECTED_CARD_BORDER_WIDTH = borderWidths['normal'];
 const selectedWrapperStyles = {
   backgroundColor: colors.background.tidalGreen,
-  borderColor: colors.greenShades.greenDull1,
+  borderColor: colors.divider.dividerBlueDiv,
   borderWidth: SELECTED_CARD_BORDER_WIDTH,
 };
 const scrolledToStyles = {
@@ -60,15 +54,9 @@ const ImageWithDetailTile = ({
             source={{ uri: imageUrl }}
             style={[styles.image, isSelected ? styles.selectedImage : {}]}
           />
-          <LinearGradient
-            colors={isSelected ? SELECTED_GRADIENT_COLOR : GRADIENT_COLOR}
-            end={{ x: 1, y: 0.5 }}
-            start={{ x: 0, y: 0.5 }}
-            style={styles.imageGradient}
-          />
         </View>
         <View style={styles.contentWrapper}>
-          <StyledText variant="h4">{title}</StyledText>
+          <StyledText variant="b2-b">{title}</StyledText>
           <StyledText style={{ color: colors.typography.onyx }} variant="c1-m">
             {description}
           </StyledText>

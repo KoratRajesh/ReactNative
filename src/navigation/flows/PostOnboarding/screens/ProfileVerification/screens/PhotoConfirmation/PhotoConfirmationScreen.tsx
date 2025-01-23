@@ -298,12 +298,10 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
       <View style={[styles.wrapper, wrapperStyle]}>
         <View style={styles.header}>
           <TopNavIconButton
-            colorScheme="white"
-            size="md"
             icon={
               <BackWithShaftIcon
                 color={colors.primary.yaleBlue}
-                size={dimensions[4]}
+                size={dimensions[5]}
               />
             }
             onPress={navigateToPreviousScreen}

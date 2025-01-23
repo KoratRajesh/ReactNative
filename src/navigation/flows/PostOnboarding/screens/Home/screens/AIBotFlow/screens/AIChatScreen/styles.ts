@@ -26,7 +26,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background.arcticBlue,
     elevation: 10,
     flexDirection: 'row',
-    gap: 12,
+    gap: 8,
     paddingBottom: 16,
     paddingLeft: 20,
     position: 'absolute',
