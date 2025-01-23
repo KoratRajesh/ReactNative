@@ -1,4 +1,10 @@
-import { CrossIcon, ScreenFrame, StyledText } from '@components';
+import {
+  CrossIcon,
+  QuestionIcon,
+  ScreenFrame,
+  Show,
+  StyledText,
+} from '@components';
 import {
   Animated,
   FlatList,
@@ -7,7 +13,7 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as Haptics from 'expo-haptics';
 import styles from './styles';
 import { Props } from './types';
@@ -15,7 +21,11 @@ import PagerView from 'react-native-pager-view';
 import { colors, dimensions } from '@foundation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FastImage from 'react-native-fast-image';
-import { PersonalityInsightsMainCard } from '../../components';
+import {
+  PersonalityInsightsMainCard,
+  ShareWithFriendsButton,
+  UserPhotoNAppLogoRow,
+} from '../../components';
 
 const PersonalityInsightsHome = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -25,6 +35,16 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
   const [selectedTab, setSelectedTab] = useState(0);
   const pagerRef = useRef<PagerView>(null);
   const tabListRef = useRef<FlatList>(null);
+  const [showFirstCardInfo, setShowFirstCardInfo] = useState(false);
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      setShowFirstCardInfo(false);
+    }, 2000);
+    return () => {
+      clearTimeout(timeout);
+    };
+  }, []);
 
   const cards = Array.from({ length: 10 }, (_, i) => `Card ${i + 1}`);
 
@@ -53,11 +73,6 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
     }
   };
 
-  // const onTapPrompt = (prompt: string) => {
-  //   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-  //   console.log(prompt);
-  // };
-
   const renderHeaderList = ({ item, index }) => (
     <TouchableOpacity
       key={index}
@@ -80,21 +95,47 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
     navigation.goBack();
   };
 
+  const onTapShareWithFriends = () => {
+    // navigation.goBack();
+  };
+
   const renderNestedPagerView = () => (
     <PagerView
       overdrag
       initialPage={0}
       orientation="vertical"
-      style={{
-        flex: 1,
-        width: '100%',
-        height: '100%',
-        backgroundColor: colors.red,
-      }}
+      style={styles.pagerWrap}
     >
-      {cards.map((card) => (
-        <View key={card}>
+      {cards.map((card, index) => (
+        <View key={card} style={styles.cardsWrap}>
+          <Show when={index === 0 && showFirstCardInfo}>
+            <>
+              <View style={styles.insideWrapper}>
+                <FastImage
+                  resizeMode="contain"
+                  source={require('@images/meme-personality-insights/pi_title.webp')}
+                  style={styles.titleImage}
+                />
+                <UserPhotoNAppLogoRow size={32} />
+              </View>
+              <View style={styles.allInsiteWrap}>
+                <View style={styles.allInsiteTitle}>
+                  <StyledText style={styles.headerTitleText} variant="h4">
+                    All insights
+                  </StyledText>
+                  <QuestionIcon size={dimensions[4]} />
+                </View>
+                <StyledText style={styles.headerInfoText} variant="b2">
+                  Here’s what Schmooze learned about you from your meme swipes
+                  ✨
+                </StyledText>
+              </View>
+            </>
+          </Show>
           <PersonalityInsightsMainCard />
+          <View style={styles.shareButton}>
+            <ShareWithFriendsButton onTapShare={onTapShareWithFriends} />
+          </View>
         </View>
       ))}
     </PagerView>

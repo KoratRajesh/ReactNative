@@ -81,6 +81,7 @@ export { default as ContactsIcon } from './Contacts';
 export { default as ListIcon } from './List';
 export { default as TipsIcon } from './Tips';
 export { default as BirthdayIcon } from './Birthday';
+export { default as QuestionIcon } from './Question';
 export type { Props as IconProps } from './types';
 
 export * from './Send';

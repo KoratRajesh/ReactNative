@@ -61,9 +61,12 @@ const PersonalityFTU = ({ navigation }: Props) => {
   const onTapRevealInsight = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     navigation.navigate('MemePersonalityInsights', {
-      screen: 'PersonalityInsightsHome',
+      screen: 'FirstPersonalityInsights',
     });
   };
+
+  const onTapNotMe = () => {};
+  const onTapThatsMe = () => {};
 
   return (
     <ScreenFrame>
@@ -108,7 +111,10 @@ const PersonalityFTU = ({ navigation }: Props) => {
                     You can validate the insight by clicking
                   </StyledText>
                   <View style={styles.buttonsWrapper}>
-                    <ItsMeOrNotButtons />
+                    <ItsMeOrNotButtons
+                      onTapNotMe={onTapNotMe}
+                      onTapThatsMe={onTapThatsMe}
+                    />
                   </View>
                 </View>
               </Animated.View>

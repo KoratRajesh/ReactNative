@@ -10,6 +10,7 @@ const HighlightedText = ({
   variant = 'b1-m',
   colorVariant = 'b1-m',
   normalColor = colors.typography.vampireBlack,
+  backgroundColor = colors.common.transparent,
 }: Props) => {
   const getHighlightedText = () => {
     const regex = new RegExp(`(${coloredWords.join('|')})`, 'gi');
@@ -19,7 +20,7 @@ const HighlightedText = ({
       coloredWords.includes(part) ? (
         <StyledText
           key={part}
-          style={[style, { color }]}
+          style={[style, { color, backgroundColor }]}
           variant={colorVariant}
         >
           {part}

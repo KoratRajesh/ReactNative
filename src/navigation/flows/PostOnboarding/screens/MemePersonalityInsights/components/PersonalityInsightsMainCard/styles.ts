@@ -1,19 +1,24 @@
 import { borderRadii, colors, dimensions } from '@foundation';
 import { convertBase100ToHex } from '@utils';
 import { Dimensions, StyleSheet } from 'react-native';
-const { width, height } = Dimensions.get('window');
+const { height } = Dimensions.get('window');
 
 const styles = StyleSheet.create({
   backgroundOverlay: {
     alignItems: 'center',
-    backgroundColor: colors.primary.greenPrimary,
     borderRadius: 16,
     flex: 1,
     justifyContent: 'center',
   },
-  bottomSection: {
-    alignItems: 'center',
-    marginTop: 16,
+  bgImage: {
+    bottom: 0,
+    left: 0,
+    position: 'absolute',
+    right: 0,
+    top: 0,
+  },
+  bullet: {
+    color: colors.typography.onyx,
   },
   button: {
     alignItems: 'center',
@@ -24,9 +29,8 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   buttonContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    width: '100%',
+    paddingHorizontal: 20,
+    paddingVertical: 12,
   },
   buttonText: {
     color: colors.typography.tDisabled,
@@ -39,54 +43,57 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   card: {
-    backgroundColor: colors.greenShades.gShadesGreen_1,
-    borderRadius: 16,
-    elevation: 10,
+    borderRadius: dimensions[5],
     height: height / 2,
     overflow: 'hidden',
-    padding: 16,
-    shadowColor: colors.common.black,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    width: width * 0.85,
+    paddingHorizontal: dimensions[4],
+    paddingVertical: dimensions[6],
   },
-  container: {
-    // alignItems: 'center',
-    // flex: 1,
-    // justifyContent: 'center',
+  gradientText: { flex: 1 },
+  graphics: {
+    height: 88,
+    width: 88,
   },
+  headerTitleWrap: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  insideWrap: { gap: 24 },
   mainText: {
     color: colors.common.white,
     paddingHorizontal: 16,
     textAlign: 'center',
   },
-  pipe: {
-    borderColor: colors.common.white + convertBase100ToHex(10),
+  shareButton: {
+    alignItems: 'center',
+    backgroundColor: colors.typography.vampireBlack + convertBase100ToHex(10),
     borderRadius: borderRadii.full,
-    borderWidth: 1,
-    height: dimensions[5],
+    height: 28,
+    justifyContent: 'center',
+    width: 28,
   },
-  positiveButton: {
-    backgroundColor: colors.red,
+  suggestionText: {
+    color: colors.typography.tDisabled,
   },
-  positiveButtonText: {
-    fontWeight: 'bold',
+  suggestionTextWrap: {
+    paddingTop: dimensions[4],
+  },
+  tapLottie: {
+    bottom: 0,
+    left: 0,
+    position: 'absolute',
+    right: 0,
+    top: 0,
   },
   topIcon: {
-    height: 40,
-    left: 16,
-    position: 'absolute',
-    resizeMode: 'contain',
-    top: 16,
-    width: 40,
+    alignItems: 'center',
+    height: 140,
+    justifyContent: 'center',
+    width: 140,
   },
   wrapper: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: dimensions[6],
-    justifyContent: 'space-between',
-    width: '100%',
+    backgroundColor: colors.common.white + convertBase100ToHex(8),
+    borderRadius: borderRadii.lg,
   },
 });
 

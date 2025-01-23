@@ -10,12 +10,20 @@ import { convertBase100ToHex } from '@utils';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
+  allInsiteTitle: { alignItems: 'center', flexDirection: 'row', gap: 8 },
+  allInsiteWrap: { gap: 12 },
   bgImage: {
     bottom: 0,
     left: 0,
     position: 'absolute',
     right: 0,
     top: 0,
+  },
+  cardsWrap: {
+    gap: 24,
+    justifyContent: 'center',
+    paddingTop: dimensions[5],
+    zIndex: 1,
   },
   chip: {
     backgroundColor: colors.common.white + convertBase100ToHex(20),
@@ -53,10 +61,16 @@ const styles = StyleSheet.create({
     color: colors.common.white,
     opacity: 0.8,
   },
+  headerInfoText: {
+    color: colors.typography.tDisabled,
+  },
   headerOverlay: {
     height: '15%',
     justifyContent: 'center',
     top: 0,
+  },
+  headerTitleText: {
+    color: colors.common.white,
   },
   headerWrap: {
     left: 0,
@@ -65,7 +79,8 @@ const styles = StyleSheet.create({
   },
   insideWrapper: {
     alignItems: 'center',
-    gap: dimensions[8],
+    gap: dimensions[3],
+    paddingTop: dimensions[20],
   },
   listItem: {
     paddingVertical: dimensions[5],
@@ -82,6 +97,7 @@ const styles = StyleSheet.create({
       width: dimensions[1],
     },
     shadowOpacity: 0.1,
+    zIndex: 2,
   },
   overlay: {
     backgroundColor: colors.red,
@@ -96,8 +112,9 @@ const styles = StyleSheet.create({
   },
   pagerView: {
     flex: 1,
-    top: dimensions[20],
+    zIndex: 1,
   },
+  pagerWrap: { flex: 1 },
   pagerheader: {
     gap: dimensions[3],
     paddingRight: dimensions[5],
@@ -108,9 +125,8 @@ const styles = StyleSheet.create({
   selectedChipText: {
     color: colors.typography.vampireBlack,
   },
-  title: {
-    color: colors.primary.blueShadesBlue_10,
-    textAlign: 'center',
+  shareButton: {
+    alignSelf: 'center',
   },
   titleImage: {
     aspectRatio: 260 / 40,

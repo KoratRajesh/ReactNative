@@ -1,65 +1,115 @@
-import { View } from 'react-native';
+import { Animated, View } from 'react-native';
 import styles from './styles';
-import { Text, Image } from 'react-native';
-import { StyledText } from '@components';
+import {
+  GradientText,
+  HighlightedText,
+  ShareIcon,
+  Show,
+  StyledText,
+} from '@components';
 import ItsMeOrNotButton from '../ItsMeOrNotButtons';
 import { LinearGradient } from 'expo-linear-gradient';
+import FastImage from 'react-native-fast-image';
+import { colors, dimensions } from '@foundation';
+import { convertBase100ToHex } from '@utils';
+import { Props } from './types';
+import { useRef } from 'react';
+import AnimatedLottieView from 'lottie-react-native';
 
 const gradientColors = ['#475A4E', '#2F3B41'];
-const PersonalityInsightsMainCard = () => {
+const PersonalityInsightsMainCard = ({ hideShareButton = false }: Props) => {
+  const loaderLottieRef = useRef<AnimatedLottieView>(null);
+  const onTapNotMe = () => {};
+  const onTapThatsMe = () => {
+    startRotation();
+  };
+
+  const AnimatedFastImage = Animated.createAnimatedComponent(FastImage);
+
+  //Rotate animation
+  const rotation = useRef(new Animated.Value(0)).current;
+
+  const startRotation = () => {
+    loaderLottieRef.current?.play();
+    Animated.sequence([
+      Animated.timing(rotation, {
+        toValue: 1,
+        duration: 500,
+        useNativeDriver: true,
+      }),
+      Animated.timing(rotation, {
+        toValue: 0,
+        duration: 500,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  };
+
+  const rotateInterpolate = rotation.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['0deg', '45deg'],
+  });
+
   return (
-    <LinearGradient colors={gradientColors} style={styles.container}>
-      {/* Card Container */}
-      <View style={styles.card}>
-        {/* Top-Left Icon */}
-        <Image
-          source={require('@images/meme-personality-insights/pi_screen_bg.webp')}
-          style={styles.topIcon}
+    <View style={styles.wrapper}>
+      <LinearGradient colors={gradientColors} style={styles.card}>
+        <FastImage
+          source={require('@images/meme-personality-insights/p2.webp')}
+          style={styles.bgImage}
         />
-
-        {/* Grid Background */}
-        <View style={styles.backgroundOverlay}>
-          {/* Main Text */}
-          <Text style={styles.mainText}>
-            You can get lost among shelves of a <Text>bookstore</Text>, where
-            stories come alive.
-          </Text>
-        </View>
-
-        {/* Bottom Section */}
-        <View style={styles.bottomSection}>
-          <StyledText>
-            ✨ Created by Schmooze, designed just for you!
+        <View style={styles.insideWrap}>
+          <View style={styles.headerTitleWrap}>
+            <GradientText
+              gradientColors={['#8DCFA3', '#E1F5A2']}
+              style={styles.gradientText}
+            >
+              YOUR PERSONALITY INSIGHTS
+            </GradientText>
+            <Show when={!hideShareButton}>
+              <View style={styles.shareButton}>
+                <ShareIcon color={colors.common.white} size={dimensions[3]} />
+              </View>
+            </Show>
+          </View>
+          <View style={styles.topIcon}>
+            <AnimatedLottieView
+              ref={loaderLottieRef}
+              cacheComposition={false}
+              loop={false}
+              source={require('@assets/lottie/personality-insights/rays.json')}
+              speed={1.5}
+              style={styles.tapLottie}
+            />
+            <AnimatedFastImage
+              resizeMode="contain"
+              source={require('@images/meme-personality-insights/g3.webp')}
+              style={[
+                styles.graphics,
+                { transform: [{ rotate: rotateInterpolate }] },
+              ]}
+            />
+          </View>
+          <HighlightedText
+            backgroundColor={colors.common.black + convertBase100ToHex(80)}
+            color={colors.background.tidalGreen}
+            coloredWords={['bookstore']}
+            normalColor={colors.common.white}
+            text={`You can get lost among shelves of a where stories come alive. You can get lost among the shelves of a  where stories come alive. You can get lost among the shelves of a bookstore.`}
+          />
+          <StyledText style={styles.suggestionTextWrap}>
+            <StyledText style={styles.bullet} variant="c1">
+              ✦
+            </StyledText>{' '}
+            <StyledText style={styles.suggestionText} variant="b2-i">
+              Created by Schmooze, designed for you!
+            </StyledText>
           </StyledText>
-
-          {/* Buttons */}
-          <ItsMeOrNotButton />
         </View>
+      </LinearGradient>
+      <View style={styles.buttonContainer}>
+        <ItsMeOrNotButton onTapNotMe={onTapNotMe} onTapThatsMe={onTapThatsMe} />
       </View>
-    </LinearGradient>
-
-    // <View
-    //   key={card}
-    //   style={{
-    //     justifyContent: 'center',
-    //     alignItems: 'center',
-    //   }}
-    // >
-    //   {index === 0 ? (
-    //     <View style={styles.insideWrapper}>
-    //       <FastImage
-    //         resizeMode="contain"
-    //         source={require('@images/meme-personality-insights/pi_title.webp')}
-    //         style={styles.titleImage}
-    //       />
-    //       <UserPhotoNAppLogoRow />
-    //       <StyledText style={styles.title} variant="b-ultra">
-    //         Schmooze learned a little bit about you, wanna find out?
-    //       </StyledText>
-    //     </View>
-    //   ) : null}
-    //   <StyledText variant="b1-m">{card}</StyledText>
-    // </View>
+    </View>
   );
 };
 
