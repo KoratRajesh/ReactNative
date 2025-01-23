@@ -134,6 +134,15 @@ const BubbleContent = ({
     .objects('ChatMessageMedia')
     .filtered('messageId == $0', message.messageId);
 
+  const getUrlWithoutCloudinary = useCallback((url: string) => {
+    return url;
+    return url.includes('cloudinary')
+      ? `https://drogon.schmooze.tech/v1/third-party/s3/cloudinary-ex/?source=chat&url=${encodeURIComponent(
+          url
+        )}`
+      : url;
+  }, []);
+
   const handleImageLoad = useCallback(
     (event, setImageSize, setAspectRatio, saveImageSizeToDb) => {
       const { width, height } = event.nativeEvent;
@@ -153,14 +162,12 @@ const BubbleContent = ({
       return (
         <FastImage
           resizeMode="cover"
-          source={
-            messageContent.thumbnailUrl
-              ? {
-                  uri: messageContent.thumbnailUrl,
-                  headers: { Authorization: authToken ?? '' },
-                }
-              : { uri: messageContent.url }
-          }
+          source={{
+            uri: messageContent.thumbnailUrl
+              ? getUrlWithoutCloudinary(messageContent.thumbnailUrl)
+              : getUrlWithoutCloudinary(messageContent.url),
+            headers: { Authorization: authToken ?? '' },
+          }}
           style={
             imageSize.height > 0 && aspectRatio !== 0
               ? {
@@ -175,7 +182,7 @@ const BubbleContent = ({
         />
       );
     },
-    [authToken]
+    [authToken, getUrlWithoutCloudinary]
   );
 
   useEffect(() => {
@@ -228,7 +235,8 @@ const BubbleContent = ({
           <FastImage
             resizeMode="contain"
             source={{
-              uri: message.images[0].url,
+              uri: getUrlWithoutCloudinary(message.images[0].url),
+              headers: { Authorization: authToken ?? '' },
             }}
             style={
               imageSize.height > 0 && aspectRatio != 0
@@ -347,7 +355,7 @@ const BubbleContent = ({
                 <FastImage
                   resizeMode="cover"
                   source={{
-                    uri: messageContent.previewUrl,
+                    uri: getUrlWithoutCloudinary(messageContent.previewUrl),
 
                     headers: {
                       Authorization: authToken ?? '',
@@ -422,9 +430,7 @@ const BubbleContent = ({
                   {linkPreviewData?.linkImg ? (
                     <FastImage
                       resizeMode="contain"
-                      source={{
-                        uri: linkPreviewData?.linkImg,
-                      }}
+                      source={{ uri: linkPreviewData?.linkImg }}
                       style={
                         imageSize.height > 0 && aspectRatio != 0
                           ? {

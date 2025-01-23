@@ -43,7 +43,7 @@ import {
   ClearPhotoSheet,
   InvalidPhotoModal,
   PhotoMenuSheet,
-  PhotoTile,
+  UserMediaGrid,
 } from './components';
 import SectionHeader from '../../SectionHeader';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -662,7 +662,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           />
         </View>
 
-        <PhotoTile
+        <UserMediaGrid
           isLoading={isLoading || isRearranging}
           presentUnclearPhotoSheet={presentUnclearPhotoSheet}
           selectedPhotos={selectedPhotos}
