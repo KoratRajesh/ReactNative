@@ -1,4 +1,4 @@
-export { default as PhotoTile } from './PhotoTile';
+export { default as UserMediaGrid } from './UserMediaGrid';
 export { default as PhotoMenuSheet } from './PhotoMenuSheet';
 export { default as InvalidPhotoModal } from './InvalidPhotoModal';
 export { default as ClearPhotoSheet } from './ClearPhotoSheet';

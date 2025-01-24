@@ -1,7 +1,8 @@
-import { uploadImageToCloudinary, uploadImageToS3 } from '@api';
+import { Blurhash } from 'react-native-blurhash';
+
+import { uploadImageToS3 } from '@api';
 import { NewUserMeme, SingleUploadTag } from '@api/v3/ugc/types';
 import { MemeTaggingData } from '@hooks';
-import { Blurhash } from 'react-native-blurhash';
 
 const getBlurhash = async (image: string): Promise<string> => {
   const hash = await Blurhash.encode(image, 4, 3);
@@ -11,8 +12,7 @@ const getBlurhash = async (image: string): Promise<string> => {
 const getSelectedTags = async (
   memeTaaggingData: MemeTaggingData,
   setUploadProgress: (progress: number) => void,
-  generateBlurhash: boolean,
-  uploadToS3: boolean
+  generateBlurhash: boolean
 ) => {
   const ugcMemes = Array.from(memeTaaggingData.ugcMemes.values());
   try {
@@ -62,16 +62,11 @@ const getSelectedTags = async (
         if (generateBlurhash) {
           blurhash = await getBlurhash(meme.local.path);
         }
-        const data = uploadToS3
-          ? await uploadImageToS3({
-              filePath: meme.local.path,
-              type: 'UGC_MEME',
-              mime: meme.local.mime,
-            })
-          : await uploadImageToCloudinary({
-              type: 'USER_MEME',
-              filePath: meme.local.path,
-            });
+        const data = await uploadImageToS3({
+          filePath: meme.local.path,
+          type: 'UGC_MEME',
+          mime: meme.local.mime,
+        });
         const cloudinaryUrl = data?.url || '';
         const mediaType = cloudinaryUrl.endsWith('.mp4') ? 'video' : 'image';
 
@@ -85,9 +80,9 @@ const getSelectedTags = async (
           publish_sections: publishSections,
           tags,
           media_type: mediaType,
-          url: uploadToS3 ? data?.url : cloudinaryUrl,
-          cloudinary_public_id: uploadToS3 ? null : data?.publicId,
-          s3_upload_id: uploadToS3 ? data?.awsId : null,
+          url: data?.url ?? '',
+          s3_upload_id: data?.awsId,
+          cloudinary_public_id: null,
         };
 
         if (blurhash.length > 0) {

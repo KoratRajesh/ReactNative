@@ -9,7 +9,7 @@ import {
   retryCondition,
   retryDelayCondition,
 } from '@utils';
-import { sendCSMessage, uploadImageToCloudinary, uploadImageToS3 } from '@api';
+import { sendCSMessage, uploadImageToS3 } from '@api';
 
 import { CSChatRoomMessage } from './useCSChatMessagesQuery';
 import { addNewMessageToPages } from './utils';
@@ -19,7 +19,7 @@ import {
   useCreateCSTicket,
   useCreateTicketLocalCache,
 } from '../customer-support';
-import { useFetchInitData } from '../misc';
+
 import { useState } from 'react';
 
 type SendCSMessageApi = typeof sendCSMessage;
@@ -46,10 +46,7 @@ const useSendCSMessageMutation = ({
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
-  const { data: uploadSources } = useFetchInitData({
-    select: (data) => data.awsUploadSources,
-  });
-  const awsUploadEnabled = uploadSources ? uploadSources['chat'] : false;
+
   const { data: createTicketLocalCache } = useCreateTicketLocalCache();
   const { mutateAsync: createCSTicket } = useCreateCSTicket();
   const [localRequestInProcess, setLocalRequestInProcess] = useState(false);
@@ -69,18 +66,11 @@ const useSendCSMessageMutation = ({
       if (message.type === 'media' && message.content[0].type === 'image') {
         const localPath = message.content[0].url;
 
-        const data = awsUploadEnabled
-          ? await uploadImageToS3({
-              type: 'CHAT_IMAGE',
+        const data = await uploadImageToS3({
+          type: 'CHAT_IMAGE',
 
-              filePath: localPath,
-            })
-          : await uploadImageToCloudinary({
-              type: 'CHAT_IMAGE',
-              base64: '',
-              filePath: localPath,
-            });
-
+          filePath: localPath,
+        });
         /**
          * At the time of writing, sending only a single image was supported. For that
          * reason, the image sending mechanism was designed to work for sending a single
@@ -93,18 +83,12 @@ const useSendCSMessageMutation = ({
           message: {
             ...message,
             content: [
-              awsUploadEnabled
-                ? {
-                    ...message.content[0],
-                    url: data?.url ?? '',
-                    awsPublicId: data?.awsId,
-                    thumbnailUrl: data?.url ?? '',
-                  }
-                : {
-                    ...message.content[0],
-                    url: data?.url ?? '',
-                    cloudinaryPublicId: data?.cloudinaryPublicId,
-                  },
+              {
+                ...message.content[0],
+                url: data?.url ?? '',
+                awsPublicId: data?.awsId,
+                thumbnailUrl: data?.url ?? '',
+              },
             ],
           },
         });

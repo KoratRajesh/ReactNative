@@ -24,16 +24,10 @@ import {
   findMessageInPages,
   updateMessageInPages,
 } from './utils';
-import {
-  fetchAvailableItems,
-  sendMessageToBot,
-  uploadImageToCloudinary,
-  uploadImageToS3,
-} from '@api';
+import { fetchAvailableItems, sendMessageToBot, uploadImageToS3 } from '@api';
 
 import Toast from 'react-native-toast-message';
 import { useAuth } from '../auth';
-import { useFetchInitData } from '@hooks';
 import { useQueryClient } from '@providers';
 import { useRealm } from '@realm/react';
 
@@ -67,11 +61,7 @@ const useSendAIBotMessageMutation = ({
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
-  const { data: uploadSources } = useFetchInitData({
-    select: (data) => data.awsUploadSources,
-  });
 
-  const awsUploadEnabled = uploadSources ? uploadSources['chat'] : false;
   const realm = useRealm();
   const chatMessageMutation = useMutation({
     mutationFn: async ({
@@ -121,17 +111,11 @@ const useSendAIBotMessageMutation = ({
           ) {
             const localPath = message.content[0].url;
 
-            const data = awsUploadEnabled
-              ? await uploadImageToS3({
-                  type: 'CHAT_IMAGE',
-                  // base64: '',
-                  filePath: localPath,
-                })
-              : await uploadImageToCloudinary({
-                  type: 'CHAT_IMAGE',
-                  base64: '',
-                  filePath: localPath,
-                });
+            const data = await uploadImageToS3({
+              type: 'CHAT_IMAGE',
+              // base64: '',
+              filePath: localPath,
+            });
 
             //       /**
             //        * At the time of writing, sending only a single image was supported. For that
@@ -146,18 +130,12 @@ const useSendAIBotMessageMutation = ({
               message: {
                 ...message,
                 content: [
-                  awsUploadEnabled
-                    ? {
-                        ...message.content[0],
-                        url: data?.url ?? '',
-                        awsPublicId: data?.awsId,
-                        thumbnailUrl: data?.url ?? '',
-                      }
-                    : {
-                        ...message.content[0],
-                        url: data?.url ?? '',
-                        cloudinaryPublicId: data?.cloudinaryPublicId,
-                      },
+                  {
+                    ...message.content[0],
+                    url: data?.url ?? '',
+                    awsPublicId: data?.awsId,
+                    thumbnailUrl: data?.url ?? '',
+                  },
                 ],
               },
               isRetry: isRetry,
@@ -179,17 +157,11 @@ const useSendAIBotMessageMutation = ({
       ) {
         const localPath = message.content[0].url;
 
-        const data = awsUploadEnabled
-          ? await uploadImageToS3({
-              type: 'CHAT_IMAGE',
-              // base64: '',
-              filePath: localPath,
-            })
-          : await uploadImageToCloudinary({
-              type: 'CHAT_IMAGE',
-              base64: '',
-              filePath: localPath,
-            });
+        const data = await uploadImageToS3({
+          type: 'CHAT_IMAGE',
+          // base64: '',
+          filePath: localPath,
+        });
 
         /**
          * At the time of writing, sending only a single image was supported. For that
@@ -204,18 +176,12 @@ const useSendAIBotMessageMutation = ({
           message: {
             ...message,
             content: [
-              awsUploadEnabled
-                ? {
-                    ...message.content[0],
-                    url: data?.url ?? '',
-                    awsPublicId: data?.awsId,
-                    thumbnailUrl: data?.url ?? '',
-                  }
-                : {
-                    ...message.content[0],
-                    url: data?.url ?? '',
-                    cloudinaryPublicId: data?.cloudinaryPublicId,
-                  },
+              {
+                ...message.content[0],
+                url: data?.url ?? '',
+                awsPublicId: data?.awsId,
+                thumbnailUrl: data?.url ?? '',
+              },
             ],
           },
           isRetry: isRetry,
