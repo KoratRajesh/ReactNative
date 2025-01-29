@@ -1,10 +1,12 @@
 export { default as AddToMyProfileButtons } from './AddToMyProfileButtons';
 export { default as AddToProfileGuideSheet } from './AddToProfileGuideSheet';
+export { default as EmptyPersonalityInsightsView } from './EmptyPersonalityInsightsView';
 export { default as ItsMeOrNotButtons } from './ItsMeOrNotButtons';
+export { default as NewInsiteSnackbar } from './NewInsiteSnackbar';
 export { default as PersonalityInsightsMainCard } from './PersonalityInsightsMainCard';
 export { default as PIAccuracyFeedbackSheet } from './PIAccuracyFeedbackSheet';
-export { default as UserPhotoNAppLogoRow } from './UserPhotoNAppLogoRow';
-export { default as TextArea } from './TextArea';
-export { default as WhatIsItBottomSheet } from './WhatIsItBottomSheet';
 export { default as ShareWithFriendsButton } from './ShareWithFriendsButton';
-export { default as NewInsiteSnackbar } from './NewInsiteSnackbar';
+export { default as TextArea } from './TextArea';
+export { default as UserPhotoNAppLogoRow } from './UserPhotoNAppLogoRow';
+export { default as WhatIsItBottomSheet } from './WhatIsItBottomSheet';
+export { default as YourThoughtsMatterView } from './YourThoughtsMatterView';

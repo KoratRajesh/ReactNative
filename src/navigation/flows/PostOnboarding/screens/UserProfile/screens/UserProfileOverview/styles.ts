@@ -23,6 +23,12 @@ const styles = StyleSheet.create({
     paddingRight: dimensions[5],
     paddingTop: 4,
   },
+  viewHeight: {
+    height: 20,
+  },
+  viewSpacing: {
+    paddingHorizontal: 20,
+  },
   wrapper: {
     flex: 1,
   },

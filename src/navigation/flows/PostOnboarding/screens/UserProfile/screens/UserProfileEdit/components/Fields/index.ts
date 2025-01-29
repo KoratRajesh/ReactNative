@@ -17,6 +17,7 @@ export { default as HometownField } from './Hometown';
 export { default as LanguagesField } from './Languages';
 export { default as DatingIntentionField } from './DatingIntention';
 export { default as PromptsField } from './Prompts';
+export { default as PersonalityInsightsField } from './PersonalityInsights';
 
 export { FieldRef } from './types';
 export { DatingIntentionFieldRef } from './DatingIntention/types';

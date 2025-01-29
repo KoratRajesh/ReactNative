@@ -5,6 +5,7 @@ import {
   FirstPersonalityInsights,
   PersonalityFTU,
   PersonalityInsightsHome,
+  AllPersonalityInsightsCards,
 } from './screens';
 
 const MemePersonalityInsightsStack =
@@ -31,6 +32,10 @@ const MemePersonalityInsightsFlow = () => {
       <MemePersonalityInsightsStack.Screen
         component={FirstPersonalityInsights}
         name="FirstPersonalityInsights"
+      />
+      <MemePersonalityInsightsStack.Screen
+        component={AllPersonalityInsightsCards}
+        name="AllPersonalityInsightsCards"
       />
     </MemePersonalityInsightsStack.Navigator>
   );

@@ -18,7 +18,7 @@ import AnimatedLottieView from 'lottie-react-native';
 
 const gradientColors = ['#475A4E', '#2F3B41'];
 const PersonalityInsightsMainCard = ({ hideShareButton = false }: Props) => {
-  const loaderLottieRef = useRef<AnimatedLottieView>(null);
+  const raysLottieRef = useRef<AnimatedLottieView>(null);
   const onTapNotMe = () => {};
   const onTapThatsMe = () => {
     startRotation();
@@ -30,7 +30,7 @@ const PersonalityInsightsMainCard = ({ hideShareButton = false }: Props) => {
   const rotation = useRef(new Animated.Value(0)).current;
 
   const startRotation = () => {
-    loaderLottieRef.current?.play();
+    raysLottieRef.current?.play();
     Animated.sequence([
       Animated.timing(rotation, {
         toValue: 1,
@@ -73,12 +73,12 @@ const PersonalityInsightsMainCard = ({ hideShareButton = false }: Props) => {
           </View>
           <View style={styles.topIcon}>
             <AnimatedLottieView
-              ref={loaderLottieRef}
+              ref={raysLottieRef}
               cacheComposition={false}
               loop={false}
               source={require('@assets/lottie/personality-insights/rays.json')}
               speed={1.5}
-              style={styles.tapLottie}
+              style={styles.rayLottie}
             />
             <AnimatedFastImage
               resizeMode="contain"

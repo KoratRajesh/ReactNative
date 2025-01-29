@@ -6,7 +6,7 @@ import {
   MemeSwipeCountManager,
   NotificationManager,
 } from '@managers';
-import { AppState, View } from 'react-native';
+import { AppState, Modal, View } from 'react-native';
 import { BottomSheet, BottomSheetRef } from '@components';
 import {
   ContentContainer,
@@ -34,16 +34,19 @@ import Toast from 'react-native-toast-message';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { dimensions } from '@foundation';
 import styles from './styles';
-import { useIsFocused } from '@react-navigation/native';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { NewInsiteSnackbar } from '../../../MemePersonalityInsights/components';
+import { PostOnboardingNavigationProp } from '@navigation/flows/PostOnboarding/types';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
 // TODO: remove this context provider later
 
 const MemeSwipeScreen = () => {
+  const navigation = useNavigation<PostOnboardingNavigationProp>();
   const { top } = useSafeAreaInsets();
   const queryClient = useQueryClient();
 
@@ -76,6 +79,7 @@ const MemeSwipeScreen = () => {
   });
 
   const client = useQueryClient();
+  const [isInsiteSnackbarVisible, setIsInsiteSnackbarVisible] = useState(false);
 
   /**
    * Handle interventions
@@ -364,6 +368,17 @@ const MemeSwipeScreen = () => {
       <BottomSheet ref={memeReasonSheetRef}>
         <MemeReasonBottomSheet />
       </BottomSheet>
+      <Modal transparent animationType="fade" visible={isInsiteSnackbarVisible}>
+        <NewInsiteSnackbar
+          openFullScreen={() => {
+            setIsInsiteSnackbarVisible(false);
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+            navigation.navigate('MemePersonalityInsights', {
+              screen: 'PersonalityFTU',
+            });
+          }}
+        />
+      </Modal>
     </MemeShareSheetProvider>
   );
 };

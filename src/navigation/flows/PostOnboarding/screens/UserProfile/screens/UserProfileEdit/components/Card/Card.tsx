@@ -13,6 +13,7 @@ import {
   MemesField,
   MusicListField,
   NameField,
+  PersonalityInsightsField,
   PromptsField,
   PronounsField,
   ReligionField,
@@ -76,9 +77,11 @@ const Card = forwardRef<EditCardRef, Props>(
       routeToRejectedPose,
       openProfileCompleteModal,
       scrollTo,
+      navigateToPersonalityInsights,
     },
     editCardRef
   ) => {
+    const personalityInsightsFieldRef = useRef<FieldRef>(null);
     const bingeListFieldRef = useRef<FieldRef>(null);
     const musicListFieldRef = useRef<FieldRef>(null);
     const galleryFieldRef = useRef<AddPhotoRef>(null);
@@ -644,6 +647,11 @@ const Card = forwardRef<EditCardRef, Props>(
                   </View>
                 </>
               </Show>
+              <View style={styles.sectionDivider} />
+              <PersonalityInsightsField
+                ref={personalityInsightsFieldRef}
+                addNewInsite={navigateToPersonalityInsights}
+              />
               <View style={styles.sectionDivider} />
               <Show when={(user?.watchlist?.length ?? 0) > 0}>
                 <MoreOptionsTip scrollTo={scrollTo} section="bingelist" />

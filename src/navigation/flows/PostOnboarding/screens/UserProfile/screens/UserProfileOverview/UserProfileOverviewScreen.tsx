@@ -14,12 +14,11 @@ import {
   InstagramExploreCard,
   InviteYourCrushCard,
   MonetizationCard,
+  PersonalityInsightsCard,
   PurchaseCard,
 } from './components';
 
 import * as Haptics from 'expo-haptics';
-
-import { dimensions } from '@foundation';
 import {
   useFetchAvailableItems,
   useFetchInitData,
@@ -250,11 +249,23 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     }
   }, [route.params]);
 
+  const onTapPersonalityInsightsCard = useCallback(() => {
+    navigation.navigate('MemePersonalityInsights', {
+      screen: 'PersonalityInsightsHome',
+    });
+  }, [navigation]);
+
   const cardList = useMemo(() => {
     const list = [] as React.JSX.Element[];
 
+    const personalityInsightsCard = (
+      <View style={styles.viewSpacing}>
+        <PersonalityInsightsCard onTapCard={onTapPersonalityInsightsCard} />
+      </View>
+    );
+
     const referralCard = (
-      <View style={{ paddingHorizontal: 20 }}>
+      <View style={styles.viewSpacing}>
         <ReferralCard
           onPressInvite={() => {
             AnalyticsManager.logEvent({
@@ -270,11 +281,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     const ugcCard = (
       <Show when={!!user}>
         <Show when={!!initData?.isUgcEnabled}>
-          <View
-            style={{
-              paddingHorizontal: dimensions[5],
-            }}
-          >
+          <View style={styles.viewSpacing}>
             <MemeOfficerCard
               navigateToCreateHandle={navigateToCreateHandle}
               navigateToMemeProfile={navigateToUgc}
@@ -291,22 +298,16 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     );
 
     const inviteCrushCard = (
-      <View
-        style={{
-          paddingHorizontal: dimensions[5],
-        }}
-      >
+      <View style={styles.viewSpacing}>
         <InviteYourCrushCard />
       </View>
     );
 
-    const spacingView = (
-      <View
-        style={{
-          height: 20,
-        }}
-      />
-    );
+    const spacingView = <View style={styles.viewHeight} />;
+
+    //TODO: add condition
+    list.push(spacingView);
+    list.push(personalityInsightsCard);
 
     if (!data?.userAppConfig.clickedInstagramFollow) {
       list.push(spacingView);
@@ -354,6 +355,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     initData?.isUgcEnabled,
     navigateToUgc,
     navigation,
+    onTapPersonalityInsightsCard,
     user,
   ]);
 

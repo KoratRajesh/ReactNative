@@ -22,6 +22,7 @@ const colors = {
     arcticBlue: '#DEEDF7',
     white: '#FFFFFF',
     tidalGreen: '#EBFFAF',
+    green: '#0E393C',
   },
   typography: {
     vampireBlack: '#050505',

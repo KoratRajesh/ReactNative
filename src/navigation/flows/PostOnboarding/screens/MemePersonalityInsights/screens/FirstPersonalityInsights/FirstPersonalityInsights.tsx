@@ -1,6 +1,6 @@
 import {
   CrossIcon,
-  QuestionIcon,
+  FaqIcon,
   ScreenFrame,
   ShareIcon,
   StyledText,
@@ -72,13 +72,10 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
       <View style={[styles.headerWrap, wrapperStyle]}>
         <View style={styles.headerButtons}>
           <Pressable style={styles.closeButton} onPress={closeButtonHandler}>
-            <CrossIcon color={colors.background.white} size={dimensions[5]} />
+            <CrossIcon color={colors.background.white} size={dimensions[4]} />
           </Pressable>
           <Pressable style={styles.closeButton} onPress={closeButtonHandler}>
-            <QuestionIcon
-              color={colors.background.white}
-              size={dimensions[5]}
-            />
+            <FaqIcon size={dimensions[4]} />
           </Pressable>
         </View>
       </View>

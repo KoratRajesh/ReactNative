@@ -1,0 +1,39 @@
+import { borderRadii, colors, dimensions } from '@foundation';
+import { StyleSheet } from 'react-native';
+
+const styles = StyleSheet.create({
+  doge: {
+    aspectRatio: 1 / 1,
+    height: dimensions[13],
+  },
+  footerDoodle: {
+    ...StyleSheet.absoluteFillObject,
+    opacity: 0.7,
+  },
+  infoWrap: {
+    flex: 1,
+    gap: dimensions[1],
+    paddingRight: dimensions[4],
+  },
+  piLottie: {
+    height: 104,
+    width: 88,
+  },
+  subTitle: { color: colors.typography.tDisabled },
+  titlWrap: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[1],
+  },
+  title: { color: colors.common.white },
+  wrapper: {
+    alignItems: 'center',
+    backgroundColor: colors.background.green,
+    borderRadius: borderRadii.lg,
+    flexDirection: 'row',
+    gap: dimensions[2],
+    overflow: 'hidden',
+  },
+});
+
+export default styles;

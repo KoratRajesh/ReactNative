@@ -22,6 +22,7 @@ import { colors, dimensions } from '@foundation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FastImage from 'react-native-fast-image';
 import {
+  EmptyPersonalityInsightsView,
   PersonalityInsightsMainCard,
   ShareWithFriendsButton,
   UserPhotoNAppLogoRow,
@@ -35,7 +36,7 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
   const [selectedTab, setSelectedTab] = useState(0);
   const pagerRef = useRef<PagerView>(null);
   const tabListRef = useRef<FlatList>(null);
-  const [showFirstCardInfo, setShowFirstCardInfo] = useState(false);
+  const [showFirstCardInfo, setShowFirstCardInfo] = useState(true);
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -132,7 +133,9 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
               </View>
             </>
           </Show>
-          <PersonalityInsightsMainCard />
+          <Show fallback={<PersonalityInsightsMainCard />} when={index === 1}>
+            <EmptyPersonalityInsightsView />
+          </Show>
           <View style={styles.shareButton}>
             <ShareWithFriendsButton onTapShare={onTapShareWithFriends} />
           </View>
@@ -171,8 +174,8 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
           style={styles.pagerView}
           onPageSelected={(e) => onPageChange(e.nativeEvent.position)}
         >
-          {menuList.map((_, index) => (
-            <View key={index} style={styles.page}>
+          {menuList.map((item) => (
+            <View key={`${item}`} style={styles.page}>
               {renderNestedPagerView()}
             </View>
           ))}

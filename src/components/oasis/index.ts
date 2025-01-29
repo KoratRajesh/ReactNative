@@ -21,6 +21,7 @@ export { default as CenterModal } from './CenterModal';
 export { default as AuthImage } from './AuthImage';
 export { default as HighlightedText } from './HighlightedText';
 export { default as GradientText } from './GradientText';
+export { default as GradientBorderView } from './GradientBorderView';
 
 // Named exports
 export * from './BlurView';

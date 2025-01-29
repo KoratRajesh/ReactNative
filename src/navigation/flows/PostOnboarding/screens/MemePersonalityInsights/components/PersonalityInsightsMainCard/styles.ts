@@ -64,6 +64,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     textAlign: 'center',
   },
+  rayLottie: {
+    bottom: 0,
+    left: 0,
+    position: 'absolute',
+    right: 0,
+    top: 0,
+  },
   shareButton: {
     alignItems: 'center',
     backgroundColor: colors.typography.vampireBlack + convertBase100ToHex(10),
@@ -77,13 +84,6 @@ const styles = StyleSheet.create({
   },
   suggestionTextWrap: {
     paddingTop: dimensions[4],
-  },
-  tapLottie: {
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-    right: 0,
-    top: 0,
   },
   topIcon: {
     alignItems: 'center',

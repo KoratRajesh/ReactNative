@@ -25,6 +25,7 @@ import {
   UgcMemesField,
   EmptyAboutMe,
   DatingIntentionsField,
+  PersonalityInsightsField,
 } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields';
 import { Artist, ProfileUgcMeme, WatchlistItem } from '@types';
 import { Pressable, View } from 'react-native';
@@ -210,6 +211,14 @@ const ViewProfileSheet = ({
             />
           </PaddedWrapper>
         </Show>
+        <PaddedWrapper>
+          <PersonalityInsightsField
+            data={data.watchlist as WatchList}
+            showEmptyState={data.watchlist?.length === 0}
+            variant={'green'}
+            onAddItem={onAddBingeList}
+          />
+        </PaddedWrapper>
         <PaddedWrapper>
           <BingeListField
             data={data.watchlist as WatchList}
