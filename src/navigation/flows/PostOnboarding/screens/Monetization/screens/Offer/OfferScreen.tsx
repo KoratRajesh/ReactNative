@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Modal, View, ViewStyle, AppState } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AnimatedLottieView from 'lottie-react-native';
-import { getProducts } from 'react-native-iap';
+import { getProducts, getSubscriptions, IapIosSk2 } from 'react-native-iap';
 
 import { colors, dimensions, gradients } from '@foundation';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
@@ -41,6 +41,10 @@ const purchasableGroupTypesMap = {
   SUBSCRIPTION: 'subscription',
   READ_RECEIPT: 'readReceipt',
 };
+
+const TEST_ID = 'AS_SUBSCRIPTION_Y_1_v1713265834';
+const TEST_GROUP_ID = 'Premium_subscription_v2';
+console.log({ TEST_GROUP_ID });
 
 const OfferScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -239,6 +243,13 @@ const OfferScreen = ({ navigation, route }: Props) => {
         properties: { group_type: route.params.groupType },
       });
     }
+    console.log('IapIosSk2.isEligibleForIntroOffer');
+    IapIosSk2.isEligibleForIntroOffer(TEST_ID).then((data) =>
+      console.log({ data })
+    );
+    getSubscriptions({ skus: [TEST_ID] }).then((data) =>
+      console.log({ sub: JSON.stringify(data, null, 2) })
+    );
   }, [offerProducts, route.params.groupType]);
 
   useEffect(() => {
@@ -263,6 +274,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
     {
       baseplanId: selectedBasePlan?.id ?? '',
       skuId: selectedBasePlan?.skuId ?? '',
+      // skuId: TEST_ID,
       skuType:
         route.params.groupType === 'SUBSCRIPTION'
           ? 'SUBSCRIPTION'
@@ -358,6 +370,23 @@ const OfferScreen = ({ navigation, route }: Props) => {
     }
   }, []);
 
+  const checkIfEligibleForIntroOffer = useCallback(
+    async (skuId: string) => {
+      const status = await IapIosSk2.subscriptionStatus(skuId);
+      console.log({ status });
+      const sku = data?.data[route.params.groupType].find(
+        (sku) => sku.skuId === skuId
+      );
+      if (!sku || !sku.subscriptionGroupIdentifier) return true;
+      const isEligible = await IapIosSk2.isEligibleForIntroOffer(
+        sku.subscriptionGroupIdentifier
+        // TEST_GROUP_ID
+      );
+      return isEligible;
+    },
+    [data, route.params.groupType]
+  );
+
   const onClickPlan: OnClickPlan = useCallback(
     (plan, label) => {
       const { validityCount, validityType } = getMetricsFromLabel(label);
@@ -375,7 +404,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
     [getMetricsFromLabel, logPurchaseScreenEvents, route.params.groupType]
   );
 
-  const onPressPurchase = useCallback(() => {
+  const onPressPurchase = useCallback(async () => {
     const { validityCount, validityType } = getMetricsFromLabel(buttonLabel);
     setSuccessPurchaseLabel(`You bought ${buttonLabel.slice(4)}`);
 
@@ -388,23 +417,30 @@ const OfferScreen = ({ navigation, route }: Props) => {
     });
     startLoading();
     if (route.params.groupType === 'SUBSCRIPTION') {
+      const isEligibleForIntroOffer = await checkIfEligibleForIntroOffer(
+        selectedBasePlan?.skuId ?? ''
+        // TEST_ID
+      );
+      console.log({ isEligibleForIntroOffer });
       initiateSubscription(
         selectedBasePlan?.skuId ?? '',
+        // TEST_ID,
         selectedBasePlan?.id ?? ''
       );
     } else {
       initiatePurchase(selectedBasePlan?.skuId ?? '');
     }
   }, [
-    buttonLabel,
     getMetricsFromLabel,
-    initiatePurchase,
+    buttonLabel,
     logPurchaseScreenEvents,
     route.params.groupType,
-    selectedBasePlan?.id,
     selectedBasePlan?.skuId,
-    initiateSubscription,
+    selectedBasePlan?.id,
     startLoading,
+    checkIfEligibleForIntroOffer,
+    initiateSubscription,
+    initiatePurchase,
   ]);
 
   return (
