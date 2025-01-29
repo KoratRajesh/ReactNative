@@ -240,7 +240,7 @@ export interface NewUserMeme {
   tags: SingleUploadTag[];
   media_type: string;
   url: string;
-  cloudinary_public_id?: string;
+  cloudinary_public_id?: string | null;
   s3_upload_id?: string;
   publish_sections: number[];
   content_blurhash?: string;

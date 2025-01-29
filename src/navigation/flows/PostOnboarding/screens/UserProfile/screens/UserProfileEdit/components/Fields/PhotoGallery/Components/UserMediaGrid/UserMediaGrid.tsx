@@ -39,7 +39,7 @@ import {
   PhotoPlaceHolder,
 } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/components';
 
-const PhotoTile = ({
+const UserMediaGrid = ({
   selectedPhotos,
   onPressPlusBotton,
   updatePhoto,
@@ -291,4 +291,4 @@ const PlusButton = ({ onPressPlusBotton, picState }: PlusButtonProps) => {
     </View>
   );
 };
-export default PhotoTile;
+export default UserMediaGrid;

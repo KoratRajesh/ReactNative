@@ -50,6 +50,7 @@ const MemeCard = ({
   hideButtons,
   onLongPress,
   setTotalPlayBackTime,
+  isSwiping,
 }: Props) => {
   const isVideo = data.type === 'video';
   const videoRef = useRef<Video>(null);
@@ -286,7 +287,7 @@ const MemeCard = ({
             </View>
           </Show>
 
-          <Show when={autoPlayDisabled ? isVideo : false}>
+          <Show when={autoPlayDisabled ? isVideo && !isSwiping : false}>
             <View
               style={[
                 styles.pressablePlay,

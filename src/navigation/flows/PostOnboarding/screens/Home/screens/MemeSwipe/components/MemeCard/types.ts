@@ -25,6 +25,7 @@ export interface Props {
     showBlackBgShare: boolean
   ) => void;
   hideButtons?: boolean;
+  isSwiping?: boolean;
   onLongPress?: () => void;
   setTotalPlayBackTime: (time: number) => void;
 }

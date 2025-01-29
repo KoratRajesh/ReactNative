@@ -16,15 +16,10 @@ import {
   findMessageInPages,
   updateMessageInPages,
 } from '@hooks/chatData/utils';
-import {
-  sendMessageToCommunity,
-  uploadImageToCloudinary,
-  uploadImageToS3,
-} from '@api';
+import { sendMessageToCommunity, uploadImageToS3 } from '@api';
 
 import type { Message } from '@types';
 import { useAuth } from '../auth';
-import { useFetchInitData } from '@hooks';
 import { useQueryClient } from '@providers';
 
 // import { forceAddMessageToDB } from './useChatListQuery';
@@ -54,10 +49,6 @@ const useSendCommunityMessageMutation = ({
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
-  const { data: uploadSources } = useFetchInitData({
-    select: (data) => data.awsUploadSources,
-  });
-  const awsUploadEnabled = uploadSources ? uploadSources['chat'] : false;
 
   const chatMessageMutation = useMutation({
     mutationFn: async ({
@@ -104,18 +95,11 @@ const useSendCommunityMessageMutation = ({
           ) {
             const localPath = message.content[0].url;
 
-            const data = awsUploadEnabled
-              ? await uploadImageToS3({
-                  type: 'CHAT_IMAGE',
-                  // base64: '',
-                  filePath: localPath,
-                })
-              : await uploadImageToCloudinary({
-                  type: 'CHAT_IMAGE',
-                  base64: '',
-                  filePath: localPath,
-                });
-
+            const data = await uploadImageToS3({
+              type: 'CHAT_IMAGE',
+              // base64: '',
+              filePath: localPath,
+            });
             //       /**
             //        * At the time of writing, sending only a single image was supported. For that
             //        * reason, the image sending mechanism was designed to work for sending a single
@@ -128,18 +112,12 @@ const useSendCommunityMessageMutation = ({
               message: {
                 ...message,
                 content: [
-                  awsUploadEnabled
-                    ? {
-                        ...message.content[0],
-                        url: data?.url ?? '',
-                        awsPublicId: data?.awsId,
-                        thumbnailUrl: data?.url ?? '',
-                      }
-                    : {
-                        ...message.content[0],
-                        url: data?.url ?? '',
-                        cloudinaryPublicId: data?.cloudinaryPublicId,
-                      },
+                  {
+                    ...message.content[0],
+                    url: data?.url ?? '',
+                    awsPublicId: data?.awsId,
+                    thumbnailUrl: data?.url ?? '',
+                  },
                 ],
               },
               isRetry: isRetry,
@@ -166,17 +144,11 @@ const useSendCommunityMessageMutation = ({
             isRetry: isRetry,
           });
         }
-        const data = awsUploadEnabled
-          ? await uploadImageToS3({
-              type: 'CHAT_IMAGE',
-              // base64: '',
-              filePath: localPath,
-            })
-          : await uploadImageToCloudinary({
-              type: 'CHAT_IMAGE',
-              base64: '',
-              filePath: localPath,
-            });
+        const data = await uploadImageToS3({
+          type: 'CHAT_IMAGE',
+          // base64: '',
+          filePath: localPath,
+        });
         return await sendMessageToCommunity({
           authToken,
           chatRoomId,
@@ -184,18 +156,12 @@ const useSendCommunityMessageMutation = ({
           message: {
             ...message,
             content: [
-              awsUploadEnabled
-                ? {
-                    ...message.content[0],
-                    url: data?.url ?? '',
-                    awsPublicId: data?.awsId,
-                    thumbnailUrl: data?.url ?? '',
-                  }
-                : {
-                    ...message.content[0],
-                    url: data?.url ?? '',
-                    cloudinaryPublicId: data?.cloudinaryPublicId,
-                  },
+              {
+                ...message.content[0],
+                url: data?.url ?? '',
+                awsPublicId: data?.awsId,
+                thumbnailUrl: data?.url ?? '',
+              },
             ],
           },
           isRetry: isRetry,
@@ -208,18 +174,11 @@ const useSendCommunityMessageMutation = ({
       ) {
         const localPath = message.content[0].url;
 
-        const data = awsUploadEnabled
-          ? await uploadImageToS3({
-              type: 'CHAT_IMAGE',
-              // base64: '',
-              filePath: localPath,
-            })
-          : await uploadImageToCloudinary({
-              type: 'CHAT_IMAGE',
-              base64: '',
-              filePath: localPath,
-            });
-
+        const data = await uploadImageToS3({
+          type: 'CHAT_IMAGE',
+          // base64: '',
+          filePath: localPath,
+        });
         /**
          * At the time of writing, sending only a single image was supported. For that
          * reason, the image sending mechanism was designed to work for sending a single
@@ -232,18 +191,12 @@ const useSendCommunityMessageMutation = ({
           message: {
             ...message,
             content: [
-              awsUploadEnabled
-                ? {
-                    ...message.content[0],
-                    url: data?.url ?? '',
-                    awsPublicId: data?.awsId,
-                    thumbnailUrl: data?.url ?? '',
-                  }
-                : {
-                    ...message.content[0],
-                    url: data?.url ?? '',
-                    cloudinaryPublicId: data?.cloudinaryPublicId,
-                  },
+              {
+                ...message.content[0],
+                url: data?.url ?? '',
+                awsPublicId: data?.awsId,
+                thumbnailUrl: data?.url ?? '',
+              },
             ],
           },
           isRetry: isRetry,
