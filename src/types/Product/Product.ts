@@ -68,6 +68,7 @@ export interface SKURaw {
   group_type: PurchasableGroupTypes;
   visible_on: VisibleOn[];
   baseplans: BaseplanRaw[];
+  subscription_group_identifier?: string; // subscription only
   card_meta?: {
     text: string;
     icon_url: string;

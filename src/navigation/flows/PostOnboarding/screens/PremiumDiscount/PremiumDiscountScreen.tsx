@@ -473,8 +473,8 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
           onAnimationFinish={onSuccessAnimationFinish}
         />
       </Modal>
-      {/* loader modal */}
 
+      {/* loader modal */}
       <Modal
         statusBarTranslucent
         transparent

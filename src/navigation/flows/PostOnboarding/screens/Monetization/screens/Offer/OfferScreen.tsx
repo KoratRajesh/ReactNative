@@ -1,20 +1,22 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Modal, View, ViewStyle, AppState } from 'react-native';
+import { Modal, View, ViewStyle, AppState, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AnimatedLottieView from 'lottie-react-native';
-import { getProducts, getSubscriptions, IapIosSk2 } from 'react-native-iap';
+import { getProducts, IapIosSk2 } from 'react-native-iap';
 
 import { colors, dimensions, gradients } from '@foundation';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 
-import { OnClickPlan, Props } from './types';
+import { ErrorData, OnClickPlan, Props } from './types';
 import styles from './styles';
 import { CrossIcon, ScreenFrame, TopNavIconButton } from '@components';
 import {
   useFetchOfferProducts,
   useFetchProducts,
   useOfferLimitMutation,
+  useOfferSignatureMutation,
   useSaveOfferInteractionMutation,
+  useUserDetailsQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
@@ -33,6 +35,7 @@ import {
 import { usePurchaseHandler } from '../../hooks';
 import transformOfferbaseplan from '../../../PremiumDiscount/utils/transformOfferbaseplan';
 import { SaveOfferInteractionPayload } from '@api/v1/products/types';
+import { OfferSignatureResponse } from '@api/v1/iap/types';
 
 const purchasableGroupTypesMap = {
   SUPERLIKE: 'superlike',
@@ -44,14 +47,19 @@ const purchasableGroupTypesMap = {
 
 const TEST_ID = 'AS_SUBSCRIPTION_Y_1_v1713265834';
 const TEST_GROUP_ID = 'Premium_subscription_v2';
-console.log({ TEST_GROUP_ID });
+console.log({ TEST_GROUP_ID, TEST_ID });
 
 const OfferScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const { data: offerProducts } = useFetchOfferProducts({});
+  const { mutateAsync } = useOfferSignatureMutation({});
+  const { data: userUuid = '' } = useUserDetailsQuery({
+    select: (data) => data.userUuid,
+  });
   const { data } = useFetchProducts();
 
   const purchasedRef = useRef(false);
+  const firstTimeRef = useRef(true);
 
   const logErrorEvents = useCallback(
     (eventName: string, properties?: Record<string, string>) => {
@@ -119,11 +127,18 @@ const OfferScreen = ({ navigation, route }: Props) => {
   const [loading, setLoading] = useState(false);
   const startLoading = useCallback(() => setLoading(true), []);
   const stopLoading = useCallback(() => setLoading(false), []);
+
   const [pendingModalVisivle, setPendingModalVisivle] = useState(false);
-  const [errorModalVisivle, setErrorModalVisivle] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string>();
-  const [errorCode, setErrorCode] = useState<string>();
+
+  const [errorData, setErrorData] = useState<ErrorData>({
+    message: '',
+    code: '',
+    isModalVisible: false,
+  });
   const [successPurchaseLabel, setSuccessPurchaseLabel] = useState('');
+
+  const [offerSignatures, setOfferSignatures] =
+    useState<OfferSignatureResponse['data']['signatureDetails']>();
 
   const [successModalVisivle, setSuccessModalVisivle] = useState(false);
   const openSuccessModal = useCallback(() => setSuccessModalVisivle(true), []);
@@ -192,8 +207,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
         return;
       }
 
-      setErrorMessage(error);
-      setErrorCode(errorCode);
+      setErrorData((prev) => ({ ...prev, message: error, code: errorCode }));
       logErrorEvents('Appeared', {
         groupType: route.params.groupType,
         reason: error ?? '',
@@ -201,13 +215,11 @@ const OfferScreen = ({ navigation, route }: Props) => {
       });
 
       if (errorCode !== 'E_USER_CANCELLED') {
-        setErrorModalVisivle(true);
+        setErrorData((prev) => ({ ...prev, isModalVisible: true }));
         purchasedRef.current = true;
         onSaveInteraction('ERROR', 'PURCHASE_INITIATED');
       } else {
-        setErrorModalVisivle(false);
-        setErrorMessage(undefined);
-        setErrorCode(undefined);
+        setErrorData({ code: '', message: '', isModalVisible: false });
       }
     },
     [logErrorEvents, onSaveInteraction, route.params.groupType, stopLoading]
@@ -243,13 +255,6 @@ const OfferScreen = ({ navigation, route }: Props) => {
         properties: { group_type: route.params.groupType },
       });
     }
-    console.log('IapIosSk2.isEligibleForIntroOffer');
-    IapIosSk2.isEligibleForIntroOffer(TEST_ID).then((data) =>
-      console.log({ data })
-    );
-    getSubscriptions({ skus: [TEST_ID] }).then((data) =>
-      console.log({ sub: JSON.stringify(data, null, 2) })
-    );
   }, [offerProducts, route.params.groupType]);
 
   useEffect(() => {
@@ -361,6 +366,25 @@ const OfferScreen = ({ navigation, route }: Props) => {
     return baseplans;
   }, [data, offerProducts, route.params.groupType]);
 
+  const fetchOffers = useCallback(async () => {
+    const appToken = userUuid;
+    const planMap = baseplans.map((item) => {
+      const offers = item.offers;
+      return offers.map((offer) => ({
+        offerId: offer.id,
+        productId: item.skuId,
+      }));
+    });
+    const { data } = await mutateAsync({
+      offer_details: planMap.flat().map((item) => ({
+        app_account_token: appToken,
+        offer_identifier: item.offerId,
+        product_sku_id: item.productId,
+      })),
+    });
+    setOfferSignatures(data.data.signatureDetails);
+  }, [baseplans, mutateAsync, userUuid]);
+
   const getMetricsFromLabel = useCallback((label: string) => {
     const metrics = label.split(' ');
     if (metrics[1] == 'Lifetime') {
@@ -372,6 +396,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
 
   const checkIfEligibleForIntroOffer = useCallback(
     async (skuId: string) => {
+      if (Platform.OS !== 'ios') return true;
       const status = await IapIosSk2.subscriptionStatus(skuId);
       console.log({ status });
       const sku = data?.data[route.params.groupType].find(
@@ -386,6 +411,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
     },
     [data, route.params.groupType]
   );
+  console.log({ checkIfEligibleForIntroOffer });
 
   const onClickPlan: OnClickPlan = useCallback(
     (plan, label) => {
@@ -407,6 +433,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
   const onPressPurchase = useCallback(async () => {
     const { validityCount, validityType } = getMetricsFromLabel(buttonLabel);
     setSuccessPurchaseLabel(`You bought ${buttonLabel.slice(4)}`);
+    const offerId = selectedBasePlan?.selectedOfferId ?? '';
 
     logPurchaseScreenEvents('Buy Button', {
       groupType: route.params.groupType,
@@ -417,15 +444,20 @@ const OfferScreen = ({ navigation, route }: Props) => {
     });
     startLoading();
     if (route.params.groupType === 'SUBSCRIPTION') {
-      const isEligibleForIntroOffer = await checkIfEligibleForIntroOffer(
-        selectedBasePlan?.skuId ?? ''
-        // TEST_ID
-      );
-      console.log({ isEligibleForIntroOffer });
+      // const isEligibleForIntroOffer = await checkIfEligibleForIntroOffer(
+      //   selectedBasePlan?.skuId ?? ''
+      //   // TEST_ID
+      // );
+      const iosOfferDetails =
+        Platform.OS === 'ios' && offerSignatures
+          ? offerSignatures[offerId]
+          : undefined;
+
       initiateSubscription(
         selectedBasePlan?.skuId ?? '',
-        // TEST_ID,
-        selectedBasePlan?.id ?? ''
+        selectedBasePlan?.id ?? '',
+        offerId,
+        iosOfferDetails
       );
     } else {
       initiatePurchase(selectedBasePlan?.skuId ?? '');
@@ -433,15 +465,23 @@ const OfferScreen = ({ navigation, route }: Props) => {
   }, [
     getMetricsFromLabel,
     buttonLabel,
+    selectedBasePlan,
     logPurchaseScreenEvents,
     route.params.groupType,
-    selectedBasePlan?.skuId,
-    selectedBasePlan?.id,
     startLoading,
-    checkIfEligibleForIntroOffer,
+    offerSignatures,
     initiateSubscription,
     initiatePurchase,
   ]);
+
+  useEffect(() => {
+    if (firstTimeRef.current) {
+      if (Platform.OS === 'ios') {
+        fetchOffers();
+        firstTimeRef.current = false;
+      }
+    }
+  }, [fetchOffers]);
 
   return (
     <ScreenFrame colors={gradients.tidalGradient}>
@@ -484,25 +524,28 @@ const OfferScreen = ({ navigation, route }: Props) => {
             groupType: route.params.groupType,
           });
           setPendingModalVisivle(false);
-          setErrorMessage(undefined);
+          setErrorData((prev) => ({ ...prev, message: '' }));
         }}
       />
 
       {/* error modal */}
       <PaymentErrorModal
         ref={errorLottieRef}
-        errorMessage={errorMessage as string}
-        isModalVisible={errorModalVisivle}
+        errorMessage={errorData.message}
+        isModalVisible={errorData.isModalVisible}
         label="Retry"
         onShow={() => errorLottieRef.current?.play()}
         onClose={() => {
           logErrorEvents('Retry Button', {
             groupType: route.params.groupType,
-            reason: errorMessage as string,
-            errorCode: errorCode ?? '',
+            reason: errorData.message,
+            errorCode: errorData.code,
           });
-          setErrorModalVisivle(false);
-          setErrorMessage(undefined);
+          setErrorData({
+            code: '',
+            isModalVisible: false,
+            message: '',
+          });
         }}
       />
 

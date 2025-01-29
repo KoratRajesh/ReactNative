@@ -12,6 +12,9 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useMemo } from 'react';
 import { colors } from '@foundation';
 
+const OFFER_END_DATE = '2025-02-14';
+const OFFER_END_DISPLAY_DATE = '14/02/25';
+
 const OfferCard = ({
   baseplans,
   buttonLabel,
@@ -27,7 +30,7 @@ const OfferCard = ({
   const type = groupType === 'SUBSCRIPTION' ? 'SUBSCRIPTION' : 'CONSUMABLE';
   const isTodayBefore17Nov = useMemo(() => {
     const today = new Date();
-    const targetDate = new Date('2024-11-17');
+    const targetDate = new Date(OFFER_END_DATE);
     return today <= targetDate;
   }, []);
 
@@ -57,7 +60,7 @@ const OfferCard = ({
     <ScrollView contentContainerStyle={{ paddingTop: 12 }}>
       <View style={styles.wrapper}>
         <StyledText style={styles.text} variant="b-ultra">
-          {isTodayBefore17Nov ? 'SINGLES DAY SPECIAL 🩵' : 'ONLY FOR YOU ❤️'}
+          {isTodayBefore17Nov ? `VALENTINE'S DAY SPECIAL` : 'ONLY FOR YOU ❤️'}
         </StyledText>
         <Show when={isTodayBefore17Nov}>
           <LinearGradient
@@ -72,7 +75,7 @@ const OfferCard = ({
             ]}
           >
             <StyledText style={styles.popularText} variant="b2-m">
-              ⏳ Offer ends 17/11/24
+              ⏳ Offer ends {OFFER_END_DISPLAY_DATE}
             </StyledText>
           </LinearGradient>
         </Show>

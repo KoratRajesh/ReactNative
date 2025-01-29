@@ -1,4 +1,4 @@
-import { Dimensions, Modal, View } from 'react-native';
+import { Dimensions, Modal, Pressable, View } from 'react-native';
 
 import {
   BottomSheet,
@@ -6,6 +6,7 @@ import {
   BottomSheetRef,
   ScreenFrame,
   Show,
+  StyledText,
 } from '@components';
 import {
   AppRatingCard,
@@ -15,11 +16,12 @@ import {
   InviteYourCrushCard,
   MonetizationCard,
   PurchaseCard,
+  ValentineOfferCard,
 } from './components';
 
 import * as Haptics from 'expo-haptics';
 
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import {
   useFetchAvailableItems,
   useFetchInitData,
@@ -49,6 +51,10 @@ import { useSharedValue } from 'react-native-reanimated';
 import { CreateHandleBottomSheet } from './components';
 import styles from './styles';
 import type { PremiumMap, Props } from './types';
+import { useFocusEffect } from '@react-navigation/native';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import Tip from '@components/oasis/Tooltip/Tip';
+import FastImage from 'react-native-fast-image';
 
 // Duration of each frame if the app is run in 60 FPS.
 const CARD_WIDTH = Dimensions.get('window').width * 0.8;
@@ -120,6 +126,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
   const [type, setType] = useState<PurchasableGroupTypes | ''>('');
   const [invoiceTitle, setInvoiceTitle] = useState('');
+  const [isValentineOfferVisible, setIsValentineOfferVisible] = useState(false);
   const scrollOffset = useSharedValue(0);
 
   const navigateToCreateHandle = () => {
@@ -194,6 +201,33 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     }
   };
 
+  const navigateToOffers = useCallback(() => {
+    navigation.navigate('Monetization', {
+      screen: 'Offer',
+      params: {
+        flow: 'PREMIUM_NUDGE',
+        groupType: 'SUBSCRIPTION',
+        onSuccess: (type, label) => {
+          console.log('type', type);
+          console.log('label', label);
+        },
+      },
+    });
+  }, [navigation]);
+
+  const dismissValentineOffer = useCallback(() => {
+    setIsValentineOfferVisible(false);
+    primitiveStorage.set(
+      MetaInfoStorageKeys.ValentineOfferDismissTs,
+      new Date().getTime()
+    );
+  }, []);
+
+  const onPressValentineOffers = useCallback(() => {
+    navigateToOffers();
+    dismissValentineOffer();
+  }, [dismissValentineOffer, navigateToOffers]);
+
   const onPressPremiumCard = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.MyProfileScreen,
@@ -249,6 +283,40 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       });
     }
   }, [route.params]);
+
+  useFocusEffect(
+    useCallback(() => {
+      console.log('entered eddect');
+      if (availableItems?.hasPremium) {
+        console.log('has premium');
+        return;
+      }
+      const valentineOfferDismissTs = primitiveStorage.getNumber(
+        MetaInfoStorageKeys.ValentineOfferDismissTs
+      );
+      console.log({ valentineOfferDismissTs });
+      const now = new Date().getTime();
+      const twentyFourHours = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
+      if (
+        !valentineOfferDismissTs ||
+        now - valentineOfferDismissTs > twentyFourHours
+      ) {
+        setIsValentineOfferVisible(true);
+      }
+      return () => {
+        dismissValentineOffer();
+      };
+    }, [availableItems?.hasPremium, dismissValentineOffer])
+  );
+
+  useEffect(() => {
+    const listener = primitiveStorage.addOnValueChangedListener((data) => {
+      console.log('listener', { data });
+    });
+    return () => {
+      listener.remove();
+    };
+  }, []);
 
   const cardList = useMemo(() => {
     const list = [] as React.JSX.Element[];
@@ -369,23 +437,52 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             style={styles.listWrapper}
           >
             <Show
-              when={purchasedAnyItems}
+              when={!purchasedAnyItems}
               fallback={
-                <ScrollView
-                  ref={paymentCardsRef}
-                  horizontal
-                  contentContainerStyle={styles.monetizationWrapper}
-                  showsHorizontalScrollIndicator={false}
-                >
-                  {PREMIUM_MAP.map((item) => (
-                    <MonetizationCard
-                      key={item.key}
-                      icon={item.icon}
-                      title={item.title}
-                      onPress={() => navigateToPricing(item.key)}
-                    />
-                  ))}
-                </ScrollView>
+                <>
+                  <ScrollView
+                    ref={paymentCardsRef}
+                    horizontal
+                    contentContainerStyle={styles.monetizationWrapper}
+                    showsHorizontalScrollIndicator={false}
+                  >
+                    {PREMIUM_MAP.map((item) => (
+                      <MonetizationCard
+                        key={item.key}
+                        icon={item.icon}
+                        title={item.title}
+                        onPress={() => navigateToPricing(item.key)}
+                      />
+                    ))}
+                  </ScrollView>
+                  <Pressable
+                    style={styles.premiumNudgeWrapper}
+                    onPress={onPressValentineOffers}
+                  >
+                    <View style={styles.premiumNudgeTip}>
+                      <Tip
+                        color={colors.primary.blueShadesBlue_10}
+                        size={8}
+                        tipPosition="up"
+                      />
+                    </View>
+                    <View style={styles.premiumNudge}>
+                      <StyledText variant="b1-m">
+                        {`Exclusive offer this Valentine's Day!`}
+                      </StyledText>
+                      <StyledText
+                        style={{ color: colors.typography.onyx }}
+                        variant="b2-m"
+                      >
+                        10% OFF on Weekly & Monthly Premium Subscription
+                      </StyledText>
+                      <FastImage
+                        source={require('@images/user-profile/crown-blue.webp')}
+                        style={styles.premiumNudgeCrown}
+                      />
+                    </View>
+                  </Pressable>
+                </>
               }
             >
               <View style={{ paddingHorizontal: 20, paddingTop: 16 }}>
@@ -398,6 +495,14 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             {cardList}
             <FooterCard />
           </ScrollView>
+          <Show when={isValentineOfferVisible}>
+            <Pressable
+              style={styles.valentineOfferWrapper}
+              onPress={onPressValentineOffers}
+            >
+              <ValentineOfferCard dismissModal={dismissValentineOffer} />
+            </Pressable>
+          </Show>
         </View>
         <BottomSheet
           ref={handleSheetRef}

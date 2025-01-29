@@ -314,6 +314,7 @@ const usePurchaseHandler = (
       const { deviceKey } = await getDeviceKey();
       const subscriptions = await getSubscriptions({ skus: [skuId] });
       if (Platform.OS === 'android') {
+        console.log({ subscriptions, skuId });
         const subscription = subscriptions[0] as SubscriptionAndroid;
         let subscriptionItem: SubscriptionOfferAndroid | undefined;
         if (offerId) {
@@ -356,6 +357,9 @@ const usePurchaseHandler = (
       }
     } catch (error) {
       console.log('error', error);
+      if (onError) {
+        onError(error.message, false, 'INVALID_STOREKIT');
+      }
     }
   };
   return { initiatePurchase, initiateSubscription };
