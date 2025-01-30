@@ -1,5 +1,5 @@
 import { Baseplan } from '@types';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FetchOffersProps, Props } from './types';
 import {
   useFetchOfferProducts,
@@ -24,7 +24,6 @@ const useOfferUtils = ({
     select: (data) => data.userUuid,
   });
   const { mutateAsync } = useOfferSignatureMutation({});
-  const firstTimeRef = useRef(true);
 
   const [offerSignatures, setOfferSignatures] =
     useState<OfferSignatureResponse['data']['signatureDetails']>();
@@ -102,13 +101,8 @@ const useOfferUtils = ({
   );
 
   useEffect(() => {
-    if (
-      firstTimeRef.current &&
-      Platform.OS === 'ios' &&
-      subscriptionBaseplans.length > 0
-    ) {
+    if (Platform.OS === 'ios' && subscriptionBaseplans.length > 0) {
       fetchOffers({ baseplans: subscriptionBaseplans });
-      firstTimeRef.current = false;
     }
   }, [fetchOffers, subscriptionBaseplans]);
 

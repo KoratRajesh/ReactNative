@@ -33,8 +33,6 @@ import {
   useFetchAvailableItems,
   useFetchInitData,
   useFetchProducts,
-  useInitDataMutation,
-  useSendFacebookEventMutation,
   useUserDetailsQuery,
 } from '@hooks';
 import { Baseplan, SKU } from '@types';
@@ -47,6 +45,7 @@ import {
 import { AnalyticsManager, EventEnum } from '@managers';
 import { PauseInfoModal } from '@navigation/flows/Common';
 import { usePurchaseHandler } from '../../hooks';
+import { useSendAdEvents } from './hooks';
 
 const titleMap = [
   { title: 'Schmooze Premium' },
@@ -135,13 +134,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const { data: showPriceWhilePurchase } = useFetchInitData({
     select: (data) => data.showPriceWhilePurchase,
   });
-  const { data: userAppConfig } = useFetchInitData({
-    select: (data) => data.userAppConfig,
-  });
-
-  const { mutate: initMutate } = useInitDataMutation();
-
-  const { mutate: facebookMutate } = useSendFacebookEventMutation({});
 
   const [showPauseModal, setShowPauseModal] = useState(false);
 
@@ -171,68 +163,13 @@ const PricingScreen = ({ navigation, route }: Props) => {
     []
   );
 
-  const sentEventRef = useRef(false);
-
   const isPremiumNudgeVisible = useMemo(() => {
     return !isCarouselSwipeable && !hasPremium && selectedPlans[index]
       ? selectedPlans[index].sku.groupType !== 'READ_RECEIPT'
       : false;
   }, [hasPremium, index, isCarouselSwipeable, selectedPlans]);
 
-  const sendEvents = useCallback(() => {
-    if (
-      userAppConfig &&
-      !sentEventRef.current &&
-      !userAppConfig.adEvents['payment_event_sent']
-    ) {
-      sentEventRef.current = true;
-      initMutate({
-        adEvents: {
-          ...userAppConfig.adEvents,
-          payment_event_sent: true,
-        },
-      });
-      if (
-        userAppConfig.activityDateSet.length <= 2 &&
-        !userAppConfig.adEvents['d01_payment_event_sent']
-      ) {
-        facebookMutate({
-          eventName: 'd01_paid_user',
-        });
-        facebookMutate({
-          eventName: 'purchased_in_app',
-        });
-        AnalyticsManager.registerAdsEvent('d01_paid_user');
-        AnalyticsManager.registerAdsEvent('purchased_in_app');
-
-        if (userData?.gender != 'Non-Binary') {
-          facebookMutate({
-            eventName: `d01_${userData?.gender}_paid_user`,
-          });
-          AnalyticsManager.registerAdsEvent(
-            `d01_${userData?.gender}_paid_user`.toLowerCase()
-          );
-          facebookMutate({
-            eventName: `${userData?.gender}_purchased_in_app`,
-          });
-          AnalyticsManager.registerAdsEvent(
-            `${userData?.gender}_purchased_in_app`.toLowerCase()
-          );
-        }
-      } else {
-        facebookMutate({
-          eventName: 'purchased_in_app',
-        });
-        AnalyticsManager.registerAdsEvent('purchased_in_app');
-        facebookMutate({
-          eventName: `${userData?.gender}_purchased_in_app`,
-        });
-        AnalyticsManager.registerAdsEvent(
-          `${userData?.gender}_purchased_in_app`.toLowerCase()
-        );
-      }
-    }
-  }, [facebookMutate, initMutate, userAppConfig, userData?.gender]);
+  const { sendEvents } = useSendAdEvents();
 
   const onError = useCallback(
     (error: string, pending: boolean, errorCode: string) => {
@@ -330,7 +267,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
     listToReturn.push(sortPlansByPopularity(data.data['SUPERLIKE']));
     listToReturn.push(sortPlansByPopularity(data.data['COMPLIMENT']));
     listToReturn.push(sortPlansByPopularity(data.data['TWO_X_MEMES']));
-
     listToReturn.push(sortPlansByPopularity(data.data['READ_RECEIPT']));
 
     return listToReturn;
