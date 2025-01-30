@@ -39,10 +39,11 @@ import {
 } from '@hooks';
 import { Baseplan, SKU } from '@types';
 import {
+  getMetricsFromLabel,
   getPopularPlanIds,
   getUniqueSkus,
   sortPlansByPopularity,
-} from './utils';
+} from '../../utils';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { PauseInfoModal } from '@navigation/flows/Common';
 import { usePurchaseHandler } from '../../hooks';
@@ -170,15 +171,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
     []
   );
 
-  const getMetricsFromLabel = useCallback((label: string) => {
-    const metrics = label.split(' ');
-    if (metrics[1] == 'Lifetime') {
-      return { validityCount: 10000, validityType: 'Lifetime' };
-    } else {
-      return { validityCount: parseInt(metrics[1]), validityType: metrics[2] };
-    }
-  }, []);
-
   const sentEventRef = useRef(false);
 
   const isPremiumNudgeVisible = useMemo(() => {
@@ -292,14 +284,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
       },
     });
     openSuccessModal();
-  }, [
-    getMetricsFromLabel,
-    index,
-    openSuccessModal,
-    selectedPlans,
-    sendEvents,
-    stopLoading,
-  ]);
+  }, [index, openSuccessModal, selectedPlans, sendEvents, stopLoading]);
 
   const onSuccessAnimationFinish = () => {
     closeSuccessModal();
@@ -408,7 +393,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
         return newData;
       });
     },
-    [getMetricsFromLabel, index, logPurchaseScreenEvents, selectedPlans]
+    [index, logPurchaseScreenEvents, selectedPlans]
   );
 
   const label = useMemo(() => {
@@ -452,7 +437,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
       initiatePurchase(currentPlan.sku.skuId);
     }
   }, [
-    getMetricsFromLabel,
     index,
     initiatePurchase,
     initiateSubscription,

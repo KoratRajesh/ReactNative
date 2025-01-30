@@ -1,6 +1,6 @@
 import { SKU } from '@types';
+import { SelectedPlan } from '../screens/Pricing/types';
 import { getPurchaseButtonLabel } from '.';
-import { SelectedPlan } from '../types';
 
 const getPopularPlanIds = (list: SKU[][]) => {
   const basePlansMap = new Map<string, SelectedPlan>();

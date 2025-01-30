@@ -14,16 +14,15 @@ import {
   useFetchOfferProducts,
   useFetchProducts,
   useOfferLimitMutation,
-  useOfferSignatureMutation,
   useSaveOfferInteractionMutation,
-  useUserDetailsQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
+  getMetricsFromLabel,
   getPurchaseButtonLabel,
   getUniqueSkus,
   sortPlansByPopularity,
-} from '../Pricing/utils';
+} from '../../utils';
 import { Baseplan, CardMetaItem, OfferVisibleOn } from '@types';
 import { OfferCard } from './components';
 import {
@@ -32,10 +31,8 @@ import {
   PaymentPendingModal,
   PaymentSuccessModal,
 } from '../Pricing/components';
-import { usePurchaseHandler } from '../../hooks';
-import transformOfferbaseplan from '../../../PremiumDiscount/utils/transformOfferbaseplan';
+import { useOfferUtils, usePurchaseHandler } from '../../hooks';
 import { SaveOfferInteractionPayload } from '@api/v1/products/types';
-import { OfferSignatureResponse } from '@api/v1/iap/types';
 
 const purchasableGroupTypesMap = {
   SUPERLIKE: 'superlike',
@@ -45,21 +42,12 @@ const purchasableGroupTypesMap = {
   READ_RECEIPT: 'readReceipt',
 };
 
-const TEST_ID = 'AS_SUBSCRIPTION_Y_1_v1713265834';
-const TEST_GROUP_ID = 'Premium_subscription_v2';
-console.log({ TEST_GROUP_ID, TEST_ID });
-
 const OfferScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const { data: offerProducts } = useFetchOfferProducts({});
-  const { mutateAsync } = useOfferSignatureMutation({});
-  const { data: userUuid = '' } = useUserDetailsQuery({
-    select: (data) => data.userUuid,
-  });
   const { data } = useFetchProducts();
 
   const purchasedRef = useRef(false);
-  const firstTimeRef = useRef(true);
 
   const logErrorEvents = useCallback(
     (eventName: string, properties?: Record<string, string>) => {
@@ -137,9 +125,6 @@ const OfferScreen = ({ navigation, route }: Props) => {
   });
   const [successPurchaseLabel, setSuccessPurchaseLabel] = useState('');
 
-  const [offerSignatures, setOfferSignatures] =
-    useState<OfferSignatureResponse['data']['signatureDetails']>();
-
   const [successModalVisivle, setSuccessModalVisivle] = useState(false);
   const openSuccessModal = useCallback(() => setSuccessModalVisivle(true), []);
   const closeSuccessModal = useCallback(
@@ -151,6 +136,13 @@ const OfferScreen = ({ navigation, route }: Props) => {
     {}
   );
   const { mutateAsync: markOfferAsReadMutation } = useOfferLimitMutation({});
+
+  const { subscriptionBaseplans, offerSignatures } = useOfferUtils({
+    parentScreen: OfferVisibleOn.MATCH_REC,
+    groupType: route.params.groupType,
+    setButtonLabel,
+    setSelectedBasePlan,
+  });
 
   const onSaveInteraction = useCallback(
     (
@@ -279,7 +271,6 @@ const OfferScreen = ({ navigation, route }: Props) => {
     {
       baseplanId: selectedBasePlan?.id ?? '',
       skuId: selectedBasePlan?.skuId ?? '',
-      // skuId: TEST_ID,
       skuType:
         route.params.groupType === 'SUBSCRIPTION'
           ? 'SUBSCRIPTION'
@@ -291,7 +282,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
   );
 
   const baseplans: Baseplan[] = useMemo(() => {
-    if (!offerProducts) return [];
+    if (!offerProducts || route.params.groupType === 'SUBSCRIPTION') return [];
     if (!(route.params.groupType in offerProducts.data)) return [];
     const skus = sortPlansByPopularity(
       offerProducts.data[route.params.groupType]
@@ -316,84 +307,6 @@ const OfferScreen = ({ navigation, route }: Props) => {
     return baseplans;
   }, [offerProducts, route.params.groupType]);
 
-  const baseplansSubscription: Baseplan[] = useMemo(() => {
-    const parentScreen = OfferVisibleOn.MATCH_REC;
-    if (!data || !offerProducts) return [];
-    if (!(route.params.groupType in data.data)) return [];
-    const skus = sortPlansByPopularity(data.data[route.params.groupType]);
-    const offerSkus = sortPlansByPopularity(
-      offerProducts.data[route.params.groupType]
-    );
-    const baseplans: Baseplan[] = [];
-
-    const setPopularPlan = (plan: Baseplan) => {
-      setSelectedBasePlan(plan);
-      const { label } = getPurchaseButtonLabel(
-        plan,
-        false,
-        route.params.groupType
-      );
-      setButtonLabel(label);
-    };
-
-    skus.forEach((sku) => {
-      sku.baseplans.forEach((baseplan) => {
-        const hasOffers = baseplan.offers.length > 0;
-
-        if (hasOffers) {
-          const planCopies = transformOfferbaseplan(baseplan, parentScreen);
-          baseplans.push(...planCopies);
-          // The below logic should ideally be in a useEffect but since we know this is only called once, it's fine here
-          if (baseplan.isPopular) {
-            setPopularPlan(baseplan);
-          }
-        }
-      });
-    });
-
-    for (const sku of offerSkus) {
-      for (const plan of sku.baseplans) {
-        if (plan.validityType === 'LIFETIME') {
-          baseplans.push(plan);
-          if (plan.isPopular) {
-            setPopularPlan(plan);
-          }
-          break;
-        }
-      }
-    }
-
-    return baseplans;
-  }, [data, offerProducts, route.params.groupType]);
-
-  const fetchOffers = useCallback(async () => {
-    const appToken = userUuid;
-    const planMap = baseplans.map((item) => {
-      const offers = item.offers;
-      return offers.map((offer) => ({
-        offerId: offer.id,
-        productId: item.skuId,
-      }));
-    });
-    const { data } = await mutateAsync({
-      offer_details: planMap.flat().map((item) => ({
-        app_account_token: appToken,
-        offer_identifier: item.offerId,
-        product_sku_id: item.productId,
-      })),
-    });
-    setOfferSignatures(data.data.signatureDetails);
-  }, [baseplans, mutateAsync, userUuid]);
-
-  const getMetricsFromLabel = useCallback((label: string) => {
-    const metrics = label.split(' ');
-    if (metrics[1] == 'Lifetime') {
-      return { validityCount: 10000, validityType: 'Lifetime' };
-    } else {
-      return { validityCount: parseInt(metrics[1]), validityType: metrics[2] };
-    }
-  }, []);
-
   const checkIfEligibleForIntroOffer = useCallback(
     async (skuId: string) => {
       if (Platform.OS !== 'ios') return true;
@@ -405,7 +318,6 @@ const OfferScreen = ({ navigation, route }: Props) => {
       if (!sku || !sku.subscriptionGroupIdentifier) return true;
       const isEligible = await IapIosSk2.isEligibleForIntroOffer(
         sku.subscriptionGroupIdentifier
-        // TEST_GROUP_ID
       );
       return isEligible;
     },
@@ -427,7 +339,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
         base_pkan_identifier: plan.id,
       });
     },
-    [getMetricsFromLabel, logPurchaseScreenEvents, route.params.groupType]
+    [logPurchaseScreenEvents, route.params.groupType]
   );
 
   const onPressPurchase = useCallback(async () => {
@@ -444,10 +356,6 @@ const OfferScreen = ({ navigation, route }: Props) => {
     });
     startLoading();
     if (route.params.groupType === 'SUBSCRIPTION') {
-      // const isEligibleForIntroOffer = await checkIfEligibleForIntroOffer(
-      //   selectedBasePlan?.skuId ?? ''
-      //   // TEST_ID
-      // );
       const iosOfferDetails =
         Platform.OS === 'ios' && offerSignatures
           ? offerSignatures[offerId]
@@ -463,9 +371,10 @@ const OfferScreen = ({ navigation, route }: Props) => {
       initiatePurchase(selectedBasePlan?.skuId ?? '');
     }
   }, [
-    getMetricsFromLabel,
     buttonLabel,
-    selectedBasePlan,
+    selectedBasePlan?.selectedOfferId,
+    selectedBasePlan?.skuId,
+    selectedBasePlan?.id,
     logPurchaseScreenEvents,
     route.params.groupType,
     startLoading,
@@ -473,15 +382,6 @@ const OfferScreen = ({ navigation, route }: Props) => {
     initiateSubscription,
     initiatePurchase,
   ]);
-
-  useEffect(() => {
-    if (firstTimeRef.current) {
-      if (Platform.OS === 'ios') {
-        fetchOffers();
-        firstTimeRef.current = false;
-      }
-    }
-  }, [fetchOffers]);
 
   return (
     <ScreenFrame colors={gradients.tidalGradient}>
@@ -505,7 +405,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
             title={assetMeta.titleDesc}
             baseplans={
               route.params.flow === 'PREMIUM_NUDGE'
-                ? baseplansSubscription
+                ? subscriptionBaseplans
                 : baseplans
             }
             onClickPlan={onClickPlan}

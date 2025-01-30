@@ -4,7 +4,7 @@ import { useCallback, useMemo } from 'react';
 import { Props } from './types';
 import { Show, StyledText } from '@components';
 import { colors } from '@foundation';
-import { getPurchaseButtonLabel } from '../../utils';
+import { getPurchaseButtonLabel } from '../../../../utils';
 import styles from './styles';
 
 const PriceCard = ({
