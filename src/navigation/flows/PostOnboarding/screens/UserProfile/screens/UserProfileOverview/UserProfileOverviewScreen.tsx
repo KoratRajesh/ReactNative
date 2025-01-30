@@ -309,15 +309,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     }, [availableItems?.hasPremium, dismissValentineOffer])
   );
 
-  useEffect(() => {
-    const listener = primitiveStorage.addOnValueChangedListener((data) => {
-      console.log('listener', { data });
-    });
-    return () => {
-      listener.remove();
-    };
-  }, []);
-
   const cardList = useMemo(() => {
     const list = [] as React.JSX.Element[];
 
