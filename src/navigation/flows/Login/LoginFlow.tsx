@@ -1,5 +1,3 @@
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
-
 import {
   FUEScreen,
   MultiAccBlockerScreen,
@@ -8,11 +6,10 @@ import {
   UnderageBlockerScreen,
 } from './screens';
 
-import { OTPConfirmationProvider } from './providers';
-
-import navigatorOptions from '../navigatorOptions';
-
 import { LoginFlowStackParamList } from './types';
+import { OTPConfirmationProvider } from './providers';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import navigatorOptions from '../navigatorOptions';
 
 const LoginFlowStack = createNativeStackNavigator<LoginFlowStackParamList>();
 

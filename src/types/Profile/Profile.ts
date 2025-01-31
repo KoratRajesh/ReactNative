@@ -103,6 +103,7 @@ interface UserProfile extends BaseProfile {
   watchlist?: WatchlistItem[];
   hasEnabledReadReceipts: boolean;
   communityHandleName?: string;
+  obfuscatedReferrerId?: string;
   memeSeedItems?: MemeSeed[];
 }
 
