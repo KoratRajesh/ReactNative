@@ -1,3 +1,4 @@
 export type Props = {
-  addNewInsite: () => void;
+  onTapAddNewInsite: () => void;
+  onTapreorder: () => void;
 };

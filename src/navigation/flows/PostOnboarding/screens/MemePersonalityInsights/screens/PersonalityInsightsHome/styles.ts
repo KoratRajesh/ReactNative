@@ -51,6 +51,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.divider.dividerWhiteDiv,
     height: stroke['md'],
   },
+  emptyDataWrapper: {
+    alignItems: 'center',
+    flex: 1,
+    gap: dimensions[7],
+    justifyContent: 'center',
+  },
   footerOverlay: {
     alignItems: 'center',
     bottom: 0,
@@ -119,6 +125,15 @@ const styles = StyleSheet.create({
     gap: dimensions[3],
     paddingRight: dimensions[5],
   },
+  piLottie: {
+    height: 200,
+    width: 160,
+  },
+  piLottieWrap: {
+    backgroundColor: colors.red,
+    borderRadius: borderRadii.lg,
+    overflow: 'hidden',
+  },
   selectedChip: {
     backgroundColor: colors.background.tidalGreen,
   },
@@ -128,10 +143,21 @@ const styles = StyleSheet.create({
   shareButton: {
     alignSelf: 'center',
   },
+  tipWrapper: { bottom: 22, position: 'absolute', right: 10 },
+  title: { color: colors.common.white, textAlign: 'center' },
   titleImage: {
     aspectRatio: 260 / 40,
     height: 40,
+    marginBottom: dimensions[3],
   },
+  toolTipTextWrapper: {
+    backgroundColor: colors.common.black,
+    borderRadius: borderRadii['full'],
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  tooltipText: { color: colors.primary.blueShadesBlue_8 },
+  tooltipWrapper: { position: 'absolute', right: 8, top: 156 },
   wrapper: {
     flex: 1,
   },

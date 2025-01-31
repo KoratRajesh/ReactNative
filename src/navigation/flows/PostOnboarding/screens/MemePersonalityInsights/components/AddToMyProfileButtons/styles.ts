@@ -3,14 +3,16 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   buttonText: {
-    color: colors.typography.tDisabled,
+    color: colors.primary.blueShadesBlue_6,
   },
   buttonWrapper: {
     alignItems: 'center',
     flexDirection: 'row',
     flex: 1,
     gap: dimensions[2],
-    justifyContent: 'center',
+  },
+  infoWrap: {
+    transform: [{ rotate: '180deg' }],
   },
   wrapper: {
     alignItems: 'center',

@@ -14,7 +14,7 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
 
     return (
       <View style={styles.wrapper}>
-        <>
+        <View style={styles.headerWrapper}>
           <View style={styles.header}>
             <StyledText style={styles.headingText} variant="h3">
               My personality
@@ -26,7 +26,7 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
           <StyledText style={styles.subtitleText} variant="b2-m">
             Show a glimpse of your personality on your profile
           </StyledText>
-        </>
+        </View>
         <View style={styles.bodyView}>
           <View style={styles.buttonWrap}>
             <StyledText>Add Button here</StyledText>

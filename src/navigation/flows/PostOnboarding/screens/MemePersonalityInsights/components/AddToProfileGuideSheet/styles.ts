@@ -9,7 +9,6 @@ const styles = StyleSheet.create({
   },
   bottomSheetContent: {
     gap: dimensions[6],
-    width: '100%',
   },
   closeButton: {
     padding: dimensions[1.5],
@@ -19,12 +18,12 @@ const styles = StyleSheet.create({
   },
   lottie: {
     aspectRatio: 302 / 372,
-    height: 372,
     justifyContent: 'center',
   },
   lottieWrapper: {
     backgroundColor: bgColor,
     borderRadius: borderRadii.md,
+    overflow: 'hidden',
   },
   wrapper: { gap: 10 },
 });

@@ -4,6 +4,7 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   bodyView: {
     backgroundColor: colors.primary.blueShadesBlue_10,
+    borderColor: colors.divider.dividerWhiteDiv,
     borderRadius: borderRadii.md,
     borderWidth: borderWidths.normal,
     gap: dimensions[5],
@@ -14,6 +15,10 @@ const styles = StyleSheet.create({
   },
   header: {
     flexDirection: 'row',
+    gap: dimensions[2],
+    justifyContent: 'space-between',
+  },
+  headerWrapper: {
     gap: dimensions[2],
   },
   headingText: { color: colors.typography.vampireBlack },

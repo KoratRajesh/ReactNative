@@ -1,83 +1,54 @@
 import {
-  CrossIcon,
-  QuestionIcon,
+  BackWithShaftIcon,
+  BottomSheet,
+  BottomSheetRef,
+  OutlinedText,
   ScreenFrame,
-  ShareIcon,
   StyledText,
+  TopNavIconButton,
 } from '@components';
-import { Pressable, View, ViewStyle } from 'react-native';
-import FastImage from 'react-native-fast-image';
+import { View } from 'react-native';
 import styles from './styles';
-import { PersonalityInsightsMainCard } from '../../components';
-import { colors, dimensions } from '@foundation';
+import { dimensions } from '@foundation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import * as Haptics from 'expo-haptics';
+// import * as Haptics from 'expo-haptics';
 import { Props } from './types';
-import ViewShot from 'react-native-view-shot';
+import { InsiteLimitSheet } from '../../components';
 import { useRef } from 'react';
 
 const AllPersonalityInsightsCards = ({ navigation }: Props) => {
-  const { top, bottom } = useSafeAreaInsets();
-  const wrapperStyle: ViewStyle = { paddingTop: Math.max(top, dimensions[12]) };
-  const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[8]) };
-  const ref = useRef<ViewShot>(null);
-
-  const closeButtonHandler = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+  const { top } = useSafeAreaInsets();
+  const wrapperStyle = {
+    paddingBottom: 0,
+    paddingTop: Math.max(top, dimensions[12]),
+  };
+  const insiteLimitSheetRef = useRef<BottomSheetRef>(null);
+  const navigateToPreviousScreen = () => {
+    // Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    // insiteLimitSheetRef.current?.present();
     navigation.goBack();
   };
 
-  const onPressShareWithFriends = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    navigation.navigate('MemePersonalityInsights', {
-      screen: 'PersonalityInsightsHome',
-    });
-  };
-
   return (
-    <ScreenFrame>
-      {/* Background Image */}
-      <FastImage
-        source={require('@images/meme-personality-insights/pi_screen_bg.webp')}
-        style={styles.bgImage}
-      />
-      <View style={[styles.headerWrap, wrapperStyle]}>
-        <View style={styles.headerButtons}>
-          <Pressable style={styles.closeButton} onPress={closeButtonHandler}>
-            <CrossIcon color={colors.background.white} size={dimensions[5]} />
-          </Pressable>
-          <Pressable style={styles.closeButton} onPress={closeButtonHandler}>
-            <QuestionIcon
-              color={colors.background.white}
-              size={dimensions[5]}
+    <ScreenFrame screenName="Edit profile screen">
+      <View style={[styles.wrapper, wrapperStyle]}>
+        <View style={styles.headerWrapper}>
+          <View style={styles.titleWrapper}>
+            <TopNavIconButton
+              icon={<BackWithShaftIcon size={dimensions[5]} />}
+              onPress={navigateToPreviousScreen}
             />
-          </Pressable>
-        </View>
-      </View>
-      <View style={styles.wrapper}>
-        {/* Content Section */}
-        <ViewShot ref={ref}>
-          <View style={styles.cardWrapper}>
-            <PersonalityInsightsMainCard hideShareButton />
+            <OutlinedText variant="h2-pro">My personality</OutlinedText>
           </View>
-        </ViewShot>
-        {/* Footer Section */}
-        <View style={[styles.footer, buttonWrapperStyle]}>
-          <View style={styles.divider} />
-          <Pressable
-            style={styles.shareButton}
-            onPress={onPressShareWithFriends}
-          >
-            <ShareIcon
-              color={colors.typography.tDisabled}
-              size={dimensions[4]}
-            />
-            <StyledText style={styles.shareButtonText} variant="b1-m">
-              Share with friends
-            </StyledText>
-          </Pressable>
+        </View>
+        <View style={styles.innerWrapper}>
+          <StyledText>Hold and drag to reorder your insights</StyledText>
+          {/* <CardRender /> */}
         </View>
       </View>
+      <BottomSheet ref={insiteLimitSheetRef}>
+        <InsiteLimitSheet />
+      </BottomSheet>
     </ScreenFrame>
   );
 };

@@ -17,15 +17,15 @@ const styles = StyleSheet.create({
   },
   piLottie: {
     height: 104,
-    width: 88,
+    width: 84,
   },
   subTitle: { color: colors.typography.tDisabled },
-  titlWrap: {
+  title: { color: colors.common.white },
+  titleWrap: {
     alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[1],
   },
-  title: { color: colors.common.white },
   wrapper: {
     alignItems: 'center',
     backgroundColor: colors.background.green,

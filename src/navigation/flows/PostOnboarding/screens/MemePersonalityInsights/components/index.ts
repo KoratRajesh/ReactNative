@@ -10,3 +10,5 @@ export { default as TextArea } from './TextArea';
 export { default as UserPhotoNAppLogoRow } from './UserPhotoNAppLogoRow';
 export { default as WhatIsItBottomSheet } from './WhatIsItBottomSheet';
 export { default as YourThoughtsMatterView } from './YourThoughtsMatterView';
+export { default as ShareFeedbackButtons } from './ShareFeedbackButtons';
+export { default as InsiteLimitSheet } from './InsiteLimitSheet';

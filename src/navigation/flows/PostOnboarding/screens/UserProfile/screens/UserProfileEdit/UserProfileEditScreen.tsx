@@ -410,6 +410,11 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
               openProfileCompleteModal={showProfileCompleteModal}
               routeToProfileVerification={routeToProfileVerification}
               scrollTo={route.params.scrollToSection}
+              navigateToAllInsights={() => {
+                navigation.navigate('MemePersonalityInsights', {
+                  screen: 'AllPersonalityInsightsCards',
+                });
+              }}
               navigateToCSChatRoom={() => {
                 navigation.navigate('CustomerSupport', {
                   screen: 'CsFaq',
@@ -417,6 +422,11 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
               }}
               navigateToEditArtistPreferences={() => {
                 navigation.navigate('EditArtistPreferences');
+              }}
+              navigateToInsightsMainScreen={() => {
+                navigation.navigate('MemePersonalityInsights', {
+                  screen: 'AllPersonalityInsightsCards',
+                });
               }}
               navigateToWatchlistPreferences={() => {
                 navigation.navigate('EditWatchlistPreferences');

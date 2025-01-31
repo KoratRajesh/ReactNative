@@ -20,7 +20,8 @@ export type Props = {
   routeToRejectedPose: () => void;
   openProfileCompleteModal?: boolean;
   scrollTo: EditProfileSectionEnum | undefined;
-  navigateToPersonalityInsights: () => void;
+  navigateToAllInsights: () => void;
+  navigateToInsightsMainScreen: () => void;
 };
 
 export type FieldData = {

@@ -13,6 +13,7 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
+import AnimatedLottieView from 'lottie-react-native';
 import { useEffect, useRef, useState } from 'react';
 import * as Haptics from 'expo-haptics';
 import styles from './styles';
@@ -37,6 +38,8 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
   const pagerRef = useRef<PagerView>(null);
   const tabListRef = useRef<FlatList>(null);
   const [showFirstCardInfo, setShowFirstCardInfo] = useState(true);
+  const [showEmptyState, setShowEmptyState] = useState(true);
+  const lottieRef = useRef<AnimatedLottieView>(null);
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -98,6 +101,7 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
 
   const onTapShareWithFriends = () => {
     // navigation.goBack();
+    setShowEmptyState(true);
   };
 
   const renderNestedPagerView = () => (
@@ -133,8 +137,11 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
               </View>
             </>
           </Show>
-          <Show fallback={<PersonalityInsightsMainCard />} when={index === 1}>
+          <Show when={index === 1}>
             <EmptyPersonalityInsightsView />
+          </Show>
+          <Show when={index !== 1}>
+            <PersonalityInsightsMainCard />
           </Show>
           <View style={styles.shareButton}>
             <ShareWithFriendsButton onTapShare={onTapShareWithFriends} />
@@ -152,34 +159,63 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
           source={require('@images/meme-personality-insights/pi_screen_bg.webp')}
           style={styles.bgImage}
         />
+        <Show
+          when={!showEmptyState}
+          fallback={
+            <View style={styles.emptyDataWrapper}>
+              <FastImage
+                resizeMode="contain"
+                source={require('@images/meme-personality-insights/pi_title.webp')}
+                style={styles.titleImage}
+              />
+              <View style={styles.piLottieWrap}>
+                <AnimatedLottieView
+                  ref={lottieRef}
+                  autoPlay
+                  cacheComposition={false}
+                  loop={false}
+                  source={require('@assets/lottie/personality-insights/pi_with_bg.json')}
+                  speed={1.5}
+                  style={styles.piLottie}
+                />
+              </View>
+              <StyledText style={styles.title} variant="b1">
+                To get better personality insights, swipe memes consciously
+              </StyledText>
+            </View>
+          }
+        >
+          <PagerView
+            ref={pagerRef}
+            initialPage={0}
+            style={styles.pagerView}
+            onPageSelected={(e) => onPageChange(e.nativeEvent.position)}
+          >
+            {menuList.map((item) => (
+              <View key={`${item}`} style={styles.page}>
+                {renderNestedPagerView()}
+              </View>
+            ))}
+          </PagerView>
+        </Show>
         <View style={styles.headerWrap}>
           <View style={[styles.menuWrapper, wrapperStyle]}>
             <Pressable style={styles.closeButton} onPress={closeButtonHandler}>
               <CrossIcon color={colors.background.white} size={dimensions[5]} />
             </Pressable>
-            <Animated.FlatList
-              ref={tabListRef}
-              horizontal
-              contentContainerStyle={styles.pagerheader}
-              data={menuList}
-              keyExtractor={(index) => `${index}`}
-              renderItem={renderHeaderList}
-              showsHorizontalScrollIndicator={false}
-            />
+            <Show when={!showEmptyState}>
+              <Animated.FlatList
+                ref={tabListRef}
+                horizontal
+                contentContainerStyle={styles.pagerheader}
+                data={menuList}
+                keyExtractor={(index) => `${index}`}
+                renderItem={renderHeaderList}
+                showsHorizontalScrollIndicator={false}
+              />
+            </Show>
           </View>
         </View>
-        <PagerView
-          ref={pagerRef}
-          initialPage={0}
-          style={styles.pagerView}
-          onPageSelected={(e) => onPageChange(e.nativeEvent.position)}
-        >
-          {menuList.map((item) => (
-            <View key={`${item}`} style={styles.page}>
-              {renderNestedPagerView()}
-            </View>
-          ))}
-        </PagerView>
       </View>
     </ScreenFrame>
   );

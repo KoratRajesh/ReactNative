@@ -56,6 +56,22 @@ const styles = StyleSheet.create({
   shareButtonText: {
     color: colors.typography.tDisabled,
   },
+  tipWrapper: {
+    bottom: dimensions[8.5],
+    position: 'absolute',
+    right: dimensions[4],
+  },
+  toolTipTextWrapper: {
+    backgroundColor: colors.common.white + convertBase100ToHex(14),
+    borderRadius: borderRadii['full'],
+    padding: dimensions[2],
+  },
+  tooltipText: { color: colors.primary.blueShadesBlue_8 },
+  tooltipWrapper: {
+    position: 'absolute',
+    right: dimensions[4],
+    top: dimensions[13],
+  },
   wrapper: {
     alignItems: 'center',
     borderRadius: 20,

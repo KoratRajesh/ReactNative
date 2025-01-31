@@ -1,25 +1,42 @@
 import { Pressable, View } from 'react-native';
 import styles from './styles';
-import { CrossIcon, StyledText, TickIcon } from '@components';
+import { InfoIcon, PlusIcon, Show, StyledText, TickIcon } from '@components';
 import { colors, dimensions } from '@foundation';
 import { Props } from './types';
 
-const AddToMyProfileButtons = ({ onTapAddToProfile }: Props) => {
+const AddToMyProfileButtons = ({
+  onTapAddToProfile,
+  onTapInfo,
+  isAdded,
+}: Props) => {
   return (
     <View style={styles.wrapper}>
-      <View style={styles.buttonWrapper}>
-        <CrossIcon
-          color={colors.semantics.cinnamonRedRed_1}
-          size={dimensions[6]}
-        />
+      <Pressable
+        style={styles.buttonWrapper}
+        onPress={isAdded ? null : onTapAddToProfile}
+      >
+        <Show
+          when={isAdded}
+          fallback={
+            <PlusIcon
+              color={colors.primary.blueShadesBlue_6}
+              size={dimensions[4]}
+            />
+          }
+        >
+          <TickIcon
+            color={colors.primary.blueShadesBlue_6}
+            size={dimensions[4]}
+          />
+        </Show>
         <StyledText style={styles.buttonText} variant="b2">
-          Not me
+          {`${isAdded ? 'Added to your profile' : 'Add to my profile'}`}
         </StyledText>
-      </View>
-      <Pressable onPress={onTapAddToProfile}>
-        <TickIcon
-          color={colors.semantics.aquaGreenGreen_1}
-          size={dimensions[5]}
+      </Pressable>
+      <Pressable style={styles.infoWrap} onPress={onTapInfo}>
+        <InfoIcon
+          color={colors.primary.blueShadesBlue_6}
+          size={dimensions[4.5]}
         />
       </Pressable>
     </View>

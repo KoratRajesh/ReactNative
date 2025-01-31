@@ -21,7 +21,7 @@ const PersonalityInsightsCard = ({ onTapCard }: Props) => {
         style={styles.piLottie}
       />
       <View style={styles.infoWrap}>
-        <View style={styles.titlWrap}>
+        <View style={styles.titleWrap}>
           <StyledText style={styles.title} variant="h4">
             Your personality insights
           </StyledText>

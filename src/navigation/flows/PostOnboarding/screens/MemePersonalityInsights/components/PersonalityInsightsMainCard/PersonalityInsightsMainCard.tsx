@@ -1,9 +1,11 @@
 import { Animated, View } from 'react-native';
 import styles from './styles';
 import {
+  BottomSheet,
+  BottomSheetRef,
   GradientText,
   HighlightedText,
-  ShareIcon,
+  ShareUpsideIcon,
   Show,
   StyledText,
 } from '@components';
@@ -15,14 +17,82 @@ import { convertBase100ToHex } from '@utils';
 import { Props } from './types';
 import { useRef } from 'react';
 import AnimatedLottieView from 'lottie-react-native';
+import AddToProfileGuideSheet from '../AddToProfileGuideSheet';
+import PIAccuracyFeedbackSheet from '../PIAccuracyFeedbackSheet';
+// import AddToMyProfileButtons from '../AddToMyProfileButtons';
+// import ShareFeedbackButtons from '../ShareFeedbackButtons';
 
 const gradientColors = ['#475A4E', '#2F3B41'];
 const PersonalityInsightsMainCard = ({ hideShareButton = false }: Props) => {
+  const addToProfileGuideSheetRef = useRef<BottomSheetRef>(null);
+  const piAccuracyFeedbackSheetRef = useRef<BottomSheetRef>(null);
+
+  // const titleOpacity = useRef(new Animated.Value(0)).current;
+  // const titleTranslateY = useRef(new Animated.Value(20)).current;
+  // const iconOpacity = useRef(new Animated.Value(0)).current;
+  // const iconTranslateY = useRef(new Animated.Value(20)).current;
+  // const infoOpacity = useRef(new Animated.Value(0)).current;
+  // const infoTranslateY = useRef(new Animated.Value(20)).current;
+  // const buttonsOpacity = useRef(new Animated.Value(0)).current;
+  // const buttonsTranslateY = useRef(new Animated.Value(20)).current;
+
+  // useEffect(() => {
+  //   if (showAnimation) {
+  //     const animateElement = (
+  //       opacity: Animated.Value,
+  //       translateY: Animated.Value,
+  //       delay: number
+  //     ) => {
+  //       Animated.sequence([
+  //         Animated.delay(delay),
+  //         Animated.parallel([
+  //           Animated.timing(opacity, {
+  //             toValue: 1,
+  //             duration: 500,
+  //             useNativeDriver: true,
+  //           }),
+  //           Animated.timing(translateY, {
+  //             toValue: 0,
+  //             duration: 500,
+  //             useNativeDriver: true,
+  //           }),
+  //         ]),
+  //       ]).start();
+  //     };
+
+  //     animateElement(titleOpacity, titleTranslateY, 1000);
+  //     animateElement(iconOpacity, iconTranslateY, 2000);
+  //     animateElement(infoOpacity, infoTranslateY, 3000);
+  //     animateElement(buttonsOpacity, buttonsTranslateY, 3000);
+  //   }
+  // }, [
+  //   buttonsOpacity,
+  //   buttonsTranslateY,
+  //   iconOpacity,
+  //   iconTranslateY,
+  //   infoOpacity,
+  //   infoTranslateY,
+  //   showAnimation,
+  //   titleOpacity,
+  //   titleTranslateY,
+  // ]);
+
   const raysLottieRef = useRef<AnimatedLottieView>(null);
+  const onTapClose = () => {
+    addToProfileGuideSheetRef.current?.dismiss();
+  };
+  // const onTapShareFeedback = () => {
+  //   piAccuracyFeedbackSheetRef.current?.present();
+  // };
+  const onSubmitFeedback = () => {};
   const onTapNotMe = () => {};
   const onTapThatsMe = () => {
     startRotation();
   };
+  // const onTapInfo = () => {
+  //   addToProfileGuideSheetRef.current?.present();
+  // };
+  // const onTapAddToProfile = () => {};
 
   const AnimatedFastImage = Animated.createAnimatedComponent(FastImage);
 
@@ -67,7 +137,10 @@ const PersonalityInsightsMainCard = ({ hideShareButton = false }: Props) => {
             </GradientText>
             <Show when={!hideShareButton}>
               <View style={styles.shareButton}>
-                <ShareIcon color={colors.common.white} size={dimensions[3]} />
+                <ShareUpsideIcon
+                  color={colors.common.white}
+                  size={dimensions[4]}
+                />
               </View>
             </Show>
           </View>
@@ -107,8 +180,23 @@ const PersonalityInsightsMainCard = ({ hideShareButton = false }: Props) => {
         </View>
       </LinearGradient>
       <View style={styles.buttonContainer}>
+        {/* <ShareFeedbackButtons onTapShareFeedback={onTapShareFeedback} /> */}
         <ItsMeOrNotButton onTapNotMe={onTapNotMe} onTapThatsMe={onTapThatsMe} />
+        {/* <AddToMyProfileButtons
+          isAdded={false}
+          onTapAddToProfile={onTapAddToProfile}
+          onTapInfo={onTapInfo}
+        /> */}
       </View>
+      <BottomSheet ref={addToProfileGuideSheetRef}>
+        <AddToProfileGuideSheet onTapClose={onTapClose} />
+      </BottomSheet>
+      <BottomSheet ref={piAccuracyFeedbackSheetRef}>
+        <PIAccuracyFeedbackSheet
+          isLoading={false}
+          onSubmit={onSubmitFeedback}
+        />
+      </BottomSheet>
     </View>
   );
 };

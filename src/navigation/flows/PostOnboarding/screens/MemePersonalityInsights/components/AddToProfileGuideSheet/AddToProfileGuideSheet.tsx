@@ -3,20 +3,16 @@ import { CrossIcon, HighlightedText } from '@components';
 import styles from './styles';
 import AnimatedLottieView from 'lottie-react-native';
 import { colors, dimensions } from '@foundation';
+import { Props } from './types';
 
-const AddToProfileGuideSheet = () => {
+const AddToProfileGuideSheet = ({ onTapClose }: Props) => {
   const onAnimationFinish = () => {};
 
   return (
     <View style={styles.bottomSheet}>
       <View style={styles.wrapper}>
         <View style={styles.headerWrapper}>
-          <Pressable
-            style={styles.closeButton}
-            onPress={() => {
-              // navigation.goBack();
-            }}
-          >
+          <Pressable style={styles.closeButton} onPress={onTapClose}>
             <CrossIcon color={colors.primary.yaleBlue} size={dimensions[5.5]} />
           </Pressable>
         </View>

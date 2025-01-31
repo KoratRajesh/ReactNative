@@ -1,32 +1,48 @@
 import {
+  BottomSheet,
+  BottomSheetRef,
   CrossIcon,
   FaqIcon,
   ScreenFrame,
   ShareIcon,
+  Show,
   StyledText,
 } from '@components';
 import { Pressable, View, ViewStyle } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import styles from './styles';
-import { PersonalityInsightsMainCard } from '../../components';
+import {
+  PersonalityInsightsMainCard,
+  WhatIsItBottomSheet,
+} from '../../components';
 import { colors, dimensions } from '@foundation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { Props } from './types';
-// import ViewShot, { captureRef } from 'react-native-view-shot';
 import ViewShot from 'react-native-view-shot';
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
+import Tip from '@components/oasis/Tooltip/Tip';
+import { convertBase100ToHex } from '@utils';
 // import Share from 'react-native-share';
+// import ViewShot, { captureRef } from 'react-native-view-shot';
 
 const FirstPersonalityInsights = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
   const wrapperStyle: ViewStyle = { paddingTop: Math.max(top, dimensions[12]) };
   const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[8]) };
   const ref = useRef<ViewShot>(null);
+  const [showTip, setShowTip] = useState(false);
+  const whatIsItSheetRef = useRef<BottomSheetRef>(null);
 
   const closeButtonHandler = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     navigation.goBack();
+  };
+
+  const quesionButtonHandler = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    whatIsItSheetRef.current?.present();
   };
 
   const onPressShareWithFriends = () => {
@@ -62,6 +78,19 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
     // );
   };
 
+  useEffect(() => {
+    const timeout1 = setTimeout(() => {
+      setShowTip(true);
+    }, 1500);
+    const timeout2 = setTimeout(() => {
+      setShowTip(false);
+    }, 4000);
+    return () => {
+      clearTimeout(timeout1);
+      clearTimeout(timeout2);
+    };
+  }, []);
+
   return (
     <ScreenFrame>
       {/* Background Image */}
@@ -69,16 +98,6 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
         source={require('@images/meme-personality-insights/pi_screen_bg.webp')}
         style={styles.bgImage}
       />
-      <View style={[styles.headerWrap, wrapperStyle]}>
-        <View style={styles.headerButtons}>
-          <Pressable style={styles.closeButton} onPress={closeButtonHandler}>
-            <CrossIcon color={colors.background.white} size={dimensions[4]} />
-          </Pressable>
-          <Pressable style={styles.closeButton} onPress={closeButtonHandler}>
-            <FaqIcon size={dimensions[4]} />
-          </Pressable>
-        </View>
-      </View>
       <View style={styles.wrapper}>
         {/* Content Section */}
         <ViewShot ref={ref}>
@@ -103,7 +122,42 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
           </Pressable>
         </View>
       </View>
+      <View style={[styles.headerWrap, wrapperStyle]}>
+        <View style={styles.headerButtons}>
+          <Pressable style={styles.closeButton} onPress={closeButtonHandler}>
+            <CrossIcon color={colors.background.white} size={dimensions[4]} />
+          </Pressable>
+          <Pressable style={styles.closeButton} onPress={quesionButtonHandler}>
+            <FaqIcon size={dimensions[4]} />
+          </Pressable>
+          <Show when={showTip}>
+            <WhatIsThisTooltip />
+          </Show>
+        </View>
+      </View>
+      <BottomSheet ref={whatIsItSheetRef}>
+        <WhatIsItBottomSheet />
+      </BottomSheet>
     </ScreenFrame>
+  );
+};
+
+const WhatIsThisTooltip = () => {
+  return (
+    <Animated.View
+      entering={FadeIn.duration(500)}
+      exiting={FadeOut.duration(150)}
+      style={styles.tooltipWrapper}
+    >
+      <View style={styles.tipWrapper}>
+        <Tip color={colors.common.white + convertBase100ToHex(14)} size={8} />
+      </View>
+      <View style={styles.toolTipTextWrapper}>
+        <StyledText style={styles.tooltipText} variant="b2-m">
+          What is this?
+        </StyledText>
+      </View>
+    </Animated.View>
   );
 };
 
