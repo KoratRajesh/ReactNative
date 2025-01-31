@@ -6,6 +6,7 @@ export type Props = {
   setButtonLabel: (plan: Baseplan, label: string, sku: SKU) => void;
   isPremiumNudgeVisible: boolean;
   onPressNudge: () => void;
+  selectedIndex: number;
   selectedState: {
     id: string;
     label: string;

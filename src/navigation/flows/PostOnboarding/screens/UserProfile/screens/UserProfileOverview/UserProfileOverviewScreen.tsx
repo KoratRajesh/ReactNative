@@ -94,7 +94,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   const textReviewRef = useRef<BottomSheetRef>(null);
 
   const [reason, setReason] = useState('');
-  const { data } = useFetchInitData({});
 
   const { data: availableItems } = useFetchAvailableItems();
   const { data: user } = useFetchUgcProfile({
@@ -108,6 +107,10 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       isUgcEnabled: data.isUgcEnabled,
       isReferralFlowEnabled: data.isReferralFlowEnabled,
       isInviteYourCrushFlowEnabled: data.isInviteYourCrushFlowEnabled,
+      isMonetizationEnabled: data.isMonetizationEnabled,
+      showRatingCard: data.showRatingCard,
+      userAppConfig: data.userAppConfig,
+      isValentineCampaignActive: data.isValentineCampaignActive,
     }),
   });
 
@@ -187,7 +190,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         groupType,
       },
     });
-    if (!data?.isMonetizationEnabled) {
+    if (!initData?.isMonetizationEnabled) {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     } else {
       navigation.navigate('Monetization', {
@@ -236,7 +239,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         clicked_on: 'Card',
       },
     });
-    if (!data?.isMonetizationEnabled) {
+    if (!initData?.isMonetizationEnabled) {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     } else {
       if (availableItems?.hasPremium) {
@@ -286,15 +289,12 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
 
   useFocusEffect(
     useCallback(() => {
-      console.log('entered eddect');
       if (availableItems?.hasPremium) {
-        console.log('has premium');
         return;
       }
       const valentineOfferDismissTs = primitiveStorage.getNumber(
         MetaInfoStorageKeys.ValentineOfferDismissTs
       );
-      console.log({ valentineOfferDismissTs });
       const now = new Date().getTime();
       const twentyFourHours = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
       if (
@@ -367,7 +367,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       />
     );
 
-    if (!data?.userAppConfig.clickedInstagramFollow) {
+    if (!initData?.userAppConfig.clickedInstagramFollow) {
       list.push(spacingView);
       list.push(<InstagramExploreCard />);
     }
@@ -380,7 +380,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       }
       list.push(spacingView);
       list.push(ugcCard);
-      if (data?.userAppConfig.clickedInstagramFollow) {
+      if (initData?.userAppConfig.clickedInstagramFollow) {
         list.push(spacingView);
         list.push(<InstagramExploreCard />);
       }
@@ -392,7 +392,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         list.push(inviteCrushCard);
       }
 
-      if (data?.userAppConfig.clickedInstagramFollow) {
+      if (initData?.userAppConfig.clickedInstagramFollow) {
         list.push(spacingView);
         list.push(<InstagramExploreCard />);
       }
@@ -400,21 +400,13 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       list.push(ugcCard);
     }
 
-    if (data?.showRatingCard) {
+    if (initData?.showRatingCard) {
       list.push(spacingView);
       list.push(<AppRatingCard onPressRate={onPressRate} />);
     }
 
     return list;
-  }, [
-    data?.showRatingCard,
-    data?.userAppConfig.clickedInstagramFollow,
-    initData?.isInviteYourCrushFlowEnabled,
-    initData?.isUgcEnabled,
-    navigateToUgc,
-    navigation,
-    user,
-  ]);
+  }, [user, initData, navigateToUgc, navigation]);
 
   return (
     <BottomSheetProvider>
@@ -428,7 +420,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             style={styles.listWrapper}
           >
             <Show
-              when={!purchasedAnyItems}
+              when={purchasedAnyItems}
               fallback={
                 <>
                   <ScrollView
@@ -446,33 +438,35 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
                       />
                     ))}
                   </ScrollView>
-                  <Pressable
-                    style={styles.premiumNudgeWrapper}
-                    onPress={onPressValentineOffers}
-                  >
-                    <View style={styles.premiumNudgeTip}>
-                      <Tip
-                        color={colors.primary.blueShadesBlue_10}
-                        size={8}
-                        tipPosition="up"
-                      />
-                    </View>
-                    <View style={styles.premiumNudge}>
-                      <StyledText variant="b1-m">
-                        {`Exclusive offer this Valentine's Day!`}
-                      </StyledText>
-                      <StyledText
-                        style={{ color: colors.typography.onyx }}
-                        variant="b2-m"
-                      >
-                        10% OFF on Weekly & Monthly Premium Subscription
-                      </StyledText>
-                      <FastImage
-                        source={require('@images/user-profile/crown-blue.webp')}
-                        style={styles.premiumNudgeCrown}
-                      />
-                    </View>
-                  </Pressable>
+                  <Show when={!!initData?.isValentineCampaignActive}>
+                    <Pressable
+                      style={styles.premiumNudgeWrapper}
+                      onPress={onPressValentineOffers}
+                    >
+                      <View style={styles.premiumNudgeTip}>
+                        <Tip
+                          color={colors.primary.blueShadesBlue_10}
+                          size={8}
+                          tipPosition="up"
+                        />
+                      </View>
+                      <View style={styles.premiumNudge}>
+                        <StyledText variant="b1-m">
+                          {`Exclusive offer this Valentine's Day!`}
+                        </StyledText>
+                        <StyledText
+                          style={{ color: colors.typography.onyx }}
+                          variant="b2-m"
+                        >
+                          10% OFF on Weekly & Monthly Premium Subscription
+                        </StyledText>
+                        <FastImage
+                          source={require('@images/user-profile/crown-blue.webp')}
+                          style={styles.premiumNudgeCrown}
+                        />
+                      </View>
+                    </Pressable>
+                  </Show>
                 </>
               }
             >
@@ -486,7 +480,13 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             {cardList}
             <FooterCard />
           </ScrollView>
-          <Show when={isValentineOfferVisible}>
+          <Show
+            when={
+              initData?.isValentineCampaignActive
+                ? isValentineOfferVisible
+                : false
+            }
+          >
             <Pressable
               style={styles.valentineOfferWrapper}
               onPress={onPressValentineOffers}

@@ -66,9 +66,8 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
     []
   );
 
-  const { subscriptionBaseplans: baseplans, offerSignatures } = useOfferUtils({
+  const { getSubscriptionBaseplans, offerSignatures } = useOfferUtils({
     parentScreen: route.params.fromScreen,
-    groupType: route.params.groupType,
     setButtonLabel,
     setSelectedBasePlan,
   });
@@ -124,6 +123,10 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
     }
     return title;
   }, [route.params.groupType]);
+
+  const baseplans = useMemo(() => {
+    return getSubscriptionBaseplans('SUBSCRIPTION');
+  }, [getSubscriptionBaseplans]);
 
   const navigateToPrevScreen = useCallback(() => {
     if (navigation.canGoBack()) {

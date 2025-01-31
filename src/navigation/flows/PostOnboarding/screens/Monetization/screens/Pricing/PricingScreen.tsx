@@ -241,9 +241,9 @@ const PricingScreen = ({ navigation, route }: Props) => {
     onError
   );
 
-  const setHeight = (height: number) => {
+  const setHeight = useCallback((height: number) => {
     setBulletYOffset(height);
-  };
+  }, []);
 
   const navigateToPrevScreen = useCallback(() => {
     if (navigation.canGoBack()) {
@@ -422,6 +422,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
           renderItem={({ item }) => (
             <PricingItem
               isPremiumNudgeVisible={isPremiumNudgeVisible}
+              selectedIndex={index}
               selectedState={selectedPlans}
               setButtonLabel={onSelectPlan}
               setHeight={setHeight}

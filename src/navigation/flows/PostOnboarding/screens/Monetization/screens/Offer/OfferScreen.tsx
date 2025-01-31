@@ -17,12 +17,7 @@ import {
   useSaveOfferInteractionMutation,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  getMetricsFromLabel,
-  getPurchaseButtonLabel,
-  getUniqueSkus,
-  sortPlansByPopularity,
-} from '../../utils';
+import { getMetricsFromLabel, getUniqueSkus } from '../../utils';
 import { Baseplan, CardMetaItem, OfferVisibleOn } from '@types';
 import { OfferCard } from './components';
 import {
@@ -137,12 +132,13 @@ const OfferScreen = ({ navigation, route }: Props) => {
   );
   const { mutateAsync: markOfferAsReadMutation } = useOfferLimitMutation({});
 
-  const { subscriptionBaseplans, offerSignatures } = useOfferUtils({
-    parentScreen: OfferVisibleOn.MATCH_REC,
-    groupType: route.params.groupType,
-    setButtonLabel,
-    setSelectedBasePlan,
-  });
+  const { getConsumableBaseplans, getSubscriptionBaseplans, offerSignatures } =
+    useOfferUtils({
+      parentScreen: OfferVisibleOn.MATCH_REC,
+      setButtonLabel,
+      setSelectedBasePlan,
+      setSelectedDiscount,
+    });
 
   const onSaveInteraction = useCallback(
     (
@@ -281,31 +277,13 @@ const OfferScreen = ({ navigation, route }: Props) => {
     onError
   );
 
-  const baseplans: Baseplan[] = useMemo(() => {
-    if (!offerProducts || route.params.groupType === 'SUBSCRIPTION') return [];
-    if (!(route.params.groupType in offerProducts.data)) return [];
-    const skus = sortPlansByPopularity(
-      offerProducts.data[route.params.groupType]
-    );
-    const baseplans: Baseplan[] = [];
-    skus.forEach((sku) => {
-      sku.baseplans.forEach((baseplan) => {
-        baseplans.push(baseplan);
-        // The below logic should ideally be in a useEffect but since we know this is only called once, it's fine here
-        if (baseplan.isPopular) {
-          setSelectedBasePlan(baseplan);
-          setSelectedDiscount(baseplan.discountPercentage ?? 0);
-          const { label } = getPurchaseButtonLabel(
-            baseplan,
-            route.params.groupType !== 'SUBSCRIPTION',
-            route.params.groupType
-          );
-          setButtonLabel(label);
-        }
-      });
-    });
-    return baseplans;
-  }, [offerProducts, route.params.groupType]);
+  const consumableBaseplans: Baseplan[] = useMemo(() => {
+    return getConsumableBaseplans(route.params.groupType);
+  }, [getConsumableBaseplans, route.params.groupType]);
+
+  const subscriptionBaseplans: Baseplan[] = useMemo(() => {
+    return getSubscriptionBaseplans(route.params.groupType);
+  }, [getSubscriptionBaseplans, route.params.groupType]);
 
   const checkIfEligibleForIntroOffer = useCallback(
     async (skuId: string) => {
@@ -406,7 +384,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
             baseplans={
               route.params.flow === 'PREMIUM_NUDGE'
                 ? subscriptionBaseplans
-                : baseplans
+                : consumableBaseplans
             }
             onClickPlan={onClickPlan}
             onClickPurchase={onPressPurchase}

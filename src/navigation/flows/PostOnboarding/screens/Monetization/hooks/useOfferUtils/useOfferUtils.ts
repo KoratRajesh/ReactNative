@@ -1,5 +1,5 @@
-import { Baseplan } from '@types';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Baseplan, PurchasableGroupTypes } from '@types';
+import { useCallback, useEffect, useState } from 'react';
 import { FetchOffersProps, Props } from './types';
 import {
   useFetchOfferProducts,
@@ -14,9 +14,9 @@ import { Platform } from 'react-native';
 
 const useOfferUtils = ({
   parentScreen,
-  groupType,
   setButtonLabel,
   setSelectedBasePlan,
+  setSelectedDiscount,
 }: Props) => {
   const { data } = useFetchProducts();
   const { data: offerProducts } = useFetchOfferProducts({});
@@ -28,55 +28,74 @@ const useOfferUtils = ({
   const [offerSignatures, setOfferSignatures] =
     useState<OfferSignatureResponse['data']['signatureDetails']>();
 
-  const subscriptionBaseplans: Baseplan[] = useMemo(() => {
-    if (!data || !offerProducts) return [];
-    if (!(groupType in data.data)) return [];
-    const skus = sortPlansByPopularity(data.data[groupType]);
-    const offerSkus = sortPlansByPopularity(offerProducts.data[groupType]);
-    const baseplans: Baseplan[] = [];
-
-    const setPopularPlan = (plan: Baseplan) => {
-      setSelectedBasePlan(plan);
-      const { label } = getPurchaseButtonLabel(plan, false, groupType);
-      setButtonLabel(label);
-    };
-
-    skus.forEach((sku) => {
-      sku.baseplans.forEach((baseplan) => {
-        const hasOffers = baseplan.offers.length > 0;
-
-        if (hasOffers) {
-          const planCopies = transformOfferbaseplan(baseplan, parentScreen);
-          baseplans.push(...planCopies);
+  const getConsumableBaseplans = useCallback(
+    (groupType: PurchasableGroupTypes) => {
+      if (!offerProducts || groupType === 'SUBSCRIPTION') return [];
+      if (!(groupType in offerProducts.data)) return [];
+      const skus = sortPlansByPopularity(offerProducts.data[groupType]);
+      const baseplans: Baseplan[] = [];
+      skus.forEach((sku) => {
+        sku.baseplans.forEach((baseplan) => {
+          baseplans.push(baseplan);
           // The below logic should ideally be in a useEffect but since we know this is only called once, it's fine here
           if (baseplan.isPopular) {
-            setPopularPlan(baseplan);
+            setSelectedBasePlan(baseplan);
+            if (setSelectedDiscount) {
+              setSelectedDiscount(baseplan.discountPercentage ?? 0);
+            }
+            const { label } = getPurchaseButtonLabel(baseplan, true, groupType);
+            setButtonLabel(label);
           }
-        }
+        });
       });
-    });
+      return baseplans;
+    },
+    [offerProducts, setButtonLabel, setSelectedBasePlan, setSelectedDiscount]
+  );
 
-    for (const sku of offerSkus) {
-      for (const plan of sku.baseplans) {
-        if (plan.validityType === 'LIFETIME') {
-          baseplans.push(plan);
-          if (plan.isPopular) {
-            setPopularPlan(plan);
+  const getSubscriptionBaseplans = useCallback(
+    (groupType: PurchasableGroupTypes) => {
+      if (!data || !offerProducts) return [];
+      if (!(groupType in data.data)) return [];
+      const skus = sortPlansByPopularity(data.data[groupType]);
+      const offerSkus = sortPlansByPopularity(offerProducts.data[groupType]);
+      const baseplans: Baseplan[] = [];
+
+      const setPopularPlan = (plan: Baseplan) => {
+        setSelectedBasePlan(plan);
+        const { label } = getPurchaseButtonLabel(plan, false, groupType);
+        setButtonLabel(label);
+      };
+
+      skus.forEach((sku) => {
+        sku.baseplans.forEach((baseplan) => {
+          const hasOffers = baseplan.offers.length > 0;
+
+          if (hasOffers) {
+            const planCopies = transformOfferbaseplan(baseplan, parentScreen);
+            baseplans.push(...planCopies);
+            if (baseplan.isPopular) {
+              setPopularPlan(baseplan);
+            }
           }
-          break;
+        });
+      });
+
+      for (const sku of offerSkus) {
+        for (const plan of sku.baseplans) {
+          if (plan.validityType === 'LIFETIME') {
+            baseplans.push(plan);
+            if (plan.isPopular) {
+              setPopularPlan(plan);
+            }
+            break;
+          }
         }
       }
-    }
-
-    return baseplans;
-  }, [
-    data,
-    groupType,
-    offerProducts,
-    parentScreen,
-    setButtonLabel,
-    setSelectedBasePlan,
-  ]);
+      return baseplans;
+    },
+    [data, offerProducts, parentScreen, setButtonLabel, setSelectedBasePlan]
+  );
 
   const fetchOffers = useCallback(
     async ({ baseplans }: FetchOffersProps) => {
@@ -101,12 +120,13 @@ const useOfferUtils = ({
   );
 
   useEffect(() => {
+    const subscriptionBaseplans = getSubscriptionBaseplans('SUBSCRIPTION');
     if (Platform.OS === 'ios' && subscriptionBaseplans.length > 0) {
       fetchOffers({ baseplans: subscriptionBaseplans });
     }
-  }, [fetchOffers, subscriptionBaseplans]);
+  }, [fetchOffers, getSubscriptionBaseplans]);
 
-  return { subscriptionBaseplans, offerSignatures };
+  return { getConsumableBaseplans, getSubscriptionBaseplans, offerSignatures };
 };
 
 export default useOfferUtils;

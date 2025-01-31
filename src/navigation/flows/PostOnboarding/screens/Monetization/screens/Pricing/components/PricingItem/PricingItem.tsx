@@ -44,7 +44,9 @@ const PricingItem = ({
   selectedState,
   isPremiumNudgeVisible,
   onPressNudge,
+  selectedIndex,
 }: Props) => {
+  console.log({ skus: sku[selectedIndex], selectedIndex });
   const baseplans = useMemo(() => {
     const baseplans = sku.flatMap((item) => item.baseplans);
     return baseplans;

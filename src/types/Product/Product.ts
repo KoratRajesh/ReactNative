@@ -60,6 +60,7 @@ export enum VisibleOn {
 export enum OfferVisibleOn {
   MATCH_REC = 'MATCH_REC',
   MEME_SWIPE = 'MEME_SWIPE',
+  PURCHASE_SCREEN = 'PURCHASE_SCREEN',
 }
 export interface SKURaw {
   sku_id: string;

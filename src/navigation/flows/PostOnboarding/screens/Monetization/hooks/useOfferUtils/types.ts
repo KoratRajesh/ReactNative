@@ -1,10 +1,10 @@
-import { Baseplan, OfferVisibleOn, PurchasableGroupTypes } from '@types';
+import { Baseplan, OfferVisibleOn } from '@types';
 
 export type Props = {
   parentScreen: OfferVisibleOn;
-  groupType: PurchasableGroupTypes;
   setButtonLabel: (label: string) => void;
   setSelectedBasePlan: (plan: Baseplan) => void;
+  setSelectedDiscount?: (discount: number) => void;
 };
 
 export type FetchOffersProps = {
