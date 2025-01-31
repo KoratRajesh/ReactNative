@@ -19,7 +19,7 @@ import {
   UnmatchBottomSheetContent,
   WeMetGuide,
 } from './components';
-import { Alert, Keyboard, Modal, Platform, View } from 'react-native';
+import { Alert, BackHandler, Keyboard, Modal, View } from 'react-native';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BottomModal,
@@ -71,6 +71,7 @@ import { BottomMenuSheetContent } from './components';
 import FastImage from 'react-native-fast-image';
 import { FlatList } from 'react-native-gesture-handler';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
+import { PreferenceTypes } from '../../../Preferences/types';
 import type { Props } from './types';
 import { StackActions } from '@react-navigation/native';
 import SuspiciousActivityPrompt from './components/SuspiciousActivityPrompt/SuspiciousActivityPrompt';
@@ -120,7 +121,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       setTimeout(() => {
         if (navigation.canGoBack()) {
           if (route.params.fromSchmoozedYou) {
-            navigation.dispatch(StackActions.pop(2));
+            navigation.navigate('Home', { screen: 'SchmoozedYou' });
           } else {
             navigation.goBack();
             markSeenPickupLineNudge();
@@ -200,7 +201,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     });
     markSeenPickupLineNudge();
     if (route.params.fromSchmoozedYou) {
-      navigation.dispatch(StackActions.pop(2));
+      navigation.navigate('Home', { screen: 'SchmoozedYou' });
     } else {
       if (navigation.canGoBack()) {
         navigation.goBack();
@@ -258,31 +259,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       unsubscribe();
     };
   }, [otherUserData?.userId]);
-  const checkRef = useRef(true);
-  useEffect(() => {
-    const listener = navigation.addListener('beforeRemove', (e) => {
-      if (
-        e.data.action.type === 'GO_BACK' &&
-        route.params.fromSchmoozedYou &&
-        checkRef.current
-      ) {
-        checkRef.current = false;
-        if (Platform.OS === 'android') e.preventDefault();
-        navigation.dispatch(StackActions.pop(2));
-      } else if (
-        e.data.action.type === 'POP' &&
-        route.params.fromSchmoozedYou &&
-        checkRef.current
-      ) {
-        checkRef.current = false;
-        e.preventDefault();
-        navigation.dispatch(StackActions.pop(2));
-      }
-
-      // Prompt the user before leaving the screen
-    });
-    return listener;
-  }, [navigation, route.params.fromSchmoozedYou]);
 
   const type = data?.type;
   const isArchived = data?.archived?.includes(selfUserId) ?? false;
@@ -575,7 +551,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       },
     });
     pauseAccountSheetRef.current?.dismiss();
-    navigation.navigate('Settings', { scrollToPauseAccount: true });
+    navigation.navigate('Preferences', {
+      preference: PreferenceTypes.MATCH_PREFERENCE,
+      scrollToPauseAccount: true,
+    });
   };
 
   const onReportCatfish = async () => {
@@ -648,7 +627,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   };
 
   const navigateToCsChatroom = () => {
-    navigation.navigate('CSChatMessagesList');
+    navigation.navigate('CustomerSupport', { screen: 'CsFaq' });
     // AnalyticsManager.logEvent({
     //   eventType: EventEnum.Chatroom,
     //   eventName: 'Opened chatroom through safety box',
@@ -911,38 +890,56 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     setKeyboardVisible(true);
   };
 
+  useEffect(() => {
+    const listener = BackHandler.addEventListener('hardwareBackPress', () => {
+      navigation.dispatch(StackActions.pop(2));
+      return true;
+    });
+    return () => listener.remove();
+  }, [navigation]);
+
   return (
     <BottomSheetProvider>
       <ScreenFrame screenName="Chatroom screen" shouldCloseKeyboard={false}>
         <View style={[styles.wrapper, wrapperStyle]}>
           <View style={styles.headerWrapper}>
             <MessagesPageHeader
-              avatarUrl={isDeleted ? icon ?? '' : avatarUrl}
               name={otherUserData?.userId === 18868 ? 'Schmooze Stories' : name}
+              avatarUrl={
+                isDeleted
+                  ? icon ?? ''
+                  : avatarUrl.includes('cloudinary')
+                  ? `https://drogon.schmooze.tech/v1/third-party/s3/cloudinary-ex/?source=chatlist&url=${encodeURIComponent(
+                      avatarUrl
+                    )}`
+                  : avatarUrl
+              }
               rightButton={
                 otherUserData?.userId === 18868 ||
                 (data?.isInputDisabled ?? false) ? null : (
-                  <TopNavIconButton
-                    size="md"
-                    icon={
-                      <MenuHorizontalIcon
-                        color={colors.primary.yaleBlue}
-                        size={dimensions[4]}
-                      />
-                    }
-                    onPress={() => {
-                      Keyboard.dismiss();
-                      AnalyticsManager.logEvent({
-                        eventType: EventEnum.Chatroom,
-                        eventName: 'More options button',
-                      });
-                      setTimeout(() => {
-                        isDeleted
-                          ? deletedBottomMenuSheetRef.current?.present()
-                          : bottomMenuSheetRef.current?.present();
-                      }, 300);
-                    }}
-                  />
+                  <View style={styles.moreButton}>
+                    <TopNavIconButton
+                      size="md"
+                      icon={
+                        <MenuHorizontalIcon
+                          color={colors.primary.yaleBlue}
+                          size={dimensions[5]}
+                        />
+                      }
+                      onPress={() => {
+                        Keyboard.dismiss();
+                        AnalyticsManager.logEvent({
+                          eventType: EventEnum.Chatroom,
+                          eventName: 'More options button',
+                        });
+                        setTimeout(() => {
+                          isDeleted
+                            ? deletedBottomMenuSheetRef.current?.present()
+                            : bottomMenuSheetRef.current?.present();
+                        }, 300);
+                      }}
+                    />
+                  </View>
                 )
               }
               onBackPress={navigateToPrevScreen}
@@ -1048,7 +1045,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   <Show
                     when={
                       !!data &&
-                      !data?.seenPickupLineNudge.includes(selfUserId) &&
+                      !data?.seenPickupLineNudge?.includes(selfUserId) &&
                       !keyboardVisible &&
                       !data.lastMessageDetails
                     }

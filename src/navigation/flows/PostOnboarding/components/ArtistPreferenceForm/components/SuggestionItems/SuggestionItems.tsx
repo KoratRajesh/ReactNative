@@ -1,74 +1,43 @@
 import { PlusIcon, Show, StyledText, TickIcon } from '@components';
 import { colors, dimensions } from '@foundation';
-import { ReactNode, useState } from 'react';
+import { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { ItemRowProps } from './types';
 import styles from './styles';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useAppAssets } from '@hooks';
 
 const SuggestionItems = ({ items, maxItemsCount, onClick }: ItemRowProps) => {
-  const [isImageLoadedArray, setIsImageLoadedArray] = useState(
-    Array(items.length).fill(false)
-  );
-  const { data: loader } = useAppAssets({
-    select: (data) => data.other['music-loading'],
-  });
-
   const renderedItems: ReactNode[] = [];
-  items.forEach((item, index) => {
+  items.forEach((item) => {
     const onClickItem = () => {
       onClick(item);
     };
-    const onImageLoad = () => {
-      setIsImageLoadedArray((prevArray) => {
-        const newArray = [...prevArray];
-        newArray[index] = true;
-        return newArray;
-      });
-    };
-
-    const placeholderURI = loader ?? '';
-
-    const imgSource = isImageLoadedArray[index]
-      ? item.thumbnailUrl
-      : placeholderURI;
     renderedItems.push(
-      <View key={item.externalId} style={styles.rowItem}>
+      <View key={item?.externalId ?? ''} style={styles.rowItem}>
         <Pressable style={styles.rowItemImage} onPress={onClickItem}>
           <View>
             <FastImage
-              source={{ uri: imgSource, cache: 'web' }}
-              style={{ aspectRatio: 0.7, width: '100%', borderRadius: 6 }}
-              onLoad={onImageLoad}
+              defaultSource={require('@assets/images/user-profile-edit-screen/empty-music.webp')}
+              source={{ uri: item?.thumbnailUrl, cache: 'web' }}
+              style={styles.coverImage}
             />
-            <Show when={item.isSelected}>
-              <View
-                style={{
-                  aspectRatio: 0.7,
-                  width: '100%',
-                  borderRadius: 6,
-                  ...styles.selectedItem,
-                }}
-              />
+            <Show when={item?.isSelected}>
+              <View style={styles.selectedItem} />
             </Show>
           </View>
           <StyledText
             numberOfLines={2}
+            style={styles.artiestName}
             variant="c1-m"
-            style={{
-              textAlign: 'center',
-              marginTop: 8,
-            }}
           >
-            {item.name}
+            {item?.name}
           </StyledText>
         </Pressable>
 
         <Show
           fallback={<PlusButton onClickItem={onClickItem} />}
-          when={item.isSelected}
+          when={item?.isSelected}
         >
           <TickButton />
         </Show>

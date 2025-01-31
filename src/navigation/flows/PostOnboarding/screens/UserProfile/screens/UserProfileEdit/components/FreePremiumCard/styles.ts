@@ -17,7 +17,12 @@ const styles = StyleSheet.create({
   title: {
     alignItems: 'center',
     flexDirection: 'row',
+    flex: 1,
     gap: 12,
+  },
+  titleText: {
+    color: colors.typography.vampireBlack,
+    flex: 1,
   },
   wrapper: {
     alignItems: 'center',
@@ -25,6 +30,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     flexDirection: 'row',
     justifyContent: 'space-between',
+    marginHorizontal: 20,
     overflow: 'hidden',
     padding: 8,
   },

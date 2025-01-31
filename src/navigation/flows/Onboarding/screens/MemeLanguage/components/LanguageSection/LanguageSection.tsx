@@ -16,12 +16,12 @@ import {
 import * as Haptics from 'expo-haptics';
 
 import { useMemeSeedsQuery } from '@hooks';
-import { useToast } from '@providers';
 
 import styles from './styles';
 
 import type { MemeSeed } from '@types';
 import type { SectionRef } from '../../types';
+import Toast from 'react-native-toast-message';
 
 const LanguageSection = forwardRef<SectionRef>((_, ref) => {
   const [selectedSeedsData, setSelectedSeedsData] = useState(() => ({
@@ -55,7 +55,6 @@ const LanguageSection = forwardRef<SectionRef>((_, ref) => {
     },
   }));
 
-  const showToast = useToast();
   const renderedChips: ReactNode[] = [];
   for (let index = 0; index < data.length; index += 2) {
     const firstSeedItem = data[index];
@@ -73,9 +72,9 @@ const LanguageSection = forwardRef<SectionRef>((_, ref) => {
         });
       } else {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-        showToast({
-          label: 'Cannot deselect English',
-          type: 'warning',
+        Toast.show({
+          text1: 'Cannot deselect English',
+          type: 'warningToast',
         });
       }
     };
@@ -97,9 +96,9 @@ const LanguageSection = forwardRef<SectionRef>((_, ref) => {
         });
       } else {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-        showToast({
-          label: 'Cannot deselect English',
-          type: 'warning',
+        Toast.show({
+          text1: 'Cannot deselect English',
+          type: 'warningToast',
         });
       }
     };

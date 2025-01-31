@@ -7,8 +7,10 @@ import {
 } from '@utils';
 import {
   PendingMatchQueryData,
+  SYFiltersData,
   useAuth,
   useFetchInitData,
+  useFetchSyBucketData,
   useInitDataMutation,
   useUserDetailsQuery,
 } from '@hooks';
@@ -18,18 +20,20 @@ import { fetchAvailableItems, reactToMatch } from '@api';
 import { AnalyticsManager } from '@managers';
 import { ReactToMatchData } from '@api/v1/matches/types';
 import { ReactedMatchesCacheQueryData } from './useReactedMatchesCache';
-import { SchmoozedYouQueryData } from './useSchmoozedYouMatches';
 import { useQueryClient } from '@providers';
+import { SchmoozedYouMatchesV2QueryData } from './useSchmoozedYouMatchesV2';
+import { SchmoozedYouCacheData } from './useSchmoozedYouCache';
+import { useCallback } from 'react';
+import Toast from 'react-native-toast-message';
 
-type InfiniteQueryData = {
-  pages: SchmoozedYouQueryData[];
-  pageParams: unknown[];
-};
 type ReactToMatchApi = typeof reactToMatch;
 type ApiParams = Parameters<ReactToMatchApi>[0];
 type ApiReturnType = ReturnType<ReactToMatchApi>;
 
-type MutationArgs = Omit<ApiParams, 'authToken'>;
+type MutationArgs = Omit<ApiParams, 'authToken'> & {
+  isVerified: boolean;
+  verificationRefetchCheck?: () => void;
+};
 type FetchItemsApiResponse = Awaited<ReturnType<typeof fetchAvailableItems>>;
 type Options = Omit<
   UseMutationOptions<Awaited<ApiReturnType>, unknown, MutationArgs>,
@@ -43,9 +47,25 @@ const useReactToMatchMutation = ({
   ...options
 }: Options) => {
   const { mutate: initMutation } = useInitDataMutation();
+  const { toggleVerificationFilter } = useFetchSyBucketData();
   const { data: userConfig } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
+  const queryClient = useQueryClient();
+
+  const verificationRefetchCheck = useCallback(() => {
+    const filters = queryClient.getQueryData<SYFiltersData>(
+      QueryKeyGenerator.SyFilters()
+    );
+    const onlyVerifiedProfiles = filters?.onlyVerifiedProfiles ?? false;
+    if (!onlyVerifiedProfiles) return;
+    Toast.show({
+      type: 'successToast',
+      text1:
+        "You've reacted to all verified profiles. Here are other liked profiles!",
+    });
+    toggleVerificationFilter();
+  }, [queryClient, toggleVerificationFilter]);
 
   const updateMatchesCache = (
     screenTypeKey: ReactToMatchData['screenType'],
@@ -90,30 +110,53 @@ const useReactToMatchMutation = ({
     }));
   };
 
-  const updateSchmoozedYouData = (matchId: number) => {
-    const oldData = queryClient.getQueryData<InfiniteQueryData>(
-      QueryKeyGenerator.SchmoozedYouMatches()
-    ) as InfiniteQueryData;
-    const newData = { ...oldData };
-    queryClient.setQueryData(QueryKeyGenerator.SchmoozedYouMatches(), () => ({
-      ...newData,
+  const updateSchmoozedYouData = (matchId: number, isVerified: boolean) => {
+    queryClient.setQueryData<SchmoozedYouMatchesV2QueryData>(
+      QueryKeyGenerator.SchmoozedYouBucketedMatches(),
+      (data) => {
+        if (!data) return data;
+        const newData = { ...data };
+        newData.bucketedSyMatches = newData.bucketedSyMatches.map((bucket) => {
+          return {
+            ...bucket,
+            matches: bucket.matches.filter(
+              (item) => item.otherUserProfile.userId !== matchId
+            ),
+          };
+        });
 
-      pages: oldData.pages.map((page) => {
+        if (isVerified) {
+          newData.totalVerifiedProfiles = newData.totalVerifiedProfiles - 1;
+        }
+
+        const matchesCount = newData.bucketedSyMatches.reduce(
+          (acc, bucket) => acc + bucket.matches.length,
+          0
+        );
+
+        if (matchesCount === 0 && newData.totalVerifiedProfiles === 0) {
+          verificationRefetchCheck();
+        }
+
+        return newData;
+      }
+    );
+
+    queryClient.setQueryData<SchmoozedYouCacheData>(
+      QueryKeyGenerator.SchmoozedYouCache(),
+      (data) => {
+        if (!data) return data;
         return {
-          ...page,
-          totalCount: page.schmoozedYouMatches.filter(
-            (match) => match.matchSuggestion.otherUserProfile.userId !== matchId
-          ).length,
-          schmoozedYouMatches: page.schmoozedYouMatches.filter(
-            (match) => match.matchSuggestion.otherUserProfile.userId !== matchId
+          ...data,
+          recentMatches: data.recentMatches.filter(
+            (match) => match.otherUserProfile.userId !== matchId
           ),
         };
-      }),
-    }));
+      }
+    );
   };
 
   const authToken = useAuth((auth) => auth.token);
-  const queryClient = useQueryClient();
   if (!authToken) {
     throw Error('not auth');
   }
@@ -131,10 +174,6 @@ const useReactToMatchMutation = ({
     },
 
     onMutate: (variables) => {
-      if (onMutate) {
-        onMutate(variables);
-      }
-
       if (variables.payload.screenType === 'PENDING_MATCH') {
         updateMatchesCache('PENDING_MATCH', 'pendingMatches', variables);
         updatePendingMatches(variables.matchId);
@@ -145,11 +184,11 @@ const useReactToMatchMutation = ({
           variables
         );
         updatePendingMatches(variables.matchId);
-        updateSchmoozedYouData(variables.matchId);
+        updateSchmoozedYouData(variables.matchId, variables.isVerified);
       } else if (variables.payload.screenType === 'SCHMOOZED_YOU') {
         updateMatchesCache('SCHMOOZED_YOU', 'schmoozedYouMatches', variables);
         // Filter the reacted match from the schmoozed you list
-        updateSchmoozedYouData(variables.matchId);
+        updateSchmoozedYouData(variables.matchId, variables.isVerified);
 
         // Store the first schmoozed you match id in the user config
         if (
@@ -173,6 +212,9 @@ const useReactToMatchMutation = ({
           );
         }
       }
+      if (onMutate) {
+        onMutate(variables);
+      }
     },
     onError(error, variables, context) {
       queryClient.setQueryData(
@@ -187,6 +229,10 @@ const useReactToMatchMutation = ({
       Logger.error({ error: error as Error });
     },
     onSuccess: (data, payload, context) => {
+      if (onSuccess) {
+        onSuccess(data, payload, context);
+      }
+
       queryClient.setQueryData(QueryKeyGenerator.AvailableItems(), () => {
         return data;
       });
@@ -210,9 +256,6 @@ const useReactToMatchMutation = ({
 
       if (Object.keys(localUserAppConfig).length > 0) {
         initMutation(localUserAppConfig);
-      }
-      if (onSuccess) {
-        onSuccess(data, payload, context);
       }
 
       if (!!config && !config.userAppConfig.adEvents['First Match Reaction']) {
@@ -289,7 +332,7 @@ const useReactToMatchMutation = ({
     },
     ...options,
   });
-  return mutation;
+  return { ...mutation, updatePendingMatches, updateSchmoozedYouData };
 };
 
 export default useReactToMatchMutation;

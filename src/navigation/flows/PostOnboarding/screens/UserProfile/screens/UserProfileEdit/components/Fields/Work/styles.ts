@@ -4,7 +4,7 @@ import { colors, dimensions, gridSystem, stroke } from '@foundation';
 
 const styles = StyleSheet.create({
   bottomSheet: {
-    gap: dimensions[7],
+    gap: dimensions[6],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
     paddingTop: dimensions[2.5],
   },

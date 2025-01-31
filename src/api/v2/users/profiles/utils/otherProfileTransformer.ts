@@ -37,6 +37,8 @@ const transformOtherProfile = (rawProfile: OtherProfileRaw): OtherProfile => {
       isBffMatch: match_details.is_bff_match,
     },
     otherUserProfile: {
+      profileCompletionPercentage:
+        other_user_profile.profile_completion_percentage ?? 0,
       artists: other_user_profile.artists?.map((artistRaw) => {
         return {
           externalId: artistRaw.external_id,

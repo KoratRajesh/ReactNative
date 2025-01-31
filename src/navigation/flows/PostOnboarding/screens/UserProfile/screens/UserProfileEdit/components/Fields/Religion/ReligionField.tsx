@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { forwardRef, useImperativeHandle, useRef } from 'react';
 import Toast from 'react-native-toast-message';
 
 import {
@@ -12,9 +12,11 @@ import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import { BasicDetailsTile } from '../../BasicDetailsTile';
 import MoreSectionSheet from '../../MoreSectionSheet';
 import SectionUpdateSheet from '../../SectionUpdateSheet';
+import { FieldRef } from '../types';
+import { Props } from './types';
 
-const field = 'Religious Beliefs';
-const ReligionField = () => {
+const field = 'Religious beliefs';
+const ReligionField = ({ onSave }, ref) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomModalRef>(null);
   const { data: religiousBelief = '' } = useUserDetailsQuery({
@@ -22,7 +24,10 @@ const ReligionField = () => {
   });
   const hasData = religiousBelief ? religiousBelief.length > 0 : false;
   const { mutateAsync, isLoading } = useUserDetailsMutation({
-    onSuccess: () => bottomSheetRef.current?.dismiss(),
+    onSuccess: () => {
+      bottomSheetRef.current?.dismiss();
+      if (hasData) onSave();
+    },
     onError: () => {
       Toast.show({
         text1: 'Failed to save religious beliefs. Please try again later.',
@@ -47,15 +52,17 @@ const ReligionField = () => {
       openBottomSheet();
     }
   };
-  const onSave = (label: string) => {
+  const onSaveBelief = (label: string) => {
     mutateAsync({ religiousBelief: label });
     if (label == '') {
       menuSheetRef.current?.dismiss();
     }
   };
   const deleteCTA = () => {
-    onSave('');
+    onSaveBelief('');
   };
+
+  useImperativeHandle(ref, () => ({ onAddField: openBottomSheet }));
 
   return (
     <>
@@ -69,7 +76,7 @@ const ReligionField = () => {
           field="Religion"
           initialData={religiousBelief}
           isLoading={isLoading}
-          onPress={onSave}
+          onPress={onSaveBelief}
         />
       </BottomSheet>
       <BottomModal ref={menuSheetRef}>
@@ -83,4 +90,4 @@ const ReligionField = () => {
   );
 };
 
-export default ReligionField;
+export default forwardRef<FieldRef, Props>(ReligionField);

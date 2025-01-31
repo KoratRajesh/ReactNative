@@ -60,9 +60,7 @@ const SearchSection = ({ faq, initialExpanded = true }: Props) => {
             }}
             tagsStyles={{
               p: styles.faqText,
-              li: {
-                fontFamily: GTMaruFont.Medium,
-              },
+              li: styles.faqText,
             }}
           />
           <Show when={faq?.ctaDetails.show ?? false}>

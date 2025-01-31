@@ -471,7 +471,9 @@ const POVFullScreen = ({ navigation, route }: Props) => {
           }}
         >
           <TopNavIconButton
-            icon={<CrossIcon />}
+            icon={
+              <CrossIcon color={colors.common.white} size={dimensions[6]} />
+            }
             onPress={() => {
               navigation.goBack();
             }}

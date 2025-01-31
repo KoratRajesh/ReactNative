@@ -10,24 +10,28 @@ import {
   BottomSheetProvider,
   BottomSheetRef,
   ScreenFrame,
-  Show,
   StyledText,
 } from '@components';
 import { InitData, UserMedia, UserProfile } from '@types';
 import {
   InstagramMediaItem,
   useFetchInitData,
+  useOnboardingStepsCompletion,
   useUserDetailsMutation,
   useUserDetailsQuery,
   useUserMediaMutation,
 } from '@hooks';
-import { Logger, QueryKeyGenerator, getProfilePicFromGallery } from '@utils';
+import {
+  Logger,
+  QueryKeyGenerator,
+  debounce,
+  getProfilePicFromGallery,
+} from '@utils';
 import {
   MenuSheetContent,
   PhotoAssistantModal,
   PhotoPicker,
   PhotoRender,
-  UploadMetaContainer,
 } from './components';
 import {
   PhotoApprovalModal,
@@ -37,14 +41,9 @@ import { colors, dimensions } from '@foundation';
 import firestore, {
   FirebaseFirestoreTypes,
 } from '@react-native-firebase/firestore';
-import {
-  uploadImageToCloudinary,
-  uploadImageToS3,
-  uploadInstagramImageToCloudinary,
-} from '@api';
+import { uploadImageToS3, uploadInstagramImageToCloudinary } from '@api';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import Accordian from '@navigation/flows/PostOnboarding/components/faq/Accordian';
 import { IncognitoOnModal } from '@navigation/flows/PostOnboarding/components';
 import { InstagramPhotosScreen } from '@navigation/flows/Onboarding/screens';
 import type { Props } from './types';
@@ -59,6 +58,7 @@ import usePhotoQuery from './hooks/useSelectedGalleryPhotos/usePhotosQuery';
 import { useProfileProgress } from '@navigation/flows/Onboarding/hooks';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Positions } from '@components/shared/SortableList/config';
 
 const PhotoUploadScreen = ({
   incognitoStatus,
@@ -73,14 +73,16 @@ const PhotoUploadScreen = ({
   const { top } = useSafeAreaInsets();
   const isFocused = useIsFocused();
   const { mutateAsync, isLoading, isPaused } = useUserMediaMutation({});
-  const { mutateAsync: userMutation } = useUserDetailsMutation({});
+  const { mutateAsync: userMutation } = useUserDetailsMutation({
+    onSuccess: () => {
+      setSuccessStatus('photos');
+    },
+  });
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
-
+  const [isRearranging, setIsRearranging] = useState(false);
+  const { setSuccessStatus, getFailedKeysWithValues } =
+    useOnboardingStepsCompletion();
   const { data: configData } = useFetchInitData({});
-
-  const uploadToAws = configData
-    ? configData.awsUploadSources['user_media']
-    : false;
 
   const { data: userData } = useUserDetailsQuery({
     select: (data) => ({
@@ -123,16 +125,16 @@ const PhotoUploadScreen = ({
     removePhoto,
     removeAllPhotos,
     getStatusArray,
-    getProfilePhoto,
     updatePhoto,
     getSelectedPhotosArray,
+    replaceAllPhotos,
   } = usePhotoQuery({ initialData: userData?.userMedia ?? [] });
   const isImageUploadLoading = getStatusArray().includes('loading');
 
   const marchForward = useCallback(() => {
     setIsApprovalModalVisible(false);
-    navigateToNextScreen(getProfilePhoto());
-  }, [getProfilePhoto, navigateToNextScreen]);
+    navigateToNextScreen();
+  }, [navigateToNextScreen]);
 
   const selectedPhotos = useMemo(() => {
     if (!photosData) return new Map<string, TransformedData>();
@@ -150,23 +152,17 @@ const PhotoUploadScreen = ({
         status: 'loading',
         uuid: selectedPhoto?.uuid ?? '',
       });
-      // Upload image to cloudinary.
       try {
-        const data = uploadToAws
-          ? await uploadImageToS3({
-              type: 'USER_PIC',
-              filePath: imagepath,
-            })
-          : await uploadImageToCloudinary({
-              filePath: imagepath,
-              type: 'USER_PIC',
-            });
+        const data = await uploadImageToS3({
+          type: 'USER_PIC',
+          filePath: imagepath,
+        });
         if (!data) {
           return;
         }
         AnalyticsManager.logEvent({
           eventType: EventEnum.OnboardingPictures,
-          eventName: 'Pictures Uploaded - Cloudinary',
+          eventName: 'Pictures Uploaded - S3',
           properties: {
             url: data.url,
           },
@@ -176,7 +172,6 @@ const PhotoUploadScreen = ({
           status: 'success',
           cloudinary: data.url,
           uuid: selectedPhoto?.uuid ?? '',
-          publicId: uploadToAws ? null : data.publicId,
         });
       } catch (error) {
         addPhoto({
@@ -187,7 +182,7 @@ const PhotoUploadScreen = ({
         crashlytics().recordError(error);
       }
     },
-    [addPhoto, selectedPhoto?.uuid, updatePhoto, uploadToAws]
+    [addPhoto, selectedPhoto?.uuid, updatePhoto]
   );
 
   const saveImageUriAndUpload = useCallback(
@@ -199,22 +194,17 @@ const PhotoUploadScreen = ({
         uuid,
       });
       try {
-        const data = uploadToAws
-          ? await uploadImageToS3({
-              type: 'USER_PIC',
-              // base64: '',
-              filePath: imagepath,
-            })
-          : await uploadImageToCloudinary({
-              filePath: imagepath,
-              type: 'USER_PIC',
-            });
+        const data = await uploadImageToS3({
+          type: 'USER_PIC',
+          // base64: '',
+          filePath: imagepath,
+        });
         if (!data) {
           return;
         }
         AnalyticsManager.logEvent({
           eventType: EventEnum.OnboardingPictures,
-          eventName: 'Pictures Uploaded - Cloudinary',
+          eventName: 'Pictures Uploaded - S3',
           properties: {
             imageUrl: data.url,
           },
@@ -223,7 +213,6 @@ const PhotoUploadScreen = ({
           local: imagepath,
           status: 'success',
           cloudinary: data.url,
-          publicId: uploadToAws ? null : data.publicId,
           uuid,
         });
       } catch (error) {
@@ -231,7 +220,7 @@ const PhotoUploadScreen = ({
         addPhoto({ local: '', status: 'failure', uuid });
       }
     },
-    [addPhoto, uploadToAws]
+    [addPhoto]
   );
 
   const firebaseListener = useCallback(
@@ -275,24 +264,20 @@ const PhotoUploadScreen = ({
         status: 'loading',
         uuid: selectedPhoto?.uuid ?? '',
       });
-      // Upload image to cloudinary.
+      // Upload image to s3.
       try {
-        const data = uploadToAws
-          ? await uploadImageToS3({
-              type: 'USER_PIC',
+        const data = await uploadImageToS3({
+          type: 'USER_PIC',
 
-              filePath: image,
-            })
-          : await uploadImageToCloudinary({
-              type: 'USER_PIC',
-              filePath: image,
-            });
+          filePath: image,
+        });
+
         if (!data) {
           return;
         }
         AnalyticsManager.logEvent({
           eventType: EventEnum.OnboardingPictures,
-          eventName: 'Pictures Uploaded - Cloudinary',
+          eventName: 'Pictures Uploaded - S3',
           properties: {
             url: data.url,
           },
@@ -302,7 +287,6 @@ const PhotoUploadScreen = ({
           status: 'success',
           cloudinary: data.url,
           uuid: selectedPhoto?.uuid ?? '',
-          publicId: uploadToAws ? null : data.publicId,
         });
       } catch (error) {
         addPhoto({
@@ -313,7 +297,7 @@ const PhotoUploadScreen = ({
         crashlytics().recordError(error);
       }
     },
-    [addPhoto, selectedPhoto?.uuid, updatePhoto, uploadToAws]
+    [addPhoto, selectedPhoto?.uuid, updatePhoto]
   );
   const openCameraPicker: ({ isUpdate }) => void = useCallback(
     async ({ isUpdate }) => {
@@ -330,21 +314,16 @@ const PhotoUploadScreen = ({
 
             uuid,
           });
-          const item = uploadToAws
-            ? await uploadImageToS3({
-                filePath: photo,
-                type: 'USER_PIC',
-              })
-            : await uploadImageToCloudinary({
-                filePath: photo,
-                type: 'USER_PIC',
-              });
+          const item = await uploadImageToS3({
+            filePath: photo,
+            type: 'USER_PIC',
+          });
 
           const data = {
             local: item?.url,
             status: 'success',
             cloudinary: item?.url,
-            publicId: uploadToAws ? null : item?.publicId,
+
             uuid,
           } as TransformedData;
 
@@ -352,7 +331,7 @@ const PhotoUploadScreen = ({
         });
       }
     },
-    [addPhoto, navigateToCameraCapture, updatePhotoFromPicker, uploadToAws]
+    [addPhoto, navigateToCameraCapture, updatePhotoFromPicker]
   );
   const openMediaPicker: ({ isUpdate }) => void = useCallback(
     async ({ isUpdate }) => {
@@ -387,15 +366,10 @@ const PhotoUploadScreen = ({
               })
             );
             const requests = photos.map((item) => {
-              return uploadToAws
-                ? uploadImageToS3({
-                    filePath: item,
-                    type: 'USER_PIC',
-                  })
-                : uploadImageToCloudinary({
-                    filePath: item,
-                    type: 'USER_PIC',
-                  });
+              return uploadImageToS3({
+                filePath: item,
+                type: 'USER_PIC',
+              });
             });
 
             const results = await Promise.all(requests);
@@ -404,7 +378,6 @@ const PhotoUploadScreen = ({
                 local: item?.url,
                 status: 'success',
                 cloudinary: item?.url,
-                publicId: uploadToAws ? null : item?.publicId,
                 uuid: idMap[item?.filePath ?? ''],
               } as TransformedData;
             });
@@ -419,7 +392,6 @@ const PhotoUploadScreen = ({
       getSelectedPhotosArray,
       navigateToMediaPicker,
       updatePhotoFromPicker,
-      uploadToAws,
     ]
   );
 
@@ -634,12 +606,12 @@ const PhotoUploadScreen = ({
           imagesArray,
         },
       });
-      const profileImage = getProfilePhoto();
-      navigateToNextScreen(profileImage);
+      navigateToNextScreen();
       if (flow === 'onboarding') {
         userMutation({
           onboardingStatus: 'PROFILE_PHOTOS',
           isOnboarding: true,
+          ...getFailedKeysWithValues('photos'),
         });
       }
       AnalyticsManager.logEvent({
@@ -700,11 +672,32 @@ const PhotoUploadScreen = ({
   const isDisabled =
     selectedPhotos.size < 1 || isLoading || isImageUploadLoading;
 
+  const shuffleImages = useCallback(
+    async (newPositions: Positions) => {
+      setIsRearranging(true);
+      const updatedPhotos = new Map(
+        Array.from(selectedPhotos.entries()).sort(([idA], [idB]) => {
+          const positionA = newPositions[idA];
+          const positionB = newPositions[idB];
+          if (positionA === undefined || positionB === undefined) return 0;
+          return positionA - positionB;
+        })
+      );
+      replaceAllPhotos(updatedPhotos);
+      setIsRearranging(false);
+    },
+    [replaceAllPhotos, selectedPhotos]
+  );
+
+  const debouncedShuffle = debounce('rearrange-media', shuffleImages, 500);
+
   return (
     <BottomSheetProvider>
       <ScreenFrame screenName="Onboarding">
         <View style={[styles.contentWrapper, contentWrapperStyle]}>
-          <ProfileProgressBar progress={5} />
+          <View style={styles.progressWrapper}>
+            <ProfileProgressBar progress={5} />
+          </View>
           <ScrollView
             bounces={false}
             contentContainerStyle={styles.innerWrapper}
@@ -712,54 +705,25 @@ const PhotoUploadScreen = ({
           >
             <View style={styles.metaText}>
               <StyledText variant="h3">
-                📷 Add a photo with your face
+                📷 Add photos to make your profile shine
               </StyledText>
               <StyledText
                 style={{ color: colors.typography.onyx }}
                 variant="b2-m"
               >
-                Choose photos that show you, your lifestyle, and what you love
-                doing! 🫰🏖️🍕🍷️
+                Hold and drag to reorder your photos
               </StyledText>
             </View>
             <PhotoRender
-              isOnboarding
+              flow={flow}
+              isLoading={isLoading || isRearranging}
               selectedPhotos={selectedPhotos}
               updatePhoto={onPressEditButton}
               onPressPlusBotton={onPressPlusButton}
+              onShuffleImages={debouncedShuffle}
             />
-            <Show
-              when={selectedPhotos.size > 0}
-              fallback={
-                <Show when={(userData?.userId ?? 0) % 2 === 0}>
-                  <UploadMetaContainer />
-                </Show>
-              }
-            >
-              <Accordian
-                initiallyExpanded
-                containerStyle={styles.accordian}
-                screen="settings"
-                title={configData?.photoUploadInfo?.title ?? ''}
-              >
-                <View style={styles.infoWrapper}>
-                  {configData?.photoUploadInfo?.points.map((item) => (
-                    <View key={item} style={styles.bulletWrapper}>
-                      <StyledText>{`\u2022`}</StyledText>
-                      <StyledText style={styles.bulletText}>{item}</StyledText>
-                    </View>
-                  ))}
-                </View>
-              </Accordian>
-            </Show>
           </ScrollView>
           <View style={styles.buttonWrapper}>
-            <StyledText
-              style={{ color: colors.primary.yaleBlue, textAlign: 'center' }}
-              variant="c1-m"
-            >
-              Your photo will be rejected if face is not seen clearly
-            </StyledText>
             <BaseButton
               isDisabled={isDisabled}
               isLoading={isLoading ? !isPaused : false}

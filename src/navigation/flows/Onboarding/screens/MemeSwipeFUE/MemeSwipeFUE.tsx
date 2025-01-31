@@ -2,7 +2,11 @@ import * as Haptics from 'expo-haptics';
 
 import { OutlinedText, ScreenFrame, StyledText } from '@components';
 import { colors } from '@foundation';
-import { useAppAssets, useUserDetailsMutation } from '@hooks';
+import {
+  useAppAssets,
+  useUserDetailsMutation,
+  useUserDetailsQuery,
+} from '@hooks';
 import {
   AnalyticsManager,
   ContactsManager,
@@ -17,11 +21,15 @@ import { FueWrapper } from '../../../PostOnboarding/components';
 import { useFinishOnboardingHandler } from '../../providers';
 import styles from './styles';
 import type { Props } from './types';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 const MemeSwipeFUE = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const { mutateAsync: userMutation, isLoading } = useUserDetailsMutation({
     onSuccess: () => completeOnboarding(),
+  });
+  const { data: profileCompletionPercentage } = useUserDetailsQuery({
+    select: (data) => data.profileCompletionPercentage,
   });
   const finishOnboarding = useFinishOnboardingHandler();
   const { data: lotties } = useAppAssets({
@@ -109,9 +117,11 @@ const MemeSwipeFUE = ({ navigation }: Props) => {
         isNotificationEnabled,
         isContactsEnabled,
         isLocationEnabled,
+        profileCompletionPercentage: profileCompletionPercentage,
       },
     });
     finishOnboarding();
+    primitiveStorage.set(MetaInfoStorageKeys.OpenEditProfileFirstTime, true);
     Haptics.selectionAsync();
   };
 

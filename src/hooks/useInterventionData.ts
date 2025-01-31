@@ -13,11 +13,17 @@ export type QueryData = {
   showNotificationIntervention: boolean;
   showChatIntervention: boolean;
   showEditProfileIntervention: boolean;
+  showMemeSwipesEditProfileIntervention: boolean;
   showRatingReviewIntervention: boolean;
   showRatingReferralPrompt: boolean;
   showPauseModeIntervention: boolean;
   showEmailSecurityIntervention: boolean;
   showEmailNotificationPrompt: boolean;
+  verificationNudgePostMatchRec: {
+    showIntervention: boolean;
+    name: string;
+    photoUrl: string;
+  };
 };
 interface Options<TData>
   extends Omit<

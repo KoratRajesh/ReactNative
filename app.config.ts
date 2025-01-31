@@ -281,7 +281,7 @@ const config: ExpoConfig = {
     },
     giphyApiKey: 'rrWF7aey5R32v999afu0bUx3Sp1e6a2Q',
     storageEncryptionKey: IS_STAGING ? '8212F8EC59373' : 'FF5FD4295938E',
-    otaVersion: '.1',
+    otaVersion: '.29',
     // Data variables
     apiOrigin: IS_STAGING
       ? 'https://viserion.schmooze.tech'
@@ -306,6 +306,7 @@ const config: ExpoConfig = {
     userPhotoDumpMaxCount: 4,
     userPlaylistMaxCount: 4,
     userPromptAnswerMaxLength: 200,
+    userPromptMaxLength: 50,
     workMaxCharacter: 60,
     devCycleKey: 'dvc_client_e3528fde_49dc_4e61_874f_526f91f3ee3a_e393b15',
   },

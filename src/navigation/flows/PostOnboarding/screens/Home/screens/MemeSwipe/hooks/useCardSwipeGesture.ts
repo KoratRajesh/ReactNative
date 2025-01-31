@@ -3,11 +3,14 @@ import { Gesture } from 'react-native-gesture-handler';
 import {
   runOnJS,
   useSharedValue,
+  withDelay,
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
-
 import type { MemeSwipeAction } from '../types';
+import * as Haptics from 'expo-haptics';
+import { SwipeHandlerProviderSetterContext } from '../providers/SwipeHandlerProvider/SwipeHandlerProvider';
+import { useContext } from 'react';
 
 const SCREEN_WIDTH = Dimensions.get('screen').width;
 
@@ -35,6 +38,30 @@ const useCardSwipeGesture = ({
 }: Args) => {
   const translationX = useSharedValue(0);
   const translationY = useSharedValue(0);
+  const doubleTapOffsetY = useSharedValue(0);
+  const doubleTapOpacity = useSharedValue(0);
+
+  const setSwipeHandlerData = useContext(SwipeHandlerProviderSetterContext);
+
+  const triggerHapticFeedback = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+  };
+
+  const doubleTapGesture = Gesture.Tap()
+    .numberOfTaps(2)
+    .onEnd(() => {
+      runOnJS(triggerHapticFeedback)();
+      const animationEndCallback = (hasFinished: boolean) => {
+        if (hasFinished && onSwipe) {
+          runOnJS(onSwipe)('RELATE');
+        }
+      };
+      doubleTapOpacity.value = withTiming(1, { duration: 600 });
+      doubleTapOffsetY.value = withDelay(
+        600,
+        withTiming(-1000, { duration: 600 }, animationEndCallback)
+      );
+    });
 
   const swipeGesture = Gesture.Pan()
     .enabled(isEnabled)
@@ -42,7 +69,13 @@ const useCardSwipeGesture = ({
       translationX.value = e.translationX * 1.5;
       translationY.value = e.translationY;
     })
+    .onStart(() => {
+      if (setSwipeHandlerData)
+        runOnJS(setSwipeHandlerData)({ isSwiping: true });
+    })
     .onEnd(() => {
+      if (setSwipeHandlerData)
+        runOnJS(setSwipeHandlerData)({ isSwiping: false });
       const xDirection = Math.sign(translationX.value);
       const yDirection = Math.sign(translationY.value);
       const isBeyondXCutoff = Math.abs(translationX.value) > xCutoff;
@@ -110,6 +143,9 @@ const useCardSwipeGesture = ({
     translationX,
     translationY,
     swipeGesture,
+    doubleTapGesture,
+    doubleTapOffsetY,
+    doubleTapOpacity,
   };
 };
 

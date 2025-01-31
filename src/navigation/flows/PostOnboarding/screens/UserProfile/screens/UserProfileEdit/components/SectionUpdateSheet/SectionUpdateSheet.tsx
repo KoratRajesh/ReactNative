@@ -4,13 +4,12 @@ import styles from './styles';
 import { Props } from './types';
 
 export const titleMap = {
-  Religion: 'Update religious beliefs',
-  Drinking: 'Update this section',
-  Smoke: 'Update this section',
-  Height: 'Update your height',
+  Religion: 'Edit religious beliefs',
+  Drinking: 'Edit this section',
+  Smoke: 'Edit this section',
+  Height: 'Edit your height',
   Hometown: 'Update hometown',
   Languages: 'Change languages',
-  DatingIntention: 'Update dating intention',
 };
 const SectionUpdateSheet = ({ updateCTA, removeCTA, field }: Props) => {
   return (

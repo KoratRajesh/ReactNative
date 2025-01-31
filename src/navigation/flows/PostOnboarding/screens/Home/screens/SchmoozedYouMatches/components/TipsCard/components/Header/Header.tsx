@@ -38,6 +38,13 @@ const Header = ({ onPaymentSuccess }: Props) => {
   const onPressVerifyProfile = useCallback(
     (isVerified: boolean) => {
       if (!isVerified) {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.VerifyProfileNudge,
+          eventName: 'Clicked',
+          properties: {
+            flow: 'sy_empty_state',
+          },
+        });
         navigation.navigate('UserProfile', {
           screen: 'UserProfileEdit',
           params: {

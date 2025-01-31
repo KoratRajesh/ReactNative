@@ -1,15 +1,36 @@
 import { Pressable, View } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 
-import { ArrowIcon, Divider, Show, StyledText } from '@components';
+import {
+  ArrowIcon,
+  Divider,
+  HighlightedText,
+  IconButton,
+  PlusIcon,
+  Show,
+  StyledText,
+} from '@components';
 import { colors } from '@foundation';
 import { useUserDetailsQuery } from '@hooks';
-import { HeaderProfileButton } from '@navigation/flows/PostOnboarding/screens/Home/components';
-
 import styles from './styles';
-import { ProfileCompletionInfo } from './types';
+import { HeaderProps, ProfileCompletionInfo } from './types';
 import { useMemo } from 'react';
 import { VerificationState } from '@api/v2/users/profiles/types';
+import FastImage from 'react-native-fast-image';
+import { HeaderProfileButton } from '@navigation/flows/PostOnboarding/screens/Home/components';
+
+const assetMapping = {
+  'Upload photos': require('@assets/images/common/gallery.webp'),
+  'Verify photo': require('@assets/images/common/verified.webp'),
+  'About you': require('@assets/images/common/bio.webp'),
+  'Add work / college': require('@assets/images/common/school.webp'),
+  Hometown: require('@images/user-profile-edit-screen/hometown.webp'),
+  'Dating goal': require('@images/user-profile-edit-screen/dating-intention.webp'),
+  Languages: require('@images/user-profile-edit-screen/language.webp'),
+  'More about me': require('@assets/images/common/moreAboutMe.webp'),
+  'Binge list': require('@assets/images/common/tvseries.webp'),
+  Playlist: require('@assets/images/common/artist.webp'),
+};
 
 const CompleteProfileModal = ({ onDismiss, onPressField }) => {
   const { data: profile } = useUserDetailsQuery();
@@ -33,11 +54,16 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
         work,
         school,
         hometown,
+        datingIntentions,
         languages,
         bioPromptResponses,
         watchlist,
         artists,
       } = profile;
+
+      if (!datingIntentions?.length) {
+        addProfileField('Dating goal', 'ADD', 'DatingGoal');
+      }
 
       if (userMedia && userMedia.length < 4) {
         addProfileField(
@@ -101,7 +127,7 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
 
       if ((watchlist?.length ?? 0) < 3) {
         addProfileField(
-          'Bingelist',
+          'Binge list',
           'ADD',
           'Bingelist',
           `${watchlist?.length ?? 0} of 3`
@@ -125,7 +151,10 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
     <View style={styles.wrapper}>
       <Pressable style={styles.bgWrapper} onPress={onDismiss} />
       <View style={styles.innerWrapper}>
-        <Header showButton={!!profile?.userMedia} />
+        <Header
+          gender={profile?.gender ?? 'Male'}
+          showButton={!!profile?.userMedia}
+        />
         <ScrollView bounces={false}>
           {profileFields.map((item, index) => {
             return (
@@ -134,13 +163,22 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
                 onPress={() => onPressField(item.name)}
               >
                 <View style={styles.rowWrapper}>
+                  <FastImage
+                    resizeMode="contain"
+                    source={assetMapping[item.title]}
+                    style={styles.leadingIcon}
+                  />
                   <View style={styles.infoWrapper}>
-                    <StyledText>{item.title}</StyledText>
+                    <StyledText
+                      style={{ color: colors.typography.vampireBlack }}
+                    >
+                      {item.title}
+                    </StyledText>
                     <Show when={!!item.info}>
                       <StyledText
-                        variant="b2-m"
+                        variant="b2"
                         style={{
-                          color: colors.typography.tDisabled,
+                          color: colors.typography.onyx,
                         }}
                       >
                         {item.info}
@@ -148,12 +186,17 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
                     </Show>
                   </View>
                   <View style={{ flex: 1 }} />
-                  <View style={styles.iconWrapper}>
-                    <StyledText style={{ color: colors.primary.yaleBlue }}>
-                      {item.type === 'ADD' ? 'Add' : 'Verify'}
-                    </StyledText>
-                    <ArrowIcon color={colors.primary.yaleBlue} size={12} />
-                  </View>
+                  <IconButton
+                    size="md"
+                    icon={
+                      item.type === 'ADD' ? (
+                        <PlusIcon color={colors.common.white} size={12} />
+                      ) : (
+                        <ArrowIcon color={colors.common.white} size={12} />
+                      )
+                    }
+                    onPress={() => onPressField(item.name)}
+                  />
                 </View>
                 <Show when={index !== profileFields.length - 1}>
                   <Divider color={colors.divider.dividerWhiteDiv} />
@@ -170,13 +213,34 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
 export default CompleteProfileModal;
 
 // eslint-disable-next-line react/boolean-prop-naming
-const Header = ({ showButton }: { showButton: boolean }) => {
+const Header = ({ showButton, gender }: HeaderProps) => {
+  const copies = {
+    Male: {
+      message: `Complete your profile and get more likes than ususal`,
+      highlightedWords: ['get more likes than ususal'],
+    },
+    Female: {
+      message: `Complete your profile so the perfect match doesn’t slip away`,
+      highlightedWords: ['perfect match doesn’t slip away'],
+    },
+    'Non-Binary': {
+      message: `Complete your profile so the perfect match doesn’t slip away`,
+      highlightedWords: ['perfect match doesn’t slip away'],
+    },
+  };
   return (
     <View style={styles.headerWrapper}>
       <Show when={showButton}>
         <HeaderProfileButton />
       </Show>
-      <StyledText>Complete your profile 💯</StyledText>
+      <HighlightedText
+        color={colors.primary.blueShadesBlue_4}
+        colorVariant="b2-m"
+        coloredWords={copies[gender].highlightedWords}
+        style={styles.titleText}
+        text={copies[gender].message}
+        variant="b2-m"
+      />
     </View>
   );
 };

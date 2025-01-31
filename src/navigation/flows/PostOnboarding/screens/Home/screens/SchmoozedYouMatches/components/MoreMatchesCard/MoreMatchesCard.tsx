@@ -1,27 +1,90 @@
-import FastImage from 'react-native-fast-image';
-import { View } from 'react-native';
-
-import { StyledText } from '@components';
+import {
+  useFetchSYFilters,
+  useSchmoozedYouMatchesV2,
+  useUserDetailsQuery,
+} from '@hooks';
+import AnimatedLottieView from 'lottie-react-native';
+import { useEffect, useMemo, useRef } from 'react';
 import styles from './styles';
+import { View } from 'react-native';
+import { HighlightedText, StyledText } from '@components';
+import { colors } from '@foundation';
 const MoreMatchesCard = () => {
+  const lottieRef = useRef<AnimatedLottieView>(null);
+  const { data: matchWithGenders } = useUserDetailsQuery({
+    select: (data) => data.matchWithGenders,
+  });
+  const { data: totalVerifiedProfiles } = useSchmoozedYouMatchesV2({
+    select: (data) => data.totalVerifiedProfiles,
+  });
+  const { data: onlyVerifiedProfiles } = useFetchSYFilters({
+    select: (data) => data.onlyVerifiedProfiles,
+  });
+
+  const renderedText = useMemo(() => {
+    if (!onlyVerifiedProfiles || !totalVerifiedProfiles) {
+      return (
+        <StyledText style={styles.text}>
+          {`Don't miss out! Respond above matches to unlock your hidden likes.`}
+        </StyledText>
+      );
+    }
+
+    if (totalVerifiedProfiles >= 12) {
+      return (
+        <HighlightedText
+          color={colors.primary.yaleBlue}
+          coloredWords={['verified', 'users']}
+          style={styles.text}
+          text="Unlock likes from other verified users by responding to the above 👆🏽 people first!"
+        />
+      );
+    } else {
+      return (
+        <StyledText style={styles.text}>
+          {`You're only seeing likes from verified users, turn off the filter to see all likes.`}
+        </StyledText>
+      );
+    }
+  }, [onlyVerifiedProfiles, totalVerifiedProfiles]);
+
+  const lottieSource = useMemo(() => {
+    if (!matchWithGenders || matchWithGenders.length > 1) {
+      return require('@lottie/match-recommendation/sy-more-likes-nb.json');
+    }
+
+    const gender = matchWithGenders[0];
+    if (gender === 'Male') {
+      return require('@lottie/match-recommendation/sy-more-likes-men.json');
+    }
+    if (gender === 'Female') {
+      return require('@lottie/match-recommendation/sy-more-likes-female.json');
+    }
+
+    return require('@lottie/match-recommendation/sy-more-likes-nb.json');
+  }, [matchWithGenders]);
+
+  useEffect(() => {
+    let timeout: NodeJS.Timeout;
+    if (lottieRef.current) {
+      timeout = setTimeout(() => {
+        lottieRef.current?.play();
+      }, 400);
+    }
+    return () => clearTimeout(timeout);
+  }, [lottieRef]);
+
   return (
     <View style={styles.wrapper}>
-      <View style={styles.lockWrapper}>
-        <FastImage
-          resizeMode="contain"
-          source={require('@images/schmoozed-you-matches-screen/lock.webp')}
-          style={styles.lock}
-        />
-      </View>
-      <View style={styles.textView}>
-        <StyledText style={styles.text} variant="h4">
-          You have more likes waiting!
-        </StyledText>
-        <StyledText style={[styles.text, styles.onyxText]} variant="b2-m">
-          You can see the others who liked you once you respond to the above 👆🏽
-          people!
-        </StyledText>
-      </View>
+      <AnimatedLottieView
+        ref={lottieRef}
+        loop
+        resizeMode="cover"
+        source={lottieSource}
+        speed={0.75}
+        style={styles.lottie}
+      />
+      {renderedText}
     </View>
   );
 };

@@ -1,9 +1,9 @@
 import { View } from 'react-native';
-import { HeaderProfileButton } from '../../../../components';
 import { OutlinedText, PreferenceIcon, TopNavIconButton } from '@components';
 import { colors, dimensions } from '@foundation';
 import styles from './styles';
 import { Props } from './types';
+import { HeaderProfileButton } from '@navigation/flows/PostOnboarding/screens/Home/components';
 
 const Header = ({ goToProfileScreen, goToSettingsScreen }: Props) => {
   return (
@@ -17,7 +17,7 @@ const Header = ({ goToProfileScreen, goToSettingsScreen }: Props) => {
         icon={
           <PreferenceIcon
             color={colors.primary.yaleBlue}
-            size={dimensions[4]}
+            size={dimensions[5]}
           />
         }
         onPress={goToSettingsScreen}

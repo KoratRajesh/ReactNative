@@ -5,7 +5,7 @@ import { dimensions, gridSystem } from '@foundation';
 const styles = StyleSheet.create({
   rightIconsWrapper: {
     flexDirection: 'row',
-    gap: dimensions[3],
+    gap: dimensions[2],
   },
   row: {
     alignItems: 'center',

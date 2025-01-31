@@ -14,7 +14,6 @@ export { default as CustomerSupportScreen } from './CustomerSupport';
 
 export { default as MatchProfileScreen } from './MatchProfile';
 export { default as MatchFUEScreen } from './MatchScreenFUE';
-export { default as MemePreferencesScreen } from './MemePreferences';
 export { default as MyMemesPreviewScreen } from './MyMemesPreview';
 
 export { default as OtherTGLocationsScreen } from './OtherTGLocations';
@@ -22,12 +21,10 @@ export { default as OtherTGLocationsScreen } from './OtherTGLocations';
 export { default as PersonalSettingsScreen } from './PersonalSettings';
 export { default as ProfileVerificationScreen } from './ProfileVerification';
 
-export { default as ReactToMatchScreen } from './ReactToMatch';
 export { default as RejectedPhotoBlocker } from './RejectedPhotoBlocker';
 export { default as RelateScreen } from './RelateScreen';
 
 export { default as SchmoozeGuideScreen } from './SchmoozeGuide';
-export { default as SettingsScreen } from './Settings';
 export { default as SharedScreen } from './Shared';
 export { default as SuggestionScreen } from './MatchRec';
 export { default as UGCScreen } from './UGC';
@@ -38,6 +35,9 @@ export { default as CameraCaptureScreen } from './CameraCapture';
 export { default as DiscountModalScreen } from './PremiumDiscount';
 export { default as InviteYourCrush } from './InviteYourCrush';
 export { default as NotificationCenter } from './NotificationCenter';
+export { default as PreferencesScreen } from './Preferences';
+
+export { default as ReactToMatchScreen } from './ReactToMatch';
 
 export * from './AllChats';
 export * from './ArchivedChats';
@@ -47,12 +47,11 @@ export * from './Home';
 export * from './MatchProfile';
 export * from './MatchRec';
 export * from './MatchScreenFUE';
-export * from './MemePreferences';
 export * from './ProfileVerification';
-export * from './Settings';
 export * from './Shared';
 export * from './UGC';
 export * from './UserProfile';
 export * from './UnderageScreen';
 export * from './InviteYourCrush';
 export * from './CustomerSupport';
+export * from './Preferences';

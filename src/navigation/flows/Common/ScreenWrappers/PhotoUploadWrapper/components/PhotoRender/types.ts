@@ -1,10 +1,13 @@
-import type { TransformedData } from '../../types';
+import { Positions } from '@components/shared/SortableList/config';
+import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
 
 export type Props = {
   selectedPhotos: Map<string, TransformedData>;
   onPressPlusBotton: () => void;
+  onShuffleImages: (newPositions: Positions, oldPositions: Positions) => void;
   updatePhoto: (transformData: TransformedData) => void;
-  isOnboarding?: boolean;
+  isLoading: boolean;
+  flow: 'underage' | 'onboarding';
 };
 
 export type CrossButtonProps = {
@@ -20,8 +23,16 @@ export type PlusButtonProps = {
   picState: TransformedData;
 };
 
+export type PlaceholderProps = {
+  placeholderText: string;
+};
+
 export type RenderCardProps = {
   photoData: TransformedData;
   editPhoto: (transformData: TransformedData) => void;
   onPressPlusBotton: () => void;
+  placeholderText: string;
+  id?: string;
+  index: number;
+  isMainTagVisible: boolean;
 };

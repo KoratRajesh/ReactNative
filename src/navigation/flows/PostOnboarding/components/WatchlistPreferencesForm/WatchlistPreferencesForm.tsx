@@ -19,7 +19,11 @@ import {
   useContext,
 } from 'react';
 import Toast from 'react-native-toast-message';
-import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
+import {
+  useOnboardingStepsCompletion,
+  useUserDetailsMutation,
+  useUserDetailsQuery,
+} from '@hooks';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import type { Props, WatchlistItem, WatchlistPreferenceRef } from './types';
@@ -45,6 +49,7 @@ const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
       { items: new Map() }
     );
 
+    const { getFailedKeysWithValues } = useOnboardingStepsCompletion();
     const onSuccessMutation = useCallback(() => {
       if (onSuccess) {
         onSuccess();
@@ -72,7 +77,7 @@ const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
         }
         Toast.show({
           text1: 'Failed to save artists. Please try again later.',
-          type: 'warning',
+          type: 'warningToast',
         });
       },
       onSuccess: () => {
@@ -123,10 +128,11 @@ const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
         if (flow == 'onboarding') {
           mutationObj['onboardingStatus'] = 'WATCHLIST';
           mutationObj['isOnboarding'] = true;
+          Object.assign(mutationObj, getFailedKeysWithValues('watchlist'));
         }
         mutate(mutationObj);
       },
-      [flow, mutate, queryClient]
+      [flow, getFailedKeysWithValues, mutate, queryClient]
     );
 
     const onPressContinue = useCallback(
@@ -199,7 +205,7 @@ const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
 
     return (
       <TouchableWithoutFeedback onPress={onScreenPress}>
-        <View style={{ gap: 24, marginTop: 12 }}>
+        <View style={{ gap: 24, marginTop: 8 }}>
           <View style={styles.headerText}>
             <StyledText variant="h3">🎬 Flaunt your binge list</StyledText>
             <StyledText style={styles.extraMetaText}>
@@ -223,8 +229,8 @@ const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
             <View style={{ zIndex: -1 }}>
               <SuggestionContainer
                 ref={suggestionRef}
+                flow={flow}
                 items={musicItems}
-                screenName="watchList"
                 onAdd={addArtist}
               />
             </View>

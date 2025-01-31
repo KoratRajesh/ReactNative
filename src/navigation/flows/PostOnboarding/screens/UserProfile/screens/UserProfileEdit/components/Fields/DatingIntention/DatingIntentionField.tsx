@@ -1,86 +1,88 @@
-import { useRef } from 'react';
+import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import Toast from 'react-native-toast-message';
 
-import {
-  BottomModalRef,
-  BottomModal,
-  BottomSheet,
-  BottomSheetRef,
-} from '@components';
+import { BottomModalRef, BottomSheet, BottomSheetRef } from '@components';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import { BasicDetailsTile } from '../../BasicDetailsTile';
-import MoreSectionSheet from '../../MoreSectionSheet';
-import SectionUpdateSheet from '../../SectionUpdateSheet';
+import DatingIntentionSheet from '../../DatingIntentionSheet';
+import { DatingIntentionFieldRef, DatingGoalsFlowType } from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
-const field = 'Dating Intention';
-const DatingIntentionField = () => {
+const field = 'Dating goal';
+const DatingIntentionField = (props, ref) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomModalRef>(null);
+  const [screenFowType, setScreenFowType] = useState(
+    DatingGoalsFlowType.normal
+  );
 
-  const { data: datingIntentions = '' } = useUserDetailsQuery({
+  const { data: datingIntentions } = useUserDetailsQuery({
     select: (data) => data.datingIntentions,
   });
-  const hasData = datingIntentions ? datingIntentions.length > 0 : false;
+
   const { mutateAsync, isLoading } = useUserDetailsMutation({
     onSuccess: () => bottomSheetRef.current?.dismiss(),
     onError: () => {
       Toast.show({
-        text1: 'Failed to save drinking preferences. Please try again later.',
+        text1: 'Failed to save dating goal. Please try again later.',
         type: 'warningToast',
       });
     },
   });
 
-  const openMenuSheet = () => {
-    menuSheetRef.current?.present();
-  };
-
-  const openBottomSheet = () => {
-    menuSheetRef.current?.dismiss();
+  const onPressTile = (type: DatingGoalsFlowType) => {
+    setScreenFowType(type);
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.DatingGoals,
+      eventName: 'Dating Goals Bottom Sheet',
+      properties: {
+        flow: type,
+      },
+    });
     bottomSheetRef.current?.present();
   };
 
-  const onPressTile = () => {
-    if (hasData) {
-      openMenuSheet();
-    } else {
-      openBottomSheet();
-    }
-  };
   const onSave = (label: string) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.DatingGoals,
+      eventName: 'Save Button',
+      properties: {
+        option: label,
+        flow: screenFowType,
+      },
+    });
     mutateAsync({ datingIntentions: label });
     if (label == '') {
       menuSheetRef.current?.dismiss();
     }
   };
-  const deleteCTA = () => {
-    onSave('');
-  };
+
+  useImperativeHandle(ref, () => ({ openSelectionSheet: onPressTile }));
+
   return (
     <>
       <BasicDetailsTile
         field={field}
         value={datingIntentions}
-        onPress={onPressTile}
+        onPress={() => onPressTile(DatingGoalsFlowType.normal)}
       />
       <BottomSheet ref={bottomSheetRef} name="datingIntentions">
-        <MoreSectionSheet
-          field="DatingIntention"
+        <DatingIntentionSheet
           initialData={datingIntentions}
           isLoading={isLoading}
+          isForUpdate={
+            screenFowType === DatingGoalsFlowType.update ||
+            (screenFowType === DatingGoalsFlowType.notification &&
+              datingIntentions)
+              ? true
+              : false
+          }
           onPress={onSave}
         />
       </BottomSheet>
-      <BottomModal ref={menuSheetRef}>
-        <SectionUpdateSheet
-          field="DatingIntention"
-          removeCTA={deleteCTA}
-          updateCTA={openBottomSheet}
-        />
-      </BottomModal>
     </>
   );
 };
 
-export default DatingIntentionField;
+export default forwardRef<DatingIntentionFieldRef>(DatingIntentionField);

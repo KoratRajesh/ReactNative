@@ -4,6 +4,7 @@ import { colors, dimensions } from '@foundation';
 
 import FastImage from 'react-native-fast-image';
 import { View } from 'react-native';
+import { primitiveStorage } from '@storage';
 import styles from './styles';
 
 // import { parseLastMessageTime } from '@utils';
@@ -98,8 +99,15 @@ const ChatRoomTile = ({
           resizeMode="cover"
           style={styles.avatar}
           source={{
-            uri: profilePicUrl,
+            uri: profilePicUrl.includes('cloudinary')
+              ? `https://drogon.schmooze.tech/v1/third-party/s3/cloudinary-ex/?source=chatlist&url=${encodeURIComponent(
+                  profilePicUrl
+                )}`
+              : profilePicUrl,
             cache: 'web',
+            headers: {
+              Authorization: primitiveStorage.getString('authToken') ?? '',
+            },
           }}
         />
         <Show when={!!isCatfish}>

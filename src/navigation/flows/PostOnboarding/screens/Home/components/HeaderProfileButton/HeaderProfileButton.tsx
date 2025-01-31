@@ -1,8 +1,7 @@
 import { Suspense, useEffect, useRef } from 'react';
-import { ActivityIndicator, Animated, Pressable, View } from 'react-native';
+import { ActivityIndicator, Animated, Pressable } from 'react-native';
 import FastImage from 'react-native-fast-image';
-
-import { Show, StyledText, TopNavIconButton } from '@components';
+import { Show, StyledText } from '@components';
 import { useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
@@ -42,40 +41,14 @@ const HeaderProfileButton = ({ onPress }: Props) => {
   );
 
   return (
-    <View
-      style={{
-        paddingBottom: 6,
-      }}
-    >
-      <TopNavIconButton icon={renderedIcon} size="md" onPress={onPress} />
-
+    <Pressable style={styles.wrapper} onPress={onPress}>
+      {renderedIcon}
       {percentComplete == 100 ? null : (
-        <>
-          <Animated.View
-            style={[styles.percentWrapper, { shadowRadius: anim.current }]}
-          >
-            <StyledText variant="c1-m">{percentComplete}%</StyledText>
-          </Animated.View>
-          <Pressable
-            style={{
-              position: 'absolute',
-              bottom: 1,
-              left: 0,
-            }}
-            onPress={onPress}
-          >
-            <Animated.View
-              style={[
-                styles.pressablePercentWrapper,
-                { shadowRadius: anim.current },
-              ]}
-            >
-              <StyledText variant="c1-m">{percentComplete}%</StyledText>
-            </Animated.View>
-          </Pressable>
-        </>
+        <Animated.View style={styles.percentWrapper}>
+          <StyledText variant="c1-m">{percentComplete}%</StyledText>
+        </Animated.View>
       )}
-    </View>
+    </Pressable>
   );
 };
 

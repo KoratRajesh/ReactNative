@@ -64,6 +64,13 @@ const QueryKeyGenerator = {
   AllUsers: () => ['users'],
   MatchUsers: () => ['users', 'match'],
   SchmoozedYouMatches: () => ['match', 'schmoozedYou'],
+  SchmoozedYouBucketedMatches: () => ['match', 'schmoozedYou', 'bucketed'],
+  SchmoozedYouSingleMatch: (otherUserId: number) => [
+    'match',
+    'schmoozedYou',
+    otherUserId,
+  ],
+  SchmoozedYouLocalData: () => ['match', 'schmoozedYou', 'localData'],
   ScmYouMatches: () => ['match', 'scmYou'],
   PendingMatches: () => ['match', 'pending'],
   OtherUser: (userId: number) => ['users', userId],
@@ -128,6 +135,7 @@ const QueryKeyGenerator = {
   TimeTracker: () => ['timeTracker'],
   WidgetData: () => ['widget data'],
   ReactedMatchesCache: () => ['reacted matches data'],
+  SchmoozedYouCache: () => ['schmoozed you data'],
   PhotoGallery: () => ['photo', 'gallery'],
   MemeVideoPlay: () => ['meme', 'video', 'play'],
   CrushList: () => ['crush', 'list'],
@@ -178,6 +186,7 @@ const QueryKeyGenerator = {
   CommunityInfo: () => ['Community', 'Info'],
   JoinedCommunities: () => ['Joined', 'Communities'],
   NotificationCenter: (topics: string) => ['Notification', 'Center', topics],
+  SyFilters: () => ['sy', 'filters'],
 
   CsFaqs: () => ['customer-support', 'faqs'],
   CreateTicketLocalCache: () => [
@@ -186,6 +195,8 @@ const QueryKeyGenerator = {
     'localCache',
   ],
   CsFaqsSearch: (query: string) => ['customer-support', 'faqs', query],
+  BingelistData: () => ['bingelist', 'data'],
+  OnboardingStepsData: () => ['Onboarding', 'Steps', 'Data'],
 } as const;
 
 export default QueryKeyGenerator;

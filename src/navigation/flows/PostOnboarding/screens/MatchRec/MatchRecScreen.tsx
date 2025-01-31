@@ -21,6 +21,7 @@ import {
 import { Dimensions, Keyboard, Modal, View } from 'react-native';
 import type { InitData, Interest, MatchReaction } from '@types';
 import {
+  InterventionQueryData,
   LocalComplimentData,
   PendingMatchQueryData,
   useBlockUserMutation,
@@ -29,9 +30,9 @@ import {
   useFetchOfferProducts,
   useInitDataMutation,
   useLocalComplimentData,
+  useMemeSwipeEditProfileHandler,
   usePendingMatches,
   useReactToMatchMutation,
-  useScreenCapture,
   useUserDetailsQuery,
   useViewProfileMutation,
 } from '@hooks';
@@ -47,7 +48,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import FastImage from 'react-native-fast-image';
 import { MatchProfile } from '@api/v3/matches/types';
-import { MatchSuccessModal } from '../ReactToMatch/components';
 import { PendingMatchCard } from '../../components';
 import { PendingMatchRef } from '../../components/profile/PendingMatchCard/types';
 import { QueryKeyGenerator } from '@utils';
@@ -56,6 +56,7 @@ import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import styles from './styles';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { MatchSuccessModal } from '../ReactToMatch/components';
 
 const BACKGROUND = [colors.background.tidalGreen, colors.background.tidalGreen];
 
@@ -106,7 +107,12 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     select: (data) => data.meta,
   });
 
-  const initMutation = useInitDataMutation();
+  const initMutation = useInitDataMutation({
+    onSuccess: () => {
+      primitiveStorage.set(MetaInfoStorageKeys.ShowMatchRecInterventions, true);
+    },
+  });
+  const { canShowMemeSwipeEditProfile } = useMemeSwipeEditProfileHandler();
 
   const matchProfileData = matchList.length > 0 ? matchList[0] : null;
 
@@ -133,8 +139,26 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     return localMatchData.otherUserProfile.userMedia[0].photoUrl;
   }, [localMatchData]);
 
+  const shouldNudgeToVerify = useMemo(() => {
+    return (
+      route.params.type === 'pending' &&
+      localMatchData?.otherUserProfile.nudgeToVerify
+    );
+  }, [localMatchData, route.params.type]);
+
   const { mutate } = useReactToMatchMutation({
     onSuccess: () => {
+      if (canShowMemeSwipeEditProfile()) {
+        queryClient.setQueryData(
+          QueryKeyGenerator.Intervention(),
+          (data: InterventionQueryData) => {
+            return {
+              ...data,
+              showMemeSwipesEditProfileIntervention: true,
+            };
+          }
+        );
+      }
       const matchData =
         action === 'schmooze' || action === 'superlike'
           ? widgetState?.widgetDetails.reactedSchmooze
@@ -143,6 +167,25 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       queryClient.setQueryData(QueryKeyGenerator.WidgetData(), () => {
         return { ...matchData };
       });
+
+      // check for verification nudges
+      if (shouldNudgeToVerify) {
+        queryClient.setQueryData(
+          QueryKeyGenerator.Intervention(),
+          (data: InterventionQueryData) => {
+            return {
+              ...data,
+              verificationNudgePostMatchRec: {
+                name: localMatchData?.otherUserProfile.firstName ?? '',
+                photoUrl:
+                  localMatchData?.otherUserProfile.userMedia[0].photoUrl ?? '',
+                showIntervention: true,
+              },
+            };
+          }
+        );
+        // verifiedRef.current?.present();
+      }
     },
   });
 
@@ -233,9 +276,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         reportReason: data.l1Reason,
         reportSubReason: data.l2Reason,
         reportReasonMoreText: data.otherReason,
+        isVerified: localMatchData?.otherUserProfile.isProfileVerified ?? false,
       });
     },
     [
+      localMatchData?.otherUserProfile.isProfileVerified,
       localMatchData?.otherUserProfile.userId,
       matchProfileData,
       route.params.type,
@@ -248,9 +293,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const reactToMatch = useCallback(
     async (type: MatchReaction, flow: 'normal' | 'popular-modal') => {
       if (!config) return;
-      if (!config.firstMatchRecShown) {
+      if (config.matchRecCount < 2) {
         initMutation.mutate({
-          firstMatchRecShown: true,
+          matchRecCount:
+            config.matchRecCount + (config.firstMatchRecShown ? 2 : 1),
         });
       }
       if (localMatchData && flow === 'normal' && type === 'schmooze') {
@@ -302,6 +348,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
         mutate({
           matchId: matchProfileData.otherUserProfile.userId,
+          isVerified:
+            localMatchData?.otherUserProfile.isProfileVerified ?? false,
           payload: {
             matchReaction: type,
             screenType:
@@ -311,6 +359,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             complimentBuyDropOffNudgeMeta: { nudgeShown: nudgeShown ?? false },
             status: type,
             userActions: { isSuperliked: type === 'superlike' },
+            nudge_to_verify_meta: shouldNudgeToVerify
+              ? {
+                  is_nudged: shouldNudgeToVerify,
+                }
+              : undefined,
             popularProfileNudgeMeta: localMatchData?.otherUserProfile
               .popularProfileMeta.isPopularProfile
               ? {
@@ -338,6 +391,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       mutate,
       nudgePrompted,
       route.params.type,
+      shouldNudgeToVerify,
       updateInitData,
     ]
   );
@@ -541,20 +595,14 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     );
   }, [localMatchData?.otherUserProfile.userId, queryClient]);
 
-  const navigateToMatchProfile = () => {
-    navigation.navigate('MatchProfile', {
-      chatRoomId: localMatchData?.matchDetails.chatroomId ?? '',
-      userId: localMatchData?.otherUserProfile.userId ?? -1,
-      from: 'schmoozedYou',
-    });
-  };
-
   const navigateToChatScreen = () => {
-    navigation.navigate('ChatMessages', {
+    const chatroomId = localMatchData?.matchDetails.chatroomId;
+    if (!chatroomId) return;
+
+    navigation.replace('ChatMessages', {
       screen: 'NonCSChatMessagesList',
       params: {
-        chatRoomId: localMatchData?.matchDetails.chatroomId ?? '',
-        fromSchmoozedYou: true,
+        chatRoomId: chatroomId,
       },
     });
     successMatchRef.current?.dismiss();
@@ -567,14 +615,17 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   }, [matchProfileData]);
 
   useEffect(() => {
-    if (matchProfileData)
+    if (matchProfileData) {
       viewProfileMutate({
-        otherUserId: matchProfileData?.otherUserProfile.userId,
         payload: {
           flow_name:
-            route.params.type === 'pending' ? 'match_rec' : 'u1_match_rec',
+            route.params.type === 'pending'
+              ? 'MATCH_REC_VIEW'
+              : 'U1_MATCH_REC_VIEW',
+          other_user_ids: [matchProfileData.otherUserProfile.userId],
         },
       });
+    }
   }, [matchProfileData, route.params.type, viewProfileMutate]);
 
   useFocusEffect(() => {
@@ -608,7 +659,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     return listener;
   }, [navigation, matchList, queryClient, onDismissSchmoozedYouSheet]);
 
-  useScreenCapture();
+  // useScreenCapture();
 
   return (
     <BottomSheetProvider>
@@ -738,7 +789,6 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       >
         <MatchSuccessModal
           navigateToChatScreen={navigateToChatScreen}
-          navigateToMatchProfile={navigateToMatchProfile}
           navigateToPrevScreen={navigateToPrevScreen}
           routeParams={{
             matchId: localMatchData?.otherUserProfile.userId ?? -1,

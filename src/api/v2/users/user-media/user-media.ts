@@ -13,6 +13,7 @@ const uploadUserMedia = async ({
 }: UploadMediaPayload) => {
   const response = await fetcher<{
     data: {
+      profile_completion_percentage: number;
       human_face_review_state: HumanFaceReviewState;
       is_profile_verified: boolean;
       is_incognito_enabled: boolean;

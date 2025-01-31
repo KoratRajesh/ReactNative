@@ -29,7 +29,6 @@ import MatchWidgetVisibilityDetector from '../MatchWidgetVisibilityDetector';
 import MemeLoadingFallback from '../MemeLoadingFallback';
 import Constants from 'expo-constants';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
-
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
 import { Props } from './types';
 
@@ -81,10 +80,6 @@ const ContentContainer = ({
   const { data: matchEquationData, isFetching: matchEquationFetching } =
     useMatchEquationQuery();
 
-  const { data: isRelateAnimationEnabled } = useFetchInitData({
-    select: (data) => data.isRelateAnimationEnabled,
-  });
-
   const { mutate } = useSwipeContentMutation({
     onMutate: () => {
       if (dataList.length <= MIN_MEMES_COUNT && !isFetching) {
@@ -115,21 +110,12 @@ const ContentContainer = ({
         memeId: data?.list[0].id,
         viewType: 'feed',
       });
-      const meme = data.list[0];
-      showMemeShareSheet({
-        id: meme.id,
-        shareUrl: meme.shareUrl,
-        type: meme.type,
-        screen: 'Feed Screen',
-        flow: 'post',
-        shareThumbnailUrl: meme.shareThumbnailUrl,
-      });
     };
     const unsubscribe = addScreenshotListener(userDidScreenshot);
     return () => {
       unsubscribe();
     };
-  }, [data, screenshotMutate, isFocused, showMemeShareSheet]);
+  }, [data, screenshotMutate, isFocused]);
 
   const registerAdEventForMemeSwipe = async () => {
     const swipeCount = primitiveStorage.getNumber('swipeCount') ?? 0;
@@ -313,25 +299,7 @@ const ContentContainer = ({
         fireCommonMutation();
         break;
       case 'RELATE':
-        if (isRelateAnimationEnabled) {
-          setTimeout(() => {
-            navigation.navigate('RelateMeme', {
-              memeInfo: {
-                id: args.data.id,
-                uri: args.data.contentUrl,
-                contentType: args.data.type,
-                bookmarkId: args.data.bookmarkId ?? -1,
-                blurhash: args.data.blurhash,
-                shareUrl: args.data.shareUrl,
-                shareThumbnailUrl: args.data.shareThumbnailUrl,
-              },
-              callbackFn: checkAndNavigateToMatchRec,
-            });
-          }, 0);
-          fireCommonMutation();
-        } else {
-          fireCommonMutation();
-        }
+        fireCommonMutation();
         break;
 
       case 'SHARE':

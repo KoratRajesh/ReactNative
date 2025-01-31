@@ -35,4 +35,10 @@ export type PendingMatchRef = {
   supervibeMatch: () => void;
   navigateToPricing: (groupType: PurchasableGroupTypes) => void;
   handleModalToggle: () => void;
+  scrollToTop: (animated: boolean) => void;
 };
+
+export interface MatchReactionEventProperties {
+  isFloatingButton: boolean;
+  otherUserAction?: string;
+}

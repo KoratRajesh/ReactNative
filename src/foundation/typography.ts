@@ -3,6 +3,7 @@ const GTMaruFont = {
   Medium: 'GT-Maru-Medium',
   Bold: 'GT-Maru-Bold',
   Black: 'GT-Maru-Black',
+  ItalicRegular: 'GT-Maru-Regular-Oblique',
   Italic: 'GT-Maru-Medium-Oblique',
 } as const;
 
@@ -106,6 +107,12 @@ const textVariants = {
     letterSpacing: 0,
     lineHeight: 14,
   },
+  'c1-i': {
+    fontSize: 10,
+    fontFamily: GTMaruFont.ItalicRegular,
+    letterSpacing: 0,
+    lineHeight: 14,
+  },
   'c2-m': {
     fontSize: 8,
     fontFamily: GTMaruFont.Medium,
@@ -115,7 +122,6 @@ const textVariants = {
   'h-ultra': {
     fontSize: 28,
     fontFamily: GTMaruFont.Black,
-
     letterSpacing: 0,
     lineHeight: 40,
   },

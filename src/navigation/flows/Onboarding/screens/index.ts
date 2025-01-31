@@ -17,6 +17,8 @@ export { default as InstagramPhotosScreen } from './InstagramPhotosScreen';
 export { default as MatchPreferencesInitScreen } from './MatchPreferencesInit';
 export { default as MatchPreferencesScreen } from './MatchPreferences';
 
+export { default as DatingIntentionScreen } from './DatingIntention';
+
 export { default as MemeVibeInitScreen } from './MemeVibeInit';
 export { default as MemeVibeScreen } from './MemeVibe';
 export { default as MemeLanguageScreen } from './MemeLanguage';
@@ -44,3 +46,5 @@ export { default as WatchlistPreferencesScreen } from './WatchlistPreferences';
 export { default as LocationBlockerScreen } from './LocationBlocker';
 
 export { default as NotificationPermissionScreen } from './NotificationPermission';
+export { default as PromptsScreen } from './Prompts';
+export { default as AddPromptsScreen } from './AddPrompts';

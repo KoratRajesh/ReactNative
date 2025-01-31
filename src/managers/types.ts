@@ -56,11 +56,11 @@ export enum EventEnum {
   EditProfileWork = 'Edit Profile - Work',
   EditProfileCollege = 'Edit Profile - College',
   EditProfilePrompt = 'Edit Profile - Prompt',
-  EditProfileBingelist = 'Edit Profile - Bingelist',
   EditProfilePlaylist = 'Edit Profile - Playlist',
   EditProfileName = 'Edit Profile - Name',
   EditProfileIncognito = 'Edit Profile Incognito',
   CustomerSupport = 'Customer Support-v2',
+  VerifyProfileNudge = 'Verify Profile Nudge',
 
   PopularProfile = 'Popular Profile V3',
 
@@ -95,10 +95,11 @@ export enum EventEnum {
   OnboardingProfession = 'Onboarding Work/Study',
   OnboardingPictures = 'Onboarding Pictures',
   OnboardingDatingPreferences = 'Onboarding Dating Preferences',
+  OnboardingPrompts = 'Onboarding Prompts',
   OnboardingMemeVibe = 'Onboarding Meme Vibe',
   OnboardingPermissionsScreen = 'Onboarding Permissions Screen',
   OnboardingPlaylist = 'Onboarding Playlist',
-  OnboardingBingelist = 'Onboarding Bingelist',
+  Bingelist = 'Bingelist',
   OnboardingIncognito = 'Onboarding Incognito',
   OnboardingLocationBlocker = 'Onboarding Location Blocker',
   OnboardingNotification = 'Onboarding Notifications',
@@ -237,4 +238,10 @@ export enum EventEnum {
   DatingCoachPopUp = 'Dating Coach Pop Up',
   CommunityChat = 'Community Chat',
   SwiggyCoupon = 'Swiggy Coupon',
+
+  //Promt Sheet
+  PromptBottomSheet = 'Prompt Bottom Sheet',
+
+  //Dating goals
+  DatingGoals = 'Dating goals',
 }

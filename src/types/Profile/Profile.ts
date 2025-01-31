@@ -104,6 +104,7 @@ interface UserProfile extends BaseProfile {
   hasEnabledReadReceipts: boolean;
   communityHandleName?: string;
   obfuscatedReferrerId?: string;
+  memeSeedItems?: MemeSeed[];
 }
 
 export type { MatchProfile, UserProfile };

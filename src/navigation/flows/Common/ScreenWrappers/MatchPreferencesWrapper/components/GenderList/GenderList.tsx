@@ -13,6 +13,10 @@ const GenderList = ({ value, onToggle }: Props) => {
     select: (data) => data.matchWithGender,
   });
   const renderedGenders: ReactNode[] = [];
+  const genderMap: { [key: string]: string } = {
+    Male: 'Men',
+    Female: 'Women',
+  };
   for (const genderLabel in genders) {
     const genderValue = genders[genderLabel];
     const toggleGender = () => {
@@ -23,7 +27,7 @@ const GenderList = ({ value, onToggle }: Props) => {
       <GenderCard
         key={genderLabel}
         isOnboarding
-        gender={genderValue}
+        gender={genderMap[genderValue] || genderValue}
         isSelected={value.has(genderValue)}
         onChange={toggleGender}
       />

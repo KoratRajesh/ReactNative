@@ -1,20 +1,7 @@
-import { View } from 'react-native';
-import Animated from 'react-native-reanimated';
-import { ScrollIndicator, Show } from '@components';
-
 import {
-  useOtherUserDetailsQuery,
-  useScreenCapture,
-  useScrollPercent,
-} from '@hooks';
-
-import { getAge } from '@utils';
-import { getHasData } from '../../utils';
-
-import styles from './styles';
-import { dimensions } from '@foundation';
-
-import type { CardWithDataProps, Props } from './types';
+  BasicUserDetails,
+  ProfilePicTile,
+} from '@navigation/flows/PostOnboarding/components';
 import {
   BingeListField,
   HumorMatchCard,
@@ -26,16 +13,27 @@ import {
   PromptAnswerField,
   UgcMemesField,
 } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields';
+import type { CardWithDataProps, Props } from './types';
+import { ScrollIndicator, Show } from '@components';
 import {
-  BasicUserDetails,
-  ProfilePicTile,
-} from '@navigation/flows/PostOnboarding/components';
+  useOtherUserDetailsQuery,
+  usePromptNudge,
+  useScrollPercent,
+} from '@hooks';
+
+import Animated from 'react-native-reanimated';
 import AnimatedLottieView from 'lottie-react-native';
+import { View } from 'react-native';
+import { dimensions } from '@foundation';
+import { getAge } from '@utils';
+import { getHasData } from '../../utils';
+import styles from './styles';
+import { useMemo } from 'react';
 
 const Card = ({ userId }: CardWithDataProps) => {
   const { data } = useOtherUserDetailsQuery({ userId });
 
-  useScreenCapture();
+  // useScreenCapture();
 
   return (
     <Show
@@ -66,6 +64,7 @@ const CardContent = ({ userData }: Props) => {
     Work: otherUserProfile.work,
     College: otherUserProfile.school,
     'Languages I know': otherUserProfile.languages?.join(', '),
+    occupationalStatus: otherUserProfile.occupationalStatus,
   };
   const moreSections = {
     datingIntentions: otherUserProfile.datingIntentions,
@@ -78,6 +77,17 @@ const CardContent = ({ userData }: Props) => {
     obj: Record<string, string | undefined>
   ): boolean => Object.values(obj).some((value) => value != null);
 
+  const { getDynamicMessage, shouldShowPromptNudge } = usePromptNudge({
+    beforeMatch: false,
+  });
+  const showNudge = useMemo(
+    () => shouldShowPromptNudge(otherUserProfile),
+    [otherUserProfile, shouldShowPromptNudge]
+  );
+  const { message, highlightedWords } = useMemo(
+    () => getDynamicMessage(),
+    [getDynamicMessage]
+  );
   const hasMoreSections = hasValueNotUndefined(moreSections);
   return isBFF ? (
     <View style={styles.wrapper}>
@@ -210,7 +220,10 @@ const CardContent = ({ userData }: Props) => {
             <PromptAnswerField
               answer={otherUserProfile.bioPromptResponses[0].response}
               index={0}
+              nudgeHighlightedWords={highlightedWords}
+              nudgeMessage={message}
               prompt={otherUserProfile.bioPromptResponses[0].prompt}
+              showPromtNudge={showNudge}
               variant={variant}
             />
           </PaddedWrapper>

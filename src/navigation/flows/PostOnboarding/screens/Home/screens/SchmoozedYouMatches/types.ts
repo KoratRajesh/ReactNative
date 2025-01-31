@@ -1,12 +1,11 @@
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import type { CompositeScreenProps } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-
-import type { PostOnboardingFlowStackParamList } from '../../../../types';
-import type { HomeScreenTabParamList } from '../../types';
+import { SchmoozedYouFlowStackParamList } from '../../types';
+import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
 
 type Props = CompositeScreenProps<
-  BottomTabScreenProps<HomeScreenTabParamList, 'SchmoozedYouMatches'>,
+  BottomTabScreenProps<SchmoozedYouFlowStackParamList, 'SchmoozedYouMatches'>,
   NativeStackScreenProps<PostOnboardingFlowStackParamList>
 >;
 

@@ -1,15 +1,13 @@
-import { Platform } from 'react-native';
-import Share, { Social } from 'react-native-share';
-import RNFetchBlob from 'rn-fetch-blob';
-import Constants from 'expo-constants';
-import { getContentUriAsync } from 'expo-file-system';
-import { sendSMSAsync } from 'expo-sms';
 import * as FileSystem from 'expo-file-system';
-import { getLocalMediaData } from '@utils';
 
 import { SMSShareMethodArgs, ShareMethodArgs } from './types';
+import Share, { Social } from 'react-native-share';
 
-const INSTAGRAM_APP_ID: string = Constants.expoConfig?.extra?.instagramAppId;
+import { Platform } from 'react-native';
+import RNFetchBlob from 'rn-fetch-blob';
+import { getContentUriAsync } from 'expo-file-system';
+import { getLocalMediaData } from '@utils';
+import { sendSMSAsync } from 'expo-sms';
 
 const openNativeShareSheet = async ({
   url,
@@ -203,7 +201,7 @@ const shareToInstagramStory = async ({
   if (isLocal) {
     await Share.shareSingle({
       social: Share.Social.INSTAGRAM_STORIES as Social.InstagramStories,
-      appId: INSTAGRAM_APP_ID,
+      appId: instaAppId ?? '',
       forceDialog: true,
       type: 'image/png',
       backgroundImage: 'file://' + url,
@@ -219,7 +217,7 @@ const shareToInstagramStory = async ({
 
     await Share.shareSingle({
       social: Share.Social.INSTAGRAM_STORIES as Social.InstagramStories,
-      appId: INSTAGRAM_APP_ID,
+      appId: instaAppId ?? '',
       forceDialog: true,
       backgroundVideo: 'file://' + cache.path(),
     });
@@ -231,7 +229,7 @@ const shareToInstagramStory = async ({
     });
     await Share.shareSingle({
       social: Share.Social.INSTAGRAM_STORIES as Social.InstagramStories,
-      appId: INSTAGRAM_APP_ID,
+      appId: instaAppId ?? '',
       forceDialog: true,
       type: 'image/png',
       backgroundImage: base64,

@@ -288,7 +288,6 @@ const fetcher = async <TResponse>(
   if (baseUrl === '' || !baseUrl || !baseUrl.includes('https://')) {
     baseUrl = API_ORIGIN;
   }
-  // baseUrl = 'https://vhagar.schmooze.tech';
 
   const apiPath = `${apiOrigin ?? baseUrl}${path}`;
 

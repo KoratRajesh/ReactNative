@@ -3,7 +3,7 @@ import { Pressable, View } from 'react-native';
 
 import { ArrowIcon, Show, StyledText } from '@components';
 import { colors } from '@foundation';
-import { useSchmoozedYouMatches, useUserDetailsQuery } from '@hooks';
+import { useSchmoozedYouMatchesV2, useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
 import { Props } from './types';
@@ -14,14 +14,14 @@ const MatchGuideTip = ({
   navigateToMatchGuide,
   navigateToSchmoozedYou,
 }: Props) => {
-  const { data: schmoozedYouMatches } = useSchmoozedYouMatches();
+  const { data: schmoozedYouMatches } = useSchmoozedYouMatchesV2();
 
   const matchesNotReacted = useMemo(() => {
     if (!schmoozedYouMatches) {
       return false;
     }
-    return schmoozedYouMatches.pages.some(
-      (page) => page.schmoozedYouMatches.length > 0
+    return schmoozedYouMatches.bucketedSyMatches.some(
+      (bucket) => bucket.matches.length > 0
     );
   }, [schmoozedYouMatches]);
 

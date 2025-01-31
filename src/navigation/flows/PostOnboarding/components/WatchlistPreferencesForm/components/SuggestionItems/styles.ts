@@ -1,22 +1,11 @@
-import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const ROW_ITEM_CARD_PADDING = dimensions[0.5];
 const ROW_ITEM_CARD_RADIUS = borderRadii['xs'];
 
 const styles = StyleSheet.create({
-  emptyRowItem: {
-    alignItems: 'center',
-    aspectRatio: 75 / 104,
-    backgroundColor: colors.common.white,
-    borderColor: colors.divider.dividerBlueDiv,
-    borderRadius: ROW_ITEM_CARD_RADIUS,
-    borderStyle: 'dashed',
-    borderWidth: borderWidths.normal,
-    flex: 1,
-    justifyContent: 'center',
-    position: 'relative',
-  },
+  coverImage: { aspectRatio: 0.7, borderRadius: 6, width: '100%' },
   row: {
     flexDirection: 'row',
     gap: dimensions[3],
@@ -29,9 +18,9 @@ const styles = StyleSheet.create({
   },
   rowItemIconButton: {
     alignItems: 'center',
+    aspectRatio: 1,
     backgroundColor: colors.primary.yaleBlue,
     borderRadius: borderRadii['full'],
-    height: dimensions[4],
     justifyContent: 'center',
     position: 'absolute',
     right: -dimensions[1.5],
@@ -46,7 +35,7 @@ const styles = StyleSheet.create({
   selectedItem: {
     backgroundColor: colors.common.black,
     borderRadius: 8,
-    opacity: 0.5,
+    opacity: 0.6,
     position: 'absolute',
   },
   wrapper: {

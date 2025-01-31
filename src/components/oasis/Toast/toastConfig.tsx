@@ -1,4 +1,4 @@
-import { Dimensions, Image, Pressable, View } from 'react-native';
+import { Dimensions, Pressable, View } from 'react-native';
 import { ForwardIcon, RestoreIcon } from '../Icon';
 import { colors, dimensions } from '@foundation';
 
@@ -121,8 +121,7 @@ const toastConfig: ToastConfig = {
       style={styles.schmoozedYouWrapper}
       onPress={() => props.onPressView()}
     >
-      <Image
-        blurRadius={50}
+      <FastImage
         source={{
           uri: props.profilePicUrl as string,
         }}
@@ -136,13 +135,12 @@ const toastConfig: ToastConfig = {
       <View
         style={{
           gap: 4,
-          padding: 4,
+          paddingVertical: 12,
 
           justifyContent: 'center',
         }}
       >
-        <StyledText variant="h4">ta-da 🎉</StyledText>
-        <StyledText variant="b2-m">Someone schmoozed you</StyledText>
+        <StyledText variant="b2-m">{props.name} schmoozed you</StyledText>
         <TextButton
           icon={<ForwardIcon size={dimensions[2]} />}
           label="View now"
@@ -152,19 +150,15 @@ const toastConfig: ToastConfig = {
           }}
         />
       </View>
-      <View
-        style={{
-          flex: 1,
-        }}
-      />
+
       <FastImage
         resizeMode="contain"
         source={require('@images/toast/schmoozed-stars.webp')}
         style={{
-          height: dimensions[9.5],
-          width: dimensions[5],
+          height: '100%',
+          width: 32,
           marginRight: dimensions[2],
-          marginTop: dimensions[2],
+          marginLeft: 'auto',
         }}
       />
     </Pressable>
@@ -228,6 +222,21 @@ const toastConfig: ToastConfig = {
     return (
       <View style={[styles.limitWrapper, props.extraStyles]}>
         <StyledText style={styles.infoText} variant="b1-m">
+          {props.text}
+        </StyledText>
+      </View>
+    );
+  },
+
+  infoIconToast: ({ props }) => {
+    return (
+      <View style={styles.infoIconWrapper}>
+        <FastImage
+          resizeMode="contain"
+          source={require('@assets/images/toast/info-toast.webp')}
+          style={styles.infoIcon}
+        />
+        <StyledText style={styles.infoIconText} variant="b1-m">
           {props.text}
         </StyledText>
       </View>

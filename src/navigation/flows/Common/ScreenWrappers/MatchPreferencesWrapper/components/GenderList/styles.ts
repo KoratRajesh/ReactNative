@@ -6,7 +6,7 @@ const styles = StyleSheet.create({
   wrapper: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: dimensions[4],
+    gap: dimensions[3],
   },
 });
 

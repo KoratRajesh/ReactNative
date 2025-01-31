@@ -19,6 +19,7 @@ const Tooltip = ({
   label,
   heading,
   headingIcon,
+  trailingIcon,
   colorScheme = 'black',
   tipPosition = 'down',
   size = 'sm',
@@ -26,6 +27,8 @@ const Tooltip = ({
   textCentered = false,
   textVariant = 'h4',
   tipSize = TIP_SIZE,
+  headingWrapExtraStyle,
+  innerWrapExtraStyle,
 }: Props) => {
   const { backgroundColors, contentColor, tipColor } =
     colorSchemes[colorScheme];
@@ -47,6 +50,7 @@ const Tooltip = ({
   };
   const innerStyles: ViewStyle = {
     paddingVertical: dimensions[size == 'lg' ? 3 : 2],
+    paddingHorizontal: dimensions[3],
   };
 
   const hasHeadingWrapper = !!headingIcon && !!heading;
@@ -55,15 +59,15 @@ const Tooltip = ({
     <View style={[styles.wrapper, wrapperStyle]}>
       <InnerShadowView
         shadowOffset={innerShadows['xs']}
-        style={{ ...styles.innerWrapper, ...shadowStyle, ...innerStyles }}
+        style={{
+          ...styles.innerWrapper,
+          ...shadowStyle,
+          ...innerWrapExtraStyle,
+        }}
       >
-        <LinearGradient
-          colors={backgroundColors}
-          end={{ x: 1, y: 1 }}
-          start={{ x: 0, y: 0 }}
-        >
+        <LinearGradient colors={backgroundColors} style={innerStyles}>
           <Show when={hasHeadingWrapper}>
-            <View style={styles.headingWrapper}>
+            <View style={[styles.headingWrapper, headingWrapExtraStyle]}>
               <Show when={!!headingIcon}>{headingIcon!}</Show>
               <Show when={!!heading}>
                 <StyledText style={contentStyle} variant="h4">
@@ -72,11 +76,12 @@ const Tooltip = ({
               </Show>
             </View>
           </Show>
-          <View style={styles.headingWrapper}>
+          <View style={[styles.headingWrapper, headingWrapExtraStyle]}>
             <Show when={!!headingIcon}>{headingIcon!}</Show>
             <StyledText style={contentStyle} variant={textVariant ?? 'b2-m'}>
               {label}
             </StyledText>
+            <Show when={!!trailingIcon}>{trailingIcon!}</Show>
           </View>
         </LinearGradient>
       </InnerShadowView>

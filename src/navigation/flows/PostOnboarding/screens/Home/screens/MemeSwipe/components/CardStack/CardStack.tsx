@@ -2,7 +2,7 @@ import * as Haptics from 'expo-haptics';
 
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Dimensions, View } from 'react-native';
-import { ReactNode, useRef } from 'react';
+import { ReactNode, useContext, useRef } from 'react';
 
 import { CompleteProfileCard } from '../CompleteProfileCard';
 import LastMemeCard from '../LastMemeCard';
@@ -16,6 +16,8 @@ import SexualWellnessCard from '../SexualWellnessCard';
 import Swipeable from '../Swipeable';
 import TwoXExhaustedCard from '../TwoXExhaustedCard';
 import styles from './styles';
+import { SwipeHandlerProvider } from '../../providers';
+import { SwipeHandlerProviderValueContext } from '../../providers/SwipeHandlerProvider/SwipeHandlerProvider';
 
 const memeExhaustBucketList: string[] = [
   'exhaustion_prompt_for_purchase',
@@ -43,6 +45,8 @@ const CardStack = ({
 }: Props) => {
   const renderedCards: JSX.Element[] = [];
   const maxRenderedCardsCount = Math.min(list.length, MAX_RENDERED_MEMES);
+  const swipeHandlerData = useContext(SwipeHandlerProviderValueContext);
+
   const playbackTimeMap = useRef(new Map<number, number>());
   for (let index = 0; index < maxRenderedCardsCount; index++) {
     const isFirstCard = index === 0;
@@ -109,6 +113,7 @@ const CardStack = ({
             data={itemData as MemeSwipeableItem}
             hideButtons={hideButtons}
             isFirst={isFirstCard}
+            isSwiping={swipeHandlerData?.isSwiping ?? false}
             setTotalPlayBackTime={setTotalPlayBackTime}
             swipeCutoffX={X_CUTOFF}
             swipeCutoffY={Y_CUTOFF}
@@ -154,4 +159,12 @@ const CardStack = ({
   return <View style={styles.wrapper}>{renderedCards}</View>;
 };
 
-export default CardStack;
+const CardStackWithSwipeHandler = (props: Props) => {
+  return (
+    <SwipeHandlerProvider>
+      <CardStack {...props} />
+    </SwipeHandlerProvider>
+  );
+};
+
+export default CardStackWithSwipeHandler;

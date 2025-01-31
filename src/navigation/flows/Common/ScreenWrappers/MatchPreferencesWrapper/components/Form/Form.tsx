@@ -1,25 +1,48 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Alert, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { View } from 'react-native';
 import Constants from 'expo-constants';
 
-import { BaseButton } from '@components';
+import {
+  BaseButton,
+  CenterModal,
+  CenterModalRef,
+  HeartIcon,
+} from '@components';
 import AgeRange from '../AgeRange';
 import GenderList from '../GenderList';
 
-import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
+import {
+  useOnboardingStepsCompletion,
+  useUserDetailsMutation,
+  useUserDetailsQuery,
+} from '@hooks';
 import { useSelectedGenders } from '../../hooks';
 
 import styles from './styles';
 
 import type { AgeProp, Props } from './types';
 import { getAge } from '@utils';
+import { ConfirmationModal } from '@navigation/flows/Onboarding/components';
+import { colors, gradients } from '@foundation';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const MIN_AGE: number = Constants.expoConfig?.extra?.userMinAge;
 const MAX_AGE: number = Constants.expoConfig?.extra?.userMaxAge;
 
-const Form = ({ initialSelectedGenders = [], onSubmit, flow }: Props) => {
+const Form = ({
+  initialSelectedGenders = [],
+  onSubmit,
+  flow,
+  hideLoading,
+}: Props) => {
   const { data } = useUserDetailsQuery();
-
+  const confirmationModalRef = useRef<CenterModalRef>(null);
+  const genderMap: { [key: string]: string } = {
+    Male: 'Men',
+    Female: 'Women',
+  };
+  const { setSuccessStatus, getFailedKeysWithValues } =
+    useOnboardingStepsCompletion();
   const calculateAge = useCallback((birthday: Date) => {
     const calculatedAge = getAge(birthday);
     let start = calculatedAge - 2;
@@ -70,10 +93,31 @@ const Form = ({ initialSelectedGenders = [], onSubmit, flow }: Props) => {
   };
 
   const isButtonDisabled = selectedGenders.size === 0;
-  const { mutate, isLoading } = useUserDetailsMutation();
+  const { mutate, isLoading } = useUserDetailsMutation({
+    onSuccess: () => {
+      if (flow === 'onboarding') {
+        setSuccessStatus('matchPreferences');
+      }
+      if (!hideLoading && onSubmit) {
+        onSubmit();
+      }
+    },
+  });
 
-  const throwAlert = useCallback(() => {
-    const genders = [...selectedGenders];
+  const submitHandler = () => {
+    confirmationModalRef.current?.present();
+  };
+
+  const onPressCancel = () => {
+    confirmationModalRef.current?.dismiss();
+  };
+
+  const onPressConfirm = useCallback(async () => {
+    confirmationModalRef.current?.dismiss();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingDatingPreferences,
+      eventName: 'Save',
+    });
     const uploadObj = {
       matchWithGenders: [...selectedGenders],
       matchWithMaxAge: ageRange[1],
@@ -82,38 +126,25 @@ const Form = ({ initialSelectedGenders = [], onSubmit, flow }: Props) => {
     if (flow === 'onboarding') {
       uploadObj['onboardingStatus'] = 'MATCHPREFERENCES';
       uploadObj['isOnboarding'] = true;
+      Object.assign(uploadObj, getFailedKeysWithValues('matchPreferences'));
     }
-    Alert.alert(
-      `You want to match with ${genders.join(', ')} users?`,
-      'If not, edit your preferences now',
-      [
-        {
-          text: 'Confirm',
-          style: 'default',
-          onPress: async () => {
-            mutate(uploadObj, {
-              onSuccess: () => {
-                if (onSubmit) {
-                  onSubmit();
-                }
-              },
-            });
-          },
-        },
-        {
-          text: 'Change',
-          style: 'destructive',
+    mutate(uploadObj);
+    if (hideLoading && onSubmit) {
+      onSubmit();
+    }
+  }, [
+    ageRange,
+    flow,
+    getFailedKeysWithValues,
+    hideLoading,
+    mutate,
+    onSubmit,
+    selectedGenders,
+  ]);
 
-          onPress: () => {},
-        },
-      ]
-    );
-  }, [ageRange, flow, mutate, onSubmit, selectedGenders]);
-
-  const submitHandler = () => {
-    throwAlert();
-  };
-
+  const gendersString = [...selectedGenders]
+    .map((gender) => genderMap[gender] || gender)
+    .join(', ');
   return (
     <>
       <View style={styles.wrapper}>
@@ -128,6 +159,24 @@ const Form = ({ initialSelectedGenders = [], onSubmit, flow }: Props) => {
           onPress={submitHandler}
         />
       </View>
+      <CenterModal ref={confirmationModalRef}>
+        <ConfirmationModal
+          highlightWords={[gendersString]}
+          subtitle="If not, edit your preferences now"
+          title={`You want to match with ${gendersString}?`}
+          icon={
+            <HeartIcon
+              isFilled
+              color={colors.primary.blueShadesBlue_4}
+              gradientColors={gradients.iconGradient}
+              size={30}
+              strokeWidth={2}
+            />
+          }
+          onCancel={onPressCancel}
+          onConfirm={onPressConfirm}
+        />
+      </CenterModal>
     </>
   );
 };

@@ -3,7 +3,7 @@ import { Platform, Pressable, View, ViewStyle } from 'react-native';
 
 import BotIcon from '../BotIcon';
 import ChatIcon from '../ChatIcon';
-import { FC } from 'react';
+import { FC, useMemo } from 'react';
 import FaceIcon from '../FaceIcon';
 import HeartIcon from '../HeartIcon';
 import type { HomeScreenRoute } from '../../types';
@@ -18,7 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 const pathIconMap: Record<HomeScreenRoute, FC<TabBarIconProps>> = {
   ChatList: ChatIcon,
   MemeSwipe: FaceIcon,
-  SchmoozedYouMatches: HeartIcon,
+  SchmoozedYou: HeartIcon,
   AIBot: BotIcon,
 } as const;
 
@@ -119,7 +119,20 @@ const TabBar = ({ navigation, state }: Props) => {
       </Pressable>
     );
   });
-  if (state.index === 2 && data?.isFeatureEnabled) {
+
+  const isOnReactToMatch = useMemo(() => {
+    const stateFromNavigation = navigation.getState();
+    if (stateFromNavigation.index !== 1) return false;
+    const syRoute = stateFromNavigation.routes.find(
+      (item) => item.name === 'SchmoozedYou'
+    );
+    if (!syRoute || !syRoute.state) return false;
+    const lastRouteName =
+      syRoute.state.routes[syRoute.state.routes.length - 1].name;
+    return lastRouteName === 'ReactToMatch';
+  }, [navigation]);
+
+  if (isOnReactToMatch || (state.index === 2 && data?.isFeatureEnabled)) {
     return null;
   }
   return (

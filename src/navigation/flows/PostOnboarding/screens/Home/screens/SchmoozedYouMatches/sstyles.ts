@@ -7,6 +7,9 @@ const styles = StyleSheet.create({
     marginTop: dimensions[4],
     paddingHorizontal: dimensions[5],
   },
+  filterWrapper: {
+    paddingHorizontal: 20,
+  },
   firstMatchTipWrapper: {
     bottom: 20,
     position: 'absolute',
@@ -22,8 +25,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   sectionHeader: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[2],
     marginBottom: dimensions[1],
-    marginLeft: dimensions[3],
+    marginLeft: dimensions[5],
     marginTop: dimensions[4],
   },
   wrapper: {

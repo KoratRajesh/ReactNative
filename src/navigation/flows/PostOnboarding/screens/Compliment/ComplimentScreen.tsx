@@ -294,6 +294,11 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       userId: localMatch?.otherUserProfile.userId,
       section: selectedSection,
       availableItems: availableItems?.itemsAvailable.compliment,
+      profile_verified: localMatch?.otherUserProfile.isProfileVerified,
+      profile_completition:
+        localMatch?.otherUserProfile.profileCompletionPercentage,
+      photo_count: localMatch?.otherUserProfile.userMedia.length,
+      prompt_count: localMatch?.otherUserProfile.bioPromptResponses.length,
     });
     const nudgeShown = queryClient.getQueryData<LocalComplimentData>(
       QueryKeyGenerator.LocalComplimentData()
@@ -321,6 +326,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     mutate({
       matchId: localMatch?.otherUserProfile.userId ?? 0,
       payload: complimentPayload,
+      isVerified: localMatch?.otherUserProfile.isProfileVerified ?? false,
     });
   };
 

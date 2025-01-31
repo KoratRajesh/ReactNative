@@ -19,6 +19,7 @@ export { default as EyeIcon } from './Eye';
 export { default as FlipIcon } from './Flip';
 export { default as ForwardIcon } from './Forward';
 export { default as FullScreenIcon } from './FullScreen';
+export { default as FlashIcon } from './Flash';
 
 export { default as HeartIcon } from './Heart';
 
@@ -74,6 +75,12 @@ export { default as CopyIcon } from './CopyIcon';
 export { default as MagicWandIcon } from './MagicWand';
 export { default as ChatIcon } from './Chat';
 export { default as LinkIcon } from './Link';
+export { default as EditPen } from './EditPen';
+export { default as DiesIcon } from './Dies';
+export { default as ContactsIcon } from './Contacts';
+export { default as ListIcon } from './List';
+export { default as TipsIcon } from './Tips';
+export { default as BirthdayIcon } from './Birthday';
 export type { Props as IconProps } from './types';
 
 export * from './Send';

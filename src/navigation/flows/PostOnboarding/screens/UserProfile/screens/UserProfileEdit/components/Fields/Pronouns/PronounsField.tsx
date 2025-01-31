@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import { View } from 'react-native';
 
 import * as Haptics from 'expo-haptics';
@@ -10,7 +10,6 @@ import {
   StyledText,
 } from '@components';
 
-import { useToast } from '@providers';
 import {
   useFetchInitData,
   useUserDetailsMutation,
@@ -19,32 +18,38 @@ import {
 
 import styles from './styles';
 
-import type { BottomSheetContentProps } from './types';
+import type { BottomSheetContentProps, Props } from './types';
 
 import { BasicDetailsTile } from '../../BasicDetailsTile';
 
 import Toast from 'react-native-toast-message';
+import { FieldRef } from '../types';
 
-const PronounsField = () => {
+const PronounsField = ({ onSave }, ref) => {
   const { data: pronouns = new Set<string>() } = useUserDetailsQuery({
     select: (userData) => new Set<string>(userData.pronouns ?? []),
     notifyOnChangeProps: ['data'],
   });
 
-  const showToast = useToast();
   const { mutateAsync, isLoading } = useUserDetailsMutation({
     onError: () => {
-      showToast({
-        label: 'Failed to save pronouns. Please try again later.',
-        type: 'warning',
+      Toast.show({
+        text1: 'Failed to save pronouns. Please try again later.',
+        type: 'warningToast',
       });
     },
+    onSuccess: () => {
+      if (pronouns.size > 0) onSave();
+    },
   });
+
   const updatePronouns = async (newPronouns: Set<string>) => {
     await mutateAsync({ pronouns: [...newPronouns] });
 
     onClose();
   };
+
+  useImperativeHandle(ref, () => ({ onAddField: openBottomSheetContent }));
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const openBottomSheetContent = () => {
@@ -144,4 +149,4 @@ const BottomSheetContent = ({
   );
 };
 
-export default PronounsField;
+export default forwardRef<FieldRef, Props>(PronounsField);

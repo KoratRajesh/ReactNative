@@ -149,6 +149,27 @@ const NotificationCenterScreen = ({ navigation }: Props) => {
         },
       });
       switch (notification.cta?.action) {
+        case 'UPDATE_DATING_INTENTION':
+          {
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.DatingGoals,
+              eventName: 'DG notification clicked',
+              properties: {
+                action: notification.cta?.action,
+                ctaTitle:
+                  notification.cta?.body?.map((a) => a?.text).join(' ') ?? '',
+                topic: notification.topic,
+                notificationId: item.notificationId,
+              },
+            });
+            navigation.navigate('UserProfile', {
+              screen: 'UserProfileEdit',
+              params: {
+                openDatingIntentions: true,
+              },
+            });
+          }
+          break;
         case 'EXPAND_CS_MESSAGE':
           navigation.navigate('ChatMessages', {
             screen: 'CsAdminMessages',
@@ -167,6 +188,13 @@ const NotificationCenterScreen = ({ navigation }: Props) => {
           });
           break;
         case 'VERIFY_PROFILE':
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.VerifyProfileNudge,
+            eventName: 'Clicked',
+            properties: {
+              flow: 'notification_center',
+            },
+          });
           navigation.navigate('UserProfile', {
             screen: 'UserProfileEdit',
             params: {
@@ -272,10 +300,15 @@ const NotificationCenterScreen = ({ navigation }: Props) => {
     );
   };
   const { top, bottom } = useSafeAreaInsets();
+  const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
+
   return (
     <ScreenFrame>
       <View
-        style={{ paddingTop: top, paddingBottom: bottom, flex: 1, gap: 16 }}
+        style={[
+          { paddingBottom: bottom, flex: 1, gap: 16 },
+          contentWrapperStyle,
+        ]}
       >
         <View
           style={{

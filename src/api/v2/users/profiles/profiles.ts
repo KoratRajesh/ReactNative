@@ -6,6 +6,7 @@ import {
   SaveUserProfileAPIResponse,
   ToggleEmailNotificationStatusApiPayload,
   UserProfileRawData,
+  RegisterProfileViewPayload,
 } from './types';
 import { convertProfileDataToPayload, convertResToProfileData } from './utils';
 import { fetcher, getHeaders } from '../../../utils';
@@ -13,6 +14,7 @@ import { fetcher, getHeaders } from '../../../utils';
 import { OtherProfileRaw } from '@types';
 import { mapValueToReviewState } from '@utils';
 import transformOtherProfile from './utils/otherProfileTransformer';
+import { BasePayload } from '@api/misc/app/types';
 
 const PATH_PREFIX = '/v3/users/profiles';
 
@@ -84,6 +86,18 @@ const toggleEmailNotificationStatus = async ({
   return success;
 };
 
+const toggleDatingIntentionsStatus = async ({ authToken }: BasePayload) => {
+  const { success } = await fetcher<{ success: boolean }>(
+    `${PATH_PREFIX}/dating-intentions-bs-shown`,
+    {
+      method: 'POST',
+      headers: getHeaders({ authToken }),
+    }
+  );
+
+  return success;
+};
+
 const saveAltEmail = async ({ authToken, payload }: SaveAltEmailApiPayload) => {
   const { success } = await fetcher<{ success: boolean }>(
     `${PATH_PREFIX}/email-notifications`,
@@ -97,9 +111,12 @@ const saveAltEmail = async ({ authToken, payload }: SaveAltEmailApiPayload) => {
   return success;
 };
 
-const viewProfile = async ({ authToken, payload, otherUserId }) => {
+const viewProfile = async ({
+  authToken,
+  payload,
+}: RegisterProfileViewPayload) => {
   const { success } = await fetcher<{ success: boolean }>(
-    `${PATH_PREFIX}/view/${otherUserId}`,
+    `${PATH_PREFIX}/view`,
     {
       method: 'POST',
       body: JSON.stringify(payload),
@@ -150,6 +167,7 @@ export {
   saveUserProfile,
   saveAltEmail,
   toggleEmailNotificationStatus,
+  toggleDatingIntentionsStatus,
   viewProfile,
   checkHandleAvailable,
   submitHandleName,

@@ -14,11 +14,7 @@ const ProfileProgressBar = () => {
 
   return (
     <View style={styles.wrapper}>
-      <View
-        style={{
-          flex: 1,
-        }}
-      >
+      <View style={styles.insideWrapper}>
         <ProgressBar
           backgroundColor={colors.divider.dividerBlueDiv}
           color={colors.primary.yaleBlue}

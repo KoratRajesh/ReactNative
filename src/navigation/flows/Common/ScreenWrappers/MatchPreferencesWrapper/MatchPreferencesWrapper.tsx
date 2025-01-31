@@ -8,7 +8,11 @@ import { Props } from './types';
 import styles from './styles';
 import { Form } from './components';
 
-const MatchPreferencesWrapper = ({ submitHandler, flow }: Props) => {
+const MatchPreferencesWrapper = ({
+  submitHandler,
+  flow,
+  hideLoading,
+}: Props) => {
   const { top } = useSafeAreaInsets();
   const { data } = useUserDetailsQuery();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
@@ -20,8 +24,8 @@ const MatchPreferencesWrapper = ({ submitHandler, flow }: Props) => {
           <View style={{ marginBottom: 12 }}>
             <ProfileProgressBar progress={8} />
           </View>
-          <View style={{ gap: dimensions[2], marginTop: 12 }}>
-            <StyledText variant="h3">💃🏼 Who would you like to date?</StyledText>
+          <View style={{ gap: dimensions[2], marginTop: 4 }}>
+            <StyledText variant="h3">💃🏻 Who do you want to date?</StyledText>
             <StyledText
               style={{ color: colors.typography.onyx }}
               variant="b2-m"
@@ -31,6 +35,7 @@ const MatchPreferencesWrapper = ({ submitHandler, flow }: Props) => {
           </View>
           <Form
             flow={flow}
+            hideLoading={hideLoading}
             initialSelectedGenders={
               data &&
               data.firstName &&

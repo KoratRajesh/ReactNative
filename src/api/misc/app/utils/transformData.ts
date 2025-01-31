@@ -3,7 +3,19 @@ import { InitData, InitDataPublic, InitDataPublicRaw, Init_Raw } from '@types';
 const transformInitData = (rawData: Init_Raw) => {
   const { delete_profile, ugc_terms_and_conditions } = rawData;
   const transformedData: InitData = {
+    onboardingProfilePhotoGuide: {
+      male: rawData.onboarding_profile_photo_guide.Male,
+      female: rawData.onboarding_profile_photo_guide.Female,
+      nonBinary: rawData.onboarding_profile_photo_guide['Non-Binary'],
+    },
+    showPositiveReactionNudge: rawData.show_positive_reaction_nudge ?? false,
+    showUpdateDatingIntentionsBottomSheet:
+      rawData.show_update_dating_intentions_bottom_sheet,
+    datingIntentionChoicesWithDescription:
+      rawData.dating_intention_choices_with_description,
     photoUploadInfo: rawData.photo_upload_info,
+    promptsWithCategories: rawData.prompts_with_categories,
+    bioGuide: rawData.bio_guide,
     isRekogFaceLivenessEnabled: rawData.is_rekog_face_liveness_enabled ?? false,
     credentials: {
       cloudinary: {
@@ -187,16 +199,8 @@ const transformInitData = (rawData: Init_Raw) => {
         externalId: artist.external_id,
         externalSource: artist.external_source,
         name: artist.name,
-        thumbnailUrl: artist.thumbnail_url,
+        thumbnailUrl: artist?.thumbnail_url ?? '',
         title: artist.title,
-      })),
-      watchlist: rawData.suggested_interests.watchlist.map((item) => ({
-        externalId: item.external_id,
-        type: item.type,
-        externalSource: item.external_source,
-        name: item.name,
-        thumbnailUrl: item.thumbnail_url,
-        title: item.title,
       })),
     },
     deleteProfile: {
@@ -269,6 +273,7 @@ const transformInitData = (rawData: Init_Raw) => {
       notificationPromptShownAt:
         rawData.user_app_config.notificationPromptShownAt ?? null,
       firstMatchRecShown: rawData.user_app_config.firstMatchRecShown ?? false,
+      matchRecCount: rawData.user_app_config.matchRecCount ?? 0,
       firstSchmoozedYouMatchShown:
         rawData.user_app_config.firstSchmoozedYouMatchShown ?? false,
       schmoozedYouChatroomId:
@@ -302,6 +307,7 @@ const transformInitData = (rawData: Init_Raw) => {
         rawData.user_app_config.showReadReceiptGuide ?? true,
       communityGuidelinesAccepted:
         rawData.user_app_config.communityGuidelinesAccepted ?? false,
+      showPromptsTooltip: rawData.user_app_config.showPromptsTooltip ?? 0,
     },
     cancelSubscription: rawData.cancel_subscription,
     isInstagramConnectEnabled: rawData.is_instagram_connect_enabled ?? false,

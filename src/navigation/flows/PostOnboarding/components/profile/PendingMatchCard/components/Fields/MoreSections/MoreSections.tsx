@@ -6,6 +6,7 @@ import { colors } from '@foundation';
 import FastImage from 'react-native-fast-image';
 import styles from './styles';
 import { StyledText } from '@components';
+import { useFetchInitData } from '@hooks';
 const assetsMap = {
   datingIntentions: {
     blue: require('@images/user-profile-edit-screen/dating-intention.webp'),
@@ -34,8 +35,32 @@ const MoreSections = ({ moreSections, variant }: Props) => {
     backgroundColor:
       variant == 'blue' ? colors.common.white : colors.greenShades.matchRecCard,
   };
+  const { data } = useFetchInitData({
+    select: (data) => data.datingIntentionChoicesWithDescription,
+  });
+  const findDatingIntentionsByTitle = (title) => {
+    return data?.find((item) => item.title === title)?.description ?? '';
+  };
 
   const renderItem = ({ item }) => {
+    if (item[0] === 'datingIntentions') {
+      return (
+        <View
+          key={item[0]}
+          style={[styles.datingIntentionsWrapper, backgroundStyles]}
+        >
+          <FastImage source={assetsMap[item[0]][variant]} style={styles.icon} />
+          <View style={{ rowGap: 4, flex: 1 }}>
+            <StyledText style={styles.titleWrapper} variant="b1-m">
+              {item[1]}
+            </StyledText>
+            <StyledText style={styles.descriptionWrapper} variant="b2-m">
+              {findDatingIntentionsByTitle(item[1])}
+            </StyledText>
+          </View>
+        </View>
+      );
+    }
     return (
       <View key={item[0]} style={[styles.renderItemWrapper, backgroundStyles]}>
         <FastImage source={assetsMap[item[0]][variant]} style={styles.icon} />

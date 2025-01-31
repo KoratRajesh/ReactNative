@@ -8,6 +8,24 @@ const styles = StyleSheet.create({
     aspectRatio: 1 / 1,
     width: dimensions[8],
   },
+  infoIcon: {
+    height: dimensions[4],
+    width: dimensions[4],
+  },
+  infoIconText: {
+    color: colors.common.white,
+  },
+  infoIconWrapper: {
+    alignContent: 'center',
+    alignItems: 'center',
+    backgroundColor: colors.typography.vampireBlack,
+    borderRadius: borderRadii['xs'],
+    flexDirection: 'row',
+    gap: dimensions[2],
+    marginHorizontal: dimensions[4],
+    paddingHorizontal: dimensions[2],
+    paddingVertical: dimensions[1],
+  },
   infoText: { color: colors.common.white },
   infoWrapper: {
     borderRadius: dimensions[1],
@@ -39,7 +57,6 @@ const styles = StyleSheet.create({
     borderWidth: 1.2,
     flexDirection: 'row',
     gap: 12,
-    height: 88,
     justifyContent: 'center',
     marginHorizontal: dimensions[4],
     shadowColor: colors.common.black + convertBase100ToHex(40),

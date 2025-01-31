@@ -14,8 +14,11 @@ const VerifyProfileSection = () => {
 
   const onPressVerify = () => {
     AnalyticsManager.logEvent({
-      eventType: EventEnum.CustomerSupport,
-      eventName: 'CTA: Verify profile',
+      eventType: EventEnum.VerifyProfileNudge,
+      eventName: 'Clicked',
+      properties: {
+        flow: 'cs_faq',
+      },
     });
     navigation.navigate('UserProfile', {
       screen: 'UserProfileEdit',

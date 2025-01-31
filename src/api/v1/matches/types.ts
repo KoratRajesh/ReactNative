@@ -1,6 +1,7 @@
 import type { Compliment, ComplimentRaw, MatchReaction } from '@types';
 import { CamelCasedPropertiesDeep } from 'type-fest';
 import { AvailableItemRaw } from '../products/types';
+import { MatchRaw } from '@api/v3/matches/types';
 
 export interface InviteCrushAPIResponse {
   success: boolean;
@@ -31,6 +32,7 @@ interface ReactToMatchData {
     compliments?: Compliment[];
     isSuperliked?: boolean;
   };
+  nudge_to_verify_meta?: { is_nudged: boolean };
   complimentBuyDropOffNudgeMeta?: {
     nudgeShown: boolean;
   };
@@ -49,6 +51,7 @@ interface ReactToMatchAPIRawPayload {
   };
   screen_type: 'SCHMOOZED_YOU' | 'PENDING_MATCH' | 'PENDING_MATCH_SCM_YOU_REC';
   match_reaction: MatchReaction;
+  nudge_to_verify_meta?: { is_nudged: boolean };
   /*
    Only required in pending match reactions and not is schmoozed you reactions
    */
@@ -109,6 +112,29 @@ interface GetMatchEquationAPIResponse extends BaseAPIResponse {
   data: { match_equation: number[] };
 }
 
+interface GetSingleSchmoozedYouMatchAPIPayload extends BaseAPIPayload {
+  otherUserId: number;
+}
+
+interface GetSingleSchmoozedYouMatchAPIResponse extends BaseAPIResponse {
+  data: MatchRaw;
+}
+
+interface GetSyFiltersAPIResponseRaw extends BaseAPIResponse {
+  data: {
+    only_verified_profiles: boolean;
+  };
+}
+
+interface UpdateSyFiltersPayload extends BaseAPIPayload {
+  payload: {
+    only_verified_profiles: boolean;
+  };
+}
+
+type GetSyFiltersAPIResponse =
+  CamelCasedPropertiesDeep<GetSyFiltersAPIResponseRaw>;
+
 export type {
   GetMatchEquationAPIPayload,
   GetMatchEquationAPIResponse,
@@ -118,4 +144,10 @@ export type {
   ReactToMatchData,
   InvitedCrushDataRaw,
   InvitedCrushData,
+  GetSingleSchmoozedYouMatchAPIPayload,
+  GetSingleSchmoozedYouMatchAPIResponse,
+  GetSyFiltersAPIResponseRaw,
+  GetSyFiltersAPIResponse,
+  UpdateSyFiltersPayload,
+  BaseAPIResponse,
 };

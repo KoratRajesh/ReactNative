@@ -635,7 +635,9 @@ const AIChatScreen = ({ navigation, route }: Props) => {
       </View>
       <View style={[styles.gradient, { paddingTop: Math.max(48, top) }]}>
         <TopNavIconButton
-          icon={<CrossIcon color={colors.primary.yaleBlue} />}
+          icon={
+            <CrossIcon color={colors.primary.yaleBlue} size={dimensions[6]} />
+          }
           onPress={onPressBack}
         />
         <Pressable

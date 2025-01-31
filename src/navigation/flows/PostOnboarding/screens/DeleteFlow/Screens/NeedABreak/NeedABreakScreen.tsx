@@ -147,7 +147,7 @@ const NeedABreakScreen = ({ navigation }: Props) => {
         <View style={styles.header}>
           <TopNavIconButton
             colorScheme="white"
-            icon={<BackWithShaftIcon size={dimensions[4]} />}
+            icon={<BackWithShaftIcon size={dimensions[5]} />}
             size="md"
             onPress={() => {
               navigation.goBack();

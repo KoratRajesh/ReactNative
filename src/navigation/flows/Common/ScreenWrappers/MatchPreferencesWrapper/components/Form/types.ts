@@ -4,6 +4,7 @@ export interface Props {
   initialSelectedGenders?: Gender[];
   onSubmit?: () => void;
   flow: 'underage' | 'onboarding';
+  hideLoading?: boolean;
 }
 
 export type AgeProp = [

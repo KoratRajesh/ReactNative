@@ -1,4 +1,4 @@
-import { createContext, useCallback, useState } from 'react';
+import { createContext, useCallback, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import {
   BingeListField,
@@ -27,6 +27,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { dimensions } from '@foundation';
 import { MatchUgcMemes } from '@api/v3/matches/types';
 import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
+import { usePromptNudge } from '@hooks';
 
 const getHasData = (field?: string | Array<unknown>) => {
   return !!field && field.length > 0;
@@ -49,6 +50,7 @@ const CardContent = ({
   superVibeMatch,
   variant,
   profileNudgePrompted = false,
+  onPressMatchRec,
 }: Props) => {
   const {
     matchDetails,
@@ -59,12 +61,23 @@ const CardContent = ({
   } = data;
 
   const [indexToCompliment, setIndexToCompliment] = useState<number>(0);
-
+  const { getDynamicMessage, shouldShowPromptNudge } = usePromptNudge({
+    beforeMatch: true,
+  });
+  const showNudge = useMemo(
+    () => shouldShowPromptNudge(otherUserProfile),
+    [otherUserProfile, shouldShowPromptNudge]
+  );
+  const { message, highlightedWords } = useMemo(
+    () => getDynamicMessage(otherUserProfile.firstName),
+    [getDynamicMessage, otherUserProfile.firstName]
+  );
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
   const profession = {
     Work: otherUserProfile.work,
     College: otherUserProfile.school,
     'Languages I know': otherUserProfile.languages?.join(', '),
+    occupationalStatus: otherUserProfile.occupationalStatus,
   };
   const moreSections = {
     datingIntentions: otherUserProfile.datingIntentions,
@@ -129,6 +142,7 @@ const CardContent = ({
             showUGCBadge={
               otherUserProfile.ugcUserData.type === 'UGC_FEATURED_CREATOR'
             }
+            onPressMatchRec={onPressMatchRec}
           >
             <BasicUserDetails
               age={getAge(new Date(otherUserProfile.dob)) ?? 0}
@@ -197,7 +211,11 @@ const CardContent = ({
               answer={otherUserProfile.bioPromptResponses[0].response}
               index={0}
               matchType={matchType}
+              matchUserPic={otherUserProfile.userMedia[0].photoUrl ?? ''}
+              nudgeHighlightedWords={highlightedWords}
+              nudgeMessage={message}
               prompt={otherUserProfile.bioPromptResponses[0].prompt}
+              showPromtNudge={showNudge}
               variant={variant}
             />
           </PaddedWrapper>

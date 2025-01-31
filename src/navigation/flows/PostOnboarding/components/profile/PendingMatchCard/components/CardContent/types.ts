@@ -13,6 +13,7 @@ export interface Props {
   openVerifiedSheet: () => void;
   profileNudgePrompted?: boolean;
   onReportPress?: () => void;
+  onPressMatchRec?: () => void;
 }
 export type ViewOffsets = {
   height: number;

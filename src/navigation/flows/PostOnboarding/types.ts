@@ -10,7 +10,12 @@ import type {
   UnderageScreenStackParamList,
   UserProfileScreenStackParamList,
 } from './screens';
-import type { ChatRoom, OfferVisibleOn, PurchasableGroupTypes } from '@types';
+import type {
+  ChatRoom,
+  Intervention,
+  OfferVisibleOn,
+  PurchasableGroupTypes,
+} from '@types';
 import { LocationPromptMeta, UserMoveRegion } from '@api/v3/users/types';
 import { MatchProfile, MatchUgcMemes } from '@api/v3/matches/types';
 
@@ -18,6 +23,7 @@ import { MonetizationFlowStackParamList } from './screens/Monetization';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { NavigatorScreenParams } from '@react-navigation/native';
 import { SectionType } from './screens/Compliment/types';
+import { PreferenceTypes } from './screens/Preferences/types';
 
 export type PostOnboardingFlowNavigationProp = Props['navigation'];
 export type PaymentSuccessModalData = {
@@ -52,8 +58,6 @@ const PostOnboardingFlowRoutes = [
   'MatchProfile',
   'MatchSuccess',
   'MatchSuggestion',
-  'MemePreferences',
-  'Settings',
   'Shared',
   'UserProfile',
   'ProfileVerification',
@@ -68,6 +72,7 @@ const PostOnboardingFlowRoutes = [
   'Delete',
   'InviteYourCrush',
   'NotificationCenter',
+  'Preferences',
 ] as const;
 
 type ShareableItem = {
@@ -132,7 +137,6 @@ type PostOnboardingFlowStackParamList = {
     isOnboarding: boolean;
   };
   CameraCapture: { callback: (uri: string) => void };
-  MemePreferences: { vibeSeed?: string; removedSeed?: () => void };
   MemeSwipeFUE: { showRelate: boolean };
   Monetization: NavigatorScreenParams<MonetizationFlowStackParamList>;
 
@@ -144,7 +148,6 @@ type PostOnboardingFlowStackParamList = {
   PersonalSettings: undefined;
   ProfileVerification: NavigatorScreenParams<ProfileVerificationScreenStackParamList>;
 
-  ReactToMatch: { item: MatchProfile; indexOfMatch: number };
   RelateMeme: {
     memeInfo: {
       uri: string;
@@ -157,11 +160,12 @@ type PostOnboardingFlowStackParamList = {
     };
     callbackFn: () => void;
   };
+  ReactToMatch: {
+    item: MatchProfile;
+    indexOfMatch: number;
+  };
 
   SchmoozeGuide: { guideType: 'meme' | 'match' | 'schmooze' };
-  Settings: {
-    scrollToPauseAccount?: boolean;
-  };
   MyMemesPreview: {
     otherUserId: number;
     index: number;
@@ -184,6 +188,12 @@ type PostOnboardingFlowStackParamList = {
   InviteYourCrush: NavigatorScreenParams<InviteYourCrushStackParamList>;
 
   NotificationCenter: undefined;
+  Preferences: {
+    preference: PreferenceTypes;
+    scrollToPauseAccount?: boolean;
+    vibeSeed?: string;
+    removedSeed?: () => void;
+  };
 };
 
 type ChatroomInterventionData = {
@@ -211,3 +221,18 @@ export type {
   PostOnboardingFlowStackParamList,
   ChatroomInterventionData,
 };
+
+export interface ChatroomInterventionProps {
+  interventionData: Intervention;
+  userId: number;
+  config;
+  initMutate;
+  chatroomsIntervention: React.MutableRefObject<string[]>;
+  isMultipleChatrooms: React.MutableRefObject<boolean>;
+  setChatroomCreatedData: (
+    data:
+      | ChatroomInterventionData
+      | ((prev: ChatroomInterventionData) => ChatroomInterventionData)
+  ) => void;
+  setExternalChatroomData: (data) => void;
+}

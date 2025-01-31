@@ -1,16 +1,26 @@
 import type {
+  BaseAPIResponse,
   GetMatchEquationAPIPayload,
   GetMatchEquationAPIResponse,
+  GetSingleSchmoozedYouMatchAPIPayload,
+  GetSingleSchmoozedYouMatchAPIResponse,
+  GetSyFiltersAPIResponseRaw,
   InviteCrushAPIResponse,
   InvitedCrushAPIRawResponse,
   ReactToMatchAPIPayload,
   ReactToMatchAPIRawPayload,
   ReactToMatchAPIResponse,
+  UpdateSyFiltersPayload,
 } from './types';
-import { crushDataTransformer, transformMatchReactionData } from './utils';
+import {
+  crushDataTransformer,
+  transformMatchReactionData,
+  transformSyFilters,
+} from './utils';
 import { fetcher, getHeaders } from '../../utils';
 
 import { transformAvailableItemsData } from '../products/utils';
+import { transformSingleMatch } from '@api/v3/matches/utils';
 
 const PATH_PREFIX = '/v1/matches';
 
@@ -30,6 +40,19 @@ const getMatchEquation = async ({
     throw new Error('Failed to get match equation');
   }
   return { equation: data.match_equation };
+};
+
+const getSingleSchmoozedYouMatch = async ({
+  authToken,
+  otherUserId,
+}: GetSingleSchmoozedYouMatchAPIPayload) => {
+  const { data } = await fetcher<GetSingleSchmoozedYouMatchAPIResponse>(
+    `${PATH_PREFIX}/schmoozed-you/details/${otherUserId}`,
+    {
+      headers: getHeaders({ authToken }),
+    }
+  );
+  return transformSingleMatch(data);
 };
 
 const reactToMatch = async ({
@@ -94,4 +117,36 @@ const inviteCrush = async ({
   return data;
 };
 
-export { getMatchEquation, reactToMatch, getInvitedCrushes, inviteCrush };
+const getSyFilters = async ({ authToken }: { authToken: string }) => {
+  const response = await fetcher<GetSyFiltersAPIResponseRaw>(
+    `${PATH_PREFIX}/schmoozed-you/filters`,
+    {
+      headers: getHeaders({ authToken }),
+    }
+  );
+  return transformSyFilters(response);
+};
+
+const updateSyFilters = async ({
+  authToken,
+  payload,
+}: UpdateSyFiltersPayload) => {
+  return await fetcher<BaseAPIResponse>(
+    `${PATH_PREFIX}/schmoozed-you/filters`,
+    {
+      headers: getHeaders({ authToken }),
+      body: JSON.stringify(payload),
+      method: 'POST',
+    }
+  );
+};
+
+export {
+  getMatchEquation,
+  reactToMatch,
+  getInvitedCrushes,
+  inviteCrush,
+  getSingleSchmoozedYouMatch,
+  getSyFilters,
+  updateSyFilters,
+};

@@ -14,16 +14,15 @@ import { useProfileProgress } from '../../hooks';
 import {
   useFetchInitData,
   useInitDataMutation,
+  useOnboardingStepsCompletion,
   useSendFacebookEventMutation,
   useUserDetailsMutation,
 } from '@hooks';
-import { AnalyticsManager } from '@managers';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { GenderField } from '../NameGenderForm';
 import FastImage from 'react-native-fast-image';
 import Toast from 'react-native-toast-message';
 import { checkInstalledApps } from '@utils';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import { OldUnderAgeDetails } from '@api/v1/auth/types';
 
 const GenderFormScreen = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
@@ -34,11 +33,14 @@ const GenderFormScreen = ({ navigation }: Props) => {
   const { data: userAppConfig } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
-  const { data: isUnderageFlowActive = false } = useFetchInitData({
-    select: (data) => data.isUnderageFlowActive,
-  });
   const { mutate: initMutate } = useInitDataMutation();
-  const { isLoading, mutateAsync, isPaused } = useUserDetailsMutation();
+  const { setSuccessStatus, getFailedKeysWithValues } =
+    useOnboardingStepsCompletion();
+  const { isLoading, mutateAsync, isPaused } = useUserDetailsMutation({
+    onSuccess: () => {
+      setSuccessStatus('gender');
+    },
+  });
 
   const genderFieldRef = useRef<FormFieldRef<'GENDER'>>(null);
 
@@ -82,32 +84,25 @@ const GenderFormScreen = ({ navigation }: Props) => {
     if (!gender) {
       return;
     }
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { gender: storedGender, ...storedValues } =
+      getFailedKeysWithValues('gender');
     increaseProgress(1);
-    await mutateAsync({
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingBasicDetails,
+      eventName: 'Gender Save',
+      properties: {
+        gender: gender,
+      },
+    });
+    mutateAsync({
       isOnboarding: true,
       gender: gender as GenderFields,
       onboardingStatus: 'GENDER',
+      ...storedValues,
     });
-    const underageDetails = primitiveStorage.getString(
-      MetaInfoStorageKeys.UnderageDetails
-    );
-    const parsedDetails: OldUnderAgeDetails = JSON.parse(
-      underageDetails ?? '{}'
-    );
-    const hasUnderageDetails =
-      Object.keys(parsedDetails).length > 0
-        ? parsedDetails.isOldUnderageAccount
-        : false;
 
-    if (hasUnderageDetails) {
-      navigation.navigate('AgeBlocker', {
-        dobTs: parsedDetails.previousDataTs,
-        isUnderageFlowActive,
-        parent: 'age',
-      });
-    } else {
-      navigation.navigate('AgeForm');
-    }
+    navigation.navigate('AgeForm');
     if (userAppConfig && !userAppConfig.adEvents['gender_event_sent']) {
       initMutate({
         adEvents: {
@@ -168,7 +163,6 @@ const GenderFormScreen = ({ navigation }: Props) => {
           style={{
             flexDirection: 'row',
             alignSelf: 'center',
-            alignItems: 'center',
             gap: 8,
             position: 'absolute',
             bottom: 120,

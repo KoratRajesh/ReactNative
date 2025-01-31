@@ -19,3 +19,4 @@ export { default as DatingIntentionField } from './DatingIntention';
 export { default as PromptsField } from './Prompts';
 
 export { FieldRef } from './types';
+export { DatingIntentionFieldRef } from './DatingIntention/types';

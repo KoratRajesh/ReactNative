@@ -85,7 +85,7 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     watchlist,
     reviewState,
     activeChatroomCount: data.active_chatroom_count,
-    profileCompletionPercentage: data.profile_completion_percentage,
+    profileCompletionPercentage: data.profile_completion_percentage ?? 0,
 
     activeMatchesCount: data.active_matches,
     bio: data.bio,
