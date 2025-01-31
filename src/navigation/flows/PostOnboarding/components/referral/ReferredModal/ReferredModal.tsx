@@ -1,53 +1,70 @@
+import { AnalyticsManager, AppsFlyerCampaignEnum, EventEnum } from '@managers';
 import { BaseButton, ProgressBar, ShareIcon, StyledText } from '@components';
-import { View, Pressable } from 'react-native';
+import { Pressable, View } from 'react-native';
+import Share, { ShareOptions } from 'react-native-share';
+import { useFetchReferralCard, useUserDetailsQuery } from '@hooks';
+
 import FastImage from 'react-native-fast-image';
 import type { Props } from './types';
 import { colors } from '@foundation';
-import { useFetchReferralCard, useUserDetailsQuery } from '@hooks';
 import styles from './styles';
-import appsFlyer from 'react-native-appsflyer';
-import Constants from 'expo-constants';
-import Share, { ShareOptions } from 'react-native-share';
-import { Logger } from '@utils';
-import { AnalyticsManager, AppsFlyerCampaignEnum, EventEnum } from '@managers';
-const appsFlyerOptions = Constants.expoConfig?.extra?.appsFlyerOptions;
+
 const ReferredModal = ({ title, body1, onClose }: Props) => {
-  const { data: userId } = useUserDetailsQuery({
-    select: (data) => data.userId,
+  const { data: obfuscatedReferrerId } = useUserDetailsQuery({
+    select: (data) => data?.obfuscatedReferrerId,
   });
   const { data: referralData } = useFetchReferralCard();
 
-  const onPressInviteFriends = () => {
-    appsFlyer.generateInviteLink(
-      {
-        brandDomain: appsFlyerOptions.brandDomain,
-        channel: '',
-        campaign: AppsFlyerCampaignEnum.ReferToWinInvite,
-        customerID: userId ? userId.toString() : '0000',
-      },
-      async (link: string) => {
-        const options: ShareOptions = {
-          url: link,
-          message: referralData?.shareMessage,
-        };
-        await Share.open(options);
-        if (referralData?.progressBarDetails) {
-          AnalyticsManager.logEvent({
-            eventType: EventEnum.InviteFriendsPopup,
-            eventName: 'Invite Friends Button',
-            properties: {
-              inviteCount: referralData.progressBarDetails.invitedCount,
-              maxCount: referralData.progressBarDetails.maxCount,
-            },
-          });
-        }
-      },
-      async () => {
-        Logger.error({
-          error: new Error('Failed to share invite link'),
-        });
-      }
+  const onPressInviteFriends = async () => {
+    const inviteLink = AnalyticsManager.generateAdjustInviteLink(
+      `rid_${obfuscatedReferrerId}`,
+      AppsFlyerCampaignEnum.ReferToWinInvite
     );
+    const options: ShareOptions = {
+      url: inviteLink,
+      message: referralData?.shareMessage,
+    };
+    await Share.open(options);
+    if (referralData?.progressBarDetails) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.InviteFriendsPopup,
+        eventName: 'Invite Friends Button',
+        properties: {
+          inviteCount: referralData.progressBarDetails.invitedCount,
+          maxCount: referralData.progressBarDetails.maxCount,
+        },
+      });
+    }
+    // appsFlyer.generateInviteLink(
+    //   {
+    //     brandDomain: appsFlyerOptions.brandDomain,
+    //     channel: '',
+    //     campaign: AppsFlyerCampaignEnum.ReferToWinInvite,
+    //     customerID: userId ? userId.toString() : '0000',
+    //   },
+    //   async (link: string) => {
+    //     const options: ShareOptions = {
+    //       url: link,
+    //       message: referralData?.shareMessage,
+    //     };
+    //     await Share.open(options);
+    //     if (referralData?.progressBarDetails) {
+    //       AnalyticsManager.logEvent({
+    //         eventType: EventEnum.InviteFriendsPopup,
+    //         eventName: 'Invite Friends Button',
+    //         properties: {
+    //           inviteCount: referralData.progressBarDetails.invitedCount,
+    //           maxCount: referralData.progressBarDetails.maxCount,
+    //         },
+    //       });
+    //     }
+    //   },
+    //   async () => {
+    //     Logger.error({
+    //       error: new Error('Failed to share invite link'),
+    //     });
+    //   }
+    // );
   };
   return (
     <View style={styles.wrapper}>

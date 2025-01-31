@@ -1,6 +1,5 @@
 import {
   Logger,
-  QueryKeyGenerator,
   getDeviceKey,
   retryCondition,
   retryDelayCondition,
@@ -8,45 +7,43 @@ import {
 import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 
 import { Platform } from 'react-native';
-import { UserProfile } from '@types';
-import { onAppOpenAttribution } from '@api';
-import { useQueryClient } from '@providers';
+import { sendAppsflyerAppOpenAttribution } from '@api';
 
-type AppOpenAttributionAPI = typeof onAppOpenAttribution;
-type ApiParams = Parameters<AppOpenAttributionAPI>[0];
-type ApiReturnType = ReturnType<AppOpenAttributionAPI>;
+type MemeShareApi = typeof sendAppsflyerAppOpenAttribution;
+type ApiParams = Parameters<MemeShareApi>[0];
+type ApiReturnType = ReturnType<MemeShareApi>;
 
 interface MutationArgs extends ApiParams {
   phoneNumber?: string;
-  trackingData?: Record<string, unknown>;
+  trackingData: Record<string, unknown>;
+  appsflyerId: string;
 }
 
 type Options = Omit<
   UseMutationOptions<Awaited<ApiReturnType>, unknown, MutationArgs>,
   'mutationFn'
 >;
-const useAppOpenAttributionMutation = ({ onError, ...options }: Options) => {
-  const client = useQueryClient();
-  const data = client.getQueryData<UserProfile>(QueryKeyGenerator.SelfUser());
-  const userId = data
-    ? data.userId !== 0
-      ? data.userId
-      : undefined
-    : undefined;
+const useAdjustInstallAttributionMutation = ({
+  onSuccess,
+  onError,
+  ...options
+}: Options) => {
   const mutation = useMutation({
     mutationFn: async ({ trackingData, phoneNumber, appsflyerId }) => {
       const { deviceKey } = await getDeviceKey();
 
-      return onAppOpenAttribution({
+      return await sendAppsflyerAppOpenAttribution({
         deviceKey,
         phoneNumber,
         trackingData,
-        userId,
-        platformName: Platform.OS,
         appsflyerId,
+        platformName: Platform.OS,
       });
     },
-    onSuccess: (data) => {
+    onSuccess: (data, variables, context) => {
+      if (onSuccess) {
+        onSuccess(data, variables, context);
+      }
       return data;
     },
     onError(error, variables, context) {
@@ -66,4 +63,4 @@ const useAppOpenAttributionMutation = ({ onError, ...options }: Options) => {
   return mutation;
 };
 
-export default useAppOpenAttributionMutation;
+export default useAdjustInstallAttributionMutation;

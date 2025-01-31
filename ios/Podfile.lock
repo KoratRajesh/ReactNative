@@ -946,15 +946,20 @@ PODS:
     - abseil/meta/type_traits
     - abseil/xcprivacy
   - abseil/xcprivacy (1.20240116.2)
+  - Adjust (5.0.1):
+    - Adjust/Adjust (= 5.0.1)
+  - Adjust/Adjust (5.0.1):
+    - AdjustSignature (~> 3.18)
+  - AdjustSignature (3.35.2)
   - AppAuth (1.7.6):
     - AppAuth/Core (= 1.7.6)
     - AppAuth/ExternalUserAgent (= 1.7.6)
   - AppAuth/Core (1.7.6)
   - AppAuth/ExternalUserAgent (1.7.6):
     - AppAuth/Core
-  - AppsFlyerFramework (6.15.1):
-    - AppsFlyerFramework/Main (= 6.15.1)
-  - AppsFlyerFramework/Main (6.15.1)
+  - AppsFlyerFramework (6.15.3):
+    - AppsFlyerFramework/Main (= 6.15.3)
+  - AppsFlyerFramework/Main (6.15.3)
   - boost (1.83.0)
   - BoringSSL-GRPC (0.0.32):
     - BoringSSL-GRPC/Implementation (= 0.0.32)
@@ -1479,9 +1484,9 @@ PODS:
   - MixpanelReactNative (2.4.1):
     - Mixpanel-swift (= 4.2.0)
     - React-Core
-  - MMKV (2.0.0):
-    - MMKVCore (~> 2.0.0)
-  - MMKVCore (2.0.0)
+  - MMKV (2.0.2):
+    - MMKVCore (~> 2.0.2)
+  - MMKVCore (2.0.2)
   - nanopb (2.30909.1):
     - nanopb/decode (= 2.30909.1)
     - nanopb/encode (= 2.30909.1)
@@ -2362,8 +2367,11 @@ PODS:
   - React-Mapbuffer (0.73.6):
     - glog
     - React-debug
-  - react-native-appsflyer (6.15.1):
-    - AppsFlyerFramework (= 6.15.1)
+  - react-native-adjust (5.0.3):
+    - Adjust (= 5.0.1)
+    - React-Core
+  - react-native-appsflyer (6.15.3):
+    - AppsFlyerFramework (= 6.15.3)
     - React
   - react-native-blurhash (1.1.11):
     - React-Core
@@ -2373,7 +2381,7 @@ PODS:
     - React-Core
   - react-native-in-app-review (4.3.3):
     - React-Core
-  - react-native-keyboard-controller (1.15.2):
+  - react-native-keyboard-controller (1.16.0):
     - glog
     - RCT-Folly (= 2022.05.16.00)
     - React-Core
@@ -2584,14 +2592,14 @@ PODS:
     - React-perflogger (= 0.73.6)
   - ReactNativeCameraKit (13.0.0):
     - React-Core
-  - RealmJS (12.14.0):
+  - RealmJS (12.14.1):
     - React
   - RecaptchaInterop (100.0.0)
   - rn-fetch-blob (0.12.0):
     - React-Core
   - RNCAsyncStorage (1.21.0):
     - React-Core
-  - RNCClipboard (1.15.0):
+  - RNCClipboard (1.16.1):
     - React-Core
   - RNDeviceInfo (10.14.0):
     - React-Core
@@ -2641,7 +2649,7 @@ PODS:
   - RNGoogleSignin (11.0.1):
     - GoogleSignIn (~> 7.0.0)
     - React-Core
-  - RNIap (12.16.0):
+  - RNIap (12.16.1):
     - React-Core
   - RNImageCropPicker (0.41.6):
     - React-Core
@@ -2688,16 +2696,16 @@ PODS:
     - sqlite3/common (= 3.42.0)
   - sqlite3/common (3.42.0)
   - TOCropViewController (2.7.4)
-  - UXCam (3.6.19)
+  - UXCam (3.6.20)
   - VisionCamera (3.9.2):
     - React
     - React-callinvoker
     - React-Core
-  - WebEngage (6.13.3):
-    - WebEngage/Core (= 6.13.3)
-    - WebEngage/Location (= 6.13.3)
-  - WebEngage/Core (6.13.3)
-  - WebEngage/Location (6.13.3):
+  - WebEngage (6.14.0):
+    - WebEngage/Core (= 6.14.0)
+    - WebEngage/Location (= 6.14.0)
+  - WebEngage/Core (6.14.0)
+  - WebEngage/Location (6.14.0):
     - WebEngage/Core
   - Yoga (1.14.0)
 
@@ -2771,6 +2779,7 @@ DEPENDENCIES:
   - React-jsinspector (from `../node_modules/react-native/ReactCommon/jsinspector-modern`)
   - React-logger (from `../node_modules/react-native/ReactCommon/logger`)
   - React-Mapbuffer (from `../node_modules/react-native/ReactCommon`)
+  - react-native-adjust (from `../node_modules/react-native-adjust`)
   - react-native-appsflyer (from `../node_modules/react-native-appsflyer`)
   - react-native-blurhash (from `../node_modules/react-native-blurhash`)
   - react-native-detector (from `../node_modules/react-native-detector`)
@@ -2844,6 +2853,8 @@ DEPENDENCIES:
 SPEC REPOS:
   trunk:
     - abseil
+    - Adjust
+    - AdjustSignature
     - AppAuth
     - AppsFlyerFramework
     - BoringSSL-GRPC
@@ -3032,6 +3043,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native/ReactCommon/logger"
   React-Mapbuffer:
     :path: "../node_modules/react-native/ReactCommon"
+  react-native-adjust:
+    :path: "../node_modules/react-native-adjust"
   react-native-appsflyer:
     :path: "../node_modules/react-native-appsflyer"
   react-native-blurhash:
@@ -3171,8 +3184,10 @@ EXTERNAL SOURCES:
 
 SPEC CHECKSUMS:
   abseil: d121da9ef7e2ff4cab7666e76c5a3e0915ae08c3
+  Adjust: f27daaa40d0df5550b89dd428cd8545d812e1f6d
+  AdjustSignature: 23b9e5d4adcadffc303bb6b410fde617dd88504f
   AppAuth: d4f13a8fe0baf391b2108511793e4b479691fb73
-  AppsFlyerFramework: 375c63ff47da664031d2723947867caf0205058c
+  AppsFlyerFramework: ad7ff0d22aa36c7f8cc4f71a5424e19b89ccb8ae
   boost: d3f49c53809116a5d38da093a8aa78bf551aed09
   BoringSSL-GRPC: 1e2348957acdbcad360b80a264a90799984b2ba6
   CocoaAsyncSocket: 065fd1e645c7abab64f7a6a2007a48038fdc6a99
@@ -3255,8 +3270,8 @@ SPEC CHECKSUMS:
   lottie-react-native: 8b5721400977e2dde148ca23efcf48e668940dbc
   Mixpanel-swift: e5dd85295923e6a875acf17ccbab8d2ecb10ea65
   MixpanelReactNative: 0101b8828c2f335c128850e71ab7d3b7adde089a
-  MMKV: f7d1d5945c8765f97f39c3d121f353d46735d801
-  MMKVCore: c04b296010fcb1d1638f2c69405096aac12f6390
+  MMKV: 3eacda84cd1c4fc95cf848d3ecb69d85ed56006c
+  MMKVCore: 508b4d3a8ce031f1b5c8bd235f0517fb3f4c73a9
   nanopb: d4d75c12cd1316f4a64e3c6963f879ecd4b5e0d5
   PromisesObjC: f5707f49cb48b9636751c5b2e7d227e43fba9f47
   PromisesSwift: 9d77319bbe72ebf6d872900551f7eeba9bce2851
@@ -3282,12 +3297,13 @@ SPEC CHECKSUMS:
   React-jsinspector: 85583ef014ce53d731a98c66a0e24496f7a83066
   React-logger: 3eb80a977f0d9669468ef641a5e1fabbc50a09ec
   React-Mapbuffer: d81d930c1b7f4db284e1d721fe7fdc99230ca108
-  react-native-appsflyer: 84e6e37fe91b8ec22875bd10a50fb8baf9434567
+  react-native-adjust: 59b523d8ef1dc2c0516fb7120ed04cdfc5510a90
+  react-native-appsflyer: 3ff1d9eb273ebca8121d93940de3643731442b7b
   react-native-blurhash: a59e6bf8117a0304488ed576abd440f4b0777a8c
   react-native-detector: 751696a5534f6bbc11be87515cca3d8d32593d73
   react-native-get-random-values: a6ea6a8a65dc93e96e24a11105b1a9c8cfe1d72a
   react-native-in-app-review: db8bb167a5f238e7ceca5c242d6b36ce8c4404a4
-  react-native-keyboard-controller: b492c8dcf524c7722852a3838be6a3996f8d7066
+  react-native-keyboard-controller: a3931cbc57768c81fbe9d17611f4e3a7c36cbfb4
   react-native-mmkv: c405cc720dbdd8b1330b1bcf064196ca8cbb5a7c
   react-native-netinfo: 3aa5637c18834966e0c932de8ae1ae56fea20a97
   react-native-otp-verify: b524a7f44b691644bea08376d6a4782a2df57e09
@@ -3321,11 +3337,11 @@ SPEC CHECKSUMS:
   React-utils: a45dd70919baff681d43a4a457e9884ef96b4581
   ReactCommon: e168ee1704806f10f47ee8c7f825b5850b18eaea
   ReactNativeCameraKit: 9d46a5d7dd544ca64aa9c03c150d2348faf437eb
-  RealmJS: 054540707292206eadf069f110e79defb632a1b3
+  RealmJS: f3f9d0a5361cc18ef5a6fe0fa1c274a821cef708
   RecaptchaInterop: 7d1a4a01a6b2cb1610a47ef3f85f0c411434cb21
   rn-fetch-blob: f065bb7ab7fb48dd002629f8bdcb0336602d3cba
   RNCAsyncStorage: 618d03a5f52fbccb3d7010076bc54712844c18ef
-  RNCClipboard: 69ab8e51324d5b351f6ba72bbdb72478087a2c64
+  RNCClipboard: d7a8903d32692b0a1e71738c3825465a9acae10e
   RNDeviceInfo: 59344c19152c4b2b32283005f9737c5c64b42fba
   RNEmbrace: 62fa472d78c9e0e1fcbdbb3281c85b20220cc837
   RNFastImage: 6963f66b335bbc42ae147d0840e1c0d96a95498f
@@ -3339,7 +3355,7 @@ SPEC CHECKSUMS:
   RNFlashList: 4b4b6b093afc0df60ae08f9cbf6ccd4c836c667a
   RNGestureHandler: 12833709769dde5fdb36ec9d4cdf4d3a1a024122
   RNGoogleSignin: 24d3b3261f78b0fae0aa013f8ab6f8d25e369b0c
-  RNIap: 4a40df8443e6bc4f02ea936beda006743c487f6a
+  RNIap: a1d257bef9945dc85025049f3c4fff9d0052a292
   RNImageCropPicker: 8e39c01f205e00d739c31e682f068aac315587bf
   RNInAppBrowser: e36d6935517101ccba0e875bac8ad7b0cb655364
   RNNotifee: 935f3ea8c134c88cbf8b13ea0c97c72c09ad2116
@@ -3354,9 +3370,9 @@ SPEC CHECKSUMS:
   SocketRocket: f32cd54efbe0f095c4d7594881e52619cfe80b17
   sqlite3: f163dbbb7aa3339ad8fc622782c2d9d7b72f7e9c
   TOCropViewController: 80b8985ad794298fb69d3341de183f33d1853654
-  UXCam: 94f02257f93ea393e76581c25dd0c6844260a89a
+  UXCam: fd60ef825df566fcd5b8792888d767e1643095dc
   VisionCamera: 36c460338692788a0d377dce7d32f8ba049fb4f2
-  WebEngage: a2b7038ce39caa2a6abe7eb6999626aa785389a0
+  WebEngage: 2349bd2cb37fe1afc6c8a875584e7ef7c78dd8cf
   Yoga: 805bf71192903b20fc14babe48080582fee65a80
 
 PODFILE CHECKSUM: 6e8c320802eac6b2bf4844a44b5dc9898d16cc6c
