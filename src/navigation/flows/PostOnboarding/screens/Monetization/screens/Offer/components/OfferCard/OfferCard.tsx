@@ -40,7 +40,7 @@ const OfferCard = ({
     return (
       <View key={item.id}>
         <PriceCard
-          flow="pricing"
+          flow="offer"
           groupType={groupType}
           isSelected={isItemSelected}
           plan={item}

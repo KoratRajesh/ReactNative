@@ -14,6 +14,7 @@ const PriceCard = ({
   setButtonLabel,
   type,
   groupType,
+  offerTextComponent,
 }: Props) => {
   const isConsumable = useMemo(() => {
     return type === 'CONSUMABLE';
@@ -147,6 +148,7 @@ const PriceCard = ({
           >
             {discountToRender}
           </StyledText>
+          {offerTextComponent}
         </View>
       </Show>
     </Pressable>

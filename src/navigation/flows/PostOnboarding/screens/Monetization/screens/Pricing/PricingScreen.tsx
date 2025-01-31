@@ -131,8 +131,12 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const [errorMessage, setErrorMessage] = useState<string>();
   const [errorCode, setErrorCode] = useState<string>();
 
-  const { data: showPriceWhilePurchase } = useFetchInitData({
-    select: (data) => data.showPriceWhilePurchase,
+  const { data: initData } = useFetchInitData({
+    select: (data) => ({
+      showPriceWhilePurchase: data.showPriceWhilePurchase,
+      isValentineCampaignActive: data.isValentineCampaignActive,
+      purchaseScreenOffersMap: data.purchaseScreenOffersMap,
+    }),
   });
 
   const [showPauseModal, setShowPauseModal] = useState(false);
@@ -263,7 +267,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
     const listToReturn: SKU[][] = [];
 
     listToReturn.push(sortPlansByPopularity(data.data['SUBSCRIPTION']));
-
     listToReturn.push(sortPlansByPopularity(data.data['SUPERLIKE']));
     listToReturn.push(sortPlansByPopularity(data.data['COMPLIMENT']));
     listToReturn.push(sortPlansByPopularity(data.data['TWO_X_MEMES']));
@@ -325,6 +328,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
           sku,
           isDisabled: plan.isDisabled,
           price: plan.price,
+          selectedOfferId: plan.selectedOfferId, // If we are rendering offers, we always select the offer
         };
         return newData;
       });
@@ -368,7 +372,13 @@ const PricingScreen = ({ navigation, route }: Props) => {
     startLoading();
     const currentPlan = selectedPlans[index];
     if (currentPlan.sku.type === 'SUBSCRIPTION') {
-      initiateSubscription(currentPlan.sku.skuId, currentPlan.id);
+      initiateSubscription(
+        currentPlan.sku.skuId,
+        currentPlan.id,
+        currentPlan?.selectedOfferId ?? undefined
+        // please refer OfferScreen / PremiumDiscountScreen and add iosOfferDetails here to support ios. At the time of writing this, offer details are not supported on ios because of the intro/promotional issue (iykyk)
+        // iosOfferDetails
+      );
     } else {
       initiatePurchase(currentPlan.sku.skuId);
     }
@@ -399,8 +409,10 @@ const PricingScreen = ({ navigation, route }: Props) => {
       .slice(0, -2)
       .join(' ');
 
-    return showPriceWhilePurchase ? selectedPlans[index]?.label : slicedLabel;
-  }, [index, selectedPlans, showPriceWhilePurchase]);
+    return initData?.showPriceWhilePurchase
+      ? selectedPlans[index]?.label
+      : slicedLabel;
+  }, [index, initData?.showPriceWhilePurchase, selectedPlans]);
 
   return (
     <ScreenFrame
@@ -426,7 +438,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
               selectedState={selectedPlans}
               setButtonLabel={onSelectPlan}
               setHeight={setHeight}
-              sku={item}
+              skus={item}
               onPressNudge={onPressPremiumNudge}
             />
           )}

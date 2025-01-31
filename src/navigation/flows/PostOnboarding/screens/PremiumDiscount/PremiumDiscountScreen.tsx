@@ -25,7 +25,11 @@ import {
 } from '../Monetization/screens/Pricing/components';
 import { LoaderModal } from '../Home/components';
 import { getProducts } from 'react-native-iap';
-import { getMetricsFromLabel, getUniqueSkus } from '../Monetization/utils';
+import {
+  getMetricsFromLabel,
+  getPurchaseButtonLabel,
+  getUniqueSkus,
+} from '../Monetization/utils';
 
 const PremiumDiscountScreen = ({ navigation, route }: Props) => {
   const { data: offerProducts } = useFetchOfferProducts({});
@@ -66,10 +70,8 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
     []
   );
 
-  const { getSubscriptionBaseplans, offerSignatures } = useOfferUtils({
+  const { getSubscriptionOfferBaseplans, offerSignatures } = useOfferUtils({
     parentScreen: route.params.fromScreen,
-    setButtonLabel,
-    setSelectedBasePlan,
   });
 
   const titleElement = useMemo(() => {
@@ -125,8 +127,31 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
   }, [route.params.groupType]);
 
   const baseplans = useMemo(() => {
-    return getSubscriptionBaseplans('SUBSCRIPTION');
-  }, [getSubscriptionBaseplans]);
+    return getSubscriptionOfferBaseplans('SUBSCRIPTION');
+  }, [getSubscriptionOfferBaseplans]);
+
+  const handlePopularBasePlan = useCallback(
+    (baseplan: Baseplan) => {
+      if (baseplan.isPopular) {
+        setSelectedBasePlan(baseplan);
+        const { label } = getPurchaseButtonLabel(
+          baseplan,
+          route.params.groupType !== 'SUBSCRIPTION',
+          route.params.groupType
+        );
+        setButtonLabel(label);
+      }
+    },
+    [route.params.groupType]
+  );
+
+  const handleInitialSelection = useCallback(() => {
+    if (baseplans.length > 0) {
+      baseplans.forEach((plan) => {
+        handlePopularBasePlan(plan);
+      });
+    }
+  }, [baseplans, handlePopularBasePlan]);
 
   const navigateToPrevScreen = useCallback(() => {
     if (navigation.canGoBack()) {
@@ -297,6 +322,10 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
       firstTimeRef.current = false;
     }
   }, [markOfferLimit]);
+
+  useEffect(() => {
+    handleInitialSelection();
+  }, [handleInitialSelection]);
 
   return (
     <Pressable style={styles.wrapper} onPress={navigateToPrevScreen}>

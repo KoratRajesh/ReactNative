@@ -8,6 +8,9 @@ const transformInitData = (rawData: Init_Raw) => {
       female: rawData.onboarding_profile_photo_guide.Female,
       nonBinary: rawData.onboarding_profile_photo_guide['Non-Binary'],
     },
+    purchaseScreenOffersMap: transformPurchaseScreenOffersMap(
+      rawData.purchase_screen_offers_map
+    ),
     showPositiveReactionNudge: rawData.show_positive_reaction_nudge ?? false,
     isValentineCampaignActive: rawData.is_valentine_campaign_active ?? false,
     showUpdateDatingIntentionsBottomSheet:
@@ -344,6 +347,21 @@ const transformInitData = (rawData: Init_Raw) => {
     isNotificationCentreEnabled:
       rawData.is_notification_centre_enabled ?? false,
   };
+  return transformedData;
+};
+
+const transformPurchaseScreenOffersMap = (
+  rawData: Init_Raw['purchase_screen_offers_map']
+): InitData['purchaseScreenOffersMap'] => {
+  const transformedData = {} as InitData['purchaseScreenOffersMap'];
+  for (const key in rawData) {
+    transformedData[key] = {
+      isOfferActive: rawData[key].is_offer_active,
+      offerValidityDate: rawData[key].offer_validity_date
+        ? new Date(rawData[key].offer_validity_date)
+        : null,
+    };
+  }
   return transformedData;
 };
 

@@ -7,17 +7,12 @@ import {
   useOfferSignatureMutation,
   useUserDetailsQuery,
 } from '@hooks';
-import { getPurchaseButtonLabel, sortPlansByPopularity } from '../../utils';
+import { sortPlansByPopularity } from '../../utils';
 import transformOfferbaseplan from '../../../PremiumDiscount/utils';
 import { OfferSignatureResponse } from '@api/v1/iap/types';
 import { Platform } from 'react-native';
 
-const useOfferUtils = ({
-  parentScreen,
-  setButtonLabel,
-  setSelectedBasePlan,
-  setSelectedDiscount,
-}: Props) => {
+const useOfferUtils = ({ parentScreen }: Props) => {
   const { data } = useFetchProducts();
   const { data: offerProducts } = useFetchOfferProducts({});
   const { data: userUuid = '' } = useUserDetailsQuery({
@@ -28,44 +23,24 @@ const useOfferUtils = ({
   const [offerSignatures, setOfferSignatures] =
     useState<OfferSignatureResponse['data']['signatureDetails']>();
 
-  const getConsumableBaseplans = useCallback(
+  const getConsumableOfferBaseplans = useCallback(
     (groupType: PurchasableGroupTypes) => {
       if (!offerProducts || groupType === 'SUBSCRIPTION') return [];
       if (!(groupType in offerProducts.data)) return [];
       const skus = sortPlansByPopularity(offerProducts.data[groupType]);
-      const baseplans: Baseplan[] = [];
-      skus.forEach((sku) => {
-        sku.baseplans.forEach((baseplan) => {
-          baseplans.push(baseplan);
-          // The below logic should ideally be in a useEffect but since we know this is only called once, it's fine here
-          if (baseplan.isPopular) {
-            setSelectedBasePlan(baseplan);
-            if (setSelectedDiscount) {
-              setSelectedDiscount(baseplan.discountPercentage ?? 0);
-            }
-            const { label } = getPurchaseButtonLabel(baseplan, true, groupType);
-            setButtonLabel(label);
-          }
-        });
-      });
+      const baseplans = skus.flatMap((sku) => sku.baseplans);
       return baseplans;
     },
-    [offerProducts, setButtonLabel, setSelectedBasePlan, setSelectedDiscount]
+    [offerProducts]
   );
 
-  const getSubscriptionBaseplans = useCallback(
-    (groupType: PurchasableGroupTypes) => {
+  const getSubscriptionOfferBaseplans = useCallback(
+    (groupType: PurchasableGroupTypes, includeLifetime: boolean = true) => {
       if (!data || !offerProducts) return [];
       if (!(groupType in data.data)) return [];
       const skus = sortPlansByPopularity(data.data[groupType]);
       const offerSkus = sortPlansByPopularity(offerProducts.data[groupType]);
       const baseplans: Baseplan[] = [];
-
-      const setPopularPlan = (plan: Baseplan) => {
-        setSelectedBasePlan(plan);
-        const { label } = getPurchaseButtonLabel(plan, false, groupType);
-        setButtonLabel(label);
-      };
 
       skus.forEach((sku) => {
         sku.baseplans.forEach((baseplan) => {
@@ -74,27 +49,23 @@ const useOfferUtils = ({
           if (hasOffers) {
             const planCopies = transformOfferbaseplan(baseplan, parentScreen);
             baseplans.push(...planCopies);
-            if (baseplan.isPopular) {
-              setPopularPlan(baseplan);
-            }
           }
         });
       });
 
-      for (const sku of offerSkus) {
-        for (const plan of sku.baseplans) {
-          if (plan.validityType === 'LIFETIME') {
-            baseplans.push(plan);
-            if (plan.isPopular) {
-              setPopularPlan(plan);
+      if (includeLifetime) {
+        for (const sku of offerSkus) {
+          for (const plan of sku.baseplans) {
+            if (plan.validityType === 'LIFETIME') {
+              baseplans.push(plan);
+              break;
             }
-            break;
           }
         }
       }
       return baseplans;
     },
-    [data, offerProducts, parentScreen, setButtonLabel, setSelectedBasePlan]
+    [data, offerProducts, parentScreen]
   );
 
   const fetchOffers = useCallback(
@@ -120,13 +91,17 @@ const useOfferUtils = ({
   );
 
   useEffect(() => {
-    const subscriptionBaseplans = getSubscriptionBaseplans('SUBSCRIPTION');
+    const subscriptionBaseplans = getSubscriptionOfferBaseplans('SUBSCRIPTION');
     if (Platform.OS === 'ios' && subscriptionBaseplans.length > 0) {
       fetchOffers({ baseplans: subscriptionBaseplans });
     }
-  }, [fetchOffers, getSubscriptionBaseplans]);
+  }, [fetchOffers, getSubscriptionOfferBaseplans]);
 
-  return { getConsumableBaseplans, getSubscriptionBaseplans, offerSignatures };
+  return {
+    getConsumableOfferBaseplans,
+    getSubscriptionOfferBaseplans,
+    offerSignatures,
+  };
 };
 
 export default useOfferUtils;

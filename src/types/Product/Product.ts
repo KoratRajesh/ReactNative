@@ -1,19 +1,23 @@
 import { CamelCasedPropertiesDeep } from 'type-fest';
-export type PurchasableGroupTypes =
+export type AiPurchasableGroupTypes =
   | 'CANDLE'
   | 'CHOCOLATE'
-  | 'COMPLIMENT'
   | 'CROWN'
   | 'NOTEBOOK'
-  | 'READ_RECEIPT'
-  | 'SUBSCRIPTION'
-  | 'SUPERLIKE'
   | 'TEA'
   | 'THUGLIFE_SPECS'
   | 'TISSUE_BOX'
-  | 'TWO_X_MEMES'
   | 'ROSE'
   | 'AI_MESSAGE';
+export type NormalPurchasableGroupTypes =
+  | 'COMPLIMENT'
+  | 'READ_RECEIPT'
+  | 'SUBSCRIPTION'
+  | 'SUPERLIKE'
+  | 'TWO_X_MEMES';
+export type PurchasableGroupTypes =
+  | NormalPurchasableGroupTypes
+  | AiPurchasableGroupTypes;
 export interface CardMetaItemRaw {
   item_desc_url: string;
   footer_text: string;

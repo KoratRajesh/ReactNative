@@ -210,10 +210,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       params: {
         flow: 'PREMIUM_NUDGE',
         groupType: 'SUBSCRIPTION',
-        onSuccess: (type, label) => {
-          console.log('type', type);
-          console.log('label', label);
-        },
+        onSuccess: (type, label) => console.log({ type, label }),
       },
     });
   }, [navigation]);

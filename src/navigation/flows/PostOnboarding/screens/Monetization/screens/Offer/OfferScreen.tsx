@@ -17,7 +17,11 @@ import {
   useSaveOfferInteractionMutation,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { getMetricsFromLabel, getUniqueSkus } from '../../utils';
+import {
+  getMetricsFromLabel,
+  getPurchaseButtonLabel,
+  getUniqueSkus,
+} from '../../utils';
 import { Baseplan, CardMetaItem, OfferVisibleOn } from '@types';
 import { OfferCard } from './components';
 import {
@@ -132,13 +136,13 @@ const OfferScreen = ({ navigation, route }: Props) => {
   );
   const { mutateAsync: markOfferAsReadMutation } = useOfferLimitMutation({});
 
-  const { getConsumableBaseplans, getSubscriptionBaseplans, offerSignatures } =
-    useOfferUtils({
-      parentScreen: OfferVisibleOn.MATCH_REC,
-      setButtonLabel,
-      setSelectedBasePlan,
-      setSelectedDiscount,
-    });
+  const {
+    getConsumableOfferBaseplans,
+    getSubscriptionOfferBaseplans,
+    offerSignatures,
+  } = useOfferUtils({
+    parentScreen: OfferVisibleOn.MATCH_REC,
+  });
 
   const onSaveInteraction = useCallback(
     (
@@ -278,18 +282,48 @@ const OfferScreen = ({ navigation, route }: Props) => {
   );
 
   const consumableBaseplans: Baseplan[] = useMemo(() => {
-    return getConsumableBaseplans(route.params.groupType);
-  }, [getConsumableBaseplans, route.params.groupType]);
+    const plans = getConsumableOfferBaseplans(route.params.groupType);
+    return plans;
+  }, [getConsumableOfferBaseplans, route.params.groupType]);
 
   const subscriptionBaseplans: Baseplan[] = useMemo(() => {
-    return getSubscriptionBaseplans(route.params.groupType);
-  }, [getSubscriptionBaseplans, route.params.groupType]);
+    const plans = getSubscriptionOfferBaseplans(route.params.groupType);
+    return plans;
+  }, [getSubscriptionOfferBaseplans, route.params.groupType]);
+
+  const baseplans = useMemo(() => {
+    return route.params.flow === 'PREMIUM_NUDGE'
+      ? subscriptionBaseplans
+      : consumableBaseplans;
+  }, [subscriptionBaseplans, consumableBaseplans, route.params.flow]);
+
+  const handlePopularBasePlan = useCallback(
+    (baseplan: Baseplan) => {
+      if (baseplan.isPopular) {
+        setSelectedBasePlan(baseplan);
+        setSelectedDiscount(baseplan.discountPercentage ?? 0);
+        const { label } = getPurchaseButtonLabel(
+          baseplan,
+          route.params.groupType !== 'SUBSCRIPTION',
+          route.params.groupType
+        );
+        setButtonLabel(label);
+      }
+    },
+    [route.params.groupType]
+  );
+
+  const handleInitialSelection = useCallback(() => {
+    if (baseplans.length > 0) {
+      baseplans.forEach((plan) => {
+        handlePopularBasePlan(plan);
+      });
+    }
+  }, [baseplans, handlePopularBasePlan]);
 
   const checkIfEligibleForIntroOffer = useCallback(
     async (skuId: string) => {
       if (Platform.OS !== 'ios') return true;
-      const status = await IapIosSk2.subscriptionStatus(skuId);
-      console.log({ status });
       const sku = data?.data[route.params.groupType].find(
         (sku) => sku.skuId === skuId
       );
@@ -360,6 +394,10 @@ const OfferScreen = ({ navigation, route }: Props) => {
     initiateSubscription,
     initiatePurchase,
   ]);
+
+  useEffect(() => {
+    handleInitialSelection();
+  }, [handleInitialSelection]);
 
   return (
     <ScreenFrame colors={gradients.tidalGradient}>
