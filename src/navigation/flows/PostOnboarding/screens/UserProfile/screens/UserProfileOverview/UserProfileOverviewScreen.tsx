@@ -206,11 +206,11 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
 
   const navigateToOffers = useCallback(() => {
     navigation.navigate('Monetization', {
-      screen: 'Offer',
+      screen: 'Pricing',
       params: {
-        flow: 'PREMIUM_NUDGE',
         groupType: 'SUBSCRIPTION',
-        onSuccess: (type, label) => console.log({ type, label }),
+        isSwipeable: true,
+        onSuccess: onPaymentSuccess,
       },
     });
   }, [navigation]);

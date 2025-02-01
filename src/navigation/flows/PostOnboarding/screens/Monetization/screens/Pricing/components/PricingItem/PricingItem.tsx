@@ -78,15 +78,16 @@ const PricingItem = ({
     const basePlansToRender: Baseplan[] = [];
     if (!isValentineCampaignActive || groupType !== 'SUBSCRIPTION') {
       basePlansToRender.push(...normalBaseplans);
+    } else {
+      basePlansToRender.push(...subscriptionOfferBaseplans);
+      const normalLifetimePlan = normalBaseplans.find(
+        (plan) => plan.validityType === 'LIFETIME'
+      );
+      if (normalLifetimePlan?.offers.length == 0) {
+        basePlansToRender.push(normalLifetimePlan);
+      }
     }
 
-    basePlansToRender.push(...subscriptionOfferBaseplans);
-    const normalLifetimePlan = normalBaseplans.find(
-      (plan) => plan.validityType === 'LIFETIME'
-    );
-    if (normalLifetimePlan?.offers.length == 0) {
-      basePlansToRender.push(normalLifetimePlan);
-    }
     return basePlansToRender;
   }, [
     isValentineCampaignActive,
@@ -107,8 +108,14 @@ const PricingItem = ({
   };
 
   const offerTextNode = (isItemSelected: boolean, plan: Baseplan) => {
-    if (!isValentineCampaignActive || plan.validityType === 'LIFETIME')
+    if (
+      !isValentineCampaignActive ||
+      plan.validityType === 'LIFETIME' ||
+      type === 'CONSUMABLE'
+    ) {
       return null;
+    }
+
     return (
       <StyledText
         variant="b2"
