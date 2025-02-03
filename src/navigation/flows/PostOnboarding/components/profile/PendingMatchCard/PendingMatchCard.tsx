@@ -12,6 +12,7 @@ import {
   Modal,
   NativeScrollEvent,
   NativeSyntheticEvent,
+  Platform,
   View,
 } from 'react-native';
 import Reanimated, {
@@ -165,7 +166,8 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           if (
             (offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0 &&
             !offerLimits?.idsRef.has(data.otherUserProfile.userId) &&
-            !purchasedItemsDetails?.hasPremium
+            !purchasedItemsDetails?.hasPremium &&
+            Platform.OS === 'android' // a fix till offers start working for ios
           ) {
             setTimeout(() => {
               navigate('PremiumDiscount', {

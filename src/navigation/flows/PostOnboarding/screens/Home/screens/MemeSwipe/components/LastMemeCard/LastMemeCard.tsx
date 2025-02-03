@@ -9,7 +9,7 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
-import { Modal, View } from 'react-native';
+import { Modal, Platform, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
 import CardFrame from '../CardFrame';
@@ -113,7 +113,10 @@ const LastMemeCard = ({ variant }: Props) => {
         queryKey: QueryKeyGenerator.SwipeableMemes(),
       });
     } else {
-      if ((offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0) {
+      if (
+        (offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0 &&
+        Platform.OS === 'android' // a fix till offers start working for ios
+      ) {
         setTimeout(() => {
           navigation.navigate('PremiumDiscount', {
             groupType: 'TWO_X_MEMES',

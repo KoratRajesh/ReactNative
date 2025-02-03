@@ -28,7 +28,7 @@ const OfferCard = ({
   selectedDiscount,
 }: Props) => {
   const type = groupType === 'SUBSCRIPTION' ? 'SUBSCRIPTION' : 'CONSUMABLE';
-  const isTodayBefore17Nov = useMemo(() => {
+  const isTodayBefore14Feb = useMemo(() => {
     const today = new Date();
     const targetDate = new Date(OFFER_END_DATE);
     return today <= targetDate;
@@ -56,13 +56,20 @@ const OfferCard = ({
     );
   });
 
+  const headerTitle = useMemo(() => {
+    if (groupType === 'SUBSCRIPTION' && isTodayBefore14Feb) {
+      return `VALENTINE'S DAY SPECIAL`;
+    }
+    return `ONLY FOR YOU ❤️`;
+  }, [groupType, isTodayBefore14Feb]);
+
   return (
     <ScrollView contentContainerStyle={{ paddingTop: 12 }}>
       <View style={styles.wrapper}>
         <StyledText style={styles.text} variant="b-ultra">
-          {isTodayBefore17Nov ? `VALENTINE'S DAY SPECIAL` : 'ONLY FOR YOU ❤️'}
+          {headerTitle}
         </StyledText>
-        <Show when={isTodayBefore17Nov}>
+        <Show when={isTodayBefore14Feb ? groupType === 'SUBSCRIPTION' : false}>
           <LinearGradient
             end={{ x: 1, y: 0 }}
             start={{ x: 0, y: 0 }}
