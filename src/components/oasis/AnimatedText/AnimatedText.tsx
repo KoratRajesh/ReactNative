@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { View, Animated } from 'react-native';
+import { View, Animated, Vibration } from 'react-native';
 import { Props } from './types';
 import StyledText from '../StyledText';
 import styles from './styles';
 // import * as Haptics from 'expo-haptics';
+
 const AnimatedStyledText = Animated.createAnimatedComponent(StyledText);
 
 const AnimatedText = ({
@@ -39,12 +40,6 @@ const AnimatedText = ({
 
     Animated.stagger(duration / 5, animations).start(() => {
       const timeoutDuration = duration * (wordsArr.length / 5) * 1.1;
-      wordsArr.forEach((_, i) => {
-        setTimeout(() => {
-          console.log('haptic', i);
-          // giveHaptic(); // Trigger haptic feedback
-        }, (i + 1) * (duration / wordsArr.length)); // Spread out the haptic feedback calls
-      });
       timeoutId = setTimeout(() => {
         if (onFinish) {
           onFinish();
@@ -60,6 +55,25 @@ const AnimatedText = ({
   useEffect(() => {
     animated();
   }, [content, animated]);
+
+  useEffect(() => {
+    let intervalId: NodeJS.Timeout;
+    let index = 0;
+
+    if (wordsArr.length > 0) {
+      intervalId = setInterval(() => {
+        console.log('haptic', index, wordsArr.length);
+        if (index < wordsArr.length) {
+          Vibration.vibrate(1); // Uncomment this for vibration instead
+          index++;
+        } else {
+          clearInterval(intervalId);
+        }
+      }, (duration * 1.1) / 5);
+    }
+
+    return () => clearInterval(intervalId);
+  }, [content, duration, wordsArr.length]);
 
   return (
     <View style={[containerStyle, styles.textWrapper]}>
