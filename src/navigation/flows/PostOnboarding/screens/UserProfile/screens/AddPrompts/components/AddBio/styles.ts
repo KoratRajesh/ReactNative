@@ -20,7 +20,12 @@ const styles = StyleSheet.create({
   suggestionTextWrap: {
     paddingTop: 8,
   },
+  textAreaContainer: {
+    zIndex: 3,
+  },
+
   textAreaWrap: {
+    gap: 16,
     paddingHorizontal: 20,
   },
   tipWrapper: { bottom: 22, position: 'absolute', right: 10 },

@@ -2,10 +2,20 @@ import { colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  bottomWrapper: {
-    backgroundColor: colors.primary.blueShadesBlue_10,
+  aiText: { color: colors.background.tidalGreen, flex: 1 },
+  aiWrapper: {
+    alignItems: 'center',
+    backgroundColor: colors.common.black,
+    flexDirection: 'row',
+    gap: 8,
+    padding: 8,
+  },
+  bottomRadius: {
     borderBottomLeftRadius: dimensions[3],
     borderBottomRightRadius: dimensions[3],
+  },
+  bottomWrapper: {
+    backgroundColor: colors.primary.blueShadesBlue_10,
     padding: dimensions[4],
   },
   prompt: { flex: 1 },
@@ -20,7 +30,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[3],
   },
-  wrapper: {},
+  wrapper: { overflow: 'hidden' },
 });
 
 export default styles;

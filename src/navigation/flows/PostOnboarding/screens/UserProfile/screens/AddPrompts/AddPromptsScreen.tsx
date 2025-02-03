@@ -34,8 +34,15 @@ import FastImage from 'react-native-fast-image';
 import Toast from 'react-native-toast-message';
 
 const AddPromptsScreen = ({ navigation, route }: Props) => {
-  const { onPromtSave, promt, response, type, matchUserPic, showToast } =
-    route.params;
+  const {
+    onPromtSave,
+    promt,
+    response,
+    type,
+    matchUserPic,
+    showToast,
+    showFeedbackButton = false,
+  } = route.params;
   const addPromptSheetRef = useRef<BottomSheetRef>(null);
   const isPromtSave = useRef(false);
   const promtTypeRef = useRef<BioPromtType | null>(null);
@@ -167,6 +174,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
             initialAnswer={localPrompt.response}
             isLoading={isLoading}
             selectedPrompt={localPrompt.prompt}
+            showFeedbackButton={showFeedbackButton}
             onSubmit={saveAnswerAndCloseSheet}
             onTipsClick={onTipsClick}
           />
@@ -206,18 +214,21 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
             initialAnswer={localPrompt.response}
             isLoading={isLoading}
             selectedPrompt={localPrompt.prompt}
+            showFeedbackButton={showFeedbackButton}
             onSubmit={saveAnswerAndCloseSheet}
           />
         );
       default:
-        return <View />;
+        return null;
     }
   }, [
-    onSelectPromt,
     currentPromtType,
+    localPrompt.response,
+    localPrompt.prompt,
     isLoading,
-    localPrompt,
+    showFeedbackButton,
     saveAnswerAndCloseSheet,
+    onSelectPromt,
   ]);
 
   useEffect(() => {

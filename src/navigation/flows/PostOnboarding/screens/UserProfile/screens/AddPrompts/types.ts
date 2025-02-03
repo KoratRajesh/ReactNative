@@ -17,6 +17,7 @@ export interface AnswerFormProps {
   theme?: 'white' | 'blue';
   onSelectCategory?: (name: string) => void;
   onTipsClick?: () => void;
+  showFeedbackButton?: boolean;
 }
 
 interface SubmitParams {
