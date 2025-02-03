@@ -1,0 +1,15 @@
+export type Props = {
+  uiState: {
+    isButtonVisible: boolean;
+    isAiPromptVisible: boolean;
+    isWaitingForUserInput: boolean;
+  };
+  aiFeedback: string;
+  isFeedbackLoading: boolean;
+  getFeedback: () => void;
+  showFeedbackButton?: boolean;
+};
+
+export type AiFeedbackContainerRef = {
+  triggerButtonAnimation: () => void;
+};

@@ -20,6 +20,7 @@ export { default as BottomModal } from './BottomModal';
 export { default as CenterModal } from './CenterModal';
 export { default as AuthImage } from './AuthImage';
 export { default as HighlightedText } from './HighlightedText';
+export { default as AnimatedText } from './AnimatedText';
 
 // Named exports
 export * from './BlurView';

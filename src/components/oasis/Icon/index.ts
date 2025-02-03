@@ -26,6 +26,7 @@ export { default as HeartIcon } from './Heart';
 export { default as InfoIcon } from './Info';
 
 export { default as LocationIcon } from './Location';
+export { default as LikeIcon } from './Like';
 
 export { default as MediaStorageIcon } from './MediaStorage';
 export { default as MenuHorizontalIcon } from './MenuHorizontal';
@@ -51,10 +52,12 @@ export { default as SettingsIcon } from './Settings';
 export { default as ShareIcon } from './Share';
 export { default as ShuffleIcon } from './Shuffle';
 export { default as SoundIcon } from './Sound';
+export { default as SparkleIcon } from './Sparkle';
 export { default as StarIcon } from './StarIcon';
 
 export { default as TickIcon } from './Tick';
 
+export { default as UnlikeIcon } from './Unlike';
 export { default as UnMuteIcon } from './UnMuteIcon';
 export { default as UnpinIcon } from './Unpin';
 export { default as UploadIcon } from './Upload';

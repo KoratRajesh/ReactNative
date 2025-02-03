@@ -88,11 +88,27 @@ const PromptsField = (props, ref) => {
     setLocalPrompt(item);
     menuSheetRef.current?.present();
   };
+  const onPressAi = (item: Prompt, index: number) => {
+    let type = BioPromtType.AddPromtAnswer;
+    if (item.prompt === 'Bio') {
+      type = BioPromtType.AddBio;
+    } else if (localPrompt?.is_external) {
+      type = BioPromtType.CreatePrompt;
+    }
+    navigation.navigate('AddPrompts', {
+      type: type,
+      promt: item.prompt,
+      index: index,
+      response: item.response,
+      showFeedbackButton: true,
+    });
+  };
   const renderPrompts = prompts.map((prompt, index) => {
     return (
       <SinglePrompt
         key={prompt.prompt}
         prompt={prompt}
+        onPressAi={() => onPressAi(prompt, index)}
         onPressEdit={() => onPressEdit(prompt, index)}
       />
     );
@@ -151,7 +167,7 @@ const PromptsField = (props, ref) => {
     });
   };
 
-  const closeMenuAndOpenAnswerScreen = () => {
+  const closeMenuAndOpenAnswerScreen = (calledFromAi: boolean) => {
     let type = BioPromtType.AddPromtAnswer;
     const prompt = localPrompt?.prompt ?? '';
     if (prompt === 'Bio') {
@@ -174,6 +190,7 @@ const PromptsField = (props, ref) => {
         index: index,
         response: localPrompt?.response ?? '',
         onPromtSave: onPromtSave,
+        showFeedbackButton: calledFromAi,
       });
     }, 500);
   };
@@ -248,7 +265,7 @@ const PromptsField = (props, ref) => {
         <MenuSheetContent
           onChangePromptPress={closeMenuAndOpenPromptTypeSheet}
           onRemovePress={closeMenuAndDeleteResponses}
-          onUpdateAnswerPress={closeMenuAndOpenAnswerScreen}
+          onUpdateAnswerPress={() => closeMenuAndOpenAnswerScreen(false)}
         />
       </BottomModal>
     </>
