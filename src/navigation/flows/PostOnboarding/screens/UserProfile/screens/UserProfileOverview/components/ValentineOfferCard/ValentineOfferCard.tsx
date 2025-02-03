@@ -16,7 +16,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useEffect } from 'react';
 
-const ROTATION_DURATION = 2000;
+const ROTATION_DURATION = 6500;
 
 const ValentineOfferCard = ({ dismissModal }: Props) => {
   const rotation = useSharedValue(0);
@@ -34,13 +34,6 @@ const ValentineOfferCard = ({ dismissModal }: Props) => {
   }));
   return (
     <LinearGradient colors={gradients.premiumGradient} style={styles.wrapper}>
-      <Animated.View style={[animatedStyle, styles.bgImage]}>
-        <FastImage
-          resizeMode="cover"
-          source={require('@images/user-profile/rays.webp')}
-          style={styles.bgImage}
-        />
-      </Animated.View>
       <View style={styles.innerWrapper}>
         <FastImage
           source={require('@images/common/golden-crown.webp')}
@@ -52,16 +45,22 @@ const ValentineOfferCard = ({ dismissModal }: Props) => {
         <HighlightedText
           color={colors.background.tidalGreen}
           colorVariant="b2-m"
-          coloredWords={['14-Feb-25']}
+          coloredWords={['14th Feb']}
           normalColor={colors.common.white}
           style={styles.title}
-          text="Valentine's Day special offer till 14-Feb-25"
+          text="Valentine's Day special offer till 14th Feb"
           variant="b2-m"
         />
       </View>
       <Pressable style={styles.crossIconWrapper} onPress={dismissModal}>
         <CrossIcon color={colors.common.white} size={16} />
       </Pressable>
+      <Animated.View style={[animatedStyle, styles.bgImage]}>
+        <FastImage
+          source={require('@images/user-profile/rays.webp')}
+          style={styles.bgImage}
+        />
+      </Animated.View>
     </LinearGradient>
   );
 };
