@@ -72,6 +72,9 @@ const colors = {
     blueShadesBlue_10: '#EDF6FF',
     greenPrimary: '#62D9B2',
   },
+  secondary: {
+    flashWhite: '#F1F1F1',
+  },
   semantics: {
     neumRed: '#F0CEC7',
     cinnamonRed: '#EA3822',

@@ -10,7 +10,7 @@ const styles = StyleSheet.create({
     right: 0,
     top: 0,
   },
-  cardWrapper: { paddingHorizontal: 20 },
+  cardWrapper: { marginHorizontal: 20 },
   closeButton: {
     alignItems: 'center',
     aspectRatio: 1,
@@ -55,6 +55,13 @@ const styles = StyleSheet.create({
   },
   shareButtonText: {
     color: colors.typography.tDisabled,
+  },
+  shareCardWrapper: {
+    borderRadius: borderRadii.lg,
+    marginHorizontal: dimensions[5],
+    opacity: 0,
+    overflow: 'hidden',
+    position: 'absolute',
   },
   tipWrapper: {
     bottom: dimensions[8.5],

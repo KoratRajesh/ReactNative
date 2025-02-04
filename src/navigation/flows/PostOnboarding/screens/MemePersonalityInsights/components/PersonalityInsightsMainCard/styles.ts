@@ -1,12 +1,11 @@
 import { borderRadii, colors, dimensions } from '@foundation';
 import { convertBase100ToHex } from '@utils';
-import { Dimensions, StyleSheet } from 'react-native';
-const { height } = Dimensions.get('window');
+import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   backgroundOverlay: {
     alignItems: 'center',
-    borderRadius: 16,
+    borderRadius: borderRadii.md,
     flex: 1,
     justifyContent: 'center',
   },
@@ -23,14 +22,14 @@ const styles = StyleSheet.create({
   button: {
     alignItems: 'center',
     backgroundColor: colors.primary.yaleBlue,
-    borderRadius: 8,
+    borderRadius: borderRadii.xs,
     flex: 1,
-    marginHorizontal: 8,
-    paddingVertical: 12,
+    marginHorizontal: dimensions[2],
+    paddingVertical: dimensions[3],
   },
   buttonContainer: {
-    paddingHorizontal: 20,
-    paddingVertical: 12,
+    paddingHorizontal: dimensions[5],
+    paddingVertical: dimensions[3],
   },
   buttonText: {
     color: colors.typography.tDisabled,
@@ -43,25 +42,24 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   card: {
-    borderRadius: dimensions[5],
-    height: height / 2,
+    borderRadius: borderRadii.lg,
     overflow: 'hidden',
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[6],
   },
   gradientText: { flex: 1 },
   graphics: {
-    height: 88,
-    width: 88,
+    height: dimensions[22],
+    width: dimensions[22],
   },
   headerTitleWrap: {
     flexDirection: 'row',
-    gap: 12,
+    gap: dimensions[3],
   },
-  insideWrap: { gap: 24 },
+  insideWrap: { gap: dimensions[6] },
   mainText: {
     color: colors.common.white,
-    paddingHorizontal: 16,
+    paddingHorizontal: dimensions[4],
     textAlign: 'center',
   },
   rayLottie: {
@@ -75,9 +73,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: colors.typography.vampireBlack + convertBase100ToHex(10),
     borderRadius: borderRadii.full,
-    height: 28,
+    height: dimensions[7],
     justifyContent: 'center',
-    width: 28,
+    width: dimensions[7],
+  },
+  shareCard: {
+    borderTopLeftRadius: borderRadii.lg,
+    borderTopRightRadius: borderRadii.lg,
+    overflow: 'hidden',
+    paddingBottom: dimensions[4],
+    paddingHorizontal: dimensions[5],
+    paddingTop: dimensions[5],
+  },
+  shareWrapper: {
+    backgroundColor: colors.secondary.flashWhite,
+    borderRadius: borderRadii.lg,
   },
   suggestionText: {
     color: colors.typography.tDisabled,
@@ -87,9 +97,9 @@ const styles = StyleSheet.create({
   },
   topIcon: {
     alignItems: 'center',
-    height: 140,
+    height: dimensions[35],
     justifyContent: 'center',
-    width: 140,
+    width: dimensions[35],
   },
   wrapper: {
     backgroundColor: colors.common.white + convertBase100ToHex(8),

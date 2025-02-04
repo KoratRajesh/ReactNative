@@ -19,19 +19,18 @@ import { colors, dimensions } from '@foundation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { Props } from './types';
-import ViewShot from 'react-native-view-shot';
 import { useEffect, useRef, useState } from 'react';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import Tip from '@components/oasis/Tooltip/Tip';
 import { convertBase100ToHex } from '@utils';
-// import Share from 'react-native-share';
-// import ViewShot, { captureRef } from 'react-native-view-shot';
+import Share from 'react-native-share';
+import ViewShot, { captureRef } from 'react-native-view-shot';
 
 const FirstPersonalityInsights = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
   const wrapperStyle: ViewStyle = { paddingTop: Math.max(top, dimensions[12]) };
   const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[8]) };
-  const ref = useRef<ViewShot>(null);
+  const shareInsiteRef = useRef<ViewShot>(null);
   const [showTip, setShowTip] = useState(false);
   const whatIsItSheetRef = useRef<BottomSheetRef>(null);
 
@@ -47,35 +46,30 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
 
   const onPressShareWithFriends = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    navigation.navigate('MemePersonalityInsights', {
-      screen: 'PersonalityInsightsHome',
-    });
-    //TODO: share insite image
-    // captureRef(ref, {
-    //   format: 'jpg',
-    //   quality: 0.8,
-    // }).then(
-    //   (uri) => {
-    //     console.log('Image saved to:', uri);
-
-    //     const formattedUri = `file://${uri}`; // Add 'file://' prefix
-
-    //     Share.open({
-    //       url: formattedUri,
-    //       type: 'image/jpeg',
-    //       message: 'hello',
-    //     })
-    //       .then((res) => {
-    //         console.log('Share successful:', res);
-    //       })
-    //       .catch((error) => {
-    //         console.error('Share failed:', error);
-    //       });
-    //   },
-    //   (error) => {
-    //     console.error('Snapshot failed:', error);
-    //   }
-    // );
+    // navigation.navigate('MemePersonalityInsights', {
+    //   screen: 'PersonalityInsightsHome',
+    // });
+    captureRef(shareInsiteRef, {
+      format: 'png',
+      quality: 1,
+    }).then(
+      (uri) => {
+        console.log('Image saved to:', uri);
+        const formattedUri = `file://${uri}`;
+        Share.open({
+          url: formattedUri,
+        })
+          .then((res) => {
+            console.log('Share successful:', res);
+          })
+          .catch((error) => {
+            console.error('Share failed:', error);
+          });
+      },
+      (error) => {
+        console.error('Snapshot failed:', error);
+      }
+    );
   };
 
   useEffect(() => {
@@ -91,6 +85,9 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
     };
   }, []);
 
+  const timestamp = new Date().toISOString().replace(/[:.-]/g, '');
+  const newFileName = `Schmooze_${timestamp}.png`;
+
   return (
     <ScreenFrame>
       {/* Background Image */}
@@ -100,10 +97,15 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
       />
       <View style={styles.wrapper}>
         {/* Content Section */}
-        <ViewShot ref={ref}>
-          <View style={styles.cardWrapper}>
-            <PersonalityInsightsMainCard hideShareButton />
-          </View>
+        <View style={styles.cardWrapper}>
+          <PersonalityInsightsMainCard hideShareButton />
+        </View>
+        <ViewShot
+          ref={shareInsiteRef}
+          options={{ format: 'png', quality: 1, fileName: newFileName }}
+          style={styles.shareCardWrapper}
+        >
+          <PersonalityInsightsMainCard forShareInsite hideShareButton />
         </ViewShot>
         {/* Footer Section */}
         <View style={[styles.footer, buttonWrapperStyle]}>

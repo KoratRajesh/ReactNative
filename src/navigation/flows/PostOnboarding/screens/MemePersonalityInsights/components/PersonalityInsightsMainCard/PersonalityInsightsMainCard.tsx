@@ -5,6 +5,7 @@ import {
   BottomSheetRef,
   GradientText,
   HighlightedText,
+  OutlinedText,
   ShareUpsideIcon,
   Show,
   StyledText,
@@ -12,21 +13,27 @@ import {
 import ItsMeOrNotButton from '../ItsMeOrNotButtons';
 import { LinearGradient } from 'expo-linear-gradient';
 import FastImage from 'react-native-fast-image';
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { convertBase100ToHex } from '@utils';
 import { Props } from './types';
 import { useRef } from 'react';
 import AnimatedLottieView from 'lottie-react-native';
 import AddToProfileGuideSheet from '../AddToProfileGuideSheet';
 import PIAccuracyFeedbackSheet from '../PIAccuracyFeedbackSheet';
+import { useUserDetailsQuery } from '@hooks';
+import Toast from 'react-native-toast-message';
 // import AddToMyProfileButtons from '../AddToMyProfileButtons';
 // import ShareFeedbackButtons from '../ShareFeedbackButtons';
 
 const gradientColors = ['#475A4E', '#2F3B41'];
-const PersonalityInsightsMainCard = ({ hideShareButton = false }: Props) => {
+const PersonalityInsightsMainCard = ({
+  hideShareButton = false,
+  forShareInsite,
+}: Props) => {
   const addToProfileGuideSheetRef = useRef<BottomSheetRef>(null);
   const piAccuracyFeedbackSheetRef = useRef<BottomSheetRef>(null);
 
+  const { data: user } = useUserDetailsQuery();
   // const titleOpacity = useRef(new Animated.Value(0)).current;
   // const titleTranslateY = useRef(new Animated.Value(20)).current;
   // const iconOpacity = useRef(new Animated.Value(0)).current;
@@ -84,7 +91,13 @@ const PersonalityInsightsMainCard = ({ hideShareButton = false }: Props) => {
   // const onTapShareFeedback = () => {
   //   piAccuracyFeedbackSheetRef.current?.present();
   // };
-  const onSubmitFeedback = () => {};
+  const onSubmitFeedback = () => {
+    Toast.show({
+      type: 'success',
+      text1: `Feedback submitted! Thanks for helping us understand.`,
+    });
+  };
+
   const onTapNotMe = () => {};
   const onTapThatsMe = () => {
     startRotation();
@@ -121,8 +134,11 @@ const PersonalityInsightsMainCard = ({ hideShareButton = false }: Props) => {
   });
 
   return (
-    <View style={styles.wrapper}>
-      <LinearGradient colors={gradientColors} style={styles.card}>
+    <View style={forShareInsite ? styles.shareWrapper : styles.wrapper}>
+      <LinearGradient
+        colors={gradientColors}
+        style={forShareInsite ? styles.shareCard : styles.card}
+      >
         <FastImage
           source={require('@images/meme-personality-insights/p2.webp')}
           style={styles.bgImage}
@@ -169,25 +185,83 @@ const PersonalityInsightsMainCard = ({ hideShareButton = false }: Props) => {
             normalColor={colors.common.white}
             text={`You can get lost among shelves of a where stories come alive. You can get lost among the shelves of a  where stories come alive. You can get lost among the shelves of a bookstore.`}
           />
-          <StyledText style={styles.suggestionTextWrap}>
-            <StyledText style={styles.bullet} variant="c1">
-              ✦
-            </StyledText>{' '}
-            <StyledText style={styles.suggestionText} variant="b2-i">
-              Created by Schmooze, designed for you!
+          <Show
+            when={!forShareInsite}
+            fallback={
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                <Show when={!!user?.userMedia}>
+                  <FastImage
+                    resizeMode="cover"
+                    source={{ uri: user?.userMedia?.[0]?.photoUrl ?? '' }}
+                    style={{
+                      height: 28,
+                      width: 28,
+                      borderRadius: borderRadii.full,
+                    }}
+                  />
+                </Show>
+                <View>
+                  <StyledText
+                    style={{ color: colors.common.white }}
+                    variant="b2-m"
+                  >
+                    {user?.firstName}
+                  </StyledText>
+                  <StyledText
+                    style={{ color: colors.typography.tDisabled }}
+                    variant="c2-m"
+                  >
+                    Curated by Schmooze based on your meme swipes
+                  </StyledText>
+                </View>
+              </View>
+            }
+          >
+            <StyledText style={styles.suggestionTextWrap}>
+              <StyledText style={styles.bullet} variant="c1">
+                ✦
+              </StyledText>{' '}
+              <StyledText style={styles.suggestionText} variant="b2-i">
+                Created by Schmooze, designed for you!
+              </StyledText>
             </StyledText>
-          </StyledText>
+          </Show>
         </View>
       </LinearGradient>
-      <View style={styles.buttonContainer}>
-        {/* <ShareFeedbackButtons onTapShareFeedback={onTapShareFeedback} /> */}
-        <ItsMeOrNotButton onTapNotMe={onTapNotMe} onTapThatsMe={onTapThatsMe} />
-        {/* <AddToMyProfileButtons
+      <Show
+        when={!forShareInsite}
+        fallback={
+          <View
+            style={{
+              paddingHorizontal: 16,
+              paddingVertical: 8,
+              gap: 4,
+              flexDirection: 'row',
+              justifyContent: 'flex-end',
+            }}
+          >
+            <FastImage
+              resizeMode="contain"
+              source={require('@images/meme-personality-insights/flying_doge.webp')}
+              style={{ height: 20, width: 20 }}
+            />
+            <OutlinedText variant="b2-m">SCHMOOZE </OutlinedText>
+          </View>
+        }
+      >
+        <View style={styles.buttonContainer}>
+          {/* <ShareFeedbackButtons onTapShareFeedback={onTapShareFeedback} /> */}
+          <ItsMeOrNotButton
+            onTapNotMe={onTapNotMe}
+            onTapThatsMe={onTapThatsMe}
+          />
+          {/* <AddToMyProfileButtons
           isAdded={false}
           onTapAddToProfile={onTapAddToProfile}
           onTapInfo={onTapInfo}
         /> */}
-      </View>
+        </View>
+      </Show>
       <BottomSheet ref={addToProfileGuideSheetRef}>
         <AddToProfileGuideSheet onTapClose={onTapClose} />
       </BottomSheet>
