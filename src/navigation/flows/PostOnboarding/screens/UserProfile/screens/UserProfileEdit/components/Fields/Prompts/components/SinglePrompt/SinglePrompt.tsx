@@ -11,9 +11,26 @@ import {
   StyledText,
 } from '@components';
 import { colors, dimensions } from '@foundation';
+import { useMemo } from 'react';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 const SinglePrompt = ({ prompt, onPressEdit, onPressAi }: Props) => {
-  const showAiPrompt = true;
+  const showAiNudge = useMemo(() => {
+    const existingCache =
+      primitiveStorage.getString(MetaInfoStorageKeys.PromptFeedbackCache) ??
+      '[]';
+    const parsedCache: {
+      prompt: string;
+      response: string;
+      aiFeedback: string;
+    }[] = JSON.parse(existingCache);
+    const isSuperbAnswer = parsedCache.some(
+      (item) =>
+        item.prompt === prompt.prompt && item.aiFeedback === 'Superb answer!'
+    );
+    return !isSuperbAnswer;
+  }, [prompt.prompt]);
+
   return (
     <View style={styles.wrapper}>
       <View style={styles.topWrapper}>
@@ -30,7 +47,7 @@ const SinglePrompt = ({ prompt, onPressEdit, onPressAi }: Props) => {
       <View
         style={[
           styles.bottomWrapper,
-          !showAiPrompt ? styles.bottomRadius : null,
+          !showAiNudge ? styles.bottomRadius : null,
         ]}
       >
         <StyledText
@@ -40,7 +57,7 @@ const SinglePrompt = ({ prompt, onPressEdit, onPressAi }: Props) => {
           {prompt.response}
         </StyledText>
       </View>
-      <Show when={showAiPrompt}>
+      <Show when={showAiNudge}>
         <Pressable
           style={[styles.bottomRadius, styles.aiWrapper]}
           onPress={onPressAi}

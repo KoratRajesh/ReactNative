@@ -41,6 +41,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
     type,
     matchUserPic,
     showToast,
+    index,
     showFeedbackButton = false,
   } = route.params;
   const addPromptSheetRef = useRef<BottomSheetRef>(null);
@@ -150,20 +151,14 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
       if (formattedText.length === 0) return;
 
       const newPrompts = [...bioPromptResponses];
-      newPrompts[route.params.index] = {
+      newPrompts[index] = {
         prompt: prompt ?? localPrompt.prompt,
         response: answer,
         ...(!!isExternal && { is_external: isExternal }),
       };
       mutateAsync({ bioPromptResponses: newPrompts });
     },
-    [
-      handleEvent,
-      bioPromptResponses,
-      route.params.index,
-      localPrompt.prompt,
-      mutateAsync,
-    ]
+    [handleEvent, bioPromptResponses, index, localPrompt.prompt, mutateAsync]
   );
 
   const renderComponent = useMemo(() => {

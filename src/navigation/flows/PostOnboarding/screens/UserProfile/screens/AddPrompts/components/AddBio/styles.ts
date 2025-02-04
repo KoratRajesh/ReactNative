@@ -40,7 +40,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   tooltipText: { color: colors.primary.blueShadesBlue_8 },
-  tooltipWrapper: { position: 'absolute', right: 8, top: 156 },
+  tooltipWrapper: { position: 'absolute', right: 8, top: 156, zIndex: 4 },
   wrapper: {
     flex: 1,
     paddingTop: dimensions[30],
