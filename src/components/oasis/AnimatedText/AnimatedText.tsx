@@ -1,9 +1,8 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { View, Animated, Vibration } from 'react-native';
 import { Props } from './types';
 import StyledText from '../StyledText';
 import styles from './styles';
-// import * as Haptics from 'expo-haptics';
 
 const AnimatedStyledText = Animated.createAnimatedComponent(StyledText);
 
@@ -18,9 +17,7 @@ const AnimatedText = ({
   const wordsArr = content.trim().split(' ');
 
   const animatedValues = useRef(wordsArr.map(() => new Animated.Value(0)));
-  // const giveHaptic = () => {
-  //   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-  // };
+  const [didAnimationFinish, setDidAnimationFinish] = useState(false);
 
   useEffect(() => {
     if (animatedValues.current.length !== wordsArr.length) {
@@ -41,6 +38,7 @@ const AnimatedText = ({
     Animated.stagger(duration / 5, animations).start(() => {
       const timeoutDuration = duration * (wordsArr.length / 5) * 1.1;
       timeoutId = setTimeout(() => {
+        setDidAnimationFinish(true);
         if (onFinish) {
           onFinish();
         }
@@ -54,26 +52,19 @@ const AnimatedText = ({
 
   useEffect(() => {
     animated();
-  }, [content, animated]);
+  }, [animated, content]);
 
   useEffect(() => {
-    let intervalId: NodeJS.Timeout;
-    let index = 0;
+    const interval = setInterval(() => {
+      if (didAnimationFinish) {
+        clearInterval(interval);
+      } else {
+        Vibration.vibrate(1);
+      }
+    }, (duration * 1.1) / 5);
 
-    if (wordsArr.length > 0) {
-      intervalId = setInterval(() => {
-        console.log('haptic', index, wordsArr.length);
-        if (index < wordsArr.length) {
-          Vibration.vibrate(1); // Uncomment this for vibration instead
-          index++;
-        } else {
-          clearInterval(intervalId);
-        }
-      }, (duration * 1.1) / 5);
-    }
-
-    return () => clearInterval(intervalId);
-  }, [content, duration, wordsArr.length]);
+    return () => clearInterval(interval);
+  }, [didAnimationFinish, duration]);
 
   return (
     <View style={[containerStyle, styles.textWrapper]}>

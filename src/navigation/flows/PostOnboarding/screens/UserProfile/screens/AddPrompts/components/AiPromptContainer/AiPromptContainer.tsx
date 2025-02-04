@@ -74,30 +74,15 @@ const AiPromptContainer = ({ suggestionText }: Props) => {
       </View>
       <Show when={showFeedbackButtons}>
         <Animated.View
-          entering={FadeIn.delay(200).duration(200)}
+          entering={FadeIn.delay(200).duration(400)}
           style={styles.feedbackWrapper}
         >
           <Pressable onPress={() => handleFeedbackPress('LIKED')}>
-            <LikeIcon
-              isSelected={feedback === 'LIKED'}
-              size={16}
-              fillColor={
-                feedback === 'LIKED'
-                  ? colors.primary.blueShadesBlue_4
-                  : colors.common.transparent
-              }
-            />
+            <LikeIcon isSelected={feedback === 'LIKED'} size={16} />
           </Pressable>
           <View style={styles.feedbackDivider} />
           <Pressable onPress={() => handleFeedbackPress('UNLIKED')}>
-            <UnlikeIcon
-              size={16}
-              fillColor={
-                feedback === 'UNLIKED'
-                  ? colors.primary.blueShadesBlue_4
-                  : colors.common.transparent
-              }
-            />
+            <UnlikeIcon isSelected={feedback === 'UNLIKED'} size={16} />
           </Pressable>
         </Animated.View>
       </Show>
