@@ -64,4 +64,5 @@ export enum MetaInfoStorageKeys {
   MatchRecPromtNudge = 'meta.matchRecPromtNudge',
   SYVerificationCheck = 'meta.syVerificationCheck',
   ShowMatchRecInterventions = 'meta.showMatchRecInterventions',
+  PromptFeedbackCache = 'meta.promptFeedbackCache', // [{ prompt: '', response: '', aiFeedback: '' },{prompt: '', response: '', aiFeedback: ''}]
 }

@@ -99,13 +99,13 @@ const AddBio = ({
     debouncedAnswerSetter(text);
   };
 
-  const getFeedback = useCallback(async () => {
+  const getFeedback = useCallback(() => {
     if (!bioText || !selectedPrompt) return;
-    await getUserPromptFeedback({
+    getUserPromptFeedback({
       prompt: selectedPrompt,
       response: bioText,
     });
-  }, [bioText, getUserPromptFeedback]);
+  }, [bioText, getUserPromptFeedback, selectedPrompt]);
 
   const remainingCharacters = ANSWER_MAX_LENGTH - bioText.length;
   const isRemainingCharNotMoreThan50 = remainingCharacters <= 50;

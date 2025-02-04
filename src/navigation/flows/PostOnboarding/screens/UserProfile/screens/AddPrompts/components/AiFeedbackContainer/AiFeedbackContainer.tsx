@@ -19,6 +19,7 @@ const AiFeedbackContainer = forwardRef<AiFeedbackContainerRef, Props>(
     },
     ref
   ) => {
+    console.log({ showFeedbackButton });
     const slideAnim = useRef(
       new Animated.Value(showFeedbackButton ? 0 : -60)
     ).current;
