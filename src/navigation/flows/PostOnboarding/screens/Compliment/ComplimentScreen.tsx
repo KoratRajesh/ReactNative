@@ -203,7 +203,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   );
 
   const onPaymentSuccess = useCallback(
-    async (
+    (
       type: PurchasableGroupTypes | '',
       label: string,
       didBuyAnything?: boolean
@@ -213,7 +213,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         setInvoiceTitle(label);
         setIsInvoiceModalVisible(true);
       } else {
-        const isEligible = await checkForSubscriptionOfferEligibility();
+        const isEligible = checkForSubscriptionOfferEligibility();
         if (
           (offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0 &&
           !offerLimits?.idsRef.has(localMatch?.otherUserProfile.userId ?? -1) &&

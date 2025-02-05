@@ -100,7 +100,7 @@ const LastMemeCard = ({ variant }: Props) => {
     });
   };
 
-  const onPaymentSuccess = async (
+  const onPaymentSuccess = (
     type: PurchasableGroupTypes | '',
     label: string,
     didBuyAnything: boolean
@@ -114,7 +114,7 @@ const LastMemeCard = ({ variant }: Props) => {
         queryKey: QueryKeyGenerator.SwipeableMemes(),
       });
     } else {
-      const isEligible = await checkForSubscriptionOfferEligibility();
+      const isEligible = checkForSubscriptionOfferEligibility();
       if (
         (offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0 &&
         isEligible

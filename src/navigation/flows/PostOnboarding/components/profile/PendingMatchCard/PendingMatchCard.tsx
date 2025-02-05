@@ -156,7 +156,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     } = useFetchAvailableItems();
 
     const onPaymentSuccess = useCallback(
-      async (
+      (
         type: PurchasableGroupTypes | '',
         label: string,
         didBuyAnything: boolean
@@ -165,7 +165,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           setType(type);
           setInvoiceTitle(label);
         } else {
-          const isEligible = await checkForSubscriptionOfferEligibility();
+          const isEligible = checkForSubscriptionOfferEligibility();
           if (
             (offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0 &&
             !offerLimits?.idsRef.has(data.otherUserProfile.userId) &&
