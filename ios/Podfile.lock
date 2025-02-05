@@ -1430,9 +1430,9 @@ PODS:
   - MixpanelReactNative (2.4.1):
     - Mixpanel-swift (= 4.2.0)
     - React-Core
-  - MMKV (2.0.2):
-    - MMKVCore (~> 2.0.2)
-  - MMKVCore (2.0.2)
+  - MMKV (2.0.0):
+    - MMKVCore (~> 2.0.0)
+  - MMKVCore (2.0.0)
   - nanopb (2.30909.1):
     - nanopb/decode (= 2.30909.1)
     - nanopb/encode (= 2.30909.1)
@@ -2639,16 +2639,16 @@ PODS:
     - sqlite3/common (= 3.42.0)
   - sqlite3/common (3.42.0)
   - TOCropViewController (2.7.4)
-  - UXCam (3.6.20)
+  - UXCam (3.6.19)
   - VisionCamera (3.9.2):
     - React
     - React-callinvoker
     - React-Core
-  - WebEngage (6.14.0):
-    - WebEngage/Core (= 6.14.0)
-    - WebEngage/Location (= 6.14.0)
-  - WebEngage/Core (6.14.0)
-  - WebEngage/Location (6.14.0):
+  - WebEngage (6.13.3):
+    - WebEngage/Core (= 6.13.3)
+    - WebEngage/Location (= 6.13.3)
+  - WebEngage/Core (6.13.3)
+  - WebEngage/Location (6.13.3):
     - WebEngage/Core
   - Yoga (1.14.0)
 
@@ -3208,8 +3208,8 @@ SPEC CHECKSUMS:
   lottie-react-native: 8b5721400977e2dde148ca23efcf48e668940dbc
   Mixpanel-swift: e5dd85295923e6a875acf17ccbab8d2ecb10ea65
   MixpanelReactNative: 0101b8828c2f335c128850e71ab7d3b7adde089a
-  MMKV: 3eacda84cd1c4fc95cf848d3ecb69d85ed56006c
-  MMKVCore: 508b4d3a8ce031f1b5c8bd235f0517fb3f4c73a9
+  MMKV: f7d1d5945c8765f97f39c3d121f353d46735d801
+  MMKVCore: c04b296010fcb1d1638f2c69405096aac12f6390
   nanopb: d4d75c12cd1316f4a64e3c6963f879ecd4b5e0d5
   PromisesObjC: f5707f49cb48b9636751c5b2e7d227e43fba9f47
   PromisesSwift: 9d77319bbe72ebf6d872900551f7eeba9bce2851
@@ -3307,9 +3307,9 @@ SPEC CHECKSUMS:
   SocketRocket: f32cd54efbe0f095c4d7594881e52619cfe80b17
   sqlite3: f163dbbb7aa3339ad8fc622782c2d9d7b72f7e9c
   TOCropViewController: 80b8985ad794298fb69d3341de183f33d1853654
-  UXCam: fd60ef825df566fcd5b8792888d767e1643095dc
+  UXCam: 94f02257f93ea393e76581c25dd0c6844260a89a
   VisionCamera: 36c460338692788a0d377dce7d32f8ba049fb4f2
-  WebEngage: 2349bd2cb37fe1afc6c8a875584e7ef7c78dd8cf
+  WebEngage: a2b7038ce39caa2a6abe7eb6999626aa785389a0
   Yoga: 805bf71192903b20fc14babe48080582fee65a80
 
 PODFILE CHECKSUM: cc0e5f0871c57b4abc268bf6928ddf9f3bcf3016

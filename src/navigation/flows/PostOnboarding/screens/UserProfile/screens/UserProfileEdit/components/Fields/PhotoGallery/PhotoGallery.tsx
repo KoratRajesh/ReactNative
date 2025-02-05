@@ -1,3 +1,10 @@
+import {
+  forwardRef,
+  useCallback,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react';
 import * as Crypto from 'expo-crypto';
 
 import { AddPhotoRef, Props, SubmitProps } from './types';
@@ -32,13 +39,7 @@ import {
   debounce,
   getProfilePicFromGallery,
 } from '@utils';
-import {
-  forwardRef,
-  useCallback,
-  useImperativeHandle,
-  useRef,
-  useState,
-} from 'react';
+
 import { uploadImageToS3, uploadInstagramImageToCloudinary } from '@api';
 
 import { InstagramPhotosScreen } from '@navigation/flows/Onboarding/screens';
@@ -240,10 +241,16 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
 
   const updatePhotoFromPicker = useCallback(
     async (image: string) => {
+      let uuid = selectedPhoto?.uuid ?? '';
+      if (isVerificationFlow) {
+        const firstPhoto = getSelectedPhotosArray()[0];
+        // uuid = firstPhoto?.uuid ?? '';
+        uuid = firstPhoto.uuid ?? '';
+      }
       updatePhoto({
         local: image,
         status: 'loading',
-        uuid: selectedPhoto ? selectedPhoto.uuid : '',
+        uuid,
       });
       // Upload image to cloudinary.
       try {
@@ -272,7 +279,14 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         );
       }
     },
-    [addPhoto, isVerificationFlow, onSubmit, selectedPhoto, updatePhoto]
+    [
+      addPhoto,
+      getSelectedPhotosArray,
+      isVerificationFlow,
+      onSubmit,
+      selectedPhoto,
+      updatePhoto,
+    ]
   );
 
   const openCameraPicker = useCallback(
