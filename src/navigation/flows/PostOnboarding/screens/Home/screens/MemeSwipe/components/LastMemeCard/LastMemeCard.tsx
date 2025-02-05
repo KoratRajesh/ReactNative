@@ -2,6 +2,7 @@ import { BaseButton, StyledText } from '@components';
 import { gradients } from '@foundation';
 import {
   useAppAssets,
+  useFetchAvailableItems,
   useFetchInitData,
   useFetchOfferLimits,
   useUserDetailsQuery,
@@ -9,7 +10,7 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
-import { Modal, Platform, View } from 'react-native';
+import { Modal, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
 import CardFrame from '../CardFrame';
@@ -83,7 +84,7 @@ const LastMemeCard = ({ variant }: Props) => {
   const [type, setType] = useState<PurchasableGroupTypes | ''>('');
   const [invoiceTitle, setInvoiceTitle] = useState('');
   const { data: offerLimits } = useFetchOfferLimits();
-
+  const { checkForSubscriptionOfferEligibility } = useFetchAvailableItems();
   const onOfferPaymentSuccess = (
     type: PurchasableGroupTypes | '',
     label: string,
@@ -99,7 +100,7 @@ const LastMemeCard = ({ variant }: Props) => {
     });
   };
 
-  const onPaymentSuccess = (
+  const onPaymentSuccess = async (
     type: PurchasableGroupTypes | '',
     label: string,
     didBuyAnything: boolean
@@ -113,9 +114,10 @@ const LastMemeCard = ({ variant }: Props) => {
         queryKey: QueryKeyGenerator.SwipeableMemes(),
       });
     } else {
+      const isEligible = await checkForSubscriptionOfferEligibility();
       if (
         (offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0 &&
-        Platform.OS === 'android' // a fix till offers start working for ios
+        isEligible
       ) {
         setTimeout(() => {
           navigation.navigate('PremiumDiscount', {

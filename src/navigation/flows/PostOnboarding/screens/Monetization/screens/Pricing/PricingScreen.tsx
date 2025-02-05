@@ -3,7 +3,7 @@ import { Dimensions, Modal, Platform, Pressable, View } from 'react-native';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AnimatedLottieView from 'lottie-react-native';
-import { getProducts } from 'react-native-iap';
+import { getProducts, IapIosSk2 } from 'react-native-iap';
 
 import {
   BaseButton,
@@ -35,7 +35,7 @@ import {
   useFetchProducts,
   useUserDetailsQuery,
 } from '@hooks';
-import { Baseplan, SKU } from '@types';
+import { Baseplan, OfferVisibleOn, SKU } from '@types';
 import {
   getMetricsFromLabel,
   getPopularPlanIds,
@@ -44,7 +44,7 @@ import {
 } from '../../utils';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { PauseInfoModal } from '@navigation/flows/Common';
-import { usePurchaseHandler } from '../../hooks';
+import { useOfferUtils, usePurchaseHandler } from '../../hooks';
 import { useSendAdEvents } from './hooks';
 
 const titleMap = [
@@ -68,6 +68,10 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const wrapperStyles = {
     paddingTop: Math.max(top, dimensions[12]),
   };
+
+  const { offerSignatures } = useOfferUtils({
+    parentScreen: OfferVisibleOn.PURCHASE_SCREEN,
+  });
 
   const itemsFetchRef = useRef(false);
 
@@ -165,6 +169,21 @@ const PricingScreen = ({ navigation, route }: Props) => {
       });
     },
     []
+  );
+
+  const checkIfEligibleForIntroOffer = useCallback(
+    async (skuId: string) => {
+      if (Platform.OS !== 'ios') return true;
+      const sku = data?.data[route.params.groupType].find(
+        (sku) => sku.skuId === skuId
+      );
+      if (!sku || !sku.subscriptionGroupIdentifier) return true;
+      const isEligible = await IapIosSk2.isEligibleForIntroOffer(
+        sku.subscriptionGroupIdentifier
+      );
+      return isEligible;
+    },
+    [data, route.params.groupType]
   );
 
   const isPremiumNudgeVisible = useMemo(() => {
@@ -354,13 +373,14 @@ const PricingScreen = ({ navigation, route }: Props) => {
     }
   }, [userData?.pauseStatus]);
 
-  const onPressPurchase = useCallback(() => {
+  const onPressPurchase = useCallback(async () => {
     const { sku, id } = selectedPlans[index];
     purchaseTrackerRef.current = true;
     // setIsPlanChanged(true);
     const { validityCount, validityType } = getMetricsFromLabel(
       selectedPlans[index].label
     );
+    const offerId = selectedPlans[index]?.selectedOfferId;
 
     logPurchaseScreenEvents('Buy Button', {
       groupType: selectedPlans[index].sku.groupType,
@@ -370,24 +390,31 @@ const PricingScreen = ({ navigation, route }: Props) => {
       base_pkan_identifier: id,
     });
     startLoading();
+    const isEligible = await checkIfEligibleForIntroOffer(sku.skuId);
+    const iosOfferDetails =
+      Platform.OS === 'ios' && offerSignatures && offerId
+        ? offerSignatures[offerId]
+        : undefined;
     const currentPlan = selectedPlans[index];
+
     if (currentPlan.sku.type === 'SUBSCRIPTION') {
       initiateSubscription(
         currentPlan.sku.skuId,
         currentPlan.id,
-        currentPlan?.selectedOfferId ?? undefined
-        // please refer OfferScreen / PremiumDiscountScreen and add iosOfferDetails here to support ios. At the time of writing this, offer details are not supported on ios because of the intro/promotional issue (iykyk)
-        // iosOfferDetails
+        currentPlan?.selectedOfferId ?? undefined,
+        isEligible ? undefined : iosOfferDetails
       );
     } else {
       initiatePurchase(currentPlan.sku.skuId);
     }
   }, [
     index,
+    offerSignatures,
+    selectedPlans,
+    checkIfEligibleForIntroOffer,
     initiatePurchase,
     initiateSubscription,
     logPurchaseScreenEvents,
-    selectedPlans,
     startLoading,
   ]);
 

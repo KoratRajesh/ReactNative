@@ -12,7 +12,6 @@ import {
   Modal,
   NativeScrollEvent,
   NativeSyntheticEvent,
-  Platform,
   View,
 } from 'react-native';
 import Reanimated, {
@@ -151,10 +150,13 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       []
     );
 
-    const { data: purchasedItemsDetails } = useFetchAvailableItems();
+    const {
+      data: purchasedItemsDetails,
+      checkForSubscriptionOfferEligibility,
+    } = useFetchAvailableItems();
 
     const onPaymentSuccess = useCallback(
-      (
+      async (
         type: PurchasableGroupTypes | '',
         label: string,
         didBuyAnything: boolean
@@ -163,11 +165,12 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           setType(type);
           setInvoiceTitle(label);
         } else {
+          const isEligible = await checkForSubscriptionOfferEligibility();
           if (
             (offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0 &&
             !offerLimits?.idsRef.has(data.otherUserProfile.userId) &&
             !purchasedItemsDetails?.hasPremium &&
-            Platform.OS === 'android' // a fix till offers start working for ios
+            isEligible
           ) {
             setTimeout(() => {
               navigate('PremiumDiscount', {
@@ -181,9 +184,11 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         }
       },
       [
+        checkForSubscriptionOfferEligibility,
         data.otherUserProfile.userId,
         navigate,
-        offerLimits,
+        offerLimits?.availableTriggerLimits?.premiumOffers,
+        offerLimits?.idsRef,
         onOfferPaymentSuccess,
         purchasedItemsDetails?.hasPremium,
       ]

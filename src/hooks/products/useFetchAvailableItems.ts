@@ -7,10 +7,15 @@ import {
 // fetchAvailableItems
 import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from '../auth';
+import { IapIosSk2 } from 'react-native-iap';
 
 import { fetchAvailableItems } from '@api';
+import { useFetchProducts } from '.';
+import { Platform } from 'react-native';
+import { useCallback } from 'react';
 
 type APIResponse = Awaited<ReturnType<typeof fetchAvailableItems>>;
+type OfferEligibilityFn = () => Promise<boolean>;
 export type QueryData = APIResponse['data'];
 interface Options<TData>
   extends Omit<
@@ -25,6 +30,7 @@ const useFetchAvailableItems = <T = QueryData>({
   ...options
 }: Options<T> = {}) => {
   const { isSignedIn } = useSignInStatus();
+  const { data: products } = useFetchProducts({});
   const authToken = useAuth((auth) => auth.token);
   const fetchAvailableItemsQuery = useQuery({
     queryKey: QueryKeyGenerator.AvailableItems(),
@@ -59,7 +65,22 @@ const useFetchAvailableItems = <T = QueryData>({
     ...options,
   });
 
-  return fetchAvailableItemsQuery;
+  const checkForSubscriptionOfferEligibility: OfferEligibilityFn =
+    useCallback(async () => {
+      if (Platform.OS === 'android') return true;
+      const firstGroupId = products?.data.SUBSCRIPTION.find(
+        (item) => !!item?.subscriptionGroupIdentifier
+      )?.subscriptionGroupIdentifier;
+
+      if (!firstGroupId) return false;
+      const isEligible = await IapIosSk2.isEligibleForIntroOffer(firstGroupId);
+      return Boolean(isEligible);
+    }, [products]);
+
+  return {
+    ...fetchAvailableItemsQuery,
+    checkForSubscriptionOfferEligibility,
+  };
 };
 
 export default useFetchAvailableItems;
