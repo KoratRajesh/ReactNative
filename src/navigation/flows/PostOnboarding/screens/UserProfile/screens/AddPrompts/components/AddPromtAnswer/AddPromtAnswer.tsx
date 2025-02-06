@@ -12,6 +12,7 @@ import { useAIPromptFeedback } from '@hooks';
 import AiFeedbackContainer, {
   AiFeedbackContainerRef,
 } from '../AiFeedbackContainer';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const ANSWER_MAX_LENGTH =
   Constants.expoConfig?.extra?.userPromptAnswerMaxLength;
@@ -39,6 +40,11 @@ const AddPromtAnswer = ({
     useAIPromptFeedback({
       onSuccess: (data) => {
         setAiFeedback(data.feedback);
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.EditProfilePrompt,
+          eventName: 'AI feedback generated',
+          properties: { prompt: selectedPrompt, response: answer, aiFeedback },
+        });
         setUiState((prev) => ({ ...prev, isAiPromptVisible: true }));
       },
     });
@@ -73,6 +79,11 @@ const AddPromtAnswer = ({
 
   const getFeedback = useCallback(async () => {
     if (!answer || !selectedPrompt) return;
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfilePrompt,
+      eventName: 'Get ai feedback',
+      properties: { prompt: selectedPrompt, response: answer },
+    });
     await getUserPromptFeedback({
       prompt: selectedPrompt,
       response: answer,
@@ -110,6 +121,8 @@ const AddPromtAnswer = ({
             aiFeedback={aiFeedback}
             getFeedback={getFeedback}
             isFeedbackLoading={isFeedbackLoading}
+            prompt={selectedPrompt}
+            response={answer}
             showFeedbackButton={showFeedbackButton}
             uiState={uiState}
           />

@@ -12,24 +12,17 @@ import {
 } from '@components';
 import { colors, dimensions } from '@foundation';
 import { useMemo } from 'react';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { useAIPromptCache } from '@hooks';
 
 const SinglePrompt = ({ prompt, onPressEdit, onPressAi }: Props) => {
+  const { data: aiCache } = useAIPromptCache();
   const showAiNudge = useMemo(() => {
-    const existingCache =
-      primitiveStorage.getString(MetaInfoStorageKeys.PromptFeedbackCache) ??
-      '[]';
-    const parsedCache: {
-      prompt: string;
-      response: string;
-      aiFeedback: string;
-    }[] = JSON.parse(existingCache);
-    const isSuperbAnswer = parsedCache.some(
+    const isSuperbAnswer = aiCache?.cache.some(
       (item) =>
         item.prompt === prompt.prompt && item.aiFeedback === 'Superb answer!'
     );
     return !isSuperbAnswer;
-  }, [prompt.prompt]);
+  }, [prompt.prompt, aiCache?.cache]);
 
   return (
     <View style={styles.wrapper}>

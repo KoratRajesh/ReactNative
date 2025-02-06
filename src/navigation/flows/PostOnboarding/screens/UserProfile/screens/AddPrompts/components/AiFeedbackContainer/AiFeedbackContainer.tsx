@@ -16,10 +16,11 @@ const AiFeedbackContainer = forwardRef<AiFeedbackContainerRef, Props>(
       getFeedback,
       isFeedbackLoading,
       showFeedbackButton = false,
+      prompt,
+      response,
     },
     ref
   ) => {
-    console.log({ showFeedbackButton });
     const slideAnim = useRef(
       new Animated.Value(showFeedbackButton ? 0 : -60)
     ).current;
@@ -82,7 +83,11 @@ const AiFeedbackContainer = forwardRef<AiFeedbackContainerRef, Props>(
         </Show>
 
         <Show when={uiState.isAiPromptVisible}>
-          <AiPromptContainer suggestionText={aiFeedback} />
+          <AiPromptContainer
+            prompt={prompt}
+            response={response}
+            suggestionText={aiFeedback}
+          />
         </Show>
       </>
     );

@@ -45,3 +45,5 @@ export * from './useFetchRekogSession';
 export { default as useRekogResultsMutation } from './useRekogResultsMutation';
 export { default as useViewProfileMutation } from './useViewProfileMutation';
 export { default as useUnderageSaveEmailPostLogin } from './useUnderageSaveEmailPostLogin';
+export { default as useAIPromptCache } from './useAIPromptCache';
+export * from './useAIPromptCache';

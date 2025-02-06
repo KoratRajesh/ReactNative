@@ -136,6 +136,7 @@ const QueryKeyGenerator = {
   WidgetData: () => ['widget data'],
   ReactedMatchesCache: () => ['reacted matches data'],
   SchmoozedYouCache: () => ['schmoozed you data'],
+  AIPromptCache: () => ['ai', 'prompt', 'cache'],
   PhotoGallery: () => ['photo', 'gallery'],
   MemeVideoPlay: () => ['meme', 'video', 'play'],
   CrushList: () => ['crush', 'list'],

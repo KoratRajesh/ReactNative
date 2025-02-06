@@ -1,11 +1,16 @@
-import { Logger, retryCondition, retryDelayCondition } from '@utils';
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
 
 import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 
 import { getUserPromptFeedback } from '@api';
 import { useAuth } from '../auth';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import Toast from 'react-native-toast-message';
+import { useAIPromptCache, AIPromptCacheData } from '../userDetails';
+import { useQueryClient } from '@providers';
 
 type GetUserPromptFeedbackApi = typeof getUserPromptFeedback;
 type ApiParams = Parameters<GetUserPromptFeedbackApi>[0];
@@ -23,6 +28,10 @@ const useAIPromptFeedback = ({
   onMutate,
   ...options
 }: Options) => {
+  const { data: existingCache } = useAIPromptCache({
+    select: (data) => data.cache,
+  });
+  const queryClient = useQueryClient();
   const handleInsertCache = (
     aiFeedback: string,
     response: string,
@@ -33,23 +42,23 @@ const useAIPromptFeedback = ({
       response,
       prompt,
     };
-    const existingCache =
-      primitiveStorage.getString(MetaInfoStorageKeys.PromptFeedbackCache) ??
-      '[]';
+
     try {
-      const parsedCache = JSON.parse(existingCache);
-      const cacheClone = [...parsedCache];
-      const promptCacheIndex = cacheClone.findIndex(
-        (item) => item.prompt === prompt
-      );
-      if (promptCacheIndex !== -1) {
-        cacheClone[promptCacheIndex] = cache;
-      } else {
-        cacheClone.push(cache);
-      }
-      primitiveStorage.set(
-        MetaInfoStorageKeys.PromptFeedbackCache,
-        JSON.stringify(cacheClone)
+      queryClient.setQueryData<AIPromptCacheData>(
+        QueryKeyGenerator.AIPromptCache(),
+        (oldData) => {
+          if (!oldData) return oldData;
+          const cacheClone = [...oldData.cache];
+          const promptCacheIndex = cacheClone.findIndex(
+            (item) => item.prompt === prompt
+          );
+          if (promptCacheIndex !== -1) {
+            cacheClone[promptCacheIndex] = cache;
+          } else {
+            cacheClone.push(cache);
+          }
+          return { cache: cacheClone };
+        }
       );
     } catch (error) {
       console.warn(error);
@@ -61,26 +70,12 @@ const useAIPromptFeedback = ({
   }
   const mutation = useMutation({
     mutationFn: async (payload) => {
-      const existingCache =
-        primitiveStorage.getString(MetaInfoStorageKeys.PromptFeedbackCache) ??
-        '[]';
-      const parsedCache: {
-        prompt: string;
-        response: string;
-        aiFeedback: string;
-      }[] = JSON.parse(existingCache);
-
-      const cachedItem = parsedCache.find(
+      const cachedItem = existingCache?.find(
         (item) =>
           item.prompt === payload.prompt && item.response === payload.response
       );
 
       if (cachedItem) {
-        Toast.show({
-          type: 'infoToast',
-          props: { text1: 'Using cached feedback' },
-          position: 'top',
-        });
         return { feedback: cachedItem.aiFeedback };
       }
 
