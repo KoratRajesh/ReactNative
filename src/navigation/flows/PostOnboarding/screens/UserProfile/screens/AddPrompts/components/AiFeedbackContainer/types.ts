@@ -7,6 +7,8 @@ export type Props = {
   aiFeedback: string;
   isFeedbackLoading: boolean;
   getFeedback: () => void;
+  prompt: string;
+  response: string;
   showFeedbackButton?: boolean;
 };
 

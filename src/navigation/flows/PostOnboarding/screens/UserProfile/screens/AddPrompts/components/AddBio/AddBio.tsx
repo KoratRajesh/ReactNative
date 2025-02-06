@@ -22,6 +22,7 @@ import AiFeedbackContainer, {
 } from '../AiFeedbackContainer';
 import { useAIPromptFeedback } from '@hooks';
 import { debounce } from '@utils';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const ANSWER_MAX_LENGTH: number =
   Constants.expoConfig?.extra?.userPromptAnswerMaxLength;
@@ -55,6 +56,11 @@ const AddBio = ({
     useAIPromptFeedback({
       onSuccess: (data) => {
         setAiFeedback(data.feedback);
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.EditProfilePrompt,
+          eventName: 'AI feedback generated',
+          properties: { prompt: selectedPrompt, response: bioText, aiFeedback },
+        });
         setUiState((prev) => ({ ...prev, isAiPromptVisible: true }));
       },
     });
@@ -101,6 +107,11 @@ const AddBio = ({
 
   const getFeedback = useCallback(() => {
     if (!bioText || !selectedPrompt) return;
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfilePrompt,
+      eventName: 'Get ai feedback',
+      properties: { prompt: selectedPrompt, response: bioText },
+    });
     getUserPromptFeedback({
       prompt: selectedPrompt,
       response: bioText,
@@ -161,6 +172,8 @@ const AddBio = ({
               aiFeedback={aiFeedback}
               getFeedback={getFeedback}
               isFeedbackLoading={isFeedbackLoading}
+              prompt={selectedPrompt}
+              response={bioText}
               showFeedbackButton={showFeedbackButton}
               uiState={uiState}
             />

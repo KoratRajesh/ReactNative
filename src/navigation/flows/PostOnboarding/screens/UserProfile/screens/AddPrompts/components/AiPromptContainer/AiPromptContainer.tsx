@@ -19,7 +19,7 @@ import Toast from 'react-native-toast-message';
 import { AnalyticsManager, EventEnum } from '@managers';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
-const AiPromptContainer = ({ suggestionText }: Props) => {
+const AiPromptContainer = ({ prompt, response, suggestionText }: Props) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const [feedback, setFeedback] = useState<'LIKED' | 'UNLIKED' | 'NA'>('NA');
   const [showFeedbackButtons, setShowFeedbackButtons] = useState(false);
@@ -28,6 +28,8 @@ const AiPromptContainer = ({ suggestionText }: Props) => {
     const properties = {
       user_feedback: userFeedback + (reason ? ` - ${reason}` : ''),
       ai_feedback: suggestionText,
+      prompt,
+      response,
     };
     AnalyticsManager.logEvent({
       eventName: 'AI prompt feedback',

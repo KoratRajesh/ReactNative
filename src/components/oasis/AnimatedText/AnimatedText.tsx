@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { View, Animated, Vibration } from 'react-native';
+import { View, Animated, Vibration, Platform } from 'react-native';
 import { Props } from './types';
 import StyledText from '../StyledText';
 import styles from './styles';
+import * as Haptics from 'expo-haptics';
 
 const AnimatedStyledText = Animated.createAnimatedComponent(StyledText);
 
@@ -59,7 +60,11 @@ const AnimatedText = ({
       if (didAnimationFinish) {
         clearInterval(interval);
       } else {
-        Vibration.vibrate(1);
+        if (Platform.OS === 'ios') {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        } else {
+          Vibration.vibrate(1);
+        }
       }
     }, (duration * 1.1) / 5);
 

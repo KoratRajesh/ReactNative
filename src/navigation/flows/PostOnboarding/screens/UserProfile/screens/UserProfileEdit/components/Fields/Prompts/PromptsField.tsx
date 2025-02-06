@@ -95,6 +95,11 @@ const PromptsField = (props, ref) => {
     } else if (localPrompt?.is_external) {
       type = BioPromtType.CreatePrompt;
     }
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfilePrompt,
+      eventName: "See what's missing",
+      properties: { ...item },
+    });
     navigation.navigate('AddPrompts', {
       type: type,
       promt: item.prompt,
