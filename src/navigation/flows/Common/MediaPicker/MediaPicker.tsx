@@ -361,7 +361,6 @@ const MediaPicker = () => {
                             onLayout={(event) => {
                               const { width, height } =
                                 event.nativeEvent.layout;
-                              console.log('Width:', width, 'Height:', height);
                             }}
                           />
                         </Animated.View>

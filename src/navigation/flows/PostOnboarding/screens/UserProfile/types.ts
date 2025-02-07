@@ -47,5 +47,6 @@ export type UserProfileScreenStackParamList = {
     matchUserPic?: string;
     onPromtSave?: (boolean) => void;
     showToast?: boolean;
+    showFeedbackButton?: boolean;
   };
 };

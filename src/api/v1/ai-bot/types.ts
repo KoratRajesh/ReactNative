@@ -21,3 +21,16 @@ export type AIChatroomRawResponse = {
     };
   };
 };
+
+export type GetUserPromptFeedbackRawResponse = {
+  success: boolean;
+  data: {
+    feedback: string;
+  };
+};
+
+export type GetUserPromptFeedbackPayload = {
+  authToken: string;
+  prompt: string;
+  response: string;
+};
