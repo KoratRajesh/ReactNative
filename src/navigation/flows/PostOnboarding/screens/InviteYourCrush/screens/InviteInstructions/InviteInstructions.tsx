@@ -1,46 +1,42 @@
-import { View, AppState, Modal, Keyboard, Platform } from 'react-native';
-import Constants from 'expo-constants';
-import { Contact } from 'expo-contacts';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import appsFlyer from 'react-native-appsflyer';
-import { ScrollView } from 'react-native-gesture-handler';
 import * as Haptics from 'expo-haptics';
 
-import {
-  ScreenFrame,
-  BottomSheetProvider,
-  BottomSheet,
-  BottomSheetRef,
-  BaseButton,
-  LoadingModal,
-} from '@components';
-
-import {
-  useAuth,
-  useCrushListQuery,
-  useInviteCrushMutation,
-  useUserDetailsQuery,
-} from '@hooks';
 import {
   AnalyticsManager,
   AppsFlyerCampaignEnum,
   ContactsManager,
   EventEnum,
 } from '@managers';
-import { Logger } from '@utils';
+import { AppState, Keyboard, Modal, Platform, View } from 'react-native';
+import {
+  BaseButton,
+  BottomSheet,
+  BottomSheetProvider,
+  BottomSheetRef,
+  LoadingModal,
+  ScreenFrame,
+} from '@components';
 import {
   Header,
   InviteContactsSheetContent,
   InviteCrushStepsCard,
   InviteInput,
 } from './components';
-import styles from './styles';
-import { Props } from './types';
+import {
+  useAuth,
+  useCrushListQuery,
+  useInviteCrushMutation,
+  useUserDetailsQuery,
+} from '@hooks';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+import { Contact } from 'expo-contacts';
 import { KeyboardAdjustableFrame } from '../../../ChatMessages/components';
-import { colors } from '@foundation';
+import { Logger } from '@utils';
+import { Props } from './types';
+import { ScrollView } from 'react-native-gesture-handler';
 import Toast from 'react-native-toast-message';
-const appsFlyerOptions: Record<string, string> =
-  Constants.expoConfig?.extra?.appsFlyerOptions;
+import { colors } from '@foundation';
+import styles from './styles';
 
 const notifMap = {
   ALREADY_INVITED: "You've already invited this person",
@@ -101,8 +97,8 @@ const InviteInstructions = ({ navigation }: Props) => {
     phoneNumber: string;
   }>();
 
-  const { data: userId } = useUserDetailsQuery({
-    select: (data) => data.userId,
+  const { data: obfuscatedReferrerId } = useUserDetailsQuery({
+    select: (data) => data.obfuscatedReferrerId,
   });
 
   useEffect(() => {
@@ -219,34 +215,49 @@ const InviteInstructions = ({ navigation }: Props) => {
   const onPressSubmit = useCallback(async () => {
     if (!selectedContact) return;
     setIsLoading(true);
-    appsFlyer.generateInviteLink(
-      {
-        brandDomain: appsFlyerOptions.brandDomain,
-        channel: '',
-        campaign: AppsFlyerCampaignEnum.CrushInvite,
-        customerID: userId?.toString() ?? '0000',
-        userParams: {
-          invitee_phone_number: selectedContact?.phoneNumber,
-        },
-      },
-      (link: string) => {
-        mutateAsync({
-          inviteLink: link,
-          name: selectedContact?.name,
-          providerMeta: selectedContact?.phoneNumber,
-          inviteMessage: optionalMessage,
-        });
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.InviteYourCrushScreen,
-          eventName: 'Submit button',
-          properties: { contact: selectedContact, message: optionalMessage },
-        });
-      },
-      (error) => {
-        console.log(error);
-      }
+    const inviteLink = AnalyticsManager.generateAdjustInviteLink(
+      `rid_${obfuscatedReferrerId}`,
+      AppsFlyerCampaignEnum.CrushInvite
     );
-  }, [mutateAsync, optionalMessage, selectedContact, userId]);
+    mutateAsync({
+      inviteLink,
+      name: selectedContact?.name,
+      providerMeta: selectedContact?.phoneNumber,
+      inviteMessage: optionalMessage,
+    });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.InviteYourCrushScreen,
+      eventName: 'Submit button',
+      properties: { contact: selectedContact, message: optionalMessage },
+    });
+    // appsFlyer.generateInviteLink(
+    //   {
+    //     brandDomain: appsFlyerOptions.brandDomain,
+    //     channel: '',
+    //     campaign: AppsFlyerCampaignEnum.CrushInvite,
+    //     customerID: userId?.toString() ?? '0000',
+    //     userParams: {
+    //       invitee_phone_number: selectedContact?.phoneNumber,
+    //     },
+    //   },
+    //   (link: string) => {
+    //     mutateAsync({
+    //       inviteLink: link,
+    //       name: selectedContact?.name,
+    //       providerMeta: selectedContact?.phoneNumber,
+    //       inviteMessage: optionalMessage,
+    //     });
+    //     AnalyticsManager.logEvent({
+    //       eventType: EventEnum.InviteYourCrushScreen,
+    //       eventName: 'Submit button',
+    //       properties: { contact: selectedContact, message: optionalMessage },
+    //     });
+    //   },
+    //   (error) => {
+    //     console.log(error);
+    //   }
+    // );
+  }, [mutateAsync, obfuscatedReferrerId, optionalMessage, selectedContact]);
 
   const isButtonDisabled = useMemo(() => {
     if (!selectedContact) return true;
