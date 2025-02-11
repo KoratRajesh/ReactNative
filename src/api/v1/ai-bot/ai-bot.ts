@@ -11,7 +11,11 @@ import {
   parseMeta,
 } from '../chat/send/utils';
 
-import { AIChatroomRawResponse } from './types';
+import {
+  AIChatroomRawResponse,
+  GetUserPromptFeedbackPayload,
+  GetUserPromptFeedbackRawResponse,
+} from './types';
 
 const BASE_PATH = `/ai-bot/v1`;
 const sendMessageToBot = async ({
@@ -254,6 +258,22 @@ export const rechargeMessageLimit = async ({
     }),
   });
   return response;
+};
+
+export const getUserPromptFeedback = async ({
+  authToken,
+  prompt,
+  response: promptResponse,
+}: GetUserPromptFeedbackPayload) => {
+  const { data } = await fetcher<GetUserPromptFeedbackRawResponse>(
+    `${BASE_PATH}/profile-assistant/feedback/bio-prompt`,
+    {
+      method: 'POST',
+      headers: getHeaders({ authToken }),
+      body: JSON.stringify({ prompt, response: promptResponse }),
+    }
+  );
+  return data;
 };
 
 export {

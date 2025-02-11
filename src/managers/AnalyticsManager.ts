@@ -7,10 +7,9 @@ import {
   MixpanelProperties,
 } from './types';
 import { AppState, Platform } from 'react-native';
-import { Logger, checkInstalledApps, getDeviceKey } from '@utils';
 import { UserInfoStorageKeys, primitiveStorage } from '@storage';
+import { checkInstalledApps, getDeviceKey } from '@utils';
 
-import Constants from 'expo-constants';
 import { Mixpanel } from 'mixpanel-react-native';
 import WebEngage from 'react-native-webengage';
 import analytics from '@react-native-firebase/analytics';
@@ -19,8 +18,8 @@ import crashlytics from '@react-native-firebase/crashlytics';
 
 const MIXPANEL_TOKEN = '74cec2453219d83f7571786c090dbb8d';
 
-const appsFlyerOptions: Record<string, string> =
-  Constants.expoConfig?.extra?.appsFlyerOptions;
+// const appsFlyerOptions: Record<string, string> =
+//   Constants.expoConfig?.extra?.appsFlyerOptions;
 class AnalyticsManager {
   static mixpanel: Mixpanel;
   static webEngage: WebEngage;
@@ -29,6 +28,14 @@ class AnalyticsManager {
   static eventCount = 0;
   static startedRecording = false;
   static deviceKey = '';
+  static adjustInviteUrl = 'https://schmooze.go.link?adj_t=1kqbdl6e';
+  static adjustURLMap = {
+    [AppsFlyerCampaignEnum.ReferToWinInvite]: 'adj_label',
+    [AppsFlyerCampaignEnum.ExternalMemeShare]: 'adj_label',
+    [AppsFlyerCampaignEnum.ContactConnectionsInvite]: 'adj_label',
+    [AppsFlyerCampaignEnum.CrushInvite]: 'adj_label',
+    [AppsFlyerCampaignEnum.BffInvite]: 'adj_label',
+  };
   static initialize = async () => {
     AnalyticsManager.mixpanel = new Mixpanel(MIXPANEL_TOKEN, true);
     AnalyticsManager.webEngage = new WebEngage();
@@ -130,23 +137,28 @@ class AnalyticsManager {
     }
   };
 
-  static setInviteLink = (userId) => {
-    appsFlyer.generateInviteLink(
-      {
-        brandDomain: appsFlyerOptions.brandDomain,
-        channel: '',
-        campaign: AppsFlyerCampaignEnum.ExternalMemeShare,
-        customerID: userId.toString() ?? '0000',
-      },
-      async (link: string) => {
-        primitiveStorage.set(UserInfoStorageKeys.MemeShareUrl, link);
-      },
-      async () => {
-        Logger.error({
-          error: new Error('Failed to share invite link'),
-        });
-      }
+  static setInviteLink = (referrerId: string) => {
+    const inviteLink = AnalyticsManager.generateAdjustInviteLink(
+      `rid_${referrerId}`,
+      AppsFlyerCampaignEnum.ExternalMemeShare
     );
+    primitiveStorage.set(UserInfoStorageKeys.MemeShareUrl, inviteLink);
+    // appsFlyer.generateInviteLink(
+    //   {
+    //     brandDomain: appsFlyerOptions.brandDomain,
+    //     channel: '',
+    //     campaign: AppsFlyerCampaignEnum.ExternalMemeShare,
+    //     customerID: userId.toString() ?? '0000',
+    //   },
+    //   async (link: string) => {
+    //     primitiveStorage.set(UserInfoStorageKeys.MemeShareUrl, link);
+    //   },
+    //   async () => {
+    //     Logger.error({
+    //       error: new Error('Failed to share invite link'),
+    //     });
+    //   }
+    // );
   };
 
   static startRecording = () => {
@@ -179,6 +191,10 @@ class AnalyticsManager {
 
   static registerAdsEvent = (eventName: string) => {
     analytics().logEvent(eventName);
+  };
+
+  static generateAdjustInviteLink = (label: string, campaign: string) => {
+    return `${this.adjustInviteUrl}&adj_campaign=${campaign}&adj_label=${label}`;
   };
 }
 

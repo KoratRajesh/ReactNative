@@ -147,7 +147,6 @@ const useUserDetailsMutation = ({
 
       // Invalidate to trigger re-fetch of user details query.
       // if (context?.isOnboardingComplete) {
-      //   console.log('refetching profile');
       //   queryClient.invalidateQueries({
       //     queryKey: QueryKeyGenerator.SelfUser(),
       //   });

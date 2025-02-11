@@ -34,8 +34,16 @@ import FastImage from 'react-native-fast-image';
 import Toast from 'react-native-toast-message';
 
 const AddPromptsScreen = ({ navigation, route }: Props) => {
-  const { onPromtSave, promt, response, type, matchUserPic, showToast } =
-    route.params;
+  const {
+    onPromtSave,
+    promt,
+    response,
+    type,
+    matchUserPic,
+    showToast,
+    index,
+    showFeedbackButton = false,
+  } = route.params;
   const addPromptSheetRef = useRef<BottomSheetRef>(null);
   const isPromtSave = useRef(false);
   const promtTypeRef = useRef<BioPromtType | null>(null);
@@ -143,20 +151,14 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
       if (formattedText.length === 0) return;
 
       const newPrompts = [...bioPromptResponses];
-      newPrompts[route.params.index] = {
+      newPrompts[index] = {
         prompt: prompt ?? localPrompt.prompt,
         response: answer,
         ...(!!isExternal && { is_external: isExternal }),
       };
       mutateAsync({ bioPromptResponses: newPrompts });
     },
-    [
-      handleEvent,
-      bioPromptResponses,
-      route.params.index,
-      localPrompt.prompt,
-      mutateAsync,
-    ]
+    [handleEvent, bioPromptResponses, index, localPrompt.prompt, mutateAsync]
   );
 
   const renderComponent = useMemo(() => {
@@ -167,6 +169,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
             initialAnswer={localPrompt.response}
             isLoading={isLoading}
             selectedPrompt={localPrompt.prompt}
+            showFeedbackButton={showFeedbackButton}
             onSubmit={saveAnswerAndCloseSheet}
             onTipsClick={onTipsClick}
           />
@@ -206,18 +209,21 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
             initialAnswer={localPrompt.response}
             isLoading={isLoading}
             selectedPrompt={localPrompt.prompt}
+            showFeedbackButton={showFeedbackButton}
             onSubmit={saveAnswerAndCloseSheet}
           />
         );
       default:
-        return <View />;
+        return null;
     }
   }, [
-    onSelectPromt,
     currentPromtType,
+    localPrompt.response,
+    localPrompt.prompt,
     isLoading,
-    localPrompt,
+    showFeedbackButton,
     saveAnswerAndCloseSheet,
+    onSelectPromt,
   ]);
 
   useEffect(() => {

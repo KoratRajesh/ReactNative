@@ -20,7 +20,12 @@ const styles = StyleSheet.create({
   suggestionTextWrap: {
     paddingTop: 8,
   },
+  textAreaContainer: {
+    zIndex: 3,
+  },
+
   textAreaWrap: {
+    gap: 16,
     paddingHorizontal: 20,
   },
   tipWrapper: { bottom: 22, position: 'absolute', right: 10 },
@@ -35,7 +40,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   tooltipText: { color: colors.primary.blueShadesBlue_8 },
-  tooltipWrapper: { position: 'absolute', right: 8, top: 156 },
+  tooltipWrapper: { position: 'absolute', right: 8, top: 156, zIndex: 4 },
   wrapper: {
     flex: 1,
     paddingTop: dimensions[30],

@@ -132,17 +132,6 @@ const InstagramLikeImageCropper = (props: Props) => {
     offsetY -= scaleHeight;
     offsetX = (-offsetX / width) * x2 * clampedScale; // px
     offsetY = (-offsetY / height) * y2 * clampedScale; // px
-    // console.log('-----------------------------')
-    // console.log('scale', clampedScale)
-    // console.log('offsetX', offsetX)
-    // console.log('offsetY', offsetY)
-    // console.log('x2 dp', width)
-    // console.log('y2 dp', height)
-    // console.log('x1 px', image.width)
-    // console.log('y2 px', image.height)
-    // console.log('x2 px', x2)
-    // console.log('y2 px', y2)
-    // console.log('-----------------------------')
     if (image.uri === '') return;
     const result = await manipulateAsync(image.uri, [
       {

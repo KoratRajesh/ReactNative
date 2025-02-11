@@ -60,6 +60,19 @@ const colorSchemes = {
     borderColor: colors.common.transparent,
     borderWidth: 0,
   },
+  black: {
+    backgroundGradientColor: [
+      colors.common.black,
+      colors.common.black,
+    ] as string[],
+    contentColor: colors.background.tidalGreen,
+    disabledContentColor: colors.typography.blueDisabled,
+    disabledBackgroundColor: colors.primary.blueShadesBlue_10,
+    disabledLoaderColor: colors.primary.yaleBlue,
+    loaderColor: colors.background.tidalGreen,
+    borderColor: colors.common.transparent,
+    borderWidth: 0,
+  },
 } as const satisfies Record<string, ColorSchemeColors>;
 
 export default colorSchemes;

@@ -1,20 +1,12 @@
-import { Modal, Platform, View } from 'react-native';
+import { AnalyticsManager, AppsFlyerCampaignEnum, EventEnum } from '@managers';
 import { LoadingModal, Show, StyledText } from '@components';
-import FastImage from 'react-native-fast-image';
-
-import styles from './styles';
-import { useCallback, useEffect, useState } from 'react';
-import { PlatformList } from '@navigation/flows/PostOnboarding/screens/Home/screens/MemeSwipe/components/MemeShareSheet/components/PlatformSection/types';
+import { Modal, Platform, View } from 'react-native';
 import {
   SHAREABLE_PLATFORM_LIST,
   useFetchInitData,
   useFetchReferralCard,
   useUserDetailsQuery,
 } from '@hooks';
-import { checkIsAppInstalled } from '@navigation/flows/PostOnboarding/screens/Home/screens/MemeSwipe/components/MemeShareSheet/utils';
-import { FlatList } from 'react-native-gesture-handler';
-
-import { saveToLibraryAsync } from 'expo-media-library';
 import {
   openNativeShareSheet,
   shareAsSMS,
@@ -24,13 +16,15 @@ import {
   shareToTwitter,
   shareToWhatsapp,
 } from '@hooks/memeData/useShareMemeMutation/utils';
-import { PlatformTile } from '@navigation/flows/PostOnboarding/screens/Home/screens/MemeSwipe/components/MemeShareSheet/components';
-import appsFlyer from 'react-native-appsflyer';
-import Constants from 'expo-constants';
-import { AnalyticsManager, AppsFlyerCampaignEnum, EventEnum } from '@managers';
+import { useCallback, useEffect, useState } from 'react';
 
-const appsFlyerOptions: Record<string, string> =
-  Constants.expoConfig?.extra?.appsFlyerOptions;
+import FastImage from 'react-native-fast-image';
+import { FlatList } from 'react-native-gesture-handler';
+import { PlatformList } from '@navigation/flows/PostOnboarding/screens/Home/screens/MemeSwipe/components/MemeShareSheet/components/PlatformSection/types';
+import { PlatformTile } from '@navigation/flows/PostOnboarding/screens/Home/screens/MemeSwipe/components/MemeShareSheet/components';
+import { checkIsAppInstalled } from '@navigation/flows/PostOnboarding/screens/Home/screens/MemeSwipe/components/MemeShareSheet/utils';
+import { saveToLibraryAsync } from 'expo-media-library';
+import styles from './styles';
 
 const ReferralBottomSheet = () => {
   const { data } = useUserDetailsQuery();
@@ -58,103 +52,190 @@ const ReferralBottomSheet = () => {
   const pressHandler = useCallback(
     async (item) => {
       setShowLoader(true);
-      appsFlyer.generateInviteLink(
-        {
-          brandDomain: appsFlyerOptions.brandDomain,
-          channel: '',
-          campaign: AppsFlyerCampaignEnum.ReferToWinInvite,
-          customerID: data ? data.userId.toString() : '0000',
-        },
-
-        async (url: string) => {
-          if (url) {
-            setShowLoader(false);
-            switch (item.name) {
-              case 'Download':
-                saveToLibraryAsync(
-                  Platform.OS === 'android' ? `file:///${url}` : url ?? ''
-                );
-                break;
-              case 'Instagram_Direct':
-                shareToInstagramDirect({
-                  shareUrl: url,
-                  type: 'image',
-                  isLocal: true,
-                  message,
-                  url,
-                });
-                break;
-              case 'WhatsApp':
-                shareToWhatsapp({
-                  url,
-                  type: 'image',
-                  isLocal: true,
-                  message,
-                  shareUrl: url,
-                });
-                break;
-              case 'Instagram_Stories':
-                shareToInstagramStory({
-                  shareUrl: url,
-                  url,
-                  type: 'image',
-                  isLocal: true,
-                  message,
-                  instaAppId: credentials?.instagramAppId,
-                });
-                break;
-              case 'Text':
-                shareAsSMS({
-                  url,
-                  message,
-                  type: 'image',
-                  isLocal: true,
-                  contacts: [],
-                });
-                break;
-              case 'Twitter':
-                setTimeout(() => {
-                  shareToTwitter({
-                    url,
-                    type: 'image',
-                    isLocal: true,
-                    message,
-                    shareUrl: url,
-                  });
-                }, 1000);
-
-                break;
-              case 'Snapchat':
-                shareToSnapchat({
-                  url,
-                  type: 'image',
-                  isLocal: true,
-                  message,
-                  shareUrl: url,
-                });
-                break;
-              case 'Others':
-                openNativeShareSheet({
-                  shareUrl: url,
-                  url,
-                  type: 'image',
-                  message,
-                });
-                break;
-            }
-            AnalyticsManager.logEvent({
-              eventType: EventEnum.InviteFriendsShareLinkBottomSheet,
-              eventName: 'Invite friends share link',
-              properties: {
-                platform: item.name,
-              },
-            });
-          }
-        },
-        async (error) => {
-          console.log(error);
-        }
+      const url = AnalyticsManager.generateAdjustInviteLink(
+        `rid_${data?.obfuscatedReferrerId}`,
+        AppsFlyerCampaignEnum.ReferToWinInvite
       );
+      if (url) {
+        setShowLoader(false);
+        switch (item.name) {
+          case 'Download':
+            saveToLibraryAsync(
+              Platform.OS === 'android' ? `file:///${url}` : url ?? ''
+            );
+            break;
+          case 'Instagram_Direct':
+            shareToInstagramDirect({
+              shareUrl: url,
+              type: 'image',
+              isLocal: true,
+              message,
+              url,
+            });
+            break;
+          case 'WhatsApp':
+            shareToWhatsapp({
+              url,
+              type: 'image',
+              isLocal: true,
+              message,
+              shareUrl: url,
+            });
+            break;
+          case 'Instagram_Stories':
+            shareToInstagramStory({
+              shareUrl: url,
+              url,
+              type: 'image',
+              isLocal: true,
+              message,
+              instaAppId: credentials?.instagramAppId,
+            });
+            break;
+          case 'Text':
+            shareAsSMS({
+              url,
+              message,
+              type: 'image',
+              isLocal: true,
+              contacts: [],
+            });
+            break;
+          case 'Twitter':
+            setTimeout(() => {
+              shareToTwitter({
+                url,
+                type: 'image',
+                isLocal: true,
+                message,
+                shareUrl: url,
+              });
+            }, 1000);
+
+            break;
+          case 'Snapchat':
+            shareToSnapchat({
+              url,
+              type: 'image',
+              isLocal: true,
+              message,
+              shareUrl: url,
+            });
+            break;
+          case 'Others':
+            openNativeShareSheet({
+              shareUrl: url,
+              url,
+              type: 'image',
+              message,
+            });
+            break;
+        }
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.InviteFriendsShareLinkBottomSheet,
+          eventName: 'Invite friends share link',
+          properties: {
+            platform: item.name,
+          },
+        });
+      }
+      // appsFlyer.generateInviteLink(
+      //   {
+      //     brandDomain: appsFlyerOptions.brandDomain,
+      //     channel: '',
+      //     campaign: AppsFlyerCampaignEnum.ReferToWinInvite,
+      //     customerID: data ? data.userId.toString() : '0000',
+      //   },
+
+      //   async (url: string) => {
+      //     if (url) {
+      //       setShowLoader(false);
+      //       switch (item.name) {
+      //         case 'Download':
+      //           saveToLibraryAsync(
+      //             Platform.OS === 'android' ? `file:///${url}` : url ?? ''
+      //           );
+      //           break;
+      //         case 'Instagram_Direct':
+      //           shareToInstagramDirect({
+      //             shareUrl: url,
+      //             type: 'image',
+      //             isLocal: true,
+      //             message,
+      //             url,
+      //           });
+      //           break;
+      //         case 'WhatsApp':
+      //           shareToWhatsapp({
+      //             url,
+      //             type: 'image',
+      //             isLocal: true,
+      //             message,
+      //             shareUrl: url,
+      //           });
+      //           break;
+      //         case 'Instagram_Stories':
+      //           shareToInstagramStory({
+      //             shareUrl: url,
+      //             url,
+      //             type: 'image',
+      //             isLocal: true,
+      //             message,
+      //             instaAppId: credentials?.instagramAppId,
+      //           });
+      //           break;
+      //         case 'Text':
+      //           shareAsSMS({
+      //             url,
+      //             message,
+      //             type: 'image',
+      //             isLocal: true,
+      //             contacts: [],
+      //           });
+      //           break;
+      //         case 'Twitter':
+      //           setTimeout(() => {
+      //             shareToTwitter({
+      //               url,
+      //               type: 'image',
+      //               isLocal: true,
+      //               message,
+      //               shareUrl: url,
+      //             });
+      //           }, 1000);
+
+      //           break;
+      //         case 'Snapchat':
+      //           shareToSnapchat({
+      //             url,
+      //             type: 'image',
+      //             isLocal: true,
+      //             message,
+      //             shareUrl: url,
+      //           });
+      //           break;
+      //         case 'Others':
+      //           openNativeShareSheet({
+      //             shareUrl: url,
+      //             url,
+      //             type: 'image',
+      //             message,
+      //           });
+      //           break;
+      //       }
+      //       AnalyticsManager.logEvent({
+      //         eventType: EventEnum.InviteFriendsShareLinkBottomSheet,
+      //         eventName: 'Invite friends share link',
+      //         properties: {
+      //           platform: item.name,
+      //         },
+      //       });
+      //     }
+      //   },
+      //   async (error) => {
+      //     console.log(error);
+      //   }
+      // );
     },
     [credentials?.instagramAppId, data, message]
   );

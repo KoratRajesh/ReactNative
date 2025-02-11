@@ -5,11 +5,11 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Alert, Linking, Modal, View } from 'react-native';
-
 import * as Crypto from 'expo-crypto';
 
-import { uploadImageToS3, uploadInstagramImageToCloudinary } from '@api';
+import { AddPhotoRef, Props, SubmitProps } from './types';
+import { Alert, Linking, Modal, View } from 'react-native';
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BottomModal,
   BottomModalRef,
@@ -18,9 +18,13 @@ import {
   LoadingModal,
   StyledText,
 } from '@components';
-
-import { Image as PickerImage } from 'react-native-image-crop-picker';
-
+import {
+  ClearPhotoSheet,
+  InvalidPhotoModal,
+  PhotoMenuSheet,
+  UserMediaGrid,
+} from './components';
+import { InitData, UserMedia, UserProfile } from '@types';
 import {
   InstagramMediaItem,
   useFetchInitData,
@@ -30,34 +34,27 @@ import {
   useUserMediaMutation,
 } from '@hooks';
 import {
-  debounce,
-  getProfilePicFromGallery,
   Logger,
   QueryKeyGenerator,
+  debounce,
+  getProfilePicFromGallery,
 } from '@utils';
 
-import { InitData, UserMedia, UserProfile } from '@types';
-import { styles } from './styles';
-import { AddPhotoRef, Props, SubmitProps } from './types';
-import {
-  ClearPhotoSheet,
-  InvalidPhotoModal,
-  PhotoMenuSheet,
-  UserMediaGrid,
-} from './components';
-import SectionHeader from '../../SectionHeader';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { useCameraPermission } from 'react-native-vision-camera';
+import { uploadImageToS3, uploadInstagramImageToCloudinary } from '@api';
 
-import { useQueryClient } from '@providers';
 import { InstagramPhotosScreen } from '@navigation/flows/Onboarding/screens';
-import { useNavigation } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
 import { PhotoPicker } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/components';
-import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
+import { Image as PickerImage } from 'react-native-image-crop-picker';
 import { Positions } from '@components/shared/SortableList/config';
+import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
+import SectionHeader from '../../SectionHeader';
+import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
+import { styles } from './styles';
+import { useCameraPermission } from 'react-native-vision-camera';
+import { useNavigation } from '@react-navigation/native';
 import usePhotoQuery from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks/useSelectedGalleryPhotos/usePhotosQuery';
+import { useQueryClient } from '@providers';
 
 type NavProps = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
 
@@ -244,10 +241,16 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
 
   const updatePhotoFromPicker = useCallback(
     async (image: string) => {
+      let uuid = selectedPhoto?.uuid ?? '';
+      if (isVerificationFlow) {
+        const firstPhoto = getSelectedPhotosArray()[0];
+        // uuid = firstPhoto?.uuid ?? '';
+        uuid = firstPhoto.uuid ?? '';
+      }
       updatePhoto({
         local: image,
         status: 'loading',
-        uuid: selectedPhoto ? selectedPhoto.uuid : '',
+        uuid,
       });
       // Upload image to cloudinary.
       try {
@@ -276,7 +279,14 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         );
       }
     },
-    [addPhoto, isVerificationFlow, onSubmit, selectedPhoto, updatePhoto]
+    [
+      addPhoto,
+      getSelectedPhotosArray,
+      isVerificationFlow,
+      onSubmit,
+      selectedPhoto,
+      updatePhoto,
+    ]
   );
 
   const openCameraPicker = useCallback(
@@ -581,8 +591,14 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     });
     setSelectedPhoto(data);
     setOperation('UPDATE');
+    const photos = getSelectedPhotosArray();
     setTimeout(() => {
-      bottomSheetRef.current?.present();
+      const isFirstPhoto = photos[0].id === data.id;
+      if (!isFirstPhoto) {
+        menuSheetRef.current?.present();
+      } else {
+        bottomSheetRef.current?.present();
+      }
     }, 0);
   };
 

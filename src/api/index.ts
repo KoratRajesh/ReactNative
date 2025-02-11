@@ -22,4 +22,5 @@ export * from './misc';
 export * from './v1/communities';
 export * from './v1/customer-support';
 export * from './v1/rewards';
+export * from './v1/attribution';
 export * from './v5/matches';

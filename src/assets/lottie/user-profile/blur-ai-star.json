@@ -1,0 +1,200 @@
+{
+    "assets": [
+        {
+            "h": 416,
+            "id": "0",
+            "p": "data:image/webp;base64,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",
+            "u": "",
+            "w": 416,
+            "e": 1
+        },
+        {
+            "id": "6",
+            "layers": [
+                {
+                    "ind": 5,
+                    "ty": 2,
+                    "parent": 4,
+                    "ks": {},
+                    "ip": 0,
+                    "op": 145,
+                    "st": 0,
+                    "refId": "0"
+                },
+                {
+                    "ind": 4,
+                    "ty": 3,
+                    "ks": {
+                        "s": {
+                            "a": 0,
+                            "k": [
+                                79.81,
+                                79.81
+                            ]
+                        }
+                    },
+                    "ip": 0,
+                    "op": 145,
+                    "st": 0
+                }
+            ]
+        }
+    ],
+    "fr": 60,
+    "h": 280,
+    "ip": 0,
+    "layers": [
+        {
+            "ind": 8,
+            "ty": 0,
+            "parent": 3,
+            "ks": {},
+            "w": 332,
+            "h": 332,
+            "ip": 0,
+            "op": 145,
+            "st": 0,
+            "refId": "6"
+        },
+        {
+            "ind": 3,
+            "ty": 3,
+            "parent": 2,
+            "ks": {
+                "a": {
+                    "a": 0,
+                    "k": [
+                        166,
+                        166
+                    ]
+                },
+                "p": {
+                    "a": 0,
+                    "k": [
+                        140,
+                        140
+                    ]
+                },
+                "r": {
+                    "a": 1,
+                    "k": [
+                        {
+                            "t": 0,
+                            "s": [
+                                0
+                            ],
+                            "i": {
+                                "x": 1,
+                                "y": 1
+                            },
+                            "o": {
+                                "x": 0,
+                                "y": 0
+                            }
+                        },
+                        {
+                            "t": 144,
+                            "s": [
+                                270
+                            ],
+                            "h": 1
+                        }
+                    ]
+                },
+                "s": {
+                    "a": 1,
+                    "k": [
+                        {
+                            "t": 0,
+                            "s": [
+                                70,
+                                70
+                            ],
+                            "i": {
+                                "x": [
+                                    1,
+                                    1
+                                ],
+                                "y": [
+                                    1,
+                                    1
+                                ]
+                            },
+                            "o": {
+                                "x": [
+                                    0,
+                                    0
+                                ],
+                                "y": [
+                                    0,
+                                    0
+                                ]
+                            }
+                        },
+                        {
+                            "t": 72,
+                            "s": [
+                                100,
+                                100
+                            ],
+                            "i": {
+                                "x": [
+                                    1,
+                                    1
+                                ],
+                                "y": [
+                                    1,
+                                    1
+                                ]
+                            },
+                            "o": {
+                                "x": [
+                                    0,
+                                    0
+                                ],
+                                "y": [
+                                    0,
+                                    0
+                                ]
+                            }
+                        },
+                        {
+                            "t": 144,
+                            "s": [
+                                70,
+                                70
+                            ],
+                            "h": 1
+                        }
+                    ]
+                }
+            },
+            "ip": 0,
+            "op": 145,
+            "st": 0
+        },
+        {
+            "ind": 2,
+            "ty": 3,
+            "parent": 1,
+            "ks": {},
+            "ip": 0,
+            "op": 145,
+            "st": 0
+        },
+        {
+            "ind": 1,
+            "ty": 3,
+            "ks": {},
+            "ip": 0,
+            "op": 145,
+            "st": 0
+        }
+    ],
+    "meta": {
+        "g": "https://jitter.video"
+    },
+    "op": 144,
+    "v": "5.7.4",
+    "w": 280
+}
