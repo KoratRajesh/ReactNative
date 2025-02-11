@@ -367,7 +367,10 @@ const OfferScreen = ({ navigation, route }: Props) => {
       base_pkan_identifier: selectedBasePlan?.id ?? '',
     });
     startLoading();
-    if (route.params.groupType === 'SUBSCRIPTION') {
+    if (
+      route.params.groupType === 'SUBSCRIPTION' &&
+      validityType !== 'Lifetime'
+    ) {
       const iosOfferDetails =
         Platform.OS === 'ios' && offerSignatures
           ? offerSignatures[offerId]
