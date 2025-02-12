@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Modal, View, ViewStyle, AppState, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AnimatedLottieView from 'lottie-react-native';
-import { getProducts, IapIosSk2 } from 'react-native-iap';
+import { getProducts } from 'react-native-iap';
 
 import { colors, dimensions, gradients } from '@foundation';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
@@ -12,9 +12,9 @@ import styles from './styles';
 import { CrossIcon, ScreenFrame, TopNavIconButton } from '@components';
 import {
   useFetchOfferProducts,
-  useFetchProducts,
   useOfferLimitMutation,
   useSaveOfferInteractionMutation,
+  useFetchProducts,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
@@ -22,7 +22,7 @@ import {
   getPurchaseButtonLabel,
   getUniqueSkus,
 } from '../../utils';
-import { Baseplan, CardMetaItem, OfferVisibleOn } from '@types';
+import { Baseplan, CardMetaItem, OfferVisibleOn, SKU } from '@types';
 import { OfferCard } from './components';
 import {
   LoaderModal,
@@ -44,7 +44,7 @@ const purchasableGroupTypesMap = {
 const OfferScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const { data: offerProducts } = useFetchOfferProducts({});
-  const { data } = useFetchProducts();
+  const { data: products } = useFetchProducts({});
 
   const purchasedRef = useRef(false);
 
@@ -267,14 +267,25 @@ const OfferScreen = ({ navigation, route }: Props) => {
     };
   }, [navigation, onSaveInteraction, route.params, saveOfferInteraction]);
 
+  const selectedSku: SKU | undefined = useMemo(() => {
+    const findSku = (data?: Record<string, SKU[]>) =>
+      data?.[route.params.groupType]?.find(
+        (item) => item.skuId === selectedBasePlan?.skuId
+      );
+
+    return findSku(offerProducts?.data) ?? findSku(products?.data);
+  }, [
+    offerProducts,
+    products,
+    route.params.groupType,
+    selectedBasePlan?.skuId,
+  ]);
+
   const { initiatePurchase, initiateSubscription } = usePurchaseHandler(
     {
       baseplanId: selectedBasePlan?.id ?? '',
       skuId: selectedBasePlan?.skuId ?? '',
-      skuType:
-        route.params.groupType === 'SUBSCRIPTION'
-          ? 'SUBSCRIPTION'
-          : 'CONSUMABLE',
+      skuType: selectedSku?.type ?? 'CONSUMABLE',
     },
     'offer',
     onSuccess,
@@ -300,6 +311,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
   const handlePopularBasePlan = useCallback(
     (baseplan: Baseplan) => {
       if (baseplan.isPopular) {
+        // temporary for valentine's day
         setSelectedBasePlan(baseplan);
         setSelectedDiscount(baseplan.discountPercentage ?? 0);
         const { label } = getPurchaseButtonLabel(
@@ -320,23 +332,6 @@ const OfferScreen = ({ navigation, route }: Props) => {
       });
     }
   }, [baseplans, handlePopularBasePlan]);
-
-  const checkIfEligibleForIntroOffer = useCallback(
-    async (skuId: string) => {
-      if (Platform.OS !== 'ios') return true;
-      const sku = data?.data[route.params.groupType].find(
-        (sku) => sku.skuId === skuId
-      );
-      if (!sku || !sku.subscriptionGroupIdentifier) return true;
-      const isEligible = await IapIosSk2.isEligibleForIntroOffer(
-        sku.subscriptionGroupIdentifier
-      );
-      return isEligible;
-    },
-    [data, route.params.groupType]
-  );
-  console.log({ checkIfEligibleForIntroOffer });
-
   const onClickPlan: OnClickPlan = useCallback(
     (plan, label) => {
       const { validityCount, validityType } = getMetricsFromLabel(label);

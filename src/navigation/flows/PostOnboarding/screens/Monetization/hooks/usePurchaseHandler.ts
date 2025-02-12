@@ -242,8 +242,6 @@ const usePurchaseHandler = (
   const purchaseSubscriptionRef = useRef<EmitterSubscription | null>();
   const purchaseErrorSubscriptionRef = useRef<EmitterSubscription | null>();
   useEffect(() => {
-    console.log('reached use effect purchase handler');
-
     if (Platform.OS === 'android') {
       // flushFailedPurchasesCachedAsPendingAndroid()
       //   .catch((e) => {
@@ -356,9 +354,6 @@ const usePurchaseHandler = (
       }
     } catch (error) {
       console.log('error', error);
-      if (onError) {
-        onError(errorMessages[ErrorCode.E_UNKNOWN], false, 'INVALID_STOREKIT');
-      }
     }
   };
   return { initiatePurchase, initiateSubscription };

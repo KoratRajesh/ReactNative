@@ -48,7 +48,7 @@ const selectionText = {
 const PricingItem = ({
   skus, // all skus for the current group type
   setHeight,
-  setButtonLabel,
+  onSelectPlan,
   selectedState,
   isPremiumNudgeVisible,
   onPressNudge,
@@ -144,7 +144,7 @@ const PricingItem = ({
           plan={item}
           type={type}
           setButtonLabel={(plan, label) => {
-            setButtonLabel(
+            onSelectPlan(
               plan,
               label,
               skus.filter((item) => item.skuId === plan.skuId)[0]

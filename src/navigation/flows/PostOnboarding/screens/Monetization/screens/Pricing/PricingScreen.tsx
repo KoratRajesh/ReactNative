@@ -463,10 +463,10 @@ const PricingScreen = ({ navigation, route }: Props) => {
               isPremiumNudgeVisible={isPremiumNudgeVisible}
               selectedIndex={index}
               selectedState={selectedPlans}
-              setButtonLabel={onSelectPlan}
               setHeight={setHeight}
               skus={item}
               onPressNudge={onPressPremiumNudge}
+              onSelectPlan={onSelectPlan}
             />
           )}
           onProgressChange={(_, absoluteProgress: number) => {
@@ -598,7 +598,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
       <PaymentErrorModal
         ref={errorLottieRef}
         errorMessage={errorMessage as string}
-        isModalVisible={errorModalVisivle}
+        isModalVisible={errorModalVisivle ? purchaseTrackerRef.current : false}
         label="Retry"
         onShow={() => errorLottieRef.current?.play()}
         onClose={() => {
@@ -618,7 +618,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
       <Modal
         transparent
         animationType="fade"
-        visible={successModalVisivle}
+        visible={successModalVisivle ? purchaseTrackerRef.current : false}
         onShow={() => successLottieRef.current?.play()}
       >
         <PaymentSuccessModal

@@ -4,7 +4,7 @@ import { SelectedPlan } from '../../types';
 export type Props = {
   skus: SKU[];
   setHeight: (height: number) => void;
-  setButtonLabel: (plan: Baseplan, label: string, sku: SKU) => void;
+  onSelectPlan: (plan: Baseplan, label: string, sku: SKU) => void;
   isPremiumNudgeVisible: boolean;
   onPressNudge: () => void;
   selectedIndex: number;

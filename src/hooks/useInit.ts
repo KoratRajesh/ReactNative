@@ -311,7 +311,6 @@ const useInit = () => {
       });
     });
     appsFlyer.onInstallConversionData(async (data) => {
-      console.log(data, 'data');
       if (data.status === 'success' && !sentAttributionData.current) {
         appsFlyer.getAppsFlyerUID(async (e, uid) => {
           console.log(e);
