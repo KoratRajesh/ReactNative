@@ -2,6 +2,7 @@ import { BaseButton, StyledText } from '@components';
 import { gradients } from '@foundation';
 import {
   useAppAssets,
+  useFetchAvailableItems,
   useFetchInitData,
   useFetchOfferLimits,
   useUserDetailsQuery,
@@ -83,7 +84,7 @@ const LastMemeCard = ({ variant }: Props) => {
   const [type, setType] = useState<PurchasableGroupTypes | ''>('');
   const [invoiceTitle, setInvoiceTitle] = useState('');
   const { data: offerLimits } = useFetchOfferLimits();
-
+  const { checkForSubscriptionOfferEligibility } = useFetchAvailableItems();
   const onOfferPaymentSuccess = (
     type: PurchasableGroupTypes | '',
     label: string,
@@ -113,7 +114,11 @@ const LastMemeCard = ({ variant }: Props) => {
         queryKey: QueryKeyGenerator.SwipeableMemes(),
       });
     } else {
-      if ((offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0) {
+      const isEligible = checkForSubscriptionOfferEligibility();
+      if (
+        (offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0 &&
+        isEligible
+      ) {
         setTimeout(() => {
           navigation.navigate('PremiumDiscount', {
             groupType: 'TWO_X_MEMES',

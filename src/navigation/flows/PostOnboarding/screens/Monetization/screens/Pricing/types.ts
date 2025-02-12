@@ -23,4 +23,5 @@ export type SelectedPlan = {
   sku: SKU;
   isDisabled: boolean;
   price: number;
+  selectedOfferId?: string;
 };

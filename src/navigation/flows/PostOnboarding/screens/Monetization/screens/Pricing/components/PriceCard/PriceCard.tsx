@@ -4,7 +4,7 @@ import { useCallback, useMemo } from 'react';
 import { Props } from './types';
 import { Show, StyledText } from '@components';
 import { colors } from '@foundation';
-import { getPurchaseButtonLabel } from '../../utils';
+import { getPurchaseButtonLabel } from '../../../../utils';
 import styles from './styles';
 
 const PriceCard = ({
@@ -14,6 +14,7 @@ const PriceCard = ({
   setButtonLabel,
   type,
   groupType,
+  offerTextComponent,
 }: Props) => {
   const isConsumable = useMemo(() => {
     return type === 'CONSUMABLE';
@@ -147,6 +148,7 @@ const PriceCard = ({
           >
             {discountToRender}
           </StyledText>
+          {offerTextComponent}
         </View>
       </Show>
     </Pressable>

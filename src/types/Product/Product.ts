@@ -1,19 +1,23 @@
 import { CamelCasedPropertiesDeep } from 'type-fest';
-export type PurchasableGroupTypes =
+export type AiPurchasableGroupTypes =
   | 'CANDLE'
   | 'CHOCOLATE'
-  | 'COMPLIMENT'
   | 'CROWN'
   | 'NOTEBOOK'
-  | 'READ_RECEIPT'
-  | 'SUBSCRIPTION'
-  | 'SUPERLIKE'
   | 'TEA'
   | 'THUGLIFE_SPECS'
   | 'TISSUE_BOX'
-  | 'TWO_X_MEMES'
   | 'ROSE'
   | 'AI_MESSAGE';
+export type NormalPurchasableGroupTypes =
+  | 'COMPLIMENT'
+  | 'READ_RECEIPT'
+  | 'SUBSCRIPTION'
+  | 'SUPERLIKE'
+  | 'TWO_X_MEMES';
+export type PurchasableGroupTypes =
+  | NormalPurchasableGroupTypes
+  | AiPurchasableGroupTypes;
 export interface CardMetaItemRaw {
   item_desc_url: string;
   footer_text: string;
@@ -60,6 +64,7 @@ export enum VisibleOn {
 export enum OfferVisibleOn {
   MATCH_REC = 'MATCH_REC',
   MEME_SWIPE = 'MEME_SWIPE',
+  PURCHASE_SCREEN = 'PURCHASE_SCREEN',
 }
 export interface SKURaw {
   sku_id: string;
@@ -68,6 +73,7 @@ export interface SKURaw {
   group_type: PurchasableGroupTypes;
   visible_on: VisibleOn[];
   baseplans: BaseplanRaw[];
+  subscription_group_identifier?: string; // subscription only
   card_meta?: {
     text: string;
     icon_url: string;

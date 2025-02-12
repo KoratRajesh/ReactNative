@@ -26,6 +26,9 @@ const styles = StyleSheet.create({
     padding: 16,
     width: '100%',
   },
+  offerText: {
+    textAlign: 'center',
+  },
   plansWrapper: {
     flexDirection: 'row',
     gap: 16,
