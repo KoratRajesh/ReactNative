@@ -821,7 +821,10 @@ const PostOnboardingFlow = () => {
 
   const { mutate: notificationMutate } = useNotificationReadMutation();
 
-  const { refetch: refetchAvailableItems } = useFetchAvailableItems();
+  const {
+    refetch: refetchAvailableItems,
+    checkForSubscriptionOfferEligibility,
+  } = useFetchAvailableItems();
 
   const { refetch: refetchAvailableCommunities, data: availableCommunities } =
     useAvailableCommunitiesQuery({});
@@ -2081,16 +2084,19 @@ const PostOnboardingFlow = () => {
                   group_type: groupType,
                 },
               });
-              navigation.navigate('Monetization', {
-                screen: 'Offer',
-                params: {
-                  groupType: groupType,
-                  flow:
-                    groupType === 'SUBSCRIPTION'
-                      ? 'PREMIUM_NUDGE'
-                      : 'INTERVENTION',
-                },
-              });
+              const isEligible = checkForSubscriptionOfferEligibility();
+              if (isEligible) {
+                navigation.navigate('Monetization', {
+                  screen: 'Offer',
+                  params: {
+                    groupType: groupType,
+                    flow:
+                      groupType === 'SUBSCRIPTION'
+                        ? 'PREMIUM_NUDGE'
+                        : 'INTERVENTION',
+                  },
+                });
+              }
               docChange.doc.ref.update({
                 is_consumed: true,
                 consumed_at: Date.now(),

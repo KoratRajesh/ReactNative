@@ -1,14 +1,12 @@
 import { Baseplan, SKU } from '@types';
+import { SelectedPlan } from '../../types';
 
 export type Props = {
-  sku: SKU[];
+  skus: SKU[];
   setHeight: (height: number) => void;
-  setButtonLabel: (plan: Baseplan, label: string, sku: SKU) => void;
+  onSelectPlan: (plan: Baseplan, label: string, sku: SKU) => void;
   isPremiumNudgeVisible: boolean;
   onPressNudge: () => void;
-  selectedState: {
-    id: string;
-    label: string;
-    sku: SKU;
-  }[];
+  selectedIndex: number;
+  selectedState: SelectedPlan[];
 };

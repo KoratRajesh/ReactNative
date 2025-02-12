@@ -12,6 +12,9 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useMemo } from 'react';
 import { colors } from '@foundation';
 
+const OFFER_END_DATE = '2025-02-14';
+const OFFER_END_DISPLAY_DATE = '14/02/25';
+
 const OfferCard = ({
   baseplans,
   buttonLabel,
@@ -25,9 +28,9 @@ const OfferCard = ({
   selectedDiscount,
 }: Props) => {
   const type = groupType === 'SUBSCRIPTION' ? 'SUBSCRIPTION' : 'CONSUMABLE';
-  const isTodayBefore17Nov = useMemo(() => {
+  const isTodayBefore14Feb = useMemo(() => {
     const today = new Date();
-    const targetDate = new Date('2024-11-17');
+    const targetDate = new Date(OFFER_END_DATE);
     return today <= targetDate;
   }, []);
 
@@ -37,7 +40,7 @@ const OfferCard = ({
     return (
       <View key={item.id}>
         <PriceCard
-          flow="pricing"
+          flow="offer"
           groupType={groupType}
           isSelected={isItemSelected}
           plan={item}
@@ -53,13 +56,20 @@ const OfferCard = ({
     );
   });
 
+  const headerTitle = useMemo(() => {
+    if (groupType === 'SUBSCRIPTION' && isTodayBefore14Feb) {
+      return `VALENTINE'S DAY SPECIAL`;
+    }
+    return `ONLY FOR YOU ❤️`;
+  }, [groupType, isTodayBefore14Feb]);
+
   return (
     <ScrollView contentContainerStyle={{ paddingTop: 12 }}>
       <View style={styles.wrapper}>
         <StyledText style={styles.text} variant="b-ultra">
-          {isTodayBefore17Nov ? 'SINGLES DAY SPECIAL 🩵' : 'ONLY FOR YOU ❤️'}
+          {headerTitle}
         </StyledText>
-        <Show when={isTodayBefore17Nov}>
+        <Show when={isTodayBefore14Feb ? groupType === 'SUBSCRIPTION' : false}>
           <LinearGradient
             end={{ x: 1, y: 0 }}
             start={{ x: 0, y: 0 }}
@@ -72,7 +82,7 @@ const OfferCard = ({
             ]}
           >
             <StyledText style={styles.popularText} variant="b2-m">
-              ⏳ Offer ends 17/11/24
+              ⏳ Offer ends {OFFER_END_DISPLAY_DATE}
             </StyledText>
           </LinearGradient>
         </Show>

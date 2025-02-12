@@ -1,6 +1,6 @@
 import { Baseplan, OfferVisibleOn } from '@types';
 
-const transformOfferbaseplan = (
+const transformOfferbaseplans = (
   plan: Baseplan,
   visibleOn: OfferVisibleOn
 ): Baseplan[] => {
@@ -22,4 +22,4 @@ const transformOfferbaseplan = (
   return baseplans;
 };
 
-export default transformOfferbaseplan;
+export default transformOfferbaseplans;

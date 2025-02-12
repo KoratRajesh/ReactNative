@@ -47,24 +47,29 @@ const verifyPurchasePlaystore = async ({
   payload,
   abortSignal,
 }: VerifyPurchasePlayStorePayload) => {
-  const data = await fetcher<VerifyPurchaseResponse>(
-    `${PATH_PREFIX}/playstore/verify-purchase`,
-    {
-      method: 'POST',
-      body: JSON.stringify(payload),
-      headers: getHeaders({ authToken }),
-      signal: abortSignal,
-    },
-    API_ORIGIN
-  );
-  return {
-    success: data.success,
-    status: data.data.status,
-    text: data.data.text,
-    purchasedItemsDetails: transformAvailableItemsData(
-      data.data.purchased_item_details
-    ),
-  };
+  // return promise that rejects with error
+  try {
+    const data = await fetcher<VerifyPurchaseResponse>(
+      `${PATH_PREFIX}/playstore/verify-purchase`,
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+        headers: getHeaders({ authToken }),
+        signal: abortSignal,
+      },
+      API_ORIGIN
+    );
+    return {
+      success: data.success,
+      status: data.data.status,
+      text: data.data.text,
+      purchasedItemsDetails: transformAvailableItemsData(
+        data.data.purchased_item_details
+      ),
+    };
+  } catch (error) {
+    throw new Error('RACE_CONDITION');
+  }
 };
 
 const finishTransaction = async ({
