@@ -107,12 +107,8 @@ const PricingItem = ({
     paddingBottom: 40,
   };
 
-  const offerTextNode = (isItemSelected: boolean, plan: Baseplan) => {
-    if (
-      !isValentineCampaignActive ||
-      plan.validityType === 'LIFETIME' ||
-      type === 'CONSUMABLE'
-    ) {
+  const offerTextNode = (isItemSelected: boolean) => {
+    if (!isValentineCampaignActive || type === 'CONSUMABLE') {
       return null;
     }
 
@@ -140,7 +136,7 @@ const PricingItem = ({
           flow="pricing"
           groupType={groupType}
           isSelected={isItemSelected}
-          offerTextComponent={offerTextNode(isItemSelected, item)}
+          offerTextComponent={offerTextNode(isItemSelected)}
           plan={item}
           type={type}
           setButtonLabel={(plan, label) => {
