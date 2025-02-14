@@ -2,6 +2,14 @@ import { CamelCasedPropertiesDeep } from 'type-fest';
 import { MsUploadSources } from '../Profile';
 import { NormalPurchasableGroupTypes } from '../Product';
 interface Init_Raw {
+  swiggy_valentines_campaign_details: {
+    is_offer_active: boolean;
+    max_limit_per_day: number;
+    max_limit_per_user: number;
+    min_message_count: number;
+    coupon_code: string;
+    link_url: string;
+  };
   is_rekog_face_liveness_enabled: boolean;
   is_valentine_campaign_active: boolean;
   show_positive_reaction_nudge: boolean;
@@ -274,6 +282,9 @@ interface UserAppConfig {
   chatAssistantFTUEShown: boolean;
   communityGuidelinesAccepted: boolean;
   showPromptsTooltip: number;
+  swiggyCampaignShownDate: string;
+  swiggyCouponChatIds: string[];
+  swiggyFirstCouponApiCall: boolean;
 }
 
 interface Chat {

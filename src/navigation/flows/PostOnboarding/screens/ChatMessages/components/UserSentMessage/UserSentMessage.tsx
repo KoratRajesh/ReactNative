@@ -3,6 +3,7 @@ import { LinkIcon, Show, StyledText } from '@components';
 import type { NavigationProp, Props } from './types';
 import { colors, dimensions } from '@foundation';
 import { forwardRef, useState } from 'react';
+import { useCommunityMessageReactionQuery, useFetchInitData } from '@hooks';
 
 import Bubble from '../Bubble';
 import BubbleContent from '../BubbleContent';
@@ -11,7 +12,6 @@ import CommunityBubble from '../../screens/CommunityChat/components/CommunityBub
 import FastImage from 'react-native-fast-image';
 import { QueryKeyGenerator } from '@utils';
 import styles from './styles';
-import { useCommunityMessageReactionQuery } from '@hooks';
 import { useNavigation } from '@react-navigation/native';
 import { useQueryClient } from '@providers';
 
@@ -37,7 +37,7 @@ const UserSentMessage = forwardRef<View, Props>(
 
     const isSentBySelf = message.senderId === selfUserId;
     const givenDate = new Date(message.createdAt);
-
+    const { data } = useFetchInitData();
     let hour: string | number = givenDate.getHours();
     hour = hour < 10 ? `0${hour}` : hour == 12 ? 12 : hour % 12;
 
@@ -148,7 +148,14 @@ const UserSentMessage = forwardRef<View, Props>(
                         onClickAppAction('verifyProfile');
                         break;
                       default:
-                        Linking.openURL(message.meta.linkUrl);
+                        if (linkUrl.includes('swiggy')) {
+                          Linking.openURL(
+                            data?.swiggyValentinesCampaignDetails.linkUrl ??
+                              message.meta.linkUrl
+                          );
+                        } else {
+                          Linking.openURL(message.meta.linkUrl);
+                        }
                       // navigation.navigate('WebView', {
                       //   url: message.meta.linkUrl,
                       //   successUrl: message.meta.successUrl,

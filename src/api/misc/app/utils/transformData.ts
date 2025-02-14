@@ -3,6 +3,18 @@ import { InitData, InitDataPublic, InitDataPublicRaw, Init_Raw } from '@types';
 const transformInitData = (rawData: Init_Raw) => {
   const { delete_profile, ugc_terms_and_conditions } = rawData;
   const transformedData: InitData = {
+    swiggyValentinesCampaignDetails: {
+      isOfferActive:
+        rawData.swiggy_valentines_campaign_details.is_offer_active ?? false,
+      maxLimitPerDay:
+        rawData.swiggy_valentines_campaign_details.max_limit_per_day ?? 0,
+      maxLimitPerUser:
+        rawData.swiggy_valentines_campaign_details.max_limit_per_user ?? 0,
+      minMessageCount:
+        rawData.swiggy_valentines_campaign_details.min_message_count ?? 0,
+      couponCode: rawData.swiggy_valentines_campaign_details.coupon_code,
+      linkUrl: rawData.swiggy_valentines_campaign_details.link_url,
+    },
     onboardingProfilePhotoGuide: {
       male: rawData.onboarding_profile_photo_guide.Male,
       female: rawData.onboarding_profile_photo_guide.Female,
@@ -244,6 +256,11 @@ const transformInitData = (rawData: Init_Raw) => {
     isLaunched: rawData.is_launched,
     isEarlyUserFlowEnabled: rawData.is_early_user_flow_enabled,
     userAppConfig: {
+      swiggyCampaignShownDate:
+        rawData.user_app_config.swiggyCampaignShownDate ?? '',
+      swiggyCouponChatIds: rawData.user_app_config.swiggyCouponChatIds ?? [],
+      swiggyFirstCouponApiCall:
+        rawData.user_app_config.swiggyFirstCouponApiCall ?? false,
       hasRearrangedPhotos: rawData.user_app_config.hasRearrangedPhotos ?? false,
       communityMessageSent: rawData.user_app_config.communityMessageSent,
       chatAssistantFTUEShown:
