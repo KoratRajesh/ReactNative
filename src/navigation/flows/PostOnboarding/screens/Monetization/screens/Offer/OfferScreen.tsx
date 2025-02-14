@@ -109,6 +109,8 @@ const OfferScreen = ({ navigation, route }: Props) => {
 
   const [selectedDiscount, setSelectedDiscount] = useState(15);
   const [selectedBasePlan, setSelectedBasePlan] = useState<Baseplan>();
+  const [hasInitiatedPurchase, setHasInitiatedPurchase] = useState(false);
+
   const [buttonLabel, setButtonLabel] = useState('');
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -353,6 +355,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
     const { validityCount, validityType } = getMetricsFromLabel(buttonLabel);
     setSuccessPurchaseLabel(`You bought ${buttonLabel.slice(4)}`);
     const offerId = selectedBasePlan?.selectedOfferId ?? '';
+    setHasInitiatedPurchase(true);
 
     logPurchaseScreenEvents('Buy Button', {
       groupType: route.params.groupType,
@@ -446,7 +449,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
       <PaymentErrorModal
         ref={errorLottieRef}
         errorMessage={errorData.message}
-        isModalVisible={errorData.isModalVisible}
+        isModalVisible={errorData.isModalVisible ? hasInitiatedPurchase : false}
         label="Retry"
         onShow={() => errorLottieRef.current?.play()}
         onClose={() => {
@@ -467,7 +470,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
       <Modal
         transparent
         animationType="fade"
-        visible={successModalVisivle}
+        visible={successModalVisivle ? hasInitiatedPurchase : false}
         onShow={() => successLottieRef.current?.play()}
       >
         <PaymentSuccessModal

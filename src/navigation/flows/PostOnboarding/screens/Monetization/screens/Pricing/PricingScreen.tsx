@@ -32,6 +32,7 @@ import {
 import {
   useFetchAvailableItems,
   useFetchInitData,
+  useFetchOfferProducts,
   useFetchProducts,
   useUserDetailsQuery,
 } from '@hooks';
@@ -100,6 +101,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const isDataTransformed = useRef(false);
 
   const { data } = useFetchProducts({});
+  const { data: offerProducts } = useFetchOfferProducts({});
   const { data: hasPremium } = useFetchAvailableItems({
     select: (data) => data.hasPremium,
   });
@@ -109,6 +111,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   const [pendingModalVisivle, setPendingModalVisivle] = useState(false);
   const [errorModalVisivle, setErrorModalVisivle] = useState(false);
+  const [hasInitiatedPurchase, setHasInitiatedPurchase] = useState(false);
   const [successModalVisivle, setSuccessModalVisivle] = useState(false);
   const openSuccessModal = useCallback(() => setSuccessModalVisivle(true), []);
   const closeSuccessModal = useCallback(
@@ -285,14 +288,32 @@ const PricingScreen = ({ navigation, route }: Props) => {
     if (!data) return [];
     const listToReturn: SKU[][] = [];
 
-    listToReturn.push(sortPlansByPopularity(data.data['SUBSCRIPTION']));
+    const subscriptions = data.data['SUBSCRIPTION'];
+
+    const offerLifetime = offerProducts?.data['SUBSCRIPTION'].find(
+      (item) => item.type === 'CONSUMABLE'
+    );
+    const normalLifeTimeIndex = subscriptions.findIndex(
+      (item) => item.type === 'CONSUMABLE'
+    );
+
+    if (
+      initData?.isValentineCampaignActive &&
+      offerLifetime &&
+      normalLifeTimeIndex !== -1
+    ) {
+      subscriptions[normalLifeTimeIndex] = offerLifetime;
+    }
+
+    listToReturn.push(sortPlansByPopularity(subscriptions));
+
     listToReturn.push(sortPlansByPopularity(data.data['SUPERLIKE']));
     listToReturn.push(sortPlansByPopularity(data.data['COMPLIMENT']));
     listToReturn.push(sortPlansByPopularity(data.data['TWO_X_MEMES']));
     listToReturn.push(sortPlansByPopularity(data.data['READ_RECEIPT']));
 
     return listToReturn;
-  }, [data]);
+  }, [data, initData?.isValentineCampaignActive, offerProducts?.data]);
 
   const initialIndex = useMemo(() => {
     return orderedList.length > 0
@@ -375,7 +396,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   const onPressPurchase = useCallback(async () => {
     const { sku, id } = selectedPlans[index];
-    purchaseTrackerRef.current = true;
+    setHasInitiatedPurchase(true);
     // setIsPlanChanged(true);
     const { validityCount, validityType } = getMetricsFromLabel(
       selectedPlans[index].label
@@ -598,7 +619,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
       <PaymentErrorModal
         ref={errorLottieRef}
         errorMessage={errorMessage as string}
-        isModalVisible={errorModalVisivle ? purchaseTrackerRef.current : false}
+        isModalVisible={errorModalVisivle ? hasInitiatedPurchase : false}
         label="Retry"
         onShow={() => errorLottieRef.current?.play()}
         onClose={() => {
@@ -616,9 +637,10 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
       {/* success modal */}
       <Modal
+        statusBarTranslucent
         transparent
         animationType="fade"
-        visible={successModalVisivle ? purchaseTrackerRef.current : false}
+        visible={successModalVisivle ? hasInitiatedPurchase : false}
         onShow={() => successLottieRef.current?.play()}
       >
         <PaymentSuccessModal
