@@ -73,6 +73,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { BlockUserMeta } from '@api/v1/users/block/types';
 import { BottomMenuSheetContent } from './components';
+import CouponDetails from '../../components/Swiggy/CouponDetails';
 import FastImage from 'react-native-fast-image';
 import { FlatList } from 'react-native-gesture-handler';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
@@ -85,7 +86,6 @@ import firestore from '@react-native-firebase/firestore';
 import styles from './styles';
 import { useBothUserDetails } from './hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import CouponDetails from '../../components/Swiggy/CouponDetails';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
 
@@ -102,7 +102,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const { mutate: lastReadMutate } = useUpdateLastReadTimeMutation();
 
   const chatRoomId = route.params.chatRoomId;
-
+  const { data } = useChatRoomDetailsQuery({ roomId: chatRoomId });
   const lastMessage = route.params.lastMessage;
   const [paymentLabel, setPaymentLabel] = useState('');
   const [showPaymentModal, setShowPaymentModal] = useState(false);
@@ -211,7 +211,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       ],
     });
   }, [chatRoomId, initData, userAppConfig?.swiggyCouponChatIds]);
-
+  const isDeleted =
+    (data?.invisibleToUserIds?.length ?? 0) > 0 || data?.isClosed;
   const setSwiggyDate = useCallback(async () => {
     initData({
       swiggyCampaignShownDate: today,
@@ -224,8 +225,13 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       (userAppConfig?.swiggyCouponChatIds.length ?? 0) < maxLimitPerUser &&
       !userAppConfig?.swiggyCouponChatIds.includes(chatRoomId) &&
       userAppConfig?.swiggyCampaignShownDate !== today &&
-      messageCount >= minMessageCount
+      messageCount >= minMessageCount &&
+      !isDeleted
     ) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.SwiggyCoupon,
+        eventName: 'Coupon shown',
+      });
       tapToRevealSheetRef.current?.present();
       callAPI();
       setSwiggyChatId();
@@ -243,6 +249,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     callAPI,
     setSwiggyChatId,
     setSwiggyDate,
+    isDeleted,
   ]);
 
   const onHowToRedeemPress = () => {
@@ -276,8 +283,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const { mutate: weMetMutate } = useWeMetMutation();
   const { mutate: hideReadReceiptContainerMutate } =
     useHideReadReceiptContainerMutation();
-
-  const { data } = useChatRoomDetailsQuery({ roomId: chatRoomId });
 
   const [isDateSafetyModalVisible, setIsDateSafetyModalVisible] =
     useState(false);
@@ -385,9 +390,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     : type === 'MATCH' || type === 'OUTREACH'
     ? 'matchesAndOutreach'
     : 'friends';
-
-  const isDeleted =
-    (data?.invisibleToUserIds?.length ?? 0) > 0 || data?.isClosed;
 
   const roomType = data?.lastMessageDetails != null ? 'nonEmpty' : 'empty';
 
@@ -1400,8 +1402,18 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         <TapToRevealSheet
           onDismiss={() => {}}
           onHowToRedeemPress={onHowToRedeemPress}
-          onPressCopyCouponCode={() => {}}
-          onPressRedeemCoupon={() => {}}
+          onPressCopyCouponCode={() => {
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.SwiggyCoupon,
+              eventName: 'Copy coupon code',
+            });
+          }}
+          onPressRedeemCoupon={() => {
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.SwiggyCoupon,
+              eventName: 'Redeem coupon',
+            });
+          }}
         />
       </BottomSheet>
     </BottomSheetProvider>

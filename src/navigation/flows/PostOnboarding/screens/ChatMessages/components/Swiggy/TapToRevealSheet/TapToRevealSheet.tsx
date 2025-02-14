@@ -1,19 +1,21 @@
-import { StyledText } from '@components';
-import { colors, dimensions } from '@foundation';
-import { Pressable, View, Linking } from 'react-native';
-import { TapToRevealSheetProps } from '../types';
-import FastImage from 'react-native-fast-image';
-import AnimatedLottieView from 'lottie-react-native';
-import { useRef, useState } from 'react';
 import * as Haptics from 'expo-haptics';
+
 import { BaseButton, CopyIcon, LinkIcon, TextButton } from '@components';
+import { Linking, Pressable, View } from 'react-native';
+import { colors, dimensions } from '@foundation';
+import { useRef, useState } from 'react';
+
 import { AnalyticsManager } from '@managers';
+import AnimatedLottieView from 'lottie-react-native';
 import Clipboard from '@react-native-clipboard/clipboard';
 import { EventEnum } from '@managers';
+import FastImage from 'react-native-fast-image';
+import { StyledText } from '@components';
+import { TapToRevealSheetProps } from '../types';
 import Toast from 'react-native-toast-message';
 import { convertBase100ToHex } from '@utils';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFetchInitData } from '@hooks';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const SWIGGY_COUPON_COLOR = '#FF5200';
 
@@ -27,6 +29,10 @@ const TapToRevealSheet = ({
   const onTapCard = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     setIshowCoupon(true);
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.SwiggyCoupon,
+      eventName: 'Tap to reveal',
+    });
   };
 
   return (
@@ -138,7 +144,7 @@ const SwiggyCouponModal = ({
   });
   const couponCode = initData?.couponCode ?? 'SCHMOOZE300';
   const linkUrl =
-    initData?.linkUrl ?? 'https://swiggy.onelink.me/888564224/w9ez75sa';
+    initData?.linkUrl ?? 'https://swiggy.onelink.me/888564224/lwkdch7m';
 
   return (
     <View>
