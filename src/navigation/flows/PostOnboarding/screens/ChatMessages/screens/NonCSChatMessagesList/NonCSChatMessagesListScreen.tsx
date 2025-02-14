@@ -35,7 +35,11 @@ import {
   TopNavIconButton,
 } from '@components';
 import { Message as ChatMessage, ChatRoomUser } from '@types';
-import { KeyboardAdjustableFrame, MessagesPageHeader } from '../../components';
+import {
+  KeyboardAdjustableFrame,
+  MessagesPageHeader,
+  TapToRevealSheet,
+} from '../../components';
 import {
   MetFeedbackSheet,
   NotMetSheet,
@@ -61,6 +65,7 @@ import {
   useHideReadReceiptContainerMutation,
   useIgnoreCatfishMutation,
   useInitDataMutation,
+  useSendSwiggyValentineRewardsMessage,
   useUpdateLastReadTimeMutation,
   useWeMetMutation,
 } from '@hooks';
@@ -80,6 +85,7 @@ import firestore from '@react-native-firebase/firestore';
 import styles from './styles';
 import { useBothUserDetails } from './hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import CouponDetails from '../../components/Swiggy/CouponDetails';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
 
@@ -137,9 +143,125 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
 
   const { mutate: archiveMutate } = useArchiveChatRoomMutation();
 
-  // const { data: userAppConfig } = useFetchInitData({
-  //   select: (data) => data.userAppConfig,
-  // });
+  const { mutate: initData } = useInitDataMutation();
+  const { mutateAsync } = useSendSwiggyValentineRewardsMessage({});
+  const { data: userAppConfig } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
+  const { data: swiggyCampaign } = useFetchInitData({
+    select: (data) => data.swiggyValentinesCampaignDetails,
+  });
+  const couponDetailsRef = useRef<BottomSheetRef>(null);
+  const tapToRevealSheetRef = useRef<BottomSheetRef>(null);
+  const isOfferActive = swiggyCampaign?.isOfferActive ?? false;
+  const [messageCount, setMessageCount] = useState(0);
+  const minMessageCount = swiggyCampaign?.minMessageCount ?? 55;
+  const maxLimitPerUser = swiggyCampaign?.maxLimitPerUser ?? 0;
+  // const maxLimitPerDay = swiggyCampaign?.maxLimitPerDay ?? 0;
+  const today = useMemo(() => new Date().toISOString().split('T')[0], []); // Memoized Today's date in YYYY-MM-DD format
+
+  // const getMessageCount = async () => {
+  //   try {
+  //     const messagesCollection = await firestore()
+  //       .collection('chatrooms_v2')
+  //       .doc(chatRoomId)
+  //       .collection('chats')
+  //       .where('sender', '!=', 0)
+  //       .count();
+  //     const count = (await messagesCollection.get()).data().count;
+  //     console.log(
+  //       'Total messages:',
+  //       (await messagesCollection.get()).data().count
+  //     );
+  //     return count;
+  //   } catch (error) {
+  //     console.error('Error fetching message count:', error);
+  //     return 0;
+  //   }
+  // };
+
+  useEffect(() => {
+    if (isOfferActive) {
+      // Firestore real-time listener
+      const unsubscribe = firestore()
+        .collection('chatrooms_v2')
+        .doc(chatRoomId)
+        .collection('chats')
+        .where('sender', '!=', 0)
+        .onSnapshot((snapshot) => {
+          setMessageCount(snapshot.size);
+        });
+      return () => unsubscribe();
+    }
+  }, [chatRoomId, isOfferActive]);
+
+  const callAPI = useCallback(async () => {
+    console.log(userAppConfig?.swiggyFirstCouponApiCall);
+    if (!userAppConfig?.swiggyFirstCouponApiCall) {
+      await mutateAsync({});
+      initData({ swiggyFirstCouponApiCall: true });
+    }
+  }, [initData, mutateAsync, userAppConfig?.swiggyFirstCouponApiCall]);
+
+  const setSwiggyChatId = useCallback(async () => {
+    initData({
+      swiggyCouponChatIds: [
+        ...(userAppConfig?.swiggyCouponChatIds ?? []),
+        chatRoomId,
+      ],
+    });
+  }, [chatRoomId, initData, userAppConfig?.swiggyCouponChatIds]);
+
+  const setSwiggyDate = useCallback(async () => {
+    initData({
+      swiggyCampaignShownDate: today,
+    });
+  }, [initData, today]);
+
+  useEffect(() => {
+    if (
+      isOfferActive &&
+      (userAppConfig?.swiggyCouponChatIds.length ?? 0) < maxLimitPerUser &&
+      !userAppConfig?.swiggyCouponChatIds.includes(chatRoomId) &&
+      userAppConfig?.swiggyCampaignShownDate !== today &&
+      messageCount >= minMessageCount
+    ) {
+      tapToRevealSheetRef.current?.present();
+      callAPI();
+      setSwiggyChatId();
+      setSwiggyDate();
+    }
+  }, [
+    isOfferActive,
+    chatRoomId,
+    maxLimitPerUser,
+    messageCount,
+    minMessageCount,
+    today,
+    userAppConfig?.swiggyCampaignShownDate,
+    userAppConfig?.swiggyCouponChatIds,
+    callAPI,
+    setSwiggyChatId,
+    setSwiggyDate,
+  ]);
+
+  const onHowToRedeemPress = () => {
+    tapToRevealSheetRef.current?.dismiss();
+    setTimeout(() => {
+      couponDetailsRef.current?.present();
+    }, 400);
+  };
+
+  const onDismissTapToRevealSheet = () => {
+    Toast.show({
+      type: 'customToast',
+      autoHide: false,
+      props: {
+        imageSource: require('@images/interventions/coupon-icon.webp'),
+      },
+      text1: 'Your Swiggy coupon is saved in the chats section.',
+    });
+  };
 
   const [sessionId, setSessionId] = useState(Crypto.randomUUID());
 
@@ -154,10 +276,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const { mutate: weMetMutate } = useWeMetMutation();
   const { mutate: hideReadReceiptContainerMutate } =
     useHideReadReceiptContainerMutation();
-
-  const { data: userAppConfig } = useFetchInitData({
-    select: (data) => data.userAppConfig,
-  });
 
   const { data } = useChatRoomDetailsQuery({ roomId: chatRoomId });
 
@@ -1271,6 +1389,21 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
           });
         }}
       />
+      <BottomSheet ref={couponDetailsRef} snapPoints={['90%']}>
+        <CouponDetails />
+      </BottomSheet>
+      <BottomSheet
+        ref={tapToRevealSheetRef}
+        name="tapToReveal"
+        onDismiss={onDismissTapToRevealSheet}
+      >
+        <TapToRevealSheet
+          onDismiss={() => {}}
+          onHowToRedeemPress={onHowToRedeemPress}
+          onPressCopyCouponCode={() => {}}
+          onPressRedeemCoupon={() => {}}
+        />
+      </BottomSheet>
     </BottomSheetProvider>
   );
 };

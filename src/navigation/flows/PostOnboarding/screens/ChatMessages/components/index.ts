@@ -18,3 +18,4 @@ export * from './KeyboardAdjustableFrame';
 export * from './MessagesPageHeader';
 export * from './TimeTag';
 export * from './UserSentMessage';
+export * from './Swiggy';
