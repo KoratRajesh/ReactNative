@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, dimensions } from '@foundation';
+
+import { AgeInput, Calendar } from './components';
+import type { AgeRefProps, Props } from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   ArrowIcon,
   BirthdayIcon,
@@ -12,23 +12,24 @@ import {
   ScreenFrame,
   StyledText,
 } from '@components';
-import { AgeInput, Calendar } from './components';
 import { ConfirmationModal, ProfileProgressBar } from '../../components';
-
-import { styles } from './styles';
-
-import type { AgeData } from './components';
-import type { AgeRefProps, Props } from './types';
-import { useProfileProgress } from '../../hooks';
-import { getAge } from '@utils';
-import { formatNumber } from './utils';
+import { KeyboardAvoidingView, Platform, View } from 'react-native';
+import { colors, dimensions } from '@foundation';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   useFetchInitData,
   useOnboardingStepsCompletion,
   useUserDetailsMutation,
   useUserDetailsQuery,
 } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
+
+import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
+import type { AgeData } from './components';
+import { formatNumber } from './utils';
+import { getAge } from '@utils';
+import { styles } from './styles';
+import { useProfileProgress } from '../../hooks';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const AgeFormScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -143,6 +144,10 @@ const AgeFormScreen = ({ navigation }: Props) => {
           isUnderageFlowActive,
           parent: 'age',
         });
+
+        AnalyticsManager.sendAppEventToAdjust(
+          AdjustEventTokenEnum.UnderageUser
+        );
       } else {
         navigation.navigate('NotificationPermission');
       }

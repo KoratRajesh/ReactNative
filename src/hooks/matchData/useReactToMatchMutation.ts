@@ -17,14 +17,15 @@ import {
 import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 import { fetchAvailableItems, reactToMatch } from '@api';
 
+import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import { AnalyticsManager } from '@managers';
 import { ReactToMatchData } from '@api/v1/matches/types';
 import { ReactedMatchesCacheQueryData } from './useReactedMatchesCache';
-import { useQueryClient } from '@providers';
-import { SchmoozedYouMatchesV2QueryData } from './useSchmoozedYouMatchesV2';
 import { SchmoozedYouCacheData } from './useSchmoozedYouCache';
-import { useCallback } from 'react';
+import { SchmoozedYouMatchesV2QueryData } from './useSchmoozedYouMatchesV2';
 import Toast from 'react-native-toast-message';
+import { useCallback } from 'react';
+import { useQueryClient } from '@providers';
 
 type ReactToMatchApi = typeof reactToMatch;
 type ApiParams = Parameters<ReactToMatchApi>[0];
@@ -260,6 +261,14 @@ const useReactToMatchMutation = ({
 
       if (!!config && !config.userAppConfig.adEvents['First Match Reaction']) {
         AnalyticsManager.registerAdsEvent('first_match_reaction');
+        AnalyticsManager.sendAppEventToAdjust(
+          AdjustEventTokenEnum.FirstMatchReaction
+        );
+        if (payload.payload.status !== 'snooze') {
+          AnalyticsManager.sendAppEventToAdjust(
+            AdjustEventTokenEnum.FirstMatchSchmoozed
+          );
+        }
         AnalyticsManager.registerAppsflyerEventForAttribution(
           'First Match Reaction'
         );

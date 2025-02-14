@@ -29,6 +29,7 @@ import {
 
 import { type InterventionQueryData } from './useInterventionData';
 import { Adjust } from 'react-native-adjust';
+import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 
 const APPSFLYER_KEYS: Record<string, string> =
   Constants.expoConfig?.extra?.appsflyerKeys;
@@ -127,6 +128,9 @@ const useInit = () => {
       eventType: EventEnum.AppOpen,
       eventName: !isNewUser ? 'Old User' : 'New User',
     });
+    AnalyticsManager.sendAppEventToAdjust(
+      isNewUser ? AdjustEventTokenEnum.NewUser : AdjustEventTokenEnum.OldUser
+    );
   };
 
   // Performs all the critical operations before the user starts interacting with the app.

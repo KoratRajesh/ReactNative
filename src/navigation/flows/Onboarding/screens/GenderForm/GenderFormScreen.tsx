@@ -1,15 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
-import { View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
-import { colors, dimensions } from '@foundation';
-
+import { AnalyticsManager, EventEnum } from '@managers';
 import { BaseButton, ScreenFrame, StyledText } from '@components';
-import { ProfileProgressBar } from '../../components';
-
 import type { FieldRef, FormFieldRef, GenderFields, Props } from './types';
-import { styles } from './styles';
-import { useProfileProgress } from '../../hooks';
+import { colors, dimensions } from '@foundation';
+import { useEffect, useRef, useState } from 'react';
 // import { GenderField } from './components';
 import {
   useFetchInitData,
@@ -18,11 +11,17 @@ import {
   useSendFacebookEventMutation,
   useUserDetailsMutation,
 } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { GenderField } from '../NameGenderForm';
+
+import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import FastImage from 'react-native-fast-image';
+import { GenderField } from '../NameGenderForm';
+import { ProfileProgressBar } from '../../components';
 import Toast from 'react-native-toast-message';
+import { View } from 'react-native';
 import { checkInstalledApps } from '@utils';
+import { styles } from './styles';
+import { useProfileProgress } from '../../hooks';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const GenderFormScreen = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
@@ -95,6 +94,13 @@ const GenderFormScreen = ({ navigation }: Props) => {
         gender: gender,
       },
     });
+    if (gender === 'Male' || gender === 'Female') {
+      AnalyticsManager.sendAppEventToAdjust(
+        gender === 'Male'
+          ? AdjustEventTokenEnum.MaleUser
+          : AdjustEventTokenEnum.FemaleUser
+      );
+    }
     mutateAsync({
       isOnboarding: true,
       gender: gender as GenderFields,
