@@ -21,6 +21,7 @@ import { SeedRef } from './components/MemePreferences/types';
 import Toast from 'react-native-toast-message';
 import * as Haptics from 'expo-haptics';
 import FastImage from 'react-native-fast-image';
+import { MemeSeed } from '@types';
 
 const PreferencesScreen = ({ navigation, route }: Props) => {
   const vibeSeedsSectionRef = useRef<SeedRef>(null);
@@ -70,8 +71,12 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
   };
 
   const navigateToPersonalSettingsScreen = () => {
-    const selectedSeeds = vibeSeedsSectionRef.current?.getSelectedSeeds().size;
-    if (selectedSeeds && selectedSeeds < 3) {
+    const selectedSeeds =
+      (vibeSeedsSectionRef.current?.getSelectedSeeds() as Map<
+        number,
+        MemeSeed
+      >) ?? [];
+    if (selectedSeeds.size < 3) {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       Toast.show({
         type: 'infoIconToast',
@@ -174,8 +179,11 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
           onTabPress={(e) => {
             if (e.route.key === PreferenceTypes.MATCH_PREFERENCE) {
               const selectedSeeds =
-                vibeSeedsSectionRef.current?.getSelectedSeeds().size;
-              if (selectedSeeds && selectedSeeds < 3) {
+                (vibeSeedsSectionRef.current?.getSelectedSeeds() as Map<
+                  number,
+                  MemeSeed
+                >) ?? [];
+              if (selectedSeeds.size < 3) {
                 e.preventDefault();
                 Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
                 Toast.show({
