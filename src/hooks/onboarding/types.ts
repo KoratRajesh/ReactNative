@@ -18,21 +18,22 @@ export type QueryData = {
 
 export type OnboardingInputData = Nullable<
   Partial<{
-    dob: Date;
     firstName: string;
     isNameHidden: boolean;
     gender: Gender;
-    matchWithGenders: Gender[];
-    matchWithMaxAge: number;
-    matchWithMinAge: number;
-    memeSeedItems: MemeSeed[];
+    dob: Date;
     occupationalStatus: string;
     school: string;
     work: string;
-    datingIntentions: string;
     watchlist?: WatchlistItem[];
     artists?: Artist[];
-    // memeCategoryItems: MemeSeed[]; //TODO:
-    // memeLanguageItems: MemeSeed[]; //TODO:
+    matchWithGenders: Gender[];
+    matchWithMinAge: number;
+    matchWithMaxAge: number;
+    datingIntentions: string;
+    memeSeedItems: MemeSeed[];
+    memeCategoryItems: MemeSeed[];
+    memeInterestItems: MemeSeed[];
+    memeLanguageItems: MemeSeed[];
   }>
 >;

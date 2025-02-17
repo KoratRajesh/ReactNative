@@ -43,7 +43,12 @@ import {
   UserInfoStorageKeys,
   primitiveStorage,
 } from '@storage';
-import { useAppAssets, useFetchInitData, useUserDetailsQuery } from '@hooks';
+import {
+  SeedCollectionData,
+  useAppAssets,
+  useFetchInitData,
+  useUserDetailsQuery,
+} from '@hooks';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { FinishOnboardingProvider } from './providers';
@@ -126,8 +131,22 @@ const OnboardingFlow = ({ onComplete }: Props) => {
             onboardUserInfoJson.matchWithMaxAge ?? oldData.matchWithMaxAge,
           matchWithMinAge:
             onboardUserInfoJson.matchWithMinAge ?? oldData.matchWithMinAge,
-          memeSeedItems:
-            onboardUserInfoJson.memeSeedItems ?? oldData.memeSeedItems,
+        };
+      }
+    );
+    queryClient.setQueryData(
+      QueryKeyGenerator.SelfUserMemeSeeds(),
+      (oldData: SeedCollectionData) => {
+        if (!oldData) return oldData;
+        return {
+          ...oldData,
+          vibeSeeds: onboardUserInfoJson.memeSeedItems ?? oldData.vibeSeeds,
+          categorySeeds:
+            onboardUserInfoJson.memeCategoryItems ?? oldData.categorySeeds,
+          interestSeeds:
+            onboardUserInfoJson.memeInterestItems ?? oldData.interestSeeds,
+          languageSeeds:
+            onboardUserInfoJson.memeLanguageItems ?? oldData.languageSeeds,
         };
       }
     );

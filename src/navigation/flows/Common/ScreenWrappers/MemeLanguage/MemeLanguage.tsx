@@ -58,7 +58,7 @@ const MemeLanguage = ({ onMutateSuccess, flow }: Props) => {
         memeLanguageItems: selectedLanguageSeeds ?? undefined,
       };
       if (flow === 'onboarding') {
-        storeStepStatusLocally('memeLanguage', {});
+        storeStepStatusLocally('memeLanguage', uploadObj);
         uploadObj['onboardingStatus'] = 'MEMELANGUAGE';
         uploadObj['isOnboarding'] = true;
         Object.assign(uploadObj, getFailedKeysWithValues('memeLanguage'));
