@@ -1,10 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useCallback } from 'react';
-import { OnboardStepKey, QueryData } from './types';
+import { OnboardingInputData, OnboardStepKey, QueryData } from './types';
 import { useUserDetailsQuery } from '@hooks/userDetails';
 import { UserProfile } from '@types';
-import { queryClient } from '@providers';
-import { QueryKeyGenerator } from '@utils';
+// import { queryClient } from '@providers';
+// import { QueryKeyGenerator } from '@utils';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 const stepsSequence: OnboardStepKey[] = [
   'firstName',
   'gender',
@@ -20,18 +21,56 @@ const stepsSequence: OnboardStepKey[] = [
 ];
 
 const useOnboardingStepsCompletion = () => {
-  const quaryKey = QueryKeyGenerator.OnboardingStepsData();
+  // const quaryKey = QueryKeyGenerator.OnboardingStepsData();
   const { data: userDetails } = useUserDetailsQuery();
 
+  const storeStepStatusLocally = (
+    key: OnboardStepKey,
+    data: OnboardingInputData
+  ) => {
+    const onboardSteps = primitiveStorage.getString(
+      MetaInfoStorageKeys.OnboardingStepsInfo
+    );
+    const onboardStepsJson = onboardSteps ? JSON.parse(onboardSteps) : {};
+    const updatedStatus = { ...onboardStepsJson };
+    updatedStatus[key] = false;
+    primitiveStorage.set(
+      MetaInfoStorageKeys.OnboardingStepsInfo,
+      JSON.stringify(updatedStatus)
+    );
+    const onboardData = primitiveStorage.getString(
+      MetaInfoStorageKeys.OnboardingUserInfo
+    );
+    const onboardUserInfoJson = onboardData ? JSON.parse(onboardData) : {};
+    const updatedData = { ...onboardUserInfoJson, ...data };
+    primitiveStorage.set(
+      MetaInfoStorageKeys.OnboardingUserInfo,
+      JSON.stringify(updatedData)
+    );
+  };
+
   const setSuccessStatus = (key: OnboardStepKey) => {
-    const queryData = queryClient.getQueryData<QueryData>(quaryKey);
-    const stepIndex = stepsSequence.indexOf(key);
-    if (stepIndex === -1) return;
-    const updatedStatus = { ...queryData };
-    for (let i = 0; i <= stepIndex; i++) {
-      updatedStatus[stepsSequence[i]] = true;
-    }
-    queryClient.setQueryData(quaryKey, updatedStatus);
+    const storedSteps = primitiveStorage.getString(
+      MetaInfoStorageKeys.OnboardingStepsInfo
+    );
+    const onboardStepsJson: QueryData = storedSteps
+      ? JSON.parse(storedSteps)
+      : {};
+    // const queryData = queryClient.getQueryData<QueryData>(quaryKey);
+    // const stepIndex = stepsSequence.indexOf(key);
+    // if (stepIndex === -1) return;
+    const updatedStatus = { ...onboardStepsJson };
+    // for (let i = 0; i <= stepIndex; i++) {
+    //   updatedStatus[stepsSequence[i]] = true;
+    // }
+    updatedStatus[key] = true;
+
+    // Store updated success status
+    primitiveStorage.set(
+      MetaInfoStorageKeys.OnboardingStepsInfo,
+      JSON.stringify(updatedStatus)
+    );
+    // queryClient.setQueryData(quaryKey, updatedStatus);
   };
 
   const processSpecialKeys = (
@@ -78,13 +117,19 @@ const useOnboardingStepsCompletion = () => {
 
   const getFailedKeysWithValues = useCallback(
     (screenKey: OnboardStepKey): Record<OnboardStepKey, any> => {
-      const queryData = queryClient.getQueryData<QueryData>(quaryKey);
+      // const queryData = queryClient.getQueryData<QueryData>(quaryKey);
+      const storedSteps = primitiveStorage.getString(
+        MetaInfoStorageKeys.OnboardingStepsInfo
+      );
+      const onboardStepsJson: QueryData = storedSteps
+        ? JSON.parse(storedSteps)
+        : {};
       const screenIndex = stepsSequence.indexOf(screenKey);
-      if (screenIndex === -1 || !queryData)
+      if (screenIndex === -1 || !onboardStepsJson)
         return {} as Record<OnboardStepKey, any>;
       const failedKeys = stepsSequence
         .slice(0, screenIndex)
-        .filter((key) => !queryData[key]);
+        .filter((key) => !onboardStepsJson[key]);
       const values: Record<OnboardStepKey, any> = {} as Record<
         OnboardStepKey,
         any
@@ -107,12 +152,13 @@ const useOnboardingStepsCompletion = () => {
       });
       return values;
     },
-    [quaryKey, userDetails]
+    [userDetails]
   );
 
   return {
     setSuccessStatus,
     getFailedKeysWithValues,
+    storeStepStatusLocally,
   };
 };
 
