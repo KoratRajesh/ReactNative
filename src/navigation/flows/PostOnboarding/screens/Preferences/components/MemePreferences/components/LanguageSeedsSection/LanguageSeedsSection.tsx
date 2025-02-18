@@ -7,7 +7,7 @@ import {
 } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { Show, StyledText } from '@components';
+import { StyledText } from '@components';
 
 import { useMemeSeedsQuery, useUserDetailsMutation } from '@hooks';
 
@@ -65,94 +65,49 @@ const LanguageSection = forwardRef<SeedRef, Props>(
       }
     );
 
+    const handleToggleSeed = (item: MemeSeed, isSelected: boolean) => {
+      if (item.name.toLowerCase() === 'english' && !isSelected) {
+        Toast.show({
+          text1: 'Cannot deselect English',
+          type: 'warningToast',
+        });
+        return;
+      }
+      setSelectedSeedsData(({ seeds }) => {
+        if (isSelected) {
+          seeds.set(item.id, item);
+        } else {
+          seeds.delete(item.id);
+        }
+        debouncedMutate(seeds);
+        return { seeds };
+      });
+    };
+
     const renderedChips: ReactNode[] = [];
-    for (let index = 0; index < data.length; index += 2) {
-      const firstSeedItem = data[index];
-      const isFirstSeedSelected = selectedSeeds.has(firstSeedItem.id);
-      const toggleFirstSeed = (isSelected: boolean) => {
-        if (firstSeedItem.name.toLowerCase() !== 'english') {
-          setSelectedSeedsData(({ seeds }) => {
-            if (isSelected) {
-              seeds.set(firstSeedItem.id, firstSeedItem);
-            } else {
-              seeds.delete(firstSeedItem.id);
-            }
-
-            debouncedMutate(seeds);
-            return { seeds };
-          });
-        } else {
-          Toast.show({
-            text1: 'Cannot deselect English',
-            type: 'warningToast',
-          });
-        }
-      };
-
-      const secondSeedItem = data[index + 1] ?? null;
-      const isSecondSeedSelected = secondSeedItem
-        ? selectedSeeds.has(secondSeedItem.id)
-        : false;
-      const toggleSecondSeed = (isSelected: boolean) => {
-        if (secondSeedItem.name.toLowerCase() !== 'english') {
-          setSelectedSeedsData(({ seeds }) => {
-            if (isSelected) {
-              seeds.set(secondSeedItem.id, secondSeedItem);
-            } else {
-              seeds.delete(secondSeedItem.id);
-            }
-
-            debouncedMutate(seeds);
-            return { seeds };
-          });
-        } else {
-          Toast.show({
-            text1: 'Cannot deselect English',
-            type: 'warningToast',
-          });
-        }
-      };
-
+    data.map((item) => {
+      const isSelected = selectedSeeds.has(item.id);
       renderedChips.push(
-        <View key={`row-${index}`} style={styles.row}>
-          <Pressable
-            style={[
-              styles.pressableWrapper,
-              isFirstSeedSelected ? styles.selectedWrapper : null,
-            ]}
-            onPress={() => toggleFirstSeed(!isFirstSeedSelected)}
+        <Pressable
+          key={item.id}
+          style={[styles.chipWrapper, isSelected ? styles.selectedChip : null]}
+          onPress={() => handleToggleSeed(item, !isSelected)}
+        >
+          <StyledText
+            style={isSelected ? styles.selectedChipText : styles.chipText}
+            variant="b2-m"
           >
-            <StyledText
-              style={isFirstSeedSelected ? styles.selectedSeedColor : null}
-              variant="b1-m"
-            >
-              {firstSeedItem.name}
-            </StyledText>
-          </Pressable>
-
-          <Pressable
-            style={[
-              styles.pressableWrapper,
-              isSecondSeedSelected ? styles.selectedWrapper : null,
-            ]}
-            onPress={() => toggleSecondSeed(!isSecondSeedSelected)}
-          >
-            <Show when={!!secondSeedItem}>
-              <StyledText
-                style={isSecondSeedSelected ? styles.selectedSeedColor : null}
-                variant="b1-m"
-              >
-                {secondSeedItem.name}
-              </StyledText>
-            </Show>
-          </Pressable>
-        </View>
+            {item.name}
+          </StyledText>
+        </Pressable>
       );
-    }
+    });
 
     return (
       <View style={styles.wrapper}>
-        <StyledText variant="h4">Meme language</StyledText>
+        <StyledText style={styles.title} variant="b-ultra">
+          Meme language
+        </StyledText>
         <View style={styles.rowList}>{renderedChips}</View>
       </View>
     );

@@ -4,3 +4,8 @@ export type Props = {
   setIsPreferenceChanged: Dispatch<SetStateAction<boolean>>;
   vibeSeed?: string;
 };
+
+export type TooltipProps = {
+  // isLeftSide: boolean;
+  onCrossPress: () => void;
+};

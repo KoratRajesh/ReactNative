@@ -2,7 +2,7 @@ import { ScrollView, View, Pressable } from 'react-native';
 import { StyledText } from '@components';
 import {
   LanguageSeedsSection,
-  SpecificSeedsSection,
+  // SpecificSeedsSection,
   CategorySeedsSection,
   VibeSeedsSection,
 } from './components';
@@ -40,7 +40,7 @@ const MemeVibeScreen = ({
   });
 
   const scrollRef = useRef<ScrollView>(null);
-  const specificSeedsSectionRef = useRef<SeedRef>(null);
+  // const specificSeedsSectionRef = useRef<SeedRef>(null);
   const languageSeedsSectionRef = useRef<SeedRef>(null);
   const categorySeedsSectionRef = useRef<SeedRef>(null);
 
@@ -175,14 +175,16 @@ const MemeVibeScreen = ({
           ref={vibeSeedsSectionRef}
           setIsPreferenceChanged={setIsPreferenceChanged}
         />
-        <SpecificSeedsSection
+        {/* <SpecificSeedsSection
           ref={specificSeedsSectionRef}
           setIsPreferenceChanged={setIsPreferenceChanged}
-        />
+        /> */}
+        <View style={styles.divider} />
         <CategorySeedsSection
           ref={categorySeedsSectionRef}
           setIsPreferenceChanged={setIsPreferenceChanged}
         />
+        <View style={styles.divider} />
         <LanguageSeedsSection
           ref={languageSeedsSectionRef}
           setIsPreferenceChanged={setIsPreferenceChanged}

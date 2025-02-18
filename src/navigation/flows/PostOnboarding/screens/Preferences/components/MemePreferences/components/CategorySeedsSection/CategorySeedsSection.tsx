@@ -18,7 +18,6 @@ import styles from './styles';
 import type { MemeSeed } from '@types';
 import type { Props } from './types';
 import { SeedRef } from '../../types';
-import { colors } from '@foundation';
 const CategorySeedsSection = forwardRef<SeedRef, Props>(
   ({ setIsPreferenceChanged }, ref) => {
     const [selectedSeedsData, setSelectedSeedsData] = useState(() => ({
@@ -65,36 +64,32 @@ const CategorySeedsSection = forwardRef<SeedRef, Props>(
       }
     );
 
-    const renderedContent: ReactNode[] = [];
-    data.forEach((seed) => {
-      const isSeedSelected = selectedSeeds.has(seed.id);
-      const toggleSeed = (isSelected: boolean) => {
-        setSelectedSeedsData(({ seeds }) => {
-          if (isSelected) {
-            seeds.set(seed.id, seed);
-          } else {
-            seeds.delete(seed.id);
-          }
+    const handleToggleSeed = (item: MemeSeed, isSelected: boolean) => {
+      setSelectedSeedsData(({ seeds }) => {
+        if (isSelected) {
+          seeds.set(item.id, item);
+        } else {
+          seeds.delete(item.id);
+        }
+        debouncedMutate(seeds);
+        return { seeds };
+      });
+    };
 
-          debouncedMutate(seeds);
-          return { seeds };
-        });
-      };
-
-      renderedContent.push(
+    const renderedChips: ReactNode[] = [];
+    data.map((item) => {
+      const isSelected = selectedSeeds.has(item.id);
+      renderedChips.push(
         <Pressable
-          key={seed.id}
-          style={[styles.title, isSeedSelected && styles.selectedTitle]}
-          onPress={() => toggleSeed(!isSeedSelected)}
+          key={item.id}
+          style={[styles.chipWrapper, isSelected ? styles.selectedChip : null]}
+          onPress={() => handleToggleSeed(item, !isSelected)}
         >
           <StyledText
-            variant="b1-m"
-            style={[
-              styles.tileLabel,
-              isSeedSelected && styles.selectedTitleLabel,
-            ]}
+            style={isSelected ? styles.selectedChipText : styles.chipText}
+            variant="b2-m"
           >
-            {seed.name}
+            {item.name}
           </StyledText>
         </Pressable>
       );
@@ -102,13 +97,10 @@ const CategorySeedsSection = forwardRef<SeedRef, Props>(
 
     return (
       <View style={styles.wrapper}>
-        <StyledText
-          style={{ color: colors.typography.vampireBlack }}
-          variant="h4"
-        >
+        <StyledText style={styles.title} variant="b-ultra">
           Safety filters
         </StyledText>
-        <View style={styles.categorySeedsWrapper}>{renderedContent}</View>
+        <View style={styles.rowList}>{renderedChips}</View>
       </View>
     );
   }
