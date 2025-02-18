@@ -6,7 +6,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BaseButton, ScreenFrame, StyledText } from '@components';
 import { dimensions } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { useOnboardingStepsCompletion, useUserDetailsMutation } from '@hooks';
+import {
+  useMemeSeedsMutation,
+  useOnboardingStepsCompletion,
+  useUserDetailsMutation,
+} from '@hooks';
 
 import { ProfileProgressBar } from '@navigation/flows/Onboarding/components';
 
@@ -21,14 +25,17 @@ const MemeLanguage = ({ onMutateSuccess, flow }: Props) => {
 
   const { setSuccessStatus, getFailedKeysWithValues } =
     useOnboardingStepsCompletion();
-  const { isLoading: isSavingSeeds, mutate } = useUserDetailsMutation({
-    onSuccess: () => {
-      if (flow === 'onboarding') {
-        setSuccessStatus('memeLanguage');
-      }
-      onMutateSuccess();
-    },
-  });
+  const { mutate } = useUserDetailsMutation({});
+  const { isLoading: isSavingSeeds, mutate: seedMutate } = useMemeSeedsMutation(
+    {
+      onSuccess: () => {
+        if (flow === 'onboarding') {
+          setSuccessStatus('memeLanguage');
+        }
+        onMutateSuccess();
+      },
+    }
+  );
 
   const categorySectionRef = useRef<SectionRef>(null);
   const languageSectionRef = useRef<SectionRef>(null);
@@ -41,28 +48,35 @@ const MemeLanguage = ({ onMutateSuccess, flow }: Props) => {
       eventName: 'Language Seeds',
       eventType: EventEnum.OnboardingMemeVibe,
       properties: {
-        tags: selectedLanguageSeeds?.map((seed) => seed.id),
+        tags: selectedLanguageSeeds?.map((seed) => seed.tagId),
       },
     });
     AnalyticsManager.logEvent({
       eventName: 'DARK/NSFW Seeds',
       eventType: EventEnum.OnboardingMemeVibe,
       properties: {
-        tags: selectedCategorySeeds?.map((seed) => seed.id),
+        tags: selectedCategorySeeds?.map((seed) => seed.tagId),
       },
     });
 
     if (selectedCategorySeeds || selectedLanguageSeeds) {
-      const uploadObj = {
-        memeCategoryItems: selectedCategorySeeds ?? undefined,
-        memeLanguageItems: selectedLanguageSeeds ?? undefined,
-      };
+      const languageSeedIds: number[] =
+        selectedLanguageSeeds?.map((seed) => seed.tagId) || [];
+      const filterSeedIds: number[] =
+        selectedCategorySeeds?.map((seed) => seed.tagId) || [];
+      const uploadObj = {};
       if (flow === 'onboarding') {
         uploadObj['onboardingStatus'] = 'MEMELANGUAGE';
         uploadObj['isOnboarding'] = true;
         Object.assign(uploadObj, getFailedKeysWithValues('memeLanguage'));
       }
       mutate(uploadObj);
+      seedMutate({
+        language_seeds: languageSeedIds,
+        filter_seeds: filterSeedIds,
+        meme_vibe_seeds: [],
+      });
+      onMutateSuccess();
     }
   };
 

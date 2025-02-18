@@ -9,20 +9,20 @@ import { Pressable, View } from 'react-native';
 
 import { StyledText } from '@components';
 
-import { useMemeSeedsQuery, useUserDetailsMutation } from '@hooks';
+import { useMemeSeedsQueryV2, useUserDetailsMutation } from '@hooks';
 
 import { debounce } from '@utils';
 
 import styles from './styles';
 
-import type { MemeSeed } from '@types';
 import type { Props } from './types';
 import { SeedRef } from '../../types';
 import Toast from 'react-native-toast-message';
+import { SeedData } from '@api/v3/tags/types';
 const LanguageSection = forwardRef<SeedRef, Props>(
   ({ setIsPreferenceChanged }, ref) => {
     const [selectedSeedsData, setSelectedSeedsData] = useState(() => ({
-      seeds: new Map<number, MemeSeed>(),
+      seeds: new Map<number, SeedData>(),
     }));
     const { seeds: selectedSeeds } = selectedSeedsData;
 
@@ -33,11 +33,11 @@ const LanguageSection = forwardRef<SeedRef, Props>(
     }));
 
     const isDataInitializedRef = useRef(false);
-    const { data = [] } = useMemeSeedsQuery({
-      select: (data) => data.languageSeeds,
+    const { data = [] } = useMemeSeedsQueryV2({
+      select: (data) => data.data.languageSeeds,
       onSuccess: (data) => {
         if (!isDataInitializedRef.current) {
-          const newSelectedSeedMap = new Map<number, MemeSeed>();
+          const newSelectedSeedMap = new Map<number, SeedData>();
           data.forEach((seed) => {
             if (seed.isFollowed) {
               newSelectedSeedMap.set(seed.id, seed);
@@ -55,8 +55,8 @@ const LanguageSection = forwardRef<SeedRef, Props>(
     });
     const debouncedMutate = debounce(
       'languageSeedsMutation',
-      (seedMap: Map<number, MemeSeed>) => {
-        const seedList: MemeSeed[] = [];
+      (seedMap: Map<number, SeedData>) => {
+        const seedList: SeedData[] = [];
         seedMap.forEach((seed) => {
           seedList.push(seed);
         });
@@ -65,8 +65,8 @@ const LanguageSection = forwardRef<SeedRef, Props>(
       }
     );
 
-    const handleToggleSeed = (item: MemeSeed, isSelected: boolean) => {
-      if (item.name.toLowerCase() === 'english' && !isSelected) {
+    const handleToggleSeed = (item: SeedData, isSelected: boolean) => {
+      if (item.tagTitle.toLowerCase() === 'english' && !isSelected) {
         Toast.show({
           text1: 'Cannot deselect English',
           type: 'warningToast',
@@ -75,9 +75,9 @@ const LanguageSection = forwardRef<SeedRef, Props>(
       }
       setSelectedSeedsData(({ seeds }) => {
         if (isSelected) {
-          seeds.set(item.id, item);
+          seeds.set(item.tagId, item);
         } else {
-          seeds.delete(item.id);
+          seeds.delete(item.tagId);
         }
         debouncedMutate(seeds);
         return { seeds };
@@ -89,7 +89,7 @@ const LanguageSection = forwardRef<SeedRef, Props>(
       const isSelected = selectedSeeds.has(item.id);
       renderedChips.push(
         <Pressable
-          key={item.id}
+          key={item.tagId}
           style={[styles.chipWrapper, isSelected ? styles.selectedChip : null]}
           onPress={() => handleToggleSeed(item, !isSelected)}
         >
@@ -97,7 +97,7 @@ const LanguageSection = forwardRef<SeedRef, Props>(
             style={isSelected ? styles.selectedChipText : styles.chipText}
             variant="b2-m"
           >
-            {item.name}
+            {item.tagTitle}
           </StyledText>
         </Pressable>
       );

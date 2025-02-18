@@ -1,4 +1,4 @@
-import { MemeSeed } from '@types';
+import { SeedData } from '@api/v3/tags/types';
 
 export interface Props {
   goToMatchPreferences: () => void;
@@ -8,7 +8,7 @@ export interface Props {
 }
 
 export type SeedRef = {
-  getSelectedSeeds: () => Map<number, MemeSeed>;
+  getSelectedSeeds: () => Map<number, SeedData>;
 };
 
-export type SeedMap = Map<number, MemeSeed>;
+export type SeedMap = Map<number, SeedData>;
