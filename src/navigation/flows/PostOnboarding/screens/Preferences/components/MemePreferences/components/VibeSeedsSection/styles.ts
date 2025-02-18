@@ -1,6 +1,7 @@
 import { StyleSheet } from 'react-native';
 
 import { dimensions, colors, borderWidths, borderRadii } from '@foundation';
+import { convertBase100ToHex } from '@utils';
 
 const styles = StyleSheet.create({
   cardWrapper: {
@@ -27,28 +28,47 @@ const styles = StyleSheet.create({
     borderWidth: borderWidths['normal'],
     justifyContent: 'center',
     paddingHorizontal: dimensions[2],
-    paddingVertical: dimensions[1],
+    paddingVertical: 5,
+  },
+  dropdownIcon: {
+    alignItems: 'center',
+    backgroundColor: colors.common.white,
+    borderColor: colors.background.arcticBlue,
+    borderRadius: borderRadii.full,
+    borderWidth: borderWidths.normal,
+    height: dimensions[5],
+    justifyContent: 'center',
+    position: 'absolute',
+    right: -dimensions[2.5],
+    width: dimensions[5],
   },
   emptyWrapper: {
     flex: 1,
     paddingHorizontal: dimensions[2],
   },
   gif: {
-    borderRadius: dimensions[1],
     height: dimensions[5],
     width: dimensions[5],
   },
   leftTooltipIcon: {
     bottom: '100%',
+    elevation: 5,
     left: 50,
     position: 'absolute',
+    shadowColor: colors.common.black,
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
     top: -16,
   },
   listLineGap: {
     gap: dimensions[4],
   },
   listWrapper: {
-    gap: dimensions[4],
+    gap: dimensions[6],
   },
   rightTooltipIcon: {
     bottom: '100%',
@@ -61,6 +81,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background.tidalGreen,
     borderColor: colors.divider.dividerBlueDiv,
   },
+  subcategoryWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   text: {
     color: colors.typography.onyx,
   },
@@ -70,11 +91,11 @@ const styles = StyleSheet.create({
   tooltipWrapper: {
     backgroundColor: colors.primary.blueShadesBlue_10,
     borderRadius: borderRadii['md'],
-    elevation: 6,
-    gap: dimensions[2],
+    elevation: 4,
+    gap: dimensions[3],
     marginTop: dimensions[1],
     padding: dimensions[3],
-    shadowColor: colors.common.black,
+    shadowColor: colors.common.black + convertBase100ToHex(50),
     shadowOffset: {
       height: 2,
       width: 2,

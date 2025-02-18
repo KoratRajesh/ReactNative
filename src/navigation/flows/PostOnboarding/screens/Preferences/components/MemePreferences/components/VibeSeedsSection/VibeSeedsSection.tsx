@@ -13,6 +13,7 @@ import {
   ArrowIcon,
   CrossIcon,
   Show,
+  MinusIcon,
   // Experimental_ImageWithDetailTile as ExperimentalImageWithDetailTile,
   StyledText,
 } from '@components';
@@ -157,6 +158,7 @@ const VibeSeedsSection = forwardRef<SeedRef, Props>(
                 if (!seedItem) return;
                 setSelectedSeedsData(({ seeds }) => {
                   if (isSelected) {
+                    setSelectedExpandCategory(seedItem.title);
                     seeds.set(seedItem.id, seedItem);
                   } else {
                     seeds.delete(seedItem.id);
@@ -204,39 +206,54 @@ const VibeSeedsSection = forwardRef<SeedRef, Props>(
       return (
         <Pressable
           style={[styles.cardWrapper, isSelected && styles.selectedWrapper]}
-          onPress={() => toggleSeed(!isSelected)}
+          onPress={() => {
+            if (isSelected) setSelectedExpandCategory('');
+            toggleSeed(!isSelected);
+          }}
         >
-          <FastImage source={{ uri: '' }} style={styles.gif} />
+          <FastImage
+            source={require('@images/phone-number-screen/doge.webp')}
+            style={styles.gif}
+          />
           <StyledText style={styles.chipTitle} variant="b2-m">
             {seedItem.title}
           </StyledText>
-          <Pressable
-            style={{
-              position: 'absolute',
-              right: -10,
-              height: 20,
-              width: 20,
-              borderRadius: 10,
-              backgroundColor: colors.red,
-              justifyContent: 'center',
-              alignItems: 'center',
-              transform: [
-                {
-                  rotate:
-                    seedItem.title === selectedExpandCategory
-                      ? '270deg'
-                      : '90deg',
-                },
-              ],
-            }}
-            onPress={() => {
-              setSelectedExpandCategory(
-                selectedExpandCategory === seedItem.title ? '' : seedItem.title
-              );
-            }}
+          <Show
+            when={selectedExpandCategory !== seedItem.title && isSelected}
+            fallback={
+              <Pressable
+                style={[
+                  {
+                    transform: [
+                      {
+                        rotate:
+                          seedItem.title === selectedExpandCategory
+                            ? '0deg'
+                            : '90deg',
+                      },
+                    ],
+                  },
+                  styles.dropdownIcon,
+                ]}
+                onPress={() => {
+                  if (!isSelected) toggleSeed(true);
+                  setSelectedExpandCategory(
+                    selectedExpandCategory === seedItem.title
+                      ? ''
+                      : seedItem.title
+                  );
+                }}
+              >
+                {seedItem.title === selectedExpandCategory ? (
+                  <MinusIcon color={colors.primary.yaleBlue} size={12} />
+                ) : (
+                  <ArrowIcon color={colors.primary.yaleBlue} size={12} />
+                )}
+              </Pressable>
+            }
           >
-            <ArrowIcon color={colors.primary.yaleBlue} size={12} />
-          </Pressable>
+            <View />
+          </Show>
         </Pressable>
       );
     };
@@ -333,7 +350,13 @@ const TooltipView = ({ onCrossPress }: TooltipProps) => {
 
   return (
     <View style={styles.tooltipWrapper}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+        }}
+      >
         <StyledText
           style={{ color: colors.typography.vampireBlack }}
           variant="b2-m"
@@ -341,10 +364,10 @@ const TooltipView = ({ onCrossPress }: TooltipProps) => {
           Choose a subtopic you like (optional)
         </StyledText>
         <Pressable onPress={onCrossPress}>
-          <CrossIcon color={colors.primary.yaleBlue} size={dimensions[5]} />
+          <CrossIcon color={colors.primary.yaleBlue} size={dimensions[4]} />
         </Pressable>
       </View>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+      <View style={styles.subcategoryWrap}>
         {data.map((item, index) => (
           <Pressable
             key={`${item}-${index}`}

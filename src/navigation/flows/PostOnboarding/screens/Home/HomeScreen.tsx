@@ -24,6 +24,7 @@ import {
 import {
   ChatInterventionContent,
   EditProfileIntervention,
+  MemePreferenceIntervention,
   NotificationIntervention,
   RatingReviewAnswerContent,
   RatingReviewInterventionContent,
@@ -58,6 +59,7 @@ import styles from './styles';
 import { useIsFocused } from '@react-navigation/native';
 import { useLocation } from '@navigation/flows/Blockers/hooks';
 import { useQueryClient } from '@providers';
+import { PreferenceTypes } from '../Preferences/types';
 
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
 
@@ -122,6 +124,7 @@ const HomeScreen = ({ navigation }: Props) => {
   const [showChatIntervention, setShowChatIntervention] = useState(false);
 
   const [editProfileModal, setEditProfileModal] = useState(false);
+  const [memePreferenceModal, setMemePreferenceModal] = useState(true);
   const [isMemeSwipesEditModalOpen, setIsMemeSwipesEditModalOpen] =
     useState(false);
 
@@ -545,6 +548,21 @@ const HomeScreen = ({ navigation }: Props) => {
               updateProfileInterventionTimeStamp();
               logProfileInterventionEvent('first_profile_rec', 'cross');
               setEditProfileModal(false);
+            }}
+          />
+        </Modal>
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={memePreferenceModal ? isFocused : false}
+        >
+          <MemePreferenceIntervention
+            onClickSetPreference={() => {
+              setMemePreferenceModal(false);
+              navigation.navigate('Preferences', {
+                preference: PreferenceTypes.MEME_PREFERENCE,
+              });
             }}
           />
         </Modal>

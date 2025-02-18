@@ -142,6 +142,7 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
       return (
         <View style={{ padding: 16, gap: 28 }}>
           <FastImage
+            resizeMode="contain"
             source={require('@assets/images/settings-screen/meme-pref-loading.webp')}
             style={{ height: '100%', borderRadius: 16 }}
           />
