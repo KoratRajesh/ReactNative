@@ -49,8 +49,7 @@ const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
       { items: new Map() }
     );
 
-    const { getFailedKeysWithValues, storeStepStatusLocally } =
-      useOnboardingStepsCompletion();
+    const { getFailedKeysWithValues } = useOnboardingStepsCompletion();
     const onSuccessMutation = useCallback(() => {
       if (onSuccess) {
         onSuccess();
@@ -127,22 +126,13 @@ const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
           },
         };
         if (flow == 'onboarding') {
-          storeStepStatusLocally('watchlist', {
-            watchlist: Array.from(watchlistDataMap.values()),
-          });
           mutationObj['onboardingStatus'] = 'WATCHLIST';
           mutationObj['isOnboarding'] = true;
           Object.assign(mutationObj, getFailedKeysWithValues('watchlist'));
         }
         mutate(mutationObj);
       },
-      [
-        flow,
-        getFailedKeysWithValues,
-        mutate,
-        queryClient,
-        storeStepStatusLocally,
-      ]
+      [flow, getFailedKeysWithValues, mutate, queryClient]
     );
 
     const onPressContinue = useCallback(

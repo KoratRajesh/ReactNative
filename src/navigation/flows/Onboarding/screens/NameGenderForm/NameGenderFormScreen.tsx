@@ -23,8 +23,7 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
 
-  const { setSuccessStatus, storeStepStatusLocally } =
-    useOnboardingStepsCompletion();
+  const { setSuccessStatus } = useOnboardingStepsCompletion();
   const { isLoading, mutateAsync, isPaused } = useUserDetailsMutation({
     onSuccess: () => {
       setSuccessStatus('firstName');
@@ -85,10 +84,6 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
       return;
     }
     increaseProgress(hasUnderageDetails ? 2 : 1);
-    storeStepStatusLocally('firstName', {
-      firstName: name,
-      isNameHidden: nameFieldRef.current?.isCheckboxSelected,
-    });
     mutateAsync({
       isOnboarding: true,
       firstName: name,

@@ -34,7 +34,7 @@ const GenderFormScreen = ({ navigation }: Props) => {
     select: (data) => data.userAppConfig,
   });
   const { mutate: initMutate } = useInitDataMutation();
-  const { setSuccessStatus, getFailedKeysWithValues, storeStepStatusLocally } =
+  const { setSuccessStatus, getFailedKeysWithValues } =
     useOnboardingStepsCompletion();
   const { isLoading, mutateAsync, isPaused } = useUserDetailsMutation({
     onSuccess: () => {
@@ -94,9 +94,6 @@ const GenderFormScreen = ({ navigation }: Props) => {
       properties: {
         gender: gender,
       },
-    });
-    storeStepStatusLocally('gender', {
-      gender: gender as GenderFields,
     });
     mutateAsync({
       isOnboarding: true,

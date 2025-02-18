@@ -80,7 +80,7 @@ const PhotoUploadScreen = ({
   });
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
   const [isRearranging, setIsRearranging] = useState(false);
-  const { setSuccessStatus, getFailedKeysWithValues, storeStepStatusLocally } =
+  const { setSuccessStatus, getFailedKeysWithValues } =
     useOnboardingStepsCompletion();
   const { data: configData } = useFetchInitData({});
 
@@ -608,7 +608,6 @@ const PhotoUploadScreen = ({
       });
       navigateToNextScreen();
       if (flow === 'onboarding') {
-        storeStepStatusLocally('photos', {});
         userMutation({
           onboardingStatus: 'PROFILE_PHOTOS',
           isOnboarding: true,
