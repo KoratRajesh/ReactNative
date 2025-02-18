@@ -41,7 +41,7 @@ const Form = ({
     Male: 'Men',
     Female: 'Women',
   };
-  const { setSuccessStatus, getFailedKeysWithValues, storeStepStatusLocally } =
+  const { setSuccessStatus, getFailedKeysWithValues } =
     useOnboardingStepsCompletion();
   const calculateAge = useCallback((birthday: Date) => {
     const calculatedAge = getAge(birthday);
@@ -124,7 +124,6 @@ const Form = ({
       matchWithMinAge: ageRange[0],
     };
     if (flow === 'onboarding') {
-      storeStepStatusLocally('matchPreferences', uploadObj);
       uploadObj['onboardingStatus'] = 'MATCHPREFERENCES';
       uploadObj['isOnboarding'] = true;
       Object.assign(uploadObj, getFailedKeysWithValues('matchPreferences'));
@@ -141,7 +140,6 @@ const Form = ({
     mutate,
     onSubmit,
     selectedGenders,
-    storeStepStatusLocally,
   ]);
 
   const gendersString = [...selectedGenders]

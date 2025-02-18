@@ -34,7 +34,7 @@ const AgeFormScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
 
-  const { setSuccessStatus, getFailedKeysWithValues, storeStepStatusLocally } =
+  const { setSuccessStatus, getFailedKeysWithValues } =
     useOnboardingStepsCompletion();
   const { isLoading, mutateAsync } = useUserDetailsMutation({
     onSuccess: () => {
@@ -130,7 +130,6 @@ const AgeFormScreen = ({ navigation }: Props) => {
         eventType: EventEnum.OnboardingBasicDetails,
         eventName: 'DOB Save',
       });
-      storeStepStatusLocally('dob', { dob: dob });
       mutateAsync({
         dob,
         onboardingStatus: 'AGE',
@@ -154,7 +153,6 @@ const AgeFormScreen = ({ navigation }: Props) => {
     increaseProgress,
     mutateAsync,
     navigation,
-    storeStepStatusLocally,
   ]);
 
   const isDisabled = !hasMaxLengthReached || !showOnCalendar;

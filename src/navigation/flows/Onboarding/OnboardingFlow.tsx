@@ -38,11 +38,7 @@ import {
   useNavigation,
 } from '@react-navigation/native';
 import { NavigationProp, OnboardingFlowStackParamList, Props } from './types';
-import {
-  MetaInfoStorageKeys,
-  UserInfoStorageKeys,
-  primitiveStorage,
-} from '@storage';
+import { UserInfoStorageKeys, primitiveStorage } from '@storage';
 import { useAppAssets, useFetchInitData, useUserDetailsQuery } from '@hooks';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -52,14 +48,11 @@ import { ReplyProvider } from '../PostOnboarding/screens/ChatMessages/providers'
 import { NoInternetModal, StepOnboardModal } from './components';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import navigatorOptions from '../navigatorOptions';
-import { preloadImages, QueryKeyGenerator } from '@utils';
+import { preloadImages } from '@utils';
 import { progressMap } from './hooks/progressMap';
 import { useProfileProgress } from './hooks';
 import { CenterModal, CenterModalRef } from '@components';
 import * as Haptics from 'expo-haptics';
-import { useQueryClient } from '@providers';
-import { OnboardingInputData } from '@hooks/onboarding/types';
-import { UserProfile } from '@types';
 
 const OnboardingFlowStack =
   createNativeStackNavigator<OnboardingFlowStackParamList>();
@@ -91,47 +84,6 @@ const OnboardingFlow = ({ onComplete }: Props) => {
       }
     });
   };
-  const queryClient = useQueryClient();
-
-  useEffect(() => {
-    const onboardData = primitiveStorage.getString(
-      MetaInfoStorageKeys.OnboardingUserInfo
-    );
-    const onboardUserInfoJson = onboardData
-      ? (JSON.parse(onboardData) as OnboardingInputData)
-      : {};
-    queryClient.setQueryData(
-      QueryKeyGenerator.SelfUser(),
-      (oldData: UserProfile) => {
-        if (!oldData) return oldData;
-        return {
-          ...oldData,
-          firstName: onboardUserInfoJson.firstName ?? oldData.firstName,
-          isNameHidden:
-            onboardUserInfoJson.isNameHidden ?? oldData.isNameHidden,
-          gender: onboardUserInfoJson.gender ?? oldData.gender,
-          dob: onboardUserInfoJson.dob ?? oldData.dob,
-          occupationalStatus:
-            onboardUserInfoJson.occupationalStatus ??
-            oldData.occupationalStatus,
-          school: onboardUserInfoJson.school ?? oldData.school,
-          work: onboardUserInfoJson.work ?? oldData.work,
-          datingIntentions:
-            onboardUserInfoJson.datingIntentions ?? oldData.datingIntentions,
-          watchlist: onboardUserInfoJson.watchlist ?? oldData.watchlist,
-          artists: onboardUserInfoJson.artists ?? oldData.artists,
-          matchWithGenders:
-            onboardUserInfoJson.matchWithGenders ?? oldData.matchWithGenders,
-          matchWithMaxAge:
-            onboardUserInfoJson.matchWithMaxAge ?? oldData.matchWithMaxAge,
-          matchWithMinAge:
-            onboardUserInfoJson.matchWithMinAge ?? oldData.matchWithMinAge,
-          memeSeedItems:
-            onboardUserInfoJson.memeSeedItems ?? oldData.memeSeedItems,
-        };
-      }
-    );
-  }, [queryClient]);
 
   useEffect(() => {
     const unsubscribe = NetInfo.addEventListener((event) => {
@@ -139,7 +91,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
       if (isInternetReachable === null || isInternetReachable) {
         noInternetModalRef.current?.dismiss();
       } else {
-        // noInternetModalRef.current?.present(); //TODO: remove after testing
+        noInternetModalRef.current?.present();
       }
     });
     return () => unsubscribe();
