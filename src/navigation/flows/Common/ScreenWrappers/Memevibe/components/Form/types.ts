@@ -8,5 +8,7 @@ export interface Props {
 export type TooltipProps = {
   data: SeedData[];
   onCrossPress: () => void;
-  index: number;
+  isLeftSide: boolean;
+  selectedChips: number[];
+  toggleSeed: (seedItem: SeedData, isSelected: boolean) => void;
 };

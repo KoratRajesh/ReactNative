@@ -89,22 +89,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
   leftTooltipIcon: {
-    bottom: '100%',
-    elevation: 5,
-    left: 50,
-    position: 'absolute',
-    shadowColor: colors.common.black,
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    top: -16,
+    left: dimensions[18],
   },
   listLineGap: {
     gap: dimensions[4],
-    marginBottom: dimensions[6],
     paddingHorizontal: dimensions[5],
   },
   listWrapper: {
@@ -118,10 +106,7 @@ const styles = StyleSheet.create({
     ],
   },
   rightTooltipIcon: {
-    bottom: '100%',
-    position: 'absolute',
-    right: 50,
-    top: -16,
+    right: dimensions[18],
   },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: dimensions[4] },
   selectedWrapper: {
@@ -129,6 +114,11 @@ const styles = StyleSheet.create({
     borderColor: colors.divider.dividerBlueDiv,
   },
   subcategoryWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  tooltipIcon: {
+    bottom: '100%',
+    position: 'absolute',
+    top: -16,
+  },
   tooltipWrapper: {
     backgroundColor: colors.primary.blueShadesBlue_10,
     borderRadius: borderRadii['md'],

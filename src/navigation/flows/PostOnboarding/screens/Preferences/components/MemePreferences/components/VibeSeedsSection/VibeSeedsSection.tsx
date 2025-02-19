@@ -1,28 +1,17 @@
 import {
   forwardRef,
-  ReactNode,
   useEffect,
   useImperativeHandle,
   useRef,
   useState,
 } from 'react';
-import { Pressable, View } from 'react-native';
+import { FlatList, Pressable, View } from 'react-native';
 import Constants from 'expo-constants';
 
-import {
-  ArrowIcon,
-  CrossIcon,
-  Show,
-  MinusIcon,
-  // Experimental_ImageWithDetailTile as ExperimentalImageWithDetailTile,
-  StyledText,
-} from '@components';
-
-import { useMemeSeedsQuery } from '@hooks';
+import { ArrowIcon, CrossIcon, Show, MinusIcon, StyledText } from '@components';
+import { useMemeSeedsQueryV2 } from '@hooks';
 
 import styles from './styles';
-
-import type { MemeSeed } from '@types';
 import type { Props, TooltipProps } from './types';
 import { SeedRef } from '../../types';
 import Toast from 'react-native-toast-message';
@@ -30,6 +19,7 @@ import * as Haptics from 'expo-haptics';
 import FastImage from 'react-native-fast-image';
 import Tip from '@components/oasis/Tooltip/Tip';
 import { colors, dimensions } from '@foundation';
+import { MemeCategorySection, SeedData } from '@api/v3/tags/types';
 
 const MIN_MEME_VIBE_SELECTIONS: number =
   Constants.expoConfig?.extra?.userMemeVibeMinCount;
@@ -38,30 +28,28 @@ const VibeSeedsSection = forwardRef<SeedRef, Props>(
   ({ setIsPreferenceChanged }, ref) => {
     const isDataInitializedRef = useRef(false);
 
-    const { data = [] } = useMemeSeedsQuery({
-      select: (data) => data.vibeSeeds,
+    const { data: categorySeeds = [] } = useMemeSeedsQueryV2({
+      select: (data) => data.data.memeVibeSeeds,
       onSuccess: (data) => {
         if (!isDataInitializedRef.current) {
-          const newSelectedSeedMap = new Map<number, MemeSeed>();
-          data.forEach((seed) => {
-            if (seed.isFollowed) {
-              newSelectedSeedMap.set(seed.id, seed);
-            }
+          const newSelectedSeedArray: number[] = [];
+          data.forEach((item) => {
+            item.topics.forEach((seed) => {
+              if (seed.isFollowed) {
+                newSelectedSeedArray.push(seed.tagId);
+              }
+            });
           });
-          setSelectedSeedsData({ seeds: newSelectedSeedMap });
-
+          setSelectedSeeds(newSelectedSeedArray);
+          console.log('=====> ' + newSelectedSeedArray);
           isDataInitializedRef.current = true;
         }
       },
     });
 
-    const [selectedSeedsData, setSelectedSeedsData] = useState(() => ({
-      seeds: new Map<number, MemeSeed>(),
-    }));
-    const { seeds: selectedSeeds } = selectedSeedsData;
-
+    const [selectedSeeds, setSelectedSeeds] = useState<number[]>([]);
     useEffect(() => {
-      if (isDataInitializedRef.current && selectedSeeds.size < 1) {
+      if (isDataInitializedRef.current && selectedSeeds.length < 3) {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
         Toast.show({
           type: 'infoIconToast',
@@ -71,7 +59,7 @@ const VibeSeedsSection = forwardRef<SeedRef, Props>(
           position: 'bottom',
         });
       }
-    }, [selectedSeeds.size]);
+    }, [selectedSeeds]);
 
     useImperativeHandle(ref, () => ({
       getSelectedSeeds: () => {
@@ -79,125 +67,86 @@ const VibeSeedsSection = forwardRef<SeedRef, Props>(
       },
     }));
 
-    const [selectedExpandCategory, setSelectedExpandCategory] = useState('');
-    const newData = [
-      {
-        section: 'Sports',
-        categories: [
-          {
-            id: 1,
-            title: 'Cricket',
-            subcategories: ['Test Match', 'One Day', 'T20'],
-          },
-          {
-            id: 2,
-            title: 'Football',
-            subcategories: ['Premier League', 'La Liga', 'World Cup'],
-          },
-          {
-            id: 3,
-            title: 'Footbalw',
-            subcategories: ['Premier League', 'La Liga', 'World Cup'],
-          },
-        ],
-      },
-      {
-        section: 'Entertainment',
-        categories: [
-          {
-            id: 4,
-            title: 'Movies',
-            subcategories: ['Hollywood', 'Bollywood', 'Independent Films'],
-          },
-          {
-            id: 5,
-            title: 'Music',
-            subcategories: ['Rock', 'Pop', 'Classical'],
-          },
-        ],
-      },
-      {
-        section: 'Education',
-        categories: [
-          {
-            id: 6,
-            title: 'Programming',
-            subcategories: ['JavaScript', 'Python', 'Dart'],
-          },
-          {
-            id: 7,
-            title: 'Mathematics',
-            subcategories: ['Algebra', 'Calculus', 'Geometry'],
-          },
-        ],
-      },
-    ];
+    const toggleSeed = (seedItem: SeedData, isSelected: boolean) => {
+      if (!seedItem) return;
+      setSelectedSeeds((prevSeeds) => {
+        let newSeeds = [...prevSeeds];
+        if (isSelected) {
+          if (seedItem.subtopics?.length ?? 0 > 0) {
+            setSelectedExpandCategory(seedItem.tagId);
+          }
+          if (!newSeeds.includes(seedItem.tagId)) {
+            newSeeds.push(seedItem.tagId);
+          }
+        } else {
+          newSeeds = newSeeds.filter((id) => id !== seedItem.tagId);
+        }
+        return newSeeds;
+      });
+      setIsPreferenceChanged(true);
+    };
+    const [selectedExpandCategory, setSelectedExpandCategory] = useState(0);
 
-    const renderSection = () => {
-      return newData.map((sectionItem, sectionIndex) => (
-        <View key={`section-${sectionIndex}`} style={styles.listLineGap}>
-          <StyledText variant="b1-m">{sectionItem.section}</StyledText>
-          {sectionItem.categories.map((_, categoryIndex) => {
-            if (categoryIndex % 2 === 0) {
-              const firstSeedItem = sectionItem.categories[categoryIndex];
-              const isFirstSeedSelected = selectedSeeds.has(firstSeedItem.id);
-              const secondSeedItem =
-                sectionItem.categories[categoryIndex + 1] ?? null;
-              const isSecondSeedSelected = secondSeedItem
-                ? selectedSeeds.has(secondSeedItem.id)
-                : false;
-
-              const toggleSeed = (
-                seedItem: {
-                  id: number;
-                  title: string;
-                  subcategories: string[];
-                } | null,
-                isSelected: boolean
-              ) => {
-                if (!seedItem) return;
-                setSelectedSeedsData(({ seeds }) => {
-                  if (isSelected) {
-                    setSelectedExpandCategory(seedItem.title);
-                    seeds.set(seedItem.id, seedItem);
-                  } else {
-                    seeds.delete(seedItem.id);
-                  }
-                  return { seeds };
-                });
-                setIsPreferenceChanged(true);
-              };
-
-              return (
-                <View key={firstSeedItem.id} style={styles.row}>
-                  {renderSeedTile(
-                    firstSeedItem,
-                    isFirstSeedSelected,
-                    (isSelected) => toggleSeed(firstSeedItem, isSelected)
-                  )}
-                  {renderSeedTile(
+    const renderSectionItem = ({ item }: { item: MemeCategorySection }) => (
+      <View style={styles.listLineGap}>
+        <StyledText variant="b2-b">{item.categoryName}</StyledText>
+        {item.topics.map((_, categoryIndex) => {
+          if (categoryIndex % 2 === 0) {
+            const firstSeedItem = item.topics[categoryIndex];
+            const isFirstSeedSelected = selectedSeeds.includes(
+              firstSeedItem.tagId
+            );
+            const secondSeedItem = item.topics[categoryIndex + 1] ?? null;
+            const isSecondSeedSelected = secondSeedItem
+              ? selectedSeeds.includes(secondSeedItem.tagId)
+              : false;
+            return (
+              <View key={firstSeedItem.tagId} style={styles.row}>
+                {renderSeedTile(
+                  firstSeedItem,
+                  isFirstSeedSelected,
+                  (isSelected) => toggleSeed(firstSeedItem, isSelected)
+                )}
+                {secondSeedItem ? (
+                  renderSeedTile(
                     secondSeedItem,
                     isSecondSeedSelected,
                     (isSelected) => toggleSeed(secondSeedItem, isSelected)
-                  )}
-                  <Show when={selectedExpandCategory === firstSeedItem.title}>
+                  )
+                ) : (
+                  <View style={{ flex: 1 }} />
+                )}
+                <Show when={selectedExpandCategory === firstSeedItem.tagId}>
+                  <TooltipView
+                    data={firstSeedItem.subtopics ?? []}
+                    isLeftSide={selectedExpandCategory === firstSeedItem.tagId}
+                    selectedChips={selectedSeeds}
+                    toggleSeed={toggleSeed}
+                    onCrossPress={() => setSelectedExpandCategory(0)}
+                  />
+                </Show>
+                {secondSeedItem ? (
+                  <Show when={selectedExpandCategory === secondSeedItem.tagId}>
                     <TooltipView
-                      onCrossPress={() => {
-                        setSelectedExpandCategory('');
-                      }}
+                      data={secondSeedItem.subtopics ?? []}
+                      selectedChips={selectedSeeds}
+                      toggleSeed={toggleSeed}
+                      isLeftSide={
+                        selectedExpandCategory !== secondSeedItem.tagId
+                      }
+                      onCrossPress={() => setSelectedExpandCategory(0)}
                     />
                   </Show>
-                </View>
-              );
-            }
-            return null;
-          })}
-        </View>
-      ));
-    };
-
+                ) : null}
+              </View>
+            );
+          }
+          return null;
+        })}
+      </View>
+    );
     const renderSeedTile = (
-      seedItem: { id: number; title: string; subcategories: string[] } | null,
+      seedItem: SeedData,
       isSelected: boolean,
       toggleSeed: (isSelected: boolean) => void
     ) => {
@@ -207,116 +156,51 @@ const VibeSeedsSection = forwardRef<SeedRef, Props>(
         <Pressable
           style={[styles.cardWrapper, isSelected && styles.selectedWrapper]}
           onPress={() => {
-            if (isSelected) setSelectedExpandCategory('');
+            if (isSelected) setSelectedExpandCategory(0);
             toggleSeed(!isSelected);
           }}
         >
           <FastImage
-            source={require('@images/phone-number-screen/doge.webp')}
+            source={{ uri: seedItem.iconUrl ?? '' }}
             style={styles.gif}
           />
           <StyledText style={styles.chipTitle} variant="b2-m">
-            {seedItem.title}
+            {seedItem.tagTitle}
           </StyledText>
-          <Show
-            when={selectedExpandCategory !== seedItem.title && isSelected}
-            fallback={
-              <Pressable
-                style={[
-                  {
-                    transform: [
-                      {
-                        rotate:
-                          seedItem.title === selectedExpandCategory
-                            ? '0deg'
-                            : '90deg',
-                      },
-                    ],
-                  },
-                  styles.dropdownIcon,
-                ]}
-                onPress={() => {
-                  if (!isSelected) toggleSeed(true);
-                  setSelectedExpandCategory(
-                    selectedExpandCategory === seedItem.title
-                      ? ''
-                      : seedItem.title
-                  );
-                }}
-              >
-                {seedItem.title === selectedExpandCategory ? (
-                  <MinusIcon color={colors.primary.yaleBlue} size={12} />
-                ) : (
-                  <ArrowIcon color={colors.primary.yaleBlue} size={12} />
-                )}
-              </Pressable>
-            }
-          >
-            <View />
+          <Show when={(seedItem.subtopics?.length ?? 0) > 0}>
+            <Show
+              when={selectedExpandCategory !== seedItem.tagId && isSelected}
+              fallback={
+                <Pressable
+                  style={[
+                    seedItem.tagId === selectedExpandCategory
+                      ? styles.openDropdown
+                      : styles.closeDropdown,
+                    styles.dropdownIcon,
+                  ]}
+                  onPress={() => {
+                    if (!isSelected) toggleSeed(true);
+                    setSelectedExpandCategory(
+                      selectedExpandCategory === seedItem.tagId
+                        ? 0
+                        : seedItem.tagId
+                    );
+                  }}
+                >
+                  {seedItem.tagId === selectedExpandCategory ? (
+                    <MinusIcon color={colors.primary.yaleBlue} size={12} />
+                  ) : (
+                    <ArrowIcon color={colors.primary.yaleBlue} size={12} />
+                  )}
+                </Pressable>
+              }
+            >
+              <View />
+            </Show>
           </Show>
         </Pressable>
       );
     };
-
-    const renderedTiles: ReactNode[] = [];
-    for (let index = 0; index < data.length; index += 2) {
-      const firstSeedItem = data[index];
-      const isFirstSeedSelected = selectedSeeds.has(firstSeedItem.id);
-      const secondSeedItem = data[index + 1] ?? null;
-      const isSecondSeedSelected = secondSeedItem
-        ? selectedSeeds.has(secondSeedItem.id)
-        : false;
-
-      const toggleSeed = (seedItem: MemeSeed | null, isSelected: boolean) => {
-        if (!seedItem) return;
-        setSelectedSeedsData(({ seeds }) => {
-          if (isSelected) {
-            seeds.set(seedItem.id, seedItem);
-          } else {
-            seeds.delete(seedItem.id);
-          }
-          return { seeds };
-        });
-        setIsPreferenceChanged(true);
-      };
-
-      renderedTiles.push(
-        <View key={firstSeedItem.id} style={styles.row}>
-          {renderSeedTile(firstSeedItem, isFirstSeedSelected, (isSelected) =>
-            toggleSeed(firstSeedItem, isSelected)
-          )}
-          {renderSeedTile(secondSeedItem, isSecondSeedSelected, (isSelected) =>
-            toggleSeed(secondSeedItem, isSelected)
-          )}
-        </View>
-      );
-    }
-
-    /*const renderedTiless = data.map((seed) => {
-      const toggleSeed = () => {
-        setSelectedSeedsData(({ seeds }) => {
-          if (seeds.has(seed.id)) {
-            seeds.delete(seed.id);
-          } else {
-            seeds.set(seed.id, seed);
-          }
-          return { seeds };
-        });
-        setIsPreferenceChanged(true);
-      };
-      return (
-        <Pressable key={seed.id} onPress={toggleSeed}>
-          <ExperimentalImageWithDetailTile
-            description={seed.description}
-            imageUrl={seed.imageUrl}
-            isNew={seed.isNew}
-            isSelected={selectedSeeds.has(seed.id)}
-            scrolledToSeed={vibeSeed == seed.serverName}
-            title={seed.name}
-          />
-        </Pressable>
-      );
-    });*/
 
     return (
       <View style={styles.wrapper}>
@@ -326,8 +210,11 @@ const VibeSeedsSection = forwardRef<SeedRef, Props>(
             Select {MIN_MEME_VIBE_SELECTIONS} or more categories
           </StyledText>
         </View>
-        {/* {renderedTiless} */}
-        <View style={styles.listWrapper}>{renderSection()}</View>
+        <FlatList
+          data={categorySeeds}
+          keyExtractor={(item, index) => `section-${index}`}
+          renderItem={renderSectionItem}
+        />
       </View>
     );
   }
@@ -335,19 +222,14 @@ const VibeSeedsSection = forwardRef<SeedRef, Props>(
 
 export default VibeSeedsSection;
 
-const TooltipView = ({ onCrossPress }: TooltipProps) => {
-  const data = ['Chip 1', 'Chip 2', 'long name'];
-  const [selectedChips, setSelectedChips] = useState<string[]>([]);
-
-  const handleToggleChip = (item: string) => {
-    setSelectedChips((prevSelected) =>
-      prevSelected.includes(item)
-        ? prevSelected.filter((chip) => chip !== item)
-        : [...prevSelected, item]
-    );
-  };
-  const isSelected = (item: string) => selectedChips.includes(item);
-
+const TooltipView = ({
+  onCrossPress,
+  data,
+  isLeftSide,
+  toggleSeed,
+  selectedChips,
+}: TooltipProps) => {
+  const isSelected = (item: number) => selectedChips.includes(item);
   return (
     <View style={styles.tooltipWrapper}>
       <View
@@ -373,30 +255,36 @@ const TooltipView = ({ onCrossPress }: TooltipProps) => {
             key={`${item}-${index}`}
             style={[
               styles.chipWrapper,
-              {},
-              isSelected(item)
+              isSelected(item.tagId)
                 ? {
                     backgroundColor: colors.background.tidalGreen,
                     borderColor: colors.greenShades.greenDull1,
                   }
                 : null,
             ]}
-            onPress={() => handleToggleChip(item)}
+            onPress={() => {
+              toggleSeed(item, !isSelected(item.tagId));
+            }}
           >
             <StyledText
               variant="c1-m"
               style={
-                isSelected(item)
+                isSelected(item.tagId)
                   ? { color: colors.typography.vampireBlack }
                   : { color: colors.typography.onyx }
               }
             >
-              {item}
+              {item.tagTitle}
             </StyledText>
           </Pressable>
         ))}
       </View>
-      <View style={styles.leftTooltipIcon}>
+      <View
+        style={[
+          styles.tooltipIcon,
+          isLeftSide ? styles.leftTooltipIcon : styles.rightTooltipIcon,
+        ]}
+      >
         <Tip color={colors.primary.blueShadesBlue_10} size={12} />
       </View>
     </View>

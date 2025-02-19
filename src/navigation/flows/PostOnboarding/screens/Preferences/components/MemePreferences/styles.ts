@@ -31,7 +31,6 @@ const styles = StyleSheet.create({
   list: {
     gap: dimensions[10],
     paddingBottom: dimensions[8],
-    paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
   preferenceButtonText: {
     color: colors.primary.yaleBlue,

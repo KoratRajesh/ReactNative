@@ -114,7 +114,7 @@ const useUserDetailsMutation = ({
         userData.memeSeedItems
       ) {
         queryClient.invalidateQueries({
-          queryKey: QueryKeyGenerator.SelfUserMemeSeeds(),
+          queryKey: QueryKeyGenerator.SelfUserMemeSeedsV2(),
           exact: true,
         });
       }

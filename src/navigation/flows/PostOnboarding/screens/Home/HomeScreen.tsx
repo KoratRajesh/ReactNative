@@ -124,7 +124,7 @@ const HomeScreen = ({ navigation }: Props) => {
   const [showChatIntervention, setShowChatIntervention] = useState(false);
 
   const [editProfileModal, setEditProfileModal] = useState(false);
-  const [memePreferenceModal, setMemePreferenceModal] = useState(true);
+  const [memePreferenceModal, setMemePreferenceModal] = useState(false);
   const [isMemeSwipesEditModalOpen, setIsMemeSwipesEditModalOpen] =
     useState(false);
 

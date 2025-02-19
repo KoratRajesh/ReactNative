@@ -8,6 +8,7 @@ import { dimensions } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   useMemeSeedsMutation,
+  useMemeSeedsQueryV2,
   useOnboardingStepsCompletion,
   useUserDetailsMutation,
 } from '@hooks';
@@ -22,6 +23,10 @@ const MemeLanguage = ({ onMutateSuccess, flow }: Props) => {
   const { bottom, top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
   const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[8]) };
+
+  const { data: memeSeedData } = useMemeSeedsQueryV2({
+    select: (data) => data.data,
+  });
 
   const { setSuccessStatus, getFailedKeysWithValues } =
     useOnboardingStepsCompletion();
@@ -60,6 +65,12 @@ const MemeLanguage = ({ onMutateSuccess, flow }: Props) => {
     });
 
     if (selectedCategorySeeds || selectedLanguageSeeds) {
+      const followedTagIds =
+        memeSeedData?.memeVibeSeeds?.flatMap((category) =>
+          category.topics
+            .filter((topic) => topic.isFollowed)
+            .map((topic) => topic.tagId)
+        ) || [];
       const languageSeedIds: number[] =
         selectedLanguageSeeds?.map((seed) => seed.tagId) || [];
       const filterSeedIds: number[] =
@@ -74,7 +85,7 @@ const MemeLanguage = ({ onMutateSuccess, flow }: Props) => {
       seedMutate({
         language_seeds: languageSeedIds,
         filter_seeds: filterSeedIds,
-        meme_vibe_seeds: [],
+        meme_vibe_seeds: followedTagIds,
       });
       onMutateSuccess();
     }

@@ -26,6 +26,7 @@ const styles = StyleSheet.create({
   title: { color: colors.typography.vampireBlack },
   wrapper: {
     gap: dimensions[4],
+    paddingHorizontal: dimensions[5],
   },
 });
 

@@ -1,15 +1,14 @@
 import { StyleSheet } from 'react-native';
 
-import { dimensions, gridSystem } from '@foundation';
+import { colors, dimensions, gridSystem } from '@foundation';
 
 const styles = StyleSheet.create({
-  background: {
-    ...StyleSheet.absoluteFillObject,
-  },
   lottie: {
     alignSelf: 'center',
+    height: dimensions[50],
+    width: dimensions[50],
   },
-  text: { textAlign: 'center' },
+  text: { color: colors.typography.blueDisabled_2, textAlign: 'center' },
   wrapper: {
     flex: 1,
     gap: dimensions[3],

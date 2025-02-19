@@ -38,7 +38,6 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
   const { bottom } = useSafeAreaInsets();
   const bottomMenuStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
 
-  // const queryClient = useQueryClient();
   const { setSuccessStatus, getFailedKeysWithValues } =
     useOnboardingStepsCompletion();
   const isDataInitializedRef = useRef(false);
@@ -46,24 +45,20 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
     select: (data) => data.data.memeVibeSeeds,
     onSuccess: (data) => {
       if (!isDataInitializedRef.current) {
-        const newSelectedSeedMap = new Map<number, SeedData>();
+        const newSelectedSeedArray: number[] = [];
         data.forEach((item) => {
           item.topics.forEach((seed) => {
             if (seed.isFollowed) {
-              newSelectedSeedMap.set(seed.tagId, seed);
+              newSelectedSeedArray.push(seed.tagId);
             }
           });
         });
-        setSelectedSeedsData({ seeds: newSelectedSeedMap });
-
+        setSelectedSeeds(newSelectedSeedArray);
         isDataInitializedRef.current = true;
       }
     },
   });
-  const [selectedSeedsData, setSelectedSeedsData] = useState(() => ({
-    seeds: new Map<number, SeedData>(),
-  }));
-  const { seeds: selectedSeeds } = selectedSeedsData;
+  const [selectedSeeds, setSelectedSeeds] = useState<number[]>([]);
   const { mutate: seedMutate } = useMemeSeedsMutation({
     onSuccess: () => {
       if (!hideLoading && onSubmit) {
@@ -83,31 +78,15 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
         tags: Array.from(selectedSeeds.keys()),
       },
     });
-    if (selectedSeeds.size < MIN_MEME_VIBE_SELECTIONS) {
+    if (selectedSeeds.length < MIN_MEME_VIBE_SELECTIONS) {
       Toast.show({
         text1: `Select at least ${MIN_MEME_VIBE_SELECTIONS} topics`,
         type: 'warningToast',
       });
     } else {
-      const parsedSelectedSeeds: Array<SeedData> = [];
-      selectedSeeds.forEach((seed) => {
-        parsedSelectedSeeds.push(seed);
-      });
-      //store memeSeeds in UserProfile
-      // queryClient.setQueryData(
-      //   QueryKeyGenerator.SelfUser(),
-      //   (oldData: UserProfile) => {
-      //     return {
-      //       ...oldData,
-      //       memeSeedItems: parsedSelectedSeeds,
-      //     };
-      //   }
-      // );
       const uploadObj = {
         // memeSeedItems: parsedSelectedSeeds,
       };
-      const seedIds: number[] =
-        parsedSelectedSeeds?.map((seed) => seed.tagId) || [];
       if (flow === 'onboarding') {
         uploadObj['onboardingStatus'] = 'MEMEVIBE';
         uploadObj['isOnboarding'] = true;
@@ -117,7 +96,7 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
       seedMutate({
         language_seeds: [],
         filter_seeds: [],
-        meme_vibe_seeds: seedIds,
+        meme_vibe_seeds: selectedSeeds,
       });
       if (hideLoading && onSubmit) {
         onSubmit();
@@ -125,34 +104,41 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
     }
   };
 
-  const hasSelectedEnoughSeeds = selectedSeeds.size >= MIN_MEME_VIBE_SELECTIONS;
+  const hasSelectedEnoughSeeds =
+    selectedSeeds.length >= MIN_MEME_VIBE_SELECTIONS;
+
+  const toggleSeed = (seedItem: SeedData, isSelected: boolean) => {
+    if (!seedItem) return;
+    setSelectedSeeds((prevSeeds) => {
+      let newSeeds = [...prevSeeds];
+      if (isSelected) {
+        if (seedItem.subtopics?.length ?? 0 > 0) {
+          setSelectedExpandCategory(seedItem.tagId);
+        }
+        if (!newSeeds.includes(seedItem.tagId)) {
+          newSeeds.push(seedItem.tagId);
+        }
+      } else {
+        newSeeds = newSeeds.filter((id) => id !== seedItem.tagId);
+      }
+      return newSeeds;
+    });
+  };
   const [selectedExpandCategory, setSelectedExpandCategory] = useState(0);
+
   const renderSectionItem = ({ item }: { item: MemeCategorySection }) => (
     <View style={styles.listLineGap}>
       <StyledText variant="b2-b">{item.categoryName}</StyledText>
       {item.topics.map((_, categoryIndex) => {
         if (categoryIndex % 2 === 0) {
           const firstSeedItem = item.topics[categoryIndex];
-          const isFirstSeedSelected = selectedSeeds.has(firstSeedItem.tagId);
+          const isFirstSeedSelected = selectedSeeds.includes(
+            firstSeedItem.tagId
+          );
           const secondSeedItem = item.topics[categoryIndex + 1] ?? null;
           const isSecondSeedSelected = secondSeedItem
-            ? selectedSeeds.has(secondSeedItem.tagId)
+            ? selectedSeeds.includes(secondSeedItem.tagId)
             : false;
-          const toggleSeed = (seedItem: SeedData, isSelected: boolean) => {
-            if (!seedItem) return;
-            setSelectedSeedsData(({ seeds }) => {
-              if (isSelected) {
-                if (seedItem.subtopics?.length ?? 0 > 0) {
-                  setSelectedExpandCategory(seedItem.tagId);
-                }
-                seeds.set(seedItem.tagId, seedItem);
-              } else {
-                seeds.delete(seedItem.tagId);
-              }
-              return { seeds };
-            });
-          };
-
           return (
             <View key={firstSeedItem.tagId} style={styles.row}>
               {renderSeedTile(
@@ -172,10 +158,23 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
               <Show when={selectedExpandCategory === firstSeedItem.tagId}>
                 <TooltipView
                   data={firstSeedItem.subtopics ?? []}
-                  index={categoryIndex}
+                  isLeftSide={selectedExpandCategory === firstSeedItem.tagId}
+                  selectedChips={selectedSeeds}
+                  toggleSeed={toggleSeed}
                   onCrossPress={() => setSelectedExpandCategory(0)}
                 />
               </Show>
+              {secondSeedItem ? (
+                <Show when={selectedExpandCategory === secondSeedItem.tagId}>
+                  <TooltipView
+                    data={secondSeedItem.subtopics ?? []}
+                    isLeftSide={selectedExpandCategory !== secondSeedItem.tagId}
+                    selectedChips={selectedSeeds}
+                    toggleSeed={toggleSeed}
+                    onCrossPress={() => setSelectedExpandCategory(0)}
+                  />
+                </Show>
+              ) : null}
             </View>
           );
         }
@@ -264,7 +263,7 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
       <Show when={hasSelectedEnoughSeeds}>
         <View style={[styles.bottomMenu, bottomMenuStyle]}>
           <View style={styles.bottomMenuLeftPlaceholder} />
-          <StyledText>{selectedSeeds.size} Selected</StyledText>
+          <StyledText>{selectedSeeds.length} Selected</StyledText>
           <View style={{ paddingTop: 4 }}>
             <IconButton
               icon={<ForwardIcon size={20} />}
@@ -280,18 +279,14 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
 
 export default Form;
 
-const TooltipView = ({ onCrossPress, data, index }: TooltipProps) => {
-  const [selectedChips, setSelectedChips] = useState<number[]>([]);
-
-  const handleToggleChip = (item: number) => {
-    setSelectedChips((prevSelected) =>
-      prevSelected.includes(item)
-        ? prevSelected.filter((chip) => chip !== item)
-        : [...prevSelected, item]
-    );
-  };
+const TooltipView = ({
+  onCrossPress,
+  data,
+  isLeftSide,
+  toggleSeed,
+  selectedChips,
+}: TooltipProps) => {
   const isSelected = (item: number) => selectedChips.includes(item);
-
   return (
     <View style={styles.tooltipWrapper}>
       <View
@@ -324,7 +319,9 @@ const TooltipView = ({ onCrossPress, data, index }: TooltipProps) => {
                   }
                 : null,
             ]}
-            onPress={() => handleToggleChip(item.tagId)}
+            onPress={() => {
+              toggleSeed(item, !isSelected(item.tagId));
+            }}
           >
             <StyledText
               variant="c1-m"
@@ -340,9 +337,10 @@ const TooltipView = ({ onCrossPress, data, index }: TooltipProps) => {
         ))}
       </View>
       <View
-        style={
-          index % 2 === 0 ? styles.leftTooltipIcon : styles.rightTooltipIcon
-        }
+        style={[
+          styles.tooltipIcon,
+          isLeftSide ? styles.leftTooltipIcon : styles.rightTooltipIcon,
+        ]}
       >
         <Tip color={colors.primary.blueShadesBlue_10} size={12} />
       </View>

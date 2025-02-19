@@ -27,9 +27,7 @@ const SpecificSeedsSection = forwardRef<SeedRef, Props>(
     const { seeds: selectedSeeds } = selectedSeedsData;
 
     useImperativeHandle(ref, () => ({
-      getSelectedSeeds: () => {
-        return selectedSeeds;
-      },
+      getSelectedSeeds: () => Array.from(selectedSeeds.keys()),
     }));
 
     const isDataInitializedRef = useRef(false);
@@ -61,7 +59,8 @@ const SpecificSeedsSection = forwardRef<SeedRef, Props>(
           seedList.push(seed);
         });
 
-        mutate({ memeInterestItems: seedList });
+        // mutate({ memeInterestItems: seedList });
+        mutate({});
       }
     );
 

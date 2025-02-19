@@ -30,6 +30,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[2],
     paddingVertical: 5,
   },
+
+  closeDropdown: {
+    transform: [
+      {
+        rotate: '90deg',
+      },
+    ],
+  },
   dropdownIcon: {
     alignItems: 'center',
     backgroundColor: colors.common.white,
@@ -51,30 +59,25 @@ const styles = StyleSheet.create({
     width: dimensions[5],
   },
   leftTooltipIcon: {
-    bottom: '100%',
-    elevation: 5,
-    left: 50,
-    position: 'absolute',
-    shadowColor: colors.common.black,
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    top: -16,
+    left: dimensions[18],
   },
   listLineGap: {
     gap: dimensions[4],
+    marginTop: dimensions[6],
+    paddingHorizontal: dimensions[5],
   },
   listWrapper: {
     gap: dimensions[6],
   },
+  openDropdown: {
+    transform: [
+      {
+        rotate: '0deg',
+      },
+    ],
+  },
   rightTooltipIcon: {
-    bottom: '100%',
-    position: 'absolute',
-    right: 50,
-    top: -16,
+    right: dimensions[18],
   },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: dimensions[4] },
   selectedWrapper: {
@@ -87,6 +90,12 @@ const styles = StyleSheet.create({
   },
   titleWrapper: {
     gap: dimensions[1],
+    paddingHorizontal: dimensions[5],
+  },
+  tooltipIcon: {
+    bottom: '100%',
+    position: 'absolute',
+    top: -16,
   },
   tooltipWrapper: {
     backgroundColor: colors.primary.blueShadesBlue_10,

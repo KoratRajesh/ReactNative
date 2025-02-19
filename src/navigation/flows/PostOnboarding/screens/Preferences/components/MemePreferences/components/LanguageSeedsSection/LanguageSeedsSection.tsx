@@ -27,9 +27,7 @@ const LanguageSection = forwardRef<SeedRef, Props>(
     const { seeds: selectedSeeds } = selectedSeedsData;
 
     useImperativeHandle(ref, () => ({
-      getSelectedSeeds: () => {
-        return selectedSeeds;
-      },
+      getSelectedSeeds: () => Array.from(selectedSeeds.keys()),
     }));
 
     const isDataInitializedRef = useRef(false);
@@ -40,7 +38,7 @@ const LanguageSection = forwardRef<SeedRef, Props>(
           const newSelectedSeedMap = new Map<number, SeedData>();
           data.forEach((seed) => {
             if (seed.isFollowed) {
-              newSelectedSeedMap.set(seed.id, seed);
+              newSelectedSeedMap.set(seed.tagId, seed);
             }
           });
           setSelectedSeedsData({ seeds: newSelectedSeedMap });
@@ -86,7 +84,7 @@ const LanguageSection = forwardRef<SeedRef, Props>(
 
     const renderedChips: ReactNode[] = [];
     data.map((item) => {
-      const isSelected = selectedSeeds.has(item.id);
+      const isSelected = selectedSeeds.has(item.tagId);
       renderedChips.push(
         <Pressable
           key={item.tagId}

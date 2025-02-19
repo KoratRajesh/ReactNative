@@ -9,37 +9,34 @@ import { Pressable, View } from 'react-native';
 
 import { StyledText } from '@components';
 
-import { useMemeSeedsQuery, useUserDetailsMutation } from '@hooks';
+import { useMemeSeedsQueryV2, useUserDetailsMutation } from '@hooks';
 
 import { debounce } from '@utils';
 
 import styles from './styles';
-
-import type { MemeSeed } from '@types';
 import type { Props } from './types';
 import { SeedRef } from '../../types';
+import { SeedData } from '@api/v3/tags/types';
 const CategorySeedsSection = forwardRef<SeedRef, Props>(
   ({ setIsPreferenceChanged }, ref) => {
     const [selectedSeedsData, setSelectedSeedsData] = useState(() => ({
-      seeds: new Map<number, MemeSeed>(),
+      seeds: new Map<number, SeedData>(),
     }));
     const { seeds: selectedSeeds } = selectedSeedsData;
 
     useImperativeHandle(ref, () => ({
-      getSelectedSeeds: () => {
-        return selectedSeeds;
-      },
+      getSelectedSeeds: () => Array.from(selectedSeeds.keys()),
     }));
 
     const isDataInitializedRef = useRef(false);
-    const { data = [] } = useMemeSeedsQuery({
-      select: (data) => data.categorySeeds,
+    const { data = [] } = useMemeSeedsQueryV2({
+      select: (data) => data.data.filterSeeds,
       onSuccess: (data) => {
         if (!isDataInitializedRef.current) {
-          const newSelectedSeedMap = new Map<number, MemeSeed>();
+          const newSelectedSeedMap = new Map<number, SeedData>();
           data.forEach((seed) => {
             if (seed.isFollowed) {
-              newSelectedSeedMap.set(seed.id, seed);
+              newSelectedSeedMap.set(seed.tagId, seed);
             }
           });
           setSelectedSeedsData({ seeds: newSelectedSeedMap });
@@ -54,8 +51,8 @@ const CategorySeedsSection = forwardRef<SeedRef, Props>(
     });
     const debouncedMutate = debounce(
       'categorySeedsMutation',
-      (seedMap: Map<number, MemeSeed>) => {
-        const seedList: MemeSeed[] = [];
+      (seedMap: Map<number, SeedData>) => {
+        const seedList: SeedData[] = [];
         seedMap.forEach((seed) => {
           seedList.push(seed);
         });
@@ -64,12 +61,12 @@ const CategorySeedsSection = forwardRef<SeedRef, Props>(
       }
     );
 
-    const handleToggleSeed = (item: MemeSeed, isSelected: boolean) => {
+    const handleToggleSeed = (item: SeedData, isSelected: boolean) => {
       setSelectedSeedsData(({ seeds }) => {
         if (isSelected) {
-          seeds.set(item.id, item);
+          seeds.set(item.tagId, item);
         } else {
-          seeds.delete(item.id);
+          seeds.delete(item.tagId);
         }
         debouncedMutate(seeds);
         return { seeds };
@@ -78,10 +75,10 @@ const CategorySeedsSection = forwardRef<SeedRef, Props>(
 
     const renderedChips: ReactNode[] = [];
     data.map((item) => {
-      const isSelected = selectedSeeds.has(item.id);
+      const isSelected = selectedSeeds.has(item.tagId);
       renderedChips.push(
         <Pressable
-          key={item.id}
+          key={item.tagId}
           style={[styles.chipWrapper, isSelected ? styles.selectedChip : null]}
           onPress={() => handleToggleSeed(item, !isSelected)}
         >
@@ -89,7 +86,7 @@ const CategorySeedsSection = forwardRef<SeedRef, Props>(
             style={isSelected ? styles.selectedChipText : styles.chipText}
             variant="b2-m"
           >
-            {item.name}
+            {item.tagTitle}
           </StyledText>
         </Pressable>
       );
