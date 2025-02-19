@@ -65,6 +65,10 @@ const MemeVibeScreen = ({
   useEffect(() => {
     const timer = setTimeout(() => {
       if (!(userAppConfig?.memeVibeModalShown ?? false)) {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.MemePreferences,
+          eventName: 'BS to edit meme vibe for old users',
+        });
         setMemePreferenceModal(true);
       }
     }, 300);
@@ -127,9 +131,13 @@ const MemeVibeScreen = ({
               if (removedSeed) removedSeed();
             }
           }
-          console.log(Array.from(selectedVibeSeeds.keys()));
-          console.log(Array.from(selectedLanguageSeeds.keys()));
-          console.log(Array.from(selectedfilterSeeds.keys()));
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.MemePreferences,
+            eventName: 'Edited meme vibe',
+            properties: {
+              whether_edited_subtopics: false,
+            },
+          });
           seedMutate({
             meme_vibe_seeds: Array.from(selectedVibeSeeds.keys()),
             language_seeds: Array.from(selectedLanguageSeeds.keys()),
@@ -256,6 +264,10 @@ const MemeVibeScreen = ({
         >
           <MemePreferenceIntervention
             onClickSetPreference={() => {
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.MemePreferences,
+                eventName: 'Set meme preferences button on BS for old users',
+              });
               updateModalShown();
             }}
             onClose={() => {

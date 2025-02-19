@@ -208,9 +208,9 @@ const VibeSeedsSection = forwardRef<SeedRef, Props>(
     return (
       <View style={styles.wrapper}>
         <View style={styles.titleWrapper}>
-          <StyledText variant="h4">Meme vibe</StyledText>
+          <StyledText variant="b-ultra">Meme vibe</StyledText>
           <StyledText style={styles.text} variant="b2-m">
-            Select {MIN_MEME_VIBE_SELECTIONS} or more categories
+            Select {MIN_MEME_VIBE_SELECTIONS} or more topics
           </StyledText>
         </View>
         <FlatList
@@ -249,7 +249,7 @@ const TooltipView = ({
             style={{ color: colors.typography.vampireBlack }}
             variant="b2-m"
           >
-            Choose a subtopic you like (optional)
+            Choose a sub-topic you like (optional)
           </StyledText>
           <Pressable onPress={onCrossPress}>
             <CrossIcon color={colors.primary.yaleBlue} size={dimensions[4]} />

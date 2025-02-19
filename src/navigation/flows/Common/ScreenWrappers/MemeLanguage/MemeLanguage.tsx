@@ -49,6 +49,17 @@ const MemeLanguage = ({ onMutateSuccess, flow }: Props) => {
       categorySectionRef.current?.getSelectedSeeds();
     const selectedLanguageSeeds =
       languageSectionRef.current?.getSelectedSeeds();
+    const isDark = false;
+    const isNsfw = false;
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingMemeVibe,
+      eventName: 'Filters & languages',
+      properties: {
+        languages_selected: selectedLanguageSeeds?.length ?? 0,
+        whether_selected_dark: isDark,
+        whether_selected_nsfw: isNsfw,
+      },
+    });
     AnalyticsManager.logEvent({
       eventName: 'Language Seeds',
       eventType: EventEnum.OnboardingMemeVibe,

@@ -59,6 +59,8 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
     },
   });
   const [selectedSeeds, setSelectedSeeds] = useState<number[]>([]);
+  const [selectedTopics, setSelectedTopics] = useState<number[]>([]);
+  const [selectedSubTopics, setSelectedSubTopics] = useState<number[]>([]);
   const { mutate: seedMutate } = useMemeSeedsMutation({
     onSuccess: () => {
       if (!hideLoading && onSubmit) {
@@ -92,6 +94,14 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
         uploadObj['isOnboarding'] = true;
         Object.assign(uploadObj, getFailedKeysWithValues('memeVibe'));
       }
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.OnboardingMemeVibe,
+        eventName: 'Selected topics',
+        properties: {
+          topics_selected: selectedTopics.length,
+          sub_topics_selected: selectedSubTopics.length,
+        },
+      });
       mutate(uploadObj);
       seedMutate({
         language_seeds: [],
@@ -104,7 +114,11 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
     }
   };
 
-  const toggleSeed = (seedItem: SeedData, isSelected: boolean) => {
+  const toggleSeed = (
+    seedItem: SeedData,
+    isSelected: boolean,
+    isMainTopic: boolean
+  ) => {
     if (!seedItem) return;
     setSelectedSeeds((prevSeeds) => {
       let newSeeds = [...prevSeeds];
@@ -116,7 +130,37 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
           newSeeds.push(seedItem.tagId);
         }
       } else {
-        newSeeds = newSeeds.filter((id) => id !== seedItem.tagId);
+        newSeeds = newSeeds.filter(
+          (id) =>
+            id !== seedItem.tagId &&
+            !seedItem.subtopics?.some((subtopic) => subtopic.tagId === id)
+        );
+      }
+      return newSeeds;
+    });
+    setSelectedTopics((prevTopics) => {
+      let newSeeds = [...prevTopics];
+      if (isMainTopic) {
+        if (isSelected && !newSeeds.includes(seedItem.tagId)) {
+          newSeeds.push(seedItem.tagId);
+        } else {
+          newSeeds = newSeeds.filter((id) => id !== seedItem.tagId);
+        }
+      }
+      return newSeeds;
+    });
+    setSelectedSubTopics((prevSubTopics) => {
+      let newSeeds = [...prevSubTopics];
+      if (!isMainTopic) {
+        if (isSelected && !newSeeds.includes(seedItem.tagId)) {
+          newSeeds.push(seedItem.tagId);
+        } else {
+          newSeeds = newSeeds.filter((id) => id !== seedItem.tagId);
+        }
+      } else if (!isSelected) {
+        newSeeds = newSeeds.filter(
+          (id) => !seedItem.subtopics?.some((subtopic) => subtopic.tagId === id)
+        );
       }
       return newSeeds;
     });
@@ -141,13 +185,13 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
               {renderSeedTile(
                 firstSeedItem,
                 isFirstSeedSelected,
-                (isSelected) => toggleSeed(firstSeedItem, isSelected)
+                (isSelected) => toggleSeed(firstSeedItem, isSelected, true)
               )}
               {secondSeedItem ? (
                 renderSeedTile(
                   secondSeedItem,
                   isSecondSeedSelected,
-                  (isSelected) => toggleSeed(secondSeedItem, isSelected)
+                  (isSelected) => toggleSeed(secondSeedItem, isSelected, true)
                 )
               ) : (
                 <View style={{ flex: 1 }} />
@@ -203,35 +247,26 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
           {seedItem.tagTitle}
         </StyledText>
         <Show when={(seedItem.subtopics?.length ?? 0) > 0}>
-          <Show
-            when={selectedExpandCategory !== seedItem.tagId && isSelected}
-            fallback={
-              <Pressable
-                style={[
-                  seedItem.tagId === selectedExpandCategory
-                    ? styles.openDropdown
-                    : styles.closeDropdown,
-                  styles.dropdownIcon,
-                ]}
-                onPress={() => {
-                  if (!isSelected) toggleSeed(true);
-                  setSelectedExpandCategory(
-                    selectedExpandCategory === seedItem.tagId
-                      ? 0
-                      : seedItem.tagId
-                  );
-                }}
-              >
-                {seedItem.tagId === selectedExpandCategory ? (
-                  <MinusIcon color={colors.primary.yaleBlue} size={12} />
-                ) : (
-                  <ArrowIcon color={colors.primary.yaleBlue} size={12} />
-                )}
-              </Pressable>
-            }
+          <Pressable
+            style={[
+              seedItem.tagId === selectedExpandCategory
+                ? styles.openDropdown
+                : styles.closeDropdown,
+              styles.dropdownIcon,
+            ]}
+            onPress={() => {
+              if (!isSelected) toggleSeed(true);
+              setSelectedExpandCategory(
+                selectedExpandCategory === seedItem.tagId ? 0 : seedItem.tagId
+              );
+            }}
           >
-            <View />
-          </Show>
+            {seedItem.tagId === selectedExpandCategory ? (
+              <MinusIcon color={colors.primary.yaleBlue} size={12} />
+            ) : (
+              <ArrowIcon color={colors.primary.yaleBlue} size={12} />
+            )}
+          </Pressable>
         </Show>
       </Pressable>
     );
@@ -244,7 +279,7 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
         <View style={styles.header}>
           <StyledText variant="h3">😆 Pick your meme vibe</StyledText>
           <StyledText style={styles.headerDescription} variant="b2-m">
-            Select {MIN_MEME_VIBE_SELECTIONS} or more categories
+            Select {MIN_MEME_VIBE_SELECTIONS} or more topics
           </StyledText>
         </View>
       </View>
@@ -255,19 +290,19 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
           renderItem={renderSectionItem}
         />
       </View>
-      <Show when={selectedSeeds.length > 0}>
+      <Show when={selectedTopics.length > 0}>
         <View style={[styles.bottomMenu, bottomMenuStyle]}>
           <View style={styles.bottomMenuLeftPlaceholder} />
           <StyledText>
-            {selectedSeeds.length < MIN_MEME_VIBE_SELECTIONS
-              ? `${selectedSeeds.length} of ${MIN_MEME_VIBE_SELECTIONS} Selected`
-              : `${selectedSeeds.length} Selected`}
+            {selectedTopics.length < MIN_MEME_VIBE_SELECTIONS
+              ? `${selectedTopics.length} of ${MIN_MEME_VIBE_SELECTIONS} Selected`
+              : `${selectedTopics.length} Selected`}
           </StyledText>
           <View style={{ paddingTop: 4 }}>
             <IconButton
               colorScheme="darkblue"
               icon={<ForwardIcon size={20} />}
-              isDisabled={selectedSeeds.length < MIN_MEME_VIBE_SELECTIONS}
+              isDisabled={selectedTopics.length < MIN_MEME_VIBE_SELECTIONS}
               size="lg"
               onPress={saveMemeSeeds}
             />
@@ -301,7 +336,7 @@ const TooltipView = ({
           style={{ color: colors.typography.vampireBlack }}
           variant="b2-m"
         >
-          Choose a subtopic you like (optional)
+          Choose a sub-topic you like (optional)
         </StyledText>
         <Pressable onPress={onCrossPress}>
           <CrossIcon color={colors.primary.yaleBlue} size={dimensions[4]} />
@@ -321,7 +356,7 @@ const TooltipView = ({
                 : null,
             ]}
             onPress={() => {
-              toggleSeed(item, !isSelected(item.tagId));
+              toggleSeed(item, !isSelected(item.tagId), false);
             }}
           >
             <StyledText
