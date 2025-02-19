@@ -298,7 +298,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   useEffect(() => {
     let timeout: NodeJS.Timeout;
     if (route.params.initialTab) {
-      setTimeout(() => {
+      timeout = setTimeout(() => {
         setTabIndex(route.params.initialTab as number);
       }, 1200);
     }

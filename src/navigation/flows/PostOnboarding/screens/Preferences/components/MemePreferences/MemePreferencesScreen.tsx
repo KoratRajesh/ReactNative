@@ -21,7 +21,6 @@ import {
   useInitDataMutation,
   useMemeSeedsMutation,
   useMemeSeedsQueryV2,
-  useUserDetailsMutation,
 } from '@hooks';
 import FastImage from 'react-native-fast-image';
 import Toast from 'react-native-toast-message';
@@ -58,7 +57,6 @@ const MemeVibeScreen = ({
 
   const queryClient = useQueryClient();
 
-  const { mutate } = useUserDetailsMutation();
   const { mutate: seedMutate } = useMemeSeedsMutation({
     onSettled: () => setIsPreferenceChanged(true),
     onSuccess: () => {},
@@ -112,7 +110,7 @@ const MemeVibeScreen = ({
         Toast.show({
           type: 'infoIconToast',
           props: {
-            text: 'Select at least 3 topics to continue',
+            text: `Select at least ${MIN_MEME_VIBE_SELECTIONS} topics to continue`,
           },
           position: 'bottom',
         });
@@ -130,11 +128,9 @@ const MemeVibeScreen = ({
               if (removedSeed) removedSeed();
             }
           }
-          mutate({
-            memeSeedItems: seedList,
-            memeLanguageItems: languageList,
-            memeInterestItems: filterList,
-          });
+          console.log(Array.from(selectedVibeSeeds.keys()));
+          console.log(Array.from(selectedLanguageSeeds.keys()));
+          console.log(Array.from(selectedfilterSeeds.keys()));
           seedMutate({
             meme_vibe_seeds: Array.from(selectedVibeSeeds.keys()),
             language_seeds: Array.from(selectedLanguageSeeds.keys()),
@@ -160,7 +156,6 @@ const MemeVibeScreen = ({
       navigation,
       isPreferenceChanged,
       vibeSeed,
-      mutate,
       seedMutate,
       queryClient,
       seedData?.filterSeeds,
@@ -212,7 +207,7 @@ const MemeVibeScreen = ({
       Toast.show({
         type: 'infoIconToast',
         props: {
-          text: 'Select at least 3 topics to continue',
+          text: `Select at least ${MIN_MEME_VIBE_SELECTIONS} topics to continue`,
         },
         position: 'bottom',
       });

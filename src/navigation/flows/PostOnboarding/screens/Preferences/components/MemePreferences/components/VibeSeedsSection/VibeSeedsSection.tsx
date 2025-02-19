@@ -20,6 +20,7 @@ import FastImage from 'react-native-fast-image';
 import Tip from '@components/oasis/Tooltip/Tip';
 import { colors, dimensions } from '@foundation';
 import { MemeCategorySection, SeedData } from '@api/v3/tags/types';
+import Animated, { FadeInUp } from 'react-native-reanimated';
 
 const MIN_MEME_VIBE_SELECTIONS: number =
   Constants.expoConfig?.extra?.userMemeVibeMinCount;
@@ -38,6 +39,11 @@ const VibeSeedsSection = forwardRef<SeedRef, Props>(
               if (seed.isFollowed) {
                 newSelectedSeedMap.set(seed.tagId, seed);
               }
+              seed.subtopics?.forEach((subtopic) => {
+                if (subtopic.isFollowed) {
+                  newSelectedSeedMap.set(subtopic.tagId, subtopic);
+                }
+              });
             });
           });
           setSelectedSeedsData({ seeds: newSelectedSeedMap });
@@ -59,7 +65,7 @@ const VibeSeedsSection = forwardRef<SeedRef, Props>(
         Toast.show({
           type: 'infoIconToast',
           props: {
-            text: 'Select at least 3 topics to continue',
+            text: `Select at least ${MIN_MEME_VIBE_SELECTIONS} topics to continue`,
           },
           position: 'bottom',
         });
@@ -75,13 +81,21 @@ const VibeSeedsSection = forwardRef<SeedRef, Props>(
     const toggleSeed = (seedItem: SeedData, isSelected: boolean) => {
       if (!seedItem) return;
       setSelectedSeedsData(({ seeds }) => {
+        const newSeeds = new Map(seeds);
         if (isSelected) {
-          seeds.set(seedItem.tagId, seedItem);
+          if ((seedItem.subtopics?.length ?? 0) > 0) {
+            setSelectedExpandCategory(seedItem.tagId);
+          }
+          newSeeds.set(seedItem.tagId, seedItem);
         } else {
-          seeds.delete(seedItem.tagId);
+          newSeeds.delete(seedItem.tagId);
+          // Remove any selected subtopics of this seedItem
+          seedItem.subtopics?.forEach((subtopic) => {
+            newSeeds.delete(subtopic.tagId);
+          });
         }
         setIsPreferenceChanged(true);
-        return { seeds };
+        return { seeds: newSeeds };
       });
     };
 
@@ -231,62 +245,64 @@ const TooltipView = ({
   const isSelected = (tagId: number) => selectedChips.has(tagId);
 
   return (
-    <View style={styles.tooltipWrapper}>
-      <View
-        style={{
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-        }}
-      >
-        <StyledText
-          style={{ color: colors.typography.vampireBlack }}
-          variant="b2-m"
+    <Animated.View entering={FadeInUp}>
+      <View style={styles.tooltipWrapper}>
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+          }}
         >
-          Choose a subtopic you like (optional)
-        </StyledText>
-        <Pressable onPress={onCrossPress}>
-          <CrossIcon color={colors.primary.yaleBlue} size={dimensions[4]} />
-        </Pressable>
-      </View>
-      <View style={styles.subcategoryWrap}>
-        {data.map((item, index) => (
-          <Pressable
-            key={`${item}-${index}`}
-            style={[
-              styles.chipWrapper,
-              isSelected(item.tagId)
-                ? {
-                    backgroundColor: colors.background.tidalGreen,
-                    borderColor: colors.greenShades.greenDull1,
-                  }
-                : null,
-            ]}
-            onPress={() => {
-              toggleSeed(item, !isSelected(item.tagId));
-            }}
+          <StyledText
+            style={{ color: colors.typography.vampireBlack }}
+            variant="b2-m"
           >
-            <StyledText
-              variant="c1-m"
-              style={
-                isSelected(item.tagId)
-                  ? { color: colors.typography.vampireBlack }
-                  : { color: colors.typography.onyx }
-              }
-            >
-              {item.tagTitle}
-            </StyledText>
+            Choose a subtopic you like (optional)
+          </StyledText>
+          <Pressable onPress={onCrossPress}>
+            <CrossIcon color={colors.primary.yaleBlue} size={dimensions[4]} />
           </Pressable>
-        ))}
+        </View>
+        <View style={styles.subcategoryWrap}>
+          {data.map((item, index) => (
+            <Pressable
+              key={`${item}-${index}`}
+              style={[
+                styles.chipWrapper,
+                isSelected(item.tagId)
+                  ? {
+                      backgroundColor: colors.background.tidalGreen,
+                      borderColor: colors.greenShades.greenDull1,
+                    }
+                  : null,
+              ]}
+              onPress={() => {
+                toggleSeed(item, !isSelected(item.tagId));
+              }}
+            >
+              <StyledText
+                variant="c1-m"
+                style={
+                  isSelected(item.tagId)
+                    ? { color: colors.typography.vampireBlack }
+                    : { color: colors.typography.onyx }
+                }
+              >
+                {item.tagTitle}
+              </StyledText>
+            </Pressable>
+          ))}
+        </View>
+        <View
+          style={[
+            styles.tooltipIcon,
+            isLeftSide ? styles.leftTooltipIcon : styles.rightTooltipIcon,
+          ]}
+        >
+          <Tip color={colors.primary.blueShadesBlue_10} size={12} />
+        </View>
       </View>
-      <View
-        style={[
-          styles.tooltipIcon,
-          isLeftSide ? styles.leftTooltipIcon : styles.rightTooltipIcon,
-        ]}
-      >
-        <Tip color={colors.primary.blueShadesBlue_10} size={12} />
-      </View>
-    </View>
+    </Animated.View>
   );
 };

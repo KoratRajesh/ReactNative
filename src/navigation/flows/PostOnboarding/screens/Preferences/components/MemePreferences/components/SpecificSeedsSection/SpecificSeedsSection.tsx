@@ -18,6 +18,7 @@ import { styles } from './styles';
 import { MemeSeed } from '@types';
 import type { Props } from './types';
 import { SeedRef } from '../../types';
+import { SeedData } from '@api/v3/tags/types';
 
 const SpecificSeedsSection = forwardRef<SeedRef, Props>(
   ({ setIsPreferenceChanged }, ref) => {
@@ -27,7 +28,7 @@ const SpecificSeedsSection = forwardRef<SeedRef, Props>(
     const { seeds: selectedSeeds } = selectedSeedsData;
 
     useImperativeHandle(ref, () => ({
-      getSelectedSeeds: () => Array.from(selectedSeeds.keys()),
+      getSelectedSeeds: () => new Map<number, SeedData>(),
     }));
 
     const isDataInitializedRef = useRef(false);
