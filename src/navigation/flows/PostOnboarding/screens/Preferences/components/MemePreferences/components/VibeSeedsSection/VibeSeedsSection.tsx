@@ -32,24 +32,29 @@ const VibeSeedsSection = forwardRef<SeedRef, Props>(
       select: (data) => data.data.memeVibeSeeds,
       onSuccess: (data) => {
         if (!isDataInitializedRef.current) {
-          const newSelectedSeedArray: number[] = [];
+          const newSelectedSeedMap = new Map<number, SeedData>();
           data.forEach((item) => {
             item.topics.forEach((seed) => {
               if (seed.isFollowed) {
-                newSelectedSeedArray.push(seed.tagId);
+                newSelectedSeedMap.set(seed.tagId, seed);
               }
             });
           });
-          setSelectedSeeds(newSelectedSeedArray);
-          console.log('=====> ' + newSelectedSeedArray);
+          setSelectedSeedsData({ seeds: newSelectedSeedMap });
           isDataInitializedRef.current = true;
         }
       },
     });
 
-    const [selectedSeeds, setSelectedSeeds] = useState<number[]>([]);
+    const [selectedSeedsData, setSelectedSeedsData] = useState(() => ({
+      seeds: new Map<number, SeedData>(),
+    }));
+    const { seeds: selectedSeeds } = selectedSeedsData;
     useEffect(() => {
-      if (isDataInitializedRef.current && selectedSeeds.length < 3) {
+      if (
+        isDataInitializedRef.current &&
+        selectedSeeds.size < MIN_MEME_VIBE_SELECTIONS
+      ) {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
         Toast.show({
           type: 'infoIconToast',
@@ -69,22 +74,17 @@ const VibeSeedsSection = forwardRef<SeedRef, Props>(
 
     const toggleSeed = (seedItem: SeedData, isSelected: boolean) => {
       if (!seedItem) return;
-      setSelectedSeeds((prevSeeds) => {
-        let newSeeds = [...prevSeeds];
+      setSelectedSeedsData(({ seeds }) => {
         if (isSelected) {
-          if (seedItem.subtopics?.length ?? 0 > 0) {
-            setSelectedExpandCategory(seedItem.tagId);
-          }
-          if (!newSeeds.includes(seedItem.tagId)) {
-            newSeeds.push(seedItem.tagId);
-          }
+          seeds.set(seedItem.tagId, seedItem);
         } else {
-          newSeeds = newSeeds.filter((id) => id !== seedItem.tagId);
+          seeds.delete(seedItem.tagId);
         }
-        return newSeeds;
+        setIsPreferenceChanged(true);
+        return { seeds };
       });
-      setIsPreferenceChanged(true);
     };
+
     const [selectedExpandCategory, setSelectedExpandCategory] = useState(0);
 
     const renderSectionItem = ({ item }: { item: MemeCategorySection }) => (
@@ -93,12 +93,10 @@ const VibeSeedsSection = forwardRef<SeedRef, Props>(
         {item.topics.map((_, categoryIndex) => {
           if (categoryIndex % 2 === 0) {
             const firstSeedItem = item.topics[categoryIndex];
-            const isFirstSeedSelected = selectedSeeds.includes(
-              firstSeedItem.tagId
-            );
+            const isFirstSeedSelected = selectedSeeds.has(firstSeedItem.tagId);
             const secondSeedItem = item.topics[categoryIndex + 1] ?? null;
             const isSecondSeedSelected = secondSeedItem
-              ? selectedSeeds.includes(secondSeedItem.tagId)
+              ? selectedSeeds.has(secondSeedItem.tagId)
               : false;
             return (
               <View key={firstSeedItem.tagId} style={styles.row}>
@@ -214,6 +212,7 @@ const VibeSeedsSection = forwardRef<SeedRef, Props>(
           data={categorySeeds}
           keyExtractor={(item, index) => `section-${index}`}
           renderItem={renderSectionItem}
+          scrollEnabled={false}
         />
       </View>
     );
@@ -229,7 +228,8 @@ const TooltipView = ({
   toggleSeed,
   selectedChips,
 }: TooltipProps) => {
-  const isSelected = (item: number) => selectedChips.includes(item);
+  const isSelected = (tagId: number) => selectedChips.has(tagId);
+
   return (
     <View style={styles.tooltipWrapper}>
       <View

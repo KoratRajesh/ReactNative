@@ -24,7 +24,6 @@ import {
 import {
   ChatInterventionContent,
   EditProfileIntervention,
-  MemePreferenceIntervention,
   NotificationIntervention,
   RatingReviewAnswerContent,
   RatingReviewInterventionContent,
@@ -89,6 +88,9 @@ const HomeScreen = ({ navigation }: Props) => {
   const { data: hasSignedUpViaEmail = false } = useFetchInitData({
     select: (data) => data.hasSignedUpViaEmail,
   });
+  const { data: userAppConfig } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
   const { data: userDetails } = useUserDetailsQuery({
     select: (data) => ({
       isResetOperationPending: data.isResetOperationPending,
@@ -124,7 +126,6 @@ const HomeScreen = ({ navigation }: Props) => {
   const [showChatIntervention, setShowChatIntervention] = useState(false);
 
   const [editProfileModal, setEditProfileModal] = useState(false);
-  const [memePreferenceModal, setMemePreferenceModal] = useState(false);
   const [isMemeSwipesEditModalOpen, setIsMemeSwipesEditModalOpen] =
     useState(false);
 
@@ -160,6 +161,14 @@ const HomeScreen = ({ navigation }: Props) => {
       shouldDismiss ? 500 : 0
     );
   };
+
+  useEffect(() => {
+    if (!(userAppConfig?.memeVibeModalShown ?? false)) {
+      navigation.navigate('Preferences', {
+        preference: PreferenceTypes.MEME_PREFERENCE,
+      });
+    }
+  }, [navigation, userAppConfig?.memeVibeModalShown]);
 
   useEffect(() => {
     if (userDetails?.isResetOperationPending) {
@@ -548,21 +557,6 @@ const HomeScreen = ({ navigation }: Props) => {
               updateProfileInterventionTimeStamp();
               logProfileInterventionEvent('first_profile_rec', 'cross');
               setEditProfileModal(false);
-            }}
-          />
-        </Modal>
-        <Modal
-          statusBarTranslucent
-          transparent
-          animationType="fade"
-          visible={memePreferenceModal ? isFocused : false}
-        >
-          <MemePreferenceIntervention
-            onClickSetPreference={() => {
-              setMemePreferenceModal(false);
-              navigation.navigate('Preferences', {
-                preference: PreferenceTypes.MEME_PREFERENCE,
-              });
             }}
           />
         </Modal>

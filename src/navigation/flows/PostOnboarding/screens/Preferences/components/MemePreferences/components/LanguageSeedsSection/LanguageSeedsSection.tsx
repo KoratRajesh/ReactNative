@@ -9,9 +9,7 @@ import { Pressable, View } from 'react-native';
 
 import { StyledText } from '@components';
 
-import { useMemeSeedsQueryV2, useUserDetailsMutation } from '@hooks';
-
-import { debounce } from '@utils';
+import { useMemeSeedsQueryV2 } from '@hooks';
 
 import styles from './styles';
 
@@ -27,7 +25,9 @@ const LanguageSection = forwardRef<SeedRef, Props>(
     const { seeds: selectedSeeds } = selectedSeedsData;
 
     useImperativeHandle(ref, () => ({
-      getSelectedSeeds: () => Array.from(selectedSeeds.keys()),
+      getSelectedSeeds: () => {
+        return selectedSeeds;
+      },
     }));
 
     const isDataInitializedRef = useRef(false);
@@ -48,21 +48,6 @@ const LanguageSection = forwardRef<SeedRef, Props>(
       },
     });
 
-    const { mutate } = useUserDetailsMutation({
-      onSettled: () => setIsPreferenceChanged(true),
-    });
-    const debouncedMutate = debounce(
-      'languageSeedsMutation',
-      (seedMap: Map<number, SeedData>) => {
-        const seedList: SeedData[] = [];
-        seedMap.forEach((seed) => {
-          seedList.push(seed);
-        });
-
-        mutate({ memeLanguageItems: seedList });
-      }
-    );
-
     const handleToggleSeed = (item: SeedData, isSelected: boolean) => {
       if (item.tagTitle.toLowerCase() === 'english' && !isSelected) {
         Toast.show({
@@ -77,7 +62,7 @@ const LanguageSection = forwardRef<SeedRef, Props>(
         } else {
           seeds.delete(item.tagId);
         }
-        debouncedMutate(seeds);
+        setIsPreferenceChanged(true);
         return { seeds };
       });
     };

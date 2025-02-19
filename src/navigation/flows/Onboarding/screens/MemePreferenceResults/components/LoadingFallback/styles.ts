@@ -8,7 +8,14 @@ const styles = StyleSheet.create({
     height: dimensions[50],
     width: dimensions[50],
   },
-  text: { color: colors.typography.blueDisabled_2, textAlign: 'center' },
+  text: {
+    color: colors.typography.blueDisabled_2,
+    left: dimensions[5],
+    paddingBottom: dimensions[90],
+    position: 'absolute',
+    right: dimensions[5],
+    textAlign: 'center',
+  },
   wrapper: {
     flex: 1,
     gap: dimensions[3],

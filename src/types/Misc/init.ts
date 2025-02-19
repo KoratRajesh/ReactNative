@@ -285,6 +285,7 @@ interface UserAppConfig {
   swiggyCampaignShownDate: string;
   swiggyCouponChatIds: string[];
   swiggyFirstCouponApiCall: boolean;
+  memeVibeModalShown: boolean;
 }
 
 interface Chat {

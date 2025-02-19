@@ -82,7 +82,11 @@ const styles = StyleSheet.create({
     height: dimensions[5],
     width: dimensions[5],
   },
-  header: { gap: dimensions[2], marginTop: dimensions[2] },
+  header: {
+    gap: dimensions[2],
+    marginTop: dimensions[2],
+    paddingBottom: dimensions[6],
+  },
   headerDescription: { color: colors.typography.onyx },
   headerWrapper: {
     gap: dimensions[5],
@@ -93,10 +97,8 @@ const styles = StyleSheet.create({
   },
   listLineGap: {
     gap: dimensions[4],
-    paddingHorizontal: dimensions[5],
-  },
-  listWrapper: {
-    gap: dimensions[6],
+    paddingBottom: dimensions[5],
+    paddingHorizontal: dimensions[6],
   },
   openDropdown: {
     transform: [
@@ -136,7 +138,6 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     flex: 1,
-    gap: dimensions[6],
   },
 });
 

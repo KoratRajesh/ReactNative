@@ -10,6 +10,6 @@ export type TooltipProps = {
   data: SeedData[];
   onCrossPress: () => void;
   isLeftSide: boolean;
-  selectedChips: number[];
+  selectedChips: Map<number, SeedData>;
   toggleSeed: (seedItem: SeedData, isSelected: boolean) => void;
 };

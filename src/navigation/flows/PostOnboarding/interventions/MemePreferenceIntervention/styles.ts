@@ -1,5 +1,4 @@
 import { borderRadii, colors, dimensions } from '@foundation';
-import { convertBase100ToHex } from '@utils';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -16,7 +15,7 @@ const styles = StyleSheet.create({
   },
   imageTile: {
     alignItems: 'center',
-    aspectRatio: 301 / 135,
+    aspectRatio: 301 / 116,
     width: '100%',
   },
   infoText: {
@@ -24,9 +23,13 @@ const styles = StyleSheet.create({
   },
   outerWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.common.black + convertBase100ToHex(80),
     height: '100%',
     padding: dimensions[5],
+    width: '100%',
+  },
+  wraper: {
+    height: '100%',
+    position: 'absolute',
     width: '100%',
   },
 });

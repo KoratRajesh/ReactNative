@@ -104,9 +104,6 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
     }
   };
 
-  const hasSelectedEnoughSeeds =
-    selectedSeeds.length >= MIN_MEME_VIBE_SELECTIONS;
-
   const toggleSeed = (seedItem: SeedData, isSelected: boolean) => {
     if (!seedItem) return;
     setSelectedSeeds((prevSeeds) => {
@@ -252,21 +249,25 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
         </View>
       </View>
       <View style={styles.contentWrapper}>
-        <View style={styles.listWrapper}>
-          <FlatList
-            data={categorySeeds}
-            keyExtractor={(item, index) => `section-${index}`}
-            renderItem={renderSectionItem}
-          />
-        </View>
+        <FlatList
+          data={categorySeeds}
+          keyExtractor={(item, index) => `section-${index}`}
+          renderItem={renderSectionItem}
+        />
       </View>
-      <Show when={hasSelectedEnoughSeeds}>
+      <Show when={selectedSeeds.length > 0}>
         <View style={[styles.bottomMenu, bottomMenuStyle]}>
           <View style={styles.bottomMenuLeftPlaceholder} />
-          <StyledText>{selectedSeeds.length} Selected</StyledText>
+          <StyledText>
+            {selectedSeeds.length < MIN_MEME_VIBE_SELECTIONS
+              ? `${selectedSeeds.length} of ${MIN_MEME_VIBE_SELECTIONS} Selected`
+              : `${selectedSeeds.length} Selected`}
+          </StyledText>
           <View style={{ paddingTop: 4 }}>
             <IconButton
+              colorScheme="darkblue"
               icon={<ForwardIcon size={20} />}
+              isDisabled={selectedSeeds.length < MIN_MEME_VIBE_SELECTIONS}
               size="lg"
               onPress={saveMemeSeeds}
             />

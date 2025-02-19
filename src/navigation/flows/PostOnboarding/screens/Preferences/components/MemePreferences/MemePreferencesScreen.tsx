@@ -1,4 +1,4 @@
-import { ScrollView, View, Pressable } from 'react-native';
+import { ScrollView, View, Pressable, Modal } from 'react-native';
 import { StyledText } from '@components';
 import {
   LanguageSeedsSection,
@@ -17,29 +17,40 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { QueryKeyGenerator } from '@utils';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
+  useFetchInitData,
+  useInitDataMutation,
   useMemeSeedsMutation,
   useMemeSeedsQueryV2,
-  // useUserDetailsMutation,
+  useUserDetailsMutation,
 } from '@hooks';
 import FastImage from 'react-native-fast-image';
 import Toast from 'react-native-toast-message';
 import { useNavigation } from '@react-navigation/native';
 import * as Haptics from 'expo-haptics';
+import Constants from 'expo-constants';
+import { SeedData } from '@api/v3/tags/types';
+import { MemePreferenceIntervention } from '@navigation/flows/PostOnboarding/interventions';
 
 const VIBE_SEED_HEIGHT = dimensions[28];
+const MIN_MEME_VIBE_SELECTIONS: number =
+  Constants.expoConfig?.extra?.userMemeVibeMinCount;
 
 const MemeVibeScreen = ({
   goToMatchPreferences,
   vibeSeed,
-  // removedSeed,
+  removedSeed,
   vibeSeedsSectionRef,
 }: Props) => {
   const [isPreferenceChanged, setIsPreferenceChanged] = useState(false);
   const navigation = useNavigation();
 
-  const { data: vibeSeeds = [] } = useMemeSeedsQueryV2({
-    select: (data) => data.data.memeVibeSeeds,
+  const { data: seedData } = useMemeSeedsQueryV2({
+    select: (data) => data.data,
   });
+  const { data: userAppConfig } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
+  const { mutate: initData } = useInitDataMutation();
 
   const scrollRef = useRef<ScrollView>(null);
   const languageSeedsSectionRef = useRef<SeedRef>(null);
@@ -47,21 +58,56 @@ const MemeVibeScreen = ({
 
   const queryClient = useQueryClient();
 
-  // const { mutate } = useUserDetailsMutation({
-  //   onSettled: () => setIsPreferenceChanged(true),
-  // });
+  const { mutate } = useUserDetailsMutation();
   const { mutate: seedMutate } = useMemeSeedsMutation({
     onSettled: () => setIsPreferenceChanged(true),
-    onSuccess: () => {
-      console.log('======>');
-    },
+    onSuccess: () => {},
   });
+  const [memePreferenceModal, setMemePreferenceModal] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (!(userAppConfig?.memeVibeModalShown ?? false)) {
+        setMemePreferenceModal(true);
+      }
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [userAppConfig?.memeVibeModalShown]);
+
+  const updateModalShown = useCallback(() => {
+    setMemePreferenceModal(false);
+    if (!(userAppConfig?.memeVibeModalShown ?? false)) {
+      initData({ memeVibeModalShown: true });
+    }
+  }, [initData, userAppConfig?.memeVibeModalShown]);
 
   const saveSeedQueryData = useCallback(
     (errorCallBack?: () => void) => {
       const selectedVibeSeeds =
-        vibeSeedsSectionRef.current?.getSelectedSeeds() as number[];
-      if (selectedVibeSeeds.length < 3) {
+        vibeSeedsSectionRef.current?.getSelectedSeeds() ??
+        new Map<number, SeedData>();
+      const selectedLanguageSeeds =
+        languageSeedsSectionRef.current?.getSelectedSeeds() ??
+        new Map<number, SeedData>();
+      const selectedfilterSeeds =
+        categorySeedsSectionRef.current?.getSelectedSeeds() ??
+        new Map<number, SeedData>();
+
+      const seedList: SeedData[] = [];
+      selectedVibeSeeds.forEach((seed) => {
+        seedList.push(seed);
+      });
+      const languageList: SeedData[] = [];
+      selectedLanguageSeeds.forEach((seed) => {
+        languageList.push(seed);
+      });
+
+      const filterList: SeedData[] = [];
+      selectedfilterSeeds.forEach((seed) => {
+        filterList.push(seed);
+      });
+
+      if (selectedVibeSeeds?.size < MIN_MEME_VIBE_SELECTIONS) {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
         Toast.show({
           type: 'infoIconToast',
@@ -76,26 +122,23 @@ const MemeVibeScreen = ({
 
       if (navigation.canGoBack()) {
         if (isPreferenceChanged) {
-          // if (vibeSeed) {
-          // const seed = vibeSeeds.filter(
-          //   (item) => item.categoryName === vibeSeed
-          // )[0];
-          // if (!seed.isFollowed) {//TODO:
-          //   if (removedSeed) removedSeed();
-          // }
-          // }
-          // mutate({ memeSeedItems: seedList });
-
-          const followedTagIds =
-            vibeSeedsSectionRef.current?.getSelectedSeeds() ?? [];
-          const languageSeedIds: number[] =
-            languageSeedsSectionRef.current?.getSelectedSeeds() ?? [];
-          const filterSeedIds: number[] =
-            categorySeedsSectionRef.current?.getSelectedSeeds() ?? [];
+          if (vibeSeed) {
+            const seed = seedData?.filterSeeds.filter(
+              (item) => item.tagTitle === vibeSeed
+            )[0];
+            if (!(seed?.isFollowed ?? false)) {
+              if (removedSeed) removedSeed();
+            }
+          }
+          mutate({
+            memeSeedItems: seedList,
+            memeLanguageItems: languageList,
+            memeInterestItems: filterList,
+          });
           seedMutate({
-            language_seeds: languageSeedIds,
-            filter_seeds: filterSeedIds,
-            meme_vibe_seeds: followedTagIds,
+            meme_vibe_seeds: Array.from(selectedVibeSeeds.keys()),
+            language_seeds: Array.from(selectedLanguageSeeds.keys()),
+            filter_seeds: Array.from(selectedfilterSeeds.keys()),
           });
 
           queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
@@ -116,28 +159,34 @@ const MemeVibeScreen = ({
       vibeSeedsSectionRef,
       navigation,
       isPreferenceChanged,
+      vibeSeed,
+      mutate,
       seedMutate,
       queryClient,
+      seedData?.filterSeeds,
+      removedSeed,
     ]
   );
 
   useEffect(() => {
     let timeout: NodeJS.Timeout;
     if (vibeSeed) {
-      const scrollToIndex = vibeSeeds.findIndex(
+      const scrollToIndex = seedData?.memeVibeSeeds.findIndex(
         (item) => item.categoryName === vibeSeed //TODO: make sure for this logic
       );
-      timeout = setTimeout(() => {
-        scrollRef.current?.scrollTo({
-          y: VIBE_SEED_HEIGHT * scrollToIndex,
-          animated: true,
-        });
-      }, 600);
+      if (scrollToIndex) {
+        timeout = setTimeout(() => {
+          scrollRef.current?.scrollTo({
+            y: VIBE_SEED_HEIGHT * scrollToIndex,
+            animated: true,
+          });
+        }, 600);
+      }
     }
     return () => {
       clearTimeout(timeout);
     };
-  }, [vibeSeed, vibeSeeds]);
+  }, [seedData?.memeVibeSeeds, vibeSeed]);
 
   useEffect(() => {
     const removeListener = navigation.addListener('beforeRemove', (event) => {
@@ -156,8 +205,9 @@ const MemeVibeScreen = ({
 
   const switchToMatchPreferences = () => {
     const selectedVibeSeeds =
-      vibeSeedsSectionRef.current?.getSelectedSeeds() as number[];
-    if (selectedVibeSeeds.length < 3) {
+      vibeSeedsSectionRef.current?.getSelectedSeeds() ??
+      new Map<number, SeedData>();
+    if (selectedVibeSeeds?.size < MIN_MEME_VIBE_SELECTIONS) {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       Toast.show({
         type: 'infoIconToast',
@@ -204,6 +254,21 @@ const MemeVibeScreen = ({
             Match Preferences
           </StyledText>
         </Pressable>
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={memePreferenceModal}
+        >
+          <MemePreferenceIntervention
+            onClickSetPreference={() => {
+              updateModalShown();
+            }}
+            onClose={() => {
+              updateModalShown();
+            }}
+          />
+        </Modal>
       </ScrollView>
     </View>
   );

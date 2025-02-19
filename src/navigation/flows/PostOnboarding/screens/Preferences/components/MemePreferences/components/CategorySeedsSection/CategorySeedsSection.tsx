@@ -9,9 +9,7 @@ import { Pressable, View } from 'react-native';
 
 import { StyledText } from '@components';
 
-import { useMemeSeedsQueryV2, useUserDetailsMutation } from '@hooks';
-
-import { debounce } from '@utils';
+import { useMemeSeedsQueryV2 } from '@hooks';
 
 import styles from './styles';
 import type { Props } from './types';
@@ -25,7 +23,9 @@ const CategorySeedsSection = forwardRef<SeedRef, Props>(
     const { seeds: selectedSeeds } = selectedSeedsData;
 
     useImperativeHandle(ref, () => ({
-      getSelectedSeeds: () => Array.from(selectedSeeds.keys()),
+      getSelectedSeeds: () => {
+        return selectedSeeds;
+      },
     }));
 
     const isDataInitializedRef = useRef(false);
@@ -46,21 +46,6 @@ const CategorySeedsSection = forwardRef<SeedRef, Props>(
       },
     });
 
-    const { mutate } = useUserDetailsMutation({
-      onSettled: () => setIsPreferenceChanged(true),
-    });
-    const debouncedMutate = debounce(
-      'categorySeedsMutation',
-      (seedMap: Map<number, SeedData>) => {
-        const seedList: SeedData[] = [];
-        seedMap.forEach((seed) => {
-          seedList.push(seed);
-        });
-
-        mutate({ memeCategoryItems: seedList });
-      }
-    );
-
     const handleToggleSeed = (item: SeedData, isSelected: boolean) => {
       setSelectedSeedsData(({ seeds }) => {
         if (isSelected) {
@@ -68,7 +53,7 @@ const CategorySeedsSection = forwardRef<SeedRef, Props>(
         } else {
           seeds.delete(item.tagId);
         }
-        debouncedMutate(seeds);
+        setIsPreferenceChanged(true);
         return { seeds };
       });
     };

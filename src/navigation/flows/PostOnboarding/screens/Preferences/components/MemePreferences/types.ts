@@ -8,7 +8,7 @@ export interface Props {
 }
 
 export type SeedRef = {
-  getSelectedSeeds: () => number[];
+  getSelectedSeeds: () => Map<number, SeedData>;
 };
 
 export type SeedMap = Map<number, SeedData>;
