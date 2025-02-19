@@ -1,34 +1,32 @@
-import { ScrollView, View, Pressable, Modal } from 'react-native';
-import { StyledText } from '@components';
+import * as Haptics from 'expo-haptics';
+
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
-  LanguageSeedsSection,
   CategorySeedsSection,
+  LanguageSeedsSection,
   VibeSeedsSection,
 } from './components';
-
-import { useQueryClient } from '@providers';
-import { dimensions } from '@foundation';
-
-import styles from './styles';
-
+import { Modal, Pressable, ScrollView, View } from 'react-native';
 import type { Props, SeedRef } from './types';
 import { useCallback, useEffect, useRef, useState } from 'react';
-
-import { QueryKeyGenerator } from '@utils';
-import { AnalyticsManager, EventEnum } from '@managers';
 import {
   useFetchInitData,
   useInitDataMutation,
   useMemeSeedsMutation,
   useMemeSeedsQueryV2,
 } from '@hooks';
-import FastImage from 'react-native-fast-image';
-import Toast from 'react-native-toast-message';
-import { useNavigation } from '@react-navigation/native';
-import * as Haptics from 'expo-haptics';
+
 import Constants from 'expo-constants';
-import { SeedData } from '@api/v3/tags/types';
+import FastImage from 'react-native-fast-image';
 import { MemePreferenceIntervention } from '@navigation/flows/PostOnboarding/interventions';
+import { QueryKeyGenerator } from '@utils';
+import { SeedData } from '@api/v3/tags/types';
+import { StyledText } from '@components';
+import Toast from 'react-native-toast-message';
+import { dimensions } from '@foundation';
+import styles from './styles';
+import { useNavigation } from '@react-navigation/native';
+import { useQueryClient } from '@providers';
 
 const VIBE_SEED_HEIGHT = dimensions[28];
 const MIN_MEME_VIBE_SELECTIONS: number =
@@ -64,7 +62,7 @@ const MemeVibeScreen = ({
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      if (!(userAppConfig?.memeVibeModalShown ?? false)) {
+      if (userAppConfig && !(userAppConfig?.memeVibeModalShown ?? false)) {
         AnalyticsManager.logEvent({
           eventType: EventEnum.MemePreferences,
           eventName: 'BS to edit meme vibe for old users',
@@ -73,14 +71,13 @@ const MemeVibeScreen = ({
       }
     }, 300);
     return () => clearTimeout(timer);
-  }, [userAppConfig?.memeVibeModalShown]);
+  }, [userAppConfig]);
 
   const updateModalShown = useCallback(() => {
     setMemePreferenceModal(false);
-    if (!(userAppConfig?.memeVibeModalShown ?? false)) {
-      initData({ memeVibeModalShown: true });
-    }
-  }, [initData, userAppConfig?.memeVibeModalShown]);
+
+    initData({ memeVibeModalShown: true });
+  }, [initData]);
 
   const saveSeedQueryData = useCallback(
     (errorCallBack?: () => void) => {

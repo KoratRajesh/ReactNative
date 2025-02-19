@@ -1,7 +1,14 @@
-import { useMutation, UseMutationOptions } from '@tanstack/react-query';
-import { Logger, retryCondition, retryDelayCondition } from '@utils';
-import { useAuth } from '../auth';
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
+import { UseMutationOptions, useMutation } from '@tanstack/react-query';
+
 import { updateMemeSeedCollectionV2 } from '@api/v1';
+import { useAuth } from '../auth';
+import { useQueryClient } from '@providers';
 
 type Api = typeof updateMemeSeedCollectionV2;
 type ApiParams = Parameters<Api>[0];
@@ -20,7 +27,7 @@ const useMemeSeedsMutation = ({
   ...options
 }: Options) => {
   const authToken = useAuth((auth) => auth.token);
-
+  const queryClient = useQueryClient();
   if (!authToken) {
     throw Error('not auth');
   }
@@ -39,6 +46,10 @@ const useMemeSeedsMutation = ({
       }
     },
     onSuccess: (data, variables, context) => {
+      queryClient.invalidateQueries({
+        queryKey: QueryKeyGenerator.SelfUserMemeSeedsV2(),
+        exact: true,
+      });
       if (onSuccess) {
         onSuccess(data, variables, context);
       }

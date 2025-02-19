@@ -1,3 +1,5 @@
+import * as Haptics from 'expo-haptics';
+
 import {
   AddPromptsScreen,
   AgeBlockerScreen,
@@ -32,12 +34,14 @@ import {
 import { AlbumPickerScreen, MediaPicker } from '../Common';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { AppState, Linking, Modal } from 'react-native';
+import { CenterModal, CenterModalRef } from '@components';
 import {
   CommonActions,
   EventArg,
   useNavigation,
 } from '@react-navigation/native';
 import { NavigationProp, OnboardingFlowStackParamList, Props } from './types';
+import { NoInternetModal, StepOnboardModal } from './components';
 import { UserInfoStorageKeys, primitiveStorage } from '@storage';
 import { useAppAssets, useFetchInitData, useUserDetailsQuery } from '@hooks';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -45,14 +49,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { FinishOnboardingProvider } from './providers';
 import NetInfo from '@react-native-community/netinfo';
 import { ReplyProvider } from '../PostOnboarding/screens/ChatMessages/providers';
-import { NoInternetModal, StepOnboardModal } from './components';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import navigatorOptions from '../navigatorOptions';
 import { preloadImages } from '@utils';
 import { progressMap } from './hooks/progressMap';
 import { useProfileProgress } from './hooks';
-import { CenterModal, CenterModalRef } from '@components';
-import * as Haptics from 'expo-haptics';
 
 const OnboardingFlowStack =
   createNativeStackNavigator<OnboardingFlowStackParamList>();

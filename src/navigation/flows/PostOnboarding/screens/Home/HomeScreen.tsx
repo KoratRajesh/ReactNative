@@ -53,12 +53,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { InitData } from '@types';
 import { Modal } from 'react-native';
 import { PauseModeModal } from '@navigation/flows/Common';
+import { PreferenceTypes } from '../Preferences/types';
 import { QueryKeyGenerator } from '@utils';
 import styles from './styles';
 import { useIsFocused } from '@react-navigation/native';
 import { useLocation } from '@navigation/flows/Blockers/hooks';
 import { useQueryClient } from '@providers';
-import { PreferenceTypes } from '../Preferences/types';
 
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
 
@@ -163,12 +163,12 @@ const HomeScreen = ({ navigation }: Props) => {
   };
 
   useEffect(() => {
-    if (!(userAppConfig?.memeVibeModalShown ?? false)) {
+    if (userAppConfig && !(userAppConfig?.memeVibeModalShown ?? false)) {
       navigation.navigate('Preferences', {
         preference: PreferenceTypes.MEME_PREFERENCE,
       });
     }
-  }, [navigation, userAppConfig?.memeVibeModalShown]);
+  }, [navigation, userAppConfig]);
 
   useEffect(() => {
     if (userDetails?.isResetOperationPending) {
