@@ -180,35 +180,26 @@ const VibeSeedsSection = forwardRef<SeedRef, Props>(
             {seedItem.tagTitle}
           </StyledText>
           <Show when={(seedItem.subtopics?.length ?? 0) > 0}>
-            <Show
-              when={selectedExpandCategory !== seedItem.tagId && isSelected}
-              fallback={
-                <Pressable
-                  style={[
-                    seedItem.tagId === selectedExpandCategory
-                      ? styles.openDropdown
-                      : styles.closeDropdown,
-                    styles.dropdownIcon,
-                  ]}
-                  onPress={() => {
-                    if (!isSelected) toggleSeed(true);
-                    setSelectedExpandCategory(
-                      selectedExpandCategory === seedItem.tagId
-                        ? 0
-                        : seedItem.tagId
-                    );
-                  }}
-                >
-                  {seedItem.tagId === selectedExpandCategory ? (
-                    <MinusIcon color={colors.primary.yaleBlue} size={12} />
-                  ) : (
-                    <ArrowIcon color={colors.primary.yaleBlue} size={12} />
-                  )}
-                </Pressable>
-              }
+            <Pressable
+              style={[
+                seedItem.tagId === selectedExpandCategory
+                  ? styles.openDropdown
+                  : styles.closeDropdown,
+                styles.dropdownIcon,
+              ]}
+              onPress={() => {
+                if (!isSelected) toggleSeed(true);
+                setSelectedExpandCategory(
+                  selectedExpandCategory === seedItem.tagId ? 0 : seedItem.tagId
+                );
+              }}
             >
-              <View />
-            </Show>
+              {seedItem.tagId === selectedExpandCategory ? (
+                <MinusIcon color={colors.primary.yaleBlue} size={12} />
+              ) : (
+                <ArrowIcon color={colors.primary.yaleBlue} size={12} />
+              )}
+            </Pressable>
           </Show>
         </Pressable>
       );

@@ -59,7 +59,6 @@ const MemeVibeScreen = ({
 
   const { mutate: seedMutate } = useMemeSeedsMutation({
     onSettled: () => setIsPreferenceChanged(true),
-    onSuccess: () => {},
   });
   const [memePreferenceModal, setMemePreferenceModal] = useState(false);
 

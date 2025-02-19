@@ -75,7 +75,7 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
 
   const navigateToPersonalSettingsScreen = () => {
     const selectedSeeds = vibeSeedsSectionRef.current?.getSelectedSeeds().size;
-    if (selectedSeeds && selectedSeeds < 3) {
+    if (selectedSeeds && selectedSeeds < MIN_MEME_VIBE_SELECTIONS) {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       Toast.show({
         type: 'infoIconToast',
