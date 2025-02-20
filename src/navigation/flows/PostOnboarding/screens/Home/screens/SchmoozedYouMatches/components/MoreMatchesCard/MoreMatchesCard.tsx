@@ -25,7 +25,7 @@ const MoreMatchesCard = () => {
     if (!onlyVerifiedProfiles || !totalVerifiedProfiles) {
       return (
         <StyledText style={styles.text}>
-          {`Don't miss out! Respond above matches to unlock your hidden likes.`}
+          {`Don't miss out! Respond to above matches to unlock your hidden likes.`}
         </StyledText>
       );
     }

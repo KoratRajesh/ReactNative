@@ -8,4 +8,5 @@ export interface Props {
 export type SeedRef = {
   getSelectedSeeds: () => number[];
   getSelectedTopics: () => number[];
+  isSuptopicChange?: () => boolean;
 };

@@ -58,7 +58,6 @@ const MemeVibeScreen = ({
     onSettled: () => setIsPreferenceChanged(true),
   });
   const [memePreferenceModal, setMemePreferenceModal] = useState(false);
-  const isSubtopicEditRef = useRef(false);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -102,6 +101,10 @@ const MemeVibeScreen = ({
         return;
       }
 
+      const editedSubtopics = vibeSeedsSectionRef.current?.isSuptopicChange
+        ? vibeSeedsSectionRef.current?.isSuptopicChange()
+        : false;
+      console.log(editedSubtopics);
       if (navigation.canGoBack()) {
         if (isPreferenceChanged) {
           if (vibeSeed) {
@@ -116,7 +119,7 @@ const MemeVibeScreen = ({
             eventType: EventEnum.MemePreferences,
             eventName: 'Edited meme vibe',
             properties: {
-              whether_edited_subtopics: isSubtopicEditRef.current,
+              whether_edited_subtopics: editedSubtopics,
             },
           });
           seedMutate({

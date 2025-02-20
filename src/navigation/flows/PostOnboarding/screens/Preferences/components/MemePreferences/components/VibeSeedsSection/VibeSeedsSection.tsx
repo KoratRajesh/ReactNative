@@ -30,6 +30,7 @@ const VibeSeedsSection = forwardRef<SeedRef, Props>(
     const isDataInitializedRef = useRef(false);
     const [selectedSeeds, setSelectedSeeds] = useState<number[]>([]);
     const [selectedTopics, setSelectedTopics] = useState<number[]>([]);
+    const isSubtopicEditRef = useRef(false);
 
     const { data: categorySeeds = [] } = useMemeSeedsQueryV2({
       select: (data) => data.data.memeVibeSeeds,
@@ -75,6 +76,7 @@ const VibeSeedsSection = forwardRef<SeedRef, Props>(
     useImperativeHandle(ref, () => ({
       getSelectedSeeds: () => selectedSeeds,
       getSelectedTopics: () => selectedTopics,
+      isSuptopicChange: () => isSubtopicEditRef.current,
     }));
 
     const toggleSeed = (
@@ -115,6 +117,8 @@ const VibeSeedsSection = forwardRef<SeedRef, Props>(
           } else {
             newSeeds = newSeeds.filter((id) => id !== seedItem.tagId);
           }
+        } else {
+          isSubtopicEditRef.current = true;
         }
         return newSeeds;
       });
