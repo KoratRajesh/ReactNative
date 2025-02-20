@@ -76,6 +76,7 @@ const QueryKeyGenerator = {
   OtherUser: (userId: number) => ['users', userId],
   SelfUser: () => ['users', 'self'],
   SelfUserMemeSeeds: () => ['users', 'self', 'seeds'],
+  SelfUserMemeSeedsV2: () => ['users', 'self', 'seeds', 'v2'],
   BookmarkData: () => ['bookmark', 'users'],
   VerificationPose: () => ['verification', 'pose'],
   RekogSessionId: () => ['rekog', 'session-id'],
@@ -197,7 +198,6 @@ const QueryKeyGenerator = {
   ],
   CsFaqsSearch: (query: string) => ['customer-support', 'faqs', query],
   BingelistData: () => ['bingelist', 'data'],
-  OnboardingStepsData: () => ['Onboarding', 'Steps', 'Data'],
 } as const;
 
 export default QueryKeyGenerator;

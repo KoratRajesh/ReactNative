@@ -6,6 +6,7 @@ export { default as ForceUpdateIntervention } from './ForceUpdateIntervention';
 export { default as NotificationIntervention } from './NotificationIntervention';
 export { default as ResetCompleteIntervention } from './ResetCompleteIntervention';
 export { default as UpdateProfileIntervention } from './UpdateProfileIntervention';
+export { default as MemePreferenceIntervention } from './MemePreferenceIntervention';
 
 export {
   RatingReviewModal as RatingReviewInterventionContent,

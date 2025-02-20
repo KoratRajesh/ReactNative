@@ -6,9 +6,15 @@ import {
   colors,
   borderRadii,
   borderWidths,
+  stroke,
 } from '@foundation';
 
 const styles = StyleSheet.create({
+  divider: {
+    backgroundColor: colors.divider.dividerBlueDiv,
+    height: stroke['md'],
+    width: '100%',
+  },
   headerRow: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -25,7 +31,6 @@ const styles = StyleSheet.create({
   list: {
     gap: dimensions[10],
     paddingBottom: dimensions[8],
-    paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
   preferenceButtonText: {
     color: colors.primary.yaleBlue,

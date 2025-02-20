@@ -5,33 +5,29 @@ import {
   useRef,
   useState,
 } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { StyledText } from '@components';
 import * as Haptics from 'expo-haptics';
-import { Show, StyledText, Switch } from '@components';
-
-import { useMemeSeedsQuery } from '@hooks';
-
+import { useMemeSeedsQueryV2 } from '@hooks';
 import styles from './styles';
-
-import type { MemeSeed } from '@types';
 import type { SectionRef } from '../../types';
-import { colors } from '@foundation';
+import { SeedData } from '@api/v3/tags/types';
 
 const CategorySection = forwardRef<SectionRef>((_, ref) => {
   const [selectedSeedsData, setSelectedSeedsData] = useState(() => ({
-    seeds: new Map<number, MemeSeed>(),
+    seeds: new Map<number, SeedData>(),
   }));
   const { seeds: selectedSeeds } = selectedSeedsData;
 
   const isDataInitializedRef = useRef(false);
-  const { data = [] } = useMemeSeedsQuery({
-    select: (data) => data.categorySeeds,
+  const { data = [] } = useMemeSeedsQueryV2({
+    select: (data) => data.data.filterSeeds,
     onSuccess: (data) => {
       if (!isDataInitializedRef.current) {
-        const newSelectedSeedMap = new Map<number, MemeSeed>();
+        const newSelectedSeedMap = new Map<number, SeedData>();
         data.forEach((seed) => {
           if (seed.isFollowed) {
-            newSelectedSeedMap.set(seed.id, seed);
+            newSelectedSeedMap.set(seed.tagId, seed);
           }
         });
         setSelectedSeedsData({ seeds: newSelectedSeedMap });
@@ -43,69 +39,51 @@ const CategorySection = forwardRef<SectionRef>((_, ref) => {
 
   useImperativeHandle(ref, () => ({
     getSelectedSeeds: () => {
-      const selectedSeedsList: MemeSeed[] = [];
+      const selectedSeedsList: SeedData[] = [];
       selectedSeeds.forEach((seed) => selectedSeedsList.push(seed));
       return selectedSeedsList;
     },
   }));
 
-  const renderedContent: ReactNode[] = [];
-  data.forEach((seed, index) => {
-    const isSeedSelected = selectedSeeds.has(seed.id);
-    const toggleSeed = (isSelected: boolean) => {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-      setSelectedSeedsData(({ seeds }) => {
-        if (isSelected) {
-          seeds.set(seed.id, seed);
-        } else {
-          seeds.delete(seed.id);
-        }
+  const handleToggleSeed = (item: SeedData, isSelected: boolean) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    setSelectedSeedsData(({ seeds }) => {
+      if (isSelected) {
+        seeds.set(item.tagId, item);
+      } else {
+        seeds.delete(item.tagId);
+      }
+      return { seeds };
+    });
+  };
 
-        return { seeds };
-      });
-    };
-
-    renderedContent.push(
-      <View key={seed.id} style={styles.tile}>
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          <StyledText style={styles.tileLabel} variant="b1-m">
-            {seed.name}
-          </StyledText>
-          <Show when={seed.isNew}>
-            <NewChip />
-          </Show>
-        </View>
-        <Switch isSelected={isSeedSelected} onChange={toggleSeed} />
-      </View>
+  const renderedChips: ReactNode[] = [];
+  data.map((item) => {
+    const isSelected = selectedSeeds.has(item.tagId);
+    renderedChips.push(
+      <Pressable
+        key={item.tagId}
+        style={[styles.chipWrapper, isSelected ? styles.selectedChip : null]}
+        onPress={() => handleToggleSeed(item, !isSelected)}
+      >
+        <StyledText
+          style={isSelected ? styles.selectedChipText : styles.chipText}
+          variant="b2-m"
+        >
+          {item.tagTitle}
+        </StyledText>
+      </Pressable>
     );
-
-    if (index !== data.length - 1) {
-      renderedContent.push(
-        <View key={`divider-${index}`} style={styles.divider} />
-      );
-    }
   });
 
   return (
     <View style={styles.wrapper}>
-      <StyledText
-        style={{ color: colors.typography.vampireBlack }}
-        variant="b1-m"
-      >
-        Select if you like to see memes in below category
+      <StyledText style={styles.title} variant="h4">
+        Safety filters
       </StyledText>
-      {renderedContent}
+      <View style={styles.rowList}>{renderedChips}</View>
     </View>
   );
 });
 
 export default CategorySection;
-const NewChip = () => {
-  return (
-    <View style={styles.newChipWrapper}>
-      <StyledText style={{ color: colors.common.white }} variant="c1-m">
-        NEW
-      </StyledText>
-    </View>
-  );
-};

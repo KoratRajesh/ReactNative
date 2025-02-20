@@ -1,8 +1,8 @@
+import { SeedData } from '@api/v3/tags/types';
 import type {
   Gender,
   HumanFaceReviewState,
   MatchReasonRaw,
-  MemeSeed,
   MemeVibeRaw,
   OtherProfile,
   Prompt,
@@ -285,10 +285,10 @@ type SaveUserProfileAPIInputData = Nullable<
     matchWithMaxAge: number;
     matchWithMinAge: number;
     maxMatchDistance: number;
-    memeCategoryItems: MemeSeed[];
-    memeInterestItems: MemeSeed[];
-    memeLanguageItems: MemeSeed[];
-    memeSeedItems: MemeSeed[];
+    memeCategoryItems: SeedData[];
+    memeInterestItems: SeedData[];
+    memeLanguageItems: SeedData[];
+    memeSeedItems: SeedData[];
     memes: string[];
     occupationalStatus: string;
     profilePhoto: string;

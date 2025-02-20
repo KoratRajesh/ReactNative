@@ -196,7 +196,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   }, [chatRoomId, isOfferActive]);
 
   const callAPI = useCallback(async () => {
-    console.log(userAppConfig?.swiggyFirstCouponApiCall);
     if (!userAppConfig?.swiggyFirstCouponApiCall) {
       await mutateAsync({});
       initData({ swiggyFirstCouponApiCall: true });

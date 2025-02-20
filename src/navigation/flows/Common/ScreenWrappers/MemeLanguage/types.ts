@@ -1,10 +1,10 @@
-import { MemeSeed } from '@types';
+import { SeedData } from '@api/v3/tags/types';
 
 export type Props = {
   onMutateSuccess: () => void;
-  flow: 'underage' | 'onboarding';
+  flow: ' ' | 'onboarding';
 };
 
 export interface SectionRef {
-  getSelectedSeeds: () => MemeSeed[];
+  getSelectedSeeds: () => SeedData[];
 }
