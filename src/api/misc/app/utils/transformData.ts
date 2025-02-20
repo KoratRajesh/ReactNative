@@ -3,6 +3,12 @@ import { InitData, InitDataPublic, InitDataPublicRaw, Init_Raw } from '@types';
 const transformInitData = (rawData: Init_Raw) => {
   const { delete_profile, ugc_terms_and_conditions } = rawData;
   const transformedData: InitData = {
+    schmoozedYouConfig: {
+      complimentsSlotSize:
+        rawData.schmoozed_you_config.compliments_slot_size ?? 4,
+      totalSyMatchesPerPage:
+        rawData.schmoozed_you_config.total_sy_matches_per_page ?? 12,
+    },
     swiggyValentinesCampaignDetails: {
       isOfferActive:
         rawData.swiggy_valentines_campaign_details.is_offer_active ?? false,

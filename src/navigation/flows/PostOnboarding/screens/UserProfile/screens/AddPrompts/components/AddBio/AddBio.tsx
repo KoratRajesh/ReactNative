@@ -47,7 +47,7 @@ const AddBio = ({
   const aiFeedbackContainerRef = useRef<AiFeedbackContainerRef>(null);
 
   const [uiState, setUiState] = useState({
-    isButtonVisible: false,
+    isButtonVisible: showFeedbackButton,
     isAiPromptVisible: false,
     isWaitingForUserInput: false,
   });
