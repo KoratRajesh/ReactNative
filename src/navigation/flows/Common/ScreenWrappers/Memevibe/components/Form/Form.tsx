@@ -38,7 +38,7 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
   const { bottom } = useSafeAreaInsets();
   const bottomMenuStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
 
-  const { setSuccessStatus, getFailedKeysWithValues } =
+  const { setSuccessStatus, getFailedKeysWithValues, storeStepStatusLocally } =
     useOnboardingStepsCompletion();
   const isDataInitializedRef = useRef(false);
   const { data: categorySeeds = [] } = useMemeSeedsQueryV2({
@@ -90,6 +90,7 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
         // memeSeedItems: parsedSelectedSeeds,
       };
       if (flow === 'onboarding') {
+        storeStepStatusLocally('memeVibe', uploadObj);
         uploadObj['onboardingStatus'] = 'MEMEVIBE';
         uploadObj['isOnboarding'] = true;
         Object.assign(uploadObj, getFailedKeysWithValues('memeVibe'));

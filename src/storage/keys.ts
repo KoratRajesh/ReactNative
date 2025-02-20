@@ -65,4 +65,6 @@ export enum MetaInfoStorageKeys {
   SYVerificationCheck = 'meta.syVerificationCheck',
   ShowMatchRecInterventions = 'meta.showMatchRecInterventions',
   ValentineOfferDismissTs = 'meta.valentineOfferDismissTs',
+  OnboardingStepsInfo = 'user.onboardingStepsInfo',
+  OnboardingUserInfo = 'user.onboardingUserInfo',
 }

@@ -28,7 +28,7 @@ const MemeLanguage = ({ onMutateSuccess, flow }: Props) => {
     select: (data) => data.data,
   });
 
-  const { setSuccessStatus, getFailedKeysWithValues } =
+  const { setSuccessStatus, getFailedKeysWithValues, storeStepStatusLocally } =
     useOnboardingStepsCompletion();
   const { mutate } = useUserDetailsMutation({});
   const { isLoading: isSavingSeeds, mutate: seedMutate } = useMemeSeedsMutation(
@@ -88,6 +88,7 @@ const MemeLanguage = ({ onMutateSuccess, flow }: Props) => {
         selectedCategorySeeds?.map((seed) => seed.tagId) || [];
       const uploadObj = {};
       if (flow === 'onboarding') {
+        storeStepStatusLocally('memeLanguage', uploadObj);
         uploadObj['onboardingStatus'] = 'MEMELANGUAGE';
         uploadObj['isOnboarding'] = true;
         Object.assign(uploadObj, getFailedKeysWithValues('memeLanguage'));

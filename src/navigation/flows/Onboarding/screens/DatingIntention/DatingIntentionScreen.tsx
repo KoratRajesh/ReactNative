@@ -18,7 +18,7 @@ const DatingIntentionScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
   const [selectedIntention, setSelectedIntention] = useState<DatingGoals>();
-  const { setSuccessStatus, getFailedKeysWithValues } =
+  const { setSuccessStatus, getFailedKeysWithValues, storeStepStatusLocally } =
     useOnboardingStepsCompletion();
   const { data } = useFetchInitData({
     select: (data) => data.datingIntentionChoicesWithDescription,
@@ -40,6 +40,9 @@ const DatingIntentionScreen = ({ navigation }: Props) => {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { datingIntentions: sortedDI, ...storedValues } =
       getFailedKeysWithValues('datingIntentions');
+    storeStepStatusLocally('datingIntentions', {
+      datingIntentions: selectedIntention?.title,
+    });
     mutateAsync({
       datingIntentions: selectedIntention?.title,
       ...storedValues,
