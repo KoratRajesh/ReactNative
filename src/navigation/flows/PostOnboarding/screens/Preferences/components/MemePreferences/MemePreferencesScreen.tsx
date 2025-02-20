@@ -6,7 +6,7 @@ import {
   LanguageSeedsSection,
   VibeSeedsSection,
 } from './components';
-import { Modal, Pressable, ScrollView, View } from 'react-native';
+import { AppState, Modal, Pressable, ScrollView, View } from 'react-native';
 import type { Props, SeedRef } from './types';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -24,7 +24,7 @@ import { StyledText } from '@components';
 import Toast from 'react-native-toast-message';
 import { dimensions } from '@foundation';
 import styles from './styles';
-import { useNavigation } from '@react-navigation/native';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { useQueryClient } from '@providers';
 
 const VIBE_SEED_HEIGHT = dimensions[28];
@@ -39,6 +39,7 @@ const MemeVibeScreen = ({
 }: Props) => {
   const [isPreferenceChanged, setIsPreferenceChanged] = useState(false);
   const navigation = useNavigation();
+  const isFocused = useIsFocused();
 
   const { data: seedData } = useMemeSeedsQueryV2({
     select: (data) => data.data,
@@ -55,7 +56,7 @@ const MemeVibeScreen = ({
   const queryClient = useQueryClient();
 
   const { mutate: seedMutate } = useMemeSeedsMutation({
-    onSettled: () => setIsPreferenceChanged(true),
+    onSettled: () => setIsPreferenceChanged(false),
   });
   const [memePreferenceModal, setMemePreferenceModal] = useState(false);
 
@@ -104,7 +105,6 @@ const MemeVibeScreen = ({
       const editedSubtopics = vibeSeedsSectionRef.current?.isSuptopicChange
         ? vibeSeedsSectionRef.current?.isSuptopicChange()
         : false;
-      console.log(editedSubtopics);
       if (navigation.canGoBack()) {
         if (isPreferenceChanged) {
           if (vibeSeed) {
@@ -152,6 +152,18 @@ const MemeVibeScreen = ({
       removedSeed,
     ]
   );
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (status) => {
+      if (status === 'background') {
+        saveSeedQueryData();
+      }
+    });
+    if (!isFocused) {
+      saveSeedQueryData();
+    }
+    return subscription.remove;
+  }, [isFocused, saveSeedQueryData]);
 
   useEffect(() => {
     let timeout: NodeJS.Timeout;

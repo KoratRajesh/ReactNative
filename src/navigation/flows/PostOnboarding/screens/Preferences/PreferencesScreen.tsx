@@ -74,7 +74,8 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
   };
 
   const navigateToPersonalSettingsScreen = () => {
-    const selectedSeeds = vibeSeedsSectionRef.current?.getSelectedSeeds().size;
+    const selectedSeeds =
+      vibeSeedsSectionRef.current?.getSelectedTopics().length;
     if (selectedSeeds && selectedSeeds < MIN_MEME_VIBE_SELECTIONS) {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       Toast.show({
@@ -179,7 +180,7 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
           onTabPress={(e) => {
             if (e.route.key === PreferenceTypes.MATCH_PREFERENCE) {
               const selectedSeeds =
-                vibeSeedsSectionRef.current?.getSelectedSeeds().size;
+                vibeSeedsSectionRef.current?.getSelectedTopics().length;
               if (selectedSeeds && selectedSeeds < MIN_MEME_VIBE_SELECTIONS) {
                 e.preventDefault();
                 Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
