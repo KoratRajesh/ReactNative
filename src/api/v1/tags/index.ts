@@ -1,1 +1,1 @@
-export { updateMemeSeedCollectionV2 } from './tags';
+export * from './tags';

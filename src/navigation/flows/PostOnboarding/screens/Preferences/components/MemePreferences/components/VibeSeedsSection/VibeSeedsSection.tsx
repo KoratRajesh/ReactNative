@@ -126,7 +126,7 @@ const VibeSeedsSection = forwardRef<SeedRef, Props>(
                     (isSelected) => toggleSeed(secondSeedItem, isSelected)
                   )
                 ) : (
-                  <View style={{ flex: 1 }} />
+                  <View style={styles.emptyBox} />
                 )}
                 <Show when={selectedExpandCategory === firstSeedItem.tagId}>
                   <TooltipView
@@ -238,17 +238,8 @@ const TooltipView = ({
   return (
     <Animated.View entering={FadeInUp}>
       <View style={styles.tooltipWrapper}>
-        <View
-          style={{
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-          }}
-        >
-          <StyledText
-            style={{ color: colors.typography.vampireBlack }}
-            variant="b2-m"
-          >
+        <View style={styles.tooltipInsideWrap}>
+          <StyledText style={styles.subTopicTitle} variant="b2-m">
             Choose a sub-topic you like (optional)
           </StyledText>
           <Pressable onPress={onCrossPress}>
@@ -261,12 +252,7 @@ const TooltipView = ({
               key={`${item}-${index}`}
               style={[
                 styles.chipWrapper,
-                isSelected(item.tagId)
-                  ? {
-                      backgroundColor: colors.background.tidalGreen,
-                      borderColor: colors.greenShades.greenDull1,
-                    }
-                  : null,
+                isSelected(item.tagId) ? styles.selectedSubtopic : null,
               ]}
               onPress={() => {
                 toggleSeed(item, !isSelected(item.tagId));
@@ -276,8 +262,8 @@ const TooltipView = ({
                 variant="c1-m"
                 style={
                   isSelected(item.tagId)
-                    ? { color: colors.typography.vampireBlack }
-                    : { color: colors.typography.onyx }
+                    ? styles.selectedSubTopicName
+                    : styles.normalSubTopicName
                 }
               >
                 {item.tagTitle}

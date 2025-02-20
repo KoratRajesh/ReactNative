@@ -74,6 +74,7 @@ const styles = StyleSheet.create({
     right: -dimensions[2.5],
     width: dimensions[5],
   },
+  emptyBox: { flex: 1 },
   emptyWrapper: {
     flex: 1,
     paddingHorizontal: dimensions[2],
@@ -100,6 +101,7 @@ const styles = StyleSheet.create({
     paddingBottom: dimensions[5],
     paddingHorizontal: dimensions[6],
   },
+  normalSubTopicName: { color: colors.typography.onyx },
   openDropdown: {
     transform: [
       {
@@ -111,6 +113,10 @@ const styles = StyleSheet.create({
     right: dimensions[18],
   },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: dimensions[4] },
+  saveButton: {
+    paddingTop: 4,
+  },
+  selectedSubTopicName: { color: colors.typography.vampireBlack },
   selectedWrapper: {
     backgroundColor: colors.background.tidalGreen,
     borderColor: colors.divider.dividerBlueDiv,
@@ -120,6 +126,11 @@ const styles = StyleSheet.create({
     bottom: '100%',
     position: 'absolute',
     top: -16,
+  },
+  tooltipInsideWrap: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
   },
   tooltipWrapper: {
     backgroundColor: colors.primary.blueShadesBlue_10,
