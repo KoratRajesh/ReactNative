@@ -9,6 +9,7 @@ import {
   useSchmoozedYouCache,
   useSchmoozedYouMatchesV2,
   useUserDetailsQuery,
+  useFetchInitData,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 
@@ -41,11 +42,14 @@ import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { PreferenceTypes } from '../../../Preferences/types';
 
-const MATCHES_PER_PAGE = 12;
 const NUM_COLS = 2;
 const SchmoozedYouScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
+
+  const { data: schmoozedYouConfig } = useFetchInitData({
+    select: (data) => data.schmoozedYouConfig,
+  });
 
   const queryClient = useQueryClient();
 
@@ -203,7 +207,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   }, [syGrid]);
 
   const renderFooter = () => {
-    if (totalMatchesCount > MATCHES_PER_PAGE) {
+    if (totalMatchesCount > (schmoozedYouConfig?.totalSyMatchesPerPage ?? 0)) {
       return <MoreMatchesCard />;
     } else return null;
   };
