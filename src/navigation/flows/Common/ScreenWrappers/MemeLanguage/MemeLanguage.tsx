@@ -87,17 +87,34 @@ const MemeLanguage = ({ onMutateSuccess, flow }: Props) => {
       const filterSeedIds: number[] =
         selectedCategorySeeds?.map((seed) => seed.tagId) || [];
       const uploadObj = {};
+
+      let storesIDs: number[] = [];
       if (flow === 'onboarding') {
-        storeStepStatusLocally('memeLanguage', uploadObj);
+        storeStepStatusLocally('memeLanguage', {
+          memeVibeIds: followedTagIds,
+          memeFilterIds: filterSeedIds,
+          memeLanguageIds: languageSeedIds,
+        });
+        const failedKeysWithValues = getFailedKeysWithValues('memeLanguage');
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        const { memeVibe, memeLanguage, ...updatedFailedKeysWithValues } =
+          failedKeysWithValues;
+
+        const failedIds = failedKeysWithValues['memeVibeIds'];
+        storesIDs =
+          Array.isArray(failedIds) &&
+          failedIds.every((item) => typeof item === 'number')
+            ? failedIds
+            : [];
         uploadObj['onboardingStatus'] = 'MEMELANGUAGE';
         uploadObj['isOnboarding'] = true;
-        Object.assign(uploadObj, getFailedKeysWithValues('memeLanguage'));
+        Object.assign(uploadObj, updatedFailedKeysWithValues);
       }
       mutate(uploadObj);
       seedMutate({
         language_seeds: languageSeedIds,
         filter_seeds: filterSeedIds,
-        meme_vibe_seeds: followedTagIds,
+        meme_vibe_seeds: followedTagIds.length > 0 ? followedTagIds : storesIDs,
       });
       onMutateSuccess();
     }

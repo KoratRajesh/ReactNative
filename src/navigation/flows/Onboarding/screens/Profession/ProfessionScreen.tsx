@@ -84,14 +84,14 @@ const ProfessionScreen = ({ navigation }: Props) => {
         };
       }
     );
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { occupationalStatus: sortedOS, ...storedValues } =
-      getFailedKeysWithValues('occupationalStatus');
     storeStepStatusLocally('occupationalStatus', {
       occupationalStatus: selectedProfession.toLowerCase(),
       school: name.school,
       work: name.work,
     });
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { occupationalStatus: sortedOS, ...storedValues } =
+      getFailedKeysWithValues('occupationalStatus');
     mutateAsync({
       occupationalStatus: selectedProfession.toLowerCase(),
       ...basicDetails,

@@ -51,12 +51,9 @@ import NetInfo from '@react-native-community/netinfo';
 import { ReplyProvider } from '../PostOnboarding/screens/ChatMessages/providers';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import navigatorOptions from '../navigatorOptions';
-import { preloadImages, QueryKeyGenerator } from '@utils';
+import { preloadImages } from '@utils';
 import { progressMap } from './hooks/progressMap';
 import { useProfileProgress } from './hooks';
-import { useQueryClient } from '@providers';
-import { OnboardingInputData } from '@hooks/onboarding/types';
-import { UserProfile } from '@types';
 
 const OnboardingFlowStack =
   createNativeStackNavigator<OnboardingFlowStackParamList>();
@@ -88,61 +85,6 @@ const OnboardingFlow = ({ onComplete }: Props) => {
       }
     });
   };
-  const queryClient = useQueryClient();
-
-  useEffect(() => {
-    const onboardData = primitiveStorage.getString(
-      MetaInfoStorageKeys.OnboardingUserInfo
-    );
-    const onboardUserInfoJson = onboardData
-      ? (JSON.parse(onboardData) as OnboardingInputData)
-      : {};
-    queryClient.setQueryData(
-      QueryKeyGenerator.SelfUser(),
-      (oldData: UserProfile) => {
-        if (!oldData) return oldData;
-        return {
-          ...oldData,
-          firstName: onboardUserInfoJson.firstName ?? oldData.firstName,
-          isNameHidden:
-            onboardUserInfoJson.isNameHidden ?? oldData.isNameHidden,
-          gender: onboardUserInfoJson.gender ?? oldData.gender,
-          dob: onboardUserInfoJson.dob ?? oldData.dob,
-          occupationalStatus:
-            onboardUserInfoJson.occupationalStatus ??
-            oldData.occupationalStatus,
-          school: onboardUserInfoJson.school ?? oldData.school,
-          work: onboardUserInfoJson.work ?? oldData.work,
-          datingIntentions:
-            onboardUserInfoJson.datingIntentions ?? oldData.datingIntentions,
-          watchlist: onboardUserInfoJson.watchlist ?? oldData.watchlist,
-          artists: onboardUserInfoJson.artists ?? oldData.artists,
-          matchWithGenders:
-            onboardUserInfoJson.matchWithGenders ?? oldData.matchWithGenders,
-          matchWithMaxAge:
-            onboardUserInfoJson.matchWithMaxAge ?? oldData.matchWithMaxAge,
-          matchWithMinAge:
-            onboardUserInfoJson.matchWithMinAge ?? oldData.matchWithMinAge,
-        };
-      }
-    );
-    queryClient.setQueryData(
-      QueryKeyGenerator.SelfUserMemeSeeds(),
-      (oldData: SeedCollectionData) => {
-        if (!oldData) return oldData;
-        return {
-          ...oldData,
-          vibeSeeds: onboardUserInfoJson.memeSeedItems ?? oldData.vibeSeeds,
-          categorySeeds:
-            onboardUserInfoJson.memeCategoryItems ?? oldData.categorySeeds,
-          interestSeeds:
-            onboardUserInfoJson.memeInterestItems ?? oldData.interestSeeds,
-          languageSeeds:
-            onboardUserInfoJson.memeLanguageItems ?? oldData.languageSeeds,
-        };
-      }
-    );
-  }, [queryClient]);
 
   useEffect(() => {
     const unsubscribe = NetInfo.addEventListener((event) => {

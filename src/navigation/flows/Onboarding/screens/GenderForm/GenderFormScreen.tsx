@@ -84,9 +84,6 @@ const GenderFormScreen = ({ navigation }: Props) => {
     if (!gender) {
       return;
     }
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { gender: storedGender, ...storedValues } =
-      getFailedKeysWithValues('gender');
     increaseProgress(1);
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingBasicDetails,
@@ -98,6 +95,9 @@ const GenderFormScreen = ({ navigation }: Props) => {
     storeStepStatusLocally('gender', {
       gender: gender as GenderFields,
     });
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { gender: storedGender, ...storedValues } =
+      getFailedKeysWithValues('gender');
     mutateAsync({
       isOnboarding: true,
       gender: gender as GenderFields,

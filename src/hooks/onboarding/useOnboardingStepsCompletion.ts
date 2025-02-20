@@ -1,11 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useCallback } from 'react';
 import { OnboardingInputData, OnboardStepKey, QueryData } from './types';
-import { useUserDetailsQuery } from '@hooks/userDetails';
-import { UserProfile } from '@types';
-// import { queryClient } from '@providers';
-// import { QueryKeyGenerator } from '@utils';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { Gender } from '@types';
 const stepsSequence: OnboardStepKey[] = [
   'firstName',
   'gender',
@@ -21,9 +18,6 @@ const stepsSequence: OnboardStepKey[] = [
 ];
 
 const useOnboardingStepsCompletion = () => {
-  // const quaryKey = QueryKeyGenerator.OnboardingStepsData();
-  const { data: userDetails } = useUserDetailsQuery();
-
   const storeStepStatusLocally = (
     key: OnboardStepKey,
     data: OnboardingInputData
@@ -31,7 +25,25 @@ const useOnboardingStepsCompletion = () => {
     const onboardSteps = primitiveStorage.getString(
       MetaInfoStorageKeys.OnboardingStepsInfo
     );
-    const onboardStepsJson = onboardSteps ? JSON.parse(onboardSteps) : {};
+    const onboardStepsJson = onboardSteps
+      ? JSON.parse(onboardSteps)
+      : (Object.fromEntries(
+          (
+            [
+              'firstName',
+              'gender',
+              'dob',
+              'occupationalStatus',
+              'photos',
+              'watchlist',
+              'artists',
+              'matchPreferences',
+              'datingIntentions',
+              'memeVibe',
+              'memeLanguage',
+            ] as OnboardStepKey[]
+          ).map((key) => [key, false])
+        ) as QueryData);
     const updatedStatus = { ...onboardStepsJson };
     updatedStatus[key] = false;
     primitiveStorage.set(
@@ -56,68 +68,20 @@ const useOnboardingStepsCompletion = () => {
     const onboardStepsJson: QueryData = storedSteps
       ? JSON.parse(storedSteps)
       : {};
-    // const queryData = queryClient.getQueryData<QueryData>(quaryKey);
-    // const stepIndex = stepsSequence.indexOf(key);
-    // if (stepIndex === -1) return;
+    const stepIndex = stepsSequence.indexOf(key);
+    if (stepIndex === -1) return;
     const updatedStatus = { ...onboardStepsJson };
-    // for (let i = 0; i <= stepIndex; i++) {
-    //   updatedStatus[stepsSequence[i]] = true;
-    // }
-    updatedStatus[key] = true;
-
-    // Store updated success status
+    for (let i = 0; i <= stepIndex; i++) {
+      updatedStatus[stepsSequence[i]] = true;
+    }
     primitiveStorage.set(
       MetaInfoStorageKeys.OnboardingStepsInfo,
       JSON.stringify(updatedStatus)
     );
-    // queryClient.setQueryData(quaryKey, updatedStatus);
-  };
-
-  const processSpecialKeys = (
-    key: OnboardStepKey,
-    value: any,
-    userDetails?: UserProfile
-  ): any => {
-    switch (key) {
-      case 'occupationalStatus':
-        return value === 'studying'
-          ? userDetails?.school
-            ? { school: userDetails.school }
-            : {}
-          : userDetails?.work
-          ? { work: userDetails.work }
-          : {};
-      case 'watchlist':
-        return {
-          entities: (userDetails?.watchlist ?? []).map((item) => ({
-            externalId: item.externalId,
-            type: item.type,
-          })),
-          externalSource: userDetails?.watchlist?.[0]?.externalSource,
-        };
-      case 'artists':
-        return {
-          externalIds: (userDetails?.artists ?? []).map(
-            (artist) => artist.externalId
-          ),
-          externalSource: userDetails?.artists?.[0]?.externalSource,
-        };
-      case 'matchPreferences':
-        return {
-          matchWithGenders: userDetails?.matchWithGenders,
-          matchWithMaxAge: userDetails?.matchWithMaxAge,
-          matchWithMinAge: userDetails?.matchWithMinAge,
-        };
-      case 'memeVibe':
-        return { memeSeedItems: userDetails?.memeSeedItems };
-      default:
-        return null;
-    }
   };
 
   const getFailedKeysWithValues = useCallback(
     (screenKey: OnboardStepKey): Record<OnboardStepKey, any> => {
-      // const queryData = queryClient.getQueryData<QueryData>(quaryKey);
       const storedSteps = primitiveStorage.getString(
         MetaInfoStorageKeys.OnboardingStepsInfo
       );
@@ -129,30 +93,90 @@ const useOnboardingStepsCompletion = () => {
         return {} as Record<OnboardStepKey, any>;
       const failedKeys = stepsSequence
         .slice(0, screenIndex)
-        .filter((key) => !onboardStepsJson[key]);
+        .filter((key) => onboardStepsJson[key] !== true);
       const values: Record<OnboardStepKey, any> = {} as Record<
         OnboardStepKey,
         any
       >;
-      failedKeys.forEach((key) => {
-        const value = userDetails?.[key];
-        if (value !== null) {
-          values[key] = value;
-        }
-        const specialValue = processSpecialKeys(key, value, userDetails);
-        if (specialValue) {
-          if (key === 'watchlist' || key === 'artists') {
-            values[key] = specialValue;
-          } else {
-            Object.entries(specialValue).forEach(([subKey, subValue]) => {
-              values[subKey as OnboardStepKey] = subValue;
-            });
+      const onboardData = primitiveStorage.getString(
+        MetaInfoStorageKeys.OnboardingUserInfo
+      );
+      let onboardUserInfoJson: OnboardingInputData | null = null;
+      try {
+        onboardUserInfoJson = onboardData
+          ? (JSON.parse(onboardData) as OnboardingInputData)
+          : null;
+      } catch (_) {
+        /* empty */
+      }
+      if (onboardUserInfoJson) {
+        const keyMapping: Record<OnboardStepKey, any> = {
+          firstName: {
+            firstName: onboardUserInfoJson.firstName,
+            isNameHidden: onboardUserInfoJson.isNameHidden,
+          },
+          gender: {
+            gender: onboardUserInfoJson.gender
+              ? (onboardUserInfoJson.gender as Gender)
+              : null,
+          },
+          dob: {
+            dob: onboardUserInfoJson.dob
+              ? new Date(onboardUserInfoJson.dob)
+              : null,
+          },
+          occupationalStatus: {
+            occupationalStatus: onboardUserInfoJson.occupationalStatus,
+            school: onboardUserInfoJson.school,
+            work: onboardUserInfoJson.work,
+          },
+          photos: {},
+          watchlist: {
+            watchlist: Array.isArray(onboardUserInfoJson.watchlist?.entities)
+              ? onboardUserInfoJson.watchlist
+              : {},
+          },
+          artists: {
+            artists: Array.isArray(onboardUserInfoJson.artists?.externalIds)
+              ? onboardUserInfoJson.artists
+              : {},
+          },
+          matchPreferences: {
+            matchWithGenders: Array.isArray(
+              onboardUserInfoJson.matchWithGenders
+            )
+              ? (onboardUserInfoJson.matchWithGenders as Gender[])
+              : [],
+            matchWithMinAge: onboardUserInfoJson.matchWithMinAge,
+            matchWithMaxAge: onboardUserInfoJson.matchWithMaxAge,
+          },
+          datingIntentions: {
+            datingIntentions: onboardUserInfoJson.datingIntentions,
+          },
+          memeVibe: {
+            memeVibeIds: Array.isArray(onboardUserInfoJson.memeVibeIds)
+              ? (onboardUserInfoJson.memeVibeIds as number[])
+              : [],
+          },
+          memeLanguage: {
+            memeFilterIds: Array.isArray(onboardUserInfoJson.memeFilterIds)
+              ? (onboardUserInfoJson.memeFilterIds as number[])
+              : [],
+            memeLanguageIds: Array.isArray(onboardUserInfoJson.memeLanguageIds)
+              ? (onboardUserInfoJson.memeLanguageIds as number[])
+              : [],
+          },
+        };
+        failedKeys.forEach((key) => {
+          if (keyMapping[key]) {
+            Object.assign(values, keyMapping[key]);
           }
-        }
-      });
+        });
+      }
+      console.log('====> ' + JSON.stringify(values));
       return values;
     },
-    [userDetails]
+    []
   );
 
   return {

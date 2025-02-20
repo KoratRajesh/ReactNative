@@ -37,12 +37,12 @@ const DatingIntentionScreen = ({ navigation }: Props) => {
         option: selectedIntention?.title,
       },
     });
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { datingIntentions: sortedDI, ...storedValues } =
-      getFailedKeysWithValues('datingIntentions');
     storeStepStatusLocally('datingIntentions', {
       datingIntentions: selectedIntention?.title,
     });
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { datingIntentions: sortedDI, ...storedValues } =
+      getFailedKeysWithValues('datingIntentions');
     mutateAsync({
       datingIntentions: selectedIntention?.title,
       ...storedValues,

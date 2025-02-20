@@ -198,7 +198,6 @@ const QueryKeyGenerator = {
   ],
   CsFaqsSearch: (query: string) => ['customer-support', 'faqs', query],
   BingelistData: () => ['bingelist', 'data'],
-  OnboardingStepsData: () => ['Onboarding', 'Steps', 'Data'],
 } as const;
 
 export default QueryKeyGenerator;

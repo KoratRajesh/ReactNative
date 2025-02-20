@@ -1,4 +1,4 @@
-import { Artist, Gender, MemeSeed, WatchlistItem } from '@types';
+import { Gender } from '@types';
 export type OnboardStepKey =
   | 'firstName'
   | 'gender'
@@ -25,15 +25,23 @@ export type OnboardingInputData = Nullable<
     occupationalStatus: string;
     school: string;
     work: string;
-    watchlist?: WatchlistItem[];
-    artists?: Artist[];
+    watchlist?: {
+      entities: {
+        externalId: number;
+        type: string;
+      }[];
+      externalSource?: string;
+    };
+    artists?: {
+      externalIds: string[];
+      externalSource?: string;
+    };
     matchWithGenders: Gender[];
     matchWithMinAge: number;
     matchWithMaxAge: number;
     datingIntentions: string;
-    memeSeedItems: MemeSeed[];
-    memeCategoryItems: MemeSeed[];
-    memeInterestItems: MemeSeed[];
-    memeLanguageItems: MemeSeed[];
+    memeVibeIds: number[];
+    memeFilterIds: number[];
+    memeLanguageIds: number[];
   }>
 >;

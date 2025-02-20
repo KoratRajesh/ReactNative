@@ -119,8 +119,6 @@ const AgeFormScreen = ({ navigation }: Props) => {
   };
 
   const onPressConfirm = useCallback(async () => {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { dob: storedDOB, ...storedValues } = getFailedKeysWithValues('dob');
     confirmationModalRef.current?.dismiss();
     if (ageRef.current) {
       const dob = ageRef.current?.getDob();
@@ -131,6 +129,9 @@ const AgeFormScreen = ({ navigation }: Props) => {
         eventName: 'DOB Save',
       });
       storeStepStatusLocally('dob', { dob: dob });
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { dob: storedDOB, ...storedValues } =
+        getFailedKeysWithValues('dob');
       mutateAsync({
         dob,
         onboardingStatus: 'AGE',

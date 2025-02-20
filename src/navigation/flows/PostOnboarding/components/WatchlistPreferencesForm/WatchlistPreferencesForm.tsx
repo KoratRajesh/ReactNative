@@ -128,7 +128,10 @@ const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
         };
         if (flow == 'onboarding') {
           storeStepStatusLocally('watchlist', {
-            watchlist: Array.from(watchlistDataMap.values()),
+            watchlist: {
+              entities: watchlistItemList,
+              externalSource: watchlistDataSource,
+            },
           });
           mutationObj['onboardingStatus'] = 'WATCHLIST';
           mutationObj['isOnboarding'] = true;

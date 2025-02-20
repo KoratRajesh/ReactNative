@@ -86,14 +86,18 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
         type: 'warningToast',
       });
     } else {
-      const uploadObj = {
-        // memeSeedItems: parsedSelectedSeeds,
-      };
+      const uploadObj = {};
       if (flow === 'onboarding') {
-        storeStepStatusLocally('memeVibe', uploadObj);
+        storeStepStatusLocally('memeVibe', {
+          memeVibeIds: [],
+          memeFilterIds: [],
+          memeLanguageIds: selectedSeeds,
+        });
+        const failedKeysWithValues = getFailedKeysWithValues('memeVibe');
+        const { ...updatedFailedKeysWithValues } = failedKeysWithValues;
         uploadObj['onboardingStatus'] = 'MEMEVIBE';
         uploadObj['isOnboarding'] = true;
-        Object.assign(uploadObj, getFailedKeysWithValues('memeVibe'));
+        Object.assign(uploadObj, updatedFailedKeysWithValues);
       }
       AnalyticsManager.logEvent({
         eventType: EventEnum.OnboardingMemeVibe,

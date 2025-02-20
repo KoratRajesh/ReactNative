@@ -188,7 +188,10 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
         };
         if (flow == 'onboarding') {
           storeStepStatusLocally('artists', {
-            artists: Array.from(artistsDataMap.values()),
+            artists: {
+              externalIds: artistIdList,
+              externalSource: artistDataSource,
+            },
           });
           mutationObj['onboardingStatus'] = 'ARTISTS';
           Object.assign(mutationObj, getFailedKeysWithValues('artists'));
