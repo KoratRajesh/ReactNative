@@ -3,32 +3,30 @@ import { StyleSheet } from 'react-native';
 import { borderRadii, colors, dimensions, borderWidths } from '@foundation';
 
 const styles = StyleSheet.create({
-  categorySeedsWrapper: {
-    flexDirection: 'row',
-    gap: dimensions[3],
+  chipText: {
+    color: colors.typography.onyx,
   },
-  selectedTitle: {
+  chipWrapper: {
+    alignItems: 'center',
+    backgroundColor: colors.background.white,
+    borderColor: colors.divider.dividerBlueDiv,
+    borderRadius: borderRadii['full'],
+    borderWidth: borderWidths['normal'],
+    justifyContent: 'center',
+    padding: dimensions[2],
+  },
+  rowList: { flexDirection: 'row', flexWrap: 'wrap', gap: dimensions[3] },
+  selectedChip: {
     backgroundColor: colors.background.tidalGreen,
     borderColor: colors.divider.dividerBlueDiv,
   },
-  selectedTitleLabel: {
-    color: colors.primary.yaleBlue,
+  selectedChipText: {
+    color: colors.typography.vampireBlack,
   },
-  tileLabel: { color: colors.typography.vampireBlack },
-  title: {
-    alignItems: 'center',
-    backgroundColor: colors.common.white,
-    borderColor: colors.common.white,
-    borderRadius: borderRadii['sm'],
-    borderWidth: borderWidths['normal'],
-    flexDirection: 'row',
-    flex: 1,
-    gap: dimensions[1],
-    height: dimensions[11],
-    padding: dimensions[3],
-  },
+  title: { color: colors.typography.vampireBlack },
   wrapper: {
     gap: dimensions[4],
+    paddingHorizontal: dimensions[5],
   },
 });
 

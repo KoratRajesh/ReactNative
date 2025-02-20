@@ -1,11 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, dimensions } from '@foundation';
 
-import { BaseButton, ScreenFrame, StyledText } from '@components';
-import { ProfileProgressBar } from '../../components';
+import {
+  BaseButton,
+  CenterModal,
+  CenterModalRef,
+  ScreenFrame,
+  StyledText,
+} from '@components';
+import { ConfirmationModal, ProfileProgressBar } from '../../components';
 
 import type { FieldRef, FormFieldRef, GenderFields, Props } from './types';
 import { styles } from './styles';
@@ -26,6 +32,8 @@ import { checkInstalledApps } from '@utils';
 
 const GenderFormScreen = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
+  const confirmationModalRef = useRef<CenterModalRef>(null);
+  const [selectedGender, setSelectedGender] = useState('');
 
   const { mutate: facebookMutate } = useSendFacebookEventMutation({});
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
@@ -34,7 +42,7 @@ const GenderFormScreen = ({ navigation }: Props) => {
     select: (data) => data.userAppConfig,
   });
   const { mutate: initMutate } = useInitDataMutation();
-  const { setSuccessStatus, getFailedKeysWithValues } =
+  const { setSuccessStatus, getFailedKeysWithValues, storeStepStatusLocally } =
     useOnboardingStepsCompletion();
   const { isLoading, mutateAsync, isPaused } = useUserDetailsMutation({
     onSuccess: () => {
@@ -80,13 +88,21 @@ const GenderFormScreen = ({ navigation }: Props) => {
 
   const onProceed = async () => {
     const gender = await validateAndRetrieveValue(genderFieldRef);
+    setSelectedGender(gender ?? '');
+    confirmationModalRef.current?.present();
+  };
+
+  const onPressCancel = () => {
+    confirmationModalRef.current?.dismiss();
+  };
+
+  const onPressConfirm = useCallback(async () => {
+    confirmationModalRef.current?.dismiss();
+    const gender = await validateAndRetrieveValue(genderFieldRef);
 
     if (!gender) {
       return;
     }
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { gender: storedGender, ...storedValues } =
-      getFailedKeysWithValues('gender');
     increaseProgress(1);
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingBasicDetails,
@@ -95,6 +111,12 @@ const GenderFormScreen = ({ navigation }: Props) => {
         gender: gender,
       },
     });
+    storeStepStatusLocally('gender', {
+      gender: gender as GenderFields,
+    });
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { gender: storedGender, ...storedValues } =
+      getFailedKeysWithValues('gender');
     mutateAsync({
       isOnboarding: true,
       gender: gender as GenderFields,
@@ -136,7 +158,15 @@ const GenderFormScreen = ({ navigation }: Props) => {
         }
       });
     }
-  };
+  }, [
+    facebookMutate,
+    getFailedKeysWithValues,
+    increaseProgress,
+    initMutate,
+    mutateAsync,
+    navigation,
+    userAppConfig,
+  ]);
 
   return (
     <ScreenFrame screenName="Onboarding">
@@ -145,7 +175,8 @@ const GenderFormScreen = ({ navigation }: Props) => {
         <View style={styles.metaText}>
           <StyledText variant="h3">⚧️ Select your gender</StyledText>
           <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
-            Pick which best describes you, you can update this later
+            Pick which best describes you, you won’t be able to change this
+            later
           </StyledText>
         </View>
         <View style={styles.form}>
@@ -200,6 +231,21 @@ const GenderFormScreen = ({ navigation }: Props) => {
           />
         </View>
       </View>
+      <CenterModal ref={confirmationModalRef}>
+        <ConfirmationModal
+          highlightWords={[selectedGender]}
+          subtitle="Make sure this is your correct gender as you can’t change this later."
+          title={`Are you ${selectedGender}?`}
+          icon={
+            <FastImage
+              source={require('@assets/images/common/pronouns.webp')}
+              style={styles.modalIconWrap}
+            />
+          }
+          onCancel={onPressCancel}
+          onConfirm={onPressConfirm}
+        />
+      </CenterModal>
     </ScreenFrame>
   );
 };

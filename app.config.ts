@@ -300,7 +300,7 @@ const config: ExpoConfig = {
     userMaxMatchDistance: 120,
     maxSelectableUgcMemes: 8,
     userMemesMaxCount: 4,
-    userMemeVibeMinCount: 3,
+    userMemeVibeMinCount: 5,
     userMinAge: 18,
     userMinMatchDistance: 5,
     userPhotoDumpMaxCount: 4,

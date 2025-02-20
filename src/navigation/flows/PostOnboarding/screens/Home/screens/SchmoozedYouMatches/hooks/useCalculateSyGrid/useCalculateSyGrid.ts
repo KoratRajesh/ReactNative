@@ -1,6 +1,7 @@
 import { MatchProfile } from '@api/v3/matches/types';
 import {
   SchmoozedYouCacheData,
+  useFetchInitData,
   useFetchSYFilters,
   useReactedMatchesCache,
   useSchmoozedYouCache,
@@ -14,9 +15,6 @@ import { MatchReaction } from '@types';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 
-const MATCHES_PER_PAGE = 12;
-const COMPLIMENT_SLOTS = 4;
-
 const hasMatchId = (
   matchSet: Set<{ matchId: number; reaction: MatchReaction }>,
   targetMatchId: number
@@ -27,7 +25,22 @@ const hasMatchId = (
 
 const useCalculateSyGrid = () => {
   const { data } = useSchmoozedYouMatchesV2();
+  const { data: schmoozedYouConfig } = useFetchInitData({
+    select: (data) => data.schmoozedYouConfig,
+  });
   const queryClient = useQueryClient();
+
+  const MATCHES_PER_PAGE = useMemo(() => {
+    if (!schmoozedYouConfig) return 12;
+
+    return schmoozedYouConfig.totalSyMatchesPerPage;
+  }, [schmoozedYouConfig]);
+
+  const COMPLIMENT_SLOTS = useMemo(() => {
+    if (!schmoozedYouConfig) return 4;
+
+    return schmoozedYouConfig.complimentsSlotSize;
+  }, [schmoozedYouConfig]);
 
   const [totalMatchesCount, setTotalMatchesCount] = useState(0);
   const { data: reactedMatchesCache } = useReactedMatchesCache({});
@@ -78,7 +91,7 @@ const useCalculateSyGrid = () => {
     });
 
     return result;
-  }, [data, reactedMatchesCache]);
+  }, [MATCHES_PER_PAGE, data, reactedMatchesCache]);
 
   const dataToRender = useMemo(() => {
     const compliments: MatchProfile[] = [];
@@ -128,7 +141,14 @@ const useCalculateSyGrid = () => {
     });
 
     return finalList.slice(0, MATCHES_PER_PAGE);
-  }, [calculateActualNewIds, matchList, recentMatches, viewProfile]);
+  }, [
+    COMPLIMENT_SLOTS,
+    MATCHES_PER_PAGE,
+    calculateActualNewIds,
+    matchList,
+    recentMatches,
+    viewProfile,
+  ]);
 
   const calculateGrid = useCallback(() => {
     // Recreate the compliments and others arrays based on dataToRender

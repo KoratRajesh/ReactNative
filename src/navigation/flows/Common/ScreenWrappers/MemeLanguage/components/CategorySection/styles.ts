@@ -1,43 +1,30 @@
 import { StyleSheet } from 'react-native';
-
-import { convertBase100ToHex } from '@utils';
-
-import { borderRadii, colors, dimensions, stroke } from '@foundation';
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
-  divider: {
-    backgroundColor: colors.divider.dividerWhiteDiv,
-    height: stroke['md'],
-    width: '100%',
+  chipText: {
+    color: colors.typography.onyx,
   },
-  newChipWrapper: {
+  chipWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.semantics.cinnamonRed,
-    borderRadius: 20,
+    backgroundColor: colors.background.white,
+    borderColor: colors.divider.dividerBlueDiv,
+    borderRadius: borderRadii['full'],
+    borderWidth: borderWidths['normal'],
     justifyContent: 'center',
-    padding: 2,
-    width: 36,
+    padding: dimensions[2],
   },
-  tile: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingVertical: dimensions[4],
+  rowList: { flexDirection: 'row', flexWrap: 'wrap', gap: dimensions[3] },
+  selectedChip: {
+    backgroundColor: colors.background.tidalGreen,
+    borderColor: colors.divider.dividerBlueDiv,
   },
-  tileLabel: { color: colors.typography.onyx },
+  selectedChipText: {
+    color: colors.typography.vampireBlack,
+  },
+  title: { color: colors.typography.vampireBlack },
   wrapper: {
-    backgroundColor: colors.common.white,
-    borderRadius: borderRadii['lg'],
-    paddingBottom: dimensions[1],
-    paddingHorizontal: dimensions[4],
-    paddingTop: dimensions[5],
-    shadowColor: colors.common.black + convertBase100ToHex(12),
-    shadowOffset: {
-      height: 0,
-      width: 0,
-    },
-    shadowOpacity: 1,
-    shadowRadius: 8,
+    gap: dimensions[4],
   },
 });
 

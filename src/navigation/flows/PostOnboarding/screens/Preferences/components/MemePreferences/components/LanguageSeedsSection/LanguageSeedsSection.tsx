@@ -7,152 +7,91 @@ import {
 } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { Show, StyledText } from '@components';
+import { StyledText } from '@components';
 
-import { useMemeSeedsQuery, useUserDetailsMutation } from '@hooks';
-
-import { debounce } from '@utils';
+import { useMemeSeedsQueryV2 } from '@hooks';
 
 import styles from './styles';
-
-import type { MemeSeed } from '@types';
+import * as Haptics from 'expo-haptics';
 import type { Props } from './types';
 import { SeedRef } from '../../types';
 import Toast from 'react-native-toast-message';
+import { SeedData } from '@api/v3/tags/types';
 const LanguageSection = forwardRef<SeedRef, Props>(
   ({ setIsPreferenceChanged }, ref) => {
-    const [selectedSeedsData, setSelectedSeedsData] = useState(() => ({
-      seeds: new Map<number, MemeSeed>(),
-    }));
-    const { seeds: selectedSeeds } = selectedSeedsData;
-
+    const [selectedSeeds, setSelectedSeeds] = useState<number[]>([]);
     useImperativeHandle(ref, () => ({
-      getSelectedSeeds: () => {
-        return selectedSeeds;
-      },
+      getSelectedSeeds: () => selectedSeeds,
+      getSelectedTopics: () => [],
     }));
-
     const isDataInitializedRef = useRef(false);
-    const { data = [] } = useMemeSeedsQuery({
-      select: (data) => data.languageSeeds,
+    const { data = [] } = useMemeSeedsQueryV2({
+      select: (data) => data.data.languageSeeds,
       onSuccess: (data) => {
         if (!isDataInitializedRef.current) {
-          const newSelectedSeedMap = new Map<number, MemeSeed>();
+          const newSelectedSeedArray: number[] = [];
           data.forEach((seed) => {
+            if (seed.tagTitle.toLowerCase() === 'english') {
+              seed.isFollowed = true;
+            }
             if (seed.isFollowed) {
-              newSelectedSeedMap.set(seed.id, seed);
+              newSelectedSeedArray.push(seed.tagId);
             }
           });
-          setSelectedSeedsData({ seeds: newSelectedSeedMap });
+          setSelectedSeeds(newSelectedSeedArray);
 
           isDataInitializedRef.current = true;
         }
       },
     });
 
-    const { mutate } = useUserDetailsMutation({
-      onSettled: () => setIsPreferenceChanged(true),
-    });
-    const debouncedMutate = debounce(
-      'languageSeedsMutation',
-      (seedMap: Map<number, MemeSeed>) => {
-        const seedList: MemeSeed[] = [];
-        seedMap.forEach((seed) => {
-          seedList.push(seed);
+    const handleToggleSeed = (item: SeedData, isSelected: boolean) => {
+      if (item.tagTitle.toLowerCase() === 'english' && !isSelected) {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+        Toast.show({
+          text1: 'Cannot deselect English',
+          type: 'warningToast',
         });
-
-        mutate({ memeLanguageItems: seedList });
+        return;
       }
-    );
+      setSelectedSeeds((prevSeeds) => {
+        let newSeeds = [...prevSeeds];
+        if (isSelected) {
+          if (!newSeeds.includes(item.tagId)) {
+            newSeeds.push(item.tagId);
+          }
+        } else {
+          newSeeds = newSeeds.filter((id) => id !== item.tagId);
+        }
+        return newSeeds;
+      });
+      setIsPreferenceChanged(true);
+    };
 
     const renderedChips: ReactNode[] = [];
-    for (let index = 0; index < data.length; index += 2) {
-      const firstSeedItem = data[index];
-      const isFirstSeedSelected = selectedSeeds.has(firstSeedItem.id);
-      const toggleFirstSeed = (isSelected: boolean) => {
-        if (firstSeedItem.name.toLowerCase() !== 'english') {
-          setSelectedSeedsData(({ seeds }) => {
-            if (isSelected) {
-              seeds.set(firstSeedItem.id, firstSeedItem);
-            } else {
-              seeds.delete(firstSeedItem.id);
-            }
-
-            debouncedMutate(seeds);
-            return { seeds };
-          });
-        } else {
-          Toast.show({
-            text1: 'Cannot deselect English',
-            type: 'warningToast',
-          });
-        }
-      };
-
-      const secondSeedItem = data[index + 1] ?? null;
-      const isSecondSeedSelected = secondSeedItem
-        ? selectedSeeds.has(secondSeedItem.id)
-        : false;
-      const toggleSecondSeed = (isSelected: boolean) => {
-        if (secondSeedItem.name.toLowerCase() !== 'english') {
-          setSelectedSeedsData(({ seeds }) => {
-            if (isSelected) {
-              seeds.set(secondSeedItem.id, secondSeedItem);
-            } else {
-              seeds.delete(secondSeedItem.id);
-            }
-
-            debouncedMutate(seeds);
-            return { seeds };
-          });
-        } else {
-          Toast.show({
-            text1: 'Cannot deselect English',
-            type: 'warningToast',
-          });
-        }
-      };
-
+    data.map((item) => {
+      const isSelected = selectedSeeds.includes(item.tagId);
       renderedChips.push(
-        <View key={`row-${index}`} style={styles.row}>
-          <Pressable
-            style={[
-              styles.pressableWrapper,
-              isFirstSeedSelected ? styles.selectedWrapper : null,
-            ]}
-            onPress={() => toggleFirstSeed(!isFirstSeedSelected)}
+        <Pressable
+          key={item.tagId}
+          style={[styles.chipWrapper, isSelected ? styles.selectedChip : null]}
+          onPress={() => handleToggleSeed(item, !isSelected)}
+        >
+          <StyledText
+            style={isSelected ? styles.selectedChipText : styles.chipText}
+            variant="b2-m"
           >
-            <StyledText
-              style={isFirstSeedSelected ? styles.selectedSeedColor : null}
-              variant="b1-m"
-            >
-              {firstSeedItem.name}
-            </StyledText>
-          </Pressable>
-
-          <Pressable
-            style={[
-              styles.pressableWrapper,
-              isSecondSeedSelected ? styles.selectedWrapper : null,
-            ]}
-            onPress={() => toggleSecondSeed(!isSecondSeedSelected)}
-          >
-            <Show when={!!secondSeedItem}>
-              <StyledText
-                style={isSecondSeedSelected ? styles.selectedSeedColor : null}
-                variant="b1-m"
-              >
-                {secondSeedItem.name}
-              </StyledText>
-            </Show>
-          </Pressable>
-        </View>
+            {item.tagTitle}
+          </StyledText>
+        </Pressable>
       );
-    }
+    });
 
     return (
       <View style={styles.wrapper}>
-        <StyledText variant="h4">Meme language</StyledText>
+        <StyledText style={styles.title} variant="b-ultra">
+          Meme language
+        </StyledText>
         <View style={styles.rowList}>{renderedChips}</View>
       </View>
     );

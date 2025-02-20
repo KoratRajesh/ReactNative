@@ -2,6 +2,10 @@ import { CamelCasedPropertiesDeep } from 'type-fest';
 import { MsUploadSources } from '../Profile';
 import { NormalPurchasableGroupTypes } from '../Product';
 interface Init_Raw {
+  schmoozed_you_config: {
+    total_sy_matches_per_page: number;
+    compliments_slot_size: number;
+  };
   swiggy_valentines_campaign_details: {
     is_offer_active: boolean;
     max_limit_per_day: number;
@@ -285,6 +289,7 @@ interface UserAppConfig {
   swiggyCampaignShownDate: string;
   swiggyCouponChatIds: string[];
   swiggyFirstCouponApiCall: boolean;
+  memeVibeModalShown: boolean;
 }
 
 interface Chat {

@@ -1,5 +1,3 @@
-import { MemeSeed } from '@types';
-
 export interface Props {
   goToMatchPreferences: () => void;
   vibeSeed?: string;
@@ -8,7 +6,7 @@ export interface Props {
 }
 
 export type SeedRef = {
-  getSelectedSeeds: () => Map<number, MemeSeed>;
+  getSelectedSeeds: () => number[];
+  getSelectedTopics: () => number[];
+  isSuptopicChange?: () => boolean;
 };
-
-export type SeedMap = Map<number, MemeSeed>;

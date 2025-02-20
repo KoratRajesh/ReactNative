@@ -4,6 +4,7 @@ import type { Props } from './types';
 import { OnboardingIntro } from '../../components';
 import { useUserDetailsQuery } from '@hooks';
 import { getAge } from '@utils';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const MemeVibeInit = ({ navigation }: Props) => {
   const { data: dob = '' } = useUserDetailsQuery({
@@ -12,6 +13,10 @@ const MemeVibeInit = ({ navigation }: Props) => {
   const age = getAge(new Date(dob));
   const isUnderage = age ? age < 18 : false;
   const navigateToMemeVibe = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventName: 'Continue button',
+      eventType: EventEnum.OnboardingMemeVibe,
+    });
     navigation.navigate('MemeVibe');
   }, [navigation]);
 

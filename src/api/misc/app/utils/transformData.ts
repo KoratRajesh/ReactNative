@@ -3,6 +3,12 @@ import { InitData, InitDataPublic, InitDataPublicRaw, Init_Raw } from '@types';
 const transformInitData = (rawData: Init_Raw) => {
   const { delete_profile, ugc_terms_and_conditions } = rawData;
   const transformedData: InitData = {
+    schmoozedYouConfig: {
+      complimentsSlotSize:
+        rawData.schmoozed_you_config.compliments_slot_size ?? 4,
+      totalSyMatchesPerPage:
+        rawData.schmoozed_you_config.total_sy_matches_per_page ?? 12,
+    },
     swiggyValentinesCampaignDetails: {
       isOfferActive:
         rawData.swiggy_valentines_campaign_details.is_offer_active ?? false,
@@ -256,6 +262,7 @@ const transformInitData = (rawData: Init_Raw) => {
     isLaunched: rawData.is_launched,
     isEarlyUserFlowEnabled: rawData.is_early_user_flow_enabled,
     userAppConfig: {
+      memeVibeModalShown: rawData.user_app_config.memeVibeModalShown ?? false,
       swiggyCampaignShownDate:
         rawData.user_app_config.swiggyCampaignShownDate ?? '',
       swiggyCouponChatIds: rawData.user_app_config.swiggyCouponChatIds ?? [],
