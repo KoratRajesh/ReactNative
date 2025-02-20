@@ -26,6 +26,7 @@ export { default as HeartIcon } from './Heart';
 export { default as InfoIcon } from './Info';
 
 export { default as LocationIcon } from './Location';
+export { default as LockIcon } from './Lock';
 export { default as LikeIcon } from './Like';
 
 export { default as MediaStorageIcon } from './MediaStorage';

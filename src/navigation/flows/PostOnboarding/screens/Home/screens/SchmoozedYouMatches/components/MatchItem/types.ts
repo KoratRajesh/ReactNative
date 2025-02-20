@@ -5,4 +5,5 @@ export type Props = {
   isRecentMatch: boolean;
   flattenedIndex: number;
   rowIndex: number;
+  isLocked?: boolean;
 };

@@ -1,15 +1,28 @@
-import { useCallback, useContext, useMemo } from 'react';
-import { Modal, Pressable, SectionList, View } from 'react-native';
+import { useCallback, useContext, useMemo, useRef } from 'react';
+import {
+  Modal,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  Pressable,
+  SectionList,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { FlashIcon, HeartIcon, Show, StyledText } from '@components';
+import {
+  BottomSheet,
+  BottomSheetRef,
+  FlashIcon,
+  HeartIcon,
+  Show,
+  StyledText,
+} from '@components';
 import { colors, dimensions } from '@foundation';
 import {
   SchmoozedYouCacheData,
   useSchmoozedYouCache,
   useSchmoozedYouMatchesV2,
   useUserDetailsQuery,
-  useFetchInitData,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 
@@ -20,12 +33,12 @@ import {
   IncognitoInfoCard,
   MatchItem,
   MatchLoadingFallback,
-  MoreMatchesCard,
   NoSchmoozedYouMatchesLayer,
   PauseModeContent,
   RefreshNudge,
   VerificationFilter,
   FirstMatchTip,
+  MoreMatchesSheet,
 } from './components';
 
 import { MatchProfile } from '@api/v3/matches/types';
@@ -46,10 +59,7 @@ const NUM_COLS = 2;
 const SchmoozedYouScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
-
-  const { data: schmoozedYouConfig } = useFetchInitData({
-    select: (data) => data.schmoozedYouConfig,
-  });
+  const moreMatchesSheetRef = useRef<BottomSheetRef>(null);
 
   const queryClient = useQueryClient();
 
@@ -206,12 +216,6 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     );
   }, [syGrid]);
 
-  const renderFooter = () => {
-    if (totalMatchesCount > (schmoozedYouConfig?.totalSyMatchesPerPage ?? 0)) {
-      return <MoreMatchesCard />;
-    } else return null;
-  };
-
   const renderSection = useCallback(
     ({ section, index }) => {
       if (index % NUM_COLS !== 0) return null;
@@ -222,15 +226,21 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       for (let i = index; i < NUM_COLS + index; i++) {
         if (i >= section.data.length) break;
         const flattenedIndex = sectionStartIndex + i;
+        const isLocked = section.title === 'locked-matches';
 
         items.push(
           <Pressable
-            onPress={() =>
-              navigateToMatchScreen(flattenedIndex, section.data[i])
-            }
+            onPress={() => {
+              if (isLocked) {
+                moreMatchesSheetRef.current?.present();
+                return;
+              }
+              navigateToMatchScreen(flattenedIndex, section.data[i]);
+            }}
           >
             <MatchItem
               flattenedIndex={flattenedIndex}
+              isLocked={isLocked}
               isRecentMatch={checkIfIsRecentMatch(section.data[i])}
               item={section.data[i]}
               rowIndex={Math.floor(flattenedIndex / NUM_COLS)}
@@ -246,24 +256,26 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
 
   const renderSectionHeader = useCallback(
     ({ section: { title } }) => (
-      <View style={styles.sectionHeader}>
-        <Show
-          when={title === 'Complimented you'}
-          fallback={
-            <HeartIcon
-              isFilled
-              color={colors.primary.blueShadesBlue_4}
-              gradientColors={['#BEECFE', '#F5FDFF']}
-              size={16}
-              strokeWidth={1.6}
-            />
-          }
-        >
-          <FlashIcon />
-        </Show>
+      <Show when={title !== 'locked-matches'}>
+        <View style={styles.sectionHeader}>
+          <Show
+            when={title === 'Complimented you'}
+            fallback={
+              <HeartIcon
+                isFilled
+                color={colors.primary.blueShadesBlue_4}
+                gradientColors={['#BEECFE', '#F5FDFF']}
+                size={16}
+                strokeWidth={1.6}
+              />
+            }
+          >
+            <FlashIcon />
+          </Show>
 
-        <StyledText variant="h4">{title}</StyledText>
-      </View>
+          <StyledText variant="h4">{title}</StyledText>
+        </View>
+      </Show>
     ),
     []
   );
@@ -275,6 +287,38 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       });
     },
   });
+  const listHeaderComponent = (
+    <Show
+      when={!!incognitoStatus}
+      fallback={
+        <Show when={showVerificationFilter}>
+          <View
+            style={[
+              styles.filterWrapper,
+              {
+                marginTop: showRefreshNudge ? 12 : 8,
+              },
+            ]}
+          >
+            <VerificationFilter />
+          </View>
+        </Show>
+      }
+    >
+      <IncognitoInfoCard />
+    </Show>
+  );
+
+  const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const { layoutMeasurement, contentOffset, contentSize } = event.nativeEvent;
+
+    const isAtBottom =
+      layoutMeasurement.height + contentOffset.y >= contentSize.height - 20; // Buffer of 20px
+    if (isAtBottom) {
+      moreMatchesSheetRef.current?.present();
+    }
+  };
+
   return (
     <>
       <View style={[styles.wrapper, wrapperStyle]}>
@@ -289,34 +333,15 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                 <RefreshNudge onClose={dismissRefreshNudge} />
               </Show>
               <SectionList
-                ListFooterComponent={renderFooter}
+                ListHeaderComponent={listHeaderComponent}
                 keyExtractor={(item) => item.otherUserProfile.userId.toString()}
                 renderItem={renderSection}
                 renderSectionHeader={renderSectionHeader}
+                scrollEventThrottle={400}
                 sections={syGrid}
                 showsVerticalScrollIndicator={false}
                 stickySectionHeadersEnabled={false}
-                ListHeaderComponent={
-                  <Show
-                    when={!!incognitoStatus}
-                    fallback={
-                      <Show when={showVerificationFilter}>
-                        <View
-                          style={[
-                            styles.filterWrapper,
-                            {
-                              marginTop: showRefreshNudge ? 12 : 8,
-                            },
-                          ]}
-                        >
-                          <VerificationFilter />
-                        </View>
-                      </Show>
-                    }
-                  >
-                    <IncognitoInfoCard />
-                  </Show>
-                }
+                onScroll={handleScroll}
               />
               <View style={styles.firstMatchTipWrapper}>
                 <FirstMatchTip />
@@ -328,6 +353,9 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           <PauseModeContent />
         </Show>
       </View>
+      <BottomSheet ref={moreMatchesSheetRef}>
+        <MoreMatchesSheet />
+      </BottomSheet>
       <Modal transparent animationType="fade" visible={incognitoModalState}>
         <IncognitoOffModal
           onClose={() => {

@@ -6,7 +6,7 @@ const specialBucketsNames = ['COMPLIMENTED', 'SUPERLIKED'];
 
 const getDistributedSlots = (
   buckets: SyBucket[],
-  totalCount: number = 12
+  totalCount: number
 ): { data: (MatchProfile | null)[]; totalMatchesCount: number } => {
   const slots: (MatchProfile | null)[] = new Array(totalCount).fill(null);
   let bucketStartIndex = 0;
@@ -106,7 +106,7 @@ const roundRobinFill = (
   return result;
 };
 
-const getMatches = (buckets: SyBucket[], totalCount: number = 12) => {
+const getMatches = (buckets: SyBucket[], totalCount: number) => {
   const { data, totalMatchesCount } = getDistributedSlots(buckets, totalCount);
   const filteredMatches = data.filter(Boolean) as MatchProfile[];
 
