@@ -17,15 +17,10 @@ import { SeedRef } from '../../types';
 import { SeedData } from '@api/v3/tags/types';
 const CategorySeedsSection = forwardRef<SeedRef, Props>(
   ({ setIsPreferenceChanged }, ref) => {
-    const [selectedSeedsData, setSelectedSeedsData] = useState(() => ({
-      seeds: new Map<number, SeedData>(),
-    }));
-    const { seeds: selectedSeeds } = selectedSeedsData;
-
+    const [selectedSeeds, setSelectedSeeds] = useState<number[]>([]);
     useImperativeHandle(ref, () => ({
-      getSelectedSeeds: () => {
-        return selectedSeeds;
-      },
+      getSelectedSeeds: () => selectedSeeds,
+      getSelectedTopics: () => [],
     }));
 
     const isDataInitializedRef = useRef(false);
@@ -33,34 +28,36 @@ const CategorySeedsSection = forwardRef<SeedRef, Props>(
       select: (data) => data.data.filterSeeds,
       onSuccess: (data) => {
         if (!isDataInitializedRef.current) {
-          const newSelectedSeedMap = new Map<number, SeedData>();
+          const newSelectedSeedArray: number[] = [];
           data.forEach((seed) => {
             if (seed.isFollowed) {
-              newSelectedSeedMap.set(seed.tagId, seed);
+              newSelectedSeedArray.push(seed.tagId);
             }
           });
-          setSelectedSeedsData({ seeds: newSelectedSeedMap });
-
+          setSelectedSeeds(newSelectedSeedArray);
           isDataInitializedRef.current = true;
         }
       },
     });
 
     const handleToggleSeed = (item: SeedData, isSelected: boolean) => {
-      setSelectedSeedsData(({ seeds }) => {
+      setSelectedSeeds((prevSeeds) => {
+        let newSeeds = [...prevSeeds];
         if (isSelected) {
-          seeds.set(item.tagId, item);
+          if (!newSeeds.includes(item.tagId)) {
+            newSeeds.push(item.tagId);
+          }
         } else {
-          seeds.delete(item.tagId);
+          newSeeds = newSeeds.filter((id) => id !== item.tagId);
         }
-        setIsPreferenceChanged(true);
-        return { seeds };
+        return newSeeds;
       });
+      setIsPreferenceChanged(true);
     };
 
     const renderedChips: ReactNode[] = [];
     data.map((item) => {
-      const isSelected = selectedSeeds.has(item.tagId);
+      const isSelected = selectedSeeds.includes(item.tagId);
       renderedChips.push(
         <Pressable
           key={item.tagId}

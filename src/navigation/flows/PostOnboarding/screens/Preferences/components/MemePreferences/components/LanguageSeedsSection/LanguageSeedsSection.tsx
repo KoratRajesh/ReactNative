@@ -12,36 +12,33 @@ import { StyledText } from '@components';
 import { useMemeSeedsQueryV2 } from '@hooks';
 
 import styles from './styles';
-
+import * as Haptics from 'expo-haptics';
 import type { Props } from './types';
 import { SeedRef } from '../../types';
 import Toast from 'react-native-toast-message';
 import { SeedData } from '@api/v3/tags/types';
 const LanguageSection = forwardRef<SeedRef, Props>(
   ({ setIsPreferenceChanged }, ref) => {
-    const [selectedSeedsData, setSelectedSeedsData] = useState(() => ({
-      seeds: new Map<number, SeedData>(),
-    }));
-    const { seeds: selectedSeeds } = selectedSeedsData;
-
+    const [selectedSeeds, setSelectedSeeds] = useState<number[]>([]);
     useImperativeHandle(ref, () => ({
-      getSelectedSeeds: () => {
-        return selectedSeeds;
-      },
+      getSelectedSeeds: () => selectedSeeds,
+      getSelectedTopics: () => [],
     }));
-
     const isDataInitializedRef = useRef(false);
     const { data = [] } = useMemeSeedsQueryV2({
       select: (data) => data.data.languageSeeds,
       onSuccess: (data) => {
         if (!isDataInitializedRef.current) {
-          const newSelectedSeedMap = new Map<number, SeedData>();
+          const newSelectedSeedArray: number[] = [];
           data.forEach((seed) => {
+            if (seed.tagTitle.toLowerCase() === 'english') {
+              seed.isFollowed = true;
+            }
             if (seed.isFollowed) {
-              newSelectedSeedMap.set(seed.tagId, seed);
+              newSelectedSeedArray.push(seed.tagId);
             }
           });
-          setSelectedSeedsData({ seeds: newSelectedSeedMap });
+          setSelectedSeeds(newSelectedSeedArray);
 
           isDataInitializedRef.current = true;
         }
@@ -50,26 +47,30 @@ const LanguageSection = forwardRef<SeedRef, Props>(
 
     const handleToggleSeed = (item: SeedData, isSelected: boolean) => {
       if (item.tagTitle.toLowerCase() === 'english' && !isSelected) {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
         Toast.show({
           text1: 'Cannot deselect English',
           type: 'warningToast',
         });
         return;
       }
-      setSelectedSeedsData(({ seeds }) => {
+      setSelectedSeeds((prevSeeds) => {
+        let newSeeds = [...prevSeeds];
         if (isSelected) {
-          seeds.set(item.tagId, item);
+          if (!newSeeds.includes(item.tagId)) {
+            newSeeds.push(item.tagId);
+          }
         } else {
-          seeds.delete(item.tagId);
+          newSeeds = newSeeds.filter((id) => id !== item.tagId);
         }
-        setIsPreferenceChanged(true);
-        return { seeds };
+        return newSeeds;
       });
+      setIsPreferenceChanged(true);
     };
 
     const renderedChips: ReactNode[] = [];
     data.map((item) => {
-      const isSelected = selectedSeeds.has(item.tagId);
+      const isSelected = selectedSeeds.includes(item.tagId);
       renderedChips.push(
         <Pressable
           key={item.tagId}

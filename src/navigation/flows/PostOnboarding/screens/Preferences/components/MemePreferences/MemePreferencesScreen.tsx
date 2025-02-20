@@ -20,7 +20,6 @@ import Constants from 'expo-constants';
 import FastImage from 'react-native-fast-image';
 import { MemePreferenceIntervention } from '@navigation/flows/PostOnboarding/interventions';
 import { QueryKeyGenerator } from '@utils';
-import { SeedData } from '@api/v3/tags/types';
 import { StyledText } from '@components';
 import Toast from 'react-native-toast-message';
 import { dimensions } from '@foundation';
@@ -59,6 +58,7 @@ const MemeVibeScreen = ({
     onSettled: () => setIsPreferenceChanged(true),
   });
   const [memePreferenceModal, setMemePreferenceModal] = useState(false);
+  const isSubtopicEditRef = useRef(false);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -82,30 +82,14 @@ const MemeVibeScreen = ({
   const saveSeedQueryData = useCallback(
     (errorCallBack?: () => void) => {
       const selectedVibeSeeds =
-        vibeSeedsSectionRef.current?.getSelectedSeeds() ??
-        new Map<number, SeedData>();
+        vibeSeedsSectionRef.current?.getSelectedTopics() ?? [];
+      const selectedAllVibeSeeds =
+        vibeSeedsSectionRef.current?.getSelectedSeeds() ?? [];
       const selectedLanguageSeeds =
-        languageSeedsSectionRef.current?.getSelectedSeeds() ??
-        new Map<number, SeedData>();
+        languageSeedsSectionRef.current?.getSelectedSeeds() ?? [];
       const selectedfilterSeeds =
-        categorySeedsSectionRef.current?.getSelectedSeeds() ??
-        new Map<number, SeedData>();
-
-      const seedList: SeedData[] = [];
-      selectedVibeSeeds.forEach((seed) => {
-        seedList.push(seed);
-      });
-      const languageList: SeedData[] = [];
-      selectedLanguageSeeds.forEach((seed) => {
-        languageList.push(seed);
-      });
-
-      const filterList: SeedData[] = [];
-      selectedfilterSeeds.forEach((seed) => {
-        filterList.push(seed);
-      });
-
-      if (selectedVibeSeeds?.size < MIN_MEME_VIBE_SELECTIONS) {
+        categorySeedsSectionRef.current?.getSelectedSeeds() ?? [];
+      if (selectedVibeSeeds.length < MIN_MEME_VIBE_SELECTIONS) {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
         Toast.show({
           type: 'infoIconToast',
@@ -132,15 +116,14 @@ const MemeVibeScreen = ({
             eventType: EventEnum.MemePreferences,
             eventName: 'Edited meme vibe',
             properties: {
-              whether_edited_subtopics: false,
+              whether_edited_subtopics: isSubtopicEditRef.current,
             },
           });
           seedMutate({
-            meme_vibe_seeds: Array.from(selectedVibeSeeds.keys()),
-            language_seeds: Array.from(selectedLanguageSeeds.keys()),
-            filter_seeds: Array.from(selectedfilterSeeds.keys()),
+            meme_vibe_seeds: selectedAllVibeSeeds,
+            language_seeds: selectedLanguageSeeds,
+            filter_seeds: selectedfilterSeeds,
           });
-
           queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
           queryClient.invalidateQueries({
             queryKey: QueryKeyGenerator.SwipeableMemes(),
@@ -204,9 +187,8 @@ const MemeVibeScreen = ({
 
   const switchToMatchPreferences = () => {
     const selectedVibeSeeds =
-      vibeSeedsSectionRef.current?.getSelectedSeeds() ??
-      new Map<number, SeedData>();
-    if (selectedVibeSeeds?.size < MIN_MEME_VIBE_SELECTIONS) {
+      vibeSeedsSectionRef.current?.getSelectedTopics() ?? [];
+    if (selectedVibeSeeds.length < MIN_MEME_VIBE_SELECTIONS) {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       Toast.show({
         type: 'infoIconToast',

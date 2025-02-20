@@ -27,6 +27,9 @@ const LanguageSection = forwardRef<SectionRef>((_, ref) => {
       if (!isDataInitializedRef.current) {
         const newSelectedSeedMap = new Map<number, SeedData>();
         data.forEach((seed) => {
+          if (seed.tagTitle.toLowerCase() === 'english') {
+            seed.isFollowed = true;
+          }
           if (seed.isFollowed) {
             newSelectedSeedMap.set(seed.tagId, seed);
           }

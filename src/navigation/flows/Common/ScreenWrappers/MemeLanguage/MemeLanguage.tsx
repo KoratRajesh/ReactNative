@@ -50,10 +50,10 @@ const MemeLanguage = ({ onMutateSuccess, flow }: Props) => {
     const selectedLanguageSeeds =
       languageSectionRef.current?.getSelectedSeeds();
     const isDark = selectedCategorySeeds?.some(
-      (item) => item.tagName.toLowerCase() === 'dark' && item.isFollowed
+      (item) => item.tagName.toLowerCase() === 'dark'
     );
     const isNsfw = selectedCategorySeeds?.some(
-      (item) => item.tagName.toLowerCase() === 'nsfw' && item.isFollowed
+      (item) => item.tagName.toLowerCase() === 'nsfw'
     );
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingMemeVibe,
@@ -130,7 +130,6 @@ const MemeLanguage = ({ onMutateSuccess, flow }: Props) => {
         filter_seeds: filterSeedIds,
         meme_vibe_seeds: followedTagIds.length > 0 ? followedTagIds : storesIDs,
       });
-      onMutateSuccess();
     }
   };
 

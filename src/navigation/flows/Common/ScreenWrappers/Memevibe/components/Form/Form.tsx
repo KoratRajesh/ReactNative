@@ -37,6 +37,9 @@ const MIN_MEME_VIBE_SELECTIONS: number =
 const Form = ({ onSubmit, flow, hideLoading }: Props) => {
   const { bottom } = useSafeAreaInsets();
   const bottomMenuStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
+  const [selectedSeeds, setSelectedSeeds] = useState<number[]>([]);
+  const [selectedTopics, setSelectedTopics] = useState<number[]>([]);
+  const [selectedSubTopics, setSelectedSubTopics] = useState<number[]>([]);
 
   const { setSuccessStatus, getFailedKeysWithValues, storeStepStatusLocally } =
     useOnboardingStepsCompletion();
@@ -51,6 +54,11 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
             if (seed.isFollowed) {
               newSelectedSeedArray.push(seed.tagId);
             }
+            seed.subtopics?.forEach((subtopic) => {
+              if (subtopic.isFollowed) {
+                newSelectedSeedArray.push(subtopic.tagId);
+              }
+            });
           });
         });
         setSelectedSeeds(newSelectedSeedArray);
@@ -58,9 +66,7 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
       }
     },
   });
-  const [selectedSeeds, setSelectedSeeds] = useState<number[]>([]);
-  const [selectedTopics, setSelectedTopics] = useState<number[]>([]);
-  const [selectedSubTopics, setSelectedSubTopics] = useState<number[]>([]);
+
   const { mutate: seedMutate } = useMemeSeedsMutation({
     onSuccess: () => {
       if (!hideLoading && onSubmit) {
@@ -327,7 +333,7 @@ const TooltipView = ({
   toggleSeed,
   selectedChips,
 }: TooltipProps) => {
-  const isSelected = (item: number) => selectedChips.includes(item);
+  const isSelected = (tagId: number) => selectedChips.includes(tagId);
   return (
     <View style={styles.tooltipWrapper}>
       <View style={styles.tooltipInsideWrap}>

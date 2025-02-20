@@ -134,12 +134,12 @@ const useOnboardingStepsCompletion = () => {
           watchlist: {
             watchlist: Array.isArray(onboardUserInfoJson.watchlist?.entities)
               ? onboardUserInfoJson.watchlist
-              : {},
+              : null,
           },
           artists: {
             artists: Array.isArray(onboardUserInfoJson.artists?.externalIds)
               ? onboardUserInfoJson.artists
-              : {},
+              : null,
           },
           matchPreferences: {
             matchWithGenders: Array.isArray(
@@ -173,7 +173,6 @@ const useOnboardingStepsCompletion = () => {
           }
         });
       }
-      console.log('====> ' + JSON.stringify(values));
       return values;
     },
     []

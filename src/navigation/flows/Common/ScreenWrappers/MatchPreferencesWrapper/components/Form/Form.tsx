@@ -124,7 +124,11 @@ const Form = ({
       matchWithMinAge: ageRange[0],
     };
     if (flow === 'onboarding') {
-      storeStepStatusLocally('matchPreferences', uploadObj);
+      storeStepStatusLocally('matchPreferences', {
+        matchWithGenders: [...selectedGenders],
+        matchWithMaxAge: ageRange[1],
+        matchWithMinAge: ageRange[0],
+      });
       uploadObj['onboardingStatus'] = 'MATCHPREFERENCES';
       uploadObj['isOnboarding'] = true;
       Object.assign(uploadObj, getFailedKeysWithValues('matchPreferences'));

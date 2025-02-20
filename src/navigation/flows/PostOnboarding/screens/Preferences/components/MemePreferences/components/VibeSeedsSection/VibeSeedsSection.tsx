@@ -28,38 +28,38 @@ const MIN_MEME_VIBE_SELECTIONS: number =
 const VibeSeedsSection = forwardRef<SeedRef, Props>(
   ({ setIsPreferenceChanged }, ref) => {
     const isDataInitializedRef = useRef(false);
+    const [selectedSeeds, setSelectedSeeds] = useState<number[]>([]);
+    const [selectedTopics, setSelectedTopics] = useState<number[]>([]);
 
     const { data: categorySeeds = [] } = useMemeSeedsQueryV2({
       select: (data) => data.data.memeVibeSeeds,
       onSuccess: (data) => {
         if (!isDataInitializedRef.current) {
-          const newSelectedSeedMap = new Map<number, SeedData>();
+          const newSelectedSeedArray: number[] = [];
+          const newSelectedTopic: number[] = [];
           data.forEach((item) => {
             item.topics.forEach((seed) => {
               if (seed.isFollowed) {
-                newSelectedSeedMap.set(seed.tagId, seed);
+                newSelectedSeedArray.push(seed.tagId);
+                newSelectedTopic.push(seed.tagId);
               }
               seed.subtopics?.forEach((subtopic) => {
                 if (subtopic.isFollowed) {
-                  newSelectedSeedMap.set(subtopic.tagId, subtopic);
+                  newSelectedSeedArray.push(subtopic.tagId);
                 }
               });
             });
           });
-          setSelectedSeedsData({ seeds: newSelectedSeedMap });
+          setSelectedTopics(newSelectedTopic);
+          setSelectedSeeds(newSelectedSeedArray);
           isDataInitializedRef.current = true;
         }
       },
     });
-
-    const [selectedSeedsData, setSelectedSeedsData] = useState(() => ({
-      seeds: new Map<number, SeedData>(),
-    }));
-    const { seeds: selectedSeeds } = selectedSeedsData;
     useEffect(() => {
       if (
         isDataInitializedRef.current &&
-        selectedSeeds.size < MIN_MEME_VIBE_SELECTIONS
+        selectedSeeds.length < MIN_MEME_VIBE_SELECTIONS
       ) {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
         Toast.show({
@@ -73,30 +73,52 @@ const VibeSeedsSection = forwardRef<SeedRef, Props>(
     }, [selectedSeeds]);
 
     useImperativeHandle(ref, () => ({
-      getSelectedSeeds: () => {
-        return selectedSeeds;
-      },
+      getSelectedSeeds: () => selectedSeeds,
+      getSelectedTopics: () => selectedTopics,
     }));
 
-    const toggleSeed = (seedItem: SeedData, isSelected: boolean) => {
+    const toggleSeed = (
+      seedItem: SeedData,
+      isSelected: boolean,
+      isMainTopic: boolean
+    ) => {
       if (!seedItem) return;
-      setSelectedSeedsData(({ seeds }) => {
-        const newSeeds = new Map(seeds);
+      setSelectedSeeds((prevSeeds) => {
+        let newSeeds = [...prevSeeds];
         if (isSelected) {
-          if ((seedItem.subtopics?.length ?? 0) > 0) {
+          if (seedItem.subtopics?.length ?? 0 > 0) {
             setSelectedExpandCategory(seedItem.tagId);
           }
-          newSeeds.set(seedItem.tagId, seedItem);
+          if (!newSeeds.includes(seedItem.tagId)) {
+            newSeeds.push(seedItem.tagId);
+          }
         } else {
-          newSeeds.delete(seedItem.tagId);
-          // Remove any selected subtopics of this seedItem
-          seedItem.subtopics?.forEach((subtopic) => {
-            newSeeds.delete(subtopic.tagId);
-          });
+          newSeeds = newSeeds.filter(
+            (id) =>
+              id !== seedItem.tagId &&
+              !seedItem.subtopics?.some((subtopic) => subtopic.tagId === id)
+          );
         }
-        setIsPreferenceChanged(true);
-        return { seeds: newSeeds };
+        return newSeeds;
       });
+      setSelectedTopics((prevTopics) => {
+        let newSeeds = [...prevTopics];
+        if (isMainTopic) {
+          if (
+            selectedExpandCategory !== 0 &&
+            seedItem.tagId !== selectedExpandCategory
+          ) {
+            setSelectedExpandCategory(0);
+          }
+          if (isSelected && !newSeeds.includes(seedItem.tagId)) {
+            newSeeds.push(seedItem.tagId);
+          } else {
+            newSeeds = newSeeds.filter((id) => id !== seedItem.tagId);
+          }
+        }
+        return newSeeds;
+      });
+      setIsPreferenceChanged(true);
     };
 
     const [selectedExpandCategory, setSelectedExpandCategory] = useState(0);
@@ -107,23 +129,25 @@ const VibeSeedsSection = forwardRef<SeedRef, Props>(
         {item.topics.map((_, categoryIndex) => {
           if (categoryIndex % 2 === 0) {
             const firstSeedItem = item.topics[categoryIndex];
-            const isFirstSeedSelected = selectedSeeds.has(firstSeedItem.tagId);
+            const isFirstSeedSelected = selectedSeeds.includes(
+              firstSeedItem.tagId
+            );
             const secondSeedItem = item.topics[categoryIndex + 1] ?? null;
             const isSecondSeedSelected = secondSeedItem
-              ? selectedSeeds.has(secondSeedItem.tagId)
+              ? selectedSeeds.includes(secondSeedItem.tagId)
               : false;
             return (
               <View key={firstSeedItem.tagId} style={styles.row}>
                 {renderSeedTile(
                   firstSeedItem,
                   isFirstSeedSelected,
-                  (isSelected) => toggleSeed(firstSeedItem, isSelected)
+                  (isSelected) => toggleSeed(firstSeedItem, isSelected, true)
                 )}
                 {secondSeedItem ? (
                   renderSeedTile(
                     secondSeedItem,
                     isSecondSeedSelected,
-                    (isSelected) => toggleSeed(secondSeedItem, isSelected)
+                    (isSelected) => toggleSeed(secondSeedItem, isSelected, true)
                   )
                 ) : (
                   <View style={styles.emptyBox} />
@@ -233,8 +257,7 @@ const TooltipView = ({
   toggleSeed,
   selectedChips,
 }: TooltipProps) => {
-  const isSelected = (tagId: number) => selectedChips.has(tagId);
-
+  const isSelected = (tagId: number) => selectedChips.includes(tagId);
   return (
     <Animated.View entering={FadeInUp}>
       <View style={styles.tooltipWrapper}>
@@ -255,7 +278,7 @@ const TooltipView = ({
                 isSelected(item.tagId) ? styles.selectedSubtopic : null,
               ]}
               onPress={() => {
-                toggleSeed(item, !isSelected(item.tagId));
+                toggleSeed(item, !isSelected(item.tagId), false);
               }}
             >
               <StyledText

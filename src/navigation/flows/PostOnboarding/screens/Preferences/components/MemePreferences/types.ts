@@ -1,5 +1,3 @@
-import { SeedData } from '@api/v3/tags/types';
-
 export interface Props {
   goToMatchPreferences: () => void;
   vibeSeed?: string;
@@ -8,7 +6,6 @@ export interface Props {
 }
 
 export type SeedRef = {
-  getSelectedSeeds: () => Map<number, SeedData>;
+  getSelectedSeeds: () => number[];
+  getSelectedTopics: () => number[];
 };
-
-export type SeedMap = Map<number, SeedData>;
