@@ -92,7 +92,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
       if (isInternetReachable === null || isInternetReachable) {
         noInternetModalRef.current?.dismiss();
       } else {
-        // noInternetModalRef.current?.present(); //TODO: remove after testing
+        noInternetModalRef.current?.present();
       }
     });
     return () => unsubscribe();
