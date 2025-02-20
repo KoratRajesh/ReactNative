@@ -199,7 +199,7 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
                   (isSelected) => toggleSeed(secondSeedItem, isSelected, true)
                 )
               ) : (
-                <View style={{ flex: 1 }} />
+                <View style={styles.emptyBox} />
               )}
               <Show when={selectedExpandCategory === firstSeedItem.tagId}>
                 <TooltipView
@@ -303,7 +303,7 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
               ? `${selectedTopics.length} of ${MIN_MEME_VIBE_SELECTIONS} Selected`
               : `${selectedTopics.length} Selected`}
           </StyledText>
-          <View style={{ paddingTop: 4 }}>
+          <View style={styles.saveButton}>
             <IconButton
               colorScheme="darkblue"
               icon={<ForwardIcon size={20} />}
@@ -330,13 +330,7 @@ const TooltipView = ({
   const isSelected = (item: number) => selectedChips.includes(item);
   return (
     <View style={styles.tooltipWrapper}>
-      <View
-        style={{
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-        }}
-      >
+      <View style={styles.tooltipInsideWrap}>
         <StyledText
           style={{ color: colors.typography.vampireBlack }}
           variant="b2-m"
@@ -368,8 +362,8 @@ const TooltipView = ({
               variant="c1-m"
               style={
                 isSelected(item.tagId)
-                  ? { color: colors.typography.vampireBlack }
-                  : { color: colors.typography.onyx }
+                  ? styles.selectedSubTopicName
+                  : styles.normalSubTopicName
               }
             >
               {item.tagTitle}

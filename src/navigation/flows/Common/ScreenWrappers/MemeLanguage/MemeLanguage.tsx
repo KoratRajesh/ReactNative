@@ -49,8 +49,12 @@ const MemeLanguage = ({ onMutateSuccess, flow }: Props) => {
       categorySectionRef.current?.getSelectedSeeds();
     const selectedLanguageSeeds =
       languageSectionRef.current?.getSelectedSeeds();
-    const isDark = false;
-    const isNsfw = false;
+    const isDark = selectedCategorySeeds?.some(
+      (item) => item.tagName.toLowerCase() === 'dark' && item.isFollowed
+    );
+    const isNsfw = selectedCategorySeeds?.some(
+      (item) => item.tagName.toLowerCase() === 'nsfw' && item.isFollowed
+    );
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingMemeVibe,
       eventName: 'Filters & languages',
@@ -78,10 +82,20 @@ const MemeLanguage = ({ onMutateSuccess, flow }: Props) => {
     if (selectedCategorySeeds || selectedLanguageSeeds) {
       const followedTagIds =
         memeSeedData?.memeVibeSeeds?.flatMap((category) =>
-          category.topics
-            .filter((topic) => topic.isFollowed)
-            .map((topic) => topic.tagId)
+          category.topics.flatMap((topic) =>
+            topic.isFollowed
+              ? [
+                  topic.tagId,
+                  ...(topic.subtopics
+                    ?.filter((subtopic) => subtopic.isFollowed)
+                    .map((subtopic) => subtopic.tagId) || []),
+                ]
+              : topic.subtopics
+                  ?.filter((subtopic) => subtopic.isFollowed)
+                  .map((subtopic) => subtopic.tagId) || []
+          )
         ) || [];
+      // console.log(followedTagIds);
       const languageSeedIds: number[] =
         selectedLanguageSeeds?.map((seed) => seed.tagId) || [];
       const filterSeedIds: number[] =
