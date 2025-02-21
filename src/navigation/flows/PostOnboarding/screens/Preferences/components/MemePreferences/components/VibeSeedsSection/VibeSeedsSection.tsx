@@ -108,7 +108,8 @@ const VibeSeedsSection = forwardRef<SeedRef, Props>(
         if (isMainTopic) {
           if (
             selectedExpandCategory !== 0 &&
-            seedItem.tagId !== selectedExpandCategory
+            seedItem.tagId !== selectedExpandCategory &&
+            (seedItem.subtopics?.length ?? 0) === 0
           ) {
             setSelectedExpandCategory(0);
           }

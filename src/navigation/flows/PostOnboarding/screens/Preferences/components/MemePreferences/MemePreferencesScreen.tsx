@@ -20,7 +20,7 @@ import Constants from 'expo-constants';
 import FastImage from 'react-native-fast-image';
 import { MemePreferenceIntervention } from '@navigation/flows/PostOnboarding/interventions';
 import { QueryKeyGenerator } from '@utils';
-import { StyledText } from '@components';
+import { Show, StyledText } from '@components';
 import Toast from 'react-native-toast-message';
 import { dimensions } from '@foundation';
 import styles from './styles';
@@ -41,7 +41,7 @@ const MemeVibeScreen = ({
   const navigation = useNavigation();
   const isFocused = useIsFocused();
 
-  const { data: seedData } = useMemeSeedsQueryV2({
+  const { data: seedData, isLoading } = useMemeSeedsQueryV2({
     select: (data) => data.data,
   });
   const { data: userAppConfig } = useFetchInitData({
@@ -219,57 +219,70 @@ const MemeVibeScreen = ({
 
   return (
     <View style={{ marginTop: dimensions[4] }}>
-      <ScrollView
-        ref={scrollRef}
-        contentContainerStyle={styles.list}
-        showsVerticalScrollIndicator={false}
+      <Show
+        when={!isLoading}
+        fallback={
+          <View style={{ padding: 16, gap: 28 }}>
+            <FastImage
+              resizeMode="contain"
+              source={require('@assets/images/settings-screen/meme-pref-loading.webp')}
+              style={{ height: '100%', borderRadius: 16 }}
+            />
+          </View>
+        }
       >
-        <VibeSeedsSection
-          ref={vibeSeedsSectionRef}
-          setIsPreferenceChanged={setIsPreferenceChanged}
-        />
-        <View style={styles.divider} />
-        <CategorySeedsSection
-          ref={categorySeedsSectionRef}
-          setIsPreferenceChanged={setIsPreferenceChanged}
-        />
-        <View style={styles.divider} />
-        <LanguageSeedsSection
-          ref={languageSeedsSectionRef}
-          setIsPreferenceChanged={setIsPreferenceChanged}
-        />
-        <Pressable
-          style={styles.preferenceButtonWrap}
-          onPress={switchToMatchPreferences}
+        <ScrollView
+          ref={scrollRef}
+          contentContainerStyle={styles.list}
+          showsVerticalScrollIndicator={false}
         >
-          <FastImage
-            source={require('@assets/images/common/Forward.webp')}
-            style={styles.image}
+          <VibeSeedsSection
+            ref={vibeSeedsSectionRef}
+            setIsPreferenceChanged={setIsPreferenceChanged}
           />
-          <StyledText style={styles.preferenceButtonText} variant="b1-m">
-            Match Preferences
-          </StyledText>
-        </Pressable>
-        <Modal
-          statusBarTranslucent
-          transparent
-          animationType="fade"
-          visible={memePreferenceModal}
-        >
-          <MemePreferenceIntervention
-            onClickSetPreference={() => {
-              AnalyticsManager.logEvent({
-                eventType: EventEnum.MemePreferences,
-                eventName: 'Set meme preferences button on BS for old users',
-              });
-              updateModalShown();
-            }}
-            onClose={() => {
-              updateModalShown();
-            }}
+          <View style={styles.divider} />
+          <CategorySeedsSection
+            ref={categorySeedsSectionRef}
+            setIsPreferenceChanged={setIsPreferenceChanged}
           />
-        </Modal>
-      </ScrollView>
+          <View style={styles.divider} />
+          <LanguageSeedsSection
+            ref={languageSeedsSectionRef}
+            setIsPreferenceChanged={setIsPreferenceChanged}
+          />
+          <Pressable
+            style={styles.preferenceButtonWrap}
+            onPress={switchToMatchPreferences}
+          >
+            <FastImage
+              source={require('@assets/images/common/Forward.webp')}
+              style={styles.image}
+            />
+            <StyledText style={styles.preferenceButtonText} variant="b1-m">
+              Match Preferences
+            </StyledText>
+          </Pressable>
+        </ScrollView>
+      </Show>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={memePreferenceModal}
+      >
+        <MemePreferenceIntervention
+          onClickSetPreference={() => {
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.MemePreferences,
+              eventName: 'Set meme preferences button on BS for old users',
+            });
+            updateModalShown();
+          }}
+          onClose={() => {
+            updateModalShown();
+          }}
+        />
+      </Modal>
     </View>
   );
 };

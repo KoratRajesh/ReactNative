@@ -152,6 +152,13 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
     setSelectedTopics((prevTopics) => {
       let newSeeds = [...prevTopics];
       if (isMainTopic) {
+        if (
+          selectedExpandCategory !== 0 &&
+          seedItem.tagId !== selectedExpandCategory &&
+          (seedItem.subtopics?.length ?? 0) === 0
+        ) {
+          setSelectedExpandCategory(0);
+        }
         if (isSelected && !newSeeds.includes(seedItem.tagId)) {
           newSeeds.push(seedItem.tagId);
         } else {
