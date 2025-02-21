@@ -13,7 +13,7 @@ const styles = StyleSheet.create({
   divider: {
     backgroundColor: colors.divider.dividerBlueDiv,
     height: stroke['md'],
-    width: '100%',
+    marginHorizontal: dimensions[5],
   },
   headerRow: {
     alignItems: 'center',

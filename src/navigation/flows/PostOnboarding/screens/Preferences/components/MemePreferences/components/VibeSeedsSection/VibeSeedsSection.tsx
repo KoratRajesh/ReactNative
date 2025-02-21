@@ -8,19 +8,18 @@ import {
 import { FlatList, Pressable, View } from 'react-native';
 import Constants from 'expo-constants';
 
-import { ArrowIcon, CrossIcon, Show, MinusIcon, StyledText } from '@components';
+import { ArrowIcon, Show, StyledText } from '@components';
 import { useMemeSeedsQueryV2 } from '@hooks';
 
 import styles from './styles';
-import type { Props, TooltipProps } from './types';
+import type { Props } from './types';
 import { SeedRef } from '../../types';
 import Toast from 'react-native-toast-message';
 import * as Haptics from 'expo-haptics';
 import FastImage from 'react-native-fast-image';
-import Tip from '@components/oasis/Tooltip/Tip';
-import { colors, dimensions } from '@foundation';
+import { colors } from '@foundation';
 import { MemeCategorySection, SeedData } from '@api/v3/tags/types';
-import Animated, { FadeInUp } from 'react-native-reanimated';
+import { MemevibeSubtopicView } from '@navigation/flows/Common/ScreenWrappers/Memevibe/components';
 
 const MIN_MEME_VIBE_SELECTIONS: number =
   Constants.expoConfig?.extra?.userMemeVibeMinCount;
@@ -58,12 +57,10 @@ const VibeSeedsSection = forwardRef<SeedRef, Props>(
       },
     });
     useEffect(() => {
-      if (
-        isDataInitializedRef.current &&
-        selectedSeeds.length < MIN_MEME_VIBE_SELECTIONS
-      ) {
+      if (isDataInitializedRef.current && selectedSeeds.length === 0) {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
         Toast.show({
+          visibilityTime: 3000,
           type: 'infoIconToast',
           props: {
             text: `Select at least ${MIN_MEME_VIBE_SELECTIONS} topics to continue`,
@@ -146,19 +143,31 @@ const VibeSeedsSection = forwardRef<SeedRef, Props>(
                 {renderSeedTile(
                   firstSeedItem,
                   isFirstSeedSelected,
-                  (isSelected) => toggleSeed(firstSeedItem, isSelected, true)
+                  (isSelected) => {
+                    if (selectedExpandCategory === firstSeedItem.tagId) {
+                      setSelectedExpandCategory(0);
+                    } else {
+                      toggleSeed(firstSeedItem, isSelected, true);
+                    }
+                  }
                 )}
                 {secondSeedItem ? (
                   renderSeedTile(
                     secondSeedItem,
                     isSecondSeedSelected,
-                    (isSelected) => toggleSeed(secondSeedItem, isSelected, true)
+                    (isSelected) => {
+                      if (selectedExpandCategory === secondSeedItem.tagId) {
+                        setSelectedExpandCategory(0);
+                      } else {
+                        toggleSeed(secondSeedItem, isSelected, true);
+                      }
+                    }
                   )
                 ) : (
                   <View style={styles.emptyBox} />
                 )}
                 <Show when={selectedExpandCategory === firstSeedItem.tagId}>
-                  <TooltipView
+                  <MemevibeSubtopicView
                     data={firstSeedItem.subtopics ?? []}
                     isLeftSide={selectedExpandCategory === firstSeedItem.tagId}
                     selectedChips={selectedSeeds}
@@ -168,7 +177,7 @@ const VibeSeedsSection = forwardRef<SeedRef, Props>(
                 </Show>
                 {secondSeedItem ? (
                   <Show when={selectedExpandCategory === secondSeedItem.tagId}>
-                    <TooltipView
+                    <MemevibeSubtopicView
                       data={secondSeedItem.subtopics ?? []}
                       selectedChips={selectedSeeds}
                       toggleSeed={toggleSeed}
@@ -195,7 +204,7 @@ const VibeSeedsSection = forwardRef<SeedRef, Props>(
 
       return (
         <Pressable
-          style={[styles.cardWrapper, isSelected && styles.selectedWrapper]}
+          style={[styles.cardWrapper, isSelected ? styles.selectedWrapper : {}]}
           onPress={() => {
             if (isSelected) setSelectedExpandCategory(0);
             toggleSeed(!isSelected);
@@ -205,17 +214,20 @@ const VibeSeedsSection = forwardRef<SeedRef, Props>(
             source={{ uri: seedItem.iconUrl ?? '' }}
             style={styles.gif}
           />
-          <StyledText style={styles.chipTitle} variant="b2-m">
+          <StyledText
+            variant="b2-m"
+            style={[
+              styles.chipTitle,
+              (seedItem.subtopics?.length ?? 0) > 0 && isSelected
+                ? styles.dropdownButtonPadding
+                : {},
+            ]}
+          >
             {seedItem.tagTitle}
           </StyledText>
-          <Show when={(seedItem.subtopics?.length ?? 0) > 0}>
+          <Show when={(seedItem.subtopics?.length ?? 0) > 0 && isSelected}>
             <Pressable
-              style={[
-                seedItem.tagId === selectedExpandCategory
-                  ? styles.openDropdown
-                  : styles.closeDropdown,
-                styles.dropdownIcon,
-              ]}
+              style={styles.dropdownIconView}
               onPress={() => {
                 if (!isSelected) toggleSeed(true);
                 setSelectedExpandCategory(
@@ -223,11 +235,20 @@ const VibeSeedsSection = forwardRef<SeedRef, Props>(
                 );
               }}
             >
-              {seedItem.tagId === selectedExpandCategory ? (
-                <MinusIcon color={colors.primary.yaleBlue} size={12} />
-              ) : (
-                <ArrowIcon color={colors.primary.yaleBlue} size={12} />
-              )}
+              <View
+                style={[
+                  styles.dropdownIcon,
+                  seedItem.tagId === selectedExpandCategory
+                    ? styles.openDropdown
+                    : styles.closeDropdown,
+                ]}
+              >
+                <ArrowIcon
+                  color={colors.common.white}
+                  size={10}
+                  strokeWidth={3}
+                />
+              </View>
             </Pressable>
           </Show>
         </Pressable>
@@ -254,60 +275,3 @@ const VibeSeedsSection = forwardRef<SeedRef, Props>(
 );
 
 export default VibeSeedsSection;
-
-const TooltipView = ({
-  onCrossPress,
-  data,
-  isLeftSide,
-  toggleSeed,
-  selectedChips,
-}: TooltipProps) => {
-  const isSelected = (tagId: number) => selectedChips.includes(tagId);
-  return (
-    <Animated.View entering={FadeInUp}>
-      <View style={styles.tooltipWrapper}>
-        <View style={styles.tooltipInsideWrap}>
-          <StyledText style={styles.subTopicTitle} variant="b2-m">
-            Choose a sub-topic you like (optional)
-          </StyledText>
-          <Pressable onPress={onCrossPress}>
-            <CrossIcon color={colors.primary.yaleBlue} size={dimensions[4]} />
-          </Pressable>
-        </View>
-        <View style={styles.subcategoryWrap}>
-          {data.map((item, index) => (
-            <Pressable
-              key={`${item}-${index}`}
-              style={[
-                styles.chipWrapper,
-                isSelected(item.tagId) ? styles.selectedSubtopic : null,
-              ]}
-              onPress={() => {
-                toggleSeed(item, !isSelected(item.tagId), false);
-              }}
-            >
-              <StyledText
-                variant="c1-m"
-                style={
-                  isSelected(item.tagId)
-                    ? styles.selectedSubTopicName
-                    : styles.normalSubTopicName
-                }
-              >
-                {item.tagTitle}
-              </StyledText>
-            </Pressable>
-          ))}
-        </View>
-        <View
-          style={[
-            styles.tooltipIcon,
-            isLeftSide ? styles.leftTooltipIcon : styles.rightTooltipIcon,
-          ]}
-        >
-          <Tip color={colors.primary.blueShadesBlue_10} size={12} />
-        </View>
-      </View>
-    </Animated.View>
-  );
-};

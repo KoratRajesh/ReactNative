@@ -92,6 +92,7 @@ const MemeVibeScreen = ({
       if (selectedVibeSeeds.length < MIN_MEME_VIBE_SELECTIONS) {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
         Toast.show({
+          visibilityTime: 3000,
           type: 'infoIconToast',
           props: {
             text: `Select at least ${MIN_MEME_VIBE_SELECTIONS} topics to continue`,
@@ -206,6 +207,7 @@ const MemeVibeScreen = ({
     if (selectedVibeSeeds.length < MIN_MEME_VIBE_SELECTIONS) {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       Toast.show({
+        visibilityTime: 3000,
         type: 'infoIconToast',
         props: {
           text: `Select at least ${MIN_MEME_VIBE_SELECTIONS} topics to continue`,

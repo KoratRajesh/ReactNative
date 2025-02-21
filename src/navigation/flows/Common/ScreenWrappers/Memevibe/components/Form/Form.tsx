@@ -5,10 +5,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   ArrowIcon,
-  CrossIcon,
   ForwardIcon,
   IconButton,
-  MinusIcon,
   Show,
   StyledText,
 } from '@components';
@@ -23,13 +21,13 @@ import {
 import { colors, dimensions } from '@foundation';
 import styles from './styles';
 
-import type { Props, TooltipProps } from './types';
+import type { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { ProfileProgressBar } from '@navigation/flows/Onboarding/components';
 import Toast from 'react-native-toast-message';
-import Tip from '@components/oasis/Tooltip/Tip';
 import FastImage from 'react-native-fast-image';
 import { MemeCategorySection, SeedData } from '@api/v3/tags/types';
+import MemevibeSubtopicView from '../MemevibeSubtopicView';
 
 const MIN_MEME_VIBE_SELECTIONS: number =
   Constants.expoConfig?.extra?.userMemeVibeMinCount;
@@ -40,6 +38,8 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
   const [selectedSeeds, setSelectedSeeds] = useState<number[]>([]);
   const [selectedTopics, setSelectedTopics] = useState<number[]>([]);
   const [selectedSubTopics, setSelectedSubTopics] = useState<number[]>([]);
+  const [selectedExpandCategory, setSelectedExpandCategory] = useState(0);
+  const flatListRef = useRef<FlatList>(null);
 
   const { setSuccessStatus, getFailedKeysWithValues, storeStepStatusLocally } =
     useOnboardingStepsCompletion();
@@ -88,6 +88,7 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
     });
     if (selectedSeeds.length < MIN_MEME_VIBE_SELECTIONS) {
       Toast.show({
+        visibilityTime: 3000,
         text1: `Select at least ${MIN_MEME_VIBE_SELECTIONS} topics`,
         type: 'warningToast',
       });
@@ -128,7 +129,8 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
   const toggleSeed = (
     seedItem: SeedData,
     isSelected: boolean,
-    isMainTopic: boolean
+    isMainTopic: boolean,
+    index: number
   ) => {
     if (!seedItem) return;
     setSelectedSeeds((prevSeeds) => {
@@ -136,6 +138,13 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
       if (isSelected) {
         if (seedItem.subtopics?.length ?? 0 > 0) {
           setSelectedExpandCategory(seedItem.tagId);
+          setTimeout(() => {
+            flatListRef.current?.scrollToIndex({
+              index,
+              animated: true,
+              viewPosition: 0.5,
+            });
+          }, 200);
         }
         if (!newSeeds.includes(seedItem.tagId)) {
           newSeeds.push(seedItem.tagId);
@@ -183,9 +192,14 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
       return newSeeds;
     });
   };
-  const [selectedExpandCategory, setSelectedExpandCategory] = useState(0);
 
-  const renderSectionItem = ({ item }: { item: MemeCategorySection }) => (
+  const renderSectionItem = ({
+    item,
+    index,
+  }: {
+    item: MemeCategorySection;
+    index: number;
+  }) => (
     <View style={styles.listLineGap}>
       <StyledText variant="b2-b">{item.categoryName}</StyledText>
       {item.topics.map((_, categoryIndex) => {
@@ -203,19 +217,31 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
               {renderSeedTile(
                 firstSeedItem,
                 isFirstSeedSelected,
-                (isSelected) => toggleSeed(firstSeedItem, isSelected, true)
+                (isSelected) => {
+                  if (selectedExpandCategory === firstSeedItem.tagId) {
+                    setSelectedExpandCategory(0);
+                  } else {
+                    toggleSeed(firstSeedItem, isSelected, true, index);
+                  }
+                }
               )}
               {secondSeedItem ? (
                 renderSeedTile(
                   secondSeedItem,
                   isSecondSeedSelected,
-                  (isSelected) => toggleSeed(secondSeedItem, isSelected, true)
+                  (isSelected) => {
+                    if (selectedExpandCategory === secondSeedItem.tagId) {
+                      setSelectedExpandCategory(0);
+                    } else {
+                      toggleSeed(secondSeedItem, isSelected, true, index);
+                    }
+                  }
                 )
               ) : (
                 <View style={styles.emptyBox} />
               )}
               <Show when={selectedExpandCategory === firstSeedItem.tagId}>
-                <TooltipView
+                <MemevibeSubtopicView
                   data={firstSeedItem.subtopics ?? []}
                   isLeftSide={selectedExpandCategory === firstSeedItem.tagId}
                   selectedChips={selectedSeeds}
@@ -225,7 +251,7 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
               </Show>
               {secondSeedItem ? (
                 <Show when={selectedExpandCategory === secondSeedItem.tagId}>
-                  <TooltipView
+                  <MemevibeSubtopicView
                     data={secondSeedItem.subtopics ?? []}
                     isLeftSide={selectedExpandCategory !== secondSeedItem.tagId}
                     selectedChips={selectedSeeds}
@@ -251,7 +277,7 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
 
     return (
       <Pressable
-        style={[styles.cardWrapper, isSelected && styles.selectedWrapper]}
+        style={[styles.cardWrapper, isSelected ? styles.selectedWrapper : {}]}
         onPress={() => {
           if (isSelected) setSelectedExpandCategory(0);
           toggleSeed(!isSelected);
@@ -261,17 +287,20 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
           source={{ uri: seedItem.iconUrl ?? '' }}
           style={styles.gif}
         />
-        <StyledText style={styles.chipTitle} variant="b2-m">
+        <StyledText
+          variant="b2-m"
+          style={[
+            styles.chipTitle,
+            (seedItem.subtopics?.length ?? 0) > 0 && isSelected
+              ? styles.dropdownButtonPadding
+              : {},
+          ]}
+        >
           {seedItem.tagTitle}
         </StyledText>
-        <Show when={(seedItem.subtopics?.length ?? 0) > 0}>
+        <Show when={(seedItem.subtopics?.length ?? 0) > 0 && isSelected}>
           <Pressable
-            style={[
-              seedItem.tagId === selectedExpandCategory
-                ? styles.openDropdown
-                : styles.closeDropdown,
-              styles.dropdownIcon,
-            ]}
+            style={styles.dropdownIconView}
             onPress={() => {
               if (!isSelected) toggleSeed(true);
               setSelectedExpandCategory(
@@ -279,11 +308,20 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
               );
             }}
           >
-            {seedItem.tagId === selectedExpandCategory ? (
-              <MinusIcon color={colors.primary.yaleBlue} size={12} />
-            ) : (
-              <ArrowIcon color={colors.primary.yaleBlue} size={12} />
-            )}
+            <View
+              style={[
+                styles.dropdownIcon,
+                seedItem.tagId === selectedExpandCategory
+                  ? styles.openDropdown
+                  : styles.closeDropdown,
+              ]}
+            >
+              <ArrowIcon
+                color={colors.common.white}
+                size={10}
+                strokeWidth={3}
+              />
+            </View>
           </Pressable>
         </Show>
       </Pressable>
@@ -303,6 +341,7 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
       </View>
       <View style={styles.contentWrapper}>
         <FlatList
+          ref={flatListRef}
           data={categorySeeds}
           keyExtractor={(item, index) => `section-${index}`}
           renderItem={renderSectionItem}
@@ -332,66 +371,3 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
 };
 
 export default Form;
-
-const TooltipView = ({
-  onCrossPress,
-  data,
-  isLeftSide,
-  toggleSeed,
-  selectedChips,
-}: TooltipProps) => {
-  const isSelected = (tagId: number) => selectedChips.includes(tagId);
-  return (
-    <View style={styles.tooltipWrapper}>
-      <View style={styles.tooltipInsideWrap}>
-        <StyledText
-          style={{ color: colors.typography.vampireBlack }}
-          variant="b2-m"
-        >
-          Choose a sub-topic you like (optional)
-        </StyledText>
-        <Pressable onPress={onCrossPress}>
-          <CrossIcon color={colors.primary.yaleBlue} size={dimensions[4]} />
-        </Pressable>
-      </View>
-      <View style={styles.subcategoryWrap}>
-        {data.map((item, index) => (
-          <Pressable
-            key={`${item}-${index}`}
-            style={[
-              styles.chipWrapper,
-              isSelected(item.tagId)
-                ? {
-                    backgroundColor: colors.background.tidalGreen,
-                    borderColor: colors.greenShades.greenDull1,
-                  }
-                : null,
-            ]}
-            onPress={() => {
-              toggleSeed(item, !isSelected(item.tagId), false);
-            }}
-          >
-            <StyledText
-              variant="c1-m"
-              style={
-                isSelected(item.tagId)
-                  ? styles.selectedSubTopicName
-                  : styles.normalSubTopicName
-              }
-            >
-              {item.tagTitle}
-            </StyledText>
-          </Pressable>
-        ))}
-      </View>
-      <View
-        style={[
-          styles.tooltipIcon,
-          isLeftSide ? styles.leftTooltipIcon : styles.rightTooltipIcon,
-        ]}
-      >
-        <Tip color={colors.primary.blueShadesBlue_10} size={12} />
-      </View>
-    </View>
-  );
-};

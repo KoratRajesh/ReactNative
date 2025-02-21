@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useMemo } from 'react';
 import { View } from 'react-native';
 import { Props, PreferenceTypes } from './types';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import {
   TopNavIconButton,
   BackWithShaftIcon,
@@ -75,10 +75,11 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
 
   const navigateToPersonalSettingsScreen = () => {
     const selectedSeeds =
-      vibeSeedsSectionRef.current?.getSelectedTopics().length;
-    if (selectedSeeds && selectedSeeds < MIN_MEME_VIBE_SELECTIONS) {
+      vibeSeedsSectionRef.current?.getSelectedTopics().length ?? 0;
+    if (selectedSeeds < MIN_MEME_VIBE_SELECTIONS) {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       Toast.show({
+        visibilityTime: 3000,
         type: 'infoIconToast',
         props: {
           text: `Select at least ${MIN_MEME_VIBE_SELECTIONS} topics to continue`,
@@ -175,16 +176,18 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
         <TabBar
           {...props}
           indicatorStyle={styles.indicator}
+          pressColor={colors.divider.dividerBlueDiv}
           renderLabel={renderLabel}
           style={styles.tab}
           onTabPress={(e) => {
             if (e.route.key === PreferenceTypes.MATCH_PREFERENCE) {
               const selectedSeeds =
-                vibeSeedsSectionRef.current?.getSelectedTopics().length;
-              if (selectedSeeds && selectedSeeds < MIN_MEME_VIBE_SELECTIONS) {
+                vibeSeedsSectionRef.current?.getSelectedTopics().length ?? 0;
+              if (selectedSeeds < MIN_MEME_VIBE_SELECTIONS) {
                 e.preventDefault();
                 Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
                 Toast.show({
+                  visibilityTime: 3000,
                   type: 'infoIconToast',
                   props: {
                     text: `Select at least ${MIN_MEME_VIBE_SELECTIONS} topics to continue`,
