@@ -1,19 +1,20 @@
-import { LockIcon, Show, StyledText } from '@components';
-import { Image, View } from 'react-native';
-import type { Props } from './types';
-import FastImage, { FastImageProps } from 'react-native-fast-image';
-import styles from './styles';
-import { borderRadii, colors, gradients } from '@foundation';
-import { useEffect, useMemo } from 'react';
-import MatchAction from '../MatchAction';
-import MatchMetaData from '../MatchMetaData';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
-  withTiming,
   withDelay,
+  withTiming,
 } from 'react-native-reanimated';
+import FastImage, { FastImageProps } from 'react-native-fast-image';
+import { Image, View } from 'react-native';
+import { LockIcon, Show, StyledText } from '@components';
+import { borderRadii, colors, gradients } from '@foundation';
+import { useEffect, useMemo } from 'react';
+
+import MatchAction from '../MatchAction';
+import MatchMetaData from '../MatchMetaData';
+import type { Props } from './types';
 import { convertBase100ToHex } from '@utils';
+import styles from './styles';
 
 const ANIMATION_DURATION = 300;
 const ANIMATION_DELAY = 200;
@@ -178,7 +179,7 @@ const BlurredPhoto = ({
   return (
     <>
       <Image
-        blurRadius={10}
+        blurRadius={40}
         source={{ uri: url }}
         style={[
           styles.media,

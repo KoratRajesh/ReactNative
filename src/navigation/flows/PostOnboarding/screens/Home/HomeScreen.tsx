@@ -53,6 +53,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { InitData } from '@types';
 import { Modal } from 'react-native';
 import { PauseModeModal } from '@navigation/flows/Common';
+import { PreferenceTypes } from '../Preferences/types';
 import { QueryKeyGenerator } from '@utils';
 import styles from './styles';
 import { useIsFocused } from '@react-navigation/native';
@@ -86,6 +87,9 @@ const HomeScreen = ({ navigation }: Props) => {
   const notificationInterventionRef = useRef<BottomSheetRef>(null);
   const { data: hasSignedUpViaEmail = false } = useFetchInitData({
     select: (data) => data.hasSignedUpViaEmail,
+  });
+  const { data: userAppConfig } = useFetchInitData({
+    select: (data) => data.userAppConfig,
   });
   const { data: userDetails } = useUserDetailsQuery({
     select: (data) => ({
@@ -157,6 +161,14 @@ const HomeScreen = ({ navigation }: Props) => {
       shouldDismiss ? 500 : 0
     );
   };
+
+  useEffect(() => {
+    if (userAppConfig && !(userAppConfig?.memeVibeModalShown ?? false)) {
+      navigation.navigate('Preferences', {
+        preference: PreferenceTypes.MEME_PREFERENCE,
+      });
+    }
+  }, [navigation, userAppConfig]);
 
   useEffect(() => {
     if (userDetails?.isResetOperationPending) {

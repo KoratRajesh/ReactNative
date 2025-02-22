@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { View } from 'react-native';
-import { useUserDetailsQuery } from '@hooks';
+import { useSchmoozedYouMatchesV2, useUserDetailsQuery } from '@hooks';
+
 import AnimatedLottieView from 'lottie-react-native';
-import { colors } from '@foundation';
 import { StyledText } from '@components';
+import { View } from 'react-native';
+import { colors } from '@foundation';
 import styles from './styles';
 
 const MoreMatchesSheet = () => {
@@ -11,6 +12,39 @@ const MoreMatchesSheet = () => {
   const { data: matchWithGenders } = useUserDetailsQuery({
     select: (data) => data.matchWithGenders,
   });
+  const { data: totalSyMatchesCount } = useSchmoozedYouMatchesV2({
+    select: (data) => data.totalSyMatchesCount,
+  });
+  // const { data: onlyVerifiedProfiles } = useFetchSYFilters({
+  //   select: (data) => data.onlyVerifiedProfiles,
+  // });
+
+  // const renderedText = useMemo(() => {
+  //   if (!onlyVerifiedProfiles || !totalVerifiedProfiles) {
+  //     return (
+  //       <StyledText style={styles.text}>
+  //         {`Don't miss out! Respond to above matches to unlock your hidden likes.`}
+  //       </StyledText>
+  //     );
+  //   }
+
+  //   if (totalVerifiedProfiles >= 12) {
+  //     return (
+  //       <HighlightedText
+  //         color={colors.primary.yaleBlue}
+  //         coloredWords={['verified', 'users']}
+  //         style={styles.text}
+  //         text="Unlock likes from other verified users by responding to the above 👆🏽 people first!"
+  //       />
+  //     );
+  //   } else {
+  //     return (
+  //       <StyledText style={styles.text}>
+  //         {`You're only seeing likes from verified users, turn off the filter to see all likes.`}
+  //       </StyledText>
+  //     );
+  //   }
+  // }, [onlyVerifiedProfiles, totalVerifiedProfiles]);
 
   const lottieSource = useMemo(() => {
     if (!matchWithGenders || matchWithGenders.length > 1) {
@@ -48,12 +82,12 @@ const MoreMatchesSheet = () => {
         speed={0.75}
         style={styles.lottie}
       />
-      <View style={{ alignSelf: 'center' }}>
+      <View style={{ alignSelf: 'center', paddingHorizontal: 20 }}>
         <StyledText
           style={[styles.text, { color: colors.primary.yaleBlue }]}
           variant="b-ultra"
         >
-          104 new matches are waiting!
+          {totalSyMatchesCount} new matches are waiting!
         </StyledText>
         <StyledText style={styles.text} variant="b-ultra">
           React to your current profiles to unlock more!

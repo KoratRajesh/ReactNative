@@ -21,6 +21,10 @@ import { SeedRef } from './components/MemePreferences/types';
 import Toast from 'react-native-toast-message';
 import * as Haptics from 'expo-haptics';
 import FastImage from 'react-native-fast-image';
+import Constants from 'expo-constants';
+
+const MIN_MEME_VIBE_SELECTIONS: number =
+  Constants.expoConfig?.extra?.userMemeVibeMinCount;
 
 const PreferencesScreen = ({ navigation, route }: Props) => {
   const vibeSeedsSectionRef = useRef<SeedRef>(null);
@@ -70,13 +74,14 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
   };
 
   const navigateToPersonalSettingsScreen = () => {
-    const selectedSeeds = vibeSeedsSectionRef.current?.getSelectedSeeds().size;
-    if (selectedSeeds && selectedSeeds < 3) {
+    const selectedSeeds =
+      vibeSeedsSectionRef.current?.getSelectedTopics().length;
+    if (selectedSeeds && selectedSeeds < MIN_MEME_VIBE_SELECTIONS) {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       Toast.show({
         type: 'infoIconToast',
         props: {
-          text: 'Select at least 3 topics to continue',
+          text: `Select at least ${MIN_MEME_VIBE_SELECTIONS} topics to continue`,
         },
         position: 'bottom',
       });
@@ -142,6 +147,7 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
       return (
         <View style={{ padding: 16, gap: 28 }}>
           <FastImage
+            resizeMode="contain"
             source={require('@assets/images/settings-screen/meme-pref-loading.webp')}
             style={{ height: '100%', borderRadius: 16 }}
           />
@@ -174,14 +180,14 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
           onTabPress={(e) => {
             if (e.route.key === PreferenceTypes.MATCH_PREFERENCE) {
               const selectedSeeds =
-                vibeSeedsSectionRef.current?.getSelectedSeeds().size;
-              if (selectedSeeds && selectedSeeds < 3) {
+                vibeSeedsSectionRef.current?.getSelectedTopics().length;
+              if (selectedSeeds && selectedSeeds < MIN_MEME_VIBE_SELECTIONS) {
                 e.preventDefault();
                 Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
                 Toast.show({
                   type: 'infoIconToast',
                   props: {
-                    text: 'Select at least 3 topics to continue',
+                    text: `Select at least ${MIN_MEME_VIBE_SELECTIONS} topics to continue`,
                   },
                   position: 'bottom',
                 });

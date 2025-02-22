@@ -23,7 +23,7 @@ const ProfessionScreen = ({ navigation }: Props) => {
     },
   });
   const { data: userData } = useUserDetailsQuery();
-  const { setSuccessStatus, getFailedKeysWithValues } =
+  const { setSuccessStatus, getFailedKeysWithValues, storeStepStatusLocally } =
     useOnboardingStepsCompletion();
   const queryClient = useQueryClient();
   const [name, setName] = useState({
@@ -84,6 +84,11 @@ const ProfessionScreen = ({ navigation }: Props) => {
         };
       }
     );
+    storeStepStatusLocally('occupationalStatus', {
+      occupationalStatus: selectedProfession.toLowerCase(),
+      school: name.school,
+      work: name.work,
+    });
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { occupationalStatus: sortedOS, ...storedValues } =
       getFailedKeysWithValues('occupationalStatus');

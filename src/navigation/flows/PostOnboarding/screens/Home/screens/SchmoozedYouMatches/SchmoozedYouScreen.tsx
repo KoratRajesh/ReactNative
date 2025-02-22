@@ -1,14 +1,4 @@
-import { useCallback, useContext, useMemo, useRef } from 'react';
-import {
-  Modal,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
-  Pressable,
-  SectionList,
-  View,
-} from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BottomSheet,
   BottomSheetRef,
@@ -17,43 +7,49 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { colors, dimensions } from '@foundation';
+import {
+  FirstMatchTip,
+  Header,
+  IncognitoInfoCard,
+  MatchItem,
+  MatchLoadingFallback,
+  MoreMatchesSheet,
+  NoSchmoozedYouMatchesLayer,
+  PauseModeContent,
+  RefreshNudge,
+  VerificationFilter,
+} from './components';
+import {
+  IncognitoModalProvider,
+  IncognitoModalSetterContext,
+  IncognitoModalValueContext,
+} from './providers';
+import {
+  Modal,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  Pressable,
+  SectionList,
+  View,
+} from 'react-native';
 import {
   SchmoozedYouCacheData,
   useSchmoozedYouCache,
   useSchmoozedYouMatchesV2,
   useUserDetailsQuery,
 } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-
-import type { Props } from './types';
-
-import {
-  Header,
-  IncognitoInfoCard,
-  MatchItem,
-  MatchLoadingFallback,
-  NoSchmoozedYouMatchesLayer,
-  PauseModeContent,
-  RefreshNudge,
-  VerificationFilter,
-  FirstMatchTip,
-  MoreMatchesSheet,
-} from './components';
-
-import { MatchProfile } from '@api/v3/matches/types';
-import { IncognitoOffModal } from '@navigation/flows/PostOnboarding/components';
-import {
-  IncognitoModalProvider,
-  IncognitoModalSetterContext,
-  IncognitoModalValueContext,
-} from './providers';
-import styles from './sstyles';
-
+import { colors, dimensions } from '@foundation';
 import { useCalculateSyGrid, useSchmoozedYouTabVisit } from './hooks';
-import { useQueryClient } from '@providers';
-import { QueryKeyGenerator } from '@utils';
+import { useCallback, useContext, useMemo, useRef } from 'react';
+
+import { IncognitoOffModal } from '@navigation/flows/PostOnboarding/components';
+import { MatchProfile } from '@api/v3/matches/types';
 import { PreferenceTypes } from '../../../Preferences/types';
+import type { Props } from './types';
+import { QueryKeyGenerator } from '@utils';
+import styles from './sstyles';
+import { useQueryClient } from '@providers';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const NUM_COLS = 2;
 const SchmoozedYouScreen = ({ navigation }: Props) => {
@@ -153,6 +149,11 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     },
     [recentMatches]
   );
+
+  const hasSomeLockedMatches = useMemo(() => {
+    if (!syGrid) return false;
+    return syGrid.some((section) => section.title === 'locked-matches');
+  }, [syGrid]);
 
   const navigateToMatchScreen = useCallback(
     (index: number, item?: MatchProfile) => {
@@ -314,7 +315,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
 
     const isAtBottom =
       layoutMeasurement.height + contentOffset.y >= contentSize.height - 20; // Buffer of 20px
-    if (isAtBottom) {
+    if (isAtBottom && hasSomeLockedMatches) {
       moreMatchesSheetRef.current?.present();
     }
   };
