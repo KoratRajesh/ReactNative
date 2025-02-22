@@ -1,15 +1,16 @@
-import { getSchmoozedYouBucketedMatches } from '@api';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { useAuth, useSignInStatus } from '../auth';
-import { useQueryClient } from '@providers';
-import { QueryKeyGenerator } from '@utils';
 import useSchmoozedYouMatchesV2, {
   SchmoozedYouMatchesV2QueryData,
 } from './useSchmoozedYouMatchesV2';
+
+import { QueryKeyGenerator } from '@utils';
 import { SYFiltersData } from './useFetchSYFilters';
-import useUpdateSYFilters from './useUpdateSYFilters';
-import { useCallback } from 'react';
 import { SchmoozedYouCacheData } from './useSchmoozedYouCache';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { getSchmoozedYouBucketedMatches } from '@api';
+import { useCallback } from 'react';
+import { useQueryClient } from '@providers';
+import useUpdateSYFilters from './useUpdateSYFilters';
 
 const useFetchSyBucketData = () => {
   const { isSignedIn } = useSignInStatus();
@@ -67,6 +68,7 @@ const useFetchSyBucketData = () => {
         );
         return {
           ...prev,
+          totalSyMatchesCount: data.totalSyMatchesCount,
           bucketedSyMatches: prev.bucketedSyMatches.map((bucket) => {
             const newBucket = data.bucketedSyMatches.find(
               (item) => item.id === bucket.id
