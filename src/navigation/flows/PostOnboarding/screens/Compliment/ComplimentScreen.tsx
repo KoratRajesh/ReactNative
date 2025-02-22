@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Keyboard, Modal, View } from 'react-native';
+import { Keyboard, Modal, Platform, View } from 'react-native';
 import { StackActions } from '@react-navigation/native';
 import { ScrollView } from 'react-native-gesture-handler';
 import Toast from 'react-native-toast-message';
@@ -218,7 +218,8 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           (offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0 &&
           !offerLimits?.idsRef.has(localMatch?.otherUserProfile.userId ?? -1) &&
           !availableItems?.hasPremium &&
-          isEligible
+          isEligible &&
+          Platform.OS !== 'ios'
         ) {
           setTimeout(() => {
             navigation.navigate('PremiumDiscount', {

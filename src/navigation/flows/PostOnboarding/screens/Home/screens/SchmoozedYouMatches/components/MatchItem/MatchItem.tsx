@@ -1,18 +1,20 @@
-import { Show, StyledText } from '@components';
-import { View } from 'react-native';
-import type { Props } from './types';
-import FastImage, { FastImageProps } from 'react-native-fast-image';
-import styles from './styles';
-import { colors, gradients } from '@foundation';
-import { useEffect, useMemo } from 'react';
-import MatchAction from '../MatchAction';
-import MatchMetaData from '../MatchMetaData';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
-  withTiming,
   withDelay,
+  withTiming,
 } from 'react-native-reanimated';
+import FastImage, { FastImageProps } from 'react-native-fast-image';
+import { Image, View } from 'react-native';
+import { LockIcon, Show, StyledText } from '@components';
+import { borderRadii, colors, gradients } from '@foundation';
+import { useEffect, useMemo } from 'react';
+
+import MatchAction from '../MatchAction';
+import MatchMetaData from '../MatchMetaData';
+import type { Props } from './types';
+import { convertBase100ToHex } from '@utils';
+import styles from './styles';
 
 const ANIMATION_DURATION = 300;
 const ANIMATION_DELAY = 200;
@@ -22,6 +24,7 @@ const MatchItem = ({
   isRecentMatch,
   flattenedIndex,
   rowIndex,
+  isLocked = false,
 }: Props) => {
   const isSuperliked = item.matchUserActions.isSuperliked;
   const isComplimented = item.matchUserActions.compliments.length > 0;
@@ -96,22 +99,34 @@ const MatchItem = ({
     >
       <Animated.View style={[styles.animatedWrapper, animatedStyles]}>
         <View style={[{ flex: 1 }, hasUserAction ? null : styles.bottomRadius]}>
-          <FastImage
-            source={imageSource}
-            style={[
-              styles.media,
-              styles.topRadius,
-              hasUserAction ? null : styles.bottomRadius,
-            ]}
-          />
+          <Show
+            when={!isLocked}
+            fallback={
+              <BlurredPhoto
+                hasUserAction={hasUserAction}
+                url={item?.otherUserProfile?.userMedia?.[0]?.photoUrl ?? ''}
+              />
+            }
+          >
+            <FastImage
+              source={imageSource}
+              style={[
+                styles.media,
+                styles.topRadius,
+                hasUserAction ? null : styles.bottomRadius,
+              ]}
+            />
+          </Show>
 
           <View style={styles.metaDataWrapper}>
-            <MatchMetaData
-              dob={item.otherUserProfile.dob}
-              humorMatchPercentage={item.matchDetails.humorMatchPercentage}
-              isVerified={isVerified}
-              name={item.otherUserProfile.firstName}
-            />
+            <Show when={!isLocked}>
+              <MatchMetaData
+                dob={item.otherUserProfile.dob}
+                humorMatchPercentage={item.matchDetails.humorMatchPercentage}
+                isVerified={isVerified}
+                name={item.otherUserProfile.firstName}
+              />
+            </Show>
           </View>
         </View>
         <Show when={hasUserAction}>
@@ -151,6 +166,41 @@ const ActiveTag = ({ title }: { title: string }) => {
         {title}
       </StyledText>
     </View>
+  );
+};
+
+const BlurredPhoto = ({
+  url,
+  hasUserAction,
+}: {
+  url: string;
+  hasUserAction: boolean;
+}) => {
+  return (
+    <>
+      <Image
+        blurRadius={40}
+        source={{ uri: url }}
+        style={[
+          styles.media,
+          styles.topRadius,
+          hasUserAction ? null : styles.bottomRadius,
+        ]}
+      />
+      <View
+        style={{
+          position: 'absolute',
+          top: '37.5%',
+          left: '37.5%',
+          backgroundColor: colors.common.black + convertBase100ToHex(35),
+          aspectRatio: 1,
+          padding: 8,
+          borderRadius: borderRadii.full,
+        }}
+      >
+        <LockIcon size={20} />
+      </View>
+    </>
   );
 };
 
