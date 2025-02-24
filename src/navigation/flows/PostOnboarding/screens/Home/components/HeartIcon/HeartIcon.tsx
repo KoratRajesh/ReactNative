@@ -1,20 +1,18 @@
-import { View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
 import Animated, {
   interpolateColor,
   useAnimatedProps,
 } from 'react-native-reanimated';
+import Svg, { Path } from 'react-native-svg';
+import { colors, dimensions } from '@foundation';
 
-import { useTabBarIconAnimation } from '../../hooks';
-
-import { animatedIconPropAdapter } from '@utils';
-
-import { colors } from '@foundation';
-
+import { StyledText } from '@components';
 import type { TabBarIconProps } from '../types';
-import { useSchmoozedYouMatchesV2 } from '@hooks';
-import { useMemo } from 'react';
+import { View } from 'react-native';
+import { animatedIconPropAdapter } from '@utils';
 import styles from './styles';
+import { useMemo } from 'react';
+import { useSchmoozedYouMatchesV2 } from '@hooks';
+import { useTabBarIconAnimation } from '../../hooks';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
@@ -26,6 +24,8 @@ const HeartIcon = ({ isActive }: TabBarIconProps) => {
     if (!data) return false;
     return data.bucketedSyMatches.some((bucket) => bucket.matches.length > 0);
   }, [data]);
+
+  const count = data?.totalSyMatchesCount ?? 0;
 
   const shapeProps = useAnimatedProps(
     () => {
@@ -59,7 +59,33 @@ const HeartIcon = ({ isActive }: TabBarIconProps) => {
           strokeWidth={1.2}
         />
       </Svg>
-      {hasMatches ? <View style={styles.heartIcon} /> : null}
+      {hasMatches ? (
+        <View
+          style={[
+            count < 10
+              ? {
+                  width: dimensions[6],
+                  height: dimensions[5],
+                  padding: 0,
+                  alignContent: 'center',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }
+              : {},
+            styles.heartIcon,
+          ]}
+        >
+          <StyledText
+            variant="c1-m"
+            style={{
+              color: colors.common.white,
+              alignSelf: 'center',
+            }}
+          >
+            {count > 99 ? '99+' : count}
+          </StyledText>
+        </View>
+      ) : null}
     </View>
   );
 };

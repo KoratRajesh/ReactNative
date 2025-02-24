@@ -10,6 +10,7 @@ export type GetSchmoozedYouAPIResponse = {
   success: boolean;
   data: {
     total_verified_profiles: number;
+    total_sy_matches_count: number;
     bucketed_sy_matches: SyBucketRaw[];
   };
 };
@@ -27,6 +28,7 @@ export type SyMatchesResponse = {
   success: boolean;
   data: {
     totalVerifiedProfiles: number;
+    totalSyMatchesCount: number;
     bucketedSyMatches: SyBucket[];
   };
 };
