@@ -338,7 +338,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                 keyExtractor={(item) => item.otherUserProfile.userId.toString()}
                 renderItem={renderSection}
                 renderSectionHeader={renderSectionHeader}
-                scrollEventThrottle={400}
+                scrollEventThrottle={20}
                 sections={syGrid}
                 showsVerticalScrollIndicator={false}
                 stickySectionHeadersEnabled={false}
