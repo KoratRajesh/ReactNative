@@ -1,17 +1,17 @@
-import { useCallback } from 'react';
-import Toast from 'react-native-toast-message';
-
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
+  SYFiltersData,
   SchmoozedYouCacheData,
   SchmoozedYouMatchesV2QueryData,
-  SYFiltersData,
   useAuth,
 } from '@hooks';
-import { QueryKeyGenerator } from '@utils';
-import { useQueryClient } from '@providers';
-import { getSingleSchmoozedYouMatch } from '@api';
+
 import type { MatchProfile } from '@api/v3/matches/types';
-import { AnalyticsManager, EventEnum } from '@managers';
+import { QueryKeyGenerator } from '@utils';
+import Toast from 'react-native-toast-message';
+import { getSingleSchmoozedYouMatch } from '@api';
+import { useCallback } from 'react';
+import { useQueryClient } from '@providers';
 
 const useUpdateSchmoozedYouMatches = () => {
   const queryClient = useQueryClient();
@@ -39,6 +39,7 @@ const useUpdateSchmoozedYouMatches = () => {
           if (!data) return data;
           return {
             ...data,
+            totalSyMatchesCount: data.totalSyMatchesCount + 1,
             bucketedSyMatches: data.bucketedSyMatches.map((bucket, index) => {
               if (index === data.bucketedSyMatches.length - 1) {
                 return {
@@ -152,6 +153,16 @@ const useUpdateSchmoozedYouMatches = () => {
         });
       }
       addMatchToRecents(matchData);
+      queryClient.setQueryData<SchmoozedYouMatchesV2QueryData>(
+        QueryKeyGenerator.SchmoozedYouBucketedMatches(),
+        (data) => {
+          if (!data) return data;
+          return {
+            ...data,
+            totalSyMatchesCount: data.totalSyMatchesCount + 1,
+          };
+        }
+      );
     },
     [addMatchToRecents, fetchMatchData, isAlreadyInCache, queryClient]
   );

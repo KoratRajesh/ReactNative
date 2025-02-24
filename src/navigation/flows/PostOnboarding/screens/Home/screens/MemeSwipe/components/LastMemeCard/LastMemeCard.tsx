@@ -1,5 +1,8 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import { BaseButton, StyledText } from '@components';
-import { gradients } from '@foundation';
+import { Modal, Platform, View } from 'react-native';
+import type { NavigationProp, Props } from './types';
+import { OfferVisibleOn, PurchasableGroupTypes } from '@types';
 import {
   useAppAssets,
   useFetchAvailableItems,
@@ -7,21 +10,17 @@ import {
   useFetchOfferLimits,
   useUserDetailsQuery,
 } from '@hooks';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigation } from '@react-navigation/native';
-import { Modal, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
 
 import CardFrame from '../CardFrame';
-import styles from './styles';
-import type { NavigationProp, Props } from './types';
-
-import { AnalyticsManager, EventEnum } from '@managers';
+import FastImage from 'react-native-fast-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
-import { useQueryClient } from '@providers';
-import { OfferVisibleOn, PurchasableGroupTypes } from '@types';
 import { QueryKeyGenerator } from '@utils';
+import { gradients } from '@foundation';
+import styles from './styles';
+import { useNavigation } from '@react-navigation/native';
+import { useQueryClient } from '@providers';
 
 /**
  1. For two_x_memes_activated, we will keep one modal
@@ -117,7 +116,8 @@ const LastMemeCard = ({ variant }: Props) => {
       const isEligible = checkForSubscriptionOfferEligibility();
       if (
         (offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0 &&
-        isEligible
+        isEligible &&
+        Platform.OS !== 'ios'
       ) {
         setTimeout(() => {
           navigation.navigate('PremiumDiscount', {

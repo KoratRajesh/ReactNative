@@ -20,11 +20,11 @@ import { fetchAvailableItems, reactToMatch } from '@api';
 import { AnalyticsManager } from '@managers';
 import { ReactToMatchData } from '@api/v1/matches/types';
 import { ReactedMatchesCacheQueryData } from './useReactedMatchesCache';
-import { useQueryClient } from '@providers';
-import { SchmoozedYouMatchesV2QueryData } from './useSchmoozedYouMatchesV2';
 import { SchmoozedYouCacheData } from './useSchmoozedYouCache';
-import { useCallback } from 'react';
+import { SchmoozedYouMatchesV2QueryData } from './useSchmoozedYouMatchesV2';
 import Toast from 'react-native-toast-message';
+import { useCallback } from 'react';
+import { useQueryClient } from '@providers';
 
 type ReactToMatchApi = typeof reactToMatch;
 type ApiParams = Parameters<ReactToMatchApi>[0];
@@ -128,6 +128,7 @@ const useReactToMatchMutation = ({
         if (isVerified) {
           newData.totalVerifiedProfiles = newData.totalVerifiedProfiles - 1;
         }
+        newData.totalSyMatchesCount = newData.totalSyMatchesCount - 1;
 
         const matchesCount = newData.bucketedSyMatches.reduce(
           (acc, bucket) => acc + bucket.matches.length,
