@@ -165,6 +165,7 @@ const GenderFormScreen = ({ navigation }: Props) => {
     initMutate,
     mutateAsync,
     navigation,
+    storeStepStatusLocally,
     userAppConfig,
   ]);
 

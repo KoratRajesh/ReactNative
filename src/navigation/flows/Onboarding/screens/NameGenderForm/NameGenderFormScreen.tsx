@@ -97,8 +97,9 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
       ...(hasUnderageDetails && {
         dob: new Date(parsedDetails.previousDataTs),
       }),
+    }).then(() => {
+      client.invalidateQueries(QueryKeyGenerator.SelfUser());
     });
-    client.invalidateQueries(QueryKeyGenerator.SelfUser());
     //TODO add conditional onboarding based on invite flow
     navigation.navigate('GenderForm');
   };
