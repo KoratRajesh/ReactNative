@@ -190,8 +190,8 @@ const BlurredPhoto = ({
       <View
         style={{
           position: 'absolute',
-          top: '37.5%',
-          left: '37.5%',
+          alignSelf: 'center',
+          top: '40%',
           backgroundColor: colors.common.black + convertBase100ToHex(35),
           aspectRatio: 1,
           padding: 8,
