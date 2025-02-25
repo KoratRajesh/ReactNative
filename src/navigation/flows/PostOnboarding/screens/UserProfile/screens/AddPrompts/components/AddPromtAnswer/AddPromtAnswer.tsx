@@ -16,7 +16,6 @@ import { AnalyticsManager, EventEnum } from '@managers';
 
 const ANSWER_MAX_LENGTH =
   Constants.expoConfig?.extra?.userPromptAnswerMaxLength;
-export const ANIMATION_DURATION = 600;
 
 const AddPromtAnswer = ({
   selectedPrompt,
@@ -27,7 +26,7 @@ const AddPromtAnswer = ({
 }: AnswerFormProps) => {
   const [answer, setAnswer] = useState(initialAnswer);
   const [aiFeedback, setAiFeedback] = useState('');
-  const isTypingFirstTime = useRef(true);
+  const isTypingFirstTime = useRef(!showFeedbackButton);
   const aiFeedbackContainerRef = useRef<AiFeedbackContainerRef>(null);
 
   const [uiState, setUiState] = useState({
@@ -55,16 +54,19 @@ const AddPromtAnswer = ({
 
   const answerSetter = (text: string) => {
     setAnswer(text);
-    if (isTypingFirstTime.current) {
+    if (isTypingFirstTime.current && text.trim().length > 2) {
       setUiState((prev) => ({ ...prev, isButtonVisible: true }));
       aiFeedbackContainerRef.current?.triggerButtonAnimation();
       isTypingFirstTime.current = false;
-    } else if (text.trim().length >= 10) {
+    } else if (text.trim().length >= 3) {
       setUiState((prev) => ({ ...prev, isWaitingForUserInput: false }));
+      aiFeedbackContainerRef.current?.triggerButtonAnimation();
+    } else if (text.trim().length < 3) {
+      aiFeedbackContainerRef.current?.triggerTopAnimation();
     }
   };
 
-  const debouncedAnswerSetter = debounce('prompt-answer', answerSetter, 1000);
+  const debouncedAnswerSetter = debounce('prompt-answer', answerSetter, 800);
 
   const handleTextChange = (text: string) => {
     if (!isTypingFirstTime.current) {
