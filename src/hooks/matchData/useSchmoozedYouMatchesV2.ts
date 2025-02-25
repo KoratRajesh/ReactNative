@@ -1,19 +1,18 @@
-import { useRef } from 'react';
-import { UseQueryOptions, useQuery } from '@tanstack/react-query';
-
-import { getSchmoozedYouBucketedMatches } from '@api';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import {
   Logger,
   QueryKeyGenerator,
   retryCondition,
   retryDelayCondition,
 } from '@utils';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from '../auth';
-import useFetchSYFilters from './useFetchSYFilters';
 
 import { SyBucket } from '@api/v5/matches/types';
+import { getSchmoozedYouBucketedMatches } from '@api';
+import useFetchSYFilters from './useFetchSYFilters';
+import { useRef } from 'react';
 
 type APIResponse = Awaited<ReturnType<typeof getSchmoozedYouBucketedMatches>>;
 type QueryData = APIResponse['data'];
@@ -61,14 +60,13 @@ const useSchmoozedYouMatchesV2 = <T = QueryData>({
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
-      const onlyVerifiedProfiles = primitiveStorage.getBoolean(
-        MetaInfoStorageKeys.SYVerificationCheck
-      );
+
+      const filter = primitiveStorage.getString(MetaInfoStorageKeys.SYFilter);
 
       const { data } = await getSchmoozedYouBucketedMatches({
         authToken: authToken,
         refresh_buckets: [0],
-        onlyVerifiedProfiles: onlyVerifiedProfiles ?? false,
+        filter: filter ?? 'All',
       });
       if (!hasSentRefreshEvent.current) {
         logAnalyticsEvent(data.bucketedSyMatches, 'others');
@@ -85,6 +83,7 @@ const useSchmoozedYouMatchesV2 = <T = QueryData>({
         logAnalyticsEvent(data.bucketedSyMatches, refetchCondition);
         primitiveStorage.delete(MetaInfoStorageKeys.SYRefetchCondition);
       }
+
       return data;
     },
 
