@@ -48,14 +48,12 @@ const useFetchSyBucketData = () => {
     if (!isSignedIn || !authToken) {
       throw new Error('User not authenticated!');
     }
-    const onlyVerifiedProfiles = queryClient.getQueryData<SYFiltersData>(
-      QueryKeyGenerator.SyFilters()
-    )?.onlyVerifiedProfiles;
 
+    const filter = primitiveStorage.getString(MetaInfoStorageKeys.SYFilter);
     const { data } = await getSchmoozedYouBucketedMatches({
       authToken: authToken,
       refresh_buckets: refresh_buckets,
-      onlyVerifiedProfiles: onlyVerifiedProfiles ?? false,
+      filter: filter ?? 'All',
     });
     queryClient.setQueryData<SchmoozedYouMatchesV2QueryData>(
       QueryKeyGenerator.SchmoozedYouBucketedMatches(),
@@ -89,6 +87,17 @@ const useFetchSyBucketData = () => {
       }
     );
   };
+
+  const toggleFilter = useCallback(
+    (filter: string) => {
+      primitiveStorage.set(MetaInfoStorageKeys.SYFilter, filter);
+      primitiveStorage.set(MetaInfoStorageKeys.SYRefetchCondition, 'refetch');
+      setTimeout(() => {
+        refetchMatches();
+      }, 400);
+    },
+    [refetchMatches]
+  );
 
   const toggleVerificationFilter = useCallback(() => {
     queryClient.setQueryData<SYFiltersData>(
@@ -131,7 +140,7 @@ const useFetchSyBucketData = () => {
     }, 400);
   }, [queryClient, refetchMatches, updateSYFilters]);
 
-  return { checkForRefetch, toggleVerificationFilter };
+  return { checkForRefetch, toggleVerificationFilter, toggleFilter };
 };
 
 export default useFetchSyBucketData;

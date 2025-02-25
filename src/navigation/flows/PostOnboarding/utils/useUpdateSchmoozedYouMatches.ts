@@ -1,6 +1,5 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
-  SYFiltersData,
   SchmoozedYouCacheData,
   SchmoozedYouMatchesV2QueryData,
   useAuth,
@@ -39,7 +38,6 @@ const useUpdateSchmoozedYouMatches = () => {
           if (!data) return data;
           return {
             ...data,
-            totalSyMatchesCount: data.totalSyMatchesCount + 1,
             bucketedSyMatches: data.bucketedSyMatches.map((bucket, index) => {
               if (index === data.bucketedSyMatches.length - 1) {
                 return {
@@ -119,13 +117,6 @@ const useUpdateSchmoozedYouMatches = () => {
       if (isCached) return;
       const matchData = await fetchMatchData(userId);
       if (!matchData) return;
-
-      const isMatchVerified = matchData.otherUserProfile.isProfileVerified;
-      const isVerificationFilterOn = queryClient.getQueryData<SYFiltersData>(
-        QueryKeyGenerator.SyFilters()
-      )?.onlyVerifiedProfiles;
-
-      if (isVerificationFilterOn && !isMatchVerified) return;
 
       const allMatchesIds = queryClient
         .getQueryData<SchmoozedYouMatchesV2QueryData>(

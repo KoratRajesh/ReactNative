@@ -1,15 +1,18 @@
-import { useCallback, useEffect, useRef } from 'react';
-import { Dimensions, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Toast from 'react-native-toast-message';
 import * as Haptics from 'expo-haptics';
 
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
   ScreenFrame,
 } from '@components';
+import { Dimensions, View } from 'react-native';
+import { Header, MatchSuccessModal } from './components';
+import {
+  ReportFnProps,
+  ReportSheetRef,
+} from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
 import {
   SchmoozedYouCacheData,
   useBlockUserMutation,
@@ -19,27 +22,26 @@ import {
   useReactToMatchMutation,
   useViewProfileMutation,
 } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { useQueryClient } from '@providers';
-import { MatchReaction } from '@types';
-import { QueryKeyGenerator } from '@utils';
-
-import { Header, MatchSuccessModal } from './components';
-import styles from './styles';
-import type { Props } from './types';
-import { colors } from '@foundation';
-import { ReportProfileSheets } from '@navigation/flows/Common';
-import {
-  ReportFnProps,
-  ReportSheetRef,
-} from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
 import {
   UgcProfileSheet,
   VerifiedBottomSheet,
 } from '@navigation/flows/PostOnboarding/screens/MatchRec/components';
+import { useCallback, useEffect, useRef } from 'react';
+
+import { MatchReaction } from '@types';
+import { MetaInfoStorageKeys } from '@storage';
 import { PendingMatchCard } from '@navigation/flows/PostOnboarding/components';
 import { PendingMatchRef } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/types';
+import type { Props } from './types';
+import { QueryKeyGenerator } from '@utils';
+import { ReportProfileSheets } from '@navigation/flows/Common';
+import Toast from 'react-native-toast-message';
+import { colors } from '@foundation';
+import { primitiveStorage } from '@storage';
+import styles from './styles';
 import { useCalculateSyGrid } from '../Home/screens/SchmoozedYouMatches/hooks';
+import { useQueryClient } from '@providers';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const { width, height } = Dimensions.get('screen');
 const snapPercent = ((width + 44 + 65) * 100) / height;
@@ -134,6 +136,15 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     async (type: MatchReaction) => {
       actionRef.current = type;
 
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchRecCard,
+        eventName: 'React to schmoozed you match',
+        properties: {
+          match_reaction: type,
+          filter: primitiveStorage.getString(MetaInfoStorageKeys.SYFilter),
+          match_id: currentMatch?.otherUserProfile.userId ?? -1,
+        },
+      });
       mutate({
         matchId: currentMatch?.otherUserProfile.userId ?? -1,
         isVerified: currentMatch?.otherUserProfile.isProfileVerified ?? false,
