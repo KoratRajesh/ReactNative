@@ -4,7 +4,8 @@ import { MatchRaw } from '../../v3/matches/types';
 export type GetSchmoozedYouAPIPayload = {
   authToken: string;
   refresh_buckets?: number[];
-  onlyVerifiedProfiles: boolean;
+
+  filter: string;
 };
 export type GetSchmoozedYouAPIResponse = {
   success: boolean;
@@ -12,6 +13,15 @@ export type GetSchmoozedYouAPIResponse = {
     total_verified_profiles: number;
     total_sy_matches_count: number;
     bucketed_sy_matches: SyBucketRaw[];
+    total_counts: {
+      total_verified_profiles: number;
+      total_sy_matches_count: number;
+      total_active_today_count: number;
+      total_with_dating_intentions_count: number;
+      total_with_prompts_count: number;
+      total_with_hometown_count: number;
+      total_with_religious_belief_count: number;
+    };
   };
 };
 
@@ -30,6 +40,15 @@ export type SyMatchesResponse = {
     totalVerifiedProfiles: number;
     totalSyMatchesCount: number;
     bucketedSyMatches: SyBucket[];
+    totalCounts: {
+      totalVerifiedProfiles: number;
+      totalSyMatchesCount: number;
+      totalActiveTodayCount: number;
+      totalWithDatingIntentionsCount: number;
+      totalWithPromptsCount: number;
+      totalWithHometownCount: number;
+      totalWithReligiousBeliefCount: number;
+    };
   };
 };
 export type SyBucket = CamelCasedPropertiesDeep<SyBucketRaw>;
