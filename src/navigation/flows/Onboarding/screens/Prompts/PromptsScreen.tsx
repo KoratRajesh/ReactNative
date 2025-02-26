@@ -94,6 +94,7 @@ const PromptsScreen = ({ navigation }: Props) => {
       },
     });
     mutateAsync({
+      isOnboarding: true,
       onboardingStatus: 'PROMPTS',
     });
     navigation.navigate('Schmoozer', {

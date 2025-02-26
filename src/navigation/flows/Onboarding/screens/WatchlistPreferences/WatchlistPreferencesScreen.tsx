@@ -15,9 +15,10 @@ import { useRef, useState } from 'react';
 import WatchlistPreferencesForm from '@navigation/flows/PostOnboarding/components/WatchlistPreferencesForm';
 import { WatchlistPreferenceRef } from '@navigation/flows/PostOnboarding/components/WatchlistPreferencesForm/types';
 import SearchTermProvider from '../ArtistPreferences/providers/SearchTermValueContext';
-import { useOnboardingStepsCompletion } from '@hooks';
+import { useOnboardingStepsCompletion, useUserDetailsMutation } from '@hooks';
 
 const WatchlistPreferencesScreen = ({ navigation }: Props) => {
+  const { mutate } = useUserDetailsMutation();
   const watchListRef = useRef<WatchlistPreferenceRef>(null);
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
@@ -41,6 +42,10 @@ const WatchlistPreferencesScreen = ({ navigation }: Props) => {
   const onPressContinue = () => {
     const items = watchListRef.current?.getWatchlistItems();
     if (items?.size === 0) {
+      mutate({
+        onboardingStatus: 'WATCHLIST',
+        isOnboarding: true,
+      });
       return onUploadSuccess();
     }
     watchListRef.current?.onSubmit();
