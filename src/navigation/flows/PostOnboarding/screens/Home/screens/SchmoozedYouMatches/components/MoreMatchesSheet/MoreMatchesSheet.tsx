@@ -29,20 +29,45 @@ const MoreMatchesSheet = () => {
     case 'Verified':
       count = totalCounts?.totalVerifiedProfiles ?? 0;
       break;
-    case 'Active Today':
+    case 'Active today':
       count = totalCounts?.totalActiveTodayCount ?? 0;
       break;
-    case 'Dating Intentions':
+    case 'Dating goal':
       count = totalCounts?.totalWithDatingIntentionsCount ?? 0;
       break;
-    case 'Filled bio':
+    case 'Filled prompts':
       count = totalCounts?.totalWithPromptsCount ?? 0;
       break;
     case 'Hometown':
       count = totalCounts?.totalWithHometownCount ?? 0;
       break;
-    case 'Religious Belief':
+    case 'Religious belief':
       count = totalCounts?.totalWithReligiousBeliefCount ?? 0;
+      break;
+  }
+
+  let description = '';
+  switch (selectedFilter) {
+    case 'All':
+      description = 'React to your current profiles to unlock more';
+      break;
+    case 'Verified':
+      description = 'React to unlock more verified matches';
+      break;
+    case 'Active today':
+      description = 'React to unlock more active matches';
+      break;
+    case 'Dating goal':
+      description = 'React to unlock more matches with your dating goals';
+      break;
+    case 'Filled prompts':
+      description = 'React to unlock more matches with filled prompts';
+      break;
+    case 'Hometown':
+      description = 'React to unlock more matches from your hometown';
+      break;
+    case 'Religious belief':
+      description = 'React to unlock more matches with your religious beliefs';
       break;
   }
   // const { data: onlyVerifiedProfiles } = useFetchSYFilters({
@@ -120,7 +145,7 @@ const MoreMatchesSheet = () => {
           {count} new matches are waiting!
         </StyledText>
         <StyledText style={styles.text} variant="b-ultra">
-          React to your current profiles to unlock more!
+          {description}
         </StyledText>
       </View>
     </View>

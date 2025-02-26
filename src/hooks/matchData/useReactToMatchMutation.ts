@@ -140,15 +140,15 @@ const useReactToMatchMutation = ({
             newData.totalCounts.totalVerifiedProfiles =
               newData.totalCounts.totalVerifiedProfiles - 1;
             break;
-          case 'Active Today':
+          case 'Active today':
             newData.totalCounts.totalActiveTodayCount =
               newData.totalCounts.totalActiveTodayCount - 1;
             break;
-          case 'Dating Intentions':
+          case 'Dating goal':
             newData.totalCounts.totalWithDatingIntentionsCount =
               newData.totalCounts.totalWithDatingIntentionsCount - 1;
             break;
-          case 'Filled bio':
+          case 'Filled prompts':
             newData.totalCounts.totalWithPromptsCount =
               newData.totalCounts.totalWithPromptsCount - 1;
             break;
@@ -156,7 +156,7 @@ const useReactToMatchMutation = ({
             newData.totalCounts.totalWithHometownCount =
               newData.totalCounts.totalWithHometownCount - 1;
             break;
-          case 'Religious Belief':
+          case 'Religious belief':
             newData.totalCounts.totalWithReligiousBeliefCount =
               newData.totalCounts.totalWithReligiousBeliefCount - 1;
             break;

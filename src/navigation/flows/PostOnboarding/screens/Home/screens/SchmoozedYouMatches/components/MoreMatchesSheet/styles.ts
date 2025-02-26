@@ -10,9 +10,9 @@ const styles = StyleSheet.create({
   },
 
   wrapper: {
-    gap: 24,
-    paddingBottom: 1,
-    paddingTop: 8,
+    gap: 4,
+    paddingBottom: 8,
+    paddingTop: 0,
   },
 });
 
