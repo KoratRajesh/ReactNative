@@ -69,8 +69,8 @@ const CardContent = ({
     [otherUserProfile, shouldShowPromptNudge]
   );
   const { message, highlightedWords } = useMemo(
-    () => getDynamicMessage(otherUserProfile.firstName),
-    [getDynamicMessage, otherUserProfile.firstName]
+    () => getDynamicMessage(otherUserProfile.gender),
+    [getDynamicMessage, otherUserProfile.gender]
   );
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
   const profession = {
