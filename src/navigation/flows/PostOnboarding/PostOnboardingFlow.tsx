@@ -229,7 +229,7 @@ const PostOnboardingFlow = () => {
     notifyOnChangeProps: ['data'],
   });
   const { refetch, data: user } = useUserDetailsQuery();
-  console.log('user', user?.userId);
+
   const { data: pendingMatchList } = usePendingMatches({
     select: (data) => data.pendingMatchList,
   });

@@ -25,7 +25,7 @@ const HeartIcon = ({ isActive }: TabBarIconProps) => {
     return data.bucketedSyMatches.some((bucket) => bucket.matches.length > 0);
   }, [data]);
 
-  const count = data?.totalSyMatchesCount ?? 0;
+  const count = data?.totalCounts?.totalSyMatchesCount ?? 0;
 
   const shapeProps = useAnimatedProps(
     () => {

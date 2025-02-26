@@ -9,3 +9,4 @@ export { default as RefreshNudge } from './RefreshNudge';
 export { default as VerificationFilter } from './VerificationFilter';
 export { default as FirstMatchTip } from './FirstMatchTip';
 export { default as MoreMatchesSheet } from './MoreMatchesSheet';
+export { default as FilterList } from './FilterList';

@@ -1,9 +1,9 @@
 import { AnalyticsManager, EventEnum } from '@managers';
+import { FC, useMemo } from 'react';
 import { Platform, Pressable, View, ViewStyle } from 'react-native';
 
 import BotIcon from '../BotIcon';
 import ChatIcon from '../ChatIcon';
-import { FC, useMemo } from 'react';
 import FaceIcon from '../FaceIcon';
 import HeartIcon from '../HeartIcon';
 import type { HomeScreenRoute } from '../../types';
@@ -51,6 +51,13 @@ const TabBar = ({ navigation, state }: Props) => {
         type: 'tabPress',
         target: route.key,
         canPreventDefault: true,
+      });
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.TabBar,
+        eventName: 'Pressed on tab',
+        properties: {
+          tab: route.name,
+        },
       });
       if (route.name === 'AIBot') {
         const type = data?.chatroomDetails.chatroomType ?? '';
