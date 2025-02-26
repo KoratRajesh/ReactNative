@@ -1,4 +1,4 @@
-import { BottomModalRef, Chip } from '@components';
+import { BottomModal, BottomModalRef, Chip } from '@components';
 import { FlatList, View } from 'react-native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { useCallback, useEffect, useMemo } from 'react';
@@ -6,6 +6,7 @@ import { useFetchSYFilters, useSchmoozedYouMatchesV2 } from '@hooks';
 
 import { AnalyticsManager } from '@managers';
 import { EventEnum } from '@managers';
+import VerificationModal from '../VerificationModal';
 import { useFetchSyBucketData } from '@hooks';
 import { useRef } from 'react';
 import { useUserDetailsQuery } from '@hooks';
@@ -69,19 +70,19 @@ const FilterList = ({
         case 'Verified':
           label += ` (${totalCounts?.totalVerifiedProfiles})`;
           break;
-        case 'Active Today':
+        case 'Active today':
           label += ` (${totalCounts?.totalActiveTodayCount})`;
           break;
-        case 'Dating Intentions':
+        case 'Dating goal':
           label += ` (${totalCounts?.totalWithDatingIntentionsCount})`;
           break;
-        case 'Filled bio':
+        case 'Filled prompts':
           label += ` (${totalCounts?.totalWithPromptsCount})`;
           break;
         case 'Hometown':
           label += ` (${totalCounts?.totalWithHometownCount})`;
           break;
-        case 'Religious Belief':
+        case 'Religious belief':
           label += ` (${totalCounts?.totalWithReligiousBeliefCount})`;
           break;
       }
@@ -135,20 +136,20 @@ const FilterList = ({
       list.push('Verified');
     }
     if ((totalCounts?.totalActiveTodayCount ?? 0) > 0) {
-      list.push('Active Today');
+      list.push('Active today');
     }
 
     if ((totalCounts?.totalWithDatingIntentionsCount ?? 0) > 0) {
-      list.push('Dating Intentions');
+      list.push('Dating goal');
     }
     if ((totalCounts?.totalWithPromptsCount ?? 0) > 0) {
-      list.push('Filled bio');
+      list.push('Filled prompts');
     }
     if ((totalCounts?.totalWithHometownCount ?? 0) > 0) {
       list.push('Hometown');
     }
     if ((totalCounts?.totalWithReligiousBeliefCount ?? 0) > 0) {
-      list.push('Religious Belief');
+      list.push('Religious belief');
     }
 
     return list;
@@ -166,6 +167,11 @@ const FilterList = ({
         renderItem={renderItem}
         showsHorizontalScrollIndicator={false}
       />
+      <BottomModal ref={verificationModalRef}>
+        <VerificationModal
+          onClose={() => verificationModalRef.current?.dismiss()}
+        />
+      </BottomModal>
     </View>
   );
 };

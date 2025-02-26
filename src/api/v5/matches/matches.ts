@@ -28,12 +28,12 @@ const getSchmoozedYouBucketedMatches = async ({
 
   const filterMap = {
     All: 'all',
-    'Active Today': 'active_today',
+    'Active today': 'active_today',
     Verified: 'verified_profiles',
-    'Dating Intentions': 'with_dating_intentions',
-    'Filled bio': 'with_prompts',
+    'Dating goal': 'with_dating_intentions',
+    'Filled prompts': 'with_prompts',
     Hometown: 'with_hometown',
-    'Religious Belief': 'with_religious_belief',
+    'Religious belief': 'with_religious_belief',
   };
 
   // url += `&only_verified_profiles=${onlyVerifiedProfiles}`;

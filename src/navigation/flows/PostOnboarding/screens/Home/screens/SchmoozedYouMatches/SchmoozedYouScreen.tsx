@@ -16,7 +16,6 @@ import {
   MoreMatchesSheet,
   NoSchmoozedYouMatchesLayer,
   PauseModeContent,
-  RefreshNudge,
 } from './components';
 import {
   IncognitoModalProvider,
@@ -97,7 +96,6 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
 
   const {
     sections: syGrid,
-    totalMatchesCount,
 
     calculateNextNMatches,
   } = useCalculateSyGrid();
@@ -115,32 +113,32 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     return syCacheData.recentMatches;
   }, [syCacheData?.recentMatches]);
 
-  const showRefreshNudge = useMemo(() => {
-    const profileVisitSet = syCacheData?.profileVisitSet;
-    return Boolean(
-      profileVisitSet &&
-        totalMatchesCount >= 12 &&
-        profileVisitSet.size >= 3 &&
-        !syCacheData?.hasUserDismissedReactionNudge
-    );
-  }, [
-    syCacheData?.hasUserDismissedReactionNudge,
-    syCacheData?.profileVisitSet,
-    totalMatchesCount,
-  ]);
+  // const showRefreshNudge = useMemo(() => {
+  //   const profileVisitSet = syCacheData?.profileVisitSet;
+  //   return Boolean(
+  //     profileVisitSet &&
+  //       totalMatchesCount >= 12 &&
+  //       profileVisitSet.size >= 3 &&
+  //       !syCacheData?.hasUserDismissedReactionNudge
+  //   );
+  // }, [
+  //   syCacheData?.hasUserDismissedReactionNudge,
+  //   syCacheData?.profileVisitSet,
+  //   totalMatchesCount,
+  // ]);
 
-  const dismissRefreshNudge = useCallback(() => {
-    queryClient.setQueryData<SchmoozedYouCacheData>(
-      QueryKeyGenerator.SchmoozedYouCache(),
-      (prev) => {
-        if (!prev) return prev;
-        return {
-          ...prev,
-          hasUserDismissedReactionNudge: true,
-        };
-      }
-    );
-  }, [queryClient]);
+  // const dismissRefreshNudge = useCallback(() => {
+  //   queryClient.setQueryData<SchmoozedYouCacheData>(
+  //     QueryKeyGenerator.SchmoozedYouCache(),
+  //     (prev) => {
+  //       if (!prev) return prev;
+  //       return {
+  //         ...prev,
+  //         hasUserDismissedReactionNudge: true,
+  //       };
+  //     }
+  //   );
+  // }, [queryClient]);
 
   const goToProfileScreen = useCallback(() => {
     AnalyticsManager.logEvent({
@@ -371,15 +369,15 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
             />
             <Show fallback={<MatchLoadingFallback />} when={!isRefetching}>
               <>
-                <Show when={showRefreshNudge}>
+                {/* <Show when={showRefreshNudge}>
                   <RefreshNudge onClose={dismissRefreshNudge} />
-                </Show>
+                </Show> */}
 
                 <SectionList
                   // ListHeaderComponent={listHeaderComponentChipList}
                   renderItem={renderSection}
                   renderSectionHeader={renderSectionHeader}
-                  scrollEventThrottle={20}
+                  scrollEventThrottle={16}
                   sections={syGrid}
                   showsVerticalScrollIndicator={false}
                   stickySectionHeadersEnabled={false}
@@ -387,7 +385,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                     item.otherUserProfile.userId.toString()
                   }
                   style={{
-                    marginTop: 16,
+                    marginTop: 12,
                   }}
                   onScroll={handleScroll}
                 />
