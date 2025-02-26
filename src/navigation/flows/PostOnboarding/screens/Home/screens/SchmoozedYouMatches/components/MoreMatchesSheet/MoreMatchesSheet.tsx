@@ -1,3 +1,4 @@
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { useEffect, useMemo, useRef } from 'react';
 import { useSchmoozedYouMatchesV2, useUserDetailsQuery } from '@hooks';
 
@@ -12,9 +13,38 @@ const MoreMatchesSheet = () => {
   const { data: matchWithGenders } = useUserDetailsQuery({
     select: (data) => data.matchWithGenders,
   });
-  const { data: totalSyMatchesCount } = useSchmoozedYouMatchesV2({
-    select: (data) => data.totalSyMatchesCount,
+  const { data: totalCounts } = useSchmoozedYouMatchesV2({
+    select: (data) => data.totalCounts,
   });
+
+  const selectedFilter = primitiveStorage.getString(
+    MetaInfoStorageKeys.SYFilter
+  );
+
+  let count = 0;
+  switch (selectedFilter) {
+    case 'All':
+      count = totalCounts?.totalSyMatchesCount ?? 0;
+      break;
+    case 'Verified':
+      count = totalCounts?.totalVerifiedProfiles ?? 0;
+      break;
+    case 'Active Today':
+      count = totalCounts?.totalActiveTodayCount ?? 0;
+      break;
+    case 'Dating Intentions':
+      count = totalCounts?.totalWithDatingIntentionsCount ?? 0;
+      break;
+    case 'Filled bio':
+      count = totalCounts?.totalWithPromptsCount ?? 0;
+      break;
+    case 'Hometown':
+      count = totalCounts?.totalWithHometownCount ?? 0;
+      break;
+    case 'Religious Belief':
+      count = totalCounts?.totalWithReligiousBeliefCount ?? 0;
+      break;
+  }
   // const { data: onlyVerifiedProfiles } = useFetchSYFilters({
   //   select: (data) => data.onlyVerifiedProfiles,
   // });
@@ -87,7 +117,7 @@ const MoreMatchesSheet = () => {
           style={[styles.text, { color: colors.primary.yaleBlue }]}
           variant="b-ultra"
         >
-          {totalSyMatchesCount} new matches are waiting!
+          {count} new matches are waiting!
         </StyledText>
         <StyledText style={styles.text} variant="b-ultra">
           React to your current profiles to unlock more!

@@ -18,11 +18,13 @@ import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 import { fetchAvailableItems, reactToMatch } from '@api';
 
 import { AnalyticsManager } from '@managers';
+import { MetaInfoStorageKeys } from '@storage';
 import { ReactToMatchData } from '@api/v1/matches/types';
 import { ReactedMatchesCacheQueryData } from './useReactedMatchesCache';
 import { SchmoozedYouCacheData } from './useSchmoozedYouCache';
 import { SchmoozedYouMatchesV2QueryData } from './useSchmoozedYouMatchesV2';
 import Toast from 'react-native-toast-message';
+import { primitiveStorage } from '@storage';
 import { useCallback } from 'react';
 import { useQueryClient } from '@providers';
 
@@ -128,7 +130,39 @@ const useReactToMatchMutation = ({
         if (isVerified) {
           newData.totalVerifiedProfiles = newData.totalVerifiedProfiles - 1;
         }
-        newData.totalSyMatchesCount = newData.totalSyMatchesCount - 1;
+        newData.totalCounts.totalSyMatchesCount =
+          newData.totalCounts.totalSyMatchesCount - 1;
+
+        const filter = primitiveStorage.getString(MetaInfoStorageKeys.SYFilter);
+
+        switch (filter) {
+          case 'Verified':
+            newData.totalCounts.totalVerifiedProfiles =
+              newData.totalCounts.totalVerifiedProfiles - 1;
+            break;
+          case 'Active Today':
+            newData.totalCounts.totalActiveTodayCount =
+              newData.totalCounts.totalActiveTodayCount - 1;
+            break;
+          case 'Dating Intentions':
+            newData.totalCounts.totalWithDatingIntentionsCount =
+              newData.totalCounts.totalWithDatingIntentionsCount - 1;
+            break;
+          case 'Filled bio':
+            newData.totalCounts.totalWithPromptsCount =
+              newData.totalCounts.totalWithPromptsCount - 1;
+            break;
+          case 'Hometown':
+            newData.totalCounts.totalWithHometownCount =
+              newData.totalCounts.totalWithHometownCount - 1;
+            break;
+          case 'Religious Belief':
+            newData.totalCounts.totalWithReligiousBeliefCount =
+              newData.totalCounts.totalWithReligiousBeliefCount - 1;
+            break;
+          default:
+            break;
+        }
 
         const matchesCount = newData.bucketedSyMatches.reduce(
           (acc, bucket) => acc + bucket.matches.length,

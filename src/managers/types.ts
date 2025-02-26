@@ -245,4 +245,5 @@ export enum EventEnum {
   //Dating goals
   DatingGoals = 'Dating goals',
   MemePreferences = 'Meme preferences',
+  TabBar = 'Tab Bar',
 }
