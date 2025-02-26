@@ -14,4 +14,5 @@ export type Props = {
 
 export type AiFeedbackContainerRef = {
   triggerButtonAnimation: () => void;
+  triggerTopAnimation: () => void;
 };
