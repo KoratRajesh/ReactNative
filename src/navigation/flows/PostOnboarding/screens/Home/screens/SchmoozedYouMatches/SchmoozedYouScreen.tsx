@@ -34,6 +34,7 @@ import {
 import {
   SchmoozedYouCacheData,
   SchmoozedYouMatchesV2QueryData,
+  useFetchSyBucketData,
   useSchmoozedYouCache,
   useSchmoozedYouMatchesV2,
 } from '@hooks';
@@ -58,8 +59,8 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   const setOneTimeRef = useRef(false);
   const [selectedChip, setSelectedChip] = useState<string>('');
   const queryClient = useQueryClient();
-
-  const { isRefetching } = useSchmoozedYouMatchesV2();
+  const { toggleFilter } = useFetchSyBucketData();
+  const { isRefetching, data } = useSchmoozedYouMatchesV2();
   const { data: syCacheData } = useSchmoozedYouCache({
     select: (data) => ({
       recentMatches: data.recentMatches,
@@ -96,8 +97,17 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
 
   const hasMatches = useMemo(() => {
     if (!syGrid) return false;
-    return syGrid.some((section) => section.data.length > 0);
-  }, [syGrid]);
+
+    const hasMatchesInGrid = syGrid?.some((section) => section.data.length > 0);
+    const hasMatches =
+      (data?.filterConfig?.filters?.find((filter) => filter.key === 'all')
+        ?.count ?? 0) > 0;
+    if (!hasMatchesInGrid && hasMatches) {
+      setSelectedChip('all');
+      toggleFilter('all');
+    }
+    return hasMatches;
+  }, [data?.filterConfig?.filters, syGrid, toggleFilter]);
 
   const recentMatches = useMemo(() => {
     if (!syCacheData?.recentMatches) return [];
