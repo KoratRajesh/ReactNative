@@ -44,6 +44,7 @@ const DatingIntentionScreen = ({ navigation }: Props) => {
     const { datingIntentions: sortedDI, ...storedValues } =
       getFailedKeysWithValues('datingIntentions');
     mutateAsync({
+      onboardingStatus: 'DATINGINTENTIONS',
       datingIntentions: selectedIntention?.title,
       ...storedValues,
     });
