@@ -11,18 +11,19 @@ import {
 import { matchUgcMemesTransformer } from '@api/v2/users/profiles/utils';
 
 const PATH_PREFIX = '/v3/ugc';
+const TAGS_PREFIX = '/v4/ugc';
 
 /**
  * Fetches all user-generated content tags using the provided authentication token.
  *
  * @param {ApiTypes.GetUGCTagsAPIPayload} authToken - the authentication token
- * @return {Promise<{ data: ReturnType<typeof transformUgcTags> }> the fetched user-generated content tags
+ * @return {Promise<{ data: ReturnType<typeof transformUgcTags> }>} the fetched user-generated content tags
  */
 export const fetchAllUgcTags = async ({
   authToken,
 }: ApiTypes.GetUGCTagsAPIPayload) => {
   const { data } = await fetcher<ApiTypes.GetUGCTagsAPIResponse>(
-    `${PATH_PREFIX}/memes/tags`,
+    `${TAGS_PREFIX}/memes/tags`,
     {
       headers: getHeaders({ authToken }),
     }

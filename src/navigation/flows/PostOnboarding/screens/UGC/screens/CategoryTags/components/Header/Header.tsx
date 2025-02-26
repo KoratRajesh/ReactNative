@@ -8,7 +8,7 @@ import { CategorySeedNavigationProp } from '../../types';
 import { useMemeTaggingData } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 
-const Header = ({ onPressNext }: Props) => {
+const Header = ({ onPressDone }: Props) => {
   const navigation = useNavigation<CategorySeedNavigationProp>();
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack()) {
@@ -30,9 +30,9 @@ const Header = ({ onPressNext }: Props) => {
       />
       <BaseButton
         isDisabled={!selectedCategories || selectedCategories.size == 0}
-        label="Next"
+        label="Done"
         size="sm"
-        onPress={onPressNext}
+        onPress={onPressDone}
       />
     </View>
   );
