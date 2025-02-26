@@ -22,11 +22,22 @@ import Toast from 'react-native-toast-message';
 import * as Haptics from 'expo-haptics';
 import FastImage from 'react-native-fast-image';
 import Constants from 'expo-constants';
+import { useMemeSeedsQueryV2 } from '@hooks';
 
 const MIN_MEME_VIBE_SELECTIONS: number =
   Constants.expoConfig?.extra?.userMemeVibeMinCount;
 
 const PreferencesScreen = ({ navigation, route }: Props) => {
+  const { data: rawCategorySeeds = [] } = useMemeSeedsQueryV2({
+    select: (data) => data.data.memeVibeSeeds,
+  });
+  const categorySeeds = useMemo(() => rawCategorySeeds, [rawCategorySeeds]);
+  const selectedTopicsCount = useMemo(() => {
+    return categorySeeds.reduce((count, item) => {
+      return count + item.topics.filter((seed) => seed.isFollowed).length;
+    }, 0);
+  }, [categorySeeds]);
+
   const vibeSeedsSectionRef = useRef<SeedRef>(null);
   const routes = useMemo(
     () => [
@@ -74,8 +85,11 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
   };
 
   const navigateToPersonalSettingsScreen = () => {
-    const selectedSeeds =
-      vibeSeedsSectionRef.current?.getSelectedTopics().length ?? 0;
+    let selectedSeeds: number = selectedTopicsCount;
+    if (vibeSeedsSectionRef.current?.getSelectedTopics()) {
+      selectedSeeds =
+        vibeSeedsSectionRef.current?.getSelectedTopics().length ?? 0;
+    }
     if (selectedSeeds < MIN_MEME_VIBE_SELECTIONS) {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       Toast.show({
@@ -181,8 +195,11 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
           style={styles.tab}
           onTabPress={(e) => {
             if (e.route.key === PreferenceTypes.MATCH_PREFERENCE) {
-              const selectedSeeds =
-                vibeSeedsSectionRef.current?.getSelectedTopics().length ?? 0;
+              let selectedSeeds: number = selectedTopicsCount;
+              if (vibeSeedsSectionRef.current?.getSelectedTopics()) {
+                selectedSeeds =
+                  vibeSeedsSectionRef.current?.getSelectedTopics().length ?? 0;
+              }
               if (selectedSeeds < MIN_MEME_VIBE_SELECTIONS) {
                 e.preventDefault();
                 Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
