@@ -15,6 +15,7 @@ import {
 } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
 import {
   SchmoozedYouCacheData,
+  SchmoozedYouMatchesV2QueryData,
   useBlockUserMutation,
   useFetchInitData,
   useFetchSyBucketData,
@@ -135,13 +136,21 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
   const fireReactMutation = useCallback(
     async (type: MatchReaction) => {
       actionRef.current = type;
-
+      const queryData =
+        queryClient.getQueryData<SchmoozedYouMatchesV2QueryData>(
+          QueryKeyGenerator.SchmoozedYouBucketedMatches()
+        );
+      const mixpanelKey = queryData?.filterConfig.filters.find(
+        (filter) =>
+          filter.key ===
+          primitiveStorage.getString(MetaInfoStorageKeys.SYFilter)
+      )?.mixpanelKey;
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchRecCard,
         eventName: 'React to schmoozed you match',
         properties: {
           match_reaction: type,
-          filter: primitiveStorage.getString(MetaInfoStorageKeys.SYFilter),
+          filter: mixpanelKey,
           match_id: currentMatch?.otherUserProfile.userId ?? -1,
         },
       });
@@ -156,7 +165,12 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
         },
       });
     },
-    [currentMatch, mutate]
+    [
+      currentMatch?.otherUserProfile.isProfileVerified,
+      currentMatch?.otherUserProfile.userId,
+      mutate,
+      queryClient,
+    ]
   );
 
   const onActionPress = useCallback(

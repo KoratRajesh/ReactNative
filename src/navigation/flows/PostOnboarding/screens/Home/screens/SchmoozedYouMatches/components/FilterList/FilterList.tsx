@@ -1,11 +1,12 @@
 import { BottomModal, BottomModalRef, Chip } from '@components';
 import { FlatList, View } from 'react-native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useFetchSYFilters, useSchmoozedYouMatchesV2 } from '@hooks';
 
 import { AnalyticsManager } from '@managers';
 import { EventEnum } from '@managers';
+import FastImage from 'react-native-fast-image';
 import VerificationModal from '../VerificationModal';
 import { useFetchSyBucketData } from '@hooks';
 import { useRef } from 'react';
@@ -21,13 +22,19 @@ const FilterList = ({
   setSelectedChip: (chip: string) => void;
 }) => {
   const { toggleFilter } = useFetchSyBucketData();
+  const { data } = useSchmoozedYouMatchesV2({
+    select: (data) => ({
+      filterConfig: data.filterConfig,
+      totalCounts: data.totalCounts,
+    }),
+  });
   useEffect(() => {
     if (!setOneTimeRef.current) {
-      if (primitiveStorage.getString(MetaInfoStorageKeys.SYFilter) !== 'All') {
-        primitiveStorage.set(MetaInfoStorageKeys.SYFilter, 'All');
-        toggleFilter('All');
+      if (primitiveStorage.getString(MetaInfoStorageKeys.SYFilter) !== 'all') {
+        primitiveStorage.set(MetaInfoStorageKeys.SYFilter, 'all');
+        toggleFilter('all');
       }
-      setSelectedChip('All');
+      setSelectedChip('all');
     }
     setOneTimeRef.current = true;
   }, [setOneTimeRef, setSelectedChip, toggleFilter]);
@@ -40,9 +47,6 @@ const FilterList = ({
     select: (data) => data.verificationState,
   });
 
-  const { data: totalCounts } = useSchmoozedYouMatchesV2({
-    select: (data) => data.totalCounts,
-  });
   const onPressCheckbox = useCallback(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.SchmoozedYouScreen,
@@ -53,8 +57,8 @@ const FilterList = ({
       },
     });
     if (verificationState === 'VERIFIED') {
-      toggleFilter('Verified');
-      setSelectedChip('Verified');
+      toggleFilter('only_verified_profiles');
+      setSelectedChip('only_verified_profiles');
     } else {
       verificationModalRef.current?.present();
     }
@@ -62,49 +66,51 @@ const FilterList = ({
 
   const renderItem = useCallback(
     ({ item }) => {
-      let label = item;
-      switch (item) {
-        case 'All':
-          label += ` (${totalCounts?.totalSyMatchesCount})`;
-          break;
-        case 'Verified':
-          label += ` (${totalCounts?.totalVerifiedProfiles})`;
-          break;
-        case 'Active today':
-          label += ` (${totalCounts?.totalActiveTodayCount})`;
-          break;
-        case 'Dating goal':
-          label += ` (${totalCounts?.totalWithDatingIntentionsCount})`;
-          break;
-        case 'Filled prompts':
-          label += ` (${totalCounts?.totalWithPromptsCount})`;
-          break;
-        case 'Hometown':
-          label += ` (${totalCounts?.totalWithHometownCount})`;
-          break;
-        case 'Religious belief':
-          label += ` (${totalCounts?.totalWithReligiousBeliefCount})`;
-          break;
-      }
       return (
         <View style={{ marginRight: 8 }}>
           <Chip
-            isSelected={selectedChip === item}
-            label={label}
+            iconPosition="left"
+            isSelected={selectedChip === item.key}
             size="md"
+            icon={
+              item.selectedIconUrl && item.unselectedIconUrl ? (
+                <FastImage
+                  source={{
+                    uri:
+                      selectedChip === item.key
+                        ? item.selectedIconUrl
+                        : item.unselectedIconUrl,
+                  }}
+                  style={{
+                    width: 16,
+                    height: 16,
+                  }}
+                />
+              ) : (
+                <View />
+              )
+            }
+            label={
+              item.labelName +
+              ` (${
+                item.count > (data?.filterConfig.countDisplayThreshold ?? 500)
+                  ? data?.filterConfig.countDisplayThreshold + '+'
+                  : item.count
+              })`
+            }
             onPress={() => {
               AnalyticsManager.logEvent({
                 eventType: EventEnum.SchmoozedYouScreen,
                 eventName: 'Filter Clicked',
                 properties: {
-                  filter: item,
+                  filter: item.mixpanelKey,
                 },
               });
-              if (item == 'Verified') {
+              if (item.key == 'only_verified_profiles') {
                 onPressCheckbox();
               } else {
-                setSelectedChip(item);
-                toggleFilter(item);
+                setSelectedChip(item.key);
+                toggleFilter(item.key);
               }
             }}
           />
@@ -113,47 +119,17 @@ const FilterList = ({
     },
     [
       selectedChip,
-      totalCounts?.totalSyMatchesCount,
-      totalCounts?.totalVerifiedProfiles,
-      totalCounts?.totalActiveTodayCount,
-      totalCounts?.totalWithDatingIntentionsCount,
-      totalCounts?.totalWithPromptsCount,
-      totalCounts?.totalWithHometownCount,
-      totalCounts?.totalWithReligiousBeliefCount,
-      setSelectedChip,
+      data?.filterConfig.countDisplayThreshold,
       onPressCheckbox,
+      setSelectedChip,
       toggleFilter,
     ]
   );
   const verificationModalRef = useRef<BottomModalRef>(null);
 
-  const visibleFilters = useMemo(() => {
-    const list: string[] = [];
-    if ((totalCounts?.totalSyMatchesCount ?? 0) > 0) {
-      list.push('All');
-    }
-    if ((totalCounts?.totalVerifiedProfiles ?? 0) > 0) {
-      list.push('Verified');
-    }
-    if ((totalCounts?.totalActiveTodayCount ?? 0) > 0) {
-      list.push('Active today');
-    }
-
-    if ((totalCounts?.totalWithDatingIntentionsCount ?? 0) > 0) {
-      list.push('Dating goal');
-    }
-    if ((totalCounts?.totalWithPromptsCount ?? 0) > 0) {
-      list.push('Filled prompts');
-    }
-    if ((totalCounts?.totalWithHometownCount ?? 0) > 0) {
-      list.push('Hometown');
-    }
-    if ((totalCounts?.totalWithReligiousBeliefCount ?? 0) > 0) {
-      list.push('Religious belief');
-    }
-
-    return list;
-  }, [totalCounts]);
+  const visibleFilters = data?.filterConfig?.filters.filter(
+    (filter) => filter.count > 0
+  );
 
   return (
     <View

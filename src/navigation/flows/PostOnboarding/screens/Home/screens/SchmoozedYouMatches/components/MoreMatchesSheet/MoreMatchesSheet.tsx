@@ -13,63 +13,21 @@ const MoreMatchesSheet = () => {
   const { data: matchWithGenders } = useUserDetailsQuery({
     select: (data) => data.matchWithGenders,
   });
-  const { data: totalCounts } = useSchmoozedYouMatchesV2({
-    select: (data) => data.totalCounts,
+  const { data: filterConfig } = useSchmoozedYouMatchesV2({
+    select: (data) => data.filterConfig,
   });
 
   const selectedFilter = primitiveStorage.getString(
     MetaInfoStorageKeys.SYFilter
   );
 
-  let count = 0;
-  switch (selectedFilter) {
-    case 'All':
-      count = totalCounts?.totalSyMatchesCount ?? 0;
-      break;
-    case 'Verified':
-      count = totalCounts?.totalVerifiedProfiles ?? 0;
-      break;
-    case 'Active today':
-      count = totalCounts?.totalActiveTodayCount ?? 0;
-      break;
-    case 'Dating goal':
-      count = totalCounts?.totalWithDatingIntentionsCount ?? 0;
-      break;
-    case 'Filled prompts':
-      count = totalCounts?.totalWithPromptsCount ?? 0;
-      break;
-    case 'Hometown':
-      count = totalCounts?.totalWithHometownCount ?? 0;
-      break;
-    case 'Religious belief':
-      count = totalCounts?.totalWithReligiousBeliefCount ?? 0;
-      break;
-  }
+  const count = filterConfig?.filters.find(
+    (filter) => filter.key === selectedFilter
+  )?.count;
 
-  let description = '';
-  switch (selectedFilter) {
-    case 'All':
-      description = 'React to your current profiles to unlock more';
-      break;
-    case 'Verified':
-      description = 'React to unlock more verified matches';
-      break;
-    case 'Active today':
-      description = 'React to unlock more active matches';
-      break;
-    case 'Dating goal':
-      description = 'React to unlock more matches with your dating goals';
-      break;
-    case 'Filled prompts':
-      description = 'React to unlock more matches with filled prompts';
-      break;
-    case 'Hometown':
-      description = 'React to unlock more matches from your hometown';
-      break;
-    case 'Religious belief':
-      description = 'React to unlock more matches with your religious beliefs';
-      break;
-  }
+  const description = filterConfig?.filters.find(
+    (filter) => filter.key === selectedFilter
+  )?.bottomSheetConfig.description;
   // const { data: onlyVerifiedProfiles } = useFetchSYFilters({
   //   select: (data) => data.onlyVerifiedProfiles,
   // });

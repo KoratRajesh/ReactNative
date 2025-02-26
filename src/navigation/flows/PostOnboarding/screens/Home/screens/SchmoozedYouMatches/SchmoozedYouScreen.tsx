@@ -33,19 +33,13 @@ import {
 } from 'react-native';
 import {
   SchmoozedYouCacheData,
+  SchmoozedYouMatchesV2QueryData,
   useSchmoozedYouCache,
   useSchmoozedYouMatchesV2,
 } from '@hooks';
 import { colors, dimensions } from '@foundation';
 import { useCalculateSyGrid, useSchmoozedYouTabVisit } from './hooks';
-import {
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { useCallback, useContext, useMemo, useRef, useState } from 'react';
 
 import { IncognitoOffModal } from '@navigation/flows/PostOnboarding/components';
 import { MatchProfile } from '@api/v3/matches/types';
@@ -53,7 +47,6 @@ import { PreferenceTypes } from '../../../Preferences/types';
 import type { Props } from './types';
 import { QueryKeyGenerator } from '@utils';
 import styles from './sstyles';
-import { useIsFocused } from '@react-navigation/native';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -77,22 +70,20 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
 
   const isGoingToReactToMatchRef = useRef(false);
 
-  const isFocused = useIsFocused();
-
-  useEffect(() => {
-    if (!isFocused && !isGoingToReactToMatchRef.current) {
-      primitiveStorage.set(MetaInfoStorageKeys.SYFilter, 'All');
-      primitiveStorage.set(MetaInfoStorageKeys.SYRefetchCondition, 'refetch');
-      setSelectedChip('All');
-      queryClient.invalidateQueries({
-        queryKey: QueryKeyGenerator.SchmoozedYouBucketedMatches(),
-        exact: true,
-      });
-    }
-    if (isFocused) {
-      isGoingToReactToMatchRef.current = false;
-    }
-  }, [isFocused, navigation, queryClient]);
+  // useEffect(() => {
+  //   if (
+  //     !isGoingToReactToMatchRef.current &&
+  //     primitiveStorage.getString(MetaInfoStorageKeys.SYFilter) !== 'All'
+  //   ) {
+  //     primitiveStorage.set(MetaInfoStorageKeys.SYFilter, 'all');
+  //     primitiveStorage.set(MetaInfoStorageKeys.SYRefetchCondition, 'refetch');
+  //     setSelectedChip('All');
+  //     queryClient.invalidateQueries({
+  //       queryKey: QueryKeyGenerator.SchmoozedYouBucketedMatches(),
+  //       exact: true,
+  //     });
+  //   }
+  // }, [navigation, queryClient]);
 
   const {
     sections: syGrid,
@@ -199,6 +190,15 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           ? 'Supervibed'
           : 'Liked';
       const isRecentMatch = checkIfIsRecentMatch(item);
+      const queryData =
+        queryClient.getQueryData<SchmoozedYouMatchesV2QueryData>(
+          QueryKeyGenerator.SchmoozedYouBucketedMatches()
+        );
+      const mixpanelKey = queryData?.filterConfig.filters.find(
+        (filter) =>
+          filter.key ===
+          primitiveStorage.getString(MetaInfoStorageKeys.SYFilter)
+      )?.mixpanelKey;
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchesTab,
         eventName: 'Match card',
@@ -222,7 +222,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           photo_count: item.otherUserProfile.userMedia.length,
           profile_completition:
             item.otherUserProfile.profileCompletionPercentage,
-          filter: primitiveStorage.getString(MetaInfoStorageKeys.SYFilter),
+          filter: mixpanelKey,
         },
       });
       isGoingToReactToMatchRef.current = true;
@@ -257,13 +257,20 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           <Pressable
             onPress={() => {
               if (isLocked) {
+                const queryData =
+                  queryClient.getQueryData<SchmoozedYouMatchesV2QueryData>(
+                    QueryKeyGenerator.SchmoozedYouBucketedMatches()
+                  );
+                const mixpanelKey = queryData?.filterConfig.filters.find(
+                  (filter) =>
+                    filter.key ===
+                    primitiveStorage.getString(MetaInfoStorageKeys.SYFilter)
+                )?.mixpanelKey;
                 AnalyticsManager.logEvent({
                   eventType: EventEnum.MatchesTab,
                   eventName: 'Pressed on locked match',
                   properties: {
-                    filter: primitiveStorage.getString(
-                      MetaInfoStorageKeys.SYFilter
-                    ),
+                    filter: mixpanelKey,
                   },
                 });
                 moreMatchesSheetRef.current?.present();
@@ -285,7 +292,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
 
       return <View style={styles.sectionContainer}>{items}</View>;
     },
-    [checkIfIsRecentMatch, navigateToMatchScreen]
+    [checkIfIsRecentMatch, navigateToMatchScreen, queryClient]
   );
 
   const renderSectionHeader = useCallback(
