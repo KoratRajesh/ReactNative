@@ -256,9 +256,11 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
             <Pressable onPress={onPressBack}>
               <LinearGradient
                 colors={gradients.extraDarkBlue}
+                pointerEvents="none"
                 style={styles.backToMatchWrap}
               >
                 <FastImage
+                  pointerEvents="none"
                   resizeMode="cover"
                   source={{ uri: matchUserPic ?? '' }}
                   style={styles.profilePicWrap}
