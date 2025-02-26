@@ -29,7 +29,6 @@ import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import AddPromtAnswer from './components/AddPromtAnswer';
 import { Prompt } from '@types';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { LinearGradient } from 'expo-linear-gradient';
 import FastImage from 'react-native-fast-image';
 import Toast from 'react-native-toast-message';
 
@@ -253,22 +252,15 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
             onPressHeader={onPressHeader}
           />
           <Show when={!!showBackToMatch}>
-            <Pressable onPress={onPressBack}>
-              <LinearGradient
-                colors={gradients.extraDarkBlue}
-                pointerEvents="none"
-                style={styles.backToMatchWrap}
-              >
-                <FastImage
-                  pointerEvents="none"
-                  resizeMode="cover"
-                  source={{ uri: matchUserPic ?? '' }}
-                  style={styles.profilePicWrap}
-                />
-                <StyledText style={styles.backToMatchText} variant="b2-m">
-                  Back to match
-                </StyledText>
-              </LinearGradient>
+            <Pressable style={styles.backToMatchWrap} onPress={onPressBack}>
+              <FastImage
+                resizeMode="cover"
+                source={{ uri: matchUserPic ?? '' }}
+                style={styles.profilePicWrap}
+              />
+              <StyledText style={styles.backToMatchText} variant="b2-m">
+                Back to match
+              </StyledText>
             </Pressable>
           </Show>
         </View>
