@@ -38,6 +38,24 @@ const transformSchmoozedYouData = (
           }),
         };
       }),
+      filterConfig: {
+        countDisplayThreshold:
+          rawData.data.filter_config.count_display_threshold,
+        filters: rawData.data.filter_config.filters.map((filter) => {
+          return {
+            labelName: filter.label_name,
+            key: filter.key,
+            selectedIconUrl: filter.selected_icon_url,
+            unselectedIconUrl: filter.unselected_icon_url,
+            backendFilterKey: filter.backend_filter_key,
+            mixpanelKey: filter.mixpanel_key,
+            bottomSheetConfig: {
+              description: filter.bottom_sheet_config.description,
+            },
+            count: filter.count,
+          };
+        }),
+      },
     },
   };
 };

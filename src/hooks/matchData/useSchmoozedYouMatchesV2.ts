@@ -12,6 +12,7 @@ import { useAuth, useSignInStatus } from '../auth';
 import { SyBucket } from '@api/v5/matches/types';
 import { getSchmoozedYouBucketedMatches } from '@api';
 import useFetchSYFilters from './useFetchSYFilters';
+import { useQueryClient } from '@providers';
 import { useRef } from 'react';
 
 type APIResponse = Awaited<ReturnType<typeof getSchmoozedYouBucketedMatches>>;
@@ -32,7 +33,7 @@ const useSchmoozedYouMatchesV2 = <T = QueryData>({
   const authToken = useAuth((auth) => auth.token);
   const hasSentRefreshEvent = useRef(false);
   const { data: syFilters } = useFetchSYFilters({});
-
+  const queryClient = useQueryClient();
   const logAnalyticsEvent = (buckets: SyBucket[], refreshCondition: string) => {
     const totalRemainingCount = buckets.reduce(
       (acc, bucket) => acc + bucket.remainingCount,
@@ -61,12 +62,26 @@ const useSchmoozedYouMatchesV2 = <T = QueryData>({
         throw new Error('User not authenticated!');
       }
 
-      const filter = primitiveStorage.getString(MetaInfoStorageKeys.SYFilter);
+      const filterKey = primitiveStorage.getString(
+        MetaInfoStorageKeys.SYFilter
+      );
+
+      const queryData = queryClient.getQueryData<QueryData>(
+        QueryKeyGenerator.SchmoozedYouBucketedMatches()
+      );
+
+      let backendFilterKey = '';
+      if (queryData) {
+        backendFilterKey =
+          queryData?.filterConfig.filters.find(
+            (filter) => filter.key === filterKey
+          )?.backendFilterKey ?? '';
+      }
 
       const { data } = await getSchmoozedYouBucketedMatches({
         authToken: authToken,
         refresh_buckets: [0],
-        filter: filter ?? 'All',
+        filter: backendFilterKey,
       });
       if (!hasSentRefreshEvent.current) {
         logAnalyticsEvent(data.bucketedSyMatches, 'others');

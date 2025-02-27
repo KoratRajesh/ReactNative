@@ -130,38 +130,25 @@ const useReactToMatchMutation = ({
         if (isVerified) {
           newData.totalVerifiedProfiles = newData.totalVerifiedProfiles - 1;
         }
-        newData.totalCounts.totalSyMatchesCount =
-          newData.totalCounts.totalSyMatchesCount - 1;
 
-        const filter = primitiveStorage.getString(MetaInfoStorageKeys.SYFilter);
+        const allfilter = newData.filterConfig.filters.find(
+          (filter) => filter.key === 'all'
+        );
+        if (allfilter) {
+          allfilter.count = allfilter.count - 1;
+        }
 
-        switch (filter) {
-          case 'Verified':
-            newData.totalCounts.totalVerifiedProfiles =
-              newData.totalCounts.totalVerifiedProfiles - 1;
-            break;
-          case 'Active Today':
-            newData.totalCounts.totalActiveTodayCount =
-              newData.totalCounts.totalActiveTodayCount - 1;
-            break;
-          case 'Dating Intentions':
-            newData.totalCounts.totalWithDatingIntentionsCount =
-              newData.totalCounts.totalWithDatingIntentionsCount - 1;
-            break;
-          case 'Filled bio':
-            newData.totalCounts.totalWithPromptsCount =
-              newData.totalCounts.totalWithPromptsCount - 1;
-            break;
-          case 'Hometown':
-            newData.totalCounts.totalWithHometownCount =
-              newData.totalCounts.totalWithHometownCount - 1;
-            break;
-          case 'Religious Belief':
-            newData.totalCounts.totalWithReligiousBeliefCount =
-              newData.totalCounts.totalWithReligiousBeliefCount - 1;
-            break;
-          default:
-            break;
+        const filterKey = primitiveStorage.getString(
+          MetaInfoStorageKeys.SYFilter
+        );
+
+        if (filterKey && filterKey !== 'all') {
+          const filter = newData.filterConfig.filters.find(
+            (filter) => filter.key === filterKey
+          );
+          if (filter) {
+            filter.count = filter.count - 1;
+          }
         }
 
         const matchesCount = newData.bucketedSyMatches.reduce(

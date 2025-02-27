@@ -13,38 +13,21 @@ const MoreMatchesSheet = () => {
   const { data: matchWithGenders } = useUserDetailsQuery({
     select: (data) => data.matchWithGenders,
   });
-  const { data: totalCounts } = useSchmoozedYouMatchesV2({
-    select: (data) => data.totalCounts,
+  const { data: filterConfig } = useSchmoozedYouMatchesV2({
+    select: (data) => data.filterConfig,
   });
 
   const selectedFilter = primitiveStorage.getString(
     MetaInfoStorageKeys.SYFilter
   );
 
-  let count = 0;
-  switch (selectedFilter) {
-    case 'All':
-      count = totalCounts?.totalSyMatchesCount ?? 0;
-      break;
-    case 'Verified':
-      count = totalCounts?.totalVerifiedProfiles ?? 0;
-      break;
-    case 'Active Today':
-      count = totalCounts?.totalActiveTodayCount ?? 0;
-      break;
-    case 'Dating Intentions':
-      count = totalCounts?.totalWithDatingIntentionsCount ?? 0;
-      break;
-    case 'Filled bio':
-      count = totalCounts?.totalWithPromptsCount ?? 0;
-      break;
-    case 'Hometown':
-      count = totalCounts?.totalWithHometownCount ?? 0;
-      break;
-    case 'Religious Belief':
-      count = totalCounts?.totalWithReligiousBeliefCount ?? 0;
-      break;
-  }
+  const count = filterConfig?.filters.find(
+    (filter) => filter.key === selectedFilter
+  )?.count;
+
+  const description = filterConfig?.filters.find(
+    (filter) => filter.key === selectedFilter
+  )?.bottomSheetConfig.description;
   // const { data: onlyVerifiedProfiles } = useFetchSYFilters({
   //   select: (data) => data.onlyVerifiedProfiles,
   // });
@@ -120,7 +103,7 @@ const MoreMatchesSheet = () => {
           {count} new matches are waiting!
         </StyledText>
         <StyledText style={styles.text} variant="b-ultra">
-          React to your current profiles to unlock more!
+          {description}
         </StyledText>
       </View>
     </View>
