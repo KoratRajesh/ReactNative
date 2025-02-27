@@ -19,7 +19,7 @@ const styles = StyleSheet.create({
   },
   topNotchWrapper: {
     backgroundColor: colors.typography.vampireBlack,
-    marginTop: -8,
+    marginTop: -15,
     zIndex: -1,
   },
   wrapper: {

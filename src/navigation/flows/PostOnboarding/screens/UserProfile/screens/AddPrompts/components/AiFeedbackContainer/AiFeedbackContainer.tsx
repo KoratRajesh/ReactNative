@@ -7,7 +7,7 @@ import styles from './styles';
 import { forwardRef, useCallback, useImperativeHandle, useRef } from 'react';
 import { Animated } from 'react-native';
 
-const ANIMATION_DURATION = 600;
+const ANIMATION_DURATION = 350;
 const AiFeedbackContainer = forwardRef<AiFeedbackContainerRef, Props>(
   (
     {
@@ -49,12 +49,21 @@ const AiFeedbackContainer = forwardRef<AiFeedbackContainerRef, Props>(
       }).start();
     }, [slideAnim]);
 
+    const triggerTopAnimation = useCallback(() => {
+      Animated.timing(slideAnim, {
+        toValue: -60, // Moves it back up
+        duration: ANIMATION_DURATION,
+        useNativeDriver: true,
+      }).start();
+    }, [slideAnim]);
+
     useImperativeHandle(
       ref,
       () => ({
         triggerButtonAnimation: triggerButtonAnimation,
+        triggerTopAnimation: triggerTopAnimation,
       }),
-      [triggerButtonAnimation]
+      [triggerButtonAnimation, triggerTopAnimation]
     );
 
     return (
