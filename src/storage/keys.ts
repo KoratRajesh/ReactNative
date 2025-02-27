@@ -63,5 +63,9 @@ export enum MetaInfoStorageKeys {
   MemeSwipeEditProfileInfo = 'meta.memeSwipeEditProfileInfo',
   MatchRecPromtNudge = 'meta.matchRecPromtNudge',
   SYVerificationCheck = 'meta.syVerificationCheck',
+  SYFilter = 'meta.syFilter',
   ShowMatchRecInterventions = 'meta.showMatchRecInterventions',
+  ValentineOfferDismissTs = 'meta.valentineOfferDismissTs',
+  OnboardingStepsInfo = 'user.onboardingStepsInfo',
+  OnboardingUserInfo = 'user.onboardingUserInfo',
 }

@@ -20,9 +20,12 @@ import { CsFaqNavigationProp } from '../../types';
 import SearchFaqSheet from '../SearchFaqSheet';
 import styles from './styles';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
 
 const Header = () => {
   const navigation = useNavigation<CsFaqNavigationProp>();
+  const queryClient = useQueryClient();
 
   const { top } = useSafeAreaInsets();
   const wrapperStyles: ViewStyle = {
@@ -38,6 +41,10 @@ const Header = () => {
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
+    queryClient.invalidateQueries({
+      queryKey: QueryKeyGenerator.CsFaqs(),
+      exact: true,
+    });
   };
 
   const closeSheet = () => {

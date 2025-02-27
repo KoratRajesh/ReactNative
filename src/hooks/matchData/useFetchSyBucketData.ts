@@ -1,15 +1,16 @@
-import { getSchmoozedYouBucketedMatches } from '@api';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { useAuth, useSignInStatus } from '../auth';
-import { useQueryClient } from '@providers';
-import { QueryKeyGenerator } from '@utils';
 import useSchmoozedYouMatchesV2, {
   SchmoozedYouMatchesV2QueryData,
 } from './useSchmoozedYouMatchesV2';
+
+import { QueryKeyGenerator } from '@utils';
 import { SYFiltersData } from './useFetchSYFilters';
-import useUpdateSYFilters from './useUpdateSYFilters';
-import { useCallback } from 'react';
 import { SchmoozedYouCacheData } from './useSchmoozedYouCache';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { getSchmoozedYouBucketedMatches } from '@api';
+import { useCallback } from 'react';
+import { useQueryClient } from '@providers';
+import useUpdateSYFilters from './useUpdateSYFilters';
 
 const useFetchSyBucketData = () => {
   const { isSignedIn } = useSignInStatus();
@@ -47,14 +48,22 @@ const useFetchSyBucketData = () => {
     if (!isSignedIn || !authToken) {
       throw new Error('User not authenticated!');
     }
-    const onlyVerifiedProfiles = queryClient.getQueryData<SYFiltersData>(
-      QueryKeyGenerator.SyFilters()
-    )?.onlyVerifiedProfiles;
 
+    const filterKey = primitiveStorage.getString(MetaInfoStorageKeys.SYFilter);
+    const queryData = queryClient.getQueryData<SchmoozedYouMatchesV2QueryData>(
+      QueryKeyGenerator.SchmoozedYouBucketedMatches()
+    );
+    let backendFilterKey = '';
+    if (queryData) {
+      backendFilterKey =
+        queryData?.filterConfig.filters.find(
+          (filter) => filter.key === filterKey
+        )?.backendFilterKey ?? '';
+    }
     const { data } = await getSchmoozedYouBucketedMatches({
       authToken: authToken,
       refresh_buckets: refresh_buckets,
-      onlyVerifiedProfiles: onlyVerifiedProfiles ?? false,
+      filter: backendFilterKey ?? '',
     });
     queryClient.setQueryData<SchmoozedYouMatchesV2QueryData>(
       QueryKeyGenerator.SchmoozedYouBucketedMatches(),
@@ -67,6 +76,7 @@ const useFetchSyBucketData = () => {
         );
         return {
           ...prev,
+          totalSyMatchesCount: data.totalSyMatchesCount,
           bucketedSyMatches: prev.bucketedSyMatches.map((bucket) => {
             const newBucket = data.bucketedSyMatches.find(
               (item) => item.id === bucket.id
@@ -87,6 +97,17 @@ const useFetchSyBucketData = () => {
       }
     );
   };
+
+  const toggleFilter = useCallback(
+    (filter: string) => {
+      primitiveStorage.set(MetaInfoStorageKeys.SYFilter, filter);
+      primitiveStorage.set(MetaInfoStorageKeys.SYRefetchCondition, 'refetch');
+      setTimeout(() => {
+        refetchMatches();
+      }, 400);
+    },
+    [refetchMatches]
+  );
 
   const toggleVerificationFilter = useCallback(() => {
     queryClient.setQueryData<SYFiltersData>(
@@ -129,7 +150,7 @@ const useFetchSyBucketData = () => {
     }, 400);
   }, [queryClient, refetchMatches, updateSYFilters]);
 
-  return { checkForRefetch, toggleVerificationFilter };
+  return { checkForRefetch, toggleVerificationFilter, toggleFilter };
 };
 
 export default useFetchSyBucketData;

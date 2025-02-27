@@ -57,7 +57,7 @@ const config: ExpoConfig = {
     fallbackToCacheTimeout: 30000,
     url: 'https://u.expo.dev/06d4d554-1fe8-4c25-85fd-59d09938130c',
   },
-  runtimeVersion: '4.5.1',
+  runtimeVersion: '4.5.3',
   // Device Properties
   orientation: 'portrait',
   userInterfaceStyle: 'light',
@@ -281,7 +281,7 @@ const config: ExpoConfig = {
     },
     giphyApiKey: 'rrWF7aey5R32v999afu0bUx3Sp1e6a2Q',
     storageEncryptionKey: IS_STAGING ? '8212F8EC59373' : 'FF5FD4295938E',
-    otaVersion: '.3',
+    otaVersion: '.9',
     // Data variables
     apiOrigin: IS_STAGING
       ? 'https://viserion.schmooze.tech'
@@ -300,7 +300,7 @@ const config: ExpoConfig = {
     userMaxMatchDistance: 120,
     maxSelectableUgcMemes: 8,
     userMemesMaxCount: 4,
-    userMemeVibeMinCount: 3,
+    userMemeVibeMinCount: 5,
     userMinAge: 18,
     userMinMatchDistance: 5,
     userPhotoDumpMaxCount: 4,

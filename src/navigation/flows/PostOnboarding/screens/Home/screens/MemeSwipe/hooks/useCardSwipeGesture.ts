@@ -9,6 +9,8 @@ import {
 } from 'react-native-reanimated';
 import type { MemeSwipeAction } from '../types';
 import * as Haptics from 'expo-haptics';
+import { SwipeHandlerProviderSetterContext } from '../providers/SwipeHandlerProvider/SwipeHandlerProvider';
+import { useContext } from 'react';
 
 const SCREEN_WIDTH = Dimensions.get('screen').width;
 
@@ -39,6 +41,8 @@ const useCardSwipeGesture = ({
   const doubleTapOffsetY = useSharedValue(0);
   const doubleTapOpacity = useSharedValue(0);
 
+  const setSwipeHandlerData = useContext(SwipeHandlerProviderSetterContext);
+
   const triggerHapticFeedback = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
   };
@@ -65,7 +69,13 @@ const useCardSwipeGesture = ({
       translationX.value = e.translationX * 1.5;
       translationY.value = e.translationY;
     })
+    .onStart(() => {
+      if (setSwipeHandlerData)
+        runOnJS(setSwipeHandlerData)({ isSwiping: true });
+    })
     .onEnd(() => {
+      if (setSwipeHandlerData)
+        runOnJS(setSwipeHandlerData)({ isSwiping: false });
       const xDirection = Math.sign(translationX.value);
       const yDirection = Math.sign(translationY.value);
       const isBeyondXCutoff = Math.abs(translationX.value) > xCutoff;

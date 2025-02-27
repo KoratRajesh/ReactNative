@@ -23,7 +23,8 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
 
-  const { setSuccessStatus } = useOnboardingStepsCompletion();
+  const { setSuccessStatus, storeStepStatusLocally } =
+    useOnboardingStepsCompletion();
   const { isLoading, mutateAsync, isPaused } = useUserDetailsMutation({
     onSuccess: () => {
       setSuccessStatus('firstName');
@@ -84,6 +85,10 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
       return;
     }
     increaseProgress(hasUnderageDetails ? 2 : 1);
+    storeStepStatusLocally('firstName', {
+      firstName: name,
+      isNameHidden: nameFieldRef.current?.isCheckboxSelected,
+    });
     mutateAsync({
       isOnboarding: true,
       firstName: name,
@@ -92,8 +97,9 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
       ...(hasUnderageDetails && {
         dob: new Date(parsedDetails.previousDataTs),
       }),
+    }).then(() => {
+      client.invalidateQueries(QueryKeyGenerator.SelfUser());
     });
-    client.invalidateQueries(QueryKeyGenerator.SelfUser());
     //TODO add conditional onboarding based on invite flow
     navigation.navigate('GenderForm');
   };

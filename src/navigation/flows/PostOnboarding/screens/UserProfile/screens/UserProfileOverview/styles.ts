@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   cardWrapper: {
@@ -22,6 +22,31 @@ const styles = StyleSheet.create({
     paddingLeft: dimensions[5],
     paddingRight: dimensions[5],
     paddingTop: 4,
+  },
+  premiumNudge: {
+    backgroundColor: colors.primary.blueShadesBlue_10,
+    borderRadius: 12,
+    gap: 4,
+    padding: 12,
+  },
+  premiumNudgeCrown: {
+    height: 20,
+    position: 'absolute',
+    right: 4,
+    top: 4,
+    transform: [{ rotate: '45deg' }],
+    width: 24,
+  },
+  premiumNudgeTip: {
+    left: 36,
+  },
+  premiumNudgeWrapper: {
+    marginHorizontal: 20,
+  },
+  valentineOfferWrapper: {
+    bottom: 28,
+    left: 20,
+    position: 'absolute',
   },
   viewHeight: {
     height: 20,

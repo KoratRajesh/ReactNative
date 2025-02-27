@@ -5,16 +5,11 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Alert, Linking, Modal, View } from 'react-native';
-
 import * as Crypto from 'expo-crypto';
 
-import {
-  uploadImageToCloudinary,
-  // uploadImageToCloudinary,
-  uploadImageToS3,
-  uploadInstagramImageToCloudinary,
-} from '@api';
+import { AddPhotoRef, Props, SubmitProps } from './types';
+import { Alert, Linking, Modal, View } from 'react-native';
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BottomModal,
   BottomModalRef,
@@ -23,9 +18,13 @@ import {
   LoadingModal,
   StyledText,
 } from '@components';
-
-import { Image as PickerImage } from 'react-native-image-crop-picker';
-
+import {
+  ClearPhotoSheet,
+  InvalidPhotoModal,
+  PhotoMenuSheet,
+  UserMediaGrid,
+} from './components';
+import { InitData, UserMedia, UserProfile } from '@types';
 import {
   InstagramMediaItem,
   useFetchInitData,
@@ -35,34 +34,27 @@ import {
   useUserMediaMutation,
 } from '@hooks';
 import {
-  debounce,
-  getProfilePicFromGallery,
   Logger,
   QueryKeyGenerator,
+  debounce,
+  getProfilePicFromGallery,
 } from '@utils';
 
-import { InitData, UserMedia, UserProfile } from '@types';
-import { styles } from './styles';
-import { AddPhotoRef, Props, SubmitProps } from './types';
-import {
-  ClearPhotoSheet,
-  InvalidPhotoModal,
-  PhotoMenuSheet,
-  PhotoTile,
-} from './components';
-import SectionHeader from '../../SectionHeader';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { useCameraPermission } from 'react-native-vision-camera';
+import { uploadImageToS3, uploadInstagramImageToCloudinary } from '@api';
 
-import { useQueryClient } from '@providers';
 import { InstagramPhotosScreen } from '@navigation/flows/Onboarding/screens';
-import { useNavigation } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
 import { PhotoPicker } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/components';
-import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
+import { Image as PickerImage } from 'react-native-image-crop-picker';
 import { Positions } from '@components/shared/SortableList/config';
+import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
+import SectionHeader from '../../SectionHeader';
+import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
+import { styles } from './styles';
+import { useCameraPermission } from 'react-native-vision-camera';
+import { useNavigation } from '@react-navigation/native';
 import usePhotoQuery from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks/useSelectedGalleryPhotos/usePhotosQuery';
+import { useQueryClient } from '@providers';
 
 type NavProps = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
 
@@ -91,10 +83,6 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
   });
 
   const { data: configData } = useFetchInitData();
-
-  const uploadToAws = configData?.awsUploadSources
-    ? configData.awsUploadSources['user_media']
-    : false;
 
   const { hasPermission, requestPermission } = useCameraPermission();
 
@@ -215,15 +203,10 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
 
       // Upload image to cloudinary.
       try {
-        const data = uploadToAws
-          ? await uploadImageToS3({
-              type: 'USER_PIC',
-              filePath: image.path,
-            })
-          : await uploadImageToCloudinary({
-              type: 'USER_PIC',
-              filePath: image.path,
-            });
+        const data = await uploadImageToS3({
+          type: 'USER_PIC',
+          filePath: image.path,
+        });
         if (!data) {
           return;
         }
@@ -231,7 +214,6 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           local: image.path,
           status: 'success',
           cloudinary: data.url,
-          publicId: uploadToAws ? null : data.publicId,
           uuid,
         });
         onSubmit({ isUpdate: true, originalID: selectedPhoto?.id });
@@ -254,28 +236,28 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       selectedPhoto?.id,
       selectedPhoto?.uuid,
       updatePhoto,
-      uploadToAws,
     ]
   );
 
   const updatePhotoFromPicker = useCallback(
     async (image: string) => {
+      let uuid = selectedPhoto?.uuid ?? '';
+      if (isVerificationFlow) {
+        const firstPhoto = getSelectedPhotosArray()[0];
+        // uuid = firstPhoto?.uuid ?? '';
+        uuid = firstPhoto.uuid ?? '';
+      }
       updatePhoto({
         local: image,
         status: 'loading',
-        uuid: selectedPhoto ? selectedPhoto.uuid : '',
+        uuid,
       });
       // Upload image to cloudinary.
       try {
-        const data = uploadToAws
-          ? await uploadImageToS3({
-              type: 'USER_PIC',
-              filePath: image,
-            })
-          : await uploadImageToCloudinary({
-              filePath: image,
-              type: 'USER_PIC',
-            });
+        const data = await uploadImageToS3({
+          type: 'USER_PIC',
+          filePath: image,
+        });
         if (!data) {
           return;
         }
@@ -283,7 +265,6 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           local: image,
           status: 'success',
           cloudinary: data.url,
-          publicId: uploadToAws ? null : data.publicId,
           uuid: selectedPhoto ? selectedPhoto.uuid : '',
         });
         onSubmit({ isUpdate: true, originalID: selectedPhoto?.id });
@@ -300,11 +281,11 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     },
     [
       addPhoto,
+      getSelectedPhotosArray,
       isVerificationFlow,
       onSubmit,
       selectedPhoto,
       updatePhoto,
-      uploadToAws,
     ]
   );
 
@@ -327,21 +308,15 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
               },
               isVerificationFlow
             );
-            const item = uploadToAws
-              ? await uploadImageToS3({
-                  filePath: image,
-                  type: 'USER_PIC',
-                })
-              : await uploadImageToCloudinary({
-                  filePath: image,
-                  type: 'USER_PIC',
-                });
+            const item = await uploadImageToS3({
+              filePath: image,
+              type: 'USER_PIC',
+            });
 
             const data = {
               local: item?.url,
               status: 'success',
               cloudinary: item?.url,
-              publicId: uploadToAws ? null : item?.publicId,
               uuid,
             } as TransformedData;
 
@@ -354,14 +329,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         });
       }
     },
-    [
-      addPhoto,
-      isVerificationFlow,
-      navigation,
-      onSubmit,
-      updatePhotoFromPicker,
-      uploadToAws,
-    ]
+    [addPhoto, isVerificationFlow, navigation, onSubmit, updatePhotoFromPicker]
   );
 
   const openMediaPicker = useCallback(
@@ -395,15 +363,10 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
               isVerificationFlow
             );
             const requests = photos.map((item) => {
-              return uploadToAws
-                ? uploadImageToS3({
-                    filePath: item,
-                    type: 'USER_PIC',
-                  })
-                : uploadImageToCloudinary({
-                    filePath: item,
-                    type: 'USER_PIC',
-                  });
+              return uploadImageToS3({
+                filePath: item,
+                type: 'USER_PIC',
+              });
             });
 
             const results = await Promise.all(requests);
@@ -413,7 +376,6 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
                 local: item?.url,
                 status: 'success',
                 cloudinary: item?.url,
-                publicId: uploadToAws ? null : item?.publicId,
                 uuid,
               } as TransformedData;
             });
@@ -433,7 +395,6 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       navigation,
       onSubmit,
       updatePhotoFromPicker,
-      uploadToAws,
       userMedia.length,
     ]
   );
@@ -451,15 +412,10 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       );
       // Upload image to cloudinary.
       try {
-        const data = uploadToAws
-          ? await uploadImageToS3({
-              type: 'USER_PIC',
-              filePath: image.path,
-            })
-          : await uploadImageToCloudinary({
-              type: 'USER_PIC',
-              filePath: image.path,
-            });
+        const data = await uploadImageToS3({
+          type: 'USER_PIC',
+          filePath: image.path,
+        });
 
         if (!data) return;
         addPhoto(
@@ -467,7 +423,6 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
             local: image.path,
             status: 'success',
             cloudinary: data.url,
-            publicId: uploadToAws ? null : data.publicId,
             uuid,
           },
           isVerificationFlow
@@ -477,7 +432,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         addPhoto({ local: '', status: 'failure', uuid }, isVerificationFlow);
       }
     },
-    [addPhoto, isVerificationFlow, onSubmit, uploadToAws]
+    [addPhoto, isVerificationFlow, onSubmit]
   );
 
   const triggerUpload = useCallback(
@@ -636,8 +591,14 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     });
     setSelectedPhoto(data);
     setOperation('UPDATE');
+    const photos = getSelectedPhotosArray();
     setTimeout(() => {
-      bottomSheetRef.current?.present();
+      const isFirstPhoto = photos[0].id === data.id;
+      if (!isFirstPhoto) {
+        menuSheetRef.current?.present();
+      } else {
+        bottomSheetRef.current?.present();
+      }
     }, 0);
   };
 
@@ -717,7 +678,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           />
         </View>
 
-        <PhotoTile
+        <UserMediaGrid
           isLoading={isLoading || isRearranging}
           presentUnclearPhotoSheet={presentUnclearPhotoSheet}
           selectedPhotos={selectedPhotos}

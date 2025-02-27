@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Modal, View, ViewStyle, AppState } from 'react-native';
+import { Modal, View, ViewStyle, AppState, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AnimatedLottieView from 'lottie-react-native';
 import { getProducts } from 'react-native-iap';
@@ -7,22 +7,22 @@ import { getProducts } from 'react-native-iap';
 import { colors, dimensions, gradients } from '@foundation';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 
-import { OnClickPlan, Props } from './types';
+import { ErrorData, OnClickPlan, Props } from './types';
 import styles from './styles';
 import { CrossIcon, ScreenFrame, TopNavIconButton } from '@components';
 import {
   useFetchOfferProducts,
-  useFetchProducts,
   useOfferLimitMutation,
   useSaveOfferInteractionMutation,
+  useFetchProducts,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
+  getMetricsFromLabel,
   getPurchaseButtonLabel,
   getUniqueSkus,
-  sortPlansByPopularity,
-} from '../Pricing/utils';
-import { Baseplan, CardMetaItem, OfferVisibleOn } from '@types';
+} from '../../utils';
+import { Baseplan, CardMetaItem, OfferVisibleOn, SKU } from '@types';
 import { OfferCard } from './components';
 import {
   LoaderModal,
@@ -30,8 +30,7 @@ import {
   PaymentPendingModal,
   PaymentSuccessModal,
 } from '../Pricing/components';
-import { usePurchaseHandler } from '../../hooks';
-import transformOfferbaseplan from '../../../PremiumDiscount/utils/transformOfferbaseplan';
+import { useOfferUtils, usePurchaseHandler } from '../../hooks';
 import { SaveOfferInteractionPayload } from '@api/v1/products/types';
 
 const purchasableGroupTypesMap = {
@@ -45,7 +44,7 @@ const purchasableGroupTypesMap = {
 const OfferScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const { data: offerProducts } = useFetchOfferProducts({});
-  const { data } = useFetchProducts();
+  const { data: products } = useFetchProducts({});
 
   const purchasedRef = useRef(false);
 
@@ -110,15 +109,21 @@ const OfferScreen = ({ navigation, route }: Props) => {
 
   const [selectedDiscount, setSelectedDiscount] = useState(15);
   const [selectedBasePlan, setSelectedBasePlan] = useState<Baseplan>();
+  const [hasInitiatedPurchase, setHasInitiatedPurchase] = useState(false);
+
   const [buttonLabel, setButtonLabel] = useState('');
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
   const [loading, setLoading] = useState(false);
   const startLoading = useCallback(() => setLoading(true), []);
   const stopLoading = useCallback(() => setLoading(false), []);
+
   const [pendingModalVisivle, setPendingModalVisivle] = useState(false);
-  const [errorModalVisivle, setErrorModalVisivle] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string>();
-  const [errorCode, setErrorCode] = useState<string>();
+
+  const [errorData, setErrorData] = useState<ErrorData>({
+    message: '',
+    code: '',
+    isModalVisible: false,
+  });
   const [successPurchaseLabel, setSuccessPurchaseLabel] = useState('');
 
   const [successModalVisivle, setSuccessModalVisivle] = useState(false);
@@ -132,6 +137,14 @@ const OfferScreen = ({ navigation, route }: Props) => {
     {}
   );
   const { mutateAsync: markOfferAsReadMutation } = useOfferLimitMutation({});
+
+  const {
+    getConsumableOfferBaseplans,
+    getSubscriptionOfferBaseplans,
+    offerSignatures,
+  } = useOfferUtils({
+    parentScreen: OfferVisibleOn.MATCH_REC,
+  });
 
   const onSaveInteraction = useCallback(
     (
@@ -188,8 +201,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
         return;
       }
 
-      setErrorMessage(error);
-      setErrorCode(errorCode);
+      setErrorData((prev) => ({ ...prev, message: error, code: errorCode }));
       logErrorEvents('Appeared', {
         groupType: route.params.groupType,
         reason: error ?? '',
@@ -197,13 +209,11 @@ const OfferScreen = ({ navigation, route }: Props) => {
       });
 
       if (errorCode !== 'E_USER_CANCELLED') {
-        setErrorModalVisivle(true);
+        setErrorData((prev) => ({ ...prev, isModalVisible: true }));
         purchasedRef.current = true;
         onSaveInteraction('ERROR', 'PURCHASE_INITIATED');
       } else {
-        setErrorModalVisivle(false);
-        setErrorMessage(undefined);
-        setErrorCode(undefined);
+        setErrorData({ code: '', message: '', isModalVisible: false });
       }
     },
     [logErrorEvents, onSaveInteraction, route.params.groupType, stopLoading]
@@ -259,105 +269,71 @@ const OfferScreen = ({ navigation, route }: Props) => {
     };
   }, [navigation, onSaveInteraction, route.params, saveOfferInteraction]);
 
+  const selectedSku: SKU | undefined = useMemo(() => {
+    const findSku = (data?: Record<string, SKU[]>) =>
+      data?.[route.params.groupType]?.find(
+        (item) => item.skuId === selectedBasePlan?.skuId
+      );
+
+    return findSku(offerProducts?.data) ?? findSku(products?.data);
+  }, [
+    offerProducts,
+    products,
+    route.params.groupType,
+    selectedBasePlan?.skuId,
+  ]);
+
   const { initiatePurchase, initiateSubscription } = usePurchaseHandler(
     {
       baseplanId: selectedBasePlan?.id ?? '',
       skuId: selectedBasePlan?.skuId ?? '',
-      skuType:
-        route.params.groupType === 'SUBSCRIPTION'
-          ? 'SUBSCRIPTION'
-          : 'CONSUMABLE',
+      skuType: selectedSku?.type ?? 'CONSUMABLE',
     },
     'offer',
     onSuccess,
     onError
   );
 
-  const baseplans: Baseplan[] = useMemo(() => {
-    if (!offerProducts) return [];
-    if (!(route.params.groupType in offerProducts.data)) return [];
-    const skus = sortPlansByPopularity(
-      offerProducts.data[route.params.groupType]
-    );
-    const baseplans: Baseplan[] = [];
-    skus.forEach((sku) => {
-      sku.baseplans.forEach((baseplan) => {
-        baseplans.push(baseplan);
-        // The below logic should ideally be in a useEffect but since we know this is only called once, it's fine here
-        if (baseplan.isPopular) {
-          setSelectedBasePlan(baseplan);
-          setSelectedDiscount(baseplan.discountPercentage ?? 0);
-          const { label } = getPurchaseButtonLabel(
-            baseplan,
-            route.params.groupType !== 'SUBSCRIPTION',
-            route.params.groupType
-          );
-          setButtonLabel(label);
-        }
-      });
-    });
-    return baseplans;
-  }, [offerProducts, route.params.groupType]);
+  const consumableBaseplans: Baseplan[] = useMemo(() => {
+    const plans = getConsumableOfferBaseplans(route.params.groupType);
+    return plans;
+  }, [getConsumableOfferBaseplans, route.params.groupType]);
 
-  const baseplansSubscription: Baseplan[] = useMemo(() => {
-    const parentScreen = OfferVisibleOn.MATCH_REC;
-    if (!data || !offerProducts) return [];
-    if (!(route.params.groupType in data.data)) return [];
-    const skus = sortPlansByPopularity(data.data[route.params.groupType]);
-    const offerSkus = sortPlansByPopularity(
-      offerProducts.data[route.params.groupType]
-    );
-    const baseplans: Baseplan[] = [];
+  const subscriptionBaseplans: Baseplan[] = useMemo(() => {
+    const plans = getSubscriptionOfferBaseplans(route.params.groupType);
+    return plans;
+  }, [getSubscriptionOfferBaseplans, route.params.groupType]);
 
-    const setPopularPlan = (plan: Baseplan) => {
-      setSelectedBasePlan(plan);
-      const { label } = getPurchaseButtonLabel(
-        plan,
-        false,
-        route.params.groupType
-      );
-      setButtonLabel(label);
-    };
+  const baseplans = useMemo(() => {
+    return route.params.flow === 'PREMIUM_NUDGE'
+      ? subscriptionBaseplans
+      : consumableBaseplans;
+  }, [subscriptionBaseplans, consumableBaseplans, route.params.flow]);
 
-    skus.forEach((sku) => {
-      sku.baseplans.forEach((baseplan) => {
-        const hasOffers = baseplan.offers.length > 0;
-
-        if (hasOffers) {
-          const planCopies = transformOfferbaseplan(baseplan, parentScreen);
-          baseplans.push(...planCopies);
-          // The below logic should ideally be in a useEffect but since we know this is only called once, it's fine here
-          if (baseplan.isPopular) {
-            setPopularPlan(baseplan);
-          }
-        }
-      });
-    });
-
-    for (const sku of offerSkus) {
-      for (const plan of sku.baseplans) {
-        if (plan.validityType === 'LIFETIME') {
-          baseplans.push(plan);
-          if (plan.isPopular) {
-            setPopularPlan(plan);
-          }
-          break;
-        }
+  const handlePopularBasePlan = useCallback(
+    (baseplan: Baseplan) => {
+      if (baseplan.isPopular) {
+        // temporary for valentine's day
+        setSelectedBasePlan(baseplan);
+        setSelectedDiscount(baseplan.discountPercentage ?? 0);
+        const { label } = getPurchaseButtonLabel(
+          baseplan,
+          route.params.groupType !== 'SUBSCRIPTION',
+          route.params.groupType
+        );
+        setButtonLabel(label);
       }
+    },
+    [route.params.groupType]
+  );
+
+  const handleInitialSelection = useCallback(() => {
+    if (baseplans.length > 0) {
+      baseplans.forEach((plan) => {
+        handlePopularBasePlan(plan);
+      });
     }
-
-    return baseplans;
-  }, [data, offerProducts, route.params.groupType]);
-
-  const getMetricsFromLabel = useCallback((label: string) => {
-    const metrics = label.split(' ');
-    if (metrics[1] == 'Lifetime') {
-      return { validityCount: 10000, validityType: 'Lifetime' };
-    } else {
-      return { validityCount: parseInt(metrics[1]), validityType: metrics[2] };
-    }
-  }, []);
-
+  }, [baseplans, handlePopularBasePlan]);
   const onClickPlan: OnClickPlan = useCallback(
     (plan, label) => {
       const { validityCount, validityType } = getMetricsFromLabel(label);
@@ -372,12 +348,14 @@ const OfferScreen = ({ navigation, route }: Props) => {
         base_pkan_identifier: plan.id,
       });
     },
-    [getMetricsFromLabel, logPurchaseScreenEvents, route.params.groupType]
+    [logPurchaseScreenEvents, route.params.groupType]
   );
 
-  const onPressPurchase = useCallback(() => {
+  const onPressPurchase = useCallback(async () => {
     const { validityCount, validityType } = getMetricsFromLabel(buttonLabel);
     setSuccessPurchaseLabel(`You bought ${buttonLabel.slice(4)}`);
+    const offerId = selectedBasePlan?.selectedOfferId ?? '';
+    setHasInitiatedPurchase(true);
 
     logPurchaseScreenEvents('Buy Button', {
       groupType: route.params.groupType,
@@ -387,25 +365,40 @@ const OfferScreen = ({ navigation, route }: Props) => {
       base_pkan_identifier: selectedBasePlan?.id ?? '',
     });
     startLoading();
-    if (route.params.groupType === 'SUBSCRIPTION') {
+    if (
+      route.params.groupType === 'SUBSCRIPTION' &&
+      validityType !== 'Lifetime'
+    ) {
+      const iosOfferDetails =
+        Platform.OS === 'ios' && offerSignatures
+          ? offerSignatures[offerId]
+          : undefined;
+
       initiateSubscription(
         selectedBasePlan?.skuId ?? '',
-        selectedBasePlan?.id ?? ''
+        selectedBasePlan?.id ?? '',
+        offerId,
+        iosOfferDetails
       );
     } else {
       initiatePurchase(selectedBasePlan?.skuId ?? '');
     }
   }, [
     buttonLabel,
-    getMetricsFromLabel,
-    initiatePurchase,
+    selectedBasePlan?.selectedOfferId,
+    selectedBasePlan?.skuId,
+    selectedBasePlan?.id,
     logPurchaseScreenEvents,
     route.params.groupType,
-    selectedBasePlan?.id,
-    selectedBasePlan?.skuId,
-    initiateSubscription,
     startLoading,
+    offerSignatures,
+    initiateSubscription,
+    initiatePurchase,
   ]);
+
+  useEffect(() => {
+    handleInitialSelection();
+  }, [handleInitialSelection]);
 
   return (
     <ScreenFrame colors={gradients.tidalGradient}>
@@ -429,8 +422,8 @@ const OfferScreen = ({ navigation, route }: Props) => {
             title={assetMeta.titleDesc}
             baseplans={
               route.params.flow === 'PREMIUM_NUDGE'
-                ? baseplansSubscription
-                : baseplans
+                ? subscriptionBaseplans
+                : consumableBaseplans
             }
             onClickPlan={onClickPlan}
             onClickPurchase={onPressPurchase}
@@ -448,25 +441,28 @@ const OfferScreen = ({ navigation, route }: Props) => {
             groupType: route.params.groupType,
           });
           setPendingModalVisivle(false);
-          setErrorMessage(undefined);
+          setErrorData((prev) => ({ ...prev, message: '' }));
         }}
       />
 
       {/* error modal */}
       <PaymentErrorModal
         ref={errorLottieRef}
-        errorMessage={errorMessage as string}
-        isModalVisible={errorModalVisivle}
+        errorMessage={errorData.message}
+        isModalVisible={errorData.isModalVisible ? hasInitiatedPurchase : false}
         label="Retry"
         onShow={() => errorLottieRef.current?.play()}
         onClose={() => {
           logErrorEvents('Retry Button', {
             groupType: route.params.groupType,
-            reason: errorMessage as string,
-            errorCode: errorCode ?? '',
+            reason: errorData.message,
+            errorCode: errorData.code,
           });
-          setErrorModalVisivle(false);
-          setErrorMessage(undefined);
+          setErrorData({
+            code: '',
+            isModalVisible: false,
+            message: '',
+          });
         }}
       />
 
@@ -474,7 +470,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
       <Modal
         transparent
         animationType="fade"
-        visible={successModalVisivle}
+        visible={successModalVisivle ? hasInitiatedPurchase : false}
         onShow={() => successLottieRef.current?.play()}
       >
         <PaymentSuccessModal

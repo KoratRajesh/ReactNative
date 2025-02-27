@@ -50,6 +50,7 @@ const CardContent = ({
   superVibeMatch,
   variant,
   profileNudgePrompted = false,
+  onPressMatchRec,
 }: Props) => {
   const {
     matchDetails,
@@ -68,8 +69,8 @@ const CardContent = ({
     [otherUserProfile, shouldShowPromptNudge]
   );
   const { message, highlightedWords } = useMemo(
-    () => getDynamicMessage(otherUserProfile.firstName),
-    [getDynamicMessage, otherUserProfile.firstName]
+    () => getDynamicMessage(otherUserProfile.gender),
+    [getDynamicMessage, otherUserProfile.gender]
   );
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
   const profession = {
@@ -141,6 +142,7 @@ const CardContent = ({
             showUGCBadge={
               otherUserProfile.ugcUserData.type === 'UGC_FEATURED_CREATOR'
             }
+            onPressMatchRec={onPressMatchRec}
           >
             <BasicUserDetails
               age={getAge(new Date(otherUserProfile.dob)) ?? 0}

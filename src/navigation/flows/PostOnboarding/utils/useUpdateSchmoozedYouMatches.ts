@@ -1,17 +1,16 @@
-import { useCallback } from 'react';
-import Toast from 'react-native-toast-message';
-
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   SchmoozedYouCacheData,
   SchmoozedYouMatchesV2QueryData,
-  SYFiltersData,
   useAuth,
 } from '@hooks';
-import { QueryKeyGenerator } from '@utils';
-import { useQueryClient } from '@providers';
-import { getSingleSchmoozedYouMatch } from '@api';
+
 import type { MatchProfile } from '@api/v3/matches/types';
-import { AnalyticsManager, EventEnum } from '@managers';
+import { QueryKeyGenerator } from '@utils';
+import Toast from 'react-native-toast-message';
+import { getSingleSchmoozedYouMatch } from '@api';
+import { useCallback } from 'react';
+import { useQueryClient } from '@providers';
 
 const useUpdateSchmoozedYouMatches = () => {
   const queryClient = useQueryClient();
@@ -119,13 +118,6 @@ const useUpdateSchmoozedYouMatches = () => {
       const matchData = await fetchMatchData(userId);
       if (!matchData) return;
 
-      const isMatchVerified = matchData.otherUserProfile.isProfileVerified;
-      const isVerificationFilterOn = queryClient.getQueryData<SYFiltersData>(
-        QueryKeyGenerator.SyFilters()
-      )?.onlyVerifiedProfiles;
-
-      if (isVerificationFilterOn && !isMatchVerified) return;
-
       const allMatchesIds = queryClient
         .getQueryData<SchmoozedYouMatchesV2QueryData>(
           QueryKeyGenerator.SchmoozedYouBucketedMatches()
@@ -152,6 +144,16 @@ const useUpdateSchmoozedYouMatches = () => {
         });
       }
       addMatchToRecents(matchData);
+      queryClient.setQueryData<SchmoozedYouMatchesV2QueryData>(
+        QueryKeyGenerator.SchmoozedYouBucketedMatches(),
+        (data) => {
+          if (!data) return data;
+          return {
+            ...data,
+            totalSyMatchesCount: data.totalSyMatchesCount + 1,
+          };
+        }
+      );
     },
     [addMatchToRecents, fetchMatchData, isAlreadyInCache, queryClient]
   );

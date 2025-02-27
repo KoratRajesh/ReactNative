@@ -3,7 +3,7 @@ import { Dimensions, Modal, Platform, Pressable, View } from 'react-native';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AnimatedLottieView from 'lottie-react-native';
-import { getProducts } from 'react-native-iap';
+import { getProducts, IapIosSk2 } from 'react-native-iap';
 
 import {
   BaseButton,
@@ -32,20 +32,21 @@ import {
 import {
   useFetchAvailableItems,
   useFetchInitData,
+  useFetchOfferProducts,
   useFetchProducts,
-  useInitDataMutation,
-  useSendFacebookEventMutation,
   useUserDetailsQuery,
 } from '@hooks';
-import { Baseplan, SKU } from '@types';
+import { Baseplan, OfferVisibleOn, SKU } from '@types';
 import {
+  getMetricsFromLabel,
   getPopularPlanIds,
   getUniqueSkus,
   sortPlansByPopularity,
-} from './utils';
+} from '../../utils';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { PauseInfoModal } from '@navigation/flows/Common';
-import { usePurchaseHandler } from '../../hooks';
+import { useOfferUtils, usePurchaseHandler } from '../../hooks';
+import { useSendAdEvents } from './hooks';
 
 const titleMap = [
   { title: 'Schmooze Premium' },
@@ -68,6 +69,10 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const wrapperStyles = {
     paddingTop: Math.max(top, dimensions[12]),
   };
+
+  const { offerSignatures } = useOfferUtils({
+    parentScreen: OfferVisibleOn.PURCHASE_SCREEN,
+  });
 
   const itemsFetchRef = useRef(false);
 
@@ -96,6 +101,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const isDataTransformed = useRef(false);
 
   const { data } = useFetchProducts({});
+  const { data: offerProducts } = useFetchOfferProducts({});
   const { data: hasPremium } = useFetchAvailableItems({
     select: (data) => data.hasPremium,
   });
@@ -105,6 +111,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   const [pendingModalVisivle, setPendingModalVisivle] = useState(false);
   const [errorModalVisivle, setErrorModalVisivle] = useState(false);
+  const [hasInitiatedPurchase, setHasInitiatedPurchase] = useState(false);
   const [successModalVisivle, setSuccessModalVisivle] = useState(false);
   const openSuccessModal = useCallback(() => setSuccessModalVisivle(true), []);
   const closeSuccessModal = useCallback(
@@ -131,16 +138,13 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const [errorMessage, setErrorMessage] = useState<string>();
   const [errorCode, setErrorCode] = useState<string>();
 
-  const { data: showPriceWhilePurchase } = useFetchInitData({
-    select: (data) => data.showPriceWhilePurchase,
+  const { data: initData } = useFetchInitData({
+    select: (data) => ({
+      showPriceWhilePurchase: data.showPriceWhilePurchase,
+      isValentineCampaignActive: data.isValentineCampaignActive,
+      purchaseScreenOffersMap: data.purchaseScreenOffersMap,
+    }),
   });
-  const { data: userAppConfig } = useFetchInitData({
-    select: (data) => data.userAppConfig,
-  });
-
-  const { mutate: initMutate } = useInitDataMutation();
-
-  const { mutate: facebookMutate } = useSendFacebookEventMutation({});
 
   const [showPauseModal, setShowPauseModal] = useState(false);
 
@@ -170,16 +174,20 @@ const PricingScreen = ({ navigation, route }: Props) => {
     []
   );
 
-  const getMetricsFromLabel = useCallback((label: string) => {
-    const metrics = label.split(' ');
-    if (metrics[1] == 'Lifetime') {
-      return { validityCount: 10000, validityType: 'Lifetime' };
-    } else {
-      return { validityCount: parseInt(metrics[1]), validityType: metrics[2] };
-    }
-  }, []);
-
-  const sentEventRef = useRef(false);
+  const checkIfEligibleForIntroOffer = useCallback(
+    async (skuId: string) => {
+      if (Platform.OS !== 'ios') return true;
+      const sku = data?.data[route.params.groupType].find(
+        (sku) => sku.skuId === skuId
+      );
+      if (!sku || !sku.subscriptionGroupIdentifier) return true;
+      const isEligible = await IapIosSk2.isEligibleForIntroOffer(
+        sku.subscriptionGroupIdentifier
+      );
+      return isEligible;
+    },
+    [data, route.params.groupType]
+  );
 
   const isPremiumNudgeVisible = useMemo(() => {
     return !isCarouselSwipeable && !hasPremium && selectedPlans[index]
@@ -187,60 +195,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
       : false;
   }, [hasPremium, index, isCarouselSwipeable, selectedPlans]);
 
-  const sendEvents = useCallback(() => {
-    if (
-      userAppConfig &&
-      !sentEventRef.current &&
-      !userAppConfig.adEvents['payment_event_sent']
-    ) {
-      sentEventRef.current = true;
-      initMutate({
-        adEvents: {
-          ...userAppConfig.adEvents,
-          payment_event_sent: true,
-        },
-      });
-      if (
-        userAppConfig.activityDateSet.length <= 2 &&
-        !userAppConfig.adEvents['d01_payment_event_sent']
-      ) {
-        facebookMutate({
-          eventName: 'd01_paid_user',
-        });
-        facebookMutate({
-          eventName: 'purchased_in_app',
-        });
-        AnalyticsManager.registerAdsEvent('d01_paid_user');
-        AnalyticsManager.registerAdsEvent('purchased_in_app');
-
-        if (userData?.gender != 'Non-Binary') {
-          facebookMutate({
-            eventName: `d01_${userData?.gender}_paid_user`,
-          });
-          AnalyticsManager.registerAdsEvent(
-            `d01_${userData?.gender}_paid_user`.toLowerCase()
-          );
-          facebookMutate({
-            eventName: `${userData?.gender}_purchased_in_app`,
-          });
-          AnalyticsManager.registerAdsEvent(
-            `${userData?.gender}_purchased_in_app`.toLowerCase()
-          );
-        }
-      } else {
-        facebookMutate({
-          eventName: 'purchased_in_app',
-        });
-        AnalyticsManager.registerAdsEvent('purchased_in_app');
-        facebookMutate({
-          eventName: `${userData?.gender}_purchased_in_app`,
-        });
-        AnalyticsManager.registerAdsEvent(
-          `${userData?.gender}_purchased_in_app`.toLowerCase()
-        );
-      }
-    }
-  }, [facebookMutate, initMutate, userAppConfig, userData?.gender]);
+  const { sendEvents } = useSendAdEvents();
 
   const onError = useCallback(
     (error: string, pending: boolean, errorCode: string) => {
@@ -292,14 +247,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
       },
     });
     openSuccessModal();
-  }, [
-    getMetricsFromLabel,
-    index,
-    openSuccessModal,
-    selectedPlans,
-    sendEvents,
-    stopLoading,
-  ]);
+  }, [index, openSuccessModal, selectedPlans, sendEvents, stopLoading]);
 
   const onSuccessAnimationFinish = () => {
     closeSuccessModal();
@@ -319,9 +267,9 @@ const PricingScreen = ({ navigation, route }: Props) => {
     onError
   );
 
-  const setHeight = (height: number) => {
+  const setHeight = useCallback((height: number) => {
     setBulletYOffset(height);
-  };
+  }, []);
 
   const navigateToPrevScreen = useCallback(() => {
     if (navigation.canGoBack()) {
@@ -340,16 +288,32 @@ const PricingScreen = ({ navigation, route }: Props) => {
     if (!data) return [];
     const listToReturn: SKU[][] = [];
 
-    listToReturn.push(sortPlansByPopularity(data.data['SUBSCRIPTION']));
+    const subscriptions = data.data['SUBSCRIPTION'];
+
+    const offerLifetime = offerProducts?.data['SUBSCRIPTION'].find(
+      (item) => item.type === 'CONSUMABLE'
+    );
+    const normalLifeTimeIndex = subscriptions.findIndex(
+      (item) => item.type === 'CONSUMABLE'
+    );
+
+    if (
+      initData?.isValentineCampaignActive &&
+      offerLifetime &&
+      normalLifeTimeIndex !== -1
+    ) {
+      subscriptions[normalLifeTimeIndex] = offerLifetime;
+    }
+
+    listToReturn.push(sortPlansByPopularity(subscriptions));
 
     listToReturn.push(sortPlansByPopularity(data.data['SUPERLIKE']));
     listToReturn.push(sortPlansByPopularity(data.data['COMPLIMENT']));
     listToReturn.push(sortPlansByPopularity(data.data['TWO_X_MEMES']));
-
     listToReturn.push(sortPlansByPopularity(data.data['READ_RECEIPT']));
 
     return listToReturn;
-  }, [data]);
+  }, [data, initData?.isValentineCampaignActive, offerProducts?.data]);
 
   const initialIndex = useMemo(() => {
     return orderedList.length > 0
@@ -404,11 +368,12 @@ const PricingScreen = ({ navigation, route }: Props) => {
           sku,
           isDisabled: plan.isDisabled,
           price: plan.price,
+          selectedOfferId: plan.selectedOfferId, // If we are rendering offers, we always select the offer
         };
         return newData;
       });
     },
-    [getMetricsFromLabel, index, logPurchaseScreenEvents, selectedPlans]
+    [index, logPurchaseScreenEvents, selectedPlans]
   );
 
   const label = useMemo(() => {
@@ -429,13 +394,14 @@ const PricingScreen = ({ navigation, route }: Props) => {
     }
   }, [userData?.pauseStatus]);
 
-  const onPressPurchase = useCallback(() => {
+  const onPressPurchase = useCallback(async () => {
     const { sku, id } = selectedPlans[index];
-    purchaseTrackerRef.current = true;
+    setHasInitiatedPurchase(true);
     // setIsPlanChanged(true);
     const { validityCount, validityType } = getMetricsFromLabel(
       selectedPlans[index].label
     );
+    const offerId = selectedPlans[index]?.selectedOfferId;
 
     logPurchaseScreenEvents('Buy Button', {
       groupType: selectedPlans[index].sku.groupType,
@@ -445,19 +411,31 @@ const PricingScreen = ({ navigation, route }: Props) => {
       base_pkan_identifier: id,
     });
     startLoading();
+    const isEligible = await checkIfEligibleForIntroOffer(sku.skuId);
+    const iosOfferDetails =
+      Platform.OS === 'ios' && offerSignatures && offerId
+        ? offerSignatures[offerId]
+        : undefined;
     const currentPlan = selectedPlans[index];
+
     if (currentPlan.sku.type === 'SUBSCRIPTION') {
-      initiateSubscription(currentPlan.sku.skuId, currentPlan.id);
+      initiateSubscription(
+        currentPlan.sku.skuId,
+        currentPlan.id,
+        currentPlan?.selectedOfferId ?? undefined,
+        isEligible ? undefined : iosOfferDetails
+      );
     } else {
       initiatePurchase(currentPlan.sku.skuId);
     }
   }, [
-    getMetricsFromLabel,
     index,
+    offerSignatures,
+    selectedPlans,
+    checkIfEligibleForIntroOffer,
     initiatePurchase,
     initiateSubscription,
     logPurchaseScreenEvents,
-    selectedPlans,
     startLoading,
   ]);
 
@@ -479,8 +457,10 @@ const PricingScreen = ({ navigation, route }: Props) => {
       .slice(0, -2)
       .join(' ');
 
-    return showPriceWhilePurchase ? selectedPlans[index]?.label : slicedLabel;
-  }, [index, selectedPlans, showPriceWhilePurchase]);
+    return initData?.showPriceWhilePurchase
+      ? selectedPlans[index]?.label
+      : slicedLabel;
+  }, [index, initData?.showPriceWhilePurchase, selectedPlans]);
 
   return (
     <ScreenFrame
@@ -502,11 +482,12 @@ const PricingScreen = ({ navigation, route }: Props) => {
           renderItem={({ item }) => (
             <PricingItem
               isPremiumNudgeVisible={isPremiumNudgeVisible}
+              selectedIndex={index}
               selectedState={selectedPlans}
-              setButtonLabel={onSelectPlan}
               setHeight={setHeight}
-              sku={item}
+              skus={item}
               onPressNudge={onPressPremiumNudge}
+              onSelectPlan={onSelectPlan}
             />
           )}
           onProgressChange={(_, absoluteProgress: number) => {
@@ -638,7 +619,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
       <PaymentErrorModal
         ref={errorLottieRef}
         errorMessage={errorMessage as string}
-        isModalVisible={errorModalVisivle}
+        isModalVisible={errorModalVisivle ? hasInitiatedPurchase : false}
         label="Retry"
         onShow={() => errorLottieRef.current?.play()}
         onClose={() => {
@@ -656,9 +637,10 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
       {/* success modal */}
       <Modal
+        statusBarTranslucent
         transparent
         animationType="fade"
-        visible={successModalVisivle}
+        visible={successModalVisivle ? hasInitiatedPurchase : false}
         onShow={() => successLottieRef.current?.play()}
       >
         <PaymentSuccessModal

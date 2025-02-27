@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useMemo } from 'react';
 import { View } from 'react-native';
 import { Props, PreferenceTypes } from './types';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import {
   TopNavIconButton,
   BackWithShaftIcon,
@@ -21,8 +21,23 @@ import { SeedRef } from './components/MemePreferences/types';
 import Toast from 'react-native-toast-message';
 import * as Haptics from 'expo-haptics';
 import FastImage from 'react-native-fast-image';
+import Constants from 'expo-constants';
+import { useMemeSeedsQueryV2 } from '@hooks';
+
+const MIN_MEME_VIBE_SELECTIONS: number =
+  Constants.expoConfig?.extra?.userMemeVibeMinCount;
 
 const PreferencesScreen = ({ navigation, route }: Props) => {
+  const { data: rawCategorySeeds = [] } = useMemeSeedsQueryV2({
+    select: (data) => data.data.memeVibeSeeds,
+  });
+  const categorySeeds = useMemo(() => rawCategorySeeds, [rawCategorySeeds]);
+  const selectedTopicsCount = useMemo(() => {
+    return categorySeeds.reduce((count, item) => {
+      return count + item.topics.filter((seed) => seed.isFollowed).length;
+    }, 0);
+  }, [categorySeeds]);
+
   const vibeSeedsSectionRef = useRef<SeedRef>(null);
   const routes = useMemo(
     () => [
@@ -70,13 +85,18 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
   };
 
   const navigateToPersonalSettingsScreen = () => {
-    const selectedSeeds = vibeSeedsSectionRef.current?.getSelectedSeeds().size;
-    if (selectedSeeds && selectedSeeds < 3) {
+    let selectedSeeds: number = selectedTopicsCount;
+    if (vibeSeedsSectionRef.current?.getSelectedTopics()) {
+      selectedSeeds =
+        vibeSeedsSectionRef.current?.getSelectedTopics().length ?? 0;
+    }
+    if (selectedSeeds < MIN_MEME_VIBE_SELECTIONS) {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       Toast.show({
+        visibilityTime: 3000,
         type: 'infoIconToast',
         props: {
-          text: 'Select at least 3 topics to continue',
+          text: `Select at least ${MIN_MEME_VIBE_SELECTIONS} topics to continue`,
         },
         position: 'bottom',
       });
@@ -142,6 +162,7 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
       return (
         <View style={{ padding: 16, gap: 28 }}>
           <FastImage
+            resizeMode="contain"
             source={require('@assets/images/settings-screen/meme-pref-loading.webp')}
             style={{ height: '100%', borderRadius: 16 }}
           />
@@ -169,19 +190,24 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
         <TabBar
           {...props}
           indicatorStyle={styles.indicator}
+          pressColor={colors.divider.dividerBlueDiv}
           renderLabel={renderLabel}
           style={styles.tab}
           onTabPress={(e) => {
             if (e.route.key === PreferenceTypes.MATCH_PREFERENCE) {
-              const selectedSeeds =
-                vibeSeedsSectionRef.current?.getSelectedSeeds().size;
-              if (selectedSeeds && selectedSeeds < 3) {
+              let selectedSeeds: number = selectedTopicsCount;
+              if (vibeSeedsSectionRef.current?.getSelectedTopics()) {
+                selectedSeeds =
+                  vibeSeedsSectionRef.current?.getSelectedTopics().length ?? 0;
+              }
+              if (selectedSeeds < MIN_MEME_VIBE_SELECTIONS) {
                 e.preventDefault();
                 Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
                 Toast.show({
+                  visibilityTime: 3000,
                   type: 'infoIconToast',
                   props: {
-                    text: 'Select at least 3 topics to continue',
+                    text: `Select at least ${MIN_MEME_VIBE_SELECTIONS} topics to continue`,
                   },
                   position: 'bottom',
                 });

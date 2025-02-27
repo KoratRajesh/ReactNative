@@ -77,6 +77,7 @@ export const skuTransformer = (sku: SKURaw[]) => {
     type: item.type,
     skuId: item.sku_id,
     baseplans: baseplanTransformer(item.baseplans),
+    subscriptionGroupIdentifier: item.subscription_group_identifier,
     cardMeta: item.card_meta
       ? {
           iconUrl: item.card_meta?.icon_url,

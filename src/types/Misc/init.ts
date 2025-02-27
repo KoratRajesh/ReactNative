@@ -1,8 +1,22 @@
 import { CamelCasedPropertiesDeep } from 'type-fest';
 import { MsUploadSources } from '../Profile';
-
+import { NormalPurchasableGroupTypes } from '../Product';
 interface Init_Raw {
+  schmoozed_you_config: {
+    total_sy_matches_per_page: number;
+    compliments_slot_size: number;
+  };
+  swiggy_valentines_campaign_details: {
+    is_offer_active: boolean;
+    max_limit_per_day: number;
+    max_limit_per_user: number;
+    min_message_count: number;
+    coupon_code: string;
+    link_url: string;
+  };
   is_rekog_face_liveness_enabled: boolean;
+  is_valentine_campaign_active: boolean;
+  show_positive_reaction_nudge: boolean;
   photo_upload_info: {
     title: string;
     points: string[];
@@ -171,6 +185,12 @@ interface Init_Raw {
   is_underage_flow_active: boolean;
   send_session_time_tracking_event_to_backend: boolean;
   send_session_time_tracking_event_to_mixpanel: boolean;
+  purchase_screen_offers_map: {
+    [key in NormalPurchasableGroupTypes]: {
+      is_offer_active: boolean;
+      offer_validity_date?: Date;
+    };
+  };
   ai_bot_data: {
     purchase_sheet_text_map: {
       cupid: string;
@@ -266,6 +286,10 @@ interface UserAppConfig {
   chatAssistantFTUEShown: boolean;
   communityGuidelinesAccepted: boolean;
   showPromptsTooltip: number;
+  swiggyCampaignShownDate: string;
+  swiggyCouponChatIds: string[];
+  swiggyFirstCouponApiCall: boolean;
+  memeVibeModalShown: boolean;
 }
 
 interface Chat {
@@ -377,7 +401,16 @@ interface InitDataPublicRaw {
   credentials: RemoteCredentialsPublic;
 }
 
-type InitData = CamelCasedPropertiesDeep<Init_Raw>;
+type InitData = CamelCasedPropertiesDeep<
+  Omit<Init_Raw, 'purchase_screen_offers_map'>
+> & {
+  purchaseScreenOffersMap: {
+    [key in NormalPurchasableGroupTypes]: {
+      isOfferActive: boolean;
+      offerValidityDate?: Date;
+    };
+  };
+};
 type InitDataPublic = CamelCasedPropertiesDeep<InitDataPublicRaw>;
 type CloudinaryConfig = CamelCasedPropertiesDeep<CloudinaryConfigRaw>;
 type InitWatchlist = CamelCasedPropertiesDeep<InitWatchlistRaw>;

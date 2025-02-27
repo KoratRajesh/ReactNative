@@ -1,13 +1,10 @@
 import { Pressable, View } from 'react-native';
-
-import FastImage from 'react-native-fast-image';
-
 import { Show, StyledText } from '@components';
 
-import styles from './styles';
-
+import FastImage from 'react-native-fast-image';
 import { Props } from './types';
 import { colors } from '@foundation';
+import styles from './styles';
 
 const BasicDetails = ({
   age,
@@ -48,14 +45,13 @@ const BasicDetails = ({
             </Pressable>
           </Show>
         </View>
-        <Show when={!!pronouns && pronouns.length > 0}>
-          <View style={styles.pronounWrapper}>
-            {renderedPronouns}
-            <Show when={distance ? distance <= 10 && distance >= 0 : false}>
-              <PronounChip pronoun={`< ${distance} km away`} />
-            </Show>
-          </View>
-        </Show>
+
+        <View style={styles.pronounWrapper}>
+          {renderedPronouns}
+          <Show when={distance ? distance <= 10 && distance >= 0 : false}>
+            <PronounChip pronoun={`< ${distance} km away`} />
+          </Show>
+        </View>
       </View>
 
       {children}

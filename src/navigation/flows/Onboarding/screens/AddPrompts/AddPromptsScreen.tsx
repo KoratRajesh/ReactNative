@@ -109,7 +109,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
         prompt: prompt ?? localPrompt.prompt,
         response: answer,
       };
-      mutateAsync({ bioPromptResponses: newPrompts });
+      mutateAsync({ bioPromptResponses: newPrompts, isOnboarding: true });
     },
     [bioPromptResponses, route.params, localPrompt, mutateAsync]
   );

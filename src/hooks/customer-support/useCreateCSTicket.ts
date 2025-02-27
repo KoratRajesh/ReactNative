@@ -6,7 +6,7 @@ import {
 } from '@utils';
 import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 
-import { createCSTicket, uploadImageToCloudinary, uploadImageToS3 } from '@api';
+import { createCSTicket, uploadImageToS3 } from '@api';
 import { useAuth } from '../auth';
 import { queryClient } from '@providers';
 import { useFetchInitData } from '../misc';
@@ -61,18 +61,11 @@ const useCreateCSTicket = ({
       if (message.type === 'media' && message.content[0].type === 'image') {
         const localPath = message.content[0].url;
 
-        const data = awsUploadEnabled
-          ? await uploadImageToS3({
-              type: 'CHAT_IMAGE',
+        const data = await uploadImageToS3({
+          type: 'CHAT_IMAGE',
 
-              filePath: localPath,
-            })
-          : await uploadImageToCloudinary({
-              type: 'CHAT_IMAGE',
-              base64: '',
-              filePath: localPath,
-            });
-
+          filePath: localPath,
+        });
         await createCSTicket({
           authToken,
           tagId: payload.tagId,
@@ -91,7 +84,6 @@ const useCreateCSTicket = ({
                   : {
                       ...message.content[0],
                       url: data?.url ?? '',
-                      cloudinaryPublicId: data?.cloudinaryPublicId,
                     },
               ],
             },

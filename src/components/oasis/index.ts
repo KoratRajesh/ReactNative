@@ -22,6 +22,7 @@ export { default as AuthImage } from './AuthImage';
 export { default as HighlightedText } from './HighlightedText';
 export { default as GradientText } from './GradientText';
 export { default as GradientBorderView } from './GradientBorderView';
+export { default as AnimatedText } from './AnimatedText';
 
 // Named exports
 export * from './BlurView';

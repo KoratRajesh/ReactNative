@@ -107,17 +107,17 @@ const useUserDetailsMutation = ({
         }
       );
 
-      if (
-        userData.memeCategoryItems ||
-        userData.memeInterestItems ||
-        userData.memeLanguageItems ||
-        userData.memeSeedItems
-      ) {
-        queryClient.invalidateQueries({
-          queryKey: QueryKeyGenerator.SelfUserMemeSeeds(),
-          exact: true,
-        });
-      }
+      // if (
+      //   userData.memeCategoryItems ||
+      //   userData.memeInterestItems ||
+      //   userData.memeLanguageItems ||
+      //   userData.memeSeedItems
+      // ) {
+      //   queryClient.invalidateQueries({
+      //     queryKey: QueryKeyGenerator.SelfUserMemeSeedsV2(),
+      //     exact: true,
+      //   });
+      // }
 
       if (onMutate) {
         onMutate(userData);
@@ -147,7 +147,6 @@ const useUserDetailsMutation = ({
 
       // Invalidate to trigger re-fetch of user details query.
       // if (context?.isOnboardingComplete) {
-      //   console.log('refetching profile');
       //   queryClient.invalidateQueries({
       //     queryKey: QueryKeyGenerator.SelfUser(),
       //   });

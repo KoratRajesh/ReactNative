@@ -1,24 +1,26 @@
-import { useReducer, useRef, useState } from 'react';
+import { ReactElement, useMemo, useReducer, useRef, useState } from 'react';
 import { Pressable, View, StyleSheet } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
-
+import AnimatedLottieView from 'lottie-react-native';
 import {
   AnimatedModal,
   BottomSheet,
   BottomSheetRef,
   Show,
   StyledText,
+  Tooltip,
 } from '@components';
 import { colors, dimensions } from '@foundation';
 
 import styles from './styles';
 
-import type { Props } from './types';
+import type { MatchRecToolTipProps, Props } from './types';
 import { ComplimentSection } from '../PendingMatchCard/components';
 import { Blurhash } from 'react-native-blurhash';
 import { InfoBottomSheet } from '@navigation/flows/PostOnboarding/screens/InviteYourCrush/screens/CrushList/components';
-import { useAppAssets } from '@hooks';
+import { useAppAssets, useFetchInitData } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const gradientColors = [
   'rgba(0, 0, 0, 0)',
@@ -28,16 +30,18 @@ const gradientColors = [
 
 const ProfilePicTile = ({
   children,
+  crushDetails,
+  crushFlow,
+  isSuperLiked,
+  matchType,
   mediaDetails,
+  name,
+  onPressPhoto,
   openUgcSheet,
   showUGCBadge,
-  isSuperLiked,
   variant,
-  onPressPhoto,
-  name,
-  matchType,
-  crushFlow,
-  crushDetails,
+  compliment,
+  onPressMatchRec,
 }: Props) => {
   const [isImageLoaded, markImageAsLoaded] = useReducer(() => true, false);
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -50,6 +54,10 @@ const ProfilePicTile = ({
     borderBottomLeftRadius: dimensions[5],
     borderBottomRightRadius: dimensions[5],
   };
+
+  const { data: showPositiveReactionNudge } = useFetchInitData({
+    select: (data) => data.showPositiveReactionNudge,
+  });
 
   const onPress = () => {
     if (onPressPhoto) {
@@ -65,9 +73,31 @@ const ProfilePicTile = ({
 
   const showComplimentSection = variant == 'green' && matchType === 'pending';
 
+  const showMatchRecNudge = useMemo(() => {
+    if (compliment) return false;
+    const isU1MatchRec = matchType === 'schmooze';
+
+    return Boolean(isU1MatchRec && showPositiveReactionNudge);
+  }, [compliment, matchType, showPositiveReactionNudge]);
+
+  const pressMatchRec = () => {
+    if (onPressMatchRec) {
+      onPressMatchRec();
+    }
+    AnalyticsManager.logEvent({
+      eventName: 'Match rec nudge click',
+      eventType: EventEnum.MatchRecCard,
+    });
+  };
+
   return (
     <View>
-      <View style={[styles.wrapper, { marginBottom: isSuperLiked ? 20 : 0 }]}>
+      <View
+        style={[
+          styles.wrapper,
+          { marginBottom: isSuperLiked || showMatchRecNudge ? 36 : 0 },
+        ]}
+      >
         <Show when={showUGCBadge}>
           <Pressable style={styles.ugcBadge} onPress={openUgcSheet}>
             <FastImage
@@ -107,10 +137,7 @@ const ProfilePicTile = ({
               crushFlow ? crushDetails?.inviteUserType === 'INVITER' : false
             }
           >
-            <Pressable
-              style={styles.crushTooltipWrapper}
-              onPress={() => crushSheetRef.current?.present()}
-            >
+            <Pressable onPress={() => crushSheetRef.current?.present()}>
               <FastImage
                 resizeMode="contain"
                 source={require('@images/match-recommendation-screen/crushTooltip.webp')}
@@ -134,6 +161,21 @@ const ProfilePicTile = ({
           {children}
         </LinearGradient>
       </View>
+      <Show when={showMatchRecNudge}>
+        <Pressable
+          style={styles.matchRecToolTipWrapper}
+          onPress={pressMatchRec}
+        >
+          <MatchRecToolTip
+            isSuperLiked={isSuperLiked}
+            text={
+              isSuperLiked
+                ? `${name} supervibed you!`
+                : `${name} Schmoozed you!`
+            }
+          />
+        </Pressable>
+      </Show>
       <Show when={showComplimentSection}>
         <ComplimentSection
           borderRadius={dimensions[5]}
@@ -203,3 +245,30 @@ const ProfilePicTile = ({
 };
 
 export default ProfilePicTile;
+
+const MatchRecToolTip = ({ isSuperLiked, text }: MatchRecToolTipProps) => {
+  const renderedIcon: ReactElement = useMemo(() => {
+    if (isSuperLiked) {
+      return <FastImage source={require('@images/common/YellowStar.webp')} />;
+    } else {
+      return (
+        <AnimatedLottieView
+          autoPlay
+          loop
+          source={require('@assets/lottie/match-recommendation/sy-nudge.json')}
+          speed={0.65}
+          style={styles.matchRecToolTip}
+        />
+      );
+    }
+  }, [isSuperLiked]);
+  return (
+    <Tooltip
+      colorScheme={isSuperLiked ? 'supervibeGreen' : 'syGreen'}
+      headingIcon={renderedIcon}
+      label={text}
+      tipPosition="up"
+      tipSize={6}
+    />
+  );
+};

@@ -72,6 +72,8 @@ const dimensions = {
   80: 320,
   84: 336,
   88: 352,
+  89: 356,
+  90: 360,
 };
 
 export default dimensions;

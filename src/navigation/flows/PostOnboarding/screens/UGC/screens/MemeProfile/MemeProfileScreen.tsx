@@ -1,8 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Modal, View } from 'react-native';
-import Animated from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
+
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BottomSheet,
   BottomSheetProvider,
@@ -13,18 +11,6 @@ import {
   ScreenFrame,
   Show,
 } from '@components';
-import { colors, dimensions } from '@foundation';
-import {
-  useDeleteMemeMutation,
-  useFetchUgcProfile,
-  useTogglePublishSectionMutation,
-  useUploadMemesFromGallery,
-} from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { EngagementCard } from '@navigation/flows/PostOnboarding/components';
-import { NewUgcMeme } from '@types';
-import { CreateHandleBottomSheet } from '../../../UserProfile/screens/UserProfileOverview/components';
-import { CreatorInfo } from '../../components';
 import {
   DuplicateMemeSheet,
   Header,
@@ -32,12 +18,28 @@ import {
   NewMemeItem,
   UgcGrid,
 } from './components';
-import { styles } from './styles';
 import type { ITab, ModalProperties, Props } from './types';
+import { Modal, View } from 'react-native';
+import { colors, dimensions } from '@foundation';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useDeleteMemeMutation,
+  useFetchUgcProfile,
+  useTogglePublishSectionMutation,
+  useUploadMemesFromGallery,
+} from '@hooks';
+
+import Animated from 'react-native-reanimated';
+import { CreateHandleBottomSheet } from '../../../UserProfile/screens/UserProfileOverview/components';
+import { CreatorInfo } from '../../components';
+import { EngagementCard } from '@navigation/flows/PostOnboarding/components';
 import MemePrivacySheet from '../MemeTagging/components/MemePrivacySheet';
-import Toast from 'react-native-toast-message';
 import { ModerationModal } from '../UgcMemePreview/components';
+import { NewUgcMeme } from '@types';
+import Toast from 'react-native-toast-message';
 import { arraysContainSameItems } from '@utils';
+import { styles } from './styles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useToggleUgcSections } from '../../utils';
 
 export const UGC_TABS: ITab[] = ['My profile', 'Memeverse'];
@@ -296,7 +298,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   useEffect(() => {
     let timeout: NodeJS.Timeout;
     if (route.params.initialTab) {
-      setTimeout(() => {
+      timeout = setTimeout(() => {
         setTabIndex(route.params.initialTab as number);
       }, 1200);
     }

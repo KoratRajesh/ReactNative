@@ -1,55 +1,66 @@
-import { useCallback, useContext, useMemo } from 'react';
-import { Modal, Pressable, SectionList, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
-import { FlashIcon, HeartIcon, Show, StyledText } from '@components';
-import { colors, dimensions } from '@foundation';
-import {
-  SchmoozedYouCacheData,
-  useSchmoozedYouCache,
-  useSchmoozedYouMatchesV2,
-  useUserDetailsQuery,
-} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-
-import type { Props } from './types';
-
 import {
+  BottomSheet,
+  BottomSheetRef,
+  FlashIcon,
+  HeartIcon,
+  Show,
+  StyledText,
+} from '@components';
+import {
+  FilterList,
+  FirstMatchTip,
   Header,
-  IncognitoInfoCard,
   MatchItem,
   MatchLoadingFallback,
-  MoreMatchesCard,
+  MoreMatchesSheet,
   NoSchmoozedYouMatchesLayer,
   PauseModeContent,
-  RefreshNudge,
-  VerificationFilter,
-  FirstMatchTip,
 } from './components';
-
-import { MatchProfile } from '@api/v3/matches/types';
-import { IncognitoOffModal } from '@navigation/flows/PostOnboarding/components';
 import {
   IncognitoModalProvider,
   IncognitoModalSetterContext,
   IncognitoModalValueContext,
 } from './providers';
-import styles from './sstyles';
-
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import {
+  Modal,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  Pressable,
+  SectionList,
+  View,
+} from 'react-native';
+import {
+  SchmoozedYouCacheData,
+  SchmoozedYouMatchesV2QueryData,
+  useFetchSyBucketData,
+  useSchmoozedYouCache,
+  useSchmoozedYouMatchesV2,
+} from '@hooks';
+import { colors, dimensions } from '@foundation';
 import { useCalculateSyGrid, useSchmoozedYouTabVisit } from './hooks';
-import { useQueryClient } from '@providers';
-import { QueryKeyGenerator } from '@utils';
-import { PreferenceTypes } from '../../../Preferences/types';
+import { useCallback, useContext, useMemo, useRef, useState } from 'react';
 
-const MATCHES_PER_PAGE = 12;
+import { IncognitoOffModal } from '@navigation/flows/PostOnboarding/components';
+import { MatchProfile } from '@api/v3/matches/types';
+import { PreferenceTypes } from '../../../Preferences/types';
+import type { Props } from './types';
+import { QueryKeyGenerator } from '@utils';
+import styles from './sstyles';
+import { useQueryClient } from '@providers';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 const NUM_COLS = 2;
 const SchmoozedYouScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
-
+  const moreMatchesSheetRef = useRef<BottomSheetRef>(null);
+  const setOneTimeRef = useRef(false);
+  const [selectedChip, setSelectedChip] = useState<string>('');
   const queryClient = useQueryClient();
-
-  const { isRefetching } = useSchmoozedYouMatchesV2();
+  const { toggleFilter } = useFetchSyBucketData();
+  const { isRefetching, data } = useSchmoozedYouMatchesV2();
   const { data: syCacheData } = useSchmoozedYouCache({
     select: (data) => ({
       recentMatches: data.recentMatches,
@@ -58,55 +69,77 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     }),
   });
 
+  const isGoingToReactToMatchRef = useRef(false);
+
+  // useEffect(() => {
+  //   if (
+  //     !isGoingToReactToMatchRef.current &&
+  //     primitiveStorage.getString(MetaInfoStorageKeys.SYFilter) !== 'All'
+  //   ) {
+  //     primitiveStorage.set(MetaInfoStorageKeys.SYFilter, 'all');
+  //     primitiveStorage.set(MetaInfoStorageKeys.SYRefetchCondition, 'refetch');
+  //     setSelectedChip('All');
+  //     queryClient.invalidateQueries({
+  //       queryKey: QueryKeyGenerator.SchmoozedYouBucketedMatches(),
+  //       exact: true,
+  //     });
+  //   }
+  // }, [navigation, queryClient]);
+
   const {
     sections: syGrid,
-    totalMatchesCount,
-    showVerificationFilter,
+
     calculateNextNMatches,
   } = useCalculateSyGrid();
 
-  const { data: incognitoStatus } = useUserDetailsQuery({
-    select: (data) => data.incognitoStatus,
-  });
   const incognitoModalState = useContext(IncognitoModalValueContext);
   const setIncognitoModalState = useContext(IncognitoModalSetterContext);
 
   const hasMatches = useMemo(() => {
     if (!syGrid) return false;
-    return syGrid.some((section) => section.data.length > 0);
-  }, [syGrid]);
+
+    const hasMatchesInGrid = syGrid?.some((section) => section.data.length > 0);
+    const hasMatches =
+      (data?.filterConfig?.filters?.find((filter) => filter.key === 'all')
+        ?.count ?? 0) > 0;
+    if (!hasMatchesInGrid && hasMatches) {
+      setSelectedChip('all');
+      toggleFilter('all');
+    }
+    return hasMatches;
+  }, [data?.filterConfig?.filters, syGrid, toggleFilter]);
 
   const recentMatches = useMemo(() => {
     if (!syCacheData?.recentMatches) return [];
     return syCacheData.recentMatches;
   }, [syCacheData?.recentMatches]);
 
-  const showRefreshNudge = useMemo(() => {
-    const profileVisitSet = syCacheData?.profileVisitSet;
-    return Boolean(
-      profileVisitSet &&
-        totalMatchesCount >= 12 &&
-        profileVisitSet.size >= 3 &&
-        !syCacheData?.hasUserDismissedReactionNudge
-    );
-  }, [
-    syCacheData?.hasUserDismissedReactionNudge,
-    syCacheData?.profileVisitSet,
-    totalMatchesCount,
-  ]);
+  // const showRefreshNudge = useMemo(() => {
+  //   const profileVisitSet = syCacheData?.profileVisitSet;
+  //   return Boolean(
+  //     profileVisitSet &&
+  //       totalMatchesCount >= 12 &&
+  //       profileVisitSet.size >= 3 &&
+  //       !syCacheData?.hasUserDismissedReactionNudge
+  //   );
+  // }, [
+  //   syCacheData?.hasUserDismissedReactionNudge,
+  //   syCacheData?.profileVisitSet,
+  //   totalMatchesCount,
+  // ]);
 
-  const dismissRefreshNudge = useCallback(() => {
-    queryClient.setQueryData<SchmoozedYouCacheData>(
-      QueryKeyGenerator.SchmoozedYouCache(),
-      (prev) => {
-        if (!prev) return prev;
-        return {
-          ...prev,
-          hasUserDismissedReactionNudge: true,
-        };
-      }
-    );
-  }, [queryClient]);
+  // const dismissRefreshNudge = useCallback(() => {
+  //   queryClient.setQueryData<SchmoozedYouCacheData>(
+  //     QueryKeyGenerator.SchmoozedYouCache(),
+  //     (prev) => {
+  //       if (!prev) return prev;
+  //       return {
+  //         ...prev,
+  //         hasUserDismissedReactionNudge: true,
+  //       };
+  //     }
+  //   );
+  // }, [queryClient]);
 
   const goToProfileScreen = useCallback(() => {
     AnalyticsManager.logEvent({
@@ -140,6 +173,11 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     [recentMatches]
   );
 
+  const hasSomeLockedMatches = useMemo(() => {
+    if (!syGrid) return false;
+    return syGrid.some((section) => section.title === 'locked-matches');
+  }, [syGrid]);
+
   const navigateToMatchScreen = useCallback(
     (index: number, item?: MatchProfile) => {
       if (!item || index < 0) return;
@@ -162,6 +200,15 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           ? 'Supervibed'
           : 'Liked';
       const isRecentMatch = checkIfIsRecentMatch(item);
+      const queryData =
+        queryClient.getQueryData<SchmoozedYouMatchesV2QueryData>(
+          QueryKeyGenerator.SchmoozedYouBucketedMatches()
+        );
+      const mixpanelKey = queryData?.filterConfig.filters.find(
+        (filter) =>
+          filter.key ===
+          primitiveStorage.getString(MetaInfoStorageKeys.SYFilter)
+      )?.mixpanelKey;
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchesTab,
         eventName: 'Match card',
@@ -185,8 +232,10 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           photo_count: item.otherUserProfile.userMedia.length,
           profile_completition:
             item.otherUserProfile.profileCompletionPercentage,
+          filter: mixpanelKey,
         },
       });
+      isGoingToReactToMatchRef.current = true;
       navigation.navigate('ReactToMatch', {
         item,
         indexOfMatch: index,
@@ -202,12 +251,6 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     );
   }, [syGrid]);
 
-  const renderFooter = () => {
-    if (totalMatchesCount > MATCHES_PER_PAGE) {
-      return <MoreMatchesCard />;
-    } else return null;
-  };
-
   const renderSection = useCallback(
     ({ section, index }) => {
       if (index % NUM_COLS !== 0) return null;
@@ -218,15 +261,37 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       for (let i = index; i < NUM_COLS + index; i++) {
         if (i >= section.data.length) break;
         const flattenedIndex = sectionStartIndex + i;
+        const isLocked = section.title === 'locked-matches';
 
         items.push(
           <Pressable
-            onPress={() =>
-              navigateToMatchScreen(flattenedIndex, section.data[i])
-            }
+            onPress={() => {
+              if (isLocked) {
+                const queryData =
+                  queryClient.getQueryData<SchmoozedYouMatchesV2QueryData>(
+                    QueryKeyGenerator.SchmoozedYouBucketedMatches()
+                  );
+                const mixpanelKey = queryData?.filterConfig.filters.find(
+                  (filter) =>
+                    filter.key ===
+                    primitiveStorage.getString(MetaInfoStorageKeys.SYFilter)
+                )?.mixpanelKey;
+                AnalyticsManager.logEvent({
+                  eventType: EventEnum.MatchesTab,
+                  eventName: 'Pressed on locked match',
+                  properties: {
+                    filter: mixpanelKey,
+                  },
+                });
+                moreMatchesSheetRef.current?.present();
+                return;
+              }
+              navigateToMatchScreen(flattenedIndex, section.data[i]);
+            }}
           >
             <MatchItem
               flattenedIndex={flattenedIndex}
+              isLocked={isLocked}
               isRecentMatch={checkIfIsRecentMatch(section.data[i])}
               item={section.data[i]}
               rowIndex={Math.floor(flattenedIndex / NUM_COLS)}
@@ -237,29 +302,31 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
 
       return <View style={styles.sectionContainer}>{items}</View>;
     },
-    [checkIfIsRecentMatch, navigateToMatchScreen]
+    [checkIfIsRecentMatch, navigateToMatchScreen, queryClient]
   );
 
   const renderSectionHeader = useCallback(
     ({ section: { title } }) => (
-      <View style={styles.sectionHeader}>
-        <Show
-          when={title === 'Complimented you'}
-          fallback={
-            <HeartIcon
-              isFilled
-              color={colors.primary.blueShadesBlue_4}
-              gradientColors={['#BEECFE', '#F5FDFF']}
-              size={16}
-              strokeWidth={1.6}
-            />
-          }
-        >
-          <FlashIcon />
-        </Show>
+      <Show when={title !== 'locked-matches'}>
+        <View style={styles.sectionHeader}>
+          <Show
+            when={title === 'Complimented you'}
+            fallback={
+              <HeartIcon
+                isFilled
+                color={colors.primary.blueShadesBlue_4}
+                gradientColors={['#BEECFE', '#F5FDFF']}
+                size={16}
+                strokeWidth={1.6}
+              />
+            }
+          >
+            <FlashIcon />
+          </Show>
 
-        <StyledText variant="h4">{title}</StyledText>
-      </View>
+          <StyledText variant="h4">{title}</StyledText>
+        </View>
+      </Show>
     ),
     []
   );
@@ -271,6 +338,38 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       });
     },
   });
+  // const listHeaderComponent = (
+  //   <Show
+  //     when={!!incognitoStatus}
+  //     fallback={
+  //       <Show when={showVerificationFilter}>
+  //         <View
+  //           style={[
+  //             styles.filterWrapper,
+  //             {
+  //               marginTop: showRefreshNudge ? 12 : 8,
+  //             },
+  //           ]}
+  //         >
+  //           <VerificationFilter />
+  //         </View>
+  //       </Show>
+  //     }
+  //   >
+  //     <IncognitoInfoCard />
+  //   </Show>
+  // );
+
+  const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const { layoutMeasurement, contentOffset, contentSize } = event.nativeEvent;
+
+    const isAtBottom =
+      layoutMeasurement.height + contentOffset.y >= contentSize.height - 20; // Buffer of 20px
+    if (isAtBottom && hasSomeLockedMatches) {
+      moreMatchesSheetRef.current?.present();
+    }
+  };
+
   return (
     <>
       <View style={[styles.wrapper, wrapperStyle]}>
@@ -279,51 +378,48 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           goToSettingsScreen={goToSettingsScreen}
         />
         <Show fallback={<NoSchmoozedYouMatchesLayer />} when={hasMatches}>
-          <Show fallback={<MatchLoadingFallback />} when={!isRefetching}>
-            <>
-              <Show when={showRefreshNudge}>
-                <RefreshNudge onClose={dismissRefreshNudge} />
-              </Show>
-              <SectionList
-                ListFooterComponent={renderFooter}
-                keyExtractor={(item) => item.otherUserProfile.userId.toString()}
-                renderItem={renderSection}
-                renderSectionHeader={renderSectionHeader}
-                sections={syGrid}
-                showsVerticalScrollIndicator={false}
-                stickySectionHeadersEnabled={false}
-                ListHeaderComponent={
-                  <Show
-                    when={!!incognitoStatus}
-                    fallback={
-                      <Show when={showVerificationFilter}>
-                        <View
-                          style={[
-                            styles.filterWrapper,
-                            {
-                              marginTop: showRefreshNudge ? 12 : 8,
-                            },
-                          ]}
-                        >
-                          <VerificationFilter />
-                        </View>
-                      </Show>
-                    }
-                  >
-                    <IncognitoInfoCard />
-                  </Show>
-                }
-              />
-              <View style={styles.firstMatchTipWrapper}>
-                <FirstMatchTip />
-              </View>
-            </>
-          </Show>
+          <>
+            <FilterList
+              selectedChip={selectedChip}
+              setOneTimeRef={setOneTimeRef}
+              setSelectedChip={setSelectedChip}
+            />
+            <Show fallback={<MatchLoadingFallback />} when={!isRefetching}>
+              <>
+                {/* <Show when={showRefreshNudge}>
+                  <RefreshNudge onClose={dismissRefreshNudge} />
+                </Show> */}
+
+                <SectionList
+                  // ListHeaderComponent={listHeaderComponentChipList}
+                  renderItem={renderSection}
+                  renderSectionHeader={renderSectionHeader}
+                  scrollEventThrottle={16}
+                  sections={syGrid}
+                  showsVerticalScrollIndicator={false}
+                  stickySectionHeadersEnabled={false}
+                  keyExtractor={(item) =>
+                    item.otherUserProfile.userId.toString()
+                  }
+                  style={{
+                    marginTop: 12,
+                  }}
+                  onScroll={handleScroll}
+                />
+                <View style={styles.firstMatchTipWrapper}>
+                  <FirstMatchTip />
+                </View>
+              </>
+            </Show>
+          </>
         </Show>
         <Show when={!hasCrushMatches}>
           <PauseModeContent />
         </Show>
       </View>
+      <BottomSheet ref={moreMatchesSheetRef}>
+        <MoreMatchesSheet />
+      </BottomSheet>
       <Modal transparent animationType="fade" visible={incognitoModalState}>
         <IncognitoOffModal
           onClose={() => {

@@ -12,3 +12,9 @@ export type Props = CompositeScreenProps<
 export type NavigationProp = Props['navigation'];
 
 export type OnClickPlan = (plan: Baseplan, label: string) => void;
+
+export type ErrorData = {
+  message: string;
+  code: string;
+  isModalVisible: boolean;
+};

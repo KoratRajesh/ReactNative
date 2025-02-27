@@ -13,6 +13,7 @@ export interface Props {
   scrollPercent?: SharedValue<number>;
   showUGCBadge: boolean;
   compliment: Compliment | null;
+  onPressMatchRec?: () => void;
   isSuperLiked: boolean;
   name: string;
   viewProfile?: boolean;
@@ -21,4 +22,9 @@ export interface Props {
   onPressPhoto?: () => void;
   crushFlow?: boolean;
   crushDetails?: InviteYourCrushDetails | null;
+}
+
+export interface MatchRecToolTipProps {
+  isSuperLiked: boolean;
+  text: string;
 }

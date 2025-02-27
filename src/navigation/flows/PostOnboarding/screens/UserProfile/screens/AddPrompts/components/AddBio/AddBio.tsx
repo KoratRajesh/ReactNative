@@ -8,7 +8,7 @@ import {
 import { Keyboard, Pressable, TextInput, View } from 'react-native';
 import { colors } from '@foundation';
 import styles from './styles';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Constants from 'expo-constants';
 import WritingBioTipsSheet from '../WritingBioTipsSheet';
 import TextArea from '../TextArea';
@@ -17,21 +17,53 @@ import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import Tip from '@components/oasis/Tooltip/Tip';
 import SavePromtFooter from '../SavePromtFooter';
+import AiFeedbackContainer, {
+  AiFeedbackContainerRef,
+} from '../AiFeedbackContainer';
+import { useAIPromptFeedback } from '@hooks';
+import { debounce } from '@utils';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const ANSWER_MAX_LENGTH: number =
   Constants.expoConfig?.extra?.userPromptAnswerMaxLength;
+
+const placeholder = `Tell others what makes you you — your personal life, passions, quirks, hidden talents, life at work or college, or just dreams!`;
 
 const AddBio = ({
   onSubmit,
   isLoading,
   initialAnswer,
   onTipsClick,
+  showFeedbackButton = false,
 }: AnswerFormProps) => {
+  const selectedPrompt = 'Bio';
   const bioTipsSheetRef = useRef<BottomSheetRef>(null);
   const [bioText, setBioText] = useState(initialAnswer);
   const isBelowTen = bioText.trim().length < 10;
   const textInputRef = useRef<TextInput>(null);
   const [tipsShown, setTipsShown] = useState(true);
+  const [aiFeedback, setAiFeedback] = useState('');
+  const isTypingFirstTime = useRef(!showFeedbackButton);
+  const aiFeedbackContainerRef = useRef<AiFeedbackContainerRef>(null);
+
+  const [uiState, setUiState] = useState({
+    isButtonVisible: showFeedbackButton,
+    isAiPromptVisible: false,
+    isWaitingForUserInput: false,
+  });
+
+  const { mutate: getUserPromptFeedback, isLoading: isFeedbackLoading } =
+    useAIPromptFeedback({
+      onSuccess: (data) => {
+        setAiFeedback(data.feedback);
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.EditProfilePrompt,
+          eventName: 'AI feedback generated',
+          properties: { prompt: selectedPrompt, response: bioText, aiFeedback },
+        });
+        setUiState((prev) => ({ ...prev, isAiPromptVisible: true }));
+      },
+    });
 
   const saveBio = () => {
     Keyboard.dismiss();
@@ -48,6 +80,45 @@ const AddBio = ({
       bioTipsSheetRef.current?.present();
     }, 100);
   };
+
+  const answerSetter = (text: string) => {
+    setBioText(text);
+    if (isTypingFirstTime.current && text.trim().length > 2) {
+      setUiState((prev) => ({ ...prev, isButtonVisible: true }));
+      isTypingFirstTime.current = false;
+    } else if (text.trim().length >= 3) {
+      aiFeedbackContainerRef.current?.triggerButtonAnimation();
+      setUiState((prev) => ({ ...prev, isWaitingForUserInput: false }));
+    } else if (text.trim().length < 3) {
+      aiFeedbackContainerRef.current?.triggerTopAnimation();
+    }
+  };
+
+  const debouncedAnswerSetter = debounce('bio-answer', answerSetter, 800);
+
+  const handleTextChange = (text: string) => {
+    if (!isTypingFirstTime.current) {
+      setUiState((prev) => ({
+        ...prev,
+        isWaitingForUserInput: true,
+        isAiPromptVisible: false,
+      }));
+    }
+    debouncedAnswerSetter(text);
+  };
+
+  const getFeedback = useCallback(() => {
+    if (!bioText || !selectedPrompt) return;
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfilePrompt,
+      eventName: 'Get ai feedback',
+      properties: { prompt: selectedPrompt, response: bioText },
+    });
+    getUserPromptFeedback({
+      prompt: selectedPrompt,
+      response: bioText,
+    });
+  }, [bioText, getUserPromptFeedback, selectedPrompt]);
 
   const remainingCharacters = ANSWER_MAX_LENGTH - bioText.length;
   const isRemainingCharNotMoreThan50 = remainingCharacters <= 50;
@@ -84,25 +155,31 @@ const AddBio = ({
           </Pressable>
         </View>
         <View style={styles.textAreaWrap}>
-          <TextArea
-            autoFocus
-            multiline
-            blurOnSubmit={false}
-            defaultValue={initialAnswer}
-            maxLength={ANSWER_MAX_LENGTH}
-            numberOfLines={6}
-            placeholder={`Tell others what makes you you — your personal life, passions, quirks, hidden talents, life at work or college, or just dreams!`}
-            placeholderTextColor={colors.typography.blueDisabled}
-            onChangeText={setBioText}
-          />
-          <StyledText style={styles.suggestionTextWrap}>
-            <StyledText style={styles.bullet} variant="c1">
-              ✦
-            </StyledText>{' '}
-            <StyledText style={styles.suggestionText} variant="c1-i">
-              Profiles with a good Bio are 60% more likely to get matches.
-            </StyledText>
-          </StyledText>
+          <View style={styles.textAreaContainer}>
+            <TextArea
+              autoFocus
+              multiline
+              blurOnSubmit={false}
+              defaultValue={initialAnswer}
+              maxLength={ANSWER_MAX_LENGTH}
+              numberOfLines={6}
+              placeholder={placeholder}
+              placeholderTextColor={colors.typography.blueDisabled}
+              onChangeText={handleTextChange}
+            />
+          </View>
+          <View>
+            <AiFeedbackContainer
+              ref={aiFeedbackContainerRef}
+              aiFeedback={aiFeedback}
+              getFeedback={getFeedback}
+              isFeedbackLoading={isFeedbackLoading}
+              prompt={selectedPrompt}
+              response={bioText}
+              showFeedbackButton={showFeedbackButton}
+              uiState={uiState}
+            />
+          </View>
         </View>
         <SavePromtFooter
           isDisabled={isBelowTen}

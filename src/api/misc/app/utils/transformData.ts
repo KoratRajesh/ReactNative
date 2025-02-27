@@ -3,11 +3,34 @@ import { InitData, InitDataPublic, InitDataPublicRaw, Init_Raw } from '@types';
 const transformInitData = (rawData: Init_Raw) => {
   const { delete_profile, ugc_terms_and_conditions } = rawData;
   const transformedData: InitData = {
+    schmoozedYouConfig: {
+      complimentsSlotSize:
+        rawData.schmoozed_you_config.compliments_slot_size ?? 4,
+      totalSyMatchesPerPage:
+        rawData.schmoozed_you_config.total_sy_matches_per_page ?? 12,
+    },
+    swiggyValentinesCampaignDetails: {
+      isOfferActive:
+        rawData.swiggy_valentines_campaign_details.is_offer_active ?? false,
+      maxLimitPerDay:
+        rawData.swiggy_valentines_campaign_details.max_limit_per_day ?? 0,
+      maxLimitPerUser:
+        rawData.swiggy_valentines_campaign_details.max_limit_per_user ?? 0,
+      minMessageCount:
+        rawData.swiggy_valentines_campaign_details.min_message_count ?? 0,
+      couponCode: rawData.swiggy_valentines_campaign_details.coupon_code,
+      linkUrl: rawData.swiggy_valentines_campaign_details.link_url,
+    },
     onboardingProfilePhotoGuide: {
       male: rawData.onboarding_profile_photo_guide.Male,
       female: rawData.onboarding_profile_photo_guide.Female,
       nonBinary: rawData.onboarding_profile_photo_guide['Non-Binary'],
     },
+    purchaseScreenOffersMap: transformPurchaseScreenOffersMap(
+      rawData.purchase_screen_offers_map
+    ),
+    showPositiveReactionNudge: rawData.show_positive_reaction_nudge ?? false,
+    isValentineCampaignActive: rawData.is_valentine_campaign_active ?? false,
     showUpdateDatingIntentionsBottomSheet:
       rawData.show_update_dating_intentions_bottom_sheet,
     datingIntentionChoicesWithDescription:
@@ -239,6 +262,12 @@ const transformInitData = (rawData: Init_Raw) => {
     isLaunched: rawData.is_launched,
     isEarlyUserFlowEnabled: rawData.is_early_user_flow_enabled,
     userAppConfig: {
+      memeVibeModalShown: rawData.user_app_config.memeVibeModalShown ?? false,
+      swiggyCampaignShownDate:
+        rawData.user_app_config.swiggyCampaignShownDate ?? '',
+      swiggyCouponChatIds: rawData.user_app_config.swiggyCouponChatIds ?? [],
+      swiggyFirstCouponApiCall:
+        rawData.user_app_config.swiggyFirstCouponApiCall ?? false,
       hasRearrangedPhotos: rawData.user_app_config.hasRearrangedPhotos ?? false,
       communityMessageSent: rawData.user_app_config.communityMessageSent,
       chatAssistantFTUEShown:
@@ -342,6 +371,21 @@ const transformInitData = (rawData: Init_Raw) => {
     isNotificationCentreEnabled:
       rawData.is_notification_centre_enabled ?? false,
   };
+  return transformedData;
+};
+
+const transformPurchaseScreenOffersMap = (
+  rawData: Init_Raw['purchase_screen_offers_map']
+): InitData['purchaseScreenOffersMap'] => {
+  const transformedData = {} as InitData['purchaseScreenOffersMap'];
+  for (const key in rawData) {
+    transformedData[key] = {
+      isOfferActive: rawData[key].is_offer_active,
+      offerValidityDate: rawData[key].offer_validity_date
+        ? new Date(rawData[key].offer_validity_date)
+        : null,
+    };
+  }
   return transformedData;
 };
 

@@ -1,5 +1,5 @@
-import { useEffect, useReducer, useRef } from 'react';
-import { AppState, Platform } from 'react-native';
+import { useCallback, useEffect, useReducer, useRef } from 'react';
+import { AppState, Linking, Platform } from 'react-native';
 import NetInfo from '@react-native-community/netinfo';
 import { onlineManager, focusManager } from '@tanstack/react-query';
 import Constants from 'expo-constants';
@@ -21,12 +21,14 @@ import { getDeviceKey, QueryKeyGenerator } from '@utils';
 import { useQueryClient } from '@providers';
 import { getInitData } from '@api';
 import {
-  useAppOpenAttributionMutation,
-  useWelcomeApiMutation,
   useWelcomeApiQuery,
+  useAppsflyerAppOpenAttributionMutation,
+  useAppsflyerInstallAttributionMutation,
+  useAdjustAppOpenAttributionMutation,
 } from './metaData';
 
 import { type InterventionQueryData } from './useInterventionData';
+import { Adjust } from 'react-native-adjust';
 
 const APPSFLYER_KEYS: Record<string, string> =
   Constants.expoConfig?.extra?.appsflyerKeys;
@@ -48,14 +50,73 @@ const useInit = () => {
   const sentAppOpenEvent = useRef(false);
   const authToken = useAuth((auth) => auth.token);
 
-  const { mutate } = useWelcomeApiMutation({});
-
   const sentAttributionData = useRef(false);
 
-  const { mutate: appOpenMutate } = useAppOpenAttributionMutation({});
+  // const { mutate: adjustInstallMutate } = useAdjustInstallAttributionMutation(
+  //   {}
+  // );
+  const { mutate: adjustAppOpenMutate } = useAdjustAppOpenAttributionMutation(
+    {}
+  );
+  const { mutate: appsflyerAppOpenMutate } =
+    useAppsflyerAppOpenAttributionMutation({});
+  const { mutate: appsflyerInstallMutate } =
+    useAppsflyerInstallAttributionMutation({});
 
   AnalyticsManager.initialize();
   useWelcomeApiQuery();
+  // Adjust.getAttribution((a) => {
+  //   Adjust.getAdid((id) => {
+  //     if (sentAdjustInstallData.current) return;
+  //     sentAdjustInstallData.current = true;
+  //     // adjustInstallMutate({
+  //     //   trackingData: a,
+  //     //   adjustId: id,
+  //     //   phoneNumber: '',
+  //     // });
+  //   });
+  //   console.log('attribution', a);
+  // });
+  const handleDeepLink = useCallback(
+    (deeplink: { url: string }) => {
+      console.log('url', deeplink.url);
+      if (deeplink.url.includes('adj')) {
+        const params = new URLSearchParams(deeplink.url.split('?')[1]);
+        console.log('params', params);
+        const campaign = params.get('adj_campaign');
+        const adgroup = params.get('adj_adgroup');
+        const label = params.get('adj_label');
+        const creative = params.get('adj_creative');
+        Adjust.getAdid(async (id) => {
+          adjustAppOpenMutate({
+            trackingData: {
+              campaign,
+              adgroup,
+              clickLabel: label,
+              creative: creative ?? '',
+            },
+            adjustId: id,
+
+            deviceKey: (await getDeviceKey()).deviceKey,
+            platformName: Platform.OS,
+          });
+        });
+      }
+    },
+    [adjustAppOpenMutate]
+  );
+
+  useEffect(() => {
+    Linking.addEventListener('url', handleDeepLink);
+    Linking.getInitialURL().then((url) => {
+      if (url) {
+        handleDeepLink({ url });
+      }
+    });
+    return () => {
+      Linking.removeAllListeners('url');
+    };
+  }, [handleDeepLink]);
 
   const logAppEvents = async () => {
     if (sentAppOpenEvent.current) return;
@@ -241,7 +302,7 @@ const useInit = () => {
     appsFlyer.setAppInviteOneLinkID(APPSFLYER_KEYS.oneLinkId);
     appsFlyer.onAppOpenAttribution(async (data) => {
       appsFlyer.getAppsFlyerUID(async (e, uid) => {
-        appOpenMutate({
+        appsflyerAppOpenMutate({
           trackingData: data.data as Record<string, unknown>,
           deviceKey: (await getDeviceKey()).deviceKey,
           platformName: Platform.OS,
@@ -253,8 +314,8 @@ const useInit = () => {
       if (data.status === 'success' && !sentAttributionData.current) {
         appsFlyer.getAppsFlyerUID(async (e, uid) => {
           console.log(e);
-          mutate({
-            trackingData: data.data as Record<string, unknown>,
+          appsflyerInstallMutate({
+            trackingData: data.data,
             deviceKey: (await getDeviceKey()).deviceKey,
             appsflyerId: uid,
             platformName: Platform.OS,
@@ -285,7 +346,7 @@ const useInit = () => {
     };
 
     return unsubscribeEverything;
-  }, [appOpenMutate, mutate]);
+  }, [appsflyerAppOpenMutate, appsflyerInstallMutate]);
 
   useEffect(() => {
     const updateQueryData = async () => {

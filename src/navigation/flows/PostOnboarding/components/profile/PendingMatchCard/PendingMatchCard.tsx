@@ -1,3 +1,33 @@
+import * as Haptics from 'expo-haptics';
+
+import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
+import {
+  BottomSheet,
+  BottomSheetRef,
+  ScrollIndicator,
+  Show,
+  StyledText,
+} from '@components';
+import { CardContent, Fab } from './components';
+import type {
+  MatchReactionEventProperties,
+  PendingMatchRef,
+  Props,
+} from './types';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import {
+  Modal,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  Platform,
+  View,
+} from 'react-native';
+import { OfferVisibleOn, PurchasableGroupTypes } from '@types';
+import Reanimated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import {
   forwardRef,
   useCallback,
@@ -9,49 +39,24 @@ import {
   useState,
 } from 'react';
 import {
-  Modal,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
-  View,
-} from 'react-native';
-import Reanimated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
-import { ScrollView } from 'react-native-gesture-handler';
-
-import { CardContent, Fab } from './components';
-import * as Haptics from 'expo-haptics';
-import { ScrollIndicator, Show } from '@components';
-
-import {
   useFetchAvailableItems,
+  useFetchInitData,
   useFetchOfferLimits,
   useSchmoozedYouCache,
   useScrollPercent,
 } from '@hooks';
 
-import styles from './styles';
-import { colors } from '@foundation';
-
-import type {
-  MatchReactionEventProperties,
-  PendingMatchRef,
-  Props,
-} from './types';
-import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
 import { ActionModal } from './components';
-
-import { useNavigation } from '@react-navigation/native';
-import { PaymentInvoiceModal } from '../../monetization';
-
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import AnimatedPicTileHeader from '../AnimatedPicTileHeader';
+import FastImage from 'react-native-fast-image';
 import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
+import { PaymentInvoiceModal } from '../../monetization';
 import { ScrollHandlerProvider } from '@navigation/flows/PostOnboarding/providers';
 import { ScrollHandlerProviderValueContext } from '@navigation/flows/PostOnboarding/providers/ScrollHandlerProvider/ScrollHandlerProvider';
-import { OfferVisibleOn, PurchasableGroupTypes } from '@types';
-import AnimatedPicTileHeader from '../AnimatedPicTileHeader';
+import { ScrollView } from 'react-native-gesture-handler';
+import { colors } from '@foundation';
+import styles from './styles';
+import { useNavigation } from '@react-navigation/native';
 
 const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
   (
@@ -69,6 +74,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     ref
   ) => {
     const scrollRef = useRef<ScrollView>(null);
+    const matchRecBottomSheetRef = useRef<BottomSheetRef>(null);
 
     const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
     const [yOffset, setYOffset] = useState(0);
@@ -85,6 +91,10 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       select: (data) => ({
         recentMatches: data.recentMatches,
       }),
+    });
+
+    const { data: showPositiveReactionNudge } = useFetchInitData({
+      select: (data) => data.showPositiveReactionNudge,
     });
 
     const recentMatches = useMemo(() => {
@@ -137,7 +147,10 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       []
     );
 
-    const { data: purchasedItemsDetails } = useFetchAvailableItems();
+    const {
+      data: purchasedItemsDetails,
+      checkForSubscriptionOfferEligibility,
+    } = useFetchAvailableItems();
 
     const onPaymentSuccess = useCallback(
       (
@@ -149,10 +162,13 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           setType(type);
           setInvoiceTitle(label);
         } else {
+          const isEligible = checkForSubscriptionOfferEligibility();
           if (
             (offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0 &&
             !offerLimits?.idsRef.has(data.otherUserProfile.userId) &&
-            !purchasedItemsDetails?.hasPremium
+            !purchasedItemsDetails?.hasPremium &&
+            Platform.OS !== 'ios' &&
+            isEligible
           ) {
             setTimeout(() => {
               navigate('PremiumDiscount', {
@@ -166,9 +182,11 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         }
       },
       [
+        checkForSubscriptionOfferEligibility,
         data.otherUserProfile.userId,
         navigate,
-        offerLimits,
+        offerLimits?.availableTriggerLimits?.premiumOffers,
+        offerLimits?.idsRef,
         onOfferPaymentSuccess,
         purchasedItemsDetails?.hasPremium,
       ]
@@ -298,8 +316,14 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     }, []);
 
     const onPressHeader = useCallback(() => {
-      scrollToTop(true);
-    }, [scrollToTop]);
+      if (data.matchUserActions.compliments.length > 0) {
+        scrollToTop(true);
+      } else {
+        if (matchRecBottomSheetRef.current) {
+          matchRecBottomSheetRef.current.present();
+        }
+      }
+    }, [scrollToTop, data.matchUserActions.compliments.length]);
 
     useEffect(() => {
       if (!!type && !!invoiceTitle) {
@@ -373,6 +397,21 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       showActionModal();
     };
 
+    const showAnimatedHeader = useMemo(() => {
+      if (data.matchUserActions.compliments.length > 0) return true;
+      const isU1MatchRec = matchType === 'schmooze';
+
+      return isU1MatchRec && !showPositiveReactionNudge;
+    }, [
+      data.matchUserActions.compliments.length,
+      matchType,
+      showPositiveReactionNudge,
+    ]);
+
+    const onPressMatchRec = useCallback(() => {
+      matchRecBottomSheetRef.current?.present();
+    }, [matchRecBottomSheetRef]);
+
     return (
       <Reanimated.View
         style={[
@@ -385,7 +424,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           },
         ]}
       >
-        <Show when={matchType ? matchType === 'schmooze' : false}>
+        <Show when={showAnimatedHeader}>
           <AnimatedPicTileHeader
             isSuperliked={data.matchUserActions.isSuperliked}
             name={data.otherUserProfile.firstName}
@@ -420,6 +459,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             snoozeMatch={() => snoozeMatch(false)}
             superVibeMatch={() => superVibeMatch(false)}
             variant={variant}
+            onPressMatchRec={onPressMatchRec}
             onReportPress={onReportPress}
           />
         </ScrollView>
@@ -449,6 +489,25 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             onClose={() => setIsInvoiceModalVisible(false)}
           />
         </Modal>
+        <BottomSheet ref={matchRecBottomSheetRef}>
+          <View style={styles.bottomSheetContent}>
+            <FastImage
+              style={styles.schmoozedYouBadge}
+              source={
+                data.matchUserActions.isSuperliked
+                  ? require('@images/match-recommendation-screen/GreenSupervibe.webp')
+                  : require('@images/match-recommendation-screen/schmoozeBadge.webp')
+              }
+            />
+            <View style={styles.bottomSheetTextWrapper}>
+              <StyledText style={styles.bottomSheetDescription} variant="b1-m">
+                {data.otherUserProfile.firstName}{' '}
+                {data.matchUserActions.isSuperliked ? 'Supervibed' : `Schmozed`}{' '}
+                you. Schmooze them back to connect instantly.
+              </StyledText>
+            </View>
+          </View>
+        </BottomSheet>
       </Reanimated.View>
     );
   }

@@ -1,17 +1,22 @@
-import { borderRadii, colors, dimensions } from '@foundation';
+import { borderRadii, colors } from '@foundation';
+
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   heartIcon: {
+    alignContent: 'center',
+    alignItems: 'center',
     backgroundColor: colors.semantics.cinnamonRed,
     borderColor: colors.background.tidalGreen,
     borderRadius: borderRadii['full'],
     borderWidth: 1.6,
-    height: dimensions[3],
+    flex: 1,
+    justifyContent: 'center',
+    left: 18,
+    paddingHorizontal: 1.5,
+    paddingVertical: 1,
     position: 'absolute',
-    right: -1,
-    top: -2,
-    width: dimensions[3],
+    top: -3,
   },
 });
 

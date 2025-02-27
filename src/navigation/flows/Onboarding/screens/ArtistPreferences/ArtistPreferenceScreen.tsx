@@ -15,9 +15,10 @@ import { useRef, useState } from 'react';
 import { ArtistPreferenceForm } from '@navigation/flows/PostOnboarding/components/ArtistPreferenceForm';
 import { ArtistPreferenceRef } from '@navigation/flows/PostOnboarding/components/ArtistPreferenceForm/types';
 import SearchTermProvider from './providers/SearchTermValueContext';
-import { useOnboardingStepsCompletion } from '@hooks';
+import { useOnboardingStepsCompletion, useUserDetailsMutation } from '@hooks';
 
 const ArtistPreferencesScreen = ({ navigation }: Props) => {
+  const { mutate } = useUserDetailsMutation();
   const artistRef = useRef<ArtistPreferenceRef>(null);
   const { top } = useSafeAreaInsets();
   const [watchlistLength, setWatchlistLength] = useState(0);
@@ -42,6 +43,10 @@ const ArtistPreferencesScreen = ({ navigation }: Props) => {
   const onPressContinue = () => {
     const items = artistRef.current?.getMusicItems();
     if (items?.size === 0) {
+      mutate({
+        isOnboarding: true,
+        onboardingStatus: 'ARTISTS',
+      });
       return onUploadSuccess();
     }
     artistRef.current?.onSubmit();

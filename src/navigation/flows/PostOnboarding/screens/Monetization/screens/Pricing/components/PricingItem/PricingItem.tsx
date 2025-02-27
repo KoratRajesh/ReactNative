@@ -1,5 +1,5 @@
 import { Show, StyledText } from '@components';
-import { dimensions, gradients } from '@foundation';
+import { colors, dimensions, gradients } from '@foundation';
 import { useMemo, useState } from 'react';
 
 import ConsumableCard from '../ConsumableCard';
@@ -13,6 +13,9 @@ import { ScrollView } from 'react-native-gesture-handler';
 import { Pressable, View } from 'react-native';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useOfferUtils } from '../../../../hooks';
+import { Baseplan, OfferVisibleOn } from '@types';
+import { useFetchInitData } from '@hooks';
 
 const selectionText = {
   SUBSCRIPTION: { title: 'Select a subscription', metaText: '' },
@@ -37,23 +40,62 @@ const selectionText = {
     highlightedText: '',
   },
 };
+/**
+ * TODO: Current offer display logic is hardcoded for Valentine's campaign.
+ * Needs refactoring with proper abstraction
+ */
+
 const PricingItem = ({
-  sku,
+  skus, // all skus for the current group type
   setHeight,
-  setButtonLabel,
+  onSelectPlan,
   selectedState,
   isPremiumNudgeVisible,
   onPressNudge,
 }: Props) => {
-  const baseplans = useMemo(() => {
-    const baseplans = sku.flatMap((item) => item.baseplans);
+  const normalBaseplans = useMemo(() => {
+    const baseplans = skus.flatMap((item) => item.baseplans);
     return baseplans;
-  }, [sku]);
+  }, [skus]);
+
+  const { data: isValentineCampaignActive } = useFetchInitData({
+    select: (data) => data.isValentineCampaignActive,
+  });
 
   const [premiumHeight, setPremiumHeight] = useState(190);
+  const { getSubscriptionOfferBaseplans } = useOfferUtils({
+    parentScreen: OfferVisibleOn.PURCHASE_SCREEN,
+  });
 
-  const type = sku[0].type;
-  const groupType = sku[0].groupType;
+  const type = skus[0].type;
+  const groupType = useMemo(() => skus[0].groupType, [skus]);
+
+  const subscriptionOfferBaseplans = useMemo(() => {
+    return getSubscriptionOfferBaseplans('SUBSCRIPTION', false);
+  }, [getSubscriptionOfferBaseplans]);
+
+  const baseplans = useMemo(() => {
+    const basePlansToRender: Baseplan[] = [];
+    if (!isValentineCampaignActive || groupType !== 'SUBSCRIPTION') {
+      basePlansToRender.push(...normalBaseplans);
+    } else {
+      basePlansToRender.push(...subscriptionOfferBaseplans);
+      const normalLifetimePlan = normalBaseplans.find(
+        (plan) => plan.validityType === 'LIFETIME'
+      );
+      if (normalLifetimePlan?.offers.length == 0) {
+        basePlansToRender.push(normalLifetimePlan);
+      }
+    }
+
+    return basePlansToRender;
+  }, [
+    isValentineCampaignActive,
+    groupType,
+    subscriptionOfferBaseplans,
+    normalBaseplans,
+  ]);
+
   const gradientColors =
     groupType === 'SUBSCRIPTION'
       ? gradients.tidalGradient
@@ -65,6 +107,26 @@ const PricingItem = ({
     paddingBottom: 40,
   };
 
+  const offerTextNode = (isItemSelected: boolean) => {
+    if (!isValentineCampaignActive || type === 'CONSUMABLE') {
+      return null;
+    }
+
+    return (
+      <StyledText
+        variant="b2"
+        style={[
+          styles.offerText,
+          {
+            color: isItemSelected ? colors.common.white : colors.common.black,
+          },
+        ]}
+      >
+        Offer ends on 14-Feb-25
+      </StyledText>
+    );
+  };
+
   const renderedPlans = baseplans.map((item) => {
     const isItemSelected = selectedState.some((plan) => plan.id === item.id);
 
@@ -74,13 +136,14 @@ const PricingItem = ({
           flow="pricing"
           groupType={groupType}
           isSelected={isItemSelected}
+          offerTextComponent={offerTextNode(isItemSelected)}
           plan={item}
           type={type}
           setButtonLabel={(plan, label) => {
-            setButtonLabel(
+            onSelectPlan(
               plan,
               label,
-              sku.filter((item) => item.skuId === plan.skuId)[0]
+              skus.filter((item) => item.skuId === plan.skuId)[0]
             );
           }}
         />

@@ -14,3 +14,5 @@ export * from './chat-assistant';
 export * from './communities';
 export * from './customer-support';
 export * from './rewards';
+export * from './attribution';
+export * from './tags';

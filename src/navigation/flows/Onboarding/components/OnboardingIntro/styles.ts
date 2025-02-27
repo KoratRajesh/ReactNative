@@ -9,7 +9,6 @@ const styles = StyleSheet.create({
     paddingBottom: dimensions[8],
     paddingHorizontal: dimensions[5],
     paddingTop: dimensions[3],
-    position: 'absolute',
     right: 0,
   },
   container: {
@@ -19,10 +18,12 @@ const styles = StyleSheet.create({
     padding: dimensions[3],
   },
   image: {
-    aspectRatio: 0.83,
-    marginTop: dimensions[13],
+    aspectRatio: 335 / 304,
+    marginBottom: dimensions[8],
+    marginTop: dimensions[17],
     width: '100%',
   },
+  imageWrapper: { paddingHorizontal: 20 },
   text: { textAlign: 'center' },
   wrapper: { flex: 1, justifyContent: 'flex-end' },
 });

@@ -230,6 +230,7 @@ const PostOnboardingFlow = () => {
     notifyOnChangeProps: ['data'],
   });
   const { refetch, data: user } = useUserDetailsQuery();
+
   const { data: pendingMatchList } = usePendingMatches({
     select: (data) => data.pendingMatchList,
   });
@@ -822,7 +823,10 @@ const PostOnboardingFlow = () => {
 
   const { mutate: notificationMutate } = useNotificationReadMutation();
 
-  const { refetch: refetchAvailableItems } = useFetchAvailableItems();
+  const {
+    refetch: refetchAvailableItems,
+    checkForSubscriptionOfferEligibility,
+  } = useFetchAvailableItems();
 
   const { refetch: refetchAvailableCommunities, data: availableCommunities } =
     useAvailableCommunitiesQuery({});
@@ -834,11 +838,11 @@ const PostOnboardingFlow = () => {
       RNUxcam.default.setUserIdentity((user?.userId ?? 0).toString());
 
       AnalyticsManager.registerUserProperties({ user_id: user?.userId ?? 0 });
-      AnalyticsManager.setInviteLink(user?.userId ?? 0);
+      AnalyticsManager.setInviteLink(user?.obfuscatedReferrerId ?? '');
 
       devcycleClient.identifyUser({ user_id: (user?.userId ?? 0).toString() });
     }
-  }, [devcycleClient, user?.firstName, user?.userId]);
+  }, [devcycleClient, user?.obfuscatedReferrerId, user?.userId]);
 
   useEffect(() => {
     checkInstalledApps();
@@ -2082,16 +2086,19 @@ const PostOnboardingFlow = () => {
                   group_type: groupType,
                 },
               });
-              navigation.navigate('Monetization', {
-                screen: 'Offer',
-                params: {
-                  groupType: groupType,
-                  flow:
-                    groupType === 'SUBSCRIPTION'
-                      ? 'PREMIUM_NUDGE'
-                      : 'INTERVENTION',
-                },
-              });
+              const isEligible = checkForSubscriptionOfferEligibility();
+              if (isEligible) {
+                navigation.navigate('Monetization', {
+                  screen: 'Offer',
+                  params: {
+                    groupType: groupType,
+                    flow:
+                      groupType === 'SUBSCRIPTION'
+                        ? 'PREMIUM_NUDGE'
+                        : 'INTERVENTION',
+                  },
+                });
+              }
               docChange.doc.ref.update({
                 is_consumed: true,
                 consumed_at: Date.now(),

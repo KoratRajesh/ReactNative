@@ -11,7 +11,7 @@ import {
 } from '@components';
 import { colors, dimensions } from '@foundation';
 import { Fragment, useMemo } from 'react';
-import { useAppAssets, useMemeSeedsQuery, useUserDetailsQuery } from '@hooks';
+import { useAppAssets, useMemeSeedsQueryV2, useUserDetailsQuery } from '@hooks';
 import { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
 const DIVIDER_COLOR = colors.divider.dividerWhiteDiv;
@@ -19,8 +19,8 @@ const DIVIDER_COLOR = colors.divider.dividerWhiteDiv;
 const StepOnboardModal = ({ onClose }: Props) => {
   const { data: userData } = useUserDetailsQuery({});
 
-  const { data: vibeSeeds = [] } = useMemeSeedsQuery({
-    select: (data) => data.vibeSeeds,
+  const { data: memeVibeSeeds = [] } = useMemeSeedsQueryV2({
+    select: (data) => data.data.memeVibeSeeds,
   });
   const { data: placeholder } = useAppAssets({
     select: (data) => data.other['user-placeholder'],
@@ -59,8 +59,9 @@ const StepOnboardModal = ({ onClose }: Props) => {
 
   const steps = useMemo(() => {
     const hasDatingPreference = (userData?.matchWithGenders.length ?? 0) > 0;
-    const hasMemePreference =
-      vibeSeeds.filter((item) => item.isFollowed).length > 0;
+    const hasMemePreference = memeVibeSeeds.some((category) =>
+      category.topics.some((topic) => topic.isFollowed)
+    );
     return [
       {
         name: 'Profile Details',
@@ -75,7 +76,7 @@ const StepOnboardModal = ({ onClose }: Props) => {
         isCompleted: hasMemePreference,
       },
     ];
-  }, [photoDetails.hasPhoto, userData?.matchWithGenders.length, vibeSeeds]);
+  }, [memeVibeSeeds, photoDetails.hasPhoto, userData?.matchWithGenders.length]);
 
   const renderSteps = steps.map((step, index) => {
     return (

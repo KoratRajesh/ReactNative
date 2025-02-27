@@ -87,16 +87,18 @@ const ViewProfileSheet = ({
         contentContainerStyle={styles.wrapper}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.headerInfoWrap}>
-          <FastImage
-            source={require('@images/Onboarding/show-icon.webp')}
-            style={styles.eyeIconWrap}
-          />
-          <StyledText style={styles.infoText} variant="b2-m">
-            Looks empty! That’s how your matches will see it. Complete your
-            profile to stand out
-          </StyledText>
-        </View>
+        <Show when={data?.profileCompletionPercentage !== 100}>
+          <View style={styles.headerInfoWrap}>
+            <FastImage
+              source={require('@images/Onboarding/show-icon.webp')}
+              style={styles.eyeIconWrap}
+            />
+            <StyledText style={styles.infoText} variant="b2-m">
+              Looks empty! That’s how your matches will see it. Complete your
+              profile to stand out
+            </StyledText>
+          </View>
+        </Show>
         <PaddedWrapper>
           <ProfilePicTile
             compliment={null}

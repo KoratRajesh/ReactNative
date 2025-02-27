@@ -1,8 +1,8 @@
+import { SeedData } from '@api/v3/tags/types';
 import type {
   Gender,
   HumanFaceReviewState,
   MatchReasonRaw,
-  MemeSeed,
   MemeVibeRaw,
   OtherProfile,
   Prompt,
@@ -205,6 +205,7 @@ interface UserProfileRawData extends BaseUserProfileRawData {
   show_rating_card: boolean;
   has_enabled_read_receipts: boolean;
   community_handle_name?: string;
+  obfuscated_refferrer_id?: string;
 }
 
 interface SeedRaw {
@@ -284,10 +285,10 @@ type SaveUserProfileAPIInputData = Nullable<
     matchWithMaxAge: number;
     matchWithMinAge: number;
     maxMatchDistance: number;
-    memeCategoryItems: MemeSeed[];
-    memeInterestItems: MemeSeed[];
-    memeLanguageItems: MemeSeed[];
-    memeSeedItems: MemeSeed[];
+    memeCategoryItems: SeedData[];
+    memeInterestItems: SeedData[];
+    memeLanguageItems: SeedData[];
+    memeSeedItems: SeedData[];
     memes: string[];
     occupationalStatus: string;
     profilePhoto: string;
