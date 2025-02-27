@@ -43,7 +43,7 @@ const AddBio = ({
   const textInputRef = useRef<TextInput>(null);
   const [tipsShown, setTipsShown] = useState(true);
   const [aiFeedback, setAiFeedback] = useState('');
-  const isTypingFirstTime = useRef(true);
+  const isTypingFirstTime = useRef(!showFeedbackButton);
   const aiFeedbackContainerRef = useRef<AiFeedbackContainerRef>(null);
 
   const [uiState, setUiState] = useState({
@@ -83,16 +83,18 @@ const AddBio = ({
 
   const answerSetter = (text: string) => {
     setBioText(text);
-    if (isTypingFirstTime.current) {
-      aiFeedbackContainerRef.current?.triggerButtonAnimation();
+    if (isTypingFirstTime.current && text.trim().length > 2) {
       setUiState((prev) => ({ ...prev, isButtonVisible: true }));
       isTypingFirstTime.current = false;
-    } else if (text.trim().length >= 10) {
+    } else if (text.trim().length >= 3) {
+      aiFeedbackContainerRef.current?.triggerButtonAnimation();
       setUiState((prev) => ({ ...prev, isWaitingForUserInput: false }));
+    } else if (text.trim().length < 3) {
+      aiFeedbackContainerRef.current?.triggerTopAnimation();
     }
   };
 
-  const debouncedAnswerSetter = debounce('bio-answer', answerSetter, 1000);
+  const debouncedAnswerSetter = debounce('bio-answer', answerSetter, 800);
 
   const handleTextChange = (text: string) => {
     if (!isTypingFirstTime.current) {

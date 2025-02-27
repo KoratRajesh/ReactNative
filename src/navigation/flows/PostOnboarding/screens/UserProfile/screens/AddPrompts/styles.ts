@@ -1,13 +1,15 @@
 import { borderRadii, colors } from '@foundation';
 import { StyleSheet } from 'react-native';
 
+const bg_color = 'rgba(9, 59, 93, 1)';
+
 const styles = StyleSheet.create({
   backToMatchText: {
     color: colors.common.white,
   },
   backToMatchWrap: {
     alignItems: 'center',
-    backgroundColor: colors.red,
+    backgroundColor: bg_color,
     borderRadius: borderRadii.full,
     bottom: 28,
     flexDirection: 'row',

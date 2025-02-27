@@ -40,7 +40,7 @@ const SinglePrompt = ({ prompt, onPressEdit, onPressAi }: Props) => {
       <View
         style={[
           styles.bottomWrapper,
-          !showAiNudge ? styles.bottomRadius : null,
+          !showAiNudge || prompt.is_external ? styles.bottomRadius : null,
         ]}
       >
         <StyledText
@@ -50,7 +50,7 @@ const SinglePrompt = ({ prompt, onPressEdit, onPressAi }: Props) => {
           {prompt.response}
         </StyledText>
       </View>
-      <Show when={showAiNudge}>
+      <Show when={!prompt.is_external && showAiNudge}>
         <Pressable
           style={[styles.bottomRadius, styles.aiWrapper]}
           onPress={onPressAi}

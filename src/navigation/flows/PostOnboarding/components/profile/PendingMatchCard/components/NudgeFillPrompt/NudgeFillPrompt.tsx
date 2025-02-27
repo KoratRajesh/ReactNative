@@ -96,6 +96,7 @@ const NudgeFillPrompt = ({
       <View style={[styles.wrapper, wrapeprStyles]}>
         <Pressable style={styles.complimentView} onPress={onPressNudge}>
           <TopNavIconButton
+            withBackground
             size="sm"
             icon={
               <PlusIcon color={colors.primary.yaleBlue} size={dimensions[3]} />
