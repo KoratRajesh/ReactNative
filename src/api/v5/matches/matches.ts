@@ -26,19 +26,8 @@ const getSchmoozedYouBucketedMatches = async ({
     });
   }
 
-  const filterMap = {
-    All: 'all',
-    'Active today': 'active_today',
-    Verified: 'verified_profiles',
-    'Dating goal': 'with_dating_intentions',
-    'Filled prompts': 'with_prompts',
-    Hometown: 'with_hometown',
-    'Religious belief': 'with_religious_belief',
-  };
-
   // url += `&only_verified_profiles=${onlyVerifiedProfiles}`;
-  if (filter != 'All' && filter != null)
-    url += `&only_${filterMap[filter]}=true`;
+  if (filter != '' && filter != null) url += `&${filter}=true`;
   const response = await fetcher<GetSchmoozedYouAPIResponse>(url, {
     headers: getHeaders({ authToken }),
   });

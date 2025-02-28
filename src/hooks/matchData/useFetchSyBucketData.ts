@@ -49,11 +49,21 @@ const useFetchSyBucketData = () => {
       throw new Error('User not authenticated!');
     }
 
-    const filter = primitiveStorage.getString(MetaInfoStorageKeys.SYFilter);
+    const filterKey = primitiveStorage.getString(MetaInfoStorageKeys.SYFilter);
+    const queryData = queryClient.getQueryData<SchmoozedYouMatchesV2QueryData>(
+      QueryKeyGenerator.SchmoozedYouBucketedMatches()
+    );
+    let backendFilterKey = '';
+    if (queryData) {
+      backendFilterKey =
+        queryData?.filterConfig.filters.find(
+          (filter) => filter.key === filterKey
+        )?.backendFilterKey ?? '';
+    }
     const { data } = await getSchmoozedYouBucketedMatches({
       authToken: authToken,
       refresh_buckets: refresh_buckets,
-      filter: filter ?? 'All',
+      filter: backendFilterKey ?? '',
     });
     queryClient.setQueryData<SchmoozedYouMatchesV2QueryData>(
       QueryKeyGenerator.SchmoozedYouBucketedMatches(),

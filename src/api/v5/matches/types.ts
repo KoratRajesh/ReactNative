@@ -22,6 +22,21 @@ export type GetSchmoozedYouAPIResponse = {
       total_with_hometown_count: number;
       total_with_religious_belief_count: number;
     };
+    filter_config: {
+      count_display_threshold: number;
+      filters: {
+        label_name: string;
+        key: string;
+        selected_icon_url: string;
+        unselected_icon_url: string;
+        backend_filter_key?: string;
+        mixpanel_key: string;
+        bottom_sheet_config: {
+          description: string;
+        };
+        count: number;
+      }[];
+    };
   };
 };
 
@@ -48,6 +63,21 @@ export type SyMatchesResponse = {
       totalWithPromptsCount: number;
       totalWithHometownCount: number;
       totalWithReligiousBeliefCount: number;
+    };
+    filterConfig: {
+      countDisplayThreshold: number;
+      filters: {
+        labelName: string;
+        key: string;
+        selectedIconUrl: string;
+        unselectedIconUrl: string;
+        backendFilterKey?: string;
+        mixpanelKey: string;
+        bottomSheetConfig: {
+          description: string;
+        };
+        count: number;
+      }[];
     };
   };
 };
