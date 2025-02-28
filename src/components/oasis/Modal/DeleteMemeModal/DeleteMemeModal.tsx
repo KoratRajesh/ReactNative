@@ -101,7 +101,7 @@ const DeleteMemeModal = ({
                 source={require('@images/common/dustbin.webp')}
                 style={styles.dustbin}
               />
-              <StyledText style={styles.deleteText}>
+              <StyledText style={styles.deleteText} variant="b1">
                 {getDeleteText(textKeyToMap ?? 'memeverse')}
               </StyledText>
             </View>

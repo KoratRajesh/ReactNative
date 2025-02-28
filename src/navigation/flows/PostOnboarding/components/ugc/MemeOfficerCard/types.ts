@@ -7,7 +7,8 @@ export type Props = {
       mime: string;
     }[]
   ) => void;
-  flow: 'user_profile' | 'edit_profile' | '';
+  flow: 'user_profile' | 'edit_profile';
+  profileMemesCount?: number;
 };
 export type CreateHandleButtonProps = {
   navigateToCreateHandle: () => void;

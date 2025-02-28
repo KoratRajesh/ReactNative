@@ -25,7 +25,6 @@ const getSelectedTags = async (
         const publishSections: number[] = [];
         let blurhash = '';
         meme.publishSections.forEach((source) => publishSections.push(source));
-        publishSections.push(1); //TODO: remove
         meme.miscTags.forEach((tag) =>
           tags.push({ id: tag.tagId, name: tag.tagName, type: tag.type })
         );

@@ -96,16 +96,13 @@ const Memes = () => {
       <Show
         when={ugcUser?.state !== 'NO_UGC_MEME_UPLOADED' && ugcMemes.length > 0}
         fallback={
-          <View>
-            {ugcUser ? (
-              <MemeOfficerCard
-                flow="edit_profile"
-                navigateToAddMemes={onTapAddMemes}
-                navigateToCreateHandle={navigateToCreateHandle}
-                navigateToMemeProfile={navigateToUgc}
-              />
-            ) : null}
-          </View>
+          <MemeOfficerCard
+            flow="edit_profile"
+            navigateToAddMemes={onTapAddMemes}
+            navigateToCreateHandle={navigateToCreateHandle}
+            navigateToMemeProfile={navigateToUgc}
+            profileMemesCount={ugcMemes.length}
+          />
         }
       >
         <UploadedMemeView

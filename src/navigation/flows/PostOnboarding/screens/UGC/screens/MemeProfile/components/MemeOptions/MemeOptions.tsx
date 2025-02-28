@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Modal, Pressable, View } from 'react-native';
 
 import {
@@ -16,7 +16,7 @@ import {
 import styles from './styles';
 // import { MemeProfileNavigationProp } from '../../types';
 import { Props } from './types';
-import { useDeleteMemeMutation } from '@hooks';
+import { useDeleteMemeMutation, useTogglePublishSectionMutation } from '@hooks';
 import { colors, dimensions } from '@foundation';
 import { PinSection } from './components';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -25,24 +25,25 @@ import useDeleteMemes from '../../../../utils/useDeleteMemes';
 const MemeOptions = ({ onClose, item, onPressPrivacySettings }: Props) => {
   const isPinned = 'isPinned' in item && item.isPinned ? true : false;
   const [isDeleteModalVisible, setIsDeleteModalVisible] = useState(false);
-  const [isDeleteOnlyProfile, setIsDeleteOnlyProfile] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const isDeleteOnlyFor = useRef(0);
 
-  const openOnlyProfileDeleteModal = () => {
-    setIsDeleteOnlyProfile(true);
-    AnalyticsManager.logEvent({
-      eventName: 'Long press-Delete',
-      eventType: EventEnum.UGCMyMemeScreen,
-      properties: {
-        id: item.ugcMemeId,
-        section: item.parentSection,
-      },
-    });
+  const isProfileSection =
+    item.parentSection === 'profile' && item.publishSections.includes(2);
+  const isMemeverseSection =
+    item.parentSection === 'memeverse' && item.publishSections.includes(1);
+  const seprateDeleteTitle = isMemeverseSection
+    ? 'Remove from memeverse'
+    : isProfileSection
+    ? 'Remove from profile'
+    : '';
+  const openSeprateDeleteModal = () => {
+    isDeleteOnlyFor.current = isMemeverseSection ? 2 : isProfileSection ? 1 : 0;
     setIsDeleteModalVisible(true);
   };
-
+  console.log(item.publishSections);
   const openDeleteModal = () => {
-    setIsDeleteOnlyProfile(false);
+    isDeleteOnlyFor.current = 0;
     AnalyticsManager.logEvent({
       eventName: 'Long press-Delete',
       eventType: EventEnum.UGCMyMemeScreen,
@@ -86,8 +87,24 @@ const MemeOptions = ({ onClose, item, onPressPrivacySettings }: Props) => {
       }, 10);
     },
   });
+  const { mutate: updatePublishSection } = useTogglePublishSectionMutation({
+    onSuccess: () => {
+      setIsLoading(false);
+      setTimeout(() => {
+        onClose();
+      }, 10);
+    },
+  });
+
   const deleteMeme = () => {
-    mutate({ ugc_meme_ids: [item.ugcMemeId] });
+    if (isDeleteOnlyFor.current > 0) {
+      updatePublishSection({
+        memeId: item.ugcMemeId,
+        publish_sections: [isDeleteOnlyFor.current],
+      });
+    } else {
+      mutate({ ugc_meme_ids: [item.ugcMemeId] });
+    }
     setTimeout(() => {
       setIsDeleteModalVisible(false);
     }, 10);
@@ -102,6 +119,13 @@ const MemeOptions = ({ onClose, item, onPressPrivacySettings }: Props) => {
   const { determineTextKey } = useDeleteMemes({
     publishSection: item.parentSection === 'memeverse' ? 2 : 1,
   });
+  const textKey =
+    isDeleteOnlyFor.current === 1
+      ? 'profile_only_del'
+      : isDeleteOnlyFor.current === 2
+      ? 'memeverse_only_del'
+      : determineTextKey(item.publishSections);
+
   return (
     <View style={styles.wrapper}>
       <Show when={item.parentSection === 'profile'}>
@@ -128,23 +152,26 @@ const MemeOptions = ({ onClose, item, onPressPrivacySettings }: Props) => {
       <Divider />
       <Show when={item.isDeletable}>
         <>
-          <Show when={item.parentSection.includes('memeverse')}>
-            <Pressable
-              style={styles.optionWrapper}
-              onPress={openOnlyProfileDeleteModal}
-            >
-              <StyledText
-                style={{ color: colors.semantics.cinnamonRed }}
-                variant="b2-m"
+          <Show when={item.publishSections.length === 2}>
+            <>
+              <Pressable
+                style={styles.optionWrapper}
+                onPress={openSeprateDeleteModal}
               >
-                Remove from profile
-              </StyledText>
-              <DeleteIcon
-                color={colors.semantics.cinnamonRed}
-                size={dimensions[5]}
-                strokeWidth={2}
-              />
-            </Pressable>
+                <StyledText
+                  style={{ color: colors.semantics.cinnamonRed }}
+                  variant="b2-m"
+                >
+                  {seprateDeleteTitle}
+                </StyledText>
+                <DeleteIcon
+                  color={colors.semantics.cinnamonRed}
+                  size={dimensions[5]}
+                  strokeWidth={2}
+                />
+              </Pressable>
+              <Divider />
+            </>
           </Show>
           <Pressable style={styles.optionWrapper} onPress={openDeleteModal}>
             <StyledText
@@ -167,11 +194,7 @@ const MemeOptions = ({ onClose, item, onPressPrivacySettings }: Props) => {
         ids={[item.ugcMemeId]}
         isLoading={isLoading}
         isVisible={isDeleteModalVisible ? !isLoading : false}
-        textKey={
-          isDeleteOnlyProfile
-            ? 'profile_only_del'
-            : determineTextKey(item.publishSections)
-        }
+        textKey={textKey}
         onClose={onClose}
       />
       <Modal

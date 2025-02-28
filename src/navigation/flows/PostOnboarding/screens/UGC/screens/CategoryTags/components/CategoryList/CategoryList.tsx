@@ -181,6 +181,7 @@ const CategoryList = () => {
         }}
       >
         <FastImage
+          resizeMode="cover"
           source={{ uri: seedItem.iconUrl ?? '' }}
           style={styles.gif}
         />

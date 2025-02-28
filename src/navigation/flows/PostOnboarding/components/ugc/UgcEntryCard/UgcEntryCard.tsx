@@ -5,6 +5,7 @@ import {
   HighlightedText,
   IconButton,
   PlusIcon,
+  Show,
   StyledText,
 } from '@components';
 import { styles } from './styles';
@@ -16,18 +17,25 @@ const UgcEntryCard = ({ isForEmpty }: Props) => {
     select: (data) => data.ugcUser,
   });
 
-  const badgeUrl = ugcProfile?.badgeUrl ?? ''; //TODO: icon come from BE or add in FE
-  // const rightSwipes = ugcProfile?.engagementMetrics.rightSwipes ?? '';
+  const rightSwipes = ugcProfile?.engagementMetrics.rightSwipes ?? '';
   const totalMemes = ugcProfile?.liveMemes ?? 0;
-  // const type = ugcProfile?.type ?? 'UGC_NORMAL_CREATOR';
+  const type = ugcProfile?.type ?? 'UGC_NORMAL_CREATOR';
+
+  console.log(totalMemes);
+  const avtar =
+    type === 'UGC_FEATURED_CREATOR'
+      ? require('@images/UGCFlow/featured-avtar.webp')
+      : require('@images/UGCFlow/normal-avtar.webp');
+
+  // const { data: profileMemes } = useFetchMemesQuery({ publishSection: 1 });
+  // const totalProfileMemes = useMemo(() => {
+  //   if (!profileMemes) return 0;
+  //   return profileMemes.pages[0].totalCount;
+  // }, [profileMemes]);
 
   return (
     <View style={styles.engagementView}>
-      <FastImage
-        resizeMode="contain"
-        source={{ uri: badgeUrl }}
-        style={styles.badge}
-      />
+      <FastImage resizeMode="contain" source={avtar} style={styles.badge} />
       <View style={styles.infoText}>
         <View style={styles.titleRow}>
           <StyledText variant="h4">
@@ -44,18 +52,44 @@ const UgcEntryCard = ({ isForEmpty }: Props) => {
             )}
           </View>
         </View>
-        <HighlightedText
-          color={colors.primary.yaleBlue}
-          colorVariant="b2-m"
-          coloredWords={[`${totalMemes}`]}
-          normalColor={colors.typography.onyx}
-          variant="b2-m"
-          text={
-            isForEmpty
-              ? `Upload the funniest memes and show off your sense of humor!`
-              : `Uploaded ${totalMemes} meme to your profile`
+        <Show
+          when={totalMemes > 0}
+          fallback={
+            <HighlightedText
+              color={colors.primary.yaleBlue}
+              colorVariant="b2-m"
+              coloredWords={[`${totalMemes}`]}
+              normalColor={colors.typography.onyx}
+              variant="b2-m"
+              text={
+                isForEmpty
+                  ? `Upload the funniest memes and show off your sense of humor!`
+                  : `Uploaded ${totalMemes} meme to your profile`
+              }
+            />
           }
-        />
+        >
+          <View style={styles.metricCardView}>
+            <View style={styles.metricCard}>
+              <StyledText variant="h4">{totalMemes}</StyledText>
+              <StyledText
+                style={{ color: colors.typography.onyx }}
+                variant="c1-m"
+              >
+                Memes
+              </StyledText>
+            </View>
+            <View style={styles.metricCard}>
+              <StyledText variant="h4">{rightSwipes}</StyledText>
+              <StyledText
+                style={{ color: colors.typography.onyx }}
+                variant="c1-m"
+              >
+                Right Swipes
+              </StyledText>
+            </View>
+          </View>
+        </Show>
       </View>
     </View>
   );

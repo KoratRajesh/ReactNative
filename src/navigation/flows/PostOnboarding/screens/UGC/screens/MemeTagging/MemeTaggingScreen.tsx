@@ -106,6 +106,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
         // If we have meme uploaded to only memeverse then we should navigate to memeverse, otherwise profile in all other cases
         const navigateTo = uploadSections.has(1) ? 0 : 1;
         if (routes.includes('MemeProfile')) {
+          preventBackRef.current = true;
           navigation.goBack();
           route.params.initialTabCallback?.(navigateTo);
         } else {
@@ -150,6 +151,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
   }, [tagsData]);
 
   const navigateToPrevScreen = useCallback(() => {
+    console.log('========> navigateToPrevScreen');
     if (navigation.canGoBack()) {
       navigation.goBack();
     }

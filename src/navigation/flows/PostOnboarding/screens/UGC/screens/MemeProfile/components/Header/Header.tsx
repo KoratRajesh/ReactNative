@@ -155,7 +155,12 @@ const Header = ({ navigateToPrevScreen, tabIndex }: Props) => {
           onPress={onPressMoreOptions}
         />
       </View>
-      <Modal transparent animationType="fade" visible={isModalVisible}>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={isModalVisible}
+      >
         <MemeProfileOptionsModal
           presentEditHandleSheet={presentEditHandleSheet}
           presentPrivacySheet={presentPrivacySheet}

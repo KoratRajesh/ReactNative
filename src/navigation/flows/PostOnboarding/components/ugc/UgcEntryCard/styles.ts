@@ -4,6 +4,7 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   badge: { height: dimensions[15], width: dimensions[15] },
   engagementView: {
+    alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[3],
   },

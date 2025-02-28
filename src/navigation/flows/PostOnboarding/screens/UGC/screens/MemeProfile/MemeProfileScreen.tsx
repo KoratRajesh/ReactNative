@@ -108,10 +108,10 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
     // }).then(() => onContinue());
     setIsMissingTagModalVisible(false);
     if (currentMeme) {
-      navigation.navigate('MemeTagging', {
-        images: [],
-        uploadedMeme: currentMeme,
-      });
+      // navigation.navigate('MemeTagging', {
+      //   images: [],
+      //   uploadedMeme: currentMeme,
+      // });
     }
   };
 
@@ -224,24 +224,23 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
       return;
     }
 
-    if (privacySettings.has(2) && !currentMeme?.publishSections.includes(2)) {
-      setIsModerationModalVisible(true);
-      return;
+    if (currentMeme?.isTagged) {
+      if (privacySettings.has(2) && !currentMeme?.publishSections.includes(2)) {
+        setIsModerationModalVisible(true);
+        return;
+      }
+    } else {
+      setIsMissingTagModalVisible(true);
     }
-
     fireToggleMutation();
   };
 
   const fireToggleMutation = () => {
     if (currentMeme) {
-      if (currentMeme.isTagged) {
-        mutate({
-          memeId: currentMeme.ugcMemeId,
-          publish_sections: Array.from(privacySettings),
-        });
-      } else {
-        setIsMissingTagModalVisible(true);
-      }
+      mutate({
+        memeId: currentMeme.ugcMemeId,
+        publish_sections: Array.from(privacySettings),
+      });
     }
   };
 

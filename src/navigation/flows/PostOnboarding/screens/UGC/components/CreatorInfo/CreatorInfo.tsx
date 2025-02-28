@@ -16,12 +16,7 @@ import type { Props } from './types';
 import UgcDataInfoSheet from '../UgcDataInfoSheet';
 import { useAppAssets } from '@hooks';
 
-const CreatorInfo = ({
-  type,
-  handleName,
-  usersReached,
-}: // onPressHandle,
-Props) => {
+const CreatorInfo = ({ type, handleName, usersReached }: Props) => {
   const { data: flyingDodge } = useAppAssets({
     select: (data) => data.other.flyingDodge,
   });

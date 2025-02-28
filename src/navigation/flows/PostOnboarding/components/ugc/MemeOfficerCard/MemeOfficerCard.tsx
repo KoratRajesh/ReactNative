@@ -1,23 +1,15 @@
 import { Pressable, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
 import { NavigationProp } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/types';
 import { styles } from './styles';
-import {
-  BaseButton,
-  IconButton,
-  PlusIcon,
-  Show,
-  StyledText,
-  UploadIcon,
-} from '@components';
+import { BaseButton, Show, UploadIcon } from '@components';
 import type {
   CreateHandleButtonProps,
   FeaturedCreatorFlowProps,
   Props,
   UploadMemesButtonProps,
 } from './types';
-import { colors, dimensions } from '@foundation';
+import { dimensions } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { CreatorInfo } from '@navigation/flows/PostOnboarding/screens/UGC/components';
 import {
@@ -33,6 +25,7 @@ const MemeOfficerCard = ({
   navigateToAddMemes,
   navigateToMemeProfile,
   flow,
+  profileMemesCount = 0,
 }: Props) => {
   const navigation = useNavigation<NavigationProp>();
   const { data: ugcProfile } = useFetchUgcProfile({
@@ -107,8 +100,6 @@ const MemeOfficerCard = ({
       navigation.navigate('UGC', { screen: 'TnC' });
     }
   };
-
-  console.log(noUgcMemeUploaded);
   return (
     <Show
       when={!noUgcMemeUploaded}
@@ -129,81 +120,45 @@ const MemeOfficerCard = ({
         </Show>
       }
     >
-      <Pressable style={styles.container} onPress={onPressCard}>
-        {/* <Show when={!noUgcMemeUploaded || isFeaturedCreator}>
-            <FeaturedTitle
-              hasUploaded={!noUgcMemeUploaded}
-              navigateToMemeProfile={navigateToMemeProfile}
-              showButton={showButton}
-              type={ugcProfile?.type ?? 'UGC_NORMAL_CREATOR'}
-            />
-          </Show> */}
-        <Show
-          fallback={
-            <View style={styles.emptyMemeWrapper}>
-              <FastImage
-                resizeMode="contain"
-                style={styles.badgeImage}
-                source={{
-                  uri: ugcProfile?.badgeUrl,
-                }}
-              />
-              <View style={styles.addMemeCardWrpper}>
-                <View style={styles.addMemeInsideWrap}>
-                  <Show when={!isFeaturedCreator}>
-                    <View style={styles.emptyAddMemeCard}>
-                      <StyledText variant="h4">Are you a meme lord?</StyledText>
-                    </View>
-                  </Show>
-                  <StyledText style={styles.emptyCardInfo} variant="b2-m">
-                    {isFeaturedCreator
-                      ? `Welcome to Schmooze’s creator program! Get started with your own exclusive creator handle :)`
-                      : `Upload the funniest memes and show off your sense of humor!`}
-                  </StyledText>
-                </View>
-                <Show when={!isFeaturedCreator}>
-                  <IconButton
-                    icon={<PlusIcon color={colors.common.white} />}
-                    size="md"
-                    onPress={onPressCard}
-                  />
-                </Show>
-              </View>
+      <Show
+        when={flow === 'edit_profile' && profileMemesCount === 0}
+        fallback={
+          <Pressable style={styles.container} onPress={onPressCard}>
+            <Show
+              when={
+                (!noUgcMemeUploaded && !isFeaturedCreator) ||
+                (isFeaturedCreator && !!ugcProfile?.handleName)
+              }
+            >
+              <UgcEntryCard isForEmpty={false} />
+            </Show>
+            <View style={styles.creatorInfoWrap}>
+              <Show when={!!ugcProfile?.handleName}>
+                <CreatorInfo
+                  handleName={ugcProfile?.handleName ?? ''}
+                  type={ugcProfile?.type ?? 'UGC_NORMAL_CREATOR'}
+                  usersReached={
+                    ugcProfile?.engagementMetrics.usersReached ?? ''
+                  }
+                />
+              </Show>
             </View>
-          }
-          when={
-            (!noUgcMemeUploaded && !isFeaturedCreator) ||
-            (isFeaturedCreator && !!ugcProfile?.handleName)
-          }
-        >
-          {/* <Show when={!noUgcMemeUploaded || isFeaturedCreator}>
-            <FeaturedTitle
-              hasUploaded={!noUgcMemeUploaded}
-              navigateToMemeProfile={navigateToMemeProfile}
-              showButton={showButton}
-              type={ugcProfile?.type ?? 'UGC_NORMAL_CREATOR'}
-            />
-          </Show> */}
-          <UgcEntryCard isForEmpty={false} />
-        </Show>
-        <View style={styles.creatorInfoWrap}>
-          <Show when={!!ugcProfile?.handleName}>
-            <CreatorInfo
-              handleName={ugcProfile?.handleName ?? ''}
-              type={ugcProfile?.type ?? 'UGC_NORMAL_CREATOR'}
-              usersReached={ugcProfile?.engagementMetrics.usersReached ?? ''}
-            />
-          </Show>
-        </View>
-
-        <Show when={isFeaturedCreator}>
-          <FeaturedCreatorFlow
-            hasHandle={!ugcProfile?.handleName}
-            navigateToCreateHandle={onCreateHandle}
-            onPressUpload={onPressUpload}
-          />
-        </Show>
-      </Pressable>
+            <Show when={isFeaturedCreator}>
+              <FeaturedCreatorFlow
+                hasHandle={!ugcProfile?.handleName}
+                navigateToCreateHandle={onCreateHandle}
+                onPressUpload={onPressUpload}
+              />
+            </Show>
+          </Pressable>
+        }
+      >
+        <BasicEmptyDataTile
+          imageSource={require('@assets/images/common/memes.webp')}
+          title={'Add Memes'}
+          onPress={onPressCard}
+        />
+      </Show>
     </Show>
   );
 };

@@ -12,8 +12,8 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   badgeImage: {
-    height: dimensions[15.5],
-    width: dimensions[15.5],
+    height: dimensions[15],
+    width: dimensions[15],
   },
   container: {
     backgroundColor: newColors.background.backgroundWhite,
