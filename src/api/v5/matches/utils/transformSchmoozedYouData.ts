@@ -53,6 +53,7 @@ const transformSchmoozedYouData = (
               description: filter.bottom_sheet_config.description,
             },
             count: filter.count,
+            countDisplayThreshold: filter.count_display_threshold,
           };
         }),
       },
