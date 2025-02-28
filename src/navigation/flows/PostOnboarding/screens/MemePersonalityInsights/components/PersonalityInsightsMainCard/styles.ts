@@ -17,7 +17,7 @@ const styles = StyleSheet.create({
     top: 0,
   },
   bullet: {
-    color: colors.typography.onyx,
+    color: colors.typography.tDisabled,
   },
   button: {
     alignItems: 'center',
@@ -49,8 +49,8 @@ const styles = StyleSheet.create({
   },
   gradientText: { flex: 1 },
   graphics: {
-    height: dimensions[22],
-    width: dimensions[22],
+    aspectRatio: 1,
+    height: dimensions[25],
   },
   headerTitleWrap: {
     flexDirection: 'row',

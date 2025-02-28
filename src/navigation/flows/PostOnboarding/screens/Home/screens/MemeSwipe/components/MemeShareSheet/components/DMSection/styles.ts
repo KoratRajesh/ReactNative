@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { dimensions, gridSystem } from '@foundation';
+import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
 
 const styles = StyleSheet.create({
   footerWrapper: {
@@ -13,12 +13,27 @@ const styles = StyleSheet.create({
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
   listWrapper: {
-    gap: dimensions[3],
+    gap: dimensions[7],
     paddingBottom: 4,
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
+  moreButton: {
+    alignItems: 'center',
+    backgroundColor: colors.divider.dividerBlueDiv,
+    borderRadius: borderRadii.full,
+    height: dimensions[10],
+    justifyContent: 'center',
+    width: dimensions[10],
+  },
+  moreButtonWrap: {
+    alignItems: 'center',
+    gap: dimensions[2],
+  },
+  seeAllText: {
+    color: colors.typography.onyx,
+  },
   wrapper: {
-    gap: dimensions[4],
+    gap: dimensions[5],
   },
 });
 

@@ -38,19 +38,19 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
   const pagerRef = useRef<PagerView>(null);
   const tabListRef = useRef<FlatList>(null);
   const [showFirstCardInfo, setShowFirstCardInfo] = useState(true);
-  const [showEmptyState, setShowEmptyState] = useState(true);
+  const [showEmptyState, setShowEmptyState] = useState(false);
   const lottieRef = useRef<AnimatedLottieView>(null);
 
   useEffect(() => {
     const timeout = setTimeout(() => {
       setShowFirstCardInfo(false);
-    }, 2000);
+    }, 5000);
     return () => {
       clearTimeout(timeout);
     };
   }, []);
 
-  const cards = Array.from({ length: 10 }, (_, i) => `Card ${i + 1}`);
+  const cards = Array.from({ length: 4 }, (_, i) => `Card ${i + 1}`);
 
   const scrollToTab = (index: number) => {
     tabListRef.current?.scrollToIndex({
@@ -137,11 +137,8 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
               </View>
             </>
           </Show>
-          <Show when={index === 1}>
+          <Show fallback={<PersonalityInsightsMainCard />} when={index === 100}>
             <EmptyPersonalityInsightsView />
-          </Show>
-          <Show when={index !== 1}>
-            <PersonalityInsightsMainCard />
           </Show>
           <View style={styles.shareButton}>
             <ShareWithFriendsButton onTapShare={onTapShareWithFriends} />

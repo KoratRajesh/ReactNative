@@ -11,6 +11,7 @@ const styles = StyleSheet.create({
     opacity: 0.7,
   },
   infoWrap: {
+    alignContent: 'center',
     flex: 1,
     gap: dimensions[1],
     paddingRight: dimensions[4],
@@ -32,6 +33,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.lg,
     flexDirection: 'row',
     gap: dimensions[2],
+    justifyContent: 'center',
     overflow: 'hidden',
   },
 });

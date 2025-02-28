@@ -98,7 +98,9 @@ const PersonalityInsightsMainCard = ({
     });
   };
 
-  const onTapNotMe = () => {};
+  const onTapNotMe = () => {
+    piAccuracyFeedbackSheetRef.current?.present();
+  };
   const onTapThatsMe = () => {
     startRotation();
   };
@@ -149,12 +151,14 @@ const PersonalityInsightsMainCard = ({
               gradientColors={['#8DCFA3', '#E1F5A2']}
               style={styles.gradientText}
             >
-              YOUR PERSONALITY INSIGHTS
+              {forShareInsite
+                ? `MY PERSONALITY INSIGHTS`
+                : `YOUR PERSONALITY INSIGHTS`}
             </GradientText>
             <Show when={!hideShareButton}>
               <View style={styles.shareButton}>
                 <ShareUpsideIcon
-                  color={colors.common.white}
+                  color={colors.typography.tDisabled}
                   size={dimensions[4]}
                 />
               </View>
@@ -221,7 +225,7 @@ const PersonalityInsightsMainCard = ({
               <StyledText style={styles.bullet} variant="c1">
                 ✦
               </StyledText>{' '}
-              <StyledText style={styles.suggestionText} variant="b2-i">
+              <StyledText style={styles.suggestionText} variant="b2-ri">
                 Created by Schmooze, designed for you!
               </StyledText>
             </StyledText>

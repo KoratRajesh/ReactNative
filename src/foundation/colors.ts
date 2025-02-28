@@ -78,7 +78,7 @@ const colors = {
   semantics: {
     neumRed: '#F0CEC7',
     cinnamonRed: '#EA3822',
-    cinnamonRedRed_1: '#6B3232',
+    cinnamonRedRed_1: '#FFA59A',
     cinnamonRedRed_2: '#FFE2DF',
     aquaGreen: '#20905A',
     aquaGreenGreen_1: '#5FD8A0',

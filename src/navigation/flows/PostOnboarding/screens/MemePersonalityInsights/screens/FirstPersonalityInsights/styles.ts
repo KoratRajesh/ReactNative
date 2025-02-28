@@ -48,8 +48,9 @@ const styles = StyleSheet.create({
     right: 0,
   },
   shareButton: {
+    alignItems: 'center',
     flexDirection: 'row',
-    gap: 4,
+    gap: dimensions[1.5],
     justifyContent: 'center',
     paddingTop: 16,
   },
@@ -73,7 +74,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii['full'],
     padding: dimensions[2],
   },
-  tooltipText: { color: colors.primary.blueShadesBlue_8 },
+  tooltipText: { color: colors.common.white },
   tooltipWrapper: {
     position: 'absolute',
     right: dimensions[4],

@@ -1,7 +1,6 @@
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
-import { StyledText } from '@components';
 import PeopleSectionGroup from '../PeopleSectionGroup';
 import PlatformSection from '../PlatformSection';
 
@@ -10,11 +9,11 @@ import * as Haptics from 'expo-haptics';
 import type { Props } from './types';
 import { useEffect } from 'react';
 import { AnalyticsManager } from '@managers';
-import { dimensions } from '@foundation';
 import Clipboard from '@react-native-clipboard/clipboard';
 import Toast from 'react-native-toast-message';
 import { useAuth, useShareShortcodeMutation } from '@hooks';
 import { primitiveStorage, UserInfoStorageKeys } from '@storage';
+import { ScrollView } from 'react-native-gesture-handler';
 const ShareMemeSheetContent = ({
   data,
   onContactsOpen,
@@ -26,16 +25,35 @@ const ShareMemeSheetContent = ({
   }, []);
   const { mutateAsync } = useShareShortcodeMutation({});
   const token = useAuth((auth) => auth.token);
+
+  const onCopyPress = async () => {
+    const { shareUrl } = await mutateAsync({
+      platformId: 10,
+      postId: data.id,
+      inviteUrl:
+        primitiveStorage.getString(UserInfoStorageKeys.MemeShareUrl) ?? '',
+      authToken: token ?? '',
+      flow: 'post',
+    });
+    Clipboard.setString(shareUrl);
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    Toast.show({
+      type: 'successToast',
+      text1: 'Link copied to clipboard',
+      text2: 'You can now share it with your friends!',
+    });
+  };
+
   return (
-    <View style={styles.wrapper}>
+    <ScrollView style={styles.wrapper}>
       <View style={styles.headerTitleWrapper}>
         <FastImage
           source={{ uri: data.shareThumbnailUrl }}
           style={styles.image}
         />
-        <StyledText style={styles.headerTitle} variant="h4">
+        {/* <StyledText style={styles.headerTitle} variant="h4">
           Share meme
-        </StyledText>
+        </StyledText> 
         <View
           style={{
             flex: 1,
@@ -69,7 +87,7 @@ const ShareMemeSheetContent = ({
               right: 12,
             }}
           />
-        </Pressable>
+        </Pressable> */}
       </View>
 
       <View style={styles.header}>
@@ -79,6 +97,7 @@ const ShareMemeSheetContent = ({
           contentUrl={data.shareUrl}
           flow={data.flow}
           screen={`${data.screen}`}
+          onCopyPress={onCopyPress}
           onPlatformPress={onSubmit}
         />
       </View>
@@ -88,7 +107,7 @@ const ShareMemeSheetContent = ({
         onSearchOpen={onSearchOpen}
         onSubmit={onSubmit}
       />
-    </View>
+    </ScrollView>
   );
 };
 

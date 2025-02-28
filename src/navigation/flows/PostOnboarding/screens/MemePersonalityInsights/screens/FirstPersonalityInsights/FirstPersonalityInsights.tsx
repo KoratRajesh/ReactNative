@@ -23,8 +23,8 @@ import { useEffect, useRef, useState } from 'react';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import Tip from '@components/oasis/Tooltip/Tip';
 import { convertBase100ToHex } from '@utils';
-import Share from 'react-native-share';
-import ViewShot, { captureRef } from 'react-native-view-shot';
+// import Share from 'react-native-share';
+import ViewShot from 'react-native-view-shot';
 
 const FirstPersonalityInsights = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
@@ -46,39 +46,39 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
 
   const onPressShareWithFriends = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    // navigation.navigate('MemePersonalityInsights', {
-    //   screen: 'PersonalityInsightsHome',
-    // });
-    captureRef(shareInsiteRef, {
-      format: 'png',
-      quality: 1,
-    }).then(
-      (uri) => {
-        console.log('Image saved to:', uri);
-        const formattedUri = `file://${uri}`;
-        Share.open({
-          url: formattedUri,
-        })
-          .then((res) => {
-            console.log('Share successful:', res);
-          })
-          .catch((error) => {
-            console.error('Share failed:', error);
-          });
-      },
-      (error) => {
-        console.error('Snapshot failed:', error);
-      }
-    );
+    navigation.navigate('MemePersonalityInsights', {
+      screen: 'PersonalityInsightsHome',
+    });
+    // captureRef(shareInsiteRef, {
+    //   format: 'png',
+    //   quality: 1,
+    // }).then(
+    //   (uri) => {
+    //     console.log('Image saved to:', uri);
+    //     const formattedUri = `file://${uri}`;
+    //     Share.open({
+    //       url: formattedUri,
+    //     })
+    //       .then((res) => {
+    //         console.log('Share successful:', res);
+    //       })
+    //       .catch((error) => {
+    //         console.error('Share failed:', error);
+    //       });
+    //   },
+    //   (error) => {
+    //     console.error('Snapshot failed:', error);
+    //   }
+    // );
   };
 
   useEffect(() => {
     const timeout1 = setTimeout(() => {
       setShowTip(true);
-    }, 1500);
+    }, 6000);
     const timeout2 = setTimeout(() => {
       setShowTip(false);
-    }, 4000);
+    }, 8000);
     return () => {
       clearTimeout(timeout1);
       clearTimeout(timeout2);
@@ -98,7 +98,7 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
       <View style={styles.wrapper}>
         {/* Content Section */}
         <View style={styles.cardWrapper}>
-          <PersonalityInsightsMainCard hideShareButton />
+          <PersonalityInsightsMainCard />
         </View>
         <ViewShot
           ref={shareInsiteRef}
@@ -117,6 +117,7 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
             <ShareIcon
               color={colors.typography.tDisabled}
               size={dimensions[4]}
+              strokeWidth={2}
             />
             <StyledText style={styles.shareButtonText} variant="b1-m">
               Share with friends

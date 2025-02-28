@@ -79,7 +79,7 @@ const MemeSwipeScreen = () => {
   });
 
   const client = useQueryClient();
-  const [isInsiteSnackbarVisible, setIsInsiteSnackbarVisible] = useState(false);
+  const [isInsiteSnackbarVisible, setIsInsiteSnackbarVisible] = useState(true);
 
   /**
    * Handle interventions

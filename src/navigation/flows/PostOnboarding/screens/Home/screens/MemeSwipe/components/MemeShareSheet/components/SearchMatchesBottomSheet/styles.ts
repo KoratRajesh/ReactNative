@@ -5,6 +5,11 @@ import { convertBase100ToHex } from '@utils';
 import { colors, dimensions, gridSystem } from '@foundation';
 
 const styles = StyleSheet.create({
+  backWrapper: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[3],
+  },
   buttonWrapper: {
     backgroundColor: colors.common.white,
     bottom: 0,
@@ -25,11 +30,11 @@ const styles = StyleSheet.create({
   dummySearchBarText: { color: colors.typography.tDisabled },
   listWrapper: { gap: dimensions[3], paddingBottom: 12 },
   selectedContactsWrapper: { paddingBottom: dimensions[20] },
+  titleText: { color: colors.typography.vampireBlack },
   wrapper: {
     flex: 1,
-    gap: dimensions[5],
+    gap: dimensions[6],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
-    paddingTop: dimensions[4],
   },
 });
 

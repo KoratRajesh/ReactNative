@@ -69,7 +69,7 @@ const NewInsiteSnackbar = ({ openFullScreen }: Props) => {
           style={styles.continWrapper}
         >
           <FastImage
-            source={require('@images/common/dustbin.webp')}
+            source={require('@images/meme-personality-insights/g3.webp')}
             style={styles.snacbarImage}
           />
           <View style={{ gap: 4 }}>
