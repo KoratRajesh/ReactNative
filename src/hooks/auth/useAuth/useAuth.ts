@@ -13,6 +13,7 @@ import {
 } from '@api';
 import { signInToServer, signInWithCustomToken } from './utils';
 
+import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import { Auth } from './types';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import Toast from 'react-native-toast-message';
@@ -565,6 +566,9 @@ const useAuth = create<Auth>((set, get) => ({
       await GoogleSignin.signOut();
       await auth().signOut();
       primitiveStorage.clearAll();
+      AnalyticsManager.sendAppEventToAdjust(
+        AdjustEventTokenEnum.DeletedAccount
+      );
       set({
         token: null,
         refreshToken: null,
@@ -587,6 +591,9 @@ const useAuth = create<Auth>((set, get) => ({
         meta: { isOnboardingComplete: null },
       });
       queryClient.clear();
+      AnalyticsManager.sendAppEventToAdjust(
+        AdjustEventTokenEnum.DeletedAccount
+      );
       Toast.show({
         type: 'successToast',
         text1: `Your account has been deleted`,

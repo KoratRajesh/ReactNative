@@ -1,6 +1,7 @@
 import * as Crypto from 'expo-crypto';
 import * as RNUxcam from 'react-native-ux-cam';
 
+import { Adjust, AdjustEvent } from 'react-native-adjust';
 import {
   AnalyticsUserProperties,
   AppsFlyerCampaignEnum,
@@ -196,6 +197,64 @@ class AnalyticsManager {
   static generateAdjustInviteLink = (label: string, campaign: string) => {
     return `${this.adjustInviteUrl}&adj_campaign=${campaign}&adj_label=${label}`;
   };
+
+  static sendAppEventToAdjust = (
+    eventName: AdjustEventTokenEnum,
+    properties?: Record<string, string | number>
+  ) => {
+    const eventNameToTokenMap = {
+      [AdjustEventTokenEnum.TenMemeSwipes]: 't6e0l9',
+      [AdjustEventTokenEnum.DeletedAccount]: 'y4sd7v',
+      [AdjustEventTokenEnum.FemaleUser]: 'lr7fe1',
+      [AdjustEventTokenEnum.FirstMatchReaction]: '7qjn44',
+      [AdjustEventTokenEnum.FirstMatchSchmoozed]: '4bkzu1',
+      [AdjustEventTokenEnum.FirstMemeSwipe]: 'ymun22',
+      [AdjustEventTokenEnum.FirstPurchase]: '1mbe0u',
+      [AdjustEventTokenEnum.FirstSuccessfulMatch]: 'g4w3oi',
+      [AdjustEventTokenEnum.LocationGranted]: 'jzt1tu',
+      [AdjustEventTokenEnum.LoginInitiated]: 'wzjotw',
+      [AdjustEventTokenEnum.LoginSuccessful]: 'o3cico',
+      [AdjustEventTokenEnum.MaleUser]: 'w511bp',
+      [AdjustEventTokenEnum.NewUser]: '664e6j',
+      [AdjustEventTokenEnum.OldUser]: 'rgplcu',
+      [AdjustEventTokenEnum.OnboardingCompleted]: 'a6u2pv',
+      [AdjustEventTokenEnum.RepeatPurchase]: 'l2xv4y',
+      [AdjustEventTokenEnum.UnderageUser]: 'aycdjj',
+      [AdjustEventTokenEnum.UserVerified]: 'seiac8',
+    };
+    const event = new AdjustEvent(eventNameToTokenMap[eventName]);
+    if (properties) {
+      Object.entries(properties).forEach(([key, value]) => {
+        event.addPartnerParameter(key, value.toString());
+      });
+    }
+    if (properties?.revenue) {
+      event.setRevenue(Number(properties.revenue), 'INR');
+    }
+
+    Adjust.trackEvent(event);
+  };
+}
+
+export enum AdjustEventTokenEnum {
+  TenMemeSwipes = '10 Meme Swipes',
+  DeletedAccount = 'Deleted Account',
+  FemaleUser = 'Female User',
+  FirstMatchReaction = 'First Match Reaction',
+  FirstMatchSchmoozed = 'First Match Schmoozed',
+  FirstMemeSwipe = 'First Meme Swipe',
+  FirstPurchase = 'First Purchase',
+  FirstSuccessfulMatch = 'First Successful Match',
+  LocationGranted = 'Location Granted',
+  LoginInitiated = 'Login Initiated',
+  LoginSuccessful = 'Login Successful',
+  MaleUser = 'Male User',
+  NewUser = 'New User',
+  OldUser = 'Old User',
+  OnboardingCompleted = 'Onboarding Completed',
+  RepeatPurchase = 'Repeat Purchase',
+  UnderageUser = 'Underage User',
+  UserVerified = 'User Verified',
 }
 
 export default AnalyticsManager;
