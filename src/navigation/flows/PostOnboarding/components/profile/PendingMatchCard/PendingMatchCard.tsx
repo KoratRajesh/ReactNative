@@ -1,3 +1,33 @@
+import * as Haptics from 'expo-haptics';
+
+import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
+import {
+  BottomSheet,
+  BottomSheetRef,
+  ScrollIndicator,
+  Show,
+  StyledText,
+} from '@components';
+import { CardContent, Fab } from './components';
+import type {
+  MatchReactionEventProperties,
+  PendingMatchRef,
+  Props,
+} from './types';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import {
+  Modal,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  Platform,
+  View,
+} from 'react-native';
+import { OfferVisibleOn, PurchasableGroupTypes } from '@types';
+import Reanimated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import {
   forwardRef,
   useCallback,
@@ -9,57 +39,24 @@ import {
   useState,
 } from 'react';
 import {
-  Modal,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
-  View,
-} from 'react-native';
-import Reanimated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
-import { ScrollView } from 'react-native-gesture-handler';
-
-import { CardContent, Fab } from './components';
-import * as Haptics from 'expo-haptics';
-import {
-  BottomSheet,
-  BottomSheetRef,
-  ScrollIndicator,
-  Show,
-  StyledText,
-} from '@components';
-
-import {
   useFetchAvailableItems,
+  useFetchInitData,
   useFetchOfferLimits,
   useSchmoozedYouCache,
   useScrollPercent,
-  useFetchInitData,
 } from '@hooks';
 
-import styles from './styles';
-import { colors } from '@foundation';
-
-import type {
-  MatchReactionEventProperties,
-  PendingMatchRef,
-  Props,
-} from './types';
-import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
 import { ActionModal } from './components';
-
-import { useNavigation } from '@react-navigation/native';
-import { PaymentInvoiceModal } from '../../monetization';
-
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
-import { ScrollHandlerProvider } from '@navigation/flows/PostOnboarding/providers';
-import { ScrollHandlerProviderValueContext } from '@navigation/flows/PostOnboarding/providers/ScrollHandlerProvider/ScrollHandlerProvider';
-import { OfferVisibleOn, PurchasableGroupTypes } from '@types';
 import AnimatedPicTileHeader from '../AnimatedPicTileHeader';
 import FastImage from 'react-native-fast-image';
+import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
+import { PaymentInvoiceModal } from '../../monetization';
+import { ScrollHandlerProvider } from '@navigation/flows/PostOnboarding/providers';
+import { ScrollHandlerProviderValueContext } from '@navigation/flows/PostOnboarding/providers/ScrollHandlerProvider/ScrollHandlerProvider';
+import { ScrollView } from 'react-native-gesture-handler';
+import { colors } from '@foundation';
+import styles from './styles';
+import { useNavigation } from '@react-navigation/native';
 
 const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
   (
@@ -150,7 +147,10 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       []
     );
 
-    const { data: purchasedItemsDetails } = useFetchAvailableItems();
+    const {
+      data: purchasedItemsDetails,
+      checkForSubscriptionOfferEligibility,
+    } = useFetchAvailableItems();
 
     const onPaymentSuccess = useCallback(
       (
@@ -162,10 +162,13 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           setType(type);
           setInvoiceTitle(label);
         } else {
+          const isEligible = checkForSubscriptionOfferEligibility();
           if (
             (offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0 &&
             !offerLimits?.idsRef.has(data.otherUserProfile.userId) &&
-            !purchasedItemsDetails?.hasPremium
+            !purchasedItemsDetails?.hasPremium &&
+            Platform.OS !== 'ios' &&
+            isEligible
           ) {
             setTimeout(() => {
               navigate('PremiumDiscount', {
@@ -179,9 +182,11 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         }
       },
       [
+        checkForSubscriptionOfferEligibility,
         data.otherUserProfile.userId,
         navigate,
-        offerLimits,
+        offerLimits?.availableTriggerLimits?.premiumOffers,
+        offerLimits?.idsRef,
         onOfferPaymentSuccess,
         purchasedItemsDetails?.hasPremium,
       ]

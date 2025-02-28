@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Keyboard, Modal, View } from 'react-native';
+import { Keyboard, Modal, Platform, View } from 'react-native';
 import { StackActions } from '@react-navigation/native';
 import { ScrollView } from 'react-native-gesture-handler';
 import Toast from 'react-native-toast-message';
@@ -40,7 +40,8 @@ import { QueryKeyGenerator } from '@utils';
 const ComplimentScreen = ({ navigation, route }: Props) => {
   const scrollRef = useRef<ScrollView>(null);
   const { index, section: selectedSection } = route.params;
-  const { data: availableItems } = useFetchAvailableItems();
+  const { data: availableItems, checkForSubscriptionOfferEligibility } =
+    useFetchAvailableItems();
   const successSheetRef = useRef<BottomSheetRef>(null);
   const { top } = useSafeAreaInsets();
   const [compliments, setCompliments] = useState<Compliment[]>();
@@ -212,10 +213,13 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         setInvoiceTitle(label);
         setIsInvoiceModalVisible(true);
       } else {
+        const isEligible = checkForSubscriptionOfferEligibility();
         if (
           (offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0 &&
           !offerLimits?.idsRef.has(localMatch?.otherUserProfile.userId ?? -1) &&
-          !availableItems?.hasPremium
+          !availableItems?.hasPremium &&
+          isEligible &&
+          Platform.OS !== 'ios'
         ) {
           setTimeout(() => {
             navigation.navigate('PremiumDiscount', {
@@ -242,12 +246,14 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       }
     },
     [
+      checkForSubscriptionOfferEligibility,
+      offerLimits?.availableTriggerLimits?.premiumOffers,
+      offerLimits?.idsRef,
       localMatch?.otherUserProfile.userId,
       availableItems?.hasPremium,
-      navigation,
-      offerLimits,
-      onOfferPaymentSuccess,
       queryClient,
+      navigation,
+      onOfferPaymentSuccess,
       route.params.section,
     ]
   );

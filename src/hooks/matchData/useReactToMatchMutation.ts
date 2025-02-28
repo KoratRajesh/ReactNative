@@ -19,11 +19,13 @@ import { fetchAvailableItems, reactToMatch } from '@api';
 
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import { AnalyticsManager } from '@managers';
+import { MetaInfoStorageKeys } from '@storage';
 import { ReactToMatchData } from '@api/v1/matches/types';
 import { ReactedMatchesCacheQueryData } from './useReactedMatchesCache';
 import { SchmoozedYouCacheData } from './useSchmoozedYouCache';
 import { SchmoozedYouMatchesV2QueryData } from './useSchmoozedYouMatchesV2';
 import Toast from 'react-native-toast-message';
+import { primitiveStorage } from '@storage';
 import { useCallback } from 'react';
 import { useQueryClient } from '@providers';
 
@@ -128,6 +130,26 @@ const useReactToMatchMutation = ({
 
         if (isVerified) {
           newData.totalVerifiedProfiles = newData.totalVerifiedProfiles - 1;
+        }
+
+        const allfilter = newData.filterConfig.filters.find(
+          (filter) => filter.key === 'all'
+        );
+        if (allfilter) {
+          allfilter.count = allfilter.count - 1;
+        }
+
+        const filterKey = primitiveStorage.getString(
+          MetaInfoStorageKeys.SYFilter
+        );
+
+        if (filterKey && filterKey !== 'all') {
+          const filter = newData.filterConfig.filters.find(
+            (filter) => filter.key === filterKey
+          );
+          if (filter) {
+            filter.count = filter.count - 1;
+          }
         }
 
         const matchesCount = newData.bucketedSyMatches.reduce(

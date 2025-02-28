@@ -35,7 +35,7 @@ const AgeFormScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
 
-  const { setSuccessStatus, getFailedKeysWithValues } =
+  const { setSuccessStatus, getFailedKeysWithValues, storeStepStatusLocally } =
     useOnboardingStepsCompletion();
   const { isLoading, mutateAsync } = useUserDetailsMutation({
     onSuccess: () => {
@@ -120,8 +120,6 @@ const AgeFormScreen = ({ navigation }: Props) => {
   };
 
   const onPressConfirm = useCallback(async () => {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { dob: storedDOB, ...storedValues } = getFailedKeysWithValues('dob');
     confirmationModalRef.current?.dismiss();
     if (ageRef.current) {
       const dob = ageRef.current?.getDob();
@@ -131,6 +129,10 @@ const AgeFormScreen = ({ navigation }: Props) => {
         eventType: EventEnum.OnboardingBasicDetails,
         eventName: 'DOB Save',
       });
+      storeStepStatusLocally('dob', { dob: dob });
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { dob: storedDOB, ...storedValues } =
+        getFailedKeysWithValues('dob');
       mutateAsync({
         dob,
         onboardingStatus: 'AGE',
@@ -158,6 +160,7 @@ const AgeFormScreen = ({ navigation }: Props) => {
     increaseProgress,
     mutateAsync,
     navigation,
+    storeStepStatusLocally,
   ]);
 
   const isDisabled = !hasMaxLengthReached || !showOnCalendar;

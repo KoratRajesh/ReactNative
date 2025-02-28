@@ -12,7 +12,7 @@ import Animated, {
 
 import { AnimatedStyledText, BaseButton, Show } from '@components';
 
-import { useAppAssets, useMemeSeedsQuery } from '@hooks';
+import { useAppAssets, useMemeSeedsQueryV2 } from '@hooks';
 
 import styles from './styles';
 import { borderRadii } from '@foundation';
@@ -26,7 +26,7 @@ const LoadingFallback = ({ onProceed }: Props) => {
     select: (data) => data.gifs['meme-vibe-min'],
   });
 
-  const { isLoading } = useMemeSeedsQuery({
+  const { isLoading } = useMemeSeedsQueryV2({
     notifyOnChangeProps: ['isLoading'],
     onSuccess: () => {
       if ((Date.now() - initialRenderTimeRef.current) / 1000 < 3000) {

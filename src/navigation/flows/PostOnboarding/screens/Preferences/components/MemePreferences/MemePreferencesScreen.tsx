@@ -1,30 +1,35 @@
-import { ScrollView, View, Pressable } from 'react-native';
-import { StyledText } from '@components';
-import {
-  LanguageSeedsSection,
-  SpecificSeedsSection,
-  CategorySeedsSection,
-  VibeSeedsSection,
-} from './components';
-
-import { useQueryClient } from '@providers';
-import { dimensions } from '@foundation';
-
-import styles from './styles';
-
-import type { Props, SeedRef } from './types';
-import { useCallback, useEffect, useRef, useState } from 'react';
-
-import { QueryKeyGenerator } from '@utils';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { MemeSeed } from '@types';
-import { useMemeSeedsQuery, useUserDetailsMutation } from '@hooks';
-import FastImage from 'react-native-fast-image';
-import Toast from 'react-native-toast-message';
-import { useNavigation } from '@react-navigation/native';
 import * as Haptics from 'expo-haptics';
 
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  CategorySeedsSection,
+  LanguageSeedsSection,
+  VibeSeedsSection,
+} from './components';
+import { AppState, Modal, Pressable, ScrollView, View } from 'react-native';
+import type { Props, SeedRef } from './types';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useFetchInitData,
+  useInitDataMutation,
+  useMemeSeedsMutation,
+  useMemeSeedsQueryV2,
+} from '@hooks';
+
+import Constants from 'expo-constants';
+import FastImage from 'react-native-fast-image';
+import { MemePreferenceIntervention } from '@navigation/flows/PostOnboarding/interventions';
+import { QueryKeyGenerator } from '@utils';
+import { StyledText } from '@components';
+import Toast from 'react-native-toast-message';
+import { dimensions } from '@foundation';
+import styles from './styles';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
+import { useQueryClient } from '@providers';
+
 const VIBE_SEED_HEIGHT = dimensions[28];
+const MIN_MEME_VIBE_SELECTIONS: number =
+  Constants.expoConfig?.extra?.userMemeVibeMinCount;
 
 const MemeVibeScreen = ({
   goToMatchPreferences,
@@ -34,40 +39,62 @@ const MemeVibeScreen = ({
 }: Props) => {
   const [isPreferenceChanged, setIsPreferenceChanged] = useState(false);
   const navigation = useNavigation();
+  const isFocused = useIsFocused();
 
-  const { data: vibeSeeds = [] } = useMemeSeedsQuery({
-    select: (data) => data.vibeSeeds,
+  const { data: seedData } = useMemeSeedsQueryV2({
+    select: (data) => data.data,
   });
+  const { data: userAppConfig } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
+  const { mutate: initData } = useInitDataMutation();
 
   const scrollRef = useRef<ScrollView>(null);
-  const specificSeedsSectionRef = useRef<SeedRef>(null);
   const languageSeedsSectionRef = useRef<SeedRef>(null);
   const categorySeedsSectionRef = useRef<SeedRef>(null);
 
   const queryClient = useQueryClient();
 
-  const { mutate } = useUserDetailsMutation({
-    onSettled: () => setIsPreferenceChanged(true),
+  const { mutate: seedMutate } = useMemeSeedsMutation({
+    onSettled: () => setIsPreferenceChanged(false),
   });
+  const [memePreferenceModal, setMemePreferenceModal] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (userAppConfig && !(userAppConfig?.memeVibeModalShown ?? false)) {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.MemePreferences,
+          eventName: 'BS to edit meme vibe for old users',
+        });
+        setMemePreferenceModal(true);
+      }
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [userAppConfig]);
+
+  const updateModalShown = useCallback(() => {
+    setMemePreferenceModal(false);
+
+    initData({ memeVibeModalShown: true });
+  }, [initData]);
 
   const saveSeedQueryData = useCallback(
     (errorCallBack?: () => void) => {
       const selectedVibeSeeds =
-        vibeSeedsSectionRef.current?.getSelectedSeeds() as Map<
-          number,
-          MemeSeed
-        >;
-      const seedList: MemeSeed[] = [];
-      selectedVibeSeeds.forEach((seed) => {
-        seedList.push(seed);
-      });
-
-      if (selectedVibeSeeds.size < 3) {
+        vibeSeedsSectionRef.current?.getSelectedTopics() ?? [];
+      const selectedAllVibeSeeds =
+        vibeSeedsSectionRef.current?.getSelectedSeeds() ?? [];
+      const selectedLanguageSeeds =
+        languageSeedsSectionRef.current?.getSelectedSeeds() ?? [];
+      const selectedfilterSeeds =
+        categorySeedsSectionRef.current?.getSelectedSeeds() ?? [];
+      if (selectedVibeSeeds.length < MIN_MEME_VIBE_SELECTIONS) {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
         Toast.show({
           type: 'infoIconToast',
           props: {
-            text: 'Select at least 3 topics to continue',
+            text: `Select at least ${MIN_MEME_VIBE_SELECTIONS} topics to continue`,
           },
           position: 'bottom',
         });
@@ -75,19 +102,31 @@ const MemeVibeScreen = ({
         return;
       }
 
+      const editedSubtopics = vibeSeedsSectionRef.current?.isSuptopicChange
+        ? vibeSeedsSectionRef.current?.isSuptopicChange()
+        : false;
       if (navigation.canGoBack()) {
         if (isPreferenceChanged) {
           if (vibeSeed) {
-            const seed = vibeSeeds.filter(
-              (item) => item.serverName === vibeSeed
+            const seed = seedData?.filterSeeds.filter(
+              (item) => item.tagTitle === vibeSeed
             )[0];
-
-            if (!seed.isFollowed) {
+            if (!(seed?.isFollowed ?? false)) {
               if (removedSeed) removedSeed();
             }
           }
-
-          mutate({ memeSeedItems: seedList });
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.MemePreferences,
+            eventName: 'Edited meme vibe',
+            properties: {
+              whether_edited_subtopics: editedSubtopics,
+            },
+          });
+          seedMutate({
+            meme_vibe_seeds: selectedAllVibeSeeds,
+            language_seeds: selectedLanguageSeeds,
+            filter_seeds: selectedfilterSeeds,
+          });
           queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
           queryClient.invalidateQueries({
             queryKey: QueryKeyGenerator.SwipeableMemes(),
@@ -103,34 +142,48 @@ const MemeVibeScreen = ({
       }
     },
     [
+      vibeSeedsSectionRef,
       navigation,
       isPreferenceChanged,
-      queryClient,
-      vibeSeeds,
       vibeSeed,
+      seedMutate,
+      queryClient,
+      seedData?.filterSeeds,
       removedSeed,
-      vibeSeedsSectionRef,
-      mutate,
     ]
   );
 
   useEffect(() => {
+    const subscription = AppState.addEventListener('change', (status) => {
+      if (status === 'background') {
+        saveSeedQueryData();
+      }
+    });
+    if (!isFocused) {
+      saveSeedQueryData();
+    }
+    return subscription.remove;
+  }, [isFocused, saveSeedQueryData]);
+
+  useEffect(() => {
     let timeout: NodeJS.Timeout;
     if (vibeSeed) {
-      const scrollToIndex = vibeSeeds.findIndex(
-        (item) => item.serverName === vibeSeed
+      const scrollToIndex = seedData?.memeVibeSeeds.findIndex(
+        (item) => item.categoryName === vibeSeed //TODO: make sure for this logic
       );
-      timeout = setTimeout(() => {
-        scrollRef.current?.scrollTo({
-          y: VIBE_SEED_HEIGHT * scrollToIndex,
-          animated: true,
-        });
-      }, 600);
+      if (scrollToIndex) {
+        timeout = setTimeout(() => {
+          scrollRef.current?.scrollTo({
+            y: VIBE_SEED_HEIGHT * scrollToIndex,
+            animated: true,
+          });
+        }, 600);
+      }
     }
     return () => {
       clearTimeout(timeout);
     };
-  }, [vibeSeed, vibeSeeds]);
+  }, [seedData?.memeVibeSeeds, vibeSeed]);
 
   useEffect(() => {
     const removeListener = navigation.addListener('beforeRemove', (event) => {
@@ -149,13 +202,13 @@ const MemeVibeScreen = ({
 
   const switchToMatchPreferences = () => {
     const selectedVibeSeeds =
-      vibeSeedsSectionRef.current?.getSelectedSeeds() as Map<number, MemeSeed>;
-    if (selectedVibeSeeds.size < 3) {
+      vibeSeedsSectionRef.current?.getSelectedTopics() ?? [];
+    if (selectedVibeSeeds.length < MIN_MEME_VIBE_SELECTIONS) {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       Toast.show({
         type: 'infoIconToast',
         props: {
-          text: 'Select at least 3 topics to continue',
+          text: `Select at least ${MIN_MEME_VIBE_SELECTIONS} topics to continue`,
         },
         position: 'bottom',
       });
@@ -175,14 +228,12 @@ const MemeVibeScreen = ({
           ref={vibeSeedsSectionRef}
           setIsPreferenceChanged={setIsPreferenceChanged}
         />
-        <SpecificSeedsSection
-          ref={specificSeedsSectionRef}
-          setIsPreferenceChanged={setIsPreferenceChanged}
-        />
+        <View style={styles.divider} />
         <CategorySeedsSection
           ref={categorySeedsSectionRef}
           setIsPreferenceChanged={setIsPreferenceChanged}
         />
+        <View style={styles.divider} />
         <LanguageSeedsSection
           ref={languageSeedsSectionRef}
           setIsPreferenceChanged={setIsPreferenceChanged}
@@ -199,6 +250,25 @@ const MemeVibeScreen = ({
             Match Preferences
           </StyledText>
         </Pressable>
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={memePreferenceModal}
+        >
+          <MemePreferenceIntervention
+            onClickSetPreference={() => {
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.MemePreferences,
+                eventName: 'Set meme preferences button on BS for old users',
+              });
+              updateModalShown();
+            }}
+            onClose={() => {
+              updateModalShown();
+            }}
+          />
+        </Modal>
       </ScrollView>
     </View>
   );

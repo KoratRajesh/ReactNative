@@ -1,6 +1,7 @@
 import { MatchProfile } from '@api/v3/matches/types';
 import {
   SchmoozedYouCacheData,
+  useFetchInitData,
   useFetchSYFilters,
   useReactedMatchesCache,
   useSchmoozedYouCache,
@@ -14,9 +15,6 @@ import { MatchReaction } from '@types';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 
-const MATCHES_PER_PAGE = 12;
-const COMPLIMENT_SLOTS = 4;
-
 const hasMatchId = (
   matchSet: Set<{ matchId: number; reaction: MatchReaction }>,
   targetMatchId: number
@@ -27,7 +25,22 @@ const hasMatchId = (
 
 const useCalculateSyGrid = () => {
   const { data } = useSchmoozedYouMatchesV2();
+  const { data: schmoozedYouConfig } = useFetchInitData({
+    select: (data) => data.schmoozedYouConfig,
+  });
   const queryClient = useQueryClient();
+
+  const MATCHES_PER_PAGE = useMemo(() => {
+    if (!schmoozedYouConfig) return 12;
+
+    return schmoozedYouConfig.totalSyMatchesPerPage;
+  }, [schmoozedYouConfig]);
+
+  const COMPLIMENT_SLOTS = useMemo(() => {
+    if (!schmoozedYouConfig) return 4;
+
+    return schmoozedYouConfig.complimentsSlotSize;
+  }, [schmoozedYouConfig]);
 
   const [totalMatchesCount, setTotalMatchesCount] = useState(0);
   const { data: reactedMatchesCache } = useReactedMatchesCache({});
@@ -50,7 +63,7 @@ const useCalculateSyGrid = () => {
   }, [syCacheData?.recentMatches]);
 
   const matchList = useMemo(() => {
-    if (!data) return [];
+    if (!data) return { result: [], lockedMatches: [] };
 
     const uniqueMatches = new Set();
     const result: MatchProfile[] = [];
@@ -77,16 +90,28 @@ const useCalculateSyGrid = () => {
       }
     });
 
-    return result;
-  }, [data, reactedMatchesCache]);
+    const lockedMatches: MatchProfile[] = [];
+
+    const gridSet = new Set(result.map((item) => item.otherUserProfile.userId));
+    for (const item of data.bucketedSyMatches.flatMap((item) => item.matches)) {
+      if (!gridSet.has(item.otherUserProfile.userId)) {
+        lockedMatches.push(item);
+      }
+      if (lockedMatches.length === 4) {
+        break;
+      }
+    }
+
+    return { result, lockedMatches };
+  }, [MATCHES_PER_PAGE, data, reactedMatchesCache]);
 
   const dataToRender = useMemo(() => {
     const compliments: MatchProfile[] = [];
     const superliked: MatchProfile[] = [];
     const others: MatchProfile[] = [];
-
+    const lockedMatches: MatchProfile[] = [];
     // Classify the matchList into categories
-    matchList.forEach((item) => {
+    matchList.result.forEach((item) => {
       if (item.matchUserActions.compliments.length > 0) {
         compliments.push(item);
       } else if (item.matchUserActions.isSuperliked) {
@@ -95,6 +120,14 @@ const useCalculateSyGrid = () => {
         others.push(item);
       }
     });
+
+    lockedMatches.push(
+      ...matchList.lockedMatches.filter(
+        (item) =>
+          item.matchUserActions.compliments.length == 0 &&
+          !item.matchUserActions.isSuperliked
+      )
+    );
 
     // Calculate how much space is left for the rest of the matches
     const totalItems =
@@ -127,21 +160,34 @@ const useCalculateSyGrid = () => {
       },
     });
 
-    return finalList.slice(0, MATCHES_PER_PAGE);
-  }, [calculateActualNewIds, matchList, recentMatches, viewProfile]);
+    return {
+      unlockedMatches: finalList.slice(0, MATCHES_PER_PAGE),
+      lockedMatches,
+    };
+  }, [
+    COMPLIMENT_SLOTS,
+    MATCHES_PER_PAGE,
+    calculateActualNewIds,
+    matchList,
+    recentMatches,
+    viewProfile,
+  ]);
 
   const calculateGrid = useCallback(() => {
     // Recreate the compliments and others arrays based on dataToRender
     const compliments: MatchProfile[] = [];
     const others: MatchProfile[] = [];
+    const lockedMatches: MatchProfile[] = [];
 
-    dataToRender.forEach((item) => {
+    dataToRender.unlockedMatches.forEach((item) => {
       if (item.matchUserActions.compliments.length > 0) {
         compliments.push(item);
       } else {
         others.push(item);
       }
     });
+
+    lockedMatches.push(...dataToRender.lockedMatches);
 
     const results: {
       title: string;
@@ -163,6 +209,14 @@ const useCalculateSyGrid = () => {
       results.push({
         title: 'Liked you',
         data: others,
+        startIndex,
+      });
+    }
+
+    if (lockedMatches.length > 0) {
+      results.push({
+        title: 'locked-matches',
+        data: lockedMatches,
         startIndex,
       });
     }
@@ -240,7 +294,9 @@ const useCalculateSyGrid = () => {
       // Recalculate next matches only if the set size is smaller than 3
       if (syGridSet.size <= 3) {
         const indexToStart =
-          dataToRender.length > initialIndex + 1 ? initialIndex : 0;
+          dataToRender.unlockedMatches.length > initialIndex + 1
+            ? initialIndex
+            : 0;
         const nextMatches = calculateNextNMatches(indexToStart);
         if (nextMatches.length > 0) {
           syGridSet = addOrDeleteMatchesInSyGrid(nextMatches, 'add');
@@ -265,11 +321,11 @@ const useCalculateSyGrid = () => {
       return matchItem ?? null;
     },
     [
-      syCacheData?.currentSyGrid,
-      data?.bucketedSyMatches,
       addOrDeleteMatchesInSyGrid,
-      dataToRender.length,
       calculateNextNMatches,
+      data,
+      dataToRender.unlockedMatches.length,
+      syCacheData,
     ]
   );
 

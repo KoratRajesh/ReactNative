@@ -244,30 +244,6 @@ const convertProfileDataToPayload = (
     dating_intentions: userData.datingIntentions,
     memes: userData.memes,
     pause_status: userData.pauseStatus,
-    meme_category: userData.memeCategoryItems?.map((item) => {
-      return {
-        id: item.id,
-        name: item.serverName,
-      };
-    }),
-    meme_interest: userData.memeInterestItems?.map((item) => {
-      return {
-        id: item.id,
-        name: item.serverName,
-      };
-    }),
-    meme_language: userData.memeLanguageItems?.map((item) => {
-      return {
-        id: item.id,
-        name: item.serverName,
-      };
-    }),
-    meme_seed_items: userData.memeSeedItems?.map((item) => {
-      return {
-        id: item.id,
-        name: item.serverName,
-      };
-    }),
     occupational_status: userData.occupationalStatus,
     profile_photo: userData.profilePhoto,
     prompt: userData.prompt,

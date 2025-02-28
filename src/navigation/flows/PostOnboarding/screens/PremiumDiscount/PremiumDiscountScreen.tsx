@@ -8,44 +8,31 @@ import {
   StyledText,
 } from '@components';
 import { colors, dimensions } from '@foundation';
-import {
-  useFetchOfferProducts,
-  useFetchProducts,
-  useOfferLimitMutation,
-  useOfferSignatureMutation,
-  useUserDetailsQuery,
-} from '@hooks';
+import { useFetchOfferProducts, useOfferLimitMutation } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Baseplan } from '@types';
 import AnimatedLottieView from 'lottie-react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import FastImage from 'react-native-fast-image';
-import { usePurchaseHandler } from '../Monetization/hooks';
-import {
-  getPurchaseButtonLabel,
-  getUniqueSkus,
-  sortPlansByPopularity,
-} from '../Monetization/screens/Pricing/utils';
+import { useOfferUtils, usePurchaseHandler } from '../Monetization/hooks';
 import { PlanSection } from './components';
 import styles from './styles';
 import { Props } from './types';
-import transformOfferbaseplan from './utils';
 import {
   PaymentErrorModal,
   PaymentPendingModal,
   PaymentSuccessModal,
 } from '../Monetization/screens/Pricing/components';
 import { LoaderModal } from '../Home/components';
-import { OfferSignatureResponse } from '@api/v1/iap/types';
 import { getProducts } from 'react-native-iap';
+import {
+  getMetricsFromLabel,
+  getPurchaseButtonLabel,
+  getUniqueSkus,
+} from '../Monetization/utils';
 
 const PremiumDiscountScreen = ({ navigation, route }: Props) => {
-  const { data } = useFetchProducts();
   const { data: offerProducts } = useFetchOfferProducts({});
-  const { mutateAsync } = useOfferSignatureMutation({});
-  const { data: userUuid = '' } = useUserDetailsQuery({
-    select: (data) => data.userUuid,
-  });
   const { mutateAsync: markOfferAsReadMutation } = useOfferLimitMutation({});
 
   const firstTimeRef = useRef(true);
@@ -76,15 +63,16 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
   const [errorMessage, setErrorMessage] = useState<string>();
   const [errorCode, setErrorCode] = useState<string>();
 
-  const [offerSignatures, setOfferSignatures] =
-    useState<OfferSignatureResponse['data']['signatureDetails']>();
-
   const [successModalVisivle, setSuccessModalVisivle] = useState(false);
   const openSuccessModal = useCallback(() => setSuccessModalVisivle(true), []);
   const closeSuccessModal = useCallback(
     () => setSuccessModalVisivle(false),
     []
   );
+
+  const { getSubscriptionOfferBaseplans, offerSignatures } = useOfferUtils({
+    parentScreen: route.params.fromScreen,
+  });
 
   const titleElement = useMemo(() => {
     let title: JSX.Element | null = null;
@@ -138,48 +126,32 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
     return title;
   }, [route.params.groupType]);
 
-  const baseplans: Baseplan[] = useMemo(() => {
-    const parentScreen = route.params.fromScreen;
-    if (!data || !offerProducts) return [];
-    const skus = sortPlansByPopularity(data.data['SUBSCRIPTION']);
-    const offerSkus = sortPlansByPopularity(offerProducts.data['SUBSCRIPTION']);
-    const baseplans: Baseplan[] = [];
+  const baseplans = useMemo(() => {
+    return getSubscriptionOfferBaseplans('SUBSCRIPTION');
+  }, [getSubscriptionOfferBaseplans]);
 
-    const setPopularPlan = (plan: Baseplan) => {
-      setSelectedBasePlan(plan);
-      const { label } = getPurchaseButtonLabel(plan, false, 'SUBSCRIPTION');
-      setButtonLabel(label);
-    };
-
-    skus.forEach((sku) => {
-      sku.baseplans.forEach((baseplan) => {
-        const hasOffers = baseplan.offers.length > 0;
-
-        if (hasOffers) {
-          const planCopies = transformOfferbaseplan(baseplan, parentScreen);
-          baseplans.push(...planCopies);
-          // The below logic should ideally be in a useEffect but since we know this is only called once, it's fine here
-          if (baseplan.isPopular) {
-            setPopularPlan(baseplan);
-          }
-        }
-      });
-    });
-
-    for (const sku of offerSkus) {
-      for (const plan of sku.baseplans) {
-        if (plan.validityType === 'LIFETIME') {
-          baseplans.push(plan);
-          if (plan.isPopular) {
-            setPopularPlan(plan);
-          }
-          break;
-        }
+  const handlePopularBasePlan = useCallback(
+    (baseplan: Baseplan) => {
+      if (baseplan.isPopular) {
+        setSelectedBasePlan(baseplan);
+        const { label } = getPurchaseButtonLabel(
+          baseplan,
+          route.params.groupType !== 'SUBSCRIPTION',
+          route.params.groupType
+        );
+        setButtonLabel(label);
       }
-    }
+    },
+    [route.params.groupType]
+  );
 
-    return baseplans;
-  }, [data, offerProducts, route.params.fromScreen]);
+  const handleInitialSelection = useCallback(() => {
+    if (baseplans.length > 0) {
+      baseplans.forEach((plan) => {
+        handlePopularBasePlan(plan);
+      });
+    }
+  }, [baseplans, handlePopularBasePlan]);
 
   const navigateToPrevScreen = useCallback(() => {
     if (navigation.canGoBack()) {
@@ -203,25 +175,6 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
     }
   }, [markOfferAsReadMutation, route.params.matchId]);
 
-  const fetchOffers = useCallback(async () => {
-    const appToken = userUuid;
-    const planMap = baseplans.map((item) => {
-      const offers = item.offers;
-      return offers.map((offer) => ({
-        offerId: offer.id,
-        productId: item.skuId,
-      }));
-    });
-    const { data } = await mutateAsync({
-      offer_details: planMap.flat().map((item) => ({
-        app_account_token: appToken,
-        offer_identifier: item.offerId,
-        product_sku_id: item.productId,
-      })),
-    });
-    setOfferSignatures(data.data.signatureDetails);
-  }, [baseplans, mutateAsync, userUuid]);
-
   const logErrorEvents = useCallback(
     (eventName: string, properties?: Record<string, string>) => {
       AnalyticsManager.logEvent({
@@ -244,15 +197,6 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
     []
   );
 
-  const getMetricsFromLabel = useCallback((label: string) => {
-    const metrics = label.split(' ');
-    if (metrics[1] == 'Lifetime') {
-      return { validityCount: 10000, validityType: 'Lifetime' };
-    } else {
-      return { validityCount: parseInt(metrics[1]), validityType: metrics[2] };
-    }
-  }, []);
-
   const onClickPlan = useCallback(
     (plan: Baseplan, label: string) => {
       const { validityCount, validityType } = getMetricsFromLabel(label);
@@ -266,7 +210,7 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
         base_pkan_identifier: plan.id,
       });
     },
-    [getMetricsFromLabel, logPurchaseScreenEvents]
+    [logPurchaseScreenEvents]
   );
 
   const onError = useCallback(
@@ -326,7 +270,10 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
     {
       baseplanId: selectedBasePlan?.id ?? '',
       skuId: selectedBasePlan?.skuId ?? '',
-      skuType: 'SUBSCRIPTION',
+      skuType:
+        selectedBasePlan?.validityType === 'Lifetime'
+          ? 'CONSUMABLE'
+          : 'SUBSCRIPTION',
     },
     'premium-discount',
     onSuccess,
@@ -359,7 +306,6 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
       initiateSubscription(skuId, basePlanId, offerId, iosOfferDetails);
     }
   }, [
-    getMetricsFromLabel,
     buttonLabel,
     selectedBasePlan,
     logPurchaseScreenEvents,
@@ -376,12 +322,13 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
         eventType: EventEnum.PremiumOfferScreen,
         eventName: 'Screen Opened',
       });
-
-      if (Platform.OS === 'ios') {
-        fetchOffers();
-      }
+      firstTimeRef.current = false;
     }
-  }, [fetchOffers, markOfferLimit]);
+  }, [markOfferLimit]);
+
+  useEffect(() => {
+    handleInitialSelection();
+  }, [handleInitialSelection]);
 
   return (
     <Pressable style={styles.wrapper} onPress={navigateToPrevScreen}>
@@ -473,8 +420,8 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
           onAnimationFinish={onSuccessAnimationFinish}
         />
       </Modal>
-      {/* loader modal */}
 
+      {/* loader modal */}
       <Modal
         statusBarTranslucent
         transparent

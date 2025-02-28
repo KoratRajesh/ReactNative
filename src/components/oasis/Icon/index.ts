@@ -26,6 +26,7 @@ export { default as HeartIcon } from './Heart';
 export { default as InfoIcon } from './Info';
 
 export { default as LocationIcon } from './Location';
+export { default as LockIcon } from './Lock';
 export { default as LikeIcon } from './Like';
 
 export { default as MediaStorageIcon } from './MediaStorage';
@@ -83,6 +84,7 @@ export { default as DiesIcon } from './Dies';
 export { default as ContactsIcon } from './Contacts';
 export { default as ListIcon } from './List';
 export { default as TipsIcon } from './Tips';
+export { default as MinusIcon } from './Minus';
 export { default as BirthdayIcon } from './Birthday';
 export type { Props as IconProps } from './types';
 

@@ -6,6 +6,10 @@ enum NetworkError {
   RotateRefreshToken = 'ROTATE_REFRESH_TOKEN',
 }
 
+enum PaymentError {
+  RaceCondition = 'RACE_CONDITION',
+}
+
 class NetworkErrorHandler {
   static ErrorCodeMapping = {
     401: NetworkError.Logout,
@@ -49,6 +53,8 @@ const retryCondition = (count: number, error: Error): boolean => {
     case NetworkError.Logout:
       return false;
     case NetworkError.RotateRefreshToken:
+      return count <= 2;
+    case PaymentError.RaceCondition:
       return count <= 2;
   }
   return false;
