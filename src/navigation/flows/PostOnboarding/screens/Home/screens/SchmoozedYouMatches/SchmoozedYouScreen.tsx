@@ -359,15 +359,18 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   //     <IncognitoInfoCard />
   //   </Show>
   // );
+  const previousScrollY = useRef(0);
 
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const { layoutMeasurement, contentOffset, contentSize } = event.nativeEvent;
-
+    const currentScrollY = contentOffset.y;
+    const isScrollingDown = currentScrollY > previousScrollY.current;
     const isAtBottom =
       layoutMeasurement.height + contentOffset.y >= contentSize.height - 20; // Buffer of 20px
-    if (isAtBottom && hasSomeLockedMatches) {
+    if (isAtBottom && hasSomeLockedMatches && isScrollingDown) {
       moreMatchesSheetRef.current?.present();
     }
+    previousScrollY.current = currentScrollY;
   };
 
   return (

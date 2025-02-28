@@ -21,9 +21,13 @@ const MoreMatchesSheet = () => {
     MetaInfoStorageKeys.SYFilter
   );
 
-  const count = filterConfig?.filters.find(
-    (filter) => filter.key === selectedFilter
-  )?.count;
+  const count =
+    filterConfig?.filters.find((filter) => filter.key === selectedFilter)
+      ?.count ?? 0;
+
+  const countDisplayThreshold =
+    filterConfig?.filters.find((filter) => filter.key === selectedFilter)
+      ?.countDisplayThreshold ?? 500;
 
   const description = filterConfig?.filters.find(
     (filter) => filter.key === selectedFilter
@@ -100,7 +104,8 @@ const MoreMatchesSheet = () => {
           style={[styles.text, { color: colors.primary.yaleBlue }]}
           variant="b-ultra"
         >
-          {count} new matches are waiting!
+          {count > countDisplayThreshold ? countDisplayThreshold + '+' : count}{' '}
+          new matches are waiting!
         </StyledText>
         <StyledText style={styles.text} variant="b-ultra">
           {description}

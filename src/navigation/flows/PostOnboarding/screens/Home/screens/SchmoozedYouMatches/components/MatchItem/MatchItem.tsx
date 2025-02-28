@@ -42,7 +42,8 @@ const MatchItem = ({
       ? '♥️ Your crush'
       : '♥️ Has a crush on you';
 
-  const hasUserAction = isSuperliked || isComplimented || isCrushMatch;
+  const hasUserAction =
+    (isSuperliked || isComplimented || isCrushMatch) && !isLocked;
   const gradientColors = isCrushMatch
     ? [colors.semantics.aquaGreen, colors.semantics.aquaGreen]
     : isSuperliked
