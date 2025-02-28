@@ -1,4 +1,3 @@
-import { MatchProfile } from '@api/v3/matches/types';
 import {
   SchmoozedYouCacheData,
   useFetchInitData,
@@ -10,10 +9,12 @@ import {
   useViewProfileMutation,
 } from '@hooks';
 import { useCallback, useMemo, useState } from 'react';
-import { getGridMatches } from '../../utils';
+
+import { MatchProfile } from '@api/v3/matches/types';
 import { MatchReaction } from '@types';
-import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
+import { getGridMatches } from '../../utils';
+import { useQueryClient } from '@providers';
 
 const hasMatchId = (
   matchSet: Set<{ matchId: number; reaction: MatchReaction }>,
@@ -121,13 +122,7 @@ const useCalculateSyGrid = () => {
       }
     });
 
-    lockedMatches.push(
-      ...matchList.lockedMatches.filter(
-        (item) =>
-          item.matchUserActions.compliments.length == 0 &&
-          !item.matchUserActions.isSuperliked
-      )
-    );
+    lockedMatches.push(...matchList.lockedMatches);
 
     // Calculate how much space is left for the rest of the matches
     const totalItems =

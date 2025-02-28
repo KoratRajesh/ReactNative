@@ -17,11 +17,13 @@ const OnboardingIntro = ({ text, imageType, onPress, isLoading }: Props) => {
             {text}
           </StyledText>
         </View>
-        <FastImage
-          resizeMode="contain"
-          source={{ uri: onboardingPicture ?? '' }}
-          style={styles.image}
-        />
+        <View style={styles.imageWrapper}>
+          <FastImage
+            resizeMode="cover"
+            source={{ uri: onboardingPicture ?? '' }}
+            style={styles.image}
+          />
+        </View>
         <View style={styles.buttonWrapper}>
           <BaseButton
             isDisabled={isLoading}

@@ -56,16 +56,12 @@ export const usePromptNudge = ({ beforeMatch }: UsePromptNudgeProps) => {
   }, []);
 
   const getDynamicMessage = useCallback(
-    (userName?: string) => {
+    (u2Gender?: 'Male' | 'Female' | 'Non-Binary') => {
       const copies = {
         Male: {
           before: [
             {
-              message: `${userName} likes profiles with prompts. Add your prompt to impress them.`,
-              highlightedWords: ['Add your prompt'],
-            },
-            {
-              message: `Your next match might want more. Add a prompt now to get noticed!`,
+              message: `He has added a prompt. Add a prompt in your profile to stand out.`,
               highlightedWords: ['Add a prompt'],
             },
           ],
@@ -79,12 +75,8 @@ export const usePromptNudge = ({ beforeMatch }: UsePromptNudgeProps) => {
         Female: {
           before: [
             {
-              message: `Get more than just a "Hi". Add prompts so the first move gets easier.`,
-              highlightedWords: ['Add prompts'],
-            },
-            {
-              message: `Get better compliments from your next matches. Add a witty prompt!`,
-              highlightedWords: ['Add a witty prompt!'],
+              message: `She has added a prompt. Add a prompt in your profile to stand out.`,
+              highlightedWords: ['Add a prompt'],
             },
           ],
           after: [
@@ -97,12 +89,8 @@ export const usePromptNudge = ({ beforeMatch }: UsePromptNudgeProps) => {
         'Non-Binary': {
           before: [
             {
-              message: `Get more than just a "Hi". Add prompts so the first move gets easier.`,
-              highlightedWords: ['Add prompts'],
-            },
-            {
-              message: `Get better compliments from your next matches. Add a witty prompt!`,
-              highlightedWords: ['Add a witty prompt!'],
+              message: `They added a prompt. Add a prompt in your profile to stand out.`,
+              highlightedWords: ['Add a prompt'],
             },
           ],
           after: [
@@ -114,17 +102,11 @@ export const usePromptNudge = ({ beforeMatch }: UsePromptNudgeProps) => {
         },
       };
 
-      const genderCopies = copies[userData?.gender ?? 'Male'];
       if (beforeMatch) {
-        const storageKey = MetaInfoStorageKeys.MatchRecPromtNudge;
-        const nudgeDataString =
-          primitiveStorage.getString(storageKey) || '{"date": "", "count": 0}';
-        const nudgeData = JSON.parse(nudgeDataString);
-        const count = nudgeData.count || 0;
-
-        const messageIndex = count % genderCopies['before'].length;
-        return genderCopies['before'][messageIndex];
+        const genderCopies = copies[u2Gender ?? 'Male'];
+        return genderCopies['before'][0];
       } else {
+        const genderCopies = copies[userData?.gender ?? 'Male'];
         return genderCopies['after'][0];
       }
     },

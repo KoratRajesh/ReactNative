@@ -4,6 +4,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { StorageKeys, primitiveStorage } from '@storage';
 import { authorizeUser, signIn } from '@api';
 
+import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import Constants from 'expo-constants';
 import { FirebaseAuthTypes } from '@react-native-firebase/auth';
 import { Platform } from 'react-native';
@@ -26,6 +27,7 @@ const signInToServer = async (
     eventType: EventEnum.Login,
     eventName: 'BE Login Initiated',
   });
+  AnalyticsManager.sendAppEventToAdjust(AdjustEventTokenEnum.LoginInitiated);
 
   const { authToken, authTokenExpiresIn, refreshToken, userId } =
     await authorizeUser({

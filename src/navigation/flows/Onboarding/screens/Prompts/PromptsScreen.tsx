@@ -6,7 +6,7 @@ import { ProfileProgressBar } from '../../components';
 import { useProfileProgress } from '../../hooks';
 import { type Props } from './types';
 import styles from './styles';
-import { useUserDetailsQuery } from '@hooks';
+import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import { PickPrompt, SinglePrompt } from './components';
 import { Prompt } from '@types';
 import { useCallback, useMemo } from 'react';
@@ -26,6 +26,7 @@ const PromptsScreen = ({ navigation }: Props) => {
   const increaseProgress = useProfileProgress(
     (progress) => progress.increaseProgress
   );
+  const { mutateAsync } = useUserDetailsMutation();
   const totalPrompts = userDetails?.prompts.length ?? 0;
   const buttonLabel = totalPrompts > 0 ? 'Continue' : 'Skip';
   const onPressEdit = (item: Prompt, index: number) => {
@@ -91,6 +92,10 @@ const PromptsScreen = ({ navigation }: Props) => {
         action: buttonLabel,
         ...(totalPrompts > 0 && { prompts_added: totalPrompts }),
       },
+    });
+    mutateAsync({
+      isOnboarding: true,
+      onboardingStatus: 'PROMPTS',
     });
     navigation.navigate('Schmoozer', {
       profilePic: userDetails?.firstImage ?? '',

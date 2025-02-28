@@ -27,6 +27,7 @@ export type GetSchmoozedYouAPIResponse = {
       filters: {
         label_name: string;
         key: string;
+        count_display_threshold: number;
         selected_icon_url: string;
         unselected_icon_url: string;
         backend_filter_key?: string;
@@ -69,6 +70,7 @@ export type SyMatchesResponse = {
       filters: {
         labelName: string;
         key: string;
+        countDisplayThreshold: number;
         selectedIconUrl: string;
         unselectedIconUrl: string;
         backendFilterKey?: string;

@@ -13,6 +13,7 @@ const styles = StyleSheet.create({
   },
   icon: { aspectRatio: 1, height: dimensions[5] },
   wrapper: {
+    alignItems: 'center',
     backgroundColor: colors.background.white,
     borderRadius: dimensions[3],
     flexDirection: 'row',
