@@ -6,15 +6,29 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 import { useEffect, useState } from 'react';
 import { Props } from './types';
 import styles from './styles';
+import { useMemeTaggingData } from '@hooks';
+import { CommonSeed } from '@api/v3/ugc/types';
 
 const CategorySubtopicView = ({
   onCrossPress,
   data,
   isLeftSide,
   toggleSeed,
-  selectedChips,
+  mainTopicID,
 }: Props) => {
-  const isSelected = (tagId: number) => selectedChips.includes(tagId);
+  const { data: taggingData } = useMemeTaggingData();
+
+  const isSelected = (seed: CommonSeed) => {
+    if (!taggingData) return false;
+    const mapCopy = new Map(taggingData.currentMeme.categories);
+    const mainTopic = mapCopy.get(mainTopicID);
+    if (mainTopic) {
+      const updatedGroups = new Map(mainTopic.groups);
+      return updatedGroups.has(seed.tagId);
+    }
+    return false;
+  };
+
   const [showShadow, setShowShadow] = useState(false);
 
   useEffect(() => {
@@ -46,7 +60,7 @@ const CategorySubtopicView = ({
             key={`${item}-${index}`}
             style={[
               styles.chipWrapper,
-              isSelected(item.tagId)
+              isSelected(item)
                 ? {
                     backgroundColor: colors.background.tidalGreen,
                     borderColor: colors.greenShades.greenDull1,
@@ -54,13 +68,13 @@ const CategorySubtopicView = ({
                 : null,
             ]}
             onPress={() => {
-              toggleSeed(item, !isSelected(item.tagId), false, index);
+              toggleSeed(item, !isSelected(item), false, index);
             }}
           >
             <StyledText
               variant="c1-m"
               style={
-                isSelected(item.tagId)
+                isSelected(item)
                   ? styles.selectedSubTopicName
                   : styles.normalSubTopicName
               }

@@ -6,8 +6,10 @@ import {
   useFetchUgcProfile,
   useUserDetailsQuery,
 } from '@hooks';
-import { MemeOfficerCard } from '@navigation/flows/PostOnboarding/components';
-import { UgcMemesField } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields';
+import {
+  MemeOfficerCard,
+  UploadedMemeView,
+} from '@navigation/flows/PostOnboarding/components';
 import { useNavigation } from '@react-navigation/native';
 import { NewUgcMeme } from '@types';
 import { useCallback, useMemo, useRef } from 'react';
@@ -15,6 +17,7 @@ import { View } from 'react-native';
 import { EditProfileNavigationProp } from '../../../types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { CreateHandleBottomSheet } from '../../../../UserProfileOverview/components';
+import styles from './styles';
 
 const Memes = () => {
   const handleSheetRef = useRef<BottomSheetRef>(null);
@@ -70,9 +73,21 @@ const Memes = () => {
     }
   }, [initData, navigateToMemeProfile, navigation, ugcUser]);
 
+  const onTapAddMemes = (
+    images: {
+      path: string;
+      mime: string;
+    }[]
+  ) => {
+    navigation.navigate('UGC', {
+      screen: 'MemeTagging',
+      params: { images },
+    });
+  };
+
   return (
     <View>
-      <View style={{ gap: 4, marginBottom: 20 }}>
+      <View style={styles.wrapper}>
         <StyledText variant="h3">My life in memes</StyledText>
         <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
           Show off your vibe with your favourite memes
@@ -83,36 +98,24 @@ const Memes = () => {
         fallback={
           <View>
             {ugcUser ? (
-              <View style={{ gap: 20 }}>
-                <MemeOfficerCard
-                  navigateToCreateHandle={navigateToCreateHandle}
-                  navigateToMemeProfile={navigateToUgc}
-                  navigateToAddMemes={(images) => {
-                    navigation.navigate('UGC', {
-                      screen: 'MemeTagging',
-                      params: { images },
-                    });
-                  }}
-                />
-              </View>
+              <MemeOfficerCard
+                flow="edit_profile"
+                navigateToAddMemes={onTapAddMemes}
+                navigateToCreateHandle={navigateToCreateHandle}
+                navigateToMemeProfile={navigateToUgc}
+              />
             ) : null}
           </View>
         }
       >
-        <UgcMemesField
+        <UploadedMemeView
           data={ugcMemes.slice(0, 4)}
-          flow="edit-profile"
           otherUserId={data?.userId ?? 0}
           ownerName={data?.firstName ?? ''}
           totalCount={totalMemes}
-          variant={'blue'}
         />
       </Show>
-      <BottomSheet
-        ref={handleSheetRef}
-        enablePanDownToClose={false}
-        snapPoints={['100%']}
-      >
+      <BottomSheet ref={handleSheetRef}>
         <CreateHandleBottomSheet
           closeBottomSheet={() => handleSheetRef.current?.dismiss()}
           onSuccess={navigateToMemeProfile}

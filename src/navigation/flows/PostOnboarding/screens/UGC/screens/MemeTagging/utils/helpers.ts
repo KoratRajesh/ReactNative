@@ -15,7 +15,8 @@ import { QueryKeyGenerator } from '@utils';
  */
 export const setInitialMemeData = (
   image: LocalImageData,
-  index: number
+  index: number,
+  uploadedMemeUrl?: string
 ): TagMemeItemData => {
   const publishSectionsPrefill = queryClient.getQueryData<UgcProfileQueryData>(
     QueryKeyGenerator.UgcProfile()
@@ -40,5 +41,6 @@ export const setInitialMemeData = (
     miscTags: new Map(),
     identifier: index,
     publishSections: computePublishSections(),
+    uploadedMemeUrl: uploadedMemeUrl,
   };
 };

@@ -129,7 +129,11 @@ const CollapsibleTabView = ({
   setTabIndex,
   tabIndex,
   renderItem,
+  onAddMemes,
 }: Props) => {
+  const { data: ugcProfile } = useFetchUgcProfile({
+    select: (data) => data.ugcUser,
+  });
   const { data: allUgcRelatedConfigs } = useFetchInitData({
     select: (data) => data.allUgcRelatedConfigs,
   });
@@ -232,6 +236,11 @@ const CollapsibleTabView = ({
   };
 
   const renderHeader = () => {
+    if (
+      routes[tabIndex].key === 'profile' ||
+      ugcProfile?.state === 'NO_UGC_MEME_UPLOADED'
+    )
+      return;
     const y = scrollY.interpolate({
       inputRange: [0, HeaderHeight],
       outputRange: [0, -HeaderHeight],
@@ -282,17 +291,20 @@ const CollapsibleTabView = ({
     route: { key: string; title: string };
   }) => {
     // const focused = route.key === routes[tabIndex].key;
-
+    const noUgcMemeUploaded = ugcProfile?.state === 'NO_UGC_MEME_UPLOADED';
     let renderedData: NewUgcMeme[] = [];
-    let emptyText = '';
+    let emptyTitle = '';
+    let emptySubTitle = '';
     switch (route.key) {
       case 'profile':
         renderedData = profileMemes;
-        emptyText = 'Show off your sense of humor to your matches';
+        emptyTitle = 'No memes yet';
+        emptySubTitle = 'Show off your sense of humor to your matches';
         break;
       case 'memeverse':
         renderedData = memeverseMemes;
-        emptyText = 'Upload memes help others match based on your memes';
+        emptyTitle = 'Post anonymously to Schmooze memeverse';
+        emptySubTitle = 'and help others match based on your memes';
         break;
       default:
         break;
@@ -300,13 +312,20 @@ const CollapsibleTabView = ({
     return (
       <TabScene
         data={renderedData}
-        emptyFallback={<MemeListFallback text={emptyText} />}
         headerHeight={headerHeight ?? 0}
         numCols={2}
         renderItem={renderItem}
         scrollY={scrollY}
         tabBarHeight={tabBarHeight ?? 0}
         tabIndex={tabIndex}
+        emptyFallback={
+          <MemeListFallback
+            showAddButton={noUgcMemeUploaded}
+            subtitle={emptySubTitle}
+            title={emptyTitle}
+            onAddPress={onAddMemes}
+          />
+        }
         onMomentumScrollBegin={onMomentumScrollBegin}
         onMomentumScrollEnd={onMomentumScrollEnd}
         onScrollEndDrag={onScrollEndDrag}
@@ -361,6 +380,14 @@ const CollapsibleTabView = ({
         initialLayout={{
           height: 0,
           width: Dimensions.get('window').width,
+        }}
+        style={{
+          flex: 1,
+          marginTop:
+            routes[tabIndex].key === 'profile' ||
+            ugcProfile?.state === 'NO_UGC_MEME_UPLOADED'
+              ? -HeaderHeight
+              : 0,
         }}
         onIndexChange={(index) => {
           syncScrollOffset();

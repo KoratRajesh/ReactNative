@@ -1,8 +1,14 @@
 import { useState } from 'react';
 import { Modal, Pressable, View } from 'react-native';
 
-import { colors } from '@foundation';
-import { Divider, LoadingModal, Show, StyledText } from '@components';
+import { colors, dimensions } from '@foundation';
+import {
+  DeleteIcon,
+  Divider,
+  LoadingModal,
+  Show,
+  StyledText,
+} from '@components';
 
 import styles from './styles';
 import { Props } from './types';
@@ -45,6 +51,8 @@ const MemePreviewModal = ({
       },
     });
   };
+  const openOnlyMemeverseDeleteModal = () => {};
+
   const onDelete = () => {
     AnalyticsManager.logEvent({
       eventName: 'More options-Delete',
@@ -99,11 +107,31 @@ const MemePreviewModal = ({
         </Pressable>
         <Divider color={colors.divider.dividerWhiteDiv} />
         <Show when={item.isDeletable}>
-          <Pressable style={styles.itemWrapper} onPress={onDelete}>
-            <StyledText style={{ color: colors.semantics.cinnamonRed }}>
-              Delete
-            </StyledText>
-          </Pressable>
+          <>
+            <Show when={item.parentSection.includes('memeverse')}>
+              <Pressable
+                style={styles.optionWrapper}
+                onPress={openOnlyMemeverseDeleteModal}
+              >
+                <StyledText
+                  style={{ color: colors.semantics.cinnamonRed }}
+                  variant="b2-m"
+                >
+                  Remove from memeverse
+                </StyledText>
+                <DeleteIcon
+                  color={colors.semantics.cinnamonRed}
+                  size={dimensions[5]}
+                  strokeWidth={2}
+                />
+              </Pressable>
+            </Show>
+            <Pressable style={styles.itemWrapper} onPress={onDelete}>
+              <StyledText style={{ color: colors.semantics.cinnamonRed }}>
+                Delete
+              </StyledText>
+            </Pressable>
+          </>
         </Show>
       </View>
       <Modal

@@ -23,22 +23,26 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import useDeleteMemes from '../../../../utils/useDeleteMemes';
 
 const MemeOptions = ({ onClose, item, onPressPrivacySettings }: Props) => {
-  const isPinned = item.isPinned;
-  // const navigation = useNavigation<MemeProfileNavigationProp>();
-  // for the meme delete modal
+  const isPinned = 'isPinned' in item && item.isPinned ? true : false;
   const [isDeleteModalVisible, setIsDeleteModalVisible] = useState(false);
+  const [isDeleteOnlyProfile, setIsDeleteOnlyProfile] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
-  // const navigateToUgcActions = useCallback(() => {
-  //   onClose();
-  //   setTimeout(() => {
-  //     navigation.navigate('UgcActions', {
-  //       ugcMemeId: item.ugcMemeId,
-  //     });
-  //   }, 200);
-  // }, [item.ugcMemeId, navigation, onClose]);
+  const openOnlyProfileDeleteModal = () => {
+    setIsDeleteOnlyProfile(true);
+    AnalyticsManager.logEvent({
+      eventName: 'Long press-Delete',
+      eventType: EventEnum.UGCMyMemeScreen,
+      properties: {
+        id: item.ugcMemeId,
+        section: item.parentSection,
+      },
+    });
+    setIsDeleteModalVisible(true);
+  };
 
   const openDeleteModal = () => {
+    setIsDeleteOnlyProfile(false);
     AnalyticsManager.logEvent({
       eventName: 'Long press-Delete',
       eventType: EventEnum.UGCMyMemeScreen,
@@ -100,11 +104,6 @@ const MemeOptions = ({ onClose, item, onPressPrivacySettings }: Props) => {
   });
   return (
     <View style={styles.wrapper}>
-      {/* <Pressable style={styles.optionWrapper} onPress={navigateToUgcActions}>
-        <StyledText variant="b2-m">Select</StyledText>
-        <SelectIcon color={colors.common.black} size={dimensions[4]} />
-      </Pressable> */}
-      <Divider />
       <Show when={item.parentSection === 'profile'}>
         <>
           <PinSection
@@ -128,19 +127,39 @@ const MemeOptions = ({ onClose, item, onPressPrivacySettings }: Props) => {
       </Pressable>
       <Divider />
       <Show when={item.isDeletable}>
-        <Pressable style={styles.optionWrapper} onPress={openDeleteModal}>
-          <StyledText
-            style={{ color: colors.semantics.cinnamonRed }}
-            variant="b2-m"
-          >
-            Delete
-          </StyledText>
-          <DeleteIcon
-            color={colors.semantics.cinnamonRed}
-            size={dimensions[5]}
-            strokeWidth={2}
-          />
-        </Pressable>
+        <>
+          <Show when={item.parentSection.includes('memeverse')}>
+            <Pressable
+              style={styles.optionWrapper}
+              onPress={openOnlyProfileDeleteModal}
+            >
+              <StyledText
+                style={{ color: colors.semantics.cinnamonRed }}
+                variant="b2-m"
+              >
+                Remove from profile
+              </StyledText>
+              <DeleteIcon
+                color={colors.semantics.cinnamonRed}
+                size={dimensions[5]}
+                strokeWidth={2}
+              />
+            </Pressable>
+          </Show>
+          <Pressable style={styles.optionWrapper} onPress={openDeleteModal}>
+            <StyledText
+              style={{ color: colors.semantics.cinnamonRed }}
+              variant="b2-m"
+            >
+              Delete
+            </StyledText>
+            <DeleteIcon
+              color={colors.semantics.cinnamonRed}
+              size={dimensions[5]}
+              strokeWidth={2}
+            />
+          </Pressable>
+        </>
       </Show>
 
       <DeleteMemeModal
@@ -148,7 +167,11 @@ const MemeOptions = ({ onClose, item, onPressPrivacySettings }: Props) => {
         ids={[item.ugcMemeId]}
         isLoading={isLoading}
         isVisible={isDeleteModalVisible ? !isLoading : false}
-        textKey={determineTextKey(item.publishSections)}
+        textKey={
+          isDeleteOnlyProfile
+            ? 'profile_only_del'
+            : determineTextKey(item.publishSections)
+        }
         onClose={onClose}
       />
       <Modal

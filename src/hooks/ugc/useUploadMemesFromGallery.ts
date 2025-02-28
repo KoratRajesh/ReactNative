@@ -9,6 +9,7 @@ import { useFetchUgcProfile } from '@hooks';
 type Props = {
   maxFiles?: number;
   canUploadVideo?: boolean;
+  multiSelection: boolean;
 };
 
 const useUploadMemesFromGallery = () => {
@@ -16,6 +17,7 @@ const useUploadMemesFromGallery = () => {
   const getMemeFromGallery = async ({
     maxFiles = 4,
     canUploadVideo = false,
+    multiSelection,
   }: Props) => {
     const isUploadingFirstTime =
       memeOfficerData?.ugcUser.state === 'NO_UGC_MEME_UPLOADED';
@@ -72,7 +74,7 @@ const useUploadMemesFromGallery = () => {
       mediaType: canUploadVideo ? 'any' : 'photo',
       compressImageQuality: 0.8,
       forceJpg: true,
-      multiple: !isUploadingFirstTime,
+      multiple: multiSelection,
       maxFiles: isUploadingFirstTime ? 1 : maxFiles,
       minFiles: 1,
       smartAlbums: [

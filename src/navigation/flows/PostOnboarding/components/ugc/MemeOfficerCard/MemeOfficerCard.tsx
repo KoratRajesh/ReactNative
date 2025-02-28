@@ -2,7 +2,6 @@ import { Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
 import { NavigationProp } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/types';
-
 import { styles } from './styles';
 import {
   BaseButton,
@@ -12,15 +11,12 @@ import {
   StyledText,
   UploadIcon,
 } from '@components';
-import FeaturedTitle from '../FeaturedTitle';
-
 import type {
   CreateHandleButtonProps,
   FeaturedCreatorFlowProps,
   Props,
   UploadMemesButtonProps,
 } from './types';
-import EngagementCard from '../EngagementCard';
 import { colors, dimensions } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { CreatorInfo } from '@navigation/flows/PostOnboarding/screens/UGC/components';
@@ -29,11 +25,14 @@ import {
   useUploadMemesFromGallery,
   useFetchUgcProfile,
 } from '@hooks';
+import { BasicEmptyDataTile } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileEdit/components/BasicEmptyDataTile';
+import UgcEntryCard from '../UgcEntryCard';
 
 const MemeOfficerCard = ({
   navigateToCreateHandle,
   navigateToAddMemes,
   navigateToMemeProfile,
+  flow,
 }: Props) => {
   const navigation = useNavigation<NavigationProp>();
   const { data: ugcProfile } = useFetchUgcProfile({
@@ -48,6 +47,7 @@ const MemeOfficerCard = ({
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
+
   const onCreateHandle = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.UGCPopUp,
@@ -55,6 +55,7 @@ const MemeOfficerCard = ({
     });
     navigateToCreateHandle();
   };
+
   const onPressUpload = async () => {
     const isUploadingFirstTime = noUgcMemeUploaded;
     const tncAccepted = config?.ugcTncAccepted;
@@ -62,13 +63,14 @@ const MemeOfficerCard = ({
       navigation.navigate('UGC', { screen: 'TnC' });
       return;
     }
-    const maxFiles = isUploadingFirstTime ? 1 : 4;
+    const maxFiles = isUploadingFirstTime ? 1 : 1;
 
     AnalyticsManager.logEvent({
       eventType: EventEnum.MyProfileScreen,
       eventName: 'Upload A Meme',
     });
     const images = await getMemeFromGallery({
+      multiSelection: false,
       maxFiles: maxFiles,
       canUploadVideo: ugcProfile?.permissions.uploads.video,
     });
@@ -106,67 +108,54 @@ const MemeOfficerCard = ({
     }
   };
 
+  console.log(noUgcMemeUploaded);
   return (
-    <Pressable style={styles.container} onPress={onPressCard}>
-      <View style={styles.innerWrapper}>
-        <Show when={!noUgcMemeUploaded || isFeaturedCreator}>
-          <FeaturedTitle
-            hasUploaded={!noUgcMemeUploaded}
-            navigateToMemeProfile={navigateToMemeProfile}
-            showButton={showButton}
-            type={ugcProfile?.type ?? 'UGC_NORMAL_CREATOR'}
-          />
+    <Show
+      when={!noUgcMemeUploaded}
+      fallback={
+        <Show
+          when={flow === 'user_profile'}
+          fallback={
+            <BasicEmptyDataTile
+              imageSource={require('@assets/images/common/memes.webp')}
+              title={'Add Memes'}
+              onPress={onPressCard}
+            />
+          }
+        >
+          <Pressable style={styles.container} onPress={onPressCard}>
+            <UgcEntryCard isForEmpty />
+          </Pressable>
         </Show>
+      }
+    >
+      <Pressable style={styles.container} onPress={onPressCard}>
+        {/* <Show when={!noUgcMemeUploaded || isFeaturedCreator}>
+            <FeaturedTitle
+              hasUploaded={!noUgcMemeUploaded}
+              navigateToMemeProfile={navigateToMemeProfile}
+              showButton={showButton}
+              type={ugcProfile?.type ?? 'UGC_NORMAL_CREATOR'}
+            />
+          </Show> */}
         <Show
           fallback={
-            <View
-              style={{
-                flexDirection: 'row',
-                flex: 1,
-                gap: 16,
-                alignItems: 'center',
-              }}
-            >
+            <View style={styles.emptyMemeWrapper}>
               <FastImage
                 resizeMode="contain"
+                style={styles.badgeImage}
                 source={{
                   uri: ugcProfile?.badgeUrl,
                 }}
-                style={{
-                  height: 62,
-                  width: 62,
-                }}
               />
-              <View
-                style={{
-                  flexDirection: 'row',
-                  flex: 1,
-                  gap: 8,
-                }}
-              >
-                <View
-                  style={{
-                    flex: 1,
-                    gap: 4,
-                  }}
-                >
+              <View style={styles.addMemeCardWrpper}>
+                <View style={styles.addMemeInsideWrap}>
                   <Show when={!isFeaturedCreator}>
-                    <View
-                      style={{
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                      }}
-                    >
+                    <View style={styles.emptyAddMemeCard}>
                       <StyledText variant="h4">Are you a meme lord?</StyledText>
                     </View>
                   </Show>
-                  <StyledText
-                    variant="b2-m"
-                    style={{
-                      color: colors.typography.onyx,
-                      flex: 1,
-                    }}
-                  >
+                  <StyledText style={styles.emptyCardInfo} variant="b2-m">
                     {isFeaturedCreator
                       ? `Welcome to Schmooze’s creator program! Get started with your own exclusive creator handle :)`
                       : `Upload the funniest memes and show off your sense of humor!`}
@@ -187,18 +176,17 @@ const MemeOfficerCard = ({
             (isFeaturedCreator && !!ugcProfile?.handleName)
           }
         >
-          <EngagementCard
-            badgeUrl={ugcProfile?.badgeUrl ?? ''}
-            rightSwipes={ugcProfile?.engagementMetrics.rightSwipes ?? ''}
-            totalMemes={ugcProfile?.liveMemes ?? 0}
-            type={ugcProfile?.type ?? 'UGC_NORMAL_CREATOR'}
-          />
+          {/* <Show when={!noUgcMemeUploaded || isFeaturedCreator}>
+            <FeaturedTitle
+              hasUploaded={!noUgcMemeUploaded}
+              navigateToMemeProfile={navigateToMemeProfile}
+              showButton={showButton}
+              type={ugcProfile?.type ?? 'UGC_NORMAL_CREATOR'}
+            />
+          </Show> */}
+          <UgcEntryCard isForEmpty={false} />
         </Show>
-        <View
-          style={{
-            gap: 4,
-          }}
-        >
+        <View style={styles.creatorInfoWrap}>
           <Show when={!!ugcProfile?.handleName}>
             <CreatorInfo
               handleName={ugcProfile?.handleName ?? ''}
@@ -207,15 +195,16 @@ const MemeOfficerCard = ({
             />
           </Show>
         </View>
-      </View>
-      <Show when={isFeaturedCreator}>
-        <FeaturedCreatorFlow
-          hasHandle={!ugcProfile?.handleName}
-          navigateToCreateHandle={onCreateHandle}
-          onPressUpload={onPressUpload}
-        />
-      </Show>
-    </Pressable>
+
+        <Show when={isFeaturedCreator}>
+          <FeaturedCreatorFlow
+            hasHandle={!ugcProfile?.handleName}
+            navigateToCreateHandle={onCreateHandle}
+            onPressUpload={onPressUpload}
+          />
+        </Show>
+      </Pressable>
+    </Show>
   );
 };
 
@@ -248,7 +237,7 @@ const CreateHandleButton = ({
 
 const UploadMemesButton = ({ onPressUpload }: UploadMemesButtonProps) => {
   return (
-    <View style={{}}>
+    <View>
       <BaseButton
         icon={<UploadIcon size={dimensions[4]} />}
         label="Upload a meme"

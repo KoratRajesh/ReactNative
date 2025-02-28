@@ -29,7 +29,7 @@ const styles = StyleSheet.create({
   },
   formWrapper: {
     gap: dimensions[5],
-    paddingBottom: dimensions[15],
+    paddingBottom: dimensions[24],
     paddingTop: dimensions[3],
   },
   insidewrapper: {

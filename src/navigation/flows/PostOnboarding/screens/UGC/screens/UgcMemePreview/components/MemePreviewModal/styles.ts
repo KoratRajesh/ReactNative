@@ -14,6 +14,12 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   itemWrapper: { alignItems: 'center', paddingVertical: dimensions[5] },
+  optionWrapper: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: 12,
+  },
   wrapper: {
     flex: 1,
     justifyContent: 'flex-end',

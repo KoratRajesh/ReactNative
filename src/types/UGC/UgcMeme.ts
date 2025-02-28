@@ -15,6 +15,7 @@ export interface BaseUgcMemeRaw {
   published_at: Date;
   content_blurhash: string;
   published_at_ts: number;
+  is_tagged: boolean;
 }
 
 export interface MemeverseUgcMemeRaw extends BaseUgcMemeRaw {

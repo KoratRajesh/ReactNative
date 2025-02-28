@@ -64,14 +64,14 @@ const useToggleSelectableSeed = ({ tags, type }: Props) => {
   const multipleSetter = ({ tagsMap, tag, maxReached }: MapSetter) => {
     const mapCopy = new Map(tagsMap);
 
-    if (!mapCopy.has(tag.id) && maxReached) {
+    if (!mapCopy.has(tag.tagId) && maxReached) {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
       return;
     }
-    if (mapCopy.has(tag.id)) {
-      mapCopy.delete(tag.id);
+    if (mapCopy.has(tag.tagId)) {
+      mapCopy.delete(tag.tagId);
     } else {
-      mapCopy.set(tag.id, tag);
+      mapCopy.set(tag.tagId, tag);
     }
 
     return mapCopy;
@@ -82,12 +82,12 @@ const useToggleSelectableSeed = ({ tags, type }: Props) => {
    */
   const singleSetter = ({ tagsMap, tag }: MapSetter) => {
     const mapCopy = new Map(tagsMap);
-    if (mapCopy.has(tag.id)) {
-      mapCopy.delete(tag.id);
+    if (mapCopy.has(tag.tagId)) {
+      mapCopy.delete(tag.tagId);
       return mapCopy;
     }
     mapCopy.clear();
-    mapCopy.set(tag.id, tag);
+    mapCopy.set(tag.tagId, tag);
 
     return mapCopy;
   };

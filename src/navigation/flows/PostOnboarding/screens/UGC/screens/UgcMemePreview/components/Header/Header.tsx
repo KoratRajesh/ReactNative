@@ -4,12 +4,11 @@ import {
   CrossIcon,
   MenuHorizontalIcon,
   StyledText,
-  TopNavIconButton,
 } from '@components';
 import { colors, dimensions } from '@foundation';
 
 import { useCallback, useRef, useState } from 'react';
-import { Modal, View } from 'react-native';
+import { Modal, Pressable, View } from 'react-native';
 
 import { Props } from './types';
 import MemePreviewModal from '../MemePreviewModal';
@@ -127,25 +126,22 @@ const Header = ({
 
   return (
     <View style={styles.header}>
-      <TopNavIconButton
-        icon={
-          <CrossIcon color={colors.primary.yaleBlue} size={dimensions[4]} />
-        }
+      <Pressable
+        style={styles.buttonWrapper}
         onPress={navigateToPreviousScreen}
-      />
+      >
+        <CrossIcon color={colors.common.white} size={dimensions[5]} />
+      </Pressable>
       <StyledText style={styles.headerText} variant="h3">
         {text}
       </StyledText>
       <View style={{ opacity: showMenu ? 1 : 0 }}>
-        <TopNavIconButton
-          icon={
-            <MenuHorizontalIcon
-              color={colors.primary.yaleBlue}
-              size={dimensions[4]}
-            />
-          }
-          onPress={onPressMenu}
-        />
+        <Pressable style={styles.buttonWrapper} onPress={onPressMenu}>
+          <MenuHorizontalIcon
+            color={colors.common.white}
+            size={dimensions[5]}
+          />
+        </Pressable>
       </View>
       <Modal
         transparent

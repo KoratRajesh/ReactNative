@@ -4,7 +4,7 @@ export interface Props {
   data: CommonSeed[];
   onCrossPress: () => void;
   isLeftSide: boolean;
-  selectedChips: number[];
+  mainTopicID: number;
   toggleSeed: (
     seedItem: CommonSeed,
     isSelected: boolean,

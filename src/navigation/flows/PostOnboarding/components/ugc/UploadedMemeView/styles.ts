@@ -21,12 +21,12 @@ const styles = StyleSheet.create({
     borderColor: colors.background.white,
     borderRadius: borderRadii.full,
     borderWidth: borderWidths.normal,
-    height: dimensions[5],
+    height: dimensions[6],
     justifyContent: 'center',
     position: 'absolute',
     right: 0,
     top: 0,
-    width: dimensions[5],
+    width: dimensions[6],
   },
   header: {
     flexDirection: 'row',
@@ -59,13 +59,15 @@ const styles = StyleSheet.create({
   },
   tile: {
     aspectRatio: 0.75,
+    borderColor: colors.divider.dividerBlueDiv,
     borderRadius: borderRadii['sm'],
+    borderWidth: 1.2,
     marginRight: dimensions[3],
     overflow: 'hidden',
   },
   tileWrapper: {
     flex: 1,
-    paddingVertical: dimensions[2],
+    paddingTop: dimensions[2],
   },
   title: { color: colors.primary.yaleBlue },
 });

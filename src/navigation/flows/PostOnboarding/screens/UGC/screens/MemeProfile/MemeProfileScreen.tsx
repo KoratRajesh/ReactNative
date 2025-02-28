@@ -10,6 +10,7 @@ import {
   PlusIcon,
   ScreenFrame,
   Show,
+  TagMemeModal,
 } from '@components';
 import {
   DuplicateMemeSheet,
@@ -55,6 +56,9 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   const [modalProperties, setModalProperties] = useState<ModalProperties>();
 
   const [tabIndex, setTabIndex] = useState(route.params.initialTab ?? 0);
+  const [openAddMeme, setOpenAddMeme] = useState(
+    route.params.openAddMeme ?? false
+  );
   const [currentMeme, setCurrentMeme] = useState<NewUgcMeme>();
   const [privacySettings, setPrivacySettings] = useState<Set<number>>(
     new Set()
@@ -63,6 +67,8 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   const [isModerationModalVisible, setIsModerationModalVisible] =
     useState(false);
   const [isDeleteModalVisible, setIsDeleteModalVisible] = useState(false);
+  const [isMissingTagModalVisible, setIsMissingTagModalVisible] =
+    useState(false);
 
   const { handleToggle } = useToggleUgcSections({
     memeId: currentMeme?.ugcMemeId ?? 0,
@@ -94,6 +100,22 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
     deleteMutate({ ugc_meme_ids: currentMeme ? [currentMeme.ugcMemeId] : [] });
   };
 
+  const onContinueTagMemeModal = () => {
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.UGCDeletePopup,
+    //   eventName: 'Delete Button',
+    //   properties: { ugcMemeIds: '' },
+    // }).then(() => onContinue());
+    setIsMissingTagModalVisible(false);
+    if (currentMeme) {
+      navigation.navigate('MemeTagging', {
+        images: [],
+        uploadedMeme: currentMeme,
+      });
+    }
+  };
+
+  const closeTagMemeModal = () => setIsMissingTagModalVisible(false);
   const { getMemeFromGallery } = useUploadMemesFromGallery();
 
   const { data } = useFetchUgcProfile({});
@@ -115,8 +137,9 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
 
   const onAddMemes = useCallback(async () => {
     const isUploadingFirstTime = data?.ugcUser.state === 'NO_UGC_MEME_UPLOADED';
-    const maxFiles = isUploadingFirstTime ? 1 : 4;
+    const maxFiles = isUploadingFirstTime ? 1 : 1;
     const images = await getMemeFromGallery({
+      multiSelection: false,
       maxFiles,
       canUploadVideo: data?.ugcUser.permissions.uploads.video,
     });
@@ -211,10 +234,14 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
 
   const fireToggleMutation = () => {
     if (currentMeme) {
-      mutate({
-        memeId: currentMeme.ugcMemeId,
-        publish_sections: Array.from(privacySettings),
-      });
+      if (currentMeme.isTagged) {
+        mutate({
+          memeId: currentMeme.ugcMemeId,
+          publish_sections: Array.from(privacySettings),
+        });
+      } else {
+        setIsMissingTagModalVisible(true);
+      }
     }
   };
 
@@ -306,6 +333,16 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
       clearTimeout(timeout);
     };
   }, [route.params.initialTab]);
+
+  const noUgcMemeUploaded = data?.ugcUser.state === 'NO_UGC_MEME_UPLOADED';
+
+  useEffect(() => {
+    if (openAddMeme) {
+      onAddMemes();
+      setOpenAddMeme(false);
+    }
+  }, [onAddMemes, openAddMeme]);
+
   return (
     <BottomSheetProvider>
       <ScreenFrame screenName="Meme Profile Screen">
@@ -322,21 +359,25 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
               renderItem={renderItem}
               setTabIndex={setTabIndex}
               tabIndex={tabIndex}
+              onAddMemes={onAddMemes}
             />
-
-            <Animated.View style={styles.floatingButton}>
-              <FloatingButton
-                colorScheme="blue"
-                icon={
-                  <PlusIcon color={colors.common.white} size={dimensions[8]} />
-                }
-                onPress={onAddMemes}
-              />
-            </Animated.View>
+            <Show when={!noUgcMemeUploaded}>
+              <Animated.View style={styles.floatingButton}>
+                <FloatingButton
+                  colorScheme="blue"
+                  icon={
+                    <PlusIcon
+                      color={colors.common.white}
+                      size={dimensions[8]}
+                    />
+                  }
+                  onPress={onAddMemes}
+                />
+              </Animated.View>
+            </Show>
           </View>
         </Show>
       </ScreenFrame>
-
       <DeleteMemeModal
         deleteMeme={deleteMeme}
         ids={currentMeme ? [currentMeme.ugcMemeId] : []}
@@ -345,7 +386,6 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
         textKey={'deselect_both'}
         onClose={closeDeleteModal}
       />
-
       <Modal
         transparent
         animationType="fade"
@@ -369,7 +409,11 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
           onSuccess={() => editHandleRef.current?.dismiss()}
         />
       </BottomSheet>
-      <Modal transparent visible={modalProperties?.visible ?? false}>
+      <Modal
+        statusBarTranslucent
+        transparent
+        visible={modalProperties?.visible ?? false}
+      >
         <MemeOptionsModal
           modalProperties={modalProperties!}
           onClose={closeMemeOptionsModal}
@@ -384,6 +428,11 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
           onChange={onChangePrivacySettings}
         />
       </BottomSheet>
+      <TagMemeModal
+        isVisible={isMissingTagModalVisible}
+        onClose={closeTagMemeModal}
+        onContinue={onContinueTagMemeModal}
+      />
     </BottomSheetProvider>
   );
 };

@@ -1,13 +1,5 @@
 import { useState } from 'react';
-import {
-  TopNavIconButton,
-  BaseButton,
-  CrossIcon,
-  ProfileIcon,
-  StyledText,
-  TextField,
-  Show,
-} from '@components';
+import { BaseButton, ProfileIcon, StyledText, TextField } from '@components';
 import { colors, dimensions } from '@foundation';
 import { Animated, Keyboard, View } from 'react-native';
 import { styles } from './styles';
@@ -22,6 +14,7 @@ import type { Props } from './types';
 import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { queryClient } from '@providers';
+import FastImage from 'react-native-fast-image';
 
 const CreateHandleBottomSheet = ({
   handle,
@@ -56,7 +49,7 @@ const CreateHandleBottomSheet = ({
   const [name, setName] = useState('');
   const { data } = useValidateMemeHandle({ query: name });
 
-  const wrapperStyles = { paddingTop: dimensions[5] };
+  const wrapperStyles = { paddingTop: dimensions[3] };
 
   const debounceSetName = debounce('createMemeHandle', setName, 500);
   const changeHandler = (username: string) => {
@@ -77,37 +70,18 @@ const CreateHandleBottomSheet = ({
   const blurHandler = () => {
     shouldHandleKeyboardEvents.value = false;
   };
-  const onPressCross = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.UGCCreatorHandle,
-      eventName: 'Cross Button',
-    }).then(() => {
-      if (closeBottomSheet) {
-        closeBottomSheet();
-      }
-    });
-  };
 
   return (
     <View style={[styles.wrapper, wrapperStyles]}>
-      <Show when={!!closeBottomSheet}>
-        <View style={styles.header}>
-          <TopNavIconButton
-            icon={
-              <CrossIcon color={colors.primary.yaleBlue} size={dimensions[4]} />
-            }
-            onPress={onPressCross}
+      <View style={styles.innerWrapper}>
+        <View style={styles.headerWrap}>
+          <FastImage
+            source={require('@images/UGCFlow/featured-creator.webp')}
+            style={styles.leaves}
           />
         </View>
-      </Show>
-      <View style={styles.innerWrapper}>
-        <View style={styles.titleView}>
-          <StyledText variant="h3">Featured Creator</StyledText>
-        </View>
         <View style={styles.searchSection}>
-          <Animated.View
-            style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}
-          >
+          <Animated.View style={styles.headerText}>
             <ProfileIcon color={colors.primary.yaleBlue} />
             <StyledText variant="h4">
               {handle ? 'Your handle' : `Create your handle`}

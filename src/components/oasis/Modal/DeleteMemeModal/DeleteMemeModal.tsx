@@ -9,29 +9,46 @@ import type { Props } from './types';
 export const textMapping = {
   profile: {
     title:
-      'It will be permanently removed. It cannot be restored to your profile later.',
+      'It will be permanently removed from your profile and cannot be restored.',
     secondaryButton: 'Cancel',
   },
   memeverse: {
     title:
-      'It will be permanently removed. It cannot be restored to memeverse later.',
+      'It will be permanently removed from memeverse. It cannot be published again.',
+    secondaryButton: 'Cancel',
+  },
+  profile_only_del: {
+    title:
+      'It will be removed from your profile, you can change this later in privacy settings.',
+    secondaryButton: 'Cancel',
+  },
+  memeverse_only_del: {
+    title:
+      'It will be removed from memeverse, you can change this later in privacy settings.',
     secondaryButton: 'Cancel',
   },
   profile_memeverse: {
     title:
-      'It will be permanently removed from both memeverse & profile. It cannot be restored.',
+      'It will be permanently removed from your memes and cannot be published again.',
     secondaryButton: 'Cancel',
   },
   deselect_both: {
     title:
       'You cannot deselect both options. Please delete the meme if required.',
-    secondaryButton: 'Undo',
+    secondaryButton: 'Cancel',
   },
 };
 
 const getDeleteText = (type: string) => {
   return textMapping[type in textMapping ? type : 'memeverse']['title'] ?? '';
 };
+
+const getTitleText = (type: string) => {
+  return type === 'deselect_both'
+    ? 'Then delete this meme'
+    : 'Delete this meme?';
+};
+
 const DeleteMemeModal = ({
   ids,
   isVisible,
@@ -76,7 +93,9 @@ const DeleteMemeModal = ({
         </Pressable>
         <View style={styles.carouselWrapper}>
           <View style={styles.alertWrapper}>
-            <StyledText>Delete this meme?</StyledText>
+            <StyledText variant="h3">
+              {getTitleText(textKeyToMap ?? 'memeverse')}
+            </StyledText>
             <View style={styles.dustbinView}>
               <FastImage
                 source={require('@images/common/dustbin.webp')}

@@ -25,38 +25,26 @@ const getSelectedTags = async (
         const publishSections: number[] = [];
         let blurhash = '';
         meme.publishSections.forEach((source) => publishSections.push(source));
-
+        publishSections.push(1); //TODO: remove
         meme.miscTags.forEach((tag) =>
-          tags.push({ id: tag.id, name: tag.name, type: tag.type })
+          tags.push({ id: tag.tagId, name: tag.tagName, type: tag.type })
         );
         meme.languages.forEach((tag) =>
-          tags.push({ id: tag.id, name: tag.name, type: tag.type })
+          tags.push({ id: tag.tagId, name: tag.tagName, type: tag.type })
         );
 
         meme.categories.forEach((category) => {
           tags.push({
-            id: category.id,
-            name: category.name,
+            id: category.tagId,
+            name: category.tagName,
             type: category.type,
           });
-          category.groups.forEach((seed) => {
-            switch (seed.typeMeta) {
-              case 'artist':
-                artists.push({ external_id: seed.id });
-                break;
-              case 'movies':
-                movies.push({ external_id: seed.id });
-                break;
-              case 'tv_shows':
-                tvShows.push({ external_id: seed.id });
-                break;
-              default:
-                tags.push({
-                  id: seed.id,
-                  name: seed.name,
-                  type: seed.type,
-                });
-            }
+          category.groups.forEach((topic) => {
+            tags.push({
+              id: topic.tagId,
+              name: topic.tagName,
+              type: topic.type,
+            });
           });
         });
         if (generateBlurhash) {

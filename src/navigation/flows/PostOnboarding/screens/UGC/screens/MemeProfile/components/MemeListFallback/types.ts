@@ -1,3 +1,6 @@
 export type Props = {
-  text: string;
+  title: string;
+  subtitle: string;
+  showAddButton: boolean;
+  onAddPress?: () => void;
 };

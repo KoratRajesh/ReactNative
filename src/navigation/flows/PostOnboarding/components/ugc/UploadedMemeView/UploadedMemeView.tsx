@@ -32,7 +32,6 @@ import styles from './styles';
 import { useDeleteMemeMutation, useModalDisclosure } from '@hooks';
 
 const itemWidth = calculateItemWitdh(20, 6, Dimensions.get('screen').width);
-const BLUE_BORDER = colors.divider.dividerBlueDiv;
 const UploadedMemeView = ({ data }: Props) => {
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
 
@@ -118,8 +117,6 @@ const UploadedMemeView = ({ data }: Props) => {
             style={[
               styles.tile,
               {
-                borderColor: BLUE_BORDER,
-                borderWidth: 1.2,
                 width: itemWidth,
               },
             ]}
@@ -210,7 +207,11 @@ export default UploadedMemeView;
 const CrossButton = ({ onPress }: CrossButtonProps) => {
   return (
     <Pressable style={styles.crossButton} onPress={onPress}>
-      <CrossIcon color={colors.common.white} size={dimensions[3.5]} />
+      <CrossIcon
+        color={colors.common.white}
+        size={dimensions[3.5]}
+        strokeWidth={2}
+      />
     </Pressable>
   );
 };

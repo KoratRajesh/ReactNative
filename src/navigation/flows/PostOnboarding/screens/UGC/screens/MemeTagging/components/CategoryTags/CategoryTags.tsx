@@ -1,41 +1,30 @@
 import { useCallback, useMemo } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-
 import {
+  LocalCategory,
   MemeTaggingData,
   TagMemeItemData,
-  useFetchAllUgcTags,
   useMemeTaggingData,
 } from '@hooks';
-import { Group } from '@api/v3/ugc/types';
-import {
-  BaseButton,
-  Chip,
-  CrossIcon,
-  PlusIcon,
-  Show,
-  StyledText,
-} from '@components';
+import { Chip, CrossIcon, PlusIcon, Show, StyledText } from '@components';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 
 import styles from './styles';
 import { MemeTaggingNavigationProp } from '../../types';
 import { getSelectedSeedsV2 } from '../../../../utils';
-import { colors } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { CommonSeed } from '@api/v3/ugc/types';
 
 const CategoryTags = () => {
-  const { data: categoriesData } = useFetchAllUgcTags({
-    select: (data) => data.categories,
-  });
-
   const queryClient = useQueryClient();
 
   const { data: currentMeme } = useMemeTaggingData({
     select: (data) => data.currentMeme,
   });
+
   const selectedGroups = useMemo(() => {
     if (!currentMeme) return [];
     return getSelectedSeedsV2(currentMeme);
@@ -58,36 +47,37 @@ const CategoryTags = () => {
    * @param {Group} seed - The seed group to be handled.
    */
   const onPressGroup = useCallback(
-    (seed: Group) => {
+    (seed: CommonSeed) => {
       if (!currentMeme) return;
 
-      const category = currentMeme.categories.get(seed.categoryId);
-
-      if (!category) return;
-
-      const isSelected = category.groups.has(seed.id);
-
-      // Clone the category object and update the groups
-      const updatedCategory = {
-        ...category,
-        groups: new Map(category.groups), // Clone the groups map
-      };
-
-      if (!isSelected) {
-        updatedCategory.groups.set(seed.id, seed);
-      } else {
-        updatedCategory.groups.delete(seed.id);
+      let categoryIdToRemove: number | undefined;
+      let updatedCategory: LocalCategory | undefined;
+      for (const [categoryId, category] of currentMeme.categories.entries()) {
+        if (categoryId === seed.tagId) {
+          categoryIdToRemove = categoryId;
+          break;
+        }
+        if (category.groups.has(seed.tagId)) {
+          categoryIdToRemove = categoryId;
+          updatedCategory = {
+            ...category,
+            groups: new Map(category.groups),
+          };
+          updatedCategory.groups.delete(seed.tagId);
+          break;
+        }
       }
 
-      // Clone the meme object and update the categories
+      if (!categoryIdToRemove) return;
       const updatedCurrentMeme: TagMemeItemData = {
         ...currentMeme,
         categories: new Map(currentMeme.categories), // Clone the categories map
       };
-
-      updatedCurrentMeme.categories.set(seed.categoryId, updatedCategory);
-
-      // Update React Query data
+      if (updatedCategory) {
+        updatedCurrentMeme.categories.set(categoryIdToRemove, updatedCategory);
+      } else {
+        updatedCurrentMeme.categories.delete(categoryIdToRemove);
+      }
       queryClient.setQueryData<MemeTaggingData>(
         QueryKeyGenerator.MemeTaggingData(),
         (previousData: MemeTaggingData) => {
@@ -107,45 +97,34 @@ const CategoryTags = () => {
   );
 
   const renderTags = selectedGroups.map((group) => (
-    <View key={group.id} style={{ gap: 12 }}>
+    <View key={group.tagId} style={{ gap: 12 }}>
       <Chip
         isSelected
         icon={<CrossIcon />}
-        label={group.name}
+        label={group.tagTitle}
         onIconPress={() => onPressGroup(group)}
       />
     </View>
   ));
-  const selectedCategoryNames = useMemo(() => {
-    if (!currentMeme) return '';
-    return Array.from(currentMeme?.categories.values())
-      .filter((category) => category.groups.size > 0)
-      .map((category) => category.name)
-      .join(', ');
-  }, [currentMeme]);
-  const subHeader =
-    selectedGroups.length > 0
-      ? 'Selected tags under ' + selectedCategoryNames
-      : categoriesData?.subHeader;
 
   return (
     <View style={styles.wrapper}>
-      <View style={{ gap: 4 }}>
-        <StyledText variant="h4">{categoriesData?.header}</StyledText>
+      <View style={styles.insideWrap}>
+        <StyledText variant="h4">What is this meme about?</StyledText>
         <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
-          {subHeader}
+          Add appropriate tags
         </StyledText>
       </View>
       <View style={styles.chipWrapper}>
         {renderTags}
         <View style={styles.addChip}>
           <Show when={currentMeme ? selectedGroups.length < 3 : false}>
-            <BaseButton
-              icon={<PlusIcon />}
-              label="Add Tag"
-              size="xs"
-              onPress={onPressAddTag}
-            />
+            <Pressable style={styles.addTagButton} onPress={onPressAddTag}>
+              <StyledText style={styles.addTag} variant="b2-m">
+                Add Tag
+              </StyledText>
+              <PlusIcon color={colors.common.white} size={dimensions[4]} />
+            </Pressable>
           </Show>
         </View>
       </View>

@@ -45,7 +45,7 @@ const UploadModal = ({ progress }: Props) => {
             borderColor={colors.common.transparent}
             color={colors.primary.yaleBlue}
             progress={progress}
-            variant="xs"
+            variant="sm"
           />
         </View>
       </View>
