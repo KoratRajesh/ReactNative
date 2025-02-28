@@ -1,36 +1,38 @@
+import { AnalyticsManager, MemeSwipeCountManager } from '@managers';
 import { BottomSheetRef, Show } from '@components';
-import {
-  useScreenshotMemeMutation,
-  useSendSnapchatEventMutation,
-  useSendFacebookEventMutation,
-  useSwipeableContent,
-  useMatchEquationQuery,
-  useFetchInitData,
-  useSwipeContentMutation,
-  useUserDetailsQuery,
-  useInitDataMutation,
-  PendingMatchQueryData,
-} from '@hooks';
-import { MemeSwipeCountManager, AnalyticsManager } from '@managers';
-import { useIsFocused, useNavigation } from '@react-navigation/native';
-import { primitiveStorage } from '@storage';
-import { useQueryClient } from '@tanstack/react-query';
 import type { InitData, MemeSwipeableItem, PromoSwipeableItem } from '@types';
-import { getCanFetchMoreMatches, QueryKeyGenerator } from '@utils';
+import {
+  PendingMatchQueryData,
+  useFetchInitData,
+  useInitDataMutation,
+  useMatchEquationQuery,
+  useScreenshotMemeMutation,
+  useSendFacebookEventMutation,
+  useSendSnapchatEventMutation,
+  useSwipeContentMutation,
+  useSwipeableContent,
+  useUserDetailsQuery,
+} from '@hooks';
+import { QueryKeyGenerator, getCanFetchMoreMatches } from '@utils';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
+
+import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import { AppState } from 'react-native';
-import { addScreenshotListener } from 'react-native-detector';
-import { useMemeShareSheet } from '../../providers';
-import { MemeSwipeAction } from '../../types';
 import CardStack from '../CardStack';
+import Constants from 'expo-constants';
+import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
 import MatchWidget from '../MatchWidget';
-import { NavigationProp } from '../../types';
 import MatchWidgetVisibilityDetector from '../MatchWidgetVisibilityDetector';
 import MemeLoadingFallback from '../MemeLoadingFallback';
-import Constants from 'expo-constants';
-import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
-import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
+import { MemeSwipeAction } from '../../types';
+import { NavigationProp } from '../../types';
 import { Props } from './types';
+import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
+import { addScreenshotListener } from 'react-native-detector';
+import { primitiveStorage } from '@storage';
+import { useMemeShareSheet } from '../../providers';
+import { useQueryClient } from '@tanstack/react-query';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -123,6 +125,9 @@ const ContentContainer = ({
     if (config && !config.adEvents['First Meme Swipe']) {
       AnalyticsManager.registerAppsflyerEventForAttribution('First Meme Swipe');
       AnalyticsManager.registerAdsEvent('first_meme_swipe');
+      AnalyticsManager.sendAppEventToAdjust(
+        AdjustEventTokenEnum.FirstMemeSwipe
+      );
       mutateAsync({
         adEvents: {
           ...config.adEvents,
@@ -168,6 +173,9 @@ const ContentContainer = ({
         facebookMutate({
           eventName: 'ten_meme_swipes',
         });
+        AnalyticsManager.sendAppEventToAdjust(
+          AdjustEventTokenEnum.TenMemeSwipes
+        );
         queryClient.setQueryData(
           QueryKeyGenerator.InitData(),
           (prev: InitData) => {

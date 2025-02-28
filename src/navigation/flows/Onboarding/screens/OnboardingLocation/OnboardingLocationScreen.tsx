@@ -1,8 +1,6 @@
-/* eslint-disable react/jsx-no-leaked-render */
-import { useEffect, useRef, useState } from 'react';
-import { Platform, Pressable, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
+import * as Application from 'expo-application';
 
+import { AnalyticsManager, EventEnum, LocationManager } from '@managers';
 import {
   BaseButton,
   BottomSheetProvider,
@@ -11,19 +9,23 @@ import {
   ScreenFrame,
   StyledText,
 } from '@components';
-import { useFetchInitData, useLocationDataMutation } from '@hooks';
-import { AnalyticsManager, EventEnum, LocationManager } from '@managers';
-import { SafetyBottomSheet } from '@navigation/flows/Common';
-import { colors } from '@foundation';
-import * as Application from 'expo-application';
 import { Logger, truncateDecimal } from '@utils';
+import { Platform, Pressable, View } from 'react-native';
+import { UserInfoStorageKeys, primitiveStorage } from '@storage';
+/* eslint-disable react/jsx-no-leaked-render */
+import { useEffect, useRef, useState } from 'react';
+import { useFetchInitData, useLocationDataMutation } from '@hooks';
 
-import type { Props } from './types';
-import Toast from 'react-native-toast-message';
-import { primitiveStorage, UserInfoStorageKeys } from '@storage';
+import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import AnimatedLottieView from 'lottie-react-native';
-import styles from './styles';
+import FastImage from 'react-native-fast-image';
+import type { Props } from './types';
+import { SafetyBottomSheet } from '@navigation/flows/Common';
 import { ScrollView } from 'react-native-gesture-handler';
+import Toast from 'react-native-toast-message';
+import { colors } from '@foundation';
+import styles from './styles';
+
 const OnboardingLocationScreen = ({ navigation }: Props) => {
   const { mutateAsync, isPaused } = useLocationDataMutation({
     onSuccess: (data) => {
@@ -46,7 +48,10 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
         });
         return;
       }
-
+      AnalyticsManager.sendAppEventToAdjust(
+        AdjustEventTokenEnum.LocationGranted,
+        { city: data.userMovesRegion.currentCity }
+      );
       AnalyticsManager.logEvent({
         eventName: 'Location Granted',
         eventType: EventEnum.PreLoginLocationScreen,

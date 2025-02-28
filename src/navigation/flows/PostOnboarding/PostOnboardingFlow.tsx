@@ -168,6 +168,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useRealm } from '@realm/react';
 import PreferencesScreen from './screens/Preferences';
 import { PreferenceTypes } from './screens/Preferences/types';
+import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
@@ -494,6 +495,17 @@ const PostOnboardingFlow = () => {
                   'REJECTED__POSE_NOT_MATCH',
                 ];
                 if (positiveStates.includes(firebaseVerificationState)) {
+                  if (!config?.adEvents['profile_verified']) {
+                    AnalyticsManager.sendAppEventToAdjust(
+                      AdjustEventTokenEnum.UserVerified
+                    );
+                    initMutate({
+                      adEvents: {
+                        ...config?.adEvents,
+                        profile_verified: true,
+                      },
+                    });
+                  }
                   Toast.show({
                     type: 'customToast',
                     text1:
@@ -535,7 +547,7 @@ const PostOnboardingFlow = () => {
     return () => {
       unsubscribe();
     };
-  }, [client, navigation, user]);
+  }, [client, config?.adEvents, initMutate, navigation, user]);
 
   const { mutate: weMetMutate } = useWeMetMutation();
   const { data: schmoozedYouList } = useSchmoozedYouMatchesV2();
