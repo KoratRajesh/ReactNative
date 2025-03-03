@@ -1,3 +1,5 @@
+import { Baseplan, OfferVisibleOn } from '@types';
+import { Pressable, View } from 'react-native';
 import { Show, StyledText } from '@components';
 import { colors, dimensions, gradients } from '@foundation';
 import { useMemo, useState } from 'react';
@@ -10,12 +12,10 @@ import PopularChip from '../PopularChip';
 import PriceCard from '../PriceCard';
 import type { Props } from './types';
 import { ScrollView } from 'react-native-gesture-handler';
-import { Pressable, View } from 'react-native';
 import styles from './styles';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useOfferUtils } from '../../../../hooks';
-import { Baseplan, OfferVisibleOn } from '@types';
 import { useFetchInitData } from '@hooks';
+import { useOfferUtils } from '../../../../hooks';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const selectionText = {
   SUBSCRIPTION: { title: 'Select a subscription', metaText: '' },
@@ -122,7 +122,7 @@ const PricingItem = ({
           },
         ]}
       >
-        Offer ends on 14-Feb-25
+        Offer ends on 08-Mar-25
       </StyledText>
     );
   };
