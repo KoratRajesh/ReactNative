@@ -20,19 +20,37 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { Props } from './types';
 import { useEffect, useRef, useState } from 'react';
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
+import Animated, {
+  FadeIn,
+  FadeInDown,
+  FadeInUp,
+  FadeOut,
+} from 'react-native-reanimated';
 import Tip from '@components/oasis/Tooltip/Tip';
 import { convertBase100ToHex } from '@utils';
 // import Share from 'react-native-share';
-import ViewShot from 'react-native-view-shot';
+// import ViewShot, { captureRef } from 'react-native-view-shot';
 
 const FirstPersonalityInsights = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
   const wrapperStyle: ViewStyle = { paddingTop: Math.max(top, dimensions[12]) };
   const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[8]) };
-  const shareInsiteRef = useRef<ViewShot>(null);
-  const [showTip, setShowTip] = useState(false);
+  // const shareInsiteRef = useRef<ViewShot>(null);
   const whatIsItSheetRef = useRef<BottomSheetRef>(null);
+  const [showTip, setShowTip] = useState(false);
+
+  const [showContent, setShowContent] = useState(false);
+  const [showFooterHeader, setShowFooterHeader] = useState(false);
+
+  useEffect(() => {
+    const contentTimeout = setTimeout(() => setShowContent(true), 500);
+    const footerTimeout = setTimeout(() => setShowFooterHeader(true), 1500);
+
+    return () => {
+      clearTimeout(contentTimeout);
+      clearTimeout(footerTimeout);
+    };
+  }, []);
 
   const closeButtonHandler = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -44,33 +62,36 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
     whatIsItSheetRef.current?.present();
   };
 
-  const onPressShareWithFriends = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    navigation.navigate('MemePersonalityInsights', {
-      screen: 'PersonalityInsightsHome',
-    });
-    // captureRef(shareInsiteRef, {
-    //   format: 'png',
-    //   quality: 1,
-    // }).then(
-    //   (uri) => {
-    //     console.log('Image saved to:', uri);
-    //     const formattedUri = `file://${uri}`;
-    //     Share.open({
-    //       url: formattedUri,
-    //     })
-    //       .then((res) => {
-    //         console.log('Share successful:', res);
-    //       })
-    //       .catch((error) => {
-    //         console.error('Share failed:', error);
-    //       });
-    //   },
-    //   (error) => {
-    //     console.error('Snapshot failed:', error);
-    //   }
-    // );
-  };
+  // const onPressShareWithFriends = () => {
+  //   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+  //   navigation.navigate('MemePersonalityInsights', {
+  //     screen: 'PersonalityInsightsHome',
+  //   });
+  // };
+
+  // const onPressShareInsite = () => {
+  //   captureRef(shareInsiteRef, {
+  //     format: 'png',
+  //     quality: 1,
+  //   }).then(
+  //     (uri) => {
+  //       console.log('Image saved to:', uri);
+  //       const formattedUri = `file://${uri}`;
+  //       // Share.open({
+  //       //   url: formattedUri,
+  //       // })
+  //       //   .then((res) => {
+  //       //     console.log('Share successful:', res);
+  //       //   })
+  //       //   .catch((error) => {
+  //       //     console.error('Share failed:', error);
+  //       //   });
+  //     },
+  //     (error) => {
+  //       console.error('Snapshot failed:', error);
+  //     }
+  //   );
+  // };
 
   useEffect(() => {
     const timeout1 = setTimeout(() => {
@@ -85,19 +106,27 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
     };
   }, []);
 
-  const timestamp = new Date().toISOString().replace(/[:.-]/g, '');
-  const newFileName = `Schmooze_${timestamp}.png`;
+  // const timestamp = new Date().toISOString().replace(/[:.-]/g, '');
+  // const newFileName = `Schmooze_${timestamp}.png`;
 
   return (
     <ScreenFrame>
-      {/* Background Image */}
+      {/* Background Image (Visible Immediately) */}
       <FastImage
         source={require('@images/meme-personality-insights/pi_screen_bg.webp')}
         style={styles.bgImage}
       />
       <View style={styles.wrapper}>
-        {/* Content Section */}
-        <View style={styles.cardWrapper}>
+        {/* Content Section (Appears with FadeIn after 0.5s) */}
+        {showContent ? (
+          <Animated.View entering={FadeIn.duration(800)} style={styles.wrapper}>
+            <View style={styles.cardWrapper}>
+              <PersonalityInsightsMainCard />
+            </View>
+          </Animated.View>
+        ) : null}
+
+        {/* <View style={styles.cardWrapper}>
           <PersonalityInsightsMainCard />
         </View>
         <ViewShot
@@ -106,9 +135,28 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
           style={styles.shareCardWrapper}
         >
           <PersonalityInsightsMainCard forShareInsite hideShareButton />
-        </ViewShot>
-        {/* Footer Section */}
-        <View style={[styles.footer, buttonWrapperStyle]}>
+        </ViewShot> */}
+        {/* Footer Section (Appears with FadeIn after 1.5s) */}
+        {showFooterHeader ? (
+          <Animated.View
+            entering={FadeInDown.duration(800)}
+            style={[styles.footer, buttonWrapperStyle]}
+          >
+            <View style={styles.divider} />
+            <Pressable style={styles.shareButton} onPress={() => {}}>
+              <ShareIcon
+                color={colors.typography.tDisabled}
+                size={dimensions[4]}
+                strokeWidth={2}
+              />
+              <StyledText style={styles.shareButtonText} variant="b1-m">
+                Share with friends
+              </StyledText>
+            </Pressable>
+          </Animated.View>
+        ) : null}
+
+        {/* <View style={[styles.footer, buttonWrapperStyle]}>
           <View style={styles.divider} />
           <Pressable
             style={styles.shareButton}
@@ -123,9 +171,31 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
               Share with friends
             </StyledText>
           </Pressable>
-        </View>
+        </View> */}
       </View>
-      <View style={[styles.headerWrap, wrapperStyle]}>
+      {/* Header Buttons (Appears with FadeIn after 1.5s) */}
+      {showFooterHeader ? (
+        <Animated.View
+          entering={FadeInUp.duration(800)}
+          style={[styles.headerWrap, wrapperStyle]}
+        >
+          <View style={styles.headerButtons}>
+            <Pressable style={styles.closeButton} onPress={closeButtonHandler}>
+              <CrossIcon color={colors.background.white} size={dimensions[4]} />
+            </Pressable>
+            <Pressable
+              style={styles.closeButton}
+              onPress={quesionButtonHandler}
+            >
+              <FaqIcon size={dimensions[4]} />
+            </Pressable>
+            <Show when={!showTip}>
+              <WhatIsThisTooltip />
+            </Show>
+          </View>
+        </Animated.View>
+      ) : null}
+      {/* <View style={[styles.headerWrap, wrapperStyle]}>
         <View style={styles.headerButtons}>
           <Pressable style={styles.closeButton} onPress={closeButtonHandler}>
             <CrossIcon color={colors.background.white} size={dimensions[4]} />
@@ -137,7 +207,7 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
             <WhatIsThisTooltip />
           </Show>
         </View>
-      </View>
+      </View> */}
       <BottomSheet ref={whatIsItSheetRef}>
         <WhatIsItBottomSheet />
       </BottomSheet>

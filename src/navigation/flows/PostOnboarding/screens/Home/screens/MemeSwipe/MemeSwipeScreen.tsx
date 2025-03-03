@@ -368,7 +368,12 @@ const MemeSwipeScreen = () => {
       <BottomSheet ref={memeReasonSheetRef}>
         <MemeReasonBottomSheet />
       </BottomSheet>
-      <Modal transparent animationType="fade" visible={isInsiteSnackbarVisible}>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={isInsiteSnackbarVisible}
+      >
         <NewInsiteSnackbar
           openFullScreen={() => {
             setIsInsiteSnackbarVisible(false);

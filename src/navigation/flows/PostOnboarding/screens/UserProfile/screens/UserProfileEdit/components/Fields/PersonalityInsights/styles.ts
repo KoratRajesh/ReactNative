@@ -13,15 +13,47 @@ const styles = StyleSheet.create({
   buttonWrap: {
     gap: dimensions[4],
   },
+  contentContainerStyle: {
+    gap: dimensions[1],
+    paddingHorizontal: dimensions[11],
+  },
+  contentWrapper: {
+    backgroundColor: colors.primary.blueShadesBlue_10,
+    borderRadius: borderRadii.md,
+    flex: 1,
+    gap: dimensions[3],
+    paddingBottom: dimensions[5],
+    paddingTop: dimensions[4],
+  },
   header: {
+    alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[2],
     justifyContent: 'space-between',
+    paddingHorizontal: dimensions[5],
+  },
+  headerButton: {
+    alignItems: 'center',
+    backgroundColor: colors.common.white,
+    borderColor: colors.divider.dividerBlueDiv,
+    borderRadius: borderRadii.xs,
+    borderWidth: borderWidths.thin,
+    flexDirection: 'row',
+    flex: 1,
+    gap: dimensions[1],
+    justifyContent: 'center',
+    padding: dimensions[2],
   },
   headerWrapper: {
     gap: dimensions[2],
   },
   headingText: { color: colors.typography.vampireBlack },
+
+  image: {
+    borderRadius: borderRadii['sm'],
+    flex: 1,
+    overflow: 'hidden',
+  },
   rowWrapper: { flexDirection: 'row', justifyContent: 'space-between' },
   sheetWrapper: {
     flexDirection: 'column',
@@ -32,6 +64,21 @@ const styles = StyleSheet.create({
   },
   subtitleText: { color: colors.typography.onyx },
   textWrapper: { flexDirection: 'column', gap: 6 },
+  tile: {
+    aspectRatio: 0.75,
+    backgroundColor: colors.red,
+    borderColor: colors.divider.dividerBlueDiv,
+    borderRadius: borderRadii['sm'],
+    borderWidth: 1.2,
+    marginRight: dimensions[3],
+    overflow: 'hidden',
+  },
+  tileWrapper: {
+    backgroundColor: colors.red,
+    flex: 1,
+    paddingTop: dimensions[2],
+  },
+  title: { color: colors.primary.yaleBlue },
   wrapper: {
     gap: dimensions[5],
   },

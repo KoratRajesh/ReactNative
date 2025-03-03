@@ -11,7 +11,7 @@ import { View } from 'react-native';
 import styles from './styles';
 import { dimensions } from '@foundation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-// import * as Haptics from 'expo-haptics';
+import * as Haptics from 'expo-haptics';
 import { Props } from './types';
 import { InsiteLimitSheet } from '../../components';
 import { useRef } from 'react';
@@ -24,8 +24,8 @@ const AllPersonalityInsightsCards = ({ navigation }: Props) => {
   };
   const insiteLimitSheetRef = useRef<BottomSheetRef>(null);
   const navigateToPreviousScreen = () => {
-    // Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    // insiteLimitSheetRef.current?.present();
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    insiteLimitSheetRef.current?.present();
     navigation.goBack();
   };
 

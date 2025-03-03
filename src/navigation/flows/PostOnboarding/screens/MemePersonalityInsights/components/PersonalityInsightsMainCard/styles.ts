@@ -49,7 +49,6 @@ const styles = StyleSheet.create({
   },
   gradientText: { flex: 1 },
   graphics: {
-    aspectRatio: 1,
     height: dimensions[25],
   },
   headerTitleWrap: {

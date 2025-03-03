@@ -30,9 +30,11 @@ const styles = StyleSheet.create({
   },
   continWrapper: {
     borderRadius: borderRadii.md,
+    bottom: dimensions[5.5],
     flexDirection: 'row',
     gap: 8,
     padding: dimensions[2],
+    position: 'absolute',
     width: '100%',
   },
   sheet: {
@@ -40,7 +42,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.typography.vampireBlack,
     borderBottomLeftRadius: borderRadii.lg,
     borderBottomRightRadius: borderRadii.lg,
-    height: 100,
+    height: 120,
     justifyContent: 'center',
     padding: dimensions[5],
     // position: 'absolute',

@@ -16,7 +16,7 @@ import FastImage from 'react-native-fast-image';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { convertBase100ToHex } from '@utils';
 import { Props } from './types';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import AnimatedLottieView from 'lottie-react-native';
 import AddToProfileGuideSheet from '../AddToProfileGuideSheet';
 import PIAccuracyFeedbackSheet from '../PIAccuracyFeedbackSheet';
@@ -92,6 +92,7 @@ const PersonalityInsightsMainCard = ({
   //   piAccuracyFeedbackSheetRef.current?.present();
   // };
   const onSubmitFeedback = () => {
+    piAccuracyFeedbackSheetRef.current?.dismiss();
     Toast.show({
       type: 'success',
       text1: `Feedback submitted! Thanks for helping us understand.`,
@@ -134,6 +135,13 @@ const PersonalityInsightsMainCard = ({
     inputRange: [0, 1],
     outputRange: ['0deg', '45deg'],
   });
+
+  const [imageWidth, setImageWidth] = useState(100);
+  const onImageLoad = (event) => {
+    const { width, height } = event.nativeEvent;
+    const calculatedWidth = (width / height) * 100;
+    setImageWidth(calculatedWidth);
+  };
 
   return (
     <View style={forShareInsite ? styles.shareWrapper : styles.wrapper}>
@@ -178,8 +186,12 @@ const PersonalityInsightsMainCard = ({
               source={require('@images/meme-personality-insights/g3.webp')}
               style={[
                 styles.graphics,
-                { transform: [{ rotate: rotateInterpolate }] },
+                {
+                  width: imageWidth,
+                  transform: [{ rotate: rotateInterpolate }],
+                },
               ]}
+              onLoad={onImageLoad}
             />
           </View>
           <HighlightedText

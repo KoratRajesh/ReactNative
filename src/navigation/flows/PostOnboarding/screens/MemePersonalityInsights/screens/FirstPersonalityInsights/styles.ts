@@ -67,7 +67,7 @@ const styles = StyleSheet.create({
   tipWrapper: {
     bottom: dimensions[8.5],
     position: 'absolute',
-    right: dimensions[4],
+    right: dimensions[3],
   },
   toolTipTextWrapper: {
     backgroundColor: colors.common.white + convertBase100ToHex(14),
@@ -77,7 +77,7 @@ const styles = StyleSheet.create({
   tooltipText: { color: colors.common.white },
   tooltipWrapper: {
     position: 'absolute',
-    right: dimensions[4],
+    right: dimensions[4.5],
     top: dimensions[13],
   },
   wrapper: {
