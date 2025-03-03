@@ -9,6 +9,7 @@ import {
 } from './utils';
 
 import { matchUgcMemesTransformer } from '@api/v2/users/profiles/utils';
+import { SingleUploadTag } from './types';
 
 const PATH_PREFIX = '/v3/ugc';
 const TAGS_PREFIX = '/v4/ugc';
@@ -186,9 +187,16 @@ export const fetchUgcMemes = async ({
 export const toggleMemePublishSections = async ({
   authToken,
   publish_sections,
+  tags,
   memeId,
 }: ApiTypes.TogglePublishSectionsPayload) => {
-  const payload = { publish_sections };
+  const payload: {
+    publish_sections: typeof publish_sections;
+    tags?: SingleUploadTag[];
+  } = { publish_sections };
+  if (tags && tags.length > 0) {
+    payload.tags = tags;
+  }
   const data = await fetcher<ApiTypes.CommonSuccessResponse>(
     `${PATH_PREFIX}/user/me/memes/${memeId}`,
     {

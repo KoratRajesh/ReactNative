@@ -132,7 +132,7 @@ const Header = ({
       >
         <CrossIcon color={colors.common.white} size={dimensions[5]} />
       </Pressable>
-      <StyledText style={styles.headerText} variant="h3">
+      <StyledText style={styles.headerText} variant="h4">
         {text}
       </StyledText>
       <View style={{ opacity: showMenu ? 1 : 0 }}>

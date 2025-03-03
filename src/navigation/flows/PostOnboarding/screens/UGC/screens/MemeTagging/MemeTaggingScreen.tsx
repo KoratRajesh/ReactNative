@@ -25,6 +25,7 @@ import {
   MenuSheetContent,
   SelectableTags,
   TopMeme,
+  UploadedTopMeme,
   UploadModal,
 } from './components';
 
@@ -48,6 +49,7 @@ import {
   useUgcProfileMutation,
   useFetchInitData,
   useScrollPercent,
+  useTogglePublishSectionMutation,
 } from '@hooks';
 import { CommonTags } from '@api/v3/ugc/types';
 import { AllUgcTagsData } from '@hooks/ugc/useFetchAllUgcTags';
@@ -84,6 +86,8 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
     }),
   });
   const { scrollPercent, updateScrollPercent } = useScrollPercent({});
+  const { mutate: updateTags } = useTogglePublishSectionMutation({});
+  const uploadedMeme = route.params.meme;
 
   const { data: ugcProfile } = useFetchUgcProfile({
     select: (data) => ({
@@ -165,6 +169,9 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
     } else {
       ugcMemes.set(0, setInitialMemeData(route.params.images, 0));
     }
+    if (uploadedMeme) {
+      ugcMemes.set(0, setInitialMemeData({ mime: '', path: '' }, 0));
+    }
     const keysArray = Array.from(ugcMemes.keys());
     const currentMeme = ugcMemes.get(keysArray[0]) as TagMemeItemData;
     queryClient.setQueryData<MemeTaggingData>(
@@ -176,7 +183,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
         };
       }
     );
-  }, [queryClient, route.params.images]);
+  }, [queryClient, route.params.images, uploadedMeme]);
 
   const removeCurrentMeme = () => {
     const mapCopy = new Map(memeTaaggingData?.ugcMemes);
@@ -207,7 +214,15 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
       }
     );
   };
-  const handleMutations = async () => {
+  const handleMutations = () => {
+    if (uploadedMeme) {
+      handleUpdateMemeMutations();
+    } else {
+      handleNewMemeMutations();
+    }
+  };
+
+  const handleNewMemeMutations = async () => {
     if (!memeTaaggingData) return;
     setUploadModalVisible(true);
     const startTime = performance.now();
@@ -264,11 +279,59 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
     } catch (error) {
       // Handle any errors that occurred during mutations
       console.log(error);
-      console.log('=====> error: error: error: ==> ' + JSON.stringify(error));
       AnalyticsManager.logEvent({
         eventType: EventEnum.UGCUploadErrorPopup,
         eventName: 'Error popup appeared',
       });
+      // Open the bottom sheet or perform error handling
+      setIsLoading(false);
+      errorSheetRef.current?.present();
+    } finally {
+      setUploadModalVisible(false);
+      const endTime = performance.now();
+      console.log('Total time taken (ms):', endTime - startTime);
+    }
+  };
+
+  const handleUpdateMemeMutations = async () => {
+    if (!memeTaaggingData) return;
+    setUploadModalVisible(true);
+    const startTime = performance.now();
+    setIsLoading(true);
+    try {
+      const { user_memes } = await getSelectedTags(
+        memeTaaggingData,
+        setUploadProgress,
+        configData?.allUgcRelatedConfigs?.generateBlurhash ?? false,
+        true
+      );
+      console.log('=====> data: data ==> ' + JSON.stringify(user_memes));
+      const selectedTags = user_memes.length > 0 ? user_memes[0].tags : [];
+      const publishSections =
+        user_memes.length > 0 ? user_memes[0].publish_sections : [];
+      if (
+        uploadedMeme?.ugcMemeId &&
+        selectedTags.length > 0 &&
+        publishSections.length > 0
+      ) {
+        await updateTags({
+          tags: selectedTags,
+          publish_sections: publishSections,
+          memeId: uploadedMeme?.ugcMemeId,
+        });
+
+        // Call onSuccess function
+        const uploadSections = new Set<number>();
+        user_memes.forEach((meme) => {
+          meme.publish_sections.forEach((section) =>
+            uploadSections.add(section)
+          );
+        });
+        onUploadSuccess(uploadSections);
+      }
+    } catch (error) {
+      // Handle any errors that occurred during mutations
+      console.log(error);
       // Open the bottom sheet or perform error handling
       setIsLoading(false);
       errorSheetRef.current?.present();
@@ -461,7 +524,12 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
             showsVerticalScrollIndicator={false}
             onScroll={updateScrollPercent}
           >
-            <TopMeme crossButtonPress={crossButtonPress} />
+            <Show
+              fallback={<TopMeme crossButtonPress={crossButtonPress} />}
+              when={!!uploadedMeme}
+            >
+              <UploadedTopMeme imageUrl={uploadedMeme?.url ?? ''} />
+            </Show>
             <View style={styles.tagsWrapper}>
               <MemeSourceSection />
               <Show when={!isForMyProfileOnly}>

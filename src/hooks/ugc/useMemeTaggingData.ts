@@ -20,7 +20,6 @@ export type LocalCategory = Omit<CommonSeed, 'groups'> & {
 type MemeTagStatus = 'loading' | 'success' | 'failure' | 'initial';
 type MemeData = {
   local: LocalImageData;
-  uploadedMemeUrl?: string;
   status: MemeTagStatus;
   categories: Map<number, LocalCategory>;
   languages: Map<number, CommonSeed>;

@@ -16,7 +16,6 @@ import {
   CrossIcon,
   DeleteMemeModal,
   EyeIcon,
-  PinIcon,
   PlusIcon,
   Show,
   StyledText,
@@ -130,15 +129,6 @@ const UploadedMemeView = ({ data }: Props) => {
               source={{ uri: item.thumbnailUrl }}
               style={styles.image}
             />
-            <Show when={item.isPinned}>
-              <View style={styles.pin}>
-                <PinIcon
-                  color={colors.common.white}
-                  fillColor={colors.common.white}
-                  size={dimensions[4]}
-                />
-              </View>
-            </Show>
           </View>
           <Show when={isVideo}>
             <FastImage
@@ -153,7 +143,9 @@ const UploadedMemeView = ({ data }: Props) => {
             />
           </Show>
         </Pressable>
-        <CrossButton onPress={openModal} />
+        <Show when={item.isDeletable}>
+          <CrossButton onPress={openModal} />
+        </Show>
       </View>
     );
   };

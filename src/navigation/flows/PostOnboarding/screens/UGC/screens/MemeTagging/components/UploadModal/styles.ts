@@ -13,7 +13,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.md,
     flexDirection: 'row',
     gap: dimensions[4],
-    marginTop: dimensions[15],
+    marginTop: dimensions[14],
     paddingHorizontal: dimensions[3],
     paddingVertical: dimensions[2],
   },

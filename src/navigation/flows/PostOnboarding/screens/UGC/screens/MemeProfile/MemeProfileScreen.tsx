@@ -22,15 +22,16 @@ import {
 import type { ITab, ModalProperties, Props } from './types';
 import { Modal, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useDeleteMemeMutation,
+  useFetchMemesQuery,
   useFetchUgcProfile,
   useTogglePublishSectionMutation,
   useUploadMemesFromGallery,
 } from '@hooks';
 
-import Animated from 'react-native-reanimated';
+import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 import { CreateHandleBottomSheet } from '../../../UserProfile/screens/UserProfileOverview/components';
 import { CreatorInfo } from '../../components';
 import { EngagementCard } from '@navigation/flows/PostOnboarding/components';
@@ -109,7 +110,8 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
     setIsMissingTagModalVisible(false);
     if (currentMeme) {
       navigation.navigate('MemeTagging', {
-        images: [{ url: currentMeme.url, mime: 'image/gif', path: '' }],
+        images: [],
+        meme: currentMeme,
         initialTabCallback: (index) => setTabIndex(index),
       });
     }
@@ -229,10 +231,10 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
         setIsModerationModalVisible(true);
         return;
       }
+      fireToggleMutation();
     } else {
       setIsMissingTagModalVisible(true);
     }
-    fireToggleMutation();
   };
 
   const fireToggleMutation = () => {
@@ -333,14 +335,47 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
     };
   }, [route.params.initialTab]);
 
-  const noUgcMemeUploaded = data?.ugcUser.state === 'NO_UGC_MEME_UPLOADED';
-
   useEffect(() => {
     if (openAddMeme) {
       onAddMemes();
       setOpenAddMeme(false);
     }
   }, [onAddMemes, openAddMeme]);
+
+  const { data: memeverseData } = useFetchMemesQuery({
+    publishSection: 2,
+  });
+  const { data: memesData } = useFetchMemesQuery({
+    publishSection: 1,
+  });
+  const totalMemeverse = useMemo(() => {
+    if (!memeverseData) return [];
+    return memeverseData.pages.reduce(
+      (total, page) => total + (page.totalCount || 0),
+      0
+    );
+  }, [memeverseData]);
+  const totalMemes = useMemo(() => {
+    if (!memesData) return [];
+    return memesData.pages.reduce(
+      (total, page) => total + (page.totalCount || 0),
+      0
+    );
+  }, [memesData]);
+  const noUgcMemeUploaded = data?.ugcUser.state === 'NO_UGC_MEME_UPLOADED';
+  const showFLoatingButton = useRef(true);
+
+  useEffect(() => {
+    if (noUgcMemeUploaded) {
+      showFLoatingButton.current = false;
+    } else if (tabIndex === 0 && totalMemeverse === 0) {
+      showFLoatingButton.current = false;
+    } else if (tabIndex === 1 && totalMemes === 0) {
+      showFLoatingButton.current = false;
+    } else {
+      showFLoatingButton.current = true;
+    }
+  }, [noUgcMemeUploaded, tabIndex, totalMemes, totalMemeverse]);
 
   return (
     <BottomSheetProvider>
@@ -360,8 +395,12 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
               tabIndex={tabIndex}
               onAddMemes={onAddMemes}
             />
-            <Show when={!noUgcMemeUploaded}>
-              <Animated.View style={styles.floatingButton}>
+            <Show when={showFLoatingButton.current}>
+              <Animated.View
+                entering={FadeInDown}
+                exiting={FadeOutDown}
+                style={styles.floatingButton}
+              >
                 <FloatingButton
                   colorScheme="blue"
                   icon={

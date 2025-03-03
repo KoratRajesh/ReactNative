@@ -39,7 +39,7 @@ const UploadModal = ({ progress }: Props) => {
           style={styles.lottie}
         />
         <View style={{ gap: 8, flexDirection: 'column', flex: 1 }}>
-          <StyledText>{textToRender}</StyledText>
+          <StyledText variant="b2-m">{textToRender}</StyledText>
           <ProgressBar
             backgroundColor={colors.others.paleBlue}
             borderColor={colors.common.transparent}

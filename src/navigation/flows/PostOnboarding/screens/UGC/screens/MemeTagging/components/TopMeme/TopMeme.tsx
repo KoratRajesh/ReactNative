@@ -93,9 +93,7 @@ const TopMeme = ({ crossButtonPress }: Props) => {
               videoStyles={styles.topMeme}
             />
           </Show>
-          <Show when={!data?.currentMeme.local.url}>
-            <CrossButton onPress={crossButtonPress} />
-          </Show>
+          <CrossButton onPress={crossButtonPress} />
         </Pressable>
       </View>
       <Show when={isModalVisible}>

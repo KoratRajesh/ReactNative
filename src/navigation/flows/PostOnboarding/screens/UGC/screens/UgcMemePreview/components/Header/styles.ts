@@ -19,7 +19,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[5],
   },
   headerText: {
-    color: colors.common.white,
+    color: colors.typography.tDisabled,
   },
 });
 

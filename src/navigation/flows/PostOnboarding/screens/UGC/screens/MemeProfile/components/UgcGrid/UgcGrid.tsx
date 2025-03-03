@@ -238,9 +238,10 @@ const CollapsibleTabView = ({
   const renderHeader = () => {
     if (
       routes[tabIndex].key === 'profile' ||
-      ugcProfile?.state === 'NO_UGC_MEME_UPLOADED'
+      ugcProfile?.state === 'NO_UGC_MEME_UPLOADED' ||
+      memeverseMemes.length === 0
     )
-      return;
+      return null;
     const y = scrollY.interpolate({
       inputRange: [0, HeaderHeight],
       outputRange: [0, -HeaderHeight],
@@ -256,34 +257,33 @@ const CollapsibleTabView = ({
     );
   };
 
-  const renderLabel = ({ route }) => {
-    return (
-      <View style={styles.labelWrapper}>
-        <StyledText
-          style={{
-            color:
-              routes[tabIndex].key === route.key
-                ? colors.primary.yaleBlue
-                : colors.typography.onyx,
-          }}
-        >
-          {route.title}
-        </StyledText>
-        <Show
-          when={
-            route.key === 'profile' &&
-            (allUgcRelatedConfigs?.showNewBubbleOnProfileSection ?? false)
-          }
-        >
-          <View style={styles.newLabel}>
-            <StyledText style={{ color: colors.common.white }} variant="c2-m">
-              NEW
-            </StyledText>
-          </View>
-        </Show>
-      </View>
-    );
-  };
+  const renderLabel = ({ route }) => (
+    <View style={styles.labelWrapper}>
+      <StyledText
+        variant={routes[tabIndex].key === route.key ? 'b2-b' : 'b2-m'}
+        style={{
+          color:
+            routes[tabIndex].key === route.key
+              ? colors.primary.yaleBlue
+              : colors.typography.onyx,
+        }}
+      >
+        {route.title}
+      </StyledText>
+      <Show
+        when={
+          route.key === 'profile' &&
+          (allUgcRelatedConfigs?.showNewBubbleOnProfileSection ?? false)
+        }
+      >
+        <View style={styles.newLabel}>
+          <StyledText style={{ color: colors.common.white }} variant="c2-m">
+            NEW
+          </StyledText>
+        </View>
+      </Show>
+    </View>
+  );
 
   const renderScene = ({
     route,
@@ -321,7 +321,7 @@ const CollapsibleTabView = ({
         emptyFallback={
           <View
             style={{
-              top: tabIndex === 0 ? headerHeight : headerHeight / 2,
+              top: tabIndex === 0 ? headerHeight : headerHeight,
             }}
           >
             <MemeListFallback
@@ -391,7 +391,8 @@ const CollapsibleTabView = ({
           flex: 1,
           marginTop:
             routes[tabIndex].key === 'profile' ||
-            ugcProfile?.state === 'NO_UGC_MEME_UPLOADED'
+            ugcProfile?.state === 'NO_UGC_MEME_UPLOADED' ||
+            memeverseMemes.length === 0
               ? -HeaderHeight
               : 0,
         }}

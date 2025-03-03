@@ -37,7 +37,6 @@ const useUploadMemeMutation = ({ onSuccess, onError, ...options }: Options) => {
       });
     },
     onSuccess: (data, variables, context) => {
-      console.log('===> onSuccess ==> ' + JSON.stringify(data));
       refetchProfileMemes();
       refetchMemeverseMemes();
       refetch();
@@ -46,7 +45,6 @@ const useUploadMemeMutation = ({ onSuccess, onError, ...options }: Options) => {
       }
     },
     onError(error, variables, context) {
-      console.log('===> onError ==> ' + JSON.stringify(error));
       if (onError) {
         onError(error, variables, context);
       }

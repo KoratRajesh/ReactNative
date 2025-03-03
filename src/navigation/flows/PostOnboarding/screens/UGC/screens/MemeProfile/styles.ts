@@ -8,7 +8,6 @@ const styles = StyleSheet.create({
     gap: dimensions[4],
     marginBottom: dimensions[1],
     marginHorizontal: gridSystem.nestedGrid.horizontalPadding,
-    marginTop: dimensions[2],
     padding: dimensions[4],
   },
   dodge: {

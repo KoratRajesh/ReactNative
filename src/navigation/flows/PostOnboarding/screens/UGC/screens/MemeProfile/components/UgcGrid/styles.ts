@@ -1,9 +1,9 @@
-import { colors } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { Dimensions, StyleSheet } from 'react-native';
 
 const windowWidth = Dimensions.get('window').width;
 
-const indicatorWidth = windowWidth / 2 - 20 * 2;
+const indicatorWidth = windowWidth / 2 - dimensions[10] * 2;
 const styles = StyleSheet.create({
   divider: {
     backgroundColor: colors.divider.dividerBlueDiv,
@@ -17,7 +17,8 @@ const styles = StyleSheet.create({
   },
   indicator: {
     backgroundColor: colors.primary.yaleBlue,
-    left: 20,
+    borderRadius: borderRadii.full,
+    left: dimensions[10],
     width: indicatorWidth,
   },
   label: { color: colors.primary.yaleBlue },
