@@ -291,7 +291,7 @@ const CollapsibleTabView = ({
     route: { key: string; title: string };
   }) => {
     // const focused = route.key === routes[tabIndex].key;
-    const noUgcMemeUploaded = ugcProfile?.state === 'NO_UGC_MEME_UPLOADED';
+    // const noUgcMemeUploaded = ugcProfile?.state === 'NO_UGC_MEME_UPLOADED';
     let renderedData: NewUgcMeme[] = [];
     let emptyTitle = '';
     let emptySubTitle = '';
@@ -319,12 +319,18 @@ const CollapsibleTabView = ({
         tabBarHeight={tabBarHeight ?? 0}
         tabIndex={tabIndex}
         emptyFallback={
-          <MemeListFallback
-            showAddButton={noUgcMemeUploaded}
-            subtitle={emptySubTitle}
-            title={emptyTitle}
-            onAddPress={onAddMemes}
-          />
+          <View
+            style={{
+              top: tabIndex === 0 ? headerHeight : headerHeight / 2,
+            }}
+          >
+            <MemeListFallback
+              showAddButton
+              subtitle={emptySubTitle}
+              title={emptyTitle}
+              onAddPress={onAddMemes}
+            />
+          </View>
         }
         onMomentumScrollBegin={onMomentumScrollBegin}
         onMomentumScrollEnd={onMomentumScrollEnd}

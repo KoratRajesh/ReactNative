@@ -108,10 +108,10 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
     // }).then(() => onContinue());
     setIsMissingTagModalVisible(false);
     if (currentMeme) {
-      // navigation.navigate('MemeTagging', {
-      //   images: [],
-      //   uploadedMeme: currentMeme,
-      // });
+      navigation.navigate('MemeTagging', {
+        images: [{ url: currentMeme.url, mime: 'image/gif', path: '' }],
+        initialTabCallback: (index) => setTabIndex(index),
+      });
     }
   };
 

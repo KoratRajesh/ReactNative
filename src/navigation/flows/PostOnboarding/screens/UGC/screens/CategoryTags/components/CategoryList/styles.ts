@@ -5,15 +5,14 @@ const styles = StyleSheet.create({
   cardWrapper: {
     alignItems: 'center',
     backgroundColor: colors.monoVariants.chillGrey_1,
-    borderColor: colors.common.white,
+    borderColor: colors.monoVariants.chillGrey_1,
     borderRadius: borderRadii['xs'],
     borderWidth: borderWidths['normal'],
     flexDirection: 'row',
     flex: 1,
     gap: dimensions[2],
-    height: dimensions[13],
-    paddingLeft: dimensions[2],
-    paddingRight: dimensions[2],
+    paddingHorizontal: dimensions[2],
+    paddingVertical: dimensions[2],
   },
   categoryList: { paddingBottom: dimensions[6] },
   categoryName: {

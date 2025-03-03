@@ -31,7 +31,6 @@ const getSelectedTags = async (
         meme.languages.forEach((tag) =>
           tags.push({ id: tag.tagId, name: tag.tagName, type: tag.type })
         );
-
         meme.categories.forEach((category) => {
           tags.push({
             id: category.tagId,
@@ -65,7 +64,7 @@ const getSelectedTags = async (
             tv_shows: tvShows,
           },
           publish_sections: publishSections,
-          tags,
+          tags: publishSections.includes(2) ? tags : [],
           media_type: mediaType,
           url: data?.url ?? '',
           s3_upload_id: data?.awsId,

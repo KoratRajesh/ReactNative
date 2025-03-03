@@ -15,7 +15,6 @@ const styles = StyleSheet.create({
   wrapper: {
     flex: 1,
     gap: dimensions[3],
-    top: 138 / 2,
   },
 });
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Platform, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Props } from './types';
 
@@ -43,10 +43,12 @@ const NewMemeItem = ({
       if (memeViewRef.current && isViewLoaded) {
         memeViewRef.current.measure((_, __, width, height, pageX, pageY) => {
           if (!width || !height || !pageX || !pageY) return;
+          console.log(pageY);
           setModalProperties({
             coordinates: {
               x: pageX,
-              y: Platform.OS === 'ios' ? pageY : pageY - 35,
+              // y: Platform.OS === 'ios' ? pageY : pageY - 35, //TODO:
+              y: pageY,
               height,
               width,
             },

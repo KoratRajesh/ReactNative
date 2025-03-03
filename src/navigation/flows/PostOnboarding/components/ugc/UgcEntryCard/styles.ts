@@ -8,10 +8,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[3],
   },
-  infoText: {
-    flex: 1,
+  infoMemeGap: {
     gap: dimensions[2],
   },
+  infoSubtitle: { marginRight: dimensions[7] },
+  infoText: {
+    flex: 1,
+    gap: dimensions[1],
+  },
+  infoTitle: { flex: 1 },
   metricCard: {
     alignItems: 'center',
     backgroundColor: newColors.background.backgroundWhite,
@@ -33,6 +38,7 @@ const styles = StyleSheet.create({
   },
   titleRow: {
     flexDirection: 'row',
+    gap: dimensions[1],
     justifyContent: 'space-between',
   },
 });

@@ -1,13 +1,12 @@
 import { Pressable, View } from 'react-native';
 import { CrossIcon, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
-import Tip from '@components/oasis/Tooltip/Tip';
 import Animated, { FadeIn } from 'react-native-reanimated';
-import { useEffect, useState } from 'react';
 import { Props } from './types';
 import styles from './styles';
 import { useMemeTaggingData } from '@hooks';
 import { CommonSeed } from '@api/v3/ugc/types';
+import TipWithBorder from '@components/oasis/Tooltip/TipWithBorder';
 
 const CategorySubtopicView = ({
   onCrossPress,
@@ -29,19 +28,10 @@ const CategorySubtopicView = ({
     return false;
   };
 
-  const [showShadow, setShowShadow] = useState(false);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setShowShadow(true);
-    }, 200);
-    return () => clearTimeout(timer);
-  }, []);
-
   return (
     <Animated.View
       entering={FadeIn.duration(200)}
-      style={[styles.tooltipWrapper, showShadow && styles.shadow]}
+      style={styles.tooltipWrapper}
     >
       <View style={styles.tooltipInsideWrap}>
         <StyledText
@@ -90,7 +80,12 @@ const CategorySubtopicView = ({
           isLeftSide ? styles.leftTooltipIcon : styles.rightTooltipIcon,
         ]}
       >
-        <Tip color={colors.primary.blueShadesBlue_10} size={12} />
+        <TipWithBorder
+          borderColor={colors.divider.dividerBlueDiv}
+          borderWidth={1}
+          color={colors.primary.blueShadesBlue_11}
+          size={dimensions[4]}
+        />
       </View>
     </Animated.View>
   );

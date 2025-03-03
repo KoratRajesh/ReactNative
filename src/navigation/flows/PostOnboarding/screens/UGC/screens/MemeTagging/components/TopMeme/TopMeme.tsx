@@ -17,7 +17,7 @@ import type { CrossButtonProps, Props } from './types';
 import { MemeTaggingNavigationProp } from '../../types';
 import { styles } from './styles';
 
-const TopMeme = ({ crossButtonPress, showCrossButton = true }: Props) => {
+const TopMeme = ({ crossButtonPress }: Props) => {
   const videoRef = useRef<Video>(null);
   const rnvideoRef = useRef<RNVideoRef>(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -93,7 +93,7 @@ const TopMeme = ({ crossButtonPress, showCrossButton = true }: Props) => {
               videoStyles={styles.topMeme}
             />
           </Show>
-          <Show when={showCrossButton}>
+          <Show when={!data?.currentMeme.local.url}>
             <CrossButton onPress={crossButtonPress} />
           </Show>
         </Pressable>

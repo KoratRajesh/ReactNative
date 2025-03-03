@@ -3,5 +3,4 @@ export type CrossButtonProps = {
 };
 export type Props = {
   crossButtonPress: () => void;
-  showCrossButton?: boolean;
 };

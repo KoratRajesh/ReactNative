@@ -25,3 +25,11 @@ export interface TipProps {
   size?: number;
   tipPosition?: 'down' | 'up';
 }
+
+export interface TipWithBorderProps {
+  color: ColorValue;
+  borderWidth: number;
+  borderColor: ColorValue;
+  size?: number;
+  tipPosition?: 'down' | 'up';
+}

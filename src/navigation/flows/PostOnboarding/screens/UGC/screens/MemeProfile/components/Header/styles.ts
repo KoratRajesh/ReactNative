@@ -13,7 +13,6 @@ const styles = StyleSheet.create({
   wrapper: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingBottom: dimensions[3],
     paddingLeft: dimensions[5],
     paddingRight: dimensions[3],
   },

@@ -151,7 +151,6 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
   }, [tagsData]);
 
   const navigateToPrevScreen = useCallback(() => {
-    console.log('========> navigateToPrevScreen');
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
@@ -462,10 +461,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
             showsVerticalScrollIndicator={false}
             onScroll={updateScrollPercent}
           >
-            <TopMeme
-              crossButtonPress={crossButtonPress}
-              showCrossButton={!route.params.uploadedMeme}
-            />
+            <TopMeme crossButtonPress={crossButtonPress} />
             <View style={styles.tagsWrapper}>
               <MemeSourceSection />
               <Show when={!isForMyProfileOnly}>

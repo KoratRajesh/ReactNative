@@ -36,16 +36,21 @@ const UgcEntryCard = ({ isForEmpty }: Props) => {
   return (
     <View style={styles.engagementView}>
       <FastImage resizeMode="contain" source={avtar} style={styles.badge} />
-      <View style={styles.infoText}>
+      <View style={[styles.infoText, isForEmpty ? {} : styles.infoMemeGap]}>
         <View style={styles.titleRow}>
-          <StyledText variant="h4">
+          <StyledText style={styles.infoTitle} variant="h4">
             {isForEmpty ? 'Are you a meme lord?' : 'My memes'}
           </StyledText>
           <View style={styles.nextButton}>
             {isForEmpty ? (
               <IconButton
-                icon={<PlusIcon color={colors.common.white} />}
                 size="md"
+                icon={
+                  <PlusIcon
+                    color={colors.common.white}
+                    size={dimensions[3.5]}
+                  />
+                }
               />
             ) : (
               <BackWithShaftIcon size={dimensions[4]} />
@@ -60,6 +65,7 @@ const UgcEntryCard = ({ isForEmpty }: Props) => {
               colorVariant="b2-m"
               coloredWords={[`${totalMemes}`]}
               normalColor={colors.typography.onyx}
+              style={styles.infoSubtitle}
               variant="b2-m"
               text={
                 isForEmpty

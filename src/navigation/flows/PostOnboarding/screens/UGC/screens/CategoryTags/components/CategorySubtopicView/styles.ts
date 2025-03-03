@@ -54,8 +54,10 @@ const styles = StyleSheet.create({
     paddingTop: dimensions[1],
   },
   tooltipWrapper: {
-    backgroundColor: colors.primary.blueShadesBlue_10,
+    backgroundColor: colors.primary.blueShadesBlue_11,
+    borderColor: colors.divider.dividerBlueDiv,
     borderRadius: borderRadii['md'],
+    borderWidth: borderWidths['normal'],
     gap: dimensions[2],
     marginTop: dimensions[1],
     padding: dimensions[1],
