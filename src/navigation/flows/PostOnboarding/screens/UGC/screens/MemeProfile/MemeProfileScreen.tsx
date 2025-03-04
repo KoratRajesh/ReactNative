@@ -74,12 +74,12 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   const { handleToggle } = useToggleUgcSections({
     memeId: currentMeme?.ugcMemeId ?? 0,
   });
+  const isLongPress = useRef(false);
   const { mutate } = useTogglePublishSectionMutation({
     onSuccess: () => {
       setTimeout(() => {
         const updatedState = new Set(privacySettings);
         const prevState = new Set(currentMeme?.publishSections ?? []);
-
         handleToggle(prevState, updatedState);
       }, 100);
     },
@@ -107,7 +107,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
     //   eventName: 'Delete Button',
     //   properties: { ugcMemeIds: '' },
     // }).then(() => onContinue());
-    setIsMissingTagModalVisible(false);
+    closeTagMemeModal();
     if (currentMeme) {
       navigation.navigate('MemeTagging', {
         images: [],
@@ -117,7 +117,10 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
     }
   };
 
-  const closeTagMemeModal = () => setIsMissingTagModalVisible(false);
+  const closeTagMemeModal = () => {
+    setIsMissingTagModalVisible(false);
+    privacySheetRef.current?.dismiss();
+  };
   const { getMemeFromGallery } = useUploadMemesFromGallery();
 
   const { data } = useFetchUgcProfile({});
@@ -185,6 +188,8 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
 
   const onPressMeme = useCallback(
     (item: NewUgcMeme, index: number) => {
+      console.log(isLongPress.current);
+      if (isLongPress.current) return;
       if (item.state === 'DUPLICATE' || item.state === 'REJECTED') {
         setCurrentMeme(item);
         duplicateSheetRef.current?.present();
@@ -203,6 +208,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
     [navigateToMemePreview]
   );
   const onLongPressMeme = useCallback((item: NewUgcMeme) => {
+    isLongPress.current = true;
     setPrivacySettings(new Set(item.publishSections));
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setCurrentMeme(item);
@@ -226,15 +232,11 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
       return;
     }
 
-    if (currentMeme?.isTagged) {
-      if (privacySettings.has(2) && !currentMeme?.publishSections.includes(2)) {
-        setIsModerationModalVisible(true);
-        return;
-      }
-      fireToggleMutation();
-    } else {
-      setIsMissingTagModalVisible(true);
+    if (privacySettings.has(2) && !currentMeme?.publishSections.includes(2)) {
+      setIsModerationModalVisible(true);
+      return;
     }
+    fireToggleMutation();
   };
 
   const fireToggleMutation = () => {
@@ -266,34 +268,19 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
       } else {
         setCopy.add(id);
       }
-      setPrivacySettings(setCopy);
+      if (!setCopy.has(2) || currentMeme?.publishSections.includes(2)) {
+        setPrivacySettings(setCopy);
+      } else if (currentMeme?.isTagged) {
+        setPrivacySettings(setCopy);
+      } else {
+        setIsMissingTagModalVisible(true);
+      }
     },
-    [privacySettings]
+    [currentMeme?.isTagged, currentMeme?.publishSections, privacySettings]
   );
 
-  const header = (
-    <View style={styles.card}>
-      <EngagementCard
-        badgeUrl={data?.ugcUser.badgeUrl ?? ''}
-        rightSwipes={data?.ugcUser.engagementMetrics.rightSwipes ?? ''}
-        totalMemes={data?.ugcUser.liveMemes ?? 0}
-        type={data?.ugcUser.type ?? 'UGC_NORMAL_CREATOR'}
-      />
-      <CreatorInfo
-        handleName={data?.ugcUser.handleName ?? ''}
-        type={data?.ugcUser.type ?? 'UGC_NORMAL_CREATOR'}
-        usersReached={data?.ugcUser.engagementMetrics.usersReached ?? ''}
-        onPressHandle={() => {
-          AnalyticsManager.logEvent({
-            eventType: EventEnum.UGCMyMemeScreen,
-            eventName: 'Edit Handle',
-          });
-          editHandleRef.current?.present();
-        }}
-      />
-    </View>
-  );
   const closeMemeOptionsModal = () => {
+    isLongPress.current = false;
     setModalProperties((prev) => {
       if (!prev) return prev;
       return {
@@ -337,8 +324,11 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
 
   useEffect(() => {
     if (openAddMeme) {
-      onAddMemes();
-      setOpenAddMeme(false);
+      const timeout = setTimeout(() => {
+        onAddMemes();
+        setOpenAddMeme(false);
+      }, 500);
+      return () => clearTimeout(timeout);
     }
   }, [onAddMemes, openAddMeme]);
 
@@ -348,34 +338,46 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   const { data: memesData } = useFetchMemesQuery({
     publishSection: 1,
   });
-  const totalMemeverse = useMemo(() => {
-    if (!memeverseData) return [];
-    return memeverseData.pages.reduce(
-      (total, page) => total + (page.totalCount || 0),
-      0
-    );
+  const totalMemeverseMemes = useMemo(() => {
+    if (!memeverseData) return 0;
+    return memeverseData.pages[0].totalCount;
   }, [memeverseData]);
-  const totalMemes = useMemo(() => {
-    if (!memesData) return [];
-    return memesData.pages.reduce(
-      (total, page) => total + (page.totalCount || 0),
-      0
-    );
+  const totalProfileMemes = useMemo(() => {
+    if (!memesData) return 0;
+    return memesData.pages[0].totalCount;
   }, [memesData]);
+
   const noUgcMemeUploaded = data?.ugcUser.state === 'NO_UGC_MEME_UPLOADED';
   const showFLoatingButton = useRef(true);
 
-  useEffect(() => {
-    if (noUgcMemeUploaded) {
-      showFLoatingButton.current = false;
-    } else if (tabIndex === 0 && totalMemeverse === 0) {
-      showFLoatingButton.current = false;
-    } else if (tabIndex === 1 && totalMemes === 0) {
-      showFLoatingButton.current = false;
-    } else {
-      showFLoatingButton.current = true;
-    }
-  }, [noUgcMemeUploaded, tabIndex, totalMemes, totalMemeverse]);
+  const header = (
+    <View style={styles.card}>
+      <EngagementCard
+        rightSwipes={data?.ugcUser.engagementMetrics.rightSwipes ?? ''}
+        totalMemes={totalMemeverseMemes}
+        type={data?.ugcUser.type ?? 'UGC_NORMAL_CREATOR'}
+      />
+      <CreatorInfo
+        handleName={data?.ugcUser.handleName ?? ''}
+        type={data?.ugcUser.type ?? 'UGC_NORMAL_CREATOR'}
+        usersReached={data?.ugcUser.engagementMetrics.usersReached ?? ''}
+        onPressHandle={() => {
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.UGCMyMemeScreen,
+            eventName: 'Edit Handle',
+          });
+          editHandleRef.current?.present();
+        }}
+      />
+    </View>
+  );
+
+  const shouldShowFloatingButton = useMemo(() => {
+    if (noUgcMemeUploaded) return false;
+    if (tabIndex === 0 && totalProfileMemes === 0) return false;
+    if (tabIndex === 1 && totalMemeverseMemes === 0) return false;
+    return (showFLoatingButton.current = true);
+  }, [noUgcMemeUploaded, tabIndex, totalMemeverseMemes, totalProfileMemes]);
 
   return (
     <BottomSheetProvider>
@@ -395,7 +397,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
               tabIndex={tabIndex}
               onAddMemes={onAddMemes}
             />
-            <Show when={showFLoatingButton.current}>
+            <Show when={shouldShowFloatingButton}>
               <Animated.View
                 entering={FadeInDown}
                 exiting={FadeOutDown}

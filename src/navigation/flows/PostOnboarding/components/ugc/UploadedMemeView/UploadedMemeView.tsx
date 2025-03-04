@@ -33,14 +33,15 @@ import { useDeleteMemeMutation, useModalDisclosure } from '@hooks';
 const itemWidth = calculateItemWitdh(20, 6, Dimensions.get('screen').width);
 const UploadedMemeView = ({ data }: Props) => {
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
+  const flatListRef = useRef<FlatList>(null);
 
   const { closeModal, isModalOpen, openModal } = useModalDisclosure();
   const [currentIndex, setCurrentIndex] = useState(0);
 
   const { mutateAsync, isLoading } = useDeleteMemeMutation({
-    // publishSection: data[currentIndex]?.parentSection == 'memeverse' ? 2 : 1,
     publishSection: 1,
     onSuccess: () => {
+      flatListRef.current?.scrollToOffset({ animated: true, offset: 0 });
       closeModal();
     },
   });
@@ -167,6 +168,7 @@ const UploadedMemeView = ({ data }: Props) => {
         </Pressable>
       </View>
       <FlatList
+        ref={flatListRef}
         disableIntervalMomentum
         horizontal
         pagingEnabled
@@ -187,7 +189,7 @@ const UploadedMemeView = ({ data }: Props) => {
         ids={[data[currentIndex]?.ugcMemeId ?? 0]}
         isLoading={isLoading}
         isVisible={isModalOpen}
-        textKey="memeverse"
+        textKey="profile"
         onClose={closeModal}
       />
     </View>

@@ -38,10 +38,9 @@ const MemeOptions = ({ onClose, item, onPressPrivacySettings }: Props) => {
     ? 'Remove from profile'
     : '';
   const openSeprateDeleteModal = () => {
-    isDeleteOnlyFor.current = isMemeverseSection ? 2 : isProfileSection ? 1 : 0;
+    isDeleteOnlyFor.current = isMemeverseSection ? 1 : isProfileSection ? 2 : 0;
     setIsDeleteModalVisible(true);
   };
-  console.log(item.publishSections);
   const openDeleteModal = () => {
     isDeleteOnlyFor.current = 0;
     AnalyticsManager.logEvent({

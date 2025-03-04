@@ -7,7 +7,14 @@ import styles from './styles';
 import type { Props } from './types';
 import { colors } from '@foundation';
 
-const Tile = ({ description, isEnabled, title, onChange, icon }: Props) => {
+const Tile = ({
+  description,
+  isEnabled,
+  title,
+  onChange,
+  icon,
+  scope,
+}: Props) => {
   const hasDescription = description.length > 0;
   return (
     <View style={styles.wrapper}>
@@ -18,12 +25,14 @@ const Tile = ({ description, isEnabled, title, onChange, icon }: Props) => {
       </View>
       <View style={styles.contentWrapper}>
         <HighlightedText
-          color={colors.primary.yaleBlue}
+          color={colors.primary.blueShadesBlue_4}
           colorVariant="h4"
-          coloredWords={['my profile', 'Schmooze memeverse']}
-          normalColor={colors.typography.onyx}
+          normalColor={colors.common.black}
           text={title}
           variant="h4"
+          coloredWords={
+            scope === 'global' ? ['my profile', 'Schmooze memeverse'] : []
+          }
         />
         <Show when={hasDescription}>
           <StyledText style={styles.description} variant="b2-m">

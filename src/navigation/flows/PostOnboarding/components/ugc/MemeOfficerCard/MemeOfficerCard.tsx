@@ -16,9 +16,11 @@ import {
   useFetchInitData,
   useUploadMemesFromGallery,
   useFetchUgcProfile,
+  useFetchMemesQuery,
 } from '@hooks';
 import { BasicEmptyDataTile } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileEdit/components/BasicEmptyDataTile';
 import UgcEntryCard from '../UgcEntryCard';
+import { useMemo } from 'react';
 
 const MemeOfficerCard = ({
   navigateToCreateHandle,
@@ -40,6 +42,16 @@ const MemeOfficerCard = ({
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
+  const { data: profileMemes } = useFetchMemesQuery({ publishSection: 1 });
+  const { data: memeverseData } = useFetchMemesQuery({ publishSection: 2 });
+  const totalMemeverseMemes = useMemo(() => {
+    if (!memeverseData) return 0;
+    return memeverseData.pages[0].totalCount;
+  }, [memeverseData]);
+  const totalProfileMemes = useMemo(() => {
+    if (!profileMemes) return 0;
+    return profileMemes.pages[0].totalCount;
+  }, [profileMemes]);
 
   const onCreateHandle = () => {
     AnalyticsManager.logEvent({
@@ -102,7 +114,6 @@ const MemeOfficerCard = ({
   };
   return (
     <Show
-      when={!noUgcMemeUploaded}
       fallback={
         <Show
           when={flow === 'user_profile'}
@@ -115,9 +126,12 @@ const MemeOfficerCard = ({
           }
         >
           <Pressable style={styles.container} onPress={onPressCard}>
-            <UgcEntryCard isForEmpty />
+            <UgcEntryCard isForEmpty onPress={onPressCard} />
           </Pressable>
         </Show>
+      }
+      when={
+        !noUgcMemeUploaded && (totalMemeverseMemes > 0 || totalProfileMemes > 0)
       }
     >
       <Show
@@ -130,7 +144,7 @@ const MemeOfficerCard = ({
                 (isFeaturedCreator && !!ugcProfile?.handleName)
               }
             >
-              <UgcEntryCard isForEmpty={false} />
+              <UgcEntryCard isForEmpty={false} onPress={onPressCard} />
             </Show>
             <View style={styles.creatorInfoWrap}>
               <Show when={!!ugcProfile?.handleName}>

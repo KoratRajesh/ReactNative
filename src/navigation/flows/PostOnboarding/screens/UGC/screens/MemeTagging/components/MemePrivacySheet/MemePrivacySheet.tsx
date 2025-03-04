@@ -63,6 +63,7 @@ const MemePrivacySheet = forwardRef<View, Props>(
           <Tile
             description={tag.description}
             isEnabled={isSelected ?? false}
+            scope={scope}
             title={tag.title}
             toggleEnabled={toggleEnabled}
             icon={

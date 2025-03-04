@@ -185,35 +185,36 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
     );
   }, [queryClient, route.params.images, uploadedMeme]);
 
-  const removeCurrentMeme = () => {
-    const mapCopy = new Map(memeTaaggingData?.ugcMemes);
-    const memeId = memeTaaggingData?.currentMeme.identifier as number;
-    const keysArray = Array.from(mapCopy.keys());
-    mapCopy.delete(memeId);
+  // const removeCurrentMeme = () => {
+  //   const mapCopy = new Map(memeTaaggingData?.ugcMemes);
+  //   const memeId = memeTaaggingData?.currentMeme.identifier as number;
+  //   const keysArray = Array.from(mapCopy.keys());
+  //   mapCopy.delete(memeId);
 
-    let newCurrentMeme: TagMemeItemData | undefined = undefined;
+  //   let newCurrentMeme: TagMemeItemData | undefined = undefined;
 
-    if (keysArray.length > 0) {
-      const currentIndex = keysArray.indexOf(memeId);
-      if (currentIndex === 0) {
-        // If the removed item was the first one, set `currentMeme` to the next item
-        newCurrentMeme = mapCopy.get(keysArray[1]);
-      } else if (currentIndex > 0) {
-        // If the removed item was not the first one, set `currentMeme` to the previous item
-        newCurrentMeme = mapCopy.get(keysArray[currentIndex - 1]);
-      }
-    }
-    queryClient.setQueryData<MemeTaggingData>(
-      QueryKeyGenerator.MemeTaggingData(),
-      (previousData: MemeTaggingData) => {
-        return {
-          ...previousData,
-          ugcMemes: mapCopy,
-          currentMeme: newCurrentMeme as TagMemeItemData,
-        };
-      }
-    );
-  };
+  //   if (keysArray.length > 0) {
+  //     const currentIndex = keysArray.indexOf(memeId);
+  //     if (currentIndex === 0) {
+  //       // If the removed item was the first one, set `currentMeme` to the next item
+  //       newCurrentMeme = mapCopy.get(keysArray[1]);
+  //     } else if (currentIndex > 0) {
+  //       // If the removed item was not the first one, set `currentMeme` to the previous item
+  //       newCurrentMeme = mapCopy.get(keysArray[currentIndex - 1]);
+  //     }
+  //   }
+  //   queryClient.setQueryData<MemeTaggingData>(
+  //     QueryKeyGenerator.MemeTaggingData(),
+  //     (previousData: MemeTaggingData) => {
+  //       return {
+  //         ...previousData,
+  //         ugcMemes: mapCopy,
+  //         currentMeme: newCurrentMeme as TagMemeItemData,
+  //       };
+  //     }
+  //   );
+  // };
+
   const handleMutations = () => {
     if (uploadedMeme) {
       handleUpdateMemeMutations();
@@ -384,17 +385,17 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
     );
   };
 
-  const crossButtonPress = () => {
-    if (memeTaaggingData && memeTaaggingData.ugcMemes.size > 1) {
-      removeCurrentMeme();
-    } else {
-      menuSheetRef.current?.present();
-    }
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.UGCMemeTagScreen,
-      eventName: 'Meme Cross Button',
-    });
-  };
+  // const crossButtonPress = () => {
+  //   if (memeTaaggingData && memeTaaggingData.ugcMemes.size > 1) {
+  //     removeCurrentMeme();
+  //   } else {
+  //     menuSheetRef.current?.present();
+  //   }
+  //   AnalyticsManager.logEvent({
+  //     eventType: EventEnum.UGCMemeTagScreen,
+  //     eventName: 'Meme Cross Button',
+  //   });
+  // };
 
   const onPressRemoveLastMeme = () => {
     menuSheetRef.current?.dismiss();
@@ -524,10 +525,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
             showsVerticalScrollIndicator={false}
             onScroll={updateScrollPercent}
           >
-            <Show
-              fallback={<TopMeme crossButtonPress={crossButtonPress} />}
-              when={!!uploadedMeme}
-            >
+            <Show fallback={<TopMeme />} when={!!uploadedMeme}>
               <UploadedTopMeme imageUrl={uploadedMeme?.url ?? ''} />
             </Show>
             <View style={styles.tagsWrapper}>

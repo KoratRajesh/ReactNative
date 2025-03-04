@@ -11,27 +11,29 @@ import {
 import { styles } from './styles';
 import type { Props } from './types';
 import { colors, dimensions } from '@foundation';
-import { useFetchUgcProfile } from '@hooks';
-const UgcEntryCard = ({ isForEmpty }: Props) => {
+import { useFetchMemesQuery, useFetchUgcProfile } from '@hooks';
+import { useMemo } from 'react';
+const UgcEntryCard = ({ isForEmpty, onPress }: Props) => {
   const { data: ugcProfile } = useFetchUgcProfile({
     select: (data) => data.ugcUser,
   });
-
   const rightSwipes = ugcProfile?.engagementMetrics.rightSwipes ?? '';
-  const totalMemes = ugcProfile?.liveMemes ?? 0;
-  const type = ugcProfile?.type ?? 'UGC_NORMAL_CREATOR';
 
-  console.log(totalMemes);
+  const type = ugcProfile?.type ?? 'UGC_NORMAL_CREATOR';
+  const { data: profileMemes } = useFetchMemesQuery({ publishSection: 1 });
+  const { data: memeverseData } = useFetchMemesQuery({ publishSection: 2 });
+  const totalMemeverseMemes = useMemo(() => {
+    if (!memeverseData) return 0;
+    return memeverseData.pages[0].totalCount;
+  }, [memeverseData]);
+  const totalProfileMemes = useMemo(() => {
+    if (!profileMemes) return 0;
+    return profileMemes.pages[0].totalCount;
+  }, [profileMemes]);
   const avtar =
     type === 'UGC_FEATURED_CREATOR'
       ? require('@images/UGCFlow/featured-avtar.webp')
       : require('@images/UGCFlow/normal-avtar.webp');
-
-  // const { data: profileMemes } = useFetchMemesQuery({ publishSection: 1 });
-  // const totalProfileMemes = useMemo(() => {
-  //   if (!profileMemes) return 0;
-  //   return profileMemes.pages[0].totalCount;
-  // }, [profileMemes]);
 
   return (
     <View style={styles.engagementView}>
@@ -51,6 +53,7 @@ const UgcEntryCard = ({ isForEmpty }: Props) => {
                     size={dimensions[3.5]}
                   />
                 }
+                onPress={onPress}
               />
             ) : (
               <BackWithShaftIcon size={dimensions[4]} />
@@ -58,26 +61,26 @@ const UgcEntryCard = ({ isForEmpty }: Props) => {
           </View>
         </View>
         <Show
-          when={totalMemes > 0}
+          when={totalMemeverseMemes > 0}
           fallback={
             <HighlightedText
               color={colors.primary.yaleBlue}
               colorVariant="b2-m"
-              coloredWords={[`${totalMemes}`]}
+              coloredWords={[`${totalProfileMemes}`]}
               normalColor={colors.typography.onyx}
               style={styles.infoSubtitle}
               variant="b2-m"
               text={
                 isForEmpty
                   ? `Upload the funniest memes and show off your sense of humor!`
-                  : `Uploaded ${totalMemes} meme to your profile`
+                  : `Uploaded ${totalProfileMemes} meme to your profile`
               }
             />
           }
         >
           <View style={styles.metricCardView}>
             <View style={styles.metricCard}>
-              <StyledText variant="h4">{totalMemes}</StyledText>
+              <StyledText variant="h4">{totalMemeverseMemes}</StyledText>
               <StyledText
                 style={{ color: colors.typography.onyx }}
                 variant="c1-m"

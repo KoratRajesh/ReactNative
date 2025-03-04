@@ -4,7 +4,6 @@ import {
   useFetchInitData,
   useFetchMemesQuery,
   useFetchUgcProfile,
-  useUserDetailsQuery,
 } from '@hooks';
 import {
   MemeOfficerCard,
@@ -23,7 +22,6 @@ const Memes = () => {
   const handleSheetRef = useRef<BottomSheetRef>(null);
   const navigation = useNavigation<EditProfileNavigationProp>();
   const { data: memes } = useFetchMemesQuery({ publishSection: 1 });
-  const { data } = useUserDetailsQuery();
   const { data: initData } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
@@ -34,10 +32,6 @@ const Memes = () => {
   const ugcMemes = useMemo(() => {
     if (!memes) return [];
     return memes.pages.flatMap((page) => page.items as NewUgcMeme[]);
-  }, [memes]);
-  const totalMemes = useMemo(() => {
-    if (!memes) return 0;
-    return memes.pages[0].totalCount;
   }, [memes]);
   const navigateToCreateHandle = () => {
     handleSheetRef.current?.present();
@@ -105,12 +99,7 @@ const Memes = () => {
           />
         }
       >
-        <UploadedMemeView
-          data={ugcMemes.slice(0, 4)}
-          otherUserId={data?.userId ?? 0}
-          ownerName={data?.firstName ?? ''}
-          totalCount={totalMemes}
-        />
+        <UploadedMemeView data={ugcMemes.slice(0, 4)} />
       </Show>
       <BottomSheet ref={handleSheetRef}>
         <CreateHandleBottomSheet

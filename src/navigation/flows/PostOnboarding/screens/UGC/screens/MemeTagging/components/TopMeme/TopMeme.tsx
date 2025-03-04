@@ -3,21 +3,12 @@ import { useRef, useState } from 'react';
 import { Pressable, View, Image } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
-import {
-  AnimatedModal,
-  CrossIcon,
-  type RNVideoRef,
-  Show,
-  RNVideo,
-} from '@components';
-import { colors, dimensions } from '@foundation';
+import { AnimatedModal, type RNVideoRef, Show, RNVideo } from '@components';
 import { useMemeTaggingData } from '@hooks';
-
-import type { CrossButtonProps, Props } from './types';
 import { MemeTaggingNavigationProp } from '../../types';
 import { styles } from './styles';
 
-const TopMeme = ({ crossButtonPress }: Props) => {
+const TopMeme = () => {
   const videoRef = useRef<Video>(null);
   const rnvideoRef = useRef<RNVideoRef>(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -93,7 +84,7 @@ const TopMeme = ({ crossButtonPress }: Props) => {
               videoStyles={styles.topMeme}
             />
           </Show>
-          <CrossButton onPress={crossButtonPress} />
+          {/* <CrossButton onPress={crossButtonPress} /> */}
         </Pressable>
       </View>
       <Show when={isModalVisible}>
@@ -110,10 +101,10 @@ const TopMeme = ({ crossButtonPress }: Props) => {
 
 export default TopMeme;
 
-const CrossButton = ({ onPress }: CrossButtonProps) => {
-  return (
-    <Pressable style={styles.crossButton} onPress={onPress}>
-      <CrossIcon color={colors.common.white} size={dimensions[3]} />
-    </Pressable>
-  );
-};
+// const CrossButton = ({ onPress }: CrossButtonProps) => {
+//   return (
+//     <Pressable style={styles.crossButton} onPress={onPress}>
+//       <CrossIcon color={colors.common.white} size={dimensions[3]} />
+//     </Pressable>
+//   );
+// };

@@ -150,10 +150,10 @@ const OptionWithSwitch = ({
       <View style={styles.iconWrapper}>{icon}</View>
       <View style={styles.contentWrapper}>
         <HighlightedText
-          color={colors.primary.yaleBlue}
+          color={colors.primary.blueShadesBlue_4}
           colorVariant="h4"
           coloredWords={highlightedWords}
-          normalColor={colors.typography.onyx}
+          normalColor={colors.common.black}
           text={title}
           variant="h4"
         />

@@ -4,41 +4,29 @@ import FastImage from 'react-native-fast-image';
 import * as Haptics from 'expo-haptics';
 import { ArrowIcon, Show, StyledText } from '@components';
 import styles from './styles';
-import {
-  MemeTaggingData,
-  TagMemeItemData,
-  useFetchAllUgcTags,
-  useMemeTaggingData,
-} from '@hooks';
+import { useFetchAllUgcTags } from '@hooks';
 import { colors } from '@foundation';
-import { useQueryClient } from '@providers';
-import { QueryKeyGenerator } from '@utils';
 import { CategorySeed, CommonSeed } from '@api/v3/ugc/types';
 import CategorySubtopicView from '../CategorySubtopicView';
+import { Props } from './types';
+import Toast from 'react-native-toast-message';
 
-const CategoryList = () => {
+const CategoryList = ({ selectedCategories, setSelectedCategories }: Props) => {
   const [selectedExpandCategory, setSelectedExpandCategory] = useState(0);
   const flatListRef = useRef<FlatList>(null);
-  const { data: taggingData } = useMemeTaggingData();
-  const queryClient = useQueryClient();
-
   const { data: categories } = useFetchAllUgcTags({
     select: (data) => data.memeVibeSeeds,
   });
-
-  const categorieToRender = useMemo(() => {
-    if (categories) {
-      return categories.seeds;
-    } else {
-      return [];
-    }
-  }, [categories]);
+  const categorieToRender = useMemo(
+    () => categories?.seeds ?? [],
+    [categories]
+  );
 
   const onPressCategory = useCallback(
     (tag: CommonSeed, isSubTopic?: boolean, mainTopicID?: number) => {
-      if (!taggingData || !categories) return;
+      if (!categories) return;
 
-      const mapCopy = new Map(taggingData.currentMeme.categories);
+      const mapCopy = new Map(selectedCategories);
       const maxReached = mapCopy.size >= categories.selectMax;
 
       if (isSubTopic && mainTopicID) {
@@ -46,56 +34,43 @@ const CategoryList = () => {
         const mainTopic = mapCopy.get(mainTopicID);
         if (mainTopic) {
           const updatedGroups = new Map(mainTopic.groups);
-          if (updatedGroups.has(tag.tagId)) {
-            updatedGroups.delete(tag.tagId);
-          } else {
-            updatedGroups.set(tag.tagId, { ...tag });
-          }
-          // Update main topic with new group
-          mapCopy.set(mainTopicID, {
-            ...mainTopic,
-            groups: updatedGroups,
-          });
+          updatedGroups.has(tag.tagId)
+            ? updatedGroups.delete(tag.tagId)
+            : updatedGroups.set(tag.tagId, { ...tag });
+          mapCopy.set(mainTopicID, { ...mainTopic, groups: updatedGroups });
         }
       } else {
         if (!mapCopy.has(tag.tagId) && maxReached) {
           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+          Toast.show({
+            visibilityTime: 3000,
+            type: 'infoIconToast',
+            props: {
+              text: `You can select up to ${categories.selectMax} categories only!`,
+            },
+            position: 'bottom',
+          });
+
           return;
         }
+        if (selectedExpandCategory != tag.tagId) setSelectedExpandCategory(0);
         if (mapCopy.has(tag.tagId)) {
           mapCopy.delete(tag.tagId);
         } else {
-          if (tag.subtopics?.length ?? 0 > 0) {
+          mapCopy.set(tag.tagId, { ...tag, groups: new Map() });
+          if (tag.subtopics?.length) {
             setSelectedExpandCategory(tag.tagId);
           }
-          const updatedTag = {
-            ...tag,
-            groups: new Map(),
-          };
-          mapCopy.set(tag.tagId, updatedTag);
         }
       }
-
-      const updatedCurrentMeme: TagMemeItemData = {
-        ...taggingData.currentMeme,
-        categories: mapCopy,
-      };
-
-      queryClient.setQueryData<MemeTaggingData>(
-        QueryKeyGenerator.MemeTaggingData(),
-        (previousData: MemeTaggingData) => {
-          return {
-            ...previousData,
-            currentMeme: updatedCurrentMeme,
-            ugcMemes: previousData.ugcMemes.set(
-              taggingData.currentMeme.identifier,
-              updatedCurrentMeme
-            ),
-          };
-        }
-      );
+      setSelectedCategories(mapCopy);
     },
-    [categories, queryClient, taggingData]
+    [
+      categories,
+      selectedCategories,
+      selectedExpandCategory,
+      setSelectedCategories,
+    ]
   );
 
   const renderSectionItem = ({ item }: { item: CategorySeed }) => (
@@ -107,12 +82,10 @@ const CategoryList = () => {
         if (categoryIndex % 2 === 0) {
           const firstSeedItem = item.topics[categoryIndex];
           const isFirstSeedSelected =
-            taggingData?.currentMeme.categories.has(firstSeedItem.tagId) ??
-            false;
+            selectedCategories.has(firstSeedItem.tagId) ?? false;
           const secondSeedItem = item.topics[categoryIndex + 1] ?? null;
           const isSecondSeedSelected = secondSeedItem
-            ? taggingData?.currentMeme.categories.has(secondSeedItem.tagId) ??
-              false
+            ? selectedCategories.has(secondSeedItem.tagId) ?? false
             : false;
           return (
             <View key={firstSeedItem.tagId} style={styles.row}>
@@ -139,6 +112,7 @@ const CategoryList = () => {
                   data={firstSeedItem.subtopics ?? []}
                   isLeftSide={selectedExpandCategory === firstSeedItem.tagId}
                   mainTopicID={firstSeedItem.tagId}
+                  selectedCategories={selectedCategories}
                   toggleSeed={(seedItem) => {
                     onPressCategory(seedItem, true, firstSeedItem.tagId);
                   }}
@@ -151,6 +125,7 @@ const CategoryList = () => {
                     data={secondSeedItem.subtopics ?? []}
                     isLeftSide={selectedExpandCategory !== secondSeedItem.tagId}
                     mainTopicID={secondSeedItem.tagId}
+                    selectedCategories={selectedCategories}
                     toggleSeed={(seedItem) => {
                       onPressCategory(seedItem, true, secondSeedItem.tagId);
                     }}

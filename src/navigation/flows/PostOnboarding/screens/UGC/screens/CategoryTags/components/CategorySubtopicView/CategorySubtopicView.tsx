@@ -4,7 +4,6 @@ import { colors, dimensions } from '@foundation';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { Props } from './types';
 import styles from './styles';
-import { useMemeTaggingData } from '@hooks';
 import { CommonSeed } from '@api/v3/ugc/types';
 import TipWithBorder from '@components/oasis/Tooltip/TipWithBorder';
 
@@ -14,12 +13,10 @@ const CategorySubtopicView = ({
   isLeftSide,
   toggleSeed,
   mainTopicID,
+  selectedCategories,
 }: Props) => {
-  const { data: taggingData } = useMemeTaggingData();
-
   const isSelected = (seed: CommonSeed) => {
-    if (!taggingData) return false;
-    const mapCopy = new Map(taggingData.currentMeme.categories);
+    const mapCopy = new Map(selectedCategories);
     const mainTopic = mapCopy.get(mainTopicID);
     if (mainTopic) {
       const updatedGroups = new Map(mainTopic.groups);

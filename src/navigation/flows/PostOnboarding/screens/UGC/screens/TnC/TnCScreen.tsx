@@ -2,9 +2,12 @@ import { ScreenFrame } from '@components';
 
 import type { Props } from './types';
 import { UgcGuidelinesWrapper } from '../../components';
+import { useInitDataMutation } from '@hooks';
 
 const TnCScreen = ({ navigation }: Props) => {
+  const { mutate: initData } = useInitDataMutation();
   const onProceed = async () => {
+    initData({ ugcTncAccepted: true });
     navigation.replace('MemeProfile', {
       canGoBack: false,
       firstUpload: true,

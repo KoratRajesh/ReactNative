@@ -19,7 +19,7 @@ const styles = StyleSheet.create({
   },
   topMeme: {
     aspectRatio: 1 / 1,
-    borderColor: colors.divider.dividerBlueDiv,
+    borderColor: colors.divider.dividerWhiteDiv,
     borderRadius: borderRadii.sm,
     borderWidth: borderWidths.thicker,
     justifyContent: 'center',
