@@ -50,6 +50,7 @@ import {
   useFetchInitData,
   useScrollPercent,
   useTogglePublishSectionMutation,
+  useFetchMemesQuery,
 } from '@hooks';
 import { CommonTags } from '@api/v3/ugc/types';
 import { AllUgcTagsData } from '@hooks/ugc/useFetchAllUgcTags';
@@ -86,15 +87,33 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
     }),
   });
   const { scrollPercent, updateScrollPercent } = useScrollPercent({});
-  const { mutate: updateTags } = useTogglePublishSectionMutation({});
   const uploadedMeme = route.params.meme;
 
-  const { data: ugcProfile } = useFetchUgcProfile({
+  const { data: ugcProfile, refetch } = useFetchUgcProfile({
     select: (data) => ({
       permissions: data.ugcUser.permissions,
       defaultPublishSections: data.ugcUser.defaultPublishSections,
     }),
   });
+
+  const { mutate: updateTags } = useTogglePublishSectionMutation({
+    onSuccess: () => {
+      reloadData();
+    },
+  });
+  const { refetch: refetchMemeverse } = useFetchMemesQuery({
+    publishSection: 2,
+  });
+  const { refetch: refetchProfile } = useFetchMemesQuery({
+    publishSection: 1,
+  });
+  const reloadData = useCallback(async () => {
+    setIsLoading(true);
+    await refetchMemeverse();
+    await refetchProfile();
+    await refetch();
+    setIsLoading(false);
+  }, [refetchProfile, refetchMemeverse, refetch]);
 
   const onUploadSuccess = useCallback(
     (uploadSections: Set<number>) => {
@@ -315,7 +334,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
         selectedTags.length > 0 &&
         publishSections.length > 0
       ) {
-        await updateTags({
+        updateTags({
           tags: selectedTags,
           publish_sections: publishSections,
           memeId: uploadedMeme?.ugcMemeId,

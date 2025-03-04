@@ -16,7 +16,12 @@ import type { Props } from './types';
 import UgcDataInfoSheet from '../UgcDataInfoSheet';
 import { useAppAssets } from '@hooks';
 
-const CreatorInfo = ({ type, handleName, usersReached }: Props) => {
+const CreatorInfo = ({
+  type,
+  handleName,
+  usersReached,
+  showUsersReached,
+}: Props) => {
   const { data: flyingDodge } = useAppAssets({
     select: (data) => data.other.flyingDodge,
   });
@@ -37,19 +42,21 @@ const CreatorInfo = ({ type, handleName, usersReached }: Props) => {
             />
           </Animated.View>
         </Show>
-        <Animated.View style={styles.infoWrapper}>
-          <FastImage
-            source={require('@images/common/uptrend.webp')}
-            style={{ height: 12, aspectRatio: 1 }}
-          />
-          <StyledText variant="b2-m">{usersReached} users reached</StyledText>
-          <Pressable
-            style={styles.infoIcon}
-            onPress={() => infoSheetRef.current?.present()}
-          >
-            <InfoIcon color={colors.primary.yaleBlue} />
-          </Pressable>
-        </Animated.View>
+        <Show when={showUsersReached}>
+          <Animated.View style={styles.infoWrapper}>
+            <FastImage
+              source={require('@images/common/uptrend.webp')}
+              style={{ height: 12, aspectRatio: 1 }}
+            />
+            <StyledText variant="b2-m">{usersReached} users reached</StyledText>
+            <Pressable
+              style={styles.infoIcon}
+              onPress={() => infoSheetRef.current?.present()}
+            >
+              <InfoIcon color={colors.primary.yaleBlue} />
+            </Pressable>
+          </Animated.View>
+        </Show>
       </View>
       <BottomSheet ref={infoSheetRef}>
         <UgcDataInfoSheet />

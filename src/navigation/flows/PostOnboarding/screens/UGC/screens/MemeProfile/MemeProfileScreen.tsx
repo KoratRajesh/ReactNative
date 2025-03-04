@@ -81,6 +81,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
         const updatedState = new Set(privacySettings);
         const prevState = new Set(currentMeme?.publishSections ?? []);
         handleToggle(prevState, updatedState);
+        reloadData();
       }, 100);
     },
   });
@@ -332,12 +333,22 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
     }
   }, [onAddMemes, openAddMeme]);
 
-  const { data: memeverseData } = useFetchMemesQuery({
-    publishSection: 2,
-  });
-  const { data: memesData } = useFetchMemesQuery({
+  const { refetch } = useFetchUgcProfile({});
+  const { data: memeverseData, refetch: refetchMemeverseMemes } =
+    useFetchMemesQuery({
+      publishSection: 2,
+    });
+  const { data: memesData, refetch: refetchProfileMemes } = useFetchMemesQuery({
     publishSection: 1,
   });
+  const reloadData = useCallback(async () => {
+    setIsLoading(true);
+    await refetchProfileMemes();
+    await refetchMemeverseMemes();
+    await refetch();
+    setIsLoading(false);
+  }, [refetchProfileMemes, refetchMemeverseMemes, refetch]);
+
   const totalMemeverseMemes = useMemo(() => {
     if (!memeverseData) return 0;
     return memeverseData.pages[0].totalCount;
@@ -358,6 +369,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
         type={data?.ugcUser.type ?? 'UGC_NORMAL_CREATOR'}
       />
       <CreatorInfo
+        showUsersReached
         handleName={data?.ugcUser.handleName ?? ''}
         type={data?.ugcUser.type ?? 'UGC_NORMAL_CREATOR'}
         usersReached={data?.ugcUser.engagementMetrics.usersReached ?? ''}

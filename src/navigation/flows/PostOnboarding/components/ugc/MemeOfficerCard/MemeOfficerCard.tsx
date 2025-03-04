@@ -150,6 +150,7 @@ const MemeOfficerCard = ({
               <Show when={!!ugcProfile?.handleName}>
                 <CreatorInfo
                   handleName={ugcProfile?.handleName ?? ''}
+                  showUsersReached={false}
                   type={ugcProfile?.type ?? 'UGC_NORMAL_CREATOR'}
                   usersReached={
                     ugcProfile?.engagementMetrics.usersReached ?? ''

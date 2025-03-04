@@ -4,8 +4,6 @@ import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 
 import { toggleMemePublishSections } from '@api';
 import { useAuth } from '../auth';
-import useFetchMemesQuery from './useFetchMemesQuery';
-import useFetchUgcProfile from './useFetchUgcProfile';
 
 type ToggleApi = typeof toggleMemePublishSections;
 type ApiParams = Parameters<ToggleApi>[0];
@@ -24,13 +22,6 @@ const useTogglePublishSectionMutation = ({
   ...options
 }: Options) => {
   const authToken = useAuth((auth) => auth.token);
-  const { refetch: refetchProfileMemes } = useFetchMemesQuery({
-    publishSection: 1,
-  });
-  const { refetch: refetchMemeverseMemes } = useFetchMemesQuery({
-    publishSection: 2,
-  });
-  const { refetch } = useFetchUgcProfile({});
   if (!authToken) {
     throw Error('not auth');
   }
@@ -49,9 +40,6 @@ const useTogglePublishSectionMutation = ({
       }
     },
     onSuccess: (data, variables, context) => {
-      refetchProfileMemes();
-      refetchMemeverseMemes();
-      refetch();
       if (onSuccess) {
         onSuccess(data, variables, context);
       }

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Modal, Pressable, View } from 'react-native';
 
 import {
@@ -16,7 +16,12 @@ import {
 import styles from './styles';
 // import { MemeProfileNavigationProp } from '../../types';
 import { Props } from './types';
-import { useDeleteMemeMutation, useTogglePublishSectionMutation } from '@hooks';
+import {
+  useDeleteMemeMutation,
+  useFetchMemesQuery,
+  useFetchUgcProfile,
+  useTogglePublishSectionMutation,
+} from '@hooks';
 import { colors, dimensions } from '@foundation';
 import { PinSection } from './components';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -29,16 +34,16 @@ const MemeOptions = ({ onClose, item, onPressPrivacySettings }: Props) => {
   const isDeleteOnlyFor = useRef(0);
 
   const isProfileSection =
-    item.parentSection === 'profile' && item.publishSections.includes(2);
+    item.parentSection === 'profile' && item.publishSections.includes(1);
   const isMemeverseSection =
-    item.parentSection === 'memeverse' && item.publishSections.includes(1);
+    item.parentSection === 'memeverse' && item.publishSections.includes(2);
   const seprateDeleteTitle = isMemeverseSection
     ? 'Remove from memeverse'
     : isProfileSection
     ? 'Remove from profile'
     : '';
   const openSeprateDeleteModal = () => {
-    isDeleteOnlyFor.current = isMemeverseSection ? 1 : isProfileSection ? 2 : 0;
+    isDeleteOnlyFor.current = isMemeverseSection ? 2 : isProfileSection ? 1 : 0;
     setIsDeleteModalVisible(true);
   };
   const openDeleteModal = () => {
@@ -89,17 +94,33 @@ const MemeOptions = ({ onClose, item, onPressPrivacySettings }: Props) => {
   const { mutate: updatePublishSection } = useTogglePublishSectionMutation({
     onSuccess: () => {
       setIsLoading(false);
+      reloadData();
       setTimeout(() => {
         onClose();
       }, 10);
     },
   });
 
+  const { refetch } = useFetchUgcProfile({});
+  const { refetch: refetchMemeverse } = useFetchMemesQuery({
+    publishSection: 2,
+  });
+  const { refetch: refetchProfile } = useFetchMemesQuery({
+    publishSection: 1,
+  });
+  const reloadData = useCallback(async () => {
+    setIsLoading(true);
+    await refetchMemeverse();
+    await refetchProfile();
+    await refetch();
+    setIsLoading(false);
+  }, [refetchProfile, refetchMemeverse, refetch]);
+
   const deleteMeme = () => {
     if (isDeleteOnlyFor.current > 0) {
       updatePublishSection({
         memeId: item.ugcMemeId,
-        publish_sections: [isDeleteOnlyFor.current],
+        publish_sections: [isDeleteOnlyFor.current === 1 ? 2 : 1],
       });
     } else {
       mutate({ ugc_meme_ids: [item.ugcMemeId] });
@@ -158,7 +179,7 @@ const MemeOptions = ({ onClose, item, onPressPrivacySettings }: Props) => {
                 onPress={openSeprateDeleteModal}
               >
                 <StyledText
-                  style={{ color: colors.semantics.cinnamonRed }}
+                  style={{ color: colors.semantics.cinnamonRed, flex: 1 }}
                   variant="b2-m"
                 >
                   {seprateDeleteTitle}
