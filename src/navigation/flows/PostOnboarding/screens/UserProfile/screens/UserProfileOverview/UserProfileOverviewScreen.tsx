@@ -109,7 +109,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       isMonetizationEnabled: data.isMonetizationEnabled,
       showRatingCard: data.showRatingCard,
       userAppConfig: data.userAppConfig,
-      isValentineCampaignActive: data.isValentineCampaignActive,
+      isWomensDayCampaignActive: data.isWomensDayCampaignActive,
     }),
   });
 
@@ -288,7 +288,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       if (availableItems?.hasPremium) {
         return;
       }
-      if (!initData?.isValentineCampaignActive) {
+      if (!initData?.isWomensDayCampaignActive) {
         return;
       }
       const valentineOfferDismissTs = primitiveStorage.getNumber(
@@ -308,7 +308,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     }, [
       availableItems?.hasPremium,
       dismissValentineOffer,
-      initData?.isValentineCampaignActive,
+      initData?.isWomensDayCampaignActive,
     ])
   );
 
@@ -441,7 +441,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
                       />
                     ))}
                   </ScrollView>
-                  <Show when={!!initData?.isValentineCampaignActive}>
+                  <Show when={!!initData?.isWomensDayCampaignActive}>
                     <Pressable
                       style={styles.premiumNudgeWrapper}
                       onPress={onPressValentineOffers}
@@ -485,7 +485,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           </ScrollView>
           <Show
             when={
-              initData?.isValentineCampaignActive
+              initData?.isWomensDayCampaignActive
                 ? isValentineOfferVisible
                 : false
             }
