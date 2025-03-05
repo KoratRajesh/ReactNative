@@ -58,8 +58,8 @@ const PricingItem = ({
     return baseplans;
   }, [skus]);
 
-  const { data: isValentineCampaignActive } = useFetchInitData({
-    select: (data) => data.isValentineCampaignActive,
+  const { data: isWomensDayCampaignActive } = useFetchInitData({
+    select: (data) => data.isWomensDayCampaignActive,
   });
 
   const [premiumHeight, setPremiumHeight] = useState(190);
@@ -76,7 +76,7 @@ const PricingItem = ({
 
   const baseplans = useMemo(() => {
     const basePlansToRender: Baseplan[] = [];
-    if (!isValentineCampaignActive || groupType !== 'SUBSCRIPTION') {
+    if (!isWomensDayCampaignActive || groupType !== 'SUBSCRIPTION') {
       basePlansToRender.push(...normalBaseplans);
     } else {
       basePlansToRender.push(...subscriptionOfferBaseplans);
@@ -90,7 +90,7 @@ const PricingItem = ({
 
     return basePlansToRender;
   }, [
-    isValentineCampaignActive,
+    isWomensDayCampaignActive,
     groupType,
     subscriptionOfferBaseplans,
     normalBaseplans,
@@ -108,7 +108,7 @@ const PricingItem = ({
   };
 
   const offerTextNode = (isItemSelected: boolean) => {
-    if (!isValentineCampaignActive || type === 'CONSUMABLE') {
+    if (!isWomensDayCampaignActive || type === 'CONSUMABLE') {
       return null;
     }
 

@@ -16,6 +16,7 @@ interface Init_Raw {
   };
   is_rekog_face_liveness_enabled: boolean;
   is_valentine_campaign_active: boolean;
+  is_womens_day_campaign_active: boolean;
   show_positive_reaction_nudge: boolean;
   photo_upload_info: {
     title: string;
