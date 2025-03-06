@@ -51,7 +51,6 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     alignItems: 'center',
-    borderRadius: 20,
     flex: 1,
     justifyContent: 'center',
     overflow: 'hidden',

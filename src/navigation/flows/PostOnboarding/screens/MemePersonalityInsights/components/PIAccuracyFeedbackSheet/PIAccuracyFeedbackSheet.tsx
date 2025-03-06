@@ -11,7 +11,7 @@ const FEEDBACK_MAX_LENGTH: number = 60;
 
 const PIAccuracyFeedbackSheet = ({ onSubmit, isLoading }: Props) => {
   const [feedback, setFeedback] = useState<string>('');
-  const isFeedbackBelowTen = feedback.trim().length < 10;
+  const isFeedbackBelowTen = feedback.trim().length < 5;
 
   const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
   const focusHandler = () => {

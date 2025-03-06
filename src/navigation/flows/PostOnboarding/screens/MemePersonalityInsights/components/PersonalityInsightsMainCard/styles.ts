@@ -43,11 +43,15 @@ const styles = StyleSheet.create({
   },
   card: {
     borderRadius: borderRadii.lg,
+    gap: dimensions[6],
     overflow: 'hidden',
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[6],
   },
-  gradientText: { flex: 1 },
+  gradientText: {
+    flex: 1,
+    overflow: 'visible',
+  },
   graphics: {
     height: dimensions[25],
   },
@@ -55,18 +59,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[3],
   },
-  insideWrap: { gap: dimensions[6] },
+  infoWrap: { gap: dimensions[6] },
   mainText: {
     color: colors.common.white,
     paddingHorizontal: dimensions[4],
     textAlign: 'center',
   },
   rayLottie: {
-    bottom: 0,
-    left: 0,
+    height: dimensions[36],
     position: 'absolute',
-    right: 0,
-    top: 0,
+    width: dimensions[36],
   },
   shareButton: {
     alignItems: 'center',
@@ -95,10 +97,7 @@ const styles = StyleSheet.create({
     paddingTop: dimensions[4],
   },
   topIcon: {
-    alignItems: 'center',
-    height: dimensions[35],
-    justifyContent: 'center',
-    width: dimensions[35],
+    height: dimensions[25],
   },
   wrapper: {
     backgroundColor: colors.common.white + convertBase100ToHex(8),

@@ -13,7 +13,7 @@ const UserPhotoNAppLogoRow = ({ size = 60 }: Props) => {
       <Image
         resizeMode="cover"
         source={{ uri: userMedia?.[0]?.photoUrl ?? '' }}
-        style={[styles.avatar1, { height: size, width: size }]}
+        style={[styles.avatar1, { height: size + 3, width: size + 3 }]}
       />
       <Image
         resizeMode="cover"

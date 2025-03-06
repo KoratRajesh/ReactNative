@@ -1,4 +1,4 @@
-import { borderRadii, colors, dimensions } from '@foundation';
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import { convertBase100ToHex } from '@utils';
 import { StyleSheet } from 'react-native';
 
@@ -14,9 +14,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   pipe: {
+    backgroundColor: colors.common.white + convertBase100ToHex(10),
     borderColor: colors.common.white + convertBase100ToHex(10),
     borderRadius: borderRadii.full,
-    borderWidth: 1,
+    borderWidth: borderWidths.normal,
     height: dimensions[5],
   },
   wrapper: {

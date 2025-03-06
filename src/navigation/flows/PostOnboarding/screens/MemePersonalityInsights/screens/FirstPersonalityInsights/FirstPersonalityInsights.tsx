@@ -44,7 +44,7 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
 
   useEffect(() => {
     const contentTimeout = setTimeout(() => setShowContent(true), 500);
-    const footerTimeout = setTimeout(() => setShowFooterHeader(true), 1500);
+    const footerTimeout = setTimeout(() => setShowFooterHeader(true), 2500);
 
     return () => {
       clearTimeout(contentTimeout);
@@ -121,7 +121,7 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
         {showContent ? (
           <Animated.View entering={FadeIn.duration(800)} style={styles.wrapper}>
             <View style={styles.cardWrapper}>
-              <PersonalityInsightsMainCard />
+              <PersonalityInsightsMainCard showAnimation />
             </View>
           </Animated.View>
         ) : null}

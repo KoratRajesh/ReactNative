@@ -71,13 +71,13 @@ const styles = StyleSheet.create({
   },
   toolTipTextWrapper: {
     backgroundColor: colors.common.white + convertBase100ToHex(14),
-    borderRadius: borderRadii['full'],
+    borderRadius: borderRadii.sm,
     padding: dimensions[2],
   },
   tooltipText: { color: colors.common.white },
   tooltipWrapper: {
     position: 'absolute',
-    right: dimensions[4.5],
+    right: dimensions[4],
     top: dimensions[13],
   },
   wrapper: {

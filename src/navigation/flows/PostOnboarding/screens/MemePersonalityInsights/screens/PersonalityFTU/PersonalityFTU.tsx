@@ -3,7 +3,7 @@ import { Animated, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import styles from './styles';
 import { ItsMeOrNotButtons, UserPhotoNAppLogoRow } from '../../components';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { dimensions } from '@foundation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
@@ -14,12 +14,11 @@ const PersonalityFTU = ({ navigation }: Props) => {
   const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[8]) };
 
   // Animation values
-  const translateContent = useRef(new Animated.Value(50)).current;
+  const translateContent = useRef(new Animated.Value(70)).current;
   const translateInfo = useRef(new Animated.Value(50)).current;
   const opacityInfo = useRef(new Animated.Value(0)).current;
   const translateFooter = useRef(new Animated.Value(50)).current;
   const opacityFooter = useRef(new Animated.Value(0)).current;
-  const [showOtherInfo, setShowOtherInfo] = useState(false);
 
   const runAnimation = (
     animatedValues: Animated.Value[],
@@ -37,7 +36,6 @@ const PersonalityFTU = ({ navigation }: Props) => {
 
   useEffect(() => {
     const timeout = setTimeout(() => {
-      setShowOtherInfo(true);
       Animated.parallel([
         ...runAnimation(
           [translateContent, translateInfo, translateFooter],
@@ -92,33 +90,31 @@ const PersonalityFTU = ({ navigation }: Props) => {
                 style={styles.titleImage}
               />
               <UserPhotoNAppLogoRow />
-              <StyledText style={styles.title} variant="b-ultra">
+              <StyledText style={styles.title} variant="h2">
                 Schmooze learned a little bit about you, wanna find out?
               </StyledText>
             </View>
 
             {/* Conditional Rendering of Animated Info Section */}
-            {showOtherInfo ? (
-              <Animated.View
-                style={{
-                  transform: [{ translateY: translateInfo }],
-                  opacity: opacityInfo,
-                  zIndex: 1,
-                }}
-              >
-                <View style={styles.information}>
-                  <StyledText style={styles.infoText} variant="b1-m">
-                    You can validate the insight by clicking
-                  </StyledText>
-                  <View style={styles.buttonsWrapper}>
-                    <ItsMeOrNotButtons
-                      onTapNotMe={onTapNotMe}
-                      onTapThatsMe={onTapThatsMe}
-                    />
-                  </View>
+            <Animated.View
+              style={{
+                transform: [{ translateY: translateInfo }],
+                opacity: opacityInfo,
+                zIndex: 1,
+              }}
+            >
+              <View style={styles.information}>
+                <StyledText style={styles.infoText} variant="b1-m">
+                  You can validate the insight by clicking
+                </StyledText>
+                <View style={styles.buttonsWrapper}>
+                  <ItsMeOrNotButtons
+                    onTapNotMe={onTapNotMe}
+                    onTapThatsMe={onTapThatsMe}
+                  />
                 </View>
-              </Animated.View>
-            ) : null}
+              </View>
+            </Animated.View>
           </View>
         </Animated.View>
 

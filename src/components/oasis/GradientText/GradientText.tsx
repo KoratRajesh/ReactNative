@@ -14,6 +14,8 @@ const GradientText = forwardRef<View, Props>(
     const fontStyle = textVariants[variant];
     const fontSize = fontStyle.fontSize || 16;
     const fontFamily = fontStyle.fontFamily || 'System';
+    const lineHeight = fontStyle.lineHeight || fontSize * 1.2;
+    const letterSpacing = fontStyle.letterSpacing || 0;
     const [textLines, setTextLines] = useState<string[]>([]);
     const [viewWidth, setViewWidth] = useState<number>(0);
 
@@ -25,7 +27,7 @@ const GradientText = forwardRef<View, Props>(
 
         words.forEach((word) => {
           const testLine = currentLine ? `${currentLine} ${word}` : word;
-          const testWidth = testLine.length * fontSize * 0.6; // Approximation for character width
+          const testWidth = testLine.length * fontSize * 0.6; // Approximate character width
           if (testWidth < viewWidth) {
             currentLine = testLine;
           } else {
@@ -42,13 +44,13 @@ const GradientText = forwardRef<View, Props>(
     return (
       <View
         ref={ref}
-        style={style}
+        style={[style, { height: textLines.length * lineHeight }]} // Ensure View adjusts dynamically
         onLayout={(e) => setViewWidth(e.nativeEvent.layout.width)}
       >
         {viewWidth > 0 && (
-          <Svg height={fontSize * textLines.length * 1.5} width={viewWidth}>
+          <Svg height={textLines.length * lineHeight} width={viewWidth}>
             <Defs>
-              <LinearGradient id="textGradient" x1="0" x2="1" y1="0" y2="0">
+              <LinearGradient id="textGradient" x1="0" x2="0" y1="0" y2="1">
                 {gradientColors.map((color, index) => (
                   <Stop
                     key={index}
@@ -64,9 +66,10 @@ const GradientText = forwardRef<View, Props>(
                 fill="url(#textGradient)"
                 fontFamily={fontFamily}
                 fontSize={fontSize}
+                letterSpacing={letterSpacing}
                 textAnchor="start"
                 x="0"
-                y={(index + 1) * fontSize * 1.5}
+                y={index * lineHeight + fontSize} // Adjusted to prevent cut-off
                 {...props}
               >
                 {line}
