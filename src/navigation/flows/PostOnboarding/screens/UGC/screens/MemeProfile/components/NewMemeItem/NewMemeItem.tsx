@@ -43,11 +43,9 @@ const NewMemeItem = ({
       if (memeViewRef.current && isViewLoaded) {
         memeViewRef.current.measure((_, __, width, height, pageX, pageY) => {
           if (!width || !height || !pageX || !pageY) return;
-          console.log(pageY);
           setModalProperties({
             coordinates: {
               x: pageX,
-              // y: Platform.OS === 'ios' ? pageY : pageY - 35, //TODO:
               y: pageY,
               height,
               width,
@@ -84,7 +82,7 @@ const NewMemeItem = ({
   }, [index, item, onLongPress, openSingleMemeModal]);
 
   useEffect(() => {
-    if (!config?.ugcFtueShown && firstTimeRef.current) {
+    if (config && !config?.ugcFtueShown && firstTimeRef.current) {
       const timeout = setTimeout(() => {
         openSingleMemeModal(false);
         firstTimeRef.current = false;
@@ -93,11 +91,12 @@ const NewMemeItem = ({
         clearTimeout(timeout);
       };
     }
-  }, [config?.ugcFtueShown, openSingleMemeModal]);
+  }, [config, openSingleMemeModal]);
   return (
     <Pressable
       ref={memeViewRef}
       collapsable={false}
+      delayLongPress={200}
       disabled={disablePress}
       onLayout={() => setIsViewLoaded(true)}
       onLongPress={onLongPressMeme}

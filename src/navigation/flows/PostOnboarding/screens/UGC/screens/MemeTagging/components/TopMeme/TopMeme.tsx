@@ -100,11 +100,3 @@ const TopMeme = () => {
 };
 
 export default TopMeme;
-
-// const CrossButton = ({ onPress }: CrossButtonProps) => {
-//   return (
-//     <Pressable style={styles.crossButton} onPress={onPress}>
-//       <CrossIcon color={colors.common.white} size={dimensions[3]} />
-//     </Pressable>
-//   );
-// };

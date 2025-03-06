@@ -22,7 +22,11 @@ const styles = StyleSheet.create({
     width: indicatorWidth,
   },
   label: { color: colors.primary.yaleBlue },
-  labelWrapper: { alignItems: 'center', flexDirection: 'row', gap: 4 },
+  labelWrapper: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 4,
+  },
   loader: {
     alignSelf: 'center',
     height: 80,

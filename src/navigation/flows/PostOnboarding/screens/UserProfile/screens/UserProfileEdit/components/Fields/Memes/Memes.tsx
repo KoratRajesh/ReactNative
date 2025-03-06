@@ -101,7 +101,7 @@ const Memes = () => {
       >
         <UploadedMemeView data={ugcMemes.slice(0, 4)} />
       </Show>
-      <BottomSheet ref={handleSheetRef}>
+      <BottomSheet ref={handleSheetRef} snapPoints={['36%']}>
         <CreateHandleBottomSheet
           closeBottomSheet={() => handleSheetRef.current?.dismiss()}
           onSuccess={navigateToMemeProfile}

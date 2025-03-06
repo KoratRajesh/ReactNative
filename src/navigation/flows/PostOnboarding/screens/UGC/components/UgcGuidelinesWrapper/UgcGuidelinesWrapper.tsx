@@ -23,7 +23,9 @@ const UgcGuidelinesWrapper = ({
   onHeaderButtonPress,
   onProceed,
   screen,
+  forTncAccept = false,
 }: Props) => {
+  const title = forTncAccept ? 'Accept & continue' : 'Ok, got it';
   const { data } = useFetchInitData({
     select: (data) => data.ugcTermsAndConditions,
   });
@@ -84,7 +86,7 @@ const UgcGuidelinesWrapper = ({
             Every meme you upload will be moderated and before it is shown to
             other users
           </StyledText>
-          <BaseButton label="Accept & continue" onPress={onProceed} />
+          <BaseButton label={title} onPress={onProceed} />
         </View>
       </View>
     </ScreenFrame>

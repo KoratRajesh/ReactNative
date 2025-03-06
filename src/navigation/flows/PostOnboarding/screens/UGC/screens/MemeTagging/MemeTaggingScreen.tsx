@@ -50,7 +50,6 @@ import {
   useFetchInitData,
   useScrollPercent,
   useTogglePublishSectionMutation,
-  useFetchMemesQuery,
 } from '@hooks';
 import { CommonTags } from '@api/v3/ugc/types';
 import { AllUgcTagsData } from '@hooks/ugc/useFetchAllUgcTags';
@@ -89,32 +88,14 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
   const { scrollPercent, updateScrollPercent } = useScrollPercent({});
   const uploadedMeme = route.params.meme;
 
-  const { data: ugcProfile, refetch } = useFetchUgcProfile({
+  const { data: ugcProfile } = useFetchUgcProfile({
     select: (data) => ({
       permissions: data.ugcUser.permissions,
       defaultPublishSections: data.ugcUser.defaultPublishSections,
     }),
   });
 
-  const { mutate: updateTags } = useTogglePublishSectionMutation({
-    onSuccess: () => {
-      reloadData();
-    },
-  });
-  const { refetch: refetchMemeverse } = useFetchMemesQuery({
-    publishSection: 2,
-  });
-  const { refetch: refetchProfile } = useFetchMemesQuery({
-    publishSection: 1,
-  });
-  const reloadData = useCallback(async () => {
-    setIsLoading(true);
-    await refetchMemeverse();
-    await refetchProfile();
-    await refetch();
-    setIsLoading(false);
-  }, [refetchProfile, refetchMemeverse, refetch]);
-
+  const { mutate: updateTags } = useTogglePublishSectionMutation({});
   const onUploadSuccess = useCallback(
     (uploadSections: Set<number>) => {
       setTimeout(() => {
@@ -193,6 +174,9 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
     }
     const keysArray = Array.from(ugcMemes.keys());
     const currentMeme = ugcMemes.get(keysArray[0]) as TagMemeItemData;
+    if (uploadedMeme) {
+      currentMeme.publishSections = new Set<number>([1, 2]);
+    }
     queryClient.setQueryData<MemeTaggingData>(
       QueryKeyGenerator.MemeTaggingData(),
       () => {
@@ -203,36 +187,6 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
       }
     );
   }, [queryClient, route.params.images, uploadedMeme]);
-
-  // const removeCurrentMeme = () => {
-  //   const mapCopy = new Map(memeTaaggingData?.ugcMemes);
-  //   const memeId = memeTaaggingData?.currentMeme.identifier as number;
-  //   const keysArray = Array.from(mapCopy.keys());
-  //   mapCopy.delete(memeId);
-
-  //   let newCurrentMeme: TagMemeItemData | undefined = undefined;
-
-  //   if (keysArray.length > 0) {
-  //     const currentIndex = keysArray.indexOf(memeId);
-  //     if (currentIndex === 0) {
-  //       // If the removed item was the first one, set `currentMeme` to the next item
-  //       newCurrentMeme = mapCopy.get(keysArray[1]);
-  //     } else if (currentIndex > 0) {
-  //       // If the removed item was not the first one, set `currentMeme` to the previous item
-  //       newCurrentMeme = mapCopy.get(keysArray[currentIndex - 1]);
-  //     }
-  //   }
-  //   queryClient.setQueryData<MemeTaggingData>(
-  //     QueryKeyGenerator.MemeTaggingData(),
-  //     (previousData: MemeTaggingData) => {
-  //       return {
-  //         ...previousData,
-  //         ugcMemes: mapCopy,
-  //         currentMeme: newCurrentMeme as TagMemeItemData,
-  //       };
-  //     }
-  //   );
-  // };
 
   const handleMutations = () => {
     if (uploadedMeme) {
@@ -248,15 +202,12 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
     const startTime = performance.now();
     setIsLoading(true);
     try {
-      // todo: improve the flow once keys are changes
       const { user_memes } = await getSelectedTags(
         memeTaaggingData,
         setUploadProgress,
         configData?.allUgcRelatedConfigs?.generateBlurhash ?? false
       );
-
       console.log('=====> data: data ==> ' + JSON.stringify(user_memes));
-
       const functionsList = [mutateAsync({ payload: { user_memes } })];
       const isUploadingFirstTime =
         ugcProfile?.defaultPublishSections.length === 0;
@@ -404,18 +355,6 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
     );
   };
 
-  // const crossButtonPress = () => {
-  //   if (memeTaaggingData && memeTaaggingData.ugcMemes.size > 1) {
-  //     removeCurrentMeme();
-  //   } else {
-  //     menuSheetRef.current?.present();
-  //   }
-  //   AnalyticsManager.logEvent({
-  //     eventType: EventEnum.UGCMemeTagScreen,
-  //     eventName: 'Meme Cross Button',
-  //   });
-  // };
-
   const onPressRemoveLastMeme = () => {
     menuSheetRef.current?.dismiss();
     // navigate to prev screen
@@ -448,7 +387,6 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
         if (!prev) return prev;
         const updatedSeeds = prev.memeVibeSeeds.seeds.map((seed) => ({
           ...seed,
-          // groups: seed.groups.filter((group) => !group.fromSearch), //TODO:
         }));
 
         return {
@@ -545,7 +483,10 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
             onScroll={updateScrollPercent}
           >
             <Show fallback={<TopMeme />} when={!!uploadedMeme}>
-              <UploadedTopMeme imageUrl={uploadedMeme?.url ?? ''} />
+              <UploadedTopMeme
+                contentBlurhash={uploadedMeme?.contentBlurhash}
+                imageUrl={uploadedMeme?.url ?? ''}
+              />
             </Show>
             <View style={styles.tagsWrapper}>
               <MemeSourceSection />

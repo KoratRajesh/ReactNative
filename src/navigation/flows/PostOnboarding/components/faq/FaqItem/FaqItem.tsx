@@ -2,7 +2,6 @@ import { Dimensions, Linking, Platform, Pressable, View } from 'react-native';
 import Accordian from '../Accordian';
 import { Divider, Show, StyledText } from '@components';
 import FastImage from 'react-native-fast-image';
-// import { AnalyticsManager, EventEnum } from '@managers';
 import type { Props } from './types';
 import styles from './styles';
 import { colors, GTMaruFont } from '@foundation';
@@ -22,10 +21,6 @@ const FaqItem = ({ faq, i, totalItems, screen }: Props) => {
     if (canOpenLink) {
       Linking.openURL(uri ?? '');
     }
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.FaqScreen,
-    //   eventName: 'For more queries',
-    // });
   };
 
   return (

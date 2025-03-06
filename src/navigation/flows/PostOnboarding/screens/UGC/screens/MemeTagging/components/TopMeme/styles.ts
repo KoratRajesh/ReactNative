@@ -14,7 +14,6 @@ const styles = StyleSheet.create({
   memeContainer: {
     flexDirection: 'column',
     gap: dimensions[2],
-    marginVertical: dimensions[2],
     paddingHorizontal: dimensions[16],
   },
   topMeme: {

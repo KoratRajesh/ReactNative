@@ -10,7 +10,7 @@ import {
 } from '@components';
 import { styles } from './styles';
 import type { Props } from './types';
-import { colors, dimensions } from '@foundation';
+import { colors, dimensions, newColors } from '@foundation';
 import { useFetchMemesQuery, useFetchUgcProfile } from '@hooks';
 import { useMemo } from 'react';
 const UgcEntryCard = ({ isForEmpty, onPress }: Props) => {
@@ -67,7 +67,7 @@ const UgcEntryCard = ({ isForEmpty, onPress }: Props) => {
               color={colors.primary.yaleBlue}
               colorVariant="b2-m"
               coloredWords={[`${totalProfileMemes}`]}
-              normalColor={colors.typography.onyx}
+              normalColor={newColors.typography.typographyOnyxBlue}
               style={styles.infoSubtitle}
               variant="b2-m"
               text={

@@ -167,7 +167,11 @@ const Header = ({ navigateToPrevScreen, tabIndex }: Props) => {
           onClose={closeModal}
         />
       </Modal>
-      <BottomSheet ref={editHandleRef} onDismiss={onDismissBottomSheet}>
+      <BottomSheet
+        ref={editHandleRef}
+        snapPoints={['36%']}
+        onDismiss={onDismissBottomSheet}
+      >
         <CreateHandleBottomSheet
           handle={ugcUser?.handleName ?? ''}
           onSuccess={onSuccess}

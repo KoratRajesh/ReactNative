@@ -77,7 +77,7 @@ const useUploadMemesFromGallery = () => {
       multiple: multiSelection,
       maxFiles: isUploadingFirstTime ? 1 : maxFiles,
       minFiles: 1,
-      cropping: true,
+      cropping: canUploadVideo ? undefined : true,
       smartAlbums: [
         'UserLibrary',
         'PhotoStream',

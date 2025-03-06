@@ -94,7 +94,9 @@ const MemeOptions = ({ onClose, item, onPressPrivacySettings }: Props) => {
   const { mutate: updatePublishSection } = useTogglePublishSectionMutation({
     onSuccess: () => {
       setIsLoading(false);
-      reloadData();
+      setTimeout(() => {
+        reloadData();
+      }, 500);
       setTimeout(() => {
         onClose();
       }, 10);

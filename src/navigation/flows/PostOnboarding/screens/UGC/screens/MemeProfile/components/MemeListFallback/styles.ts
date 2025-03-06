@@ -1,12 +1,11 @@
 import { colors, dimensions } from '@foundation';
-import { Dimensions, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   catBox: {
-    bottom: -20,
+    alignSelf: 'center',
+    aspectRatio: 166 / 138,
     height: 138,
-    left: (Dimensions.get('screen').width - 138) / 2,
-    width: Dimensions.get('screen').width / 2,
   },
   infoWrap: { gap: dimensions[1], paddingHorizontal: 20 },
   subtitleText: { color: colors.typography.onyx, textAlign: 'center' },

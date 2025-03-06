@@ -32,7 +32,7 @@ const Footer = ({ isLoading, onPressUpload }: Props) => {
             meme.publishSections?.size > 0;
           return isValid;
         } else {
-          return true;
+          return meme.publishSections?.size > 0;
         }
       }
     );

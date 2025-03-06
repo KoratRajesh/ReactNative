@@ -49,6 +49,7 @@ export const UGC_TABS: ITab[] = ['My profile', 'Memeverse'];
 const MemeProfileScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
+  const ugcGridRef = useRef<{ refetch: () => void }>(null);
 
   const duplicateSheetRef = useRef<BottomSheetRef>(null);
   const privacySheetRef = useRef<BottomSheetRef>(null);
@@ -78,10 +79,12 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   const { mutate } = useTogglePublishSectionMutation({
     onSuccess: () => {
       setTimeout(() => {
+        reloadData();
+      }, 500);
+      setTimeout(() => {
         const updatedState = new Set(privacySettings);
         const prevState = new Set(currentMeme?.publishSections ?? []);
         handleToggle(prevState, updatedState);
-        reloadData();
       }, 100);
     },
   });
@@ -103,22 +106,24 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   };
 
   const onContinueTagMemeModal = () => {
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.UGCDeletePopup,
-    //   eventName: 'Delete Button',
-    //   properties: { ugcMemeIds: '' },
-    // }).then(() => onContinue());
-    closeTagMemeModal();
+    closeTagNPrivacyMemeModal();
     if (currentMeme) {
       navigation.navigate('MemeTagging', {
         images: [],
         meme: currentMeme,
-        initialTabCallback: (index) => setTabIndex(index),
+        initialTabCallback: (index) => {
+          setTabIndex(index);
+          ugcGridRef.current?.refetch();
+        },
       });
     }
   };
 
   const closeTagMemeModal = () => {
+    setIsMissingTagModalVisible(false);
+  };
+
+  const closeTagNPrivacyMemeModal = () => {
     setIsMissingTagModalVisible(false);
     privacySheetRef.current?.dismiss();
   };
@@ -154,7 +159,10 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
     setTimeout(() => {
       navigation.navigate('MemeTagging', {
         images: images.slice(0, maxFiles),
-        initialTabCallback: (index) => setTabIndex(index),
+        initialTabCallback: (index) => {
+          setTabIndex(index);
+          ugcGridRef.current?.refetch();
+        },
       });
     }, 0);
     AnalyticsManager.logEvent({
@@ -269,13 +277,15 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
       } else {
         setCopy.add(id);
       }
-      if (!setCopy.has(2) || currentMeme?.publishSections.includes(2)) {
-        setPrivacySettings(setCopy);
-      } else if (currentMeme?.isTagged) {
-        setPrivacySettings(setCopy);
-      } else {
+      if (
+        id === 2 &&
+        !currentMeme?.publishSections.includes(2) &&
+        !currentMeme?.isTagged
+      ) {
+        setCopy.delete(id);
         setIsMissingTagModalVisible(true);
       }
+      setPrivacySettings(setCopy);
     },
     [currentMeme?.isTagged, currentMeme?.publishSections, privacySettings]
   );
@@ -343,9 +353,9 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   });
   const reloadData = useCallback(async () => {
     setIsLoading(true);
-    await refetchProfileMemes();
-    await refetchMemeverseMemes();
-    await refetch();
+    refetchProfileMemes();
+    refetchMemeverseMemes();
+    refetch();
     setIsLoading(false);
   }, [refetchProfileMemes, refetchMemeverseMemes, refetch]);
 
@@ -403,6 +413,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
               />
             </View>
             <UgcGrid
+              ref={ugcGridRef}
               header={header}
               renderItem={renderItem}
               setTabIndex={setTabIndex}
@@ -439,6 +450,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
         onClose={closeDeleteModal}
       />
       <Modal
+        statusBarTranslucent
         transparent
         animationType="fade"
         visible={isModerationModalVisible}
@@ -455,7 +467,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
           <DuplicateMemeSheet meme={currentMeme!} onPress={onPressDuplicate} />
         </Show>
       </BottomSheet>
-      <BottomSheet ref={editHandleRef}>
+      <BottomSheet ref={editHandleRef} snapPoints={['36%']}>
         <CreateHandleBottomSheet
           handle={data?.ugcUser.handleName}
           onSuccess={() => editHandleRef.current?.dismiss()}

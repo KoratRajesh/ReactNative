@@ -25,6 +25,7 @@ const Tile = ({
       </View>
       <View style={styles.contentWrapper}>
         <HighlightedText
+          key={title}
           color={colors.primary.blueShadesBlue_4}
           colorVariant="h4"
           normalColor={colors.common.black}

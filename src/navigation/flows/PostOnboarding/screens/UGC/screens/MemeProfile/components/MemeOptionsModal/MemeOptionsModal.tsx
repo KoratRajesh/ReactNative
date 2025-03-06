@@ -51,17 +51,15 @@ const MemeOptionsModal = ({
   };
   useEffect(() => {
     if (hasOptionsLoaded) {
-      setTimeout(() => {
-        optionsViewRef.current?.measure((_, __, ___, height) => {
-          setOptionsHeight(height);
-        });
-        Animated.timing(opacity.current, {
-          toValue: 1,
-          duration: 500,
-          easing: Easing.out(Easing.quad),
-          useNativeDriver: true,
-        }).start();
-      }, 200);
+      optionsViewRef.current?.measure((_, __, ___, height) => {
+        setOptionsHeight(height);
+      });
+      Animated.timing(opacity.current, {
+        toValue: 1,
+        duration: 50,
+        easing: Easing.out(Easing.quad),
+        useNativeDriver: true,
+      }).start();
     }
   }, [hasOptionsLoaded]);
 

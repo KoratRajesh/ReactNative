@@ -483,7 +483,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             </Pressable>
           </Show>
         </View>
-        <BottomSheet ref={handleSheetRef}>
+        <BottomSheet ref={handleSheetRef} snapPoints={['36%']}>
           <CreateHandleBottomSheet
             closeBottomSheet={() => handleSheetRef.current?.dismiss()}
             onSuccess={onSuccess}

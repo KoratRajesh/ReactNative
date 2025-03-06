@@ -1,17 +1,15 @@
 import { Dimensions, View } from 'react-native';
 import { Props } from './types';
 import { useRef } from 'react';
-import {
-  gutter,
-  calculateItemWitdh,
-} from '../../screens/UgcMemePreview/gridCalculator';
+import { gutter } from '../../screens/UgcMemePreview/gridCalculator';
 import { NewUgcMeme } from '@types';
 import SingleMeme from '../SingleMeme';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { MatchUgcMemes } from '@api/v3/matches/types';
 import { Show } from '@components';
-const itemWidth = calculateItemWitdh(20, 8);
 const screenWidth = Dimensions.get('screen').width;
+const itemWidth = screenWidth * 0.95;
+const sideSpacing = (screenWidth - itemWidth) / 2;
 
 const UgcMemePreviewList = ({
   ugcMemes,
@@ -30,7 +28,12 @@ const UgcMemePreviewList = ({
     index: number;
   }) => {
     return (
-      <View style={{ alignSelf: 'center' }}>
+      <View
+        style={{
+          alignSelf: 'center',
+          marginLeft: 20,
+        }}
+      >
         <SingleMeme
           contentBlurhash={item.contentBlurhash}
           hasAudio={item.hasAudio}
@@ -60,10 +63,19 @@ const UgcMemePreviewList = ({
           data={ugcMemes}
           defaultIndex={initialIndex}
           loop={false}
+          mode="parallax"
           renderItem={renderTile}
-          style={{ width: itemWidth + gutter }}
+          style={{ width: screenWidth }}
           vertical={false}
           width={screenWidth}
+          customConfig={() => ({
+            type: 'positive',
+            sideSpacing,
+          })}
+          modeConfig={{
+            parallaxScrollingScale: 0.92,
+            parallaxScrollingOffset: 48,
+          }}
           onSnapToItem={onSnapToItem}
           onProgressChange={(_, absoluteProgress) => {
             if (

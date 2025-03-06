@@ -3,18 +3,17 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   memeContainer: {
-    flexDirection: 'column',
-    gap: dimensions[2],
-    marginVertical: dimensions[2],
-    paddingHorizontal: dimensions[16],
-  },
-  topMeme: {
-    alignSelf: 'center',
-    aspectRatio: 1 / 1,
-    borderColor: colors.divider.dividerBlueDiv,
+    borderColor: colors.divider.dividerWhiteDiv,
     borderRadius: borderRadii.sm,
     borderWidth: borderWidths.thicker,
+    flex: 1,
     justifyContent: 'center',
+    marginHorizontal: dimensions[16],
+    overflow: 'hidden',
+  },
+  tileCover: { ...StyleSheet.absoluteFillObject },
+  topMeme: {
+    aspectRatio: 1 / 1,
     width: '100%',
   },
 });
