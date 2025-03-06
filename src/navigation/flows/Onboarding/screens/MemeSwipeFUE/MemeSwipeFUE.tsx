@@ -19,10 +19,12 @@ import { useEffect, useMemo } from 'react';
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import { FueWrapper } from '../../../PostOnboarding/components';
 import type { Props } from './types';
+import { QueryKeyGenerator } from '@utils';
 import { View } from 'react-native';
 import { colors } from '@foundation';
 import styles from './styles';
 import { useFinishOnboardingHandler } from '../../providers';
+import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const MemeSwipeFUE = ({ navigation }: Props) => {
@@ -33,6 +35,7 @@ const MemeSwipeFUE = ({ navigation }: Props) => {
   const { data: profileCompletionPercentage } = useUserDetailsQuery({
     select: (data) => data.profileCompletionPercentage,
   });
+  const queryClient = useQueryClient();
   const finishOnboarding = useFinishOnboardingHandler();
   const { data: lotties } = useAppAssets({
     select: (data) => ({
@@ -112,6 +115,9 @@ const MemeSwipeFUE = ({ navigation }: Props) => {
     AnalyticsManager.registerAppsflyerEventForAttribution(
       'Onboarding Completed'
     );
+    queryClient.invalidateQueries({
+      queryKey: QueryKeyGenerator.InitData(),
+    });
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingPermissionsScreen,
       eventName: 'Finish Onboarding',

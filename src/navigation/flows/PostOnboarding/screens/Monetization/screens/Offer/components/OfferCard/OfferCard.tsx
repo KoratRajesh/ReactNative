@@ -1,19 +1,17 @@
-import { View } from 'react-native';
-import FastImage from 'react-native-fast-image';
-import { ScrollView } from 'react-native-gesture-handler';
-
 import { BaseButton, Show, StyledText } from '@components';
-
 import { PopularChip, PriceCard } from '../../../Pricing/components';
 
-import styles from './styles';
-import { Props } from './types';
+import FastImage from 'react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useMemo } from 'react';
+import { Props } from './types';
+import { ScrollView } from 'react-native-gesture-handler';
+import { View } from 'react-native';
 import { colors } from '@foundation';
+import styles from './styles';
+import { useMemo } from 'react';
 
-const OFFER_END_DATE = '2025-02-14';
-const OFFER_END_DISPLAY_DATE = '14/02/25';
+const OFFER_END_DATE = '2025-03-08';
+const OFFER_END_DISPLAY_DATE = '08/03/25';
 
 const OfferCard = ({
   baseplans,
@@ -58,7 +56,7 @@ const OfferCard = ({
 
   const headerTitle = useMemo(() => {
     if (groupType === 'SUBSCRIPTION' && isTodayBefore14Feb) {
-      return `VALENTINE'S DAY SPECIAL`;
+      return `WOMEN'S DAY SPECIAL`;
     }
     return `ONLY FOR YOU ❤️`;
   }, [groupType, isTodayBefore14Feb]);
