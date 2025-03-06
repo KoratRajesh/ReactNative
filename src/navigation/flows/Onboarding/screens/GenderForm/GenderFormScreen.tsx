@@ -6,7 +6,6 @@ import {
   ScreenFrame,
   StyledText,
 } from '@components';
-import { ConfirmationModal, ProfileProgressBar } from '../../components';
 import type { FieldRef, FormFieldRef, GenderFields, Props } from './types';
 import { colors, dimensions } from '@foundation';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -19,8 +18,11 @@ import {
   useUserDetailsMutation,
 } from '@hooks';
 
+import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
+import { ConfirmationModal } from '../../components';
 import FastImage from 'react-native-fast-image';
 import { GenderField } from '../NameGenderForm';
+import { ProfileProgressBar } from '../../components';
 import Toast from 'react-native-toast-message';
 import { View } from 'react-native';
 import { checkInstalledApps } from '@utils';
@@ -109,6 +111,13 @@ const GenderFormScreen = ({ navigation }: Props) => {
         gender: gender,
       },
     });
+    if (gender === 'Male' || gender === 'Female') {
+      AnalyticsManager.sendAppEventToAdjust(
+        gender === 'Male'
+          ? AdjustEventTokenEnum.MaleUser
+          : AdjustEventTokenEnum.FemaleUser
+      );
+    }
     storeStepStatusLocally('gender', {
       gender: gender as GenderFields,
     });

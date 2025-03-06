@@ -17,6 +17,7 @@ import {
 import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 import { fetchAvailableItems, reactToMatch } from '@api';
 
+import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import { AnalyticsManager } from '@managers';
 import { MetaInfoStorageKeys } from '@storage';
 import { ReactToMatchData } from '@api/v1/matches/types';
@@ -282,6 +283,14 @@ const useReactToMatchMutation = ({
 
       if (!!config && !config.userAppConfig.adEvents['First Match Reaction']) {
         AnalyticsManager.registerAdsEvent('first_match_reaction');
+        AnalyticsManager.sendAppEventToAdjust(
+          AdjustEventTokenEnum.FirstMatchReaction
+        );
+        if (payload.payload.status !== 'snooze') {
+          AnalyticsManager.sendAppEventToAdjust(
+            AdjustEventTokenEnum.FirstMatchSchmoozed
+          );
+        }
         AnalyticsManager.registerAppsflyerEventForAttribution(
           'First Match Reaction'
         );

@@ -13,6 +13,7 @@ import {
 import { StorageKeys, primitiveStorage } from '@storage';
 import { fetcher, getHeaders } from '../../utils';
 
+import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import { getDeviceKey } from '@utils';
 
 const PATH_PREFIX = '/v1/auth';
@@ -43,6 +44,7 @@ const signIn = async ({ authToken }) => {
       eventType: EventEnum.Login,
       eventName: 'Be Login Successful',
     });
+    AnalyticsManager.sendAppEventToAdjust(AdjustEventTokenEnum.LoginSuccessful);
   }
 
   return {

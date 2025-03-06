@@ -93,8 +93,8 @@ const FilterList = ({
             label={
               item.labelName +
               ` (${
-                item.count > (data?.filterConfig.countDisplayThreshold ?? 500)
-                  ? data?.filterConfig.countDisplayThreshold + '+'
+                item.count > (item.countDisplayThreshold ?? 500)
+                  ? item.countDisplayThreshold + '+'
                   : item.count
               })`
             }
@@ -117,13 +117,7 @@ const FilterList = ({
         </View>
       );
     },
-    [
-      selectedChip,
-      data?.filterConfig.countDisplayThreshold,
-      onPressCheckbox,
-      setSelectedChip,
-      toggleFilter,
-    ]
+    [selectedChip, onPressCheckbox, setSelectedChip, toggleFilter]
   );
   const verificationModalRef = useRef<BottomModalRef>(null);
 

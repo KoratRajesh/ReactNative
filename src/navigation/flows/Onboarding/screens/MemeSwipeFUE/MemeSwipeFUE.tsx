@@ -1,12 +1,5 @@
 import * as Haptics from 'expo-haptics';
 
-import { OutlinedText, ScreenFrame, StyledText } from '@components';
-import { colors } from '@foundation';
-import {
-  useAppAssets,
-  useUserDetailsMutation,
-  useUserDetailsQuery,
-} from '@hooks';
 import {
   AnalyticsManager,
   ContactsManager,
@@ -14,14 +7,23 @@ import {
   LocationManager,
   NotificationManager,
 } from '@managers';
-import { useEffect, useMemo } from 'react';
-import { View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { FueWrapper } from '../../../PostOnboarding/components';
-import { useFinishOnboardingHandler } from '../../providers';
-import styles from './styles';
-import type { Props } from './types';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { OutlinedText, ScreenFrame, StyledText } from '@components';
+import {
+  useAppAssets,
+  useUserDetailsMutation,
+  useUserDetailsQuery,
+} from '@hooks';
+import { useEffect, useMemo } from 'react';
+
+import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
+import { FueWrapper } from '../../../PostOnboarding/components';
+import type { Props } from './types';
+import { View } from 'react-native';
+import { colors } from '@foundation';
+import styles from './styles';
+import { useFinishOnboardingHandler } from '../../providers';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const MemeSwipeFUE = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -127,6 +129,9 @@ const MemeSwipeFUE = ({ navigation }: Props) => {
 
   const onSubmit = async () => {
     userMutation({ onboardingStatus: 'COMPLETED', isOnboarding: true });
+    AnalyticsManager.sendAppEventToAdjust(
+      AdjustEventTokenEnum.OnboardingCompleted
+    );
   };
   useEffect(() => {
     const listener = navigation.addListener('beforeRemove', (e) => {
