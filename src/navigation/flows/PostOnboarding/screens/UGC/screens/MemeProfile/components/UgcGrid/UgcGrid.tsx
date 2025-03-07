@@ -446,7 +446,7 @@ const CollapsibleTabView = forwardRef(
     useEffect(() => {
       if (profileMemes.length == 0 && memeverseMemes.length > 0) {
         if (firstTimeRef.current) {
-          setTabIndex(1);
+          setTimeout(() => setTabIndex(1), 200);
           firstTimeRef.current = false;
         }
       }
