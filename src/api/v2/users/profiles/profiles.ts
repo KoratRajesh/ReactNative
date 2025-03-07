@@ -17,10 +17,11 @@ import transformOtherProfile from './utils/otherProfileTransformer';
 import { BasePayload } from '@api/misc/app/types';
 
 const PATH_PREFIX = '/v3/users/profiles';
+const MY_PROFILE_PREFIX = '/v4/users/profiles';
 
 const getUserProfile: GetUserProfileAPI = async ({ authToken }) => {
   const { data } = await fetcher<{ data: UserProfileRawData }>(
-    `${PATH_PREFIX}/me`,
+    `${MY_PROFILE_PREFIX}/me`,
     {
       headers: getHeaders({ authToken }),
     }
@@ -53,7 +54,7 @@ const saveUserProfile: SaveUserProfileAPI = async ({
   const payload = convertProfileDataToPayload(userData);
 
   const data = await fetcher<SaveUserProfileAPIResponse>(
-    `${PATH_PREFIX}/me?onboarding=${isOnboarding}`,
+    `${MY_PROFILE_PREFIX}/me?onboarding=${isOnboarding}`,
     {
       method: 'POST',
       headers: getHeaders({ authToken }),
