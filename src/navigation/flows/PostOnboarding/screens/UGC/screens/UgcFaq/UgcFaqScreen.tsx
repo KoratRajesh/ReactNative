@@ -1,6 +1,7 @@
 import {
   useCSChatRoomIdQuery,
   useFetchInitData,
+  useFetchUgcProfile,
   useSendCSMessageMutation,
   useUserDetailsQuery,
 } from '@hooks';
@@ -10,9 +11,18 @@ import type { Props } from './types';
 import { FaqWrapper } from '@navigation/flows/PostOnboarding/components';
 
 const FAQScreen = ({ navigation }: Props) => {
+  const { data: ugcProfile } = useFetchUgcProfile({
+    select: (data) => data.ugcUser,
+  });
+  const isFeaturedCreator = ugcProfile?.type === 'UGC_FEATURED_CREATOR';
   const { data: faqList } = useFetchInitData({
     select: (data) => data.allUgcRelatedConfigs.faqList ?? [],
   });
+  const filteredFaqs = faqList?.filter((faq) =>
+    faq.visibleFor.includes(
+      isFeaturedCreator ? 'FEATURED_CREATOR' : 'NORMAL_CREATOR'
+    )
+  );
   const { data: chatRoomId } = useCSChatRoomIdQuery();
   const navigateToCSChat = () => {
     navigation.navigate('CustomerSupport', { screen: 'CsFaq' });
@@ -48,7 +58,7 @@ const FAQScreen = ({ navigation }: Props) => {
 
   return (
     <FaqWrapper
-      faqList={faqList ?? []}
+      faqList={filteredFaqs ?? []}
       navigateToPrevScreen={navigateToPrevScreen}
       screen="ugc"
       sendCSMEssage={sendCSMEssage}
