@@ -29,6 +29,7 @@ import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboa
 import { CrossButtonProps, Props } from './types';
 import styles from './styles';
 import { useDeleteMemeMutation, useModalDisclosure } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const itemWidth = calculateItemWitdh(20, 6, Dimensions.get('screen').width);
 const UploadedMemeView = ({ data }: Props) => {
@@ -83,20 +84,20 @@ const UploadedMemeView = ({ data }: Props) => {
   };
 
   const onPressAddMeme = () => {
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.UGC,
-    //   eventName: 'View All press',
-    // });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.UGC,
+      eventName: 'Add Meme press',
+    });
     navigation.navigate('UGC', {
       screen: 'MemeProfile',
       params: { canGoBack: true, openAddMeme: true },
     });
   };
   const onPressViewAll = () => {
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.UGC,
-    //   eventName: 'View All press',
-    // });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.UGC,
+      eventName: 'View All press',
+    });
     navigation.navigate('UGC', {
       screen: 'MemeProfile',
       params: { canGoBack: true },

@@ -158,24 +158,6 @@ export type PublishSectionSeedRaw = {
   label?: string;
 };
 
-// export interface GroupRaw {
-//   id: number;
-//   name: string;
-//   type: number;
-//   type_meta: string;
-//   is_selected?: boolean;
-//   categoryId: number;
-//   fromSearch?: boolean;
-//   memeId?: number;
-// }
-// export interface CommonSeedRaw {
-//   id: number;
-//   name: string;
-//   type: number;
-//   type_meta: string;
-//   is_selected?: boolean;
-// }
-
 // --------------- UGC Memes ---------------
 
 export type TogglePublishSectionsPayload = {
