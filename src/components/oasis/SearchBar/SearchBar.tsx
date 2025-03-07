@@ -117,10 +117,20 @@ const SearchBar = forwardRef<SearchBarRef, Props>(
 
 const TextInputWithCross = forwardRef<TextInputRef, TextInputWithCrossProps>(
   (
-    { value, onChangeText, onCrossPress, disabled, focusAnimation, ...props },
+    {
+      value,
+      defaultValue,
+      onChangeText,
+      onCrossPress,
+      disabled,
+      focusAnimation,
+      ...props
+    },
     ref
   ) => {
-    const [isNotEmpty, setIsNotEmpty] = useState((value?.length ?? 0) > 0);
+    const [isNotEmpty, setIsNotEmpty] = useState(
+      (value?.length ?? 0) > 0 || (defaultValue?.length ?? 0) > 0
+    );
     const crossPressHandler = () => {
       if (onCrossPress) {
         onCrossPress();
@@ -180,6 +190,7 @@ const TextInputWithCross = forwardRef<TextInputRef, TextInputWithCrossProps>(
           ref={textInputRef}
           blurOnSubmit
           cursorColor={colors.primary.yaleBlue}
+          defaultValue={defaultValue}
           editable={!disabled}
           placeholderTextColor={colors.typography.tDisabled}
           style={styles.input}

@@ -47,7 +47,7 @@ const HometownField = ({ onSave }, ref) => {
         name="HometownSheet"
         snapPoints={['90%']}
       >
-        <HometownSheet onPress={onSaveHomeTown} />
+        <HometownSheet hometown={hometown} onPress={onSaveHomeTown} />
       </BottomSheet>
     </>
   );
