@@ -101,9 +101,11 @@ const UgcMemesField = ({
   };
   const onPressItem = useCallback(
     (item: NewUgcMeme, index: number) => {
-      navigateToMemesPreview(index);
+      if (flow !== 'self-profile') {
+        navigateToMemesPreview(index);
+      }
     },
-    [navigateToMemesPreview]
+    [flow, navigateToMemesPreview]
   );
 
   const presentAllMemesSheet = () => allMemesSheet.current?.present();

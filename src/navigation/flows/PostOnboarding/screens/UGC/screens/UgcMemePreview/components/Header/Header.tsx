@@ -4,6 +4,7 @@ import {
   CrossIcon,
   MenuHorizontalIcon,
   StyledText,
+  TagMemeModal,
 } from '@components';
 import { colors, dimensions } from '@foundation';
 
@@ -27,6 +28,7 @@ const Header = ({
   showMenu,
   meme,
   onDeletePress,
+  navigateToTagingScreen,
 }: Props) => {
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [isModerationModalVisible, setIsModerationModalVisible] =
@@ -85,9 +87,13 @@ const Header = ({
       } else {
         setCopy.add(id);
       }
+      if (id === 2 && !meme?.publishSections.includes(2) && !meme?.isTagged) {
+        setCopy.delete(id);
+        setIsMissingTagModalVisible(true);
+      }
       setPrivacySettings(setCopy);
     },
-    [privacySettings]
+    [meme?.isTagged, meme?.publishSections, privacySettings]
   );
   const onPressPrivacySettings = () => {
     setIsModalVisible(false);
@@ -122,6 +128,27 @@ const Header = ({
       memeId: meme.ugcMemeId,
       publish_sections: Array.from(privacySettings),
     });
+  };
+
+  const [isMissingTagModalVisible, setIsMissingTagModalVisible] =
+    useState(false);
+
+  const closeTagMemeModal = () => {
+    setIsMissingTagModalVisible(false);
+  };
+
+  const closeTagNPrivacyMemeModal = () => {
+    setIsMissingTagModalVisible(false);
+    privacySheetRef.current?.dismiss();
+  };
+
+  const onContinueTagMemeModal = () => {
+    closeTagNPrivacyMemeModal();
+    setTimeout(() => {
+      if (meme) {
+        navigateToTagingScreen();
+      }
+    }, 100);
   };
 
   return (
@@ -176,6 +203,11 @@ const Header = ({
           onChange={onChange}
         />
       </BottomSheet>
+      <TagMemeModal
+        isVisible={isMissingTagModalVisible}
+        onClose={closeTagMemeModal}
+        onContinue={onContinueTagMemeModal}
+      />
     </View>
   );
 };
