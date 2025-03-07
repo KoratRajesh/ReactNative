@@ -10,14 +10,17 @@ type Props = {
   maxFiles?: number;
   canUploadVideo?: boolean;
   multiSelection: boolean;
+  onLargeVideoSelected: () => void;
 };
 
+const MAX_VIDEO_MB = 10;
 const useUploadMemesFromGallery = () => {
   const { data: memeOfficerData } = useFetchUgcProfile({});
   const getMemeFromGallery = async ({
     maxFiles = 4,
     canUploadVideo = false,
     multiSelection,
+    onLargeVideoSelected,
   }: Props) => {
     const isUploadingFirstTime =
       memeOfficerData?.ugcUser.state === 'NO_UGC_MEME_UPLOADED';
@@ -92,14 +95,24 @@ const useUploadMemesFromGallery = () => {
     const memesToMap = Array.isArray(memes) ? memes : [memes];
     const images = await Promise.all(
       memesToMap.map(async (img: ImageOrVideo) => {
-        return {
-          path: img.path,
-          mime: img.mime,
-        };
+        if (
+          img.mime.startsWith('video/') &&
+          img.size > MAX_VIDEO_MB * 1024 * 1024
+        ) {
+          if (onLargeVideoSelected) {
+            onLargeVideoSelected();
+          }
+          return null;
+        } else {
+          return {
+            path: img.path,
+            mime: img.mime,
+          };
+        }
       })
     );
-
-    return images;
+    const validImages = images?.filter((img) => img !== null) ?? [];
+    return validImages;
   };
   return { getMemeFromGallery };
 };

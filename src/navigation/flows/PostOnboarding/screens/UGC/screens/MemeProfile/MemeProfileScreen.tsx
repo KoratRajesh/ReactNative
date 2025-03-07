@@ -43,6 +43,7 @@ import { arraysContainSameItems } from '@utils';
 import { styles } from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useToggleUgcSections } from '../../utils';
+import { SizeLimitBottomSheet } from '../MemeTagging/components';
 
 export const UGC_TABS: ITab[] = ['My profile', 'Memeverse'];
 
@@ -53,6 +54,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
 
   const duplicateSheetRef = useRef<BottomSheetRef>(null);
   const privacySheetRef = useRef<BottomSheetRef>(null);
+  const sizeLimitSheetRef = useRef<BottomSheetRef>(null);
   const editHandleRef = useRef<BottomSheetRef>(null);
 
   const [modalProperties, setModalProperties] = useState<ModalProperties>();
@@ -146,6 +148,11 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
     });
   }, [navigation, route.params.canGoBack, tabIndex]);
 
+  const overLimitVideoSelect = useRef(false);
+  const onLargeVideoSelected = () => {
+    overLimitVideoSelect.current = true;
+    sizeLimitSheetRef.current?.present();
+  };
   const onAddMemes = useCallback(async () => {
     const isUploadingFirstTime = data?.ugcUser.state === 'NO_UGC_MEME_UPLOADED';
     const maxFiles = isUploadingFirstTime ? 1 : 1;
@@ -153,8 +160,14 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
       multiSelection: false,
       maxFiles,
       canUploadVideo: data?.ugcUser.permissions.uploads.video,
+      onLargeVideoSelected: onLargeVideoSelected,
     });
-
+    if (overLimitVideoSelect.current) {
+      setTimeout(() => {
+        overLimitVideoSelect.current = false;
+      }, 500);
+      return;
+    }
     if (!images) return;
     setTimeout(() => {
       navigation.navigate('MemeTagging', {
@@ -491,6 +504,9 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
           scope="meme"
           onChange={onChangePrivacySettings}
         />
+      </BottomSheet>
+      <BottomSheet ref={sizeLimitSheetRef}>
+        <SizeLimitBottomSheet />
       </BottomSheet>
       <TagMemeModal
         isVisible={isMissingTagModalVisible}

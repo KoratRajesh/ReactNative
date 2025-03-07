@@ -325,6 +325,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
       multiSelection: false,
       maxFiles,
       canUploadVideo: ugcProfile?.permissions?.uploads.video,
+      onLargeVideoSelected: () => {},
     });
     if (!images) return;
 

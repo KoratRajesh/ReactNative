@@ -9,4 +9,5 @@ export { default as ExtraMemes } from './ExtraMemes';
 export { default as CategoryTags } from './CategoryTags';
 export { default as UploadModal } from './UploadModal';
 export { default as MemeSourceSection } from './MemeSourceSection';
+export { default as SizeLimitBottomSheet } from './SizeLimitBottomSheet';
 export { default as MemePrivacySettingSheet } from './MemePrivacySettingSheet';
