@@ -23,6 +23,9 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
   },
+  contentContainerStyle: {
+    paddingHorizontal: dimensions[11],
+  },
   contentWrapper: {
     borderTopLeftRadius: dimensions[4],
     borderTopRightRadius: dimensions[4],
@@ -63,13 +66,14 @@ const styles = StyleSheet.create({
     fontSize: 20,
   },
   tile: {
-    aspectRatio: 247 / 283,
-    width: 283,
+    aspectRatio: 0.88,
+    borderRadius: borderRadii.lg,
+    marginRight: dimensions[3],
+    overflow: 'hidden',
   },
   tileName: { color: colors.typography.onyx },
   tileWrapper: {
     flex: 1,
-    gap: dimensions[2],
   },
   title: {
     color: colors.typography.vampireBlack,

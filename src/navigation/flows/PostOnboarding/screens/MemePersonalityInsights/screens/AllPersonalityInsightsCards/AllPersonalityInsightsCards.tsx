@@ -15,6 +15,7 @@ import * as Haptics from 'expo-haptics';
 import { Props } from './types';
 import { InsiteLimitSheet } from '../../components';
 import { useRef } from 'react';
+import { CardRender } from './components';
 
 const AllPersonalityInsightsCards = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -43,7 +44,17 @@ const AllPersonalityInsightsCards = ({ navigation }: Props) => {
         </View>
         <View style={styles.innerWrapper}>
           <StyledText>Hold and drag to reorder your insights</StyledText>
-          {/* <CardRender /> */}
+          <CardRender
+            onShuffleImages={() => {
+              console.log('onShuffleImages');
+            }}
+            onTaoAddInsights={() => {
+              console.log('onTaoAddInsights');
+            }}
+            onTapRemoveInsite={() => {
+              console.log('onTapRemoveInsite');
+            }}
+          />
         </View>
       </View>
       <BottomSheet ref={insiteLimitSheetRef}>

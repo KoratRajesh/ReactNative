@@ -14,7 +14,6 @@ const styles = StyleSheet.create({
     gap: dimensions[4],
   },
   contentContainerStyle: {
-    gap: dimensions[1],
     paddingHorizontal: dimensions[11],
   },
   contentWrapper: {
@@ -48,11 +47,16 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
   },
   headingText: { color: colors.typography.vampireBlack },
-
   image: {
     borderRadius: borderRadii['sm'],
     flex: 1,
     overflow: 'hidden',
+  },
+  infoWrapper: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[2],
+    justifyContent: 'space-between',
   },
   rowWrapper: { flexDirection: 'row', justifyContent: 'space-between' },
   sheetWrapper: {
@@ -65,16 +69,12 @@ const styles = StyleSheet.create({
   subtitleText: { color: colors.typography.onyx },
   textWrapper: { flexDirection: 'column', gap: 6 },
   tile: {
-    aspectRatio: 0.75,
-    backgroundColor: colors.red,
-    borderColor: colors.divider.dividerBlueDiv,
-    borderRadius: borderRadii['sm'],
-    borderWidth: 1.2,
+    aspectRatio: 0.88,
+    borderRadius: borderRadii.lg,
     marginRight: dimensions[3],
     overflow: 'hidden',
   },
   tileWrapper: {
-    backgroundColor: colors.red,
     flex: 1,
     paddingTop: dimensions[2],
   },

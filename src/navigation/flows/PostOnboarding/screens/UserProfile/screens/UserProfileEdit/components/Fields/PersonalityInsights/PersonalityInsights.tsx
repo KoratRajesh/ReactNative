@@ -9,8 +9,15 @@ import { FieldRef } from '../types';
 import { Props } from './types';
 import { Dimensions, Platform, Pressable, View } from 'react-native';
 import styles from './styles';
-import { EyeIcon, PlusIcon, StyledText } from '@components';
-import { colors } from '@foundation';
+import {
+  EditIcon,
+  IconButton,
+  PlusIcon,
+  RearrangeIcon,
+  Show,
+  StyledText,
+} from '@components';
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import FastImage from 'react-native-fast-image';
 import {
   calculateItemWitdh,
@@ -25,10 +32,9 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
       // onTapAddNewInsite();
     };
     useImperativeHandle(ref, () => ({ onAddField: openSheet }));
-    const data = [1, 2, 3, 4, 5];
+    const data = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
     const [currentIndex, setCurrentIndex] = useState(0);
-    console.log(currentIndex); //TODO:
     const viewabilityConfig = useRef({
       minimumViewTime: 100,
       itemVisiblePercentThreshold: 70,
@@ -40,22 +46,59 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
       }
     }, []);
 
-    const renderItem = ({ item }) => {
+    const [imageDimensions, setImageDimensions] = useState({
+      height: 0,
+      width: 0,
+    });
+    console.log(currentIndex, imageDimensions); //TODO:
+
+    const onPressItem = useCallback((item: number, index: number) => {
+      console.log(item, index);
+    }, []);
+
+    const renderItem = ({ item, index }) => {
       return (
         <View>
           <Pressable
             key={item.externalId}
             style={styles.tileWrapper}
-            // onPress={() => onPressItem(item, index)}
+            onLayout={(e) => setImageDimensions(e.nativeEvent.layout)}
+            onPress={() => onPressItem(item, index)}
           >
-            <View style={styles.tile}>
+            <View
+              style={[
+                styles.tile,
+                {
+                  width: itemWidth,
+                },
+              ]}
+            >
               <FastImage
-                resizeMode="contain"
-                source={require('@images/meme-personality-insights/pi_card_bg.webp')}
+                resizeMode="cover"
+                source={require('@images/meme-personality-insights/temp.png')}
                 style={styles.image}
               />
             </View>
           </Pressable>
+          <View
+            style={{
+              position: 'absolute',
+              right: 4,
+              backgroundColor: colors.primary.yaleBlue,
+              borderWidth: borderWidths.normal,
+              borderRadius: borderRadii.full,
+              borderColor: colors.common.white,
+            }}
+          >
+            <IconButton
+              showShadow
+              colorScheme="blue"
+              size="md"
+              icon={
+                <EditIcon color={colors.common.white} size={dimensions[2.5]} />
+              }
+            />
+          </View>
         </View>
       );
     };
@@ -63,7 +106,7 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
     return (
       <View style={styles.wrapper}>
         <View style={styles.headerWrapper}>
-          <View style={styles.header}>
+          <View style={styles.infoWrapper}>
             <StyledText style={styles.headingText} variant="h3">
               My personality
             </StyledText>
@@ -78,17 +121,22 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
         <View style={styles.contentWrapper}>
           <View style={styles.header}>
             <Pressable style={styles.headerButton} onPress={onTapreorder}>
-              <EyeIcon color={colors.primary.yaleBlue} />
+              <RearrangeIcon color={colors.primary.yaleBlue} />
               <StyledText style={styles.title} variant="b2-m">
                 Reorder
               </StyledText>
             </Pressable>
-            <Pressable style={styles.headerButton} onPress={onTapAddNewInsite}>
-              <PlusIcon color={colors.primary.yaleBlue} />
-              <StyledText style={styles.title} variant="b2-m">
-                Add
-              </StyledText>
-            </Pressable>
+            <Show when={data.length < 10}>
+              <Pressable
+                style={styles.headerButton}
+                onPress={onTapAddNewInsite}
+              >
+                <PlusIcon color={colors.primary.yaleBlue} />
+                <StyledText style={styles.title} variant="b2-m">
+                  Add
+                </StyledText>
+              </Pressable>
+            </Show>
           </View>
           <FlatList
             disableIntervalMomentum

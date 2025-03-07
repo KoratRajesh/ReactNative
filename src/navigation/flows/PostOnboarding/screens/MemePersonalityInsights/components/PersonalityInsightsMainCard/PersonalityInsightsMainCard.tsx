@@ -118,7 +118,7 @@ Props) => {
         ...runAnimation([translateInfo, translateButtons], 0, 500),
         ...runAnimation([opacityTitle, opacityInfo, opacityButtons], 1, 500),
       ]).start();
-    }, 2000);
+    }, 500);
     return () => {
       clearTimeout(timeout);
     };

@@ -215,7 +215,7 @@ const ViewProfileSheet = ({
         </Show>
         <PaddedWrapper>
           <PersonalityInsightsField
-            data={data.watchlist as WatchList}
+            data={ugcMemes.slice(0, 4)}
             showEmptyState={data.watchlist?.length === 0}
             variant={'green'}
             onAddItem={onAddBingeList}

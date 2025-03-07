@@ -1,23 +1,21 @@
-import { Dimensions, Pressable, View, ViewStyle } from 'react-native';
-import { IconButton, PlusIcon, Show, StyledText } from '@components';
+import { Dimensions, Platform, Pressable, View, ViewStyle } from 'react-native';
+import { Show, StyledText } from '@components';
 import { useModalDisclosure } from '@hooks';
 import styles from './styles';
 import type { Props } from './types';
 import { FlatList } from 'react-native-gesture-handler';
 import ImageListModal from '../../../../ImageListModal';
 import ComplimentSection from '../../ComplimentSection';
-import { colors, dimensions } from '@foundation';
+import { colors } from '@foundation';
+import {
+  calculateItemWitdh,
+  gutter,
+} from '@navigation/flows/PostOnboarding/screens/UGC/screens/UgcMemePreview/gridCalculator';
+import FastImage from 'react-native-fast-image';
+import { useCallback, useRef, useState } from 'react';
 
-const { width } = Dimensions.get('window');
-const CARD_WIDTH = width;
-
-const PersonalityInsightsField = ({
-  data,
-  variant,
-  matchType,
-  showEmptyState = false,
-  onAddItem,
-}: Props) => {
+const itemWidth = calculateItemWitdh(20, 6, Dimensions.get('screen').width);
+const PersonalityInsightsField = ({ data, variant, matchType }: Props) => {
   const { isModalOpen, initialVisibleIndex, closeModal } = useModalDisclosure();
   const modalTitle = `My personality`;
   const interestList = data.map((artist) => ({
@@ -36,59 +34,64 @@ const PersonalityInsightsField = ({
     borderBottomRightRadius: 16,
   };
 
-  // const renderItem = ({ item, index }) => {
-  //   const showModal = () => openModal(index);
-  //   return (
-  //     <Pressable
-  //       key={item.externalId}
-  //       style={styles.tileWrapper}
-  //       onPress={showModal}
-  //     >
-  //       <View style={styles.tile}>
-  //         <ImageWithSkeleton
-  //           imageStyle={styles.image}
-  //           source={{ uri: item.thumbnailUrl }}
-  //           variant={variant}
-  //         />
-  //       </View>
-  //       <StyledText style={styles.tileName} variant="b2-m">
-  //         {item.name.length > 18 ? item.name.slice(0, 15) + '...' : item.name}
-  //       </StyledText>
-  //     </Pressable>
-  //   );
-  // };
-
   const showComplimentSection = variant == 'green' && matchType === 'pending';
-
-  const placeholders = Array(4).fill({});
-  const renderEmptyCards = ({ index }) => {
-    return (
-      <Pressable key={`empty-card-${index}`}>
-        <Pressable style={styles.emptyCardWrapper} onPress={onAddItem}>
-          <View>
-            <IconButton
-              icon={
-                <PlusIcon color={colors.common.white} size={dimensions[3]} />
-              }
-              onPress={onAddItem}
-            />
-          </View>
-        </Pressable>
-      </Pressable>
-    );
-  };
 
   const newData = [
     { id: '1', title: 'Card 1' },
     { id: '2', title: 'Card 2' },
     { id: '3', title: 'Card 3' },
     { id: '4', title: 'Card 4' },
+    { id: '5', title: 'Card 5' },
   ];
-  const renderItem = ({ item }) => (
-    <View style={styles.card}>
-      <StyledText style={styles.text}>{item.title}</StyledText>
-    </View>
-  );
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const viewabilityConfig = useRef({
+    minimumViewTime: 100,
+    itemVisiblePercentThreshold: 70,
+  }).current;
+
+  const onViewableItemsChanged = useCallback(({ viewableItems }) => {
+    if (viewableItems.length > 0) {
+      setCurrentIndex(viewableItems[0].index);
+    }
+  }, []);
+
+  const [imageDimensions, setImageDimensions] = useState({
+    height: 0,
+    width: 0,
+  });
+  console.log(currentIndex, imageDimensions); //TODO:
+
+  const onPressItem = useCallback((item: number, index: number) => {
+    console.log(item, index);
+  }, []);
+
+  const renderItem = ({ item, index }) => {
+    return (
+      <View>
+        <Pressable
+          key={item.externalId}
+          style={styles.tileWrapper}
+          onLayout={(e) => setImageDimensions(e.nativeEvent.layout)}
+          onPress={() => onPressItem(item, index)}
+        >
+          <View
+            style={[
+              styles.tile,
+              {
+                width: itemWidth,
+              },
+            ]}
+          >
+            <FastImage
+              resizeMode="cover"
+              source={require('@images/meme-personality-insights/temp.png')}
+              style={styles.image}
+            />
+          </View>
+        </Pressable>
+      </View>
+    );
+  };
 
   return (
     <View style={{ gap: 1.5 }}>
@@ -102,40 +105,22 @@ const PersonalityInsightsField = ({
         <StyledText style={styles.title} variant="h4">
           My personality
         </StyledText>
-        <Show
-          when={!showEmptyState}
-          fallback={
-            <FlatList
-              horizontal
-              contentContainerStyle={styles.emptyDataContentStyle}
-              data={placeholders}
-              renderItem={renderEmptyCards}
-              showsHorizontalScrollIndicator={false}
-            />
-          }
-        >
-          {/* <FlatList
-            horizontal
-            contentContainerStyle={styles.dataContentStyle}
-            data={data}
-            renderItem={renderItem}
-            scrollEnabled={interestList.length > 2}
-            showsHorizontalScrollIndicator={false}
-          /> */}
-          <FlatList
-            horizontal
-            pagingEnabled
-            data={newData}
-            decelerationRate="fast" // Smooth snapping
-            keyExtractor={(item) => item.id}
-            renderItem={renderItem}
-            showsHorizontalScrollIndicator={false}
-            snapToInterval={CARD_WIDTH} // Snap to each card width
-            contentContainerStyle={{
-              paddingHorizontal: (width - CARD_WIDTH) / 2, // Center the first and last card
-            }}
-          />
-        </Show>
+        <FlatList
+          disableIntervalMomentum
+          horizontal
+          pagingEnabled
+          bounces={false}
+          contentContainerStyle={styles.contentContainerStyle}
+          data={newData}
+          decelerationRate={Platform.OS === 'ios' ? 0 : 'fast'}
+          renderItem={renderItem}
+          scrollEnabled={data.length > 1}
+          scrollEventThrottle={16}
+          showsHorizontalScrollIndicator={false}
+          snapToInterval={itemWidth + gutter}
+          viewabilityConfig={viewabilityConfig}
+          onViewableItemsChanged={onViewableItemsChanged}
+        />
       </View>
       <ImageListModal
         isVisible={isModalOpen}
@@ -149,7 +134,7 @@ const PersonalityInsightsField = ({
       <Show when={showComplimentSection}>
         <ComplimentSection
           borderRadius={16}
-          section="WATCHLIST"
+          section="PERSONALITY_INSIGHT"
           variant={variant}
         />
       </Show>

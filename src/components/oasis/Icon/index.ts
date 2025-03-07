@@ -89,6 +89,7 @@ export { default as BirthdayIcon } from './Birthday';
 export { default as QuestionIcon } from './Question';
 export { default as FaqIcon } from './Faq';
 export { default as ShareUpsideIcon } from './ShareUpside';
+export { default as RearrangeIcon } from './Rearrange';
 export type { Props as IconProps } from './types';
 
 export * from './Send';
