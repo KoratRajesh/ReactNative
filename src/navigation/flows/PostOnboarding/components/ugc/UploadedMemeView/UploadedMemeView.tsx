@@ -12,23 +12,15 @@ import {
   calculateItemWitdh,
   gutter,
 } from '@navigation/flows/PostOnboarding/screens/UGC/screens/UgcMemePreview/gridCalculator';
-import {
-  CrossIcon,
-  DeleteMemeModal,
-  EyeIcon,
-  PlusIcon,
-  Show,
-  StyledText,
-} from '@components';
-import { colors, dimensions } from '@foundation';
+import { EyeIcon, PlusIcon, Show, StyledText } from '@components';
+import { colors } from '@foundation';
 
 import { Blurhash } from 'react-native-blurhash';
 import { NewUgcMeme } from '@types';
 import { useNavigation } from '@react-navigation/native';
 import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
-import { CrossButtonProps, Props } from './types';
+import { Props } from './types';
 import styles from './styles';
-import { useDeleteMemeMutation, useModalDisclosure } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 const itemWidth = calculateItemWitdh(20, 6, Dimensions.get('screen').width);
@@ -36,16 +28,16 @@ const UploadedMemeView = ({ data }: Props) => {
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
   const flatListRef = useRef<FlatList>(null);
 
-  const { closeModal, isModalOpen, openModal } = useModalDisclosure();
-  const [currentIndex, setCurrentIndex] = useState(0);
+  // const { closeModal, isModalOpen, openModal } = useModalDisclosure();
+  // const [currentIndex, setCurrentIndex] = useState(0);
 
-  const { mutateAsync, isLoading } = useDeleteMemeMutation({
-    publishSection: 1,
-    onSuccess: () => {
-      flatListRef.current?.scrollToOffset({ animated: true, offset: 0 });
-      closeModal();
-    },
-  });
+  // const { mutateAsync, isLoading } = useDeleteMemeMutation({
+  //   publishSection: 1,
+  //   onSuccess: () => {
+  //     flatListRef.current?.scrollToOffset({ animated: true, offset: 0 });
+  //     closeModal();
+  //   },
+  // });
 
   const [imageDimensions, setImageDimensions] = useState({
     height: 0,
@@ -58,7 +50,7 @@ const UploadedMemeView = ({ data }: Props) => {
 
   const onViewableItemsChanged = useCallback(({ viewableItems }) => {
     if (viewableItems.length > 0) {
-      setCurrentIndex(viewableItems[0].index);
+      // setCurrentIndex(viewableItems[0].index);
     }
   }, []);
 
@@ -79,9 +71,9 @@ const UploadedMemeView = ({ data }: Props) => {
     [navigateToMemesPreview]
   );
 
-  const deleteMeme = async () => {
-    await mutateAsync({ ugc_meme_ids: [data[currentIndex]?.ugcMemeId ?? 0] });
-  };
+  // const deleteMeme = async () => {
+  //   await mutateAsync({ ugc_meme_ids: [data[currentIndex]?.ugcMemeId ?? 0] });
+  // };
 
   const onPressAddMeme = () => {
     AnalyticsManager.logEvent({
@@ -145,9 +137,9 @@ const UploadedMemeView = ({ data }: Props) => {
             />
           </Show>
         </Pressable>
-        <Show when={item.isDeletable}>
+        {/* <Show when={item.isDeletable}>
           <CrossButton onPress={openModal} />
-        </Show>
+        </Show> */}
       </View>
     );
   };
@@ -185,28 +177,28 @@ const UploadedMemeView = ({ data }: Props) => {
         viewabilityConfig={viewabilityConfig}
         onViewableItemsChanged={onViewableItemsChanged}
       />
-      <DeleteMemeModal
+      {/* <DeleteMemeModal
         deleteMeme={deleteMeme}
         ids={[data[currentIndex]?.ugcMemeId ?? 0]}
         isLoading={isLoading}
         isVisible={isModalOpen}
         textKey="profile"
         onClose={closeModal}
-      />
+      /> */}
     </View>
   );
 };
 
 export default UploadedMemeView;
 
-const CrossButton = ({ onPress }: CrossButtonProps) => {
-  return (
-    <Pressable style={styles.crossButton} onPress={onPress}>
-      <CrossIcon
-        color={colors.common.white}
-        size={dimensions[3.5]}
-        strokeWidth={2}
-      />
-    </Pressable>
-  );
-};
+// const CrossButton = ({ onPress }: CrossButtonProps) => {
+//   return (
+//     <Pressable style={styles.crossButton} onPress={onPress}>
+//       <CrossIcon
+//         color={colors.common.white}
+//         size={dimensions[3.5]}
+//         strokeWidth={2}
+//       />
+//     </Pressable>
+//   );
+// };

@@ -58,7 +58,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
   },
   tile: {
-    aspectRatio: 0.75,
+    aspectRatio: 0.88,
     borderColor: colors.divider.dividerBlueDiv,
     borderRadius: borderRadii['sm'],
     borderWidth: 1.2,
