@@ -1,4 +1,10 @@
-import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react';
 import {
   NativeSyntheticEvent,
   Pressable,
@@ -128,9 +134,15 @@ const TextInputWithCross = forwardRef<TextInputRef, TextInputWithCrossProps>(
     },
     ref
   ) => {
-    const [isNotEmpty, setIsNotEmpty] = useState(
-      (value?.length ?? 0) > 0 || (defaultValue?.length ?? 0) > 0
-    );
+    const [isNotEmpty, setIsNotEmpty] = useState((value?.length ?? 0) > 0);
+    useEffect(() => {
+      if (defaultValue && defaultValue.length > 0) {
+        const timeout = setTimeout(() => {
+          setIsNotEmpty(true);
+        }, 300);
+        return () => clearTimeout(timeout);
+      }
+    }, [defaultValue]);
     const crossPressHandler = () => {
       if (onCrossPress) {
         onCrossPress();

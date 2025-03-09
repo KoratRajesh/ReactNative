@@ -12,7 +12,9 @@ const HomwtownSheet = ({ onPress, hometown }: Props) => {
   return (
     <Pressable style={styles.wrapper} onPress={dismissKeyboard}>
       <StyledText style={{ textAlign: 'center' }} variant="h3">
-        {`${hometown.length > 0 ? 'Update hometown' : 'Add hometown'}`}
+        {`${
+          hometown && hometown.length > 0 ? 'Update hometown' : 'Add hometown'
+        }`}
       </StyledText>
       <SearchHometown hometown={hometown} onAdd={onPress} />
     </Pressable>
