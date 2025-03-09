@@ -53,7 +53,7 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
           removedSeed: route.params.removedSeed,
           vibeSeed: route.params.vibeSeed,
           vibeSeedsSectionRef: vibeSeedsSectionRef,
-          openPrefModal: route.params.openPrefModal,
+          openPrefModal: route.params.openPrefModal ?? false,
         },
       },
     ],

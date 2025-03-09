@@ -167,27 +167,37 @@ const HomeScreen = ({ navigation }: Props) => {
     );
   };
 
-  const { data: rawCategorySeeds = [] } = useMemeSeedsQueryV2({
+  const { data: categorySeeds = [], isSuccess } = useMemeSeedsQueryV2({
     select: (data) => data.data.memeVibeSeeds,
   });
-  const categorySeeds = useMemo(() => rawCategorySeeds, [rawCategorySeeds]);
   const selectedTopicsCount = useMemo(() => {
-    return categorySeeds.reduce((count, item) => {
-      return count + item.topics.filter((seed) => seed.isFollowed).length;
-    }, 0);
+    if (!categorySeeds) return 0;
+    return categorySeeds
+      .flatMap((item) => item.topics)
+      .filter((seed) => seed.isFollowed).length;
   }, [categorySeeds]);
 
   useEffect(() => {
     if (
       userAppConfig &&
-      (!(userAppConfig?.memeVibeModalShown ?? false) ||
-        selectedTopicsCount < MIN_MEME_VIBE_SELECTIONS)
-    )
+      userAppConfig?.memeVibeModalShown &&
+      isSuccess &&
+      selectedTopicsCount < MIN_MEME_VIBE_SELECTIONS
+    ) {
       navigation.navigate('Preferences', {
         preference: PreferenceTypes.MEME_PREFERENCE,
         openPrefModal: true,
       });
-  }, [navigation, selectedTopicsCount, userAppConfig]);
+    }
+  }, [isSuccess, userAppConfig, selectedTopicsCount, navigation]);
+
+  useEffect(() => {
+    if (userAppConfig && !(userAppConfig?.memeVibeModalShown ?? false)) {
+      navigation.navigate('Preferences', {
+        preference: PreferenceTypes.MEME_PREFERENCE,
+      });
+    }
+  }, [navigation, userAppConfig]);
 
   useEffect(() => {
     if (userDetails?.isResetOperationPending) {
