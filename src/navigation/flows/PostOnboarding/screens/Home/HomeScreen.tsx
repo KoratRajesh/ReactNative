@@ -44,11 +44,12 @@ import {
   useFetchInitData,
   useInitDataMutation,
   useInterventionDataQuery,
+  useMemeSeedsQueryV2,
   useSchmoozedYouCache,
   useUserDetailsQuery,
 } from '@hooks';
 import { TabBar, TabBarProps, VerifiedFilterModal } from './components';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { InitData } from '@types';
 import { Modal } from 'react-native';
@@ -59,6 +60,7 @@ import styles from './styles';
 import { useIsFocused } from '@react-navigation/native';
 import { useLocation } from '@navigation/flows/Blockers/hooks';
 import { useQueryClient } from '@providers';
+import Constants from 'expo-constants';
 
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
 
@@ -67,6 +69,9 @@ const tabBarOptions: BottomTabNavigationOptions = {
   freezeOnBlur: true,
   tabBarStyle: { display: 'none' },
 };
+
+const MIN_MEME_VIBE_SELECTIONS: number =
+  Constants.expoConfig?.extra?.userMemeVibeMinCount;
 
 const HomeScreen = ({ navigation }: Props) => {
   useChatListQuery({
@@ -162,13 +167,27 @@ const HomeScreen = ({ navigation }: Props) => {
     );
   };
 
+  const { data: rawCategorySeeds = [] } = useMemeSeedsQueryV2({
+    select: (data) => data.data.memeVibeSeeds,
+  });
+  const categorySeeds = useMemo(() => rawCategorySeeds, [rawCategorySeeds]);
+  const selectedTopicsCount = useMemo(() => {
+    return categorySeeds.reduce((count, item) => {
+      return count + item.topics.filter((seed) => seed.isFollowed).length;
+    }, 0);
+  }, [categorySeeds]);
+
   useEffect(() => {
-    if (userAppConfig && !(userAppConfig?.memeVibeModalShown ?? false)) {
+    if (
+      userAppConfig &&
+      (!(userAppConfig?.memeVibeModalShown ?? false) ||
+        selectedTopicsCount < MIN_MEME_VIBE_SELECTIONS)
+    )
       navigation.navigate('Preferences', {
         preference: PreferenceTypes.MEME_PREFERENCE,
+        openPrefModal: true,
       });
-    }
-  }, [navigation, userAppConfig]);
+  }, [navigation, selectedTopicsCount, userAppConfig]);
 
   useEffect(() => {
     if (userDetails?.isResetOperationPending) {
