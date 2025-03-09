@@ -151,7 +151,6 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   const overLimitVideoSelect = useRef(false);
   const onLargeVideoSelected = () => {
     overLimitVideoSelect.current = true;
-    sizeLimitSheetRef.current?.present();
   };
   const onAddMemes = useCallback(async () => {
     const isUploadingFirstTime = data?.ugcUser.state === 'NO_UGC_MEME_UPLOADED';
@@ -163,6 +162,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
       onLargeVideoSelected: onLargeVideoSelected,
     });
     if (overLimitVideoSelect.current) {
+      sizeLimitSheetRef.current?.present();
       setTimeout(() => {
         overLimitVideoSelect.current = false;
       }, 500);
