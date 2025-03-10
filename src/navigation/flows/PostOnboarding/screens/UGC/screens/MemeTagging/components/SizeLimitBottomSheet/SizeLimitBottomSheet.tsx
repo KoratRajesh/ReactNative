@@ -17,7 +17,7 @@ const SizeLimitBottomSheet = () => {
           Video size exceeds the limit
         </StyledText>
         <StyledText style={styles.subTitle} variant="b1-m">
-          {`We only support video memes up to ${MAX_VIDEO_MB}. Please compress and re upload.`}
+          {`We only support video memes up to ${MAX_VIDEO_MB}MB. Please compress and re upload.`}
         </StyledText>
       </View>
     </View>
