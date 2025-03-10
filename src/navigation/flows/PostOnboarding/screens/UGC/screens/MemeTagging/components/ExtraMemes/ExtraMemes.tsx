@@ -43,13 +43,13 @@ const ExtraMemes = ({ onAddPress }: Props) => {
   };
 
   const miscMin = useMemo(() => {
-    return allTags?.miscTags.selectMin ?? 0;
+    return allTags?.filterSeeds.selectMin ?? 0;
   }, [allTags]);
   const categoryMin = useMemo(() => {
-    return allTags?.categories.selectMin ?? 0;
+    return allTags?.memeVibeSeeds.selectMin ?? 0;
   }, [allTags]);
   const langMin = useMemo(() => {
-    return allTags?.languages.selectMin ?? 0;
+    return allTags?.languageSeeds.selectMin ?? 0;
   }, [allTags]);
 
   const onAddTilePress = () => {

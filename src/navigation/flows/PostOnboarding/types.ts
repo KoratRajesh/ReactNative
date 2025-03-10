@@ -196,6 +196,7 @@ type PostOnboardingFlowStackParamList = {
     scrollToPauseAccount?: boolean;
     vibeSeed?: string;
     removedSeed?: () => void;
+    openPrefModal?: boolean;
   };
 };
 

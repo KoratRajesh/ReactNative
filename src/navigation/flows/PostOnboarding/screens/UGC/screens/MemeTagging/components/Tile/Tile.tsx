@@ -1,27 +1,40 @@
 import { View } from 'react-native';
 
-import { Show, StyledText, Switch } from '@components';
+import { HighlightedText, Show, StyledText, Switch } from '@components';
 
 import styles from './styles';
 
 import type { Props } from './types';
+import { colors } from '@foundation';
 
-const Tile = ({ description, isEnabled, title, onChange, icon }: Props) => {
+const Tile = ({
+  description,
+  isEnabled,
+  title,
+  onChange,
+  icon,
+  scope,
+}: Props) => {
   const hasDescription = description.length > 0;
   return (
     <View style={styles.wrapper}>
       <View
-        style={[
-          styles.iconWrapper,
-          { alignSelf: hasDescription ? 'flex-start' : 'center' },
-        ]}
+        style={[styles.iconWrapper, hasDescription ? styles.iconAlign : {}]}
       >
         {icon}
       </View>
       <View style={styles.contentWrapper}>
-        <StyledText style={styles.title} variant="h4">
-          {title}
-        </StyledText>
+        <HighlightedText
+          key={title}
+          color={colors.primary.blueShadesBlue_4}
+          colorVariant="h4"
+          normalColor={colors.common.black}
+          text={title}
+          variant="h4"
+          coloredWords={
+            scope === 'global' ? ['my profile', 'Schmooze memeverse'] : []
+          }
+        />
         <Show when={hasDescription}>
           <StyledText style={styles.description} variant="b2-m">
             {description}

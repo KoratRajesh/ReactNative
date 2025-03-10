@@ -177,6 +177,7 @@ interface Init_Raw {
     faq_list: {
       title: string;
       body: string; // The body will be an HTML string and we will parse it accordingly
+      visible_for: string[];
     }[];
   };
   bypass_location_version: string;

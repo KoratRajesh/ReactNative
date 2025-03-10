@@ -1,4 +1,10 @@
-import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react';
 import {
   NativeSyntheticEvent,
   Pressable,
@@ -117,10 +123,26 @@ const SearchBar = forwardRef<SearchBarRef, Props>(
 
 const TextInputWithCross = forwardRef<TextInputRef, TextInputWithCrossProps>(
   (
-    { value, onChangeText, onCrossPress, disabled, focusAnimation, ...props },
+    {
+      value,
+      defaultValue,
+      onChangeText,
+      onCrossPress,
+      disabled,
+      focusAnimation,
+      ...props
+    },
     ref
   ) => {
     const [isNotEmpty, setIsNotEmpty] = useState((value?.length ?? 0) > 0);
+    useEffect(() => {
+      if (defaultValue && defaultValue.length > 0) {
+        const timeout = setTimeout(() => {
+          setIsNotEmpty(true);
+        }, 300);
+        return () => clearTimeout(timeout);
+      }
+    }, [defaultValue]);
     const crossPressHandler = () => {
       if (onCrossPress) {
         onCrossPress();
@@ -180,6 +202,7 @@ const TextInputWithCross = forwardRef<TextInputRef, TextInputWithCrossProps>(
           ref={textInputRef}
           blurOnSubmit
           cursorColor={colors.primary.yaleBlue}
+          defaultValue={defaultValue}
           editable={!disabled}
           placeholderTextColor={colors.typography.tDisabled}
           style={styles.input}

@@ -4,14 +4,15 @@ import { StyledText } from '@components';
 import { styles } from './styles';
 import type { Props } from './types';
 import { colors } from '@foundation';
-const EngagementCard = ({ totalMemes, rightSwipes, badgeUrl }: Props) => {
+const EngagementCard = ({ totalMemes, rightSwipes, type }: Props) => {
+  const avtar =
+    type === 'UGC_FEATURED_CREATOR'
+      ? require('@images/UGCFlow/featured-avtar.webp')
+      : require('@images/UGCFlow/normal-avtar.webp');
+
   return (
     <View style={styles.engagementView}>
-      <FastImage
-        resizeMode="contain"
-        source={{ uri: badgeUrl }}
-        style={styles.badge}
-      />
+      <FastImage resizeMode="contain" source={avtar} style={styles.badge} />
       <View style={styles.metricCardView}>
         <>
           <View style={styles.metricCard}>

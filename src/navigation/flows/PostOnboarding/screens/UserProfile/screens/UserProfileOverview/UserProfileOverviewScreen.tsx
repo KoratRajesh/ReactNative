@@ -338,8 +338,9 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     const ugcCard = (
       <Show when={!!user}>
         <Show when={!!initData?.isUgcEnabled}>
-          <View style={styles.viewSpacing}>
+          <View style={styles.memeSectionView}>
             <MemeOfficerCard
+              flow="user_profile"
               navigateToCreateHandle={navigateToCreateHandle}
               navigateToMemeProfile={navigateToUgc}
               navigateToAddMemes={(images) => {
@@ -360,9 +361,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       </View>
     );
 
-    const spacingView = <View style={styles.viewHeight} />;
-
-    //TODO: add condition
+    const spacingView = <View style={styles.spacingView} />;
     list.push(spacingView);
     list.push(personalityInsightsCard);
 
@@ -503,11 +502,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             </Pressable>
           </Show>
         </View>
-        <BottomSheet
-          ref={handleSheetRef}
-          enablePanDownToClose={false}
-          snapPoints={['100%']}
-        >
+        <BottomSheet ref={handleSheetRef} snapPoints={['36%']}>
           <CreateHandleBottomSheet
             closeBottomSheet={() => handleSheetRef.current?.dismiss()}
             onSuccess={onSuccess}

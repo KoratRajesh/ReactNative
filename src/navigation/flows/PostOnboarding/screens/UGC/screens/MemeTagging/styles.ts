@@ -2,9 +2,8 @@ import { dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  footerWrapper: {
-    // marginTop: dimensions[1.5],
-  },
+  contentContainerStyle: { gap: dimensions[6], paddingBottom: 30 },
+  footerWrapper: {},
   scroll: { position: 'absolute', right: 20, top: 100, zIndex: 5 },
   tagsWrapper: {
     gap: dimensions[6],

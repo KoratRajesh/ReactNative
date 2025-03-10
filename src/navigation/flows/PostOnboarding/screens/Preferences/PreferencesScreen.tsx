@@ -53,6 +53,7 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
           removedSeed: route.params.removedSeed,
           vibeSeed: route.params.vibeSeed,
           vibeSeedsSectionRef: vibeSeedsSectionRef,
+          openPrefModal: route.params.openPrefModal ?? false,
         },
       },
     ],
@@ -136,6 +137,7 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
         return (
           <MemePreferencesScreen
             goToMatchPreferences={goToMatchPreferences}
+            openPrefModal={route.params?.openPrefModal ?? false}
             removedSeed={route.params?.removedSeed}
             vibeSeed={route.params?.vibeSeed}
             vibeSeedsSectionRef={route.params?.vibeSeedsSectionRef}

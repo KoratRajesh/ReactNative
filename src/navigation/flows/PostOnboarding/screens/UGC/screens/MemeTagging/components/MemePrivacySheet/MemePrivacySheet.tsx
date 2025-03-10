@@ -1,8 +1,14 @@
 import { Fragment, forwardRef, useCallback, useEffect, useMemo } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
-import { Divider, InfoIcon, Show, StyledText } from '@components';
+import {
+  BaseButton,
+  Divider,
+  ForwardIcon,
+  Show,
+  StyledText,
+} from '@components';
 import { colors, dimensions } from '@foundation';
 
 import Tile from '../Tile';
@@ -13,12 +19,21 @@ import { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 const MemePrivacySheet = forwardRef<View, Props>(
-  ({ privacySettings, onChange, scope, toggleEnabled, id }, ref) => {
+  (
+    {
+      privacySettings,
+      onChange,
+      scope,
+      toggleEnabled,
+      id,
+      showHowItWorks = false,
+      onTapHowItWorks,
+      onSave,
+    },
+    ref
+  ) => {
     const { data: ugcPublishSectionSettings } = useFetchInitData({
       select: (data) => data.allUgcRelatedConfigs.ugcPublishSectionSettings,
-    });
-    const { data: userAppConfig } = useFetchInitData({
-      select: (data) => data.userAppConfig,
     });
     const onPressTag = useCallback(
       (tagId: number) => {
@@ -48,6 +63,7 @@ const MemePrivacySheet = forwardRef<View, Props>(
           <Tile
             description={tag.description}
             isEnabled={isSelected ?? false}
+            scope={scope}
             title={tag.title}
             toggleEnabled={toggleEnabled}
             icon={
@@ -82,37 +98,30 @@ const MemePrivacySheet = forwardRef<View, Props>(
           style={styles.bottomSheetPrivacyLogo}
         />
         <View style={styles.bottomSheetTextWrapper}>
-          <StyledText style={{ textAlign: 'center' }} variant="h3">
+          <StyledText style={styles.headerTitle} variant="h3">
             {ugcPublishSectionSettings
               ? ugcPublishSectionSettings[scope]['header']
               : ''}
           </StyledText>
-          <StyledText
-            variant="b1-m"
-            style={{
-              textAlign: 'center',
-              color: colors.typography.onyx,
-            }}
-          >
+          <StyledText style={styles.headerSubtitle} variant="b1-m">
             {ugcPublishSectionSettings
               ? ugcPublishSectionSettings[scope]['title']
               : ''}
           </StyledText>
         </View>
         <View style={styles.switchWrapper}>{renderTiles}</View>
-        <Show when={scope === 'global'}>
-          <View style={styles.bottomSheetTipWrapper}>
-            <View style={{ transform: [{ scaleY: -1 }] }}>
-              <InfoIcon
-                color={colors.greenShades.gShadesGreen_3}
+        <Show when={showHowItWorks}>
+          <View style={styles.bottomInfoWrap}>
+            <BaseButton label="Save" size="lg" onPress={onSave} />
+            <Pressable style={styles.howWorksWrap} onPress={onTapHowItWorks}>
+              <StyledText style={styles.howWorksText}>
+                See how it works
+              </StyledText>
+              <ForwardIcon
+                color={colors.primary.yaleBlue}
                 size={dimensions[4]}
               />
-            </View>
-            <StyledText style={styles.tooltipText} variant="b2-m">
-              {userAppConfig && !userAppConfig.ugcPrivateSheetTextAppeared
-                ? `You can change these settings later`
-                : `Changes to privacy settings will only affect future uploads`}
-            </StyledText>
+            </Pressable>
           </View>
         </Show>
       </View>

@@ -18,7 +18,7 @@ import { colors, dimensions } from '@foundation';
 import { Props } from './types';
 import { useHometownSearchQuery } from '@hooks';
 
-const SearchHometown = ({ onAdd }: Props) => {
+const SearchHometown = ({ onAdd, hometown }: Props) => {
   const ref = useRef<SearchBarRef>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const {
@@ -49,6 +49,7 @@ const SearchHometown = ({ onAdd }: Props) => {
     <View>
       <SearchBar
         ref={ref}
+        defaultValue={hometown}
         placeholder="Find your hometown"
         onChangeText={debouncedSetSearchTerm}
       />

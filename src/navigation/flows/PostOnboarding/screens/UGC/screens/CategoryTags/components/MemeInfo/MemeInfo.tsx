@@ -5,13 +5,19 @@ import { AnimatedModal, Show, StyledText } from '@components';
 
 import type { Props } from './types';
 import styles from './styles';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { CategorySeedNavigationProp } from '../../types';
 
 import { colors } from '@foundation';
+import { useFetchAllUgcTags } from '@hooks';
 
 const MemeInfo = ({ imageUri, mime }: Props) => {
+  const { data: allTags } = useFetchAllUgcTags();
+  const categoryMax = useMemo(() => {
+    return allTags?.memeVibeSeeds.selectMax ?? 0;
+  }, [allTags]);
+
   const [isModalVisible, setIsModalVisible] = useState(false);
   const navigation = useNavigation<CategorySeedNavigationProp>();
 
@@ -65,13 +71,14 @@ const MemeInfo = ({ imageUri, mime }: Props) => {
         <View style={styles.textGroup}>
           <StyledText variant="h4">What is this meme about?</StyledText>
           <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
-            Select 1 or 2 categories
+            {`Upto ${categoryMax} tags you can add`}
           </StyledText>
         </View>
       </Pressable>
       <Show when={isModalVisible}>
         <AnimatedModal
           showBlur
+          statusBarTranslucent
           uri={imageUri}
           onClose={() => setIsModalVisible(false)}
         />

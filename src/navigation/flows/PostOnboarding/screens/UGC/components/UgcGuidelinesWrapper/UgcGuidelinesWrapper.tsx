@@ -23,7 +23,9 @@ const UgcGuidelinesWrapper = ({
   onHeaderButtonPress,
   onProceed,
   screen,
+  forTncAccept = false,
 }: Props) => {
+  const title = forTncAccept ? 'Accept & continue' : 'Ok, got it';
   const { data } = useFetchInitData({
     select: (data) => data.ugcTermsAndConditions,
   });
@@ -41,7 +43,7 @@ const UgcGuidelinesWrapper = ({
               icon={
                 <CrossIcon
                   color={colors.primary.yaleBlue}
-                  size={dimensions[4]}
+                  size={dimensions[5]}
                 />
               }
               onPress={onHeaderButtonPress}
@@ -51,12 +53,12 @@ const UgcGuidelinesWrapper = ({
         <View style={styles.innerWrapper}>
           <View>
             <FlatList
-              contentContainerStyle={{ gap: 16 }}
+              contentContainerStyle={styles.contentContainerStyle}
               data={data}
               renderItem={TnCItem}
               showsVerticalScrollIndicator={false}
               ListHeaderComponent={
-                <View style={{ marginBottom: 20, gap: 20 }}>
+                <View style={styles.listHeaderComponent}>
                   <Show
                     when={screen === 'tnc'}
                     fallback={
@@ -72,7 +74,7 @@ const UgcGuidelinesWrapper = ({
                     />
                   </Show>
                   <StyledText style={styles.headerText} variant="h3">
-                    To give every one the best experience ...
+                    To give every one the best experience...
                   </StyledText>
                 </View>
               }
@@ -80,17 +82,11 @@ const UgcGuidelinesWrapper = ({
           </View>
         </View>
         <View style={styles.buttonWrapper}>
-          <StyledText
-            variant="b2-m"
-            style={{
-              textAlign: 'center',
-              color: colors.typography.onyx,
-            }}
-          >
+          <StyledText style={styles.bottomInfo} variant="b2-m">
             Every meme you upload will be moderated and before it is shown to
             other users
           </StyledText>
-          <BaseButton label="Ok, got it" onPress={onProceed} />
+          <BaseButton label={title} onPress={onProceed} />
         </View>
       </View>
     </ScreenFrame>

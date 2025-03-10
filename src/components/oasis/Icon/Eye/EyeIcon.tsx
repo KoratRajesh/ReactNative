@@ -9,7 +9,7 @@ const EyeIcon = ({ color, size = dimensions[4] }: Props) => {
       <Svg fill="none" height={16} viewBox="0 0 16 16" width={16}>
         <G
           clipPath="url(#clip0_4972_28616)"
-          stroke="#fff"
+          stroke={color}
           strokeLinecap="round"
           strokeLinejoin="round"
         >

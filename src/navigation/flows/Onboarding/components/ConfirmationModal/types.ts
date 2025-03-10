@@ -1,7 +1,7 @@
 import { ReactElement } from 'react';
 
 export type Props = {
-  icon: ReactElement;
+  icon?: ReactElement;
   title: string;
   highlightWords: string[];
   subtitle: string;

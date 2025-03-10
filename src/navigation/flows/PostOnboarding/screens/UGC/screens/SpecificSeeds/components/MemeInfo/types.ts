@@ -1,4 +1,4 @@
-export type Props = {
-  imageUri: string;
-  mime: string;
-};
+// export type Props = {
+//   imageUri: string;
+//   mime: string;
+// };
