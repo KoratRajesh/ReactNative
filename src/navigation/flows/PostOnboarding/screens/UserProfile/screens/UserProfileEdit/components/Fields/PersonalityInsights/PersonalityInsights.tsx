@@ -10,6 +10,8 @@ import { Props } from './types';
 import { Dimensions, Platform, Pressable, View } from 'react-native';
 import styles from './styles';
 import {
+  BottomModal,
+  BottomModalRef,
   EditIcon,
   IconButton,
   PlusIcon,
@@ -24,6 +26,7 @@ import {
   gutter,
 } from '@navigation/flows/PostOnboarding/screens/UGC/screens/UgcMemePreview/gridCalculator';
 import { FlatList } from 'react-native-gesture-handler';
+import SectionUpdateSheet from '../../SectionUpdateSheet';
 
 const itemWidth = calculateItemWitdh(20, 6, Dimensions.get('screen').width);
 const PersonalityInsightsField = forwardRef<FieldRef, Props>(
@@ -33,6 +36,7 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
     };
     useImperativeHandle(ref, () => ({ onAddField: openSheet }));
     const data = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+    const menuSheetRef = useRef<BottomModalRef>(null);
 
     const [currentIndex, setCurrentIndex] = useState(0);
     const viewabilityConfig = useRef({
@@ -56,7 +60,19 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
       console.log(item, index);
     }, []);
 
+    const onTapDelete = () => {
+      menuSheetRef.current?.dismiss();
+    };
+
+    const onTapRearrange = () => {
+      menuSheetRef.current?.dismiss();
+      onTapreorder();
+    };
+
     const renderItem = ({ item, index }) => {
+      const onTapEditButton = () => {
+        menuSheetRef.current?.present();
+      };
       return (
         <View>
           <Pressable
@@ -97,6 +113,7 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
               icon={
                 <EditIcon color={colors.common.white} size={dimensions[2.5]} />
               }
+              onPress={onTapEditButton}
             />
           </View>
         </View>
@@ -150,11 +167,20 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
             scrollEnabled={data.length > 1}
             scrollEventThrottle={16}
             showsHorizontalScrollIndicator={false}
+            snapToAlignment="center" // Add this
             snapToInterval={itemWidth + gutter}
             viewabilityConfig={viewabilityConfig}
             onViewableItemsChanged={onViewableItemsChanged}
           />
         </View>
+        <BottomModal ref={menuSheetRef}>
+          <SectionUpdateSheet
+            field="personality"
+            removeCTA={onTapDelete}
+            removeTitle="Remove this insight"
+            updateCTA={onTapRearrange}
+          />
+        </BottomModal>
       </View>
     );
   }

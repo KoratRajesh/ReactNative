@@ -1,4 +1,4 @@
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { PostOnboardingNavigationProp } from '@navigation/flows/PostOnboarding/types';
 import { StyledText } from '@components';
@@ -18,7 +18,7 @@ const PersonalityInsightsIntroCard = ({ isFirst }: Props) => {
   };
 
   return (
-    <Pressable style={styles.wrapper} onPress={onAnimationFinish}>
+    <View style={styles.wrapper}>
       <FastImage
         source={require('@images/meme-personality-insights/pi_card_bg.webp')}
         style={styles.bgImage}
@@ -36,7 +36,7 @@ const PersonalityInsightsIntroCard = ({ isFirst }: Props) => {
           onAnimationFinish={onAnimationFinish}
         />
       </View>
-    </Pressable>
+    </View>
   );
 };
 

@@ -16,6 +16,7 @@ const styles = StyleSheet.create({
   headerWrapper: {
     alignItems: 'flex-end',
   },
+  infoWrap: { textAlign: 'center' },
   lottie: {
     aspectRatio: 302 / 372,
     justifyContent: 'center',

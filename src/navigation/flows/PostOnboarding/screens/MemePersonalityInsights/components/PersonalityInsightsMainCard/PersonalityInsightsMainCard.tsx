@@ -1,4 +1,4 @@
-import { Animated, Pressable, View } from 'react-native';
+import { Animated, LayoutChangeEvent, Pressable, View } from 'react-native';
 import styles from './styles';
 import {
   BottomSheet,
@@ -15,52 +15,84 @@ import { LinearGradient } from 'expo-linear-gradient';
 import FastImage from 'react-native-fast-image';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { convertBase100ToHex } from '@utils';
-import { Props } from './types';
-import { useEffect, useRef, useState } from 'react';
+import { Props, TooltipProps } from './types';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import AnimatedLottieView from 'lottie-react-native';
 import AddToProfileGuideSheet from '../AddToProfileGuideSheet';
 import PIAccuracyFeedbackSheet from '../PIAccuracyFeedbackSheet';
 import { useUserDetailsQuery } from '@hooks';
 import Toast from 'react-native-toast-message';
-// import AddToMyProfileButtons from '../AddToMyProfileButtons';
-// import ShareFeedbackButtons from '../ShareFeedbackButtons';
+import AddToMyProfileButtons from '../AddToMyProfileButtons';
+import Tip from '@components/oasis/Tooltip/Tip';
+import * as Reanimated from 'react-native-reanimated';
+import { FadeIn, FadeOut } from 'react-native-reanimated';
+import ShareFeedbackButtons from '../ShareFeedbackButtons';
 
+const BUTTONS_HEIGHT = 64;
 const gradientColors = ['#475A4E', '#2F3B41'];
+
 const PersonalityInsightsMainCard = ({
-  hideShareButton = false,
-  forShareInsite,
-}: // showAnimation = false,
-Props) => {
+  onTapShareButton,
+  forShareInsiteUI,
+  showAnimation = false,
+}: Props) => {
   const addToProfileGuideSheetRef = useRef<BottomSheetRef>(null);
   const piAccuracyFeedbackSheetRef = useRef<BottomSheetRef>(null);
   const { data: user } = useUserDetailsQuery();
   const raysLottieRef = useRef<AnimatedLottieView>(null);
+  const [showAddToMyProfile, setShowAddToMyProfile] = useState(false);
+  const [showAddToToolTip, setShowAddToToolTip] = useState(false);
+  const [isAddedInProfile, setIsAddedInProfile] = useState(false);
+  const [showShareFeedback, setShowShareFeedback] = useState(false);
+
+  const [cardLayout, setCardLayout] = useState({ height: 0, y: 0 });
+  const onCardLayout = (event: LayoutChangeEvent) => {
+    const { height, y } = event.nativeEvent.layout;
+    setCardLayout({ height, y });
+  };
+
   const onTapClose = () => {
     addToProfileGuideSheetRef.current?.dismiss();
   };
-  // const onTapShareFeedback = () => {
-  //   piAccuracyFeedbackSheetRef.current?.present();
-  // };
-  const onSubmitFeedback = () => {
-    piAccuracyFeedbackSheetRef.current?.dismiss();
-    Toast.show({
-      type: 'success',
-      text1: `Feedback submitted! Thanks for helping us understand.`,
-    });
-  };
-  const onTapNotMe = () => {
+
+  const onTapShareFeedback = () => {
     piAccuracyFeedbackSheetRef.current?.present();
+  };
+
+  const onTapInfo = () => {
+    setShowAddToToolTip(false);
+    setTimeout(() => {
+      addToProfileGuideSheetRef.current?.present();
+    }, 0);
+  };
+
+  const onTapAddToProfile = () => {
+    setTimeout(() => {
+      addToProfileGuideSheetRef.current?.present();
+    }, 50);
+    setIsAddedInProfile(true);
+  };
+
+  const onTapNotMe = () => {
+    setShowShareFeedback(true);
   };
   const onTapThatsMe = () => {
     startRotation();
+    setTimeout(() => {
+      setShowAddToMyProfile(true);
+      setShowAddToToolTip(true);
+    }, 500);
   };
-  // const onTapInfo = () => {
-  //   addToProfileGuideSheetRef.current?.present();
-  // };
-  // const onTapAddToProfile = () => {};
+
+  const onSubmitFeedback = () => {
+    piAccuracyFeedbackSheetRef.current?.dismiss();
+    Toast.show({
+      type: 'successToast',
+      text1: `Feedback submitted! Thanks for helping us understand.`,
+    });
+  };
 
   const AnimatedFastImage = Animated.createAnimatedComponent(FastImage);
-
   //Rotate animation
   const rotation = useRef(new Animated.Value(0)).current;
 
@@ -92,49 +124,71 @@ Props) => {
     setImageWidth(calculatedWidth);
   };
 
-  const runAnimation = (
-    animatedValues: Animated.Value[],
-    toValue: number,
-    duration: number
-  ) => {
-    return animatedValues.map((value) =>
-      Animated.timing(value, {
-        toValue,
-        duration,
-        useNativeDriver: true,
-      })
-    );
-  };
-
-  const opacityTitle = useRef(new Animated.Value(0)).current;
-  const translateInfo = useRef(new Animated.Value(-50)).current;
-  const opacityInfo = useRef(new Animated.Value(0)).current;
-  const translateButtons = useRef(new Animated.Value(-50)).current;
-  const opacityButtons = useRef(new Animated.Value(0)).current;
+  const runAnimation = useCallback(
+    (animatedValues: Animated.Value[], toValue: number, duration: number) => {
+      return Animated.parallel(
+        animatedValues.map((value) =>
+          Animated.timing(value, {
+            toValue,
+            duration,
+            useNativeDriver: true,
+          })
+        )
+      );
+    },
+    []
+  );
+  const opacityTitle = useRef(
+    new Animated.Value(showAnimation ? 0 : 1)
+  ).current;
+  const opacityCuratedTitle = useRef(
+    new Animated.Value(showAnimation ? 0 : 1)
+  ).current;
+  const translateInfo = useRef(
+    new Animated.Value(showAnimation ? -30 : 0)
+  ).current;
+  const opacityInfo = useRef(new Animated.Value(showAnimation ? 0 : 1)).current;
+  const animatedHeight = useRef(
+    new Animated.Value(showAnimation ? 0 : 1)
+  ).current;
+  const [showButtons, setShowButtons] = useState(false);
 
   useEffect(() => {
-    const timeout = setTimeout(() => {
-      Animated.parallel([
-        ...runAnimation([translateInfo, translateButtons], 0, 500),
-        ...runAnimation([opacityTitle, opacityInfo, opacityButtons], 1, 500),
-      ]).start();
-    }, 500);
+    if (!showAnimation) return;
+    const startAnimations = () => {
+      runAnimation([translateInfo], 0, 600).start();
+      runAnimation([opacityTitle], 1, 600).start();
+      runAnimation([opacityCuratedTitle, opacityInfo], 1, 800).start();
+    };
+    const showButtonsAnimation = () => {
+      Animated.timing(animatedHeight, {
+        toValue: BUTTONS_HEIGHT,
+        duration: 600,
+        useNativeDriver: false, // Needed for height animation
+      }).start(() => setShowButtons(true));
+    };
+    const timeout1 = setTimeout(startAnimations, 600);
+    const timeout2 = setTimeout(showButtonsAnimation, 1400);
     return () => {
-      clearTimeout(timeout);
+      clearTimeout(timeout1);
+      clearTimeout(timeout2);
     };
   }, [
-    opacityButtons,
-    opacityInfo,
-    opacityTitle,
-    translateButtons,
+    showAnimation,
+    runAnimation,
     translateInfo,
+    opacityTitle,
+    opacityCuratedTitle,
+    opacityInfo,
+    animatedHeight,
   ]);
 
   return (
-    <View style={forShareInsite ? styles.shareWrapper : styles.wrapper}>
+    <View style={forShareInsiteUI ? styles.shareWrapper : styles.wrapper}>
       <LinearGradient
         colors={gradientColors}
-        style={forShareInsite ? styles.shareCard : styles.card}
+        style={forShareInsiteUI ? styles.shareCard : styles.card}
+        onLayout={onCardLayout}
       >
         <FastImage
           source={require('@images/meme-personality-insights/p2.webp')}
@@ -151,12 +205,12 @@ Props) => {
               gradientColors={['#E1F5A2', '#8DCFA3']}
               style={styles.gradientText}
             >
-              {forShareInsite
+              {forShareInsiteUI
                 ? `MY PERSONALITY INSIGHTS`
                 : `YOUR PERSONALITY INSIGHTS`}
             </GradientText>
-            <Show when={!hideShareButton}>
-              <Pressable style={styles.shareButton}>
+            <Show when={!forShareInsiteUI}>
+              <Pressable style={styles.shareButton} onPress={onTapShareButton}>
                 <ShareUpsideIcon
                   color={colors.typography.tDisabled}
                   size={dimensions[3.5]}
@@ -178,10 +232,7 @@ Props) => {
             loop={false}
             source={require('@assets/lottie/personality-insights/rays.json')}
             speed={1.5}
-            style={[
-              styles.rayLottie,
-              { top: dimensions[10], left: dimensions[5] },
-            ]}
+            style={styles.rayLottie}
           />
           <View style={styles.infoWrap}>
             <AnimatedFastImage
@@ -206,7 +257,7 @@ Props) => {
           </View>
         </Animated.View>
         <Show
-          when={!forShareInsite}
+          when={!forShareInsiteUI}
           fallback={
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <Show when={!!user?.userMedia}>
@@ -239,7 +290,7 @@ Props) => {
         >
           <Animated.View
             style={{
-              opacity: opacityTitle,
+              opacity: opacityCuratedTitle,
               zIndex: 1,
             }}
           >
@@ -255,7 +306,7 @@ Props) => {
         </Show>
       </LinearGradient>
       <Show
-        when={!forShareInsite}
+        when={!forShareInsiteUI}
         fallback={
           <View
             style={{
@@ -275,26 +326,50 @@ Props) => {
           </View>
         }
       >
-        <View style={styles.buttonContainer}>
-          <Animated.View
-            style={{
-              transform: [{ translateY: translateButtons }],
-              opacity: opacityButtons,
-              zIndex: 0,
-            }}
-          >
-            {/* <ShareFeedbackButtons onTapShareFeedback={onTapShareFeedback} /> */}
-            <ItsMeOrNotButton
-              onTapNotMe={onTapNotMe}
-              onTapThatsMe={onTapThatsMe}
-            />
-            {/* <AddToMyProfileButtons
-            isAdded={false}
-            onTapAddToProfile={onTapAddToProfile}
-            onTapInfo={onTapInfo}
-          /> */}
-          </Animated.View>
-        </View>
+        <Animated.View
+          style={[
+            styles.buttonContainer,
+            {
+              height: animatedHeight,
+              top: -dimensions[5],
+            },
+          ]}
+        >
+          <Show when={showButtons}>
+            <View style={styles.buttonInsideWrap}>
+              <Show
+                when={showAddToMyProfile || showShareFeedback}
+                fallback={
+                  <ItsMeOrNotButton
+                    onTapNotMe={onTapNotMe}
+                    onTapThatsMe={onTapThatsMe}
+                  />
+                }
+              >
+                <Show
+                  when={showAddToMyProfile}
+                  fallback={
+                    <ShareFeedbackButtons
+                      onTapShareFeedback={onTapShareFeedback}
+                    />
+                  }
+                >
+                  {/* <RemoveFromProfileButtons 
+                   onTapRemove={onTapNotMe}
+                   />*/}
+                  <AddToMyProfileButtons
+                    isAdded={isAddedInProfile}
+                    onTapAddToProfile={onTapAddToProfile}
+                    onTapInfo={onTapInfo}
+                  />
+                </Show>
+              </Show>
+            </View>
+          </Show>
+        </Animated.View>
+      </Show>
+      <Show when={showAddToToolTip}>
+        <ThisWilllookTooltip top={cardLayout.height + cardLayout.y + 64} />
       </Show>
       <BottomSheet ref={addToProfileGuideSheetRef}>
         <AddToProfileGuideSheet onTapClose={onTapClose} />
@@ -310,3 +385,23 @@ Props) => {
 };
 
 export default PersonalityInsightsMainCard;
+
+const ThisWilllookTooltip = ({ top }: TooltipProps) => {
+  const RAnimated = Reanimated.default;
+  return (
+    <RAnimated.View
+      entering={FadeIn.duration(500)}
+      exiting={FadeOut.duration(150)}
+      style={[styles.tooltipWrapper, { top, right: 4 }]}
+    >
+      <View style={styles.tipWrapper}>
+        <Tip color={colors.common.white + convertBase100ToHex(14)} size={8} />
+      </View>
+      <View style={styles.toolTipTextWrapper}>
+        <StyledText style={styles.tooltipText} variant="b2-m">
+          Tap to see how this will look on your profile
+        </StyledText>
+      </View>
+    </RAnimated.View>
+  );
+};

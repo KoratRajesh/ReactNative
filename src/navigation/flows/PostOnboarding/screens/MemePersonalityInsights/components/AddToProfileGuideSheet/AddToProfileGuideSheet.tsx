@@ -13,7 +13,7 @@ const AddToProfileGuideSheet = ({ onTapClose }: Props) => {
       <View style={styles.wrapper}>
         <View style={styles.headerWrapper}>
           <Pressable style={styles.closeButton} onPress={onTapClose}>
-            <CrossIcon color={colors.primary.yaleBlue} size={dimensions[5.5]} />
+            <CrossIcon color={colors.primary.yaleBlue} size={dimensions[6]} />
           </Pressable>
         </View>
         <View style={styles.bottomSheetContent}>
@@ -31,6 +31,7 @@ const AddToProfileGuideSheet = ({ onTapClose }: Props) => {
             colorVariant="b1-m"
             coloredWords={['‘my profile’']}
             normalColor={colors.typography.onyx}
+            style={styles.infoWrap}
             text="These insights uploaded in ‘my profile’ are visible to your matches"
             variant="b1-m"
           />

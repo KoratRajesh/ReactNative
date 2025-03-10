@@ -26,7 +26,7 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
   chip: {
-    backgroundColor: colors.common.white + convertBase100ToHex(20),
+    backgroundColor: colors.common.white + convertBase100ToHex(8),
     borderColor: colors.divider.dividerBlueDiv,
     borderRadius: borderRadii['full'],
     padding: dimensions[2],
@@ -57,6 +57,10 @@ const styles = StyleSheet.create({
     gap: dimensions[7],
     justifyContent: 'center',
   },
+  emptyHeaderButtons: {
+    justifyContent: 'space-between',
+    paddingRight: dimensions[5],
+  },
   footerOverlay: {
     alignItems: 'center',
     bottom: 0,
@@ -66,6 +70,12 @@ const styles = StyleSheet.create({
   footerText: {
     color: colors.common.white,
     opacity: 0.8,
+  },
+  headerGradient: {
+    bottom: 0,
+    left: 0,
+    position: 'absolute',
+    right: 0,
   },
   headerInfoText: {
     color: colors.typography.tDisabled,
@@ -82,6 +92,15 @@ const styles = StyleSheet.create({
     left: 0,
     position: 'absolute',
     right: 0,
+    zIndex: 2,
+  },
+  insideShareFeedback: {
+    alignItems: 'center',
+    backgroundColor: colors.common.black,
+    borderRadius: borderRadii.sm,
+    flexDirection: 'row',
+    gap: dimensions[2],
+    padding: dimensions[3],
   },
   insideWrapper: {
     alignItems: 'center',
@@ -103,7 +122,6 @@ const styles = StyleSheet.create({
       width: dimensions[1],
     },
     shadowOpacity: 0.1,
-    zIndex: 2,
   },
   overlay: {
     backgroundColor: colors.red,
@@ -135,13 +153,24 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   selectedChip: {
-    backgroundColor: colors.background.tidalGreen,
+    backgroundColor: colors.background.white + convertBase100ToHex(20),
   },
   selectedChipText: {
-    color: colors.typography.vampireBlack,
+    color: colors.background.tidalGreen,
   },
   shareButton: {
     alignSelf: 'center',
+  },
+  shareFeedbackWrap: {
+    backgroundColor: colors.background.white + convertBase100ToHex(8),
+    borderRadius: borderRadii.sm,
+    bottom: dimensions[8],
+    gap: dimensions[3],
+    margin: dimensions[5],
+    padding: dimensions[3],
+  },
+  shareYourFeedbackText: {
+    color: colors.background.tidalGreen,
   },
   tipWrapper: { bottom: 22, position: 'absolute', right: 10 },
   title: { color: colors.common.white, textAlign: 'center' },
@@ -160,6 +189,12 @@ const styles = StyleSheet.create({
   tooltipWrapper: { position: 'absolute', right: 8, top: 156 },
   wrapper: {
     flex: 1,
+  },
+  yourThoughtSubtitleText: {
+    color: colors.typography.tDisabled,
+  },
+  yourThoughtText: {
+    color: colors.common.white,
   },
 });
 

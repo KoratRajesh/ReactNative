@@ -25,22 +25,27 @@ import Animated, {
   FadeInDown,
   FadeInUp,
   FadeOut,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
 } from 'react-native-reanimated';
 import Tip from '@components/oasis/Tooltip/Tip';
 import { convertBase100ToHex } from '@utils';
-// import Share from 'react-native-share';
-// import ViewShot, { captureRef } from 'react-native-view-shot';
+import ViewShot, { captureRef } from 'react-native-view-shot';
+import { ShareImageSheetContent } from '../../components/PersonalityInsightsShareSheet/components';
 
 const FirstPersonalityInsights = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
   const wrapperStyle: ViewStyle = { paddingTop: Math.max(top, dimensions[12]) };
   const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[8]) };
-  // const shareInsiteRef = useRef<ViewShot>(null);
+  const shareInsiteRef = useRef<ViewShot>(null);
   const whatIsItSheetRef = useRef<BottomSheetRef>(null);
+  const shareImageSheet = useRef<BottomSheetRef>(null);
   const [showTip, setShowTip] = useState(false);
 
   const [showContent, setShowContent] = useState(false);
   const [showFooterHeader, setShowFooterHeader] = useState(false);
+  const shareImageUrl = useRef('');
 
   useEffect(() => {
     const contentTimeout = setTimeout(() => setShowContent(true), 500);
@@ -62,36 +67,39 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
     whatIsItSheetRef.current?.present();
   };
 
-  // const onPressShareWithFriends = () => {
-  //   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-  //   navigation.navigate('MemePersonalityInsights', {
-  //     screen: 'PersonalityInsightsHome',
-  //   });
-  // };
+  const onTapShareWithFriends = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    // navigation.navigate('MemePersonalityInsights', {
+    //   screen: 'PersonalityInsightsHome',
+    // });
+    onPressShareInsite();
+  };
 
-  // const onPressShareInsite = () => {
-  //   captureRef(shareInsiteRef, {
-  //     format: 'png',
-  //     quality: 1,
-  //   }).then(
-  //     (uri) => {
-  //       console.log('Image saved to:', uri);
-  //       const formattedUri = `file://${uri}`;
-  //       // Share.open({
-  //       //   url: formattedUri,
-  //       // })
-  //       //   .then((res) => {
-  //       //     console.log('Share successful:', res);
-  //       //   })
-  //       //   .catch((error) => {
-  //       //     console.error('Share failed:', error);
-  //       //   });
-  //     },
-  //     (error) => {
-  //       console.error('Snapshot failed:', error);
-  //     }
-  //   );
-  // };
+  const onPressShareInsite = () => {
+    captureRef(shareInsiteRef, {
+      format: 'png',
+      quality: 1,
+    }).then(
+      (uri) => {
+        console.log('Image saved to:', uri);
+        const formattedUri = `file://${uri}`;
+        shareImageUrl.current = formattedUri;
+        shareImageSheet.current?.present();
+        // Share.open({
+        //   url: formattedUri,
+        // })
+        //   .then((res) => {
+        //     console.log('Share successful:', res);
+        //   })
+        //   .catch((error) => {
+        //     console.error('Share failed:', error);
+        //   });
+      },
+      (error) => {
+        console.error('Snapshot failed:', error);
+      }
+    );
+  };
 
   useEffect(() => {
     const timeout1 = setTimeout(() => {
@@ -106,44 +114,70 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
     };
   }, []);
 
-  // const timestamp = new Date().toISOString().replace(/[:.-]/g, '');
-  // const newFileName = `Schmooze_${timestamp}.png`;
+  const timestamp = new Date().toISOString().replace(/[:.-]/g, '');
+  const newFileName = `Schmooze_${timestamp}.png`;
+  const scale = useSharedValue(0.75);
+  useEffect(() => {
+    if (showContent) {
+      scale.value = withTiming(1, { duration: 400 });
+    }
+  }, [scale, showContent]);
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+  }));
+
+  // const searchMatchesRef = useRef<BottomSheetRef>(null);
+  // const showMatchesSearch = () => {
+  //   searchMatchesRef.current?.present();
+  // };
+  // const closeAllSheets = () => {
+  //   // onDismiss();
+  //   searchMatchesRef.current?.dismiss();
+  //   // if (onSubmit) {
+  //   //   onSubmit();
+  //   // }
+  // };
 
   return (
     <ScreenFrame>
-      {/* Background Image (Visible Immediately) */}
       <FastImage
         source={require('@images/meme-personality-insights/pi_screen_bg.webp')}
         style={styles.bgImage}
       />
       <View style={styles.wrapper}>
-        {/* Content Section (Appears with FadeIn after 0.5s) */}
         {showContent ? (
-          <Animated.View entering={FadeIn.duration(800)} style={styles.wrapper}>
+          <Animated.View
+            entering={FadeIn.duration(800)}
+            style={[styles.wrapper, animatedStyle]}
+          >
             <View style={styles.cardWrapper}>
-              <PersonalityInsightsMainCard showAnimation />
+              <PersonalityInsightsMainCard
+                showAnimation
+                onTapShareButton={onTapShareWithFriends}
+              />
             </View>
           </Animated.View>
         ) : null}
 
-        {/* <View style={styles.cardWrapper}>
-          <PersonalityInsightsMainCard />
-        </View>
+        {/* for Share Insights Card  */}
         <ViewShot
           ref={shareInsiteRef}
           options={{ format: 'png', quality: 1, fileName: newFileName }}
           style={styles.shareCardWrapper}
         >
-          <PersonalityInsightsMainCard forShareInsite hideShareButton />
-        </ViewShot> */}
-        {/* Footer Section (Appears with FadeIn after 1.5s) */}
+          <PersonalityInsightsMainCard forShareInsiteUI />
+        </ViewShot>
+
         {showFooterHeader ? (
           <Animated.View
             entering={FadeInDown.duration(800)}
             style={[styles.footer, buttonWrapperStyle]}
           >
             <View style={styles.divider} />
-            <Pressable style={styles.shareButton} onPress={() => {}}>
+            <Pressable
+              style={styles.shareButton}
+              onPress={onTapShareWithFriends}
+            >
               <ShareIcon
                 color={colors.typography.tDisabled}
                 size={dimensions[4]}
@@ -155,25 +189,7 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
             </Pressable>
           </Animated.View>
         ) : null}
-
-        {/* <View style={[styles.footer, buttonWrapperStyle]}>
-          <View style={styles.divider} />
-          <Pressable
-            style={styles.shareButton}
-            onPress={onPressShareWithFriends}
-          >
-            <ShareIcon
-              color={colors.typography.tDisabled}
-              size={dimensions[4]}
-              strokeWidth={2}
-            />
-            <StyledText style={styles.shareButtonText} variant="b1-m">
-              Share with friends
-            </StyledText>
-          </Pressable>
-        </View> */}
       </View>
-      {/* Header Buttons (Appears with FadeIn after 1.5s) */}
       {showFooterHeader ? (
         <Animated.View
           entering={FadeInUp.duration(800)}
@@ -189,28 +205,48 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
             >
               <FaqIcon size={dimensions[4]} />
             </Pressable>
-            <Show when={!showTip}>
+            <Show when={showTip}>
               <WhatIsThisTooltip />
             </Show>
           </View>
         </Animated.View>
       ) : null}
-      {/* <View style={[styles.headerWrap, wrapperStyle]}>
-        <View style={styles.headerButtons}>
-          <Pressable style={styles.closeButton} onPress={closeButtonHandler}>
-            <CrossIcon color={colors.background.white} size={dimensions[4]} />
-          </Pressable>
-          <Pressable style={styles.closeButton} onPress={quesionButtonHandler}>
-            <FaqIcon size={dimensions[4]} />
-          </Pressable>
-          <Show when={showTip}>
-            <WhatIsThisTooltip />
-          </Show>
-        </View>
-      </View> */}
       <BottomSheet ref={whatIsItSheetRef}>
         <WhatIsItBottomSheet />
       </BottomSheet>
+      <BottomSheet ref={shareImageSheet} snapPoints={['90%']}>
+        <ShareImageSheetContent
+          data={{
+            flow: 'post',
+            id: 1,
+            shareThumbnailUrl: shareImageUrl.current,
+            type: 'image',
+            shareUrl: shareImageUrl.current,
+            screen: '',
+          }}
+          onContactsOpen={() => {}}
+          onSearchOpen={() => {}}
+          onSubmit={() => {}}
+        />
+      </BottomSheet>
+      {/* <BottomSheet ref={showMatchesSearch} snapPoints={['90%']}>
+        <SearchMatchesBottomSheet
+          data={{
+            flow: 'post',
+            id: 1,
+            // shareThumbnailUrl: shareImageUrl.current,
+            type: 'image',
+            shareUrl: shareImageUrl.current,
+            screen: '',
+          }}
+          // onContactsOpen={() => {}}
+          // onSearchOpen={() => {}}
+          onBack={() => {}}
+          onSubmit={() => {}}
+          selectedChatrooms={{}}
+          setSelectedChatrooms={() => {}}
+        />
+      </BottomSheet> */}
     </ScreenFrame>
   );
 };

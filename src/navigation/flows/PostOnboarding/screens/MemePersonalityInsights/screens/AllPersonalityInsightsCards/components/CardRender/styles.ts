@@ -1,13 +1,14 @@
 import { MARGIN } from '@components/shared/SortableList/config';
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
+  addInsightWrap: { gap: dimensions[3], paddingHorizontal: dimensions[4] },
+  addInsiteText: { color: colors.typography.onyx, textAlign: 'center' },
   card: {
     aspectRatio: 1,
-    borderColor: colors.divider.dividerBlueDiv,
-    borderRadius: dimensions[3],
-    borderStyle: 'dashed',
+    backgroundColor: colors.divider.dividerBlueDiv,
+    borderRadius: borderRadii.md,
     flex: 1,
     justifyContent: 'center',
     margin: MARGIN,
@@ -15,8 +16,8 @@ const styles = StyleSheet.create({
   },
   crossButton: {
     position: 'absolute',
-    right: -3,
-    top: -4,
+    right: -dimensions[1.5],
+    top: -dimensions[1],
   },
   image: {
     borderColor: colors.divider.dividerBlueDiv,
@@ -35,10 +36,6 @@ const styles = StyleSheet.create({
   },
   loader: { aspectRatio: 1, height: dimensions[10] },
   mainTag: { bottom: 8, left: 8, position: 'absolute' },
-  nonEmptyCard: {
-    backgroundColor: colors.common.white,
-    borderWidth: 1.2,
-  },
   plusButton: {
     alignSelf: 'center',
     justifyContent: 'center',
@@ -50,6 +47,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: '100%',
   },
+  wrapper: { marginLeft: 7 },
 });
 
 export { styles };

@@ -44,11 +44,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'space-between',
+    paddingHorizontal: dimensions[5],
     position: 'relative',
   },
   innerWrapper: {
     flex: 1,
     gap: 8,
+  },
+  subtitleWrap: {
+    paddingHorizontal: dimensions[5],
   },
   titleWrapper: {
     alignItems: 'center',
@@ -58,7 +62,6 @@ const styles = StyleSheet.create({
   wrapper: {
     flex: 1,
     gap: dimensions[4],
-    paddingHorizontal: dimensions[5],
   },
 });
 

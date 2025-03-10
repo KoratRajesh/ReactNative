@@ -1,5 +1,9 @@
 import {
+  BottomSheet,
+  BottomSheetRef,
   CrossIcon,
+  EditIcon,
+  FaqIcon,
   QuestionIcon,
   ScreenFrame,
   Show,
@@ -27,7 +31,9 @@ import {
   PersonalityInsightsMainCard,
   ShareWithFriendsButton,
   UserPhotoNAppLogoRow,
+  WhatIsItBottomSheet,
 } from '../../components';
+import { LinearGradient } from 'expo-linear-gradient';
 
 const PersonalityInsightsHome = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -40,6 +46,7 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
   const [showFirstCardInfo, setShowFirstCardInfo] = useState(true);
   const [showEmptyState, setShowEmptyState] = useState(false);
   const lottieRef = useRef<AnimatedLottieView>(null);
+  const whatIsItSheetRef = useRef<BottomSheetRef>(null);
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -84,7 +91,7 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
       onPress={() => onTabPress(index)}
     >
       <StyledText
-        variant={selectedTab ? 'b2' : 'b2-m'}
+        variant={selectedTab ? 'b2-m' : 'b2'}
         style={[
           styles.chipText,
           selectedTab === index && styles.selectedChipText,
@@ -102,6 +109,11 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
   const onTapShareWithFriends = () => {
     // navigation.goBack();
     setShowEmptyState(true);
+  };
+
+  const quesionButtonHandler = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    whatIsItSheetRef.current?.present();
   };
 
   const renderNestedPagerView = () => (
@@ -159,27 +171,46 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
         <Show
           when={!showEmptyState}
           fallback={
-            <View style={styles.emptyDataWrapper}>
-              <FastImage
-                resizeMode="contain"
-                source={require('@images/meme-personality-insights/pi_title.webp')}
-                style={styles.titleImage}
-              />
-              <View style={styles.piLottieWrap}>
-                <AnimatedLottieView
-                  ref={lottieRef}
-                  autoPlay
-                  cacheComposition={false}
-                  loop={false}
-                  source={require('@assets/lottie/personality-insights/pi_with_bg.json')}
-                  speed={1.5}
-                  style={styles.piLottie}
+            <>
+              <View style={styles.emptyDataWrapper}>
+                <FastImage
+                  resizeMode="contain"
+                  source={require('@images/meme-personality-insights/pi_title.webp')}
+                  style={styles.titleImage}
                 />
+                <View style={styles.piLottieWrap}>
+                  <AnimatedLottieView
+                    ref={lottieRef}
+                    autoPlay
+                    cacheComposition={false}
+                    loop={false}
+                    source={require('@assets/lottie/personality-insights/pi_with_bg.json')}
+                    speed={1.5}
+                    style={styles.piLottie}
+                  />
+                </View>
+                <StyledText style={styles.title} variant="b1">
+                  To get better personality insights, swipe memes consciously
+                </StyledText>
               </View>
-              <StyledText style={styles.title} variant="b1">
-                To get better personality insights, swipe memes consciously
-              </StyledText>
-            </View>
+              <View style={styles.shareFeedbackWrap}>
+                <StyledText style={styles.yourThoughtText} variant="h4">
+                  Your thoughts matter
+                </StyledText>
+                <StyledText style={styles.yourThoughtSubtitleText} variant="b2">
+                  Are the insights relatable? Let us know what you think
+                </StyledText>
+                <View style={styles.insideShareFeedback}>
+                  <EditIcon color={colors.background.tidalGreen} size={12} />
+                  <StyledText
+                    style={styles.shareYourFeedbackText}
+                    variant="b2-m"
+                  >
+                    Share your feedback
+                  </StyledText>
+                </View>
+              </View>
+            </>
           }
         >
           <PagerView
@@ -195,12 +226,32 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
             ))}
           </PagerView>
         </Show>
-        <View style={styles.headerWrap}>
-          <View style={[styles.menuWrapper, wrapperStyle]}>
+        {/* <View style={styles.headerWrap}> */}
+        <LinearGradient
+          colors={['#050D17', '#061522', '#071A15']}
+          style={styles.headerWrap}
+        >
+          <View
+            style={[
+              showEmptyState ? styles.emptyHeaderButtons : {},
+              styles.menuWrapper,
+              wrapperStyle,
+            ]}
+          >
             <Pressable style={styles.closeButton} onPress={closeButtonHandler}>
               <CrossIcon color={colors.background.white} size={dimensions[5]} />
             </Pressable>
-            <Show when={!showEmptyState}>
+            <Show
+              when={!showEmptyState}
+              fallback={
+                <Pressable
+                  style={styles.closeButton}
+                  onPress={quesionButtonHandler}
+                >
+                  <FaqIcon size={dimensions[4]} />
+                </Pressable>
+              }
+            >
               <Animated.FlatList
                 ref={tabListRef}
                 horizontal
@@ -212,8 +263,12 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
               />
             </Show>
           </View>
-        </View>
+        </LinearGradient>
+        {/* </View> */}
       </View>
+      <BottomSheet ref={whatIsItSheetRef}>
+        <WhatIsItBottomSheet />
+      </BottomSheet>
     </ScreenFrame>
   );
 };

@@ -12,3 +12,4 @@ export { default as WhatIsItBottomSheet } from './WhatIsItBottomSheet';
 export { default as YourThoughtsMatterView } from './YourThoughtsMatterView';
 export { default as ShareFeedbackButtons } from './ShareFeedbackButtons';
 export { default as InsiteLimitSheet } from './InsiteLimitSheet';
+export { default as RemoveFromProfileButtons } from './RemoveFromProfileButtons';

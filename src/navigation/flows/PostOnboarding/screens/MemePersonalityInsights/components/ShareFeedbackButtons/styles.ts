@@ -6,16 +6,9 @@ const styles = StyleSheet.create({
     color: colors.primary.blueShadesBlue_6,
   },
   buttonWrapper: {
-    alignItems: 'center',
     flexDirection: 'row',
     flex: 1,
     gap: dimensions[2],
-    justifyContent: 'center',
-  },
-  wrapper: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    width: '100%',
   },
 });
 

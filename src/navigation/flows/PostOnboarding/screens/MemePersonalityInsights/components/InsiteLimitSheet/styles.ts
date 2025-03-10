@@ -2,29 +2,25 @@ import { StyleSheet } from 'react-native';
 import { borderRadii, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
-  bodyWrapper: {
-    borderRadius: borderRadii.md,
-    overflow: 'hidden',
-  },
-  bottomSheet: {
-    gap: dimensions[6],
-  },
   headerWrapper: {
     alignItems: 'flex-end',
   },
   infoImageWrap: {
-    height: 180,
-    width: 160,
+    aspectRatio: 183 / 223,
+    width: dimensions[45],
   },
   lottie: {
     aspectRatio: 302 / 372,
     justifyContent: 'center',
   },
-  tipWrapper: {},
+  tipWrapper: {
+    right: -dimensions[10],
+  },
   toolTipTextWrapper: {
     backgroundColor: colors.common.black,
     borderRadius: borderRadii.md,
-    padding: dimensions[2],
+    paddingHorizontal: dimensions[3],
+    paddingVertical: dimensions[2],
   },
   tooltipText: {
     color: colors.typography.typoWhite,
@@ -32,7 +28,10 @@ const styles = StyleSheet.create({
     paddingVertical: dimensions[2],
     textAlign: 'center',
   },
-  wrapper: { padding: dimensions[5] },
+  wrapper: {
+    alignItems: 'center',
+    paddingHorizontal: dimensions[5],
+  },
 });
 
 export default styles;

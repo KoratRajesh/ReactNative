@@ -59,10 +59,12 @@ const styles = StyleSheet.create({
   },
   shareCardWrapper: {
     borderRadius: borderRadii.lg,
+    left: -9999,
     marginHorizontal: dimensions[5],
-    opacity: 0,
+    opacity: 1,
     overflow: 'hidden',
     position: 'absolute',
+    top: -9999,
   },
   tipWrapper: {
     bottom: dimensions[8.5],

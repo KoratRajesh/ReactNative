@@ -1,6 +1,7 @@
 import { Positions } from '@components/shared/SortableList/config';
 
 export type Props = {
+  selectedPhotos: Map<string, TransformedData>;
   onTapRemoveInsite: () => void;
   onTaoAddInsights: () => void;
   onShuffleImages: (newPositions: Positions, oldPositions: Positions) => void;
@@ -26,7 +27,10 @@ export type PlusButtonProps = {
 };
 
 export type RenderCardProps = {
+  photoData: TransformedData;
   onTapRemove: () => void;
   onTapAdd: () => void;
-  id?: boolean;
+  id?: string;
+  index: number;
+  isMainTagVisible: boolean;
 };

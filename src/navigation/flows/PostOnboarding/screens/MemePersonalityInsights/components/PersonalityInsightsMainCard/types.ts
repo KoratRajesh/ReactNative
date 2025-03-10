@@ -1,5 +1,9 @@
 export interface Props {
-  hideShareButton?: boolean;
+  onTapShareButton?: () => void;
   showAnimation?: boolean;
-  forShareInsite?: boolean;
+  forShareInsiteUI?: boolean;
+}
+
+export interface TooltipProps {
+  top: number;
 }

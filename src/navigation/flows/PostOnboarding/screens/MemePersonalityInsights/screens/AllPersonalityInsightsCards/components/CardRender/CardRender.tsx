@@ -1,54 +1,75 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { View, StyleSheet } from 'react-native';
+import { Pressable, View, StyleSheet } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import * as Haptics from 'expo-haptics';
 import { useSharedValue } from 'react-native-reanimated';
-import { borderWidths } from '@foundation';
-import { SortableList } from '@components';
+import { colors, dimensions } from '@foundation';
+import {
+  CrossIcon,
+  IconButton,
+  PlusIcon,
+  Show,
+  SortableList,
+  StyledText,
+} from '@components';
 import { styles } from './styles';
-
-import type { Props, RenderCardProps, TransformedData } from './types';
+import type {
+  CrossButtonProps,
+  PlusButtonProps,
+  Props,
+  RenderCardProps,
+} from './types';
 import { Positions } from '@components/shared/SortableList/config';
 import { areObjectsEqual } from '@utils';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const CardRender = ({
-  onShuffleImages,
+  selectedPhotos,
   onTaoAddInsights,
   onTapRemoveInsite,
+  onShuffleImages,
 }: Props) => {
-  const dataToRender: () => [string, TransformedData][] = useCallback(() => {
-    return Array.from({ length: 10 }, (_, index) => [
-      `placeholder-${index + 1}`,
-      {
-        cloudinary: '',
-        local: '',
-        status: 'initial',
-        uuid: `placeholder-${index + 1}`,
-        id: index + 1,
-        externalId: '',
-        externalSource: '',
-        publicId: '',
-      },
-    ]);
-  }, []);
+  const { bottom } = useSafeAreaInsets();
+  const wrapperStyle = {
+    paddingBottom: Math.max(dimensions[12], bottom),
+  };
 
-  const finalSetOfImages = useCallback(
-    () => dataToRender().map((photo) => photo[1]),
-    [dataToRender]
-  );
+  const dataToRender = useCallback(() => {
+    const selectedPhotosArray = Array.from(selectedPhotos);
+    while (selectedPhotosArray.length < 10) {
+      selectedPhotosArray.push([
+        'hello-${selectedPhotosArray.length}',
+        {
+          local: '',
+          status: 'initial',
+          cloudinary: 'hello-${selectedPhotosArray.length}',
+          uuid:
+            selectedPhotosArray.length > 8
+              ? `placeholder-${selectedPhotosArray.length}`
+              : `hello-${selectedPhotosArray.length}`,
+        },
+      ]);
+    }
+    return selectedPhotosArray;
+  }, [selectedPhotos]);
 
+  const finalSetOfImages = dataToRender().map((photo) => photo[1]);
   const positions = useSharedValue<Positions>(
-    Object.fromEntries(
-      finalSetOfImages().map((child, index) => [child.uuid, index])
+    Object.assign(
+      {},
+      ...finalSetOfImages.map((child, index) => ({ [child.uuid]: index }))
     )
   );
-
   const initialPositionRef = useRef<Positions>(positions.value);
 
   const shuffleImages = useCallback(
     (newPositions: Positions) => {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      if (!areObjectsEqual(newPositions, initialPositionRef.current)) {
+      const positionsRemainedSame = areObjectsEqual(
+        newPositions,
+        initialPositionRef.current
+      );
+      if (!positionsRemainedSame) {
         onShuffleImages(newPositions, initialPositionRef.current);
         initialPositionRef.current = newPositions;
       }
@@ -56,51 +77,92 @@ const CardRender = ({
     [onShuffleImages]
   );
 
+  const renderCards = dataToRender().map((photo, index) => {
+    const photoData = photo[1];
+    return (
+      <RenderCard
+        key={photoData.uuid}
+        id={photoData.uuid}
+        index={index}
+        isMainTagVisible={index === 0}
+        photoData={photoData}
+        onTapAdd={onTaoAddInsights}
+        onTapRemove={onTapRemoveInsite}
+      />
+    );
+  });
+
   useEffect(() => {
-    positions.value = Object.fromEntries(
-      finalSetOfImages().map((child, index) => [child.uuid, index])
+    positions.value = Object.assign(
+      {},
+      ...finalSetOfImages.map((child, index) => ({ [child.uuid]: index }))
     );
   }, [finalSetOfImages, positions]);
 
   return (
-    <View style={{ marginLeft: 7 }}>
+    <View style={[styles.wrapper, wrapperStyle]}>
       <SortableList
-        isEditingEnabled={false}
+        isEditingEnabled
         positions={positions}
         onDragEnd={shuffleImages}
         onActivated={() =>
           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
         }
       >
-        {dataToRender().map(([id, photoData]) => (
-          <RenderCard
-            key={id}
-            data={photoData}
-            onTapAdd={onTaoAddInsights}
-            onTapRemove={onTapRemoveInsite}
-          />
-        ))}
+        {renderCards}
       </SortableList>
     </View>
   );
 };
 
-const RenderCard = ({ data }: RenderCardProps & { data: TransformedData }) => {
+const RenderCard = ({ photoData, onTapRemove, onTapAdd }: RenderCardProps) => {
   return (
-    <View
-      style={[
-        styles.card,
-        styles.nonEmptyCard,
-        {
-          borderWidth:
-            data.status === 'initial' ? borderWidths.normal : borderWidths.zero,
-        },
-      ]}
-    >
-      <FastImage
-        resizeMode="cover"
-        source={require('@images/meme-personality-insights/temp.png')}
-        style={[styles.image, StyleSheet.absoluteFillObject]}
+    <Pressable style={styles.card} onPress={onTapAdd}>
+      <Show
+        when={photoData.uuid?.includes('hello')}
+        fallback={
+          <View style={styles.addInsightWrap}>
+            <PlusButton onTaoAddInsights={onTapAdd} />
+            <StyledText style={styles.addInsiteText}>
+              Add more insights
+            </StyledText>
+          </View>
+        }
+      >
+        <>
+          <FastImage
+            resizeMode="cover"
+            source={require('@images/meme-personality-insights/temp.png')}
+            style={[styles.image, { ...StyleSheet.absoluteFillObject }]}
+          />
+          <RemoveButton onPress={onTapRemove} />
+        </>
+      </Show>
+    </Pressable>
+  );
+};
+
+const RemoveButton = ({ onPress }: CrossButtonProps) => {
+  return (
+    <View style={styles.crossButton}>
+      <IconButton
+        colorScheme="darkblue"
+        size="md"
+        icon={
+          <CrossIcon color={colors.background.white} size={dimensions[4]} />
+        }
+        onPress={onPress}
+      />
+    </View>
+  );
+};
+
+const PlusButton = ({ onTaoAddInsights }: PlusButtonProps) => {
+  return (
+    <View style={styles.plusButton}>
+      <IconButton
+        icon={<PlusIcon size={dimensions[4]} />}
+        onPress={onTaoAddInsights}
       />
     </View>
   );

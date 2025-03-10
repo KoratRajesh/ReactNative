@@ -24,9 +24,10 @@ const AllPersonalityInsightsCards = ({ navigation }: Props) => {
     paddingTop: Math.max(top, dimensions[12]),
   };
   const insiteLimitSheetRef = useRef<BottomSheetRef>(null);
+
   const navigateToPreviousScreen = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    insiteLimitSheetRef.current?.present();
+    // insiteLimitSheetRef.current?.present();
     navigation.goBack();
   };
 
@@ -43,8 +44,11 @@ const AllPersonalityInsightsCards = ({ navigation }: Props) => {
           </View>
         </View>
         <View style={styles.innerWrapper}>
-          <StyledText>Hold and drag to reorder your insights</StyledText>
+          <StyledText style={styles.subtitleWrap}>
+            Hold and drag to reorder your insights
+          </StyledText>
           <CardRender
+            selectedPhotos={new Map()}
             onShuffleImages={() => {
               console.log('onShuffleImages');
             }}

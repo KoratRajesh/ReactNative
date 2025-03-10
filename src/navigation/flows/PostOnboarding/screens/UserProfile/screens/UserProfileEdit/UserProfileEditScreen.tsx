@@ -425,7 +425,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
               }}
               navigateToInsightsMainScreen={() => {
                 navigation.navigate('MemePersonalityInsights', {
-                  screen: 'AllPersonalityInsightsCards',
+                  screen: 'PersonalityInsightsHome',
                 });
               }}
               navigateToWatchlistPreferences={() => {
