@@ -1,8 +1,6 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BellIcon,
-  BottomSheet,
-  BottomSheetRef,
   OutlinedText,
   PreferenceIcon,
   Show,
@@ -15,12 +13,10 @@ import {
   useNotificationCenterQuery,
   useUserDetailsQuery,
 } from '@hooks';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
-import { CreateHandleBottomSheet } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
 import { DBNotificationItem } from '@types';
 import { HeaderProfileButton } from '../../../../components';
-import { MemeOfficerCard } from '@navigation/flows/PostOnboarding/components';
 import { NavigationProp } from '../../types';
 import { View } from 'react-native';
 import firestore from '@react-native-firebase/firestore';
@@ -31,12 +27,6 @@ import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { PreferenceTypes } from '@navigation/flows/PostOnboarding/screens/Preferences/types';
 
 const Header = () => {
-  const ugcSheetRef = useRef<BottomSheetRef>(null);
-  const createHandleRef = useRef<BottomSheetRef>(null);
-  const navigateToCreateHandle = () => {
-    createHandleRef.current?.present();
-  };
-
   const { data: initData } = useFetchInitData();
 
   useNotificationCenterQuery();
@@ -62,39 +52,11 @@ const Header = () => {
         params: { initialCard: 'SUBSCRIPTION' },
       });
     }
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.FeedScreen,
-    //   eventName: 'Profile Button',
-    //   properties: {
-    //     screen: 'Feed screen',
-    //   },
-    // });
-  };
-  const navigateToMemeProfile = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.FeedScreen,
-      eventName: 'My Memes',
-    });
-    navigation.navigate('UGC', {
-      screen: 'MemeProfile',
-      params: { canGoBack: true },
-    });
   };
 
   const navigateToMemePreferencesScreen = () => {
     navigation.navigate('Preferences', {
       preference: PreferenceTypes.MEME_PREFERENCE,
-    });
-  };
-
-  const navigateToAddMemes = (images) => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.UGCPopUp,
-      eventName: 'Upload a meme',
-    });
-    navigation.navigate('UGC', {
-      screen: 'MemeTagging',
-      params: { images },
     });
   };
 
@@ -224,26 +186,6 @@ const Header = () => {
           onPress={navigateToMemePreferencesScreen}
         />
       </View>
-      <BottomSheet ref={createHandleRef} snapPoints={['100%']}>
-        <CreateHandleBottomSheet
-          closeBottomSheet={() => createHandleRef.current?.dismiss()}
-          onSuccess={() => {
-            createHandleRef.current?.dismiss();
-            setTimeout(() => {
-              navigateToMemeProfile();
-            }, 10);
-          }}
-        />
-      </BottomSheet>
-      <BottomSheet ref={ugcSheetRef}>
-        <View style={{ paddingHorizontal: 20 }}>
-          <MemeOfficerCard
-            navigateToAddMemes={navigateToAddMemes}
-            navigateToCreateHandle={navigateToCreateHandle}
-            navigateToMemeProfile={navigateToMemeProfile}
-          />
-        </View>
-      </BottomSheet>
     </View>
   );
 };

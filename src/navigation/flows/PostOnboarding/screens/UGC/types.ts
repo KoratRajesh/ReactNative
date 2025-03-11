@@ -1,4 +1,5 @@
 import { type LocalImageData } from '@hooks';
+import { NewUgcMeme } from '@types';
 
 export const UGCScreenRoutes = ['TnC', 'AddTag', 'MemeProfile'] as const;
 export type UGCScreenRoute = typeof UGCScreenRoutes[number];
@@ -15,11 +16,13 @@ export type UGCScreenStackParamList = {
     canGoBack: boolean;
     initialTab?: number;
     firstUpload?: boolean;
+    openAddMeme?: boolean;
   };
   CategoryTags: { imageUri: string; mime: string };
   SpecificSeeds: { imageUri: string; mime: string };
   MemeTagging: {
     images: LocalImageData[];
+    meme?: NewUgcMeme;
     initialTabCallback?: (tabIndex: number) => void;
   };
   Moderation: undefined;

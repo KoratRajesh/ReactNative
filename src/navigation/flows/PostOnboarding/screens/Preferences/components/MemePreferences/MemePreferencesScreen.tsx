@@ -36,6 +36,7 @@ const MemeVibeScreen = ({
   vibeSeed,
   removedSeed,
   vibeSeedsSectionRef,
+  openPrefModal,
 }: Props) => {
   const [isPreferenceChanged, setIsPreferenceChanged] = useState(false);
   const navigation = useNavigation();
@@ -62,7 +63,10 @@ const MemeVibeScreen = ({
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      if (userAppConfig && !(userAppConfig?.memeVibeModalShown ?? false)) {
+      if (
+        userAppConfig &&
+        (!(userAppConfig?.memeVibeModalShown ?? false) || openPrefModal)
+      ) {
         AnalyticsManager.logEvent({
           eventType: EventEnum.MemePreferences,
           eventName: 'BS to edit meme vibe for old users',
@@ -71,7 +75,7 @@ const MemeVibeScreen = ({
       }
     }, 300);
     return () => clearTimeout(timer);
-  }, [userAppConfig]);
+  }, [openPrefModal, userAppConfig]);
 
   const updateModalShown = useCallback(() => {
     setMemePreferenceModal(false);
@@ -273,6 +277,7 @@ const MemeVibeScreen = ({
         visible={memePreferenceModal}
       >
         <MemePreferenceIntervention
+          forUpdate={openPrefModal}
           onClickSetPreference={() => {
             AnalyticsManager.logEvent({
               eventType: EventEnum.MemePreferences,

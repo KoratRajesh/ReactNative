@@ -8,30 +8,58 @@ import type { Props } from './types';
 
 export const textMapping = {
   profile: {
-    title:
-      'It will be permanently removed. It cannot be restored to your profile later.',
-    secondaryButton: 'Cancel',
+    title: 'Delete this meme?',
+    subTitle:
+      'It will be permanently removed from your profile and cannot be restored.',
+    secondaryButton: 'Delete',
   },
   memeverse: {
-    title:
-      'It will be permanently removed. It cannot be restored to memeverse later.',
-    secondaryButton: 'Cancel',
+    title: 'Delete this meme?',
+    subTitle:
+      'It will be permanently removed from memeverse. It cannot be published again.',
+    secondaryButton: 'Delete',
+  },
+  profile_only_del: {
+    title: 'Remove from profile?',
+    subTitle:
+      'It will be removed from your profile, you can change this later in privacy settings.',
+    secondaryButton: 'Remove',
+  },
+  memeverse_only_del: {
+    title: 'Remove from memeverse?',
+    subTitle:
+      'It will be removed from memeverse, you can change this later in privacy settings.',
+    secondaryButton: 'Remove',
   },
   profile_memeverse: {
-    title:
-      'It will be permanently removed from both memeverse & profile. It cannot be restored.',
-    secondaryButton: 'Cancel',
+    title: 'Delete this meme?',
+    subTitle:
+      'It will be permanently removed from your memes and cannot be published again.',
+    secondaryButton: 'Delete',
   },
   deselect_both: {
-    title:
+    title: 'Then delete this meme',
+    subTitle:
       'You cannot deselect both options. Please delete the meme if required.',
-    secondaryButton: 'Undo',
+    secondaryButton: 'Delete',
   },
 };
 
-const getDeleteText = (type: string) => {
+const getTitleText = (type: string) => {
   return textMapping[type in textMapping ? type : 'memeverse']['title'] ?? '';
 };
+const getSubTitleText = (type: string) => {
+  return (
+    textMapping[type in textMapping ? type : 'memeverse']['subTitle'] ?? ''
+  );
+};
+const getSecondaryButtonTitle = (type: string) => {
+  return (
+    textMapping[type in textMapping ? type : 'memeverse']['secondaryButton'] ??
+    ''
+  );
+};
+
 const DeleteMemeModal = ({
   ids,
   isVisible,
@@ -76,26 +104,28 @@ const DeleteMemeModal = ({
         </Pressable>
         <View style={styles.carouselWrapper}>
           <View style={styles.alertWrapper}>
-            <StyledText>Delete this meme?</StyledText>
+            <StyledText variant="h3">
+              {getTitleText(textKeyToMap ?? 'memeverse')}
+            </StyledText>
             <View style={styles.dustbinView}>
               <FastImage
                 source={require('@images/common/dustbin.webp')}
                 style={styles.dustbin}
               />
-              <StyledText style={styles.deleteText}>
-                {getDeleteText(textKeyToMap ?? 'memeverse')}
+              <StyledText style={styles.deleteText} variant="b1">
+                {getSubTitleText(textKeyToMap ?? 'memeverse')}
               </StyledText>
             </View>
             <View style={styles.buttons}>
               <TextButton
                 colorScheme="blue"
-                label={textMapping[textKeyToMap ?? 'memeverse'].secondaryButton}
+                label="Cancel"
                 onPress={onPressCancel}
               />
               <TextButton
                 colorScheme="red"
                 isDisabled={isLoading}
-                label="Delete"
+                label={getSecondaryButtonTitle(textKeyToMap ?? 'memeverse')}
                 onPress={onPressDelete}
               />
             </View>

@@ -3,7 +3,11 @@ import { Modal, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { dimensions } from '@foundation';
-import { useDeleteMemeMutation, useFetchMemesQuery } from '@hooks';
+import {
+  useDeleteMemeMutation,
+  useFetchMemesQuery,
+  useFetchUgcProfile,
+} from '@hooks';
 import { AnalyticsManager } from '@managers';
 
 import { Props } from './types';
@@ -32,6 +36,27 @@ const UgcMemePreview = ({ navigation, route }: Props) => {
   });
 
   const closeDeleteModal = () => setIsDeleteModalVisible(false);
+  const { refetch } = useFetchUgcProfile({});
+  const { refetch: refetchMemeverseMemes } = useFetchMemesQuery({
+    publishSection: 2,
+  });
+  const { refetch: refetchProfileMemes } = useFetchMemesQuery({
+    publishSection: 1,
+  });
+  const navigateToTagingScreen = () => {
+    navigation.navigate('MemeTagging', {
+      images: [],
+      meme: ugcMemes[currentIndex],
+      initialTabCallback: (index) => {
+        console.log(index);
+        refetchProfileMemes();
+        refetchMemeverseMemes();
+        refetch();
+        navigateToPreviousScreen();
+      },
+    });
+  };
+
   const openDeleteModal = (textKey: string) => {
     setDeleteTextKey(textKey);
     queryClient.setQueryData(
@@ -108,6 +133,7 @@ const UgcMemePreview = ({ navigation, route }: Props) => {
             showMenu
             meme={ugcMemes[currentIndex]}
             navigateToPreviousScreen={navigateToPreviousScreen}
+            navigateToTagingScreen={navigateToTagingScreen}
             text={`${currentIndex + 1} of ${totalCount} Memes`}
             onDeletePress={openDeleteModal}
           />

@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { styles } from './styles';
-import { BaseButton, StyledText, UploadIcon } from '@components';
+import { BaseButton, RefreshIcon, StyledText } from '@components';
 import FastImage from 'react-native-fast-image';
 import type { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -15,17 +15,23 @@ const MemeFailBottomSheet = ({ onPressRetry }: Props) => {
   };
   return (
     <View style={styles.wrapper}>
-      <StyledText variant="h2">Upload Failed</StyledText>
       <FastImage
-        source={require('@images/UGCFlow/errorDodge.webp')}
-        style={{ height: 110, width: 160 }}
+        resizeMode="cover"
+        source={require('@images/UGCFlow/failed_icon.webp')}
+        style={styles.iconWrap}
       />
-      <StyledText style={{ textAlign: 'center', marginBottom: 12 }}>
-        Your uploaded image has been failed. Please try again later.
-      </StyledText>
-      <View style={{ width: '100%' }}>
+      <View style={styles.infoWrap}>
+        <StyledText style={styles.title} variant="h3">
+          Upload failed
+        </StyledText>
+        <StyledText style={styles.subTitle} variant="b1-m">
+          Not able to publish the meme at this time. Check the internet and try
+          again.
+        </StyledText>
+      </View>
+      <View style={styles.buttonWrap}>
         <BaseButton
-          icon={<UploadIcon />}
+          icon={<RefreshIcon />}
           label="Retry"
           size="lg"
           onPress={onPress}

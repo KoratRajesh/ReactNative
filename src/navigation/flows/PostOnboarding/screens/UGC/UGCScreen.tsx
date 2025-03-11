@@ -5,7 +5,6 @@ import {
   MemeProfileScreen,
   MemeTaggingScreen,
   ModerationScreen,
-  SpecificSeedsScreen,
   TnCScreen,
   UgcActionsScreen,
   UgcFTUEScreen,
@@ -54,10 +53,6 @@ const UGCScreen = () => {
         name="CategoryTags"
       />
 
-      <UGCScreenStack.Screen
-        component={SpecificSeedsScreen}
-        name="SpecificSeeds"
-      />
       <UGCScreenStack.Screen
         component={MemeProfileScreen}
         name="MemeProfile"

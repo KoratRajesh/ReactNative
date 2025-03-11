@@ -166,7 +166,12 @@ const transformInitData = (rawData: Init_Raw) => {
       },
       maxDelete: rawData.all_ugc_related_configs.max_delete,
       maxPin: rawData.all_ugc_related_configs.max_pin,
-      faqList: rawData.all_ugc_related_configs.faq_list ?? [],
+      faqList:
+        rawData.all_ugc_related_configs.faq_list.map((faq) => ({
+          body: faq.body,
+          title: faq.title,
+          visibleFor: faq.visible_for,
+        })) ?? [],
     },
 
     photoUploadPlaceholder: {

@@ -34,9 +34,10 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   titleWraper: { gap: 8 },
+  withIcon: { gap: dimensions[6] },
+  withoutIcon: { gap: dimensions[5], paddingVertical: dimensions[2] },
   wrapper: {
     alignItems: 'center',
-    gap: dimensions[6],
   },
 });
 

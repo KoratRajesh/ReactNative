@@ -1,8 +1,13 @@
-import { colors, dimensions } from '@foundation';
+import { colors, dimensions, newColors } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  bottomSheetPrivacyLogo: { alignSelf: 'center', aspectRatio: 1, height: 92 },
+  bottomInfoWrap: { gap: dimensions[3] },
+  bottomSheetPrivacyLogo: {
+    alignSelf: 'center',
+    aspectRatio: 1,
+    height: dimensions[17.5],
+  },
   bottomSheetTextWrapper: {
     gap: dimensions[3],
   },
@@ -18,9 +23,22 @@ const styles = StyleSheet.create({
     padding: 12,
   },
   bottomSheetWrapper: {
-    gap: dimensions[7],
+    gap: dimensions[6],
     paddingHorizontal: dimensions[4],
     paddingTop: dimensions[2],
+  },
+  headerSubtitle: {
+    color: newColors.typography.typographyOnyxBlue,
+    textAlign: 'center',
+  },
+  headerTitle: { color: colors.typography.vampireBlack, textAlign: 'center' },
+  howWorksText: { color: colors.primary.yaleBlue },
+  howWorksWrap: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[1],
+    justifyContent: 'center',
+    padding: dimensions[1],
   },
   switchWrapper: {
     backgroundColor: colors.common.white,

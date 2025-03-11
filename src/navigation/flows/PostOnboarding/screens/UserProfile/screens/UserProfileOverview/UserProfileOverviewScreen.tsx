@@ -332,12 +332,9 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     const ugcCard = (
       <Show when={!!user}>
         <Show when={!!initData?.isUgcEnabled}>
-          <View
-            style={{
-              paddingHorizontal: dimensions[5],
-            }}
-          >
+          <View style={styles.memeSectionView}>
             <MemeOfficerCard
+              flow="user_profile"
               navigateToCreateHandle={navigateToCreateHandle}
               navigateToMemeProfile={navigateToUgc}
               navigateToAddMemes={(images) => {
@@ -362,13 +359,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       </View>
     );
 
-    const spacingView = (
-      <View
-        style={{
-          height: 20,
-        }}
-      />
-    );
+    const spacingView = <View style={styles.spacingView} />;
 
     if (!initData?.userAppConfig.clickedInstagramFollow) {
       list.push(spacingView);
@@ -498,11 +489,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             </Pressable>
           </Show>
         </View>
-        <BottomSheet
-          ref={handleSheetRef}
-          enablePanDownToClose={false}
-          snapPoints={['100%']}
-        >
+        <BottomSheet ref={handleSheetRef} snapPoints={['36%']}>
           <CreateHandleBottomSheet
             closeBottomSheet={() => handleSheetRef.current?.dismiss()}
             onSuccess={onSuccess}

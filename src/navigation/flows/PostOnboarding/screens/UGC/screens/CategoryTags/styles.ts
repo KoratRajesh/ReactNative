@@ -4,7 +4,7 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   innerWrapper: {
     flex: 1,
-    gap: dimensions[7],
+    gap: dimensions[5],
     marginTop: dimensions[2],
   },
   wrapper: {

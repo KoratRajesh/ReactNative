@@ -1,7 +1,16 @@
-import { colors, dimensions } from '@foundation';
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
+  buttonWrapper: {
+    alignItems: 'center',
+    borderColor: colors.primary.yaleBlue,
+    borderRadius: borderRadii.full,
+    borderWidth: borderWidths.normal,
+    height: dimensions[8],
+    justifyContent: 'center',
+    width: dimensions[8],
+  },
   header: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -10,7 +19,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[5],
   },
   headerText: {
-    color: colors.common.white,
+    color: colors.typography.tDisabled,
   },
 });
 

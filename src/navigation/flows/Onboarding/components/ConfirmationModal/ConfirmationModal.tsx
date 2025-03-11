@@ -1,6 +1,6 @@
 import { View, Pressable } from 'react-native';
 import styles from './styles';
-import { HighlightedText, StyledText } from '@components';
+import { HighlightedText, Show, StyledText } from '@components';
 import { Props } from './types';
 import { colors } from '@foundation';
 
@@ -15,8 +15,10 @@ const ConfirmationModal = ({
   cancelText = 'No',
 }: Props) => {
   return (
-    <View style={styles.wrapper}>
-      <View style={styles.iconWraper}>{icon}</View>
+    <View style={[styles.wrapper, icon ? styles.withIcon : styles.withoutIcon]}>
+      <Show when={!!icon}>
+        <View style={styles.iconWraper}>{icon}</View>
+      </Show>
       <View style={styles.titleWraper}>
         <HighlightedText
           color={colors.primary.blueShadesBlue_4}

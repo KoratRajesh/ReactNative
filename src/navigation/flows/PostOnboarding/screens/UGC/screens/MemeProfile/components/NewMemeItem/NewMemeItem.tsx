@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Platform, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Props } from './types';
 
@@ -46,7 +46,7 @@ const NewMemeItem = ({
           setModalProperties({
             coordinates: {
               x: pageX,
-              y: Platform.OS === 'ios' ? pageY : pageY - 35,
+              y: pageY,
               height,
               width,
             },
@@ -82,7 +82,7 @@ const NewMemeItem = ({
   }, [index, item, onLongPress, openSingleMemeModal]);
 
   useEffect(() => {
-    if (!config?.ugcFtueShown && firstTimeRef.current) {
+    if (config && !config?.ugcFtueShown && firstTimeRef.current) {
       const timeout = setTimeout(() => {
         openSingleMemeModal(false);
         firstTimeRef.current = false;
@@ -91,11 +91,12 @@ const NewMemeItem = ({
         clearTimeout(timeout);
       };
     }
-  }, [config?.ugcFtueShown, openSingleMemeModal]);
+  }, [config, openSingleMemeModal]);
   return (
     <Pressable
       ref={memeViewRef}
       collapsable={false}
+      delayLongPress={200}
       disabled={disablePress}
       onLayout={() => setIsViewLoaded(true)}
       onLongPress={onLongPressMeme}

@@ -10,26 +10,30 @@ const Footer = ({ isLoading, onPressUpload }: Props) => {
   const { data: allTags } = useFetchAllUgcTags();
 
   const miscMin = useMemo(() => {
-    return allTags?.miscTags.selectMin ?? 0;
+    return allTags?.filterSeeds.selectMin ?? 0;
   }, [allTags]);
   const categoryMin = useMemo(() => {
-    return allTags?.categories.selectMin ?? 0;
+    return allTags?.memeVibeSeeds.selectMin ?? 0;
   }, [allTags]);
   const langMin = useMemo(() => {
-    return allTags?.languages.selectMin ?? 0;
+    return allTags?.languageSeeds.selectMin ?? 0;
   }, [allTags]);
 
   const isDataPublishable = () => {
     if (!memeTaaggingData) return false;
     const validityArray = [...memeTaaggingData.ugcMemes.values()].map(
       (meme) => {
-        const selectedCategpryLength = getSelectedSeedsV2(meme).length;
-        const isValid =
-          meme.languages.size >= langMin &&
-          meme.miscTags.size >= miscMin &&
-          selectedCategpryLength >= categoryMin &&
-          meme.publishSections?.size > 0;
-        return isValid;
+        if (meme?.publishSections?.has(2)) {
+          const selectedCategpryLength = getSelectedSeedsV2(meme).length;
+          const isValid =
+            meme.languages.size >= langMin &&
+            meme.miscTags.size >= miscMin &&
+            selectedCategpryLength >= categoryMin &&
+            meme.publishSections?.size > 0;
+          return isValid;
+        } else {
+          return meme.publishSections?.size > 0;
+        }
       }
     );
     return !validityArray.includes(false);
@@ -38,7 +42,7 @@ const Footer = ({ isLoading, onPressUpload }: Props) => {
   return (
     <View style={styles.footer}>
       <StyledText style={styles.footerText} variant="b2-m">
-        Tag all memes to publish
+        Tag memes to publish
       </StyledText>
       <BaseButton
         icon={<UploadIcon />}

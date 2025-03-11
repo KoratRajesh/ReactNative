@@ -80,6 +80,18 @@ const useOnboardingStepsCompletion = () => {
     );
   };
 
+  const removeEmptyValues = (obj: Record<string, any>) => {
+    return Object.fromEntries(
+      Object.entries(obj).filter(
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        ([_, value]) =>
+          value !== null &&
+          value !== undefined &&
+          (Array.isArray(value) ? value.length > 0 : true)
+      )
+    );
+  };
+
   const getFailedKeysWithValues = useCallback(
     (screenKey: OnboardStepKey): Record<OnboardStepKey, any> => {
       const storedSteps = primitiveStorage.getString(
@@ -111,37 +123,37 @@ const useOnboardingStepsCompletion = () => {
       }
       if (onboardUserInfoJson) {
         const keyMapping: Record<OnboardStepKey, any> = {
-          firstName: {
+          firstName: removeEmptyValues({
             firstName: onboardUserInfoJson.firstName,
             isNameHidden: onboardUserInfoJson.isNameHidden,
-          },
-          gender: {
+          }),
+          gender: removeEmptyValues({
             gender: onboardUserInfoJson.gender
               ? (onboardUserInfoJson.gender as Gender)
               : null,
-          },
-          dob: {
+          }),
+          dob: removeEmptyValues({
             dob: onboardUserInfoJson.dob
               ? new Date(onboardUserInfoJson.dob)
               : null,
-          },
-          occupationalStatus: {
+          }),
+          occupationalStatus: removeEmptyValues({
             occupationalStatus: onboardUserInfoJson.occupationalStatus,
             school: onboardUserInfoJson.school,
             work: onboardUserInfoJson.work,
-          },
+          }),
           photos: {},
-          watchlist: {
+          watchlist: removeEmptyValues({
             watchlist: Array.isArray(onboardUserInfoJson.watchlist?.entities)
               ? onboardUserInfoJson.watchlist
               : null,
-          },
-          artists: {
+          }),
+          artists: removeEmptyValues({
             artists: Array.isArray(onboardUserInfoJson.artists?.externalIds)
               ? onboardUserInfoJson.artists
               : null,
-          },
-          matchPreferences: {
+          }),
+          matchPreferences: removeEmptyValues({
             matchWithGenders: Array.isArray(
               onboardUserInfoJson.matchWithGenders
             )
@@ -149,23 +161,23 @@ const useOnboardingStepsCompletion = () => {
               : [],
             matchWithMinAge: onboardUserInfoJson.matchWithMinAge,
             matchWithMaxAge: onboardUserInfoJson.matchWithMaxAge,
-          },
-          datingIntentions: {
+          }),
+          datingIntentions: removeEmptyValues({
             datingIntentions: onboardUserInfoJson.datingIntentions,
-          },
-          memeVibe: {
+          }),
+          memeVibe: removeEmptyValues({
             memeVibeIds: Array.isArray(onboardUserInfoJson.memeVibeIds)
               ? (onboardUserInfoJson.memeVibeIds as number[])
               : [],
-          },
-          memeLanguage: {
+          }),
+          memeLanguage: removeEmptyValues({
             memeFilterIds: Array.isArray(onboardUserInfoJson.memeFilterIds)
               ? (onboardUserInfoJson.memeFilterIds as number[])
               : [],
             memeLanguageIds: Array.isArray(onboardUserInfoJson.memeLanguageIds)
               ? (onboardUserInfoJson.memeLanguageIds as number[])
               : [],
-          },
+          }),
         };
         failedKeys.forEach((key) => {
           if (keyMapping[key]) {

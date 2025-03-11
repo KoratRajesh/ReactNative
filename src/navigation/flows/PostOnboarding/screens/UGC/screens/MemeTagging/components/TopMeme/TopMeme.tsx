@@ -1,37 +1,20 @@
 import { Video } from 'expo-av';
-import { useMemo, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Pressable, View, Image } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
-
-import {
-  AnimatedModal,
-  CrossIcon,
-  IconButton,
-  type RNVideoRef,
-  Show,
-  StyledText,
-  RNVideo,
-} from '@components';
-import { colors, dimensions } from '@foundation';
+import { AnimatedModal, type RNVideoRef, Show, RNVideo } from '@components';
 import { useMemeTaggingData } from '@hooks';
-
-import type { CrossButtonProps, Props } from './types';
 import { MemeTaggingNavigationProp } from '../../types';
 import { styles } from './styles';
 
-const TopMeme = ({ crossButtonPress }: Props) => {
+const TopMeme = () => {
   const videoRef = useRef<Video>(null);
   const rnvideoRef = useRef<RNVideoRef>(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const { data } = useMemeTaggingData({});
   const navigation = useNavigation<MemeTaggingNavigationProp>();
 
-  const currentIndex = useMemo(() => {
-    if (!data) return 0;
-
-    return data.currentMeme.identifier;
-  }, [data]);
   const isVideo = data?.currentMeme.local.mime === 'video/mp4';
   const isFocused = useIsFocused();
   const onPressItem = () => {
@@ -101,15 +84,13 @@ const TopMeme = ({ crossButtonPress }: Props) => {
               videoStyles={styles.topMeme}
             />
           </Show>
-          <CrossButton onPress={crossButtonPress} />
+          {/* <CrossButton onPress={crossButtonPress} /> */}
         </Pressable>
-        <StyledText style={styles.metaText} variant="b2-m">
-          Meme {currentIndex + 1} of {data?.ugcMemes.size}
-        </StyledText>
       </View>
       <Show when={isModalVisible}>
         <AnimatedModal
           showBlur
+          statusBarTranslucent
           uri={data?.currentMeme.local.path ?? ''}
           onClose={() => setIsModalVisible(false)}
         />
@@ -119,15 +100,3 @@ const TopMeme = ({ crossButtonPress }: Props) => {
 };
 
 export default TopMeme;
-
-const CrossButton = ({ onPress }: CrossButtonProps) => {
-  return (
-    <View style={styles.crossButton}>
-      <IconButton
-        icon={<CrossIcon color={colors.common.white} size={dimensions[3]} />}
-        size="sm"
-        onPress={onPress}
-      />
-    </View>
-  );
-};
