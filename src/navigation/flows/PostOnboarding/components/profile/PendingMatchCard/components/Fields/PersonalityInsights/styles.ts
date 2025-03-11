@@ -68,7 +68,7 @@ const styles = StyleSheet.create({
   tile: {
     aspectRatio: 0.88,
     borderRadius: borderRadii.lg,
-    marginRight: dimensions[3],
+    marginLeft: dimensions[3],
     overflow: 'hidden',
   },
   tileName: { color: colors.typography.onyx },

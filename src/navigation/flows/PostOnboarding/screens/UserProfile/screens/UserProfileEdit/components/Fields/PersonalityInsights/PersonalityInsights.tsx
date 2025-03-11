@@ -1,10 +1,4 @@
-import {
-  forwardRef,
-  useCallback,
-  useImperativeHandle,
-  useRef,
-  useState,
-} from 'react';
+import { forwardRef, useCallback, useImperativeHandle, useRef } from 'react';
 import { FieldRef } from '../types';
 import { Props } from './types';
 import { Dimensions, Platform, Pressable, View } from 'react-native';
@@ -37,8 +31,9 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
     useImperativeHandle(ref, () => ({ onAddField: openSheet }));
     const data = [1, 2, 3, 4, 5, 6, 7, 8, 9];
     const menuSheetRef = useRef<BottomModalRef>(null);
+    const isEmpty = useRef(true);
 
-    const [currentIndex, setCurrentIndex] = useState(0);
+    // const [currentIndex, setCurrentIndex] = useState(0);
     const viewabilityConfig = useRef({
       minimumViewTime: 100,
       itemVisiblePercentThreshold: 70,
@@ -46,15 +41,15 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
 
     const onViewableItemsChanged = useCallback(({ viewableItems }) => {
       if (viewableItems.length > 0) {
-        setCurrentIndex(viewableItems[0].index);
+        // setCurrentIndex(viewableItems[0].index);
       }
     }, []);
 
-    const [imageDimensions, setImageDimensions] = useState({
-      height: 0,
-      width: 0,
-    });
-    console.log(currentIndex, imageDimensions); //TODO:
+    // const [imageDimensions, setImageDimensions] = useState({
+    //   height: 0,
+    //   width: 0,
+    // });
+    // console.log(currentIndex, imageDimensions); //TODO:
 
     const onPressItem = useCallback((item: number, index: number) => {
       console.log(item, index);
@@ -78,7 +73,7 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
           <Pressable
             key={item.externalId}
             style={styles.tileWrapper}
-            onLayout={(e) => setImageDimensions(e.nativeEvent.layout)}
+            // onLayout={(e) => setImageDimensions(e.nativeEvent.layout)}
             onPress={() => onPressItem(item, index)}
           >
             <View
@@ -127,52 +122,67 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
             <StyledText style={styles.headingText} variant="h3">
               My personality
             </StyledText>
-            <StyledText style={styles.headingText} variant="b2-m">
-              Added 1/10
-            </StyledText>
+            <Show when={!isEmpty.current}>
+              <StyledText style={styles.headingText} variant="b2-m">
+                Added 1/10
+              </StyledText>
+            </Show>
           </View>
           <StyledText style={styles.subtitleText} variant="b2-m">
             Show a glimpse of your personality on your profile
           </StyledText>
         </View>
-        <View style={styles.contentWrapper}>
-          <View style={styles.header}>
-            <Pressable style={styles.headerButton} onPress={onTapreorder}>
-              <RearrangeIcon color={colors.primary.yaleBlue} />
-              <StyledText style={styles.title} variant="b2-m">
-                Reorder
-              </StyledText>
-            </Pressable>
-            <Show when={data.length < 10}>
-              <Pressable
-                style={styles.headerButton}
-                onPress={onTapAddNewInsite}
-              >
-                <PlusIcon color={colors.primary.yaleBlue} />
+        <Show
+          when={!isEmpty.current}
+          fallback={
+            <FastImage
+              resizeMode="contain"
+              source={require('@images/meme-personality-insights/empty_insights.webp')}
+              style={{
+                aspectRatio: 1.1,
+                height: dimensions[60],
+              }}
+            />
+          }
+        >
+          <View style={styles.contentWrapper}>
+            <View style={styles.header}>
+              <Pressable style={styles.headerButton} onPress={onTapreorder}>
+                <RearrangeIcon color={colors.primary.yaleBlue} />
                 <StyledText style={styles.title} variant="b2-m">
-                  Add
+                  Reorder
                 </StyledText>
               </Pressable>
-            </Show>
+              <Show when={data.length < 10}>
+                <Pressable
+                  style={styles.headerButton}
+                  onPress={onTapAddNewInsite}
+                >
+                  <PlusIcon color={colors.primary.yaleBlue} />
+                  <StyledText style={styles.title} variant="b2-m">
+                    Add
+                  </StyledText>
+                </Pressable>
+              </Show>
+            </View>
+            <FlatList
+              disableIntervalMomentum
+              horizontal
+              pagingEnabled
+              bounces={false}
+              contentContainerStyle={styles.contentContainerStyle}
+              data={data}
+              decelerationRate={Platform.OS === 'ios' ? 0 : 'fast'}
+              renderItem={renderItem}
+              scrollEnabled={data.length > 1}
+              scrollEventThrottle={16}
+              showsHorizontalScrollIndicator={false}
+              snapToInterval={itemWidth + gutter}
+              viewabilityConfig={viewabilityConfig}
+              onViewableItemsChanged={onViewableItemsChanged}
+            />
           </View>
-          <FlatList
-            disableIntervalMomentum
-            horizontal
-            pagingEnabled
-            bounces={false}
-            contentContainerStyle={styles.contentContainerStyle}
-            data={data}
-            decelerationRate={Platform.OS === 'ios' ? 0 : 'fast'}
-            renderItem={renderItem}
-            scrollEnabled={data.length > 1}
-            scrollEventThrottle={16}
-            showsHorizontalScrollIndicator={false}
-            snapToAlignment="center" // Add this
-            snapToInterval={itemWidth + gutter}
-            viewabilityConfig={viewabilityConfig}
-            onViewableItemsChanged={onViewableItemsChanged}
-          />
-        </View>
+        </Show>
         <BottomModal ref={menuSheetRef}>
           <SectionUpdateSheet
             field="personality"

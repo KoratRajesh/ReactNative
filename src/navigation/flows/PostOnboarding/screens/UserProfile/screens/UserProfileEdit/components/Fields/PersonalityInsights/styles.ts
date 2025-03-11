@@ -76,6 +76,7 @@ const styles = StyleSheet.create({
   },
   tileWrapper: {
     flex: 1,
+    paddingLeft: dimensions[1],
     paddingTop: dimensions[2],
   },
   title: { color: colors.primary.yaleBlue },
