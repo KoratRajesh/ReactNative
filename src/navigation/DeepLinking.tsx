@@ -10,7 +10,10 @@ import {
 } from '@hooks';
 
 import { AnalyticsManager } from '@managers';
-import { NavigationContainer } from '@react-navigation/native';
+import {
+  NavigationContainer,
+  NavigationContainerRef,
+} from '@react-navigation/native';
 import { logTimeOnMixpanel } from './helpers';
 
 // import Constants from 'expo-constants';
@@ -42,21 +45,26 @@ export type TimeRef = {
 const DeepLinking = ({ children }: Props) => {
   const routeNameRef = useRef<TimeRef>({ name: '', time: 0 });
   const { data } = useFetchInitData();
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const navigationRef = useRef() as any;
+  const navigationRef =
+    useRef<NavigationContainerRef<ReactNavigation.RootParamList> | null>(null);
   const appState = useRef(AppState.currentState);
   const { mutate } = useSessionDetailMutation({});
+
   const onReady = useCallback(() => {
-    if (navigationRef.current && navigationRef.current.getCurrentRoute()) {
+    if (navigationRef.current) {
       routeNameRef.current = {
-        name: navigationRef.current.getCurrentRoute().name,
+        name: navigationRef.current.getCurrentRoute()?.name ?? '',
         time: new Date().getTime(),
       };
+    } else {
+      console.log('Navigation state is not ready yet.');
     }
   }, []);
+
   const inValidateQuery = useCallback(() => {
     primitiveStorage.delete(MetaInfoStorageKeys.SessionTimeInfo);
   }, []);
+
   const handleAppStateChange = useCallback(
     (nextAppState: AppStateStatus) => {
       if (nextAppState === 'active') {
@@ -98,30 +106,40 @@ const DeepLinking = ({ children }: Props) => {
   }, [handleAppStateChange, inValidateQuery]);
   const onStateChange = useCallback(async () => {
     const sessionId = AnalyticsManager.sessionId;
-    const previousRouteName = routeNameRef.current?.name;
-    const currentRouteName = navigationRef.current.getCurrentRoute()?.name;
+    const previousRouteName = routeNameRef.current.name;
+    const route = navigationRef.current?.getCurrentRoute();
+    const currentRouteName = route?.name ?? '';
 
     // currenly used for schmoozed you tab visit, since we need to read it on component mount, currentRouteName will give previous route name
     primitiveStorage.set(MetaInfoStorageKeys.LastRouteName, currentRouteName);
-
-    if (previousRouteName !== currentRouteName) {
+    if (previousRouteName && previousRouteName !== currentRouteName) {
+      const currentTime = Date.now();
       const timeOnLastScreen =
-        new Date().getTime() - routeNameRef.current?.time;
+        currentTime - (routeNameRef.current?.time ?? currentTime);
+
+      if (timeOnLastScreen < 0 || timeOnLastScreen > 24 * 60 * 60 * 1000) {
+        console.log('Skip invalid time:', timeOnLastScreen);
+        return;
+      }
+
       const prevData =
         primitiveStorage.getString(MetaInfoStorageKeys.SessionTimeInfo) ?? '{}';
       const prevDataObj: TimeTrackerQueryData = JSON.parse(prevData);
       const prevMap = prevDataObj?.timeSplitMap ?? {};
-      const prevTime = prevMap[previousRouteName];
-      const newTime = prevTime ? prevTime + timeOnLastScreen : timeOnLastScreen;
+      const prevTime = prevMap[previousRouteName] ?? 0;
+      const newTime = prevTime + timeOnLastScreen;
+      const updatedTimeSplitMap = {
+        ...prevMap,
+        [previousRouteName]: newTime,
+      };
+      const newTotalTime = Object.values(updatedTimeSplitMap).reduce(
+        (acc, time) => acc + time,
+        0
+      );
       const newData = {
         sessionId,
-        totalTime: prevDataObj?.totalTime
-          ? prevDataObj.totalTime + timeOnLastScreen
-          : timeOnLastScreen,
-        timeSplitMap: {
-          ...prevMap,
-          [previousRouteName]: newTime,
-        },
+        totalTime: newTotalTime,
+        timeSplitMap: updatedTimeSplitMap,
         latestScreen: currentRouteName,
       };
       primitiveStorage.set(
