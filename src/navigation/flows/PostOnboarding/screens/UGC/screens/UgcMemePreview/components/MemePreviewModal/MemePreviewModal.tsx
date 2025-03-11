@@ -12,7 +12,6 @@ import { AnalyticsManager, EventEnum } from '@managers';
 
 const MemePreviewModal = ({
   item,
-  navigateToPreviousScreen,
   onClose,
   onDeletePress,
   onPressPrivacySettings,
@@ -45,6 +44,7 @@ const MemePreviewModal = ({
       },
     });
   };
+
   const onDelete = () => {
     AnalyticsManager.logEvent({
       eventName: 'More options-Delete',
@@ -80,7 +80,6 @@ const MemePreviewModal = ({
               onPress={onPin}
               onClose={() => {
                 onClose();
-                navigateToPreviousScreen();
               }}
             >
               <View style={styles.itemWrapper}>

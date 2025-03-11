@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Modal, View } from 'react-native';
+import { Modal, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollView } from 'react-native-gesture-handler';
 
@@ -9,13 +9,15 @@ import {
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
+  CenterModal,
+  CenterModalRef,
   Divider,
   ScreenFrame,
   ScrollIndicator,
+  Show,
 } from '@components';
 import {
   CategoryTags,
-  ExtraMemes,
   Footer,
   Header,
   MemeFailBottomSheet,
@@ -23,6 +25,7 @@ import {
   MenuSheetContent,
   SelectableTags,
   TopMeme,
+  UploadedTopMeme,
   UploadModal,
 } from './components';
 
@@ -46,10 +49,12 @@ import {
   useUgcProfileMutation,
   useFetchInitData,
   useScrollPercent,
+  useTogglePublishSectionMutation,
 } from '@hooks';
 import { CommonTags } from '@api/v3/ugc/types';
 import { AllUgcTagsData } from '@hooks/ugc/useFetchAllUgcTags';
 import { getSelectedSeedsV2 } from '../../utils';
+import { ConfirmationModal } from '@navigation/flows/Onboarding/components';
 
 const emptyTag = {
   header: '',
@@ -65,6 +70,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
   const [isLoading, setIsLoading] = useState(false);
   const [uploadModalVisible, setUploadModalVisible] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
+  const confirmationModalRef = useRef<CenterModalRef>(null);
 
   const queryClient = useQueryClient();
 
@@ -80,6 +86,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
     }),
   });
   const { scrollPercent, updateScrollPercent } = useScrollPercent({});
+  const uploadedMeme = route.params.meme;
 
   const { data: ugcProfile } = useFetchUgcProfile({
     select: (data) => ({
@@ -88,6 +95,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
     }),
   });
 
+  const { mutate: updateTags } = useTogglePublishSectionMutation({});
   const onUploadSuccess = useCallback(
     (uploadSections: Set<number>) => {
       setTimeout(() => {
@@ -102,6 +110,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
         // If we have meme uploaded to only memeverse then we should navigate to memeverse, otherwise profile in all other cases
         const navigateTo = uploadSections.has(1) ? 0 : 1;
         if (routes.includes('MemeProfile')) {
+          preventBackRef.current = true;
           navigation.goBack();
           route.params.initialTabCallback?.(navigateTo);
         } else {
@@ -122,13 +131,17 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
 
   const { data: tagsData } = useFetchAllUgcTags();
   const { data: memeTaaggingData } = useMemeTaggingData();
+  const { data: currentMeme } = useMemeTaggingData({
+    select: (data) => data.currentMeme,
+  });
+  const [isForMyProfileOnly, setIsForMyProfileOnly] = useState(true);
 
   const miscTagsToRender: CommonTags = useMemo(() => {
     if (!tagsData)
       // TODO: this case should ideally never come but need to handle in a better way
       return emptyTag;
     else {
-      return tagsData.miscTags;
+      return tagsData.filterSeeds;
     }
   }, [tagsData]);
 
@@ -137,7 +150,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
       // TODO: this case should ideally never come but need to handle in a better way
       return emptyTag;
     else {
-      return tagsData.languages;
+      return tagsData.languageSeeds;
     }
   }, [tagsData]);
 
@@ -149,11 +162,21 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
 
   const setInitialTaggingData = useCallback(() => {
     const ugcMemes: Map<number, TagMemeItemData> = new Map();
-    route.params.images.forEach((image, index) => {
-      ugcMemes.set(index, setInitialMemeData(image, index));
-    });
+    if (route.params.images) {
+      route.params.images.forEach((image, index) => {
+        ugcMemes.set(index, setInitialMemeData(image, index));
+      });
+    } else {
+      ugcMemes.set(0, setInitialMemeData(route.params.images, 0));
+    }
+    if (uploadedMeme) {
+      ugcMemes.set(0, setInitialMemeData({ mime: '', path: '' }, 0));
+    }
     const keysArray = Array.from(ugcMemes.keys());
     const currentMeme = ugcMemes.get(keysArray[0]) as TagMemeItemData;
+    if (uploadedMeme) {
+      currentMeme.publishSections = new Set<number>([1, 2]);
+    }
     queryClient.setQueryData<MemeTaggingData>(
       QueryKeyGenerator.MemeTaggingData(),
       () => {
@@ -163,50 +186,28 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
         };
       }
     );
-  }, [queryClient, route.params.images]);
+  }, [queryClient, route.params.images, uploadedMeme]);
 
-  const removeCurrentMeme = () => {
-    const mapCopy = new Map(memeTaaggingData?.ugcMemes);
-    const memeId = memeTaaggingData?.currentMeme.identifier as number;
-    const keysArray = Array.from(mapCopy.keys());
-    mapCopy.delete(memeId);
-
-    let newCurrentMeme: TagMemeItemData | undefined = undefined;
-
-    if (keysArray.length > 0) {
-      const currentIndex = keysArray.indexOf(memeId);
-      if (currentIndex === 0) {
-        // If the removed item was the first one, set `currentMeme` to the next item
-        newCurrentMeme = mapCopy.get(keysArray[1]);
-      } else if (currentIndex > 0) {
-        // If the removed item was not the first one, set `currentMeme` to the previous item
-        newCurrentMeme = mapCopy.get(keysArray[currentIndex - 1]);
-      }
+  const handleMutations = () => {
+    if (uploadedMeme) {
+      handleUpdateMemeMutations();
+    } else {
+      handleNewMemeMutations();
     }
-    queryClient.setQueryData<MemeTaggingData>(
-      QueryKeyGenerator.MemeTaggingData(),
-      (previousData: MemeTaggingData) => {
-        return {
-          ...previousData,
-          ugcMemes: mapCopy,
-          currentMeme: newCurrentMeme as TagMemeItemData,
-        };
-      }
-    );
   };
-  const handleMutations = async () => {
+
+  const handleNewMemeMutations = async () => {
     if (!memeTaaggingData) return;
     setUploadModalVisible(true);
     const startTime = performance.now();
     setIsLoading(true);
     try {
-      // todo: improve the flow once keys are changes
       const { user_memes } = await getSelectedTags(
         memeTaaggingData,
         setUploadProgress,
         configData?.allUgcRelatedConfigs?.generateBlurhash ?? false
       );
-
+      console.log('=====> data: data ==> ' + JSON.stringify(user_memes));
       const functionsList = [mutateAsync({ payload: { user_memes } })];
       const isUploadingFirstTime =
         ugcProfile?.defaultPublishSections.length === 0;
@@ -263,17 +264,68 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
     }
   };
 
+  const handleUpdateMemeMutations = async () => {
+    if (!memeTaaggingData) return;
+    setUploadModalVisible(true);
+    const startTime = performance.now();
+    setIsLoading(true);
+    try {
+      const { user_memes } = await getSelectedTags(
+        memeTaaggingData,
+        setUploadProgress,
+        configData?.allUgcRelatedConfigs?.generateBlurhash ?? false,
+        true
+      );
+      console.log('=====> data: data ==> ' + JSON.stringify(user_memes));
+      const selectedTags = user_memes.length > 0 ? user_memes[0].tags : [];
+      const publishSections =
+        user_memes.length > 0 ? user_memes[0].publish_sections : [];
+      if (
+        uploadedMeme?.ugcMemeId &&
+        selectedTags.length > 0 &&
+        publishSections.length > 0
+      ) {
+        updateTags({
+          tags: selectedTags,
+          publish_sections: publishSections,
+          memeId: uploadedMeme?.ugcMemeId,
+        });
+
+        // Call onSuccess function
+        const uploadSections = new Set<number>();
+        user_memes.forEach((meme) => {
+          meme.publish_sections.forEach((section) =>
+            uploadSections.add(section)
+          );
+        });
+        onUploadSuccess(uploadSections);
+      }
+    } catch (error) {
+      // Handle any errors that occurred during mutations
+      console.log(error);
+      // Open the bottom sheet or perform error handling
+      setIsLoading(false);
+      errorSheetRef.current?.present();
+    } finally {
+      setUploadModalVisible(false);
+      const endTime = performance.now();
+      console.log('Total time taken (ms):', endTime - startTime);
+    }
+  };
+
   const onAddPress = async (action?: 'add' | 'update') => {
     const isUploadingFirstTime =
       ugcProfile?.defaultPublishSections.length === 0;
-    const maxAllowed = isUploadingFirstTime ? 1 : 4;
+    const maxAllowed = isUploadingFirstTime ? 1 : 1;
     const maxToSelect =
       maxAllowed - (memeTaaggingData ? memeTaaggingData.ugcMemes.size : 0);
     const maxFiles = action === 'update' ? maxAllowed : maxToSelect;
 
     const images = await getMemeFromGallery({
+      multiSelection: false,
       maxFiles,
       canUploadVideo: ugcProfile?.permissions?.uploads.video,
+      onLargeVideoSelected: () => {},
     });
     if (!images) return;
 
@@ -302,18 +354,6 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
         };
       }
     );
-  };
-
-  const crossButtonPress = () => {
-    if (memeTaaggingData && memeTaaggingData.ugcMemes.size > 1) {
-      removeCurrentMeme();
-    } else {
-      menuSheetRef.current?.present();
-    }
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.UGCMemeTagScreen,
-      eventName: 'Meme Cross Button',
-    });
   };
 
   const onPressRemoveLastMeme = () => {
@@ -346,15 +386,14 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
       QueryKeyGenerator.AllUgcTags(),
       (prev: AllUgcTagsData) => {
         if (!prev) return prev;
-        const updatedSeeds = prev.categories.seeds.map((seed) => ({
+        const updatedSeeds = prev.memeVibeSeeds.seeds.map((seed) => ({
           ...seed,
-          groups: seed.groups.filter((group) => !group.fromSearch),
         }));
 
         return {
           ...prev,
           categories: {
-            ...prev.categories,
+            ...prev.memeVibeSeeds,
             seeds: updatedSeeds,
           },
         };
@@ -362,13 +401,13 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
     );
   }, [queryClient]);
   const miscMin = useMemo(() => {
-    return tagsData?.miscTags.selectMin ?? 0;
+    return tagsData?.filterSeeds.selectMin ?? 0;
   }, [tagsData]);
   const categoryMin = useMemo(() => {
-    return tagsData?.categories.selectMin ?? 0;
+    return tagsData?.memeVibeSeeds.selectMin ?? 0;
   }, [tagsData]);
   const langMin = useMemo(() => {
-    return tagsData?.languages.selectMin ?? 0;
+    return tagsData?.languageSeeds.selectMin ?? 0;
   }, [tagsData]);
   const isDataPublishable = useCallback(() => {
     if (!memeTaaggingData) return false;
@@ -385,28 +424,17 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
     return !validityArray.includes(false);
   }, [categoryMin, langMin, memeTaaggingData, miscMin]);
 
-  const throwNavAlert = useCallback(() => {
-    Alert.alert(
-      'Confirmation Required',
-      'Going back will erase your unsaved drafts. Are you sure you want to proceed?',
-      [
-        {
-          text: 'Cancel',
-          style: 'cancel',
-          onPress: () => {
-            return;
-          },
-        },
-        {
-          text: 'Go Back',
-          onPress: () => {
-            preventBackRef.current = true;
-            navigateToPrevScreen();
-          },
-        },
-      ]
-    );
+  const onPressCancel = () => {
+    confirmationModalRef.current?.dismiss();
+  };
+  const onPressConfirm = useCallback(() => {
+    preventBackRef.current = true;
+    navigateToPrevScreen();
   }, [navigateToPrevScreen]);
+
+  const throwNavAlert = useCallback(() => {
+    confirmationModalRef.current?.present();
+  }, []);
 
   useEffect(() => {
     setInitialTaggingData();
@@ -433,6 +461,10 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
     throwNavAlert,
   ]);
 
+  useEffect(() => {
+    setIsForMyProfileOnly(!currentMeme?.publishSections?.has(2));
+  }, [currentMeme?.publishSections, isForMyProfileOnly]);
+
   return (
     <BottomSheetProvider>
       <ScreenFrame colors={gradients.primaryWhite} screenName="UGC Tagging">
@@ -447,30 +479,41 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
           <ScrollView
             ref={scrollRef}
             bounces={false}
-            contentContainerStyle={{ paddingBottom: 30 }}
+            contentContainerStyle={styles.contentContainerStyle}
             showsVerticalScrollIndicator={false}
             onScroll={updateScrollPercent}
           >
-            <TopMeme crossButtonPress={crossButtonPress} />
+            <Show fallback={<TopMeme />} when={!!uploadedMeme}>
+              <UploadedTopMeme
+                contentBlurhash={uploadedMeme?.contentBlurhash}
+                imageUrl={uploadedMeme?.url ?? ''}
+              />
+            </Show>
             <View style={styles.tagsWrapper}>
-              <SelectableTags
-                tags={miscTagsToRender as CommonTags}
-                type="miscTags"
-              />
-              <Divider />
-              <SelectableTags
-                tags={langTagsToRender as CommonTags}
-                type="languages"
-              />
-              <Divider />
-              <CategoryTags />
-              <Divider />
               <MemeSourceSection />
+              <Show when={!isForMyProfileOnly}>
+                <>
+                  <Divider />
+                  <SelectableTags
+                    header="Select if applicable"
+                    tags={miscTagsToRender}
+                    type="miscTags"
+                  />
+                  <Divider />
+                  <SelectableTags
+                    header="Meme language"
+                    tags={langTagsToRender}
+                    type="languages"
+                  />
+                  <Divider />
+                  <CategoryTags />
+                </>
+              </Show>
             </View>
           </ScrollView>
         </View>
         <View style={styles.footerWrapper}>
-          <ExtraMemes onAddPress={() => onAddPress('add')} />
+          {/* <ExtraMemes onAddPress={() => onAddPress('add')} /> */}
           <Footer isLoading={isLoading} onPressUpload={handleMutations} />
         </View>
       </ScreenFrame>
@@ -488,9 +531,20 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
           }}
         />
       </BottomSheet>
-      <Modal transparent visible={uploadModalVisible}>
+      <Modal statusBarTranslucent transparent visible={uploadModalVisible}>
         <UploadModal progress={uploadProgress} />
       </Modal>
+      <CenterModal ref={confirmationModalRef}>
+        <ConfirmationModal
+          cancelText="Cancel"
+          confirmText="Go back"
+          highlightWords={[]}
+          subtitle="Going back will erase your unsaved drafts. Are you sure you want to procced?"
+          title={`Confirmation required`}
+          onCancel={onPressCancel}
+          onConfirm={onPressConfirm}
+        />
+      </CenterModal>
     </BottomSheetProvider>
   );
 };

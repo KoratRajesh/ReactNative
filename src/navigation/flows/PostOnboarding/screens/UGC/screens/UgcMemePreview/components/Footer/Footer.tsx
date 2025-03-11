@@ -49,8 +49,8 @@ const Footer = ({ meme, onDeletePress }: Props) => {
       <View style={styles.footerButtonWrapper}>
         <Show when={meme.isShareable}>
           <Pressable style={styles.footerButton} onPress={onSharePress}>
-            <ShareIcon color={colors.common.white} size={dimensions[6]} />
-            <StyledText style={{ color: colors.common.white }}>
+            <ShareIcon color={colors.common.white} size={dimensions[5]} />
+            <StyledText style={{ color: colors.common.white }} variant="h4">
               Share
             </StyledText>
           </Pressable>
@@ -65,7 +65,7 @@ const Footer = ({ meme, onDeletePress }: Props) => {
               fillColor={colors.common.transparent}
               size={dimensions[6]}
             />
-            <StyledText style={{ color: colors.common.white }}>
+            <StyledText style={{ color: colors.common.white }} variant="h4">
               Delete
             </StyledText>
           </Pressable>

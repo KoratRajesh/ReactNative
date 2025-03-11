@@ -1,1 +1,1 @@
-export { default } from './MemeInfo';
+// export { default } from './MemeInfo';

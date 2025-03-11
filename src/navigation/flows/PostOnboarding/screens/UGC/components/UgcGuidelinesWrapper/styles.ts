@@ -1,19 +1,23 @@
-import { colors, dimensions, gridSystem } from '@foundation';
+import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
+  bottomInfo: {
+    color: colors.typography.onyx,
+    textAlign: 'center',
+  },
   buttonWrapper: {
     backgroundColor: colors.common.white,
-    gap: 16,
-    paddingBottom: 32,
-    paddingHorizontal: 20,
-    paddingTop: 12,
+    gap: dimensions[3],
+    paddingBottom: dimensions[8],
+    paddingHorizontal: dimensions[5],
+    paddingTop: dimensions[3],
   },
-  gif: { borderRadius: 12, height: dimensions[60] },
+  contentContainerStyle: { gap: dimensions[4] },
+  gif: { borderRadius: borderRadii.sm, height: dimensions[60] },
   header: {
     flexDirection: 'row',
     justifyContent: 'flex-start',
-    marginBottom: dimensions[3],
     paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
   },
   headerText: {
@@ -21,15 +25,16 @@ const styles = StyleSheet.create({
   },
   image: {
     alignSelf: 'center',
-    aspectRatio: 0.8333,
+    aspectRatio: 60 / 72,
     height: dimensions[15],
   },
   innerWrapper: {
     flex: 1,
     justifyContent: 'center',
-    paddingBottom: 20,
+    paddingBottom: dimensions[2],
     paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
   },
+  listHeaderComponent: { gap: dimensions[5], marginBottom: dimensions[5] },
   wrapper: {
     flex: 1,
   },

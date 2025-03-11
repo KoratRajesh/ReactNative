@@ -1,3 +1,4 @@
 export type Props = {
-  onPressNext: () => void;
+  selectedCategoriesCount: number;
+  onPressDone: () => void;
 };

@@ -9,7 +9,8 @@ const styles = StyleSheet.create({
     marginRight: dimensions[4],
   },
   description: { color: colors.typography.onyx },
-  iconWrapper: { marginRight: 8 },
+  iconAlign: { alignSelf: 'flex-start' },
+  iconWrapper: { alignSelf: 'center', marginRight: dimensions[2] },
   title: {
     color: colors.typography.vampireBlack,
   },

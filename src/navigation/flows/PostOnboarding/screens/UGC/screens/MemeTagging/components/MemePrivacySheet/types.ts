@@ -6,4 +6,7 @@ export type Props = {
   scope: 'global' | 'meme';
   toggleEnabled?: boolean;
   id?: number;
+  showHowItWorks?: boolean;
+  onTapHowItWorks?: () => void;
+  onSave?: () => void;
 };

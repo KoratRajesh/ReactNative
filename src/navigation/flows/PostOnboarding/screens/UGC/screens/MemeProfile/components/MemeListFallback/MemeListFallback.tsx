@@ -1,13 +1,16 @@
 import { View } from 'react-native';
 import FastImage from 'react-native-fast-image';
-
-import { StyledText } from '@components';
-
+import { PlusIcon, Show, StyledText, BaseButton } from '@components';
 import styles from './styles';
 import { Props } from './types';
-import { colors } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
-const MemeListFallback = ({ text }: Props) => {
+const MemeListFallback = ({
+  title,
+  subtitle,
+  showAddButton,
+  onAddPress,
+}: Props) => {
   return (
     <View style={styles.wrapper}>
       <FastImage
@@ -15,20 +18,24 @@ const MemeListFallback = ({ text }: Props) => {
         source={require('@images/UGCFlow/cat-box.webp')}
         style={styles.catBox}
       />
-      <View style={{ gap: 12, flex: 1, paddingHorizontal: 20 }}>
-        <StyledText
-          style={[styles.metaText, { color: colors.typography.vampireBlack }]}
-          variant="b1-m"
-        >
-          No memes
+      <View style={styles.infoWrap}>
+        <StyledText style={styles.titleText} variant="b1-m">
+          {title}
         </StyledText>
-        <StyledText
-          style={[styles.metaText, { color: colors.typography.onyx }]}
-          variant="b1"
-        >
-          {text}
+        <StyledText style={styles.subtitleText} variant="b1">
+          {subtitle}
         </StyledText>
       </View>
+      <Show when={showAddButton}>
+        <View style={{ alignItems: 'center' }}>
+          <BaseButton
+            icon={<PlusIcon color={colors.common.white} size={dimensions[4]} />}
+            label="Add meme"
+            size="sm"
+            onPress={onAddPress}
+          />
+        </View>
+      </Show>
     </View>
   );
 };

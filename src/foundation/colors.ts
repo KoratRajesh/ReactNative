@@ -69,6 +69,7 @@ const colors = {
     blueShadesBlue_8: '#C9E6FA',
     blueShadesBlue_9: '#DBEEFC',
     blueShadesBlue_10: '#EDF6FF',
+    blueShadesBlue_11: '#F5FAFF',
     greenPrimary: '#62D9B2',
   },
   semantics: {

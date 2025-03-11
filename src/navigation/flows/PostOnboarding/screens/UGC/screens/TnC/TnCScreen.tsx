@@ -1,37 +1,20 @@
 import { ScreenFrame } from '@components';
-import {
-  useFetchUgcProfile,
-  useInitDataMutation,
-  useUploadMemesFromGallery,
-} from '@hooks';
 
 import type { Props } from './types';
 import { UgcGuidelinesWrapper } from '../../components';
+import { useInitDataMutation } from '@hooks';
 
 const TnCScreen = ({ navigation }: Props) => {
-  const { data: user } = useFetchUgcProfile({});
-  const isUploadingFirstTime = user?.ugcUser.state === 'NO_UGC_MEME_UPLOADED';
-
-  const { mutateAsync } = useInitDataMutation();
-  const { getMemeFromGallery } = useUploadMemesFromGallery();
-
+  const { mutate: initData } = useInitDataMutation();
   const onProceed = async () => {
-    try {
-      const maxFiles = isUploadingFirstTime ? 1 : 4;
-      await mutateAsync({ ugcTncAccepted: true });
-      const images = await getMemeFromGallery({
-        maxFiles,
-        canUploadVideo: user?.ugcUser.permissions.uploads.video,
-      });
-      if (!images) return;
-
-      navigation.replace('MemeTagging', { images: images?.slice(0, maxFiles) });
-    } catch (error) {
-      if (error.message === 'User cancelled image selection') {
-        navigation.goBack();
-      }
-    }
+    initData({ ugcTncAccepted: true });
+    navigation.replace('MemeProfile', {
+      canGoBack: false,
+      firstUpload: true,
+      openAddMeme: true,
+    });
   };
+
   const navigateToPreviousScreen = () => {
     if (navigation.canGoBack()) {
       navigation.goBack();
@@ -41,8 +24,8 @@ const TnCScreen = ({ navigation }: Props) => {
   return (
     <ScreenFrame>
       <UgcGuidelinesWrapper
+        forTncAccept
         screen="tnc"
-        showHeader={false}
         onHeaderButtonPress={navigateToPreviousScreen}
         onProceed={onProceed}
       />
@@ -51,4 +34,3 @@ const TnCScreen = ({ navigation }: Props) => {
 };
 
 export default TnCScreen;
-//

@@ -26,11 +26,12 @@ const useTogglePublishSectionMutation = ({
     throw Error('not auth');
   }
   const mutation = useMutation({
-    mutationFn: async ({ memeId, publish_sections }) => {
+    mutationFn: async ({ memeId, publish_sections, tags }) => {
       return await toggleMemePublishSections({
         authToken,
         memeId,
         publish_sections,
+        tags,
       });
     },
     onMutate: (data) => {

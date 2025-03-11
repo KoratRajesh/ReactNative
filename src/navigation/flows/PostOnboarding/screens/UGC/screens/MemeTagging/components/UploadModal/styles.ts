@@ -1,25 +1,25 @@
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   bgWrapper: {
     backgroundColor: colors.common.black,
-    opacity: 0.8,
+    opacity: 0.6,
     ...StyleSheet.absoluteFillObject,
   },
   innerView: {
     alignItems: 'center',
     backgroundColor: colors.common.white,
-    borderRadius: 16,
+    borderRadius: borderRadii.md,
     flexDirection: 'row',
-    gap: dimensions[3],
-    marginTop: dimensions[15],
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    gap: dimensions[4],
+    marginTop: dimensions[14],
+    paddingHorizontal: dimensions[3],
+    paddingVertical: dimensions[2],
   },
   lottie: {
-    height: 60,
-    width: 42,
+    height: dimensions[10],
+    width: dimensions[10],
   },
   wrapper: { flex: 1, paddingHorizontal: dimensions[5] },
 });

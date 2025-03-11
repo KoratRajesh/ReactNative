@@ -108,6 +108,9 @@ const MemeSourceSection = () => {
   const navigateToFtue = () => {
     navigation.navigate('UgcFTUE');
   };
+  const openPrivacySheet = () => {
+    privacySheetRef.current?.present();
+  };
 
   const seeds = useMemo(() => {
     if (!publishSections) return [];
@@ -134,12 +137,18 @@ const MemeSourceSection = () => {
     );
   });
 
+  const onSave = () => {
+    privacySheetRef.current?.dismiss();
+    if (userAppConfig && !userAppConfig.ugcPrivateSheetTextAppeared) {
+      initMutate({ ugcPrivateSheetTextAppeared: true });
+    }
+  };
   return (
     <View style={styles.wrapper}>
       <View style={styles.headerWrapper}>
         <StyledText variant="h4">{publishSections?.header}</StyledText>
         <Show when={!!publishSections?.headerIconUrl}>
-          <Pressable onPress={navigateToFtue}>
+          <Pressable onPress={openPrivacySheet}>
             <FastImage
               source={{ uri: publishSections?.headerIconUrl ?? '' }}
               style={styles.questionCircle}
@@ -152,16 +161,15 @@ const MemeSourceSection = () => {
         ref={privacySheetRef}
         enablePanDownToClose={(memePublishSections?.size ?? 0) > 0}
         pressBehaviour={(memePublishSections?.size ?? 0) > 0 ? 'close' : 'none'}
-        onDismiss={() => {
-          if (userAppConfig && !userAppConfig.ugcPrivateSheetTextAppeared) {
-            initMutate({ ugcPrivateSheetTextAppeared: true });
-          }
-        }}
+        onDismiss={onSave}
       >
         <MemePrivacySheet
+          showHowItWorks
           privacySettings={memePublishSections}
           scope="global"
           onChange={(id) => onPressSeed(id, 'bottom-sheet')}
+          onSave={onSave}
+          onTapHowItWorks={navigateToFtue}
         />
       </BottomSheet>
     </View>

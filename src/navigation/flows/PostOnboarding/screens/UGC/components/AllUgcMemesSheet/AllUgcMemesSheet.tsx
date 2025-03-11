@@ -42,10 +42,10 @@ const AllUgcMemesSheet = ({
   const navigateToMemesPreview = useCallback(
     (index: number) => {
       if (flow === 'self-profile') {
-        navigation.navigate('UGC', {
-          screen: 'UgcMemePreview',
-          params: { index, publishSection: 1 },
-        });
+        // navigation.navigate('UGC', {
+        //   screen: 'UgcMemePreview',
+        //   params: { index, publishSection: 1 },
+        // });
       } else {
         navigation.navigate('MyMemesPreview', {
           otherUserId,

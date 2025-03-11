@@ -12,7 +12,6 @@ import {
 } from '@components';
 
 import {
-  useMemeSeedsMutation,
   useMemeSeedsQueryV2,
   useOnboardingStepsCompletion,
   useUserDetailsMutation,
@@ -49,35 +48,40 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
     onSuccess: (data) => {
       if (!isDataInitializedRef.current) {
         const newSelectedSeedArray: number[] = [];
+        const newSelectedTopics: number[] = [];
+        const newSelectedSubTopics: number[] = [];
         data.forEach((item) => {
           item.topics.forEach((seed) => {
             if (seed.isFollowed) {
               newSelectedSeedArray.push(seed.tagId);
+              newSelectedTopics.push(seed.tagId);
             }
             seed.subtopics?.forEach((subtopic) => {
               if (subtopic.isFollowed) {
                 newSelectedSeedArray.push(subtopic.tagId);
+                newSelectedSubTopics.push(subtopic.tagId);
               }
             });
           });
         });
         setSelectedSeeds(newSelectedSeedArray);
+        setSelectedTopics(newSelectedTopics);
+        setSelectedSubTopics(newSelectedSubTopics);
         isDataInitializedRef.current = true;
       }
     },
   });
 
-  const { mutate: seedMutate } = useMemeSeedsMutation({
+  const { mutate } = useUserDetailsMutation({
     onSuccess: () => {
       if (!hideLoading && onSubmit) {
         onSubmit();
       }
       if (flow === 'onboarding') {
-        setSuccessStatus('memeVibe');
+        setSuccessStatus('matchPreferences');
       }
     },
   });
-  const { mutate } = useUserDetailsMutation();
   const saveMemeSeeds = () => {
     AnalyticsManager.logEvent({
       eventName: 'Meme Vibe L1 Tags',
@@ -96,9 +100,9 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
       const uploadObj = {};
       if (flow === 'onboarding') {
         storeStepStatusLocally('memeVibe', {
-          memeVibeIds: [],
+          memeVibeIds: selectedSeeds,
           memeFilterIds: [],
-          memeLanguageIds: selectedSeeds,
+          memeLanguageIds: [],
         });
         const failedKeysWithValues = getFailedKeysWithValues('memeVibe');
         const { ...updatedFailedKeysWithValues } = failedKeysWithValues;
@@ -115,11 +119,6 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
         },
       });
       mutate(uploadObj);
-      seedMutate({
-        language_seeds: [],
-        filter_seeds: [],
-        meme_vibe_seeds: selectedSeeds,
-      });
       if (hideLoading && onSubmit) {
         onSubmit();
       }

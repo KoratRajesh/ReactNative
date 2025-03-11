@@ -95,7 +95,7 @@ const DuplicateMemeSheet = ({
               <FlatList
                 data={meme?.rejectedReasons}
                 renderItem={({ item }) => (
-                  <View style={{ marginTop: 4 }}>
+                  <View style={styles.chipWrapper}>
                     <Chip
                       isSelected
                       colorScheme="orange"
@@ -115,9 +115,9 @@ const DuplicateMemeSheet = ({
           This meme is already on schmooze and won’t be shown to users again!
         </StyledText>
       </Show>
-      <View style={{ gap: 16 }}>
+      <View style={styles.okButton}>
         <BaseButton label="Ok, got it" onPress={onPress} />
-        <View style={{ alignSelf: 'center' }}>
+        <View style={styles.deleteMemeButton}>
           <TextButton
             colorScheme="red"
             iconPosition="left"

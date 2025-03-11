@@ -17,13 +17,12 @@ import {
  */
 const transformCommonTags = (commonTag: CommonTagsRaw): CommonTags => {
   return {
-    header: commonTag.header,
     seeds: commonTag.seeds.map((seed) => ({
-      id: seed.id,
-      name: seed.name,
+      iconUrl: seed.icon_url,
+      tagName: seed.tag_name,
+      tagTitle: seed.tag_title,
+      tagId: seed.tag_id,
       type: seed.type,
-      typeMeta: seed.type_meta,
-      isSelected: seed.is_selected ?? false,
     })),
     selectMin: commonTag.select_min,
     selectMax: commonTag.select_max,
@@ -39,24 +38,21 @@ const transformCommonTags = (commonTag: CommonTagsRaw): CommonTags => {
  */
 const transformCategoryTags = (category: CategoryRaw): Category => {
   return {
-    header: category.header,
-    subHeader: category.sub_header,
     seeds: category.seeds.map((seed) => ({
-      groups: seed.groups.map((group) => ({
-        id: group.id,
-        name: group.name,
-        type: group.type,
-        typeMeta: group.type_meta,
-        isSelected: group.is_selected ?? false,
-        categoryId: seed.id,
-        fromSearch: group.fromSearch ?? false,
-        memeId: group.memeId ?? -1,
+      topics: seed.topics.map((topic) => ({
+        iconUrl: topic.icon_url,
+        tagName: topic.tag_name,
+        tagTitle: topic.tag_title,
+        tagId: topic.tag_id,
+        type: topic.type,
+        subtopics: topic.subtopics?.map((subtopic) => ({
+          tagName: subtopic.tag_name,
+          tagTitle: subtopic.tag_title,
+          tagId: subtopic.tag_id,
+          type: subtopic.type,
+        })),
       })),
-      id: seed.id,
-      name: seed.name,
-      type: seed.type,
-      typeMeta: seed.type_meta,
-      url: seed.url,
+      categoryName: seed.category_name,
     })),
     sectionType: category.section_type,
     selectMax: category.select_max,
@@ -87,13 +83,12 @@ const transformPublishSections = (
  * @return {UgcTags} The transformed UGC tags data.
  */
 const transformUgcTags = (rawTags: UgcTagsRaw) => {
-  const { categories, languages, misc_tags, sports, publish_sections } =
+  const { meme_vibe_seeds, language_seeds, filter_seeds, publish_sections } =
     rawTags;
   const transformedData: UgcTags = {
-    categories: transformCategoryTags(categories),
-    languages: transformCommonTags(languages),
-    miscTags: transformCommonTags(misc_tags),
-    sports: transformCommonTags(sports),
+    memeVibeSeeds: transformCategoryTags(meme_vibe_seeds),
+    languageSeeds: transformCommonTags(language_seeds),
+    filterSeeds: transformCommonTags(filter_seeds),
     publishSections: transformPublishSections(publish_sections),
   };
   return transformedData;
