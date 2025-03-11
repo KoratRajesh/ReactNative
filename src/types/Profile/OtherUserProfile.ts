@@ -1,7 +1,7 @@
 import { CamelCasedPropertiesDeep } from 'type-fest';
 import { Gender } from './Gender';
-import { Prompt } from './Prompt';
 import { MatchUgcMemesRaw } from '@api/v3/matches/types';
+import { Prompt } from './Prompt';
 
 interface MatchCompatibilityRaw {
   pov: PovRaw[];
@@ -49,6 +49,7 @@ interface OtherUserMetaRaw {
 }
 
 interface OtherUserProfileRaw {
+  activity_status: string | null;
   prompt: string;
   pronouns: string[];
   user_media: UserMediaRaw[];

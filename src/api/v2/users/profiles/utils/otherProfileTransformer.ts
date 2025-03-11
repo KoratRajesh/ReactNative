@@ -1,5 +1,5 @@
 import { MatchUgcMemes, MatchUgcMemesRaw } from '@api/v3/matches/types';
-import { OtherProfileRaw, OtherProfile } from '@types';
+import { OtherProfile, OtherProfileRaw } from '@types';
 
 const transformOtherProfile = (rawProfile: OtherProfileRaw): OtherProfile => {
   const { match_compatibility, match_details, other_user_profile } = rawProfile;
@@ -37,6 +37,7 @@ const transformOtherProfile = (rawProfile: OtherProfileRaw): OtherProfile => {
       isBffMatch: match_details.is_bff_match,
     },
     otherUserProfile: {
+      activityStatus: other_user_profile.activity_status,
       profileCompletionPercentage:
         other_user_profile.profile_completion_percentage ?? 0,
       artists: other_user_profile.artists?.map((artistRaw) => {
