@@ -48,19 +48,25 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
     onSuccess: (data) => {
       if (!isDataInitializedRef.current) {
         const newSelectedSeedArray: number[] = [];
+        const newSelectedTopics: number[] = [];
+        const newSelectedSubTopics: number[] = [];
         data.forEach((item) => {
           item.topics.forEach((seed) => {
             if (seed.isFollowed) {
               newSelectedSeedArray.push(seed.tagId);
+              newSelectedTopics.push(seed.tagId);
             }
             seed.subtopics?.forEach((subtopic) => {
               if (subtopic.isFollowed) {
                 newSelectedSeedArray.push(subtopic.tagId);
+                newSelectedSubTopics.push(subtopic.tagId);
               }
             });
           });
         });
         setSelectedSeeds(newSelectedSeedArray);
+        setSelectedTopics(newSelectedTopics);
+        setSelectedSubTopics(newSelectedSubTopics);
         isDataInitializedRef.current = true;
       }
     },
