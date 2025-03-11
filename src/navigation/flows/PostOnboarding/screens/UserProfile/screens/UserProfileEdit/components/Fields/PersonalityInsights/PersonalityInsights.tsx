@@ -24,14 +24,13 @@ import SectionUpdateSheet from '../../SectionUpdateSheet';
 
 const itemWidth = calculateItemWitdh(20, 6, Dimensions.get('screen').width);
 const PersonalityInsightsField = forwardRef<FieldRef, Props>(
-  ({ onTapAddNewInsite, onTapreorder }, ref) => {
+  ({ onTapAddNewInsite, onTapreorder, isEmpty }, ref) => {
     const openSheet = () => {
       // onTapAddNewInsite();
     };
     useImperativeHandle(ref, () => ({ onAddField: openSheet }));
     const data = [1, 2, 3, 4, 5, 6, 7, 8, 9];
     const menuSheetRef = useRef<BottomModalRef>(null);
-    const isEmpty = useRef(true);
 
     // const [currentIndex, setCurrentIndex] = useState(0);
     const viewabilityConfig = useRef({
@@ -122,7 +121,7 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
             <StyledText style={styles.headingText} variant="h3">
               My personality
             </StyledText>
-            <Show when={!isEmpty.current}>
+            <Show when={!isEmpty}>
               <StyledText style={styles.headingText} variant="b2-m">
                 Added 1/10
               </StyledText>
@@ -133,7 +132,7 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
           </StyledText>
         </View>
         <Show
-          when={!isEmpty.current}
+          when={!isEmpty}
           fallback={
             <FastImage
               resizeMode="contain"

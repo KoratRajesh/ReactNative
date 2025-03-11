@@ -651,6 +651,14 @@ const Card = forwardRef<EditCardRef, Props>(
               <View style={styles.sectionDivider} />
               <PersonalityInsightsField
                 ref={personalityInsightsFieldRef}
+                isEmpty={false}
+                onTapAddNewInsite={navigateToInsightsMainScreen}
+                onTapreorder={navigateToAllInsights}
+              />
+              <View style={styles.sectionDivider} />
+              <PersonalityInsightsField
+                ref={personalityInsightsFieldRef}
+                isEmpty
                 onTapAddNewInsite={navigateToInsightsMainScreen}
                 onTapreorder={navigateToAllInsights}
               />
