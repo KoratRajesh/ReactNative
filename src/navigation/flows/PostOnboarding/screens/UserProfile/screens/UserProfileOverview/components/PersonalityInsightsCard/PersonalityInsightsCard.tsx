@@ -14,8 +14,8 @@ const PersonalityInsightsCard = ({ onTapCard }: Props) => {
       <AnimatedLottieView
         ref={lottieRef}
         autoPlay
+        loop
         cacheComposition={false}
-        loop={false}
         source={require('@assets/lottie/personality-insights/pi_with_bg.json')}
         speed={1.5}
         style={styles.piLottie}

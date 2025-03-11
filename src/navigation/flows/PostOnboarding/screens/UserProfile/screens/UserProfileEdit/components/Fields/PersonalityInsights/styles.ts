@@ -2,6 +2,14 @@ import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
+  addPersonality: {
+    bottom: dimensions[3],
+    color: colors.common.white,
+    left: dimensions[3],
+    position: 'absolute',
+    right: 12,
+    textAlign: 'center',
+  },
   bodyView: {
     backgroundColor: colors.primary.blueShadesBlue_10,
     borderColor: colors.divider.dividerWhiteDiv,
@@ -58,6 +66,14 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
     justifyContent: 'space-between',
   },
+  piLottie: {
+    alignSelf: 'center',
+    height: 110,
+    position: 'absolute',
+    top: 26,
+    width: 140,
+  },
+  plusIcon: { alignSelf: 'center', bottom: 56, position: 'absolute' },
   rowWrapper: { flexDirection: 'row', justifyContent: 'space-between' },
   sheetWrapper: {
     flexDirection: 'column',

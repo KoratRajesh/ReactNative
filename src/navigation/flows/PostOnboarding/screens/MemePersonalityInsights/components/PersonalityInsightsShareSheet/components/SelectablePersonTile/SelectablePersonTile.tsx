@@ -13,7 +13,7 @@ const TILE_BUTTON_SHADOW = {
   y: dimensions[1],
 };
 
-const ITEM_NAME_CHAR_LIMIT = 11;
+const ITEM_NAME_CHAR_LIMIT = 8;
 const SelectablePersonTile = ({
   description,
   imageUrl,
@@ -65,6 +65,7 @@ const SelectablePersonTile = ({
         }
       >
         <StyledText
+          numberOfLines={1}
           style={styles.name}
           variant={listType === 'vertical' ? 'b2-m' : 'c1-m'}
         >

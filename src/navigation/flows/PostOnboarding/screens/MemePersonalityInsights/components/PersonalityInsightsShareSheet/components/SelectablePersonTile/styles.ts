@@ -35,6 +35,7 @@ const styles = StyleSheet.create({
   hWrapper: {
     alignItems: 'center',
     gap: dimensions[2],
+    width: dimensions[14],
   },
   image: {
     aspectRatio: 1 / 1,
@@ -71,6 +72,7 @@ const styles = StyleSheet.create({
   },
   vWrapper: {
     alignItems: 'center',
+    backgroundColor: colors.red,
     flexDirection: 'row',
     gap: dimensions[3],
   },

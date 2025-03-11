@@ -30,7 +30,7 @@ const PlatformTile = ({ title, onPress, bookmarkChild }: Props) => {
           style={styles.icon}
         />
       </Show>
-      <StyledText style={styles.title} variant="c1-m">
+      <StyledText numberOfLines={1} style={styles.title} variant="c1-m">
         {title == 'Twitter' ? 'X' : title}
       </StyledText>
     </Pressable>

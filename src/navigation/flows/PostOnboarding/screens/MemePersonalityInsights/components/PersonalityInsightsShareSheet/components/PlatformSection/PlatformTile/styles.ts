@@ -8,12 +8,13 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.full,
     width: dimensions[10],
   },
-  title: { color: colors.typography.vampireBlack },
+  title: { color: colors.typography.onyx },
   wrapper: {
     alignItems: 'center',
     flexDirection: 'column',
     gap: dimensions[2],
-    minWidth: dimensions[14],
+    paddingTop: dimensions[1],
+    width: dimensions[14],
   },
 });
 

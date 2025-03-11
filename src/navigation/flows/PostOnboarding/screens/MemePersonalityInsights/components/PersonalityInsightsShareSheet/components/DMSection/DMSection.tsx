@@ -43,6 +43,7 @@ const DMSection = ({
       <View
         style={{
           overflow: 'hidden',
+          marginVertical: 20,
         }}
       >
         <View style={styles.wrapper}>

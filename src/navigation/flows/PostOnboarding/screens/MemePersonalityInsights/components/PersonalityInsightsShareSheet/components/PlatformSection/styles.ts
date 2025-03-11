@@ -10,9 +10,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[5],
   },
   headerWrapper: {
-    gap: dimensions[4],
+    gap: dimensions[2],
   },
-  wrapper: { gap: dimensions[4], paddingHorizontal: dimensions[5] },
+  wrapper: { gap: dimensions[2.5], paddingHorizontal: dimensions[5] },
 });
 
 export default styles;

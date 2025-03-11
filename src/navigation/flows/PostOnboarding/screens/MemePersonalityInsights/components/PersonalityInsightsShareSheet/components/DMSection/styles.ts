@@ -13,7 +13,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
   listWrapper: {
-    gap: dimensions[7],
+    gap: dimensions[2.5],
     paddingBottom: 4,
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
@@ -33,7 +33,7 @@ const styles = StyleSheet.create({
     color: colors.typography.onyx,
   },
   wrapper: {
-    gap: dimensions[5],
+    gap: dimensions[2],
   },
 });
 

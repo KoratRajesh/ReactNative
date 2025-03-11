@@ -99,8 +99,8 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
             (Object.keys(joinedCommunities ?? {}).length ?? 0) === 0
               ? '25'
               : (chatList?.length ?? 0) < 4
-              ? '70%'
-              : '90%',
+              ? '60%'
+              : '60%',
           ]}
           onDismiss={dismissHandler}
         >

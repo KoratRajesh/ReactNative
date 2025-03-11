@@ -7,7 +7,7 @@ export interface Props {
   screen: string;
   flow: 'ugc' | 'post';
   onPlatformPress: () => void;
-  onCopyPress: () => void;
+  onCopyPress?: () => void;
 }
 
 export type PlatformList = Array<

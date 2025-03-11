@@ -21,10 +21,12 @@ import {
 } from '@navigation/flows/PostOnboarding/screens/UGC/screens/UgcMemePreview/gridCalculator';
 import { FlatList } from 'react-native-gesture-handler';
 import SectionUpdateSheet from '../../SectionUpdateSheet';
+import AnimatedLottieView from 'lottie-react-native';
 
 const itemWidth = calculateItemWitdh(20, 6, Dimensions.get('screen').width);
 const PersonalityInsightsField = forwardRef<FieldRef, Props>(
   ({ onTapAddNewInsite, onTapreorder, isEmpty }, ref) => {
+    const lottieRef = useRef<AnimatedLottieView>(null);
     const openSheet = () => {
       // onTapAddNewInsite();
     };
@@ -134,24 +136,73 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
         <Show
           when={!isEmpty}
           fallback={
-            <FastImage
-              resizeMode="contain"
-              source={require('@images/meme-personality-insights/empty_insights.webp')}
-              style={{
-                aspectRatio: 1.1,
-                height: dimensions[60],
-              }}
-            />
+            <View>
+              <FastImage
+                resizeMode="contain"
+                source={require('@images/meme-personality-insights/empty_insights.webp')}
+                style={{
+                  aspectRatio: 1.12,
+                  height: dimensions[60],
+                }}
+              />
+              <View
+                style={{
+                  height: '100%',
+                  position: 'absolute',
+                  aspectRatio: 0.93,
+                  justifyContent: 'center',
+                }}
+              >
+                <FastImage
+                  resizeMode="contain"
+                  source={require('@images/meme-personality-insights/empty_insights_BG.webp')}
+                  style={{
+                    height: '100%',
+                    width: '100%',
+                    borderRadius: borderRadii.sm,
+                    position: 'absolute',
+                  }}
+                />
+                <AnimatedLottieView
+                  ref={lottieRef}
+                  autoPlay
+                  loop
+                  cacheComposition={false}
+                  source={require('@assets/lottie/personality-insights/pi_without_bg.json')}
+                  speed={1.5}
+                  style={styles.piLottie}
+                />
+                <StyledText style={styles.addPersonality} variant="b2-m">
+                  Add personality insights to my profile
+                </StyledText>
+                <View style={styles.plusIcon}>
+                  <IconButton
+                    showShadow
+                    colorScheme="white"
+                    icon={
+                      <PlusIcon
+                        color={colors.primary.yaleBlue}
+                        size={dimensions[3]}
+                        strokeWidth={2}
+                      />
+                    }
+                    // onPress={navigateToPrevScreen}
+                  />
+                </View>
+              </View>
+            </View>
           }
         >
           <View style={styles.contentWrapper}>
             <View style={styles.header}>
-              <Pressable style={styles.headerButton} onPress={onTapreorder}>
-                <RearrangeIcon color={colors.primary.yaleBlue} />
-                <StyledText style={styles.title} variant="b2-m">
-                  Reorder
-                </StyledText>
-              </Pressable>
+              <Show when={data.length > 1}>
+                <Pressable style={styles.headerButton} onPress={onTapreorder}>
+                  <RearrangeIcon color={colors.primary.yaleBlue} />
+                  <StyledText style={styles.title} variant="b2-m">
+                    Reorder
+                  </StyledText>
+                </Pressable>
+              </Show>
               <Show when={data.length < 10}>
                 <Pressable
                   style={styles.headerButton}

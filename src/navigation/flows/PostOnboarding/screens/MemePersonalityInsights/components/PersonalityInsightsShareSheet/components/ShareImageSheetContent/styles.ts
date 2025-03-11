@@ -3,8 +3,7 @@ import { colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   header: {
-    gap: dimensions[5],
-    paddingVertical: dimensions[4],
+    paddingTop: dimensions[5],
   },
   headerTitle: { color: colors.typography.vampireBlack },
   headerTitleWrapper: {

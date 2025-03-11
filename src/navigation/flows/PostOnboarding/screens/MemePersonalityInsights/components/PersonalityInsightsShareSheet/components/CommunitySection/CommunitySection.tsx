@@ -45,6 +45,7 @@ const CommunitySection = ({ communities, selectedRooms, onSelect }: Props) => {
             data={communities}
             keyExtractor={(item) => item.chatroomId}
             renderItem={renderItem}
+            scrollEnabled={communities.length > 4}
           />
         </View>
       </View>

@@ -146,11 +146,10 @@ const RemoveButton = ({ onPress }: CrossButtonProps) => {
   return (
     <View style={styles.crossButton}>
       <IconButton
-        colorScheme="darkblue"
-        size="md"
-        icon={
-          <CrossIcon color={colors.background.white} size={dimensions[4]} />
-        }
+        showShadow
+        colorScheme="blue"
+        icon={<CrossIcon color={colors.common.white} size={dimensions[2.5]} />}
+        size="sm"
         onPress={onPress}
       />
     </View>

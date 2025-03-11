@@ -49,7 +49,7 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
 
   useEffect(() => {
     const contentTimeout = setTimeout(() => setShowContent(true), 500);
-    const footerTimeout = setTimeout(() => setShowFooterHeader(true), 2500);
+    const footerTimeout = setTimeout(() => setShowFooterHeader(true), 4000);
 
     return () => {
       clearTimeout(contentTimeout);
@@ -104,10 +104,10 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
   useEffect(() => {
     const timeout1 = setTimeout(() => {
       setShowTip(true);
-    }, 6000);
+    }, 8000);
     const timeout2 = setTimeout(() => {
       setShowTip(false);
-    }, 8000);
+    }, 13000);
     return () => {
       clearTimeout(timeout1);
       clearTimeout(timeout2);
@@ -170,7 +170,7 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
 
         {showFooterHeader ? (
           <Animated.View
-            entering={FadeInDown.duration(800)}
+            entering={FadeInDown.duration(600)}
             style={[styles.footer, buttonWrapperStyle]}
           >
             <View style={styles.divider} />
@@ -192,7 +192,7 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
       </View>
       {showFooterHeader ? (
         <Animated.View
-          entering={FadeInUp.duration(800)}
+          entering={FadeInUp.duration(600)}
           style={[styles.headerWrap, wrapperStyle]}
         >
           <View style={styles.headerButtons}>

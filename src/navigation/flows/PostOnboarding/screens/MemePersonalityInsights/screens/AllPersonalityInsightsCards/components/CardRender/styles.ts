@@ -1,5 +1,5 @@
 import { MARGIN } from '@components/shared/SortableList/config';
-import { borderRadii, colors, dimensions } from '@foundation';
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -15,6 +15,10 @@ const styles = StyleSheet.create({
     minWidth: '33%',
   },
   crossButton: {
+    backgroundColor: colors.primary.yaleBlue,
+    borderColor: colors.common.white,
+    borderRadius: borderRadii.full,
+    borderWidth: borderWidths.normal,
     position: 'absolute',
     right: -dimensions[1.5],
     top: -dimensions[1],

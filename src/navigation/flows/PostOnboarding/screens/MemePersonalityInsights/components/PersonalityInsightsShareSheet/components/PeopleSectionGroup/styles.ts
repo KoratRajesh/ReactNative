@@ -8,8 +8,6 @@ const styles = StyleSheet.create({
   },
   contentWrapper: {
     flex: 1,
-    gap: dimensions[3],
-    paddingVertical: dimensions[7],
   },
   recentsSectionWrapper: {
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,

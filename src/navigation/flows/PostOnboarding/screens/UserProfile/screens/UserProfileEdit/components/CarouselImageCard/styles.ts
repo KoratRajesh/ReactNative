@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { borderRadii, colors, dimensions } from '@foundation';
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 const CARD_PADDING = dimensions[1];
 
@@ -15,7 +15,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     aspectRatio: 1,
     backgroundColor: colors.primary.yaleBlue,
-    borderRadius: borderRadii['full'],
+    borderColor: colors.common.white,
+    borderRadius: borderRadii.full,
+    borderWidth: borderWidths.normal,
     justifyContent: 'center',
     marginRight: dimensions[2],
     position: 'absolute',

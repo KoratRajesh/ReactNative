@@ -1,4 +1,10 @@
-import { Animated, LayoutChangeEvent, Pressable, View } from 'react-native';
+import {
+  Animated,
+  Easing,
+  LayoutChangeEvent,
+  Pressable,
+  View,
+} from 'react-native';
 import styles from './styles';
 import {
   BottomSheet,
@@ -27,6 +33,7 @@ import Tip from '@components/oasis/Tooltip/Tip';
 import * as Reanimated from 'react-native-reanimated';
 import { FadeIn, FadeOut } from 'react-native-reanimated';
 import ShareFeedbackButtons from '../ShareFeedbackButtons';
+import * as Haptics from 'expo-haptics';
 
 const BUTTONS_HEIGHT = 64;
 const gradientColors = ['#475A4E', '#2F3B41'];
@@ -67,6 +74,7 @@ const PersonalityInsightsMainCard = ({
   };
 
   const onTapAddToProfile = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     setTimeout(() => {
       addToProfileGuideSheetRef.current?.present();
     }, 50);
@@ -77,11 +85,12 @@ const PersonalityInsightsMainCard = ({
     setShowShareFeedback(true);
   };
   const onTapThatsMe = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     startRotation();
-    setTimeout(() => {
-      setShowAddToMyProfile(true);
-      setShowAddToToolTip(true);
-    }, 500);
+    // setTimeout(() => {
+    //   setShowAddToMyProfile(true);
+    //   setShowAddToToolTip(true);
+    // }, 500);
   };
 
   const onSubmitFeedback = () => {
@@ -98,23 +107,35 @@ const PersonalityInsightsMainCard = ({
 
   const startRotation = () => {
     raysLottieRef.current?.play();
-    Animated.sequence([
-      Animated.timing(rotation, {
-        toValue: 1,
-        duration: 500,
-        useNativeDriver: true,
-      }),
-      Animated.timing(rotation, {
-        toValue: 0,
-        duration: 500,
-        useNativeDriver: true,
-      }),
-    ]).start();
+    Animated.timing(rotation, {
+      toValue: 1, // Rotate to 24deg
+      duration: 300,
+      useNativeDriver: true,
+    }).start(() => {
+      rotation.setValue(0);
+      setShowAddToMyProfile(true);
+      setShowAddToToolTip(true);
+    });
+    // Animated.sequence([
+    //   Animated.timing(rotation, {
+    //     toValue: 1,
+    //     duration: 200,
+    //     useNativeDriver: true,
+    //   }),
+    //   Animated.timing(rotation, {
+    //     toValue: 0,
+    //     duration: 200,
+    //     useNativeDriver: true,
+    //   }),
+    // ]).start(() => {
+    //   setShowAddToMyProfile(true);
+    //   setShowAddToToolTip(true);
+    // });
   };
 
   const rotateInterpolate = rotation.interpolate({
     inputRange: [0, 1],
-    outputRange: ['0deg', '45deg'],
+    outputRange: ['0deg', '24deg'],
   });
 
   const [imageWidth, setImageWidth] = useState(0);
@@ -337,6 +358,18 @@ const PersonalityInsightsMainCard = ({
         >
           <Show when={showButtons}>
             <View style={styles.buttonInsideWrap}>
+              <AnimatedSwitcher
+                isAddedInProfile={isAddedInProfile}
+                showAddToMyProfile={showAddToMyProfile}
+                showShareFeedback={showShareFeedback}
+                onTapAddToProfile={onTapAddToProfile}
+                onTapInfo={onTapInfo}
+                onTapNotMe={onTapNotMe}
+                onTapShareFeedback={onTapShareFeedback}
+                onTapThatsMe={onTapThatsMe}
+              />
+            </View>
+            {/* <View style={styles.buttonInsideWrap}>
               <Show
                 when={showAddToMyProfile || showShareFeedback}
                 fallback={
@@ -354,9 +387,6 @@ const PersonalityInsightsMainCard = ({
                     />
                   }
                 >
-                  {/* <RemoveFromProfileButtons 
-                   onTapRemove={onTapNotMe}
-                   />*/}
                   <AddToMyProfileButtons
                     isAdded={isAddedInProfile}
                     onTapAddToProfile={onTapAddToProfile}
@@ -364,7 +394,7 @@ const PersonalityInsightsMainCard = ({
                   />
                 </Show>
               </Show>
-            </View>
+            </View> */}
           </Show>
         </Animated.View>
       </Show>
@@ -403,5 +433,54 @@ const ThisWilllookTooltip = ({ top }: TooltipProps) => {
         </StyledText>
       </View>
     </RAnimated.View>
+  );
+};
+
+const AnimatedSwitcher = ({
+  showAddToMyProfile,
+  showShareFeedback,
+  isAddedInProfile,
+  onTapAddToProfile,
+  onTapInfo,
+  onTapShareFeedback,
+  onTapNotMe,
+  onTapThatsMe,
+}) => {
+  const opacity = useRef(new Animated.Value(0)).current;
+  const scale = useRef(new Animated.Value(0.9)).current;
+
+  useEffect(() => {
+    opacity.setValue(0);
+    scale.setValue(0.8);
+    Animated.sequence([
+      Animated.timing(opacity, {
+        toValue: 1,
+        duration: 300,
+        easing: Easing.out(Easing.ease),
+        useNativeDriver: true,
+      }),
+      Animated.spring(scale, {
+        toValue: 1,
+        friction: 6,
+        tension: 20,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, [showAddToMyProfile, showShareFeedback, isAddedInProfile, opacity, scale]);
+
+  return (
+    <Animated.View style={{ opacity, transform: [{ scale }] }}>
+      {showAddToMyProfile ? (
+        <AddToMyProfileButtons
+          isAdded={isAddedInProfile}
+          onTapAddToProfile={onTapAddToProfile}
+          onTapInfo={onTapInfo}
+        />
+      ) : showShareFeedback ? (
+        <ShareFeedbackButtons onTapShareFeedback={onTapShareFeedback} />
+      ) : (
+        <ItsMeOrNotButton onTapNotMe={onTapNotMe} onTapThatsMe={onTapThatsMe} />
+      )}
+    </Animated.View>
   );
 };
