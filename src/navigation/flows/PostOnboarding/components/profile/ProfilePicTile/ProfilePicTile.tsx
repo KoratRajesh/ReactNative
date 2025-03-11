@@ -1,8 +1,4 @@
-import { ReactElement, useMemo, useReducer, useRef, useState } from 'react';
-import { Pressable, View, StyleSheet } from 'react-native';
-import FastImage from 'react-native-fast-image';
-import { LinearGradient } from 'expo-linear-gradient';
-import AnimatedLottieView from 'lottie-react-native';
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   AnimatedModal,
   BottomSheet,
@@ -11,22 +7,38 @@ import {
   StyledText,
   Tooltip,
 } from '@components';
-import { colors, dimensions } from '@foundation';
-
-import styles from './styles';
-
 import type { MatchRecToolTipProps, Props } from './types';
-import { ComplimentSection } from '../PendingMatchCard/components';
-import { Blurhash } from 'react-native-blurhash';
-import { InfoBottomSheet } from '@navigation/flows/PostOnboarding/screens/InviteYourCrush/screens/CrushList/components';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { ReactElement, useMemo, useReducer, useRef, useState } from 'react';
+import { colors, dimensions } from '@foundation';
 import { useAppAssets, useFetchInitData } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
+
+import AnimatedLottieView from 'lottie-react-native';
+import { Blurhash } from 'react-native-blurhash';
+import { ComplimentSection } from '../PendingMatchCard/components';
+import FastImage from 'react-native-fast-image';
+import { InfoBottomSheet } from '@navigation/flows/PostOnboarding/screens/InviteYourCrush/screens/CrushList/components';
+import { LinearGradient } from 'expo-linear-gradient';
+import styles from './styles';
 
 const gradientColors = [
   'rgba(0, 0, 0, 0)',
   'rgba(0, 0, 0, 0.7)',
   'rgba(0, 0, 0, 1)',
 ];
+
+const ActiveTag = ({ title }: { title: string }) => {
+  return (
+    <View style={styles.activeTag}>
+      <View style={styles.activeIndicator}>
+        <View style={styles.activeIndicatorDot} />
+      </View>
+      <StyledText style={styles.activeText} variant="b2-m">
+        {title}
+      </StyledText>
+    </View>
+  );
+};
 
 const ProfilePicTile = ({
   children,
@@ -42,6 +54,8 @@ const ProfilePicTile = ({
   variant,
   compliment,
   onPressMatchRec,
+
+  activityStatus,
 }: Props) => {
   const [isImageLoaded, markImageAsLoaded] = useReducer(() => true, false);
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -160,6 +174,9 @@ const ProfilePicTile = ({
           </Show>
           {children}
         </LinearGradient>
+        <Show when={!!activityStatus}>
+          <ActiveTag title={activityStatus ?? ''} />
+        </Show>
       </View>
       <Show when={showMatchRecNudge}>
         <Pressable

@@ -1,3 +1,20 @@
+import { Artist, ProfileUgcMeme, WatchlistItem } from '@types';
+import {
+  BasicUserDetails,
+  ProfilePicTile,
+} from '@navigation/flows/PostOnboarding/components';
+import {
+  BingeListField,
+  DatingIntentionsField,
+  EmptyAboutMe,
+  LocationField,
+  MoreSectionsField,
+  MusicListField,
+  PhotoDumpField,
+  ProfessionField,
+  PromptAnswerField,
+  UgcMemesField,
+} from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields';
 import {
   IconButton,
   PlusIcon,
@@ -6,33 +23,17 @@ import {
   StyledText,
   TipsIcon,
 } from '@components';
-import styles from './styles';
-import {
-  BasicUserDetails,
-  ProfilePicTile,
-} from '@navigation/flows/PostOnboarding/components';
-import { useFetchMemesQuery, useUserDetailsQuery } from '@hooks';
-import { getAge } from '@utils';
-import { BottomSheetScrollView } from '@gorhom/bottom-sheet';
-import {
-  BingeListField,
-  LocationField,
-  MusicListField,
-  PhotoDumpField,
-  ProfessionField,
-  PromptAnswerField,
-  MoreSectionsField,
-  UgcMemesField,
-  EmptyAboutMe,
-  DatingIntentionsField,
-} from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields';
-import { Artist, ProfileUgcMeme, WatchlistItem } from '@types';
 import { Pressable, View } from 'react-native';
 import { colors, dimensions, gradients } from '@foundation';
-import { useMemo } from 'react';
+import { useFetchMemesQuery, useUserDetailsQuery } from '@hooks';
+
+import { BottomSheetScrollView } from '@gorhom/bottom-sheet';
+import EmptyPromtField from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields/EmptyPromt';
 import FastImage from 'react-native-fast-image';
 import { Props } from './types';
-import EmptyPromtField from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields/EmptyPromt';
+import { getAge } from '@utils';
+import styles from './styles';
+import { useMemo } from 'react';
 
 type WatchList = Pick<WatchlistItem, 'externalId' | 'name' | 'thumbnailUrl'>[];
 
@@ -100,6 +101,7 @@ const ViewProfileSheet = ({
         </Show>
         <PaddedWrapper>
           <ProfilePicTile
+            activityStatus={null}
             compliment={null}
             isSuperLiked={false}
             name={data.firstName ?? ''}

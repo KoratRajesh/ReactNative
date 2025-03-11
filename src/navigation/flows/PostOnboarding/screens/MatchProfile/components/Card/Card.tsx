@@ -126,6 +126,7 @@ const CardContent = ({ userData }: Props) => {
       >
         <PaddedWrapper>
           <ProfilePicTile
+            activityStatus={otherUserProfile.activityStatus}
             compliment={null}
             isSuperLiked={false}
             name={otherUserProfile.firstName}
