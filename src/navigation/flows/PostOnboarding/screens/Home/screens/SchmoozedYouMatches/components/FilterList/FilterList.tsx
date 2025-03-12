@@ -11,6 +11,7 @@ import VerificationModal from '../VerificationModal';
 import { useFetchSyBucketData } from '@hooks';
 import { useRef } from 'react';
 import { useUserDetailsQuery } from '@hooks';
+import styles from './styles';
 
 const FilterList = ({
   setOneTimeRef,
@@ -126,13 +127,10 @@ const FilterList = ({
   );
 
   return (
-    <View
-      style={{
-        paddingHorizontal: 20,
-      }}
-    >
+    <View>
       <FlatList
         horizontal
+        contentContainerStyle={styles.contentContainerStyle}
         data={visibleFilters}
         renderItem={renderItem}
         showsHorizontalScrollIndicator={false}
