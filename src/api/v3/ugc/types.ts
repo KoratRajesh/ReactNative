@@ -111,13 +111,39 @@ export type GetUGCTagsAPIResponse = {
 };
 
 export interface UgcTagsRaw {
-  categories: CategoryRaw;
-  misc_tags: CommonTagsRaw;
-  languages: CommonTagsRaw;
-  sports: CommonTagsRaw;
+  meme_vibe_seeds: CategoryRaw;
+  language_seeds: CommonTagsRaw;
+  filter_seeds: CommonTagsRaw;
   publish_sections: PublishSectionRaw;
 }
 
+export type CommonTagsRaw = {
+  seeds: SeedRaw[];
+  select_min: number;
+  select_max: number;
+  section_type: string;
+};
+
+export interface CategoryRaw {
+  seeds: CategorySeedRaw[];
+  select_min: number;
+  select_max: number;
+  section_type: string;
+}
+
+export interface CategorySeedRaw {
+  category_name: string;
+  topics: SeedRaw[];
+}
+
+export interface SeedRaw {
+  icon_url?: string;
+  subtopics?: SeedRaw[];
+  tag_name: string;
+  tag_title: string;
+  tag_id: number;
+  type: number;
+}
 export interface PublishSectionRaw {
   header: string;
   header_icon_url?: string;
@@ -132,55 +158,13 @@ export type PublishSectionSeedRaw = {
   label?: string;
 };
 
-export interface CategoryRaw {
-  header: string;
-  sub_header: string;
-  seeds: CategorySeedRaw[];
-  select_min: number;
-  select_max: number;
-  section_type: string;
-}
-
-export interface CategorySeedRaw {
-  id: number;
-  name: string;
-  type: number;
-  type_meta: string;
-  url: string;
-  groups: GroupRaw[];
-}
-
-export interface GroupRaw {
-  id: number;
-  name: string;
-  type: number;
-  type_meta: string;
-  is_selected?: boolean;
-  categoryId: number;
-  fromSearch?: boolean;
-  memeId?: number;
-}
-export type CommonTagsRaw = {
-  header: string;
-  seeds: CommonSeedRaw[];
-  select_min: number;
-  select_max: number;
-  section_type: string;
-};
-export interface CommonSeedRaw {
-  id: number;
-  name: string;
-  type: number;
-  type_meta: string;
-  is_selected?: boolean;
-}
-
 // --------------- UGC Memes ---------------
 
 export type TogglePublishSectionsPayload = {
   authToken: string;
   memeId: number;
   publish_sections: number[];
+  tags?: SingleUploadTag[];
 };
 
 export type FetchUgcMemesPayload = {
@@ -300,9 +284,8 @@ export type UpdateUgcProfilePayloadRaw = {
 export type UgcTags = CamelCasedPropertiesDeep<UgcTagsRaw>;
 export type Category = CamelCasedPropertiesDeep<CategoryRaw>;
 export type CategorySeed = CamelCasedPropertiesDeep<CategorySeedRaw>;
-export type Group = CamelCasedPropertiesDeep<GroupRaw>;
+export type CommonSeed = CamelCasedPropertiesDeep<SeedRaw>;
 export type CommonTags = CamelCasedPropertiesDeep<CommonTagsRaw>;
-export type CommonSeed = CamelCasedPropertiesDeep<CommonSeedRaw>;
 export type PublishSectionSeed =
   CamelCasedPropertiesDeep<PublishSectionSeedRaw>;
 

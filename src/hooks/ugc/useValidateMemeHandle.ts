@@ -4,7 +4,6 @@ import {
   retryCondition,
   retryDelayCondition,
 } from '@utils';
-// searchHandleName
 import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from '../auth';
 

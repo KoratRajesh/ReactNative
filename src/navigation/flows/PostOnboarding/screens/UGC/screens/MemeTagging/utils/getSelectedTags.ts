@@ -12,7 +12,8 @@ const getBlurhash = async (image: string): Promise<string> => {
 const getSelectedTags = async (
   memeTaaggingData: MemeTaggingData,
   setUploadProgress: (progress: number) => void,
-  generateBlurhash: boolean
+  generateBlurhash: boolean,
+  isForUpdate?: boolean
 ) => {
   const ugcMemes = Array.from(memeTaaggingData.ugcMemes.values());
   try {
@@ -25,70 +26,76 @@ const getSelectedTags = async (
         const publishSections: number[] = [];
         let blurhash = '';
         meme.publishSections.forEach((source) => publishSections.push(source));
-
         meme.miscTags.forEach((tag) =>
-          tags.push({ id: tag.id, name: tag.name, type: tag.type })
+          tags.push({ id: tag.tagId, name: tag.tagName, type: tag.type })
         );
         meme.languages.forEach((tag) =>
-          tags.push({ id: tag.id, name: tag.name, type: tag.type })
+          tags.push({ id: tag.tagId, name: tag.tagName, type: tag.type })
         );
-
         meme.categories.forEach((category) => {
           tags.push({
-            id: category.id,
-            name: category.name,
+            id: category.tagId,
+            name: category.tagName,
             type: category.type,
           });
-          category.groups.forEach((seed) => {
-            switch (seed.typeMeta) {
-              case 'artist':
-                artists.push({ external_id: seed.id });
-                break;
-              case 'movies':
-                movies.push({ external_id: seed.id });
-                break;
-              case 'tv_shows':
-                tvShows.push({ external_id: seed.id });
-                break;
-              default:
-                tags.push({
-                  id: seed.id,
-                  name: seed.name,
-                  type: seed.type,
-                });
-            }
+          category.groups.forEach((topic) => {
+            tags.push({
+              id: topic.tagId,
+              name: topic.tagName,
+              type: topic.type,
+            });
           });
         });
         if (generateBlurhash) {
           blurhash = await getBlurhash(meme.local.path);
         }
-        const data = await uploadImageToS3({
-          filePath: meme.local.path,
-          type: 'UGC_MEME',
-          mime: meme.local.mime,
-        });
-        const cloudinaryUrl = data?.url || '';
-        const mediaType = cloudinaryUrl.endsWith('.mp4') ? 'video' : 'image';
+        if (!isForUpdate) {
+          const data = await uploadImageToS3({
+            filePath: meme.local.path,
+            type: 'UGC_MEME',
+            mime: meme.local.mime,
+          });
+          const cloudinaryUrl = data?.url || '';
+          const mediaType = cloudinaryUrl.endsWith('.mp4') ? 'video' : 'image';
 
-        setUploadProgress(((index + 1) / ugcMemes.length) * 100);
-        const ugcMeme: NewUserMeme = {
-          external_tags: {
-            artists,
-            movies,
-            tv_shows: tvShows,
-          },
-          publish_sections: publishSections,
-          tags,
-          media_type: mediaType,
-          url: data?.url ?? '',
-          s3_upload_id: data?.awsId,
-          cloudinary_public_id: null,
-        };
+          setUploadProgress(((index + 1) / ugcMemes.length) * 100);
+          const ugcMeme: NewUserMeme = {
+            external_tags: {
+              artists,
+              movies,
+              tv_shows: tvShows,
+            },
+            publish_sections: publishSections,
+            tags: publishSections.includes(2) ? tags : [],
+            media_type: mediaType,
+            url: data?.url ?? '',
+            s3_upload_id: data?.awsId,
+            cloudinary_public_id: null,
+          };
 
-        if (blurhash.length > 0) {
-          ugcMeme['content_blurhash'] = blurhash;
+          if (blurhash.length > 0) {
+            ugcMeme['content_blurhash'] = blurhash;
+          }
+          return ugcMeme;
+        } else {
+          const ugcMeme: NewUserMeme = {
+            external_tags: {
+              artists,
+              movies,
+              tv_shows: tvShows,
+            },
+            publish_sections: publishSections,
+            tags: publishSections.includes(2) ? tags : [],
+            media_type: '',
+            url: '',
+            s3_upload_id: '',
+            cloudinary_public_id: null,
+          };
+          if (blurhash.length > 0) {
+            ugcMeme['content_blurhash'] = blurhash;
+          }
+          return ugcMeme;
         }
-        return ugcMeme;
       })
     );
     return { user_memes };

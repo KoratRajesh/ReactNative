@@ -31,6 +31,7 @@ const transformInitData = (rawData: Init_Raw) => {
     ),
     showPositiveReactionNudge: rawData.show_positive_reaction_nudge ?? false,
     isValentineCampaignActive: rawData.is_valentine_campaign_active ?? false,
+    isWomensDayCampaignActive: rawData.is_womens_day_campaign_active ?? false,
     showUpdateDatingIntentionsBottomSheet:
       rawData.show_update_dating_intentions_bottom_sheet,
     datingIntentionChoicesWithDescription:
@@ -165,7 +166,12 @@ const transformInitData = (rawData: Init_Raw) => {
       },
       maxDelete: rawData.all_ugc_related_configs.max_delete,
       maxPin: rawData.all_ugc_related_configs.max_pin,
-      faqList: rawData.all_ugc_related_configs.faq_list ?? [],
+      faqList:
+        rawData.all_ugc_related_configs.faq_list.map((faq) => ({
+          body: faq.body,
+          title: faq.title,
+          visibleFor: faq.visible_for,
+        })) ?? [],
     },
 
     photoUploadPlaceholder: {

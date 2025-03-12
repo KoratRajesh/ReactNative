@@ -1,4 +1,4 @@
-import { dimensions, gridSystem } from '@foundation';
+import { dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -11,12 +11,20 @@ const styles = StyleSheet.create({
     marginBottom: dimensions[3],
     paddingBottom: dimensions[3],
   },
+  headerText: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[2],
+  },
+  headerWrap: {
+    alignItems: 'center',
+  },
   innerWrapper: {
-    gap: dimensions[8],
+    gap: dimensions[6],
   },
   leaves: {
-    height: dimensions[5],
-    width: dimensions[2],
+    aspectRatio: 192 / 25,
+    height: dimensions[6],
   },
   metaTextView: {
     alignItems: 'center',
@@ -30,10 +38,9 @@ const styles = StyleSheet.create({
     gap: dimensions[4.5],
   },
   textIcon: { alignSelf: 'center' },
-  titleView: { flexDirection: 'row', justifyContent: 'center' },
   wrapper: {
     flex: 1,
-    paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
+    paddingHorizontal: dimensions[5],
   },
 });
 

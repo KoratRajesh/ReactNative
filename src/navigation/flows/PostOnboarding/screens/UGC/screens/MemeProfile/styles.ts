@@ -6,7 +6,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.common.white,
     borderRadius: dimensions[3],
     gap: dimensions[4],
-    marginBottom: 28,
+    marginBottom: dimensions[1],
     marginHorizontal: gridSystem.nestedGrid.horizontalPadding,
     padding: dimensions[4],
   },

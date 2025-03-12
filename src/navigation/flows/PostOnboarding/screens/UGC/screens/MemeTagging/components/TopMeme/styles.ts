@@ -1,27 +1,26 @@
-import { colors, dimensions } from '@foundation';
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   crossButton: {
+    backgroundColor: colors.common.black,
+    borderRadius: borderRadii.full,
+    padding: dimensions[1],
     position: 'absolute',
-    right: -5,
-    top: -8,
+    right: -dimensions[2],
+    top: -dimensions[2],
   },
 
   memeContainer: {
     flexDirection: 'column',
     gap: dimensions[2],
-    marginVertical: dimensions[2],
     paddingHorizontal: dimensions[16],
-  },
-  metaText: {
-    color: colors.typography.vampireBlack,
-    marginBottom: 8,
-    textAlign: 'center',
   },
   topMeme: {
     aspectRatio: 1 / 1,
-    borderRadius: dimensions[3],
+    borderColor: colors.divider.dividerWhiteDiv,
+    borderRadius: borderRadii.sm,
+    borderWidth: borderWidths.thicker,
     justifyContent: 'center',
     width: '100%',
   },

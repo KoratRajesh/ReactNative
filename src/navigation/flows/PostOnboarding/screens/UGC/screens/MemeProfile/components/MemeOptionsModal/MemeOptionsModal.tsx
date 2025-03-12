@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Pressable, Dimensions, Animated } from 'react-native';
+import { View, Pressable, Dimensions, Animated, Easing } from 'react-native';
 import AnimatedLottieView from 'lottie-react-native';
 
 import { NewUgcMeme } from '@types';
@@ -54,10 +54,10 @@ const MemeOptionsModal = ({
       optionsViewRef.current?.measure((_, __, ___, height) => {
         setOptionsHeight(height);
       });
-
       Animated.timing(opacity.current, {
         toValue: 1,
-        duration: 200,
+        duration: 50,
+        easing: Easing.out(Easing.quad),
         useNativeDriver: true,
       }).start();
     }

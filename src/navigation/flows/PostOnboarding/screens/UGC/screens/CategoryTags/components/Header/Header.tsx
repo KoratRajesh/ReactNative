@@ -5,10 +5,9 @@ import styles from './styles';
 import { Props } from './types';
 import { useNavigation } from '@react-navigation/native';
 import { CategorySeedNavigationProp } from '../../types';
-import { useMemeTaggingData } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 
-const Header = ({ onPressNext }: Props) => {
+const Header = ({ onPressDone, selectedCategoriesCount }: Props) => {
   const navigation = useNavigation<CategorySeedNavigationProp>();
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack()) {
@@ -19,9 +18,6 @@ const Header = ({ onPressNext }: Props) => {
       });
     }
   };
-  const { data: selectedCategories } = useMemeTaggingData({
-    select: (data) => data.currentMeme.categories,
-  });
   return (
     <View style={styles.wrapper}>
       <TopNavIconButton
@@ -29,10 +25,10 @@ const Header = ({ onPressNext }: Props) => {
         onPress={navigateToPrevScreen}
       />
       <BaseButton
-        isDisabled={!selectedCategories || selectedCategories.size == 0}
-        label="Next"
+        isDisabled={selectedCategoriesCount === 0}
+        label="Done"
         size="sm"
-        onPress={onPressNext}
+        onPress={onPressDone}
       />
     </View>
   );

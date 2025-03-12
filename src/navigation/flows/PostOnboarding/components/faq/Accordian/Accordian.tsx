@@ -52,7 +52,7 @@ const Accordian = forwardRef<AccordianRef, Props>(
         >
           <StyledText
             style={{ flex: 1, marginRight: dimensions[1.5] }}
-            variant="b2-b"
+            variant="b1-m"
           >
             {title}
           </StyledText>

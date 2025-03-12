@@ -24,13 +24,6 @@ const MemeProfileOptionsModal = ({
     }, 100);
   }, [navigation, onClose]);
 
-  // const navigateSelectionScreen = useCallback(() => {
-  //   onClose();
-  //   setTimeout(() => {
-  //     // navigation.navigate('UgcActions', { ugcMemeId: -1 });
-  //   }, 100);
-  // }, [onClose]);
-
   const navigateToUgcGuidelines = useCallback(() => {
     onClose();
     setTimeout(() => {
@@ -74,7 +67,7 @@ const MemeProfileOptionsModal = ({
     select: (data) => data.ugcUser,
   });
 
-  const isFeaturedCreator = ugcUser?.type === 'UGC_FEATURED_CREATOR' ?? false;
+  const isFeaturedCreator = ugcUser?.type === 'UGC_FEATURED_CREATOR';
 
   const optionsToRender = useMemo(() => {
     if (isFeaturedCreator) {

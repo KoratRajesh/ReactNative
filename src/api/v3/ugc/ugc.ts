@@ -9,20 +9,22 @@ import {
 } from './utils';
 
 import { matchUgcMemesTransformer } from '@api/v2/users/profiles/utils';
+import { SingleUploadTag } from './types';
 
 const PATH_PREFIX = '/v3/ugc';
+const TAGS_PREFIX = '/v4/ugc';
 
 /**
  * Fetches all user-generated content tags using the provided authentication token.
  *
  * @param {ApiTypes.GetUGCTagsAPIPayload} authToken - the authentication token
- * @return {Promise<{ data: ReturnType<typeof transformUgcTags> }> the fetched user-generated content tags
+ * @return {Promise<{ data: ReturnType<typeof transformUgcTags> }>} the fetched user-generated content tags
  */
 export const fetchAllUgcTags = async ({
   authToken,
 }: ApiTypes.GetUGCTagsAPIPayload) => {
   const { data } = await fetcher<ApiTypes.GetUGCTagsAPIResponse>(
-    `${PATH_PREFIX}/memes/tags`,
+    `${TAGS_PREFIX}/memes/tags`,
     {
       headers: getHeaders({ authToken }),
     }
@@ -185,9 +187,16 @@ export const fetchUgcMemes = async ({
 export const toggleMemePublishSections = async ({
   authToken,
   publish_sections,
+  tags,
   memeId,
 }: ApiTypes.TogglePublishSectionsPayload) => {
-  const payload = { publish_sections };
+  const payload: {
+    publish_sections: typeof publish_sections;
+    tags?: SingleUploadTag[];
+  } = { publish_sections };
+  if (tags && tags.length > 0) {
+    payload.tags = tags;
+  }
   const data = await fetcher<ApiTypes.CommonSuccessResponse>(
     `${PATH_PREFIX}/user/me/memes/${memeId}`,
     {

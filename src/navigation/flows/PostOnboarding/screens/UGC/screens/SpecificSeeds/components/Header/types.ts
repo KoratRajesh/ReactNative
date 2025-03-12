@@ -1,3 +1,3 @@
-export type Props = {
-  onPressSave: () => void;
-};
+// export type Props = {
+//   onPressSave: () => void;
+// };

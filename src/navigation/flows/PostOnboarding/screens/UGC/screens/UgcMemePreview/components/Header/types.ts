@@ -6,4 +6,5 @@ export type Props = {
   showMenu: boolean;
   meme: NewUgcMeme;
   onDeletePress: (textKey: string) => void;
+  navigateToTagingScreen: () => void;
 };

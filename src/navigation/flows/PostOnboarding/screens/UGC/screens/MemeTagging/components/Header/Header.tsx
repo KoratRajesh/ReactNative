@@ -1,4 +1,4 @@
-import { BackWithShaftIcon, OutlinedText, TopNavIconButton } from '@components';
+import { CrossIcon, OutlinedText, TopNavIconButton } from '@components';
 import { dimensions } from '@foundation';
 import { View } from 'react-native';
 import styles from './styles';
@@ -22,7 +22,7 @@ const Header = () => {
   return (
     <View style={styles.wrapper}>
       <TopNavIconButton
-        icon={<BackWithShaftIcon size={dimensions[5]} />}
+        icon={<CrossIcon size={dimensions[6]} />}
         onPress={navigateToPrevScreen}
       />
       <OutlinedText variant="h2-pro">Tag the memes</OutlinedText>

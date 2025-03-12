@@ -5,4 +5,5 @@ export interface Props {
   onChange: (isEnabled: boolean) => Promise<void>;
   icon: React.ReactNode;
   toggleEnabled?: boolean;
+  scope: 'global' | 'meme';
 }

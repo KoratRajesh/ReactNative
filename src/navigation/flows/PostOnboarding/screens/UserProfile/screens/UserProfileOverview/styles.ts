@@ -12,6 +12,9 @@ const styles = StyleSheet.create({
     width: 291,
   },
   listWrapper: { paddingTop: dimensions[2] },
+  memeSectionView: {
+    paddingHorizontal: dimensions[5],
+  },
   metaText: {
     textAlign: 'center',
   },
@@ -42,6 +45,9 @@ const styles = StyleSheet.create({
   },
   premiumNudgeWrapper: {
     marginHorizontal: 20,
+  },
+  spacingView: {
+    height: 20,
   },
   valentineOfferWrapper: {
     bottom: 28,

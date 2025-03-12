@@ -1,13 +1,6 @@
-import { Dimensions, Modal, Pressable, View } from 'react-native';
+import * as Haptics from 'expo-haptics';
 
-import {
-  BottomSheet,
-  BottomSheetProvider,
-  BottomSheetRef,
-  ScreenFrame,
-  Show,
-  StyledText,
-} from '@components';
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   AppRatingCard,
   FooterCard,
@@ -18,27 +11,27 @@ import {
   PurchaseCard,
   ValentineOfferCard,
 } from './components';
-
-import * as Haptics from 'expo-haptics';
-
-import { colors, dimensions } from '@foundation';
 import {
-  useFetchAvailableItems,
-  useFetchInitData,
-  useFetchUgcProfile,
-} from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
+  BottomSheet,
+  BottomSheetProvider,
+  BottomSheetRef,
+  ScreenFrame,
+  Show,
+  StyledText,
+} from '@components';
+import { Dimensions, Modal, Pressable, View } from 'react-native';
 import {
   InviteConnectionsBottomSheet,
   MemeOfficerCard,
   PaymentInvoiceModal,
   ReferralCard,
 } from '@navigation/flows/PostOnboarding/components';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import type { PremiumMap, Props } from './types';
 import {
   RatingReviewAnswerContent,
   RatingReviewInterventionContent,
 } from '@navigation/flows/PostOnboarding/interventions';
-import { PurchasableGroupTypes } from '@types';
 import React, {
   useCallback,
   useEffect,
@@ -46,15 +39,21 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { ScrollView } from 'react-native-gesture-handler';
-import { useSharedValue } from 'react-native-reanimated';
+import { colors, dimensions } from '@foundation';
+import {
+  useFetchAvailableItems,
+  useFetchInitData,
+  useFetchUgcProfile,
+} from '@hooks';
+
 import { CreateHandleBottomSheet } from './components';
-import styles from './styles';
-import type { PremiumMap, Props } from './types';
-import { useFocusEffect } from '@react-navigation/native';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import Tip from '@components/oasis/Tooltip/Tip';
 import FastImage from 'react-native-fast-image';
+import { PurchasableGroupTypes } from '@types';
+import { ScrollView } from 'react-native-gesture-handler';
+import Tip from '@components/oasis/Tooltip/Tip';
+import styles from './styles';
+import { useFocusEffect } from '@react-navigation/native';
+import { useSharedValue } from 'react-native-reanimated';
 
 // Duration of each frame if the app is run in 60 FPS.
 const CARD_WIDTH = Dimensions.get('window').width * 0.8;
@@ -110,7 +109,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       isMonetizationEnabled: data.isMonetizationEnabled,
       showRatingCard: data.showRatingCard,
       userAppConfig: data.userAppConfig,
-      isValentineCampaignActive: data.isValentineCampaignActive,
+      isWomensDayCampaignActive: data.isWomensDayCampaignActive,
     }),
   });
 
@@ -289,6 +288,9 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       if (availableItems?.hasPremium) {
         return;
       }
+      if (!initData?.isWomensDayCampaignActive) {
+        return;
+      }
       const valentineOfferDismissTs = primitiveStorage.getNumber(
         MetaInfoStorageKeys.ValentineOfferDismissTs
       );
@@ -303,7 +305,11 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       return () => {
         dismissValentineOffer();
       };
-    }, [availableItems?.hasPremium, dismissValentineOffer])
+    }, [
+      availableItems?.hasPremium,
+      dismissValentineOffer,
+      initData?.isWomensDayCampaignActive,
+    ])
   );
 
   const cardList = useMemo(() => {
@@ -326,12 +332,9 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     const ugcCard = (
       <Show when={!!user}>
         <Show when={!!initData?.isUgcEnabled}>
-          <View
-            style={{
-              paddingHorizontal: dimensions[5],
-            }}
-          >
+          <View style={styles.memeSectionView}>
             <MemeOfficerCard
+              flow="user_profile"
               navigateToCreateHandle={navigateToCreateHandle}
               navigateToMemeProfile={navigateToUgc}
               navigateToAddMemes={(images) => {
@@ -356,13 +359,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       </View>
     );
 
-    const spacingView = (
-      <View
-        style={{
-          height: 20,
-        }}
-      />
-    );
+    const spacingView = <View style={styles.spacingView} />;
 
     if (!initData?.userAppConfig.clickedInstagramFollow) {
       list.push(spacingView);
@@ -435,7 +432,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
                       />
                     ))}
                   </ScrollView>
-                  <Show when={!!initData?.isValentineCampaignActive}>
+                  <Show when={!!initData?.isWomensDayCampaignActive}>
                     <Pressable
                       style={styles.premiumNudgeWrapper}
                       onPress={onPressValentineOffers}
@@ -449,13 +446,13 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
                       </View>
                       <View style={styles.premiumNudge}>
                         <StyledText variant="b1-m">
-                          {`Exclusive offer this Valentine's Day!`}
+                          {`Exclusive offer this Women's Day!`}
                         </StyledText>
                         <StyledText
                           style={{ color: colors.typography.onyx }}
                           variant="b2-m"
                         >
-                          10% OFF on Weekly & Monthly Premium Subscription
+                          10% OFF on Premium Subscription
                         </StyledText>
                         <FastImage
                           source={require('@images/user-profile/crown-blue.webp')}
@@ -479,7 +476,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           </ScrollView>
           <Show
             when={
-              initData?.isValentineCampaignActive
+              initData?.isWomensDayCampaignActive
                 ? isValentineOfferVisible
                 : false
             }
@@ -492,11 +489,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             </Pressable>
           </Show>
         </View>
-        <BottomSheet
-          ref={handleSheetRef}
-          enablePanDownToClose={false}
-          snapPoints={['100%']}
-        >
+        <BottomSheet ref={handleSheetRef} snapPoints={['36%']}>
           <CreateHandleBottomSheet
             closeBottomSheet={() => handleSheetRef.current?.dismiss()}
             onSuccess={onSuccess}

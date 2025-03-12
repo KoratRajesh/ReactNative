@@ -23,7 +23,7 @@ const styles = StyleSheet.create({
     flex: 1,
     flexWrap: 'wrap',
   },
-  dustbin: { height: 68, width: 52 },
+  dustbin: { height: dimensions[17], width: dimensions[13] },
   dustbinView: { flexDirection: 'row', gap: 4 },
   wrapper: {
     flex: 1,
