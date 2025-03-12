@@ -29,11 +29,13 @@ import FastImage from 'react-native-fast-image';
 import {
   EmptyPersonalityInsightsView,
   PersonalityInsightsMainCard,
+  PIAccuracyFeedbackSheet,
   ShareWithFriendsButton,
   UserPhotoNAppLogoRow,
   WhatIsItBottomSheet,
 } from '../../components';
 import { LinearGradient } from 'expo-linear-gradient';
+import Toast from 'react-native-toast-message';
 
 const PersonalityInsightsHome = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -44,9 +46,10 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
   const pagerRef = useRef<PagerView>(null);
   const tabListRef = useRef<FlatList>(null);
   const [showFirstCardInfo, setShowFirstCardInfo] = useState(true);
-  const [showEmptyState, setShowEmptyState] = useState(false);
+  const [showEmptyState, setShowEmptyState] = useState(true);
   const lottieRef = useRef<AnimatedLottieView>(null);
   const whatIsItSheetRef = useRef<BottomSheetRef>(null);
+  const piAccuracyFeedbackSheetRef = useRef<BottomSheetRef>(null);
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -114,6 +117,18 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
   const quesionButtonHandler = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     whatIsItSheetRef.current?.present();
+  };
+
+  const onTapShareFeedback = () => {
+    piAccuracyFeedbackSheetRef.current?.present();
+  };
+
+  const onSubmitFeedback = () => {
+    piAccuracyFeedbackSheetRef.current?.dismiss();
+    Toast.show({
+      type: 'successToast',
+      text1: `Feedback submitted! Thanks for helping us understand.`,
+    });
   };
 
   const renderNestedPagerView = () => (
@@ -200,7 +215,10 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
                 <StyledText style={styles.yourThoughtSubtitleText} variant="b2">
                   Are the insights relatable? Let us know what you think
                 </StyledText>
-                <View style={styles.insideShareFeedback}>
+                <Pressable
+                  style={styles.insideShareFeedback}
+                  onPress={onTapShareFeedback}
+                >
                   <EditIcon color={colors.background.tidalGreen} size={12} />
                   <StyledText
                     style={styles.shareYourFeedbackText}
@@ -208,7 +226,7 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
                   >
                     Share your feedback
                   </StyledText>
-                </View>
+                </Pressable>
               </View>
             </>
           }
@@ -226,7 +244,6 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
             ))}
           </PagerView>
         </Show>
-        {/* <View style={styles.headerWrap}> */}
         <LinearGradient
           colors={['#050D17', '#061522', '#071A15']}
           style={styles.headerWrap}
@@ -264,10 +281,15 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
             </Show>
           </View>
         </LinearGradient>
-        {/* </View> */}
       </View>
       <BottomSheet ref={whatIsItSheetRef}>
         <WhatIsItBottomSheet />
+      </BottomSheet>
+      <BottomSheet ref={piAccuracyFeedbackSheetRef}>
+        <PIAccuracyFeedbackSheet
+          isLoading={false}
+          onSubmit={onSubmitFeedback}
+        />
       </BottomSheet>
     </ScreenFrame>
   );
