@@ -1,12 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient';
-import { CrossIcon, HighlightedText, StyledText } from '@components';
-
-import { Props } from './types';
-import styles from './styles';
-
-import { colors, gradients } from '@foundation';
-import FastImage from 'react-native-fast-image';
-import { Pressable, View } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -14,6 +5,14 @@ import Animated, {
   withRepeat,
   withTiming,
 } from 'react-native-reanimated';
+import { CrossIcon, HighlightedText, StyledText } from '@components';
+import { Pressable, View } from 'react-native';
+import { colors, gradients } from '@foundation';
+
+import FastImage from 'react-native-fast-image';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Props } from './types';
+import styles from './styles';
 import { useEffect } from 'react';
 
 const ROTATION_DURATION = 6500;
@@ -45,10 +44,10 @@ const ValentineOfferCard = ({ dismissModal }: Props) => {
         <HighlightedText
           color={colors.background.tidalGreen}
           colorVariant="b2-m"
-          coloredWords={['14th Feb']}
+          coloredWords={['8-Mar-25']}
           normalColor={colors.common.white}
           style={styles.title}
-          text="Valentine's Day special offer till 14th Feb"
+          text="Women's Day special offer till 8-Mar-25"
           variant="b2-m"
         />
       </View>

@@ -31,6 +31,7 @@ const transformInitData = (rawData: Init_Raw) => {
     ),
     showPositiveReactionNudge: rawData.show_positive_reaction_nudge ?? false,
     isValentineCampaignActive: rawData.is_valentine_campaign_active ?? false,
+    isWomensDayCampaignActive: rawData.is_womens_day_campaign_active ?? false,
     showUpdateDatingIntentionsBottomSheet:
       rawData.show_update_dating_intentions_bottom_sheet,
     datingIntentionChoicesWithDescription:

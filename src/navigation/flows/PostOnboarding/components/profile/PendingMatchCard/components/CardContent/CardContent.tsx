@@ -1,5 +1,4 @@
-import { createContext, useCallback, useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BingeListField,
   HumorMatchCard,
@@ -12,22 +11,21 @@ import {
   PromptAnswerField,
   UgcMemesField,
 } from '../Fields';
-import ProfilePicTile from '../../../ProfilePicTile';
-import BasicUserDetails from '../../../BasicUserDetails';
-import { Show } from '@components';
+import { createContext, useCallback, useMemo, useState } from 'react';
 
-import { getAge } from '@utils';
-
-import styles from './styles';
-
-import type { Props } from './types';
 import ActionSection from '../ActionSection';
-import { SectionType } from '../../types';
-import { useNavigation } from '@react-navigation/native';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { dimensions } from '@foundation';
-import { MatchUgcMemes } from '@api/v3/matches/types';
+import BasicUserDetails from '../../../BasicUserDetails';
 import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
+import { MatchUgcMemes } from '@api/v3/matches/types';
+import ProfilePicTile from '../../../ProfilePicTile';
+import type { Props } from './types';
+import { SectionType } from '../../types';
+import { Show } from '@components';
+import { View } from 'react-native';
+import { dimensions } from '@foundation';
+import { getAge } from '@utils';
+import styles from './styles';
+import { useNavigation } from '@react-navigation/native';
 import { usePromptNudge } from '@hooks';
 
 const getHasData = (field?: string | Array<unknown>) => {
@@ -127,6 +125,7 @@ const CardContent = ({
       <View style={styles.wrapper}>
         <PaddedWrapper>
           <ProfilePicTile
+            activityStatus={otherUserProfile.activityStatus}
             compliment={compliments.length > 0 ? compliments[0] : null}
             crushDetails={inviteYourCrushDetails}
             crushFlow={!!inviteYourCrushDetails}

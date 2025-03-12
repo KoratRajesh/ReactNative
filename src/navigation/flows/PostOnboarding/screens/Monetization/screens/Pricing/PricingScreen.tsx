@@ -1,10 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Dimensions, Modal, Platform, Pressable, View } from 'react-native';
-import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import AnimatedLottieView from 'lottie-react-native';
-import { getProducts, IapIosSk2 } from 'react-native-iap';
-
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BaseButton,
   BottomSheet,
@@ -14,11 +8,9 @@ import {
   Show,
   StyledText,
 } from '@components';
-
-import { colors, dimensions } from '@foundation';
-import styles from './styles';
-import PricingItem from './components/PricingItem';
-import type { Props, SelectedPlan } from './types';
+import { Baseplan, OfferVisibleOn, SKU } from '@types';
+import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
+import { Dimensions, Modal, Platform, Pressable, View } from 'react-native';
 import {
   Header,
   LoaderModal,
@@ -29,6 +21,16 @@ import {
   ReadReceiptsInfoSheet,
   TermsOfUseModal,
 } from './components';
+import { IapIosSk2, getProducts } from 'react-native-iap';
+import type { Props, SelectedPlan } from './types';
+import { colors, dimensions } from '@foundation';
+import {
+  getMetricsFromLabel,
+  getPopularPlanIds,
+  getUniqueSkus,
+  sortPlansByPopularity,
+} from '../../utils';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useFetchAvailableItems,
   useFetchInitData,
@@ -36,16 +38,13 @@ import {
   useFetchProducts,
   useUserDetailsQuery,
 } from '@hooks';
-import { Baseplan, OfferVisibleOn, SKU } from '@types';
-import {
-  getMetricsFromLabel,
-  getPopularPlanIds,
-  getUniqueSkus,
-  sortPlansByPopularity,
-} from '../../utils';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { PauseInfoModal } from '@navigation/flows/Common';
 import { useOfferUtils, usePurchaseHandler } from '../../hooks';
+
+import AnimatedLottieView from 'lottie-react-native';
+import { PauseInfoModal } from '@navigation/flows/Common';
+import PricingItem from './components/PricingItem';
+import styles from './styles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSendAdEvents } from './hooks';
 
 const titleMap = [
@@ -141,7 +140,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const { data: initData } = useFetchInitData({
     select: (data) => ({
       showPriceWhilePurchase: data.showPriceWhilePurchase,
-      isValentineCampaignActive: data.isValentineCampaignActive,
+      isWomensDayCampaignActive: data.isWomensDayCampaignActive,
       purchaseScreenOffersMap: data.purchaseScreenOffersMap,
     }),
   });
@@ -236,6 +235,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
     const { validityCount, validityType } = getMetricsFromLabel(
       selectedPlans[index].label
     );
+    purchaseTrackerRef.current = true;
     sendEvents();
     AnalyticsManager.logEvent({
       eventType: EventEnum.PaymentSuccessPopup,
@@ -298,7 +298,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
     );
 
     if (
-      initData?.isValentineCampaignActive &&
+      initData?.isWomensDayCampaignActive &&
       offerLifetime &&
       normalLifeTimeIndex !== -1
     ) {
@@ -313,7 +313,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
     listToReturn.push(sortPlansByPopularity(data.data['READ_RECEIPT']));
 
     return listToReturn;
-  }, [data, initData?.isValentineCampaignActive, offerProducts?.data]);
+  }, [data, initData?.isWomensDayCampaignActive, offerProducts?.data]);
 
   const initialIndex = useMemo(() => {
     return orderedList.length > 0

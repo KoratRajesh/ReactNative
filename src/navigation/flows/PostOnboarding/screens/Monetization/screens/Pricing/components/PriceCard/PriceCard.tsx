@@ -1,8 +1,8 @@
 import { Pressable, View, ViewStyle } from 'react-native';
+import { Show, StyledText } from '@components';
 import { useCallback, useMemo } from 'react';
 
 import { Props } from './types';
-import { Show, StyledText } from '@components';
 import { colors } from '@foundation';
 import { getPurchaseButtonLabel } from '../../../../utils';
 import styles from './styles';
@@ -66,7 +66,7 @@ const PriceCard = ({
   }, [validityCount]);
 
   const discountToRender = useMemo(() => {
-    return plan.discountPercentage ? `SAVE ${plan.discountPercentage}%` : '';
+    return plan.discountPercentage ? `${plan.discountPercentage}% OFF` : '';
   }, [plan.discountPercentage]);
 
   const priceToRender = useMemo(() => {
