@@ -287,7 +287,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
 
   const onTapPersonalityInsightsCard = useCallback(() => {
     navigation.navigate('MemePersonalityInsights', {
-      screen: 'FirstPersonalityInsights',
+      screen: 'PersonalityFTU',
     });
   }, [navigation]);
   useFocusEffect(

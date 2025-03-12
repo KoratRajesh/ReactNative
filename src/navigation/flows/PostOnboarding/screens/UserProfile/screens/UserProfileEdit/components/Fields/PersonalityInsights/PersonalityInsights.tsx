@@ -154,7 +154,7 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
                 }}
               >
                 <FastImage
-                  resizeMode="contain"
+                  resizeMode="cover"
                   source={require('@images/meme-personality-insights/empty_insights_BG.webp')}
                   style={{
                     height: '100%',

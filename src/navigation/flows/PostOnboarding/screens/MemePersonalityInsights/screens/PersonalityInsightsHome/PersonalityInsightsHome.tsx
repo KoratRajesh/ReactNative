@@ -57,7 +57,7 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
     };
   }, []);
 
-  const cards = Array.from({ length: 4 }, (_, i) => `Card ${i + 1}`);
+  const cards = Array.from({ length: 3 }, (_, i) => `Card ${i + 1}`);
 
   const scrollToTab = (index: number) => {
     tabListRef.current?.scrollToIndex({

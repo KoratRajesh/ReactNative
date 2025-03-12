@@ -33,6 +33,7 @@ import { addScreenshotListener } from 'react-native-detector';
 import { primitiveStorage } from '@storage';
 import { useMemeShareSheet } from '../../providers';
 import { useQueryClient } from '@tanstack/react-query';
+import PiHeaderView from '../PiHeaderView';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -331,6 +332,7 @@ const ContentContainer = ({
   // TODO: Add error fallback
   return (
     <>
+      <PiHeaderView />
       <MatchWidgetVisibilityDetector>
         <MatchWidget memeSwipeCount={MemeSwipeCountManager.swipeCount} />
       </MatchWidgetVisibilityDetector>

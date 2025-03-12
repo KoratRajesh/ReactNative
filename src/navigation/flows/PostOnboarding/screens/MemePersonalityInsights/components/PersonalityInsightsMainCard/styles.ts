@@ -66,6 +66,7 @@ const styles = StyleSheet.create({
     height: dimensions[25],
   },
   headerTitleWrap: {
+    alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[3],
   },
