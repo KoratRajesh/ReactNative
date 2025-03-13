@@ -51,7 +51,7 @@ const DeepLinking = ({ children }: Props) => {
   const { mutate } = useSessionDetailMutation({});
 
   const onReady = useCallback(() => {
-    if (navigationRef.current) {
+    if (navigationRef.current && navigationRef.current.getCurrentRoute()) {
       routeNameRef.current = {
         name: navigationRef.current.getCurrentRoute()?.name ?? '',
         time: new Date().getTime(),
