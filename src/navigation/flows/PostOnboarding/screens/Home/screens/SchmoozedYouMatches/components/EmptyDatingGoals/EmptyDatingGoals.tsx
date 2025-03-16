@@ -4,9 +4,14 @@ import { BottomSheet, BottomSheetRef } from '@components';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import Toast from 'react-native-toast-message';
 import DatingIntentionSheet from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileEdit/components/DatingIntentionSheet';
+import { useQueryClient } from '@providers';
+import { SchmoozedYouFilterFieldFlags } from '../EmptyFieldCard/types';
+import { QueryKeyGenerator } from '@utils';
+import { Props } from './types';
 
-const EmptyDatingGoals = () => {
+const EmptyDatingGoals = ({ onSuccess }: Props) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
+  const queryClient = useQueryClient();
   const { data: datingIntentions } = useUserDetailsQuery({
     select: (data) => data.datingIntentions,
   });
@@ -14,7 +19,16 @@ const EmptyDatingGoals = () => {
   const { mutateAsync, isLoading } = useUserDetailsMutation({
     onSuccess: () => {
       bottomSheetRef.current?.dismiss();
-      //TODO:
+      queryClient.setQueryData<SchmoozedYouFilterFieldFlags>(
+        QueryKeyGenerator.SchmoozedYouFilterField(),
+        (prev: SchmoozedYouFilterFieldFlags) => {
+          return {
+            ...prev,
+            isDatingIntentionsUpdated: true,
+          };
+        }
+      );
+      onSuccess();
     },
     onError: () => {
       Toast.show({

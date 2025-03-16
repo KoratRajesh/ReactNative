@@ -14,6 +14,7 @@ import { getSchmoozedYouBucketedMatches } from '@api';
 import useFetchSYFilters from './useFetchSYFilters';
 import { useQueryClient } from '@providers';
 import { useRef } from 'react';
+import { SchmoozedYouFilterFieldFlags } from '@navigation/flows/PostOnboarding/screens/Home/screens/SchmoozedYouMatches/components/EmptyFieldCard/types';
 
 type APIResponse = Awaited<ReturnType<typeof getSchmoozedYouBucketedMatches>>;
 type QueryData = APIResponse['data'];
@@ -53,6 +54,20 @@ const useSchmoozedYouMatchesV2 = <T = QueryData>({
         total_matches: totalMatches,
       },
     });
+  };
+
+  const updateQuery = () => {
+    queryClient.setQueryData<SchmoozedYouFilterFieldFlags>(
+      QueryKeyGenerator.SchmoozedYouFilterField(),
+      (prev: SchmoozedYouFilterFieldFlags) => {
+        return {
+          ...prev,
+          isDatingIntentionsFetching: false,
+          isHometownFetching: false,
+          isReligiousBeliefFetching: false,
+        };
+      }
+    );
   };
 
   const query = useQuery({
@@ -99,6 +114,7 @@ const useSchmoozedYouMatchesV2 = <T = QueryData>({
         primitiveStorage.delete(MetaInfoStorageKeys.SYRefetchCondition);
       }
 
+      updateQuery();
       return data;
     },
 

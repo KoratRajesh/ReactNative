@@ -1,3 +1,3 @@
 export type Props = {
-  //onTap: () => void;
+  onSuccess: () => void;
 };
