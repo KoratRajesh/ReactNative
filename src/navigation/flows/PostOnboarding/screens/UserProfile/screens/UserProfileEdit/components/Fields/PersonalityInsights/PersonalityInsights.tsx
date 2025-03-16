@@ -13,7 +13,7 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import FastImage from 'react-native-fast-image';
 import {
   calculateItemWitdh,
@@ -92,16 +92,7 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
               />
             </View>
           </Pressable>
-          <View
-            style={{
-              position: 'absolute',
-              right: 4,
-              backgroundColor: colors.primary.yaleBlue,
-              borderWidth: borderWidths.normal,
-              borderRadius: borderRadii.full,
-              borderColor: colors.common.white,
-            }}
-          >
+          <View style={styles.editIconWrap}>
             <IconButton
               showShadow
               colorScheme="blue"
@@ -140,28 +131,16 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
               <FastImage
                 resizeMode="contain"
                 source={require('@images/meme-personality-insights/empty_insights.webp')}
-                style={{
-                  aspectRatio: 1.12,
-                  height: dimensions[60],
-                }}
+                style={styles.emptyInsight}
               />
-              <View
-                style={{
-                  height: '100%',
-                  position: 'absolute',
-                  aspectRatio: 0.93,
-                  justifyContent: 'center',
-                }}
+              <Pressable
+                style={styles.emptyInsightBg}
+                onPress={onTapAddNewInsite}
               >
                 <FastImage
                   resizeMode="cover"
                   source={require('@images/meme-personality-insights/empty_insights_BG.webp')}
-                  style={{
-                    height: '100%',
-                    width: '100%',
-                    borderRadius: borderRadii.sm,
-                    position: 'absolute',
-                  }}
+                  style={styles.emptyInsightBgImg}
                 />
                 <AnimatedLottieView
                   ref={lottieRef}
@@ -172,24 +151,26 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
                   speed={1.5}
                   style={styles.piLottie}
                 />
-                <StyledText style={styles.addPersonality} variant="b2-m">
-                  Add personality insights to my profile
-                </StyledText>
-                <View style={styles.plusIcon}>
-                  <IconButton
-                    showShadow
-                    colorScheme="white"
-                    icon={
-                      <PlusIcon
-                        color={colors.primary.yaleBlue}
-                        size={dimensions[3]}
-                        strokeWidth={2}
-                      />
-                    }
-                    // onPress={navigateToPrevScreen}
-                  />
+                <View style={styles.addPersonalityWrap}>
+                  <View style={styles.plusIcon}>
+                    <IconButton
+                      showShadow
+                      colorScheme="white"
+                      icon={
+                        <PlusIcon
+                          color={colors.primary.yaleBlue}
+                          size={dimensions[3]}
+                          strokeWidth={2}
+                        />
+                      }
+                      // onPress={navigateToPrevScreen}
+                    />
+                  </View>
+                  <StyledText style={styles.addPersonality} variant="b2-m">
+                    Add personality insights to my profile
+                  </StyledText>
                 </View>
-              </View>
+              </Pressable>
             </View>
           }
         >

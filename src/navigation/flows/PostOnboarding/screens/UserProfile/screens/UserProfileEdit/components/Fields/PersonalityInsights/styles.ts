@@ -3,11 +3,16 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   addPersonality: {
+    color: colors.common.white,
+    textAlign: 'center',
+  },
+  addPersonalityWrap: {
     bottom: dimensions[3],
     color: colors.common.white,
+    gap: dimensions[2],
     left: dimensions[3],
     position: 'absolute',
-    right: 12,
+    right: dimensions[3],
     textAlign: 'center',
   },
   bodyView: {
@@ -31,6 +36,30 @@ const styles = StyleSheet.create({
     gap: dimensions[3],
     paddingBottom: dimensions[5],
     paddingTop: dimensions[4],
+  },
+  editIconWrap: {
+    backgroundColor: colors.primary.yaleBlue,
+    borderColor: colors.common.white,
+    borderRadius: borderRadii.full,
+    borderWidth: borderWidths.normal,
+    position: 'absolute',
+    right: 4,
+  },
+  emptyInsight: {
+    aspectRatio: 1.12,
+    height: dimensions[60],
+  },
+  emptyInsightBg: {
+    aspectRatio: 0.93,
+    height: '100%',
+    justifyContent: 'center',
+    position: 'absolute',
+  },
+  emptyInsightBgImg: {
+    borderRadius: borderRadii.sm,
+    height: '100%',
+    position: 'absolute',
+    width: '100%',
   },
   header: {
     alignItems: 'center',
@@ -73,7 +102,7 @@ const styles = StyleSheet.create({
     top: 26,
     width: 140,
   },
-  plusIcon: { alignSelf: 'center', bottom: 56, position: 'absolute' },
+  plusIcon: { alignSelf: 'center' },
   rowWrapper: { flexDirection: 'row', justifyContent: 'space-between' },
   sheetWrapper: {
     flexDirection: 'column',
