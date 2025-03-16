@@ -21,6 +21,7 @@ const EmptyFilterData = ({
         />
         <View style={styles.infoWrap}>
           <HighlightedText
+            key={`${title}-${subtitle}`}
             color={colors.primary.yaleBlue}
             colorVariant="h3"
             coloredWords={[highlightWord]}

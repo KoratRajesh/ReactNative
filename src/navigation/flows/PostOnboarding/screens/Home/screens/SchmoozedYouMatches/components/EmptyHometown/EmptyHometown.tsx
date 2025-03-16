@@ -18,8 +18,10 @@ const EmptyHometown = ({ onSuccess }: Props) => {
   });
   const { mutateAsync } = useUserDetailsMutation({
     onSuccess: () => {
-      Keyboard.dismiss();
-      setTimeout(() => bottomSheetRef.current?.dismiss(), 100);
+      setTimeout(() => {
+        Keyboard.dismiss();
+        bottomSheetRef.current?.dismiss();
+      }, 200);
       queryClient.setQueryData<SchmoozedYouFilterFieldFlags>(
         QueryKeyGenerator.SchmoozedYouFilterField(),
         (prev: SchmoozedYouFilterFieldFlags) => {
