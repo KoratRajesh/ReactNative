@@ -4,6 +4,7 @@ import { StyledText } from '@components';
 import FastImage from 'react-native-fast-image';
 
 const MAX_VIDEO_MB = 10;
+const MAX_VIDEO_SECONDS = 45;
 const SizeLimitBottomSheet = () => {
   return (
     <View style={styles.wrapper}>
@@ -14,10 +15,11 @@ const SizeLimitBottomSheet = () => {
       />
       <View style={styles.infoWrap}>
         <StyledText style={styles.title} variant="h3">
-          Video size exceeds the limit
+          Video does not meet specifications
         </StyledText>
         <StyledText style={styles.subTitle} variant="b1-m">
-          {`We only support video memes up to ${MAX_VIDEO_MB}MB. Please compress and re upload.`}
+          {`We only support video memes up to ${MAX_VIDEO_MB} MB and ${MAX_VIDEO_SECONDS} seconds in duration.
+          Please edit or compress and try again.`}
         </StyledText>
       </View>
     </View>

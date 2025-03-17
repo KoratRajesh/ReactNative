@@ -326,6 +326,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
       maxFiles,
       canUploadVideo: ugcProfile?.permissions?.uploads.video,
       onLargeVideoSelected: () => {},
+      onVideoTimeExceeded: () => {},
     });
     if (!images) return;
 
@@ -487,10 +488,11 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
               <UploadedTopMeme
                 contentBlurhash={uploadedMeme?.contentBlurhash}
                 imageUrl={uploadedMeme?.url ?? ''}
+                mediaType={uploadedMeme?.mediaType ?? 'image'}
               />
             </Show>
             <View style={styles.tagsWrapper}>
-              <MemeSourceSection />
+              <MemeSourceSection isEditable={!uploadedMeme} />
               <Show when={!isForMyProfileOnly}>
                 <>
                   <Divider />
