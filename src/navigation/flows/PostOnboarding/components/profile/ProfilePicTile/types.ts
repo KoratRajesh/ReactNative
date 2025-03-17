@@ -1,5 +1,5 @@
-import { InviteYourCrushDetails } from '@api/v3/matches/types';
 import { Compliment } from '@types';
+import { InviteYourCrushDetails } from '@api/v3/matches/types';
 import type { ReactNode } from 'react';
 import { SharedValue } from 'react-native-reanimated';
 
@@ -22,6 +22,7 @@ export interface Props {
   onPressPhoto?: () => void;
   crushFlow?: boolean;
   crushDetails?: InviteYourCrushDetails | null;
+  activityStatus?: string | null;
 }
 
 export interface MatchRecToolTipProps {

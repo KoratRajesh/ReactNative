@@ -1,8 +1,36 @@
+import { borderRadii, colors, dimensions } from '@foundation';
+
 import { StyleSheet } from 'react-native';
 
-import { colors, dimensions } from '@foundation';
-
 const styles = StyleSheet.create({
+  activeIndicator: {
+    alignItems: 'center',
+    backgroundColor: colors.semantics.aquaGreenGreen_2,
+    borderRadius: borderRadii.full,
+    justifyContent: 'center',
+    padding: 3,
+  },
+  activeIndicatorDot: {
+    aspectRatio: 1,
+    backgroundColor: colors.semantics.aquaGreen,
+    borderRadius: borderRadii.full,
+    height: 6,
+  },
+  activeTag: {
+    alignItems: 'center',
+    backgroundColor: colors.common.white,
+    borderColor: colors.divider.dividerBlueDiv,
+    borderRadius: 20,
+    borderWidth: 0.8,
+    flexDirection: 'row',
+    gap: dimensions[1],
+    paddingHorizontal: dimensions[1],
+    paddingVertical: 2,
+    position: 'absolute',
+    right: 8,
+    top: 8,
+  },
+  activeText: { color: colors.semantics.aquaGreen },
   background: { flex: 1 },
   crushSheet: {
     alignItems: 'center',
