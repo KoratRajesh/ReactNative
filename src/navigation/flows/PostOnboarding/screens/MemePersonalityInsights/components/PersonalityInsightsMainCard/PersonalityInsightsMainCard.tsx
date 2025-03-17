@@ -172,7 +172,7 @@ const PersonalityInsightsMainCard = ({
   const animatedHeight = useRef(
     new Animated.Value(showAnimation ? 0 : 1)
   ).current;
-  const [showButtons, setShowButtons] = useState(false);
+  const [showButtons, setShowButtons] = useState(showAnimation ? false : true);
 
   useEffect(() => {
     if (!showAnimation) return;

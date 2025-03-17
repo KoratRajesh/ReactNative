@@ -51,12 +51,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.divider.dividerWhiteDiv,
     height: stroke['md'],
   },
-  emptyDataWrapper: {
-    alignItems: 'center',
-    flex: 1,
-    gap: dimensions[7],
-    justifyContent: 'center',
-  },
   emptyHeaderButtons: {
     justifyContent: 'space-between',
     paddingRight: dimensions[5],
@@ -93,14 +87,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 0,
     zIndex: 2,
-  },
-  insideShareFeedback: {
-    alignItems: 'center',
-    backgroundColor: colors.common.black,
-    borderRadius: borderRadii.sm,
-    flexDirection: 'row',
-    gap: dimensions[2],
-    padding: dimensions[3],
   },
   insideWrapper: {
     alignItems: 'center',
@@ -143,15 +129,6 @@ const styles = StyleSheet.create({
     gap: dimensions[3],
     paddingRight: dimensions[5],
   },
-  piLottie: {
-    height: 200,
-    width: 160,
-  },
-  piLottieWrap: {
-    backgroundColor: colors.red,
-    borderRadius: borderRadii.lg,
-    overflow: 'hidden',
-  },
   selectedChip: {
     backgroundColor: colors.background.white + convertBase100ToHex(20),
   },
@@ -161,19 +138,7 @@ const styles = StyleSheet.create({
   shareButton: {
     alignSelf: 'center',
   },
-  shareFeedbackWrap: {
-    backgroundColor: colors.background.white + convertBase100ToHex(8),
-    borderRadius: borderRadii.sm,
-    bottom: dimensions[8],
-    gap: dimensions[3],
-    margin: dimensions[5],
-    padding: dimensions[3],
-  },
-  shareYourFeedbackText: {
-    color: colors.background.tidalGreen,
-  },
   tipWrapper: { bottom: 22, position: 'absolute', right: 10 },
-  title: { color: colors.common.white, textAlign: 'center' },
   titleImage: {
     aspectRatio: 260 / 40,
     height: 40,
@@ -189,12 +154,6 @@ const styles = StyleSheet.create({
   tooltipWrapper: { position: 'absolute', right: 8, top: 156 },
   wrapper: {
     flex: 1,
-  },
-  yourThoughtSubtitleText: {
-    color: colors.typography.tDisabled,
-  },
-  yourThoughtText: {
-    color: colors.common.white,
   },
 });
 
