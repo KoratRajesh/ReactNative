@@ -34,7 +34,7 @@ const useFetchSyBucketData = () => {
       const remainingMatches = bucket.remainingCount;
       const slotLimit = bucket.slotLimit;
 
-      if (remainingMatches > 0 && totalMatches < 2 * slotLimit) {
+      if (remainingMatches > 0 && totalMatches < 3 * slotLimit) {
         buckets.push(bucket.id);
       }
     });
