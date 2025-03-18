@@ -37,15 +37,24 @@ import {
 } from 'react-native';
 import {
   SchmoozedYouCacheData,
+  SchmoozedYouFilterFieldFlags,
   SchmoozedYouMatchesV2QueryData,
   useFetchSyBucketData,
   useSchmoozedYouCache,
   useSchmoozedYouMatchesV2,
+  useUserDetailsMutation,
   useUserDetailsQuery,
 } from '@hooks';
 import { colors, dimensions } from '@foundation';
 import { useCalculateSyGrid, useSchmoozedYouTabVisit } from './hooks';
-import { useCallback, useContext, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 import { IncognitoOffModal } from '@navigation/flows/PostOnboarding/components';
 import { MatchProfile } from '@api/v3/matches/types';
@@ -55,7 +64,8 @@ import { QueryKeyGenerator } from '@utils';
 import styles from './styles';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { SchmoozedYouFilterFieldFlags } from './components/EmptyFieldCard/types';
+import { HometownSheet } from '../../../UserProfile/screens/UserProfileEdit/components/Fields/Hometown/components';
+import Toast from 'react-native-toast-message';
 
 const NUM_COLS = 2;
 const SchmoozedYouScreen = ({ navigation }: Props) => {
@@ -77,6 +87,34 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
 
   const isGoingToReactToMatchRef = useRef(false);
 
+  const bottomSheetRef = useRef<BottomSheetRef>(null);
+  const { mutateAsync } = useUserDetailsMutation({
+    onSuccess: () => {
+      bottomSheetRef.current?.dismiss();
+      onUpdateHometown();
+      updateQueryData();
+    },
+    onError: () => {
+      Toast.show({
+        text1: 'Failed to save hometown. Please try again later.',
+        type: 'warningToast',
+      });
+    },
+  });
+  const onSaveHomeTown = async (label: string) => {
+    mutateAsync({ hometown: label });
+  };
+  const updateQueryData = () => {
+    queryClient.setQueryData<SchmoozedYouFilterFieldFlags>(
+      QueryKeyGenerator.SchmoozedYouFilterField(),
+      (prev: SchmoozedYouFilterFieldFlags) => {
+        return {
+          ...prev,
+          isHometownUpdated: true,
+        };
+      }
+    );
+  };
   // useEffect(() => {
   //   if (
   //     !isGoingToReactToMatchRef.current &&
@@ -135,6 +173,34 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     fieldFillStatus?.isReligiousBeliefUpdated,
     selectedChip,
     syGrid,
+    toggleFilter,
+  ]);
+
+  useEffect(() => {
+    if (
+      fieldFillStatus?.isHometownChange ||
+      fieldFillStatus?.isDatingIntentionsChange ||
+      fieldFillStatus?.isReligiousBeliefChange
+    ) {
+      queryClient.setQueryData<SchmoozedYouFilterFieldFlags>(
+        QueryKeyGenerator.SchmoozedYouFilterField(),
+        (prev: SchmoozedYouFilterFieldFlags) => {
+          return {
+            ...prev,
+            isHometownChange: false,
+            isDatingIntentionsChange: false,
+            isReligiousBeliefChange: false,
+          };
+        }
+      );
+      setSelectedChip('all');
+      toggleFilter('all');
+    }
+  }, [
+    fieldFillStatus?.isDatingIntentionsChange,
+    fieldFillStatus?.isHometownChange,
+    fieldFillStatus?.isReligiousBeliefChange,
+    queryClient,
     toggleFilter,
   ]);
 
@@ -471,7 +537,11 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     > = {
       only_with_hometown: {
         condition: !user?.hometown,
-        component: <EmptyHometown onSuccess={onUpdateHometown} />,
+        component: (
+          <EmptyHometown
+            onTapAddNow={() => bottomSheetRef.current?.present()}
+          />
+        ),
       },
       only_with_religious_belief: {
         condition: !user?.religiousBelief,
@@ -492,7 +562,6 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     user?.hometown,
     user?.religiousBelief,
     user?.datingIntentions,
-    onUpdateHometown,
     onUpdateReligiousBelief,
     onUpdateDatingIntentions,
     selectedChip,
@@ -605,6 +674,13 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       </View>
       <BottomSheet ref={moreMatchesSheetRef}>
         <MoreMatchesSheet />
+      </BottomSheet>
+      <BottomSheet ref={bottomSheetRef} name="hometown" snapPoints={['90%']}>
+        <HometownSheet
+          hometown={user?.hometown}
+          title="Add your hometown to use this filter"
+          onPress={onSaveHomeTown}
+        />
       </BottomSheet>
       <Modal transparent animationType="fade" visible={incognitoModalState}>
         <IncognitoOffModal

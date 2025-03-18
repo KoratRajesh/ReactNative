@@ -2,10 +2,13 @@ import { BottomSheet, BottomSheetRef } from '@components';
 import EmptyFieldCard from '../EmptyFieldCard';
 import { useRef } from 'react';
 import MoreSectionSheet from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileEdit/components/MoreSectionSheet';
-import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
+import {
+  SchmoozedYouFilterFieldFlags,
+  useUserDetailsMutation,
+  useUserDetailsQuery,
+} from '@hooks';
 import Toast from 'react-native-toast-message';
 import { useQueryClient } from '@providers';
-import { SchmoozedYouFilterFieldFlags } from '../EmptyFieldCard/types';
 import { QueryKeyGenerator } from '@utils';
 import { Props } from './types';
 

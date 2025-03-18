@@ -1,11 +1,14 @@
 import { useRef } from 'react';
 import EmptyFieldCard from '../EmptyFieldCard';
 import { BottomSheet, BottomSheetRef } from '@components';
-import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
+import {
+  SchmoozedYouFilterFieldFlags,
+  useUserDetailsMutation,
+  useUserDetailsQuery,
+} from '@hooks';
 import Toast from 'react-native-toast-message';
 import DatingIntentionSheet from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileEdit/components/DatingIntentionSheet';
 import { useQueryClient } from '@providers';
-import { SchmoozedYouFilterFieldFlags } from '../EmptyFieldCard/types';
 import { QueryKeyGenerator } from '@utils';
 import { Props } from './types';
 

@@ -2,7 +2,11 @@ import { BottomModal, BottomModalRef, Chip } from '@components';
 import { FlatList, View } from 'react-native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { useCallback, useEffect } from 'react';
-import { useFetchSYFilters, useSchmoozedYouMatchesV2 } from '@hooks';
+import {
+  SchmoozedYouFilterFieldFlags,
+  useFetchSYFilters,
+  useSchmoozedYouMatchesV2,
+} from '@hooks';
 
 import { AnalyticsManager } from '@managers';
 import { EventEnum } from '@managers';
@@ -14,7 +18,6 @@ import { useUserDetailsQuery } from '@hooks';
 import styles from './styles';
 import { QueryKeyGenerator } from '@utils';
 import { useQueryClient } from '@providers';
-import { SchmoozedYouFilterFieldFlags } from '../EmptyFieldCard/types';
 
 const FilterList = ({
   setOneTimeRef,
@@ -145,6 +148,7 @@ const FilterList = ({
               )
             }
             onPress={() => {
+              if (item.key === selectedChip) return;
               AnalyticsManager.logEvent({
                 eventType: EventEnum.SchmoozedYouScreen,
                 eventName: 'Filter Clicked',

@@ -14,7 +14,18 @@ import { getSchmoozedYouBucketedMatches } from '@api';
 import useFetchSYFilters from './useFetchSYFilters';
 import { useQueryClient } from '@providers';
 import { useRef } from 'react';
-import { SchmoozedYouFilterFieldFlags } from '@navigation/flows/PostOnboarding/screens/Home/screens/SchmoozedYouMatches/components/EmptyFieldCard/types';
+
+export type SchmoozedYouFilterFieldFlags = {
+  isHometownUpdated: boolean; //Filled from SY if empty
+  isDatingIntentionsUpdated: boolean;
+  isReligiousBeliefUpdated: boolean;
+  isHometownFetching: boolean; //Data fetching after fill
+  isDatingIntentionsFetching: boolean;
+  isReligiousBeliefFetching: boolean;
+  isHometownChange: boolean; //Value edited by user
+  isDatingIntentionsChange: boolean;
+  isReligiousBeliefChange: boolean;
+};
 
 type APIResponse = Awaited<ReturnType<typeof getSchmoozedYouBucketedMatches>>;
 type QueryData = APIResponse['data'];
