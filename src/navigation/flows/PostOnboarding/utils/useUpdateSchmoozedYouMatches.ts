@@ -127,13 +127,6 @@ const useUpdateSchmoozedYouMatches = () => {
         ?.bucketedSyMatches.flatMap((bucket) =>
           bucket.matches.map((match) => match.otherUserProfile.userId)
         );
-      if (
-        allMatchesIds?.length === 0 &&
-        data?.totalSyMatchesCount === 0 &&
-        !isFetching
-      ) {
-        refetch();
-      }
       if (showToast && !allMatchesIds?.includes(userId)) {
         Toast.show({
           props: {
@@ -152,7 +145,15 @@ const useUpdateSchmoozedYouMatches = () => {
           topOffset: 60,
         });
       }
-      addMatchToRecents(matchData);
+      if (
+        allMatchesIds?.length === 0 &&
+        data?.totalSyMatchesCount === 0 &&
+        !isFetching
+      ) {
+        refetch();
+      } else {
+        addMatchToRecents(matchData);
+      }
       queryClient.setQueryData<SchmoozedYouMatchesV2QueryData>(
         QueryKeyGenerator.SchmoozedYouBucketedMatches(),
         (data) => {
