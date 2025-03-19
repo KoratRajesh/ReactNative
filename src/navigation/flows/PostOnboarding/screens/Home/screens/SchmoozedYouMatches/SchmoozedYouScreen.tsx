@@ -178,9 +178,10 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
 
   useEffect(() => {
     if (
-      fieldFillStatus?.isHometownChange ||
-      fieldFillStatus?.isDatingIntentionsChange ||
-      fieldFillStatus?.isReligiousBeliefChange
+      hasMatches &&
+      (fieldFillStatus?.isHometownChange ||
+        fieldFillStatus?.isDatingIntentionsChange ||
+        fieldFillStatus?.isReligiousBeliefChange)
     ) {
       queryClient.setQueryData<SchmoozedYouFilterFieldFlags>(
         QueryKeyGenerator.SchmoozedYouFilterField(),
@@ -200,6 +201,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     fieldFillStatus?.isDatingIntentionsChange,
     fieldFillStatus?.isHometownChange,
     fieldFillStatus?.isReligiousBeliefChange,
+    hasMatches,
     queryClient,
     toggleFilter,
   ]);

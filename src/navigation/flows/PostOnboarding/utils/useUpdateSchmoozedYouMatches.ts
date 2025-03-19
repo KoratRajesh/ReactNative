@@ -3,6 +3,7 @@ import {
   SchmoozedYouCacheData,
   SchmoozedYouMatchesV2QueryData,
   useAuth,
+  useSchmoozedYouMatchesV2,
 } from '@hooks';
 
 import type { MatchProfile } from '@api/v3/matches/types';
@@ -15,6 +16,7 @@ import { useQueryClient } from '@providers';
 const useUpdateSchmoozedYouMatches = () => {
   const queryClient = useQueryClient();
   const authToken = useAuth((auth) => auth.token);
+  const { data, refetch, isFetching } = useSchmoozedYouMatchesV2();
 
   const fetchMatchData = useCallback(
     async (userId: number) => {
@@ -125,6 +127,13 @@ const useUpdateSchmoozedYouMatches = () => {
         ?.bucketedSyMatches.flatMap((bucket) =>
           bucket.matches.map((match) => match.otherUserProfile.userId)
         );
+      if (
+        allMatchesIds?.length === 0 &&
+        data?.totalSyMatchesCount === 0 &&
+        !isFetching
+      ) {
+        refetch();
+      }
       if (showToast && !allMatchesIds?.includes(userId)) {
         Toast.show({
           props: {
@@ -155,7 +164,15 @@ const useUpdateSchmoozedYouMatches = () => {
         }
       );
     },
-    [addMatchToRecents, fetchMatchData, isAlreadyInCache, queryClient]
+    [
+      addMatchToRecents,
+      data,
+      fetchMatchData,
+      isAlreadyInCache,
+      isFetching,
+      queryClient,
+      refetch,
+    ]
   );
 
   return { updateMatchesData };
