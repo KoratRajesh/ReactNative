@@ -62,7 +62,7 @@ const uploadImageToS3 = async ({
         StorageClass: 'INTELLIGENT_TIERING',
       },
       queueSize: 4, // Number of concurrent uploads
-      partSize: 1024 * 1024 * 5, // Part size, at least 5MB
+      partSize: 1024 * 1024 * 10, // Part size, at least 5MB
     });
 
     upload.on('httpUploadProgress', (progress) => {

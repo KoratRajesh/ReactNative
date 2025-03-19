@@ -43,6 +43,7 @@ const SingleMeme = ({
   const [shouldPlay, setShouldPlay] = useState(true);
   const opacityAnimation = useRef(new Animated.Value(0)).current;
   const videoRef = useRef<Video>(null);
+  const convertUrl = url.includes('file://') ? url : convertToProxy(url);
 
   const onReplayPress = () => {
     if (videoRef.current) {
@@ -111,7 +112,7 @@ const SingleMeme = ({
             isMuted={isMuted}
             resizeMode={ResizeMode.CONTAIN}
             shouldPlay={playVideo}
-            source={{ uri: convertToProxy(url) }}
+            source={{ uri: convertUrl }}
             style={styles.image}
             onLoad={() => setIsMediaLoading(false)}
             onLoadStart={() => setIsMediaLoading(true)}
