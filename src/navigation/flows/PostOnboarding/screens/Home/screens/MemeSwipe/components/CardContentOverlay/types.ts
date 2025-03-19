@@ -5,4 +5,6 @@ export interface Props {
   swipeCutoffX: number;
   swipeCutoffY: number;
   hideRelate?: boolean;
+  isVideo?: boolean;
+  isFirstCard: boolean;
 }

@@ -5,18 +5,20 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { PostOnboardingFlowStackParamList } from '../../types';
 
 const HomeScreenRoutes = [
-  'ChatList',
   'MemeSwipe',
   'SchmoozedYou',
   'AIBot',
+  'ChatList',
+  'Profile',
 ] as const;
 type HomeScreenRoute = typeof HomeScreenRoutes[number];
 
 type HomeScreenTabParamList = {
-  ChatList: { tab?: 'Matches' | 'Friends' };
   MemeSwipe: undefined;
   SchmoozedYou: undefined;
   AIBot: undefined;
+  ChatList: { tab?: 'Matches' | 'Friends' };
+  Profile: undefined;
 };
 
 type Props = NativeStackScreenProps<PostOnboardingFlowStackParamList, 'Home'>;

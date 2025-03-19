@@ -38,6 +38,7 @@ export { default as NotificationCenter } from './NotificationCenter';
 export { default as PreferencesScreen } from './Preferences';
 
 export { default as ReactToMatchScreen } from './ReactToMatch';
+export { default as SplashScreen } from './Splash';
 
 export * from './AllChats';
 export * from './ArchivedChats';
@@ -55,3 +56,4 @@ export * from './UnderageScreen';
 export * from './InviteYourCrush';
 export * from './CustomerSupport';
 export * from './Preferences';
+export * from './Splash';

@@ -23,9 +23,9 @@ import { addScreenshotListener } from 'react-native-detector';
 import { useMemeShareSheet } from '../../providers';
 import { MemeSwipeAction } from '../../types';
 import CardStack from '../CardStack';
-import MatchWidget from '../MatchWidget';
+// import MatchWidget from '../MatchWidget';
 import { NavigationProp } from '../../types';
-import MatchWidgetVisibilityDetector from '../MatchWidgetVisibilityDetector';
+// import MatchWidgetVisibilityDetector from '../MatchWidgetVisibilityDetector';
 import MemeLoadingFallback from '../MemeLoadingFallback';
 import Constants from 'expo-constants';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
@@ -323,9 +323,9 @@ const ContentContainer = ({
   // TODO: Add error fallback
   return (
     <>
-      <MatchWidgetVisibilityDetector>
+      {/* <MatchWidgetVisibilityDetector>
         <MatchWidget memeSwipeCount={MemeSwipeCountManager.swipeCount} />
-      </MatchWidgetVisibilityDetector>
+      </MatchWidgetVisibilityDetector> */}
       <Show when={!isError}>
         <Show fallback={<MemeLoadingFallback />} when={!isEmptyAndLoading}>
           <CardStack

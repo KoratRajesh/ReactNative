@@ -8,7 +8,7 @@ import styles from './styles';
 
 import type { Props } from './types';
 
-const HeaderProfileButton = ({ onPress }: Props) => {
+const HeaderProfileButton = ({ onPress, variant }: Props) => {
   const anim = useRef(new Animated.Value(1));
   const { data: percentComplete = 10 } = useUserDetailsQuery({
     select: (data) => data.profileCompletionPercentage,
@@ -44,8 +44,20 @@ const HeaderProfileButton = ({ onPress }: Props) => {
     <Pressable style={styles.wrapper} onPress={onPress}>
       {renderedIcon}
       {percentComplete == 100 ? null : (
-        <Animated.View style={styles.percentWrapper}>
-          <StyledText variant="c1-m">{percentComplete}%</StyledText>
+        <Animated.View
+          style={[
+            styles.percentWrapper,
+            variant === 'yellow' ? styles.yPercentBG : styles.bPercentBG,
+          ]}
+        >
+          <StyledText
+            variant="c1-m"
+            style={
+              variant === 'yellow' ? styles.yPercentText : styles.bPercentText
+            }
+          >
+            {percentComplete}%
+          </StyledText>
         </Animated.View>
       )}
     </Pressable>

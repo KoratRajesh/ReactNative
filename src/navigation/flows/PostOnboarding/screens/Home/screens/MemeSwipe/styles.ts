@@ -1,12 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import {
-  borderRadii,
-  borderWidths,
-  colors,
-  dimensions,
-  gridSystem,
-} from '@foundation';
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   bar: {
@@ -21,7 +15,6 @@ const styles = StyleSheet.create({
   },
   contentWrapper: {
     flex: 1,
-    gap: dimensions[4.5],
   },
   deleteButton: {
     padding: dimensions[5],
@@ -73,9 +66,8 @@ const styles = StyleSheet.create({
 
   wrapper: {
     flex: 1,
-    gap: dimensions[5],
-    paddingBottom: dimensions[5.5],
-    paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
+    gap: dimensions[1],
+    paddingBottom: dimensions[1],
   },
 });
 

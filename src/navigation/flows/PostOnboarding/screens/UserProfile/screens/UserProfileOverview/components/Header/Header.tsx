@@ -10,7 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 
 import {
-  BackWithShaftIcon,
+  // BackWithShaftIcon,
   BookmarkIcon,
   PreferenceIcon,
   TopNavIconButton,
@@ -69,11 +69,11 @@ const Header = ({ scrollOffset }: Props) => {
     };
   };
 
-  const navigateToPreviousScreen = () => {
-    if (navigation.canGoBack()) {
-      navigation.goBack();
-    }
-  };
+  // const navigateToPreviousScreen = () => {
+  //   if (navigation.canGoBack()) {
+  //     navigation.goBack();
+  //   }
+  // };
 
   const navigateToProfileEditScreen = () => {
     AnalyticsManager.logEvent({
@@ -110,11 +110,11 @@ const Header = ({ scrollOffset }: Props) => {
       style={[styles.wrapper, wrapperStyle]}
     >
       <View style={styles.row} onLayout={barLayoutHandler}>
-        <TopNavIconButton
+        {/* <TopNavIconButton
           icon={<BackWithShaftIcon size={dimensions[5]} />}
           size="md"
           onPress={navigateToPreviousScreen}
-        />
+        /> */}
         <View style={styles.rightIconsWrapper}>
           <TopNavIconButton
             size="md"

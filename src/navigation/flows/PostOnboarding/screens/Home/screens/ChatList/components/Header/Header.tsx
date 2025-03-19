@@ -2,7 +2,7 @@ import { ArchiveIcon, OutlinedText, Show, TopNavIconButton } from '@components';
 import { useAvailableCommunitiesQuery, useChatUnreadQuery } from '@hooks';
 
 import { ChatListScreenNavigationProp } from '../../types';
-import { HeaderProfileButton } from '../../../../components';
+// import { HeaderProfileButton } from '../../../../components';
 import { Props } from './types';
 import TabBar from '../TabBar';
 import { View } from 'react-native';
@@ -10,7 +10,7 @@ import { dimensions } from '@foundation';
 import { getChatTabs } from '../../tabs';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
-import { AnalyticsManager, EventEnum } from '@managers';
+// import { AnalyticsManager, EventEnum } from '@managers';
 
 const Header = ({ selectedTab, changeSelectedTab }: Props) => {
   const navigation = useNavigation<ChatListScreenNavigationProp>();
@@ -23,21 +23,21 @@ const Header = ({ selectedTab, changeSelectedTab }: Props) => {
     navigation.navigate('ArchivedChats');
   };
 
-  const navigateToProfileScreen = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MyProfileScreen,
-      eventName: 'Opened',
-    });
-    navigation.navigate('UserProfile', {
-      screen: 'UserProfileOverview',
-      params: { initialCard: 'SUBSCRIPTION' },
-    });
-  };
+  // const navigateToProfileScreen = () => {
+  //   AnalyticsManager.logEvent({
+  //     eventType: EventEnum.MyProfileScreen,
+  //     eventName: 'Opened',
+  //   });
+  //   navigation.navigate('UserProfile', {
+  //     screen: 'UserProfileOverview',
+  //     params: { initialCard: 'SUBSCRIPTION' },
+  //   });
+  // };
 
   return (
     <>
       <View style={styles.header}>
-        <HeaderProfileButton onPress={navigateToProfileScreen} />
+        {/* <HeaderProfileButton onPress={navigateToProfileScreen} /> */}
         <View style={styles.headingWrapper}>
           <OutlinedText variant="h2-pro">Chats</OutlinedText>
         </View>

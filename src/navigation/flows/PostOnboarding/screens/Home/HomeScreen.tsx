@@ -58,6 +58,7 @@ import styles from './styles';
 import { useIsFocused } from '@react-navigation/native';
 import { useLocation } from '@navigation/flows/Blockers/hooks';
 import { useQueryClient } from '@providers';
+import { UserProfileOverviewScreen } from '../UserProfile/screens';
 
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
 
@@ -470,6 +471,10 @@ const HomeScreen = ({ navigation }: Props) => {
                 component={ChatListScreen}
                 name="ChatList"
               />
+              <HomeScreenTabs.Screen
+                component={UserProfileOverviewScreen}
+                name="Profile"
+              />
             </HomeScreenTabs.Navigator>
           ) : (
             <HomeScreenTabs.Navigator
@@ -493,6 +498,10 @@ const HomeScreen = ({ navigation }: Props) => {
               <HomeScreenTabs.Screen
                 component={ChatListScreen}
                 name="ChatList"
+              />
+              <HomeScreenTabs.Screen
+                component={UserProfileOverviewScreen}
+                name="Profile"
               />
             </HomeScreenTabs.Navigator>
           )}

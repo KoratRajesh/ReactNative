@@ -1,14 +1,14 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
-  BackWithShaftIcon,
+  // BackWithShaftIcon,
   ChatIcon,
   ScreenFrame,
   Show,
   StyledText,
-  TopNavIconButton,
+  // TopNavIconButton,
 } from '@components';
 import { Pressable, View } from 'react-native';
-import { colors, dimensions } from '@foundation';
+import { colors } from '@foundation';
 import { useAIBotFeatureQuery, useAICreateChatroomMutation } from '@hooks';
 import { useEffect, useState } from 'react';
 
@@ -31,9 +31,9 @@ const PersonaSelectionScreen = ({ navigation }: Props) => {
   const userId = client.getQueryData<UserProfile>(
     QueryKeyGenerator.SelfUser()
   )?.userId;
-  const navigateBack = () => {
-    navigation.goBack();
-  };
+  // const navigateBack = () => {
+  //   navigation.goBack();
+  // };
 
   useEffect(() => {
     const query = firestore()
@@ -135,12 +135,12 @@ const PersonaSelectionScreen = ({ navigation }: Props) => {
           onPressOption={onPressOption}
         />
       </View>
-      <View style={styles.backBtn}>
+      {/* <View style={styles.backBtn}>
         <TopNavIconButton
           icon={<BackWithShaftIcon size={dimensions[5]} />}
           onPress={navigateBack}
         />
-      </View>
+      </View> */}
     </ScreenFrame>
   );
 };

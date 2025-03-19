@@ -7,6 +7,7 @@ export interface Props {
   offsetY: SharedValue<number>;
   doubleTapOffsetY: SharedValue<number>;
   doubleTapOpacity: SharedValue<number>;
+  isInsideSwipUp: SharedValue<boolean>;
 }
 
 export interface ContextData {
@@ -14,4 +15,5 @@ export interface ContextData {
   offsetY: SharedValue<number>;
   doubleTapOffsetY: SharedValue<number>;
   doubleTapOpacity: SharedValue<number>;
+  isInsideSwipUp: SharedValue<boolean>;
 }

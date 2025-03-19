@@ -17,7 +17,7 @@ const AIBotFlow = () => {
   return (
     <ReplyProvider>
       <AIBotStack.Navigator
-        initialRouteName="IntroScreen"
+        initialRouteName="PersonaSelectionScreen"
         screenOptions={navigatorOptions}
       >
         <AIBotStack.Screen component={IntroScreen} name="IntroScreen" />

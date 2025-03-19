@@ -6,7 +6,7 @@ import { ReactNode, useContext, useRef } from 'react';
 
 import { CompleteProfileCard } from '../CompleteProfileCard';
 import LastMemeCard from '../LastMemeCard';
-import MemeCard from '../MemeCard';
+// import MemeCard from '../MemeCard';
 import type { MemeSwipeAction } from '../../types';
 import type { MemeSwipeableItem } from '@types';
 import PromoCard from '../PromoCard';
@@ -18,6 +18,7 @@ import TwoXExhaustedCard from '../TwoXExhaustedCard';
 import styles from './styles';
 import { SwipeHandlerProvider } from '../../providers';
 import { SwipeHandlerProviderValueContext } from '../../providers/SwipeHandlerProvider/SwipeHandlerProvider';
+import MemeCardV2 from '../MemeCardV2';
 
 const memeExhaustBucketList: string[] = [
   'exhaustion_prompt_for_purchase',
@@ -84,6 +85,16 @@ const CardStack = ({
       playbackTimeMap.current[itemData.id] = time;
     };
 
+    const renderedAt = new Date();
+    const onMemeReactionPress = (action: MemeSwipeAction) => {
+      onSwipe({
+        action,
+        data: itemData,
+        shownAt: renderedAt,
+        videoPlaybackTime: playbackTimeMap.current[itemData.id],
+      });
+    };
+
     switch (itemData.bucket) {
       case 'two_x_memes_exhausted':
         renderedCard = <TwoXExhaustedCard />;
@@ -109,7 +120,7 @@ const CardStack = ({
         break;
       default:
         renderedCard = (
-          <MemeCard
+          <MemeCardV2
             data={itemData as MemeSwipeableItem}
             hideButtons={hideButtons}
             isFirst={isFirstCard}
@@ -117,20 +128,33 @@ const CardStack = ({
             setTotalPlayBackTime={setTotalPlayBackTime}
             swipeCutoffX={X_CUTOFF}
             swipeCutoffY={Y_CUTOFF}
+            onCringePress={() => onMemeReactionPress('SNOOZE')}
+            onLolPress={() => onMemeReactionPress('SCHMOOZE')}
             onLongPress={longPressHandler}
+            onMehPress={() => onMemeReactionPress('SNOOZE')}
+            onRelatePress={() => onMemeReactionPress('RELATE')}
             onSharePress={sharePressHandler}
+            onWowPress={() => onMemeReactionPress('SCHMOOZE')}
           />
         );
         break;
     }
 
-    const renderedCardLayer = itemData.isPromo ? (
-      <PromoCard data={itemData} isFirst={isFirstCard} />
-    ) : (
-      renderedCard
+    const renderedCardLayer = (
+      <View
+        style={{
+          paddingHorizontal: isFirstCard ? 0 : 40,
+          paddingVertical: isFirstCard ? 0 : 54,
+        }}
+      >
+        {itemData.isPromo ? (
+          <PromoCard data={itemData} isFirst={isFirstCard} />
+        ) : (
+          renderedCard
+        )}
+      </View>
     );
 
-    const renderedAt = new Date();
     const swipeHandler = (action: MemeSwipeAction) => {
       onSwipe({
         action,

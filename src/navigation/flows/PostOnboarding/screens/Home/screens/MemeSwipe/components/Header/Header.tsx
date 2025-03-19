@@ -3,7 +3,7 @@ import {
   BellIcon,
   BottomSheet,
   BottomSheetRef,
-  OutlinedText,
+  // OutlinedText,
   PreferenceIcon,
   Show,
   TopNavIconButton,
@@ -19,7 +19,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { CreateHandleBottomSheet } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
 import { DBNotificationItem } from '@types';
-import { HeaderProfileButton } from '../../../../components';
+// import { HeaderProfileButton } from '../../../../components';
 import { MemeOfficerCard } from '@navigation/flows/PostOnboarding/components';
 import { NavigationProp } from '../../types';
 import { View } from 'react-native';
@@ -27,8 +27,11 @@ import firestore from '@react-native-firebase/firestore';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
 import { useRealm } from '@realm/react';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+// import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { PreferenceTypes } from '@navigation/flows/PostOnboarding/screens/Preferences/types';
+import MatchWidgetVisibilityDetector from '../MatchWidgetVisibilityDetector';
+import MatchWidget from '../MatchWidget';
+import { MemeSwipeCountManager } from '@managers';
 
 const Header = () => {
   const ugcSheetRef = useRef<BottomSheetRef>(null);
@@ -42,34 +45,34 @@ const Header = () => {
   useNotificationCenterQuery();
   const navigation = useNavigation<NavigationProp>();
 
-  const navigateToProfileScreen = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MyProfileScreen,
-      eventName: 'Opened',
-    });
-    const openEditProfile = primitiveStorage.getBoolean(
-      MetaInfoStorageKeys.OpenEditProfileFirstTime
-    );
-    if (openEditProfile) {
-      primitiveStorage.delete(MetaInfoStorageKeys.OpenEditProfileFirstTime);
-      navigation.navigate('UserProfile', {
-        screen: 'UserProfileEdit',
-        params: { openCompletetionModal: true },
-      });
-    } else {
-      navigation.navigate('UserProfile', {
-        screen: 'UserProfileOverview',
-        params: { initialCard: 'SUBSCRIPTION' },
-      });
-    }
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.FeedScreen,
-    //   eventName: 'Profile Button',
-    //   properties: {
-    //     screen: 'Feed screen',
-    //   },
-    // });
-  };
+  // const navigateToProfileScreen = () => {
+  //   AnalyticsManager.logEvent({
+  //     eventType: EventEnum.MyProfileScreen,
+  //     eventName: 'Opened',
+  //   });
+  //   const openEditProfile = primitiveStorage.getBoolean(
+  //     MetaInfoStorageKeys.OpenEditProfileFirstTime
+  //   );
+  //   if (openEditProfile) {
+  //     primitiveStorage.delete(MetaInfoStorageKeys.OpenEditProfileFirstTime);
+  //     navigation.navigate('UserProfile', {
+  //       screen: 'UserProfileEdit',
+  //       params: { openCompletetionModal: true },
+  //     });
+  //   } else {
+  //     navigation.navigate('UserProfile', {
+  //       screen: 'UserProfileOverview',
+  //       params: { initialCard: 'SUBSCRIPTION' },
+  //     });
+  //   }
+  //   // AnalyticsManager.logEvent({
+  //   //   eventType: EventEnum.FeedScreen,
+  //   //   eventName: 'Profile Button',
+  //   //   properties: {
+  //   //     screen: 'Feed screen',
+  //   //   },
+  //   // });
+  // };
   const navigateToMemeProfile = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.FeedScreen,
@@ -177,11 +180,14 @@ const Header = () => {
 
   return (
     <View style={styles.header}>
-      <HeaderProfileButton onPress={navigateToProfileScreen} />
+      {/* <HeaderProfileButton onPress={navigateToProfileScreen} /> */}
       <View style={styles.headerText}>
-        <OutlinedText shadowVariant="sm" variant="h2-pro">
+        <MatchWidgetVisibilityDetector>
+          <MatchWidget memeSwipeCount={MemeSwipeCountManager.swipeCount} />
+        </MatchWidgetVisibilityDetector>
+        {/* <OutlinedText shadowVariant="sm" variant="h2-pro">
           SCHMOOZE
-        </OutlinedText>
+        </OutlinedText> */}
       </View>
       <View style={styles.headerButtons}>
         <Show

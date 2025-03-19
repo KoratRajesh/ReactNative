@@ -3,12 +3,12 @@ import { OutlinedText, PreferenceIcon, TopNavIconButton } from '@components';
 import { colors, dimensions } from '@foundation';
 import styles from './styles';
 import { Props } from './types';
-import { HeaderProfileButton } from '@navigation/flows/PostOnboarding/screens/Home/components';
+// import { HeaderProfileButton } from '@navigation/flows/PostOnboarding/screens/Home/components';
 
-const Header = ({ goToProfileScreen, goToSettingsScreen }: Props) => {
+const Header = ({ goToSettingsScreen }: Props) => {
   return (
     <View style={styles.header}>
-      <HeaderProfileButton onPress={goToProfileScreen} />
+      {/* <HeaderProfileButton onPress={goToProfileScreen} /> */}
       <View style={styles.headingWrapper}>
         <OutlinedText variant="h2-pro">Schmoozed you</OutlinedText>
       </View>

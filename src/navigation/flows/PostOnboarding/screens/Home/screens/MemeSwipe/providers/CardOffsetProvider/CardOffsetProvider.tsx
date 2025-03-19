@@ -10,6 +10,7 @@ const CardOffsetProvider = ({
   offsetY,
   doubleTapOffsetY,
   doubleTapOpacity,
+  isInsideSwipUp,
 }: Props) => {
   const data: ContextData = useMemo(() => {
     return {
@@ -17,8 +18,9 @@ const CardOffsetProvider = ({
       offsetY,
       doubleTapOffsetY,
       doubleTapOpacity,
+      isInsideSwipUp,
     };
-  }, [offsetX, offsetY, doubleTapOffsetY, doubleTapOpacity]);
+  }, [offsetX, offsetY, doubleTapOffsetY, doubleTapOpacity, isInsideSwipUp]);
 
   return (
     <OffsetContext.Provider value={data}>{children}</OffsetContext.Provider>
