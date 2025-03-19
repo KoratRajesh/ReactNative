@@ -266,7 +266,6 @@ const CollapsibleTabView = forwardRef(
 
     const renderHeader = () => {
       if (
-        routes[tabIndex].key === 'profile' ||
         ugcProfile?.state === 'NO_UGC_MEME_UPLOADED' ||
         memeverseMemes.length === 0
       )
@@ -351,7 +350,7 @@ const CollapsibleTabView = forwardRef(
           emptyFallback={
             <View
               style={{
-                top: tabIndex === 0 ? headerHeight : headerHeight,
+                top: headerHeight,
               }}
             >
               <MemeListFallback
@@ -421,7 +420,6 @@ const CollapsibleTabView = forwardRef(
           style={{
             flex: 1,
             marginTop:
-              routes[tabIndex].key === 'profile' ||
               ugcProfile?.state === 'NO_UGC_MEME_UPLOADED' ||
               memeverseMemes.length === 0
                 ? -HeaderHeight
