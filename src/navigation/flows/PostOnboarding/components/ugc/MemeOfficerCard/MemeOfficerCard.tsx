@@ -1,4 +1,4 @@
-import { Pressable } from 'react-native';
+import { View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NavigationProp } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/types';
 import { styles } from './styles';
@@ -43,7 +43,7 @@ const MemeOfficerCard = ({
 
   const isEligible = () => {
     if (isFeaturedCreator) {
-      if (ugcProfile?.handleName) {
+      if (ugcProfile?.handleName && config?.ugcTncAccepted) {
         return true;
       } else {
         return false;
@@ -64,10 +64,10 @@ const MemeOfficerCard = ({
     } else if (!isFeaturedCreator && !config?.ugcTncAccepted) {
       navigation.navigate('UGC', { screen: 'TnC' });
     } else if (isFeaturedCreator) {
-      if (!config?.ugcTncAccepted) {
-        navigation.navigate('UGC', { screen: 'TnC' });
-      } else if (!ugcProfile?.handleName) {
+      if (!ugcProfile?.handleName) {
         navigateToCreateHandle();
+      } else if (!config?.ugcTncAccepted) {
+        navigation.navigate('UGC', { screen: 'TnC' });
       }
     }
   };
@@ -84,9 +84,9 @@ const MemeOfficerCard = ({
             />
           }
         >
-          <Pressable style={styles.container} onPress={onPressCard}>
+          <View style={styles.container}>
             <UgcEntryCard isForEmpty onPress={onPressCard} />
-          </Pressable>
+          </View>
         </Show>
       }
       when={
@@ -96,9 +96,9 @@ const MemeOfficerCard = ({
       <Show
         when={flow === 'edit_profile' && profileMemesCount === 0}
         fallback={
-          <Pressable style={styles.container} onPress={onPressCard}>
+          <View style={styles.container}>
             <UgcEntryCard isForEmpty={false} onPress={onPressCard} />
-          </Pressable>
+          </View>
         }
       >
         <BasicEmptyDataTile

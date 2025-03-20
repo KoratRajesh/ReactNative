@@ -15,6 +15,7 @@ const DatingIntentionSheet = ({
   isForUpdate,
   isLoading,
   initialData,
+  title,
 }: Props) => {
   const { data } = useFetchInitData({
     select: (data) => data.datingIntentionChoicesWithDescription,
@@ -39,7 +40,9 @@ const DatingIntentionSheet = ({
     <View style={styles.wrapper}>
       <View style={styles.titleWrapper}>
         <StyledText style={styles.title} variant="h3">
-          {isForUpdate
+          {title
+            ? title
+            : isForUpdate
             ? 'Update your dating goals'
             : 'What do you want from your dates?'}
         </StyledText>

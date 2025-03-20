@@ -82,13 +82,11 @@ const MemeOptions = ({ onClose, item, onPressPrivacySettings }: Props) => {
 
   const { mutate } = useDeleteMemeMutation({
     publishSection: item.parentSection === 'memeverse' ? 2 : 1,
-    onMutate: () => setIsLoading(true),
-    onError: () => setIsLoading(false),
     onSuccess: () => {
       setIsLoading(false);
       setTimeout(() => {
         onClose();
-      }, 10);
+      }, 400);
     },
   });
   const { mutate: updatePublishSection } = useTogglePublishSectionMutation({

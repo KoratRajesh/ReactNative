@@ -20,7 +20,6 @@ const styles = StyleSheet.create({
     borderColor: newColors.divider.dividerBlueDiv,
     borderRadius: dimensions[5],
     borderWidth: borderWidths.normal,
-    padding: dimensions[4],
   },
   creatorInfoWrap: {
     gap: dimensions[1],
