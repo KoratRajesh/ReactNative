@@ -544,7 +544,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     selectTabAndGetData('all');
     setTimeout(() => {
       isTapExploreNow.current = false;
-    }, 300);
+    }, 1000);
   }, [selectTabAndGetData]);
 
   const renderEmptyField = useMemo(() => {
