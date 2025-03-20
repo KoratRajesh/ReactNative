@@ -72,7 +72,7 @@ const SchmoozeSupportScreen = ({ navigation }: Props) => {
         <Header onBack={onBack} />
       </View>
       <View style={styles.wrapper}>
-        <View style={{ gap: 16 }}>
+        <View style={styles.insideWrap}>
           <StyledText variant="h4">My correct date of birth</StyledText>
           <AgeInput
             ref={ageRef}
@@ -82,7 +82,7 @@ const SchmoozeSupportScreen = ({ navigation }: Props) => {
             setAgeData={setAgeData}
           />
         </View>
-        <View style={{ gap: 16 }}>
+        <View style={styles.dobViewWrap}>
           <View style={styles.proofDOB}>
             <StyledText variant="h4">Proof of date of birth</StyledText>
             <Pressable style={styles.infoIcon} onPress={onTapInfoIcon}>
@@ -99,17 +99,6 @@ const SchmoozeSupportScreen = ({ navigation }: Props) => {
               onPress={onPressAddDocButton}
             />
           </Pressable>
-        </View>
-      </View>
-      <View style={styles.extraInfo}>
-        <View>
-          <InfoIcon color={colors.typography.onyx} size={12} />
-        </View>
-        <View>
-          <StyledText variant="c1-m">
-            If you are unwilling to share the above, you are under 18 as per DoB
-            added and cannot use Schmooze.{' '}
-          </StyledText>
         </View>
       </View>
       <View style={wrapperStyle}>

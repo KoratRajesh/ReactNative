@@ -4,22 +4,28 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   buttonWrap: { width: '100%' },
-  footer: {
-    alignItems: 'center',
-    backgroundColor: colors.background.white,
-    bottom: 0,
-    elevation: 10,
+  extraInfo: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    gap: dimensions[1],
+    paddingHorizontal: dimensions[5],
+  },
+  footer: {
+    backgroundColor: colors.background.white,
+    elevation: 10,
+    paddingBottom: dimensions[5],
     paddingHorizontal: dimensions[5],
     paddingVertical: dimensions[3],
-    position: 'absolute',
     shadowColor: colors.common.black,
     shadowOffset: {
       height: -4,
       width: -4,
     },
     shadowOpacity: 0.1,
+  },
+  wrap: {
+    bottom: 0,
+    gap: dimensions[3],
+    position: 'absolute',
     width: '100%',
   },
 });

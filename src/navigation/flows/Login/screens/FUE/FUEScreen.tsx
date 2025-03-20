@@ -47,7 +47,7 @@ const FUEScreen = ({ navigation }: Props) => {
   // const carouselRef = useRef<ICarouselInstance>(null);
 
   const onContinue = () => {
-    navigation.navigate('PhoneNumber');
+    navigation.navigate('PhoneNumber', {});
   };
   const client = useQueryClient();
   const realm = useRealm();

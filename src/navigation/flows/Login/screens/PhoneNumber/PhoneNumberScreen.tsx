@@ -21,13 +21,14 @@ import { dimensions, gradients } from '@foundation';
 import type { LoginFormRef, Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { SafetyBottomSheet } from '@navigation/flows';
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ConnectedProfile } from '@api/v1/auth/types';
 
-const PhoneNumberScreen = ({ navigation }: Props) => {
+const PhoneNumberScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const formRef = useRef<LoginFormRef>(null);
   const headerStyle = { paddingTop: Math.max(top, dimensions[14]) };
+  const [number, setNumber] = useState('');
   const navigateToOTPScreen = (phoneNumber: string) => {
     navigation.navigate('OTP', { phoneNumber });
     AnalyticsManager.logEvent({
@@ -59,6 +60,22 @@ const PhoneNumberScreen = ({ navigation }: Props) => {
 
   AnalyticsManager.startRecording();
   const bottomSheetRef = useRef<BottomSheetRef>(null);
+
+  // Pass `onSelectUser` when navigating
+  useEffect(() => {
+    const phoneNumber = route.params?.phoneNumber;
+    const openAppleLogin = route.params?.openAppleLogin;
+    const openGamilLogin = route.params?.openGamilLogin;
+    if (phoneNumber) {
+      setNumber(phoneNumber);
+      formRef.current?.saveNumber(number.slice(3));
+    } else if (openAppleLogin) {
+      //
+    } else if (openGamilLogin) {
+      //
+    }
+  }, [number, route.params]);
+
   return (
     <BottomSheetProvider>
       <ScreenFrame screenName="Phone number screen">
@@ -90,6 +107,7 @@ const PhoneNumberScreen = ({ navigation }: Props) => {
           <Form
             ref={formRef}
             navigateToConnectedAccounts={navigateToConnectedAccounts}
+            number={number}
             onSubmit={navigateToOTPScreen}
           />
 

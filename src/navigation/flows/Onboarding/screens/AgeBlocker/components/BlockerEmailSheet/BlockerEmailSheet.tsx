@@ -44,6 +44,7 @@ const BlockerEmailSheet = ({ onSave, email: defaultValue }: Props) => {
         <TextInput
           autoFocus
           defaultValue={defaultValue}
+          keyboardType="email-address"
           onBlur={blurHandler}
           onChangeText={setEmail}
           onFocus={focusHandler}

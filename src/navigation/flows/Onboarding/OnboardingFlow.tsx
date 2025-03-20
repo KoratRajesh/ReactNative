@@ -29,6 +29,7 @@ import {
   PromptsScreen,
   RejectedPhotoUploadScreen,
   SchmoozerScreen,
+  SchmoozeSupportScreen,
   WatchlistPreferencesScreen,
 } from './screens';
 import { AlbumPickerScreen, MediaPicker } from '../Common';
@@ -381,6 +382,10 @@ const OnboardingFlow = ({ onComplete }: Props) => {
               options={{
                 gestureEnabled: false,
               }}
+            />
+            <OnboardingFlowStack.Screen
+              component={SchmoozeSupportScreen}
+              name="SchmoozeSupportScreen"
             />
           </OnboardingFlowStack.Navigator>
         </ReplyProvider>

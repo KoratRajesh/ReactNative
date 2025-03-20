@@ -1,4 +1,4 @@
-import { BaseButton, StyledText, TextInput } from '@components';
+import { BaseButton, TextInput } from '@components';
 import { View } from 'react-native';
 import { Props } from './types';
 import { useCallback, useState } from 'react';
@@ -39,18 +39,25 @@ const BlockerEmailSheet = ({ onSave, email: defaultValue }: Props) => {
 
   return (
     <View style={{ gap: 16, paddingHorizontal: 20 }}>
-      <StyledText variant="h4">Add your gmail</StyledText>
+      {/* <StyledText variant="h4">Add your gmail</StyledText> */}
       <View style={{ width: '100%' }}>
         <TextInput
           autoFocus
           defaultValue={defaultValue}
+          keyboardType="email-address"
+          placeholder="Add your email ID"
           onBlur={blurHandler}
           onChangeText={setEmail}
           onFocus={focusHandler}
         />
       </View>
       <View style={{ marginLeft: 'auto' }}>
-        <BaseButton label="save" size="sm" onPress={onPress} />
+        <BaseButton
+          isDisabled={email.length < 3}
+          label="save"
+          size="sm"
+          onPress={onPress}
+        />
       </View>
     </View>
   );

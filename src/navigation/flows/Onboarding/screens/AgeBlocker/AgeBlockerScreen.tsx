@@ -1,37 +1,37 @@
-import { ActivityIndicator, Keyboard, Pressable, View } from 'react-native';
+import { Keyboard, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useRealm } from '@realm/react';
 
 import {
   useAppAssets,
-  useAuth,
   useUnderageSaveEmailPostLogin,
   useUserDetailsQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { colors } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import {
   BaseButton,
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
-  InfoIcon,
+  CallIcon,
   LinkText,
+  OutlinedText,
   ScreenFrame,
   Show,
   StyledText,
-  TextButton,
 } from '@components';
 
 import styles from './styles';
 import { Props } from './types';
 import { BlockerEmailSheet } from './components';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const AgeBlocker = ({ navigation, route }: Props) => {
-  const bottomSheetRef = useRef<BottomSheetRef>(null);
+  const { top } = useSafeAreaInsets();
+  const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
 
-  const deleteAccountFromServer = useAuth((auth) => auth.deleteAccount);
+  const bottomSheetRef = useRef<BottomSheetRef>(null);
 
   const [emailText, setEmailText] = useState(
     'Share your email ID with us and we will send you a birthday wish and welcome you back on'
@@ -47,13 +47,11 @@ const AgeBlocker = ({ navigation, route }: Props) => {
     },
   });
 
-  const [isLoading, setIsLoading] = useState(false);
   const [email, setEmail] = useState('');
   const { data: userLoginMethod = '' } = useUserDetailsQuery({
     select: (data) => data.userLoginMethod,
   });
 
-  const realm = useRealm();
   const isUnderageFlowActive = route.params.isUnderageFlowActive;
 
   const isEmailMatch = useCallback((email: string) => {
@@ -64,55 +62,6 @@ const AgeBlocker = ({ navigation, route }: Props) => {
   const hasLoggedInViaEmail = useMemo(() => {
     return isEmailMatch(userLoginMethod);
   }, [isEmailMatch, userLoginMethod]);
-
-  const onPressLogoutDelete = useCallback(async () => {
-    setIsLoading(true);
-
-    try {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.UnderageFlow,
-        eventName: 'pressed delete',
-      });
-
-      const emailToSave = hasLoggedInViaEmail
-        ? userLoginMethod
-        : email.length > 0
-        ? email
-        : '';
-
-      const promises: Promise<void>[] = [];
-
-      if (emailToSave.length > 0) {
-        const promiseOne = saveEmailInServer({
-          email: emailToSave,
-        });
-        promises.push(promiseOne);
-      }
-      const promiseTwo = deleteAccountFromServer(`UNDERAGE_DELETE`, realm);
-      promises.push(promiseTwo);
-
-      await Promise.all(promises);
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [
-    deleteAccountFromServer,
-    email,
-    hasLoggedInViaEmail,
-    realm,
-    saveEmailInServer,
-    userLoginMethod,
-  ]);
-
-  const onPressContinue = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.UnderageFlow,
-      eventName: 'Continue button',
-    });
-    navigation.navigate('NotificationPermission');
-  };
 
   const eighteenthBirthday = useMemo(() => {
     const birthDate = new Date(route.params.dobTs ?? Date.now());
@@ -158,9 +107,21 @@ const AgeBlocker = ({ navigation, route }: Props) => {
       eventName: 'Appeared blocker',
     });
   }, []);
+
+  const onTapChatWithUs = () => {
+    navigation.navigate('SchmoozeSupportScreen');
+  };
+
   return (
     <BottomSheetProvider>
       <ScreenFrame>
+        <View style={wrapperStyle}>
+          <View style={styles.header}>
+            <View style={styles.headingWrapper}>
+              <OutlinedText variant="h2-pro">SCHMOOZE</OutlinedText>
+            </View>
+          </View>
+        </View>
         <View style={styles.wrapper}>
           <View style={styles.cardWrapper}>
             <FastImage
@@ -168,31 +129,33 @@ const AgeBlocker = ({ navigation, route }: Props) => {
               source={{ uri: ageBlocker }}
               style={styles.gif}
             />
-            <View style={{ gap: 12, alignItems: 'center' }}>
-              <StyledText style={{ textAlign: 'center' }} variant="h3">
-                Looks like you are under 18
-              </StyledText>
-              <View style={{ gap: 12 }}>
-                <StyledText style={styles.helperText}>
-                  {`Regulations don't allow dating for users who are under 18.`}
+            <View style={styles.centerInfo}>
+              <View style={styles.infoWrap}>
+                <StyledText style={styles.infoTitleText} variant="h3">
+                  Looks like you are under 18
                 </StyledText>
-                <Show
-                  when={!isUnderageFlowActive}
-                  fallback={
-                    <StyledText>
-                      But we can still find you friends under 18
-                    </StyledText>
-                  }
-                >
+                <View style={styles.infoText}>
                   <StyledText style={styles.helperText}>
-                    {hasLoggedInViaEmail
-                      ? 'We’ll send you a birthday wish and welcome you back on'
-                      : emailText}{' '}
-                    <StyledText style={{ color: colors.primary.yaleBlue }}>
-                      {eighteenthBirthday}! 🫶
-                    </StyledText>
+                    {`Regulations don’t allow dating for users who are under 18.`}
                   </StyledText>
-                </Show>
+                  <Show
+                    when={!isUnderageFlowActive}
+                    fallback={
+                      <StyledText>
+                        But we can still find you friends under 18
+                      </StyledText>
+                    }
+                  >
+                    <StyledText style={styles.helperText}>
+                      {hasLoggedInViaEmail
+                        ? 'Share your email ID with us and we’ll send you a birthday wish and welcome you back on'
+                        : emailText}{' '}
+                      <StyledText style={{ color: colors.primary.yaleBlue }}>
+                        {eighteenthBirthday}! 🫶
+                      </StyledText>
+                    </StyledText>
+                  </Show>
+                </View>
               </View>
               <Show
                 when={
@@ -212,66 +175,28 @@ const AgeBlocker = ({ navigation, route }: Props) => {
                 </Pressable>
               </Show>
             </View>
-            <Show when={route.params.parent === 'age'}>
-              <BaseButton
-                isDisabled={isLoading}
-                isLoading={isLoading}
-                label={
-                  isUnderageFlowActive
-                    ? 'Find friends under 18'
-                    : 'Sign out & delete'
-                }
-                onPress={
-                  isUnderageFlowActive ? onPressContinue : onPressLogoutDelete
-                }
-              />
-            </Show>
-            <Show
-              when={isUnderageFlowActive}
-              fallback={
-                <LinkText
-                  style={styles.tncText}
-                  url={'https://terms-of-use.schmooze.tech/'}
-                  variant="b1-m"
-                >
-                  Terms of Use
-                </LinkText>
-              }
+            <LinkText
+              style={styles.tncText}
+              url={'https://terms-of-use.schmooze.tech/'}
+              variant="b1-m"
             >
-              <View style={{ alignSelf: 'center' }}>
-                <TextButton
-                  iconPosition="left"
-                  label={!isLoading ? 'Logout & delete' : 'Deleting...'}
-                  icon={
-                    isLoading ? (
-                      <ActivityIndicator
-                        color={colors.primary.yaleBlue}
-                        size={'small'}
-                      />
-                    ) : null
-                  }
-                  onPress={onPressLogoutDelete}
-                />
-              </View>
-            </Show>
+              Terms of Use
+            </LinkText>
           </View>
-        </View>
-        <View style={styles.extraInfo}>
-          <View>
-            <InfoIcon color={colors.typography.onyx} size={12} />
-          </View>
-          <View>
-            <StyledText variant="c1-m">
-              If you are over 18 and your date of birth needs to be corrected,
-              please email{' '}
-              <LinkText
-                style={styles.email}
-                url="mailto:support@schmoozedating.com"
-                variant="c1-m"
-              >
-                support@schmoozedating.com
-              </LinkText>
+          <View style={styles.over18InfoWrapper}>
+            <StyledText style={styles.chatWithUsInfo} variant="b1-m">
+              If you are over 18, you can share a govt. issued ID card as DOB
+              proof
             </StyledText>
+            <View style={styles.chatWithUsButton}>
+              <BaseButton
+                icon={<CallIcon />}
+                label="Chat with us"
+                size="sm"
+                variant="outline"
+                onPress={onTapChatWithUs}
+              />
+            </View>
           </View>
         </View>
         <BottomSheet ref={bottomSheetRef}>

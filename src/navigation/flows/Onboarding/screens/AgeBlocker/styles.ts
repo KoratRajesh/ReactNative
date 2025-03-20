@@ -1,4 +1,4 @@
-import { dimensions, colors } from '@foundation';
+import { dimensions, colors, borderRadii, borderWidths } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -7,17 +7,28 @@ const styles = StyleSheet.create({
     borderRadius: dimensions[5],
     gap: dimensions[6],
     padding: dimensions[4],
+    paddingVertical: dimensions[5],
   },
-  email: { textDecorationLine: 'underline' },
-  extraInfo: {
+  centerInfo: { alignItems: 'center' },
+  chatWithUsButton: { alignSelf: 'center' },
+  chatWithUsInfo: {
+    color: colors.typography.vampireBlack,
+    textAlign: 'center',
+  },
+  gif: { alignSelf: 'center', height: dimensions[15], width: dimensions[15] },
+  header: {
     flexDirection: 'row',
-    gap: 4,
-    paddingBottom: 32,
-    paddingHorizontal: 20,
+    gap: dimensions[3],
   },
-  gif: { alignSelf: 'center', height: dimensions[29], width: dimensions[23] },
+  headingWrapper: {
+    alignItems: 'center',
+    flex: 1,
+    justifyContent: 'center',
+  },
   helperText: { color: colors.typography.onyx, textAlign: 'center' },
-  infoIcon: { height: 12, transform: [{ scaleY: -1 }] },
+  infoText: { gap: dimensions[3] },
+  infoTitleText: { color: colors.typography.vampireBlack },
+  infoWrap: { gap: dimensions[5] },
   input: {
     borderColor: colors.divider.dividerBlueDiv,
     borderRadius: dimensions[2],
@@ -33,15 +44,21 @@ const styles = StyleSheet.create({
   inputText: {
     color: colors.typography.vampireBlack,
   },
-  text: { alignSelf: 'center' },
-  textWrapper: { flexDirection: 'row', flex: 1, gap: 4 },
-  titleWrapper: { gap: dimensions[4] },
+  over18InfoWrapper: {
+    backgroundColor: colors.primary.blueShadesBlue_10,
+    borderColor: colors.divider.dividerBlueDiv,
+    borderRadius: borderRadii.md,
+    borderWidth: borderWidths.normal,
+    gap: dimensions[5],
+    marginTop: dimensions[10],
+    paddingHorizontal: dimensions[2.5],
+    paddingVertical: dimensions[5],
+  },
   tncText: { alignSelf: 'center', color: colors.primary.yaleBlue },
   wrapper: {
     flex: 1,
-    gap: dimensions[6],
     justifyContent: 'center',
-    paddingHorizontal: dimensions[5],
+    paddingHorizontal: dimensions[4],
   },
 });
 
