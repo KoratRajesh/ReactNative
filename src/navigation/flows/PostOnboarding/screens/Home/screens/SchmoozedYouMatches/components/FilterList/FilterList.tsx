@@ -2,7 +2,11 @@ import { BottomModal, BottomModalRef, Chip } from '@components';
 import { FlatList, View } from 'react-native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { useCallback, useEffect } from 'react';
-import { useFetchSYFilters, useSchmoozedYouMatchesV2 } from '@hooks';
+import {
+  SchmoozedYouFilterFieldFlags,
+  useFetchSYFilters,
+  useSchmoozedYouMatchesV2,
+} from '@hooks';
 
 import { AnalyticsManager } from '@managers';
 import { EventEnum } from '@managers';
@@ -11,6 +15,9 @@ import VerificationModal from '../VerificationModal';
 import { useFetchSyBucketData } from '@hooks';
 import { useRef } from 'react';
 import { useUserDetailsQuery } from '@hooks';
+import styles from './styles';
+import { QueryKeyGenerator } from '@utils';
+import { useQueryClient } from '@providers';
 
 const FilterList = ({
   setOneTimeRef,
@@ -21,6 +28,9 @@ const FilterList = ({
   selectedChip: string;
   setSelectedChip: (chip: string) => void;
 }) => {
+  const queryClient = useQueryClient();
+  const flatlistRef = useRef<FlatList>(null);
+  const { data: user } = useUserDetailsQuery();
   const { toggleFilter } = useFetchSyBucketData();
   const { data } = useSchmoozedYouMatchesV2({
     select: (data) => ({
@@ -64,13 +74,60 @@ const FilterList = ({
     }
   }, [onlyVerifiedProfiles, setSelectedChip, toggleFilter, verificationState]);
 
+  const fieldFillStatus =
+    queryClient.getQueryData<SchmoozedYouFilterFieldFlags>(
+      QueryKeyGenerator.SchmoozedYouFilterField()
+    );
+
+  const shouldShowCount = useCallback(
+    (itemKey: string) => {
+      const isHometownFetching = fieldFillStatus?.isHometownFetching ?? false;
+      const isReligiousBeliefFetching =
+        fieldFillStatus?.isReligiousBeliefFetching ?? false;
+      const isDatingIntentionsFetching =
+        fieldFillStatus?.isDatingIntentionsFetching ?? false;
+
+      const includeCountKeys = {
+        only_with_hometown: !!user?.hometown && !isHometownFetching,
+        only_with_dating_intentions:
+          !!user?.datingIntentions && !isDatingIntentionsFetching,
+        only_with_religious_belief:
+          !!user?.religiousBelief && !isReligiousBeliefFetching,
+      };
+      return includeCountKeys[itemKey] ?? true;
+    },
+    [fieldFillStatus, user]
+  );
+
+  const isEmptyField = useCallback(
+    (field: string) => {
+      const map = {
+        only_with_hometown: !user?.hometown,
+        only_with_religious_belief: !user?.religiousBelief,
+        only_with_dating_intentions: !user?.datingIntentions,
+      };
+      return map[field] ?? false;
+    },
+    [user]
+  );
+
   const renderItem = useCallback(
     ({ item }) => {
+      const getDisplayCount = (count, threshold = 500) =>
+        count > threshold ? `${threshold}+` : count.toString();
+      const showCount = shouldShowCount(item.key);
+      const title = showCount
+        ? `${item.labelName} (${getDisplayCount(
+            item.count,
+            item.countDisplayThreshold
+          )})`
+        : item.labelName;
       return (
         <View style={{ marginRight: 8 }}>
           <Chip
             iconPosition="left"
             isSelected={selectedChip === item.key}
+            label={title}
             size="md"
             icon={
               item.selectedIconUrl && item.unselectedIconUrl ? (
@@ -90,15 +147,8 @@ const FilterList = ({
                 <View />
               )
             }
-            label={
-              item.labelName +
-              ` (${
-                item.count > (item.countDisplayThreshold ?? 500)
-                  ? item.countDisplayThreshold + '+'
-                  : item.count
-              })`
-            }
             onPress={() => {
+              if (item.key === selectedChip) return;
               AnalyticsManager.logEvent({
                 eventType: EventEnum.SchmoozedYouScreen,
                 eventName: 'Filter Clicked',
@@ -110,29 +160,61 @@ const FilterList = ({
                 onPressCheckbox();
               } else {
                 setSelectedChip(item.key);
-                toggleFilter(item.key);
+                if (!isEmptyField(item.key)) {
+                  toggleFilter(item.key);
+                }
               }
             }}
           />
         </View>
       );
     },
-    [selectedChip, onPressCheckbox, setSelectedChip, toggleFilter]
+    [
+      shouldShowCount,
+      selectedChip,
+      onPressCheckbox,
+      setSelectedChip,
+      isEmptyField,
+      toggleFilter,
+    ]
   );
   const verificationModalRef = useRef<BottomModalRef>(null);
 
-  const visibleFilters = data?.filterConfig?.filters.filter(
-    (filter) => filter.count > 0
-  );
+  const visibleFilters = data?.filterConfig?.filters.filter((filter) => {
+    if (filter.count > 0) return true;
+    switch (filter.key) {
+      case 'only_with_hometown':
+        return fieldFillStatus?.isHometownUpdated ?? false;
+      case 'only_with_dating_intentions':
+        return fieldFillStatus?.isDatingIntentionsUpdated ?? false;
+      case 'only_with_religious_belief':
+        return fieldFillStatus?.isReligiousBeliefUpdated ?? false;
+      default:
+        return false;
+    }
+  });
+
+  useEffect(() => {
+    if (selectedChip) {
+      const index = visibleFilters?.findIndex(
+        (chip) => chip.key === selectedChip
+      );
+      if (index != undefined && index >= 0) {
+        flatlistRef.current?.scrollToIndex({
+          index,
+          animated: true,
+          viewPosition: 0.5,
+        });
+      }
+    }
+  }, [selectedChip, visibleFilters]);
 
   return (
-    <View
-      style={{
-        paddingHorizontal: 20,
-      }}
-    >
+    <View>
       <FlatList
+        ref={flatlistRef}
         horizontal
+        contentContainerStyle={styles.contentContainerStyle}
         data={visibleFilters}
         renderItem={renderItem}
         showsHorizontalScrollIndicator={false}

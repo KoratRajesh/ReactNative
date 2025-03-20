@@ -22,6 +22,7 @@ const MoreSectionSheet = ({
   onPress,
   isLoading,
   initialData,
+  title,
 }: Props) => {
   const [selectedItem, setSelectedItem] = useState(initialData ?? '');
   const { data: optionsMap = {} } = useFetchInitData({
@@ -53,7 +54,7 @@ const MoreSectionSheet = ({
   return (
     <View style={styles.wrapper}>
       <StyledText style={styles.header} variant="h3">
-        {titleMap[field] ?? ''}
+        {title ? title : titleMap[field] ?? ''}
       </StyledText>
       <FlatList
         contentContainerStyle={styles.listWrapper}

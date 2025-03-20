@@ -27,8 +27,9 @@ import { MemeTaggingNavigationProp } from '../../types';
 import MemePrivacySheet from '../MemePrivacySheet';
 import Toast from 'react-native-toast-message';
 import { colors } from '@foundation';
+import { Props } from './types';
 
-const MemeSourceSection = () => {
+const MemeSourceSection = ({ isEditable }: Props) => {
   const privacySheetRef = useRef<BottomSheetRef>(null);
   const navigation = useNavigation<MemeTaggingNavigationProp>();
   const { data: publishSections } = useFetchAllUgcTags({
@@ -44,7 +45,6 @@ const MemeSourceSection = () => {
   const memePublishSections = currentMeme
     ? currentMeme.publishSections
     : new Set<number>();
-
   const { data: ugcProfile } = useFetchUgcProfile({});
 
   const onPressSeed = useCallback(
@@ -131,7 +131,9 @@ const MemeSourceSection = () => {
           iconPosition="left"
           isSelected={isSelected ?? false}
           label={tag.label ?? ''}
-          onPress={() => onPressSeed(tag.id, 'chip')}
+          onPress={() => {
+            if (isEditable) onPressSeed(tag.id, 'chip');
+          }}
         />
       </View>
     );

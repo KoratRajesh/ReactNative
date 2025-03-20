@@ -5,7 +5,7 @@ const styles = StyleSheet.create({
   iconWrap: { aspectRatio: 1, width: dimensions[15] },
   infoWrap: { alignItems: 'center', gap: dimensions[3] },
   subTitle: { color: colors.typography.onyx, textAlign: 'center' },
-  title: { color: colors.typography.vampireBlack },
+  title: { color: colors.typography.vampireBlack, textAlign: 'center' },
   wrapper: {
     alignItems: 'center',
     flex: 1,
