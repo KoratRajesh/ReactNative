@@ -86,5 +86,6 @@ export { default as TipsIcon } from './Tips';
 export { default as MinusIcon } from './Minus';
 export { default as BirthdayIcon } from './Birthday';
 export type { Props as IconProps } from './types';
+export { default as CallIcon } from './Call';
 
 export * from './Send';
