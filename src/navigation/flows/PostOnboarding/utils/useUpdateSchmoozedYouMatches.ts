@@ -12,6 +12,7 @@ import Toast from 'react-native-toast-message';
 import { getSingleSchmoozedYouMatch } from '@api';
 import { useCallback } from 'react';
 import { useQueryClient } from '@providers';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 const useUpdateSchmoozedYouMatches = () => {
   const queryClient = useQueryClient();
@@ -150,6 +151,7 @@ const useUpdateSchmoozedYouMatches = () => {
         data?.totalSyMatchesCount === 0 &&
         !isFetching
       ) {
+        primitiveStorage.set(MetaInfoStorageKeys.SYRefetchCondition, 'refetch');
         refetch();
       } else {
         addMatchToRecents(matchData);

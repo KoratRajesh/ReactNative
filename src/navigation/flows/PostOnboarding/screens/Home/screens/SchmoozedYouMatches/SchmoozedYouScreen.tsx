@@ -77,6 +77,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   const queryClient = useQueryClient();
   const { toggleFilter } = useFetchSyBucketData();
   const { isRefetching, data } = useSchmoozedYouMatchesV2();
+  const isTapExploreNow = useRef(false);
   const { data: syCacheData } = useSchmoozedYouCache({
     select: (data) => ({
       recentMatches: data.recentMatches,
@@ -145,6 +146,21 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       QueryKeyGenerator.SchmoozedYouFilterField()
     );
 
+  const isUpdatedField = useMemo(
+    () => ({
+      only_with_hometown: fieldFillStatus?.isHometownUpdated ?? false,
+      only_with_dating_intentions:
+        fieldFillStatus?.isDatingIntentionsUpdated ?? false,
+      only_with_religious_belief:
+        fieldFillStatus?.isReligiousBeliefUpdated ?? false,
+    }),
+    [
+      fieldFillStatus?.isHometownUpdated,
+      fieldFillStatus?.isDatingIntentionsUpdated,
+      fieldFillStatus?.isReligiousBeliefUpdated,
+    ]
+  );
+
   const hasMatches = useMemo(() => {
     if (!syGrid) return false;
 
@@ -152,25 +168,20 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     const hasMatches =
       (data?.filterConfig?.filters?.find((filter) => filter.key === 'all')
         ?.count ?? 0) > 0;
-
-    const isUpdatedField = {
-      only_with_hometown: fieldFillStatus?.isHometownUpdated ?? false,
-      only_with_dating_intentions:
-        fieldFillStatus?.isDatingIntentionsUpdated ?? false,
-      only_with_religious_belief:
-        fieldFillStatus?.isReligiousBeliefUpdated ?? false,
-    };
     const showEmptyState = isUpdatedField[selectedChip] ?? false;
-    if (!hasMatchesInGrid && hasMatches && !showEmptyState) {
+    if (
+      !hasMatchesInGrid &&
+      hasMatches &&
+      !showEmptyState &&
+      !isTapExploreNow.current
+    ) {
       setSelectedChip('all');
       toggleFilter('all');
     }
     return hasMatches;
   }, [
     data?.filterConfig?.filters,
-    fieldFillStatus?.isDatingIntentionsUpdated,
-    fieldFillStatus?.isHometownUpdated,
-    fieldFillStatus?.isReligiousBeliefUpdated,
+    isUpdatedField,
     selectedChip,
     syGrid,
     toggleFilter,
@@ -529,7 +540,11 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   }, [updateFetchingState]);
 
   const onTapExploreNow = useCallback(() => {
+    isTapExploreNow.current = true;
     selectTabAndGetData('all');
+    setTimeout(() => {
+      isTapExploreNow.current = false;
+    }, 300);
   }, [selectTabAndGetData]);
 
   const renderEmptyField = useMemo(() => {
