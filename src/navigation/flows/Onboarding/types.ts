@@ -103,4 +103,5 @@ export type OnboardingFlowStackParamList = {
   UnderageBlockerScreen: undefined;
   NotificationPermission: undefined;
   CameraCapture: { callback: (uri: string) => void };
+  SchmoozeSupportScreen: undefined;
 };

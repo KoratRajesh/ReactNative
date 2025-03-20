@@ -48,3 +48,4 @@ export { default as LocationBlockerScreen } from './LocationBlocker';
 export { default as NotificationPermissionScreen } from './NotificationPermission';
 export { default as PromptsScreen } from './Prompts';
 export { default as AddPromptsScreen } from './AddPrompts';
+export { default as SchmoozeSupportScreen } from './SchmoozeSupport';
