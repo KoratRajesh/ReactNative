@@ -28,4 +28,5 @@ export interface Props {
   isSwiping?: boolean;
   onLongPress?: () => void;
   setTotalPlayBackTime: (time: number) => void;
+  onTapHandleName: () => void;
 }

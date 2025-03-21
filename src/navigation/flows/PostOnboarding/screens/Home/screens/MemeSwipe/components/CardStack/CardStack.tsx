@@ -40,7 +40,7 @@ const CardStack = ({
   onSharePress,
   hideButtons,
   onLongPress,
-
+  onTapHandleName,
   openReferralSheet,
 }: Props) => {
   const renderedCards: JSX.Element[] = [];
@@ -71,6 +71,12 @@ const CardStack = ({
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       if (!itemData.isPromo) {
         onSharePress({ ...itemData, screen: 'Feed Screen', flow: 'post' });
+      }
+    };
+
+    const onHandleNamePress = () => {
+      if (onTapHandleName && !itemData.isPromo) {
+        onTapHandleName(itemData);
       }
     };
 
@@ -119,6 +125,7 @@ const CardStack = ({
             swipeCutoffY={Y_CUTOFF}
             onLongPress={longPressHandler}
             onSharePress={sharePressHandler}
+            onTapHandleName={onHandleNamePress}
           />
         );
         break;

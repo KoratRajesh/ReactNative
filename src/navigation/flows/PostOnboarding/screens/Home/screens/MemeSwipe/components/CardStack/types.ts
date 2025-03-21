@@ -9,6 +9,7 @@ export interface Props {
   ) => void;
   onPress?: (item: MemeSwipeableItem) => void;
   onLongPress?: (item: MemeSwipeableItem) => void;
+  onTapHandleName?: (item: MemeSwipeableItem) => void;
   hideButtons?: boolean;
   openReferralSheet: () => void;
 }

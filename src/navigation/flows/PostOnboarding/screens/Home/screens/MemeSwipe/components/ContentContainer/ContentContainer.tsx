@@ -39,6 +39,7 @@ const MIN_MEMES_COUNT: number =
 
 const ContentContainer = ({
   onLongPress,
+  onTapHandleName,
   residualTime,
   trackingTime,
   closeOptionsBottomSheet,
@@ -342,6 +343,7 @@ const ContentContainer = ({
             onLongPress={onLongPress}
             onSharePress={showMemeShareSheet}
             onSwipe={swipeHandler}
+            onTapHandleName={onTapHandleName}
           />
         </Show>
       </Show>

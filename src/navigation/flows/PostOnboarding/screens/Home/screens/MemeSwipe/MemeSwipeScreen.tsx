@@ -11,8 +11,10 @@ import { BottomSheet, BottomSheetRef } from '@components';
 import {
   ContentContainer,
   Header,
+  MemeCreatorInfoBottomSheet,
   MemeReasonBottomSheet,
   MemeShareSheet,
+  MemeSourceInfoBottomSheet,
   MoreOptionsBottomSheet,
   ReportPostBottomSheet,
 } from './components';
@@ -207,6 +209,8 @@ const MemeSwipeScreen = () => {
   const [currentMeme, setCurrentMeme] = useState<MemeSwipeableItem | null>();
 
   const memeOptionsSheetRef = useRef<BottomSheetRef>(null);
+  const memeCreatorInfoSheetRef = useRef<BottomSheetRef>(null);
+  const memeSourceInfoSheetRef = useRef<BottomSheetRef>(null);
 
   const memeReasonSheetRef = useRef<BottomSheetRef>(null);
 
@@ -246,6 +250,22 @@ const MemeSwipeScreen = () => {
   });
 
   const reportOptionsSheetRef = useRef<BottomSheetRef>(null);
+
+  const onTapHandleName = (item: MemeSwipeableItem) => {
+    if (item.isPromo) {
+      return;
+    }
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.FeedScreen,
+      eventName: 'Pressed Handle',
+      properties: {
+        handle_name: item.handleName,
+      },
+    });
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    memeCreatorInfoSheetRef.current?.present();
+    // memeSourceInfoSheetRef.current?.present();
+  };
 
   const onLongPressMeme = (item: MemeSwipeableItem) => {
     if (item.isPromo) {
@@ -294,6 +314,7 @@ const MemeSwipeScreen = () => {
               memeOptionsSheetRef.current?.dismiss()
             }
             onLongPress={onLongPressMeme}
+            onTapHandleName={onTapHandleName}
           />
         </View>
       </View>
@@ -313,6 +334,12 @@ const MemeSwipeScreen = () => {
             }}
           />
         </MemeShareSheetProvider>
+      </BottomSheet>
+      <BottomSheet ref={memeCreatorInfoSheetRef}>
+        <MemeCreatorInfoBottomSheet />
+      </BottomSheet>
+      <BottomSheet ref={memeSourceInfoSheetRef}>
+        <MemeSourceInfoBottomSheet />
       </BottomSheet>
       <BottomSheet
         ref={reportOptionsSheetRef}

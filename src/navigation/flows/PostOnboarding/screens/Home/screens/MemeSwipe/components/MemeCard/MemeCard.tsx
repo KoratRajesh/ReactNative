@@ -3,6 +3,7 @@ import * as Haptics from 'expo-haptics';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Animated, Pressable, View } from 'react-native';
 import {
+  ForwardIcon,
   MuteIcon,
   NoAudioIcon,
   Show,
@@ -51,6 +52,7 @@ const MemeCard = ({
   onLongPress,
   setTotalPlayBackTime,
   isSwiping,
+  onTapHandleName,
 }: Props) => {
   const isVideo = data.type === 'video';
   const videoRef = useRef<Video>(null);
@@ -236,6 +238,8 @@ const MemeCard = ({
     }
   }, []);
 
+  const name = data.handleName ?? '';
+  const handleName = name.length > 20 ? name.slice(0, 20) + '...' : name;
   return (
     <Pressable
       onLayout={(event) => setCardHeight(event.nativeEvent.layout.height)}
@@ -267,7 +271,7 @@ const MemeCard = ({
             <FastImage
               resizeMode="contain"
               source={{ uri: data.thumbnailUrl }}
-              style={{ flex: 1 }}
+              style={styles.memeImage}
             />
           )}
 
@@ -283,10 +287,7 @@ const MemeCard = ({
             >
               <FastImage
                 source={require('@images/invite-flow/play-large.webp')}
-                style={{
-                  height: 60,
-                  width: 60,
-                }}
+                style={styles.playLargeIcon}
               />
             </View>
           </Show>
@@ -348,26 +349,24 @@ const MemeCard = ({
         </ReAnimated.View>
       </Show>
       <Show when={!!data.handleName}>
-        <Pressable
-          style={styles.topGradient}
-          onPress={() => {
-            AnalyticsManager.logEvent({
-              eventType: EventEnum.FeedScreen,
-              eventName: 'Pressed Handle',
-              properties: {
-                handle_name: data.handleName,
-              },
-            });
-          }}
-        >
+        <Pressable style={styles.topGradient} onPress={onTapHandleName}>
           <View style={styles.IGhandle}>
             <FastImage
               source={{ uri: data.platformUrl ?? '' }}
-              style={{ aspectRatio: 1, height: 16 }}
+              style={styles.handleImage}
             />
-            <StyledText style={{ color: colors.common.white }} variant="c1-m">
-              {data.handleName}
+            <StyledText
+              numberOfLines={1}
+              style={styles.handleName}
+              variant="b2-m"
+            >
+              {handleName}
             </StyledText>
+            <FastImage
+              source={require('@images/profile-verification-screen/blue-tick.webp')}
+              style={styles.handleVerifiedIcon}
+            />
+            <ForwardIcon color={colors.background.white} size={12} />
           </View>
         </Pressable>
       </Show>

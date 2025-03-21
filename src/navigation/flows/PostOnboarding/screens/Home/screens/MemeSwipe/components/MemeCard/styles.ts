@@ -1,5 +1,5 @@
 import { Dimensions, StyleSheet } from 'react-native';
-import { borderRadii, dimensions } from '@foundation';
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 const bg_color = 'rgba(0,0,0,0.80)';
 
@@ -7,13 +7,15 @@ const styles = StyleSheet.create({
   IGhandle: {
     alignItems: 'center',
     backgroundColor: bg_color,
+    borderColor: colors.typography.tDisabled,
     borderRadius: dimensions[5],
+    borderWidth: borderWidths.thin,
     flexDirection: 'row',
     gap: dimensions[1],
     justifyContent: 'flex-end',
     marginLeft: 'auto',
-    paddingHorizontal: 6,
-    paddingVertical: 2,
+    overflow: 'hidden',
+    paddingRight: dimensions[1],
   },
   actionBar: {
     bottom: dimensions[4],
@@ -32,9 +34,23 @@ const styles = StyleSheet.create({
   gradient: {
     ...StyleSheet.absoluteFillObject,
   },
+  handleImage: {
+    aspectRatio: 1,
+    height: dimensions[6],
+  },
+  handleName: { color: colors.common.white },
+  handleVerifiedIcon: {
+    aspectRatio: 1,
+    height: dimensions[3],
+  },
   lottie: {
     height: dimensions[20],
     width: dimensions[20],
+  },
+  memeImage: { flex: 1 },
+  playLargeIcon: {
+    height: 60,
+    width: 60,
   },
   pressablePlay: {
     alignItems: 'center',
