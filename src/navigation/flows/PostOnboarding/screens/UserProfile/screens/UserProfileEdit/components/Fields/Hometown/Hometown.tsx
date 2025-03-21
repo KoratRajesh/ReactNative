@@ -1,16 +1,23 @@
 import { forwardRef, useImperativeHandle, useRef } from 'react';
 import Toast from 'react-native-toast-message';
 import { BottomSheet, BottomSheetRef } from '@components';
-import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
+import {
+  SchmoozedYouFilterFieldFlags,
+  useUserDetailsMutation,
+  useUserDetailsQuery,
+} from '@hooks';
 import { BasicDetailsTile } from '../../BasicDetailsTile';
 import { HometownSheet } from './components';
 import { FieldRef } from '../types';
 import { Props } from './types';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
 
 const field = 'Hometown';
 
 const HometownField = ({ onSave }, ref) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
+  const queryClient = useQueryClient();
   const { data: hometown = '' } = useUserDetailsQuery({
     select: (data) => data.hometown,
   });
@@ -18,6 +25,7 @@ const HometownField = ({ onSave }, ref) => {
     onSuccess: () => {
       bottomSheetRef.current?.dismiss();
       if (hometown.length) onSave();
+      updateQueryData();
     },
     onError: () => {
       Toast.show({
@@ -26,6 +34,19 @@ const HometownField = ({ onSave }, ref) => {
       });
     },
   });
+
+  const updateQueryData = () => {
+    queryClient.setQueryData<SchmoozedYouFilterFieldFlags>(
+      QueryKeyGenerator.SchmoozedYouFilterField(),
+      (prev: SchmoozedYouFilterFieldFlags) => {
+        return {
+          ...prev,
+          isHometownChange: true,
+        };
+      }
+    );
+  };
+
   useImperativeHandle(ref, () => ({ onAddField: onPressTile }));
 
   const openBottomSheet = () => {

@@ -7,18 +7,25 @@ import {
   BottomSheet,
   BottomSheetRef,
 } from '@components';
-import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
+import {
+  SchmoozedYouFilterFieldFlags,
+  useUserDetailsMutation,
+  useUserDetailsQuery,
+} from '@hooks';
 
 import { BasicDetailsTile } from '../../BasicDetailsTile';
 import MoreSectionSheet from '../../MoreSectionSheet';
 import SectionUpdateSheet from '../../SectionUpdateSheet';
 import { FieldRef } from '../types';
 import { Props } from './types';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
 
 const field = 'Religious beliefs';
 const ReligionField = ({ onSave }, ref) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomModalRef>(null);
+  const queryClient = useQueryClient();
   const { data: religiousBelief = '' } = useUserDetailsQuery({
     select: (data) => data.religiousBelief,
   });
@@ -27,6 +34,7 @@ const ReligionField = ({ onSave }, ref) => {
     onSuccess: () => {
       bottomSheetRef.current?.dismiss();
       if (hasData) onSave();
+      updateQueryData();
     },
     onError: () => {
       Toast.show({
@@ -35,6 +43,18 @@ const ReligionField = ({ onSave }, ref) => {
       });
     },
   });
+
+  const updateQueryData = () => {
+    queryClient.setQueryData<SchmoozedYouFilterFieldFlags>(
+      QueryKeyGenerator.SchmoozedYouFilterField(),
+      (prev: SchmoozedYouFilterFieldFlags) => {
+        return {
+          ...prev,
+          isReligiousBeliefChange: true,
+        };
+      }
+    );
+  };
 
   const openMenuSheet = () => {
     menuSheetRef.current?.present();
