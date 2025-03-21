@@ -37,6 +37,13 @@ const MemeProfileOptionsModal = ({
     }, 100);
   }, [navigation, onClose]);
 
+  const navigateToFcTnC = useCallback(() => {
+    onClose();
+    setTimeout(() => {
+      navigation.navigate('FcTnC');
+    }, 100);
+  }, [navigation, onClose]);
+
   const commonOptions = useMemo(() => {
     return [
       {
@@ -75,9 +82,18 @@ const MemeProfileOptionsModal = ({
         title: 'Edit Handle',
         onPress: presentEditHandleSheet,
       });
+      commonOptions.push({
+        title: 'Terms & Conditions',
+        onPress: navigateToFcTnC,
+      });
     }
     return commonOptions;
-  }, [commonOptions, isFeaturedCreator, presentEditHandleSheet]);
+  }, [
+    commonOptions,
+    isFeaturedCreator,
+    navigateToFcTnC,
+    presentEditHandleSheet,
+  ]);
   const onPressOption = (title: string, onPress: () => void) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.UGCMoreOptions,

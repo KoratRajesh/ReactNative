@@ -55,7 +55,7 @@ const Memes = () => {
     if (ugcUser.type === 'UGC_FEATURED_CREATOR') {
       if (ugcUser.handleName) {
         if (initData && !initData?.ugcTncAccepted) {
-          navigation.navigate('UGC', { screen: 'TnC' });
+          navigation.navigate('UGC', { screen: 'FcTnC' });
         } else {
           navigateToMemeProfile();
         }

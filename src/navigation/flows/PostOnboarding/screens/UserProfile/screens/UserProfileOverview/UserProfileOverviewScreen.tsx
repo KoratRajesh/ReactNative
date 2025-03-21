@@ -153,7 +153,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     if (user.type === 'UGC_FEATURED_CREATOR') {
       if (user.handleName) {
         if (initData?.config && !initData?.config?.ugcTncAccepted) {
-          navigation.navigate('UGC', { screen: 'TnC' });
+          navigation.navigate('UGC', { screen: 'FcTnC' });
         } else {
           navigateToMemeProfile();
         }
@@ -171,7 +171,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
 
   const onSuccess = () => {
     if (initData?.config && !initData?.config?.ugcTncAccepted) {
-      navigation.navigate('UGC', { screen: 'TnC' });
+      navigation.navigate('UGC', { screen: 'FcTnC' });
     } else {
       navigateToMemeProfile();
     }

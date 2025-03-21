@@ -1,0 +1,61 @@
+import { colors, dimensions, gridSystem, GTMaruFont } from '@foundation';
+import { StyleSheet } from 'react-native';
+
+const styles = StyleSheet.create({
+  bottomInfo: {
+    color: colors.typography.onyx,
+    textAlign: 'center',
+  },
+  buttonWrapper: {
+    backgroundColor: colors.common.white,
+    gap: dimensions[3],
+    paddingBottom: dimensions[8],
+    paddingHorizontal: dimensions[5],
+    paddingTop: dimensions[3],
+  },
+  checkBoxWrap: {
+    alignItems: 'center',
+    aspectRatio: 1,
+    borderRadius: dimensions[1.5],
+    height: dimensions[5],
+    justifyContent: 'center',
+  },
+  contentContainerStyle: { gap: dimensions[4] },
+  faqText: {
+    fontFamily: GTMaruFont.Medium,
+    fontSize: 14,
+    lineHeight: 19,
+    marginBottom: 4,
+    textAlign: 'left',
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
+    paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
+  },
+  headerText: {
+    textAlign: 'center',
+  },
+  image: {
+    alignSelf: 'center',
+    aspectRatio: 40 / 33,
+    height: dimensions[10],
+  },
+  innerWrapper: {
+    flex: 1,
+    justifyContent: 'center',
+    paddingHorizontal: dimensions[5],
+    paddingVertical: dimensions[2],
+  },
+  listHeaderComponent: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[3],
+    marginBottom: dimensions[3],
+  },
+  wrapper: {
+    flex: 1,
+  },
+});
+
+export { styles };
