@@ -15,3 +15,4 @@ export { default as UgcMemesField } from './UgcMemes';
 export { default as EmptyPromt } from './EmptyPromt';
 export { default as EmptyAboutMe } from './EmptyAboutMe';
 export { default as DatingIntentionsField } from './DatingIntentions';
+export { default as FeaturedCreatorField } from './FeaturedCreator';

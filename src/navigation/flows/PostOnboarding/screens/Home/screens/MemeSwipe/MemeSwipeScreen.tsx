@@ -251,6 +251,9 @@ const MemeSwipeScreen = () => {
 
   const reportOptionsSheetRef = useRef<BottomSheetRef>(null);
 
+  const onPressCreatorInfo = () => {
+    memeCreatorInfoSheetRef.current?.present();
+  };
   const onTapHandleName = (item: MemeSwipeableItem) => {
     if (item.isPromo) {
       return;
@@ -322,6 +325,7 @@ const MemeSwipeScreen = () => {
         <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
           <MoreOptionsBottomSheet
             item={currentMeme}
+            onPressCreatorInfo={onPressCreatorInfo}
             onPressReport={onPressReport}
             onPresShare={() => {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);

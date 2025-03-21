@@ -29,6 +29,7 @@ const MoreOptionsBottomSheet = ({
   onPressReport,
   onPresShare,
   onPressMemeReason,
+  onPressCreatorInfo,
 }: Props) => {
   const { data: meme } = useSwipeableContent({
     select: (queryData) => {
@@ -139,7 +140,9 @@ const MoreOptionsBottomSheet = ({
 
   return (
     <View style={styles.wrapper}>
-      <MemeCreatorInfoView />
+      <Pressable onPress={onPressCreatorInfo}>
+        <MemeCreatorInfoView />
+      </Pressable>
       <View style={styles.bookmarkIconWrap}>
         <Pressable style={styles.moreOptionsButton} onPress={handleBookmark}>
           <BookmarkIcon
