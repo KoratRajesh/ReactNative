@@ -34,6 +34,7 @@ import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { styles } from './styles';
 import { useCardOffset } from '../../providers';
 import { useQueryClient } from '@providers';
+import MemeReplayAction from '../MemeReplayAction';
 
 const ANIMATION_CUTOFF = 10;
 
@@ -91,10 +92,9 @@ const MemeCard = ({
     select: (data) => data.isMuted,
   });
   const queryClient = useQueryClient();
-  const showButtons = {
-    shareAndBookmark: !hideButtons,
-    replay: data.type === 'video' && !hideButtons,
-  };
+  const showButtons = !hideButtons;
+  const showReplay = data.type === 'video' && !hideButtons;
+
   const [autoPlayDisabled, setAutoPlayDisabled] = useState(false);
   const [isDoubleTap, setIsDoubleTap] = useState(false);
   const singleTapTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -343,9 +343,12 @@ const MemeCard = ({
                 : colors.primary.yaleBlue
             }
             onBookmarkPress={onBookmarkPress}
-            onReplayPress={onReplayVideoPress}
+            onMenuPress={onLongPress}
             onSharePress={onSharePress}
           />
+          <Show when={showReplay}>
+            <MemeReplayAction onReplayPress={onReplayVideoPress} />
+          </Show>
         </ReAnimated.View>
       </Show>
       <Show when={!!data.handleName}>

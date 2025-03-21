@@ -1,7 +1,7 @@
 import { View, Pressable } from 'react-native';
 import { Props } from './types';
 import styles from './styles';
-import { BookmarkIcon, ShareIcon, Show, ReplayIcon } from '@components';
+import { BookmarkIcon, MenuHorizontalIcon, ShareIcon, Show } from '@components';
 import { colors, dimensions } from '@foundation';
 import { useVariableValue } from '@devcycle/react-native-client-sdk';
 
@@ -9,7 +9,7 @@ const MemeActionBar = ({
   bookmarkFillColor,
   onBookmarkPress,
   onSharePress,
-  onReplayPress,
+  onMenuPress,
   showButtons,
 }: Props) => {
   const showShareTextValue = useVariableValue('show-share-txt', false);
@@ -29,16 +29,16 @@ const MemeActionBar = ({
 
   return (
     <View style={styles.actionBar}>
-      <Show when={showButtons.replay}>
-        <Pressable
-          style={[styles.buttonWrapper, blackBgStyles]}
-          onPress={onReplayPress}
-        >
-          <ReplayIcon color={colors.common.white} size={dimensions[5]} />
-        </Pressable>
-      </Show>
       <View style={styles.actionButtons}>
-        <Show when={showButtons.shareAndBookmark}>
+        <Show fallback={shareBtn} when={showShareTextValue}>
+          <Pressable
+            style={[styles.buttonWrapper, blackBgStyles]}
+            onPress={onShare}
+          >
+            <ShareIcon color={colors.common.white} size={dimensions[5]} />
+          </Pressable>
+        </Show>
+        <Show when={showButtons}>
           <Pressable
             style={[styles.buttonWrapper, blackBgStyles]}
             onPress={onBookmarkPress}
@@ -50,14 +50,17 @@ const MemeActionBar = ({
             />
           </Pressable>
         </Show>
-        <Show fallback={shareBtn} when={showShareTextValue}>
-          <Pressable
-            style={[styles.buttonWrapper, blackBgStyles]}
-            onPress={onShare}
-          >
-            <ShareIcon color={colors.common.white} size={dimensions[5]} />
-          </Pressable>
-        </Show>
+        <Pressable
+          style={[styles.buttonWrapper, blackBgStyles]}
+          onPress={onMenuPress}
+        >
+          <View style={{ transform: [{ rotate: '90deg' }] }}>
+            <MenuHorizontalIcon
+              color={colors.common.white}
+              size={dimensions[5]}
+            />
+          </View>
+        </Pressable>
       </View>
     </View>
   );

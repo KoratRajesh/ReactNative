@@ -6,10 +6,7 @@ export type Props = {
     showBlackBgShare: boolean
   ) => void;
   onBookmarkPress: () => void;
-  onReplayPress: () => void;
+  onMenuPress?: () => void;
   bookmarkFillColor: ColorValue;
-  showButtons: {
-    shareAndBookmark: boolean;
-    replay: boolean;
-  };
+  showButtons: boolean;
 };
