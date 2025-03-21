@@ -336,12 +336,8 @@ const MemeCard = ({
           style={[bottomOverlayDoubleTapStyles, buttonOverlayStyles]}
         >
           <MemeActionBar
+            isBookmarked={bookmarkId > 0}
             showButtons={showButtons}
-            bookmarkFillColor={
-              bookmarkId < 0
-                ? colors.common.transparent
-                : colors.primary.yaleBlue
-            }
             onBookmarkPress={onBookmarkPress}
             onMenuPress={onLongPress}
             onSharePress={onSharePress}

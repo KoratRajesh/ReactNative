@@ -6,7 +6,7 @@ const bg_color = 'rgba(0,0,0,0.4)';
 const styles = StyleSheet.create({
   actionBar: {
     bottom: dimensions[4],
-    paddingLeft: dimensions[4],
+    paddingLeft: dimensions[3],
     position: 'absolute',
   },
   buttonWrapper: {

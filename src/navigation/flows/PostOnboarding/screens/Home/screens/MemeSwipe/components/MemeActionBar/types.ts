@@ -1,5 +1,3 @@
-import { ColorValue } from 'react-native';
-
 export type Props = {
   onSharePress: (
     showShareTextValue: boolean,
@@ -7,6 +5,6 @@ export type Props = {
   ) => void;
   onBookmarkPress: () => void;
   onMenuPress?: () => void;
-  bookmarkFillColor: ColorValue;
+  isBookmarked: boolean;
   showButtons: boolean;
 };
