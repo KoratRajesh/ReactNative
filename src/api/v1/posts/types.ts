@@ -87,6 +87,18 @@ export type SwipeableContentAPIItemBase = {
   score: number;
   platform_url?: string;
   handle_name?: string;
+  creator_details?: CreatorDetails;
+};
+
+export type CreatorDetails = {
+  right_swipes?: string;
+  profile_photo?: string;
+  total_memes?: string;
+  handle_name?: string;
+  bio?: string;
+  linked_platform_id?: number;
+  linked_platform_handle_name?: string;
+  linked_platform_redirect_url?: string;
 };
 
 export type Tag = {

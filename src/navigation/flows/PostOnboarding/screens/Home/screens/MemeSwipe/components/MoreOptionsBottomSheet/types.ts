@@ -7,3 +7,8 @@ export type Props = {
   onPressMemeReason: () => void;
   onPressCreatorInfo: () => void;
 };
+
+export type CreatorInfoProps = {
+  profilePhoto: string;
+  handleName: string;
+};

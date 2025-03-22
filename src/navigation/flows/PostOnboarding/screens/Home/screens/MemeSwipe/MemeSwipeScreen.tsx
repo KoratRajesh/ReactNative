@@ -266,8 +266,11 @@ const MemeSwipeScreen = () => {
       },
     });
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    memeCreatorInfoSheetRef.current?.present();
-    // memeSourceInfoSheetRef.current?.present();
+    if (item.creatorDetails) {
+      memeCreatorInfoSheetRef.current?.present();
+    } else {
+      memeSourceInfoSheetRef.current?.present();
+    }
   };
 
   const onLongPressMeme = (item: MemeSwipeableItem) => {
@@ -340,10 +343,23 @@ const MemeSwipeScreen = () => {
         </MemeShareSheetProvider>
       </BottomSheet>
       <BottomSheet ref={memeCreatorInfoSheetRef}>
-        <MemeCreatorInfoBottomSheet />
+        <MemeCreatorInfoBottomSheet
+          bio="India’s favourite stop for dank memes & controversial memes "
+          handleName="dankkinda_memes"
+          linkedPlatformHandleName=""
+          linkedPlatformId={0}
+          linkedPlatformRedirectUrl="https://www.youtube.com/"
+          profilePhoto=""
+          rightSwipes="50"
+          totalMemes="100"
+        />
       </BottomSheet>
       <BottomSheet ref={memeSourceInfoSheetRef}>
-        <MemeSourceInfoBottomSheet />
+        <MemeSourceInfoBottomSheet
+          handleName="dankkinda_memes"
+          platformIcon=""
+          platformName="instagram"
+        />
       </BottomSheet>
       <BottomSheet
         ref={reportOptionsSheetRef}

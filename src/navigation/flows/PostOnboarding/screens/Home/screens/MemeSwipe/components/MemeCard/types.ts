@@ -16,6 +16,7 @@ export interface Props {
     | 'hasAudio'
     | 'autoplayVideo'
     | 'thumbnailUrl'
+    | 'creatorDetails'
   >;
   isFirst: boolean;
   swipeCutoffX: number;

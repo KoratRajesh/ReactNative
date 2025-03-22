@@ -3,15 +3,19 @@ import type { Props } from './types';
 import { FcUgcGuidelinesWrapper } from '../../components';
 import { useInitDataMutation } from '@hooks';
 
-const FcTnCScreen = ({ navigation }: Props) => {
+const FcTnCScreen = ({ navigation, route }: Props) => {
   const { mutate: initData } = useInitDataMutation();
   const onProceed = async () => {
-    initData({ ugcTncAccepted: true });
-    navigation.replace('MemeProfile', {
-      canGoBack: false,
-      firstUpload: true,
-      openAddMeme: true,
-    });
+    if (route.params?.showTnC) {
+      initData({ ugcTncAccepted: true });
+      navigation.replace('MemeProfile', {
+        canGoBack: false,
+        firstUpload: true,
+        openAddMeme: true,
+      });
+    } else {
+      navigateToPreviousScreen();
+    }
   };
 
   const navigateToPreviousScreen = () => {
@@ -24,7 +28,7 @@ const FcTnCScreen = ({ navigation }: Props) => {
     <ScreenFrame>
       <FcUgcGuidelinesWrapper
         forTncAccept
-        screen="tnc"
+        screen={!route.params?.showTnC ? 'tnc' : 'guidelines'}
         onHeaderButtonPress={navigateToPreviousScreen}
         onProceed={onProceed}
       />

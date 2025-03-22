@@ -348,12 +348,30 @@ const MemeCard = ({
         </ReAnimated.View>
       </Show>
       <Show when={!!data.handleName}>
-        <Pressable style={styles.topGradient} onPress={onTapHandleName}>
-          <View style={styles.IGhandle}>
-            <FastImage
-              source={{ uri: data.platformUrl ?? '' }}
-              style={styles.handleImage}
-            />
+        <ReAnimated.View style={[styles.topGradient, buttonOverlayStyles]}>
+          <Pressable style={styles.IGhandle} onPress={onTapHandleName}>
+            <Show
+              when={!!data.creatorDetails}
+              fallback={
+                <FastImage
+                  source={{ uri: data.platformUrl ?? '' }}
+                  style={styles.handleImage}
+                />
+              }
+            >
+              <View style={styles.creatorAvtar}>
+                <FastImage
+                  resizeMode="contain"
+                  source={require('@images/UGCFlow/fc-frame.webp')}
+                  style={styles.creatorImageFrame}
+                />
+                <FastImage
+                  resizeMode="cover"
+                  source={require('@images/ai-bot-screen/roast-image.webp')}
+                  style={styles.creatorPhoto}
+                />
+              </View>
+            </Show>
             <StyledText
               numberOfLines={1}
               style={styles.handleName}
@@ -361,13 +379,15 @@ const MemeCard = ({
             >
               {handleName}
             </StyledText>
-            <FastImage
-              source={require('@images/profile-verification-screen/blue-tick.webp')}
-              style={styles.handleVerifiedIcon}
-            />
+            <Show when={!!data.creatorDetails}>
+              <FastImage
+                source={require('@images/profile-verification-screen/blue-tick.webp')}
+                style={styles.handleVerifiedIcon}
+              />
+            </Show>
             <ForwardIcon color={colors.background.white} size={12} />
-          </View>
-        </Pressable>
+          </Pressable>
+        </ReAnimated.View>
       </Show>
     </Pressable>
   );

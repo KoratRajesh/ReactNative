@@ -67,6 +67,7 @@ const getSwipeableContent = async ({
       isBookmarked: false,
       platformUrl: item.platform_url,
       handleName: item.handle_name,
+      creatorDetails: item.creator_details,
     } satisfies SwipeableItemBase;
 
     if ('is_promo' in item && item.is_promo) {

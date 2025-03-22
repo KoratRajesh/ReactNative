@@ -5,6 +5,7 @@ import {
   InfoIcon,
   ReportIcon,
   ShareIcon,
+  Show,
   StyledText,
 } from '@components';
 
@@ -21,7 +22,7 @@ import { Pressable, View } from 'react-native';
 import { useMemeShareSheet } from '../../providers';
 import styles from './styles';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { Props } from './types';
+import { CreatorInfoProps, Props } from './types';
 import FastImage from 'react-native-fast-image';
 
 const MoreOptionsBottomSheet = ({
@@ -140,9 +141,14 @@ const MoreOptionsBottomSheet = ({
 
   return (
     <View style={styles.wrapper}>
-      <Pressable onPress={onPressCreatorInfo}>
-        <MemeCreatorInfoView />
-      </Pressable>
+      <Show when={!!item?.creatorDetails}>
+        <Pressable onPress={onPressCreatorInfo}>
+          <MemeCreatorInfoView
+            handleName={item?.creatorDetails?.handleName ?? ''}
+            profilePhoto={item?.creatorDetails?.profilePhoto ?? ''}
+          />
+        </Pressable>
+      </Show>
       <View style={styles.bookmarkIconWrap}>
         <Pressable style={styles.moreOptionsButton} onPress={handleBookmark}>
           <BookmarkIcon
@@ -201,13 +207,17 @@ const MoreOptionsBottomSheet = ({
 
 export default MoreOptionsBottomSheet;
 
-const MemeCreatorInfoView = () => {
+const MemeCreatorInfoView = ({
+  handleName,
+  profilePhoto,
+}: CreatorInfoProps) => {
   return (
     <View style={styles.creatorInfoWrap}>
       <View style={styles.creatorInfoView}>
         <FastImage
           resizeMode="contain"
-          source={require('@images/UGCFlow/fc-frame.webp')}
+          source={{ uri: profilePhoto ?? '' }}
+          // source={require('@images/UGCFlow/fc-frame.webp')}
           style={styles.creatorImageFrame}
         />
         <FastImage
@@ -220,7 +230,7 @@ const MemeCreatorInfoView = () => {
         <View style={styles.creatorInfoInside}>
           <View style={styles.creatorHandleInfo}>
             <StyledText style={styles.info} variant="h4">
-              dankkinda_memes
+              {handleName}
             </StyledText>
             <FastImage
               resizeMode="contain"

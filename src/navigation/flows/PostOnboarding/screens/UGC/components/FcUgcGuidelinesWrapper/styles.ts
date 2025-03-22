@@ -28,6 +28,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
     textAlign: 'left',
   },
+  guidlineCheckbox: { bottom: dimensions[10], flexDirection: 'row', gap: 8 },
   header: {
     flexDirection: 'row',
     justifyContent: 'flex-start',

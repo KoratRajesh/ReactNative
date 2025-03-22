@@ -31,6 +31,24 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[3],
   },
+  creatorAvtar: {
+    alignItems: 'center',
+    aspectRatio: 1,
+    backgroundColor: colors.common.black,
+    height: dimensions[6],
+    justifyContent: 'center',
+    padding: 4,
+  },
+  creatorImageFrame: {
+    aspectRatio: 1.2,
+    height: dimensions[4],
+  },
+  creatorPhoto: {
+    aspectRatio: 1,
+    borderRadius: borderRadii.full,
+    height: 12,
+    position: 'absolute',
+  },
   gradient: {
     ...StyleSheet.absoluteFillObject,
   },
@@ -64,8 +82,6 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
   topGradient: {
-    borderRadius: 20,
-    height: 48,
     left: 12,
     position: 'absolute',
     top: 12,

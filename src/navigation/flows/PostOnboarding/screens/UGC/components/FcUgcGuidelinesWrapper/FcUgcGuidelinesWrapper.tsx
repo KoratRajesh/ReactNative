@@ -9,7 +9,7 @@ import {
 } from '@components';
 import { colors, dimensions, GTMaruFont } from '@foundation';
 import { Dimensions, Pressable, ScrollView, View } from 'react-native';
-import { useAppAssets } from '@hooks';
+// import { useFetchInitData } from '@hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { styles } from './styles';
 import { Props } from './types';
@@ -24,7 +24,7 @@ const FcUgcGuidelinesWrapper = ({
   screen,
   forTncAccept = false,
 }: Props) => {
-  const htmlstring = `
+  const termsAndConditions = `
 <p>As a <span class="black-text">Featured Creator</span> on Schmooze, you are eligible for Featured Creator perks. These terms & conditions are to familiarise you with the details and limitations that you need to be aware of as part of your role.</p>
 <span style="display: block; height: 16px;"></span>
 <li>
@@ -88,30 +88,27 @@ const FcUgcGuidelinesWrapper = ({
     <p> - Coupon codes will be provided to you for distributing to your followers, who need to be picked through an engagement activity on your public page. The details of this perk will be aligned with the creator by the Schmooze Team, to ensure alignment with our brand.</p>
     `;
 
-  //   const html2 = `<p>Featured Creators on Schmooze need to adhere to these Content Guidelines to continue having access to Featured Creator features and be eligible for Featured Creator perks.</p>
-  // <p>Content uploaded to Schmooze should meet the following conditions -</p>
-  // <ol>
-  //   <li><strong>Be funny or feel-good.</strong> Schmooze’s intent is to connect people based on humor, hence this is mandatory.</li>
-  //   <li><strong>Be female user-friendly.</strong> Strictly avoid content demeaning women or promoting an anti-women view. Our goal is to create the right vibe for healthy & happy relationships.</li>
-  //   <li><strong>No hate speech, hate symbols, or violent content.</strong></li>
-  //   <li><strong>NSFW content is allowed,</strong> but strictly avoid graphic imagery and descriptions. Even NSFW content needs to be funny and not just descriptive of sex or sexual behavior.</li>
-  //   <li><strong>No targeting or demeaning.</strong> Avoid content that insults or discriminates based on gender, religion, political affiliation, caste, or place of origin.</li>
-  //   <li><strong>Avoid extremely dark or disturbing themes.</strong> Mentions of suicide, rape or sexual abuse, self-harm, pedophilia, necrophilia, physical abuse, or similar themes are strictly prohibited.</li>
-  //   <li><strong>Do not reference individuals under 18,</strong> public personalities or otherwise, in a romantic or sexual context.</li>
-  //   <li><strong>No gambling promos.</strong> Betting apps or brands should not be promoted.</li>
-  //   <li><strong>Memes need to be tagged with topics & other tags when uploading.</strong> Add relevant tags only. If you add unrelated tags expecting to get good reach, the opposite will happen as they will have low engagement when shown to the wrong users.</li>
-  // </ol>
-  // <p><strong>Failure to follow these guidelines</strong> can result in a ban from uploading content to Schmooze and disqualify a Featured Creator from upcoming benefits or perks.</p>
-  // `;
+  const guidelines = `<p>Featured Creators on Schmooze need to adhere to these Content Guidelines to continue having access to Featured Creator features and be eligible for Featured Creator perks.</p>
+  <p>Content uploaded to Schmooze should meet the following conditions -</p>
+  <ol>
+    <li><strong>Be funny or feel-good.</strong> Schmooze’s intent is to connect people based on humor, hence this is mandatory.</li>
+    <li><strong>Be female user-friendly.</strong> Strictly avoid content demeaning women or promoting an anti-women view. Our goal is to create the right vibe for healthy & happy relationships.</li>
+    <li><strong>No hate speech, hate symbols, or violent content.</strong></li>
+    <li><strong>NSFW content is allowed,</strong> but strictly avoid graphic imagery and descriptions. Even NSFW content needs to be funny and not just descriptive of sex or sexual behavior.</li>
+    <li><strong>No targeting or demeaning.</strong> Avoid content that insults or discriminates based on gender, religion, political affiliation, caste, or place of origin.</li>
+    <li><strong>Avoid extremely dark or disturbing themes.</strong> Mentions of suicide, rape or sexual abuse, self-harm, pedophilia, necrophilia, physical abuse, or similar themes are strictly prohibited.</li>
+    <li><strong>Do not reference individuals under 18,</strong> public personalities or otherwise, in a romantic or sexual context.</li>
+    <li><strong>No gambling promos.</strong> Betting apps or brands should not be promoted.</li>
+    <li><strong>Memes need to be tagged with topics & other tags when uploading.</strong> Add relevant tags only. If you add unrelated tags expecting to get good reach, the opposite will happen as they will have low engagement when shown to the wrong users.</li>
+  </ol>
+  <p><strong>Failure to follow these guidelines</strong> can result in a ban from uploading content to Schmooze and disqualify a Featured Creator from upcoming benefits or perks.</p>
+  `;
   const [isCheckboxSelected, setIsCheckboxSelected] = useState(false);
+  const isEnable = isCheckboxSelected || screen === 'tnc';
   const title = forTncAccept ? 'Continue' : 'Ok, got it';
-
   // const { data } = useFetchInitData({
-  //   select: (data) => data.ugcTermsAndConditions,
+  //   select: (data) => data.ugcCreatorFaqData,
   // });
-  const { data: gif } = useAppAssets({
-    select: (data) => data.gifs['moderation'],
-  });
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
 
@@ -143,22 +140,11 @@ const FcUgcGuidelinesWrapper = ({
         </Show>
         <View style={styles.innerWrapper}>
           <View style={styles.listHeaderComponent}>
-            <Show
-              when={screen === 'tnc'}
-              fallback={
-                <FastImage
-                  resizeMode="contain"
-                  source={{ uri: gif }}
-                  style={styles.image}
-                />
-              }
-            >
-              <FastImage
-                resizeMode="contain"
-                source={require('@images/UGCFlow/TnCBadge.webp')}
-                style={styles.image}
-              />
-            </Show>
+            <FastImage
+              resizeMode="contain"
+              source={require('@images/UGCFlow/TnCBadge.webp')}
+              style={styles.image}
+            />
             <StyledText style={styles.headerText} variant="h3">
               {screen === 'tnc'
                 ? 'Terms & Conditions'
@@ -169,7 +155,7 @@ const FcUgcGuidelinesWrapper = ({
             // bounces={false}
             showsVerticalScrollIndicator={false}
             style={{
-              marginBottom: screen === 'tnc' ? 50 : 0,
+              marginBottom: screen === 'tnc' ? 0 : 50,
             }}
           >
             <RenderHTML
@@ -177,7 +163,9 @@ const FcUgcGuidelinesWrapper = ({
               contentWidth={Dimensions.get('screen').width}
               systemFonts={[GTMaruFont.Medium]}
               source={{
-                html: htmlstring,
+                html: screen === 'tnc' ? termsAndConditions : guidelines,
+                // ? data?.termsAndConditions ?? ''
+                // : data?.guidelines ?? '',
               }}
               tagsStyles={{
                 p: styles.faqText,
@@ -193,8 +181,8 @@ const FcUgcGuidelinesWrapper = ({
               }}
             />
           </ScrollView>
-          <Show when={screen === 'tnc'}>
-            <View style={{ flexDirection: 'row', gap: 8, bottom: 40 }}>
+          <Show when={screen === 'guidelines'}>
+            <View style={styles.guidlineCheckbox}>
               <Pressable
                 style={[styles.checkBoxWrap, selectedStyles]}
                 onPress={() => {
@@ -213,7 +201,7 @@ const FcUgcGuidelinesWrapper = ({
         </View>
         <View style={styles.buttonWrapper}>
           <BaseButton
-            isDisabled={!isCheckboxSelected}
+            isDisabled={!isEnable}
             label={title}
             onPress={onProceed}
           />

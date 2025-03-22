@@ -17,6 +17,10 @@ const MemeProfileOptionsModal = ({
   presentPrivacySheet,
 }: Props) => {
   const navigation = useNavigation<MemeProfileNavigationProp>();
+  const { data: ugcUser } = useFetchUgcProfile({
+    select: (data) => data.ugcUser,
+  });
+  const isFeaturedCreator = ugcUser?.type === 'UGC_FEATURED_CREATOR';
   const navigateToFaq = useCallback(() => {
     onClose();
     setTimeout(() => {
@@ -27,9 +31,18 @@ const MemeProfileOptionsModal = ({
   const navigateToUgcGuidelines = useCallback(() => {
     onClose();
     setTimeout(() => {
-      navigation.navigate('UgcGuidelines');
+      console.log('====> ');
+      if (isFeaturedCreator) {
+        navigation.navigate('UGC', {
+          screen: 'FcTnC',
+          params: { showTnC: false },
+        });
+      } else {
+        navigation.navigate('UgcGuidelines');
+      }
     }, 100);
-  }, [navigation, onClose]);
+  }, [isFeaturedCreator, navigation, onClose]);
+
   const navigateToUgcFTUE = useCallback(() => {
     onClose();
     setTimeout(() => {
@@ -40,7 +53,10 @@ const MemeProfileOptionsModal = ({
   const navigateToFcTnC = useCallback(() => {
     onClose();
     setTimeout(() => {
-      navigation.navigate('FcTnC');
+      navigation.navigate('UGC', {
+        screen: 'FcTnC',
+        params: { showTnC: true },
+      });
     }, 100);
   }, [navigation, onClose]);
 
@@ -69,12 +85,6 @@ const MemeProfileOptionsModal = ({
     navigateToUgcGuidelines,
     presentPrivacySheet,
   ]);
-
-  const { data: ugcUser } = useFetchUgcProfile({
-    select: (data) => data.ugcUser,
-  });
-
-  const isFeaturedCreator = ugcUser?.type === 'UGC_FEATURED_CREATOR';
 
   const optionsToRender = useMemo(() => {
     if (isFeaturedCreator) {
