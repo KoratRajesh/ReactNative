@@ -4,7 +4,8 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   bgImage: {
     aspectRatio: 1,
-    height: dimensions[7],
+    height: dimensions[8],
+    // backgroundColor: colors.red,
   },
   title: {
     color: colors.typography.vampireBlack,

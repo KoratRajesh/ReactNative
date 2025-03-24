@@ -18,7 +18,6 @@ const IMAGE_MAP = {
   text: require('@assets/images/meme-swipe-screen/text.webp'),
   twitter: require('@assets/images/meme-swipe-screen/twitter.webp'),
   whatsapp: require('@assets/images/meme-swipe-screen/whatsapp.webp'),
-  copy: require('@assets/images/meme-swipe-screen/clipboard-icon.webp'),
 };
 
 const PlatformTile = ({ title, onPress, bookmarkChild }: Props) => {

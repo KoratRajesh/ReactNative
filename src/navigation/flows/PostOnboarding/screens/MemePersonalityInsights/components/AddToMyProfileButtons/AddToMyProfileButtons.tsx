@@ -3,12 +3,16 @@ import styles from './styles';
 import { InfoIcon, PlusIcon, Show, StyledText, TickIcon } from '@components';
 import { colors, dimensions } from '@foundation';
 import { Props } from './types';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 const AddToMyProfileButtons = ({
   onTapAddToProfile,
   onTapInfo,
   isAdded,
 }: Props) => {
+  const showInfoIcon =
+    primitiveStorage.getBoolean(MetaInfoStorageKeys.PiShowTipLookOnProfile) ??
+    true;
   return (
     <View style={styles.wrapper}>
       <Pressable
@@ -33,12 +37,14 @@ const AddToMyProfileButtons = ({
           {`${isAdded ? 'Added to your profile' : 'Add to my profile'}`}
         </StyledText>
       </Pressable>
-      <Pressable style={styles.infoWrap} onPress={onTapInfo}>
-        <InfoIcon
-          color={colors.primary.blueShadesBlue_6}
-          size={dimensions[4.5]}
-        />
-      </Pressable>
+      <Show when={showInfoIcon}>
+        <Pressable style={styles.infoWrap} onPress={onTapInfo}>
+          <InfoIcon
+            color={colors.primary.blueShadesBlue_6}
+            size={dimensions[4.5]}
+          />
+        </Pressable>
+      </Show>
     </View>
   );
 };

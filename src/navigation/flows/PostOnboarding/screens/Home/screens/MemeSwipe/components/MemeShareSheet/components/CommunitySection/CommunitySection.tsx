@@ -19,7 +19,6 @@ const CommunitySection = ({ communities, selectedRooms, onSelect }: Props) => {
           imageUrl={item.mainImage}
           isSelected={isSelected}
           name={item.title}
-          showSelection={selectedRooms.size > 0}
           onPress={toggleSelection}
         />
       );
@@ -40,12 +39,10 @@ const CommunitySection = ({ communities, selectedRooms, onSelect }: Props) => {
             <StyledText variant="h4">Communities</StyledText>
           </View>
           <FlatList
-            horizontal
             contentContainerStyle={styles.listWrapper}
             data={communities}
             keyExtractor={(item) => item.chatroomId}
             renderItem={renderItem}
-            scrollEnabled={communities.length > 4}
           />
         </View>
       </View>

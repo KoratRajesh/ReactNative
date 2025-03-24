@@ -1,12 +1,20 @@
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import FastImage from 'react-native-fast-image';
 
+import { StyledText } from '@components';
 import PeopleSectionGroup from '../PeopleSectionGroup';
 import PlatformSection from '../PlatformSection';
 
 import styles from './styles';
+import * as Haptics from 'expo-haptics';
 import type { Props } from './types';
 import { useEffect } from 'react';
 import { AnalyticsManager } from '@managers';
+import { dimensions } from '@foundation';
+import Clipboard from '@react-native-clipboard/clipboard';
+import Toast from 'react-native-toast-message';
+import { useAuth, useShareShortcodeMutation } from '@hooks';
+import { primitiveStorage, UserInfoStorageKeys } from '@storage';
 const ShareMemeSheetContent = ({
   data,
   onContactsOpen,
@@ -16,9 +24,11 @@ const ShareMemeSheetContent = ({
   useEffect(() => {
     AnalyticsManager.registerScreen('Share meme screen');
   }, []);
+  const { mutateAsync } = useShareShortcodeMutation({});
+  const token = useAuth((auth) => auth.token);
   return (
     <View style={styles.wrapper}>
-      {/* <View style={styles.headerTitleWrapper}>
+      <View style={styles.headerTitleWrapper}>
         <FastImage
           source={{ uri: data.shareThumbnailUrl }}
           style={styles.image}
@@ -60,7 +70,7 @@ const ShareMemeSheetContent = ({
             }}
           />
         </Pressable>
-      </View> */}
+      </View>
 
       <View style={styles.header}>
         <PlatformSection

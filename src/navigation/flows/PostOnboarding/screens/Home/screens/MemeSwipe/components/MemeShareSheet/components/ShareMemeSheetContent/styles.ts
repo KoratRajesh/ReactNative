@@ -4,6 +4,7 @@ import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   header: {
+    backgroundColor: colors.monoVariants.chillGrey_1,
     gap: dimensions[5],
     paddingVertical: dimensions[4],
   },
@@ -12,21 +13,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[3],
-    paddingHorizontal: 20,
+    padding: 12,
   },
   image: {
-    aspectRatio: 335 / 395,
+    aspectRatio: 1 / 1,
     borderColor: colors.monoVariants.chillGrey_3,
     borderRadius: borderRadii['xs'],
     borderWidth: borderWidths['thin'],
-    // height: dimensions[10],
-    flex: 1,
+    height: dimensions[10],
   },
   imageWrapper: {
     alignItems: 'center',
     flex: 1,
     flexDirection: 'row',
-    verticalAlign: 'middle',
+    verticalAlgn: 'middle',
   },
   wrapper: {
     flex: 1,

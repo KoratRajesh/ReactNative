@@ -34,9 +34,6 @@ const styles = StyleSheet.create({
     color: colors.typography.tDisabled,
     textAlign: 'center',
   },
-  information: {
-    gap: dimensions[5],
-  },
   insideWrapper: {
     alignItems: 'center',
     gap: dimensions[8],

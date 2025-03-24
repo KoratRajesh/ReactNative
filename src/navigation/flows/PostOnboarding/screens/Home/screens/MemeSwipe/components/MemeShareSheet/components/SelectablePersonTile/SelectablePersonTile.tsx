@@ -13,7 +13,6 @@ const TILE_BUTTON_SHADOW = {
   y: dimensions[1],
 };
 
-const ITEM_NAME_CHAR_LIMIT = 11;
 const SelectablePersonTile = ({
   description,
   imageUrl,
@@ -21,54 +20,26 @@ const SelectablePersonTile = ({
   isSelected,
   onPress,
   showSelection = true,
-  listType = 'horizontal',
 }: Props) => {
-  const userName =
-    name.length <= ITEM_NAME_CHAR_LIMIT || listType === 'vertical'
-      ? name
-      : `${name.substring(0, ITEM_NAME_CHAR_LIMIT)}...`;
   return (
-    <Pressable
-      style={listType === 'vertical' ? styles.vWrapper : styles.hWrapper}
-      onPress={onPress}
-    >
+    <Pressable style={styles.wrapper} onPress={onPress}>
       <View style={styles.imageWrapper}>
         <FastImage
           style={styles.image}
           source={
             imageUrl
-              ? { uri: imageUrl }
+              ? {
+                  uri:
+                    imageUrl ??
+                    require('@assets/images/meme-swipe-screen/contact-icon.webp'),
+                }
               : require('@assets/images/meme-swipe-screen/contact-icon.webp')
           }
         />
-        {listType === 'horizontal' ? (
-          <Show when={showSelection}>
-            <Show
-              fallback={<View style={styles.hUnselectedButton} />}
-              when={isSelected}
-            >
-              <InnerShadowView
-                shadowOffset={TILE_BUTTON_SHADOW}
-                style={styles.hSelectedButton}
-              >
-                <TickIcon color={colors.common.white} size={dimensions[2]} />
-              </InnerShadowView>
-            </Show>
-          </Show>
-        ) : null}
       </View>
-      <View
-        style={
-          listType === 'vertical'
-            ? styles.vDetailsWrapper
-            : styles.hDetailsWrapper
-        }
-      >
-        <StyledText
-          style={styles.name}
-          variant={listType === 'vertical' ? 'b2-m' : 'c1-m'}
-        >
-          {userName}
+      <View style={styles.detailsWrapper}>
+        <StyledText style={styles.name} variant="b2-m">
+          {name}
         </StyledText>
         <Show when={!!description}>
           <StyledText
@@ -82,21 +53,19 @@ const SelectablePersonTile = ({
           </StyledText>
         </Show>
       </View>
-      {listType === 'vertical' ? (
-        <Show when={showSelection}>
-          <Show
-            fallback={<View style={styles.vUnselectedButton} />}
-            when={isSelected}
+      <Show when={showSelection}>
+        <Show
+          fallback={<View style={styles.unselectedButton} />}
+          when={isSelected}
+        >
+          <InnerShadowView
+            shadowOffset={TILE_BUTTON_SHADOW}
+            style={styles.selectedButton}
           >
-            <InnerShadowView
-              shadowOffset={TILE_BUTTON_SHADOW}
-              style={styles.vSelectedButton}
-            >
-              <TickIcon color={colors.common.white} size={dimensions[3.5]} />
-            </InnerShadowView>
-          </Show>
+            <TickIcon color={colors.common.white} size={dimensions[3.5]} />
+          </InnerShadowView>
         </Show>
-      ) : null}
+      </Show>
     </Pressable>
   );
 };

@@ -34,6 +34,7 @@ import * as Reanimated from 'react-native-reanimated';
 import { FadeIn, FadeOut } from 'react-native-reanimated';
 import ShareFeedbackButtons from '../ShareFeedbackButtons';
 import * as Haptics from 'expo-haptics';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 const BUTTONS_HEIGHT = 64;
 const gradientColors = ['#475A4E', '#2F3B41'];
@@ -42,13 +43,19 @@ const PersonalityInsightsMainCard = ({
   onTapShareButton,
   forShareInsiteUI,
   showAnimation = false,
+  isForAddProfile = false,
 }: Props) => {
   const addToProfileGuideSheetRef = useRef<BottomSheetRef>(null);
   const piAccuracyFeedbackSheetRef = useRef<BottomSheetRef>(null);
   const { data: user } = useUserDetailsQuery();
   const raysLottieRef = useRef<AnimatedLottieView>(null);
-  const [showAddToMyProfile, setShowAddToMyProfile] = useState(false);
-  const [showAddToToolTip, setShowAddToToolTip] = useState(false);
+  const [showAddToMyProfile, setShowAddToMyProfile] = useState(isForAddProfile);
+  const [showAddToToolTip, setShowAddToToolTip] = useState(
+    !(
+      primitiveStorage.getBoolean(MetaInfoStorageKeys.PiShowTipLookOnProfile) ??
+      true
+    )
+  );
   const [isAddedInProfile, setIsAddedInProfile] = useState(false);
   const [showShareFeedback, setShowShareFeedback] = useState(false);
 
@@ -67,6 +74,7 @@ const PersonalityInsightsMainCard = ({
   };
 
   const onTapInfo = () => {
+    primitiveStorage.set(MetaInfoStorageKeys.PiShowTipLookOnProfile, true);
     setShowAddToToolTip(false);
     setTimeout(() => {
       addToProfileGuideSheetRef.current?.present();
@@ -74,6 +82,8 @@ const PersonalityInsightsMainCard = ({
   };
 
   const onTapAddToProfile = () => {
+    primitiveStorage.set(MetaInfoStorageKeys.PiShowTipLookOnProfile, true);
+    setShowAddToToolTip(false);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     setTimeout(() => {
       addToProfileGuideSheetRef.current?.present();
@@ -102,9 +112,8 @@ const PersonalityInsightsMainCard = ({
   };
 
   const AnimatedFastImage = Animated.createAnimatedComponent(FastImage);
-  //Rotate animation
-  const rotation = useRef(new Animated.Value(0)).current;
 
+  const rotation = useRef(new Animated.Value(0)).current;
   const startRotation = () => {
     raysLottieRef.current?.play();
     Animated.timing(rotation, {
@@ -170,7 +179,7 @@ const PersonalityInsightsMainCard = ({
   ).current;
   const opacityInfo = useRef(new Animated.Value(showAnimation ? 0 : 1)).current;
   const animatedHeight = useRef(
-    new Animated.Value(showAnimation ? 0 : 1)
+    new Animated.Value(showAnimation ? 0 : BUTTONS_HEIGHT)
   ).current;
   const [showButtons, setShowButtons] = useState(showAnimation ? false : true);
 
@@ -369,32 +378,6 @@ const PersonalityInsightsMainCard = ({
                 onTapThatsMe={onTapThatsMe}
               />
             </View>
-            {/* <View style={styles.buttonInsideWrap}>
-              <Show
-                when={showAddToMyProfile || showShareFeedback}
-                fallback={
-                  <ItsMeOrNotButton
-                    onTapNotMe={onTapNotMe}
-                    onTapThatsMe={onTapThatsMe}
-                  />
-                }
-              >
-                <Show
-                  when={showAddToMyProfile}
-                  fallback={
-                    <ShareFeedbackButtons
-                      onTapShareFeedback={onTapShareFeedback}
-                    />
-                  }
-                >
-                  <AddToMyProfileButtons
-                    isAdded={isAddedInProfile}
-                    onTapAddToProfile={onTapAddToProfile}
-                    onTapInfo={onTapInfo}
-                  />
-                </Show>
-              </Show>
-            </View> */}
           </Show>
         </Animated.View>
       </Show>

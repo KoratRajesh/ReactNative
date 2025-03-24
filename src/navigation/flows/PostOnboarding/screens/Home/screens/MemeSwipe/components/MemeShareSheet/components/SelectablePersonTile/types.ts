@@ -5,5 +5,4 @@ export interface Props {
   isSelected: boolean;
   onPress: () => void;
   showSelection?: boolean;
-  listType?: 'horizontal' | 'vertical';
 }

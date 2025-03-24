@@ -29,15 +29,12 @@ const styles = StyleSheet.create({
   },
   buttonContainer: {
     backgroundColor: colors.common.white + convertBase100ToHex(8),
-    borderEndEndRadius: borderRadii.lg,
-    borderEndStartRadius: borderRadii.lg,
+    borderBottomLeftRadius: borderRadii.lg,
+    borderBottomRightRadius: borderRadii.lg,
     zIndex: 0,
   },
   buttonInsideWrap: {
     alignItems: 'center',
-    backgroundColor: colors.common.white + convertBase100ToHex(8),
-    borderBottomLeftRadius: borderRadii.lg,
-    borderBottomRightRadius: borderRadii.lg,
     paddingBottom: dimensions[3.5],
     paddingHorizontal: dimensions[5],
     paddingTop: dimensions[8],

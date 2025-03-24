@@ -4,37 +4,10 @@ import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   description: { color: colors.typography.tDisabled },
-  hDetailsWrapper: {
+  detailsWrapper: {
+    flex: 1,
     gap: dimensions[1],
     justifyContent: 'center',
-  },
-  hSelectedButton: {
-    alignItems: 'center',
-    aspectRatio: 1 / 1,
-    backgroundColor: colors.primary.yaleBlue,
-    borderColor: colors.common.white,
-    borderRadius: borderRadii.full,
-    borderWidth: borderWidths.thick,
-    height: dimensions[4],
-    justifyContent: 'center',
-    position: 'absolute',
-    right: -dimensions[1],
-    top: -dimensions[1],
-  },
-  hUnselectedButton: {
-    aspectRatio: 1 / 1,
-    backgroundColor: colors.monoVariants.chillGrey_3,
-    borderColor: colors.common.white,
-    borderRadius: borderRadii.full,
-    borderWidth: borderWidths.thick,
-    height: dimensions[4],
-    position: 'absolute',
-    right: -dimensions[1],
-    top: -dimensions[1],
-  },
-  hWrapper: {
-    alignItems: 'center',
-    gap: dimensions[2],
   },
   image: {
     aspectRatio: 1 / 1,
@@ -43,17 +16,11 @@ const styles = StyleSheet.create({
   },
   imageWrapper: {
     aspectRatio: 1 / 1,
-    marginTop: dimensions[1],
+    padding: dimensions[0.5] / 2,
     width: dimensions[10],
   },
   name: { color: colors.typography.onyx },
-  selectedDescription: { color: colors.primary.yaleBlue },
-  vDetailsWrapper: {
-    flex: 1,
-    gap: dimensions[1],
-    justifyContent: 'center',
-  },
-  vSelectedButton: {
+  selectedButton: {
     alignItems: 'center',
     aspectRatio: 1 / 1,
     backgroundColor: colors.primary.yaleBlue,
@@ -62,16 +29,18 @@ const styles = StyleSheet.create({
     height: dimensions[5],
     justifyContent: 'center',
   },
-  vUnselectedButton: {
+  selectedDescription: { color: colors.primary.yaleBlue },
+  unselectedButton: {
     aspectRatio: 1 / 1,
     borderColor: colors.typography.tDisabled,
     borderRadius: borderRadii.full,
     borderWidth: borderWidths['thick'],
     height: dimensions[5],
   },
-  vWrapper: {
+  wrapper: {
     alignItems: 'center',
     flexDirection: 'row',
+    flex: 1,
     gap: dimensions[3],
   },
 });

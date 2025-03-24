@@ -1,85 +1,122 @@
-import { Animated, Dimensions, View } from 'react-native';
+import { Animated, Dimensions, FlatList, Platform, View } from 'react-native';
 import styles from './styles';
 import { Props } from './types';
 import ShareWithFriendsButton from '../ShareWithFriendsButton';
 import PersonalityInsightsMainCard from '../PersonalityInsightsMainCard';
 import { useEffect, useRef, useState } from 'react';
 import { QuestionIcon, Show, StyledText } from '@components';
-import FastImage from 'react-native-fast-image';
-import UserPhotoNAppLogoRow from '../UserPhotoNAppLogoRow';
 import { dimensions } from '@foundation';
 import EmptyPiFilterListView from '../EmptyPiFilterListView';
+import FastImage from 'react-native-fast-image';
+import UserPhotoNAppLogoRow from '../UserPhotoNAppLogoRow';
 
 const { height } = Dimensions.get('window');
-const CARD_HEIGHT = height * 0.55;
-const SPACING = 10;
 
 const PiFiltersList = ({
   onTapShareWithFriends,
   onTapShareFeedback,
   showEmptyView,
+  tabTitle,
 }: Props) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const cards = Array.from({ length: 10 }, (_, i) => `Card ${i + 1}`);
-  const [showFirstCardInfo, setShowFirstCardInfo] = useState(true);
   const scrollY = useRef(new Animated.Value(0)).current;
   const [showShareButton, setShowShareButton] = useState(false);
-
-  useEffect(() => {
-    const listener = scrollY.addListener(({ value }) => {
-      const index = Math.round(value / (CARD_HEIGHT + SPACING));
-      setActiveIndex(index);
-      setShowShareButton(false);
-    });
-    return () => scrollY.removeListener(listener);
-  }, [scrollY]);
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const [cardHeights, setCardHeights] = useState<number[]>([]);
+  const flatListRef = useRef<FlatList>(null);
+  const autoScrollRef = useRef(true);
 
   useEffect(() => {
     const timeout = setTimeout(() => {
-      setShowShareButton(true);
-    }, 300); // Small delay to show after scroll stops
-
-    return () => clearTimeout(timeout);
-  }, [activeIndex]);
-
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      setShowFirstCardInfo(false);
-    }, 5000);
+      if (activeIndex === 0 && autoScrollRef.current) {
+        autoScrollRef.current = false;
+        setActiveIndex(1);
+        flatListRef.current?.scrollToOffset({
+          offset: cardHeights[0] || 200,
+          animated: true,
+        });
+      }
+    }, 2000);
     return () => {
       clearTimeout(timeout);
     };
-  }, []);
+  }, [activeIndex, cardHeights]);
+
+  const handleCardLayout = (
+    event: { nativeEvent: { layout: { height: number } } },
+    index: number
+  ) => {
+    const { height } = event.nativeEvent.layout;
+    setCardHeights((prevHeights) => {
+      const updatedHeights = [...prevHeights];
+      updatedHeights[index] = height;
+      return updatedHeights;
+    });
+  };
+
+  useEffect(() => {
+    let scrollTimeout: NodeJS.Timeout;
+    const listener = scrollY.addListener(() => {
+      setShowShareButton(false);
+      if (scrollTimeout) {
+        clearTimeout(scrollTimeout);
+      }
+      scrollTimeout = setTimeout(() => {
+        setShowShareButton(true);
+      }, 100);
+    });
+    return () => {
+      scrollY.removeListener(listener);
+      if (scrollTimeout) {
+        clearTimeout(scrollTimeout);
+      }
+    };
+  }, [scrollY]);
+
+  useEffect(() => {
+    Animated.timing(fadeAnim, {
+      toValue: showShareButton ? 1 : 0,
+      duration: 200,
+      useNativeDriver: true,
+    }).start();
+  }, [fadeAnim, showShareButton]);
 
   const renderItem = ({ index }) => {
-    // const isLast = index === l2Reasons.length - 1;
+    const cardHeight = cardHeights[index] || 200;
     const inputRange = [
-      (index - 1) * (CARD_HEIGHT + SPACING),
-      index * (CARD_HEIGHT + SPACING),
-      (index + 1) * (CARD_HEIGHT + SPACING),
+      (index - 1) * cardHeight,
+      index * cardHeight,
+      (index + 1) * cardHeight,
     ];
-    const scale = scrollY.interpolate({
-      inputRange,
-      outputRange: [0.92, 1, 0.92],
-      extrapolate: 'clamp',
-    });
-    const opacity = scrollY.interpolate({
-      inputRange,
-      outputRange: [0.3, 1, 0.3],
-      extrapolate: 'clamp',
-    });
-
+    console.log('=====> renderItem');
+    const scale =
+      activeIndex === 0
+        ? 1
+        : scrollY.interpolate({
+            inputRange,
+            outputRange: [0.9, 1, 0.9],
+            extrapolate: 'clamp',
+          });
+    const opacity =
+      activeIndex === 0
+        ? 1
+        : scrollY.interpolate({
+            inputRange,
+            outputRange: [0.22, 1, 0.22],
+            extrapolate: 'clamp',
+          });
     return (
       <Animated.View
         style={{
-          height: CARD_HEIGHT,
-          marginVertical: SPACING / 2,
           transform: [{ scale }],
           opacity,
         }}
+        onLayout={(event) => handleCardLayout(event, index)}
       >
-        <View style={styles.cardsWrap}>
-          <Show when={index === 0 && showFirstCardInfo}>
+        <Show
+          when={index !== 0}
+          fallback={
             <>
               <View style={styles.insideWrapper}>
                 <FastImage
@@ -87,7 +124,7 @@ const PiFiltersList = ({
                   source={require('@images/meme-personality-insights/pi_title.webp')}
                   style={styles.titleImage}
                 />
-                <UserPhotoNAppLogoRow size={32} />
+                <UserPhotoNAppLogoRow size={44} />
               </View>
               <View style={styles.allInsiteWrap}>
                 <View style={styles.allInsiteTitle}>
@@ -102,20 +139,30 @@ const PiFiltersList = ({
                 </StyledText>
               </View>
             </>
-          </Show>
-          <PersonalityInsightsMainCard />
-          {/* <Show fallback={} when={}>
-          <EmptyPersonalityInsightsView onTapShareFeedback={onTapShareFeedback} />
-        </Show> */}
-          <Show when={showShareButton}>
-            <View style={styles.shareButton}>
-              <ShareWithFriendsButton onTapShare={onTapShareWithFriends} />
+          }
+        >
+          <Show
+            when={index + 1 !== cards.length}
+            fallback={
+              <EmptyPiFilterListView onTapShareFeedback={onTapShareFeedback} />
+            }
+          >
+            <View style={styles.cardsWrap}>
+              <PersonalityInsightsMainCard
+                isForAddProfile={tabTitle === 'Added to profile'}
+              />
             </View>
           </Show>
-        </View>
+        </Show>
       </Animated.View>
     );
   };
+
+  const offsets = cardHeights.reduce((acc, height, index) => {
+    const previousOffset = acc[index - 1] || 0;
+    acc.push(previousOffset + height);
+    return acc;
+  }, [] as number[]);
 
   return (
     <Show
@@ -126,41 +173,64 @@ const PiFiltersList = ({
     >
       <View style={styles.wrapper}>
         <Animated.FlatList
+          ref={flatListRef}
+          disableIntervalMomentum
+          pagingEnabled
           data={cards}
-          decelerationRate="fast"
+          decelerationRate={Platform.OS === 'ios' ? 0 : 'fast'}
           keyExtractor={(item, index) => index.toString()}
           renderItem={renderItem}
           showsVerticalScrollIndicator={false}
-          snapToInterval={CARD_HEIGHT + SPACING}
-          ListFooterComponent={
-            <View style={styles.shareButton}>
-              <ShareWithFriendsButton onTapShare={onTapShareWithFriends} />
-            </View>
-          }
+          snapToAlignment="center"
+          snapToOffsets={offsets.length === cards.length ? offsets : undefined}
           contentContainerStyle={{
-            paddingTop: height * 0.225,
-            paddingBottom: height * 0.225,
+            paddingTop: activeIndex === 0 ? 0 : height * 0.225,
+            paddingBottom:
+              activeIndex + 1 === cards.length || activeIndex === 0
+                ? 0
+                : height * 0.225,
           }}
-          onMomentumScrollEnd={() => setShowShareButton(true)}
+          onMomentumScrollEnd={(event) => {
+            const offsetY = event.nativeEvent.contentOffset.y;
+            const closestIndex = offsets.reduce(
+              (prevIndex, currentOffset, index) => {
+                return Math.abs(currentOffset - offsetY) <
+                  Math.abs(offsets[prevIndex] - offsetY)
+                  ? index
+                  : prevIndex;
+              },
+              0
+            );
+            flatListRef.current?.scrollToOffset({
+              offset: offsets[closestIndex],
+              animated: true,
+            });
+            setActiveIndex(closestIndex);
+          }}
           onScroll={Animated.event(
             [{ nativeEvent: { contentOffset: { y: scrollY } } }],
             { useNativeDriver: true }
           )}
         />
-        {/* Share Button Positioned Below Active Card */}
-        {/* {showShareButton ? (
+        {showShareButton ? (
           <Animated.View
             style={[
               styles.shareButton,
-              { top: height / 2 + CARD_HEIGHT / 2 + 20 },
+              { bottom: dimensions[10], opacity: fadeAnim },
             ]}
           >
             <ShareWithFriendsButton onTapShare={onTapShareWithFriends} />
           </Animated.View>
-        ) : null} */}
+        ) : null}
       </View>
     </Show>
   );
 };
 
 export default PiFiltersList;
+
+// scrollEventThrottle={16}
+// bounces={false}
+// snapToOffsets={cardHeights.map((height, i) => i * height)}
+// keyboardShouldPersistTaps="handled"
+// onMomentumScrollEnd={() => setShowShareButton(true)}

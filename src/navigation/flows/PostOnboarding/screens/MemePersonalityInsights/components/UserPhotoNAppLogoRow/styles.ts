@@ -8,11 +8,13 @@ const styles = StyleSheet.create({
     borderColor: BORDER_COLOR,
     borderRadius: borderRadii.full,
     borderWidth: 3,
-    zIndex: 2,
   },
   avatar2: {
+    borderColor: BORDER_COLOR,
     borderRadius: borderRadii.full,
+    borderWidth: 3,
     marginLeft: -15,
+    zIndex: 2,
   },
   avatarRow: {
     alignItems: 'center',

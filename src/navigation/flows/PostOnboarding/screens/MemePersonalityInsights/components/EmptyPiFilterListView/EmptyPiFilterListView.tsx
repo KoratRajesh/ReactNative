@@ -8,7 +8,7 @@ import { Props } from './types';
 import { LinearGradient } from 'expo-linear-gradient';
 
 const gradientInside = ['#051214', '#051317', '#050505'];
-const gradientBorder = ['#063C48', '#0C6267'];
+const gradientBorder = ['#0A5458', '#042931'];
 
 const EmptyPiFilterListView = ({ onTapShareFeedback }: Props) => {
   const lottieRef = useRef<AnimatedLottieView>(null);
@@ -18,6 +18,7 @@ const EmptyPiFilterListView = ({ onTapShareFeedback }: Props) => {
       <View style={styles.emptyDataWrapper}>
         <LinearGradient
           colors={gradientBorder}
+          locations={[0, 1]}
           style={styles.emptyListAnimation}
         >
           <LinearGradient colors={gradientInside} style={styles.insideGradient}>

@@ -65,6 +65,11 @@ const styles = StyleSheet.create({
     color: colors.common.white,
     opacity: 0.8,
   },
+  gradientHeaderBg: {
+    height: '100%',
+    position: 'absolute',
+    width: '100%',
+  },
   headerGradient: {
     bottom: 0,
     left: 0,

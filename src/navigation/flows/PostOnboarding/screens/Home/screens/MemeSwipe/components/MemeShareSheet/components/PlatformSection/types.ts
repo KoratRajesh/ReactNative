@@ -7,7 +7,6 @@ export interface Props {
   screen: string;
   flow: 'ugc' | 'post';
   onPlatformPress: () => void;
-  onCopyPress?: () => void;
 }
 
 export type PlatformList = Array<
@@ -21,12 +20,6 @@ export type PlatformList = Array<
   | {
       id: null;
       name: 'Bookmark';
-      packageName: null;
-      iosPackageName: null;
-    }
-  | {
-      id: null;
-      name: 'Copy';
       packageName: null;
       iosPackageName: null;
     }

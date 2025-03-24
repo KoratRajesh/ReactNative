@@ -4,15 +4,15 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   buttonText: {
-    color: colors.typography.tDisabled,
+    color: colors.common.white,
   },
   buttonWrapper: {
     alignItems: 'center',
     alignSelf: 'flex-start',
     backgroundColor: colors.typography.vampireBlack,
-    borderColor: colors.typography.onyx,
+    borderColor: colors.typography.blueDisabled_2,
     borderRadius: borderRadii.full,
-    borderWidth: borderWidths.thin,
+    borderWidth: borderWidths.normal,
     flexDirection: 'row',
     gap: dimensions[2],
     justifyContent: 'center',

@@ -7,3 +7,10 @@ export type Props = CompositeScreenProps<
   NativeStackScreenProps<MpiScreenStackParamList, 'PersonalityInsightsHome'>,
   NativeStackScreenProps<PostOnboardingFlowStackParamList>
 >;
+
+export enum PiFilterCategory {
+  All = 'All',
+  NotReviewed = 'Not reviewed',
+  Relatable = 'Relatable',
+  AddedToProfile = 'Added to profile',
+}

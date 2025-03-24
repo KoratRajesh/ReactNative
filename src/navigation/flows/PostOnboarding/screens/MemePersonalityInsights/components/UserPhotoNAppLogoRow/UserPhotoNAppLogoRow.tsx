@@ -12,12 +12,12 @@ const UserPhotoNAppLogoRow = ({ size = 60 }: Props) => {
     <View style={styles.avatarRow}>
       <Image
         resizeMode="cover"
-        source={{ uri: userMedia?.[0]?.photoUrl ?? '' }}
-        style={[styles.avatar1, { height: size + 3, width: size + 3 }]}
+        source={require('@images/meme-personality-insights/pi-app-logo.webp')}
+        style={[styles.avatar1, { height: size, width: size }]}
       />
       <Image
         resizeMode="cover"
-        source={require('@images/meme-personality-insights/pi-app-logo.webp')}
+        source={{ uri: userMedia?.[0]?.photoUrl ?? '' }}
         style={[styles.avatar2, { height: size, width: size }]}
       />
     </View>

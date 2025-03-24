@@ -1,10 +1,16 @@
-import { BaseButton, ScreenFrame, StyledText } from '@components';
+import {
+  BaseButton,
+  CrossIcon,
+  ScreenFrame,
+  StyledText,
+  TickIcon,
+} from '@components';
 import { Animated, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import styles from './styles';
-import { ItsMeOrNotButtons, UserPhotoNAppLogoRow } from '../../components';
+import { UserPhotoNAppLogoRow } from '../../components';
 import { useEffect, useRef } from 'react';
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { Props } from './types';
@@ -63,9 +69,6 @@ const PersonalityFTU = ({ navigation }: Props) => {
     });
   };
 
-  const onTapNotMe = () => {};
-  const onTapThatsMe = () => {};
-
   return (
     <ScreenFrame>
       <View style={styles.wrapper}>
@@ -91,7 +94,8 @@ const PersonalityFTU = ({ navigation }: Props) => {
               />
               <UserPhotoNAppLogoRow />
               <StyledText style={styles.title} variant="h2">
-                Schmooze learned a little bit about you, wanna find out?
+                Schmooze learned a little bit about you based on meme swipes,
+                wanna find out?
               </StyledText>
             </View>
 
@@ -103,17 +107,26 @@ const PersonalityFTU = ({ navigation }: Props) => {
                 zIndex: 1,
               }}
             >
-              <View style={styles.information}>
-                <StyledText style={styles.infoText} variant="b1-m">
-                  You can validate the insight by clicking
-                </StyledText>
-                <View style={styles.buttonsWrapper}>
-                  <ItsMeOrNotButtons
-                    onTapNotMe={onTapNotMe}
-                    onTapThatsMe={onTapThatsMe}
+              {/* <StyledText style={styles.infoText} variant="b1-m">
+                You can validate the insight by clicking or buttons
+              </StyledText> */}
+              <StyledText style={styles.infoText}>
+                You can validate the insight by clicking{' '}
+                <StyledText style={{ verticalAlign: 'middle' }}>
+                  <CrossIcon
+                    color={colors.semantics.cinnamonRedRed_1}
+                    size={dimensions[4]}
                   />
-                </View>
-              </View>
+                </StyledText>{' '}
+                or{' '}
+                <StyledText style={{ verticalAlign: 'middle' }}>
+                  <TickIcon
+                    color={colors.semantics.aquaGreenGreen_1}
+                    size={dimensions[4]}
+                  />
+                </StyledText>{' '}
+                buttons
+              </StyledText>
             </Animated.View>
           </View>
         </Animated.View>

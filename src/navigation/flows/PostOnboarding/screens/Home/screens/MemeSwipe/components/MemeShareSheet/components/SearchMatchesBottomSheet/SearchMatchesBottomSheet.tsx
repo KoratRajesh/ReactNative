@@ -4,17 +4,10 @@ import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import SelectablePersonTile from '../SelectablePersonTile';
-import {
-  BackWithShaftIcon,
-  BaseButton,
-  SearchBar,
-  Show,
-  StyledText,
-  TopNavIconButton,
-} from '@components';
+import { BaseButton, SearchBar, Show, StyledText } from '@components';
 
 import {
-  // ContactListQueryPageItem,
+  ContactListQueryPageItem,
   sortChatRoomList,
   useShareMemeMutation,
   useUserDetailsQuery,
@@ -33,13 +26,7 @@ import { ChatRoom } from '@types';
 import Toast from 'react-native-toast-message';
 import { useRealm } from '@realm/react';
 
-const SearchMatchesBottomSheet = ({
-  data,
-  onSubmit,
-  onBack,
-  selectedChatrooms,
-  setSelectedChatrooms,
-}: Props) => {
+const SearchMatchesBottomSheet = ({ data, onSubmit }: Props) => {
   const { bottom } = useSafeAreaInsets();
   const wrapperStyle = { paddingBottom: Math.max(bottom, dimensions[8]) };
   const buttonWrapperStyle = { paddingBottom: dimensions[5] };
@@ -54,9 +41,9 @@ const SearchMatchesBottomSheet = ({
   });
 
   const { mutate } = useShareMemeMutation();
-  // const [selectedChatrooms, setSelectedChatrooms] = useState({
-  //   data: new Map<ContactListQueryPageItem['id'], ChatRoom>(),
-  // });
+  const [selectedChatrooms, setSelectedChatrooms] = useState({
+    data: new Map<ContactListQueryPageItem['id'], ChatRoom>(),
+  });
   const hasSelectedContacts = selectedChatrooms.data.size > 0;
 
   const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
@@ -166,22 +153,13 @@ const SearchMatchesBottomSheet = ({
         hasSelectedContacts ? styles.selectedContactsWrapper : null,
       ]}
     >
-      <View style={styles.backWrapper}>
-        <TopNavIconButton
-          icon={<BackWithShaftIcon size={dimensions[4]} />}
-          onPress={onBack}
-        />
-        <StyledText style={styles.titleText} variant="h4">
-          Schmooze DMs
-        </StyledText>
-      </View>
       <SearchBar
         placeholder="Search"
         onBlur={blurHandler}
         onChangeText={inputChangeHandler}
         onFocus={focusHandler}
       />
-      <View style={{ height: '80%' }}>
+      <View style={{ height: '90%' }}>
         <Show
           when={(searchList?.length ?? 0) > 0}
           fallback={
@@ -232,7 +210,6 @@ const SearchMatchesBottomSheet = ({
                 <SelectablePersonTile
                   imageUrl={otherUser?.profilePicUrl}
                   isSelected={isSelected}
-                  listType="vertical"
                   name={otherUser?.firstName ?? ''}
                   onPress={toggleSelection}
                 />

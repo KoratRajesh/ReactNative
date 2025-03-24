@@ -2,10 +2,14 @@ import { colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  allInsiteTitle: { alignItems: 'center', flexDirection: 'row', gap: 8 },
-  allInsiteWrap: { gap: 12 },
+  allInsiteTitle: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[2],
+  },
+  allInsiteWrap: { gap: dimensions[3] },
   cardsWrap: {
-    gap: 24,
+    gap: dimensions[6],
     justifyContent: 'center',
     paddingTop: dimensions[5],
     zIndex: 1,
@@ -19,14 +23,15 @@ const styles = StyleSheet.create({
   insideWrapper: {
     alignItems: 'center',
     gap: dimensions[3],
-    paddingTop: dimensions[20],
+    paddingTop: dimensions[30],
   },
   shareButton: {
     alignSelf: 'center',
+    position: 'absolute',
   },
   titleImage: {
     aspectRatio: 260 / 40,
-    height: 40,
+    height: dimensions[10],
     marginBottom: dimensions[3],
   },
   wrapper: {

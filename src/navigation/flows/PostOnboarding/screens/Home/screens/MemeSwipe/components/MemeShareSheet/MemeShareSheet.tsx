@@ -5,12 +5,7 @@ import {
   ShareWithContactsSheetContent,
 } from './components';
 import { forwardRef, useEffect, useRef, useState } from 'react';
-import {
-  sortChatRoomList,
-  useJoinedCommunitiesQuery,
-  ContactListQueryPageItem,
-  Community,
-} from '@hooks';
+import { sortChatRoomList, useJoinedCommunitiesQuery } from '@hooks';
 
 import { ChatRoom } from '@types';
 import type { Props } from './types';
@@ -18,13 +13,6 @@ import { useRealm } from '@realm/react';
 
 const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
   ({ data, onDismiss, onSubmit }, ref) => {
-    const [selectedChatrooms, setSelectedChatrooms] = useState({
-      data: new Map<ContactListQueryPageItem['id'], ChatRoom>(),
-    });
-    const [selectedCommunity, setSelectedCommunity] = useState({
-      data: new Map<ContactListQueryPageItem['id'], Community>(),
-    });
-
     const dismissHandler = () => {
       onDismiss();
     };
@@ -46,9 +34,6 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
       }
     };
 
-    const closeSearchSheet = () => {
-      searchMatchesRef.current?.dismiss();
-    };
     const [chatList, setChatList] = useState<ChatRoom[]>();
 
     const { data: joinedCommunities } = useJoinedCommunitiesQuery({});
@@ -99,18 +84,14 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
             (Object.keys(joinedCommunities ?? {}).length ?? 0) === 0
               ? '25'
               : (chatList?.length ?? 0) < 4
-              ? '60%'
-              : '60%',
+              ? '70%'
+              : '90%',
           ]}
           onDismiss={dismissHandler}
         >
           <Show when={!!data}>
             <ShareMemeSheetContent
               data={data!}
-              selectedChatrooms={selectedChatrooms}
-              selectedCommunity={selectedCommunity}
-              setSelectedChatrooms={setSelectedChatrooms}
-              setSelectedCommunity={setSelectedCommunity}
               onContactsOpen={showContactSheet}
               onSearchOpen={showMatchesSearch}
               onSubmit={closeAllSheets}
@@ -137,13 +118,7 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
           snapPoints={['90%']}
         >
           <Show when={!!data}>
-            <SearchMatchesBottomSheet
-              data={data!}
-              selectedChatrooms={selectedChatrooms}
-              setSelectedChatrooms={setSelectedChatrooms}
-              onBack={closeSearchSheet}
-              onSubmit={closeAllSheets}
-            />
+            <SearchMatchesBottomSheet data={data!} onSubmit={closeAllSheets} />
           </Show>
         </BottomSheet>
       </>

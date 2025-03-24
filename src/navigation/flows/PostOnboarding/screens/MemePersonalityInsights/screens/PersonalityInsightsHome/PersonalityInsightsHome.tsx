@@ -19,7 +19,6 @@ import { useRef, useState } from 'react';
 import * as Haptics from 'expo-haptics';
 import styles from './styles';
 import { Props } from './types';
-import PagerView from 'react-native-pager-view';
 import { colors, dimensions } from '@foundation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FastImage from 'react-native-fast-image';
@@ -34,14 +33,12 @@ import Toast from 'react-native-toast-message';
 import { TabView } from 'react-native-tab-view';
 
 const gradientHeaderBg = ['#050D17', '#061522', '#071A15'];
-
 const PersonalityInsightsHome = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle: ViewStyle = { paddingTop: Math.max(top, dimensions[12]) };
-
+  // const filterCategories: PiFilterCategory[] = Object.values(PiFilterCategory);
   const menuList = ['All', 'Not reviewed', 'Relatable', 'Added to profile'];
   const [tabIndex, setTabIndex] = useState(0);
-  const pagerRef = useRef<PagerView>(null);
   const tabListRef = useRef<FlatList>(null);
   const [showEmptyState, setShowEmptyState] = useState(false);
   const whatIsItSheetRef = useRef<BottomSheetRef>(null);
@@ -59,7 +56,6 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
     if (tabIndex !== index) {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       setTabIndex(index);
-      pagerRef.current?.setPage(index);
       scrollToTab(index);
     }
   };
@@ -106,12 +102,20 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
   };
 
   const renderLazyPlaceholder = () => {
-    return <View />;
+    return (
+      <View style={{ paddingTop: 80 }}>
+        <FastImage
+          resizeMode="contain"
+          source={require('@images/meme-personality-insights/insight_skelton.webp')}
+          style={{ height: '100%', width: '100%' }}
+        />
+      </View>
+    );
   };
 
   const onTabIndexChange = (index: number) => {
-    setTabIndex(index);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    setTabIndex(index);
   };
 
   // const onPageChange = (position: number) => {
@@ -123,10 +127,9 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
   // };
 
   const renderScene = ({ route }) => {
-    console.log(route);
     return (
       <PiFiltersList
-        showEmptyView={tabIndex === 2}
+        tabTitle={route}
         onTapShareFeedback={onTapShareFeedback}
         onTapShareWithFriends={onTapShareWithFriends}
       />
@@ -140,7 +143,14 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
           source={require('@images/meme-personality-insights/pi_screen_bg.webp')}
           style={styles.bgImage}
         />
-        <LinearGradient colors={gradientHeaderBg} style={styles.headerWrap}>
+        <View style={styles.headerWrap}>
+          <LinearGradient
+            colors={gradientHeaderBg}
+            end={{ x: 1, y: 0 }}
+            locations={[0, 0.5, 1]}
+            start={{ x: 0, y: 0 }}
+            style={styles.gradientHeaderBg}
+          />
           <View
             style={[
               showEmptyState ? styles.emptyHeaderButtons : {},
@@ -173,7 +183,7 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
               />
             </Show>
           </View>
-        </LinearGradient>
+        </View>
         <Show
           fallback={<EmptyPersonalityInsightsView />}
           when={!showEmptyState}
