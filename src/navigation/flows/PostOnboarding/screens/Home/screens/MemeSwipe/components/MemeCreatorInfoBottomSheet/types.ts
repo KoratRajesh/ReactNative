@@ -5,6 +5,5 @@ export interface Props {
   handleName: string;
   bio: string;
   linkedPlatformId: number;
-  linkedPlatformHandleName: string;
   linkedPlatformRedirectUrl: string;
 }

@@ -66,6 +66,7 @@ const getSwipeableContent = async ({
       score: item.score,
       isBookmarked: false,
       platformUrl: item.platform_url,
+      platformName: item.platform_name,
       handleName: item.handle_name,
       creatorDetails: item.creator_details,
     } satisfies SwipeableItemBase;

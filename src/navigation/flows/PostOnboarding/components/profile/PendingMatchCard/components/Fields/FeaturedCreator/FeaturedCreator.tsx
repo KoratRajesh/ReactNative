@@ -77,7 +77,15 @@ const FeaturedCreatorField = ({ variant }: Props) => {
         </View>
       </Pressable>
       <BottomSheet ref={memeCreatorInfoSheetRef}>
-        <MemeCreatorInfoBottomSheet />
+        <MemeCreatorInfoBottomSheet
+          bio={''}
+          handleName={''}
+          linkedPlatformId={0}
+          linkedPlatformRedirectUrl={''}
+          profilePhoto={''}
+          rightSwipes={''}
+          totalMemes={''}
+        />
       </BottomSheet>
     </>
   );

@@ -1,7 +1,6 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BingeListField,
-  FeaturedCreatorField,
   HumorMatchCard,
   LocationField,
   MoreSectionsField,
@@ -183,9 +182,6 @@ const CardContent = ({
             <ProfessionField profession={profession} variant={variant} />
           </PaddedWrapper>
         </Show>
-        <PaddedWrapper>
-          <FeaturedCreatorField variant="green" />
-        </PaddedWrapper>
         <Show when={otherUserProfile.userMedia.length > 1}>
           <PaddedWrapper>
             <PhotoDumpField

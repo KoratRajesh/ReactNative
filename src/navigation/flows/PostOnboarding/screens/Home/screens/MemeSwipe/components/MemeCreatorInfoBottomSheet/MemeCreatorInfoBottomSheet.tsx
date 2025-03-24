@@ -7,6 +7,7 @@ import { colors } from '@foundation';
 import { Props } from './types';
 
 const gradientColors = ['#FFFFFF', '#F3F8FC', '#E6F0F9', '#F3F8FC', '#FFFFFF'];
+const INSTAGRAM_PLATFORM_ID = 1;
 const MemeCreatorInfoBottomSheet = ({
   bio,
   totalMemes,
@@ -14,13 +15,15 @@ const MemeCreatorInfoBottomSheet = ({
   linkedPlatformRedirectUrl,
   profilePhoto,
   handleName,
-  // linkedPlatformHandleName,
   linkedPlatformId,
 }: Props) => {
   const title = 'Exclusively on Schmooze'; //Top #<n> creator on Schmooze ==> Change this copy and show number 1-3 based on leaderboard
-  const isInsta = true;
-  const onPressPost = () => {
-    Linking.openURL(linkedPlatformRedirectUrl);
+  const isInstagramLinked = linkedPlatformId === INSTAGRAM_PLATFORM_ID;
+  const onPressPageLink = async () => {
+    const canOpenLink = await Linking.canOpenURL(linkedPlatformRedirectUrl);
+    if (canOpenLink) {
+      Linking.openURL(linkedPlatformRedirectUrl);
+    }
   };
 
   return (
@@ -59,7 +62,6 @@ const MemeCreatorInfoBottomSheet = ({
               <FastImage
                 resizeMode="cover"
                 source={{ uri: profilePhoto ?? '' }}
-                // source={require('@images/ai-bot-screen/roast-image.webp')}
                 style={styles.creatorPhoto}
               />
             </View>
@@ -103,34 +105,32 @@ const MemeCreatorInfoBottomSheet = ({
         <Pressable
           style={[
             styles.socialMediaView,
-            isInsta ? styles.instaView : styles.twitterView,
+            isInstagramLinked ? styles.instaView : styles.twitterView,
           ]}
-          onPress={onPressPost}
+          onPress={onPressPageLink}
         >
           <FastImage
             resizeMode="contain"
             style={styles.socialMediaIcon}
-            source={require(isInsta
-              ? '@images/meme-swipe-screen/instagram.webp'
-              : '@assets/images/meme-swipe-screen/twitter.webp')}
+            source={
+              isInstagramLinked
+                ? require('@assets/images/meme-swipe-screen/instagram.webp')
+                : require('@assets/images/meme-swipe-screen/twitter.webp')
+            }
           />
           <StyledText style={styles.mediaInfo} variant="b2-m">
             YouFor more memes from this creator, visit their{' '}
             <StyledText
+              style={isInstagramLinked ? styles.instaText : styles.twitterText}
               variant="b2-m"
-              style={
-                linkedPlatformId === 1 ? styles.instaText : styles.twitterText
-              }
             >
-              {isInsta ? 'Instagram page' : 'Twitter page'}
+              {isInstagramLinked ? 'Instagram page' : 'Twitter page'}
             </StyledText>{' '}
             <StyledText>
               <LinkIcon
+                color={isInstagramLinked ? '#A74E7A' : colors.primary.yaleBlue}
                 size={12}
                 strokeWidth={2}
-                color={
-                  linkedPlatformId === 1 ? '#A74E7A' : colors.primary.yaleBlue
-                }
               />
             </StyledText>
           </StyledText>

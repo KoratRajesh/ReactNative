@@ -4,7 +4,6 @@ import {
 } from '@navigation/flows/PostOnboarding/components';
 import {
   BingeListField,
-  FeaturedCreatorField,
   HumorMatchCard,
   LocationField,
   MoreSectionsField,
@@ -177,10 +176,6 @@ const CardContent = ({ userData }: Props) => {
             <ProfessionField profession={profession} variant={variant} />
           </PaddedWrapper>
         </Show>
-
-        <PaddedWrapper>
-          <FeaturedCreatorField variant="blue" />
-        </PaddedWrapper>
 
         {/* Photo Dump */}
         <Show when={otherUserProfile.userMedia.length > 1}>

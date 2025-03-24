@@ -8,7 +8,7 @@ const styles = StyleSheet.create({
     height: dimensions[10],
   },
   sourceInfo: { color: colors.typography.onyx, textAlign: 'center' },
-  sourceName: { color: colors.typography.vampireBlack },
+  sourceName: { color: colors.typography.vampireBlack, textAlign: 'center' },
   wrapper: {
     alignItems: 'center',
     gap: dimensions[2],

@@ -346,13 +346,14 @@ const MemeSwipeScreen = () => {
       <BottomSheet ref={memeCreatorInfoSheetRef}>
         <MemeCreatorInfoBottomSheet
           bio={currentMeme?.creatorDetails?.bio ?? ''}
-          handleName={currentMeme?.handleName ?? ''}
           linkedPlatformId={currentMeme?.creatorDetails?.linkedPlatformId ?? 0}
           profilePhoto={currentMeme?.creatorDetails?.profilePhoto ?? ''}
           rightSwipes={currentMeme?.creatorDetails?.rightSwipes ?? ''}
           totalMemes={currentMeme?.creatorDetails?.totalMemes ?? ''}
-          linkedPlatformHandleName={
-            currentMeme?.creatorDetails?.linkedPlatformHandleName ?? ''
+          handleName={
+            currentMeme?.creatorDetails?.handleName ??
+            currentMeme?.handleName ??
+            ''
           }
           linkedPlatformRedirectUrl={
             currentMeme?.creatorDetails?.linkedPlatformRedirectUrl ?? ''
@@ -363,7 +364,7 @@ const MemeSwipeScreen = () => {
         <MemeSourceInfoBottomSheet
           handleName={currentMeme?.handleName ?? ''}
           platformIcon={currentMeme?.platformUrl ?? ''}
-          platformName={currentMeme?.handleName ?? ''} //TODO: platform name
+          platformName={currentMeme?.platformName ?? ''}
         />
       </BottomSheet>
       <BottomSheet

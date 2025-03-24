@@ -87,6 +87,7 @@ export type SwipeableContentAPIItemBase = {
   score: number;
   platform_url?: string;
   handle_name?: string;
+  platform_name?: string;
   creator_details?: CreatorDetails;
 };
 
