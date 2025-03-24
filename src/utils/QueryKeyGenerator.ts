@@ -198,6 +198,7 @@ const QueryKeyGenerator = {
   ],
   CsFaqsSearch: (query: string) => ['customer-support', 'faqs', query],
   BingelistData: () => ['bingelist', 'data'],
+  SchmoozedYouFilterField: () => ['schmoozed-you', 'filter', 'field'],
 } as const;
 
 export default QueryKeyGenerator;

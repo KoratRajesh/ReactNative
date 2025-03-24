@@ -8,6 +8,10 @@ import {
   StyledText,
 } from '@components';
 import {
+  EmptyDatingGoals,
+  EmptyFilterData,
+  EmptyHometown,
+  EmptyReligiousBelief,
   FilterList,
   FirstMatchTip,
   Header,
@@ -33,23 +37,35 @@ import {
 } from 'react-native';
 import {
   SchmoozedYouCacheData,
+  SchmoozedYouFilterFieldFlags,
   SchmoozedYouMatchesV2QueryData,
   useFetchSyBucketData,
   useSchmoozedYouCache,
   useSchmoozedYouMatchesV2,
+  useUserDetailsMutation,
+  useUserDetailsQuery,
 } from '@hooks';
 import { colors, dimensions } from '@foundation';
 import { useCalculateSyGrid, useSchmoozedYouTabVisit } from './hooks';
-import { useCallback, useContext, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 import { IncognitoOffModal } from '@navigation/flows/PostOnboarding/components';
 import { MatchProfile } from '@api/v3/matches/types';
 import { PreferenceTypes } from '../../../Preferences/types';
 import type { Props } from './types';
 import { QueryKeyGenerator } from '@utils';
-import styles from './sstyles';
+import styles from './styles';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { HometownSheet } from '../../../UserProfile/screens/UserProfileEdit/components/Fields/Hometown/components';
+import Toast from 'react-native-toast-message';
 
 const NUM_COLS = 2;
 const SchmoozedYouScreen = ({ navigation }: Props) => {
@@ -61,6 +77,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   const queryClient = useQueryClient();
   const { toggleFilter } = useFetchSyBucketData();
   const { isRefetching, data } = useSchmoozedYouMatchesV2();
+  const isTapExploreNow = useRef(false);
   const { data: syCacheData } = useSchmoozedYouCache({
     select: (data) => ({
       recentMatches: data.recentMatches,
@@ -71,6 +88,34 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
 
   const isGoingToReactToMatchRef = useRef(false);
 
+  const bottomSheetRef = useRef<BottomSheetRef>(null);
+  const { mutateAsync } = useUserDetailsMutation({
+    onSuccess: () => {
+      bottomSheetRef.current?.dismiss();
+      onUpdateHometown();
+      updateQueryData();
+    },
+    onError: () => {
+      Toast.show({
+        text1: 'Failed to save hometown. Please try again later.',
+        type: 'warningToast',
+      });
+    },
+  });
+  const onSaveHomeTown = async (label: string) => {
+    mutateAsync({ hometown: label });
+  };
+  const updateQueryData = () => {
+    queryClient.setQueryData<SchmoozedYouFilterFieldFlags>(
+      QueryKeyGenerator.SchmoozedYouFilterField(),
+      (prev: SchmoozedYouFilterFieldFlags) => {
+        return {
+          ...prev,
+          isHometownUpdated: true,
+        };
+      }
+    );
+  };
   // useEffect(() => {
   //   if (
   //     !isGoingToReactToMatchRef.current &&
@@ -95,6 +140,27 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   const incognitoModalState = useContext(IncognitoModalValueContext);
   const setIncognitoModalState = useContext(IncognitoModalSetterContext);
 
+  const { data: user } = useUserDetailsQuery();
+  const fieldFillStatus =
+    queryClient.getQueryData<SchmoozedYouFilterFieldFlags>(
+      QueryKeyGenerator.SchmoozedYouFilterField()
+    );
+
+  const isUpdatedField = useMemo(
+    () => ({
+      only_with_hometown: fieldFillStatus?.isHometownUpdated ?? false,
+      only_with_dating_intentions:
+        fieldFillStatus?.isDatingIntentionsUpdated ?? false,
+      only_with_religious_belief:
+        fieldFillStatus?.isReligiousBeliefUpdated ?? false,
+    }),
+    [
+      fieldFillStatus?.isHometownUpdated,
+      fieldFillStatus?.isDatingIntentionsUpdated,
+      fieldFillStatus?.isReligiousBeliefUpdated,
+    ]
+  );
+
   const hasMatches = useMemo(() => {
     if (!syGrid) return false;
 
@@ -102,12 +168,61 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     const hasMatches =
       (data?.filterConfig?.filters?.find((filter) => filter.key === 'all')
         ?.count ?? 0) > 0;
-    if (!hasMatchesInGrid && hasMatches) {
+    const showEmptyState = isUpdatedField[selectedChip] ?? false;
+    if (
+      !hasMatchesInGrid &&
+      hasMatches &&
+      !showEmptyState &&
+      !isTapExploreNow.current
+    ) {
       setSelectedChip('all');
       toggleFilter('all');
     }
     return hasMatches;
-  }, [data?.filterConfig?.filters, syGrid, toggleFilter]);
+  }, [
+    data?.filterConfig?.filters,
+    isUpdatedField,
+    selectedChip,
+    syGrid,
+    toggleFilter,
+  ]);
+
+  useEffect(() => {
+    if (
+      hasMatches &&
+      (fieldFillStatus?.isHometownChange ||
+        fieldFillStatus?.isDatingIntentionsChange ||
+        fieldFillStatus?.isReligiousBeliefChange)
+    ) {
+      queryClient.setQueryData<SchmoozedYouFilterFieldFlags>(
+        QueryKeyGenerator.SchmoozedYouFilterField(),
+        (prev: SchmoozedYouFilterFieldFlags) => {
+          return {
+            ...prev,
+            isHometownChange: false,
+            isDatingIntentionsChange: false,
+            isReligiousBeliefChange: false,
+          };
+        }
+      );
+      setSelectedChip('all');
+      toggleFilter('all');
+    }
+  }, [
+    fieldFillStatus?.isDatingIntentionsChange,
+    fieldFillStatus?.isHometownChange,
+    fieldFillStatus?.isReligiousBeliefChange,
+    hasMatches,
+    queryClient,
+    toggleFilter,
+  ]);
+
+  const allFilterCount = useMemo(() => {
+    return (
+      data?.filterConfig?.filters?.find((filter) => filter.key === 'all')
+        ?.count ?? 0
+    );
+  }, [data?.filterConfig?.filters]);
 
   const recentMatches = useMemo(() => {
     if (!syCacheData?.recentMatches) return [];
@@ -373,6 +488,146 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     previousScrollY.current = currentScrollY;
   };
 
+  const isEmptyFieldVisible = useMemo(() => {
+    const emptyFields = {
+      only_with_hometown: !user?.hometown,
+      only_with_religious_belief: !user?.religiousBelief,
+      only_with_dating_intentions: !user?.datingIntentions,
+    };
+    return emptyFields[selectedChip] ?? false;
+  }, [selectedChip, user]);
+
+  const selectTabAndGetData = useCallback(
+    (filterKey: string) => {
+      setSelectedChip(filterKey);
+      toggleFilter(filterKey);
+    },
+    [toggleFilter]
+  );
+
+  const updateFetchingState = useCallback(
+    (key: keyof SchmoozedYouFilterFieldFlags, tab: string) => {
+      queryClient.setQueryData<SchmoozedYouFilterFieldFlags>(
+        QueryKeyGenerator.SchmoozedYouFilterField(),
+        (prev: SchmoozedYouFilterFieldFlags) => {
+          return {
+            ...prev,
+            [key]: true,
+          };
+        }
+      );
+      selectTabAndGetData(tab);
+    },
+    [queryClient, selectTabAndGetData]
+  );
+
+  const onUpdateHometown = useCallback(() => {
+    updateFetchingState('isHometownFetching', 'only_with_hometown');
+  }, [updateFetchingState]);
+
+  const onUpdateReligiousBelief = useCallback(() => {
+    updateFetchingState(
+      'isReligiousBeliefFetching',
+      'only_with_religious_belief'
+    );
+  }, [updateFetchingState]);
+
+  const onUpdateDatingIntentions = useCallback(() => {
+    updateFetchingState(
+      'isDatingIntentionsFetching',
+      'only_with_dating_intentions'
+    );
+  }, [updateFetchingState]);
+
+  const onTapExploreNow = useCallback(() => {
+    isTapExploreNow.current = true;
+    selectTabAndGetData('all');
+    setTimeout(() => {
+      isTapExploreNow.current = false;
+    }, 1000);
+  }, [selectTabAndGetData]);
+
+  const renderEmptyField = useMemo(() => {
+    const emptyComponents: Record<
+      string,
+      { condition: boolean; component: JSX.Element }
+    > = {
+      only_with_hometown: {
+        condition: !user?.hometown,
+        component: (
+          <EmptyHometown
+            onTapAddNow={() => bottomSheetRef.current?.present()}
+          />
+        ),
+      },
+      only_with_religious_belief: {
+        condition: !user?.religiousBelief,
+        component: <EmptyReligiousBelief onSuccess={onUpdateReligiousBelief} />,
+      },
+      only_with_dating_intentions: {
+        condition: !user?.datingIntentions,
+        component: <EmptyDatingGoals onSuccess={onUpdateDatingIntentions} />,
+      },
+    };
+
+    return emptyComponents[selectedChip]?.condition ? (
+      emptyComponents[selectedChip].component
+    ) : (
+      <View />
+    );
+  }, [
+    user?.hometown,
+    user?.religiousBelief,
+    user?.datingIntentions,
+    onUpdateReligiousBelief,
+    onUpdateDatingIntentions,
+    selectedChip,
+  ]);
+
+  const emptyStateTitle = useMemo(() => {
+    if (selectedChip === 'only_with_hometown') {
+      return `There are no matches from ${
+        user?.hometown ?? 'your area'
+      } right now.`;
+    } else if (selectedChip === 'only_with_dating_intentions') {
+      return `There are no matches looking for a ${
+        user?.datingIntentions ?? 'specific intention'
+      } right now.`;
+    } else if (selectedChip === 'only_with_religious_belief') {
+      return `There are no matches with ${
+        user?.religiousBelief ?? 'your'
+      } preferences right now.`;
+    }
+    return 'No matches found.';
+  }, [
+    selectedChip,
+    user?.datingIntentions,
+    user?.hometown,
+    user?.religiousBelief,
+  ]);
+
+  const highlightWord = useMemo(() => {
+    if (selectedChip === 'only_with_hometown') {
+      return user?.hometown ?? '';
+    } else if (selectedChip === 'only_with_dating_intentions') {
+      return user?.datingIntentions ?? '';
+    } else if (selectedChip === 'only_with_religious_belief') {
+      return user?.religiousBelief ?? '';
+    }
+    return '';
+  }, [
+    selectedChip,
+    user?.datingIntentions,
+    user?.hometown,
+    user?.religiousBelief,
+  ]);
+
+  const emptyStateSubtitle = useMemo(() => {
+    return `But ${
+      allFilterCount > 500 ? `500+` : allFilterCount.toString()
+    } more matches are waiting, start explore now`;
+  }, [allFilterCount]);
+
   return (
     <>
       <View style={[styles.wrapper, wrapperStyle]}>
@@ -387,32 +642,46 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
               setOneTimeRef={setOneTimeRef}
               setSelectedChip={setSelectedChip}
             />
-            <Show fallback={<MatchLoadingFallback />} when={!isRefetching}>
-              <>
-                {/* <Show when={showRefreshNudge}>
+            <Show fallback={renderEmptyField} when={!isEmptyFieldVisible}>
+              <Show fallback={<MatchLoadingFallback />} when={!isRefetching}>
+                <Show
+                  when={syGrid.length > 0}
+                  fallback={
+                    <EmptyFilterData
+                      highlightWord={highlightWord}
+                      subtitle={emptyStateSubtitle}
+                      title={emptyStateTitle}
+                      onTapExploreNow={onTapExploreNow}
+                    />
+                  }
+                >
+                  <>
+                    {/* <Show when={showRefreshNudge}>
                   <RefreshNudge onClose={dismissRefreshNudge} />
                 </Show> */}
 
-                <SectionList
-                  // ListHeaderComponent={listHeaderComponentChipList}
-                  renderItem={renderSection}
-                  renderSectionHeader={renderSectionHeader}
-                  scrollEventThrottle={16}
-                  sections={syGrid}
-                  showsVerticalScrollIndicator={false}
-                  stickySectionHeadersEnabled={false}
-                  keyExtractor={(item) =>
-                    item.otherUserProfile.userId.toString()
-                  }
-                  style={{
-                    marginTop: 12,
-                  }}
-                  onScroll={handleScroll}
-                />
-                <View style={styles.firstMatchTipWrapper}>
-                  <FirstMatchTip />
-                </View>
-              </>
+                    <SectionList
+                      // ListHeaderComponent={listHeaderComponentChipList}
+                      renderItem={renderSection}
+                      renderSectionHeader={renderSectionHeader}
+                      scrollEventThrottle={16}
+                      sections={syGrid}
+                      showsVerticalScrollIndicator={false}
+                      stickySectionHeadersEnabled={false}
+                      keyExtractor={(item) =>
+                        item.otherUserProfile.userId.toString()
+                      }
+                      style={{
+                        marginTop: 12,
+                      }}
+                      onScroll={handleScroll}
+                    />
+                    <View style={styles.firstMatchTipWrapper}>
+                      <FirstMatchTip />
+                    </View>
+                  </>
+                </Show>
+              </Show>
             </Show>
           </>
         </Show>
@@ -422,6 +691,13 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       </View>
       <BottomSheet ref={moreMatchesSheetRef}>
         <MoreMatchesSheet />
+      </BottomSheet>
+      <BottomSheet ref={bottomSheetRef} name="hometown" snapPoints={['90%']}>
+        <HometownSheet
+          hometown={user?.hometown}
+          title="Add your hometown to use this filter"
+          onPress={onSaveHomeTown}
+        />
       </BottomSheet>
       <Modal transparent animationType="fade" visible={incognitoModalState}>
         <IncognitoOffModal

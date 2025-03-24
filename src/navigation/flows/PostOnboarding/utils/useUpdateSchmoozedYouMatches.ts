@@ -3,6 +3,7 @@ import {
   SchmoozedYouCacheData,
   SchmoozedYouMatchesV2QueryData,
   useAuth,
+  useSchmoozedYouMatchesV2,
 } from '@hooks';
 
 import type { MatchProfile } from '@api/v3/matches/types';
@@ -11,10 +12,12 @@ import Toast from 'react-native-toast-message';
 import { getSingleSchmoozedYouMatch } from '@api';
 import { useCallback } from 'react';
 import { useQueryClient } from '@providers';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 const useUpdateSchmoozedYouMatches = () => {
   const queryClient = useQueryClient();
   const authToken = useAuth((auth) => auth.token);
+  const { data, refetch, isFetching } = useSchmoozedYouMatchesV2();
 
   const fetchMatchData = useCallback(
     async (userId: number) => {
@@ -143,7 +146,16 @@ const useUpdateSchmoozedYouMatches = () => {
           topOffset: 60,
         });
       }
-      addMatchToRecents(matchData);
+      if (
+        allMatchesIds?.length === 0 &&
+        data?.totalSyMatchesCount === 0 &&
+        !isFetching
+      ) {
+        primitiveStorage.set(MetaInfoStorageKeys.SYRefetchCondition, 'refetch');
+        refetch();
+      } else {
+        addMatchToRecents(matchData);
+      }
       queryClient.setQueryData<SchmoozedYouMatchesV2QueryData>(
         QueryKeyGenerator.SchmoozedYouBucketedMatches(),
         (data) => {
@@ -155,7 +167,15 @@ const useUpdateSchmoozedYouMatches = () => {
         }
       );
     },
-    [addMatchToRecents, fetchMatchData, isAlreadyInCache, queryClient]
+    [
+      addMatchToRecents,
+      data,
+      fetchMatchData,
+      isAlreadyInCache,
+      isFetching,
+      queryClient,
+      refetch,
+    ]
   );
 
   return { updateMatchesData };

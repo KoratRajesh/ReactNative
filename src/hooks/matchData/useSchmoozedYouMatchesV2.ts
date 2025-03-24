@@ -15,6 +15,18 @@ import useFetchSYFilters from './useFetchSYFilters';
 import { useQueryClient } from '@providers';
 import { useRef } from 'react';
 
+export type SchmoozedYouFilterFieldFlags = {
+  isHometownUpdated: boolean; //Filled from SY if empty
+  isDatingIntentionsUpdated: boolean;
+  isReligiousBeliefUpdated: boolean;
+  isHometownFetching: boolean; //Data fetching after fill
+  isDatingIntentionsFetching: boolean;
+  isReligiousBeliefFetching: boolean;
+  isHometownChange: boolean; //Value edited by user
+  isDatingIntentionsChange: boolean;
+  isReligiousBeliefChange: boolean;
+};
+
 type APIResponse = Awaited<ReturnType<typeof getSchmoozedYouBucketedMatches>>;
 type QueryData = APIResponse['data'];
 interface Options<TData>
@@ -53,6 +65,20 @@ const useSchmoozedYouMatchesV2 = <T = QueryData>({
         total_matches: totalMatches,
       },
     });
+  };
+
+  const updateQuery = () => {
+    queryClient.setQueryData<SchmoozedYouFilterFieldFlags>(
+      QueryKeyGenerator.SchmoozedYouFilterField(),
+      (prev: SchmoozedYouFilterFieldFlags) => {
+        return {
+          ...prev,
+          isDatingIntentionsFetching: false,
+          isHometownFetching: false,
+          isReligiousBeliefFetching: false,
+        };
+      }
+    );
   };
 
   const query = useQuery({
@@ -99,6 +125,7 @@ const useSchmoozedYouMatchesV2 = <T = QueryData>({
         primitiveStorage.delete(MetaInfoStorageKeys.SYRefetchCondition);
       }
 
+      updateQuery();
       return data;
     },
 

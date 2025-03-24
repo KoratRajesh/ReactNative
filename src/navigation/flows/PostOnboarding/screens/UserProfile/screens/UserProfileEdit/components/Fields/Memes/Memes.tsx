@@ -54,7 +54,11 @@ const Memes = () => {
     }
     if (ugcUser.type === 'UGC_FEATURED_CREATOR') {
       if (ugcUser.handleName) {
-        navigateToMemeProfile();
+        if (initData && !initData?.ugcTncAccepted) {
+          navigation.navigate('UGC', { screen: 'TnC' });
+        } else {
+          navigateToMemeProfile();
+        }
       } else {
         handleSheetRef.current?.present();
       }

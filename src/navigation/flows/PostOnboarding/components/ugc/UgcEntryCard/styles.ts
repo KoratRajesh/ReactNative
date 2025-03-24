@@ -1,12 +1,23 @@
-import { dimensions, newColors } from '@foundation';
+import { colors, dimensions, newColors } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   badge: { height: dimensions[15], width: dimensions[15] },
-  engagementView: {
+  createYourHandle: {
+    color: colors.primary.yaleBlue,
+  },
+  createYourHandleWrap: {
     alignItems: 'center',
     flexDirection: 'row',
+    gap: dimensions[1],
+    justifyContent: 'center',
+    paddingVertical: dimensions[3],
+  },
+  engagementView: {
+    alignItems: 'flex-start',
+    flexDirection: 'row',
     gap: dimensions[3],
+    padding: dimensions[4],
   },
   infoMemeGap: {
     gap: dimensions[2],

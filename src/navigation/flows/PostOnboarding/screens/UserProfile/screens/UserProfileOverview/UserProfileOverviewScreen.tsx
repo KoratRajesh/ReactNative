@@ -153,7 +153,11 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     }
     if (user.type === 'UGC_FEATURED_CREATOR') {
       if (user.handleName) {
-        navigateToMemeProfile();
+        if (initData?.config && !initData?.config?.ugcTncAccepted) {
+          navigation.navigate('UGC', { screen: 'TnC' });
+        } else {
+          navigateToMemeProfile();
+        }
       } else {
         handleSheetRef.current?.present();
       }
@@ -167,7 +171,11 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   }, [initData?.config, navigateToMemeProfile, navigation, user]);
 
   const onSuccess = () => {
-    navigateToMemeProfile();
+    if (initData?.config && !initData?.config?.ugcTncAccepted) {
+      navigation.navigate('UGC', { screen: 'TnC' });
+    } else {
+      navigateToMemeProfile();
+    }
   };
 
   const onPaymentSuccess = (

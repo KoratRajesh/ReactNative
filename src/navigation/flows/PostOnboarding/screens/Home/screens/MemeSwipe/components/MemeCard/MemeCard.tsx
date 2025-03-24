@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, Pressable, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
 import * as Haptics from 'expo-haptics';
 
+import { AnalyticsManager, EventEnum } from '@managers';
+import { Animated, Pressable, View } from 'react-native';
 import {
   MuteIcon,
   NoAudioIcon,
@@ -11,28 +10,29 @@ import {
   UnMuteIcon,
 } from '@components';
 import { colors, dimensions } from '@foundation';
+import { interpolate, useAnimatedStyle } from 'react-native-reanimated';
 import {
   useBookmarkMemeMutation,
   useDeleteBookmarkMutation,
   useSwipeableContent,
   useVideoPlayQuery,
 } from '@hooks';
-import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
-import { useQueryClient } from '@providers';
-import { QueryKeyGenerator } from '@utils';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
-import CardFrame from '../CardFrame';
 import CardContent from '../CardContent';
 import CardContentOverlay from '../CardContentOverlay';
-import { styles } from './styles';
-import type { Props } from './types';
+import CardFrame from '../CardFrame';
+import FastImage from 'react-native-fast-image';
 import MemeActionBar from '../MemeActionBar';
-import { useCardOffset } from '../../providers';
-import { interpolate, useAnimatedStyle } from 'react-native-reanimated';
+import type { Props } from './types';
+import { QueryKeyGenerator } from '@utils';
 import ReAnimated from 'react-native-reanimated';
-import { Video } from 'expo-av';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
-import { AnalyticsManager, EventEnum } from '@managers';
+import { Video } from 'expo-av';
+import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
+import { styles } from './styles';
+import { useCardOffset } from '../../providers';
+import { useQueryClient } from '@providers';
 
 const ANIMATION_CUTOFF = 10;
 
@@ -270,22 +270,6 @@ const MemeCard = ({
               style={{ flex: 1 }}
             />
           )}
-          <Show when={!!data.handleName}>
-            <View style={styles.topGradient}>
-              <View style={styles.IGhandle}>
-                <FastImage
-                  source={{ uri: data.platformUrl ?? '' }}
-                  style={{ aspectRatio: 1, height: 16 }}
-                />
-                <StyledText
-                  style={{ color: colors.common.white }}
-                  variant="c1-m"
-                >
-                  {data.handleName}
-                </StyledText>
-              </View>
-            </View>
-          </Show>
 
           <Show when={autoPlayDisabled ? isVideo && !isSwiping : false}>
             <View
@@ -362,6 +346,30 @@ const MemeCard = ({
             onSharePress={onSharePress}
           />
         </ReAnimated.View>
+      </Show>
+      <Show when={!!data.handleName}>
+        <Pressable
+          style={styles.topGradient}
+          onPress={() => {
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.FeedScreen,
+              eventName: 'Pressed Handle',
+              properties: {
+                handle_name: data.handleName,
+              },
+            });
+          }}
+        >
+          <View style={styles.IGhandle}>
+            <FastImage
+              source={{ uri: data.platformUrl ?? '' }}
+              style={{ aspectRatio: 1, height: 16 }}
+            />
+            <StyledText style={{ color: colors.common.white }} variant="c1-m">
+              {data.handleName}
+            </StyledText>
+          </View>
+        </Pressable>
       </Show>
     </Pressable>
   );

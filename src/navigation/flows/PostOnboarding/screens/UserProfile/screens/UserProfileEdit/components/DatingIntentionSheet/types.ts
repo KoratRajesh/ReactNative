@@ -3,4 +3,5 @@ export type Props = {
   isForUpdate: boolean;
   isLoading: boolean;
   initialData?: string;
+  title?: string;
 };
