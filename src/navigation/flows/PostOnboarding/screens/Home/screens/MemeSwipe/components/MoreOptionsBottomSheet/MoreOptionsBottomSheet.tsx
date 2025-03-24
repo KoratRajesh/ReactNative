@@ -216,13 +216,12 @@ const MemeCreatorInfoView = ({
       <View style={styles.creatorInfoView}>
         <FastImage
           resizeMode="contain"
-          source={{ uri: profilePhoto ?? '' }}
-          // source={require('@images/UGCFlow/fc-frame.webp')}
+          source={require('@images/UGCFlow/fc-frame.webp')}
           style={styles.creatorImageFrame}
         />
         <FastImage
           resizeMode="cover"
-          source={require('@images/ai-bot-screen/roast-image.webp')}
+          source={{ uri: profilePhoto ?? '' }}
           style={styles.creatorImage}
         />
       </View>
