@@ -5,6 +5,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import FastImage from 'react-native-fast-image';
 import { colors } from '@foundation';
 import { Props } from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const gradientColors = ['#FFFFFF', '#F3F8FC', '#E6F0F9', '#F3F8FC', '#FFFFFF'];
 const INSTAGRAM_PLATFORM_ID = 1;
@@ -20,6 +21,11 @@ const MemeCreatorInfoBottomSheet = ({
   const title = 'Exclusively on Schmooze'; //Top #<n> creator on Schmooze ==> Change this copy and show number 1-3 based on leaderboard
   const isInstagramLinked = linkedPlatformId === INSTAGRAM_PLATFORM_ID;
   const onPressPageLink = async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.FeaturedCreatorBS,
+      eventName: isInstagramLinked ? 'Clicked IG' : 'Twitter link',
+      properties: { public_link: linkedPlatformRedirectUrl },
+    });
     const canOpenLink = await Linking.canOpenURL(linkedPlatformRedirectUrl);
     if (canOpenLink) {
       Linking.openURL(linkedPlatformRedirectUrl);

@@ -251,7 +251,19 @@ const MemeSwipeScreen = () => {
 
   const reportOptionsSheetRef = useRef<BottomSheetRef>(null);
 
+  const logFeaturedCreatorEvent = (screen: string) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.FeaturedCreatorBS,
+      eventName: 'Appeared',
+      properties: { screen },
+    });
+  };
   const onPressCreatorInfo = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MemeBottomSheet,
+      eventName: 'Know more about Featured Creator',
+    });
+    logFeaturedCreatorEvent('Meme Bottom Sheet');
     memeCreatorInfoSheetRef.current?.present();
   };
   const onTapHandleName = (item: MemeSwipeableItem) => {
@@ -260,14 +272,16 @@ const MemeSwipeScreen = () => {
     }
     setCurrentMeme(item);
     AnalyticsManager.logEvent({
-      eventType: EventEnum.FeedScreen,
-      eventName: 'Pressed Handle',
+      eventType: EventEnum.MemeSource,
+      eventName: 'Meme card',
       properties: {
+        source_type: item.platformName ?? '',
         handle_name: item.handleName,
       },
     });
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     if (item.creatorDetails) {
+      logFeaturedCreatorEvent('Meme source');
       memeCreatorInfoSheetRef.current?.present();
     } else {
       memeSourceInfoSheetRef.current?.present();
@@ -398,6 +412,7 @@ const MemeSwipeScreen = () => {
               eventName: 'Report meme reason?',
               properties: {
                 memeId: currentMeme?.id ?? -1,
+                reason_of_report: reason,
               },
             });
             if (!currentMeme) return;

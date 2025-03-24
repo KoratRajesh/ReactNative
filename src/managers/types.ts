@@ -239,6 +239,9 @@ export enum EventEnum {
   CommunityChat = 'Community Chat',
   SwiggyCoupon = 'Swiggy Coupon',
 
+  //Featured Creator
+  MemeSource = 'Meme source',
+  FeaturedCreatorBS = 'Featured Creator BS',
   //Promt Sheet
   PromptBottomSheet = 'Prompt Bottom Sheet',
 
