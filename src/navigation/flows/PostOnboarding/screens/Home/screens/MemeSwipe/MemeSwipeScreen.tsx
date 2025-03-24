@@ -362,8 +362,8 @@ const MemeSwipeScreen = () => {
           bio={currentMeme?.creatorDetails?.bio ?? ''}
           linkedPlatformId={currentMeme?.creatorDetails?.linkedPlatformId ?? 0}
           profilePhoto={currentMeme?.creatorDetails?.profilePhoto ?? ''}
-          rightSwipes={currentMeme?.creatorDetails?.rightSwipes ?? ''}
-          totalMemes={currentMeme?.creatorDetails?.totalMemes ?? ''}
+          rightSwipes={currentMeme?.creatorDetails?.rightSwipes ?? '0'}
+          totalMemes={currentMeme?.creatorDetails?.totalMemes ?? '0'}
           handleName={
             currentMeme?.creatorDetails?.handleName ??
             currentMeme?.handleName ??

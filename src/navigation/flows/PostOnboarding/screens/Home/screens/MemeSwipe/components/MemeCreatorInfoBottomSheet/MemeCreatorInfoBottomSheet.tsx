@@ -1,4 +1,4 @@
-import { LinkIcon, StyledText } from '@components';
+import { LinkIcon, Show, StyledText } from '@components';
 import { Linking, Pressable, View } from 'react-native';
 import { styles } from './styles';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -103,44 +103,51 @@ const MemeCreatorInfoBottomSheet = ({
               </View>
             </View>
           </View>
-          <StyledText style={styles.info} variant="b2-mi">
-            {bio}
-            {/* India’s favourite stop for dank memes & controversial memes */}
-          </StyledText>
-        </View>
-        <Pressable
-          style={[
-            styles.socialMediaView,
-            isInstagramLinked ? styles.instaView : styles.twitterView,
-          ]}
-          onPress={onPressPageLink}
-        >
-          <FastImage
-            resizeMode="contain"
-            style={styles.socialMediaIcon}
-            source={
-              isInstagramLinked
-                ? require('@assets/images/meme-swipe-screen/instagram.webp')
-                : require('@assets/images/meme-swipe-screen/twitter.webp')
-            }
-          />
-          <StyledText style={styles.mediaInfo} variant="b2-m">
-            For more memes from this creator, visit their{' '}
-            <StyledText
-              style={isInstagramLinked ? styles.instaText : styles.twitterText}
-              variant="b2-m"
-            >
-              {isInstagramLinked ? 'Instagram page' : 'Twitter page'}
-            </StyledText>{' '}
-            <StyledText>
-              <LinkIcon
-                color={isInstagramLinked ? '#A74E7A' : colors.primary.yaleBlue}
-                size={12}
-                strokeWidth={2}
-              />
+          <Show when={bio.length > 0}>
+            <StyledText style={styles.info} variant="b2-mi">
+              {bio}
             </StyledText>
-          </StyledText>
-        </Pressable>
+          </Show>
+        </View>
+        <Show when={linkedPlatformRedirectUrl.length > 0}>
+          <Pressable
+            style={[
+              styles.socialMediaView,
+              isInstagramLinked ? styles.instaView : styles.twitterView,
+            ]}
+            onPress={onPressPageLink}
+          >
+            <FastImage
+              resizeMode="contain"
+              style={styles.socialMediaIcon}
+              source={
+                isInstagramLinked
+                  ? require('@assets/images/meme-swipe-screen/instagram.webp')
+                  : require('@assets/images/meme-swipe-screen/twitter.webp')
+              }
+            />
+            <StyledText style={styles.mediaInfo} variant="b2-m">
+              For more memes from this creator, visit their{' '}
+              <StyledText
+                variant="b2-m"
+                style={
+                  isInstagramLinked ? styles.instaText : styles.twitterText
+                }
+              >
+                {isInstagramLinked ? 'Instagram page' : 'Twitter page'}
+              </StyledText>{' '}
+              <StyledText>
+                <LinkIcon
+                  size={12}
+                  strokeWidth={2}
+                  color={
+                    isInstagramLinked ? '#A74E7A' : colors.primary.yaleBlue
+                  }
+                />
+              </StyledText>
+            </StyledText>
+          </Pressable>
+        </Show>
       </View>
     </View>
   );
