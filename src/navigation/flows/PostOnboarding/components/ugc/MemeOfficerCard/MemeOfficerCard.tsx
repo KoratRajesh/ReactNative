@@ -69,7 +69,7 @@ const MemeOfficerCard = ({
       } else if (!config?.ugcTncAccepted) {
         navigation.navigate('UGC', {
           screen: 'FcTnC',
-          params: { showTnC: false },
+          params: { showGuidelines: true },
         });
       }
     }

@@ -1,12 +1,15 @@
 import { ScreenFrame } from '@components';
 import type { Props } from './types';
 import { FcUgcGuidelinesWrapper } from '../../components';
-import { useInitDataMutation } from '@hooks';
+import { useFetchInitData, useInitDataMutation } from '@hooks';
 
 const FcTnCScreen = ({ navigation, route }: Props) => {
+  const { data: config } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
   const { mutate: initData } = useInitDataMutation();
   const onProceed = async () => {
-    if (route.params?.showTnC) {
+    if (route.params?.showGuidelines && !config?.ugcTncAccepted) {
       initData({ ugcTncAccepted: true });
       navigation.replace('MemeProfile', {
         canGoBack: false,
@@ -27,8 +30,7 @@ const FcTnCScreen = ({ navigation, route }: Props) => {
   return (
     <ScreenFrame>
       <FcUgcGuidelinesWrapper
-        forTncAccept
-        screen={!route.params?.showTnC ? 'tnc' : 'guidelines'}
+        screen={route.params?.showGuidelines ? 'guidelines' : 'tnc'}
         onHeaderButtonPress={navigateToPreviousScreen}
         onProceed={onProceed}
       />

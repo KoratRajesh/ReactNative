@@ -57,7 +57,7 @@ const Memes = () => {
         if (initData && !initData?.ugcTncAccepted) {
           navigation.navigate('UGC', {
             screen: 'FcTnC',
-            params: { showTnC: false },
+            params: { showGuidelines: true },
           });
         } else {
           navigateToMemeProfile();

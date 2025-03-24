@@ -31,11 +31,10 @@ const MemeProfileOptionsModal = ({
   const navigateToUgcGuidelines = useCallback(() => {
     onClose();
     setTimeout(() => {
-      console.log('====> ');
       if (isFeaturedCreator) {
         navigation.navigate('UGC', {
           screen: 'FcTnC',
-          params: { showTnC: false },
+          params: { showGuidelines: true },
         });
       } else {
         navigation.navigate('UgcGuidelines');
@@ -55,7 +54,7 @@ const MemeProfileOptionsModal = ({
     setTimeout(() => {
       navigation.navigate('UGC', {
         screen: 'FcTnC',
-        params: { showTnC: true },
+        params: { showGuidelines: false },
       });
     }, 100);
   }, [navigation, onClose]);

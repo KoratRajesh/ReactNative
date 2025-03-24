@@ -155,7 +155,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         if (initData?.config && !initData?.config?.ugcTncAccepted) {
           navigation.navigate('UGC', {
             screen: 'FcTnC',
-            params: { showTnC: false },
+            params: { showGuidelines: true },
           });
         } else {
           navigateToMemeProfile();
@@ -176,7 +176,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     if (initData?.config && !initData?.config?.ugcTncAccepted) {
       navigation.navigate('UGC', {
         screen: 'FcTnC',
-        params: { showTnC: false },
+        params: { showGuidelines: true },
       });
     } else {
       navigateToMemeProfile();
