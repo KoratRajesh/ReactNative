@@ -12,8 +12,8 @@ const MemeSourceInfoBottomSheet = ({
   return (
     <View style={styles.wrapper}>
       <FastImage
+        resizeMode="cover"
         source={{ uri: platformIcon ?? '' }}
-        // source={require('@images/meme-swipe-screen/instagram.webp')}
         style={styles.socialMediaIcon}
       />
       <StyledText style={styles.sourceName} variant="h4">

@@ -9,7 +9,7 @@ import {
 } from '@components';
 import { colors, dimensions, GTMaruFont } from '@foundation';
 import { Dimensions, Pressable, ScrollView, View } from 'react-native';
-// import { useFetchInitData } from '@hooks';
+import { useFetchInitData } from '@hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { styles } from './styles';
 import { Props } from './types';
@@ -109,6 +109,8 @@ const FcUgcGuidelinesWrapper = ({
   // const { data } = useFetchInitData({
   //   select: (data) => data.ugcCreatorFaqData,
   // });
+  const { data } = useFetchInitData();
+  const ugcTncAccepted = data?.userAppConfig?.ugcTncAccepted ?? false;
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
 
@@ -155,7 +157,7 @@ const FcUgcGuidelinesWrapper = ({
             // bounces={false}
             showsVerticalScrollIndicator={false}
             style={{
-              marginBottom: screen === 'tnc' ? 0 : 50,
+              marginBottom: screen === 'tnc' ? 0 : 60,
             }}
           >
             <RenderHTML
@@ -181,7 +183,7 @@ const FcUgcGuidelinesWrapper = ({
               }}
             />
           </ScrollView>
-          <Show when={screen === 'guidelines'}>
+          <Show when={!ugcTncAccepted && screen === 'guidelines'}>
             <View style={styles.guidlineCheckbox}>
               <Pressable
                 style={[styles.checkBoxWrap, selectedStyles]}

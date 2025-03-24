@@ -367,7 +367,7 @@ const MemeCard = ({
                 />
                 <FastImage
                   resizeMode="cover"
-                  source={require('@images/ai-bot-screen/roast-image.webp')}
+                  source={{ uri: data.creatorDetails?.profilePhoto ?? '' }}
                   style={styles.creatorPhoto}
                 />
               </View>

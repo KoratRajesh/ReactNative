@@ -258,6 +258,7 @@ const MemeSwipeScreen = () => {
     if (item.isPromo) {
       return;
     }
+    setCurrentMeme(item);
     AnalyticsManager.logEvent({
       eventType: EventEnum.FeedScreen,
       eventName: 'Pressed Handle',
@@ -344,21 +345,25 @@ const MemeSwipeScreen = () => {
       </BottomSheet>
       <BottomSheet ref={memeCreatorInfoSheetRef}>
         <MemeCreatorInfoBottomSheet
-          bio="India’s favourite stop for dank memes & controversial memes "
-          handleName="dankkinda_memes"
-          linkedPlatformHandleName=""
-          linkedPlatformId={0}
-          linkedPlatformRedirectUrl="https://www.youtube.com/"
-          profilePhoto=""
-          rightSwipes="50"
-          totalMemes="100"
+          bio={currentMeme?.creatorDetails?.bio ?? ''}
+          handleName={currentMeme?.handleName ?? ''}
+          linkedPlatformId={currentMeme?.creatorDetails?.linkedPlatformId ?? 0}
+          profilePhoto={currentMeme?.creatorDetails?.profilePhoto ?? ''}
+          rightSwipes={currentMeme?.creatorDetails?.rightSwipes ?? ''}
+          totalMemes={currentMeme?.creatorDetails?.totalMemes ?? ''}
+          linkedPlatformHandleName={
+            currentMeme?.creatorDetails?.linkedPlatformHandleName ?? ''
+          }
+          linkedPlatformRedirectUrl={
+            currentMeme?.creatorDetails?.linkedPlatformRedirectUrl ?? ''
+          }
         />
       </BottomSheet>
       <BottomSheet ref={memeSourceInfoSheetRef}>
         <MemeSourceInfoBottomSheet
-          handleName="dankkinda_memes"
-          platformIcon=""
-          platformName="instagram"
+          handleName={currentMeme?.handleName ?? ''}
+          platformIcon={currentMeme?.platformUrl ?? ''}
+          platformName={currentMeme?.handleName ?? ''} //TODO: platform name
         />
       </BottomSheet>
       <BottomSheet
