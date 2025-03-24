@@ -119,7 +119,7 @@ const MemeCreatorInfoBottomSheet = ({
             }
           />
           <StyledText style={styles.mediaInfo} variant="b2-m">
-            YouFor more memes from this creator, visit their{' '}
+            For more memes from this creator, visit their{' '}
             <StyledText
               style={isInstagramLinked ? styles.instaText : styles.twitterText}
               variant="b2-m"
