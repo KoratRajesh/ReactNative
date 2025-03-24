@@ -3,12 +3,12 @@ import styles from './styles';
 import { Props } from './types';
 import ShareWithFriendsButton from '../ShareWithFriendsButton';
 import PersonalityInsightsMainCard from '../PersonalityInsightsMainCard';
-import { useEffect, useRef, useState } from 'react';
-import { QuestionIcon, Show, StyledText } from '@components';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Show } from '@components';
 import { dimensions } from '@foundation';
 import EmptyPiFilterListView from '../EmptyPiFilterListView';
-import FastImage from 'react-native-fast-image';
-import UserPhotoNAppLogoRow from '../UserPhotoNAppLogoRow';
+import PiListFooterCard from '../PiListFooterCard';
+import PiListHeaderCard from '../PiListHeaderCard';
 
 const { height } = Dimensions.get('window');
 
@@ -17,6 +17,7 @@ const PiFiltersList = ({
   onTapShareFeedback,
   showEmptyView,
   tabTitle,
+  onTapAddPi,
 }: Props) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const cards = Array.from({ length: 10 }, (_, i) => `Card ${i + 1}`);
@@ -30,13 +31,13 @@ const PiFiltersList = ({
   useEffect(() => {
     const timeout = setTimeout(() => {
       if (activeIndex === 0 && autoScrollRef.current) {
-        autoScrollRef.current = false;
         setActiveIndex(1);
         flatListRef.current?.scrollToOffset({
           offset: cardHeights[0] || 200,
           animated: true,
         });
       }
+      autoScrollRef.current = false;
     }, 2000);
     return () => {
       clearTimeout(timeout);
@@ -82,94 +83,84 @@ const PiFiltersList = ({
     }).start();
   }, [fadeAnim, showShareButton]);
 
-  const renderItem = ({ index }) => {
-    const cardHeight = cardHeights[index] || 200;
-    const inputRange = [
-      (index - 1) * cardHeight,
-      index * cardHeight,
-      (index + 1) * cardHeight,
-    ];
-    console.log('=====> renderItem');
-    const scale =
-      activeIndex === 0
-        ? 1
-        : scrollY.interpolate({
-            inputRange,
-            outputRange: [0.9, 1, 0.9],
-            extrapolate: 'clamp',
-          });
-    const opacity =
-      activeIndex === 0
-        ? 1
-        : scrollY.interpolate({
-            inputRange,
-            outputRange: [0.22, 1, 0.22],
-            extrapolate: 'clamp',
-          });
-    return (
-      <Animated.View
-        style={{
-          transform: [{ scale }],
-          opacity,
-        }}
-        onLayout={(event) => handleCardLayout(event, index)}
-      >
-        <Show
-          when={index !== 0}
-          fallback={
-            <>
-              <View style={styles.insideWrapper}>
-                <FastImage
-                  resizeMode="contain"
-                  source={require('@images/meme-personality-insights/pi_title.webp')}
-                  style={styles.titleImage}
-                />
-                <UserPhotoNAppLogoRow size={44} />
-              </View>
-              <View style={styles.allInsiteWrap}>
-                <View style={styles.allInsiteTitle}>
-                  <StyledText style={styles.headerTitleText} variant="h4">
-                    All insights
-                  </StyledText>
-                  <QuestionIcon size={dimensions[4]} />
-                </View>
-                <StyledText style={styles.headerInfoText} variant="b2">
-                  Here’s what Schmooze learned about you from your meme swipes
-                  ✨
-                </StyledText>
-              </View>
-            </>
-          }
+  const renderItem = useCallback(
+    ({ index }) => {
+      const cardHeight = cardHeights[index] || 200;
+      const inputRange = [
+        (index - 1) * cardHeight,
+        index * cardHeight,
+        (index + 1) * cardHeight,
+      ];
+      const scale =
+        activeIndex === 0
+          ? 1
+          : scrollY.interpolate({
+              inputRange,
+              outputRange: [0.9, 1, 0.9],
+              extrapolate: 'clamp',
+            });
+      const opacity =
+        activeIndex === 0
+          ? 1
+          : scrollY.interpolate({
+              inputRange,
+              outputRange: [0.22, 1, 0.22],
+              extrapolate: 'clamp',
+            });
+      return (
+        <Animated.View
+          style={{
+            transform: [{ scale }],
+            opacity,
+          }}
+          onLayout={(event) => handleCardLayout(event, index)}
         >
           <Show
-            when={index + 1 !== cards.length}
+            when={index === 0}
             fallback={
-              <EmptyPiFilterListView onTapShareFeedback={onTapShareFeedback} />
+              <Show
+                when={index + 1 !== cards.length}
+                fallback={
+                  <PiListFooterCard onTapShareFeedback={onTapShareFeedback} />
+                }
+              >
+                <View style={styles.cardsWrap}>
+                  <PersonalityInsightsMainCard
+                    isForAddProfile={tabTitle === 'Added to profile'}
+                  />
+                </View>
+              </Show>
             }
           >
-            <View style={styles.cardsWrap}>
-              <PersonalityInsightsMainCard
-                isForAddProfile={tabTitle === 'Added to profile'}
-              />
-            </View>
+            <PiListHeaderCard />
           </Show>
-        </Show>
-      </Animated.View>
-    );
-  };
+        </Animated.View>
+      );
+    },
+    [
+      cardHeights,
+      activeIndex,
+      scrollY,
+      cards.length,
+      onTapShareFeedback,
+      tabTitle,
+    ]
+  );
 
-  const offsets = cardHeights.reduce((acc, height, index) => {
-    const previousOffset = acc[index - 1] || 0;
-    acc.push(previousOffset + height);
-    return acc;
-  }, [] as number[]);
+  const offsets = useMemo(
+    () =>
+      cardHeights.reduce((acc, height, index) => {
+        const previousOffset = acc[index - 1] || 0;
+        acc.push(previousOffset + height);
+        return acc;
+      }, [] as number[]),
+    [cardHeights]
+  );
 
   return (
     <Show
+      fallback={<EmptyPiFilterListView onTapAddPi={onTapAddPi} />}
       when={!showEmptyView}
-      fallback={
-        <EmptyPiFilterListView onTapShareFeedback={onTapShareFeedback} />
-      }
     >
       <View style={styles.wrapper}>
         <Animated.FlatList
@@ -201,10 +192,10 @@ const PiFiltersList = ({
               },
               0
             );
-            flatListRef.current?.scrollToOffset({
-              offset: offsets[closestIndex],
-              animated: true,
-            });
+            // flatListRef.current?.scrollToOffset({
+            //   offset: offsets[closestIndex],
+            //   animated: true,
+            // });
             setActiveIndex(closestIndex);
           }}
           onScroll={Animated.event(

@@ -163,7 +163,7 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
                           strokeWidth={2}
                         />
                       }
-                      // onPress={navigateToPrevScreen}
+                      onPress={onTapAddNewInsite}
                     />
                   </View>
                   <StyledText style={styles.addPersonality} variant="b2-m">

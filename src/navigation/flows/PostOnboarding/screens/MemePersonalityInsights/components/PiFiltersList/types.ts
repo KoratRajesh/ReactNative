@@ -3,4 +3,5 @@ export interface Props {
   onTapShareFeedback: () => void;
   showEmptyView?: boolean;
   tabTitle: 'All' | 'Not reviewed' | 'Relatable' | 'Added to profile';
+  onTapAddPi: () => void;
 }

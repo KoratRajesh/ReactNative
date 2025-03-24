@@ -15,3 +15,5 @@ export { default as InsiteLimitSheet } from './InsiteLimitSheet';
 export { default as RemoveFromProfileButtons } from './RemoveFromProfileButtons';
 export { default as PiFiltersList } from './PiFiltersList';
 export { default as EmptyPiFilterListView } from './EmptyPiFilterListView';
+export { default as PiListHeaderCard } from './PiListHeaderCard';
+export { default as PiListFooterCard } from './PiListFooterCard';

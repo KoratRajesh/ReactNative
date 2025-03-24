@@ -1,61 +1,63 @@
 import { Pressable, View } from 'react-native';
 import styles from './styles';
-import { EditIcon, StyledText } from '@components';
-import { colors } from '@foundation';
+import { IconButton, PlusIcon, StyledText } from '@components';
+import { colors, dimensions } from '@foundation';
 import AnimatedLottieView from 'lottie-react-native';
 import { useRef } from 'react';
 import { Props } from './types';
-import { LinearGradient } from 'expo-linear-gradient';
+import FastImage from 'react-native-fast-image';
 
-const gradientInside = ['#051214', '#051317', '#050505'];
-const gradientBorder = ['#0A5458', '#042931'];
-
-const EmptyPiFilterListView = ({ onTapShareFeedback }: Props) => {
+const EmptyPiFilterListView = ({ onTapAddPi }: Props) => {
   const lottieRef = useRef<AnimatedLottieView>(null);
 
   return (
     <View style={styles.wrapper}>
-      <View style={styles.emptyDataWrapper}>
-        <LinearGradient
-          colors={gradientBorder}
-          locations={[0, 1]}
-          style={styles.emptyListAnimation}
-        >
-          <LinearGradient colors={gradientInside} style={styles.insideGradient}>
-            <View style={styles.piLottieWrap}>
-              <AnimatedLottieView
-                ref={lottieRef}
-                autoPlay
-                loop
-                cacheComposition={false}
-                source={require('@assets/lottie/personality-insights/pi_with_bg.json')}
-                speed={1.5}
-                style={styles.piLottie}
-              />
+      <View style={styles.insideWrap}>
+        <StyledText style={styles.title} variant="b-ultra">
+          Show a glimpse of your personality to your potential matches
+        </StyledText>
+        <View style={styles.cardWrap}>
+          <FastImage
+            resizeMode="contain"
+            source={require('@images/meme-personality-insights/empty_insights_gray.webp')}
+            style={styles.emptyInsight}
+          />
+          <Pressable style={styles.emptyInsightBg} onPress={onTapAddPi}>
+            <FastImage
+              resizeMode="cover"
+              source={require('@images/meme-personality-insights/empty_insights_BG.webp')}
+              style={styles.emptyInsightBgImg}
+            />
+            <AnimatedLottieView
+              ref={lottieRef}
+              autoPlay
+              loop
+              cacheComposition={false}
+              source={require('@assets/lottie/personality-insights/pi_without_bg.json')}
+              speed={1.5}
+              style={styles.piLottie}
+            />
+            <View style={styles.addPersonalityWrap}>
+              <View style={styles.plusIcon}>
+                <IconButton
+                  showShadow
+                  colorScheme="white"
+                  icon={
+                    <PlusIcon
+                      color={colors.primary.yaleBlue}
+                      size={dimensions[3]}
+                      strokeWidth={2}
+                    />
+                  }
+                  onPress={onTapAddPi}
+                />
+              </View>
+              <StyledText style={styles.addPersonality} variant="b2-m">
+                Add personality insights to my profile
+              </StyledText>
             </View>
-            <StyledText style={styles.title} variant="b1">
-              To get better personality insights, swipe memes consciously
-            </StyledText>
-          </LinearGradient>
-        </LinearGradient>
-      </View>
-
-      <View style={styles.shareFeedbackWrap}>
-        <StyledText style={styles.yourThoughtText} variant="h4">
-          Your thoughts matter
-        </StyledText>
-        <StyledText style={styles.yourThoughtSubtitleText} variant="b2">
-          Are the insights relatable? Let us know what you think
-        </StyledText>
-        <Pressable
-          style={styles.insideShareFeedback}
-          onPress={onTapShareFeedback}
-        >
-          <EditIcon color={colors.background.tidalGreen} size={12} />
-          <StyledText style={styles.shareYourFeedbackText} variant="b2-m">
-            Share your feedback
-          </StyledText>
-        </Pressable>
+          </Pressable>
+        </View>
       </View>
     </View>
   );

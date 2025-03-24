@@ -68,5 +68,5 @@ export enum MetaInfoStorageKeys {
   ValentineOfferDismissTs = 'meta.valentineOfferDismissTs',
   OnboardingStepsInfo = 'user.onboardingStepsInfo',
   OnboardingUserInfo = 'user.onboardingUserInfo',
-  PiShowTipLookOnProfile = 'user.piShowTipLookOnProfile',
+  ShouldHidePiProfileTip = 'user.shouldHidePiProfileTip',
 }

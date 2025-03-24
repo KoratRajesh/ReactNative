@@ -107,24 +107,31 @@ const PersonalityFTU = ({ navigation }: Props) => {
                 zIndex: 1,
               }}
             >
-              {/* <StyledText style={styles.infoText} variant="b1-m">
-                You can validate the insight by clicking or buttons
-              </StyledText> */}
               <StyledText style={styles.infoText}>
                 You can validate the insight by clicking{' '}
-                <StyledText style={{ verticalAlign: 'middle' }}>
+                <View
+                  style={{
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
                   <CrossIcon
                     color={colors.semantics.cinnamonRedRed_1}
                     size={dimensions[4]}
                   />
-                </StyledText>{' '}
+                </View>{' '}
                 or{' '}
-                <StyledText style={{ verticalAlign: 'middle' }}>
+                <View
+                  style={{
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
                   <TickIcon
                     color={colors.semantics.aquaGreenGreen_1}
                     size={dimensions[4]}
                   />
-                </StyledText>{' '}
+                </View>{' '}
                 buttons
               </StyledText>
             </Animated.View>

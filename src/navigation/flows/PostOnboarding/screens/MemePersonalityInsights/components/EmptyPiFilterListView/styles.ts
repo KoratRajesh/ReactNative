@@ -1,73 +1,60 @@
-import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
-import { convertBase100ToHex } from '@utils';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  emptyDataWrapper: {
-    alignItems: 'center',
-    flex: 1,
-    justifyContent: 'center',
-    margin: dimensions[5],
+  addPersonality: {
+    color: colors.common.white,
+    textAlign: 'center',
   },
-  emptyHeaderButtons: {
-    justifyContent: 'space-between',
-    paddingRight: dimensions[5],
-  },
-  emptyListAnimation: {
-    borderRadius: borderRadii.lg,
-    justifyContent: 'center',
-    padding: borderWidths.thin,
-  },
-  insideGradient: {
-    alignItems: 'center',
-    borderRadius: borderRadii.lg,
-    gap: dimensions[8],
-    justifyContent: 'center',
-    paddingHorizontal: dimensions[4],
-    paddingVertical: dimensions[10],
-  },
-  insideShareFeedback: {
-    alignItems: 'center',
-    backgroundColor: colors.common.black,
-    borderRadius: borderRadii.sm,
-    flexDirection: 'row',
+  addPersonalityWrap: {
+    bottom: dimensions[3],
+    color: colors.common.white,
     gap: dimensions[2],
-    padding: dimensions[3],
+    left: dimensions[3],
+    position: 'absolute',
+    right: dimensions[3],
+    textAlign: 'center',
+  },
+  cardWrap: {
+    alignItems: 'center',
+  },
+  emptyInsight: {
+    aspectRatio: 1.12,
+    height: dimensions[60],
+    left: dimensions[6],
+  },
+  emptyInsightBg: {
+    aspectRatio: 0.93,
+    height: '100%',
+    justifyContent: 'center',
+    position: 'absolute',
+  },
+  emptyInsightBgImg: {
+    borderRadius: borderRadii.sm,
+    height: '100%',
+    position: 'absolute',
+    width: '100%',
+  },
+  insideWrap: {
+    gap: dimensions[8],
   },
   piLottie: {
-    height: 200,
-    width: 160,
-  },
-  piLottieWrap: {
-    backgroundColor: colors.red,
-    borderRadius: borderRadii.lg,
-    overflow: 'hidden',
-  },
-  shareFeedbackWrap: {
-    backgroundColor: colors.background.white + convertBase100ToHex(8),
-    borderRadius: borderRadii.sm,
-    bottom: dimensions[7.5],
-    gap: dimensions[3],
-    left: dimensions[5],
-    padding: dimensions[3],
+    alignSelf: 'center',
+    height: 110,
     position: 'absolute',
-    right: dimensions[5],
+    top: 26,
+    width: 140,
   },
-  shareYourFeedbackText: {
-    color: colors.background.tidalGreen,
+  plusIcon: { alignSelf: 'center' },
+  title: {
+    color: colors.typography.onyx,
+    textAlign: 'center',
   },
-  title: { color: colors.common.white, textAlign: 'center' },
-  titleImage: {
-    aspectRatio: 260 / 40,
-    height: 40,
-    marginBottom: dimensions[3],
-  },
-  wrapper: { flex: 1 },
-  yourThoughtSubtitleText: {
-    color: colors.typography.tDisabled,
-  },
-  yourThoughtText: {
-    color: colors.common.white,
+  wrapper: {
+    alignContent: 'center',
+    flex: 1,
+    justifyContent: 'center',
+    padding: dimensions[5],
   },
 });
 

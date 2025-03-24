@@ -93,6 +93,10 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
     piAccuracyFeedbackSheetRef.current?.present();
   };
 
+  const onTapAddPi = () => {
+    piAccuracyFeedbackSheetRef.current?.present();
+  };
+
   const onSubmitFeedback = () => {
     piAccuracyFeedbackSheetRef.current?.dismiss();
     Toast.show({
@@ -129,7 +133,9 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
   const renderScene = ({ route }) => {
     return (
       <PiFiltersList
+        showEmptyView
         tabTitle={route}
+        onTapAddPi={onTapAddPi}
         onTapShareFeedback={onTapShareFeedback}
         onTapShareWithFriends={onTapShareWithFriends}
       />

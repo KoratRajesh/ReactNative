@@ -10,13 +10,17 @@ const AddToMyProfileButtons = ({
   onTapInfo,
   isAdded,
 }: Props) => {
-  const showInfoIcon =
-    primitiveStorage.getBoolean(MetaInfoStorageKeys.PiShowTipLookOnProfile) ??
-    true;
+  const showInfoIcon = !(
+    primitiveStorage.getBoolean(MetaInfoStorageKeys.ShouldHidePiProfileTip) ??
+    false
+  );
   return (
     <View style={styles.wrapper}>
       <Pressable
-        style={styles.buttonWrapper}
+        style={[
+          styles.buttonWrapper,
+          !showInfoIcon && { justifyContent: 'center' },
+        ]}
         onPress={isAdded ? null : onTapAddToProfile}
       >
         <Show

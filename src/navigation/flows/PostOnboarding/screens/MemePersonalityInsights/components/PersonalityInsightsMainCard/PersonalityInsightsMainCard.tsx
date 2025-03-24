@@ -52,8 +52,8 @@ const PersonalityInsightsMainCard = ({
   const [showAddToMyProfile, setShowAddToMyProfile] = useState(isForAddProfile);
   const [showAddToToolTip, setShowAddToToolTip] = useState(
     !(
-      primitiveStorage.getBoolean(MetaInfoStorageKeys.PiShowTipLookOnProfile) ??
-      true
+      primitiveStorage.getBoolean(MetaInfoStorageKeys.ShouldHidePiProfileTip) ??
+      false
     )
   );
   const [isAddedInProfile, setIsAddedInProfile] = useState(false);
@@ -74,7 +74,7 @@ const PersonalityInsightsMainCard = ({
   };
 
   const onTapInfo = () => {
-    primitiveStorage.set(MetaInfoStorageKeys.PiShowTipLookOnProfile, true);
+    primitiveStorage.set(MetaInfoStorageKeys.ShouldHidePiProfileTip, true);
     setShowAddToToolTip(false);
     setTimeout(() => {
       addToProfileGuideSheetRef.current?.present();
@@ -82,7 +82,7 @@ const PersonalityInsightsMainCard = ({
   };
 
   const onTapAddToProfile = () => {
-    primitiveStorage.set(MetaInfoStorageKeys.PiShowTipLookOnProfile, true);
+    primitiveStorage.set(MetaInfoStorageKeys.ShouldHidePiProfileTip, true);
     setShowAddToToolTip(false);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     setTimeout(() => {
