@@ -1,4 +1,4 @@
-import { borderRadii, colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions, newColors } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -32,9 +32,25 @@ const styles = StyleSheet.create({
     color: colors.typography.vampireBlack,
   },
   metricCard: {
+    alignItems: 'center',
+    backgroundColor: newColors.background.backgroundWhite,
+    borderColor: newColors.divider.dividerWhiteDiv,
+    borderRadius: dimensions[2],
+    borderWidth: 1.2,
+    flex: 1,
+    gap: dimensions[1],
+    justifyContent: 'center',
+    padding: dimensions[2],
+  },
+  metricCardFc: {
     gap: dimensions[1],
   },
   metricCardView: {
+    flexDirection: 'row',
+    flex: 1,
+    gap: dimensions[2],
+  },
+  metricCardViewFc: {
     flexDirection: 'row',
     gap: dimensions[5],
   },

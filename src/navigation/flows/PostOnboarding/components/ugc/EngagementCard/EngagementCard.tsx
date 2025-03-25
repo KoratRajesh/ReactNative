@@ -4,6 +4,7 @@ import { Show, StyledText } from '@components';
 import { styles } from './styles';
 import type { Props } from './types';
 import { useFetchUgcProfile } from '@hooks';
+import { colors } from '@foundation';
 const EngagementCard = ({ totalMemes, rightSwipes }: Props) => {
   const { data: ugcProfile } = useFetchUgcProfile({
     select: (data) => data.ugcUser,
@@ -46,27 +47,55 @@ const EngagementCard = ({ totalMemes, rightSwipes }: Props) => {
           </View>
         </Show>
       </Show>
-      <View style={styles.creatorInfoInside}>
-        <View style={styles.metricCardView}>
-          <View style={styles.metricCard}>
-            <StyledText style={styles.countInfo} variant="h4">
-              {totalMemes}
-            </StyledText>
-            <StyledText style={styles.countInfoText} variant="c1-m">
-              Total memes
-            </StyledText>
+      <Show
+        when={isFeaturedCreator}
+        fallback={
+          <View style={styles.metricCardView}>
+            <>
+              <View style={styles.metricCard}>
+                <StyledText variant="h4">{totalMemes}</StyledText>
+                <StyledText
+                  style={{ color: colors.typography.onyx }}
+                  variant="c1-m"
+                >
+                  Memes
+                </StyledText>
+              </View>
+              <View style={styles.metricCard}>
+                <StyledText variant="h4">{rightSwipes}</StyledText>
+                <StyledText
+                  style={{ color: colors.typography.onyx }}
+                  variant="c1-m"
+                >
+                  Right Swipes
+                </StyledText>
+              </View>
+            </>
           </View>
-          <View style={styles.sepratorView} />
-          <View style={styles.metricCard}>
-            <StyledText style={styles.countInfo} variant="h4">
-              {rightSwipes}
-            </StyledText>
-            <StyledText style={styles.countInfoText} variant="c1-m">
-              Laughs earned
-            </StyledText>
+        }
+      >
+        <View style={styles.creatorInfoInside}>
+          <View style={styles.metricCardViewFc}>
+            <View style={styles.metricCardFc}>
+              <StyledText style={styles.countInfo} variant="h4">
+                {totalMemes}
+              </StyledText>
+              <StyledText style={styles.countInfoText} variant="c1-m">
+                Total memes
+              </StyledText>
+            </View>
+            <View style={styles.sepratorView} />
+            <View style={styles.metricCardFc}>
+              <StyledText style={styles.countInfo} variant="h4">
+                {rightSwipes}
+              </StyledText>
+              <StyledText style={styles.countInfoText} variant="c1-m">
+                Laughs earned
+              </StyledText>
+            </View>
           </View>
         </View>
-      </View>
+      </Show>
     </View>
   );
 };
