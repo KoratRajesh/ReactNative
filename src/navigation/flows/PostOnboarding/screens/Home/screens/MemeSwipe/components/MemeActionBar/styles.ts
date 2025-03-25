@@ -4,8 +4,8 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   actionBar: {
-    bottom: dimensions[4],
-    paddingRight: dimensions[3],
+    bottom: dimensions[3],
+    paddingRight: dimensions[2],
     position: 'absolute',
     right: 0,
   },
