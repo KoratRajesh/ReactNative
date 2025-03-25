@@ -133,7 +133,7 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
   const renderScene = ({ route }) => {
     return (
       <PiFiltersList
-        showEmptyView
+        // showEmptyView
         tabTitle={route}
         onTapAddPi={onTapAddPi}
         onTapShareFeedback={onTapShareFeedback}
