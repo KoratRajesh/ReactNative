@@ -63,12 +63,7 @@ const FcUgcGuidelinesWrapper = ({
           </View>
         </Show>
         <View style={styles.innerWrapper}>
-          <ScrollView
-            contentContainerStyle={styles.contentContainerStyle}
-            style={{
-              marginBottom: !ugcTncAccepted && screen === 'guidelines' ? 60 : 0,
-            }}
-          >
+          <ScrollView contentContainerStyle={styles.contentContainerStyle}>
             <View style={styles.listHeaderComponent}>
               <FastImage
                 resizeMode="contain"
@@ -99,6 +94,8 @@ const FcUgcGuidelinesWrapper = ({
               }}
             />
           </ScrollView>
+        </View>
+        <View style={styles.buttonWrapper}>
           <Show when={!ugcTncAccepted && screen === 'guidelines'}>
             <View style={styles.guidlineCheckbox}>
               <Pressable
@@ -111,13 +108,11 @@ const FcUgcGuidelinesWrapper = ({
                   {<TickIcon color={colors.common.white} />}
                 </Show>
               </Pressable>
-              <StyledText variant="b1-m">
+              <StyledText variant="b2-m">
                 I have read the content guidelines
               </StyledText>
             </View>
           </Show>
-        </View>
-        <View style={styles.buttonWrapper}>
           <BaseButton
             isDisabled={!isEnable}
             label={title}

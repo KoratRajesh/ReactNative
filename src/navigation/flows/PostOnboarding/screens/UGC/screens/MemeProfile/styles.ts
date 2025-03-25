@@ -5,10 +5,16 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.common.white,
     borderRadius: dimensions[3],
-    gap: dimensions[4],
-    marginBottom: dimensions[1],
+    gap: dimensions[3],
+    marginBottom: dimensions[2],
     marginHorizontal: gridSystem.nestedGrid.horizontalPadding,
-    padding: dimensions[4],
+    paddingHorizontal: dimensions[3],
+    paddingVertical: dimensions[4],
+  },
+  creatorHandleWrap: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[1],
   },
   dodge: {
     aspectRatio: 1,
@@ -24,9 +30,16 @@ const styles = StyleSheet.create({
     aspectRatio: 1 / 1,
     height: dimensions[8],
   },
+  handleVerifiedIcon: {
+    aspectRatio: 1,
+    height: 16,
+  },
   header: {
     backgroundColor: colors.background.arcticBlue,
     zIndex: 10,
+  },
+  info: {
+    color: colors.typography.vampireBlack,
   },
   innerWrapper: {
     flex: 1,

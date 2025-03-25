@@ -397,6 +397,7 @@ const CollapsibleTabView = forwardRef(
           <TabBar
             {...props}
             indicatorStyle={styles.indicator}
+            pressColor={colors.divider.dividerBlueDiv}
             renderLabel={renderLabel}
             style={styles.tab}
             onTabPress={({ preventDefault }) => {

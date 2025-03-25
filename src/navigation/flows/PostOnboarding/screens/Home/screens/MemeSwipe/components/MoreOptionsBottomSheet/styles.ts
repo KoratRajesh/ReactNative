@@ -15,11 +15,11 @@ const styles = StyleSheet.create({
   creatorImage: {
     aspectRatio: 1,
     borderRadius: borderRadii.full,
-    height: 42,
+    height: 40,
     position: 'absolute',
   },
   creatorImageFrame: {
-    aspectRatio: 1.21,
+    aspectRatio: 1.19,
     height: dimensions[13],
   },
   creatorInfo: {

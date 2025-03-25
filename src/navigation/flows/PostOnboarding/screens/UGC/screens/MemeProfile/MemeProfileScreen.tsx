@@ -10,6 +10,7 @@ import {
   PlusIcon,
   ScreenFrame,
   Show,
+  StyledText,
   TagMemeModal,
 } from '@components';
 import {
@@ -33,7 +34,6 @@ import {
 
 import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 import { CreateHandleBottomSheet } from '../../../UserProfile/screens/UserProfileOverview/components';
-import { CreatorInfo } from '../../components';
 import { EngagementCard } from '@navigation/flows/PostOnboarding/components';
 import MemePrivacySheet from '../MemeTagging/components/MemePrivacySheet';
 import { ModerationModal } from '../UgcMemePreview/components';
@@ -44,6 +44,7 @@ import { styles } from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useToggleUgcSections } from '../../utils';
 import { SizeLimitBottomSheet } from '../MemeTagging/components';
+import FastImage from 'react-native-fast-image';
 
 export const UGC_TABS: ITab[] = ['My profile', 'Memeverse'];
 
@@ -386,24 +387,26 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
 
   const header = (
     <View style={styles.card}>
+      <View style={styles.creatorHandleWrap}>
+        <StyledText style={styles.info} variant="h4">
+          {data?.ugcUser?.handleName}
+        </StyledText>
+        <FastImage
+          resizeMode="contain"
+          source={require('@images/profile-verification-screen/blue-tick.webp')}
+          style={styles.handleVerifiedIcon}
+        />
+      </View>
       <EngagementCard
         rightSwipes={data?.ugcUser.engagementMetrics.rightSwipes ?? ''}
         totalMemes={totalMemeverseMemes}
         type={data?.ugcUser.type ?? 'UGC_NORMAL_CREATOR'}
       />
-      <CreatorInfo
-        showUsersReached
-        handleName={data?.ugcUser.handleName ?? ''}
-        type={data?.ugcUser.type ?? 'UGC_NORMAL_CREATOR'}
-        usersReached={data?.ugcUser.engagementMetrics.usersReached ?? ''}
-        onPressHandle={() => {
-          AnalyticsManager.logEvent({
-            eventType: EventEnum.UGCMyMemeScreen,
-            eventName: 'Edit Handle',
-          });
-          editHandleRef.current?.present();
-        }}
-      />
+      <Show when={!!data?.ugcUser.bio}>
+        <StyledText style={styles.info} variant="b2-mi">
+          {data?.ugcUser.bio}
+        </StyledText>
+      </Show>
     </View>
   );
 

@@ -15,8 +15,8 @@ const styles = StyleSheet.create({
     gap: dimensions[1],
   },
   creatorImageFrame: {
-    aspectRatio: 1.2,
-    height: dimensions[16],
+    aspectRatio: 1.19,
+    height: dimensions[15.5],
   },
   creatorImageWrapper: {
     alignItems: 'center',
@@ -35,7 +35,7 @@ const styles = StyleSheet.create({
   creatorPhoto: {
     aspectRatio: 1,
     borderRadius: borderRadii.full,
-    height: 50,
+    height: 48,
     position: 'absolute',
   },
   exclusiveTitle: { color: colors.primary.yaleBlue },

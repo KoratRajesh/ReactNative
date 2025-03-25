@@ -31,9 +31,6 @@ const UgcEntryCard = ({ isForEmpty, onPress }: Props) => {
     if (!profileMemes) return 0;
     return profileMemes.pages[0].totalCount;
   }, [profileMemes]);
-  const avtar = isFeaturedCreator
-    ? require('@images/UGCFlow/featured-avtar.webp')
-    : require('@images/UGCFlow/normal-avtar.webp');
   const showCreateYourHandle = isFeaturedCreator && !ugcProfile?.handleName;
   const emptyInfo = isFeaturedCreator
     ? ugcProfile?.handleName
@@ -46,16 +43,60 @@ const UgcEntryCard = ({ isForEmpty, onPress }: Props) => {
   return (
     <Pressable onPress={showCreateYourHandle ? null : onPress}>
       <View style={styles.engagementView}>
-        <FastImage resizeMode="contain" source={avtar} style={styles.badge} />
+        <Show
+          when={isFeaturedCreator}
+          fallback={
+            <FastImage
+              resizeMode="contain"
+              source={require('@images/UGCFlow/normal-avtar.webp')}
+              style={styles.badge}
+            />
+          }
+        >
+          <Show
+            when={!!ugcProfile?.profilePhoto}
+            fallback={
+              <FastImage
+                resizeMode="contain"
+                source={require('@images/UGCFlow/featured-avtar.webp')}
+                style={styles.creatorImageFrame}
+              />
+            }
+          >
+            <View style={styles.creatorImageWrapper}>
+              <FastImage
+                resizeMode="contain"
+                source={require('@images/UGCFlow/fc-frame.webp')}
+                style={styles.creatorImageFrame}
+              />
+              <FastImage
+                resizeMode="cover"
+                source={{ uri: ugcProfile?.profilePhoto ?? '' }}
+                style={styles.creatorPhoto}
+              />
+            </View>
+          </Show>
+        </Show>
         <View style={[styles.infoText, isForEmpty ? {} : styles.infoMemeGap]}>
-          <View style={styles.titleRow}>
-            <StyledText style={styles.infoTitle} variant="h4">
-              {isForEmpty
-                ? isFeaturedCreator
-                  ? 'Featured Creator'
-                  : 'Are you a meme lord?'
-                : 'My memes'}
-            </StyledText>
+          <View style={styles.titleRowWrap}>
+            <View style={styles.titleRow}>
+              <StyledText style={styles.infoTitle} variant="h4">
+                {isForEmpty
+                  ? isFeaturedCreator
+                    ? 'Featured Creator'
+                    : 'Are you a meme lord?'
+                  : isFeaturedCreator
+                  ? ugcProfile?.handleName
+                  : 'My memes'}
+              </StyledText>
+              <Show when={!isForEmpty && isFeaturedCreator}>
+                <FastImage
+                  resizeMode="contain"
+                  source={require('@images/profile-verification-screen/blue-tick.webp')}
+                  style={styles.handleVerifiedIcon}
+                />
+              </Show>
+            </View>
             <View style={styles.nextButton}>
               {isForEmpty ? (
                 showCreateYourHandle ? null : (
@@ -89,26 +130,53 @@ const UgcEntryCard = ({ isForEmpty, onPress }: Props) => {
               />
             }
           >
-            <View style={styles.metricCardView}>
-              <View style={styles.metricCard}>
-                <StyledText variant="h4">{totalMemeverseMemes}</StyledText>
-                <StyledText
-                  style={{ color: colors.typography.onyx }}
-                  variant="c1-m"
-                >
-                  Memes
-                </StyledText>
+            <Show
+              when={isFeaturedCreator}
+              fallback={
+                <View style={styles.metricCardView}>
+                  <View style={styles.metricCard}>
+                    <StyledText variant="h4">{totalMemeverseMemes}</StyledText>
+                    <StyledText
+                      style={{ color: colors.typography.onyx }}
+                      variant="c1-m"
+                    >
+                      Memes
+                    </StyledText>
+                  </View>
+                  <View style={styles.metricCard}>
+                    <StyledText variant="h4">{rightSwipes}</StyledText>
+                    <StyledText
+                      style={{ color: colors.typography.onyx }}
+                      variant="c1-m"
+                    >
+                      Right Swipes
+                    </StyledText>
+                  </View>
+                </View>
+              }
+            >
+              <View style={styles.creatorInfoInside}>
+                <View style={styles.metricCardViewFc}>
+                  <View style={styles.metricCardFc}>
+                    <StyledText style={styles.countInfo} variant="h4">
+                      {totalMemeverseMemes}
+                    </StyledText>
+                    <StyledText style={styles.countInfoText} variant="c1-m">
+                      Total memes
+                    </StyledText>
+                  </View>
+                  <View style={styles.sepratorView} />
+                  <View style={styles.metricCardFc}>
+                    <StyledText style={styles.countInfo} variant="h4">
+                      {rightSwipes}
+                    </StyledText>
+                    <StyledText style={styles.countInfoText} variant="c1-m">
+                      Laughs earned
+                    </StyledText>
+                  </View>
+                </View>
               </View>
-              <View style={styles.metricCard}>
-                <StyledText variant="h4">{rightSwipes}</StyledText>
-                <StyledText
-                  style={{ color: colors.typography.onyx }}
-                  variant="c1-m"
-                >
-                  Right Swipes
-                </StyledText>
-              </View>
-            </View>
+            </Show>
           </Show>
         </View>
       </View>

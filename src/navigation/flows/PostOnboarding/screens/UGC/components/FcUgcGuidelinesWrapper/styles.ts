@@ -7,8 +7,10 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   buttonWrapper: {
+    alignContent: 'center',
     backgroundColor: colors.common.white,
-    gap: dimensions[3],
+    gap: dimensions[5],
+    justifyContent: 'center',
     paddingBottom: dimensions[8],
     paddingHorizontal: dimensions[5],
     paddingTop: dimensions[3],
@@ -31,7 +33,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
     textAlign: 'left',
   },
-  guidlineCheckbox: { bottom: dimensions[10], flexDirection: 'row', gap: 8 },
+  guidlineCheckbox: { flexDirection: 'row', gap: 8 },
   header: {
     flexDirection: 'row',
     justifyContent: 'flex-start',
