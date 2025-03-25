@@ -5,6 +5,7 @@ import { Animated, Keyboard, View } from 'react-native';
 import { styles } from './styles';
 import {
   UgcProfileQueryData,
+  useFetchUgcProfile,
   useUgcProfileMutation,
   useValidateMemeHandle,
 } from '@hooks';
@@ -21,6 +22,9 @@ const CreateHandleBottomSheet = ({
   closeBottomSheet,
   onSuccess,
 }: Props) => {
+  const { data: ugcUser } = useFetchUgcProfile({
+    select: (data) => data.ugcUser,
+  });
   const { isLoading, mutateAsync } = useUgcProfileMutation({
     onSuccess: () => {
       if (closeBottomSheet) {
@@ -59,7 +63,12 @@ const CreateHandleBottomSheet = ({
   const createHandle = async () => {
     Keyboard.dismiss();
     if (data?.isValid) {
-      await mutateAsync({ payload: { handleName: name } });
+      const mapCopy: number[] = ugcUser?.defaultPublishSections
+        ? Array.from(new Set(ugcUser.defaultPublishSections))
+        : [];
+      await mutateAsync({
+        payload: { handleName: name, defaultPublishSections: mapCopy },
+      });
     }
   };
 

@@ -125,6 +125,7 @@ const TabScene = forwardRef(
         showsHorizontalScrollIndicator={false}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
+          flexGrow: 1,
           minHeight: windowHeight - tabBarHeight,
           paddingHorizontal: overAllMargin,
           paddingTop: headerHeight + tabBarHeight,
