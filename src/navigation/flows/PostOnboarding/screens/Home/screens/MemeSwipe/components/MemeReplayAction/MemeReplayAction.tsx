@@ -5,7 +5,7 @@ import { ReplayIcon } from '@components';
 import { colors, dimensions } from '@foundation';
 import { useVariableValue } from '@devcycle/react-native-client-sdk';
 
-const MemeActionBar = ({ onReplayPress }: Props) => {
+const MemeReplayAction = ({ onReplayPress }: Props) => {
   const showBlackBgShare = useVariableValue('show-black-bg-share', false);
   const blackBgStyles = showBlackBgShare
     ? { backgroundColor: colors.common.black }
@@ -23,4 +23,4 @@ const MemeActionBar = ({ onReplayPress }: Props) => {
   );
 };
 
-export default MemeActionBar;
+export default MemeReplayAction;
