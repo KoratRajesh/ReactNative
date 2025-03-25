@@ -350,6 +350,7 @@ const CollapsibleTabView = forwardRef(
           emptyFallback={
             <View
               style={{
+                flex: 1,
                 top: headerHeight,
               }}
             >

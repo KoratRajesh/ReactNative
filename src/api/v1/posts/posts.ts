@@ -67,6 +67,7 @@ const getSwipeableContent = async ({
       isBookmarked: false,
       platformUrl: item.platform_url,
       platformName: item.platform_name,
+      platformInfo: item.platform_info,
       handleName: item.handle_name,
       creatorDetails: item.creator_details
         ? {

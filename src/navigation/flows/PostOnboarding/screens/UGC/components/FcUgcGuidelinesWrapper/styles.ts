@@ -20,11 +20,14 @@ const styles = StyleSheet.create({
     height: dimensions[5],
     justifyContent: 'center',
   },
-  contentContainerStyle: { gap: dimensions[4] },
+  contentContainerStyle: {
+    gap: dimensions[3],
+    paddingBottom: 30,
+  },
   faqText: {
     fontFamily: GTMaruFont.Medium,
     fontSize: 14,
-    lineHeight: 19,
+    lineHeight: 18,
     marginBottom: 4,
     textAlign: 'left',
   },
@@ -35,7 +38,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
   },
   headerText: {
-    textAlign: 'center',
+    flex: 1,
+    textAlign: 'left',
   },
   image: {
     alignSelf: 'center',
@@ -46,13 +50,30 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     paddingHorizontal: dimensions[5],
-    paddingVertical: dimensions[2],
+  },
+  li: {
+    fontFamily: GTMaruFont.Medium,
+    fontSize: 14,
+    lineHeight: 18,
+    marginBottom: 10,
   },
   listHeaderComponent: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: dimensions[3],
-    marginBottom: dimensions[3],
+    gap: dimensions[2],
+  },
+  ol: {
+    fontFamily: GTMaruFont.Medium,
+    fontSize: 14,
+    lineHeight: 18,
+    marginBottom: 0,
+    paddingLeft: 16,
+  },
+  span: {
+    color: colors.typography.vampireBlack,
+    fontFamily: GTMaruFont.Medium,
+    fontSize: 14,
+    lineHeight: 18,
   },
   wrapper: {
     flex: 1,

@@ -1,5 +1,5 @@
 export interface Props {
-  platformName: string;
+  platformInfo: string;
   handleName: string;
   platformIcon: string;
 }

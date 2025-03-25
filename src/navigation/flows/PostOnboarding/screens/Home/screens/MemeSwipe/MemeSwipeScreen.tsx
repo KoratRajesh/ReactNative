@@ -378,7 +378,7 @@ const MemeSwipeScreen = () => {
         <MemeSourceInfoBottomSheet
           handleName={currentMeme?.handleName ?? ''}
           platformIcon={currentMeme?.platformUrl ?? ''}
-          platformName={currentMeme?.platformName ?? ''}
+          platformInfo={currentMeme?.platformInfo ?? ''}
         />
       </BottomSheet>
       <BottomSheet

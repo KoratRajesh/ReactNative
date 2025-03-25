@@ -1,5 +1,5 @@
 import { borderRadii, colors, dimensions } from '@foundation';
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 
 const INSTA_BG = '#FFF5FA';
 const INSTA_BORDER = '#FFE5F2';
@@ -68,7 +68,6 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   metricCard: {
-    flex: 1,
     gap: dimensions[1],
   },
   metricCardView: {
@@ -105,7 +104,7 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     gap: dimensions[8],
-    paddingBottom: dimensions[2],
+    paddingBottom: Platform.OS === 'ios' ? dimensions[5] : dimensions[2],
   },
 });
 

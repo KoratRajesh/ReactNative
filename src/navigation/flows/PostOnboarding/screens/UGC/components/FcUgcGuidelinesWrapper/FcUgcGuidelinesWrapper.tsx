@@ -63,25 +63,24 @@ const FcUgcGuidelinesWrapper = ({
           </View>
         </Show>
         <View style={styles.innerWrapper}>
-          <View style={styles.listHeaderComponent}>
-            <FastImage
-              resizeMode="contain"
-              source={require('@images/UGCFlow/TnCBadge.webp')}
-              style={styles.image}
-            />
-            <StyledText style={styles.headerText} variant="h3">
-              {screen === 'tnc'
-                ? 'Terms & Conditions'
-                : 'Schmooze’s Content Guidelines'}
-            </StyledText>
-          </View>
           <ScrollView
-            // bounces={false}
-            showsVerticalScrollIndicator={false}
+            contentContainerStyle={styles.contentContainerStyle}
             style={{
               marginBottom: !ugcTncAccepted && screen === 'guidelines' ? 60 : 0,
             }}
           >
+            <View style={styles.listHeaderComponent}>
+              <FastImage
+                resizeMode="contain"
+                source={require('@images/UGCFlow/TnCBadge.webp')}
+                style={styles.image}
+              />
+              <StyledText style={styles.headerText} variant="h3">
+                {screen === 'tnc'
+                  ? 'Terms & Conditions'
+                  : 'Schmooze’s Content Guidelines'}
+              </StyledText>
+            </View>
             <RenderHTML
               baseStyle={{ color: colors.typography.onyx }}
               contentWidth={Dimensions.get('screen').width}
@@ -94,15 +93,9 @@ const FcUgcGuidelinesWrapper = ({
               }}
               tagsStyles={{
                 p: styles.faqText,
-                ol: { paddingLeft: 16 },
-                li: {
-                  fontFamily: GTMaruFont.Medium,
-                  marginBottom: 10,
-                },
-                span: {
-                  color: colors.typography.vampireBlack,
-                  fontWeight: 'bold',
-                },
+                ol: styles.ol,
+                li: styles.li,
+                span: styles.span,
               }}
             />
           </ScrollView>

@@ -11,7 +11,7 @@ const styles = StyleSheet.create({
     borderRadius: dimensions[5],
     borderWidth: borderWidths.thin,
     flexDirection: 'row',
-    gap: dimensions[1],
+    gap: 3,
     justifyContent: 'flex-end',
     marginLeft: 'auto',
     overflow: 'hidden',
@@ -40,7 +40,7 @@ const styles = StyleSheet.create({
     padding: 4,
   },
   creatorImageFrame: {
-    aspectRatio: 1.2,
+    aspectRatio: 1.18,
     height: dimensions[4],
   },
   creatorPhoto: {
@@ -82,9 +82,9 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
   topGradient: {
-    left: 12,
+    left: 8,
     position: 'absolute',
-    top: 12,
+    top: 10,
   },
 });
 

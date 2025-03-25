@@ -6,7 +6,7 @@ import { Props } from './types';
 
 const MemeSourceInfoBottomSheet = ({
   handleName,
-  platformName,
+  platformInfo,
   platformIcon,
 }: Props) => {
   return (
@@ -20,7 +20,7 @@ const MemeSourceInfoBottomSheet = ({
         {handleName}
       </StyledText>
       <StyledText style={styles.sourceInfo} variant="b1-m">
-        {`This meme is sourced from ${platformName}`}
+        {platformInfo}
       </StyledText>
     </View>
   );

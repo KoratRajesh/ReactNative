@@ -97,7 +97,7 @@ const MemeCreatorInfoBottomSheet = ({
                     {rightSwipes}
                   </StyledText>
                   <StyledText style={styles.countInfoText} variant="b2-m">
-                    Users loved
+                    Laughs earned
                   </StyledText>
                 </View>
               </View>

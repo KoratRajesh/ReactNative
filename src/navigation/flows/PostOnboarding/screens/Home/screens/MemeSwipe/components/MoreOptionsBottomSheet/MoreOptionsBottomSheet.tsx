@@ -144,8 +144,10 @@ const MoreOptionsBottomSheet = ({
       <Show when={!!item?.creatorDetails}>
         <Pressable onPress={onPressCreatorInfo}>
           <MemeCreatorInfoView
-            handleName={item?.creatorDetails?.handleName ?? ''}
             profilePhoto={item?.creatorDetails?.profilePhoto ?? ''}
+            handleName={
+              item?.creatorDetails?.handleName ?? item?.handleName ?? ''
+            }
           />
         </Pressable>
       </Show>

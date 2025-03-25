@@ -238,7 +238,7 @@ const MemeCard = ({
     }
   }, []);
 
-  const name = data.handleName ?? '';
+  const name = data.creatorDetails?.handleName ?? data.handleName ?? '';
   const handleName = name.length > 20 ? name.slice(0, 20) + '...' : name;
   return (
     <Pressable

@@ -16,6 +16,7 @@ export type SwipeableItemBase = {
   bookmarkId?: number;
   platformUrl?: string;
   platformName?: string;
+  platformInfo?: string;
   handleName?: string;
   playbackDuration?: number;
   creatorDetails?: CreatorDetails;

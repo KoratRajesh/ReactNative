@@ -50,7 +50,11 @@ const UgcEntryCard = ({ isForEmpty, onPress }: Props) => {
         <View style={[styles.infoText, isForEmpty ? {} : styles.infoMemeGap]}>
           <View style={styles.titleRow}>
             <StyledText style={styles.infoTitle} variant="h4">
-              {isForEmpty ? 'Are you a meme lord?' : 'My memes'}
+              {isForEmpty
+                ? isFeaturedCreator
+                  ? 'Featured Creator'
+                  : 'Are you a meme lord?'
+                : 'My memes'}
             </StyledText>
             <View style={styles.nextButton}>
               {isForEmpty ? (
