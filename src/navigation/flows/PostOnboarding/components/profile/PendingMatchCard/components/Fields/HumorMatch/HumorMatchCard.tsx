@@ -84,14 +84,18 @@ const HumorMatchCard = ({
       eventType: EventEnum.POV,
       eventName: 'Scrolled',
       properties: {
-        index: index,
+        index: index + 1,
         mode: 'Full screen',
         card_type:
-          index === 0
-            ? 'Top categories'
-            : listToRender[index].cardType === 'schmooze_predicts'
+          listToRender[index + 1].cardType === 'schmooze_predicts'
             ? 'Schmooze Predicts'
             : 'Common meme',
+        matchrec_type:
+          matchType === 'pending'
+            ? 'U1 Pending'
+            : variant === 'green'
+            ? 'U1 SY'
+            : 'U2 SY',
       },
     });
   };
