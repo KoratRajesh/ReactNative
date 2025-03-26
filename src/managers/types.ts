@@ -75,6 +75,7 @@ export enum EventEnum {
 
   //Match Widget
   MatchWidget = 'Match Widget',
+  POV = 'POV',
 
   // MultipleAccountBlocker
   MultipleAccountBlocker = 'Multiple Account Blocker',

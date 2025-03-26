@@ -7,6 +7,7 @@ export interface Props {
   onClose: () => void;
   changeIndex: boolean;
   field?: 'photodump' | 'pov' | 'bingelist';
+  onIndexChange: (index: number) => void;
 }
 
 export type RenderItemProps = {

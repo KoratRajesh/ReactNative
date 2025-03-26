@@ -17,6 +17,7 @@ import {
 import type { Props } from './types';
 import { MediaListModal } from '../../../../ImageListModal';
 import { styles } from './styles';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const HumorMatchCard = ({
   variant,
@@ -77,19 +78,67 @@ const HumorMatchCard = ({
   };
 
   const [showTapLottie, setShowTapLottie] = useState(false);
+
+  const onIndexChange = (index: number) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.POV,
+      eventName: 'Scrolled',
+      properties: {
+        index: index,
+        mode: 'Full screen',
+        card_type:
+          index === 0
+            ? 'Top categories'
+            : listToRender[index].cardType === 'schmooze_predicts'
+            ? 'Schmooze Predicts'
+            : 'Common meme',
+      },
+    });
+  };
+
   const snapToItem = (index: number) => {
     if (onSnapToItem) onSnapToItem(index);
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.POV,
+      eventName: 'Scrolled',
+      properties: {
+        index: index,
+        mode: 'Regular',
+        card_type:
+          index === 0
+            ? 'Top categories'
+            : listToRender[index].cardType === 'schmooze_predicts'
+            ? 'Schmooze Predicts'
+            : 'Common meme',
+        matchrec_type:
+          matchType === 'pending'
+            ? 'U1 Pending'
+            : variant === 'green'
+            ? 'U1 SY'
+            : 'U2 SY',
+      },
+    });
   };
   const showModal = (index: number) => {
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.MatchRecCard,
-    //   eventName: 'Expand X-Factor',
-    //   properties: {
-    //     otherUserId: matchID,
-    //     index: index + 1,
-    //     screen: variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
-    //   },
-    // });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.POV,
+      eventName: 'Full screen',
+      properties: {
+        index: index,
+        card_type:
+          index === 0
+            ? 'Top categories'
+            : listToRender[index].cardType === 'schmooze_predicts'
+            ? 'Schmooze Predicts'
+            : 'Common meme',
+        matchrec_type:
+          matchType === 'pending'
+            ? 'U1 Pending'
+            : variant === 'green'
+            ? 'U1 SY'
+            : 'U2 SY',
+      },
+    });
     const filteredList = listToRender.filter(
       (p) => !excludeComplimentOnPovCardTypes?.includes(p.cardType)
     );
@@ -203,6 +252,7 @@ const HumorMatchCard = ({
             contentBlurhash: p.contentBlurhash,
           }))}
         onClose={closeModal}
+        onIndexChange={onIndexChange}
       />
     </>
   );
