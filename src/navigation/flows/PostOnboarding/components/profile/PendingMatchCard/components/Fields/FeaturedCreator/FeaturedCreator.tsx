@@ -37,6 +37,7 @@ const FeaturedCreatorField = ({ variant }: Props) => {
     // });
     memeCreatorInfoSheetRef.current?.present();
   };
+  //TODO: when use this component then check fallback of image and all
 
   return (
     <>

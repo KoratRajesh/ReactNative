@@ -103,7 +103,7 @@ const CreateHandleBottomSheet = ({
             icon={<StyledText style={styles.textIcon}>@</StyledText>}
             invalidFeedbackText={data?.reason ?? ''}
             isInvalid={!(data?.isValid ?? true)}
-            maxLength={30}
+            maxLength={20}
             placeholder="Your handle"
             variant="experimental"
             onBlur={blurHandler}

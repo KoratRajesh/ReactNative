@@ -11,6 +11,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[3],
     paddingVertical: dimensions[4],
   },
+  creatorHandleInside: {
+    alignItems: 'center',
+    flex: 1,
+    flexDirection: 'row',
+    gap: dimensions[1],
+  },
   creatorHandleWrap: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -40,6 +46,11 @@ const styles = StyleSheet.create({
   },
   info: {
     color: colors.typography.vampireBlack,
+  },
+  infoIcon: {
+    marginLeft: 'auto',
+    padding: 2,
+    transform: [{ scaleY: -1 }],
   },
   innerWrapper: {
     flex: 1,

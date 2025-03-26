@@ -7,6 +7,7 @@ import {
   BottomSheetRef,
   DeleteMemeModal,
   FloatingButton,
+  InfoIcon,
   PlusIcon,
   ScreenFrame,
   Show,
@@ -21,7 +22,7 @@ import {
   UgcGrid,
 } from './components';
 import type { ITab, ModalProperties, Props } from './types';
-import { Modal, View } from 'react-native';
+import { Modal, Pressable, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -45,12 +46,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useToggleUgcSections } from '../../utils';
 import { SizeLimitBottomSheet } from '../MemeTagging/components';
 import FastImage from 'react-native-fast-image';
-import { CreatorInfo } from '../../components';
+import { CreatorInfo, UgcDataInfoSheet } from '../../components';
 
 export const UGC_TABS: ITab[] = ['My profile', 'Memeverse'];
 
 const MemeProfileScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
+  const infoSheetRef = useRef<BottomSheetRef>(null);
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
   const ugcGridRef = useRef<{ refetch: () => void }>(null);
 
@@ -390,14 +392,22 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
     <View style={styles.card}>
       <Show when={data?.ugcUser.type === 'UGC_FEATURED_CREATOR'}>
         <View style={styles.creatorHandleWrap}>
-          <StyledText style={styles.info} variant="h4">
-            {data?.ugcUser?.handleName}
-          </StyledText>
-          <FastImage
-            resizeMode="contain"
-            source={require('@images/profile-verification-screen/blue-tick.webp')}
-            style={styles.handleVerifiedIcon}
-          />
+          <View style={styles.creatorHandleInside}>
+            <StyledText style={styles.info} variant="h4">
+              {data?.ugcUser?.handleName}
+            </StyledText>
+            <FastImage
+              resizeMode="contain"
+              source={require('@images/profile-verification-screen/blue-tick.webp')}
+              style={styles.handleVerifiedIcon}
+            />
+          </View>
+          <Pressable
+            style={styles.infoIcon}
+            onPress={() => infoSheetRef.current?.present()}
+          >
+            <InfoIcon color={colors.primary.yaleBlue} />
+          </Pressable>
         </View>
       </Show>
       <EngagementCard
@@ -534,6 +544,9 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
         onClose={closeTagMemeModal}
         onContinue={onContinueTagMemeModal}
       />
+      <BottomSheet ref={infoSheetRef}>
+        <UgcDataInfoSheet />
+      </BottomSheet>
     </BottomSheetProvider>
   );
 };

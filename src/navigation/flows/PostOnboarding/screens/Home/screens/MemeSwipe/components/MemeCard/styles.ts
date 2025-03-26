@@ -7,7 +7,7 @@ const styles = StyleSheet.create({
   IGhandle: {
     alignItems: 'center',
     backgroundColor: bg_color,
-    borderColor: colors.typography.tDisabled,
+    borderColor: colors.typography.onyx,
     borderRadius: dimensions[5],
     borderWidth: borderWidths.thin,
     flexDirection: 'row',
@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
   topGradient: {
-    left: 8,
+    left: 10,
     position: 'absolute',
     top: 10,
   },

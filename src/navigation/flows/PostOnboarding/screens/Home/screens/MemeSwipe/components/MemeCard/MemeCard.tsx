@@ -359,18 +359,29 @@ const MemeCard = ({
                 />
               }
             >
-              <View style={styles.creatorAvtar}>
-                <FastImage
-                  resizeMode="contain"
-                  source={require('@images/UGCFlow/fc-frame.webp')}
-                  style={styles.creatorImageFrame}
-                />
-                <FastImage
-                  resizeMode="cover"
-                  source={{ uri: data.creatorDetails?.profilePhoto ?? '' }}
-                  style={styles.creatorPhoto}
-                />
-              </View>
+              <Show
+                when={!!data.creatorDetails?.profilePhoto}
+                fallback={
+                  <FastImage
+                    resizeMode="contain"
+                    source={require('@images/UGCFlow/featured-avtar.webp')}
+                    style={styles.creatorImageFrame}
+                  />
+                }
+              >
+                <View style={styles.creatorAvtar}>
+                  <FastImage
+                    resizeMode="contain"
+                    source={require('@images/UGCFlow/fc-frame.webp')}
+                    style={styles.creatorImageFrame}
+                  />
+                  <FastImage
+                    resizeMode="cover"
+                    source={{ uri: data.creatorDetails?.profilePhoto ?? '' }}
+                    style={styles.creatorPhoto}
+                  />
+                </View>
+              </Show>
             </Show>
             <StyledText
               numberOfLines={1}

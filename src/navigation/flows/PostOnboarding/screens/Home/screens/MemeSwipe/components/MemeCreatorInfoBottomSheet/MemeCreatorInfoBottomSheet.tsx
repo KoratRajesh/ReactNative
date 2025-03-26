@@ -59,18 +59,29 @@ const MemeCreatorInfoBottomSheet = ({
       <View style={styles.bottomWrap}>
         <View style={styles.creatorInfoWrap}>
           <View style={styles.creatorInfo}>
-            <View style={styles.creatorImageWrapper}>
-              <FastImage
-                resizeMode="contain"
-                source={require('@images/UGCFlow/fc-frame.webp')}
-                style={styles.creatorImageFrame}
-              />
-              <FastImage
-                resizeMode="cover"
-                source={{ uri: profilePhoto ?? '' }}
-                style={styles.creatorPhoto}
-              />
-            </View>
+            <Show
+              when={profilePhoto.length > 0}
+              fallback={
+                <FastImage
+                  resizeMode="contain"
+                  source={require('@images/UGCFlow/featured-avtar.webp')}
+                  style={styles.creatorImageFrame}
+                />
+              }
+            >
+              <View style={styles.creatorImageWrapper}>
+                <FastImage
+                  resizeMode="contain"
+                  source={require('@images/UGCFlow/fc-frame.webp')}
+                  style={styles.creatorImageFrame}
+                />
+                <FastImage
+                  resizeMode="cover"
+                  source={{ uri: profilePhoto ?? '' }}
+                  style={styles.creatorPhoto}
+                />
+              </View>
+            </Show>
             <View style={styles.creatorInfoInside}>
               <View style={styles.creatorHandleWrap}>
                 <StyledText style={styles.info} variant="h4">

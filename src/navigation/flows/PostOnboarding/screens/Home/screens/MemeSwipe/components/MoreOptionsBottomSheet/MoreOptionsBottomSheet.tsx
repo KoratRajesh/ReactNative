@@ -215,18 +215,29 @@ const MemeCreatorInfoView = ({
 }: CreatorInfoProps) => {
   return (
     <View style={styles.creatorInfoWrap}>
-      <View style={styles.creatorInfoView}>
-        <FastImage
-          resizeMode="contain"
-          source={require('@images/UGCFlow/fc-frame.webp')}
-          style={styles.creatorImageFrame}
-        />
-        <FastImage
-          resizeMode="cover"
-          source={{ uri: profilePhoto ?? '' }}
-          style={styles.creatorImage}
-        />
-      </View>
+      <Show
+        when={profilePhoto.length > 0}
+        fallback={
+          <FastImage
+            resizeMode="contain"
+            source={require('@images/UGCFlow/featured-avtar.webp')}
+            style={styles.creatorImageFrame}
+          />
+        }
+      >
+        <View style={styles.creatorInfoView}>
+          <FastImage
+            resizeMode="contain"
+            source={require('@images/UGCFlow/fc-frame.webp')}
+            style={styles.creatorImageFrame}
+          />
+          <FastImage
+            resizeMode="cover"
+            source={{ uri: profilePhoto ?? '' }}
+            style={styles.creatorImage}
+          />
+        </View>
+      </Show>
       <View style={styles.creatorInfo}>
         <View style={styles.creatorInfoInside}>
           <View style={styles.creatorHandleInfo}>
