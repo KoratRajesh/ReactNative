@@ -30,14 +30,19 @@ const MediaListModal = ({
   type,
   changeIndex,
   title,
+  onIndexChange,
 }: Props) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const listRef = useRef<FlatList>(null);
 
-  const onScroll = useCallback((e) => {
-    const index = Math.ceil(e.nativeEvent.contentOffset.x / screenWidth);
-    setCurrentIndex(index);
-  }, []);
+  const onScroll = useCallback(
+    (e) => {
+      const index = Math.ceil(e.nativeEvent.contentOffset.x / screenWidth);
+      setCurrentIndex(index);
+      if (currentIndex !== index) onIndexChange(index);
+    },
+    [currentIndex, onIndexChange]
+  );
 
   const onScrollFail = useCallback((info) => {
     const wait = new Promise((resolve) => setTimeout(resolve, 500));

@@ -67,7 +67,10 @@ const MemeOfficerCard = ({
       if (!ugcProfile?.handleName) {
         navigateToCreateHandle();
       } else if (!config?.ugcTncAccepted) {
-        navigation.navigate('UGC', { screen: 'TnC' });
+        navigation.navigate('UGC', {
+          screen: 'FcTnC',
+          params: { showGuidelines: true },
+        });
       }
     }
   };

@@ -11,8 +11,10 @@ import { BottomSheet, BottomSheetRef } from '@components';
 import {
   ContentContainer,
   Header,
+  MemeCreatorInfoBottomSheet,
   MemeReasonBottomSheet,
   MemeShareSheet,
+  MemeSourceInfoBottomSheet,
   MoreOptionsBottomSheet,
   ReportPostBottomSheet,
 } from './components';
@@ -207,6 +209,8 @@ const MemeSwipeScreen = () => {
   const [currentMeme, setCurrentMeme] = useState<MemeSwipeableItem | null>();
 
   const memeOptionsSheetRef = useRef<BottomSheetRef>(null);
+  const memeCreatorInfoSheetRef = useRef<BottomSheetRef>(null);
+  const memeSourceInfoSheetRef = useRef<BottomSheetRef>(null);
 
   const memeReasonSheetRef = useRef<BottomSheetRef>(null);
 
@@ -246,6 +250,43 @@ const MemeSwipeScreen = () => {
   });
 
   const reportOptionsSheetRef = useRef<BottomSheetRef>(null);
+
+  const logFeaturedCreatorEvent = (screen: string) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.FeaturedCreatorBS,
+      eventName: 'Appeared',
+      properties: { screen },
+    });
+  };
+  const onPressCreatorInfo = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MemeBottomSheet,
+      eventName: 'Know more about Featured Creator',
+    });
+    logFeaturedCreatorEvent('Meme Bottom Sheet');
+    memeCreatorInfoSheetRef.current?.present();
+  };
+  const onTapHandleName = (item: MemeSwipeableItem) => {
+    if (item.isPromo) {
+      return;
+    }
+    setCurrentMeme(item);
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MemeSource,
+      eventName: 'Meme card',
+      properties: {
+        source_type: item.platformName ?? '',
+        handle_name: item.handleName,
+      },
+    });
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    if (item.creatorDetails) {
+      logFeaturedCreatorEvent('Meme source');
+      memeCreatorInfoSheetRef.current?.present();
+    } else {
+      memeSourceInfoSheetRef.current?.present();
+    }
+  };
 
   const onLongPressMeme = (item: MemeSwipeableItem) => {
     if (item.isPromo) {
@@ -294,6 +335,7 @@ const MemeSwipeScreen = () => {
               memeOptionsSheetRef.current?.dismiss()
             }
             onLongPress={onLongPressMeme}
+            onTapHandleName={onTapHandleName}
           />
         </View>
       </View>
@@ -301,6 +343,7 @@ const MemeSwipeScreen = () => {
         <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
           <MoreOptionsBottomSheet
             item={currentMeme}
+            onPressCreatorInfo={onPressCreatorInfo}
             onPressReport={onPressReport}
             onPresShare={() => {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -313,6 +356,30 @@ const MemeSwipeScreen = () => {
             }}
           />
         </MemeShareSheetProvider>
+      </BottomSheet>
+      <BottomSheet ref={memeCreatorInfoSheetRef}>
+        <MemeCreatorInfoBottomSheet
+          bio={currentMeme?.creatorDetails?.bio ?? ''}
+          linkedPlatformId={currentMeme?.creatorDetails?.linkedPlatformId ?? 0}
+          profilePhoto={currentMeme?.creatorDetails?.profilePhoto ?? ''}
+          rightSwipes={currentMeme?.creatorDetails?.rightSwipes ?? '0'}
+          totalMemes={currentMeme?.creatorDetails?.totalMemes ?? '0'}
+          handleName={
+            currentMeme?.creatorDetails?.handleName ??
+            currentMeme?.handleName ??
+            ''
+          }
+          linkedPlatformRedirectUrl={
+            currentMeme?.creatorDetails?.linkedPlatformRedirectUrl ?? ''
+          }
+        />
+      </BottomSheet>
+      <BottomSheet ref={memeSourceInfoSheetRef}>
+        <MemeSourceInfoBottomSheet
+          handleName={currentMeme?.handleName ?? ''}
+          platformIcon={currentMeme?.platformUrl ?? ''}
+          platformInfo={currentMeme?.platformInfo ?? ''}
+        />
       </BottomSheet>
       <BottomSheet
         ref={reportOptionsSheetRef}
@@ -345,6 +412,7 @@ const MemeSwipeScreen = () => {
               eventName: 'Report meme reason?',
               properties: {
                 memeId: currentMeme?.id ?? -1,
+                reason_of_report: reason,
               },
             });
             if (!currentMeme) return;

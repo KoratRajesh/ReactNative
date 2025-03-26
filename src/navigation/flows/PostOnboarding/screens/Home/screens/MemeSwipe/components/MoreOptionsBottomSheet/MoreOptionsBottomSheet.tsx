@@ -5,6 +5,7 @@ import {
   InfoIcon,
   ReportIcon,
   ShareIcon,
+  Show,
   StyledText,
 } from '@components';
 
@@ -21,13 +22,15 @@ import { Pressable, View } from 'react-native';
 import { useMemeShareSheet } from '../../providers';
 import styles from './styles';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { Props } from './types';
+import { CreatorInfoProps, Props } from './types';
+import FastImage from 'react-native-fast-image';
 
 const MoreOptionsBottomSheet = ({
   item,
   onPressReport,
   onPresShare,
   onPressMemeReason,
+  onPressCreatorInfo,
 }: Props) => {
   const { data: meme } = useSwipeableContent({
     select: (queryData) => {
@@ -137,19 +140,18 @@ const MoreOptionsBottomSheet = ({
   };
 
   return (
-    <View
-      style={{
-        padding: dimensions[4],
-        gap: dimensions[6],
-      }}
-    >
-      <View
-        style={{
-          flexDirection: 'row',
-          flex: 1,
-          gap: dimensions[4],
-        }}
-      >
+    <View style={styles.wrapper}>
+      <Show when={!!item?.creatorDetails}>
+        <Pressable onPress={onPressCreatorInfo}>
+          <MemeCreatorInfoView
+            profilePhoto={item?.creatorDetails?.profilePhoto ?? ''}
+            handleName={
+              item?.creatorDetails?.handleName ?? item?.handleName ?? ''
+            }
+          />
+        </Pressable>
+      </Show>
+      <View style={styles.bookmarkIconWrap}>
         <Pressable style={styles.moreOptionsButton} onPress={handleBookmark}>
           <BookmarkIcon
             color={colors.primary.yaleBlue}
@@ -189,31 +191,15 @@ const MoreOptionsBottomSheet = ({
       </View>
 
       {/* <Divider color={colors.divider.dividerWhiteDiv} /> */}
-      <Pressable
-        style={{
-          flexDirection: 'row',
-          gap: dimensions[2],
-          marginTop: dimensions[3],
-        }}
-        onPress={handleMemeReason}
-      >
+      <Pressable style={styles.reasonWrap} onPress={handleMemeReason}>
         <InfoIcon color={colors.typography.vampireBlack} size={20} />
-        <StyledText
-          style={{ color: colors.typography.vampireBlack }}
-          variant="b1-m"
-        >
+        <StyledText style={styles.whySeeingText} variant="b1-m">
           Why am I seeing this meme?
         </StyledText>
       </Pressable>
-      <Pressable
-        style={{ flexDirection: 'row', gap: dimensions[2] }}
-        onPress={handleReport}
-      >
+      <Pressable style={styles.reportWrap} onPress={handleReport}>
         <ReportIcon color={colors.semantics.cinnamonRed} size={20} />
-        <StyledText
-          style={{ color: colors.semantics.cinnamonRed }}
-          variant="b1-m"
-        >
+        <StyledText style={styles.reportText} variant="b1-m">
           Report
         </StyledText>
       </Pressable>
@@ -222,3 +208,57 @@ const MoreOptionsBottomSheet = ({
 };
 
 export default MoreOptionsBottomSheet;
+
+const MemeCreatorInfoView = ({
+  handleName,
+  profilePhoto,
+}: CreatorInfoProps) => {
+  return (
+    <View style={styles.creatorInfoWrap}>
+      <Show
+        when={profilePhoto.length > 0}
+        fallback={
+          <FastImage
+            resizeMode="contain"
+            source={require('@images/UGCFlow/featured-avtar.webp')}
+            style={styles.creatorImageFrame}
+          />
+        }
+      >
+        <View style={styles.creatorInfoView}>
+          <FastImage
+            resizeMode="contain"
+            source={require('@images/UGCFlow/fc-frame.webp')}
+            style={styles.creatorImageFrame}
+          />
+          <FastImage
+            resizeMode="cover"
+            source={{ uri: profilePhoto ?? '' }}
+            style={styles.creatorImage}
+          />
+        </View>
+      </Show>
+      <View style={styles.creatorInfo}>
+        <View style={styles.creatorInfoInside}>
+          <View style={styles.creatorHandleInfo}>
+            <StyledText style={styles.info} variant="h4">
+              {handleName}
+            </StyledText>
+            <FastImage
+              resizeMode="contain"
+              source={require('@images/profile-verification-screen/blue-tick.webp')}
+              style={styles.handleVerifiedIcon}
+            />
+          </View>
+          <FastImage
+            source={require('@assets/images/common/Forward.webp')}
+            style={styles.forwardIcon}
+          />
+        </View>
+        <StyledText style={styles.vibeWithMemeText} variant="b2-m">
+          Vibe with this meme? Click to know more about this creator
+        </StyledText>
+      </View>
+    </View>
+  );
+};

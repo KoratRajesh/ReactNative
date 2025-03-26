@@ -1,63 +1,48 @@
 import { View, Pressable } from 'react-native';
 import { Props } from './types';
 import styles from './styles';
-import { BookmarkIcon, ShareIcon, Show, ReplayIcon } from '@components';
-import { colors, dimensions } from '@foundation';
+import { Show } from '@components';
 import { useVariableValue } from '@devcycle/react-native-client-sdk';
+import FastImage from 'react-native-fast-image';
 
 const MemeActionBar = ({
-  bookmarkFillColor,
+  isBookmarked,
   onBookmarkPress,
   onSharePress,
-  onReplayPress,
+  onMenuPress,
   showButtons,
 }: Props) => {
   const showShareTextValue = useVariableValue('show-share-txt', false);
   const showBlackBgShare = useVariableValue('show-black-bg-share', false);
-
-  const blackBgStyles = showBlackBgShare
-    ? { backgroundColor: colors.common.black }
-    : null;
-
   const onShare = () => onSharePress(showShareTextValue, showBlackBgShare);
-
-  const shareBtn = (
-    <Pressable style={[styles.flatBtnWrapper, blackBgStyles]} onPress={onShare}>
-      <ShareIcon color={colors.common.white} size={dimensions[5]} />
-    </Pressable>
-  );
 
   return (
     <View style={styles.actionBar}>
-      <Show when={showButtons.replay}>
-        <Pressable
-          style={[styles.buttonWrapper, blackBgStyles]}
-          onPress={onReplayPress}
-        >
-          <ReplayIcon color={colors.common.white} size={dimensions[5]} />
-        </Pressable>
-      </Show>
       <View style={styles.actionButtons}>
-        <Show when={showButtons.shareAndBookmark}>
-          <Pressable
-            style={[styles.buttonWrapper, blackBgStyles]}
-            onPress={onBookmarkPress}
-          >
-            <BookmarkIcon
-              color={colors.common.white}
-              fillColor={bookmarkFillColor}
-              size={dimensions[5]}
+        <Pressable style={styles.buttonWrapper} onPress={onShare}>
+          <FastImage
+            source={require('@images/common/share.webp')}
+            style={styles.buttonIcon}
+          />
+        </Pressable>
+        <Show when={showButtons}>
+          <Pressable style={styles.buttonWrapper} onPress={onBookmarkPress}>
+            <FastImage
+              style={styles.buttonIcon}
+              source={
+                isBookmarked
+                  ? require('@images/common/bookmark-fill.webp')
+                  : require('@images/common/bookmark.webp')
+              }
             />
           </Pressable>
         </Show>
-        <Show fallback={shareBtn} when={showShareTextValue}>
-          <Pressable
-            style={[styles.buttonWrapper, blackBgStyles]}
-            onPress={onShare}
-          >
-            <ShareIcon color={colors.common.white} size={dimensions[5]} />
-          </Pressable>
-        </Show>
+        <Pressable style={styles.buttonWrapper} onPress={onMenuPress}>
+          <FastImage
+            source={require('@images/common/menu.webp')}
+            style={styles.buttonIcon}
+          />
+        </Pressable>
       </View>
     </View>
   );

@@ -253,6 +253,10 @@ const transformInitData = (rawData: Init_Raw) => {
     reportProfile: rawData.report_profile,
     isIncognitoEnabled: rawData.is_incognito_enabled,
     sharePlatforms: rawData.share_platforms,
+    ugcCreatorFaqData: {
+      guidelines: rawData.ugc_creator_faq_data?.guidelines,
+      termsAndConditions: rawData.ugc_creator_faq_data?.terms_and_conditions,
+    },
     ugcTermsAndConditions: ugc_terms_and_conditions.map((tnc) => {
       return {
         iconUrl: tnc.icon_url ?? '',

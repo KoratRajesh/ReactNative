@@ -12,6 +12,7 @@ export type Tag = {
 };
 export type UGCScreenStackParamList = {
   TnC: undefined;
+  FcTnC: { showGuidelines: boolean };
   MemeProfile: {
     canGoBack: boolean;
     initialTab?: number;

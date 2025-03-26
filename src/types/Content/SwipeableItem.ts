@@ -15,8 +15,22 @@ export type SwipeableItemBase = {
   isBookmarked?: boolean;
   bookmarkId?: number;
   platformUrl?: string;
+  platformName?: string;
+  platformInfo?: string;
   handleName?: string;
   playbackDuration?: number;
+  creatorDetails?: CreatorDetails;
+};
+
+export type CreatorDetails = {
+  rightSwipes?: string;
+  profilePhoto?: string;
+  totalMemes?: string;
+  handleName?: string;
+  bio?: string;
+  linkedPlatformId?: number;
+  linkedPlatformHandleName?: string;
+  linkedPlatformRedirectUrl?: string;
 };
 
 export type Tag = {

@@ -75,6 +75,7 @@ export enum EventEnum {
 
   //Match Widget
   MatchWidget = 'Match Widget',
+  POV = 'POV',
 
   // MultipleAccountBlocker
   MultipleAccountBlocker = 'Multiple Account Blocker',
@@ -239,6 +240,9 @@ export enum EventEnum {
   CommunityChat = 'Community Chat',
   SwiggyCoupon = 'Swiggy Coupon',
 
+  //Featured Creator
+  MemeSource = 'Meme source',
+  FeaturedCreatorBS = 'Featured Creator BS',
   //Promt Sheet
   PromptBottomSheet = 'Prompt Bottom Sheet',
 

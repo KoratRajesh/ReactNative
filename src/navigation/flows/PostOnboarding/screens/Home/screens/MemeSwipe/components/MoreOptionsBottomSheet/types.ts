@@ -5,4 +5,10 @@ export type Props = {
   onPressReport: () => void;
   onPresShare: () => void;
   onPressMemeReason: () => void;
+  onPressCreatorInfo: () => void;
+};
+
+export type CreatorInfoProps = {
+  profilePhoto: string;
+  handleName: string;
 };

@@ -125,6 +125,7 @@ const TabScene = forwardRef(
         showsHorizontalScrollIndicator={false}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
+          flexGrow: 1,
           minHeight: windowHeight - tabBarHeight,
           paddingHorizontal: overAllMargin,
           paddingTop: headerHeight + tabBarHeight,
@@ -350,6 +351,7 @@ const CollapsibleTabView = forwardRef(
           emptyFallback={
             <View
               style={{
+                flex: 1,
                 top: headerHeight,
               }}
             >
@@ -395,6 +397,7 @@ const CollapsibleTabView = forwardRef(
           <TabBar
             {...props}
             indicatorStyle={styles.indicator}
+            pressColor={colors.divider.dividerBlueDiv}
             renderLabel={renderLabel}
             style={styles.tab}
             onTabPress={({ preventDefault }) => {

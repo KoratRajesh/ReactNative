@@ -96,7 +96,6 @@ const useUploadMemesFromGallery = () => {
     const memesToMap = Array.isArray(memes) ? memes : [memes];
     const images = await Promise.all(
       memesToMap.map(async (img: ImageOrVideo) => {
-        // console.log('=====> ' + JSON.stringify(img));
         if (img.mime.startsWith('video/')) {
           if (
             img.size > MAX_VIDEO_MB * 1024 * 1024 ||

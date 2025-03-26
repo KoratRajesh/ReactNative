@@ -16,6 +16,11 @@ const transformUgcProfile = (profile: UGCProfileRaw): UGCProfile => {
     defaultPublishSections: profile.default_publish_sections ?? [],
     state: profile.state ?? '',
     type: profile.type ?? 'UGC_NORMAL_CREATOR',
+    bio: profile?.bio ?? '',
+    linkedPlatformHandleName: profile?.linked_platform_handle_name ?? '',
+    linkedPlatformId: profile?.linked_platform_id ?? 0,
+    profilePhoto: profile?.profile_photo ?? '',
+    totalMemes: profile?.total_memes ?? 0,
   };
 };
 

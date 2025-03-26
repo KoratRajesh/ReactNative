@@ -182,7 +182,6 @@ const CardContent = ({
             <ProfessionField profession={profession} variant={variant} />
           </PaddedWrapper>
         </Show>
-
         <Show when={otherUserProfile.userMedia.length > 1}>
           <PaddedWrapper>
             <PhotoDumpField
