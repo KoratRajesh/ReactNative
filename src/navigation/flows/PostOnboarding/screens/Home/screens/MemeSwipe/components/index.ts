@@ -13,3 +13,5 @@ export { default as MoreOptionsBottomSheet } from './MoreOptionsBottomSheet';
 export { default as PromoteReferralCard } from './PromoteReferralCard';
 export { default as ReportPostBottomSheet } from './ReportPostBottomSheet';
 export { default as SexualWellnessCard } from './SexualWellnessCard';
+export { default as MemeCreatorInfoBottomSheet } from './MemeCreatorInfoBottomSheet';
+export { default as MemeSourceInfoBottomSheet } from './MemeSourceInfoBottomSheet';

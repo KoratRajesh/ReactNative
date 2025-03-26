@@ -2,6 +2,10 @@ import { CamelCasedPropertiesDeep } from 'type-fest';
 import { MsUploadSources } from '../Profile';
 import { NormalPurchasableGroupTypes } from '../Product';
 interface Init_Raw {
+  ugc_creator_faq_data: {
+    guidelines: string;
+    terms_and_conditions: string;
+  };
   schmoozed_you_config: {
     total_sy_matches_per_page: number;
     compliments_slot_size: number;

@@ -16,6 +16,7 @@ export interface Props {
     | 'hasAudio'
     | 'autoplayVideo'
     | 'thumbnailUrl'
+    | 'creatorDetails'
   >;
   isFirst: boolean;
   swipeCutoffX: number;
@@ -28,4 +29,5 @@ export interface Props {
   isSwiping?: boolean;
   onLongPress?: () => void;
   setTotalPlayBackTime: (time: number) => void;
+  onTapHandleName: () => void;
 }

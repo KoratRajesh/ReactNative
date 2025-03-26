@@ -66,7 +66,23 @@ const getSwipeableContent = async ({
       score: item.score,
       isBookmarked: false,
       platformUrl: item.platform_url,
+      platformName: item.platform_name,
+      platformInfo: item.platform_info,
       handleName: item.handle_name,
+      creatorDetails: item.creator_details
+        ? {
+            bio: item.creator_details?.bio,
+            handleName: item.creator_details?.handle_name,
+            linkedPlatformHandleName:
+              item.creator_details?.linked_platform_handle_name,
+            linkedPlatformId: item.creator_details?.linked_platform_id,
+            linkedPlatformRedirectUrl:
+              item.creator_details?.linked_platform_redirect_url,
+            profilePhoto: item.creator_details?.profile_photo,
+            rightSwipes: item.creator_details?.right_swipes,
+            totalMemes: item.creator_details?.total_memes,
+          }
+        : undefined,
     } satisfies SwipeableItemBase;
 
     if ('is_promo' in item && item.is_promo) {

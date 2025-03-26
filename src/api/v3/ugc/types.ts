@@ -273,6 +273,11 @@ export type UGCProfileRaw = {
   };
   badge_url: string;
   default_publish_sections: number[];
+  total_memes?: number;
+  bio?: string;
+  profile_photo?: string;
+  linked_platform_id?: number;
+  linked_platform_handle_name?: string;
 };
 
 export type UpdateUgcProfilePayloadRaw = {

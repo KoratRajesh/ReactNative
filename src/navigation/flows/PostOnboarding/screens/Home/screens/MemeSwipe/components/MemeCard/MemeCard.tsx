@@ -3,6 +3,7 @@ import * as Haptics from 'expo-haptics';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Animated, Pressable, View } from 'react-native';
 import {
+  ForwardIcon,
   MuteIcon,
   NoAudioIcon,
   Show,
@@ -33,6 +34,7 @@ import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { styles } from './styles';
 import { useCardOffset } from '../../providers';
 import { useQueryClient } from '@providers';
+import MemeReplayAction from '../MemeReplayAction';
 
 const ANIMATION_CUTOFF = 10;
 
@@ -51,6 +53,7 @@ const MemeCard = ({
   onLongPress,
   setTotalPlayBackTime,
   isSwiping,
+  onTapHandleName,
 }: Props) => {
   const isVideo = data.type === 'video';
   const videoRef = useRef<Video>(null);
@@ -89,10 +92,9 @@ const MemeCard = ({
     select: (data) => data.isMuted,
   });
   const queryClient = useQueryClient();
-  const showButtons = {
-    shareAndBookmark: !hideButtons,
-    replay: data.type === 'video' && !hideButtons,
-  };
+  const showButtons = !hideButtons;
+  const showReplay = data.type === 'video' && !hideButtons;
+
   const [autoPlayDisabled, setAutoPlayDisabled] = useState(false);
   const [isDoubleTap, setIsDoubleTap] = useState(false);
   const singleTapTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -236,6 +238,8 @@ const MemeCard = ({
     }
   }, []);
 
+  const name = data.creatorDetails?.handleName ?? data.handleName ?? '';
+  const handleName = name.length > 20 ? name.slice(0, 20) + '...' : name;
   return (
     <Pressable
       onLayout={(event) => setCardHeight(event.nativeEvent.layout.height)}
@@ -267,7 +271,7 @@ const MemeCard = ({
             <FastImage
               resizeMode="contain"
               source={{ uri: data.thumbnailUrl }}
-              style={{ flex: 1 }}
+              style={styles.memeImage}
             />
           )}
 
@@ -283,10 +287,7 @@ const MemeCard = ({
             >
               <FastImage
                 source={require('@images/invite-flow/play-large.webp')}
-                style={{
-                  height: 60,
-                  width: 60,
-                }}
+                style={styles.playLargeIcon}
               />
             </View>
           </Show>
@@ -335,41 +336,69 @@ const MemeCard = ({
           style={[bottomOverlayDoubleTapStyles, buttonOverlayStyles]}
         >
           <MemeActionBar
+            isBookmarked={bookmarkId > 0}
             showButtons={showButtons}
-            bookmarkFillColor={
-              bookmarkId < 0
-                ? colors.common.transparent
-                : colors.primary.yaleBlue
-            }
             onBookmarkPress={onBookmarkPress}
-            onReplayPress={onReplayVideoPress}
+            onMenuPress={onLongPress}
             onSharePress={onSharePress}
           />
+          <Show when={showReplay}>
+            <MemeReplayAction onReplayPress={onReplayVideoPress} />
+          </Show>
         </ReAnimated.View>
       </Show>
       <Show when={!!data.handleName}>
-        <Pressable
-          style={styles.topGradient}
-          onPress={() => {
-            AnalyticsManager.logEvent({
-              eventType: EventEnum.FeedScreen,
-              eventName: 'Pressed Handle',
-              properties: {
-                handle_name: data.handleName,
-              },
-            });
-          }}
-        >
-          <View style={styles.IGhandle}>
-            <FastImage
-              source={{ uri: data.platformUrl ?? '' }}
-              style={{ aspectRatio: 1, height: 16 }}
-            />
-            <StyledText style={{ color: colors.common.white }} variant="c1-m">
-              {data.handleName}
+        <ReAnimated.View style={[styles.topGradient, buttonOverlayStyles]}>
+          <Pressable style={styles.IGhandle} onPress={onTapHandleName}>
+            <Show
+              when={!!data.creatorDetails}
+              fallback={
+                <FastImage
+                  source={{ uri: data.platformUrl ?? '' }}
+                  style={styles.handleImage}
+                />
+              }
+            >
+              <Show
+                when={!!data.creatorDetails?.profilePhoto}
+                fallback={
+                  <FastImage
+                    resizeMode="contain"
+                    source={require('@images/UGCFlow/featured-avtar.webp')}
+                    style={styles.creatorImageFrame}
+                  />
+                }
+              >
+                <View style={styles.creatorAvtar}>
+                  <FastImage
+                    resizeMode="contain"
+                    source={require('@images/UGCFlow/fc-frame.webp')}
+                    style={styles.creatorImageFrame}
+                  />
+                  <FastImage
+                    resizeMode="cover"
+                    source={{ uri: data.creatorDetails?.profilePhoto ?? '' }}
+                    style={styles.creatorPhoto}
+                  />
+                </View>
+              </Show>
+            </Show>
+            <StyledText
+              numberOfLines={1}
+              style={styles.handleName}
+              variant="b2-m"
+            >
+              {handleName}
             </StyledText>
-          </View>
-        </Pressable>
+            <Show when={!!data.creatorDetails}>
+              <FastImage
+                source={require('@images/profile-verification-screen/blue-tick.webp')}
+                style={styles.handleVerifiedIcon}
+              />
+            </Show>
+            <ForwardIcon color={colors.background.white} size={12} />
+          </Pressable>
+        </ReAnimated.View>
       </Show>
     </Pressable>
   );

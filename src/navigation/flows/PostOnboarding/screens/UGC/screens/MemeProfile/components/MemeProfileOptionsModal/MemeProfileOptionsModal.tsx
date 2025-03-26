@@ -17,6 +17,10 @@ const MemeProfileOptionsModal = ({
   presentPrivacySheet,
 }: Props) => {
   const navigation = useNavigation<MemeProfileNavigationProp>();
+  const { data: ugcUser } = useFetchUgcProfile({
+    select: (data) => data.ugcUser,
+  });
+  const isFeaturedCreator = ugcUser?.type === 'UGC_FEATURED_CREATOR';
   const navigateToFaq = useCallback(() => {
     onClose();
     setTimeout(() => {
@@ -27,13 +31,31 @@ const MemeProfileOptionsModal = ({
   const navigateToUgcGuidelines = useCallback(() => {
     onClose();
     setTimeout(() => {
-      navigation.navigate('UgcGuidelines');
+      if (isFeaturedCreator) {
+        navigation.navigate('UGC', {
+          screen: 'FcTnC',
+          params: { showGuidelines: true },
+        });
+      } else {
+        navigation.navigate('UgcGuidelines');
+      }
     }, 100);
-  }, [navigation, onClose]);
+  }, [isFeaturedCreator, navigation, onClose]);
+
   const navigateToUgcFTUE = useCallback(() => {
     onClose();
     setTimeout(() => {
       navigation.navigate('UgcFTUE');
+    }, 100);
+  }, [navigation, onClose]);
+
+  const navigateToFcTnC = useCallback(() => {
+    onClose();
+    setTimeout(() => {
+      navigation.navigate('UGC', {
+        screen: 'FcTnC',
+        params: { showGuidelines: false },
+      });
     }, 100);
   }, [navigation, onClose]);
 
@@ -63,21 +85,24 @@ const MemeProfileOptionsModal = ({
     presentPrivacySheet,
   ]);
 
-  const { data: ugcUser } = useFetchUgcProfile({
-    select: (data) => data.ugcUser,
-  });
-
-  const isFeaturedCreator = ugcUser?.type === 'UGC_FEATURED_CREATOR';
-
   const optionsToRender = useMemo(() => {
     if (isFeaturedCreator) {
       commonOptions.unshift({
         title: 'Edit Handle',
         onPress: presentEditHandleSheet,
       });
+      commonOptions.push({
+        title: 'Terms & Conditions',
+        onPress: navigateToFcTnC,
+      });
     }
     return commonOptions;
-  }, [commonOptions, isFeaturedCreator, presentEditHandleSheet]);
+  }, [
+    commonOptions,
+    isFeaturedCreator,
+    navigateToFcTnC,
+    presentEditHandleSheet,
+  ]);
   const onPressOption = (title: string, onPress: () => void) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.UGCMoreOptions,
