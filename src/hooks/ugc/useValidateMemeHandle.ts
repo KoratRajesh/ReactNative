@@ -28,10 +28,10 @@ const useValidateMemeHandle = ({ query, onError, ...options }: Options) => {
 
   const isHandleValid = (name: string) => {
     const regex = /^[a-z0-9_.]{3,30}$/;
-    if (name.length > 30 || name.length < 3) {
+    if (name.length > 20 || name.length < 3) {
       return {
         isValid: false,
-        reason: 'Handle should be between 3 and 30 characters',
+        reason: 'Handle should be between 3 and 20 characters',
       };
     }
     if (!regex.test(name)) {
