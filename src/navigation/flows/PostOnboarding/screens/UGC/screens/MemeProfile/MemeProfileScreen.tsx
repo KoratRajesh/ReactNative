@@ -545,7 +545,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
         onContinue={onContinueTagMemeModal}
       />
       <BottomSheet ref={infoSheetRef}>
-        <UgcDataInfoSheet />
+        <UgcDataInfoSheet forFeaturedCreator />
       </BottomSheet>
     </BottomSheetProvider>
   );
