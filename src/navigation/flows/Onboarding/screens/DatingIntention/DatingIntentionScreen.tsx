@@ -31,10 +31,10 @@ const DatingIntentionScreen = ({ navigation }: Props) => {
   });
   const submitHandler = async () => {
     AnalyticsManager.logEvent({
-      eventType: EventEnum.DatingGoals,
-      eventName: 'Continue Button',
+      eventType: EventEnum.OnboardingDatingIntention,
+      eventName: 'Continue button',
       properties: {
-        option: selectedIntention?.title,
+        dating_intention: selectedIntention?.title,
       },
     });
     storeStepStatusLocally('datingIntentions', {

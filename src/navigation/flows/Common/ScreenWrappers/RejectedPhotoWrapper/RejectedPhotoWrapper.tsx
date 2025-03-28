@@ -121,6 +121,10 @@ const RejectedPhotoUploadScreen = ({
   useCSChatRoomIdQuery();
 
   const onPressIncognito = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingPhotoRejected,
+      eventName: 'I don’t want everyone to see me button',
+    });
     navigateToIncognito();
   };
   const onClickChallenge = () => {
@@ -202,7 +206,11 @@ const RejectedPhotoUploadScreen = ({
   };
 
   const onClickUpload = () => {
-    logEvent('Upload your photo');
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingPhotoRejected,
+      eventName: 'Upload your photo button',
+    });
+    // logEvent('Upload your photo');
     photoAssistantModalRef.current?.present();
   };
   return (

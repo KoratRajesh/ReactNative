@@ -29,11 +29,18 @@ const ExtraQuestion = ({ isUnread, navigateToCSChat, flow }: Props) => {
   const l1SheetRef = useRef<BottomModalRef>(null);
   const onPressTalkToUs = () => {
     navigateToCSChat();
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.RejectedFaceBlocker,
-      eventName: 'Talk to us',
-      properties: { flow },
-    });
+    if (flow === 'onboarding') {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.OnboardingPhotoRejected,
+        eventName: 'Talk to us',
+      });
+    } else {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.RejectedFaceBlocker,
+        eventName: 'Talk to us',
+        properties: { flow },
+      });
+    }
   };
   return (
     <>
@@ -53,11 +60,19 @@ const ExtraQuestion = ({ isUnread, navigateToCSChat, flow }: Props) => {
                       index === 0
                         ? l1SheetRef.current?.present()
                         : l2SheetRef.current?.present();
-                      AnalyticsManager.logEvent({
-                        eventType: EventEnum.RejectedFaceBlocker,
-                        eventName: `question press`,
-                        properties: { question, flow },
-                      });
+                      if (flow === 'onboarding') {
+                        AnalyticsManager.logEvent({
+                          eventType: EventEnum.OnboardingPhotoRejected,
+                          eventName: 'Got questions',
+                          properties: { question },
+                        });
+                      } else {
+                        AnalyticsManager.logEvent({
+                          eventType: EventEnum.RejectedFaceBlocker,
+                          eventName: `question press`,
+                          properties: { question, flow },
+                        });
+                      }
                     }}
                   >
                     <View

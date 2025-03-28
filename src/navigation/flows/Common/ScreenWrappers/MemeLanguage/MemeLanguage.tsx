@@ -64,21 +64,6 @@ const MemeLanguage = ({ onMutateSuccess, flow }: Props) => {
         whether_selected_nsfw: isNsfw,
       },
     });
-    AnalyticsManager.logEvent({
-      eventName: 'Language Seeds',
-      eventType: EventEnum.OnboardingMemeVibe,
-      properties: {
-        tags: selectedLanguageSeeds?.map((seed) => seed.tagId),
-      },
-    });
-    AnalyticsManager.logEvent({
-      eventName: 'DARK/NSFW Seeds',
-      eventType: EventEnum.OnboardingMemeVibe,
-      properties: {
-        tags: selectedCategorySeeds?.map((seed) => seed.tagId),
-      },
-    });
-
     if (selectedCategorySeeds || selectedLanguageSeeds) {
       const languageSeedIds: number[] =
         selectedLanguageSeeds?.map((seed) => seed.tagId) || [];

@@ -36,7 +36,10 @@ const NotificationPermissionScreen = ({ navigation }: Props) => {
   const onPressSkip = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingNotification,
-      eventName: 'Skip',
+      eventName: 'Continued from Screen',
+      properties: {
+        whether_notifs_allowed: false,
+      },
     });
     if (data && (getAge(data) ?? 0) < 18) {
       navigation.navigate('PhotoUpload', {
@@ -56,7 +59,10 @@ const NotificationPermissionScreen = ({ navigation }: Props) => {
   const onPressAllow = async () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingNotification,
-      eventName: 'Allow Notifications',
+      eventName: 'Continued from Screen',
+      properties: {
+        whether_notifs_allowed: true,
+      },
     });
     const status = await NotificationManager.requestPermission();
 
