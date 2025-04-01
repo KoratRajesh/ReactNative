@@ -27,7 +27,12 @@ const styles = StyleSheet.create({
   hiringText: { color: colors.background.tidalGreen },
   infoInside: { alignItems: 'center', gap: 16 },
   infoWrap: { alignItems: 'center', gap: 36, width: '100%' },
-  knowMoreBtn: { width: '65%' },
+  knowMoreBtn: {
+    borderColor: colors.primary.blueShadesBlue_6,
+    borderRadius: borderRadii.md,
+    borderWidth: borderWidths.normal,
+    width: '65%',
+  },
   memeOfficerText: { color: colors.background.tidalGreen },
   progressBar: {
     backgroundColor: colors.primary.blueShadesBlue_4,
