@@ -113,6 +113,7 @@ const HomeScreen = ({ navigation }: Props) => {
   const successSheetRef = useRef<BottomSheetRef>(null);
   const mailPromptSheetRef = useRef<BottomSheetRef>(null);
   const verifiedRef = useRef<BottomModalRef>(null);
+  const checkMemeVibeSeedsRef = useRef<boolean>(true);
 
   const [reason, setReason] = useState('');
   const [successEmailText, setSuccessEmailText] = useState({
@@ -179,11 +180,13 @@ const HomeScreen = ({ navigation }: Props) => {
 
   useEffect(() => {
     if (
+      !checkMemeVibeSeedsRef.current &&
       userAppConfig &&
       userAppConfig?.memeVibeModalShown &&
       isSuccess &&
       selectedTopicsCount < MIN_MEME_VIBE_SELECTIONS
     ) {
+      checkMemeVibeSeedsRef.current = true;
       navigation.navigate('Preferences', {
         preference: PreferenceTypes.MEME_PREFERENCE,
         openPrefModal: true,
