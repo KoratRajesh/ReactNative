@@ -1,0 +1,67 @@
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
+import { StyleSheet } from 'react-native';
+
+const styles = StyleSheet.create({
+  bgImage: {
+    bottom: 0,
+    left: 0,
+    position: 'absolute',
+    right: 0,
+    top: 0,
+  },
+  buttonWrapper: {
+    alignItems: 'center',
+    backgroundColor: colors.typography.vampireBlack,
+    borderColor: colors.typography.onyx,
+    borderRadius: borderRadii.md,
+    borderWidth: borderWidths.normal,
+    padding: dimensions[4],
+    width: '65%',
+  },
+  contentWrapper: {
+    alignItems: 'center',
+    gap: dimensions[11],
+  },
+  flipLeaf: { transform: [{ scaleX: -1 }] },
+  headerWrap: { alignItems: 'center', flexDirection: 'row', gap: 4 },
+  hiringText: { color: colors.background.tidalGreen },
+  infoInside: { alignItems: 'center', gap: 16 },
+  infoWrap: { alignItems: 'center', gap: 36, width: '100%' },
+  knowMoreBtn: { width: '65%' },
+  memeOfficerText: { color: colors.background.tidalGreen },
+  progressBar: {
+    backgroundColor: colors.primary.blueShadesBlue_4,
+    height: '100%',
+  },
+  progressContainer: {
+    backgroundColor: colors.common.transparent,
+    bottom: 0,
+    height: dimensions[1.5],
+    left: 0,
+    position: 'absolute',
+    right: 0,
+    top: 0,
+  },
+  surprisedFace: {
+    alignSelf: 'center',
+    aspectRatio: 1.488,
+    height: 170,
+  },
+  thinkYour: {
+    color: colors.background.white,
+    textAlign: 'center',
+  },
+  wrapper: {
+    borderRadius: borderRadii.lg,
+    flex: 1,
+    justifyContent: 'center',
+    overflow: 'hidden',
+    paddingHorizontal: dimensions[5],
+  },
+  youCanBecome: {
+    color: colors.background.white,
+    textAlign: 'center',
+  },
+});
+
+export default styles;
