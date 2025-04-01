@@ -245,7 +245,6 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
           renderLazyPlaceholder={renderLazyPlaceholder}
           renderScene={renderScene}
           renderTabBar={renderTabBar}
-          swipeEnabled={false}
           onIndexChange={setIndex}
         />
       </View>

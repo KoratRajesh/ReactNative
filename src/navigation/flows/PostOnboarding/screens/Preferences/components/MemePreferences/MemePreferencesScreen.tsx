@@ -58,6 +58,16 @@ const MemeVibeScreen = ({
 
   const { mutate: seedMutate } = useMemeSeedsMutation({
     onSettled: () => setIsPreferenceChanged(false),
+    onSuccess: () => {
+      Toast.show({
+        visibilityTime: 3000,
+        type: 'infoTextToast',
+        props: {
+          text: `Preference changes are saved`,
+        },
+        position: 'top',
+      });
+    },
   });
   const [memePreferenceModal, setMemePreferenceModal] = useState(false);
 

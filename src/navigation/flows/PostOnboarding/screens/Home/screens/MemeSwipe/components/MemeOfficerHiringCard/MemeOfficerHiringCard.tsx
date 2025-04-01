@@ -47,7 +47,7 @@ const MemeOfficerHiringCard = ({ isFirstCard }: Props) => {
         <View style={styles.headerWrap}>
           <LeafIcon size={18} />
           <StyledText style={styles.hiringText} variant="h1">
-            Schmooze is Hiring!
+            Schmooze is hiring!
           </StyledText>
           <View style={styles.flipLeaf}>
             <LeafIcon size={18} />

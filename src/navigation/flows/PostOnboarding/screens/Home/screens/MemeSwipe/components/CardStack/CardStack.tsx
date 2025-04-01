@@ -52,8 +52,7 @@ const CardStack = ({
   for (let index = 0; index < maxRenderedCardsCount; index++) {
     const isFirstCard = index === 0;
     const itemData = list[index];
-    // const enableAfterDelay = itemData.bucket === 'meme_officer_hiring_card';
-    const enableAfterDelay = true; //TODO:
+    const enableAfterDelay = itemData.bucket === 'meme_officer_discovery_card';
     let isSwipeDisabled =
       memeExhaustBucketList.includes(itemData.bucket) || index != 0;
     let renderedCard: ReactNode;
@@ -116,7 +115,7 @@ const CardStack = ({
       case 'sexual_wellness_discovery_card':
         renderedCard = <SexualWellnessCard />;
         break;
-      case 'meme_officer_hiring_card':
+      case 'meme_officer_discovery_card':
         isSwipeDisabled = true;
         renderedCard = <MemeOfficerHiringCard isFirstCard={isFirstCard} />;
         break;

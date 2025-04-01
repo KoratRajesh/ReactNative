@@ -35,7 +35,7 @@ const styles = StyleSheet.create({
   },
   memeOfficerText: { color: colors.background.tidalGreen },
   progressBar: {
-    backgroundColor: colors.primary.blueShadesBlue_4,
+    backgroundColor: colors.background.tidalGreen,
     height: '100%',
   },
   progressContainer: {
