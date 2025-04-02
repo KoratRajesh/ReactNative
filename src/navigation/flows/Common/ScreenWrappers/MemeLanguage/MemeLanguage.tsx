@@ -91,14 +91,12 @@ const MemeLanguage = ({ onMutateSuccess, flow }: Props) => {
         uploadObj['isOnboarding'] = true;
         Object.assign(uploadObj, updatedFailedKeysWithValues);
       }
-      // if (storesIDs.length > 4 && languageSeedIds.length > 0) {
       mutate(uploadObj);
       seedMutate({
         language_seeds: languageSeedIds,
         filter_seeds: filterSeedIds,
         meme_vibe_seeds: storesIDs,
       });
-      // }
     }
   };
 
