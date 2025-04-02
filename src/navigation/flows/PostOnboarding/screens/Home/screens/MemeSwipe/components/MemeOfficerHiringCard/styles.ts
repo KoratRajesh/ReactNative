@@ -20,7 +20,7 @@ const styles = StyleSheet.create({
   },
   contentWrapper: {
     alignItems: 'center',
-    gap: dimensions[11],
+    gap: dimensions[9],
   },
   flipLeaf: { transform: [{ scaleX: -1 }] },
   headerWrap: { alignItems: 'center', flexDirection: 'row', gap: 4 },
@@ -50,7 +50,8 @@ const styles = StyleSheet.create({
   surprisedFace: {
     alignSelf: 'center',
     aspectRatio: 1.488,
-    height: 170,
+    flex: 1,
+    maxHeight: 170,
   },
   thinkYour: {
     color: colors.background.white,

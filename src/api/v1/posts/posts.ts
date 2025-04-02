@@ -1,6 +1,8 @@
 import { fetcher, getHeaders } from '../../utils';
 
 import type {
+  CsNotifMessage,
+  CsNotifMessageRaw,
   MemeSwipeableItem,
   PromoSwipeableItem,
   SwipeableItemBase,
@@ -24,6 +26,7 @@ import type {
   ShareUrlAPIPayload,
   ShareUrlAPIRawResponse,
 } from './types';
+import transformNotificationMessage from '@hooks/notificationCenter/useNotificationCenterQuery/utils/transformNotificationMessage';
 
 const PATH_PREFIX = '/v1/posts';
 
@@ -42,6 +45,15 @@ const getSwipeableContent = async ({
   authToken,
   hasVideo = true,
 }: SwipeableContentAPIPayload) => {
+  const transformBulkNotificationMessages = (
+    messages?: CsNotifMessageRaw[]
+  ): CsNotifMessage[] | undefined => {
+    if (!messages) return undefined;
+    const transformedData = messages.map((item) =>
+      transformNotificationMessage(item)
+    );
+    return transformedData.filter((item) => item !== undefined);
+  };
   const { data } = await fetcher<SwipeableContentAPIRawResponse>(
     `${PATH_PREFIX}/fetch?v=${hasVideo}`,
     {
@@ -81,6 +93,13 @@ const getSwipeableContent = async ({
             profilePhoto: item.creator_details?.profile_photo,
             rightSwipes: item.creator_details?.right_swipes,
             totalMemes: item.creator_details?.total_memes,
+          }
+        : undefined,
+      actionMeta: item.action_meta
+        ? {
+            csMessages: transformBulkNotificationMessages(
+              item.action_meta.cs_messages
+            ),
           }
         : undefined,
     } satisfies SwipeableItemBase;

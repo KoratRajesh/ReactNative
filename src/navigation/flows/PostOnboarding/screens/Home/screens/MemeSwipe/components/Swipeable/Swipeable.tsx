@@ -17,7 +17,6 @@ import type { Props } from './types';
 import { useEffect, useState } from 'react';
 
 const SCREEN_WIDTH = Dimensions.get('screen').width;
-
 const ENABLE_SWIPE_DELAY = 3000;
 const Swipeable = ({
   children,
@@ -32,14 +31,17 @@ const Swipeable = ({
   isFirstCard,
 }: Props) => {
   const wrapperStyle = useCardStyle({ position, totalCards });
-
   const [isCardEnabled, setIsCardEnabled] = useState(isEnabled);
   useEffect(() => {
-    if (!enableAfterDelay || !isFirstCard || isCardEnabled) return;
-    const timer = setTimeout(() => setIsCardEnabled(true), ENABLE_SWIPE_DELAY);
-    return () => clearTimeout(timer);
-  }, [enableAfterDelay, isFirstCard, isCardEnabled]);
-
+    if (isFirstCard && !isEnabled && enableAfterDelay) {
+      const timer = setTimeout(() => {
+        setIsCardEnabled(true);
+      }, ENABLE_SWIPE_DELAY);
+      return () => clearTimeout(timer);
+    } else {
+      setIsCardEnabled(isEnabled);
+    }
+  }, [enableAfterDelay, isEnabled, isFirstCard]);
   const {
     swipeGesture,
     translationX,
@@ -65,7 +67,10 @@ const Swipeable = ({
     doubleTapOffsetY,
   });
 
-  const gesture = Gesture.Exclusive(swipeGesture, doubleTapGesture);
+  const gesture = Gesture.Exclusive(
+    swipeGesture,
+    doubleTapGesture.enabled(isCardEnabled)
+  );
 
   return (
     <GestureDetector gesture={gesture}>

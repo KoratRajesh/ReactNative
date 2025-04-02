@@ -1,3 +1,4 @@
+import { CsNotifMessageRaw } from '@types';
 import type { CamelCasedPropertiesDeep } from 'type-fest';
 
 export type SaveDownloadMemeInteractionAPIPayload = {
@@ -90,6 +91,11 @@ export type SwipeableContentAPIItemBase = {
   platform_name?: string;
   platform_info?: string;
   creator_details?: CreatorDetails;
+  action_meta?: ActionMetaRaw;
+};
+
+export type ActionMetaRaw = {
+  cs_messages?: CsNotifMessageRaw[];
 };
 
 export type CreatorDetails = {

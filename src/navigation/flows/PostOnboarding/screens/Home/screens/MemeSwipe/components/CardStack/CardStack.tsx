@@ -43,6 +43,7 @@ const CardStack = ({
   onLongPress,
   onTapHandleName,
   openReferralSheet,
+  onPressMemeOfficerCard,
 }: Props) => {
   const renderedCards: JSX.Element[] = [];
   const maxRenderedCardsCount = Math.min(list.length, MAX_RENDERED_MEMES);
@@ -52,7 +53,7 @@ const CardStack = ({
   for (let index = 0; index < maxRenderedCardsCount; index++) {
     const isFirstCard = index === 0;
     const itemData = list[index];
-    const enableAfterDelay = itemData.bucket === 'meme_officer_discovery_card';
+    let enableAfterDelay = false;
     let isSwipeDisabled =
       memeExhaustBucketList.includes(itemData.bucket) || index != 0;
     let renderedCard: ReactNode;
@@ -79,6 +80,12 @@ const CardStack = ({
     const onHandleNamePress = () => {
       if (onTapHandleName && !itemData.isPromo) {
         onTapHandleName(itemData);
+      }
+    };
+
+    const onPressKnowMore = () => {
+      if (onPressMemeOfficerCard && !itemData.isPromo) {
+        onPressMemeOfficerCard(itemData);
       }
     };
 
@@ -117,7 +124,13 @@ const CardStack = ({
         break;
       case 'meme_officer_discovery_card':
         isSwipeDisabled = true;
-        renderedCard = <MemeOfficerHiringCard isFirstCard={isFirstCard} />;
+        enableAfterDelay = true;
+        renderedCard = (
+          <MemeOfficerHiringCard
+            isFirstCard={isFirstCard}
+            onPressKnowMore={onPressKnowMore}
+          />
+        );
         break;
       default:
         renderedCard = (

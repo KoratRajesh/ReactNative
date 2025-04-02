@@ -1,5 +1,4 @@
 export interface Props {
-  goToMatchPreferences: () => void;
   vibeSeed?: string;
   removedSeed?: () => void;
   vibeSeedsSectionRef: React.RefObject<SeedRef>;

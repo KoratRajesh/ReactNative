@@ -4,13 +4,18 @@ import { BaseButton, LeafIcon, StyledText } from '@components';
 import styles from './styles';
 import { useEffect, useRef } from 'react';
 import { Props } from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
-const MemeOfficerHiringCard = ({ isFirstCard }: Props) => {
+const MemeOfficerHiringCard = ({ isFirstCard, onPressKnowMore }: Props) => {
   const progressAnim = useRef(new Animated.Value(100)).current;
   const duration = 3000;
 
   useEffect(() => {
     if (isFirstCard) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MemeOfficerDiscoveryCard,
+        eventName: 'Appeared',
+      });
       Animated.timing(progressAnim, {
         toValue: 0,
         duration: duration,
@@ -19,10 +24,6 @@ const MemeOfficerHiringCard = ({ isFirstCard }: Props) => {
     }
     return () => progressAnim.stopAnimation();
   }, [isFirstCard, progressAnim]);
-
-  const onPressKnowMore = () => {
-    //Navigate
-  };
 
   return (
     <View style={styles.wrapper}>
@@ -46,27 +47,30 @@ const MemeOfficerHiringCard = ({ isFirstCard }: Props) => {
       <View style={styles.contentWrapper}>
         <View style={styles.headerWrap}>
           <LeafIcon size={18} />
-          <StyledText style={styles.hiringText} variant="h1">
+          <StyledText style={styles.hiringText} variant="h2">
             Schmooze is hiring!
           </StyledText>
           <View style={styles.flipLeaf}>
             <LeafIcon size={18} />
           </View>
         </View>
-        <FastImage
-          source={require('@images/meme-swipe-screen/surprised-face.webp')}
-          style={styles.surprisedFace}
-        />
+        <View>
+          <FastImage
+            resizeMode="contain"
+            source={require('@images/meme-swipe-screen/surprised-face.webp')}
+            style={styles.surprisedFace}
+          />
+        </View>
         <View style={styles.infoWrap}>
           <View style={styles.infoInside}>
             <View>
-              <StyledText style={styles.thinkYour} variant="b-ultra">
+              <StyledText style={styles.thinkYour} variant="b1-m">
                 Think your meme game is strong?
               </StyledText>
             </View>
-            <StyledText style={styles.youCanBecome} variant="b-ultra">
+            <StyledText style={styles.youCanBecome} variant="b1-m">
               You can become a{' '}
-              <StyledText style={styles.memeOfficerText} variant="b-ultra">
+              <StyledText style={styles.memeOfficerText} variant="b1-m">
                 Meme Officer
               </StyledText>{' '}
               at Schmooze! 🔥

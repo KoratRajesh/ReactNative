@@ -106,37 +106,17 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
     navigation.navigate('PersonalSettings');
   };
 
-  const goToMemePreferences = () => {
-    const newIndex = routes.findIndex(
-      (route) => route.key === PreferenceTypes.MEME_PREFERENCE
-    );
-    if (newIndex !== -1) {
-      setIndex(newIndex);
-    }
-  };
-
-  const goToMatchPreferences = () => {
-    const newIndex = routes.findIndex(
-      (route) => route.key === PreferenceTypes.MATCH_PREFERENCE
-    );
-    if (newIndex !== -1) {
-      setIndex(newIndex);
-    }
-  };
-
   const renderScene = ({ route }) => {
     switch (route.key) {
       case PreferenceTypes.MATCH_PREFERENCE:
         return (
           <SettingsScreen
-            goToMemePreferences={goToMemePreferences}
             scrollToPauseAccount={route.params?.scrollToPauseAccount}
           />
         );
       case PreferenceTypes.MEME_PREFERENCE:
         return (
           <MemePreferencesScreen
-            goToMatchPreferences={goToMatchPreferences}
             openPrefModal={route.params?.openPrefModal ?? false}
             removedSeed={route.params?.removedSeed}
             vibeSeed={route.params?.vibeSeed}

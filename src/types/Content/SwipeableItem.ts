@@ -1,3 +1,4 @@
+import { CsNotifMessage } from '@types';
 import type { ChatRoom } from '../Chat';
 
 export type SwipeableItemBase = {
@@ -20,6 +21,11 @@ export type SwipeableItemBase = {
   handleName?: string;
   playbackDuration?: number;
   creatorDetails?: CreatorDetails;
+  actionMeta?: ActionMeta;
+};
+
+export type ActionMeta = {
+  csMessages?: CsNotifMessage[];
 };
 
 export type CreatorDetails = {
