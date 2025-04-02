@@ -18,22 +18,28 @@ const styles = StyleSheet.create({
     padding: dimensions[4],
     width: '65%',
   },
-  contentWrapper: {
-    alignItems: 'center',
-    gap: dimensions[9],
-  },
   flipLeaf: { transform: [{ scaleX: -1 }] },
   headerWrap: { alignItems: 'center', flexDirection: 'row', gap: 4 },
   hiringText: { color: colors.background.tidalGreen },
-  infoInside: { alignItems: 'center', gap: 16 },
-  infoWrap: { alignItems: 'center', gap: 36, width: '100%' },
-  knowMoreBtn: {
+  infoInside: { alignItems: 'center', gap: dimensions[4] },
+  infoWrap: { alignItems: 'center', gap: dimensions[9], width: '100%' },
+  knowMoreNormal: {
     borderColor: colors.primary.blueShadesBlue_6,
     borderRadius: borderRadii.md,
     borderWidth: borderWidths.normal,
     width: '65%',
   },
+  knowMoreSmall: {
+    borderColor: colors.primary.blueShadesBlue_6,
+    borderRadius: borderRadii.md,
+    borderWidth: borderWidths.normal,
+    width: '50%',
+  },
   memeOfficerText: { color: colors.background.tidalGreen },
+  normalContentWrapper: {
+    alignItems: 'center',
+    gap: dimensions[11],
+  },
   progressBar: {
     backgroundColor: colors.background.tidalGreen,
     height: '100%',
@@ -46,6 +52,10 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 0,
     top: 0,
+  },
+  smallContentWrapper: {
+    alignItems: 'center',
+    gap: dimensions[7],
   },
   surprisedFace: {
     alignSelf: 'center',

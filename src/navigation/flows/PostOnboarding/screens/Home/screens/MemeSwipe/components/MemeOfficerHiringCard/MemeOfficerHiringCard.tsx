@@ -5,8 +5,14 @@ import styles from './styles';
 import { useEffect, useRef } from 'react';
 import { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { usePendingMatches } from '@hooks';
 
 const MemeOfficerHiringCard = ({ isFirstCard, onPressKnowMore }: Props) => {
+  const { data: isWidgetVisible = false } = usePendingMatches({
+    select: (data) => data.matchWidget.showWidget,
+    notifyOnChangeProps: ['data'],
+  });
+
   const progressAnim = useRef(new Animated.Value(100)).current;
   const duration = 3000;
 
@@ -44,14 +50,23 @@ const MemeOfficerHiringCard = ({ isFirstCard, onPressKnowMore }: Props) => {
           ]}
         />
       </View>
-      <View style={styles.contentWrapper}>
+      <View
+        style={
+          isWidgetVisible
+            ? styles.smallContentWrapper
+            : styles.normalContentWrapper
+        }
+      >
         <View style={styles.headerWrap}>
-          <LeafIcon size={18} />
-          <StyledText style={styles.hiringText} variant="h2">
+          <LeafIcon size={isWidgetVisible ? 16 : 18} />
+          <StyledText
+            style={styles.hiringText}
+            variant={isWidgetVisible ? 'h2' : 'h1'}
+          >
             Schmooze is hiring!
           </StyledText>
           <View style={styles.flipLeaf}>
-            <LeafIcon size={18} />
+            <LeafIcon size={isWidgetVisible ? 16 : 18} />
           </View>
         </View>
         <View>
@@ -64,19 +79,32 @@ const MemeOfficerHiringCard = ({ isFirstCard, onPressKnowMore }: Props) => {
         <View style={styles.infoWrap}>
           <View style={styles.infoInside}>
             <View>
-              <StyledText style={styles.thinkYour} variant="b1-m">
+              <StyledText
+                style={styles.thinkYour}
+                variant={isWidgetVisible ? 'b1-m' : 'b-ultra'}
+              >
                 Think your meme game is strong?
               </StyledText>
             </View>
-            <StyledText style={styles.youCanBecome} variant="b1-m">
+            <StyledText
+              style={styles.youCanBecome}
+              variant={isWidgetVisible ? 'b1-m' : 'b-ultra'}
+            >
               You can become a{' '}
-              <StyledText style={styles.memeOfficerText} variant="b1-m">
+              <StyledText
+                style={styles.memeOfficerText}
+                variant={isWidgetVisible ? 'b1-m' : 'b-ultra'}
+              >
                 Meme Officer
               </StyledText>{' '}
               at Schmooze! 🔥
             </StyledText>
           </View>
-          <View style={styles.knowMoreBtn}>
+          <View
+            style={
+              isWidgetVisible ? styles.knowMoreSmall : styles.knowMoreNormal
+            }
+          >
             <BaseButton label="Know more" size="lg" onPress={onPressKnowMore} />
           </View>
         </View>
