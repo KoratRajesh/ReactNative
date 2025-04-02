@@ -79,15 +79,13 @@ const CSAdminMessage = ({ message, onClickAppAction }: Props) => {
               <StyledText variant="b2-m">{message.content}</StyledText>
             ) : null}
             <Pressable
+              style={styles.button}
               onPress={() => onPressLink(message.linkUrl, message?.successUrl)}
             >
-              <StyledText
-                variant="h4"
-                style={[
-                  styles.link,
-                  message.content ? { borderTopWidth: 1 } : {},
-                ]}
-              >
+              <Show when={!!message.content}>
+                <View style={styles.divider} />
+              </Show>
+              <StyledText style={styles.link} variant="h4">
                 {message.linkText}
               </StyledText>
             </Pressable>
