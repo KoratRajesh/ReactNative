@@ -2379,6 +2379,7 @@ const PostOnboardingFlow = () => {
         <PostOnboardingFlowStack.Screen
           component={PreferencesScreen}
           name="Preferences"
+          options={{ gestureEnabled: false }}
         />
         <PostOnboardingFlowStack.Screen
           component={MyMemesPreviewScreen}

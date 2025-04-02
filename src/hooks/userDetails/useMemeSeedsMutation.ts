@@ -42,12 +42,10 @@ const useMemeSeedsMutation = ({
       });
     },
     onMutate: (data) => {
+      const { filter_seeds, language_seeds, meme_vibe_seeds } = data;
       if (onMutate) {
         onMutate(data);
       }
-    },
-    onSuccess: (data, variables, context) => {
-      const { filter_seeds, language_seeds, meme_vibe_seeds } = variables;
       queryClient.setQueryData(
         QueryKeyGenerator.SelfUserMemeSeedsV2(),
         (prev: SeedsAPIRawResponseV2 | undefined) => {
@@ -89,6 +87,8 @@ const useMemeSeedsMutation = ({
           };
         }
       );
+    },
+    onSuccess: (data, variables, context) => {
       if (onSuccess) {
         onSuccess(data, variables, context);
       }
