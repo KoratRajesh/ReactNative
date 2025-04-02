@@ -3,8 +3,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   link: {
-    borderTopColor: colors.divider.dividerBlueDiv,
-    borderTopWidth: 1,
+    borderTopColor: colors.greenShades.greenDull2,
     color: colors.primary.yaleBlue,
     marginTop: 8,
     paddingTop: 8,

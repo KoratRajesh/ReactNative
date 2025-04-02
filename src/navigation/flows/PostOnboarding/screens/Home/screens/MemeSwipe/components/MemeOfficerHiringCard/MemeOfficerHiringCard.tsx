@@ -1,11 +1,12 @@
-import { Animated, View } from 'react-native';
+import { Animated, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import { BaseButton, LeafIcon, StyledText } from '@components';
+import { LeafIcon, StyledText } from '@components';
 import styles from './styles';
 import { useEffect, useRef } from 'react';
 import { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { usePendingMatches } from '@hooks';
+import { colors } from '@foundation';
 
 const MemeOfficerHiringCard = ({ isFirstCard, onPressKnowMore }: Props) => {
   const { data: isWidgetVisible = false } = usePendingMatches({
@@ -100,13 +101,20 @@ const MemeOfficerHiringCard = ({ isFirstCard, onPressKnowMore }: Props) => {
               at Schmooze! 🔥
             </StyledText>
           </View>
-          <View
-            style={
-              isWidgetVisible ? styles.knowMoreSmall : styles.knowMoreNormal
-            }
+          <Pressable
+            style={[
+              styles.knowMoreNormal,
+              isWidgetVisible ? styles.knowMoreSmall : {},
+            ]}
+            onPress={onPressKnowMore}
           >
-            <BaseButton label="Know more" size="lg" onPress={onPressKnowMore} />
-          </View>
+            <StyledText
+              style={{ color: colors.greenShades.gShadesGreen_8 }}
+              variant="h4"
+            >
+              Know more
+            </StyledText>
+          </Pressable>
         </View>
       </View>
     </View>

@@ -24,15 +24,15 @@ const styles = StyleSheet.create({
   infoInside: { alignItems: 'center', gap: dimensions[4] },
   infoWrap: { alignItems: 'center', gap: dimensions[9], width: '100%' },
   knowMoreNormal: {
+    alignItems: 'center',
+    backgroundColor: colors.primary.yaleBlue,
     borderColor: colors.primary.blueShadesBlue_6,
     borderRadius: borderRadii.md,
     borderWidth: borderWidths.normal,
+    paddingVertical: dimensions[4],
     width: '65%',
   },
   knowMoreSmall: {
-    borderColor: colors.primary.blueShadesBlue_6,
-    borderRadius: borderRadii.md,
-    borderWidth: borderWidths.normal,
     width: '50%',
   },
   memeOfficerText: { color: colors.background.tidalGreen },
