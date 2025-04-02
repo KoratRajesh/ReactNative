@@ -348,7 +348,13 @@ const MemeCard = ({
         </ReAnimated.View>
       </Show>
       <Show when={!!data.handleName}>
-        <ReAnimated.View style={[styles.topGradient, buttonOverlayStyles]}>
+        <ReAnimated.View
+          style={[
+            styles.topGradient,
+            bottomOverlayDoubleTapStyles,
+            buttonOverlayStyles,
+          ]}
+        >
           <Pressable style={styles.IGhandle} onPress={onTapHandleName}>
             <Show
               when={!!data.creatorDetails}
