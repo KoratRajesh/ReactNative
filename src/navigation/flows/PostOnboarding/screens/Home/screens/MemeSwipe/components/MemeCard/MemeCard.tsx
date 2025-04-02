@@ -360,7 +360,7 @@ const MemeCard = ({
               when={!!data.creatorDetails}
               fallback={
                 <FastImage
-                  source={{ uri: data.platformUrl ?? '' }}
+                  source={{ uri: data.platformMemeCardUrl ?? '' }}
                   style={styles.handleImage}
                 />
               }
@@ -368,11 +368,13 @@ const MemeCard = ({
               <Show
                 when={!!data.creatorDetails?.profilePhoto}
                 fallback={
-                  <FastImage
-                    resizeMode="contain"
-                    source={require('@images/UGCFlow/featured-avtar.webp')}
-                    style={styles.creatorImageFrame}
-                  />
+                  <View style={styles.creatorFallbackView}>
+                    <FastImage
+                      resizeMode="contain"
+                      source={require('@images/UGCFlow/featured-avtar.webp')}
+                      style={styles.creatorFallbackImage}
+                    />
+                  </View>
                 }
               >
                 <View style={styles.creatorAvtar}>
@@ -398,7 +400,7 @@ const MemeCard = ({
             </StyledText>
             <Show when={!!data.creatorDetails}>
               <FastImage
-                source={require('@images/profile-verification-screen/blue-tick.webp')}
+                source={require('@images/profile-verification-screen/bw-tick.webp')}
                 style={styles.handleVerifiedIcon}
               />
             </Show>

@@ -87,6 +87,7 @@ export type SwipeableContentAPIItemBase = {
   tags: Tag[];
   score: number;
   platform_url?: string;
+  platform_meme_card_url?: string;
   handle_name?: string;
   platform_name?: string;
   platform_info?: string;

@@ -16,6 +16,7 @@ export type SwipeableItemBase = {
   isBookmarked?: boolean;
   bookmarkId?: number;
   platformUrl?: string;
+  platformMemeCardUrl?: string;
   platformName?: string;
   platformInfo?: string;
   handleName?: string;

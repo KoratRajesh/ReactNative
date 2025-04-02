@@ -78,6 +78,7 @@ const getSwipeableContent = async ({
       score: item.score,
       isBookmarked: false,
       platformUrl: item.platform_url,
+      platformMemeCardUrl: item.platform_meme_card_url,
       platformName: item.platform_name,
       platformInfo: item.platform_info,
       handleName: item.handle_name,
