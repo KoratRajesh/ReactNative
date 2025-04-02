@@ -34,8 +34,8 @@ const ProfessionWrapper = ({
       setSelectedProfession(profession.name);
 
       AnalyticsManager.logEvent({
-        eventType: EventEnum.OnboardingProfession,
-        eventName: 'Selected Profession',
+        eventType: EventEnum.OnboardingOccupation,
+        eventName: 'Selected',
         properties: {
           profession: profession.name,
         },

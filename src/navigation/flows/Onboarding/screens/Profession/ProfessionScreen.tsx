@@ -53,6 +53,13 @@ const ProfessionScreen = ({ navigation }: Props) => {
   const isNameEmpty = !name.school && !name.work;
 
   const onSubmit = async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingOccupation,
+      eventName: isNameEmpty ? 'Skip button' : 'Continue button',
+      properties: {
+        field: isNameEmpty ? '' : name.work.length > 0 ? 'work' : 'college',
+      },
+    });
     const basicDetails = {};
     if (!isNameEmpty) {
       if (name.school.length > 0) {
@@ -62,17 +69,6 @@ const ProfessionScreen = ({ navigation }: Props) => {
         basicDetails['work'] = name.work;
       }
     }
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.OnboardingProfession,
-      eventName: 'Entered Input',
-      properties: {
-        input: !isNameEmpty
-          ? name.school.length > 0
-            ? name.school
-            : name.work
-          : '',
-      },
-    });
     increaseProgress();
     //store memeSeeds in UserProfile
     queryClient.setQueryData(

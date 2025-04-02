@@ -31,6 +31,7 @@ import { SearchArtists, SuggestionContainer } from './components';
 import { SuggestionRef } from './components/SuggestionContainer/types';
 
 import { SearchTermSetterContext } from '@navigation/flows/Onboarding/screens/ArtistPreferences/providers/SearchTermValueContext';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const ITEMS_MAX_COUNT: number =
   Constants.expoConfig?.extra?.userPlaylistMaxCount;
@@ -40,6 +41,7 @@ const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
     const setSearchTerm = useContext(SearchTermSetterContext);
     const queryClient = useQueryClient();
     const suggestionRef = useRef<SuggestionRef>(null);
+    const sendSearchEventRef = useRef(false);
     const firstCheck = useRef(false);
     const [{ items: musicItems }, dispatch] = useReducer(
       (
@@ -163,6 +165,19 @@ const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
       notifyOnChangeProps: ['data'],
     });
 
+    const addSearchArtist = (item: WatchlistItem) => {
+      if (flow === 'onboarding') {
+        if (!sendSearchEventRef.current) {
+          sendSearchEventRef.current = true;
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.OnboardingBingelist,
+            eventName: 'Search',
+          });
+        }
+      }
+      addArtist(item);
+    };
+
     const addArtist = (item: WatchlistItem) => {
       const musicKeysMap = Array.from(musicItems.keys());
       if (musicKeysMap.includes(item.externalId)) {
@@ -229,7 +244,7 @@ const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
             <SearchArtists
               initialItems={musicItems}
               maxItemsCount={ITEMS_MAX_COUNT}
-              onAdd={addArtist}
+              onAdd={addSearchArtist}
               onRemove={removeArtist}
             />
             <View style={styles.dividerWrapper}>

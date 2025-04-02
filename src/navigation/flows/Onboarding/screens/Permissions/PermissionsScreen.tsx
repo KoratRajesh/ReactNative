@@ -13,7 +13,7 @@ import styles from './styles';
 import { useUserDetailsQuery } from '@hooks';
 import { Props } from './types';
 import { colors } from '@foundation';
-import { NotificationManager } from '@managers';
+import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 
 const PermissionsScreen = ({ navigation }: Props) => {
   const { refetch } = useUserDetailsQuery();
@@ -36,6 +36,16 @@ const PermissionsScreen = ({ navigation }: Props) => {
 
   const onPressSchmooze = async () => {
     await NotificationManager.requestPermission();
+    const isNotificationEnabled =
+      await NotificationManager.getPermissionStatus();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingPermissionsScreen,
+      eventName: 'Continue button',
+      properties: {
+        whether_asked_notifpermissions: showNotificationTile,
+        whether_notifs_allowed: isNotificationEnabled,
+      },
+    });
     navigation.navigate('MemeSwipeFUE');
   };
 
