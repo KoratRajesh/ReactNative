@@ -1,11 +1,6 @@
-import { AppState, Pressable, ScrollView, View } from 'react-native';
+import { AppState, ScrollView, View } from 'react-native';
 
-import {
-  BottomSheetProvider,
-  BottomSheetRef,
-  Show,
-  StyledText,
-} from '@components';
+import { BottomSheetProvider, BottomSheetRef, Show } from '@components';
 import {
   Form,
   IncognitoTile,
@@ -31,14 +26,10 @@ import {
 } from '@hooks';
 import { useIsFocused } from '@react-navigation/native';
 import { getAge } from '@utils';
-import FastImage from 'react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
 import { dimensions } from '@foundation';
 
-const SettingsScreen = ({
-  goToMemePreferences,
-  scrollToPauseAccount = false,
-}: Props) => {
+const SettingsScreen = ({ scrollToPauseAccount = false }: Props) => {
   const scrollRef = useRef<ScrollView>(null);
 
   const [preferenceData, setPreferenceData] = useState<PreferencePayload>();
@@ -138,21 +129,9 @@ const SettingsScreen = ({
             <View style={{ paddingHorizontal: 20 }}>
               <MiscSettingsCard />
             </View>
-            <View style={{ paddingHorizontal: 20, marginBottom: 12 }}>
+            <View style={{ paddingHorizontal: 20 }}>
               <ReferralCard onPressInvite={presentRefSheet} />
             </View>
-            <Pressable
-              style={styles.preferenceButtonWrap}
-              onPress={goToMemePreferences}
-            >
-              <StyledText style={styles.preferenceButtonText} variant="b1-m">
-                Meme Preferences
-              </StyledText>
-              <FastImage
-                source={require('@assets/images/common/Forward.webp')}
-                style={styles.image}
-              />
-            </Pressable>
           </View>
         </ScrollView>
         <InviteConnectionsBottomSheet ref={referralSheetRef} showRewardCard />

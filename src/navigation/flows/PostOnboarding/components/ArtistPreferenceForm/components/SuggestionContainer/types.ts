@@ -4,6 +4,7 @@ import { ArtistItem } from '../../types';
 export type Props = {
   onAdd: (item: ArtistItem | UnregisteredWatchlistItem) => void;
   items: Map<string | number, ArtistItem | UnregisteredWatchlistItem>;
+  flow: string;
   screenName: 'watchList' | 'artists';
 };
 

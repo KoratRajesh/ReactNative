@@ -87,10 +87,9 @@ const PromptsScreen = ({ navigation }: Props) => {
     increaseProgress();
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingPrompts,
-      eventName: 'Prompt Screen',
+      eventName: `${buttonLabel} button`,
       properties: {
-        action: buttonLabel,
-        ...(totalPrompts > 0 && { prompts_added: totalPrompts }),
+        prompts_added: totalPrompts,
       },
     });
     mutateAsync({

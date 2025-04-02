@@ -1,5 +1,5 @@
 import { Dimensions, StyleSheet } from 'react-native';
-import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 
 const bg_color = 'rgba(0,0,0,0.80)';
 
@@ -7,15 +7,14 @@ const styles = StyleSheet.create({
   IGhandle: {
     alignItems: 'center',
     backgroundColor: bg_color,
-    borderColor: colors.typography.onyx,
     borderRadius: dimensions[5],
-    borderWidth: borderWidths.thin,
     flexDirection: 'row',
-    gap: 3,
+    gap: 2,
     justifyContent: 'flex-end',
     marginLeft: 'auto',
     overflow: 'hidden',
-    paddingRight: dimensions[1],
+    paddingHorizontal: dimensions[1],
+    paddingVertical: dimensions[0.5],
   },
   actionBar: {
     bottom: dimensions[4],
@@ -34,10 +33,16 @@ const styles = StyleSheet.create({
   creatorAvtar: {
     alignItems: 'center',
     aspectRatio: 1,
-    backgroundColor: colors.common.black,
-    height: dimensions[6],
+    height: dimensions[5],
     justifyContent: 'center',
-    padding: 4,
+    padding: 2,
+  },
+  creatorFallbackImage: {
+    aspectRatio: 1.22,
+    height: dimensions[4],
+  },
+  creatorFallbackView: {
+    padding: 2,
   },
   creatorImageFrame: {
     aspectRatio: 1.18,
@@ -54,12 +59,12 @@ const styles = StyleSheet.create({
   },
   handleImage: {
     aspectRatio: 1,
-    height: dimensions[6],
+    height: dimensions[5],
   },
   handleName: { color: colors.common.white },
   handleVerifiedIcon: {
     aspectRatio: 1,
-    height: dimensions[3],
+    height: 13,
   },
   lottie: {
     height: dimensions[20],

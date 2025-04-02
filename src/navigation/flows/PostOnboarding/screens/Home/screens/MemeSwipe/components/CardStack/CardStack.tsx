@@ -18,6 +18,7 @@ import TwoXExhaustedCard from '../TwoXExhaustedCard';
 import styles from './styles';
 import { SwipeHandlerProvider } from '../../providers';
 import { SwipeHandlerProviderValueContext } from '../../providers/SwipeHandlerProvider/SwipeHandlerProvider';
+import MemeOfficerHiringCard from '../MemeOfficerHiringCard';
 
 const memeExhaustBucketList: string[] = [
   'exhaustion_prompt_for_purchase',
@@ -42,6 +43,7 @@ const CardStack = ({
   onLongPress,
   onTapHandleName,
   openReferralSheet,
+  onPressMemeOfficerCard,
 }: Props) => {
   const renderedCards: JSX.Element[] = [];
   const maxRenderedCardsCount = Math.min(list.length, MAX_RENDERED_MEMES);
@@ -51,7 +53,8 @@ const CardStack = ({
   for (let index = 0; index < maxRenderedCardsCount; index++) {
     const isFirstCard = index === 0;
     const itemData = list[index];
-    const isSwipeDisabled =
+    let enableAfterDelay = false;
+    let isSwipeDisabled =
       memeExhaustBucketList.includes(itemData.bucket) || index != 0;
     let renderedCard: ReactNode;
     const sharePressHandler = (
@@ -77,6 +80,12 @@ const CardStack = ({
     const onHandleNamePress = () => {
       if (onTapHandleName && !itemData.isPromo) {
         onTapHandleName(itemData);
+      }
+    };
+
+    const onPressKnowMore = () => {
+      if (onPressMemeOfficerCard && !itemData.isPromo) {
+        onPressMemeOfficerCard(itemData);
       }
     };
 
@@ -112,6 +121,16 @@ const CardStack = ({
         break;
       case 'sexual_wellness_discovery_card':
         renderedCard = <SexualWellnessCard />;
+        break;
+      case 'meme_officer_discovery_card':
+        isSwipeDisabled = true;
+        enableAfterDelay = true;
+        renderedCard = (
+          <MemeOfficerHiringCard
+            isFirstCard={isFirstCard}
+            onPressKnowMore={onPressKnowMore}
+          />
+        );
         break;
       default:
         renderedCard = (
@@ -150,7 +169,9 @@ const CardStack = ({
     renderedCards.push(
       <Swipeable
         key={itemData.id}
+        enableAfterDelay={enableAfterDelay}
         isEnabled={!isSwipeDisabled}
+        isFirstCard={isFirstCard}
         isRelateDisabled={hideButtons}
         position={index}
         totalCards={maxRenderedCardsCount}

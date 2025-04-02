@@ -68,6 +68,7 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
     return initialIndex !== -1 ? initialIndex : 0;
   });
 
+  const [swipeEnabled, setSwipeEnabled] = useState(true);
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
 
@@ -106,39 +107,20 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
     navigation.navigate('PersonalSettings');
   };
 
-  const goToMemePreferences = () => {
-    const newIndex = routes.findIndex(
-      (route) => route.key === PreferenceTypes.MEME_PREFERENCE
-    );
-    if (newIndex !== -1) {
-      setIndex(newIndex);
-    }
-  };
-
-  const goToMatchPreferences = () => {
-    const newIndex = routes.findIndex(
-      (route) => route.key === PreferenceTypes.MATCH_PREFERENCE
-    );
-    if (newIndex !== -1) {
-      setIndex(newIndex);
-    }
-  };
-
   const renderScene = ({ route }) => {
     switch (route.key) {
       case PreferenceTypes.MATCH_PREFERENCE:
         return (
           <SettingsScreen
-            goToMemePreferences={goToMemePreferences}
             scrollToPauseAccount={route.params?.scrollToPauseAccount}
           />
         );
       case PreferenceTypes.MEME_PREFERENCE:
         return (
           <MemePreferencesScreen
-            goToMatchPreferences={goToMatchPreferences}
             openPrefModal={route.params?.openPrefModal ?? false}
             removedSeed={route.params?.removedSeed}
+            setSwipeEnabled={setSwipeEnabled}
             vibeSeed={route.params?.vibeSeed}
             vibeSeedsSectionRef={route.params?.vibeSeedsSectionRef}
           />
@@ -245,7 +227,7 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
           renderLazyPlaceholder={renderLazyPlaceholder}
           renderScene={renderScene}
           renderTabBar={renderTabBar}
-          swipeEnabled={false}
+          swipeEnabled={swipeEnabled}
           onIndexChange={setIndex}
         />
       </View>

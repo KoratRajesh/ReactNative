@@ -18,6 +18,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { QueryKeyGenerator } from '@utils';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { OldUnderAgeDetails } from '@api/v1/auth/types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const NameGenderFormScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -84,6 +85,13 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
     if (!name) {
       return;
     }
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingBasicDetails,
+      eventName: 'Name saved',
+      properties: {
+        whether_showing_only_initials: nameFieldRef.current?.isCheckboxSelected,
+      },
+    });
     increaseProgress(hasUnderageDetails ? 2 : 1);
     storeStepStatusLocally('firstName', {
       firstName: name,

@@ -93,17 +93,27 @@ export enum EventEnum {
 
   // onboarding
   OnboardingBasicDetails = 'Onboarding Basic Details',
+  OnboardingOccupation = 'Onboarding Occupation',
+  OnboardingPhotos = 'Onboarding photos',
+  OnboardingPhotoRejected = 'Onboarding photo rejected',
+  OnboardingBingelist = 'Onboarding bingelist',
+  OnboardingPlaylist = 'Onboarding Playlist',
+  OnboardingPreferences = 'Onboarding Preferences',
+  OnboardingMemeVibe = 'Onboarding Meme Vibe',
+  OnboardingNotification = 'Onboarding Notifications',
+  OnboardingPrompts = 'Onboarding Prompts',
+  OnboardingSchmoozeGuide = 'Onboarding Schmooze guide',
+  OnboardingWelcomeScreen = 'Onboarding Welcome screen',
+  OnboardingDatingIntention = 'Onboarding Dating Intention',
+  OnboardingCompleted = 'Onboarding completed',
+  OnboardingPermissionsScreen = 'Onboarding Permissions Screen',
+  OnboardingLocation = 'Onboarding Location',
+  OnboardingLocationBlocker = 'Onboarding Location Blocker',
   OnboardingProfession = 'Onboarding Work/Study',
   OnboardingPictures = 'Onboarding Pictures',
   OnboardingDatingPreferences = 'Onboarding Dating Preferences',
-  OnboardingPrompts = 'Onboarding Prompts',
-  OnboardingMemeVibe = 'Onboarding Meme Vibe',
-  OnboardingPermissionsScreen = 'Onboarding Permissions Screen',
-  OnboardingPlaylist = 'Onboarding Playlist',
   Bingelist = 'Bingelist',
   OnboardingIncognito = 'Onboarding Incognito',
-  OnboardingLocationBlocker = 'Onboarding Location Blocker',
-  OnboardingNotification = 'Onboarding Notifications',
   NotificationCenter = 'Notification Center',
 
   // Incognito prompt
@@ -239,6 +249,7 @@ export enum EventEnum {
   DatingCoachPopUp = 'Dating Coach Pop Up',
   CommunityChat = 'Community Chat',
   SwiggyCoupon = 'Swiggy Coupon',
+  MemeOfficerDiscoveryCard = 'Meme Officer Discovery Card',
 
   //Featured Creator
   MemeSource = 'Meme source',

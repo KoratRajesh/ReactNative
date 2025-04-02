@@ -215,12 +215,21 @@ const PhotoUploadScreen = ({
           cloudinary: data.url,
           uuid,
         });
+        if (flow === 'onboarding') {
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.OnboardingPhotos,
+            eventName: 'Uploaded photo',
+            properties: {
+              from: 'gallery',
+            },
+          });
+        }
       } catch (error) {
         crashlytics().recordError(error);
         addPhoto({ local: '', status: 'failure', uuid });
       }
     },
-    [addPhoto]
+    [addPhoto, flow]
   );
 
   const firebaseListener = useCallback(
@@ -328,10 +337,19 @@ const PhotoUploadScreen = ({
           } as TransformedData;
 
           addPhoto(data);
+          if (flow === 'onboarding') {
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.OnboardingPhotos,
+              eventName: 'Uploaded photo',
+              properties: {
+                from: 'camera',
+              },
+            });
+          }
         });
       }
     },
-    [addPhoto, navigateToCameraCapture, updatePhotoFromPicker]
+    [addPhoto, flow, navigateToCameraCapture, updatePhotoFromPicker]
   );
   const openMediaPicker: ({ isUpdate }) => void = useCallback(
     async ({ isUpdate }) => {
@@ -595,17 +613,25 @@ const PhotoUploadScreen = ({
       updatePhoto(updatedImage);
       i++;
     }
+    if (flow === 'onboarding') {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.OnboardingPhotos,
+        eventName: 'Continue button',
+        properties: {
+          photos_uploaded: imageMap.length,
+        },
+      });
+    }
     if (
       response.data.human_face_review_state === 'APPROVED' ||
       response.data.human_face_review_state === 'UNDER_REVIEW'
     ) {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.OnboardingPictures,
-        eventName: 'Pictures Updated - Backend',
-        properties: {
-          imagesArray,
-        },
-      });
+      if (flow === 'onboarding') {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.OnboardingPhotos,
+          eventName: 'Human face uploaded',
+        });
+      }
       navigateToNextScreen();
       if (flow === 'onboarding') {
         storeStepStatusLocally('photos', {});
@@ -630,7 +656,12 @@ const PhotoUploadScreen = ({
           };
         }
       );
-
+      if (flow === 'onboarding') {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.OnboardingPhotos,
+          eventName: 'Photo(s) rejected',
+        });
+      }
       navigateToRejectedPhotoUpload(
         response.data.human_face_review_state === 'PARTIAL_HUMAN_FACE',
         imageMap.map((im) => im.photoUrl),
@@ -691,6 +722,17 @@ const PhotoUploadScreen = ({
   );
 
   const debouncedShuffle = debounce('rearrange-media', shuffleImages, 500);
+
+  const onPhotoAssistantContinue = () => {
+    if (flow === 'onboarding') {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.OnboardingPhotos,
+        eventName: 'Continue button on the photo guide',
+      });
+    }
+    photoAssistantModalRef.current?.dismiss();
+    onPressPlusButton();
+  };
 
   return (
     <BottomSheetProvider>
@@ -785,12 +827,7 @@ const PhotoUploadScreen = ({
           <PhotoApprovalModal onSubmit={marchForward} />
         </Modal>
         <BottomModal ref={photoAssistantModalRef}>
-          <PhotoAssistantModal
-            onPress={() => {
-              photoAssistantModalRef.current?.dismiss();
-              onPressPlusButton();
-            }}
-          />
+          <PhotoAssistantModal onPress={onPhotoAssistantContinue} />
         </BottomModal>
       </ScreenFrame>
     </BottomSheetProvider>
