@@ -3,6 +3,7 @@ export interface Props {
   removedSeed?: () => void;
   vibeSeedsSectionRef: React.RefObject<SeedRef>;
   openPrefModal: boolean;
+  setSwipeEnabled: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export type SeedRef = {

@@ -68,6 +68,7 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
     return initialIndex !== -1 ? initialIndex : 0;
   });
 
+  const [swipeEnabled, setSwipeEnabled] = useState(true);
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
 
@@ -119,6 +120,7 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
           <MemePreferencesScreen
             openPrefModal={route.params?.openPrefModal ?? false}
             removedSeed={route.params?.removedSeed}
+            setSwipeEnabled={setSwipeEnabled}
             vibeSeed={route.params?.vibeSeed}
             vibeSeedsSectionRef={route.params?.vibeSeedsSectionRef}
           />
@@ -225,6 +227,7 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
           renderLazyPlaceholder={renderLazyPlaceholder}
           renderScene={renderScene}
           renderTabBar={renderTabBar}
+          swipeEnabled={swipeEnabled}
           onIndexChange={setIndex}
         />
       </View>

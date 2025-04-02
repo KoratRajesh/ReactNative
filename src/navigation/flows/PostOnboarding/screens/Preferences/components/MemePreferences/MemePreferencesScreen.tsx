@@ -36,6 +36,7 @@ const MemeVibeScreen = ({
   removedSeed,
   vibeSeedsSectionRef,
   openPrefModal,
+  setSwipeEnabled,
 }: Props) => {
   const [isPreferenceChanged, setIsPreferenceChanged] = useState(false);
   const navigation = useNavigation();
@@ -236,6 +237,7 @@ const MemeVibeScreen = ({
           <VibeSeedsSection
             ref={vibeSeedsSectionRef}
             setIsPreferenceChanged={setIsPreferenceChanged}
+            setSwipeEnabled={setSwipeEnabled}
           />
           <View style={styles.divider} />
           <CategorySeedsSection
