@@ -64,21 +64,6 @@ const MemeLanguage = ({ onMutateSuccess, flow }: Props) => {
         whether_selected_nsfw: isNsfw,
       },
     });
-    AnalyticsManager.logEvent({
-      eventName: 'Language Seeds',
-      eventType: EventEnum.OnboardingMemeVibe,
-      properties: {
-        tags: selectedLanguageSeeds?.map((seed) => seed.tagId),
-      },
-    });
-    AnalyticsManager.logEvent({
-      eventName: 'DARK/NSFW Seeds',
-      eventType: EventEnum.OnboardingMemeVibe,
-      properties: {
-        tags: selectedCategorySeeds?.map((seed) => seed.tagId),
-      },
-    });
-
     if (selectedCategorySeeds || selectedLanguageSeeds) {
       const languageSeedIds: number[] =
         selectedLanguageSeeds?.map((seed) => seed.tagId) || [];
@@ -106,14 +91,12 @@ const MemeLanguage = ({ onMutateSuccess, flow }: Props) => {
         uploadObj['isOnboarding'] = true;
         Object.assign(uploadObj, updatedFailedKeysWithValues);
       }
-      // if (storesIDs.length > 4 && languageSeedIds.length > 0) {
       mutate(uploadObj);
       seedMutate({
         language_seeds: languageSeedIds,
         filter_seeds: filterSeedIds,
         meme_vibe_seeds: storesIDs,
       });
-      // }
     }
   };
 

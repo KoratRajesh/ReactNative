@@ -16,6 +16,7 @@ import { ArtistPreferenceForm } from '@navigation/flows/PostOnboarding/component
 import { ArtistPreferenceRef } from '@navigation/flows/PostOnboarding/components/ArtistPreferenceForm/types';
 import SearchTermProvider from './providers/SearchTermValueContext';
 import { useOnboardingStepsCompletion, useUserDetailsMutation } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const ArtistPreferencesScreen = ({ navigation }: Props) => {
   const { mutate } = useUserDetailsMutation();
@@ -42,6 +43,13 @@ const ArtistPreferencesScreen = ({ navigation }: Props) => {
 
   const onPressContinue = () => {
     const items = artistRef.current?.getMusicItems();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingPlaylist,
+      eventName: 'Continue button',
+      properties: {
+        playlist_added: items?.size ?? 0,
+      },
+    });
     if (items?.size === 0) {
       mutate({
         isOnboarding: true,

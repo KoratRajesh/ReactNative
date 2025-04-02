@@ -1,9 +1,9 @@
 export interface Props {
-  goToMatchPreferences: () => void;
   vibeSeed?: string;
   removedSeed?: () => void;
   vibeSeedsSectionRef: React.RefObject<SeedRef>;
   openPrefModal: boolean;
+  setSwipeEnabled: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export type SeedRef = {

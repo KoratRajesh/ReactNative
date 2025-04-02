@@ -19,11 +19,12 @@ import Tip from '@components/oasis/Tooltip/Tip';
 import Toast from 'react-native-toast-message';
 import styles from './styles';
 import { useFetchInitData } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const itemsPerPage = 4;
 
 const SuggestionContainer = forwardRef<SuggestionRef, Props>(
-  ({ onAdd, items }, ref) => {
+  ({ onAdd, items, flow }, ref) => {
     const { data: artists } = useFetchInitData({
       select: (data) => data.suggestedInterests.artists,
     });
@@ -32,7 +33,8 @@ const SuggestionContainer = forwardRef<SuggestionRef, Props>(
     const [shuffleClickCount, setShuffleClickCount] = useState(0);
     const [showTip, setShowTip] = useState(false);
     const firstClickRef = useRef(false);
-
+    const sendSuggestionEventRef = useRef(false);
+    const sendShuffleEventRef = useRef(false);
     const [displayIndex, setDisplayIndex] = useState(itemsPerPage);
 
     const setInitialState = useCallback(() => {
@@ -66,6 +68,15 @@ const SuggestionContainer = forwardRef<SuggestionRef, Props>(
     const shuffleItems = () => {
       setShuffleClickCount((prevCount) => prevCount + 1);
       Keyboard.dismiss();
+      if (flow === 'onboarding') {
+        if (!sendShuffleEventRef.current) {
+          sendShuffleEventRef.current = true;
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.OnboardingPlaylist,
+            eventName: 'Shuffle button',
+          });
+        }
+      }
 
       // Calculate the new index by adding 4 to the display index
       const newIndex = displayIndex + itemsPerPage;
@@ -118,6 +129,15 @@ const SuggestionContainer = forwardRef<SuggestionRef, Props>(
     );
 
     const onClick = (clickedItem: ArtistsCopy) => {
+      if (flow === 'onboarding') {
+        if (!sendSuggestionEventRef.current) {
+          sendSuggestionEventRef.current = true;
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.OnboardingPlaylist,
+            eventName: 'Added from suggestions',
+          });
+        }
+      }
       if (!firstClickRef.current) {
         firstClickRef.current = true;
         setShowTip(true);

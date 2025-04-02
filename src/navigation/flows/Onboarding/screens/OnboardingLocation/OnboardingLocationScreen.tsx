@@ -119,12 +119,16 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
       Platform.OS === 'ios' &&
       data?.bypassLocationVersion === Application.nativeApplicationVersion
     ) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.Login,
+        eventName: 'New user created',
+      });
       navigation.navigate('OnboardingInit');
       return;
     }
     AnalyticsManager.logEvent({
-      eventType: EventEnum.PreLoginLocationScreen,
-      eventName: 'Allow Location Button',
+      eventType: EventEnum.OnboardingLocation,
+      eventName: 'Continue button',
     });
     setLoading(true);
 

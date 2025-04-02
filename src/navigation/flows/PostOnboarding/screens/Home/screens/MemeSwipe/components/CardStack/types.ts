@@ -12,6 +12,7 @@ export interface Props {
   onTapHandleName?: (item: MemeSwipeableItem) => void;
   hideButtons?: boolean;
   openReferralSheet: () => void;
+  onPressMemeOfficerCard?: (item: MemeSwipeableItem) => void;
 }
 
 interface SwipeHandlerArgs {

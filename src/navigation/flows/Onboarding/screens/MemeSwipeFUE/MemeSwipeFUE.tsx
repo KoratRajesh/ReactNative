@@ -134,6 +134,10 @@ const MemeSwipeFUE = ({ navigation }: Props) => {
   };
 
   const onSubmit = async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingSchmoozeGuide,
+      eventName: 'Continue button',
+    });
     userMutation({ onboardingStatus: 'COMPLETED', isOnboarding: true });
     AnalyticsManager.sendAppEventToAdjust(
       AdjustEventTokenEnum.OnboardingCompleted

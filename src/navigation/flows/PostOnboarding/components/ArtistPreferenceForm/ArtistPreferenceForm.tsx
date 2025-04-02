@@ -43,6 +43,7 @@ import type { ArtistPreferenceRef, Props, ArtistItem } from './types';
 import { SuggestionRef } from './components/SuggestionContainer/types';
 
 import { SearchTermSetterContext } from '@navigation/flows/Onboarding/screens/ArtistPreferences/providers/SearchTermValueContext';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const discovery = {
   authorizationEndpoint: 'https://accounts.spotify.com/authorize',
@@ -63,6 +64,7 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
     });
     const firstCheck = useRef(false);
     const suggestionRef = useRef<SuggestionRef>(null);
+    const sendSearchEventRef = useRef(false);
     const { mutate: authorizeSpotifyMutation } = useAuthorizeSpotifyMutation({
       onSuccess: (data) => {
         primitiveStorage.set(
@@ -222,6 +224,19 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
       notifyOnChangeProps: ['data'],
     });
 
+    const addSearchArtist = (item: ArtistItem) => {
+      if (flow === 'onboarding') {
+        if (!sendSearchEventRef.current) {
+          sendSearchEventRef.current = true;
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.OnboardingPlaylist,
+            eventName: 'Search',
+          });
+        }
+      }
+      addArtist(item);
+    };
+
     const addArtist = (item: ArtistItem) => {
       const musicKeysMap = Array.from(musicItems.keys());
       if (musicKeysMap.includes(item.externalId)) {
@@ -290,7 +305,7 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
             <SearchArtists
               initialItems={musicItems}
               maxItemsCount={ITEMS_MAX_COUNT}
-              onAdd={addArtist}
+              onAdd={addSearchArtist}
               onRemove={removeArtist}
               onScreenPress={onScreenPress}
             />
@@ -304,6 +319,7 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
             <View style={{ zIndex: -1 }}>
               <SuggestionContainer
                 ref={suggestionRef}
+                flow={flow}
                 items={musicItems}
                 screenName="artists"
                 onAdd={addArtist}

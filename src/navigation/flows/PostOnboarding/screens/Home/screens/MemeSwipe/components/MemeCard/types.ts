@@ -17,6 +17,7 @@ export interface Props {
     | 'autoplayVideo'
     | 'thumbnailUrl'
     | 'creatorDetails'
+    | 'platformMemeCardUrl'
   >;
   isFirst: boolean;
   swipeCutoffX: number;
