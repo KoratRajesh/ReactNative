@@ -9,6 +9,7 @@ import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 import { updateMemeSeedCollectionV2 } from '@api/v1';
 import { useAuth } from '../auth';
 import { useQueryClient } from '@providers';
+import { SeedsAPIRawResponseV2 } from '@api/v3/tags/types';
 
 type Api = typeof updateMemeSeedCollectionV2;
 type ApiParams = Parameters<Api>[0];
@@ -41,15 +42,53 @@ const useMemeSeedsMutation = ({
       });
     },
     onMutate: (data) => {
+      const { filter_seeds, language_seeds, meme_vibe_seeds } = data;
       if (onMutate) {
         onMutate(data);
       }
+      queryClient.setQueryData(
+        QueryKeyGenerator.SelfUserMemeSeedsV2(),
+        (prev: SeedsAPIRawResponseV2 | undefined) => {
+          if (!prev) {
+            return prev;
+          }
+          const isMemeseedSelected = (id: number) =>
+            meme_vibe_seeds.includes(id);
+          const isFilterSelected = (id: number) => filter_seeds.includes(id);
+          const isLanguageSelected = (id: number) =>
+            language_seeds.includes(id);
+
+          return {
+            ...prev,
+            data: {
+              ...prev.data,
+              memeVibeSeeds: prev.data.memeVibeSeeds.map((category) => ({
+                ...category,
+                topics: category.topics.map((topic) => ({
+                  ...topic,
+                  isFollowed: isMemeseedSelected(topic.tagId),
+                  subtopics: topic.subtopics
+                    ? topic.subtopics.map((subtopic) => ({
+                        ...subtopic,
+                        isFollowed: isMemeseedSelected(subtopic.tagId),
+                      }))
+                    : undefined,
+                })),
+              })),
+              filterSeeds: prev.data.filterSeeds.map((filter) => ({
+                ...filter,
+                isFollowed: isFilterSelected(filter.tagId),
+              })),
+              languageSeeds: prev.data.languageSeeds.map((language) => ({
+                ...language,
+                isFollowed: isLanguageSelected(language.tagId),
+              })),
+            },
+          };
+        }
+      );
     },
     onSuccess: (data, variables, context) => {
-      queryClient.invalidateQueries({
-        queryKey: QueryKeyGenerator.SelfUserMemeSeedsV2(),
-        exact: true,
-      });
       if (onSuccess) {
         onSuccess(data, variables, context);
       }

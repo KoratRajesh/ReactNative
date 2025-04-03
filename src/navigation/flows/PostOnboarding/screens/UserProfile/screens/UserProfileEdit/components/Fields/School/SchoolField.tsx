@@ -1,5 +1,11 @@
 import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
-import { BottomSheet, BottomSheetRef } from '@components';
+import {
+  BottomModal,
+  BottomModalRef,
+  BottomSheet,
+  BottomSheetRef,
+  StyledText,
+} from '@components';
 import BottomSheetContent from './BottomSheetContent';
 
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
@@ -9,7 +15,8 @@ import { BasicDetailsTile } from '../../BasicDetailsTile';
 
 import { Props } from './types';
 import Toast from 'react-native-toast-message';
-import { Keyboard } from 'react-native';
+import { Keyboard, Pressable, View } from 'react-native';
+import styles from './styles';
 
 const SchoolField = forwardRef<FieldRef, Props>(
   ({ isUnderAge, onSave }, ref) => {
@@ -50,6 +57,20 @@ const SchoolField = forwardRef<FieldRef, Props>(
       }, 200);
     };
 
+    const hasData = school.length > 0;
+    const menuSheetRef = useRef<BottomModalRef>(null);
+    const openMenuSheet = () => {
+      menuSheetRef.current?.present();
+    };
+    const closeMenuAndDeleteSchool = () => {
+      menuSheetRef.current?.dismiss();
+      mutateAsync({ school: '' });
+    };
+    const closeMenuAndOpenBottomSheet = () => {
+      menuSheetRef.current?.dismiss();
+      bottomSheetRef.current?.present();
+    };
+
     return (
       <>
         <BasicDetailsTile
@@ -57,7 +78,11 @@ const SchoolField = forwardRef<FieldRef, Props>(
           value={school}
           onPress={() => {
             setIsForUpdate(!!school?.length);
-            bottomSheetRef.current?.present();
+            if (hasData) {
+              openMenuSheet();
+            } else {
+              bottomSheetRef.current?.present();
+            }
           }}
         />
         <BottomSheet ref={bottomSheetRef} name="schoolSheet">
@@ -69,6 +94,27 @@ const SchoolField = forwardRef<FieldRef, Props>(
             onSave={updateSchool}
           />
         </BottomSheet>
+        <BottomModal ref={menuSheetRef}>
+          <View style={styles.menu}>
+            <Pressable
+              style={styles.menuOption}
+              onPress={closeMenuAndOpenBottomSheet}
+            >
+              <StyledText style={styles.optionText} variant="b1-m">
+                Update your college
+              </StyledText>
+            </Pressable>
+            <View style={styles.divider} />
+            <Pressable
+              style={styles.menuOption}
+              onPress={closeMenuAndDeleteSchool}
+            >
+              <StyledText style={styles.deleteOptionText} variant="b1-m">
+                Remove this section
+              </StyledText>
+            </Pressable>
+          </View>
+        </BottomModal>
       </>
     );
   }

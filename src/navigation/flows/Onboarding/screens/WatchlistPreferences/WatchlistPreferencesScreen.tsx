@@ -16,6 +16,7 @@ import WatchlistPreferencesForm from '@navigation/flows/PostOnboarding/component
 import { WatchlistPreferenceRef } from '@navigation/flows/PostOnboarding/components/WatchlistPreferencesForm/types';
 import SearchTermProvider from '../ArtistPreferences/providers/SearchTermValueContext';
 import { useOnboardingStepsCompletion, useUserDetailsMutation } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const WatchlistPreferencesScreen = ({ navigation }: Props) => {
   const { mutate } = useUserDetailsMutation();
@@ -41,6 +42,13 @@ const WatchlistPreferencesScreen = ({ navigation }: Props) => {
 
   const onPressContinue = () => {
     const items = watchListRef.current?.getWatchlistItems();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingBingelist,
+      eventName: 'Continue button',
+      properties: {
+        bingelist_added: items?.size ?? 0,
+      },
+    });
     if (items?.size === 0) {
       mutate({
         onboardingStatus: 'WATCHLIST',

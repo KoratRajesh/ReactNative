@@ -242,6 +242,16 @@ const toastConfig: ToastConfig = {
       </View>
     );
   },
+
+  infoTextToast: ({ props }) => {
+    return (
+      <View style={styles.infoTextWrapper}>
+        <StyledText style={styles.infoIconText} variant="b1-m">
+          {props.text}
+        </StyledText>
+      </View>
+    );
+  },
 };
 
 export default toastConfig;

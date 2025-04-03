@@ -1,4 +1,4 @@
-import { AnalyticsManager, MemeSwipeCountManager } from '@managers';
+import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
 import { BottomSheetRef, Show } from '@components';
 import type { InitData, MemeSwipeableItem, PromoSwipeableItem } from '@types';
 import {
@@ -216,6 +216,19 @@ const ContentContainer = ({
     referralBottomSheetRef.current?.present();
   };
 
+  const onPressMemeOfficerCard = (item: MemeSwipeableItem) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MemeOfficerDiscoveryCard,
+      eventName: 'Click through',
+    });
+    navigation.navigate('ChatMessages', {
+      screen: 'CsAdminMessages',
+      params: {
+        messageList: item.actionMeta?.csMessages ?? [],
+      },
+    });
+  };
+
   useEffect(() => {
     const listener = AppState.addEventListener('change', (status) => {
       if (
@@ -341,6 +354,7 @@ const ContentContainer = ({
             list={dataList}
             openReferralSheet={openReferralSheet}
             onLongPress={onLongPress}
+            onPressMemeOfficerCard={onPressMemeOfficerCard}
             onSharePress={showMemeShareSheet}
             onSwipe={swipeHandler}
             onTapHandleName={onTapHandleName}

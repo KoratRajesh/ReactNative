@@ -37,6 +37,7 @@ const Form = ({
 }: Props) => {
   const { data } = useUserDetailsQuery();
   const confirmationModalRef = useRef<CenterModalRef>(null);
+  const sendAgeEditEventRef = useRef(false);
   const genderMap: { [key: string]: string } = {
     Male: 'Men',
     Female: 'Women',
@@ -83,6 +84,13 @@ const Form = ({
     calculateAge(data!.dob)
   );
   const updateAgeRange = (minAge: number, maxAge: number) => {
+    if (!sendAgeEditEventRef.current) {
+      sendAgeEditEventRef.current = true;
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.OnboardingPreferences,
+        eventName: 'Edited age',
+      });
+    }
     setAgeRange((range) => {
       if (range[0] === minAge && range[1] === maxAge) {
         return range;
@@ -115,8 +123,8 @@ const Form = ({
   const onPressConfirm = useCallback(async () => {
     confirmationModalRef.current?.dismiss();
     AnalyticsManager.logEvent({
-      eventType: EventEnum.OnboardingDatingPreferences,
-      eventName: 'Save',
+      eventType: EventEnum.OnboardingPreferences,
+      eventName: 'Saved match preferences',
     });
     const uploadObj = {
       matchWithGenders: [...selectedGenders],
