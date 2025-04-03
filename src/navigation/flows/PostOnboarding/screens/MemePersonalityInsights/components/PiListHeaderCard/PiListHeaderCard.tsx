@@ -7,8 +7,8 @@ import UserPhotoNAppLogoRow from '../UserPhotoNAppLogoRow';
 
 const PiListHeaderCard = () => {
   return (
-    <View>
-      <View style={styles.wrapper}>
+    <View style={styles.wrapper}>
+      <View style={styles.insideWrap}>
         <FastImage
           resizeMode="contain"
           source={require('@images/meme-personality-insights/pi_title.webp')}

@@ -32,9 +32,13 @@ const PiFiltersList = ({
     const timeout = setTimeout(() => {
       if (activeIndex === 0 && autoScrollRef.current) {
         setActiveIndex(1);
-        flatListRef.current?.scrollToOffset({
-          offset: cardHeights[0] || 200,
-          animated: true,
+        requestAnimationFrame(() => {
+          const offset = cardHeights[0] || 200;
+          flatListRef.current?.scrollToOffset({
+            offset,
+            animated: true,
+          });
+          scrollY.setValue(offset);
         });
       }
       autoScrollRef.current = false;
@@ -42,6 +46,17 @@ const PiFiltersList = ({
     return () => {
       clearTimeout(timeout);
     };
+  }, [activeIndex, cardHeights, scrollY]);
+
+  useEffect(() => {
+    if (activeIndex === 0 && autoScrollRef.current && cardHeights.length > 0) {
+      const offset = cardHeights[0] || 200;
+      setTimeout(() => {
+        flatListRef.current?.scrollToOffset({ offset, animated: true });
+        setActiveIndex(1);
+      }, 2000);
+      autoScrollRef.current = false;
+    }
   }, [activeIndex, cardHeights]);
 
   const handleCardLayout = (
@@ -85,14 +100,14 @@ const PiFiltersList = ({
 
   const renderItem = useCallback(
     ({ index }) => {
-      const cardHeight = cardHeights[index] || 200;
+      const cardHeight = cardHeights[index] || 400;
       const inputRange = [
         (index - 1) * cardHeight,
         index * cardHeight,
         (index + 1) * cardHeight,
       ];
       const scale =
-        activeIndex === 0
+        activeIndex === 0 && index < 2
           ? 1
           : scrollY.interpolate({
               inputRange,
@@ -100,7 +115,7 @@ const PiFiltersList = ({
               extrapolate: 'clamp',
             });
       const opacity =
-        activeIndex === 0
+        activeIndex === 0 && index < 2
           ? 1
           : scrollY.interpolate({
               inputRange,
@@ -138,15 +153,16 @@ const PiFiltersList = ({
       );
     },
     [
-      cardHeights,
       activeIndex,
-      scrollY,
+      cardHeights,
       cards.length,
       onTapShareFeedback,
+      scrollY,
       tabTitle,
     ]
   );
 
+  console.log(activeIndex);
   const offsets = useMemo(
     () =>
       cardHeights.reduce((acc, height, index) => {
@@ -157,6 +173,19 @@ const PiFiltersList = ({
     [cardHeights]
   );
 
+  const getItemLayout = (data, index) => ({
+    length: cardHeights[index] || 400,
+    offset: offsets[index],
+    index,
+  });
+
+  const contentContainerStyle = useMemo(() => {
+    return {
+      paddingTop: activeIndex === 0 ? 0 : height * 0.225,
+      paddingBottom: activeIndex === 0 ? 0 : height * 0.225,
+    };
+  }, [activeIndex]);
+
   return (
     <Show
       fallback={<EmptyPiFilterListView onTapAddPi={onTapAddPi} />}
@@ -166,30 +195,32 @@ const PiFiltersList = ({
         <Animated.FlatList
           ref={flatListRef}
           disableIntervalMomentum
-          pagingEnabled
+          bounces={false}
+          contentContainerStyle={contentContainerStyle}
           data={cards}
           decelerationRate={Platform.OS === 'ios' ? 0 : 'fast'}
-          keyExtractor={(item, index) => index.toString()}
+          keyExtractor={(item, index) => `${item}-${index}`}
+          pagingEnabled={false}
           renderItem={renderItem}
+          scrollEventThrottle={16}
           showsVerticalScrollIndicator={false}
           snapToAlignment="center"
           snapToOffsets={offsets.length === cards.length ? offsets : undefined}
-          contentContainerStyle={{
-            paddingTop: activeIndex === 0 ? 0 : height * 0.225,
-            paddingBottom:
-              activeIndex + 1 === cards.length || activeIndex === 0
-                ? 0
-                : height * 0.225,
-          }}
-          onMomentumScrollEnd={(event) => {
+          getItemLayout={
+            offsets.length === cards.length ? getItemLayout : undefined
+          }
+          onScroll={Animated.event(
+            [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+            { useNativeDriver: true }
+          )}
+          onScrollEndDrag={(event) => {
             const offsetY = event.nativeEvent.contentOffset.y;
             const closestIndex = offsets.reduce(
-              (prevIndex, currentOffset, index) => {
-                return Math.abs(currentOffset - offsetY) <
-                  Math.abs(offsets[prevIndex] - offsetY)
+              (prevIndex, currentOffset, index) =>
+                Math.abs(currentOffset - offsetY) <
+                Math.abs(offsets[prevIndex] - offsetY)
                   ? index
-                  : prevIndex;
-              },
+                  : prevIndex,
               0
             );
             // flatListRef.current?.scrollToOffset({
@@ -198,10 +229,6 @@ const PiFiltersList = ({
             // });
             setActiveIndex(closestIndex);
           }}
-          onScroll={Animated.event(
-            [{ nativeEvent: { contentOffset: { y: scrollY } } }],
-            { useNativeDriver: true }
-          )}
         />
         {showShareButton ? (
           <Animated.View
@@ -220,8 +247,6 @@ const PiFiltersList = ({
 
 export default PiFiltersList;
 
-// scrollEventThrottle={16}
-// bounces={false}
 // snapToOffsets={cardHeights.map((height, i) => i * height)}
 // keyboardShouldPersistTaps="handled"
 // onMomentumScrollEnd={() => setShowShareButton(true)}

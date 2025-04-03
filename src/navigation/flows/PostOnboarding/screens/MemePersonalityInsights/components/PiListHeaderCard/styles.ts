@@ -14,15 +14,21 @@ const styles = StyleSheet.create({
   headerTitleText: {
     color: colors.common.white,
   },
+  insideWrap: {
+    alignItems: 'center',
+    gap: dimensions[3],
+    paddingTop: dimensions[30],
+  },
   titleImage: {
     aspectRatio: 260 / 40,
     height: dimensions[10],
     marginBottom: dimensions[3],
   },
   wrapper: {
-    alignItems: 'center',
-    gap: dimensions[3],
-    paddingTop: dimensions[30],
+    gap: dimensions[10],
+    justifyContent: 'center',
+    paddingTop: dimensions[5],
+    zIndex: 1,
   },
 });
 
