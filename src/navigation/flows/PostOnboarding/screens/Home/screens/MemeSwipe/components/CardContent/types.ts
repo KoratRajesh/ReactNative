@@ -1,5 +1,5 @@
 export interface Props {
-  blurhash: string;
+  // blurhash: string;
   contentUrl: string;
   isMuted?: boolean;
   isVideo: boolean;

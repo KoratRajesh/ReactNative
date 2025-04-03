@@ -1,6 +1,5 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import { Blurhash } from 'react-native-blurhash';
 import styles from './styles';
 // import RnVideo from 'react-native-video';
 import type { Props } from './types';
@@ -14,7 +13,7 @@ import convertToProxy from 'react-native-video-cache';
 const CardContent = forwardRef<Video, Props>(
   (
     {
-      blurhash,
+      // blurhash,
       contentUrl,
       isMuted,
       isVideo,
@@ -80,7 +79,7 @@ const CardContent = forwardRef<Video, Props>(
             />
           </View>
         </Show>
-        <Blurhash blurhash={blurhash} style={StyleSheet.absoluteFillObject} />
+        {/* <Blurhash blurhash={blurhash} style={StyleSheet.absoluteFillObject} /> */}
         <View style={{ flex: 1, opacity: isFirst ? 1 : 0 }}>
           {renderedContent}
         </View>

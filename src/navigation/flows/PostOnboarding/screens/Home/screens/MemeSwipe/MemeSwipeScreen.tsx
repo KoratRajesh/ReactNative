@@ -17,6 +17,7 @@ import {
   MemeSourceInfoBottomSheet,
   MoreOptionsBottomSheet,
   ReportPostBottomSheet,
+  ShowOffHumorSheet,
 } from './components';
 import {
   InterventionQueryData,
@@ -213,6 +214,7 @@ const MemeSwipeScreen = () => {
   const memeSourceInfoSheetRef = useRef<BottomSheetRef>(null);
 
   const memeReasonSheetRef = useRef<BottomSheetRef>(null);
+  const memeAddMyProfileInfoRef = useRef<BottomSheetRef>(null);
 
   const { data, isFetching, refetch } = useSwipeableContent();
   const dataList = useMemo(() => {
@@ -345,6 +347,16 @@ const MemeSwipeScreen = () => {
             item={currentMeme}
             onPressCreatorInfo={onPressCreatorInfo}
             onPressReport={onPressReport}
+            onPreAddToMyProfile={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              memeOptionsSheetRef.current?.dismiss();
+              memeReasonSheetRef.current?.present();
+            }}
+            onPreInfo={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              memeOptionsSheetRef.current?.dismiss();
+              memeAddMyProfileInfoRef.current?.present();
+            }}
             onPresShare={() => {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
               memeOptionsSheetRef.current?.dismiss();
@@ -431,6 +443,9 @@ const MemeSwipeScreen = () => {
       </BottomSheet>
       <BottomSheet ref={memeReasonSheetRef}>
         <MemeReasonBottomSheet />
+      </BottomSheet>
+      <BottomSheet ref={memeAddMyProfileInfoRef}>
+        <ShowOffHumorSheet />
       </BottomSheet>
     </MemeShareSheetProvider>
   );

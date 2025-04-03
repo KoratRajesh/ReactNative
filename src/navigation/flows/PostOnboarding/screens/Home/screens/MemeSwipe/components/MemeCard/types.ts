@@ -31,4 +31,7 @@ export interface Props {
   onLongPress?: () => void;
   setTotalPlayBackTime: (time: number) => void;
   onTapHandleName: () => void;
+  onLolPress: () => void;
+  onMehPress: () => void;
+  onRelatePress: () => void;
 }

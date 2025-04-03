@@ -16,14 +16,12 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 
 import { DBNotificationItem } from '@types';
-import { HeaderProfileButton } from '../../../../components';
 import { NavigationProp } from '../../types';
 import { View } from 'react-native';
 import firestore from '@react-native-firebase/firestore';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
 import { useRealm } from '@realm/react';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { PreferenceTypes } from '@navigation/flows/PostOnboarding/screens/Preferences/types';
 
 const Header = () => {
@@ -31,28 +29,6 @@ const Header = () => {
 
   useNotificationCenterQuery();
   const navigation = useNavigation<NavigationProp>();
-
-  const navigateToProfileScreen = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MyProfileScreen,
-      eventName: 'Opened',
-    });
-    const openEditProfile = primitiveStorage.getBoolean(
-      MetaInfoStorageKeys.OpenEditProfileFirstTime
-    );
-    if (openEditProfile) {
-      primitiveStorage.delete(MetaInfoStorageKeys.OpenEditProfileFirstTime);
-      navigation.navigate('UserProfile', {
-        screen: 'UserProfileEdit',
-        params: { openCompletetionModal: true },
-      });
-    } else {
-      navigation.navigate('UserProfile', {
-        screen: 'UserProfileOverview',
-        params: { initialCard: 'SUBSCRIPTION' },
-      });
-    }
-  };
 
   const navigateToMemePreferencesScreen = () => {
     navigation.navigate('Preferences', {
@@ -139,7 +115,6 @@ const Header = () => {
 
   return (
     <View style={styles.header}>
-      <HeaderProfileButton onPress={navigateToProfileScreen} />
       <View style={styles.headerText}>
         <OutlinedText shadowVariant="sm" variant="h2-pro">
           SCHMOOZE
