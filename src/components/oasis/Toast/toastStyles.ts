@@ -27,6 +27,16 @@ const styles = StyleSheet.create({
     paddingVertical: dimensions[1],
   },
   infoText: { color: colors.common.white },
+  infoTextWrapper: {
+    alignContent: 'center',
+    alignItems: 'center',
+    backgroundColor: colors.typography.vampireBlack,
+    borderRadius: borderRadii['xs'],
+    marginHorizontal: dimensions[4],
+    marginTop: dimensions[2],
+    paddingHorizontal: dimensions[2],
+    paddingVertical: dimensions[1],
+  },
   infoWrapper: {
     borderRadius: dimensions[1],
     paddingHorizontal: dimensions[2],

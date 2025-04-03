@@ -11,4 +11,6 @@ export interface Props {
   onSwipe: (action: MemeSwipeAction) => void;
   isRelateDisabled?: boolean;
   isEnabled?: boolean;
+  enableAfterDelay?: boolean;
+  isFirstCard?: boolean;
 }

@@ -15,3 +15,4 @@ export { default as ReportPostBottomSheet } from './ReportPostBottomSheet';
 export { default as SexualWellnessCard } from './SexualWellnessCard';
 export { default as MemeCreatorInfoBottomSheet } from './MemeCreatorInfoBottomSheet';
 export { default as MemeSourceInfoBottomSheet } from './MemeSourceInfoBottomSheet';
+export { default as MemeOfficerHiringCard } from './MemeOfficerHiringCard';

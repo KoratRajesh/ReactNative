@@ -34,6 +34,8 @@ const SuggestionContainer = forwardRef<SuggestionRef, Props>(
     );
     const [showTip, setShowTip] = useState(false);
     const firstClickRef = useRef(false);
+    const sendSuggestionEventRef = useRef(false);
+    const sendShuffleEventRef = useRef(false);
     const [shuffleClickCount, setShuffleClickCount] = useState(0);
 
     const debouncedShuffleClickCount = debounce(
@@ -69,16 +71,26 @@ const SuggestionContainer = forwardRef<SuggestionRef, Props>(
     // set inital state so that the list never looks empty
 
     const shuffleItems = useCallback(() => {
+      if (flow === 'onboarding') {
+        if (!sendShuffleEventRef.current) {
+          sendShuffleEventRef.current = true;
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.OnboardingBingelist,
+            eventName: 'Shuffle button',
+          });
+        }
+      } else {
+        AnalyticsManager.logEvent({
+          eventName: 'shuffle_watchlist',
+          eventType: EventEnum.Bingelist,
+          properties: { flow },
+        });
+      }
       if (!firstClickRef.current) {
         firstClickRef.current = true;
       }
       debouncedShuffleClickCount((prevCount) => prevCount + 1);
       Keyboard.dismiss();
-      AnalyticsManager.logEvent({
-        eventName: 'shuffle_watchlist',
-        eventType: EventEnum.Bingelist,
-        properties: { flow },
-      });
     }, [debouncedShuffleClickCount, flow]);
 
     const showWarningToast = useCallback(() => {
@@ -101,6 +113,15 @@ const SuggestionContainer = forwardRef<SuggestionRef, Props>(
 
     const onClick = useCallback(
       (clickedItem: InitWatchlist) => {
+        if (flow === 'onboarding') {
+          if (!sendSuggestionEventRef.current) {
+            sendSuggestionEventRef.current = true;
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.OnboardingBingelist,
+              eventName: 'Added from suggestions',
+            });
+          }
+        }
         if (!firstClickRef.current) {
           firstClickRef.current = true;
           setShowTip(true);
@@ -120,7 +141,7 @@ const SuggestionContainer = forwardRef<SuggestionRef, Props>(
         updateSelectedState(clickedItem, true);
         onAdd({ ...clickedItem, selectedFrom: 'suggestion' });
       },
-      [items, onAdd, showWarningToast, updateSelectedState]
+      [flow, items, onAdd, showWarningToast, updateSelectedState]
     );
 
     useImperativeHandle(ref, () => ({

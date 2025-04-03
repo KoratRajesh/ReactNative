@@ -1,11 +1,13 @@
 import {
   BaseButton,
+  BottomModal,
+  BottomModalRef,
   BottomSheet,
   BottomSheetRef,
   StyledText,
   TextField,
 } from '@components';
-import { Keyboard, View } from 'react-native';
+import { Keyboard, Pressable, View } from 'react-native';
 import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import { BasicDetailsTile } from '../../BasicDetailsTile';
@@ -21,6 +23,7 @@ const WorkField = forwardRef<FieldRef, Props>(({ onSave }, ref) => {
     notifyOnChangeProps: ['data'],
   });
   const [isForUpdate, setIsForUpdate] = useState(false);
+  const hasData = workplace.length > 0;
 
   const { mutateAsync, isLoading } = useUserDetailsMutation({
     onError: () => {
@@ -39,9 +42,26 @@ const WorkField = forwardRef<FieldRef, Props>(({ onSave }, ref) => {
   };
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
+  const menuSheetRef = useRef<BottomModalRef>(null);
+  const openMenuSheet = () => {
+    menuSheetRef.current?.present();
+  };
+
+  const closeMenuAndOpenBottomSheet = () => {
+    menuSheetRef.current?.dismiss();
+    bottomSheetRef.current?.present();
+  };
+  const closeMenuAndDeleteWork = async () => {
+    await mutateAsync({ work: '' });
+    menuSheetRef.current?.dismiss();
+  };
   const onclickEdit = () => {
     setIsForUpdate(!!workplace?.length);
-    bottomSheetRef.current?.present();
+    if (hasData) {
+      openMenuSheet();
+    } else {
+      bottomSheetRef.current?.present();
+    }
   };
 
   useImperativeHandle(ref, () => ({
@@ -70,6 +90,24 @@ const WorkField = forwardRef<FieldRef, Props>(({ onSave }, ref) => {
           onSave={updateWork}
         />
       </BottomSheet>
+      <BottomModal ref={menuSheetRef}>
+        <View style={styles.menu}>
+          <Pressable
+            style={styles.menuOption}
+            onPress={closeMenuAndOpenBottomSheet}
+          >
+            <StyledText style={styles.optionText} variant="b1-m">
+              Update your work
+            </StyledText>
+          </Pressable>
+          <View style={styles.divider} />
+          <Pressable style={styles.menuOption} onPress={closeMenuAndDeleteWork}>
+            <StyledText style={styles.deleteOptionText} variant="b1-m">
+              Remove this section
+            </StyledText>
+          </Pressable>
+        </View>
+      </BottomModal>
     </View>
   );
 });

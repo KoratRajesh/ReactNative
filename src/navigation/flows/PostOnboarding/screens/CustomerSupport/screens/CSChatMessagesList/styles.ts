@@ -13,7 +13,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   headerWrapper: { paddingHorizontal: gridSystem.screenGrid.horizontalPadding },
-  keyboardFrame: { flex: 1, gap: dimensions[2] },
+  keyboardFrame: { flex: 1 },
   listFallback: { flex: 1 },
   wrapper: {
     flex: 1,

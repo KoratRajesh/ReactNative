@@ -83,13 +83,6 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
     },
   });
   const saveMemeSeeds = () => {
-    AnalyticsManager.logEvent({
-      eventName: 'Meme Vibe L1 Tags',
-      eventType: EventEnum.OnboardingMemeVibe,
-      properties: {
-        tags: Array.from(selectedSeeds.keys()),
-      },
-    });
     if (selectedSeeds.length < MIN_MEME_VIBE_SELECTIONS) {
       Toast.show({
         visibilityTime: 3000,

@@ -13,6 +13,7 @@ import type { Props } from './types';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useUserDetailsQuery } from '@hooks';
 import { getAge } from '@utils';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const SchmoozerScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -22,6 +23,10 @@ const SchmoozerScreen = ({ navigation, route }: Props) => {
   const { data } = useUserDetailsQuery();
 
   const onSubmit = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingWelcomeScreen,
+      eventName: 'Continue button',
+    });
     const isUnderAge = (getAge(data?.dob ?? new Date()) ?? 0) < 18;
     if (isUnderAge) {
       navigation.navigate('MemeVibeInit');

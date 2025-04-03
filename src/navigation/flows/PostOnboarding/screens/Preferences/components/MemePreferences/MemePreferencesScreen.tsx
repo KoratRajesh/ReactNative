@@ -6,7 +6,7 @@ import {
   LanguageSeedsSection,
   VibeSeedsSection,
 } from './components';
-import { AppState, Modal, Pressable, ScrollView, View } from 'react-native';
+import { AppState, Modal, ScrollView, View } from 'react-native';
 import type { Props, SeedRef } from './types';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -20,7 +20,7 @@ import Constants from 'expo-constants';
 import FastImage from 'react-native-fast-image';
 import { MemePreferenceIntervention } from '@navigation/flows/PostOnboarding/interventions';
 import { QueryKeyGenerator } from '@utils';
-import { Show, StyledText } from '@components';
+import { Show } from '@components';
 import Toast from 'react-native-toast-message';
 import { dimensions } from '@foundation';
 import styles from './styles';
@@ -32,11 +32,11 @@ const MIN_MEME_VIBE_SELECTIONS: number =
   Constants.expoConfig?.extra?.userMemeVibeMinCount;
 
 const MemeVibeScreen = ({
-  goToMatchPreferences,
   vibeSeed,
   removedSeed,
   vibeSeedsSectionRef,
   openPrefModal,
+  setSwipeEnabled,
 }: Props) => {
   const [isPreferenceChanged, setIsPreferenceChanged] = useState(false);
   const navigation = useNavigation();
@@ -58,6 +58,16 @@ const MemeVibeScreen = ({
 
   const { mutate: seedMutate } = useMemeSeedsMutation({
     onSettled: () => setIsPreferenceChanged(false),
+    onSuccess: () => {
+      Toast.show({
+        visibilityTime: 3000,
+        type: 'infoTextToast',
+        props: {
+          text: `Preference changes are saved`,
+        },
+        position: 'top',
+      });
+    },
   });
   const [memePreferenceModal, setMemePreferenceModal] = useState(false);
 
@@ -205,24 +215,6 @@ const MemeVibeScreen = ({
     };
   }, [navigation, saveSeedQueryData]);
 
-  const switchToMatchPreferences = () => {
-    const selectedVibeSeeds =
-      vibeSeedsSectionRef.current?.getSelectedTopics() ?? [];
-    if (selectedVibeSeeds.length < MIN_MEME_VIBE_SELECTIONS) {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-      Toast.show({
-        visibilityTime: 3000,
-        type: 'infoIconToast',
-        props: {
-          text: `Select at least ${MIN_MEME_VIBE_SELECTIONS} topics to continue`,
-        },
-        position: 'bottom',
-      });
-      return;
-    }
-    goToMatchPreferences();
-  };
-
   return (
     <View style={{ marginTop: dimensions[4] }}>
       <Show
@@ -245,6 +237,7 @@ const MemeVibeScreen = ({
           <VibeSeedsSection
             ref={vibeSeedsSectionRef}
             setIsPreferenceChanged={setIsPreferenceChanged}
+            setSwipeEnabled={setSwipeEnabled}
           />
           <View style={styles.divider} />
           <CategorySeedsSection
@@ -256,18 +249,6 @@ const MemeVibeScreen = ({
             ref={languageSeedsSectionRef}
             setIsPreferenceChanged={setIsPreferenceChanged}
           />
-          <Pressable
-            style={styles.preferenceButtonWrap}
-            onPress={switchToMatchPreferences}
-          >
-            <FastImage
-              source={require('@assets/images/common/Forward.webp')}
-              style={styles.image}
-            />
-            <StyledText style={styles.preferenceButtonText} variant="b1-m">
-              Match Preferences
-            </StyledText>
-          </Pressable>
         </ScrollView>
       </Show>
       <Modal

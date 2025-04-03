@@ -1,13 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import {
-  dimensions,
-  gridSystem,
-  colors,
-  borderRadii,
-  borderWidths,
-  stroke,
-} from '@foundation';
+import { dimensions, gridSystem, colors, stroke } from '@foundation';
 
 const styles = StyleSheet.create({
   divider: {
@@ -34,18 +27,6 @@ const styles = StyleSheet.create({
   },
   preferenceButtonText: {
     color: colors.primary.yaleBlue,
-  },
-  preferenceButtonWrap: {
-    alignItems: 'center',
-    alignSelf: 'center',
-    backgroundColor: colors.primary.blueShadesBlue_10,
-    borderColor: colors.primary.yaleBlue,
-    borderRadius: borderRadii['lg'],
-    borderWidth: borderWidths['thick'],
-    flexDirection: 'row',
-    gap: dimensions[2],
-    height: dimensions[9],
-    paddingHorizontal: dimensions[5],
   },
   scrollWrapper: { gap: dimensions[6] },
   title: {

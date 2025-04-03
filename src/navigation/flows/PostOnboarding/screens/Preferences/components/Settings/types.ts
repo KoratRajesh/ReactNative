@@ -1,5 +1,4 @@
 export interface Props {
-  goToMemePreferences: () => void;
   scrollToPauseAccount?: boolean;
 }
 

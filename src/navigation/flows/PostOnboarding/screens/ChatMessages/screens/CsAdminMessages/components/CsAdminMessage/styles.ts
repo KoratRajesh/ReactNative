@@ -2,11 +2,14 @@ import { colors } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
+  button: { marginTop: 8 },
+  divider: {
+    backgroundColor: colors.greenShades.greenDull2,
+    height: 1,
+    width: '100%',
+  },
   link: {
-    borderTopColor: colors.divider.dividerBlueDiv,
-    borderTopWidth: 1,
     color: colors.primary.yaleBlue,
-    marginTop: 8,
     paddingTop: 8,
     textAlign: 'center',
   },
