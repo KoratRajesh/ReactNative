@@ -26,7 +26,6 @@ const PrimaryButton = ({
   variant = 'blue',
   iconPosition = 'left',
   textColor,
-  showShadow,
   ...props
 }: Props) => {
   const { bounceAnimation, extrudeButton, flattenButton } =
@@ -43,7 +42,7 @@ const PrimaryButton = ({
     bounceAnimation,
     isDisabled,
     size,
-    showShadow,
+    showShadow: !isDisabled,
     contentColor: colors.contentColor,
     backgroundColor: colors.backgroundColor,
     disabledBackgroundColor: colors.disabledBackgroundColor,
@@ -53,23 +52,19 @@ const PrimaryButton = ({
   // TODO: Add design-accurate spinner
   const renderedIcon = isLoading ? (
     <ActivityIndicator
-      color={colors[isDisabled ? 'disabledLoaderColor' : 'loaderColor']}
+      color={isDisabled ? colors.disabledLoaderColor : colors.loaderColor}
     />
   ) : (
     icon
   );
-
-  const disabledStyles = {
-    borderColor: colors.disabledBorderColor,
-  };
 
   const textVariant = size === 'sm' ? 'b1-m' : size === 'xs' ? 'b2-m' : 'h4';
   const labelStyle = {
     color: textColor
       ? textColor
       : isDisabled
-      ? colors['disabledContentColor']
-      : colors['contentColor'],
+      ? colors.disabledContentColor
+      : colors.contentColor,
   };
   const borderMap = {
     sm: borderRadii.lg,
@@ -83,12 +78,8 @@ const PrimaryButton = ({
       accessible
       accessibilityRole="button"
       disabled={isDisabled || isLoading}
+      style={[styles.wrapper, styles[`${size}Wrapper`]]}
       testID={testID}
-      style={[
-        styles.wrapper,
-        styles[`${size}Wrapper`],
-        isDisabled ? disabledStyles : null,
-      ]}
       onPress={onPress}
       onPressIn={flattenButton}
       onPressOut={extrudeButton}

@@ -1,13 +1,14 @@
 import { colors } from '@foundation';
 
-const disabledBorderColor = '#92CCF3';
 const colorSchemes = {
   blue: {
     backgroundColor: colors.primary.yaleBlue,
     contentColor: colors.typography.typoWhite,
     disabledBackgroundColor: colors.primary.blueShadesBlue_10,
     pressedBackgroundColor: colors.primary.yaleBlue,
-    disabledBorderColor: disabledBorderColor,
+    disabledContentColor: colors.typography.blueDisabled,
+    loaderColor: colors.common.black,
+    disabledLoaderColor: colors.primary.yaleBlue,
   },
 } as const;
 
