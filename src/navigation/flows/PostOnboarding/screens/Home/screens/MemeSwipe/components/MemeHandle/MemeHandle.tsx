@@ -9,7 +9,7 @@ const MemeHandle = ({
   onTapHandleName,
   showCreatorDetails,
   handleName,
-  platformUrl,
+  platformMemeCardUrl,
   profilePhoto,
 }: Props) => {
   const handle =
@@ -19,17 +19,22 @@ const MemeHandle = ({
       <Show
         when={showCreatorDetails}
         fallback={
-          <FastImage source={{ uri: platformUrl }} style={styles.handleImage} />
+          <FastImage
+            source={{ uri: platformMemeCardUrl }}
+            style={styles.handleImage}
+          />
         }
       >
         <Show
           when={!!profilePhoto}
           fallback={
-            <FastImage
-              resizeMode="contain"
-              source={require('@images/UGCFlow/featured-avtar.webp')}
-              style={styles.creatorImageFrame}
-            />
+            <View style={styles.creatorFallbackView}>
+              <FastImage
+                resizeMode="contain"
+                source={require('@images/UGCFlow/featured-avtar.webp')}
+                style={styles.creatorFallbackImage}
+              />
+            </View>
           }
         >
           <View style={styles.creatorAvtar}>
@@ -53,7 +58,7 @@ const MemeHandle = ({
       </StyledText>
       <Show when={showCreatorDetails}>
         <FastImage
-          source={require('@images/profile-verification-screen/blue-tick.webp')}
+          source={require('@images/profile-verification-screen/bw-tick.webp')}
           style={styles.handleVerifiedIcon}
         />
       </Show>

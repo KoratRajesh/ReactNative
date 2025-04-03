@@ -2,6 +2,6 @@ export type Props = {
   onTapHandleName: () => void;
   showCreatorDetails: boolean;
   handleName: string;
-  platformUrl: string;
+  platformMemeCardUrl: string;
   profilePhoto: string | undefined;
 };

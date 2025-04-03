@@ -1,9 +1,8 @@
 import * as Haptics from 'expo-haptics';
 
 import { AnalyticsManager, EventEnum } from '@managers';
-import { Animated, Pressable, View } from 'react-native';
+import { Animated, Pressable, View, StyleSheet } from 'react-native';
 import {
-  ForwardIcon,
   MuteIcon,
   NoAudioIcon,
   Show,
@@ -35,6 +34,10 @@ import { styles } from './styles';
 import { useCardOffset } from '../../providers';
 import { useQueryClient } from '@providers';
 import MemeReplayAction from '../MemeReplayAction';
+import MemeReactionsBar from '../MemeReactionsBar';
+import { Blurhash } from 'react-native-blurhash';
+import BlurView from 'expo-blur/build/BlurView';
+import MemeHandle from '../MemeHandle';
 
 const ANIMATION_CUTOFF = 10;
 
@@ -54,6 +57,9 @@ const MemeCard = ({
   setTotalPlayBackTime,
   isSwiping,
   onTapHandleName,
+  onLolPress,
+  onMehPress,
+  onRelatePress,
 }: Props) => {
   const isVideo = data.type === 'video';
   const videoRef = useRef<Video>(null);
@@ -238,8 +244,6 @@ const MemeCard = ({
     }
   }, []);
 
-  const name = data.creatorDetails?.handleName ?? data.handleName ?? '';
-  const handleName = name.length > 20 ? name.slice(0, 20) + '...' : name;
   return (
     <Pressable
       onLayout={(event) => setCardHeight(event.nativeEvent.layout.height)}
@@ -254,27 +258,50 @@ const MemeCard = ({
           swipeCutoffX={swipeCutoffX}
           swipeCutoffY={swipeCutoffY}
         >
-          {/* TODO: Replace hardcoded blurhash value with actual value. */}
-
-          {!isVideo || (isVideo && !autoPlayDisabled) ? (
-            <CardContent
-              ref={videoRef}
-              blurhash={data.blurhash}
-              contentUrl={data.contentUrl}
-              isFirst={isFirst}
-              isMuted={isMuted}
-              isVideo={isVideo}
-              setTotalPlayBackTime={setTotalPlayBackTime}
-              shouldPlayVideo={isFirst ? !autoPlayDisabled : false}
-            />
-          ) : (
-            <FastImage
-              resizeMode="contain"
-              source={{ uri: data.thumbnailUrl }}
-              style={styles.memeImage}
-            />
-          )}
-
+          <View style={styles.wrapper}>
+            <Show when={!isVideo || (isVideo && !autoPlayDisabled)}>
+              <Blurhash
+                blurhash={data.blurhash}
+                style={StyleSheet.absoluteFillObject}
+              />
+            </Show>
+            <View style={styles.headerInfoView}>
+              <BlurView
+                intensity={30}
+                style={styles.headerBlur}
+                tint="systemThinMaterialDark"
+              >
+                <View style={styles.trendingNowChip}>
+                  <StyledText style={styles.trendingNowText} variant="b1">
+                    Trending now 🔥
+                  </StyledText>
+                </View>
+              </BlurView>
+            </View>
+            {!isVideo || (isVideo && !autoPlayDisabled) ? (
+              <CardContent
+                ref={videoRef}
+                // blurhash={data.blurhash}
+                contentUrl={data.contentUrl}
+                isFirst={isFirst}
+                isMuted={isMuted}
+                isVideo={isVideo}
+                setTotalPlayBackTime={setTotalPlayBackTime}
+                shouldPlayVideo={isFirst ? !autoPlayDisabled : false}
+              />
+            ) : (
+              <FastImage
+                resizeMode="contain"
+                source={{ uri: data.thumbnailUrl }}
+                style={styles.memeImage}
+              />
+            )}
+            <View style={styles.footerInfoView}>
+              <BlurView intensity={30} style={styles.footerBlur} tint="dark">
+                <View />
+              </BlurView>
+            </View>
+          </View>
           <Show when={autoPlayDisabled ? isVideo && !isSwiping : false}>
             <View
               style={[
@@ -342,6 +369,11 @@ const MemeCard = ({
             onMenuPress={onLongPress}
             onSharePress={onSharePress}
           />
+          <MemeReactionsBar
+            onLolPress={onLolPress}
+            onMehPress={onMehPress}
+            onRelatePress={onRelatePress}
+          />
           <Show when={showReplay}>
             <MemeReplayAction onReplayPress={onReplayVideoPress} />
           </Show>
@@ -355,57 +387,15 @@ const MemeCard = ({
             buttonOverlayStyles,
           ]}
         >
-          <Pressable style={styles.IGhandle} onPress={onTapHandleName}>
-            <Show
-              when={!!data.creatorDetails}
-              fallback={
-                <FastImage
-                  source={{ uri: data.platformMemeCardUrl ?? '' }}
-                  style={styles.handleImage}
-                />
-              }
-            >
-              <Show
-                when={!!data.creatorDetails?.profilePhoto}
-                fallback={
-                  <View style={styles.creatorFallbackView}>
-                    <FastImage
-                      resizeMode="contain"
-                      source={require('@images/UGCFlow/featured-avtar.webp')}
-                      style={styles.creatorFallbackImage}
-                    />
-                  </View>
-                }
-              >
-                <View style={styles.creatorAvtar}>
-                  <FastImage
-                    resizeMode="contain"
-                    source={require('@images/UGCFlow/fc-frame.webp')}
-                    style={styles.creatorImageFrame}
-                  />
-                  <FastImage
-                    resizeMode="cover"
-                    source={{ uri: data.creatorDetails?.profilePhoto ?? '' }}
-                    style={styles.creatorPhoto}
-                  />
-                </View>
-              </Show>
-            </Show>
-            <StyledText
-              numberOfLines={1}
-              style={styles.handleName}
-              variant="b2-m"
-            >
-              {handleName}
-            </StyledText>
-            <Show when={!!data.creatorDetails}>
-              <FastImage
-                source={require('@images/profile-verification-screen/bw-tick.webp')}
-                style={styles.handleVerifiedIcon}
-              />
-            </Show>
-            <ForwardIcon color={colors.background.white} size={12} />
-          </Pressable>
+          <MemeHandle
+            platformMemeCardUrl={data.platformMemeCardUrl ?? ''}
+            profilePhoto={data.creatorDetails?.profilePhoto}
+            showCreatorDetails={!!data.creatorDetails}
+            handleName={
+              data.creatorDetails?.handleName ?? data.handleName ?? ''
+            }
+            onTapHandleName={onTapHandleName}
+          />
         </ReAnimated.View>
       </Show>
     </Pressable>

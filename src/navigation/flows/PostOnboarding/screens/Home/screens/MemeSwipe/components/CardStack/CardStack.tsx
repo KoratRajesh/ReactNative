@@ -50,6 +50,10 @@ const CardStack = ({
   const swipeHandlerData = useContext(SwipeHandlerProviderValueContext);
 
   const playbackTimeMap = useRef(new Map<number, number>());
+  const swipeableRef = useRef<{
+    swipeLeft: () => void;
+    swipeRight: () => void;
+  } | null>(null);
   for (let index = 0; index < maxRenderedCardsCount; index++) {
     const isFirstCard = index === 0;
     const itemData = list[index];
@@ -99,6 +103,39 @@ const CardStack = ({
       playbackTimeMap.current[itemData.id] = time;
     };
 
+    // Shared values for card position
+    // const onLolPress = () => {
+    //   console.log('====> LOL');
+    //   runOnJS(onSwipe)('LOL');
+    // };
+    // const onMehPress = () => {
+    //   console.log('====> MEH');
+    // };
+    // const onRelatePress = () => {
+    //   console.log('====> RELATE');
+    // };
+    const onLolPress = () => {
+      swipeableRef.current?.swipeRight();
+      // translationX.value = withSequence(
+      //   withTiming(EXIT_DISTANCE_X, { duration: 500 }),
+      //   withDelay(500, withTiming(100, { duration: 0 }))
+      // );
+      // swipeHandler('SCHMOOZE');
+    };
+    const onMehPress = () => {
+      swipeableRef.current?.swipeLeft();
+      // translationX.value = withSequence(
+      //   withTiming(-EXIT_DISTANCE_X, { duration: 500 }),
+      //   withDelay(500, withTiming(100, { duration: 0 }))
+      // );
+      // swipeHandler('SNOOZE');
+    };
+
+    const onRelatePress = () => {
+      console.log('=====');
+      // swipeHandler('RELATE');
+    };
+
     switch (itemData.bucket) {
       case 'two_x_memes_exhausted':
         renderedCard = <TwoXExhaustedCard />;
@@ -142,7 +179,10 @@ const CardStack = ({
             setTotalPlayBackTime={setTotalPlayBackTime}
             swipeCutoffX={X_CUTOFF}
             swipeCutoffY={Y_CUTOFF}
+            onLolPress={onLolPress}
             onLongPress={longPressHandler}
+            onMehPress={onMehPress}
+            onRelatePress={onRelatePress}
             onSharePress={sharePressHandler}
             onTapHandleName={onHandleNamePress}
           />
@@ -169,6 +209,7 @@ const CardStack = ({
     renderedCards.push(
       <Swipeable
         key={itemData.id}
+        ref={swipeableRef}
         enableAfterDelay={enableAfterDelay}
         isEnabled={!isSwipeDisabled}
         isFirstCard={isFirstCard}
