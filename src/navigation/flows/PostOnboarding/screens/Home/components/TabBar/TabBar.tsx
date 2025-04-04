@@ -26,7 +26,7 @@ const TabBar = ({ navigation, state }: Props) => {
   const { data } = useAIBotFeatureQuery({});
   const footerStyle: ViewStyle = {
     ...styles.tabBar,
-    paddingTop: dimensions[2],
+    paddingTop: dimensions[3],
     paddingBottom: Math.max(0, dimensions[7]),
   };
 

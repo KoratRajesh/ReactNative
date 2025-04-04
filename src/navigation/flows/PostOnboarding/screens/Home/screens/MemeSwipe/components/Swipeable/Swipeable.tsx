@@ -1,5 +1,9 @@
 import { GestureDetector, Gesture } from 'react-native-gesture-handler';
-import Animated from 'react-native-reanimated';
+import Animated, {
+  runOnJS,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { CardOffsetProvider } from '../../providers';
 
@@ -15,8 +19,20 @@ import styles from './styles';
 import type { Props } from './types';
 import { useEffect, useState } from 'react';
 import { forwardRef, useImperativeHandle } from 'react';
+import { Dimensions } from 'react-native';
+import * as Haptics from 'expo-haptics';
 
 const ENABLE_SWIPE_DELAY = 3000;
+const SCREEN_WIDTH = Dimensions.get('screen').width;
+const EXIT_DISTANCE_X = SCREEN_WIDTH * 1.5; // Card should go off-screen
+const SWIPE_THRESHOLD_X = SCREEN_WIDTH * 0.25; // 30% of width
+
+const timingConfig = { duration: 500 };
+const springConfig = {
+  stiffness: 120,
+  damping: 10,
+  mass: 0.5,
+};
 const Swipeable = forwardRef(
   (
     {
@@ -52,7 +68,6 @@ const Swipeable = forwardRef(
       doubleTapGesture,
       doubleTapOffsetY,
       doubleTapOpacity,
-      triggerSwipe,
     } = useCardSwipeGesture({
       onSwipe,
       xCutoff,
@@ -75,14 +90,61 @@ const Swipeable = forwardRef(
       doubleTapGesture.enabled(isCardEnabled)
     );
 
+    // useImperativeHandle(ref, () => ({
+    //   swipeLeft: () => {
+    //     console.log('=====> swipeLeft ====> ');
+    //     triggerSwipe('left');
+    //   },
+    //   swipeRight: () => {
+    //     console.log('=====> swipeRight ====> ');
+    //     triggerSwipe('right');
+    //   },
+    // }));
+
+    const triggerHapticFeedback = () => {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    };
+
     useImperativeHandle(ref, () => ({
       swipeLeft: () => {
-        console.log('=====> swipeLeft ====> ');
-        triggerSwipe('left');
+        const animationEndCallback = (hasFinished: boolean) => {
+          if (hasFinished && onSwipe) {
+            runOnJS(onSwipe)('SNOOZE');
+            translationX.value = withSpring(0, springConfig);
+            translationY.value = withSpring(0, springConfig);
+          }
+        };
+        translationX.value = withTiming(
+          -SWIPE_THRESHOLD_X,
+          { duration: 200 },
+          () => {
+            runOnJS(triggerHapticFeedback)();
+            translationX.value = withTiming(
+              -EXIT_DISTANCE_X,
+              timingConfig,
+              animationEndCallback
+            );
+          }
+        );
       },
+
       swipeRight: () => {
         console.log('=====> swipeRight ====> ');
-        triggerSwipe('right');
+        translationX.value = withTiming(
+          SWIPE_THRESHOLD_X,
+          { duration: 250 },
+          () => {
+            runOnJS(triggerHapticFeedback)();
+            translationX.value = withTiming(
+              EXIT_DISTANCE_X,
+              timingConfig,
+              () => {
+                runOnJS(onSwipe)?.('SCHMOOZE');
+                translationX.value = withTiming(0, { duration: 0 });
+              }
+            );
+          }
+        );
       },
     }));
 

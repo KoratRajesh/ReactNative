@@ -61,7 +61,7 @@ import { useIsFocused } from '@react-navigation/native';
 import { useLocation } from '@navigation/flows/Blockers/hooks';
 import { useQueryClient } from '@providers';
 import Constants from 'expo-constants';
-import { UserProfileOverviewScreen } from '../UserProfile/screens';
+import UserProfileScreen from '../UserProfile';
 
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
 
@@ -516,7 +516,7 @@ const HomeScreen = ({ navigation }: Props) => {
                 name="ChatList"
               />
               <HomeScreenTabs.Screen
-                component={UserProfileOverviewScreen}
+                component={UserProfileScreen}
                 name="Profile"
               />
             </HomeScreenTabs.Navigator>
@@ -544,7 +544,7 @@ const HomeScreen = ({ navigation }: Props) => {
                 name="ChatList"
               />
               <HomeScreenTabs.Screen
-                component={UserProfileOverviewScreen}
+                component={UserProfileScreen}
                 name="Profile"
               />
             </HomeScreenTabs.Navigator>

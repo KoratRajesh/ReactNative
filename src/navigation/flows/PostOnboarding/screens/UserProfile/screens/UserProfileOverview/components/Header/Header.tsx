@@ -83,7 +83,10 @@ const Header = ({ scrollOffset }: Props) => {
         current_profile_completion_score: percentComplete,
       },
     });
-    navigation.navigate('UserProfileEdit', { incognitoStatus: false });
+    navigation.navigate('UserProfile', {
+      screen: 'UserProfileEdit',
+      params: { incognitoStatus: false },
+    });
   };
 
   const navigateToSettingsScreen = () => {
@@ -101,7 +104,9 @@ const Header = ({ scrollOffset }: Props) => {
       eventType: EventEnum.MyProfileScreen,
       eventName: 'Bookmark button',
     });
-    navigation.navigate('UserProfileBookmarks');
+    navigation.navigate('UserProfile', {
+      screen: 'UserProfileBookmarks',
+    });
   };
 
   return (

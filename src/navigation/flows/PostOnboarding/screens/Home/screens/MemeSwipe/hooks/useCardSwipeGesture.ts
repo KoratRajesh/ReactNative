@@ -94,6 +94,13 @@ const useCardSwipeGesture = ({
 
   const swipeGesture = Gesture.Pan()
     .enabled(isEnabled)
+    .onStart(() => {
+      hasTriggeredHaptic.value = false;
+      isHorizontalSwipe.value = false;
+      isVerticalSwipe.value = false;
+      if (setSwipeHandlerData)
+        runOnJS(setSwipeHandlerData)({ isSwiping: true });
+    })
     .onUpdate((e) => {
       let newX = e.translationX;
       let newY = e.translationY;
@@ -133,13 +140,6 @@ const useCardSwipeGesture = ({
         runOnJS(triggerHapticFeedback)();
         hasTriggeredHaptic.value = true;
       }
-    })
-    .onStart(() => {
-      hasTriggeredHaptic.value = false;
-      isHorizontalSwipe.value = false;
-      isVerticalSwipe.value = false;
-      if (setSwipeHandlerData)
-        runOnJS(setSwipeHandlerData)({ isSwiping: true });
     })
     .onEnd(() => {
       if (setSwipeHandlerData)
