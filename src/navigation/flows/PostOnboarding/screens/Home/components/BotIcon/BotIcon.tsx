@@ -78,6 +78,19 @@ const BotIcon = ({ isActive }: TabBarIconProps) => {
     [],
     animatedIconPropAdapter
   );
+  const earProps = useAnimatedProps(
+    () => {
+      return {
+        fill: interpolateColor(
+          activeAnimation.value,
+          [0, 1],
+          [colors.greenShades.gShadesGreen_4, colors.primary.yaleBlue]
+        ),
+      };
+    },
+    [],
+    animatedIconPropAdapter
+  );
 
   return (
     <View>
@@ -90,7 +103,7 @@ const BotIcon = ({ isActive }: TabBarIconProps) => {
           strokeWidth={1.2}
         />
         <AnimatedEllipse
-          animatedProps={shapeProps}
+          animatedProps={earProps}
           cx={15.8}
           cy={14.0414}
           fill="#6A8F00"
@@ -98,7 +111,7 @@ const BotIcon = ({ isActive }: TabBarIconProps) => {
           ry={1.6}
         />
         <AnimatedEllipse
-          animatedProps={shapeProps}
+          animatedProps={earProps}
           cx={8.2}
           cy={14.0414}
           fill="#6A8F00"
@@ -119,7 +132,7 @@ const BotIcon = ({ isActive }: TabBarIconProps) => {
           strokeWidth={1.2}
         />
         <AnimatedPath
-          animatedProps={shapeProps}
+          animatedProps={earProps}
           d="M20.5 18.998l.043-8 1.694 2.18a3 3 0 01-.041 3.734L20.5 18.998zM3.5 18.998l-.043-8-1.694 2.18a3 3 0 00.041 3.734L3.5 18.998z"
           fill="#6A8F00"
         />
