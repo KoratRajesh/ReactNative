@@ -168,6 +168,16 @@ const TabBar = ({ navigation, state }: Props) => {
     );
   });
 
+  const getCurrentAIBotScreen = (tabIndex: number) => {
+    const routes = navigation.getState().routes;
+    if (!routes) return false;
+    const aibotTab = routes[tabIndex];
+    if (!aibotTab || !aibotTab.state) return false;
+    const { routes: stackRoutes, index } = aibotTab.state;
+    const lastRoute = stackRoutes?.[index ?? 0];
+    return lastRoute?.name === 'PersonaSelectionScreen';
+  };
+
   const isOnReactToMatch = useMemo(() => {
     const stateFromNavigation = navigation.getState();
     if (stateFromNavigation.index !== 1) return false;
@@ -180,7 +190,10 @@ const TabBar = ({ navigation, state }: Props) => {
     return lastRouteName === 'ReactToMatch';
   }, [navigation]);
 
-  if (isOnReactToMatch) {
+  if (
+    isOnReactToMatch ||
+    (state.index === 2 && data?.isFeatureEnabled && !getCurrentAIBotScreen(2))
+  ) {
     return null;
   }
   return (
