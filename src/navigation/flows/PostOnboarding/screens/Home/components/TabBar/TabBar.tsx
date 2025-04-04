@@ -139,7 +139,7 @@ const TabBar = ({ navigation, state }: Props) => {
     return lastRouteName === 'ReactToMatch';
   }, [navigation]);
 
-  if (isOnReactToMatch || (state.index === 2 && data?.isFeatureEnabled)) {
+  if (isOnReactToMatch) {
     return null;
   }
   return (
