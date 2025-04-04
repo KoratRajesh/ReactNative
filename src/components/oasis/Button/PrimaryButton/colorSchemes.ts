@@ -8,7 +8,7 @@ const colorSchemes = {
     pressedBackgroundColor: colors.primary.yaleBlue,
     disabledContentColor: colors.typography.blueDisabled,
     loaderColor: colors.common.black,
-    disabledLoaderColor: colors.primary.yaleBlue,
+    disabledLoaderColor: colors.typography.blueDisabled,
   },
 } as const;
 

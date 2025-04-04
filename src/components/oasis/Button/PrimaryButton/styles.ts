@@ -10,7 +10,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     width: '100%',
   },
-  lgWrapper: { borderRadius: borderRadii.md, height: dimensions[13] },
+  lgWrapper: {
+    borderColor: colors.divider.dividerBlueDiv,
+    borderRadius: borderRadii.md,
+    height: dimensions[11],
+  },
   mdShadowView: {
     alignItems: 'center',
     height: '100%',
@@ -25,7 +29,6 @@ const styles = StyleSheet.create({
   },
   row: {
     alignItems: 'center',
-    flex: 1,
     justifyContent: 'center',
     // zIndex: Platform.select({ web: 1 }),
   },
@@ -40,11 +43,20 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.full,
     borderWidth: borderWidths.normal,
     height: dimensions[6],
+    overflow: 'hidden',
   },
   wrapper: {
     alignItems: 'center',
     justifyContent: 'center',
   },
+  xlShadowView: {
+    alignItems: 'center',
+    borderRadius: borderRadii.md,
+    height: '100%',
+    justifyContent: 'center',
+    width: '100%',
+  },
+  xlWrapper: { borderRadius: borderRadii.md, height: dimensions[13] },
 });
 
 export default styles;

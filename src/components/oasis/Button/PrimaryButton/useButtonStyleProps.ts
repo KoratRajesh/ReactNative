@@ -8,7 +8,7 @@ import {
 
 import { useDisabledAnimation } from '../shared';
 
-import { colors, innerShadows } from '@foundation';
+import { colors } from '@foundation';
 
 import type { ButtonSize } from './types';
 
@@ -33,6 +33,29 @@ const useButtonStyleProps = ({
   showShadow = true,
   size,
 }: Params) => {
+  const innerShadows = {
+    zero: {
+      x: 0,
+      y: 0,
+    },
+    sm: {
+      x: 2,
+      y: 4,
+    },
+    md: {
+      x: 0,
+      y: 0,
+    },
+    lg: {
+      x: 6,
+      y: 8,
+    },
+    xl: {
+      x: 8,
+      y: 10,
+    },
+  } as const;
+
   const disabledAnimation = useDisabledAnimation(isDisabled);
 
   const animatedBackgroundColor = useDerivedValue(() => {
@@ -62,7 +85,7 @@ const useButtonStyleProps = ({
 
     return color;
   });
-  const shadow = size === 'lg' ? innerShadows.lg : innerShadows.sm;
+  const shadow = innerShadows[size];
   const animatedShadowOffset = useDerivedValue(() => {
     const factor = bounceAnimation.value;
     return {

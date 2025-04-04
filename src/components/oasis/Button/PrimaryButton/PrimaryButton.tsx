@@ -22,7 +22,7 @@ const PrimaryButton = ({
   onPress,
   isDisabled = false,
   isLoading = false,
-  size = 'lg',
+  size = 'xl',
   variant = 'blue',
   iconPosition = 'left',
   textColor,
@@ -58,7 +58,7 @@ const PrimaryButton = ({
     icon
   );
 
-  const textVariant = size === 'sm' ? 'b1-m' : size === 'xs' ? 'b2-m' : 'h4';
+  const textVariant = size === 'sm' ? 'b2-m' : size === 'md' ? 'b1-m' : 'h4';
   const labelStyle = {
     color: textColor
       ? textColor
@@ -67,10 +67,10 @@ const PrimaryButton = ({
       : colors.contentColor,
   };
   const borderMap = {
-    sm: borderRadii.lg,
-    md: borderRadii.md,
+    xl: borderRadii.md,
     lg: borderRadii.md,
-    xs: borderRadii.md,
+    md: borderRadii.full,
+    sm: borderRadii.full,
   };
 
   return (
@@ -99,8 +99,8 @@ const PrimaryButton = ({
             contentWrapperStyle,
             {
               flexDirection: iconPosition === 'left' ? 'row' : 'row-reverse',
-              gap: size === 'xs' ? 4 : 8,
-              paddingHorizontal: size === 'xs' ? 8 : 20,
+              gap: size === 'sm' ? 4 : 8,
+              paddingHorizontal: 12,
             },
           ]}
         >
