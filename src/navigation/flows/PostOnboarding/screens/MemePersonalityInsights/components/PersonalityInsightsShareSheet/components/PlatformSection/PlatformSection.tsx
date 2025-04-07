@@ -116,8 +116,8 @@ const PlatformSection = ({
                 onCopyPress();
               } else if (item.name === 'Download') {
                 AnalyticsManager.logEvent({
-                  eventType: EventEnum.ShareBottomSheet,
-                  eventName: 'Download meme',
+                  eventType: EventEnum.MemeInsightCard,
+                  eventName: 'Download insight',
                   properties: {
                     postId: insightId,
 
@@ -134,7 +134,7 @@ const PlatformSection = ({
                 return;
               } else {
                 AnalyticsManager.logEvent({
-                  eventType: EventEnum.ShareBottomSheet,
+                  eventType: EventEnum.MemeInsightCard,
                   eventName: 'External Share',
                   properties: {
                     postId: insightId,
