@@ -31,13 +31,15 @@ const ShareMemeSheetContent = ({
   const token = useAuth((auth) => auth.token);
   return (
     <View style={styles.wrapper}>
-      <View style={styles.headerTitleWrapper}>
+      <View style={styles.addToProfile}>
         <AddMemeToMyProfileView
           from="share"
           imageUrl={data?.shareThumbnailUrl ?? ''}
           onPreAddToMyProfile={onPreAddToMyProfile}
           onPressInfo={onPressInfo}
         />
+      </View>
+      <View style={styles.headerTitleWrapper}>
         <FastImage
           source={{ uri: data.shareThumbnailUrl }}
           style={styles.image}

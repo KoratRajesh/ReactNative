@@ -3,6 +3,9 @@ import { StyleSheet } from 'react-native';
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
+  addToProfile: {
+    paddingHorizontal: dimensions[4],
+  },
   header: {
     backgroundColor: colors.monoVariants.chillGrey_1,
     gap: dimensions[5],

@@ -2,13 +2,7 @@ import * as Haptics from 'expo-haptics';
 
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Animated, Pressable, View, StyleSheet } from 'react-native';
-import {
-  MuteIcon,
-  NoAudioIcon,
-  Show,
-  StyledText,
-  UnMuteIcon,
-} from '@components';
+import { MuteIcon, NoAudioIcon, Show, UnMuteIcon } from '@components';
 import { colors, dimensions } from '@foundation';
 import { interpolate, useAnimatedStyle } from 'react-native-reanimated';
 import {
@@ -271,11 +265,11 @@ const MemeCard = ({
                 style={styles.headerBlur}
                 tint="systemThinMaterialDark"
               >
-                <View style={styles.trendingNowChip}>
+                {/* <View style={styles.trendingNowChip}>
                   <StyledText style={styles.trendingNowText} variant="b1">
                     Trending now 🔥
                   </StyledText>
-                </View>
+                </View> */}
               </BlurView>
             </View>
             {!isVideo || (isVideo && !autoPlayDisabled) ? (

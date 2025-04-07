@@ -1,6 +1,7 @@
 import { GestureDetector, Gesture } from 'react-native-gesture-handler';
 import Animated, {
   runOnJS,
+  withDelay,
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
@@ -144,6 +145,20 @@ const Swipeable = forwardRef(
               }
             );
           }
+        );
+      },
+      doubleTap: () => {
+        console.log('=====> doubleTap ====> ');
+        runOnJS(triggerHapticFeedback)();
+        const animationEndCallback = (hasFinished: boolean) => {
+          if (hasFinished && onSwipe) {
+            runOnJS(onSwipe)('RELATE');
+          }
+        };
+        doubleTapOpacity.value = withTiming(1, { duration: 600 });
+        doubleTapOffsetY.value = withDelay(
+          600,
+          withTiming(-1000, { duration: 600 }, animationEndCallback)
         );
       },
     }));

@@ -53,6 +53,7 @@ const CardStack = ({
   const swipeableRef = useRef<{
     swipeLeft: () => void;
     swipeRight: () => void;
+    doubleTap: () => void;
   } | null>(null);
   for (let index = 0; index < maxRenderedCardsCount; index++) {
     const isFirstCard = index === 0;
@@ -132,7 +133,7 @@ const CardStack = ({
     };
 
     const onRelatePress = () => {
-      console.log('=====');
+      swipeableRef.current?.doubleTap();
       // swipeHandler('RELATE');
     };
 
