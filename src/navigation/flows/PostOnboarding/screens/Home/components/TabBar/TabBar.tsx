@@ -160,7 +160,11 @@ const TabBar = ({ navigation, state }: Props) => {
         onPress={openTab}
       >
         {route.name === 'UserProfile' ? (
-          <HeaderProfileButton variant="blue" onPress={openTab} />
+          <HeaderProfileButton
+            isSelected={isActive}
+            variant="blue"
+            onPress={openTab}
+          />
         ) : (
           <IconComponent isActive={isActive} />
         )}

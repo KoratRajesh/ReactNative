@@ -25,6 +25,7 @@ import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/c
 import MatchWidget from '../MatchWidget';
 import MatchWidgetVisibilityDetector from '../MatchWidgetVisibilityDetector';
 import MemeLoadingFallback from '../MemeLoadingFallback';
+import MatchRecLoading from '../MatchRecLoading';
 import { MemeSwipeAction } from '../../types';
 import { NavigationProp } from '../../types';
 import { Props } from './types';
@@ -343,13 +344,21 @@ const ContentContainer = ({
   };
 
   // TODO: Add error fallback
+  const showMatchRecLoader = true;
   return (
     <>
       <MatchWidgetVisibilityDetector>
         <MatchWidget memeSwipeCount={MemeSwipeCountManager.swipeCount} />
       </MatchWidgetVisibilityDetector>
       <Show when={!isError}>
-        <Show fallback={<MemeLoadingFallback />} when={!isEmptyAndLoading}>
+        <Show
+          when={!isEmptyAndLoading}
+          fallback={
+            <Show fallback={<MemeLoadingFallback />} when={showMatchRecLoader}>
+              <MatchRecLoading />
+            </Show>
+          }
+        >
           <CardStack
             list={dataList}
             openReferralSheet={openReferralSheet}

@@ -1,4 +1,4 @@
 export type Props = {
-  goToProfileScreen: () => void;
+  // goToProfileScreen: () => void;
   goToSettingsScreen: () => void;
 };

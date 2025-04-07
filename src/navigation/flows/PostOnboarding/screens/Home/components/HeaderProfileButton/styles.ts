@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { borderRadii, colors, dimensions } from '@foundation';
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   bPercentBG: {
@@ -12,25 +12,35 @@ const styles = StyleSheet.create({
   image: {
     aspectRatio: 1 / 1,
     borderRadius: borderRadii.full,
-    height: dimensions[7],
+    height: 19.6,
+    marginLeft: 2.2,
+  },
+  outerCircular: {
+    aspectRatio: 1,
+    borderColor: colors.primary.yaleBlue,
+    borderRadius: borderRadii.full,
+    borderWidth: borderWidths.normal,
+    height: dimensions[6],
+    position: 'absolute',
+    top: -2.4,
   },
   percentWrapper: {
     alignContent: 'center',
     alignItems: 'center',
-    // backgroundColor: colors.semantics.cosmicYellowYellow_1,
-    // borderColor: colors.common.white,
     borderRadius: borderRadii.full,
-    borderWidth: 1.2,
-    bottom: 1,
-    height: 16,
+    borderWidth: borderWidths.thin,
+    bottom: 0,
+    height: 12,
     left: 0,
     position: 'absolute',
-    width: 28,
+    width: 24,
+  },
+  selectedPercentBg: {
+    backgroundColor: colors.background.arcticBlue,
+    borderColor: colors.divider.dividerBlueDiv,
   },
   wrapper: {
-    alignContent: 'center',
-    alignItems: 'center',
-    alignSelf: 'center',
+    justifyContent: 'center',
     paddingBottom: 6,
   },
   yPercentBG: {

@@ -256,16 +256,16 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   //   );
   // }, [queryClient]);
 
-  const goToProfileScreen = useCallback(() => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MyProfileScreen,
-      eventName: 'Opened',
-    });
-    navigation.navigate('UserProfile', {
-      screen: 'UserProfileOverview',
-      params: { initialCard: 'SUBSCRIPTION' },
-    });
-  }, [navigation]);
+  // const goToProfileScreen = useCallback(() => {
+  //   AnalyticsManager.logEvent({
+  //     eventType: EventEnum.MyProfileScreen,
+  //     eventName: 'Opened',
+  //   });
+  //   navigation.navigate('UserProfile', {
+  //     screen: 'UserProfileOverview',
+  //     params: { initialCard: 'SUBSCRIPTION' },
+  //   });
+  // }, [navigation]);
 
   const goToSettingsScreen = useCallback(() => {
     navigation.navigate('Preferences', {
@@ -632,7 +632,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     <>
       <View style={[styles.wrapper, wrapperStyle]}>
         <Header
-          goToProfileScreen={goToProfileScreen}
+          // goToProfileScreen={goToProfileScreen}
           goToSettingsScreen={goToSettingsScreen}
         />
         <Show fallback={<NoSchmoozedYouMatchesLayer />} when={hasMatches}>
