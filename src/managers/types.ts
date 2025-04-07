@@ -261,4 +261,8 @@ export enum EventEnum {
   DatingGoals = 'Dating goals',
   MemePreferences = 'Meme preferences',
   TabBar = 'Tab Bar',
+  MemeInsightProgressBar = 'Meme Insight Progress Bar',
+  MemeInsightFTUE = 'Meme Insight FTUE',
+  MemeInsightCard = 'Meme Insight Card',
+  MemeInsightSnackbar = 'Meme Insight Snackbar',
 }

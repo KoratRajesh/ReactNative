@@ -1,18 +1,19 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { FC, useMemo } from 'react';
 import { Platform, Pressable, View, ViewStyle } from 'react-native';
+import { useAIBotFeatureQuery, useFetchMemeInsightsQuery } from '@hooks';
 
 import BotIcon from '../BotIcon';
 import ChatIcon from '../ChatIcon';
 import FaceIcon from '../FaceIcon';
 import HeartIcon from '../HeartIcon';
 import type { HomeScreenRoute } from '../../types';
+import InsightsIcon from '../InsightsIcon';
 import type { Props } from './types';
 import type { TabBarIconProps } from '../types';
 import { WavyTopContainer } from '@components';
 import { dimensions } from '@foundation';
 import styles from './styles';
-import { useAIBotFeatureQuery } from '@hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const pathIconMap: Record<HomeScreenRoute, FC<TabBarIconProps>> = {
@@ -20,6 +21,7 @@ const pathIconMap: Record<HomeScreenRoute, FC<TabBarIconProps>> = {
   MemeSwipe: FaceIcon,
   SchmoozedYou: HeartIcon,
   AIBot: BotIcon,
+  Insights: InsightsIcon,
 } as const;
 
 const BUTTON_HEIGHT = dimensions[8];
@@ -27,6 +29,7 @@ const BUTTON_HEIGHT = dimensions[8];
 const TabBar = ({ navigation, state }: Props) => {
   const { data } = useAIBotFeatureQuery({});
   const { bottom } = useSafeAreaInsets();
+  const { data: insights } = useFetchMemeInsightsQuery();
   const footerStyle: ViewStyle = {
     ...styles.tabBar,
     paddingBottom: Math.max(
@@ -139,7 +142,11 @@ const TabBar = ({ navigation, state }: Props) => {
     return lastRouteName === 'ReactToMatch';
   }, [navigation]);
 
-  if (isOnReactToMatch || (state.index === 2 && data?.isFeatureEnabled)) {
+  if (
+    isOnReactToMatch ||
+    (state.index === 2 && data?.isFeatureEnabled) ||
+    (state.index == 3 && insights && insights?.insights.length > 0)
+  ) {
     return null;
   }
   return (

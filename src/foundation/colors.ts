@@ -22,6 +22,7 @@ const colors = {
     arcticBlue: '#DEEDF7',
     white: '#FFFFFF',
     tidalGreen: '#EBFFAF',
+    green: '#0E393C',
   },
   typography: {
     vampireBlack: '#050505',
@@ -72,10 +73,13 @@ const colors = {
     blueShadesBlue_11: '#F5FAFF',
     greenPrimary: '#62D9B2',
   },
+  secondary: {
+    flashWhite: '#F1F1F1',
+  },
   semantics: {
     neumRed: '#F0CEC7',
     cinnamonRed: '#EA3822',
-    cinnamonRedRed_1: '#6B3232',
+    cinnamonRedRed_1: '#FFA59A',
     cinnamonRedRed_2: '#FFE2DF',
     aquaGreen: '#20905A',
     aquaGreenGreen_1: '#5FD8A0',

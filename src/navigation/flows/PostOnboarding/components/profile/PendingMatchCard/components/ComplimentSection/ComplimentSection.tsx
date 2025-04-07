@@ -17,6 +17,7 @@ export const textMap = {
   WATCHLIST: 'bingelist',
   ARTISTS: 'playlist',
   UGC_MEMES: 'memes',
+  PERSONALITY_INSIGHT: 'memes',
 };
 
 const ComplimentSection = ({ section, borderRadius, variant, meta }: Props) => {

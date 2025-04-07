@@ -1,0 +1,139 @@
+import { AnalyticsManager, EventEnum } from '@managers';
+import { Pressable, View } from 'react-native';
+import { ProgressBar, StyledText } from '@components';
+import { useEffect, useRef, useState } from 'react';
+import {
+  useFetchMemeInsightsQuery,
+  usePendingMatches,
+  useSwipeableContent,
+} from '@hooks';
+
+import FastImage from 'react-native-fast-image';
+import { colors } from '@foundation';
+
+const LockedInsightsWidget = ({ onPress }) => {
+  const { data } = useFetchMemeInsightsQuery();
+  const { data: widgetDetails } = usePendingMatches({
+    select: (data) => data.matchWidget,
+  });
+  const { refetch } = useFetchMemeInsightsQuery();
+  const { data: memeData } = useSwipeableContent();
+  const previousText = useRef('');
+  const swipesFromLastChange = useRef(0);
+
+  const [text, setText] = useState('');
+
+  useEffect(() => {
+    const textOptions = [
+      'Keep swiping. Your schmooze insight is getting ready!',
+      'Swipe mindfully. Unique insight about you is in the making',
+      'Every meme you swipe brings you to a closer insight',
+    ];
+
+    const getRandomText = () => {
+      let newText;
+      do {
+        newText = textOptions[Math.floor(Math.random() * textOptions.length)];
+      } while (newText === previousText.current);
+      previousText.current = newText;
+      return newText;
+    };
+
+    swipesFromLastChange.current += 1;
+    if (
+      (memeData?.list.length ?? 0) > 0 &&
+      memeData?.list[0].bucket === 'first_insight_reveal'
+    ) {
+      refetch();
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MemeInsightFTUE,
+        eventName: 'Meme card appeared',
+      });
+      setText(`Boom! Your schmooze insight is loading. Let's see what it says`);
+      return;
+    }
+
+    if ((data?.remainingSwipeCount ?? 0) <= 9) {
+      setText('Just a few more memes to uncover your schmooze insight');
+      return;
+    }
+    console.log(swipesFromLastChange.current, 'hello');
+    if (swipesFromLastChange.current >= 2 || text === '') {
+      const newText = getRandomText();
+
+      if (newText !== text) {
+        setText(newText);
+        previousText.current = newText;
+        swipesFromLastChange.current = 0;
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data?.remainingSwipeCount, memeData?.list, refetch]);
+
+  if (
+    (!data?.remainingSwipeCount && data?.remainingSwipeCount != 0) ||
+    widgetDetails?.showWidget
+  )
+    return null;
+
+  return (
+    <Pressable
+      style={{
+        borderRadius: 16,
+        backgroundColor: colors.common.white,
+        borderWidth: 1.2,
+        borderColor: colors.divider.dividerBlueDiv,
+        overflow: 'hidden',
+        paddingBottom: 8,
+        gap: 8,
+      }}
+      onPress={() => {
+        onPress();
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.MemeInsightProgressBar,
+          eventName: 'Tapped',
+          properties: {
+            text: previousText.current,
+          },
+        });
+      }}
+    >
+      <View
+        style={{
+          paddingHorizontal: 6,
+        }}
+      >
+        <ProgressBar
+          backgroundColor={colors.divider.dividerWhiteDiv}
+          progress={100 - data.remainingSwipeCount}
+          variant="xs"
+        />
+      </View>
+      <View
+        style={{
+          paddingHorizontal: 12,
+          flexDirection: 'row',
+        }}
+      >
+        <StyledText
+          variant="b2-m"
+          style={{
+            flex: 1,
+            color: colors.typography.vampireBlack,
+          }}
+        >
+          {text}
+        </StyledText>
+        <FastImage
+          source={require('@images/meme-personality-insights/insights-body.webp')}
+          style={{
+            width: 44,
+            height: 44,
+          }}
+        />
+      </View>
+    </Pressable>
+  );
+};
+
+export default LockedInsightsWidget;

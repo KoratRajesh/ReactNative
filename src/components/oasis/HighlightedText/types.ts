@@ -9,4 +9,5 @@ export type Props = {
   style?: TextStyle;
   variant?: keyof typeof textVariants;
   colorVariant?: keyof typeof textVariants;
+  backgroundColor?: ColorValue;
 };

@@ -1,7 +1,6 @@
 import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import { CompositeScreenProps } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-
 import type { PostOnboardingFlowStackParamList } from '../../types';
 
 const HomeScreenRoutes = [
@@ -9,6 +8,7 @@ const HomeScreenRoutes = [
   'MemeSwipe',
   'SchmoozedYou',
   'AIBot',
+  'Insights',
 ] as const;
 type HomeScreenRoute = typeof HomeScreenRoutes[number];
 
@@ -17,6 +17,7 @@ type HomeScreenTabParamList = {
   MemeSwipe: undefined;
   SchmoozedYou: undefined;
   AIBot: undefined;
+  Insights: undefined;
 };
 
 type Props = NativeStackScreenProps<PostOnboardingFlowStackParamList, 'Home'>;

@@ -5,11 +5,11 @@ const getLocalMediaData = async (args: {
   type: 'image' | 'video';
   includeBase64?: boolean;
 }) => {
-  const resp = await RNFetchBlob.config({ fileCache: true }).fetch(
-    'GET',
-    args.url
-  );
-
+  const resp = await RNFetchBlob.config({
+    fileCache: true,
+    appendExt: 'png',
+  }).fetch('GET', args.url);
+  console.log(resp.path());
   let base64: string | undefined;
   if (args.includeBase64) {
     const base64Data = await resp.readFile('base64');
@@ -21,7 +21,7 @@ const getLocalMediaData = async (args: {
   }
 
   const filePath = `file://${resp.path()}`;
-
+  console.log('file path', filePath);
   return { base64, filePath };
 };
 
