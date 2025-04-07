@@ -1,3 +1,4 @@
+import { AboutMeFields, BasicDetailsFields, EditCardRef, Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import {
@@ -13,7 +14,6 @@ import {
   MemesField,
   MusicListField,
   NameField,
-  PersonalityInsightsField,
   PromptsField,
   PronounsField,
   ReligionField,
@@ -22,7 +22,7 @@ import {
   WorkField,
 } from '../Fields';
 import { BottomModal, BottomModalRef, Show, StyledText } from '@components';
-import { AboutMeFields, BasicDetailsFields, EditCardRef, Props } from './types';
+import { InitData, UserProfile } from '@types';
 import { Modal, Pressable, View } from 'react-native';
 import { QueryKeyGenerator, getAge } from '@utils';
 import { colors, dimensions } from '@foundation';
@@ -34,9 +34,15 @@ import {
   useRef,
   useState,
 } from 'react';
+import {
+  useFetchInitData,
+  useToggleDatingIntentions,
+  useUserDetailsQuery,
+} from '@hooks';
 
 import { AddPhotoRef } from '../Fields/PhotoGallery/types';
 import { CompleteProfileModal } from '../CompleteProfileModal';
+import { DatingGoalsFlowType } from '../Fields/DatingIntention/types';
 import { EditProfileSectionEnum } from '../../../../types';
 import type { ExtraProfileSection } from '../../types';
 import FaceUnmatchModal from '../FaceUnmatchModal';
@@ -47,15 +53,8 @@ import { ProfileVerificationTile } from '../ProfileVerificationTile';
 import { RefreshControl } from 'react-native-gesture-handler';
 import Tip from '@components/oasis/Tooltip/Tip';
 import UnfilledSections from '../UnfilledSections';
-import { InitData, UserProfile } from '@types';
 import styles from './styles';
 import { useQueryClient } from '@providers';
-import {
-  useFetchInitData,
-  useToggleDatingIntentions,
-  useUserDetailsQuery,
-} from '@hooks';
-import { DatingGoalsFlowType } from '../Fields/DatingIntention/types';
 
 const toolTipTextMap = {
   verify: 'Verify your photo',
@@ -77,12 +76,12 @@ const Card = forwardRef<EditCardRef, Props>(
       routeToRejectedPose,
       openProfileCompleteModal,
       scrollTo,
-      navigateToAllInsights,
-      navigateToInsightsMainScreen,
+      // navigateToAllInsights,
+      // navigateToInsightsMainScreen,
     },
     editCardRef
   ) => {
-    const personalityInsightsFieldRef = useRef<FieldRef>(null);
+    // const personalityInsightsFieldRef = useRef<FieldRef>(null);
     const bingeListFieldRef = useRef<FieldRef>(null);
     const musicListFieldRef = useRef<FieldRef>(null);
     const galleryFieldRef = useRef<AddPhotoRef>(null);
@@ -648,7 +647,7 @@ const Card = forwardRef<EditCardRef, Props>(
                   </View>
                 </>
               </Show>
-              <View style={styles.sectionDivider} />
+              {/* <View style={styles.sectionDivider} />
               <PersonalityInsightsField
                 ref={personalityInsightsFieldRef}
                 isEmpty={false}
@@ -661,7 +660,7 @@ const Card = forwardRef<EditCardRef, Props>(
                 isEmpty
                 onTapAddNewInsite={navigateToInsightsMainScreen}
                 onTapreorder={navigateToAllInsights}
-              />
+              /> */}
               <View style={styles.sectionDivider} />
               <Show when={(user?.watchlist?.length ?? 0) > 0}>
                 <MoreOptionsTip scrollTo={scrollTo} section="bingelist" />

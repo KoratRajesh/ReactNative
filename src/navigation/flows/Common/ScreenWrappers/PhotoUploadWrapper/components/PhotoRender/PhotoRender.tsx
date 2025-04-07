@@ -36,6 +36,8 @@ const PhotoRender = ({
   onShuffleImages,
   flow,
 }: Props) => {
+  const sendAddEventRef = useRef(false);
+  const sendReorderEventRef = useRef(false);
   const { data: photoPlaceholders } = useFetchInitData({
     select: (data) => data.onboardingProfilePhotoGuide,
   });
@@ -99,10 +101,13 @@ const PhotoRender = ({
       );
       if (!positionsRemainedSame) {
         if (flow === 'onboarding') {
-          AnalyticsManager.logEvent({
-            eventType: EventEnum.OnboardingPictures,
-            eventName: 'Rearrange Items',
-          });
+          if (!sendReorderEventRef.current) {
+            sendReorderEventRef.current = true;
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.OnboardingPhotos,
+              eventName: 'Drag to reorder',
+            });
+          }
         }
         onShuffleImages(newPositions, initialPositionRef.current);
         initialPositionRef.current = newPositions;
@@ -111,8 +116,25 @@ const PhotoRender = ({
     [flow, onShuffleImages]
   );
 
+  const onPressPlus = (hint: string) => {
+    if (flow === 'onboarding') {
+      if (!sendAddEventRef.current) {
+        sendAddEventRef.current = true;
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.OnboardingPhotos,
+          eventName: 'Clicked + on any of the photos',
+          properties: {
+            hint,
+          },
+        });
+      }
+    }
+    onPressPlusBotton();
+  };
+
   const renderCards = dataToRender().map((photo, index) => {
     const photoData = photo[1];
+    const placeholder = sourceList[index % sourceList.length];
     return (
       <RenderCard
         key={photoData.uuid}
@@ -120,11 +142,11 @@ const PhotoRender = ({
         index={index}
         isMainTagVisible={index === 0}
         photoData={photoData}
-        placeholderText={sourceList[index % sourceList.length]}
+        placeholderText={placeholder}
         editPhoto={() => {
           updatePhoto(photoData);
         }}
-        onPressPlusBotton={onPressPlusBotton}
+        onPressPlusBotton={() => onPressPlus(placeholder)}
       />
     );
   });

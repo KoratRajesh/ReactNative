@@ -1,11 +1,10 @@
 import type { SHAREABLE_PLATFORM_LIST } from '@hooks';
 
 export interface Props {
-  contentId: number;
-  contentType: 'image' | 'video';
+  insightId: number;
+
   contentUrl: string;
-  screen: string;
-  flow: 'ugc' | 'post';
+
   onPlatformPress: () => void;
   onCopyPress: () => void;
 }

@@ -227,6 +227,7 @@ const shareToInstagramStory = async ({
       type,
       includeBase64: true,
     });
+    console.log('base64', base64);
     await Share.shareSingle({
       social: Share.Social.INSTAGRAM_STORIES as Social.InstagramStories,
       appId: instaAppId ?? '',

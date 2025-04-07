@@ -1,6 +1,7 @@
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
-import { convertBase100ToHex } from '@utils';
+
 import { StyleSheet } from 'react-native';
+import { convertBase100ToHex } from '@utils';
 
 const styles = StyleSheet.create({
   emptyDataWrapper: {
@@ -46,12 +47,12 @@ const styles = StyleSheet.create({
   shareFeedbackWrap: {
     backgroundColor: colors.background.white + convertBase100ToHex(8),
     borderRadius: borderRadii.sm,
-    bottom: dimensions[7.5],
+    // bottom: dimensions[7.5],
     gap: dimensions[3],
-    left: dimensions[5],
+    // left: dimensions[5],
     padding: dimensions[3],
-    position: 'absolute',
-    right: dimensions[5],
+    // position: 'absolute',
+    // right: dimensions[5],
   },
   shareYourFeedbackText: {
     color: colors.background.tidalGreen,

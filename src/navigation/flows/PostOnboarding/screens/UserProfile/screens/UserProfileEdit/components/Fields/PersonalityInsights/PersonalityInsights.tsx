@@ -167,7 +167,7 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
                     />
                   </View>
                   <StyledText style={styles.addPersonality} variant="b2-m">
-                    Add personality insights to my profile
+                    Add schmooze insights to my profile
                   </StyledText>
                 </View>
               </Pressable>

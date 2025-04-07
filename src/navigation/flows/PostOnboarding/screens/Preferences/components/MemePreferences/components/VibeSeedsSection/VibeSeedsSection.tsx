@@ -25,11 +25,15 @@ const MIN_MEME_VIBE_SELECTIONS: number =
   Constants.expoConfig?.extra?.userMemeVibeMinCount;
 
 const VibeSeedsSection = forwardRef<SeedRef, Props>(
-  ({ setIsPreferenceChanged }, ref) => {
+  ({ setIsPreferenceChanged, setSwipeEnabled }, ref) => {
     const isDataInitializedRef = useRef(false);
     const [selectedSeeds, setSelectedSeeds] = useState<number[]>([]);
     const [selectedTopics, setSelectedTopics] = useState<number[]>([]);
     const isSubtopicEditRef = useRef(false);
+
+    useEffect(() => {
+      setSwipeEnabled(selectedTopics.length >= MIN_MEME_VIBE_SELECTIONS);
+    }, [selectedTopics, setSwipeEnabled]);
 
     const { data: categorySeeds = [] } = useMemeSeedsQueryV2({
       select: (data) => data.data.memeVibeSeeds,

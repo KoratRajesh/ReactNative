@@ -1,10 +1,11 @@
 import { ForwardIcon, StyledText } from '@components';
 import { Pressable, View } from 'react-native';
-import styles from './styles';
-import AnimatedLottieView from 'lottie-react-native';
-import { useRef } from 'react';
 import { colors, dimensions } from '@foundation';
+
+import AnimatedLottieView from 'lottie-react-native';
 import { Props } from './types';
+import styles from './styles';
+import { useRef } from 'react';
 
 const PersonalityInsightsCard = ({ onTapCard }: Props) => {
   const lottieRef = useRef<AnimatedLottieView>(null);
@@ -23,7 +24,7 @@ const PersonalityInsightsCard = ({ onTapCard }: Props) => {
       <View style={styles.infoWrap}>
         <View style={styles.titleWrap}>
           <StyledText style={styles.title} variant="h4">
-            Your personality insights
+            Your schmooze insights
           </StyledText>
           <ForwardIcon
             color={colors.background.tidalGreen}

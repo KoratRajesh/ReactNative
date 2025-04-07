@@ -10,7 +10,6 @@ import {
   LocationField,
   MoreSectionsField,
   MusicListField,
-  PersonalityInsightsField,
   PhotoDumpField,
   ProfessionField,
   PromptAnswerField,
@@ -22,10 +21,9 @@ import {
   ScreenFrame,
   Show,
   StyledText,
-  TipsIcon,
 } from '@components';
 import { Pressable, View } from 'react-native';
-import { colors, dimensions, gradients } from '@foundation';
+import { dimensions, gradients } from '@foundation';
 import { useFetchMemesQuery, useUserDetailsQuery } from '@hooks';
 
 import { BottomSheetScrollView } from '@gorhom/bottom-sheet';
@@ -215,9 +213,9 @@ const ViewProfileSheet = ({
             />
           </PaddedWrapper>
         </Show>
-        <PaddedWrapper>
+        {/* <PaddedWrapper>
           <PersonalityInsightsField data={[]} variant={'green'} />
-        </PaddedWrapper>
+        </PaddedWrapper> */}
         <PaddedWrapper>
           <BingeListField
             data={data.watchlist as WatchList}
@@ -268,13 +266,8 @@ const PhotoDumpEmptyCard = () => {
       <View style={styles.photoPlaceholderWrap}>
         <IconButton icon={<PlusIcon size={dimensions[4]} />} size="lg" />
         <View style={styles.photoHint}>
-          <TipsIcon
-            color={colors.typography.onyx}
-            gradientColors={gradients.matchRecCardGradient}
-            size={16}
-          />
           <StyledText style={styles.photoEmptyPlaceholder} variant="b2-m">
-            Your favorite outfit
+            e.g. Your favorite outfit
           </StyledText>
         </View>
       </View>

@@ -16,6 +16,7 @@ import {
 import navigatorOptions from '../../../navigatorOptions';
 
 import type { UGCScreenStackParamList } from './types';
+import FcTnCScreen from './screens/FcTnC';
 
 const UGCScreenStack = createNativeStackNavigator<UGCScreenStackParamList>();
 
@@ -26,6 +27,7 @@ const UGCScreen = () => {
       screenOptions={navigatorOptions}
     >
       <UGCScreenStack.Screen component={TnCScreen} name="TnC" />
+      <UGCScreenStack.Screen component={FcTnCScreen} name="FcTnC" />
       <UGCScreenStack.Screen component={ModerationScreen} name="Moderation" />
       <UGCScreenStack.Screen component={UgcActionsScreen} name="UgcActions" />
       <UGCScreenStack.Screen component={UgcFTUEScreen} name="UgcFTUE" />

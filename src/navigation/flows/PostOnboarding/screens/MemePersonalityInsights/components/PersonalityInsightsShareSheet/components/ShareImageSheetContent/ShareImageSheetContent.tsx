@@ -1,23 +1,23 @@
-import { View } from 'react-native';
-import FastImage from 'react-native-fast-image';
-
-import PeopleSectionGroup from '../PeopleSectionGroup';
-import PlatformSection from '../PlatformSection';
-
 import * as Haptics from 'expo-haptics';
-import type { Props } from './types';
-import Clipboard from '@react-native-clipboard/clipboard';
-import Toast from 'react-native-toast-message';
+
+import { UserInfoStorageKeys, primitiveStorage } from '@storage';
 import { useAuth, useShareShortcodeMutation } from '@hooks';
-import { primitiveStorage, UserInfoStorageKeys } from '@storage';
+
+import Clipboard from '@react-native-clipboard/clipboard';
+import FastImage from 'react-native-fast-image';
+import PlatformSection from '../PlatformSection';
+import type { Props } from './types';
 import { ScrollView } from 'react-native-gesture-handler';
+import Toast from 'react-native-toast-message';
+import { View } from 'react-native';
 import styles from './styles';
+
 const ShareImageSheetContent = ({
   data,
-  onContactsOpen,
+  // onContactsOpen,
   onSubmit,
-  onSearchOpen,
-}: Props) => {
+}: // onSearchOpen,
+Props) => {
   // useEffect(() => {
   //   AnalyticsManager.registerScreen('Share Image screen');
   // }, []);
@@ -27,7 +27,7 @@ const ShareImageSheetContent = ({
   const onCopyPress = async () => {
     const { shareUrl } = await mutateAsync({
       platformId: 10,
-      postId: data.id,
+      postId: data.insightId,
       inviteUrl:
         primitiveStorage.getString(UserInfoStorageKeys.MemeShareUrl) ?? '',
       authToken: token ?? '',
@@ -43,31 +43,28 @@ const ShareImageSheetContent = ({
   };
 
   return (
-    <ScrollView style={styles.wrapper}>
+    <ScrollView showsVerticalScrollIndicator={false} style={styles.wrapper}>
       <View style={styles.headerTitleWrapper}>
         <FastImage
           resizeMode="contain"
-          source={{ uri: data.shareThumbnailUrl }}
+          source={{ uri: data.shareUrl }}
           style={styles.image}
         />
       </View>
       <View style={styles.header}>
         <PlatformSection
-          contentId={data.id}
-          contentType={data.type}
           contentUrl={data.shareUrl}
-          flow={data.flow}
-          screen={`${data.screen}`}
+          insightId={data.insightId}
           onCopyPress={onCopyPress}
           onPlatformPress={onSubmit}
         />
       </View>
-      <PeopleSectionGroup
+      {/* <PeopleSectionGroup
         data={data}
         onContactsOpen={onContactsOpen}
         onSearchOpen={onSearchOpen}
         onSubmit={onSubmit}
-      />
+      /> */}
     </ScrollView>
   );
 };

@@ -7,18 +7,19 @@ import { ReactNode, useContext, useRef } from 'react';
 import { CompleteProfileCard } from '../CompleteProfileCard';
 import LastMemeCard from '../LastMemeCard';
 import MemeCard from '../MemeCard';
+import MemeOfficerHiringCard from '../MemeOfficerHiringCard';
 import type { MemeSwipeAction } from '../../types';
 import type { MemeSwipeableItem } from '@types';
+import PersonalityInsightsIntroCard from '../PersonalityInsightsIntroCard';
 import PromoCard from '../PromoCard';
 import PromoteReferralCard from '../PromoteReferralCard';
 import type { Props } from './types';
 import SexualWellnessCard from '../SexualWellnessCard';
+import { SwipeHandlerProvider } from '../../providers';
+import { SwipeHandlerProviderValueContext } from '../../providers/SwipeHandlerProvider/SwipeHandlerProvider';
 import Swipeable from '../Swipeable';
 import TwoXExhaustedCard from '../TwoXExhaustedCard';
 import styles from './styles';
-import PersonalityInsightsIntroCard from '../PersonalityInsightsIntroCard';
-import { SwipeHandlerProvider } from '../../providers';
-import { SwipeHandlerProviderValueContext } from '../../providers/SwipeHandlerProvider/SwipeHandlerProvider';
 
 const memeExhaustBucketList: string[] = [
   'exhaustion_prompt_for_purchase',
@@ -41,8 +42,9 @@ const CardStack = ({
   onSharePress,
   hideButtons,
   onLongPress,
-
+  onTapHandleName,
   openReferralSheet,
+  onPressMemeOfficerCard,
 }: Props) => {
   const renderedCards: JSX.Element[] = [];
   const maxRenderedCardsCount = Math.min(list.length, MAX_RENDERED_MEMES);
@@ -52,6 +54,7 @@ const CardStack = ({
   for (let index = 0; index < maxRenderedCardsCount; index++) {
     const isFirstCard = index === 0;
     const itemData = list[index];
+    let enableAfterDelay = false;
     let isSwipeDisabled =
       memeExhaustBucketList.includes(itemData.bucket) || index != 0;
     let renderedCard: ReactNode;
@@ -72,6 +75,18 @@ const CardStack = ({
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       if (!itemData.isPromo) {
         onSharePress({ ...itemData, screen: 'Feed Screen', flow: 'post' });
+      }
+    };
+
+    const onHandleNamePress = () => {
+      if (onTapHandleName && !itemData.isPromo) {
+        onTapHandleName(itemData);
+      }
+    };
+
+    const onPressKnowMore = () => {
+      if (onPressMemeOfficerCard && !itemData.isPromo) {
+        onPressMemeOfficerCard(itemData);
       }
     };
 
@@ -108,9 +123,19 @@ const CardStack = ({
       case 'sexual_wellness_discovery_card':
         renderedCard = <SexualWellnessCard />;
         break;
-      case 'personality_insights_card':
+      case 'first_insight_reveal':
         isSwipeDisabled = true;
         renderedCard = <PersonalityInsightsIntroCard isFirst={isFirstCard} />;
+        break;
+      case 'meme_officer_discovery_card':
+        isSwipeDisabled = true;
+        enableAfterDelay = true;
+        renderedCard = (
+          <MemeOfficerHiringCard
+            isFirstCard={isFirstCard}
+            onPressKnowMore={onPressKnowMore}
+          />
+        );
         break;
       default:
         renderedCard = (
@@ -124,6 +149,7 @@ const CardStack = ({
             swipeCutoffY={Y_CUTOFF}
             onLongPress={longPressHandler}
             onSharePress={sharePressHandler}
+            onTapHandleName={onHandleNamePress}
           />
         );
         break;
@@ -148,7 +174,9 @@ const CardStack = ({
     renderedCards.push(
       <Swipeable
         key={itemData.id}
+        enableAfterDelay={enableAfterDelay}
         isEnabled={!isSwipeDisabled}
+        isFirstCard={isFirstCard}
         isRelateDisabled={hideButtons}
         position={index}
         totalCards={maxRenderedCardsCount}

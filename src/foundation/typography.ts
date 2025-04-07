@@ -83,7 +83,7 @@ const textVariants = {
     letterSpacing: 0,
     lineHeight: 18,
   },
-  'b2-i': {
+  'b2-mi': {
     fontSize: 12,
     fontFamily: GTMaruFont.Italic,
     letterSpacing: 0,

@@ -1,62 +1,47 @@
-import { useEffect, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
-import { FlatList } from 'react-native-gesture-handler';
-
-import PlatformTile from './PlatformTile';
+import { AnalyticsManager, EventEnum } from '@managers';
+import type { PlatformList, Props } from './types';
+import { SHAREABLE_PLATFORM_LIST, useShareInsightMutation } from '@hooks';
 import { Show, StyledText } from '@components';
+import { useEffect, useState } from 'react';
 
-import {
-  SHAREABLE_PLATFORM_LIST,
-  useDownloadMemeMutation,
-  useShareMemeMutation,
-} from '@hooks';
-
+import { FlatList } from 'react-native-gesture-handler';
+import PlatformTile from './PlatformTile';
+import Toast from 'react-native-toast-message';
 import { checkIsAppInstalled } from '../../utils';
-
 import styles from './styles';
 
-import type { PlatformList, Props } from './types';
-import { AnalyticsManager, EventEnum } from '@managers';
-import Toast from 'react-native-toast-message';
-
 const PlatformSection = ({
-  contentId,
-  contentType,
+  insightId,
   contentUrl,
   onPlatformPress,
   onCopyPress,
-  screen,
-  flow,
 }: Props) => {
-  const shareMutation = useShareMemeMutation();
   const onSuccess = () => {
     Toast.hide();
     Toast.show({
       type: 'successToast',
-      text1: 'Meme downloaded!',
+      text1: 'Insight downloaded!',
       text2: 'You can access it in gallery',
     });
   };
-  const downloadMutation = useDownloadMemeMutation({
-    onMutate: () => {
-      Toast.show({
-        type: 'customToast',
-        text1: 'Meme downloading...',
+  const shareMutation = useShareInsightMutation({
+    onMutate(variables) {
+      if (variables.type === 'download') {
+        Toast.show({
+          type: 'customToast',
+          text1: 'Insight downloading...',
 
-        props: {
-          imageSource: require('@images/common/bell.webp'),
-        },
-      });
+          props: {
+            imageSource: require('@images/common/bell.webp'),
+          },
+        });
+      }
     },
-    onSuccess: () => {
-      onSuccess();
-    },
-    onError: () => {
-      Toast.hide();
-      Toast.show({
-        type: 'warningToast',
-        text1: 'Download failed! Please try again later!',
-      });
+    onSuccess(data, variables) {
+      if (variables.type === 'download') {
+        onSuccess();
+      }
     },
   });
 
@@ -77,12 +62,7 @@ const PlatformSection = ({
   useEffect(() => {
     const checkAllPlatforms = async () => {
       const installedPlatformList: PlatformList = [];
-      installedPlatformList.push({
-        id: null,
-        iosPackageName: null,
-        packageName: null,
-        name: 'Copy',
-      });
+
       for (const platform of SHAREABLE_PLATFORM_LIST) {
         const isInstalled = await checkIsAppInstalled(platform);
         if (isInstalled) {
@@ -105,7 +85,7 @@ const PlatformSection = ({
     };
 
     checkAllPlatforms();
-  }, [contentType]);
+  }, []);
 
   return (
     <Show
@@ -139,39 +119,38 @@ const PlatformSection = ({
                   eventType: EventEnum.ShareBottomSheet,
                   eventName: 'Download meme',
                   properties: {
-                    postId: contentId,
-                    screen,
+                    postId: insightId,
+
                     shareUrl: contentUrl,
                     platformName: item.name,
                   },
                 });
-                downloadMutation.mutate({
-                  contentType,
-                  contentUrl,
-                  memeId: contentId,
-                  flow,
+                await shareMutation.mutateAsync({
+                  type: 'download',
+                  insightId: insightId,
+                  shareUrl: contentUrl,
+                  platformId: null,
                 });
+                return;
               } else {
                 AnalyticsManager.logEvent({
                   eventType: EventEnum.ShareBottomSheet,
                   eventName: 'External Share',
                   properties: {
-                    postId: contentId,
-                    screen,
+                    postId: insightId,
+
                     shareUrl: contentUrl,
                     platformName: item.name,
                   },
                 });
-                shareMutation.mutate({
-                  contentType,
-                  contentUrl,
-                  memeId: contentId,
-                  type: 'external',
-                  platformId: item.id,
-                  platformName: item.name,
-                  flow,
-                });
               }
+              await shareMutation.mutateAsync({
+                platformId: item.id,
+                insightId: insightId,
+                shareUrl: contentUrl,
+                type: 'external',
+                platformName: item.name,
+              });
 
               onPlatformPress();
             };

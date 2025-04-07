@@ -1,12 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import {
-  dimensions,
-  gridSystem,
-  borderWidths,
-  borderRadii,
-  colors,
-} from '@foundation';
+import { dimensions, gridSystem, colors } from '@foundation';
 
 const TITLE_COLOR = '#396B8B';
 
@@ -41,20 +35,7 @@ const styles = StyleSheet.create({
   preferenceButtonText: {
     color: colors.primary.yaleBlue,
   },
-  preferenceButtonWrap: {
-    alignItems: 'center',
-    alignSelf: 'center',
-    backgroundColor: colors.primary.blueShadesBlue_10,
-    borderColor: colors.primary.yaleBlue,
-    borderRadius: borderRadii['lg'],
-    borderWidth: borderWidths['thick'],
-    flexDirection: 'row',
-    gap: dimensions[2],
-    height: dimensions[9],
-    marginBottom: dimensions[8],
-    paddingHorizontal: dimensions[5],
-  },
-  scrollWrapper: { gap: dimensions[20] },
+  scrollWrapper: { gap: dimensions[20], paddingBottom: dimensions[8] },
   title: { color: TITLE_COLOR },
   titleAlign: {
     alignItems: 'center',

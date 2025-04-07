@@ -1,8 +1,11 @@
+import { MemeInsightData } from '@hooks';
+
 export interface Props {
-  onTapShareButton?: () => void;
+  onTapShareButton?: (insight: MemeInsightData) => void;
   showAnimation?: boolean;
-  forShareInsiteUI?: boolean;
+  forShareInsightUI?: boolean;
   isForAddProfile?: boolean;
+  insight: MemeInsightData;
 }
 
 export interface TooltipProps {

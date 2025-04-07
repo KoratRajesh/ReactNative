@@ -40,10 +40,10 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { colors } from '@foundation';
 import {
   useFetchAvailableItems,
   useFetchInitData,
+  useFetchMemeInsightsQuery,
   useFetchUgcProfile,
 } from '@hooks';
 
@@ -52,6 +52,7 @@ import FastImage from 'react-native-fast-image';
 import { PurchasableGroupTypes } from '@types';
 import { ScrollView } from 'react-native-gesture-handler';
 import Tip from '@components/oasis/Tooltip/Tip';
+import { colors } from '@foundation';
 import styles from './styles';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSharedValue } from 'react-native-reanimated';
@@ -100,6 +101,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     select: (data) => data.ugcUser,
     notifyOnChangeProps: ['data'],
   });
+
+  const { data: insights } = useFetchMemeInsightsQuery();
 
   const { data: initData } = useFetchInitData({
     select: (data) => ({
@@ -154,7 +157,10 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     if (user.type === 'UGC_FEATURED_CREATOR') {
       if (user.handleName) {
         if (initData?.config && !initData?.config?.ugcTncAccepted) {
-          navigation.navigate('UGC', { screen: 'TnC' });
+          navigation.navigate('UGC', {
+            screen: 'FcTnC',
+            params: { showGuidelines: true },
+          });
         } else {
           navigateToMemeProfile();
         }
@@ -172,7 +178,10 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
 
   const onSuccess = () => {
     if (initData?.config && !initData?.config?.ugcTncAccepted) {
-      navigation.navigate('UGC', { screen: 'TnC' });
+      navigation.navigate('UGC', {
+        screen: 'FcTnC',
+        params: { showGuidelines: true },
+      });
     } else {
       navigateToMemeProfile();
     }
@@ -294,7 +303,11 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
 
   const onTapPersonalityInsightsCard = useCallback(() => {
     navigation.navigate('MemePersonalityInsights', {
-      screen: 'PersonalityFTU',
+      screen: 'PersonalityInsightsHome',
+    });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MyProfileScreen,
+      eventName: 'Insights card',
     });
   }, [navigation]);
   useFocusEffect(
@@ -376,8 +389,10 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     );
 
     const spacingView = <View style={styles.spacingView} />;
-    list.push(spacingView);
-    list.push(personalityInsightsCard);
+    if (insights && insights.insights.length > 0) {
+      list.push(spacingView);
+      list.push(personalityInsightsCard);
+    }
 
     if (!initData?.userAppConfig.clickedInstagramFollow) {
       list.push(spacingView);
@@ -423,6 +438,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     initData?.isUgcEnabled,
     initData?.showRatingCard,
     initData?.userAppConfig.clickedInstagramFollow,
+    insights,
     navigateToUgc,
     navigation,
     onTapPersonalityInsightsCard,

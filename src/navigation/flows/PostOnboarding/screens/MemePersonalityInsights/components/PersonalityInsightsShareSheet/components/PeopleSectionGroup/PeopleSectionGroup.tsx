@@ -6,18 +6,14 @@ import {
   RecentlySharedUser,
   SHAREABLE_PLATFORM_LIST,
   sortChatRoomList,
-  useGetCommunityInfo,
-  useJoinedCommunitiesQuery,
   useShareMemeMutation,
   useShareMemeToCommunityMutation,
-  useUserDetailsQuery,
 } from '@hooks';
 import { Modal, View } from 'react-native';
 import { useEffect, useReducer, useRef, useState } from 'react';
 
 import AnimatedLottieView from 'lottie-react-native';
 import type { ChatRoom } from '@types';
-import CommunitySection from '../CommunitySection';
 import DMSection from '../DMSection';
 import { LoaderModal } from '@navigation/flows/PostOnboarding/screens/Home/components';
 import type { Props } from './types';
@@ -28,17 +24,6 @@ import { useRealm } from '@realm/react';
 
 const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
   const [chatList, setChatList] = useState<ChatRoom[]>([]);
-
-  const { data: availableCommunities } = useJoinedCommunitiesQuery({});
-  const { data: communities } = useGetCommunityInfo({
-    communityIdentifiers: availableCommunities
-      ? Object.keys(availableCommunities)
-      : [],
-  });
-
-  const { data: verificationState } = useUserDetailsQuery({
-    select: (data) => data.verificationState,
-  });
 
   const { mutate: shareMemeToCommunity } = useShareMemeToCommunityMutation();
 
@@ -206,20 +191,10 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
     onSubmit();
   };
 
-  const communitiesSelectHandler = (item: Community) => {
-    setSelectedData({ item, type: 'communities' });
-  };
-
   return (
     <>
       {/* <View style={styles.contentWrapper}> */}
-      {data.flow !== 'ugc' && verificationState === 'VERIFIED' && (
-        <CommunitySection
-          communities={communities ?? []}
-          selectedRooms={selectedData.communities}
-          onSelect={communitiesSelectHandler}
-        />
-      )}
+
       {/* </View> */}
       <View style={styles.contentWrapper}>
         <DMSection

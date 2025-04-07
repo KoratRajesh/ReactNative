@@ -1,4 +1,4 @@
-import { AnalyticsManager, MemeSwipeCountManager } from '@managers';
+import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
 import { BottomSheetRef, Show } from '@components';
 import type { InitData, MemeSwipeableItem, PromoSwipeableItem } from '@types';
 import {
@@ -22,6 +22,8 @@ import { AppState } from 'react-native';
 import CardStack from '../CardStack';
 import Constants from 'expo-constants';
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
+import LockedInsightsBottomSheet from '../LockedInsightsBottomSheet';
+import LockedInsightsWidget from '../LockedInsightsWidget';
 import MatchWidget from '../MatchWidget';
 import MatchWidgetVisibilityDetector from '../MatchWidgetVisibilityDetector';
 import MemeLoadingFallback from '../MemeLoadingFallback';
@@ -33,13 +35,13 @@ import { addScreenshotListener } from 'react-native-detector';
 import { primitiveStorage } from '@storage';
 import { useMemeShareSheet } from '../../providers';
 import { useQueryClient } from '@tanstack/react-query';
-import PiHeaderView from '../PiHeaderView';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
 
 const ContentContainer = ({
   onLongPress,
+  onTapHandleName,
   residualTime,
   trackingTime,
   closeOptionsBottomSheet,
@@ -49,6 +51,8 @@ const ContentContainer = ({
   const { mutateAsync: facebookMutate } = useSendFacebookEventMutation({});
   const { showSheet: showMemeShareSheet } = useMemeShareSheet();
   const navigation = useNavigation<NavigationProp>();
+  const lockedInsightsBottomSheetRef = useRef<BottomSheetRef>(null);
+
   const { data, isError, isFetching, refetch } = useSwipeableContent();
   const dataList = useMemo(() => {
     if (!data) return [];
@@ -216,6 +220,19 @@ const ContentContainer = ({
     referralBottomSheetRef.current?.present();
   };
 
+  const onPressMemeOfficerCard = (item: MemeSwipeableItem) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MemeOfficerDiscoveryCard,
+      eventName: 'Click through',
+    });
+    navigation.navigate('ChatMessages', {
+      screen: 'CsAdminMessages',
+      params: {
+        messageList: item.actionMeta?.csMessages ?? [],
+      },
+    });
+  };
+
   useEffect(() => {
     const listener = AppState.addEventListener('change', (status) => {
       if (
@@ -329,10 +346,15 @@ const ContentContainer = ({
     }
   };
 
+  const onPressInsightWidget = () => {
+    lockedInsightsBottomSheetRef.current?.present();
+  };
+
   // TODO: Add error fallback
   return (
     <>
-      <PiHeaderView />
+      {/* <PiHeaderView /> */}
+      <LockedInsightsWidget onPress={onPressInsightWidget} />
       <MatchWidgetVisibilityDetector>
         <MatchWidget memeSwipeCount={MemeSwipeCountManager.swipeCount} />
       </MatchWidgetVisibilityDetector>
@@ -342,8 +364,10 @@ const ContentContainer = ({
             list={dataList}
             openReferralSheet={openReferralSheet}
             onLongPress={onLongPress}
+            onPressMemeOfficerCard={onPressMemeOfficerCard}
             onSharePress={showMemeShareSheet}
             onSwipe={swipeHandler}
+            onTapHandleName={onTapHandleName}
           />
         </Show>
       </Show>
@@ -351,6 +375,7 @@ const ContentContainer = ({
         ref={referralBottomSheetRef}
         showRewardCard
       />
+      <LockedInsightsBottomSheet ref={lockedInsightsBottomSheetRef} />
     </>
   );
 };

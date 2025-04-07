@@ -5,7 +5,6 @@ import {
   LocationField,
   MoreSectionsField,
   MusicListField,
-  PersonalityInsightsField,
   PhotoDumpField,
   ProfessionField,
   PromptAnswerField,
@@ -183,7 +182,6 @@ const CardContent = ({
             <ProfessionField profession={profession} variant={variant} />
           </PaddedWrapper>
         </Show>
-
         <Show when={otherUserProfile.userMedia.length > 1}>
           <PaddedWrapper>
             <PhotoDumpField
@@ -221,13 +219,13 @@ const CardContent = ({
           </PaddedWrapper>
         ) : null}
 
-        <PaddedWrapper>
+        {/* <PaddedWrapper>
           <PersonalityInsightsField
             data={[]}
             matchType={matchType}
             variant={'green'}
           />
-        </PaddedWrapper>
+        </PaddedWrapper> */}
 
         <Show
           when={otherUserProfile.ugcUserData.profileUgcMemes.items.length > 0}

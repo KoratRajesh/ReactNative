@@ -14,8 +14,8 @@ const MemeVibeInit = ({ navigation }: Props) => {
   const isUnderage = age ? age < 18 : false;
   const navigateToMemeVibe = useCallback(() => {
     AnalyticsManager.logEvent({
-      eventName: 'Continue button',
       eventType: EventEnum.OnboardingMemeVibe,
+      eventName: 'Continue button',
     });
     navigation.navigate('MemeVibe');
   }, [navigation]);

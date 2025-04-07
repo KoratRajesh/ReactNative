@@ -1,8 +1,8 @@
-import { View } from 'react-native';
-import styles from './styles';
+import AnimatedLottieView from 'lottie-react-native';
 import FastImage from 'react-native-fast-image';
 import { StyledText } from '@components';
-import AnimatedLottieView from 'lottie-react-native';
+import { View } from 'react-native';
+import styles from './styles';
 import { useRef } from 'react';
 
 const EmptyPersonalityInsightsView = () => {
@@ -27,7 +27,7 @@ const EmptyPersonalityInsightsView = () => {
           />
         </View>
         <StyledText style={styles.title} variant="b1">
-          To get better personality insights, swipe memes consciously
+          To get better schmooze insights, swipe memes consciously
         </StyledText>
       </View>
     </View>

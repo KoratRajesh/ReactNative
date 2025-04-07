@@ -1,3 +1,7 @@
+import * as Haptics from 'expo-haptics';
+
+import { AnalyticsManager, EventEnum } from '@managers';
+import { Animated, View } from 'react-native';
 import {
   BaseButton,
   CrossIcon,
@@ -5,15 +9,14 @@ import {
   StyledText,
   TickIcon,
 } from '@components';
-import { Animated, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
-import styles from './styles';
-import { UserPhotoNAppLogoRow } from '../../components';
-import { useEffect, useRef } from 'react';
 import { colors, dimensions } from '@foundation';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import * as Haptics from 'expo-haptics';
+import { useEffect, useRef } from 'react';
+
+import FastImage from 'react-native-fast-image';
 import { Props } from './types';
+import { UserPhotoNAppLogoRow } from '../../components';
+import styles from './styles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const PersonalityFTU = ({ navigation }: Props) => {
   const { bottom } = useSafeAreaInsets();
@@ -64,8 +67,12 @@ const PersonalityFTU = ({ navigation }: Props) => {
 
   const onTapRevealInsight = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    navigation.navigate('MemePersonalityInsights', {
+    navigation.replace('MemePersonalityInsights', {
       screen: 'FirstPersonalityInsights',
+    });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MemeInsightFTUE,
+      eventName: 'Reveal insight button',
     });
   };
 

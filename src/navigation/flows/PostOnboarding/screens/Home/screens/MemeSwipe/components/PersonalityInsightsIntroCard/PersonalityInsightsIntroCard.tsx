@@ -1,19 +1,40 @@
-import { View } from 'react-native';
+import * as Haptics from 'expo-haptics';
+
+import AnimatedLottieView from 'lottie-react-native';
 import FastImage from 'react-native-fast-image';
 import { PostOnboardingNavigationProp } from '@navigation/flows/PostOnboarding/types';
-import { StyledText } from '@components';
-import styles from './styles';
-import AnimatedLottieView from 'lottie-react-native';
 import { Props } from './types';
+import { QueryKeyGenerator } from '@utils';
+import { StyledText } from '@components';
+import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
+import { View } from 'react-native';
+import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
-import * as Haptics from 'expo-haptics';
+import { useQueryClient } from '@providers';
+import { useSwipeContentMutation } from '@hooks';
 
 const PersonalityInsightsIntroCard = ({ isFirst }: Props) => {
   const navigation = useNavigation<PostOnboardingNavigationProp>();
+
+  const queryClient = useQueryClient();
+  const { mutate } = useSwipeContentMutation({});
   const onAnimationFinish = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     navigation.navigate('MemePersonalityInsights', {
       screen: 'PersonalityFTU',
+    });
+    const data = queryClient.getQueryData<SwipeableContentQueryData>(
+      QueryKeyGenerator.SwipeableMemes()
+    );
+    const memeCard = data?.list[0];
+    mutate({
+      action: 'right',
+      bucket: memeCard?.bucket ?? '',
+      isPromoItem: false,
+      memeId: memeCard?.id ?? -18,
+      screenTime: 3,
+      meta: '',
+      tags: [],
     });
   };
 

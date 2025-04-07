@@ -3,6 +3,7 @@ import { Dispatch, SetStateAction } from 'react';
 
 export type Props = {
   setIsPreferenceChanged: Dispatch<SetStateAction<boolean>>;
+  setSwipeEnabled: Dispatch<SetStateAction<boolean>>;
   vibeSeed?: string;
 };
 

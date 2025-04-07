@@ -1,3 +1,4 @@
+import { CsNotifMessageRaw } from '@types';
 import type { CamelCasedPropertiesDeep } from 'type-fest';
 
 export type SaveDownloadMemeInteractionAPIPayload = {
@@ -86,7 +87,27 @@ export type SwipeableContentAPIItemBase = {
   tags: Tag[];
   score: number;
   platform_url?: string;
+  platform_meme_card_url?: string;
   handle_name?: string;
+  platform_name?: string;
+  platform_info?: string;
+  creator_details?: CreatorDetails;
+  action_meta?: ActionMetaRaw;
+};
+
+export type ActionMetaRaw = {
+  cs_messages?: CsNotifMessageRaw[];
+};
+
+export type CreatorDetails = {
+  right_swipes?: string;
+  profile_photo?: string;
+  total_memes?: string;
+  handle_name?: string;
+  bio?: string;
+  linked_platform_id?: number;
+  linked_platform_handle_name?: string;
+  linked_platform_redirect_url?: string;
 };
 
 export type Tag = {

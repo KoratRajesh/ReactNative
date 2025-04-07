@@ -5,9 +5,9 @@ import {
   dimensions,
   stroke,
 } from '@foundation';
-import { convertBase100ToHex } from '@utils';
 
 import { StyleSheet } from 'react-native';
+import { convertBase100ToHex } from '@utils';
 
 const styles = StyleSheet.create({
   allInsiteTitle: { alignItems: 'center', flexDirection: 'row', gap: 8 },
@@ -142,6 +142,15 @@ const styles = StyleSheet.create({
   },
   shareButton: {
     alignSelf: 'center',
+  },
+  shareCardWrapper: {
+    borderRadius: borderRadii.lg,
+    left: -9999,
+    marginHorizontal: dimensions[5],
+    opacity: 1,
+    overflow: 'hidden',
+    position: 'absolute',
+    top: -9999,
   },
   tipWrapper: { bottom: 22, position: 'absolute', right: 10 },
   titleImage: {

@@ -6,13 +6,15 @@ import {
   MemeSwipeCountManager,
   NotificationManager,
 } from '@managers';
-import { AppState, Modal, View } from 'react-native';
+import { AppState, View } from 'react-native';
 import { BottomSheet, BottomSheetRef } from '@components';
 import {
   ContentContainer,
   Header,
+  MemeCreatorInfoBottomSheet,
   MemeReasonBottomSheet,
   MemeShareSheet,
+  MemeSourceInfoBottomSheet,
   MoreOptionsBottomSheet,
   ReportPostBottomSheet,
 } from './components';
@@ -24,22 +26,22 @@ import {
   useSwipeableContent,
   useUserDetailsQuery,
 } from '@hooks';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { QueryKeyGenerator, getCanFetchMoreMatches } from '@utils';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 
 import Constants from 'expo-constants';
 import { MemeShareSheetProvider } from './providers';
 import type { MemeSwipeableItem } from '@types';
+import { NewInsightSnackbar } from '../../../MemePersonalityInsights/components';
+import { PostOnboardingNavigationProp } from '@navigation/flows/PostOnboarding/types';
 import Toast from 'react-native-toast-message';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { dimensions } from '@foundation';
 import styles from './styles';
-import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import { NewInsiteSnackbar } from '../../../MemePersonalityInsights/components';
-import { PostOnboardingNavigationProp } from '@navigation/flows/PostOnboarding/types';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -79,7 +81,6 @@ const MemeSwipeScreen = () => {
   });
 
   const client = useQueryClient();
-  const [isInsiteSnackbarVisible, setIsInsiteSnackbarVisible] = useState(false);
 
   /**
    * Handle interventions
@@ -211,6 +212,8 @@ const MemeSwipeScreen = () => {
   const [currentMeme, setCurrentMeme] = useState<MemeSwipeableItem | null>();
 
   const memeOptionsSheetRef = useRef<BottomSheetRef>(null);
+  const memeCreatorInfoSheetRef = useRef<BottomSheetRef>(null);
+  const memeSourceInfoSheetRef = useRef<BottomSheetRef>(null);
 
   const memeReasonSheetRef = useRef<BottomSheetRef>(null);
 
@@ -250,6 +253,43 @@ const MemeSwipeScreen = () => {
   });
 
   const reportOptionsSheetRef = useRef<BottomSheetRef>(null);
+
+  const logFeaturedCreatorEvent = (screen: string) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.FeaturedCreatorBS,
+      eventName: 'Appeared',
+      properties: { screen },
+    });
+  };
+  const onPressCreatorInfo = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MemeBottomSheet,
+      eventName: 'Know more about Featured Creator',
+    });
+    logFeaturedCreatorEvent('Meme Bottom Sheet');
+    memeCreatorInfoSheetRef.current?.present();
+  };
+  const onTapHandleName = (item: MemeSwipeableItem) => {
+    if (item.isPromo) {
+      return;
+    }
+    setCurrentMeme(item);
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MemeSource,
+      eventName: 'Meme card',
+      properties: {
+        source_type: item.platformName ?? '',
+        handle_name: item.handleName,
+      },
+    });
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    if (item.creatorDetails) {
+      logFeaturedCreatorEvent('Meme source');
+      memeCreatorInfoSheetRef.current?.present();
+    } else {
+      memeSourceInfoSheetRef.current?.present();
+    }
+  };
 
   const onLongPressMeme = (item: MemeSwipeableItem) => {
     if (item.isPromo) {
@@ -298,6 +338,7 @@ const MemeSwipeScreen = () => {
               memeOptionsSheetRef.current?.dismiss()
             }
             onLongPress={onLongPressMeme}
+            onTapHandleName={onTapHandleName}
           />
         </View>
       </View>
@@ -305,6 +346,7 @@ const MemeSwipeScreen = () => {
         <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
           <MoreOptionsBottomSheet
             item={currentMeme}
+            onPressCreatorInfo={onPressCreatorInfo}
             onPressReport={onPressReport}
             onPresShare={() => {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -317,6 +359,30 @@ const MemeSwipeScreen = () => {
             }}
           />
         </MemeShareSheetProvider>
+      </BottomSheet>
+      <BottomSheet ref={memeCreatorInfoSheetRef}>
+        <MemeCreatorInfoBottomSheet
+          bio={currentMeme?.creatorDetails?.bio ?? ''}
+          linkedPlatformId={currentMeme?.creatorDetails?.linkedPlatformId ?? 0}
+          profilePhoto={currentMeme?.creatorDetails?.profilePhoto ?? ''}
+          rightSwipes={currentMeme?.creatorDetails?.rightSwipes ?? '0'}
+          totalMemes={currentMeme?.creatorDetails?.totalMemes ?? '0'}
+          handleName={
+            currentMeme?.creatorDetails?.handleName ??
+            currentMeme?.handleName ??
+            ''
+          }
+          linkedPlatformRedirectUrl={
+            currentMeme?.creatorDetails?.linkedPlatformRedirectUrl ?? ''
+          }
+        />
+      </BottomSheet>
+      <BottomSheet ref={memeSourceInfoSheetRef}>
+        <MemeSourceInfoBottomSheet
+          handleName={currentMeme?.handleName ?? ''}
+          platformIcon={currentMeme?.platformUrl ?? ''}
+          platformInfo={currentMeme?.platformInfo ?? ''}
+        />
       </BottomSheet>
       <BottomSheet
         ref={reportOptionsSheetRef}
@@ -349,6 +415,7 @@ const MemeSwipeScreen = () => {
               eventName: 'Report meme reason?',
               properties: {
                 memeId: currentMeme?.id ?? -1,
+                reason_of_report: reason,
               },
             });
             if (!currentMeme) return;
@@ -368,22 +435,15 @@ const MemeSwipeScreen = () => {
       <BottomSheet ref={memeReasonSheetRef}>
         <MemeReasonBottomSheet />
       </BottomSheet>
-      <Modal
-        statusBarTranslucent
-        transparent
-        animationType="fade"
-        visible={isInsiteSnackbarVisible}
-      >
-        <NewInsiteSnackbar
-          openFullScreen={() => {
-            setIsInsiteSnackbarVisible(false);
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-            navigation.navigate('MemePersonalityInsights', {
-              screen: 'PersonalityFTU',
-            });
-          }}
-        />
-      </Modal>
+
+      <NewInsightSnackbar
+        openFullScreen={() => {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+          navigation.navigate('MemePersonalityInsights', {
+            screen: 'PersonalityInsightsHome',
+          });
+        }}
+      />
     </MemeShareSheetProvider>
   );
 };

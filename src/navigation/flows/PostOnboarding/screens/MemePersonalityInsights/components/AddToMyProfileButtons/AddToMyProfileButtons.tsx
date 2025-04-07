@@ -1,19 +1,16 @@
+import { InfoIcon, ShareIcon, Show, StyledText } from '@components';
 import { Pressable, View } from 'react-native';
-import styles from './styles';
-import { InfoIcon, PlusIcon, Show, StyledText, TickIcon } from '@components';
 import { colors, dimensions } from '@foundation';
+
 import { Props } from './types';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import styles from './styles';
 
 const AddToMyProfileButtons = ({
   onTapAddToProfile,
   onTapInfo,
   isAdded,
 }: Props) => {
-  const showInfoIcon = !(
-    primitiveStorage.getBoolean(MetaInfoStorageKeys.ShouldHidePiProfileTip) ??
-    false
-  );
+  const showInfoIcon = false;
   return (
     <View style={styles.wrapper}>
       <Pressable
@@ -26,19 +23,19 @@ const AddToMyProfileButtons = ({
         <Show
           when={isAdded}
           fallback={
-            <PlusIcon
+            <ShareIcon
               color={colors.primary.blueShadesBlue_6}
               size={dimensions[4]}
             />
           }
         >
-          <TickIcon
+          <ShareIcon
             color={colors.primary.blueShadesBlue_6}
             size={dimensions[4]}
           />
         </Show>
         <StyledText style={styles.buttonText} variant="b2">
-          {`${isAdded ? 'Added to your profile' : 'Add to my profile'}`}
+          {`Share with friends`}
         </StyledText>
       </Pressable>
       <Show when={showInfoIcon}>

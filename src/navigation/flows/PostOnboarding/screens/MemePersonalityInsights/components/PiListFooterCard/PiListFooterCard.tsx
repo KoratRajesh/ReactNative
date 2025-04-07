@@ -1,20 +1,20 @@
-import { Pressable, View } from 'react-native';
-import styles from './styles';
-import { EditIcon, StyledText } from '@components';
-import { colors } from '@foundation';
 import AnimatedLottieView from 'lottie-react-native';
-import { useRef } from 'react';
-import { Props } from './types';
 import { LinearGradient } from 'expo-linear-gradient';
+import { Props } from './types';
+import { StyledText } from '@components';
+import { View } from 'react-native';
+// import { colors } from '@foundation';
+import styles from './styles';
+import { useRef } from 'react';
 
 const gradientInside = ['#051214', '#051317', '#050505'];
 const gradientBorder = ['#0A5458', '#042931'];
 
-const PiListFooterCard = ({ onTapShareFeedback }: Props) => {
+const PiListFooterCard = ({ isActive }: Props) => {
   const lottieRef = useRef<AnimatedLottieView>(null);
 
   return (
-    <View style={styles.wrapper}>
+    <View style={[styles.wrapper, { marginBottom: isActive ? 70 : 0 }]}>
       <View style={styles.emptyDataWrapper}>
         <LinearGradient
           colors={gradientBorder}
@@ -34,13 +34,13 @@ const PiListFooterCard = ({ onTapShareFeedback }: Props) => {
               />
             </View>
             <StyledText style={styles.title} variant="b1">
-              To get better personality insights, swipe memes consciously
+              To get better schmooze insights, swipe memes consciously
             </StyledText>
           </LinearGradient>
         </LinearGradient>
       </View>
 
-      <View style={styles.shareFeedbackWrap}>
+      {/* <View style={styles.shareFeedbackWrap}>
         <StyledText style={styles.yourThoughtText} variant="h4">
           Your thoughts matter
         </StyledText>
@@ -56,7 +56,7 @@ const PiListFooterCard = ({ onTapShareFeedback }: Props) => {
             Share your feedback
           </StyledText>
         </Pressable>
-      </View>
+      </View> */}
     </View>
   );
 };

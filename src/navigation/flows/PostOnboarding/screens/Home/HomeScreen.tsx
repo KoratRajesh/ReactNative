@@ -42,6 +42,7 @@ import {
   useAuth,
   useChatListQuery,
   useFetchInitData,
+  useFetchMemeInsightsQuery,
   useInitDataMutation,
   useInterventionDataQuery,
   useMemeSeedsQueryV2,
@@ -51,7 +52,9 @@ import {
 import { TabBar, TabBarProps, VerifiedFilterModal } from './components';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import Constants from 'expo-constants';
 import { InitData } from '@types';
+import { MemePersonalityInsights } from '..';
 import { Modal } from 'react-native';
 import { PauseModeModal } from '@navigation/flows/Common';
 import { PreferenceTypes } from '../Preferences/types';
@@ -60,7 +63,6 @@ import styles from './styles';
 import { useIsFocused } from '@react-navigation/native';
 import { useLocation } from '@navigation/flows/Blockers/hooks';
 import { useQueryClient } from '@providers';
-import Constants from 'expo-constants';
 
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
 
@@ -106,6 +108,8 @@ const HomeScreen = ({ navigation }: Props) => {
   const { data: aiBotData } = useAIBotFeatureQuery({});
   const { mutateAsync } = useInitDataMutation({});
 
+  const { data: insightsData } = useFetchMemeInsightsQuery();
+
   const ratingReviewRef = useRef<BottomSheetRef>(null);
 
   const textReviewRef = useRef<BottomSheetRef>(null);
@@ -113,6 +117,7 @@ const HomeScreen = ({ navigation }: Props) => {
   const successSheetRef = useRef<BottomSheetRef>(null);
   const mailPromptSheetRef = useRef<BottomSheetRef>(null);
   const verifiedRef = useRef<BottomModalRef>(null);
+  const checkMemeVibeSeedsRef = useRef<boolean>(true);
 
   const [reason, setReason] = useState('');
   const [successEmailText, setSuccessEmailText] = useState({
@@ -179,11 +184,13 @@ const HomeScreen = ({ navigation }: Props) => {
 
   useEffect(() => {
     if (
+      !checkMemeVibeSeedsRef.current &&
       userAppConfig &&
       userAppConfig?.memeVibeModalShown &&
       isSuccess &&
       selectedTopicsCount < MIN_MEME_VIBE_SELECTIONS
     ) {
+      checkMemeVibeSeedsRef.current = true;
       navigation.navigate('Preferences', {
         preference: PreferenceTypes.MEME_PREFERENCE,
         openPrefModal: true,
@@ -506,7 +513,12 @@ const HomeScreen = ({ navigation }: Props) => {
                   }
                 }
               />
-
+              {insightsData && insightsData?.insights.length > 0 ? (
+                <HomeScreenTabs.Screen
+                  component={MemePersonalityInsights}
+                  name="Insights"
+                />
+              ) : null}
               <HomeScreenTabs.Screen
                 component={ChatListScreen}
                 name="ChatList"
@@ -530,7 +542,10 @@ const HomeScreen = ({ navigation }: Props) => {
                 component={SchmoozedYouMatchesScreen}
                 name="SchmoozedYou"
               />
-
+              <HomeScreenTabs.Screen
+                component={MemePersonalityInsights}
+                name="Insights"
+              />
               <HomeScreenTabs.Screen
                 component={ChatListScreen}
                 name="ChatList"

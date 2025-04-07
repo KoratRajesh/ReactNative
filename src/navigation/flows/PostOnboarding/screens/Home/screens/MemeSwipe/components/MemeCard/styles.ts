@@ -1,5 +1,5 @@
 import { Dimensions, StyleSheet } from 'react-native';
-import { borderRadii, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 
 const bg_color = 'rgba(0,0,0,0.80)';
 
@@ -9,11 +9,12 @@ const styles = StyleSheet.create({
     backgroundColor: bg_color,
     borderRadius: dimensions[5],
     flexDirection: 'row',
-    gap: dimensions[1],
+    gap: 2,
     justifyContent: 'flex-end',
     marginLeft: 'auto',
-    paddingHorizontal: 6,
-    paddingVertical: 2,
+    overflow: 'hidden',
+    paddingHorizontal: dimensions[1],
+    paddingVertical: dimensions[0.5],
   },
   actionBar: {
     bottom: dimensions[4],
@@ -29,12 +30,50 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[3],
   },
+  creatorAvtar: {
+    alignItems: 'center',
+    aspectRatio: 1,
+    height: dimensions[5],
+    justifyContent: 'center',
+    padding: 2,
+  },
+  creatorFallbackImage: {
+    aspectRatio: 1.22,
+    height: dimensions[4],
+  },
+  creatorFallbackView: {
+    padding: 2,
+  },
+  creatorImageFrame: {
+    aspectRatio: 1.18,
+    height: dimensions[4],
+  },
+  creatorPhoto: {
+    aspectRatio: 1,
+    borderRadius: borderRadii.full,
+    height: 12,
+    position: 'absolute',
+  },
   gradient: {
     ...StyleSheet.absoluteFillObject,
+  },
+  handleImage: {
+    aspectRatio: 1,
+    height: dimensions[5],
+  },
+  handleName: { color: colors.common.white },
+  handleVerifiedIcon: {
+    aspectRatio: 1,
+    height: 13,
   },
   lottie: {
     height: dimensions[20],
     width: dimensions[20],
+  },
+  memeImage: { flex: 1 },
+  playLargeIcon: {
+    height: 60,
+    width: 60,
   },
   pressablePlay: {
     alignItems: 'center',
@@ -48,11 +87,9 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
   topGradient: {
-    borderRadius: 20,
-    height: 48,
-    left: 12,
+    left: 10,
     position: 'absolute',
-    top: 12,
+    top: 10,
   },
 });
 

@@ -1,12 +1,13 @@
-import { useState } from 'react';
-import { Keyboard, View } from 'react-native';
-import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import { BaseButton, StyledText } from '@components';
-import styles from './styles';
+import { Keyboard, View } from 'react-native';
+
 import type { Props } from './types';
 import TextArea from '../TextArea';
+import styles from './styles';
+import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
+import { useState } from 'react';
 
-const FEEDBACK_MAX_LENGTH: number = 60;
+const FEEDBACK_MAX_LENGTH: number = 200;
 // Constants.expoConfig?.extra?.userPromptAnswerMaxLength;
 const FEEDBACK_MIN_LENGTH: number = 3;
 
@@ -15,6 +16,7 @@ const PIAccuracyFeedbackSheet = ({ onSubmit, isLoading }: Props) => {
   const isFeedbackBelowTen = feedback.trim().length < FEEDBACK_MIN_LENGTH;
 
   const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
+
   const focusHandler = () => {
     shouldHandleKeyboardEvents.value = true;
   };
@@ -23,7 +25,7 @@ const PIAccuracyFeedbackSheet = ({ onSubmit, isLoading }: Props) => {
   };
 
   const saveFeedbackAndCloseSheet = () => {
-    Keyboard.dismiss;
+    Keyboard.dismiss();
     onSubmit(feedback);
   };
 

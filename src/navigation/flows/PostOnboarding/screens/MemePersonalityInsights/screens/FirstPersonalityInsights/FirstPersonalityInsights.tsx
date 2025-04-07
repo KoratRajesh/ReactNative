@@ -1,3 +1,15 @@
+import * as Haptics from 'expo-haptics';
+
+import { AnalyticsManager, EventEnum } from '@managers';
+import Animated, {
+  FadeIn,
+  FadeInDown,
+  FadeInUp,
+  FadeOut,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import {
   BottomSheet,
   BottomSheetRef,
@@ -8,44 +20,50 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { Pressable, View, ViewStyle } from 'react-native';
-import FastImage from 'react-native-fast-image';
-import styles from './styles';
+import {
+  MemeInsightData,
+  useFetchMemeInsightsQuery,
+  useInsightShareUrlMutation,
+} from '@hooks';
 import {
   PersonalityInsightsMainCard,
   WhatIsItBottomSheet,
 } from '../../components';
+import { Pressable, View, ViewStyle } from 'react-native';
+import ViewShot, { captureRef } from 'react-native-view-shot';
 import { colors, dimensions } from '@foundation';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import * as Haptics from 'expo-haptics';
-import { Props } from './types';
 import { useEffect, useRef, useState } from 'react';
-import Animated, {
-  FadeIn,
-  FadeInDown,
-  FadeInUp,
-  FadeOut,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
+
+import FastImage from 'react-native-fast-image';
+import { Props } from './types';
+import { ShareImageSheetContent } from '../../components/PersonalityInsightsShareSheet/components';
 import Tip from '@components/oasis/Tooltip/Tip';
 import { convertBase100ToHex } from '@utils';
-import ViewShot, { captureRef } from 'react-native-view-shot';
-import { ShareImageSheetContent } from '../../components/PersonalityInsightsShareSheet/components';
+import styles from './styles';
+import { uploadImageToS3 } from '@api';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const FirstPersonalityInsights = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
   const wrapperStyle: ViewStyle = { paddingTop: Math.max(top, dimensions[12]) };
   const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[8]) };
-  const shareInsiteRef = useRef<ViewShot>(null);
+  const shareInsightRef = useRef<ViewShot>(null);
   const whatIsItSheetRef = useRef<BottomSheetRef>(null);
-  const shareImageSheet = useRef<BottomSheetRef>(null);
+
   const [showTip, setShowTip] = useState(false);
+
+  const { mutate: shareUrlMutate } = useInsightShareUrlMutation({});
+  const insightDataRef = useRef<MemeInsightData>();
+  const { data } = useFetchMemeInsightsQuery();
+  const [shareImageUrl, setShareImageUrl] = useState('');
+  const insights = data?.insights ?? [];
+  const shareBottomSheetRef = useRef<BottomSheetRef>(null);
+  const [selectedInsight, setSelectedInsight] = useState<MemeInsightData>(
+    insights[0]
+  );
 
   const [showContent, setShowContent] = useState(false);
   const [showFooterHeader, setShowFooterHeader] = useState(false);
-  const shareImageUrl = useRef('');
 
   useEffect(() => {
     const contentTimeout = setTimeout(() => setShowContent(true), 500);
@@ -65,26 +83,62 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
   const quesionButtonHandler = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     whatIsItSheetRef.current?.present();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MemeInsightFTUE,
+      eventName: 'Info icon',
+    });
   };
 
-  const onTapShareWithFriends = () => {
+  const onTapShareWithFriends = (insight: MemeInsightData) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    // navigation.navigate('MemePersonalityInsights', {
-    //   screen: 'PersonalityInsightsHome',
-    // });
-    onPressShareInsite();
+    console.log('insight selected', insight);
+    setSelectedInsight(insight);
+    insightDataRef.current = insight;
+    setTimeout(() => {
+      onPressShareInsight();
+    }, 1000);
+    // navigation.goBack();
   };
 
-  const onPressShareInsite = () => {
-    captureRef(shareInsiteRef, {
+  const onPressShareInsight = () => {
+    if (selectedInsight?.shareUrl) {
+      setShareImageUrl(selectedInsight.shareUrl);
+      shareBottomSheetRef.current?.present();
+      return;
+    }
+    console.log('selected insight', selectedInsight);
+    captureRef(shareInsightRef, {
       format: 'png',
       quality: 1,
     }).then(
-      (uri) => {
+      async (uri) => {
         console.log('Image saved to:', uri);
         const formattedUri = `file://${uri}`;
-        shareImageUrl.current = formattedUri;
-        shareImageSheet.current?.present();
+        setShareImageUrl(formattedUri);
+        const response = await uploadImageToS3({
+          filePath: uri,
+          type: 'SCHMOOZE_INSIGHTS',
+          // mime: 'png',
+        });
+        shareUrlMutate({
+          insightId: insightDataRef.current?.id,
+          shareUrl: response?.url ?? '',
+        });
+        console.log(response);
+        setShareImageUrl(response?.url ?? '');
+        if (insightDataRef.current)
+          insightDataRef.current = {
+            ...insightDataRef.current,
+            shareUrl: response?.url ?? '',
+          };
+        setSelectedInsight((prev) => {
+          if (!prev) return prev;
+          return {
+            ...prev,
+            shareUrl: response?.url ?? '',
+          };
+        });
+        shareBottomSheetRef.current?.present();
         // Share.open({
         //   url: formattedUri,
         // })
@@ -153,6 +207,7 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
             <View style={styles.cardWrapper}>
               <PersonalityInsightsMainCard
                 showAnimation
+                insight={insights[0]}
                 onTapShareButton={onTapShareWithFriends}
               />
             </View>
@@ -161,11 +216,14 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
 
         {/* for Share Insights Card  */}
         <ViewShot
-          ref={shareInsiteRef}
+          ref={shareInsightRef}
           options={{ format: 'png', quality: 1, fileName: newFileName }}
           style={styles.shareCardWrapper}
         >
-          <PersonalityInsightsMainCard forShareInsiteUI />
+          <PersonalityInsightsMainCard
+            forShareInsightUI
+            insight={insights[0]}
+          />
         </ViewShot>
 
         {showFooterHeader ? (
@@ -176,7 +234,13 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
             <View style={styles.divider} />
             <Pressable
               style={styles.shareButton}
-              onPress={onTapShareWithFriends}
+              onPress={() => {
+                AnalyticsManager.logEvent({
+                  eventType: EventEnum.MemeInsightFTUE,
+                  eventName: 'Share outside card',
+                });
+                onTapShareWithFriends(insights[0]);
+              }}
             >
               <ShareIcon
                 color={colors.typography.tDisabled}
@@ -214,39 +278,17 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
       <BottomSheet ref={whatIsItSheetRef}>
         <WhatIsItBottomSheet />
       </BottomSheet>
-      <BottomSheet ref={shareImageSheet} snapPoints={['90%']}>
+      <BottomSheet ref={shareBottomSheetRef}>
         <ShareImageSheetContent
           data={{
-            flow: 'post',
-            id: 1,
-            shareThumbnailUrl: shareImageUrl.current,
-            type: 'image',
-            shareUrl: shareImageUrl.current,
-            screen: '',
+            insightId: insightDataRef.current?.id ?? -1,
+            shareUrl: shareImageUrl,
           }}
           onContactsOpen={() => {}}
           onSearchOpen={() => {}}
           onSubmit={() => {}}
         />
       </BottomSheet>
-      {/* <BottomSheet ref={showMatchesSearch} snapPoints={['90%']}>
-        <SearchMatchesBottomSheet
-          data={{
-            flow: 'post',
-            id: 1,
-            // shareThumbnailUrl: shareImageUrl.current,
-            type: 'image',
-            shareUrl: shareImageUrl.current,
-            screen: '',
-          }}
-          // onContactsOpen={() => {}}
-          // onSearchOpen={() => {}}
-          onBack={() => {}}
-          onSubmit={() => {}}
-          selectedChatrooms={{}}
-          setSelectedChatrooms={() => {}}
-        />
-      </BottomSheet> */}
     </ScreenFrame>
   );
 };

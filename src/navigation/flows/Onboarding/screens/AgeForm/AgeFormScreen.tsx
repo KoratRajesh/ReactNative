@@ -127,7 +127,10 @@ const AgeFormScreen = ({ navigation }: Props) => {
       increaseProgress();
       AnalyticsManager.logEvent({
         eventType: EventEnum.OnboardingBasicDetails,
-        eventName: 'DOB Save',
+        eventName: 'DOB entered',
+        properties: {
+          whether_underage: age && age < 18,
+        },
       });
       storeStepStatusLocally('dob', { dob: dob });
       // eslint-disable-next-line @typescript-eslint/no-unused-vars

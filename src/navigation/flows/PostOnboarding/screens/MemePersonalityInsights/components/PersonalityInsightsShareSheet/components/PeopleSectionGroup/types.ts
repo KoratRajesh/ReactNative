@@ -8,11 +8,8 @@ import type { ChatRoom } from '@types';
 
 export interface Props {
   data: {
-    id: number;
-    type: 'video' | 'image';
+    insightId: number;
     shareUrl: string;
-    screen: string;
-    flow: 'post' | 'ugc';
   };
   onContactsOpen: () => void;
   onSubmit: () => void;

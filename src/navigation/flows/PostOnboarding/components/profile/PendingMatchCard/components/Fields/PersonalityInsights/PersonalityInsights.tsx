@@ -1,18 +1,19 @@
 import { Dimensions, Platform, Pressable, View, ViewStyle } from 'react-native';
 import { Show, StyledText } from '@components';
-import { useModalDisclosure } from '@hooks';
-import styles from './styles';
-import type { Props } from './types';
-import { FlatList } from 'react-native-gesture-handler';
-import ImageListModal from '../../../../ImageListModal';
-import ComplimentSection from '../../ComplimentSection';
-import { colors } from '@foundation';
 import {
   calculateItemWitdh,
   gutter,
 } from '@navigation/flows/PostOnboarding/screens/UGC/screens/UgcMemePreview/gridCalculator';
-import FastImage from 'react-native-fast-image';
 import { useCallback, useRef } from 'react';
+
+import ComplimentSection from '../../ComplimentSection';
+import FastImage from 'react-native-fast-image';
+import { FlatList } from 'react-native-gesture-handler';
+import ImageListModal from '../../../../ImageListModal';
+import type { Props } from './types';
+import { colors } from '@foundation';
+import styles from './styles';
+import { useModalDisclosure } from '@hooks';
 
 const itemWidth = calculateItemWitdh(20, 6, Dimensions.get('screen').width);
 const PersonalityInsightsField = ({ data, variant, matchType }: Props) => {

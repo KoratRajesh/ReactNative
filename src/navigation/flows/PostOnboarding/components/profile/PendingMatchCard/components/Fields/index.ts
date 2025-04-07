@@ -16,3 +16,4 @@ export { default as EmptyPromt } from './EmptyPromt';
 export { default as EmptyAboutMe } from './EmptyAboutMe';
 export { default as DatingIntentionsField } from './DatingIntentions';
 export { default as PersonalityInsightsField } from './PersonalityInsights';
+export { default as FeaturedCreatorField } from './FeaturedCreator';

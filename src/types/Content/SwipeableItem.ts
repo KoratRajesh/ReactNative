@@ -1,3 +1,4 @@
+import { CsNotifMessage } from '@types';
 import type { ChatRoom } from '../Chat';
 
 export type SwipeableItemBase = {
@@ -15,8 +16,28 @@ export type SwipeableItemBase = {
   isBookmarked?: boolean;
   bookmarkId?: number;
   platformUrl?: string;
+  platformMemeCardUrl?: string;
+  platformName?: string;
+  platformInfo?: string;
   handleName?: string;
   playbackDuration?: number;
+  creatorDetails?: CreatorDetails;
+  actionMeta?: ActionMeta;
+};
+
+export type ActionMeta = {
+  csMessages?: CsNotifMessage[];
+};
+
+export type CreatorDetails = {
+  rightSwipes?: string;
+  profilePhoto?: string;
+  totalMemes?: string;
+  handleName?: string;
+  bio?: string;
+  linkedPlatformId?: number;
+  linkedPlatformHandleName?: string;
+  linkedPlatformRedirectUrl?: string;
 };
 
 export type Tag = {

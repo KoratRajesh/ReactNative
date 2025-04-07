@@ -1,11 +1,12 @@
-import { Pressable, View } from 'react-native';
-import styles from './styles';
 import { IconButton, PlusIcon, StyledText } from '@components';
+import { Pressable, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
+
 import AnimatedLottieView from 'lottie-react-native';
-import { useRef } from 'react';
-import { Props } from './types';
 import FastImage from 'react-native-fast-image';
+import { Props } from './types';
+import styles from './styles';
+import { useRef } from 'react';
 
 const EmptyPiFilterListView = ({ onTapAddPi }: Props) => {
   const lottieRef = useRef<AnimatedLottieView>(null);
@@ -53,7 +54,7 @@ const EmptyPiFilterListView = ({ onTapAddPi }: Props) => {
                 />
               </View>
               <StyledText style={styles.addPersonality} variant="b2-m">
-                Add personality insights to my profile
+                Add schmooze insights to my profile
               </StyledText>
             </View>
           </Pressable>

@@ -33,7 +33,7 @@ const YourThoughtsMatterView = ({ onTapShareFeedback }: Props) => {
           />
         </View>
         <StyledText style={styles.title} variant="b1">
-          To get better personality insights, swipe memes consciously
+          To get better schmooze insights, swipe memes consciously
         </StyledText>
       </View>
 

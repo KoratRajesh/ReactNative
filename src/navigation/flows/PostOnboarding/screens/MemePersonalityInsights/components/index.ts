@@ -2,7 +2,7 @@ export { default as AddToMyProfileButtons } from './AddToMyProfileButtons';
 export { default as AddToProfileGuideSheet } from './AddToProfileGuideSheet';
 export { default as EmptyPersonalityInsightsView } from './EmptyPersonalityInsightsView';
 export { default as ItsMeOrNotButtons } from './ItsMeOrNotButtons';
-export { default as NewInsiteSnackbar } from './NewInsiteSnackbar';
+export { default as NewInsightSnackbar } from './NewInsiteSnackbar';
 export { default as PersonalityInsightsMainCard } from './PersonalityInsightsMainCard';
 export { default as PIAccuracyFeedbackSheet } from './PIAccuracyFeedbackSheet';
 export { default as ShareWithFriendsButton } from './ShareWithFriendsButton';

@@ -106,7 +106,7 @@ const GenderFormScreen = ({ navigation }: Props) => {
     increaseProgress(1);
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingBasicDetails,
-      eventName: 'Gender Save',
+      eventName: 'Gender saved',
       properties: {
         gender: gender,
       },
