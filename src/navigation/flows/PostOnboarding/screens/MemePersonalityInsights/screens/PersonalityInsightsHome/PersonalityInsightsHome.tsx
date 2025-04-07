@@ -59,7 +59,7 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
 
   const [loading, setLoading] = useState(false);
 
-  const loaderRef = useRef<LottieView>();
+  const loaderRef = useRef<LottieView>(null);
 
   const whatIsItSheetRef = useRef<BottomSheetRef>(null);
   const piAccuracyFeedbackSheetRef = useRef<BottomSheetRef>(null);
@@ -166,7 +166,7 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
     setTabIndex(index);
   };
 
-  const onPressShareInsight = () => {
+  const onPressShareInsight = async () => {
     if (insightDataRef.current?.shareUrl) {
       setShareImageUrl(insightDataRef.current?.shareUrl);
       shareBottomSheetRef.current?.present();
@@ -174,7 +174,8 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
     }
     setLoading(true);
     loaderRef.current?.play();
-    console.log('selected insight', selectedInsight);
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+
     captureRef(shareInsightRef, {
       format: 'png',
       quality: 1,
@@ -341,7 +342,7 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
         />
       </BottomSheet>
       <Modal transparent visible={loading}>
-        <LoaderModal />
+        <LoaderModal ref={loaderRef} />
       </Modal>
     </ScreenFrame>
   );

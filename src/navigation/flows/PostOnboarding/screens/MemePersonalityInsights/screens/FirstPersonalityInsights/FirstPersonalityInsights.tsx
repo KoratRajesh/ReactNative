@@ -25,16 +25,18 @@ import {
   useFetchMemeInsightsQuery,
   useInsightShareUrlMutation,
 } from '@hooks';
+import { Modal, Pressable, View, ViewStyle } from 'react-native';
 import {
   PersonalityInsightsMainCard,
   WhatIsItBottomSheet,
 } from '../../components';
-import { Pressable, View, ViewStyle } from 'react-native';
 import ViewShot, { captureRef } from 'react-native-view-shot';
 import { colors, dimensions } from '@foundation';
 import { useEffect, useRef, useState } from 'react';
 
 import FastImage from 'react-native-fast-image';
+import { LoaderModal } from '../../../Home/components';
+import LottieView from 'lottie-react-native';
 import { Props } from './types';
 import { ShareImageSheetContent } from '../../components/PersonalityInsightsShareSheet/components';
 import Tip from '@components/oasis/Tooltip/Tip';
@@ -49,7 +51,9 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
   const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[8]) };
   const shareInsightRef = useRef<ViewShot>(null);
   const whatIsItSheetRef = useRef<BottomSheetRef>(null);
+  const [loading, setLoading] = useState(false);
 
+  const loaderRef = useRef<LottieView>(null);
   const [showTip, setShowTip] = useState(false);
 
   const { mutate: shareUrlMutate } = useInsightShareUrlMutation({});
@@ -100,13 +104,15 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
     // navigation.goBack();
   };
 
-  const onPressShareInsight = () => {
+  const onPressShareInsight = async () => {
     if (selectedInsight?.shareUrl) {
       setShareImageUrl(selectedInsight.shareUrl);
       shareBottomSheetRef.current?.present();
       return;
     }
-    console.log('selected insight', selectedInsight);
+    setLoading(true);
+    loaderRef.current?.play();
+    await new Promise((resolve) => setTimeout(resolve, 2000));
     captureRef(shareInsightRef, {
       format: 'png',
       quality: 1,
@@ -138,6 +144,7 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
             shareUrl: response?.url ?? '',
           };
         });
+        setLoading(false);
         shareBottomSheetRef.current?.present();
         // Share.open({
         //   url: formattedUri,
@@ -289,6 +296,9 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
           onSubmit={() => {}}
         />
       </BottomSheet>
+      <Modal transparent visible={loading}>
+        <LoaderModal ref={loaderRef} />
+      </Modal>
     </ScreenFrame>
   );
 };

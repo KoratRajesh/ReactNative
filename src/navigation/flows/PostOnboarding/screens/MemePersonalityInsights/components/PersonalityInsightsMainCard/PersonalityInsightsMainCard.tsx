@@ -62,7 +62,9 @@ const PersonalityInsightsMainCard = ({
   // );
   // const [isAddedInProfile, setIsAddedInProfile] = useState(false);
   const isAddedInProfile = false;
-  const [showShareFeedback, setShowShareFeedback] = useState(false);
+  const [showShareFeedback, setShowShareFeedback] = useState(
+    insight.status === 'NOT_RELATABLE'
+  );
 
   const [cardLayout, setCardLayout] = useState({ height: 0, y: 0 });
   console.log('card layout', cardLayout);
