@@ -54,6 +54,12 @@ const styles = StyleSheet.create({
     left: 20,
     position: 'absolute',
   },
+  viewHeight: {
+    height: 20,
+  },
+  viewSpacing: {
+    paddingHorizontal: 20,
+  },
   wrapper: {
     flex: 1,
   },

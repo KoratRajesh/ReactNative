@@ -12,6 +12,7 @@ import {
   useLocalComplimentData,
   usePendingMatches,
 } from '@hooks';
+import PersonalityInsight from '../PersonalityInsight';
 
 const RenderedComponent = ({ initialParams }: Props) => {
   const { data: excludeComplimentOnPovCardTypes } = useFetchInitData({
@@ -32,8 +33,8 @@ const RenderedComponent = ({ initialParams }: Props) => {
   const { index } = initialParams;
 
   const selectedSection = useMemo(() => {
+    console.log('====> ' + JSON.stringify(localComplimentData));
     if (!localComplimentData) return 'PHOTO_DUMP';
-
     return localComplimentData.currentCompliment.id;
   }, [localComplimentData]);
 
@@ -88,6 +89,9 @@ const RenderedComponent = ({ initialParams }: Props) => {
           memes={initialParams.meta?.meme ? [initialParams.meta?.meme] : []}
         />
       );
+      break;
+    case 'PERSONALITY_INSIGHT':
+      componentToRender = <PersonalityInsight insights={[1, 2, 3, 4, 5]} />;
       break;
     default:
       break;

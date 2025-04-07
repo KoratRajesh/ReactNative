@@ -10,8 +10,14 @@ export const titleMap = {
   Height: 'Edit your height',
   Hometown: 'Update hometown',
   Languages: 'Change languages',
+  personality: 'Rearrange',
 };
-const SectionUpdateSheet = ({ updateCTA, removeCTA, field }: Props) => {
+const SectionUpdateSheet = ({
+  updateCTA,
+  removeCTA,
+  field,
+  removeTitle,
+}: Props) => {
   return (
     <View style={styles.menu}>
       <Pressable style={styles.menuOption} onPress={updateCTA}>
@@ -24,7 +30,7 @@ const SectionUpdateSheet = ({ updateCTA, removeCTA, field }: Props) => {
 
       <Pressable style={styles.menuOption} onPress={removeCTA}>
         <StyledText style={styles.deleteOptionText} variant="b1-m">
-          Remove this section
+          {removeTitle ?? `Remove this section`}
         </StyledText>
       </Pressable>
     </View>

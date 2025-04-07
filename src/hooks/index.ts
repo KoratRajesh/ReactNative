@@ -19,6 +19,7 @@ export * from './rewards';
 export * from './memeSwipe';
 export * from './promt';
 export * from './onboarding';
+export * from './meme-insights';
 // Individual hooks
 export { default as useFireAndForgetMutation } from './useFireAndForgetMutation';
 export { default as useInit } from './useInit';

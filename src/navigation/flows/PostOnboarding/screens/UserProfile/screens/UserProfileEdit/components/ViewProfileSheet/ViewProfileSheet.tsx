@@ -213,6 +213,9 @@ const ViewProfileSheet = ({
             />
           </PaddedWrapper>
         </Show>
+        {/* <PaddedWrapper>
+          <PersonalityInsightsField data={[]} variant={'green'} />
+        </PaddedWrapper> */}
         <PaddedWrapper>
           <BingeListField
             data={data.watchlist as WatchList}

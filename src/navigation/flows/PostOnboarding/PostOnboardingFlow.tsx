@@ -39,6 +39,7 @@ import {
   UGCScreen,
   UnderageScreen,
   UserProfileScreen,
+  MemePersonalityInsights,
 } from './screens';
 
 import {
@@ -105,6 +106,7 @@ import {
   useAvailableCommunitiesQuery,
   useFetchAvailableItems,
   useFetchInitData,
+  useFetchMemeInsightsQuery,
   useFetchOfferProducts,
   useFetchProducts,
   useForceUpdateQuery,
@@ -189,6 +191,8 @@ const PostOnboardingFlow = () => {
   const [showCouponModal, setShowCouponModal] = useState(false);
   const hasTakenSwiggyCouponAction = useRef(false);
   const hasTakenSurpriseGiftAction = useRef(false);
+
+  const { refetch: refetchInsights } = useFetchMemeInsightsQuery();
 
   const [isBlockerModalVisible, setIsBlockerModalVisible] = useState(false);
   const [interventionData, setInterventionData] = useState<{
@@ -1957,6 +1961,22 @@ const PostOnboardingFlow = () => {
               break;
             }
             if (
+              interventionData.type == 'INSIGHTS' &&
+              interventionData.subtype == 'NEW_GENERATED'
+            ) {
+              refetchInsights();
+              client.setQueryData(QueryKeyGenerator.InsightSnackbar(), () => {
+                return {
+                  showSnackbar: true,
+                };
+              });
+              docChange.doc.ref.update({
+                is_consumed: true,
+                consumed_at: Date.now(),
+              });
+              break;
+            }
+            if (
               interventionData.type === 'INVITE' &&
               interventionData.subtype === 'SUGGESTION_CREATED'
             ) {
@@ -2462,6 +2482,13 @@ const PostOnboardingFlow = () => {
         <PostOnboardingFlowStack.Screen
           component={NotificationCenter}
           name="NotificationCenter"
+        />
+        <PostOnboardingFlowStack.Screen
+          component={MemePersonalityInsights}
+          name="MemePersonalityInsights"
+          options={{
+            animation: 'slide_from_bottom',
+          }}
         />
       </PostOnboardingFlowStack.Navigator>
 

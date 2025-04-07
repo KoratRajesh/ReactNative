@@ -36,6 +36,7 @@ export { default as DiscountModalScreen } from './PremiumDiscount';
 export { default as InviteYourCrush } from './InviteYourCrush';
 export { default as NotificationCenter } from './NotificationCenter';
 export { default as PreferencesScreen } from './Preferences';
+export { default as MemePersonalityInsights } from './MemePersonalityInsights';
 
 export { default as ReactToMatchScreen } from './ReactToMatch';
 
@@ -55,3 +56,4 @@ export * from './UnderageScreen';
 export * from './InviteYourCrush';
 export * from './CustomerSupport';
 export * from './Preferences';
+export * from './MemePersonalityInsights';

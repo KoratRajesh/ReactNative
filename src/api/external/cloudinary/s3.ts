@@ -25,7 +25,12 @@ const uploadImageToS3 = async ({
   type,
   mime,
 }: {
-  type: 'CHAT_IMAGE' | 'USER_PIC' | 'POSE_VERIFICATION' | 'UGC_MEME';
+  type:
+    | 'CHAT_IMAGE'
+    | 'USER_PIC'
+    | 'POSE_VERIFICATION'
+    | 'UGC_MEME'
+    | 'SCHMOOZE_INSIGHTS';
 
   filePath: string;
   mime?: string;
@@ -35,6 +40,7 @@ const uploadImageToS3 = async ({
     USER_PIC: 'user-media',
     POSE_VERIFICATION: 'user-verification-media',
     UGC_MEME: 'schoomzeApp/ugc-memes',
+    SCHMOOZE_INSIGHTS: 'schmooze-insights',
   };
   const folder = mapping[type];
   const uriParts = filePath.split('.');
@@ -70,6 +76,16 @@ const uploadImageToS3 = async ({
     });
     try {
       const result = await upload.done();
+
+      if (type === 'SCHMOOZE_INSIGHTS') {
+        return {
+          url: `${API_ORIGIN}/v1/third-party/s3/assets/schmooze-media/${folder}/${uuid}.${
+            mime ? mime.split('/')[1] : fileType
+          }`,
+          awsId: result['Key'],
+          filePath,
+        };
+      }
 
       return {
         url: `${API_ORIGIN}/v1/third-party/s3/schmooze-media/${folder.replaceAll(

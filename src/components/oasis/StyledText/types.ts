@@ -5,6 +5,7 @@ import type { textVariants } from '@foundation';
 
 export interface Props extends TextProps {
   variant?: keyof typeof textVariants;
+  gradientColors?: string[];
 }
 
 export interface AnimatedStyledTextProps extends Props {

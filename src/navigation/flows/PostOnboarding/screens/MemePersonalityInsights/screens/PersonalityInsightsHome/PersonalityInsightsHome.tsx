@@ -1,0 +1,350 @@
+import * as Haptics from 'expo-haptics';
+
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  Animated,
+  FlatList,
+  Modal,
+  Pressable,
+  TouchableOpacity,
+  View,
+  ViewStyle,
+} from 'react-native';
+import {
+  BottomSheet,
+  BottomSheetRef,
+  CrossIcon,
+  FaqIcon,
+  ScreenFrame,
+  Show,
+  StyledText,
+} from '@components';
+import {
+  EmptyPersonalityInsightsView,
+  PIAccuracyFeedbackSheet,
+  PersonalityInsightsMainCard,
+  PiFiltersList,
+  WhatIsItBottomSheet,
+} from '../../components';
+import { MemeInsightData, useInsightShareUrlMutation } from '@hooks';
+import ViewShot, { captureRef } from 'react-native-view-shot';
+import { colors, dimensions } from '@foundation';
+import { useRef, useState } from 'react';
+
+import FastImage from 'react-native-fast-image';
+import { LinearGradient } from 'expo-linear-gradient';
+import { LoaderModal } from '../../../Home/components';
+import LottieView from 'lottie-react-native';
+import { Props } from './types';
+import { ShareImageSheetContent } from '../../components/PersonalityInsightsShareSheet/components';
+import { TabView } from 'react-native-tab-view';
+import Toast from 'react-native-toast-message';
+import styles from './styles';
+import { uploadImageToS3 } from '@api';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+const gradientHeaderBg = ['#050D17', '#061522', '#071A15'];
+const PersonalityInsightsHome = ({ navigation }: Props) => {
+  const { top } = useSafeAreaInsets();
+  const wrapperStyle: ViewStyle = { paddingTop: Math.max(top, dimensions[12]) };
+
+  const filterList = ['All', 'Not reviewed', `That's me`];
+
+  const [tabIndex, setTabIndex] = useState(0);
+  const tabListRef = useRef<FlatList>(null);
+
+  const showEmptyState = false;
+
+  const { mutate: shareUrlMutate } = useInsightShareUrlMutation({});
+
+  const [loading, setLoading] = useState(false);
+
+  const loaderRef = useRef<LottieView>();
+
+  const whatIsItSheetRef = useRef<BottomSheetRef>(null);
+  const piAccuracyFeedbackSheetRef = useRef<BottomSheetRef>(null);
+  const shareBottomSheetRef = useRef<BottomSheetRef>(null);
+  const [shareImageUrl, setShareImageUrl] = useState('');
+
+  const [selectedInsight, setSelectedInsight] = useState<MemeInsightData>();
+
+  const insightDataRef = useRef<MemeInsightData>();
+
+  const shareInsightRef = useRef<ViewShot>(null);
+
+  const timestamp = new Date().toISOString().replace(/[:.-]/g, '');
+  const newFileName = `Schmooze_${timestamp}.png`;
+
+  const scrollToTab = (index: number) => {
+    tabListRef.current?.scrollToIndex({
+      index,
+      animated: true,
+      viewPosition: 0.5,
+    });
+  };
+
+  const onTabPress = (index: number) => {
+    if (tabIndex !== index) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MemeInsightCard,
+        eventName: 'Selected tab',
+        properties: {
+          filter: filterList[index],
+        },
+      });
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      setTabIndex(index);
+      scrollToTab(index);
+    }
+  };
+
+  const renderHeaderList = ({ item, index }) => (
+    <TouchableOpacity
+      key={index}
+      style={[styles.chip, tabIndex === index && styles.selectedChip]}
+      onPress={() => onTabPress(index)}
+    >
+      <StyledText
+        style={[styles.chipText, tabIndex === index && styles.selectedChipText]}
+        variant={tabIndex === index ? 'b2-m' : 'b2'}
+      >
+        {item}
+      </StyledText>
+    </TouchableOpacity>
+  );
+
+  const closeButtonHandler = () => {
+    navigation.goBack();
+  };
+
+  const onTapShareWithFriends = (insight: MemeInsightData) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    console.log('insight selected', insight);
+    setSelectedInsight(insight);
+    insightDataRef.current = insight;
+    setTimeout(() => {
+      onPressShareInsight();
+    }, 1000);
+    // navigation.goBack();
+  };
+
+  const quesionButtonHandler = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    whatIsItSheetRef.current?.present();
+  };
+
+  const onTapShareFeedback = () => {
+    piAccuracyFeedbackSheetRef.current?.present();
+  };
+
+  const onTapAddPi = () => {
+    piAccuracyFeedbackSheetRef.current?.present();
+  };
+
+  const onSubmitFeedback = () => {
+    piAccuracyFeedbackSheetRef.current?.dismiss();
+    Toast.show({
+      type: 'successToast',
+      text1: `Feedback submitted! Thanks for helping us understand.`,
+    });
+  };
+
+  const renderLazyPlaceholder = () => {
+    return (
+      <View style={{ paddingTop: 80 }}>
+        <FastImage
+          resizeMode="contain"
+          source={require('@images/meme-personality-insights/insight_skelton.webp')}
+          style={{ height: '100%', width: '100%' }}
+        />
+      </View>
+    );
+  };
+
+  const onTabIndexChange = (index: number) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    setTabIndex(index);
+  };
+
+  const onPressShareInsight = () => {
+    if (insightDataRef.current?.shareUrl) {
+      setShareImageUrl(insightDataRef.current?.shareUrl);
+      shareBottomSheetRef.current?.present();
+      return;
+    }
+    setLoading(true);
+    loaderRef.current?.play();
+    console.log('selected insight', selectedInsight);
+    captureRef(shareInsightRef, {
+      format: 'png',
+      quality: 1,
+    }).then(
+      async (uri) => {
+        console.log('Image saved to:', uri);
+        const formattedUri = `file://${uri}`;
+        setShareImageUrl(formattedUri);
+        const response = await uploadImageToS3({
+          filePath: uri,
+          type: 'SCHMOOZE_INSIGHTS',
+          // mime: 'png',
+        });
+        shareUrlMutate({
+          insightId: insightDataRef.current?.id,
+          shareUrl: response?.url ?? '',
+        });
+
+        setShareImageUrl(response?.url ?? '');
+        if (insightDataRef.current)
+          insightDataRef.current = {
+            ...insightDataRef.current,
+            shareUrl: response?.url ?? '',
+          };
+        setSelectedInsight((prev) => {
+          if (!prev) return prev;
+          return {
+            ...prev,
+            shareUrl: response?.url ?? '',
+          };
+        });
+        setLoading(false);
+        shareBottomSheetRef.current?.present();
+        // Share.open({
+        //   url: formattedUri,
+        // })
+        //   .then((res) => {
+        //     console.log('Share successful:', res);
+        //   })
+        //   .catch((error) => {
+        //     console.error('Share failed:', error);
+        //   });
+      },
+      (error) => {
+        console.error('Snapshot failed:', error);
+      }
+    );
+  };
+
+  // const onPageChange = (position: number) => {
+  //   if (selectedTab !== position) {
+  //     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+  //     setSelectedTab(position);
+  //     scrollToTab(position);
+  //   }
+  // };
+
+  const renderScene = ({ route }) => {
+    return (
+      <PiFiltersList
+        // showEmptyView
+        tabTitle={route}
+        onTapAddPi={onTapAddPi}
+        onTapShareFeedback={onTapShareFeedback}
+        onTapShareWithFriends={onTapShareWithFriends}
+      />
+    );
+  };
+
+  return (
+    <ScreenFrame>
+      <View style={styles.wrapper}>
+        <FastImage
+          source={require('@images/meme-personality-insights/pi_screen_bg.webp')}
+          style={styles.bgImage}
+        />
+        <View style={styles.headerWrap}>
+          <LinearGradient
+            colors={gradientHeaderBg}
+            end={{ x: 1, y: 0 }}
+            locations={[0, 0.5, 1]}
+            start={{ x: 0, y: 0 }}
+            style={styles.gradientHeaderBg}
+          />
+          <View
+            style={[
+              showEmptyState ? styles.emptyHeaderButtons : {},
+              styles.menuWrapper,
+              wrapperStyle,
+            ]}
+          >
+            <Pressable style={styles.closeButton} onPress={closeButtonHandler}>
+              <CrossIcon color={colors.background.white} size={dimensions[5]} />
+            </Pressable>
+            <Show
+              when={!showEmptyState}
+              fallback={
+                <Pressable
+                  style={styles.closeButton}
+                  onPress={quesionButtonHandler}
+                >
+                  <FaqIcon size={dimensions[4]} />
+                </Pressable>
+              }
+            >
+              <Animated.FlatList
+                ref={tabListRef}
+                horizontal
+                contentContainerStyle={styles.pagerheader}
+                data={filterList}
+                keyExtractor={(index) => `${index}`}
+                renderItem={renderHeaderList}
+                showsHorizontalScrollIndicator={false}
+              />
+            </Show>
+          </View>
+        </View>
+        <Show
+          fallback={<EmptyPersonalityInsightsView />}
+          when={!showEmptyState}
+        >
+          <TabView
+            lazy
+            swipeEnabled
+            navigationState={{ index: tabIndex, routes: filterList }}
+            renderLazyPlaceholder={renderLazyPlaceholder}
+            renderScene={renderScene}
+            renderTabBar={() => null}
+            style={styles.pagerView}
+            onIndexChange={onTabIndexChange}
+          />
+        </Show>
+      </View>
+      <BottomSheet ref={whatIsItSheetRef}>
+        <WhatIsItBottomSheet />
+      </BottomSheet>
+      <BottomSheet ref={piAccuracyFeedbackSheetRef}>
+        <PIAccuracyFeedbackSheet
+          isLoading={false}
+          onSubmit={onSubmitFeedback}
+        />
+      </BottomSheet>
+      <ViewShot
+        ref={shareInsightRef}
+        options={{ format: 'png', quality: 1, fileName: newFileName }}
+        style={styles.shareCardWrapper}
+      >
+        {selectedInsight ? (
+          <PersonalityInsightsMainCard
+            forShareInsightUI
+            insight={selectedInsight}
+          />
+        ) : null}
+      </ViewShot>
+      <BottomSheet ref={shareBottomSheetRef}>
+        <ShareImageSheetContent
+          data={{
+            insightId: insightDataRef.current?.id ?? -1,
+            shareUrl: shareImageUrl,
+          }}
+          onContactsOpen={() => {}}
+          onSearchOpen={() => {}}
+          onSubmit={() => {}}
+        />
+      </BottomSheet>
+      <Modal transparent visible={loading}>
+        <LoaderModal />
+      </Modal>
+    </ScreenFrame>
+  );
+};
+
+export default PersonalityInsightsHome;

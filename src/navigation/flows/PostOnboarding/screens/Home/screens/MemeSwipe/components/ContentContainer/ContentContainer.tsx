@@ -22,6 +22,8 @@ import { AppState } from 'react-native';
 import CardStack from '../CardStack';
 import Constants from 'expo-constants';
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
+import LockedInsightsBottomSheet from '../LockedInsightsBottomSheet';
+import LockedInsightsWidget from '../LockedInsightsWidget';
 import MatchWidget from '../MatchWidget';
 import MatchWidgetVisibilityDetector from '../MatchWidgetVisibilityDetector';
 import MemeLoadingFallback from '../MemeLoadingFallback';
@@ -49,6 +51,8 @@ const ContentContainer = ({
   const { mutateAsync: facebookMutate } = useSendFacebookEventMutation({});
   const { showSheet: showMemeShareSheet } = useMemeShareSheet();
   const navigation = useNavigation<NavigationProp>();
+  const lockedInsightsBottomSheetRef = useRef<BottomSheetRef>(null);
+
   const { data, isError, isFetching, refetch } = useSwipeableContent();
   const dataList = useMemo(() => {
     if (!data) return [];
@@ -342,9 +346,15 @@ const ContentContainer = ({
     }
   };
 
+  const onPressInsightWidget = () => {
+    lockedInsightsBottomSheetRef.current?.present();
+  };
+
   // TODO: Add error fallback
   return (
     <>
+      {/* <PiHeaderView /> */}
+      <LockedInsightsWidget onPress={onPressInsightWidget} />
       <MatchWidgetVisibilityDetector>
         <MatchWidget memeSwipeCount={MemeSwipeCountManager.swipeCount} />
       </MatchWidgetVisibilityDetector>
@@ -365,6 +375,7 @@ const ContentContainer = ({
         ref={referralBottomSheetRef}
         showRewardCard
       />
+      <LockedInsightsBottomSheet ref={lockedInsightsBottomSheetRef} />
     </>
   );
 };

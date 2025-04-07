@@ -116,6 +116,7 @@ import {
   ChangeProfilePicState,
   FirstLockedMatchesState,
   LoadingState,
+  // PersonalityInsightsInfo,
   PostMatchReactionState,
 } from './states';
 
@@ -133,6 +134,9 @@ import styles from './styles';
 
 import { ReviewState } from '@types';
 import type { Props } from './types';
+import * as Haptics from 'expo-haptics';
+import { useNavigation } from '@react-navigation/native';
+import { PostOnboardingNavigationProp } from '@navigation/flows/PostOnboarding/types';
 
 const MatchWidget = ({ memeSwipeCount }: Props) => {
   const { data: profileReviewState } = useUserDetailsQuery({
@@ -158,6 +162,7 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
       }
     },
   });
+  const navigation = useNavigation<PostOnboardingNavigationProp>();
 
   /*
    * This useMemo hook is used to compute the final widget data. It retrieves the
@@ -202,24 +207,31 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
     widgetState?.widgetDetails.reactedSnooze,
   ]);
 
+  const openMainPersonalityInsiteScreen = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    navigation.navigate('MemePersonalityInsights', {
+      screen: 'PersonalityFTU',
+    });
+  };
+
+  const handleOnPress = () => {
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.MatchWidget,
+    //   eventName: 'Match widget click',
+    //   properties: { widgetToRender },
+    // });
+    openMainPersonalityInsiteScreen();
+  };
+
   return (
-    <Pressable
-      style={styles.wrapper}
-      onPress={() => {
-        // AnalyticsManager.logEvent({
-        //   eventType: EventEnum.MatchWidget,
-        //   eventName: 'Match widget click',
-        //   properties: { widgetToRender },
-        // });
-      }}
-    >
+    <Pressable style={styles.wrapper} onPress={handleOnPress}>
       <Show
         fallback={<ChangeProfilePicState />}
         when={!hasBlockedMatchSuggestions}
       >
         <Show fallback={<LoadingState />} when={!isFetching}>
           <Show
-            when={!!widgetState?.widgetDetails.showProgressBar ?? false}
+            when={!!widgetState?.widgetDetails.showProgressBar}
             fallback={
               <PostMatchReactionState
                 profilePicList={widgetToRender.widgetUserPhotos ?? []}
@@ -231,6 +243,7 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
               />
             }
           >
+            {/* <PersonalityInsightsInfo /> */}
             <FirstLockedMatchesState
               percentComplete={getFetchMatchPercent(
                 memeSwipeCount,

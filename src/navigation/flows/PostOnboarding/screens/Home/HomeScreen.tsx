@@ -42,6 +42,7 @@ import {
   useAuth,
   useChatListQuery,
   useFetchInitData,
+  useFetchMemeInsightsQuery,
   useInitDataMutation,
   useInterventionDataQuery,
   useMemeSeedsQueryV2,
@@ -51,7 +52,9 @@ import {
 import { TabBar, TabBarProps, VerifiedFilterModal } from './components';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import Constants from 'expo-constants';
 import { InitData } from '@types';
+import { MemePersonalityInsights } from '..';
 import { Modal } from 'react-native';
 import { PauseModeModal } from '@navigation/flows/Common';
 import { PreferenceTypes } from '../Preferences/types';
@@ -60,7 +63,6 @@ import styles from './styles';
 import { useIsFocused } from '@react-navigation/native';
 import { useLocation } from '@navigation/flows/Blockers/hooks';
 import { useQueryClient } from '@providers';
-import Constants from 'expo-constants';
 
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
 
@@ -105,6 +107,8 @@ const HomeScreen = ({ navigation }: Props) => {
 
   const { data: aiBotData } = useAIBotFeatureQuery({});
   const { mutateAsync } = useInitDataMutation({});
+
+  const { data: insightsData } = useFetchMemeInsightsQuery();
 
   const ratingReviewRef = useRef<BottomSheetRef>(null);
 
@@ -509,7 +513,12 @@ const HomeScreen = ({ navigation }: Props) => {
                   }
                 }
               />
-
+              {insightsData && insightsData?.insights.length > 0 ? (
+                <HomeScreenTabs.Screen
+                  component={MemePersonalityInsights}
+                  name="Insights"
+                />
+              ) : null}
               <HomeScreenTabs.Screen
                 component={ChatListScreen}
                 name="ChatList"
@@ -533,7 +542,10 @@ const HomeScreen = ({ navigation }: Props) => {
                 component={SchmoozedYouMatchesScreen}
                 name="SchmoozedYou"
               />
-
+              <HomeScreenTabs.Screen
+                component={MemePersonalityInsights}
+                name="Insights"
+              />
               <HomeScreenTabs.Screen
                 component={ChatListScreen}
                 name="ChatList"

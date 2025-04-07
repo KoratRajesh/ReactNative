@@ -1,19 +1,19 @@
 import { Animated, Pressable, TextInput, View } from 'react-native';
-import styles from './styles';
-
-import { Show, StyledText } from '@components';
-import { Props } from './types';
-import { colors, dimensions } from '@foundation';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import TextArea from '../TextArea';
-import FastImage from 'react-native-fast-image';
-import { debounce, QueryKeyGenerator } from '@utils';
-import { SectionType } from '../../types';
 import {
   ComplimentItemData,
   LocalComplimentData,
   useLocalComplimentData,
 } from '@hooks';
+import { QueryKeyGenerator, debounce } from '@utils';
+import { Show, StyledText } from '@components';
+import { colors, dimensions } from '@foundation';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+import FastImage from 'react-native-fast-image';
+import { Props } from './types';
+import { SectionType } from '../../types';
+import TextArea from '../TextArea';
+import styles from './styles';
 import { useQueryClient } from '@providers';
 
 const COMPLIMENT_MAX_LENGTH = 180;
