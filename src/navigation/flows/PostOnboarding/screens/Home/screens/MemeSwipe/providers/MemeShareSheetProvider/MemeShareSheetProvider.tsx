@@ -20,7 +20,12 @@ const MemeSheetPresenterContext = createContext<
   ((meme: ShareableItem) => void) | null
 >(null);
 
-const MemeShareSheetProvider = ({ SheetComponent, children }: Props) => {
+const MemeShareSheetProvider = ({
+  SheetComponent,
+  children,
+  onPreAddToMyProfile,
+  onPressInfo,
+}: Props) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
 
   const queryClient = useQueryClient();
@@ -58,6 +63,8 @@ const MemeShareSheetProvider = ({ SheetComponent, children }: Props) => {
         ref={bottomSheetRef}
         data={sharedMeme}
         onDismiss={resetDataAndDismissSheet}
+        onPreAddToMyProfile={onPreAddToMyProfile}
+        onPressInfo={onPressInfo}
       />
     </MemeSheetPresenterContext.Provider>
   );

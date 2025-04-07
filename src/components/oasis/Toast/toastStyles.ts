@@ -53,6 +53,21 @@ const styles = StyleSheet.create({
     marginHorizontal: dimensions[5],
     padding: dimensions[2],
   },
+  previewButton: {
+    marginLeft: 'auto',
+    padding: 4,
+  },
+  previewInfoText: { color: colors.common.white, flex: 1 },
+  previewWrapper: {
+    alignItems: 'center',
+    backgroundColor: colors.common.black,
+    borderRadius: borderRadii.xs,
+    flexDirection: 'row',
+    gap: dimensions[2],
+    justifyContent: 'space-between',
+    marginHorizontal: dimensions[5],
+    padding: dimensions[2],
+  },
   roundButton: {
     alignItems: 'center',
     backgroundColor: colors.primary.blueShadesBlue_10,

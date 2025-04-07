@@ -10,6 +10,6 @@ export interface Props {
   onContactsOpen: () => void;
   onSubmit: () => void;
   onSearchOpen: () => void;
-  onPreAddToMyProfile: () => void;
-  onPressInfo: () => void;
+  onPreAddToMyProfile?: () => void;
+  onPressInfo?: () => void;
 }

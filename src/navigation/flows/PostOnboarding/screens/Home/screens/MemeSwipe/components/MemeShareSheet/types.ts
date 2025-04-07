@@ -9,4 +9,6 @@ export interface Props {
   } | null;
   onDismiss: () => void;
   onSubmit?: () => void;
+  onPreAddToMyProfile?: () => void;
+  onPressInfo?: () => void;
 }

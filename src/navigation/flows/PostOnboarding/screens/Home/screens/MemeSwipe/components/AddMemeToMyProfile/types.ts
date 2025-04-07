@@ -1,6 +1,6 @@
 export type AddToProfileProps = {
-  onPressInfo: () => void;
-  onPreAddToMyProfile: () => void;
+  onPressInfo?: () => void;
+  onPreAddToMyProfile?: () => void;
   imageUrl: string;
   from: 'share' | 'more';
 };

@@ -1,5 +1,5 @@
 import { Dimensions, Pressable, View } from 'react-native';
-import { ForwardIcon, RestoreIcon } from '../Icon';
+import { ForwardIcon, RestoreIcon, TickIcon } from '../Icon';
 import { colors, dimensions } from '@foundation';
 
 import FastImage from 'react-native-fast-image';
@@ -249,6 +249,22 @@ const toastConfig: ToastConfig = {
         <StyledText style={styles.infoIconText} variant="b1-m">
           {props.text}
         </StyledText>
+      </View>
+    );
+  },
+
+  previewToast: ({ props }) => {
+    return (
+      <View style={[styles.previewWrapper, props.extraStyles]}>
+        <TickIcon color={colors.semantics.aquaGreenGreen_1} size={16} />
+        <StyledText style={styles.previewInfoText} variant="b2">
+          {props.text}
+        </StyledText>
+        <Pressable style={styles.previewButton} onPress={props.onPressPreview}>
+          <StyledText style={styles.undoText} variant="b2-m">
+            Preview
+          </StyledText>
+        </Pressable>
       </View>
     );
   },

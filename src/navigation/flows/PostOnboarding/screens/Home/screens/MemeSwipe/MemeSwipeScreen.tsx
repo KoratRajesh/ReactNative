@@ -25,6 +25,7 @@ import {
   useMatchEquationQuery,
   useSwipeContentMutation,
   useSwipeableContent,
+  useUploadMemeMutation,
   useUserDetailsQuery,
 } from '@hooks';
 import { QueryKeyGenerator, getCanFetchMoreMatches } from '@utils';
@@ -37,11 +38,13 @@ import Toast from 'react-native-toast-message';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { dimensions } from '@foundation';
 import styles from './styles';
-import { useIsFocused } from '@react-navigation/native';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import FastImage from 'react-native-fast-image';
+import { NewUserMeme } from '@api/v3/ugc/types';
+import { NavigationProp } from './types';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -64,6 +67,10 @@ const MemeSwipeScreen = () => {
   const trackingTime = useRef(new Date());
 
   const isFocused = useIsFocused();
+  const { mutateAsync: memeAddAsync } = useUploadMemeMutation({
+    onSuccess: () => showAddedMemeToast,
+  });
+  const navigation = useNavigation<NavigationProp>();
 
   useEffect(() => {
     if (isFocused) {
@@ -270,6 +277,46 @@ const MemeSwipeScreen = () => {
   const onPreAddToMyProfile = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     memeOptionsSheetRef.current?.dismiss();
+    const movies: { external_id: number }[] = [];
+    const artists: { external_id: number }[] = [];
+    const tvShows: { external_id: number }[] = [];
+    const user_memes: NewUserMeme[] = [
+      {
+        external_tags: {
+          artists,
+          movies,
+          tv_shows: tvShows,
+        },
+        publish_sections: [1],
+        tags: [],
+        media_type: '',
+        url: '',
+        s3_upload_id: '',
+        cloudinary_public_id: null,
+      },
+    ];
+    // showAddedMemeToast();
+    memeAddAsync({ payload: { user_memes } });
+  };
+
+  const showAddedMemeToast = () => {
+    Toast.show({
+      visibilityTime: 4000,
+      type: 'previewToast',
+      props: {
+        text: 'Meme added to your profile',
+        onPressPreview: () => {
+          setTimeout(() => {
+            navigation.navigate('UserProfile', {
+              screen: 'UserProfileEdit',
+              params: {
+                scrollToSection: 'memes',
+              },
+            });
+          }, 10);
+        },
+      },
+    });
   };
 
   const onPressCreatorInfo = () => {
@@ -338,7 +385,11 @@ const MemeSwipeScreen = () => {
   }, [currentMeme?.id, queryClient]);
 
   return (
-    <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
+    <MemeShareSheetProvider
+      SheetComponent={MemeShareSheet}
+      onPreAddToMyProfile={onPreAddToMyProfile}
+      onPressInfo={onPressAddToMyProfileInfo}
+    >
       <View style={[styles.wrapper, wrapperStyle]}>
         <View style={styles.screenBgWrap}>
           <FastImage
@@ -368,6 +419,7 @@ const MemeSwipeScreen = () => {
       <BottomSheet ref={memeOptionsSheetRef}>
         <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
           <MoreOptionsBottomSheet
+            isVideo={currentMeme?.isVideo ?? false}
             item={currentMeme}
             onPreAddToMyProfile={onPreAddToMyProfile}
             onPressCreatorInfo={onPressCreatorInfo}

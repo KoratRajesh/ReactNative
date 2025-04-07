@@ -9,7 +9,7 @@ const HomeScreenRoutes = [
   'MemeSwipe',
   'SchmoozedYou',
   'AIBot',
-  'Profile',
+  'UserProfile',
 ] as const;
 type HomeScreenRoute = typeof HomeScreenRoutes[number];
 
@@ -18,7 +18,7 @@ type HomeScreenTabParamList = {
   MemeSwipe: undefined;
   SchmoozedYou: undefined;
   AIBot: undefined;
-  Profile: undefined;
+  UserProfile: undefined;
 };
 
 type Props = NativeStackScreenProps<PostOnboardingFlowStackParamList, 'Home'>;

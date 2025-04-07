@@ -1,30 +1,28 @@
 import { View } from 'react-native';
-import FastImage from 'react-native-fast-image';
 import Animated, {
   interpolate,
   useAnimatedStyle,
 } from 'react-native-reanimated';
-import { StyledText } from '@components';
+import { Show, StyledText } from '@components';
 import GradientOverlay from '../GradientOverlay';
-
 import { useCardOffset } from '../../providers';
-
 import styles from './styles';
-import { colors, dimensions } from '@foundation';
 import AnimatedLottieView from 'lottie-react-native';
 
 import type { Props } from './types';
 
-const ANIMATION_CUTOFF = 10;
+const ANIMATION_CUTOFF = 0;
 
 const CardContentOverlay = ({
   children,
   swipeCutoffX,
   swipeCutoffY,
   hideRelate,
+  isVideo,
+  isFirstCard,
 }: Props) => {
   const { offsetX, offsetY, doubleTapOpacity } = useCardOffset();
-
+  const BUTTON_VIEW_WIDTH = 144;
   const superLikeSwipeUpStyle = useAnimatedStyle(() => {
     // Bookmark gesture is swiping upwards hence offsetY becomes negative when swiped up.
     return {
@@ -35,17 +33,6 @@ const CardContentOverlay = ({
       ),
     };
   });
-
-  // const shareOverlayStyle = useAnimatedStyle(() => {
-  //   // Share gesture is swiping downward hence offsetY increases (becomes positive).
-  //   return {
-  //     opacity: interpolate(
-  //       offsetY.value,
-  //       [ANIMATION_CUTOFF, swipeCutoffY],
-  //       [0, 1]
-  //     ),
-  //   };
-  // });
 
   const snoozeOverlayStyle = useAnimatedStyle(() => {
     // Bookmark gesture is swiping left hence offsetX decreases (becomes negative).
@@ -75,9 +62,57 @@ const CardContentOverlay = ({
     };
   });
 
+  const leftbuttonSlideStyle = useAnimatedStyle(() => {
+    return {
+      transform: [
+        {
+          translateX: interpolate(
+            -(offsetX.value * 1.26),
+            [-swipeCutoffX, 0],
+            [0, BUTTON_VIEW_WIDTH]
+          ),
+        },
+      ],
+    };
+  });
+
+  const rightbuttonSlideStyle = useAnimatedStyle(() => {
+    return {
+      transform: [
+        {
+          translateX: interpolate(
+            offsetX.value * 1.26,
+            [0, swipeCutoffX],
+            [0, -BUTTON_VIEW_WIDTH]
+          ),
+        },
+      ],
+    };
+  });
+
+  const contentOpacityStyle = useAnimatedStyle(() => {
+    const horizontalOpacity = interpolate(
+      Math.abs(offsetX.value),
+      [0, swipeCutoffX],
+      [1, isVideo ? 1 : 0.25]
+    );
+    const verticalOpacity = interpolate(
+      Math.abs(offsetY.value),
+      [swipeCutoffY, 0],
+      [isVideo ? 1 : 0.35, 1]
+    );
+    return {
+      opacity: Math.min(horizontalOpacity, verticalOpacity),
+    };
+  });
+
   return (
     <View style={styles.wrapper}>
-      {children}
+      <Animated.View
+        style={[contentOpacityStyle, { flex: 1, zIndex: isVideo ? -1 : 1 }]}
+      >
+        {children}
+      </Animated.View>
 
       {/* Bookmark overlay */}
       {!hideRelate && (
@@ -86,21 +121,27 @@ const CardContentOverlay = ({
             styles.overlay,
             superLikeSwipeUpStyle,
             superLikeDoubleTapStyle,
+            { zIndex: isVideo ? 1 : -1 },
           ]}
         >
           <GradientOverlay
-            colors={['#A3C6DE', '#8AC3E8', '#438FC1']}
-            locations={[0, 0.5, 1]}
+            locations={[0, 0.25, 0.5, 1]}
+            colors={[
+              'rgba(255, 255, 255, 0.94)',
+              'rgba(175, 201, 228, 0.94)',
+              'rgba(153, 187, 225, 0.94)',
+              'rgba(119, 165, 215, 0.94)',
+            ]}
           >
-            <Animated.View style={styles.lottieWrapper}>
+            <Animated.View style={styles.relateLottieWrapper}>
               <AnimatedLottieView
                 autoPlay
                 cacheComposition={false}
-                source={require('@lottie/meme-swipe/super-like.json')}
+                source={require('@lottie/meme-swipe/relate.json')}
                 style={styles.lottie}
               />
-              <StyledText style={styles.superLikeText} variant="h4">
-                SUPER LIKE
+              <StyledText style={styles.reactionText} variant="h3">
+                Relate
               </StyledText>
             </Animated.View>
           </GradientOverlay>
@@ -109,43 +150,108 @@ const CardContentOverlay = ({
       {/* Share overlay */}
 
       {/* Snooze overlay */}
-      <Animated.View style={[styles.overlay, snoozeOverlayStyle]}>
+      <Animated.View
+        style={[
+          styles.overlay,
+          snoozeOverlayStyle,
+          { zIndex: isVideo ? 1 : -1 },
+        ]}
+      >
         <GradientOverlay
-          colors={[colors.semantics.neumRed, colors.semantics.cinnamonRed]}
-          end={1.0449}
-          start={-0.014}
+          locations={[0, 0.25, 0.5, 1]}
+          colors={[
+            'rgba(255, 255, 255, 0.94)',
+            'rgba(255, 220, 215, 0.94)',
+            'rgba(247, 181, 172, 0.94)',
+            'rgba(230, 133, 123, 0.94)',
+          ]}
         >
-          <FastImage
-            source={require('@assets/images/meme-swipe-screen/snooze.webp')}
-            style={{
-              height: dimensions[24],
-              width: dimensions[24],
-            }}
-          />
-          <StyledText variant="h2">MEH</StyledText>
+          <View />
         </GradientOverlay>
       </Animated.View>
 
       {/* Schmooze overlay */}
-      <Animated.View style={[styles.overlay, schmoozeOverlayStyle]}>
+      <Animated.View
+        style={[
+          styles.overlay,
+          schmoozeOverlayStyle,
+          { zIndex: isVideo ? 1 : -1 },
+        ]}
+      >
         <GradientOverlay
-          end={1.0326}
-          start={0.0162}
+          locations={[0, 0.25, 0.5, 1]}
           colors={[
-            colors.semantics.aquaGreenGreen_2,
-            colors.semantics.aquaGreenGreen_1,
+            'rgba(255, 255, 255, 0.94)',
+            'rgba(220, 254, 240, 0.94)',
+            'rgba(162, 227, 201, 0.94)',
+            'rgba(122, 197, 160, 0.94)',
           ]}
         >
-          <FastImage
-            source={require('@assets/images/meme-swipe-screen/schmooze.webp')}
-            style={{
-              height: dimensions[24],
-              width: dimensions[24],
-            }}
-          />
-          <StyledText variant="h2">LOL</StyledText>
+          <View />
         </GradientOverlay>
       </Animated.View>
+      {/* Sliding Buttons */}
+      <Show when={isFirstCard}>
+        {/* Right Side Button - Initially Off-Screen */}
+        <Animated.View
+          style={[
+            rightbuttonSlideStyle,
+            {
+              position: 'absolute',
+              top: '50%',
+              right: -BUTTON_VIEW_WIDTH,
+              marginTop: -30,
+              zIndex: 2,
+            },
+          ]}
+        >
+          <View style={styles.schmoozeInsideWrape}>
+            <Animated.View style={styles.schmoozeLottieWrapper}>
+              <AnimatedLottieView
+                autoPlay
+                cacheComposition={false}
+                source={require('@lottie/meme-swipe/lol.json')}
+                style={styles.selectedLottie}
+              />
+              <StyledText style={styles.reactionText} variant={'h3'}>
+                Lol
+              </StyledText>
+            </Animated.View>
+          </View>
+        </Animated.View>
+      </Show>
+      {/* Sliding Buttons */}
+      <Show when={isFirstCard}>
+        {/* Left Side Button - Initially Off-Screen */}
+        <Animated.View
+          style={[
+            leftbuttonSlideStyle,
+            {
+              position: 'absolute',
+              top: '50%',
+              left: -BUTTON_VIEW_WIDTH * 2,
+              marginTop: -30,
+              zIndex: 2,
+            },
+          ]}
+        >
+          <View style={styles.snoozeWrape}>
+            <View style={styles.snoozeInsideWrape}>
+              <Animated.View style={styles.snoozeLottieWrapper}>
+                <StyledText style={styles.reactionText} variant={'h3'}>
+                  Meh
+                </StyledText>
+                <AnimatedLottieView
+                  autoPlay
+                  cacheComposition={false}
+                  source={require('@lottie/meme-swipe/meh.json')}
+                  style={styles.selectedLottie}
+                />
+              </Animated.View>
+            </View>
+          </View>
+        </Animated.View>
+      </Show>
     </View>
   );
 };

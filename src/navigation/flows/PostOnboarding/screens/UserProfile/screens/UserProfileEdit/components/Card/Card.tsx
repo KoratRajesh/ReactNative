@@ -218,6 +218,11 @@ const Card = forwardRef<EditCardRef, Props>(
             animated: true,
           });
           break;
+        case 'memes':
+          setTimeout(() => {
+            scrollViewRef.current?.scrollToEnd({ animated: true });
+          }, 300);
+          break;
         case 'aboutMe':
           moreSectionViewRef.current?.measure(
             (_, __, ___, ____, _____, pageY) => {

@@ -8,6 +8,7 @@ export type Props = {
   onPressCreatorInfo: () => void;
   onPreAddToMyProfile: () => void;
   onPressInfo: () => void;
+  isVideo: boolean;
 };
 
 export type CreatorInfoProps = {

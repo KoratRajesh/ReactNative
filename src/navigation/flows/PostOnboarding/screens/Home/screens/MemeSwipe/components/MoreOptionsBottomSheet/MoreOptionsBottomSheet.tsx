@@ -35,6 +35,7 @@ const MoreOptionsBottomSheet = ({
   onPressCreatorInfo,
   onPreAddToMyProfile,
   onPressInfo,
+  isVideo,
 }: Props) => {
   const { data: meme } = useSwipeableContent({
     select: (queryData) => {
@@ -53,7 +54,6 @@ const MoreOptionsBottomSheet = ({
   const { showSheet: showMemeShareSheet } = useMemeShareSheet();
   const saveBookmarkMutation = useBookmarkMemeMutation({});
   const deleteBookmarkMutation = useDeleteBookmarkMutation({});
-
   const handleMemeReason = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.MemeBottomSheet,
@@ -143,15 +143,21 @@ const MoreOptionsBottomSheet = ({
     }
   };
 
+  console.log(isVideo);
+
   return (
     <View style={styles.wrapper}>
-      <AddMemeToMyProfileView
-        from="more"
-        imageUrl={item?.contentUrl ?? item?.thumbnailUrl ?? ''}
-        onPreAddToMyProfile={onPreAddToMyProfile}
-        onPressInfo={onPressInfo}
-      />
-      <Divider color={colors.divider.dividerWhiteDiv} />
+      <Show when={!isVideo}>
+        <>
+          <AddMemeToMyProfileView
+            from="more"
+            imageUrl={item?.contentUrl ?? item?.thumbnailUrl ?? ''}
+            onPreAddToMyProfile={onPreAddToMyProfile}
+            onPressInfo={onPressInfo}
+          />
+          <Divider color={colors.divider.dividerWhiteDiv} />
+        </>
+      </Show>
       <Show when={!!item?.creatorDetails}>
         <Pressable onPress={onPressCreatorInfo}>
           <MemeCreatorInfoView

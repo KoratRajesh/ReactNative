@@ -517,7 +517,7 @@ const HomeScreen = ({ navigation }: Props) => {
               />
               <HomeScreenTabs.Screen
                 component={UserProfileScreen}
-                name="Profile"
+                name="UserProfile"
               />
             </HomeScreenTabs.Navigator>
           ) : (
@@ -545,7 +545,7 @@ const HomeScreen = ({ navigation }: Props) => {
               />
               <HomeScreenTabs.Screen
                 component={UserProfileScreen}
-                name="Profile"
+                name="UserProfile"
               />
             </HomeScreenTabs.Navigator>
           )}

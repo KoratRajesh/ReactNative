@@ -67,4 +67,5 @@ export type MemeSwipeableItem = SwipeableItemBase & {
   };
   autoplayVideo?: boolean;
   thumbnailUrl: string;
+  isVideo: false;
 };

@@ -12,7 +12,7 @@ import type { Props } from './types';
 import { useRealm } from '@realm/react';
 
 const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
-  ({ data, onDismiss, onSubmit }, ref) => {
+  ({ data, onDismiss, onSubmit, onPreAddToMyProfile, onPressInfo }, ref) => {
     const dismissHandler = () => {
       onDismiss();
     };
@@ -71,9 +71,6 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
         filteredObjects.removeAllListeners();
       };
     }, [realm]);
-
-    const onPreAddToMyProfile = () => {};
-    const onPressInfo = () => {};
 
     return (
       <>

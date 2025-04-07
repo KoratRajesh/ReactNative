@@ -191,10 +191,24 @@ const CardStack = ({
         break;
     }
 
-    const renderedCardLayer = itemData.isPromo ? (
-      <PromoCard data={itemData} isFirst={isFirstCard} />
-    ) : (
-      renderedCard
+    // const renderedCardLayer = itemData.isPromo ? (
+    //   <PromoCard data={itemData} isFirst={isFirstCard} />
+    // ) : (
+    //   renderedCard
+    // );
+    const renderedCardLayer = (
+      <View
+        style={{
+          paddingHorizontal: isFirstCard ? 0 : 20,
+          paddingVertical: isFirstCard ? 0 : 34,
+        }}
+      >
+        {itemData.isPromo ? (
+          <PromoCard data={itemData} isFirst={isFirstCard} />
+        ) : (
+          renderedCard
+        )}
+      </View>
     );
 
     const renderedAt = new Date();

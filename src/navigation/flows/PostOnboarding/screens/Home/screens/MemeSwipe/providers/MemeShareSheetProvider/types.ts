@@ -17,6 +17,10 @@ export interface Props {
     {
       data?: ShareableItem | null;
       onDismiss: () => void;
+      onPreAddToMyProfile?: () => void;
+      onPressInfo?: () => void;
     } & RefAttributes<BottomSheetModalMethods>
   >;
+  onPreAddToMyProfile?: () => void;
+  onPressInfo?: () => void;
 }

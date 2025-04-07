@@ -19,7 +19,7 @@ const pathIconMap: Record<HomeScreenRoute, FC<TabBarIconProps>> = {
   MemeSwipe: FaceIcon,
   SchmoozedYou: HeartIcon,
   AIBot: BotIcon,
-  Profile: BotIcon,
+  UserProfile: BotIcon,
 } as const;
 
 const TabBar = ({ navigation, state }: Props) => {
@@ -40,10 +40,10 @@ const TabBar = ({ navigation, state }: Props) => {
     );
     if (openEditProfile) {
       primitiveStorage.delete(MetaInfoStorageKeys.OpenEditProfileFirstTime);
-      // navigation.navigate('UserProfile', {
-      //   screen: 'UserProfileEdit',
-      //   params: { openCompletetionModal: true },
-      // });
+      navigation.navigate('UserProfile', {
+        screen: 'UserProfileEdit',
+        params: { openCompletetionModal: true },
+      });
     }
     // } else {
     //   navigation.navigate('UserProfile', {
@@ -137,7 +137,7 @@ const TabBar = ({ navigation, state }: Props) => {
           merge: true,
           params: undefined,
         });
-        if (route.name === 'Profile') {
+        if (route.name === 'UserProfile') {
           navigateToProfileScreen();
         }
       }
@@ -159,7 +159,7 @@ const TabBar = ({ navigation, state }: Props) => {
         onLongPress={longPressHandler}
         onPress={openTab}
       >
-        {route.name === 'Profile' ? (
+        {route.name === 'UserProfile' ? (
           <HeaderProfileButton variant="blue" onPress={openTab} />
         ) : (
           <IconComponent isActive={isActive} />
@@ -178,6 +178,16 @@ const TabBar = ({ navigation, state }: Props) => {
     return lastRoute?.name === 'PersonaSelectionScreen';
   };
 
+  const getCurrentProfileScreen = (tabIndex: number) => {
+    const routes = navigation.getState().routes;
+    if (!routes) return false;
+    const profileTab = routes[tabIndex];
+    if (!profileTab || !profileTab.state) return false;
+    const { routes: stackRoutes, index } = profileTab.state;
+    const lastRoute = stackRoutes?.[index ?? 0];
+    return lastRoute?.name === 'UserProfileOverview';
+  };
+
   const isOnReactToMatch = useMemo(() => {
     const stateFromNavigation = navigation.getState();
     if (stateFromNavigation.index !== 1) return false;
@@ -192,7 +202,11 @@ const TabBar = ({ navigation, state }: Props) => {
 
   if (
     isOnReactToMatch ||
-    (state.index === 2 && data?.isFeatureEnabled && !getCurrentAIBotScreen(2))
+    (state.index === 2 &&
+      data?.isFeatureEnabled &&
+      !getCurrentAIBotScreen(2)) ||
+    (state.index === state.routeNames.length - 1 &&
+      !getCurrentProfileScreen(state.routeNames.length - 1))
   ) {
     return null;
   }
