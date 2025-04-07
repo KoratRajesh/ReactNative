@@ -64,9 +64,23 @@ const styles = StyleSheet.create({
 
   reasonsContainer: { gap: dimensions[5] },
 
+  screenBgBottom: {
+    height: '50%',
+  },
+  screenBgTop: {
+    alignItems: 'center',
+    height: '60%',
+    justifyContent: 'flex-end',
+  },
+  screenBgWrap: {
+    bottom: 0,
+    left: 0,
+    position: 'absolute',
+    right: 0,
+    top: 0,
+  },
   wrapper: {
     flex: 1,
-    gap: dimensions[5],
     padding: dimensions[2],
   },
 });

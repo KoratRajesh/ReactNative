@@ -10,7 +10,7 @@ const styles = StyleSheet.create({
   row: {
     alignItems: 'center',
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-end',
   },
   wrapper: {
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,

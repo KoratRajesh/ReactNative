@@ -41,6 +41,7 @@ import { useIsFocused } from '@react-navigation/native';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import FastImage from 'react-native-fast-image';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -260,6 +261,17 @@ const MemeSwipeScreen = () => {
       properties: { screen },
     });
   };
+  const onPressAddToMyProfileInfo = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    memeOptionsSheetRef.current?.dismiss();
+    memeAddMyProfileInfoRef.current?.present();
+  };
+
+  const onPreAddToMyProfile = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    memeOptionsSheetRef.current?.dismiss();
+  };
+
   const onPressCreatorInfo = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.MemeBottomSheet,
@@ -328,6 +340,18 @@ const MemeSwipeScreen = () => {
   return (
     <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
       <View style={[styles.wrapper, wrapperStyle]}>
+        <View style={styles.screenBgWrap}>
+          <FastImage
+            resizeMode="cover"
+            source={require('@images/meme-swipe-screen/rays.webp')}
+            style={styles.screenBgTop}
+          />
+          <FastImage
+            resizeMode="cover"
+            source={require('@images/meme-swipe-screen/floor.webp')}
+            style={styles.screenBgBottom}
+          />
+        </View>
         <Header />
         <View style={styles.contentWrapper}>
           <ContentContainer
@@ -345,21 +369,13 @@ const MemeSwipeScreen = () => {
         <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
           <MoreOptionsBottomSheet
             item={currentMeme}
+            onPreAddToMyProfile={onPreAddToMyProfile}
             onPressCreatorInfo={onPressCreatorInfo}
+            onPressInfo={onPressAddToMyProfileInfo}
             onPressReport={onPressReport}
-            onPreAddToMyProfile={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              memeOptionsSheetRef.current?.dismiss();
-              memeReasonSheetRef.current?.present();
-            }}
             onPresShare={() => {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
               memeOptionsSheetRef.current?.dismiss();
-            }}
-            onPressInfo={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              memeOptionsSheetRef.current?.dismiss();
-              memeAddMyProfileInfoRef.current?.present();
             }}
             onPressMemeReason={() => {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);

@@ -1,11 +1,5 @@
 import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  BellIcon,
-  OutlinedText,
-  PreferenceIcon,
-  Show,
-  TopNavIconButton,
-} from '@components';
+import { BellIcon, PreferenceIcon, Show, TopNavIconButton } from '@components';
 import { borderRadii, colors, dimensions } from '@foundation';
 import {
   useAvailableNotificationCentreTopics,
@@ -116,9 +110,9 @@ const Header = () => {
   return (
     <View style={styles.header}>
       <View style={styles.headerText}>
-        <OutlinedText shadowVariant="sm" variant="h2-pro">
+        {/* <OutlinedText shadowVariant="sm" variant="h2-pro">
           SCHMOOZE
-        </OutlinedText>
+        </OutlinedText> */}
       </View>
       <View style={styles.headerButtons}>
         <Show
@@ -129,7 +123,7 @@ const Header = () => {
           <TopNavIconButton
             icon={
               <View>
-                <BellIcon color={colors.primary.yaleBlue} size={20} />
+                <BellIcon color={colors.common.white} size={20} />
                 <Show when={hasUnreadNotifications}>
                   <View
                     style={{
@@ -153,10 +147,7 @@ const Header = () => {
 
         <TopNavIconButton
           icon={
-            <PreferenceIcon
-              color={colors.primary.yaleBlue}
-              size={dimensions[5]}
-            />
+            <PreferenceIcon color={colors.common.white} size={dimensions[5]} />
           }
           onPress={navigateToMemePreferencesScreen}
         />

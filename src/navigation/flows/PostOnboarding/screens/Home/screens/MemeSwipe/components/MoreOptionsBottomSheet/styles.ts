@@ -44,8 +44,8 @@ const styles = StyleSheet.create({
   },
   creatorInfoWrap: {
     alignItems: 'center',
-    backgroundColor: colors.primary.blueShadesBlue_10,
-    borderColor: colors.primary.blueShadesBlue_8,
+    backgroundColor: colors.primary.blueShadesBlue_11,
+    borderColor: colors.divider.dividerWhiteDiv,
     borderRadius: borderRadii.sm,
     borderWidth: borderWidths.normal,
     flexDirection: 'row',

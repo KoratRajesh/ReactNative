@@ -249,6 +249,8 @@ const MemeCard = ({
       <CardFrame>
         <CardContentOverlay
           hideRelate={hideButtons}
+          isFirstCard={isFirst}
+          isVideo={isVideo}
           swipeCutoffX={swipeCutoffX}
           swipeCutoffY={swipeCutoffY}
         >

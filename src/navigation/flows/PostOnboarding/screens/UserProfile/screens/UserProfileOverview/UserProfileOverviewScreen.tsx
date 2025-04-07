@@ -3,6 +3,7 @@ import * as Haptics from 'expo-haptics';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   AppRatingCard,
+  BookmarkAndPreferenceButton,
   FooterCard,
   Header,
   InstagramExploreCard,
@@ -427,6 +428,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             showsVerticalScrollIndicator={false}
             style={styles.listWrapper}
           >
+            <BookmarkAndPreferenceButton />
             <Show
               when={purchasedAnyItems}
               fallback={

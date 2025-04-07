@@ -145,19 +145,6 @@ const MoreOptionsBottomSheet = ({
 
   return (
     <View style={styles.wrapper}>
-      <Show when={!!item?.creatorDetails}>
-        <>
-          <Pressable onPress={onPressCreatorInfo}>
-            <MemeCreatorInfoView
-              profilePhoto={item?.creatorDetails?.profilePhoto ?? ''}
-              handleName={
-                item?.creatorDetails?.handleName ?? item?.handleName ?? ''
-              }
-            />
-          </Pressable>
-          <Divider color={colors.divider.dividerWhiteDiv} />
-        </>
-      </Show>
       <AddMemeToMyProfileView
         from="more"
         imageUrl={item?.contentUrl ?? item?.thumbnailUrl ?? ''}
@@ -165,6 +152,16 @@ const MoreOptionsBottomSheet = ({
         onPressInfo={onPressInfo}
       />
       <Divider color={colors.divider.dividerWhiteDiv} />
+      <Show when={!!item?.creatorDetails}>
+        <Pressable onPress={onPressCreatorInfo}>
+          <MemeCreatorInfoView
+            profilePhoto={item?.creatorDetails?.profilePhoto ?? ''}
+            handleName={
+              item?.creatorDetails?.handleName ?? item?.handleName ?? ''
+            }
+          />
+        </Pressable>
+      </Show>
       <Pressable
         style={styles.reasonWrap}
         onPress={() => {
