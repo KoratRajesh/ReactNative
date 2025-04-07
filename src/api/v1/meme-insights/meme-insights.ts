@@ -54,7 +54,7 @@ const insightFeedback = async ({
 }: {
   insightId: number;
   feedbackText?: string;
-  interactionStatus: 'RELATABLE' | 'NON_RELATABLE';
+  interactionStatus: 'RELATABLE' | 'NOT_RELATABLE';
 }) => {
   const result = await fetcher(`${BASE_URL}/${insightId}/feedback`, {
     body: JSON.stringify({

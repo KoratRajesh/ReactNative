@@ -103,7 +103,7 @@ const PersonalityInsightsMainCard = ({
   };
 
   const onTapNotMe = () => {
-    mutateAsync({ insightId: insight.id, interactionStatus: 'NON_RELATABLE' });
+    mutateAsync({ insightId: insight.id, interactionStatus: 'NOT_RELATABLE' });
     AnalyticsManager.logEvent({
       eventType: EventEnum.MemeInsightCard,
       eventName: 'Not relatable',
@@ -127,7 +127,7 @@ const PersonalityInsightsMainCard = ({
   const onSubmitFeedback = (feedback: string) => {
     mutate({
       insightId: insight.id,
-      interactionStatus: 'NON_RELATABLE',
+      interactionStatus: 'NOT_RELATABLE',
       feedbackText: feedback,
     });
     piAccuracyFeedbackSheetRef.current?.dismiss();
