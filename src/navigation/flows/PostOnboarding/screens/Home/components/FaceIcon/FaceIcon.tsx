@@ -17,7 +17,7 @@ const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const AnimatedEllipse = Animated.createAnimatedComponent(Ellipse);
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
-const fillGreenColor = colors.background.tidalGreen;
+const fillGreenColor = colors.greenShades.gShadesGreen_8;
 const fillBlueColor = colors.primary.blueShadesBlue_8;
 
 const strokeGreenColor = colors.greenShades.gShadesGreen_4;
