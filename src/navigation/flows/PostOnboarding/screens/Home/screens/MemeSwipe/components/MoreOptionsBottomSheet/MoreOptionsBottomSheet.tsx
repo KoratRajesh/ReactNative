@@ -1,12 +1,9 @@
 import * as Haptics from 'expo-haptics';
 
 import {
-  BaseButton,
   BookmarkIcon,
   Divider,
-  HighlightedText,
   InfoIcon,
-  PlusIcon,
   ReportIcon,
   ShareIcon,
   Show,
@@ -26,8 +23,9 @@ import { Pressable, View } from 'react-native';
 import { useMemeShareSheet } from '../../providers';
 import styles from './styles';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { AddToProfileProps, CreatorInfoProps, Props } from './types';
+import { CreatorInfoProps, Props } from './types';
 import FastImage from 'react-native-fast-image';
+import AddMemeToMyProfileView from '../AddMemeToMyProfile';
 
 const MoreOptionsBottomSheet = ({
   item,
@@ -36,7 +34,7 @@ const MoreOptionsBottomSheet = ({
   onPressMemeReason,
   onPressCreatorInfo,
   onPreAddToMyProfile,
-  onPreInfo,
+  onPressInfo,
 }: Props) => {
   const { data: meme } = useSwipeableContent({
     select: (queryData) => {
@@ -160,10 +158,11 @@ const MoreOptionsBottomSheet = ({
           <Divider color={colors.divider.dividerWhiteDiv} />
         </>
       </Show>
-      <AddToMyProfileView
+      <AddMemeToMyProfileView
+        from="more"
         imageUrl={item?.contentUrl ?? item?.thumbnailUrl ?? ''}
         onPreAddToMyProfile={onPreAddToMyProfile}
-        onPreInfo={onPreInfo}
+        onPressInfo={onPressInfo}
       />
       <Divider color={colors.divider.dividerWhiteDiv} />
       <Pressable
@@ -232,40 +231,6 @@ const MoreOptionsBottomSheet = ({
 };
 
 export default MoreOptionsBottomSheet;
-
-const AddToMyProfileView = ({
-  onPreInfo,
-  onPreAddToMyProfile,
-  imageUrl,
-}: AddToProfileProps) => {
-  return (
-    <View style={styles.addToProfileWrap}>
-      <Pressable style={styles.infoIcon} onPress={onPreInfo}>
-        <InfoIcon color={colors.primary.yaleBlue} size={16} />
-      </Pressable>
-      <FastImage
-        resizeMode="cover"
-        source={{ uri: imageUrl }}
-        style={styles.memeImage}
-      />
-      <HighlightedText
-        backgroundColor={colors.background.tidalGreen}
-        color={colors.typography.vampireBlack}
-        coloredWords={['Show off your humor']}
-        normalColor={colors.typography.vampireBlack}
-        text={`Show off your humor! Add this to your profile & attract matches`}
-      />
-      <BaseButton
-        label="Add to my profile"
-        size="sm"
-        icon={
-          <PlusIcon color={colors.common.white} size={16} strokeWidth={1.8} />
-        }
-        onPress={onPreAddToMyProfile}
-      />
-    </View>
-  );
-};
 
 const MemeCreatorInfoView = ({
   handleName,

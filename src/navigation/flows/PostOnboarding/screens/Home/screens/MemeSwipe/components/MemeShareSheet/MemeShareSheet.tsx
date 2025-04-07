@@ -72,6 +72,9 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
       };
     }, [realm]);
 
+    const onPreAddToMyProfile = () => {};
+    const onPressInfo = () => {};
+
     return (
       <>
         <BottomSheet
@@ -82,7 +85,7 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
           snapPoints={[
             (chatList?.length ?? 0) === 0 &&
             (Object.keys(joinedCommunities ?? {}).length ?? 0) === 0
-              ? '25'
+              ? '50%'
               : (chatList?.length ?? 0) < 4
               ? '70%'
               : '90%',
@@ -93,6 +96,8 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
             <ShareMemeSheetContent
               data={data!}
               onContactsOpen={showContactSheet}
+              onPreAddToMyProfile={onPreAddToMyProfile}
+              onPressInfo={onPressInfo}
               onSearchOpen={showMatchesSearch}
               onSubmit={closeAllSheets}
             />

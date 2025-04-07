@@ -15,11 +15,14 @@ import Clipboard from '@react-native-clipboard/clipboard';
 import Toast from 'react-native-toast-message';
 import { useAuth, useShareShortcodeMutation } from '@hooks';
 import { primitiveStorage, UserInfoStorageKeys } from '@storage';
+import AddMemeToMyProfileView from '../../../AddMemeToMyProfile';
 const ShareMemeSheetContent = ({
   data,
   onContactsOpen,
   onSubmit,
   onSearchOpen,
+  onPreAddToMyProfile,
+  onPressInfo,
 }: Props) => {
   useEffect(() => {
     AnalyticsManager.registerScreen('Share meme screen');
@@ -29,6 +32,12 @@ const ShareMemeSheetContent = ({
   return (
     <View style={styles.wrapper}>
       <View style={styles.headerTitleWrapper}>
+        <AddMemeToMyProfileView
+          from="share"
+          imageUrl={data?.shareThumbnailUrl ?? ''}
+          onPreAddToMyProfile={onPreAddToMyProfile}
+          onPressInfo={onPressInfo}
+        />
         <FastImage
           source={{ uri: data.shareThumbnailUrl }}
           style={styles.image}

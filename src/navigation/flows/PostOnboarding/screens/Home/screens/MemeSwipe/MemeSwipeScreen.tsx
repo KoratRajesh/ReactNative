@@ -352,14 +352,14 @@ const MemeSwipeScreen = () => {
               memeOptionsSheetRef.current?.dismiss();
               memeReasonSheetRef.current?.present();
             }}
-            onPreInfo={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              memeOptionsSheetRef.current?.dismiss();
-              memeAddMyProfileInfoRef.current?.present();
-            }}
             onPresShare={() => {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
               memeOptionsSheetRef.current?.dismiss();
+            }}
+            onPressInfo={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              memeOptionsSheetRef.current?.dismiss();
+              memeAddMyProfileInfoRef.current?.present();
             }}
             onPressMemeReason={() => {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
