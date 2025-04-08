@@ -1,27 +1,13 @@
-import { colors, dimensions, gridSystem } from '@foundation';
-
+import { dimensions, gridSystem } from '@foundation';
 import { StyleSheet } from 'react-native';
-import { convertBase100ToHex } from '@utils';
 
 const styles = StyleSheet.create({
   buttonWrapper: {
-    backgroundColor: colors.common.white,
-    elevation: 10,
+    paddingBottom: dimensions[8],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
-    paddingVertical: dimensions[4],
-    shadowColor: colors.typography.vampireBlack + convertBase100ToHex(12),
-    shadowOffset: {
-      height: -6,
-      width: 2,
-    },
-    shadowOpacity: 1,
-    shadowRadius: 8,
-    width: '100%',
   },
   contentWrapper: {
     flex: 1,
-    gap: dimensions[3],
-    paddingVertical: dimensions[5],
   },
   recentsSectionWrapper: {
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,

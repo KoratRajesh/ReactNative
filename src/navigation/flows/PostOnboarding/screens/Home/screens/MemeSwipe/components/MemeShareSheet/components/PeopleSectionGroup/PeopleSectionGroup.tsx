@@ -232,7 +232,7 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
       </View>
 
       <Show when={hasSelectedContacts}>
-        <View style={[styles.buttonWrapper, { bottom: -16 }]}>
+        <View style={styles.buttonWrapper}>
           <BaseButton
             label={submitButtonLabel}
             onPress={shareMemeWithSelectedUsers}

@@ -13,12 +13,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
   listWrapper: {
-    gap: dimensions[3],
+    gap: dimensions[2.5],
     paddingBottom: 4,
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
   wrapper: {
-    gap: dimensions[4],
+    gap: dimensions[2],
   },
 });
 

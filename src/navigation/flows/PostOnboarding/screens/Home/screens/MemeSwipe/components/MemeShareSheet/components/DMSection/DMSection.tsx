@@ -1,5 +1,5 @@
-import { Dimensions, View } from 'react-native';
-import { ArrowIcon, Show, StyledText, TextButton } from '@components';
+import { Pressable, View } from 'react-native';
+import { ForwardIcon, SearchIcon, Show, StyledText } from '@components';
 import SelectablePersonTile from '../SelectablePersonTile';
 import { useUserDetailsQuery } from '@hooks';
 import styles from './styles';
@@ -31,6 +31,7 @@ const DMSection = ({
           imageUrl={otherUserDetails?.profilePicUrl ?? ''}
           isSelected={isSelected}
           name={otherUserDetails?.firstName ?? ''}
+          showSelection={selectedRooms.size > 0}
           onPress={toggleSelection}
         />
       );
@@ -42,26 +43,43 @@ const DMSection = ({
       <View
         style={{
           overflow: 'hidden',
-          maxHeight: Dimensions.get('screen').height * 0.9 - 310,
-          paddingBottom: 40,
+          marginVertical: 20,
         }}
       >
         <View style={styles.wrapper}>
           <View style={styles.headerWrapper}>
-            <StyledText variant="h4">Schmooze DM&apos;s</StyledText>
-            <Show when={totalCount > 10}>
-              <TextButton
-                icon={<ArrowIcon color={colors.primary.yaleBlue} />}
-                label="Search"
-                onPress={onPressSearch}
-              />
+            <StyledText variant="h4">DM&apos;s</StyledText>
+            <Show when={totalCount > 0}>
+              <Pressable style={{ padding: 2 }} onPress={onPressSearch}>
+                <SearchIcon color={colors.primary.yaleBlue} size={20} />
+              </Pressable>
             </Show>
           </View>
           <FlatList
+            horizontal
             contentContainerStyle={styles.listWrapper}
             data={chatList}
             keyExtractor={(item) => item.chatRoomId}
             renderItem={renderItem}
+            ListFooterComponent={
+              totalCount > 10 ? (
+                <Pressable
+                  style={styles.moreButtonWrap}
+                  onPress={onPressSearch}
+                >
+                  <View style={styles.moreButton}>
+                    <ForwardIcon
+                      color={colors.primary.yaleBlue}
+                      size={16}
+                      strokeWidth={2.2}
+                    />
+                  </View>
+                  <StyledText style={styles.seeAllText} variant="c1-m">
+                    See all
+                  </StyledText>
+                </Pressable>
+              ) : null
+            }
           />
         </View>
       </View>

@@ -18,6 +18,7 @@ const IMAGE_MAP = {
   text: require('@assets/images/meme-swipe-screen/text.webp'),
   twitter: require('@assets/images/meme-swipe-screen/twitter.webp'),
   whatsapp: require('@assets/images/meme-swipe-screen/whatsapp.webp'),
+  copy: require('@assets/images/meme-swipe-screen/clipboard-icon.webp'),
 };
 
 const PlatformTile = ({ title, onPress, bookmarkChild }: Props) => {
@@ -29,7 +30,7 @@ const PlatformTile = ({ title, onPress, bookmarkChild }: Props) => {
           style={styles.icon}
         />
       </Show>
-      <StyledText style={styles.title} variant="c1-m">
+      <StyledText numberOfLines={1} style={styles.title} variant="c1-m">
         {title == 'Twitter' ? 'X' : title}
       </StyledText>
     </Pressable>
