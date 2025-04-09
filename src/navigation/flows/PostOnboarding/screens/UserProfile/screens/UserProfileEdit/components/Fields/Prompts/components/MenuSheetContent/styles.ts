@@ -10,6 +10,7 @@ import {
 
 const styles = StyleSheet.create({
   deleteOption: { color: colors.semantics.cinnamonRed },
+  deleteOptionText: { color: colors.semantics.cinnamonRed },
   divider: {
     backgroundColor: colors.background.arcticBlue,
     height: stroke['md'],

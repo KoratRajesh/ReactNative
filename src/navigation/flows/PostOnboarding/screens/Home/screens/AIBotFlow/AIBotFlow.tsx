@@ -1,6 +1,5 @@
 import {
   AIChatScreen,
-  IntroScreen,
   PersonaSelectionScreen,
   AIConsumedProductsScreen,
 } from './screens';
@@ -17,10 +16,9 @@ const AIBotFlow = () => {
   return (
     <ReplyProvider>
       <AIBotStack.Navigator
-        initialRouteName="IntroScreen"
+        initialRouteName="PersonaSelectionScreen"
         screenOptions={navigatorOptions}
       >
-        <AIBotStack.Screen component={IntroScreen} name="IntroScreen" />
         <AIBotStack.Screen
           component={PersonaSelectionScreen}
           name="PersonaSelectionScreen"
