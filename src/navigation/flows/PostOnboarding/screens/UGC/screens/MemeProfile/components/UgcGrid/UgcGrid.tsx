@@ -359,7 +359,9 @@ const CollapsibleTabView = forwardRef(
                 showAddButton
                 subtitle={emptySubTitle}
                 title={emptyTitle}
-                onAddPress={onAddMemes}
+                onAddPress={() => {
+                  if (onAddMemes) onAddMemes(route.key);
+                }}
               />
             </View>
           }

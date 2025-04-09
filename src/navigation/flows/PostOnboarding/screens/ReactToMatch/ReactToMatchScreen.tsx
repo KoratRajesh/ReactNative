@@ -234,6 +234,10 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
 
   useEffect(() => {
     const listener = navigation.addListener('beforeRemove', () => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchesTab,
+        eventName: 'Back Button',
+      });
       queryClient.setQueryData<SchmoozedYouCacheData>(
         QueryKeyGenerator.SchmoozedYouCache(),
         (prev) => {

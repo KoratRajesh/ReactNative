@@ -2,6 +2,7 @@ import { ScreenFrame } from '@components';
 import type { Props } from './types';
 import { FcUgcGuidelinesWrapper } from '../../components';
 import { useFetchInitData, useInitDataMutation } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const FcTnCScreen = ({ navigation, route }: Props) => {
   const { data: config } = useFetchInitData({
@@ -11,6 +12,13 @@ const FcTnCScreen = ({ navigation, route }: Props) => {
   const onProceed = async () => {
     if (route.params?.showGuidelines && !config?.ugcTncAccepted) {
       initData({ ugcTncAccepted: true });
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.UGC,
+        eventName: 'T&C accept button',
+        properties: {
+          user_type: 'FC',
+        },
+      });
       navigation.replace('MemeProfile', {
         canGoBack: false,
         firstUpload: true,

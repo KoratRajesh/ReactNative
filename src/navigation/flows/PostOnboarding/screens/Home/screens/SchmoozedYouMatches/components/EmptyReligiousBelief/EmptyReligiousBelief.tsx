@@ -11,6 +11,7 @@ import Toast from 'react-native-toast-message';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { Props } from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const EmptyReligiousBelief = ({ onSuccess }: Props) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
@@ -45,6 +46,13 @@ const EmptyReligiousBelief = ({ onSuccess }: Props) => {
   };
 
   const onTapAddNow = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.SchmoozedYouEmptyfilter,
+      eventName: 'Add now button',
+      properties: {
+        filter: 'Religious belief',
+      },
+    });
     bottomSheetRef.current?.present();
   };
 

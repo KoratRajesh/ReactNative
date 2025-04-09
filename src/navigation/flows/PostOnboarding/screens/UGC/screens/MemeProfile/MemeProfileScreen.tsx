@@ -438,6 +438,30 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
     </View>
   );
 
+  const onFloatingAddPress = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.UGCMyMemeScreen,
+      eventName: 'Add memes',
+      properties: {
+        from: 'FAB',
+        selected_tab: tabIndex === 0 ? 'profile' : 'memeverse',
+      },
+    });
+    onAddMemes();
+  };
+
+  const emptyViewOnAddMemes = (tab: string) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.UGCMyMemeScreen,
+      eventName: 'Add memes',
+      properties: {
+        from: 'empty screen',
+        selected_tab: tab,
+      },
+    });
+    onAddMemes();
+  };
+
   const shouldShowFloatingButton = useMemo(() => {
     if (noUgcMemeUploaded) return false;
     if (tabIndex === 0 && totalProfileMemes === 0) return false;
@@ -462,7 +486,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
               renderItem={renderItem}
               setTabIndex={setTabIndex}
               tabIndex={tabIndex}
-              onAddMemes={onAddMemes}
+              onAddMemes={emptyViewOnAddMemes}
             />
             <Show when={shouldShowFloatingButton}>
               <Animated.View
@@ -478,7 +502,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
                       size={dimensions[8]}
                     />
                   }
-                  onPress={onAddMemes}
+                  onPress={onFloatingAddPress}
                 />
               </Animated.View>
             </Show>

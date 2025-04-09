@@ -38,5 +38,5 @@ export type Props = {
     item: Item;
     index: number;
   }) => React.ReactElement | null;
-  onAddMemes?: () => void;
+  onAddMemes?: (tab: string) => void;
 };

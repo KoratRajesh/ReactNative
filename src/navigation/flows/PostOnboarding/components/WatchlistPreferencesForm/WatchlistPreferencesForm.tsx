@@ -171,7 +171,7 @@ const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
           sendSearchEventRef.current = true;
           AnalyticsManager.logEvent({
             eventType: EventEnum.OnboardingBingelist,
-            eventName: 'Search',
+            eventName: 'Adding from search',
           });
         }
       }
