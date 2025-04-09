@@ -8,6 +8,7 @@ import {
   InstagramExploreCard,
   InviteYourCrushCard,
   MonetizationCard,
+  PersonalityInsightsCard,
   PurchaseCard,
   ValentineOfferCard,
 } from './components';
@@ -39,10 +40,10 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { colors, dimensions } from '@foundation';
 import {
   useFetchAvailableItems,
   useFetchInitData,
+  useFetchMemeInsightsQuery,
   useFetchUgcProfile,
 } from '@hooks';
 
@@ -51,6 +52,7 @@ import FastImage from 'react-native-fast-image';
 import { PurchasableGroupTypes } from '@types';
 import { ScrollView } from 'react-native-gesture-handler';
 import Tip from '@components/oasis/Tooltip/Tip';
+import { colors } from '@foundation';
 import styles from './styles';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSharedValue } from 'react-native-reanimated';
@@ -99,6 +101,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     select: (data) => data.ugcUser,
     notifyOnChangeProps: ['data'],
   });
+
+  const { data: insights } = useFetchMemeInsightsQuery();
 
   const { data: initData } = useFetchInitData({
     select: (data) => ({
@@ -297,6 +301,15 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     }
   }, [route.params]);
 
+  const onTapPersonalityInsightsCard = useCallback(() => {
+    navigation.navigate('MemePersonalityInsights', {
+      screen: 'PersonalityInsightsHome',
+    });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MyProfileScreen,
+      eventName: 'Insights card',
+    });
+  }, [navigation]);
   useFocusEffect(
     useCallback(() => {
       if (availableItems?.hasPremium) {
@@ -329,8 +342,14 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   const cardList = useMemo(() => {
     const list = [] as React.JSX.Element[];
 
+    const personalityInsightsCard = (
+      <View style={styles.viewSpacing}>
+        <PersonalityInsightsCard onTapCard={onTapPersonalityInsightsCard} />
+      </View>
+    );
+
     const referralCard = (
-      <View style={{ paddingHorizontal: 20 }}>
+      <View style={styles.viewSpacing}>
         <ReferralCard
           onPressInvite={() => {
             AnalyticsManager.logEvent({
@@ -364,16 +383,16 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     );
 
     const inviteCrushCard = (
-      <View
-        style={{
-          paddingHorizontal: dimensions[5],
-        }}
-      >
+      <View style={styles.viewSpacing}>
         <InviteYourCrushCard />
       </View>
     );
 
     const spacingView = <View style={styles.spacingView} />;
+    if (insights && insights.insights.length > 0) {
+      list.push(spacingView);
+      list.push(personalityInsightsCard);
+    }
 
     if (!initData?.userAppConfig.clickedInstagramFollow) {
       list.push(spacingView);
@@ -414,7 +433,17 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     }
 
     return list;
-  }, [user, initData, navigateToUgc, navigation]);
+  }, [
+    initData?.isInviteYourCrushFlowEnabled,
+    initData?.isUgcEnabled,
+    initData?.showRatingCard,
+    initData?.userAppConfig.clickedInstagramFollow,
+    insights,
+    navigateToUgc,
+    navigation,
+    onTapPersonalityInsightsCard,
+    user,
+  ]);
 
   return (
     <BottomSheetProvider>

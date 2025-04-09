@@ -1,6 +1,7 @@
 import { Logger, QueryKeyGenerator } from '@utils';
 
 import Constants from 'expo-constants';
+import { MemeInsightQueryData } from '@hooks/meme-insights/useFetchMemeInsightsQuery';
 import type { MemeSwipeableItem } from '@types';
 import type { SwipeableContentQueryData } from './useSwipeableContent';
 import { saveMemeStatus } from '@api';
@@ -86,7 +87,16 @@ const useSwipeContentMutation = ({ onError, onMutate }: Args = {}) => {
       if (onMutate) {
         onMutate(variables);
       }
-
+      queryClient.setQueryData(
+        QueryKeyGenerator.MemeInsights(),
+        (data: MemeInsightQueryData) => {
+          if (!data.remainingSwipeCount) return data;
+          return {
+            insights: data.insights,
+            remainingSwipeCount: data.remainingSwipeCount - 1,
+          };
+        }
+      );
       if (!variables.isPromoItem && swipedContent) {
         return { swipedMeme: swipedContent };
       }

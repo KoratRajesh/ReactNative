@@ -8,7 +8,8 @@ export type ScrollToComponent =
   | 'prompts'
   | 'watchList'
   | 'artists'
-  | 'memes';
+  | 'memes'
+  | 'personalityInsight';
 
 export type SectionType =
   | 'POV_MEMES'
@@ -16,7 +17,8 @@ export type SectionType =
   | 'PROMPTS'
   | 'WATCHLIST'
   | 'ARTISTS'
-  | 'UGC_MEMES';
+  | 'UGC_MEMES'
+  | 'PERSONALITY_INSIGHT';
 export interface Props {
   isOnTop?: boolean;
   profileNudgePrompted?: boolean;

@@ -7,18 +7,19 @@ import { ReactNode, useContext, useRef } from 'react';
 import { CompleteProfileCard } from '../CompleteProfileCard';
 import LastMemeCard from '../LastMemeCard';
 import MemeCard from '../MemeCard';
+import MemeOfficerHiringCard from '../MemeOfficerHiringCard';
 import type { MemeSwipeAction } from '../../types';
 import type { MemeSwipeableItem } from '@types';
+import PersonalityInsightsIntroCard from '../PersonalityInsightsIntroCard';
 import PromoCard from '../PromoCard';
 import PromoteReferralCard from '../PromoteReferralCard';
 import type { Props } from './types';
 import SexualWellnessCard from '../SexualWellnessCard';
+import { SwipeHandlerProvider } from '../../providers';
+import { SwipeHandlerProviderValueContext } from '../../providers/SwipeHandlerProvider/SwipeHandlerProvider';
 import Swipeable from '../Swipeable';
 import TwoXExhaustedCard from '../TwoXExhaustedCard';
 import styles from './styles';
-import { SwipeHandlerProvider } from '../../providers';
-import { SwipeHandlerProviderValueContext } from '../../providers/SwipeHandlerProvider/SwipeHandlerProvider';
-import MemeOfficerHiringCard from '../MemeOfficerHiringCard';
 
 const memeExhaustBucketList: string[] = [
   'exhaustion_prompt_for_purchase',
@@ -121,6 +122,10 @@ const CardStack = ({
         break;
       case 'sexual_wellness_discovery_card':
         renderedCard = <SexualWellnessCard />;
+        break;
+      case 'first_insight_reveal':
+        isSwipeDisabled = true;
+        renderedCard = <PersonalityInsightsIntroCard isFirst={isFirstCard} />;
         break;
       case 'meme_officer_discovery_card':
         isSwipeDisabled = true;

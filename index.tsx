@@ -8,7 +8,6 @@ import {
   NotificationItem,
 } from '@db/realm';
 import { DevCycleProvider, QueryProvider } from '@providers';
-import { toastConfig } from '@components';
 
 import App from './src/App';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -22,6 +21,7 @@ import { enableScreens } from 'react-native-screens';
 import { getDeviceKey } from '@utils';
 import messaging from '@react-native-firebase/messaging'; // FirebaseMessagingTypes,
 import { registerRootComponent } from 'expo';
+import { toastConfig } from '@components';
 import { withIAPContext } from 'react-native-iap';
 
 enableScreens();
@@ -45,7 +45,7 @@ const initSdk = async () => {
   adjustConfig.enableCostDataInAttribution();
   const deviceKey = await getDeviceKey();
   adjustConfig.setExternalDeviceId(deviceKey.deviceKey);
-  adjustConfig.setSdkPrefix;
+  adjustConfig.setFbAppId('922657225589577');
   Adjust.initSdk(adjustConfig);
 };
 

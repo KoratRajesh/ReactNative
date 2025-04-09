@@ -83,12 +83,12 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
  * In the above example, the `PlusIcon` icon will be `pink` in color irrespective of
  * the value passed to `colorValue` prop of `AnimatedIconColorProvider` component.
  */
-const PlusIcon = ({ color, size = dimensions[4] }: Props) => {
+const PlusIcon = ({ color, size = dimensions[4], strokeWidth }: Props) => {
   return (
     <View style={{ aspectRatio: 1 / 1, width: size }}>
       <Svg fill="none" height="100%" viewBox="0 0 16 16" width="100%">
         <Show fallback={<AnimatedIconPath />} when={!!color}>
-          <IconPath color={color} />
+          <IconPath color={color} strokeWidth={strokeWidth} />
         </Show>
       </Svg>
     </View>
@@ -97,8 +97,10 @@ const PlusIcon = ({ color, size = dimensions[4] }: Props) => {
 
 const IconPath = ({
   color = colors.typography.vampireBlack,
+  strokeWidth = 1.6,
 }: {
   color?: ColorValue;
+  strokeWidth?: number;
 }) => {
   return (
     <Path
@@ -106,7 +108,7 @@ const IconPath = ({
       stroke={color}
       strokeLinecap="round"
       strokeLinejoin="round"
-      strokeWidth={1.6}
+      strokeWidth={strokeWidth}
     />
   );
 };

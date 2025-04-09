@@ -1,0 +1,499 @@
+import * as Haptics from 'expo-haptics';
+
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  Animated,
+  Easing,
+  LayoutChangeEvent,
+  Pressable,
+  View,
+} from 'react-native';
+import {
+  BottomSheet,
+  BottomSheetRef,
+  GradientText,
+  HighlightedText,
+  OutlinedText,
+  ShareUpsideIcon,
+  Show,
+  StyledText,
+} from '@components';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { borderRadii, colors, dimensions } from '@foundation';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useInsightFeedbackMutation, useUserDetailsQuery } from '@hooks';
+
+import AddToMyProfileButtons from '../AddToMyProfileButtons';
+import AddToProfileGuideSheet from '../AddToProfileGuideSheet';
+import AnimatedLottieView from 'lottie-react-native';
+import FastImage from 'react-native-fast-image';
+import ItsMeOrNotButton from '../ItsMeOrNotButtons';
+import { LinearGradient } from 'expo-linear-gradient';
+import PIAccuracyFeedbackSheet from '../PIAccuracyFeedbackSheet';
+import { Props } from './types';
+import ShareFeedbackButtons from '../ShareFeedbackButtons';
+import Toast from 'react-native-toast-message';
+import { convertBase100ToHex } from '@utils';
+import styles from './styles';
+
+const BUTTONS_HEIGHT = 64;
+
+const PersonalityInsightsMainCard = ({
+  onTapShareButton,
+  forShareInsightUI,
+  showAnimation = false,
+  isForAddProfile = false,
+  insight,
+}: Props) => {
+  const addToProfileGuideSheetRef = useRef<BottomSheetRef>(null);
+  const piAccuracyFeedbackSheetRef = useRef<BottomSheetRef>(null);
+  const { data: user } = useUserDetailsQuery();
+  const { mutateAsync } = useInsightFeedbackMutation({});
+  const raysLottieRef = useRef<AnimatedLottieView>(null);
+  const { mutate } = useInsightFeedbackMutation({});
+  const [showAddToMyProfile, setShowAddToMyProfile] = useState(
+    isForAddProfile || insight.status === 'RELATABLE'
+  );
+  // const [showAddToToolTip, setShowAddToToolTip] = useState(
+  //   !(
+  //     primitiveStorage.getBoolean(MetaInfoStorageKeys.ShouldHidePiProfileTip) ??
+  //     false
+  //   )
+  // );
+  // const [isAddedInProfile, setIsAddedInProfile] = useState(false);
+  const isAddedInProfile = false;
+  const [showShareFeedback, setShowShareFeedback] = useState(
+    insight.status === 'NOT_RELATABLE'
+  );
+
+  const [cardLayout, setCardLayout] = useState({ height: 0, y: 0 });
+  console.log('card layout', cardLayout);
+  const onCardLayout = (event: LayoutChangeEvent) => {
+    const { height, y } = event.nativeEvent.layout;
+    setCardLayout({ height, y });
+  };
+
+  const onTapClose = () => {
+    addToProfileGuideSheetRef.current?.dismiss();
+  };
+
+  const onTapShareFeedback = () => {
+    piAccuracyFeedbackSheetRef.current?.present();
+  };
+
+  const onTapInfo = () => {
+    primitiveStorage.set(MetaInfoStorageKeys.ShouldHidePiProfileTip, true);
+    // setShowAddToToolTip(false);
+    setTimeout(() => {
+      addToProfileGuideSheetRef.current?.present();
+    }, 0);
+  };
+
+  const onTapAddToProfile = () => {
+    // primitiveStorage.set(MetaInfoStorageKeys.ShouldHidePiProfileTip, true);
+    // setShowAddToToolTip(false);
+    // Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    // setTimeout(() => {
+    //   addToProfileGuideSheetRef.current?.present();
+    // }, 50);
+    // setIsAddedInProfile(true);
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MemeInsightCard,
+      eventName: 'Share inside card',
+    });
+    if (onTapShareButton) onTapShareButton(insight);
+  };
+
+  const onTapNotMe = () => {
+    mutateAsync({ insightId: insight.id, interactionStatus: 'NOT_RELATABLE' });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MemeInsightCard,
+      eventName: 'Not relatable',
+    });
+    setShowShareFeedback(true);
+  };
+  const onTapThatsMe = () => {
+    mutateAsync({ insightId: insight.id, interactionStatus: 'RELATABLE' });
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MemeInsightCard,
+      eventName: 'Relatable',
+    });
+    startRotation();
+    // setTimeout(() => {
+    //   setShowAddToMyProfile(true);
+    //   setShowAddToToolTip(true);
+    // }, 500);
+  };
+
+  const onSubmitFeedback = (feedback: string) => {
+    mutate({
+      insightId: insight.id,
+      interactionStatus: 'NOT_RELATABLE',
+      feedbackText: feedback,
+    });
+    piAccuracyFeedbackSheetRef.current?.dismiss();
+    Toast.show({
+      type: 'successToast',
+      text1: `Feedback submitted! Thank you for helping us understand.`,
+    });
+  };
+
+  const AnimatedFastImage = Animated.createAnimatedComponent(FastImage);
+
+  const rotation = useRef(new Animated.Value(0)).current;
+  const startRotation = () => {
+    raysLottieRef.current?.play();
+    Animated.timing(rotation, {
+      toValue: 1, // Rotate to 24deg
+      duration: 300,
+      useNativeDriver: true,
+    }).start(() => {
+      rotation.setValue(0);
+      setShowAddToMyProfile(true);
+      // setShowAddToToolTip(true);
+    });
+    // Animated.sequence([
+    //   Animated.timing(rotation, {
+    //     toValue: 1,
+    //     duration: 200,
+    //     useNativeDriver: true,
+    //   }),
+    //   Animated.timing(rotation, {
+    //     toValue: 0,
+    //     duration: 200,
+    //     useNativeDriver: true,
+    //   }),
+    // ]).start(() => {
+    //   setShowAddToMyProfile(true);
+    //   setShowAddToToolTip(true);
+    // });
+  };
+
+  const rotateInterpolate = rotation.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['0deg', '24deg'],
+  });
+
+  const [imageWidth, setImageWidth] = useState(0);
+  const onImageLoad = (event) => {
+    const { width, height } = event.nativeEvent;
+    const calculatedWidth = (width / height) * 100;
+    setImageWidth(calculatedWidth);
+  };
+
+  const runAnimation = useCallback(
+    (animatedValues: Animated.Value[], toValue: number, duration: number) => {
+      return Animated.parallel(
+        animatedValues.map((value) =>
+          Animated.timing(value, {
+            toValue,
+            duration,
+            useNativeDriver: true,
+          })
+        )
+      );
+    },
+    []
+  );
+  const opacityTitle = useRef(
+    new Animated.Value(showAnimation ? 0 : 1)
+  ).current;
+  const opacityCuratedTitle = useRef(
+    new Animated.Value(showAnimation ? 0 : 1)
+  ).current;
+  const translateInfo = useRef(
+    new Animated.Value(showAnimation ? -30 : 0)
+  ).current;
+  const opacityInfo = useRef(new Animated.Value(showAnimation ? 0 : 1)).current;
+  const animatedHeight = useRef(
+    new Animated.Value(showAnimation ? 0 : BUTTONS_HEIGHT)
+  ).current;
+  const [showButtons, setShowButtons] = useState(showAnimation ? false : true);
+
+  useEffect(() => {
+    if (!showAnimation) return;
+    const startAnimations = () => {
+      runAnimation([translateInfo], 0, 600).start();
+      runAnimation([opacityTitle], 1, 600).start();
+      runAnimation([opacityCuratedTitle, opacityInfo], 1, 800).start();
+    };
+    const showButtonsAnimation = () => {
+      Animated.timing(animatedHeight, {
+        toValue: BUTTONS_HEIGHT,
+        duration: 600,
+        useNativeDriver: false, // Needed for height animation
+      }).start(() => setShowButtons(true));
+    };
+    const timeout1 = setTimeout(startAnimations, 600);
+    const timeout2 = setTimeout(showButtonsAnimation, 1400);
+    return () => {
+      clearTimeout(timeout1);
+      clearTimeout(timeout2);
+    };
+  }, [
+    showAnimation,
+    runAnimation,
+    translateInfo,
+    opacityTitle,
+    opacityCuratedTitle,
+    opacityInfo,
+    animatedHeight,
+  ]);
+
+  return (
+    <View style={forShareInsightUI ? styles.shareWrapper : styles.wrapper}>
+      <LinearGradient
+        colors={insight.gradient}
+        style={forShareInsightUI ? styles.shareCard : styles.card}
+        onLayout={onCardLayout}
+      >
+        <FastImage source={{ uri: insight.pattern }} style={styles.bgImage} />
+        <Animated.View
+          style={{
+            opacity: opacityTitle,
+            zIndex: 1,
+          }}
+        >
+          <View style={styles.headerTitleWrap}>
+            <GradientText
+              gradientColors={['#E1F5A2', '#8DCFA3']}
+              style={styles.gradientText}
+            >
+              {forShareInsightUI
+                ? `MY SCHMOOZE INSIGHTS`
+                : `YOUR SCHMOOZE INSIGHTS`}
+            </GradientText>
+            <Show when={!forShareInsightUI}>
+              <Pressable
+                style={styles.shareButton}
+                onPress={() => {
+                  if (onTapShareButton) onTapShareButton(insight);
+                }}
+              >
+                <ShareUpsideIcon
+                  color={colors.typography.tDisabled}
+                  size={dimensions[3.5]}
+                />
+              </Pressable>
+            </Show>
+          </View>
+        </Animated.View>
+        <Animated.View
+          style={{
+            transform: [{ translateY: translateInfo }],
+            opacity: opacityInfo,
+            zIndex: 1,
+          }}
+        >
+          <AnimatedLottieView
+            ref={raysLottieRef}
+            cacheComposition={false}
+            loop={false}
+            source={require('@assets/lottie/personality-insights/rays.json')}
+            speed={1.5}
+            style={styles.rayLottie}
+          />
+          <View style={styles.infoWrap}>
+            <AnimatedFastImage
+              resizeMode="contain"
+              source={{ uri: insight.graphic }}
+              style={[
+                styles.graphics,
+                {
+                  width: imageWidth,
+                  transform: [{ rotate: rotateInterpolate }],
+                },
+              ]}
+              onLoad={onImageLoad}
+            />
+            <HighlightedText
+              backgroundColor={colors.common.black + convertBase100ToHex(80)}
+              color={colors.background.tidalGreen}
+              coloredWords={insight.highlightWords}
+              normalColor={colors.common.white}
+              text={insight.insightText}
+            />
+          </View>
+        </Animated.View>
+        <Show
+          when={!forShareInsightUI}
+          fallback={
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <Show when={!!user?.userMedia}>
+                <FastImage
+                  resizeMode="cover"
+                  source={{ uri: user?.userMedia?.[0]?.photoUrl ?? '' }}
+                  style={{
+                    height: 28,
+                    width: 28,
+                    borderRadius: borderRadii.full,
+                  }}
+                />
+              </Show>
+              <View>
+                <StyledText
+                  style={{ color: colors.common.white }}
+                  variant="b2-m"
+                >
+                  {user?.firstName}
+                </StyledText>
+                <StyledText
+                  style={{ color: colors.typography.tDisabled }}
+                  variant="c2-m"
+                >
+                  Curated by Schmooze based on your meme swipes
+                </StyledText>
+              </View>
+            </View>
+          }
+        >
+          <Animated.View
+            style={{
+              opacity: opacityCuratedTitle,
+              zIndex: 1,
+            }}
+          >
+            <StyledText style={styles.suggestionTextWrap}>
+              <StyledText style={styles.bullet} variant="c1">
+                ✦
+              </StyledText>{' '}
+              <StyledText style={styles.suggestionText} variant="b2-ri">
+                Created by Schmooze, designed for you!
+              </StyledText>
+            </StyledText>
+          </Animated.View>
+        </Show>
+      </LinearGradient>
+      <Show
+        when={!forShareInsightUI}
+        fallback={
+          <View
+            style={{
+              paddingHorizontal: 16,
+              paddingVertical: 8,
+              gap: 4,
+              flexDirection: 'row',
+              justifyContent: 'flex-end',
+            }}
+          >
+            <FastImage
+              resizeMode="contain"
+              source={require('@images/meme-personality-insights/flying_doge.webp')}
+              style={{ height: 20, width: 20 }}
+            />
+            <OutlinedText variant="b2-m">SCHMOOZE </OutlinedText>
+          </View>
+        }
+      >
+        <Animated.View
+          style={[
+            styles.buttonContainer,
+            {
+              height: animatedHeight,
+              top: -dimensions[5],
+            },
+          ]}
+        >
+          <Show when={showButtons}>
+            <View style={styles.buttonInsideWrap}>
+              <AnimatedSwitcher
+                isAddedInProfile={isAddedInProfile}
+                showAddToMyProfile={showAddToMyProfile}
+                showShareFeedback={showShareFeedback}
+                onTapAddToProfile={onTapAddToProfile}
+                onTapInfo={onTapInfo}
+                onTapNotMe={onTapNotMe}
+                onTapShareFeedback={onTapShareFeedback}
+                onTapThatsMe={onTapThatsMe}
+              />
+            </View>
+          </Show>
+        </Animated.View>
+      </Show>
+      {/* <Show when={showAddToToolTip}>
+        <ThisWilllookTooltip top={cardLayout.height + cardLayout.y + 64} />
+      </Show> */}
+      <BottomSheet ref={addToProfileGuideSheetRef}>
+        <AddToProfileGuideSheet onTapClose={onTapClose} />
+      </BottomSheet>
+      <BottomSheet ref={piAccuracyFeedbackSheetRef}>
+        <PIAccuracyFeedbackSheet
+          isLoading={false}
+          onSubmit={onSubmitFeedback}
+        />
+      </BottomSheet>
+    </View>
+  );
+};
+
+export default PersonalityInsightsMainCard;
+
+// const ThisWilllookTooltip = ({ top }: TooltipProps) => {
+//   const RAnimated = Reanimated.default;
+//   return (
+//     <RAnimated.View
+//       entering={FadeIn.duration(500)}
+//       exiting={FadeOut.duration(150)}
+//       style={[styles.tooltipWrapper, { top, right: 4 }]}
+//     >
+//       <View style={styles.tipWrapper}>
+//         <Tip color={colors.common.white + convertBase100ToHex(14)} size={8} />
+//       </View>
+//       <View style={styles.toolTipTextWrapper}>
+//         <StyledText style={styles.tooltipText} variant="b2-m">
+//           Tap to see how this will look on your profile
+//         </StyledText>
+//       </View>
+//     </RAnimated.View>
+//   );
+// };
+
+const AnimatedSwitcher = ({
+  showAddToMyProfile,
+  showShareFeedback,
+  isAddedInProfile,
+  onTapAddToProfile,
+  onTapInfo,
+  onTapShareFeedback,
+  onTapNotMe,
+  onTapThatsMe,
+}) => {
+  const opacity = useRef(new Animated.Value(0)).current;
+  const scale = useRef(new Animated.Value(0.9)).current;
+
+  useEffect(() => {
+    opacity.setValue(0);
+    scale.setValue(0.8);
+    Animated.sequence([
+      Animated.timing(opacity, {
+        toValue: 1,
+        duration: 300,
+        easing: Easing.out(Easing.ease),
+        useNativeDriver: true,
+      }),
+      Animated.spring(scale, {
+        toValue: 1,
+        friction: 6,
+        tension: 20,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, [showAddToMyProfile, showShareFeedback, isAddedInProfile, opacity, scale]);
+
+  return (
+    <Animated.View style={{ opacity, transform: [{ scale }] }}>
+      {showAddToMyProfile ? (
+        <AddToMyProfileButtons
+          isAdded={isAddedInProfile}
+          onTapAddToProfile={onTapAddToProfile}
+          onTapInfo={onTapInfo}
+        />
+      ) : showShareFeedback ? (
+        <ShareFeedbackButtons onTapShareFeedback={onTapShareFeedback} />
+      ) : (
+        <ItsMeOrNotButton onTapNotMe={onTapNotMe} onTapThatsMe={onTapThatsMe} />
+      )}
+    </Animated.View>
+  );
+};

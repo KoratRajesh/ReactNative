@@ -219,6 +219,14 @@ const CardContent = ({
           </PaddedWrapper>
         ) : null}
 
+        {/* <PaddedWrapper>
+          <PersonalityInsightsField
+            data={[]}
+            matchType={matchType}
+            variant={'green'}
+          />
+        </PaddedWrapper> */}
+
         <Show
           when={otherUserProfile.ugcUserData.profileUgcMemes.items.length > 0}
         >
