@@ -134,10 +134,16 @@ const TabBar = ({ navigation, state }: Props) => {
     const routes = navigation.getState().routes;
     if (!routes) return false;
     const aibotTab = routes[tabIndex];
-    if (!aibotTab || !aibotTab.state) return false;
-    const { routes: stackRoutes, index } = aibotTab.state;
-    const lastRoute = stackRoutes?.[index ?? 0];
-    return lastRoute?.name === 'PersonaSelectionScreen';
+    if (!aibotTab) return false;
+    if (aibotTab.state) {
+      const { routes: stackRoutes, index } = aibotTab.state;
+      const lastRoute = stackRoutes?.[index ?? 0];
+      return lastRoute?.name === 'PersonaSelectionScreen';
+    }
+    if (!aibotTab.params) {
+      return true;
+    }
+    return aibotTab.params?.['screen'] === 'PersonaSelectionScreen';
   };
 
   const isOnReactToMatch = useMemo(() => {

@@ -26,7 +26,7 @@ import type {
 import { Positions } from '@components/shared/SortableList/config';
 import { areObjectsEqual } from '@utils';
 import MainPhotoTag from '../MainPhotoTag';
-import PhotoPlaceHolder from '../PhotoPlaceHolder';
+// import PhotoPlaceHolder from '../PhotoPlaceHolder';
 
 const PhotoRender = ({
   selectedPhotos,
@@ -198,8 +198,8 @@ const RenderCard = ({
   editPhoto,
   index,
   isMainTagVisible,
-  placeholderText,
-}: RenderCardProps) => {
+}: // placeholderText,
+RenderCardProps) => {
   const editImage = () => editPhoto(photoData);
   const status = photoData.status;
   const onPressPlus = () => {
@@ -236,13 +236,13 @@ const RenderCard = ({
       <Show when={photoData?.status !== 'success'}>
         <PlusButton picState={photoData} onPressPlusBotton={onPressPlus} />
       </Show>
-      <Show
+      {/* <Show
         when={
           photoData?.status !== 'loading' && photoData?.status !== 'success'
         }
       >
         <PhotoPlaceHolder placeholderText={placeholderText} />
-      </Show>
+      </Show> */}
       <Show
         when={index === 0 && photoData.status === 'success' && isMainTagVisible}
       >

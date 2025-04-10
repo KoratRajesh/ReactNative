@@ -11,6 +11,7 @@ import DatingIntentionSheet from '@navigation/flows/PostOnboarding/screens/UserP
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { Props } from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const EmptyDatingGoals = ({ onSuccess }: Props) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
@@ -50,6 +51,13 @@ const EmptyDatingGoals = ({ onSuccess }: Props) => {
   };
 
   const onTapAddNow = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.SchmoozedYouEmptyfilter,
+      eventName: 'Add now button',
+      properties: {
+        filter: 'Dating goal',
+      },
+    });
     openBottomSheet();
   };
 

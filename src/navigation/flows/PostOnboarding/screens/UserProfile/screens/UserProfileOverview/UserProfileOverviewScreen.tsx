@@ -140,10 +140,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   };
 
   const navigateToMemeProfile = useCallback(() => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MyProfileScreen,
-      eventName: 'My Memes',
-    });
     navigation.navigate('UGC', {
       screen: 'MemeProfile',
       params: { canGoBack: true },

@@ -151,6 +151,7 @@ export enum EventEnum {
 
   // ugc
   UGC = 'UGC',
+  UGCWidget = 'UGC widget',
   UGCPopUp = 'UGC Popup',
   UGCCreatorHandle = 'UGC creator handle',
   UGCExpanded = 'UGC Expanded',
@@ -218,6 +219,7 @@ export enum EventEnum {
   CatfishForceVerifyPrompt = 'Catfish Force Verify Prompt',
   NotificationInterventionPrompt = 'Notification Intervention Prompt',
   SchmoozedYouTooltip = 'Schmoozed You Tooltip',
+  SchmoozedYouEmptyfilter = 'Schmoozed You Empty filter',
   VerifyProfilePrompt = 'Verify Profile Prompt',
   SchmoozedYouSnackbar = 'Schmoozed You Snackbar',
   EditProfileInterventionPrompt = 'Edit Profile Intervention Prompt',
@@ -265,4 +267,5 @@ export enum EventEnum {
   MemeInsightFTUE = 'Meme Insight FTUE',
   MemeInsightCard = 'Meme Insight Card',
   MemeInsightSnackbar = 'Meme Insight Snackbar',
+  Preferences = 'Preferences',
 }
