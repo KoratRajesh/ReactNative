@@ -151,18 +151,16 @@ const CardContent = ({ userData }: Props) => {
 
         {/* TODO: Add "X factor card" card, give dummy values later */}
         <Show when={matchCompatibility.showCard}>
-          <PaddedWrapper>
-            <HumorMatchCard
-              humorScore={matchDetails.humorMatchPercentage.toString()}
-              matchID={otherUserProfile.userId}
-              matchName={otherUserProfile.firstName}
-              matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
-              povDetails={matchCompatibility.pov}
-              screen="MatchProfile"
-              variant={variant}
-              version={matchCompatibility.version}
-            />
-          </PaddedWrapper>
+          <HumorMatchCard
+            humorScore={matchDetails.humorMatchPercentage.toString()}
+            matchID={otherUserProfile.userId}
+            matchName={otherUserProfile.firstName}
+            matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
+            povDetails={matchCompatibility.pov}
+            screen="MatchProfile"
+            variant={variant}
+            version={matchCompatibility.version}
+          />
         </Show>
 
         <Show

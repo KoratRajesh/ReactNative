@@ -154,21 +154,19 @@ const CardContent = ({
           </ProfilePicTile>
         </PaddedWrapper>
         <Show when={matchCompatibility.showCard}>
-          <PaddedWrapper>
-            <HumorMatchCard
-              humorScore={matchDetails.humorMatchPercentage.toString()}
-              matchID={otherUserProfile.userId}
-              matchName={otherUserProfile.firstName}
-              matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
-              matchType={matchType}
-              openUgcSheet={openUgcSheet}
-              povDetails={matchCompatibility.pov}
-              screen={variant == 'blue' ? 'MatchRec' : 'SchmoozedYou'}
-              variant={variant}
-              version={matchCompatibility.version}
-              onSnapToItem={(i) => setIndexToCompliment(i - 1)}
-            />
-          </PaddedWrapper>
+          <HumorMatchCard
+            humorScore={matchDetails.humorMatchPercentage.toString()}
+            matchID={otherUserProfile.userId}
+            matchName={otherUserProfile.firstName}
+            matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
+            matchType={matchType}
+            openUgcSheet={openUgcSheet}
+            povDetails={matchCompatibility.pov}
+            screen={variant == 'blue' ? 'MatchRec' : 'SchmoozedYou'}
+            variant={variant}
+            version={matchCompatibility.version}
+            onSnapToItem={(i) => setIndexToCompliment(i - 1)}
+          />
         </Show>
 
         <Show

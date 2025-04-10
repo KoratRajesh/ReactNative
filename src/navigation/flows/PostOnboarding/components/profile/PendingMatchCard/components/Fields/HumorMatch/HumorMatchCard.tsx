@@ -1,23 +1,21 @@
-import { useMemo, useRef, useState } from 'react';
-import { Dimensions, View } from 'react-native';
-import { ICarouselInstance } from 'react-native-reanimated-carousel';
-
-// import { AnalyticsManager, EventEnum } from '@managers';
-import { DynamicCarousel, Show } from '@components';
-import { dimensions } from '@foundation';
-import { useFetchInitData, useModalDisclosure } from '@hooks';
-
+import { useMemo, useRef } from 'react';
+import { Pressable, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import AnimatedLottieView from 'lottie-react-native';
+import { BottomSheet, BottomSheetRef, Show } from '@components';
+import { colors } from '@foundation';
+import { useFetchInitData } from '@hooks';
 import ComplimentSection from '../../ComplimentSection';
 import {
-  FirstCard,
-  OldFirstCard,
+  BothVibeGradientHeader,
+  CommonMemeStack,
   PercentageContainer,
-  PovMemeCard,
+  PovCardsPreview,
+  StackCardsSliderView,
 } from './components';
 import type { Props } from './types';
-import { MediaListModal } from '../../../../ImageListModal';
 import { styles } from './styles';
-import { AnalyticsManager, EventEnum } from '@managers';
+import FastImage from 'react-native-fast-image';
 
 const HumorMatchCard = ({
   variant,
@@ -25,7 +23,6 @@ const HumorMatchCard = ({
   matchName,
   matchProfilePhoto,
   povDetails,
-  // matchID,
   onSnapToItem,
   screen,
   version,
@@ -35,7 +32,7 @@ const HumorMatchCard = ({
     select: (data) => data.excludeComplimentOnPovCardTypes,
   });
 
-  const [changeIndex, setChangeIndex] = useState(false);
+  const bottomSheetRef = useRef<BottomSheetRef>(null);
 
   const listToRender = useMemo(() => {
     const modifiedList = [...povDetails];
@@ -45,173 +42,47 @@ const HumorMatchCard = ({
     return modifiedList;
   }, [povDetails, version]);
 
-  const imageWidth = Dimensions.get('screen').width - dimensions[10];
-  const imageHeight = (imageWidth * 4) / 3;
-
-  const { isModalOpen, initialVisibleIndex, closeModal, openModal } =
-    useModalDisclosure();
-
-  const ref = useRef<ICarouselInstance>(null);
-
+  const assetMap = {
+    blue: {
+      background: require('@images/match-recommendation-screen/humor-blue-gradient.webp'),
+      vibecheckShimmer: require('@lottie/match-recommendation/vibe-check-blue.json'),
+      arc: require('@images/match-recommendation-screen/blue-arc.webp'),
+    },
+    green: {
+      background: require('@images/match-recommendation-screen/humor-green-gradient.webp'),
+      vibecheckShimmer: require('@lottie/match-recommendation/vibe-check-green.json'),
+      arc: require('@images/match-recommendation-screen/green-arc.webp'),
+    },
+  };
   const showComplimentSection = variant === 'green' && matchType === 'pending';
-
-  const onPressNext = () => {
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.MatchRecCard,
-    //   eventName: 'Tap on X-Factor',
-    //   properties: {
-    //     otherUserId: matchID,
-    //     index: index + 1,
-    //     screen: variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
-    //   },
-    // });
-    ref.current?.scrollTo({ count: 1, animated: true });
-    setTimeout(() => {
-      setShowTapLottie(false);
-    }, 200);
-  };
-  const onPressPrev = () => {
-    ref.current?.scrollTo({ count: -1, animated: true });
-    setTimeout(() => {
-      setShowTapLottie(false);
-    }, 200);
+  const closePreview = () => {
+    bottomSheetRef.current?.dismiss();
   };
 
-  const [showTapLottie, setShowTapLottie] = useState(false);
-
-  const onIndexChange = (index: number) => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.POV,
-      eventName: 'Scrolled',
-      properties: {
-        index: index + 1,
-        mode: 'Full screen',
-        card_type:
-          listToRender[index + 1].cardType === 'schmooze_predicts'
-            ? 'Schmooze Predicts'
-            : 'Common meme',
-        matchrec_type:
-          matchType === 'pending'
-            ? 'U1 Pending'
-            : variant === 'green'
-            ? 'U1 SY'
-            : 'U2 SY',
-      },
-    });
-  };
-
-  const snapToItem = (index: number) => {
-    if (onSnapToItem) onSnapToItem(index);
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.POV,
-      eventName: 'Scrolled',
-      properties: {
-        index: index,
-        mode: 'Regular',
-        card_type:
-          index === 0
-            ? 'Top categories'
-            : listToRender[index].cardType === 'schmooze_predicts'
-            ? 'Schmooze Predicts'
-            : 'Common meme',
-        matchrec_type:
-          matchType === 'pending'
-            ? 'U1 Pending'
-            : variant === 'green'
-            ? 'U1 SY'
-            : 'U2 SY',
-      },
-    });
-  };
-  const showModal = (index: number) => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.POV,
-      eventName: 'Full screen',
-      properties: {
-        index: index,
-        card_type:
-          index === 0
-            ? 'Top categories'
-            : listToRender[index].cardType === 'schmooze_predicts'
-            ? 'Schmooze Predicts'
-            : 'Common meme',
-        matchrec_type:
-          matchType === 'pending'
-            ? 'U1 Pending'
-            : variant === 'green'
-            ? 'U1 SY'
-            : 'U2 SY',
-      },
-    });
-    const filteredList = listToRender.filter(
-      (p) => !excludeComplimentOnPovCardTypes?.includes(p.cardType)
-    );
-    const dynamicIndex = filteredList.findIndex(
-      (item) => item.contentUrl === listToRender[index].contentUrl
-    );
-    setChangeIndex((prev) => {
-      return !prev;
-    });
-    openModal(version == 0 ? index - 1 : dynamicIndex);
-  };
-  const renderItem = ({ item, index }) => {
-    const renderCard = () => {
-      if (version === 0) {
-        return index === 0 ? (
-          <OldFirstCard
-            humorScore={humorScore}
-            matchName={matchName}
-            matchProfilePhoto={matchProfilePhoto}
-            showTapLottie={showTapLottie}
-            variant={variant}
-            onPressNext={() => onPressNext()}
-            onPressPrev={onPressPrev}
-          />
-        ) : (
-          <PovMemeCard
-            matchProfilePhoto={matchProfilePhoto}
-            povItem={item}
-            showModal={() => showModal(index)}
-            variant={variant}
-            version={version}
-            onPressNext={() => onPressNext()}
-            onPressPrev={onPressPrev}
-          />
-        );
-      } else if (version === 2) {
-        return item.cardType === 'compatible_tags' ? (
-          <FirstCard
-            cardDetails={item.cardDetails}
-            version={version}
-            onPressNext={() => onPressNext()}
-            onPressPrev={onPressPrev}
-          />
-        ) : (
-          <PovMemeCard
-            matchProfilePhoto={matchProfilePhoto}
-            povItem={item}
-            showModal={() => showModal(index)}
-            variant={variant}
-            version={version}
-            onPressNext={() => onPressNext()}
-            onPressPrev={onPressPrev}
-          />
-        );
-      }
-
-      // Handle other versions if needed
-
-      return null; // Default case or handle other versions
-    };
-
-    const itemToRender = renderCard();
-
-    return <View style={{ flex: 1 }}>{itemToRender}</View>;
+  const onTapCommonMeme = () => {
+    bottomSheetRef.current?.present();
   };
 
   return (
     <>
-      <View>
+      <View style={styles.wrapper}>
+        <FastImage
+          resizeMode="cover"
+          source={assetMap[variant].background}
+          style={styles.backgroundImage}
+        />
+        <FastImage
+          resizeMode="cover"
+          source={assetMap[variant].arc}
+          style={styles.arcImage}
+        />
+        <AnimatedLottieView
+          autoPlay
+          loop
+          cacheComposition={false}
+          source={assetMap[variant].vibecheckShimmer}
+          style={styles.vibeCheckLottie}
+        />
         <Show when={version == 2 && screen !== 'chat'}>
           <PercentageContainer
             humorScore={humorScore}
@@ -219,45 +90,75 @@ const HumorMatchCard = ({
             variant={variant}
           />
         </Show>
-
-        <DynamicCarousel
-          ref={ref}
-          loop
-          data={listToRender} // change it to original data
-          imageHeight={imageHeight}
-          imageWidth={imageWidth}
-          renderItem={renderItem}
-          styles={[
-            styles.wrapper,
-            !showComplimentSection ? styles.blueVariantBorder : null,
-          ]}
-          onSnapToItem={snapToItem}
-          onScrollStart={() => {
-            setShowTapLottie(false);
-          }}
-        />
+        <View
+          style={
+            showComplimentSection
+              ? styles.vibeInfoViewTopCorner
+              : styles.vibeInfoViewAllCorner
+          }
+        >
+          <LinearGradient
+            colors={['#194649', '#13233B']}
+            locations={[0, 1]}
+            style={
+              showComplimentSection
+                ? styles.bothVibeGradientNormal
+                : styles.bothVibeGradientRound
+            }
+          >
+            <BothVibeGradientHeader />
+            <View style={{ height: 100 }}>
+              <StackCardsSliderView />
+            </View>
+            <Pressable onPress={onTapCommonMeme}>
+              <CommonMemeStack
+                images={listToRender
+                  .filter(
+                    (p) =>
+                      !excludeComplimentOnPovCardTypes?.includes(p.cardType)
+                  )
+                  .map((p) =>
+                    p.contentType === 'image' ? p.contentUrl : p.thumbnailUrl
+                  )
+                  .slice(0, 3)}
+              />
+            </Pressable>
+          </LinearGradient>
+        </View>
         <Show when={showComplimentSection}>
-          <ComplimentSection
-            borderRadius={12}
-            section="POV_MEMES"
-            variant={variant}
-          />
+          <View style={styles.complimentWrap}>
+            <ComplimentSection
+              bgColor={colors.background.tidalGreen}
+              borderRadius={12}
+              section="POV_MEMES"
+              variant={variant}
+            />
+          </View>
         </Show>
       </View>
-      <MediaListModal
-        changeIndex={changeIndex}
-        isVisible={isModalOpen}
-        title={''}
-        visibleTileIndex={initialVisibleIndex}
-        imageList={listToRender
-          .filter((p) => !excludeComplimentOnPovCardTypes?.includes(p.cardType))
-          .map((p) => ({
-            uri: p.contentUrl,
-            contentBlurhash: p.contentBlurhash,
-          }))}
-        onClose={closeModal}
-        onIndexChange={onIndexChange}
-      />
+      <BottomSheet
+        ref={bottomSheetRef}
+        enablePanDownToClose={false}
+        handleComponent={() => null}
+        name="PovCardsPreview"
+        snapPoints={['100%']}
+        animationConfigs={{
+          duration: 500,
+        }}
+      >
+        <PovCardsPreview
+          humorScore={humorScore}
+          matchName={matchName}
+          matchProfilePhoto={matchProfilePhoto}
+          matchType={matchType}
+          povDetails={povDetails}
+          showComplimentSection={showComplimentSection}
+          variant={variant}
+          version={version}
+          onClose={closePreview}
+          onSnapToItem={onSnapToItem}
+        />
+      </BottomSheet>
     </>
   );
 };

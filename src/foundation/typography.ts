@@ -5,6 +5,7 @@ const GTMaruFont = {
   Black: 'GT-Maru-Black',
   ItalicRegular: 'GT-Maru-Regular-Oblique',
   Italic: 'GT-Maru-Medium-Oblique',
+  ItalicBold: 'GT-Maru-Bold-Oblique',
 } as const;
 
 type GTMaruFontWeight = keyof typeof GTMaruFont;
@@ -44,6 +45,12 @@ const textVariants = {
   h3: {
     fontSize: 17,
     fontFamily: GTMaruFont.Bold,
+    letterSpacing: 0,
+    lineHeight: 24,
+  },
+  'h3-i': {
+    fontSize: 17,
+    fontFamily: GTMaruFont.ItalicBold,
     letterSpacing: 0,
     lineHeight: 24,
   },
