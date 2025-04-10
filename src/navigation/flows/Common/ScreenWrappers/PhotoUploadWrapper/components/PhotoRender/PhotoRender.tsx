@@ -55,8 +55,22 @@ const PhotoRender = ({
   ]);
   const sourceList: string[] = genderMap.get(userData?.gender ?? 'Male') ?? [];
 
+  const { data: userId = -1 } = useUserDetailsQuery({
+    select: (data) => data.userId,
+  });
+  const isGroupA = userId % 2 === 0;
+
   const dataToRender = useCallback(() => {
     const selectedPhotosArray = Array.from(selectedPhotos);
+    let maxSlots = 0;
+    if (isGroupA) {
+      // Group A: 4 initial + 1 after all 4 are selected
+      maxSlots = selectedPhotosArray.length >= 4 ? 5 : 4;
+    } else {
+      // Group B: 2 initial, unlock one-by-one up to 5 total
+      maxSlots = Math.min(5, selectedPhotosArray.length + 1);
+      maxSlots = Math.max(2, maxSlots);
+    }
     if (selectedPhotosArray.length === 4) {
       selectedPhotosArray.push([
         placeholder ?? '',
@@ -69,7 +83,7 @@ const PhotoRender = ({
       ]);
     }
     //Ensure at least 4 cards (initial slots)
-    while (selectedPhotosArray.length < 4) {
+    while (selectedPhotosArray.length < maxSlots) {
       selectedPhotosArray.push([
         placeholder ?? '',
         {
@@ -81,7 +95,7 @@ const PhotoRender = ({
       ]);
     }
     return selectedPhotosArray;
-  }, [placeholder, selectedPhotos]);
+  }, [isGroupA, placeholder, selectedPhotos]);
 
   const finalSetOfImages = dataToRender().map((photo) => photo[1]);
   const positions = useSharedValue<Positions>(
@@ -140,6 +154,7 @@ const PhotoRender = ({
         key={photoData.uuid}
         id={photoData.uuid}
         index={index}
+        isGroupA={isGroupA}
         isMainTagVisible={index === 0}
         photoData={photoData}
         placeholderText={placeholder}
@@ -199,6 +214,7 @@ const RenderCard = ({
   index,
   isMainTagVisible,
   placeholderText,
+  isGroupA,
 }: RenderCardProps) => {
   const editImage = () => editPhoto(photoData);
   const status = photoData.status;
@@ -234,11 +250,17 @@ const RenderCard = ({
         <EditButton onPress={editImage} />
       </Show>
       <Show when={photoData?.status !== 'success'}>
-        <PlusButton picState={photoData} onPressPlusBotton={onPressPlus} />
+        <PlusButton
+          isGroupA={isGroupA}
+          picState={photoData}
+          onPressPlusBotton={onPressPlus}
+        />
       </Show>
       <Show
         when={
-          photoData?.status !== 'loading' && photoData?.status !== 'success'
+          photoData?.status !== 'loading' &&
+          photoData?.status !== 'success' &&
+          isGroupA
         }
       >
         <PhotoPlaceHolder placeholderText={placeholderText} />
@@ -266,9 +288,20 @@ const EditButton = ({ onPress }: EditButtonProps) => {
   );
 };
 
-const PlusButton = ({ onPressPlusBotton, picState }: PlusButtonProps) => {
+const PlusButton = ({
+  onPressPlusBotton,
+  picState,
+  isGroupA,
+}: PlusButtonProps) => {
   return (
-    <View style={styles.plusButton}>
+    <View
+      style={[
+        styles.plusButton,
+        isGroupA && {
+          top: '40%',
+        },
+      ]}
+    >
       <Show
         when={picState.status === 'loading'}
         fallback={

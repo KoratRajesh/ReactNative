@@ -42,7 +42,6 @@ const styles = StyleSheet.create({
   plusButton: {
     alignSelf: 'center',
     position: 'absolute',
-    top: '40%',
   },
   scrim: {
     backgroundColor: colors.common.black,

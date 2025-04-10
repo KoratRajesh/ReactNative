@@ -21,6 +21,7 @@ export type EditButtonProps = {
 export type PlusButtonProps = {
   onPressPlusBotton: () => void;
   picState: TransformedData;
+  isGroupA: boolean;
 };
 
 export type PlaceholderProps = {
@@ -35,4 +36,5 @@ export type RenderCardProps = {
   id?: string;
   index: number;
   isMainTagVisible: boolean;
+  isGroupA: boolean;
 };

@@ -10,6 +10,7 @@ import {
   BottomSheetProvider,
   BottomSheetRef,
   ScreenFrame,
+  Show,
   StyledText,
 } from '@components';
 import { InitData, UserMedia, UserProfile } from '@types';
@@ -92,6 +93,7 @@ const PhotoUploadScreen = ({
       gender: data.gender,
     }),
   });
+  const isGroupA = (userData?.userId ?? -1) % 2 === 0;
 
   useEffect(() => {
     if (isPaused) {
@@ -743,19 +745,33 @@ const PhotoUploadScreen = ({
           </View>
           <ScrollView
             bounces={false}
-            contentContainerStyle={styles.innerWrapper}
             showsVerticalScrollIndicator={false}
+            contentContainerStyle={[
+              styles.innerWrapper,
+              { gap: isGroupA ? dimensions[4] : dimensions[3] },
+            ]}
           >
             <View style={styles.metaText}>
               <StyledText variant="h3">
                 📷 Add photos to make your profile shine
               </StyledText>
-              <StyledText
-                style={{ color: colors.typography.onyx }}
-                variant="b2-m"
+              <Show
+                when={isGroupA}
+                fallback={
+                  <View style={styles.bTestingInfoView}>
+                    <StyledText style={styles.bTestingInfoText} variant="b2-m">
+                      3 Million+ users have trusted us with their photos
+                    </StyledText>
+                  </View>
+                }
               >
-                Hold and drag to reorder your photos
-              </StyledText>
+                <StyledText
+                  style={{ color: colors.typography.onyx }}
+                  variant="b2-m"
+                >
+                  Hold and drag to reorder your photos
+                </StyledText>
+              </Show>
             </View>
             <PhotoRender
               flow={flow}

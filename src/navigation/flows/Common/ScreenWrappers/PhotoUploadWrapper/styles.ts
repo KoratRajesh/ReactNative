@@ -8,6 +8,16 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     width: 32,
   },
+  bTestingInfoText: { color: colors.typography.onyx },
+  bTestingInfoView: {
+    backgroundColor: colors.greenShades.gShadesGreen_8,
+    borderColor: colors.greenShades.greenDull1,
+    borderRadius: borderRadii.sm,
+    borderWidth: 1,
+    gap: dimensions[2],
+    paddingHorizontal: dimensions[3],
+    paddingVertical: dimensions[2],
+  },
   bottomSheet: {
     backgroundColor: colors.common.white,
     flexDirection: 'column',
@@ -35,7 +45,6 @@ const styles = StyleSheet.create({
   },
   innerWrapper: {
     flexDirection: 'column',
-    gap: dimensions[6],
     paddingBottom: dimensions[34],
     paddingRight: 6,
   },
