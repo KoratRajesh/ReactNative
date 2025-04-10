@@ -1,5 +1,4 @@
 const AIBotFlowRoutes = [
-  'IntroScreen',
   'PersonaSelectionScreen',
   'AIChatScreen',
   'SelectedChatMessage',
@@ -7,7 +6,6 @@ const AIBotFlowRoutes = [
 
 type AIBotFlowRoute = typeof AIBotFlowRoutes[number];
 type AIBotFlowStackParamList = {
-  IntroScreen: undefined;
   PersonaSelectionScreen: undefined;
   AIChatScreen: {
     chatroomId: string;

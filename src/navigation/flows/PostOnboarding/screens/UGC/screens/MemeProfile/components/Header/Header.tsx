@@ -61,7 +61,7 @@ const Header = ({ navigateToPrevScreen, tabIndex }: Props) => {
     openModal();
     AnalyticsManager.logEvent({
       eventType: EventEnum.UGCMyMemeScreen,
-      eventName: 'Edit handle',
+      eventName: 'More option',
       properties: {
         section: tabIndex === 0 ? 'Profile' : 'Memeverse',
       },

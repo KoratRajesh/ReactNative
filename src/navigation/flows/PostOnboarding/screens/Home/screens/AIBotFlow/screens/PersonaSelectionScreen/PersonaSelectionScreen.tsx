@@ -1,14 +1,13 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
-  BackWithShaftIcon,
   ChatIcon,
+  LoadingModal,
   ScreenFrame,
   Show,
   StyledText,
-  TopNavIconButton,
 } from '@components';
-import { Pressable, View } from 'react-native';
-import { colors, dimensions } from '@foundation';
+import { Modal, Pressable, View } from 'react-native';
+import { colors } from '@foundation';
 import { useAIBotFeatureQuery, useAICreateChatroomMutation } from '@hooks';
 import { useEffect, useState } from 'react';
 
@@ -19,6 +18,7 @@ import { UserProfile } from '@types';
 import firestore from '@react-native-firebase/firestore';
 import styles from './styles';
 import { useQueryClient } from '@providers';
+import { useIsFocused } from '@react-navigation/native';
 
 const PersonaSelectionScreen = ({ navigation }: Props) => {
   const { data } = useAIBotFeatureQuery({});
@@ -26,14 +26,25 @@ const PersonaSelectionScreen = ({ navigation }: Props) => {
   const [isRoastUnread, setIsRoastUnread] = useState(false);
   const [isRantUnread, setIsRantUnread] = useState(false);
   const [isSexualWellnessUnread, setIsSexualWellnessUnread] = useState(false);
-  const { mutateAsync } = useAICreateChatroomMutation({});
+  const { mutateAsync, isLoading } = useAICreateChatroomMutation({});
   const client = useQueryClient();
   const userId = client.getQueryData<UserProfile>(
     QueryKeyGenerator.SelfUser()
   )?.userId;
-  const navigateBack = () => {
-    navigation.goBack();
-  };
+  const isFocused = useIsFocused();
+
+  useEffect(() => {
+    const chatroomMeta = data?.chatroomDetails?.chatroomMeta;
+    const checkAndFetch = async () => {
+      const isEmpty = !['roast', 'rant', 'sexualWellness'].some(
+        (key) => Object.keys(chatroomMeta?.[key] || {}).length > 0
+      );
+      if (isEmpty) {
+        await mutateAsync({});
+      }
+    };
+    checkAndFetch();
+  }, [data?.chatroomDetails?.chatroomMeta, mutateAsync]);
 
   useEffect(() => {
     const query = firestore()
@@ -135,12 +146,14 @@ const PersonaSelectionScreen = ({ navigation }: Props) => {
           onPressOption={onPressOption}
         />
       </View>
-      <View style={styles.backBtn}>
-        <TopNavIconButton
-          icon={<BackWithShaftIcon size={dimensions[5]} />}
-          onPress={navigateBack}
-        />
-      </View>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={isLoading ? isFocused : false}
+      >
+        <LoadingModal />
+      </Modal>
     </ScreenFrame>
   );
 };

@@ -107,19 +107,15 @@
 
 // export default MatchWidget;
 
-import { useMemo } from 'react';
-import { Pressable } from 'react-native';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+// import * as Haptics from 'expo-haptics';
 
-import { Show } from '@components';
 import {
   ChangeProfilePicState,
   FirstLockedMatchesState,
   LoadingState,
-  // PersonalityInsightsInfo,
   PostMatchReactionState,
 } from './states';
-
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import {
   useLocalMatchWidgetData,
   useMatchEquationQuery,
@@ -128,15 +124,16 @@ import {
 } from '@hooks';
 
 import { MemeSwipeCountManager } from '@managers';
-import { getFetchMatchPercent } from '@utils';
-
-import styles from './styles';
-
-import { ReviewState } from '@types';
+// import { PostOnboardingNavigationProp } from '@navigation/flows/PostOnboarding/types';
+import { Pressable } from 'react-native';
 import type { Props } from './types';
-import * as Haptics from 'expo-haptics';
-import { useNavigation } from '@react-navigation/native';
-import { PostOnboardingNavigationProp } from '@navigation/flows/PostOnboarding/types';
+import { ReviewState } from '@types';
+import { Show } from '@components';
+import { getFetchMatchPercent } from '@utils';
+import styles from './styles';
+import { useMemo } from 'react';
+
+// import { useNavigation } from '@react-navigation/native';
 
 const MatchWidget = ({ memeSwipeCount }: Props) => {
   const { data: profileReviewState } = useUserDetailsQuery({
@@ -162,7 +159,7 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
       }
     },
   });
-  const navigation = useNavigation<PostOnboardingNavigationProp>();
+  // const navigation = useNavigation<PostOnboardingNavigationProp>();
 
   /*
    * This useMemo hook is used to compute the final widget data. It retrieves the
@@ -207,12 +204,12 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
     widgetState?.widgetDetails.reactedSnooze,
   ]);
 
-  const openMainPersonalityInsiteScreen = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    navigation.navigate('MemePersonalityInsights', {
-      screen: 'PersonalityFTU',
-    });
-  };
+  // const openMainPersonalityInsiteScreen = () => {
+  //   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+  //   navigation.navigate('MemePersonalityInsights', {
+  //     screen: 'PersonalityFTU',
+  //   });
+  // };
 
   const handleOnPress = () => {
     // AnalyticsManager.logEvent({
@@ -220,7 +217,7 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
     //   eventName: 'Match widget click',
     //   properties: { widgetToRender },
     // });
-    openMainPersonalityInsiteScreen();
+    // openMainPersonalityInsiteScreen();
   };
 
   return (

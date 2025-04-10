@@ -130,6 +130,22 @@ const TabBar = ({ navigation, state }: Props) => {
     );
   });
 
+  const getCurrentAIBotScreen = (tabIndex: number) => {
+    const routes = navigation.getState().routes;
+    if (!routes) return false;
+    const aibotTab = routes[tabIndex];
+    if (!aibotTab) return false;
+    if (aibotTab.state) {
+      const { routes: stackRoutes, index } = aibotTab.state;
+      const lastRoute = stackRoutes?.[index ?? 0];
+      return lastRoute?.name === 'PersonaSelectionScreen';
+    }
+    if (!aibotTab.params) {
+      return true;
+    }
+    return aibotTab.params?.['screen'] === 'PersonaSelectionScreen';
+  };
+
   const isOnReactToMatch = useMemo(() => {
     const stateFromNavigation = navigation.getState();
     if (stateFromNavigation.index !== 1) return false;
@@ -144,7 +160,9 @@ const TabBar = ({ navigation, state }: Props) => {
 
   if (
     isOnReactToMatch ||
-    (state.index === 2 && data?.isFeatureEnabled) ||
+    (state.index === 2 &&
+      data?.isFeatureEnabled &&
+      !getCurrentAIBotScreen(2)) ||
     (state.index == 3 && insights && insights?.insights.length > 0)
   ) {
     return null;

@@ -334,9 +334,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           action,
           tag_name: isRecentMatch
             ? 'new_match'
-            : item.otherUserProfile.activityStatus
-            ? 'active_match'
-            : undefined,
+            : item.otherUserProfile.activityStatus ?? undefined,
           profile_verified: item.otherUserProfile.isProfileVerified,
           premium_interaction: item.matchUserActions.isSuperliked
             ? 'superliked'
@@ -539,13 +537,34 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     );
   }, [updateFetchingState]);
 
+  const sendExploreNowEvent = useCallback(() => {
+    const optionsKeyValue = {
+      all: 'All',
+      only_verified_profiles: 'Verified profiles',
+      only_active_today: 'Active today',
+      only_with_dating_intentions: 'Dating goal',
+      only_with_prompts: 'Filled prompts',
+      only_with_hometown: 'Hometown',
+      only_with_religious_belief: 'Religious belief',
+      only_nearby_profiles: 'Near you',
+      only_with_compliments: 'Compliments',
+    };
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.SchmoozedYouEmptyfilter,
+      eventName: 'Explore now button',
+      properties: {
+        filter: optionsKeyValue[selectedChip],
+      },
+    });
+  }, [selectedChip]);
   const onTapExploreNow = useCallback(() => {
+    sendExploreNowEvent();
     isTapExploreNow.current = true;
     selectTabAndGetData('all');
     setTimeout(() => {
       isTapExploreNow.current = false;
     }, 1000);
-  }, [selectTabAndGetData]);
+  }, [selectTabAndGetData, sendExploreNowEvent]);
 
   const renderEmptyField = useMemo(() => {
     const emptyComponents: Record<
@@ -556,7 +575,16 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
         condition: !user?.hometown,
         component: (
           <EmptyHometown
-            onTapAddNow={() => bottomSheetRef.current?.present()}
+            onTapAddNow={() => {
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.SchmoozedYouEmptyfilter,
+                eventName: 'Add now button',
+                properties: {
+                  filter: 'Hometown',
+                },
+              });
+              bottomSheetRef.current?.present();
+            }}
           />
         ),
       },

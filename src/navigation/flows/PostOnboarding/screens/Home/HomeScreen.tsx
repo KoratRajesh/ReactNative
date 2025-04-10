@@ -253,25 +253,25 @@ const HomeScreen = ({ navigation }: Props) => {
   const onNotificationDenial = useCallback(() => {
     setTimeout(() => {
       closeNotificationIntervention();
-      setTimeout(() => {
-        openMailPromptSheet();
-      }, 500);
-    }, 500);
+    }, 300);
+    setTimeout(() => {
+      openMailPromptSheet();
+    }, 2000);
   }, [closeNotificationIntervention, openMailPromptSheet]);
   const onNotificationApproval = useCallback(() => {
     setTimeout(() => {
       closeNotificationIntervention();
-      setTimeout(() => {
-        if (!hasSignedUpViaEmail) {
-          if (
-            userDetails &&
-            userDetails?.emailNotificationMeta.altEmail.length <= 0
-          ) {
-            secureEmailSheetRef.current?.present();
-          }
+    }, 300);
+    setTimeout(() => {
+      if (!hasSignedUpViaEmail) {
+        if (
+          userDetails &&
+          userDetails?.emailNotificationMeta.altEmail.length <= 0
+        ) {
+          secureEmailSheetRef.current?.present();
         }
-      }, 500);
-    }, 500);
+      }
+    }, 2000);
   }, [closeNotificationIntervention, hasSignedUpViaEmail, userDetails]);
 
   useEffect(() => {

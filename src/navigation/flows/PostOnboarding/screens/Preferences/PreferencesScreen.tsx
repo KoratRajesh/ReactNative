@@ -16,7 +16,7 @@ import MemePreferencesScreen from './components/MemePreferences/MemePreferencesS
 import SettingsScreen from './components/Settings/SettingsScreen';
 import { TabView, TabBar } from 'react-native-tab-view';
 import Animated from 'react-native-reanimated';
-import { AnalyticsManager } from '@managers';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { SeedRef } from './components/MemePreferences/types';
 import Toast from 'react-native-toast-message';
 import * as Haptics from 'expo-haptics';
@@ -81,6 +81,17 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
   }, [index, routes]);
 
   const navigateToPreviousScreen = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Preferences,
+      eventName: 'Back Button',
+      properties: {
+        backFrom:
+          routes[index].key === PreferenceTypes.MATCH_PREFERENCE
+            ? 'Match preference'
+            : 'Meme preference',
+      },
+    });
+
     if (navigation.canGoBack()) {
       navigation.goBack();
     }

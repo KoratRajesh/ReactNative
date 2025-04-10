@@ -12,6 +12,7 @@ import {
 import { BasicEmptyDataTile } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileEdit/components/BasicEmptyDataTile';
 import UgcEntryCard from '../UgcEntryCard';
 import { useMemo } from 'react';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const MemeOfficerCard = ({
   navigateToMemeProfile,
@@ -60,6 +61,23 @@ const MemeOfficerCard = ({
 
   const onPressCard = () => {
     if (showButton) {
+      if (flow === 'user_profile') {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.UGCWidget,
+          eventName: 'My memes',
+          properties: {
+            from:
+              totalMemeverseMemes === 0 && totalProfileMemes === 0
+                ? 'empty state'
+                : totalMemeverseMemes > 0
+                ? 'memeverse added'
+                : 'my profile added',
+            ugc_meme_uploaded: !noUgcMemeUploaded,
+            user_type:
+              ugcProfile?.type === 'UGC_FEATURED_CREATOR' ? 'FC' : 'normal',
+          },
+        });
+      }
       navigateToMemeProfile();
     } else if (!isFeaturedCreator && !config?.ugcTncAccepted) {
       navigation.navigate('UGC', { screen: 'TnC' });

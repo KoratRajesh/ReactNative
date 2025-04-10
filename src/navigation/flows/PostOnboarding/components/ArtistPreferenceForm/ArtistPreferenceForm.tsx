@@ -230,7 +230,7 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
           sendSearchEventRef.current = true;
           AnalyticsManager.logEvent({
             eventType: EventEnum.OnboardingPlaylist,
-            eventName: 'Search',
+            eventName: 'Adding from search',
           });
         }
       }
