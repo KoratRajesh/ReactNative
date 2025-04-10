@@ -36,7 +36,7 @@ import type {
 import { Positions } from '@components/shared/SortableList/config';
 import {
   MainPhotoTag,
-  PhotoPlaceHolder,
+  // PhotoPlaceHolder,
 } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/components';
 
 const UserMediaGrid = ({
@@ -197,8 +197,8 @@ const RenderCard = ({
   isLoading,
   index,
   isMainTagVisible,
-  placeholderText,
-}: RenderCardProps) => {
+}: // placeholderText,
+RenderCardProps) => {
   const editImage = () => editPhoto(photoData);
   const status = photoData.status;
   const onPressPlus = () => {
@@ -240,13 +240,13 @@ const RenderCard = ({
       <Show when={photoData?.status !== 'success'}>
         <PlusButton picState={photoData} onPressPlusBotton={onPressPlus} />
       </Show>
-      <Show
+      {/* <Show
         when={
           photoData?.status !== 'loading' && photoData?.status !== 'success'
         }
       >
         <PhotoPlaceHolder placeholderText={placeholderText} />
-      </Show>
+      </Show> */}
       <Show when={index === 0 && !isLoading && isMainTagVisible}>
         <View style={styles.mainTag}>
           <MainPhotoTag />
