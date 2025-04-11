@@ -265,11 +265,11 @@ const PhotoDumpEmptyCard = () => {
     <View style={styles.photoDumpEmptyCard}>
       <View style={styles.photoPlaceholderWrap}>
         <IconButton icon={<PlusIcon size={dimensions[4]} />} size="lg" />
-        <View style={styles.photoHint}>
+        {/* <View style={styles.photoHint}>
           <StyledText style={styles.photoEmptyPlaceholder} variant="b2-m">
             e.g. Your favorite outfit
           </StyledText>
-        </View>
+        </View> */}
       </View>
     </View>
   );
