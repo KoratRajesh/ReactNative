@@ -84,6 +84,7 @@ const AnimatedModal = forwardRef<AnimatedModalRef, Props>(
         transparent
         visible
         {...props}
+        statusBarTranslucent
         onRequestClose={onAnimatedRequestClose}
       >
         <View style={styles.wrapper} {...panResponder.panHandlers}>

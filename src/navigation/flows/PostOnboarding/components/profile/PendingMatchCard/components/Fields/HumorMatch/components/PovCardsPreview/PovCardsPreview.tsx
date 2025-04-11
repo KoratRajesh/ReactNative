@@ -1,6 +1,21 @@
-import { Dimensions, Pressable, View } from 'react-native';
+import {
+  Animated,
+  Dimensions,
+  Easing,
+  Pressable,
+  StyleSheet,
+  View,
+} from 'react-native';
 import type { Props } from './types';
-import { ArrowIcon, CrossIcon, IconButton, StyledText } from '@components';
+import {
+  ArrowIcon,
+  CrossIcon,
+  IconButton,
+  MuteIcon,
+  Show,
+  StyledText,
+  UnMuteIcon,
+} from '@components';
 import Carousel from 'react-native-reanimated-carousel';
 import { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { useMemo, useRef, useState } from 'react';
@@ -9,32 +24,54 @@ import styles from './styles';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BothVibeGradientHeader from '../BothVibeGradientHeader';
+import { Blurhash } from 'react-native-blurhash';
+import FastImage from 'react-native-fast-image';
+import { Image } from 'react-native';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
+import useVideoPlayQuery, {
+  VideoPlayQueryData,
+} from '@hooks/useVideoPlayQuery';
+import AnimatedLottieView from 'lottie-react-native';
+import { ResizeMode, Video } from 'expo-av';
+import { VideoContent } from '@components';
+import convertToProxy from 'react-native-video-cache';
+
+const BG_COLORS = ['#194649', '#13233B'];
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 const PovCardsPreview = ({
   povDetails,
   version,
   onSnapToItem,
   onClose,
+  showComplimentSection,
+  onTapCompliment,
+  selectedIndex,
 }: Props) => {
-  const { width } = Dimensions.get('window');
   const { top, bottom } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
   const bottomMenuStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
-
-  const [headerHeight, setHeaderHeight] = useState(0);
-  const [footerHeight, setFooterHeight] = useState(0);
-  const carouselHeight = width - headerHeight - footerHeight;
-  const imageWidth = Dimensions.get('screen').width - dimensions[4];
-  console.log(carouselHeight);
-
+  const imageWidth = Dimensions.get('screen').width;
+  const [currentIndex, setCurrentIndex] = useState(selectedIndex);
   const ref = useRef<ICarouselInstance>(null);
+  const queryClient = useQueryClient();
+  const { data: isMuted } = useVideoPlayQuery({
+    select: (data) => data.isMuted,
+  });
+  const [isPlaying, setIsPlaying] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const playValueHolder = useMemo(() => new Animated.Value(0), []);
+  const videoRef = useRef<Video>(null);
+
   const listToRender = useMemo(() => {
     const modifiedList = [...povDetails];
     if (version == 0) {
       modifiedList.unshift(povDetails[0]);
     }
-    return modifiedList;
+    return modifiedList.filter((item) => item.cardType === 'schmooze_predicts');
   }, [povDetails, version]);
+
   const onPressPrev = () => {
     ref.current?.scrollTo({ count: -1, animated: true });
   };
@@ -42,99 +79,233 @@ const PovCardsPreview = ({
   const onPressNext = () => {
     ref.current?.scrollTo({ count: 1, animated: true });
   };
+  const onPressCompliment = () => {
+    onTapCompliment(currentIndex);
+  };
 
-  const renderItem = ({ index }) => {
+  const handleOnPress = () => {
+    if (isPlaying) {
+      pauseVideo();
+    } else {
+      playVideo();
+    }
+    setIsPlaying(!isPlaying);
+  };
+  const pauseVideo = async () => {
+    if (videoRef.current) {
+      Animated.timing(playValueHolder, {
+        toValue: 1,
+        duration: 100,
+        easing: Easing.ease,
+        useNativeDriver: false,
+      }).start((res) => {
+        if (res.finished) {
+          videoRef.current?.pauseAsync();
+        }
+      });
+    }
+  };
+  const playVideo = () => {
+    Animated.timing(playValueHolder, {
+      toValue: 0,
+      duration: 100,
+      easing: Easing.ease,
+      useNativeDriver: false,
+    }).start((res) => {
+      if (res.finished) {
+        videoRef.current?.playAsync();
+      }
+    });
+  };
+
+  const toggleMute = () => {
+    queryClient.setQueryData(
+      QueryKeyGenerator.MemeVideoPlay(),
+      (prev: VideoPlayQueryData) => {
+        return { ...prev, isMuted: !prev.isMuted };
+      }
+    );
+  };
+
+  //TODO: check video meme
+  const renderItem = ({ item: povItem }) => {
     return (
-      <View
-        style={{
-          flex: 1,
-          backgroundColor:
-            index === 0 ? colors.red : colors.background.arcticBlue,
-          justifyContent: 'flex-end',
-        }}
-      >
-        <StyledText>Hellow</StyledText>
+      <View style={styles.renderItemWrap}>
+        <View style={styles.insightWrap}>
+          <StyledText style={styles.insightText} variant="h3-i">
+            {povItem.prompt}
+          </StyledText>
+        </View>
+        <View style={styles.mediaWrap}>
+          <View style={styles.content}>
+            <Show when={loading}>
+              <View style={styles.loaderWrapper}>
+                <AnimatedLottieView
+                  autoPlay
+                  loop
+                  cacheComposition={false}
+                  source={require('@lottie/common/loader.json')}
+                  style={styles.lottie}
+                />
+              </View>
+            </Show>
+            <View style={styles.povContainer}>
+              <Show
+                when={!!povItem.contentBlurhash}
+                fallback={
+                  <Image
+                    blurRadius={50}
+                    resizeMode="cover"
+                    source={{ uri: povItem.thumbnailUrl ?? '' }}
+                    style={StyleSheet.absoluteFillObject}
+                  />
+                }
+              >
+                <Blurhash
+                  blurhash={povItem.contentBlurhash}
+                  style={StyleSheet.absoluteFillObject}
+                />
+              </Show>
+              <Show
+                when={povItem.contentType === 'video'}
+                fallback={
+                  <FastImage
+                    resizeMode="contain"
+                    source={{ uri: povItem.thumbnailUrl ?? '' }}
+                    style={styles.povMeme}
+                  />
+                }
+              >
+                <Pressable style={styles.videoView} onPress={handleOnPress}>
+                  <VideoContent
+                    ref={videoRef}
+                    isLooping
+                    isMuted={isMuted}
+                    resizeMode={ResizeMode.CONTAIN}
+                    // shouldPlay={currentIndex === index} //TODO:
+                    source={{ uri: convertToProxy(povItem.contentUrl) }}
+                    onLoad={() => setLoading(false)}
+                    onLoadStart={() => setLoading(true)}
+                  />
+
+                  <AnimatedPressable
+                    style={[styles.pressablePlay, { opacity: playValueHolder }]}
+                    onPress={handleOnPress}
+                  >
+                    <FastImage
+                      source={require('@images/UGCFlow/MemePreview.webp')}
+                      style={{ flex: 1 }}
+                    />
+                  </AnimatedPressable>
+                </Pressable>
+              </Show>
+            </View>
+            {povItem.contentType === 'video' && isPlaying ? (
+              <Pressable style={styles.muteIcon} onPress={toggleMute}>
+                {isMuted ? (
+                  <UnMuteIcon
+                    color={colors.common.white}
+                    fillColor={colors.common.white}
+                    size={dimensions[5]}
+                  />
+                ) : (
+                  <MuteIcon
+                    color={colors.common.white}
+                    fillColor={colors.common.white}
+                    size={dimensions[5]}
+                  />
+                )}
+              </Pressable>
+            ) : null}
+          </View>
+        </View>
+        <Show when={showComplimentSection}>
+          <Pressable
+            style={[styles.complimentWrap, { bottom: dimensions[13] }]}
+            onPress={onPressCompliment}
+          >
+            <FastImage
+              source={require('@images/common/Thunder3D.webp')}
+              style={styles.complimentIcon}
+            />
+            <StyledText style={styles.complimentText}>Compliment</StyledText>
+          </Pressable>
+        </Show>
       </View>
     );
+  };
+
+  const onIndexChange = (index: number) => {
+    setCurrentIndex(index);
+    if (onSnapToItem) onSnapToItem(index);
   };
 
   return (
     <View style={styles.wrapper}>
       <LinearGradient
-        colors={['#194649', '#13233B']}
+        colors={BG_COLORS}
         locations={[0, 1]}
         style={styles.screenBgGradient}
       />
-      <View
-        style={[styles.headerView, wrapperStyle]}
-        onLayout={(event) => setHeaderHeight(event.nativeEvent.layout.height)}
-      >
+      <View style={[styles.headerView, wrapperStyle]}>
         <Pressable style={styles.closeButtonWrap} onPress={onClose}>
-          <CrossIcon color={colors.background.white} size={dimensions[5]} />
+          <CrossIcon color={colors.background.white} size={dimensions[6]} />
         </Pressable>
       </View>
       <BothVibeGradientHeader />
       <View style={styles.cardsView}>
-        <View
-          style={{
-            width: width,
-            alignSelf: 'center',
-          }}
-        >
+        <View style={styles.carouselWrap}>
           <Carousel
             ref={ref}
             pagingEnabled
             data={listToRender}
-            loop={listToRender.length > 1}
+            loop={false}
             renderItem={renderItem}
             style={styles.insideWrapper}
             testID={'test'}
             width={imageWidth}
             panGestureHandlerProps={{
-              activeOffsetX: [-10, 10],
+              activeOffsetX:
+                listToRender.length > 1 ? [-10, 10] : [-1000, 1000],
             }}
-            onSnapToItem={onSnapToItem}
+            onSnapToItem={onIndexChange}
           />
         </View>
-        {/* <DynamicCarousel
-          ref={ref}
-          loop
-          data={listToRender}
-          imageHeight={carouselHeight}
-          imageWidth={imageWidth}
-          isSwipeEnabled={false}
-          paginationEnabled={false}
-          renderItem={renderItem}
-          styles={[
-            styles.insideWrapper,
-            !showComplimentSection ? styles.blueVariantBorder : null,
-          ]}
-          onSnapToItem={snapToItem}
-          onScrollStart={() => {
-            setShowTapLottie(false);
-          }}
-        /> */}
       </View>
-      <View
-        style={[styles.footerView, bottomMenuStyle]}
-        onLayout={(event) => setFooterHeight(event.nativeEvent.layout.height)}
-      >
-        <View style={{ transform: [{ scaleX: -1 }] }}>
-          <IconButton
-            showShadow
-            icon={<ArrowIcon size={dimensions[5]} />}
-            size="xl"
-            onPress={onPressPrev}
-          />
+      <Show when={listToRender.length > 1}>
+        <View style={[styles.footerView, bottomMenuStyle]}>
+          <View
+            style={{
+              transform: [{ scaleX: -1 }],
+              opacity: currentIndex !== 0 ? 1 : 0,
+            }}
+          >
+            <IconButton
+              showShadow
+              icon={<ArrowIcon size={dimensions[5]} />}
+              isDisabled={currentIndex === 0}
+              size="xl"
+              onPress={onPressPrev}
+            />
+          </View>
+          <StyledText style={styles.insightsCount}>{`${currentIndex + 1}/${
+            listToRender.length
+          }`}</StyledText>
+          <View
+            style={{
+              opacity: currentIndex < listToRender.length - 1 ? 1 : 0,
+            }}
+          >
+            <IconButton
+              showShadow
+              icon={<ArrowIcon size={dimensions[5]} />}
+              isDisabled={currentIndex === listToRender.length - 1}
+              size="xl"
+              onPress={onPressNext}
+            />
+          </View>
         </View>
-        <StyledText>1/2</StyledText>
-        <IconButton
-          showShadow
-          icon={<ArrowIcon size={dimensions[5]} />}
-          size="xl"
-          onPress={onPressNext}
-        />
-      </View>
+      </Show>
     </View>
   );
 };

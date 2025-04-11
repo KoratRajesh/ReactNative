@@ -1,15 +1,20 @@
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { Dimensions, StyleSheet } from 'react-native';
 
 const { width } = Dimensions.get('window');
 const HORIZONTAL_PADDING = 12;
-const CARD_HEIGHT = 70;
-
 const styles = StyleSheet.create({
+  animatedContainerStyle: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  animatedTextWrap: {
+    margin: dimensions[3],
+  },
   card: {
     alignItems: 'center',
-    borderRadius: 20,
-    height: CARD_HEIGHT,
+    borderRadius: borderRadii.lg,
+    height: dimensions[25],
     justifyContent: 'center',
     marginHorizontal: HORIZONTAL_PADDING,
     overflow: 'hidden',
@@ -41,9 +46,8 @@ const styles = StyleSheet.create({
   shimmerLottie: {
     flex: 1,
     height: 30,
-    width: '100%',
+    width: '90%',
   },
-
   text: {
     color: colors.common.white,
   },

@@ -1,4 +1,4 @@
-import { borderRadii, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -30,6 +30,25 @@ const styles = StyleSheet.create({
     paddingVertical: dimensions[6],
   },
   complimentWrap: { marginHorizontal: 20 },
+  emptyGradientRound: {
+    borderRadius: borderRadii.md,
+    gap: dimensions[5],
+    marginHorizontal: dimensions[5],
+    paddingBottom: dimensions[6],
+    paddingHorizontal: dimensions[3],
+    paddingTop: dimensions[3],
+  },
+  emptyStateLockImage: {
+    borderRadius: borderRadii.sm,
+    height: dimensions[24],
+  },
+  stackCardsWrap: {
+    height: dimensions[27],
+  },
+  swipeMoreMeme: {
+    color: colors.background.white,
+    textAlign: 'center',
+  },
   vibeCheckLottie: {
     height: dimensions[18.5],
     width: '100%',

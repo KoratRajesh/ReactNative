@@ -1,10 +1,9 @@
-import { useMemo, useRef } from 'react';
+import { useContext, useMemo, useRef } from 'react';
 import { Pressable, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import AnimatedLottieView from 'lottie-react-native';
-import { BottomSheet, BottomSheetRef, Show } from '@components';
+import { BottomSheet, BottomSheetRef, Show, StyledText } from '@components';
 import { colors } from '@foundation';
-import { useFetchInitData } from '@hooks';
 import ComplimentSection from '../../ComplimentSection';
 import {
   BothVibeGradientHeader,
@@ -16,6 +15,10 @@ import {
 import type { Props } from './types';
 import { styles } from './styles';
 import FastImage from 'react-native-fast-image';
+import { ComplimentSectionContext } from '../../CardContent/CardContent';
+
+const POV_INFO_BG = ['#194649', '#13233B'];
+// const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 
 const HumorMatchCard = ({
   variant,
@@ -28,10 +31,6 @@ const HumorMatchCard = ({
   version,
   matchType,
 }: Props) => {
-  const { data: excludeComplimentOnPovCardTypes } = useFetchInitData({
-    select: (data) => data.excludeComplimentOnPovCardTypes,
-  });
-
   const bottomSheetRef = useRef<BottomSheetRef>(null);
 
   const listToRender = useMemo(() => {
@@ -39,7 +38,7 @@ const HumorMatchCard = ({
     if (version == 0) {
       modifiedList.unshift(povDetails[0]);
     }
-    return modifiedList;
+    return modifiedList.filter((item) => item.cardType === 'schmooze_predicts');
   }, [povDetails, version]);
 
   const assetMap = {
@@ -59,9 +58,36 @@ const HumorMatchCard = ({
     bottomSheetRef.current?.dismiss();
   };
 
+  const onTapStackCard = () => {
+    bottomSheetRef.current?.present();
+  };
+
   const onTapCommonMeme = () => {
     bottomSheetRef.current?.present();
   };
+
+  const section = 'POV_MEMES';
+  const handleComplimentPress = useContext(ComplimentSectionContext);
+  const onPressCompliment = (index: number) => {
+    handleComplimentPress(section, { index });
+  };
+
+  // const viewRef = useRef<View>(null);
+  // useImperativeHandle(ref, () => ({
+  //   checkVisibility: () => {
+  //     return new Promise((resolve) => {
+  //       viewRef.current?.measureInWindow((x, y, width, height) => {
+  //         const visibleTop = Math.max(0, y);
+  //         const visibleBottom = Math.min(SCREEN_HEIGHT, y + height);
+  //         const visibleHeight = visibleBottom - visibleTop;
+  //         const visibilityRatio = visibleHeight / height;
+
+  //         const isVisible = visibilityRatio >= 0.7;
+  //         resolve(isVisible);
+  //       });
+  //     });
+  //   },
+  // }));
 
   return (
     <>
@@ -90,47 +116,69 @@ const HumorMatchCard = ({
             variant={variant}
           />
         </Show>
-        <View
-          style={
-            showComplimentSection
-              ? styles.vibeInfoViewTopCorner
-              : styles.vibeInfoViewAllCorner
+        <Show
+          when={listToRender.length > 0}
+          fallback={
+            <View style={styles.vibeInfoViewAllCorner}>
+              <LinearGradient
+                colors={POV_INFO_BG}
+                locations={[0, 1]}
+                style={styles.emptyGradientRound}
+              >
+                <FastImage
+                  resizeMode="cover"
+                  source={require('@images/match-recommendation-screen/empty-pov.webp')}
+                  style={styles.emptyStateLockImage}
+                />
+                <StyledText style={styles.swipeMoreMeme}>
+                  Swipe more memes mindfully to see how you vibe with profiles
+                </StyledText>
+              </LinearGradient>
+            </View>
           }
         >
-          <LinearGradient
-            colors={['#194649', '#13233B']}
-            locations={[0, 1]}
+          <View
             style={
               showComplimentSection
-                ? styles.bothVibeGradientNormal
-                : styles.bothVibeGradientRound
+                ? styles.vibeInfoViewTopCorner
+                : styles.vibeInfoViewAllCorner
             }
           >
-            <BothVibeGradientHeader />
-            <View style={{ height: 100 }}>
-              <StackCardsSliderView />
-            </View>
-            <Pressable onPress={onTapCommonMeme}>
-              <CommonMemeStack
-                images={listToRender
-                  .filter(
-                    (p) =>
-                      !excludeComplimentOnPovCardTypes?.includes(p.cardType)
-                  )
-                  .map((p) =>
-                    p.contentType === 'image' ? p.contentUrl : p.thumbnailUrl
-                  )
-                  .slice(0, 3)}
-              />
-            </Pressable>
-          </LinearGradient>
-        </View>
-        <Show when={showComplimentSection}>
+            <LinearGradient
+              colors={POV_INFO_BG}
+              locations={[0, 1]}
+              style={
+                showComplimentSection
+                  ? styles.bothVibeGradientNormal
+                  : styles.bothVibeGradientRound
+              }
+            >
+              <BothVibeGradientHeader />
+              <View style={styles.stackCardsWrap}>
+                <StackCardsSliderView
+                  povDetails={povDetails}
+                  version={version}
+                  onPress={onTapStackCard}
+                />
+              </View>
+              <Pressable onPress={onTapCommonMeme}>
+                <CommonMemeStack
+                  images={listToRender
+                    .map((p) =>
+                      p.contentType === 'image' ? p.contentUrl : p.thumbnailUrl
+                    )
+                    .slice(0, 3)}
+                />
+              </Pressable>
+            </LinearGradient>
+          </View>
+        </Show>
+        <Show when={listToRender.length > 0 && showComplimentSection}>
           <View style={styles.complimentWrap}>
             <ComplimentSection
               bgColor={colors.background.tidalGreen}
               borderRadius={12}
-              section="POV_MEMES"
+              section={section}
               variant={variant}
             />
           </View>
@@ -152,11 +200,13 @@ const HumorMatchCard = ({
           matchProfilePhoto={matchProfilePhoto}
           matchType={matchType}
           povDetails={povDetails}
+          selectedIndex={0}
           showComplimentSection={showComplimentSection}
           variant={variant}
           version={version}
           onClose={closePreview}
           onSnapToItem={onSnapToItem}
+          onTapCompliment={onPressCompliment}
         />
       </BottomSheet>
     </>
