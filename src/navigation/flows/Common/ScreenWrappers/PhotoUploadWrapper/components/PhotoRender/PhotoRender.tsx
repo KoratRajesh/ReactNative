@@ -36,7 +36,7 @@ const PhotoRender = ({
   onShuffleImages,
   flow,
 }: Props) => {
-  const sendAddEventRef = useRef(false);
+  // const sendAddEventRef = useRef(false);
   const sendReorderEventRef = useRef(false);
   const { data: photoPlaceholders } = useFetchInitData({
     select: (data) => data.onboardingProfilePhotoGuide,
@@ -116,21 +116,21 @@ const PhotoRender = ({
     [flow, onShuffleImages]
   );
 
-  const onPressPlus = (hint: string) => {
-    if (flow === 'onboarding') {
-      if (!sendAddEventRef.current) {
-        sendAddEventRef.current = true;
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.OnboardingPhotos,
-          eventName: 'Clicked + on any of the photos',
-          properties: {
-            hint,
-          },
-        });
-      }
-    }
-    onPressPlusBotton();
-  };
+  // const onPressPlus = (hint: string) => {
+  //   if (flow === 'onboarding') {
+  //     if (!sendAddEventRef.current) {
+  //       sendAddEventRef.current = true;
+  //       AnalyticsManager.logEvent({
+  //         eventType: EventEnum.OnboardingPhotos,
+  //         eventName: 'Clicked + on any of the photos',
+  //         properties: {
+  //           hint,
+  //         },
+  //       });
+  //     }
+  //   }
+  //   onPressPlusBotton();
+  // };
 
   const renderCards = dataToRender().map((photo, index) => {
     const photoData = photo[1];
@@ -146,7 +146,7 @@ const PhotoRender = ({
         editPhoto={() => {
           updatePhoto(photoData);
         }}
-        onPressPlusBotton={() => onPressPlus(placeholder)}
+        onPressPlusBotton={onPressPlusBotton}
       />
     );
   });
@@ -204,7 +204,7 @@ RenderCardProps) => {
   const status = photoData.status;
   const onPressPlus = () => {
     AnalyticsManager.logEvent({
-      eventType: EventEnum.EditProfilePictures,
+      eventType: EventEnum.OnboardingPhotos,
       eventName: 'Add Photo',
     });
     onPressPlusBotton();

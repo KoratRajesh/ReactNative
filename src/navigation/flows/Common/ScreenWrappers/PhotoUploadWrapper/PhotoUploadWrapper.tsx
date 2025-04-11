@@ -10,6 +10,7 @@ import {
   BottomSheetProvider,
   BottomSheetRef,
   ScreenFrame,
+  Show,
   StyledText,
 } from '@components';
 import { InitData, UserMedia, UserProfile } from '@types';
@@ -59,6 +60,8 @@ import { useProfileProgress } from '@navigation/flows/Onboarding/hooks';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Positions } from '@components/shared/SortableList/config';
+import FastImage from 'react-native-fast-image';
+import { Pressable } from 'react-native';
 
 const PhotoUploadScreen = ({
   incognitoStatus,
@@ -92,6 +95,16 @@ const PhotoUploadScreen = ({
       gender: data.gender,
     }),
   });
+  const isGroupA = (userData?.userId ?? -1) % 2 === 0;
+  useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingPhotos,
+      eventName: 'opened',
+      properties: {
+        type: isGroupA ? 'group A' : 'group B',
+      },
+    });
+  }, [isGroupA]);
 
   useEffect(() => {
     if (isPaused) {
@@ -511,6 +524,12 @@ const PhotoUploadScreen = ({
     bottomSheetRef.current?.present();
   };
 
+  const onTapUsersTrusted = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingPhotos,
+      eventName: 'Trust info clicked',
+    });
+  };
   const onPressRemovePhoto = () => {
     removePhoto(selectedPhoto?.uuid ?? '');
     menuSheetRef.current?.dismiss();
@@ -743,19 +762,40 @@ const PhotoUploadScreen = ({
           </View>
           <ScrollView
             bounces={false}
-            contentContainerStyle={styles.innerWrapper}
             showsVerticalScrollIndicator={false}
+            contentContainerStyle={[
+              styles.innerWrapper,
+              { gap: isGroupA ? dimensions[4] : dimensions[3] },
+            ]}
           >
             <View style={styles.metaText}>
               <StyledText variant="h3">
                 📷 Add photos to make your profile shine
               </StyledText>
-              <StyledText
-                style={{ color: colors.typography.onyx }}
-                variant="b2-m"
+              <Show
+                when={isGroupA}
+                fallback={
+                  <Pressable
+                    style={styles.bTestingInfoView}
+                    onPress={onTapUsersTrusted}
+                  >
+                    <FastImage
+                      source={require('@images/common/ribbon.webp')}
+                      style={styles.bBadgeIcon}
+                    />
+                    <StyledText style={styles.bTestingInfoText} variant="b2-m">
+                      3 Million+ users have trusted us with their photos
+                    </StyledText>
+                  </Pressable>
+                }
               >
-                Hold and drag to reorder your photos
-              </StyledText>
+                <StyledText
+                  style={{ color: colors.typography.onyx }}
+                  variant="b2-m"
+                >
+                  Hold and drag to reorder your photos
+                </StyledText>
+              </Show>
             </View>
             <PhotoRender
               flow={flow}
