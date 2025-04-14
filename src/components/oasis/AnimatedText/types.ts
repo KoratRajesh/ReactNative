@@ -7,4 +7,5 @@ export interface Props extends StyledTextProps {
   style?: TextStyle; // Custom text styles
   containerStyle?: ViewStyle; // Custom container styles
   onFinish?: () => void;
+  forPovCard?: boolean;
 }

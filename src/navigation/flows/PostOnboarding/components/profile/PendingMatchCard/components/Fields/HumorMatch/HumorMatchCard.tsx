@@ -1,4 +1,4 @@
-import { useContext, useMemo, useRef } from 'react';
+import { useContext, useMemo, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import AnimatedLottieView from 'lottie-react-native';
@@ -18,8 +18,6 @@ import FastImage from 'react-native-fast-image';
 import { ComplimentSectionContext } from '../../CardContent/CardContent';
 
 const POV_INFO_BG = ['#194649', '#13233B'];
-// const { height: SCREEN_HEIGHT } = Dimensions.get('window');
-
 const HumorMatchCard = ({
   variant,
   humorScore,
@@ -30,9 +28,9 @@ const HumorMatchCard = ({
   screen,
   version,
   matchType,
+  isPovCardVisible,
 }: Props) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
-
   const listToRender = useMemo(() => {
     const modifiedList = [...povDetails];
     if (version == 0) {
@@ -54,15 +52,20 @@ const HumorMatchCard = ({
     },
   };
   const showComplimentSection = variant === 'green' && matchType === 'pending';
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+
   const closePreview = () => {
+    setIsPreviewOpen(false);
     bottomSheetRef.current?.dismiss();
   };
 
   const onTapStackCard = () => {
+    setIsPreviewOpen(true);
     bottomSheetRef.current?.present();
   };
 
   const onTapCommonMeme = () => {
+    setIsPreviewOpen(true);
     bottomSheetRef.current?.present();
   };
 
@@ -71,23 +74,7 @@ const HumorMatchCard = ({
   const onPressCompliment = (index: number) => {
     handleComplimentPress(section, { index });
   };
-
-  // const viewRef = useRef<View>(null);
-  // useImperativeHandle(ref, () => ({
-  //   checkVisibility: () => {
-  //     return new Promise((resolve) => {
-  //       viewRef.current?.measureInWindow((x, y, width, height) => {
-  //         const visibleTop = Math.max(0, y);
-  //         const visibleBottom = Math.min(SCREEN_HEIGHT, y + height);
-  //         const visibleHeight = visibleBottom - visibleTop;
-  //         const visibilityRatio = visibleHeight / height;
-
-  //         const isVisible = visibilityRatio >= 0.7;
-  //         resolve(isVisible);
-  //       });
-  //     });
-  //   },
-  // }));
+  const [currentInsight, setCurrentInsight] = useState(0);
 
   return (
     <>
@@ -156,7 +143,9 @@ const HumorMatchCard = ({
               <BothVibeGradientHeader />
               <View style={styles.stackCardsWrap}>
                 <StackCardsSliderView
+                  isPovCardVisible={!isPreviewOpen && isPovCardVisible}
                   povDetails={povDetails}
+                  setCurrentInsight={setCurrentInsight}
                   version={version}
                   onPress={onTapStackCard}
                 />
@@ -200,7 +189,7 @@ const HumorMatchCard = ({
           matchProfilePhoto={matchProfilePhoto}
           matchType={matchType}
           povDetails={povDetails}
-          selectedIndex={0}
+          selectedIndex={currentInsight}
           showComplimentSection={showComplimentSection}
           variant={variant}
           version={version}

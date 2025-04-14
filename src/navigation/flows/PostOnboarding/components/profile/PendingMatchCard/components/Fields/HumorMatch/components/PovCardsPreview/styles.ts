@@ -1,6 +1,6 @@
 import { borderRadii, colors, dimensions } from '@foundation';
 import { convertBase100ToHex } from '@utils';
-import { Dimensions, StyleSheet } from 'react-native';
+import { Dimensions, Platform, StyleSheet } from 'react-native';
 
 const bg_color = 'rgba(0,0,0,0.40)';
 
@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flex: 1,
     gap: dimensions[2],
-    marginBottom: dimensions[8],
+    marginBottom: Platform.OS === 'ios' ? dimensions[12] : dimensions[8],
     paddingHorizontal: dimensions[2],
   },
   screenBgGradient: {

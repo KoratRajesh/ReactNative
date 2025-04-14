@@ -1,4 +1,5 @@
 import { MatchProfile } from '@api/v3/matches/types';
+import { LayoutRectangle } from 'react-native';
 import { SharedValue } from 'react-native-reanimated';
 
 export interface Props {
@@ -14,8 +15,6 @@ export interface Props {
   profileNudgePrompted?: boolean;
   onReportPress?: () => void;
   onPressMatchRec?: () => void;
+  setPovCardDimensions: React.Dispatch<React.SetStateAction<LayoutRectangle>>;
+  isPovCardVisible: boolean;
 }
-export type ViewOffsets = {
-  height: number;
-  y: number;
-};

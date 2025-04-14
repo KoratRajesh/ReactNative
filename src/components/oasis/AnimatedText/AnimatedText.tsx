@@ -13,6 +13,7 @@ const AnimatedText = ({
   containerStyle,
   style,
   onFinish,
+  forPovCard = false,
   ...props
 }: Props) => {
   const wordsArr = content.trim().split(' ');
@@ -51,11 +52,50 @@ const AnimatedText = ({
     };
   }, [wordsArr, duration, onFinish]);
 
-  useEffect(() => {
-    animated();
-  }, [animated, content]);
+  const povAnimated = useCallback(() => {
+    animatedValues.current.forEach((val) => val.setValue(0));
+    const delayPerWord = duration / 5;
+
+    const animations = wordsArr.map((_, i) =>
+      Animated.timing(animatedValues.current[i], {
+        toValue: 1,
+        duration,
+        useNativeDriver: true,
+      })
+    );
+
+    // Start staggered animation
+    Animated.stagger(delayPerWord, animations).start(() => {
+      // setDidAnimationFinish(true);
+      onFinish?.();
+    });
+
+    // Fire one haptic per word, exactly when that word starts animating
+    wordsArr.forEach((_, i) => {
+      const delay = i * delayPerWord;
+
+      setTimeout(() => {
+        if (Platform.OS === 'ios') {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        } else {
+          Vibration.cancel(); // avoid overlapping buzzes
+          Vibration.vibrate(10);
+        }
+      }, delay);
+    });
+  }, [duration, wordsArr, onFinish]);
 
   useEffect(() => {
+    if (forPovCard) {
+      povAnimated();
+    } else {
+      animated();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [forPovCard, animated]);
+
+  useEffect(() => {
+    if (forPovCard) return;
     const interval = setInterval(() => {
       if (didAnimationFinish) {
         clearInterval(interval);
@@ -69,7 +109,7 @@ const AnimatedText = ({
     }, (duration * 1.1) / 5);
 
     return () => clearInterval(interval);
-  }, [didAnimationFinish, duration]);
+  }, [forPovCard, didAnimationFinish, duration]);
 
   return (
     <View style={[containerStyle, styles.textWrapper]}>

@@ -201,8 +201,25 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       actionModalOpacity.value = withTiming(0, { duration: 100 });
     }, [actionModalOpacity]);
 
+    const [isPovCardVisible, setIsPovCardVisible] = useState(false);
+    const [contentHeight, setContentHeight] = useState(0);
+    const [povCardDimensions, setPovCardDimensions] = useState({
+      x: 0,
+      y: 0,
+      width: 0,
+      height: 0,
+    });
     const { scrollPercent, updateScrollPercent } = useScrollPercent({
-      onUpdate: (percent) => {
+      onUpdate: (percent, _, offsetY) => {
+        const notVisible = povCardDimensions.y + povCardDimensions.height * 0.7;
+        const minHeight = povCardDimensions.height * 0.65;
+        if (offsetY > notVisible) {
+          setIsPovCardVisible(false);
+        } else if (contentHeight + offsetY > minHeight + povCardDimensions.y) {
+          setIsPovCardVisible(true);
+        } else {
+          setIsPovCardVisible(false);
+        }
         const isVisible = percent < 85;
         floatingButtonOpacity.value = withTiming(isVisible ? 1 : 0, {
           duration: 100,
@@ -442,6 +459,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           bounces={false}
           scrollEventThrottle={8}
           showsVerticalScrollIndicator={false}
+          onLayout={(e) => setContentHeight(e.nativeEvent.layout.height)}
           onMomentumScrollEnd={onMomentumScrollEnd}
           onScroll={updateScrollPercent}
           onScrollBeginDrag={onScrollBeginDrag}
@@ -450,12 +468,14 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         >
           <CardContent
             data={data}
+            isPovCardVisible={isPovCardVisible}
             matchType={matchType}
             openUgcSheet={openUgcSheet}
             openVerifiedSheet={openVerifiedSheet}
             profileNudgePrompted={profileNudgePrompted}
             schmoozeMatch={() => schmoozeMatch(false)}
             scrollPercent={scrollPercent}
+            setPovCardDimensions={setPovCardDimensions}
             snoozeMatch={() => snoozeMatch(false)}
             superVibeMatch={() => superVibeMatch(false)}
             variant={variant}

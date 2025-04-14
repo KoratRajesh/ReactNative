@@ -259,6 +259,7 @@ const PovCardsPreview = ({
             ref={ref}
             pagingEnabled
             data={listToRender}
+            defaultIndex={currentIndex}
             loop={false}
             renderItem={renderItem}
             style={styles.insideWrapper}

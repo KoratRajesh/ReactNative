@@ -49,6 +49,8 @@ const CardContent = ({
   variant,
   profileNudgePrompted = false,
   onPressMatchRec,
+  setPovCardDimensions,
+  isPovCardVisible,
 }: Props) => {
   const {
     matchDetails,
@@ -154,19 +156,22 @@ const CardContent = ({
           </ProfilePicTile>
         </PaddedWrapper>
         <Show when={matchCompatibility.showCard}>
-          <HumorMatchCard
-            humorScore={matchDetails.humorMatchPercentage.toString()}
-            matchID={otherUserProfile.userId}
-            matchName={otherUserProfile.firstName}
-            matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
-            matchType={matchType}
-            openUgcSheet={openUgcSheet}
-            povDetails={matchCompatibility.pov}
-            screen={variant == 'blue' ? 'MatchRec' : 'SchmoozedYou'}
-            variant={variant}
-            version={matchCompatibility.version}
-            onSnapToItem={(i) => setIndexToCompliment(i - 1)}
-          />
+          <View onLayout={(e) => setPovCardDimensions(e.nativeEvent.layout)}>
+            <HumorMatchCard
+              humorScore={matchDetails.humorMatchPercentage.toString()}
+              isPovCardVisible={isPovCardVisible}
+              matchID={otherUserProfile.userId}
+              matchName={otherUserProfile.firstName}
+              matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
+              matchType={matchType}
+              openUgcSheet={openUgcSheet}
+              povDetails={matchCompatibility.pov}
+              screen={variant == 'blue' ? 'MatchRec' : 'SchmoozedYou'}
+              variant={variant}
+              version={matchCompatibility.version}
+              onSnapToItem={(i) => setIndexToCompliment(i - 1)}
+            />
+          </View>
         </Show>
 
         <Show
