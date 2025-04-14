@@ -1,4 +1,10 @@
-import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
+import {
+  borderRadii,
+  borderWidths,
+  colors,
+  dimensions,
+  gridSystem,
+} from '@foundation';
 import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   avatar: {
@@ -7,6 +13,24 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.full,
     borderWidth: 2,
     width: 32,
+  },
+  bBadgeIcon: {
+    aspectRatio: 0.85,
+    height: dimensions[8],
+  },
+  bTestingInfoText: {
+    color: colors.typography.onyx,
+    flex: 1,
+  },
+  bTestingInfoView: {
+    backgroundColor: colors.greenShades.gShadesGreen_8,
+    borderColor: colors.divider.dividerBlueDiv,
+    borderRadius: borderRadii.sm,
+    borderWidth: borderWidths.normal,
+    flexDirection: 'row',
+    gap: dimensions[2],
+    paddingHorizontal: dimensions[3],
+    paddingVertical: dimensions[2],
   },
   bottomSheet: {
     backgroundColor: colors.common.white,
