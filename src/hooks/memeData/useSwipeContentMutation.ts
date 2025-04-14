@@ -94,6 +94,7 @@ const useSwipeContentMutation = ({ onError, onMutate }: Args = {}) => {
           return {
             insights: data.insights,
             remainingSwipeCount: data.remainingSwipeCount - 1,
+            firstInsightGenerated: data.firstInsightGenerated,
           };
         }
       );
