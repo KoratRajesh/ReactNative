@@ -111,7 +111,7 @@ const StackCardsSliderView = ({
   }, [listToRender, setCurrentInsight]);
 
   const startCycle = useCallback(() => {
-    if (cycleRef.current || !isPovCardVisible) return;
+    if (cycleRef.current || !isPovCardVisible || cards.length <= 1) return;
     cycleRef.current = setInterval(() => {
       bgColorRef.current = cardColors[cardColors.length - 1];
       setStartTyping(false);
@@ -128,7 +128,7 @@ const StackCardsSliderView = ({
         animation.value = 0;
       }, RESET_DURATION);
     }, CARD_CHANGE_TIME);
-  }, [animation, moveCardToBack, progressAnim, isPovCardVisible]);
+  }, [isPovCardVisible, cards.length, progressAnim, animation, moveCardToBack]);
 
   useEffect(() => {
     if (!stopAnimation && cards.length > 1) {
