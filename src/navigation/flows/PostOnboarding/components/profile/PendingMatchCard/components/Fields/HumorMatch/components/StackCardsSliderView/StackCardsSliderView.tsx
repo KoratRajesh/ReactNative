@@ -16,8 +16,8 @@ import { Pressable } from 'react-native';
 const SPACING = 8;
 const SCALE_DIFF = 0.05;
 const MAX_CARDS = 3;
-const CARD_CHANGE_TIME = 5000;
-const PROGRESS_DURATION = 3500;
+const CARD_CHANGE_TIME = 4200;
+const PROGRESS_DURATION = 3200;
 const RESET_DURATION = 500;
 
 const cardColors = ['#10262F', '#1D4852', '#22515C'];
@@ -34,6 +34,7 @@ const StackCardsSliderView = ({
   const cycleRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const progressRef = useRef<AnimatedLottieView>(null);
   const currentIndexRef = useRef(0);
+  const bgColorRef = useRef<string | null>(null);
 
   const listToRender = useMemo(() => {
     const modifiedList = [...povDetails];
@@ -60,7 +61,7 @@ const StackCardsSliderView = ({
     return {
       transform: [
         { translateY: animation.value * ((MAX_CARDS - 1) * SPACING) },
-        { scale: 1 - animation.value * ((MAX_CARDS - 1) * SCALE_DIFF) },
+        { scale: 1 },
       ],
       zIndex: MAX_CARDS,
     };
@@ -98,6 +99,7 @@ const StackCardsSliderView = ({
       const first = updated.shift();
       if (first) updated.push(first);
       if (updated.length > 0) setTopCardId(updated[0]);
+      bgColorRef.current = null;
       currentIndexRef.current =
         (currentIndexRef.current + 1) % listToRender.length;
       setCurrentInsight(currentIndexRef.current);
@@ -111,6 +113,7 @@ const StackCardsSliderView = ({
   const startCycle = useCallback(() => {
     if (cycleRef.current || !isPovCardVisible) return;
     cycleRef.current = setInterval(() => {
+      bgColorRef.current = cardColors[cardColors.length - 1];
       setStartTyping(false);
       progressAnim.setValue(100);
       RN.Animated.timing(progressAnim, {
@@ -177,60 +180,73 @@ const StackCardsSliderView = ({
 
   return (
     <View style={styles.container}>
-      {cardIndices.map((index) => (
-        <Animated.View
-          key={`${cards[index]}-${index}`}
-          style={[animatedStyles[index], styles.cardsWrap]}
-        >
-          <Pressable
-            style={[styles.card, { backgroundColor: cardColors[index] }]}
-            onLongPress={onHoldCard}
-            onPress={() => onPress(index)}
-            onPressIn={onHoldCard}
-            onPressOut={onReleaseCard}
+      {cardIndices.map((index) => {
+        const backgroundColor = bgColorRef.current || cardColors[index];
+        return (
+          <Animated.View
+            key={`${cards[index]}-${index}`}
+            style={[animatedStyles[index], styles.cardsWrap]}
           >
-            <View style={styles.progressContainer}>
+            <Pressable
+              style={[
+                styles.card,
+                {
+                  backgroundColor:
+                    index === 1 && bgColorRef.current
+                      ? cardColors[0]
+                      : backgroundColor,
+                },
+              ]}
+              onLongPress={onHoldCard}
+              onPress={() => onPress(index)}
+              onPressIn={onHoldCard}
+              onPressOut={onReleaseCard}
+            >
+              <View style={styles.progressContainer}>
+                <Show
+                  when={
+                    cards.length > 1 &&
+                    topCardId === cards[index] &&
+                    startTyping
+                  }
+                >
+                  <AnimatedLottieView
+                    ref={progressRef}
+                    autoPlay
+                    loop={false}
+                    source={require('@lottie/common/progress.json')}
+                    style={styles.progressBar}
+                  />
+                </Show>
+              </View>
               <Show
-                when={
-                  cards.length > 1 && topCardId === cards[index] && startTyping
+                when={topCardId === cards[index] && startTyping}
+                fallback={
+                  <AnimatedLottieView
+                    autoPlay
+                    loop
+                    cacheComposition={false}
+                    source={require('@lottie/match-recommendation/pov-green-shimmer.json')}
+                    style={styles.shimmerLottie}
+                  />
                 }
               >
-                <AnimatedLottieView
-                  ref={progressRef}
-                  autoPlay
-                  loop={false}
-                  source={require('@lottie/common/progress.json')}
-                  style={styles.progressBar}
-                />
+                <View style={styles.animatedTextWrap}>
+                  <AnimatedText
+                    forPovCard
+                    containerStyle={styles.animatedContainerStyle}
+                    content={cards[index]}
+                    duration={500}
+                    style={styles.text}
+                    variant="h3-i"
+                    onFinish={onTypingDone}
+                  />
+                </View>
               </Show>
-            </View>
-            <Show
-              when={topCardId === cards[index] && startTyping}
-              fallback={
-                <AnimatedLottieView
-                  autoPlay
-                  loop
-                  cacheComposition={false}
-                  source={require('@lottie/match-recommendation/pov-green-shimmer.json')}
-                  style={styles.shimmerLottie}
-                />
-              }
-            >
-              <View style={styles.animatedTextWrap}>
-                <AnimatedText
-                  forPovCard
-                  containerStyle={styles.animatedContainerStyle}
-                  content={cards[index]}
-                  duration={500}
-                  style={styles.text}
-                  variant="h3-i"
-                  onFinish={onTypingDone}
-                />
-              </View>
-            </Show>
-          </Pressable>
-        </Animated.View>
-      ))}
+            </Pressable>
+          </Animated.View>
+        );
+      })}
     </View>
   );
 };

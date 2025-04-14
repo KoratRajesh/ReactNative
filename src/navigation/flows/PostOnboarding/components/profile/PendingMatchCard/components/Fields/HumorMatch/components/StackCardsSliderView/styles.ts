@@ -24,6 +24,7 @@ const styles = StyleSheet.create({
   cardsWrap: {
     alignItems: 'center',
     height: dimensions[25],
+    overflow: 'hidden',
     position: 'absolute',
     width: width,
   },
@@ -34,6 +35,7 @@ const styles = StyleSheet.create({
   },
   progressBar: {
     height: '100%',
+    top: -1,
     width: '100%',
   },
   progressContainer: {
