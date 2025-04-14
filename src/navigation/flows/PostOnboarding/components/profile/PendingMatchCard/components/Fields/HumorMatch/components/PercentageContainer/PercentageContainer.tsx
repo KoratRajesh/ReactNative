@@ -5,6 +5,12 @@ import { OutlinedText, StyledText } from '@components';
 import { colors } from '@foundation';
 import { Props } from './types';
 import { useUserDetailsQuery } from '@hooks';
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withTiming,
+} from 'react-native-reanimated';
+import { useEffect } from 'react';
 const assetMap = {
   blue: {
     compatibilityImage: require('@images/match-recommendation-screen/humor-comp-blue.webp'),
@@ -23,12 +29,30 @@ const PercentageContainer = ({
   variant,
   matchProfilePhoto,
   humorScore,
+  isPovCardVisible,
 }: Props) => {
   const formatted = parseFloat(humorScore).toFixed(1);
   const { data: selfPhoto } = useUserDetailsQuery({
     select: (data) => data.userMedia,
     notifyOnChangeProps: ['data'],
   });
+
+  // Slide-up shared values
+  const selfPhotoY = useSharedValue(28);
+  const matchPhotoY = useSharedValue(28);
+  // Trigger slide-up when card becomes visible
+  useEffect(() => {
+    if (isPovCardVisible) {
+      selfPhotoY.value = withTiming(0, { duration: 600 });
+      matchPhotoY.value = withTiming(0, { duration: 600 });
+    }
+  }, [isPovCardVisible, matchPhotoY, selfPhotoY]);
+  const selfPhotoStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: selfPhotoY.value }],
+  }));
+  const matchPhotoStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: matchPhotoY.value }],
+  }));
 
   return (
     <View
@@ -37,7 +61,9 @@ const PercentageContainer = ({
         { borderColor: assetMap[variant].borderColor },
         {
           backgroundColor:
-            variant == 'blue' ? colors.common.white : colors.common.transparent,
+            variant === 'blue'
+              ? colors.common.white
+              : colors.common.transparent,
         },
       ]}
     >
@@ -62,34 +88,38 @@ const PercentageContainer = ({
         </StyledText>
         <View style={{ alignItems: 'center' }}>
           <View style={styles.avatarWrapper}>
-            <FastImage
-              source={{ uri: selfPhoto?.[0]?.photoUrl ?? '' }}
-              style={[
-                styles.avatar,
-                {
-                  position: 'relative',
-                  transform: [{ rotate: '-10deg' }],
-                  borderColor: assetMap[variant].backgroundColor,
-                },
-              ]}
-            />
-            <FastImage
-              source={{ uri: matchProfilePhoto }}
-              style={[
-                styles.avatar,
-                {
-                  transform: [{ rotate: '10deg' }],
-                  borderColor: assetMap[variant].backgroundColor,
-                },
-              ]}
-            />
+            <Animated.View style={selfPhotoStyle}>
+              <FastImage
+                source={{ uri: selfPhoto?.[0]?.photoUrl ?? '' }}
+                style={[
+                  styles.avatar,
+                  {
+                    position: 'relative',
+                    transform: [{ rotate: '-10deg' }],
+                    borderColor: assetMap[variant].backgroundColor,
+                  },
+                ]}
+              />
+            </Animated.View>
+            <Animated.View style={matchPhotoStyle}>
+              <FastImage
+                source={{ uri: matchProfilePhoto }}
+                style={[
+                  styles.avatar,
+                  {
+                    transform: [{ rotate: '10deg' }],
+                    borderColor: assetMap[variant].backgroundColor,
+                  },
+                ]}
+              />
+            </Animated.View>
           </View>
           <View
             style={[
               styles.scoreWrap,
               {
                 borderColor:
-                  variant == 'blue'
+                  variant === 'blue'
                     ? colors.divider.dividerBlueDiv
                     : colors.greenShades.greenDull2,
               },

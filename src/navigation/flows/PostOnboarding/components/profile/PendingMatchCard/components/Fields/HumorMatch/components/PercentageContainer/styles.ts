@@ -35,7 +35,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.full,
     borderWidth: borderWidths.normal,
     paddingHorizontal: dimensions[2.5],
-    paddingVertical: dimensions[1],
+    paddingVertical: 5,
   },
   vibeMatchText: {
     bottom: 8,

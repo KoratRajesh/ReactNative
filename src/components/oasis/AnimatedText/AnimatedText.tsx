@@ -20,6 +20,7 @@ const AnimatedText = ({
 
   const animatedValues = useRef(wordsArr.map(() => new Animated.Value(0)));
   const [didAnimationFinish, setDidAnimationFinish] = useState(false);
+  const hasAnimatedOnce = useRef(false);
 
   useEffect(() => {
     if (animatedValues.current.length !== wordsArr.length) {
@@ -86,13 +87,14 @@ const AnimatedText = ({
   }, [duration, wordsArr, onFinish]);
 
   useEffect(() => {
+    if (hasAnimatedOnce.current) return;
+    hasAnimatedOnce.current = true;
     if (forPovCard) {
       povAnimated();
     } else {
       animated();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [forPovCard, animated]);
+  }, [forPovCard, animated, povAnimated]);
 
   useEffect(() => {
     if (forPovCard) return;

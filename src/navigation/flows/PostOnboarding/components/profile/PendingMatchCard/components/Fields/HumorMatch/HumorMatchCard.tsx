@@ -99,6 +99,7 @@ const HumorMatchCard = ({
         <Show when={version == 2 && screen !== 'chat'}>
           <PercentageContainer
             humorScore={humorScore}
+            isPovCardVisible={isPovCardVisible}
             matchProfilePhoto={matchProfilePhoto}
             variant={variant}
           />
