@@ -12,7 +12,7 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     borderColor: BORDER_COLOR,
     borderRadius: borderRadii['2xs'],
-    borderWidth: borderWidths.normal,
+    borderWidth: borderWidths.thick,
     width: dimensions[6],
   },
   insideWrapper: {

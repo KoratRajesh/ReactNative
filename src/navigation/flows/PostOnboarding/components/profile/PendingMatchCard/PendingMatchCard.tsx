@@ -490,6 +490,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         </Show>
         <Fab
           floatingButtonOpacity={floatingButtonOpacity}
+          variant={variant}
           onModalPress={onPressFab}
         />
         <Reanimated.View style={actionModalStyle}>

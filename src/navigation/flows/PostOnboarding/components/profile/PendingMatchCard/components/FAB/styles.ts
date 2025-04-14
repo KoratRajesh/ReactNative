@@ -1,9 +1,8 @@
-import { colors, dimensions } from '@foundation';
+import { dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   floatingButton: {
-    backgroundColor: colors.background.tidalGreen,
     borderBottomLeftRadius: dimensions[4],
     borderTopStartRadius: dimensions[4],
     bottom: dimensions[7],
