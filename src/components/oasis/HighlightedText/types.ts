@@ -10,4 +10,5 @@ export type Props = {
   variant?: keyof typeof textVariants;
   colorVariant?: keyof typeof textVariants;
   backgroundColor?: ColorValue;
+  exactMatch?: boolean;
 };
