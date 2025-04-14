@@ -24,6 +24,7 @@ const getAllInsights = async () => {
   return {
     insights: parsedResult,
     remainingSwipeCount: result.data.remaining_swipe_count,
+    firstInsightGenerated: result.data.first_insight_generated,
   };
 };
 

@@ -1,30 +1,24 @@
-import { useEffect, useState } from 'react';
-import { Keyboard, View } from 'react-native';
-import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
-import SelectablePersonTile from '../SelectablePersonTile';
 import { BaseButton, SearchBar, Show, StyledText } from '@components';
-
 import {
   ContactListQueryPageItem,
   sortChatRoomList,
   useShareMemeMutation,
   useUserDetailsQuery,
 } from '@hooks';
-
-import { debounce } from '@utils';
-
-import styles from './styles';
-import { dimensions } from '@foundation';
-
-import type { Props } from './types';
-import { FlatList } from 'react-native-gesture-handler';
+import { Keyboard, View } from 'react-native';
+import { useEffect, useState } from 'react';
 
 import { ChatRoom } from '@types';
-
+import { FlatList } from 'react-native-gesture-handler';
+import type { Props } from './types';
+import SelectablePersonTile from '../SelectablePersonTile';
 import Toast from 'react-native-toast-message';
+import { debounce } from '@utils';
+import { dimensions } from '@foundation';
+import styles from './styles';
+import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import { useRealm } from '@realm/react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const SearchMatchesBottomSheet = ({ data, onSubmit }: Props) => {
   const { bottom } = useSafeAreaInsets();
@@ -164,7 +158,7 @@ const SearchMatchesBottomSheet = ({ data, onSubmit }: Props) => {
           when={(searchList?.length ?? 0) > 0}
           fallback={
             <StyledText style={{ textAlign: 'center' }}>
-              No Contacts found with that name😔
+              No matches found with that name😔
             </StyledText>
           }
         >
@@ -177,7 +171,7 @@ const SearchMatchesBottomSheet = ({ data, onSubmit }: Props) => {
             showsVerticalScrollIndicator={false}
             ListEmptyComponent={
               <StyledText style={{ textAlign: 'center' }}>
-                No Contacts found with that name😔
+                No matches found with that name😔
               </StyledText>
             }
             renderItem={({ item }) => {

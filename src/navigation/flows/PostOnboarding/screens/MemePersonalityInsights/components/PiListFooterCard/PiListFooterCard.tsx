@@ -1,20 +1,19 @@
 import AnimatedLottieView from 'lottie-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Props } from './types';
+// import { colors } from '@foundation';
 import { StyledText } from '@components';
 import { View } from 'react-native';
-// import { colors } from '@foundation';
 import styles from './styles';
 import { useRef } from 'react';
 
 const gradientInside = ['#051214', '#051317', '#050505'];
 const gradientBorder = ['#0A5458', '#042931'];
 
-const PiListFooterCard = ({ isActive }: Props) => {
+const PiListFooterCard = () => {
   const lottieRef = useRef<AnimatedLottieView>(null);
 
   return (
-    <View style={[styles.wrapper, { marginBottom: isActive ? 70 : 0 }]}>
+    <View style={[styles.wrapper, { marginBottom: 200, marginTop: 40 }]}>
       <View style={styles.emptyDataWrapper}>
         <LinearGradient
           colors={gradientBorder}
@@ -28,8 +27,8 @@ const PiListFooterCard = ({ isActive }: Props) => {
                 autoPlay
                 loop
                 cacheComposition={false}
-                source={require('@assets/lottie/personality-insights/pi_with_bg.json')}
-                speed={1.5}
+                source={require('@assets/lottie/personality-insights/pi_with_bg_dark.json')}
+                speed={1}
                 style={styles.piLottie}
               />
             </View>

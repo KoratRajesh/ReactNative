@@ -6,4 +6,5 @@ export interface Props {
   showEmptyView?: boolean;
   tabTitle: 'All' | 'Not reviewed' | `That's me` | 'Added to profile';
   onTapAddPi: () => void;
+  onPressInfo: () => void;
 }

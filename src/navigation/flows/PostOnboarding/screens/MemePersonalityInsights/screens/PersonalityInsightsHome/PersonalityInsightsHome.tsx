@@ -26,17 +26,21 @@ import {
   PiFiltersList,
   WhatIsItBottomSheet,
 } from '../../components';
-import { MemeInsightData, useInsightShareUrlMutation } from '@hooks';
+import {
+  MemeInsightData,
+  useFetchMemeInsightsQuery,
+  useInsightShareUrlMutation,
+} from '@hooks';
 import ViewShot, { captureRef } from 'react-native-view-shot';
 import { colors, dimensions } from '@foundation';
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 
 import FastImage from 'react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { LoaderModal } from '../../../Home/components';
 import LottieView from 'lottie-react-native';
+import PersonalityInsightsShareSheet from '../../components/PersonalityInsightsShareSheet';
 import { Props } from './types';
-import { ShareImageSheetContent } from '../../components/PersonalityInsightsShareSheet/components';
 import { TabView } from 'react-native-tab-view';
 import Toast from 'react-native-toast-message';
 import styles from './styles';
@@ -48,8 +52,23 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle: ViewStyle = { paddingTop: Math.max(top, dimensions[12]) };
 
-  const filterList = ['All', 'Not reviewed', `That's me`];
+  const { data } = useFetchMemeInsightsQuery();
+  const filterList = useMemo(() => {
+    const list = ['All'];
+    if (!data) return list;
+    const notReviewed = data.insights.filter((a) => !a.status).length > 0;
 
+    const relatable =
+      data.insights.filter((a) => a.status === 'RELATABLE').length > 0;
+
+    if (notReviewed) {
+      list.push('Not reviewed');
+    }
+    if (relatable) {
+      list.push(`That's me`);
+    }
+    return list;
+  }, [data]);
   const [tabIndex, setTabIndex] = useState(0);
   const tabListRef = useRef<FlatList>(null);
 
@@ -129,7 +148,6 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
   };
 
   const quesionButtonHandler = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     whatIsItSheetRef.current?.present();
   };
 
@@ -238,6 +256,7 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
       <PiFiltersList
         // showEmptyView
         tabTitle={route}
+        onPressInfo={quesionButtonHandler}
         onTapAddPi={onTapAddPi}
         onTapShareFeedback={onTapShareFeedback}
         onTapShareWithFriends={onTapShareWithFriends}
@@ -330,7 +349,7 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
           />
         ) : null}
       </ViewShot>
-      <BottomSheet ref={shareBottomSheetRef}>
+      {/* <BottomSheet ref={shareBottomSheetRef}>
         <ShareImageSheetContent
           data={{
             insightId: insightDataRef.current?.id ?? -1,
@@ -340,7 +359,19 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
           onSearchOpen={() => {}}
           onSubmit={() => {}}
         />
-      </BottomSheet>
+      </BottomSheet> */}
+      {/* <BottomSheet ref={searchMatchesBottomSheetRef}>
+        <SearchMatchesBottomSheet data={{insightId:selectedInsight?.id,shareUrl:selectedInsight?.shareUrl}} />
+      </BottomSheet> */}
+      <PersonalityInsightsShareSheet
+        ref={shareBottomSheetRef}
+        data={{
+          insightId: insightDataRef.current?.id ?? -1,
+          shareUrl: shareImageUrl,
+        }}
+        onDismiss={() => {}}
+        onSubmit={() => {}}
+      />
       <Modal transparent visible={loading}>
         <LoaderModal ref={loaderRef} />
       </Modal>

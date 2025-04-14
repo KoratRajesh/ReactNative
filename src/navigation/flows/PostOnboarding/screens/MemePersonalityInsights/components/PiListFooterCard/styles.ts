@@ -8,7 +8,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flex: 1,
     justifyContent: 'center',
-    margin: dimensions[5],
+    // margin: dimensions[5],
   },
   emptyHeaderButtons: {
     justifyContent: 'space-between',
@@ -40,7 +40,6 @@ const styles = StyleSheet.create({
     width: 160,
   },
   piLottieWrap: {
-    backgroundColor: colors.red,
     borderRadius: borderRadii.lg,
     overflow: 'hidden',
   },
@@ -63,7 +62,7 @@ const styles = StyleSheet.create({
     height: 40,
     marginBottom: dimensions[3],
   },
-  wrapper: { flex: 1 },
+  wrapper: { width: '100%' },
   yourThoughtSubtitleText: {
     color: colors.typography.tDisabled,
   },

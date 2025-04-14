@@ -2,7 +2,11 @@ import { CamelCasedPropertiesDeep } from 'type-fest';
 
 export type MemeInsightResponseRaw = {
   success: boolean;
-  data: { remaining_swipe_count?: number; insights: MemeInsightRaw[] };
+  data: {
+    remaining_swipe_count?: number;
+    insights: MemeInsightRaw[];
+    first_insight_generated: boolean;
+  };
 };
 
 export type MemeInsightRaw = {

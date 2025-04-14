@@ -1,9 +1,10 @@
-import { Pressable, View } from 'react-native';
-import styles from './styles';
-import { Props } from './types';
 import { GradientBorderView, StyledText } from '@components';
-import FastImage from 'react-native-fast-image';
+import { Pressable, View } from 'react-native';
+
 import AnimatedLottieView from 'lottie-react-native';
+import FastImage from 'react-native-fast-image';
+import { Props } from './types';
+import styles from './styles';
 import { useRef } from 'react';
 
 const YourThoughtsMatterView = ({ onTapShareFeedback }: Props) => {
@@ -28,7 +29,7 @@ const YourThoughtsMatterView = ({ onTapShareFeedback }: Props) => {
             loop
             cacheComposition={false}
             source={require('@assets/lottie/personality-insights/pi_with_bg.json')}
-            speed={1.5}
+            speed={1}
             style={styles.piLottie}
           />
         </View>

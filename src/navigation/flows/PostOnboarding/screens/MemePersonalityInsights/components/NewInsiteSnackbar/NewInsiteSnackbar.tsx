@@ -1,12 +1,12 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Animated, PanResponder, Pressable, View } from 'react-native';
+import { QueryKeyGenerator, convertBase100ToHex } from '@utils';
 import { useEffect, useRef, useState } from 'react';
 import { useFetchMemeInsightsQuery, useInsightSnackbarQuery } from '@hooks';
 
 import FastImage from 'react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Props } from './types';
-import { QueryKeyGenerator } from '@utils';
 import { StyledText } from '@components';
 import { colors } from '@foundation';
 import styles from './styles';
@@ -46,35 +46,43 @@ const NewInsightSnackbar = ({ openFullScreen }: Props) => {
     PanResponder.create({
       onStartShouldSetPanResponder: () => true,
       onPanResponderMove: (_, gestureState) => {
-        if (gestureState.dy > 0) {
-          animatedValue.setValue(gestureState.dy);
-        }
-      },
-      onPanResponderRelease: (_, gestureState) => {
-        if (gestureState.dy > 150) {
-          AnalyticsManager.logEvent({
-            eventType: EventEnum.MemeInsightSnackbar,
-            eventName: 'Pulled',
-          });
-          setIsInsightSnackbarVisible(false);
+        // if (gestureState.dy > 0) {
+        // animatedValue.setValue(gestureState.dy);
+        // }
+        if (gestureState.dy < 0) {
           queryClient.setQueryData(QueryKeyGenerator.InsightSnackbar(), () => {
             return {
               showSnackbar: false,
             };
           });
-          openFullScreen();
-          Animated.timing(animatedValue, {
-            toValue: 0,
-            duration: 300,
-            useNativeDriver: false,
-          }).start();
-        } else {
-          Animated.timing(animatedValue, {
-            toValue: 0,
-            duration: 300,
-            useNativeDriver: false,
-          }).start();
         }
+      },
+      onPanResponderRelease: () => {
+        // console.log(gestureState.dy);
+        // if (gestureState.dy > 150) {
+        //   AnalyticsManager.logEvent({
+        //     eventType: EventEnum.MemeInsightSnackbar,
+        //     eventName: 'Pulled',
+        //   });
+        //   setIsInsightSnackbarVisible(false);
+        //   queryClient.setQueryData(QueryKeyGenerator.InsightSnackbar(), () => {
+        //     return {
+        //       showSnackbar: false,
+        //     };
+        //   });
+        //   openFullScreen();
+        //   Animated.timing(animatedValue, {
+        //     toValue: 0,
+        //     duration: 300,
+        //     useNativeDriver: false,
+        //   }).start();
+        // } else {
+        //   Animated.timing(animatedValue, {
+        //     toValue: 0,
+        //     duration: 300,
+        //     useNativeDriver: false,
+        //   }).start();
+        // }
       },
     })
   ).current;
@@ -97,7 +105,7 @@ const NewInsightSnackbar = ({ openFullScreen }: Props) => {
     return null;
 
   return (
-    <Pressable style={styles.container}>
+    <Pressable style={[styles.container, { top: 0 }]}>
       {/* Background Overlay for Top Portion */}
       <Animated.View
         style={[styles.background, { opacity: backgroundOpacity }]}
@@ -116,6 +124,7 @@ const NewInsightSnackbar = ({ openFullScreen }: Props) => {
           >
             <Pressable onPress={routeAndHideSnackbar}>
               <FastImage
+                resizeMode="contain"
                 source={{ uri: insightsCard[0].graphic }}
                 style={styles.snacbarImage}
               />
@@ -135,6 +144,14 @@ const NewInsightSnackbar = ({ openFullScreen }: Props) => {
               </StyledText>
             </Pressable>
           </LinearGradient>
+          <View
+            style={{
+              height: 6,
+              width: 44,
+              backgroundColor: colors.common.white + convertBase100ToHex(16),
+              borderRadius: 20,
+            }}
+          />
         </Animated.View>
       </Pressable>
     </Pressable>

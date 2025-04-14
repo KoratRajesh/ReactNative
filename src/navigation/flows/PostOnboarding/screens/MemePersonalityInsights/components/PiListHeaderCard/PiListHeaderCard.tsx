@@ -1,11 +1,12 @@
-import { View } from 'react-native';
-import styles from './styles';
+import { Pressable, View } from 'react-native';
 import { QuestionIcon, StyledText } from '@components';
-import { dimensions } from '@foundation';
+
 import FastImage from 'react-native-fast-image';
 import UserPhotoNAppLogoRow from '../UserPhotoNAppLogoRow';
+import { dimensions } from '@foundation';
+import styles from './styles';
 
-const PiListHeaderCard = () => {
+const PiListHeaderCard = ({ onPressInfo }) => {
   return (
     <View>
       <View style={styles.wrapper}>
@@ -21,7 +22,9 @@ const PiListHeaderCard = () => {
           <StyledText style={styles.headerTitleText} variant="h4">
             All insights
           </StyledText>
-          <QuestionIcon size={dimensions[4]} />
+          <Pressable onPress={onPressInfo}>
+            <QuestionIcon size={dimensions[4]} />
+          </Pressable>
         </View>
         <StyledText style={styles.headerInfoText} variant="b2">
           Here’s what Schmooze learned about you from your meme swipes ✨

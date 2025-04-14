@@ -31,11 +31,11 @@ const styles = StyleSheet.create({
   },
   continWrapper: {
     borderRadius: borderRadii.md,
-    bottom: dimensions[5.5],
+    bottom: dimensions[2],
     flexDirection: 'row',
     gap: 8,
     padding: dimensions[2],
-    position: 'absolute',
+    // position: 'absolute',
     width: '100%',
   },
   sheet: {
@@ -43,17 +43,17 @@ const styles = StyleSheet.create({
     backgroundColor: colors.typography.vampireBlack,
     borderBottomLeftRadius: borderRadii.lg,
     borderBottomRightRadius: borderRadii.lg,
-    height: 120,
+    height: 132,
     justifyContent: 'center',
-    padding: dimensions[5],
-    // position: 'absolute',
-    // top: 0,
+    paddingBottom: dimensions[2],
+    paddingHorizontal: dimensions[5],
+    paddingTop: dimensions[16],
     width: '100%',
   },
   sheetText: {
     color: colors.red,
   },
-  snacbarImage: { height: 30, width: 46 },
+  snacbarImage: { height: 40, width: 46 },
 });
 
 export default styles;
