@@ -16,7 +16,7 @@ import { Pressable } from 'react-native';
 const SPACING = 8;
 const SCALE_DIFF = 0.05;
 const MAX_CARDS = 3;
-const CARD_CHANGE_TIME = 4200;
+const CARD_CHANGE_TIME = 4400;
 const PROGRESS_DURATION = 3200;
 const RESET_DURATION = 500;
 
@@ -67,6 +67,11 @@ const StackCardsSliderView = ({
     };
   });
 
+  const cardsLengthRef = useRef(cards.length);
+  cardsLengthRef.current = cards.length;
+  const isVisibleRef = useRef(isPovCardVisible);
+  isVisibleRef.current = isPovCardVisible;
+
   const style1 = useAnimatedStyle(() => {
     const offsetY = -SPACING;
     const scale = 1 - SCALE_DIFF;
@@ -111,7 +116,12 @@ const StackCardsSliderView = ({
   }, [listToRender, setCurrentInsight]);
 
   const startCycle = useCallback(() => {
-    if (cycleRef.current || !isPovCardVisible || cards.length <= 1) return;
+    if (
+      cycleRef.current ||
+      !isVisibleRef.current ||
+      cardsLengthRef.current <= 1
+    )
+      return;
     cycleRef.current = setInterval(() => {
       bgColorRef.current = cardColors[cardColors.length - 1];
       setStartTyping(false);
@@ -128,7 +138,7 @@ const StackCardsSliderView = ({
         animation.value = 0;
       }, RESET_DURATION);
     }, CARD_CHANGE_TIME);
-  }, [isPovCardVisible, cards.length, progressAnim, animation, moveCardToBack]);
+  }, [progressAnim, animation, moveCardToBack]);
 
   useEffect(() => {
     if (!stopAnimation && cards.length > 1) {
@@ -184,7 +194,7 @@ const StackCardsSliderView = ({
         const backgroundColor = bgColorRef.current || cardColors[index];
         return (
           <Animated.View
-            key={`${cards[index]}-${index}`}
+            key={`card-${index}-${cards[index]?.substring(0, 3)}`}
             style={[animatedStyles[index], styles.cardsWrap]}
           >
             <Pressable

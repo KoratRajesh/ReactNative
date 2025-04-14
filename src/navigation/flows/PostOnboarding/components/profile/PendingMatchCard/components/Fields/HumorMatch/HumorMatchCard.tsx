@@ -55,17 +55,23 @@ const HumorMatchCard = ({
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
   const closePreview = () => {
-    setIsPreviewOpen(false);
     bottomSheetRef.current?.dismiss();
+    setTimeout(() => {
+      setIsPreviewOpen(false);
+    }, 100);
   };
 
   const onTapStackCard = () => {
-    setIsPreviewOpen(true);
+    setTimeout(() => {
+      setIsPreviewOpen(true);
+    }, 350);
     bottomSheetRef.current?.present();
   };
 
   const onTapCommonMeme = () => {
-    setIsPreviewOpen(true);
+    setTimeout(() => {
+      setIsPreviewOpen(true);
+    }, 350);
     bottomSheetRef.current?.present();
   };
 
