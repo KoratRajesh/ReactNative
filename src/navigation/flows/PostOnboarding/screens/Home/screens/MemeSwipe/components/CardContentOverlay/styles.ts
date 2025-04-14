@@ -4,8 +4,8 @@ import { convertBase100ToHex } from '@utils';
 
 const styles = StyleSheet.create({
   lottie: {
-    height: dimensions[7],
-    width: dimensions[7],
+    height: dimensions[8],
+    width: dimensions[8],
   },
   overlay: StyleSheet.absoluteFillObject,
   reactionText: {
@@ -21,7 +21,7 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     gap: dimensions[3],
     justifyContent: 'center',
-    paddingHorizontal: dimensions[5],
+    paddingHorizontal: dimensions[8],
     paddingVertical: dimensions[3],
   },
   schmoozeInsideWrape: {

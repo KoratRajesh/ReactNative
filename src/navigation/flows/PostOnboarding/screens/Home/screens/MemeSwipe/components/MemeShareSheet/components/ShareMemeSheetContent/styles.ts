@@ -7,7 +7,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[4],
   },
   header: {
-    backgroundColor: colors.monoVariants.chillGrey_1,
     gap: dimensions[5],
     paddingVertical: dimensions[4],
   },

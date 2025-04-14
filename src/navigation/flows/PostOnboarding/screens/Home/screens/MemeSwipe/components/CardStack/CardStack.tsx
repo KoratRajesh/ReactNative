@@ -199,8 +199,8 @@ const CardStack = ({
     const renderedCardLayer = (
       <View
         style={{
-          paddingHorizontal: isFirstCard ? 0 : 20,
-          paddingVertical: isFirstCard ? 0 : 34,
+          paddingHorizontal: isFirstCard ? 0 : 10,
+          paddingVertical: isFirstCard ? 0 : 24,
         }}
       >
         {itemData.isPromo ? (

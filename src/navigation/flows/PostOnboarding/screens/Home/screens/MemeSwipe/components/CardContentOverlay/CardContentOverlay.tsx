@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import Animated, {
   interpolate,
   useAnimatedStyle,
@@ -63,32 +63,54 @@ const CardContentOverlay = ({
   });
 
   const leftbuttonSlideStyle = useAnimatedStyle(() => {
+    const progress = Math.min(Math.max(-offsetX.value / swipeCutoffX, 0), 1);
     return {
       transform: [
         {
-          translateX: interpolate(
-            -(offsetX.value * 1.26),
-            [-swipeCutoffX, 0],
-            [0, BUTTON_VIEW_WIDTH]
-          ),
+          translateX: progress * BUTTON_VIEW_WIDTH * 2.66,
         },
       ],
     };
   });
 
+  // const leftbuttonSlideStyl1 = useAnimatedStyle(() => {
+  //   return {
+  //     transform: [
+  //       {
+  //         translateX: interpolate(
+  //           -(offsetX.value * 1.26),
+  //           [-swipeCutoffX, 0],
+  //           [0, BUTTON_VIEW_WIDTH]
+  //         ),
+  //       },
+  //     ],
+  //   };
+  // });
+
   const rightbuttonSlideStyle = useAnimatedStyle(() => {
+    const progress = Math.min(Math.max(offsetX.value / swipeCutoffX, 0), 1);
     return {
       transform: [
         {
-          translateX: interpolate(
-            offsetX.value * 1.26,
-            [0, swipeCutoffX],
-            [0, -BUTTON_VIEW_WIDTH]
-          ),
+          translateX: -progress * BUTTON_VIEW_WIDTH * 1.66,
         },
       ],
     };
   });
+
+  // const rightbuttonSlideStyle1 = useAnimatedStyle(() => {
+  //   return {
+  //     transform: [
+  //       {
+  //         translateX: interpolate(
+  //           offsetX.value * 1.26,
+  //           [0, swipeCutoffX],
+  //           [0, -BUTTON_VIEW_WIDTH]
+  //         ),
+  //       },
+  //     ],
+  //   };
+  // });
 
   const contentOpacityStyle = useAnimatedStyle(() => {
     const horizontalOpacity = interpolate(
@@ -99,7 +121,7 @@ const CardContentOverlay = ({
     const verticalOpacity = interpolate(
       Math.abs(offsetY.value),
       [swipeCutoffY, 0],
-      [isVideo ? 1 : 0.35, 1]
+      [isVideo ? 1 : Platform.OS === 'ios' ? 0.57 : 0.53, 1]
     );
     return {
       opacity: Math.min(horizontalOpacity, verticalOpacity),

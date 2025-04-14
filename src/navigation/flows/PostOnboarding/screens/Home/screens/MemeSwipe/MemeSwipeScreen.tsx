@@ -25,7 +25,7 @@ import {
   useMatchEquationQuery,
   useSwipeContentMutation,
   useSwipeableContent,
-  useUploadMemeMutation,
+  // useUploadMemeMutation,
   useUserDetailsQuery,
 } from '@hooks';
 import { QueryKeyGenerator, getCanFetchMoreMatches } from '@utils';
@@ -43,7 +43,7 @@ import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import FastImage from 'react-native-fast-image';
-import { NewUserMeme } from '@api/v3/ugc/types';
+// import { NewUserMeme } from '@api/v3/ugc/types';
 import { NavigationProp } from './types';
 
 const MIN_MEMES_COUNT: number =
@@ -67,9 +67,9 @@ const MemeSwipeScreen = () => {
   const trackingTime = useRef(new Date());
 
   const isFocused = useIsFocused();
-  const { mutateAsync: memeAddAsync } = useUploadMemeMutation({
-    onSuccess: () => showAddedMemeToast,
-  });
+  // const { mutateAsync: memeAddAsync } = useUploadMemeMutation({
+  //   onSuccess: () => showAddedMemeToast,
+  // });
   const navigation = useNavigation<NavigationProp>();
 
   useEffect(() => {
@@ -277,26 +277,26 @@ const MemeSwipeScreen = () => {
   const onPreAddToMyProfile = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     memeOptionsSheetRef.current?.dismiss();
-    const movies: { external_id: number }[] = [];
-    const artists: { external_id: number }[] = [];
-    const tvShows: { external_id: number }[] = [];
-    const user_memes: NewUserMeme[] = [
-      {
-        external_tags: {
-          artists,
-          movies,
-          tv_shows: tvShows,
-        },
-        publish_sections: [1],
-        tags: [],
-        media_type: '',
-        url: '',
-        s3_upload_id: '',
-        cloudinary_public_id: null,
-      },
-    ];
-    // showAddedMemeToast();
-    memeAddAsync({ payload: { user_memes } });
+    // const movies: { external_id: number }[] = [];
+    // const artists: { external_id: number }[] = [];
+    // const tvShows: { external_id: number }[] = [];
+    // const user_memes: NewUserMeme[] = [
+    //   {
+    //     external_tags: {
+    //       artists,
+    //       movies,
+    //       tv_shows: tvShows,
+    //     },
+    //     publish_sections: [1],
+    //     tags: [],
+    //     media_type: '',
+    //     url: '',
+    //     s3_upload_id: '',
+    //     cloudinary_public_id: null,
+    //   },
+    // ];
+    showAddedMemeToast();
+    // memeAddAsync({ payload: { user_memes } });
   };
 
   const showAddedMemeToast = () => {
