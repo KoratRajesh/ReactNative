@@ -46,7 +46,7 @@ const useInsightShareUrlMutation = ({
         (queryData) => {
           if (!queryData) return queryData;
           return {
-            remainingSwipeCount: queryData?.remainingSwipeCount,
+            ...queryData,
             insights: queryData?.insights.map((a) => {
               if (a.id === variables.insightId) {
                 return {

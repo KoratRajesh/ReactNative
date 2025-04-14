@@ -49,7 +49,7 @@ const LockedInsightsBottomSheet = forwardRef<BottomSheetRef>((_, ref) => {
             loop
             cacheComposition={false}
             source={require('@assets/lottie/personality-insights/pi_without_bg.json')}
-            speed={1.5}
+            speed={1}
             style={{
               height: 240,
               width: 240,

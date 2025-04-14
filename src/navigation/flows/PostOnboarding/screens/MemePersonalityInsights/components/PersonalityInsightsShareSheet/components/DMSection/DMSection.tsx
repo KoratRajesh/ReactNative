@@ -1,12 +1,13 @@
-import { Pressable, View } from 'react-native';
 import { ForwardIcon, SearchIcon, Show, StyledText } from '@components';
-import SelectablePersonTile from '../SelectablePersonTile';
-import { useUserDetailsQuery } from '@hooks';
-import styles from './styles';
-import type { Props } from './types';
-import { useCallback } from 'react';
+import { Pressable, View } from 'react-native';
+
 import { FlatList } from 'react-native-gesture-handler';
+import type { Props } from './types';
+import SelectablePersonTile from '../SelectablePersonTile';
 import { colors } from '@foundation';
+import styles from './styles';
+import { useCallback } from 'react';
+import { useUserDetailsQuery } from '@hooks';
 
 const DMSection = ({
   chatList,
@@ -61,6 +62,7 @@ const DMSection = ({
             data={chatList}
             keyExtractor={(item) => item.chatRoomId}
             renderItem={renderItem}
+            showsHorizontalScrollIndicator={false}
             ListFooterComponent={
               totalCount > 10 ? (
                 <Pressable

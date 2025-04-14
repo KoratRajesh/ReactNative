@@ -1,8 +1,3 @@
-import { forwardRef, useCallback, useImperativeHandle, useRef } from 'react';
-import { FieldRef } from '../types';
-import { Props } from './types';
-import { Dimensions, Platform, Pressable, View } from 'react-native';
-import styles from './styles';
 import {
   BottomModal,
   BottomModalRef,
@@ -13,15 +8,21 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { colors, dimensions } from '@foundation';
-import FastImage from 'react-native-fast-image';
+import { Dimensions, Platform, Pressable, View } from 'react-native';
 import {
   calculateItemWitdh,
   gutter,
 } from '@navigation/flows/PostOnboarding/screens/UGC/screens/UgcMemePreview/gridCalculator';
-import { FlatList } from 'react-native-gesture-handler';
-import SectionUpdateSheet from '../../SectionUpdateSheet';
+import { colors, dimensions } from '@foundation';
+import { forwardRef, useCallback, useImperativeHandle, useRef } from 'react';
+
 import AnimatedLottieView from 'lottie-react-native';
+import FastImage from 'react-native-fast-image';
+import { FieldRef } from '../types';
+import { FlatList } from 'react-native-gesture-handler';
+import { Props } from './types';
+import SectionUpdateSheet from '../../SectionUpdateSheet';
+import styles from './styles';
 
 const itemWidth = calculateItemWitdh(20, 6, Dimensions.get('screen').width);
 const PersonalityInsightsField = forwardRef<FieldRef, Props>(
@@ -148,7 +149,7 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
                   loop
                   cacheComposition={false}
                   source={require('@assets/lottie/personality-insights/pi_without_bg.json')}
-                  speed={1.5}
+                  speed={1}
                   style={styles.piLottie}
                 />
                 <View style={styles.addPersonalityWrap}>

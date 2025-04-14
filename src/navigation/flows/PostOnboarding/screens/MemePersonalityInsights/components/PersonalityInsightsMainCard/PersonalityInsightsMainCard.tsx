@@ -1,13 +1,7 @@
 import * as Haptics from 'expo-haptics';
 
 import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  Animated,
-  Easing,
-  LayoutChangeEvent,
-  Pressable,
-  View,
-} from 'react-native';
+import { Animated, Easing, Pressable, View } from 'react-native';
 import {
   BottomSheet,
   BottomSheetRef,
@@ -66,12 +60,12 @@ const PersonalityInsightsMainCard = ({
     insight.status === 'NOT_RELATABLE'
   );
 
-  const [cardLayout, setCardLayout] = useState({ height: 0, y: 0 });
-  console.log('card layout', cardLayout);
-  const onCardLayout = (event: LayoutChangeEvent) => {
-    const { height, y } = event.nativeEvent.layout;
-    setCardLayout({ height, y });
-  };
+  // const [cardLayout, setCardLayout] = useState({ height: 0, y: 0 });
+
+  // const onCardLayout = (event: LayoutChangeEvent) => {
+  //   const { height, y } = event.nativeEvent.layout;
+  //   setCardLayout({ height, y });
+  // };
 
   const onTapClose = () => {
     addToProfileGuideSheetRef.current?.dismiss();
@@ -246,7 +240,7 @@ const PersonalityInsightsMainCard = ({
       <LinearGradient
         colors={insight.gradient}
         style={forShareInsightUI ? styles.shareCard : styles.card}
-        onLayout={onCardLayout}
+        // onLayout={onCardLayout}
       >
         <FastImage source={{ uri: insight.pattern }} style={styles.bgImage} />
         <Animated.View

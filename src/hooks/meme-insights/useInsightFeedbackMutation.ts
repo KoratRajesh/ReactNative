@@ -45,7 +45,7 @@ const useInsightFeedbackMutation = ({
         (prev) => {
           if (!prev) return prev;
           return {
-            remainingSwipeCount: prev.remainingSwipeCount,
+            ...prev,
             insights: prev.insights.map((i) => {
               if (data.insightId === i.id) {
                 return {

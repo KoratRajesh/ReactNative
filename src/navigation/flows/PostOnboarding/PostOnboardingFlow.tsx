@@ -101,6 +101,7 @@ import {
 
 import {
   type InterventionQueryData,
+  // MemeInsightData,
   useAIPromptsQuery,
   useAuth,
   useAvailableCommunitiesQuery,
@@ -172,6 +173,7 @@ import { useRealm } from '@realm/react';
 import PreferencesScreen from './screens/Preferences';
 import { PreferenceTypes } from './screens/Preferences/types';
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
+// import { MemeInsightQueryData } from '@hooks/meme-insights/useFetchMemeInsightsQuery';
 
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
@@ -1967,6 +1969,39 @@ const PostOnboardingFlow = () => {
               interventionData.subtype == 'NEW_GENERATED'
             ) {
               refetchInsights();
+              // const insightData =
+              //   interventionData.modal_meta.other_meta?.insight_data;
+              // if (!insightData) {
+              //   refetchInsights();
+              // } else {
+              //   const transformedInsightData = {
+              //     gradient: insightData?.gradient,
+              //     graphic: insightData?.graphic,
+              //     highlightWords: insightData?.highlight_words,
+              //     id: insightData.id,
+              //     pattern: insightData?.pattern,
+              //     insightText: insightData?.insight_text,
+              //     shareUrl: insightData?.share_url,
+              //     status: insightData?.status,
+              //   } as MemeInsightData;
+
+              //   client.setQueryData(
+              //     QueryKeyGenerator.MemeInsights(),
+              //     (prev: MemeInsightQueryData) => {
+              //       if (!prev) return prev;
+              //       return {
+              //         firstInsightGenerated: prev.firstInsightGenerated,
+              //         remainingSwipeCount: prev.remainingSwipeCount,
+              //         insights:
+              //           prev.insights.filter(
+              //             (i) => i.id === transformedInsightData.id
+              //           ).length > 0
+              //             ? prev.insights
+              //             : [transformedInsightData, ...prev.insights],
+              //       };
+              //     }
+              //   );
+              // }
               client.setQueryData(QueryKeyGenerator.InsightSnackbar(), () => {
                 return {
                   showSnackbar: true,

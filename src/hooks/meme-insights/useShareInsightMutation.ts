@@ -26,7 +26,7 @@ import { useFetchInitData } from '@hooks/misc';
 type ApiParams = {
   chatroomIds?: string[];
   type: 'internal' | 'external' | 'download';
-  platformId: typeof PLATFORM_LIST[number]['id'] | null;
+  platformId?: typeof PLATFORM_LIST[number]['id'] | null;
   platformName?: typeof PLATFORM_LIST[number]['name'];
   shareUrl: string;
   insightId: number;

@@ -1,11 +1,6 @@
-import { useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
-import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
-import SelectablePersonTile from '../SelectablePersonTile';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { BaseButton, SearchBar, Show, StyledText } from '@components';
-
 import {
   ContactListQueryPageItem,
   SHAREABLE_PLATFORM_LIST,
@@ -13,14 +8,15 @@ import {
   useShareMemeMutation,
 } from '@hooks';
 
-import { debounce } from '@utils';
-
-import styles from './styles';
-import { dimensions } from '@foundation';
-
-import type { Props } from './types';
 import { FlatList } from 'react-native-gesture-handler';
-import { AnalyticsManager, EventEnum } from '@managers';
+import type { Props } from './types';
+import SelectablePersonTile from '../SelectablePersonTile';
+import { debounce } from '@utils';
+import { dimensions } from '@foundation';
+import styles from './styles';
+import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useState } from 'react';
 
 const ShareWithContactsSheetContent = ({ data, onSubmit }: Props) => {
   const { bottom } = useSafeAreaInsets();
@@ -125,7 +121,7 @@ const ShareWithContactsSheetContent = ({ data, onSubmit }: Props) => {
           showsVerticalScrollIndicator={false}
           ListEmptyComponent={
             <StyledText style={{ textAlign: 'center' }}>
-              No Contacts founf with that name😔
+              No Contacts found with that name😔
             </StyledText>
           }
           ListFooterComponent={

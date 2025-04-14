@@ -1,9 +1,3 @@
-import { useEffect, useState } from 'react';
-import { Keyboard, View } from 'react-native';
-import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
-import SelectablePersonTile from '../SelectablePersonTile';
 import {
   BackWithShaftIcon,
   BaseButton,
@@ -12,26 +6,25 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-
+import { Keyboard, View } from 'react-native';
 import {
-  // ContactListQueryPageItem,
   sortChatRoomList,
-  useShareMemeMutation,
+  useShareInsightMutation,
   useUserDetailsQuery,
 } from '@hooks';
-
-import { debounce } from '@utils';
-
-import styles from './styles';
-import { dimensions } from '@foundation';
-
-import type { Props } from './types';
-import { FlatList } from 'react-native-gesture-handler';
+import { useEffect, useState } from 'react';
 
 import { ChatRoom } from '@types';
-
+import { FlatList } from 'react-native-gesture-handler';
+import type { Props } from './types';
+import SelectablePersonTile from '../SelectablePersonTile';
 import Toast from 'react-native-toast-message';
+import { debounce } from '@utils';
+import { dimensions } from '@foundation';
+import styles from './styles';
+import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import { useRealm } from '@realm/react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const SearchMatchesBottomSheet = ({
   data,
@@ -53,7 +46,7 @@ const SearchMatchesBottomSheet = ({
     select: (data) => data.userId,
   });
 
-  const { mutate } = useShareMemeMutation();
+  const { mutate } = useShareInsightMutation();
   // const [selectedChatrooms, setSelectedChatrooms] = useState({
   //   data: new Map<ContactListQueryPageItem['id'], ChatRoom>(),
   // });
@@ -144,12 +137,10 @@ const SearchMatchesBottomSheet = ({
   const submitButtonLabel = `Send (${selectedChatrooms.data.size})`;
   const shareMemeWithContacts = () => {
     mutate({
-      contentType: data.type,
-      contentUrl: data.shareUrl,
-      memeId: data.id,
       type: 'internal',
-      chatroomList: [...selectedChatrooms.data.keys()],
-      flow: data.flow,
+      insightId: data.insightId,
+      chatroomIds: [...selectedChatrooms.data.keys()],
+      shareUrl: data.shareUrl,
     });
     Toast.show({
       type: 'successToast',
@@ -186,7 +177,7 @@ const SearchMatchesBottomSheet = ({
           when={(searchList?.length ?? 0) > 0}
           fallback={
             <StyledText style={{ textAlign: 'center' }}>
-              No Contacts found with that name😔
+              No matches found with that name😔
             </StyledText>
           }
         >
@@ -199,7 +190,7 @@ const SearchMatchesBottomSheet = ({
             showsVerticalScrollIndicator={false}
             ListEmptyComponent={
               <StyledText style={{ textAlign: 'center' }}>
-                No Contacts found with that name😔
+                No matches found with that name😔
               </StyledText>
             }
             renderItem={({ item }) => {

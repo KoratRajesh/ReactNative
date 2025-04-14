@@ -1,13 +1,10 @@
-import { AnalyticsManager, EventEnum } from '@managers';
 import { BaseButton, Show } from '@components';
 import {
   Community,
   ContactListQueryPageItem,
   RecentlySharedUser,
-  SHAREABLE_PLATFORM_LIST,
   sortChatRoomList,
-  useShareMemeMutation,
-  useShareMemeToCommunityMutation,
+  useShareInsightMutation,
 } from '@hooks';
 import { Modal, View } from 'react-native';
 import { useEffect, useReducer, useRef, useState } from 'react';
@@ -24,9 +21,7 @@ import { useRealm } from '@realm/react';
 
 const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
   const [chatList, setChatList] = useState<ChatRoom[]>([]);
-
-  const { mutate: shareMemeToCommunity } = useShareMemeToCommunityMutation();
-
+  const { mutate, isLoading } = useShareInsightMutation();
   const realm = useRealm();
   useEffect(() => {
     const messageObject = realm.objects('Chatroom');
@@ -84,60 +79,49 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
 
   const loaderLottieRef = useRef<AnimatedLottieView>(null);
 
-  const { mutate, isLoading } = useShareMemeMutation();
-
   const shareMemeWithSelectedUsers = () => {
-    const textPlatformData = SHAREABLE_PLATFORM_LIST.find(
-      (platform) => platform.name === 'Text'
-    );
+    // selectedData.contacts.forEach((contact) => {
+    //   if (contact.name) {
+    //     selectedContactList.push({
+    //       contactName: contact.name,
+    //       contactNo: contact.phoneNumbers?.[0].number ?? '',
+    //     });
+    //   } else {
+    //     selectedContactWithoutNameList.push(
+    //       contact.phoneNumbers?.[0].number ?? ''
+    //     );
+    //   }
+    // });
 
-    const selectedContactList: Parameters<typeof mutate>[0]['contactList'] = [];
-    const selectedContactWithoutNameList: Parameters<
-      typeof mutate
-    >[0]['contactsWithoutName'] = [];
-
-    selectedData.contacts.forEach((contact) => {
-      if (contact.name) {
-        selectedContactList.push({
-          contactName: contact.name,
-          contactNo: contact.phoneNumbers?.[0].number ?? '',
-        });
-      } else {
-        selectedContactWithoutNameList.push(
-          contact.phoneNumbers?.[0].number ?? ''
-        );
-      }
-    });
-
-    if (
-      selectedContactList.length > 0 ||
-      selectedContactWithoutNameList.length > 0
-    ) {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.ShareBottomSheet,
-        eventName: 'Share with Contacts',
-        properties: {
-          postId: data.id,
-          screen: data.screen,
-          shareUrl: data.shareUrl,
-          contactList: [
-            ...selectedContactList,
-            ...selectedContactWithoutNameList,
-          ],
-        },
-      });
-      mutate({
-        contentType: data.type,
-        contentUrl: data.shareUrl,
-        memeId: data.id,
-        platformId: textPlatformData?.id ?? 1,
-        platformName: textPlatformData?.name ?? 'Text',
-        type: 'external',
-        contactList: selectedContactList,
-        contactsWithoutName: selectedContactWithoutNameList,
-        flow: data.flow,
-      });
-    }
+    // if (
+    //   selectedContactList.length > 0 ||
+    //   selectedContactWithoutNameList.length > 0
+    // ) {
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.ShareBottomSheet,
+    //   eventName: 'Share with Contacts',
+    //   properties: {
+    //     postId: data.id,
+    //     screen: data.screen,
+    //     shareUrl: data.shareUrl,
+    //     contactList: [
+    //       ...selectedContactList,
+    //       ...selectedContactWithoutNameList,
+    //     ],
+    //   },
+    // });
+    // mutate({
+    //   contentType: data.type,
+    //   contentUrl: data.shareUrl,
+    //   memeId: data.id,
+    //   platformId: textPlatformData?.id ?? 1,
+    //   platformName: textPlatformData?.name ?? 'Text',
+    //   type: 'external',
+    //   contactList: selectedContactList,
+    //   contactsWithoutName: selectedContactWithoutNameList,
+    //   flow: data.flow,
+    // });
+    // }
 
     const selectedChatRoomList: string[] = [];
     selectedData.chatRooms.forEach((chatRoom) => {
@@ -154,35 +138,41 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
         selectedChatRoomList.push(chatRoom.chatRoomId);
       }
     });
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.ShareBottomSheet,
-      eventName: 'Internal Share',
-      properties: {
-        postId: data.id,
-        screen: data.screen,
-        shareUrl: data.shareUrl,
-        chatroomList: selectedChatRoomList,
-      },
-    });
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.ShareBottomSheet,
+    //   eventName: 'Internal Share',
+    //   properties: {
+    //     postId: data.id,
+    //     screen: data.screen,
+    //     shareUrl: data.shareUrl,
+    //     chatroomList: selectedChatRoomList,
+    //   },
+    // });
     if (selectedChatRoomList.length > 0) {
       mutate({
-        contentType: data.type,
-        contentUrl: data.shareUrl,
-        memeId: data.id,
+        insightId: data.insightId,
+        shareUrl: data.shareUrl,
+        chatroomIds: selectedChatRoomList,
         type: 'internal',
-        chatroomList: selectedChatRoomList,
-        flow: data.flow,
       });
+      // mutate({
+      //   contentType: data.type,
+      //   contentUrl: data.shareUrl,
+      //   memeId: data.id,
+      //   type: 'internal',
+      //   chatroomList: selectedChatRoomList,
+      //   flow: data.flow,
+      // });
     }
-    shareMemeToCommunity({
-      communities: Array.from(selectedData.communities.values()).map(
-        (community) => ({
-          community_identifier: community.chatroomIdentifier,
-          chatroom_id: community.chatroomId,
-        })
-      ),
-      postId: data.id,
-    });
+    // shareMemeToCommunity({
+    //   communities: Array.from(selectedData.communities.values()).map(
+    //     (community) => ({
+    //       community_identifier: community.chatroomIdentifier,
+    //       chatroom_id: community.chatroomId,
+    //     })
+    //   ),
+    //   postId: data.id,
+    // });
     Toast.show({
       type: 'successToast',
       text1: 'Woohoo!',
