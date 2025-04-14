@@ -25,7 +25,7 @@ const HumorMatchCard = ({
   matchProfilePhoto,
   povDetails,
   onSnapToItem,
-  screen,
+  // screen,
   version,
   matchType,
   isPovCardVisible,
@@ -96,14 +96,15 @@ const HumorMatchCard = ({
           source={assetMap[variant].vibecheckShimmer}
           style={styles.vibeCheckLottie}
         />
-        <Show when={version == 2 && screen !== 'chat'}>
-          <PercentageContainer
-            humorScore={humorScore}
-            isPovCardVisible={isPovCardVisible}
-            matchProfilePhoto={matchProfilePhoto}
-            variant={variant}
-          />
-        </Show>
+        {/* <Show when={version == 2 && screen !== 'chat'}> */}
+        <PercentageContainer
+          humorScore={humorScore}
+          isEmptyData={listToRender.length === 0}
+          isPovCardVisible={isPovCardVisible}
+          matchProfilePhoto={matchProfilePhoto}
+          variant={variant}
+        />
+        {/* </Show> */}
         <Show
           when={listToRender.length > 0}
           fallback={

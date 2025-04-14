@@ -30,6 +30,7 @@ const PercentageContainer = ({
   matchProfilePhoto,
   humorScore,
   isPovCardVisible,
+  isEmptyData,
 }: Props) => {
   const formatted = parseFloat(humorScore).toFixed(1);
   const { data: selfPhoto } = useUserDetailsQuery({
@@ -38,8 +39,8 @@ const PercentageContainer = ({
   });
 
   // Slide-up shared values
-  const selfPhotoY = useSharedValue(28);
-  const matchPhotoY = useSharedValue(28);
+  const selfPhotoY = useSharedValue(isEmptyData ? 0 : 28);
+  const matchPhotoY = useSharedValue(isEmptyData ? 0 : 28);
   // Trigger slide-up when card becomes visible
   useEffect(() => {
     if (isPovCardVisible) {

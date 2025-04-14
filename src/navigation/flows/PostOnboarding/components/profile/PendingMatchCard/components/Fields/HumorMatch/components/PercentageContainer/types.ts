@@ -3,4 +3,5 @@ export type Props = {
   matchProfilePhoto: string;
   humorScore: string;
   isPovCardVisible: boolean;
+  isEmptyData: boolean;
 };
