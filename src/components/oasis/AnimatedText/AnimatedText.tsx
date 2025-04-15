@@ -13,12 +13,14 @@ const AnimatedText = ({
   containerStyle,
   style,
   onFinish,
+  forPovCard = false,
   ...props
 }: Props) => {
   const wordsArr = content.trim().split(' ');
 
   const animatedValues = useRef(wordsArr.map(() => new Animated.Value(0)));
   const [didAnimationFinish, setDidAnimationFinish] = useState(false);
+  const hasAnimatedOnce = useRef(false);
 
   useEffect(() => {
     if (animatedValues.current.length !== wordsArr.length) {
@@ -51,11 +53,51 @@ const AnimatedText = ({
     };
   }, [wordsArr, duration, onFinish]);
 
-  useEffect(() => {
-    animated();
-  }, [animated, content]);
+  const povAnimated = useCallback(() => {
+    animatedValues.current.forEach((val) => val.setValue(0));
+    const delayPerWord = duration / 5;
+
+    const animations = wordsArr.map((_, i) =>
+      Animated.timing(animatedValues.current[i], {
+        toValue: 1,
+        duration,
+        useNativeDriver: true,
+      })
+    );
+
+    // Start staggered animation
+    Animated.stagger(delayPerWord, animations).start(() => {
+      // setDidAnimationFinish(true);
+      onFinish?.();
+    });
+
+    // Fire one haptic per word, exactly when that word starts animating
+    wordsArr.forEach((_, i) => {
+      const delay = i * delayPerWord;
+
+      setTimeout(() => {
+        if (Platform.OS === 'ios') {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        } else {
+          Vibration.cancel(); // avoid overlapping buzzes
+          Vibration.vibrate(10);
+        }
+      }, delay);
+    });
+  }, [duration, wordsArr, onFinish]);
 
   useEffect(() => {
+    if (hasAnimatedOnce.current) return;
+    hasAnimatedOnce.current = true;
+    if (forPovCard) {
+      povAnimated();
+    } else {
+      animated();
+    }
+  }, [forPovCard, animated, povAnimated]);
+
+  useEffect(() => {
+    if (forPovCard) return;
     const interval = setInterval(() => {
       if (didAnimationFinish) {
         clearInterval(interval);
@@ -69,7 +111,7 @@ const AnimatedText = ({
     }, (duration * 1.1) / 5);
 
     return () => clearInterval(interval);
-  }, [didAnimationFinish, duration]);
+  }, [forPovCard, didAnimationFinish, duration]);
 
   return (
     <View style={[containerStyle, styles.textWrapper]}>

@@ -35,6 +35,7 @@ const ImageListModal = ({
   const [currentIndex, setCurrentIndex] = useState(0);
   return (
     <Modal
+      statusBarTranslucent
       transparent
       animationType="fade"
       visible={isVisible}

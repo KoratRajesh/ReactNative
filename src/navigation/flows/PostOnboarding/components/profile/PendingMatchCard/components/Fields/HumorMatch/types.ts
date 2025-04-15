@@ -12,4 +12,5 @@ export type Props = {
   screen?: string; // screen name (can be chat, match)
   version: number; // version of the card enum is 0,2
   matchType?: 'pending' | 'schmooze'; // type of the match
+  isPovCardVisible: boolean;
 };

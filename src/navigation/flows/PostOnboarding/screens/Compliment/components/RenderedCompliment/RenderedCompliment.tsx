@@ -1,18 +1,18 @@
 import { ReactNode, useMemo } from 'react';
-import Bingelist from '../Bingelist';
-import Playlist from '../Playlist';
-
-import type { Props } from './types';
-import PovMemes from '../PovMemes';
-import PhotoDump from '../PhotoDump';
-import Prompt from '../Prompt';
-import Memes from '../Memes';
 import {
   useFetchInitData,
   useLocalComplimentData,
   usePendingMatches,
 } from '@hooks';
+
+import Bingelist from '../Bingelist';
+import Memes from '../Memes';
 import PersonalityInsight from '../PersonalityInsight';
+import PhotoDump from '../PhotoDump';
+import Playlist from '../Playlist';
+import PovMemes from '../PovMemes';
+import Prompt from '../Prompt';
+import type { Props } from './types';
 
 const RenderedComponent = ({ initialParams }: Props) => {
   const { data: excludeComplimentOnPovCardTypes } = useFetchInitData({
@@ -61,9 +61,16 @@ const RenderedComponent = ({ initialParams }: Props) => {
       componentToRender = (
         <PovMemes
           index={index}
-          povMemes={localMatch.matchCompatibility.pov.filter(
-            (p) => !excludeComplimentOnPovCardTypes?.includes(p.cardType)
-          )}
+          povMemes={localMatch.matchCompatibility.pov
+            .filter(
+              (p) => !excludeComplimentOnPovCardTypes?.includes(p.cardType)
+            )
+            .filter(
+              (item) =>
+                item.cardType === 'schmooze_predicts' &&
+                item.prompt !== undefined &&
+                item.prompt.length > 0
+            )}
         />
       );
       break;
