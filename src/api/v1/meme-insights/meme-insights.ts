@@ -85,6 +85,14 @@ const insightDownload = async ({ insightId }) => {
   return result;
 };
 
+const insightScreenshot = async ({ insightId }) => {
+  const result = await fetcher(`${BASE_URL}/${insightId}/share/screenshot`, {
+    body: JSON.stringify({}),
+    method: 'POST',
+  });
+  return result;
+};
+
 export {
   getAllInsights,
   postInsightShareUrl,
@@ -92,4 +100,5 @@ export {
   shareInsightExternal,
   shareInsightInternal,
   insightDownload,
+  insightScreenshot,
 };

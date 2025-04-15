@@ -1,6 +1,7 @@
 import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 import {
   insightDownload,
+  insightScreenshot,
   shareInsightExternal,
   shareInsightInternal,
 } from '@api';
@@ -25,7 +26,7 @@ import { useFetchInitData } from '@hooks/misc';
 
 type ApiParams = {
   chatroomIds?: string[];
-  type: 'internal' | 'external' | 'download';
+  type: 'internal' | 'external' | 'download' | 'screenshot';
   platformId?: typeof PLATFORM_LIST[number]['id'] | null;
   platformName?: typeof PLATFORM_LIST[number]['name'];
   shareUrl: string;
@@ -54,6 +55,10 @@ const useShareInsightMutation = (options: Options = {}) => {
       console.log('mutation', shareUrl);
       if (!authToken) {
         throw new Error('User not authenticated!');
+      }
+
+      if (type == 'screenshot') {
+        return await insightScreenshot({ insightId });
       }
 
       if (type == 'download') {
