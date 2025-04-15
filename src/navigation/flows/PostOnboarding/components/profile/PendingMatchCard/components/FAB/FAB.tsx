@@ -1,34 +1,37 @@
 import { Pressable } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import Reanimated, {
-  useAnimatedStyle,
-  useSharedValue,
-} from 'react-native-reanimated';
+import Reanimated, { useAnimatedStyle } from 'react-native-reanimated';
 import { styles } from './styles';
 import type { Props } from './types';
+import { colors } from '@foundation';
 
-const FAB = ({ floatingButtonOpacity, onModalPress }: Props) => {
-  const widthValue = useSharedValue(60);
+const BG_COLORS = ['#093B5D', '#03253A'];
+const FAB = ({ floatingButtonOpacity, onModalPress, variant }: Props) => {
   const AnimatedPressable = Reanimated.createAnimatedComponent(Pressable);
 
   const floatingButtonStyle = useAnimatedStyle(() => {
     return {
       display: floatingButtonOpacity.value === 0 ? 'none' : 'flex',
       opacity: floatingButtonOpacity.value,
-      width: widthValue.value,
     };
   }, []);
 
   return (
     <AnimatedPressable
-      style={[styles.floatingButton, floatingButtonStyle, { aspectRatio: 1 }]}
+      style={[
+        styles.floatingButton,
+        floatingButtonStyle,
+        {
+          backgroundColor:
+            variant === 'green'
+              ? colors.background.tidalGreen
+              : colors.background.arcticBlue,
+        },
+      ]}
       onPress={onModalPress}
     >
-      <LinearGradient
-        colors={['#0D476E', '#042337']}
-        style={styles.linearGradient}
-      >
+      <LinearGradient colors={BG_COLORS} style={styles.linearGradient}>
         <FastImage
           source={require('@images/common/schmooze.webp')}
           style={styles.floatingButtonIcon}

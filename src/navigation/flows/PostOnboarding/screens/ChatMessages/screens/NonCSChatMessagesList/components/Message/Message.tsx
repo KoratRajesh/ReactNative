@@ -1,4 +1,4 @@
-import { AnalyticsManager, EventEnum } from '@managers';
+// import { AnalyticsManager, EventEnum } from '@managers';
 import {
   ChatGestureDetector,
   TimeTag,
@@ -10,13 +10,7 @@ import {
   MatchCompatibilityMessage,
   UserSentMessage as UMessage,
 } from '@types';
-import {
-  Dimensions,
-  Keyboard,
-  Pressable,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { Dimensions, Keyboard, StyleSheet, View } from 'react-native';
 import type {
   NavigationProp,
   Props,
@@ -61,7 +55,7 @@ const Message = ({
   isCommunityChat,
   ...props
 }: Props) => {
-  const navigation = useNavigation<NavigationProp>();
+  // const navigation = useNavigation<NavigationProp>();
   // TODO: Handle other type cases.
   switch (data.type) {
     case 'aiGiftNudge':
@@ -158,30 +152,30 @@ const Message = ({
       }
     case 'matchCompatibility':
       return (
-        <Pressable
-          onPress={() => {
-            AnalyticsManager.logEvent({
-              eventName: 'POV V2 opened',
-              eventType: EventEnum.Chatroom,
-              properties: {
-                chatroom_id: chatRoomId,
-              },
-            });
-            navigation.navigate('ChatMessages', {
-              screen: 'POVFullScreen',
-              params: {
-                data: data.meta.matchCompatibilityCard.pov,
-                matchProfilePhoto: avatarUrl,
-                version: data.meta.matchCompatibilityCard.version,
-                initialIndex: -1,
-                humorPercentage:
-                  data.meta.matchCompatibilityCard.humorMatchPercentage,
-                povMessageId: data.messageId,
-                replyEnabled: data.meta.matchCompatibilityCard.replyEnabled,
-                chatroomId: chatRoomId,
-              },
-            });
-          }}
+        <View
+        // onPress={() => {
+        // AnalyticsManager.logEvent({
+        //   eventName: 'POV V2 opened',
+        //   eventType: EventEnum.Chatroom,
+        //   properties: {
+        //     chatroom_id: chatRoomId,
+        //   },
+        // });
+        // navigation.navigate('ChatMessages', {
+        //   screen: 'POVFullScreen',
+        //   params: {
+        //     data: data.meta.matchCompatibilityCard.pov,
+        //     matchProfilePhoto: avatarUrl,
+        //     version: data.meta.matchCompatibilityCard.version,
+        //     initialIndex: -1,
+        //     humorPercentage:
+        //       data.meta.matchCompatibilityCard.humorMatchPercentage,
+        //     povMessageId: data.messageId,
+        //     replyEnabled: data.meta.matchCompatibilityCard.replyEnabled,
+        //     chatroomId: chatRoomId,
+        //   },
+        // });
+        // }}
         >
           <POVCard
             humorScore={data.meta.matchCompatibilityCard.humorMatchPercentage}
@@ -192,24 +186,24 @@ const Message = ({
             screen="chat"
             variant="blue"
             version={data.meta.matchCompatibilityCard.version}
-            onOpenFullScreen={(index) => {
-              navigation.navigate('ChatMessages', {
-                screen: 'POVFullScreen',
-                params: {
-                  data: data.meta.matchCompatibilityCard.pov,
-                  matchProfilePhoto: avatarUrl,
-                  version: data.meta.matchCompatibilityCard.version,
-                  initialIndex: index ?? -1,
-                  humorPercentage:
-                    data.meta.matchCompatibilityCard.humorMatchPercentage,
-                  povMessageId: data.messageId,
-                  replyEnabled: data.meta.matchCompatibilityCard.replyEnabled,
-                  chatroomId: chatRoomId,
-                },
-              });
-            }}
+            // onOpenFullScreen={(index) => {
+            //   navigation.navigate('ChatMessages', {
+            //     screen: 'POVFullScreen',
+            //     params: {
+            //       data: data.meta.matchCompatibilityCard.pov,
+            //       matchProfilePhoto: avatarUrl,
+            //       version: data.meta.matchCompatibilityCard.version,
+            //       initialIndex: index ?? -1,
+            //       humorPercentage:
+            //         data.meta.matchCompatibilityCard.humorMatchPercentage,
+            //       povMessageId: data.messageId,
+            //       replyEnabled: data.meta.matchCompatibilityCard.replyEnabled,
+            //       chatroomId: chatRoomId,
+            //     },
+            //   });
+            // }}
           />
-        </Pressable>
+        </View>
       );
 
     case 'csQueryInitiation':

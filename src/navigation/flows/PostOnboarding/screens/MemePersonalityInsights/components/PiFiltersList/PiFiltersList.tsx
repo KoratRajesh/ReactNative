@@ -1,6 +1,7 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Animated, Dimensions, FlatList, View } from 'react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useFetchMemeInsightsQuery, useShareInsightMutation } from '@hooks';
 
 import EmptyPiFilterListView from '../EmptyPiFilterListView';
 import PersonalityInsightsMainCard from '../PersonalityInsightsMainCard';
@@ -9,9 +10,9 @@ import PiListHeaderCard from '../PiListHeaderCard';
 import { Props } from './types';
 import ShareWithFriendsButton from '../ShareWithFriendsButton';
 import { Show } from '@components';
+import { addScreenshotListener } from 'react-native-detector';
 import { dimensions } from '@foundation';
 import styles from './styles';
-import { useFetchMemeInsightsQuery } from '@hooks';
 
 const { height } = Dimensions.get('window');
 
@@ -33,6 +34,8 @@ const PiFiltersList = ({
   const autoScrollRef = useRef(true);
 
   const { data } = useFetchMemeInsightsQuery();
+
+  const { mutate } = useShareInsightMutation();
 
   const insights = useMemo(() => {
     return data?.insights ?? [];
@@ -86,7 +89,7 @@ const PiFiltersList = ({
 
   useEffect(() => {
     activeIndexRef.current = activeIndex;
-    console.log('inside use effect', activeIndexRef.current);
+
     if (
       activeIndexRef.current !== 0 &&
       activeIndexRef.current !== filteredData.length + 1
@@ -94,12 +97,25 @@ const PiFiltersList = ({
       setTimeout(() => {
         setShowShareButton(true);
       }, 100);
-      console.log('setting', activeIndexRef.current);
     } else {
       setShowShareButton(false);
     }
   }, [activeIndex, filteredData.length]);
-
+  useEffect(() => {
+    const userDidScreenshot = () => {
+      if (activeIndex - 1 < filteredData.length) {
+        mutate({
+          insightId: filteredData[activeIndex - 1].id,
+          shareUrl: '',
+          type: 'screenshot',
+        });
+      }
+    };
+    const unsubscribe = addScreenshotListener(userDidScreenshot);
+    return () => {
+      unsubscribe();
+    };
+  }, [activeIndex, filteredData, mutate]);
   // useEffect(() => {
   //   let scrollTimeout: NodeJS.Timeout;
   //   const listener = scrollY.addListener(() => {
@@ -271,7 +287,7 @@ const PiFiltersList = ({
               //   animated: true,
               // });
             }
-            console.log('closest', closestIndex);
+
             if (closestIndex !== 0) setActiveIndex(closestIndex);
           }}
           onScroll={Animated.event(

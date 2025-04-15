@@ -28,7 +28,7 @@ import { dimensions } from '@foundation';
 import { getAge } from '@utils';
 import { getHasData } from '../../utils';
 import styles from './styles';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 
 const Card = ({ userId }: CardWithDataProps) => {
   const { data } = useOtherUserDetailsQuery({ userId });
@@ -57,7 +57,27 @@ const Card = ({ userId }: CardWithDataProps) => {
 
 const CardContent = ({ userData }: Props) => {
   const { matchDetails, otherUserProfile, matchCompatibility } = userData;
-  const { scrollPercent, updateScrollPercent } = useScrollPercent();
+  const [isPovCardVisible, setIsPovCardVisible] = useState(false);
+  const [contentHeight, setContentHeight] = useState(0);
+  const [povCardDimensions, setPovCardDimensions] = useState({
+    x: 0,
+    y: 0,
+    width: 0,
+    height: 0,
+  });
+  const { scrollPercent, updateScrollPercent } = useScrollPercent({
+    onUpdate: (percent, _, offsetY) => {
+      const notVisible = povCardDimensions.y + povCardDimensions.height * 0.7;
+      const minHeight = povCardDimensions.height * 0.65;
+      if (offsetY > notVisible) {
+        setIsPovCardVisible(false);
+      } else if (contentHeight + offsetY > minHeight + povCardDimensions.y) {
+        setIsPovCardVisible(true);
+      } else {
+        setIsPovCardVisible(false);
+      }
+    },
+  });
   const variant = 'blue';
   const isBFF = matchDetails.isBffMatch;
   const profession = {
@@ -122,6 +142,7 @@ const CardContent = ({ userData }: Props) => {
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
         style={styles.card}
+        onLayout={(e) => setContentHeight(e.nativeEvent.layout.height)}
         onScroll={updateScrollPercent}
       >
         <PaddedWrapper>
@@ -151,9 +172,10 @@ const CardContent = ({ userData }: Props) => {
 
         {/* TODO: Add "X factor card" card, give dummy values later */}
         <Show when={matchCompatibility.showCard}>
-          <PaddedWrapper>
+          <View onLayout={(e) => setPovCardDimensions(e.nativeEvent.layout)}>
             <HumorMatchCard
               humorScore={matchDetails.humorMatchPercentage.toString()}
+              isPovCardVisible={isPovCardVisible}
               matchID={otherUserProfile.userId}
               matchName={otherUserProfile.firstName}
               matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
@@ -162,7 +184,7 @@ const CardContent = ({ userData }: Props) => {
               variant={variant}
               version={matchCompatibility.version}
             />
-          </PaddedWrapper>
+          </View>
         </Show>
 
         <Show

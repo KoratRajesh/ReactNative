@@ -14,6 +14,9 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
     width: Dimensions.get('screen').width - 40,
   },
+  carouselWrap: {
+    paddingTop: 12,
+  },
   divider: {
     backgroundColor: colors.divider.dividerWhiteDiv,
     height: 1.2,
@@ -27,8 +30,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
 
     justifyContent: 'center',
-    paddingVertical: 12,
+    padding: 12,
     width: '100%',
+  },
+  insightText: {
+    color: colors.typography.vampireBlack,
+    justifyContent: 'center',
+    textAlign: 'center',
   },
   lottie: {
     height: 20,
@@ -40,6 +48,13 @@ const styles = StyleSheet.create({
     borderWidth: 1.2,
     height: 24,
     width: 24,
+  },
+  povHeaderText: {
+    color: colors.primary.blueShadesBlue_4,
+  },
+  povItemWrap: {
+    flex: 1,
+    justifyContent: 'center',
   },
 });
 

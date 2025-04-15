@@ -20,7 +20,13 @@ export const textMap = {
   PERSONALITY_INSIGHT: 'memes',
 };
 
-const ComplimentSection = ({ section, borderRadius, variant, meta }: Props) => {
+const ComplimentSection = ({
+  section,
+  borderRadius,
+  variant,
+  meta,
+  bgColor,
+}: Props) => {
   const handleComplimentPress = useContext(ComplimentSectionContext);
   const onPressCompliment = () => {
     handleComplimentPress(section, meta);
@@ -28,9 +34,10 @@ const ComplimentSection = ({ section, borderRadius, variant, meta }: Props) => {
 
   const wrapeprStyles: ViewStyle = {
     backgroundColor:
-      variant === 'green'
+      bgColor ??
+      (variant === 'green'
         ? colors.greenShades.matchRecCard
-        : colors.common.transparent,
+        : colors.common.transparent),
     opacity: variant === 'green' ? 1 : 0,
     borderBottomLeftRadius: borderRadius,
     borderBottomRightRadius: borderRadius,

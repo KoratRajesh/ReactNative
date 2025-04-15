@@ -49,6 +49,8 @@ const CardContent = ({
   variant,
   profileNudgePrompted = false,
   onPressMatchRec,
+  setPovCardDimensions,
+  isPovCardVisible,
 }: Props) => {
   const {
     matchDetails,
@@ -154,9 +156,10 @@ const CardContent = ({
           </ProfilePicTile>
         </PaddedWrapper>
         <Show when={matchCompatibility.showCard}>
-          <PaddedWrapper>
+          <View onLayout={(e) => setPovCardDimensions(e.nativeEvent.layout)}>
             <HumorMatchCard
               humorScore={matchDetails.humorMatchPercentage.toString()}
+              isPovCardVisible={isPovCardVisible}
               matchID={otherUserProfile.userId}
               matchName={otherUserProfile.firstName}
               matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
@@ -168,7 +171,7 @@ const CardContent = ({
               version={matchCompatibility.version}
               onSnapToItem={(i) => setIndexToCompliment(i - 1)}
             />
-          </PaddedWrapper>
+          </View>
         </Show>
 
         <Show

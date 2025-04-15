@@ -5,9 +5,9 @@ import { forwardRef, useRef, useState } from 'react';
 import { ChatRoom } from '@types';
 import { Props } from './types';
 
-// import { useRealm } from '@realm/react';
-
 // import { sortChatRoomList, useJoinedCommunitiesQuery } from '@hooks';
+
+// import { useRealm } from '@realm/react';
 
 const PersonalityInsightsShareSheet = forwardRef<BottomSheetRef, Props>(
   ({ data, onDismiss, onSubmit }, ref) => {
