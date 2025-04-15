@@ -1,10 +1,9 @@
-import AnimatedLottieView from 'lottie-react-native';
+import FastImage from 'react-native-fast-image';
 import { StyledText } from '@components';
 import { View } from 'react-native';
 import styles from './styles';
 
 const WhatIsItBottomSheet = () => {
-  const onAnimationFinish = () => {};
   return (
     <View style={styles.bottomSheet}>
       <View style={styles.bottomSheetContent}>
@@ -22,13 +21,14 @@ const WhatIsItBottomSheet = () => {
           </StyledText>
         </View>
       </View>
-      <AnimatedLottieView
-        autoPlay
-        cacheComposition={false}
-        // loop={false}
-        source={require('@lottie/personality-insights/where_to_find_pi.json')}
-        style={styles.lottie}
-        onAnimationFinish={onAnimationFinish}
+      <FastImage
+        source={require('@images/meme-personality-insights/find_insights.webp')}
+        style={{
+          marginTop: 20,
+          alignSelf: 'center',
+          height: 282,
+          width: 233,
+        }}
       />
     </View>
   );

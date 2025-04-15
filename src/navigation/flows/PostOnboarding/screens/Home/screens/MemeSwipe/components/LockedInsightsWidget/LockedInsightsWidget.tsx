@@ -27,7 +27,7 @@ const LockedInsightsWidget = ({ onPress }) => {
     const textOptions = [
       'Keep swiping. Your schmooze insight is getting ready!',
       'Swipe mindfully. Unique insight about you is in the making',
-      'Every meme you swipe brings you to a closer insight',
+      'Every meme you swipe brings you closer to a unique insight!',
     ];
 
     const getRandomText = () => {

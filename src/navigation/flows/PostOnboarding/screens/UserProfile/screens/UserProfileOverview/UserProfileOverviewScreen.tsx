@@ -385,7 +385,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     );
 
     const spacingView = <View style={styles.spacingView} />;
-    if (insights && insights.insights.length > 0) {
+    if (insights && insights.firstInsightGenerated) {
       list.push(spacingView);
       list.push(personalityInsightsCard);
     }

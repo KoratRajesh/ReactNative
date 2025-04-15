@@ -1,3 +1,5 @@
+import { MemeInsightRaw } from '@api/v1/meme-insights/types';
+
 export interface Intervention {
   api_fetch_meta: ApiFetchMeta;
   created_at: number;
@@ -33,5 +35,6 @@ export interface ModalMeta {
     other_user_pic_url: string;
     logo?: string;
     media_url?: string;
+    insight_data?: MemeInsightRaw;
   };
 }

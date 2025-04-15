@@ -513,7 +513,7 @@ const HomeScreen = ({ navigation }: Props) => {
                   }
                 }
               />
-              {insightsData && insightsData?.insights.length > 0 ? (
+              {insightsData && insightsData?.firstInsightGenerated ? (
                 <HomeScreenTabs.Screen
                   component={MemePersonalityInsights}
                   name="Insights"
@@ -542,10 +542,12 @@ const HomeScreen = ({ navigation }: Props) => {
                 component={SchmoozedYouMatchesScreen}
                 name="SchmoozedYou"
               />
-              <HomeScreenTabs.Screen
-                component={MemePersonalityInsights}
-                name="Insights"
-              />
+              {insightsData && insightsData?.firstInsightGenerated ? (
+                <HomeScreenTabs.Screen
+                  component={MemePersonalityInsights}
+                  name="Insights"
+                />
+              ) : null}
               <HomeScreenTabs.Screen
                 component={ChatListScreen}
                 name="ChatList"

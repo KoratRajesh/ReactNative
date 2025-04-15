@@ -1,11 +1,8 @@
 export interface Props {
   data?: {
-    id: number;
-    type: 'image' | 'video';
+    insightId: number;
+
     shareUrl: string;
-    screen: string;
-    flow: 'post' | 'ugc';
-    shareThumbnailUrl: string;
   } | null;
   onDismiss: () => void;
   onSubmit?: () => void;

@@ -11795,7 +11795,7 @@ react-native-vision-camera@^3.9.2:
   resolved "https://registry.yarnpkg.com/react-native-vision-camera/-/react-native-vision-camera-3.9.2.tgz#d6656a4c0af929916d5e6b57af5adfe94ff8c65a"
   integrity sha512-watHRWbeH7CBYq/5sPj2fpZj87V8J5nGdmYO61aYsDLuJ2Pkij7anAzBf8B8oZiyoSUuYpAzX4lIIi+LjWVedA==
 
-react-native-webengage@^1.5.0:
+react-native-webengage@^1.5.3:
   version "1.5.3"
   resolved "https://registry.yarnpkg.com/react-native-webengage/-/react-native-webengage-1.5.3.tgz#2d860df8a879551f5cdb668017a79a5c7115c642"
   integrity sha512-AAW4lSoZ+d07VjhbHEC5gy3Ne1KW5Jov+oAgzNF8ZoCpqxH8xctA5h15Nlfc02G6ZGQEg3D1gyVJX5qhMV1i3A==

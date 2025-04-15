@@ -1,6 +1,7 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Animated, Dimensions, FlatList, View } from 'react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useFetchMemeInsightsQuery, useShareInsightMutation } from '@hooks';
 
 import EmptyPiFilterListView from '../EmptyPiFilterListView';
 import PersonalityInsightsMainCard from '../PersonalityInsightsMainCard';
@@ -9,17 +10,18 @@ import PiListHeaderCard from '../PiListHeaderCard';
 import { Props } from './types';
 import ShareWithFriendsButton from '../ShareWithFriendsButton';
 import { Show } from '@components';
+import { addScreenshotListener } from 'react-native-detector';
 import { dimensions } from '@foundation';
 import styles from './styles';
-import { useFetchMemeInsightsQuery } from '@hooks';
 
 const { height } = Dimensions.get('window');
 
 const PiFiltersList = ({
   onTapShareWithFriends,
-  onTapShareFeedback,
+  // onTapShareFeedback,
   showEmptyView,
   tabTitle,
+  onPressInfo,
   onTapAddPi,
 }: Props) => {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -33,6 +35,8 @@ const PiFiltersList = ({
 
   const { data } = useFetchMemeInsightsQuery();
 
+  const { mutate } = useShareInsightMutation();
+
   const insights = useMemo(() => {
     return data?.insights ?? [];
   }, [data?.insights]);
@@ -45,20 +49,18 @@ const PiFiltersList = ({
     case `All`:
       filter = 'ALL';
   }
-  console.log('filter', filter);
 
   const filteredData = useMemo(() => {
     if (filter === 'ALL') return insights;
     return insights.filter((i) => i.status === filter);
   }, [filter, insights]);
 
-  console.log(filteredData.length, 'data');
   useEffect(() => {
     const timeout = setTimeout(() => {
       const heights = cardHeights;
       if (activeIndex === 0 && autoScrollRef.current) {
         setActiveIndex(1);
-        console.log('heights', heights[0]);
+
         flatListRef.current?.scrollToOffset({
           offset: heights[0] || 200,
           animated: true,
@@ -83,26 +85,67 @@ const PiFiltersList = ({
     });
   };
 
+  const activeIndexRef = useRef(activeIndex);
+
   useEffect(() => {
-    let scrollTimeout: NodeJS.Timeout;
-    const listener = scrollY.addListener(() => {
+    activeIndexRef.current = activeIndex;
+
+    if (
+      activeIndexRef.current !== 0 &&
+      activeIndexRef.current !== filteredData.length + 1
+    ) {
+      setTimeout(() => {
+        setShowShareButton(true);
+      }, 100);
+    } else {
       setShowShareButton(false);
-      if (scrollTimeout) {
-        clearTimeout(scrollTimeout);
-      }
-      if (activeIndex !== 0 && activeIndex !== filteredData.length + 1)
-        scrollTimeout = setTimeout(() => {
-          setShowShareButton(true);
-        }, 100);
-    });
-    return () => {
-      scrollY.removeListener(listener);
-      if (scrollTimeout) {
-        clearTimeout(scrollTimeout);
+    }
+  }, [activeIndex, filteredData.length]);
+  useEffect(() => {
+    const userDidScreenshot = () => {
+      if (activeIndex - 1 < filteredData.length) {
+        mutate({
+          insightId: filteredData[activeIndex - 1].id,
+          shareUrl: '',
+          type: 'screenshot',
+        });
       }
     };
-  }, [activeIndex, filteredData.length, scrollY]);
+    const unsubscribe = addScreenshotListener(userDidScreenshot);
+    return () => {
+      unsubscribe();
+    };
+  }, [activeIndex, filteredData, mutate]);
+  // useEffect(() => {
+  //   let scrollTimeout: NodeJS.Timeout;
+  //   const listener = scrollY.addListener(() => {
+  //     setShowShareButton(false);
+  //     if (scrollTimeout) {
+  //       clearTimeout(scrollTimeout);
+  //     }
+  //     if (
+  //       activeIndexRef.current !== 0 &&
+  //       activeIndexRef.current !== filteredData.length + 1
+  //     ) {
+  //       scrollTimeout = setTimeout(() => {
+  //         setShowShareButton(true);
+  //       }, 100);
+  //       console.log('setting', activeIndexRef.current);
+  //     } else {
+  //       setShowShareButton(false);
+  //     }
+  //   });
+  //   return () => {
+  //     scrollY.removeListener(listener);
+  //     // if (scrollTimeout) {
+  //     //   clearTimeout(scrollTimeout);
+  //     // }
+  //   };
+  // }, [activeIndex, filteredData.length, scrollY]);
 
+  // useEffect(() => {
+
+  // }, [activeIndex]);
   useEffect(() => {
     Animated.timing(fadeAnim, {
       toValue: showShareButton ? 1 : 0,
@@ -110,22 +153,38 @@ const PiFiltersList = ({
       useNativeDriver: true,
     }).start();
   }, [fadeAnim, showShareButton]);
-
-  console.log('active index', activeIndex);
-
+  const offsets = useMemo(() => {
+    let cumulativeOffset = 0;
+    return cardHeights.map((height) => {
+      const offset = cumulativeOffset;
+      cumulativeOffset += height;
+      return offset;
+    });
+  }, [cardHeights]);
   const renderItem = useCallback(
     ({ index }) => {
       const isHeaderCard = index === 0;
       const isFooterCard = index === filteredData.length + 1;
       const cardHeight = cardHeights[index] || 200;
+      const totalItems = filteredData.length + 2; // Includes header and footer
+
+      const prevOffset = index > 0 ? offsets[index - 1] : 0;
+      const currOffset = offsets[index] || prevOffset + cardHeight;
+      const nextOffset =
+        index < totalItems - 1 ? offsets[index + 1] : currOffset + cardHeight; // Prevent undefined
 
       // Fixed interpolation ranges - use properly calculated heights
-      const inputRange = [
-        Math.max(0, (index - 1) * cardHeight) - height * 0.225,
-        index * cardHeight,
-        (index + 1) * cardHeight + height * 0.225,
-      ];
+      let inputRange = [] as number[];
 
+      if (!currOffset || !nextOffset) {
+        inputRange = [
+          Math.max(0, (index - 1) * cardHeight) - height * 0.225,
+          index * cardHeight,
+          (index + 1) * cardHeight + height * 0.225,
+        ];
+      } else {
+        inputRange = [prevOffset, currOffset, nextOffset];
+      }
       // Improved scale interpolation
       const scale = scrollY.interpolate({
         inputRange,
@@ -136,7 +195,7 @@ const PiFiltersList = ({
       // Improved opacity interpolation
       const opacity = scrollY.interpolate({
         inputRange,
-        outputRange: [0.22, 1, 0.22],
+        outputRange: [0.1, 1, 0.1],
         extrapolate: 'clamp',
       });
 
@@ -144,12 +203,12 @@ const PiFiltersList = ({
         <Animated.View
           style={{
             transform: [{ scale: isHeaderCard || isFooterCard ? 1 : scale }],
-            opacity: isHeaderCard || isFooterCard ? 1 : opacity,
+            opacity: isHeaderCard ? 1 : opacity,
           }}
           onLayout={(event) => handleCardLayout(event, index)}
         >
           {index == 0 ? (
-            <PiListHeaderCard />
+            <PiListHeaderCard onPressInfo={onPressInfo} />
           ) : index !== filteredData.length + 1 ? (
             <View style={styles.cardsWrap}>
               <PersonalityInsightsMainCard
@@ -159,10 +218,7 @@ const PiFiltersList = ({
               />
             </View>
           ) : (
-            <PiListFooterCard
-              isActive={activeIndex == index}
-              onTapShareFeedback={onTapShareFeedback}
-            />
+            <PiListFooterCard />
           )}
         </Animated.View>
       );
@@ -170,22 +226,13 @@ const PiFiltersList = ({
     [
       filteredData,
       cardHeights,
+      offsets,
       scrollY,
+      onPressInfo,
       tabTitle,
       onTapShareWithFriends,
-      activeIndex,
-      onTapShareFeedback,
     ]
   );
-
-  const offsets = useMemo(() => {
-    let cumulativeOffset = 0;
-    return cardHeights.map((height) => {
-      const offset = cumulativeOffset;
-      cumulativeOffset += height;
-      return offset;
-    });
-  }, [cardHeights]);
 
   return (
     <Show
@@ -197,19 +244,23 @@ const PiFiltersList = ({
           ref={flatListRef}
           disableIntervalMomentum
           pagingEnabled
+          bounces={false}
           data={['', ...filteredData, '']}
           decelerationRate={'fast'}
-          keyExtractor={(item, index) => index.toString()}
           renderItem={renderItem}
           scrollEventThrottle={8}
           showsVerticalScrollIndicator={false}
           snapToAlignment="center"
           contentContainerStyle={{
             paddingTop: activeIndex === 0 ? 0 : height * 0.225,
-            paddingBottom:
-              activeIndex === filteredData.length + 1 || activeIndex === 0
-                ? 0
-                : height * 0.225,
+            paddingBottom: 0,
+          }}
+          keyExtractor={(item, index) => {
+            if (index != 0 && index != filteredData.length + 1) {
+              return item.id.toString();
+            } else {
+              return index.toString();
+            }
           }}
           snapToOffsets={
             offsets.length === filteredData.length + 2 ? offsets : undefined
@@ -236,7 +287,7 @@ const PiFiltersList = ({
               //   animated: true,
               // });
             }
-            console.log('closest', closestIndex);
+
             if (closestIndex !== 0) setActiveIndex(closestIndex);
           }}
           onScroll={Animated.event(
@@ -273,9 +324,3 @@ const PiFiltersList = ({
 };
 
 export default PiFiltersList;
-
-// scrollEventThrottle={16}
-// bounces={false}
-// snapToOffsets={cardHeights.map((height, i) => i * height)}
-// keyboardShouldPersistTaps="handled"
-// onMomentumScrollEnd={() => setShowShareButton(true)}

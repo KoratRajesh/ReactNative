@@ -1,6 +1,6 @@
-import { StyleSheet } from 'react-native';
-
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
+
+import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   description: { color: colors.typography.tDisabled },
@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
   },
   vWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.red,
+
     flexDirection: 'row',
     gap: dimensions[3],
   },

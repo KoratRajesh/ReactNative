@@ -1,6 +1,7 @@
 import { borderRadii, colors, dimensions } from '@foundation';
-import { convertBase100ToHex } from '@utils';
+
 import { StyleSheet } from 'react-native';
+import { convertBase100ToHex } from '@utils';
 
 const styles = StyleSheet.create({
   backgroundOverlay: {

@@ -1,13 +1,10 @@
-import { ContactListQueryPageItem } from '@hooks';
 import { ChatRoom } from '@types';
+import { ContactListQueryPageItem } from '@hooks';
 
 export interface Props {
   data: {
-    id: number;
-    type: 'image' | 'video';
     shareUrl: string;
-    screen: string;
-    flow: 'post' | 'ugc';
+    insightId: number;
   };
   onSubmit: () => void;
   onBack: () => void;
