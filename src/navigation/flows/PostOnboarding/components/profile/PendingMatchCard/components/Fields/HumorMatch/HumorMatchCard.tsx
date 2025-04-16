@@ -82,6 +82,14 @@ const HumorMatchCard = ({
   };
   const [currentInsight, setCurrentInsight] = useState(0);
 
+  const [isCardLongPressed, setIsCardLongPressed] = useState(false);
+  const onHoldCard = () => {
+    setIsCardLongPressed(true);
+  };
+  const onReleaseCard = () => {
+    setIsCardLongPressed(false);
+  };
+
   return (
     <>
       <View style={styles.wrapper}>
@@ -132,12 +140,15 @@ const HumorMatchCard = ({
             </View>
           }
         >
-          <View
+          <Pressable
             style={
               showComplimentSection
                 ? styles.vibeInfoViewTopCorner
                 : styles.vibeInfoViewAllCorner
             }
+            onLongPress={onHoldCard}
+            onPressIn={onHoldCard}
+            onPressOut={onReleaseCard}
           >
             <LinearGradient
               colors={POV_INFO_BG}
@@ -151,6 +162,7 @@ const HumorMatchCard = ({
               <BothVibeGradientHeader />
               <View style={styles.stackCardsWrap}>
                 <StackCardsSliderView
+                  isCardLongPressed={isCardLongPressed}
                   isPovCardVisible={!isPreviewOpen && isPovCardVisible}
                   povDetails={povDetails}
                   setCurrentInsight={setCurrentInsight}
@@ -158,17 +170,17 @@ const HumorMatchCard = ({
                   onPress={onTapStackCard}
                 />
               </View>
-              <Pressable onPress={onTapCommonMeme}>
-                <CommonMemeStack
-                  images={listToRender
-                    .map((p) =>
-                      p.contentType === 'image' ? p.contentUrl : p.thumbnailUrl
-                    )
-                    .slice(0, 3)}
-                />
-              </Pressable>
+
+              <CommonMemeStack
+                images={listToRender
+                  .map((p) =>
+                    p.contentType === 'image' ? p.contentUrl : p.thumbnailUrl
+                  )
+                  .slice(0, 3)}
+                onTapCommonMeme={onTapCommonMeme}
+              />
             </LinearGradient>
-          </View>
+          </Pressable>
         </Show>
         <Show when={listToRender.length > 0 && showComplimentSection}>
           <View style={styles.complimentWrap}>

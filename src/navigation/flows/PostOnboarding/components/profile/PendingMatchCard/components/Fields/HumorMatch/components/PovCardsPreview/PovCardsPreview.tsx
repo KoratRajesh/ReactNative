@@ -10,7 +10,6 @@ import type { Props } from './types';
 import {
   ArrowIcon,
   CrossIcon,
-  IconButton,
   MuteIcon,
   Show,
   StyledText,
@@ -49,9 +48,8 @@ const PovCardsPreview = ({
   onTapCompliment,
   selectedIndex,
 }: Props) => {
-  const { top, bottom } = useSafeAreaInsets();
-  const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
-  const bottomMenuStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
+  const { top } = useSafeAreaInsets();
+  const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
   const imageWidth = Dimensions.get('screen').width;
   const [currentIndex, setCurrentIndex] = useState(selectedIndex);
   const ref = useRef<ICarouselInstance>(null);
@@ -219,18 +217,6 @@ const PovCardsPreview = ({
             ) : null}
           </View>
         </View>
-        <Show when={showComplimentSection}>
-          <Pressable
-            style={[styles.complimentWrap, { bottom: dimensions[13] }]}
-            onPress={onPressCompliment}
-          >
-            <FastImage
-              source={require('@images/common/Thunder3D.webp')}
-              style={styles.complimentIcon}
-            />
-            <StyledText style={styles.complimentText}>Compliment</StyledText>
-          </Pressable>
-        </Show>
       </View>
     );
   };
@@ -240,6 +226,7 @@ const PovCardsPreview = ({
     if (onSnapToItem) onSnapToItem(index);
   };
 
+  console.log(showComplimentSection);
   return (
     <View style={styles.wrapper}>
       <LinearGradient
@@ -248,9 +235,16 @@ const PovCardsPreview = ({
         style={styles.screenBgGradient}
       />
       <View style={[styles.headerView, wrapperStyle]}>
-        <Pressable style={styles.closeButtonWrap} onPress={onClose}>
-          <CrossIcon color={colors.background.white} size={dimensions[6]} />
-        </Pressable>
+        <View style={styles.headerInside}>
+          <Pressable style={styles.closeButtonWrap} onPress={onClose}>
+            <CrossIcon color={colors.background.white} size={dimensions[6]} />
+          </Pressable>
+          <Show when={listToRender.length > 1}>
+            <StyledText style={styles.insightsCount} variant="b2-m">{`${
+              currentIndex + 1
+            }/${listToRender.length}`}</StyledText>
+          </Show>
+        </View>
       </View>
       <BothVibeGradientHeader />
       <View style={styles.cardsView}>
@@ -273,38 +267,49 @@ const PovCardsPreview = ({
           />
         </View>
       </View>
-      <Show when={listToRender.length > 1}>
-        <View style={[styles.footerView, bottomMenuStyle]}>
-          <View
-            style={{
-              transform: [{ scaleX: -1 }],
-              opacity: currentIndex !== 0 ? 1 : 0,
-            }}
+      <Show when={showComplimentSection || listToRender.length > 1}>
+        <View style={styles.footerView}>
+          <Pressable
+            style={[
+              styles.prevBtn,
+              {
+                transform: [{ scaleX: -1 }],
+                opacity: currentIndex !== 0 ? 1 : 0,
+              },
+            ]}
+            onPress={onPressPrev}
           >
-            <IconButton
-              showShadow
-              icon={<ArrowIcon size={dimensions[5]} />}
-              isDisabled={currentIndex === 0}
-              size="xl"
-              onPress={onPressPrev}
+            <ArrowIcon
+              color={colors.background.tidalGreen}
+              size={dimensions[4]}
             />
-          </View>
-          <StyledText style={styles.insightsCount}>{`${currentIndex + 1}/${
-            listToRender.length
-          }`}</StyledText>
-          <View
-            style={{
-              opacity: currentIndex < listToRender.length - 1 ? 1 : 0,
-            }}
+          </Pressable>
+          <Show when={showComplimentSection}>
+            <Pressable
+              style={styles.complimentWrap}
+              onPress={onPressCompliment}
+            >
+              <FastImage
+                source={require('@images/common/Thunder3D.webp')}
+                style={styles.complimentIcon}
+              />
+              <StyledText style={styles.complimentText}>Compliment</StyledText>
+            </Pressable>
+          </Show>
+          <Pressable
+            style={[
+              styles.nextBtn,
+              {
+                opacity: currentIndex < listToRender.length - 1 ? 1 : 0,
+              },
+            ]}
+            onPress={onPressNext}
           >
-            <IconButton
-              showShadow
-              icon={<ArrowIcon size={dimensions[5]} />}
-              isDisabled={currentIndex === listToRender.length - 1}
-              size="xl"
-              onPress={onPressNext}
+            <ArrowIcon
+              color={colors.background.tidalGreen}
+              size={dimensions[4]}
             />
-          </View>
+          </Pressable>
         </View>
       </Show>
     </View>

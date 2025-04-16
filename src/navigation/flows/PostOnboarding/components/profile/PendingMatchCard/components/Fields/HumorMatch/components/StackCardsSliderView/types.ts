@@ -4,5 +4,6 @@ export type Props = {
   version: number; // version of the card enum is 0,2
   onPress: (index: number) => void;
   isPovCardVisible: boolean;
+  isCardLongPressed: boolean;
   setCurrentInsight: React.Dispatch<React.SetStateAction<number>>;
 };

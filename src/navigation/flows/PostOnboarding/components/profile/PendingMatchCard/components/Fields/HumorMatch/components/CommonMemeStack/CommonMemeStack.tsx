@@ -1,11 +1,11 @@
-import { View, Image } from 'react-native';
+import { View, Image, Pressable } from 'react-native';
 import styles from './styles';
 import { Props } from './types';
 import { ForwardIcon, StyledText } from '@components';
 import { colors } from '@foundation';
 import { LinearGradient } from 'expo-linear-gradient';
 
-const CommonMemeStack = ({ images }: Props) => {
+const CommonMemeStack = ({ images, onTapCommonMeme }: Props) => {
   return (
     <LinearGradient
       colors={['#152D3F', '#194548', '#3F8EA1']}
@@ -14,7 +14,10 @@ const CommonMemeStack = ({ images }: Props) => {
       start={{ x: 0, y: 0 }}
       style={styles.wrapper}
     >
-      <View style={[styles.insideWrapper, { paddingLeft: images.length * 8 }]}>
+      <Pressable
+        style={[styles.insideWrapper, { paddingLeft: images.length * 8 }]}
+        onPress={onTapCommonMeme}
+      >
         <View
           style={[styles.container, { width: 24 + 8 * (images.length - 1) }]}
         >
@@ -42,7 +45,7 @@ const CommonMemeStack = ({ images }: Props) => {
           Memes in common
         </StyledText>
         <ForwardIcon color={colors.background.tidalGreen} size={12} />
-      </View>
+      </Pressable>
     </LinearGradient>
   );
 };

@@ -27,6 +27,7 @@ const StackCardsSliderView = ({
   version,
   onPress,
   isPovCardVisible,
+  isCardLongPressed,
   setCurrentInsight,
 }: Props) => {
   const prevIsPovVisibleRef = useRef(isPovCardVisible);
@@ -187,6 +188,18 @@ const StackCardsSliderView = ({
     setStopAnimation(false);
     progressRef.current?.play();
   };
+
+  const prevCardLongPressed = useRef<boolean>(false);
+  useEffect(() => {
+    if (prevCardLongPressed.current !== isCardLongPressed) {
+      prevCardLongPressed.current = isCardLongPressed;
+      if (isCardLongPressed) {
+        onHoldCard();
+      } else {
+        onReleaseCard();
+      }
+    }
+  }, [isCardLongPressed]);
 
   return (
     <View style={styles.container}>
