@@ -8,4 +8,5 @@ export interface Props extends StyledTextProps {
   containerStyle?: ViewStyle; // Custom container styles
   onFinish?: () => void;
   forPovCard?: boolean;
+  disableHaptics?: boolean;
 }
