@@ -1,6 +1,5 @@
-import { borderRadii, colors, dimensions } from '@foundation';
-import { convertBase100ToHex } from '@utils';
-import { Dimensions, Platform, StyleSheet } from 'react-native';
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
+import { Dimensions, StyleSheet } from 'react-native';
 
 const bg_color = 'rgba(0,0,0,0.40)';
 
@@ -11,42 +10,45 @@ const styles = StyleSheet.create({
   },
   carouselWrap: {
     alignSelf: 'center',
+    height: '100%',
     width: '100%',
   },
   closeButtonWrap: {
     alignSelf: 'flex-start',
     padding: dimensions[1],
   },
-  complimentIcon: { aspectRatio: 1, height: dimensions[4] },
+  complimentIcon: { aspectRatio: 1, height: dimensions[4], top: 2 },
   complimentText: { color: colors.common.white },
   complimentWrap: {
     alignItems: 'center',
-    backgroundColor: colors.common.black + convertBase100ToHex(44),
+    backgroundColor: colors.primary.yaleBlue,
     borderRadius: borderRadii.full,
     flexDirection: 'row',
-    gap: dimensions[2],
+    gap: dimensions[1.5],
+    height: dimensions[9],
     paddingHorizontal: dimensions[3],
-    paddingVertical: dimensions[2],
-    position: 'absolute',
   },
   content: { flex: 1 },
-  dataContentStyle: { gap: 12, paddingHorizontal: dimensions[4] },
+  dataContentStyle: { gap: dimensions[3], paddingHorizontal: dimensions[4] },
   footerView: {
-    alignItems: 'center',
     backgroundColor: colors.common.black,
     flexDirection: 'row',
-    paddingHorizontal: dimensions[5],
-    paddingTop: dimensions[3],
+    height: dimensions[18],
+    justifyContent: 'center',
+    paddingTop: dimensions[2],
   },
   gradient: {
     ...StyleSheet.absoluteFillObject,
+  },
+  headerInside: {
+    alignItems: 'center',
+    flexDirection: 'row',
   },
   headerView: {
     paddingBottom: dimensions[3],
     paddingHorizontal: dimensions[3],
   },
   insideWrapper: {
-    marginTop: dimensions[4],
     width: '100%',
   },
   insightText: {
@@ -55,15 +57,17 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   insightWrap: {
-    height: dimensions[20],
+    height: dimensions[18],
     justifyContent: 'center',
+    marginTop: dimensions[3],
     paddingHorizontal: dimensions[8],
     textAlign: 'center',
   },
   insightsCount: {
     color: colors.divider.dividerBlueDiv,
-    flex: 1,
+    position: 'absolute',
     textAlign: 'center',
+    width: '100%',
   },
   loaderWrapper: {
     height: '100%',
@@ -80,7 +84,6 @@ const styles = StyleSheet.create({
   mediaWrap: {
     flex: 1,
     justifyContent: 'flex-end',
-    marginBottom: dimensions[4],
     width: '100%',
   },
   muteIcon: {
@@ -93,6 +96,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     position: 'absolute',
     right: 12,
+  },
+  nextBtn: {
+    backgroundColor: colors.common.black,
+    borderColor: colors.typography.onyx,
+    borderRadius: borderRadii.full,
+    borderWidth: borderWidths.normal,
+    padding: dimensions[2],
+    position: 'absolute',
+    right: dimensions[5],
+    top: dimensions[2.5],
   },
   povContainer: {
     borderRadius: borderRadii.sm,
@@ -109,6 +122,16 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: '50%',
   },
+  prevBtn: {
+    backgroundColor: colors.common.black,
+    borderColor: colors.typography.onyx,
+    borderRadius: borderRadii.full,
+    borderWidth: borderWidths.normal,
+    left: dimensions[5],
+    padding: dimensions[2],
+    position: 'absolute',
+    top: dimensions[2.5],
+  },
   previewIcon: {
     height: 40,
     left: '45%',
@@ -120,8 +143,7 @@ const styles = StyleSheet.create({
   renderItemWrap: {
     alignItems: 'center',
     flex: 1,
-    gap: dimensions[2],
-    marginBottom: Platform.OS === 'ios' ? dimensions[12] : dimensions[8],
+    gap: dimensions[3],
     paddingHorizontal: dimensions[2],
   },
   screenBgGradient: {

@@ -26,9 +26,11 @@ const ComplimentSection = ({
   variant,
   meta,
   bgColor,
+  onPress,
 }: Props) => {
   const handleComplimentPress = useContext(ComplimentSectionContext);
   const onPressCompliment = () => {
+    if (onPress) onPress();
     handleComplimentPress(section, meta);
   };
 

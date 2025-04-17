@@ -7,4 +7,5 @@ export type Props = {
   variant: 'blue' | 'green';
   meta?: { index?: number; meme?: MatchUgcMemes };
   bgColor?: ColorValue;
+  onPress?: () => void;
 };
