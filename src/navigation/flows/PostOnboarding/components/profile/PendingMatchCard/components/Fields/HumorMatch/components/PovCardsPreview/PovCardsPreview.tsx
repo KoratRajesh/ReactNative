@@ -72,25 +72,23 @@ const PovCardsPreview = ({
     return modifiedList.filter((item) => item.cardType === 'schmooze_predicts');
   }, [povDetails, version]);
 
-  const onPressPrev = () => {
+  const logNavigationEvent = (forward: boolean) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.POV2Preview,
       eventName: 'navigation button',
       properties: {
-        direction: 'backward',
+        direction: forward ? 'forward' : 'backward',
       },
     });
+  };
+
+  const onPressPrev = () => {
+    logNavigationEvent(false);
     ref.current?.scrollTo({ count: -1, animated: true });
   };
 
   const onPressNext = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.POV2Preview,
-      eventName: 'navigation button',
-      properties: {
-        direction: 'forward',
-      },
-    });
+    logNavigationEvent(true);
     ref.current?.scrollTo({ count: 1, animated: true });
   };
 
@@ -245,7 +243,23 @@ const PovCardsPreview = ({
     );
   };
 
+  const logSwipeEvent = (forward: boolean) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.POV2Preview,
+      eventName: 'navigation Swipe',
+      properties: {
+        direction: forward ? 'forward' : 'backward',
+      },
+    });
+  };
+
   const onIndexChange = (index: number) => {
+    if (currentIndex !== index && currentIndex < index) {
+      logSwipeEvent(true);
+    }
+    if (currentIndex !== index && currentIndex > index) {
+      logSwipeEvent(false);
+    }
     setCurrentIndex(index);
     if (onSnapToItem) onSnapToItem(index);
   };

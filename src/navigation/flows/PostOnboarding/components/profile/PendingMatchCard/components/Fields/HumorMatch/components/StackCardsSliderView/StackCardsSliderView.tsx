@@ -175,7 +175,6 @@ const StackCardsSliderView = ({
       prevIsPovVisibleRef.current = isPovCardVisible;
       if (!isPovCardVisible) {
         setStartTyping(false);
-        logEvent(true);
         if (progressRef.current) {
           progressRef.current.reset();
         }
