@@ -197,6 +197,7 @@ const HumorMatchCard = ({
                   isPovCardVisible={!isPreviewOpen && isPovCardVisible}
                   povDetails={povDetails}
                   setCurrentInsight={setCurrentInsight}
+                  variant={variant}
                   version={version}
                   onPress={onTapStackCard}
                 />
