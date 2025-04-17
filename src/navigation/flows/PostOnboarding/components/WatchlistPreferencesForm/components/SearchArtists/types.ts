@@ -6,6 +6,7 @@ export interface Props {
   maxItemsCount: number;
   onAdd: (item: WatchlistItem) => void;
   onRemove: (item: WatchlistItem) => void;
+  flow: string;
 }
 
 export interface ItemRowProps {
