@@ -35,11 +35,13 @@ import AnimatedLottieView from 'lottie-react-native';
 import { ResizeMode, Video } from 'expo-av';
 import { VideoContent } from '@components';
 import convertToProxy from 'react-native-video-cache';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const BG_COLORS = ['#194649', '#13233B'];
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 const PovCardsPreview = ({
+  variant,
   povDetails,
   version,
   onSnapToItem,
@@ -71,13 +73,35 @@ const PovCardsPreview = ({
   }, [povDetails, version]);
 
   const onPressPrev = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.POV2Preview,
+      eventName: 'navigation button',
+      properties: {
+        direction: 'backward',
+      },
+    });
     ref.current?.scrollTo({ count: -1, animated: true });
   };
 
   const onPressNext = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.POV2Preview,
+      eventName: 'navigation button',
+      properties: {
+        direction: 'forward',
+      },
+    });
     ref.current?.scrollTo({ count: 1, animated: true });
   };
+
   const onPressCompliment = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.POV2Preview,
+      eventName: 'compliment CTA clicked',
+      properties: {
+        from: variant === 'green' ? 'PR' : 'SY',
+      },
+    });
     onTapCompliment(currentIndex);
   };
 

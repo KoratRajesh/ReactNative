@@ -411,6 +411,13 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     );
 
     const onPressFab = () => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.FabNew,
+        eventName: 'button clicked',
+        properties: {
+          from: variant === 'green' ? 'PR' : 'SY',
+        },
+      });
       showActionModal();
     };
 
