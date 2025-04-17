@@ -130,7 +130,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const [localMatchData, setLocalMatchData] = useState<MatchProfile>();
   const [nudgePrompted, setNudgePrompted] = useState(false);
 
-  const [isPopularModalVisible, setIsPopularModalVisible] = useState(true);
+  const [isPopularModalVisible, setIsPopularModalVisible] = useState(false);
   const openPopularModal = () => setIsPopularModalVisible(true);
   const closePopularModal = () => setIsPopularModalVisible(false);
 
