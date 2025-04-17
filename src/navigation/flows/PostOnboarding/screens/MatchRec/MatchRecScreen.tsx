@@ -130,7 +130,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const [localMatchData, setLocalMatchData] = useState<MatchProfile>();
   const [nudgePrompted, setNudgePrompted] = useState(false);
 
-  const [isPopularModalVisible, setIsPopularModalVisible] = useState(false);
+  const [isPopularModalVisible, setIsPopularModalVisible] = useState(true);
   const openPopularModal = () => setIsPopularModalVisible(true);
   const closePopularModal = () => setIsPopularModalVisible(false);
 
@@ -694,7 +694,12 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             />
           </Show>
         </View>
-        <Modal transparent animationType="fade" visible={isPopularModalVisible}>
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={isPopularModalVisible}
+        >
           <PopularProfileModal
             uri={selfProfilePhoto}
             userId={localMatchData?.otherUserProfile.userId ?? 0}
