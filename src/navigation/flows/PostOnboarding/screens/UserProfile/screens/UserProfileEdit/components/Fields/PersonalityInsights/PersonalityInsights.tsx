@@ -15,7 +15,6 @@ import {
 } from '@navigation/flows/PostOnboarding/screens/UGC/screens/UgcMemePreview/gridCalculator';
 import { colors, dimensions } from '@foundation';
 import { forwardRef, useCallback, useImperativeHandle, useRef } from 'react';
-
 import AnimatedLottieView from 'lottie-react-native';
 import FastImage from 'react-native-fast-image';
 import { FieldRef } from '../types';
@@ -23,16 +22,20 @@ import { FlatList } from 'react-native-gesture-handler';
 import { Props } from './types';
 import SectionUpdateSheet from '../../SectionUpdateSheet';
 import styles from './styles';
+import { useFetchMyProfileMemeInsightsQuery } from '@hooks';
+import { MyPersonalityInsightCard } from '@navigation/flows/PostOnboarding/screens/MemePersonalityInsights/components';
 
 const itemWidth = calculateItemWitdh(20, 6, Dimensions.get('screen').width);
 const PersonalityInsightsField = forwardRef<FieldRef, Props>(
-  ({ onTapAddNewInsite, onTapreorder, isEmpty }, ref) => {
+  ({ onTapAddNewInsite, onTapreorder }, ref) => {
     const lottieRef = useRef<AnimatedLottieView>(null);
     const openSheet = () => {
       // onTapAddNewInsite();
     };
     useImperativeHandle(ref, () => ({ onAddField: openSheet }));
-    const data = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+    const { data: insightsData = [] } = useFetchMyProfileMemeInsightsQuery({
+      select: (data) => data.insights ?? [],
+    });
     const menuSheetRef = useRef<BottomModalRef>(null);
 
     // const [currentIndex, setCurrentIndex] = useState(0);
@@ -46,12 +49,6 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
         // setCurrentIndex(viewableItems[0].index);
       }
     }, []);
-
-    // const [imageDimensions, setImageDimensions] = useState({
-    //   height: 0,
-    //   width: 0,
-    // });
-    // console.log(currentIndex, imageDimensions); //TODO:
 
     const onPressItem = useCallback((item: number, index: number) => {
       console.log(item, index);
@@ -75,7 +72,6 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
           <Pressable
             key={item.externalId}
             style={styles.tileWrapper}
-            // onLayout={(e) => setImageDimensions(e.nativeEvent.layout)}
             onPress={() => onPressItem(item, index)}
           >
             <View
@@ -86,11 +82,7 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
                 },
               ]}
             >
-              <FastImage
-                resizeMode="cover"
-                source={require('@images/meme-personality-insights/temp.png')}
-                style={styles.image}
-              />
+              <MyPersonalityInsightCard insight={item} variant="md" />
             </View>
           </Pressable>
           <View style={styles.editIconWrap}>
@@ -115,9 +107,9 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
             <StyledText style={styles.headingText} variant="h3">
               My personality
             </StyledText>
-            <Show when={!isEmpty}>
+            <Show when={insightsData.length > 0}>
               <StyledText style={styles.headingText} variant="b2-m">
-                Added 1/10
+                {`Added ${insightsData.length}/10`}
               </StyledText>
             </Show>
           </View>
@@ -126,7 +118,7 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
           </StyledText>
         </View>
         <Show
-          when={!isEmpty}
+          when={insightsData.length > 0}
           fallback={
             <View>
               <FastImage
@@ -177,7 +169,7 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
         >
           <View style={styles.contentWrapper}>
             <View style={styles.header}>
-              <Show when={data.length > 1}>
+              <Show when={insightsData.length > 1}>
                 <Pressable style={styles.headerButton} onPress={onTapreorder}>
                   <RearrangeIcon color={colors.primary.yaleBlue} />
                   <StyledText style={styles.title} variant="b2-m">
@@ -185,7 +177,7 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
                   </StyledText>
                 </Pressable>
               </Show>
-              <Show when={data.length < 10}>
+              <Show when={insightsData.length < 10}>
                 <Pressable
                   style={styles.headerButton}
                   onPress={onTapAddNewInsite}
@@ -203,10 +195,10 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
               pagingEnabled
               bounces={false}
               contentContainerStyle={styles.contentContainerStyle}
-              data={data}
+              data={insightsData}
               decelerationRate={Platform.OS === 'ios' ? 0 : 'fast'}
               renderItem={renderItem}
-              scrollEnabled={data.length > 1}
+              scrollEnabled={insightsData.length > 1}
               scrollEventThrottle={16}
               showsHorizontalScrollIndicator={false}
               snapToInterval={itemWidth + gutter}

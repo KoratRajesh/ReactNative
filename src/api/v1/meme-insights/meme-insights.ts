@@ -38,6 +38,42 @@ const shareInsightInternal = async ({ insightId, chatroomIds }) => {
   return result;
 };
 
+const getMyProfileInsights = async () => {
+  const result = await fetcher<MemeInsightResponseRaw>(`${BASE_URL}/profile`, {
+    method: 'GET',
+  });
+
+  const parsedResult = result.data.insights.map((insight) => {
+    return {
+      gradient: insight.gradient,
+      graphic: insight.graphic,
+      highlightWords: insight.highlight_words,
+      id: insight.id,
+      insightText: insight.insight_text,
+      status: insight.status,
+      pattern: insight.pattern,
+      shareUrl: insight.share_url,
+    };
+  }) as MemeInsight[];
+  return {
+    insights: parsedResult,
+  };
+};
+
+const addtToProfileInsight = async ({
+  insightIds,
+}: {
+  insightIds: number[];
+}) => {
+  const result = await fetcher(`${BASE_URL}/profile`, {
+    body: JSON.stringify({
+      insight_ids: insightIds,
+    }),
+    method: 'POST',
+  });
+  return result;
+};
+
 const shareInsightExternal = async ({ insightId, platformId }) => {
   const result = await fetcher(`${BASE_URL}/${insightId}/share/external`, {
     body: JSON.stringify({
@@ -99,6 +135,8 @@ export {
   insightFeedback,
   shareInsightExternal,
   shareInsightInternal,
+  addtToProfileInsight,
+  getMyProfileInsights,
   insightDownload,
   insightScreenshot,
 };

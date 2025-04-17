@@ -200,6 +200,7 @@ const QueryKeyGenerator = {
   BingelistData: () => ['bingelist', 'data'],
   SchmoozedYouFilterField: () => ['schmoozed-you', 'filter', 'field'],
   MemeInsights: () => ['meme', 'insights'],
+  MyProfileMemeInsights: () => ['meme', 'my-profile', 'insights'],
   InsightSnackbar: () => ['insight', 'snackbar'],
 } as const;
 

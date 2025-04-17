@@ -15,7 +15,12 @@ import {
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useInsightFeedbackMutation, useUserDetailsQuery } from '@hooks';
+import {
+  useFetchMyProfileMemeInsightsQuery,
+  useInsightAddtToProfileMutation,
+  useInsightFeedbackMutation,
+  useUserDetailsQuery,
+} from '@hooks';
 
 import AddToMyProfileButtons from '../AddToMyProfileButtons';
 import AddToProfileGuideSheet from '../AddToProfileGuideSheet';
@@ -45,6 +50,11 @@ const PersonalityInsightsMainCard = ({
   const { mutateAsync } = useInsightFeedbackMutation({});
   const raysLottieRef = useRef<AnimatedLottieView>(null);
   const { mutate } = useInsightFeedbackMutation({});
+
+  const { data: insightIds = [] } = useFetchMyProfileMemeInsightsQuery({
+    select: (data) => (data.insights ?? []).map((insight) => insight.id),
+  });
+  const { mutateAsync: addCardInProfile } = useInsightAddtToProfileMutation({});
   const [showAddToMyProfile, setShowAddToMyProfile] = useState(
     isForAddProfile || insight.status === 'RELATABLE'
   );
@@ -107,7 +117,10 @@ const PersonalityInsightsMainCard = ({
     setShowShareFeedback(true);
   };
   const onTapThatsMe = () => {
-    mutateAsync({ insightId: insight.id, interactionStatus: 'RELATABLE' });
+    const updatedIds = [...insightIds, insight.id];
+    console.log(updatedIds);
+    addCardInProfile({ insightIds: updatedIds });
+    // mutateAsync({ insightId: insight.id, interactionStatus: 'RELATABLE' });
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     AnalyticsManager.logEvent({
       eventType: EventEnum.MemeInsightCard,

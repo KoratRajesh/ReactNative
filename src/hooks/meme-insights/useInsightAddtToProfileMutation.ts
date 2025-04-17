@@ -1,0 +1,84 @@
+import {
+  Logger,
+  // QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
+import { UseMutationOptions, useMutation } from '@tanstack/react-query';
+import { addtToProfileInsight } from '@api';
+import { useAuth } from '@hooks/auth';
+// import { useQueryClient } from '@providers';
+
+type InsightFeedbackApi = typeof addtToProfileInsight;
+type ApiParams = Parameters<InsightFeedbackApi>[0];
+type ApiReturnType = ReturnType<InsightFeedbackApi>;
+
+type MutationArgs = Omit<ApiParams, 'authToken'>;
+
+type Options = Omit<
+  UseMutationOptions<Awaited<ApiReturnType>, unknown, MutationArgs>,
+  'mutationFn'
+>;
+const useInsightAddtToProfileMutation = ({
+  onError,
+  onSuccess,
+  ...options
+}: Options) => {
+  const authToken = useAuth((auth) => auth.token);
+  // const queryClient = useQueryClient();
+  if (!authToken) {
+    throw Error('not auth');
+  }
+  const mutation = useMutation({
+    mutationFn: async ({ insightIds }) => {
+      return await addtToProfileInsight({
+        insightIds,
+      });
+    },
+    onMutate: () => {
+      // onMutate: (data) => {
+      //   queryClient.setQueryData<MemeInsightQueryData>(
+      //     QueryKeyGenerator.MemeInsights(),
+      //     (prev) => {
+      //       if (!prev) return prev;
+      //       return {
+      //         ...prev,
+      //         insights: prev.insights.map((i) => {
+      //           if (data.insightId === i.id) {
+      //             return {
+      //               ...i,
+      //               status: data.interactionStatus,
+      //             };
+      //           }
+      //           return {
+      //             ...i,
+      //           };
+      //         }),
+      //       };
+      //     }
+      //   );
+    },
+    onSuccess: (data, variables, context) => {
+      if (onSuccess) {
+        onSuccess(data, variables, context);
+      }
+    },
+
+    onError(error, variables, context) {
+      if (onError) {
+        onError(error, variables, context);
+      }
+      Logger.error({ error: error as Error });
+    },
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
+    ...options,
+  });
+  return mutation;
+};
+
+export default useInsightAddtToProfileMutation;

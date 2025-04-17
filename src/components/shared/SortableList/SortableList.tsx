@@ -45,9 +45,9 @@ const List = ({
             scrollY={scrollY}
             isEditingEnabled={
               isEditingEnabled
-                ? child.props.id.includes('placeholder-')
-                  ? false
-                  : true
+                ? typeof child.props.id === 'string'
+                  ? !child.props.id.includes('placeholder-')
+                  : child.props.id !== 0
                 : false
             }
             onActivated={onActivated}
