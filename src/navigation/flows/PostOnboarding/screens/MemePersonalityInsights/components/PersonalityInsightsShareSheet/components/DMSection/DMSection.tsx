@@ -50,7 +50,7 @@ const DMSection = ({
         <View style={styles.wrapper}>
           <View style={styles.headerWrapper}>
             <StyledText variant="h4">DM&apos;s</StyledText>
-            <Show when={totalCount > 0}>
+            <Show when={totalCount > 10}>
               <Pressable style={{ padding: 2 }} onPress={onPressSearch}>
                 <SearchIcon color={colors.primary.yaleBlue} size={20} />
               </Pressable>
