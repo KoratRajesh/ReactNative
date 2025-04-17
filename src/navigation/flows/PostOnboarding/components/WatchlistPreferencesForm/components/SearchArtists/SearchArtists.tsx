@@ -6,9 +6,11 @@ const SearchArtists = ({
   maxItemsCount,
   onAdd,
   onRemove,
+  flow,
 }: Props) => {
   return (
     <BottomSheetSearch
+      flow={flow}
       maxItemsCount={maxItemsCount}
       selectedItems={musicItems}
       onAdd={onAdd}

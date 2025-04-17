@@ -24,12 +24,14 @@ import {
 } from '@navigation/flows/Onboarding/screens/ArtistPreferences/providers/SearchTermValueContext';
 import ItemRow from '../ItemRow';
 import { UnregisteredArtist } from '@types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const BottomSheetSearchBar = ({
   selectedItems,
   onAdd,
   maxItemsCount,
   onRemove,
+  flow,
 }: Props) => {
   const setSearchTerm = useContext(SearchTermSetterContext);
   const searchTerm = useContext(SearchTermValueContext);
@@ -79,6 +81,16 @@ const BottomSheetSearchBar = ({
     return () => listener.remove();
   }, []);
 
+  const onTapCard = () => {
+    if (flow === 'onboarding') {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.OnboardingPlaylist,
+        eventName: 'placeholder click',
+      });
+    }
+    searchBarRef.current?.focus();
+  };
+
   return (
     <>
       <Show when={!hasListReachedLimit}>
@@ -91,7 +103,7 @@ const BottomSheetSearchBar = ({
       <ItemRow
         items={selectedItems}
         maxItemsCount={maxItemsCount}
-        onPress={() => searchBarRef.current?.focus()}
+        onPress={onTapCard}
         onRemove={onRemove}
       />
       <Show when={isSearchResultsVisible}>

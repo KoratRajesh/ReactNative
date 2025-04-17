@@ -7,6 +7,7 @@ export interface Props {
   onScreenPress: () => void;
   onRemove: (item: Artist) => void;
   maxItemsCount: number;
+  flow: string;
 }
 
 export interface TileProps {
