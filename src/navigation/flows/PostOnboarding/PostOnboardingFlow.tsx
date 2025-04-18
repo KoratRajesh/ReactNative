@@ -1850,8 +1850,6 @@ const PostOnboardingFlow = () => {
   };
 
   const startUxCamRecordingIfEligible = useCallback(async () => {
-    console.log('checking uxcam eligibility', state);
-
     if (
       state &&
       (!state.routes[state.routes.length - 1].params ||
@@ -1859,12 +1857,12 @@ const PostOnboardingFlow = () => {
           'NonCSChatMessagesList')
     ) {
       console.log('startUxCamRecordingIfEligible');
-      AnalyticsManager.startRecording();
+      if (user?.allowUxCamRecording ?? true) AnalyticsManager.startRecording();
     } else {
       RNUxcam.default.pauseScreenRecording();
     }
     checkedForUXCam.current = true;
-  }, [state]);
+  }, [state, user?.allowUxCamRecording]);
 
   useEffect(() => {
     primitiveStorage.set(StorageKeys.IsOnboardingComplete, true);
