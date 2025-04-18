@@ -16,6 +16,7 @@ import type { Props } from './types';
 import { styles } from './styles';
 import FastImage from 'react-native-fast-image';
 import { ComplimentSectionContext } from '../../CardContent/CardContent';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const POV_INFO_BG = ['#194649', '#13233B'];
 const HumorMatchCard = ({
@@ -69,6 +70,13 @@ const HumorMatchCard = ({
   };
 
   const onTapCommonMeme = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.POV2,
+      eventName: 'insight CTA',
+      properties: {
+        from: variant === 'green' ? 'PR' : 'SY',
+      },
+    });
     setTimeout(() => {
       setIsPreviewOpen(true);
     }, 350);
@@ -81,6 +89,34 @@ const HumorMatchCard = ({
     handleComplimentPress(section, { index });
   };
   const [currentInsight, setCurrentInsight] = useState(0);
+
+  const [isCardLongPressed, setIsCardLongPressed] = useState(false);
+  const onHoldCard = () => {
+    setIsCardLongPressed(true);
+  };
+  const onReleaseCard = () => {
+    setIsCardLongPressed(false);
+  };
+
+  const onTapLockedInsight = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.POV2,
+      eventName: 'insight locked',
+      properties: {
+        from: variant === 'green' ? 'PR' : 'SY',
+      },
+    });
+  };
+
+  const onTapExternalCompliment = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.POV2,
+      eventName: 'compliment CTA clicked',
+      properties: {
+        from: variant === 'green' ? 'PR' : 'SY',
+      },
+    });
+  };
 
   return (
     <>
@@ -114,7 +150,10 @@ const HumorMatchCard = ({
         <Show
           when={listToRender.length > 0}
           fallback={
-            <View style={styles.vibeInfoViewAllCorner}>
+            <Pressable
+              style={styles.vibeInfoViewAllCorner}
+              onPress={onTapLockedInsight}
+            >
               <LinearGradient
                 colors={POV_INFO_BG}
                 locations={[0, 1]}
@@ -129,15 +168,18 @@ const HumorMatchCard = ({
                   Swipe more memes mindfully to see how you vibe with profiles
                 </StyledText>
               </LinearGradient>
-            </View>
+            </Pressable>
           }
         >
-          <View
+          <Pressable
             style={
               showComplimentSection
                 ? styles.vibeInfoViewTopCorner
                 : styles.vibeInfoViewAllCorner
             }
+            onLongPress={onHoldCard}
+            onPressIn={onHoldCard}
+            onPressOut={onReleaseCard}
           >
             <LinearGradient
               colors={POV_INFO_BG}
@@ -151,24 +193,26 @@ const HumorMatchCard = ({
               <BothVibeGradientHeader />
               <View style={styles.stackCardsWrap}>
                 <StackCardsSliderView
+                  isCardLongPressed={isCardLongPressed}
                   isPovCardVisible={!isPreviewOpen && isPovCardVisible}
                   povDetails={povDetails}
                   setCurrentInsight={setCurrentInsight}
+                  variant={variant}
                   version={version}
                   onPress={onTapStackCard}
                 />
               </View>
-              <Pressable onPress={onTapCommonMeme}>
-                <CommonMemeStack
-                  images={listToRender
-                    .map((p) =>
-                      p.contentType === 'image' ? p.contentUrl : p.thumbnailUrl
-                    )
-                    .slice(0, 3)}
-                />
-              </Pressable>
+
+              <CommonMemeStack
+                images={listToRender
+                  .map((p) =>
+                    p.contentType === 'image' ? p.contentUrl : p.thumbnailUrl
+                  )
+                  .slice(0, 3)}
+                onTapCommonMeme={onTapCommonMeme}
+              />
             </LinearGradient>
-          </View>
+          </Pressable>
         </Show>
         <Show when={listToRender.length > 0 && showComplimentSection}>
           <View style={styles.complimentWrap}>
@@ -177,6 +221,7 @@ const HumorMatchCard = ({
               borderRadius={12}
               section={section}
               variant={variant}
+              onPress={onTapExternalCompliment}
             />
           </View>
         </Show>

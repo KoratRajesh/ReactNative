@@ -14,6 +14,7 @@ const AnimatedText = ({
   style,
   onFinish,
   forPovCard = false,
+  disableHaptics = false,
   ...props
 }: Props) => {
   const wordsArr = content.trim().split(' ');
@@ -72,19 +73,20 @@ const AnimatedText = ({
     });
 
     // Fire one haptic per word, exactly when that word starts animating
-    wordsArr.forEach((_, i) => {
-      const delay = i * delayPerWord;
-
-      setTimeout(() => {
-        if (Platform.OS === 'ios') {
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-        } else {
-          Vibration.cancel(); // avoid overlapping buzzes
-          Vibration.vibrate(10);
-        }
-      }, delay);
-    });
-  }, [duration, wordsArr, onFinish]);
+    if (!disableHaptics) {
+      wordsArr.forEach((_, i) => {
+        const delay = i * delayPerWord;
+        setTimeout(() => {
+          if (Platform.OS === 'ios') {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+          } else {
+            Vibration.cancel(); // avoid overlapping buzzes
+            Vibration.vibrate(10);
+          }
+        }, delay);
+      });
+    }
+  }, [duration, wordsArr, disableHaptics, onFinish]);
 
   useEffect(() => {
     if (hasAnimatedOnce.current) return;
@@ -97,7 +99,7 @@ const AnimatedText = ({
   }, [forPovCard, animated, povAnimated]);
 
   useEffect(() => {
-    if (forPovCard) return;
+    if (forPovCard || disableHaptics) return;
     const interval = setInterval(() => {
       if (didAnimationFinish) {
         clearInterval(interval);
@@ -111,7 +113,7 @@ const AnimatedText = ({
     }, (duration * 1.1) / 5);
 
     return () => clearInterval(interval);
-  }, [forPovCard, didAnimationFinish, duration]);
+  }, [forPovCard, didAnimationFinish, duration, disableHaptics]);
 
   return (
     <View style={[containerStyle, styles.textWrapper]}>
