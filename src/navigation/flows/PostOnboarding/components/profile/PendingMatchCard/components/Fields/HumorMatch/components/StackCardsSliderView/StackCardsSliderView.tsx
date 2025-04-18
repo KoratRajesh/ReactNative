@@ -12,6 +12,7 @@ import Animated, {
 import * as RN from 'react-native';
 import { Props } from './types';
 import { Pressable } from 'react-native';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const SPACING = 8;
 const SCALE_DIFF = 0.05;
@@ -27,7 +28,9 @@ const StackCardsSliderView = ({
   version,
   onPress,
   isPovCardVisible,
+  isCardLongPressed,
   setCurrentInsight,
+  variant,
 }: Props) => {
   const prevIsPovVisibleRef = useRef(isPovCardVisible);
   const [stopAnimation, setStopAnimation] = useState(!isPovCardVisible);
@@ -35,6 +38,7 @@ const StackCardsSliderView = ({
   const progressRef = useRef<AnimatedLottieView>(null);
   const currentIndexRef = useRef(0);
   const bgColorRef = useRef<string | null>(null);
+  const hapticTriggeredRef = useRef(false);
 
   const listToRender = useMemo(() => {
     const modifiedList = [...povDetails];
@@ -98,6 +102,19 @@ const StackCardsSliderView = ({
 
   const animatedStyles = [style0, style1, style2];
 
+  const logEvent = useCallback(
+    (isForLoading: boolean) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.POV2,
+        eventName: isForLoading ? 'insight loading' : 'insight generated',
+        properties: {
+          from: variant === 'green' ? 'PR' : 'SY',
+        },
+      });
+    },
+    [variant]
+  );
+
   const moveCardToBack = useCallback(() => {
     setCards((prev) => {
       const updated = [...prev];
@@ -109,11 +126,12 @@ const StackCardsSliderView = ({
         (currentIndexRef.current + 1) % listToRender.length;
       setCurrentInsight(currentIndexRef.current);
       setTimeout(() => {
+        logEvent(false);
         setStartTyping(true);
       }, 300);
       return updated;
     });
-  }, [listToRender, setCurrentInsight]);
+  }, [listToRender.length, logEvent, setCurrentInsight]);
 
   const startCycle = useCallback(() => {
     if (
@@ -125,6 +143,7 @@ const StackCardsSliderView = ({
     cycleRef.current = setInterval(() => {
       bgColorRef.current = cardColors[cardColors.length - 1];
       setStartTyping(false);
+      logEvent(true);
       progressAnim.setValue(100);
       RN.Animated.timing(progressAnim, {
         toValue: 0,
@@ -138,7 +157,7 @@ const StackCardsSliderView = ({
         animation.value = 0;
       }, RESET_DURATION);
     }, CARD_CHANGE_TIME);
-  }, [progressAnim, animation, moveCardToBack]);
+  }, [logEvent, progressAnim, animation, moveCardToBack]);
 
   useEffect(() => {
     if (!stopAnimation && cards.length > 1) {
@@ -165,11 +184,12 @@ const StackCardsSliderView = ({
           cycleRef.current = null;
         }
       } else {
+        logEvent(false);
         setStartTyping(true);
         startCycle();
       }
     }
-  }, [isPovCardVisible, startCycle]);
+  }, [isPovCardVisible, logEvent, startCycle]);
 
   const cardIndices = useMemo(() => {
     if (cards.length >= 3) return [0, 1, 2];
@@ -178,7 +198,12 @@ const StackCardsSliderView = ({
     return [];
   }, [cards.length]);
 
-  const onTypingDone = () => {};
+  const onTypingDone = () => {
+    if (!hapticTriggeredRef.current) {
+      hapticTriggeredRef.current = true;
+    }
+  };
+
   const onHoldCard = () => {
     setStopAnimation(true);
     progressRef.current?.pause();
@@ -187,6 +212,18 @@ const StackCardsSliderView = ({
     setStopAnimation(false);
     progressRef.current?.play();
   };
+
+  const prevCardLongPressed = useRef<boolean>(false);
+  useEffect(() => {
+    if (prevCardLongPressed.current !== isCardLongPressed) {
+      prevCardLongPressed.current = isCardLongPressed;
+      if (isCardLongPressed) {
+        onHoldCard();
+      } else {
+        onReleaseCard();
+      }
+    }
+  }, [isCardLongPressed]);
 
   return (
     <View style={styles.container}>
@@ -246,6 +283,7 @@ const StackCardsSliderView = ({
                     forPovCard
                     containerStyle={styles.animatedContainerStyle}
                     content={cards[index]}
+                    disableHaptics={hapticTriggeredRef.current}
                     duration={500}
                     style={styles.text}
                     variant="h3-i"

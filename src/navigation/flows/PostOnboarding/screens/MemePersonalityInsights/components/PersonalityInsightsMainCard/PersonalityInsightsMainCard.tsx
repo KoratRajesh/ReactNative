@@ -302,6 +302,7 @@ const PersonalityInsightsMainCard = ({
               onLoad={onImageLoad}
             />
             <HighlightedText
+              exactMatch
               backgroundColor={colors.common.black + convertBase100ToHex(80)}
               color={colors.background.tidalGreen}
               coloredWords={insight.highlightWords}

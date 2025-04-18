@@ -20,7 +20,11 @@ Props) => {
   const onCopyPress = () => {};
 
   return (
-    <ScrollView showsVerticalScrollIndicator={false} style={styles.wrapper}>
+    <ScrollView
+      bounces={false}
+      showsVerticalScrollIndicator={false}
+      style={styles.wrapper}
+    >
       <View style={styles.headerTitleWrapper}>
         <FastImage
           resizeMode="contain"

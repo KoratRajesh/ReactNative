@@ -2,6 +2,7 @@ import {
   BackWithShaftIcon,
   BaseButton,
   SearchBar,
+  SearchBarRef,
   Show,
   StyledText,
   TopNavIconButton,
@@ -12,7 +13,7 @@ import {
   useShareInsightMutation,
   useUserDetailsQuery,
 } from '@hooks';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { ChatRoom } from '@types';
 import { FlatList } from 'react-native-gesture-handler';
@@ -30,9 +31,9 @@ const SearchMatchesBottomSheet = ({
   data,
   onSubmit,
   onBack,
-  selectedChatrooms,
-  setSelectedChatrooms,
-}: Props) => {
+}: // selectedChatrooms,
+// setSelectedChatrooms,
+Props) => {
   const { bottom } = useSafeAreaInsets();
   const wrapperStyle = { paddingBottom: Math.max(bottom, dimensions[8]) };
   const buttonWrapperStyle = { paddingBottom: dimensions[5] };
@@ -46,10 +47,12 @@ const SearchMatchesBottomSheet = ({
     select: (data) => data.userId,
   });
 
+  const searchBarRef = useRef<SearchBarRef>(null);
+
   const { mutate } = useShareInsightMutation();
-  // const [selectedChatrooms, setSelectedChatrooms] = useState({
-  //   data: new Map<ContactListQueryPageItem['id'], ChatRoom>(),
-  // });
+  const [selectedChatrooms, setSelectedChatrooms] = useState({
+    data: new Map<string, ChatRoom>(),
+  });
   const hasSelectedContacts = selectedChatrooms.data.size > 0;
 
   const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
@@ -167,12 +170,13 @@ const SearchMatchesBottomSheet = ({
         </StyledText>
       </View>
       <SearchBar
+        ref={searchBarRef}
         placeholder="Search"
         onBlur={blurHandler}
         onChangeText={inputChangeHandler}
         onFocus={focusHandler}
       />
-      <View style={{ height: '80%' }}>
+      <View style={{ flex: 1 }}>
         <Show
           when={(searchList?.length ?? 0) > 0}
           fallback={
@@ -182,6 +186,7 @@ const SearchMatchesBottomSheet = ({
           }
         >
           <FlatList
+            bounces={false}
             contentContainerStyle={styles.listWrapper}
             data={searchList}
             initialNumToRender={searchList?.length}
@@ -205,6 +210,7 @@ const SearchMatchesBottomSheet = ({
               );
 
               const toggleSelection = () => {
+                searchBarRef.current?.blur();
                 if (selectedChatrooms.data.has(item.chatRoomId)) {
                   setSelectedChatrooms(({ data }) => {
                     data.delete(item.chatRoomId);

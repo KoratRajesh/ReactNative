@@ -5,8 +5,7 @@ import { forwardRef, useRef, useState } from 'react';
 import { ChatRoom } from '@types';
 import { Props } from './types';
 
-// import { sortChatRoomList, useJoinedCommunitiesQuery } from '@hooks';
-
+// import { sortChatRoomList } from '@hooks';
 // import { useRealm } from '@realm/react';
 
 const PersonalityInsightsShareSheet = forwardRef<BottomSheetRef, Props>(
@@ -40,8 +39,6 @@ const PersonalityInsightsShareSheet = forwardRef<BottomSheetRef, Props>(
       searchMatchesRef.current?.dismiss();
     };
     // const [chatList, setChatList] = useState<ChatRoom[]>();
-
-    // const { data: joinedCommunities } = useJoinedCommunitiesQuery({});
 
     // const realm = useRealm();
 
@@ -82,14 +79,7 @@ const PersonalityInsightsShareSheet = forwardRef<BottomSheetRef, Props>(
         <BottomSheet
           ref={ref}
           name="MemeShareSheet"
-          // snapPoints={[
-          //   (chatList?.length ?? 0) === 0 &&
-          //   (Object.keys(joinedCommunities ?? {}).length ?? 0) === 0
-          //     ? '25'
-          //     : (chatList?.length ?? 0) < 4
-          //     ? '70%'
-          //     : '90%',
-          // ]}
+          // snapPoints={[(chatList?.length ?? 0) === 0 ? '25' : '90%']}
           onDismiss={dismissHandler}
         >
           <Show when={!!data}>
@@ -115,7 +105,12 @@ const PersonalityInsightsShareSheet = forwardRef<BottomSheetRef, Props>(
             />
           </Show>
         </BottomSheet> */}
-        <BottomSheet ref={searchMatchesRef} name="SearchMatchesBottomSheet">
+        <BottomSheet
+          ref={searchMatchesRef}
+          keyboardBehavior="extend"
+          name="SearchMatchesBottomSheet"
+          snapPoints={['90%']}
+        >
           <Show when={!!data}>
             <SearchMatchesBottomSheet
               data={data!}
