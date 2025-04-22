@@ -1,5 +1,6 @@
-import { StyleSheet } from 'react-native';
 import { colors, dimensions } from '@foundation';
+
+import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   header: {
@@ -16,7 +17,7 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     flex: 1,
-    paddingBottom: dimensions[4],
+    paddingBottom: dimensions[2],
   },
 });
 
