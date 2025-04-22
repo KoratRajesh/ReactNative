@@ -21,7 +21,7 @@ const NewInsightSnackbar = ({ openFullScreen }: Props) => {
   const queryClient = useQueryClient();
 
   const { data: insightsCard } = useFetchMemeInsightsQuery({
-    select: (data) => data.insights,
+    select: (data) => data.insights.all,
   });
 
   const routeAndHideSnackbar = () => {

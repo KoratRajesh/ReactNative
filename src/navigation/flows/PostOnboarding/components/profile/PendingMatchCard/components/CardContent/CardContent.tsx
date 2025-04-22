@@ -5,6 +5,7 @@ import {
   LocationField,
   MoreSectionsField,
   MusicListField,
+  PersonalityInsightsField,
   PhotoDumpField,
   ProfessionField,
   PromptAnswerField,
@@ -222,13 +223,15 @@ const CardContent = ({
           </PaddedWrapper>
         ) : null}
 
-        {/* <PaddedWrapper>
-          <PersonalityInsightsField
-            data={[]}
-            matchType={matchType}
-            variant={'green'}
-          />
-        </PaddedWrapper> */}
+        {otherUserProfile.userMemeInsights.length > 0 ? (
+          <PaddedWrapper>
+            <PersonalityInsightsField
+              data={otherUserProfile.userMemeInsights}
+              matchType={matchType}
+              variant={'green'}
+            />
+          </PaddedWrapper>
+        ) : null}
 
         <Show
           when={otherUserProfile.ugcUserData.profileUgcMemes.items.length > 0}

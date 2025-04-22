@@ -156,6 +156,15 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       });
     }
 
+    if (localMatch.otherUserProfile.userMemeInsights.length > 0) {
+      sectionsMap.set('PERSONALITY_INSIGHT', {
+        complimentDraft: getCompliment('PERSONALITY_INSIGHT'),
+        id: 'PERSONALITY_INSIGHT',
+        isSelected: selectedSection === 'PERSONALITY_INSIGHT',
+        title: 'Personality insight',
+      });
+    }
+
     queryClient.setQueryData<LocalComplimentData>(
       QueryKeyGenerator.LocalComplimentData(),
       (prev: LocalComplimentData) => {

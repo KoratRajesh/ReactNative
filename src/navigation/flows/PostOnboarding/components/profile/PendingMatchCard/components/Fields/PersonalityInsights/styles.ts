@@ -74,6 +74,8 @@ const styles = StyleSheet.create({
   tileName: { color: colors.typography.onyx },
   tileWrapper: {
     flex: 1,
+    // paddingLeft: dimensions[1],
+    // paddingTop: dimensions[2],
   },
   title: {
     color: colors.typography.vampireBlack,

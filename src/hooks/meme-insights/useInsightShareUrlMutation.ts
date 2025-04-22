@@ -10,6 +10,7 @@ import { MemeInsightQueryData } from './useFetchMemeInsightsQuery';
 import { postInsightShareUrl } from '@api';
 import { useAuth } from '@hooks/auth';
 import { useQueryClient } from '@providers';
+import { MemeInsight } from '@api/v2/meme-insights/types';
 
 type PostInsightShareUrl = typeof postInsightShareUrl;
 type ApiParams = Parameters<PostInsightShareUrl>[0];
@@ -45,20 +46,23 @@ const useInsightShareUrlMutation = ({
         QueryKeyGenerator.MemeInsights(),
         (queryData) => {
           if (!queryData) return queryData;
-          return {
-            ...queryData,
-            insights: queryData?.insights.map((a) => {
+          const updateInsight = (list: MemeInsight[]) =>
+            list.map((a) => {
               if (a.id === variables.insightId) {
                 return {
                   ...a,
                   shareUrl: variables.shareUrl,
                 };
-              } else {
-                return {
-                  ...a,
-                };
               }
-            }),
+              return a;
+            });
+          return {
+            ...queryData,
+            insights: {
+              all: updateInsight(queryData.insights.all),
+              relatable: updateInsight(queryData.insights.relatable),
+              notReacted: updateInsight(queryData.insights.notReacted),
+            },
           };
         }
       );

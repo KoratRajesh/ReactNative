@@ -163,7 +163,7 @@ const TabBar = ({ navigation, state }: Props) => {
     (state.index === 2 &&
       data?.isFeatureEnabled &&
       !getCurrentAIBotScreen(2)) ||
-    (state.index == 3 && insights && insights?.insights.length > 0)
+    (state.index == 3 && insights && insights?.insights.all.length > 0)
   ) {
     return null;
   }

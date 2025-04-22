@@ -11,6 +11,7 @@ const styles = StyleSheet.create({
   },
   card: {
     borderRadius: borderRadii.lg,
+    height: '100%',
     overflow: 'hidden',
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[6],

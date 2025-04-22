@@ -1,7 +1,6 @@
-import { MemeInsightData } from '@hooks/meme-insights/useFetchMemeInsightsQuery';
-
+import { MemeInsight } from '@api/v2/meme-insights/types';
 export interface Props {
-  onTapShareWithFriends: (insight: MemeInsightData) => void;
+  onTapShareWithFriends: (insight: MemeInsight) => void;
   onTapShareFeedback: () => void;
   showEmptyView?: boolean;
   tabTitle: 'All' | 'Not reviewed' | `That's me` | 'Added to profile';

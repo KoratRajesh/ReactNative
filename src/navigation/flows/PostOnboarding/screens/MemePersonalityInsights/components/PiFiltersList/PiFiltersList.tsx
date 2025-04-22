@@ -1,7 +1,12 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Animated, Dimensions, FlatList, View } from 'react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useFetchMemeInsightsQuery, useShareInsightMutation } from '@hooks';
+import {
+  useFetchMemeInsightsQuery,
+  useFetchMyProfileMemeInsightsQuery,
+  useInsightAddtToProfileMutation,
+  useShareInsightMutation,
+} from '@hooks';
 
 import EmptyPiFilterListView from '../EmptyPiFilterListView';
 import PersonalityInsightsMainCard from '../PersonalityInsightsMainCard';
@@ -13,6 +18,7 @@ import { Show } from '@components';
 import { addScreenshotListener } from 'react-native-detector';
 import { dimensions } from '@foundation';
 import styles from './styles';
+import { MemeInsight } from '@api/v2/meme-insights/types';
 
 const { height } = Dimensions.get('window');
 
@@ -33,29 +39,106 @@ const PiFiltersList = ({
   const flatListRef = useRef<FlatList>(null);
   const autoScrollRef = useRef(true);
 
-  const { data } = useFetchMemeInsightsQuery();
+  const { mutateAsync: removeInsight } = useInsightAddtToProfileMutation({
+    onSettled: () => {
+      console.log('=====>');
+    },
+  });
 
   const { mutate } = useShareInsightMutation();
+  const { data: myInsights = [] } = useFetchMyProfileMemeInsightsQuery({
+    select: (data) => data.insights ?? [],
+  });
+  //State ===>
+  const [hasMore, setHasMore] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
+  const [cursor, setCursor] = useState<string | undefined>(undefined);
 
-  const insights = useMemo(() => {
-    return data?.insights ?? [];
-  }, [data?.insights]);
+  //Map tabTitle to API insight type ===>
+  const getInsightsType = (
+    tab: string
+  ): 'ALL' | 'RELATABLE' | 'NOT_REACTED' | undefined => {
+    switch (tab) {
+      case 'All':
+        return 'ALL';
+      case "That's me":
+        return 'RELATABLE';
+      case 'Not reviewed':
+        return 'NOT_REACTED';
+      default:
+        return undefined;
+    }
+  };
+  const insightsType = getInsightsType(tabTitle);
 
-  let filter: string | null = null;
-  switch (tabTitle) {
-    case `That's me`:
-      filter = 'RELATABLE';
-      break;
-    case `All`:
-      filter = 'ALL';
-  }
+  //API Call (only enabled for paginated tabs) ===>
+  const { data } = useFetchMemeInsightsQuery(
+    insightsType
+      ? {
+          params: {
+            cursor,
+            direction: 'next',
+            insights_type: insightsType,
+            limit: 10,
+          },
+        }
+      : { enabled: false } // "Added to profile" should not call this
+  );
+
+  // === Combine API or static data based on tabTitle ===
+  useEffect(() => {
+    console.log('=====> 4444');
+    if (tabTitle === 'Added to profile') {
+      setInsightList(myInsights);
+      setHasMore(false); // No pagination
+      return;
+    }
+    if (data?.insights) {
+      let newData: MemeInsight[] = [];
+      if (tabTitle === 'All') {
+        newData = data.insights.all ?? [];
+      } else if (tabTitle === 'Not reviewed') {
+        newData = data.insights.notReacted ?? [];
+      } else if (tabTitle === "That's me") {
+        newData = data.insights.relatable ?? [];
+      }
+      if (newData.length === 0) {
+        setHasMore(false);
+        return;
+      }
+      setInsightList((prev) => [...prev, ...newData]);
+      setHasMore(newData.length === 10);
+      const lastItem = newData[newData.length - 1];
+      const newCursor = lastItem?.createdAt
+        ? String(lastItem.createdAt)
+        : undefined;
+      if (newCursor && newCursor !== cursor) {
+        setCursor(newCursor);
+      }
+    }
+  }, [data, tabTitle, myInsights, cursor]);
+
+  //Load More Insights... (triggered on scroll) ===>
+  const loadMore = () => {
+    if (isLoading || !hasMore || tabTitle === 'Added to profile') return;
+    setIsLoading(true);
+    //API CALL
+    setIsLoading(false);
+  };
 
   const filteredData = useMemo(() => {
-    if (filter === 'ALL') return insights;
-    return insights.filter((i) => i.status === filter);
-  }, [filter, insights]);
+    if (!data) return [];
+    let baseData: MemeInsight[] = [];
+    if (tabTitle === 'All') baseData = data.insights.all;
+    else if (tabTitle === 'Not reviewed') baseData = data.insights.notReacted;
+    else if (tabTitle === `That's me`) baseData = data.insights.relatable;
+    else if (tabTitle === `Added to profile`) baseData = myInsights;
+    return baseData ?? [];
+  }, [data, myInsights, tabTitle]);
+  const [insightList, setInsightList] = useState<MemeInsight[]>(filteredData);
 
   useEffect(() => {
+    console.log('=====> 5555');
     const timeout = setTimeout(() => {
       const heights = cardHeights;
       if (activeIndex === 0 && autoScrollRef.current) {
@@ -88,6 +171,7 @@ const PiFiltersList = ({
   const activeIndexRef = useRef(activeIndex);
 
   useEffect(() => {
+    console.log('=====> 2222');
     activeIndexRef.current = activeIndex;
 
     if (
@@ -101,7 +185,9 @@ const PiFiltersList = ({
       setShowShareButton(false);
     }
   }, [activeIndex, filteredData.length]);
+
   useEffect(() => {
+    console.log('=====> 1111');
     const userDidScreenshot = () => {
       if (activeIndex - 1 < filteredData.length) {
         mutate({
@@ -147,6 +233,7 @@ const PiFiltersList = ({
 
   // }, [activeIndex]);
   useEffect(() => {
+    console.log('=====> 3333');
     Animated.timing(fadeAnim, {
       toValue: showShareButton ? 1 : 0,
       duration: 200,
@@ -161,6 +248,17 @@ const PiFiltersList = ({
       return offset;
     });
   }, [cardHeights]);
+
+  const onTapRemoveInsite = useCallback(
+    (insightId: number) => {
+      const filteredInsights = myInsights.filter(
+        (insight) => insight.id !== insightId
+      );
+      removeInsight({ myInsights: filteredInsights });
+    },
+    [myInsights, removeInsight]
+  );
+
   const renderItem = useCallback(
     ({ index }) => {
       const isHeaderCard = index === 0;
@@ -213,8 +311,11 @@ const PiFiltersList = ({
             <View style={styles.cardsWrap}>
               <PersonalityInsightsMainCard
                 insight={filteredData[index - 1]}
-                isForAddProfile={tabTitle === 'Added to profile'}
+                // isForAddProfile={tabTitle === 'Added to profile'}
                 onTapShareButton={onTapShareWithFriends}
+                onTapRemove={() =>
+                  onTapRemoveInsite(filteredData[index - 1].id)
+                }
               />
             </View>
           ) : (
@@ -229,8 +330,8 @@ const PiFiltersList = ({
       offsets,
       scrollY,
       onPressInfo,
-      tabTitle,
       onTapShareWithFriends,
+      onTapRemoveInsite,
     ]
   );
 
@@ -245,7 +346,7 @@ const PiFiltersList = ({
           disableIntervalMomentum
           pagingEnabled
           bounces={false}
-          data={['', ...filteredData, '']}
+          data={['', ...insightList, ...(hasMore ? [] : [''])]}
           decelerationRate={'fast'}
           renderItem={renderItem}
           scrollEventThrottle={8}
@@ -267,7 +368,6 @@ const PiFiltersList = ({
           }
           onMomentumScrollEnd={(event) => {
             const offsetY = event.nativeEvent.contentOffset.y;
-
             // Find the closest snap point to the current scroll position
             let closestIndex = 0;
             let minDistance = Number.MAX_VALUE;
@@ -289,6 +389,9 @@ const PiFiltersList = ({
             }
 
             if (closestIndex !== 0) setActiveIndex(closestIndex);
+            if (closestIndex >= insightList.length - 3 && hasMore) {
+              loadMore();
+            }
           }}
           onScroll={Animated.event(
             [{ nativeEvent: { contentOffset: { y: scrollY } } }],

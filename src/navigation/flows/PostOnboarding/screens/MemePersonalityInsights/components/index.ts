@@ -18,3 +18,4 @@ export { default as EmptyPiFilterListView } from './EmptyPiFilterListView';
 export { default as PiListHeaderCard } from './PiListHeaderCard';
 export { default as PiListFooterCard } from './PiListFooterCard';
 export { default as MyPersonalityInsightCard } from './MyPersonalityInsightCard';
+export { default as PersonalityInsightReorderCard } from './PersonalityInsightReorderCard';

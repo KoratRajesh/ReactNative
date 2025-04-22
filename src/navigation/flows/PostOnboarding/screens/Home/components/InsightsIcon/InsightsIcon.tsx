@@ -4,8 +4,7 @@ import { useFetchMemeInsightsQuery } from '@hooks';
 
 const InsightsIcon = () => {
   const { data } = useFetchMemeInsightsQuery();
-  const isUnreadInsight =
-    (data?.insights.filter((a) => !a.status).length ?? 0) > 0;
+  const isUnreadInsight = (data?.insights.all.length ?? 0) > 0;
 
   if (isUnreadInsight)
     return (

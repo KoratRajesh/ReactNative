@@ -8,7 +8,7 @@ import { Props } from './types';
 import { convertBase100ToHex } from '@utils';
 import styles from './styles';
 
-const MyPersonalityInsightCard = ({ insight, variant }: Props) => {
+const MyPersonalityInsightCard = ({ insight }: Props) => {
   const AnimatedFastImage = Animated.createAnimatedComponent(FastImage);
   const [imageWidth, setImageWidth] = useState(0);
   const onImageLoad = (event) => {
@@ -36,11 +36,11 @@ const MyPersonalityInsightCard = ({ insight, variant }: Props) => {
           <HighlightedText
             backgroundColor={colors.common.black + convertBase100ToHex(80)}
             color={colors.background.tidalGreen}
-            colorVariant={variant === 'md' ? 'b2-m' : 'c1-m'}
+            colorVariant={'b1-m'}
             coloredWords={insight.highlightWords}
             normalColor={colors.common.white}
             text={insight.insightText}
-            variant={variant === 'md' ? 'b2-m' : 'c1-m'}
+            variant={'b1-m'}
           />
         </View>
       </LinearGradient>

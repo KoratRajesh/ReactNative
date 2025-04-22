@@ -27,8 +27,8 @@ import {
   WhatIsItBottomSheet,
 } from '../../components';
 import {
-  MemeInsightData,
   useFetchMemeInsightsQuery,
+  useFetchMyProfileMemeInsightsQuery,
   useInsightShareUrlMutation,
 } from '@hooks';
 import ViewShot, { captureRef } from 'react-native-view-shot';
@@ -46,6 +46,7 @@ import Toast from 'react-native-toast-message';
 import styles from './styles';
 import { uploadImageToS3 } from '@api';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { MemeInsight } from '@api/v2/meme-insights/types';
 
 const gradientHeaderBg = ['#050D17', '#061522', '#071A15'];
 const PersonalityInsightsHome = ({ navigation }: Props) => {
@@ -53,22 +54,28 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
   const wrapperStyle: ViewStyle = { paddingTop: Math.max(top, dimensions[12]) };
 
   const { data } = useFetchMemeInsightsQuery();
+  const { data: myInsights = [] } = useFetchMyProfileMemeInsightsQuery({
+    select: (data) => data.insights ?? [],
+  });
+
   const filterList = useMemo(() => {
     const list = ['All'];
     if (!data) return list;
-    const notReviewed = data.insights.filter((a) => !a.status).length > 0;
-
-    const relatable =
-      data.insights.filter((a) => a.status === 'RELATABLE').length > 0;
-
+    const notReviewed = data.insights.notReacted.length > 0;
+    const relatable = data.insights.relatable.length > 0;
+    const addedToProfile = myInsights.length > 0;
     if (notReviewed) {
       list.push('Not reviewed');
     }
     if (relatable) {
       list.push(`That's me`);
     }
+    if (addedToProfile) {
+      list.push('Added to profile');
+    }
     return list;
-  }, [data]);
+  }, [data, myInsights.length]);
+
   const [tabIndex, setTabIndex] = useState(0);
   const tabListRef = useRef<FlatList>(null);
 
@@ -85,9 +92,9 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
   const shareBottomSheetRef = useRef<BottomSheetRef>(null);
   const [shareImageUrl, setShareImageUrl] = useState('');
 
-  const [selectedInsight, setSelectedInsight] = useState<MemeInsightData>();
+  const [selectedInsight, setSelectedInsight] = useState<MemeInsight>();
 
-  const insightDataRef = useRef<MemeInsightData>();
+  const insightDataRef = useRef<MemeInsight>();
 
   const shareInsightRef = useRef<ViewShot>(null);
 
@@ -136,7 +143,7 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
     navigation.goBack();
   };
 
-  const onTapShareWithFriends = (insight: MemeInsightData) => {
+  const onTapShareWithFriends = (insight: MemeInsight) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     console.log('insight selected', insight);
     setSelectedInsight(insight);

@@ -34,6 +34,7 @@ import ShareFeedbackButtons from '../ShareFeedbackButtons';
 import Toast from 'react-native-toast-message';
 import { convertBase100ToHex } from '@utils';
 import styles from './styles';
+import RemoveFromProfileButtons from '../RemoveFromProfileButtons';
 
 const BUTTONS_HEIGHT = 64;
 
@@ -41,7 +42,8 @@ const PersonalityInsightsMainCard = ({
   onTapShareButton,
   forShareInsightUI,
   showAnimation = false,
-  isForAddProfile = false,
+  // isForAddProfile = false,
+  onTapRemove,
   insight,
 }: Props) => {
   const addToProfileGuideSheetRef = useRef<BottomSheetRef>(null);
@@ -51,12 +53,12 @@ const PersonalityInsightsMainCard = ({
   const raysLottieRef = useRef<AnimatedLottieView>(null);
   const { mutate } = useInsightFeedbackMutation({});
 
-  const { data: insightIds = [] } = useFetchMyProfileMemeInsightsQuery({
-    select: (data) => (data.insights ?? []).map((insight) => insight.id),
+  const { data: myInsights = [] } = useFetchMyProfileMemeInsightsQuery({
+    select: (data) => data.insights ?? [],
   });
   const { mutateAsync: addCardInProfile } = useInsightAddtToProfileMutation({});
   const [showAddToMyProfile, setShowAddToMyProfile] = useState(
-    isForAddProfile || insight.status === 'RELATABLE'
+    insight.status === 'RELATABLE'
   );
   // const [showAddToToolTip, setShowAddToToolTip] = useState(
   //   !(
@@ -65,11 +67,12 @@ const PersonalityInsightsMainCard = ({
   //   )
   // );
   // const [isAddedInProfile, setIsAddedInProfile] = useState(false);
-  const isAddedInProfile = false;
+  const isAddedInProfile = myInsights.some(
+    (insight) => insight.id === insight.id
+  );
   const [showShareFeedback, setShowShareFeedback] = useState(
     insight.status === 'NOT_RELATABLE'
   );
-
   // const [cardLayout, setCardLayout] = useState({ height: 0, y: 0 });
 
   // const onCardLayout = (event: LayoutChangeEvent) => {
@@ -101,6 +104,8 @@ const PersonalityInsightsMainCard = ({
     //   addToProfileGuideSheetRef.current?.present();
     // }, 50);
     // setIsAddedInProfile(true);
+    const updatedInsights = [...myInsights, insight];
+    addCardInProfile({ myInsights: updatedInsights });
     AnalyticsManager.logEvent({
       eventType: EventEnum.MemeInsightCard,
       eventName: 'Share inside card',
@@ -117,9 +122,8 @@ const PersonalityInsightsMainCard = ({
     setShowShareFeedback(true);
   };
   const onTapThatsMe = () => {
-    const updatedIds = [...insightIds, insight.id];
-    console.log(updatedIds);
-    addCardInProfile({ insightIds: updatedIds });
+    const updatedInsights = [...myInsights, insight];
+    addCardInProfile({ myInsights: updatedInsights });
     // mutateAsync({ insightId: insight.id, interactionStatus: 'RELATABLE' });
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     AnalyticsManager.logEvent({
@@ -412,6 +416,7 @@ const PersonalityInsightsMainCard = ({
                 onTapAddToProfile={onTapAddToProfile}
                 onTapInfo={onTapInfo}
                 onTapNotMe={onTapNotMe}
+                onTapRemove={onTapRemove}
                 onTapShareFeedback={onTapShareFeedback}
                 onTapThatsMe={onTapThatsMe}
               />
@@ -461,6 +466,7 @@ const AnimatedSwitcher = ({
   showAddToMyProfile,
   showShareFeedback,
   isAddedInProfile,
+  onTapRemove,
   onTapAddToProfile,
   onTapInfo,
   onTapShareFeedback,
@@ -491,7 +497,9 @@ const AnimatedSwitcher = ({
 
   return (
     <Animated.View style={{ opacity, transform: [{ scale }] }}>
-      {showAddToMyProfile ? (
+      {isAddedInProfile ? (
+        <RemoveFromProfileButtons onTapRemove={onTapRemove} />
+      ) : showAddToMyProfile ? (
         <AddToMyProfileButtons
           isAdded={isAddedInProfile}
           onTapAddToProfile={onTapAddToProfile}

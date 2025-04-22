@@ -8,6 +8,7 @@ import { calculateItemWitdh } from '../../../UGC/screens/UgcMemePreview/gridCalc
 import { useCallback, useEffect, useRef } from 'react';
 import { useUpdateComplimentData } from '../../hooks';
 import { Compliment } from '@types';
+import { MemeInsight } from '@api/v2/meme-insights/types';
 const itemWidth = calculateItemWitdh(20, 6);
 const PersonalityInsight = ({ insights }: Props) => {
   const viewabilityConfig = useRef({
@@ -18,14 +19,14 @@ const PersonalityInsight = ({ insights }: Props) => {
   const { updateComplimentData } = useUpdateComplimentData();
 
   const setComplimentData = useCallback(
-    (insight: number) => {
+    (insight: MemeInsight) => {
       if (!insight) return;
       const compliment: Omit<Compliment, 'message'> = {
         complimentedOnAsset: {
-          id: 1,
+          id: insight.id,
           url: '',
         },
-        section: 'UGC_MEMES',
+        section: 'PERSONALITY_INSIGHT',
         version: 2,
         meta: {
           personalityInsight: {
@@ -46,7 +47,7 @@ const PersonalityInsight = ({ insights }: Props) => {
       }
       if (!viewableItems.length) return;
 
-      const currentItem = viewableItems[0].item as number;
+      const currentItem = viewableItems[0].item as MemeInsight;
       if (!currentItem) return;
 
       setComplimentData(currentItem);

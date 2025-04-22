@@ -61,6 +61,6 @@ const useFetchMyProfileMemeInsightsQuery = <T = QueryData>({
   return memeInsightsQuery;
 };
 
-export { MemeInsightData, QueryData as MemeInsightQueryData };
+export { MemeInsightData, QueryData as MyProfileMemeInsightsQueryData };
 
 export default useFetchMyProfileMemeInsightsQuery;

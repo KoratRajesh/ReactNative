@@ -1,5 +1,5 @@
-import { MemeInsightData } from '@hooks';
+import { MemeInsight } from '@api/v2/meme-insights/types';
+
 export interface Props {
-  insight: MemeInsightData;
-  variant: 'sm' | 'md';
+  insight: MemeInsight;
 }

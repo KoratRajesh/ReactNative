@@ -1,11 +1,12 @@
-import { MemeInsightData } from '@hooks';
+import { MemeInsight } from '@api/v2/meme-insights/types';
 
 export interface Props {
-  onTapShareButton?: (insight: MemeInsightData) => void;
+  onTapShareButton?: (insight: MemeInsight) => void;
   showAnimation?: boolean;
   forShareInsightUI?: boolean;
-  isForAddProfile?: boolean;
-  insight: MemeInsightData;
+  // isForAddProfile?: boolean;
+  insight: MemeInsight;
+  onTapRemove?: () => void;
 }
 
 export interface TooltipProps {

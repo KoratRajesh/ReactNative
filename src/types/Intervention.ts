@@ -1,4 +1,4 @@
-import { MemeInsightRaw } from '@api/v1/meme-insights/types';
+import { MemeInsightRaw } from '@api/v2/meme-insights/types';
 
 export interface Intervention {
   api_fetch_meta: ApiFetchMeta;

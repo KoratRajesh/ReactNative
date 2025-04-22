@@ -82,7 +82,7 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
                 },
               ]}
             >
-              <MyPersonalityInsightCard insight={item} variant="md" />
+              <MyPersonalityInsightCard insight={item} />
             </View>
           </Pressable>
           <View style={styles.editIconWrap}>

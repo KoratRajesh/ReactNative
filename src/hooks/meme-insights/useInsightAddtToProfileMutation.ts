@@ -1,13 +1,14 @@
 import {
   Logger,
-  // QueryKeyGenerator,
+  QueryKeyGenerator,
   retryCondition,
   retryDelayCondition,
 } from '@utils';
 import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 import { addtToProfileInsight } from '@api';
 import { useAuth } from '@hooks/auth';
-// import { useQueryClient } from '@providers';
+import { useQueryClient } from '@providers';
+import { MyProfileMemeInsightsQueryData } from './useFetchMyProfileMemeInsightsQuery';
 
 type InsightFeedbackApi = typeof addtToProfileInsight;
 type ApiParams = Parameters<InsightFeedbackApi>[0];
@@ -25,38 +26,27 @@ const useInsightAddtToProfileMutation = ({
   ...options
 }: Options) => {
   const authToken = useAuth((auth) => auth.token);
-  // const queryClient = useQueryClient();
+  const queryClient = useQueryClient();
   if (!authToken) {
     throw Error('not auth');
   }
   const mutation = useMutation({
-    mutationFn: async ({ insightIds }) => {
+    mutationFn: async ({ myInsights }) => {
       return await addtToProfileInsight({
-        insightIds,
+        myInsights,
       });
     },
-    onMutate: () => {
-      // onMutate: (data) => {
-      //   queryClient.setQueryData<MemeInsightQueryData>(
-      //     QueryKeyGenerator.MemeInsights(),
-      //     (prev) => {
-      //       if (!prev) return prev;
-      //       return {
-      //         ...prev,
-      //         insights: prev.insights.map((i) => {
-      //           if (data.insightId === i.id) {
-      //             return {
-      //               ...i,
-      //               status: data.interactionStatus,
-      //             };
-      //           }
-      //           return {
-      //             ...i,
-      //           };
-      //         }),
-      //       };
-      //     }
-      //   );
+    onMutate: (data) => {
+      queryClient.setQueryData<MyProfileMemeInsightsQueryData>(
+        QueryKeyGenerator.MyProfileMemeInsights(),
+        (prev) => {
+          if (!prev) return prev;
+          return {
+            ...prev,
+            insights: data.myInsights,
+          };
+        }
+      );
     },
     onSuccess: (data, variables, context) => {
       if (onSuccess) {

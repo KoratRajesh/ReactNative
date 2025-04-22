@@ -10,6 +10,7 @@ import { MemeInsightQueryData } from './useFetchMemeInsightsQuery';
 import { insightFeedback } from '@api';
 import { useAuth } from '@hooks/auth';
 import { useQueryClient } from '@providers';
+import { MemeInsight } from '@api/v2/meme-insights/types';
 
 type InsightFeedbackApi = typeof insightFeedback;
 type ApiParams = Parameters<InsightFeedbackApi>[0];
@@ -44,19 +45,23 @@ const useInsightFeedbackMutation = ({
         QueryKeyGenerator.MemeInsights(),
         (prev) => {
           if (!prev) return prev;
-          return {
-            ...prev,
-            insights: prev.insights.map((i) => {
+          const updateStatus = (list: MemeInsight[]) =>
+            list.map((i) => {
               if (data.insightId === i.id) {
                 return {
                   ...i,
                   status: data.interactionStatus,
                 };
               }
-              return {
-                ...i,
-              };
-            }),
+              return i;
+            });
+          return {
+            ...prev,
+            insights: {
+              all: updateStatus(prev.insights.all),
+              relatable: updateStatus(prev.insights.relatable),
+              notReacted: updateStatus(prev.insights.notReacted),
+            },
           };
         }
       );

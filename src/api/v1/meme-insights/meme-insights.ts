@@ -1,32 +1,8 @@
-import { MemeInsight, MemeInsightResponseRaw } from './types';
+import { MemeInsight, MyMemeInsightResponseRaw } from './types';
 
 import { fetcher } from '@api/utils';
 
 const BASE_URL = '/v1/meme-insights/me';
-
-const getAllInsights = async () => {
-  const result = await fetcher<MemeInsightResponseRaw>(`${BASE_URL}/all`, {
-    method: 'GET',
-  });
-
-  const parsedResult = result.data.insights.map((insight) => {
-    return {
-      gradient: insight.gradient,
-      graphic: insight.graphic,
-      highlightWords: insight.highlight_words,
-      id: insight.id,
-      insightText: insight.insight_text,
-      status: insight.status,
-      pattern: insight.pattern,
-      shareUrl: insight.share_url,
-    };
-  }) as MemeInsight[];
-  return {
-    insights: parsedResult,
-    remainingSwipeCount: result.data.remaining_swipe_count,
-    firstInsightGenerated: result.data.first_insight_generated,
-  };
-};
 
 const shareInsightInternal = async ({ insightId, chatroomIds }) => {
   const result = await fetcher(`${BASE_URL}/${insightId}/share/internal`, {
@@ -39,9 +15,12 @@ const shareInsightInternal = async ({ insightId, chatroomIds }) => {
 };
 
 const getMyProfileInsights = async () => {
-  const result = await fetcher<MemeInsightResponseRaw>(`${BASE_URL}/profile`, {
-    method: 'GET',
-  });
+  const result = await fetcher<MyMemeInsightResponseRaw>(
+    `${BASE_URL}/profile`,
+    {
+      method: 'GET',
+    }
+  );
 
   const parsedResult = result.data.insights.map((insight) => {
     return {
@@ -61,10 +40,11 @@ const getMyProfileInsights = async () => {
 };
 
 const addtToProfileInsight = async ({
-  insightIds,
+  myInsights,
 }: {
-  insightIds: number[];
+  myInsights: MemeInsight[];
 }) => {
+  const insightIds = myInsights.map((insight) => insight.id);
   const result = await fetcher(`${BASE_URL}/profile`, {
     body: JSON.stringify({
       insight_ids: insightIds,
@@ -130,7 +110,6 @@ const insightScreenshot = async ({ insightId }) => {
 };
 
 export {
-  getAllInsights,
   postInsightShareUrl,
   insightFeedback,
   shareInsightExternal,

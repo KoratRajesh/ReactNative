@@ -172,7 +172,8 @@ import { useRealm } from '@realm/react';
 import PreferencesScreen from './screens/Preferences';
 import { PreferenceTypes } from './screens/Preferences/types';
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
-// import { MemeInsightQueryData } from '@hooks/meme-insights/useFetchMemeInsightsQuery';
+import { MemeInsight } from '@api/v2/meme-insights/types';
+import { MemeInsightQueryData } from '@hooks/meme-insights/useFetchMemeInsightsQuery';
 
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
@@ -1966,40 +1967,44 @@ const PostOnboardingFlow = () => {
               interventionData.type == 'INSIGHTS' &&
               interventionData.subtype == 'NEW_GENERATED'
             ) {
-              refetchInsights();
-              // const insightData =
-              //   interventionData.modal_meta.other_meta?.insight_data;
-              // if (!insightData) {
-              //   refetchInsights();
-              // } else {
-              //   const transformedInsightData = {
-              //     gradient: insightData?.gradient,
-              //     graphic: insightData?.graphic,
-              //     highlightWords: insightData?.highlight_words,
-              //     id: insightData.id,
-              //     pattern: insightData?.pattern,
-              //     insightText: insightData?.insight_text,
-              //     shareUrl: insightData?.share_url,
-              //     status: insightData?.status,
-              //   } as MemeInsightData;
-
-              //   client.setQueryData(
-              //     QueryKeyGenerator.MemeInsights(),
-              //     (prev: MemeInsightQueryData) => {
-              //       if (!prev) return prev;
-              //       return {
-              //         firstInsightGenerated: prev.firstInsightGenerated,
-              //         remainingSwipeCount: prev.remainingSwipeCount,
-              //         insights:
-              //           prev.insights.filter(
-              //             (i) => i.id === transformedInsightData.id
-              //           ).length > 0
-              //             ? prev.insights
-              //             : [transformedInsightData, ...prev.insights],
-              //       };
-              //     }
-              //   );
-              // }
+              // refetchInsights();
+              const insightData =
+                interventionData.modal_meta.other_meta?.insight_data;
+              if (!insightData) {
+                refetchInsights();
+              } else {
+                const transformedInsightData = {
+                  gradient: insightData?.gradient,
+                  graphic: insightData?.graphic,
+                  highlightWords: insightData?.highlight_words,
+                  id: insightData.id,
+                  pattern: insightData?.pattern,
+                  insightText: insightData?.insight_text,
+                  shareUrl: insightData?.share_url,
+                  status: insightData?.status,
+                } as MemeInsight;
+                client.setQueryData(
+                  QueryKeyGenerator.MemeInsights(),
+                  (prev: MemeInsightQueryData) => {
+                    if (!prev) return prev;
+                    const { all, relatable, notReacted } = prev.insights;
+                    const addIfNotExists = (list: MemeInsight[]) => {
+                      const exists = list.some(
+                        (i) => i.id === transformedInsightData.id
+                      );
+                      return exists ? list : [transformedInsightData, ...list];
+                    };
+                    return {
+                      ...prev,
+                      insights: {
+                        all: addIfNotExists(all),
+                        relatable: addIfNotExists(relatable),
+                        notReacted,
+                      },
+                    };
+                  }
+                );
+              }
               client.setQueryData(QueryKeyGenerator.InsightSnackbar(), () => {
                 return {
                   showSnackbar: true,

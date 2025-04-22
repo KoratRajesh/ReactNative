@@ -20,11 +20,7 @@ import {
   Show,
   StyledText,
 } from '@components';
-import {
-  MemeInsightData,
-  useFetchMemeInsightsQuery,
-  useInsightShareUrlMutation,
-} from '@hooks';
+import { useFetchMemeInsightsQuery, useInsightShareUrlMutation } from '@hooks';
 import { Modal, Pressable, View, ViewStyle } from 'react-native';
 import {
   PersonalityInsightsMainCard,
@@ -44,6 +40,7 @@ import { convertBase100ToHex } from '@utils';
 import styles from './styles';
 import { uploadImageToS3 } from '@api';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { MemeInsight } from '@api/v2/meme-insights/types';
 
 const FirstPersonalityInsights = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
@@ -57,12 +54,14 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
   const [showTip, setShowTip] = useState(false);
 
   const { mutate: shareUrlMutate } = useInsightShareUrlMutation({});
-  const insightDataRef = useRef<MemeInsightData>();
-  const { data } = useFetchMemeInsightsQuery();
+  const insightDataRef = useRef<MemeInsight>();
+  // const { data } = useFetchMemeInsightsQuery();
+  const { data: insights = [] } = useFetchMemeInsightsQuery({
+    select: (data) => data.insights.all,
+  });
   const [shareImageUrl, setShareImageUrl] = useState('');
-  const insights = data?.insights ?? [];
   const shareBottomSheetRef = useRef<BottomSheetRef>(null);
-  const [selectedInsight, setSelectedInsight] = useState<MemeInsightData>(
+  const [selectedInsight, setSelectedInsight] = useState<MemeInsight>(
     insights[0]
   );
 
@@ -93,7 +92,7 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
     });
   };
 
-  const onTapShareWithFriends = (insight: MemeInsightData) => {
+  const onTapShareWithFriends = (insight: MemeInsight) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     console.log('insight selected', insight);
     setSelectedInsight(insight);
