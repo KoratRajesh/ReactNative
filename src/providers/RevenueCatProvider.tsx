@@ -23,6 +23,7 @@ export const RevenueCatProvider = ({ children, userId }) => {
     };
 
     Purchases.configure(configuration);
+
     // Debug logs in development
     if (__DEV__) {
       Purchases.setLogLevel(Purchases.LOG_LEVEL.DEBUG);

@@ -38,7 +38,7 @@ import {
   useFetchProducts,
   useUserDetailsQuery,
 } from '@hooks';
-import { useOfferUtils, usePurchaseHandler } from '../../hooks';
+import { useOfferUtils } from '../../hooks';
 
 import AnimatedLottieView from 'lottie-react-native';
 import { PauseInfoModal } from '@navigation/flows/Common';
@@ -46,6 +46,7 @@ import PricingItem from './components/PricingItem';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSendAdEvents } from './hooks';
+import usePurchaseHandlerv2 from '../../hooks/usePurchaseHandlerv2';
 
 const titleMap = [
   { title: 'Schmooze Premium' },
@@ -256,7 +257,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
     }, 200);
   };
 
-  const { initiatePurchase, initiateSubscription } = usePurchaseHandler(
+  const { initiateSubscription, initiatePurchase } = usePurchaseHandlerv2(
     {
       baseplanId: selectedPlans[index] ? selectedPlans[index].id : '',
       skuId: selectedPlans[index] ? selectedPlans[index].sku.skuId : '',
@@ -421,7 +422,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
     if (currentPlan.sku.type === 'SUBSCRIPTION') {
       initiateSubscription(
         currentPlan.sku.skuId,
-        currentPlan.id,
+        // currentPlan.id,
         currentPlan?.selectedOfferId ?? undefined,
         isEligible ? undefined : iosOfferDetails
       );
