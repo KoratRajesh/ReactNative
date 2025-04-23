@@ -36,11 +36,11 @@ const MyPersonalityInsightCard = ({ insight }: Props) => {
           <HighlightedText
             backgroundColor={colors.common.black + convertBase100ToHex(80)}
             color={colors.background.tidalGreen}
-            colorVariant={'b1-m'}
+            colorVariant={'b2-m'}
             coloredWords={insight.highlightWords}
             normalColor={colors.common.white}
             text={insight.insightText}
-            variant={'b1-m'}
+            variant={'b2-m'}
           />
         </View>
       </LinearGradient>

@@ -25,10 +25,17 @@ const PersonalityInsight = ({ insights }: Props) => {
         complimentedOnAsset: {
           id: insight.id,
         },
-        section: 'PERSONALITY_INSIGHT',
+        section: 'USER_MEME_INSIGHTS',
         version: 2,
         meta: {
-          personalityInsight: insight,
+          userMemeInsights: {
+            gradient: insight.gradient,
+            graphic: insight.graphic,
+            highlightWords: insight.highlightWords,
+            id: insight.id,
+            insightText: insight.insightText,
+            pattern: insight.pattern,
+          },
         },
       };
       updateComplimentData(compliment);

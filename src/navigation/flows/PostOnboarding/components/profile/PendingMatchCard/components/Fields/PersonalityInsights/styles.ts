@@ -24,7 +24,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   contentContainerStyle: {
-    paddingHorizontal: dimensions[11],
+    paddingHorizontal: dimensions[7],
   },
   contentWrapper: {
     borderTopLeftRadius: dimensions[4],

@@ -724,10 +724,17 @@ const BubbleContent = ({
             );
             break;
           }
-          case 'PERSONALITY_INSIGHT':
+          case 'USER_MEME_INSIGHTS':
             renderedMedia = (
               <PersonalityInsightMsgCard
-                insight={compliment.meta?.personalityInsight}
+                gradient={compliment.meta?.userMemeInsights?.gradient}
+                graphic={compliment.meta?.userMemeInsights?.graphic}
+                id={compliment.meta?.userMemeInsights?.id}
+                insightText={compliment.meta?.userMemeInsights?.insightText}
+                pattern={compliment.meta?.userMemeInsights?.pattern}
+                highlightWords={
+                  compliment.meta?.userMemeInsights?.highlightWords
+                }
               />
             );
             break;

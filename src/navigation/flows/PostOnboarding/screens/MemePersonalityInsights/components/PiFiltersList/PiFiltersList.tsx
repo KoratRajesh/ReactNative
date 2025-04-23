@@ -40,7 +40,7 @@ const PiFiltersList = ({
   const autoScrollRef = useRef(true);
 
   const { mutateAsync: removeInsight } = useInsightAddtToProfileMutation({
-    onSettled: () => {
+    onSuccess: () => {
       console.log('=====>');
     },
   });
@@ -50,7 +50,7 @@ const PiFiltersList = ({
     select: (data) => data.insights ?? [],
   });
   //State ===>
-  const [hasMore, setHasMore] = useState(true);
+  const [hasMore, setHasMore] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [cursor, setCursor] = useState<string | undefined>(undefined);
 
@@ -106,15 +106,16 @@ const PiFiltersList = ({
         setHasMore(false);
         return;
       }
-      setInsightList((prev) => [...prev, ...newData]);
-      setHasMore(newData.length === 10);
-      const lastItem = newData[newData.length - 1];
-      const newCursor = lastItem?.createdAt
-        ? String(lastItem.createdAt)
-        : undefined;
-      if (newCursor && newCursor !== cursor) {
-        setCursor(newCursor);
-      }
+      // setInsightList((prev) => [...prev, ...newData]);
+      // setHasMore(newData.length === 10);
+      // const lastItem = newData[newData.length - 1];
+      // const newCursor = lastItem?.createdAt
+      //   ? String(lastItem.createdAt)
+      //   : undefined;
+      // if (newCursor && newCursor !== cursor) {
+      // setCursor(newCursor);
+      setCursor('');
+      // }
     }
   }, [data, tabTitle, myInsights, cursor]);
 
@@ -250,14 +251,31 @@ const PiFiltersList = ({
   }, [cardHeights]);
 
   const onTapRemoveInsite = useCallback(
-    (insightId: number) => {
-      const filteredInsights = myInsights.filter(
-        (insight) => insight.id !== insightId
-      );
-      removeInsight({ myInsights: filteredInsights });
+    async (insightId: number) => {
+      try {
+        const updatedInsights = myInsights.filter(
+          (insight) => insight.id !== insightId
+        );
+        await removeInsight({ myInsights: updatedInsights });
+        setInsightList((prev) =>
+          prev.filter((insight) => insight.id !== insightId)
+        );
+      } catch (error) {
+        console.error('Error removing insight:', error);
+      }
     },
     [myInsights, removeInsight]
   );
+
+  // const onTapRemoveInsite = useCallback(
+  //   (insightId: number) => {
+  //     const filteredInsights = myInsights.filter(
+  //       (insight) => insight.id !== insightId
+  //     );
+  //     removeInsight({ myInsights: filteredInsights });
+  //   },
+  //   [myInsights, removeInsight]
+  // );
 
   const renderItem = useCallback(
     ({ index }) => {
@@ -357,7 +375,11 @@ const PiFiltersList = ({
             paddingBottom: 0,
           }}
           keyExtractor={(item, index) => {
-            if (index != 0 && index != filteredData.length + 1) {
+            if (
+              index != 0 &&
+              item?.id != null &&
+              index != filteredData.length + 1
+            ) {
               return item.id.toString();
             } else {
               return index.toString();

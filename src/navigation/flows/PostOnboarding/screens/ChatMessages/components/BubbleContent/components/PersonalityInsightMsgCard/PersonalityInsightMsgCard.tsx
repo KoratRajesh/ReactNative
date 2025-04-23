@@ -9,7 +9,14 @@ import { convertBase100ToHex } from '@utils';
 import styles from './styles';
 
 const FIXED_HEIGHT = 48;
-const PersonalityInsightMsgCard = ({ insight }: Props) => {
+const PersonalityInsightMsgCard = ({
+  gradient = [],
+  graphic = '',
+  highlightWords = [],
+  id,
+  insightText = '',
+  pattern = '',
+}: Props) => {
   const AnimatedFastImage = Animated.createAnimatedComponent(FastImage);
   const [imageWidth, setImageWidth] = useState(0);
   const onImageLoad = (event) => {
@@ -18,15 +25,15 @@ const PersonalityInsightMsgCard = ({ insight }: Props) => {
     setImageWidth(calculatedWidth);
   };
 
-  if (!insight) return <View />;
+  if (!id) return <View />;
   return (
     <View style={styles.wrapper}>
-      <LinearGradient colors={insight.gradient} style={styles.card}>
-        <FastImage source={{ uri: insight.pattern }} style={styles.bgImage} />
+      <LinearGradient colors={gradient} style={styles.card}>
+        <FastImage source={{ uri: pattern }} style={styles.bgImage} />
         <View style={styles.infoWrap}>
           <AnimatedFastImage
             resizeMode="contain"
-            source={{ uri: insight.graphic }}
+            source={{ uri: graphic }}
             style={[
               styles.graphics,
               {
@@ -39,9 +46,9 @@ const PersonalityInsightMsgCard = ({ insight }: Props) => {
             backgroundColor={colors.common.black + convertBase100ToHex(80)}
             color={colors.background.tidalGreen}
             colorVariant={'c2-m'}
-            coloredWords={insight.highlightWords}
+            coloredWords={highlightWords}
             normalColor={colors.common.white}
-            text={insight.insightText}
+            text={insightText}
             variant={'c2-m'}
           />
         </View>

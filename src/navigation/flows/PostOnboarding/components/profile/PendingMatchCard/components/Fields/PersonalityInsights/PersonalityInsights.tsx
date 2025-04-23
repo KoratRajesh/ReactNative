@@ -4,7 +4,7 @@ import {
   calculateItemWitdh,
   gutter,
 } from '@navigation/flows/PostOnboarding/screens/UGC/screens/UgcMemePreview/gridCalculator';
-import { useCallback, useRef } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import ComplimentSection from '../../ComplimentSection';
 import { FlatList } from 'react-native-gesture-handler';
 import type { Props } from './types';
@@ -26,7 +26,7 @@ const PersonalityInsightsField = ({ data, variant, matchType }: Props) => {
   };
   const showComplimentSection = variant == 'green' && matchType === 'pending';
 
-  // const [currentIndex, setCurrentIndex] = useState(0);
+  const [currentIndex, setCurrentIndex] = useState(0);
   const viewabilityConfig = useRef({
     minimumViewTime: 100,
     itemVisiblePercentThreshold: 70,
@@ -34,7 +34,7 @@ const PersonalityInsightsField = ({ data, variant, matchType }: Props) => {
 
   const onViewableItemsChanged = useCallback(({ viewableItems }) => {
     if (viewableItems.length > 0) {
-      // setCurrentIndex(viewableItems[0].index);
+      setCurrentIndex(viewableItems[0].index);
     }
   }, []);
 
@@ -97,7 +97,8 @@ const PersonalityInsightsField = ({ data, variant, matchType }: Props) => {
       <Show when={showComplimentSection}>
         <ComplimentSection
           borderRadius={16}
-          section="PERSONALITY_INSIGHT"
+          meta={{ index: currentIndex }}
+          section="USER_MEME_INSIGHTS"
           variant={variant}
         />
       </Show>

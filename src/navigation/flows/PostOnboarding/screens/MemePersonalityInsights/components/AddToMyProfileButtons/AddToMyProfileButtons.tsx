@@ -1,4 +1,4 @@
-import { InfoIcon, ShareIcon, Show, StyledText } from '@components';
+import { InfoIcon, PlusIcon, Show, StyledText } from '@components';
 import { Pressable, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
 
@@ -21,21 +21,21 @@ const AddToMyProfileButtons = ({
         onPress={isAdded ? null : onTapAddToProfile}
       >
         <Show
-          when={isAdded}
+          when={!isAdded}
           fallback={
-            <ShareIcon
+            <PlusIcon
               color={colors.primary.blueShadesBlue_6}
               size={dimensions[4]}
             />
           }
         >
-          <ShareIcon
+          <PlusIcon
             color={colors.primary.blueShadesBlue_6}
             size={dimensions[4]}
           />
         </Show>
         <StyledText style={styles.buttonText} variant="b2">
-          {`Share with friends`}
+          {isAdded ? `Added to your profile` : `Add to my profile`}
         </StyledText>
       </Pressable>
       <Show when={showInfoIcon}>

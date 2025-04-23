@@ -80,7 +80,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
 
   const [type, setType] = useState<PurchasableGroupTypes | ''>('');
   const { data: localComplimentData } = useLocalComplimentData();
-
+  console.log(route.params);
   const { data: matchList } = usePendingMatches({
     select: (data) => data.pendingMatchList,
     notifyOnChangeProps: ['data'],
@@ -157,10 +157,10 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     }
 
     if (localMatch.otherUserProfile.userMemeInsights.length > 0) {
-      sectionsMap.set('PERSONALITY_INSIGHT', {
-        complimentDraft: getCompliment('PERSONALITY_INSIGHT'),
-        id: 'PERSONALITY_INSIGHT',
-        isSelected: selectedSection === 'PERSONALITY_INSIGHT',
+      sectionsMap.set('USER_MEME_INSIGHTS', {
+        complimentDraft: getCompliment('USER_MEME_INSIGHTS'),
+        id: 'USER_MEME_INSIGHTS',
+        isSelected: selectedSection === 'USER_MEME_INSIGHTS',
         title: 'Personality insight',
       });
     }

@@ -1,4 +1,8 @@
-import { MemeInsight } from '@api/v2/meme-insights/types';
 export interface Props {
-  insight?: MemeInsight;
+  insightText?: string;
+  highlightWords?: string[];
+  pattern?: string;
+  graphic?: string;
+  gradient?: string[];
+  id?: number;
 }

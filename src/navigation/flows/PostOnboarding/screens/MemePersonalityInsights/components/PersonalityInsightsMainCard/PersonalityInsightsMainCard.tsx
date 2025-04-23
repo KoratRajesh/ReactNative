@@ -49,7 +49,11 @@ const PersonalityInsightsMainCard = ({
   const addToProfileGuideSheetRef = useRef<BottomSheetRef>(null);
   const piAccuracyFeedbackSheetRef = useRef<BottomSheetRef>(null);
   const { data: user } = useUserDetailsQuery();
-  const { mutateAsync } = useInsightFeedbackMutation({});
+  const { mutateAsync } = useInsightFeedbackMutation({
+    onSuccess: () => {
+      setShowAddToMyProfile(true);
+    },
+  });
   const raysLottieRef = useRef<AnimatedLottieView>(null);
   const { mutate } = useInsightFeedbackMutation({});
 
@@ -67,9 +71,7 @@ const PersonalityInsightsMainCard = ({
   //   )
   // );
   // const [isAddedInProfile, setIsAddedInProfile] = useState(false);
-  const isAddedInProfile = myInsights.some(
-    (insight) => insight.id === insight.id
-  );
+  const isAddedInProfile = myInsights.some((pi) => pi.id === insight.id);
   const [showShareFeedback, setShowShareFeedback] = useState(
     insight.status === 'NOT_RELATABLE'
   );
@@ -110,7 +112,7 @@ const PersonalityInsightsMainCard = ({
       eventType: EventEnum.MemeInsightCard,
       eventName: 'Share inside card',
     });
-    if (onTapShareButton) onTapShareButton(insight);
+    // if (onTapShareButton) onTapShareButton(insight);
   };
 
   const onTapNotMe = () => {
@@ -122,9 +124,7 @@ const PersonalityInsightsMainCard = ({
     setShowShareFeedback(true);
   };
   const onTapThatsMe = () => {
-    const updatedInsights = [...myInsights, insight];
-    addCardInProfile({ myInsights: updatedInsights });
-    // mutateAsync({ insightId: insight.id, interactionStatus: 'RELATABLE' });
+    mutateAsync({ insightId: insight.id, interactionStatus: 'RELATABLE' });
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     AnalyticsManager.logEvent({
       eventType: EventEnum.MemeInsightCard,
@@ -499,14 +499,14 @@ const AnimatedSwitcher = ({
     <Animated.View style={{ opacity, transform: [{ scale }] }}>
       {isAddedInProfile ? (
         <RemoveFromProfileButtons onTapRemove={onTapRemove} />
+      ) : showShareFeedback ? (
+        <ShareFeedbackButtons onTapShareFeedback={onTapShareFeedback} />
       ) : showAddToMyProfile ? (
         <AddToMyProfileButtons
           isAdded={isAddedInProfile}
           onTapAddToProfile={onTapAddToProfile}
           onTapInfo={onTapInfo}
         />
-      ) : showShareFeedback ? (
-        <ShareFeedbackButtons onTapShareFeedback={onTapShareFeedback} />
       ) : (
         <ItsMeOrNotButton onTapNotMe={onTapNotMe} onTapThatsMe={onTapThatsMe} />
       )}
