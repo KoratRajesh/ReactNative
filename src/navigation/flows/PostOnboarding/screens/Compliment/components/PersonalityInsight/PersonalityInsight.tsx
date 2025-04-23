@@ -1,5 +1,4 @@
 import { Animated, Platform, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
 import * as Haptics from 'expo-haptics';
 
 import { Props } from './types';
@@ -9,6 +8,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { useUpdateComplimentData } from '../../hooks';
 import { Compliment } from '@types';
 import { MemeInsight } from '@api/v2/meme-insights/types';
+import { MyPersonalityInsightCard } from '../../../MemePersonalityInsights/components';
 const itemWidth = calculateItemWitdh(20, 6);
 const PersonalityInsight = ({ insights }: Props) => {
   const viewabilityConfig = useRef({
@@ -24,15 +24,11 @@ const PersonalityInsight = ({ insights }: Props) => {
       const compliment: Omit<Compliment, 'message'> = {
         complimentedOnAsset: {
           id: insight.id,
-          url: '',
         },
         section: 'PERSONALITY_INSIGHT',
         version: 2,
         meta: {
-          personalityInsight: {
-            id: 1,
-            url: '',
-          },
+          personalityInsight: insight,
         },
       };
       updateComplimentData(compliment);
@@ -63,24 +59,10 @@ const PersonalityInsight = ({ insights }: Props) => {
     }
   }, [insights, setComplimentData]);
 
-  // const renderTile = ({ item }: { item: MatchUgcMemes }) => {
-  const renderTile = () => {
+  const renderTile = ({ item }: { item: MemeInsight }) => {
     return (
       <View style={[styles.item, { width: itemWidth }]}>
-        {/* <Blurhash
-          blurhash={item?.contentBlurhash ?? ''}
-          style={StyleSheet.absoluteFillObject}
-        /> */}
-        <FastImage
-          resizeMode="contain"
-          source={require('@images/meme-personality-insights/temp.png')}
-          // source={{ uri: item?.thumbnailUrl ?? '' }}
-          style={{
-            width: itemWidth,
-            aspectRatio: 1,
-            borderRadius: 12,
-          }}
-        />
+        <MyPersonalityInsightCard insight={item} />
       </View>
     );
   };

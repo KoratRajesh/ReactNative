@@ -1,3 +1,4 @@
+import { MemeInsight } from '@api/v2/meme-insights/types';
 import { CamelCasedPropertiesDeep } from 'type-fest';
 
 export type MatchReaction = 'schmooze' | 'snooze' | 'compliment' | 'superlike';
@@ -55,10 +56,7 @@ export interface ComplimentRaw {
       thumbnail_url?: string;
       content_type?: string;
     };
-    personality_insight?: {
-      id?: number;
-      url: string;
-    };
+    personality_insight?: MemeInsight;
   };
 }
 

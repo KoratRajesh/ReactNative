@@ -26,6 +26,7 @@ export const textMap = {
   WATCHLIST: 'bingelist',
   ARTISTS: 'playlist',
   UGC_MEMES: 'memes',
+  PERSONALITY_INSIGHT: 'personality insight',
 };
 
 const Compliment = ({ onPressSend }: Props) => {

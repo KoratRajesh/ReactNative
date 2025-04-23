@@ -13,7 +13,7 @@ import { colors, dimensions, gridSystem } from '@foundation';
 import { useAuth, useLinkPreviewData } from '@hooks';
 
 import BubbleReplyTag from '../BubbleReplyTag';
-import { CommonCompliment } from './components';
+import { CommonCompliment, PersonalityInsightMsgCard } from './components';
 import FastImage from 'react-native-fast-image';
 import GifComponent from '../Gif';
 import Hyperlink from 'react-native-hyperlink';
@@ -724,7 +724,13 @@ const BubbleContent = ({
             );
             break;
           }
-
+          case 'PERSONALITY_INSIGHT':
+            renderedMedia = (
+              <PersonalityInsightMsgCard
+                insight={compliment.meta?.personalityInsight}
+              />
+            );
+            break;
           default:
             break;
         }
