@@ -1542,7 +1542,7 @@ const PostOnboardingFlow = () => {
 
   useEffect(() => {
     const unsubscribe = NetInfo.addEventListener((event) => {
-      const isInternetReachable = event.isInternetReachable;
+      const isInternetReachable = __DEV__ ? true : event.isInternetReachable;
       if (isInternetReachable === null || isInternetReachable) {
         Toast.hide();
       } else {

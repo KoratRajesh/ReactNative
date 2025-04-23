@@ -62,7 +62,9 @@ import { QueryKeyGenerator } from '@utils';
 import styles from './styles';
 import { useIsFocused } from '@react-navigation/native';
 import { useLocation } from '@navigation/flows/Blockers/hooks';
+import { RevenueCatProvider } from '@providers';
 import { useQueryClient } from '@providers';
+import { primitiveStorage, StorageKeys } from '@storage';
 
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
 
@@ -480,231 +482,234 @@ const HomeScreen = ({ navigation }: Props) => {
       },
     });
   };
-
   return (
     <>
-      <BottomSheetProvider>
-        <ScreenFrame>
-          {aiBotData?.isFeatureEnabled ?? false ? (
-            <HomeScreenTabs.Navigator
-              initialRouteName="MemeSwipe"
-              sceneContainerStyle={styles.wrapper}
-              screenOptions={tabBarOptions}
-              tabBar={(props) => (
-                <TabBar {...(props as unknown as TabBarProps)} />
-              )}
-            >
-              {/* TODO: Add screen for other tabs */}
-              <HomeScreenTabs.Screen
-                component={MemeSwipeScreen}
-                name="MemeSwipe"
-              />
-              <HomeScreenTabs.Screen
-                component={SchmoozedYouMatchesScreen}
-                name="SchmoozedYou"
-              />
+      <RevenueCatProvider
+        userId={primitiveStorage.getNumber(StorageKeys.UserId)?.toString()}
+      >
+        <BottomSheetProvider>
+          <ScreenFrame>
+            {aiBotData?.isFeatureEnabled ?? false ? (
+              <HomeScreenTabs.Navigator
+                initialRouteName="MemeSwipe"
+                sceneContainerStyle={styles.wrapper}
+                screenOptions={tabBarOptions}
+                tabBar={(props) => (
+                  <TabBar {...(props as unknown as TabBarProps)} />
+                )}
+              >
+                {/* TODO: Add screen for other tabs */}
+                <HomeScreenTabs.Screen
+                  component={MemeSwipeScreen}
+                  name="MemeSwipe"
+                />
+                <HomeScreenTabs.Screen
+                  component={SchmoozedYouMatchesScreen}
+                  name="SchmoozedYou"
+                />
 
-              <HomeScreenTabs.Screen
-                component={AIBotFlow}
-                name="AIBot"
-                options={
-                  {
-                    // tabBarStyle: { display: 'none' },
+                <HomeScreenTabs.Screen
+                  component={AIBotFlow}
+                  name="AIBot"
+                  options={
+                    {
+                      // tabBarStyle: { display: 'none' },
+                    }
                   }
-                }
-              />
-              {insightsData && insightsData?.firstInsightGenerated ? (
-                <HomeScreenTabs.Screen
-                  component={MemePersonalityInsights}
-                  name="Insights"
                 />
-              ) : null}
-              <HomeScreenTabs.Screen
-                component={ChatListScreen}
-                name="ChatList"
-              />
-            </HomeScreenTabs.Navigator>
-          ) : (
-            <HomeScreenTabs.Navigator
-              initialRouteName="MemeSwipe"
-              sceneContainerStyle={styles.wrapper}
-              screenOptions={tabBarOptions}
-              tabBar={(props) => (
-                <TabBar {...(props as unknown as TabBarProps)} />
-              )}
-            >
-              {/* TODO: Add screen for other tabs */}
-              <HomeScreenTabs.Screen
-                component={MemeSwipeScreen}
-                name="MemeSwipe"
-              />
-              <HomeScreenTabs.Screen
-                component={SchmoozedYouMatchesScreen}
-                name="SchmoozedYou"
-              />
-              {insightsData && insightsData?.firstInsightGenerated ? (
+                {insightsData && insightsData?.firstInsightGenerated ? (
+                  <HomeScreenTabs.Screen
+                    component={MemePersonalityInsights}
+                    name="Insights"
+                  />
+                ) : null}
                 <HomeScreenTabs.Screen
-                  component={MemePersonalityInsights}
-                  name="Insights"
+                  component={ChatListScreen}
+                  name="ChatList"
                 />
-              ) : null}
-              <HomeScreenTabs.Screen
-                component={ChatListScreen}
-                name="ChatList"
-              />
-            </HomeScreenTabs.Navigator>
-          )}
-        </ScreenFrame>
-        <BottomSheet
-          ref={notificationInterventionRef}
-          onDismiss={onNotificationInterventionDismiss}
-        >
-          <NotificationIntervention
-            onPermissionGranted={onNotificationApproval}
-            onPermissionSkip={onNotificationDenial}
-          />
-        </BottomSheet>
+              </HomeScreenTabs.Navigator>
+            ) : (
+              <HomeScreenTabs.Navigator
+                initialRouteName="MemeSwipe"
+                sceneContainerStyle={styles.wrapper}
+                screenOptions={tabBarOptions}
+                tabBar={(props) => (
+                  <TabBar {...(props as unknown as TabBarProps)} />
+                )}
+              >
+                {/* TODO: Add screen for other tabs */}
+                <HomeScreenTabs.Screen
+                  component={MemeSwipeScreen}
+                  name="MemeSwipe"
+                />
+                <HomeScreenTabs.Screen
+                  component={SchmoozedYouMatchesScreen}
+                  name="SchmoozedYou"
+                />
+                {insightsData && insightsData?.firstInsightGenerated ? (
+                  <HomeScreenTabs.Screen
+                    component={MemePersonalityInsights}
+                    name="Insights"
+                  />
+                ) : null}
+                <HomeScreenTabs.Screen
+                  component={ChatListScreen}
+                  name="ChatList"
+                />
+              </HomeScreenTabs.Navigator>
+            )}
+          </ScreenFrame>
+          <BottomSheet
+            ref={notificationInterventionRef}
+            onDismiss={onNotificationInterventionDismiss}
+          >
+            <NotificationIntervention
+              onPermissionGranted={onNotificationApproval}
+              onPermissionSkip={onNotificationDenial}
+            />
+          </BottomSheet>
 
-        <Modal
-          transparent
-          animationType="fade"
-          visible={showChatIntervention ? isFocused : false}
-        >
-          <ChatInterventionContent
-            closeModal={() => {
-              setShowChatIntervention(false);
-            }}
-            routeToChatroom={(chatroom) => {
-              setShowChatIntervention(false);
-              navigation.navigate('ChatMessages', {
-                screen: 'NonCSChatMessagesList',
-                params: {
-                  chatRoomId: chatroom,
-                },
-              });
-            }}
-          />
-        </Modal>
-        <Modal
-          transparent
-          animationType="fade"
-          visible={editProfileModal ? isFocused : false}
-        >
-          <EditProfileIntervention
-            onClickEdit={() => {
-              setEditProfileModal(false);
-              logProfileInterventionEvent('first_profile_rec', 'click');
-              navigation.navigate('UserProfile', {
-                screen: 'UserProfileEdit',
-                params: { incognitoStatus: false },
-              });
-            }}
-            onClose={() => {
-              updateProfileInterventionTimeStamp();
-              logProfileInterventionEvent('first_profile_rec', 'cross');
-              setEditProfileModal(false);
-            }}
-          />
-        </Modal>
-        <Modal
-          transparent
-          animationType="fade"
-          visible={isMemeSwipesEditModalOpen ? isFocused : false}
-        >
-          <UpdateProfileIntervention
-            onClickEdit={() => {
-              setIsMemeSwipesEditModalOpen(false);
-              logProfileInterventionEvent('100_meme_swipe', 'click');
-              navigation.navigate('UserProfile', {
-                screen: 'UserProfileEdit',
-                params: { incognitoStatus: false },
-              });
-            }}
-            onClose={() => {
-              setIsMemeSwipesEditModalOpen(false);
-              logProfileInterventionEvent('100_meme_swipe', 'cross');
-            }}
-          />
-        </Modal>
-        <Modal transparent visible={isReferralModalVisible.showModal}>
-          <ReferredModal
-            body1={isReferralModalVisible.body}
-            title={isReferralModalVisible.title}
-            onClose={() =>
-              setIsReferralModalVisible((prev) => ({
-                ...prev,
-                showModal: false,
-              }))
-            }
-          />
-        </Modal>
-        <BottomSheet ref={ratingReviewRef}>
-          <RatingReviewInterventionContent
-            onDismiss={onDismissRatingReview}
-            onSelectedOther={onSelectOtherReasonRatingModal}
-          />
-        </BottomSheet>
-        <BottomSheet ref={textReviewRef}>
-          <RatingReviewAnswerContent
-            reason={reason}
-            onPressBack={onPressBack}
-          />
-        </BottomSheet>
-        {/* Email security bottom sheets start */}
-
-        <BottomSheet
-          ref={secureEmailSheetRef}
-          onDismiss={() => {
-            updateNotificationTimeStamp();
-          }}
-        >
-          <SecureEmailSheet
-            onSuccess={() => {
-              setTimeout(() => {
-                secureEmailSheetRef.current?.dismiss();
-              }, 200);
-              setTimeout(() => {
-                setSuccessEmailText({
-                  header: 'Your account is secured',
-                  body: 'You can now use your gmail address for account recovery.',
+          <Modal
+            transparent
+            animationType="fade"
+            visible={showChatIntervention ? isFocused : false}
+          >
+            <ChatInterventionContent
+              closeModal={() => {
+                setShowChatIntervention(false);
+              }}
+              routeToChatroom={(chatroom) => {
+                setShowChatIntervention(false);
+                navigation.navigate('ChatMessages', {
+                  screen: 'NonCSChatMessagesList',
+                  params: {
+                    chatRoomId: chatroom,
+                  },
                 });
-                successSheetRef.current?.present();
-              }, 1000);
-            }}
-          />
-        </BottomSheet>
-        <BottomSheet
-          ref={mailPromptSheetRef}
-          onDismiss={() => {
-            updateNotificationTimeStamp();
-          }}
-        >
-          <MailNotificationPromptSheet
-            mailPromptData={mailPromptData}
-            onSuccess={() => {
-              setTimeout(() => {
-                mailPromptSheetRef.current?.dismiss();
-              }, 200);
-              setTimeout(() => {
-                // Match & chat notifications will be sent on email
-                setSuccessEmailText({
-                  header: 'Match & chat notifications will be sent on email',
-                  body: '',
+              }}
+            />
+          </Modal>
+          <Modal
+            transparent
+            animationType="fade"
+            visible={editProfileModal ? isFocused : false}
+          >
+            <EditProfileIntervention
+              onClickEdit={() => {
+                setEditProfileModal(false);
+                logProfileInterventionEvent('first_profile_rec', 'click');
+                navigation.navigate('UserProfile', {
+                  screen: 'UserProfileEdit',
+                  params: { incognitoStatus: false },
                 });
-                successSheetRef.current?.present();
-              }, 1000);
-            }}
-          />
-        </BottomSheet>
-        <BottomSheet ref={successSheetRef}>
-          <EmailSuccessSheet
-            successEmailText={successEmailText}
-            onSuccess={() => successSheetRef.current?.dismiss()}
-          />
-        </BottomSheet>
+              }}
+              onClose={() => {
+                updateProfileInterventionTimeStamp();
+                logProfileInterventionEvent('first_profile_rec', 'cross');
+                setEditProfileModal(false);
+              }}
+            />
+          </Modal>
+          <Modal
+            transparent
+            animationType="fade"
+            visible={isMemeSwipesEditModalOpen ? isFocused : false}
+          >
+            <UpdateProfileIntervention
+              onClickEdit={() => {
+                setIsMemeSwipesEditModalOpen(false);
+                logProfileInterventionEvent('100_meme_swipe', 'click');
+                navigation.navigate('UserProfile', {
+                  screen: 'UserProfileEdit',
+                  params: { incognitoStatus: false },
+                });
+              }}
+              onClose={() => {
+                setIsMemeSwipesEditModalOpen(false);
+                logProfileInterventionEvent('100_meme_swipe', 'cross');
+              }}
+            />
+          </Modal>
+          <Modal transparent visible={isReferralModalVisible.showModal}>
+            <ReferredModal
+              body1={isReferralModalVisible.body}
+              title={isReferralModalVisible.title}
+              onClose={() =>
+                setIsReferralModalVisible((prev) => ({
+                  ...prev,
+                  showModal: false,
+                }))
+              }
+            />
+          </Modal>
+          <BottomSheet ref={ratingReviewRef}>
+            <RatingReviewInterventionContent
+              onDismiss={onDismissRatingReview}
+              onSelectedOther={onSelectOtherReasonRatingModal}
+            />
+          </BottomSheet>
+          <BottomSheet ref={textReviewRef}>
+            <RatingReviewAnswerContent
+              reason={reason}
+              onPressBack={onPressBack}
+            />
+          </BottomSheet>
+          {/* Email security bottom sheets start */}
 
-        {/* Email security bottom sheets end */}
-      </BottomSheetProvider>
+          <BottomSheet
+            ref={secureEmailSheetRef}
+            onDismiss={() => {
+              updateNotificationTimeStamp();
+            }}
+          >
+            <SecureEmailSheet
+              onSuccess={() => {
+                setTimeout(() => {
+                  secureEmailSheetRef.current?.dismiss();
+                }, 200);
+                setTimeout(() => {
+                  setSuccessEmailText({
+                    header: 'Your account is secured',
+                    body: 'You can now use your gmail address for account recovery.',
+                  });
+                  successSheetRef.current?.present();
+                }, 1000);
+              }}
+            />
+          </BottomSheet>
+          <BottomSheet
+            ref={mailPromptSheetRef}
+            onDismiss={() => {
+              updateNotificationTimeStamp();
+            }}
+          >
+            <MailNotificationPromptSheet
+              mailPromptData={mailPromptData}
+              onSuccess={() => {
+                setTimeout(() => {
+                  mailPromptSheetRef.current?.dismiss();
+                }, 200);
+                setTimeout(() => {
+                  // Match & chat notifications will be sent on email
+                  setSuccessEmailText({
+                    header: 'Match & chat notifications will be sent on email',
+                    body: '',
+                  });
+                  successSheetRef.current?.present();
+                }, 1000);
+              }}
+            />
+          </BottomSheet>
+          <BottomSheet ref={successSheetRef}>
+            <EmailSuccessSheet
+              successEmailText={successEmailText}
+              onSuccess={() => successSheetRef.current?.dismiss()}
+            />
+          </BottomSheet>
+
+          {/* Email security bottom sheets end */}
+        </BottomSheetProvider>
+      </RevenueCatProvider>
       <Modal transparent animationType="fade" visible={showPauseModal}>
         <PauseModeModal
           onDismiss={() => {
