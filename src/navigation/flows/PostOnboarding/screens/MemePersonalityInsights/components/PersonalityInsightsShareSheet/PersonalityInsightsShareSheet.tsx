@@ -28,11 +28,13 @@ const PersonalityInsightsShareSheet = forwardRef<BottomSheetRef, Props>(
     };
 
     const closeAllSheets = () => {
-      onDismiss();
       searchMatchesRef.current?.dismiss();
       if (onSubmit) {
         onSubmit();
       }
+      setTimeout(() => {
+        onDismiss();
+      }, 700);
     };
 
     const closeSearchSheet = () => {
