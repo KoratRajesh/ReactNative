@@ -43,7 +43,7 @@ const getAllInsightsV2 = async ({
       relatable: mapInsights(result?.data?.insights?.RELATABLE_INSIGHTS),
       notReacted: mapInsights(result?.data?.insights?.NOT_REACTED_INSIGHTS),
     },
-    remainingSwipeCount: result?.data?.remaining_swipe_count ?? 0,
+    remainingSwipeCount: result?.data?.remaining_swipe_count,
     firstInsightGenerated: result?.data?.first_insight_generated ?? false,
   };
 };

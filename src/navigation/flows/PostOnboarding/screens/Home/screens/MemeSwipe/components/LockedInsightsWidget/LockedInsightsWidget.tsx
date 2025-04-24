@@ -24,7 +24,9 @@ const LockedInsightsWidget = ({ onPress }) => {
   const swipesFromLastChange = useRef(0);
 
   const [text, setText] = useState('');
-
+  const lastPage = data?.pages?.length
+    ? data.pages[data.pages.length - 1]
+    : undefined;
   useEffect(() => {
     const textOptions = [
       'Keep swiping. Your schmooze insight is getting ready!',
@@ -55,9 +57,6 @@ const LockedInsightsWidget = ({ onPress }) => {
       return;
     }
 
-    const lastPage = data?.pages?.length
-      ? data.pages[data.pages.length - 1]
-      : undefined;
     const remainingSwipeCount = lastPage?.remainingSwipeCount ?? 0;
     if (remainingSwipeCount <= 9) {
       setText('Just a few more memes to uncover your schmooze insight');
@@ -75,6 +74,12 @@ const LockedInsightsWidget = ({ onPress }) => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, memeData?.list, refetch]);
+
+  if (
+    (!lastPage?.remainingSwipeCount && lastPage?.remainingSwipeCount != 0) ||
+    widgetDetails?.showWidget
+  )
+    return null;
 
   if (
     (data?.pages?.[0]?.remainingSwipeCount ?? 0) != 0 ||
