@@ -2001,10 +2001,13 @@ const PostOnboardingFlow = () => {
                     if (!prev) return prev;
                     return {
                       ...prev,
-                      pages: prev.pages.map((page) => ({
+                      pages: prev.pages.map((page, index) => ({
                         ...page,
                         insights: {
-                          all: addIfNotExists(page.insights.all),
+                          all:
+                            index === 0
+                              ? addIfNotExists(page.insights.all)
+                              : page.insights.all,
                           relatable: page.insights.relatable,
                           notReacted: page.insights.notReacted,
                         },
@@ -2018,12 +2021,15 @@ const PostOnboardingFlow = () => {
                     if (!prev) return prev;
                     return {
                       ...prev,
-                      pages: prev.pages.map((page) => ({
+                      pages: prev.pages.map((page, index) => ({
                         ...page,
                         insights: {
                           all: page.insights.all,
                           relatable: page.insights.relatable,
-                          notReacted: addIfNotExists(page.insights.notReacted),
+                          notReacted:
+                            index === 0
+                              ? addIfNotExists(page.insights.notReacted)
+                              : page.insights.notReacted,
                         },
                       })),
                     };

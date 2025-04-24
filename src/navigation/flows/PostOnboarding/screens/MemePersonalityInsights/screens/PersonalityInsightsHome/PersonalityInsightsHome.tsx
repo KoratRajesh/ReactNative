@@ -57,6 +57,14 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
     insights_type: 'ALL',
     enabled: true,
   });
+  const { data: notReactedData } = usePaginatedMemeInsightsQuery({
+    insights_type: 'NOT_REACTED',
+    enabled: true,
+  });
+  const { data: relatableData } = usePaginatedMemeInsightsQuery({
+    insights_type: 'RELATABLE',
+    enabled: true,
+  });
   const { data: myInsights = [] } = useFetchMyProfileMemeInsightsQuery({
     select: (data) => data.insights ?? [],
   });
@@ -65,9 +73,9 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
     const list = ['All'];
     if (!data) return list;
     const allNotReacted =
-      data?.pages?.flatMap((page) => page.insights.notReacted) ?? [];
+      notReactedData?.pages?.flatMap((page) => page.insights.notReacted) ?? [];
     const allRelatable =
-      data?.pages?.flatMap((page) => page.insights.relatable) ?? [];
+      relatableData?.pages?.flatMap((page) => page.insights.relatable) ?? [];
     const notReviewed = allNotReacted.length > 0;
     const relatable = allRelatable.length > 0;
     const addedToProfile = myInsights.length > 0;
@@ -81,7 +89,7 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
       list.push('Added to profile');
     }
     return list;
-  }, [data, myInsights.length]);
+  }, [data, myInsights.length, notReactedData?.pages, relatableData?.pages]);
 
   const [tabIndex, setTabIndex] = useState(0);
   const tabListRef = useRef<FlatList>(null);

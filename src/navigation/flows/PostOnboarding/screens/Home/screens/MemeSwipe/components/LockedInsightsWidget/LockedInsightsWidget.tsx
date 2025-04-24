@@ -55,7 +55,10 @@ const LockedInsightsWidget = ({ onPress }) => {
       return;
     }
 
-    const remainingSwipeCount = data?.pages?.[0]?.remainingSwipeCount ?? 0;
+    const lastPage = data?.pages?.length
+      ? data.pages[data.pages.length - 1]
+      : undefined;
+    const remainingSwipeCount = lastPage?.remainingSwipeCount ?? 0;
     if (remainingSwipeCount <= 9) {
       setText('Just a few more memes to uncover your schmooze insight');
       return;

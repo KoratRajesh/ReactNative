@@ -106,7 +106,10 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     insights_type: 'ALL',
     enabled: true,
   });
-  const firstInsightGenerated = insights?.pages?.[0]?.firstInsightGenerated;
+  const lastPage = insights?.pages?.length
+    ? insights.pages[insights.pages.length - 1]
+    : undefined;
+  const firstInsightGenerated = lastPage?.firstInsightGenerated;
 
   const { data: initData } = useFetchInitData({
     select: (data) => ({

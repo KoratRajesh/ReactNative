@@ -8,7 +8,7 @@ const InsightsIcon = () => {
     enabled: true,
   });
   const allInsights = data?.pages?.flatMap((page) => page.insights.all) ?? [];
-  const isUnreadInsight = allInsights.length > 0;
+  const isUnreadInsight = allInsights.some((a) => !a.status);
 
   if (isUnreadInsight)
     return (

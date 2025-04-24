@@ -104,8 +104,7 @@ const NewInsightSnackbar = ({ openFullScreen }: Props) => {
     extrapolate: 'clamp',
   });
 
-  if (!insightsCard || allInsights.length === 0 || !isInsightSnackbarVisible)
-    return null;
+  if (allInsights.length === 0 || !isInsightSnackbarVisible) return null;
 
   return (
     <Pressable style={[styles.container, { top: 0 }]}>
@@ -122,13 +121,13 @@ const NewInsightSnackbar = ({ openFullScreen }: Props) => {
           style={[styles.sheet, { transform: [{ translateY }] }]}
         >
           <LinearGradient
-            colors={insightsCard[0].gradient}
+            colors={allInsights[0].gradient}
             style={styles.continWrapper}
           >
             <Pressable onPress={routeAndHideSnackbar}>
               <FastImage
                 resizeMode="contain"
-                source={{ uri: insightsCard[0].graphic }}
+                source={{ uri: allInsights[0].graphic }}
                 style={styles.snacbarImage}
               />
             </Pressable>

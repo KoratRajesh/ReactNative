@@ -112,7 +112,10 @@ const HomeScreen = ({ navigation }: Props) => {
     insights_type: 'ALL',
     enabled: true,
   });
-  const firstInsightGenerated = insightsData?.pages?.[0]?.firstInsightGenerated;
+  const lastPage = insightsData?.pages?.length
+    ? insightsData.pages[insightsData.pages.length - 1]
+    : undefined;
+  const firstInsightGenerated = lastPage?.firstInsightGenerated;
 
   const ratingReviewRef = useRef<BottomSheetRef>(null);
 
