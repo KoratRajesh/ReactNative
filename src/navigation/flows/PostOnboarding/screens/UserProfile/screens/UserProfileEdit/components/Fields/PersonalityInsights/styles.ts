@@ -83,7 +83,10 @@ const styles = StyleSheet.create({
   headerWrapper: {
     gap: dimensions[2],
   },
-  headingText: { color: colors.typography.vampireBlack },
+  headingText: {
+    color: colors.typography.vampireBlack,
+    paddingHorizontal: dimensions[4],
+  },
   image: {
     borderRadius: borderRadii['sm'],
     flex: 1,

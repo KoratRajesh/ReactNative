@@ -27,7 +27,7 @@ import { MyPersonalityInsightCard } from '@navigation/flows/PostOnboarding/scree
 
 const itemWidth = calculateItemWitdh(20, 6, Dimensions.get('screen').width);
 const PersonalityInsightsField = forwardRef<FieldRef, Props>(
-  ({ onTapAddNewInsite, onTapreorder }, ref) => {
+  ({ onTapAddNewInsite, onTapreorder, isForViewMyProfile = false }, ref) => {
     const lottieRef = useRef<AnimatedLottieView>(null);
     const openSheet = () => {
       // onTapAddNewInsite();
@@ -60,7 +60,7 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
 
     const onTapRearrange = () => {
       menuSheetRef.current?.dismiss();
-      onTapreorder();
+      if (onTapreorder) onTapreorder();
     };
 
     const renderItem = ({ item, index }) => {
@@ -85,38 +85,45 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
               <MyPersonalityInsightCard insight={item} />
             </View>
           </Pressable>
-          <View style={styles.editIconWrap}>
-            <IconButton
-              showShadow
-              colorScheme="blue"
-              size="md"
-              icon={
-                <EditIcon color={colors.common.white} size={dimensions[2.5]} />
-              }
-              onPress={onTapEditButton}
-            />
-          </View>
+          <Show when={!isForViewMyProfile}>
+            <View style={styles.editIconWrap}>
+              <IconButton
+                showShadow
+                colorScheme="blue"
+                size="md"
+                icon={
+                  <EditIcon
+                    color={colors.common.white}
+                    size={dimensions[2.5]}
+                  />
+                }
+                onPress={onTapEditButton}
+              />
+            </View>
+          </Show>
         </View>
       );
     };
 
     return (
       <View style={styles.wrapper}>
-        <View style={styles.headerWrapper}>
-          <View style={styles.infoWrapper}>
-            <StyledText style={styles.headingText} variant="h3">
-              My personality
-            </StyledText>
-            <Show when={insightsData.length > 0}>
-              <StyledText style={styles.headingText} variant="b2-m">
-                {`Added ${insightsData.length}/10`}
+        <Show when={!isForViewMyProfile}>
+          <View style={styles.headerWrapper}>
+            <View style={styles.infoWrapper}>
+              <StyledText style={styles.headingText} variant="h3">
+                My personality
               </StyledText>
-            </Show>
+              <Show when={insightsData.length > 0}>
+                <StyledText style={styles.headingText} variant="b2-m">
+                  {`Added ${insightsData.length}/10`}
+                </StyledText>
+              </Show>
+            </View>
+            <StyledText style={styles.subtitleText} variant="b2-m">
+              Show a glimpse of your personality on your profile
+            </StyledText>
           </View>
-          <StyledText style={styles.subtitleText} variant="b2-m">
-            Show a glimpse of your personality on your profile
-          </StyledText>
-        </View>
+        </Show>
         <Show
           when={insightsData.length > 0}
           fallback={
@@ -167,28 +174,44 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
             </View>
           }
         >
-          <View style={styles.contentWrapper}>
-            <View style={styles.header}>
-              <Show when={insightsData.length > 1}>
-                <Pressable style={styles.headerButton} onPress={onTapreorder}>
-                  <RearrangeIcon color={colors.primary.yaleBlue} />
-                  <StyledText style={styles.title} variant="b2-m">
-                    Reorder
-                  </StyledText>
-                </Pressable>
-              </Show>
-              <Show when={insightsData.length < 10}>
-                <Pressable
-                  style={styles.headerButton}
-                  onPress={onTapAddNewInsite}
-                >
-                  <PlusIcon color={colors.primary.yaleBlue} />
-                  <StyledText style={styles.title} variant="b2-m">
-                    Add
-                  </StyledText>
-                </Pressable>
-              </Show>
-            </View>
+          <View
+            style={[
+              styles.contentWrapper,
+              isForViewMyProfile
+                ? { backgroundColor: colors.greenShades.matchRecCard }
+                : { backgroundColor: colors.primary.blueShadesBlue_10 },
+            ]}
+          >
+            <Show
+              when={!isForViewMyProfile}
+              fallback={
+                <StyledText style={styles.headingText} variant="h3">
+                  My personality
+                </StyledText>
+              }
+            >
+              <View style={styles.header}>
+                <Show when={insightsData.length > 1}>
+                  <Pressable style={styles.headerButton} onPress={onTapreorder}>
+                    <RearrangeIcon color={colors.primary.yaleBlue} />
+                    <StyledText style={styles.title} variant="b2-m">
+                      Reorder
+                    </StyledText>
+                  </Pressable>
+                </Show>
+                <Show when={insightsData.length < 10}>
+                  <Pressable
+                    style={styles.headerButton}
+                    onPress={onTapAddNewInsite}
+                  >
+                    <PlusIcon color={colors.primary.yaleBlue} />
+                    <StyledText style={styles.title} variant="b2-m">
+                      Add
+                    </StyledText>
+                  </Pressable>
+                </Show>
+              </View>
+            </Show>
             <FlatList
               disableIntervalMomentum
               horizontal

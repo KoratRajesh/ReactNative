@@ -228,7 +228,7 @@ const CardContent = ({
             <PersonalityInsightsField
               data={otherUserProfile.userMemeInsights}
               matchType={matchType}
-              variant={'green'}
+              variant={variant}
             />
           </PaddedWrapper>
         ) : null}

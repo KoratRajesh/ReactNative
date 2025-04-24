@@ -80,7 +80,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
 
   const [type, setType] = useState<PurchasableGroupTypes | ''>('');
   const { data: localComplimentData } = useLocalComplimentData();
-  console.log(route.params);
   const { data: matchList } = usePendingMatches({
     select: (data) => data.pendingMatchList,
     notifyOnChangeProps: ['data'],
@@ -390,7 +389,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     >
       <View style={[styles.wrapper, wrapperStyles]}>
         <ComplimentHeader navigateToPrevScreen={navigateToPrevScreen} />
-        <KeyboardAdjustableFrame style={{ marginBottom: 20 }}>
+        <KeyboardAdjustableFrame style={{ marginBottom: 12 }}>
           <ScrollView
             ref={scrollRef}
             automaticallyAdjustContentInsets

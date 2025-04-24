@@ -1982,6 +1982,8 @@ const PostOnboardingFlow = () => {
                   insightText: insightData?.insight_text,
                   shareUrl: insightData?.share_url,
                   status: insightData?.status,
+                  profilePosition: insightData?.profile_position,
+                  createdAt: insightData?.created_at,
                 } as MemeInsight;
                 client.setQueryData(
                   QueryKeyGenerator.MemeInsights(),

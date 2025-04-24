@@ -30,7 +30,6 @@ const AllPersonalityInsightsCards = ({ navigation }: Props) => {
   const { mutateAsync: reorderInsights, isLoading } =
     useInsightAddtToProfileMutation({
       onSettled: () => {
-        console.log('=====>');
         setIsRearranging(false);
       },
     });
@@ -67,7 +66,6 @@ const AllPersonalityInsightsCards = ({ navigation }: Props) => {
         .filter((item) => positionMap[item.id] !== undefined)
         .sort((a, b) => positionMap[a.id] - positionMap[b.id]);
 
-      console.log(JSON.stringify(reorderedData));
       reorderInsights({ myInsights: reorderedData });
       // setIsRearranging(false);
     },

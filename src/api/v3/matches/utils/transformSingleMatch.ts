@@ -186,6 +186,16 @@ const transformSingleMatch = (match: MatchRaw): MatchProfile => {
                   url: compliment.meta?.pov_memes?.schmooze_predicts?.url,
                 },
               },
+              userMemeInsights: {
+                gradient: compliment.meta?.user_meme_insights?.gradient ?? [],
+                graphic: compliment.meta?.user_meme_insights?.graphic ?? '',
+                highlightWords:
+                  compliment.meta?.user_meme_insights?.highlight_words ?? [],
+                id: compliment.meta?.user_meme_insights?.id ?? '',
+                insightText:
+                  compliment.meta?.user_meme_insights?.insight_text ?? '',
+                pattern: compliment.meta?.user_meme_insights?.pattern ?? '',
+              },
             },
           })),
           isSuperliked: match_user_actions.is_superliked,

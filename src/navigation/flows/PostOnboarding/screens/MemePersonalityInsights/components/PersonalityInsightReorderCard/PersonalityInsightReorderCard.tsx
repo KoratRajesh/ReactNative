@@ -1,6 +1,6 @@
 import { Animated, View } from 'react-native';
 import { HighlightedText } from '@components';
-import { colors } from '@foundation';
+import { colors, GTMaruFont } from '@foundation';
 import { useState } from 'react';
 import FastImage from 'react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -42,6 +42,12 @@ const PersonalityInsightReorderCard = ({ insight }: Props) => {
             normalColor={colors.common.white}
             text={insight.insightText}
             variant={'c2-m'}
+            style={{
+              fontSize: 10,
+              fontFamily: GTMaruFont.Medium,
+              letterSpacing: 0,
+              lineHeight: 12,
+            }}
           />
         </View>
       </LinearGradient>

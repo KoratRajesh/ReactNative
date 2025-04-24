@@ -8,12 +8,13 @@ import { Props } from './types';
 import { convertBase100ToHex } from '@utils';
 import styles from './styles';
 
+const FIXED_HEIGHT = 72;
 const MyPersonalityInsightCard = ({ insight }: Props) => {
   const AnimatedFastImage = Animated.createAnimatedComponent(FastImage);
   const [imageWidth, setImageWidth] = useState(0);
   const onImageLoad = (event) => {
     const { width, height } = event.nativeEvent;
-    const calculatedWidth = (width / height) * 100;
+    const calculatedWidth = (width / height) * FIXED_HEIGHT;
     setImageWidth(calculatedWidth);
   };
 

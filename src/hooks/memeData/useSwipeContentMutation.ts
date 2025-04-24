@@ -92,9 +92,8 @@ const useSwipeContentMutation = ({ onError, onMutate }: Args = {}) => {
         (data: MemeInsightQueryData) => {
           if (!data.remainingSwipeCount) return data;
           return {
-            insights: data.insights,
+            ...data,
             remainingSwipeCount: data.remainingSwipeCount - 1,
-            firstInsightGenerated: data.firstInsightGenerated,
           };
         }
       );

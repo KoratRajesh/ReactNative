@@ -1,14 +1,14 @@
 import { Animated, View } from 'react-native';
 import { HighlightedText } from '@components';
-import { colors } from '@foundation';
 import { useState } from 'react';
 import FastImage from 'react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Props } from './types';
-import { convertBase100ToHex } from '@utils';
 import styles from './styles';
+import { colors } from '@foundation';
+import { convertBase100ToHex } from '@utils';
 
-const FIXED_HEIGHT = 48;
+const FIXED_HEIGHT = 64;
 const PersonalityInsightMsgCard = ({
   gradient = [],
   graphic = '',
@@ -45,11 +45,11 @@ const PersonalityInsightMsgCard = ({
           <HighlightedText
             backgroundColor={colors.common.black + convertBase100ToHex(80)}
             color={colors.background.tidalGreen}
-            colorVariant={'c2-m'}
+            colorVariant={'b2-m'}
             coloredWords={highlightWords}
             normalColor={colors.common.white}
             text={insightText}
-            variant={'c2-m'}
+            variant={'b2-m'}
           />
         </View>
       </LinearGradient>

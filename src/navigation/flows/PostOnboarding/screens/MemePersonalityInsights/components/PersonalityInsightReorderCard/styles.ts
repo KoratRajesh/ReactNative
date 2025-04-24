@@ -5,16 +5,17 @@ const styles = StyleSheet.create({
   bgImage: {
     bottom: 0,
     left: 0,
+    opacity: 0.5,
     position: 'absolute',
     right: 0,
     top: 0,
   },
   card: {
-    borderRadius: borderRadii.lg,
+    borderRadius: borderRadii.sm,
     height: '100%',
+    justifyContent: 'center',
     overflow: 'hidden',
     paddingHorizontal: dimensions[4],
-    paddingVertical: dimensions[6],
     zIndex: 1,
   },
   graphics: {
@@ -22,10 +23,9 @@ const styles = StyleSheet.create({
   },
   infoWrap: {
     gap: dimensions[2],
-    paddingVertical: dimensions[3],
   },
   wrapper: {
-    borderRadius: borderRadii.lg,
+    borderRadius: borderRadii.sm,
     flexGrow: 1,
     justifyContent: 'center',
   },

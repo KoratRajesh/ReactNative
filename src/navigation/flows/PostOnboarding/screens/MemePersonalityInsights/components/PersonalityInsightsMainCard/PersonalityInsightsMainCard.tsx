@@ -37,12 +37,12 @@ import styles from './styles';
 import RemoveFromProfileButtons from '../RemoveFromProfileButtons';
 
 const BUTTONS_HEIGHT = 64;
+const FIXED_HEIGHT = 100;
 
 const PersonalityInsightsMainCard = ({
   onTapShareButton,
   forShareInsightUI,
   showAnimation = false,
-  // isForAddProfile = false,
   onTapRemove,
   insight,
 }: Props) => {
@@ -189,7 +189,7 @@ const PersonalityInsightsMainCard = ({
   const [imageWidth, setImageWidth] = useState(0);
   const onImageLoad = (event) => {
     const { width, height } = event.nativeEvent;
-    const calculatedWidth = (width / height) * 100;
+    const calculatedWidth = (width / height) * FIXED_HEIGHT;
     setImageWidth(calculatedWidth);
   };
 
