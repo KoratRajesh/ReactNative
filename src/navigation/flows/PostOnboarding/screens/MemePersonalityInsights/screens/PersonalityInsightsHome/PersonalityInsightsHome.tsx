@@ -27,9 +27,9 @@ import {
   WhatIsItBottomSheet,
 } from '../../components';
 import {
-  useFetchMemeInsightsQuery,
   useFetchMyProfileMemeInsightsQuery,
   useInsightShareUrlMutation,
+  usePaginatedMemeInsightsQuery,
 } from '@hooks';
 import ViewShot, { captureRef } from 'react-native-view-shot';
 import { colors, dimensions } from '@foundation';
@@ -53,7 +53,10 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle: ViewStyle = { paddingTop: Math.max(top, dimensions[12]) };
 
-  const { data } = useFetchMemeInsightsQuery();
+  const { data } = usePaginatedMemeInsightsQuery({
+    insights_type: 'ALL',
+    enabled: true,
+  });
   const { data: myInsights = [] } = useFetchMyProfileMemeInsightsQuery({
     select: (data) => data.insights ?? [],
   });
@@ -61,8 +64,12 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
   const filterList = useMemo(() => {
     const list = ['All'];
     if (!data) return list;
-    const notReviewed = data.insights.notReacted.length > 0;
-    const relatable = data.insights.relatable.length > 0;
+    const allNotReacted =
+      data?.pages?.flatMap((page) => page.insights.notReacted) ?? [];
+    const allRelatable =
+      data?.pages?.flatMap((page) => page.insights.relatable) ?? [];
+    const notReviewed = allNotReacted.length > 0;
+    const relatable = allRelatable.length > 0;
     const addedToProfile = myInsights.length > 0;
     if (notReviewed) {
       list.push('Not reviewed');

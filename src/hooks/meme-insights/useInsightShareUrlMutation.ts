@@ -5,12 +5,11 @@ import {
   retryDelayCondition,
 } from '@utils';
 import { UseMutationOptions, useMutation } from '@tanstack/react-query';
-
-import { MemeInsightQueryData } from './useFetchMemeInsightsQuery';
 import { postInsightShareUrl } from '@api';
 import { useAuth } from '@hooks/auth';
 import { useQueryClient } from '@providers';
 import { MemeInsight } from '@api/v2/meme-insights/types';
+import { MemeInsightQueryData } from './usePaginatedMemeInsightsQuery';
 
 type PostInsightShareUrl = typeof postInsightShareUrl;
 type ApiParams = Parameters<PostInsightShareUrl>[0];
@@ -42,30 +41,51 @@ const useInsightShareUrlMutation = ({
     },
 
     onSuccess: (data, variables, context) => {
-      queryClient.setQueryData<MemeInsightQueryData>(
-        QueryKeyGenerator.MemeInsights(),
-        (queryData) => {
-          if (!queryData) return queryData;
-          const updateInsight = (list: MemeInsight[]) =>
-            list.map((a) => {
-              if (a.id === variables.insightId) {
-                return {
-                  ...a,
-                  shareUrl: variables.shareUrl,
-                };
-              }
-              return a;
-            });
-          return {
-            ...queryData,
-            insights: {
-              all: updateInsight(queryData.insights.all),
-              relatable: updateInsight(queryData.insights.relatable),
-              notReacted: updateInsight(queryData.insights.notReacted),
-            },
-          };
-        }
-      );
+      const insightTypes: ('RELATABLE' | 'ALL' | 'NOT_REACTED')[] = [
+        'RELATABLE',
+        'ALL',
+        'NOT_REACTED',
+      ];
+      insightTypes.forEach((type) => {
+        queryClient.setQueryData<MemeInsightQueryData>(
+          QueryKeyGenerator.MemeInsightsData(type),
+          (queryData) => {
+            if (!queryData) return queryData;
+
+            const updateInsight = (list: MemeInsight[]) =>
+              list.map((a) => {
+                if (a.id === variables.insightId) {
+                  return {
+                    ...a,
+                    shareUrl: variables.shareUrl,
+                  };
+                }
+                return a;
+              });
+
+            return {
+              ...queryData,
+              pages: queryData.pages.map((page) => ({
+                ...page,
+                insights: {
+                  all:
+                    type === 'ALL'
+                      ? updateInsight(page.insights.all)
+                      : page.insights.all,
+                  relatable:
+                    type === 'RELATABLE'
+                      ? updateInsight(page.insights.relatable)
+                      : page.insights.relatable,
+                  notReacted:
+                    type === 'NOT_REACTED'
+                      ? updateInsight(page.insights.notReacted)
+                      : page.insights.relatable,
+                },
+              })),
+            };
+          }
+        );
+      });
       if (onSuccess) {
         onSuccess(data, variables, context);
       }

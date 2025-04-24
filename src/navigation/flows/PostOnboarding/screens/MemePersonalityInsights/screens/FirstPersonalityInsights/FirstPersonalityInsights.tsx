@@ -20,7 +20,10 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { useFetchMemeInsightsQuery, useInsightShareUrlMutation } from '@hooks';
+import {
+  useInsightShareUrlMutation,
+  usePaginatedMemeInsightsQuery,
+} from '@hooks';
 import { Modal, Pressable, View, ViewStyle } from 'react-native';
 import {
   PersonalityInsightsMainCard,
@@ -55,14 +58,18 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
 
   const { mutate: shareUrlMutate } = useInsightShareUrlMutation({});
   const insightDataRef = useRef<MemeInsight>();
-  // const { data } = useFetchMemeInsightsQuery();
-  const { data: insights = [] } = useFetchMemeInsightsQuery({
-    select: (data) => data.insights.all,
+
+  const { data: insights } = usePaginatedMemeInsightsQuery({
+    insights_type: 'ALL',
+    enabled: true,
   });
+  const allInsights =
+    insights?.pages?.flatMap((page) => page.insights.all) ?? [];
+
   const [shareImageUrl, setShareImageUrl] = useState('');
   const shareBottomSheetRef = useRef<BottomSheetRef>(null);
   const [selectedInsight, setSelectedInsight] = useState<MemeInsight>(
-    insights[0]
+    allInsights[0]
   );
 
   const [showContent, setShowContent] = useState(false);
@@ -213,7 +220,7 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
             <View style={styles.cardWrapper}>
               <PersonalityInsightsMainCard
                 showAnimation
-                insight={insights[0]}
+                insight={allInsights[0]}
                 onTapShareButton={onTapShareWithFriends}
               />
             </View>
@@ -228,7 +235,7 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
         >
           <PersonalityInsightsMainCard
             forShareInsightUI
-            insight={insights[0]}
+            insight={allInsights[0]}
           />
         </ViewShot>
 
@@ -245,7 +252,7 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
                   eventType: EventEnum.MemeInsightFTUE,
                   eventName: 'Share outside card',
                 });
-                onTapShareWithFriends(insights[0]);
+                onTapShareWithFriends(allInsights[0]);
               }}
             >
               <ShareIcon

@@ -107,7 +107,6 @@ import {
   useAvailableCommunitiesQuery,
   useFetchAvailableItems,
   useFetchInitData,
-  useFetchMemeInsightsQuery,
   useFetchOfferProducts,
   useFetchProducts,
   useForceUpdateQuery,
@@ -173,7 +172,9 @@ import PreferencesScreen from './screens/Preferences';
 import { PreferenceTypes } from './screens/Preferences/types';
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import { MemeInsight } from '@api/v2/meme-insights/types';
-import { MemeInsightQueryData } from '@hooks/meme-insights/useFetchMemeInsightsQuery';
+import usePaginatedMemeInsightsQuery, {
+  MemeInsightQueryData,
+} from '@hooks/meme-insights/usePaginatedMemeInsightsQuery';
 
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
@@ -195,7 +196,10 @@ const PostOnboardingFlow = () => {
   const hasTakenSwiggyCouponAction = useRef(false);
   const hasTakenSurpriseGiftAction = useRef(false);
 
-  const { refetch: refetchInsights } = useFetchMemeInsightsQuery();
+  const { refetch: refetchInsights } = usePaginatedMemeInsightsQuery({
+    insights_type: 'ALL',
+    enabled: true,
+  });
 
   const [isBlockerModalVisible, setIsBlockerModalVisible] = useState(false);
   const [interventionData, setInterventionData] = useState<{
@@ -1985,24 +1989,43 @@ const PostOnboardingFlow = () => {
                   profilePosition: insightData?.profile_position,
                   createdAt: insightData?.created_at,
                 } as MemeInsight;
-                client.setQueryData(
-                  QueryKeyGenerator.MemeInsights(),
-                  (prev: MemeInsightQueryData) => {
+                const addIfNotExists = (list: MemeInsight[]) => {
+                  const exists = list.some(
+                    (i) => i.id === transformedInsightData.id
+                  );
+                  return exists ? list : [transformedInsightData, ...list];
+                };
+                client.setQueryData<MemeInsightQueryData>(
+                  QueryKeyGenerator.MemeInsightsData('ALL'),
+                  (prev) => {
                     if (!prev) return prev;
-                    const { all, relatable, notReacted } = prev.insights;
-                    const addIfNotExists = (list: MemeInsight[]) => {
-                      const exists = list.some(
-                        (i) => i.id === transformedInsightData.id
-                      );
-                      return exists ? list : [transformedInsightData, ...list];
-                    };
                     return {
                       ...prev,
-                      insights: {
-                        all: addIfNotExists(all),
-                        relatable: addIfNotExists(relatable),
-                        notReacted,
-                      },
+                      pages: prev.pages.map((page) => ({
+                        ...page,
+                        insights: {
+                          all: addIfNotExists(page.insights.all),
+                          relatable: page.insights.relatable,
+                          notReacted: page.insights.notReacted,
+                        },
+                      })),
+                    };
+                  }
+                );
+                client.setQueryData<MemeInsightQueryData>(
+                  QueryKeyGenerator.MemeInsightsData('NOT_REACTED'),
+                  (prev) => {
+                    if (!prev) return prev;
+                    return {
+                      ...prev,
+                      pages: prev.pages.map((page) => ({
+                        ...page,
+                        insights: {
+                          all: page.insights.all,
+                          relatable: page.insights.relatable,
+                          notReacted: addIfNotExists(page.insights.notReacted),
+                        },
+                      })),
                     };
                   }
                 );

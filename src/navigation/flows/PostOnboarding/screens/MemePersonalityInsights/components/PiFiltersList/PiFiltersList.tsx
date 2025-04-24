@@ -2,9 +2,9 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { Animated, Dimensions, FlatList, View } from 'react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  useFetchMemeInsightsQuery,
   useFetchMyProfileMemeInsightsQuery,
   useInsightAddtToProfileMutation,
+  usePaginatedMemeInsightsQuery,
   useShareInsightMutation,
 } from '@hooks';
 
@@ -18,7 +18,6 @@ import { Show } from '@components';
 import { addScreenshotListener } from 'react-native-detector';
 import { dimensions } from '@foundation';
 import styles from './styles';
-import { MemeInsight } from '@api/v2/meme-insights/types';
 
 const { height } = Dimensions.get('window');
 
@@ -40,21 +39,13 @@ const PiFiltersList = ({
   const autoScrollRef = useRef(true);
 
   const { mutateAsync: removeInsight } = useInsightAddtToProfileMutation({
-    onSuccess: () => {
-      console.log('=====>');
-    },
+    onSuccess: () => {},
   });
-
   const { mutate } = useShareInsightMutation();
   const { data: myInsights = [] } = useFetchMyProfileMemeInsightsQuery({
     select: (data) => data.insights ?? [],
   });
-  //State ===>
-  const [hasMore, setHasMore] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [cursor, setCursor] = useState<string | undefined>(undefined);
 
-  //Map tabTitle to API insight type ===>
   const getInsightsType = (
     tab: string
   ): 'ALL' | 'RELATABLE' | 'NOT_REACTED' | undefined => {
@@ -69,77 +60,89 @@ const PiFiltersList = ({
         return undefined;
     }
   };
-  const insightsType = getInsightsType(tabTitle);
+  const insightsType = getInsightsType(tabTitle) ?? 'ALL';
 
-  //API Call (only enabled for paginated tabs) ===>
-  const { data } = useFetchMemeInsightsQuery(
-    insightsType
-      ? {
-          params: {
-            cursor,
-            direction: 'next',
-            insights_type: insightsType,
-            limit: 10,
-          },
-        }
-      : { enabled: false } // "Added to profile" should not call this
-  );
+  const {
+    data: insightData,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = usePaginatedMemeInsightsQuery({
+    insights_type: insightsType,
+    enabled: tabTitle !== 'Added to profile',
+  });
+
+  const type =
+    insightsType === 'ALL'
+      ? 'all'
+      : insightsType === 'RELATABLE'
+      ? 'relatable'
+      : 'notReacted';
+  const filteredData = useMemo(() => {
+    if (tabTitle === 'Added to profile') return myInsights;
+    if (!insightData?.pages) return [];
+    return insightData.pages.flatMap((page) => page.insights?.[type] ?? []);
+  }, [insightData?.pages, myInsights, tabTitle, type]);
+
+  // const data = queryClient.getQueryData(QueryKeyGenerator.MemeInsights('ALL'));
+  // console.log(JSON.stringify(data));
+
+  // const [insightList, setInsightList] = useState<MemeInsight[]>(filteredData);
+
+  // const queryClient = useQueryClient();
+  // useEffect(() => {
+  //   const data = queryClient.getQueryData(
+  //     QueryKeyGenerator.MemeInsightsData('ALL')
+  //   );
+  //   console.log('=========> ' + JSON.stringify(data));
+  //   // if (tabTitle !== 'Added to profile' && data) {
+  //   // }
+  // }, [tabTitle, insightsType, queryClient]);
 
   // === Combine API or static data based on tabTitle ===
-  useEffect(() => {
-    console.log('=====> 4444');
-    if (tabTitle === 'Added to profile') {
-      setInsightList(myInsights);
-      setHasMore(false); // No pagination
-      return;
-    }
-    if (data?.insights) {
-      let newData: MemeInsight[] = [];
-      if (tabTitle === 'All') {
-        newData = data.insights.all ?? [];
-      } else if (tabTitle === 'Not reviewed') {
-        newData = data.insights.notReacted ?? [];
-      } else if (tabTitle === "That's me") {
-        newData = data.insights.relatable ?? [];
-      }
-      if (newData.length === 0) {
-        setHasMore(false);
-        return;
-      }
-      // setInsightList((prev) => [...prev, ...newData]);
-      // setHasMore(newData.length === 10);
-      // const lastItem = newData[newData.length - 1];
-      // const newCursor = lastItem?.createdAt
-      //   ? String(lastItem.createdAt)
-      //   : undefined;
-      // if (newCursor && newCursor !== cursor) {
-      // setCursor(newCursor);
-      setCursor('');
-      // }
-    }
-  }, [data, tabTitle, myInsights, cursor]);
+  // useEffect(() => {
+  //   console.log('=====> 4444');
+  //   if (tabTitle === 'Added to profile') {
+  //     setInsightList(myInsights);
+  //     setHasMore(false); // No pagination
+  //     return;
+  //   }
+  //   if (data?.insights) {
+  //     let newData: MemeInsight[] = [];
+  //     if (tabTitle === 'All') {
+  //       newData = data.insights.all ?? [];
+  //     } else if (tabTitle === 'Not reviewed') {
+  //       newData = data.insights.notReacted ?? [];
+  //     } else if (tabTitle === "That's me") {
+  //       newData = data.insights.relatable ?? [];
+  //     }
+  //     if (newData.length === 0) {
+  //       setHasMore(false);
+  //       return;
+  //     }
+  //     // setInsightList((prev) => [...prev, ...newData]);
+  //     // setHasMore(newData.length === 10);
+  //     // const lastItem = newData[newData.length - 1];
+  //     // const newCursor = lastItem?.createdAt
+  //     //   ? String(lastItem.createdAt)
+  //     //   : undefined;
+  //     // if (newCursor && newCursor !== cursor) {
+  //     // setCursor(newCursor);
+  //     setCursor('');
+  //     // }
+  //   }
+  // }, [data, tabTitle, myInsights, cursor]);
 
   //Load More Insights... (triggered on scroll) ===>
   const loadMore = () => {
-    if (isLoading || !hasMore || tabTitle === 'Added to profile') return;
-    setIsLoading(true);
-    //API CALL
-    setIsLoading(false);
+    console.log('======> load more', hasNextPage, isFetchingNextPage);
+    if (tabTitle === 'Added to profile') return;
+    if (hasNextPage && !isFetchingNextPage) {
+      fetchNextPage();
+    }
   };
 
-  const filteredData = useMemo(() => {
-    if (!data) return [];
-    let baseData: MemeInsight[] = [];
-    if (tabTitle === 'All') baseData = data.insights.all;
-    else if (tabTitle === 'Not reviewed') baseData = data.insights.notReacted;
-    else if (tabTitle === `That's me`) baseData = data.insights.relatable;
-    else if (tabTitle === `Added to profile`) baseData = myInsights;
-    return baseData ?? [];
-  }, [data, myInsights, tabTitle]);
-  const [insightList, setInsightList] = useState<MemeInsight[]>(filteredData);
-
   useEffect(() => {
-    console.log('=====> 5555');
     const timeout = setTimeout(() => {
       const heights = cardHeights;
       if (activeIndex === 0 && autoScrollRef.current) {
@@ -233,8 +236,25 @@ const PiFiltersList = ({
   // useEffect(() => {
 
   // }, [activeIndex]);
+
+  const onTapRemoveInsite = useCallback(
+    async (insightId: number) => {
+      try {
+        const updatedInsights = myInsights.filter(
+          (insight) => insight.id !== insightId
+        );
+        await removeInsight({ myInsights: updatedInsights });
+        // setInsightList((prev) =>
+        //   prev.filter((insight) => insight.id !== insightId)
+        // );
+      } catch (error) {
+        console.error('Error removing insight:', error);
+      }
+    },
+    [myInsights, removeInsight]
+  );
+
   useEffect(() => {
-    console.log('=====> 3333');
     Animated.timing(fadeAnim, {
       toValue: showShareButton ? 1 : 0,
       duration: 200,
@@ -249,33 +269,6 @@ const PiFiltersList = ({
       return offset;
     });
   }, [cardHeights]);
-
-  const onTapRemoveInsite = useCallback(
-    async (insightId: number) => {
-      try {
-        const updatedInsights = myInsights.filter(
-          (insight) => insight.id !== insightId
-        );
-        await removeInsight({ myInsights: updatedInsights });
-        setInsightList((prev) =>
-          prev.filter((insight) => insight.id !== insightId)
-        );
-      } catch (error) {
-        console.error('Error removing insight:', error);
-      }
-    },
-    [myInsights, removeInsight]
-  );
-
-  // const onTapRemoveInsite = useCallback(
-  //   (insightId: number) => {
-  //     const filteredInsights = myInsights.filter(
-  //       (insight) => insight.id !== insightId
-  //     );
-  //     removeInsight({ myInsights: filteredInsights });
-  //   },
-  //   [myInsights, removeInsight]
-  // );
 
   const renderItem = useCallback(
     ({ index }) => {
@@ -364,7 +357,6 @@ const PiFiltersList = ({
           disableIntervalMomentum
           pagingEnabled
           bounces={false}
-          data={['', ...insightList, ...(hasMore ? [] : [''])]}
           decelerationRate={'fast'}
           renderItem={renderItem}
           scrollEventThrottle={8}
@@ -374,22 +366,27 @@ const PiFiltersList = ({
             paddingTop: activeIndex === 0 ? 0 : height * 0.225,
             paddingBottom: 0,
           }}
+          data={[
+            '',
+            ...filteredData,
+            ...(tabTitle === 'Added to profile'
+              ? ['']
+              : hasNextPage
+              ? []
+              : ['']),
+          ]}
           keyExtractor={(item, index) => {
-            if (
-              index != 0 &&
-              item?.id != null &&
-              index != filteredData.length + 1
-            ) {
-              return item.id.toString();
-            } else {
-              return index.toString();
-            }
+            if (item?.id) return item.id.toString();
+            if (index === 0) return 'header-placeholder';
+            if (index === filteredData.length + 1) return 'footer-placeholder';
+            return `fallback-${index}`;
           }}
           snapToOffsets={
             offsets.length === filteredData.length + 2 ? offsets : undefined
           }
           onMomentumScrollEnd={(event) => {
             const offsetY = event.nativeEvent.contentOffset.y;
+
             // Find the closest snap point to the current scroll position
             let closestIndex = 0;
             let minDistance = Number.MAX_VALUE;
@@ -411,7 +408,7 @@ const PiFiltersList = ({
             }
 
             if (closestIndex !== 0) setActiveIndex(closestIndex);
-            if (closestIndex >= insightList.length - 3 && hasMore) {
+            if (closestIndex >= filteredData.length - 2 && hasNextPage) {
               loadMore();
             }
           }}

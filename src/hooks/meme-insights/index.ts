@@ -1,7 +1,3 @@
-export {
-  default as useFetchMemeInsightsQuery,
-  MemeInsightData,
-} from './useFetchMemeInsightsQuery';
 export { default as useInsightFeedbackMutation } from './useInsightFeedbackMutation';
 export { default as useShareInsightMutation } from './useShareInsightMutation';
 export { default as useInsightShareUrlMutation } from './useInsightShareUrlMutation';

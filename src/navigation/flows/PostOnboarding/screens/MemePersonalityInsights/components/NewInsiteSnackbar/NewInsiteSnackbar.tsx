@@ -2,7 +2,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { Animated, PanResponder, Pressable, View } from 'react-native';
 import { QueryKeyGenerator, convertBase100ToHex } from '@utils';
 import { useEffect, useRef, useState } from 'react';
-import { useFetchMemeInsightsQuery, useInsightSnackbarQuery } from '@hooks';
+import { useInsightSnackbarQuery, usePaginatedMemeInsightsQuery } from '@hooks';
 
 import FastImage from 'react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -20,9 +20,12 @@ const NewInsightSnackbar = ({ openFullScreen }: Props) => {
   const { data } = useInsightSnackbarQuery();
   const queryClient = useQueryClient();
 
-  const { data: insightsCard } = useFetchMemeInsightsQuery({
-    select: (data) => data.insights.all,
+  const { data: insightsCard } = usePaginatedMemeInsightsQuery({
+    insights_type: 'ALL',
+    enabled: true,
   });
+  const allInsights =
+    insightsCard?.pages?.flatMap((page) => page.insights.all) ?? [];
 
   const routeAndHideSnackbar = () => {
     AnalyticsManager.logEvent({
@@ -101,7 +104,7 @@ const NewInsightSnackbar = ({ openFullScreen }: Props) => {
     extrapolate: 'clamp',
   });
 
-  if (!insightsCard || insightsCard.length === 0 || !isInsightSnackbarVisible)
+  if (!insightsCard || allInsights.length === 0 || !isInsightSnackbarVisible)
     return null;
 
   return (
