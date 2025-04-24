@@ -157,6 +157,19 @@ const usePurchaseHandlerv2 = (
             packageToPurchase,
             promotionalOffer
           );
+        } else if (Platform.OS === 'android' && offerId) {
+          const subscriptionOption =
+            packageToPurchase.product.subscriptionOptions?.find(
+              (option) => option.id === offerId
+            );
+          if (!subscriptionOption) {
+            throw new Error(
+              `Subscription option with offerId ${offerId} not found`
+            );
+          }
+          purchaseResult = await Purchases.purchaseSubscriptionOption(
+            subscriptionOption
+          );
         } else {
           purchaseResult = await Purchases.purchasePackage(packageToPurchase);
         }
