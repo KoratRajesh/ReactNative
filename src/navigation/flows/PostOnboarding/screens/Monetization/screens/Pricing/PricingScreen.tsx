@@ -326,10 +326,18 @@ const PricingScreen = ({ navigation, route }: Props) => {
       : -1;
   }, [orderedList, route.params.groupType]);
   // useEffect(()=>{
-  //   navigation.navigate('Monetization', {
-  //     screen: 'Offer',
-  //     params: { groupType: 'SUBSCRIPTION', flow: 'EXHAUSTION' },
-  //   });
+  //   setTimeout(() => {
+  //     navigation.navigate('PremiumDiscount', {
+  //       groupType: 'TWO_X_MEMES',
+  //       fromScreen: OfferVisibleOn.MEME_SWIPE,
+  //       matchId: -1,
+  //       onSuccess: ()=>{},
+  //     });
+  //   }, 1000);
+  //   // navigation.navigate('Monetization', {
+  //   //   screen: 'Offer',
+  //   //   params: { groupType: 'SUBSCRIPTION', flow: 'EXHAUSTION' },
+  //   // });
   // },[])
 
   // Set initial index for buying a particular item [compliment,read-receipt etc]
@@ -428,7 +436,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
     if (currentPlan.sku.type === 'SUBSCRIPTION') {
       initiateSubscription(
         currentPlan.sku.skuId,
-        // currentPlan.id,
+        currentPlan.id,
         currentPlan?.selectedOfferId ?? undefined,
         isEligible ? undefined : iosOfferDetails
       );
@@ -468,7 +476,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
       ? selectedPlans[index]?.label
       : slicedLabel;
   }, [index, initData?.showPriceWhilePurchase, selectedPlans]);
-
   return (
     <ScreenFrame
       colors={[colors.common.white, colors.common.white]}

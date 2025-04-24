@@ -376,7 +376,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
           : undefined;
       initiateSubscription(
         selectedBasePlan?.skuId ?? '',
-        // selectedBasePlan?.id ?? '',
+        selectedBasePlan?.id ?? '',
         offerId,
         iosOfferDetails
       );

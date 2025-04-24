@@ -105,6 +105,7 @@ const usePurchaseHandlerv2 = (
   const initiateSubscription = useCallback(
     async (
       productId: string,
+      basePlanId: string,
       offerId?: string,
       iosOfferDetails?: OfferSignature
     ) => {
@@ -168,7 +169,9 @@ const usePurchaseHandlerv2 = (
         } else if (Platform.OS === 'android' && offerId) {
           const subscriptionOption =
             packageToPurchase.product.subscriptionOptions?.find(
-              (option) => option.id === offerId
+              (option) =>
+                option.id === offerId ||
+                basePlanId + ':' + offerId === option.id
             );
           if (!subscriptionOption) {
             throw new Error(

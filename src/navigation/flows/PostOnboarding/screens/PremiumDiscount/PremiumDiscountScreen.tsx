@@ -304,12 +304,7 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
     if (isLifetime) {
       initiatePurchase(skuId);
     } else {
-      initiateSubscription(
-        skuId,
-        //  basePlanId,
-        offerId,
-        iosOfferDetails
-      );
+      initiateSubscription(skuId, basePlanId, offerId, iosOfferDetails);
     }
   }, [
     buttonLabel,
