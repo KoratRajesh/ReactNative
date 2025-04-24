@@ -44,6 +44,7 @@ const PersonalityInsightsMainCard = ({
   forShareInsightUI,
   showAnimation = false,
   onTapRemove,
+  onTapAddMore,
   insight,
 }: Props) => {
   const addToProfileGuideSheetRef = useRef<BottomSheetRef>(null);
@@ -106,12 +107,12 @@ const PersonalityInsightsMainCard = ({
     //   addToProfileGuideSheetRef.current?.present();
     // }, 50);
     // setIsAddedInProfile(true);
-    const updatedInsights = [...myInsights, insight];
-    addCardInProfile({ myInsights: updatedInsights });
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MemeInsightCard,
-      eventName: 'Share inside card',
-    });
+    if (myInsights.length > 9) {
+      if (onTapAddMore) onTapAddMore();
+    } else {
+      const updatedInsights = [...myInsights, insight];
+      addCardInProfile({ myInsights: updatedInsights });
+    }
     // if (onTapShareButton) onTapShareButton(insight);
   };
 
@@ -279,6 +280,10 @@ const PersonalityInsightsMainCard = ({
               <Pressable
                 style={styles.shareButton}
                 onPress={() => {
+                  AnalyticsManager.logEvent({
+                    eventType: EventEnum.MemeInsightCard,
+                    eventName: 'Share inside card',
+                  });
                   if (onTapShareButton) onTapShareButton(insight);
                 }}
               >

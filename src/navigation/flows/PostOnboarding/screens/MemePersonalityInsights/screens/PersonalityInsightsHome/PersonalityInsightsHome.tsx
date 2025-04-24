@@ -158,6 +158,15 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
     navigation.goBack();
   };
 
+  const openAllInsightsScreenOpenModal = () => {
+    navigation.navigate('MemePersonalityInsights', {
+      screen: 'AllPersonalityInsightsCards',
+      params: {
+        openLimitModal: true,
+      },
+    });
+  };
+
   const onTapShareWithFriends = (insight: MemeInsight) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     console.log('insight selected', insight);
@@ -279,6 +288,7 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
         // showEmptyView
         tabTitle={route}
         onPressInfo={quesionButtonHandler}
+        onTapAddMoreInsight={openAllInsightsScreenOpenModal}
         onTapAddPi={onTapAddPi}
         onTapShareFeedback={onTapShareFeedback}
         onTapShareWithFriends={onTapShareWithFriends}

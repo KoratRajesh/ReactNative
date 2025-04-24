@@ -413,6 +413,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
               navigateToAllInsights={() => {
                 navigation.navigate('MemePersonalityInsights', {
                   screen: 'AllPersonalityInsightsCards',
+                  params: {},
                 });
               }}
               navigateToCSChatRoom={() => {

@@ -2,19 +2,20 @@ import {
   BackWithShaftIcon,
   BottomSheet,
   BottomSheetRef,
+  LoadingModal,
   OutlinedText,
   ScreenFrame,
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { View } from 'react-native';
+import { Modal, View } from 'react-native';
 import styles from './styles';
 import { dimensions } from '@foundation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { Props } from './types';
 import { InsiteLimitSheet } from '../../components';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { CardRender } from './components';
 import {
   useFetchMyProfileMemeInsightsQuery,
@@ -22,17 +23,10 @@ import {
 } from '@hooks';
 import { debounce } from '@utils';
 
-const AllPersonalityInsightsCards = ({ navigation }: Props) => {
+const AllPersonalityInsightsCards = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
-  const { data: insightsData = [] } = useFetchMyProfileMemeInsightsQuery({
-    select: (data) => data.insights ?? [],
-  });
   const { mutateAsync: reorderInsights, isLoading } =
-    useInsightAddtToProfileMutation({
-      onSettled: () => {
-        setIsRearranging(false);
-      },
-    });
+    useInsightAddtToProfileMutation({});
   const { data: myInsights = [] } = useFetchMyProfileMemeInsightsQuery({
     select: (data) => data.insights ?? [],
   });
@@ -47,10 +41,9 @@ const AllPersonalityInsightsCards = ({ navigation }: Props) => {
     // insiteLimitSheetRef.current?.present();
     navigation.goBack();
   };
-
   const [isRearranging, setIsRearranging] = useState(false);
   const onShuffleInsights = useCallback(
-    (newPositions: Record<string, number>) => {
+    async (newPositions: Record<string, number>) => {
       setIsRearranging(true);
       const positionMap: { [id: number]: number } = {};
 
@@ -62,14 +55,13 @@ const AllPersonalityInsightsCards = ({ navigation }: Props) => {
       }
 
       // Reorder the insightsData array
-      const reorderedData = [...insightsData]
+      const reorderedData = [...myInsights]
         .filter((item) => positionMap[item.id] !== undefined)
         .sort((a, b) => positionMap[a.id] - positionMap[b.id]);
-
-      reorderInsights({ myInsights: reorderedData });
-      // setIsRearranging(false);
+      await reorderInsights({ myInsights: reorderedData });
+      setIsRearranging(false);
     },
-    [insightsData, reorderInsights]
+    [myInsights, reorderInsights]
   );
 
   const debouncedShuffle = debounce(
@@ -91,6 +83,12 @@ const AllPersonalityInsightsCards = ({ navigation }: Props) => {
     reorderInsights({ myInsights: filteredInsights });
   };
 
+  useEffect(() => {
+    if (route.params?.openLimitModal) {
+      insiteLimitSheetRef.current?.present();
+    }
+  }, [route.params?.openLimitModal]);
+
   return (
     <ScreenFrame screenName="Edit profile screen">
       <View style={[styles.wrapper, wrapperStyle]}>
@@ -108,7 +106,7 @@ const AllPersonalityInsightsCards = ({ navigation }: Props) => {
             Hold and drag to reorder your insights
           </StyledText>
           <CardRender
-            insights={insightsData}
+            insights={myInsights}
             isLoading={isLoading || isRearranging}
             onShuffleInsights={debouncedShuffle}
             onTapAddInsights={onTapAddInsights}
@@ -119,6 +117,14 @@ const AllPersonalityInsightsCards = ({ navigation }: Props) => {
       <BottomSheet ref={insiteLimitSheetRef}>
         <InsiteLimitSheet />
       </BottomSheet>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={isLoading}
+      >
+        <LoadingModal />
+      </Modal>
     </ScreenFrame>
   );
 };

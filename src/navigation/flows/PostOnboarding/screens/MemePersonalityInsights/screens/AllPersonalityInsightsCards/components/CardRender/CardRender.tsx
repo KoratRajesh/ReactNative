@@ -138,7 +138,9 @@ const RenderCard = ({
   return (
     <Pressable
       style={[styles.card, { width: cardWidth, height: cardHeight }]}
-      onPress={onTapAdd}
+      onPress={() => {
+        if (id.includes('placeholder-')) onTapAdd();
+      }}
     >
       <Show
         when={id.includes('placeholder-')}

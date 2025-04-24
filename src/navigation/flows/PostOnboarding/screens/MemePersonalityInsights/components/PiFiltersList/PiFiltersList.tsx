@@ -28,6 +28,7 @@ const PiFiltersList = ({
   tabTitle,
   onPressInfo,
   onTapAddPi,
+  onTapAddMoreInsight,
 }: Props) => {
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -322,7 +323,7 @@ const PiFiltersList = ({
             <View style={styles.cardsWrap}>
               <PersonalityInsightsMainCard
                 insight={filteredData[index - 1]}
-                // isForAddProfile={tabTitle === 'Added to profile'}
+                onTapAddMore={onTapAddMoreInsight}
                 onTapShareButton={onTapShareWithFriends}
                 onTapRemove={() =>
                   onTapRemoveInsite(filteredData[index - 1].id)
@@ -341,6 +342,7 @@ const PiFiltersList = ({
       offsets,
       scrollY,
       onPressInfo,
+      onTapAddMoreInsight,
       onTapShareWithFriends,
       onTapRemoveInsite,
     ]

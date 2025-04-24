@@ -2,5 +2,5 @@ export type MpiScreenStackParamList = {
   PersonalityFTU: undefined;
   PersonalityInsightsHome: undefined;
   FirstPersonalityInsights: undefined;
-  AllPersonalityInsightsCards: undefined;
+  AllPersonalityInsightsCards: { openLimitModal?: boolean };
 };

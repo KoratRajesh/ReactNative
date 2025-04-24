@@ -29,9 +29,7 @@ const itemWidth = calculateItemWitdh(20, 6, Dimensions.get('screen').width);
 const PersonalityInsightsField = forwardRef<FieldRef, Props>(
   ({ onTapAddNewInsite, onTapreorder, isForViewMyProfile = false }, ref) => {
     const lottieRef = useRef<AnimatedLottieView>(null);
-    const openSheet = () => {
-      // onTapAddNewInsite();
-    };
+    const openSheet = () => {};
     useImperativeHandle(ref, () => ({ onAddField: openSheet }));
     const { data: insightsData = [] } = useFetchMyProfileMemeInsightsQuery({
       select: (data) => data.insights ?? [],
@@ -110,11 +108,11 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
         <Show when={!isForViewMyProfile}>
           <View style={styles.headerWrapper}>
             <View style={styles.infoWrapper}>
-              <StyledText style={styles.headingText} variant="h3">
+              <StyledText style={styles.headingInfo} variant="h3">
                 My personality
               </StyledText>
               <Show when={insightsData.length > 0}>
-                <StyledText style={styles.headingText} variant="b2-m">
+                <StyledText style={styles.headingInfo} variant="b2-m">
                   {`Added ${insightsData.length}/10`}
                 </StyledText>
               </Show>
