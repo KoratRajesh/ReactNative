@@ -14,7 +14,13 @@ import {
   gutter,
 } from '@navigation/flows/PostOnboarding/screens/UGC/screens/UgcMemePreview/gridCalculator';
 import { colors, dimensions } from '@foundation';
-import { forwardRef, useCallback, useImperativeHandle, useRef } from 'react';
+import {
+  forwardRef,
+  useCallback,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react';
 import AnimatedLottieView from 'lottie-react-native';
 import FastImage from 'react-native-fast-image';
 import { FieldRef } from '../types';
@@ -22,8 +28,12 @@ import { FlatList } from 'react-native-gesture-handler';
 import { Props } from './types';
 import SectionUpdateSheet from '../../SectionUpdateSheet';
 import styles from './styles';
-import { useFetchMyProfileMemeInsightsQuery } from '@hooks';
+import {
+  useFetchMyProfileMemeInsightsQuery,
+  useInsightAddtToProfileMutation,
+} from '@hooks';
 import { MyPersonalityInsightCard } from '@navigation/flows/PostOnboarding/screens/MemePersonalityInsights/components';
+import { MemeInsight } from '@api/v2/meme-insights/types';
 
 const itemWidth = calculateItemWitdh(20, 6, Dimensions.get('screen').width);
 const PersonalityInsightsField = forwardRef<FieldRef, Props>(
@@ -52,8 +62,18 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
       console.log(item, index);
     }, []);
 
+    const [currentInsight, setCurrentInsight] = useState<MemeInsight>();
+    const { mutateAsync: reorderInsights } = useInsightAddtToProfileMutation(
+      {}
+    );
+
     const onTapDelete = () => {
       menuSheetRef.current?.dismiss();
+      if (!currentInsight) return;
+      const filteredInsights = insightsData.filter(
+        (insight) => insight.id !== currentInsight.id
+      );
+      reorderInsights({ myInsights: filteredInsights });
     };
 
     const onTapRearrange = () => {
@@ -63,6 +83,7 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
 
     const renderItem = ({ item, index }) => {
       const onTapEditButton = () => {
+        setCurrentInsight(item);
         menuSheetRef.current?.present();
       };
       return (
