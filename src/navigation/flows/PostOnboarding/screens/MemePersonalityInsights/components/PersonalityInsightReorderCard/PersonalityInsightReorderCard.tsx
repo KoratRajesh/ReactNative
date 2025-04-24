@@ -21,11 +21,14 @@ const PersonalityInsightReorderCard = ({ insight }: Props) => {
   return (
     <View style={styles.wrapper}>
       <LinearGradient colors={insight.gradient} style={styles.card}>
-        <FastImage source={{ uri: insight.pattern }} style={styles.bgImage} />
+        <FastImage
+          source={{ uri: insight.pattern, cache: 'immutable' }}
+          style={styles.bgImage}
+        />
         <View style={styles.infoWrap}>
           <AnimatedFastImage
             resizeMode="contain"
-            source={{ uri: insight.graphic }}
+            source={{ uri: insight.graphic, cache: 'immutable' }}
             style={[
               styles.graphics,
               {

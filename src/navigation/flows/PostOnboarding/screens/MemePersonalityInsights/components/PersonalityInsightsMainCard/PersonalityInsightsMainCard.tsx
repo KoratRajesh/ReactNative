@@ -260,7 +260,10 @@ const PersonalityInsightsMainCard = ({
         style={forShareInsightUI ? styles.shareCard : styles.card}
         // onLayout={onCardLayout}
       >
-        <FastImage source={{ uri: insight.pattern }} style={styles.bgImage} />
+        <FastImage
+          source={{ uri: insight.pattern, cache: 'immutable' }}
+          style={styles.bgImage}
+        />
         <Animated.View
           style={{
             opacity: opacityTitle,
@@ -313,7 +316,7 @@ const PersonalityInsightsMainCard = ({
           <View style={styles.infoWrap}>
             <AnimatedFastImage
               resizeMode="contain"
-              source={{ uri: insight.graphic }}
+              source={{ uri: insight.graphic, cache: 'immutable' }}
               style={[
                 styles.graphics,
                 {

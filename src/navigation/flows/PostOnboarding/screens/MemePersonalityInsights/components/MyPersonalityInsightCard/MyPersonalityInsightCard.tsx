@@ -25,7 +25,7 @@ const MyPersonalityInsightCard = ({ insight }: Props) => {
         <View style={styles.infoWrap}>
           <AnimatedFastImage
             resizeMode="contain"
-            source={{ uri: insight.graphic }}
+            source={{ uri: insight.graphic, cache: 'immutable' }}
             style={[
               styles.graphics,
               {
