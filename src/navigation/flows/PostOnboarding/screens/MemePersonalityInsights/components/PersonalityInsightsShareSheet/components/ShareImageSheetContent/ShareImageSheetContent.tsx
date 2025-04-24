@@ -1,6 +1,6 @@
 // import Clipboard from '@react-native-clipboard/clipboard';
 import FastImage from 'react-native-fast-image';
-// import PeopleSectionGroup from '../PeopleSectionGroup';
+import PeopleSectionGroup from '../PeopleSectionGroup';
 import PlatformSection from '../PlatformSection';
 import type { Props } from './types';
 import { ScrollView } from 'react-native-gesture-handler';
@@ -12,15 +12,19 @@ const ShareImageSheetContent = ({
   data,
   // selectedChatrooms,
   // setSelectedChatrooms,
-  // onContactsOpen,
+  onContactsOpen,
   onSubmit,
+  onSearchOpen,
 }: // onSearchOpen,
-// onSearchOpen,
 Props) => {
   const onCopyPress = () => {};
 
   return (
-    <ScrollView showsVerticalScrollIndicator={false} style={styles.wrapper}>
+    <ScrollView
+      bounces={false}
+      showsVerticalScrollIndicator={false}
+      style={styles.wrapper}
+    >
       <View style={styles.headerTitleWrapper}>
         <FastImage
           resizeMode="contain"
@@ -36,12 +40,12 @@ Props) => {
           onPlatformPress={onSubmit}
         />
       </View>
-      {/* <PeopleSectionGroup
+      <PeopleSectionGroup
         data={data}
         onContactsOpen={onContactsOpen}
         onSearchOpen={onSearchOpen}
         onSubmit={onSubmit}
-      /> */}
+      />
     </ScrollView>
   );
 };

@@ -369,8 +369,12 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
           insightId: insightDataRef.current?.id ?? -1,
           shareUrl: shareImageUrl,
         }}
-        onDismiss={() => {}}
-        onSubmit={() => {}}
+        onDismiss={() => {
+          shareBottomSheetRef.current?.dismiss();
+        }}
+        onSubmit={() => {
+          // shareBottomSheetRef.current?.dismiss();
+        }}
       />
       <Modal transparent visible={loading}>
         <LoaderModal ref={loaderRef} />

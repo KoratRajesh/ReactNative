@@ -37,8 +37,8 @@ import { useEffect, useRef, useState } from 'react';
 import FastImage from 'react-native-fast-image';
 import { LoaderModal } from '../../../Home/components';
 import LottieView from 'lottie-react-native';
+import PersonalityInsightsShareSheet from '../../components/PersonalityInsightsShareSheet';
 import { Props } from './types';
-import { ShareImageSheetContent } from '../../components/PersonalityInsightsShareSheet/components';
 import Tip from '@components/oasis/Tooltip/Tip';
 import { convertBase100ToHex } from '@utils';
 import styles from './styles';
@@ -285,17 +285,19 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
       <BottomSheet ref={whatIsItSheetRef}>
         <WhatIsItBottomSheet />
       </BottomSheet>
-      <BottomSheet ref={shareBottomSheetRef}>
-        <ShareImageSheetContent
-          data={{
-            insightId: insightDataRef.current?.id ?? -1,
-            shareUrl: shareImageUrl,
-          }}
-          onContactsOpen={() => {}}
-          onSearchOpen={() => {}}
-          onSubmit={() => {}}
-        />
-      </BottomSheet>
+      <PersonalityInsightsShareSheet
+        ref={shareBottomSheetRef}
+        data={{
+          insightId: insightDataRef.current?.id ?? -1,
+          shareUrl: shareImageUrl,
+        }}
+        onDismiss={() => {
+          shareBottomSheetRef.current?.dismiss();
+        }}
+        onSubmit={() => {
+          // shareBottomSheetRef.current?.dismiss();
+        }}
+      />
       <Modal transparent visible={loading}>
         <LoaderModal ref={loaderRef} />
       </Modal>
