@@ -30,8 +30,9 @@ import {
   PaymentPendingModal,
   PaymentSuccessModal,
 } from '../Pricing/components';
-import { useOfferUtils, usePurchaseHandler } from '../../hooks';
+import { useOfferUtils } from '../../hooks';
 import { SaveOfferInteractionPayload } from '@api/v1/products/types';
+import usePurchaseHandlerv2 from '../../hooks/usePurchaseHandlerv2';
 
 const purchasableGroupTypesMap = {
   SUPERLIKE: 'superlike',
@@ -283,7 +284,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
     selectedBasePlan?.skuId,
   ]);
 
-  const { initiatePurchase, initiateSubscription } = usePurchaseHandler(
+  const { initiatePurchase, initiateSubscription } = usePurchaseHandlerv2(
     {
       baseplanId: selectedBasePlan?.id ?? '',
       skuId: selectedBasePlan?.skuId ?? '',
@@ -373,10 +374,9 @@ const OfferScreen = ({ navigation, route }: Props) => {
         Platform.OS === 'ios' && offerSignatures
           ? offerSignatures[offerId]
           : undefined;
-
       initiateSubscription(
         selectedBasePlan?.skuId ?? '',
-        selectedBasePlan?.id ?? '',
+        // selectedBasePlan?.id ?? '',
         offerId,
         iosOfferDetails
       );

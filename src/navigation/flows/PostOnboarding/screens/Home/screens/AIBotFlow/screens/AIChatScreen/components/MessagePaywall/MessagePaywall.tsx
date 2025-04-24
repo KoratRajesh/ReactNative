@@ -31,7 +31,7 @@ import colors from '@foundation/colors';
 import { convertBase100ToHex } from '@utils';
 import { getProducts } from 'react-native-iap';
 import { useFetchProducts } from '@hooks';
-import { usePurchaseHandler } from '@navigation/flows/PostOnboarding/screens/Monetization/hooks';
+import usePurchaseHandlerv2 from '@navigation/flows/PostOnboarding/screens/Monetization/hooks/usePurchaseHandlerv2';
 
 const personaVisibleOnMap = {
   rant: 'RANT_AI_PAYWALL',
@@ -92,7 +92,7 @@ const MessagePaywall = forwardRef<MessagePaywallRef, Props>(
       [expanded, animateTransition]
     );
     const AnimatedPressable = RNAnimated.createAnimatedComponent(Pressable);
-    const { initiatePurchase } = usePurchaseHandler(
+    const { initiatePurchase } = usePurchaseHandlerv2(
       {
         baseplanId: currentPlan?.id ?? '',
         skuId: currentPlan?.skuId ?? '',

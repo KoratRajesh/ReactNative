@@ -14,7 +14,7 @@ import { Baseplan } from '@types';
 import AnimatedLottieView from 'lottie-react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import FastImage from 'react-native-fast-image';
-import { useOfferUtils, usePurchaseHandler } from '../Monetization/hooks';
+import { useOfferUtils } from '../Monetization/hooks';
 import { PlanSection } from './components';
 import styles from './styles';
 import { Props } from './types';
@@ -30,6 +30,7 @@ import {
   getPurchaseButtonLabel,
   getUniqueSkus,
 } from '../Monetization/utils';
+import usePurchaseHandlerv2 from '../Monetization/hooks/usePurchaseHandlerv2';
 
 const PremiumDiscountScreen = ({ navigation, route }: Props) => {
   const { data: offerProducts } = useFetchOfferProducts({});
@@ -266,7 +267,7 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
     }
   }, [offerProducts]);
 
-  const { initiatePurchase, initiateSubscription } = usePurchaseHandler(
+  const { initiatePurchase, initiateSubscription } = usePurchaseHandlerv2(
     {
       baseplanId: selectedBasePlan?.id ?? '',
       skuId: selectedBasePlan?.skuId ?? '',
@@ -303,7 +304,12 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
     if (isLifetime) {
       initiatePurchase(skuId);
     } else {
-      initiateSubscription(skuId, basePlanId, offerId, iosOfferDetails);
+      initiateSubscription(
+        skuId,
+        //  basePlanId,
+        offerId,
+        iosOfferDetails
+      );
     }
   }, [
     buttonLabel,

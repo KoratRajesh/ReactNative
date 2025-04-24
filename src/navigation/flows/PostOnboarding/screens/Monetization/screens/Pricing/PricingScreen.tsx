@@ -325,6 +325,12 @@ const PricingScreen = ({ navigation, route }: Props) => {
         )
       : -1;
   }, [orderedList, route.params.groupType]);
+  // useEffect(()=>{
+  //   navigation.navigate('Monetization', {
+  //     screen: 'Offer',
+  //     params: { groupType: 'SUBSCRIPTION', flow: 'EXHAUSTION' },
+  //   });
+  // },[])
 
   // Set initial index for buying a particular item [compliment,read-receipt etc]
   useEffect(() => {

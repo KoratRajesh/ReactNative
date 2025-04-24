@@ -9,7 +9,7 @@ import { Props } from './types';
 import { StyledText } from '@components';
 import { getProducts } from 'react-native-iap';
 import styles from './styles';
-import { usePurchaseHandler } from '@navigation/flows/PostOnboarding/screens/Monetization/hooks';
+import usePurchaseHandlerv2 from '@navigation/flows/PostOnboarding/screens/Monetization/hooks/usePurchaseHandlerv2';
 
 const personaVisibleOnMap = {
   rant: 'RANT_AI',
@@ -32,7 +32,7 @@ const AIPurchaseSheet = ({
 
   const [currentPlan, setCurrentPlan] = useState<Baseplan>();
 
-  const { initiatePurchase } = usePurchaseHandler(
+  const { initiatePurchase } = usePurchaseHandlerv2(
     {
       baseplanId: currentPlan?.id ?? '',
       skuId: currentPlan?.skuId ?? '',
