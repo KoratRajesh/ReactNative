@@ -1,7 +1,8 @@
-import { useFetchInitData } from '@hooks';
-import type { Props } from './types';
-import { PhotoUploadWrapper } from '@navigation/flows/Common';
 import { Dispatch, SetStateAction } from 'react';
+
+import { PhotoUploadWrapper } from '@navigation/flows/Common';
+import type { Props } from './types';
+import { useFetchInitData } from '@hooks';
 
 const PhotoUploadScreen = ({ navigation, route }: Props) => {
   const { data: configData } = useFetchInitData({});
@@ -34,7 +35,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
   };
   const navigateToNextScreen = () => {
     if (configData?.isMovieTvMusicEnabledInOnboarding) {
-      navigation.navigate('WatchlistPreferences');
+      navigation.navigate('ArtistPreferences');
     } else {
       navigation.navigate('Prompts');
     }
