@@ -6,22 +6,21 @@ import {
   sortChatRoomList,
   useShareInsightMutation,
 } from '@hooks';
-import { Modal, View } from 'react-native';
-import { useEffect, useReducer, useRef, useState } from 'react';
+import { useEffect, useReducer, useState } from 'react';
 
-import AnimatedLottieView from 'lottie-react-native';
+// import AnimatedLottieView from 'lottie-react-native';
 import type { ChatRoom } from '@types';
 import DMSection from '../DMSection';
-import { LoaderModal } from '@navigation/flows/PostOnboarding/screens/Home/components';
 import type { Props } from './types';
 import Toast from 'react-native-toast-message';
+import { View } from 'react-native';
 import reducer from './reducer';
 import styles from './styles';
 import { useRealm } from '@realm/react';
 
 const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
   const [chatList, setChatList] = useState<ChatRoom[]>([]);
-  const { mutate, isLoading } = useShareInsightMutation();
+  const { mutate } = useShareInsightMutation();
   const realm = useRealm();
   useEffect(() => {
     const messageObject = realm.objects('Chatroom');
@@ -77,7 +76,7 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
   const hasSelectedContacts = selectedUsersCount > 0;
   const submitButtonLabel = `Send (${selectedUsersCount})`;
 
-  const loaderLottieRef = useRef<AnimatedLottieView>(null);
+  // const loaderLottieRef = useRef<AnimatedLottieView>(null);
 
   const shareMemeWithSelectedUsers = () => {
     // selectedData.contacts.forEach((contact) => {
@@ -204,7 +203,7 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
           />
         </View>
       </Show>
-      <Modal
+      {/* <Modal
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -212,7 +211,7 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
         onShow={() => loaderLottieRef.current?.play()}
       >
         <LoaderModal ref={loaderLottieRef} />
-      </Modal>
+      </Modal> */}
     </>
   );
 };

@@ -166,7 +166,7 @@ import { rejectedMessageText } from '../Common/ScreenWrappers/RejectedPhotoWrapp
 import remoteConfig from '@react-native-firebase/remote-config';
 import { transformRawChatRoom } from '@hooks/chatData/utils';
 import { useDevCycleClient } from '@devcycle/react-native-client-sdk';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useNavigationState } from '@react-navigation/native';
 import { useRealm } from '@realm/react';
 import PreferencesScreen from './screens/Preferences';
 import { PreferenceTypes } from './screens/Preferences/types';
@@ -222,6 +222,8 @@ const PostOnboardingFlow = () => {
   const { data: notificationChannels } = useNotificationChannelQuery();
 
   useFetchProducts();
+
+  const state = useNavigationState((state) => state);
 
   const { mutate: initMutate } = useInitDataMutation();
   const [showResetModal, setShowResetModal] = useState(false);
@@ -1564,12 +1566,7 @@ const PostOnboardingFlow = () => {
     return unsubscribe;
   }, []);
 
-  useEffect(() => {
-    if (user?.allowUxCamRecording) {
-      AnalyticsManager.startRecording();
-    }
-    primitiveStorage.set(StorageKeys.IsOnboardingComplete, true);
-  }, [user?.allowUxCamRecording]);
+  const checkedForUXCam = useRef(false);
 
   useEffect(() => {
     checkForSchmoozedYouMatches(true);
@@ -1857,12 +1854,39 @@ const PostOnboardingFlow = () => {
     }
   };
 
+  const startUxCamRecordingIfEligible = useCallback(async () => {
+    if (
+      state &&
+      (!state.routes[state.routes.length - 1].params ||
+        state.routes[state.routes.length - 1].params['screen'] !==
+          'NonCSChatMessagesList')
+    ) {
+      console.log('startUxCamRecordingIfEligible');
+      if (user?.allowUxCamRecording ?? true) AnalyticsManager.startRecording();
+    } else {
+      RNUxcam.default.pauseScreenRecording();
+    }
+    checkedForUXCam.current = true;
+  }, [state, user?.allowUxCamRecording]);
+
+  useEffect(() => {
+    primitiveStorage.set(StorageKeys.IsOnboardingComplete, true);
+    if (checkedForUXCam.current) return;
+    if (!state) return;
+    checkedForUXCam.current = true;
+    Promise.resolve(() => setTimeout(() => {}, 2000)).then(() => {
+      startUxCamRecordingIfEligible();
+    });
+  }, [state, startUxCamRecordingIfEligible]);
+
   useEffect(() => {
     const handleAppStateChange = (nextAppState: AppStateStatus) => {
       if (
         appState.current.match(/inactive|background/) &&
         nextAppState === 'active'
       ) {
+        checkedForUXCam.current = false;
+        startUxCamRecordingIfEligible();
         const today = new Date().toISOString().split('T')[0];
         if (config && !config?.activityDateSet.includes(today)) {
           const arr = [...(config?.activityDateSet ?? []), today];
@@ -1915,6 +1939,7 @@ const PostOnboardingFlow = () => {
     initMutate,
     mutate,
     notificationChannels?.channelGroups,
+    startUxCamRecordingIfEligible,
   ]);
 
   useEffect(() => {
