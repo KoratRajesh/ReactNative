@@ -46,7 +46,7 @@ const PermissionsScreen = ({ navigation }: Props) => {
         whether_notifs_allowed: isNotificationEnabled,
       },
     });
-    navigation.navigate('MemeSwipeFUE');
+    navigation.navigate('SchmoozeIntro');
   };
 
   return (

@@ -36,6 +36,8 @@ export const OnboardingFlowRoutes = [
   'MemePreferenceResults',
   'Permissions',
   'MemeSwipeFUE',
+  'SchmoozeIntro',
+  'IntroVibeCheck',
   'UnderageBlockerScreen',
   'NotificationPermission',
 ] as const;
@@ -100,6 +102,8 @@ export type OnboardingFlowStackParamList = {
   };
   Schmoozer: { profilePic: string };
   WatchlistPreferences: undefined;
+  SchmoozeIntro: undefined;
+  IntroVibeCheck: undefined;
   UnderageBlockerScreen: undefined;
   NotificationPermission: undefined;
   CameraCapture: { callback: (uri: string) => void };
