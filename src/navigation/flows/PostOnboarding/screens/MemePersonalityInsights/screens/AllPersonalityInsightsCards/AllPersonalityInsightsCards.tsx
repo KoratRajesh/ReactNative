@@ -51,8 +51,11 @@ const AllPersonalityInsightsCards = ({ navigation, route }: Props) => {
       notReactedData?.pages?.flatMap((page) => page.insights.notReacted) ?? [],
     [notReactedData]
   );
+  const filteredPending = allNotReacted.filter(
+    (item) => item.status !== 'NOT_RELATABLE'
+  );
   const isShowAddButton =
-    allRelatable.length > myInsights.length || allNotReacted.length > 0;
+    allRelatable.length > myInsights.length || filteredPending.length > 0;
   const wrapperStyle = {
     paddingBottom: 0,
     paddingTop: Math.max(top, dimensions[12]),

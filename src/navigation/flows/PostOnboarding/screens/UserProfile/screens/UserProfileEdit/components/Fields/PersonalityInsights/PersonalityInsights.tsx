@@ -67,9 +67,12 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
         [],
       [notReactedData]
     );
+    const filteredPending = allNotReacted.filter(
+      (item) => item.status !== 'NOT_RELATABLE'
+    );
     const isShowAddButton =
       insightsData.length < 10 &&
-      (allRelatable.length > insightsData.length || allNotReacted.length > 0);
+      (allRelatable.length > insightsData.length || filteredPending.length > 0);
     const menuSheetRef = useRef<BottomModalRef>(null);
     const [currentIndex, setCurrentIndex] = useState(0);
     const viewabilityConfig = useRef({

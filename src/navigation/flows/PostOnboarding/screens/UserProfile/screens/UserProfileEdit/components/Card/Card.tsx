@@ -130,11 +130,13 @@ const Card = forwardRef<EditCardRef, Props>(
         [],
       [notReactedData]
     );
+    const filteredPending = allNotReacted.filter(
+      (item) => item.status !== 'NOT_RELATABLE'
+    );
     const showInsightSection =
       insightsData.length > 0 ||
       allRelatable.length > 0 ||
-      allNotReacted.length > 0;
-
+      filteredPending.length > 0;
     const [moreSectionsOffset, setMoreSectionsOffset] = useState({
       hasLoaded: false,
       y: 0,
