@@ -115,7 +115,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         complimentDraft: getCompliment('POV_MEMES'),
         id: 'POV_MEMES',
         isSelected: selectedSection === 'POV_MEMES',
-        title: 'Compatibility meme',
+        title: 'Compatible memes',
       });
     }
 
@@ -160,7 +160,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         complimentDraft: getCompliment('USER_MEME_INSIGHTS'),
         id: 'USER_MEME_INSIGHTS',
         isSelected: selectedSection === 'USER_MEME_INSIGHTS',
-        title: 'Personality insight',
+        title: 'Personality',
       });
     }
 

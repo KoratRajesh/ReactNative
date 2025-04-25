@@ -1,3 +1,4 @@
 export interface Props {
-  // onTap: () => void;
+  isForAll: boolean;
+  onPressInfo: () => void;
 }

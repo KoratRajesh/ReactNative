@@ -9,8 +9,8 @@ const AddToMyProfileButtons = ({
   onTapAddToProfile,
   onTapInfo,
   isAdded,
+  showInfoIcon = false,
 }: Props) => {
-  const showInfoIcon = false;
   return (
     <View style={styles.wrapper}>
       <Pressable

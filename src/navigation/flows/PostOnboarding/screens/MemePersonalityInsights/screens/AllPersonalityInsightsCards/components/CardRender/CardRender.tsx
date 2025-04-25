@@ -30,6 +30,7 @@ const CardRender = ({
   onTapRemoveInsite,
   onShuffleInsights,
   isLoading,
+  showAddCard,
 }: Props) => {
   const { bottom } = useSafeAreaInsets();
   const wrapperStyle = {
@@ -38,7 +39,7 @@ const CardRender = ({
 
   const dataToRender = useCallback(() => {
     const insightsWithAddCard =
-      insights.length < 10
+      insights.length < 10 && showAddCard
         ? [
             ...insights,
             {
@@ -54,7 +55,7 @@ const CardRender = ({
           ]
         : insights;
     return insightsWithAddCard;
-  }, [insights]);
+  }, [insights, showAddCard]);
 
   const finalSetOfInsights = dataToRender();
   const getCardKey = (insightId: number, index: number) =>

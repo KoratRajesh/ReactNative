@@ -21,7 +21,7 @@ const usePaginatedMemeInsightsQuery = ({
   insights_type: 'RELATABLE' | 'ALL' | 'NOT_REACTED';
   enabled?: boolean;
 }) => {
-  const limit = 5;
+  const limit = 10;
   const { isSignedIn } = useSignInStatus();
 
   return useInfiniteQuery({

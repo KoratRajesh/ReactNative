@@ -7,6 +7,7 @@ export interface Props {
   insight: MemeInsight;
   onTapRemove?: () => void;
   onTapAddMore?: () => void;
+  showInfoIcon?: boolean;
 }
 
 export interface TooltipProps {

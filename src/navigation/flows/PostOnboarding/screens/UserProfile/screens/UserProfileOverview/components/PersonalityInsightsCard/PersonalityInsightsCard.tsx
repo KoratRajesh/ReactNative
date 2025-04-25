@@ -1,6 +1,5 @@
-import { ForwardIcon, StyledText } from '@components';
+import { StyledText } from '@components';
 import { Pressable, View } from 'react-native';
-import { colors, dimensions } from '@foundation';
 
 import AnimatedLottieView from 'lottie-react-native';
 import { Props } from './types';
@@ -24,12 +23,8 @@ const PersonalityInsightsCard = ({ onTapCard }: Props) => {
       <View style={styles.infoWrap}>
         <View style={styles.titleWrap}>
           <StyledText style={styles.title} variant="h4">
-            Your schmooze insights
+            Your schmooze personality
           </StyledText>
-          <ForwardIcon
-            color={colors.background.tidalGreen}
-            size={dimensions[3]}
-          />
         </View>
         <StyledText style={styles.subTitle} variant="b2-m">
           Created by Schmooze, designed for you!

@@ -7,6 +7,7 @@ export type Props = {
   onTapAddInsights: () => void;
   onShuffleInsights: (newPositions: Positions, oldPositions: Positions) => void;
   isLoading: boolean;
+  showAddCard: boolean;
 };
 
 export type TransformedData = {

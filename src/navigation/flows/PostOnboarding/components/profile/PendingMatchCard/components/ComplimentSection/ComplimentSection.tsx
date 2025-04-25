@@ -17,7 +17,7 @@ export const textMap = {
   WATCHLIST: 'bingelist',
   ARTISTS: 'playlist',
   UGC_MEMES: 'memes',
-  USER_MEME_INSIGHTS: 'personality insight',
+  USER_MEME_INSIGHTS: 'personality',
 };
 
 const ComplimentSection = ({

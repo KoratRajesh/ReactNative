@@ -441,6 +441,7 @@ const MemeSwipeScreen = () => {
           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
           navigation.navigate('MemePersonalityInsights', {
             screen: 'PersonalityInsightsHome',
+            params: {},
           });
         }}
       />

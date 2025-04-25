@@ -307,6 +307,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   const onTapPersonalityInsightsCard = useCallback(() => {
     navigation.navigate('MemePersonalityInsights', {
       screen: 'PersonalityInsightsHome',
+      params: {},
     });
     AnalyticsManager.logEvent({
       eventType: EventEnum.MyProfileScreen,

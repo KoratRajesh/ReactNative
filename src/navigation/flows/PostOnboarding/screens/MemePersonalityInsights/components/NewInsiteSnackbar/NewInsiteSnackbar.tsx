@@ -136,7 +136,7 @@ const NewInsightSnackbar = ({ openFullScreen }: Props) => {
                 style={{ color: colors.background.tidalGreen }}
                 variant="b2-m"
               >
-                New Schmooze insight unlocked!
+                New Schmooze personality unlocked!
               </StyledText>
               <StyledText
                 style={{ color: colors.background.white }}
