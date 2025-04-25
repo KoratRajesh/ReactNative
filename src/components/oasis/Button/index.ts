@@ -1,6 +1,9 @@
 export { default as BaseButton } from './BaseButton';
 export * from './BaseButton';
 
+export { default as PrimaryButton } from './PrimaryButton';
+export * from './PrimaryButton';
+
 export { default as FloatingButton } from './FloatingButton';
 export * from './FloatingButton';
 
