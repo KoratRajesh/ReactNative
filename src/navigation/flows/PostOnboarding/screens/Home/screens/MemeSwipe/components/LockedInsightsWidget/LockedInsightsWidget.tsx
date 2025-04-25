@@ -10,6 +10,7 @@ import {
 
 import FastImage from 'react-native-fast-image';
 import { colors } from '@foundation';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 const LockedInsightsWidget = ({ onPress }) => {
   const { data: widgetDetails } = usePendingMatches({
@@ -75,14 +76,24 @@ const LockedInsightsWidget = ({ onPress }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, memeData?.list, refetch]);
 
-  if (
-    (!lastPage?.remainingSwipeCount && lastPage?.remainingSwipeCount != 0) ||
-    widgetDetails?.showWidget
-  )
-    return null;
+  useEffect(() => {
+    const insightsWidgetAppear =
+      primitiveStorage.getBoolean(MetaInfoStorageKeys.InsightsWidgetAppear) ??
+      false;
+    const isNotVisible =
+      (!lastPage?.remainingSwipeCount && lastPage?.remainingSwipeCount != 0) ||
+      widgetDetails?.showWidget;
+    if (!isNotVisible && !insightsWidgetAppear) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MemeInsightWidget,
+        eventName: 'Appeared',
+      });
+      primitiveStorage.set(MetaInfoStorageKeys.InsightsWidgetAppear, true);
+    }
+  }, [lastPage?.remainingSwipeCount, widgetDetails?.showWidget]);
 
   if (
-    (data?.pages?.[0]?.remainingSwipeCount ?? 0) != 0 ||
+    (!lastPage?.remainingSwipeCount && lastPage?.remainingSwipeCount != 0) ||
     widgetDetails?.showWidget
   )
     return null;

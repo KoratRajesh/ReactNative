@@ -33,7 +33,7 @@ import {
 } from '@hooks';
 import ViewShot, { captureRef } from 'react-native-view-shot';
 import { colors, dimensions } from '@foundation';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import FastImage from 'react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -49,7 +49,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MemeInsight } from '@api/v2/meme-insights/types';
 
 const gradientHeaderBg = ['#050D17', '#061522', '#071A15'];
-const PersonalityInsightsHome = ({ navigation }: Props) => {
+const PersonalityInsightsHome = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle: ViewStyle = { paddingTop: Math.max(top, dimensions[12]) };
 
@@ -69,27 +69,30 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
     select: (data) => data.insights ?? [],
   });
 
+  const allRelatable = useMemo(
+    () =>
+      relatableData?.pages?.flatMap((page) => page.insights.relatable) ?? [],
+    [relatableData]
+  );
+  const allNotReacted = useMemo(
+    () =>
+      notReactedData?.pages?.flatMap((page) => page.insights.notReacted) ?? [],
+    [notReactedData]
+  );
   const filterList = useMemo(() => {
     const list = ['All'];
     if (!data) return list;
-    const allNotReacted =
-      notReactedData?.pages?.flatMap((page) => page.insights.notReacted) ?? [];
-    const allRelatable =
-      relatableData?.pages?.flatMap((page) => page.insights.relatable) ?? [];
     const notReviewed = allNotReacted.length > 0;
     const relatable = allRelatable.length > 0;
-    const addedToProfile = myInsights.length > 0;
     if (notReviewed) {
       list.push('Not reviewed');
     }
     if (relatable) {
       list.push(`That's me`);
     }
-    if (addedToProfile) {
-      list.push('Added to profile');
-    }
+    list.push('Added to profile');
     return list;
-  }, [data, myInsights.length, notReactedData?.pages, relatableData?.pages]);
+  }, [allNotReacted.length, allRelatable.length, data]);
 
   const [tabIndex, setTabIndex] = useState(0);
   const tabListRef = useRef<FlatList>(null);
@@ -115,6 +118,7 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
 
   const timestamp = new Date().toISOString().replace(/[:.-]/g, '');
   const newFileName = `Schmooze_${timestamp}.png`;
+  const changeTabRef = useRef(false);
 
   const scrollToTab = (index: number) => {
     tabListRef.current?.scrollToIndex({
@@ -186,8 +190,44 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
     piAccuracyFeedbackSheetRef.current?.present();
   };
 
+  useEffect(() => {
+    if (route.params?.forAddInsight && !changeTabRef.current) {
+      if (allRelatable.length > myInsights.length) {
+        setTimeout(() => {
+          setTabIndex(allNotReacted.length > 0 ? 2 : 1);
+        }, 300);
+      } else if (allNotReacted.length > 0) {
+        setTimeout(() => {
+          setTabIndex(1);
+        }, 300);
+      } else {
+        setTabIndex(0);
+      }
+      changeTabRef.current = true;
+    }
+  }, [
+    allNotReacted.length,
+    allRelatable.length,
+    myInsights.length,
+    route.params?.forAddInsight,
+  ]);
+
   const onTapAddPi = () => {
-    piAccuracyFeedbackSheetRef.current?.present();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MemeInsightCard,
+      eventName: 'Add to profile',
+    });
+    if (allRelatable.length > myInsights.length) {
+      setTimeout(() => {
+        setTabIndex(allNotReacted.length > 0 ? 2 : 1);
+      }, 300);
+    } else if (allNotReacted.length > 0) {
+      setTimeout(() => {
+        setTabIndex(1);
+      }, 300);
+    } else {
+      setTabIndex(0);
+    }
   };
 
   const onSubmitFeedback = () => {
@@ -281,11 +321,9 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
   //     scrollToTab(position);
   //   }
   // };
-
   const renderScene = ({ route }) => {
     return (
       <PiFiltersList
-        // showEmptyView
         tabTitle={route}
         onPressInfo={quesionButtonHandler}
         onTapAddMoreInsight={openAllInsightsScreenOpenModal}

@@ -11,6 +11,7 @@ import type { Props } from './types';
 import { colors } from '@foundation';
 import styles from './styles';
 import { MyPersonalityInsightCard } from '@navigation/flows/PostOnboarding/screens/MemePersonalityInsights/components';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const itemWidth = calculateItemWitdh(20, 6, Dimensions.get('screen').width);
 const PersonalityInsightsField = ({ data, variant, matchType }: Props) => {
@@ -65,6 +66,16 @@ const PersonalityInsightsField = ({ data, variant, matchType }: Props) => {
     );
   };
 
+  const onPressCompliment = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchRecCard,
+      eventName: 'Add compliments',
+      properties: {
+        section: 'My personality',
+      },
+    });
+  };
+
   return (
     <View style={{ gap: 1.5 }}>
       <View
@@ -100,6 +111,7 @@ const PersonalityInsightsField = ({ data, variant, matchType }: Props) => {
           meta={{ index: currentIndex }}
           section="USER_MEME_INSIGHTS"
           variant={variant}
+          onPress={onPressCompliment}
         />
       </Show>
     </View>

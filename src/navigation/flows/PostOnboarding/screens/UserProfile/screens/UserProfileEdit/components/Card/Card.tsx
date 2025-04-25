@@ -32,11 +32,14 @@ import {
   useCallback,
   useEffect,
   useImperativeHandle,
+  useMemo,
   useRef,
   useState,
 } from 'react';
 import {
   useFetchInitData,
+  useFetchMyProfileMemeInsightsQuery,
+  usePaginatedMemeInsightsQuery,
   useToggleDatingIntentions,
   useUserDetailsQuery,
 } from '@hooks';
@@ -104,6 +107,33 @@ const Card = forwardRef<EditCardRef, Props>(
 
     const [highlightMoreSection, setHighlightMoreSection] = useState(false);
     const faceUnmatchRef = useRef<BottomModalRef>(null);
+
+    const { data: insightsData = [] } = useFetchMyProfileMemeInsightsQuery({
+      select: (data) => data.insights ?? [],
+    });
+    const { data: notReactedData } = usePaginatedMemeInsightsQuery({
+      insights_type: 'NOT_REACTED',
+      enabled: true,
+    });
+    const { data: relatableData } = usePaginatedMemeInsightsQuery({
+      insights_type: 'RELATABLE',
+      enabled: true,
+    });
+    const allRelatable = useMemo(
+      () =>
+        relatableData?.pages?.flatMap((page) => page.insights.relatable) ?? [],
+      [relatableData]
+    );
+    const allNotReacted = useMemo(
+      () =>
+        notReactedData?.pages?.flatMap((page) => page.insights.notReacted) ??
+        [],
+      [notReactedData]
+    );
+    const showInsightSection =
+      insightsData.length > 0 ||
+      allRelatable.length > 0 ||
+      allNotReacted.length > 0;
 
     const [moreSectionsOffset, setMoreSectionsOffset] = useState({
       hasLoaded: false,
@@ -649,11 +679,13 @@ const Card = forwardRef<EditCardRef, Props>(
                 </>
               </Show>
               <View style={styles.sectionDivider} />
-              <PersonalityInsightsField
-                ref={personalityInsightsFieldRef}
-                onTapAddNewInsite={navigateToInsightsMainScreen}
-                onTapreorder={navigateToAllInsights}
-              />
+              <Show when={showInsightSection}>
+                <PersonalityInsightsField
+                  ref={personalityInsightsFieldRef}
+                  onTapAddNewInsite={navigateToInsightsMainScreen}
+                  onTapreorder={navigateToAllInsights}
+                />
+              </Show>
               <View style={styles.sectionDivider} />
               <Show when={(user?.watchlist?.length ?? 0) > 0}>
                 <MoreOptionsTip scrollTo={scrollTo} section="bingelist" />

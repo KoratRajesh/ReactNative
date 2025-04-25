@@ -21,6 +21,8 @@ import {
   StyledText,
 } from '@components';
 import {
+  useFetchMyProfileMemeInsightsQuery,
+  useInsightAddtToProfileMutation,
   useInsightShareUrlMutation,
   usePaginatedMemeInsightsQuery,
 } from '@hooks';
@@ -31,7 +33,7 @@ import {
 } from '../../components';
 import ViewShot, { captureRef } from 'react-native-view-shot';
 import { colors, dimensions } from '@foundation';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import FastImage from 'react-native-fast-image';
 import { LoaderModal } from '../../../Home/components';
@@ -58,6 +60,11 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
 
   const { mutate: shareUrlMutate } = useInsightShareUrlMutation({});
   const insightDataRef = useRef<MemeInsight>();
+
+  const { data: myInsights = [] } = useFetchMyProfileMemeInsightsQuery({
+    select: (data) => data.insights ?? [],
+  });
+  const { mutateAsync: removeInsight } = useInsightAddtToProfileMutation({});
 
   const { data: insights } = usePaginatedMemeInsightsQuery({
     insights_type: 'ALL',
@@ -204,6 +211,27 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
   //   //   onSubmit();
   //   // }
   // };
+  const onTapRemove = (insightID: number) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MemeInsightCard,
+      eventName: 'Remove from profile',
+    });
+    onTapRemoveInsite(insightID);
+  };
+
+  const onTapRemoveInsite = useCallback(
+    async (insightId: number) => {
+      try {
+        const updatedInsights = myInsights.filter(
+          (insight) => insight.id !== insightId
+        );
+        await removeInsight({ myInsights: updatedInsights });
+      } catch (error) {
+        console.error('Error removing insight:', error);
+      }
+    },
+    [myInsights, removeInsight]
+  );
 
   return (
     <ScreenFrame>
@@ -220,7 +248,9 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
             <View style={styles.cardWrapper}>
               <PersonalityInsightsMainCard
                 showAnimation
+                showInfoIcon
                 insight={allInsights[0]}
+                onTapRemove={() => onTapRemove(allInsights[0].id)}
                 onTapShareButton={onTapShareWithFriends}
               />
             </View>

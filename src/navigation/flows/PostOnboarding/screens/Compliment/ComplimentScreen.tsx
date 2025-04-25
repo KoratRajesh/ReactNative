@@ -306,7 +306,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     const complimentedFromPopularNudge = route.params.flow === 'popular-nudge';
     logEvents('Complement sent', {
       userId: localMatch?.otherUserProfile.userId,
-      section: selectedSection,
       availableItems: availableItems?.itemsAvailable.compliment,
       profile_verified: localMatch?.otherUserProfile.isProfileVerified,
       profile_completition:

@@ -18,6 +18,7 @@ import {
   forwardRef,
   useCallback,
   useImperativeHandle,
+  useMemo,
   useRef,
   useState,
 } from 'react';
@@ -31,6 +32,7 @@ import styles from './styles';
 import {
   useFetchMyProfileMemeInsightsQuery,
   useInsightAddtToProfileMutation,
+  usePaginatedMemeInsightsQuery,
 } from '@hooks';
 import { MyPersonalityInsightCard } from '@navigation/flows/PostOnboarding/screens/MemePersonalityInsights/components';
 import { MemeInsight } from '@api/v2/meme-insights/types';
@@ -38,15 +40,38 @@ import { MemeInsight } from '@api/v2/meme-insights/types';
 const itemWidth = calculateItemWitdh(20, 6, Dimensions.get('screen').width);
 const PersonalityInsightsField = forwardRef<FieldRef, Props>(
   ({ onTapAddNewInsite, onTapreorder, isForViewMyProfile = false }, ref) => {
+    const flatListRef = useRef<FlatList>(null);
+
     const lottieRef = useRef<AnimatedLottieView>(null);
     const openSheet = () => {};
     useImperativeHandle(ref, () => ({ onAddField: openSheet }));
     const { data: insightsData = [] } = useFetchMyProfileMemeInsightsQuery({
       select: (data) => data.insights ?? [],
     });
+    const { data: notReactedData } = usePaginatedMemeInsightsQuery({
+      insights_type: 'NOT_REACTED',
+      enabled: true,
+    });
+    const { data: relatableData } = usePaginatedMemeInsightsQuery({
+      insights_type: 'RELATABLE',
+      enabled: true,
+    });
+    const allRelatable = useMemo(
+      () =>
+        relatableData?.pages?.flatMap((page) => page.insights.relatable) ?? [],
+      [relatableData]
+    );
+    const allNotReacted = useMemo(
+      () =>
+        notReactedData?.pages?.flatMap((page) => page.insights.notReacted) ??
+        [],
+      [notReactedData]
+    );
+    const isShowAddButton =
+      insightsData.length < 10 &&
+      (allRelatable.length > insightsData.length || allNotReacted.length > 0);
     const menuSheetRef = useRef<BottomModalRef>(null);
-
-    // const [currentIndex, setCurrentIndex] = useState(0);
+    const [currentIndex, setCurrentIndex] = useState(0);
     const viewabilityConfig = useRef({
       minimumViewTime: 100,
       itemVisiblePercentThreshold: 70,
@@ -54,7 +79,7 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
 
     const onViewableItemsChanged = useCallback(({ viewableItems }) => {
       if (viewableItems.length > 0) {
-        // setCurrentIndex(viewableItems[0].index);
+        setCurrentIndex(viewableItems[0].index);
       }
     }, []);
 
@@ -63,9 +88,16 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
     }, []);
 
     const [currentInsight, setCurrentInsight] = useState<MemeInsight>();
-    const { mutateAsync: reorderInsights } = useInsightAddtToProfileMutation(
-      {}
-    );
+    const { mutateAsync: reorderInsights } = useInsightAddtToProfileMutation({
+      onSuccess: () => {
+        setTimeout(() => {
+          flatListRef.current?.scrollToIndex({
+            index: Math.max(0, currentIndex - 1),
+            animated: true,
+          });
+        }, 50);
+      },
+    });
 
     const onTapDelete = () => {
       menuSheetRef.current?.dismiss();
@@ -186,7 +218,7 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
                     />
                   </View>
                   <StyledText style={styles.addPersonality} variant="b2-m">
-                    Add schmooze insights to my profile
+                    Add schmooze personality to my profile
                   </StyledText>
                 </View>
               </Pressable>
@@ -218,7 +250,7 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
                     </StyledText>
                   </Pressable>
                 </Show>
-                <Show when={insightsData.length < 10}>
+                <Show when={isShowAddButton}>
                   <Pressable
                     style={styles.headerButton}
                     onPress={onTapAddNewInsite}
@@ -232,6 +264,7 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
               </View>
             </Show>
             <FlatList
+              ref={flatListRef}
               disableIntervalMomentum
               horizontal
               pagingEnabled

@@ -1,7 +1,13 @@
 import * as Haptics from 'expo-haptics';
 
 import { AnalyticsManager, EventEnum } from '@managers';
-import { Animated, Easing, Pressable, View } from 'react-native';
+import {
+  Animated,
+  Easing,
+  LayoutChangeEvent,
+  Pressable,
+  View,
+} from 'react-native';
 import {
   BottomSheet,
   BottomSheetRef,
@@ -29,12 +35,15 @@ import FastImage from 'react-native-fast-image';
 import ItsMeOrNotButton from '../ItsMeOrNotButtons';
 import { LinearGradient } from 'expo-linear-gradient';
 import PIAccuracyFeedbackSheet from '../PIAccuracyFeedbackSheet';
-import { Props } from './types';
+import { Props, TooltipProps } from './types';
 import ShareFeedbackButtons from '../ShareFeedbackButtons';
 import Toast from 'react-native-toast-message';
 import { convertBase100ToHex } from '@utils';
 import styles from './styles';
 import RemoveFromProfileButtons from '../RemoveFromProfileButtons';
+import * as Reanimated from 'react-native-reanimated';
+import { FadeIn, FadeOut } from 'react-native-reanimated';
+import Tip from '@components/oasis/Tooltip/Tip';
 
 const BUTTONS_HEIGHT = 64;
 const FIXED_HEIGHT = 100;
@@ -46,6 +55,7 @@ const PersonalityInsightsMainCard = ({
   onTapRemove,
   onTapAddMore,
   insight,
+  showInfoIcon = false,
 }: Props) => {
   const addToProfileGuideSheetRef = useRef<BottomSheetRef>(null);
   const piAccuracyFeedbackSheetRef = useRef<BottomSheetRef>(null);
@@ -65,6 +75,7 @@ const PersonalityInsightsMainCard = ({
   const [showAddToMyProfile, setShowAddToMyProfile] = useState(
     insight.status === 'RELATABLE'
   );
+  const [showAddToToolTip, setShowAddToToolTip] = useState(false);
   // const [showAddToToolTip, setShowAddToToolTip] = useState(
   //   !(
   //     primitiveStorage.getBoolean(MetaInfoStorageKeys.ShouldHidePiProfileTip) ??
@@ -76,12 +87,11 @@ const PersonalityInsightsMainCard = ({
   const [showShareFeedback, setShowShareFeedback] = useState(
     insight.status === 'NOT_RELATABLE'
   );
-  // const [cardLayout, setCardLayout] = useState({ height: 0, y: 0 });
-
-  // const onCardLayout = (event: LayoutChangeEvent) => {
-  //   const { height, y } = event.nativeEvent.layout;
-  //   setCardLayout({ height, y });
-  // };
+  const [cardLayout, setCardLayout] = useState({ height: 0, y: 0 });
+  const onCardLayout = (event: LayoutChangeEvent) => {
+    const { height, y } = event.nativeEvent.layout;
+    setCardLayout({ height, y });
+  };
 
   const onTapClose = () => {
     addToProfileGuideSheetRef.current?.dismiss();
@@ -93,7 +103,7 @@ const PersonalityInsightsMainCard = ({
 
   const onTapInfo = () => {
     primitiveStorage.set(MetaInfoStorageKeys.ShouldHidePiProfileTip, true);
-    // setShowAddToToolTip(false);
+    setShowAddToToolTip(false);
     setTimeout(() => {
       addToProfileGuideSheetRef.current?.present();
     }, 0);
@@ -101,7 +111,7 @@ const PersonalityInsightsMainCard = ({
 
   const onTapAddToProfile = () => {
     // primitiveStorage.set(MetaInfoStorageKeys.ShouldHidePiProfileTip, true);
-    // setShowAddToToolTip(false);
+    setShowAddToToolTip(false);
     // Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     // setTimeout(() => {
     //   addToProfileGuideSheetRef.current?.present();
@@ -110,6 +120,10 @@ const PersonalityInsightsMainCard = ({
     if (myInsights.length > 9) {
       if (onTapAddMore) onTapAddMore();
     } else {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MemeInsightCard,
+        eventName: 'Add to profile',
+      });
       const updatedInsights = [...myInsights, insight];
       addCardInProfile({ myInsights: updatedInsights });
     }
@@ -134,7 +148,7 @@ const PersonalityInsightsMainCard = ({
     startRotation();
     // setTimeout(() => {
     //   setShowAddToMyProfile(true);
-    //   setShowAddToToolTip(true);
+    if (showInfoIcon) setShowAddToToolTip(true);
     // }, 500);
   };
 
@@ -258,7 +272,7 @@ const PersonalityInsightsMainCard = ({
       <LinearGradient
         colors={insight.gradient}
         style={forShareInsightUI ? styles.shareCard : styles.card}
-        // onLayout={onCardLayout}
+        onLayout={onCardLayout}
       >
         <FastImage
           source={{ uri: insight.pattern, cache: 'immutable' }}
@@ -276,8 +290,8 @@ const PersonalityInsightsMainCard = ({
               style={styles.gradientText}
             >
               {forShareInsightUI
-                ? `MY SCHMOOZE INSIGHTS`
-                : `YOUR SCHMOOZE INSIGHTS`}
+                ? `MY SCHMOOZE PERSONALITY`
+                : `YOUR SCHMOOZE PERSONALITY`}
             </GradientText>
             <Show when={!forShareInsightUI}>
               <Pressable
@@ -285,7 +299,7 @@ const PersonalityInsightsMainCard = ({
                 onPress={() => {
                   AnalyticsManager.logEvent({
                     eventType: EventEnum.MemeInsightCard,
-                    eventName: 'Share inside card',
+                    eventName: 'Inside share icon',
                   });
                   if (onTapShareButton) onTapShareButton(insight);
                 }}
@@ -420,6 +434,7 @@ const PersonalityInsightsMainCard = ({
               <AnimatedSwitcher
                 isAddedInProfile={isAddedInProfile}
                 showAddToMyProfile={showAddToMyProfile}
+                showInfoIcon={showInfoIcon}
                 showShareFeedback={showShareFeedback}
                 onTapAddToProfile={onTapAddToProfile}
                 onTapInfo={onTapInfo}
@@ -432,9 +447,9 @@ const PersonalityInsightsMainCard = ({
           </Show>
         </Animated.View>
       </Show>
-      {/* <Show when={showAddToToolTip}>
+      <Show when={showAddToToolTip}>
         <ThisWilllookTooltip top={cardLayout.height + cardLayout.y + 64} />
-      </Show> */}
+      </Show>
       <BottomSheet ref={addToProfileGuideSheetRef}>
         <AddToProfileGuideSheet onTapClose={onTapClose} />
       </BottomSheet>
@@ -450,25 +465,25 @@ const PersonalityInsightsMainCard = ({
 
 export default PersonalityInsightsMainCard;
 
-// const ThisWilllookTooltip = ({ top }: TooltipProps) => {
-//   const RAnimated = Reanimated.default;
-//   return (
-//     <RAnimated.View
-//       entering={FadeIn.duration(500)}
-//       exiting={FadeOut.duration(150)}
-//       style={[styles.tooltipWrapper, { top, right: 4 }]}
-//     >
-//       <View style={styles.tipWrapper}>
-//         <Tip color={colors.common.white + convertBase100ToHex(14)} size={8} />
-//       </View>
-//       <View style={styles.toolTipTextWrapper}>
-//         <StyledText style={styles.tooltipText} variant="b2-m">
-//           Tap to see how this will look on your profile
-//         </StyledText>
-//       </View>
-//     </RAnimated.View>
-//   );
-// };
+const ThisWilllookTooltip = ({ top }: TooltipProps) => {
+  const RAnimated = Reanimated.default;
+  return (
+    <RAnimated.View
+      entering={FadeIn.duration(500)}
+      exiting={FadeOut.duration(150)}
+      style={[styles.tooltipWrapper, { top, right: 4 }]}
+    >
+      <View style={styles.tipWrapper}>
+        <Tip color={colors.common.white + convertBase100ToHex(14)} size={8} />
+      </View>
+      <View style={styles.toolTipTextWrapper}>
+        <StyledText style={styles.tooltipText} variant="b2-m">
+          Tap to see how this will look on your profile
+        </StyledText>
+      </View>
+    </RAnimated.View>
+  );
+};
 
 const AnimatedSwitcher = ({
   showAddToMyProfile,
@@ -480,6 +495,7 @@ const AnimatedSwitcher = ({
   onTapShareFeedback,
   onTapNotMe,
   onTapThatsMe,
+  showInfoIcon,
 }) => {
   const opacity = useRef(new Animated.Value(0)).current;
   const scale = useRef(new Animated.Value(0.9)).current;
@@ -512,6 +528,7 @@ const AnimatedSwitcher = ({
       ) : showAddToMyProfile ? (
         <AddToMyProfileButtons
           isAdded={isAddedInProfile}
+          showInfoIcon={showInfoIcon}
           onTapAddToProfile={onTapAddToProfile}
           onTapInfo={onTapInfo}
         />
