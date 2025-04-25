@@ -121,7 +121,6 @@ const usePurchaseHandlerv2 = (
 
         let packageToPurchase: PurchasesPackage | null = null;
 
-        // Search in current offering first
         if (offerings.current.availablePackages) {
           packageToPurchase =
             offerings.current.availablePackages.find(
