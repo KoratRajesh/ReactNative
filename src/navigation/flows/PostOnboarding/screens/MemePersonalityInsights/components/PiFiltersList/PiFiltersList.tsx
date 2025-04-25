@@ -1,5 +1,5 @@
 import { AnalyticsManager, EventEnum } from '@managers';
-import { Animated, Dimensions, FlatList, View } from 'react-native';
+import { Animated, Dimensions, FlatList, Platform, View } from 'react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useFetchMyProfileMemeInsightsQuery,
@@ -321,9 +321,9 @@ const PiFiltersList = ({
         <Animated.FlatList
           ref={flatListRef}
           disableIntervalMomentum
-          pagingEnabled
           bounces={false}
           decelerationRate={'fast'}
+          pagingEnabled={Platform.OS === 'android'}
           renderItem={renderItem}
           scrollEventThrottle={8}
           showsVerticalScrollIndicator={false}
