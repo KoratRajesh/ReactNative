@@ -22,7 +22,7 @@ import {
   getPurchaseButtonLabel,
   getUniqueSkus,
 } from '../../utils';
-import { Baseplan, CardMetaItem, OfferVisibleOn, SKU } from '@types';
+import { Baseplan, CardMetaItem, InitData, OfferVisibleOn, SKU } from '@types';
 import { OfferCard } from './components';
 import {
   LoaderModal,
@@ -30,9 +30,11 @@ import {
   PaymentPendingModal,
   PaymentSuccessModal,
 } from '../Pricing/components';
-import { useOfferUtils } from '../../hooks';
+import { useOfferUtils, usePurchaseHandler } from '../../hooks';
 import { SaveOfferInteractionPayload } from '@api/v1/products/types';
 import usePurchaseHandlerv2 from '../../hooks/usePurchaseHandlerv2';
+import { queryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
 
 const purchasableGroupTypesMap = {
   SUPERLIKE: 'superlike',
@@ -284,7 +286,20 @@ const OfferScreen = ({ navigation, route }: Props) => {
     selectedBasePlan?.skuId,
   ]);
 
-  const { initiatePurchase, initiateSubscription } = usePurchaseHandlerv2(
+  const initData: InitData | undefined = queryClient.getQueryData(
+    QueryKeyGenerator.InitData()
+  );
+  const purchaseHandlerv1 = usePurchaseHandler(
+    {
+      baseplanId: selectedBasePlan?.id ?? '',
+      skuId: selectedBasePlan?.skuId ?? '',
+      skuType: selectedSku?.type ?? 'CONSUMABLE',
+    },
+    'offer',
+    onSuccess,
+    onError
+  );
+  const purchaseHandlerv2 = usePurchaseHandlerv2(
     {
       baseplanId: selectedBasePlan?.id ?? '',
       skuId: selectedBasePlan?.skuId ?? '',
@@ -295,6 +310,10 @@ const OfferScreen = ({ navigation, route }: Props) => {
     onError
   );
 
+  const purchaseHandler = initData?.isRevenuecatEnabled
+    ? purchaseHandlerv2
+    : purchaseHandlerv1;
+  const { initiatePurchase, initiateSubscription } = purchaseHandler;
   const consumableBaseplans: Baseplan[] = useMemo(() => {
     const plans = getConsumableOfferBaseplans(route.params.groupType);
     return plans;

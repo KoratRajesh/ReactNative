@@ -10,11 +10,11 @@ import {
 import { colors, dimensions } from '@foundation';
 import { useFetchOfferProducts, useOfferLimitMutation } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { Baseplan } from '@types';
+import { Baseplan, InitData } from '@types';
 import AnimatedLottieView from 'lottie-react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import FastImage from 'react-native-fast-image';
-import { useOfferUtils } from '../Monetization/hooks';
+import { useOfferUtils, usePurchaseHandler } from '../Monetization/hooks';
 import { PlanSection } from './components';
 import styles from './styles';
 import { Props } from './types';
@@ -31,6 +31,8 @@ import {
   getUniqueSkus,
 } from '../Monetization/utils';
 import usePurchaseHandlerv2 from '../Monetization/hooks/usePurchaseHandlerv2';
+import { QueryKeyGenerator } from '@utils';
+import { queryClient } from '@providers';
 
 const PremiumDiscountScreen = ({ navigation, route }: Props) => {
   const { data: offerProducts } = useFetchOfferProducts({});
@@ -266,8 +268,10 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
       getProducts({ skus: uniqueSkus.consumable });
     }
   }, [offerProducts]);
-
-  const { initiatePurchase, initiateSubscription } = usePurchaseHandlerv2(
+  const _initData: InitData | undefined = queryClient.getQueryData(
+    QueryKeyGenerator.InitData()
+  );
+  const purchaseHandlerv2 = usePurchaseHandlerv2(
     {
       baseplanId: selectedBasePlan?.id ?? '',
       skuId: selectedBasePlan?.skuId ?? '',
@@ -280,6 +284,24 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
     onSuccess,
     onError
   );
+  const purchaseHandlerv1 = usePurchaseHandler(
+    {
+      baseplanId: selectedBasePlan?.id ?? '',
+      skuId: selectedBasePlan?.skuId ?? '',
+      skuType:
+        selectedBasePlan?.validityType === 'Lifetime'
+          ? 'CONSUMABLE'
+          : 'SUBSCRIPTION',
+    },
+    'premium-discount',
+    onSuccess,
+    onError
+  );
+  const purchaseHandler = _initData?.isRevenuecatEnabled
+    ? purchaseHandlerv2
+    : purchaseHandlerv1;
+
+  const { initiatePurchase, initiateSubscription } = purchaseHandler;
   const onPressPurchase = useCallback(() => {
     const { validityCount, validityType } = getMetricsFromLabel(buttonLabel);
     const skuId = selectedBasePlan?.skuId ?? '';

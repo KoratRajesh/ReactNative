@@ -8,7 +8,7 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { Baseplan, OfferVisibleOn, SKU } from '@types';
+import { Baseplan, InitData, OfferVisibleOn, SKU } from '@types';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { Dimensions, Modal, Platform, Pressable, View } from 'react-native';
 import {
@@ -38,7 +38,7 @@ import {
   useFetchProducts,
   useUserDetailsQuery,
 } from '@hooks';
-import { useOfferUtils } from '../../hooks';
+import { useOfferUtils, usePurchaseHandler } from '../../hooks';
 
 import AnimatedLottieView from 'lottie-react-native';
 import { PauseInfoModal } from '@navigation/flows/Common';
@@ -47,6 +47,8 @@ import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSendAdEvents } from './hooks';
 import usePurchaseHandlerv2 from '../../hooks/usePurchaseHandlerv2';
+import { QueryKeyGenerator } from '@utils';
+import { queryClient } from '@providers';
 
 const titleMap = [
   { title: 'Schmooze Premium' },
@@ -257,7 +259,10 @@ const PricingScreen = ({ navigation, route }: Props) => {
     }, 200);
   };
 
-  const { initiateSubscription, initiatePurchase } = usePurchaseHandlerv2(
+  const _initData: InitData | undefined = queryClient.getQueryData(
+    QueryKeyGenerator.InitData()
+  );
+  const purchaseHandlerv2 = usePurchaseHandlerv2(
     {
       baseplanId: selectedPlans[index] ? selectedPlans[index].id : '',
       skuId: selectedPlans[index] ? selectedPlans[index].sku.skuId : '',
@@ -267,6 +272,20 @@ const PricingScreen = ({ navigation, route }: Props) => {
     onSuccess,
     onError
   );
+  const purchaseHandlerv1 = usePurchaseHandler(
+    {
+      baseplanId: selectedPlans[index] ? selectedPlans[index].id : '',
+      skuId: selectedPlans[index] ? selectedPlans[index].sku.skuId : '',
+      skuType: selectedPlans[index] ? selectedPlans[index].sku.type : '',
+    },
+    'normal',
+    onSuccess,
+    onError
+  );
+  const purchaseHandler = _initData?.isRevenuecatEnabled
+    ? purchaseHandlerv2
+    : purchaseHandlerv1;
+  const { initiateSubscription, initiatePurchase } = purchaseHandler;
 
   const setHeight = useCallback((height: number) => {
     setBulletYOffset(height);
@@ -326,14 +345,14 @@ const PricingScreen = ({ navigation, route }: Props) => {
       : -1;
   }, [orderedList, route.params.groupType]);
   // useEffect(()=>{
-  //   setTimeout(() => {
-  //     navigation.navigate('PremiumDiscount', {
-  //       groupType: 'TWO_X_MEMES',
-  //       fromScreen: OfferVisibleOn.MEME_SWIPE,
-  //       matchId: -1,
-  //       onSuccess: ()=>{},
-  //     });
-  //   }, 1000);
+  // setTimeout(() => {
+  //   navigation.navigate('PremiumDiscount', {
+  //     groupType: 'TWO_X_MEMES',
+  //     fromScreen: OfferVisibleOn.MEME_SWIPE,
+  //     matchId: -1,
+  //     onSuccess: ()=>{},
+  //   });
+  // }, 1000);
   //   // navigation.navigate('Monetization', {
   //   //   screen: 'Offer',
   //   //   params: { groupType: 'SUBSCRIPTION', flow: 'EXHAUSTION' },

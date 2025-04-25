@@ -1,5 +1,5 @@
 import { AnalyticsManager, EventEnum } from '@managers';
-import { Baseplan, SKU, VisibleOn } from '@types';
+import { Baseplan, InitData, SKU, VisibleOn } from '@types';
 import { Pressable, View } from 'react-native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useFetchInitData, useFetchProducts } from '@hooks';
@@ -10,6 +10,9 @@ import { StyledText } from '@components';
 import { getProducts } from 'react-native-iap';
 import styles from './styles';
 import usePurchaseHandlerv2 from '@navigation/flows/PostOnboarding/screens/Monetization/hooks/usePurchaseHandlerv2';
+import { queryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
+import { usePurchaseHandler } from '@navigation/flows/PostOnboarding/screens/Monetization/hooks';
 
 const personaVisibleOnMap = {
   rant: 'RANT_AI',
@@ -31,8 +34,10 @@ const AIPurchaseSheet = ({
   });
 
   const [currentPlan, setCurrentPlan] = useState<Baseplan>();
-
-  const { initiatePurchase } = usePurchaseHandlerv2(
+  const initData: InitData | undefined = queryClient.getQueryData(
+    QueryKeyGenerator.InitData()
+  );
+  const purchaseHandlerv2 = usePurchaseHandlerv2(
     {
       baseplanId: currentPlan?.id ?? '',
       skuId: currentPlan?.skuId ?? '',
@@ -42,7 +47,20 @@ const AIPurchaseSheet = ({
     () => onPurchaseSuccess(getGroupTypeFromSkuId(currentPlan?.skuId ?? '')),
     onPurchaseFailure
   );
-
+  const purchaseHandlerv1 = usePurchaseHandler(
+    {
+      baseplanId: currentPlan?.id ?? '',
+      skuId: currentPlan?.skuId ?? '',
+      skuType: 'CONSUMABLE',
+    },
+    'ai',
+    () => onPurchaseSuccess(getGroupTypeFromSkuId(currentPlan?.skuId ?? '')),
+    onPurchaseFailure
+  );
+  const purchaseHandler = initData?.isRevenuecatEnabled
+    ? purchaseHandlerv2
+    : purchaseHandlerv1;
+  const { initiatePurchase } = purchaseHandler;
   const chatroomProducts: SKU[] = useMemo(() => {
     if (!productsData || !currentPersona) return [];
     const selectedPersona: VisibleOn = personaVisibleOnMap[currentPersona];

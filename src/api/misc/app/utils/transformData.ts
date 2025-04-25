@@ -271,6 +271,7 @@ const transformInitData = (rawData: Init_Raw) => {
     restrictLocation: rawData.restrict_location,
     isLaunched: rawData.is_launched,
     isEarlyUserFlowEnabled: rawData.is_early_user_flow_enabled,
+    isRevenuecatEnabled: rawData.is_revenuecat_enabled ?? false,
     userAppConfig: {
       memeVibeModalShown: rawData.user_app_config.memeVibeModalShown ?? false,
       swiggyCampaignShownDate:

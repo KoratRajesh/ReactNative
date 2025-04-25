@@ -53,7 +53,6 @@ const getInitData = async ({ authToken }: Types.BasePayload) => {
   const { data } = await fetcher<Types.InitResponse>(`${PATH_PREFIX}/config`, {
     headers: getHeaders({ authToken }),
   });
-
   return transformInitData(data);
 };
 

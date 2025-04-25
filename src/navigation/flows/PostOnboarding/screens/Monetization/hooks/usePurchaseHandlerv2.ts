@@ -2,7 +2,6 @@ import { useCallback, useState } from 'react';
 import Purchases, {
   MakePurchaseResult,
   PurchasesPackage,
-  PurchasesPromotionalOffer,
 } from 'react-native-purchases';
 import { OfferSignature } from '@api/v1/iap/types';
 import { Platform } from 'react-native';
@@ -154,16 +153,23 @@ const usePurchaseHandlerv2 = (
         let purchaseResult: MakePurchaseResult | null = null;
         // For iOS promotional offers
         if (Platform.OS === 'ios' && iosOfferDetails && offerId) {
-          const promotionalOffer: PurchasesPromotionalOffer = {
-            identifier: offerId.toString(),
-            signature: iosOfferDetails.signature,
-            timestamp: iosOfferDetails.timestamp,
-            nonce: iosOfferDetails.nonce,
-            keyIdentifier: iosOfferDetails.keyId,
-          };
+          const discounts = packageToPurchase?.product?.discounts;
+          const discount = discounts?.find(
+            (d) => d.identifier === offerId.toString()
+          );
+          if (!discount) {
+            throw new Error('No promotional discount available');
+          }
+          const offers = await Purchases.getPromotionalOffer(
+            packageToPurchase.product,
+            discount
+          );
+          if (!offers) {
+            throw new Error('No promotional offers available');
+          }
           purchaseResult = await Purchases.purchaseDiscountedPackage(
             packageToPurchase,
-            promotionalOffer
+            offers
           );
         } else if (Platform.OS === 'android' && offerId) {
           const subscriptionOption =
@@ -183,8 +189,6 @@ const usePurchaseHandlerv2 = (
         } else {
           purchaseResult = await Purchases.purchasePackage(packageToPurchase);
         }
-
-        // queryClient.invalidateQueries(QueryKeyGenerator.AvailableItems());
 
         if (
           Object.keys(purchaseResult.customerInfo.entitlements.active).length >

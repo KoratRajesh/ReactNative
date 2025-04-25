@@ -2,6 +2,7 @@ import { CamelCasedPropertiesDeep } from 'type-fest';
 import { MsUploadSources } from '../Profile';
 import { NormalPurchasableGroupTypes } from '../Product';
 interface Init_Raw {
+  is_revenuecat_enabled: boolean;
   ugc_creator_faq_data: {
     guidelines: string;
     terms_and_conditions: string;

@@ -6,7 +6,7 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { Baseplan, SKU, VisibleOn } from '@types';
+import { Baseplan, InitData, SKU, VisibleOn } from '@types';
 import RNAnimated, {
   FadeInDown,
   FadeInUp,
@@ -28,10 +28,12 @@ import { EventEnum } from '@managers';
 import FastImage from 'react-native-fast-image';
 import { StyleSheet } from 'react-native';
 import colors from '@foundation/colors';
-import { convertBase100ToHex } from '@utils';
+import { convertBase100ToHex, QueryKeyGenerator } from '@utils';
 import { getProducts } from 'react-native-iap';
 import { useFetchProducts } from '@hooks';
 import usePurchaseHandlerv2 from '@navigation/flows/PostOnboarding/screens/Monetization/hooks/usePurchaseHandlerv2';
+import { queryClient } from '@providers';
+import { usePurchaseHandler } from '@navigation/flows/PostOnboarding/screens/Monetization/hooks';
 
 const personaVisibleOnMap = {
   rant: 'RANT_AI_PAYWALL',
@@ -92,7 +94,10 @@ const MessagePaywall = forwardRef<MessagePaywallRef, Props>(
       [expanded, animateTransition]
     );
     const AnimatedPressable = RNAnimated.createAnimatedComponent(Pressable);
-    const { initiatePurchase } = usePurchaseHandlerv2(
+    const initData: InitData | undefined = queryClient.getQueryData(
+      QueryKeyGenerator.InitData()
+    );
+    const purchaseHandlerv2 = usePurchaseHandlerv2(
       {
         baseplanId: currentPlan?.id ?? '',
         skuId: currentPlan?.skuId ?? '',
@@ -102,6 +107,20 @@ const MessagePaywall = forwardRef<MessagePaywallRef, Props>(
       () => onPurchaseSuccess('AI_MESSAGE'),
       onPurchaseFailure
     );
+    const purchaseHandlerv1 = usePurchaseHandler(
+      {
+        baseplanId: currentPlan?.id ?? '',
+        skuId: currentPlan?.skuId ?? '',
+        skuType: 'CONSUMABLE',
+      },
+      'ai',
+      () => onPurchaseSuccess('AI_MESSAGE'),
+      onPurchaseFailure
+    );
+    const purchaseHandler = initData?.isRevenuecatEnabled
+      ? purchaseHandlerv2
+      : purchaseHandlerv1;
+    const { initiatePurchase } = purchaseHandler;
     const chatroomProducts: SKU[] = useMemo(() => {
       if (!productsData || !currentPersona) return [];
       const selectedPersona: VisibleOn = personaVisibleOnMap[currentPersona];
