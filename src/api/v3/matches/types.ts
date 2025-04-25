@@ -1,3 +1,4 @@
+import { MemeInsightRaw } from '@api/v2/meme-insights/types';
 import { ComplimentRaw, Gender, Prompt } from '@types';
 import { CamelCasedPropertiesDeep } from 'type-fest';
 
@@ -190,6 +191,7 @@ export interface OtherUserProfileRaw {
   compliment_buy_drop_off_nudge_meta?: {
     should_nudge: boolean;
   };
+  user_meme_insights: MemeInsightRaw[];
 }
 
 export interface ArtistRaw {

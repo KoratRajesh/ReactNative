@@ -235,13 +235,18 @@ const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
       <TouchableWithoutFeedback onPress={onScreenPress}>
         <View style={{ gap: 24, marginTop: 8 }}>
           <View style={styles.headerText}>
-            <StyledText variant="h3">🎬 Flaunt your binge list</StyledText>
+            <StyledText style={styles.titleText} variant="h3">
+              {flow === 'onboarding'
+                ? `🎬 Add your favourite Movies & T.V. Shows`
+                : `🎬 Flaunt your binge list`}
+            </StyledText>
             <StyledText style={styles.extraMetaText}>
               {musicItems.size} of {ITEMS_MAX_COUNT} added to your profile
             </StyledText>
           </View>
           <View style={{ gap: 32 }}>
             <SearchArtists
+              flow={flow}
               initialItems={musicItems}
               maxItemsCount={ITEMS_MAX_COUNT}
               onAdd={addSearchArtist}

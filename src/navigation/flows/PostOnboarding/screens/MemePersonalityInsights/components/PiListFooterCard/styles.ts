@@ -6,9 +6,7 @@ import { convertBase100ToHex } from '@utils';
 const styles = StyleSheet.create({
   emptyDataWrapper: {
     alignItems: 'center',
-    flex: 1,
     justifyContent: 'center',
-    // margin: dimensions[5],
   },
   emptyHeaderButtons: {
     justifyContent: 'space-between',
@@ -42,6 +40,7 @@ const styles = StyleSheet.create({
   piLottieWrap: {
     borderRadius: borderRadii.lg,
     overflow: 'hidden',
+    paddingTop: dimensions[8],
   },
   shareFeedbackWrap: {
     backgroundColor: colors.background.white + convertBase100ToHex(8),
@@ -56,7 +55,7 @@ const styles = StyleSheet.create({
   shareYourFeedbackText: {
     color: colors.background.tidalGreen,
   },
-  title: { color: colors.common.white, textAlign: 'center' },
+  title: { color: colors.typography.tDisabled, textAlign: 'center' },
   titleImage: {
     aspectRatio: 260 / 40,
     height: 40,

@@ -1,5 +1,4 @@
 import { Animated, Platform, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
 import * as Haptics from 'expo-haptics';
 
 import { Props } from './types';
@@ -8,6 +7,8 @@ import { calculateItemWitdh } from '../../../UGC/screens/UgcMemePreview/gridCalc
 import { useCallback, useEffect, useRef } from 'react';
 import { useUpdateComplimentData } from '../../hooks';
 import { Compliment } from '@types';
+import { MemeInsight } from '@api/v2/meme-insights/types';
+import { MyPersonalityInsightCard } from '../../../MemePersonalityInsights/components';
 const itemWidth = calculateItemWitdh(20, 6);
 const PersonalityInsight = ({ insights }: Props) => {
   const viewabilityConfig = useRef({
@@ -18,19 +19,22 @@ const PersonalityInsight = ({ insights }: Props) => {
   const { updateComplimentData } = useUpdateComplimentData();
 
   const setComplimentData = useCallback(
-    (insight: number) => {
+    (insight: MemeInsight) => {
       if (!insight) return;
       const compliment: Omit<Compliment, 'message'> = {
         complimentedOnAsset: {
-          id: 1,
-          url: '',
+          id: insight.id,
         },
-        section: 'UGC_MEMES',
+        section: 'USER_MEME_INSIGHTS',
         version: 2,
         meta: {
-          personalityInsight: {
-            id: 1,
-            url: '',
+          userMemeInsights: {
+            gradient: insight.gradient,
+            graphic: insight.graphic,
+            highlightWords: insight.highlightWords,
+            id: insight.id,
+            insightText: insight.insightText,
+            pattern: insight.pattern,
           },
         },
       };
@@ -46,7 +50,7 @@ const PersonalityInsight = ({ insights }: Props) => {
       }
       if (!viewableItems.length) return;
 
-      const currentItem = viewableItems[0].item as number;
+      const currentItem = viewableItems[0].item as MemeInsight;
       if (!currentItem) return;
 
       setComplimentData(currentItem);
@@ -62,24 +66,10 @@ const PersonalityInsight = ({ insights }: Props) => {
     }
   }, [insights, setComplimentData]);
 
-  // const renderTile = ({ item }: { item: MatchUgcMemes }) => {
-  const renderTile = () => {
+  const renderTile = ({ item }: { item: MemeInsight }) => {
     return (
       <View style={[styles.item, { width: itemWidth }]}>
-        {/* <Blurhash
-          blurhash={item?.contentBlurhash ?? ''}
-          style={StyleSheet.absoluteFillObject}
-        /> */}
-        <FastImage
-          resizeMode="contain"
-          source={require('@images/meme-personality-insights/temp.png')}
-          // source={{ uri: item?.thumbnailUrl ?? '' }}
-          style={{
-            width: itemWidth,
-            aspectRatio: 1,
-            borderRadius: 12,
-          }}
-        />
+        <MyPersonalityInsightCard insight={item} />
       </View>
     );
   };

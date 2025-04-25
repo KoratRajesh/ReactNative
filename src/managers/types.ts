@@ -270,4 +270,5 @@ export enum EventEnum {
   MemeInsightCard = 'Meme Insight Card',
   MemeInsightSnackbar = 'Meme Insight Snackbar',
   Preferences = 'Preferences',
+  MemeInsightWidget = 'Meme insight widget',
 }

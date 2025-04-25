@@ -2,6 +2,7 @@ import { CamelCasedPropertiesDeep } from 'type-fest';
 import { Gender } from './Gender';
 import { MatchUgcMemesRaw } from '@api/v3/matches/types';
 import { Prompt } from './Prompt';
+import { MemeInsightRaw } from '@api/v2/meme-insights/types';
 
 interface MatchCompatibilityRaw {
   pov: PovRaw[];
@@ -75,6 +76,7 @@ interface OtherUserProfileRaw {
   smoking_habit: string;
   languages: string[];
   bio_prompt_responses: Prompt[];
+  user_meme_insights: MemeInsightRaw[];
 }
 
 interface ArtistRaw {

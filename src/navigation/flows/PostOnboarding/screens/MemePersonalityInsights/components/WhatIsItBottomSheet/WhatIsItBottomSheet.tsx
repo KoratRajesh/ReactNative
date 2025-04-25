@@ -8,7 +8,7 @@ const WhatIsItBottomSheet = () => {
     <View style={styles.bottomSheet}>
       <View style={styles.bottomSheetContent}>
         <View style={styles.headerWrap}>
-          <StyledText variant="h4">What is schmooze insights?</StyledText>
+          <StyledText variant="h4">What is schmooze personality?</StyledText>
           <StyledText style={styles.infoText} variant="b2-m">
             Schmooze uses AI to analyse your meme swipe patterns and derive
             insights from it
@@ -22,6 +22,7 @@ const WhatIsItBottomSheet = () => {
         </View>
       </View>
       <FastImage
+        resizeMode="contain"
         source={require('@images/meme-personality-insights/find_insights.webp')}
         style={{
           marginTop: 20,

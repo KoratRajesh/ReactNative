@@ -1,11 +1,14 @@
 import Svg, { Circle, Path } from 'react-native-svg';
 
-import { useFetchMemeInsightsQuery } from '@hooks';
+import { usePaginatedMemeInsightsQuery } from '@hooks';
 
 const InsightsIcon = () => {
-  const { data } = useFetchMemeInsightsQuery();
-  const isUnreadInsight =
-    (data?.insights.filter((a) => !a.status).length ?? 0) > 0;
+  const { data } = usePaginatedMemeInsightsQuery({
+    insights_type: 'ALL',
+    enabled: true,
+  });
+  const allInsights = data?.pages?.flatMap((page) => page.insights.all) ?? [];
+  const isUnreadInsight = allInsights.some((a) => !a.status);
 
   if (isUnreadInsight)
     return (

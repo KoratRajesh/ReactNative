@@ -439,6 +439,15 @@ const complimentTransformer = (compliment: ComplimentRaw) => {
             'image',
         },
       },
+      userMemeInsights: {
+        id: compliment.meta?.user_meme_insights?.id ?? 0,
+        gradient: compliment.meta?.user_meme_insights?.gradient ?? [],
+        graphic: compliment.meta?.user_meme_insights?.graphic ?? '',
+        highlightWords:
+          compliment.meta?.user_meme_insights?.highlight_words ?? [],
+        insightText: compliment.meta?.user_meme_insights?.insight_text ?? '',
+        pattern: compliment.meta?.user_meme_insights?.pattern ?? '',
+      },
     },
   };
 

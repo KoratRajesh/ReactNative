@@ -32,7 +32,7 @@ const AddToProfileGuideSheet = ({ onTapClose }: Props) => {
             coloredWords={['‘my profile’']}
             normalColor={colors.typography.onyx}
             style={styles.infoWrap}
-            text="These insights uploaded in ‘my profile’ are visible to your matches"
+            text="These personality cards uploaded in ‘my profile’ are visible to your matches"
             variant="b1-m"
           />
         </View>

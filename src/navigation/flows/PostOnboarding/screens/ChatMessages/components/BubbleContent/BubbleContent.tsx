@@ -13,7 +13,7 @@ import { colors, dimensions, gridSystem } from '@foundation';
 import { useAuth, useLinkPreviewData } from '@hooks';
 
 import BubbleReplyTag from '../BubbleReplyTag';
-import { CommonCompliment } from './components';
+import { CommonCompliment, PersonalityInsightMsgCard } from './components';
 import FastImage from 'react-native-fast-image';
 import GifComponent from '../Gif';
 import Hyperlink from 'react-native-hyperlink';
@@ -724,7 +724,20 @@ const BubbleContent = ({
             );
             break;
           }
-
+          case 'USER_MEME_INSIGHTS':
+            renderedMedia = (
+              <PersonalityInsightMsgCard
+                gradient={compliment.meta?.userMemeInsights?.gradient}
+                graphic={compliment.meta?.userMemeInsights?.graphic}
+                id={compliment.meta?.userMemeInsights?.id}
+                insightText={compliment.meta?.userMemeInsights?.insightText}
+                pattern={compliment.meta?.userMemeInsights?.pattern}
+                highlightWords={
+                  compliment.meta?.userMemeInsights?.highlightWords
+                }
+              />
+            );
+            break;
           default:
             break;
         }

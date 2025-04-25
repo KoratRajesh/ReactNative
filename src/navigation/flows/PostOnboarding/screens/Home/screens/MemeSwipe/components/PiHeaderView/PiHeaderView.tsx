@@ -13,6 +13,7 @@ const PiHeaderView = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     navigation.navigate('MemePersonalityInsights', {
       screen: 'PersonalityInsightsHome',
+      params: {},
     });
   };
 

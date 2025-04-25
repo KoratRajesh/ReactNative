@@ -43,8 +43,8 @@ import React, {
 import {
   useFetchAvailableItems,
   useFetchInitData,
-  useFetchMemeInsightsQuery,
   useFetchUgcProfile,
+  usePaginatedMemeInsightsQuery,
 } from '@hooks';
 
 import { CreateHandleBottomSheet } from './components';
@@ -102,7 +102,14 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     notifyOnChangeProps: ['data'],
   });
 
-  const { data: insights } = useFetchMemeInsightsQuery();
+  const { data: insights } = usePaginatedMemeInsightsQuery({
+    insights_type: 'ALL',
+    enabled: true,
+  });
+  const lastPage = insights?.pages?.length
+    ? insights.pages[insights.pages.length - 1]
+    : undefined;
+  const firstInsightGenerated = lastPage?.firstInsightGenerated;
 
   const { data: initData } = useFetchInitData({
     select: (data) => ({
@@ -300,6 +307,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   const onTapPersonalityInsightsCard = useCallback(() => {
     navigation.navigate('MemePersonalityInsights', {
       screen: 'PersonalityInsightsHome',
+      params: {},
     });
     AnalyticsManager.logEvent({
       eventType: EventEnum.MyProfileScreen,
@@ -385,7 +393,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     );
 
     const spacingView = <View style={styles.spacingView} />;
-    if (insights && insights.firstInsightGenerated) {
+    if (insights && firstInsightGenerated) {
       list.push(spacingView);
       list.push(personalityInsightsCard);
     }
@@ -430,6 +438,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
 
     return list;
   }, [
+    firstInsightGenerated,
     initData?.isInviteYourCrushFlowEnabled,
     initData?.isUgcEnabled,
     initData?.showRatingCard,

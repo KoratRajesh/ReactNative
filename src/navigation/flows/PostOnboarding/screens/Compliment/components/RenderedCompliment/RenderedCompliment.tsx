@@ -97,8 +97,12 @@ const RenderedComponent = ({ initialParams }: Props) => {
         />
       );
       break;
-    case 'PERSONALITY_INSIGHT':
-      componentToRender = <PersonalityInsight insights={[1, 2, 3, 4, 5]} />;
+    case 'USER_MEME_INSIGHTS':
+      componentToRender = (
+        <PersonalityInsight
+          insights={localMatch.otherUserProfile.userMemeInsights}
+        />
+      );
       break;
     default:
       break;

@@ -24,7 +24,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   contentContainerStyle: {
-    paddingHorizontal: dimensions[11],
+    paddingHorizontal: dimensions[7],
   },
   contentWrapper: {
     borderTopLeftRadius: dimensions[4],
@@ -74,6 +74,8 @@ const styles = StyleSheet.create({
   tileName: { color: colors.typography.onyx },
   tileWrapper: {
     flex: 1,
+    // paddingLeft: dimensions[1],
+    // paddingTop: dimensions[2],
   },
   title: {
     color: colors.typography.vampireBlack,

@@ -6,6 +6,7 @@ export interface Props {
   onAdd: (mediaItem: WatchlistItem) => void;
   onRemove: (item: UnregisteredWatchlistItem) => void;
   maxItemsCount: number;
+  flow: string;
 }
 
 export interface TileProps {

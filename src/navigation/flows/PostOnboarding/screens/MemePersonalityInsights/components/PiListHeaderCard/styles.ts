@@ -1,24 +1,72 @@
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 
-import { StyleSheet } from 'react-native';
+import { Dimensions, StyleSheet } from 'react-native';
+const screenHeight = Dimensions.get('window').height;
 
 const styles = StyleSheet.create({
   allInsiteTitle: {
     alignItems: 'center',
-    flexDirection: 'row',
     gap: dimensions[2],
   },
-  allInsiteWrap: { gap: dimensions[3] },
+  allInsiteWrap: {
+    alignItems: 'center',
+    gap: dimensions[3],
+    paddingHorizontal: dimensions[4],
+  },
+  cardWrap: {
+    borderRadius: borderRadii.lg,
+    height: screenHeight * 0.5,
+    overflow: 'hidden',
+    zIndex: 1,
+  },
+  gradientBg: {
+    borderRadius: borderRadii.lg,
+    height: '100%',
+    position: 'absolute',
+    width: '100%',
+  },
   headerInfoText: {
     color: colors.typography.tDisabled,
+    textAlign: 'center',
   },
   headerTitleText: {
     color: colors.common.white,
+    textAlign: 'center',
+  },
+  infoIcon: {
+    marginLeft: 'auto',
+    position: 'absolute',
+    right: dimensions[4],
+    top: dimensions[4],
+  },
+  insideWrapper: {
+    alignItems: 'center',
+    backgroundColor: colors.common.black,
+    borderRadius: borderRadii.lg,
+    flex: 1,
+    gap: dimensions[3],
+    justifyContent: 'center',
+    margin: 1,
+    paddingBottom: dimensions[20],
+    paddingTop: dimensions[20],
+    paddingVertical: dimensions[4],
+  },
+  scrollUp: {
+    color: colors.background.tidalGreen,
+  },
+  scrollUpWrap: {
+    bottom: dimensions[5],
+    marginTop: dimensions[10],
+    position: 'absolute',
+  },
+  swipeUpLottie: {
+    alignSelf: 'center',
+    aspectRatio: 1,
+    height: dimensions[10],
   },
   titleImage: {
-    aspectRatio: 260 / 40,
-    height: dimensions[10],
-    marginBottom: dimensions[3],
+    aspectRatio: 260 / 46,
+    height: dimensions[11.5],
   },
   wrapper: {
     alignItems: 'center',

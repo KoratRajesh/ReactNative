@@ -36,6 +36,9 @@ const styles = StyleSheet.create({
   innerWrapper: {
     gap: dimensions[6],
   },
+  titleText: {
+    color: colors.typography.vampireBlack,
+  },
   wrapper: {
     flex: 1,
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,

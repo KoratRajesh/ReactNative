@@ -264,7 +264,6 @@ const PovCardsPreview = ({
     if (onSnapToItem) onSnapToItem(index);
   };
 
-  console.log(showComplimentSection);
   return (
     <View style={styles.wrapper}>
       <LinearGradient
