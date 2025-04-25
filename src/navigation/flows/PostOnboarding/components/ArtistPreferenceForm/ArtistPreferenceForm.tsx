@@ -294,8 +294,10 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
       <TouchableWithoutFeedback onPress={onScreenPress}>
         <View style={{ flex: 1, gap: 24, marginTop: 8 }}>
           <View style={styles.headerText}>
-            <StyledText variant="h3">
-              🎵 Tell ‘em who’s in your playlist
+            <StyledText style={styles.titleText} variant="h3">
+              {flow === 'onboarding'
+                ? `🎵 Add your favourite music artists`
+                : `🎵 Tell ‘em who’s in your playlist`}
             </StyledText>
             <StyledText style={styles.extraMetaText}>
               {musicItems.size} of {ITEMS_MAX_COUNT} added to your profile
@@ -303,6 +305,7 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
           </View>
           <View style={{ gap: 32 }}>
             <SearchArtists
+              flow={flow}
               initialItems={musicItems}
               maxItemsCount={ITEMS_MAX_COUNT}
               onAdd={addSearchArtist}

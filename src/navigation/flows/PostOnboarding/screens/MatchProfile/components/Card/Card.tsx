@@ -8,6 +8,7 @@ import {
   LocationField,
   MoreSectionsField,
   MusicListField,
+  PersonalityInsightsField,
   PhotoDumpField,
   ProfessionField,
   PromptAnswerField,
@@ -221,6 +222,15 @@ const CardContent = ({ userData }: Props) => {
         </Show>
         {/* Bio & Prompt */}
 
+        {otherUserProfile.userMemeInsights.length > 0 ? (
+          <PaddedWrapper>
+            <PersonalityInsightsField
+              data={otherUserProfile.userMemeInsights}
+              matchType={'schmooze'}
+              variant={variant}
+            />
+          </PaddedWrapper>
+        ) : null}
         <Show
           when={otherUserProfile.ugcUserData.profileUgcMemes.items.length > 0}
         >

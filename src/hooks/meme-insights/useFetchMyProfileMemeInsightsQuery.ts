@@ -7,12 +7,9 @@ import {
 import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from '../auth';
 
-import { getAllInsights } from '@api';
+import { getMyProfileInsights } from '@api';
 
-// const REQUEST_RETRY_COUNT: number =
-//   Constants.expoConfig?.extra?.requestRetryCount;
-
-type APIResponse = Awaited<ReturnType<typeof getAllInsights>>;
+type APIResponse = Awaited<ReturnType<typeof getMyProfileInsights>>;
 type QueryData = APIResponse;
 type MemeInsightData = QueryData['insights'][number];
 interface Options<TData>
@@ -23,7 +20,7 @@ interface Options<TData>
   select?: (data: QueryData) => TData;
 }
 
-const useFetchMemeInsightsQuery = <T = QueryData>({
+const useFetchMyProfileMemeInsightsQuery = <T = QueryData>({
   onError,
   ...options
 }: Options<T> = {}) => {
@@ -31,13 +28,13 @@ const useFetchMemeInsightsQuery = <T = QueryData>({
   const authToken = useAuth((auth) => auth.token);
 
   const memeInsightsQuery = useQuery({
-    queryKey: QueryKeyGenerator.MemeInsights(),
+    queryKey: QueryKeyGenerator.MyProfileMemeInsights(),
     queryFn: async () => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
 
-      const data = await getAllInsights();
+      const data = await getMyProfileInsights();
       return data;
     },
     enabled: isSignedIn,
@@ -64,6 +61,6 @@ const useFetchMemeInsightsQuery = <T = QueryData>({
   return memeInsightsQuery;
 };
 
-export { MemeInsightData, QueryData as MemeInsightQueryData };
+export { MemeInsightData, QueryData as MyProfileMemeInsightsQueryData };
 
-export default useFetchMemeInsightsQuery;
+export default useFetchMyProfileMemeInsightsQuery;

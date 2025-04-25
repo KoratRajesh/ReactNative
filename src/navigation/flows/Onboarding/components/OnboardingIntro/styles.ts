@@ -15,16 +15,19 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary.blueShadesBlue_10,
     borderRadius: dimensions[5],
     marginHorizontal: dimensions[5],
-    padding: dimensions[3],
+    paddingHorizontal: dimensions[3],
+    paddingVertical: dimensions[2],
   },
   image: {
-    aspectRatio: 335 / 304,
-    marginBottom: dimensions[8],
-    marginTop: dimensions[17],
+    aspectRatio: 335 / 332,
     width: '100%',
   },
-  imageWrapper: { paddingHorizontal: 20 },
-  text: { textAlign: 'center' },
+  imageWrapper: {
+    marginBottom: dimensions[5],
+    marginHorizontal: dimensions[5],
+    marginTop: dimensions[13],
+  },
+  text: { color: colors.typography.vampireBlack, textAlign: 'center' },
   wrapper: { flex: 1, justifyContent: 'flex-end' },
 });
 

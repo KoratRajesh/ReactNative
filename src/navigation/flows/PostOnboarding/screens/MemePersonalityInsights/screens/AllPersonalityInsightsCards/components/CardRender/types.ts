@@ -1,10 +1,13 @@
+import { MemeInsight } from '@api/v1/meme-insights/types';
 import { Positions } from '@components/shared/SortableList/config';
 
 export type Props = {
-  selectedPhotos: Map<string, TransformedData>;
-  onTapRemoveInsite: () => void;
-  onTaoAddInsights: () => void;
-  onShuffleImages: (newPositions: Positions, oldPositions: Positions) => void;
+  insights: MemeInsight[];
+  onTapRemoveInsite: (insightId: number) => void;
+  onTapAddInsights: () => void;
+  onShuffleInsights: (newPositions: Positions, oldPositions: Positions) => void;
+  isLoading: boolean;
+  showAddCard: boolean;
 };
 
 export type TransformedData = {
@@ -27,10 +30,9 @@ export type PlusButtonProps = {
 };
 
 export type RenderCardProps = {
-  photoData: TransformedData;
-  onTapRemove: () => void;
-  onTapAdd: () => void;
-  id?: string;
+  id: string;
   index: number;
-  isMainTagVisible: boolean;
+  insightData: MemeInsight;
+  onTapAdd: () => void;
+  onTapRemove: () => void;
 };

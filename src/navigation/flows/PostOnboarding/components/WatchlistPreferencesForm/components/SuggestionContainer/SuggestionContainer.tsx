@@ -169,10 +169,20 @@ const SuggestionContainer = forwardRef<SuggestionRef, Props>(
             <MoreOptionsTip />
           </Show>
         </View>
-        <View style={styles.suggestionBody}>
-          <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
-            Select your favourite movies & shows
-          </StyledText>
+        <View
+          style={[
+            styles.suggestionBody,
+            flow === 'onboarding' && { paddingTop: dimensions[4] },
+          ]}
+        >
+          <Show when={flow !== 'onboarding'}>
+            <StyledText
+              style={{ color: colors.typography.onyx }}
+              variant="b2-m"
+            >
+              Select your favourite movies & shows
+            </StyledText>
+          </Show>
           <SuggestionItems
             items={itemsToRender}
             selectedItems={selectedItems}

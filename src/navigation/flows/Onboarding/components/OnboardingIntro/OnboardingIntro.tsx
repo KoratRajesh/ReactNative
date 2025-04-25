@@ -19,7 +19,7 @@ const OnboardingIntro = ({ text, imageType, onPress, isLoading }: Props) => {
         </View>
         <View style={styles.imageWrapper}>
           <FastImage
-            resizeMode="cover"
+            resizeMode="contain"
             source={{ uri: onboardingPicture ?? '' }}
             style={styles.image}
           />

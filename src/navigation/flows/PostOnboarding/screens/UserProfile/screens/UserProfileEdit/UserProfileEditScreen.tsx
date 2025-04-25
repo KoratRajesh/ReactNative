@@ -359,6 +359,17 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
     );
   };
 
+  const navigateToInsightsMainScreen = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfile,
+      eventName: 'Add My personality',
+    });
+    navigation.navigate('MemePersonalityInsights', {
+      screen: 'PersonalityInsightsHome',
+      params: { forAddInsight: true },
+    });
+  };
+
   const onAddAboutMe = () => {
     logPlaceholderClickedEvent('more_about_me');
     performActionAfterDismiss(() => editCardRef.current?.onAddAboutMe());
@@ -407,12 +418,14 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
 
             <Card
               ref={editCardRef}
+              navigateToInsightsMainScreen={navigateToInsightsMainScreen}
               openProfileCompleteModal={showProfileCompleteModal}
               routeToProfileVerification={routeToProfileVerification}
               scrollTo={route.params.scrollToSection}
               navigateToAllInsights={() => {
                 navigation.navigate('MemePersonalityInsights', {
                   screen: 'AllPersonalityInsightsCards',
+                  params: {},
                 });
               }}
               navigateToCSChatRoom={() => {
@@ -422,11 +435,6 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
               }}
               navigateToEditArtistPreferences={() => {
                 navigation.navigate('EditArtistPreferences');
-              }}
-              navigateToInsightsMainScreen={() => {
-                navigation.navigate('MemePersonalityInsights', {
-                  screen: 'PersonalityInsightsHome',
-                });
               }}
               navigateToWatchlistPreferences={() => {
                 navigation.navigate('EditWatchlistPreferences');

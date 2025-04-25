@@ -4,26 +4,17 @@ import {
   calculateItemWitdh,
   gutter,
 } from '@navigation/flows/PostOnboarding/screens/UGC/screens/UgcMemePreview/gridCalculator';
-import { useCallback, useRef } from 'react';
-
+import { useCallback, useRef, useState } from 'react';
 import ComplimentSection from '../../ComplimentSection';
-import FastImage from 'react-native-fast-image';
 import { FlatList } from 'react-native-gesture-handler';
-import ImageListModal from '../../../../ImageListModal';
 import type { Props } from './types';
 import { colors } from '@foundation';
 import styles from './styles';
-import { useModalDisclosure } from '@hooks';
+import { MyPersonalityInsightCard } from '@navigation/flows/PostOnboarding/screens/MemePersonalityInsights/components';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const itemWidth = calculateItemWitdh(20, 6, Dimensions.get('screen').width);
 const PersonalityInsightsField = ({ data, variant, matchType }: Props) => {
-  const { isModalOpen, initialVisibleIndex, closeModal } = useModalDisclosure();
-  const modalTitle = `My personality`;
-  const interestList = data.map((artist) => ({
-    contentUrl: artist.thumbnailUrl,
-    title: artist.name,
-    externalId: artist.externalId,
-  }));
   const backgroundStyles = {
     backgroundColor:
       variant === 'blue'
@@ -34,17 +25,9 @@ const PersonalityInsightsField = ({ data, variant, matchType }: Props) => {
     borderBottomLeftRadius: 16,
     borderBottomRightRadius: 16,
   };
-
   const showComplimentSection = variant == 'green' && matchType === 'pending';
 
-  const newData = [
-    { id: '1', title: 'Card 1' },
-    { id: '2', title: 'Card 2' },
-    { id: '3', title: 'Card 3' },
-    { id: '4', title: 'Card 4' },
-    { id: '5', title: 'Card 5' },
-  ];
-  // const [currentIndex, setCurrentIndex] = useState(0);
+  const [currentIndex, setCurrentIndex] = useState(0);
   const viewabilityConfig = useRef({
     minimumViewTime: 100,
     itemVisiblePercentThreshold: 70,
@@ -52,26 +35,21 @@ const PersonalityInsightsField = ({ data, variant, matchType }: Props) => {
 
   const onViewableItemsChanged = useCallback(({ viewableItems }) => {
     if (viewableItems.length > 0) {
-      // setCurrentIndex(viewableItems[0].index);
+      setCurrentIndex(viewableItems[0].index);
     }
   }, []);
 
-  // const [imageDimensions, setImageDimensions] = useState({
-  //   height: 0,
-  //   width: 0,
-  // });
-  // console.log(currentIndex, imageDimensions);
+  const onPressItem = useCallback((item: number, index: number) => {
+    console.log(item, index);
+  }, []);
 
-  // const onPressItem = useCallback((item: number, index: number) => {}, []);
-
-  const renderItem = ({ item }) => {
+  const renderItem = ({ item, index }) => {
     return (
       <View>
         <Pressable
           key={item.externalId}
           style={styles.tileWrapper}
-          // onLayout={(e) => setImageDimensions(e.nativeEvent.layout)}
-          // onPress={() => onPressItem(item, index)}
+          onPress={() => onPressItem(item, index)}
         >
           <View
             style={[
@@ -81,15 +59,21 @@ const PersonalityInsightsField = ({ data, variant, matchType }: Props) => {
               },
             ]}
           >
-            <FastImage
-              resizeMode="cover"
-              source={require('@images/meme-personality-insights/temp.png')}
-              style={styles.image}
-            />
+            <MyPersonalityInsightCard insight={item} />
           </View>
         </Pressable>
       </View>
     );
+  };
+
+  const onPressCompliment = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchRecCard,
+      eventName: 'Add compliments',
+      properties: {
+        section: 'My personality',
+      },
+    });
   };
 
   return (
@@ -110,10 +94,10 @@ const PersonalityInsightsField = ({ data, variant, matchType }: Props) => {
           pagingEnabled
           bounces={false}
           contentContainerStyle={styles.contentContainerStyle}
-          data={newData}
+          data={data}
           decelerationRate={Platform.OS === 'ios' ? 0 : 'fast'}
           renderItem={renderItem}
-          scrollEnabled={newData.length > 1}
+          scrollEnabled={data.length > 1}
           scrollEventThrottle={16}
           showsHorizontalScrollIndicator={false}
           snapToInterval={itemWidth + gutter}
@@ -121,20 +105,13 @@ const PersonalityInsightsField = ({ data, variant, matchType }: Props) => {
           onViewableItemsChanged={onViewableItemsChanged}
         />
       </View>
-      <ImageListModal
-        isVisible={isModalOpen}
-        title={modalTitle}
-        visibleTileIndex={initialVisibleIndex}
-        imageList={interestList.map((interest) => ({
-          uri: interest.contentUrl,
-        }))}
-        onClose={closeModal}
-      />
       <Show when={showComplimentSection}>
         <ComplimentSection
           borderRadius={16}
-          section="PERSONALITY_INSIGHT"
+          meta={{ index: currentIndex }}
+          section="USER_MEME_INSIGHTS"
           variant={variant}
+          onPress={onPressCompliment}
         />
       </Show>
     </View>

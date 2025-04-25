@@ -18,7 +18,7 @@ export type SectionType =
   | 'WATCHLIST'
   | 'ARTISTS'
   | 'UGC_MEMES'
-  | 'PERSONALITY_INSIGHT';
+  | 'USER_MEME_INSIGHTS';
 export interface Props {
   isOnTop?: boolean;
   profileNudgePrompted?: boolean;

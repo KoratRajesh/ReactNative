@@ -24,7 +24,11 @@ import {
 } from '@components';
 import { Pressable, View } from 'react-native';
 import { dimensions, gradients } from '@foundation';
-import { useFetchMemesQuery, useUserDetailsQuery } from '@hooks';
+import {
+  useFetchMemesQuery,
+  useFetchMyProfileMemeInsightsQuery,
+  useUserDetailsQuery,
+} from '@hooks';
 
 import { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import EmptyPromtField from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields/EmptyPromt';
@@ -33,6 +37,7 @@ import { Props } from './types';
 import { getAge } from '@utils';
 import styles from './styles';
 import { useMemo } from 'react';
+import { PersonalityInsightsField } from '../Fields';
 
 type WatchList = Pick<WatchlistItem, 'externalId' | 'name' | 'thumbnailUrl'>[];
 
@@ -44,6 +49,9 @@ const ViewProfileSheet = ({
   onAddPromt,
   onAddAboutMe,
 }: Props) => {
+  const { data: insightsCount = 0 } = useFetchMyProfileMemeInsightsQuery({
+    select: (data) => data.insights.length ?? 0,
+  });
   const { data: memes } = useFetchMemesQuery({ publishSection: 1 });
   const { data } = useUserDetailsQuery();
   const ugcMemes = useMemo(() => {
@@ -213,9 +221,11 @@ const ViewProfileSheet = ({
             />
           </PaddedWrapper>
         </Show>
-        {/* <PaddedWrapper>
-          <PersonalityInsightsField data={[]} variant={'green'} />
-        </PaddedWrapper> */}
+        <Show when={insightsCount > 0}>
+          <PaddedWrapper>
+            <PersonalityInsightsField isForViewMyProfile />
+          </PaddedWrapper>
+        </Show>
         <PaddedWrapper>
           <BingeListField
             data={data.watchlist as WatchList}

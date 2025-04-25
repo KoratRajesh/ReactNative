@@ -54,7 +54,7 @@ const EmptyPiFilterListView = ({ onTapAddPi }: Props) => {
                 />
               </View>
               <StyledText style={styles.addPersonality} variant="b2-m">
-                Add schmooze insights to my profile
+                Add schmooze personality to my profile
               </StyledText>
             </View>
           </Pressable>

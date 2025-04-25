@@ -107,7 +107,6 @@ import {
   useAvailableCommunitiesQuery,
   useFetchAvailableItems,
   useFetchInitData,
-  useFetchMemeInsightsQuery,
   useFetchOfferProducts,
   useFetchProducts,
   useForceUpdateQuery,
@@ -172,7 +171,10 @@ import { useRealm } from '@realm/react';
 import PreferencesScreen from './screens/Preferences';
 import { PreferenceTypes } from './screens/Preferences/types';
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
-// import { MemeInsightQueryData } from '@hooks/meme-insights/useFetchMemeInsightsQuery';
+import { MemeInsight } from '@api/v2/meme-insights/types';
+import usePaginatedMemeInsightsQuery, {
+  MemeInsightQueryData,
+} from '@hooks/meme-insights/usePaginatedMemeInsightsQuery';
 
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
@@ -194,7 +196,10 @@ const PostOnboardingFlow = () => {
   const hasTakenSwiggyCouponAction = useRef(false);
   const hasTakenSurpriseGiftAction = useRef(false);
 
-  const { refetch: refetchInsights } = useFetchMemeInsightsQuery();
+  const { refetch: refetchInsights } = usePaginatedMemeInsightsQuery({
+    insights_type: 'ALL',
+    enabled: true,
+  });
 
   const [isBlockerModalVisible, setIsBlockerModalVisible] = useState(false);
   const [interventionData, setInterventionData] = useState<{
@@ -1991,40 +1996,71 @@ const PostOnboardingFlow = () => {
               interventionData.type == 'INSIGHTS' &&
               interventionData.subtype == 'NEW_GENERATED'
             ) {
-              refetchInsights();
-              // const insightData =
-              //   interventionData.modal_meta.other_meta?.insight_data;
-              // if (!insightData) {
-              //   refetchInsights();
-              // } else {
-              //   const transformedInsightData = {
-              //     gradient: insightData?.gradient,
-              //     graphic: insightData?.graphic,
-              //     highlightWords: insightData?.highlight_words,
-              //     id: insightData.id,
-              //     pattern: insightData?.pattern,
-              //     insightText: insightData?.insight_text,
-              //     shareUrl: insightData?.share_url,
-              //     status: insightData?.status,
-              //   } as MemeInsightData;
-
-              //   client.setQueryData(
-              //     QueryKeyGenerator.MemeInsights(),
-              //     (prev: MemeInsightQueryData) => {
-              //       if (!prev) return prev;
-              //       return {
-              //         firstInsightGenerated: prev.firstInsightGenerated,
-              //         remainingSwipeCount: prev.remainingSwipeCount,
-              //         insights:
-              //           prev.insights.filter(
-              //             (i) => i.id === transformedInsightData.id
-              //           ).length > 0
-              //             ? prev.insights
-              //             : [transformedInsightData, ...prev.insights],
-              //       };
-              //     }
-              //   );
-              // }
+              // refetchInsights();
+              const insightData =
+                interventionData.modal_meta.other_meta?.insight_data;
+              if (!insightData) {
+                refetchInsights();
+              } else {
+                const transformedInsightData = {
+                  gradient: insightData?.gradient,
+                  graphic: insightData?.graphic,
+                  highlightWords: insightData?.highlight_words,
+                  id: insightData.id,
+                  pattern: insightData?.pattern,
+                  insightText: insightData?.insight_text,
+                  shareUrl: insightData?.share_url,
+                  status: insightData?.status,
+                  profilePosition: insightData?.profile_position,
+                  createdAt: insightData?.created_at,
+                } as MemeInsight;
+                const addIfNotExists = (list: MemeInsight[]) => {
+                  const exists = list.some(
+                    (i) => i.id === transformedInsightData.id
+                  );
+                  return exists ? list : [transformedInsightData, ...list];
+                };
+                client.setQueryData<MemeInsightQueryData>(
+                  QueryKeyGenerator.MemeInsightsData('ALL'),
+                  (prev) => {
+                    if (!prev) return prev;
+                    return {
+                      ...prev,
+                      pages: prev.pages.map((page, index) => ({
+                        ...page,
+                        insights: {
+                          all:
+                            index === 0
+                              ? addIfNotExists(page.insights.all)
+                              : page.insights.all,
+                          relatable: page.insights.relatable,
+                          notReacted: page.insights.notReacted,
+                        },
+                      })),
+                    };
+                  }
+                );
+                client.setQueryData<MemeInsightQueryData>(
+                  QueryKeyGenerator.MemeInsightsData('NOT_REACTED'),
+                  (prev) => {
+                    if (!prev) return prev;
+                    return {
+                      ...prev,
+                      pages: prev.pages.map((page, index) => ({
+                        ...page,
+                        insights: {
+                          all: page.insights.all,
+                          relatable: page.insights.relatable,
+                          notReacted:
+                            index === 0
+                              ? addIfNotExists(page.insights.notReacted)
+                              : page.insights.notReacted,
+                        },
+                      })),
+                    };
+                  }
+                );
+              }
               client.setQueryData(QueryKeyGenerator.InsightSnackbar(), () => {
                 return {
                   showSnackbar: true,

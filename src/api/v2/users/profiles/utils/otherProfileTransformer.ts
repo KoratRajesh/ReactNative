@@ -102,6 +102,22 @@ const transformOtherProfile = (rawProfile: OtherProfileRaw): OtherProfile => {
           type: watchlistRaw.type,
         };
       }),
+      userMemeInsights: other_user_profile?.user_meme_insights
+        ? other_user_profile.user_meme_insights?.map((insight) => {
+            return {
+              gradient: insight.gradient,
+              graphic: insight.graphic,
+              highlightWords: insight.highlight_words,
+              id: insight.id,
+              insightText: insight.insight_text,
+              status: insight.status,
+              pattern: insight.pattern,
+              shareUrl: insight.share_url,
+              createdAt: insight.created_at,
+              profilePosition: insight.profile_position,
+            };
+          })
+        : [],
       work: other_user_profile.work,
     },
   };

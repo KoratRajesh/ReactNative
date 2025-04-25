@@ -1,13 +1,26 @@
-import { MemeInsight, MemeInsightResponseRaw } from './types';
+import { MemeInsight, MyMemeInsightResponseRaw } from './types';
 
 import { fetcher } from '@api/utils';
 
 const BASE_URL = '/v1/meme-insights/me';
 
-const getAllInsights = async () => {
-  const result = await fetcher<MemeInsightResponseRaw>(`${BASE_URL}/all`, {
-    method: 'GET',
+const shareInsightInternal = async ({ insightId, chatroomIds }) => {
+  const result = await fetcher(`${BASE_URL}/${insightId}/share/internal`, {
+    body: JSON.stringify({
+      chatroom_ids: chatroomIds,
+    }),
+    method: 'POST',
   });
+  return result;
+};
+
+const getMyProfileInsights = async () => {
+  const result = await fetcher<MyMemeInsightResponseRaw>(
+    `${BASE_URL}/profile`,
+    {
+      method: 'GET',
+    }
+  );
 
   const parsedResult = result.data.insights.map((insight) => {
     return {
@@ -23,15 +36,18 @@ const getAllInsights = async () => {
   }) as MemeInsight[];
   return {
     insights: parsedResult,
-    remainingSwipeCount: result.data.remaining_swipe_count,
-    firstInsightGenerated: result.data.first_insight_generated,
   };
 };
 
-const shareInsightInternal = async ({ insightId, chatroomIds }) => {
-  const result = await fetcher(`${BASE_URL}/${insightId}/share/internal`, {
+const addtToProfileInsight = async ({
+  myInsights,
+}: {
+  myInsights: MemeInsight[];
+}) => {
+  const insightIds = myInsights.map((insight) => insight.id);
+  const result = await fetcher(`${BASE_URL}/profile`, {
     body: JSON.stringify({
-      chatroom_ids: chatroomIds,
+      insight_ids: insightIds,
     }),
     method: 'POST',
   });
@@ -94,11 +110,12 @@ const insightScreenshot = async ({ insightId }) => {
 };
 
 export {
-  getAllInsights,
   postInsightShareUrl,
   insightFeedback,
   shareInsightExternal,
   shareInsightInternal,
+  addtToProfileInsight,
+  getMyProfileInsights,
   insightDownload,
   insightScreenshot,
 };

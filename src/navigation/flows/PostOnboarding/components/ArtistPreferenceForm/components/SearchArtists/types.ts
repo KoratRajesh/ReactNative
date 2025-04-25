@@ -7,6 +7,7 @@ export interface Props {
   onAdd: (item: ArtistItem) => void;
   onRemove: (item: ArtistItem) => void;
   onScreenPress: () => void;
+  flow: string;
 }
 
 export interface ItemRowProps {
