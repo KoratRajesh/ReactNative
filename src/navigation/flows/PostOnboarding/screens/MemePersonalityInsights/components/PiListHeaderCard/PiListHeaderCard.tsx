@@ -10,7 +10,27 @@ import AnimatedLottieView from 'lottie-react-native';
 import { useRef } from 'react';
 import { Props } from './types';
 
-const PiListHeaderCard = ({ onPressInfo, isForAll, isInFocus }: Props) => {
+const PiListHeaderCard = ({ onPressInfo, tabTitle, isInFocus }: Props) => {
+  const infoData = {
+    All: {
+      title: 'All insights',
+      subTitle: 'Here’s what Schmooze learned about you from your meme swipes',
+    },
+    'Not reviewed': {
+      title: 'Pending insights',
+      subTitle:
+        'Click That’s me if you relate with the insight, and ‘Not me’ if you don’t',
+    },
+    "That's me": {
+      title: 'Relatable insights',
+      subTitle: 'See all the insights you’ve marked “That’s me” here',
+    },
+    'Added to profile': {
+      title: 'Insights added to profile',
+      subTitle: 'Your potential matches can see these insights on your profile',
+    },
+  };
+
   const lottieRef = useRef<AnimatedLottieView>(null);
   return (
     <View style={styles.cardWrap}>
@@ -20,7 +40,7 @@ const PiListHeaderCard = ({ onPressInfo, isForAll, isInFocus }: Props) => {
         style={styles.gradientBg}
       />
       <View style={styles.insideWrapper}>
-        <Show when={isForAll}>
+        <Show when={tabTitle === 'All'}>
           <Pressable style={styles.infoIcon} onPress={onPressInfo}>
             <QuestionIcon size={dimensions[5]} />
           </Pressable>
@@ -35,10 +55,10 @@ const PiListHeaderCard = ({ onPressInfo, isForAll, isInFocus }: Props) => {
         </View>
         <View style={styles.allInsiteWrap}>
           <StyledText style={styles.headerTitleText} variant="h3">
-            All insights
+            {infoData[tabTitle].title}
           </StyledText>
           <StyledText style={styles.headerInfoText} variant="b1-m">
-            Here’s what Schmooze learned about you from your meme swipes
+            {infoData[tabTitle].subTitle}
           </StyledText>
         </View>
         <View style={styles.scrollUpWrap}>

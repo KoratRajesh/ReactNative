@@ -278,8 +278,8 @@ const PiFiltersList = ({
           {index == 0 ? (
             <View style={styles.cardsWrap}>
               <PiListHeaderCard
-                isForAll={tabTitle === 'All'}
                 isInFocus={activeIndex === index}
+                tabTitle={tabTitle}
                 onPressInfo={onPressInfo}
               />
             </View>
