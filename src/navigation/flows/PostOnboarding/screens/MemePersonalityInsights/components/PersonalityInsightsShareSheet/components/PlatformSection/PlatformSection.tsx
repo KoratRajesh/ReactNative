@@ -106,6 +106,7 @@ const PlatformSection = ({
           renderItem={({ item }) => {
             const nameFragments = item.name.split('_');
             const pressHandler = async () => {
+              onPlatformPress();
               /**
                * id for "download" is 11. Wherever possible, number comparision should be
                * preferred over string comparision. The data is in platformList.ts for now
@@ -151,8 +152,6 @@ const PlatformSection = ({
                 type: 'external',
                 platformName: item.name,
               });
-
-              onPlatformPress();
             };
 
             return (

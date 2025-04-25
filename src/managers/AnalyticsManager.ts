@@ -163,7 +163,7 @@ class AnalyticsManager {
   };
 
   static startRecording = () => {
-    if (this.startedRecording) return;
+    // if (this.startedRecording) return;
     this.startedRecording = true;
     RNUxcam.default.optIntoSchematicRecordings(); // Add this line to enable iOS screen recordings
     const configuration: RNUxcam.UXCamConfiguration = {

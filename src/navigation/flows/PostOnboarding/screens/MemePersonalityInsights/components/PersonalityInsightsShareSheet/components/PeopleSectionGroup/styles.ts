@@ -1,9 +1,9 @@
-import { dimensions, gridSystem } from '@foundation';
 import { StyleSheet } from 'react-native';
+import { gridSystem } from '@foundation';
 
 const styles = StyleSheet.create({
   buttonWrapper: {
-    paddingBottom: dimensions[8],
+    marginTop: 20,
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
   contentWrapper: {

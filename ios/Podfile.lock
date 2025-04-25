@@ -957,9 +957,9 @@ PODS:
   - AppAuth/Core (1.7.6)
   - AppAuth/ExternalUserAgent (1.7.6):
     - AppAuth/Core
-  - AppsFlyerFramework (6.15.3):
-    - AppsFlyerFramework/Main (= 6.15.3)
-  - AppsFlyerFramework/Main (6.15.3)
+  - AppsFlyerFramework (6.16.2):
+    - AppsFlyerFramework/Main (= 6.16.2)
+  - AppsFlyerFramework/Main (6.16.2)
   - boost (1.83.0)
   - BoringSSL-GRPC (0.0.32):
     - BoringSSL-GRPC/Implementation (= 0.0.32)
@@ -2318,8 +2318,8 @@ PODS:
   - react-native-adjust (5.0.3):
     - Adjust (= 5.0.1)
     - React-Core
-  - react-native-appsflyer (6.15.3):
-    - AppsFlyerFramework (= 6.15.3)
+  - react-native-appsflyer (6.16.2):
+    - AppsFlyerFramework (= 6.16.2)
     - React
   - react-native-blurhash (1.1.11):
     - React-Core
@@ -2327,9 +2327,9 @@ PODS:
     - React
   - react-native-get-random-values (1.8.0):
     - React-Core
-  - react-native-in-app-review (4.3.3):
+  - react-native-in-app-review (4.3.5):
     - React-Core
-  - react-native-keyboard-controller (1.16.5):
+  - react-native-keyboard-controller (1.17.0):
     - glog
     - RCT-Folly (= 2022.05.16.00)
     - React-Core
@@ -2354,13 +2354,13 @@ PODS:
     - React-Core
   - react-native-safe-area-context (4.8.2):
     - React-Core
-  - react-native-video (5.2.1):
+  - react-native-video (5.2.2):
     - React-Core
-    - react-native-video/Video (= 5.2.1)
+    - react-native-video/Video (= 5.2.2)
   - react-native-video-cache (2.7.4):
     - KTVHTTPCache (~> 2.0.0)
     - React
-  - react-native-video/Video (5.2.1):
+  - react-native-video/Video (5.2.2):
     - React-Core
   - react-native-view-shot (3.8.0):
     - React-Core
@@ -2540,7 +2540,7 @@ PODS:
     - React-perflogger (= 0.73.6)
   - ReactNativeCameraKit (13.0.0):
     - React-Core
-  - RealmJS (12.14.1):
+  - RealmJS (12.14.2):
     - React
   - RecaptchaInterop (100.0.0)
   - RevenueCat (5.21.2)
@@ -2548,7 +2548,7 @@ PODS:
     - React-Core
   - RNCAsyncStorage (1.21.0):
     - React-Core
-  - RNCClipboard (1.16.1):
+  - RNCClipboard (1.16.2):
     - React-Core
   - RNDeviceInfo (10.14.0):
     - React-Core
@@ -3137,7 +3137,7 @@ SPEC CHECKSUMS:
   Adjust: f27daaa40d0df5550b89dd428cd8545d812e1f6d
   AdjustSignature: 23b9e5d4adcadffc303bb6b410fde617dd88504f
   AppAuth: d4f13a8fe0baf391b2108511793e4b479691fb73
-  AppsFlyerFramework: ad7ff0d22aa36c7f8cc4f71a5424e19b89ccb8ae
+  AppsFlyerFramework: fe5303bffcdfd941d5f570c2d21eaaea982e7bdc
   boost: d3f49c53809116a5d38da093a8aa78bf551aed09
   BoringSSL-GRPC: 1e2348957acdbcad360b80a264a90799984b2ba6
   CocoaAsyncSocket: 065fd1e645c7abab64f7a6a2007a48038fdc6a99
