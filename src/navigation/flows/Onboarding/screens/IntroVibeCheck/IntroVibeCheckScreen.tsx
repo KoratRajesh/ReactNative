@@ -1,14 +1,15 @@
-import * as Haptics from 'expo-haptics';
-import { useEffect, useRef, useState } from 'react';
-import { ScreenFrame, Show, StyledText } from '@components';
+// import * as Haptics from 'expo-haptics';
+import { useRef, useState } from 'react';
+import { PrimaryButton, ScreenFrame } from '@components';
 import { Props } from './types';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import AnimatedLottieView from 'lottie-react-native';
 import styles from './styles';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useUserDetailsQuery } from '@hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { dimensions } from '@foundation';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 const introLottie = {
   Female: require('@lottie/Onboarding/vibe-check-women.json'),
@@ -19,7 +20,7 @@ const SCREEN_BG = ['#04314E', '#010F18'];
 
 const IntroVibeCheckScreen = ({ navigation }: Props) => {
   const { bottom } = useSafeAreaInsets();
-  const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[8]) };
+  const wrapperStyle = { paddingBottom: Math.max(bottom, dimensions[8]) };
   const { data: userDetails } = useUserDetailsQuery({
     select: (data) => ({
       firstImage: data.userMedia[0].photoUrl,
@@ -29,17 +30,17 @@ const IntroVibeCheckScreen = ({ navigation }: Props) => {
   const [showGetStarted, setShowGetStarted] = useState(false);
   const lottieRef = useRef<AnimatedLottieView>(null);
 
-  useEffect(() => {
-    setTimeout(() => {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    }, 5000);
-  }, []);
+  // useEffect(() => {
+  //   setTimeout(() => {
+  //Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+  //   }, 5000);
+  // }, []);
 
   const onAnimationFinish = () => {
     setShowGetStarted(true);
   };
   const navigateToPremissionsScreen = () => {
-    navigation.navigate('MemeSwipeFUE');
+    navigation.navigate('AppIntroVideo'); //MemeSwipeFUE
   };
 
   return (
@@ -59,18 +60,18 @@ const IntroVibeCheckScreen = ({ navigation }: Props) => {
           style={styles.lottie}
           onAnimationFinish={onAnimationFinish}
         />
-        <Show when={showGetStarted}>
-          <View style={[styles.footerWrap, buttonWrapperStyle]}>
-            <Pressable
-              style={styles.getStartedButton}
+        {showGetStarted ? (
+          <Animated.View
+            entering={FadeInDown.duration(600)}
+            style={[styles.footerWrap, wrapperStyle]}
+          >
+            <PrimaryButton
+              label="Get started"
+              variant="white"
               onPress={navigateToPremissionsScreen}
-            >
-              <StyledText style={styles.getStartedWrap} variant="h4">
-                Get started
-              </StyledText>
-            </Pressable>
-          </View>
-        </Show>
+            />
+          </Animated.View>
+        ) : null}
       </View>
     </ScreenFrame>
   );

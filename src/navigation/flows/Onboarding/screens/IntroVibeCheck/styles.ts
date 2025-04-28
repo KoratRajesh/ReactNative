@@ -10,9 +10,9 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   footerWrap: {
-    backgroundColor: colors.red,
     bottom: 0,
     height: 100,
+    padding: 10,
     paddingHorizontal: dimensions[5],
     position: 'absolute',
     width: '100%',

@@ -1,23 +1,14 @@
-import * as Haptics from 'expo-haptics';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ScreenFrame, Show, StyledText } from '@components';
 import { Props } from './types';
-import { View, ViewStyle } from 'react-native';
+import { View, Animated as RNAnimated, Dimensions } from 'react-native';
 import AnimatedLottieView from 'lottie-react-native';
 import styles from './styles';
 import { LinearGradient } from 'expo-linear-gradient';
 import FastImage from 'react-native-fast-image';
 import { useUserDetailsQuery } from '@hooks';
-import Svg from 'react-native-svg';
-import Animated, {
-  useAnimatedProps,
-  useSharedValue,
-  withSpring,
-} from 'react-native-reanimated';
-import { colors } from '@foundation';
-import { Circle } from 'react-native-svg';
+import { ProgressRing } from './components';
 
-const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const introLottie = {
   Female: require('@lottie/Onboarding/women-intro.json'),
   Male: require('@lottie/Onboarding/men-intro.json'),
@@ -35,6 +26,7 @@ const OVERLAY = [
   'rgba(0, 0, 0, 0.4)',
 ];
 
+const screenHeight = Dimensions.get('window').height;
 const SchmoozeIntroScreen = ({ navigation }: Props) => {
   const navigateToIntroVibeCheckScreen = useCallback(() => {
     navigation.navigate('IntroVibeCheck');
@@ -50,17 +42,32 @@ const SchmoozeIntroScreen = ({ navigation }: Props) => {
   const lottieRef = useRef<AnimatedLottieView>(null);
   const [progress, setProgress] = useState(0);
 
+  const translateY = useRef(new RNAnimated.Value(screenHeight)).current;
+
   useEffect(() => {
-    const steps = [33, 66, 100];
+    const timeout = setTimeout(() => {
+      RNAnimated.timing(translateY, {
+        toValue: 0,
+        duration: 800,
+        useNativeDriver: true,
+      }).start();
+    }, 1000);
+    return () => clearTimeout(timeout);
+  }, [translateY]);
+
+  useEffect(() => {
+    const steps = [25, 45, 70, 100];
     let index = 0;
-    const interval = setInterval(() => {
+    let timeout;
+    const updateProgress = () => {
       setProgress(steps[index]);
       index++;
-      if (index >= steps.length) {
-        clearInterval(interval);
+      if (index < steps.length) {
+        timeout = setTimeout(updateProgress, 3000);
       }
-    }, 3000);
-    return () => clearInterval(interval);
+    };
+    timeout = setTimeout(updateProgress, 2000);
+    return () => clearTimeout(timeout);
   }, []);
 
   useEffect(() => {
@@ -73,11 +80,11 @@ const SchmoozeIntroScreen = ({ navigation }: Props) => {
     return () => clearTimeout(timeoutId);
   }, [navigateToIntroVibeCheckScreen]);
 
-  useEffect(() => {
-    setTimeout(() => {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    }, 5000);
-  }, []);
+  // useEffect(() => {
+  //   setTimeout(() => {
+  //     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+  //   }, 5000);
+  // }, []);
 
   return (
     <ScreenFrame screenName="Onboarding">
@@ -103,7 +110,9 @@ const SchmoozeIntroScreen = ({ navigation }: Props) => {
         <Show
           when={showConfetti}
           fallback={
-            <View style={styles.centerInfoWrap}>
+            <RNAnimated.View
+              style={[styles.centerInfoWrap, { transform: [{ translateY }] }]}
+            >
               <View style={styles.profilePicCircular}>
                 <ProgressRing
                   completePercent={progress}
@@ -125,7 +134,7 @@ const SchmoozeIntroScreen = ({ navigation }: Props) => {
                 source={require('@lottie/Onboarding/profile-pref-loc.json')}
                 style={styles.profilePrefLoclottie}
               />
-            </View>
+            </RNAnimated.View>
           }
         >
           <View style={styles.matchPrefViewWrap}>
@@ -170,52 +179,3 @@ const SchmoozeIntroScreen = ({ navigation }: Props) => {
 };
 
 export default SchmoozeIntroScreen;
-
-const ProgressRing = ({
-  completePercent,
-  style,
-  strokeWidth = 3,
-}: {
-  completePercent: number;
-  strokeWidth?: number;
-  style?: ViewStyle;
-}) => {
-  const radius = 62.5;
-  const circumference = 2 * Math.PI * radius;
-
-  const progress = useSharedValue(0);
-
-  const circleProps = useAnimatedProps(() => {
-    const offset = circumference * (1 - progress.value);
-
-    return {
-      strokeDashoffset: offset,
-    };
-  });
-
-  useEffect(() => {
-    progress.value = withSpring(Math.min(1, completePercent / 100), {
-      damping: 20,
-      mass: 3,
-    });
-  }, [progress, completePercent]);
-
-  return (
-    <View style={style}>
-      <Svg fill="none" viewBox="0 0 128 128">
-        <AnimatedCircle
-          animatedProps={circleProps}
-          cx={64}
-          cy={64}
-          origin="64, 64"
-          r={radius}
-          rotation="-90"
-          stroke={colors.background.tidalGreen}
-          strokeDasharray={circumference}
-          strokeLinecap="round"
-          strokeWidth={strokeWidth}
-        />
-      </Svg>
-    </View>
-  );
-};

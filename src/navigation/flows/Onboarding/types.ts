@@ -40,6 +40,7 @@ export const OnboardingFlowRoutes = [
   'IntroVibeCheck',
   'UnderageBlockerScreen',
   'NotificationPermission',
+  'AppIntroVideo',
 ] as const;
 export type OnboardingFlowRoute = typeof OnboardingFlowRoutes[number];
 
@@ -104,6 +105,7 @@ export type OnboardingFlowStackParamList = {
   WatchlistPreferences: undefined;
   SchmoozeIntro: undefined;
   IntroVibeCheck: undefined;
+  AppIntroVideo: undefined;
   UnderageBlockerScreen: undefined;
   NotificationPermission: undefined;
   CameraCapture: { callback: (uri: string) => void };
