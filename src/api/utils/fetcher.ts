@@ -56,13 +56,23 @@ const refreshExpiredTokenClosure = () => {
       try {
         runningPromise = retry(
           async () => {
-            const currentAuthToken = '';
-            const currentRefreshToken = '';
+            try {
+              const currentAuthToken =
+                primitiveStorage.getString(StorageKeys.AuthToken) || '';
+              const currentRefreshToken =
+                primitiveStorage.getString(StorageKeys.RefreshToken) || '';
 
-            return await rotateRefreshToken({
-              authToken: currentAuthToken,
-              refreshToken: currentRefreshToken,
-            });
+              return await rotateRefreshToken({
+                authToken: currentAuthToken,
+                refreshToken: currentRefreshToken,
+              });
+            } catch (error) {
+              if (error.response?.status === 401) {
+                primitiveStorage.set(StorageKeys.Is401Blocked, true);
+                throw error;
+              }
+              throw error;
+            }
           },
           5,
           1000
@@ -202,8 +212,10 @@ const createAxiosClient = (): AxiosInstance => {
 
     async (error) => {
       const originalRequest = error.config;
-
-      if (error.response.status === 498) {
+      if (
+        error.response?.status === 498 &&
+        !originalRequest.url?.includes('rotate')
+      ) {
         const authTokenResponse = await refreshExpiredToken();
         if (!authTokenResponse) {
           const errorCodeMapping =
