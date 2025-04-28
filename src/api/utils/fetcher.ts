@@ -168,7 +168,10 @@ const createAxiosClient = (): AxiosInstance => {
     }
 
     if (authToken && authTokenExpiryTime && Date.now() > authTokenExpiryTime) {
-      if (config.url?.includes('rotate')) {
+      if (
+        config.url?.includes('rotate') ||
+        primitiveStorage.getBoolean(StorageKeys.Is401Blocked)
+      ) {
         config.headers = headers;
         return config;
       }
