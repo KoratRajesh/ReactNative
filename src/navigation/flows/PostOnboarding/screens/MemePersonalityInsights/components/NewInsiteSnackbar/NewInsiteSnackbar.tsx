@@ -49,9 +49,6 @@ const NewInsightSnackbar = ({ openFullScreen }: Props) => {
     PanResponder.create({
       onStartShouldSetPanResponder: () => true,
       onPanResponderMove: (_, gestureState) => {
-        // if (gestureState.dy > 0) {
-        // animatedValue.setValue(gestureState.dy);
-        // }
         if (gestureState.dy < 0) {
           queryClient.setQueryData(QueryKeyGenerator.InsightSnackbar(), () => {
             return {

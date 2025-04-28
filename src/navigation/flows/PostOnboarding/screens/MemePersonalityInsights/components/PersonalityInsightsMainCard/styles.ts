@@ -37,9 +37,8 @@ const styles = StyleSheet.create({
   },
   buttonInsideWrap: {
     alignItems: 'center',
-    paddingBottom: dimensions[3.5],
     paddingHorizontal: dimensions[5],
-    paddingTop: dimensions[8],
+    paddingTop: dimensions[5],
     position: 'absolute',
     width: '100%',
   },
