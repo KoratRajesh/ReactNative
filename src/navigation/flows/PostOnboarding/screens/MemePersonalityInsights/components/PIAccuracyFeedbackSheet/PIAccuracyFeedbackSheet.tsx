@@ -35,8 +35,8 @@ const PIAccuracyFeedbackSheet = ({ onSubmit, isLoading }: Props) => {
         <View style={styles.headerWrap}>
           <StyledText variant="h3">Your feedback matters</StyledText>
           <StyledText style={styles.infoText} variant="b2-m">
-            It seems the insights aren’t very accurate. Let us know how we can
-            improve.
+            It seems the personality insights aren’t very accurate. Let us know
+            how we can improve.
           </StyledText>
         </View>
         <View style={styles.bottomSheetBodyWrapper}>

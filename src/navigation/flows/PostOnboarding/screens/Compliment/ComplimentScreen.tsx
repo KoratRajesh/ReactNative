@@ -80,7 +80,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
 
   const [type, setType] = useState<PurchasableGroupTypes | ''>('');
   const { data: localComplimentData } = useLocalComplimentData();
-
   const { data: matchList } = usePendingMatches({
     select: (data) => data.pendingMatchList,
     notifyOnChangeProps: ['data'],
@@ -116,7 +115,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         complimentDraft: getCompliment('POV_MEMES'),
         id: 'POV_MEMES',
         isSelected: selectedSection === 'POV_MEMES',
-        title: 'Compatibility meme',
+        title: 'Compatible memes',
       });
     }
 
@@ -153,6 +152,15 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         id: 'ARTISTS',
         isSelected: selectedSection === 'ARTISTS',
         title: 'Playlist',
+      });
+    }
+
+    if (localMatch.otherUserProfile.userMemeInsights.length > 0) {
+      sectionsMap.set('USER_MEME_INSIGHTS', {
+        complimentDraft: getCompliment('USER_MEME_INSIGHTS'),
+        id: 'USER_MEME_INSIGHTS',
+        isSelected: selectedSection === 'USER_MEME_INSIGHTS',
+        title: 'Personality',
       });
     }
 
@@ -298,7 +306,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     const complimentedFromPopularNudge = route.params.flow === 'popular-nudge';
     logEvents('Complement sent', {
       userId: localMatch?.otherUserProfile.userId,
-      section: selectedSection,
       availableItems: availableItems?.itemsAvailable.compliment,
       profile_verified: localMatch?.otherUserProfile.isProfileVerified,
       profile_completition:
@@ -381,7 +388,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     >
       <View style={[styles.wrapper, wrapperStyles]}>
         <ComplimentHeader navigateToPrevScreen={navigateToPrevScreen} />
-        <KeyboardAdjustableFrame style={{ marginBottom: 20 }}>
+        <KeyboardAdjustableFrame style={{ marginBottom: 12 }}>
           <ScrollView
             ref={scrollRef}
             automaticallyAdjustContentInsets

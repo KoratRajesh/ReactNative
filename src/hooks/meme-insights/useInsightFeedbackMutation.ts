@@ -6,10 +6,11 @@ import {
 } from '@utils';
 import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 
-import { MemeInsightQueryData } from './useFetchMemeInsightsQuery';
 import { insightFeedback } from '@api';
 import { useAuth } from '@hooks/auth';
 import { useQueryClient } from '@providers';
+import { MemeInsight } from '@api/v2/meme-insights/types';
+import { MemeInsightQueryData } from './usePaginatedMemeInsightsQuery';
 
 type InsightFeedbackApi = typeof insightFeedback;
 type ApiParams = Parameters<InsightFeedbackApi>[0];
@@ -40,26 +41,42 @@ const useInsightFeedbackMutation = ({
       });
     },
     onMutate: (data) => {
-      queryClient.setQueryData<MemeInsightQueryData>(
-        QueryKeyGenerator.MemeInsights(),
-        (prev) => {
-          if (!prev) return prev;
-          return {
-            ...prev,
-            insights: prev.insights.map((i) => {
-              if (data.insightId === i.id) {
-                return {
-                  ...i,
-                  status: data.interactionStatus,
-                };
-              }
-              return {
-                ...i,
-              };
-            }),
-          };
-        }
-      );
+      const insightTypes: ('ALL' | 'NOT_REACTED')[] = ['ALL', 'NOT_REACTED'];
+      insightTypes.forEach((type) => {
+        queryClient.setQueryData<MemeInsightQueryData>(
+          QueryKeyGenerator.MemeInsightsData(type),
+          (prev) => {
+            if (!prev) return prev;
+            const updateStatus = (list: MemeInsight[]) =>
+              list.map((i) => {
+                if (i.id === data.insightId) {
+                  return {
+                    ...i,
+                    status: data.interactionStatus,
+                  };
+                }
+                return i;
+              });
+            return {
+              ...prev,
+              pages: prev.pages.map((page) => ({
+                ...page,
+                insights: {
+                  all:
+                    type === 'ALL'
+                      ? updateStatus(page.insights.all)
+                      : page.insights.all,
+                  relatable: page.insights.relatable,
+                  notReacted:
+                    type === 'NOT_REACTED'
+                      ? updateStatus(page.insights.notReacted)
+                      : page.insights.notReacted,
+                },
+              })),
+            };
+          }
+        );
+      });
     },
     onSuccess: (data, variables, context) => {
       if (onSuccess) {

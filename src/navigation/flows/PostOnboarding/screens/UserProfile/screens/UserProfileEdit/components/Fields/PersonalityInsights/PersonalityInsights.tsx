@@ -14,8 +14,14 @@ import {
   gutter,
 } from '@navigation/flows/PostOnboarding/screens/UGC/screens/UgcMemePreview/gridCalculator';
 import { colors, dimensions } from '@foundation';
-import { forwardRef, useCallback, useImperativeHandle, useRef } from 'react';
-
+import {
+  forwardRef,
+  useCallback,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import AnimatedLottieView from 'lottie-react-native';
 import FastImage from 'react-native-fast-image';
 import { FieldRef } from '../types';
@@ -23,19 +29,52 @@ import { FlatList } from 'react-native-gesture-handler';
 import { Props } from './types';
 import SectionUpdateSheet from '../../SectionUpdateSheet';
 import styles from './styles';
+import {
+  useFetchMyProfileMemeInsightsQuery,
+  useInsightAddtToProfileMutation,
+  usePaginatedMemeInsightsQuery,
+} from '@hooks';
+import { MyPersonalityInsightCard } from '@navigation/flows/PostOnboarding/screens/MemePersonalityInsights/components';
+import { MemeInsight } from '@api/v2/meme-insights/types';
 
 const itemWidth = calculateItemWitdh(20, 6, Dimensions.get('screen').width);
 const PersonalityInsightsField = forwardRef<FieldRef, Props>(
-  ({ onTapAddNewInsite, onTapreorder, isEmpty }, ref) => {
-    const lottieRef = useRef<AnimatedLottieView>(null);
-    const openSheet = () => {
-      // onTapAddNewInsite();
-    };
-    useImperativeHandle(ref, () => ({ onAddField: openSheet }));
-    const data = [1, 2, 3, 4, 5, 6, 7, 8, 9];
-    const menuSheetRef = useRef<BottomModalRef>(null);
+  ({ onTapAddNewInsite, onTapreorder, isForViewMyProfile = false }, ref) => {
+    const flatListRef = useRef<FlatList>(null);
 
-    // const [currentIndex, setCurrentIndex] = useState(0);
+    const lottieRef = useRef<AnimatedLottieView>(null);
+    const openSheet = () => {};
+    useImperativeHandle(ref, () => ({ onAddField: openSheet }));
+    const { data: insightsData = [] } = useFetchMyProfileMemeInsightsQuery({
+      select: (data) => data.insights ?? [],
+    });
+    const { data: notReactedData } = usePaginatedMemeInsightsQuery({
+      insights_type: 'NOT_REACTED',
+      enabled: true,
+    });
+    const { data: relatableData } = usePaginatedMemeInsightsQuery({
+      insights_type: 'RELATABLE',
+      enabled: true,
+    });
+    const allRelatable = useMemo(
+      () =>
+        relatableData?.pages?.flatMap((page) => page.insights.relatable) ?? [],
+      [relatableData]
+    );
+    const allNotReacted = useMemo(
+      () =>
+        notReactedData?.pages?.flatMap((page) => page.insights.notReacted) ??
+        [],
+      [notReactedData]
+    );
+    const filteredPending = allNotReacted.filter(
+      (item) => item.status !== 'NOT_RELATABLE'
+    );
+    const isShowAddButton =
+      insightsData.length < 10 &&
+      (allRelatable.length > insightsData.length || filteredPending.length > 0);
+    const menuSheetRef = useRef<BottomModalRef>(null);
+    const [currentIndex, setCurrentIndex] = useState(0);
     const viewabilityConfig = useRef({
       minimumViewTime: 100,
       itemVisiblePercentThreshold: 70,
@@ -43,31 +82,43 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
 
     const onViewableItemsChanged = useCallback(({ viewableItems }) => {
       if (viewableItems.length > 0) {
-        // setCurrentIndex(viewableItems[0].index);
+        setCurrentIndex(viewableItems[0].index);
       }
     }, []);
-
-    // const [imageDimensions, setImageDimensions] = useState({
-    //   height: 0,
-    //   width: 0,
-    // });
-    // console.log(currentIndex, imageDimensions); //TODO:
 
     const onPressItem = useCallback((item: number, index: number) => {
       console.log(item, index);
     }, []);
 
+    const [currentInsight, setCurrentInsight] = useState<MemeInsight>();
+    const { mutateAsync: reorderInsights } = useInsightAddtToProfileMutation({
+      onSuccess: () => {
+        setTimeout(() => {
+          flatListRef.current?.scrollToIndex({
+            index: Math.max(0, currentIndex - 1),
+            animated: true,
+          });
+        }, 50);
+      },
+    });
+
     const onTapDelete = () => {
       menuSheetRef.current?.dismiss();
+      if (!currentInsight) return;
+      const filteredInsights = insightsData.filter(
+        (insight) => insight.id !== currentInsight.id
+      );
+      reorderInsights({ myInsights: filteredInsights });
     };
 
     const onTapRearrange = () => {
       menuSheetRef.current?.dismiss();
-      onTapreorder();
+      if (onTapreorder) onTapreorder();
     };
 
     const renderItem = ({ item, index }) => {
       const onTapEditButton = () => {
+        setCurrentInsight(item);
         menuSheetRef.current?.present();
       };
       return (
@@ -75,7 +126,6 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
           <Pressable
             key={item.externalId}
             style={styles.tileWrapper}
-            // onLayout={(e) => setImageDimensions(e.nativeEvent.layout)}
             onPress={() => onPressItem(item, index)}
           >
             <View
@@ -86,47 +136,50 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
                 },
               ]}
             >
-              <FastImage
-                resizeMode="cover"
-                source={require('@images/meme-personality-insights/temp.png')}
-                style={styles.image}
-              />
+              <MyPersonalityInsightCard insight={item} />
             </View>
           </Pressable>
-          <View style={styles.editIconWrap}>
-            <IconButton
-              showShadow
-              colorScheme="blue"
-              size="md"
-              icon={
-                <EditIcon color={colors.common.white} size={dimensions[2.5]} />
-              }
-              onPress={onTapEditButton}
-            />
-          </View>
+          <Show when={!isForViewMyProfile}>
+            <View style={styles.editIconWrap}>
+              <IconButton
+                showShadow
+                colorScheme="blue"
+                size="md"
+                icon={
+                  <EditIcon
+                    color={colors.common.white}
+                    size={dimensions[2.5]}
+                  />
+                }
+                onPress={onTapEditButton}
+              />
+            </View>
+          </Show>
         </View>
       );
     };
 
     return (
       <View style={styles.wrapper}>
-        <View style={styles.headerWrapper}>
-          <View style={styles.infoWrapper}>
-            <StyledText style={styles.headingText} variant="h3">
-              My personality
-            </StyledText>
-            <Show when={!isEmpty}>
-              <StyledText style={styles.headingText} variant="b2-m">
-                Added 1/10
+        <Show when={!isForViewMyProfile}>
+          <View style={styles.headerWrapper}>
+            <View style={styles.infoWrapper}>
+              <StyledText style={styles.headingInfo} variant="h3">
+                My personality
               </StyledText>
-            </Show>
+              <Show when={insightsData.length > 0}>
+                <StyledText style={styles.headingInfo} variant="b2-m">
+                  {`Added ${insightsData.length}/10`}
+                </StyledText>
+              </Show>
+            </View>
+            <StyledText style={styles.subtitleText} variant="b2-m">
+              Show a glimpse of your personality on your profile
+            </StyledText>
           </View>
-          <StyledText style={styles.subtitleText} variant="b2-m">
-            Show a glimpse of your personality on your profile
-          </StyledText>
-        </View>
+        </Show>
         <Show
-          when={!isEmpty}
+          when={insightsData.length > 0}
           fallback={
             <View>
               <FastImage
@@ -168,45 +221,62 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
                     />
                   </View>
                   <StyledText style={styles.addPersonality} variant="b2-m">
-                    Add schmooze insights to my profile
+                    Add schmooze personality to my profile
                   </StyledText>
                 </View>
               </Pressable>
             </View>
           }
         >
-          <View style={styles.contentWrapper}>
-            <View style={styles.header}>
-              <Show when={data.length > 1}>
-                <Pressable style={styles.headerButton} onPress={onTapreorder}>
-                  <RearrangeIcon color={colors.primary.yaleBlue} />
-                  <StyledText style={styles.title} variant="b2-m">
-                    Reorder
-                  </StyledText>
-                </Pressable>
-              </Show>
-              <Show when={data.length < 10}>
-                <Pressable
-                  style={styles.headerButton}
-                  onPress={onTapAddNewInsite}
-                >
-                  <PlusIcon color={colors.primary.yaleBlue} />
-                  <StyledText style={styles.title} variant="b2-m">
-                    Add
-                  </StyledText>
-                </Pressable>
-              </Show>
-            </View>
+          <View
+            style={[
+              styles.contentWrapper,
+              isForViewMyProfile
+                ? { backgroundColor: colors.greenShades.matchRecCard }
+                : { backgroundColor: colors.primary.blueShadesBlue_10 },
+            ]}
+          >
+            <Show
+              when={!isForViewMyProfile}
+              fallback={
+                <StyledText style={styles.headingText} variant="h3">
+                  My personality
+                </StyledText>
+              }
+            >
+              <View style={styles.header}>
+                <Show when={insightsData.length > 1}>
+                  <Pressable style={styles.headerButton} onPress={onTapreorder}>
+                    <RearrangeIcon color={colors.primary.yaleBlue} />
+                    <StyledText style={styles.title} variant="b2-m">
+                      Reorder
+                    </StyledText>
+                  </Pressable>
+                </Show>
+                <Show when={isShowAddButton}>
+                  <Pressable
+                    style={styles.headerButton}
+                    onPress={onTapAddNewInsite}
+                  >
+                    <PlusIcon color={colors.primary.yaleBlue} />
+                    <StyledText style={styles.title} variant="b2-m">
+                      Add
+                    </StyledText>
+                  </Pressable>
+                </Show>
+              </View>
+            </Show>
             <FlatList
+              ref={flatListRef}
               disableIntervalMomentum
               horizontal
               pagingEnabled
               bounces={false}
               contentContainerStyle={styles.contentContainerStyle}
-              data={data}
+              data={insightsData}
               decelerationRate={Platform.OS === 'ios' ? 0 : 'fast'}
               renderItem={renderItem}
-              scrollEnabled={data.length > 1}
+              scrollEnabled={insightsData.length > 1}
               scrollEventThrottle={16}
               showsHorizontalScrollIndicator={false}
               snapToInterval={itemWidth + gutter}

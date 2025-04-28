@@ -27,13 +27,13 @@ import {
   WhatIsItBottomSheet,
 } from '../../components';
 import {
-  MemeInsightData,
-  useFetchMemeInsightsQuery,
+  useFetchMyProfileMemeInsightsQuery,
   useInsightShareUrlMutation,
+  usePaginatedMemeInsightsQuery,
 } from '@hooks';
 import ViewShot, { captureRef } from 'react-native-view-shot';
 import { colors, dimensions } from '@foundation';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import FastImage from 'react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -46,29 +46,54 @@ import Toast from 'react-native-toast-message';
 import styles from './styles';
 import { uploadImageToS3 } from '@api';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { MemeInsight } from '@api/v2/meme-insights/types';
 
 const gradientHeaderBg = ['#050D17', '#061522', '#071A15'];
-const PersonalityInsightsHome = ({ navigation }: Props) => {
+const PersonalityInsightsHome = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle: ViewStyle = { paddingTop: Math.max(top, dimensions[12]) };
 
-  const { data } = useFetchMemeInsightsQuery();
+  const { data } = usePaginatedMemeInsightsQuery({
+    insights_type: 'ALL',
+    enabled: true,
+  });
+  const { data: notReactedData } = usePaginatedMemeInsightsQuery({
+    insights_type: 'NOT_REACTED',
+    enabled: true,
+  });
+  const { data: relatableData } = usePaginatedMemeInsightsQuery({
+    insights_type: 'RELATABLE',
+    enabled: true,
+  });
+  const { data: myInsights = [] } = useFetchMyProfileMemeInsightsQuery({
+    select: (data) => data.insights ?? [],
+  });
+
+  const allRelatable = useMemo(
+    () =>
+      relatableData?.pages?.flatMap((page) => page.insights.relatable) ?? [],
+    [relatableData]
+  );
+  const allNotReacted = useMemo(
+    () =>
+      notReactedData?.pages?.flatMap((page) => page.insights.notReacted) ?? [],
+    [notReactedData]
+  );
   const filterList = useMemo(() => {
     const list = ['All'];
     if (!data) return list;
-    const notReviewed = data.insights.filter((a) => !a.status).length > 0;
-
-    const relatable =
-      data.insights.filter((a) => a.status === 'RELATABLE').length > 0;
-
+    const notReviewed = allNotReacted.length > 0;
+    const relatable = allRelatable.length > 0;
     if (notReviewed) {
       list.push('Not reviewed');
     }
     if (relatable) {
       list.push(`That's me`);
     }
+    list.push('Added to profile');
     return list;
-  }, [data]);
+  }, [allNotReacted.length, allRelatable.length, data]);
+
   const [tabIndex, setTabIndex] = useState(0);
   const tabListRef = useRef<FlatList>(null);
 
@@ -85,14 +110,15 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
   const shareBottomSheetRef = useRef<BottomSheetRef>(null);
   const [shareImageUrl, setShareImageUrl] = useState('');
 
-  const [selectedInsight, setSelectedInsight] = useState<MemeInsightData>();
+  const [selectedInsight, setSelectedInsight] = useState<MemeInsight>();
 
-  const insightDataRef = useRef<MemeInsightData>();
+  const insightDataRef = useRef<MemeInsight>();
 
   const shareInsightRef = useRef<ViewShot>(null);
 
   const timestamp = new Date().toISOString().replace(/[:.-]/g, '');
   const newFileName = `Schmooze_${timestamp}.png`;
+  const changeTabRef = useRef(false);
 
   const scrollToTab = (index: number) => {
     tabListRef.current?.scrollToIndex({
@@ -136,7 +162,16 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
     navigation.goBack();
   };
 
-  const onTapShareWithFriends = (insight: MemeInsightData) => {
+  const openAllInsightsScreenOpenModal = () => {
+    navigation.navigate('MemePersonalityInsights', {
+      screen: 'AllPersonalityInsightsCards',
+      params: {
+        openLimitModal: true,
+      },
+    });
+  };
+
+  const onTapShareWithFriends = (insight: MemeInsight) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     console.log('insight selected', insight);
     setSelectedInsight(insight);
@@ -155,8 +190,44 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
     piAccuracyFeedbackSheetRef.current?.present();
   };
 
+  useEffect(() => {
+    if (route.params?.forAddInsight && !changeTabRef.current) {
+      if (allRelatable.length > myInsights.length) {
+        setTimeout(() => {
+          setTabIndex(allNotReacted.length > 0 ? 2 : 1);
+        }, 300);
+      } else if (allNotReacted.length > 0) {
+        setTimeout(() => {
+          setTabIndex(1);
+        }, 300);
+      } else {
+        setTabIndex(0);
+      }
+      changeTabRef.current = true;
+    }
+  }, [
+    allNotReacted.length,
+    allRelatable.length,
+    myInsights.length,
+    route.params?.forAddInsight,
+  ]);
+
   const onTapAddPi = () => {
-    piAccuracyFeedbackSheetRef.current?.present();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MemeInsightCard,
+      eventName: 'Add to profile',
+    });
+    if (allRelatable.length > myInsights.length) {
+      setTimeout(() => {
+        setTabIndex(allNotReacted.length > 0 ? 2 : 1);
+      }, 300);
+    } else if (allNotReacted.length > 0) {
+      setTimeout(() => {
+        setTabIndex(1);
+      }, 300);
+    } else {
+      setTabIndex(0);
+    }
   };
 
   const onSubmitFeedback = () => {
@@ -250,13 +321,12 @@ const PersonalityInsightsHome = ({ navigation }: Props) => {
   //     scrollToTab(position);
   //   }
   // };
-
   const renderScene = ({ route }) => {
     return (
       <PiFiltersList
-        // showEmptyView
         tabTitle={route}
         onPressInfo={quesionButtonHandler}
+        onTapAddMoreInsight={openAllInsightsScreenOpenModal}
         onTapAddPi={onTapAddPi}
         onTapShareFeedback={onTapShareFeedback}
         onTapShareWithFriends={onTapShareWithFriends}

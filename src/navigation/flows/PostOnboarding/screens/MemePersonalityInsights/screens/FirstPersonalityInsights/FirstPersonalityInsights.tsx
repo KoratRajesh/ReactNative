@@ -21,9 +21,10 @@ import {
   StyledText,
 } from '@components';
 import {
-  MemeInsightData,
-  useFetchMemeInsightsQuery,
+  useFetchMyProfileMemeInsightsQuery,
+  useInsightAddtToProfileMutation,
   useInsightShareUrlMutation,
+  usePaginatedMemeInsightsQuery,
 } from '@hooks';
 import { Modal, Pressable, View, ViewStyle } from 'react-native';
 import {
@@ -32,7 +33,7 @@ import {
 } from '../../components';
 import ViewShot, { captureRef } from 'react-native-view-shot';
 import { colors, dimensions } from '@foundation';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import FastImage from 'react-native-fast-image';
 import { LoaderModal } from '../../../Home/components';
@@ -44,6 +45,7 @@ import { convertBase100ToHex } from '@utils';
 import styles from './styles';
 import { uploadImageToS3 } from '@api';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { MemeInsight } from '@api/v2/meme-insights/types';
 
 const FirstPersonalityInsights = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
@@ -57,13 +59,24 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
   const [showTip, setShowTip] = useState(false);
 
   const { mutate: shareUrlMutate } = useInsightShareUrlMutation({});
-  const insightDataRef = useRef<MemeInsightData>();
-  const { data } = useFetchMemeInsightsQuery();
+  const insightDataRef = useRef<MemeInsight>();
+
+  const { data: myInsights = [] } = useFetchMyProfileMemeInsightsQuery({
+    select: (data) => data.insights ?? [],
+  });
+  const { mutateAsync: removeInsight } = useInsightAddtToProfileMutation({});
+
+  const { data: insights } = usePaginatedMemeInsightsQuery({
+    insights_type: 'ALL',
+    enabled: true,
+  });
+  const allInsights =
+    insights?.pages?.flatMap((page) => page.insights.all) ?? [];
+
   const [shareImageUrl, setShareImageUrl] = useState('');
-  const insights = data?.insights ?? [];
   const shareBottomSheetRef = useRef<BottomSheetRef>(null);
-  const [selectedInsight, setSelectedInsight] = useState<MemeInsightData>(
-    insights[0]
+  const [selectedInsight, setSelectedInsight] = useState<MemeInsight>(
+    allInsights[0]
   );
 
   const [showContent, setShowContent] = useState(false);
@@ -93,7 +106,7 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
     });
   };
 
-  const onTapShareWithFriends = (insight: MemeInsightData) => {
+  const onTapShareWithFriends = (insight: MemeInsight) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     console.log('insight selected', insight);
     setSelectedInsight(insight);
@@ -198,6 +211,27 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
   //   //   onSubmit();
   //   // }
   // };
+  const onTapRemove = (insightID: number) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MemeInsightCard,
+      eventName: 'Remove from profile',
+    });
+    onTapRemoveInsite(insightID);
+  };
+
+  const onTapRemoveInsite = useCallback(
+    async (insightId: number) => {
+      try {
+        const updatedInsights = myInsights.filter(
+          (insight) => insight.id !== insightId
+        );
+        await removeInsight({ myInsights: updatedInsights });
+      } catch (error) {
+        console.error('Error removing insight:', error);
+      }
+    },
+    [myInsights, removeInsight]
+  );
 
   return (
     <ScreenFrame>
@@ -214,7 +248,9 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
             <View style={styles.cardWrapper}>
               <PersonalityInsightsMainCard
                 showAnimation
-                insight={insights[0]}
+                showInfoIcon
+                insight={allInsights[0]}
+                onTapRemove={() => onTapRemove(allInsights[0].id)}
                 onTapShareButton={onTapShareWithFriends}
               />
             </View>
@@ -229,7 +265,7 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
         >
           <PersonalityInsightsMainCard
             forShareInsightUI
-            insight={insights[0]}
+            insight={allInsights[0]}
           />
         </ViewShot>
 
@@ -246,7 +282,7 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
                   eventType: EventEnum.MemeInsightFTUE,
                   eventName: 'Share outside card',
                 });
-                onTapShareWithFriends(insights[0]);
+                onTapShareWithFriends(allInsights[0]);
               }}
             >
               <ShareIcon

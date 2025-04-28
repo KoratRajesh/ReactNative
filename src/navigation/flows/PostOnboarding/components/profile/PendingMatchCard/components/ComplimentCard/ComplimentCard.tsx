@@ -7,6 +7,7 @@ import type { Props } from './types';
 
 import { Show, StyledText } from '@components';
 import { colors } from '@foundation';
+import PICompliment from '../PICompliment';
 
 const ComplimentCard = ({ compliment, contentOpacity }: Props) => {
   const imageStyles = {
@@ -41,11 +42,27 @@ const ComplimentCard = ({ compliment, contentOpacity }: Props) => {
       </Show>
 
       <View style={styles.innerWrapper}>
-        <Show when={compliment.section !== 'PROMPTS'}>
+        <Show
+          when={
+            compliment.section !== 'PROMPTS' &&
+            compliment.section !== 'USER_MEME_INSIGHTS'
+          }
+        >
           <FastImage
             source={{ uri: compliment.complimentedOnAsset.url }}
             style={[styles.image, imageStyles]}
           />
+        </Show>
+        <Show when={compliment.section === 'USER_MEME_INSIGHTS'}>
+          <View style={{ height: 44, width: 44 }}>
+            <PICompliment
+              gradient={compliment.meta?.userMemeInsights?.gradient}
+              graphic={compliment.meta?.userMemeInsights?.graphic}
+              highlightWords={compliment.meta?.userMemeInsights?.highlightWords}
+              insightText={compliment.meta?.userMemeInsights?.insightText}
+              pattern={compliment.meta?.userMemeInsights?.pattern}
+            />
+          </View>
         </Show>
         <StyledText style={styles.complimentText} variant="b1-m">
           {compliment.message}

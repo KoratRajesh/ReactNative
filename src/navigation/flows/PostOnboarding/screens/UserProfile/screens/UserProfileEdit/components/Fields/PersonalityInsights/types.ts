@@ -1,5 +1,5 @@
 export type Props = {
-  onTapAddNewInsite: () => void;
-  onTapreorder: () => void;
-  isEmpty: boolean;
+  onTapAddNewInsite?: () => void;
+  onTapreorder?: () => void;
+  isForViewMyProfile?: boolean;
 };

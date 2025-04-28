@@ -26,3 +26,4 @@ export * from './v1/attribution';
 export * from './v5/matches';
 export * from './v3/tags';
 export * from './v1/meme-insights';
+export * from './v2/meme-insights';

@@ -114,33 +114,31 @@ const PersonalityFTU = ({ navigation }: Props) => {
                 zIndex: 1,
               }}
             >
-              <StyledText style={styles.infoText}>
-                You can validate the insight by clicking{' '}
-                <View
-                  style={{
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <CrossIcon
-                    color={colors.semantics.cinnamonRedRed_1}
-                    size={dimensions[4]}
-                  />
-                </View>{' '}
-                or{' '}
-                <View
-                  style={{
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <TickIcon
-                    color={colors.semantics.aquaGreenGreen_1}
-                    size={dimensions[4]}
-                  />
-                </View>{' '}
-                buttons
-              </StyledText>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <StyledText style={styles.infoText}>
+                  You can validate this insight by clicking{' '}
+                </StyledText>
+
+                <CrossIcon
+                  color={colors.semantics.cinnamonRedRed_1}
+                  size={dimensions[4]}
+                />
+
+                <StyledText style={styles.infoText}> or </StyledText>
+
+                <TickIcon
+                  color={colors.semantics.aquaGreenGreen_1}
+                  size={dimensions[4]}
+                />
+                <StyledText style={styles.infoText}> buttons</StyledText>
+              </View>
             </Animated.View>
           </View>
         </Animated.View>
@@ -154,7 +152,10 @@ const PersonalityFTU = ({ navigation }: Props) => {
               zIndex: 0,
             }}
           >
-            <BaseButton label={'Reveal insight'} onPress={onTapRevealInsight} />
+            <BaseButton
+              label={'Reveal personality'}
+              onPress={onTapRevealInsight}
+            />
           </Animated.View>
         </View>
       </View>

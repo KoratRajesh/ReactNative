@@ -26,6 +26,9 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     gap: dimensions[2],
   },
+  titleText: {
+    color: colors.typography.vampireBlack,
+  },
 });
 
 export default styles;

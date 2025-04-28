@@ -3,16 +3,21 @@ import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  addInsightWrap: { gap: dimensions[3], paddingHorizontal: dimensions[4] },
+  addInsightWrap: {
+    gap: dimensions[3],
+    overflow: 'hidden',
+    paddingHorizontal: dimensions[4],
+  },
   addInsiteText: { color: colors.typography.onyx, textAlign: 'center' },
   card: {
-    aspectRatio: 1,
+    aspectRatio: 0.86,
     backgroundColor: colors.divider.dividerBlueDiv,
     borderRadius: borderRadii.md,
     flex: 1,
     justifyContent: 'center',
     margin: MARGIN,
-    minWidth: '33%',
+    minHeight: '94%',
+    minWidth: '94%',
   },
   crossButton: {
     backgroundColor: colors.primary.yaleBlue,
@@ -25,8 +30,9 @@ const styles = StyleSheet.create({
   },
   image: {
     borderColor: colors.divider.dividerBlueDiv,
-    borderRadius: dimensions[3],
+    borderRadius: borderRadii.md,
     flex: 1,
+    overflow: 'hidden',
   },
   incognitoTitle: { height: 32, width: 28 },
   incognitoView: {

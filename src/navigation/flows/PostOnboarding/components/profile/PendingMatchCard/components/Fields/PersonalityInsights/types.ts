@@ -1,9 +1,7 @@
-import type { WatchlistItem } from '@types';
+import { MemeInsight } from '@api/v2/meme-insights/types';
 
 export interface Props {
-  data: Pick<WatchlistItem, 'externalId' | 'name' | 'thumbnailUrl'>[];
+  data: MemeInsight[];
   matchType?: 'pending' | 'schmooze';
   variant: 'blue' | 'green';
-  showEmptyState?: boolean;
-  onAddItem?: () => void;
 }

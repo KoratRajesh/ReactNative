@@ -1,7 +1,7 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { FC, useMemo } from 'react';
 import { Platform, Pressable, View, ViewStyle } from 'react-native';
-import { useAIBotFeatureQuery, useFetchMemeInsightsQuery } from '@hooks';
+import { useAIBotFeatureQuery, usePaginatedMemeInsightsQuery } from '@hooks';
 
 import BotIcon from '../BotIcon';
 import ChatIcon from '../ChatIcon';
@@ -29,7 +29,13 @@ const BUTTON_HEIGHT = dimensions[8];
 const TabBar = ({ navigation, state }: Props) => {
   const { data } = useAIBotFeatureQuery({});
   const { bottom } = useSafeAreaInsets();
-  const { data: insights } = useFetchMemeInsightsQuery();
+  const { data: insights } = usePaginatedMemeInsightsQuery({
+    insights_type: 'ALL',
+    enabled: true,
+  });
+  const allInsights =
+    insights?.pages?.flatMap((page) => page.insights.all) ?? [];
+
   const footerStyle: ViewStyle = {
     ...styles.tabBar,
     paddingBottom: Math.max(
@@ -163,7 +169,7 @@ const TabBar = ({ navigation, state }: Props) => {
     (state.index === 2 &&
       data?.isFeatureEnabled &&
       !getCurrentAIBotScreen(2)) ||
-    (state.index == 3 && insights && insights?.insights.length > 0)
+    (state.index == 3 && insights && allInsights.length > 0)
   ) {
     return null;
   }

@@ -5,7 +5,7 @@ export type SectionType =
   | 'WATCHLIST'
   | 'ARTISTS'
   | 'UGC_MEMES'
-  | 'PERSONALITY_INSIGHT';
+  | 'USER_MEME_INSIGHTS';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { PostOnboardingFlowStackParamList } from '../../types';
 

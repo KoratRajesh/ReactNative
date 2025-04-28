@@ -14,6 +14,7 @@ import {
   MemesField,
   MusicListField,
   NameField,
+  PersonalityInsightsField,
   PromptsField,
   PronounsField,
   ReligionField,
@@ -31,11 +32,14 @@ import {
   useCallback,
   useEffect,
   useImperativeHandle,
+  useMemo,
   useRef,
   useState,
 } from 'react';
 import {
   useFetchInitData,
+  useFetchMyProfileMemeInsightsQuery,
+  usePaginatedMemeInsightsQuery,
   useToggleDatingIntentions,
   useUserDetailsQuery,
 } from '@hooks';
@@ -76,12 +80,12 @@ const Card = forwardRef<EditCardRef, Props>(
       routeToRejectedPose,
       openProfileCompleteModal,
       scrollTo,
-      // navigateToAllInsights,
-      // navigateToInsightsMainScreen,
+      navigateToAllInsights,
+      navigateToInsightsMainScreen,
     },
     editCardRef
   ) => {
-    // const personalityInsightsFieldRef = useRef<FieldRef>(null);
+    const personalityInsightsFieldRef = useRef<FieldRef>(null);
     const bingeListFieldRef = useRef<FieldRef>(null);
     const musicListFieldRef = useRef<FieldRef>(null);
     const galleryFieldRef = useRef<AddPhotoRef>(null);
@@ -104,6 +108,35 @@ const Card = forwardRef<EditCardRef, Props>(
     const [highlightMoreSection, setHighlightMoreSection] = useState(false);
     const faceUnmatchRef = useRef<BottomModalRef>(null);
 
+    const { data: insightsData = [] } = useFetchMyProfileMemeInsightsQuery({
+      select: (data) => data.insights ?? [],
+    });
+    const { data: notReactedData } = usePaginatedMemeInsightsQuery({
+      insights_type: 'NOT_REACTED',
+      enabled: true,
+    });
+    const { data: relatableData } = usePaginatedMemeInsightsQuery({
+      insights_type: 'RELATABLE',
+      enabled: true,
+    });
+    const allRelatable = useMemo(
+      () =>
+        relatableData?.pages?.flatMap((page) => page.insights.relatable) ?? [],
+      [relatableData]
+    );
+    const allNotReacted = useMemo(
+      () =>
+        notReactedData?.pages?.flatMap((page) => page.insights.notReacted) ??
+        [],
+      [notReactedData]
+    );
+    const filteredPending = allNotReacted.filter(
+      (item) => item.status !== 'NOT_RELATABLE'
+    );
+    const showInsightSection =
+      insightsData.length > 0 ||
+      allRelatable.length > 0 ||
+      filteredPending.length > 0;
     const [moreSectionsOffset, setMoreSectionsOffset] = useState({
       hasLoaded: false,
       y: 0,
@@ -647,20 +680,14 @@ const Card = forwardRef<EditCardRef, Props>(
                   </View>
                 </>
               </Show>
-              {/* <View style={styles.sectionDivider} />
-              <PersonalityInsightsField
-                ref={personalityInsightsFieldRef}
-                isEmpty={false}
-                onTapAddNewInsite={navigateToInsightsMainScreen}
-                onTapreorder={navigateToAllInsights}
-              />
               <View style={styles.sectionDivider} />
-              <PersonalityInsightsField
-                ref={personalityInsightsFieldRef}
-                isEmpty
-                onTapAddNewInsite={navigateToInsightsMainScreen}
-                onTapreorder={navigateToAllInsights}
-              /> */}
+              <Show when={showInsightSection}>
+                <PersonalityInsightsField
+                  ref={personalityInsightsFieldRef}
+                  onTapAddNewInsite={navigateToInsightsMainScreen}
+                  onTapreorder={navigateToAllInsights}
+                />
+              </Show>
               <View style={styles.sectionDivider} />
               <Show when={(user?.watchlist?.length ?? 0) > 0}>
                 <MoreOptionsTip scrollTo={scrollTo} section="bingelist" />

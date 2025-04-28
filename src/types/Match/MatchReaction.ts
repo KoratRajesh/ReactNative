@@ -55,9 +55,13 @@ export interface ComplimentRaw {
       thumbnail_url?: string;
       content_type?: string;
     };
-    personality_insight?: {
-      id?: number;
-      url: string;
+    user_meme_insights?: {
+      insight_text: string;
+      highlight_words: string[];
+      pattern: string;
+      graphic: string;
+      gradient: string[];
+      id: number;
     };
   };
 }
@@ -71,7 +75,7 @@ export type ComplimentSections =
   | 'WATCHLIST'
   | 'UGC_MEMES'
   | 'ARTISTS'
-  | 'PERSONALITY_INSIGHT';
+  | 'USER_MEME_INSIGHTS';
 export interface ComplimentedOnAsset {
   id: number;
   url?: string;

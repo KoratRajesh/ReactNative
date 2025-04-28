@@ -24,12 +24,14 @@ import {
 } from '@navigation/flows/Onboarding/screens/ArtistPreferences/providers/SearchTermValueContext';
 import ItemRow from '../ItemRow';
 import { debounce } from '@utils';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const BottomSheetSearch = ({
   selectedItems,
   onAdd,
   maxItemsCount,
   onRemove,
+  flow,
 }: Props) => {
   const setSearchTerm = useContext(SearchTermSetterContext);
   const searchTerm = useContext(SearchTermValueContext);
@@ -80,6 +82,16 @@ const BottomSheetSearch = ({
   );
   const hasListReachedLimit = selectedItems.size === maxItemsCount;
 
+  const onTapCard = () => {
+    if (flow === 'onboarding') {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.OnboardingBingelist,
+        eventName: 'placeholder click',
+      });
+    }
+    searchBarRef.current?.focus();
+  };
+
   return (
     <>
       <Show when={!hasListReachedLimit}>
@@ -92,7 +104,7 @@ const BottomSheetSearch = ({
       <ItemRow
         items={selectedItems}
         maxItemsCount={maxItemsCount}
-        onPress={() => searchBarRef.current?.focus()}
+        onPress={onTapCard}
         onRemove={onRemove}
       />
       <Show when={isSearchResultsVisible}>

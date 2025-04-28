@@ -2,7 +2,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { Animated, PanResponder, Pressable, View } from 'react-native';
 import { QueryKeyGenerator, convertBase100ToHex } from '@utils';
 import { useEffect, useRef, useState } from 'react';
-import { useFetchMemeInsightsQuery, useInsightSnackbarQuery } from '@hooks';
+import { useInsightSnackbarQuery, usePaginatedMemeInsightsQuery } from '@hooks';
 
 import FastImage from 'react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -20,9 +20,12 @@ const NewInsightSnackbar = ({ openFullScreen }: Props) => {
   const { data } = useInsightSnackbarQuery();
   const queryClient = useQueryClient();
 
-  const { data: insightsCard } = useFetchMemeInsightsQuery({
-    select: (data) => data.insights,
+  const { data: insightsCard } = usePaginatedMemeInsightsQuery({
+    insights_type: 'ALL',
+    enabled: true,
   });
+  const allInsights =
+    insightsCard?.pages?.flatMap((page) => page.insights.all) ?? [];
 
   const routeAndHideSnackbar = () => {
     AnalyticsManager.logEvent({
@@ -101,8 +104,7 @@ const NewInsightSnackbar = ({ openFullScreen }: Props) => {
     extrapolate: 'clamp',
   });
 
-  if (!insightsCard || insightsCard.length === 0 || !isInsightSnackbarVisible)
-    return null;
+  if (allInsights.length === 0 || !isInsightSnackbarVisible) return null;
 
   return (
     <Pressable style={[styles.container, { top: 0 }]}>
@@ -119,13 +121,13 @@ const NewInsightSnackbar = ({ openFullScreen }: Props) => {
           style={[styles.sheet, { transform: [{ translateY }] }]}
         >
           <LinearGradient
-            colors={insightsCard[0].gradient}
+            colors={allInsights[0].gradient}
             style={styles.continWrapper}
           >
             <Pressable onPress={routeAndHideSnackbar}>
               <FastImage
                 resizeMode="contain"
-                source={{ uri: insightsCard[0].graphic }}
+                source={{ uri: allInsights[0].graphic }}
                 style={styles.snacbarImage}
               />
             </Pressable>
@@ -134,7 +136,7 @@ const NewInsightSnackbar = ({ openFullScreen }: Props) => {
                 style={{ color: colors.background.tidalGreen }}
                 variant="b2-m"
               >
-                New Schmooze insight unlocked!
+                New Schmooze personality unlocked!
               </StyledText>
               <StyledText
                 style={{ color: colors.background.white }}
