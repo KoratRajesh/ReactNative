@@ -16,6 +16,9 @@ const saveNotificationPreferences = async ({
   authToken,
   data,
 }: NotificationPreferencePayload) => {
+  if (!authToken) {
+    throw new Error('Auth token is required');
+  }
   const osVersion = DeviceInfo.getSystemVersion();
   const ram = await DeviceInfo.getTotalMemory();
   const deviceId = DeviceInfo.getDeviceId();
