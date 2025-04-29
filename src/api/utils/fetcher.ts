@@ -19,6 +19,27 @@ const handleLogout = () => {
   }, 1000);
   primitiveStorage.set(StorageKeys.Is401BlockedTimestamp, Date.now());
 };
+
+const base62Chars =
+  '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+function toBase62(wordArray: CryptoJS.lib.WordArray, length = 10): string {
+  const hex = wordArray.toString(CryptoJS.enc.Hex);
+  const bigint = BigInt('0x' + hex);
+  let result = '';
+  let value = bigint;
+
+  while (value > 0n && result.length < length) {
+    result = base62Chars[Number(value % 62n)] + result;
+    value = value / 62n;
+  }
+
+  return result.padStart(length, '0');
+}
+function generateShortDeterministicId(input: string, length = 10): string {
+  const hash = CryptoJS.SHA256(input);
+  return toBase62(hash, length);
+}
 const refreshExpiredTokenClosure = () => {
   let isCalled = false;
   let runningPromise:
@@ -68,16 +89,11 @@ const refreshExpiredTokenClosure = () => {
             handleLogout();
             throw new Error('Empty refresh token — cannot refresh auth.');
           }
-          try {
-            const response = await rotateRefreshToken({
-              authToken: currentAuthToken,
-              refreshToken: currentRefreshToken,
-            });
-            return response;
-          } catch (error) {
-            handleLogout();
-            throw error;
-          }
+          const response = await rotateRefreshToken({
+            authToken: currentAuthToken,
+            refreshToken: currentRefreshToken,
+          });
+          return response;
         },
         5,
         1000
@@ -168,13 +184,15 @@ const createAxiosClient = (): AxiosInstance => {
   };
   axiosInstance.interceptors.request.use(async (config) => {
     const requestKey = getRequestKey(config);
-    if (pendingRequests.has(requestKey)) {
+    const shortId = generateShortDeterministicId(requestKey);
+    if (pendingRequests.has(shortId)) {
       const properties: Record<string, unknown> = {
         url: config.url,
         method: config.method,
         headers: config.headers,
         data: config.data,
         params: config.params,
+        pendingRequests: pendingRequests,
       };
       AnalyticsManager.logEvent({
         eventType: EventEnum.CustomEvent,
@@ -238,13 +256,16 @@ const createAxiosClient = (): AxiosInstance => {
   axiosInstance.interceptors.response.use(
     (response) => {
       const requestKey = getRequestKey(response.config);
-      pendingRequests.delete(requestKey);
+      const shortId = generateShortDeterministicId(requestKey);
+      pendingRequests.delete(shortId);
       return response;
     },
 
     async (error) => {
       const originalRequest = error.config;
-      pendingRequests.delete(getRequestKey(originalRequest));
+      const requestKey = getRequestKey(originalRequest);
+      const shortId = generateShortDeterministicId(requestKey);
+      pendingRequests.delete(shortId);
       if (
         error.response?.status === 498 &&
         !originalRequest.url?.includes('rotate')
