@@ -6,6 +6,7 @@ export enum StorageKeys {
   IsBlacklisted = 'IsBlacklisted',
   IsAssasinBlocked = 'IsAssasinBlocked',
   Is401Blocked = 'Is401Blocked',
+  Is401BlockedTimestamp = 'Is401BlockedTimestamp',
   UserId = 'UserId',
   Contacts = 'Contacts',
   UserProfile = 'UserProfile',

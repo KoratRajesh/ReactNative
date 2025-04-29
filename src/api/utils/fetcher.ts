@@ -13,7 +13,12 @@ import { rotateRefreshToken } from '@api';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 const API_ORIGIN: string = Constants.expoConfig?.extra?.apiOrigin;
-
+const handleLogout = () => {
+  setTimeout(() => {
+    primitiveStorage.set(StorageKeys.Is401Blocked, true);
+  }, 1000);
+  primitiveStorage.set(StorageKeys.Is401BlockedTimestamp, Date.now());
+};
 const refreshExpiredTokenClosure = () => {
   let isCalled = false;
   let runningPromise:
@@ -36,7 +41,9 @@ const refreshExpiredTokenClosure = () => {
     try {
       return await fn();
     } catch (error: any) {
-      const isLoggedOut = primitiveStorage.getBoolean(StorageKeys.Is401Blocked);
+      const isLoggedOut = primitiveStorage.getNumber(
+        StorageKeys.Is401BlockedTimestamp
+      );
       if (isLoggedOut || retriesLeft === 0) {
         throw error;
       }
@@ -48,7 +55,6 @@ const refreshExpiredTokenClosure = () => {
 
   return async () => {
     if (isCalled) return runningPromise;
-
     isCalled = true;
     try {
       runningPromise = retry(
@@ -59,7 +65,7 @@ const refreshExpiredTokenClosure = () => {
             primitiveStorage.getString(StorageKeys.RefreshToken) || '';
 
           if (!currentRefreshToken) {
-            primitiveStorage.set(StorageKeys.Is401Blocked, true);
+            handleLogout();
             throw new Error('Empty refresh token — cannot refresh auth.');
           }
           try {
@@ -69,8 +75,7 @@ const refreshExpiredTokenClosure = () => {
             });
             return response;
           } catch (error) {
-            console.log('>>refreshExpiredTokenError', error);
-            primitiveStorage.set(StorageKeys.Is401Blocked, true);
+            handleLogout();
             throw error;
           }
         },
@@ -78,9 +83,12 @@ const refreshExpiredTokenClosure = () => {
         1000
       );
 
-      return await runningPromise;
+      const result = await runningPromise;
+      return result;
     } finally {
-      isCalled = false;
+      if (!runningPromise) {
+        isCalled = false;
+      }
       runningPromise = undefined;
     }
   };
@@ -202,7 +210,7 @@ const createAxiosClient = (): AxiosInstance => {
     if (authToken && authTokenExpiryTime && Date.now() > authTokenExpiryTime) {
       if (
         config.url?.includes('rotate') ||
-        primitiveStorage.getBoolean(StorageKeys.Is401Blocked)
+        primitiveStorage.getNumber(StorageKeys.Is401BlockedTimestamp)
       ) {
         config.headers = headers;
         return config;
@@ -255,7 +263,7 @@ const createAxiosClient = (): AxiosInstance => {
             ] = `retry-after-${responseHeaders['retry-after']}`;
           }
           if (errorCodeMapping === NetworkError.Logout) {
-            primitiveStorage.set(StorageKeys.Is401Blocked, true);
+            handleLogout();
           } else if (errorCodeMapping === NetworkError.Blacklisted) {
             await keychainStorage.setItemAsync(
               StorageKeys.IsBlacklisted,
@@ -297,7 +305,7 @@ const createAxiosClient = (): AxiosInstance => {
         extraInfo['cause'] = `retry-after-${responseHeaders['retry-after']}`;
       }
       if (errorCodeMapping === NetworkError.Logout) {
-        primitiveStorage.set(StorageKeys.Is401Blocked, true);
+        handleLogout();
       } else if (errorCodeMapping === NetworkError.Blacklisted) {
         await keychainStorage.setItemAsync(StorageKeys.IsBlacklisted, 'true');
         primitiveStorage.set(StorageKeys.IsAssasinBlocked, true);
@@ -352,10 +360,10 @@ const fetcher = async <TResponse>(
     NetworkErrorHandler.ErrorCodeMapping[statusCode] ?? NetworkError.NoAction;
 
   if (errorCodeMapping === NetworkError.Logout) {
-    primitiveStorage.set(StorageKeys.Is401Blocked, true);
+    handleLogout();
   } else if (errorCodeMapping === NetworkError.Blacklisted) {
     await keychainStorage.setItemAsync(StorageKeys.IsBlacklisted, 'true');
-    primitiveStorage.set(StorageKeys.IsAssasinBlocked, true);
+    handleLogout();
   } else if (errorCodeMapping === NetworkError.RotateRefreshToken) {
     primitiveStorage.set(StorageKeys.RotateRefreshToken, true);
   }
