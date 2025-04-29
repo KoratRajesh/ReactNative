@@ -22,9 +22,10 @@ const styles = StyleSheet.create({
     top: height / 2 - dimensions[22],
   },
   confetti: {
+    alignItems: 'center',
     aspectRatio: 1,
     position: 'absolute',
-    top: -height / 4,
+    top: -130,
     width: width - dimensions[14],
   },
   countInfoWrap: {
@@ -76,7 +77,7 @@ const styles = StyleSheet.create({
   profilePicCircular: {
     alignItems: 'center',
     aspectRatio: 1,
-    backgroundColor: colors.primary.yaleBlue,
+    backgroundColor: colors.primary.blueShadesBlue_1,
     borderRadius: borderRadii.full,
     height: dimensions[40],
     justifyContent: 'center',

@@ -66,7 +66,7 @@ const IntroVibeCheckScreen = ({ navigation }: Props) => {
             style={[styles.footerWrap, wrapperStyle]}
           >
             <PrimaryButton
-              label="Get started"
+              label="Start Schmoozing"
               variant="white"
               onPress={navigateToPremissionsScreen}
             />

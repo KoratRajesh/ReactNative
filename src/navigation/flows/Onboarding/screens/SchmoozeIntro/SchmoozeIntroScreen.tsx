@@ -27,6 +27,7 @@ const OVERLAY = [
 ];
 
 const screenHeight = Dimensions.get('window').height;
+const numbers = [7341, 8932, 7864];
 const SchmoozeIntroScreen = ({ navigation }: Props) => {
   const navigateToIntroVibeCheckScreen = useCallback(() => {
     navigation.navigate('IntroVibeCheck');
@@ -43,15 +44,38 @@ const SchmoozeIntroScreen = ({ navigation }: Props) => {
   const [progress, setProgress] = useState(0);
 
   const translateY = useRef(new RNAnimated.Value(screenHeight)).current;
+  const randomNumberRef = useRef(
+    numbers[Math.floor(Math.random() * numbers.length)]
+  );
+  const [count, setCount] = useState(0);
+  const duration = 1500;
+  useEffect(() => {
+    setTimeout(() => {
+      let start = null;
+      const step = (timestamp) => {
+        if (!start) start = timestamp;
+        const progress = timestamp - (start ?? 0);
+        const value = Math.min(
+          randomNumberRef.current,
+          Math.floor((progress / duration) * randomNumberRef.current)
+        );
+        setCount(value);
+        if (progress < duration) {
+          requestAnimationFrame(step);
+        }
+      };
+      requestAnimationFrame(step);
+    }, 10000);
+  }, [duration]);
 
   useEffect(() => {
     const timeout = setTimeout(() => {
       RNAnimated.timing(translateY, {
         toValue: 0,
-        duration: 800,
+        duration: 1500,
         useNativeDriver: true,
       }).start();
-    }, 1000);
+    }, 1100);
     return () => clearTimeout(timeout);
   }, [translateY]);
 
@@ -74,17 +98,11 @@ const SchmoozeIntroScreen = ({ navigation }: Props) => {
     const timeoutId = setTimeout(() => {
       setTimeout(() => {
         navigateToIntroVibeCheckScreen();
-      }, 2000);
+      }, 4000);
       setShowConfetti(true);
     }, 10000);
     return () => clearTimeout(timeoutId);
   }, [navigateToIntroVibeCheckScreen]);
-
-  // useEffect(() => {
-  //   setTimeout(() => {
-  //     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-  //   }, 5000);
-  // }, []);
 
   return (
     <ScreenFrame screenName="Onboarding">
@@ -143,7 +161,7 @@ const SchmoozeIntroScreen = ({ navigation }: Props) => {
               autoPlay
               cacheComposition={false}
               loop={false}
-              source={require('@lottie/common/confetti-sw.json')}
+              source={require('@lottie/Onboarding/sparkles.json')}
               style={styles.confetti}
             />
             <ProgressRing
@@ -165,7 +183,7 @@ const SchmoozeIntroScreen = ({ navigation }: Props) => {
             </View>
             <View style={styles.countInfoWrap}>
               <StyledText style={styles.countText} variant="h-ultra">
-                7300
+                {count}
               </StyledText>
               <StyledText style={styles.peopleMatch} variant="b-ultra">
                 people match your preference
