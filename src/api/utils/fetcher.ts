@@ -157,11 +157,13 @@ const createAxiosClient = (): AxiosInstance => {
   const pendingRequests = new Map<string, boolean>();
 
   const getRequestKey = (config: AxiosRequestConfig): string => {
-    const { url, method, data, params } = config;
+    const { url, method, data, params, headers } = config;
     const body = typeof data === 'string' ? data : JSON.stringify(data || {});
     const query =
       typeof params === 'string' ? params : JSON.stringify(params || {});
-    return `${method?.toUpperCase()}:${url}:${body}:${query}`;
+    return `${method?.toUpperCase()}:${url}:${body}:${query}:${
+      headers?.Authorization || ''
+    }`;
   };
   axiosInstance.interceptors.request.use(async (config) => {
     const requestKey = getRequestKey(config);
