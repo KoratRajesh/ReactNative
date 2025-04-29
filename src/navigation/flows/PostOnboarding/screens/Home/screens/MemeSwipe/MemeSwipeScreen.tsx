@@ -37,9 +37,11 @@ import Toast from 'react-native-toast-message';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { dimensions } from '@foundation';
 import styles from './styles';
-import { useIsFocused } from '@react-navigation/native';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { NewInsightSnackbar } from '../../../MemePersonalityInsights/components';
+import { NavigationProp } from './types';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -323,6 +325,15 @@ const MemeSwipeScreen = () => {
     }, 600);
   }, [currentMeme?.id, queryClient]);
 
+  const navigation = useNavigation<NavigationProp>();
+  const openMemeInsights = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    navigation.navigate('MemePersonalityInsights', {
+      screen: 'PersonalityInsightsHome',
+      params: {},
+    });
+  };
+
   return (
     <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
       <View style={[styles.wrapper, wrapperStyle]}>
@@ -432,6 +443,7 @@ const MemeSwipeScreen = () => {
       <BottomSheet ref={memeReasonSheetRef}>
         <MemeReasonBottomSheet />
       </BottomSheet>
+      <NewInsightSnackbar openFullScreen={openMemeInsights} />
     </MemeShareSheetProvider>
   );
 };

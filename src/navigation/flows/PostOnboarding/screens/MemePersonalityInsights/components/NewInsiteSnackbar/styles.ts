@@ -35,7 +35,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 8,
     padding: dimensions[2],
-    // position: 'absolute',
     width: '100%',
   },
   sheet: {

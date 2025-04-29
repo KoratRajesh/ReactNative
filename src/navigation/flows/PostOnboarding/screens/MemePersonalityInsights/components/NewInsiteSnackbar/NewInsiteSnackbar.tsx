@@ -12,8 +12,10 @@ import { colors } from '@foundation';
 import styles from './styles';
 import { useQueryClient } from '@providers';
 
+const Y_POSITION = -200;
+
 const NewInsightSnackbar = ({ openFullScreen }: Props) => {
-  const animatedValue = useRef(new Animated.Value(0)).current;
+  const translateY = useRef(new Animated.Value(Y_POSITION)).current;
   const [isInsightSnackbarVisible, setIsInsightSnackbarVisible] =
     useState(false);
 
@@ -45,115 +47,98 @@ const NewInsightSnackbar = ({ openFullScreen }: Props) => {
     setIsInsightSnackbarVisible(data?.showSnackbar ?? false);
   }, [data]);
 
+  useEffect(() => {
+    if (isInsightSnackbarVisible) {
+      Animated.timing(translateY, {
+        toValue: 0,
+        duration: 500,
+        useNativeDriver: true,
+      }).start();
+    } else {
+      Animated.timing(translateY, {
+        toValue: Y_POSITION,
+        duration: 500,
+        useNativeDriver: true,
+      }).start();
+    }
+  }, [translateY, isInsightSnackbarVisible]);
+
   const panResponder = useRef(
     PanResponder.create({
-      onStartShouldSetPanResponder: () => true,
-      onPanResponderMove: (_, gestureState) => {
-        if (gestureState.dy < 0) {
-          queryClient.setQueryData(QueryKeyGenerator.InsightSnackbar(), () => {
-            return {
-              showSnackbar: false,
-            };
-          });
+      onMoveShouldSetPanResponder: (_, gesture) => {
+        return gesture.dy < -5;
+      },
+      onPanResponderMove: (_, gesture) => {
+        if (gesture.dy < 0) {
+          translateY.setValue(gesture.dy);
         }
       },
-      onPanResponderRelease: () => {
-        // console.log(gestureState.dy);
-        // if (gestureState.dy > 150) {
-        //   AnalyticsManager.logEvent({
-        //     eventType: EventEnum.MemeInsightSnackbar,
-        //     eventName: 'Pulled',
-        //   });
-        //   setIsInsightSnackbarVisible(false);
-        //   queryClient.setQueryData(QueryKeyGenerator.InsightSnackbar(), () => {
-        //     return {
-        //       showSnackbar: false,
-        //     };
-        //   });
-        //   openFullScreen();
-        //   Animated.timing(animatedValue, {
-        //     toValue: 0,
-        //     duration: 300,
-        //     useNativeDriver: false,
-        //   }).start();
-        // } else {
-        //   Animated.timing(animatedValue, {
-        //     toValue: 0,
-        //     duration: 300,
-        //     useNativeDriver: false,
-        //   }).start();
-        // }
+      onPanResponderRelease: (_, gesture) => {
+        if (gesture.dy < -50) {
+          Animated.timing(translateY, {
+            toValue: -150,
+            duration: 300,
+            useNativeDriver: true,
+          }).start(() => {
+            setIsInsightSnackbarVisible(false);
+            queryClient.setQueryData(
+              QueryKeyGenerator.InsightSnackbar(),
+              () => ({
+                showSnackbar: false,
+              })
+            );
+          });
+        } else {
+          Animated.spring(translateY, {
+            toValue: 0,
+            useNativeDriver: true,
+          }).start();
+        }
       },
     })
   ).current;
 
-  // Interpolate translateY for the sheet position
-  const translateY = animatedValue.interpolate({
-    inputRange: [0, 100],
-    outputRange: [0, 100],
-    extrapolate: 'clamp',
-  });
-
-  // Interpolate background opacity
-  const backgroundOpacity = animatedValue.interpolate({
-    inputRange: [0, 100],
-    outputRange: [0, 100],
-    extrapolate: 'clamp',
-  });
-
   if (allInsights.length === 0 || !isInsightSnackbarVisible) return null;
 
   return (
-    <Pressable style={[styles.container, { top: 0 }]}>
-      {/* Background Overlay for Top Portion */}
+    <View style={[styles.container, { top: 0 }]}>
       <Animated.View
-        style={[styles.background, { opacity: backgroundOpacity }]}
-      />
-      <View style={styles.bottomLine} />
-
-      {/* Draggable Sheet */}
-      <Pressable onPress={routeAndHideSnackbar}>
-        <Animated.View
-          {...panResponder.panHandlers}
-          style={[styles.sheet, { transform: [{ translateY }] }]}
+        {...panResponder.panHandlers}
+        style={[styles.sheet, { transform: [{ translateY }] }]}
+      >
+        <LinearGradient
+          colors={allInsights[0].gradient}
+          style={styles.continWrapper}
         >
-          <LinearGradient
-            colors={allInsights[0].gradient}
-            style={styles.continWrapper}
-          >
-            <Pressable onPress={routeAndHideSnackbar}>
-              <FastImage
-                resizeMode="contain"
-                source={{ uri: allInsights[0].graphic }}
-                style={styles.snacbarImage}
-              />
-            </Pressable>
-            <Pressable style={{ gap: 4 }} onPress={routeAndHideSnackbar}>
-              <StyledText
-                style={{ color: colors.background.tidalGreen }}
-                variant="b2-m"
-              >
-                New Schmooze personality unlocked!
-              </StyledText>
-              <StyledText
-                style={{ color: colors.background.white }}
-                variant="b2"
-              >
-                Based on your latest swipes, see now
-              </StyledText>
-            </Pressable>
-          </LinearGradient>
-          <View
-            style={{
-              height: 6,
-              width: 44,
-              backgroundColor: colors.common.white + convertBase100ToHex(16),
-              borderRadius: 20,
-            }}
-          />
-        </Animated.View>
-      </Pressable>
-    </Pressable>
+          <Pressable onPress={routeAndHideSnackbar}>
+            <FastImage
+              resizeMode="contain"
+              source={{ uri: allInsights[0].graphic }}
+              style={styles.snacbarImage}
+            />
+          </Pressable>
+          <Pressable style={{ gap: 4 }} onPress={routeAndHideSnackbar}>
+            <StyledText
+              style={{ color: colors.background.tidalGreen }}
+              variant="b2-m"
+            >
+              New Schmooze personality unlocked!
+            </StyledText>
+            <StyledText style={{ color: colors.background.white }} variant="b2">
+              Based on your latest swipes, see now
+            </StyledText>
+          </Pressable>
+        </LinearGradient>
+        <View
+          style={{
+            height: 6,
+            width: 44,
+            backgroundColor: colors.common.white + convertBase100ToHex(16),
+            borderRadius: 20,
+          }}
+        />
+      </Animated.View>
+    </View>
   );
 };
 
