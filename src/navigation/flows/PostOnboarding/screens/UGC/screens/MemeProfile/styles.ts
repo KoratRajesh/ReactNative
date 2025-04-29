@@ -1,4 +1,4 @@
-import { colors, dimensions, gridSystem } from '@foundation';
+import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -6,10 +6,13 @@ const styles = StyleSheet.create({
     backgroundColor: colors.common.white,
     borderRadius: dimensions[3],
     gap: dimensions[3],
-    marginBottom: dimensions[2],
     marginHorizontal: gridSystem.nestedGrid.horizontalPadding,
     paddingHorizontal: dimensions[3],
     paddingVertical: dimensions[4],
+    zIndex: 1,
+  },
+  containerWrap: {
+    marginBottom: dimensions[2],
   },
   creatorHandleInside: {
     alignItems: 'center',
@@ -44,6 +47,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background.arcticBlue,
     zIndex: 10,
   },
+  headerGradient: {
+    ...StyleSheet.absoluteFillObject,
+    borderBottomLeftRadius: borderRadii.sm,
+    borderBottomRightRadius: borderRadii.sm,
+  },
   info: {
     color: colors.typography.vampireBlack,
   },
@@ -55,12 +63,28 @@ const styles = StyleSheet.create({
   innerWrapper: {
     flex: 1,
   },
+  leaderboardText: {
+    color: colors.common.white,
+    flex: 1,
+  },
   loader: {
     alignSelf: 'center',
     height: 80,
     width: 80,
   },
   metrics: { gap: dimensions[2] },
+  openLeaderboardWrapper: {
+    borderBottomLeftRadius: borderRadii.sm,
+    borderBottomRightRadius: borderRadii.sm,
+    flexDirection: 'row',
+    gap: dimensions[1],
+    marginHorizontal: dimensions[5],
+    overflow: 'hidden',
+    paddingBottom: dimensions[3],
+    paddingHorizontal: dimensions[3],
+    paddingTop: dimensions[5],
+    top: -dimensions[2],
+  },
   recentHeader: {
     alignItems: 'center',
     flexDirection: 'row',

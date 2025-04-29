@@ -32,4 +32,5 @@ export type UGCScreenStackParamList = {
   UgcMemePreview: { index: number; publishSection: number };
   UgcActions: { ugcMemeId: number };
   UgcFaq: undefined;
+  UgcUserLeaderboard: undefined;
 };

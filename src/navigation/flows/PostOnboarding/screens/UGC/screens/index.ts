@@ -8,3 +8,4 @@ export { default as UgcFaqScreen } from './UgcFaq';
 export { default as UgcFTUEScreen } from './UgcFTUE';
 export { default as UgcGuidelinesScreen } from './UgcGuidelines';
 export { default as UgcMemePreviewScreen } from './UgcMemePreview';
+export { default as UgcUserLeaderboardScreen } from './UgcUserLeaderboard';

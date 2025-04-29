@@ -2,9 +2,11 @@ import * as Haptics from 'expo-haptics';
 
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
+  ArrowIcon,
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
+  ContactIcon,
   DeleteMemeModal,
   FloatingButton,
   InfoIcon,
@@ -23,7 +25,7 @@ import {
 } from './components';
 import type { ITab, ModalProperties, Props } from './types';
 import { Modal, Pressable, View } from 'react-native';
-import { colors, dimensions } from '@foundation';
+import { colors, dimensions, gradients } from '@foundation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useDeleteMemeMutation,
@@ -47,6 +49,7 @@ import { useToggleUgcSections } from '../../utils';
 import { SizeLimitBottomSheet } from '../MemeTagging/components';
 import FastImage from 'react-native-fast-image';
 import { CreatorInfo, UgcDataInfoSheet } from '../../components';
+import { LinearGradient } from 'expo-linear-gradient';
 
 export const UGC_TABS: ITab[] = ['My profile', 'Memeverse'];
 
@@ -386,54 +389,79 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   }, [memesData]);
 
   const noUgcMemeUploaded = data?.ugcUser.state === 'NO_UGC_MEME_UPLOADED';
+  const isFeaturedCreator = data?.ugcUser.type === 'UGC_FEATURED_CREATOR';
   const showFLoatingButton = useRef(true);
 
+  const navigateLeaderboard = () => {
+    navigation.navigate('UGC', {
+      screen: 'UgcUserLeaderboard',
+    });
+  };
+
   const header = (
-    <View style={styles.card}>
-      <Show when={data?.ugcUser.type === 'UGC_FEATURED_CREATOR'}>
-        <View style={styles.creatorHandleWrap}>
-          <View style={styles.creatorHandleInside}>
-            <StyledText style={styles.info} variant="h4">
-              {data?.ugcUser?.handleName}
-            </StyledText>
-            <FastImage
-              resizeMode="contain"
-              source={require('@images/profile-verification-screen/blue-tick.webp')}
-              style={styles.handleVerifiedIcon}
-            />
+    <View style={styles.containerWrap}>
+      <View style={styles.card}>
+        <Show when={isFeaturedCreator}>
+          <View style={styles.creatorHandleWrap}>
+            <View style={styles.creatorHandleInside}>
+              <StyledText style={styles.info} variant="h4">
+                {data?.ugcUser?.handleName}
+              </StyledText>
+              <FastImage
+                resizeMode="contain"
+                source={require('@images/profile-verification-screen/blue-tick.webp')}
+                style={styles.handleVerifiedIcon}
+              />
+            </View>
+            <Pressable
+              style={styles.infoIcon}
+              onPress={() => infoSheetRef.current?.present()}
+            >
+              <InfoIcon color={colors.primary.yaleBlue} />
+            </Pressable>
           </View>
-          <Pressable
-            style={styles.infoIcon}
-            onPress={() => infoSheetRef.current?.present()}
-          >
-            <InfoIcon color={colors.primary.yaleBlue} />
-          </Pressable>
-        </View>
-      </Show>
-      <EngagementCard
-        rightSwipes={data?.ugcUser.engagementMetrics.rightSwipes ?? ''}
-        totalMemes={totalMemeverseMemes}
-        type={data?.ugcUser.type ?? 'UGC_NORMAL_CREATOR'}
-      />
-      <Show when={data?.ugcUser.type === 'UGC_NORMAL_CREATOR'}>
-        <CreatorInfo
-          showUsersReached
-          handleName={data?.ugcUser.handleName ?? ''}
+        </Show>
+        <EngagementCard
+          rightSwipes={data?.ugcUser.engagementMetrics.rightSwipes ?? ''}
+          totalMemes={totalMemeverseMemes}
           type={data?.ugcUser.type ?? 'UGC_NORMAL_CREATOR'}
-          usersReached={data?.ugcUser.engagementMetrics.usersReached ?? ''}
-          onPressHandle={() => {
-            AnalyticsManager.logEvent({
-              eventType: EventEnum.UGCMyMemeScreen,
-              eventName: 'Edit Handle',
-            });
-            editHandleRef.current?.present();
-          }}
         />
-      </Show>
-      <Show when={!!data?.ugcUser.bio}>
-        <StyledText style={styles.info} variant="b2-mi">
-          {data?.ugcUser.bio}
-        </StyledText>
+        <Show when={data?.ugcUser.type === 'UGC_NORMAL_CREATOR'}>
+          <CreatorInfo
+            showUsersReached
+            handleName={data?.ugcUser.handleName ?? ''}
+            type={data?.ugcUser.type ?? 'UGC_NORMAL_CREATOR'}
+            usersReached={data?.ugcUser.engagementMetrics.usersReached ?? ''}
+            onPressHandle={() => {
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.UGCMyMemeScreen,
+                eventName: 'Edit Handle',
+              });
+              editHandleRef.current?.present();
+            }}
+          />
+        </Show>
+        <Show when={!!data?.ugcUser.bio}>
+          <StyledText style={styles.info} variant="b2-mi">
+            {data?.ugcUser.bio}
+          </StyledText>
+        </Show>
+      </View>
+      <Show when={isFeaturedCreator}>
+        <Pressable
+          style={styles.openLeaderboardWrapper}
+          onPress={navigateLeaderboard}
+        >
+          <LinearGradient
+            colors={gradients.extraDarkBlue}
+            style={styles.headerGradient}
+          />
+          <ContactIcon color={colors.background.tidalGreen} size={20} />
+          <StyledText style={styles.leaderboardText} variant="b2-m">
+            Check the leaderboard
+          </StyledText>
+          <ArrowIcon color={colors.common.white} size={16} />
+        </Pressable>
       </Show>
     </View>
   );
