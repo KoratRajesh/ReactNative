@@ -8,8 +8,8 @@ const styles = StyleSheet.create({
   buttonWrapper: {
     alignItems: 'center',
     flexDirection: 'row',
-    flex: 1,
     gap: dimensions[2],
+    height: dimensions[11],
   },
   infoWrap: {
     transform: [{ rotate: '180deg' }],
@@ -18,7 +18,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[3],
-    height: dimensions[11],
     justifyContent: 'space-between',
     width: '100%',
   },
