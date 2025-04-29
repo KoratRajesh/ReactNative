@@ -29,7 +29,7 @@ const styles = StyleSheet.create({
     width: width - dimensions[14],
   },
   countInfoWrap: {
-    gap: dimensions[2],
+    gap: dimensions[5],
     position: 'absolute',
     width: width / 2,
   },
@@ -68,10 +68,8 @@ const styles = StyleSheet.create({
     height: dimensions[30],
   },
   profileImageTopGradient: {
+    aspectRatio: 1,
     borderRadius: borderRadii.full,
-    height: '100%',
-    opacity: 0.8,
-    position: 'absolute',
     width: width - dimensions[20],
   },
   profilePicCircular: {
@@ -95,7 +93,8 @@ const styles = StyleSheet.create({
   userProfile: {
     aspectRatio: 1,
     borderRadius: borderRadii.full,
-    opacity: 0.08,
+    opacity: 0.06,
+    position: 'absolute',
     width: width - dimensions[20],
   },
   weCuratingText: {

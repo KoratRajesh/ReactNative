@@ -33,9 +33,12 @@ const duration = 1500;
 
 const SchmoozeIntroScreen = ({ navigation }: Props) => {
   const lottieRef = useRef<AnimatedLottieView>(null);
+  const profilePrefLocRef = useRef<AnimatedLottieView>(null);
   const [progress, setProgress] = useState(0);
   const translateY = useRef(new RNAnimated.Value(screenHeight)).current;
   const translateYS = useRef(new RNAnimated.Value(screenHeight)).current;
+  const opacityZ = useRef(new RNAnimated.Value(0)).current;
+  const ringOpacity = useRef(new RNAnimated.Value(1)).current;
   const randomNumberRef = useRef(
     numbers[Math.floor(Math.random() * numbers.length)]
   );
@@ -73,62 +76,93 @@ const SchmoozeIntroScreen = ({ navigation }: Props) => {
   }, [translateY]);
 
   useEffect(() => {
-    const steps = [25, 45, 70, 100];
-    let index = 0;
-    let timeout;
-    const updateProgress = () => {
-      setProgress(steps[index]);
-      if (index === 3) {
-        RNAnimated.timing(translateY, {
-          toValue: -screenHeight,
-          duration: 800,
-          useNativeDriver: true,
-        }).start();
-        RNAnimated.timing(translateYS, {
-          toValue: 0,
-          duration: 800,
-          useNativeDriver: true,
-        }).start();
-
-        setTimeout(() => {
-          let start = null;
-          const step = (timestamp) => {
-            if (!start) start = timestamp;
-            const progress = timestamp - (start ?? 0);
-            const value = Math.min(
-              randomNumberRef.current,
-              Math.floor((progress / duration) * randomNumberRef.current)
-            );
-            setCount(value);
-            if (progress < duration) {
-              requestAnimationFrame(step);
-            }
-          };
+    const timeout1 = setTimeout(() => {
+      RNAnimated.timing(translateY, {
+        toValue: -screenHeight,
+        duration: 800,
+        useNativeDriver: true,
+      }).start();
+      RNAnimated.timing(translateYS, {
+        toValue: 0,
+        duration: 800,
+        useNativeDriver: true,
+      }).start();
+    }, 9300);
+    const timeout2 = setTimeout(() => {
+      let start = null;
+      const step = (timestamp) => {
+        if (!start) start = timestamp;
+        const progress = timestamp - (start ?? 0);
+        const value = Math.min(
+          randomNumberRef.current,
+          Math.floor((progress / duration) * randomNumberRef.current)
+        );
+        setCount(value);
+        if (progress < duration) {
           requestAnimationFrame(step);
-        }, 900);
-
-        setTimeout(() => {
-          lottieRef.current?.play();
-        }, 1000);
-        return;
-      }
-      index++;
-      timeout = setTimeout(
-        updateProgress,
-        index === 1 ? 3100 : index === 3 ? 2600 : 2800
-      );
+        }
+      };
+      requestAnimationFrame(step);
+      lottieRef.current?.play();
+    }, 9800);
+    return () => {
+      clearTimeout(timeout1);
+      clearTimeout(timeout2);
     };
-    timeout = setTimeout(updateProgress, 2000);
-    return () => clearTimeout(timeout);
   }, [translateY, translateYS]);
 
-  const onAnimationFinish = () => {
-    navigateToIntroVibeCheckScreen();
-  };
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      RNAnimated.timing(ringOpacity, {
+        toValue: 0,
+        duration: 400,
+        useNativeDriver: true,
+      }).start();
+    }, 12000);
+    return () => {
+      clearTimeout(timeout);
+    };
+  }, [ringOpacity]);
 
   const navigateToIntroVibeCheckScreen = useCallback(() => {
-    navigation.navigate('IntroVibeCheck');
+    setTimeout(() => {
+      navigation.navigate('IntroVibeCheck');
+    }, 800);
   }, [navigation]);
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      RNAnimated.timing(opacityZ, {
+        toValue: 1,
+        duration: 600,
+        useNativeDriver: true,
+      }).start();
+      navigateToIntroVibeCheckScreen();
+    }, 13000);
+    return () => {
+      clearTimeout(timeout);
+    };
+  }, [navigateToIntroVibeCheckScreen, opacityZ]);
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      profilePrefLocRef.current?.play();
+      const startTime = Date.now();
+      const duration = 7000;
+      const updateProgress = () => {
+        const elapsed = Date.now() - startTime;
+        const percentage = Math.min((elapsed / duration) * 100, 100);
+        setProgress(Math.round(percentage));
+        if (elapsed < duration) {
+          requestAnimationFrame(updateProgress);
+        }
+      };
+      requestAnimationFrame(updateProgress);
+    }, 2100);
+    return () => {
+      clearTimeout(timeout);
+    };
+  }, []);
 
   return (
     <ScreenFrame screenName="Onboarding">
@@ -169,7 +203,7 @@ const SchmoozeIntroScreen = ({ navigation }: Props) => {
             We’re curating profiles just for you—based on
           </StyledText>
           <AnimatedLottieView
-            autoPlay
+            ref={profilePrefLocRef}
             cacheComposition={false}
             loop={false}
             source={require('@lottie/Onboarding/profile-pref-loc.json')}
@@ -189,33 +223,55 @@ const SchmoozeIntroScreen = ({ navigation }: Props) => {
             loop={false}
             source={require('@lottie/Onboarding/sparkles.json')}
             style={styles.confetti}
-            onAnimationFinish={onAnimationFinish}
           />
-          <ProgressRing
-            completePercent={100}
-            strokeWidth={2}
-            style={styles.matchPrefProgressRing}
-          />
-          <View>
-            <FastImage
-              resizeMode="cover"
-              source={{ uri: userDetails?.firstImage ?? '' }}
-              style={styles.userProfile}
+          <RNAnimated.View
+            style={[
+              styles.matchPrefProgressRing,
+              {
+                opacity: ringOpacity,
+              },
+            ]}
+          >
+            <ProgressRing
+              completePercent={100}
+              strokeWidth={2}
+              style={styles.matchPrefProgressRing}
             />
+          </RNAnimated.View>
+          <View>
             <LinearGradient
               colors={PROFILE_TOP}
               locations={[0, 1]}
               style={styles.profileImageTopGradient}
             />
+            <FastImage
+              resizeMode="cover"
+              source={{ uri: userDetails?.firstImage ?? '' }}
+              style={styles.userProfile}
+            />
           </View>
           <View style={styles.countInfoWrap}>
-            <StyledText style={styles.countText} variant="h-ultra">
+            <StyledText style={styles.countText} variant="h-ultra-max">
               {count}
             </StyledText>
             <StyledText style={styles.peopleMatch} variant="b-ultra">
               people match your preference
             </StyledText>
           </View>
+        </RNAnimated.View>
+        <RNAnimated.View
+          style={[
+            styles.bgGradient,
+            {
+              opacity: opacityZ,
+            },
+          ]}
+        >
+          <LinearGradient
+            colors={SCREEN_BG}
+            locations={[0, 1]}
+            style={styles.bgGradient}
+          />
         </RNAnimated.View>
       </View>
     </ScreenFrame>
