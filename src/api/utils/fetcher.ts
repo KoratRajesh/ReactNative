@@ -22,7 +22,7 @@ const refreshExpiredTokenClosure = () => {
         authTokenExpiresIn: number;
         refreshToken: string;
       }>
-    | undefined = undefined;
+    | undefined;
 
   const retry = async (
     fn: () => Promise<{
@@ -32,15 +32,12 @@ const refreshExpiredTokenClosure = () => {
     }>,
     retriesLeft: number,
     interval: number
-  ): Promise<{
-    authToken: string;
-    authTokenExpiresIn: number;
-    refreshToken: string;
-  }> => {
+  ) => {
     try {
       return await fn();
-    } catch (error) {
-      if (retriesLeft === 0) {
+    } catch (error: any) {
+      const isLoggedOut = primitiveStorage.getBoolean(StorageKeys.Is401Blocked);
+      if (isLoggedOut || retriesLeft === 0) {
         throw error;
       }
 
@@ -50,45 +47,41 @@ const refreshExpiredTokenClosure = () => {
   };
 
   return async () => {
-    if (isCalled) {
-      return runningPromise;
-    } else {
-      isCalled = true;
-      try {
-        runningPromise = retry(
-          async () => {
-            try {
-              const currentAuthToken =
-                primitiveStorage.getString(StorageKeys.AuthToken) || '';
-              const currentRefreshToken =
-                primitiveStorage.getString(StorageKeys.RefreshToken) || '';
+    if (isCalled) return runningPromise;
 
-              return await rotateRefreshToken({
-                authToken: currentAuthToken,
-                refreshToken: currentRefreshToken,
-              });
-            } catch (error) {
-              if (error.response?.status === 401) {
-                primitiveStorage.set(StorageKeys.Is401Blocked, true);
-                throw error;
-              }
-              throw error;
-            }
-          },
-          5,
-          1000
-        ); // 5 retries, starting with a 1-second interval
+    isCalled = true;
+    try {
+      runningPromise = retry(
+        async () => {
+          const currentAuthToken =
+            primitiveStorage.getString(StorageKeys.AuthToken) || '';
+          const currentRefreshToken =
+            primitiveStorage.getString(StorageKeys.RefreshToken) || '';
 
-        const result = await runningPromise;
-        return result;
-      } catch (error) {
-        console.error('Failed to refresh token after all retries:', error);
-        throw error;
-      } finally {
-        // Reset isCalled to false after the promise is settled (either resolved or rejected)
-        isCalled = false;
-        runningPromise = undefined;
-      }
+          if (!currentRefreshToken) {
+            primitiveStorage.set(StorageKeys.Is401Blocked, true);
+            throw new Error('Empty refresh token — cannot refresh auth.');
+          }
+          try {
+            const response = await rotateRefreshToken({
+              authToken: currentAuthToken,
+              refreshToken: currentRefreshToken,
+            });
+            return response;
+          } catch (error) {
+            console.log('>>refreshExpiredTokenError', error);
+            primitiveStorage.set(StorageKeys.Is401Blocked, true);
+            throw error;
+          }
+        },
+        5,
+        1000
+      );
+
+      return await runningPromise;
+    } finally {
+      isCalled = false;
+      runningPromise = undefined;
     }
   };
 };
@@ -335,9 +328,8 @@ const fetcher = async <TResponse>(
   if (baseUrl === '' || !baseUrl || !baseUrl.includes('https://')) {
     baseUrl = API_ORIGIN;
   }
-
+  baseUrl = 'https://vhagar.schmooze.tech';
   const apiPath = `${apiOrigin ?? baseUrl}${path}`;
-
   const response = await axiosClient.request<TResponse>({
     url: apiPath,
     data: config?.body,
@@ -346,15 +338,13 @@ const fetcher = async <TResponse>(
       Authorization: `${primitiveStorage.getString(StorageKeys.AuthToken)}`,
     },
   });
-
-  // const response = await fetch(apiPath, { ...config, headers: reqHeaders });
   const responseHeaders = response.headers ?? {};
   const parsedResponse = response.data;
 
   const statusCode = response.status;
   const extraInfo = {};
-
   if (response.status === 200) return parsedResponse as TResponse;
+
   if ('retry-after' in responseHeaders) {
     extraInfo['cause'] = `retry-after-${responseHeaders['retry-after']}`;
   }
@@ -370,7 +360,6 @@ const fetcher = async <TResponse>(
     primitiveStorage.set(StorageKeys.RotateRefreshToken, true);
   }
   const readableLlogs = JSON.stringify(parsedResponse, null, 2);
-
   throw new Error(readableLlogs, extraInfo);
 };
 
