@@ -1,5 +1,5 @@
 import { Dimensions, StyleSheet } from 'react-native';
-import introLottie from '@lottie/Onboarding/vibe-check-men.json';
+import introLottie from '@lottie/Onboarding/vibe-check-women.json';
 import { colors, dimensions } from '@foundation';
 
 const { width } = Dimensions.get('window');

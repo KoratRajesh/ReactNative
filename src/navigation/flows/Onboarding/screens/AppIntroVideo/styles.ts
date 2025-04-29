@@ -9,6 +9,16 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: '100%',
   },
+  bottomWrap: {
+    backgroundColor: colors.background.white,
+    gap: dimensions[5],
+    paddingHorizontal: dimensions[5],
+    paddingVertical: dimensions[3],
+  },
+  customizingText: {
+    color: colors.typography.vampireBlack,
+    textAlign: 'center',
+  },
   footerWrap: {
     backgroundColor: colors.red,
     bottom: 0,
@@ -31,13 +41,12 @@ const styles = StyleSheet.create({
     width: width,
   },
   videoPlayerWrap: {
-    aspectRatio: 1 / 1,
-    width: '100%',
+    flex: 1,
+    marginHorizontal: dimensions[2],
   },
   wrapper: {
-    backgroundColor: colors.background.white,
     flex: 1,
-    justifyContent: 'center',
+    gap: dimensions[2],
   },
 });
 

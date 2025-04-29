@@ -374,6 +374,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
             <OnboardingFlowStack.Screen
               component={IntroVibeCheckScreen}
               name="IntroVibeCheck"
+              options={{ animation: 'none' }}
             />
             <OnboardingFlowStack.Screen
               component={AppIntroVideoScreen}
