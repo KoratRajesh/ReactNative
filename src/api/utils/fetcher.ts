@@ -10,6 +10,7 @@ import getClientSignature from './getClientSignature';
 import getCommonHeaders from './getCommonHeaders';
 import remoteConfig from '@react-native-firebase/remote-config';
 import { rotateRefreshToken } from '@api';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const API_ORIGIN: string = Constants.expoConfig?.extra?.apiOrigin;
 
@@ -153,8 +154,34 @@ const createAxiosClient = (): AxiosInstance => {
   const axiosInstance = axios.create({
     timeout: 30000, // 10 seconds
   });
+  const pendingRequests = new Map<string, boolean>();
 
+  const getRequestKey = (config: AxiosRequestConfig): string => {
+    const { url, method, data, params } = config;
+    const body = typeof data === 'string' ? data : JSON.stringify(data || {});
+    const query =
+      typeof params === 'string' ? params : JSON.stringify(params || {});
+    return `${method?.toUpperCase()}:${url}:${body}:${query}`;
+  };
   axiosInstance.interceptors.request.use(async (config) => {
+    const requestKey = getRequestKey(config);
+    if (pendingRequests.has(requestKey)) {
+      const properties: Record<string, unknown> = {
+        url: config.url,
+        method: config.method,
+        headers: config.headers,
+        data: config.data,
+        params: config.params,
+      };
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.CustomEvent,
+        eventName: 'Duplicate API Request',
+        properties,
+      });
+      throw new axios.Cancel(`Duplicate request skipped: ${requestKey}`);
+    } else {
+      pendingRequests.set(requestKey, true);
+    }
     const date = Date.now();
     const requestSignature = createRequestSignature(config, date);
     const clientSignature = getClientSignature(date, requestSignature);
@@ -207,11 +234,14 @@ const createAxiosClient = (): AxiosInstance => {
 
   axiosInstance.interceptors.response.use(
     (response) => {
+      const requestKey = getRequestKey(response.config);
+      pendingRequests.delete(requestKey);
       return response;
     },
 
     async (error) => {
       const originalRequest = error.config;
+      pendingRequests.delete(getRequestKey(originalRequest));
       if (
         error.response?.status === 498 &&
         !originalRequest.url?.includes('rotate')
