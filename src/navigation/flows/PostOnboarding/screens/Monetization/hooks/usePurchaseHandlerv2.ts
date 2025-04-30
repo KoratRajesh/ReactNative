@@ -27,40 +27,17 @@ const usePurchaseHandlerv2 = (
 
       try {
         const offerings = await Purchases.getOfferings();
-        if (!offerings.current) {
-          throw new Error('No offerings available');
-        }
-
         let packageToPurchase: PurchasesPackage | null = null;
 
-        if (offerings.current) {
-          if (offerings.current.availablePackages) {
-            packageToPurchase =
-              offerings.current.availablePackages.find((pkg) => {
-                return pkg.product.identifier === productId;
-              }) || null;
-          }
-        }
-
-        if (!packageToPurchase) {
-          for (const offeringId in offerings.all) {
-            const offering = offerings.all[offeringId];
-            for (const pkg of offering.availablePackages) {
-              if (pkg.product.identifier === productId) {
-                packageToPurchase = pkg;
-                break;
-              }
+        for (const offeringId in offerings.all) {
+          const offering = offerings.all[offeringId];
+          for (const pkg of offering.availablePackages) {
+            if (pkg.product.identifier === productId) {
+              packageToPurchase = pkg;
+              break;
             }
-            if (packageToPurchase) break;
           }
-        }
-        if (!packageToPurchase) {
-          packageToPurchase =
-            offerings.current.availablePackages.find((pkg) =>
-              pkg.product.subscriptionOptions?.some(
-                (option) => option.productId === productId
-              )
-            ) || null;
+          if (packageToPurchase) break;
         }
         if (!packageToPurchase) {
           throw new Error(`Package not found for product ID: ${productId}`);
@@ -111,27 +88,15 @@ const usePurchaseHandlerv2 = (
       if (isProcessing) return;
 
       setIsProcessing(true);
-
       try {
         const offerings = await Purchases.getOfferings();
-        if (!offerings.current) {
-          throw new Error('No offerings available');
-        }
-
+        const id = productId + ':' + basePlanId;
         let packageToPurchase: PurchasesPackage | null = null;
-
-        if (offerings.current.availablePackages) {
-          packageToPurchase =
-            offerings.current.availablePackages.find(
-              (pkg) => pkg.product.identifier === productId
-            ) || null;
-        }
-
         if (!packageToPurchase) {
           for (const offeringId in offerings.all) {
             const offering = offerings.all[offeringId];
             for (const pkg of offering.availablePackages) {
-              if (pkg.product.identifier === productId) {
+              if (pkg.product.identifier === id) {
                 packageToPurchase = pkg;
                 break;
               }
@@ -140,17 +105,10 @@ const usePurchaseHandlerv2 = (
           }
         }
         if (!packageToPurchase) {
-          packageToPurchase =
-            offerings.current.availablePackages.find((pkg) =>
-              pkg.product.subscriptionOptions?.some(
-                (option) => option.productId === productId
-              )
-            ) || null;
-        }
-        if (!packageToPurchase) {
-          throw new Error(`Package not found for product ID: ${productId}`);
+          throw new Error(`Package not found for ID: ${id}`);
         }
         let purchaseResult: MakePurchaseResult | null = null;
+
         // For iOS promotional offers
         if (Platform.OS === 'ios' && iosOfferDetails && offerId) {
           const discounts = packageToPurchase?.product?.discounts;
