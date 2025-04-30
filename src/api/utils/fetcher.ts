@@ -65,7 +65,7 @@ const refreshExpiredTokenClosure = () => {
       const isLoggedOut = primitiveStorage.getNumber(
         StorageKeys.Is401BlockedTimestamp
       );
-      if (isLoggedOut || retriesLeft === 0) {
+      if (isLoggedOut != undefined || retriesLeft === 0) {
         throw error;
       }
 
@@ -102,9 +102,7 @@ const refreshExpiredTokenClosure = () => {
       const result = await runningPromise;
       return result;
     } finally {
-      if (!runningPromise) {
-        isCalled = false;
-      }
+      isCalled = false;
       runningPromise = undefined;
     }
   };
@@ -226,10 +224,7 @@ const createAxiosClient = (): AxiosInstance => {
     }
 
     if (authToken && authTokenExpiryTime && Date.now() > authTokenExpiryTime) {
-      if (
-        config.url?.includes('rotate') ||
-        primitiveStorage.getNumber(StorageKeys.Is401BlockedTimestamp)
-      ) {
+      if (config.url?.includes('rotate')) {
         config.headers = headers;
         return config;
       }
@@ -249,7 +244,6 @@ const createAxiosClient = (): AxiosInstance => {
       headers.Authorization = `${authTokenResponse.authToken}`;
     }
     config.headers = headers;
-
     return config;
   });
 
