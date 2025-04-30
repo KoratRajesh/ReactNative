@@ -24,7 +24,7 @@ import {
 import CommunityGuidelinesSheet from '../CommunityGuidelinesSheet';
 import { CommunityNotificationSheet } from '../CommunityNotificationSheet';
 import MoreOptionsModal from '../MoreOptionsModal';
-import { NotificationManager } from '@managers';
+import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 
 const MoreOptionsSheets = forwardRef<MoreOptionsRef, Props>(
   ({ presentDetailsSheet, openEditHandleSheet }, ref) => {
@@ -115,6 +115,14 @@ const MoreOptionsSheets = forwardRef<MoreOptionsRef, Props>(
 
       if (Platform.OS === 'android') {
         await NotificationManager.updatePreferencesOnServer(preferencesPayload);
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.FcmRegisterRequest,
+          eventName: 'notification register token refresh duplicate call',
+          properties: {
+            file: 'MoreOptionsSheets.tsx:122',
+            payload: preferencesPayload,
+          },
+        });
       } else {
         const allChannels =
           iosChannels?.channelGroups.flatMap((group) => group.channels) ?? [];
@@ -125,6 +133,17 @@ const MoreOptionsSheets = forwardRef<MoreOptionsRef, Props>(
         await NotificationManager.updatePreferencesOnServer({
           ...preferencesPayload,
           iosPreferences: preferences,
+        });
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.FcmRegisterRequest,
+          eventName: 'notification register token refresh duplicate call',
+          properties: {
+            file: 'MoreOptionsSheets.tsx:141',
+            payload: {
+              ...preferencesPayload,
+              iosPreferences: preferences,
+            },
+          },
         });
       }
     }, [authToken, iosChannels?.channelGroups]);

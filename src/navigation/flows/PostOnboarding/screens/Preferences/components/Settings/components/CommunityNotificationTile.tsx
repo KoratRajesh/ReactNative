@@ -11,7 +11,7 @@ import { Platform } from 'react-native';
 import Tile from './Tile';
 import notifee from '@notifee/react-native';
 import styles from './styles';
-import { NotificationManager } from '@managers';
+import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 
 const CommunityNotificationTile = () => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
@@ -67,6 +67,14 @@ const CommunityNotificationTile = () => {
     if (Platform.OS === 'android') {
       await NotificationManager.updatePreferencesOnServer(preferencesPayload);
       fetchChannels();
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.FcmRegisterRequest,
+        eventName: 'notification register token refresh duplicate call',
+        properties: {
+          file: 'CommunityNotificationTile.tsx:74',
+          payload: preferencesPayload,
+        },
+      });
     } else {
       const allChannels =
         iosChannels?.channelGroups.flatMap((group) => group.channels) ?? [];
@@ -77,6 +85,17 @@ const CommunityNotificationTile = () => {
       await NotificationManager.updatePreferencesOnServer({
         ...preferencesPayload,
         iosPreferences: preferences,
+      });
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.FcmRegisterRequest,
+        eventName: 'notification register token refresh duplicate call',
+        properties: {
+          file: 'CommunityNotificationTile.tsx:93',
+          payload: {
+            ...preferencesPayload,
+            iosPreferences: preferences,
+          },
+        },
       });
     }
   }, [authToken, iosChannels?.channelGroups, fetchChannels]);

@@ -24,6 +24,17 @@ const NotificationSection = () => {
       // Only perform the work (requesting permissions) if the switch is enabled.
       if (isEnabled && authToken && status === 'NOT_PROMPTED') {
         await NotificationManager.requestPermission();
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.FcmRegisterRequest,
+          eventName: 'notification register token refresh duplicate call',
+          properties: {
+            file: 'NotificationSection.tsx:31',
+            payload: {
+              authToken,
+              isNotificationEnabled: isEnabled,
+            },
+          },
+        });
         await NotificationManager.updatePreferencesOnServer({
           authToken,
           isNotificationEnabled: isEnabled,
@@ -51,7 +62,17 @@ const NotificationSection = () => {
           const isPermissionGranted = status === 'GRANTED';
 
           setIsEnabled(isPermissionGranted);
-
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.FcmRegisterRequest,
+            eventName: 'notification register token refresh duplicate call',
+            properties: {
+              file: 'NotificationSection.tsx:70',
+              payload: {
+                authToken,
+                isNotificationEnabled: isPermissionGranted,
+              },
+            },
+          });
           await NotificationManager.updatePreferencesOnServer({
             authToken,
             isNotificationEnabled: isPermissionGranted,

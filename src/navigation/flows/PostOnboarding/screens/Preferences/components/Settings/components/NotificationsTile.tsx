@@ -5,7 +5,7 @@ import Tile from './Tile';
 
 import { useAuth } from '@hooks';
 
-import { NotificationManager } from '@managers';
+import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 import { Logger, openNotificationSettings } from '@utils';
 import { NotificationIcon } from '@components';
 import { dimensions } from '@foundation';
@@ -25,6 +25,17 @@ const NotificationsTile = () => {
         await NotificationManager.updatePreferencesOnServer({
           authToken,
           isNotificationEnabled: isEnabled,
+        });
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.FcmRegisterRequest,
+          eventName: 'notification register token refresh duplicate call',
+          properties: {
+            file: 'NotificationsTile.tsx:33',
+            payload: {
+              authToken,
+              isNotificationEnabled: isEnabled,
+            },
+          },
         });
       } else {
         openNotificationSettings();
@@ -53,6 +64,17 @@ const NotificationsTile = () => {
           await NotificationManager.updatePreferencesOnServer({
             authToken,
             isNotificationEnabled: isPermissionGranted,
+          });
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.FcmRegisterRequest,
+            eventName: 'notification register token refresh duplicate call',
+            properties: {
+              file: 'NotificationsTile.tsx:72',
+              payload: {
+                authToken,
+                isNotificationEnabled: isPermissionGranted,
+              },
+            },
           });
         }
       } catch (error) {

@@ -195,7 +195,7 @@ const createAxiosClient = (): AxiosInstance => {
         pendingRequests: pendingRequests,
       };
       AnalyticsManager.logEvent({
-        eventType: EventEnum.CustomEvent,
+        eventType: EventEnum.ApiClientDuplicateRequest,
         eventName: 'Duplicate API Request',
         properties,
       });

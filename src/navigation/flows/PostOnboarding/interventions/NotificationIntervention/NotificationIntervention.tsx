@@ -32,7 +32,17 @@ const NotificationIntervention = ({
         } else {
           onPermissionSkip();
         }
-
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.FcmRegisterRequest,
+          eventName: 'notification register token refresh duplicate call',
+          properties: {
+            file: 'NotificationIntervention.tsx:39',
+            payload: {
+              isNotificationEnabled: isPermissionGranted,
+              authToken: authToken,
+            },
+          },
+        });
         await NotificationManager.updatePreferencesOnServer({
           authToken,
           isNotificationEnabled: isPermissionGranted,

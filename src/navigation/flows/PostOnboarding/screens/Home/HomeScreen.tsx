@@ -299,6 +299,17 @@ const HomeScreen = ({ navigation }: Props) => {
       isNotificationEnabled: status === 'GRANTED' ? true : false,
       authToken,
     });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.FcmRegisterRequest,
+      eventName: 'notification register token refresh duplicate call',
+      properties: {
+        file: 'HomeScreen.tsx:306',
+        payload: {
+          authToken,
+          isNotificationEnabled: status === 'GRANTED' ? true : false,
+        },
+      },
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
