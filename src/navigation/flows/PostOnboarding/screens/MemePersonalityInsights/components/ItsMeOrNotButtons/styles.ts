@@ -11,6 +11,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flex: 1,
     gap: dimensions[3],
+    height: dimensions[11],
     justifyContent: 'center',
   },
   pipe: {
