@@ -694,7 +694,12 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             />
           </Show>
         </View>
-        <Modal transparent animationType="fade" visible={isPopularModalVisible}>
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={isPopularModalVisible}
+        >
           <PopularProfileModal
             uri={selfProfilePhoto}
             userId={localMatchData?.otherUserProfile.userId ?? 0}

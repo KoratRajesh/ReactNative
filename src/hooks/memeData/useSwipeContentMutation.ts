@@ -1,13 +1,13 @@
 import { Logger, QueryKeyGenerator } from '@utils';
 
 import Constants from 'expo-constants';
-import { MemeInsightQueryData } from '@hooks/meme-insights/useFetchMemeInsightsQuery';
 import type { MemeSwipeableItem } from '@types';
 import type { SwipeableContentQueryData } from './useSwipeableContent';
 import { saveMemeStatus } from '@api';
 import { useAuth } from '../auth';
 import useFireAndForgetMutation from '../useFireAndForgetMutation';
 import { useQueryClient } from '@providers';
+import { MemeInsightQueryData } from '@hooks/meme-insights/usePaginatedMemeInsightsQuery';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -87,14 +87,20 @@ const useSwipeContentMutation = ({ onError, onMutate }: Args = {}) => {
       if (onMutate) {
         onMutate(variables);
       }
-      queryClient.setQueryData(
-        QueryKeyGenerator.MemeInsights(),
-        (data: MemeInsightQueryData) => {
-          if (!data.remainingSwipeCount) return data;
+      queryClient.setQueryData<MemeInsightQueryData>(
+        QueryKeyGenerator.MemeInsightsData('ALL'),
+        (data) => {
+          if (!data) return data;
           return {
-            insights: data.insights,
-            remainingSwipeCount: data.remainingSwipeCount - 1,
-            firstInsightGenerated: data.firstInsightGenerated,
+            ...data,
+            pages: data.pages.map((page) => {
+              if (!page.remainingSwipeCount || page.remainingSwipeCount <= 0)
+                return page;
+              return {
+                ...page,
+                remainingSwipeCount: page.remainingSwipeCount - 1,
+              };
+            }),
           };
         }
       );

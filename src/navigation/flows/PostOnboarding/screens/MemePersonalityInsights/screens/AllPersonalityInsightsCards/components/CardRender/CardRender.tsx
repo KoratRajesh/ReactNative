@@ -1,6 +1,6 @@
+import { useWindowDimensions } from 'react-native';
 import { useCallback, useEffect, useRef } from 'react';
-import { Pressable, View, StyleSheet } from 'react-native';
-import FastImage from 'react-native-fast-image';
+import { Pressable, StyleSheet, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { useSharedValue } from 'react-native-reanimated';
 import { colors, dimensions } from '@foundation';
@@ -22,12 +22,15 @@ import type {
 import { Positions } from '@components/shared/SortableList/config';
 import { areObjectsEqual } from '@utils';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { PersonalityInsightReorderCard } from '../../../../components';
 
 const CardRender = ({
-  selectedPhotos,
-  onTaoAddInsights,
+  insights,
+  onTapAddInsights,
   onTapRemoveInsite,
-  onShuffleImages,
+  onShuffleInsights,
+  isLoading,
+  showAddCard,
 }: Props) => {
   const { bottom } = useSafeAreaInsets();
   const wrapperStyle = {
@@ -35,29 +38,34 @@ const CardRender = ({
   };
 
   const dataToRender = useCallback(() => {
-    const selectedPhotosArray = Array.from(selectedPhotos);
-    while (selectedPhotosArray.length < 10) {
-      selectedPhotosArray.push([
-        'hello-${selectedPhotosArray.length}',
-        {
-          local: '',
-          status: 'initial',
-          cloudinary: 'hello-${selectedPhotosArray.length}',
-          uuid:
-            selectedPhotosArray.length > 8
-              ? `placeholder-${selectedPhotosArray.length}`
-              : `hello-${selectedPhotosArray.length}`,
-        },
-      ]);
-    }
-    return selectedPhotosArray;
-  }, [selectedPhotos]);
+    const insightsWithAddCard =
+      insights.length < 10 && showAddCard
+        ? [
+            ...insights,
+            {
+              id: -1,
+              insightText: '',
+              highlightWords: [],
+              pattern: '',
+              graphic: '',
+              gradient: [],
+              status: '',
+              shareUrl: '',
+            },
+          ]
+        : insights;
+    return insightsWithAddCard;
+  }, [insights, showAddCard]);
 
-  const finalSetOfImages = dataToRender().map((photo) => photo[1]);
+  const finalSetOfInsights = dataToRender();
+  const getCardKey = (insightId: number, index: number) =>
+    insightId === -1 ? `placeholder-${index}` : `${insightId}-${index}`;
   const positions = useSharedValue<Positions>(
     Object.assign(
       {},
-      ...finalSetOfImages.map((child, index) => ({ [child.uuid]: index }))
+      ...finalSetOfInsights.map((insight, index) => ({
+        [getCardKey(insight.id, index)]: index,
+      }))
     )
   );
   const initialPositionRef = useRef<Positions>(positions.value);
@@ -70,39 +78,42 @@ const CardRender = ({
         initialPositionRef.current
       );
       if (!positionsRemainedSame) {
-        onShuffleImages(newPositions, initialPositionRef.current);
+        onShuffleInsights(newPositions, initialPositionRef.current);
         initialPositionRef.current = newPositions;
       }
     },
-    [onShuffleImages]
+    [onShuffleInsights]
   );
 
-  const renderCards = dataToRender().map((photo, index) => {
-    const photoData = photo[1];
+  const renderCards = finalSetOfInsights.map((insight, index) => {
+    const cardKey = getCardKey(insight.id, index);
     return (
       <RenderCard
-        key={photoData.uuid}
-        id={photoData.uuid}
+        key={cardKey}
+        id={cardKey}
         index={index}
-        isMainTagVisible={index === 0}
-        photoData={photoData}
-        onTapAdd={onTaoAddInsights}
-        onTapRemove={onTapRemoveInsite}
+        insightData={insight}
+        onTapAdd={onTapAddInsights}
+        onTapRemove={() => onTapRemoveInsite(insight.id)}
       />
     );
   });
 
   useEffect(() => {
-    positions.value = Object.assign(
-      {},
-      ...finalSetOfImages.map((child, index) => ({ [child.uuid]: index }))
-    );
-  }, [finalSetOfImages, positions]);
+    if (!isLoading) {
+      positions.value = Object.assign(
+        {},
+        ...finalSetOfInsights.map((insight, index) => ({
+          [getCardKey(insight.id, index)]: index,
+        }))
+      );
+    }
+  }, [finalSetOfInsights, isLoading, positions]);
 
   return (
     <View style={[styles.wrapper, wrapperStyle]}>
       <SortableList
-        isEditingEnabled
+        isEditingEnabled={!isLoading}
         positions={positions}
         onDragEnd={shuffleImages}
         onActivated={() =>
@@ -115,28 +126,40 @@ const CardRender = ({
   );
 };
 
-const RenderCard = ({ photoData, onTapRemove, onTapAdd }: RenderCardProps) => {
+const RenderCard = ({
+  id,
+  insightData,
+  onTapRemove,
+  onTapAdd,
+}: RenderCardProps) => {
+  const { width: screenWidth } = useWindowDimensions();
+  const cardWidth = screenWidth - 40;
+  const cardHeight = cardWidth * 1.25;
+
   return (
-    <Pressable style={styles.card} onPress={onTapAdd}>
+    <Pressable
+      style={[styles.card, { width: cardWidth, height: cardHeight }]}
+      onPress={() => {
+        if (id.includes('placeholder-')) onTapAdd();
+      }}
+    >
       <Show
-        when={photoData.uuid?.includes('hello')}
+        when={id.includes('placeholder-')}
         fallback={
-          <View style={styles.addInsightWrap}>
-            <PlusButton onTaoAddInsights={onTapAdd} />
-            <StyledText style={styles.addInsiteText}>
-              Add more insights
-            </StyledText>
-          </View>
+          <>
+            <View style={[styles.image, { ...StyleSheet.absoluteFillObject }]}>
+              <PersonalityInsightReorderCard insight={insightData} />
+            </View>
+            <RemoveButton onPress={onTapRemove} />
+          </>
         }
       >
-        <>
-          <FastImage
-            resizeMode="cover"
-            source={require('@images/meme-personality-insights/temp.png')}
-            style={[styles.image, { ...StyleSheet.absoluteFillObject }]}
-          />
-          <RemoveButton onPress={onTapRemove} />
-        </>
+        <View style={styles.addInsightWrap}>
+          <PlusButton onTaoAddInsights={onTapAdd} />
+          <StyledText style={styles.addInsiteText}>
+            Add more insights
+          </StyledText>
+        </View>
       </Show>
     </Pressable>
   );

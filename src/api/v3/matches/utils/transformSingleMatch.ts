@@ -141,6 +141,22 @@ const transformSingleMatch = (match: MatchRaw): MatchProfile => {
           type: watchlistRaw.type,
         };
       }),
+      userMemeInsights: other_user_profile?.user_meme_insights
+        ? other_user_profile.user_meme_insights?.map((insight) => {
+            return {
+              gradient: insight.gradient,
+              graphic: insight.graphic,
+              highlightWords: insight.highlight_words,
+              id: insight.id,
+              insightText: insight.insight_text,
+              status: insight.status,
+              pattern: insight.pattern,
+              shareUrl: insight.share_url,
+              createdAt: insight.created_at,
+              profilePosition: insight.profile_position,
+            };
+          })
+        : [],
       work: other_user_profile.work,
     },
     matchUserActions: match_user_actions
@@ -169,6 +185,16 @@ const transformSingleMatch = (match: MatchRaw): MatchProfile => {
                       ?.prompt_header ?? '',
                   url: compliment.meta?.pov_memes?.schmooze_predicts?.url,
                 },
+              },
+              userMemeInsights: {
+                gradient: compliment.meta?.user_meme_insights?.gradient ?? [],
+                graphic: compliment.meta?.user_meme_insights?.graphic ?? '',
+                highlightWords:
+                  compliment.meta?.user_meme_insights?.highlight_words ?? [],
+                id: compliment.meta?.user_meme_insights?.id ?? '',
+                insightText:
+                  compliment.meta?.user_meme_insights?.insight_text ?? '',
+                pattern: compliment.meta?.user_meme_insights?.pattern ?? '',
               },
             },
           })),

@@ -13,6 +13,7 @@ const styles = StyleSheet.create({
   bgImage: {
     bottom: 0,
     left: 0,
+    opacity: 0.5,
     position: 'absolute',
     right: 0,
     top: 0,
@@ -36,9 +37,8 @@ const styles = StyleSheet.create({
   },
   buttonInsideWrap: {
     alignItems: 'center',
-    paddingBottom: dimensions[3.5],
     paddingHorizontal: dimensions[5],
-    paddingTop: dimensions[8],
+    paddingTop: dimensions[5],
     position: 'absolute',
     width: '100%',
   },

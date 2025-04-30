@@ -3,26 +3,31 @@ import { Pressable, View } from 'react-native';
 import { ProgressBar, StyledText } from '@components';
 import { useEffect, useRef, useState } from 'react';
 import {
-  useFetchMemeInsightsQuery,
+  usePaginatedMemeInsightsQuery,
   usePendingMatches,
   useSwipeableContent,
 } from '@hooks';
 
 import FastImage from 'react-native-fast-image';
 import { colors } from '@foundation';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 const LockedInsightsWidget = ({ onPress }) => {
-  const { data } = useFetchMemeInsightsQuery();
   const { data: widgetDetails } = usePendingMatches({
     select: (data) => data.matchWidget,
   });
-  const { refetch } = useFetchMemeInsightsQuery();
+  const { data, refetch } = usePaginatedMemeInsightsQuery({
+    insights_type: 'ALL',
+    enabled: true,
+  });
   const { data: memeData } = useSwipeableContent();
   const previousText = useRef('');
   const swipesFromLastChange = useRef(0);
 
   const [text, setText] = useState('');
-
+  const lastPage = data?.pages?.length
+    ? data.pages[data.pages.length - 1]
+    : undefined;
   useEffect(() => {
     const textOptions = [
       'Keep swiping. Your schmooze insight is getting ready!',
@@ -53,7 +58,8 @@ const LockedInsightsWidget = ({ onPress }) => {
       return;
     }
 
-    if ((data?.remainingSwipeCount ?? 0) <= 9) {
+    const remainingSwipeCount = lastPage?.remainingSwipeCount ?? 0;
+    if (remainingSwipeCount <= 9) {
       setText('Just a few more memes to uncover your schmooze insight');
       return;
     }
@@ -68,10 +74,26 @@ const LockedInsightsWidget = ({ onPress }) => {
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data?.remainingSwipeCount, memeData?.list, refetch]);
+  }, [data, memeData?.list, refetch]);
+
+  useEffect(() => {
+    const insightsWidgetAppear =
+      primitiveStorage.getBoolean(MetaInfoStorageKeys.InsightsWidgetAppear) ??
+      false;
+    const isNotVisible =
+      (!lastPage?.remainingSwipeCount && lastPage?.remainingSwipeCount != 0) ||
+      widgetDetails?.showWidget;
+    if (!isNotVisible && !insightsWidgetAppear) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MemeInsightWidget,
+        eventName: 'Appeared',
+      });
+      primitiveStorage.set(MetaInfoStorageKeys.InsightsWidgetAppear, true);
+    }
+  }, [lastPage?.remainingSwipeCount, widgetDetails?.showWidget]);
 
   if (
-    (!data?.remainingSwipeCount && data?.remainingSwipeCount != 0) ||
+    (!lastPage?.remainingSwipeCount && lastPage?.remainingSwipeCount != 0) ||
     widgetDetails?.showWidget
   )
     return null;
@@ -105,7 +127,7 @@ const LockedInsightsWidget = ({ onPress }) => {
       >
         <ProgressBar
           backgroundColor={colors.divider.dividerWhiteDiv}
-          progress={100 - data.remainingSwipeCount}
+          progress={100 - (data?.pages?.[0]?.remainingSwipeCount ?? 0)}
           variant="xs"
         />
       </View>

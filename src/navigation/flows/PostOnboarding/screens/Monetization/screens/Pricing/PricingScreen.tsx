@@ -310,7 +310,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
     const subscriptions = data.data['SUBSCRIPTION'];
 
-    const offerLifetime = offerProducts?.data['SUBSCRIPTION'].find(
+    const offerLifetime = offerProducts?.data['SUBSCRIPTION']?.find(
       (item) => item.type === 'CONSUMABLE'
     );
     const normalLifeTimeIndex = subscriptions.findIndex(

@@ -22,12 +22,12 @@ const styles = StyleSheet.create({
     width: dimensions[11],
   },
   container: {
-    height: '50%',
     left: 0,
     position: 'absolute',
     right: 0,
     top: 0,
     width: '100%',
+    zIndex: 3,
   },
   continWrapper: {
     borderRadius: borderRadii.md,
@@ -35,7 +35,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 8,
     padding: dimensions[2],
-    // position: 'absolute',
     width: '100%',
   },
   sheet: {

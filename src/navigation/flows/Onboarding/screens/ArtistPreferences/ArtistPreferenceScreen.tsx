@@ -30,7 +30,7 @@ const ArtistPreferencesScreen = ({ navigation }: Props) => {
 
   const onUploadSuccess = () => {
     increaseProgress();
-    navigation.navigate('Prompts');
+    navigation.navigate('WatchlistPreferences');
   };
   const { setSuccessStatus } = useOnboardingStepsCompletion();
   const onDataUploadSuccess = () => {

@@ -92,6 +92,19 @@ const transformData = (data: ReactToMatchData) => {
                     content_type: compliment.meta?.ugcMemes?.contentType ?? '',
                   }
                 : undefined,
+            user_meme_insights:
+              compliment.section === 'USER_MEME_INSIGHTS'
+                ? {
+                    gradient: compliment.meta?.userMemeInsights?.gradient ?? [],
+                    graphic: compliment.meta?.userMemeInsights?.graphic ?? '',
+                    highlight_words:
+                      compliment.meta?.userMemeInsights?.highlightWords ?? [],
+                    insight_text:
+                      compliment.meta?.userMemeInsights?.insightText ?? '',
+                    id: compliment.meta?.userMemeInsights?.id ?? 0,
+                    pattern: compliment.meta?.userMemeInsights?.pattern ?? '',
+                  }
+                : undefined,
           },
           section: compliment.section,
         };

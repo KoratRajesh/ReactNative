@@ -2,6 +2,7 @@
  * TODO: Move the screen components from `screens` directory to `tabs` and rename every
  * screen from XXScreen to XXTabScreen.
  */
+
 import {
   AIBotFlow,
   ChatListScreen,
@@ -42,10 +43,10 @@ import {
   useAuth,
   useChatListQuery,
   useFetchInitData,
-  useFetchMemeInsightsQuery,
   useInitDataMutation,
   useInterventionDataQuery,
   useMemeSeedsQueryV2,
+  usePaginatedMemeInsightsQuery,
   useSchmoozedYouCache,
   useUserDetailsQuery,
 } from '@hooks';
@@ -112,7 +113,14 @@ const HomeScreen = ({ navigation }: Props) => {
   const { data: aiBotData } = useAIBotFeatureQuery({});
   const { mutateAsync } = useInitDataMutation({});
 
-  const { data: insightsData } = useFetchMemeInsightsQuery();
+  const { data: insightsData } = usePaginatedMemeInsightsQuery({
+    insights_type: 'ALL',
+    enabled: true,
+  });
+  const lastPage = insightsData?.pages?.length
+    ? insightsData.pages[insightsData.pages.length - 1]
+    : undefined;
+  const firstInsightGenerated = lastPage?.firstInsightGenerated;
 
   const ratingReviewRef = useRef<BottomSheetRef>(null);
 
@@ -548,7 +556,7 @@ const HomeScreen = ({ navigation }: Props) => {
                   }
                 }
               />
-              {insightsData && insightsData?.firstInsightGenerated ? (
+              {insightsData && firstInsightGenerated ? (
                 <HomeScreenTabs.Screen
                   component={MemePersonalityInsights}
                   name="Insights"
@@ -577,7 +585,7 @@ const HomeScreen = ({ navigation }: Props) => {
                 component={SchmoozedYouMatchesScreen}
                 name="SchmoozedYou"
               />
-              {insightsData && insightsData?.firstInsightGenerated ? (
+              {insightsData && firstInsightGenerated ? (
                 <HomeScreenTabs.Screen
                   component={MemePersonalityInsights}
                   name="Insights"

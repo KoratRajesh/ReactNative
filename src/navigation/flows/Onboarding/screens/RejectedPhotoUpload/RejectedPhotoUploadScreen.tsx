@@ -1,6 +1,6 @@
-import { useFetchInitData } from '@hooks';
 import { Props } from './types';
 import { RejectedPhotoWrapper } from '@navigation/flows/Common';
+import { useFetchInitData } from '@hooks';
 
 const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
   const { data: initData } = useFetchInitData({
@@ -18,7 +18,7 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
   const { profilePics, canChallenge } = route.params;
   const navigateToNextScreen = (pic: string) => {
     if (initData?.isMovieTvMusicEnabledInOnboarding) {
-      navigation.replace('WatchlistPreferences');
+      navigation.replace('ArtistPreferences');
     } else {
       navigation.replace('Schmoozer', {
         profilePic: pic,

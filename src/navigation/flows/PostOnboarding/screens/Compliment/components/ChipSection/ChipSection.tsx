@@ -11,6 +11,7 @@ import {
   useLocalComplimentData,
 } from '@hooks';
 import { QueryKeyGenerator } from '@utils';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const ChipSection = () => {
   const queryClient = useQueryClient();
@@ -18,6 +19,13 @@ const ChipSection = () => {
 
   const onPressChip = useCallback(
     (id: SectionType) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchRecCard,
+        eventName: 'compliments tab',
+        properties: {
+          section: id,
+        },
+      });
       if (!localComplimentData) return;
 
       if (localComplimentData.currentCompliment.id === id) return;

@@ -69,4 +69,5 @@ export enum MetaInfoStorageKeys {
   OnboardingStepsInfo = 'user.onboardingStepsInfo',
   OnboardingUserInfo = 'user.onboardingUserInfo',
   ShouldHidePiProfileTip = 'user.shouldHidePiProfileTip',
+  InsightsWidgetAppear = 'meta.insightsWidgetAppear',
 }

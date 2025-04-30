@@ -1,3 +1,5 @@
 export interface Props {
-  // onTap: () => void;
+  tabTitle: 'All' | 'Not reviewed' | `That's me` | 'Added to profile';
+  isInFocus: boolean;
+  onPressInfo: () => void;
 }
