@@ -2,6 +2,8 @@
  * TODO: Move the screen components from `screens` directory to `tabs` and rename every
  * screen from XXScreen to XXTabScreen.
  */
+import * as Haptics from 'expo-haptics';
+
 import {
   AIBotFlow,
   ChatListScreen,
@@ -56,6 +58,7 @@ import Constants from 'expo-constants';
 import { InitData } from '@types';
 import { MemePersonalityInsights } from '..';
 import { Modal } from 'react-native';
+import { NewInsightSnackbar } from '../MemePersonalityInsights/components';
 import { PauseModeModal } from '@navigation/flows/Common';
 import { PreferenceTypes } from '../Preferences/types';
 import { QueryKeyGenerator } from '@utils';
@@ -726,6 +729,15 @@ const HomeScreen = ({ navigation }: Props) => {
           onClose={() => verifiedRef.current?.dismiss()}
         />
       </BottomModal>
+      <NewInsightSnackbar
+        openFullScreen={() => {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+          navigation.navigate('MemePersonalityInsights', {
+            screen: 'PersonalityInsightsHome',
+            params: {},
+          });
+        }}
+      />
     </>
   );
 };

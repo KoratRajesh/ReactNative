@@ -29,17 +29,15 @@ import {
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { QueryKeyGenerator, getCanFetchMoreMatches } from '@utils';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useIsFocused, useNavigation } from '@react-navigation/native';
 
 import Constants from 'expo-constants';
 import { MemeShareSheetProvider } from './providers';
 import type { MemeSwipeableItem } from '@types';
-import { NewInsightSnackbar } from '../../../MemePersonalityInsights/components';
-import { PostOnboardingNavigationProp } from '@navigation/flows/PostOnboarding/types';
 import Toast from 'react-native-toast-message';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { dimensions } from '@foundation';
 import styles from './styles';
+import { useIsFocused } from '@react-navigation/native';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -48,7 +46,6 @@ const MIN_MEMES_COUNT: number =
 // TODO: remove this context provider later
 
 const MemeSwipeScreen = () => {
-  const navigation = useNavigation<PostOnboardingNavigationProp>();
   const { top } = useSafeAreaInsets();
   const queryClient = useQueryClient();
 
@@ -435,16 +432,6 @@ const MemeSwipeScreen = () => {
       <BottomSheet ref={memeReasonSheetRef}>
         <MemeReasonBottomSheet />
       </BottomSheet>
-
-      <NewInsightSnackbar
-        openFullScreen={() => {
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-          navigation.navigate('MemePersonalityInsights', {
-            screen: 'PersonalityInsightsHome',
-            params: {},
-          });
-        }}
-      />
     </MemeShareSheetProvider>
   );
 };
