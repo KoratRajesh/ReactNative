@@ -180,9 +180,11 @@ const createAxiosClient = (): AxiosInstance => {
       headers?.Authorization || ''
     }`;
   };
+
   axiosInstance.interceptors.request.use(async (config) => {
     const requestKey = getRequestKey(config);
     const shortId = generateShortDeterministicId(requestKey);
+
     if (pendingRequests.has(shortId)) {
       const properties: Record<string, unknown> = {
         url: config.url,
@@ -198,9 +200,10 @@ const createAxiosClient = (): AxiosInstance => {
         properties,
       });
       throw new axios.Cancel(`Duplicate request skipped: ${requestKey}`);
-    } else {
-      pendingRequests.set(shortId, true);
     }
+
+    pendingRequests.set(shortId, true);
+
     const date = Date.now();
     const requestSignature = createRequestSignature(config, date);
     const clientSignature = getClientSignature(date, requestSignature);
@@ -211,7 +214,6 @@ const createAxiosClient = (): AxiosInstance => {
     );
 
     const headers = {
-      // 'Content-Type': 'application/json',
       ...config.headers,
       Accept: 'application/json',
       ...commonHeaders,
