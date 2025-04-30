@@ -199,7 +199,7 @@ const createAxiosClient = (): AxiosInstance => {
       });
       throw new axios.Cancel(`Duplicate request skipped: ${requestKey}`);
     } else {
-      pendingRequests.set(requestKey, true);
+      pendingRequests.set(shortId, true);
     }
     const date = Date.now();
     const requestSignature = createRequestSignature(config, date);
