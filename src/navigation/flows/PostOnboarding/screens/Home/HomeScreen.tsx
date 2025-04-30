@@ -506,13 +506,14 @@ const HomeScreen = ({ navigation }: Props) => {
     details['isNewUser'] = deviceKey.isNewUser.toString() || '';
     Purchases.setAttributes(details);
     const userId = details['userId'];
+    const uuid = userData?.userUuid;
     const apiKey =
       Platform.OS === 'ios'
         ? REVENUECAT_API_KEY_IOS
         : REVENUECAT_API_KEY_ANDROID;
     const configuration: PurchasesConfiguration = {
       apiKey,
-      appUserID: userId,
+      appUserID: uuid || userId,
     };
     Purchases.configure(configuration);
     if (__DEV__) {
