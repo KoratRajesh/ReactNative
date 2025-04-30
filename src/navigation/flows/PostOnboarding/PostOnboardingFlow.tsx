@@ -1715,7 +1715,7 @@ const PostOnboardingFlow = () => {
       if (!authToken) return;
       AnalyticsManager.logEvent({
         eventType: EventEnum.FcmRegisterRequest,
-        eventName: 'notification register token refresh duplicate call',
+        eventName: 'notification register token refresh call',
         properties: {
           file: 'PostOnboardingFlow.tsx:1720',
           payload: {
@@ -1959,7 +1959,7 @@ const PostOnboardingFlow = () => {
       if (!authToken) return;
       AnalyticsManager.logEvent({
         eventType: EventEnum.FcmRegisterRequest,
-        eventName: 'notification register token refresh duplicate call',
+        eventName: 'notification register token refresh call',
         properties: {
           file: 'PostOnboardingFlow.tsx:1964',
           payload: {

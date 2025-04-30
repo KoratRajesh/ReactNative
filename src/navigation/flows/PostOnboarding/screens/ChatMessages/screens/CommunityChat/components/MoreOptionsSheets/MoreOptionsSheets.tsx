@@ -117,7 +117,7 @@ const MoreOptionsSheets = forwardRef<MoreOptionsRef, Props>(
         await NotificationManager.updatePreferencesOnServer(preferencesPayload);
         AnalyticsManager.logEvent({
           eventType: EventEnum.FcmRegisterRequest,
-          eventName: 'notification register token refresh duplicate call',
+          eventName: 'notification register token refresh call',
           properties: {
             file: 'MoreOptionsSheets.tsx:122',
             payload: preferencesPayload,
@@ -136,7 +136,7 @@ const MoreOptionsSheets = forwardRef<MoreOptionsRef, Props>(
         });
         AnalyticsManager.logEvent({
           eventType: EventEnum.FcmRegisterRequest,
-          eventName: 'notification register token refresh duplicate call',
+          eventName: 'notification register token refresh call',
           properties: {
             file: 'MoreOptionsSheets.tsx:141',
             payload: {

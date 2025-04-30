@@ -69,7 +69,7 @@ const CommunityNotificationTile = () => {
       fetchChannels();
       AnalyticsManager.logEvent({
         eventType: EventEnum.FcmRegisterRequest,
-        eventName: 'notification register token refresh duplicate call',
+        eventName: 'notification register token refresh call',
         properties: {
           file: 'CommunityNotificationTile.tsx:74',
           payload: preferencesPayload,
@@ -88,7 +88,7 @@ const CommunityNotificationTile = () => {
       });
       AnalyticsManager.logEvent({
         eventType: EventEnum.FcmRegisterRequest,
-        eventName: 'notification register token refresh duplicate call',
+        eventName: 'notification register token refresh call',
         properties: {
           file: 'CommunityNotificationTile.tsx:93',
           payload: {

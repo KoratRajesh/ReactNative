@@ -26,7 +26,7 @@ const NotificationSection = () => {
         await NotificationManager.requestPermission();
         AnalyticsManager.logEvent({
           eventType: EventEnum.FcmRegisterRequest,
-          eventName: 'notification register token refresh duplicate call',
+          eventName: 'notification register token refresh call',
           properties: {
             file: 'NotificationSection.tsx:31',
             payload: {
@@ -64,7 +64,7 @@ const NotificationSection = () => {
           setIsEnabled(isPermissionGranted);
           AnalyticsManager.logEvent({
             eventType: EventEnum.FcmRegisterRequest,
-            eventName: 'notification register token refresh duplicate call',
+            eventName: 'notification register token refresh call',
             properties: {
               file: 'NotificationSection.tsx:70',
               payload: {

@@ -28,7 +28,7 @@ const NotificationsTile = () => {
         });
         AnalyticsManager.logEvent({
           eventType: EventEnum.FcmRegisterRequest,
-          eventName: 'notification register token refresh duplicate call',
+          eventName: 'notification register token refresh call',
           properties: {
             file: 'NotificationsTile.tsx:33',
             payload: {
@@ -67,7 +67,7 @@ const NotificationsTile = () => {
           });
           AnalyticsManager.logEvent({
             eventType: EventEnum.FcmRegisterRequest,
-            eventName: 'notification register token refresh duplicate call',
+            eventName: 'notification register token refresh call',
             properties: {
               file: 'NotificationsTile.tsx:72',
               payload: {
