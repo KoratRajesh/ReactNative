@@ -1,6 +1,6 @@
 import { Dimensions, StyleSheet } from 'react-native';
 
-import { colors } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   card: {
@@ -55,6 +55,7 @@ const styles = StyleSheet.create({
   povItemWrap: {
     flex: 1,
     justifyContent: 'center',
+    marginHorizontal: dimensions[3],
   },
 });
 

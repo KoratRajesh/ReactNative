@@ -36,7 +36,7 @@ const Navigator = () => {
     primitiveStorage.getBoolean(StorageKeys.IsAssasinBlocked) ?? false
   );
 
-  const swapOldAuthToken = useAuth((auth) => auth.swapOldAuthToken);
+  // const swapOldAuthToken = useAuth((auth) => auth.swapOldAuthToken);
 
   const clearAuthData = useAuth((state) => state.clearAuthData);
 
@@ -90,12 +90,12 @@ const Navigator = () => {
     [clearAuthData]
   );
 
-  useEffect(() => {
-    const refreshToken = primitiveStorage.getString(StorageKeys.RefreshToken);
-    if (!refreshToken && isSignedIn) {
-      swapOldAuthToken();
-    }
-  }, [isSignedIn, swapOldAuthToken]);
+  // useEffect(() => {
+  //   const refreshToken = primitiveStorage.getString(StorageKeys.RefreshToken);
+  //   if (!refreshToken && isSignedIn) {
+  //     swapOldAuthToken();
+  //   }
+  // }, [isSignedIn, swapOldAuthToken]);
 
   useEffect(() => {
     const listener = primitiveStorage.addOnValueChangedListener(

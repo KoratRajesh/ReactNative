@@ -86,7 +86,7 @@ const MatchItem = ({
       return <NewTag />;
     }
     if (!item.otherUserProfile.activityStatus) {
-      return null;
+      return <View />;
     }
     return <ActiveTag title={item.otherUserProfile.activityStatus} />;
   }, [isRecentMatch, item.otherUserProfile.activityStatus]);
@@ -141,7 +141,7 @@ const MatchItem = ({
             />
           </View>
         </Show>
-        {tagToRender}
+        <Show when={!isLocked}>{tagToRender}</Show>
       </Animated.View>
     </View>
   );
