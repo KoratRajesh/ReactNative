@@ -25,7 +25,7 @@ const TopCreatorsBottomSheet = () => {
     secondBadge,
     thirdBadge,
   } = useMemo(() => {
-    const title = leaderboardData?.ugcStats?.currentMonthTitle ?? '';
+    const title = leaderboardData?.ugcStats?.lastMonthTitle ?? '';
     const [firstUser, secondUser, thirdUser] =
       leaderboardData?.leaderboardLastMonthTop3Fc ?? [];
     const [firstCard, secondCard, thirdCard] = leaderboardData?.top3Cards ?? [];

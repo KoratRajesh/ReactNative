@@ -38,11 +38,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[6],
   },
+  monthBadge: {
+    backgroundColor: colors.common.black,
+    borderRadius: 10,
+    bottom: -dimensions[2],
+    paddingHorizontal: dimensions[2],
+    paddingVertical: dimensions[1.5],
+    position: 'absolute',
+  },
   rankInfoText: {
     color: colors.typography.onyx,
     paddingTop: dimensions[2],
     textAlign: 'center',
   },
+  shareBtnModal: { width: 'auto' },
+  shareBtnNoraml: { width: '100%' },
   titleText: { alignSelf: 'center' },
   userHandle: {
     color: colors.typography.vampireBlack,

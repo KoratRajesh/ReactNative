@@ -34,16 +34,8 @@ const YoureAtTopView = ({
   const para1 = leaderboardData?.top3Cards[myRank].para1;
   const badgeBgUrl = leaderboardData?.top3Cards[myRank].badgeBgUrl;
   const buttonTitle = leaderboardData?.top3Cards[myRank].banner;
-
-  // const queryClient = useQueryClient();
-  // const routeAndHideModal = () => {
-  //   queryClient.setQueryData(QueryKeyGenerator.UgcLeaderboardTopRank(), () => {
-  //     return {
-  //       showModal: false,
-  //     };
-  //   });
-  //   if (openLeaderboard) openLeaderboard();
-  // };
+  const showMonthBadge = true;
+  const monthBadgeColor = '#FFC892';
 
   return (
     <View style={styles.modalWrapper}>
@@ -63,22 +55,17 @@ const YoureAtTopView = ({
             source={{ uri: profileImage ?? '' }}
             style={styles.creatorPhoto}
           />
-          {/* <View
-            style={{
-              backgroundColor: colors.common.black,
-              paddingHorizontal: 4,
-              paddingVertical: 5,
-              borderRadius: 10,
-              position: 'absolute',
-              bottom: -10,
-            }}
-          >
-            <StyledText style={{ color: colors.common.white }}>
-              April’25
-            </StyledText>
-          </View> */}
+          <Show when={showMonthBadge}>
+            <View style={styles.monthBadge}>
+              <StyledText style={{ color: monthBadgeColor }}>
+                April’25
+              </StyledText>
+            </View>
+          </Show>
         </View>
-        <View style={styles.userHandleWrap}>
+        <View
+          style={[styles.userHandleWrap, showMonthBadge && { paddingTop: 10 }]}
+        >
           <StyledText style={styles.userHandle} variant="h4">
             {handleName}
           </StyledText>
@@ -89,14 +76,20 @@ const YoureAtTopView = ({
         </View>
         <StyledText style={styles.rankInfoText}>{para1}</StyledText>
       </View>
-      <PrimaryButton
-        label={buttonTitle ?? ''} //"Check leaderboard"
-        size={forModal ? 'lg' : 'xl'}
-        icon={
-          <ShareIcon color={colors.common.white} size={16} strokeWidth={2.4} />
-        }
-        onPress={openLeaderboard}
-      />
+      <View style={forModal ? styles.shareBtnModal : styles.shareBtnNoraml}>
+        <PrimaryButton
+          label={buttonTitle ?? 'Share with friends'}
+          size={forModal ? 'lg' : 'xl'}
+          icon={
+            <ShareIcon
+              color={colors.common.white}
+              size={16}
+              strokeWidth={2.4}
+            />
+          }
+          onPress={openLeaderboard}
+        />
+      </View>
       <Show when={forModal}>
         <Pressable style={styles.checkLeaderboard} onPress={openShareRankCard}>
           <StyledText style={styles.checkLeaderboardText} variant="b2-m">
