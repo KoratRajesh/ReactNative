@@ -175,7 +175,6 @@ const config: ExpoConfig = {
     '@react-native-firebase/auth',
     '@react-native-google-signin/google-signin',
     'expo-apple-authentication',
-    '@react-native-firebase/crashlytics',
     './plugin/manifest-edit',
     [
       'expo-contacts',
@@ -214,7 +213,7 @@ const config: ExpoConfig = {
       {
         ios: {
           useFrameworks: 'static',
-          deploymentTarget: '14.0',
+          deploymentTarget: '15.1',
         },
         android: {
           kotlinVersion: '1.8.0',

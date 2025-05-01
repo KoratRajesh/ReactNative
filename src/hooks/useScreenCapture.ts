@@ -1,16 +1,21 @@
 import { useEffect } from 'react';
 import { useIsFocused } from '@react-navigation/native';
-import {
-  enableSecureView,
-  disableSecureView,
-  forbidAndroidShare,
-  allowAndroidShare,
-} from 'react-native-prevent-screenshot-ios-android';
+// import {
+//   enableSecureView,
+//   disableSecureView,
+//   forbidAndroidShare,
+//   allowAndroidShare,
+// } from 'react-native-prevent-screenshot-ios-android'; //TOOD add a replacement for this
 import { Platform } from 'react-native';
 
 const useScreenCapture = () => {
   const isFocused = useIsFocused();
-
+  const {
+      enableSecureView=()=>{},
+      disableSecureView=()=>{},
+      forbidAndroidShare=()=>{},
+      allowAndroidShare=()=>{},
+    } = {}
   useEffect(() => {
     const activate = async () => {
       if (Platform.OS === 'android') {
