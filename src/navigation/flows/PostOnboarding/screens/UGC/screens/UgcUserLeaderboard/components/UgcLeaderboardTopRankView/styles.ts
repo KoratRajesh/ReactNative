@@ -14,6 +14,11 @@ const styles = StyleSheet.create({
     top: -150,
     width: '100%',
   },
+  shareCardWrapper: {
+    left: -9999,
+    position: 'absolute',
+    top: -9999,
+  },
   wrapper: {
     flex: 1,
     justifyContent: 'center',

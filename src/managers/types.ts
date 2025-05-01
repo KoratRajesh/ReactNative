@@ -271,4 +271,9 @@ export enum EventEnum {
   MemeInsightSnackbar = 'Meme Insight Snackbar',
   Preferences = 'Preferences',
   MemeInsightWidget = 'Meme insight widget',
+
+  //FC Leaderboard
+  FCMyMemes = 'FC my memes',
+  FCHomeScreen = 'FC home screen',
+  FCPopUp = 'FC pop-up',
 }

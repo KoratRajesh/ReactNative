@@ -34,9 +34,9 @@ const TopCreatorsBottomSheet = () => {
       firstUser,
       secondUser,
       thirdUser,
-      firstBadge: firstCard?.numberUrl,
-      secondBadge: secondCard?.numberUrl,
-      thirdBadge: thirdCard?.numberUrl,
+      firstBadge: firstCard?.bsUrl,
+      secondBadge: secondCard?.bsUrl,
+      thirdBadge: thirdCard?.bsUrl,
     };
   }, [leaderboardData]);
 

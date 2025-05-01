@@ -21,12 +21,14 @@ import FastImage from 'react-native-fast-image';
 import { Props } from './types';
 import {
   CalculatingScoreBottomSheet,
+  LeaderboardVictoryShareCard,
   MoreOptionBottomSheet,
   TopCreatorsBottomSheet,
   YoureAtTopView,
   YourEngagementThisMonthView,
 } from './components';
 import { useFetchFcLeaderboardData } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const UgcUserLeaderboardScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -78,7 +80,22 @@ const UgcUserLeaderboardScreen = ({ navigation }: Props) => {
     topCreatorsSheetRef.current?.present();
   };
 
+  const openShareRankCard = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.FCHomeScreen,
+      eventName: 'Share card',
+      properties: {
+        level: '“First”', //“Second”, “Third”
+        type: 'daily', //monthly,
+      },
+    });
+  };
+
   const onPressOpenTopCreators = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.FCHomeScreen,
+      eventName: 'Last month button',
+    });
     topCreatorsSheetRef.current?.present();
   };
 
@@ -207,7 +224,13 @@ const UgcUserLeaderboardScreen = ({ navigation }: Props) => {
           </View>
           <YourEngagementThisMonthView />
           <View style={styles.topRankInfoWrap}>
-            <YoureAtTopView forModal={false} />
+            <YoureAtTopView
+              forModal={false}
+              openShareRankCard={openShareRankCard}
+            />
+          </View>
+          <View style={styles.topRankInfoWrap}>
+            <LeaderboardVictoryShareCard />
           </View>
         </ScrollView>
       </View>

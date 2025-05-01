@@ -402,6 +402,10 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   const showFLoatingButton = useRef(true);
 
   const navigateLeaderboard = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.FCMyMemes,
+      eventName: 'Leaderboard opened',
+    });
     navigation.navigate('UGC', {
       screen: 'UgcUserLeaderboard',
     });
@@ -465,20 +469,10 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
             colors={gradients.extraDarkBlue}
             style={styles.headerGradient}
           />
-          {/* <Show
-            when={leaderboardIcon != null}
-            fallback={
-              <FastImage
-                source={require('@images/UGCFlow/leaderboard.webp')}
-                style={styles.leaderboardIcon}
-              />
-            }
-          > */}
           <FastImage
             source={{ uri: leaderboardIcon ?? '' }}
             style={styles.leaderboardIcon}
           />
-          {/* </Show> */}
           <StyledText style={styles.leaderboardText} variant="b2-m">
             {leaderboardData?.ugcStats.rankMessage}
           </StyledText>
