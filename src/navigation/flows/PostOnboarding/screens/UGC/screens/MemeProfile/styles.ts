@@ -63,6 +63,10 @@ const styles = StyleSheet.create({
   innerWrapper: {
     flex: 1,
   },
+  leaderboardIcon: {
+    aspectRatio: 1,
+    height: dimensions[4],
+  },
   leaderboardText: {
     color: colors.common.white,
     flex: 1,

@@ -6,7 +6,6 @@ import {
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
-  ContactIcon,
   DeleteMemeModal,
   FloatingButton,
   InfoIcon,
@@ -29,6 +28,7 @@ import { colors, dimensions, gradients } from '@foundation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useDeleteMemeMutation,
+  useFetchFcLeaderboardData,
   useFetchMemesQuery,
   useFetchUgcProfile,
   useTogglePublishSectionMutation,
@@ -85,6 +85,15 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
     memeId: currentMeme?.ugcMemeId ?? 0,
   });
   const isLongPress = useRef(false);
+  const { data: leaderboardData } = useFetchFcLeaderboardData({
+    select: (data) => data.data,
+  });
+  const rank = leaderboardData?.ugcStats.rank;
+  const leaderboardIcon =
+    rank != null && rank < 4
+      ? leaderboardData?.top3Cards?.[rank - 1]?.numberUrl
+      : leaderboardData?.ugcStats.leaderboardIcon;
+
   const { mutate } = useTogglePublishSectionMutation({
     onSuccess: () => {
       setTimeout(() => {
@@ -456,9 +465,22 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
             colors={gradients.extraDarkBlue}
             style={styles.headerGradient}
           />
-          <ContactIcon color={colors.background.tidalGreen} size={20} />
+          {/* <Show
+            when={leaderboardIcon != null}
+            fallback={
+              <FastImage
+                source={require('@images/UGCFlow/leaderboard.webp')}
+                style={styles.leaderboardIcon}
+              />
+            }
+          > */}
+          <FastImage
+            source={{ uri: leaderboardIcon ?? '' }}
+            style={styles.leaderboardIcon}
+          />
+          {/* </Show> */}
           <StyledText style={styles.leaderboardText} variant="b2-m">
-            Check the leaderboard
+            {leaderboardData?.ugcStats.rankMessage}
           </StyledText>
           <ArrowIcon color={colors.common.white} size={16} />
         </Pressable>
