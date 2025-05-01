@@ -213,6 +213,9 @@ const rotateRefreshToken = async ({ authToken, refreshToken }) => {
     StorageKeys.Is401BlockedTimestamp
   );
   if (isLoggedOut != undefined) {
+    setTimeout(() => {
+      primitiveStorage.set(StorageKeys.Is401Blocked, true);
+    }, 1000);
     throw new Error('User is logged out');
   }
   const response = await fetcher<{
