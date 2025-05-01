@@ -112,7 +112,7 @@ const PersonalityInsightsMainCard = ({
   const onTapAddToProfile = () => {
     // primitiveStorage.set(MetaInfoStorageKeys.ShouldHidePiProfileTip, true);
     setShowAddToToolTip(false);
-    // Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     // setTimeout(() => {
     //   addToProfileGuideSheetRef.current?.present();
     // }, 50);
@@ -497,12 +497,20 @@ const AnimatedSwitcher = ({
   onTapThatsMe,
   showInfoIcon,
 }) => {
-  const opacity = useRef(new Animated.Value(0)).current;
-  const scale = useRef(new Animated.Value(0.9)).current;
-
+  const skipNextAnimation = useRef(
+    showAddToMyProfile || showShareFeedback || isAddedInProfile
+  );
+  const opacity = useRef(new Animated.Value(skipNextAnimation ? 1 : 0)).current;
+  const scale = useRef(new Animated.Value(skipNextAnimation ? 1 : 0.9)).current;
   useEffect(() => {
+    if (showAddToMyProfile || showShareFeedback || isAddedInProfile) {
+      opacity.setValue(1);
+      scale.setValue(1);
+      skipNextAnimation.current = false;
+      return;
+    }
     opacity.setValue(0);
-    scale.setValue(0.8);
+    scale.setValue(0.9);
     Animated.sequence([
       Animated.timing(opacity, {
         toValue: 1,

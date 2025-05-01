@@ -2,6 +2,7 @@
  * TODO: Move the screen components from `screens` directory to `tabs` and rename every
  * screen from XXScreen to XXTabScreen.
  */
+
 import {
   AIBotFlow,
   ChatListScreen,
