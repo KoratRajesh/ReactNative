@@ -192,7 +192,7 @@ const createAxiosClient = (): AxiosInstance => {
         headers: config.headers,
         data: config.data,
         params: config.params,
-        pendingRequests: pendingRequests,
+        pendingRequests: JSON.stringify(pendingRequests),
       };
       AnalyticsManager.logEvent({
         eventType: EventEnum.ApiClientDuplicateRequest,
