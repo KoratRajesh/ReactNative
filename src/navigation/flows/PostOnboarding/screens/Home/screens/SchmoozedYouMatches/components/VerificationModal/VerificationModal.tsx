@@ -146,6 +146,17 @@ const NotificationTile = () => {
           authToken,
           isNotificationEnabled: isEnabled,
         });
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.FcmRegisterRequest,
+          eventName: 'notification register token refresh call',
+          properties: {
+            file: 'VerificationModal.tsx:153',
+            payload: {
+              authToken,
+              isNotificationEnabled: isEnabled,
+            },
+          },
+        });
       } else {
         openNotificationSettings();
       }
@@ -170,6 +181,17 @@ const NotificationTile = () => {
           await NotificationManager.updatePreferencesOnServer({
             authToken,
             isNotificationEnabled: isPermissionGranted,
+          });
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.FcmRegisterRequest,
+            eventName: 'notification register token refresh call',
+            properties: {
+              file: 'VerificationModal.tsx:189',
+              payload: {
+                authToken,
+                isNotificationEnabled: isPermissionGranted,
+              },
+            },
           });
         }
       } catch (error) {

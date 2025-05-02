@@ -9,16 +9,30 @@ const PATH_PREFIX = '/v3/users';
  * @param {ApiTypes.UserLocationApiPayload} authToken - The authentication token
  * @return {ApiTypes.UserLocationApiResponse} The response containing location data
  */
+let lastCallTime = 0;
+let lastPayload: string | null = null;
+const DEBOUNCE_TIME = 1000;
 export const postLocationData = async ({
   authToken,
   payload,
 }: ApiTypes.UserLocationApiPayload) => {
+  if (!authToken) {
+    throw new Error('Unauthorized');
+  }
+  const body = JSON.stringify(payload);
+  const currentPayload = body + authToken;
+  const now = Date.now();
+  if (lastPayload === currentPayload && now - lastCallTime < DEBOUNCE_TIME) {
+    return { error: 'Duplicate call' };
+  }
+  lastCallTime = now;
+  lastPayload = currentPayload;
   const { data } = await fetcher<ApiTypes.UserLocationApiResponse>(
     `${PATH_PREFIX}/profiles/me/location?onboarding=${payload.is_onboarding}`,
     {
       method: 'POST',
       headers: getHeaders({ authToken }),
-      body: JSON.stringify(payload),
+      body: body,
     }
   );
   return transformLocationData(data);
