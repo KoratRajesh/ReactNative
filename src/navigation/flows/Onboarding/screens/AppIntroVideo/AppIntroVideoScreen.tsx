@@ -29,6 +29,11 @@ import { QueryKeyGenerator } from '@utils';
 import { Gender } from '@types';
 import AnimatedLottieView from 'lottie-react-native';
 
+const menVideo =
+  'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media-public/static-assets/app-assets/india-intro-video/intro_for_men.m3u8';
+const femaleVideo =
+  'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media-public/static-assets/app-assets/india-intro-video/intro_for_women.m3u8';
+
 const AppIntroVideoScreen = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
   const wrapperTopStyle = { paddingTop: Math.max(top, dimensions[12]) };
@@ -62,10 +67,7 @@ const AppIntroVideoScreen = ({ navigation }: Props) => {
       return 'Male';
     }, []);
   };
-  const videoUrl =
-    useIntroVideo() === 'Female'
-      ? 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media-public/static-assets/app-assets/india-intro-video/intro_for_women.m3u8'
-      : 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media-public/static-assets/app-assets/india-intro-video/intro_for_men.m3u8';
+  const videoUrl = useIntroVideo() === 'Female' ? femaleVideo : menVideo;
 
   const onSubmit = useCallback(() => {
     AnalyticsManager.logEvent({
@@ -111,7 +113,6 @@ const AppIntroVideoScreen = ({ navigation }: Props) => {
       const currentProgress = position / duration;
       setProgress(currentProgress);
       if (currentProgress > 0.99) onSubmit();
-      console.log(currentProgress);
     }
   };
 

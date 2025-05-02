@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { dimensions } from '@foundation';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Gender } from '@types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const introLottie = {
   Female: require('@lottie/Onboarding/vibe-check-women.json'),
@@ -47,8 +48,12 @@ const IntroVibeCheckScreen = ({ navigation }: Props) => {
   const onAnimationFinish = () => {
     setShowGetStarted(true);
   };
-  const navigateToPremissionsScreen = () => {
-    navigation.navigate('AppIntroVideo'); //MemeSwipeFUE
+  const navigateToAppIntroVideoScreen = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingAnimationIntro,
+      eventName: 'Start schmoozing button',
+    });
+    navigation.navigate('AppIntroVideo');
   };
 
   useEffect(() => {
@@ -83,7 +88,7 @@ const IntroVibeCheckScreen = ({ navigation }: Props) => {
             <PrimaryButton
               label="Start Schmoozing"
               variant="white"
-              onPress={navigateToPremissionsScreen}
+              onPress={navigateToAppIntroVideoScreen}
             />
           </Animated.View>
         ) : null}
