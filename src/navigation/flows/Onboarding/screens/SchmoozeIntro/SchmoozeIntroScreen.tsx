@@ -164,6 +164,13 @@ const SchmoozeIntroScreen = ({ navigation }: Props) => {
     };
   }, []);
 
+  useEffect(() => {
+    const listener = navigation.addListener('beforeRemove', (e) => {
+      e.preventDefault();
+    });
+    return listener;
+  }, [navigation]);
+
   return (
     <ScreenFrame screenName="Onboarding">
       <View style={styles.wrapper}>

@@ -1,8 +1,6 @@
-import { Dimensions, StyleSheet } from 'react-native';
-import introLottie from '@lottie/Onboarding/vibe-check-men.json';
+import { StyleSheet } from 'react-native';
 import { colors, dimensions } from '@foundation';
 
-const { width } = Dimensions.get('window');
 const styles = StyleSheet.create({
   bgGradient: {
     height: '100%',
@@ -34,11 +32,16 @@ const styles = StyleSheet.create({
   getStartedWrap: {
     color: colors.primary.yaleBlue,
   },
-  lottie: {
-    aspectRatio: introLottie.w / introLottie.h,
+  loaderWrapper: {
+    alignItems: 'center',
+    height: '100%',
+    justifyContent: 'center',
     position: 'absolute',
-    top: 0,
-    width: width,
+    width: '100%',
+  },
+  lottie: {
+    aspectRatio: 1,
+    height: dimensions[15],
   },
   videoPlayerWrap: {
     flex: 1,

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { PrimaryButton, ScreenFrame } from '@components';
 import { Props } from './types';
 import { View } from 'react-native';
@@ -50,6 +50,13 @@ const IntroVibeCheckScreen = ({ navigation }: Props) => {
   const navigateToPremissionsScreen = () => {
     navigation.navigate('AppIntroVideo'); //MemeSwipeFUE
   };
+
+  useEffect(() => {
+    const listener = navigation.addListener('beforeRemove', (e) => {
+      e.preventDefault();
+    });
+    return listener;
+  }, [navigation]);
 
   return (
     <ScreenFrame screenName="Onboarding">
