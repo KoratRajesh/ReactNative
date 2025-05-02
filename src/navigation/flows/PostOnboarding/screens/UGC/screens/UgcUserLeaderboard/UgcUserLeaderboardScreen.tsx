@@ -10,11 +10,11 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { Platform, Pressable, ScrollView, View } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, View } from 'react-native';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, dimensions, gradients } from '@foundation';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Props } from './types';
 import {
@@ -28,6 +28,10 @@ import {
 } from './components';
 import { useFetchFcLeaderboardData } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
+import ViewShot, { captureRef } from 'react-native-view-shot';
+import LottieView from 'lottie-react-native';
+import { LoaderModal } from '../../../Home/components';
+import FcVictoryShareSheet from '../../components/FcVictoryShareSheet';
 
 const delay = Platform.OS === 'ios' ? 700 : 500;
 const MIN_DAY = 7;
@@ -39,6 +43,15 @@ const UgcUserLeaderboardScreen = ({ navigation }: Props) => {
   const menuSheetRef = useRef<BottomSheetRef>(null);
   const topCreatorsSheetRef = useRef<BottomSheetRef>(null);
   const calculatingScoreSheetRef = useRef<BottomSheetRef>(null);
+
+  const loaderRef = useRef<LottieView>(null);
+  const shareVictoryRef = useRef<ViewShot>(null);
+  const timestamp = new Date().toISOString().replace(/[:.-]/g, '');
+  const newFileName = `Schmooze_${timestamp}.png`;
+  const [loading, setLoading] = useState(false);
+  const [shareImageUrl, setShareImageUrl] = useState('');
+  const shareBottomSheetRef = useRef<BottomSheetRef>(null);
+
   const { data: leaderboardData } = useFetchFcLeaderboardData({
     select: (data) => ({
       ugcStats: data.data.ugcStats,
@@ -75,17 +88,6 @@ const UgcUserLeaderboardScreen = ({ navigation }: Props) => {
     }, delay);
   };
 
-  const openShareRankCard = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.FCHomeScreen,
-      eventName: 'Share card',
-      properties: {
-        level: '“First”', //“Second”, “Third”
-        type: 'daily', //monthly,
-      },
-    });
-  };
-
   const onPressOpenTopCreators = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.FCHomeScreen,
@@ -99,6 +101,64 @@ const UgcUserLeaderboardScreen = ({ navigation }: Props) => {
     setTimeout(() => {
       calculatingScoreSheetRef.current?.present();
     }, delay);
+  };
+
+  const openShareRankCard = async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.FCHomeScreen,
+      eventName: 'Share card',
+      properties: {
+        level: '“First”', //“Second”, “Third”
+        type: 'daily', //monthly,
+      },
+    });
+    // if (selectedInsight?.shareUrl) {
+    //   setShareImageUrl(selectedInsight.shareUrl);
+    //   shareBottomSheetRef.current?.present();
+    //   return;
+    // }
+    setLoading(true);
+    loaderRef.current?.play();
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    captureRef(shareVictoryRef, {
+      format: 'png',
+      quality: 1,
+      // result: 'base64',
+    }).then(
+      async (uri) => {
+        console.log('Image saved to:', uri);
+        const formattedUri = `file://${uri}`;
+        setShareImageUrl(formattedUri);
+        // const response = await uploadImageToS3({
+        //   filePath: uri,
+        //   type: 'SCHMOOZE_INSIGHTS',
+        //   // mime: 'png',
+        // });
+        // shareUrlMutate({
+        //   insightId: insightDataRef.current?.id,
+        //   shareUrl: response?.url ?? '',
+        // });
+        // console.log(response);
+        // setShareImageUrl(response?.url ?? '');
+        // if (insightDataRef.current)
+        //   insightDataRef.current = {
+        //     ...insightDataRef.current,
+        //     shareUrl: response?.url ?? '',
+        //   };
+        // setSelectedInsight((prev) => {
+        //   if (!prev) return prev;
+        //   return {
+        //     ...prev,
+        //     shareUrl: response?.url ?? '',
+        //   };
+        // });
+        // setLoading(false);
+        shareBottomSheetRef.current?.present();
+      },
+      (error) => {
+        console.error('Snapshot failed:', error);
+      }
+    );
   };
 
   return (
@@ -157,12 +217,21 @@ const UgcUserLeaderboardScreen = ({ navigation }: Props) => {
           </View>
           <YourEngagementThisMonthView />
           <Show when={imTopInLastMonth || isUserTodayInTop3}>
-            <View style={styles.topRankInfoWrap}>
-              <YoureAtTopView
-                forModal={false}
-                openShareRankCard={openShareRankCard}
-              />
-            </View>
+            <>
+              <ViewShot
+                ref={shareVictoryRef}
+                options={{ format: 'png', quality: 1, fileName: newFileName }}
+                style={styles.shareCardWrapper}
+              >
+                <LeaderboardVictoryShareCard />
+              </ViewShot>
+              <View style={styles.topRankInfoWrap}>
+                <YoureAtTopView
+                  forModal={false}
+                  openShareRankCard={openShareRankCard}
+                />
+              </View>
+            </>
           </Show>
           <View style={styles.topRankInfoWrap}>
             <LeaderboardVictoryShareCard />
@@ -181,6 +250,19 @@ const UgcUserLeaderboardScreen = ({ navigation }: Props) => {
       <BottomSheet ref={topCreatorsSheetRef} disableBottomPadding>
         <TopCreatorsBottomSheet />
       </BottomSheet>
+      <FcVictoryShareSheet
+        ref={shareBottomSheetRef}
+        data={{
+          shareUrl: shareImageUrl,
+        }}
+        onSubmit={() => {}}
+        onDismiss={() => {
+          shareBottomSheetRef.current?.dismiss();
+        }}
+      />
+      <Modal transparent visible={loading}>
+        <LoaderModal ref={loaderRef} />
+      </Modal>
     </ScreenFrame>
   );
 };

@@ -13,14 +13,15 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import FcVictoryShareSheet from '../../../../components/FcVictoryShareSheet';
 import {} from '@utils';
 import { useFetchFcLeaderboardData } from '@hooks';
-import { hasSeenModalToday, markModalAsShownToday } from '@utils/ugc/helper';
+import {
+  hasSeenModalToday,
+  markModalAsShownToday,
+  shouldShowCelebrationModal,
+} from '@utils/ugc/helper';
 
 const isFirstDayOfMonth = new Date().getDate() === 1;
 
-const UgcLeaderboardTopRankView = ({
-  openLeaderboard,
-}: // openShareRankCard,
-Props) => {
+const UgcLeaderboardTopRankView = ({ openLeaderboard }: Props) => {
   const lottieRef = useRef<AnimatedLottieView>(null);
   const [showConfetti, setShowConfetti] = useState(true);
   const { data: leaderboardData } = useFetchFcLeaderboardData({
@@ -59,19 +60,25 @@ Props) => {
   };
 
   useEffect(() => {
-    if (!hasSeenModalToday) {
+    if (!hasSeenModalToday()) {
       if (isUserInLastMonthTop3) {
         setTopRankUgcLeaderboardModal(true);
         markModalAsShownToday();
       } else if (isUserTodayInTop3) {
-        setTopRankUgcLeaderboardModal(true);
-        markModalAsShownToday();
+        const show = shouldShowCelebrationModal(leaderboardData?.ugcStats.rank);
+        if (show) {
+          setTopRankUgcLeaderboardModal(true);
+          markModalAsShownToday();
+        }
       }
     }
-  }, [isUserInLastMonthTop3, isUserTodayInTop3]);
+  }, [
+    isUserInLastMonthTop3,
+    isUserTodayInTop3,
+    leaderboardData?.ugcStats.rank,
+  ]);
 
   const onClose = () => {
-    console.log('====>');
     setTopRankUgcLeaderboardModal(false);
   };
 
@@ -186,11 +193,9 @@ Props) => {
         data={{
           shareUrl: shareImageUrl,
         }}
+        onSubmit={() => {}}
         onDismiss={() => {
           shareBottomSheetRef.current?.dismiss();
-        }}
-        onSubmit={() => {
-          // shareBottomSheetRef.current?.dismiss();
         }}
       />
       <Modal transparent visible={loading}>

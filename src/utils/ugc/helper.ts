@@ -31,12 +31,9 @@ const isUserPromoted = (currentRank: number): boolean => {
 };
 
 const shouldShowCelebrationModal = (currentRank?: number): boolean => {
-  const seenToday = hasSeenModalToday();
-  if (currentRank) {
-    const promoted = isUserPromoted(currentRank);
-    if (promoted) return true;
-  }
-  return !seenToday;
+  if (!currentRank) return false;
+  const promoted = isUserPromoted(currentRank);
+  return promoted;
 };
 
 export { markModalAsShownToday, hasSeenModalToday, shouldShowCelebrationModal };

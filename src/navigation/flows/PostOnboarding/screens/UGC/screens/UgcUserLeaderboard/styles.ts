@@ -38,6 +38,11 @@ const styles = StyleSheet.create({
     transform: [{ rotate: '90deg' }],
   },
   monthTitle: { color: colors.background.tidalGreen },
+  shareCardWrapper: {
+    left: -9999,
+    position: 'absolute',
+    top: -9999,
+  },
   titleView: {
     alignItems: 'center',
     flexDirection: 'row',

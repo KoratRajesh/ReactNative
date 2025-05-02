@@ -8,13 +8,13 @@ import { useFetchFcLeaderboardData } from '@hooks';
 import AnimatedLottieView from 'lottie-react-native';
 import { getFormattedDate } from '@utils';
 
-const MIN_DAY = 1;
+const MIN_DAY = 3;
 const today = new Date();
 const isNotInWaiting = today.getDate() > MIN_DAY;
 const fourthDayOfMonth = new Date(
   today.getFullYear(),
   today.getMonth(),
-  MIN_DAY
+  MIN_DAY + 1
 );
 
 const LeaderboardUsersList = () => {
