@@ -113,7 +113,7 @@ Props) => {
     <>
       <Pressable style={styles.card} onPress={onTapPOVCard}>
         <Pressable style={styles.header} onPress={onTapPOVCard}>
-          <StyledText style={styles.povHeaderText}>
+          <StyledText style={styles.povHeaderText} variant="b2-m">
             {listToRender.length > 0 ? `HERE’S HOW BOTH VIBE!` : 'VIBE MATCH!'}
           </StyledText>
         </Pressable>

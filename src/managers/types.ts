@@ -29,6 +29,9 @@ export enum AppsFlyerCampaignEnum {
 }
 
 export enum EventEnum {
+  ApiClientDuplicateRequest = 'API_CLIENT_DUPLICATE_REQUEST',
+  FcmRegisterRequest = 'FCM_REGISTER_REQUEST',
+  PostLocationDataRequest = 'POST_LOCATION_DATA_REQUEST',
   // app
   AppOpen = 'App Open',
 
