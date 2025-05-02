@@ -14,6 +14,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     width: dimensions[8],
   },
+  blurList: {
+    aspectRatio: 0.715,
+    width: '100%',
+  },
+  blurListWrap: {
+    backgroundColor: LEADERBOARD_BG,
+    borderRadius: borderRadii.lg,
+    gap: dimensions[5],
+    marginHorizontal: dimensions[5],
+    marginTop: dimensions[5],
+    overflow: 'hidden',
+  },
   headerWrapper: {
     alignItems: 'center',
     backgroundColor: HEADER_BG,
@@ -31,6 +43,20 @@ const styles = StyleSheet.create({
   },
   leaderboardBgGradient: {
     ...StyleSheet.absoluteFillObject,
+  },
+  lockIcon: {
+    backgroundColor: colors.primary.blueShadesBlue_8,
+    borderRadius: borderRadii.full,
+    padding: dimensions[2],
+  },
+  lockInfo: {
+    alignItems: 'center',
+    gap: dimensions[4],
+    height: '100%',
+    justifyContent: 'center',
+    paddingHorizontal: dimensions[5],
+    position: 'absolute',
+    width: '100%',
   },
   menuIcon: {
     marginLeft: 'auto',
@@ -59,6 +85,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.divider.dividerBlueDiv,
     paddingHorizontal: dimensions[5],
     paddingVertical: dimensions[6],
+  },
+  uploadAMemeText: {
+    color: colors.background.white,
+    paddingHorizontal: dimensions[5],
+    textAlign: 'center',
   },
   usersListInsideWrap: {
     backgroundColor: LEADERBOARD_BG,

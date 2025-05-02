@@ -4,6 +4,7 @@ import {
   BottomSheetRef,
   ForwardIcon,
   LeafIcon,
+  LockIcon,
   MenuHorizontalIcon,
   OutlinedText,
   ScreenFrame,
@@ -32,6 +33,7 @@ import ViewShot, { captureRef } from 'react-native-view-shot';
 import LottieView from 'lottie-react-native';
 import { LoaderModal } from '../../../Home/components';
 import FcVictoryShareSheet from '../../components/FcVictoryShareSheet';
+import FastImage from 'react-native-fast-image';
 
 const delay = Platform.OS === 'ios' ? 700 : 500;
 const MIN_DAY = 7;
@@ -71,6 +73,8 @@ const UgcUserLeaderboardScreen = ({ navigation }: Props) => {
       .some((entry) => entry.userId === leaderboardData?.ugcStats.userId) ??
     false;
   const imTopInLastMonth = today.getDate() <= MIN_DAY && isUserInLastMonthTop3;
+
+  const totalMyMemes = 0;
 
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack()) {
@@ -190,21 +194,48 @@ const UgcUserLeaderboardScreen = ({ navigation }: Props) => {
               colors={gradients.extraDarkBlue}
               style={styles.leaderboardBgGradient}
             />
-            <View style={styles.usersListInsideWrap}>
-              <View style={styles.titleView}>
-                <LeafIcon color={colors.typography.blueDisabled_2} size={14} />
-                <StyledText style={styles.monthTitle} variant="h3">
-                  {leaderboardData?.ugcStats?.currentMonthTitle ?? ''}
-                </StyledText>
-                <View style={{ transform: [{ scaleX: -1 }] }}>
+            <Show
+              when={totalMyMemes > 0}
+              fallback={
+                <View style={styles.blurListWrap}>
+                  <FastImage
+                    resizeMode="contain"
+                    source={require('@images/UGCFlow/blur-leaderboard.webp')}
+                    style={styles.blurList}
+                  />
+                  <View style={styles.lockInfo}>
+                    <View style={styles.lockIcon}>
+                      <LockIcon
+                        color={colors.primary.blueShadesBlue_1}
+                        size={16}
+                      />
+                    </View>
+                    <StyledText style={styles.uploadAMemeText}>
+                      Upload a meme to unlock the leaderboard.
+                    </StyledText>
+                  </View>
+                </View>
+              }
+            >
+              <View style={styles.usersListInsideWrap}>
+                <View style={styles.titleView}>
                   <LeafIcon
                     color={colors.typography.blueDisabled_2}
                     size={14}
                   />
+                  <StyledText style={styles.monthTitle} variant="h3">
+                    {leaderboardData?.ugcStats?.currentMonthTitle ?? ''}
+                  </StyledText>
+                  <View style={{ transform: [{ scaleX: -1 }] }}>
+                    <LeafIcon
+                      color={colors.typography.blueDisabled_2}
+                      size={14}
+                    />
+                  </View>
                 </View>
+                <LeaderboardUsersList />
               </View>
-              <LeaderboardUsersList />
-            </View>
+            </Show>
             <Pressable
               style={styles.lastMonthInfoWrap}
               onPress={onPressOpenTopCreators}
@@ -233,9 +264,9 @@ const UgcUserLeaderboardScreen = ({ navigation }: Props) => {
               </View>
             </>
           </Show>
-          <View style={styles.topRankInfoWrap}>
+          {/* <View style={styles.topRankInfoWrap}>
             <LeaderboardVictoryShareCard />
-          </View>
+          </View> */}
         </ScrollView>
       </View>
       <BottomSheet ref={menuSheetRef}>
