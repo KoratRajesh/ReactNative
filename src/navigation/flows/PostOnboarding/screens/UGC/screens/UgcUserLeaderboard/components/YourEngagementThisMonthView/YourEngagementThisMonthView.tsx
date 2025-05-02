@@ -24,12 +24,13 @@ const YourEngagementThisMonthView = () => {
         <View style={styles.statsValuesView}>
           <View style={styles.statsDetailsWrap}>
             <View style={styles.iconStateWrap}>
-              <ShareUpside
-                color={colors.typography.blueDisabled_2}
-                size={16}
-                strokeWidth={1.8}
-              />
-
+              <View style={styles.shareIcon}>
+                <ShareUpside
+                  color={colors.typography.blueDisabled_2}
+                  size={16}
+                  strokeWidth={1.8}
+                />
+              </View>
               <StyledText style={styles.statsValueText} variant="b-ultra">
                 {leaderboardData?.totalUploads}
               </StyledText>

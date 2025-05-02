@@ -8,7 +8,12 @@ const styles = StyleSheet.create({
   },
   headerTitle: { color: colors.typography.vampireBlack },
   headerTitleWrapper: {
+    elevation: 5,
     paddingHorizontal: dimensions[5],
+    shadowColor: colors.common.black,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.25,
+    shadowRadius: 6,
   },
   image: {
     aspectRatio: 0.96,

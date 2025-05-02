@@ -64,8 +64,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   leaderboardIcon: {
-    aspectRatio: 1,
     height: dimensions[4],
+    width: dimensions[4],
   },
   leaderboardText: {
     color: colors.common.white,

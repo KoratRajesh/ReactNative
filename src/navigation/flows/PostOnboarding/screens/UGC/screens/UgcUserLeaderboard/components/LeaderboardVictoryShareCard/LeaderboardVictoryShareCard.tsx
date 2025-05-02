@@ -14,11 +14,11 @@ const LeaderboardVictoryShareCard = () => {
       top3Cards: data.data.top3Cards,
     }),
   });
-  const heading = '#1 Top Creator on Schmooze! 🔥'; //leaderboardData?.top3Cards[myRank].heading;
+  const heading = '#1 Top Creator on Schmooze! 🔥';
   const myRank = leaderboardData?.ugcStats.rank ?? 0;
   const profileImage = leaderboardData?.ugcStats.profileImage ?? '';
   const handleName = leaderboardData?.ugcStats.name ?? '';
-  const para1 = 'My memes earned 500K+ laughs on Schmooze'; //leaderboardData?.top3Cards[myRank].para1;
+  const para1 = 'My memes earned 500K+ laughs on Schmooze in April’25.';
   const badgeBgUrl = leaderboardData?.top3Cards[myRank].badgeBgUrl;
   const showMonthBadge = true;
   const monthBadgeColor = '#FFC892';
@@ -39,8 +39,14 @@ const LeaderboardVictoryShareCard = () => {
             />
             <FastImage
               resizeMode="cover"
-              source={{ uri: profileImage ?? '' }}
               style={styles.creatorPhoto}
+              source={
+                profileImage
+                  ? {
+                      uri: profileImage,
+                    }
+                  : require('@images/UGCFlow/turtle.webp')
+              }
             />
             <Show when={showMonthBadge}>
               <View style={styles.monthBadge}>

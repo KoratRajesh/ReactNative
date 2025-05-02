@@ -490,6 +490,12 @@ const HomeScreen = ({ navigation }: Props) => {
     });
   };
 
+  const openLeaderboard = () => {
+    navigation.navigate('UGC', {
+      screen: 'UgcUserLeaderboard',
+    });
+  };
+
   return (
     <>
       <BottomSheetProvider>
@@ -647,7 +653,7 @@ const HomeScreen = ({ navigation }: Props) => {
             }
           />
         </Modal>
-        <UgcLeaderboardTopRankView />
+        <UgcLeaderboardTopRankView openLeaderboard={openLeaderboard} />
         <BottomSheet ref={ratingReviewRef}>
           <RatingReviewInterventionContent
             onDismiss={onDismissRatingReview}

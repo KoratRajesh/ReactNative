@@ -4,7 +4,6 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   bgGradient: {
     ...StyleSheet.absoluteFillObject,
-    borderRadius: borderRadii.lg,
   },
   creatorAvtar: {
     alignItems: 'center',
@@ -32,7 +31,9 @@ const styles = StyleSheet.create({
   },
   modalWrapper: {
     backgroundColor: colors.common.white,
+    borderColor: colors.monoVariants.chillGrey_2,
     borderRadius: borderRadii.lg,
+    borderWidth: 1,
     overflow: 'hidden',
   },
   monthBadge: {
@@ -57,6 +58,7 @@ const styles = StyleSheet.create({
   },
   titleText: {
     alignSelf: 'center',
+    paddingHorizontal: dimensions[2],
     textAlign: 'center',
   },
   userHandle: {

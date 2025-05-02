@@ -470,6 +470,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
             style={styles.headerGradient}
           />
           <FastImage
+            resizeMode="contain"
             source={{ uri: leaderboardIcon ?? '' }}
             style={styles.leaderboardIcon}
           />

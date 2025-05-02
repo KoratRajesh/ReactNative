@@ -56,49 +56,79 @@ const TopCreatorsBottomSheet = () => {
           <LeafIcon color={colors.typography.blueDisabled} size={14} />
         </View>
       </View>
-      <View style={styles.creatorInfoWrapper}>
-        <View>
-          <FastImage
-            source={{ uri: firstUser?.profilePhoto ?? '' }}
-            style={styles.creatorImage}
-          />
-          <FastImage
-            source={{ uri: firstBadge ?? '' }}
-            style={styles.badgeIcon}
-          />
-        </View>
-        <StyledText style={styles.optionText} variant="b1-m">
-          {firstUser?.name}
-        </StyledText>
-      </View>
-      <View style={styles.secondThirdCreatorWrap}>
-        <View style={styles.creatorInfoWrapper}>
-          <View>
+      <View style={styles.creatorsWrap}>
+        <View style={[styles.creatorInfoWrapper, { paddingTop: 40 }]}>
+          <View style={{ width: 62 }}>
             <FastImage
-              source={{ uri: secondUser?.profilePhoto ?? '' }}
               style={styles.creatorImage}
+              source={
+                secondUser?.profilePhoto
+                  ? {
+                      uri: secondUser?.profilePhoto,
+                    }
+                  : require('@images/UGCFlow/turtle.webp')
+              }
             />
             <FastImage
               source={{ uri: secondBadge ?? '' }}
               style={styles.badgeIcon}
             />
           </View>
-          <StyledText style={styles.optionText} variant="b1-m">
+          <StyledText
+            numberOfLines={1}
+            style={styles.optionText}
+            variant="b2-m"
+          >
             {secondUser?.name}
           </StyledText>
         </View>
-        <View style={styles.creatorInfoWrapper}>
+        <View style={[styles.creatorInfoWrapper, { paddingTop: -8 }]}>
           <View>
             <FastImage
-              source={{ uri: thirdUser?.profilePhoto ?? '' }}
               style={styles.creatorImage}
+              source={
+                firstUser?.profilePhoto
+                  ? {
+                      uri: firstUser?.profilePhoto,
+                    }
+                  : require('@images/UGCFlow/turtle.webp')
+              }
+            />
+            <FastImage
+              source={{ uri: firstBadge ?? '' }}
+              style={styles.badgeIcon}
+            />
+          </View>
+          <StyledText
+            numberOfLines={1}
+            style={[styles.optionText, { bottom: 40 }]}
+            variant="b2-m"
+          >
+            {firstUser?.name}
+          </StyledText>
+        </View>
+        <View style={[styles.creatorInfoWrapper, { paddingTop: 40 }]}>
+          <View>
+            <FastImage
+              style={styles.creatorImage}
+              source={
+                thirdUser?.profilePhoto
+                  ? {
+                      uri: thirdUser?.profilePhoto,
+                    }
+                  : require('@images/UGCFlow/turtle.webp')
+              }
             />
             <FastImage
               source={{ uri: thirdBadge ?? '' }}
               style={styles.badgeIcon}
             />
           </View>
-          <StyledText style={styles.optionText} variant="b1-m">
+          <StyledText
+            numberOfLines={1}
+            style={styles.optionText}
+            variant="b2-m"
+          >
             {thirdUser?.name}
           </StyledText>
         </View>

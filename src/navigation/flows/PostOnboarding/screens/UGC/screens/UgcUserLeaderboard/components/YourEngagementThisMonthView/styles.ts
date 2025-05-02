@@ -18,9 +18,10 @@ const styles = StyleSheet.create({
   },
   lableText: { color: colors.typography.onyx },
   sepratorView: {
-    backgroundColor: colors.divider.dividerBlueDiv,
+    backgroundColor: colors.divider.dividerWhiteDiv,
     width: 1.2,
   },
+  shareIcon: { top: 2 },
   statsDetailsWrap: {
     alignItems: 'center',
     flex: 1,

@@ -1,10 +1,19 @@
-import { borderRadii, colors, dimensions } from '@foundation';
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const LEADERBOARD_BG = '#62ACDE1F';
 const HEADER_BG = '#093858';
 
 const styles = StyleSheet.create({
+  backButton: {
+    alignItems: 'center',
+    aspectRatio: 1,
+    borderColor: colors.primary.yaleBlue,
+    borderRadius: borderRadii.full,
+    borderWidth: borderWidths.normal,
+    justifyContent: 'center',
+    width: dimensions[8],
+  },
   headerWrapper: {
     alignItems: 'center',
     backgroundColor: HEADER_BG,
@@ -23,36 +32,12 @@ const styles = StyleSheet.create({
   leaderboardBgGradient: {
     ...StyleSheet.absoluteFillObject,
   },
-  listWrapper: {
-    gap: dimensions[4],
-  },
   menuIcon: {
     marginLeft: 'auto',
     padding: dimensions[1],
     transform: [{ rotate: '90deg' }],
   },
   monthTitle: { color: colors.background.tidalGreen },
-  myRankTile: {
-    backgroundColor: colors.greenShades.gShadesGreen_8,
-    paddingVertical: dimensions[1],
-  },
-  profilePic: {
-    aspectRatio: 1,
-    borderRadius: borderRadii.full,
-    height: dimensions[6],
-  },
-  rankBadge: {
-    aspectRatio: 1,
-    height: dimensions[6],
-    position: 'absolute',
-  },
-  rankInfoView: {
-    alignItems: 'center',
-    aspectRatio: 1,
-    height: dimensions[6.5],
-    justifyContent: 'center',
-  },
-  rankNumberText: { color: colors.typography.blueDisabled_2 },
   titleView: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -70,12 +55,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[5],
     paddingVertical: dimensions[6],
   },
-  usersInfoWrap: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: dimensions[2],
-    paddingHorizontal: dimensions[5],
-  },
   usersListInsideWrap: {
     backgroundColor: LEADERBOARD_BG,
     borderRadius: borderRadii.lg,
@@ -84,8 +63,6 @@ const styles = StyleSheet.create({
     marginTop: dimensions[5],
     paddingVertical: dimensions[5],
   },
-  usersNameText: { color: colors.primary.blueShadesBlue_6, flex: 1 },
-  viewCountText: { color: colors.common.white },
   wrapper: {
     flex: 1,
   },

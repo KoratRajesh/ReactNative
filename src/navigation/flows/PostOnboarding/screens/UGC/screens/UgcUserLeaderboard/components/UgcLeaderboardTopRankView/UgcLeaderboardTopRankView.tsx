@@ -1,15 +1,21 @@
 import { Modal, Pressable, View } from 'react-native';
 import styles from './styles';
 import AnimatedLottieView from 'lottie-react-native';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import YoureAtTopView from '../YoureAtTopView';
-import { Show } from '@components';
+import { BottomSheetRef, Show } from '@components';
 import { Props } from './types';
 import ViewShot, { captureRef } from 'react-native-view-shot';
 import LeaderboardVictoryShareCard from '../LeaderboardVictoryShareCard';
 import { LoaderModal } from '@navigation/flows/PostOnboarding/screens/Home/components';
 import LottieView from 'lottie-react-native';
 import { AnalyticsManager, EventEnum } from '@managers';
+import FcVictoryShareSheet from '../../../../components/FcVictoryShareSheet';
+import {} from '@utils';
+import { useFetchFcLeaderboardData } from '@hooks';
+import { hasSeenModalToday, markModalAsShownToday } from '@utils/ugc/helper';
+
+const isFirstDayOfMonth = new Date().getDate() === 1;
 
 const UgcLeaderboardTopRankView = ({
   openLeaderboard,
@@ -17,6 +23,15 @@ const UgcLeaderboardTopRankView = ({
 Props) => {
   const lottieRef = useRef<AnimatedLottieView>(null);
   const [showConfetti, setShowConfetti] = useState(true);
+  const { data: leaderboardData } = useFetchFcLeaderboardData({
+    select: (data) => ({
+      ugcStats: data.data.ugcStats,
+      leaderboardLastMonthTop3Fc: data.data.leaderboardLastMonthTop3Fc,
+      leaderboardTop10Fc: data.data.leaderboardTop10Fc,
+      top3Cards: data.data.top3Cards,
+    }),
+  });
+
   const [topRankUgcLeaderboardModal, setTopRankUgcLeaderboardModal] =
     useState(false);
   const shareVictoryRef = useRef<ViewShot>(null);
@@ -24,10 +39,36 @@ Props) => {
   const newFileName = `Schmooze_${timestamp}.png`;
   const [loading, setLoading] = useState(false);
   const loaderRef = useRef<LottieView>(null);
+  const shareBottomSheetRef = useRef<BottomSheetRef>(null);
+  const [shareImageUrl, setShareImageUrl] = useState('');
+
+  const isUserInLastMonthTop3 =
+    isFirstDayOfMonth &&
+    (leaderboardData?.leaderboardLastMonthTop3Fc?.some(
+      (entry) => entry.userId === leaderboardData?.ugcStats.userId
+    ) ??
+      false);
+  const isUserTodayInTop3 =
+    leaderboardData?.leaderboardTop10Fc
+      .slice(0, 3)
+      .some((entry) => entry.userId === leaderboardData?.ugcStats.userId) ??
+    false;
 
   const onAnimationFinish = () => {
     setShowConfetti(false);
   };
+
+  useEffect(() => {
+    if (!hasSeenModalToday) {
+      if (isUserInLastMonthTop3) {
+        setTopRankUgcLeaderboardModal(true);
+        markModalAsShownToday();
+      } else if (isUserTodayInTop3) {
+        setTopRankUgcLeaderboardModal(true);
+        markModalAsShownToday();
+      }
+    }
+  }, [isUserInLastMonthTop3, isUserTodayInTop3]);
 
   const onClose = () => {
     console.log('====>');
@@ -43,6 +84,7 @@ Props) => {
         type: 'daily', //monthly,
       },
     });
+    setTopRankUgcLeaderboardModal(false);
     if (openLeaderboard) openLeaderboard();
   };
 
@@ -66,11 +108,12 @@ Props) => {
     captureRef(shareVictoryRef, {
       format: 'png',
       quality: 1,
+      // result: 'base64',
     }).then(
       async (uri) => {
         console.log('Image saved to:', uri);
-        // const formattedUri = `file://${uri}`;
-        // setShareImageUrl(formattedUri);
+        const formattedUri = `file://${uri}`;
+        setShareImageUrl(formattedUri);
         // const response = await uploadImageToS3({
         //   filePath: uri,
         //   type: 'SCHMOOZE_INSIGHTS',
@@ -95,7 +138,8 @@ Props) => {
         //   };
         // });
         // setLoading(false);
-        // shareBottomSheetRef.current?.present();
+        setTopRankUgcLeaderboardModal(false);
+        shareBottomSheetRef.current?.present();
       },
       (error) => {
         console.error('Snapshot failed:', error);
@@ -137,6 +181,18 @@ Props) => {
           </Show>
         </View>
       </Modal>
+      <FcVictoryShareSheet
+        ref={shareBottomSheetRef}
+        data={{
+          shareUrl: shareImageUrl,
+        }}
+        onDismiss={() => {
+          shareBottomSheetRef.current?.dismiss();
+        }}
+        onSubmit={() => {
+          // shareBottomSheetRef.current?.dismiss();
+        }}
+      />
       <Modal transparent visible={loading}>
         <LoaderModal ref={loaderRef} />
       </Modal>

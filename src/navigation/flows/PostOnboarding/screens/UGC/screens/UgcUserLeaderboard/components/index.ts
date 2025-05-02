@@ -5,3 +5,4 @@ export { default as YoureAtTopView } from './YoureAtTopView';
 export { default as CalculatingScoreBottomSheet } from './CalculatingScoreBottomSheet';
 export { default as YourEngagementThisMonthView } from './YourEngagementThisMonthView';
 export { default as LeaderboardVictoryShareCard } from './LeaderboardVictoryShareCard';
+export { default as LeaderboardUsersList } from './LeaderboardUsersList';

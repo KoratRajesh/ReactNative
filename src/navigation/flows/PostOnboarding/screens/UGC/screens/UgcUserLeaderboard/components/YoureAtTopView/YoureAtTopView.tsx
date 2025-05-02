@@ -52,8 +52,14 @@ const YoureAtTopView = ({
           />
           <FastImage
             resizeMode="cover"
-            source={{ uri: profileImage ?? '' }}
             style={styles.creatorPhoto}
+            source={
+              profileImage
+                ? {
+                    uri: profileImage,
+                  }
+                : require('@images/UGCFlow/turtle.webp')
+            }
           />
           <Show when={showMonthBadge}>
             <View style={styles.monthBadge}>
@@ -87,11 +93,11 @@ const YoureAtTopView = ({
               strokeWidth={2.4}
             />
           }
-          onPress={openLeaderboard}
+          onPress={openShareRankCard}
         />
       </View>
       <Show when={forModal}>
-        <Pressable style={styles.checkLeaderboard} onPress={openShareRankCard}>
+        <Pressable style={styles.checkLeaderboard} onPress={openLeaderboard}>
           <StyledText style={styles.checkLeaderboardText} variant="b2-m">
             Check leaderboard
           </StyledText>

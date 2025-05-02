@@ -9,18 +9,17 @@ import {
   ScreenFrame,
   Show,
   StyledText,
-  TopNavIconButton,
 } from '@components';
-import { FlatList, Pressable, ScrollView, View } from 'react-native';
+import { Platform, Pressable, ScrollView, View } from 'react-native';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, dimensions, gradients } from '@foundation';
-import { useCallback, useMemo, useRef } from 'react';
+import { useRef } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
-import FastImage from 'react-native-fast-image';
 import { Props } from './types';
 import {
   CalculatingScoreBottomSheet,
+  LeaderboardUsersList,
   LeaderboardVictoryShareCard,
   MoreOptionBottomSheet,
   TopCreatorsBottomSheet,
@@ -29,6 +28,10 @@ import {
 } from './components';
 import { useFetchFcLeaderboardData } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
+
+const delay = Platform.OS === 'ios' ? 700 : 500;
+const MIN_DAY = 7;
+const today = new Date();
 
 const UgcUserLeaderboardScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -45,26 +48,16 @@ const UgcUserLeaderboardScreen = ({ navigation }: Props) => {
     }),
   });
 
-  const { title, top3Cards, myUserId, finalList } = useMemo(() => {
-    const title = leaderboardData?.ugcStats?.currentMonthTitle ?? '';
-    const top3Cards = leaderboardData?.top3Cards ?? [];
-    const top10Users = leaderboardData?.leaderboardTop10Fc ?? [];
-    const myUserId = leaderboardData?.ugcStats?.userId;
-    const isUserInTop10 = top10Users.some((user) => user.userId === myUserId);
-    const myUserInfo = leaderboardData?.ugcStats;
-    const fallbackUserItem = {
-      userId: myUserInfo?.userId,
-      name: myUserInfo?.name,
-      profilePhoto: myUserInfo?.profileImage,
-      score: myUserInfo?.score,
-      rank: myUserInfo?.rank,
-    };
-    const finalList = isUserInTop10
-      ? top10Users
-      : [...top10Users, fallbackUserItem];
-
-    return { title, top3Cards, myUserId, finalList };
-  }, [leaderboardData]);
+  const isUserInLastMonthTop3 =
+    leaderboardData?.leaderboardLastMonthTop3Fc?.some(
+      (entry) => entry.userId === leaderboardData?.ugcStats.userId
+    ) ?? false;
+  const isUserTodayInTop3 =
+    leaderboardData?.leaderboardTop10Fc
+      .slice(0, 3)
+      .some((entry) => entry.userId === leaderboardData?.ugcStats.userId) ??
+    false;
+  const imTopInLastMonth = today.getDate() <= MIN_DAY && isUserInLastMonthTop3;
 
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack()) {
@@ -77,7 +70,9 @@ const UgcUserLeaderboardScreen = ({ navigation }: Props) => {
 
   const closeMenuAndShowTopCreators = () => {
     menuSheetRef.current?.dismiss();
-    topCreatorsSheetRef.current?.present();
+    setTimeout(() => {
+      topCreatorsSheetRef.current?.present();
+    }, delay);
   };
 
   const openShareRankCard = () => {
@@ -101,76 +96,22 @@ const UgcUserLeaderboardScreen = ({ navigation }: Props) => {
 
   const closeMenuAndShowCalculatingScore = () => {
     menuSheetRef.current?.dismiss();
-    calculatingScoreSheetRef.current?.present();
+    setTimeout(() => {
+      calculatingScoreSheetRef.current?.present();
+    }, delay);
   };
-
-  const renderItem = useCallback(
-    ({ index }) => {
-      const userData = finalList[index];
-      const topCardData = top3Cards[index];
-      const isSelected = userData?.userId === myUserId;
-      const isTop3 = index < 3;
-
-      return (
-        <View style={[styles.usersInfoWrap, isSelected && styles.myRankTile]}>
-          <View style={styles.rankInfoView}>
-            <Show
-              when={isTop3}
-              fallback={
-                <StyledText
-                  variant="b2-m"
-                  style={[
-                    styles.rankNumberText,
-                    isSelected && { color: colors.primary.yaleBlue },
-                  ]}
-                >
-                  {index + 1}
-                </StyledText>
-              }
-            >
-              <FastImage
-                source={{ uri: topCardData?.numberUrl ?? '' }}
-                style={styles.rankBadge}
-              />
-            </Show>
-          </View>
-          <FastImage
-            source={{ uri: userData?.profilePhoto ?? '' }}
-            style={styles.profilePic}
-          />
-          <StyledText
-            variant="b2-m"
-            style={[
-              styles.usersNameText,
-              isSelected && { color: colors.primary.yaleBlue },
-            ]}
-          >
-            {`${userData?.name ?? ''}${isSelected ? ' (You)' : ''}`}
-          </StyledText>
-          <StyledText
-            variant="b2-m"
-            style={[
-              styles.viewCountText,
-              isSelected && { color: colors.primary.yaleBlue },
-            ]}
-          >
-            {userData?.score ?? ''}
-          </StyledText>
-        </View>
-      );
-    },
-    [finalList, top3Cards, myUserId]
-  );
 
   return (
     <ScreenFrame colors={gradients.arcticBlue}>
       <View style={styles.wrapper}>
-        <LinearGradient colors={gradients.extraDarkBlue} style={styles.topBG} />
+        {/* <LinearGradient colors={gradients.extraDarkBlue} style={styles.topBG} /> */}
         <View style={[styles.headerWrapper, wrapperStyles]}>
-          <TopNavIconButton
-            icon={<BackWithShaftIcon color={colors.common.white} />}
-            onPress={navigateToPrevScreen}
-          />
+          <Pressable style={styles.backButton} onPress={navigateToPrevScreen}>
+            <BackWithShaftIcon
+              color={colors.background.white}
+              size={dimensions[4]}
+            />
+          </Pressable>
           <OutlinedText>Top creators</OutlinedText>
           <Pressable style={styles.menuIcon} onPress={onPressMoreOptions}>
             <MenuHorizontalIcon
@@ -193,7 +134,7 @@ const UgcUserLeaderboardScreen = ({ navigation }: Props) => {
               <View style={styles.titleView}>
                 <LeafIcon color={colors.typography.blueDisabled_2} size={14} />
                 <StyledText style={styles.monthTitle} variant="h3">
-                  {title}
+                  {leaderboardData?.ugcStats?.currentMonthTitle ?? ''}
                 </StyledText>
                 <View style={{ transform: [{ scaleX: -1 }] }}>
                   <LeafIcon
@@ -202,15 +143,7 @@ const UgcUserLeaderboardScreen = ({ navigation }: Props) => {
                   />
                 </View>
               </View>
-              <FlatList
-                contentContainerStyle={styles.listWrapper}
-                data={finalList}
-                renderItem={renderItem}
-                scrollEnabled={false}
-                keyExtractor={(item, index) =>
-                  item?.userId?.toString() ?? `user-${index}`
-                }
-              />
+              <LeaderboardUsersList />
             </View>
             <Pressable
               style={styles.lastMonthInfoWrap}
@@ -223,12 +156,14 @@ const UgcUserLeaderboardScreen = ({ navigation }: Props) => {
             </Pressable>
           </View>
           <YourEngagementThisMonthView />
-          <View style={styles.topRankInfoWrap}>
-            <YoureAtTopView
-              forModal={false}
-              openShareRankCard={openShareRankCard}
-            />
-          </View>
+          <Show when={imTopInLastMonth || isUserTodayInTop3}>
+            <View style={styles.topRankInfoWrap}>
+              <YoureAtTopView
+                forModal={false}
+                openShareRankCard={openShareRankCard}
+              />
+            </View>
+          </Show>
           <View style={styles.topRankInfoWrap}>
             <LeaderboardVictoryShareCard />
           </View>
@@ -243,7 +178,7 @@ const UgcUserLeaderboardScreen = ({ navigation }: Props) => {
       <BottomSheet ref={calculatingScoreSheetRef}>
         <CalculatingScoreBottomSheet />
       </BottomSheet>
-      <BottomSheet ref={topCreatorsSheetRef}>
+      <BottomSheet ref={topCreatorsSheetRef} disableBottomPadding>
         <TopCreatorsBottomSheet />
       </BottomSheet>
     </ScreenFrame>

@@ -26,9 +26,31 @@ const isWithinSameTimeFrame = (date1: number, date2: number): boolean => {
   return false;
 };
 
+const getOrdinal = (n: number): string => {
+  if (n > 3 && n < 21) return 'th';
+  switch (n % 10) {
+    case 1:
+      return 'st';
+    case 2:
+      return 'nd';
+    case 3:
+      return 'rd';
+    default:
+      return 'th';
+  }
+};
+
+const getFormattedDate = (inputDate?: Date): string => {
+  const date = inputDate ?? new Date();
+  const day = date.getDate();
+  const month = date.toLocaleString('default', { month: 'long' });
+  return `${day}${getOrdinal(day)} ${month}`;
+};
+
 export {
   isWithinLast24Hours,
   isWithinLastWeek,
   isWithinLast30Days,
   isWithinSameTimeFrame,
+  getFormattedDate,
 };

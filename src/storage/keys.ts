@@ -70,4 +70,6 @@ export enum MetaInfoStorageKeys {
   OnboardingUserInfo = 'user.onboardingUserInfo',
   ShouldHidePiProfileTip = 'user.shouldHidePiProfileTip',
   InsightsWidgetAppear = 'meta.insightsWidgetAppear',
+  FcVictoryModalLastShown = 'meta.fcVictoryModalLastShown',
+  FcUserPreviousRank = 'meta.fcUserPreviousRank',
 }
