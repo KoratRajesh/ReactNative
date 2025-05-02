@@ -379,7 +379,7 @@ const fetcher = async <TResponse>(
     handleLogout();
   } else if (errorCodeMapping === NetworkError.Blacklisted) {
     await keychainStorage.setItemAsync(StorageKeys.IsBlacklisted, 'true');
-    handleLogout();
+    primitiveStorage.set(StorageKeys.IsAssasinBlocked, true);
   } else if (errorCodeMapping === NetworkError.RotateRefreshToken) {
     primitiveStorage.set(StorageKeys.RotateRefreshToken, true);
   }
