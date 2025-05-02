@@ -175,6 +175,7 @@ const config: ExpoConfig = {
     '@react-native-firebase/auth',
     '@react-native-google-signin/google-signin',
     'expo-apple-authentication',
+    'expo-dev-client',
     './plugin/manifest-edit',
     [
       'expo-contacts',

@@ -30,6 +30,8 @@
 	<string>4.5.4</string>
 	<key>CFBundleSignature</key>
 	<string>????</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>12.0</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -140,7 +142,7 @@
 	<string>SplashScreen</string>
 	<key>UIRequiredDeviceCapabilities</key>
 	<array>
-		<string>armv7</string>
+		<string>arm64</string>
 	</array>
 	<key>UIStatusBarStyle</key>
 	<string>UIStatusBarStyleDefault</string>

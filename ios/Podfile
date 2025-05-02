@@ -15,29 +15,6 @@ install! 'cocoapods',
 
 prepare_react_native_project!
 
-# If you are using a `react-native-flipper` your iOS build will fail when `NO_FLIPPER=1` is set.
-# because `react-native-flipper` depends on (FlipperKit,...), which will be excluded. To fix this,
-# you can also exclude `react-native-flipper` in `react-native.config.js`
-#
-# ```js
-# module.exports = {
-#   dependencies: {
-#     ...(process.env.NO_FLIPPER ? { 'react-native-flipper': { platforms: { ios: null } } } : {}),
-#   }
-# }
-# ```
-# flipper_config = FlipperConfiguration.disabled
-# if ENV['NO_FLIPPER'] == '1' then
-#   # Explicitly disabled through environment variables
-#   flipper_config = FlipperConfiguration.disabled
-# elsif podfile_properties.key?('ios.flipper') then
-#   # Configure Flipper in Podfile.properties.json
-#   if podfile_properties['ios.flipper'] == 'true' then
-#     flipper_config = FlipperConfiguration.enabled(["Debug", "Release"])
-#   elsif podfile_properties['ios.flipper'] != 'false' then
-#     flipper_config = FlipperConfiguration.enabled(["Debug", "Release"], { 'Flipper' => podfile_properties['ios.flipper'] })
-#   end
-# end
 
 def find_and_replace(dir, findstr, replacestr)
   Dir[dir].each do |name|
@@ -56,8 +33,10 @@ target 'Schmooze' do
 # @generated begin AppsFlyer Strict Mode - expo prebuild (DO NOT MODIFY) sync-b29372208dd0dbd1274e957795cd756926086c3a
 $RNAppsFlyerStrictMode=false
 # @generated end AppsFlyer Strict Mode
-  use_expo_modules!
-  config = use_native_modules!
+  use_expo_modules!(
+    :path => '../node_modules/expo'
+  )
+  
   if ENV['EXPO_USE_COMMUNITY_AUTOLINKING'] == '1'
     config_command = ['node', '-e', "process.argv=['', '', 'config'];require('@react-native-community/cli').run()"];
   else
@@ -95,46 +74,6 @@ $RNAppsFlyerStrictMode=false
   pod 'WebEngage'
 
 
-  # post_install do |installer|
-  #   react_native_post_install(
-  #     installer,
-  #     config[:reactNativePath],
-  #     :mac_catalyst_enabled => false,
-  #     :ccache_enabled => podfile_properties['apple.ccacheEnabled'] == 'true',
-  #   )
-  
-  #   # Disable code signing for resource bundles (required for Xcode 14+)
-  #   installer.target_installation_results.pod_target_installation_results
-  #     .each do |pod_name, target_installation_result|
-  #     target_installation_result.resource_bundle_targets.each do |resource_bundle_target|
-  #       resource_bundle_target.build_configurations.each do |config|
-  #         config.build_settings['CODE_SIGNING_ALLOWED'] = 'NO'
-  #       end
-  #     end
-  #   end
-  
-  #   # Fix warning flags in BoringSSL-GRPC
-  #   installer.pods_project.targets.each do |target|
-  #     if target.name == 'BoringSSL-GRPC'
-  #       target.source_build_phase.files.each do |file|
-  #         if file.settings && file.settings['COMPILER_FLAGS']
-  #           flags = file.settings['COMPILER_FLAGS'].split
-  #           flags.reject! { |flag| flag == '-GCC_WARN_INHIBIT_ALL_WARNINGS' }
-  #           file.settings['COMPILER_FLAGS'] = flags.join(' ')
-  #         end
-  #       end
-  #     end
-  
-  #     # ✅ Add this block to adjust gRPC-Core config (if needed)
-  #     target.dependencies.each do |dep|
-  #       if dep.name.include?("gRPC-Core")
-  #         target.build_configurations.each do |config|
-  #           config.build_settings['CLANG_ENABLE_MODULES'] = 'YES'
-  #         end
-  #       end
-  #     end
-  #   end
-  # end
   
   post_install do |installer|
     react_native_post_install(
