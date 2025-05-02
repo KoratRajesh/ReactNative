@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "plugins": [
+      ["@react-native-firebase/app", {
+        "ios": {
+          "appDelegateImport": true,
+          "appDelegateSwift": true
+        }
+      }],
+      [
+        "@morrowdigital/watermelondb-expo-plugin",
+        {
+          "platforms": ["ios", "android"]
+        }
+      ]
+    ],
+    "ios": {
+      "bundleIdentifier": "com.schmooze.app",
+      "newArchEnabled": true
+    },
+    "android": {
+      "package": "com.schmooze.app",
+      "newArchEnabled": true,
+      "edgeToEdgeEnabled": true
+    }
+  }
+} 
