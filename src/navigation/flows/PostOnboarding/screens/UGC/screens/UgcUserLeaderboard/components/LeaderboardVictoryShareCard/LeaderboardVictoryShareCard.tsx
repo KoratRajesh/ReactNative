@@ -4,24 +4,51 @@ import styles from './styles';
 import { LinearGradient } from 'expo-linear-gradient';
 import FastImage from 'react-native-fast-image';
 import { useFetchFcLeaderboardData } from '@hooks';
+import { formatDateVariants } from '@utils';
 
 const COLORS = ['#FFFFFF', '#FFFAD6'];
+const isFirstDayOfMonth = new Date().getDate() === 1;
 
 const LeaderboardVictoryShareCard = () => {
   const { data: leaderboardData } = useFetchFcLeaderboardData({
     select: (data) => ({
       ugcStats: data.data.ugcStats,
       top3Cards: data.data.top3Cards,
+      leaderboardLastMonthTop3Fc: data.data.leaderboardLastMonthTop3Fc,
     }),
   });
-  const heading = '#1 Top Creator on Schmooze! 🔥';
-  const myRank = leaderboardData?.ugcStats.rank ?? 0;
+
+  const now = new Date();
+  const lastMonthDate = new Date(now.getFullYear(), now.getMonth(), 0);
+  const { fullDate } = formatDateVariants();
+  const { monthYear } = formatDateVariants(lastMonthDate);
+  const userId = leaderboardData?.ugcStats?.userId;
+  const laughs = leaderboardData?.ugcStats.usersReached ?? '';
+
+  const isUserInLastMonthTop3 =
+    leaderboardData?.leaderboardLastMonthTop3Fc?.some(
+      (entry) => entry.userId === userId
+    ) ?? false;
+  // const userTop3Index =
+  //   leaderboardData?.leaderboardLastMonthTop3Fc?.findIndex(
+  //     (entry) => entry.userId === userId
+  //   ) ?? -1;
+  // const myRankIndex = isUserInLastMonthTop3
+  //   ? userTop3Index
+  //   : (leaderboardData?.ugcStats.rank ?? 0) - 1;
+  const myRankIndex = 0; //TODO:
+
+  const heading = `#${myRankIndex + 1} Top Creator on Schmooze! 🔥`;
   const profileImage = leaderboardData?.ugcStats.profileImage ?? '';
-  const handleName = leaderboardData?.ugcStats.name ?? '';
-  const para1 = 'My memes earned 500K+ laughs on Schmooze in April’25.';
-  const badgeBgUrl = leaderboardData?.top3Cards[myRank].badgeBgUrl;
-  const showMonthBadge = true;
-  const monthBadgeColor = '#FFC892';
+  const badgeBgUrl = leaderboardData?.top3Cards[myRankIndex].badgeBgUrl;
+
+  const showMonthBadge = isUserInLastMonthTop3 && isFirstDayOfMonth;
+  const monthBadgeColor =
+    leaderboardData?.top3Cards[myRankIndex].highlightColor;
+
+  const infoText = showMonthBadge
+    ? `My memes earned ${laughs}+ laughs on Schmooze in ${monthYear}.`
+    : `My memes earned ${laughs}+ laughs on Schmooze on ${fullDate}`;
 
   return (
     <View style={styles.modalWrapper}>
@@ -63,14 +90,14 @@ const LeaderboardVictoryShareCard = () => {
             ]}
           >
             <StyledText style={styles.userHandle} variant="h4">
-              {handleName}
+              {leaderboardData?.ugcStats.name ?? ''}
             </StyledText>
             <FastImage
               source={require('@images/profile-verification-screen/blue-tick.webp')}
               style={styles.handleVerifiedIcon}
             />
           </View>
-          <StyledText style={styles.rankInfoText}>{para1}</StyledText>
+          <StyledText style={styles.rankInfoText}>{infoText}</StyledText>
         </View>
       </View>
       <View style={styles.schmoozeBadge}>

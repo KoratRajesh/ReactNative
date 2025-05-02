@@ -28,7 +28,7 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
   },
   statsInsideWrap: {
-    backgroundColor: colors.background.white,
+    backgroundColor: colors.primary.blueShadesBlue_11,
     borderRadius: borderRadii.md,
     gap: dimensions[3],
     padding: dimensions[3],

@@ -15,6 +15,7 @@ import FastImage from 'react-native-fast-image';
 import { useFetchFcLeaderboardData } from '@hooks';
 
 const COLORS = ['#FFFFFF', '#FFFAD6'];
+const isFirstDayOfMonth = new Date().getDate() === 1;
 
 const YoureAtTopView = ({
   forModal,
@@ -25,17 +26,34 @@ const YoureAtTopView = ({
     select: (data) => ({
       ugcStats: data.data.ugcStats,
       top3Cards: data.data.top3Cards,
+      leaderboardLastMonthTop3Fc: data.data.leaderboardLastMonthTop3Fc,
     }),
   });
-  const myRank = leaderboardData?.ugcStats.rank ?? 0;
-  const handleName = leaderboardData?.ugcStats.name ?? '';
-  const profileImage = leaderboardData?.ugcStats.profileImage ?? '';
-  const heading = leaderboardData?.top3Cards[myRank].heading;
-  const para1 = leaderboardData?.top3Cards[myRank].para1;
-  const badgeBgUrl = leaderboardData?.top3Cards[myRank].badgeBgUrl;
-  const buttonTitle = leaderboardData?.top3Cards[myRank].banner;
-  const showMonthBadge = true;
-  const monthBadgeColor = '#FFC892';
+  const userId = leaderboardData?.ugcStats?.userId;
+  const profileImage = leaderboardData?.ugcStats.profileImage;
+  const lastMonth = leaderboardData?.ugcStats.lastMonthTitle;
+
+  const isUserInLastMonthTop3 =
+    leaderboardData?.leaderboardLastMonthTop3Fc?.some(
+      (entry) => entry.userId === userId
+    ) ?? false;
+  const showMonthBadge = isUserInLastMonthTop3 && isFirstDayOfMonth;
+  // const userTop3Index =
+  //   leaderboardData?.leaderboardLastMonthTop3Fc?.findIndex(
+  //     (entry) => entry.userId === userId
+  //   ) ?? -1;
+  // const myRankIndex = showMonthBadge
+  //   ? userTop3Index
+  //   : (leaderboardData?.ugcStats.rank ?? 0) - 1;
+  const myRankIndex = 0; //TODO:
+  const badgeBgUrl = leaderboardData?.top3Cards[myRankIndex].badgeBgUrl;
+  const heading = leaderboardData?.top3Cards[myRankIndex].heading;
+  const buttonTitle = leaderboardData?.top3Cards[myRankIndex].banner;
+  const infoText = showMonthBadge
+    ? `You’re the #${myRankIndex + 1} Top creator on Schmooze in ${lastMonth}!`
+    : leaderboardData?.top3Cards[myRankIndex].para1;
+  const monthBadgeColor =
+    leaderboardData?.top3Cards[myRankIndex].highlightColor;
 
   return (
     <View style={styles.modalWrapper}>
@@ -73,14 +91,14 @@ const YoureAtTopView = ({
           style={[styles.userHandleWrap, showMonthBadge && { paddingTop: 10 }]}
         >
           <StyledText style={styles.userHandle} variant="h4">
-            {handleName}
+            {leaderboardData?.ugcStats.name ?? ''}
           </StyledText>
           <FastImage
             source={require('@images/profile-verification-screen/blue-tick.webp')}
             style={styles.handleVerifiedIcon}
           />
         </View>
-        <StyledText style={styles.rankInfoText}>{para1}</StyledText>
+        <StyledText style={styles.rankInfoText}>{infoText}</StyledText>
       </View>
       <View style={forModal ? styles.shareBtnModal : styles.shareBtnNoraml}>
         <PrimaryButton

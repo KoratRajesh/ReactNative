@@ -33,6 +33,7 @@ const LeaderboardUsersList = () => {
     const myUserId = leaderboardData?.ugcStats?.userId;
     const isUserInTop10 = top10Users.some((user) => user.userId === myUserId);
     const myUserInfo = leaderboardData?.ugcStats;
+    const myRank = myUserInfo?.rank;
     const fallbackUserItem = {
       userId: myUserInfo?.userId,
       name: myUserInfo?.name,
@@ -40,10 +41,10 @@ const LeaderboardUsersList = () => {
       score: myUserInfo?.score,
       rank: myUserInfo?.rank,
     };
-    const finalList = isUserInTop10
-      ? top10Users
-      : [...top10Users, fallbackUserItem];
-
+    const shouldAddFallback = !isUserInTop10 && typeof myRank === 'number';
+    const finalList = shouldAddFallback
+      ? [...top10Users, fallbackUserItem]
+      : top10Users;
     return { top3Cards, myUserId, finalList };
   }, [leaderboardData]);
 
@@ -52,13 +53,13 @@ const LeaderboardUsersList = () => {
       const userData = finalList[index];
       const topCardData = top3Cards[index];
       const isSelected = userData?.userId === myUserId;
-      const isTop3 = index < 3;
+      const isInTop3 = index < 3;
 
       return (
         <View style={[styles.usersInfoWrap, isSelected && styles.myRankTile]}>
           <View style={styles.rankInfoView}>
             <Show
-              when={isTop3}
+              when={isInTop3}
               fallback={
                 <StyledText
                   variant="b2-m"

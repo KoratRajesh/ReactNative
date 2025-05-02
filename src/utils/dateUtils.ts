@@ -40,6 +40,29 @@ const getOrdinal = (n: number): string => {
   }
 };
 
+const formatDateVariants = (date = new Date()) => {
+  const monthNames = [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ];
+  const day = date.getDate();
+  const month = monthNames[date.getMonth()];
+  const yearShort = date.getFullYear().toString().slice(-2); // e.g., '25'
+  const monthYear = `${month}’${yearShort}`;
+  const fullDate = `${day}${getOrdinal(day)} ${month}’${yearShort}`;
+  return { monthYear, fullDate };
+};
+
 const getFormattedDate = (inputDate?: Date): string => {
   const date = inputDate ?? new Date();
   const day = date.getDate();
@@ -53,4 +76,5 @@ export {
   isWithinLast30Days,
   isWithinSameTimeFrame,
   getFormattedDate,
+  formatDateVariants,
 };
