@@ -14,6 +14,7 @@ import { useInit } from '@hooks';
 SplashScreen.preventAutoHideAsync();
 
 if (__DEV__) {
+  import('../reactotron.config');
   LogBox.ignoreLogs([
     'Warning: findNodeHandle is deprecated in StrictMode.',
     'findNodeHandle is deprecated in StrictMode',

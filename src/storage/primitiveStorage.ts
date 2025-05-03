@@ -87,7 +87,7 @@ const primitiveStorage = {
       console.error('Error clearing storage:', error);
     }
   },
-  getBoolean: (key: string)=> {
+  getBoolean: (key: string) => {
     try {
       if (storage instanceof MMKV) {
         return storage.getBoolean(key);
@@ -99,6 +99,17 @@ const primitiveStorage = {
       console.error('Error getting boolean from storage:', error);
       return null;
     }
+  },
+  addOnValueChangedListener: (callback: (key: string) => void) => {
+    if (storage instanceof MMKV) {
+      const listener = storage.addOnValueChangedListener(callback);
+      return {
+        remove: () => listener.remove(),
+      };
+    }
+    return {
+      remove: () => {},
+    };
   },
 };
 
