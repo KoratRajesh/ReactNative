@@ -4,7 +4,7 @@ import NetInfo from '@react-native-community/netinfo';
 import { onlineManager, focusManager } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 import { loadAsync as loadFontsAsync } from 'expo-font';
-import appsFlyer from 'react-native-appsflyer';
+// import appsFlyer from 'react-native-appsflyer'; //TODO: fix this later
 import { GiphySDK } from '@giphy/react-native-sdk';
 import remoteConfig from '@react-native-firebase/remote-config';
 
@@ -38,7 +38,6 @@ const GIPHY_API_KEY: string = Constants.expoConfig?.extra?.giphyApiKey;
 // const UXCAM_APP_KEY: string = Constants.expoConfig?.extra?.uxCamAppKey;
 
 /** Sets up initial resources such as fonts, previously-saved auth token, etc. */
-
 const useInit = () => {
   const [isCriticalInitCompleted, completeCriticalInit] = useReducer(
     () => true,
@@ -288,7 +287,7 @@ const useInit = () => {
 
     // Giphy SDK configuration
     GiphySDK.configure({ apiKey: GIPHY_API_KEY });
-    appsFlyer.setOneLinkCustomDomains(
+   /* appsFlyer.setOneLinkCustomDomains(
       ['schmooze.onelink.me', 'link.schmooze.tech', 'join.schmooze.tech'],
       (a) => {
         console.log(a);
@@ -332,6 +331,7 @@ const useInit = () => {
     appsFlyer.onDeepLink((data) => {
       console.log(data, 'deeplink');
     });
+    */
     // UXCam SDK configuration
 
     // UxCam.optIntoSchematicRecordings; // - Add this to enable iOS screen recordings.

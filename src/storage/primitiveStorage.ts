@@ -5,7 +5,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 const STORAGE_ENCRYPTION_KEY: string =
   Constants.expoConfig?.extra?.storageEncryptionKey;
 
-let storage: unknown;
+let storage: MMKV | typeof AsyncStorage;
 
 try {
   storage = new MMKV({
@@ -85,6 +85,19 @@ const primitiveStorage = {
       }
     } catch (error) {
       console.error('Error clearing storage:', error);
+    }
+  },
+  getBoolean: (key: string)=> {
+    try {
+      if (storage instanceof MMKV) {
+        return storage.getBoolean(key);
+      } else {
+        // const value = storage.getItem(key);
+        // return value ? value === 'true' : null;
+      }
+    } catch (error) {
+      console.error('Error getting boolean from storage:', error);
+      return null;
     }
   },
 };

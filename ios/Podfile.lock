@@ -4418,6 +4418,7 @@ DEPENDENCIES:
   - "simdjson (from `/Users/aamir/Desktop/work/app/node_modules/@nozbe/simdjson`)"
   - VisionCamera (from `../node_modules/react-native-vision-camera`)
   - "WatermelonDB (from `../node_modules/@nozbe/watermelondb`)"
+  - WebEngage
   - Yoga (from `../node_modules/react-native/ReactCommon/yoga`)
 
 SPEC REPOS:
@@ -5011,6 +5012,6 @@ SPEC CHECKSUMS:
   WebEngage: db8d2eb3e230fa6d83e3f55fdd45dc51dbab3075
   Yoga: 50518ade05048235d91a78b803336dbb5b159d5d
 
-PODFILE CHECKSUM: 857a2e93a6162244ab05889cff29c8ac6aa73d1b
+PODFILE CHECKSUM: 53c1a79c629455552364cee1759f1321f351c5f2
 
 COCOAPODS: 1.16.2
