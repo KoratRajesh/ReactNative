@@ -40,7 +40,7 @@ import type { HomeScreenTabParamList, Props } from './types';
 import {
   InterventionQueryData,
   useAIBotFeatureQuery,
-  useAuth,
+  // useAuth,
   useChatListQuery,
   useFetchInitData,
   useInitDataMutation,
@@ -290,23 +290,34 @@ const HomeScreen = ({ navigation }: Props) => {
     checkWhitelistedRouting();
   }, [checkWhitelistedRouting]);
 
-  const authToken = useAuth((auth) => auth.token);
-  const updateFCMToken = useCallback(async () => {
-    const status = await NotificationManager.requestPermission();
-    if (!authToken) {
-      return;
-    }
+  // const authToken = useAuth((auth) => auth.token);
+  // const updateFCMToken = useCallback(async () => {
+  //   const status = await NotificationManager.requestPermission();
+  //   if (!authToken) {
+  //     return;
+  //   }
 
-    await NotificationManager.updatePreferencesOnServer({
-      isNotificationEnabled: status === 'GRANTED' ? true : false,
-      authToken,
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  //   await NotificationManager.updatePreferencesOnServer({
+  //     isNotificationEnabled: status === 'GRANTED' ? true : false,
+  //     authToken,
+  //   });
+  //   AnalyticsManager.logEvent({
+  //     eventType: EventEnum.FcmRegisterRequest,
+  //     eventName: 'notification register token refresh call',
+  //     properties: {
+  //       file: 'HomeScreen.tsx:306',
+  //       payload: {
+  //         authToken,
+  //         isNotificationEnabled: status === 'GRANTED' ? true : false,
+  //       },
+  //     },
+  //   });
+  //   // eslint-disable-next-line react-hooks/exhaustive-deps
+  // }, []);
 
-  useEffect(() => {
-    updateFCMToken();
-  }, [updateFCMToken]);
+  // useEffect(() => {
+  //   updateFCMToken();
+  // }, [updateFCMToken]);
 
   useEffect(() => {
     const routes = navigation.getState().routes;

@@ -10,9 +10,36 @@ import getClientSignature from './getClientSignature';
 import getCommonHeaders from './getCommonHeaders';
 import remoteConfig from '@react-native-firebase/remote-config';
 import { rotateRefreshToken } from '@api';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const API_ORIGIN: string = Constants.expoConfig?.extra?.apiOrigin;
+const handleLogout = () => {
+  setTimeout(() => {
+    primitiveStorage.set(StorageKeys.Is401Blocked, true);
+  }, 1000);
+  primitiveStorage.set(StorageKeys.Is401BlockedTimestamp, Date.now());
+};
 
+const base62Chars =
+  '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+function toBase62(wordArray: CryptoJS.lib.WordArray, length = 10): string {
+  const hex = wordArray.toString(CryptoJS.enc.Hex);
+  const bigint = BigInt('0x' + hex);
+  let result = '';
+  let value = bigint;
+
+  while (value > 0n && result.length < length) {
+    result = base62Chars[Number(value % 62n)] + result;
+    value = value / 62n;
+  }
+
+  return result.padStart(length, '0');
+}
+function generateShortDeterministicId(input: string, length = 10): string {
+  const hash = CryptoJS.SHA256(input);
+  return toBase62(hash, length);
+}
 const refreshExpiredTokenClosure = () => {
   let isCalled = false;
   let runningPromise:
@@ -21,7 +48,7 @@ const refreshExpiredTokenClosure = () => {
         authTokenExpiresIn: number;
         refreshToken: string;
       }>
-    | undefined = undefined;
+    | undefined;
 
   const retry = async (
     fn: () => Promise<{
@@ -31,15 +58,14 @@ const refreshExpiredTokenClosure = () => {
     }>,
     retriesLeft: number,
     interval: number
-  ): Promise<{
-    authToken: string;
-    authTokenExpiresIn: number;
-    refreshToken: string;
-  }> => {
+  ) => {
     try {
       return await fn();
-    } catch (error) {
-      if (retriesLeft === 0) {
+    } catch (error: any) {
+      const isLoggedOut = primitiveStorage.getNumber(
+        StorageKeys.Is401BlockedTimestamp
+      );
+      if (isLoggedOut != undefined || retriesLeft === 0) {
         throw error;
       }
 
@@ -49,35 +75,35 @@ const refreshExpiredTokenClosure = () => {
   };
 
   return async () => {
-    if (isCalled) {
-      return runningPromise;
-    } else {
-      isCalled = true;
-      try {
-        runningPromise = retry(
-          async () => {
-            const currentAuthToken = '';
-            const currentRefreshToken = '';
+    if (isCalled) return runningPromise;
+    isCalled = true;
+    try {
+      runningPromise = retry(
+        async () => {
+          const currentAuthToken =
+            primitiveStorage.getString(StorageKeys.AuthToken) || '';
+          const currentRefreshToken =
+            primitiveStorage.getString(StorageKeys.RefreshToken) || '';
 
-            return await rotateRefreshToken({
-              authToken: currentAuthToken,
-              refreshToken: currentRefreshToken,
-            });
-          },
-          5,
-          1000
-        ); // 5 retries, starting with a 1-second interval
+          if (!currentRefreshToken) {
+            handleLogout();
+            throw new Error('Empty refresh token — cannot refresh auth.');
+          }
+          const response = await rotateRefreshToken({
+            authToken: currentAuthToken,
+            refreshToken: currentRefreshToken,
+          });
+          return response;
+        },
+        5,
+        1000
+      );
 
-        const result = await runningPromise;
-        return result;
-      } catch (error) {
-        console.error('Failed to refresh token after all retries:', error);
-        throw error;
-      } finally {
-        // Reset isCalled to false after the promise is settled (either resolved or rejected)
-        isCalled = false;
-        runningPromise = undefined;
-      }
+      const result = await runningPromise;
+      return result;
+    } finally {
+      isCalled = false;
+      runningPromise = undefined;
     }
   };
 };
@@ -143,8 +169,41 @@ const createAxiosClient = (): AxiosInstance => {
   const axiosInstance = axios.create({
     timeout: 30000, // 10 seconds
   });
+  const pendingRequests = new Map<string, boolean>();
+
+  const getRequestKey = (config: AxiosRequestConfig): string => {
+    const { url, method, data, params, headers } = config;
+    const body = typeof data === 'string' ? data : JSON.stringify(data || {});
+    const query =
+      typeof params === 'string' ? params : JSON.stringify(params || {});
+    return `${method?.toUpperCase()}:${url}:${body}:${query}:${
+      headers?.Authorization || ''
+    }`;
+  };
 
   axiosInstance.interceptors.request.use(async (config) => {
+    const requestKey = getRequestKey(config);
+    const shortId = generateShortDeterministicId(requestKey);
+
+    if (pendingRequests.has(shortId)) {
+      const properties: Record<string, unknown> = {
+        url: config.url,
+        method: config.method,
+        headers: config.headers,
+        data: config.data,
+        params: config.params,
+        pendingRequests: JSON.stringify(pendingRequests),
+      };
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.ApiClientDuplicateRequest,
+        eventName: 'Duplicate API Request',
+        properties,
+      });
+      throw new axios.Cancel(`Duplicate request skipped: ${requestKey}`);
+    }
+
+    pendingRequests.set(shortId, true);
+
     const date = Date.now();
     const requestSignature = createRequestSignature(config, date);
     const clientSignature = getClientSignature(date, requestSignature);
@@ -155,7 +214,6 @@ const createAxiosClient = (): AxiosInstance => {
     );
 
     const headers = {
-      // 'Content-Type': 'application/json',
       ...config.headers,
       Accept: 'application/json',
       ...commonHeaders,
@@ -188,19 +246,26 @@ const createAxiosClient = (): AxiosInstance => {
       headers.Authorization = `${authTokenResponse.authToken}`;
     }
     config.headers = headers;
-
     return config;
   });
 
   axiosInstance.interceptors.response.use(
     (response) => {
+      const requestKey = getRequestKey(response.config);
+      const shortId = generateShortDeterministicId(requestKey);
+      pendingRequests.delete(shortId);
       return response;
     },
 
     async (error) => {
       const originalRequest = error.config;
-
-      if (error.response.status === 498) {
+      const requestKey = getRequestKey(originalRequest);
+      const shortId = generateShortDeterministicId(requestKey);
+      pendingRequests.delete(shortId);
+      if (
+        error.response?.status === 498 &&
+        !originalRequest.url?.includes('rotate')
+      ) {
         const authTokenResponse = await refreshExpiredToken();
         if (!authTokenResponse) {
           const errorCodeMapping =
@@ -215,7 +280,7 @@ const createAxiosClient = (): AxiosInstance => {
             ] = `retry-after-${responseHeaders['retry-after']}`;
           }
           if (errorCodeMapping === NetworkError.Logout) {
-            primitiveStorage.set(StorageKeys.Is401Blocked, true);
+            handleLogout();
           } else if (errorCodeMapping === NetworkError.Blacklisted) {
             await keychainStorage.setItemAsync(
               StorageKeys.IsBlacklisted,
@@ -257,7 +322,7 @@ const createAxiosClient = (): AxiosInstance => {
         extraInfo['cause'] = `retry-after-${responseHeaders['retry-after']}`;
       }
       if (errorCodeMapping === NetworkError.Logout) {
-        primitiveStorage.set(StorageKeys.Is401Blocked, true);
+        handleLogout();
       } else if (errorCodeMapping === NetworkError.Blacklisted) {
         await keychainStorage.setItemAsync(StorageKeys.IsBlacklisted, 'true');
         primitiveStorage.set(StorageKeys.IsAssasinBlocked, true);
@@ -288,9 +353,7 @@ const fetcher = async <TResponse>(
   if (baseUrl === '' || !baseUrl || !baseUrl.includes('https://')) {
     baseUrl = API_ORIGIN;
   }
-
   const apiPath = `${apiOrigin ?? baseUrl}${path}`;
-
   const response = await axiosClient.request<TResponse>({
     url: apiPath,
     data: config?.body,
@@ -299,15 +362,13 @@ const fetcher = async <TResponse>(
       Authorization: `${primitiveStorage.getString(StorageKeys.AuthToken)}`,
     },
   });
-
-  // const response = await fetch(apiPath, { ...config, headers: reqHeaders });
   const responseHeaders = response.headers ?? {};
   const parsedResponse = response.data;
 
   const statusCode = response.status;
   const extraInfo = {};
-
   if (response.status === 200) return parsedResponse as TResponse;
+
   if ('retry-after' in responseHeaders) {
     extraInfo['cause'] = `retry-after-${responseHeaders['retry-after']}`;
   }
@@ -315,7 +376,7 @@ const fetcher = async <TResponse>(
     NetworkErrorHandler.ErrorCodeMapping[statusCode] ?? NetworkError.NoAction;
 
   if (errorCodeMapping === NetworkError.Logout) {
-    primitiveStorage.set(StorageKeys.Is401Blocked, true);
+    handleLogout();
   } else if (errorCodeMapping === NetworkError.Blacklisted) {
     await keychainStorage.setItemAsync(StorageKeys.IsBlacklisted, 'true');
     primitiveStorage.set(StorageKeys.IsAssasinBlocked, true);
@@ -323,7 +384,6 @@ const fetcher = async <TResponse>(
     primitiveStorage.set(StorageKeys.RotateRefreshToken, true);
   }
   const readableLlogs = JSON.stringify(parsedResponse, null, 2);
-
   throw new Error(readableLlogs, extraInfo);
 };
 

@@ -1713,6 +1713,17 @@ const PostOnboardingFlow = () => {
   useEffect(() => {
     const listener = messaging().onTokenRefresh((token) => {
       if (!authToken) return;
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.FcmRegisterRequest,
+        eventName: 'notification register token refresh call',
+        properties: {
+          file: 'PostOnboardingFlow.tsx:1720',
+          payload: {
+            newToken: token,
+            authToken: authToken,
+          },
+        },
+      });
       NotificationManager.updateNewTokenToServer({
         authToken,
         newToken: token,
@@ -1946,6 +1957,17 @@ const PostOnboardingFlow = () => {
     mutate({});
     NotificationManager.getPermissionStatus().then((status) => {
       if (!authToken) return;
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.FcmRegisterRequest,
+        eventName: 'notification register token refresh call',
+        properties: {
+          file: 'PostOnboardingFlow.tsx:1964',
+          payload: {
+            isNotificationEnabled: status === 'GRANTED',
+            authToken: authToken,
+          },
+        },
+      });
       NotificationManager.updatePreferencesOnServer({
         isNotificationEnabled: status === 'GRANTED',
         authToken: authToken ?? '',
