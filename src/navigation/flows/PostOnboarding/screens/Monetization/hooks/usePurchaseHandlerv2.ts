@@ -5,6 +5,8 @@ import Purchases, {
 } from 'react-native-purchases';
 import { OfferSignature } from '@api/v1/iap/types';
 import { Platform } from 'react-native';
+import useVerifyPurchaseRevenueCat from '@hooks/revenuecat/useVerifyPurchaseRevenueCat';
+import { useFetchOfferProducts, useFetchProducts } from '@hooks';
 
 type SelectedPlan = {
   baseplanId: string;
@@ -18,7 +20,56 @@ const usePurchaseHandlerv2 = (
   onSuccess?: () => void,
   onError?: (error: string, pending: boolean, errorCode: string) => void
 ) => {
+  const [isAPendingPayment, setIsAPendingPayment] = useState(false);
+  const { refetch: refetchProducts } = useFetchProducts({});
+  const { refetch: refetchOfferProducts } = useFetchOfferProducts({});
   const [isProcessing, setIsProcessing] = useState(false);
+  const { mutate: verifyPurchaseRevenueCat } = useVerifyPurchaseRevenueCat({
+    onSuccess: (data) => {
+      const { status, text } = data;
+      switch (status) {
+        case 'PENDING':
+          if (onError) {
+            onError(text, true, 'PENDING_BACKEND');
+            setIsAPendingPayment(true);
+          }
+          break;
+        case 'CANCELLED':
+        case 'INVALID':
+          if (onError) {
+            onError(text, false, 'INVALID_BACKEND');
+          }
+          break;
+        case 'VERIFIED':
+          if (onSuccess && !isAPendingPayment) {
+            onSuccess();
+          }
+          break;
+        default:
+          break;
+      }
+      if (flow === 'normal') {
+        refetchProducts();
+      } else {
+        refetchOfferProducts();
+      }
+    },
+    onError: () => {
+      if (onError) {
+        onError(
+          'There was an issue verifying the payment. Please contact support.',
+          false,
+          'INVALID_BACKEND_PLAYSTORE'
+        );
+      }
+    },
+  });
+  const verifyPurchase = useCallback(
+    async (purchase: MakePurchaseResult) => {
+      verifyPurchaseRevenueCat({ payload: purchase });
+    },
+    [verifyPurchaseRevenueCat]
+  );
   const initiatePurchase = useCallback(
     async (productId: string) => {
       if (isProcessing) return;
@@ -43,9 +94,11 @@ const usePurchaseHandlerv2 = (
           throw new Error(`Package not found for product ID: ${productId}`);
         }
         // Make the purchase
-        const { productIdentifier } = await Purchases.purchasePackage(
+        const purchaseResult = await Purchases.purchasePackage(
           packageToPurchase
         );
+        const { productIdentifier } = purchaseResult;
+        await verifyPurchase(purchaseResult);
         if (productIdentifier === productId) {
           if (onSuccess) {
             onSuccess();
@@ -76,7 +129,7 @@ const usePurchaseHandlerv2 = (
         setIsProcessing(false);
       }
     },
-    [isProcessing, onError, onSuccess]
+    [isProcessing, onError, onSuccess, verifyPurchase]
   );
   const initiateSubscription = useCallback(
     async (
@@ -147,7 +200,7 @@ const usePurchaseHandlerv2 = (
         } else {
           purchaseResult = await Purchases.purchasePackage(packageToPurchase);
         }
-
+        await verifyPurchase(purchaseResult);
         if (
           Object.keys(purchaseResult.customerInfo.entitlements.active).length >
           0
@@ -183,7 +236,7 @@ const usePurchaseHandlerv2 = (
         setIsProcessing(false);
       }
     },
-    [isProcessing, onError, onSuccess]
+    [isProcessing, onError, onSuccess, verifyPurchase]
   );
 
   return {
