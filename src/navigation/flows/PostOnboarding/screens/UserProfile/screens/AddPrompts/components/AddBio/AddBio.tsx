@@ -1,3 +1,8 @@
+import AiFeedbackContainer, {
+  AiFeedbackContainerRef,
+} from '../AiFeedbackContainer';
+import { AnalyticsManager, EventEnum } from '@managers';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import {
   BottomSheet,
   BottomSheetRef,
@@ -6,23 +11,19 @@ import {
   TipsIcon,
 } from '@components';
 import { Keyboard, Pressable, TextInput, View } from 'react-native';
-import { colors } from '@foundation';
-import styles from './styles';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import Constants from 'expo-constants';
-import WritingBioTipsSheet from '../WritingBioTipsSheet';
-import TextArea from '../TextArea';
-import { AnswerFormProps } from '../../types';
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import Tip from '@components/oasis/Tooltip/Tip';
+import { useCallback, useEffect, useRef, useState } from 'react';
+
+import { AnswerFormProps } from '../../types';
+import Constants from 'expo-constants';
 import SavePromtFooter from '../SavePromtFooter';
-import AiFeedbackContainer, {
-  AiFeedbackContainerRef,
-} from '../AiFeedbackContainer';
-import { useAIPromptFeedback } from '@hooks';
+import TextArea from '../TextArea';
+import Tip from '@components/oasis/Tooltip/Tip';
+import WritingBioTipsSheet from '../WritingBioTipsSheet';
+import { colors } from '@foundation';
 import { debounce } from '@utils';
-import { AnalyticsManager, EventEnum } from '@managers';
+import styles from './styles';
+import { useAIPromptFeedback } from '@hooks';
 
 const ANSWER_MAX_LENGTH: number =
   Constants.expoConfig?.extra?.userPromptAnswerMaxLength;
@@ -145,6 +146,10 @@ const AddBio = ({
     };
   }, [initialAnswer]);
 
+  const onPressUseThis = () => {
+    textInputRef.current?.setNativeProps({ text: aiFeedback });
+  };
+
   return (
     <>
       <View style={styles.wrapper}>
@@ -157,6 +162,7 @@ const AddBio = ({
         <View style={styles.textAreaWrap}>
           <View style={styles.textAreaContainer}>
             <TextArea
+              ref={textInputRef}
               autoFocus
               multiline
               blurOnSubmit={false}
@@ -178,6 +184,7 @@ const AddBio = ({
               response={bioText}
               showFeedbackButton={showFeedbackButton}
               uiState={uiState}
+              onPressUseThis={onPressUseThis}
             />
           </View>
         </View>

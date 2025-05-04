@@ -1,27 +1,30 @@
-import { Keyboard, Pressable, View } from 'react-native';
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
-  StyledText,
-  SparkleIcon,
-  UnlikeIcon,
-  LikeIcon,
   AnimatedText,
+  BaseButton,
   BottomSheet,
   BottomSheetRef,
   Show,
+  SparkleIcon,
+  StyledText,
 } from '@components';
-
-import styles from './styles';
-import type { Props } from './types';
-import { colors } from '@foundation';
 import { useRef, useState } from 'react';
-import PromptFedbackSheet from '../PromptFedbackSheet';
-import Toast from 'react-native-toast-message';
-import { AnalyticsManager, EventEnum } from '@managers';
-import Animated, { FadeIn } from 'react-native-reanimated';
 
-const AiPromptContainer = ({ prompt, response, suggestionText }: Props) => {
+import PromptFedbackSheet from '../PromptFedbackSheet';
+import type { Props } from './types';
+import Toast from 'react-native-toast-message';
+import { View } from 'react-native';
+import { colors } from '@foundation';
+import styles from './styles';
+
+const AiPromptContainer = ({
+  prompt,
+  response,
+  suggestionText,
+  onPressUseThis,
+}: Props) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
-  const [feedback, setFeedback] = useState<'LIKED' | 'UNLIKED' | 'NA'>('NA');
+
   const [showFeedbackButtons, setShowFeedbackButtons] = useState(false);
 
   const logFeedback = (userFeedback: 'LIKED' | 'UNLIKED', reason?: string) => {
@@ -38,15 +41,14 @@ const AiPromptContainer = ({ prompt, response, suggestionText }: Props) => {
     });
   };
 
-  const handleFeedbackPress = (feedback: 'LIKED' | 'UNLIKED') => {
-    Keyboard.dismiss();
-    if (feedback === 'UNLIKED') {
-      bottomSheetRef.current?.present();
-    } else {
-      setFeedback(feedback);
-      logFeedback(feedback);
-    }
-  };
+  // const handleFeedbackPress = (feedback: 'LIKED' | 'UNLIKED') => {
+  //   Keyboard.dismiss();
+  //   if (feedback === 'UNLIKED') {
+  //     bottomSheetRef.current?.present();
+  //   } else {
+  //     logFeedback(feedback);
+  //   }
+  // };
 
   const onSubmitFeedbackText = (reason: string) => {
     bottomSheetRef.current?.dismiss();
@@ -54,7 +56,7 @@ const AiPromptContainer = ({ prompt, response, suggestionText }: Props) => {
       type: 'successToast',
       text1: 'Thank you for your feedback! We’ll use it to improve.',
     });
-    setFeedback('UNLIKED');
+
     logFeedback('UNLIKED', reason);
   };
 
@@ -64,7 +66,7 @@ const AiPromptContainer = ({ prompt, response, suggestionText }: Props) => {
         <View style={styles.titleWrapper}>
           <SparkleIcon color={colors.primary.blueShadesBlue_4} size={12} />
           <StyledText style={styles.title} variant="b2-m">
-            Try it this way
+            Schmooze AI suggests
           </StyledText>
         </View>
         <AnimatedText
@@ -75,7 +77,7 @@ const AiPromptContainer = ({ prompt, response, suggestionText }: Props) => {
         />
       </View>
       <Show when={showFeedbackButtons}>
-        <Animated.View
+        {/* <Animated.View
           entering={FadeIn.delay(200).duration(400)}
           style={styles.feedbackWrapper}
         >
@@ -86,7 +88,15 @@ const AiPromptContainer = ({ prompt, response, suggestionText }: Props) => {
           <Pressable onPress={() => handleFeedbackPress('UNLIKED')}>
             <UnlikeIcon isSelected={feedback === 'UNLIKED'} size={16} />
           </Pressable>
-        </Animated.View>
+        </Animated.View> */}
+        <View
+          style={{
+            width: '100%',
+            alignItems: 'flex-end',
+          }}
+        >
+          <BaseButton label="Use this" size="xs" onPress={onPressUseThis} />
+        </View>
       </Show>
       <BottomSheet ref={bottomSheetRef}>
         <PromptFedbackSheet onSubmit={onSubmitFeedbackText} />
