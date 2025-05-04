@@ -1681,7 +1681,7 @@ const PostOnboardingFlow = () => {
   const forceUpdateRef = useRef<BottomSheetRef>(null);
 
   useEffect(() => {
-    if (forceUpdate && forceUpdate.show) {
+    if (forceUpdate && forceUpdate.show && !__DEV__) {
       client.setQueryData(QueryKeyGenerator.MemeVideoPlay(), () => {
         return { playVideo: false, isMuted: true };
       });
