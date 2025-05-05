@@ -17,7 +17,7 @@ import {
 } from '@hooks';
 
 import Constants from 'expo-constants';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { MemePreferenceIntervention } from '@navigation/flows/PostOnboarding/interventions';
 import { QueryKeyGenerator } from '@utils';
 import { Show } from '@components';

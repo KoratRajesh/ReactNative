@@ -8,7 +8,7 @@ import {
   useSwipeableContent,
 } from '@hooks';
 
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 

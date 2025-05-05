@@ -24,7 +24,7 @@ import { useFetchInitData, useUserDetailsQuery } from '@hooks';
 
 import Animated from 'react-native-reanimated';
 import type { EditCardRef } from './components/Card/types';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { IncognitoOnModal } from '@navigation/flows/PostOnboarding/components';
 import { PauseInfoModal } from '@navigation/flows/Common';
 import type { Props } from './types';

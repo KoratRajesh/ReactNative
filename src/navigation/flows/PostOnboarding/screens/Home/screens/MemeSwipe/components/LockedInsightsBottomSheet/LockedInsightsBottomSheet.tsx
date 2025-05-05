@@ -1,6 +1,6 @@
 import { BottomSheet, BottomSheetRef, StyledText } from '@components';
 
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import LottieView from 'lottie-react-native';
 import { View } from 'react-native';
 import { forwardRef } from 'react';

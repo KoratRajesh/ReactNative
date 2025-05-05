@@ -1,6 +1,6 @@
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { PostOnboardingFlowStackParamList } from '../../types';
-import { Source } from 'react-native-fast-image';
+import { Source } from '@d11/react-native-fast-image';
 import { ImageRequireSource } from 'react-native';
 
 export type Props = NativeStackScreenProps<

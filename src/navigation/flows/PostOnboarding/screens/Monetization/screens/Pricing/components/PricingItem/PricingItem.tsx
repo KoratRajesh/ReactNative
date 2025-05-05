@@ -5,7 +5,7 @@ import { colors, dimensions, gradients } from '@foundation';
 import { useMemo, useState } from 'react';
 
 import ConsumableCard from '../ConsumableCard';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import FreePremiumCard from '../FreePremiumCard';
 import { LinearGradient } from 'expo-linear-gradient';
 import PopularChip from '../PopularChip';

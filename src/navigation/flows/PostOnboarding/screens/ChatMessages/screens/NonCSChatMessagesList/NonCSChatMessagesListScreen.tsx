@@ -74,7 +74,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BlockUserMeta } from '@api/v1/users/block/types';
 import { BottomMenuSheetContent } from './components';
 import CouponDetails from '../../components/Swiggy/CouponDetails';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { FlatList } from 'react-native-gesture-handler';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import { PreferenceTypes } from '../../../Preferences/types';

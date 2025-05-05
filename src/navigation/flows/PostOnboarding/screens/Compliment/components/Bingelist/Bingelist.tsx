@@ -1,5 +1,5 @@
 import { Dimensions, Platform, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { Props } from './types';
 import { useCallback, useEffect, useRef } from 'react';
 import * as Haptics from 'expo-haptics';

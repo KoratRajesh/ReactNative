@@ -16,7 +16,7 @@ import type { Props } from './types';
 import { SeedRef } from '../../types';
 import Toast from 'react-native-toast-message';
 import * as Haptics from 'expo-haptics';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
 import { MemeCategorySection, SeedData } from '@api/v3/tags/types';
 import { MemevibeSubtopicView } from '@navigation/flows/Common/ScreenWrappers/Memevibe/components';

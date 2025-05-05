@@ -24,7 +24,7 @@ import type { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { ProfileProgressBar } from '@navigation/flows/Onboarding/components';
 import Toast from 'react-native-toast-message';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { MemeCategorySection, SeedData } from '@api/v3/tags/types';
 import MemevibeSubtopicView from '../MemevibeSubtopicView';
 

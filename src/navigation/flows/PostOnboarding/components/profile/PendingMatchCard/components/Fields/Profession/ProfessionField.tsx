@@ -2,7 +2,7 @@ import { Show, StyledText } from '@components';
 import { View } from 'react-native';
 import { styles } from './styles';
 import type { Props, FieldProps, DividerProps, Fields } from './types';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
 import { Fragment, useMemo } from 'react';
 export const assetMap = {

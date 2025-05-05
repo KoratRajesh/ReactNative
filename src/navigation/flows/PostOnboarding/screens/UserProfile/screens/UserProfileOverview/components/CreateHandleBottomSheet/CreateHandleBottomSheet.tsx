@@ -15,7 +15,7 @@ import type { Props } from './types';
 import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { queryClient } from '@providers';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 
 const CreateHandleBottomSheet = ({
   handle,

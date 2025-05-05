@@ -56,7 +56,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AiInputRef } from './components/InputBox/types';
 import { Alert } from 'react-native';
 import AnimatedLottieView from 'lottie-react-native';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
 import LottieView from 'lottie-react-native';
 import { Props } from './types';

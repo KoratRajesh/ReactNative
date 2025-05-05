@@ -7,7 +7,7 @@ import {
 } from '@components';
 
 import { BasicDetailsTile } from '../../BasicDetailsTile';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { View } from 'react-native';
 import { colors } from '@foundation';
 import { useRef } from 'react';

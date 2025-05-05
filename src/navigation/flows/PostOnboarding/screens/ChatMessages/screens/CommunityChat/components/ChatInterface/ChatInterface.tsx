@@ -26,7 +26,7 @@ import {
 } from '@hooks';
 
 import { CommunityChatNavProp } from '../../types';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import InputBox from '../InputBox';
 import { KeyboardAdjustableFrame } from '../../../../components';
 import { MessageView } from '../../../NonCSChatMessagesList/components';

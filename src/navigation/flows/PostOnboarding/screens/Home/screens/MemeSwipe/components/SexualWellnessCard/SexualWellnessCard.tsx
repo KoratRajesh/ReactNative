@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useAIBotFeatureQuery, useAICreateChatroomMutation } from '@hooks';
 
 import { AIFeatureData } from '@hooks/ai-bot/useAIBotFeatureQuery';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { PostOnboardingNavigationProp } from '@navigation/flows/PostOnboarding/types';
 import { QueryKeyGenerator } from '@utils';
 import { StyledText } from '@components';

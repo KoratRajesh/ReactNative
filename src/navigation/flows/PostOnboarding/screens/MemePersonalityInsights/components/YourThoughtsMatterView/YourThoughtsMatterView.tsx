@@ -2,7 +2,7 @@ import { GradientBorderView, StyledText } from '@components';
 import { Pressable, View } from 'react-native';
 
 import AnimatedLottieView from 'lottie-react-native';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { Props } from './types';
 import styles from './styles';
 import { useRef } from 'react';

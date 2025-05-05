@@ -1,6 +1,6 @@
 import { forwardRef, useCallback, useEffect } from 'react';
 import { View } from 'react-native';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { Divider, HighlightedText, StyledText, Switch } from '@components';
 import { colors } from '@foundation';
 import styles from './styles';

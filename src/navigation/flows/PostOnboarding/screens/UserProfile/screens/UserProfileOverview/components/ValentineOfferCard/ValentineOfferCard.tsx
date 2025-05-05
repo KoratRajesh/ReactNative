@@ -9,7 +9,7 @@ import { CrossIcon, HighlightedText, StyledText } from '@components';
 import { Pressable, View } from 'react-native';
 import { colors, gradients } from '@foundation';
 
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Props } from './types';
 import styles from './styles';

@@ -147,7 +147,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import AnimatedLottieView from 'lottie-react-native';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { FirebaseMessagingTypes } from '@react-native-firebase/messaging';
 import Monetization from './screens/Monetization';
 import NetInfo from '@react-native-community/netinfo';

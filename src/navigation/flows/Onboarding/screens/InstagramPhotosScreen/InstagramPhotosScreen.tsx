@@ -14,7 +14,7 @@ import { InstagramMediaItem } from '@hooks/userDetails/useInstagramMediaQuery';
 import AnimatedLottieView from 'lottie-react-native';
 import { useEffect, useState } from 'react';
 import { Dimensions, Pressable, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { FlatList } from 'react-native-gesture-handler';
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

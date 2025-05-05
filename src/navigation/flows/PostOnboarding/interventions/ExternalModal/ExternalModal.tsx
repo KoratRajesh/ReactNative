@@ -6,7 +6,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import { convertBase100ToHex } from '@utils';
 import { Dimensions, Pressable, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { PostOnboardingFlowStackParamList } from '../../types';
 import styles from './styles';
 

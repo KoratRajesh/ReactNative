@@ -3,7 +3,7 @@ import { CompositeScreenProps } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { UserProfileScreenStackParamList } from '../../types';
 import { PurchasableGroupTypes } from '@types';
-import { FastImageProps } from 'react-native-fast-image';
+import { FastImageProps } from '@d11/react-native-fast-image';
 
 export type Props = CompositeScreenProps<
   NativeStackScreenProps<

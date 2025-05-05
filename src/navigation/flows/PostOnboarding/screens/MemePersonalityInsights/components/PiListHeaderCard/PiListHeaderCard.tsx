@@ -1,7 +1,7 @@
 import { Pressable, View } from 'react-native';
 import { QuestionIcon, Show, StyledText } from '@components';
 
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import UserPhotoNAppLogoRow from '../UserPhotoNAppLogoRow';
 import { dimensions } from '@foundation';
 import styles from './styles';

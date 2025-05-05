@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ActivityIndicator, Pressable } from 'react-native';
 import remoteConfig from '@react-native-firebase/remote-config';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 
 import { InnerShadowView, Show } from '@components';
 

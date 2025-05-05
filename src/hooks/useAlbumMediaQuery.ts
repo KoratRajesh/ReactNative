@@ -6,7 +6,7 @@ import { Logger, QueryKeyGenerator } from '@utils';
 import * as MediaLibrary from 'expo-media-library';
 import { Platform } from 'react-native';
 
-// import FastImage from 'react-native-fast-image';
+// import FastImage from '@d11/react-native-fast-image';
 // import { Dimensions } from 'react-native';
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;

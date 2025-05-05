@@ -19,7 +19,7 @@ import { colors } from '@foundation';
 import type { Props } from './types';
 import { useState } from 'react';
 import { Blurhash } from 'react-native-blurhash';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 
 const SCREEN_WIDTH = Dimensions.get('screen').width;
 

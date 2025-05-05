@@ -36,6 +36,7 @@
     "@aws-sdk/client-s3": "^3.654.0",
     "@aws-sdk/lib-storage": "^3.540.0",
     "@aws-sdk/s3-request-presigner": "^3.556.0",
+    "@d11/react-native-fast-image": "^8.9.2",
     "@devcycle/react-native-client-sdk": "^2.3.0",
     "@expo/config-plugins": "~10.0.0",
     "@giphy/react-native-sdk": "^3.2.4",
@@ -102,7 +103,6 @@
     "react-native-camera-kit": "^13.0.0",
     "react-native-detector": "^0.2.3",
     "react-native-device-info": "^10.11.0",
-    "react-native-fast-image": "^8.6.3",
     "react-native-gesture-handler": "^2.25.0",
     "react-native-get-random-values": "~1.11.0",
     "react-native-hyperlink": "^0.0.22",
@@ -115,7 +115,7 @@
     "react-native-mmkv": "3.2.0",
     "react-native-otp-verify": "^1.1.6",
     "react-native-pager-view": "6.7.1",
-    "react-native-reanimated": "^3.17.5",
+    "react-native-reanimated": "^3.6.1",
     "react-native-reanimated-carousel": "^3.5.1",
     "react-native-render-html": "^6.3.4",
     "react-native-safe-area-context": "^5.4.0",
@@ -142,6 +142,7 @@
     "zustand": "^4.1.4"
   },
   "devDependencies": {
+    "@babel/plugin-transform-shorthand-properties": "^7.23.3",
     "@babel/core": "^7.23.9",
     "@babel/plugin-proposal-decorators": "^7.23.9",
     "@babel/plugin-transform-class-static-block": "^7.26.0",

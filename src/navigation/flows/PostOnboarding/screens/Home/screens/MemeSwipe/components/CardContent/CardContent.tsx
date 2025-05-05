@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { Blurhash } from 'react-native-blurhash';
 import styles from './styles';
 // import RnVideo from 'react-native-video';

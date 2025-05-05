@@ -13,7 +13,7 @@ import colorSchemes from './colorScheme';
 import styles from './styles';
 
 import type { Props } from './types';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 
 const AnimatedRings = ({ children, colorScheme = 'blue' }: Props) => {
   const progress = useSharedValue(0);

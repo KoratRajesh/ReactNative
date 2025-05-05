@@ -5,7 +5,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { useNavigation } from '@react-navigation/native';
 import { useCallback, useMemo } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { NavigationProp } from '../../types';
 import PremiumChip from '../PremiumChip';
 import ProductChip from '../ProductChip';

@@ -14,7 +14,7 @@ import { useAuth, useLinkPreviewData } from '@hooks';
 
 import BubbleReplyTag from '../BubbleReplyTag';
 import { CommonCompliment, PersonalityInsightMsgCard } from './components';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import GifComponent from '../Gif';
 import Hyperlink from 'react-native-hyperlink';
 import type { Props } from './types';

@@ -10,7 +10,7 @@ import {
 
 import { AnalyticsManager } from '@managers';
 import { EventEnum } from '@managers';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import VerificationModal from '../VerificationModal';
 import { useFetchSyBucketData } from '@hooks';
 import { useRef } from 'react';

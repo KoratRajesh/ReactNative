@@ -4,7 +4,7 @@ import Animated, {
   withDelay,
   withTiming,
 } from 'react-native-reanimated';
-import FastImage, { FastImageProps } from 'react-native-fast-image';
+import FastImage, { FastImageProps } from '@d11/react-native-fast-image';
 import { Image, View } from 'react-native';
 import { LockIcon, Show, StyledText } from '@components';
 import { borderRadii, colors, gradients } from '@foundation';

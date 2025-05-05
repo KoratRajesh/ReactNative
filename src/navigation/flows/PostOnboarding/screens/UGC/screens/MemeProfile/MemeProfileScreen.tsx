@@ -45,7 +45,7 @@ import { styles } from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useToggleUgcSections } from '../../utils';
 import { SizeLimitBottomSheet } from '../MemeTagging/components';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { CreatorInfo, UgcDataInfoSheet } from '../../components';
 
 export const UGC_TABS: ITab[] = ['My profile', 'Memeverse'];

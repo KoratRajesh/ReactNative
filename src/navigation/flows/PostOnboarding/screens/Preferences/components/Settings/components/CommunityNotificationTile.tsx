@@ -6,7 +6,7 @@ import {
   useNotificationChannelQuery,
 } from '@hooks';
 import { CommunityNotificationSheet } from '../../../../../screens/ChatMessages/screens/CommunityChat/components/CommunityNotificationSheet';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { Platform } from 'react-native';
 import Tile from './Tile';
 import notifee from '@notifee/react-native';

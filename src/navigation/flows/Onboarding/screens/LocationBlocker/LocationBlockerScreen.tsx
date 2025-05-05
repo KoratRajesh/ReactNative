@@ -7,7 +7,7 @@ import {
 } from '@components';
 import * as Haptics from 'expo-haptics';
 import { colors, dimensions } from '@foundation';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

@@ -48,7 +48,7 @@ import {
 
 import { ActionModal } from './components';
 import AnimatedPicTileHeader from '../AnimatedPicTileHeader';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
 import { PaymentInvoiceModal } from '../../monetization';
 import { ScrollHandlerProvider } from '@navigation/flows/PostOnboarding/providers';

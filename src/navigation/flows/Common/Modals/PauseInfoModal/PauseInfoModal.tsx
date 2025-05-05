@@ -5,7 +5,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { convertBase100ToHex } from '@utils';
 import { useEffect } from 'react';
 import { Dimensions, Modal, Pressable, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 

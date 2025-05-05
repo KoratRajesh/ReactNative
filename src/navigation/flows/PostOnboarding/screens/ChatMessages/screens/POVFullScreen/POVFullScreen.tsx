@@ -25,7 +25,7 @@ import { useUserDetailsQuery, useVideoPlayQuery } from '@hooks';
 
 import { Blurhash } from 'react-native-blurhash';
 import { CompatibleCategories } from './components';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { HeartDivider } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields/HumorMatch/components/CompatibleCategories/components';
 import { LinearGradient } from 'expo-linear-gradient';
 import Pagination from '@components/oasis/Carousel/Pagination';

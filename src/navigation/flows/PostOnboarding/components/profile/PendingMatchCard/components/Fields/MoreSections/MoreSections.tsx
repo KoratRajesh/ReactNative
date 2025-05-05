@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import { Props } from './types';
 import { colors } from '@foundation';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import styles from './styles';
 import { StyledText } from '@components';
 import { useFetchInitData } from '@hooks';

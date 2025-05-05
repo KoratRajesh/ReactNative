@@ -1,5 +1,5 @@
 import { AppState, View } from 'react-native';
-import FastImage, { FastImageProps } from 'react-native-fast-image';
+import FastImage, { FastImageProps } from '@d11/react-native-fast-image';
 import styles from './styles';
 import { useAuth, useUserDetailsQuery } from '@hooks';
 import { useEffect, useMemo, useState } from 'react';

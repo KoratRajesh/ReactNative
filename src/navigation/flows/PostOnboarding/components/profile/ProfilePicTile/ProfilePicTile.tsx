@@ -16,7 +16,7 @@ import { useAppAssets, useFetchInitData } from '@hooks';
 import AnimatedLottieView from 'lottie-react-native';
 import { Blurhash } from 'react-native-blurhash';
 import { ComplimentSection } from '../PendingMatchCard/components';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { InfoBottomSheet } from '@navigation/flows/PostOnboarding/screens/InviteYourCrush/screens/CrushList/components';
 import { LinearGradient } from 'expo-linear-gradient';
 import styles from './styles';

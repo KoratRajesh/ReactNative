@@ -1,7 +1,7 @@
 import { Animated, View } from 'react-native';
 import { HighlightedText } from '@components';
 import { useState } from 'react';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Props } from './types';
 import styles from './styles';

@@ -2,7 +2,7 @@ import { BaseButton, LinkText, ScreenFrame, StyledText } from '@components';
 import { Dimensions, View } from 'react-native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 // import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 // import { Pagination } from './components';
 // import { useRef, useState } from 'react';

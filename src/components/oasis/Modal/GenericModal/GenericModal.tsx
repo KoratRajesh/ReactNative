@@ -1,6 +1,6 @@
 import StyledText from '@components/oasis/StyledText';
 import { Dimensions, Pressable, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import styles from './styles';
 import { BaseButton } from '@components/oasis/Button';
 import { ArrowIcon } from '@components/oasis/Icon';

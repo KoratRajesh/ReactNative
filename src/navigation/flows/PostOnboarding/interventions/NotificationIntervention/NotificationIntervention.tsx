@@ -3,7 +3,7 @@ import { colors, dimensions } from '@foundation';
 import { useAuth } from '@hooks';
 import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 import { Logger } from '@utils';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 
 import { AppState, Linking, View } from 'react-native';
 import { useCallback, useEffect } from 'react';

@@ -24,7 +24,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BothVibeGradientHeader from '../BothVibeGradientHeader';
 import { Blurhash } from 'react-native-blurhash';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { Image } from 'react-native';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';

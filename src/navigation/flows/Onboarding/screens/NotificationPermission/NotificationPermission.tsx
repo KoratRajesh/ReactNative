@@ -6,7 +6,7 @@ import {
   TextButton,
 } from '@components';
 import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { Props } from './types';
 import { useAppAssets, useAuth, useUserDetailsQuery } from '@hooks';
 import { getAge } from '@utils';

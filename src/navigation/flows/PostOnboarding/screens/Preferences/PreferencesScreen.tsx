@@ -20,7 +20,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { SeedRef } from './components/MemePreferences/types';
 import Toast from 'react-native-toast-message';
 import * as Haptics from 'expo-haptics';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import Constants from 'expo-constants';
 import { useMemeSeedsQueryV2 } from '@hooks';
 

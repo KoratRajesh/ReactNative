@@ -48,7 +48,7 @@ import {
 } from '@hooks';
 
 import { CreateHandleBottomSheet } from './components';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { PurchasableGroupTypes } from '@types';
 import { ScrollView } from 'react-native-gesture-handler';
 import Tip from '@components/oasis/Tooltip/Tip';

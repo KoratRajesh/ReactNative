@@ -20,7 +20,7 @@ import {
 
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import { ConfirmationModal } from '../../components';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { GenderField } from '../NameGenderForm';
 import { ProfileProgressBar } from '../../components';
 import Toast from 'react-native-toast-message';

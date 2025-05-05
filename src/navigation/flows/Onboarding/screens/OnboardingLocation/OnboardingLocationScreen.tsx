@@ -18,7 +18,7 @@ import { useFetchInitData, useLocationDataMutation } from '@hooks';
 
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import AnimatedLottieView from 'lottie-react-native';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import type { Props } from './types';
 import { SafetyBottomSheet } from '@navigation/flows/Common';
 import { ScrollView } from 'react-native-gesture-handler';

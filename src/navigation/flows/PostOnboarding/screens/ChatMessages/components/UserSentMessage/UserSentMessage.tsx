@@ -9,7 +9,7 @@ import Bubble from '../Bubble';
 import BubbleContent from '../BubbleContent';
 import BubbleReaction from '../BubbleReaction';
 import CommunityBubble from '../../screens/CommunityChat/components/CommunityBubble/CommunityBubble';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { QueryKeyGenerator } from '@utils';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
