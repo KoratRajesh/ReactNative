@@ -90,7 +90,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   });
   const rank = leaderboardData?.ugcStats.rank;
   const leaderboardIcon =
-    rank != null && rank < 4
+    rank != null && rank > 0 && rank < 4
       ? leaderboardData?.top3Cards?.[rank - 1]?.numberUrl
       : leaderboardData?.ugcStats.leaderboardIcon;
 

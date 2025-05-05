@@ -1,8 +1,6 @@
 import type { SHAREABLE_PLATFORM_LIST } from '@hooks';
 
 export interface Props {
-  insightId: number;
-
   contentUrl: string;
 
   onPlatformPress: () => void;

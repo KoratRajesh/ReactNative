@@ -7,6 +7,7 @@ import FastImage from 'react-native-fast-image';
 import { useFetchFcLeaderboardData } from '@hooks';
 import AnimatedLottieView from 'lottie-react-native';
 import { getFormattedDate } from '@utils';
+import { LeaderboardUser } from '@api/v1/ugc/types';
 
 const MIN_DAY = 3;
 const today = new Date();
@@ -27,14 +28,32 @@ const LeaderboardUsersList = () => {
       top3Cards: data.data.top3Cards,
     }),
   });
-  const { top3Cards, myUserId, finalList } = useMemo(() => {
+
+  const createDummyUser = (rank: number): LeaderboardUser => ({
+    userId: -rank,
+    scoreDisplay: '0',
+    totalUploadsDisplay: '0',
+    sharesDisplay: '0',
+    bookmarksDisplay: '0',
+    usersReachedDisplay: '0',
+    bookmarks: 0,
+    score: 0,
+    shares: 0,
+    totalUploads: 0,
+    usersReached: 0,
+    rank,
+    profilePhoto: 'https://placekitten.com/100/100',
+    name: `User ${rank}`,
+  });
+
+  const { top3Cards, myUserId, finalList, dataWithDummy } = useMemo(() => {
     const top3Cards = leaderboardData?.top3Cards ?? [];
     const top10Users = leaderboardData?.leaderboardTop10Fc ?? [];
     const myUserId = leaderboardData?.ugcStats?.userId;
     const isUserInTop10 = top10Users.some((user) => user.userId === myUserId);
     const myUserInfo = leaderboardData?.ugcStats;
     const myRank = myUserInfo?.rank;
-    const fallbackUserItem = {
+    const myRankDatails = {
       userId: myUserInfo?.userId,
       name: myUserInfo?.name,
       profilePhoto: myUserInfo?.profileImage,
@@ -43,14 +62,22 @@ const LeaderboardUsersList = () => {
     };
     const shouldAddFallback = !isUserInTop10 && typeof myRank === 'number';
     const finalList = shouldAddFallback
-      ? [...top10Users, fallbackUserItem]
+      ? [...top10Users, myRankDatails]
       : top10Users;
-    return { top3Cards, myUserId, finalList };
+
+    const dataWithDummy = [...top10Users];
+    const paddingNeeded = 10 - dataWithDummy.length;
+    for (let i = 0; i < paddingNeeded; i++) {
+      dataWithDummy.push(createDummyUser(dataWithDummy.length + 1));
+    }
+
+    return { top3Cards, myUserId, finalList, dataWithDummy };
   }, [leaderboardData]);
 
   const renderItem = useCallback(
     ({ index }) => {
-      const userData = finalList[index];
+      const userData =
+        finalList.length > 9 ? finalList[index] : dataWithDummy[index];
       const topCardData = top3Cards[index];
       const isSelected = userData?.userId === myUserId;
       const isInTop3 = index < 3;
@@ -109,7 +136,7 @@ const LeaderboardUsersList = () => {
         </View>
       );
     },
-    [finalList, top3Cards, myUserId]
+    [finalList, dataWithDummy, top3Cards, myUserId]
   );
 
   return (
@@ -134,7 +161,7 @@ const LeaderboardUsersList = () => {
     >
       <FlatList
         contentContainerStyle={styles.listWrapper}
-        data={finalList}
+        data={finalList.length > 9 ? finalList : dataWithDummy}
         renderItem={renderItem}
         scrollEnabled={false}
         keyExtractor={(item, index) =>

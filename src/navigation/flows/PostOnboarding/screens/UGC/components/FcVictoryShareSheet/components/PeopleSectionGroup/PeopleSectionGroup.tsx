@@ -4,7 +4,7 @@ import {
   ContactListQueryPageItem,
   RecentlySharedUser,
   sortChatRoomList,
-  useShareInsightMutation,
+  useShareVictoryMutation,
 } from '@hooks';
 import { useEffect, useReducer, useState } from 'react';
 
@@ -20,7 +20,7 @@ import { useRealm } from '@realm/react';
 
 const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
   const [chatList, setChatList] = useState<ChatRoom[]>([]);
-  const { mutate } = useShareInsightMutation();
+  const { mutate } = useShareVictoryMutation();
   const realm = useRealm();
   useEffect(() => {
     const messageObject = realm.objects('Chatroom');
@@ -149,8 +149,7 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
     // });
     if (selectedChatRoomList.length > 0) {
       mutate({
-        insightId: data.insightId,
-        shareUrl: data.shareUrl,
+        shareImageBase64: data.shareImageBase64,
         chatroomIds: selectedChatRoomList,
         type: 'internal',
       });
@@ -175,7 +174,7 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
     Toast.show({
       type: 'successToast',
       text1: 'Woohoo!',
-      text2: 'Meme shared successfully',
+      text2: 'Victory shared successfully',
     });
     onSubmit();
   };

@@ -32,7 +32,7 @@ const YourEngagementThisMonthView = () => {
                 />
               </View>
               <StyledText style={styles.statsValueText} variant="b-ultra">
-                {leaderboardData?.totalUploads}
+                {leaderboardData?.totalUploadsDisplay}
               </StyledText>
             </View>
             <StyledText style={styles.lableText} variant="b2-m">
@@ -47,7 +47,7 @@ const YourEngagementThisMonthView = () => {
                 size={16}
               />
               <StyledText style={styles.statsValueText} variant="b-ultra">
-                {leaderboardData?.shares}
+                {leaderboardData?.sharesDisplay}
               </StyledText>
             </View>
             <StyledText style={styles.lableText} variant="b2-m">
@@ -63,7 +63,7 @@ const YourEngagementThisMonthView = () => {
                 strokeWidth={2.6}
               />
               <StyledText style={styles.statsValueText} variant="b-ultra">
-                {leaderboardData?.bookmarks}
+                {leaderboardData?.bookmarksDisplay}
               </StyledText>
             </View>
             <StyledText style={styles.lableText} variant="b2-m">
@@ -79,7 +79,7 @@ const YourEngagementThisMonthView = () => {
             strokeWidth={2.6}
           />
           <StyledText style={styles.statsValueText} variant="b-ultra">
-            {leaderboardData?.usersReached}
+            {leaderboardData?.usersReachedDisplay}
           </StyledText>
           <StyledText style={styles.lableText} variant="b2-m">
             Users reached

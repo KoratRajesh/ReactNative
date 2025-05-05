@@ -13,6 +13,8 @@ import { colors } from '@foundation';
 import { LinearGradient } from 'expo-linear-gradient';
 import FastImage from 'react-native-fast-image';
 import { useFetchFcLeaderboardData } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { formatDateVariants } from '@utils';
 
 const COLORS = ['#FFFFFF', '#FFFAD6'];
 const isFirstDayOfMonth = new Date().getDate() === 1;
@@ -29,23 +31,26 @@ const YoureAtTopView = ({
       leaderboardLastMonthTop3Fc: data.data.leaderboardLastMonthTop3Fc,
     }),
   });
+
+  const now = new Date();
+  const lastMonthDate = new Date(now.getFullYear(), now.getMonth(), 0);
+  const { monthYear } = formatDateVariants(lastMonthDate);
+  const lastMonth = leaderboardData?.ugcStats.lastMonthTitle;
   const userId = leaderboardData?.ugcStats?.userId;
   const profileImage = leaderboardData?.ugcStats.profileImage;
-  const lastMonth = leaderboardData?.ugcStats.lastMonthTitle;
 
   const isUserInLastMonthTop3 =
     leaderboardData?.leaderboardLastMonthTop3Fc?.some(
       (entry) => entry.userId === userId
     ) ?? false;
   const showMonthBadge = isUserInLastMonthTop3 && isFirstDayOfMonth;
-  // const userTop3Index =
-  //   leaderboardData?.leaderboardLastMonthTop3Fc?.findIndex(
-  //     (entry) => entry.userId === userId
-  //   ) ?? -1;
-  // const myRankIndex = showMonthBadge
-  //   ? userTop3Index
-  //   : (leaderboardData?.ugcStats.rank ?? 0) - 1;
-  const myRankIndex = 0; //TODO:
+  const userTop3Index =
+    leaderboardData?.leaderboardLastMonthTop3Fc?.findIndex(
+      (entry) => entry.userId === userId
+    ) ?? -1;
+  const myRankIndex = showMonthBadge
+    ? userTop3Index
+    : (leaderboardData?.ugcStats.rank ?? 0) - 1;
   const badgeBgUrl = leaderboardData?.top3Cards[myRankIndex].badgeBgUrl;
   const heading = leaderboardData?.top3Cards[myRankIndex].heading;
   const buttonTitle = leaderboardData?.top3Cards[myRankIndex].banner;
@@ -54,6 +59,20 @@ const YoureAtTopView = ({
     : leaderboardData?.top3Cards[myRankIndex].para1;
   const monthBadgeColor =
     leaderboardData?.top3Cards[myRankIndex].highlightColor;
+  const rankPosition =
+    myRankIndex === 0 ? 'First' : myRankIndex === 1 ? 'Second' : 'Third';
+
+  const onTapShareRankCard = () => {
+    AnalyticsManager.logEvent({
+      eventType: forModal ? EventEnum.FCPopUp : EventEnum.FCHomeScreen,
+      eventName: 'Share card',
+      properties: {
+        level: rankPosition,
+        type: showMonthBadge ? 'monthly' : 'daily',
+      },
+    });
+    if (openShareRankCard) openShareRankCard();
+  };
 
   return (
     <View style={styles.modalWrapper}>
@@ -82,7 +101,7 @@ const YoureAtTopView = ({
           <Show when={showMonthBadge}>
             <View style={styles.monthBadge}>
               <StyledText style={{ color: monthBadgeColor }}>
-                April’25
+                {monthYear}
               </StyledText>
             </View>
           </Show>
@@ -111,7 +130,7 @@ const YoureAtTopView = ({
               strokeWidth={2.4}
             />
           }
-          onPress={openShareRankCard}
+          onPress={onTapShareRankCard}
         />
       </View>
       <Show when={forModal}>

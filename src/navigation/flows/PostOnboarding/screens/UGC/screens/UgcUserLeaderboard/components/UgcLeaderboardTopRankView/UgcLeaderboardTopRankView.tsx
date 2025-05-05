@@ -43,17 +43,29 @@ const UgcLeaderboardTopRankView = ({ openLeaderboard }: Props) => {
   const shareBottomSheetRef = useRef<BottomSheetRef>(null);
   const [shareImageUrl, setShareImageUrl] = useState('');
 
+  const myUserId = leaderboardData?.ugcStats.userId;
   const isUserInLastMonthTop3 =
     isFirstDayOfMonth &&
     (leaderboardData?.leaderboardLastMonthTop3Fc?.some(
-      (entry) => entry.userId === leaderboardData?.ugcStats.userId
+      (entry) => entry.userId === myUserId
     ) ??
       false);
   const isUserTodayInTop3 =
     leaderboardData?.leaderboardTop10Fc
       .slice(0, 3)
-      .some((entry) => entry.userId === leaderboardData?.ugcStats.userId) ??
-    false;
+      .some((entry) => entry.userId === myUserId) ?? false;
+
+  const showMonthBadge = isUserInLastMonthTop3 && isFirstDayOfMonth;
+  const userTop3Index =
+    leaderboardData?.leaderboardLastMonthTop3Fc?.findIndex(
+      (entry) => entry.userId === myUserId
+    ) ?? -1;
+  const myRank = showMonthBadge
+    ? userTop3Index + 1
+    : leaderboardData?.ugcStats.rank ?? 0;
+
+  const rankPosition =
+    myRank === 1 ? 'First' : myRank === 2 ? 'Second' : 'Third';
 
   const onAnimationFinish = () => {
     setShowConfetti(false);
@@ -87,8 +99,8 @@ const UgcLeaderboardTopRankView = ({ openLeaderboard }: Props) => {
       eventType: EventEnum.FCPopUp,
       eventName: 'Check leaderboard button',
       properties: {
-        from: '“First”', //“Second”, “Third”
-        type: 'daily', //monthly,
+        from: rankPosition,
+        type: isUserInLastMonthTop3 ? 'monthly' : 'daily',
       },
     });
     setTopRankUgcLeaderboardModal(false);
@@ -96,14 +108,6 @@ const UgcLeaderboardTopRankView = ({ openLeaderboard }: Props) => {
   };
 
   const openShareRankCard = async () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.FCPopUp,
-      eventName: 'Share card',
-      properties: {
-        level: '“First”', //“Second”, “Third”
-        type: 'daily', //monthly,
-      },
-    });
     // if (selectedInsight?.shareUrl) {
     //   setShareImageUrl(selectedInsight.shareUrl);
     //   shareBottomSheetRef.current?.present();

@@ -20,11 +20,17 @@ export interface UgcFcLeaderboardRaw {
 
 export interface UserStatRaw {
   user_id: number;
-  score: string;
-  total_uploads: string;
-  shares: string;
-  bookmarks: string;
-  users_reached: string;
+  score: number;
+  total_uploads: number;
+  shares: number;
+  bookmarks: number;
+  users_reached: number;
+  user_right_swipes: number;
+  score_display: string;
+  total_uploads_display: string;
+  shares_display: string;
+  bookmarks_display: string;
+  users_reached_display: string;
   rank: number;
   profile_image: string;
   name: string;
@@ -46,11 +52,16 @@ export interface Top3CardsRaw {
 
 export interface LeaderboardUserRaw {
   user_id: number;
-  score: string;
-  total_uploads: string;
-  shares: string;
-  bookmarks: string;
-  users_reached: string;
+  score: number;
+  total_uploads: number;
+  shares: number;
+  bookmarks: number;
+  users_reached: number;
+  score_display: string;
+  total_uploads_display: string;
+  shares_display: string;
+  bookmarks_display: string;
+  users_reached_display: string;
   rank: number;
   profile_photo: string;
   name: string;
@@ -58,3 +69,4 @@ export interface LeaderboardUserRaw {
 
 // --------------- UGC Profile ---------------
 export type UgcFcLeaderboard = CamelCasedPropertiesDeep<UgcFcLeaderboardRaw>;
+export type LeaderboardUser = CamelCasedPropertiesDeep<LeaderboardUserRaw>;

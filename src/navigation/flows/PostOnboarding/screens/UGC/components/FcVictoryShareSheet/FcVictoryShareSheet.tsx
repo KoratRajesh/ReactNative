@@ -39,7 +39,11 @@ const FcVictoryShareSheet = forwardRef<BottomSheetRef, Props>(
 
     return (
       <>
-        <BottomSheet ref={ref} name="MemeShareSheet" onDismiss={dismissHandler}>
+        <BottomSheet
+          ref={ref}
+          name="FcVictoryShareSheet"
+          onDismiss={dismissHandler}
+        >
           <Show when={!!data}>
             <ShareImageSheetContent
               data={data!}

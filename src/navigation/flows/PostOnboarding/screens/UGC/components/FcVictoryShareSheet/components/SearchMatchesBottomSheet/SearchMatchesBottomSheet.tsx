@@ -10,7 +10,7 @@ import {
 import { Keyboard, View } from 'react-native';
 import {
   sortChatRoomList,
-  useShareInsightMutation,
+  useShareVictoryMutation,
   useUserDetailsQuery,
 } from '@hooks';
 import { useEffect, useRef, useState } from 'react';
@@ -27,13 +27,7 @@ import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import { useRealm } from '@realm/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-const SearchMatchesBottomSheet = ({
-  data,
-  onSubmit,
-  onBack,
-}: // selectedChatrooms,
-// setSelectedChatrooms,
-Props) => {
+const SearchMatchesBottomSheet = ({ data, onSubmit, onBack }: Props) => {
   const { bottom } = useSafeAreaInsets();
   const wrapperStyle = { paddingBottom: Math.max(bottom, dimensions[8]) };
   const buttonWrapperStyle = { paddingBottom: dimensions[5] };
@@ -49,7 +43,7 @@ Props) => {
 
   const searchBarRef = useRef<SearchBarRef>(null);
 
-  const { mutate } = useShareInsightMutation();
+  const { mutate } = useShareVictoryMutation();
   const [selectedChatrooms, setSelectedChatrooms] = useState({
     data: new Map<string, ChatRoom>(),
   });
@@ -141,9 +135,8 @@ Props) => {
   const shareMemeWithContacts = () => {
     mutate({
       type: 'internal',
-      insightId: data.insightId,
       chatroomIds: [...selectedChatrooms.data.keys()],
-      shareUrl: data.shareUrl,
+      shareImageBase64: data.shareImageBase64,
     });
     Toast.show({
       type: 'successToast',

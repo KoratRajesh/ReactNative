@@ -108,14 +108,6 @@ const UgcUserLeaderboardScreen = ({ navigation }: Props) => {
   };
 
   const openShareRankCard = async () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.FCHomeScreen,
-      eventName: 'Share card',
-      properties: {
-        level: '“First”', //“Second”, “Third”
-        type: 'daily', //monthly,
-      },
-    });
     // if (selectedInsight?.shareUrl) {
     //   setShareImageUrl(selectedInsight.shareUrl);
     //   shareBottomSheetRef.current?.present();
@@ -264,9 +256,9 @@ const UgcUserLeaderboardScreen = ({ navigation }: Props) => {
               </View>
             </>
           </Show>
-          {/* <View style={styles.topRankInfoWrap}>
+          <View style={styles.topRankInfoWrap}>
             <LeaderboardVictoryShareCard />
-          </View> */}
+          </View>
         </ScrollView>
       </View>
       <BottomSheet ref={menuSheetRef}>

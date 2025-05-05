@@ -1,7 +1,6 @@
 import { ActivityIndicator, View } from 'react-native';
-// import { AnalyticsManager, EventEnum } from '@managers';
 import type { PlatformList, Props } from './types';
-import { SHAREABLE_PLATFORM_LIST, useShareInsightMutation } from '@hooks';
+import { SHAREABLE_PLATFORM_LIST, useShareVictoryMutation } from '@hooks';
 import { Show, StyledText } from '@components';
 import { useEffect, useState } from 'react';
 
@@ -12,7 +11,6 @@ import { checkIsAppInstalled } from '../../utils';
 import styles from './styles';
 
 const PlatformSection = ({
-  insightId,
   contentUrl,
   onPlatformPress,
   onCopyPress,
@@ -25,7 +23,7 @@ const PlatformSection = ({
       text2: 'You can access it in gallery',
     });
   };
-  const shareMutation = useShareInsightMutation({
+  const shareMutation = useShareVictoryMutation({
     onMutate(variables) {
       if (variables.type === 'download') {
         Toast.show({
@@ -120,15 +118,12 @@ const PlatformSection = ({
                 //   eventType: EventEnum.MemeInsightCard,
                 //   eventName: 'Download insight',
                 //   properties: {
-                //     postId: insightId,
-
                 //     shareUrl: contentUrl,
                 //     platformName: item.name,
                 //   },
                 // });
                 await shareMutation.mutateAsync({
                   type: 'download',
-                  insightId: insightId,
                   shareUrl: contentUrl,
                   platformId: null,
                 });
@@ -146,7 +141,6 @@ const PlatformSection = ({
               }
               await shareMutation.mutateAsync({
                 platformId: item.id,
-                insightId: insightId,
                 shareUrl: contentUrl,
                 type: 'external',
                 platformName: item.name,

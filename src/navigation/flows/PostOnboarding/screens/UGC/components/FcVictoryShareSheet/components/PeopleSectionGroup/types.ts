@@ -8,8 +8,7 @@ import type { ChatRoom } from '@types';
 
 export interface Props {
   data: {
-    insightId: number;
-    shareUrl: string;
+    shareImageBase64: string;
   };
   onContactsOpen: () => void;
   onSubmit: () => void;

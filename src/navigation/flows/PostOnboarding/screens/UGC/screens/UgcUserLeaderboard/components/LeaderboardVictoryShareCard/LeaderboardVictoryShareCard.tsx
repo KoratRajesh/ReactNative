@@ -23,21 +23,20 @@ const LeaderboardVictoryShareCard = () => {
   const { fullDate } = formatDateVariants();
   const { monthYear } = formatDateVariants(lastMonthDate);
   const userId = leaderboardData?.ugcStats?.userId;
-  const laughs = leaderboardData?.ugcStats.usersReached ?? '';
+  const laughs = leaderboardData?.ugcStats.userRightSwipes ?? 0;
 
   const isUserInLastMonthTop3 =
     leaderboardData?.leaderboardLastMonthTop3Fc?.some(
       (entry) => entry.userId === userId
     ) ?? false;
-  // const userTop3Index =
-  //   leaderboardData?.leaderboardLastMonthTop3Fc?.findIndex(
-  //     (entry) => entry.userId === userId
-  //   ) ?? -1;
-  // const myRankIndex = isUserInLastMonthTop3
-  //   ? userTop3Index
-  //   : (leaderboardData?.ugcStats.rank ?? 0) - 1;
-  const myRankIndex = 0; //TODO:
-
+  const userTop3Index =
+    leaderboardData?.leaderboardLastMonthTop3Fc?.findIndex(
+      (entry) => entry.userId === userId
+    ) ?? -1;
+  const myRankIndex = isUserInLastMonthTop3
+    ? userTop3Index
+    : (leaderboardData?.ugcStats.rank ?? 0) - 1;
+  // const myRankIndex = 0; //TODO:
   const heading = `#${myRankIndex + 1} Top Creator on Schmooze! 🔥`;
   const profileImage = leaderboardData?.ugcStats.profileImage ?? '';
   const badgeBgUrl = leaderboardData?.top3Cards[myRankIndex].badgeBgUrl;
@@ -78,7 +77,7 @@ const LeaderboardVictoryShareCard = () => {
             <Show when={showMonthBadge}>
               <View style={styles.monthBadge}>
                 <StyledText style={{ color: monthBadgeColor }}>
-                  April’25
+                  {monthYear}
                 </StyledText>
               </View>
             </Show>

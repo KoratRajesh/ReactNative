@@ -3,7 +3,7 @@ import { ContactListQueryPageItem } from '@hooks';
 
 export interface Props {
   data: {
-    shareUrl: string;
+    shareImageBase64: string;
   };
   onSubmit: () => void;
   onBack: () => void;

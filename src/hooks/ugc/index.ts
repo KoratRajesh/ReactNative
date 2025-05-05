@@ -19,6 +19,7 @@ export { default as useTogglePublishSectionMutation } from './useTogglePublishSe
 export { default as useValidateMemeHandle } from './useValidateMemeHandle';
 export { default as useFetchOtherUserUgcMemes } from './useFetchOtherUserUgcMemes';
 export { default as useFetchFcLeaderboardData } from './useFetchFcLeaderboardData';
+export { default as useShareVictoryMutation } from './useShareVictoryMutation';
 
 export * from './useFetchUgcProfile';
 export * from './useMemeTaggingData';
