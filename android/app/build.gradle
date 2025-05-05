@@ -85,7 +85,7 @@ android {
     ndkVersion rootProject.ext.ndkVersion
 
     buildToolsVersion rootProject.ext.buildToolsVersion
-    compileSdk rootProject.ext.compileSdkVersion
+    compileSdk 36//rootProject.ext.compileSdkVersion
 
     namespace 'com.schmoozeapps.schmooze'
     defaultConfig {
@@ -151,7 +151,7 @@ missingDimensionStrategy "store", "play"
 
 dependencies {
           implementation project(':watermelondb-jsi')
-          
+          implementation project(':react-native-screenshot-prevent')
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
 
