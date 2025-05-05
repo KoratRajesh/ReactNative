@@ -12,7 +12,7 @@ import { UserInfoStorageKeys, primitiveStorage } from '@storage';
 import { checkInstalledApps, getDeviceKey } from '@utils';
 
 import { Mixpanel } from 'mixpanel-react-native';
-// import WebEngage from 'react-native-webengage'; todo fix this later
+import WebEngage from 'react-native-webengage';
 import analytics from '@react-native-firebase/analytics';
 import appsFlyer from 'react-native-appsflyer';
 import crashlytics from '@react-native-firebase/crashlytics';
@@ -24,7 +24,7 @@ const MIXPANEL_TOKEN = '74cec2453219d83f7571786c090dbb8d';
 
 class AnalyticsManager {
   static mixpanel: Mixpanel;
-  // static webEngage: WebEngage;
+  static webEngage: WebEngage;
   static sessionId: string;
   static dateTime = new Date();
   static eventCount = 0;
@@ -40,7 +40,7 @@ class AnalyticsManager {
   };
   static initialize = async () => {
     AnalyticsManager.mixpanel = new Mixpanel(MIXPANEL_TOKEN, true);
-    // AnalyticsManager.webEngage = new WebEngage();
+    AnalyticsManager.webEngage = new WebEngage();
     AnalyticsManager.mixpanel.init();
     AnalyticsManager.sessionId = Crypto.randomUUID();
     AnalyticsManager.mixpanel.setFlushOnBackground(true);
@@ -70,14 +70,14 @@ class AnalyticsManager {
       this.mixpanel.registerSuperProperties({
         firstName: name,
       });
-      // this.webEngage.user.setFirstName(name);
+      this.webEngage.user.setFirstName(name);
       RNUxcam.default.setUserProperty('name', name);
       crashlytics().setAttributes({
         name,
         sessionURL: (await RNUxcam.default.urlForCurrentSession()) ?? '',
       });
     }
-    // this.webEngage.user.login(user_id.toString());
+    this.webEngage.user.login(user_id.toString());
   };
 
   static logEvent = async ({
@@ -117,9 +117,9 @@ class AnalyticsManager {
   }: {
     onClick: (data) => void;
   }) => {
-   /* this.webEngage.push.onClick(function (notificationData) {
+    this.webEngage.push.onClick(function (notificationData) {
       onClick(notificationData);
-    });*/
+    });
   };
 
   static registerScreen = (screenName: string) => {
@@ -183,7 +183,7 @@ class AnalyticsManager {
 
   static setWebengageDeviceOptIn = (isNotificationEnabled: boolean) => {
     if (Platform.OS === 'android') {
-      // this.webEngage.user.setDevicePushOptIn(isNotificationEnabled);
+      this.webEngage.user.setDevicePushOptIn(isNotificationEnabled);
     }
   };
 
