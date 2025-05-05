@@ -104,6 +104,7 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
       Logger.error({
         error: new Error('Failed to sign out'),
       });
+      setLoading(false);
     } finally {
       setLoading(false);
     }
@@ -169,7 +170,6 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
   useEffect(() => {
     timeRef.current = new Date().getTime();
   }, []);
-
   return (
     <BottomSheetProvider>
       <ScreenFrame>

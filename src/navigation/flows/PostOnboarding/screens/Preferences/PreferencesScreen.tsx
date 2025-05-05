@@ -91,7 +91,6 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
             : 'Meme preference',
       },
     });
-
     if (navigation.canGoBack()) {
       navigation.goBack();
     }

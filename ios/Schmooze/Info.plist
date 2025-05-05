@@ -64,6 +64,41 @@
       <string>snapchat</string>
       <string>twitter</string>
       <string>whatsapp</string>
+      <!-- Dating Apps -->
+      <string>bumble</string>
+      <string>hinge</string>
+      <string>tinder</string>
+      <string>enterprises.dating.boo</string>
+      <string>trulymadly</string>
+      <string>jalebi</string>
+      <string>okcupid</string>
+      <string>aisle</string>
+      <string>hppn</string>
+      <string>arike</string>
+      <string>neetho</string>
+      <string>anbe</string>
+      <string>neene</string>
+      <string>fb812987352055015</string>
+      <string>bds</string>
+      <!-- Entertainment Apps -->
+      <string>nflx</string>
+      <string>spotify</string>
+      <string>josh</string>
+      <string>fb643944182870605</string>
+      <string>sharechat</string>
+      <!-- Shopping Apps -->
+      <string>cred</string>
+      <string>com.nextbillion.groww</string>
+      <string>kite</string>
+      <string>com.newme.mobile</string>
+      <string>snitch</string>
+      <string>urbanclap</string>
+      <string>dream11</string>
+      <string>com.meesho.Meesho</string>
+      <string>myntra</string>
+      <string>flipkart</string>
+      <string>com.amazon.mobile.shopping</string>
+      <string>amzn-com.meesho.Meesho</string>
     </array>
     <key>LSMinimumSystemVersion</key>
     <string>12.0</string>
