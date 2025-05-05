@@ -15,6 +15,7 @@ const LeaderboardVictoryShareCard = () => {
       ugcStats: data.data.ugcStats,
       top3Cards: data.data.top3Cards,
       leaderboardLastMonthTop3Fc: data.data.leaderboardLastMonthTop3Fc,
+      leaderboardTop10Fc: data.data.leaderboardTop10Fc,
     }),
   });
 
@@ -33,18 +34,25 @@ const LeaderboardVictoryShareCard = () => {
     leaderboardData?.leaderboardLastMonthTop3Fc?.findIndex(
       (entry) => entry.userId === userId
     ) ?? -1;
-  const myRankIndex = isUserInLastMonthTop3
-    ? userTop3Index
-    : (leaderboardData?.ugcStats.rank ?? 0) - 1;
-  // const myRankIndex = 0; //TODO:
-  const heading = `#${myRankIndex + 1} Top Creator on Schmooze! 🔥`;
-  const profileImage = leaderboardData?.ugcStats.profileImage ?? '';
-  const badgeBgUrl = leaderboardData?.top3Cards[myRankIndex].badgeBgUrl;
 
+  const rank = (leaderboardData?.ugcStats.rank ?? -1) - 1;
+  const isValidRank = rank >= 0 && leaderboardData?.top3Cards?.[rank];
+  const isValidUserTop3Index =
+    userTop3Index >= 0 && leaderboardData?.top3Cards?.[userTop3Index];
+  const myRankIndex =
+    isUserInLastMonthTop3 && isValidUserTop3Index
+      ? userTop3Index
+      : isValidRank
+      ? rank
+      : 0;
+  const heading =
+    myRankIndex > 0 ? `#${myRankIndex + 1} Top Creator on Schmooze! 🔥` : '';
+  const profileImage = leaderboardData?.ugcStats?.profileImage;
+  const badgeBgUrl =
+    leaderboardData?.top3Cards?.[myRankIndex]?.badgeBgUrl ?? '';
   const showMonthBadge = isUserInLastMonthTop3 && isFirstDayOfMonth;
   const monthBadgeColor =
-    leaderboardData?.top3Cards[myRankIndex].highlightColor;
-
+    leaderboardData?.top3Cards?.[myRankIndex]?.highlightColor ?? '';
   const infoText = showMonthBadge
     ? `My memes earned ${laughs}+ laughs on Schmooze in ${monthYear}.`
     : `My memes earned ${laughs}+ laughs on Schmooze on ${fullDate}`;
@@ -60,7 +68,7 @@ const LeaderboardVictoryShareCard = () => {
           <View style={styles.creatorAvtar}>
             <FastImage
               resizeMode="contain"
-              source={{ uri: badgeBgUrl ?? '' }}
+              source={{ uri: badgeBgUrl }}
               style={styles.creatorImageFrame}
             />
             <FastImage

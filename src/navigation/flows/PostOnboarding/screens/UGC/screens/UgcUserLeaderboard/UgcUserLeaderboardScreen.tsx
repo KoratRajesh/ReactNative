@@ -62,19 +62,36 @@ const UgcUserLeaderboardScreen = ({ navigation }: Props) => {
       top3Cards: data.data.top3Cards,
     }),
   });
-
+  const myUserId = leaderboardData?.ugcStats.userId;
   const isUserInLastMonthTop3 =
     leaderboardData?.leaderboardLastMonthTop3Fc?.some(
-      (entry) => entry.userId === leaderboardData?.ugcStats.userId
+      (entry) => entry.userId === myUserId
     ) ?? false;
   const isUserTodayInTop3 =
     leaderboardData?.leaderboardTop10Fc
       .slice(0, 3)
-      .some((entry) => entry.userId === leaderboardData?.ugcStats.userId) ??
-    false;
+      .some((entry) => entry.userId === myUserId) ?? false;
   const imTopInLastMonth = today.getDate() <= MIN_DAY && isUserInLastMonthTop3;
 
-  const totalMyMemes = 0;
+  const userTop3Index =
+    leaderboardData?.leaderboardLastMonthTop3Fc?.findIndex(
+      (entry) => entry.userId === myUserId
+    ) ?? -1;
+  const rank = leaderboardData?.ugcStats.rank ?? -1;
+
+  const validTop3 =
+    userTop3Index >= 0 &&
+    userTop3Index < (leaderboardData?.leaderboardLastMonthTop3Fc?.length ?? 0);
+  const validTop10 =
+    rank - 1 >= 0 &&
+    rank - 1 < (leaderboardData?.leaderboardTop10Fc?.length ?? 0);
+  const leaderboardId = validTop3
+    ? leaderboardData?.leaderboardLastMonthTop3Fc?.[userTop3Index]
+        ?.leaderboardId ?? 0
+    : validTop10
+    ? leaderboardData?.leaderboardTop10Fc?.[rank - 1]?.leaderboardId ?? 0
+    : 0;
+  const totalMyMemes = leaderboardData?.ugcStats.totalUploads ?? 0;
 
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack()) {
@@ -119,12 +136,12 @@ const UgcUserLeaderboardScreen = ({ navigation }: Props) => {
     captureRef(shareVictoryRef, {
       format: 'png',
       quality: 1,
-      // result: 'base64',
+      result: 'base64',
     }).then(
       async (uri) => {
-        console.log('Image saved to:', uri);
-        const formattedUri = `file://${uri}`;
-        setShareImageUrl(formattedUri);
+        // console.log('Image saved to:', uri);
+        // const formattedUri = `file://${uri}`;
+        setShareImageUrl(uri);
         // const response = await uploadImageToS3({
         //   filePath: uri,
         //   type: 'SCHMOOZE_INSIGHTS',
@@ -148,7 +165,7 @@ const UgcUserLeaderboardScreen = ({ navigation }: Props) => {
         //     shareUrl: response?.url ?? '',
         //   };
         // });
-        // setLoading(false);
+        setLoading(false);
         shareBottomSheetRef.current?.present();
       },
       (error) => {
@@ -276,7 +293,8 @@ const UgcUserLeaderboardScreen = ({ navigation }: Props) => {
       <FcVictoryShareSheet
         ref={shareBottomSheetRef}
         data={{
-          shareUrl: shareImageUrl,
+          leaderboardId: leaderboardId,
+          shareImageBase64: shareImageUrl,
         }}
         onSubmit={() => {}}
         onDismiss={() => {

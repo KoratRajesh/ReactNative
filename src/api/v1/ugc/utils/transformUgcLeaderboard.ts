@@ -26,6 +26,7 @@ const transformUgcLeaderboard = (
       leaderboardIcon: rawData.ugc_stats.leaderboard_icon,
     },
     leaderboardTop10Fc: rawData.leaderboard_top_10_fc.map((user) => ({
+      leaderboardId: user.leaderboard_id,
       userId: user.user_id,
       score: user.score,
       totalUploads: user.total_uploads,
@@ -43,6 +44,7 @@ const transformUgcLeaderboard = (
     })),
     leaderboardLastMonthTop3Fc: rawData.leaderboard_last_month_top_3_fc.map(
       (user) => ({
+        leaderboardId: user.leaderboard_id,
         userId: user.user_id,
         score: user.score,
         totalUploads: user.total_uploads,

@@ -12,7 +12,7 @@ import LottieView from 'lottie-react-native';
 import { AnalyticsManager, EventEnum } from '@managers';
 import FcVictoryShareSheet from '../../../../components/FcVictoryShareSheet';
 import {} from '@utils';
-import { useFetchFcLeaderboardData } from '@hooks';
+import { useFetchFcLeaderboardData, useFetchUgcProfile } from '@hooks';
 import {
   hasSeenModalToday,
   markModalAsShownToday,
@@ -22,6 +22,11 @@ import {
 const isFirstDayOfMonth = new Date().getDate() === 1;
 
 const UgcLeaderboardTopRankView = ({ openLeaderboard }: Props) => {
+  const { data: ugcProfile } = useFetchUgcProfile({
+    select: (data) => data.ugcUser,
+  });
+  const isFeaturedCreator = ugcProfile?.type === 'UGC_FEATURED_CREATOR';
+
   const lottieRef = useRef<AnimatedLottieView>(null);
   const [showConfetti, setShowConfetti] = useState(true);
   const { data: leaderboardData } = useFetchFcLeaderboardData({
@@ -45,11 +50,9 @@ const UgcLeaderboardTopRankView = ({ openLeaderboard }: Props) => {
 
   const myUserId = leaderboardData?.ugcStats.userId;
   const isUserInLastMonthTop3 =
-    isFirstDayOfMonth &&
-    (leaderboardData?.leaderboardLastMonthTop3Fc?.some(
+    leaderboardData?.leaderboardLastMonthTop3Fc?.some(
       (entry) => entry.userId === myUserId
-    ) ??
-      false);
+    ) ?? false;
   const isUserTodayInTop3 =
     leaderboardData?.leaderboardTop10Fc
       .slice(0, 3)
@@ -60,13 +63,29 @@ const UgcLeaderboardTopRankView = ({ openLeaderboard }: Props) => {
     leaderboardData?.leaderboardLastMonthTop3Fc?.findIndex(
       (entry) => entry.userId === myUserId
     ) ?? -1;
-  const myRank = showMonthBadge
-    ? userTop3Index + 1
-    : leaderboardData?.ugcStats.rank ?? 0;
-
+  const rank = leaderboardData?.ugcStats.rank ?? -1;
+  const myRank = showMonthBadge ? userTop3Index + 1 : rank;
   const rankPosition =
-    myRank === 1 ? 'First' : myRank === 2 ? 'Second' : 'Third';
-
+    myRank === 1
+      ? 'First'
+      : myRank === 2
+      ? 'Second'
+      : myRank === 3
+      ? 'Third'
+      : '';
+  const validTop3 =
+    userTop3Index >= 0 &&
+    userTop3Index < (leaderboardData?.leaderboardLastMonthTop3Fc?.length ?? 0);
+  const validTop10 =
+    rank - 1 >= 0 &&
+    rank - 1 < (leaderboardData?.leaderboardTop10Fc?.length ?? 0);
+  const leaderboardId =
+    showMonthBadge && validTop3
+      ? leaderboardData?.leaderboardLastMonthTop3Fc?.[userTop3Index]
+          ?.leaderboardId ?? 0
+      : validTop10
+      ? leaderboardData?.leaderboardTop10Fc?.[rank - 1]?.leaderboardId ?? 0
+      : 0;
   const onAnimationFinish = () => {
     setShowConfetti(false);
   };
@@ -119,7 +138,7 @@ const UgcLeaderboardTopRankView = ({ openLeaderboard }: Props) => {
     captureRef(shareVictoryRef, {
       format: 'png',
       quality: 1,
-      // result: 'base64',
+      result: 'base64',
     }).then(
       async (uri) => {
         console.log('Image saved to:', uri);
@@ -148,7 +167,7 @@ const UgcLeaderboardTopRankView = ({ openLeaderboard }: Props) => {
         //     shareUrl: response?.url ?? '',
         //   };
         // });
-        // setLoading(false);
+        setLoading(false);
         setTopRankUgcLeaderboardModal(false);
         shareBottomSheetRef.current?.present();
       },
@@ -158,6 +177,7 @@ const UgcLeaderboardTopRankView = ({ openLeaderboard }: Props) => {
     );
   };
 
+  if (!isFeaturedCreator) return null;
   return (
     <>
       <Modal
@@ -195,7 +215,8 @@ const UgcLeaderboardTopRankView = ({ openLeaderboard }: Props) => {
       <FcVictoryShareSheet
         ref={shareBottomSheetRef}
         data={{
-          shareUrl: shareImageUrl,
+          leaderboardId: leaderboardId,
+          shareImageBase64: shareImageUrl,
         }}
         onSubmit={() => {}}
         onDismiss={() => {

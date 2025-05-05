@@ -28,14 +28,14 @@ Props) => {
       <View style={styles.headerTitleWrapper}>
         <FastImage
           resizeMode="contain"
-          source={{ uri: data.shareUrl }}
+          // source={{ uri: data.shareUrl }}
+          source={{ uri: `data:image/png;base64,${data.shareImageBase64}` }}
           style={styles.image}
         />
       </View>
       <View style={styles.header}>
         <PlatformSection
-          contentUrl={data.shareUrl}
-          insightId={data.insightId}
+          contentUrl={data.shareImageBase64}
           onCopyPress={onCopyPress}
           onPlatformPress={onSubmit}
         />

@@ -51,6 +51,7 @@ export interface Top3CardsRaw {
 }
 
 export interface LeaderboardUserRaw {
+  leaderboard_id: number;
   user_id: number;
   score: number;
   total_uploads: number;

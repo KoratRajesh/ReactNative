@@ -2,7 +2,7 @@
 import { ChatRoom } from '@types';
 export interface Props {
   data: {
-    shareUrl: string;
+    shareImageBase64: string;
   };
   onContactsOpen: () => void;
   onSubmit: () => void;

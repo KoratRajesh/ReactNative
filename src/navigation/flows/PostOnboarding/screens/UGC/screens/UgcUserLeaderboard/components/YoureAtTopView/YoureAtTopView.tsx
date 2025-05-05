@@ -18,6 +18,8 @@ import { formatDateVariants } from '@utils';
 
 const COLORS = ['#FFFFFF', '#FFFAD6'];
 const isFirstDayOfMonth = new Date().getDate() === 1;
+const MIN_DAY = 7;
+const isBelowSeven = new Date().getDate() <= MIN_DAY;
 
 const YoureAtTopView = ({
   forModal,
@@ -43,14 +45,23 @@ const YoureAtTopView = ({
     leaderboardData?.leaderboardLastMonthTop3Fc?.some(
       (entry) => entry.userId === userId
     ) ?? false;
-  const showMonthBadge = isUserInLastMonthTop3 && isFirstDayOfMonth;
+  const showMonthBadge =
+    isUserInLastMonthTop3 && (forModal ? isFirstDayOfMonth : isBelowSeven);
   const userTop3Index =
     leaderboardData?.leaderboardLastMonthTop3Fc?.findIndex(
       (entry) => entry.userId === userId
     ) ?? -1;
-  const myRankIndex = showMonthBadge
-    ? userTop3Index
-    : (leaderboardData?.ugcStats.rank ?? 0) - 1;
+
+  const rank = (leaderboardData?.ugcStats.rank ?? -1) - 1;
+  const isValidRank = rank >= 0 && leaderboardData?.top3Cards?.[rank];
+  const isValidUserTop3Index =
+    userTop3Index >= 0 && leaderboardData?.top3Cards?.[userTop3Index];
+  const myRankIndex =
+    isUserInLastMonthTop3 && isValidUserTop3Index
+      ? userTop3Index
+      : isValidRank
+      ? rank
+      : 0;
   const badgeBgUrl = leaderboardData?.top3Cards[myRankIndex].badgeBgUrl;
   const heading = leaderboardData?.top3Cards[myRankIndex].heading;
   const buttonTitle = leaderboardData?.top3Cards[myRankIndex].banner;

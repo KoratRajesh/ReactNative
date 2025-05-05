@@ -44,30 +44,33 @@ const LeaderboardUsersList = () => {
     rank,
     profilePhoto: 'https://placekitten.com/100/100',
     name: `User ${rank}`,
+    leaderboardId: 0,
   });
 
   const { top3Cards, myUserId, finalList, dataWithDummy } = useMemo(() => {
     const top3Cards = leaderboardData?.top3Cards ?? [];
     const top10Users = leaderboardData?.leaderboardTop10Fc ?? [];
     const myUserId = leaderboardData?.ugcStats?.userId;
-    const isUserInTop10 = top10Users.some((user) => user.userId === myUserId);
     const myUserInfo = leaderboardData?.ugcStats;
+    const isUserInTop10 = top10Users.some((user) => user.userId === myUserId);
     const myRank = myUserInfo?.rank;
-    const myRankDatails = {
-      userId: myUserInfo?.userId,
-      name: myUserInfo?.name,
-      profilePhoto: myUserInfo?.profileImage,
-      score: myUserInfo?.score,
-      rank: myUserInfo?.rank,
-    };
+    const myRankData = myUserInfo
+      ? {
+          userId: myUserInfo.userId,
+          name: myUserInfo.name,
+          profilePhoto: myUserInfo.profileImage,
+          score: myUserInfo.score,
+          rank: myUserInfo.rank,
+        }
+      : null;
+
     const shouldAddFallback = !isUserInTop10 && typeof myRank === 'number';
     const finalList = shouldAddFallback
-      ? [...top10Users, myRankDatails]
+      ? [...top10Users, myRankData]
       : top10Users;
 
     const dataWithDummy = [...top10Users];
-    const paddingNeeded = 10 - dataWithDummy.length;
-    for (let i = 0; i < paddingNeeded; i++) {
+    while (dataWithDummy.length < 10) {
       dataWithDummy.push(createDummyUser(dataWithDummy.length + 1));
     }
 
@@ -81,6 +84,9 @@ const LeaderboardUsersList = () => {
       const topCardData = top3Cards[index];
       const isSelected = userData?.userId === myUserId;
       const isInTop3 = index < 3;
+      const textColorStyle = isSelected
+        ? { color: colors.primary.yaleBlue }
+        : null;
 
       return (
         <View style={[styles.usersInfoWrap, isSelected && styles.myRankTile]}>
@@ -89,11 +95,8 @@ const LeaderboardUsersList = () => {
               when={isInTop3}
               fallback={
                 <StyledText
+                  style={[styles.rankNumberText, textColorStyle]}
                   variant="b2-m"
-                  style={[
-                    styles.rankNumberText,
-                    isSelected && { color: colors.primary.yaleBlue },
-                  ]}
                 >
                   {index + 1}
                 </StyledText>
@@ -116,20 +119,14 @@ const LeaderboardUsersList = () => {
             }
           />
           <StyledText
+            style={[styles.usersNameText, textColorStyle]}
             variant="b2-m"
-            style={[
-              styles.usersNameText,
-              isSelected && { color: colors.primary.yaleBlue },
-            ]}
           >
             {`${userData?.name ?? ''}${isSelected ? ' (You)' : ''}`}
           </StyledText>
           <StyledText
+            style={[styles.viewCountText, textColorStyle]}
             variant="b2-m"
-            style={[
-              styles.viewCountText,
-              isSelected && { color: colors.primary.yaleBlue },
-            ]}
           >
             {userData?.score ?? ''}
           </StyledText>
