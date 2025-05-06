@@ -23,7 +23,9 @@ import {
 
 import { OfferSignature } from '@api/v1/iap/types';
 import { errorMessages } from './constants';
-import { getDeviceKey } from '@utils';
+import { getDeviceKey, QueryKeyGenerator } from '@utils';
+import { InitData } from '@types';
+import { queryClient } from '@providers';
 
 type SelectedPlan = {
   baseplanId: string;
@@ -42,7 +44,9 @@ const usePurchaseHandler = (
   const { refetch: refetchOfferProducts } = useFetchOfferProducts({});
   const [isAPendingPayment, setIsAPendingPayment] = useState(false);
   const transactionIdRef = useRef<string>();
-
+  const initData: InitData | undefined = queryClient.getQueryData(
+    QueryKeyGenerator.InitData()
+  );
   const { mutateAsync: playStoreMutation } = useVerifyPurchasePlayStoreMutation(
     {
       onSuccess: (data) => {
@@ -242,6 +246,7 @@ const usePurchaseHandler = (
   const purchaseSubscriptionRef = useRef<EmitterSubscription | null>();
   const purchaseErrorSubscriptionRef = useRef<EmitterSubscription | null>();
   useEffect(() => {
+    if (initData?.isRevenuecatEnabled) return; //usePurchaseHandlerv2 will handle the purchase
     if (Platform.OS === 'android') {
       // flushFailedPurchasesCachedAsPendingAndroid()
       //   .catch((e) => {
@@ -275,7 +280,7 @@ const usePurchaseHandler = (
         purchaseErrorSubscriptionRef.current = null;
       }
     };
-  }, [flow, handlePayment, handlePaymentError]);
+  }, [flow, handlePayment, handlePaymentError, initData?.isRevenuecatEnabled]);
 
   const initiatePurchase = async (skuId: string) => {
     console.log('reached initiate purchase', selectedPlan);

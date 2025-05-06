@@ -27,6 +27,7 @@ const usePurchaseHandlerv2 = (
   const { mutate: verifyPurchaseRevenueCat } = useVerifyPurchaseRevenueCat({
     onSuccess: (data) => {
       const { status, text } = data;
+      console.log('--data', data);
       switch (status) {
         case 'PENDING':
           if (onError) {
@@ -54,7 +55,8 @@ const usePurchaseHandlerv2 = (
         refetchOfferProducts();
       }
     },
-    onError: () => {
+    onError: (error) => {
+      console.log('--error', error);
       if (onError) {
         onError(
           'There was an issue verifying the payment. Please contact support.',
@@ -97,21 +99,21 @@ const usePurchaseHandlerv2 = (
         const purchaseResult = await Purchases.purchasePackage(
           packageToPurchase
         );
-        const { productIdentifier } = purchaseResult;
+        // const { productIdentifier } = purchaseResult;
         await verifyPurchase(purchaseResult);
-        if (productIdentifier === productId) {
-          if (onSuccess) {
-            onSuccess();
-          }
-        } else {
-          if (onError) {
-            onError(
-              'Purchase is pending verification',
-              true,
-              'PENDING_VERIFICATION'
-            );
-          }
-        }
+        // if (productIdentifier === productId) {
+        //   if (onSuccess) {
+        //     onSuccess();
+        //   }
+        // } else {
+        //   if (onError) {
+        //     onError(
+        //       'Purchase is pending verification',
+        //       true,
+        //       'PENDING_VERIFICATION'
+        //     );
+        //   }
+        // }
       } catch (error) {
         // Handle purchase errors
         if (onError) {
@@ -129,7 +131,12 @@ const usePurchaseHandlerv2 = (
         setIsProcessing(false);
       }
     },
-    [isProcessing, onError, onSuccess, verifyPurchase]
+    [
+      isProcessing,
+      onError,
+      //  onSuccess,
+      verifyPurchase,
+    ]
   );
   const initiateSubscription = useCallback(
     async (
@@ -201,22 +208,22 @@ const usePurchaseHandlerv2 = (
           purchaseResult = await Purchases.purchasePackage(packageToPurchase);
         }
         await verifyPurchase(purchaseResult);
-        if (
-          Object.keys(purchaseResult.customerInfo.entitlements.active).length >
-          0
-        ) {
-          if (onSuccess) {
-            onSuccess();
-          }
-        } else {
-          if (onError) {
-            onError(
-              'Subscription is pending verification',
-              true,
-              'PENDING_VERIFICATION'
-            );
-          }
-        }
+        // if (
+        //   Object.keys(purchaseResult.customerInfo.entitlements.active).length >
+        //   0
+        // ) {
+        //   if (onSuccess) {
+        //     onSuccess();
+        //   }
+        // } else {
+        //   if (onError) {
+        //     onError(
+        //       'Subscription is pending verification',
+        //       true,
+        //       'PENDING_VERIFICATION'
+        //     );
+        //   }
+        // }
       } catch (error) {
         if (error.userCancelled) {
           if (onError) {
@@ -236,7 +243,12 @@ const usePurchaseHandlerv2 = (
         setIsProcessing(false);
       }
     },
-    [isProcessing, onError, onSuccess, verifyPurchase]
+    [
+      isProcessing,
+      onError,
+      // onSuccess,
+      verifyPurchase,
+    ]
   );
 
   return {
