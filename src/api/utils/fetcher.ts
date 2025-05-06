@@ -11,7 +11,22 @@ import getCommonHeaders from './getCommonHeaders';
 import remoteConfig from '@react-native-firebase/remote-config';
 import { rotateRefreshToken } from '@api';
 import { AnalyticsManager, EventEnum } from '@managers';
-
+const PRE_LOGIN_API_PATHS = [
+  '/iam-svc/v1/auth/authorize',
+  '/iam-svc/v1/auth/otp/send',
+  '/iam-svc/v1/auth/otp/verify',
+  '/v2/users/welcome',
+  '/v2/users/welcome/appsflyer',
+  '/v3/users/welcome',
+  '/v2/auth/connected-accounts',
+  '/v2/users/no-auth-force-update',
+  '/v2/users/attribution/app-open',
+  '/v1/auth/delete/connected-accounts',
+  '/v1/auth/underage/email',
+  '/v1/attribution/appsflyer/app/install',
+  '/v1/attribution/appsflyer/app/open',
+  '/v1/attribution/adjust/app/open',
+];
 const API_ORIGIN: string = Constants.expoConfig?.extra?.apiOrigin;
 const handleLogout = () => {
   setTimeout(() => {
@@ -354,6 +369,16 @@ const fetcher = async <TResponse>(
     baseUrl = API_ORIGIN;
   }
   const apiPath = `${apiOrigin ?? baseUrl}${path}`;
+
+  const authToken = primitiveStorage.getString(StorageKeys.AuthToken);
+  const isPreLoginPath = PRE_LOGIN_API_PATHS.some((preLoginPath) =>
+    apiPath.toString().includes(preLoginPath)
+  );
+
+  if (!authToken && !isPreLoginPath) {
+    throw new Error('No access token available for authenticated endpoint');
+  }
+
   const response = await axiosClient.request<TResponse>({
     url: apiPath,
     data: config?.body,
