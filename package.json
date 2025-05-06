@@ -88,6 +88,7 @@
     "expo-secure-store": "~14.2.3",
     "expo-sms": "~13.1.4",
     "expo-splash-screen": "~0.30.8",
+    "expo-status-bar": "~2.2.3",
     "expo-system-ui": "~5.0.7",
     "expo-updates": "~0.28.12",
     "lottie-react-native": "7.2.2",
@@ -136,8 +137,7 @@
     "rn-emoji-picker": "^1.1.6",
     "rn-fetch-blob": "^0.12.0",
     "web-streams-polyfill": "^4.0.0",
-    "zustand": "^4.1.4",
-    "expo-status-bar": "~2.2.3"
+    "zustand": "^4.1.4"
   },
   "devDependencies": {
     "@babel/core": "^7.23.9",

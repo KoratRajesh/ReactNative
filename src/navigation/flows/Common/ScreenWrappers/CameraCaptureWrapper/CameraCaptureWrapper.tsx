@@ -11,73 +11,42 @@ import { convertBase100ToHex } from '@utils';
 import { useCallback, useRef, useState } from 'react';
 import { View, StyleSheet, Pressable, ViewStyle } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
-import { Camera, CameraType } from 'react-native-camera-kit';
+import { Camera, useCameraDevice } from 'react-native-vision-camera';
 import { Props } from './types';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 const bgBlack = colors.common.black + convertBase100ToHex(80);
+
 const CameraCaptureWrapper = ({ navigateToPrevScreen, onTakePhoto }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyles: ViewStyle = {
     backgroundColor: bgBlack,
     paddingTop: Math.max(top, dimensions[12]),
   };
-  const ref = useRef<Camera>(null);
-
-  const [cameraType, setCameraType] = useState<CameraType>(CameraType.Front);
-
+  const camera = useRef<Camera>(null);
+  const [isFrontCamera, setIsFrontCamera] = useState(true);
+  const device = useCameraDevice(isFrontCamera ? 'front' : 'back');
   const isFocused = useIsFocused();
 
   const takePhoto = async () => {
-    const photo = await ref.current.capture();
-    if (!photo) return;
+    if (!camera.current) return;
 
-    // const angleToRotate =
-    //   photo.orientation === 'landscape-left'
-    //     ? 90
-    //     : photo.orientation === 'landscape-right'
-    //     ? -90
-    //     : 0;
-    onTakePhoto(photo.uri);
-    // if (photo.orientation !== 'portrait') {
-    //   navigation.navigate('PhotoConfirmation', {
-    //     photoPath:
-    //       Platform.OS === 'android' ? 'file://' + photo.path : photo.path,
-    //     isRejectedPose: false,
-    //   });
-    // } else {
-    //   ImageResizer.createResizedImage(
-    //     photo.path,
-    //     photo.width,
-    //     photo.height,
-    //     'PNG',
-    //     1,
-    //     angleToRotate
-    //   )
-    //     .then((response) => {
-    //       navigation.navigate('PhotoConfirmation', {
-    //         photoPath:
-    //           Platform.OS === 'android'
-    //             ? 'file://' + response.path
-    //             : photo.path,
-    //         isRejectedPose: false,
-    //       });
-    //       // response.uri is the URI of the new image that can now be displayed, uploaded...
-    //       // response.path is the path of the new image
-    //       // response.name is the name of the new image with the extension
-    //       // response.size is the size of the new image
-    //     })
-    //     .catch((err) => {
-    //       // Oops, something went wrong. Check that the filename is correct and
-    //       // inspect err to get more details.
-    //     });
-    // }
+    try {
+      const photo = await camera.current.takePhoto({
+        flash: 'off',
+      });
+
+      onTakePhoto(photo.path);
+    } catch (error) {
+      console.error('Failed to take photo:', error);
+    }
   };
+
   const toggleCareType = useCallback(() => {
-    setCameraType((prev) =>
-      prev === CameraType.Front ? CameraType.Back : CameraType.Front
-    );
+    setIsFrontCamera((prev) => !prev);
   }, []);
+
   return (
     <ScreenFrame colors={[bgBlack, bgBlack]}>
       <View style={[styles.wrapper, wrapperStyles]}>
@@ -91,12 +60,12 @@ const CameraCaptureWrapper = ({ navigateToPrevScreen, onTakePhoto }: Props) => {
         </View>
         <View style={{ flex: 1, justifyContent: 'center' }}>
           <View style={styles.camera}>
-            <Show when={isFocused}>
+            <Show when={Boolean(isFocused && device)}>
               <Camera
-                ref={ref}
-                cameraType={cameraType}
-                resizeMode="contain"
-                shutterPhotoSound={false}
+                ref={camera}
+                photo
+                device={device!}
+                isActive={isFocused}
                 style={StyleSheet.absoluteFillObject}
               />
             </Show>
