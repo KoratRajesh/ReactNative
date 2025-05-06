@@ -248,7 +248,7 @@ const UgcUserLeaderboardScreen = ({ navigation }: Props) => {
                 options={{ format: 'png', quality: 1, fileName: newFileName }}
                 style={styles.shareCardWrapper}
               >
-                <LeaderboardVictoryShareCard />
+                <LeaderboardVictoryShareCard forOneDay={false} />
               </ViewShot>
               <View style={styles.topRankInfoWrap}>
                 <YoureAtTopView

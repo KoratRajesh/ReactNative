@@ -117,7 +117,7 @@ const UgcLeaderboardTopRankView = ({ openLeaderboard }: Props) => {
       eventName: 'Check leaderboard button',
       properties: {
         from: rankPosition,
-        type: isUserInLastMonthTop3 ? 'monthly' : 'daily',
+        type: showMonthBadge ? 'monthly' : 'daily',
       },
     });
     setTopRankUgcLeaderboardModal(false);
@@ -175,7 +175,7 @@ const UgcLeaderboardTopRankView = ({ openLeaderboard }: Props) => {
             options={{ format: 'png', quality: 1, fileName: newFileName }}
             style={styles.shareCardWrapper}
           >
-            <LeaderboardVictoryShareCard />
+            <LeaderboardVictoryShareCard forOneDay />
           </ViewShot>
           <Pressable style={styles.backgroundWrapper} onPress={onClose} />
           <YoureAtTopView

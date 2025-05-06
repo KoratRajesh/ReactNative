@@ -5,11 +5,14 @@ import { LinearGradient } from 'expo-linear-gradient';
 import FastImage from 'react-native-fast-image';
 import { useFetchFcLeaderboardData } from '@hooks';
 import { formatDateVariants } from '@utils';
+import { Props } from './types';
 
 const COLORS = ['#FFFFFF', '#FFFAD6'];
 const isFirstDayOfMonth = new Date().getDate() === 1;
+const MIN_DAY = 7;
+const isBelowSeven = new Date().getDate() <= MIN_DAY;
 
-const LeaderboardVictoryShareCard = () => {
+const LeaderboardVictoryShareCard = ({ forOneDay }: Props) => {
   const { data: leaderboardData } = useFetchFcLeaderboardData({
     select: (data) => ({
       ugcStats: data.data.ugcStats,
@@ -45,11 +48,11 @@ const LeaderboardVictoryShareCard = () => {
       : isValidRank
       ? rank
       : 0;
-  const heading = `#${myRankIndex + 1} Top Creator on Schmooze! 🔥`;
   const profileImage = leaderboardData?.ugcStats?.profileImage;
   const badgeBgUrl =
     leaderboardData?.top3Cards?.[myRankIndex]?.badgeBgUrl ?? '';
-  const showMonthBadge = isUserInLastMonthTop3 && isFirstDayOfMonth;
+  const showMonthBadge =
+    isUserInLastMonthTop3 && (forOneDay ? isFirstDayOfMonth : isBelowSeven);
   const monthBadgeColor =
     leaderboardData?.top3Cards?.[myRankIndex]?.highlightColor ?? '';
 
@@ -59,6 +62,8 @@ const LeaderboardVictoryShareCard = () => {
     }
     return count.toString();
   };
+
+  const heading = `#${myRankIndex + 1} Top Creator on Schmooze! 🔥`;
   const formattedLaughs = formatLaughs(laughs);
   const infoText = showMonthBadge
     ? `My memes earned ${formattedLaughs}+ laughs on Schmooze in ${monthYear}.`
