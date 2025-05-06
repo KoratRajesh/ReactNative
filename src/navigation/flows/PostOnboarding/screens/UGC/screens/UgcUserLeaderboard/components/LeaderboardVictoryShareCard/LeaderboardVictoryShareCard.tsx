@@ -45,20 +45,27 @@ const LeaderboardVictoryShareCard = () => {
       : isValidRank
       ? rank
       : 0;
-  const heading =
-    myRankIndex > 0 ? `#${myRankIndex + 1} Top Creator on Schmooze! 🔥` : '';
+  const heading = `#${myRankIndex + 1} Top Creator on Schmooze! 🔥`;
   const profileImage = leaderboardData?.ugcStats?.profileImage;
   const badgeBgUrl =
     leaderboardData?.top3Cards?.[myRankIndex]?.badgeBgUrl ?? '';
   const showMonthBadge = isUserInLastMonthTop3 && isFirstDayOfMonth;
   const monthBadgeColor =
     leaderboardData?.top3Cards?.[myRankIndex]?.highlightColor ?? '';
+
+  const formatLaughs = (count: number): string => {
+    if (count >= 1000) {
+      return `${(count / 1000).toFixed(count % 1000 === 0 ? 0 : 1)}K`;
+    }
+    return count.toString();
+  };
+  const formattedLaughs = formatLaughs(laughs);
   const infoText = showMonthBadge
-    ? `My memes earned ${laughs}+ laughs on Schmooze in ${monthYear}.`
-    : `My memes earned ${laughs}+ laughs on Schmooze on ${fullDate}`;
+    ? `My memes earned ${formattedLaughs}+ laughs on Schmooze in ${monthYear}.`
+    : `My memes earned ${formattedLaughs}+ laughs on Schmooze on ${fullDate}`;
 
   return (
-    <View style={styles.modalWrapper}>
+    <View style={styles.wrapper}>
       <View style={styles.mainInfoWrapper}>
         <LinearGradient colors={COLORS} style={styles.bgGradient} />
         <OutlinedText style={styles.titleText} variant="h2-pro">

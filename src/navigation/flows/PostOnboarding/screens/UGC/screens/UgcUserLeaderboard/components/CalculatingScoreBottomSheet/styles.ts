@@ -1,5 +1,5 @@
 import { colors, dimensions, stroke } from '@foundation';
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   divider: {
@@ -14,7 +14,8 @@ const styles = StyleSheet.create({
     paddingVertical: dimensions[4],
   },
   menuSheetWrap: {
-    gap: dimensions[4],
+    gap: dimensions[3],
+    paddingBottom: Platform.OS === 'ios' ? dimensions[2] : 0,
     paddingHorizontal: dimensions[5],
   },
   titleText: {

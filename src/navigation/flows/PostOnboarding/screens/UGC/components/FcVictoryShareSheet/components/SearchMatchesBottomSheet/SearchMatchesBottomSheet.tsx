@@ -136,7 +136,8 @@ const SearchMatchesBottomSheet = ({ data, onSubmit, onBack }: Props) => {
     mutate({
       type: 'internal',
       chatroomIds: [...selectedChatrooms.data.keys()],
-      shareImageBase64: data.shareImageBase64,
+      shareUrl: data.shareImage,
+      leaderboardId: data.leaderboardId,
     });
     Toast.show({
       type: 'successToast',

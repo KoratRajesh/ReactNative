@@ -1,3 +1,4 @@
+import * as Haptics from 'expo-haptics';
 import { Pressable, View } from 'react-native';
 import {
   ForwardIcon,
@@ -15,6 +16,8 @@ import FastImage from 'react-native-fast-image';
 import { useFetchFcLeaderboardData } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { formatDateVariants } from '@utils';
+import AnimatedLottieView from 'lottie-react-native';
+import { useEffect, useRef, useState } from 'react';
 
 const COLORS = ['#FFFFFF', '#FFFAD6'];
 const isFirstDayOfMonth = new Date().getDate() === 1;
@@ -34,6 +37,8 @@ const YoureAtTopView = ({
     }),
   });
 
+  const lottieRef = useRef<AnimatedLottieView>(null);
+  const [showConfetti, setShowConfetti] = useState(forModal);
   const now = new Date();
   const lastMonthDate = new Date(now.getFullYear(), now.getMonth(), 0);
   const { monthYear } = formatDateVariants(lastMonthDate);
@@ -64,7 +69,6 @@ const YoureAtTopView = ({
       : 0;
   const badgeBgUrl = leaderboardData?.top3Cards[myRankIndex].badgeBgUrl;
   const heading = leaderboardData?.top3Cards[myRankIndex].heading;
-  const buttonTitle = leaderboardData?.top3Cards[myRankIndex].banner;
   const infoText = showMonthBadge
     ? `You’re the #${myRankIndex + 1} Top creator on Schmooze in ${lastMonth}!`
     : leaderboardData?.top3Cards[myRankIndex].para1;
@@ -85,73 +89,110 @@ const YoureAtTopView = ({
     if (openShareRankCard) openShareRankCard();
   };
 
+  useEffect(() => {
+    if (forModal) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+  }, [forModal]);
+
+  const onAnimationFinish = () => {
+    setShowConfetti(false);
+  };
+
   return (
-    <View style={styles.modalWrapper}>
-      <LinearGradient colors={COLORS} style={styles.bgGradient} />
-      <OutlinedText style={styles.titleText} variant="h2-pro">
-        {heading}
-      </OutlinedText>
-      <View style={styles.userInfoWrap}>
-        <View style={styles.creatorAvtar}>
-          <FastImage
-            resizeMode="contain"
-            source={{ uri: badgeBgUrl ?? '' }}
-            style={styles.creatorImageFrame}
+    <View style={{ flex: 1, justifyContent: 'center' }}>
+      <View style={styles.modalWrapper}>
+        <LinearGradient colors={COLORS} style={styles.bgGradient} />
+        <OutlinedText style={styles.titleText} variant="h2-pro">
+          {heading}
+        </OutlinedText>
+        <Show when={showConfetti}>
+          <AnimatedLottieView
+            ref={lottieRef}
+            autoPlay
+            cacheComposition={false}
+            loop={false}
+            source={require('@lottie/common/confetti-fc.json')}
+            style={styles.confetti}
+            onAnimationFinish={onAnimationFinish}
           />
-          <FastImage
-            resizeMode="cover"
-            style={styles.creatorPhoto}
-            source={
-              profileImage
-                ? {
-                    uri: profileImage,
-                  }
-                : require('@images/UGCFlow/turtle.webp')
-            }
-          />
-          <Show when={showMonthBadge}>
-            <View style={styles.monthBadge}>
-              <StyledText style={{ color: monthBadgeColor }}>
-                {monthYear}
-              </StyledText>
-            </View>
-          </Show>
+        </Show>
+        <View style={styles.userInfoWrap}>
+          <View style={styles.creatorAvtar}>
+            <FastImage
+              resizeMode="contain"
+              source={{ uri: badgeBgUrl ?? '' }}
+              style={styles.creatorImageFrame}
+            />
+            <FastImage
+              resizeMode="cover"
+              style={styles.creatorPhoto}
+              source={
+                profileImage
+                  ? {
+                      uri: profileImage,
+                    }
+                  : require('@images/UGCFlow/turtle.webp')
+              }
+            />
+            <Show when={showMonthBadge}>
+              <View style={styles.monthBadge}>
+                <StyledText style={{ color: monthBadgeColor }}>
+                  {monthYear}
+                </StyledText>
+              </View>
+            </Show>
+          </View>
+          <View
+            style={[
+              styles.userHandleWrap,
+              showMonthBadge && { paddingTop: 24 },
+            ]}
+          >
+            <StyledText style={styles.userHandle} variant="h4">
+              {leaderboardData?.ugcStats.name ?? ''}
+            </StyledText>
+            <FastImage
+              source={require('@images/profile-verification-screen/blue-tick.webp')}
+              style={styles.handleVerifiedIcon}
+            />
+          </View>
+          <StyledText style={styles.rankInfoText}>{infoText}</StyledText>
         </View>
         <View
-          style={[styles.userHandleWrap, showMonthBadge && { paddingTop: 10 }]}
+          style={{
+            gap: 20,
+            alignItems: 'center',
+            flexDirection: forModal ? 'column' : 'row',
+          }}
         >
-          <StyledText style={styles.userHandle} variant="h4">
-            {leaderboardData?.ugcStats.name ?? ''}
-          </StyledText>
-          <FastImage
-            source={require('@images/profile-verification-screen/blue-tick.webp')}
-            style={styles.handleVerifiedIcon}
-          />
-        </View>
-        <StyledText style={styles.rankInfoText}>{infoText}</StyledText>
-      </View>
-      <View style={forModal ? styles.shareBtnModal : styles.shareBtnNoraml}>
-        <PrimaryButton
-          label={buttonTitle ?? 'Share with friends'}
-          size={forModal ? 'lg' : 'xl'}
-          icon={
-            <ShareIcon
-              color={colors.common.white}
-              size={16}
-              strokeWidth={2.4}
+          <View style={forModal ? styles.shareBtnModal : styles.shareBtnNoraml}>
+            <PrimaryButton
+              size={forModal ? 'lg' : 'xl'}
+              icon={
+                <ShareIcon
+                  color={colors.common.white}
+                  size={16}
+                  strokeWidth={2.4}
+                />
+              }
+              label={
+                showMonthBadge ? 'Flaunt your victory' : 'Share with friends'
+              }
+              onPress={onTapShareRankCard}
             />
-          }
-          onPress={onTapShareRankCard}
-        />
+          </View>
+          <Show when={forModal}>
+            <Pressable
+              style={styles.checkLeaderboard}
+              onPress={openLeaderboard}
+            >
+              <StyledText style={styles.checkLeaderboardText}>
+                Check leaderboard
+              </StyledText>
+              <ForwardIcon color={colors.primary.yaleBlue} size={12} />
+            </Pressable>
+          </Show>
+        </View>
       </View>
-      <Show when={forModal}>
-        <Pressable style={styles.checkLeaderboard} onPress={openLeaderboard}>
-          <StyledText style={styles.checkLeaderboardText} variant="b2-m">
-            Check leaderboard
-          </StyledText>
-          <ForwardIcon color={colors.primary.yaleBlue} size={12} />
-        </Pressable>
-      </Show>
     </View>
   );
 };

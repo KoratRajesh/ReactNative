@@ -9,9 +9,11 @@ import PlatformTile from './PlatformTile';
 import Toast from 'react-native-toast-message';
 import { checkIsAppInstalled } from '../../utils';
 import styles from './styles';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const PlatformSection = ({
   contentUrl,
+  leaderboardId,
   onPlatformPress,
   onCopyPress,
 }: Props) => {
@@ -29,7 +31,6 @@ const PlatformSection = ({
         Toast.show({
           type: 'customToast',
           text1: 'Victory card downloading...',
-
           props: {
             imageSource: require('@images/common/bell.webp'),
           },
@@ -69,7 +70,6 @@ const PlatformSection = ({
       }
 
       setInstalledPlatformsData((data) => {
-        // installedPlatformList.push(...data.list);
         installedPlatformList.splice(
           installedPlatformList.length - 1,
           0,
@@ -114,35 +114,37 @@ const PlatformSection = ({
                 //Event
                 onCopyPress();
               } else if (item.name === 'Download') {
-                // AnalyticsManager.logEvent({
-                //   eventType: EventEnum.MemeInsightCard,
-                //   eventName: 'Download insight',
-                //   properties: {
-                //     shareUrl: contentUrl,
-                //     platformName: item.name,
-                //   },
-                // });
+                AnalyticsManager.logEvent({
+                  eventType: EventEnum.FCVictoryCard,
+                  eventName: 'Download Victory Card',
+                  properties: {
+                    leaderboardId,
+                    platformName: item.name,
+                  },
+                });
                 await shareMutation.mutateAsync({
                   type: 'download',
                   shareUrl: contentUrl,
+                  leaderboardId: leaderboardId,
                   platformId: null,
                 });
                 return;
               } else {
-                // AnalyticsManager.logEvent({
-                //   eventType: EventEnum.MemeInsightCard,
-                //   eventName: 'External Share',
-                //   properties: {
-                //     postId: insightId,
-                //     shareUrl: contentUrl,
-                //     platformName: item.name,
-                //   },
-                // });
+                AnalyticsManager.logEvent({
+                  eventType: EventEnum.FCVictoryCard,
+                  eventName: 'External Share',
+                  properties: {
+                    leaderboardId,
+                    shareUrl: contentUrl,
+                    platformName: item.name,
+                  },
+                });
               }
               await shareMutation.mutateAsync({
                 platformId: item.id,
                 shareUrl: contentUrl,
                 type: 'external',
+                leaderboardId: leaderboardId,
                 platformName: item.name,
               });
             };

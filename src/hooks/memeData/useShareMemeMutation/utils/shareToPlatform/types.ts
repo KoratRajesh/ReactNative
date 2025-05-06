@@ -5,6 +5,7 @@ export interface ShareMethodArgs {
   shareUrl?: string;
   message?: string;
   instaAppId?: string;
+  base64Data?: string;
 }
 
 export interface SMSShareMethodArgs extends ShareMethodArgs {

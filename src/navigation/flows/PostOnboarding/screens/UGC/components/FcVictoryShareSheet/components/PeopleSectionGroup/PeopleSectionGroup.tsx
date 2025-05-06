@@ -7,8 +7,6 @@ import {
   useShareVictoryMutation,
 } from '@hooks';
 import { useEffect, useReducer, useState } from 'react';
-
-// import AnimatedLottieView from 'lottie-react-native';
 import type { ChatRoom } from '@types';
 import DMSection from '../DMSection';
 import type { Props } from './types';
@@ -76,52 +74,7 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
   const hasSelectedContacts = selectedUsersCount > 0;
   const submitButtonLabel = `Send (${selectedUsersCount})`;
 
-  // const loaderLottieRef = useRef<AnimatedLottieView>(null);
-
   const shareMemeWithSelectedUsers = () => {
-    // selectedData.contacts.forEach((contact) => {
-    //   if (contact.name) {
-    //     selectedContactList.push({
-    //       contactName: contact.name,
-    //       contactNo: contact.phoneNumbers?.[0].number ?? '',
-    //     });
-    //   } else {
-    //     selectedContactWithoutNameList.push(
-    //       contact.phoneNumbers?.[0].number ?? ''
-    //     );
-    //   }
-    // });
-
-    // if (
-    //   selectedContactList.length > 0 ||
-    //   selectedContactWithoutNameList.length > 0
-    // ) {
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.ShareBottomSheet,
-    //   eventName: 'Share with Contacts',
-    //   properties: {
-    //     postId: data.id,
-    //     screen: data.screen,
-    //     shareUrl: data.shareUrl,
-    //     contactList: [
-    //       ...selectedContactList,
-    //       ...selectedContactWithoutNameList,
-    //     ],
-    //   },
-    // });
-    // mutate({
-    //   contentType: data.type,
-    //   contentUrl: data.shareUrl,
-    //   memeId: data.id,
-    //   platformId: textPlatformData?.id ?? 1,
-    //   platformName: textPlatformData?.name ?? 'Text',
-    //   type: 'external',
-    //   contactList: selectedContactList,
-    //   contactsWithoutName: selectedContactWithoutNameList,
-    //   flow: data.flow,
-    // });
-    // }
-
     const selectedChatRoomList: string[] = [];
     selectedData.chatRooms.forEach((chatRoom) => {
       selectedChatRoomList.push(chatRoom.chatRoomId);
@@ -137,40 +90,14 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
         selectedChatRoomList.push(chatRoom.chatRoomId);
       }
     });
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.ShareBottomSheet,
-    //   eventName: 'Internal Share',
-    //   properties: {
-    //     postId: data.id,
-    //     screen: data.screen,
-    //     shareUrl: data.shareUrl,
-    //     chatroomList: selectedChatRoomList,
-    //   },
-    // });
     if (selectedChatRoomList.length > 0) {
       mutate({
-        shareImageBase64: data.shareImageBase64,
+        shareUrl: data.shareImage,
+        leaderboardId: data.leaderboardId,
         chatroomIds: selectedChatRoomList,
         type: 'internal',
       });
-      // mutate({
-      //   contentType: data.type,
-      //   contentUrl: data.shareUrl,
-      //   memeId: data.id,
-      //   type: 'internal',
-      //   chatroomList: selectedChatRoomList,
-      //   flow: data.flow,
-      // });
     }
-    // shareMemeToCommunity({
-    //   communities: Array.from(selectedData.communities.values()).map(
-    //     (community) => ({
-    //       community_identifier: community.chatroomIdentifier,
-    //       chatroom_id: community.chatroomId,
-    //     })
-    //   ),
-    //   postId: data.id,
-    // });
     Toast.show({
       type: 'successToast',
       text1: 'Woohoo!',
@@ -202,15 +129,6 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
           />
         </View>
       </Show>
-      {/* <Modal
-        statusBarTranslucent
-        transparent
-        animationType="fade"
-        visible={isLoading}
-        onShow={() => loaderLottieRef.current?.play()}
-      >
-        <LoaderModal ref={loaderLottieRef} />
-      </Modal> */}
     </>
   );
 };

@@ -14,6 +14,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     width: dimensions[8],
   },
+  backgroundWrapper: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: colors.common.black,
+    opacity: 0.6,
+  },
   blurList: {
     aspectRatio: 0.715,
     width: '100%',
@@ -58,6 +63,12 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: '100%',
   },
+  loderWrap: {
+    alignItems: 'center',
+    flex: 1,
+    justifyContent: 'center',
+  },
+  lottie: { aspectRatio: 1, height: dimensions[15] },
   menuIcon: {
     marginLeft: 'auto',
     padding: dimensions[1],

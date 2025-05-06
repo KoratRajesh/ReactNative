@@ -12,6 +12,13 @@ const styles = StyleSheet.create({
     gap: dimensions[1],
   },
   checkLeaderboardText: { color: colors.primary.yaleBlue },
+  confetti: {
+    alignSelf: 'center',
+    height: '100%',
+    position: 'absolute',
+    top: 0,
+    width: '100%',
+  },
   creatorAvtar: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -41,7 +48,7 @@ const styles = StyleSheet.create({
   monthBadge: {
     backgroundColor: colors.common.black,
     borderRadius: 10,
-    bottom: -dimensions[2],
+    bottom: -dimensions[4],
     paddingHorizontal: dimensions[2],
     paddingVertical: dimensions[1.5],
     position: 'absolute',

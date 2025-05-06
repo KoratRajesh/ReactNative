@@ -11,8 +11,9 @@ import {
 import {
   retryCondition,
   retryDelayCondition,
-  saveMediaToGallery,
+  saveLocalImageInGallery,
 } from '@utils';
+import * as FileSystem from 'expo-file-system';
 
 import { PLATFORM_LIST } from '@hooks/memeData/useShareMemeMutation/platformData';
 import { useAuth } from '@hooks/auth';
@@ -29,7 +30,8 @@ type ApiParams = {
   type: 'internal' | 'external' | 'download' | 'screenshot';
   platformId?: typeof PLATFORM_LIST[number]['id'] | null;
   platformName?: typeof PLATFORM_LIST[number]['name'];
-  shareImageBase64: string;
+  shareUrl: string;
+  leaderboardId: number;
 };
 type ApiReturnType = {
   success: boolean;
@@ -50,19 +52,21 @@ const useShareVictoryMutation = (options: Options = {}) => {
 
   const shareVictoryMutation = useMutation({
     mutationFn: async (args) => {
-      const { shareImageBase64, type, chatroomIds } = args;
-      console.log('mutation', shareImageBase64);
+      const { shareUrl, type, leaderboardId, chatroomIds } = args;
+      console.log('mutation', JSON.stringify(args));
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
 
       if (type == 'screenshot') {
-        return await victoryCardScreenshot();
+        return await victoryCardScreenshot({ leaderboardId });
       }
 
       if (type == 'download') {
-        await victoryCardDownload();
-        return await saveMediaToGallery({ type: 'image', url: shareUrl });
+        await victoryCardDownload({ leaderboardId });
+        return await saveLocalImageInGallery({
+          filePathUri: shareUrl,
+        });
       }
 
       if (args.type == 'external') {
@@ -70,61 +74,66 @@ const useShareVictoryMutation = (options: Options = {}) => {
           case 'Snapchat':
             await shareToSnapchat({
               type: 'image',
+              isLocal: true,
               url: shareUrl,
-              //   shareUrl,
             });
             break;
           case 'Instagram_Stories':
             await shareToInstagramStory({
               type: 'image',
+              isLocal: true,
               url: shareUrl,
-              //   shareUrl,
               instaAppId: credentials?.instagramAppId,
-              isLocal: false,
             });
             break;
           case 'Instagram_Direct':
             await shareToInstagramDirect({
               type: 'image',
+              isLocal: true,
               url: shareUrl,
-              //   shareUrl,
             });
             break;
           case 'Twitter':
             await shareToTwitter({
               type: 'image',
+              isLocal: true,
               url: shareUrl,
-              //   shareUrl,
             });
             break;
           case 'WhatsApp':
             await shareToWhatsapp({
               type: 'image',
+              isLocal: true,
               url: shareUrl,
-              //   shareUrl,
             });
             break;
           case 'Facebook':
             await shareToFacebookStory({
               type: 'image',
+              isLocal: true,
               url: shareUrl,
-              //   shareUrl,
             });
             break;
           case 'Others':
             await openNativeShareSheet({
               type: 'image',
+              isLocal: true,
               url: shareUrl,
-              //   shareUrl,
             });
             break;
         }
         await shareVictoryExternal({
           platformId: args.platformId ?? 0,
+          leaderboardId,
         });
       } else if (args.type === 'internal') {
+        const base64 = await FileSystem.readAsStringAsync(shareUrl, {
+          encoding: 'base64',
+        });
         return await shareVictoryInternal({
           chatroomIds,
+          imageBase64: base64,
+          leaderboardId: leaderboardId,
         });
       }
     },

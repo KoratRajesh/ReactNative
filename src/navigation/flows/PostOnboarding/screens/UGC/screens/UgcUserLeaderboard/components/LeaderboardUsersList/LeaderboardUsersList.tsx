@@ -29,25 +29,7 @@ const LeaderboardUsersList = () => {
     }),
   });
 
-  const createDummyUser = (rank: number): LeaderboardUser => ({
-    userId: -rank,
-    scoreDisplay: '0',
-    totalUploadsDisplay: '0',
-    sharesDisplay: '0',
-    bookmarksDisplay: '0',
-    usersReachedDisplay: '0',
-    bookmarks: 0,
-    score: 0,
-    shares: 0,
-    totalUploads: 0,
-    usersReached: 0,
-    rank,
-    profilePhoto: 'https://placekitten.com/100/100',
-    name: `User ${rank}`,
-    leaderboardId: 0,
-  });
-
-  const { top3Cards, myUserId, finalList, dataWithDummy } = useMemo(() => {
+  const { top3Cards, myUserId, finalList } = useMemo(() => {
     const top3Cards = leaderboardData?.top3Cards ?? [];
     const top10Users = leaderboardData?.leaderboardTop10Fc ?? [];
     const myUserId = leaderboardData?.ugcStats?.userId;
@@ -56,31 +38,35 @@ const LeaderboardUsersList = () => {
     const myRank = myUserInfo?.rank;
     const myRankData = myUserInfo
       ? {
+          leaderboardId: 0,
           userId: myUserInfo.userId,
-          name: myUserInfo.name,
-          profilePhoto: myUserInfo.profileImage,
           score: myUserInfo.score,
+          totalUploads: myUserInfo.totalUploads,
+          shares: myUserInfo.shares,
+          bookmarks: myUserInfo.bookmarks,
+          usersReached: myUserInfo.usersReached,
+          scoreDisplay: myUserInfo.scoreDisplay,
+          totalUploadsDisplay: myUserInfo.totalUploadsDisplay,
+          sharesDisplay: myUserInfo.sharesDisplay,
+          bookmarksDisplay: myUserInfo.bookmarksDisplay,
+          usersReachedDisplay: myUserInfo.usersReachedDisplay,
           rank: myUserInfo.rank,
+          profilePhoto: myUserInfo.profileImage,
+          name: myUserInfo.name,
         }
       : null;
-
     const shouldAddFallback = !isUserInTop10 && typeof myRank === 'number';
-    const finalList = shouldAddFallback
-      ? [...top10Users, myRankData]
-      : top10Users;
+    const finalList: LeaderboardUser[] =
+      shouldAddFallback && myRankData
+        ? [...top10Users, myRankData]
+        : top10Users;
 
-    const dataWithDummy = [...top10Users];
-    while (dataWithDummy.length < 10) {
-      dataWithDummy.push(createDummyUser(dataWithDummy.length + 1));
-    }
-
-    return { top3Cards, myUserId, finalList, dataWithDummy };
+    return { top3Cards, myUserId, finalList };
   }, [leaderboardData]);
 
   const renderItem = useCallback(
     ({ index }) => {
-      const userData =
-        finalList.length > 9 ? finalList[index] : dataWithDummy[index];
+      const userData = finalList[index];
       const topCardData = top3Cards[index];
       const isSelected = userData?.userId === myUserId;
       const isInTop3 = index < 3;
@@ -96,7 +82,7 @@ const LeaderboardUsersList = () => {
               fallback={
                 <StyledText
                   style={[styles.rankNumberText, textColorStyle]}
-                  variant="b2-m"
+                  variant={isSelected ? 'b2-b' : 'b2-m'}
                 >
                   {index + 1}
                 </StyledText>
@@ -120,20 +106,20 @@ const LeaderboardUsersList = () => {
           />
           <StyledText
             style={[styles.usersNameText, textColorStyle]}
-            variant="b2-m"
+            variant={isSelected ? 'b2-b' : 'b2-m'}
           >
             {`${userData?.name ?? ''}${isSelected ? ' (You)' : ''}`}
           </StyledText>
           <StyledText
             style={[styles.viewCountText, textColorStyle]}
-            variant="b2-m"
+            variant={isSelected ? 'b2-b' : 'b2-m'}
           >
-            {userData?.score ?? ''}
+            {userData?.scoreDisplay ?? ''}
           </StyledText>
         </View>
       );
     },
-    [finalList, dataWithDummy, top3Cards, myUserId]
+    [finalList, top3Cards, myUserId]
   );
 
   return (
@@ -158,7 +144,7 @@ const LeaderboardUsersList = () => {
     >
       <FlatList
         contentContainerStyle={styles.listWrapper}
-        data={finalList.length > 9 ? finalList : dataWithDummy}
+        data={finalList}
         renderItem={renderItem}
         scrollEnabled={false}
         keyExtractor={(item, index) =>

@@ -276,4 +276,5 @@ export enum EventEnum {
   FCMyMemes = 'FC my memes',
   FCHomeScreen = 'FC home screen',
   FCPopUp = 'FC pop-up',
+  FCVictoryCard = 'FC victory card',
 }

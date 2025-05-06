@@ -1,7 +1,7 @@
 export interface Props {
   data?: {
     leaderboardId: number;
-    shareImageBase64: string;
+    shareImage: string;
   } | null;
   onDismiss: () => void;
   onSubmit?: () => void;

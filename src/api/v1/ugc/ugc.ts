@@ -16,39 +16,56 @@ const fetchUgcFcLeaderboardData = async ({
   return { data: transformUgcLeaderboard(data) };
 };
 
-const shareVictoryExternal = async ({ platformId }) => {
-  const result = await fetcher(`${PATH_PREFIX}/share/external`, {
-    body: JSON.stringify({
-      platform_id: platformId,
-    }),
-    method: 'POST',
-  });
+const shareVictoryExternal = async ({ leaderboardId, platformId }) => {
+  const result = await fetcher(
+    `${PATH_PREFIX}/me/${leaderboardId}/share/external`,
+    {
+      body: JSON.stringify({
+        platform_id: platformId,
+      }),
+      method: 'POST',
+    }
+  );
   return result;
 };
 
-const shareVictoryInternal = async ({ chatroomIds }) => {
-  const result = await fetcher(`${PATH_PREFIX}/share/internal`, {
-    body: JSON.stringify({
-      chatroom_ids: chatroomIds,
-    }),
-    method: 'POST',
-  });
+const shareVictoryInternal = async ({
+  leaderboardId,
+  imageBase64,
+  chatroomIds,
+}) => {
+  const result = await fetcher(
+    `${PATH_PREFIX}/me/${leaderboardId}/share/internal`,
+    {
+      body: JSON.stringify({
+        chatroom_ids: chatroomIds,
+        b64_image: imageBase64,
+      }),
+      method: 'POST',
+    }
+  );
   return result;
 };
 
-const victoryCardDownload = async () => {
-  const result = await fetcher(`${PATH_PREFIX}/share/download`, {
-    body: JSON.stringify({}),
-    method: 'POST',
-  });
+const victoryCardDownload = async ({ leaderboardId }) => {
+  const result = await fetcher(
+    `${PATH_PREFIX}/me/${leaderboardId}/share/download`,
+    {
+      body: JSON.stringify({}),
+      method: 'POST',
+    }
+  );
   return result;
 };
 
-const victoryCardScreenshot = async () => {
-  const result = await fetcher(`${PATH_PREFIX}/share/screenshot`, {
-    body: JSON.stringify({}),
-    method: 'POST',
-  });
+const victoryCardScreenshot = async ({ leaderboardId }) => {
+  const result = await fetcher(
+    `${PATH_PREFIX}/me/${leaderboardId}/share/screenshot`,
+    {
+      body: JSON.stringify({}),
+      method: 'POST',
+    }
+  );
   return result;
 };
 

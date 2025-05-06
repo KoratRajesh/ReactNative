@@ -93,6 +93,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
     rank != null && rank > 0 && rank < 4
       ? leaderboardData?.top3Cards?.[rank - 1]?.numberUrl
       : leaderboardData?.ugcStats.leaderboardIcon;
+  const infoTitle = leaderboardData?.ugcStats.rankMessage ?? '';
 
   const { mutate } = useTogglePublishSectionMutation({
     onSuccess: () => {
@@ -475,7 +476,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
             style={styles.leaderboardIcon}
           />
           <StyledText style={styles.leaderboardText} variant="b2-m">
-            {leaderboardData?.ugcStats.rankMessage}
+            {infoTitle}
           </StyledText>
           <ArrowIcon color={colors.common.white} size={16} />
         </Pressable>

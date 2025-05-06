@@ -25,9 +25,12 @@ const styles = StyleSheet.create({
     height: dimensions[4],
   },
   mainInfoWrapper: {
+    alignItems: 'center',
+    flex: 1,
     gap: dimensions[6],
-    paddingHorizontal: dimensions[4],
-    paddingVertical: dimensions[5],
+    justifyContent: 'center',
+    padding: dimensions[5],
+    width: '100%',
   },
   modalWrapper: {
     backgroundColor: colors.common.white,
@@ -50,6 +53,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   schmoozeBadge: {
+    backgroundColor: colors.background.white,
     flexDirection: 'row',
     gap: dimensions[1],
     justifyContent: 'flex-end',
@@ -58,7 +62,6 @@ const styles = StyleSheet.create({
   },
   titleText: {
     alignSelf: 'center',
-    paddingHorizontal: dimensions[2],
     textAlign: 'center',
   },
   userHandle: {
@@ -71,7 +74,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   userInfoWrap: {
+    flex: 1,
     gap: dimensions[2],
+    width: '100%',
+  },
+  wrapper: {
+    aspectRatio: 335 / 354,
+    backgroundColor: colors.common.white,
+    borderColor: colors.monoVariants.chillGrey_2,
+    borderRadius: borderRadii.lg,
+    borderWidth: 1,
+    overflow: 'hidden',
+    width: '100%',
   },
 });
 

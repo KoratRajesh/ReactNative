@@ -29,7 +29,7 @@ const styles = StyleSheet.create({
   creatorsWrap: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingHorizontal: dimensions[6],
+    paddingHorizontal: dimensions[12],
   },
   menuOption: {
     paddingVertical: dimensions[4],
@@ -46,8 +46,12 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   raysImage: {
+    bottom: 0,
     flex: 1,
-    ...StyleSheet.absoluteFillObject,
+    left: 0,
+    position: 'absolute',
+    right: 0,
+    top: -80,
   },
   titleView: {
     alignItems: 'center',

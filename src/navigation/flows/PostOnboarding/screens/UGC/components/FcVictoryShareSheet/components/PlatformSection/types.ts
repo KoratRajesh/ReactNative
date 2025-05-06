@@ -2,6 +2,7 @@ import type { SHAREABLE_PLATFORM_LIST } from '@hooks';
 
 export interface Props {
   contentUrl: string;
+  leaderboardId: number;
 
   onPlatformPress: () => void;
   onCopyPress: () => void;

@@ -57,7 +57,7 @@ const TopCreatorsBottomSheet = () => {
         </View>
       </View>
       <View style={styles.creatorsWrap}>
-        <View style={[styles.creatorInfoWrapper, { paddingTop: 40 }]}>
+        <View style={[styles.creatorInfoWrapper, { paddingTop: 110 }]}>
           <View style={{ width: 62 }}>
             <FastImage
               style={styles.creatorImage}
@@ -101,13 +101,13 @@ const TopCreatorsBottomSheet = () => {
           </View>
           <StyledText
             numberOfLines={1}
-            style={[styles.optionText, { bottom: 40 }]}
+            style={[styles.optionText, { bottom: 110 }]}
             variant="b2-m"
           >
             {firstUser?.name}
           </StyledText>
         </View>
-        <View style={[styles.creatorInfoWrapper, { paddingTop: 40 }]}>
+        <View style={[styles.creatorInfoWrapper, { paddingTop: 110 }]}>
           <View>
             <FastImage
               style={styles.creatorImage}

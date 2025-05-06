@@ -1,23 +1,26 @@
 import { Modal, Pressable, View } from 'react-native';
 import styles from './styles';
-import AnimatedLottieView from 'lottie-react-native';
 import { useEffect, useRef, useState } from 'react';
 import YoureAtTopView from '../YoureAtTopView';
-import { BottomSheetRef, Show } from '@components';
+import { BottomSheetRef } from '@components';
 import { Props } from './types';
 import ViewShot, { captureRef } from 'react-native-view-shot';
 import LeaderboardVictoryShareCard from '../LeaderboardVictoryShareCard';
-import { LoaderModal } from '@navigation/flows/PostOnboarding/screens/Home/components';
-import LottieView from 'lottie-react-native';
+import AnimatedLottieView from 'lottie-react-native';
 import { AnalyticsManager, EventEnum } from '@managers';
 import FcVictoryShareSheet from '../../../../components/FcVictoryShareSheet';
 import {} from '@utils';
-import { useFetchFcLeaderboardData, useFetchUgcProfile } from '@hooks';
+import {
+  useFetchFcLeaderboardData,
+  useFetchUgcProfile,
+  useShareVictoryMutation,
+} from '@hooks';
 import {
   hasSeenModalToday,
   markModalAsShownToday,
   shouldShowCelebrationModal,
 } from '@utils/ugc/helper';
+import { addScreenshotListener } from 'react-native-detector';
 
 const isFirstDayOfMonth = new Date().getDate() === 1;
 
@@ -25,10 +28,9 @@ const UgcLeaderboardTopRankView = ({ openLeaderboard }: Props) => {
   const { data: ugcProfile } = useFetchUgcProfile({
     select: (data) => data.ugcUser,
   });
+  const { mutate } = useShareVictoryMutation();
   const isFeaturedCreator = ugcProfile?.type === 'UGC_FEATURED_CREATOR';
 
-  const lottieRef = useRef<AnimatedLottieView>(null);
-  const [showConfetti, setShowConfetti] = useState(true);
   const { data: leaderboardData } = useFetchFcLeaderboardData({
     select: (data) => ({
       ugcStats: data.data.ugcStats,
@@ -44,7 +46,6 @@ const UgcLeaderboardTopRankView = ({ openLeaderboard }: Props) => {
   const timestamp = new Date().toISOString().replace(/[:.-]/g, '');
   const newFileName = `Schmooze_${timestamp}.png`;
   const [loading, setLoading] = useState(false);
-  const loaderRef = useRef<LottieView>(null);
   const shareBottomSheetRef = useRef<BottomSheetRef>(null);
   const [shareImageUrl, setShareImageUrl] = useState('');
 
@@ -86,9 +87,6 @@ const UgcLeaderboardTopRankView = ({ openLeaderboard }: Props) => {
       : validTop10
       ? leaderboardData?.leaderboardTop10Fc?.[rank - 1]?.leaderboardId ?? 0
       : 0;
-  const onAnimationFinish = () => {
-    setShowConfetti(false);
-  };
 
   useEffect(() => {
     if (!hasSeenModalToday()) {
@@ -127,55 +125,41 @@ const UgcLeaderboardTopRankView = ({ openLeaderboard }: Props) => {
   };
 
   const openShareRankCard = async () => {
-    // if (selectedInsight?.shareUrl) {
-    //   setShareImageUrl(selectedInsight.shareUrl);
-    //   shareBottomSheetRef.current?.present();
-    //   return;
-    // }
     setLoading(true);
-    loaderRef.current?.play();
     await new Promise((resolve) => setTimeout(resolve, 2000));
     captureRef(shareVictoryRef, {
       format: 'png',
       quality: 1,
-      result: 'base64',
     }).then(
       async (uri) => {
         console.log('Image saved to:', uri);
-        const formattedUri = `file://${uri}`;
-        setShareImageUrl(formattedUri);
-        // const response = await uploadImageToS3({
-        //   filePath: uri,
-        //   type: 'SCHMOOZE_INSIGHTS',
-        //   // mime: 'png',
-        // });
-        // shareUrlMutate({
-        //   insightId: insightDataRef.current?.id,
-        //   shareUrl: response?.url ?? '',
-        // });
-        // console.log(response);
-        // setShareImageUrl(response?.url ?? '');
-        // if (insightDataRef.current)
-        //   insightDataRef.current = {
-        //     ...insightDataRef.current,
-        //     shareUrl: response?.url ?? '',
-        //   };
-        // setSelectedInsight((prev) => {
-        //   if (!prev) return prev;
-        //   return {
-        //     ...prev,
-        //     shareUrl: response?.url ?? '',
-        //   };
-        // });
+        setShareImageUrl(uri);
         setLoading(false);
         setTopRankUgcLeaderboardModal(false);
         shareBottomSheetRef.current?.present();
       },
       (error) => {
+        setLoading(false);
         console.error('Snapshot failed:', error);
       }
     );
   };
+
+  useEffect(() => {
+    if (topRankUgcLeaderboardModal) {
+      const userDidScreenshot = () => {
+        mutate({
+          shareUrl: '',
+          leaderboardId: leaderboardId,
+          type: 'screenshot',
+        });
+      };
+      const unsubscribe = addScreenshotListener(userDidScreenshot);
+      return () => {
+        unsubscribe();
+      };
+    }
+  }, [leaderboardId, mutate, topRankUgcLeaderboardModal]);
 
   if (!isFeaturedCreator) return null;
   return (
@@ -199,24 +183,13 @@ const UgcLeaderboardTopRankView = ({ openLeaderboard }: Props) => {
             openLeaderboard={onPressOpenLeaderboard}
             openShareRankCard={openShareRankCard}
           />
-          <Show when={showConfetti}>
-            <AnimatedLottieView
-              ref={lottieRef}
-              autoPlay
-              cacheComposition={false}
-              loop={false}
-              source={require('@lottie/common/confetti-sw.json')}
-              style={styles.confetti}
-              onAnimationFinish={onAnimationFinish}
-            />
-          </Show>
         </View>
       </Modal>
       <FcVictoryShareSheet
         ref={shareBottomSheetRef}
         data={{
           leaderboardId: leaderboardId,
-          shareImageBase64: shareImageUrl,
+          shareImage: shareImageUrl,
         }}
         onSubmit={() => {}}
         onDismiss={() => {
@@ -224,7 +197,16 @@ const UgcLeaderboardTopRankView = ({ openLeaderboard }: Props) => {
         }}
       />
       <Modal transparent visible={loading}>
-        <LoaderModal ref={loaderRef} />
+        <View style={styles.loderWrap}>
+          <View style={styles.backgroundWrapper} />
+          <AnimatedLottieView
+            autoPlay
+            loop
+            cacheComposition={false}
+            source={require('@lottie/common/loader.json')}
+            style={styles.lottie}
+          />
+        </View>
       </Modal>
     </>
   );

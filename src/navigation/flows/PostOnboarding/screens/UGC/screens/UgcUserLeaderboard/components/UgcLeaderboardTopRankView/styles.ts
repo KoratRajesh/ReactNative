@@ -11,9 +11,15 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     height: '100%',
     position: 'absolute',
-    top: -150,
+    top: 0,
     width: '100%',
   },
+  loderWrap: {
+    alignItems: 'center',
+    flex: 1,
+    justifyContent: 'center',
+  },
+  lottie: { aspectRatio: 1, height: dimensions[15] },
   shareCardWrapper: {
     left: -9999,
     position: 'absolute',

@@ -15,7 +15,7 @@ import { Modal, Platform, Pressable, ScrollView, View } from 'react-native';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, dimensions, gradients } from '@foundation';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Props } from './types';
 import {
@@ -27,13 +27,13 @@ import {
   YoureAtTopView,
   YourEngagementThisMonthView,
 } from './components';
-import { useFetchFcLeaderboardData } from '@hooks';
+import { useFetchFcLeaderboardData, useShareVictoryMutation } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import ViewShot, { captureRef } from 'react-native-view-shot';
-import LottieView from 'lottie-react-native';
-import { LoaderModal } from '../../../Home/components';
 import FcVictoryShareSheet from '../../components/FcVictoryShareSheet';
 import FastImage from 'react-native-fast-image';
+import { addScreenshotListener } from 'react-native-detector';
+import AnimatedLottieView from 'lottie-react-native';
 
 const delay = Platform.OS === 'ios' ? 700 : 500;
 const MIN_DAY = 7;
@@ -46,7 +46,6 @@ const UgcUserLeaderboardScreen = ({ navigation }: Props) => {
   const topCreatorsSheetRef = useRef<BottomSheetRef>(null);
   const calculatingScoreSheetRef = useRef<BottomSheetRef>(null);
 
-  const loaderRef = useRef<LottieView>(null);
   const shareVictoryRef = useRef<ViewShot>(null);
   const timestamp = new Date().toISOString().replace(/[:.-]/g, '');
   const newFileName = `Schmooze_${timestamp}.png`;
@@ -62,6 +61,7 @@ const UgcUserLeaderboardScreen = ({ navigation }: Props) => {
       top3Cards: data.data.top3Cards,
     }),
   });
+  const { mutate } = useShareVictoryMutation();
   const myUserId = leaderboardData?.ugcStats.userId;
   const isUserInLastMonthTop3 =
     leaderboardData?.leaderboardLastMonthTop3Fc?.some(
@@ -125,54 +125,39 @@ const UgcUserLeaderboardScreen = ({ navigation }: Props) => {
   };
 
   const openShareRankCard = async () => {
-    // if (selectedInsight?.shareUrl) {
-    //   setShareImageUrl(selectedInsight.shareUrl);
-    //   shareBottomSheetRef.current?.present();
-    //   return;
-    // }
     setLoading(true);
-    loaderRef.current?.play();
     await new Promise((resolve) => setTimeout(resolve, 2000));
     captureRef(shareVictoryRef, {
       format: 'png',
       quality: 1,
-      result: 'base64',
     }).then(
       async (uri) => {
-        // console.log('Image saved to:', uri);
-        // const formattedUri = `file://${uri}`;
+        console.log('Image saved to:', uri);
         setShareImageUrl(uri);
-        // const response = await uploadImageToS3({
-        //   filePath: uri,
-        //   type: 'SCHMOOZE_INSIGHTS',
-        //   // mime: 'png',
-        // });
-        // shareUrlMutate({
-        //   insightId: insightDataRef.current?.id,
-        //   shareUrl: response?.url ?? '',
-        // });
-        // console.log(response);
-        // setShareImageUrl(response?.url ?? '');
-        // if (insightDataRef.current)
-        //   insightDataRef.current = {
-        //     ...insightDataRef.current,
-        //     shareUrl: response?.url ?? '',
-        //   };
-        // setSelectedInsight((prev) => {
-        //   if (!prev) return prev;
-        //   return {
-        //     ...prev,
-        //     shareUrl: response?.url ?? '',
-        //   };
-        // });
         setLoading(false);
         shareBottomSheetRef.current?.present();
       },
       (error) => {
+        setLoading(false);
         console.error('Snapshot failed:', error);
       }
     );
   };
+
+  useEffect(() => {
+    const userDidScreenshot = () => {
+      console.log('Screenshot detected!');
+      mutate({
+        shareUrl: '',
+        leaderboardId,
+        type: 'screenshot',
+      });
+    };
+    const unsubscribe = addScreenshotListener(userDidScreenshot);
+    return () => {
+      unsubscribe();
+    };
+  }, [leaderboardId, mutate]);
 
   return (
     <ScreenFrame colors={gradients.arcticBlue}>
@@ -220,7 +205,7 @@ const UgcUserLeaderboardScreen = ({ navigation }: Props) => {
                       />
                     </View>
                     <StyledText style={styles.uploadAMemeText}>
-                      Upload a meme to unlock the leaderboard.
+                      Upload a meme to unlock the leaderboard
                     </StyledText>
                   </View>
                 </View>
@@ -294,7 +279,7 @@ const UgcUserLeaderboardScreen = ({ navigation }: Props) => {
         ref={shareBottomSheetRef}
         data={{
           leaderboardId: leaderboardId,
-          shareImageBase64: shareImageUrl,
+          shareImage: shareImageUrl,
         }}
         onSubmit={() => {}}
         onDismiss={() => {
@@ -302,7 +287,16 @@ const UgcUserLeaderboardScreen = ({ navigation }: Props) => {
         }}
       />
       <Modal transparent visible={loading}>
-        <LoaderModal ref={loaderRef} />
+        <View style={styles.loderWrap}>
+          <View style={styles.backgroundWrapper} />
+          <AnimatedLottieView
+            autoPlay
+            loop
+            cacheComposition={false}
+            source={require('@lottie/common/loader.json')}
+            style={styles.lottie}
+          />
+        </View>
       </Modal>
     </ScreenFrame>
   );
