@@ -59,8 +59,9 @@ const formatDateVariants = (date = new Date()) => {
   const month = monthNames[date.getMonth()];
   const yearShort = date.getFullYear().toString().slice(-2); // e.g., '25'
   const monthYear = `${month}’${yearShort}`;
+  const sortMonthYear = `${month.slice(0, 3)}’${yearShort}`;
   const fullDate = `${day}${getOrdinal(day)} ${month}’${yearShort}`;
-  return { monthYear, fullDate };
+  return { sortMonthYear, monthYear, fullDate };
 };
 
 const getFormattedDate = (inputDate?: Date): string => {

@@ -6,8 +6,11 @@ import { colors } from '@foundation';
 import FastImage from 'react-native-fast-image';
 import { useMemo } from 'react';
 import { useFetchFcLeaderboardData } from '@hooks';
+import { formatDateVariants } from '@utils';
 
 const COLORS = ['#FFFFFF', '#F4FFE6'];
+const now = new Date();
+const lastMonthDate = new Date(now.getFullYear(), now.getMonth(), 0);
 
 const TopCreatorsBottomSheet = () => {
   const { data: leaderboardData } = useFetchFcLeaderboardData({
@@ -16,8 +19,9 @@ const TopCreatorsBottomSheet = () => {
       return { ugcStats, leaderboardLastMonthTop3Fc, top3Cards };
     },
   });
+
+  const { sortMonthYear } = formatDateVariants(lastMonthDate);
   const {
-    title,
     firstUser,
     secondUser,
     thirdUser,
@@ -25,12 +29,10 @@ const TopCreatorsBottomSheet = () => {
     secondBadge,
     thirdBadge,
   } = useMemo(() => {
-    const title = leaderboardData?.ugcStats?.lastMonthTitle ?? '';
     const [firstUser, secondUser, thirdUser] =
       leaderboardData?.leaderboardLastMonthTop3Fc ?? [];
     const [firstCard, secondCard, thirdCard] = leaderboardData?.top3Cards ?? [];
     return {
-      title,
       firstUser,
       secondUser,
       thirdUser,
@@ -50,7 +52,7 @@ const TopCreatorsBottomSheet = () => {
       <View style={styles.titleView}>
         <LeafIcon color={colors.typography.blueDisabled} size={14} />
         <StyledText style={styles.monthTitle} variant="h3">
-          {title}
+          {`Top creators of ${sortMonthYear}`}
         </StyledText>
         <View style={{ transform: [{ scaleX: -1 }] }}>
           <LeafIcon color={colors.typography.blueDisabled} size={14} />

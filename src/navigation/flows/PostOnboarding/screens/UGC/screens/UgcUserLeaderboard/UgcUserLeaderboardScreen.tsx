@@ -237,7 +237,9 @@ const UgcUserLeaderboardScreen = ({ navigation }: Props) => {
               <StyledText style={styles.lastMonthInfoText}>
                 Last month’s top creators
               </StyledText>
-              <ForwardIcon color={colors.background.tidalGreen} size={16} />
+              <View style={styles.forwardIcon}>
+                <ForwardIcon color={colors.background.tidalGreen} size={16} />
+              </View>
             </Pressable>
           </View>
           <YourEngagementThisMonthView />

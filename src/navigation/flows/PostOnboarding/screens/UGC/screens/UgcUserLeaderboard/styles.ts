@@ -31,6 +31,7 @@ const styles = StyleSheet.create({
     marginTop: dimensions[5],
     overflow: 'hidden',
   },
+  forwardIcon: { top: 1 },
   headerWrapper: {
     alignItems: 'center',
     backgroundColor: HEADER_BG,
@@ -39,8 +40,11 @@ const styles = StyleSheet.create({
     paddingBottom: dimensions[3],
     paddingHorizontal: dimensions[5],
   },
-  lastMonthInfoText: { color: colors.background.tidalGreen },
+  lastMonthInfoText: {
+    color: colors.background.tidalGreen,
+  },
   lastMonthInfoWrap: {
+    alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[1],
     justifyContent: 'center',
