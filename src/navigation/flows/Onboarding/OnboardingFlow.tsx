@@ -30,6 +30,9 @@ import {
   RejectedPhotoUploadScreen,
   SchmoozerScreen,
   WatchlistPreferencesScreen,
+  SchmoozeIntroScreen,
+  IntroVibeCheckScreen,
+  AppIntroVideoScreen,
 } from './screens';
 import { AlbumPickerScreen, MediaPicker } from '../Common';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -363,6 +366,19 @@ const OnboardingFlow = ({ onComplete }: Props) => {
             <OnboardingFlowStack.Screen
               component={AddPromptsScreen}
               name="AddPrompts"
+            />
+            <OnboardingFlowStack.Screen
+              component={SchmoozeIntroScreen}
+              name="SchmoozeIntro"
+            />
+            <OnboardingFlowStack.Screen
+              component={IntroVibeCheckScreen}
+              name="IntroVibeCheck"
+              options={{ animation: 'none' }}
+            />
+            <OnboardingFlowStack.Screen
+              component={AppIntroVideoScreen}
+              name="AppIntroVideo"
             />
             <OnboardingFlowStack.Screen
               component={MemeSwipeFUEScreen}
