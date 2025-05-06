@@ -182,3 +182,8 @@ dependencies {
         implementation jscFlavor
     }
 }
+repositories {
+    maven {
+        url "https://sdk.uxcam.com/android/"
+    }
+}

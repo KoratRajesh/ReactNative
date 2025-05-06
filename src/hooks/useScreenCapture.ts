@@ -1,9 +1,6 @@
 import { useEffect } from 'react';
 import { useIsFocused } from '@react-navigation/native';
-import {
-  enableSecureView,
-  disableSecureView,
-} from 'react-native-screenshot-prevent';
+import * as ScreenCapture from 'expo-screen-capture';
 
 const useScreenCapture = () => {
   const isFocused = useIsFocused();
@@ -11,17 +8,17 @@ const useScreenCapture = () => {
   useEffect(() => {
     const activate = async () => {
       try {
-        enableSecureView();
+        await ScreenCapture.preventScreenCaptureAsync();
       } catch (error) {
-        console.error('Failed to enable secure view:', error);
+        console.error('Failed to prevent screen capture:', error);
       }
     };
 
     const deactivate = async () => {
       try {
-        disableSecureView();
+        await ScreenCapture.allowScreenCaptureAsync();
       } catch (error) {
-        console.error('Failed to disable secure view:', error);
+        console.error('Failed to allow screen capture:', error);
       }
     };
 

@@ -2704,6 +2704,11 @@
     "@nodelib/fs.scandir" "2.1.5"
     fastq "^1.6.0"
 
+"@notifee/react-native@^9.1.8":
+  version "9.1.8"
+  resolved "https://registry.yarnpkg.com/@notifee/react-native/-/react-native-9.1.8.tgz#3d55cb3fbcc21f9e35931e366afdf64b294da891"
+  integrity sha512-Az/dueoPerJsbbjRxu8a558wKY+gONUrfoy3Hs++5OqbeMsR0dYe6P+4oN6twrLFyzAhEA1tEoZRvQTFDRmvQg==
+
 "@nozbe/simdjson@3.9.4":
   version "3.9.4"
   resolved "https://registry.npmjs.org/@nozbe/simdjson/-/simdjson-3.9.4.tgz"
@@ -6516,6 +6521,11 @@ expo-notifications@~0.31.1:
     expo-application "~6.1.4"
     expo-constants "~17.1.4"
 
+expo-screen-capture@^7.1.4:
+  version "7.1.4"
+  resolved "https://registry.yarnpkg.com/expo-screen-capture/-/expo-screen-capture-7.1.4.tgz#0e99a619eb7c4b4271848187b537f47413298d8e"
+  integrity sha512-MfKZiaNy3AdKog7gU19dCo9lSJMurmQUDzoN9K41vvIsani2xRCMKujEv4DhvEdagjIIz4bjlCnu35aiYiHb2g==
+
 expo-secure-store@~14.2.3:
   version "14.2.3"
   resolved "https://registry.npmjs.org/expo-secure-store/-/expo-secure-store-14.2.3.tgz"
@@ -6532,6 +6542,14 @@ expo-splash-screen@~0.30.8:
   integrity sha512-2eh+uA543brfeG5HILXmtNKA7E2/pfywKzNumzy3Ef6OtDjYy6zJUGNSbhnZRbVEjUZo3/QNRs0JRBfY80okZg==
   dependencies:
     "@expo/prebuild-config" "^9.0.5"
+
+expo-status-bar@~2.2.3:
+  version "2.2.3"
+  resolved "https://registry.yarnpkg.com/expo-status-bar/-/expo-status-bar-2.2.3.tgz#09385a866732328e0af3b4588c4f349a15fd7cd0"
+  integrity sha512-+c8R3AESBoduunxTJ8353SqKAKpxL6DvcD8VKBuh81zzJyUUbfB4CVjr1GufSJEKsMzNPXZU+HJwXx7Xh7lx8Q==
+  dependencies:
+    react-native-edge-to-edge "1.6.0"
+    react-native-is-edge-to-edge "^1.1.6"
 
 expo-structured-headers@~4.1.0:
   version "4.1.0"
@@ -10442,6 +10460,16 @@ react-native-url-polyfill@^2.0.0:
   integrity sha512-My330Do7/DvKnEvwQc0WdcBnFPploYKp9CYlefDXzIdEaA+PAhDYllkvGeEroEzvc4Kzzj2O4yVdz8v6fjRvhA==
   dependencies:
     whatwg-url-without-unicode "8.0.0-3"
+
+react-native-ux-cam@^6.0.6:
+  version "6.0.6"
+  resolved "https://registry.yarnpkg.com/react-native-ux-cam/-/react-native-ux-cam-6.0.6.tgz#365aa148496a58d21012e8ffe3cf6d58b3ddf8d9"
+  integrity sha512-Feil9O93KCl2S3mqR8hP7qslFEjCmTC4EiqT7BHrrGj1Mg8VJp59Ro/weFJ0qwkGC7efBrjifkzww6aQ539UIw==
+
+react-native-video@^6.13.0:
+  version "6.13.0"
+  resolved "https://registry.yarnpkg.com/react-native-video/-/react-native-video-6.13.0.tgz#c5161176fa3cbe78966ea1f26faa92503cbf475f"
+  integrity sha512-eY6jgLcmYKAAlAZhsZbp8wfCVrGu7jmUYTTspn8udN8j4jqr4Fq90ROOM/QegGkwNs4waclL0IkzGuq61kT4DQ==
 
 react-native-view-shot@4.0.3:
   version "4.0.3"

@@ -6,6 +6,9 @@
         "ios": {
           "appDelegateImport": true,
           "appDelegateSwift": true
+        },
+        "android": {
+          "extraMavenRepos": ["https://sdk.uxcam.com/android/"]
         }
       }],
       [

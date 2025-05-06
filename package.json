@@ -84,6 +84,7 @@
     "expo-location": "~18.1.4",
     "expo-media-library": "~17.1.6",
     "expo-notifications": "~0.31.1",
+    "expo-screen-capture": "^7.1.4",
     "expo-secure-store": "~14.2.3",
     "expo-sms": "~13.1.4",
     "expo-splash-screen": "~0.30.8",
@@ -124,6 +125,8 @@
     "react-native-tab-view": "^3.5.2",
     "react-native-toast-message": "^2.1.6",
     "react-native-url-polyfill": "^2.0.0",
+    "react-native-ux-cam": "^6.0.6",
+    "react-native-video": "^6.13.0",
     "react-native-view-shot": "4.0.3",
     "react-native-vision-camera": "^4.6.4",
     "react-native-webengage": "^1.5.3",
@@ -133,7 +136,8 @@
     "rn-emoji-picker": "^1.1.6",
     "rn-fetch-blob": "^0.12.0",
     "web-streams-polyfill": "^4.0.0",
-    "zustand": "^4.1.4"
+    "zustand": "^4.1.4",
+    "expo-status-bar": "~2.2.3"
   },
   "devDependencies": {
     "@babel/core": "^7.23.9",
