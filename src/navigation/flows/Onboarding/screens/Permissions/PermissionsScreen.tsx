@@ -46,7 +46,7 @@ const PermissionsScreen = ({ navigation }: Props) => {
         whether_notifs_allowed: isNotificationEnabled,
       },
     });
-    navigation.navigate('MemeSwipeFUE');
+    navigation.navigate('SchmoozeIntro');
   };
 
   return (
@@ -76,11 +76,7 @@ const PermissionsScreen = ({ navigation }: Props) => {
         </View>
       </View>
       <View style={styles.buttonWrapper}>
-        <BaseButton
-          label="Start Schmoozing"
-          size="lg"
-          onPress={onPressSchmooze}
-        />
+        <BaseButton label="Get started" size="lg" onPress={onPressSchmooze} />
       </View>
     </ScreenFrame>
   );

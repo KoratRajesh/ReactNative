@@ -29,6 +29,9 @@ export enum AppsFlyerCampaignEnum {
 }
 
 export enum EventEnum {
+  ApiClientDuplicateRequest = 'API_CLIENT_DUPLICATE_REQUEST',
+  FcmRegisterRequest = 'FCM_REGISTER_REQUEST',
+  PostLocationDataRequest = 'POST_LOCATION_DATA_REQUEST',
   // app
   AppOpen = 'App Open',
 
@@ -114,6 +117,7 @@ export enum EventEnum {
   OnboardingProfession = 'Onboarding Work/Study',
   OnboardingPictures = 'Onboarding Pictures',
   OnboardingDatingPreferences = 'Onboarding Dating Preferences',
+  OnboardingAnimationIntro = 'Onboarding animation intro',
   Bingelist = 'Bingelist',
   OnboardingIncognito = 'Onboarding Incognito',
   NotificationCenter = 'Notification Center',
