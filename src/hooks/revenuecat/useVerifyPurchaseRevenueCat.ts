@@ -37,7 +37,6 @@ const useVerifyPurchaseRevenueCat = ({
   }
   const mutation = useMutation({
     mutationFn: async ({ payload }) => {
-      console.log('--payload', payload);
       return await verifyPurchaseRevenueCat({
         authToken,
         payload,

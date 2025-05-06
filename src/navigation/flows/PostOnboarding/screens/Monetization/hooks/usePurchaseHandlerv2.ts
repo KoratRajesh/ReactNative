@@ -27,7 +27,7 @@ const usePurchaseHandlerv2 = (
   const { mutate: verifyPurchaseRevenueCat } = useVerifyPurchaseRevenueCat({
     onSuccess: (data) => {
       const { status, text } = data;
-      console.log('--data', data);
+      console.log('--data30', data);
       switch (status) {
         case 'PENDING':
           if (onError) {
@@ -56,22 +56,25 @@ const usePurchaseHandlerv2 = (
       }
     },
     onError: (error) => {
-      console.log('--error', error);
+      console.log('--error59', error);
       if (onError) {
         onError(
           'There was an issue verifying the payment. Please contact support.',
           false,
-          'INVALID_BACKEND_PLAYSTORE'
+          'SOMETHING_WENT_WRONG'
         );
       }
     },
   });
+
   const verifyPurchase = useCallback(
     async (purchase: MakePurchaseResult) => {
+      console.log('--called here');
       verifyPurchaseRevenueCat({ payload: purchase });
     },
     [verifyPurchaseRevenueCat]
   );
+
   const initiatePurchase = useCallback(
     async (productId: string) => {
       if (isProcessing) return;
@@ -95,27 +98,12 @@ const usePurchaseHandlerv2 = (
         if (!packageToPurchase) {
           throw new Error(`Package not found for product ID: ${productId}`);
         }
-        // Make the purchase
         const purchaseResult = await Purchases.purchasePackage(
           packageToPurchase
         );
-        // const { productIdentifier } = purchaseResult;
         await verifyPurchase(purchaseResult);
-        // if (productIdentifier === productId) {
-        //   if (onSuccess) {
-        //     onSuccess();
-        //   }
-        // } else {
-        //   if (onError) {
-        //     onError(
-        //       'Purchase is pending verification',
-        //       true,
-        //       'PENDING_VERIFICATION'
-        //     );
-        //   }
-        // }
       } catch (error) {
-        // Handle purchase errors
+        console.log('--error', error.message);
         if (onError) {
           if (error.userCancelled) {
             onError('Purchase was cancelled', false, 'USER_CANCELLED');
@@ -208,22 +196,6 @@ const usePurchaseHandlerv2 = (
           purchaseResult = await Purchases.purchasePackage(packageToPurchase);
         }
         await verifyPurchase(purchaseResult);
-        // if (
-        //   Object.keys(purchaseResult.customerInfo.entitlements.active).length >
-        //   0
-        // ) {
-        //   if (onSuccess) {
-        //     onSuccess();
-        //   }
-        // } else {
-        //   if (onError) {
-        //     onError(
-        //       'Subscription is pending verification',
-        //       true,
-        //       'PENDING_VERIFICATION'
-        //     );
-        //   }
-        // }
       } catch (error) {
         if (error.userCancelled) {
           if (onError) {

@@ -353,7 +353,9 @@ const fetcher = async <TResponse>(
   if (baseUrl === '' || !baseUrl || !baseUrl.includes('https://')) {
     baseUrl = API_ORIGIN;
   }
-  const apiPath = `${apiOrigin ?? baseUrl}${path}`;
+
+  let apiPath = `${apiOrigin ?? baseUrl}${path}`;
+  apiPath = 'https://vhagar.schmooze.tech' + path;
   const response = await axiosClient.request<TResponse>({
     url: apiPath,
     data: config?.body,
