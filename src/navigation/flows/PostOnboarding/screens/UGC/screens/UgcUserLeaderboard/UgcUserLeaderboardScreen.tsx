@@ -258,9 +258,6 @@ const UgcUserLeaderboardScreen = ({ navigation }: Props) => {
               </View>
             </>
           </Show>
-          <View style={styles.topRankInfoWrap}>
-            <LeaderboardVictoryShareCard />
-          </View>
         </ScrollView>
       </View>
       <BottomSheet ref={menuSheetRef}>
