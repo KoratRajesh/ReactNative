@@ -80,7 +80,7 @@ const YoureAtTopView = ({
   const onTapShareRankCard = () => {
     AnalyticsManager.logEvent({
       eventType: forModal ? EventEnum.FCPopUp : EventEnum.FCHomeScreen,
-      eventName: 'Share card',
+      eventName: forModal ? 'Share button' : 'Share card',
       properties: {
         level: rankPosition,
         type: showMonthBadge ? 'monthly' : 'daily',
@@ -144,7 +144,7 @@ const YoureAtTopView = ({
           <View
             style={[
               styles.userHandleWrap,
-              showMonthBadge && { paddingTop: 24 },
+              showMonthBadge && { paddingTop: 20 },
             ]}
           >
             <StyledText style={styles.userHandle} variant="h4">
@@ -159,7 +159,7 @@ const YoureAtTopView = ({
         </View>
         <View
           style={{
-            gap: 20,
+            gap: 16,
             alignItems: 'center',
             flexDirection: forModal ? 'column' : 'row',
           }}

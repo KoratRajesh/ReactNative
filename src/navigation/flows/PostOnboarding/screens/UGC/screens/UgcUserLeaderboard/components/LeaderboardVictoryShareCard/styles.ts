@@ -19,18 +19,22 @@ const styles = StyleSheet.create({
     height: dimensions[17.5],
     position: 'absolute',
   },
-  flyingDog: { aspectRatio: 1, height: dimensions[5] },
+  flyingDog: { aspectRatio: 4.8, height: dimensions[5] },
   handleVerifiedIcon: {
     aspectRatio: 1,
-    height: dimensions[4],
+    height: dimensions[3],
+  },
+  infoWrap: {
+    alignItems: 'center',
+    gap: dimensions[6],
+    justifyContent: 'center',
+    padding: dimensions[5],
+    position: 'absolute',
   },
   mainInfoWrapper: {
     alignItems: 'center',
     flex: 1,
-    gap: dimensions[6],
     justifyContent: 'center',
-    padding: dimensions[5],
-    width: '100%',
   },
   modalWrapper: {
     backgroundColor: colors.common.white,
@@ -42,7 +46,7 @@ const styles = StyleSheet.create({
   monthBadge: {
     backgroundColor: colors.common.black,
     borderRadius: 10,
-    bottom: -dimensions[2],
+    bottom: -dimensions[4],
     paddingHorizontal: dimensions[2],
     paddingVertical: dimensions[1.5],
     position: 'absolute',
@@ -53,9 +57,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   schmoozeBadge: {
-    backgroundColor: colors.background.white,
     flexDirection: 'row',
-    gap: dimensions[1],
     justifyContent: 'flex-end',
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[2],
@@ -70,7 +72,7 @@ const styles = StyleSheet.create({
   userHandleWrap: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: dimensions[2],
+    gap: dimensions[1],
     justifyContent: 'center',
   },
   userInfoWrap: {

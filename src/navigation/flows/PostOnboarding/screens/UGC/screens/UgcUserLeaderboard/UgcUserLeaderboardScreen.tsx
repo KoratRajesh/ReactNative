@@ -146,6 +146,10 @@ const UgcUserLeaderboardScreen = ({ navigation }: Props) => {
 
   useEffect(() => {
     const userDidScreenshot = () => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.FCHomeScreen,
+        eventName: 'Screenshot',
+      });
       console.log('Screenshot detected!');
       mutate({
         shareUrl: '',

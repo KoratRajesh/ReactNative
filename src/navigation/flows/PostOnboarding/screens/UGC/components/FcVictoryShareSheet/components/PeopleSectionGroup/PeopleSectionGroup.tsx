@@ -15,6 +15,7 @@ import { View } from 'react-native';
 import reducer from './reducer';
 import styles from './styles';
 import { useRealm } from '@realm/react';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
   const [chatList, setChatList] = useState<ChatRoom[]>([]);
@@ -91,6 +92,14 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
       }
     });
     if (selectedChatRoomList.length > 0) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.FCVictoryCard,
+        eventName: 'Internal Share',
+        properties: {
+          leaderboardId: data.leaderboardId,
+          count: selectedChatRoomList.length,
+        },
+      });
       mutate({
         shareUrl: data.shareImage,
         leaderboardId: data.leaderboardId,

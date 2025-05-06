@@ -14,7 +14,7 @@ const styles = StyleSheet.create({
   checkLeaderboardText: { color: colors.primary.yaleBlue },
   confetti: {
     alignSelf: 'center',
-    height: '100%',
+    bottom: 0,
     position: 'absolute',
     top: 0,
     width: '100%',
@@ -35,7 +35,7 @@ const styles = StyleSheet.create({
   },
   handleVerifiedIcon: {
     aspectRatio: 1,
-    height: dimensions[4],
+    height: dimensions[3],
   },
   modalWrapper: {
     alignItems: 'center',
@@ -67,7 +67,7 @@ const styles = StyleSheet.create({
   userHandleWrap: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: dimensions[2],
+    gap: dimensions[1],
     justifyContent: 'center',
   },
   userInfoWrap: {

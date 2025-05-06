@@ -116,10 +116,9 @@ const PlatformSection = ({
               } else if (item.name === 'Download') {
                 AnalyticsManager.logEvent({
                   eventType: EventEnum.FCVictoryCard,
-                  eventName: 'Download Victory Card',
+                  eventName: 'Download',
                   properties: {
                     leaderboardId,
-                    platformName: item.name,
                   },
                 });
                 await shareMutation.mutateAsync({
@@ -135,7 +134,6 @@ const PlatformSection = ({
                   eventName: 'External Share',
                   properties: {
                     leaderboardId,
-                    shareUrl: contentUrl,
                     platformName: item.name,
                   },
                 });

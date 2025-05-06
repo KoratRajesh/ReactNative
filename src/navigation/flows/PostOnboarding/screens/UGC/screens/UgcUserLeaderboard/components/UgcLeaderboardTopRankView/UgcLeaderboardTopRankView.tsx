@@ -1,6 +1,6 @@
 import { Modal, Pressable, View } from 'react-native';
 import styles from './styles';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import YoureAtTopView from '../YoureAtTopView';
 import { BottomSheetRef } from '@components';
 import { Props } from './types';
@@ -144,10 +144,21 @@ const UgcLeaderboardTopRankView = ({ openLeaderboard }: Props) => {
       }
     );
   };
+  const sendEvent = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.FCPopUp,
+      eventName: 'Screenshot',
+      properties: {
+        from: rankPosition,
+        type: showMonthBadge ? 'monthly' : 'daily',
+      },
+    });
+  }, [rankPosition, showMonthBadge]);
 
   useEffect(() => {
     if (topRankUgcLeaderboardModal) {
       const userDidScreenshot = () => {
+        sendEvent();
         mutate({
           shareUrl: '',
           leaderboardId: leaderboardId,
@@ -159,7 +170,7 @@ const UgcLeaderboardTopRankView = ({ openLeaderboard }: Props) => {
         unsubscribe();
       };
     }
-  }, [leaderboardId, mutate, topRankUgcLeaderboardModal]);
+  }, [leaderboardId, mutate, sendEvent, topRankUgcLeaderboardModal]);
 
   if (!isFeaturedCreator) return null;
   return (
