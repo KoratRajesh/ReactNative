@@ -22,7 +22,7 @@ import { FlatList } from 'react-native-gesture-handler';
 import { LoadingModal } from '@components';
 import { PlatformList } from '@navigation/flows/PostOnboarding/screens/Home/screens/MemeSwipe/components/MemeShareSheet/components/PlatformSection/types';
 import { PlatformTile } from '@navigation/flows/PostOnboarding/screens/Home/screens/MemeSwipe/components/MemeShareSheet/components';
-import { checkIsAppInstalled } from '@navigation/flows/PostOnboarding/screens/Home/screens/MemeSwipe/components/MemeShareSheet/utils';
+import { checkIsAppInstalled } from '@utils';
 import { saveToLibraryAsync } from 'expo-media-library';
 
 const SharePlatformList = () => {
