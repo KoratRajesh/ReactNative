@@ -352,7 +352,6 @@ const CollapsibleTabView = forwardRef(
             <View
               style={{
                 flex: 1,
-                top: headerHeight,
               }}
             >
               <MemeListFallback
