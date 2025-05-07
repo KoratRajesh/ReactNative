@@ -84,7 +84,7 @@ const LeaderboardUsersList = () => {
                   style={[styles.rankNumberText, textColorStyle]}
                   variant={isSelected ? 'b2-b' : 'b2-m'}
                 >
-                  {index + 1}
+                  {userData.rank}
                 </StyledText>
               }
             >
