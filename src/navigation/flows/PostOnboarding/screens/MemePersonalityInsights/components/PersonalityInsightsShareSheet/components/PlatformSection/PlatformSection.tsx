@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 import { FlatList } from 'react-native-gesture-handler';
 import PlatformTile from './PlatformTile';
 import Toast from 'react-native-toast-message';
-import { checkIsAppInstalled } from '../../utils';
+import { checkIsAppInstalled } from '@utils';
 import styles from './styles';
 
 const PlatformSection = ({

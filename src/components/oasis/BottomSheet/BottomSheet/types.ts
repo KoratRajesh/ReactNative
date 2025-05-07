@@ -11,6 +11,7 @@ export interface Props extends Omit<BottomSheetModalProps, 'snapPoints'> {
   pressBehaviour?: 'close' | 'collapse' | 'none';
   paddingBottom?: number;
   autoClose?: boolean;
+  disableBottomPadding?: boolean;
 }
 
 export type Ref = BottomSheetModal;

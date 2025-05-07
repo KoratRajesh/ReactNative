@@ -347,6 +347,12 @@ const transformMedia = (rawMedia: MediaRaw[], mediaPreviewWidth?: number) => {
         url: data.url,
         thumbnailUrl: data.thumbnail_url ?? data.url,
       } satisfies Media<'gif'>;
+    } else if (data.type === 'image/b64') {
+      return {
+        url: '',
+        type: data.type,
+        base64: data.base64,
+      } satisfies Media<'image/b64'>;
     } else if (data.type === 'image') {
       return {
         isDeleted: data.is_deleted,

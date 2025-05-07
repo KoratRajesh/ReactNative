@@ -91,6 +91,8 @@ export { default as FaqIcon } from './Faq';
 export { default as ShareUpsideIcon } from './ShareUpside';
 export { default as RearrangeIcon } from './Rearrange';
 export { default as LeafIcon } from './Leaf';
+export { default as ShareUpside } from './ShareUpside';
+export { default as InstaShareIcon } from './InstaShare';
 export type { Props as IconProps } from './types';
 
 export * from './Send';
