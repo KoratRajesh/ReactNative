@@ -1,7 +1,10 @@
-import { ExpoLivenessDetectionView } from 'expo-liveness-detection';
+
+// TODO: REVERT THIS after library is updated
+// import { ExpoLivenessDetectionView } from 'expo-liveness-detection';
 import { Props } from './types';
 
 const LivenessView = ({ sessionId, handleError, handleSuccess }: Props) => {
+  return null;
   return (
     <ExpoLivenessDetectionView
       awsRegion="ap-south-1"

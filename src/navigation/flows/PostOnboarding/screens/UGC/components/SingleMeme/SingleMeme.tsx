@@ -3,7 +3,6 @@ import { Animated, Pressable, StyleSheet, View } from 'react-native';
 import AnimatedLottieView from 'lottie-react-native';
 import { ResizeMode, Video } from 'expo-av';
 import FastImage from '@d11/react-native-fast-image';
-import convertToProxy from 'react-native-video-cache';
 import {
   MuteIcon,
   NoAudioIcon,
@@ -43,7 +42,7 @@ const SingleMeme = ({
   const [shouldPlay, setShouldPlay] = useState(true);
   const opacityAnimation = useRef(new Animated.Value(0)).current;
   const videoRef = useRef<Video>(null);
-  const convertUrl = url.includes('file://') ? url : convertToProxy(url);
+  const convertUrl = url.includes('file://') ? url : url;
 
   const onReplayPress = () => {
     if (videoRef.current) {

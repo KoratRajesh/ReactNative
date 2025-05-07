@@ -34,7 +34,6 @@ import useVideoPlayQuery, {
 import AnimatedLottieView from 'lottie-react-native';
 import { ResizeMode, Video } from 'expo-av';
 import { VideoContent } from '@components';
-import convertToProxy from 'react-native-video-cache';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 const BG_COLORS = ['#194649', '#13233B'];
@@ -203,7 +202,7 @@ const PovCardsPreview = ({
                     isMuted={isMuted}
                     resizeMode={ResizeMode.CONTAIN}
                     // shouldPlay={currentIndex === index} //TODO:
-                    source={{ uri: convertToProxy(povItem.contentUrl) }}
+                    source={{ uri: povItem.contentUrl }}
                     onLoad={() => setLoading(false)}
                     onLoadStart={() => setLoading(true)}
                   />

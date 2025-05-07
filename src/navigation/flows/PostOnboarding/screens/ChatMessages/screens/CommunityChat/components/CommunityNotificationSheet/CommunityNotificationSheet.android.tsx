@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import notifee from '@notifee/react-native';
+// import notifee from '@notifee/react-native';
 
 import { useNotificationChannelQuery } from '@hooks';
 import CommunityNotificationSheetUI from './CommunityNotificationSheetUI';
@@ -18,8 +18,8 @@ const CommunityNotifSheetIOS = ({ header }: CommonProps) => {
       (item) => item.id === 'CG_SCHMOOZE__COMMUNITY_NOTIFS'
     );
     if (!group) return;
-
-    const notifeeChannels = await notifee.getChannels();
+    //TODO fix notifee then uncomment this
+    /*const notifeeChannels = await notifee.getChannels();
     const channels = group.channels.map((channel) => ({
       id: channel.id,
       name: channel.name,
@@ -29,7 +29,7 @@ const CommunityNotifSheetIOS = ({ header }: CommonProps) => {
     }));
     console.log('channels', channels);
 
-    setCommunityChannels(channels);
+    setCommunityChannels(channels);*/
   }, [androidChannels]);
 
   useEffect(() => {

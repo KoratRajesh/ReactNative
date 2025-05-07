@@ -3,7 +3,7 @@ import {
   FetchIOSNotifChannelGroupsResponse,
   NotificationChannelRawResponse,
 } from './types';
-import { AndroidImportance } from '@notifee/react-native';
+// import { AndroidImportance } from '@notifee/react-native';
 
 const PATH_PREFIX = '/v1/notification';
 
@@ -66,13 +66,21 @@ const createChannelGroups = async ({ authToken }: { authToken: string }) => {
       headers: getHeaders({ authToken }),
     }
   );
+  //TODO fix notifee then revert this
   const importanceMap = {
+    HIGH: "HIGH",
+    DEFAULT: "DEFAULT",
+    LOW: "LOW",
+    MIN: "MIN",
+    NONE: "NONE",
+  };
+  /*const importanceMap = {
     HIGH: AndroidImportance.HIGH,
     DEFAULT: AndroidImportance.DEFAULT,
     LOW: AndroidImportance.LOW,
     MIN: AndroidImportance.MIN,
     NONE: AndroidImportance.NONE,
-  };
+  };*/
   return {
     channelGroups: data.channel_groups.map((group) => {
       return {

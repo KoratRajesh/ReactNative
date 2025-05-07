@@ -3,7 +3,6 @@ import { Animated, Easing, Pressable, View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import AnimatedLottieView from 'lottie-react-native';
 import { ResizeMode, Video } from 'expo-av';
-import convertToProxy from 'react-native-video-cache';
 import { MuteIcon, Show, UnMuteIcon, VideoContent } from '@components';
 
 import { colors, dimensions } from '@foundation';
@@ -116,7 +115,7 @@ const RenderItem = ({ item, type, isPlayingVideo: shouldPlay }: Props) => {
             isMuted={isMuted}
             resizeMode={ResizeMode.CONTAIN}
             shouldPlay={shouldPlay}
-            source={{ uri: convertToProxy(item.uri) }}
+            source={{ uri: item.uri }}
             onLoad={() => setLoading(false)}
             onLoadStart={() => setLoading(true)}
           />
