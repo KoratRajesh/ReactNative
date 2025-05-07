@@ -29,7 +29,7 @@ type InternalChatMessagesScreenStackParamList = {
     showMailBlocker?: boolean;
   };
   MediaCaption: { localImage: string; onSubmitCaption: (text: string) => void };
-  MessageMedia: { media: Media<'image'> | Media<'video'> };
+  MessageMedia: { media: Media<'image'> | Media<'video'> | Media<'image/b64'> };
   NonCSChatMessagesList: {
     chatRoomId: string;
     lastMessage?: Exclude<Message, DateStampMessage> | null;
