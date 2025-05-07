@@ -7,9 +7,9 @@ import { useEffect, useState } from 'react';
 import { FlatList } from 'react-native-gesture-handler';
 import PlatformTile from './PlatformTile';
 import Toast from 'react-native-toast-message';
-import { checkIsAppInstalled } from '../../utils';
 import styles from './styles';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { checkIsAppInstalled } from '@utils';
 
 const PlatformSection = ({
   contentUrl,
