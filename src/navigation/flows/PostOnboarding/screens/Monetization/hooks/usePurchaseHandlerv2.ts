@@ -7,6 +7,7 @@ import { OfferSignature } from '@api/v1/iap/types';
 import { Platform } from 'react-native';
 import useVerifyPurchaseRevenueCat from '@hooks/revenuecat/useVerifyPurchaseRevenueCat';
 import { useFetchOfferProducts, useFetchProducts } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 type SelectedPlan = {
   baseplanId: string;
@@ -103,6 +104,15 @@ const usePurchaseHandlerv2 = (
         );
         await verifyPurchase(purchaseResult);
       } catch (error) {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.RevenueCatError,
+          eventName: 'got error while purchase',
+          properties: {
+            error: error.message,
+            errorCode: error.code,
+            productId: productId,
+          },
+        });
         console.log('--error', error.message);
         if (onError) {
           if (error.userCancelled) {
@@ -138,7 +148,9 @@ const usePurchaseHandlerv2 = (
       setIsProcessing(true);
       try {
         const offerings = await Purchases.getOfferings();
-        const id = productId + ':' + basePlanId;
+        const id =
+          Platform.OS === 'ios' ? productId : `${productId}:${basePlanId}`;
+        console.log('--------------------------------', productId, basePlanId);
         let packageToPurchase: PurchasesPackage | null = null;
         if (!packageToPurchase) {
           for (const offeringId in offerings.all) {
@@ -159,6 +171,7 @@ const usePurchaseHandlerv2 = (
 
         // For iOS promotional offers
         if (Platform.OS === 'ios' && iosOfferDetails && offerId) {
+          console.log('--called here');
           const discounts = packageToPurchase?.product?.discounts;
           const discount = discounts?.find(
             (d) => d.identifier === offerId.toString()
@@ -197,6 +210,16 @@ const usePurchaseHandlerv2 = (
         }
         await verifyPurchase(purchaseResult);
       } catch (error) {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.RevenueCatError,
+          eventName: 'got error while purchasing subscription',
+          properties: {
+            error: error.message,
+            errorCode: error.code,
+            basePlanId: basePlanId,
+            productId: productId,
+          },
+        });
         if (error.userCancelled) {
           if (onError) {
             onError('Subscription was cancelled', false, 'USER_CANCELLED');

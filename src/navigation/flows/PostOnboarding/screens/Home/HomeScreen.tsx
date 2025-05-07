@@ -504,31 +504,41 @@ const HomeScreen = ({ navigation }: Props) => {
     });
   };
   const setupUserInfo = useCallback(async () => {
-    const details: Record<string, string> = {};
-    const deviceKey = await getDeviceKey();
-    details['gender'] = userData?.gender || '';
-    details['city'] = userData?.city || '';
-    details['datingIntentions'] = userData?.datingIntentions || '';
-    details['email'] = userData?.emailNotificationMeta?.altEmail || '';
-    details['name'] = userData?.firstName || '';
-    details['userId'] = userData?.userId?.toString() || '';
-    details['occupationalStatus'] = userData?.occupationalStatus || '';
-    details['deviceToken'] = deviceKey.deviceKey || '';
-    details['isNewUser'] = deviceKey.isNewUser.toString() || '';
-    Purchases.setAttributes(details);
-    const userId = details['userId'];
-    const uuid = userData?.userUuid;
-    const apiKey =
-      Platform.OS === 'ios'
-        ? REVENUECAT_API_KEY_IOS
-        : REVENUECAT_API_KEY_ANDROID;
-    const configuration: PurchasesConfiguration = {
-      apiKey,
-      appUserID: uuid || userId,
-    };
-    Purchases.configure(configuration);
-    if (__DEV__) {
-      Purchases.setLogLevel(Purchases.LOG_LEVEL.DEBUG);
+    try {
+      console.log('--------------------------------');
+      const details: Record<string, string> = {};
+      const deviceKey = await getDeviceKey();
+      details['gender'] = userData?.gender || '';
+      details['city'] = userData?.city || '';
+      details['datingIntentions'] = userData?.datingIntentions || '';
+      details['email'] = userData?.emailNotificationMeta?.altEmail || '';
+      details['name'] = userData?.firstName || '';
+      details['userId'] = userData?.userId?.toString() || '';
+      details['occupationalStatus'] = userData?.occupationalStatus || '';
+      details['deviceToken'] = deviceKey.deviceKey || '';
+      details['isNewUser'] = deviceKey.isNewUser.toString() || '';
+      Purchases.setAttributes(details);
+      const userId = details['userId'];
+      const uuid = userData?.userUuid;
+      const apiKey =
+        Platform.OS === 'ios'
+          ? REVENUECAT_API_KEY_IOS
+          : REVENUECAT_API_KEY_ANDROID;
+      const configuration: PurchasesConfiguration = {
+        apiKey,
+        appUserID: uuid || userId,
+      };
+      Purchases.configure(configuration);
+      const customerInfo = await Purchases.getCustomerInfo();
+      console.log(
+        '--------------------------------',
+        JSON.stringify(customerInfo)
+      );
+      if (__DEV__) {
+        Purchases.setLogLevel(Purchases.LOG_LEVEL.DEBUG);
+      }
+    } catch (error) {
+      console.log('--------------------------------', error);
     }
   }, [userData]);
   useEffect(() => {
