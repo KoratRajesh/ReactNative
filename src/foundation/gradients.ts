@@ -28,6 +28,7 @@ const gradients = {
     colors.greenShades.matchRecCard,
     colors.greenShades.matchRecCard,
   ],
+  arcticBlue: [colors.background.arcticBlue, colors.background.arcticBlue],
 };
 
 export default gradients;

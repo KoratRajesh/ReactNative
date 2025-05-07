@@ -4,5 +4,6 @@ export { default as getProfilePicFromGallery } from './getProfilePicFromGallery'
 export { default as saveMediaToGallery } from './saveImageToGallery';
 export { default as getImageFromCamera } from './getImageFromCamera';
 export { default as getProfilePicFromCamera } from './getProfilePicFromCamera';
+export { default as saveLocalImageInGallery } from './saveLocalImageInGallery';
 
 export * from './imageCachingUtils';

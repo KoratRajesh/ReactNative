@@ -67,7 +67,7 @@ const AppIntroVideoScreen = ({ navigation }: Props) => {
       return 'Male';
     }, []);
   };
-  const videoUrl = useIntroVideo() === 'Female' ? femaleVideo : menVideo;
+  const videoUrl = useIntroVideo() === 'Female' ? menVideo : femaleVideo;
 
   const onSubmit = useCallback(() => {
     AnalyticsManager.logEvent({

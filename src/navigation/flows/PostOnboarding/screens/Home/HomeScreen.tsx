@@ -64,6 +64,7 @@ import styles from './styles';
 import { useIsFocused } from '@react-navigation/native';
 import { useLocation } from '@navigation/flows/Blockers/hooks';
 import { useQueryClient } from '@providers';
+import { UgcLeaderboardTopRankView } from '../UGC/screens/UgcUserLeaderboard/components';
 
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
 
@@ -500,6 +501,12 @@ const HomeScreen = ({ navigation }: Props) => {
     });
   };
 
+  const openLeaderboard = () => {
+    navigation.navigate('UGC', {
+      screen: 'UgcUserLeaderboard',
+    });
+  };
+
   return (
     <>
       <BottomSheetProvider>
@@ -657,6 +664,7 @@ const HomeScreen = ({ navigation }: Props) => {
             }
           />
         </Modal>
+        <UgcLeaderboardTopRankView openLeaderboard={openLeaderboard} />
         <BottomSheet ref={ratingReviewRef}>
           <RatingReviewInterventionContent
             onDismiss={onDismissRatingReview}

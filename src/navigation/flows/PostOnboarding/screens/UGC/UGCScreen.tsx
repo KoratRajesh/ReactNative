@@ -11,6 +11,7 @@ import {
   UgcFaqScreen,
   UgcGuidelinesScreen,
   UgcMemePreviewScreen,
+  UgcUserLeaderboardScreen,
 } from './screens';
 
 import navigatorOptions from '../../../navigatorOptions';
@@ -59,6 +60,10 @@ const UGCScreen = () => {
         component={MemeProfileScreen}
         name="MemeProfile"
         options={{ gestureEnabled: false }}
+      />
+      <UGCScreenStack.Screen
+        component={UgcUserLeaderboardScreen}
+        name="UgcUserLeaderboard"
       />
     </UGCScreenStack.Navigator>
   );
