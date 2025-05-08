@@ -399,9 +399,12 @@ const fetcher = async <TResponse>(
   const isPreLoginPath = PRE_LOGIN_API_PATHS.some((preLoginPath) =>
     apiPath.toString().includes(preLoginPath)
   );
+  const has401Timestamp = primitiveStorage.getNumber(
+    StorageKeys.Is401BlockedTimestamp
+  );
 
-  if (!authToken && !isPreLoginPath) {
-    primitiveStorage.set(StorageKeys.Is401Blocked, true);
+  if ((!authToken && !isPreLoginPath) || !!has401Timestamp) {
+    handleLogout();
 
     throw new Error('No access token available for authenticated endpoint');
   }
