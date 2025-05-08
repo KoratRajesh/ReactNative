@@ -13,7 +13,6 @@ import {
   BottomSheetRef,
   GradientText,
   HighlightedText,
-  OutlinedText,
   ShareUpsideIcon,
   Show,
   StyledText,
@@ -388,14 +387,21 @@ const PersonalityInsightsMainCard = ({
               zIndex: 1,
             }}
           >
-            <StyledText style={styles.suggestionTextWrap}>
-              <StyledText style={styles.bullet} variant="c1">
-                ✦
-              </StyledText>{' '}
-              <StyledText style={styles.suggestionText} variant="b2-ri">
-                Created by Schmooze, designed for you!
+            <View style={styles.bottomInfo}>
+              <StyledText style={styles.suggestionTextWrap}>
+                <StyledText style={styles.bullet} variant="c1">
+                  ✦
+                </StyledText>{' '}
+                <StyledText style={styles.suggestionText} variant="b2-ri">
+                  Created by Schmooze, designed for you!
+                </StyledText>
               </StyledText>
-            </StyledText>
+              <View style={styles.motherDayTagWrap}>
+                <StyledText style={styles.motherDayTagText} variant="c1">
+                  #MothersDaySpecial
+                </StyledText>
+              </View>
+            </View>
           </Animated.View>
         </Show>
       </LinearGradient>
@@ -404,19 +410,23 @@ const PersonalityInsightsMainCard = ({
         fallback={
           <View
             style={{
-              paddingHorizontal: 16,
-              paddingVertical: 8,
-              gap: 4,
+              alignItems: 'center',
               flexDirection: 'row',
-              justifyContent: 'flex-end',
+              justifyContent: 'space-between',
+              paddingHorizontal: dimensions[4],
+              paddingVertical: dimensions[2],
             }}
           >
+            <StyledText
+              style={{ color: colors.typography.onyx }}
+              variant="c1-m"
+            >
+              #MothersDaySpecial
+            </StyledText>
             <FastImage
-              resizeMode="contain"
-              source={require('@images/meme-personality-insights/flying_doge.webp')}
-              style={{ height: 20, width: 20 }}
+              source={require('@images/UGCFlow/ribben-logo.webp')}
+              style={{ aspectRatio: 4.8, height: dimensions[5] }}
             />
-            <OutlinedText variant="b2-m">SCHMOOZE </OutlinedText>
           </View>
         }
       >

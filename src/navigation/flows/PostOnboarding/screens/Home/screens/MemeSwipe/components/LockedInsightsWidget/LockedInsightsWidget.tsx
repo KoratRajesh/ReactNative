@@ -1,6 +1,6 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Pressable, View } from 'react-native';
-import { ProgressBar, StyledText } from '@components';
+import { AnimatedText, ProgressBar } from '@components';
 import { useEffect, useRef, useState } from 'react';
 import {
   usePaginatedMemeInsightsQuery,
@@ -30,9 +30,14 @@ const LockedInsightsWidget = ({ onPress }) => {
     : undefined;
   useEffect(() => {
     const textOptions = [
-      'Keep swiping. Your schmooze insight is getting ready!',
-      'Swipe mindfully. Unique insight about you is in the making',
-      'Every meme you swipe brings you closer to a unique insight!',
+      `Keep swiping. Your Mother’s Day special Schmooze insight is on its way!`,
+      `Swipe mindfully. Your mom-approved Schmooze insight is in the works.`,
+      `Every meme gets you closer to your mom-approved Schmooze insight.`,
+      `Just a few more memes to unlock your mom-approved schmooze insight!`,
+      `Loading mom-approved Schmooze insight. Let's see what it says!`,
+      // 'Keep swiping. Your schmooze insight is getting ready!',
+      // 'Swipe mindfully. Unique insight about you is in the making',
+      // 'Every meme you swipe brings you closer to a unique insight!',
     ];
 
     const getRandomText = () => {
@@ -98,6 +103,10 @@ const LockedInsightsWidget = ({ onPress }) => {
   )
     return null;
 
+  const onTypingDone = () => {
+    console.log('Typing Done');
+  };
+
   return (
     <Pressable
       style={{
@@ -133,11 +142,11 @@ const LockedInsightsWidget = ({ onPress }) => {
       </View>
       <View
         style={{
-          paddingHorizontal: 12,
+          paddingHorizontal: 8,
           flexDirection: 'row',
         }}
       >
-        <StyledText
+        {/* <StyledText
           variant="b2-m"
           style={{
             flex: 1,
@@ -145,7 +154,22 @@ const LockedInsightsWidget = ({ onPress }) => {
           }}
         >
           {text}
-        </StyledText>
+        </StyledText> */}
+        <View style={{ flex: 1 }}>
+          <AnimatedText
+            key={text}
+            disableHaptics
+            forPovCard
+            content={text}
+            duration={700}
+            style={{ color: colors.typography.vampireBlack }}
+            variant="b2-m"
+            containerStyle={{
+              justifyContent: 'flex-start',
+            }}
+            onFinish={onTypingDone}
+          />
+        </View>
         <FastImage
           source={require('@images/meme-personality-insights/insights-body.webp')}
           style={{
