@@ -142,6 +142,7 @@ const Card = forwardRef<EditCardRef, Props>(
       y: 0,
     });
     const [workOffset, setWorkOffset] = useState(0);
+    const [insightsOffset, setInsightsOffset] = useState(0);
 
     const { data: user, isRefetching, refetch } = useUserDetailsQuery();
 
@@ -241,6 +242,12 @@ const Card = forwardRef<EditCardRef, Props>(
         case 'bingelist':
           scrollViewRef.current?.scrollToEnd({ animated: true });
           break;
+        case 'insights':
+          scrollViewRef.current?.scrollTo({
+            y: insightsOffset,
+            animated: true,
+          });
+          break;
         case 'profession':
         case 'hometown':
           scrollViewRef.current?.scrollTo({
@@ -272,7 +279,7 @@ const Card = forwardRef<EditCardRef, Props>(
         default:
           break;
       }
-    }, [moreSectionsOffset.y, scrollTo, workOffset]);
+    }, [insightsOffset, moreSectionsOffset.y, scrollTo, workOffset]);
     useEffect(() => {
       if (!firstTimeRef.current) return;
       if (!moreSectionsOffset.hasLoaded) return;
@@ -682,11 +689,17 @@ const Card = forwardRef<EditCardRef, Props>(
               </Show>
               <View style={styles.sectionDivider} />
               <Show when={showInsightSection}>
-                <PersonalityInsightsField
-                  ref={personalityInsightsFieldRef}
-                  onTapAddNewInsite={navigateToInsightsMainScreen}
-                  onTapreorder={navigateToAllInsights}
-                />
+                <View
+                  onLayout={(e) => {
+                    setInsightsOffset(e.nativeEvent.layout.y);
+                  }}
+                >
+                  <PersonalityInsightsField
+                    ref={personalityInsightsFieldRef}
+                    onTapAddNewInsite={navigateToInsightsMainScreen}
+                    onTapreorder={navigateToAllInsights}
+                  />
+                </View>
               </Show>
               <View style={styles.sectionDivider} />
               <Show when={(user?.watchlist?.length ?? 0) > 0}>

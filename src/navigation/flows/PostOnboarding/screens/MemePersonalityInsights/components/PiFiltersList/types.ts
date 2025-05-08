@@ -6,4 +6,5 @@ export interface Props {
   onTapAddPi: () => void;
   onPressInfo: () => void;
   onTapAddMoreInsight: () => void;
+  onPressSeePreview: () => void;
 }

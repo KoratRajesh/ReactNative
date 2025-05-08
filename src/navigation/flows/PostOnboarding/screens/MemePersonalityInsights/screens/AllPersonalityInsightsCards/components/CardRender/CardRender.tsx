@@ -58,13 +58,13 @@ const CardRender = ({
   }, [insights, showAddCard]);
 
   const finalSetOfInsights = dataToRender();
-  const getCardKey = (insightId: number, index: number) =>
-    insightId === -1 ? `placeholder-${index}` : `${insightId}-${index}`;
+  const getCardKey = (insightId: number) =>
+    insightId === -1 ? `placeholder` : `${insightId}`;
   const positions = useSharedValue<Positions>(
     Object.assign(
       {},
       ...finalSetOfInsights.map((insight, index) => ({
-        [getCardKey(insight.id, index)]: index,
+        [getCardKey(insight.id)]: index,
       }))
     )
   );
@@ -86,7 +86,7 @@ const CardRender = ({
   );
 
   const renderCards = finalSetOfInsights.map((insight, index) => {
-    const cardKey = getCardKey(insight.id, index);
+    const cardKey = getCardKey(insight.id);
     return (
       <RenderCard
         key={cardKey}
@@ -104,7 +104,7 @@ const CardRender = ({
       positions.value = Object.assign(
         {},
         ...finalSetOfInsights.map((insight, index) => ({
-          [getCardKey(insight.id, index)]: index,
+          [getCardKey(insight.id)]: index,
         }))
       );
     }
@@ -140,11 +140,11 @@ const RenderCard = ({
     <Pressable
       style={[styles.card, { width: cardWidth, height: cardHeight }]}
       onPress={() => {
-        if (id.includes('placeholder-')) onTapAdd();
+        if (id.includes('placeholder')) onTapAdd();
       }}
     >
       <Show
-        when={id.includes('placeholder-')}
+        when={id.includes('placeholder')}
         fallback={
           <>
             <View style={[styles.image, { ...StyleSheet.absoluteFillObject }]}>

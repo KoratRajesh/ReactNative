@@ -1,16 +1,21 @@
 import { Pressable, View } from 'react-native';
-import { QuestionIcon, Show, StyledText } from '@components';
+import { ForwardIcon, QuestionIcon, Show, StyledText } from '@components';
 
 import FastImage from 'react-native-fast-image';
 import UserPhotoNAppLogoRow from '../UserPhotoNAppLogoRow';
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import styles from './styles';
 import { LinearGradient } from 'expo-linear-gradient';
 import AnimatedLottieView from 'lottie-react-native';
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { Props } from './types';
 
-const PiListHeaderCard = ({ onPressInfo, tabTitle, isInFocus }: Props) => {
+const PiListHeaderCard = ({
+  onPressInfo,
+  tabTitle,
+  isInFocus,
+  onPressSeePreview,
+}: Props) => {
   const infoData = {
     All: {
       title: 'All insights',
@@ -32,6 +37,15 @@ const PiListHeaderCard = ({ onPressInfo, tabTitle, isInFocus }: Props) => {
   };
 
   const lottieRef = useRef<AnimatedLottieView>(null);
+
+  useEffect(() => {
+    if (isInFocus) {
+      lottieRef.current?.play();
+    } else {
+      lottieRef.current?.pause();
+    }
+  }, [isInFocus]);
+
   return (
     <View style={styles.cardWrap}>
       <LinearGradient
@@ -61,12 +75,18 @@ const PiListHeaderCard = ({ onPressInfo, tabTitle, isInFocus }: Props) => {
             {infoData[tabTitle].subTitle}
           </StyledText>
         </View>
+        <Show when={tabTitle === 'Added to profile'}>
+          <Pressable style={styles.seePreviewWrap} onPress={onPressSeePreview}>
+            <StyledText style={styles.seePreview}>See preview</StyledText>
+            <ForwardIcon color={colors.background.tidalGreen} size={16} />
+          </Pressable>
+        </Show>
         <View style={styles.scrollUpWrap}>
           <AnimatedLottieView
             ref={lottieRef}
             autoPlay
+            loop
             cacheComposition={false}
-            loop={isInFocus}
             source={require('@assets/lottie/personality-insights/swipe-up.json')}
             style={styles.swipeUpLottie}
           />

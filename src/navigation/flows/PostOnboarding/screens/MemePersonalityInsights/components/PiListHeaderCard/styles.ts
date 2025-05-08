@@ -59,6 +59,13 @@ const styles = StyleSheet.create({
     marginTop: dimensions[10],
     position: 'absolute',
   },
+  seePreview: {
+    color: colors.background.tidalGreen,
+  },
+  seePreviewWrap: {
+    alignItems: 'center',
+    flexDirection: 'row',
+  },
   swipeUpLottie: {
     alignSelf: 'center',
     aspectRatio: 1,
