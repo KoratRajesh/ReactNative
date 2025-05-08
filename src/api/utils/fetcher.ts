@@ -1,3 +1,4 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 /* eslint-disable no-control-regex */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { NetworkError, NetworkErrorHandler } from '@utils';
@@ -10,7 +11,7 @@ import getClientSignature from './getClientSignature';
 import getCommonHeaders from './getCommonHeaders';
 import remoteConfig from '@react-native-firebase/remote-config';
 import { rotateRefreshToken } from '@api';
-import { AnalyticsManager, EventEnum } from '@managers';
+
 const PRE_LOGIN_API_PATHS = [
   '/iam-svc/v1/auth/authorize',
   '/iam-svc/v1/auth/otp/send',
@@ -182,11 +183,21 @@ const createRequestSignature = (
 
 const createAxiosClient = (): AxiosInstance => {
   const axiosInstance = axios.create({
-    timeout: 30000, // 10 seconds
+    timeout: 30000,
   });
   const pendingRequests = new Map<string, boolean>();
 
   const getRequestKey = (config: AxiosRequestConfig): string => {
+    if (!config) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.ApiClientDuplicateRequest,
+        eventName: 'no config found',
+        properties: {
+          config,
+        },
+      });
+      return '';
+    }
     const { url, method, data, params, headers } = config;
     const body = typeof data === 'string' ? data : JSON.stringify(data || {});
     const query =
@@ -202,12 +213,12 @@ const createAxiosClient = (): AxiosInstance => {
 
     if (pendingRequests.has(shortId)) {
       const properties: Record<string, unknown> = {
-        url: config.url,
+        url: config.url ?? config.baseURL,
         method: config.method,
         headers: config.headers,
         data: config.data,
         params: config.params,
-        pendingRequests: JSON.stringify(pendingRequests),
+        pendingRequests: pendingRequests.keys().map((a) => a),
       };
       AnalyticsManager.logEvent({
         eventType: EventEnum.ApiClientDuplicateRequest,
@@ -240,7 +251,11 @@ const createAxiosClient = (): AxiosInstance => {
       return config;
     }
 
-    if (authToken && authTokenExpiryTime && Date.now() > authTokenExpiryTime) {
+    if (
+      authToken &&
+      authTokenExpiryTime &&
+      Date.now() > authTokenExpiryTime - 60 * 1000
+    ) {
       if (config.url?.includes('rotate')) {
         config.headers = headers;
         return config;
@@ -274,6 +289,16 @@ const createAxiosClient = (): AxiosInstance => {
 
     async (error) => {
       const originalRequest = error.config;
+      if (!originalRequest) {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.ApiClientDuplicateRequest,
+          eventName: 'No config found in error',
+          properties: {
+            error: error,
+          },
+        });
+        return;
+      }
       const requestKey = getRequestKey(originalRequest);
       const shortId = generateShortDeterministicId(requestKey);
       pendingRequests.delete(shortId);
@@ -376,6 +401,8 @@ const fetcher = async <TResponse>(
   );
 
   if (!authToken && !isPreLoginPath) {
+    primitiveStorage.set(StorageKeys.Is401Blocked, true);
+
     throw new Error('No access token available for authenticated endpoint');
   }
 
@@ -390,7 +417,7 @@ const fetcher = async <TResponse>(
   const responseHeaders = response.headers ?? {};
   const parsedResponse = response.data;
 
-  const statusCode = response.status;
+  const statusCode = !response ? 503 : response.status;
   const extraInfo = {};
   if (response.status === 200) return parsedResponse as TResponse;
 
