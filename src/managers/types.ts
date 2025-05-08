@@ -29,10 +29,13 @@ export enum AppsFlyerCampaignEnum {
 }
 
 export enum EventEnum {
+  RevenueCatErrorSubscriptionActive = 'REVENUECAT_ERROR_SUBSCRIPTION_ACTIVE',
   ApiClientDuplicateRequest = 'API_CLIENT_DUPLICATE_REQUEST',
   FcmRegisterRequest = 'FCM_REGISTER_REQUEST',
   PostLocationDataRequest = 'POST_LOCATION_DATA_REQUEST',
   RevenueCatError = 'REVENUECAT_ERROR',
+  RevenueCatPackageNotFound = 'REVENUECAT_PACKAGE_NOT_FOUND',
+  RevenueCatErrorDiscountNotFound = 'REVENUECAT_ERROR_DISCOUNT_NOT_FOUND',
   // app
   AppOpen = 'App Open',
 

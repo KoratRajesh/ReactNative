@@ -97,8 +97,16 @@ const usePurchaseHandlerv2 = (
           if (packageToPurchase) break;
         }
         if (!packageToPurchase) {
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.RevenueCatPackageNotFound,
+            eventName: 'offering not found',
+            properties: {
+              productId: productId,
+            },
+          });
           throw new Error(`Package not found for product ID: ${productId}`);
         }
+
         const purchaseResult = await Purchases.purchasePackage(
           packageToPurchase
         );
@@ -144,13 +152,39 @@ const usePurchaseHandlerv2 = (
       iosOfferDetails?: OfferSignature
     ) => {
       if (isProcessing) return;
-
+      console.log(
+        '>>initiateSubscription',
+        productId,
+        basePlanId,
+        offerId,
+        iosOfferDetails
+      );
       setIsProcessing(true);
       try {
-        const offerings = await Purchases.getOfferings();
+        const customerDetails = await Purchases.getCustomerInfo();
         const id =
           Platform.OS === 'ios' ? productId : `${productId}:${basePlanId}`;
-        console.log('--------------------------------', productId, basePlanId);
+        if (customerDetails.activeSubscriptions.includes(id)) {
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.RevenueCatErrorSubscriptionActive,
+            eventName: 'subscription already active',
+            properties: {
+              basePlanId: basePlanId,
+              productId: productId,
+              offerId: offerId,
+              customerDetails: customerDetails.activeSubscriptions,
+            },
+          });
+          if (onError) {
+            onError(
+              'You are already subscribed to this plan',
+              false,
+              'ALREADY_SUBSCRIBED'
+            );
+          }
+          return;
+        }
+        const offerings = await Purchases.getOfferings();
         let packageToPurchase: PurchasesPackage | null = null;
         if (!packageToPurchase) {
           for (const offeringId in offerings.all) {
@@ -165,17 +199,25 @@ const usePurchaseHandlerv2 = (
           }
         }
         if (!packageToPurchase) {
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.RevenueCatPackageNotFound,
+            eventName: 'offering not found',
+            properties: {
+              basePlanId: basePlanId,
+              productId: productId,
+              offerId: offerId,
+            },
+          });
           throw new Error(`Package not found for ID: ${id}`);
         }
         let purchaseResult: MakePurchaseResult | null = null;
 
         // For iOS promotional offers
-        if (Platform.OS === 'ios' && iosOfferDetails && offerId) {
-          console.log('--called here');
+        if (Platform.OS === 'ios' && offerId) {
           const discounts = packageToPurchase?.product?.discounts;
-          const discount = discounts?.find(
-            (d) => d.identifier === offerId.toString()
-          );
+          const discount =
+            discounts?.find((d) => d.identifier === offerId.toString()) ||
+            discounts?.[0];
           if (!discount) {
             throw new Error('No promotional discount available');
           }
@@ -184,12 +226,23 @@ const usePurchaseHandlerv2 = (
             discount
           );
           if (!offers) {
-            throw new Error('No promotional offers available');
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.RevenueCatErrorDiscountNotFound,
+              eventName: 'discount not found',
+              properties: {
+                basePlanId: basePlanId,
+                productId: productId,
+                offerId: offerId,
+              },
+            });
+            purchaseResult = await Purchases.purchasePackage(packageToPurchase);
+            // throw new Error('No promotional offers available');
+          } else {
+            purchaseResult = await Purchases.purchaseDiscountedPackage(
+              packageToPurchase,
+              offers
+            );
           }
-          purchaseResult = await Purchases.purchaseDiscountedPackage(
-            packageToPurchase,
-            offers
-          );
         } else if (Platform.OS === 'android' && offerId) {
           const subscriptionOption =
             packageToPurchase.product.subscriptionOptions?.find(
@@ -198,13 +251,24 @@ const usePurchaseHandlerv2 = (
                 basePlanId + ':' + offerId === option.id
             );
           if (!subscriptionOption) {
-            throw new Error(
-              `Subscription option with offerId ${offerId} not found`
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.RevenueCatErrorDiscountNotFound,
+              eventName: 'discount not found',
+              properties: {
+                basePlanId: basePlanId,
+                productId: productId,
+                offerId: offerId,
+              },
+            });
+            purchaseResult = await Purchases.purchasePackage(packageToPurchase);
+            // throw new Error(
+            //   `Subscription option with offerId ${offerId} not found`
+            // );
+          } else {
+            purchaseResult = await Purchases.purchaseSubscriptionOption(
+              subscriptionOption
             );
           }
-          purchaseResult = await Purchases.purchaseSubscriptionOption(
-            subscriptionOption
-          );
         } else {
           purchaseResult = await Purchases.purchasePackage(packageToPurchase);
         }
