@@ -26,6 +26,9 @@ interface PurchasedItemDetailsRaw {
     renewal_date: string;
   };
 }
+export interface PurchaseMadePayload extends MakePurchaseResult {
+  appliedOfferId?: string;
+}
 export interface VerifyPurchaseResponse {
   success: boolean;
   data: {
@@ -35,5 +38,5 @@ export interface VerifyPurchaseResponse {
   };
 }
 export interface VerifyPurchaseRevenueCatPayload extends BaseAPIPayload {
-  payload: MakePurchaseResult;
+  payload: PurchaseMadePayload;
 }

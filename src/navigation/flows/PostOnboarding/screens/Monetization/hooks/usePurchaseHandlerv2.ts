@@ -1,13 +1,11 @@
 import { useCallback, useState } from 'react';
-import Purchases, {
-  MakePurchaseResult,
-  PurchasesPackage,
-} from 'react-native-purchases';
+import Purchases, { PurchasesPackage } from 'react-native-purchases';
 import { OfferSignature } from '@api/v1/iap/types';
 import { Platform } from 'react-native';
 import useVerifyPurchaseRevenueCat from '@hooks/revenuecat/useVerifyPurchaseRevenueCat';
 import { useFetchOfferProducts, useFetchProducts } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { PurchaseMadePayload } from '@api/v1/revenueCat/types';
 
 type SelectedPlan = {
   baseplanId: string;
@@ -69,8 +67,7 @@ const usePurchaseHandlerv2 = (
   });
 
   const verifyPurchase = useCallback(
-    async (purchase: MakePurchaseResult) => {
-      console.log('--called here');
+    async (purchase: PurchaseMadePayload) => {
       verifyPurchaseRevenueCat({ payload: purchase });
     },
     [verifyPurchaseRevenueCat]
@@ -162,6 +159,7 @@ const usePurchaseHandlerv2 = (
       setIsProcessing(true);
       try {
         const customerDetails = await Purchases.getCustomerInfo();
+        let discountId: string | undefined;
         const id =
           Platform.OS === 'ios' ? productId : `${productId}:${basePlanId}`;
         if (customerDetails.activeSubscriptions.includes(id)) {
@@ -210,7 +208,7 @@ const usePurchaseHandlerv2 = (
           });
           throw new Error(`Package not found for ID: ${id}`);
         }
-        let purchaseResult: MakePurchaseResult | null = null;
+        let purchaseResult: PurchaseMadePayload | null = null;
 
         // For iOS promotional offers
         if (Platform.OS === 'ios' && offerId) {
@@ -219,13 +217,6 @@ const usePurchaseHandlerv2 = (
             discounts?.find((d) => d.identifier === offerId.toString()) ||
             discounts?.[0];
           if (!discount) {
-            throw new Error('No promotional discount available');
-          }
-          const offers = await Purchases.getPromotionalOffer(
-            packageToPurchase.product,
-            discount
-          );
-          if (!offers) {
             AnalyticsManager.logEvent({
               eventType: EventEnum.RevenueCatErrorDiscountNotFound,
               eventName: 'discount not found',
@@ -236,12 +227,22 @@ const usePurchaseHandlerv2 = (
               },
             });
             purchaseResult = await Purchases.purchasePackage(packageToPurchase);
-            // throw new Error('No promotional offers available');
           } else {
-            purchaseResult = await Purchases.purchaseDiscountedPackage(
-              packageToPurchase,
-              offers
+            const offers = await Purchases.getPromotionalOffer(
+              packageToPurchase.product,
+              discount
             );
+            if (!offers) {
+              purchaseResult = await Purchases.purchasePackage(
+                packageToPurchase
+              );
+            } else {
+              discountId = discount.identifier;
+              purchaseResult = await Purchases.purchaseDiscountedPackage(
+                packageToPurchase,
+                offers
+              );
+            }
           }
         } else if (Platform.OS === 'android' && offerId) {
           const subscriptionOption =
@@ -261,10 +262,8 @@ const usePurchaseHandlerv2 = (
               },
             });
             purchaseResult = await Purchases.purchasePackage(packageToPurchase);
-            // throw new Error(
-            //   `Subscription option with offerId ${offerId} not found`
-            // );
           } else {
+            discountId = subscriptionOption.id;
             purchaseResult = await Purchases.purchaseSubscriptionOption(
               subscriptionOption
             );
@@ -272,7 +271,7 @@ const usePurchaseHandlerv2 = (
         } else {
           purchaseResult = await Purchases.purchasePackage(packageToPurchase);
         }
-        await verifyPurchase(purchaseResult);
+        await verifyPurchase({ ...purchaseResult, appliedOfferId: discountId });
       } catch (error) {
         AnalyticsManager.logEvent({
           eventType: EventEnum.RevenueCatError,
