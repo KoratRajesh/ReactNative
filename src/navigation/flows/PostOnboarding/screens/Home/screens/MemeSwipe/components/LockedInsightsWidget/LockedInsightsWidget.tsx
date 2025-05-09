@@ -1,6 +1,6 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Pressable, View } from 'react-native';
-import { AnimatedText, ProgressBar } from '@components';
+import { ProgressBar, StyledText } from '@components';
 import { useEffect, useRef, useState } from 'react';
 import {
   usePaginatedMemeInsightsQuery,
@@ -30,11 +30,11 @@ const LockedInsightsWidget = ({ onPress }) => {
     : undefined;
   useEffect(() => {
     const textOptions = [
-      `Keep swiping. Your Mother’s Day special Schmooze insight is on its way!`,
-      `Swipe mindfully. Your mom-approved Schmooze insight is in the works.`,
-      `Every meme gets you closer to your mom-approved Schmooze insight.`,
-      `Just a few more memes to unlock your mom-approved schmooze insight!`,
-      `Loading mom-approved Schmooze insight. Let's see what it says!`,
+      `Keep swiping. Your Mother’s Day special personality is on its way!`,
+      `Swipe mindfully. Your mom-approved personality is in the works.`,
+      `Every meme gets you closer to your mom-approved personality.`,
+      `Just a few more memes to unlock your mom-approved personality!`,
+      `Loading mom-approved personality. Let's see what it says!`,
       // 'Keep swiping. Your schmooze insight is getting ready!',
       // 'Swipe mindfully. Unique insight about you is in the making',
       // 'Every meme you swipe brings you closer to a unique insight!',
@@ -103,10 +103,6 @@ const LockedInsightsWidget = ({ onPress }) => {
   )
     return null;
 
-  const onTypingDone = () => {
-    console.log('Typing Done');
-  };
-
   return (
     <Pressable
       style={{
@@ -155,21 +151,7 @@ const LockedInsightsWidget = ({ onPress }) => {
         >
           {text}
         </StyledText> */}
-        <View style={{ flex: 1 }}>
-          <AnimatedText
-            key={text}
-            disableHaptics
-            forPovCard
-            content={text}
-            duration={700}
-            style={{ color: colors.typography.vampireBlack }}
-            variant="b2-m"
-            containerStyle={{
-              justifyContent: 'flex-start',
-            }}
-            onFinish={onTypingDone}
-          />
-        </View>
+        <TypingText key={text} text={text} />
         <FastImage
           source={require('@images/meme-personality-insights/insights-body.webp')}
           style={{
@@ -183,3 +165,28 @@ const LockedInsightsWidget = ({ onPress }) => {
 };
 
 export default LockedInsightsWidget;
+
+const TypingText = ({ text, speed = 35 }) => {
+  const [displayedText, setDisplayedText] = useState('');
+  useEffect(() => {
+    let index = 0;
+    const interval = setInterval(() => {
+      setDisplayedText((prev) => prev + text[index]);
+      index++;
+      if (index === text.length) {
+        clearInterval(interval);
+      }
+    }, speed);
+
+    return () => clearInterval(interval);
+  }, [text, speed]);
+
+  return (
+    <StyledText
+      style={{ color: colors.typography.vampireBlack, flex: 1 }}
+      variant="b2-m"
+    >
+      {displayedText}
+    </StyledText>
+  );
+};

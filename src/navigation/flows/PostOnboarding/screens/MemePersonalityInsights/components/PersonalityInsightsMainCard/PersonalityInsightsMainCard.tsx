@@ -266,6 +266,13 @@ const PersonalityInsightsMainCard = ({
     animatedHeight,
   ]);
 
+  const onTapHastag = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MemeInsightCard,
+      eventName: 'Tag clicked',
+    });
+  };
+
   return (
     <View style={forShareInsightUI ? styles.shareWrapper : styles.wrapper}>
       <LinearGradient
@@ -396,11 +403,11 @@ const PersonalityInsightsMainCard = ({
                   Created by Schmooze, designed for you!
                 </StyledText>
               </StyledText>
-              <View style={styles.motherDayTagWrap}>
+              <Pressable style={styles.motherDayTagWrap} onPress={onTapHastag}>
                 <StyledText style={styles.motherDayTagText} variant="c1">
                   #MothersDaySpecial
                 </StyledText>
-              </View>
+              </Pressable>
             </View>
           </Animated.View>
         </Show>
