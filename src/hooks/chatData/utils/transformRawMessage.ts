@@ -453,6 +453,8 @@ const complimentTransformer = (compliment: ComplimentRaw) => {
           compliment.meta?.user_meme_insights?.highlight_words ?? [],
         insightText: compliment.meta?.user_meme_insights?.insight_text ?? '',
         pattern: compliment.meta?.user_meme_insights?.pattern ?? '',
+        isMothersDayInsight:
+          compliment.meta?.user_meme_insights?.isMothersDayInsight ?? false,
       },
     },
   };

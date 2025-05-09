@@ -103,6 +103,9 @@ const transformData = (data: ReactToMatchData) => {
                       compliment.meta?.userMemeInsights?.insightText ?? '',
                     id: compliment.meta?.userMemeInsights?.id ?? 0,
                     pattern: compliment.meta?.userMemeInsights?.pattern ?? '',
+                    isMothersDayInsight:
+                      compliment.meta?.userMemeInsights?.isMothersDayInsight ??
+                      false,
                   }
                 : undefined,
           },

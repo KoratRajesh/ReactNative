@@ -826,6 +826,9 @@ const BubbleContent = ({
                 highlightWords={
                   compliment.meta?.userMemeInsights?.highlightWords
                 }
+                isMothersDayInsight={
+                  compliment.meta?.userMemeInsights?.isMothersDayInsight
+                }
               />
             );
             break;

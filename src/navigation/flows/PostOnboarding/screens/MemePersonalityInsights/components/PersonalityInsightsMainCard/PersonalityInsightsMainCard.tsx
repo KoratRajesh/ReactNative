@@ -403,11 +403,16 @@ const PersonalityInsightsMainCard = ({
                   Created by Schmooze, designed for you!
                 </StyledText>
               </StyledText>
-              <Pressable style={styles.motherDayTagWrap} onPress={onTapHastag}>
-                <StyledText style={styles.motherDayTagText} variant="c1">
-                  #MothersDaySpecial
-                </StyledText>
-              </Pressable>
+              <Show when={insight.isMothersDayInsight}>
+                <Pressable
+                  style={styles.motherDayTagWrap}
+                  onPress={onTapHastag}
+                >
+                  <StyledText style={styles.motherDayTagText} variant="c1">
+                    #MothersDaySpecial
+                  </StyledText>
+                </Pressable>
+              </Show>
             </View>
           </Animated.View>
         </Show>
@@ -419,17 +424,21 @@ const PersonalityInsightsMainCard = ({
             style={{
               alignItems: 'center',
               flexDirection: 'row',
-              justifyContent: 'space-between',
+              justifyContent: insight.isMothersDayInsight
+                ? 'space-between'
+                : 'flex-end',
               paddingHorizontal: dimensions[4],
               paddingVertical: dimensions[2],
             }}
           >
-            <StyledText
-              style={{ color: colors.typography.onyx }}
-              variant="c1-m"
-            >
-              #MothersDaySpecial
-            </StyledText>
+            <Show when={insight.isMothersDayInsight}>
+              <StyledText
+                style={{ color: colors.typography.onyx }}
+                variant="c1-m"
+              >
+                #MothersDaySpecial
+              </StyledText>
+            </Show>
             <FastImage
               source={require('@images/UGCFlow/ribben-logo.webp')}
               style={{ aspectRatio: 4.8, height: dimensions[5] }}
