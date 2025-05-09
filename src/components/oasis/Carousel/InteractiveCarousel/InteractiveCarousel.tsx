@@ -29,7 +29,7 @@ const InteractiveCarousel = ({
   variant = 'normal',
   onSnapToIndex,
   showComplimentSection = false,
-  likeThumbIcon,
+  likeSectionButton,
 }: Props) => {
   const condition = paginationEnabled && data.length > 1;
   const ref = React.useRef<ICarouselInstance>(null);
@@ -122,7 +122,7 @@ const InteractiveCarousel = ({
                 onPress={() => onPressNext(index)}
               />
               <Show
-                when={!!likeThumbIcon}
+                when={!!likeSectionButton}
                 fallback={
                   <View style={styles.fullScreenIcon}>
                     <IconButton
@@ -139,7 +139,9 @@ const InteractiveCarousel = ({
                   </View>
                 }
               >
-                <View style={styles.likeThumbIconWrap}>{likeThumbIcon}</View>
+                <View style={styles.likeThumbIconWrap}>
+                  {likeSectionButton}
+                </View>
               </Show>
               <LinearGradient
                 end={[0, 1]}

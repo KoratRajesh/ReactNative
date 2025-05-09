@@ -7,5 +7,5 @@ export interface Props {
   matchType?: 'pending' | 'schmooze';
   showEmptyState?: boolean;
   onAddItem?: () => void;
-  likeThumbIcon?: JSX.Element;
+  likeSectionButton?: JSX.Element;
 }

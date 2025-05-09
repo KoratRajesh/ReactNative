@@ -18,7 +18,7 @@ const PersonalityInsightsField = ({
   data,
   variant,
   matchType,
-  likeThumbIcon,
+  likeSectionButton,
 }: Props) => {
   const backgroundStyles = {
     backgroundColor:
@@ -65,7 +65,9 @@ const PersonalityInsightsField = ({
             ]}
           >
             <MyPersonalityInsightCard insight={item} />
-            <View style={styles.likeThumbIconWrap}>{likeThumbIcon}</View>
+            <Show when={!!likeSectionButton}>
+              <View style={styles.likeThumbIconWrap}>{likeSectionButton}</View>
+            </Show>
           </View>
         </Pressable>
       </View>

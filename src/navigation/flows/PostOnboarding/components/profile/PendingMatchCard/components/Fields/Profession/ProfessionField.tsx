@@ -20,7 +20,7 @@ export const assetMap = {
   },
 };
 
-const ProfessionField = ({ profession, variant, likeThumbIcon }: Props) => {
+const ProfessionField = ({ profession, variant, likeSectionButton }: Props) => {
   const backgroundStyles = {
     backgroundColor:
       variant === 'blue'
@@ -57,7 +57,7 @@ const ProfessionField = ({ profession, variant, likeThumbIcon }: Props) => {
       <Fragment key={key}>
         <Field
           field={isOccupationalStatus ? undefined : field}
-          likeThumbIcon={likeThumbIcon}
+          likeSectionButton={likeSectionButton}
           source={source}
           value={value}
         />
@@ -84,7 +84,7 @@ const Divider = ({ variant }: DividerProps) => {
   return <View style={[styles.divider, dividerStyles]} />;
 };
 
-const Field = ({ source, field, value, likeThumbIcon }: FieldProps) => {
+const Field = ({ source, field, value, likeSectionButton }: FieldProps) => {
   return (
     <View style={styles.topWrapper}>
       <View style={styles.profession}>
@@ -103,8 +103,8 @@ const Field = ({ source, field, value, likeThumbIcon }: FieldProps) => {
           </StyledText>
         </View>
       </View>
-      <Show when={!!likeThumbIcon}>
-        <View>{likeThumbIcon}</View>
+      <Show when={!!likeSectionButton}>
+        <View>{likeSectionButton}</View>
       </Show>
     </View>
   );

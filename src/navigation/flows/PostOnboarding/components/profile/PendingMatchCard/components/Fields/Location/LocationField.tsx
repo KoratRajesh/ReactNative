@@ -22,7 +22,7 @@ const LocationField = ({
   hometown,
   showEmptyHometown = false,
   onAddHometown,
-  likeThumbIcon,
+  likeSectionButton,
 }: Props) => {
   const backgroundStyles = {
     backgroundColor:
@@ -56,8 +56,8 @@ const LocationField = ({
                 />
               </Show>
             </View>
-            <Show when={!!likeThumbIcon}>
-              <View>{likeThumbIcon}</View>
+            <Show when={!!likeSectionButton}>
+              <View>{likeSectionButton}</View>
             </Show>
           </View>
           <Show when={!!location}>

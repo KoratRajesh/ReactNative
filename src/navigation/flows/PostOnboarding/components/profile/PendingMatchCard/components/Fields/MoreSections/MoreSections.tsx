@@ -32,8 +32,8 @@ const assetsMap = {
 const MoreSections = ({
   moreSections,
   variant,
-  likeThumbSIcon,
-  likeThumbMIcon,
+  likeSectionSButton,
+  likeSectionMButton,
 }: Props) => {
   const sections = Object.entries(moreSections).filter(([, value]) => value);
   const backgroundStyles = {
@@ -63,8 +63,8 @@ const MoreSections = ({
               {findDatingIntentionsByTitle(item[1])}
             </StyledText>
           </View>
-          <Show when={!!likeThumbMIcon}>
-            <View>{likeThumbMIcon}</View>
+          <Show when={!!likeSectionMButton}>
+            <View>{likeSectionMButton}</View>
           </Show>
         </View>
       );
@@ -73,8 +73,8 @@ const MoreSections = ({
       <View key={item[0]} style={[styles.renderItemWrapper, backgroundStyles]}>
         <FastImage source={assetsMap[item[0]][variant]} style={styles.icon} />
         <StyledText>{item[1]}</StyledText>
-        <Show when={!!likeThumbSIcon}>
-          <View>{likeThumbSIcon}</View>
+        <Show when={!!likeSectionSButton}>
+          <View>{likeSectionSButton}</View>
         </Show>
       </View>
     );

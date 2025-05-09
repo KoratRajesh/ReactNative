@@ -4,5 +4,5 @@ export type Props = {
   hometown?: string;
   showEmptyHometown?: boolean;
   onAddHometown?: () => void;
-  likeThumbIcon?: JSX.Element;
+  likeSectionButton?: JSX.Element;
 };

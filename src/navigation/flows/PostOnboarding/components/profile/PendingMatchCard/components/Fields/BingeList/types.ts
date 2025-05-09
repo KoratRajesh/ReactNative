@@ -7,5 +7,5 @@ export interface Props {
   variant: 'blue' | 'green';
   showEmptyState?: boolean;
   onAddItem?: () => void;
-  likeThumbIcon?: JSX.Element;
+  likeSectionButton?: JSX.Element;
 }

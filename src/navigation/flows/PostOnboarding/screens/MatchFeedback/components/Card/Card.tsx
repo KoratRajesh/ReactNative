@@ -179,7 +179,7 @@ const CardContent = ({ userData }: Props) => {
             name={otherUserProfile.firstName}
             showUGCBadge={false}
             variant={variant}
-            likeThumbIcon={
+            likeSectionButton={
               <LikeThumbButton
                 onTapLike={() => {
                   setShowSubmit(!showSubmit);
@@ -214,7 +214,7 @@ const CardContent = ({ userData }: Props) => {
               screen="MatchProfile"
               variant={variant}
               version={matchCompatibility.version}
-              likeThumbIcon={
+              likeSectionButton={
                 <LikeThumbButton
                   onTapLike={() => {
                     setShowSubmit(!showSubmit);
@@ -236,7 +236,7 @@ const CardContent = ({ userData }: Props) => {
             <ProfessionField
               profession={profession}
               variant={variant}
-              likeThumbIcon={
+              likeSectionButton={
                 <LikeThumbButton
                   onTapLike={() => {
                     setShowSubmit(!showSubmit);
@@ -258,7 +258,7 @@ const CardContent = ({ userData }: Props) => {
                 contentBlurhash: item.contentBlurhash,
                 photoUrl: item.photoUrl,
               }))}
-              likeThumbIcon={
+              likeSectionButton={
                 <LikeThumbButton
                   onTapLike={() => {
                     setShowSubmit(!showSubmit);
@@ -274,14 +274,14 @@ const CardContent = ({ userData }: Props) => {
             <MoreSectionsField
               moreSections={moreSections}
               variant={variant}
-              likeThumbMIcon={
+              likeSectionMButton={
                 <LikeThumbButton
                   onTapLike={() => {
                     setShowSubmit(!showSubmit);
                   }}
                 />
               }
-              likeThumbSIcon={
+              likeSectionSButton={
                 <LikeThumbButton
                   size="sm"
                   onTapLike={() => {
@@ -300,7 +300,7 @@ const CardContent = ({ userData }: Props) => {
               data={otherUserProfile.userMemeInsights}
               matchType={'schmooze'}
               variant={variant}
-              likeThumbIcon={
+              likeSectionButton={
                 <LikeThumbButton
                   onTapLike={() => {
                     setShowSubmit(!showSubmit);
@@ -320,7 +320,7 @@ const CardContent = ({ userData }: Props) => {
               otherUserId={otherUserProfile.userId}
               ownerName={otherUserProfile.firstName}
               variant={variant}
-              likeThumbIcon={
+              likeSectionButton={
                 <LikeThumbButton
                   onTapLike={() => {
                     setShowSubmit(!showSubmit);
@@ -344,7 +344,7 @@ const CardContent = ({ userData }: Props) => {
               prompt={otherUserProfile.bioPromptResponses[0].prompt}
               showPromtNudge={showNudge}
               variant={variant}
-              likeThumbIcon={
+              likeSectionButton={
                 <LikeThumbButton
                   onTapLike={() => {
                     setShowSubmit(!showSubmit);
@@ -361,7 +361,7 @@ const CardContent = ({ userData }: Props) => {
               data={otherUserProfile.watchlist}
               ownerName={otherUserProfile.firstName}
               variant={variant}
-              likeThumbIcon={
+              likeSectionButton={
                 <LikeThumbButton
                   onTapLike={() => {
                     setShowSubmit(!showSubmit);
@@ -379,7 +379,7 @@ const CardContent = ({ userData }: Props) => {
               data={otherUserProfile.artists}
               ownerName={otherUserProfile.firstName}
               variant={variant}
-              likeThumbIcon={
+              likeSectionButton={
                 <LikeThumbButton
                   onTapLike={() => {
                     setShowSubmit(!showSubmit);
@@ -397,7 +397,7 @@ const CardContent = ({ userData }: Props) => {
               index={1}
               prompt={otherUserProfile.bioPromptResponses[1].prompt}
               variant={variant}
-              likeThumbIcon={
+              likeSectionButton={
                 <LikeThumbButton
                   onTapLike={() => {
                     setShowSubmit(!showSubmit);
@@ -412,9 +412,8 @@ const CardContent = ({ userData }: Props) => {
         <PaddedWrapper>
           <LocationField
             hometown={otherUserProfile.hometown}
-            // location={matchDetails.locationText}
             variant={variant}
-            likeThumbIcon={
+            likeSectionButton={
               <LikeThumbButton
                 onTapLike={() => {
                   setShowSubmit(!showSubmit);

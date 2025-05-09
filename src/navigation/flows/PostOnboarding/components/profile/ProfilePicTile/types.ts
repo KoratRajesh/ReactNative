@@ -23,7 +23,7 @@ export interface Props {
   crushFlow?: boolean;
   crushDetails?: InviteYourCrushDetails | null;
   activityStatus?: string | null;
-  likeThumbIcon?: JSX.Element;
+  likeSectionButton?: JSX.Element;
 }
 
 export interface MatchRecToolTipProps {

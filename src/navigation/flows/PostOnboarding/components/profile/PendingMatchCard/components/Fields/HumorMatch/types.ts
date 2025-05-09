@@ -13,5 +13,5 @@ export type Props = {
   version: number; // version of the card enum is 0,2
   matchType?: 'pending' | 'schmooze'; // type of the match
   isPovCardVisible: boolean;
-  likeThumbIcon?: JSX.Element;
+  likeSectionButton?: JSX.Element;
 };

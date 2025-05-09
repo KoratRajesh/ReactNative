@@ -15,7 +15,7 @@ const MusicListField = ({
   matchType,
   showEmptyState = false,
   onAddItem,
-  likeThumbIcon,
+  likeSectionButton,
 }: Props) => {
   const modalTitle = `${ownerName}'s artists`;
   const { isModalOpen, initialVisibleIndex, closeModal, openModal } =
@@ -89,8 +89,8 @@ const MusicListField = ({
           <StyledText style={styles.title} variant="h4">
             My playlist
           </StyledText>
-          <Show when={!!likeThumbIcon}>
-            <View style={styles.likeThumbIconWrap}>{likeThumbIcon}</View>
+          <Show when={!!likeSectionButton}>
+            <View style={styles.likeThumbIconWrap}>{likeSectionButton}</View>
           </Show>
         </View>
         <Show

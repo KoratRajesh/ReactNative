@@ -8,5 +8,5 @@ export interface Props {
   showPromtNudge?: boolean;
   nudgeMessage?: string;
   nudgeHighlightedWords?: string[];
-  likeThumbIcon?: JSX.Element;
+  likeSectionButton?: JSX.Element;
 }

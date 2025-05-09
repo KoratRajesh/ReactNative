@@ -54,7 +54,7 @@ const ProfilePicTile = ({
   variant,
   compliment,
   onPressMatchRec,
-  likeThumbIcon,
+  likeSectionButton,
   activityStatus,
 }: Props) => {
   const [isImageLoaded, markImageAsLoaded] = useReducer(() => true, false);
@@ -177,8 +177,8 @@ const ProfilePicTile = ({
         <Show when={!!activityStatus}>
           <ActiveTag title={activityStatus ?? ''} />
         </Show>
-        <Show when={!!likeThumbIcon}>
-          <View style={styles.likeThumbIconWrap}>{likeThumbIcon}</View>
+        <Show when={!!likeSectionButton}>
+          <View style={styles.likeThumbIconWrap}>{likeSectionButton}</View>
         </Show>
       </View>
       <Show when={showMatchRecNudge}>
