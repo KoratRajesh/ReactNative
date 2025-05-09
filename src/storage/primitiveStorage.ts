@@ -1,5 +1,5 @@
-import { MMKV } from 'react-native-mmkv';
 import Constants from 'expo-constants';
+import { MMKV } from 'react-native-mmkv';
 
 const STORAGE_ENCRYPTION_KEY: string =
   Constants.expoConfig?.extra?.storageEncryptionKey;

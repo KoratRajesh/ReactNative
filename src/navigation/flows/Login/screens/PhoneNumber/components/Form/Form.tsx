@@ -1,6 +1,7 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { BaseButton, Show, StyledText, TextField } from '@components';
 import { Logger, getDeviceKey } from '@utils';
+import { LoginFormRef, PhoneNumberNavProp } from '../../types';
 import { Platform, Pressable, View } from 'react-native';
 import { forwardRef, useCallback, useImperativeHandle, useState } from 'react';
 import {
@@ -16,13 +17,12 @@ import {
 } from '@hooks';
 
 import CountryCodeText from '../CountryCodeText';
-import { LoginFormRef, PhoneNumberNavProp } from '../../types';
 import type { Props } from './types';
 import { colors } from '@foundation';
 import remoteConfig from '@react-native-firebase/remote-config';
 import styles from './styles';
-import { useOTPConfirmationSetter } from '../../../../providers';
 import { useNavigation } from '@react-navigation/native';
+import { useOTPConfirmationSetter } from '../../../../providers';
 
 const NUMBER_LENGTH = 10;
 
@@ -76,11 +76,11 @@ const Form = forwardRef<LoginFormRef, Props>(
     const saveNumber = useCallback(
       async (phoneNumber?: string) => {
         const { deviceKey } = await getDeviceKey();
-        const providerMeta = `+${data?.countryCode ?? '+91'}${
-          phoneNumber ? phoneNumber : number
-        }`;
+        // const providerMeta = `+${data?.countryCode ?? '+91'}${
+        //   phoneNumber ? phoneNumber : number
+        // }`;
         mutate({
-          phoneNumber: providerMeta,
+          // phoneNumber: providerMeta,
           deviceKey,
           platformName: Platform.OS,
         });
