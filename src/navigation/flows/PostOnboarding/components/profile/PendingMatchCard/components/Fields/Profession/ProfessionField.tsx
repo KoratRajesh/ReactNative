@@ -104,7 +104,7 @@ const Field = ({ source, field, value, likeSectionButton }: FieldProps) => {
         </View>
       </View>
       <Show when={!!likeSectionButton}>
-        <View>{likeSectionButton}</View>
+        <View>{likeSectionButton?.(field ?? '')}</View>
       </Show>
     </View>
   );

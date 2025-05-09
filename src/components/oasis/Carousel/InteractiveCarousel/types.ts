@@ -4,6 +4,7 @@ export type Props = {
   imageWidth: number;
   loop?: boolean;
   data: {
+    photoId?: number;
     uri: string;
     contentBlurhash: string;
   }[];
@@ -12,5 +13,5 @@ export type Props = {
   analyticsFn?: (index: number, showModalFn?: boolean) => void;
   onSnapToIndex?: (index: number) => void;
   showComplimentSection?: boolean;
-  likeSectionButton?: JSX.Element;
+  likeSectionButton?: (id: number) => JSX.Element;
 };

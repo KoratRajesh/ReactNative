@@ -10,5 +10,5 @@ export interface Props {
   otherUserId: number;
   profileNudgePrompted?: boolean; // not related to ugc
   matchType?: 'pending' | 'schmooze';
-  likeSectionButton?: JSX.Element;
+  likeSectionButton?: (id: number) => JSX.Element;
 }

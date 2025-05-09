@@ -140,7 +140,7 @@ const InteractiveCarousel = ({
                 }
               >
                 <View style={styles.likeThumbIconWrap}>
-                  {likeSectionButton}
+                  {likeSectionButton?.(item.photoId ?? 0)}
                 </View>
               </Show>
               <LinearGradient

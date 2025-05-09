@@ -21,6 +21,7 @@ const PhotoDumpField = ({
   const photos = data.map((pic) => ({
     uri: pic.photoUrl,
     contentBlurhash: pic.contentBlurhash,
+    photoId: pic.photoId,
   }));
 
   const showComplimentSection = variant == 'green' && matchType === 'pending';

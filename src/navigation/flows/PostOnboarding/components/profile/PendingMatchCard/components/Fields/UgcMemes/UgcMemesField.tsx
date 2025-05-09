@@ -179,7 +179,9 @@ const UgcMemesField = ({
           />
         </Show>
         <Show when={!!likeSectionButton}>
-          <View style={styles.likeThumbIconWrap}>{likeSectionButton}</View>
+          <View key={index} style={styles.likeThumbIconWrap}>
+            {likeSectionButton?.(index)}
+          </View>
         </Show>
       </Pressable>
     );
