@@ -1,39 +1,74 @@
-import { PrimaryButton, StyledText } from '@components';
+import { FeedbackIcon, PrimaryButton, StyledText } from '@components';
 import { LinearGradient } from 'expo-linear-gradient';
-// import AnimatedLottieView from 'lottie-react-native';
 import { View } from 'react-native';
 import styles from './styles';
 import { Props } from './types';
+import FastImage from 'react-native-fast-image';
+import { colors } from '@foundation';
 
-const MatchRecFeedbackSheet = ({ userName }: Props) => {
-  const onPressHelpUsKnowType = () => {};
+const MatchRecFeedbackSheet = ({
+  userName,
+  profilePhoto,
+  onPressHelpUsKnowType,
+}: Props) => {
+  const titleInfo = `What did you like about ${userName}?`;
+  const subTitleInfo = `Your answer is private, and helps us show you more profiles that match your vibe.`;
+  const buttonTitle = 'Help us know your type';
+  const bottomInfo = `${userName} won’t see your response.`;
 
   return (
     <View style={styles.wrapper}>
-      {/* <AnimatedLottieView
-        autoPlay
-        loop
-        cacheComposition={false}
-        source={require('@lottie/profile-verification/get-verified.json')}
-        style={{
-          height: dimensions[20],
-          width: dimensions[20],
-        }}
-      /> */}
-      <View style={styles.topViewWrap}>
-        <LinearGradient
-          colors={['#138B92', '#064857']}
-          locations={[0, 1]}
-          style={styles.gradientBg}
-        />
+      <View style={styles.insideWrapper}>
+        <View style={styles.topViewWrap}>
+          <LinearGradient
+            locations={[0, 0.2, 1]}
+            style={styles.gradientBg}
+            colors={[
+              colors.common.white,
+              colors.common.white,
+              colors.divider.dividerBlueDiv,
+            ]}
+          />
+          <View style={styles.frameImageWrap}>
+            <FastImage
+              resizeMode="contain"
+              source={require('@images/match-recommendation-screen/profile-screen-frame.webp')}
+              style={styles.profileScreenFrameImage}
+            />
+            <FastImage
+              resizeMode="contain"
+              source={require('@images/match-recommendation-screen/feedback-badge.webp')}
+              style={styles.feedbackBadge}
+            />
+            <FastImage
+              resizeMode="cover"
+              source={{ uri: profilePhoto }}
+              style={styles.profileImage}
+            />
+          </View>
+          <View style={styles.notch} />
+        </View>
+        <View style={styles.infoTextWrap}>
+          <StyledText style={styles.infoText} variant="h2">
+            {titleInfo}
+          </StyledText>
+          <StyledText style={styles.infoText}>{subTitleInfo}</StyledText>
+        </View>
       </View>
-      <StyledText variant="h2">{`What did you like about ${userName}?`}</StyledText>
-      <StyledText>{`Your answer is private, and helps us show you more profiles that match your vibe.`}</StyledText>
-      <PrimaryButton
-        label="Help us know your type"
-        onPress={onPressHelpUsKnowType}
-      />
-      <StyledText variant="b2-m">{`Sanchit won’t see your response.`}</StyledText>
+      <View style={styles.bottomWrap}>
+        <PrimaryButton
+          icon={<FeedbackIcon size={16} />}
+          label={buttonTitle}
+          onPress={onPressHelpUsKnowType}
+        />
+        <View style={styles.notSeeResponse}>
+          <FastImage
+            source={require('@images/Onboarding/hide-icon.webp')}
+            style={styles.hideIcon}
+          />
+          <StyledText variant="b2-m">{bottomInfo}</StyledText>
+        </View>
+      </View>
     </View>
   );
 };

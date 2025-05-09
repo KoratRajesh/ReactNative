@@ -272,6 +272,8 @@ const transformInitData = (rawData: Init_Raw) => {
     isLaunched: rawData.is_launched,
     isEarlyUserFlowEnabled: rawData.is_early_user_flow_enabled,
     userAppConfig: {
+      remainingMatchFeedbackCount:
+        rawData.user_app_config.remainingMatchFeedbackCount ?? 0,
       memeVibeModalShown: rawData.user_app_config.memeVibeModalShown ?? false,
       swiggyCampaignShownDate:
         rawData.user_app_config.swiggyCampaignShownDate ?? '',

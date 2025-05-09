@@ -1,7 +1,5 @@
-import { ScreenFrame } from '@components';
+import { BottomSheetProvider, ScreenFrame } from '@components';
 import { Card, Header } from './components';
-
-// import { ChatRoomIdProvider } from './providers';
 import type { Props } from './types';
 import { StackActions } from '@react-navigation/native';
 import { View } from 'react-native';
@@ -12,10 +10,9 @@ import { useViewProfileMutation } from '@hooks';
 import styles from './styles';
 
 const MatchFeedbackScreen = ({ navigation, route }: Props) => {
-  const { bottom, top } = useSafeAreaInsets();
+  const { top } = useSafeAreaInsets();
   const wrapperStyle = {
-    paddingBottom: Math.max(dimensions[5], bottom),
-    paddingTop: Math.max(dimensions[14], top),
+    paddingTop: Math.max(dimensions[12], top),
   };
 
   // const matchChatRoomId = route.params.chatRoomId;
@@ -44,16 +41,14 @@ const MatchFeedbackScreen = ({ navigation, route }: Props) => {
   };
 
   return (
-    // <ChatRoomIdProvider chatRoomId={matchChatRoomId}>
-    //   <BottomSheetProvider>
-    <ScreenFrame screenName="Chat-Other user profile screen">
-      <View style={[styles.wrapper, wrapperStyle]}>
-        <Header onBackPress={navigateToPrevScreen} />
-        <Card userId={matchId} />
-      </View>
-    </ScreenFrame>
-    //   </BottomSheetProvider>
-    // </ChatRoomIdProvider>
+    <BottomSheetProvider>
+      <ScreenFrame screenName="Match feedback screen">
+        <View style={[styles.wrapper, wrapperStyle]}>
+          <Header onBackPress={navigateToPrevScreen} />
+          <Card userId={matchId} />
+        </View>
+      </ScreenFrame>
+    </BottomSheetProvider>
   );
 };
 

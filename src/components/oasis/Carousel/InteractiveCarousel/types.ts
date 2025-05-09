@@ -12,4 +12,5 @@ export type Props = {
   analyticsFn?: (index: number, showModalFn?: boolean) => void;
   onSnapToIndex?: (index: number) => void;
   showComplimentSection?: boolean;
+  likeThumbIcon?: JSX.Element;
 };

@@ -10,6 +10,7 @@ export interface Props {
   variant: 'blue' | 'green';
   onSnapToIndex?: (index: number) => void;
   matchType?: 'pending' | 'schmooze';
+  likeThumbIcon?: JSX.Element;
 }
 
 export type PaginationProps = {

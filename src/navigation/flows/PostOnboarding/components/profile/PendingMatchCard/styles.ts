@@ -44,6 +44,10 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
   },
+  modalIconWrap: {
+    height: dimensions[8],
+    width: dimensions[8],
+  },
   schmoozedYouBadge: {
     aspectRatio: 1 / 1,
     height: dimensions[25],

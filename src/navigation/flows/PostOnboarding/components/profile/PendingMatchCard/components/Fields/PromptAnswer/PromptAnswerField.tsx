@@ -21,6 +21,7 @@ const PromptAnswerField = ({
   nudgeMessage = '',
   nudgeHighlightedWords = [],
   showPromtNudge = false,
+  likeThumbIcon,
 }: Props) => {
   const backgroundStyles = {
     backgroundColor:
@@ -62,6 +63,9 @@ const PromptAnswerField = ({
           <StyledText style={styles.answer} variant="h4">
             {answer}
           </StyledText>
+          <Show when={!!likeThumbIcon}>
+            <View style={styles.likeThumbIconWrap}>{likeThumbIcon}</View>
+          </Show>
         </View>
         <Show when={showComplimentSection}>
           <ComplimentSection

@@ -5,7 +5,7 @@ import { Props } from './types';
 import { colors } from '@foundation';
 import FastImage from 'react-native-fast-image';
 import styles from './styles';
-import { StyledText } from '@components';
+import { Show, StyledText } from '@components';
 import { useFetchInitData } from '@hooks';
 const assetsMap = {
   datingIntentions: {
@@ -29,7 +29,12 @@ const assetsMap = {
     green: require('@images/match-recommendation-screen/smoking-green.webp'),
   },
 };
-const MoreSections = ({ moreSections, variant }: Props) => {
+const MoreSections = ({
+  moreSections,
+  variant,
+  likeThumbSIcon,
+  likeThumbMIcon,
+}: Props) => {
   const sections = Object.entries(moreSections).filter(([, value]) => value);
   const backgroundStyles = {
     backgroundColor:
@@ -58,6 +63,9 @@ const MoreSections = ({ moreSections, variant }: Props) => {
               {findDatingIntentionsByTitle(item[1])}
             </StyledText>
           </View>
+          <Show when={!!likeThumbMIcon}>
+            <View>{likeThumbMIcon}</View>
+          </Show>
         </View>
       );
     }
@@ -65,6 +73,9 @@ const MoreSections = ({ moreSections, variant }: Props) => {
       <View key={item[0]} style={[styles.renderItemWrapper, backgroundStyles]}>
         <FastImage source={assetsMap[item[0]][variant]} style={styles.icon} />
         <StyledText>{item[1]}</StyledText>
+        <Show when={!!likeThumbSIcon}>
+          <View>{likeThumbSIcon}</View>
+        </Show>
       </View>
     );
   };

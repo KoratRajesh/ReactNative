@@ -2,11 +2,14 @@ import type {
   BaseAPIResponse,
   GetMatchEquationAPIPayload,
   GetMatchEquationAPIResponse,
+  GetShowFeedbackAPIResponseRaw,
+  GetShowFeedbackPayload,
   GetSingleSchmoozedYouMatchAPIPayload,
   GetSingleSchmoozedYouMatchAPIResponse,
   GetSyFiltersAPIResponseRaw,
   InviteCrushAPIResponse,
   InvitedCrushAPIRawResponse,
+  MatchFeedbackPayload,
   ReactToMatchAPIPayload,
   ReactToMatchAPIRawPayload,
   ReactToMatchAPIResponse,
@@ -15,6 +18,7 @@ import type {
 import {
   crushDataTransformer,
   transformMatchReactionData,
+  transformShowMatchFeedback,
   transformSyFilters,
 } from './utils';
 import { fetcher, getHeaders } from '../../utils';
@@ -141,6 +145,35 @@ const updateSyFilters = async ({
   );
 };
 
+const getShouldShowMatchFeedback = async ({
+  authToken,
+  otherUserId,
+}: GetShowFeedbackPayload) => {
+  const response = await fetcher<GetShowFeedbackAPIResponseRaw>(
+    `${PATH_PREFIX}/should-show-feedback/${otherUserId}`,
+    {
+      headers: getHeaders({ authToken }),
+    }
+  );
+  return transformShowMatchFeedback(response);
+};
+
+const sendMatchFeedback = async ({
+  authToken,
+  payload,
+  otherUserId,
+}: MatchFeedbackPayload) => {
+  // const cleanedPayload = cleanPayload(payload);
+  return await fetcher<BaseAPIResponse>(
+    `${PATH_PREFIX}/feedback/${otherUserId}`,
+    {
+      headers: getHeaders({ authToken }),
+      body: JSON.stringify(payload),
+      method: 'POST',
+    }
+  );
+};
+
 export {
   getMatchEquation,
   reactToMatch,
@@ -149,4 +182,26 @@ export {
   getSingleSchmoozedYouMatch,
   getSyFilters,
   updateSyFilters,
+  getShouldShowMatchFeedback,
+  sendMatchFeedback,
 };
+
+// export const cleanPayload = (
+//   payload: OtherUserFeedbackPayload
+// ): Partial<OtherUserFeedbackPayload> => {
+//   return Object.entries(payload).reduce((acc, [key, value]) => {
+//     const isEmptyArray = Array.isArray(value) && value.length === 0;
+//     const isEmptyString = typeof value === 'string' && value.trim() === '';
+
+//     if (
+//       value !== null &&
+//       value !== undefined &&
+//       !isEmptyArray &&
+//       !isEmptyString
+//     ) {
+//       acc[key as keyof OtherUserFeedbackPayload] = value;
+//     }
+
+//     return acc;
+//   }, {} as Partial<OtherUserFeedbackPayload>);
+// };

@@ -296,6 +296,7 @@ interface UserAppConfig {
   swiggyCouponChatIds: string[];
   swiggyFirstCouponApiCall: boolean;
   memeVibeModalShown: boolean;
+  remainingMatchFeedbackCount: number;
 }
 
 interface Chat {

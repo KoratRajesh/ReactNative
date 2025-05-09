@@ -14,6 +14,7 @@ const PhotoDumpField = ({
   variant,
   onSnapToIndex,
   matchType,
+  likeThumbIcon,
 }: Props) => {
   const modalTitle = `${ownerName}'s photo dump`;
   const imageWidth = Dimensions.get('screen').width - dimensions[10];
@@ -60,6 +61,7 @@ const PhotoDumpField = ({
           data={photos}
           imageHeight={(imageWidth * 4) / 3}
           imageWidth={imageWidth}
+          likeThumbIcon={likeThumbIcon}
           modalTitle={modalTitle}
           showComplimentSection={showComplimentSection}
           onSnapToIndex={onSnapToIndex}

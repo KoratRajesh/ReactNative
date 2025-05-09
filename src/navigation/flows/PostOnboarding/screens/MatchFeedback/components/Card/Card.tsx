@@ -15,7 +15,7 @@ import {
   UgcMemesField,
 } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields';
 import type { CardWithDataProps, Props } from './types';
-import { ScrollIndicator, Show } from '@components';
+import { PrimaryButton, ScrollIndicator, Show } from '@components';
 import {
   useOtherUserDetailsQuery,
   usePromptNudge,
@@ -24,16 +24,16 @@ import {
 
 import Animated from 'react-native-reanimated';
 import AnimatedLottieView from 'lottie-react-native';
-import { View } from 'react-native';
+import { View, Animated as RNAnimated } from 'react-native';
 import { dimensions } from '@foundation';
 import { getAge } from '@utils';
-import { getHasData } from '../../utils';
 import styles from './styles';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import TapLikeInfoView from '../TapLikeInfoView';
+import LikeThumbButton from '../LikeThumbButton';
 
 const Card = ({ userId }: CardWithDataProps) => {
   const { data } = useOtherUserDetailsQuery({ userId });
-
   // useScreenCapture();
 
   return (
@@ -66,6 +66,17 @@ const CardContent = ({ userData }: Props) => {
     width: 0,
     height: 0,
   });
+
+  const slideAnim = useRef(new RNAnimated.Value(100)).current;
+  const [showSubmit, setShowSubmit] = useState(false);
+  const schmoozePredictsList = useMemo(() => {
+    const modifiedList = [...matchCompatibility.pov];
+    if (matchCompatibility.version == 0) {
+      modifiedList.unshift(matchCompatibility.pov[0]);
+    }
+    return modifiedList.filter((item) => item.cardType === 'schmooze_predicts');
+  }, [matchCompatibility.pov, matchCompatibility.version]);
+
   const { scrollPercent, updateScrollPercent } = useScrollPercent({
     onUpdate: (percent, _, offsetY) => {
       const notVisible = povCardDimensions.y + povCardDimensions.height * 0.7;
@@ -89,10 +100,8 @@ const CardContent = ({ userData }: Props) => {
   };
   const moreSections = {
     datingIntentions: otherUserProfile.datingIntentions,
-    religiousBelief: otherUserProfile.religiousBelief,
     height: otherUserProfile.height,
     drinkingHabit: otherUserProfile.drinkingHabit,
-    smokingHabit: otherUserProfile.smokingHabit,
   };
   const hasValueNotUndefined = (
     obj: Record<string, string | undefined>
@@ -110,6 +119,19 @@ const CardContent = ({ userData }: Props) => {
     [getDynamicMessage]
   );
   const hasMoreSections = hasValueNotUndefined(moreSections);
+
+  useEffect(() => {
+    RNAnimated.timing(slideAnim, {
+      toValue: showSubmit ? 0 : 100,
+      duration: 300,
+      useNativeDriver: true,
+    }).start();
+  }, [showSubmit, slideAnim]);
+
+  const onPressSubmit = () => {
+    console.log('====> ');
+  };
+
   return isBFF ? (
     <View style={styles.wrapper}>
       <PaddedWrapper>
@@ -117,7 +139,7 @@ const CardContent = ({ userData }: Props) => {
           compliment={null}
           isSuperLiked={false}
           name={otherUserProfile.firstName}
-          variant="blue"
+          variant={variant}
           mediaDetails={{
             url: otherUserProfile.userMedia[0].photoUrl ?? '',
             blurHash: otherUserProfile.userMedia[0].contentBlurhash ?? '',
@@ -138,28 +160,36 @@ const CardContent = ({ userData }: Props) => {
     </View>
   ) : (
     <View style={styles.wrapper}>
+      <TapLikeInfoView name="Raj" />
       <Animated.ScrollView
-        contentContainerStyle={{ gap: dimensions[9] }}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
         style={styles.card}
+        contentContainerStyle={[
+          styles.contentContainerStyle,
+          showSubmit && styles.scrollViewBottom,
+        ]}
         onLayout={(e) => setContentHeight(e.nativeEvent.layout.height)}
         onScroll={updateScrollPercent}
       >
         <PaddedWrapper>
           <ProfilePicTile
-            // activityStatus={otherUserProfile.activityStatus}
             compliment={null}
             isSuperLiked={false}
             name={otherUserProfile.firstName}
-            variant="blue"
+            showUGCBadge={false}
+            variant={variant}
+            likeThumbIcon={
+              <LikeThumbButton
+                onTapLike={() => {
+                  setShowSubmit(!showSubmit);
+                }}
+              />
+            }
             mediaDetails={{
               url: otherUserProfile.userMedia[0].photoUrl ?? '',
               blurHash: otherUserProfile.userMedia[0].contentBlurhash ?? '',
             }}
-            showUGCBadge={
-              otherUserProfile.ugcUserData.type === 'UGC_FEATURED_CREATOR'
-            }
           >
             {/* give dummy values later */}
             <BasicUserDetails
@@ -171,8 +201,8 @@ const CardContent = ({ userData }: Props) => {
           </ProfilePicTile>
         </PaddedWrapper>
 
-        {/* TODO: Add "X factor card" card, give dummy values later */}
-        <Show when={matchCompatibility.showCard}>
+        {/* POV card if 1 or more */}
+        <Show when={schmoozePredictsList.length > 0}>
           <View onLayout={(e) => setPovCardDimensions(e.nativeEvent.layout)}>
             <HumorMatchCard
               humorScore={matchDetails.humorMatchPercentage.toString()}
@@ -184,6 +214,13 @@ const CardContent = ({ userData }: Props) => {
               screen="MatchProfile"
               variant={variant}
               version={matchCompatibility.version}
+              likeThumbIcon={
+                <LikeThumbButton
+                  onTapLike={() => {
+                    setShowSubmit(!showSubmit);
+                  }}
+                />
+              }
             />
           </View>
         </Show>
@@ -196,7 +233,17 @@ const CardContent = ({ userData }: Props) => {
           }
         >
           <PaddedWrapper>
-            <ProfessionField profession={profession} variant={variant} />
+            <ProfessionField
+              profession={profession}
+              variant={variant}
+              likeThumbIcon={
+                <LikeThumbButton
+                  onTapLike={() => {
+                    setShowSubmit(!showSubmit);
+                  }}
+                />
+              }
+            />
           </PaddedWrapper>
         </Show>
 
@@ -206,18 +253,43 @@ const CardContent = ({ userData }: Props) => {
             <PhotoDumpField
               otherUserId={otherUserProfile.userId}
               ownerName={otherUserProfile.firstName}
-              variant="blue"
+              variant={variant}
               data={otherUserProfile.userMedia.slice(1).map((item) => ({
                 contentBlurhash: item.contentBlurhash,
                 photoUrl: item.photoUrl,
               }))}
+              likeThumbIcon={
+                <LikeThumbButton
+                  onTapLike={() => {
+                    setShowSubmit(!showSubmit);
+                  }}
+                />
+              }
             />
           </PaddedWrapper>
         </Show>
 
         <Show when={hasMoreSections}>
           <PaddedWrapper>
-            <MoreSectionsField moreSections={moreSections} variant={variant} />
+            <MoreSectionsField
+              moreSections={moreSections}
+              variant={variant}
+              likeThumbMIcon={
+                <LikeThumbButton
+                  onTapLike={() => {
+                    setShowSubmit(!showSubmit);
+                  }}
+                />
+              }
+              likeThumbSIcon={
+                <LikeThumbButton
+                  size="sm"
+                  onTapLike={() => {
+                    setShowSubmit(!showSubmit);
+                  }}
+                />
+              }
+            />
           </PaddedWrapper>
         </Show>
         {/* Bio & Prompt */}
@@ -228,6 +300,13 @@ const CardContent = ({ userData }: Props) => {
               data={otherUserProfile.userMemeInsights}
               matchType={'schmooze'}
               variant={variant}
+              likeThumbIcon={
+                <LikeThumbButton
+                  onTapLike={() => {
+                    setShowSubmit(!showSubmit);
+                  }}
+                />
+              }
             />
           </PaddedWrapper>
         ) : null}
@@ -241,6 +320,13 @@ const CardContent = ({ userData }: Props) => {
               otherUserId={otherUserProfile.userId}
               ownerName={otherUserProfile.firstName}
               variant={variant}
+              likeThumbIcon={
+                <LikeThumbButton
+                  onTapLike={() => {
+                    setShowSubmit(!showSubmit);
+                  }}
+                />
+              }
               totalCount={
                 otherUserProfile.ugcUserData.profileUgcMemes.totalCount
               }
@@ -258,27 +344,48 @@ const CardContent = ({ userData }: Props) => {
               prompt={otherUserProfile.bioPromptResponses[0].prompt}
               showPromtNudge={showNudge}
               variant={variant}
+              likeThumbIcon={
+                <LikeThumbButton
+                  onTapLike={() => {
+                    setShowSubmit(!showSubmit);
+                  }}
+                />
+              }
             />
           </PaddedWrapper>
         ) : null}
         {/* Watchlist */}
-        <Show when={getHasData(otherUserProfile.watchlist)}>
+        <Show when={otherUserProfile.watchlist.length > 0}>
           <PaddedWrapper>
             <BingeListField
               data={otherUserProfile.watchlist}
               ownerName={otherUserProfile.firstName}
-              variant="blue"
+              variant={variant}
+              likeThumbIcon={
+                <LikeThumbButton
+                  onTapLike={() => {
+                    setShowSubmit(!showSubmit);
+                  }}
+                />
+              }
             />
           </PaddedWrapper>
         </Show>
 
         {/* Music List */}
-        <Show when={getHasData(otherUserProfile.artists)}>
+        <Show when={otherUserProfile.artists.length > 0}>
           <PaddedWrapper>
             <MusicListField
               data={otherUserProfile.artists}
               ownerName={otherUserProfile.firstName}
               variant={variant}
+              likeThumbIcon={
+                <LikeThumbButton
+                  onTapLike={() => {
+                    setShowSubmit(!showSubmit);
+                  }}
+                />
+              }
             />
           </PaddedWrapper>
         </Show>
@@ -290,6 +397,13 @@ const CardContent = ({ userData }: Props) => {
               index={1}
               prompt={otherUserProfile.bioPromptResponses[1].prompt}
               variant={variant}
+              likeThumbIcon={
+                <LikeThumbButton
+                  onTapLike={() => {
+                    setShowSubmit(!showSubmit);
+                  }}
+                />
+              }
             />
           </PaddedWrapper>
         ) : null}
@@ -298,8 +412,15 @@ const CardContent = ({ userData }: Props) => {
         <PaddedWrapper>
           <LocationField
             hometown={otherUserProfile.hometown}
-            location={matchDetails.locationText}
+            // location={matchDetails.locationText}
             variant={variant}
+            likeThumbIcon={
+              <LikeThumbButton
+                onTapLike={() => {
+                  setShowSubmit(!showSubmit);
+                }}
+              />
+            }
           />
         </PaddedWrapper>
       </Animated.ScrollView>
@@ -307,6 +428,16 @@ const CardContent = ({ userData }: Props) => {
       <View style={styles.indicatorWrapper}>
         <ScrollIndicator scrollPercentProgress={scrollPercent} />
       </View>
+      <RNAnimated.View
+        style={[
+          styles.submitButtonWrapper,
+          { transform: [{ translateY: slideAnim }] },
+        ]}
+      >
+        <View style={styles.submitButton}>
+          <PrimaryButton label="Submit" size="lg" onPress={onPressSubmit} />
+        </View>
+      </RNAnimated.View>
     </View>
   );
 };

@@ -1,6 +1,6 @@
 import { View, Pressable } from 'react-native';
 import styles from './styles';
-import { HighlightedText, Show, StyledText } from '@components';
+import { HighlightedText, PrimaryButton, Show, StyledText } from '@components';
 import { Props } from './types';
 import { colors } from '@foundation';
 
@@ -13,6 +13,7 @@ const ConfirmationModal = ({
   onCancel,
   confirmText = 'Yes',
   cancelText = 'No',
+  showPrimaryButton = false,
 }: Props) => {
   return (
     <View style={[styles.wrapper, icon ? styles.withIcon : styles.withoutIcon]}>
@@ -33,16 +34,39 @@ const ConfirmationModal = ({
         </StyledText>
       </View>
       <View style={styles.buttonContainer}>
-        <Pressable style={styles.button} onPress={onConfirm}>
-          <StyledText style={styles.buttonText} variant="b1-m">
-            {confirmText}
-          </StyledText>
-        </Pressable>
-        <Pressable style={styles.button} onPress={onCancel}>
-          <StyledText style={styles.buttonText} variant="b1-m">
-            {cancelText}
-          </StyledText>
-        </Pressable>
+        <Show
+          when={showPrimaryButton}
+          fallback={
+            <>
+              <Pressable style={styles.button} onPress={onConfirm}>
+                <StyledText style={styles.buttonText} variant="b1-m">
+                  {confirmText}
+                </StyledText>
+              </Pressable>
+              <Pressable style={styles.button} onPress={onCancel}>
+                <StyledText style={styles.buttonText} variant="b1-m">
+                  {cancelText}
+                </StyledText>
+              </Pressable>
+            </>
+          }
+        >
+          <>
+            <Pressable style={styles.button} onPress={onCancel}>
+              <StyledText style={styles.buttonText} variant="b1-m">
+                {cancelText}
+              </StyledText>
+            </Pressable>
+            <View style={styles.primaryButtonWrap}>
+              <PrimaryButton
+                borderWidth={0}
+                label={confirmText}
+                size="md"
+                onPress={onConfirm}
+              />
+            </View>
+          </>
+        </Show>
       </View>
     </View>
   );

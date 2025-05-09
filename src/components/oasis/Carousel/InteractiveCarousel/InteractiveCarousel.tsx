@@ -29,6 +29,7 @@ const InteractiveCarousel = ({
   variant = 'normal',
   onSnapToIndex,
   showComplimentSection = false,
+  likeThumbIcon,
 }: Props) => {
   const condition = paginationEnabled && data.length > 1;
   const ref = React.useRef<ICarouselInstance>(null);
@@ -120,19 +121,26 @@ const InteractiveCarousel = ({
                 style={styles.nextButton}
                 onPress={() => onPressNext(index)}
               />
-              <View style={styles.fullScreenIcon}>
-                <IconButton
-                  colorScheme="white"
-                  size="md"
-                  icon={
-                    <FullScreenIcon
-                      color={colors.common.black}
-                      size={dimensions[5]}
+              <Show
+                when={!!likeThumbIcon}
+                fallback={
+                  <View style={styles.fullScreenIcon}>
+                    <IconButton
+                      colorScheme="white"
+                      size="md"
+                      icon={
+                        <FullScreenIcon
+                          color={colors.common.black}
+                          size={dimensions[5]}
+                        />
+                      }
+                      onPress={showModal}
                     />
-                  }
-                  onPress={showModal}
-                />
-              </View>
+                  </View>
+                }
+              >
+                <View style={styles.likeThumbIconWrap}>{likeThumbIcon}</View>
+              </Show>
               <LinearGradient
                 end={[0, 1]}
                 locations={[0, 0.0727, 0.1197, 0.1627]}

@@ -30,6 +30,7 @@ const HumorMatchCard = ({
   version,
   matchType,
   isPovCardVisible,
+  likeThumbIcon,
 }: Props) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const listToRender = useMemo(() => {
@@ -191,6 +192,9 @@ const HumorMatchCard = ({
               }
             >
               <BothVibeGradientHeader />
+              <Show when={!!likeThumbIcon}>
+                <View style={styles.likeThumbIconWrap}>{likeThumbIcon}</View>
+              </Show>
               <View style={styles.stackCardsWrap}>
                 <StackCardsSliderView
                   isCardLongPressed={isCardLongPressed}

@@ -7,4 +7,6 @@ export type Props = {
     smokingHabit?: string;
   };
   variant: 'green' | 'blue';
+  likeThumbMIcon?: JSX.Element;
+  likeThumbSIcon?: JSX.Element;
 };
