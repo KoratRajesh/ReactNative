@@ -9,8 +9,8 @@ import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from '../auth';
 
 import { fetchAvailableItems } from '@api';
-import { useFetchProducts } from '.';
 import { useCallback } from 'react';
+import { useFetchProducts } from '.';
 
 type APIResponse = Awaited<ReturnType<typeof fetchAvailableItems>>;
 type OfferEligibilityFn = () => boolean;

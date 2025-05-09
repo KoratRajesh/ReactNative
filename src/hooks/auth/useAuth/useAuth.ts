@@ -70,6 +70,7 @@ const useAuth = create<Auth>((set, get) => ({
       primitiveStorage.getNumber(StorageKeys.AuthTokenExpiryTime) ?? null;
 
     if (!auth().currentUser) {
+      primitiveStorage.clearAll();
       set({
         token: null,
         refreshToken: null,
@@ -214,6 +215,7 @@ const useAuth = create<Auth>((set, get) => ({
                 meta: { isOnboardingComplete: false },
               });
             } else {
+              primitiveStorage.clearAll();
               set({ token: null, meta: { isOnboardingComplete: null } });
             }
           }
@@ -222,6 +224,7 @@ const useAuth = create<Auth>((set, get) => ({
         if (auth().currentUser) {
           set({ token: get().token, meta: { isOnboardingComplete: false } });
         } else {
+          primitiveStorage.clearAll();
           set({ token: null, meta: { isOnboardingComplete: null } });
         }
       }
