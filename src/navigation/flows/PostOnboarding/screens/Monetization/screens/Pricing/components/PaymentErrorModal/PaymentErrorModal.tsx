@@ -3,14 +3,20 @@ import { View, Modal, Pressable } from 'react-native';
 import { styles } from './styles';
 import type { Props } from './types';
 import AnimatedLottieView from 'lottie-react-native';
-import { forwardRef } from 'react';
+import { forwardRef, useEffect, useState } from 'react';
 import { BaseButton, StyledText } from '@components';
 import { colors } from '@foundation';
 
 const PaymentErrorModal = forwardRef<AnimatedLottieView, Props>(
   ({ isModalVisible, onClose, onShow, errorMessage, label }, lottieRef) => {
+    const [isVisible, setIsVisible] = useState(isModalVisible);
+    useEffect(() => {
+      setTimeout(() => {
+        setIsVisible(isModalVisible);
+      }, 500);
+    }, [isModalVisible]);
     return (
-      <Modal transparent visible={isModalVisible} onShow={onShow}>
+      <Modal transparent visible={isVisible} onShow={onShow}>
         <View style={styles.wrapper}>
           <Pressable style={styles.backgroundWrapper} onPress={onClose} />
           <View style={styles.actionView}>
