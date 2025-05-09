@@ -168,17 +168,30 @@ export default LockedInsightsWidget;
 
 const TypingText = ({ text, speed = 35 }) => {
   const [displayedText, setDisplayedText] = useState('');
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   useEffect(() => {
+    if (intervalRef.current) {
+      clearInterval(intervalRef.current);
+    }
+    setDisplayedText('');
     let index = 0;
-    const interval = setInterval(() => {
-      setDisplayedText((prev) => prev + text[index]);
-      index++;
-      if (index === text.length) {
-        clearInterval(interval);
-      }
+    intervalRef.current = setInterval(() => {
+      setDisplayedText((prev) => {
+        if (index >= text.length) {
+          if (intervalRef.current) clearInterval(intervalRef.current);
+          return prev;
+        }
+        const nextChar = text[index];
+        index++;
+        return prev + nextChar;
+      });
     }, speed);
 
-    return () => clearInterval(interval);
+    return () => {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+      }
+    };
   }, [text, speed]);
 
   return (
