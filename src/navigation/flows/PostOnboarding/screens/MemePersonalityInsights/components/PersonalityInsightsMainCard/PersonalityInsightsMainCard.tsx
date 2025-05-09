@@ -403,7 +403,7 @@ const PersonalityInsightsMainCard = ({
                   Created by Schmooze, designed for you!
                 </StyledText>
               </StyledText>
-              <Show when={insight.isMothersDayInsight}>
+              <Show when={insight.isMothersDayInsight ?? false}>
                 <Pressable
                   style={styles.motherDayTagWrap}
                   onPress={onTapHastag}
@@ -424,14 +424,15 @@ const PersonalityInsightsMainCard = ({
             style={{
               alignItems: 'center',
               flexDirection: 'row',
-              justifyContent: insight.isMothersDayInsight
-                ? 'space-between'
-                : 'flex-end',
+              justifyContent:
+                insight.isMothersDayInsight ?? false
+                  ? 'space-between'
+                  : 'flex-end',
               paddingHorizontal: dimensions[4],
               paddingVertical: dimensions[2],
             }}
           >
-            <Show when={insight.isMothersDayInsight}>
+            <Show when={insight.isMothersDayInsight ?? false}>
               <StyledText
                 style={{ color: colors.typography.onyx }}
                 variant="c1-m"

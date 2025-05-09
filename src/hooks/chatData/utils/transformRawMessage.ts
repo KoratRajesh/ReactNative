@@ -454,7 +454,7 @@ const complimentTransformer = (compliment: ComplimentRaw) => {
         insightText: compliment.meta?.user_meme_insights?.insight_text ?? '',
         pattern: compliment.meta?.user_meme_insights?.pattern ?? '',
         isMothersDayInsight:
-          compliment.meta?.user_meme_insights?.isMothersDayInsight ?? false,
+          compliment.meta?.user_meme_insights?.is_mothers_day_insight ?? false,
       },
     },
   };

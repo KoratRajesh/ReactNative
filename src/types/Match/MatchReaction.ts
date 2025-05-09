@@ -62,7 +62,7 @@ export interface ComplimentRaw {
       graphic: string;
       gradient: string[];
       id: number;
-      isMothersDayInsight?: boolean;
+      is_mothers_day_insight?: boolean;
     };
   };
 }

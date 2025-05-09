@@ -197,7 +197,7 @@ const transformSingleMatch = (match: MatchRaw): MatchProfile => {
                   compliment.meta?.user_meme_insights?.insight_text ?? '',
                 pattern: compliment.meta?.user_meme_insights?.pattern ?? '',
                 isMothersDayInsight:
-                  compliment.meta?.user_meme_insights?.isMothersDayInsight ??
+                  compliment.meta?.user_meme_insights?.is_mothers_day_insight ??
                   false,
               },
             },

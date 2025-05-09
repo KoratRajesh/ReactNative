@@ -52,7 +52,7 @@ const PersonalityInsightReorderCard = ({ insight }: Props) => {
               lineHeight: 12,
             }}
           />
-          <Show when={insight.isMothersDayInsight}>
+          <Show when={insight.isMothersDayInsight ?? false}>
             <View style={styles.motherDayTagWrap}>
               <StyledText style={styles.motherDayTagText} variant="c2-m">
                 #MothersDaySpecial
