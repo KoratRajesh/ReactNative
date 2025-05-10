@@ -154,6 +154,7 @@ const transformSingleMatch = (match: MatchRaw): MatchProfile => {
               shareUrl: insight.share_url,
               createdAt: insight.created_at,
               profilePosition: insight.profile_position,
+              isMothersDayInsight: insight.is_mothers_day_insight,
             };
           })
         : [],
@@ -195,6 +196,9 @@ const transformSingleMatch = (match: MatchRaw): MatchProfile => {
                 insightText:
                   compliment.meta?.user_meme_insights?.insight_text ?? '',
                 pattern: compliment.meta?.user_meme_insights?.pattern ?? '',
+                isMothersDayInsight:
+                  compliment.meta?.user_meme_insights?.is_mothers_day_insight ??
+                  false,
               },
             },
           })),

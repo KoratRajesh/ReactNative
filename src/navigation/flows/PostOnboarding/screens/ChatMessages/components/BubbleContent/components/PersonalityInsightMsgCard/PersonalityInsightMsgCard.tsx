@@ -1,5 +1,5 @@
 import { Animated, View } from 'react-native';
-import { HighlightedText } from '@components';
+import { HighlightedText, Show, StyledText } from '@components';
 import { useState } from 'react';
 import FastImage from 'react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -16,6 +16,7 @@ const PersonalityInsightMsgCard = ({
   id,
   insightText = '',
   pattern = '',
+  isMothersDayInsight = false,
 }: Props) => {
   const AnimatedFastImage = Animated.createAnimatedComponent(FastImage);
   const [imageWidth, setImageWidth] = useState(0);
@@ -51,6 +52,13 @@ const PersonalityInsightMsgCard = ({
             text={insightText}
             variant={'b2-m'}
           />
+          <Show when={isMothersDayInsight}>
+            <View style={styles.motherDayTagWrap}>
+              <StyledText style={styles.motherDayTagText} variant="c2-i">
+                #MothersDaySpecial
+              </StyledText>
+            </View>
+          </Show>
         </View>
       </LinearGradient>
     </View>

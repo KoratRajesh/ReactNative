@@ -35,6 +35,7 @@ const PersonalityInsight = ({ insights }: Props) => {
             id: insight.id,
             insightText: insight.insightText,
             pattern: insight.pattern,
+            isMothersDayInsight: insight.isMothersDayInsight,
           },
         },
       };
@@ -69,7 +70,7 @@ const PersonalityInsight = ({ insights }: Props) => {
   const renderTile = ({ item }: { item: MemeInsight }) => {
     return (
       <View style={[styles.item, { width: itemWidth }]}>
-        <MyPersonalityInsightCard insight={item} />
+        <MyPersonalityInsightCard isForCompliment insight={item} />
       </View>
     );
   };

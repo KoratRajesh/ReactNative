@@ -2037,6 +2037,7 @@ const PostOnboardingFlow = () => {
                   status: insightData?.status,
                   profilePosition: insightData?.profile_position,
                   createdAt: insightData?.created_at,
+                  isMothersDayInsight: insightData?.is_mothers_day_insight,
                 } as MemeInsight;
                 const addIfNotExists = (list: MemeInsight[]) => {
                   const exists = list.some(

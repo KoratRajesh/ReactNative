@@ -30,9 +30,14 @@ const LockedInsightsWidget = ({ onPress }) => {
     : undefined;
   useEffect(() => {
     const textOptions = [
-      'Keep swiping. Your schmooze insight is getting ready!',
-      'Swipe mindfully. Unique insight about you is in the making',
-      'Every meme you swipe brings you closer to a unique insight!',
+      `Keep swiping. Your Mother’s Day special personality is on its way!`,
+      `Swipe mindfully. Your mom-approved personality is in the works.`,
+      `Every meme gets you closer to your mom-approved personality.`,
+      `Just a few more memes to unlock your mom-approved personality!`,
+      `Loading mom-approved personality. Let's see what it says!`,
+      // 'Keep swiping. Your schmooze insight is getting ready!',
+      // 'Swipe mindfully. Unique insight about you is in the making',
+      // 'Every meme you swipe brings you closer to a unique insight!',
     ];
 
     const getRandomText = () => {
@@ -133,11 +138,11 @@ const LockedInsightsWidget = ({ onPress }) => {
       </View>
       <View
         style={{
-          paddingHorizontal: 12,
+          paddingHorizontal: 8,
           flexDirection: 'row',
         }}
       >
-        <StyledText
+        {/* <StyledText
           variant="b2-m"
           style={{
             flex: 1,
@@ -145,7 +150,8 @@ const LockedInsightsWidget = ({ onPress }) => {
           }}
         >
           {text}
-        </StyledText>
+        </StyledText> */}
+        <TypingText key={text} text={text} />
         <FastImage
           source={require('@images/meme-personality-insights/insights-body.webp')}
           style={{
@@ -159,3 +165,41 @@ const LockedInsightsWidget = ({ onPress }) => {
 };
 
 export default LockedInsightsWidget;
+
+const TypingText = ({ text, speed = 35 }) => {
+  const [displayedText, setDisplayedText] = useState('');
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  useEffect(() => {
+    if (intervalRef.current) {
+      clearInterval(intervalRef.current);
+    }
+    setDisplayedText('');
+    let index = 0;
+    intervalRef.current = setInterval(() => {
+      setDisplayedText((prev) => {
+        if (index >= text.length) {
+          if (intervalRef.current) clearInterval(intervalRef.current);
+          return prev;
+        }
+        const nextChar = text[index];
+        index++;
+        return prev + nextChar;
+      });
+    }, speed);
+
+    return () => {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+      }
+    };
+  }, [text, speed]);
+
+  return (
+    <StyledText
+      style={{ color: colors.typography.vampireBlack, flex: 1 }}
+      variant="b2-m"
+    >
+      {displayedText}
+    </StyledText>
+  );
+};

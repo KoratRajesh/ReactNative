@@ -46,7 +46,6 @@ import {
   useInitDataMutation,
   useInterventionDataQuery,
   useMemeSeedsQueryV2,
-  usePaginatedMemeInsightsQuery,
   useSchmoozedYouCache,
   useUserDetailsQuery,
 } from '@hooks';
@@ -110,14 +109,14 @@ const HomeScreen = ({ navigation }: Props) => {
   const { data: aiBotData } = useAIBotFeatureQuery({});
   const { mutateAsync } = useInitDataMutation({});
 
-  const { data: insightsData } = usePaginatedMemeInsightsQuery({
-    insights_type: 'ALL',
-    enabled: true,
-  });
-  const lastPage = insightsData?.pages?.length
-    ? insightsData.pages[insightsData.pages.length - 1]
-    : undefined;
-  const firstInsightGenerated = lastPage?.firstInsightGenerated;
+  // const { data: insightsData } = usePaginatedMemeInsightsQuery({
+  //   insights_type: 'ALL',
+  //   enabled: true,
+  // });
+  // const lastPage = insightsData?.pages?.length
+  //   ? insightsData.pages[insightsData.pages.length - 1]
+  //   : undefined;
+  // const firstInsightGenerated = lastPage?.firstInsightGenerated;
 
   const ratingReviewRef = useRef<BottomSheetRef>(null);
 
@@ -539,12 +538,12 @@ const HomeScreen = ({ navigation }: Props) => {
                   }
                 }
               />
-              {insightsData && firstInsightGenerated ? (
-                <HomeScreenTabs.Screen
-                  component={MemePersonalityInsights}
-                  name="Insights"
-                />
-              ) : null}
+              {/* {insightsData && firstInsightGenerated ? ( */}
+              <HomeScreenTabs.Screen
+                component={MemePersonalityInsights}
+                name="Insights"
+              />
+              {/* ) : null} */}
               <HomeScreenTabs.Screen
                 component={ChatListScreen}
                 name="ChatList"
@@ -568,12 +567,12 @@ const HomeScreen = ({ navigation }: Props) => {
                 component={SchmoozedYouMatchesScreen}
                 name="SchmoozedYou"
               />
-              {insightsData && firstInsightGenerated ? (
-                <HomeScreenTabs.Screen
-                  component={MemePersonalityInsights}
-                  name="Insights"
-                />
-              ) : null}
+              {/* {insightsData && firstInsightGenerated ? ( */}
+              <HomeScreenTabs.Screen
+                component={MemePersonalityInsights}
+                name="Insights"
+              />
+              {/* ) : null} */}
               <HomeScreenTabs.Screen
                 component={ChatListScreen}
                 name="ChatList"
@@ -633,6 +632,7 @@ const HomeScreen = ({ navigation }: Props) => {
           />
         </Modal>
         <Modal
+          statusBarTranslucent
           transparent
           animationType="fade"
           visible={isMemeSwipesEditModalOpen ? isFocused : false}
