@@ -24,6 +24,7 @@ export type MemeInsightRaw = {
   share_url: string;
   profile_position?: number;
   created_at?: number;
+  is_mothers_day_insight?: boolean;
 };
 
 export type MemeInsight = CamelCasedPropertiesDeep<MemeInsightRaw>;

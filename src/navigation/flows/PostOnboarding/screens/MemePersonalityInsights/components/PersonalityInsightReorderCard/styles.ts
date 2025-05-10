@@ -1,4 +1,5 @@
-import { borderRadii, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
+import { convertBase100ToHex } from '@utils';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -23,6 +24,14 @@ const styles = StyleSheet.create({
   },
   infoWrap: {
     gap: dimensions[2],
+  },
+  motherDayTagText: { color: colors.typography.tDisabled },
+  motherDayTagWrap: {
+    backgroundColor: colors.common.black + convertBase100ToHex(42),
+    borderRadius: borderRadii.full,
+    marginRight: 'auto',
+    paddingHorizontal: dimensions[1.5],
+    paddingVertical: dimensions[1],
   },
   wrapper: {
     borderRadius: borderRadii.sm,
