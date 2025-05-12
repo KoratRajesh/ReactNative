@@ -9,7 +9,7 @@ import { CommunityNotificationSheet } from '../../../../../screens/ChatMessages/
 import FastImage from '@d11/react-native-fast-image';
 import { Platform } from 'react-native';
 import Tile from './Tile';
-// import notifee from '@notifee/react-native';
+import notifee from '@notifee/react-native';
 import styles from './styles';
 import { NotificationManager } from '@managers';
 
@@ -41,12 +41,10 @@ const CommunityNotificationTile = () => {
     if (!group) return;
 
     const ids = group.channels.map((channel) => channel.id);
-    //TODO fix notifee then uncomment this
-    /*const notifeeChannels = await notifee.getChannels();
+    const notifeeChannels = await notifee.getChannels();
     const isEnabled = notifeeChannels.some(
       (item) => ids.includes(item.id) && !item.blocked
-    );*/
-    const isEnabled = true;
+    );
 
     setAndroidChannelEnabled(isEnabled);
   }, [androidChannels]);

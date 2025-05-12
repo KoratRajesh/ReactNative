@@ -6,7 +6,7 @@ import {
   NotificationPreferenceRawPayload,
 } from './types';
 import { getDeviceKey } from '@utils';
-// import notifee from '@notifee/react-native';
+import notifee from '@notifee/react-native';
 import { Platform } from 'react-native';
 
 const PATH_PREFIX = '/v2/users/devices';
@@ -21,15 +21,13 @@ const saveNotificationPreferences = async ({
   const deviceId = DeviceInfo.getDeviceId();
   const brand = DeviceInfo.getBrand();
   const { deviceKey } = await getDeviceKey();
-  /*const channels = await notifee.getChannels();
+  const channels = await notifee.getChannels();
   const channelMapping = channels.map((channel) => {
     return {
       id: channel.id,
       is_notification_on: !channel.blocked,
     };
-  });*/
-  const channelMapping = undefined;
-  //TODO fix notifee then revert this
+  });
   const rawPayload: NotificationPreferenceRawPayload = {
     fcm_token: data.fcmToken,
     is_notification_on: data.isNotificationEnabled,

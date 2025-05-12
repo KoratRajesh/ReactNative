@@ -161,7 +161,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import firestore from '@react-native-firebase/firestore';
 import messaging from '@react-native-firebase/messaging';
 import navigatorOptions from '../navigatorOptions';
-// import notifee from '@notifee/react-native';
+import notifee from '@notifee/react-native';
 import { rejectedMessageText } from '../Common/ScreenWrappers/RejectedPhotoWrapper/RejectedPhotoWrapper';
 import remoteConfig from '@react-native-firebase/remote-config';
 import { transformRawChatRoom } from '@hooks/chatData/utils';
@@ -1895,8 +1895,7 @@ const PostOnboardingFlow = () => {
           });
         }
         mutate({});
-        //TODO fix notifee then uncomment this
-        /*try {
+        try {
           notificationChannels?.channelGroups.forEach(async (group) => {
             await notifee.createChannelGroup({
               id: group.id,
@@ -1915,7 +1914,7 @@ const PostOnboardingFlow = () => {
           });
         } catch (e) {
           console.log('error', e);
-        }*/
+        }
       }
 
       appState.current = nextAppState;
