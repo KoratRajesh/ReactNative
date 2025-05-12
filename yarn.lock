@@ -6531,9 +6531,9 @@ expo-sms@~13.1.4:
   resolved "https://registry.npmjs.org/expo-sms/-/expo-sms-13.1.4.tgz"
   integrity sha512-yt8htaS/aOWAXn2YpLfoeSIxpLFqnt9E3lx6IGKll9/5wAh8BdQvKzzzFamJIvlyCaC24orqcXfhQxpboBd3DA==
 
-expo-splash-screen@~0.30.8:
+expo-splash-screen@^0.30.8:
   version "0.30.8"
-  resolved "https://registry.npmjs.org/expo-splash-screen/-/expo-splash-screen-0.30.8.tgz"
+  resolved "https://registry.yarnpkg.com/expo-splash-screen/-/expo-splash-screen-0.30.8.tgz#2e960ccff053bc8ace85eb56f7d6745e4ddfc6b6"
   integrity sha512-2eh+uA543brfeG5HILXmtNKA7E2/pfywKzNumzy3Ef6OtDjYy6zJUGNSbhnZRbVEjUZo3/QNRs0JRBfY80okZg==
   dependencies:
     "@expo/prebuild-config" "^9.0.5"
