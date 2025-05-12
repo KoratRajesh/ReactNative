@@ -30,14 +30,9 @@ const LockedInsightsWidget = ({ onPress }) => {
     : undefined;
   useEffect(() => {
     const textOptions = [
-      `Keep swiping. Your Mother’s Day special personality is on its way!`,
-      `Swipe mindfully. Your mom-approved personality is in the works.`,
-      `Every meme gets you closer to your mom-approved personality.`,
-      `Just a few more memes to unlock your mom-approved personality!`,
-      `Loading mom-approved personality. Let's see what it says!`,
-      // 'Keep swiping. Your schmooze insight is getting ready!',
-      // 'Swipe mindfully. Unique insight about you is in the making',
-      // 'Every meme you swipe brings you closer to a unique insight!',
+      'Keep swiping. Your schmooze insight is getting ready!',
+      'Swipe mindfully. Unique insight about you is in the making',
+      'Every meme you swipe brings you closer to a unique insight!',
     ];
 
     const getRandomText = () => {
