@@ -7,12 +7,7 @@ import { useSharedValue } from 'react-native-reanimated';
 
 import { borderWidths, dimensions } from '@foundation';
 import { UserMedia } from '@types';
-import {
-  useAppAssets,
-  useFetchInitData,
-  useImageHeaders,
-  useUserDetailsQuery,
-} from '@hooks';
+import { useAppAssets, useFetchInitData, useUserDetailsQuery } from '@hooks';
 
 import {
   EditIcon,
@@ -209,7 +204,6 @@ RenderCardProps) => {
     onPressPlusBotton();
   };
   const onClick = photoData.status === 'success' ? editImage : onPressPlus;
-  const headers = useImageHeaders();
   return (
     <Pressable
       style={[
@@ -228,7 +222,6 @@ RenderCardProps) => {
         source={{
           uri: photoData.local ?? photoData.cloudinary,
           cache: 'web',
-          headers,
         }}
       />
       <Show when={photoData.status === 'loading'}>

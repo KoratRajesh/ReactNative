@@ -1,7 +1,7 @@
 import * as SplashScreen from 'expo-splash-screen';
 import * as Updates from 'expo-updates';
 
-import { LogBox, StatusBar } from 'react-native';
+import { LogBox, StatusBar, View } from 'react-native';
 
 import DeepLinking from '@navigation/DeepLinking';
 import { Navigator } from '@navigation';
@@ -23,6 +23,7 @@ if (__DEV__) {
     'Using UNSAFE_componentWillMount in strict mode is not recommended and may indicate bugs in your code',
     '`useBottomSheetDynamicSnapPoints` will be deprecated in the next major release! please use the new introduce prop `enableDynamicSizing`',
   ]);
+  LogBox.ignoreAllLogs();
 }
 
 const App = () => {
@@ -52,8 +53,9 @@ const App = () => {
 
   // const { refetch } = useUserDetailsQuery();
   return (
-    <>
+    <View style={{ flex: 1 }}>
       <StatusBar
+        translucent
         backgroundColor={colors.common.transparent}
         barStyle="dark-content"
       />
@@ -62,7 +64,7 @@ const App = () => {
           <Navigator />
         </DeepLinking>
       </Show>
-    </>
+    </View>
   );
 };
 

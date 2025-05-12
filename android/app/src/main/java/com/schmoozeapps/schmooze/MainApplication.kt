@@ -14,6 +14,9 @@ import com.facebook.soloader.SoLoader
 import com.nozbe.watermelondb.jsi.WatermelonDBJSIPackage
 import expo.modules.ApplicationLifecycleDispatcher
 import expo.modules.ReactNativeHostWrapper
+import com.webengage.WebengageBridge;
+import com.webengage.sdk.android.WebEngageActivityLifeCycleCallbacks
+import com.webengage.sdk.android.WebEngageConfig
 
 class MainApplication : Application(), ReactApplication {
 
@@ -41,6 +44,18 @@ class MainApplication : Application(), ReactApplication {
 
     override fun onCreate() {
         super.onCreate()
+        WebengageBridge.getInstance();        // Add This
+        // ... Webengage Initialization
+        val webEngageConfig = WebEngageConfig.Builder()
+            .setWebEngageKey("in~~99199205")
+            .setDebugMode(true) // only in development mode
+            .build()
+        registerActivityLifecycleCallbacks(
+            WebEngageActivityLifeCycleCallbacks(
+                this,
+                webEngageConfig
+            )
+        )
         SoLoader.init(this, OpenSourceMergedSoMapping)
         if (BuildConfig.IS_NEW_ARCHITECTURE_ENABLED) {
             // Load the native entry point for the new architecture

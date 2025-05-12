@@ -349,7 +349,6 @@ const ContentContainer = ({
   const onPressInsightWidget = () => {
     lockedInsightsBottomSheetRef.current?.present();
   };
-
   // TODO: Add error fallback
   return (
     <>

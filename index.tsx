@@ -28,7 +28,10 @@ enableScreens();
 
 // Keep the splash screen visible till we hide it...
 SplashScreen.preventAutoHideAsync();
-
+SplashScreen.setOptions({
+  duration: 1000,
+  fade: true,
+});
 const onMessageReceived = async () => {
   //
 };
