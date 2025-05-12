@@ -112,7 +112,6 @@ const TabBar = ({ navigation, state }: Props) => {
          * The `merge: true` option makes sure that the params inside the tab screen are
          * preserved.
          */
-
         if (
           route.name === 'Insights' &&
           (!insights || !firstInsightGenerated)
