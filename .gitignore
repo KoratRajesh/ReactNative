@@ -25,3 +25,4 @@ web-build/
 .cxx
 
 expo-env.d.ts
+android/app/release/

@@ -48,7 +48,7 @@ class MainApplication : Application(), ReactApplication {
         // ... Webengage Initialization
         val webEngageConfig = WebEngageConfig.Builder()
             .setWebEngageKey("in~~99199205")
-            .setDebugMode(true) // only in development mode
+            .setDebugMode(false) // only in development mode
             .build()
         registerActivityLifecycleCallbacks(
             WebEngageActivityLifeCycleCallbacks(

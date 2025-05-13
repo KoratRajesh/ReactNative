@@ -106,6 +106,12 @@ missingDimensionStrategy "store", "play"
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        release {
+            storeFile file('key.jks')
+            storePassword 'schmooze!@#$'
+            keyAlias 'key'
+            keyPassword 'schmooze!@#$'
+        }
     }
     buildTypes {
         debug {
@@ -114,11 +120,16 @@ missingDimensionStrategy "store", "play"
         release {
             // Caution! In production, you need to generate your own keystore file.
             // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
+            signingConfig signingConfigs.release
+            android.applicationVariants.all { variant ->
+                variant.outputs.all {
+                    def formattedDate = new Date().format("yyyyMMddHHmm")
+                    outputFileName = "scm-${formattedDate}.apk"
+                }
+            }
             shrinkResources (findProperty('android.enableShrinkResourcesInReleaseBuilds')?.toBoolean() ?: false)
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
-            crunchPngs (findProperty('android.enablePngCrunchInReleaseBuilds')?.toBoolean() ?: true)
         }
     }
     packagingOptions {

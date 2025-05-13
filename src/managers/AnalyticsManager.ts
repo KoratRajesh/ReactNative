@@ -167,12 +167,12 @@ class AnalyticsManager {
     // if (this.startedRecording) return;
     this.startedRecording = true;
     RNUxcam.default.optIntoSchematicRecordings(); // Add this line to enable iOS screen recordings
-    const configuration: RNUxcam.UXCamConfiguration = {
+    const configuration: RNUxcam.Configuration = {
       userAppKey: 'p7eufd3xbj3y4cf',
       enableAutomaticScreenNameTagging: false,
     };
     if (Platform.OS == 'ios') {
-      RNUxcam.default.enableAdvancedGestureRecognizers(false);
+      configuration.enableAdvancedGestureRecognition = true;
     }
     RNUxcam.default.startWithConfiguration(configuration);
   };

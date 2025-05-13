@@ -134,7 +134,7 @@
     "react-native-webengage": "^1.5.3",
     "react-native-webview": "13.13.5",
     "reactotron-react-native": "^5.1.13",
-    "realm": "^12.6.2",
+    "realm": "12.6.2",
     "rn-emoji-picker": "^1.1.6",
     "rn-fetch-blob": "^0.12.0",
     "web-streams-polyfill": "^4.0.0",
