@@ -278,6 +278,7 @@ const CardContent = ({
             <PromptAnswerField
               answer={otherUserProfile.bioPromptResponses[1].response}
               index={1}
+              matchType={matchType}
               prompt={otherUserProfile.bioPromptResponses[1].prompt}
               variant={variant}
             />
