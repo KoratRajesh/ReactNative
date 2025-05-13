@@ -9,6 +9,7 @@ import { Logger, QueryKeyGenerator } from '@utils';
 import type { Props } from './types';
 import { useQueryClient } from '@providers';
 import { InitData } from '@types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const BlockersFlow = ({ children }: Props) => {
   const { isEnabled: isLocationEnabled, enableLocation } = useLocation();
@@ -17,6 +18,13 @@ const BlockersFlow = ({ children }: Props) => {
   const locationEnableHandler = async () => {
     await enableLocation({
       onError: (error) => Logger.error({ error }),
+    });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.PostLocationDataRequest,
+      eventName: 'location data requset',
+      properties: {
+        file: 'BlockersFlow.tsx:26',
+      },
     });
   };
 

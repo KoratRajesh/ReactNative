@@ -205,6 +205,7 @@ const QueryKeyGenerator = {
   ],
   MyProfileMemeInsights: () => ['meme', 'my-profile', 'insights'],
   InsightSnackbar: () => ['insight', 'snackbar'],
+  UgcFcLeaderboard: () => ['ugc', 'fc', 'leaderboard'],
 } as const;
 
 export default QueryKeyGenerator;

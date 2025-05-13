@@ -38,7 +38,7 @@ const StackCardsSliderView = ({
   const progressRef = useRef<AnimatedLottieView>(null);
   const currentIndexRef = useRef(0);
   const bgColorRef = useRef<string | null>(null);
-  const hapticTriggeredRef = useRef(false);
+  const hapticTriggeredRef = useRef(true);
 
   const listToRender = useMemo(() => {
     const modifiedList = [...povDetails];
@@ -199,9 +199,9 @@ const StackCardsSliderView = ({
   }, [cards.length]);
 
   const onTypingDone = () => {
-    if (!hapticTriggeredRef.current) {
-      hapticTriggeredRef.current = true;
-    }
+    // if (!hapticTriggeredRef.current) {
+    //   hapticTriggeredRef.current = true;
+    // }
   };
 
   const onHoldCard = () => {

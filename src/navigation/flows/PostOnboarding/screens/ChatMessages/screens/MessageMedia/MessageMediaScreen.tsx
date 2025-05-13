@@ -27,6 +27,7 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
   const [isMuted, setIsMuted] = useState(false);
   const { media } = route.params;
   const isVideo = media.type === 'video';
+  const isBase64 = media.type === 'image/b64';
   const dismissScreen = () => {
     if (navigation.canGoBack()) {
       navigation.goBack();
@@ -87,7 +88,9 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
               resizeMode="contain"
               style={styles.image}
               source={{
-                uri: media.url,
+                uri: isBase64
+                  ? `data:image/png;base64,${media.base64}`
+                  : media.url,
                 headers: {
                   Authorization: authToken ?? '',
                 },

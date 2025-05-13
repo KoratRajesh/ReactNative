@@ -3288,8 +3288,8 @@ PODS:
   - react-native-adjust (5.0.3):
     - Adjust (= 5.0.1)
     - React-Core
-  - react-native-appsflyer (6.16.2):
-    - AppsFlyerFramework (= 6.16.2)
+  - react-native-appsflyer (6.15.3):
+    - AppsFlyerFramework (= 6.15.3)
     - React
   - react-native-blurhash (1.1.11):
     - React-Core
@@ -3297,7 +3297,7 @@ PODS:
     - React
   - react-native-get-random-values (1.11.0):
     - React-Core
-  - react-native-in-app-review (4.3.5):
+  - react-native-in-app-review (4.3.3):
     - React-Core
   - react-native-keyboard-controller (1.17.1):
     - DoubleConversion

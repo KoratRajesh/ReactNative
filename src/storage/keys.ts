@@ -6,6 +6,7 @@ export enum StorageKeys {
   IsBlacklisted = 'IsBlacklisted',
   IsAssasinBlocked = 'IsAssasinBlocked',
   Is401Blocked = 'Is401Blocked',
+  Is401BlockedTimestamp = 'Is401BlockedTimestamp',
   UserId = 'UserId',
   Contacts = 'Contacts',
   UserProfile = 'UserProfile',
@@ -70,4 +71,6 @@ export enum MetaInfoStorageKeys {
   OnboardingUserInfo = 'user.onboardingUserInfo',
   ShouldHidePiProfileTip = 'user.shouldHidePiProfileTip',
   InsightsWidgetAppear = 'meta.insightsWidgetAppear',
+  FcVictoryModalLastShown = 'meta.fcVictoryModalLastShown',
+  FcUserPreviousRank = 'meta.fcUserPreviousRank',
 }

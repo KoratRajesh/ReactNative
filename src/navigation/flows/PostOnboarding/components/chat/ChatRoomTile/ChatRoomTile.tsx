@@ -37,6 +37,8 @@ const ChatRoomTile = ({
             ? 'GIF'
             : lastMessageDetails.content[0].type === 'video'
             ? 'Video'
+            : lastMessageDetails.content[0].type === 'image/b64'
+            ? 'Photo'
             : 'Photo';
         break;
       case 'text':
@@ -60,6 +62,8 @@ const ChatRoomTile = ({
             ? 'GIF'
             : lastMessageDetails.content[0].type === 'video'
             ? 'Video'
+            : lastMessageDetails.content[0].type === 'image/b64'
+            ? 'Photo'
             : 'Photo';
         break;
     }
@@ -185,7 +189,9 @@ const MessageIconsRow = ({
     (lastMessageDetails.type === 'media' ||
       lastMessageDetails.type === 'mediaReply');
   const isImageMessage =
-    isMediaMessage && lastMessageDetails.content[0].type === 'image';
+    isMediaMessage &&
+    (lastMessageDetails.content[0].type === 'image' ||
+      lastMessageDetails.content[0].type === 'image/b64');
 
   return (
     <Show when={isSentBySelf || isMediaMessage}>

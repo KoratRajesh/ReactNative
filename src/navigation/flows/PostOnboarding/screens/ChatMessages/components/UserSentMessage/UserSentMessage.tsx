@@ -83,6 +83,7 @@ const UserSentMessage = forwardRef<View, Props>(
         const messageContent = message.content[0];
         if (
           messageContent.type === 'image' ||
+          messageContent.type === 'image/b64' ||
           messageContent.type === 'video'
         ) {
           navigation.navigate('MessageMedia', { media: messageContent });

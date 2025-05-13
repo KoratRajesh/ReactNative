@@ -347,6 +347,12 @@ const transformMedia = (rawMedia: MediaRaw[], mediaPreviewWidth?: number) => {
         url: data.url,
         thumbnailUrl: data.thumbnail_url ?? data.url,
       } satisfies Media<'gif'>;
+    } else if (data.type === 'image/b64') {
+      return {
+        url: '',
+        type: data.type,
+        base64: data.base64,
+      } satisfies Media<'image/b64'>;
     } else if (data.type === 'image') {
       return {
         isDeleted: data.is_deleted,
@@ -447,6 +453,8 @@ const complimentTransformer = (compliment: ComplimentRaw) => {
           compliment.meta?.user_meme_insights?.highlight_words ?? [],
         insightText: compliment.meta?.user_meme_insights?.insight_text ?? '',
         pattern: compliment.meta?.user_meme_insights?.pattern ?? '',
+        isMothersDayInsight:
+          compliment.meta?.user_meme_insights?.is_mothers_day_insight ?? false,
       },
     },
   };

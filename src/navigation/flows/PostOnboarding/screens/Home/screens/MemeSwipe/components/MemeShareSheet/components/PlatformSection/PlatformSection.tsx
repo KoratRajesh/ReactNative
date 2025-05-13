@@ -11,7 +11,7 @@ import {
   useShareMemeMutation,
 } from '@hooks';
 
-import { checkIsAppInstalled } from '../../utils';
+import { checkIsAppInstalled } from '@utils';
 
 import styles from './styles';
 

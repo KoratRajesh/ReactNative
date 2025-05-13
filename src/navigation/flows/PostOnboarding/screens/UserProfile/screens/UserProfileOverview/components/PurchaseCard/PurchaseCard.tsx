@@ -1,8 +1,7 @@
-import { Divider, Show, StyledText } from '@components';
-import { colors, newColors } from '@foundation';
-import { useFetchAvailableItems } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { useNavigation } from '@react-navigation/native';
+import { Divider, Show, StyledText } from '@components';
+import { Pressable, ScrollView, View } from 'react-native';
+import { colors, newColors } from '@foundation';
 import { useCallback, useMemo } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
@@ -10,6 +9,8 @@ import { NavigationProp } from '../../types';
 import PremiumChip from '../PremiumChip';
 import ProductChip from '../ProductChip';
 import styles from './styles';
+import { useFetchAvailableItems } from '@hooks';
+import { useNavigation } from '@react-navigation/native';
 
 const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
   const { data } = useFetchAvailableItems();

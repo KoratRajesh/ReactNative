@@ -3,6 +3,7 @@ import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 import { convertBase100ToHex } from '@utils';
 
+const pinkColor = '#FFDAE7';
 const styles = StyleSheet.create({
   backgroundOverlay: {
     alignItems: 'center',
@@ -18,6 +19,7 @@ const styles = StyleSheet.create({
     right: 0,
     top: 0,
   },
+  bottomInfo: { gap: dimensions[2] },
   bullet: {
     color: colors.typography.tDisabled,
   },
@@ -79,6 +81,14 @@ const styles = StyleSheet.create({
     color: colors.common.white,
     paddingHorizontal: dimensions[4],
     textAlign: 'center',
+  },
+  motherDayTagText: { color: pinkColor },
+  motherDayTagWrap: {
+    backgroundColor: colors.common.black + convertBase100ToHex(42),
+    borderRadius: borderRadii.full,
+    marginRight: 'auto',
+    paddingHorizontal: dimensions[1.5],
+    paddingVertical: dimensions[1],
   },
   rayLottie: {
     height: dimensions[36],

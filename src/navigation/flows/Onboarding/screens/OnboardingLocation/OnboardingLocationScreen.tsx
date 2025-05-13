@@ -136,11 +136,21 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
       await LocationManager.requestPermission();
       const { latitude, longitude } = await LocationManager.getCoordinates();
       // TODO: This is taking a lot of time. Please check before pushing to release
+      const locationDataPayload = {
+        location_lat: truncateDecimal(latitude, 6),
+        location_lon: truncateDecimal(longitude, 6),
+        is_onboarding: true,
+      };
       await mutateAsync({
-        payload: {
-          location_lat: truncateDecimal(latitude, 6),
-          location_lon: truncateDecimal(longitude, 6),
-          is_onboarding: true,
+        payload: locationDataPayload,
+      });
+
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.PostLocationDataRequest,
+        eventName: 'location data requset',
+        properties: {
+          file: 'OnboardingLocationScreen.tsx:152',
+          payload: locationDataPayload,
         },
       });
       primitiveStorage.set(UserInfoStorageKeys.LocationLat, latitude);

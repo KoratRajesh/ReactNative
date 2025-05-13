@@ -1,5 +1,5 @@
 import { AnalyticsManager, EventEnum } from '@managers';
-import { FC, useMemo } from 'react';
+import { FC, useMemo, useRef } from 'react';
 import { Platform, Pressable, View, ViewStyle } from 'react-native';
 import { useAIBotFeatureQuery, usePaginatedMemeInsightsQuery } from '@hooks';
 
@@ -11,10 +11,11 @@ import type { HomeScreenRoute } from '../../types';
 import InsightsIcon from '../InsightsIcon';
 import type { Props } from './types';
 import type { TabBarIconProps } from '../types';
-import { WavyTopContainer } from '@components';
+import { BottomSheetRef, WavyTopContainer } from '@components';
 import { dimensions } from '@foundation';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LockedInsightsBottomSheet } from '../../screens/MemeSwipe/components';
 
 const pathIconMap: Record<HomeScreenRoute, FC<TabBarIconProps>> = {
   ChatList: ChatIcon,
@@ -35,6 +36,11 @@ const TabBar = ({ navigation, state }: Props) => {
   });
   const allInsights =
     insights?.pages?.flatMap((page) => page.insights.all) ?? [];
+  const lockedInsightsBottomSheetRef = useRef<BottomSheetRef>(null);
+  const lastPage = insights?.pages?.length
+    ? insights.pages[insights.pages.length - 1]
+    : undefined;
+  const firstInsightGenerated = lastPage?.firstInsightGenerated;
 
   const footerStyle: ViewStyle = {
     ...styles.tabBar,
@@ -106,7 +112,13 @@ const TabBar = ({ navigation, state }: Props) => {
          * The `merge: true` option makes sure that the params inside the tab screen are
          * preserved.
          */
-
+        if (
+          route.name === 'Insights' &&
+          (!insights || !firstInsightGenerated)
+        ) {
+          lockedInsightsBottomSheetRef.current?.present();
+          return;
+        }
         navigation.navigate({
           name: route.name,
           merge: true,
@@ -174,9 +186,12 @@ const TabBar = ({ navigation, state }: Props) => {
     return null;
   }
   return (
-    <WavyTopContainer style={footerStyle} variant="experimental">
-      <View style={styles.iconsWrapper}>{renderedTabIcons}</View>
-    </WavyTopContainer>
+    <>
+      <WavyTopContainer style={footerStyle} variant="experimental">
+        <View style={styles.iconsWrapper}>{renderedTabIcons}</View>
+      </WavyTopContainer>
+      <LockedInsightsBottomSheet ref={lockedInsightsBottomSheetRef} />
+    </>
   );
 };
 

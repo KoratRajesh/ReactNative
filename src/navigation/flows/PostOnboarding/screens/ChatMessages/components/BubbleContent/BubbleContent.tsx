@@ -157,6 +157,32 @@ const BubbleContent = ({
     [messageObject.length]
   );
 
+  const renderBase64Image = useCallback(
+    (messageContent, imageSize, aspectRatio, onLoad) => {
+      return (
+        <FastImage
+          resizeMode="cover"
+          source={{
+            uri: `data:image/png;base64,${messageContent.base64}`,
+            headers: { Authorization: authToken ?? '' },
+          }}
+          style={
+            imageSize.height > 0 && aspectRatio !== 0
+              ? {
+                  aspectRatio,
+                  width: '100%',
+                  overflow: 'hidden',
+                  borderRadius: 8,
+                }
+              : styles.media
+          }
+          onLoad={onLoad}
+        />
+      );
+    },
+    [authToken]
+  );
+
   const renderFastImage = useCallback(
     (messageContent, imageSize, aspectRatio, onLoad) => {
       return (
@@ -401,6 +427,56 @@ const BubbleContent = ({
               );
               break;
             }
+            case 'image/b64': {
+              renderedMessage = (
+                <FastImage
+                  resizeMode="cover"
+                  source={{
+                    uri: `data:image/png;base64,${messageContent.base64}`,
+                    headers: {
+                      Authorization: authToken ?? '',
+                    },
+                  }}
+                  style={
+                    imageSize.height > 0 && aspectRatio != 0
+                      ? {
+                          width:
+                            imageSize.height > imageSize.width
+                              ? gridSystem.nestedGrid.getWidthByColumns(5)
+                              : gridSystem.nestedGrid.getWidthByColumns(5),
+                          height: Math.min(
+                            430,
+                            (imageSize.height > imageSize.width
+                              ? gridSystem.nestedGrid.getWidthByColumns(5)
+                              : gridSystem.nestedGrid.getWidthByColumns(5)) *
+                              (1 / aspectRatio)
+                          ),
+                          overflow: 'hidden',
+                          borderRadius: 12,
+                        }
+                      : styles.media
+                  }
+                  onLoad={(event) => {
+                    setImageSize({
+                      height: event.nativeEvent.height,
+                      width: event.nativeEvent.width,
+                    });
+                    setAspectRatio(
+                      event.nativeEvent.width / event.nativeEvent.height
+                    );
+                    if (messageObject.length <= 0) {
+                      imageSizeRead.current = true;
+
+                      saveImageSizeToDb({
+                        height: event.nativeEvent.height,
+                        width: event.nativeEvent.width,
+                      });
+                    }
+                  }}
+                />
+              );
+              break;
+            }
           }
         }
         break;
@@ -580,6 +656,21 @@ const BubbleContent = ({
             );
             break;
           }
+          case 'image/b64': {
+            renderedMessage = renderBase64Image(
+              messageContent,
+              imageSize,
+              aspectRatio,
+              (event) =>
+                handleImageLoad(
+                  event,
+                  setImageSize,
+                  setAspectRatio,
+                  saveImageSizeToDb
+                )
+            );
+            break;
+          }
 
           case 'video': {
             renderedMessage = (
@@ -734,6 +825,9 @@ const BubbleContent = ({
                 pattern={compliment.meta?.userMemeInsights?.pattern}
                 highlightWords={
                   compliment.meta?.userMemeInsights?.highlightWords
+                }
+                isMothersDayInsight={
+                  compliment.meta?.userMemeInsights?.isMothersDayInsight
                 }
               />
             );

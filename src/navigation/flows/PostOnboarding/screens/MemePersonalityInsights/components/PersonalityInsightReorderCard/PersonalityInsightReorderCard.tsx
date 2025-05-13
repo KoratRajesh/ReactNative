@@ -1,5 +1,5 @@
 import { Animated, View } from 'react-native';
-import { HighlightedText } from '@components';
+import { HighlightedText, Show, StyledText } from '@components';
 import { colors, GTMaruFont } from '@foundation';
 import { useState } from 'react';
 import FastImage from '@d11/react-native-fast-image';
@@ -52,6 +52,13 @@ const PersonalityInsightReorderCard = ({ insight }: Props) => {
               lineHeight: 12,
             }}
           />
+          <Show when={insight.isMothersDayInsight ?? false}>
+            <View style={styles.motherDayTagWrap}>
+              <StyledText style={styles.motherDayTagText} variant="c2-m">
+                #MothersDaySpecial
+              </StyledText>
+            </View>
+          </Show>
         </View>
       </LinearGradient>
     </View>

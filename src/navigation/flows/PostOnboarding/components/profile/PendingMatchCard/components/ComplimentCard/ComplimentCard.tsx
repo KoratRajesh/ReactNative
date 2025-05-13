@@ -61,6 +61,9 @@ const ComplimentCard = ({ compliment, contentOpacity }: Props) => {
               highlightWords={compliment.meta?.userMemeInsights?.highlightWords}
               insightText={compliment.meta?.userMemeInsights?.insightText}
               pattern={compliment.meta?.userMemeInsights?.pattern}
+              isMothersDayInsight={
+                compliment.meta?.userMemeInsights?.isMothersDayInsight
+              }
             />
           </View>
         </Show>
