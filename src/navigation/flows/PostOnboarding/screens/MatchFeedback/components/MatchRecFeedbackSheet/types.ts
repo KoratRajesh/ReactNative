@@ -1,5 +1,6 @@
 export type Props = {
+  from: 'PR' | 'SY';
   userName: string;
-  profilePhoto: string;
+  photoUrl: string;
   onPressHelpUsKnowType: () => void;
 };

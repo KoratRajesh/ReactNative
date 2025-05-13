@@ -5,16 +5,39 @@ import styles from './styles';
 import { Props } from './types';
 import FastImage from 'react-native-fast-image';
 import { colors } from '@foundation';
+import { useMatchFeedbackNudge } from '@hooks';
+import { useEffect } from 'react';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const MatchRecFeedbackSheet = ({
-  userName,
-  profilePhoto,
   onPressHelpUsKnowType,
+  from,
+  userName,
+  photoUrl,
 }: Props) => {
+  const { resetMatchFeedbackNudge } = useMatchFeedbackNudge();
   const titleInfo = `What did you like about ${userName}?`;
   const subTitleInfo = `Your answer is private, and helps us show you more profiles that match your vibe.`;
   const buttonTitle = 'Help us know your type';
   const bottomInfo = `${userName} won’t see your response.`;
+
+  useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchFeedback,
+      eventName: 'sheet appear',
+      properties: { from },
+    });
+    resetMatchFeedbackNudge();
+  }, [from, resetMatchFeedbackNudge]);
+
+  const onTapVote = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchFeedback,
+      eventName: 'vote button',
+      properties: { from },
+    });
+    onPressHelpUsKnowType();
+  };
 
   return (
     <View style={styles.wrapper}>
@@ -42,7 +65,7 @@ const MatchRecFeedbackSheet = ({
             />
             <FastImage
               resizeMode="cover"
-              source={{ uri: profilePhoto }}
+              source={{ uri: photoUrl }}
               style={styles.profileImage}
             />
           </View>
@@ -59,7 +82,7 @@ const MatchRecFeedbackSheet = ({
         <PrimaryButton
           icon={<FeedbackIcon size={16} />}
           label={buttonTitle}
-          onPress={onPressHelpUsKnowType}
+          onPress={onTapVote}
         />
         <View style={styles.notSeeResponse}>
           <FastImage

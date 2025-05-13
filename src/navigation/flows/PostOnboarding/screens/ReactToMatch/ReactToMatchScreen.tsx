@@ -5,6 +5,8 @@ import {
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
+  CenterModal,
+  CenterModalRef,
   ScreenFrame,
 } from '@components';
 import { Dimensions, View } from 'react-native';
@@ -43,6 +45,8 @@ import styles from './styles';
 import { useCalculateSyGrid } from '../Home/screens/SchmoozedYouMatches/hooks';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ConfirmationModal } from '@navigation/flows/Onboarding/components';
+import FastImage from 'react-native-fast-image';
 
 const { width, height } = Dimensions.get('screen');
 const snapPercent = ((width + 44 + 65) * 100) / height;
@@ -58,9 +62,16 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
   const pendingMatchRef = useRef<PendingMatchRef>(null);
   const actionRef = useRef<string>('');
   const queryClient = useQueryClient();
+  const confirmationModalRef = useRef<CenterModalRef>(null);
 
   const { data: config } = useFetchInitData();
-  const { mutate: viewProfileMutate } = useViewProfileMutation({});
+  const shouldShowModal = useRef(false);
+  const { mutate: viewProfileMutate } = useViewProfileMutation({
+    onSuccess: () => {
+      //TODO: set logic based on response
+      shouldShowModal.current = true;
+    },
+  });
   const { mutate: initMutate } = useInitDataMutation();
 
   const { checkForRefetch } = useFetchSyBucketData();
@@ -233,40 +244,69 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
   // useScreenCapture();
 
   useEffect(() => {
-    const listener = navigation.addListener('beforeRemove', () => {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.MatchesTab,
-        eventName: 'Back Button',
-      });
-      queryClient.setQueryData<SchmoozedYouCacheData>(
-        QueryKeyGenerator.SchmoozedYouCache(),
-        (prev) => {
-          if (!prev) return prev;
-          const newProfileVisitSet = new Set(prev.profileVisitSet);
-          newProfileVisitSet.add({
-            userId: currentMatch?.otherUserProfile.userId ?? -1,
-            didTakeAction: !!actionRef.current,
-          });
+    const listener = navigation.addListener('beforeRemove', (e) => {
+      if (shouldShowModal.current) {
+        e.preventDefault();
+        openTimesVisitModal();
+      } else {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.MatchesTab,
+          eventName: 'Back Button',
+        });
+        queryClient.setQueryData<SchmoozedYouCacheData>(
+          QueryKeyGenerator.SchmoozedYouCache(),
+          (prev) => {
+            if (!prev) return prev;
+            const newProfileVisitSet = new Set(prev.profileVisitSet);
+            newProfileVisitSet.add({
+              userId: currentMatch?.otherUserProfile.userId ?? -1,
+              didTakeAction: !!actionRef.current,
+            });
 
-          // if the user has taken any action, clear the set
-          if (actionRef.current.length > 0) {
-            newProfileVisitSet.clear();
+            // if the user has taken any action, clear the set
+            if (actionRef.current.length > 0) {
+              newProfileVisitSet.clear();
+            }
+
+            return {
+              ...prev,
+              didVisitProfileInLastVisit: true,
+              didSchmoozeSomeoneInLastVisit: actionRef.current === 'schmooze',
+              profileVisitSet: newProfileVisitSet,
+              isGoingToReactToMatch: false,
+            };
           }
-
-          return {
-            ...prev,
-            didVisitProfileInLastVisit: true,
-            didSchmoozeSomeoneInLastVisit: actionRef.current === 'schmooze',
-            profileVisitSet: newProfileVisitSet,
-            isGoingToReactToMatch: false,
-          };
-        }
-      );
+        );
+      }
     });
     return () => {
       listener();
     };
   }, [currentMatch?.otherUserProfile.userId, navigation, queryClient]);
+
+  const openTimesVisitModal = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.ThreeTimesVisitModal,
+      eventName: 'Appear',
+    });
+    shouldShowModal.current = false;
+    confirmationModalRef.current?.present();
+  };
+
+  const onPressCancel = () => {
+    confirmationModalRef.current?.dismiss();
+    navigateToPrevScreen();
+  };
+
+  const onPressConfirm = useCallback(async () => {
+    confirmationModalRef.current?.dismiss();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.ThreeTimesVisitModal,
+      eventName: 'Schmooze',
+    });
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    onActionPress('schmooze');
+  }, [onActionPress]);
 
   useEffect(() => {
     viewProfileMutate({
@@ -359,6 +399,26 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
           }}
         />
       </BottomSheet>
+      <CenterModal ref={confirmationModalRef}>
+        <ConfirmationModal
+          showPrimaryButton
+          cancelText="Go back"
+          confirmText="Schmooze"
+          highlightWords={[currentMatch?.otherUserProfile.firstName ?? '']}
+          subtitle="You have seen this profile 3 times, and may not see it again!" //TODO: count
+          icon={
+            <FastImage
+              source={require('@assets/images/common/unsee.webp')}
+              style={styles.modalIconWrap}
+            />
+          }
+          title={`Like ${
+            currentMatch?.otherUserProfile.firstName ?? ''
+          }? Schmooze now before you lose them`}
+          onCancel={onPressCancel}
+          onConfirm={onPressConfirm}
+        />
+      </CenterModal>
     </BottomSheetProvider>
   );
 };

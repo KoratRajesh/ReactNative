@@ -141,6 +141,7 @@ const QueryKeyGenerator = {
   PhotoGallery: () => ['photo', 'gallery'],
   MemeVideoPlay: () => ['meme', 'video', 'play'],
   CrushList: () => ['crush', 'list'],
+  MatchProfileSchmoozed: () => ['match', 'profile', 'schmoozed'],
 
   NotificationChannels: () => ['notification', 'channels'],
   IOSNotificationChannels: () => ['notification', 'ios', 'channels'],

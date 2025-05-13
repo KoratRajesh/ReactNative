@@ -14,6 +14,7 @@ export { default as useFetchSYFilters } from './useFetchSYFilters';
 export { default as useUpdateSYFilters } from './useUpdateSYFilters';
 export { default as useShouldShowMatchFeedback } from './useShouldShowMatchFeedback';
 export { default as useMatchFeedbackMutation } from './useMatchFeedbackMutation';
+export { default as useMatchFeedbackNudge } from './useMatchFeedbackNudge';
 
 export * from './useMatchEquationQuery';
 export * from './useMatchSuggestionsQuery';

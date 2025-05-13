@@ -34,6 +34,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import TapLikeInfoView from '../TapLikeInfoView';
 import LikeThumbButton from '../LikeThumbButton';
 import { Prompt } from '@types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const excludedKeys = ['movie_ids', 'tv_show_ids'];
 const MAX_SECTION: number = 5;
@@ -147,7 +148,8 @@ const CardContent = ({ userData }: Props) => {
   const toggle = useCallback(
     <K extends keyof MatchFeedbackData>(
       key: K,
-      value: MatchFeedbackData[K]
+      value: MatchFeedbackData[K],
+      onSelect: () => void
     ) => {
       setMatchFeedbackData((prev) => {
         if (filteredKeyCount > 4 && !(key in prev)) {
@@ -160,11 +162,10 @@ const CardContent = ({ userData }: Props) => {
             },
             position: 'bottom',
           });
-          return {
-            ...prev,
-          };
+          return { ...prev };
         }
         const current = prev[key];
+        // UGC, Insights, Media IDs
         if (
           (key === 'ugc_memes_ids' ||
             key === 'user_meme_insights_ids' ||
@@ -178,17 +179,16 @@ const CardContent = ({ userData }: Props) => {
           const updatedArray = exists
             ? currentArray.filter((v) => v !== item)
             : [...currentArray, item];
+          const updated = { ...prev };
           if (updatedArray.length > 0) {
-            return {
-              ...prev,
-              [key]: updatedArray as MatchFeedbackData[K],
-            };
+            updated[key] = updatedArray as MatchFeedbackData[K];
+            if (!exists) onSelect();
           } else {
-            const updated = { ...prev };
             delete updated[key];
-            return updated;
           }
+          return updated;
         }
+        // Prompt Responses
         if (key === 'bio_prompt_responses' && Array.isArray(value)) {
           const item = value[0] as Prompt;
           const currentArray = (current as Prompt[]) ?? [];
@@ -196,18 +196,26 @@ const CardContent = ({ userData }: Props) => {
           const updatedArray = exists
             ? currentArray.filter((v) => v.prompt !== item.prompt)
             : [...currentArray, item];
-
+          const updated = { ...prev };
           if (updatedArray.length > 0) {
-            return {
-              ...prev,
-              [key]: updatedArray as MatchFeedbackData[K],
-            };
+            updated[key] = updatedArray as MatchFeedbackData[K];
+            if (!exists) onSelect();
           } else {
-            const updated = { ...prev };
             delete updated[key];
-            return updated;
           }
+          return updated;
         }
+        // Movie toggle
+        if (key === 'movies') {
+          if (!current) onSelect();
+          return {
+            ...prev,
+            movies: true,
+            ...(allTvShows.length > 0 && { tv_show_ids: allTvShows }),
+            ...(allMovies.length > 0 && { movie_ids: allMovies }),
+          };
+        }
+        // Boolean or simple toggle
         const isSame = JSON.stringify(current) === JSON.stringify(value);
         if (isSame || value === false) {
           const updated = { ...prev };
@@ -218,14 +226,7 @@ const CardContent = ({ userData }: Props) => {
           }
           return updated;
         }
-        if (key === 'movies') {
-          return {
-            ...prev,
-            movies: true,
-            ...(allTvShows.length > 0 && { tv_show_ids: allTvShows }),
-            ...(allMovies.length > 0 && { movie_ids: allMovies }),
-          };
-        }
+        onSelect();
         return {
           ...prev,
           [key]: value,
@@ -239,7 +240,7 @@ const CardContent = ({ userData }: Props) => {
     <K extends keyof MatchFeedbackData>(
       key: K,
       value: MatchFeedbackData[K]
-    ) => {
+    ): boolean => {
       const current = matchFeedbackData[key];
       if (
         key === 'ugc_memes_ids' ||
@@ -260,13 +261,34 @@ const CardContent = ({ userData }: Props) => {
     [matchFeedbackData]
   );
 
+  const callEvent = useCallback((section: string) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchFeedback,
+      eventName: 'Like',
+      properties: {
+        section,
+      },
+    });
+  }, []);
+
   const onPressSubmit = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchFeedback,
+      eventName: 'profile feedback submit',
+    });
     const feedbackData = Object.fromEntries(
       Object.entries(matchFeedbackData).filter(([key]) => key !== 'movies')
     );
     sendFeedback({
       otherUserId: otherUserProfile.userId,
       payload: feedbackData,
+    });
+  };
+
+  const onPressLikeInfo = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchFeedback,
+      eventName: 'profile info top bar',
     });
   };
 
@@ -302,7 +324,10 @@ const CardContent = ({ userData }: Props) => {
     </View>
   ) : (
     <View style={styles.wrapper}>
-      <TapLikeInfoView name="Raj" />
+      <TapLikeInfoView
+        name={otherUserProfile.firstName}
+        onPress={onPressLikeInfo}
+      />
       <Animated.ScrollView
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
@@ -327,9 +352,11 @@ const CardContent = ({ userData }: Props) => {
                   otherUserProfile.userMedia[0].userMediaId,
                 ])}
                 onTapLike={() => {
-                  toggle('user_media_ids', [
-                    otherUserProfile.userMedia[0].userMediaId,
-                  ]);
+                  toggle(
+                    'user_media_ids',
+                    [otherUserProfile.userMedia[0].userMediaId],
+                    () => callEvent('Main photo')
+                  );
                 }}
               />
             }
@@ -367,7 +394,8 @@ const CardContent = ({ userData }: Props) => {
                   onTapLike={() => {
                     toggle(
                       'match_compatibility',
-                      !isSelected('match_compatibility', true)
+                      !isSelected('match_compatibility', true),
+                      () => callEvent('POV')
                     );
                   }}
                 />
@@ -414,7 +442,15 @@ const CardContent = ({ userData }: Props) => {
                           ? otherUserProfile.work
                           : section === 'College'
                           ? otherUserProfile.school
-                          : otherUserProfile.languages
+                          : otherUserProfile.languages,
+                        () =>
+                          callEvent(
+                            section === 'Work'
+                              ? 'Work'
+                              : section === 'College'
+                              ? 'College'
+                              : 'Language'
+                          )
                       );
                     }}
                   />
@@ -442,7 +478,9 @@ const CardContent = ({ userData }: Props) => {
                     key={itemID}
                     isActive={isSelected('user_media_ids', [itemID])}
                     onTapLike={() => {
-                      toggle('user_media_ids', [itemID]);
+                      toggle('user_media_ids', [itemID], () =>
+                        callEvent('Photos')
+                      );
                     }}
                   />
                 );
@@ -484,7 +522,15 @@ const CardContent = ({ userData }: Props) => {
                           ? otherUserProfile.height
                           : section === 'drinkingHabit'
                           ? otherUserProfile.drinkingHabit
-                          : otherUserProfile.datingIntentions
+                          : otherUserProfile.datingIntentions,
+                        () =>
+                          callEvent(
+                            section === 'height'
+                              ? 'Height'
+                              : section === 'drinkingHabit'
+                              ? 'Drinking'
+                              : 'Dating goals'
+                          )
                       );
                     }}
                   />
@@ -507,7 +553,9 @@ const CardContent = ({ userData }: Props) => {
                     key={itemID}
                     isActive={isSelected('user_meme_insights_ids', [itemID])}
                     onTapLike={() => {
-                      toggle('user_meme_insights_ids', [itemID]);
+                      toggle('user_meme_insights_ids', [itemID], () =>
+                        callEvent('Schmooze insight')
+                      );
                     }}
                   />
                 );
@@ -531,7 +579,9 @@ const CardContent = ({ userData }: Props) => {
                     key={itemID}
                     isActive={isSelected('ugc_memes_ids', [itemID])}
                     onTapLike={() => {
-                      toggle('ugc_memes_ids', [itemID]);
+                      toggle('ugc_memes_ids', [itemID], () =>
+                        callEvent('My memes')
+                      );
                     }}
                   />
                 );
@@ -556,9 +606,11 @@ const CardContent = ({ userData }: Props) => {
                     otherUserProfile.bioPromptResponses[0],
                   ])}
                   onTapLike={() => {
-                    toggle('bio_prompt_responses', [
-                      otherUserProfile.bioPromptResponses[0],
-                    ]);
+                    toggle(
+                      'bio_prompt_responses',
+                      [otherUserProfile.bioPromptResponses[0]],
+                      () => callEvent('Prompt')
+                    );
                   }}
                 />
               }
@@ -576,7 +628,9 @@ const CardContent = ({ userData }: Props) => {
                 <LikeThumbButton
                   isActive={isSelected('movies', true)}
                   onTapLike={() => {
-                    toggle('movies', !isSelected('movies', true));
+                    toggle('movies', !isSelected('movies', true), () =>
+                      callEvent('Bingelist')
+                    );
                   }}
                 />
               }
@@ -600,7 +654,8 @@ const CardContent = ({ userData }: Props) => {
                   onTapLike={() => {
                     toggle(
                       'artist_ids',
-                      otherUserProfile.artists.map((artist) => artist.id)
+                      otherUserProfile.artists.map((artist) => artist.id),
+                      () => callEvent('Playlist')
                     );
                   }}
                 />
@@ -622,9 +677,11 @@ const CardContent = ({ userData }: Props) => {
                     otherUserProfile.bioPromptResponses[1],
                   ])}
                   onTapLike={() => {
-                    toggle('bio_prompt_responses', [
-                      otherUserProfile.bioPromptResponses[1],
-                    ]);
+                    toggle(
+                      'bio_prompt_responses',
+                      [otherUserProfile.bioPromptResponses[1]],
+                      () => callEvent('Prompt')
+                    );
                   }}
                 />
               }
@@ -641,7 +698,9 @@ const CardContent = ({ userData }: Props) => {
               <LikeThumbButton
                 isActive={isSelected('hometown', otherUserProfile.hometown)}
                 onTapLike={() => {
-                  toggle('hometown', otherUserProfile.hometown);
+                  toggle('hometown', otherUserProfile.hometown, () =>
+                    callEvent('Hometown')
+                  );
                 }}
               />
             }

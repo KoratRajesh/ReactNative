@@ -18,7 +18,11 @@ import {
   ProgressBar,
 } from '@components';
 
-import { useFetchAvailableItems, useUserDetailsQuery } from '@hooks';
+import {
+  useFetchAvailableItems,
+  useMatchFeedbackNudge,
+  useUserDetailsQuery,
+} from '@hooks';
 
 import styles from './styles';
 import { colors, dimensions, gradients } from '@foundation';
@@ -55,6 +59,7 @@ const MatchSuccessModal = ({
     paddingTop: dimensions[6],
   };
   const [alertOpacity, setAlertOpacity] = useState(1);
+  const { setMatchFeedbackNudge } = useMatchFeedbackNudge();
 
   const onPressBack = () => {
     navigateToPrevScreen();
@@ -90,6 +95,15 @@ const MatchSuccessModal = ({
       }
     });
   }, [progress, chatRoomExists, navigateToChatScreen]);
+
+  useEffect(() => {
+    setMatchFeedbackNudge({
+      name: matchName,
+      photoUrl: matchProfilePicUrl,
+      userId: matchId,
+    });
+    console.log('----> call call call');
+  }, [setMatchFeedbackNudge, matchName, matchProfilePicUrl, matchId]);
 
   useEffect(() => {
     // Check chatroom existence

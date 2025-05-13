@@ -4,8 +4,6 @@ import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
 import {
   BottomSheet,
   BottomSheetRef,
-  CenterModal,
-  CenterModalRef,
   ScrollIndicator,
   Show,
   StyledText,
@@ -59,7 +57,6 @@ import { ScrollView } from 'react-native-gesture-handler';
 import { colors } from '@foundation';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
-import { ConfirmationModal } from '@navigation/flows/Onboarding/components';
 
 const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
   (
@@ -77,7 +74,6 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     ref
   ) => {
     const scrollRef = useRef<ScrollView>(null);
-    const confirmationModalRef = useRef<CenterModalRef>(null);
     const matchRecBottomSheetRef = useRef<BottomSheetRef>(null);
 
     const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
@@ -106,7 +102,6 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       return syCacheData.recentMatches;
     }, [syCacheData?.recentMatches]);
 
-    const userName = 'Rajesh';
     const commonMixPanelProperties = useMemo(() => {
       const isRecentMatch = recentMatches.some(
         (match) =>
@@ -441,14 +436,6 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       matchRecBottomSheetRef.current?.present();
     }, [matchRecBottomSheetRef]);
 
-    const onPressCancel = () => {
-      confirmationModalRef.current?.dismiss();
-    };
-
-    const onPressConfirm = useCallback(async () => {
-      // confirmationModalRef.current?.dismiss();
-    }, []);
-
     return (
       <Reanimated.View
         style={[
@@ -547,24 +534,6 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             </View>
           </View>
         </BottomSheet>
-        <CenterModal ref={confirmationModalRef}>
-          <ConfirmationModal
-            showPrimaryButton
-            cancelText="Go back"
-            confirmText="Schmooze"
-            highlightWords={[userName]}
-            subtitle="You have seen this profile 3 times, and may not see it again!"
-            title={`Like ${userName}? Schmooze now before you lose them`}
-            icon={
-              <FastImage
-                source={require('@assets/images/common/unsee.webp')}
-                style={styles.modalIconWrap}
-              />
-            }
-            onCancel={onPressCancel}
-            onConfirm={onPressConfirm}
-          />
-        </CenterModal>
       </Reanimated.View>
     );
   }

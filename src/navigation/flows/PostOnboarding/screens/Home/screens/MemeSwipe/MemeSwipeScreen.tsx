@@ -22,6 +22,7 @@ import {
   InterventionQueryData,
   useFetchInitData,
   useMatchEquationQuery,
+  useMatchFeedbackNudge,
   useSwipeContentMutation,
   useSwipeableContent,
   useUserDetailsQuery,
@@ -42,6 +43,7 @@ import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NewInsightSnackbar } from '../../../MemePersonalityInsights/components';
 import { NavigationProp } from './types';
+import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -334,6 +336,26 @@ const MemeSwipeScreen = () => {
     });
   };
 
+  const whatDidYouLikeSheetRef = useRef<BottomSheetRef>(null);
+  const { matchFeedbackNudgeData } = useMatchFeedbackNudge();
+  useEffect(() => {
+    console.log('----=-===-=->000');
+    if (matchFeedbackNudgeData) {
+      console.log('----=-===-=->111');
+      whatDidYouLikeSheetRef.current?.present();
+    }
+  }, [matchFeedbackNudgeData]);
+
+  const onPressHelpUsKnowType = async () => {
+    whatDidYouLikeSheetRef.current?.dismiss();
+    setTimeout(() => {
+      navigation.navigate('MatchFeedback', {
+        from: 'PR',
+        userId: matchFeedbackNudgeData?.userId ?? -1,
+      });
+    }, 100);
+  };
+
   return (
     <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
       <View style={[styles.wrapper, wrapperStyle]}>
@@ -444,6 +466,14 @@ const MemeSwipeScreen = () => {
         <MemeReasonBottomSheet />
       </BottomSheet>
       <NewInsightSnackbar openFullScreen={openMemeInsights} />
+      <BottomSheet ref={whatDidYouLikeSheetRef} handleComponent={null}>
+        <MatchRecFeedbackSheet
+          from="PR"
+          photoUrl={matchFeedbackNudgeData?.photoUrl ?? ''}
+          userName={matchFeedbackNudgeData?.name ?? ''}
+          onPressHelpUsKnowType={onPressHelpUsKnowType}
+        />
+      </BottomSheet>
     </MemeShareSheetProvider>
   );
 };
