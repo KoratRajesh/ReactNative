@@ -41,3 +41,5 @@
         **[] $VALUES;
         public *;
       }
+
+      -keep class io.realm.react.**
