@@ -84,6 +84,9 @@ class AnalyticsManager {
     eventName,
     properties,
   }: MixpanelProperties) => {
+    console.log(
+      eventType + ' : ' + eventName + ' ==> ' + JSON.stringify(properties)
+    );
     const { deviceKey } = await getDeviceKey();
     let uxCamUrl;
     try {

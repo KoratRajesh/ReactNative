@@ -34,9 +34,9 @@ const COLLAPSE_OFFSET = EXPANDED_PADDING - COLLAPSED_PADDING;
 const AnimatedGradient = Animated.createAnimatedComponent(LinearGradient);
 const Header = ({ scrollOffset }: Props) => {
   const { data: percentComplete = 10 } = useUserDetailsQuery({
-    select: (data) => data.profileCompletionPercentage,
+    select: (data) => data.userId,
   });
-
+  console.log(percentComplete);
   const navigation = useNavigation<NavigationProp>();
 
   const collapseProgress = useDerivedValue(() => {
