@@ -29,12 +29,7 @@ const assetsMap = {
     green: require('@images/match-recommendation-screen/smoking-green.webp'),
   },
 };
-const MoreSections = ({
-  moreSections,
-  variant,
-  likeSectionSButton,
-  likeSectionMButton,
-}: Props) => {
+const MoreSections = ({ moreSections, variant, likeSectionButton }: Props) => {
   const sections = Object.entries(moreSections).filter(([, value]) => value);
   const backgroundStyles = {
     backgroundColor:
@@ -63,8 +58,8 @@ const MoreSections = ({
               {findDatingIntentionsByTitle(item[1])}
             </StyledText>
           </View>
-          <Show when={!!likeSectionMButton}>
-            <View>{likeSectionMButton}</View>
+          <Show when={!!likeSectionButton}>
+            <View>{likeSectionButton?.(item[0], false)}</View>
           </Show>
         </View>
       );
@@ -73,8 +68,8 @@ const MoreSections = ({
       <View key={item[0]} style={[styles.renderItemWrapper, backgroundStyles]}>
         <FastImage source={assetsMap[item[0]][variant]} style={styles.icon} />
         <StyledText>{item[1]}</StyledText>
-        <Show when={!!likeSectionSButton}>
-          <View>{likeSectionSButton}</View>
+        <Show when={!!likeSectionButton}>
+          <View>{likeSectionButton?.(item[0], true)}</View>
         </Show>
       </View>
     );

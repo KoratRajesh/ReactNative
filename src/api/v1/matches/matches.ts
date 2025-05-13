@@ -18,7 +18,6 @@ import type {
 import {
   crushDataTransformer,
   transformMatchReactionData,
-  transformShowMatchFeedback,
   transformSyFilters,
 } from './utils';
 import { fetcher, getHeaders } from '../../utils';
@@ -155,7 +154,7 @@ const getShouldShowMatchFeedback = async ({
       headers: getHeaders({ authToken }),
     }
   );
-  return transformShowMatchFeedback(response);
+  return response;
 };
 
 const sendMatchFeedback = async ({

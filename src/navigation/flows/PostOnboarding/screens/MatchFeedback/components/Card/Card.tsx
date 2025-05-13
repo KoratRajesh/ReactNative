@@ -1,3 +1,5 @@
+import Toast from 'react-native-toast-message';
+import * as Haptics from 'expo-haptics';
 import {
   BasicUserDetails,
   ProfilePicTile,
@@ -14,11 +16,11 @@ import {
   PromptAnswerField,
   UgcMemesField,
 } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields';
-import type { CardWithDataProps, Props } from './types';
+import type { CardWithDataProps, MatchFeedbackData, Props } from './types';
 import { PrimaryButton, ScrollIndicator, Show } from '@components';
 import {
+  useMatchFeedbackMutation,
   useOtherUserDetailsQuery,
-  usePromptNudge,
   useScrollPercent,
 } from '@hooks';
 
@@ -28,9 +30,13 @@ import { View, Animated as RNAnimated } from 'react-native';
 import { dimensions } from '@foundation';
 import { getAge } from '@utils';
 import styles from './styles';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import TapLikeInfoView from '../TapLikeInfoView';
 import LikeThumbButton from '../LikeThumbButton';
+import { Prompt } from '@types';
+
+const excludedKeys = ['movie_ids', 'tv_show_ids'];
+const MAX_SECTION: number = 5;
 
 const Card = ({ userId }: CardWithDataProps) => {
   const { data } = useOtherUserDetailsQuery({ userId });
@@ -68,7 +74,7 @@ const CardContent = ({ userData }: Props) => {
   });
 
   const slideAnim = useRef(new RNAnimated.Value(100)).current;
-  const [showSubmit, setShowSubmit] = useState(false);
+  const [showSubmit, setShowSubmit] = useState(true);
   const schmoozePredictsList = useMemo(() => {
     const modifiedList = [...matchCompatibility.pov];
     if (matchCompatibility.version == 0) {
@@ -107,30 +113,166 @@ const CardContent = ({ userData }: Props) => {
     obj: Record<string, string | undefined>
   ): boolean => Object.values(obj).some((value) => value != null);
 
-  const { getDynamicMessage, shouldShowPromptNudge } = usePromptNudge({
-    beforeMatch: false,
-  });
-  const showNudge = useMemo(
-    () => shouldShowPromptNudge(otherUserProfile),
-    [otherUserProfile, shouldShowPromptNudge]
-  );
-  const { message, highlightedWords } = useMemo(
-    () => getDynamicMessage(),
-    [getDynamicMessage]
-  );
   const hasMoreSections = hasValueNotUndefined(moreSections);
 
   useEffect(() => {
     RNAnimated.timing(slideAnim, {
       toValue: showSubmit ? 0 : 100,
-      duration: 300,
+      duration: 200,
       useNativeDriver: true,
     }).start();
   }, [showSubmit, slideAnim]);
 
+  const { mutate: sendFeedback } = useMatchFeedbackMutation({});
+  const [matchFeedbackData, setMatchFeedbackData] = useState<
+    Partial<MatchFeedbackData>
+  >({});
+  const filteredKeyCount = useMemo(() => {
+    return Object.keys(matchFeedbackData).filter(
+      (key) => !excludedKeys.includes(key)
+    ).length;
+  }, [matchFeedbackData]);
+
+  const allTvShows = useMemo(() => {
+    return otherUserProfile.watchlist
+      .filter((item) => item.type === 'tv_shows')
+      .map((item) => item.id);
+  }, [otherUserProfile.watchlist]);
+  const allMovies = useMemo(() => {
+    return otherUserProfile.watchlist
+      .filter((item) => item.type === 'movies')
+      .map((item) => item.id);
+  }, [otherUserProfile.watchlist]);
+
+  const toggle = useCallback(
+    <K extends keyof MatchFeedbackData>(
+      key: K,
+      value: MatchFeedbackData[K]
+    ) => {
+      setMatchFeedbackData((prev) => {
+        if (filteredKeyCount > 4 && !(key in prev)) {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+          Toast.show({
+            visibilityTime: 2500,
+            type: 'infoIconToast',
+            props: {
+              text: `Limit is ${MAX_SECTION} section. Click submit to save`,
+            },
+            position: 'bottom',
+          });
+          return {
+            ...prev,
+          };
+        }
+        const current = prev[key];
+        if (
+          (key === 'ugc_memes_ids' ||
+            key === 'user_meme_insights_ids' ||
+            key === 'user_media_ids') &&
+          Array.isArray(value) &&
+          typeof value[0] === 'number'
+        ) {
+          const item = value[0] as number;
+          const currentArray = (current as number[]) ?? [];
+          const exists = currentArray.includes(item);
+          const updatedArray = exists
+            ? currentArray.filter((v) => v !== item)
+            : [...currentArray, item];
+          if (updatedArray.length > 0) {
+            return {
+              ...prev,
+              [key]: updatedArray as MatchFeedbackData[K],
+            };
+          } else {
+            const updated = { ...prev };
+            delete updated[key];
+            return updated;
+          }
+        }
+        if (key === 'bio_prompt_responses' && Array.isArray(value)) {
+          const item = value[0] as Prompt;
+          const currentArray = (current as Prompt[]) ?? [];
+          const exists = currentArray.some((v) => v.prompt === item.prompt);
+          const updatedArray = exists
+            ? currentArray.filter((v) => v.prompt !== item.prompt)
+            : [...currentArray, item];
+
+          if (updatedArray.length > 0) {
+            return {
+              ...prev,
+              [key]: updatedArray as MatchFeedbackData[K],
+            };
+          } else {
+            const updated = { ...prev };
+            delete updated[key];
+            return updated;
+          }
+        }
+        const isSame = JSON.stringify(current) === JSON.stringify(value);
+        if (isSame || value === false) {
+          const updated = { ...prev };
+          delete updated[key];
+          if (key === 'movies') {
+            delete updated['tv_show_ids'];
+            delete updated['movie_ids'];
+          }
+          return updated;
+        }
+        if (key === 'movies') {
+          return {
+            ...prev,
+            movies: true,
+            ...(allTvShows.length > 0 && { tv_show_ids: allTvShows }),
+            ...(allMovies.length > 0 && { movie_ids: allMovies }),
+          };
+        }
+        return {
+          ...prev,
+          [key]: value,
+        };
+      });
+    },
+    [allMovies, allTvShows, filteredKeyCount]
+  );
+
+  const isSelected = useCallback(
+    <K extends keyof MatchFeedbackData>(
+      key: K,
+      value: MatchFeedbackData[K]
+    ) => {
+      const current = matchFeedbackData[key];
+      if (
+        key === 'ugc_memes_ids' ||
+        key === 'user_meme_insights_ids' ||
+        key === 'user_media_ids'
+      ) {
+        const item = value[0] as number;
+        const currentArray = (current as number[]) ?? [];
+        return currentArray.includes(item);
+      }
+      if (key === 'bio_prompt_responses' && Array.isArray(value)) {
+        const item = value[0] as Prompt;
+        const currentArray = (current as Prompt[]) ?? [];
+        return currentArray.some((v) => v.prompt === item.prompt);
+      }
+      return JSON.stringify(matchFeedbackData[key]) === JSON.stringify(value);
+    },
+    [matchFeedbackData]
+  );
+
   const onPressSubmit = () => {
-    console.log('====> ');
+    const feedbackData = Object.fromEntries(
+      Object.entries(matchFeedbackData).filter(([key]) => key !== 'movies')
+    );
+    sendFeedback({
+      otherUserId: otherUserProfile.userId,
+      payload: feedbackData,
+    });
   };
+
+  useEffect(() => {
+    setShowSubmit(filteredKeyCount > 0);
+  }, [filteredKeyCount]);
 
   return isBFF ? (
     <View style={styles.wrapper}>
@@ -181,8 +323,13 @@ const CardContent = ({ userData }: Props) => {
             variant={variant}
             likeSectionButton={
               <LikeThumbButton
+                isActive={isSelected('user_media_ids', [
+                  otherUserProfile.userMedia[0].userMediaId,
+                ])}
                 onTapLike={() => {
-                  setShowSubmit(!showSubmit);
+                  toggle('user_media_ids', [
+                    otherUserProfile.userMedia[0].userMediaId,
+                  ]);
                 }}
               />
             }
@@ -216,8 +363,12 @@ const CardContent = ({ userData }: Props) => {
               version={matchCompatibility.version}
               likeSectionButton={
                 <LikeThumbButton
+                  isActive={isSelected('match_compatibility', true)}
                   onTapLike={() => {
-                    setShowSubmit(!showSubmit);
+                    toggle(
+                      'match_compatibility',
+                      !isSelected('match_compatibility', true)
+                    );
                   }}
                 />
               }
@@ -236,13 +387,39 @@ const CardContent = ({ userData }: Props) => {
             <ProfessionField
               profession={profession}
               variant={variant}
-              likeSectionButton={
-                <LikeThumbButton
-                  onTapLike={() => {
-                    setShowSubmit(!showSubmit);
-                  }}
-                />
-              }
+              likeSectionButton={(section: string) => {
+                return (
+                  <LikeThumbButton
+                    key={section}
+                    isActive={isSelected(
+                      section === 'Work'
+                        ? 'work'
+                        : section === 'College'
+                        ? 'school'
+                        : 'languages',
+                      section === 'Work'
+                        ? otherUserProfile.work
+                        : section === 'College'
+                        ? otherUserProfile.school
+                        : otherUserProfile.languages
+                    )}
+                    onTapLike={() => {
+                      toggle(
+                        section === 'Work'
+                          ? 'work'
+                          : section === 'College'
+                          ? 'school'
+                          : 'languages',
+                        section === 'Work'
+                          ? otherUserProfile.work
+                          : section === 'College'
+                          ? otherUserProfile.school
+                          : otherUserProfile.languages
+                      );
+                    }}
+                  />
+                );
+              }}
             />
           </PaddedWrapper>
         </Show>
@@ -257,14 +434,19 @@ const CardContent = ({ userData }: Props) => {
               data={otherUserProfile.userMedia.slice(1).map((item) => ({
                 contentBlurhash: item.contentBlurhash,
                 photoUrl: item.photoUrl,
+                photoId: item.userMediaId,
               }))}
-              likeSectionButton={
-                <LikeThumbButton
-                  onTapLike={() => {
-                    setShowSubmit(!showSubmit);
-                  }}
-                />
-              }
+              likeSectionButton={(itemID: number) => {
+                return (
+                  <LikeThumbButton
+                    key={itemID}
+                    isActive={isSelected('user_media_ids', [itemID])}
+                    onTapLike={() => {
+                      toggle('user_media_ids', [itemID]);
+                    }}
+                  />
+                );
+              }}
             />
           </PaddedWrapper>
         </Show>
@@ -274,21 +456,40 @@ const CardContent = ({ userData }: Props) => {
             <MoreSectionsField
               moreSections={moreSections}
               variant={variant}
-              likeSectionMButton={
-                <LikeThumbButton
-                  onTapLike={() => {
-                    setShowSubmit(!showSubmit);
-                  }}
-                />
-              }
-              likeSectionSButton={
-                <LikeThumbButton
-                  size="sm"
-                  onTapLike={() => {
-                    setShowSubmit(!showSubmit);
-                  }}
-                />
-              }
+              likeSectionButton={(section: string, isSmall: boolean) => {
+                return (
+                  <LikeThumbButton
+                    key={section}
+                    size={isSmall ? 'sm' : 'md'}
+                    isActive={isSelected(
+                      section === 'height'
+                        ? 'height'
+                        : section === 'drinkingHabit'
+                        ? 'drinking_habit'
+                        : 'dating_intentions',
+                      section === 'height'
+                        ? otherUserProfile.height
+                        : section === 'drinkingHabit'
+                        ? otherUserProfile.drinkingHabit
+                        : otherUserProfile.datingIntentions
+                    )}
+                    onTapLike={() => {
+                      toggle(
+                        section === 'height'
+                          ? 'height'
+                          : section === 'drinkingHabit'
+                          ? 'drinking_habit'
+                          : 'dating_intentions',
+                        section === 'height'
+                          ? otherUserProfile.height
+                          : section === 'drinkingHabit'
+                          ? otherUserProfile.drinkingHabit
+                          : otherUserProfile.datingIntentions
+                      );
+                    }}
+                  />
+                );
+              }}
             />
           </PaddedWrapper>
         </Show>
@@ -300,13 +501,17 @@ const CardContent = ({ userData }: Props) => {
               data={otherUserProfile.userMemeInsights}
               matchType={'schmooze'}
               variant={variant}
-              likeSectionButton={
-                <LikeThumbButton
-                  onTapLike={() => {
-                    setShowSubmit(!showSubmit);
-                  }}
-                />
-              }
+              likeSectionButton={(itemID: number) => {
+                return (
+                  <LikeThumbButton
+                    key={itemID}
+                    isActive={isSelected('user_meme_insights_ids', [itemID])}
+                    onTapLike={() => {
+                      toggle('user_meme_insights_ids', [itemID]);
+                    }}
+                  />
+                );
+              }}
             />
           </PaddedWrapper>
         ) : null}
@@ -320,13 +525,17 @@ const CardContent = ({ userData }: Props) => {
               otherUserId={otherUserProfile.userId}
               ownerName={otherUserProfile.firstName}
               variant={variant}
-              likeSectionButton={
-                <LikeThumbButton
-                  onTapLike={() => {
-                    setShowSubmit(!showSubmit);
-                  }}
-                />
-              }
+              likeSectionButton={(itemID: number) => {
+                return (
+                  <LikeThumbButton
+                    key={itemID}
+                    isActive={isSelected('ugc_memes_ids', [itemID])}
+                    onTapLike={() => {
+                      toggle('ugc_memes_ids', [itemID]);
+                    }}
+                  />
+                );
+              }}
               totalCount={
                 otherUserProfile.ugcUserData.profileUgcMemes.totalCount
               }
@@ -339,15 +548,17 @@ const CardContent = ({ userData }: Props) => {
             <PromptAnswerField
               answer={otherUserProfile.bioPromptResponses[0].response}
               index={0}
-              nudgeHighlightedWords={highlightedWords}
-              nudgeMessage={message}
               prompt={otherUserProfile.bioPromptResponses[0].prompt}
-              showPromtNudge={showNudge}
               variant={variant}
               likeSectionButton={
                 <LikeThumbButton
+                  isActive={isSelected('bio_prompt_responses', [
+                    otherUserProfile.bioPromptResponses[0],
+                  ])}
                   onTapLike={() => {
-                    setShowSubmit(!showSubmit);
+                    toggle('bio_prompt_responses', [
+                      otherUserProfile.bioPromptResponses[0],
+                    ]);
                   }}
                 />
               }
@@ -363,8 +574,9 @@ const CardContent = ({ userData }: Props) => {
               variant={variant}
               likeSectionButton={
                 <LikeThumbButton
+                  isActive={isSelected('movies', true)}
                   onTapLike={() => {
-                    setShowSubmit(!showSubmit);
+                    toggle('movies', !isSelected('movies', true));
                   }}
                 />
               }
@@ -381,8 +593,15 @@ const CardContent = ({ userData }: Props) => {
               variant={variant}
               likeSectionButton={
                 <LikeThumbButton
+                  isActive={isSelected(
+                    'artist_ids',
+                    otherUserProfile.artists.map((artist) => artist.id)
+                  )}
                   onTapLike={() => {
-                    setShowSubmit(!showSubmit);
+                    toggle(
+                      'artist_ids',
+                      otherUserProfile.artists.map((artist) => artist.id)
+                    );
                   }}
                 />
               }
@@ -399,8 +618,13 @@ const CardContent = ({ userData }: Props) => {
               variant={variant}
               likeSectionButton={
                 <LikeThumbButton
+                  isActive={isSelected('bio_prompt_responses', [
+                    otherUserProfile.bioPromptResponses[1],
+                  ])}
                   onTapLike={() => {
-                    setShowSubmit(!showSubmit);
+                    toggle('bio_prompt_responses', [
+                      otherUserProfile.bioPromptResponses[1],
+                    ]);
                   }}
                 />
               }
@@ -415,8 +639,9 @@ const CardContent = ({ userData }: Props) => {
             variant={variant}
             likeSectionButton={
               <LikeThumbButton
+                isActive={isSelected('hometown', otherUserProfile.hometown)}
                 onTapLike={() => {
-                  setShowSubmit(!showSubmit);
+                  toggle('hometown', otherUserProfile.hometown);
                 }}
               />
             }

@@ -29,6 +29,7 @@ const transformInitData = (rawData: Init_Raw) => {
     purchaseScreenOffersMap: transformPurchaseScreenOffersMap(
       rawData.purchase_screen_offers_map
     ),
+    isMatchFeedbackEnabled: rawData.is_match_feedback_enabled ?? false,
     showPositiveReactionNudge: rawData.show_positive_reaction_nudge ?? false,
     isValentineCampaignActive: rawData.is_valentine_campaign_active ?? false,
     isWomensDayCampaignActive: rawData.is_womens_day_campaign_active ?? false,

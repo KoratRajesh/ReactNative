@@ -611,6 +611,7 @@ const HomeScreen = ({ navigation }: Props) => {
           />
         </Modal>
         <Modal
+          statusBarTranslucent
           transparent
           animationType="fade"
           visible={editProfileModal ? isFocused : false}

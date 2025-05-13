@@ -67,7 +67,7 @@ const PersonalityInsightsField = ({
             <MyPersonalityInsightCard insight={item} />
             <Show when={!!likeSectionButton}>
               <View style={styles.likeThumbIconWrap}>
-                {likeSectionButton?.(index)}
+                {likeSectionButton?.(item.id)}
               </View>
             </Show>
           </View>

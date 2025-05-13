@@ -215,6 +215,7 @@ interface Init_Raw {
       ROSE: string;
     };
   };
+  is_match_feedback_enabled: boolean;
 }
 
 interface UgcPublishSection {

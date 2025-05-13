@@ -155,9 +155,7 @@ interface UpdateSyFiltersPayload extends BaseAPIPayload {
 
 interface GetShowFeedbackAPIResponseRaw extends BaseAPIResponse {
   success: boolean;
-  data: {
-    is_feedback_threshold_reached: boolean;
-  };
+  data: boolean;
 }
 
 interface GetShowFeedbackPayload extends BaseAPIPayload {

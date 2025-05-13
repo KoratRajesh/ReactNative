@@ -24,5 +24,3 @@ const LikeThumbButton = ({ onTapLike, size = 'md', isActive }: Props) => {
 };
 
 export default LikeThumbButton;
-
-// 3 times visit modal: Schmooze
