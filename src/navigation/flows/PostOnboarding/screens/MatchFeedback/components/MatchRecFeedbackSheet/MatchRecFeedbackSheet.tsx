@@ -5,7 +5,6 @@ import styles from './styles';
 import { Props } from './types';
 import FastImage from 'react-native-fast-image';
 import { colors } from '@foundation';
-import { useMatchFeedbackNudge } from '@hooks';
 import { useEffect } from 'react';
 import { AnalyticsManager, EventEnum } from '@managers';
 
@@ -15,7 +14,6 @@ const MatchRecFeedbackSheet = ({
   userName,
   photoUrl,
 }: Props) => {
-  const { resetMatchFeedbackNudge } = useMatchFeedbackNudge();
   const titleInfo = `What did you like about ${userName}?`;
   const subTitleInfo = `Your answer is private, and helps us show you more profiles that match your vibe.`;
   const buttonTitle = 'Help us know your type';
@@ -27,8 +25,7 @@ const MatchRecFeedbackSheet = ({
       eventName: 'sheet appear',
       properties: { from },
     });
-    resetMatchFeedbackNudge();
-  }, [from, resetMatchFeedbackNudge]);
+  }, [from]);
 
   const onTapVote = () => {
     AnalyticsManager.logEvent({

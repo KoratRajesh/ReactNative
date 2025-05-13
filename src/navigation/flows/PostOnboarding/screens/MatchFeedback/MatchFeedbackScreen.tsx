@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import styles from './styles';
 import { AnalyticsManager, EventEnum } from '@managers';
+import Toast from 'react-native-toast-message';
 
 const MatchFeedbackScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -22,6 +23,14 @@ const MatchFeedbackScreen = ({ navigation, route }: Props) => {
     });
   }, []);
 
+  const onSuccess = () => {
+    Toast.show({
+      type: 'successToast',
+      text1: `Feedback received! We will use this to show you better profiles.`,
+    });
+    navigateToPrevScreen();
+  };
+
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack()) {
       navigation.goBack();
@@ -33,7 +42,7 @@ const MatchFeedbackScreen = ({ navigation, route }: Props) => {
       <ScreenFrame screenName="Match feedback screen">
         <View style={[styles.wrapper, wrapperStyle]}>
           <Header onBackPress={navigateToPrevScreen} />
-          <Card userId={matchId} />
+          <Card userId={matchId} onSuccess={onSuccess} />
         </View>
       </ScreenFrame>
     </BottomSheetProvider>

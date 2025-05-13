@@ -2,10 +2,12 @@ import { OtherProfile, Prompt } from '@types';
 
 interface Props {
   userData: OtherProfile;
+  onSuccess: () => void;
 }
 
 interface CardWithDataProps {
   userId: number;
+  onSuccess: () => void;
 }
 
 export type { CardWithDataProps, Props };

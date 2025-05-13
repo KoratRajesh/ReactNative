@@ -39,7 +39,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 const excludedKeys = ['movie_ids', 'tv_show_ids'];
 const MAX_SECTION: number = 5;
 
-const Card = ({ userId }: CardWithDataProps) => {
+const Card = ({ userId, onSuccess }: CardWithDataProps) => {
   const { data } = useOtherUserDetailsQuery({ userId });
   // useScreenCapture();
 
@@ -58,12 +58,12 @@ const Card = ({ userId }: CardWithDataProps) => {
         </View>
       }
     >
-      <CardContent userData={data!} />
+      <CardContent userData={data!} onSuccess={onSuccess} />
     </Show>
   );
 };
 
-const CardContent = ({ userData }: Props) => {
+const CardContent = ({ userData, onSuccess }: Props) => {
   const { matchDetails, otherUserProfile, matchCompatibility } = userData;
   const [isPovCardVisible, setIsPovCardVisible] = useState(false);
   const [contentHeight, setContentHeight] = useState(0);
@@ -124,7 +124,9 @@ const CardContent = ({ userData }: Props) => {
     }).start();
   }, [showSubmit, slideAnim]);
 
-  const { mutate: sendFeedback } = useMatchFeedbackMutation({});
+  const { mutate: sendFeedback } = useMatchFeedbackMutation({
+    onSuccess: onSuccess,
+  });
   const [matchFeedbackData, setMatchFeedbackData] = useState<
     Partial<MatchFeedbackData>
   >({});
@@ -690,22 +692,24 @@ const CardContent = ({ userData }: Props) => {
         ) : null}
 
         {/* Location */}
-        <PaddedWrapper>
-          <LocationField
-            hometown={otherUserProfile.hometown}
-            variant={variant}
-            likeSectionButton={
-              <LikeThumbButton
-                isActive={isSelected('hometown', otherUserProfile.hometown)}
-                onTapLike={() => {
-                  toggle('hometown', otherUserProfile.hometown, () =>
-                    callEvent('Hometown')
-                  );
-                }}
-              />
-            }
-          />
-        </PaddedWrapper>
+        {otherUserProfile?.hometown ? (
+          <PaddedWrapper>
+            <LocationField
+              hometown={otherUserProfile.hometown}
+              variant={variant}
+              likeSectionButton={
+                <LikeThumbButton
+                  isActive={isSelected('hometown', otherUserProfile.hometown)}
+                  onTapLike={() => {
+                    toggle('hometown', otherUserProfile.hometown, () =>
+                      callEvent('Hometown')
+                    );
+                  }}
+                />
+              }
+            />
+          </PaddedWrapper>
+        ) : null}
       </Animated.ScrollView>
 
       <View style={styles.indicatorWrapper}>
