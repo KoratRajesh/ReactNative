@@ -2,12 +2,10 @@ import { BottomSheet, BottomSheetRef, StyledText } from '@components';
 
 import FastImage from 'react-native-fast-image';
 import LottieView from 'lottie-react-native';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { forwardRef } from 'react';
-import { borderRadii, colors } from '@foundation';
-import { LinearGradient } from 'expo-linear-gradient';
+import { colors } from '@foundation';
 
-const pinkColor = '#FFDAE7';
 const LockedInsightsBottomSheet = forwardRef<BottomSheetRef>((_, ref) => {
   return (
     <BottomSheet ref={ref}>
@@ -40,22 +38,6 @@ const LockedInsightsBottomSheet = forwardRef<BottomSheetRef>((_, ref) => {
           surprise!
         </StyledText>
         <View style={{ borderRadius: 20, overflow: 'hidden' }}>
-          <View
-            style={{
-              padding: 12,
-              backgroundColor: colors.red,
-              alignItems: 'center',
-            }}
-          >
-            <LinearGradient
-              colors={['#EBC7DC', '#D8D9FF']}
-              end={{ x: 1, y: 0 }}
-              locations={[0, 1]}
-              start={{ x: 0, y: 0 }}
-              style={{ ...StyleSheet.absoluteFillObject }}
-            />
-            <StyledText variant="h4">MOTHER’S DAY SPECIAL</StyledText>
-          </View>
           <FastImage
             source={require('@images/meme-personality-insights/insights-blurred.webp')}
             style={{
@@ -73,27 +55,12 @@ const LockedInsightsBottomSheet = forwardRef<BottomSheetRef>((_, ref) => {
               source={require('@assets/lottie/personality-insights/pi_without_bg.json')}
               speed={1}
               style={{
-                height: 180,
-                width: 180,
-                top: -28,
+                height: 240,
+                width: 240,
                 alignSelf: 'center',
               }}
             />
           </FastImage>
-          <View
-            style={{
-              paddingVertical: 8,
-              paddingHorizontal: 12,
-              backgroundColor: colors.common.black,
-              borderRadius: borderRadii.full,
-              alignItems: 'center',
-              position: 'absolute',
-              bottom: 60,
-              alignSelf: 'center',
-            }}
-          >
-            <StyledText style={{ color: pinkColor }}>#mom_approved</StyledText>
-          </View>
         </View>
       </View>
     </BottomSheet>
