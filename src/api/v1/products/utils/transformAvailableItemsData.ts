@@ -34,31 +34,18 @@ const transformAvailableItemsData = (
       aiMessage: rawData.items_available?.ai_message ?? -1,
       rose: rawData.items_available?.rose ?? -1,
     },
-    premiumDetails: rawData.premium_details
-      ? {
-          availableOn: rawData.premium_details.available_on,
-          subscriptionEndDate: rawData.premium_details.subscription_end_date,
-          subscriptionStartDate:
-            rawData.premium_details.subscription_start_date,
-          validityType: rawData.premium_details.validity_type,
-          entitlementId: rawData.premium_details.entitlement_id,
-          autoRenewEnabled: rawData.premium_details.auto_renew_enabled,
-          renewalDate: rawData.premium_details.renewal_date,
-          subscriptionName: rawData.premium_details.subscription_name,
-          skuId: rawData.premium_details.sku_id,
-        }
-      : // TODO: change this logic later
-        {
-          availableOn: '',
-          subscriptionEndDate: '',
-          subscriptionStartDate: '',
-          validityType: '',
-          subscriptionName: '',
-          entitlementId: 0,
-          autoRenewEnabled: false,
-          renewalDate: '',
-          skuId: '',
-        },
+    premiumDetails: {
+      availableOn: rawData.premium_details?.available_on ?? '',
+      subscriptionEndDate: rawData.premium_details?.subscription_end_date ?? '',
+      subscriptionStartDate:
+        rawData.premium_details?.subscription_start_date ?? '',
+      validityType: rawData.premium_details?.validity_type ?? '',
+      entitlementId: rawData.premium_details?.entitlement_id ?? 0,
+      autoRenewEnabled: rawData.premium_details?.auto_renew_enabled ?? false,
+      renewalDate: rawData.premium_details?.renewal_date ?? '',
+      subscriptionName: rawData.premium_details?.subscription_name ?? '',
+      skuId: rawData.premium_details?.sku_id ?? '',
+    },
     hasPremium: rawData.premium_details ? true : false,
   };
   return transformedData;

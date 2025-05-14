@@ -261,74 +261,146 @@ const useReactToMatchMutation = ({
           if (!oldData) return data;
           const itemsAllocated = {
             compliment:
-              data.itemsAllocated?.compliment ??
-              oldData.itemsAllocated?.compliment,
+              data.itemsAllocated?.compliment >= 0
+                ? data.itemsAllocated?.compliment
+                : oldData.itemsAllocated?.compliment,
             superlike:
-              data.itemsAllocated?.superlike ??
-              oldData.itemsAllocated?.superlike,
+              data.itemsAllocated?.superlike >= 0
+                ? data.itemsAllocated?.superlike
+                : oldData.itemsAllocated?.superlike,
             twoXMemes:
-              data.itemsAllocated?.twoXMemes ??
-              oldData.itemsAllocated?.twoXMemes,
+              data.itemsAllocated?.twoXMemes >= 0
+                ? data.itemsAllocated?.twoXMemes
+                : oldData.itemsAllocated?.twoXMemes,
             readReceipt:
-              data.itemsAllocated?.readReceipt ??
-              oldData.itemsAllocated?.readReceipt,
+              data.itemsAllocated?.readReceipt >= 0
+                ? data.itemsAllocated?.readReceipt
+                : oldData.itemsAllocated?.readReceipt,
             candle:
-              data.itemsAllocated?.candle ?? oldData.itemsAllocated?.candle,
+              data.itemsAllocated?.candle >= 0
+                ? data.itemsAllocated?.candle
+                : oldData.itemsAllocated?.candle,
             chocolate:
-              data.itemsAllocated?.chocolate ??
-              oldData.itemsAllocated?.chocolate,
-            crown: data.itemsAllocated?.crown ?? oldData.itemsAllocated?.crown,
+              data.itemsAllocated?.chocolate >= 0
+                ? data.itemsAllocated?.chocolate
+                : oldData.itemsAllocated?.chocolate,
+            crown:
+              data.itemsAllocated?.crown >= 0
+                ? data.itemsAllocated?.crown
+                : oldData.itemsAllocated?.crown,
             notebook:
-              data.itemsAllocated?.notebook ?? oldData.itemsAllocated?.notebook,
-            tea: data.itemsAllocated?.tea ?? oldData.itemsAllocated?.tea,
+              data.itemsAllocated?.notebook >= 0
+                ? data.itemsAllocated?.notebook
+                : oldData.itemsAllocated?.notebook,
+            tea:
+              data.itemsAllocated?.tea >= 0
+                ? data.itemsAllocated?.tea
+                : oldData.itemsAllocated?.tea,
             thuglifeSpecs:
-              data.itemsAllocated?.thuglifeSpecs ??
-              oldData.itemsAllocated?.thuglifeSpecs,
+              data.itemsAllocated?.thuglifeSpecs >= 0
+                ? data.itemsAllocated?.thuglifeSpecs
+                : oldData.itemsAllocated?.thuglifeSpecs,
             tissueBox:
-              data.itemsAllocated?.tissueBox ??
-              oldData.itemsAllocated?.tissueBox,
+              data.itemsAllocated?.tissueBox >= 0
+                ? data.itemsAllocated?.tissueBox
+                : oldData.itemsAllocated?.tissueBox,
             aiMessage:
-              data.itemsAllocated?.aiMessage ??
-              oldData.itemsAllocated?.aiMessage,
-            rose: data.itemsAllocated?.rose ?? oldData.itemsAllocated?.rose,
+              data.itemsAllocated?.aiMessage >= 0
+                ? data.itemsAllocated?.aiMessage
+                : oldData.itemsAllocated?.aiMessage,
+            rose:
+              data.itemsAllocated?.rose >= 0
+                ? data.itemsAllocated?.rose
+                : oldData.itemsAllocated?.rose,
           };
           const itemsAvailable = {
             compliment:
-              data.itemsAvailable?.compliment ??
-              oldData.itemsAvailable?.compliment,
+              data.itemsAvailable?.compliment >= 0
+                ? data.itemsAvailable?.compliment
+                : oldData.itemsAvailable?.compliment,
             superlike:
-              data.itemsAvailable?.superlike ??
-              oldData.itemsAvailable?.superlike,
+              data.itemsAvailable?.superlike >= 0
+                ? data.itemsAvailable?.superlike
+                : oldData.itemsAvailable?.superlike,
             twoXMemes:
-              data.itemsAvailable?.twoXMemes ??
-              oldData.itemsAvailable?.twoXMemes,
+              data.itemsAvailable?.twoXMemes >= 0
+                ? data.itemsAvailable?.twoXMemes
+                : oldData.itemsAvailable?.twoXMemes,
             readReceipt:
-              data.itemsAvailable?.readReceipt ??
-              oldData.itemsAvailable?.readReceipt,
+              data.itemsAvailable?.readReceipt >= 0
+                ? data.itemsAvailable?.readReceipt
+                : oldData.itemsAvailable?.readReceipt,
             candle:
-              data.itemsAvailable?.candle ?? oldData.itemsAvailable?.candle,
+              data.itemsAvailable?.candle >= 0
+                ? data.itemsAvailable?.candle
+                : oldData.itemsAvailable?.candle,
             chocolate:
-              data.itemsAvailable?.chocolate ??
-              oldData.itemsAvailable?.chocolate,
-            crown: data.itemsAvailable?.crown ?? oldData.itemsAvailable?.crown,
+              data.itemsAvailable?.chocolate >= 0
+                ? data.itemsAvailable?.chocolate
+                : oldData.itemsAvailable?.chocolate,
+            crown:
+              data.itemsAvailable?.crown >= 0
+                ? data.itemsAvailable?.crown
+                : oldData.itemsAvailable?.crown,
             notebook:
-              data.itemsAvailable?.notebook ?? oldData.itemsAvailable?.notebook,
-            tea: data.itemsAvailable?.tea ?? oldData.itemsAvailable?.tea,
+              data.itemsAvailable?.notebook >= 0
+                ? data.itemsAvailable?.notebook
+                : oldData.itemsAvailable?.notebook,
+            tea:
+              data.itemsAvailable?.tea >= 0
+                ? data.itemsAvailable?.tea
+                : oldData.itemsAvailable?.tea,
             thuglifeSpecs:
-              data.itemsAvailable?.thuglifeSpecs ??
-              oldData.itemsAvailable?.thuglifeSpecs,
+              data.itemsAvailable?.thuglifeSpecs >= 0
+                ? data.itemsAvailable?.thuglifeSpecs
+                : oldData.itemsAvailable?.thuglifeSpecs,
             tissueBox:
-              data.itemsAvailable?.tissueBox ??
-              oldData.itemsAvailable?.tissueBox,
+              data.itemsAvailable?.tissueBox >= 0
+                ? data.itemsAvailable?.tissueBox
+                : oldData.itemsAvailable?.tissueBox,
             aiMessage:
-              data.itemsAvailable?.aiMessage ??
-              oldData.itemsAvailable?.aiMessage,
-            rose: data.itemsAvailable?.rose ?? oldData.itemsAvailable?.rose,
+              data.itemsAvailable?.aiMessage >= 0
+                ? data.itemsAvailable?.aiMessage
+                : oldData.itemsAvailable?.aiMessage,
+            rose:
+              data.itemsAvailable?.rose >= 0
+                ? data.itemsAvailable?.rose
+                : oldData.itemsAvailable?.rose,
+          };
+          const premiumDetails = {
+            availableOn: data.premiumDetails?.availableOn
+              ? data.premiumDetails?.availableOn
+              : oldData.premiumDetails?.availableOn,
+            subscriptionEndDate: data.premiumDetails?.subscriptionEndDate
+              ? data.premiumDetails?.subscriptionEndDate
+              : oldData.premiumDetails?.subscriptionEndDate,
+            subscriptionStartDate: data.premiumDetails?.subscriptionStartDate
+              ? data.premiumDetails?.subscriptionStartDate
+              : oldData.premiumDetails?.subscriptionStartDate,
+            validityType: data.premiumDetails?.validityType
+              ? data.premiumDetails?.validityType
+              : oldData.premiumDetails?.validityType,
+            entitlementId: data.premiumDetails?.entitlementId
+              ? data.premiumDetails?.entitlementId
+              : oldData.premiumDetails?.entitlementId,
+            autoRenewEnabled: data.premiumDetails?.autoRenewEnabled
+              ? data.premiumDetails?.autoRenewEnabled
+              : oldData.premiumDetails?.autoRenewEnabled,
+            renewalDate: data.premiumDetails?.renewalDate
+              ? data.premiumDetails?.renewalDate
+              : oldData.premiumDetails?.renewalDate,
+            subscriptionName: data.premiumDetails?.subscriptionName
+              ? data.premiumDetails?.subscriptionName
+              : oldData.premiumDetails?.subscriptionName,
+            skuId: data.premiumDetails?.skuId
+              ? data.premiumDetails?.skuId
+              : oldData.premiumDetails?.skuId,
           };
           return {
             ...oldData,
             itemsAvailable: itemsAvailable,
             itemsAllocated: itemsAllocated,
+            premiumDetails: premiumDetails,
           };
         }
       );
