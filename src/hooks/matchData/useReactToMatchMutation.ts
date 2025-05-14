@@ -255,10 +255,58 @@ const useReactToMatchMutation = ({
       if (onSuccess) {
         onSuccess(data, payload, context);
       }
-
-      queryClient.setQueryData(QueryKeyGenerator.AvailableItems(), () => {
-        return data;
-      });
+      queryClient.setQueryData(
+        QueryKeyGenerator.AvailableItems(),
+        (oldData: FetchItemsApiResponse['data'] | undefined) => {
+          if (!oldData) return data;
+          const compliment =
+            data.itemsAvailable?.compliment ??
+            oldData.itemsAvailable?.compliment;
+          const superlike =
+            data.itemsAvailable?.superlike ?? oldData.itemsAvailable?.superlike;
+          const twoXMemes =
+            data.itemsAvailable?.twoXMemes ?? oldData.itemsAvailable?.twoXMemes;
+          const readReceipt =
+            data.itemsAvailable?.readReceipt ??
+            oldData.itemsAvailable?.readReceipt;
+          const candle =
+            data.itemsAvailable?.candle ?? oldData.itemsAvailable?.candle;
+          const chocolate =
+            data.itemsAvailable?.chocolate ?? oldData.itemsAvailable?.chocolate;
+          const crown =
+            data.itemsAvailable?.crown ?? oldData.itemsAvailable?.crown;
+          const notebook =
+            data.itemsAvailable?.notebook ?? oldData.itemsAvailable?.notebook;
+          const tea = data.itemsAvailable?.tea ?? oldData.itemsAvailable?.tea;
+          const thuglifeSpecs =
+            data.itemsAvailable?.thuglifeSpecs ??
+            oldData.itemsAvailable?.thuglifeSpecs;
+          const rose =
+            data.itemsAvailable?.rose ?? oldData.itemsAvailable?.rose;
+          const tissueBox =
+            data.itemsAvailable?.tissueBox ?? oldData.itemsAvailable?.tissueBox;
+          const aiMessage =
+            data.itemsAvailable?.aiMessage ?? oldData.itemsAvailable?.aiMessage;
+          return {
+            ...oldData,
+            itemsAvailable: {
+              compliment,
+              superlike,
+              twoXMemes,
+              readReceipt,
+              candle,
+              chocolate,
+              crown,
+              notebook,
+              tea,
+              thuglifeSpecs,
+              rose,
+              tissueBox,
+              aiMessage,
+            },
+          };
+        }
+      );
       const localUserAppConfig: Nullable<Nullable<Partial<UserAppConfig>>> = {};
       if (
         !userConfig?.firstSchmoozedYou.matchId &&

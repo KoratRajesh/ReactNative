@@ -31,7 +31,7 @@ export type AvailableItemRaw = {
     tissue_box: number;
     ai_message: number;
   };
-  items_available: {
+  items_available?: {
     superlike: number;
     compliment: number;
     two_x_memes: number;
