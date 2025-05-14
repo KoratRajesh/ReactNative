@@ -298,6 +298,7 @@ interface UserAppConfig {
   swiggyFirstCouponApiCall: boolean;
   memeVibeModalShown: boolean;
   remainingMatchFeedbackCount: number;
+  maxMatchFeedbackSectionCount: number;
 }
 
 interface Chat {

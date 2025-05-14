@@ -19,6 +19,7 @@ import {
 import type { CardWithDataProps, MatchFeedbackData, Props } from './types';
 import { PrimaryButton, ScrollIndicator, Show } from '@components';
 import {
+  useFetchInitData,
   useMatchFeedbackMutation,
   useOtherUserDetailsQuery,
   useScrollPercent,
@@ -37,8 +38,6 @@ import { Prompt } from '@types';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 const excludedKeys = ['movie_ids', 'tv_show_ids'];
-const MAX_SECTION: number = 5;
-
 const Card = ({ userId, onSuccess }: CardWithDataProps) => {
   const { data } = useOtherUserDetailsQuery({ userId });
   // useScreenCapture();
@@ -64,6 +63,9 @@ const Card = ({ userId, onSuccess }: CardWithDataProps) => {
 };
 
 const CardContent = ({ userData, onSuccess }: Props) => {
+  const { data: maxMatchFeedbackSection = 0 } = useFetchInitData({
+    select: (data) => data.userAppConfig.maxMatchFeedbackSectionCount,
+  });
   const { matchDetails, otherUserProfile, matchCompatibility } = userData;
   const [isPovCardVisible, setIsPovCardVisible] = useState(false);
   const [contentHeight, setContentHeight] = useState(0);
@@ -160,7 +162,7 @@ const CardContent = ({ userData, onSuccess }: Props) => {
             visibilityTime: 2500,
             type: 'infoIconToast',
             props: {
-              text: `Limit is ${MAX_SECTION} section. Click submit to save`,
+              text: `Limit is ${maxMatchFeedbackSection} section. Click submit to save`,
             },
             position: 'bottom',
           });
@@ -235,7 +237,7 @@ const CardContent = ({ userData, onSuccess }: Props) => {
         };
       });
     },
-    [allMovies, allTvShows, filteredKeyCount]
+    [allMovies, allTvShows, filteredKeyCount, maxMatchFeedbackSection]
   );
 
   const isSelected = useCallback(
