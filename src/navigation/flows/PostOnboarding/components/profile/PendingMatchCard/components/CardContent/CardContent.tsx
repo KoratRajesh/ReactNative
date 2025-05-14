@@ -16,7 +16,6 @@ import { createContext, useCallback, useMemo, useState } from 'react';
 import ActionSection from '../ActionSection';
 import BasicUserDetails from '../../../BasicUserDetails';
 import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
-import { MatchUgcMemes } from '@api/v3/matches/types';
 import ProfilePicTile from '../../../ProfilePicTile';
 import type { Props } from './types';
 import { SectionType } from '../../types';
@@ -100,7 +99,7 @@ const CardContent = ({
   const { compliments, isSuperliked } = matchUserActions;
 
   const handleComplimentPress = useCallback(
-    (section: SectionType, meta?: { index: number; meme?: MatchUgcMemes }) => {
+    (section: SectionType, meta?: { index: number }) => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchRecCard,
         eventName: 'Add compliments',
@@ -116,7 +115,6 @@ const CardContent = ({
         index: meta ? meta.index : itemIndex,
         nudgePrompted: profileNudgePrompted,
         flow: 'normal',
-        ...(meta && meta.meme ? { meta: { meme: meta.meme } } : null),
       });
     },
     [indexToCompliment, navigation, profileNudgePrompted]

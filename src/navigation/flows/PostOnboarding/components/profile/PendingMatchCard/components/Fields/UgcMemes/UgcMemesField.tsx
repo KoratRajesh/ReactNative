@@ -222,7 +222,7 @@ const UgcMemesField = ({
       <Show when={showComplimentSection}>
         <ComplimentSection
           borderRadius={16}
-          meta={{ meme: data[currentIndex] }}
+          meta={{ index: currentIndex }}
           section="UGC_MEMES"
           variant={variant}
         />

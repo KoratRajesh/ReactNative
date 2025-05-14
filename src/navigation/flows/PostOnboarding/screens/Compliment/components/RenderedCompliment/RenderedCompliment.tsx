@@ -33,7 +33,6 @@ const RenderedComponent = ({ initialParams }: Props) => {
   const { index } = initialParams;
 
   const selectedSection = useMemo(() => {
-    console.log('====> ' + JSON.stringify(localComplimentData));
     if (!localComplimentData) return 'PHOTO_DUMP';
     return localComplimentData.currentCompliment.id;
   }, [localComplimentData]);
@@ -93,13 +92,15 @@ const RenderedComponent = ({ initialParams }: Props) => {
     case 'UGC_MEMES':
       componentToRender = (
         <Memes
-          memes={initialParams.meta?.meme ? [initialParams.meta?.meme] : []}
+          index={index}
+          memes={localMatch.otherUserProfile.ugcUserData.profileUgcMemes.items}
         />
       );
       break;
     case 'USER_MEME_INSIGHTS':
       componentToRender = (
         <PersonalityInsight
+          index={index}
           insights={localMatch.otherUserProfile.userMemeInsights}
         />
       );

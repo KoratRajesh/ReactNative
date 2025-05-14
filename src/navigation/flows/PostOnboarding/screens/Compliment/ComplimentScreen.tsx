@@ -128,7 +128,9 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       });
     }
 
-    if (route.params.meta?.meme) {
+    if (
+      localMatch.otherUserProfile.ugcUserData.profileUgcMemes.items.length > 0
+    ) {
       sectionsMap.set('UGC_MEMES', {
         complimentDraft: getCompliment('UGC_MEMES'),
         id: 'UGC_MEMES',
@@ -400,7 +402,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
               initialParams={{
                 index,
                 section: selectedSection,
-                meta: route.params.meta,
               }}
             />
           </ScrollView>

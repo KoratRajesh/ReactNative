@@ -89,6 +89,21 @@ const Prompt = ({ bioPromptResponses, index }: Props) => {
     }
   }, [bioPromptResponses, index, setComplimentData]);
 
+  useEffect(() => {
+    let timeout: NodeJS.Timeout;
+    if (index > 0) {
+      timeout = setTimeout(() => {
+        flatlistRef.current?.scrollToOffset({
+          animated: true,
+          offset: itemWidth * index,
+        });
+      }, 1000);
+    }
+    return () => {
+      clearTimeout(timeout);
+    };
+  }, [index]);
+
   return (
     <View style={styles.wrapper}>
       <Animated.FlatList

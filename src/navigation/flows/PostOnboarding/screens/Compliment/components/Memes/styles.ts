@@ -16,6 +16,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.common.transparent,
     borderRadius: 20,
     marginRight: gap,
+    overflow: 'hidden',
     width: itemWidth,
   },
   scrollView: {
