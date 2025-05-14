@@ -66,6 +66,7 @@ import firestore from '@react-native-firebase/firestore';
 import styles from './styles';
 import { useBothUserDetails } from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LayoutAnimation } from 'react-native';
 
 const groupTypeMap = {
   TEA: 'tea',
@@ -85,6 +86,7 @@ const itemsMap = {
 };
 
 const AIChatScreen = ({ navigation, route }: Props) => {
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
   const { data: aiBotStaticData } = useFetchInitData({
     select: (data) => data.aiBotData,
   });
@@ -497,7 +499,35 @@ const AIChatScreen = ({ navigation, route }: Props) => {
       ? data?.paywallDetails?.status === 'ENABLED'
       : false;
   }, [data?.paywallDetails]);
+  useEffect(() => {
+    const keyboardWillShow = (e: { endCoordinates: { height: number } }) => {
+      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+      setKeyboardHeight(e.endCoordinates.height);
+    };
 
+    const keyboardWillHide = () => {
+      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+      setKeyboardHeight(0);
+    };
+
+    const showSubscription = Keyboard.addListener(
+      'keyboardWillShow',
+      keyboardWillShow
+    );
+    const hideSubscription = Keyboard.addListener(
+      'keyboardWillHide',
+      keyboardWillHide
+    );
+
+    if (textInputRef && textInputRef.current) {
+      textInputRef.current.focus();
+    }
+
+    return () => {
+      showSubscription.remove();
+      hideSubscription.remove();
+    };
+  }, []);
   return (
     <ScreenFrame shouldCloseKeyboard={false}>
       <FastImage
@@ -554,7 +584,12 @@ const AIChatScreen = ({ navigation, route }: Props) => {
             />
           </Show>
           <Show when={suggestionVisible}>
-            <View style={styles.promptSuggestionWrapper}>
+            <View
+              style={[
+                styles.promptSuggestionWrapper,
+                Platform.OS === 'ios' ? { bottom: keyboardHeight } : {},
+              ]}
+            >
               <PromptSuggestionBox
                 chatroomId={chatRoomId}
                 conversationId={data?.currentConversationId}
