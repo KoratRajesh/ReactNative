@@ -546,7 +546,11 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         {/* <BottomSheet ref={referralSheetRef} paddingBottom={0}>
           <ReferralBottomSheet />
         </BottomSheet> */}
-        <InviteConnectionsBottomSheet ref={referralSheetRef} showRewardCard />
+        <InviteConnectionsBottomSheet
+          ref={referralSheetRef}
+          showRewardCard
+          onClose={() => referralSheetRef.current?.dismiss()}
+        />
 
         <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>
           <PaymentInvoiceModal

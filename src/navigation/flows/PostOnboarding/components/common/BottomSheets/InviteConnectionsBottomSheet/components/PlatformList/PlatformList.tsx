@@ -24,8 +24,9 @@ import { PlatformList } from '@navigation/flows/PostOnboarding/screens/Home/scre
 import { PlatformTile } from '@navigation/flows/PostOnboarding/screens/Home/screens/MemeSwipe/components/MemeShareSheet/components';
 import { checkIsAppInstalled } from '@utils';
 import { saveToLibraryAsync } from 'expo-media-library';
+import { Props } from './types';
 
-const SharePlatformList = () => {
+const SharePlatformList = ({ onTapPlatform }: Props) => {
   const { data: message } = useFetchReferralCard({
     select: (data) => data.shareMessage,
   });
@@ -165,6 +166,7 @@ const SharePlatformList = () => {
             platform: item.name,
           },
         });
+        if (onTapPlatform) onTapPlatform();
         return;
       }
 
@@ -266,7 +268,12 @@ const SharePlatformList = () => {
       // }
       // );
     },
-    [credentials?.instagramAppId, data, message]
+    [
+      credentials?.instagramAppId,
+      data?.obfuscatedReferrerId,
+      message,
+      onTapPlatform,
+    ]
   );
   return (
     <>
