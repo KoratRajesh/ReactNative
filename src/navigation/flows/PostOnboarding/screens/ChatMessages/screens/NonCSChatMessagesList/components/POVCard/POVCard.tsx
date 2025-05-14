@@ -142,7 +142,7 @@ Props) => {
                 // data={version === 0 ? ['1'] : ['1', '2']}
                 // enabled={version !== 0}
                 data={listToRender}
-                enabled={listToRender.length > 0}
+                enabled={listToRender.length > 1}
                 height={52}
                 renderItem={renderItem}
                 vertical={false}
@@ -150,27 +150,29 @@ Props) => {
                 onSnapToItem={(index) => setCurrentIndex(index)}
               />
             </View>
-            <View
-              style={{
-                flexDirection: 'row',
-                gap: 4,
-                alignContent: 'center',
-                justifyContent: 'center',
-                alignItems: 'center',
-                marginTop: 8,
-              }}
-            >
-              {Array.from({ length: listToRender.length }, (_, k) => k).map(
-                (num, i) => (
-                  <Pagination
-                    key={num}
-                    backgroundColor={colors.primary.yaleBlue}
-                    currentIndex={currentIndex}
-                    index={i}
-                  />
-                )
-              )}
-            </View>
+            {listToRender?.length > 1 && (
+              <View
+                style={{
+                  flexDirection: 'row',
+                  gap: 4,
+                  alignContent: 'center',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  marginTop: 8,
+                }}
+              >
+                {Array.from({ length: listToRender.length }, (_, k) => k).map(
+                  (num, i) => (
+                    <Pagination
+                      key={num}
+                      backgroundColor={colors.primary.yaleBlue}
+                      currentIndex={currentIndex}
+                      index={i}
+                    />
+                  )
+                )}
+              </View>
+            )}
             <View style={styles.divider} />
             <Pressable
               onPress={() => {
