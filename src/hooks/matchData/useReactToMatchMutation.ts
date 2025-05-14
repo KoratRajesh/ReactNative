@@ -259,51 +259,76 @@ const useReactToMatchMutation = ({
         QueryKeyGenerator.AvailableItems(),
         (oldData: FetchItemsApiResponse['data'] | undefined) => {
           if (!oldData) return data;
-          const compliment =
-            data.itemsAvailable?.compliment ??
-            oldData.itemsAvailable?.compliment;
-          const superlike =
-            data.itemsAvailable?.superlike ?? oldData.itemsAvailable?.superlike;
-          const twoXMemes =
-            data.itemsAvailable?.twoXMemes ?? oldData.itemsAvailable?.twoXMemes;
-          const readReceipt =
-            data.itemsAvailable?.readReceipt ??
-            oldData.itemsAvailable?.readReceipt;
-          const candle =
-            data.itemsAvailable?.candle ?? oldData.itemsAvailable?.candle;
-          const chocolate =
-            data.itemsAvailable?.chocolate ?? oldData.itemsAvailable?.chocolate;
-          const crown =
-            data.itemsAvailable?.crown ?? oldData.itemsAvailable?.crown;
-          const notebook =
-            data.itemsAvailable?.notebook ?? oldData.itemsAvailable?.notebook;
-          const tea = data.itemsAvailable?.tea ?? oldData.itemsAvailable?.tea;
-          const thuglifeSpecs =
-            data.itemsAvailable?.thuglifeSpecs ??
-            oldData.itemsAvailable?.thuglifeSpecs;
-          const rose =
-            data.itemsAvailable?.rose ?? oldData.itemsAvailable?.rose;
-          const tissueBox =
-            data.itemsAvailable?.tissueBox ?? oldData.itemsAvailable?.tissueBox;
-          const aiMessage =
-            data.itemsAvailable?.aiMessage ?? oldData.itemsAvailable?.aiMessage;
+          const itemsAllocated = {
+            compliment:
+              data.itemsAllocated?.compliment ??
+              oldData.itemsAllocated?.compliment,
+            superlike:
+              data.itemsAllocated?.superlike ??
+              oldData.itemsAllocated?.superlike,
+            twoXMemes:
+              data.itemsAllocated?.twoXMemes ??
+              oldData.itemsAllocated?.twoXMemes,
+            readReceipt:
+              data.itemsAllocated?.readReceipt ??
+              oldData.itemsAllocated?.readReceipt,
+            candle:
+              data.itemsAllocated?.candle ?? oldData.itemsAllocated?.candle,
+            chocolate:
+              data.itemsAllocated?.chocolate ??
+              oldData.itemsAllocated?.chocolate,
+            crown: data.itemsAllocated?.crown ?? oldData.itemsAllocated?.crown,
+            notebook:
+              data.itemsAllocated?.notebook ?? oldData.itemsAllocated?.notebook,
+            tea: data.itemsAllocated?.tea ?? oldData.itemsAllocated?.tea,
+            thuglifeSpecs:
+              data.itemsAllocated?.thuglifeSpecs ??
+              oldData.itemsAllocated?.thuglifeSpecs,
+            tissueBox:
+              data.itemsAllocated?.tissueBox ??
+              oldData.itemsAllocated?.tissueBox,
+            aiMessage:
+              data.itemsAllocated?.aiMessage ??
+              oldData.itemsAllocated?.aiMessage,
+            rose: data.itemsAllocated?.rose ?? oldData.itemsAllocated?.rose,
+          };
+          const itemsAvailable = {
+            compliment:
+              data.itemsAvailable?.compliment ??
+              oldData.itemsAvailable?.compliment,
+            superlike:
+              data.itemsAvailable?.superlike ??
+              oldData.itemsAvailable?.superlike,
+            twoXMemes:
+              data.itemsAvailable?.twoXMemes ??
+              oldData.itemsAvailable?.twoXMemes,
+            readReceipt:
+              data.itemsAvailable?.readReceipt ??
+              oldData.itemsAvailable?.readReceipt,
+            candle:
+              data.itemsAvailable?.candle ?? oldData.itemsAvailable?.candle,
+            chocolate:
+              data.itemsAvailable?.chocolate ??
+              oldData.itemsAvailable?.chocolate,
+            crown: data.itemsAvailable?.crown ?? oldData.itemsAvailable?.crown,
+            notebook:
+              data.itemsAvailable?.notebook ?? oldData.itemsAvailable?.notebook,
+            tea: data.itemsAvailable?.tea ?? oldData.itemsAvailable?.tea,
+            thuglifeSpecs:
+              data.itemsAvailable?.thuglifeSpecs ??
+              oldData.itemsAvailable?.thuglifeSpecs,
+            tissueBox:
+              data.itemsAvailable?.tissueBox ??
+              oldData.itemsAvailable?.tissueBox,
+            aiMessage:
+              data.itemsAvailable?.aiMessage ??
+              oldData.itemsAvailable?.aiMessage,
+            rose: data.itemsAvailable?.rose ?? oldData.itemsAvailable?.rose,
+          };
           return {
             ...oldData,
-            itemsAvailable: {
-              compliment,
-              superlike,
-              twoXMemes,
-              readReceipt,
-              candle,
-              chocolate,
-              crown,
-              notebook,
-              tea,
-              thuglifeSpecs,
-              rose,
-              tissueBox,
-              aiMessage,
-            },
+            itemsAvailable: itemsAvailable,
+            itemsAllocated: itemsAllocated,
           };
         }
       );
