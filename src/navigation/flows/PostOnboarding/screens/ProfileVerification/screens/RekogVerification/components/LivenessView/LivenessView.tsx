@@ -1,10 +1,7 @@
-
-// TODO: REVERT THIS after library is updated
-// import { ExpoLivenessDetectionView } from 'expo-liveness-detection';
+import { ExpoLivenessDetectionView } from '@_schmoozedating/expo-liveness-detection';
 import { Props } from './types';
 
 const LivenessView = ({ sessionId, handleError, handleSuccess }: Props) => {
-  return null;
   return (
     <ExpoLivenessDetectionView
       awsRegion="ap-south-1"
