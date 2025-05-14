@@ -1,5 +1,5 @@
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
-import { Dimensions, Pressable, View } from 'react-native';
+import { Dimensions, Keyboard, Pressable, View } from 'react-native';
 import {
   BottomSheet,
   BottomSheetRef,
@@ -7,7 +7,7 @@ import {
   OutlinedText,
   StyledText,
 } from '@components';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 
 // import CompatibleCategories from './CompatibleCategories';
 import FastImage from 'react-native-fast-image';
@@ -42,7 +42,7 @@ Props) => {
   //   (a) => a.cardType === 'compatible_tags'
   // )[0];
 
-  const scrolledOneTime = useRef(false);
+  // const scrolledOneTime = useRef(false);
 
   // const memes = povDetails.filter((a) => a.cardType !== 'compatible_tags');
 
@@ -54,6 +54,7 @@ Props) => {
     return modifiedList.filter((item) => item.cardType === 'schmooze_predicts');
   }, [povDetails, version]);
 
+  /*
   useEffect(() => {
     if (scrolledOneTime.current) return;
 
@@ -75,6 +76,7 @@ Props) => {
       }, 4000);
     }, 4000);
   }, [currentIndex]);
+  */
 
   // const renderItem = ({ index }) => {
   //   if (index === 0 && version == 2) {
@@ -106,7 +108,12 @@ Props) => {
   };
 
   const onTapPOVCard = () => {
-    if (listToRender.length > 0) bottomSheetRef.current?.present();
+    if (listToRender.length > 0) {
+      if (Keyboard.isVisible()) {
+        Keyboard.dismiss();
+      }
+      bottomSheetRef.current?.present();
+    }
   };
 
   return (
@@ -141,6 +148,8 @@ Props) => {
                 ref={carouselRef}
                 // data={version === 0 ? ['1'] : ['1', '2']}
                 // enabled={version !== 0}
+                autoPlay={listToRender.length > 1}
+                autoPlayInterval={4000}
                 data={listToRender}
                 enabled={listToRender.length > 1}
                 height={52}
