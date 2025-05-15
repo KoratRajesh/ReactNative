@@ -5,3 +5,4 @@ export { default as POVFullScreen } from './POVFullScreen';
 export { default as CommunityChatScreen } from './CommunityChat';
 export { default as MediaCaptionScreen } from './MediaCaption';
 export { default as CsAdminMessagesScreen } from './CsAdminMessages';
+export { default as MatchProfileScreen } from '../../MatchProfile';
