@@ -132,6 +132,12 @@ const textVariants = {
     letterSpacing: 0,
     lineHeight: 14,
   },
+  'c2-i': {
+    fontSize: 8,
+    fontFamily: GTMaruFont.ItalicRegular,
+    letterSpacing: 0,
+    lineHeight: 12,
+  },
   'c2-m': {
     fontSize: 8,
     fontFamily: GTMaruFont.Medium,
@@ -141,6 +147,12 @@ const textVariants = {
   'h-ultra': {
     fontSize: 28,
     fontFamily: GTMaruFont.Black,
+    letterSpacing: 0,
+    lineHeight: 40,
+  },
+  'h-ultra-max': {
+    fontSize: 40,
+    fontFamily: GTMaruFont.Bold,
     letterSpacing: 0,
     lineHeight: 40,
   },

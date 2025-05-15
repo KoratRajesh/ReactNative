@@ -133,11 +133,11 @@ const LockedInsightsWidget = ({ onPress }) => {
       </View>
       <View
         style={{
-          paddingHorizontal: 12,
+          paddingHorizontal: 8,
           flexDirection: 'row',
         }}
       >
-        <StyledText
+        {/* <StyledText
           variant="b2-m"
           style={{
             flex: 1,
@@ -145,7 +145,8 @@ const LockedInsightsWidget = ({ onPress }) => {
           }}
         >
           {text}
-        </StyledText>
+        </StyledText> */}
+        <TypingText key={text} text={text} />
         <FastImage
           source={require('@images/meme-personality-insights/insights-body.webp')}
           style={{
@@ -159,3 +160,41 @@ const LockedInsightsWidget = ({ onPress }) => {
 };
 
 export default LockedInsightsWidget;
+
+const TypingText = ({ text, speed = 35 }) => {
+  const [displayedText, setDisplayedText] = useState('');
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  useEffect(() => {
+    if (intervalRef.current) {
+      clearInterval(intervalRef.current);
+    }
+    setDisplayedText('');
+    let index = 0;
+    intervalRef.current = setInterval(() => {
+      setDisplayedText((prev) => {
+        if (index >= text.length) {
+          if (intervalRef.current) clearInterval(intervalRef.current);
+          return prev;
+        }
+        const nextChar = text[index];
+        index++;
+        return prev + nextChar;
+      });
+    }, speed);
+
+    return () => {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+      }
+    };
+  }, [text, speed]);
+
+  return (
+    <StyledText
+      style={{ color: colors.typography.vampireBlack, flex: 1 }}
+      variant="b2-m"
+    >
+      {displayedText}
+    </StyledText>
+  );
+};

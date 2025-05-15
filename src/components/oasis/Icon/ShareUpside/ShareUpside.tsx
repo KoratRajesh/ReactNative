@@ -6,6 +6,7 @@ import { colors, dimensions } from '@foundation';
 const ShareUpsideIcon = ({
   color = colors.typography.tDisabled,
   size = dimensions[4],
+  strokeWidth = 1.4,
 }: Props) => {
   return (
     <View style={{ aspectRatio: 1, width: size }}>
@@ -15,21 +16,21 @@ const ShareUpsideIcon = ({
           stroke={color}
           strokeLinecap="round"
           strokeLinejoin="round"
-          strokeWidth={1.39999}
+          strokeWidth={strokeWidth}
         />
         <Path
           d="M10.1249 3.46364C9.24005 2.17671 8.66258 1.59147 7.49989 0.838623C6.27883 1.66765 5.72163 2.26028 4.87488 3.46364"
           stroke={color}
           strokeLinecap="round"
           strokeLinejoin="round"
-          strokeWidth={1.39999}
+          strokeWidth={strokeWidth}
         />
         <Path
           d="M7.5 0.838623V8.71367"
           stroke={color}
           strokeLinecap="round"
           strokeLinejoin="round"
-          strokeWidth={1.39999}
+          strokeWidth={strokeWidth}
         />
       </Svg>
     </View>

@@ -32,6 +32,7 @@ const getMyProfileInsights = async () => {
       status: insight.status,
       pattern: insight.pattern,
       shareUrl: insight.share_url,
+      isMothersDayInsight: insight.is_mothers_day_insight,
     };
   }) as MemeInsight[];
   return {

@@ -1,12 +1,13 @@
-import { useInfiniteQuery } from '@tanstack/react-query';
-import { useSignInStatus } from '../auth';
-import { getAllInsightsV2 } from '@api';
 import {
   Logger,
   QueryKeyGenerator,
   retryCondition,
   retryDelayCondition,
 } from '@utils';
+
+import { getAllInsightsV2 } from '@api';
+import { useInfiniteQuery } from '@tanstack/react-query';
+import { useSignInStatus } from '../auth';
 
 type APIResponse = Awaited<ReturnType<typeof getAllInsightsV2>>;
 export type MemeInsightQueryData = {

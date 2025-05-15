@@ -40,13 +40,12 @@ import type { HomeScreenTabParamList, Props } from './types';
 import {
   InterventionQueryData,
   useAIBotFeatureQuery,
-  useAuth,
+  // useAuth,
   useChatListQuery,
   useFetchInitData,
   useInitDataMutation,
   useInterventionDataQuery,
   useMemeSeedsQueryV2,
-  usePaginatedMemeInsightsQuery,
   useSchmoozedYouCache,
   useUserDetailsQuery,
 } from '@hooks';
@@ -64,6 +63,7 @@ import styles from './styles';
 import { useIsFocused } from '@react-navigation/native';
 import { useLocation } from '@navigation/flows/Blockers/hooks';
 import { useQueryClient } from '@providers';
+import { UgcLeaderboardTopRankView } from '../UGC/screens/UgcUserLeaderboard/components';
 
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
 
@@ -109,14 +109,14 @@ const HomeScreen = ({ navigation }: Props) => {
   const { data: aiBotData } = useAIBotFeatureQuery({});
   const { mutateAsync } = useInitDataMutation({});
 
-  const { data: insightsData } = usePaginatedMemeInsightsQuery({
-    insights_type: 'ALL',
-    enabled: true,
-  });
-  const lastPage = insightsData?.pages?.length
-    ? insightsData.pages[insightsData.pages.length - 1]
-    : undefined;
-  const firstInsightGenerated = lastPage?.firstInsightGenerated;
+  // const { data: insightsData } = usePaginatedMemeInsightsQuery({
+  //   insights_type: 'ALL',
+  //   enabled: true,
+  // });
+  // const lastPage = insightsData?.pages?.length
+  //   ? insightsData.pages[insightsData.pages.length - 1]
+  //   : undefined;
+  // const firstInsightGenerated = lastPage?.firstInsightGenerated;
 
   const ratingReviewRef = useRef<BottomSheetRef>(null);
 
@@ -286,23 +286,34 @@ const HomeScreen = ({ navigation }: Props) => {
     checkWhitelistedRouting();
   }, [checkWhitelistedRouting]);
 
-  const authToken = useAuth((auth) => auth.token);
-  const updateFCMToken = useCallback(async () => {
-    const status = await NotificationManager.requestPermission();
-    if (!authToken) {
-      return;
-    }
+  // const authToken = useAuth((auth) => auth.token);
+  // const updateFCMToken = useCallback(async () => {
+  //   const status = await NotificationManager.requestPermission();
+  //   if (!authToken) {
+  //     return;
+  //   }
 
-    await NotificationManager.updatePreferencesOnServer({
-      isNotificationEnabled: status === 'GRANTED' ? true : false,
-      authToken,
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  //   await NotificationManager.updatePreferencesOnServer({
+  //     isNotificationEnabled: status === 'GRANTED' ? true : false,
+  //     authToken,
+  //   });
+  //   AnalyticsManager.logEvent({
+  //     eventType: EventEnum.FcmRegisterRequest,
+  //     eventName: 'notification register token refresh call',
+  //     properties: {
+  //       file: 'HomeScreen.tsx:306',
+  //       payload: {
+  //         authToken,
+  //         isNotificationEnabled: status === 'GRANTED' ? true : false,
+  //       },
+  //     },
+  //   });
+  //   // eslint-disable-next-line react-hooks/exhaustive-deps
+  // }, []);
 
-  useEffect(() => {
-    updateFCMToken();
-  }, [updateFCMToken]);
+  // useEffect(() => {
+  //   updateFCMToken();
+  // }, [updateFCMToken]);
 
   useEffect(() => {
     const routes = navigation.getState().routes;
@@ -489,6 +500,12 @@ const HomeScreen = ({ navigation }: Props) => {
     });
   };
 
+  const openLeaderboard = () => {
+    navigation.navigate('UGC', {
+      screen: 'UgcUserLeaderboard',
+    });
+  };
+
   return (
     <>
       <BottomSheetProvider>
@@ -521,12 +538,12 @@ const HomeScreen = ({ navigation }: Props) => {
                   }
                 }
               />
-              {insightsData && firstInsightGenerated ? (
-                <HomeScreenTabs.Screen
-                  component={MemePersonalityInsights}
-                  name="Insights"
-                />
-              ) : null}
+              {/* {insightsData && firstInsightGenerated ? ( */}
+              <HomeScreenTabs.Screen
+                component={MemePersonalityInsights}
+                name="Insights"
+              />
+              {/* ) : null} */}
               <HomeScreenTabs.Screen
                 component={ChatListScreen}
                 name="ChatList"
@@ -550,12 +567,12 @@ const HomeScreen = ({ navigation }: Props) => {
                 component={SchmoozedYouMatchesScreen}
                 name="SchmoozedYou"
               />
-              {insightsData && firstInsightGenerated ? (
-                <HomeScreenTabs.Screen
-                  component={MemePersonalityInsights}
-                  name="Insights"
-                />
-              ) : null}
+              {/* {insightsData && firstInsightGenerated ? ( */}
+              <HomeScreenTabs.Screen
+                component={MemePersonalityInsights}
+                name="Insights"
+              />
+              {/* ) : null} */}
               <HomeScreenTabs.Screen
                 component={ChatListScreen}
                 name="ChatList"
@@ -615,6 +632,7 @@ const HomeScreen = ({ navigation }: Props) => {
           />
         </Modal>
         <Modal
+          statusBarTranslucent
           transparent
           animationType="fade"
           visible={isMemeSwipesEditModalOpen ? isFocused : false}
@@ -646,6 +664,7 @@ const HomeScreen = ({ navigation }: Props) => {
             }
           />
         </Modal>
+        <UgcLeaderboardTopRankView openLeaderboard={openLeaderboard} />
         <BottomSheet ref={ratingReviewRef}>
           <RatingReviewInterventionContent
             onDismiss={onDismissRatingReview}

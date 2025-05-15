@@ -17,6 +17,7 @@ const mapInsights = (insights: MemeInsightRaw[] | null): MemeInsight[] =>
     shareUrl: insight.share_url,
     createdAt: insight.created_at,
     profilePosition: insight.profile_position,
+    isMothersDayInsight: insight.is_mothers_day_insight,
   })) ?? [];
 
 const getAllInsightsV2 = async ({

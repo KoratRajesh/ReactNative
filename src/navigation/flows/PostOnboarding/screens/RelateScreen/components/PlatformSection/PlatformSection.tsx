@@ -1,23 +1,25 @@
-import { View } from 'react-native';
-import styles from './styles';
-import { PlatformList } from '../../../Home/screens/MemeSwipe/components/MemeShareSheet/components/PlatformSection/types';
-import { useEffect, useState } from 'react';
+import * as Haptics from 'expo-haptics';
+
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   SHAREABLE_PLATFORM_LIST,
   useBookmarkMemeMutation,
   useDeleteBookmarkMutation,
   useShareMemeMutation,
 } from '@hooks';
-import { checkIsAppInstalled } from '../../../Home/screens/MemeSwipe/components/MemeShareSheet/utils';
-import { PlatformTile } from '../../../Home/screens/MemeSwipe/components/MemeShareSheet/components';
-import { ScrollView } from 'react-native-gesture-handler';
-import { Props } from './types';
+import { useEffect, useState } from 'react';
+
 import { BookmarkIcon } from '@components';
-import { colors } from '@foundation';
-import { AnalyticsManager, EventEnum } from '@managers';
-import * as Haptics from 'expo-haptics';
-import { useNavigation } from '@react-navigation/native';
+import { PlatformList } from '../../../Home/screens/MemeSwipe/components/MemeShareSheet/components/PlatformSection/types';
+import { PlatformTile } from '../../../Home/screens/MemeSwipe/components/MemeShareSheet/components';
+import { Props } from './types';
 import { RelateNavigationProp } from '../../types';
+import { ScrollView } from 'react-native-gesture-handler';
+import { View } from 'react-native';
+import { checkIsAppInstalled } from '@utils';
+import { colors } from '@foundation';
+import styles from './styles';
+import { useNavigation } from '@react-navigation/native';
 
 const PlatformSection = ({ memeInfo }: Props) => {
   const shareMutation = useShareMemeMutation();

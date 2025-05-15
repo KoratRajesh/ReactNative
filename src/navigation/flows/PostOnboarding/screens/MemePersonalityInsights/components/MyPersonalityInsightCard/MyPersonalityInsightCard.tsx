@@ -1,6 +1,6 @@
 import { Animated, View } from 'react-native';
-import { HighlightedText } from '@components';
-import { colors } from '@foundation';
+import { HighlightedText, Show, StyledText } from '@components';
+import { colors, dimensions } from '@foundation';
 import { useState } from 'react';
 import FastImage from 'react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -9,29 +9,38 @@ import { convertBase100ToHex } from '@utils';
 import styles from './styles';
 
 const FIXED_HEIGHT = 72;
-const MyPersonalityInsightCard = ({ insight }: Props) => {
+const FIXED_HEIGHT_COM = 60;
+const MyPersonalityInsightCard = ({
+  insight,
+  isForCompliment = false,
+}: Props) => {
   const AnimatedFastImage = Animated.createAnimatedComponent(FastImage);
   const [imageWidth, setImageWidth] = useState(0);
   const onImageLoad = (event) => {
     const { width, height } = event.nativeEvent;
-    const calculatedWidth = (width / height) * FIXED_HEIGHT;
+    const calculatedWidth =
+      (width / height) * (isForCompliment ? FIXED_HEIGHT_COM : FIXED_HEIGHT);
     setImageWidth(calculatedWidth);
   };
 
   return (
     <View style={styles.wrapper}>
-      <LinearGradient colors={insight.gradient} style={styles.card}>
+      <LinearGradient
+        colors={insight.gradient}
+        style={[
+          styles.card,
+          isForCompliment && { paddingHorizontal: dimensions[3] },
+        ]}
+      >
         <FastImage source={{ uri: insight.pattern }} style={styles.bgImage} />
         <View style={styles.infoWrap}>
           <AnimatedFastImage
             resizeMode="contain"
             source={{ uri: insight.graphic, cache: 'immutable' }}
-            style={[
-              styles.graphics,
-              {
-                width: imageWidth,
-              },
-            ]}
+            style={{
+              width: imageWidth,
+              height: isForCompliment ? FIXED_HEIGHT_COM : FIXED_HEIGHT,
+            }}
             onLoad={onImageLoad}
           />
           <HighlightedText
@@ -44,6 +53,13 @@ const MyPersonalityInsightCard = ({ insight }: Props) => {
             variant={'b2-m'}
           />
         </View>
+        <Show when={insight.isMothersDayInsight ?? false}>
+          <View style={styles.motherDayTagWrap}>
+            <StyledText style={styles.motherDayTagText} variant="c2-i">
+              #MothersDaySpecial
+            </StyledText>
+          </View>
+        </Show>
       </LinearGradient>
     </View>
   );

@@ -5,4 +5,5 @@ export interface Props {
   graphic?: string;
   gradient?: string[];
   id?: number;
+  isMothersDayInsight?: boolean;
 }

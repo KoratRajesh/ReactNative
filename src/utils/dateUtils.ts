@@ -26,9 +26,56 @@ const isWithinSameTimeFrame = (date1: number, date2: number): boolean => {
   return false;
 };
 
+const getOrdinal = (n: number): string => {
+  if (n > 3 && n < 21) return 'th';
+  switch (n % 10) {
+    case 1:
+      return 'st';
+    case 2:
+      return 'nd';
+    case 3:
+      return 'rd';
+    default:
+      return 'th';
+  }
+};
+
+const formatDateVariants = (date = new Date()) => {
+  const monthNames = [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ];
+  const day = date.getDate();
+  const month = monthNames[date.getMonth()];
+  const yearShort = date.getFullYear().toString().slice(-2); // e.g., '25'
+  const monthYear = `${month}’${yearShort}`;
+  const sortMonthYear = `${month.slice(0, 3)}’${yearShort}`;
+  const fullDate = `${day}${getOrdinal(day)} ${month}’${yearShort}`;
+  return { sortMonthYear, monthYear, fullDate };
+};
+
+const getFormattedDate = (inputDate?: Date): string => {
+  const date = inputDate ?? new Date();
+  const day = date.getDate();
+  const month = date.toLocaleString('default', { month: 'long' });
+  return `${day}${getOrdinal(day)} ${month}`;
+};
+
 export {
   isWithinLast24Hours,
   isWithinLastWeek,
   isWithinLast30Days,
   isWithinSameTimeFrame,
+  getFormattedDate,
+  formatDateVariants,
 };
