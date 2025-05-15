@@ -16,8 +16,8 @@ const PauseInfoModal = ({ type, onDismiss, onPressCTAText }) => {
   const { mutateAsync, isLoading } = useUserDetailsMutation();
   const { bottom } = useSafeAreaInsets();
   const onPressUnpause = async () => {
-    await mutateAsync({ pauseStatus: false });
     onDismiss();
+    await mutateAsync({ pauseStatus: false });
     Toast.show({
       type: 'successToast',
       text1: `Unpaused your account`,

@@ -19,21 +19,27 @@ interface ContactsPermissionManager extends PermissionManager {
 
 const ContactsManager: ContactsPermissionManager = {
   getContacts: async ({ pageNo, pageSize, name }) => {
-    const { data: contactList } = await Contacts.getContactsAsync({
-      pageSize,
-      pageOffset: pageNo * pageSize,
-      fields: [
-        Contacts.Fields.Name,
-        Contacts.Fields.FirstName,
-        Contacts.Fields.LastName,
-        Contacts.Fields.PhoneNumbers,
-        Contacts.Fields.ID,
-      ],
-      sort: 'firstName',
-      ...(name ? { name: name } : {}),
-    });
+    try {
+      const { data: contactList } = await Contacts.getContactsAsync({
+        pageSize,
+        pageOffset: pageNo * pageSize,
+        fields: [
+          Contacts.Fields.Name,
+          Contacts.Fields.FirstName,
+          Contacts.Fields.LastName,
+          Contacts.Fields.PhoneNumbers,
+          Contacts.Fields.ID,
+          Contacts.Fields.SocialProfiles,
+        ],
+        sort: 'firstName',
+        ...(name ? { name: name } : {}),
+      });
 
-    return contactList;
+      return contactList;
+    } catch (error) {
+      console.log('error', error);
+      return [];
+    }
   },
   getPermissionStatus: async () => {
     const { status, canAskAgain } = await Contacts.getPermissionsAsync();
@@ -79,95 +85,104 @@ const ContactsManager: ContactsPermissionManager = {
     }
   },
   syncAllContacts: async (authToken) => {
-    const { status } = await Contacts.getPermissionsAsync();
-    if (status === Contacts.PermissionStatus.GRANTED) {
-      const { data } = await Contacts.getContactsAsync({
-        fields: [
-          Contacts.Fields.FirstName,
-          Contacts.Fields.LastName,
-          Contacts.Fields.PhoneNumbers,
-          Contacts.Fields.Image,
-          Contacts.Fields.Addresses,
-          Contacts.Fields.Birthday,
-          Contacts.Fields.Company,
-          Contacts.Fields.Emails,
-          Contacts.Fields.InstantMessageAddresses,
-          Contacts.Fields.JobTitle,
-        ],
-      });
+    try {
+      const { status } = await Contacts.getPermissionsAsync();
+      if (status === Contacts.PermissionStatus.GRANTED) {
+        const { data } = await Contacts.getContactsAsync({
+          fields: [
+            Contacts.Fields.FirstName,
+            Contacts.Fields.LastName,
+            Contacts.Fields.PhoneNumbers,
+            Contacts.Fields.Image,
+            Contacts.Fields.Addresses,
+            Contacts.Fields.Birthday,
+            Contacts.Fields.Company,
+            Contacts.Fields.Emails,
+            Contacts.Fields.InstantMessageAddresses,
+            Contacts.Fields.JobTitle,
+            // Contacts.Fields.SocialProfiles
+          ],
+        });
 
-      const contactsPayload = data.map((contact) => {
-        const payloadContact = {
-          firstName: contact.firstName ?? '',
-          lastName: contact.lastName ?? '',
-          contactId: contact.id,
-          contactNo:
-            contact.phoneNumbers?.map((val) => {
-              return val.number ?? '';
-            }) ?? [],
-          addresses: contact.addresses,
-          birthday: contact.birthday,
-          company: contact.company,
-          emails: contact.emails,
-          jobTitle: contact.jobTitle,
-          instantMessageAddresses: contact.instantMessageAddresses,
-        };
-        return payloadContact;
-      });
+        const contactsPayload = data.map((contact) => {
+          const payloadContact = {
+            firstName: contact.firstName ?? '',
+            lastName: contact.lastName ?? '',
+            contactId: contact.id,
+            contactNo:
+              contact.phoneNumbers?.map((val) => {
+                return val.number ?? '';
+              }) ?? [],
+            addresses: contact.addresses,
+            birthday: contact.birthday,
+            company: contact.company,
+            emails: contact.emails,
+            jobTitle: contact.jobTitle,
+            instantMessageAddresses: contact.instantMessageAddresses,
+          };
+          return payloadContact;
+        });
 
-      await syncAllContactsWithServer({
-        authToken,
-        contacts: contactsPayload,
-      });
-    }
-  },
-  syncContactsIfChanged: async (authToken) => {
-    const oldContacts = primitiveStorage.getString(StorageKeys.Contacts);
-    const { status } = await Contacts.getPermissionsAsync();
-    if (status === Contacts.PermissionStatus.GRANTED) {
-      const { data } = await Contacts.getContactsAsync({
-        fields: [
-          Contacts.Fields.FirstName,
-          Contacts.Fields.LastName,
-          Contacts.Fields.PhoneNumbers,
-          Contacts.Fields.Image,
-          Contacts.Fields.Addresses,
-          Contacts.Fields.Birthday,
-          Contacts.Fields.Company,
-          Contacts.Fields.Emails,
-          Contacts.Fields.InstantMessageAddresses,
-          Contacts.Fields.JobTitle,
-        ],
-      });
-
-      const contactsPayload = data.map((contact) => {
-        const payloadContact = {
-          firstName: contact.firstName ?? '',
-          lastName: contact.lastName ?? '',
-          contactId: contact.id,
-          contactNo:
-            contact.phoneNumbers?.map((val) => {
-              return val.number ?? '';
-            }) ?? [],
-          addresses: contact.addresses,
-          birthday: contact.birthday,
-          company: contact.company,
-          emails: contact.emails,
-          jobTitle: contact.jobTitle,
-          instantMessageAddresses: contact.instantMessageAddresses,
-        };
-        return payloadContact;
-      });
-      const newPayload = JSON.stringify(contactsPayload);
-      if (newPayload === oldContacts) {
-        return;
-      } else {
-        primitiveStorage.set(StorageKeys.Contacts, newPayload);
         await syncAllContactsWithServer({
           authToken,
           contacts: contactsPayload,
         });
       }
+    } catch (error) {
+      console.log('error', error);
+    }
+  },
+  syncContactsIfChanged: async (authToken) => {
+    try {
+      const oldContacts = primitiveStorage.getString(StorageKeys.Contacts);
+      const { status } = await Contacts.getPermissionsAsync();
+      if (status === Contacts.PermissionStatus.GRANTED) {
+        const { data } = await Contacts.getContactsAsync({
+          fields: [
+            Contacts.Fields.FirstName,
+            Contacts.Fields.LastName,
+            Contacts.Fields.PhoneNumbers,
+            Contacts.Fields.Image,
+            Contacts.Fields.Addresses,
+            Contacts.Fields.Birthday,
+            Contacts.Fields.Company,
+            Contacts.Fields.Emails,
+            Contacts.Fields.InstantMessageAddresses,
+            Contacts.Fields.JobTitle,
+            Contacts.Fields.SocialProfiles,
+          ],
+        });
+        const contactsPayload = data.map((contact) => {
+          const payloadContact = {
+            firstName: contact.firstName ?? '',
+            lastName: contact.lastName ?? '',
+            contactId: contact.id,
+            contactNo:
+              contact.phoneNumbers?.map((val) => {
+                return val.number ?? '';
+              }) ?? [],
+            addresses: contact.addresses,
+            birthday: contact.birthday,
+            company: contact.company,
+            emails: contact.emails,
+            jobTitle: contact.jobTitle,
+            instantMessageAddresses: contact.instantMessageAddresses,
+          };
+          return payloadContact;
+        });
+        const newPayload = JSON.stringify(contactsPayload);
+        if (newPayload === oldContacts) {
+          return;
+        } else {
+          primitiveStorage.set(StorageKeys.Contacts, newPayload);
+          await syncAllContactsWithServer({
+            authToken,
+            contacts: contactsPayload,
+          });
+        }
+      }
+    } catch (error) {
+      console.log('error', error);
     }
   },
 };

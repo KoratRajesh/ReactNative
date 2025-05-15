@@ -1981,9 +1981,8 @@ const PostOnboardingFlow = () => {
       return;
     },
   });
-
+  const timeoutRef = useRef<NodeJS.Timeout>(null);
   useEffect(() => {
-    let timeout: NodeJS.Timeout;
     const userId = user?.userId ?? 0;
     if (userId === 0) return;
 
@@ -2002,6 +2001,7 @@ const PostOnboardingFlow = () => {
               interventionType: interventionData.type,
               interventionSubType: interventionData.subtype,
             });
+            console.log('>>interventionData', interventionData);
             if (interventionData.type === 'SWIGGY_REWARDS') {
               if (interventionData.subtype === 'FOLLOW_TO_WIN_COUPON') {
                 surpriseGiftRef.current?.present();
@@ -2119,7 +2119,7 @@ const PostOnboardingFlow = () => {
                   },
                 ],
               });
-              timeout = setTimeout(() => {
+              timeoutRef.current = setTimeout(() => {
                 setShowResetModal(true);
                 AnalyticsManager.logEvent({
                   eventType: EventEnum.FreshStartPopUp,
@@ -2330,7 +2330,6 @@ const PostOnboardingFlow = () => {
     });
     return () => {
       unsubscribe();
-      clearTimeout(timeout);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
@@ -2435,8 +2434,6 @@ const PostOnboardingFlow = () => {
       });
     }
   };
-
-  // post onboarding init
 
   return (
     <BottomSheetProvider>
