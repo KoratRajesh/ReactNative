@@ -1,38 +1,27 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { Pressable, View, StyleSheet } from 'react-native';
+import { Pressable, View, StyleSheet, TouchableOpacity } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
-import AnimatedLottieView from 'lottie-react-native';
 import * as Haptics from 'expo-haptics';
 import { useSharedValue } from 'react-native-reanimated';
 
-import { borderWidths, dimensions } from '@foundation';
+import { borderWidths } from '@foundation';
 import { UserMedia } from '@types';
 import { useAppAssets, useFetchInitData, useUserDetailsQuery } from '@hooks';
 
-import {
-  EditIcon,
-  IconButton,
-  PlusIcon,
-  Show,
-  SortableList,
-} from '@components';
+import { Show, SortableList } from '@components';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 import { areObjectsEqual } from '@utils';
 
 import { styles } from './styles';
 
-import type {
-  EditButtonProps,
-  PlusButtonProps,
-  Props,
-  RenderCardProps,
-} from './types';
+import type { EditButtonProps, Props, RenderCardProps } from './types';
 import { Positions } from '@components/shared/SortableList/config';
 import {
   MainPhotoTag,
   // PhotoPlaceHolder,
 } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/components';
+import Svg, { Path } from 'react-native-svg';
 
 const UserMediaGrid = ({
   selectedPhotos,
@@ -251,6 +240,47 @@ RenderCardProps) => {
 
 const EditButton = ({ onPress }: EditButtonProps) => {
   return (
+    <TouchableOpacity style={styles.newEditButton} onPress={onPress}>
+      <Svg fill="none" height="8" viewBox="0 0 8 8" width="8">
+        <Path
+          d="M5.61685 1.17653C5.7044 1.08898 5.80833 1.01954 5.92272 0.972158C6.0371 0.924777 6.1597 0.900391 6.28351 0.900391C6.40733 0.900391 6.52992 0.924777 6.64431 0.972158C6.7587 1.01954 6.86263 1.08898 6.95018 1.17653C7.03773 1.26408 7.10718 1.36801 7.15456 1.4824C7.20194 1.59679 7.22632 1.71939 7.22632 1.8432C7.22632 1.96701 7.20194 2.08961 7.15456 2.204C7.10718 2.31838 7.03773 2.42232 6.95018 2.50986L3.03353 6.42652L1.2002 6.92652L1.70019 5.09318L5.61685 1.17653Z"
+          stroke="white"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.2"
+        />
+      </Svg>
+    </TouchableOpacity>
+  );
+};
+const PlusButton = ({
+  onPressPlusBotton,
+}: {
+  onPressPlusBotton: () => void;
+}) => {
+  return (
+    <TouchableOpacity style={styles.newAddButton} onPress={onPressPlusBotton}>
+      <Svg fill="none" height="13" viewBox="0 0 13 13" width="13">
+        <Path
+          d="M6.5 2V11"
+          stroke="white"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.6"
+        />
+        <Path
+          d="M2 6.5H11"
+          stroke="white"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.6"
+        />
+      </Svg>
+    </TouchableOpacity>
+  );
+};
+/*const EditButton = ({ onPress }: EditButtonProps) => {
+  return (
     <View style={styles.crossButton}>
       <IconButton
         icon={<EditIcon size={dimensions[2]} />}
@@ -259,9 +289,9 @@ const EditButton = ({ onPress }: EditButtonProps) => {
       />
     </View>
   );
-};
+};*/
 
-const PlusButton = ({ onPressPlusBotton, picState }: PlusButtonProps) => {
+/*const PlusButton = ({ onPressPlusBotton, picState }: PlusButtonProps) => {
   return (
     <View style={styles.plusButton}>
       <Show
@@ -283,5 +313,6 @@ const PlusButton = ({ onPressPlusBotton, picState }: PlusButtonProps) => {
       </Show>
     </View>
   );
-};
+};*/
+
 export default UserMediaGrid;
