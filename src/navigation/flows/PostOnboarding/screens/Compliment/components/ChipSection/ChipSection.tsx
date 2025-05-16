@@ -1,5 +1,5 @@
 import { Chip } from '@components';
-import { Animated, FlatList } from 'react-native';
+import { Animated, FlatList, View } from 'react-native';
 import styles from './styles';
 import { useCallback, useEffect, useRef } from 'react';
 import { SectionType } from '../../types';
@@ -78,7 +78,7 @@ const ChipSection = () => {
     tabListRef.current?.scrollToIndex({
       index,
       animated: true,
-      viewPosition: 0.5,
+      viewPosition: 0.3,
     });
   };
 
@@ -95,16 +95,18 @@ const ChipSection = () => {
   };
 
   return (
-    <Animated.FlatList
-      ref={tabListRef}
-      horizontal
-      contentContainerStyle={styles.chipWrapper}
-      data={sectionArray}
-      keyExtractor={(index) => `${index}`}
-      keyboardShouldPersistTaps={'handled'}
-      renderItem={renderHeaderList}
-      showsHorizontalScrollIndicator={false}
-    />
+    <View style={styles.listWrap}>
+      <Animated.FlatList
+        ref={tabListRef}
+        horizontal
+        contentContainerStyle={styles.chipWrapper}
+        data={sectionArray}
+        keyExtractor={(index) => `${index}`}
+        keyboardShouldPersistTaps={'handled'}
+        renderItem={renderHeaderList}
+        showsHorizontalScrollIndicator={false}
+      />
+    </View>
   );
 };
 

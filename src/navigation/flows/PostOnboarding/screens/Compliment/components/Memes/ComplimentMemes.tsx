@@ -98,8 +98,7 @@ const MemesField = ({ memes, index }: Props) => {
           source={{ uri: item?.thumbnailUrl ?? '' }}
           style={{
             width: itemWidth,
-            aspectRatio: 1,
-            borderRadius: 12,
+            height: '100%',
           }}
         />
       </View>

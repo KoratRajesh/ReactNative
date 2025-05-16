@@ -7,7 +7,7 @@ import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AnalyticsManager, EventEnum } from '@managers';
-import { colors, dimensions } from '@foundation';
+import { colors } from '@foundation';
 import { BottomSheet, BottomSheetRef, ScreenFrame } from '@components';
 import ComplimentSection from './components/Compliment';
 import {
@@ -24,7 +24,7 @@ import {
 
 import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
 
-import { ChipSection, RenderedCompliment } from './components';
+import { RenderedCompliment } from './components';
 import { PaymentInvoiceModal } from '../../components';
 import ComplimentHeader from '../../components/profile/PendingMatchCard/components/ComplimentHeader';
 
@@ -127,6 +127,14 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         title: 'Prompts',
       });
     }
+    if (localMatch.otherUserProfile.userMemeInsights.length > 0) {
+      sectionsMap.set('USER_MEME_INSIGHTS', {
+        complimentDraft: getCompliment('USER_MEME_INSIGHTS'),
+        id: 'USER_MEME_INSIGHTS',
+        isSelected: selectedSection === 'USER_MEME_INSIGHTS',
+        title: 'My personality',
+      });
+    }
 
     if (
       localMatch.otherUserProfile.ugcUserData.profileUgcMemes.items.length > 0
@@ -154,15 +162,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         id: 'ARTISTS',
         isSelected: selectedSection === 'ARTISTS',
         title: 'Playlist',
-      });
-    }
-
-    if (localMatch.otherUserProfile.userMemeInsights.length > 0) {
-      sectionsMap.set('USER_MEME_INSIGHTS', {
-        complimentDraft: getCompliment('USER_MEME_INSIGHTS'),
-        id: 'USER_MEME_INSIGHTS',
-        isSelected: selectedSection === 'USER_MEME_INSIGHTS',
-        title: 'Personality',
       });
     }
 
@@ -303,6 +302,27 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     }
   };
 
+  const onTap0Count = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    if (availableItems && availableItems.itemsAvailable.compliment < 1) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchRecCard,
+        eventName: 'compliments tab',
+        properties: {
+          section: 'Balance',
+        },
+      });
+      navigation.navigate('Monetization', {
+        screen: 'Pricing',
+        params: {
+          groupType: 'COMPLIMENT',
+          isSwipeable: false,
+          onSuccess: onPaymentSuccess,
+        },
+      });
+    }
+  };
+
   const onDismissSuccessModal = () => {
     const nudgePrompted = route.params.nudgePrompted ?? false;
     const complimentedFromPopularNudge = route.params.flow === 'popular-nudge';
@@ -345,8 +365,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     });
   };
 
-  const wrapperStyles = { paddingTop: Math.max(dimensions[12], top) };
-
   const onPressCompliment = useCallback(
     (message) => {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
@@ -388,16 +406,25 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       colors={[colors.common.white, colors.common.white]}
       shouldCloseKeyboard={false}
     >
-      <View style={[styles.wrapper, wrapperStyles]}>
-        <ComplimentHeader navigateToPrevScreen={navigateToPrevScreen} />
-        <KeyboardAdjustableFrame style={{ marginBottom: 12 }}>
+      <View style={styles.wrapper}>
+        <ComplimentHeader
+          navigateToPrevScreen={navigateToPrevScreen}
+          onTap0Count={onTap0Count}
+        />
+        <KeyboardAdjustableFrame
+          style={{
+            marginBottom: 8,
+          }}
+        >
           <ScrollView
             ref={scrollRef}
             automaticallyAdjustContentInsets
             bounces={false}
             keyboardShouldPersistTaps={'always'}
+            contentContainerStyle={{
+              flexGrow: 1,
+            }}
           >
-            <ChipSection />
             <RenderedCompliment
               initialParams={{
                 index,

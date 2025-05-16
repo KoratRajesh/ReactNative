@@ -66,8 +66,8 @@ const styles = StyleSheet.create({
     fontSize: 20,
   },
   tile: {
-    aspectRatio: 0.88,
     borderRadius: borderRadii.lg,
+    height: 290,
     marginLeft: dimensions[3],
     overflow: 'hidden',
   },

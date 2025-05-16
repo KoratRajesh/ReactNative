@@ -1,10 +1,12 @@
-import { colors, dimensions } from '@foundation';
-import { DesignSystem } from '@utils';
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import { Dimensions, StyleSheet } from 'react-native';
-const screenWidth = Dimensions.get('screen').width;
-const designSystem = new DesignSystem();
-const gutter = designSystem.gutter;
-const width = designSystem.calculateWidthByColumns(20, 6, screenWidth);
+
+const { width } = Dimensions.get('window');
+const smallW = (width - 159) / 8;
+const gutter = 17;
+const itemWidth = 6 * smallW + 5 * gutter;
+const gap = gutter;
+
 const styles = StyleSheet.create({
   answer: { color: colors.typography.onyx },
   bottomWrapper: {
@@ -13,14 +15,16 @@ const styles = StyleSheet.create({
   },
   compliment: { marginTop: dimensions[2] },
   promptWrapper: {
-    aspectRatio: 1,
-    backgroundColor: colors.monoVariants.chillGrey_2,
-    borderRadius: dimensions[3],
-    flexDirection: 'column',
+    backgroundColor: colors.monoVariants.chillGrey_1,
+    borderColor: colors.monoVariants.chillGrey_2,
+    borderRadius: borderRadii.md,
+    borderWidth: borderWidths.thin,
     gap: dimensions[3],
+    height: 267,
     justifyContent: 'center',
+    marginRight: gap,
     padding: dimensions[4],
-    width,
+    width: itemWidth,
   },
   quoteImage: {
     height: dimensions[6],
@@ -30,10 +34,9 @@ const styles = StyleSheet.create({
   },
   scrollWrapper: {
     alignItems: 'center',
-    gap: gutter,
     marginRight: 50,
-    paddingLeft: 50,
-    paddingRight: 50,
+    paddingLeft: gutter * 1 + 1 * smallW + 20,
+    paddingRight: gutter + smallW + 20,
   },
   wrapper: {
     flex: 1,

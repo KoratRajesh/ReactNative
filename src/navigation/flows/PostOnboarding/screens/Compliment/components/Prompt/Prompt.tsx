@@ -8,15 +8,15 @@ import styles from './styles';
 import { Animated } from 'react-native';
 import { useCallback, useEffect, useRef } from 'react';
 import { FlatList } from 'react-native-gesture-handler';
-import { DesignSystem } from '@utils';
 import * as Haptics from 'expo-haptics';
 import { Compliment } from '@types';
 import { useUpdateComplimentData } from '../../hooks';
 
-const screenWidth = Dimensions.get('screen').width;
-const designSystem = new DesignSystem();
-const itemWidth = designSystem.calculateWidthByColumns(20, 6, screenWidth);
-const gutter = designSystem.gutter;
+const { width } = Dimensions.get('window');
+
+const smallW = (width - 159) / 8;
+const gutter = 17;
+const itemWidth = 6 * smallW + 5 * gutter;
 
 const Prompt = ({ bioPromptResponses, index }: Props) => {
   const viewabilityConfig = useRef({
@@ -35,10 +35,12 @@ const Prompt = ({ bioPromptResponses, index }: Props) => {
           source={require('@images/common/quoteGreen.webp')}
           style={styles.quoteImage}
         />
-        <StyledText style={styles.answer} variant="b2-m">
+        <StyledText style={styles.answer} variant="b2-mi">
           {item.prompt}
         </StyledText>
-        <StyledText numberOfLines={5}>{item.response}</StyledText>
+        <StyledText numberOfLines={5} variant="h4">
+          {item.response}
+        </StyledText>
       </View>
     );
   };

@@ -400,7 +400,7 @@ const PersonalityInsightsMainCard = ({
                   ✦
                 </StyledText>{' '}
                 <StyledText style={styles.suggestionText} variant="b2-ri">
-                  Created by Schmooze, designed for you!
+                  Created by Schmooze, designed JUST for you!
                 </StyledText>
               </StyledText>
               <Show when={insight.isMothersDayInsight ?? false}>

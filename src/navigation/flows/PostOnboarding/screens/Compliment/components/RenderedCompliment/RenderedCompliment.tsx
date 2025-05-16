@@ -30,7 +30,7 @@ const RenderedComponent = ({ initialParams }: Props) => {
     return matchList[0];
   }, [matchList]);
 
-  const { index } = initialParams;
+  const { index, section } = initialParams;
 
   const selectedSection = useMemo(() => {
     if (!localComplimentData) return 'PHOTO_DUMP';
@@ -44,14 +44,14 @@ const RenderedComponent = ({ initialParams }: Props) => {
       componentToRender = (
         <Bingelist
           bingeList={localMatch.otherUserProfile.watchlist}
-          index={index}
+          index={section === 'WATCHLIST' ? index : 0}
         />
       );
       break;
     case 'ARTISTS':
       componentToRender = (
         <Playlist
-          index={index}
+          index={section === 'ARTISTS' ? index : 0}
           playlist={localMatch.otherUserProfile.artists}
         />
       );
@@ -59,7 +59,7 @@ const RenderedComponent = ({ initialParams }: Props) => {
     case 'POV_MEMES':
       componentToRender = (
         <PovMemes
-          index={index}
+          index={section === 'POV_MEMES' ? index : 0}
           povMemes={localMatch.matchCompatibility.pov
             .filter(
               (p) => !excludeComplimentOnPovCardTypes?.includes(p.cardType)
@@ -76,7 +76,7 @@ const RenderedComponent = ({ initialParams }: Props) => {
     case 'PHOTO_DUMP':
       componentToRender = (
         <PhotoDump
-          index={index}
+          index={section === 'PHOTO_DUMP' ? index : 0}
           photos={localMatch.otherUserProfile.userMedia}
         />
       );
@@ -85,14 +85,14 @@ const RenderedComponent = ({ initialParams }: Props) => {
       componentToRender = (
         <Prompt
           bioPromptResponses={localMatch.otherUserProfile.bioPromptResponses}
-          index={index}
+          index={section === 'PROMPTS' ? index : 0}
         />
       );
       break;
     case 'UGC_MEMES':
       componentToRender = (
         <Memes
-          index={index}
+          index={section === 'UGC_MEMES' ? index : 0}
           memes={localMatch.otherUserProfile.ugcUserData.profileUgcMemes.items}
         />
       );
@@ -100,7 +100,7 @@ const RenderedComponent = ({ initialParams }: Props) => {
     case 'USER_MEME_INSIGHTS':
       componentToRender = (
         <PersonalityInsight
-          index={index}
+          index={section === 'USER_MEME_INSIGHTS' ? index : 0}
           insights={localMatch.otherUserProfile.userMemeInsights}
         />
       );

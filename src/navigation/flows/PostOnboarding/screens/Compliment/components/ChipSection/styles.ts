@@ -3,9 +3,12 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   chipWrapper: {
-    gap: dimensions[3],
-    marginBottom: dimensions[3],
-    paddingHorizontal: dimensions[5],
+    gap: dimensions[2],
+    paddingRight: dimensions[5],
+  },
+  listWrap: {
+    flex: 1,
+    paddingLeft: dimensions[1.5],
   },
 });
 
