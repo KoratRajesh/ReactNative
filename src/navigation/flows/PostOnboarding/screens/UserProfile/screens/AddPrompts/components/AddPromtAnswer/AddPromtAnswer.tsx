@@ -1,18 +1,19 @@
-import { StyledText } from '@components';
-import { View } from 'react-native';
-import { colors } from '@foundation';
-import styles from './styles';
-import { useCallback, useRef, useState } from 'react';
-import Constants from 'expo-constants';
-import TextArea from '../TextArea';
-import { AnswerFormProps } from '../../types';
-import SavePromtFooter from '../SavePromtFooter';
-import { debounce } from '@utils';
-import { useAIPromptFeedback } from '@hooks';
 import AiFeedbackContainer, {
   AiFeedbackContainerRef,
 } from '../AiFeedbackContainer';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { TextInput, View } from 'react-native';
+import { useCallback, useRef, useState } from 'react';
+
+import { AnswerFormProps } from '../../types';
+import Constants from 'expo-constants';
+import SavePromtFooter from '../SavePromtFooter';
+import { StyledText } from '@components';
+import TextArea from '../TextArea';
+import { colors } from '@foundation';
+import { debounce } from '@utils';
+import styles from './styles';
+import { useAIPromptFeedback } from '@hooks';
 
 const ANSWER_MAX_LENGTH =
   Constants.expoConfig?.extra?.userPromptAnswerMaxLength;
@@ -28,7 +29,7 @@ const AddPromtAnswer = ({
   const [aiFeedback, setAiFeedback] = useState('');
   const isTypingFirstTime = useRef(!showFeedbackButton);
   const aiFeedbackContainerRef = useRef<AiFeedbackContainerRef>(null);
-
+  const textInputRef = useRef<TextInput>(null);
   const [uiState, setUiState] = useState({
     isButtonVisible: showFeedbackButton,
     isAiPromptVisible: false,
@@ -74,6 +75,7 @@ const AddPromtAnswer = ({
         ...prev,
         isWaitingForUserInput: true,
         isAiPromptVisible: false,
+        isButtonVisible: true,
       }));
     }
     debouncedAnswerSetter(text);
@@ -96,6 +98,20 @@ const AddPromtAnswer = ({
   const isBelowTen = answer.trim().length < 10;
   const isRemainingCharNotMoreThan50 = remainingCharacters <= 50;
 
+  const onPressUseThis = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.AIBioFeedback,
+      eventName: 'Use this',
+      properties: { prompt: selectedPrompt, response: aiFeedback },
+    });
+    textInputRef.current?.setNativeProps({ text: aiFeedback });
+    setUiState((prev) => ({
+      ...prev,
+      isAiPromptVisible: false,
+      isButtonVisible: false,
+    }));
+  };
+
   return (
     <View style={styles.wrapper}>
       <View style={styles.header}>
@@ -105,6 +121,7 @@ const AddPromtAnswer = ({
       <View style={styles.textAreaWrap}>
         <View style={styles.textAreaContainer}>
           <TextArea
+            ref={textInputRef}
             autoFocus
             multiline
             blurOnSubmit={false}
@@ -127,6 +144,7 @@ const AddPromtAnswer = ({
             response={answer}
             showFeedbackButton={showFeedbackButton}
             uiState={uiState}
+            onPressUseThis={onPressUseThis}
           />
         </View>
       </View>

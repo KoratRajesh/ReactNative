@@ -147,7 +147,17 @@ const AddBio = ({
   }, [initialAnswer]);
 
   const onPressUseThis = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.AIBioFeedback,
+      eventName: 'Use this',
+      properties: { prompt: selectedPrompt, response: aiFeedback },
+    });
     textInputRef.current?.setNativeProps({ text: aiFeedback });
+    setUiState((prev) => ({
+      ...prev,
+      isAiPromptVisible: false,
+      isButtonVisible: false,
+    }));
   };
 
   return (
