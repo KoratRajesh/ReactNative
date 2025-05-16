@@ -380,6 +380,11 @@ const transformInitData = (rawData: Init_Raw) => {
       rawData.send_session_time_tracking_event_to_mixpanel,
     isNotificationCentreEnabled:
       rawData.is_notification_centre_enabled ?? false,
+    onbIntroVideo: {
+      male: rawData.onb_intro_video.Male,
+      female: rawData.onb_intro_video.Female,
+      nonBinary: rawData.onb_intro_video['Non-Binary'],
+    },
   };
   return transformedData;
 };

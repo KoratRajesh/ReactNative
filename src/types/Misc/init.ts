@@ -215,6 +215,11 @@ interface Init_Raw {
       ROSE: string;
     };
   };
+  onb_intro_video: {
+    Male: string;
+    Female: string;
+    'Non-Binary': string;
+  };
 }
 
 interface UgcPublishSection {

@@ -41,11 +41,16 @@ const styles = StyleSheet.create({
   },
   lottie: {
     aspectRatio: 1,
-    height: dimensions[15],
+    width: dimensions[50],
   },
   videoPlayerWrap: {
+    backgroundColor: colors.divider.dividerBlueDiv,
     flex: 1,
     marginHorizontal: dimensions[2],
+  },
+  videoWrap: {
+    flex: 1,
+    zIndex: 2,
   },
   wrapper: {
     flex: 1,
