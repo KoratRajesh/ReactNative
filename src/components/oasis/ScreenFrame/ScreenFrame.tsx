@@ -1,4 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
+import type { ColorValue } from 'react-native';
 
 import styles from './styles';
 
@@ -9,8 +10,10 @@ import { AnalyticsManager } from '@managers';
 import { gradients } from '@foundation';
 
 // TODO: Extract into design tokens after finalizing UI.
-const DEFAULT_BACKGROUND_GRADIENT = gradients.primaryBlue;
-
+const DEFAULT_BACKGROUND_GRADIENT = gradients.primaryBlue as [
+  ColorValue,
+  ColorValue
+];
 const ScreenFrame = ({
   children,
   colors = DEFAULT_BACKGROUND_GRADIENT,

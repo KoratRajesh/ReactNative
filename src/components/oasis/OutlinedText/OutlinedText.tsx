@@ -1,12 +1,15 @@
 import type { ReactNode } from 'react';
 import { Platform, TextStyle, View } from 'react-native';
-
 import StyledText from '../StyledText';
-
 import styles from './styles';
 import { colors, stroke, typographyShadows } from '@foundation';
 
 import type { Props } from './types';
+
+import { useEffect, useRef, useState } from 'react';
+import { Text } from 'react-native';
+import Svg, { Text as SvgText } from 'react-native-svg';
+import { textVariants } from '@foundation';
 
 const TOTAL_OUTLINE_DIRECTIONS = 12;
 
@@ -20,6 +23,19 @@ const OutlinedText = ({
   variant = 'h2-pro',
   ...props
 }: Props) => {
+  if (Platform.OS === 'ios') {
+    return (
+      <OutlinedTextIOS
+        outlineThickness={outlineThickness}
+        shadowVariant={shadowVariant}
+        style={style}
+        wrapperStyle={wrapperStyle}
+        {...props}
+      >
+        {children}
+      </OutlinedTextIOS>
+    );
+  }
   const outlines: ReactNode[] = [];
   let shadowStyles: Pick<
     TextStyle,
@@ -83,3 +99,108 @@ const OutlinedText = ({
 };
 
 export default OutlinedText;
+
+const OutlinedTextIOS = ({
+  children,
+  style,
+  wrapperStyle,
+  outlineThickness = stroke.lg,
+  outlineColor = colors.common.black,
+  variant = 'h2-pro',
+  ...props
+}: Props) => {
+  const [textDimensions, setTextDimensions] = useState({ width: 0, height: 0 });
+  const textRef = useRef(null);
+
+  const fontStyle = textVariants[variant] || {};
+  const fontSize = style?.fontSize || fontStyle.fontSize || 20;
+  const fontFamily = style?.fontFamily || fontStyle.fontFamily || 'System';
+  const fontWeight = style?.fontWeight || fontStyle.fontWeight || '900';
+  const lineHeight =
+    style?.lineHeight || fontStyle.lineHeight || fontSize * 1.2;
+  const letterSpacing = style?.letterSpacing || 0.4;
+  const textColor =
+    style?.color || styles.contentColorStyles?.color || colors.common.white;
+  const shadowColor = '#050505';
+  const shadowOffsetX = 1;
+  const shadowOffsetY = 1;
+  const shadowOpacity = 1;
+
+  // Measure text dimensions after rendering
+  useEffect(() => {
+    if (textRef.current) {
+      textRef.current.measure(
+        (x: unknown, y: unknown, width: unknown, height: unknown) => {
+          setTextDimensions({
+            width: width + outlineThickness * 2 + shadowOffsetX,
+            height: height + outlineThickness * 2 + shadowOffsetY,
+          });
+        }
+      );
+    }
+  }, [
+    children,
+    fontSize,
+    fontFamily,
+    fontWeight,
+    lineHeight,
+    letterSpacing,
+    outlineThickness,
+  ]);
+
+  return (
+    <View style={[styles.wrapper, wrapperStyle]}>
+      <Text
+        ref={textRef}
+        style={[
+          {
+            fontSize,
+            fontFamily,
+            fontWeight,
+            lineHeight,
+            letterSpacing,
+            position: 'absolute',
+            opacity: 0,
+          },
+          style,
+        ]}
+      >
+        {children}
+      </Text>
+
+      {textDimensions.width > 0 && textDimensions.height > 0 && (
+        <Svg height={textDimensions.height} width={textDimensions.width}>
+          <SvgText
+            fill={shadowColor}
+            fillOpacity={shadowOpacity}
+            fontFamily={fontFamily}
+            fontSize={fontSize}
+            fontWeight={fontWeight}
+            letterSpacing={letterSpacing}
+            textAnchor="middle"
+            x={textDimensions.width / 2 + shadowOffsetX}
+            y={textDimensions.height / 2 + outlineThickness + shadowOffsetY}
+            {...props}
+          >
+            {children}
+          </SvgText>
+          <SvgText
+            fill={textColor}
+            fontFamily={fontFamily}
+            fontSize={fontSize}
+            fontWeight={fontWeight}
+            letterSpacing={letterSpacing}
+            stroke={outlineColor}
+            strokeWidth={outlineThickness}
+            textAnchor="middle"
+            x={textDimensions.width / 2}
+            y={textDimensions.height / 2 + outlineThickness}
+            {...props}
+          >
+            {children}
+          </SvgText>
+        </Svg>
+      )}
+    </View>
+  );
+};

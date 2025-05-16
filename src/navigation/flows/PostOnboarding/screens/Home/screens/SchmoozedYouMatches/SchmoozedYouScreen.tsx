@@ -4,6 +4,7 @@ import {
   BottomSheetRef,
   FlashIcon,
   HeartIcon,
+  ScreenFrame,
   Show,
   StyledText,
 } from '@components';
@@ -658,65 +659,67 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
 
   return (
     <>
-      <View style={[styles.wrapper, wrapperStyle]}>
-        <Header
-          goToProfileScreen={goToProfileScreen}
-          goToSettingsScreen={goToSettingsScreen}
-        />
-        <Show fallback={<NoSchmoozedYouMatchesLayer />} when={hasMatches}>
-          <>
-            <FilterList
-              selectedChip={selectedChip}
-              setOneTimeRef={setOneTimeRef}
-              setSelectedChip={setSelectedChip}
-            />
-            <Show fallback={renderEmptyField} when={!isEmptyFieldVisible}>
-              <Show fallback={<MatchLoadingFallback />} when={!isRefetching}>
-                <Show
-                  when={syGrid.length > 0}
-                  fallback={
-                    <EmptyFilterData
-                      highlightWord={highlightWord}
-                      subtitle={emptyStateSubtitle}
-                      title={emptyStateTitle}
-                      onTapExploreNow={onTapExploreNow}
-                    />
-                  }
-                >
-                  <>
-                    {/* <Show when={showRefreshNudge}>
+      <ScreenFrame>
+        <View style={[styles.wrapper, wrapperStyle]}>
+          <Header
+            goToProfileScreen={goToProfileScreen}
+            goToSettingsScreen={goToSettingsScreen}
+          />
+          <Show fallback={<NoSchmoozedYouMatchesLayer />} when={hasMatches}>
+            <>
+              <FilterList
+                selectedChip={selectedChip}
+                setOneTimeRef={setOneTimeRef}
+                setSelectedChip={setSelectedChip}
+              />
+              <Show fallback={renderEmptyField} when={!isEmptyFieldVisible}>
+                <Show fallback={<MatchLoadingFallback />} when={!isRefetching}>
+                  <Show
+                    when={syGrid.length > 0}
+                    fallback={
+                      <EmptyFilterData
+                        highlightWord={highlightWord}
+                        subtitle={emptyStateSubtitle}
+                        title={emptyStateTitle}
+                        onTapExploreNow={onTapExploreNow}
+                      />
+                    }
+                  >
+                    <>
+                      {/* <Show when={showRefreshNudge}>
                   <RefreshNudge onClose={dismissRefreshNudge} />
                 </Show> */}
 
-                    <SectionList
-                      // ListHeaderComponent={listHeaderComponentChipList}
-                      renderItem={renderSection}
-                      renderSectionHeader={renderSectionHeader}
-                      scrollEventThrottle={16}
-                      sections={syGrid}
-                      showsVerticalScrollIndicator={false}
-                      stickySectionHeadersEnabled={false}
-                      keyExtractor={(item) =>
-                        item.otherUserProfile.userId.toString()
-                      }
-                      style={{
-                        marginTop: 12,
-                      }}
-                      onScroll={handleScroll}
-                    />
-                    <View style={styles.firstMatchTipWrapper}>
-                      <FirstMatchTip />
-                    </View>
-                  </>
+                      <SectionList
+                        // ListHeaderComponent={listHeaderComponentChipList}
+                        renderItem={renderSection}
+                        renderSectionHeader={renderSectionHeader}
+                        scrollEventThrottle={16}
+                        sections={syGrid}
+                        showsVerticalScrollIndicator={false}
+                        stickySectionHeadersEnabled={false}
+                        keyExtractor={(item) =>
+                          item.otherUserProfile.userId.toString()
+                        }
+                        style={{
+                          marginTop: 12,
+                        }}
+                        onScroll={handleScroll}
+                      />
+                      <View style={styles.firstMatchTipWrapper}>
+                        <FirstMatchTip />
+                      </View>
+                    </>
+                  </Show>
                 </Show>
               </Show>
-            </Show>
-          </>
-        </Show>
-        <Show when={!hasCrushMatches}>
-          <PauseModeContent />
-        </Show>
-      </View>
+            </>
+          </Show>
+          <Show when={!hasCrushMatches}>
+            <PauseModeContent />
+          </Show>
+        </View>
+      </ScreenFrame>
       <BottomSheet ref={moreMatchesSheetRef}>
         <MoreMatchesSheet />
       </BottomSheet>

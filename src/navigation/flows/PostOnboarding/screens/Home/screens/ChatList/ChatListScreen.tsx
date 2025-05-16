@@ -1,5 +1,5 @@
 import { AnalyticsManager, EventEnum } from '@managers';
-import { BaseButton, Show, StyledText } from '@components';
+import { BaseButton, ScreenFrame, Show, StyledText } from '@components';
 import { CommunityTab, FriendsTab, MatchesTab, getChatTabs } from './tabs';
 import { ReactNode, useEffect, useMemo, useState } from 'react';
 import {
@@ -130,34 +130,39 @@ const ChatListScreen = ({ navigation, route }: Props) => {
   }, [selectedTab, communityData?.data.length]);
 
   return (
-    <View style={[styles.wrapper, wrapperStyle]}>
-      <Header changeSelectedTab={changeSelectedTab} selectedTab={selectedTab} />
-      <View style={styles.cardContentWrapper}>
-        {renderedTab}
-        <Show when={selectedTab === 'Matches'}>
-          <View style={styles.csButton}>
-            <BaseButton
-              label="Talk to us"
-              size="sm"
-              icon={
-                <FastImage
-                  source={require('@images/chat-list-screen/help-icon.webp')}
-                  style={styles.helpIcon}
-                />
-              }
-              onPress={navigateToCSChatRoom}
-            />
-            <Show when={isUnread}>
-              <View style={styles.unreadIndicator}>
-                <StyledText style={styles.unreadText} variant="c2-m">
-                  1
-                </StyledText>
-              </View>
-            </Show>
-          </View>
-        </Show>
+    <ScreenFrame>
+      <View style={[styles.wrapper, wrapperStyle]}>
+        <Header
+          changeSelectedTab={changeSelectedTab}
+          selectedTab={selectedTab}
+        />
+        <View style={styles.cardContentWrapper}>
+          {renderedTab}
+          <Show when={selectedTab === 'Matches'}>
+            <View style={styles.csButton}>
+              <BaseButton
+                label="Talk to us"
+                size="sm"
+                icon={
+                  <FastImage
+                    source={require('@images/chat-list-screen/help-icon.webp')}
+                    style={styles.helpIcon}
+                  />
+                }
+                onPress={navigateToCSChatRoom}
+              />
+              <Show when={isUnread}>
+                <View style={styles.unreadIndicator}>
+                  <StyledText style={styles.unreadText} variant="c2-m">
+                    1
+                  </StyledText>
+                </View>
+              </Show>
+            </View>
+          </Show>
+        </View>
       </View>
-    </View>
+    </ScreenFrame>
   );
 };
 
