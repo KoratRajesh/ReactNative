@@ -180,6 +180,7 @@ Props) => {
             >
               <LottieView
                 autoPlay
+                renderMode="HARDWARE"
                 resizeMode="cover"
                 source={require('@lottie/match-recommendation/memes-in-common.json')}
                 style={styles.lottie}

@@ -52,6 +52,7 @@ const LockedInsightsBottomSheet = forwardRef<BottomSheetRef>((_, ref) => {
               autoPlay
               loop
               cacheComposition={false}
+              renderMode="HARDWARE"
               source={require('@assets/lottie/personality-insights/pi_without_bg.json')}
               speed={1}
               style={{

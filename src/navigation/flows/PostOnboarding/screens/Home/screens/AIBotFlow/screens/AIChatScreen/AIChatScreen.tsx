@@ -548,6 +548,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
           >
             <LottieView
               autoPlay
+              renderMode="HARDWARE"
               resizeMode="contain"
               source={require('@lottie/ai-chat/ai-typing.json')}
               style={styles.aiTyping}
