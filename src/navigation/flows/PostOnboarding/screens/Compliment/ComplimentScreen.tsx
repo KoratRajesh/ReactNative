@@ -39,7 +39,7 @@ import { QueryKeyGenerator } from '@utils';
 
 const ComplimentScreen = ({ navigation, route }: Props) => {
   const scrollRef = useRef<ScrollView>(null);
-  const { index, section: selectedSection } = route.params;
+  const { index, section: selectedSection, memes } = route.params;
   const { data: availableItems, checkForSubscriptionOfferEligibility } =
     useFetchAvailableItems();
   const successSheetRef = useRef<BottomSheetRef>(null);
@@ -429,6 +429,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
               initialParams={{
                 index,
                 section: selectedSection,
+                memes,
               }}
             />
           </ScrollView>

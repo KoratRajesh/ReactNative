@@ -30,7 +30,7 @@ const RenderedComponent = ({ initialParams }: Props) => {
     return matchList[0];
   }, [matchList]);
 
-  const { index, section } = initialParams;
+  const { index, section, memes } = initialParams;
 
   const selectedSection = useMemo(() => {
     if (!localComplimentData) return 'PHOTO_DUMP';
@@ -93,7 +93,10 @@ const RenderedComponent = ({ initialParams }: Props) => {
       componentToRender = (
         <Memes
           index={section === 'UGC_MEMES' ? index : 0}
-          memes={localMatch.otherUserProfile.ugcUserData.profileUgcMemes.items}
+          memes={
+            memes ??
+            localMatch.otherUserProfile.ugcUserData.profileUgcMemes.items
+          }
         />
       );
       break;
