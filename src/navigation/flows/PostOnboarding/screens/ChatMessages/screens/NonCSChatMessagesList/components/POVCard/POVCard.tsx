@@ -38,14 +38,6 @@ Props) => {
 
   const [currentIndex, setCurrentIndex] = useState(0);
 
-  // const compatibleTagsCard = povDetails.filter(
-  //   (a) => a.cardType === 'compatible_tags'
-  // )[0];
-
-  // const scrolledOneTime = useRef(false);
-
-  // const memes = povDetails.filter((a) => a.cardType !== 'compatible_tags');
-
   const listToRender = useMemo(() => {
     const modifiedList = [...povDetails];
     if (version == 0) {
@@ -53,45 +45,6 @@ Props) => {
     }
     return modifiedList.filter((item) => item.cardType === 'schmooze_predicts');
   }, [povDetails, version]);
-
-  /*
-  useEffect(() => {
-    if (scrolledOneTime.current) return;
-
-    setTimeout(() => {
-      if (currentIndex === 0) {
-        carouselRef.current?.scrollTo({
-          index: 1,
-          animated: true,
-        });
-      }
-      setTimeout(() => {
-        scrolledOneTime.current = true;
-        if (currentIndex === 1) {
-          carouselRef.current?.scrollTo({
-            index: 0,
-            animated: true,
-          });
-        }
-      }, 4000);
-    }, 4000);
-  }, [currentIndex]);
-  */
-
-  // const renderItem = ({ index }) => {
-  //   if (index === 0 && version == 2) {
-  //     return <CompatibleCategories card={compatibleTagsCard} />;
-  //   }
-
-  //   return (
-  //     <MemeCarousel
-  //       memes={memes}
-  //       onPressMeme={(index) => {
-  //          onOpenFullScreen(index);
-  //       }}
-  //     />
-  //   );
-  // };
 
   const renderItem = ({ item: povItem }) => {
     return (
