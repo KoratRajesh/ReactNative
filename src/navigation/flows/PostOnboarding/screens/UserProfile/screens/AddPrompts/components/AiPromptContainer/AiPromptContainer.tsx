@@ -5,16 +5,15 @@ import {
   BottomSheet,
   BottomSheetRef,
   Show,
-  SparkleIcon,
   StyledText,
 } from '@components';
 import { useRef, useState } from 'react';
 
+import FastImage from 'react-native-fast-image';
 import PromptFedbackSheet from '../PromptFedbackSheet';
 import type { Props } from './types';
 import Toast from 'react-native-toast-message';
 import { View } from 'react-native';
-import { colors } from '@foundation';
 import styles from './styles';
 
 const AiPromptContainer = ({
@@ -64,14 +63,20 @@ const AiPromptContainer = ({
     <View style={styles.wrapper}>
       <View style={styles.textWrapper}>
         <View style={styles.titleWrapper}>
-          <SparkleIcon color={colors.primary.blueShadesBlue_4} size={12} />
+          <FastImage
+            source={require('@images/ai-bot-screen/ai-bot.webp')}
+            style={{
+              height: 16,
+              width: 16,
+            }}
+          />
           <StyledText style={styles.title} variant="b2-m">
             Schmooze AI suggests
           </StyledText>
         </View>
         <AnimatedText
           content={suggestionText}
-          duration={500}
+          duration={250}
           variant="b2"
           onFinish={() => setShowFeedbackButtons(true)}
         />

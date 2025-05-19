@@ -153,6 +153,8 @@ const AddBio = ({
       properties: { prompt: selectedPrompt, response: aiFeedback },
     });
     textInputRef.current?.setNativeProps({ text: aiFeedback });
+    setBioText(aiFeedback);
+    isTypingFirstTime.current = true;
     setUiState((prev) => ({
       ...prev,
       isAiPromptVisible: false,

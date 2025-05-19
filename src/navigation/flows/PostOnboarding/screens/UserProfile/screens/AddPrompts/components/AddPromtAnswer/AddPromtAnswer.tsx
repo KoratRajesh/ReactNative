@@ -105,6 +105,8 @@ const AddPromtAnswer = ({
       properties: { prompt: selectedPrompt, response: aiFeedback },
     });
     textInputRef.current?.setNativeProps({ text: aiFeedback });
+    setAnswer(aiFeedback);
+    isTypingFirstTime.current = true;
     setUiState((prev) => ({
       ...prev,
       isAiPromptVisible: false,
