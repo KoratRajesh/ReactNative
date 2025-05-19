@@ -381,9 +381,9 @@ const transformInitData = (rawData: Init_Raw) => {
     isNotificationCentreEnabled:
       rawData.is_notification_centre_enabled ?? false,
     onbIntroVideo: {
-      male: rawData.onb_intro_video.Male,
-      female: rawData.onb_intro_video.Female,
-      nonBinary: rawData.onb_intro_video['Non-Binary'],
+      male: rawData.onb_intro_video?.Male,
+      female: rawData.onb_intro_video?.Female,
+      nonBinary: rawData.onb_intro_video?.['Non-Binary'],
     },
   };
   return transformedData;
