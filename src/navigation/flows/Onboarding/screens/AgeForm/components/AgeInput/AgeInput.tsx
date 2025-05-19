@@ -4,6 +4,7 @@ import {
   RefObject,
   forwardRef,
   useCallback,
+  useEffect,
   useImperativeHandle,
   useRef,
   useState,
@@ -118,7 +119,11 @@ const AgeInput = forwardRef<AgeRefProps, Props>(
       },
       [ageData, isValidAge]
     );
-
+    useEffect(() => {
+      if (dayRef.current) {
+        dayRef.current.focus();
+      }
+    }, [dayRef]);
     return (
       <View style={styles.container}>
         <View style={styles.wrapper}>

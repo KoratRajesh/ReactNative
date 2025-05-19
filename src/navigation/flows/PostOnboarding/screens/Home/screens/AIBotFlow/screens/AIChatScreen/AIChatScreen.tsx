@@ -497,7 +497,6 @@ const AIChatScreen = ({ navigation, route }: Props) => {
       ? data?.paywallDetails?.status === 'ENABLED'
       : false;
   }, [data?.paywallDetails]);
-
   return (
     <ScreenFrame shouldCloseKeyboard={false}>
       <FastImage
