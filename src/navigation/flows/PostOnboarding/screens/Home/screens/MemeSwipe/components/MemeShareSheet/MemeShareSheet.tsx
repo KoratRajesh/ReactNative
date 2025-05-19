@@ -33,7 +33,7 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
         if (onSubmit) {
           onSubmit();
         }
-      }, 500);
+      }, 600);
     };
 
     const [chatList, setChatList] = useState<ChatRoom[]>();
