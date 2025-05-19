@@ -275,8 +275,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
     if (navigation.canGoBack()) {
       if (route.params.onSuccess) {
         route.params.onSuccess(
-          selectedPlans[index].sku.groupType,
-          `You bought ${selectedPlans[index].label.slice(4)}`,
+          selectedPlans[index]?.sku?.groupType,
+          `You bought ${selectedPlans[index]?.label?.slice(4)}`,
           purchaseTrackerRef.current
         );
       }
