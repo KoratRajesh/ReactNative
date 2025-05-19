@@ -386,15 +386,18 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     setInitialData();
   }, [setInitialData]);
 
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
   useEffect(() => {
-    const listener = Keyboard.addListener('keyboardDidShow', (event) => {
-      scrollRef.current?.scrollTo({
-        y: event.endCoordinates.height,
-        animated: true,
-      });
-    });
-
-    return () => listener.remove();
+    const listenerShow = Keyboard.addListener('keyboardDidShow', (event) =>
+      setKeyboardHeight(event.endCoordinates.height)
+    );
+    const listenerHide = Keyboard.addListener('keyboardDidHide', () =>
+      setKeyboardHeight(0)
+    );
+    return () => {
+      listenerShow.remove();
+      listenerHide.remove();
+    };
   }, []);
 
   if (!localMatch) {
@@ -413,7 +416,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         />
         <KeyboardAdjustableFrame
           style={{
-            marginBottom: 8,
+            marginBottom: keyboardHeight > 0 ? 8 : 24,
           }}
         >
           <ScrollView
@@ -433,11 +436,17 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
               }}
             />
           </ScrollView>
-
-          <ComplimentSection
-            section="artists"
-            onPressSend={onPressCompliment}
-          />
+          <View
+            style={{
+              paddingBottom:
+                Platform.OS === 'ios' ? (keyboardHeight > 300 ? 16 : 0) : 0,
+            }}
+          >
+            <ComplimentSection
+              section="artists"
+              onPressSend={onPressCompliment}
+            />
+          </View>
         </KeyboardAdjustableFrame>
       </View>
       <BottomSheet

@@ -26,9 +26,11 @@ const styles = StyleSheet.create({
   },
   nameText: {
     color: colors.typography.onyx,
+  },
+  nameView: {
     height: nameHeight,
     paddingHorizontal: 8,
-    textAlignVertical: 'center',
+    paddingTop: 6,
   },
   scrollView: {
     alignItems: 'center',

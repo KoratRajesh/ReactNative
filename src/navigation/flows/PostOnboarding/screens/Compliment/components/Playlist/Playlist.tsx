@@ -99,9 +99,11 @@ const Playlist = ({ playlist, index }: Props) => {
           height: itemHeight - nameHeight,
         }}
       />
-      <StyledText numberOfLines={1} style={styles.nameText} variant="b2-m">
-        {item.name}
-      </StyledText>
+      <View style={styles.nameView}>
+        <StyledText numberOfLines={1} style={styles.nameText} variant="b2-m">
+          {item.name}
+        </StyledText>
+      </View>
     </View>
   );
 

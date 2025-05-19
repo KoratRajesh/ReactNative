@@ -8,18 +8,22 @@ const itemWidth = 6 * smallW + 5 * gutter;
 const gap = gutter;
 
 const styles = StyleSheet.create({
-  answer: { color: colors.typography.onyx },
+  answer: {
+    color: colors.typography.vampireBlack,
+  },
   bottomWrapper: {
     justifyContent: 'flex-end',
     paddingHorizontal: 20,
   },
   compliment: { marginTop: dimensions[2] },
+  info: { gap: dimensions[2] },
+  prompt: { color: colors.typography.onyx },
   promptWrapper: {
     backgroundColor: colors.monoVariants.chillGrey_1,
     borderColor: colors.monoVariants.chillGrey_2,
     borderRadius: borderRadii.md,
     borderWidth: borderWidths.thin,
-    gap: dimensions[3],
+    gap: dimensions[4],
     height: 267,
     justifyContent: 'center',
     marginRight: gap,

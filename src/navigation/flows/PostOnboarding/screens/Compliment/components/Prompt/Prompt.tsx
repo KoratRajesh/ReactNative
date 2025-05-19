@@ -35,12 +35,14 @@ const Prompt = ({ bioPromptResponses, index }: Props) => {
           source={require('@images/common/quoteGreen.webp')}
           style={styles.quoteImage}
         />
-        <StyledText style={styles.answer} variant="b2-mi">
-          {item.prompt}
-        </StyledText>
-        <StyledText numberOfLines={5} variant="h4">
-          {item.response}
-        </StyledText>
+        <View style={styles.info}>
+          <StyledText style={styles.prompt} variant="b2-mi">
+            {item.prompt}
+          </StyledText>
+          <StyledText numberOfLines={8} style={styles.answer} variant="h4">
+            {item.response}
+          </StyledText>
+        </View>
       </View>
     );
   };
