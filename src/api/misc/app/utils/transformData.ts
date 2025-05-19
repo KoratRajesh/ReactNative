@@ -3,6 +3,18 @@ import { InitData, InitDataPublic, InitDataPublicRaw, Init_Raw } from '@types';
 const transformInitData = (rawData: Init_Raw) => {
   const { delete_profile, ugc_terms_and_conditions } = rawData;
   const transformedData: InitData = {
+    matchFeedbackConfig: {
+      isMatchFeedbackEnabled:
+        rawData.match_feedback_config.is_match_feedback_enabled ?? false,
+      matchFeedbackMinimumSpacing:
+        rawData.match_feedback_config.match_feedback_minimum_spacing ?? 0,
+      matchFeedbackStartingPosition:
+        rawData.match_feedback_config.match_feedback_starting_position ?? 0,
+      maxFeedbackSectionCount:
+        rawData.match_feedback_config.max_feedback_section_count ?? 0,
+      remainingMatchFeedbackCount:
+        rawData.match_feedback_config.remaining_match_feedback_count ?? 0,
+    },
     schmoozedYouConfig: {
       complimentsSlotSize:
         rawData.schmoozed_you_config.compliments_slot_size ?? 4,
@@ -29,7 +41,6 @@ const transformInitData = (rawData: Init_Raw) => {
     purchaseScreenOffersMap: transformPurchaseScreenOffersMap(
       rawData.purchase_screen_offers_map
     ),
-    isMatchFeedbackEnabled: rawData.is_match_feedback_enabled ?? false,
     showPositiveReactionNudge: rawData.show_positive_reaction_nudge ?? false,
     isValentineCampaignActive: rawData.is_valentine_campaign_active ?? false,
     isWomensDayCampaignActive: rawData.is_womens_day_campaign_active ?? false,
@@ -273,10 +284,6 @@ const transformInitData = (rawData: Init_Raw) => {
     isLaunched: rawData.is_launched,
     isEarlyUserFlowEnabled: rawData.is_early_user_flow_enabled,
     userAppConfig: {
-      maxMatchFeedbackSectionCount:
-        rawData.user_app_config.maxMatchFeedbackSectionCount ?? 0,
-      remainingMatchFeedbackCount:
-        rawData.user_app_config.remainingMatchFeedbackCount ?? 0,
       memeVibeModalShown: rawData.user_app_config.memeVibeModalShown ?? false,
       swiggyCampaignShownDate:
         rawData.user_app_config.swiggyCampaignShownDate ?? '',

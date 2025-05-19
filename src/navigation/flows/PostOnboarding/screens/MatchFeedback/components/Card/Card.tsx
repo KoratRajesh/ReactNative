@@ -64,7 +64,7 @@ const Card = ({ userId, onSuccess }: CardWithDataProps) => {
 
 const CardContent = ({ userData, onSuccess }: Props) => {
   const { data: maxMatchFeedbackSection = 0 } = useFetchInitData({
-    select: (data) => data.userAppConfig.maxMatchFeedbackSectionCount,
+    select: (data) => data.matchFeedbackConfig.maxFeedbackSectionCount,
   });
   const { matchDetails, otherUserProfile, matchCompatibility } = userData;
   const [isPovCardVisible, setIsPovCardVisible] = useState(false);
@@ -156,7 +156,7 @@ const CardContent = ({ userData, onSuccess }: Props) => {
       onSelect: () => void
     ) => {
       setMatchFeedbackData((prev) => {
-        if (filteredKeyCount > 4 && !(key in prev)) {
+        if (filteredKeyCount > maxMatchFeedbackSection && !(key in prev)) {
           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
           Toast.show({
             visibilityTime: 2500,

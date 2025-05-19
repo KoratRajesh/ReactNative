@@ -101,8 +101,8 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   const { data: userAppConfig } = useFetchInitData({
     select: (data) => ({
       remainingMatchFeedbackCount:
-        data.userAppConfig.remainingMatchFeedbackCount,
-      isMatchFeedbackEnabled: data.isMatchFeedbackEnabled,
+        data.matchFeedbackConfig.remainingMatchFeedbackCount,
+      isMatchFeedbackEnabled: data.matchFeedbackConfig.isMatchFeedbackEnabled,
     }),
   });
   const { mutate: viewProfileMutate } = useViewProfileMutation({

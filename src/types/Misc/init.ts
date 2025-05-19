@@ -215,7 +215,13 @@ interface Init_Raw {
       ROSE: string;
     };
   };
-  is_match_feedback_enabled: boolean;
+  match_feedback_config: {
+    is_match_feedback_enabled: boolean;
+    remaining_match_feedback_count: number;
+    max_feedback_section_count: number;
+    match_feedback_starting_position: number;
+    match_feedback_minimum_spacing: number;
+  };
 }
 
 interface UgcPublishSection {
@@ -297,8 +303,6 @@ interface UserAppConfig {
   swiggyCouponChatIds: string[];
   swiggyFirstCouponApiCall: boolean;
   memeVibeModalShown: boolean;
-  remainingMatchFeedbackCount: number;
-  maxMatchFeedbackSectionCount: number;
 }
 
 interface Chat {
