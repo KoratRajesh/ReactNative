@@ -1,5 +1,5 @@
 package com.schmoozeapps.schmooze
-import expo.modules.splashscreen.SplashScreenManager
+//import expo.modules.splashscreen.SplashScreenManager
 
 import android.os.Build
 import android.os.Bundle

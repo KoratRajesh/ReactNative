@@ -1,7 +1,6 @@
-import * as SplashScreen from 'expo-splash-screen';
 import * as Updates from 'expo-updates';
 
-import { LogBox, StatusBar, View } from 'react-native';
+import { ActivityIndicator, LogBox, StatusBar, View } from 'react-native';
 
 import DeepLinking from '@navigation/DeepLinking';
 import { Navigator } from '@navigation';
@@ -9,9 +8,6 @@ import { Show } from '@components';
 import { colors } from '@foundation';
 import { useEffect } from 'react';
 import { useInit } from '@hooks';
-
-// Keep the splash screen visible till we hide it...
-SplashScreen.preventAutoHideAsync();
 
 if (__DEV__) {
   import('../reactotron.config');
@@ -46,20 +42,34 @@ const App = () => {
   useEffect(() => {
     if (isInitComplete) {
       onFetchUpdateAsync().then(() => {
-        SplashScreen.hideAsync();
+        // SplashScreen.hideAsync();
       });
     }
   }, [isInitComplete]);
 
   // const { refetch } = useUserDetailsQuery();
   return (
-    <View style={{ flex: 1 }}>
+    <View style={{ flex: 1, backgroundColor: colors.common.white }}>
       <StatusBar
         translucent
         backgroundColor={colors.common.transparent}
         barStyle="dark-content"
       />
-      <Show when={isInitComplete}>
+      <Show
+        when={isInitComplete}
+        fallback={
+          <View
+            style={{
+              flex: 1,
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundColor: colors.common.white,
+            }}
+          >
+            <ActivityIndicator size="large" />
+          </View>
+        }
+      >
         <DeepLinking>
           <Navigator />
         </DeepLinking>

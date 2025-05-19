@@ -14,47 +14,79 @@ public class AppDelegate: ExpoAppDelegate, UNUserNotificationCenterDelegate {
   var reactNativeFactory: RCTReactNativeFactory?
 
   public override func application(
-    _ application: UIApplication,
-    didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
+      _ application: UIApplication,
+      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
   ) -> Bool {
+      let delegate = ReactNativeDelegate()
+      let factory = ExpoReactNativeFactory(delegate: delegate)
+      delegate.dependencyProvider = RCTAppDependencyProvider()
 
-    let delegate = ReactNativeDelegate()
-    let factory = ExpoReactNativeFactory(delegate: delegate)
-    delegate.dependencyProvider = RCTAppDependencyProvider()
+      reactNativeDelegate = delegate
+      reactNativeFactory = factory
+      bindReactNativeFactory(factory)
 
-    reactNativeDelegate = delegate
-    reactNativeFactory = factory
-    bindReactNativeFactory(factory)
-
-#if os(iOS) || os(tvOS)
-    window = UIWindow(frame: UIScreen.main.bounds)
-    // Configure Firebase
-    FirebaseApp.configure()
-
-    // Configure WebEngage
-    WebEngage.sharedInstance().application(application, didFinishLaunchingWithOptions: launchOptions)
-    if #available(iOS 10.0, *) {
-      UNUserNotificationCenter.current().delegate = self
-    }
-
-    // Start React Native
-    factory.startReactNative(
-      withModuleName: "main",
-      in: window,
-      launchOptions: launchOptions
-    )
-
-    // Set root view background color
-    if let rootView = window?.rootViewController?.view {
-      if #available(iOS 13.0, *) {
-        rootView.backgroundColor = .systemBackground
-      } else {
-        rootView.backgroundColor = .white
+      window = UIWindow(frame: UIScreen.main.bounds)
+      FirebaseApp.configure()
+      WebEngage.sharedInstance().application(application, didFinishLaunchingWithOptions: launchOptions)
+      if #available(iOS 10.0, *) {
+          UNUserNotificationCenter.current().delegate = self
       }
-    }
-#endif
 
-    return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+      factory.startReactNative(
+          withModuleName: "main",
+          in: window,
+          launchOptions: launchOptions
+      )
+
+    if let rootViewController = window?.rootViewController {
+        let rootView = rootViewController.view!
+        rootView.backgroundColor = UIColor(named: "SplashScreenBackground") // Fallback color
+        rootView.frame = window!.bounds
+        rootView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+
+        // Add splash screen image view
+        let splashImageView = UIImageView(image: UIImage(named: "SplashScreenLogo"))
+        splashImageView.contentMode = .scaleAspectFill
+        splashImageView.clipsToBounds = true
+        splashImageView.translatesAutoresizingMaskIntoConstraints = false
+        rootView.addSubview(splashImageView)
+
+        // Pin image view to superview edges (ignoring safe areas)
+        NSLayoutConstraint.activate([
+            splashImageView.leadingAnchor.constraint(equalTo: rootView.leadingAnchor),
+            splashImageView.trailingAnchor.constraint(equalTo: rootView.trailingAnchor),
+            splashImageView.topAnchor.constraint(equalTo: rootView.topAnchor),
+            splashImageView.bottomAnchor.constraint(equalTo: rootView.bottomAnchor)
+        ])
+
+        // Set image view background color as fallback
+        splashImageView.backgroundColor = UIColor(named: "SplashScreenBackground")
+
+        // Disable safe area insets to ensure full-screen coverage
+        if #available(iOS 11.0, *) {
+            rootViewController.viewRespectsSystemMinimumLayoutMargins = false
+            rootViewController.additionalSafeAreaInsets = .zero
+        }
+
+        // Ensure React Native view fills the root view and overlays splash image
+        if let reactNativeView = rootView.subviews.first(where: { $0 !== splashImageView }) {
+            reactNativeView.frame = rootView.bounds
+            reactNativeView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            reactNativeView.translatesAutoresizingMaskIntoConstraints = false
+            // Pin React Native view to superview edges
+            NSLayoutConstraint.activate([
+                reactNativeView.leadingAnchor.constraint(equalTo: rootView.leadingAnchor),
+                reactNativeView.trailingAnchor.constraint(equalTo: rootView.trailingAnchor),
+                reactNativeView.topAnchor.constraint(equalTo: rootView.topAnchor),
+                reactNativeView.bottomAnchor.constraint(equalTo: rootView.bottomAnchor)
+            ])
+            rootView.bringSubviewToFront(reactNativeView) // Ensure React Native view is on top
+        }
+    }
+
+    window?.makeKeyAndVisible()
+
+      return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
   // MARK: - Push Notification Delegates
