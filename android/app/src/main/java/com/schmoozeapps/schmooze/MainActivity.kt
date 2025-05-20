@@ -1,5 +1,4 @@
 package com.schmoozeapps.schmooze
-//import expo.modules.splashscreen.SplashScreenManager
 
 import android.os.Build
 import android.os.Bundle
@@ -8,21 +7,33 @@ import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled
 import com.facebook.react.defaults.DefaultReactActivityDelegate
-
+import com.webengage.sdk.android.WebEngage;
 import expo.modules.ReactActivityDelegateWrapper
-import android.content.Intent
-import androidx.appcompat.app.AppCompatActivity
+import android.os.Looper
+import android.util.Log
+import com.google.firebase.messaging.FirebaseMessaging
 
 class MainActivity : ReactActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
-    // Set the theme to AppTheme BEFORE onCreate to support
-    // coloring the background, status bar, and navigation bar.
-    // This is required for expo-splash-screen.
-    // setTheme(R.style.AppTheme);
-    // @generated begin expo-splashscreen - expo prebuild (DO NOT MODIFY) sync-f3ff59a738c56c9a6119210cb55f0b613eb8b6af
-    // SplashScreenManager.registerOnActivity(this)
-    // @generated end expo-splashscreen
+
     super.onCreate(null)
+      try {
+
+          FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
+              try {
+                  val token: String? = task.result
+                  Log.d("firebase--token", token.toString())
+                  WebEngage.get().setRegistrationID(token)
+              } catch (e: Exception) {
+                  e.printStackTrace()
+              }
+          }
+      } catch (e:Exception) {
+          // handle exception
+      }
+      android.os.Handler(Looper.getMainLooper()).postDelayed({
+          window.setBackgroundDrawable(null)
+      }, 5000)
   }
 
   /**
