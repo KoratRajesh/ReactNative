@@ -6,7 +6,7 @@ import {
 } from '@utils';
 import { ReviewState, UserProfile } from '@types';
 import { UseQueryOptions, useQuery } from '@tanstack/react-query';
-import { useAuth, useSignInStatus } from '../auth';
+import { useAuth } from '../auth';
 
 import Constants from 'expo-constants';
 import { getUserProfile } from '@api';
@@ -30,7 +30,6 @@ const useUserDetailsQuery = <T = UserProfile>({
 }: Options<T> = {}) => {
   const authToken = useAuth((auth) => auth.token);
   const clearAuthData = useAuth((auth) => auth.clearAuthData);
-  const { isSignedIn } = useSignInStatus();
 
   const userDetailsQuery = useQuery({
     queryKey: QueryKeyGenerator.SelfUser(),
@@ -44,7 +43,7 @@ const useUserDetailsQuery = <T = UserProfile>({
       return data;
     },
     cacheTime: Infinity,
-    enabled: isSignedIn,
+    enabled: false,
     refetchOnReconnect: true,
     refetchOnWindowFocus: true,
     refetchOnMount: false,
@@ -133,6 +132,8 @@ const getUserDataFromStorage = () => {
     isResetOperationPending: false,
     pauseStatus: false,
     showRatingCard: false,
+    retryVerificationAfterTs: 0,
+    hasEnabledReadReceipts: false,
   };
   return userData;
 };
