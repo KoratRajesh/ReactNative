@@ -8,9 +8,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import styles from './styles';
 import { AnalyticsManager, EventEnum } from '@managers';
 import Toast from 'react-native-toast-message';
+import { useMatchFeedbackNudge } from '@hooks';
 
 const MatchFeedbackScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
+  const { submitFeedback } = useMatchFeedbackNudge();
   const wrapperStyle = {
     paddingTop: Math.max(dimensions[12], top),
   };
@@ -24,6 +26,7 @@ const MatchFeedbackScreen = ({ navigation, route }: Props) => {
   }, []);
 
   const onSuccess = () => {
+    submitFeedback();
     Toast.show({
       type: 'successToast',
       text1: `Feedback received! We will use this to show you better profiles.`,

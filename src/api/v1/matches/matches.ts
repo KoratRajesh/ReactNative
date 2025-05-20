@@ -154,7 +154,7 @@ const getShouldShowMatchFeedback = async ({
       headers: getHeaders({ authToken }),
     }
   );
-  return response;
+  return response.data;
 };
 
 const sendMatchFeedback = async ({

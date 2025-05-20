@@ -22,6 +22,7 @@ import {
   useFetchInitData,
   useFetchSyBucketData,
   useInitDataMutation,
+  useMatchFeedbackNudge,
   useReactToMatchMutation,
   useViewProfileMutation,
 } from '@hooks';
@@ -67,11 +68,11 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
   const { data: config } = useFetchInitData();
   const shouldShowModal = useRef(false);
   const { mutate: viewProfileMutate } = useViewProfileMutation({
-    onSuccess: () => {
-      //TODO: set logic based on response
-      shouldShowModal.current = true;
+    onSuccess: (data) => {
+      if (typeof data !== 'boolean') checkSchmoozeNudge(data ?? {});
     },
   });
+  const { setMatchFeedbackNudge } = useMatchFeedbackNudge();
   const { mutate: initMutate } = useInitDataMutation();
 
   const { checkForRefetch } = useFetchSyBucketData();
@@ -96,6 +97,20 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       checkForRefetch();
     },
   });
+
+  const checkSchmoozeNudge = useCallback(
+    (list: Record<string, number>) => {
+      const userId = route?.params?.item?.otherUserProfile?.userId;
+      const count = config?.syFullViewNudgeToSchmoozeThreshold ?? 0;
+      if (count > 0 && list[userId] === count) {
+        shouldShowModal.current = true;
+      }
+    },
+    [
+      config?.syFullViewNudgeToSchmoozeThreshold,
+      route?.params?.item?.otherUserProfile?.userId,
+    ]
+  );
 
   const handlePostMatchAction = useCallback(() => {
     if (actionRef.current === 'snooze') {
@@ -165,6 +180,12 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
           match_id: currentMatch?.otherUserProfile.userId ?? -1,
         },
       });
+      setMatchFeedbackNudge({
+        name: currentMatch?.otherUserProfile.firstName ?? '',
+        photoUrl: currentMatch?.otherUserProfile.userMedia[0].photoUrl ?? '',
+        userId: currentMatch?.otherUserProfile.userId ?? -1,
+        itsSchmooze: type !== 'snooze',
+      });
       mutate({
         matchId: currentMatch?.otherUserProfile.userId ?? -1,
         isVerified: currentMatch?.otherUserProfile.isProfileVerified ?? false,
@@ -177,10 +198,13 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       });
     },
     [
+      currentMatch?.otherUserProfile.firstName,
       currentMatch?.otherUserProfile.isProfileVerified,
       currentMatch?.otherUserProfile.userId,
+      currentMatch?.otherUserProfile.userMedia,
       mutate,
       queryClient,
+      setMatchFeedbackNudge,
     ]
   );
 

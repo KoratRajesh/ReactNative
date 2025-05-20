@@ -10,7 +10,7 @@ import { useAuth } from '../auth';
 import { getShouldShowMatchFeedback } from '@api';
 
 type APIResponse = Awaited<ReturnType<typeof getShouldShowMatchFeedback>>;
-type QueryData = APIResponse['data'];
+type QueryData = APIResponse;
 interface Options<TData>
   extends Omit<
     UseQueryOptions<QueryData, unknown, TData, string[]>,
@@ -38,7 +38,7 @@ const useShouldShowMatchFeedback = <T = QueryData>({
         authToken,
         otherUserId,
       });
-      return data.data;
+      return data;
     },
     enabled: false, //prevents auto-run on mount
     refetchOnReconnect: false,

@@ -23,9 +23,11 @@ import {
   useFetchInitData,
   useMatchEquationQuery,
   useMatchFeedbackNudge,
+  useShouldShowMatchFeedback,
   useSwipeContentMutation,
   useSwipeableContent,
   useUserDetailsQuery,
+  useViewProfileMutation,
 } from '@hooks';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { QueryKeyGenerator, getCanFetchMoreMatches } from '@utils';
@@ -336,25 +338,58 @@ const MemeSwipeScreen = () => {
     });
   };
 
+  //Match Feedback logic start
   const whatDidYouLikeSheetRef = useRef<BottomSheetRef>(null);
-  const { matchFeedbackNudgeData } = useMatchFeedbackNudge();
-  useEffect(() => {
-    console.log('----=-===-=->000');
-    if (matchFeedbackNudgeData) {
-      console.log('----=-===-=->111');
-      whatDidYouLikeSheetRef.current?.present();
-    }
-  }, [matchFeedbackNudgeData]);
+  const shownUserIdsRef = useRef<Set<number>>(new Set());
+  const { matchFeedbackNudgeData, updateRemainingCount } =
+    useMatchFeedbackNudge();
+  const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
+  const { mutate: viewProfileMutate } = useViewProfileMutation({
+    onSettled: () => updateRemainingCount(),
+  });
+  const { refetch: checkMatch } = useShouldShowMatchFeedback({
+    otherUserId: selectedUserId,
+  });
 
   const onPressHelpUsKnowType = async () => {
     whatDidYouLikeSheetRef.current?.dismiss();
     setTimeout(() => {
       navigation.navigate('MatchFeedback', {
         from: 'PR',
-        userId: matchFeedbackNudgeData?.userId ?? -1,
+        userId: matchFeedbackNudgeData?.profile?.userId ?? -1,
       });
     }, 100);
   };
+
+  const checkShouldShowModal = useCallback(async () => {
+    const response = await checkMatch();
+    if (response.data && selectedUserId) {
+      shownUserIdsRef.current.add(selectedUserId);
+      whatDidYouLikeSheetRef.current?.present();
+      viewProfileMutate({
+        payload: {
+          flow_name: 'MATCH_FEEDBACK_VIEW',
+          other_user_ids: [selectedUserId],
+        },
+      });
+    } else {
+      setSelectedUserId(null);
+    }
+  }, [checkMatch, selectedUserId, viewProfileMutate]);
+
+  useEffect(() => {
+    if (selectedUserId && !shownUserIdsRef.current.has(selectedUserId)) {
+      checkShouldShowModal();
+    }
+  }, [checkShouldShowModal, selectedUserId]);
+
+  useEffect(() => {
+    const currentId = matchFeedbackNudgeData?.profile?.userId;
+    if (currentId && !shownUserIdsRef.current.has(currentId)) {
+      setSelectedUserId(currentId);
+    }
+  }, [matchFeedbackNudgeData]);
+  // Feedback logic end
 
   return (
     <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
@@ -466,11 +501,11 @@ const MemeSwipeScreen = () => {
         <MemeReasonBottomSheet />
       </BottomSheet>
       <NewInsightSnackbar openFullScreen={openMemeInsights} />
-      <BottomSheet ref={whatDidYouLikeSheetRef} handleComponent={null}>
+      <BottomSheet ref={whatDidYouLikeSheetRef}>
         <MatchRecFeedbackSheet
           from="PR"
-          photoUrl={matchFeedbackNudgeData?.photoUrl ?? ''}
-          userName={matchFeedbackNudgeData?.name ?? ''}
+          photoUrl={matchFeedbackNudgeData?.profile?.photoUrl ?? ''}
+          userName={matchFeedbackNudgeData?.profile?.name ?? ''}
           onPressHelpUsKnowType={onPressHelpUsKnowType}
         />
       </BottomSheet>

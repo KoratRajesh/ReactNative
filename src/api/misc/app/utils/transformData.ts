@@ -15,6 +15,8 @@ const transformInitData = (rawData: Init_Raw) => {
       remainingMatchFeedbackCount:
         rawData.match_feedback_config.remaining_match_feedback_count ?? 0,
     },
+    syFullViewNudgeToSchmoozeThreshold:
+      rawData.sy_full_view_nudge_to_schmooze_threshold ?? 0,
     schmoozedYouConfig: {
       complimentsSlotSize:
         rawData.schmoozed_you_config.compliments_slot_size ?? 4,

@@ -30,6 +30,7 @@ import {
   useFetchOfferProducts,
   useInitDataMutation,
   useLocalComplimentData,
+  useMatchFeedbackNudge,
   useMemeSwipeEditProfileHandler,
   usePendingMatches,
   useReactToMatchMutation,
@@ -190,6 +191,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   });
 
   const [action, setAction] = useState<MatchReaction | ''>('');
+  const { setMatchFeedbackNudge } = useMatchFeedbackNudge();
 
   const navigateBack = useCallback(() => {
     const stepsToGoBack = route.params.parent === 'match-fue' ? 2 : 1;
@@ -299,6 +301,12 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             config.matchRecCount + (config.firstMatchRecShown ? 2 : 1),
         });
       }
+      setMatchFeedbackNudge({
+        name: localMatchData?.otherUserProfile.firstName ?? '',
+        photoUrl: localMatchData?.otherUserProfile.userMedia[0].photoUrl ?? '',
+        userId: localMatchData?.otherUserProfile.userId ?? -1,
+        itsSchmooze: type !== 'snooze',
+      });
       if (localMatchData && flow === 'normal' && type === 'schmooze') {
         if (
           localMatchData.otherUserProfile.popularProfileMeta.isPopularProfile
@@ -391,6 +399,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       mutate,
       nudgePrompted,
       route.params.type,
+      setMatchFeedbackNudge,
       shouldNudgeToVerify,
       updateInitData,
     ]

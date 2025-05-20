@@ -222,6 +222,7 @@ interface Init_Raw {
     match_feedback_starting_position: number;
     match_feedback_minimum_spacing: number;
   };
+  sy_full_view_nudge_to_schmooze_threshold: number;
 }
 
 interface UgcPublishSection {

@@ -11,7 +11,7 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { useFetchAvailableItems, useMatchFeedbackNudge } from '@hooks';
+import { useFetchAvailableItems } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { colors, dimensions } from '@foundation';
 
@@ -33,7 +33,6 @@ const SchmoozedYouSheet = ({
   const opacity = useRef(new RnAnimated.Value(0));
 
   const { data: availableItems } = useFetchAvailableItems();
-  const { setMatchFeedbackNudge } = useMatchFeedbackNudge();
 
   const navigateToMemes = () => {
     AnalyticsManager.logEvent({
@@ -47,10 +46,6 @@ const SchmoozedYouSheet = ({
       navigateToSwipeMemes();
     }
   };
-
-  useEffect(() => {
-    setMatchFeedbackNudge({ name, photoUrl, userId });
-  }, [setMatchFeedbackNudge, name, photoUrl, userId]);
 
   // useEffect(() => {
   //   AnalyticsManager.logEvent({

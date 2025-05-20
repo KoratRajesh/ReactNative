@@ -351,6 +351,13 @@ export interface ToggleEmailNotificationStatusApiPayload extends BasePayload {
   };
 }
 
+export interface ViewProfileApiResponse {
+  success: boolean;
+  data?: {
+    sy_full_view?: Record<string, number>;
+  };
+}
+
 export interface SaveAltEmailApiPayload extends BasePayload {
   payload: {
     alt_email?: string;
