@@ -288,6 +288,13 @@ const createAxiosClient = (): AxiosInstance => {
     },
 
     async (error) => {
+      if(!error.response){
+        error.response = {
+          status: 500,
+          headers: {},
+          data: {}
+        }
+      }
       const originalRequest = error.config;
       if (!originalRequest) {
         AnalyticsManager.logEvent({
@@ -351,13 +358,11 @@ const createAxiosClient = (): AxiosInstance => {
         ] = `${authTokenResponse?.authToken}`;
         return axiosInstance(originalRequest);
       }
-
       const errorCodeMapping =
-        NetworkErrorHandler.ErrorCodeMapping[error.response.status] ??
+        NetworkErrorHandler.ErrorCodeMapping[error.response?.status] ||
         NetworkError.NoAction;
       const extraInfo = {};
-
-      const responseHeaders = error.response.headers ?? {};
+      const responseHeaders = error.response?.headers ?? {};
       if ('retry-after' in responseHeaders) {
         extraInfo['cause'] = `retry-after-${responseHeaders['retry-after']}`;
       }

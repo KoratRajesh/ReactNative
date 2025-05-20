@@ -7,8 +7,9 @@ import DeepLinking from '@navigation/DeepLinking';
 import { Navigator } from '@navigation';
 import { Show } from '@components';
 import { colors } from '@foundation';
-import { useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { useInit } from '@hooks';
+import crashlytics from '@react-native-firebase/crashlytics';
 
 // Keep the splash screen visible till we hide it...
 SplashScreen.preventAutoHideAsync();
@@ -27,6 +28,7 @@ if (__DEV__) {
 }
 
 const App = () => {
+  const isInitComplete = useInit();
   const onFetchUpdateAsync = async () => {
     try {
       const update = await Updates.checkForUpdateAsync();
@@ -36,22 +38,15 @@ const App = () => {
         await Updates.reloadAsync();
       }
     } catch (error) {
-      // You can also add an alert() to see the error message in case of an error when fetching updates.
-      // alert(`Error fetching latest Expo update: ${error}`);
+      crashlytics().recordError(error);
     }
   };
-  const isInitComplete = useInit();
 
-  // Hide the splash screen after the initialization completes.
-  useEffect(() => {
-    if (isInitComplete) {
+  useEffect(() => { 
       onFetchUpdateAsync().then(() => {
         SplashScreen.hideAsync();
       });
-    }
-  }, [isInitComplete]);
-
-  // const { refetch } = useUserDetailsQuery();
+  }, []);
   return (
     <>
       <StatusBar
@@ -67,4 +62,4 @@ const App = () => {
   );
 };
 
-export default App;
+export default React.memo(App);
