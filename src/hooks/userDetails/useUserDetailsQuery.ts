@@ -47,6 +47,7 @@ const useUserDetailsQuery = <T = UserProfile>({
     enabled: isSignedIn,
     refetchOnReconnect: true,
     refetchOnWindowFocus: true,
+    refetchOnMount: false,
     retry: (count: number, error: Error) => {
       return retryCondition(count, error);
     },
