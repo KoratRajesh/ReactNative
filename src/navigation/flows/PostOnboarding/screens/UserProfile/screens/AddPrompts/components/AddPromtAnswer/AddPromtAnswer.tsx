@@ -100,7 +100,7 @@ const AddPromtAnswer = ({
 
   const onPressUseThis = () => {
     AnalyticsManager.logEvent({
-      eventType: EventEnum.AIBioFeedback,
+      eventType: EventEnum.AIPromptFeedback,
       eventName: 'Use this',
       properties: { prompt: selectedPrompt, response: aiFeedback },
     });

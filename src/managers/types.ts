@@ -33,7 +33,7 @@ export enum EventEnum {
   FcmRegisterRequest = 'FCM_REGISTER_REQUEST',
   PostLocationDataRequest = 'POST_LOCATION_DATA_REQUEST',
 
-  AIBioFeedback = 'AI Bio Feedback',
+  AIPromptFeedback = 'AI Prompt Feedback',
   // app
   AppOpen = 'App Open',
 
