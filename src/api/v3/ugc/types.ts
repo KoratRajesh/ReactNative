@@ -262,7 +262,6 @@ export type UGCProfileRaw = {
   live_memes: number;
   engagement_metrics: {
     right_swipes: string;
-    users_reached: string;
   };
   permissions: {
     uploads: {
