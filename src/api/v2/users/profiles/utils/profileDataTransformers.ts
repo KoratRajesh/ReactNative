@@ -169,7 +169,7 @@ const transformUserMediaToRawData = (
   return userMedia.map((media) => {
     return {
       media_type: media.mediaType,
-      photo_url: media.photoUrl,
+      photo_url: media?.photoUrl || '',
       user_media_id: media.userMediaId,
       human_face_review_state: media.humanFaceReviewState,
       cloudinary_public_id: media.cloudinaryPublicId,
