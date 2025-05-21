@@ -10,4 +10,5 @@ export type Props = {
   confirmText?: string;
   cancelText?: string;
   showPrimaryButton?: boolean;
+  exactMatch?: boolean;
 };

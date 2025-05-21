@@ -427,6 +427,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       </BottomSheet>
       <CenterModal ref={confirmationModalRef}>
         <ConfirmationModal
+          exactMatch
           showPrimaryButton
           cancelText="Go back"
           confirmText="Schmooze"

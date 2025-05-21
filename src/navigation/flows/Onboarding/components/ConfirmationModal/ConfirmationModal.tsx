@@ -14,6 +14,7 @@ const ConfirmationModal = ({
   confirmText = 'Yes',
   cancelText = 'No',
   showPrimaryButton = false,
+  exactMatch = false,
 }: Props) => {
   return (
     <View style={[styles.wrapper, icon ? styles.withIcon : styles.withoutIcon]}>
@@ -25,6 +26,7 @@ const ConfirmationModal = ({
           color={colors.primary.blueShadesBlue_4}
           colorVariant="h3"
           coloredWords={highlightWords}
+          exactMatch={exactMatch}
           style={styles.title}
           text={title}
           variant="h3"
