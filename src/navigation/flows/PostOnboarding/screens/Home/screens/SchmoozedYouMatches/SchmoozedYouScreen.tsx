@@ -96,7 +96,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   //Match Feedback logic start
   const whatDidYouLikeSheetRef = useRef<BottomSheetRef>(null);
   const shownUserIdsRef = useRef<Set<number>>(new Set());
-  const { matchFeedbackNudgeData, updateRemainingCount } =
+  const { matchFeedbackNudgeData, updateRemainingCount, setShownModalUserId } =
     useMatchFeedbackNudge();
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
   const { mutate: viewProfileMutate } = useViewProfileMutation({
@@ -110,7 +110,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     whatDidYouLikeSheetRef.current?.dismiss();
     setTimeout(() => {
       navigation.navigate('MatchFeedback', {
-        from: 'PR',
+        from: 'SY',
         userId: matchFeedbackNudgeData?.profile?.userId ?? -1,
       });
     }, 100);
@@ -121,6 +121,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     if (response.data && selectedUserId) {
       shownUserIdsRef.current.add(selectedUserId);
       whatDidYouLikeSheetRef.current?.present();
+      setShownModalUserId();
       viewProfileMutate({
         payload: {
           flow_name: 'MATCH_FEEDBACK_VIEW',
@@ -130,7 +131,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     } else {
       setSelectedUserId(null);
     }
-  }, [checkMatch, selectedUserId, viewProfileMutate]);
+  }, [checkMatch, selectedUserId, setShownModalUserId, viewProfileMutate]);
 
   useEffect(() => {
     if (selectedUserId && !shownUserIdsRef.current.has(selectedUserId)) {
@@ -140,7 +141,12 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
 
   useEffect(() => {
     const currentId = matchFeedbackNudgeData?.profile?.userId;
-    if (currentId && !shownUserIdsRef.current.has(currentId)) {
+    const shownModalUserId = matchFeedbackNudgeData?.shownModalUserId;
+    if (
+      currentId &&
+      !shownUserIdsRef.current.has(currentId) &&
+      (shownModalUserId === undefined || currentId !== shownModalUserId)
+    ) {
       setSelectedUserId(currentId);
     }
   }, [matchFeedbackNudgeData]);
@@ -779,7 +785,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       </BottomSheet>
       <BottomSheet ref={whatDidYouLikeSheetRef}>
         <MatchRecFeedbackSheet
-          from="PR"
+          from="SY"
           photoUrl={matchFeedbackNudgeData?.profile?.photoUrl ?? ''}
           userName={matchFeedbackNudgeData?.profile?.name ?? ''}
           onPressHelpUsKnowType={onPressHelpUsKnowType}

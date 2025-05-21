@@ -15,6 +15,7 @@ export type MatchFeedbackNudgeData = {
   currentReactionPosition: number;
   lastFeedbackPosition?: number;
   submitFeedbackCount?: number;
+  shownModalUserId?: number;
 };
 
 const useMatchFeedbackNudge = () => {
@@ -93,6 +94,15 @@ const useMatchFeedbackNudge = () => {
     });
   };
 
+  const setShownModalUserId = () => {
+    const current = queryClient.getQueryData<MatchFeedbackNudgeData>(queryKey);
+    if (!current) return;
+    queryClient.setQueryData<MatchFeedbackNudgeData>(queryKey, {
+      ...current,
+      shownModalUserId: current.profile?.userId,
+    });
+  };
+
   const updateRemainingCount = () => {
     queryClient.setQueryData(
       QueryKeyGenerator.InitData(),
@@ -122,6 +132,7 @@ const useMatchFeedbackNudge = () => {
     setMatchFeedbackNudge,
     updateRemainingCount,
     submitFeedback,
+    setShownModalUserId,
   };
 };
 

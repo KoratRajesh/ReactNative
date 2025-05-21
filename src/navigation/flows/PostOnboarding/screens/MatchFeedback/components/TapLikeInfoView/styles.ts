@@ -17,6 +17,7 @@ const styles = StyleSheet.create({
     color: colors.common.white,
   },
   innerInfoWrap: {
+    flex: 1,
     gap: dimensions[2],
   },
   likeLottie: { aspectRatio: 1, height: dimensions[8] },

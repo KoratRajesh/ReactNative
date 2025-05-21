@@ -105,7 +105,7 @@ const CardContent = ({ userData, onSuccess }: Props) => {
     Work: otherUserProfile.work,
     College: otherUserProfile.school,
     'Languages I know': otherUserProfile.languages?.join(', '),
-    occupationalStatus: otherUserProfile.occupationalStatus,
+    occupationalStatus: '',
   };
   const moreSections = {
     datingIntentions: otherUserProfile.datingIntentions,
@@ -156,7 +156,7 @@ const CardContent = ({ userData, onSuccess }: Props) => {
       onSelect: () => void
     ) => {
       setMatchFeedbackData((prev) => {
-        if (filteredKeyCount > maxMatchFeedbackSection && !(key in prev)) {
+        if (filteredKeyCount + 1 >= maxMatchFeedbackSection && !(key in prev)) {
           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
           Toast.show({
             visibilityTime: 2500,
@@ -211,23 +211,27 @@ const CardContent = ({ userData, onSuccess }: Props) => {
         }
         // Movie toggle
         if (key === 'movies') {
-          if (!current) onSelect();
-          return {
-            ...prev,
-            movies: true,
-            ...(allTvShows.length > 0 && { tv_show_ids: allTvShows }),
-            ...(allMovies.length > 0 && { movie_ids: allMovies }),
-          };
+          if (current) {
+            const updated = { ...prev };
+            delete updated[key];
+            delete updated['tv_show_ids'];
+            delete updated['movie_ids'];
+            return updated;
+          } else {
+            onSelect();
+            return {
+              ...prev,
+              movies: true,
+              ...(allTvShows.length > 0 && { tv_show_ids: allTvShows }),
+              ...(allMovies.length > 0 && { movie_ids: allMovies }),
+            };
+          }
         }
         // Boolean or simple toggle
         const isSame = JSON.stringify(current) === JSON.stringify(value);
         if (isSame || value === false) {
           const updated = { ...prev };
           delete updated[key];
-          if (key === 'movies') {
-            delete updated['tv_show_ids'];
-            delete updated['movie_ids'];
-          }
           return updated;
         }
         onSelect();
