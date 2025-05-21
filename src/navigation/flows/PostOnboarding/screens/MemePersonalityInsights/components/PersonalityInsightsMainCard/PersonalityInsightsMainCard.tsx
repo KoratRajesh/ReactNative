@@ -382,7 +382,7 @@ const PersonalityInsightsMainCard = ({
                   style={{ color: colors.typography.tDisabled }}
                   variant="c2-m"
                 >
-                  Curated by Schmooze based on your meme swipes
+                  Curated by Schmooze based on my meme swipes
                 </StyledText>
               </View>
             </View>
