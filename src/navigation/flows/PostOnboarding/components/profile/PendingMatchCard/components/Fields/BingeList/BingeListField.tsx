@@ -24,6 +24,7 @@ const BingeListField = ({
 }: Props) => {
   const { isModalOpen, initialVisibleIndex, closeModal, openModal } =
     useModalDisclosure();
+  const showPreview = likeSectionButton ? false : true;
   const modalTitle = `${ownerName}'s binge list`;
   const interestList = data.map((artist) => ({
     contentUrl: artist.thumbnailUrl,
@@ -42,7 +43,9 @@ const BingeListField = ({
   };
 
   const renderItem = ({ item, index }) => {
-    const showModal = () => openModal(index);
+    const showModal = () => {
+      if (showPreview) openModal(index);
+    };
     return (
       <Pressable
         key={item.externalId}

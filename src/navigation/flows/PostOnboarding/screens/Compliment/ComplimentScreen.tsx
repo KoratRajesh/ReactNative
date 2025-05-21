@@ -20,6 +20,7 @@ import {
   useFetchOfferProducts,
   useLocalComplimentData,
   useFetchOfferLimits,
+  useMatchFeedbackNudge,
 } from '@hooks';
 
 import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
@@ -48,6 +49,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
   const queryClient = useQueryClient();
   const { data: offerLimits } = useFetchOfferLimits();
+  const { setMatchFeedbackNudge } = useMatchFeedbackNudge();
 
   const { data: isOffersFlowEnabled } = useFetchInitData({
     select: (data) => data.isOffersFlowEnabled,
@@ -358,6 +360,12 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         compliments,
       },
     };
+    setMatchFeedbackNudge({
+      name: localMatch?.otherUserProfile.firstName ?? '',
+      photoUrl: localMatch?.otherUserProfile.userMedia[0].photoUrl ?? '',
+      userId: localMatch?.otherUserProfile.userId ?? -1,
+      itsSchmooze: true,
+    });
     mutate({
       matchId: localMatch?.otherUserProfile.userId ?? 0,
       payload: complimentPayload,

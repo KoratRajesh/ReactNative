@@ -341,7 +341,7 @@ const MemeSwipeScreen = () => {
   //Match Feedback logic start
   const whatDidYouLikeSheetRef = useRef<BottomSheetRef>(null);
   const shownUserIdsRef = useRef<Set<number>>(new Set());
-  const { matchFeedbackNudgeData, updateRemainingCount } =
+  const { matchFeedbackNudgeData, updateRemainingCount, setShownModalUserId } =
     useMatchFeedbackNudge();
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
   const { mutate: viewProfileMutate } = useViewProfileMutation({
@@ -366,6 +366,7 @@ const MemeSwipeScreen = () => {
     if (response.data && selectedUserId) {
       shownUserIdsRef.current.add(selectedUserId);
       whatDidYouLikeSheetRef.current?.present();
+      setShownModalUserId();
       viewProfileMutate({
         payload: {
           flow_name: 'MATCH_FEEDBACK_VIEW',
@@ -375,7 +376,7 @@ const MemeSwipeScreen = () => {
     } else {
       setSelectedUserId(null);
     }
-  }, [checkMatch, selectedUserId, viewProfileMutate]);
+  }, [checkMatch, selectedUserId, setShownModalUserId, viewProfileMutate]);
 
   useEffect(() => {
     if (selectedUserId && !shownUserIdsRef.current.has(selectedUserId)) {
@@ -385,7 +386,12 @@ const MemeSwipeScreen = () => {
 
   useEffect(() => {
     const currentId = matchFeedbackNudgeData?.profile?.userId;
-    if (currentId && !shownUserIdsRef.current.has(currentId)) {
+    const shownModalUserId = matchFeedbackNudgeData?.shownModalUserId;
+    if (
+      currentId &&
+      !shownUserIdsRef.current.has(currentId) &&
+      (shownModalUserId === undefined || currentId !== shownModalUserId)
+    ) {
       setSelectedUserId(currentId);
     }
   }, [matchFeedbackNudgeData]);

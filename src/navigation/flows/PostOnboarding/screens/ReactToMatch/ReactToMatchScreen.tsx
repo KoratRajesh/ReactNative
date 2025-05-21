@@ -30,7 +30,7 @@ import {
   UgcProfileSheet,
   VerifiedBottomSheet,
 } from '@navigation/flows/PostOnboarding/screens/MatchRec/components';
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 
 import { MatchReaction } from '@types';
 import { MetaInfoStorageKeys } from '@storage';
@@ -83,6 +83,11 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     }
   }, [navigation]);
 
+  const syFullViewThreshold = useMemo(
+    () => config?.syFullViewNudgeToSchmoozeThreshold ?? 0,
+    [config?.syFullViewNudgeToSchmoozeThreshold]
+  );
+
   const { mutate } = useReactToMatchMutation({
     // this function (onMutate) is called at the end of the original onMutation function
     onMutate: () => {
@@ -101,15 +106,11 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
   const checkSchmoozeNudge = useCallback(
     (list: Record<string, number>) => {
       const userId = route?.params?.item?.otherUserProfile?.userId;
-      const count = config?.syFullViewNudgeToSchmoozeThreshold ?? 0;
-      if (count > 0 && list[userId] === count) {
+      if (syFullViewThreshold > 0 && list[userId] === syFullViewThreshold) {
         shouldShowModal.current = true;
       }
     },
-    [
-      config?.syFullViewNudgeToSchmoozeThreshold,
-      route?.params?.item?.otherUserProfile?.userId,
-    ]
+    [syFullViewThreshold, route?.params?.item?.otherUserProfile?.userId]
   );
 
   const handlePostMatchAction = useCallback(() => {
@@ -210,6 +211,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
 
   const onActionPress = useCallback(
     async (type: MatchReaction) => {
+      shouldShowModal.current = false;
       await fireReactMutation(type);
     },
     [fireReactMutation]
@@ -429,7 +431,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
           cancelText="Go back"
           confirmText="Schmooze"
           highlightWords={[currentMatch?.otherUserProfile.firstName ?? '']}
-          subtitle="You have seen this profile 3 times, and may not see it again!" //TODO: count
+          subtitle={`You have seen this profile ${syFullViewThreshold} times, and may not see it again!`}
           icon={
             <FastImage
               source={require('@assets/images/common/unsee.webp')}
