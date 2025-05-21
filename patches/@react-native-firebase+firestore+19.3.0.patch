@@ -1,0 +1,60 @@
++import android.util.Log;
++import java.util.concurrent.RejectedExecutionException;
++
+ import io.invertase.firebase.common.ReactNativeFirebaseEventEmitter;
+ import io.invertase.firebase.common.ReactNativeFirebaseModule;
+ 
+@@ -249,28 +253,33 @@ public class ReactNativeFirebaseFirestoreCollectionModule extends ReactNativeFir
+       int listenerId,
+       QuerySnapshot querySnapshot,
+       MetadataChanges metadataChanges) {
+-    Tasks.call(
+-            getTransactionalExecutor(Integer.toString(listenerId)),
+-            () -> snapshotToWritableMap(appName, "onSnapshot", querySnapshot, metadataChanges))
++    try {
++      Tasks.call(
++          getTransactionalExecutor(Integer.toString(listenerId)),
++          () -> snapshotToWritableMap(appName, "onSnapshot", querySnapshot, metadataChanges))
+         .addOnCompleteListener(
+-            task -> {
+-              if (task.isSuccessful()) {
+-                WritableMap body = Arguments.createMap();
+-                body.putMap("snapshot", task.getResult());
+-
+-                ReactNativeFirebaseEventEmitter emitter =
+-                    ReactNativeFirebaseEventEmitter.getSharedInstance();
+-
+-                emitter.sendEvent(
+-                    new ReactNativeFirebaseFirestoreEvent(
+-                        ReactNativeFirebaseFirestoreEvent.COLLECTION_EVENT_SYNC,
+-                        body,
+-                        appName,
+-                        listenerId));
+-              } else {
+-                sendOnSnapshotError(appName, listenerId, task.getException());
+-              }
+-            });
++          task -> {
++            if (task.isSuccessful()) {
++              WritableMap body = Arguments.createMap();
++              body.putMap("snapshot", task.getResult());
++
++              ReactNativeFirebaseEventEmitter emitter =
++                ReactNativeFirebaseEventEmitter.getSharedInstance();
++
++              emitter.sendEvent(
++                new ReactNativeFirebaseFirestoreEvent(
++                  ReactNativeFirebaseFirestoreEvent.COLLECTION_EVENT_SYNC,
++                  body,
++                  appName,
++                  listenerId));
++            } else {
++              sendOnSnapshotError(appName, listenerId, task.getException());
++            }
++          });
++    } catch (RejectedExecutionException e) {
++    Log.e("Firestore", "Task rejected due to executor shutdown for listener " + listenerId, e);
++    sendOnSnapshotError(appName, listenerId, e);
++  }
+   }
+ 

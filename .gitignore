@@ -21,4 +21,3 @@ web-build/
 
 *error.log
 *.ipa
-!node_modules/@react-native-firebase/firestore/android/src/reactnative/java/io/invertase/firebase/firestore/ReactNativeFirebaseFirestoreCollectionModule.java
