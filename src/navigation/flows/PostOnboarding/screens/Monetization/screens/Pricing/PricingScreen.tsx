@@ -606,7 +606,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
         onShow={() => pendingLottieRef.current?.play()}
         onClose={() => {
           logErrorEvents('Pending, okay button', {
-            groupType: selectedPlans[index].sku.groupType,
+            groupType: selectedPlans[index]?.sku?.groupType,
           });
           // setIsPlanChanged(false);
           setPendingModalVisivle(false);
@@ -624,7 +624,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
         onShow={() => errorLottieRef.current?.play()}
         onClose={() => {
           logErrorEvents('Retry Button', {
-            groupType: selectedPlans[index].sku.groupType,
+            groupType: selectedPlans[index]?.sku?.groupType,
             reason: errorMessage as string,
             errorCode: errorCode ?? '',
           });
