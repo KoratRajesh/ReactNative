@@ -174,7 +174,7 @@ const POVFullScreen = ({ navigation, route }: Props) => {
               <HeartDivider />
             </View>
             <View>
-              <CompatibleCategories cardDetails={item.cardDetails} />
+              <CompatibleCategories cardDetails={item?.cardDetails || {}} />
             </View>
           </View>
         </Pressable>

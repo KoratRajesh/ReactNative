@@ -72,7 +72,7 @@ const PersonalityInsightsMainCard = ({
   });
   const { mutateAsync: addCardInProfile } = useInsightAddtToProfileMutation({});
   const [showAddToMyProfile, setShowAddToMyProfile] = useState(
-    insight.status === 'RELATABLE'
+    insight?.status === 'RELATABLE'
   );
   const [showAddToToolTip, setShowAddToToolTip] = useState(false);
   // const [showAddToToolTip, setShowAddToToolTip] = useState(
@@ -84,7 +84,7 @@ const PersonalityInsightsMainCard = ({
   // const [isAddedInProfile, setIsAddedInProfile] = useState(false);
   const isAddedInProfile = myInsights.some((pi) => pi.id === insight.id);
   const [showShareFeedback, setShowShareFeedback] = useState(
-    insight.status === 'NOT_RELATABLE'
+    insight?.status === 'NOT_RELATABLE'
   );
   const [cardLayout, setCardLayout] = useState({ height: 0, y: 0 });
   const onCardLayout = (event: LayoutChangeEvent) => {
