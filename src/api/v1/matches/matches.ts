@@ -162,7 +162,6 @@ const sendMatchFeedback = async ({
   payload,
   otherUserId,
 }: MatchFeedbackPayload) => {
-  // const cleanedPayload = cleanPayload(payload);
   return await fetcher<BaseAPIResponse>(
     `${PATH_PREFIX}/feedback/${otherUserId}`,
     {
@@ -184,23 +183,3 @@ export {
   getShouldShowMatchFeedback,
   sendMatchFeedback,
 };
-
-// export const cleanPayload = (
-//   payload: OtherUserFeedbackPayload
-// ): Partial<OtherUserFeedbackPayload> => {
-//   return Object.entries(payload).reduce((acc, [key, value]) => {
-//     const isEmptyArray = Array.isArray(value) && value.length === 0;
-//     const isEmptyString = typeof value === 'string' && value.trim() === '';
-
-//     if (
-//       value !== null &&
-//       value !== undefined &&
-//       !isEmptyArray &&
-//       !isEmptyString
-//     ) {
-//       acc[key as keyof OtherUserFeedbackPayload] = value;
-//     }
-
-//     return acc;
-//   }, {} as Partial<OtherUserFeedbackPayload>);
-// };
