@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   lgShadowView: {
@@ -24,7 +24,6 @@ const styles = StyleSheet.create({
   mdWrapper: {
     borderColor: colors.divider.dividerBlueDiv,
     borderRadius: borderRadii.full,
-    borderWidth: borderWidths.normal,
     height: dimensions[9],
   },
   row: {
@@ -41,7 +40,6 @@ const styles = StyleSheet.create({
   smWrapper: {
     borderColor: colors.divider.dividerBlueDiv,
     borderRadius: borderRadii.full,
-    borderWidth: borderWidths.normal,
     height: dimensions[6],
     overflow: 'hidden',
   },

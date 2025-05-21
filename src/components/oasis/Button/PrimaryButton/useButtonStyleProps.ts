@@ -43,8 +43,8 @@ const useButtonStyleProps = ({
       y: 4,
     },
     md: {
-      x: 0,
-      y: 0,
+      x: 4,
+      y: 6,
     },
     lg: {
       x: 6,

@@ -1,4 +1,4 @@
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { ActivityIndicator, Pressable } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { AnimatedShadowView } from '../shared/components';
@@ -9,7 +9,7 @@ import { useBouncyButtonAnimation } from '../shared/hooks';
 
 import styles from './styles';
 import colorSchemes from './colorSchemes';
-import { borderRadii } from '@foundation';
+import { borderRadii, borderWidths } from '@foundation';
 
 import type { Props } from './types';
 import useButtonStyleProps from './useButtonStyleProps';
@@ -26,6 +26,7 @@ const PrimaryButton = ({
   variant = 'blue',
   iconPosition = 'left',
   textColor,
+  borderWidth,
   ...props
 }: Props) => {
   const { bounceAnimation, extrudeButton, flattenButton } =
@@ -73,13 +74,24 @@ const PrimaryButton = ({
     sm: borderRadii.full,
   };
 
+  const borderWidthMap = {
+    xl: 0,
+    lg: 0,
+    md: borderWidth ?? borderWidths.normal,
+    sm: borderWidth ?? borderWidths.normal,
+  };
+
   return (
     <Pressable
       accessible
       accessibilityRole="button"
       disabled={isDisabled || isLoading}
-      style={[styles.wrapper, styles[`${size}Wrapper`]]}
       testID={testID}
+      style={[
+        styles.wrapper,
+        styles[`${size}Wrapper`],
+        { borderWidth: borderWidthMap[size] },
+      ]}
       onPress={onPress}
       onPressIn={flattenButton}
       onPressOut={extrudeButton}
@@ -104,9 +116,11 @@ const PrimaryButton = ({
             },
           ]}
         >
-          <AnimatedIconColorProvider colorValue={animatedContentColor}>
-            {renderedIcon ?? <View />}
-          </AnimatedIconColorProvider>
+          {renderedIcon ?? (
+            <AnimatedIconColorProvider colorValue={animatedContentColor}>
+              {renderedIcon}
+            </AnimatedIconColorProvider>
+          )}
           <StyledText style={labelStyle} variant={textVariant}>
             {label}
           </StyledText>

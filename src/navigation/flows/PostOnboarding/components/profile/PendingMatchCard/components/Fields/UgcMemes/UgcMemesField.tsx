@@ -49,6 +49,7 @@ const UgcMemesField = ({
   otherUserId,
   matchType,
   profileNudgePrompted = false,
+  likeSectionButton,
 }: Props) => {
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -176,6 +177,11 @@ const UgcMemesField = ({
               },
             ]}
           />
+        </Show>
+        <Show when={!!likeSectionButton}>
+          <View key={item.ugcMemeId} style={styles.likeThumbIconWrap}>
+            {likeSectionButton?.(item.ugcMemeId)}
+          </View>
         </Show>
       </Pressable>
     );

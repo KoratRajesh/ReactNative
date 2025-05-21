@@ -20,6 +20,7 @@ const BingeListField = ({
   matchType,
   showEmptyState = false,
   onAddItem,
+  likeSectionButton,
 }: Props) => {
   const { isModalOpen, initialVisibleIndex, closeModal, openModal } =
     useModalDisclosure();
@@ -91,9 +92,14 @@ const BingeListField = ({
           !showComplimentSection ? bottomBorderStyles : null,
         ]}
       >
-        <StyledText style={styles.title} variant="h4">
-          My binge list
-        </StyledText>
+        <View style={styles.headerWrap}>
+          <StyledText style={styles.title} variant="h4">
+            My binge list
+          </StyledText>
+          <Show when={!!likeSectionButton}>
+            <View style={styles.likeThumbIconWrap}>{likeSectionButton}</View>
+          </Show>
+        </View>
         <Show
           when={!showEmptyState}
           fallback={

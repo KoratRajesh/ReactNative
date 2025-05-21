@@ -9,6 +9,13 @@ const colorSchemes = {
     pressedBackgroundColor: colors.common.white,
     disabledBorderColor: disabledBorderColor,
   },
+  blue: {
+    backgroundColor: colors.primary.yaleBlue,
+    contentColor: colors.typography.typoWhite,
+    disabledBackgroundColor: colors.primary.blueShadesBlue_10,
+    pressedBackgroundColor: colors.primary.yaleBlue,
+    disabledBorderColor: disabledBorderColor,
+  },
 } as const;
 
 export default colorSchemes;

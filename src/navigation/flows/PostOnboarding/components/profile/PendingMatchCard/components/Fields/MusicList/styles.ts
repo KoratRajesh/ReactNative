@@ -30,11 +30,17 @@ const styles = StyleSheet.create({
     gap: dimensions[4],
     paddingHorizontal: dimensions[4],
   },
+  headerWrap: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
   image: {
     borderRadius: borderRadii['xs'],
     flex: 1,
     overflow: 'hidden',
   },
+  likeThumbIconWrap: { paddingRight: dimensions[4] },
   tile: {
     aspectRatio: 1,
     marginRight: dimensions[3],

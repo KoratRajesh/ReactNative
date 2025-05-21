@@ -15,6 +15,7 @@ const MusicListField = ({
   matchType,
   showEmptyState = false,
   onAddItem,
+  likeSectionButton,
 }: Props) => {
   const modalTitle = `${ownerName}'s artists`;
   const { isModalOpen, initialVisibleIndex, closeModal, openModal } =
@@ -84,9 +85,14 @@ const MusicListField = ({
           !showComplimentSection ? bottomBorderStyles : null,
         ]}
       >
-        <StyledText style={styles.title} variant="h4">
-          My playlist
-        </StyledText>
+        <View style={styles.headerWrap}>
+          <StyledText style={styles.title} variant="h4">
+            My playlist
+          </StyledText>
+          <Show when={!!likeSectionButton}>
+            <View style={styles.likeThumbIconWrap}>{likeSectionButton}</View>
+          </Show>
+        </View>
         <Show
           when={!showEmptyState}
           fallback={

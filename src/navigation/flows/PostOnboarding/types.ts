@@ -56,6 +56,7 @@ const PostOnboardingFlowRoutes = [
   'Chat',
   'Home',
   'Invite',
+  'MatchFeedback',
   'MatchProfile',
   'MatchSuccess',
   'MatchSuggestion',
@@ -117,6 +118,10 @@ type PostOnboardingFlowStackParamList = {
 
   MatchProfile: {
     chatRoomId: ChatRoom['chatRoomId'];
+    userId: number;
+    from?: string;
+  };
+  MatchFeedback: {
     userId: number;
     from?: string;
   };

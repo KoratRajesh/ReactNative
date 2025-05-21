@@ -40,10 +40,13 @@ import {
   SchmoozedYouFilterFieldFlags,
   SchmoozedYouMatchesV2QueryData,
   useFetchSyBucketData,
+  useMatchFeedbackNudge,
   useSchmoozedYouCache,
   useSchmoozedYouMatchesV2,
+  useShouldShowMatchFeedback,
   useUserDetailsMutation,
   useUserDetailsQuery,
+  useViewProfileMutation,
 } from '@hooks';
 import { colors, dimensions } from '@foundation';
 import { useCalculateSyGrid, useSchmoozedYouTabVisit } from './hooks';
@@ -66,6 +69,7 @@ import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HometownSheet } from '../../../UserProfile/screens/UserProfileEdit/components/Fields/Hometown/components';
 import Toast from 'react-native-toast-message';
+import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
 
 const NUM_COLS = 2;
 const SchmoozedYouScreen = ({ navigation }: Props) => {
@@ -89,6 +93,59 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   const isGoingToReactToMatchRef = useRef(false);
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
+  //Match Feedback logic start
+  const whatDidYouLikeSheetRef = useRef<BottomSheetRef>(null);
+  const shownUserIdsRef = useRef<Set<number>>(new Set());
+  const { matchFeedbackNudgeData, updateRemainingCount } =
+    useMatchFeedbackNudge();
+  const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
+  const { mutate: viewProfileMutate } = useViewProfileMutation({
+    onSettled: () => updateRemainingCount(),
+  });
+  const { refetch: checkMatch } = useShouldShowMatchFeedback({
+    otherUserId: selectedUserId,
+  });
+
+  const onPressHelpUsKnowType = async () => {
+    whatDidYouLikeSheetRef.current?.dismiss();
+    setTimeout(() => {
+      navigation.navigate('MatchFeedback', {
+        from: 'PR',
+        userId: matchFeedbackNudgeData?.profile?.userId ?? -1,
+      });
+    }, 100);
+  };
+
+  const checkShouldShowModal = useCallback(async () => {
+    const response = await checkMatch();
+    if (response.data && selectedUserId) {
+      shownUserIdsRef.current.add(selectedUserId);
+      whatDidYouLikeSheetRef.current?.present();
+      viewProfileMutate({
+        payload: {
+          flow_name: 'MATCH_FEEDBACK_VIEW',
+          other_user_ids: [selectedUserId],
+        },
+      });
+    } else {
+      setSelectedUserId(null);
+    }
+  }, [checkMatch, selectedUserId, viewProfileMutate]);
+
+  useEffect(() => {
+    if (selectedUserId && !shownUserIdsRef.current.has(selectedUserId)) {
+      checkShouldShowModal();
+    }
+  }, [checkShouldShowModal, selectedUserId]);
+
+  useEffect(() => {
+    const currentId = matchFeedbackNudgeData?.profile?.userId;
+    if (currentId && !shownUserIdsRef.current.has(currentId)) {
+      setSelectedUserId(currentId);
+    }
+  }, [matchFeedbackNudgeData]);
+  // Feedback logic end
+
   const { mutateAsync } = useUserDetailsMutation({
     onSuccess: () => {
       bottomSheetRef.current?.dismiss();
@@ -719,6 +776,14 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       </View>
       <BottomSheet ref={moreMatchesSheetRef}>
         <MoreMatchesSheet />
+      </BottomSheet>
+      <BottomSheet ref={whatDidYouLikeSheetRef}>
+        <MatchRecFeedbackSheet
+          from="PR"
+          photoUrl={matchFeedbackNudgeData?.profile?.photoUrl ?? ''}
+          userName={matchFeedbackNudgeData?.profile?.name ?? ''}
+          onPressHelpUsKnowType={onPressHelpUsKnowType}
+        />
       </BottomSheet>
       <BottomSheet ref={bottomSheetRef} name="hometown" snapPoints={['90%']}>
         <HometownSheet
