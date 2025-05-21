@@ -1,6 +1,12 @@
 import * as Updates from 'expo-updates';
 
-import { ActivityIndicator, LogBox, StatusBar, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Alert,
+  LogBox,
+  StatusBar,
+  View,
+} from 'react-native';
 
 import DeepLinking from '@navigation/DeepLinking';
 import { Navigator } from '@navigation';
@@ -27,9 +33,11 @@ const App = () => {
     try {
       const update = await Updates.checkForUpdateAsync();
 
-      if (update.isAvailable) {
+      if (!update.isAvailable) {
         await Updates.fetchUpdateAsync();
-        await Updates.reloadAsync();
+        Alert.alert('Update available', 'Please restart the app to update', [
+          { text: 'OK', onPress: () => Updates.reloadAsync() },
+        ]);
       }
     } catch (error) {
       // You can also add an alert() to see the error message in case of an error when fetching updates.
@@ -41,13 +49,10 @@ const App = () => {
   // Hide the splash screen after the initialization completes.
   useEffect(() => {
     if (isInitComplete) {
-      onFetchUpdateAsync().then(() => {
-        // SplashScreen.hideAsync();
-      });
+      onFetchUpdateAsync();
     }
   }, [isInitComplete]);
 
-  // const { refetch } = useUserDetailsQuery();
   return (
     <View style={{ flex: 1, backgroundColor: colors.common.white }}>
       <StatusBar
