@@ -33,7 +33,7 @@ const App = () => {
     try {
       const update = await Updates.checkForUpdateAsync();
 
-      if (!update.isAvailable) {
+      if (update.isAvailable) {
         await Updates.fetchUpdateAsync();
         Alert.alert('Update available', 'Please restart the app to update', [
           { text: 'OK', onPress: () => Updates.reloadAsync() },
