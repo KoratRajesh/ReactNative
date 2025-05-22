@@ -16,6 +16,7 @@ const styles = StyleSheet.create({
   closeButtonWrap: {
     alignSelf: 'flex-start',
     padding: dimensions[1],
+    zIndex: 2,
   },
   complimentIcon: { aspectRatio: 1, height: dimensions[4], top: 2 },
   complimentText: { color: colors.common.white },

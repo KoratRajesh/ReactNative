@@ -4,4 +4,5 @@ export interface Props {
   data: MemeInsight[];
   matchType?: 'pending' | 'schmooze';
   variant: 'blue' | 'green';
+  likeSectionButton?: (id: number) => JSX.Element;
 }

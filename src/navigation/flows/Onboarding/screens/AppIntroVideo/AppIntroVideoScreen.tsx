@@ -9,7 +9,11 @@ import {
 } from '@components';
 import { View } from 'react-native';
 import styles from './styles';
-import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
+import {
+  useFetchInitData,
+  useUserDetailsMutation,
+  useUserDetailsQuery,
+} from '@hooks';
 import { AVPlaybackStatus, ResizeMode, Video } from 'expo-av';
 import { colors, dimensions, gradients } from '@foundation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -26,13 +30,7 @@ import {
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { QueryKeyGenerator } from '@utils';
-import { Gender } from '@types';
 import AnimatedLottieView from 'lottie-react-native';
-
-const menVideo =
-  'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media-public/static-assets/app-assets/india-intro-video/intro_for_men.m3u8';
-const femaleVideo =
-  'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media-public/static-assets/app-assets/india-intro-video/intro_for_women.m3u8';
 
 const AppIntroVideoScreen = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
@@ -50,7 +48,7 @@ const AppIntroVideoScreen = ({ navigation }: Props) => {
 
   const videoRef = useRef<Video>(null);
   const [loading, setLoading] = useState(false);
-  const [progress, setProgress] = useState(0);
+  const [progress, setProgress] = useState(0.05);
 
   const { data: userDetails } = useUserDetailsQuery({
     select: (data) => ({
@@ -58,16 +56,15 @@ const AppIntroVideoScreen = ({ navigation }: Props) => {
     }),
   });
 
-  const useIntroVideo = (): Gender => {
-    return useMemo(() => {
-      const genders = userDetails?.matchWithGenders ?? [];
-      if (genders.includes('Non-Binary')) return 'Female';
-      if (genders.includes('Female')) return 'Female';
-      if (genders.includes('Male')) return 'Male';
-      return 'Male';
-    }, []);
-  };
-  const videoUrl = useIntroVideo() === 'Female' ? menVideo : femaleVideo;
+  const { data: onbIntroVideo } = useFetchInitData({
+    select: (data) => data.onbIntroVideo,
+  });
+  const videoUrl = useMemo(() => {
+    const genders = userDetails?.matchWithGenders ?? [];
+    if (genders.includes('Non-Binary')) return onbIntroVideo?.nonBinary;
+    if (genders.includes('Female')) return onbIntroVideo?.female;
+    return onbIntroVideo?.male;
+  }, [userDetails?.matchWithGenders, onbIntroVideo]);
 
   const onSubmit = useCallback(() => {
     AnalyticsManager.logEvent({
@@ -127,30 +124,31 @@ const AppIntroVideoScreen = ({ navigation }: Props) => {
     <ScreenFrame colors={gradients.primaryBlue} screenName="Onboarding">
       <View style={[styles.wrapper, wrapperTopStyle]}>
         <View style={styles.videoPlayerWrap}>
-          <VideoContent
-            ref={videoRef}
-            shouldPlay
-            isLooping={false}
-            // isMuted={isMuted}
-            progressUpdateIntervalMillis={100}
-            resizeMode={ResizeMode.CONTAIN}
-            source={{ uri: videoUrl }}
-            onLoad={() => setLoading(false)}
-            onLoadStart={() => setLoading(true)}
-            onPlaybackStatusUpdate={onPlaybackStatusUpdate}
-          />
-        </View>
-        <Show when={loading}>
-          <View style={styles.loaderWrapper}>
-            <AnimatedLottieView
-              autoPlay
-              loop
-              cacheComposition={false}
-              source={require('@lottie/common/loader.json')}
-              style={styles.lottie}
+          <Show when={loading}>
+            <View style={styles.loaderWrapper}>
+              <AnimatedLottieView
+                autoPlay
+                loop
+                cacheComposition={false}
+                source={require('@lottie/meme-preference-results/flying-doge-circle.json')}
+                style={styles.lottie}
+              />
+            </View>
+          </Show>
+          <View style={styles.videoWrap}>
+            <VideoContent
+              ref={videoRef}
+              shouldPlay
+              isLooping={false}
+              progressUpdateIntervalMillis={100}
+              resizeMode={ResizeMode.CONTAIN}
+              source={{ uri: videoUrl ?? '' }}
+              onLoad={() => setLoading(false)}
+              onLoadStart={() => setLoading(true)}
+              onPlaybackStatusUpdate={onPlaybackStatusUpdate}
             />
           </View>
-        </Show>
+        </View>
         <View style={[styles.bottomWrap, wrapperStyle]}>
           <StyledText style={styles.customizingText}>
             Customizing Your Meme experience

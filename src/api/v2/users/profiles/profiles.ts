@@ -7,6 +7,7 @@ import {
   ToggleEmailNotificationStatusApiPayload,
   UserProfileRawData,
   RegisterProfileViewPayload,
+  ViewProfileApiResponse,
 } from './types';
 import { convertProfileDataToPayload, convertResToProfileData } from './utils';
 import { fetcher, getHeaders } from '../../../utils';
@@ -116,7 +117,7 @@ const viewProfile = async ({
   authToken,
   payload,
 }: RegisterProfileViewPayload) => {
-  const { success } = await fetcher<{ success: boolean }>(
+  const { success, data } = await fetcher<ViewProfileApiResponse>(
     `${PATH_PREFIX}/view`,
     {
       method: 'POST',
@@ -124,6 +125,9 @@ const viewProfile = async ({
       headers: getHeaders({ authToken }),
     }
   );
+  if (payload.flow_name === 'SY_FULL_VIEW') {
+    return data?.sy_full_view;
+  }
   return success;
 };
 

@@ -1,4 +1,4 @@
-import { colors } from '@foundation';
+import { borderRadii, borderWidths, colors } from '@foundation';
 import { Dimensions, StyleSheet } from 'react-native';
 
 const { width } = Dimensions.get('window');
@@ -12,10 +12,12 @@ const gap = gutter;
 
 const styles = StyleSheet.create({
   item: {
-    aspectRatio: 1,
-    backgroundColor: colors.common.transparent,
-    borderRadius: 20,
+    borderColor: colors.monoVariants.chillGrey_2,
+    borderRadius: borderRadii.md,
+    borderWidth: borderWidths.thin,
+    height: 267,
     marginRight: gap,
+    overflow: 'hidden',
     width: itemWidth,
   },
   scrollView: {

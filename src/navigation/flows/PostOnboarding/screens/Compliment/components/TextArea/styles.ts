@@ -1,26 +1,18 @@
 import { StyleSheet } from 'react-native';
-
-import { borderRadii, colors, dimensions, textVariants } from '@foundation';
-
-const TEXT_STYLE = textVariants['b1-m'];
-const NO_OF_LINES = 2;
+import { borderRadii, dimensions, textVariants } from '@foundation';
 
 const styles = StyleSheet.create({
   iconView: { justifyContent: 'flex-end' },
   input: {
-    ...TEXT_STYLE,
+    ...textVariants.b1,
     flex: 1,
-    height: NO_OF_LINES * TEXT_STYLE.lineHeight,
-    marginTop: 0,
-    paddingTop: 0,
   },
   wrapper: {
-    backgroundColor: colors.common.white,
     borderRadius: borderRadii['xs'],
     flexDirection: 'row',
     flex: 1,
     gap: dimensions[2],
-    padding: dimensions[3],
+    padding: dimensions[2],
   },
 });
 

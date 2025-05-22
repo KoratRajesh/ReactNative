@@ -9,4 +9,6 @@ export type Props = {
   onCancel: () => void;
   confirmText?: string;
   cancelText?: string;
+  showPrimaryButton?: boolean;
+  exactMatch?: boolean;
 };

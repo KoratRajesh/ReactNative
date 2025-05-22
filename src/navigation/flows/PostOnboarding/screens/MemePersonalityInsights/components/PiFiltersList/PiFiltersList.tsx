@@ -125,7 +125,7 @@ const PiFiltersList = ({
     const userDidScreenshot = () => {
       if (activeIndex - 1 < filteredData.length) {
         mutate({
-          insightId: filteredData[activeIndex - 1].id,
+          insightId: filteredData[activeIndex - 1]?.id,
           shareUrl: '',
           type: 'screenshot',
         });
