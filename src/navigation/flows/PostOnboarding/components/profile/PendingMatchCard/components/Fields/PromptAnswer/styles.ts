@@ -11,6 +11,7 @@ const styles = StyleSheet.create({
     padding: dimensions[4],
     position: 'relative',
   },
+  likeThumbIconWrap: { marginLeft: 'auto' },
   prompt: { color: colors.typography.onyx },
   quoteImage: {
     height: dimensions[6],

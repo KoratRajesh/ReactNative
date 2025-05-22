@@ -194,6 +194,7 @@ const CardContent = ({
               data={otherUserProfile.userMedia.slice(1).map((media) => ({
                 contentBlurhash: media.contentBlurhash,
                 photoUrl: media.photoUrl,
+                photoId: media.userMediaId,
               }))}
               onSnapToIndex={(i) => setIndexToCompliment(i + 1)}
             />

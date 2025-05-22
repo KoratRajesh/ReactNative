@@ -20,9 +20,11 @@ const BingeListField = ({
   matchType,
   showEmptyState = false,
   onAddItem,
+  likeSectionButton,
 }: Props) => {
   const { isModalOpen, initialVisibleIndex, closeModal, openModal } =
     useModalDisclosure();
+  const showPreview = likeSectionButton ? false : true;
   const modalTitle = `${ownerName}'s binge list`;
   const interestList = data.map((artist) => ({
     contentUrl: artist.thumbnailUrl,
@@ -41,7 +43,9 @@ const BingeListField = ({
   };
 
   const renderItem = ({ item, index }) => {
-    const showModal = () => openModal(index);
+    const showModal = () => {
+      if (showPreview) openModal(index);
+    };
     return (
       <Pressable
         key={item.externalId}
@@ -91,9 +95,14 @@ const BingeListField = ({
           !showComplimentSection ? bottomBorderStyles : null,
         ]}
       >
-        <StyledText style={styles.title} variant="h4">
-          My binge list
-        </StyledText>
+        <View style={styles.headerWrap}>
+          <StyledText style={styles.title} variant="h4">
+            My binge list
+          </StyledText>
+          <Show when={!!likeSectionButton}>
+            <View style={styles.likeThumbIconWrap}>{likeSectionButton}</View>
+          </Show>
+        </View>
         <Show
           when={!showEmptyState}
           fallback={

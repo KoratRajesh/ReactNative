@@ -15,6 +15,7 @@ interface Props extends AccessibilityProps {
   variant?: keyof typeof colorSchemes;
   iconPosition?: 'right' | 'left';
   textColor?: ColorValue;
+  borderWidth?: number;
 }
 
 export type { Props, ButtonSize };

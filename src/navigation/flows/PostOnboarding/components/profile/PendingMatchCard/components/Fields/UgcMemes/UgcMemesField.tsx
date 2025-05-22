@@ -49,7 +49,9 @@ const UgcMemesField = ({
   otherUserId,
   matchType,
   profileNudgePrompted = false,
+  likeSectionButton,
 }: Props) => {
+  const showPreview = likeSectionButton ? false : true;
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [imageDimensions, setImageDimensions] = useState({
@@ -101,11 +103,12 @@ const UgcMemesField = ({
   };
   const onPressItem = useCallback(
     (item: NewUgcMeme, index: number) => {
+      if (!showPreview) return;
       if (flow !== 'self-profile') {
         navigateToMemesPreview(index);
       }
     },
-    [flow, navigateToMemesPreview]
+    [flow, navigateToMemesPreview, showPreview]
   );
 
   const presentAllMemesSheet = () => allMemesSheet.current?.present();
@@ -177,6 +180,11 @@ const UgcMemesField = ({
             ]}
           />
         </Show>
+        <Show when={!!likeSectionButton}>
+          <View key={item.ugcMemeId} style={styles.likeThumbIconWrap}>
+            {likeSectionButton?.(item.ugcMemeId)}
+          </View>
+        </Show>
       </Pressable>
     );
   };
@@ -193,7 +201,7 @@ const UgcMemesField = ({
           <StyledText style={styles.title} variant="h4">
             My memes ({totalCount})
           </StyledText>
-          <Show when={totalCount > (flow === 'match' ? 4 : 0)}>
+          <Show when={totalCount > (flow === 'match' ? 4 : 0) && showPreview}>
             <TextButton
               colorScheme="blue"
               icon={<ArrowIcon />}

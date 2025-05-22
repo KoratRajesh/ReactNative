@@ -14,7 +14,12 @@ import { MyPersonalityInsightCard } from '@navigation/flows/PostOnboarding/scree
 import { AnalyticsManager, EventEnum } from '@managers';
 
 const itemWidth = calculateItemWitdh(20, 6);
-const PersonalityInsightsField = ({ data, variant, matchType }: Props) => {
+const PersonalityInsightsField = ({
+  data,
+  variant,
+  matchType,
+  likeSectionButton,
+}: Props) => {
   const backgroundStyles = {
     backgroundColor:
       variant === 'blue'
@@ -50,6 +55,11 @@ const PersonalityInsightsField = ({ data, variant, matchType }: Props) => {
         ]}
       >
         <MyPersonalityInsightCard insight={item} />
+        <Show when={!!likeSectionButton}>
+          <View style={styles.likeThumbIconWrap}>
+            {likeSectionButton?.(item.id)}
+          </View>
+        </Show>
       </View>
     );
   };
