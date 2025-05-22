@@ -1370,7 +1370,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         ref={aiAssistantResponseBottomSheetRef}
         chatroomId={chatRoomId}
         isLoading={isLoading}
-        profilePicUrl={selfData?.userMedia[0].photoUrl ?? ''}
+        profilePicUrl={selfData?.userMedia[0]?.photoUrl ?? ''}
         responses={aiAssistantResponse ?? []}
         sessionId={aiAssistantSessionId}
         onRestartAIConversation={onRestartAIConversation}

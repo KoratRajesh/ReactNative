@@ -58,6 +58,11 @@ const styles = StyleSheet.create({
   imageFallback: {
     ...StyleSheet.absoluteFillObject,
   },
+  likeThumbIconWrap: {
+    bottom: dimensions[3],
+    position: 'absolute',
+    right: dimensions[3],
+  },
   matchRecToolTip: {
     height: 20,
     width: 20,

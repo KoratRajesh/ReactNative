@@ -5,7 +5,6 @@ const transformUgcProfile = (profile: UGCProfileRaw): UGCProfile => {
     badgeUrl: profile.badge_url ?? '',
     engagementMetrics: {
       rightSwipes: profile.engagement_metrics.right_swipes ?? '',
-      usersReached: profile.engagement_metrics.users_reached ?? '',
     },
     handleName: profile.handle_name ?? '',
     liveMemes: profile.live_memes ?? 0,

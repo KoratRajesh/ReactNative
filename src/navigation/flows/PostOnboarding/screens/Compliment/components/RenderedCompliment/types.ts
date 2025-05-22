@@ -5,6 +5,6 @@ export type Props = {
   initialParams: {
     section: SectionType;
     index: number;
-    meta?: { meme?: MatchUgcMemes };
+    memes?: MatchUgcMemes[];
   };
 };

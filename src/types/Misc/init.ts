@@ -215,6 +215,19 @@ interface Init_Raw {
       ROSE: string;
     };
   };
+  onb_intro_video: {
+    Male: string;
+    Female: string;
+    'Non-Binary': string;
+  };
+  match_feedback_config: {
+    is_match_feedback_enabled: boolean;
+    remaining_match_feedback_count: number;
+    max_feedback_section_count: number;
+    match_feedback_starting_position: number;
+    match_feedback_minimum_spacing: number;
+  };
+  sy_full_view_nudge_to_schmooze_threshold: number;
 }
 
 interface UgcPublishSection {

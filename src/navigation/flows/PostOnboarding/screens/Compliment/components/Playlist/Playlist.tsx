@@ -9,7 +9,6 @@ import { StyledText } from '@components';
 
 import { Props } from './types';
 import styles from './styles';
-import { colors } from '@foundation';
 import { useUpdateComplimentData } from '../../hooks';
 
 const { width } = Dimensions.get('window');
@@ -18,6 +17,8 @@ const smallW = (width - 159) / 8;
 const gutter = 17;
 const itemWidth = 4 * smallW + 3 * gutter;
 const gap = gutter;
+const nameHeight = 34;
+const itemHeight = 267;
 
 const Playlist = ({ playlist, index }: Props) => {
   const flatlistRef = useRef<FlatList>(null);
@@ -95,13 +96,14 @@ const Playlist = ({ playlist, index }: Props) => {
         source={{ uri: item.thumbnailUrl }}
         style={{
           width: itemWidth,
-          aspectRatio: 1 / 1.5,
-          borderRadius: 12,
+          height: itemHeight - nameHeight,
         }}
       />
-      <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
-        {item.name}
-      </StyledText>
+      <View style={styles.nameView}>
+        <StyledText numberOfLines={1} style={styles.nameText} variant="b2-m">
+          {item.name}
+        </StyledText>
+      </View>
     </View>
   );
 

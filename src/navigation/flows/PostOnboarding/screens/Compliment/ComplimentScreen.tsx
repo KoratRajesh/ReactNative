@@ -7,7 +7,7 @@ import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AnalyticsManager, EventEnum } from '@managers';
-import { colors, dimensions } from '@foundation';
+import { colors } from '@foundation';
 import { BottomSheet, BottomSheetRef, ScreenFrame } from '@components';
 import ComplimentSection from './components/Compliment';
 import {
@@ -20,11 +20,12 @@ import {
   useFetchOfferProducts,
   useLocalComplimentData,
   useFetchOfferLimits,
+  useMatchFeedbackNudge,
 } from '@hooks';
 
 import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
 
-import { ChipSection, RenderedCompliment } from './components';
+import { RenderedCompliment } from './components';
 import { PaymentInvoiceModal } from '../../components';
 import ComplimentHeader from '../../components/profile/PendingMatchCard/components/ComplimentHeader';
 
@@ -39,7 +40,7 @@ import { QueryKeyGenerator } from '@utils';
 
 const ComplimentScreen = ({ navigation, route }: Props) => {
   const scrollRef = useRef<ScrollView>(null);
-  const { index, section: selectedSection } = route.params;
+  const { index, section: selectedSection, memes } = route.params;
   const { data: availableItems, checkForSubscriptionOfferEligibility } =
     useFetchAvailableItems();
   const successSheetRef = useRef<BottomSheetRef>(null);
@@ -48,6 +49,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
   const queryClient = useQueryClient();
   const { data: offerLimits } = useFetchOfferLimits();
+  const { setMatchFeedbackNudge } = useMatchFeedbackNudge();
 
   const { data: isOffersFlowEnabled } = useFetchInitData({
     select: (data) => data.isOffersFlowEnabled,
@@ -127,8 +129,18 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         title: 'Prompts',
       });
     }
+    if (localMatch.otherUserProfile.userMemeInsights.length > 0) {
+      sectionsMap.set('USER_MEME_INSIGHTS', {
+        complimentDraft: getCompliment('USER_MEME_INSIGHTS'),
+        id: 'USER_MEME_INSIGHTS',
+        isSelected: selectedSection === 'USER_MEME_INSIGHTS',
+        title: 'My personality',
+      });
+    }
 
-    if (route.params.meta?.meme) {
+    if (
+      localMatch.otherUserProfile.ugcUserData.profileUgcMemes.items.length > 0
+    ) {
       sectionsMap.set('UGC_MEMES', {
         complimentDraft: getCompliment('UGC_MEMES'),
         id: 'UGC_MEMES',
@@ -152,15 +164,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         id: 'ARTISTS',
         isSelected: selectedSection === 'ARTISTS',
         title: 'Playlist',
-      });
-    }
-
-    if (localMatch.otherUserProfile.userMemeInsights.length > 0) {
-      sectionsMap.set('USER_MEME_INSIGHTS', {
-        complimentDraft: getCompliment('USER_MEME_INSIGHTS'),
-        id: 'USER_MEME_INSIGHTS',
-        isSelected: selectedSection === 'USER_MEME_INSIGHTS',
-        title: 'Personality',
       });
     }
 
@@ -301,6 +304,27 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     }
   };
 
+  const onTap0Count = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    if (availableItems && availableItems.itemsAvailable.compliment < 1) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchRecCard,
+        eventName: 'compliments tab',
+        properties: {
+          section: 'Balance',
+        },
+      });
+      navigation.navigate('Monetization', {
+        screen: 'Pricing',
+        params: {
+          groupType: 'COMPLIMENT',
+          isSwipeable: false,
+          onSuccess: onPaymentSuccess,
+        },
+      });
+    }
+  };
+
   const onDismissSuccessModal = () => {
     const nudgePrompted = route.params.nudgePrompted ?? false;
     const complimentedFromPopularNudge = route.params.flow === 'popular-nudge';
@@ -336,14 +360,18 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         compliments,
       },
     };
+    setMatchFeedbackNudge({
+      name: localMatch?.otherUserProfile.firstName ?? '',
+      photoUrl: localMatch?.otherUserProfile.userMedia[0].photoUrl ?? '',
+      userId: localMatch?.otherUserProfile.userId ?? -1,
+      itsSchmooze: true,
+    });
     mutate({
       matchId: localMatch?.otherUserProfile.userId ?? 0,
       payload: complimentPayload,
       isVerified: localMatch?.otherUserProfile.isProfileVerified ?? false,
     });
   };
-
-  const wrapperStyles = { paddingTop: Math.max(dimensions[12], top) };
 
   const onPressCompliment = useCallback(
     (message) => {
@@ -366,15 +394,18 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     setInitialData();
   }, [setInitialData]);
 
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
   useEffect(() => {
-    const listener = Keyboard.addListener('keyboardDidShow', (event) => {
-      scrollRef.current?.scrollTo({
-        y: event.endCoordinates.height,
-        animated: true,
-      });
-    });
-
-    return () => listener.remove();
+    const listenerShow = Keyboard.addListener('keyboardDidShow', (event) =>
+      setKeyboardHeight(event.endCoordinates.height)
+    );
+    const listenerHide = Keyboard.addListener('keyboardDidHide', () =>
+      setKeyboardHeight(0)
+    );
+    return () => {
+      listenerShow.remove();
+      listenerHide.remove();
+    };
   }, []);
 
   if (!localMatch) {
@@ -386,29 +417,44 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       colors={[colors.common.white, colors.common.white]}
       shouldCloseKeyboard={false}
     >
-      <View style={[styles.wrapper, wrapperStyles]}>
-        <ComplimentHeader navigateToPrevScreen={navigateToPrevScreen} />
-        <KeyboardAdjustableFrame style={{ marginBottom: 12 }}>
+      <View style={styles.wrapper}>
+        <ComplimentHeader
+          navigateToPrevScreen={navigateToPrevScreen}
+          onTap0Count={onTap0Count}
+        />
+        <KeyboardAdjustableFrame
+          style={{
+            marginBottom: keyboardHeight > 0 ? 8 : 24,
+          }}
+        >
           <ScrollView
             ref={scrollRef}
             automaticallyAdjustContentInsets
             bounces={false}
             keyboardShouldPersistTaps={'always'}
+            contentContainerStyle={{
+              flexGrow: 1,
+            }}
           >
-            <ChipSection />
             <RenderedCompliment
               initialParams={{
                 index,
                 section: selectedSection,
-                meta: route.params.meta,
+                memes,
               }}
             />
           </ScrollView>
-
-          <ComplimentSection
-            section="artists"
-            onPressSend={onPressCompliment}
-          />
+          <View
+            style={{
+              paddingBottom:
+                Platform.OS === 'ios' ? (keyboardHeight > 300 ? 16 : 0) : 0,
+            }}
+          >
+            <ComplimentSection
+              section="artists"
+              onPressSend={onPressCompliment}
+            />
+          </View>
         </KeyboardAdjustableFrame>
       </View>
       <BottomSheet

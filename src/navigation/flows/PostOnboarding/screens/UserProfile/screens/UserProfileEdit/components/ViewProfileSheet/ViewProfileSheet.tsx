@@ -116,7 +116,10 @@ const ViewProfileSheet = ({
             variant={'green'}
             mediaDetails={{
               blurHash: '',
-              url: data.userMedia.length > 0 ? data.userMedia[0].photoUrl : '',
+              url:
+                data.userMedia.length > 0
+                  ? data.userMedia[0]?.photoUrl || ''
+                  : '',
             }}
           >
             <BasicUserDetails

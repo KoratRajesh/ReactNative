@@ -1,4 +1,4 @@
-import { Alert, Dimensions, Linking, Platform } from 'react-native';
+import { Alert, Linking, Platform } from 'react-native';
 import getImageFromGallery from './getImageFromGallery';
 import { PermissionsAndroid } from 'react-native';
 import {
@@ -55,18 +55,18 @@ const getProfilePicFromGallery = async () => {
     );
     return;
   }
-  const { height } = Dimensions.get('screen');
+
+  const height = 800;
+
   const image = await getImageFromGallery({
     pickerOptions: { mediaType: 'photo' },
     cropperOptions: {
       compressImageQuality: 0.8,
       height,
-
       width: height * 0.75,
       freeStyleCropEnabled: false,
     },
   });
-
   return image;
 };
 

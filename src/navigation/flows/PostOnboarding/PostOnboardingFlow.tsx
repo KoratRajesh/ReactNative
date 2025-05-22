@@ -40,6 +40,7 @@ import {
   UnderageScreen,
   UserProfileScreen,
   MemePersonalityInsights,
+  MatchFeedbackScreen,
 } from './screens';
 
 import {
@@ -2482,6 +2483,10 @@ const PostOnboardingFlow = () => {
         <PostOnboardingFlowStack.Screen
           component={MatchProfileScreen}
           name="MatchProfile"
+        />
+        <PostOnboardingFlowStack.Screen
+          component={MatchFeedbackScreen}
+          name="MatchFeedback"
         />
         <PostOnboardingFlowStack.Screen
           component={RelateScreen}

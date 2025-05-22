@@ -97,7 +97,7 @@ const NewMatchesSection = () => {
       return <EmptyNewMatchTile />;
     }
     const chatRoomDetails = item;
-    const matchDetails = chatRoomDetails.userList.find(
+    const matchDetails = chatRoomDetails?.userList?.find(
       (userData) => userData.userId !== selfUserId
     );
 

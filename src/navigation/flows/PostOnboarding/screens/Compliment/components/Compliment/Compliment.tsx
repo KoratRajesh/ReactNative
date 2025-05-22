@@ -1,4 +1,4 @@
-import { Animated, Pressable, TextInput, View } from 'react-native';
+import { TextInput, View } from 'react-native';
 import {
   ComplimentItemData,
   LocalComplimentData,
@@ -6,10 +6,8 @@ import {
 } from '@hooks';
 import { QueryKeyGenerator, debounce } from '@utils';
 import { Show, StyledText } from '@components';
-import { colors, dimensions } from '@foundation';
+import { colors } from '@foundation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-
-import FastImage from 'react-native-fast-image';
 import { Props } from './types';
 import { SectionType } from '../../types';
 import TextArea from '../TextArea';
@@ -17,7 +15,6 @@ import styles from './styles';
 import { useQueryClient } from '@providers';
 
 const COMPLIMENT_MAX_LENGTH = 180;
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 export const textMap = {
   POV_MEMES: 'compatibility memes',
@@ -86,40 +83,27 @@ const Compliment = ({ onPressSend }: Props) => {
 
   return (
     <View style={styles.wrapper}>
-      <AnimatedPressable style={styles.innerWrapper}>
-        <FastImage
-          source={require('@images/common/GreenFlash.webp')}
-          style={[styles.image, { width: dimensions[3.5] }]}
-        />
-        <StyledText style={styles.text} variant="b2-m">
-          {`${localComplimentData?.meta.firstName ?? ''}'s ${
-            textMap[localComplimentData?.currentCompliment.id ?? 'PHOTO_DUMP']
-          }`}
+      <TextArea
+        ref={inputRef}
+        autoFocus
+        blurOnSubmit={false}
+        isTextEmpty={complimentText.length === 0}
+        maxLength={COMPLIMENT_MAX_LENGTH}
+        placeholder={`Say something nice :)`}
+        placeholderTextColor={colors.typography.tDisabled}
+        value={complimentText}
+        onChangeText={onChangeText}
+        onPress={() => {
+          onPressSend(
+            localComplimentData?.currentCompliment.complimentDraft ?? ''
+          );
+        }}
+      />
+      <Show when={complimentText.length >= COMPLIMENT_MAX_LENGTH - 50}>
+        <StyledText style={styles.remainingCount} variant="b2-m">
+          {COMPLIMENT_MAX_LENGTH - complimentText.length}
         </StyledText>
-        <Show when={complimentText.length >= COMPLIMENT_MAX_LENGTH - 50}>
-          <StyledText>
-            {COMPLIMENT_MAX_LENGTH - complimentText.length}
-          </StyledText>
-        </Show>
-      </AnimatedPressable>
-      <View style={{ flexDirection: 'row' }}>
-        <TextArea
-          ref={inputRef}
-          autoFocus
-          blurOnSubmit={false}
-          isTextEmpty={complimentText.length === 0}
-          maxLength={COMPLIMENT_MAX_LENGTH}
-          placeholder={`Say something nice :)`}
-          placeholderTextColor={colors.typography.tDisabled}
-          value={complimentText}
-          onChangeText={onChangeText}
-          onPress={() => {
-            onPressSend(
-              localComplimentData?.currentCompliment.complimentDraft ?? ''
-            );
-          }}
-        />
-      </View>
+      </Show>
     </View>
   );
 };
