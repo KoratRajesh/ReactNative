@@ -21,6 +21,11 @@ const styles = StyleSheet.create({
     flex: 1,
     overflow: 'hidden',
   },
+  likeThumbIconWrap: {
+    bottom: dimensions[3],
+    position: 'absolute',
+    right: dimensions[6.5],
+  },
   pin: { position: 'absolute', right: 8, top: 8 },
   playButton: {
     aspectRatio: 1,

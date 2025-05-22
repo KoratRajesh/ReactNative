@@ -1,3 +1,4 @@
+import { dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -5,6 +6,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     paddingLeft: 20,
     paddingRight: 20,
+  },
+  tileWrapper: {
+    marginBottom: dimensions[2],
   },
   wrapper: {
     flex: 1,

@@ -16,7 +16,7 @@ export type FetchOfferProductsResponse = {
   data: OfferProductsRaw;
 };
 export type AvailableItemRaw = {
-  items_allocated: {
+  items_allocated?: {
     compliment: number;
     superlike: number;
     two_x_memes: number;
@@ -31,7 +31,7 @@ export type AvailableItemRaw = {
     tissue_box: number;
     ai_message: number;
   };
-  items_available: {
+  items_available?: {
     superlike: number;
     compliment: number;
     two_x_memes: number;
@@ -46,7 +46,7 @@ export type AvailableItemRaw = {
     ai_message: number;
     rose: number;
   };
-  premium_details: {
+  premium_details?: {
     validity_type: string;
     subscription_start_date: string;
     subscription_end_date: string;

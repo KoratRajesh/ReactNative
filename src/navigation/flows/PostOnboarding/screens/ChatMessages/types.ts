@@ -1,4 +1,5 @@
 import type {
+  ChatRoom,
   CsNotifMessage,
   DateStampMessage,
   Media,
@@ -14,6 +15,7 @@ const ChatMessagesScreenRoutes = [
   'SelectedChatMessage',
   'WebView',
   'POVFullScreen',
+  'MatchProfile',
 ] as const;
 type ChatMessagesScreenRoute = typeof ChatMessagesScreenRoutes[number];
 
@@ -63,6 +65,11 @@ type InternalChatMessagesScreenStackParamList = {
     povMessageId: string;
     replyEnabled: boolean;
     chatroomId: string;
+  };
+  MatchProfile: {
+    chatRoomId: ChatRoom['chatRoomId'];
+    userId: number;
+    from?: string;
   };
 };
 

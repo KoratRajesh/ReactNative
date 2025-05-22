@@ -1,4 +1,4 @@
-import { borderRadii, colors, dimensions } from '@foundation';
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import { Dimensions, StyleSheet } from 'react-native';
 
 const { width } = Dimensions.get('window');
@@ -14,19 +14,17 @@ const gap = gutter;
 
 const styles = StyleSheet.create({
   compliment: { marginTop: 8, paddingHorizontal: dimensions[5] },
-  imageTile: {
-    aspectRatio: 1,
-    borderRadius: 12,
-  },
   item: {
-    aspectRatio: 1,
-    backgroundColor: colors.common.transparent,
-    borderRadius: 12,
+    backgroundColor: colors.monoVariants.chillGrey_1,
+    borderColor: colors.monoVariants.chillGrey_2,
+    borderRadius: borderRadii.md,
+    borderWidth: borderWidths.thin,
+    height: 267,
     marginRight: gap,
     overflow: 'hidden',
     width: itemWidth,
   },
-
+  meme: { flex: 1 },
   pressablePlay: {
     alignItems: 'center',
     aspectRatio: 1,
@@ -37,6 +35,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     zIndex: 1,
   },
+  promt: { color: colors.typography.onyx, padding: dimensions[2] },
   scrollView: {
     alignItems: 'center',
     marginRight: 50,

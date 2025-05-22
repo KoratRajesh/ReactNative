@@ -42,6 +42,11 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.sm,
     height: dimensions[24],
   },
+  likeThumbIconWrap: {
+    position: 'absolute',
+    right: dimensions[3],
+    top: dimensions[5.5],
+  },
   stackCardsWrap: {
     height: dimensions[27],
   },

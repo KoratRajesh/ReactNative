@@ -38,6 +38,27 @@ interface ReactToMatchData {
   };
 }
 
+interface OtherUserFeedbackPayload {
+  artist_ids?: number[];
+  bio_prompt_responses?: {
+    prompt: string;
+    response: string;
+    is_external: boolean;
+  }[];
+  drinking_habit?: string;
+  height?: string;
+  hometown?: string;
+  language?: string[];
+  match_compatibility?: boolean;
+  movie_ids?: number[];
+  school?: string;
+  tv_show_ids?: number[];
+  ugc_memes_ids?: number[];
+  user_media_ids?: number[];
+  user_meme_insights_ids?: number[];
+  work?: string;
+}
+
 interface ReactToMatchAPIPayload extends BaseAPIPayload {
   matchId: number;
   payload: ReactToMatchData;
@@ -132,12 +153,32 @@ interface UpdateSyFiltersPayload extends BaseAPIPayload {
   };
 }
 
+interface GetShowFeedbackAPIResponseRaw extends BaseAPIResponse {
+  success: boolean;
+  data: boolean;
+}
+
+interface GetShowFeedbackPayload extends BaseAPIPayload {
+  otherUserId: number;
+}
+interface MatchFeedbackPayload extends BaseAPIPayload {
+  payload: OtherUserFeedbackPayload;
+  otherUserId: number;
+}
+
 type GetSyFiltersAPIResponse =
   CamelCasedPropertiesDeep<GetSyFiltersAPIResponseRaw>;
+
+type GetShowFeedbackAPIResponse =
+  CamelCasedPropertiesDeep<GetShowFeedbackAPIResponseRaw>;
 
 export type {
   GetMatchEquationAPIPayload,
   GetMatchEquationAPIResponse,
+  OtherUserFeedbackPayload,
+  GetShowFeedbackPayload,
+  GetShowFeedbackAPIResponse,
+  GetShowFeedbackAPIResponseRaw,
   ReactToMatchAPIPayload,
   ReactToMatchAPIRawPayload,
   ReactToMatchAPIResponse,
@@ -149,5 +190,6 @@ export type {
   GetSyFiltersAPIResponseRaw,
   GetSyFiltersAPIResponse,
   UpdateSyFiltersPayload,
+  MatchFeedbackPayload,
   BaseAPIResponse,
 };

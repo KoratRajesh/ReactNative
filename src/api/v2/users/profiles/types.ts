@@ -141,7 +141,8 @@ export type RegisterProfileViewPayload = {
       | 'SY_POST_MATCH_VIEW'
       | 'CHAT_PROFILE_VIEW'
       | 'MATCH_REC_VIEW'
-      | 'U1_MATCH_REC_VIEW';
+      | 'U1_MATCH_REC_VIEW'
+      | 'MATCH_FEEDBACK_VIEW';
     other_user_ids: number[];
   };
 };
@@ -347,6 +348,13 @@ export interface ToggleEmailNotificationStatusApiPayload extends BasePayload {
   payload: {
     alt_email?: string;
     is_notification_on: boolean;
+  };
+}
+
+export interface ViewProfileApiResponse {
+  success: boolean;
+  data?: {
+    sy_full_view?: Record<string, number>;
   };
 }
 

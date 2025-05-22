@@ -724,7 +724,7 @@ const Card = forwardRef<EditCardRef, Props>(
         </Animated.ScrollView>
         <BottomModal ref={faceUnmatchRef}>
           <FaceUnmatchModal
-            profilePhoto={user?.userMedia[0].photoUrl ?? ''}
+            profilePhoto={user?.userMedia[0]?.photoUrl ?? ''}
             onSubmit={onPressFaceUnmatchCta}
           />
         </BottomModal>

@@ -1,11 +1,14 @@
+import { dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   chipWrapper: {
-    flexDirection: 'row',
-    gap: 12,
-    paddingLeft: 20,
-    paddingRight: 20,
+    gap: dimensions[2],
+    paddingRight: dimensions[5],
+  },
+  listWrap: {
+    flex: 1,
+    paddingLeft: dimensions[1.5],
   },
 });
 

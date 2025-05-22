@@ -27,11 +27,13 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
     };
 
     const closeAllSheets = () => {
-      onDismiss();
       searchMatchesRef.current?.dismiss();
-      if (onSubmit) {
-        onSubmit();
-      }
+      setTimeout(() => {
+        onDismiss();
+        if (onSubmit) {
+          onSubmit();
+        }
+      }, 600);
     };
 
     const [chatList, setChatList] = useState<ChatRoom[]>();

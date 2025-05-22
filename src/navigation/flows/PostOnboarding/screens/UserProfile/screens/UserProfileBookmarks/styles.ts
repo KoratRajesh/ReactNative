@@ -44,6 +44,9 @@ const styles = StyleSheet.create({
     top: (Dimensions.get('screen').width - 16) / 4 - 12,
     width: 24,
   },
+  sideBySideWrapper: {
+    flex: 1,
+  },
   wrapper: {
     flex: 1,
     gap: dimensions[3],

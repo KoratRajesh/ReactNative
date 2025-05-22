@@ -1,4 +1,4 @@
-import { colors, dimensions } from '@foundation';
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import { Dimensions, StyleSheet } from 'react-native';
 
 const { width } = Dimensions.get('window');
@@ -12,8 +12,13 @@ const gap = gutter;
 
 const styles = StyleSheet.create({
   compliment: { paddingHorizontal: dimensions[5] },
+  imageWrap: {
+    borderColor: colors.monoVariants.chillGrey_2,
+    borderRadius: borderRadii.md,
+    borderWidth: borderWidths.thin,
+    height: 267,
+  },
   item: {
-    aspectRatio: 1,
     backgroundColor: colors.common.transparent,
     borderRadius: 20,
     marginRight: gap,

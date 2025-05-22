@@ -1,4 +1,4 @@
-import { Dimensions, Platform, Pressable, View, ViewStyle } from 'react-native';
+import { Platform, View, ViewStyle } from 'react-native';
 import { Show, StyledText } from '@components';
 import {
   calculateItemWitdh,
@@ -13,8 +13,13 @@ import styles from './styles';
 import { MyPersonalityInsightCard } from '@navigation/flows/PostOnboarding/screens/MemePersonalityInsights/components';
 import { AnalyticsManager, EventEnum } from '@managers';
 
-const itemWidth = calculateItemWitdh(20, 6, Dimensions.get('screen').width);
-const PersonalityInsightsField = ({ data, variant, matchType }: Props) => {
+const itemWidth = calculateItemWitdh(20, 6);
+const PersonalityInsightsField = ({
+  data,
+  variant,
+  matchType,
+  likeSectionButton,
+}: Props) => {
   const backgroundStyles = {
     backgroundColor:
       variant === 'blue'
@@ -39,29 +44,22 @@ const PersonalityInsightsField = ({ data, variant, matchType }: Props) => {
     }
   }, []);
 
-  const onPressItem = useCallback((item: number, index: number) => {
-    console.log(item, index);
-  }, []);
-
-  const renderItem = ({ item, index }) => {
+  const renderItem = ({ item }) => {
     return (
-      <View>
-        <Pressable
-          key={item.externalId}
-          style={styles.tileWrapper}
-          onPress={() => onPressItem(item, index)}
-        >
-          <View
-            style={[
-              styles.tile,
-              {
-                width: itemWidth,
-              },
-            ]}
-          >
-            <MyPersonalityInsightCard insight={item} />
+      <View
+        style={[
+          styles.tile,
+          {
+            width: itemWidth,
+          },
+        ]}
+      >
+        <MyPersonalityInsightCard insight={item} />
+        <Show when={!!likeSectionButton}>
+          <View style={styles.likeThumbIconWrap}>
+            {likeSectionButton?.(item.id)}
           </View>
-        </Pressable>
+        </Show>
       </View>
     );
   };

@@ -45,8 +45,8 @@ const animationConfig = {
 
 const InviteConnectionsBottomSheet = forwardRef<
   BottomSheetRef,
-  { showRewardCard: boolean }
->(({ showRewardCard }, ref) => {
+  { showRewardCard: boolean; onClose?: () => void }
+>(({ showRewardCard, onClose }, ref) => {
   const { data, isFetching, isLoading } = useContactsDiscoveryQuery({});
 
   const {
@@ -410,7 +410,7 @@ const InviteConnectionsBottomSheet = forwardRef<
               </StyledText>
             </View>
           </Show>
-          <PlatformList />
+          <PlatformList onTapPlatform={onClose} />
         </View>
       </BottomSheetView>
     </BottomSheetModal>

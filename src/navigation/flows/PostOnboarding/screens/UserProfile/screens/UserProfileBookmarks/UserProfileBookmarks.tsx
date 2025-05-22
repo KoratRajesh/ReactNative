@@ -157,7 +157,7 @@ const UserProfileBookmarks = ({ navigation }: Props) => {
                 </View>
               }
             >
-              <View style={styles.innerWrapper}>
+              <View style={styles.sideBySideWrapper}>
                 <FlatList
                   ListFooterComponent={renderFooter}
                   data={bookmarks}

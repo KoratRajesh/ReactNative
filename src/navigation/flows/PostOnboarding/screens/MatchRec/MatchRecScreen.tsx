@@ -30,6 +30,7 @@ import {
   useFetchOfferProducts,
   useInitDataMutation,
   useLocalComplimentData,
+  useMatchFeedbackNudge,
   useMemeSwipeEditProfileHandler,
   usePendingMatches,
   useReactToMatchMutation,
@@ -190,6 +191,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   });
 
   const [action, setAction] = useState<MatchReaction | ''>('');
+  const { setMatchFeedbackNudge } = useMatchFeedbackNudge();
 
   const navigateBack = useCallback(() => {
     const stepsToGoBack = route.params.parent === 'match-fue' ? 2 : 1;
@@ -299,6 +301,12 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             config.matchRecCount + (config.firstMatchRecShown ? 2 : 1),
         });
       }
+      setMatchFeedbackNudge({
+        name: localMatchData?.otherUserProfile.firstName ?? '',
+        photoUrl: localMatchData?.otherUserProfile.userMedia[0].photoUrl ?? '',
+        userId: localMatchData?.otherUserProfile.userId ?? -1,
+        itsSchmooze: type !== 'snooze',
+      });
       if (localMatchData && flow === 'normal' && type === 'schmooze') {
         if (
           localMatchData.otherUserProfile.popularProfileMeta.isPopularProfile
@@ -391,6 +399,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       mutate,
       nudgePrompted,
       route.params.type,
+      setMatchFeedbackNudge,
       shouldNudgeToVerify,
       updateInitData,
     ]
@@ -538,24 +547,12 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           index: 0,
           nudgePrompted: false,
           section: localComplimentMeta?.complimentSection ?? 'PHOTO_DUMP',
-          meta:
-            localComplimentMeta?.complimentSection === 'UGC_MEMES'
-              ? {
-                  meme: localMatchData?.otherUserProfile.ugcUserData
-                    .profileUgcMemes[0],
-                }
-              : undefined,
         });
       } else {
         pengingMatchRef.current?.navigateToPricing('COMPLIMENT');
       }
     }, 500);
-  }, [
-    complimentCount,
-    localComplimentMeta?.complimentSection,
-    localMatchData?.otherUserProfile.ugcUserData.profileUgcMemes,
-    navigation,
-  ]);
+  }, [complimentCount, localComplimentMeta?.complimentSection, navigation]);
 
   const getCommonItems = useCallback((arr1: Interest[], arr2: Interest[]) => {
     const smallerList = arr1.length <= arr2.length ? arr1 : arr2;

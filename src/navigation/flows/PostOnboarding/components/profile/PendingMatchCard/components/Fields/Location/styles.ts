@@ -15,6 +15,7 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
   },
   profession: {
+    flex: 1,
     flexDirection: 'row',
     gap: dimensions[2],
   },
@@ -30,6 +31,10 @@ const styles = StyleSheet.create({
   },
   professionTitle: {
     color: colors.typography.onyx,
+  },
+  topWrapper: {
+    flexDirection: 'row',
+    gap: dimensions[3],
   },
   wrapper: {
     borderRadius: dimensions[3],

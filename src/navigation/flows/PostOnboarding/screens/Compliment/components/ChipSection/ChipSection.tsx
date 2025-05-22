@@ -1,8 +1,7 @@
 import { Chip } from '@components';
-import { View } from 'react-native';
-import { ScrollView } from 'react-native-gesture-handler';
+import { Animated, FlatList, View } from 'react-native';
 import styles from './styles';
-import { useCallback } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { SectionType } from '../../types';
 import { useQueryClient } from '@providers';
 import {
@@ -12,13 +11,16 @@ import {
 } from '@hooks';
 import { QueryKeyGenerator } from '@utils';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { itemProps } from './types';
 
 const ChipSection = () => {
   const queryClient = useQueryClient();
   const { data: localComplimentData } = useLocalComplimentData();
+  const tabListRef = useRef<FlatList>(null);
+  const firstTimeRef = useRef(true);
 
   const onPressChip = useCallback(
-    (id: SectionType) => {
+    (id: SectionType, index: number) => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchRecCard,
         eventName: 'compliments tab',
@@ -34,6 +36,7 @@ const ChipSection = () => {
       localComplimentData.complimentableSections.forEach((section, key) => {
         mapCopy.set(key, { ...section, isSelected: id === key });
       });
+      scrollToTab(index);
       queryClient.setQueryData(
         QueryKeyGenerator.LocalComplimentData(),
         (prev: LocalComplimentData) => {
@@ -51,26 +54,58 @@ const ChipSection = () => {
     localComplimentData?.complimentableSections ?? []
   );
 
+  useEffect(() => {
+    if (firstTimeRef.current) {
+      let timeout: NodeJS.Timeout;
+      const index = sectionArray.findIndex(
+        (complimentData) => complimentData[1].isSelected
+      );
+      if (index > 0) {
+        timeout = setTimeout(() => {
+          scrollToTab(index);
+          firstTimeRef.current = false;
+        }, 500);
+      } else {
+        firstTimeRef.current = false;
+      }
+      return () => {
+        clearTimeout(timeout);
+      };
+    }
+  }, [sectionArray]);
+
+  const scrollToTab = (index: number) => {
+    tabListRef.current?.scrollToIndex({
+      index,
+      animated: true,
+      viewPosition: 0.3,
+    });
+  };
+
+  const renderHeaderList = ({ item, index }: itemProps) => {
+    const details = item[1];
+    return (
+      <Chip
+        key={details.id}
+        isSelected={details.isSelected}
+        label={details.title}
+        onPress={() => onPressChip(details.id, index)}
+      />
+    );
+  };
+
   return (
-    <View style={{ marginBottom: 12 }}>
-      <ScrollView
+    <View style={styles.listWrap}>
+      <Animated.FlatList
+        ref={tabListRef}
         horizontal
         contentContainerStyle={styles.chipWrapper}
+        data={sectionArray}
+        keyExtractor={(index) => `${index}`}
         keyboardShouldPersistTaps={'handled'}
+        renderItem={renderHeaderList}
         showsHorizontalScrollIndicator={false}
-      >
-        {sectionArray.map((section) => {
-          const details = section[1];
-          return (
-            <Chip
-              key={details.id}
-              isSelected={details.isSelected}
-              label={details.title}
-              onPress={() => onPressChip(details.id)}
-            />
-          );
-        })}
-      </ScrollView>
+      />
     </View>
   );
 };
