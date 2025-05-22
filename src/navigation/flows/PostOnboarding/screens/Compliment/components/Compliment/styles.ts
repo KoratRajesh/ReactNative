@@ -1,4 +1,4 @@
-import { colors, dimensions } from '@foundation';
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -8,16 +8,23 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[2],
   },
+  remainingCount: {
+    color: colors.typography.blueDisabled_2,
+    position: 'absolute',
+    right: dimensions[3],
+    textAlign: 'center',
+    top: dimensions[3],
+    width: 24,
+  },
   text: { color: colors.typography.onyx, flex: 1 },
   thunderIcon: { aspectRatio: 1, height: 20 },
   wrapper: {
-    backgroundColor: colors.background.arcticBlue,
-    borderRadius: dimensions[3],
-    flexDirection: 'column',
-    gap: dimensions[2],
-    marginHorizontal: dimensions[5],
-    marginTop: 8,
-    padding: dimensions[2],
+    backgroundColor: colors.primary.blueShadesBlue_10,
+    borderColor: colors.primary.yaleBlue,
+    borderRadius: borderRadii.xs,
+    borderWidth: borderWidths.thick,
+    height: dimensions[22],
+    marginHorizontal: dimensions[2],
   },
 });
 

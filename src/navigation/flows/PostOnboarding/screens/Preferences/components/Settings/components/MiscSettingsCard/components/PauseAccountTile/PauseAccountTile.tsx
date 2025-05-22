@@ -12,14 +12,17 @@ const PauseAccountTile = () => {
   const [isEnabled, setIsEnabled] = useState(false);
 
   useEffect(() => {
-    if (data) setIsEnabled(data);
+    if (!data) {
+      setIsEnabled(false);
+    } else {
+      setIsEnabled(data);
+    }
   }, [data]);
 
   const onChange = async (pause: boolean) => {
     mutateAsync({ pauseStatus: pause });
     setIsEnabled(pause);
   };
-
   return (
     <Tile
       description="Your profile will not be shown to new people. You can still swipe memes and chat with your existing matches. "

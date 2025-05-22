@@ -141,6 +141,7 @@ const QueryKeyGenerator = {
   PhotoGallery: () => ['photo', 'gallery'],
   MemeVideoPlay: () => ['meme', 'video', 'play'],
   CrushList: () => ['crush', 'list'],
+  MatchProfileSchmoozed: () => ['match', 'profile', 'schmoozed'],
 
   NotificationChannels: () => ['notification', 'channels'],
   IOSNotificationChannels: () => ['notification', 'ios', 'channels'],
@@ -206,6 +207,7 @@ const QueryKeyGenerator = {
   MyProfileMemeInsights: () => ['meme', 'my-profile', 'insights'],
   InsightSnackbar: () => ['insight', 'snackbar'],
   UgcFcLeaderboard: () => ['ugc', 'fc', 'leaderboard'],
+  ShowMatchFeedback: () => ['show', 'match', 'feedback'],
 } as const;
 
 export default QueryKeyGenerator;

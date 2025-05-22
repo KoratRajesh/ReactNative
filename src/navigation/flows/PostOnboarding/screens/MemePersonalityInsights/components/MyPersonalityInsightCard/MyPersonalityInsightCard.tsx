@@ -53,6 +53,14 @@ const MyPersonalityInsightCard = ({
             variant={'b2-m'}
           />
         </View>
+        <StyledText style={styles.suggestionTextWrap}>
+          <StyledText style={styles.bullet} variant="c1">
+            ✦
+          </StyledText>{' '}
+          <StyledText style={styles.suggestionText} variant="c1-i">
+            Created by Schmooze, designed JUST for you!
+          </StyledText>
+        </StyledText>
         <Show when={insight.isMothersDayInsight ?? false}>
           <View style={styles.motherDayTagWrap}>
             <StyledText style={styles.motherDayTagText} variant="c2-i">

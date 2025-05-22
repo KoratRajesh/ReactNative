@@ -210,6 +210,7 @@ const CardContent = ({ userData }: Props) => {
               data={otherUserProfile.userMedia.slice(1).map((item) => ({
                 contentBlurhash: item.contentBlurhash,
                 photoUrl: item.photoUrl,
+                photoId: item.userMediaId,
               }))}
             />
           </PaddedWrapper>

@@ -15,7 +15,9 @@ const MusicListField = ({
   matchType,
   showEmptyState = false,
   onAddItem,
+  likeSectionButton,
 }: Props) => {
+  const showPreview = likeSectionButton ? false : true;
   const modalTitle = `${ownerName}'s artists`;
   const { isModalOpen, initialVisibleIndex, closeModal, openModal } =
     useModalDisclosure();
@@ -32,7 +34,9 @@ const MusicListField = ({
     item: typeof interestList[0];
     index: number;
   }) => {
-    const showModal = () => openModal(index);
+    const showModal = () => {
+      if (showPreview) openModal(index);
+    };
     return (
       <Pressable key={item.externalId} onPress={showModal}>
         <TileChip
@@ -84,9 +88,14 @@ const MusicListField = ({
           !showComplimentSection ? bottomBorderStyles : null,
         ]}
       >
-        <StyledText style={styles.title} variant="h4">
-          My playlist
-        </StyledText>
+        <View style={styles.headerWrap}>
+          <StyledText style={styles.title} variant="h4">
+            My playlist
+          </StyledText>
+          <Show when={!!likeSectionButton}>
+            <View style={styles.likeThumbIconWrap}>{likeSectionButton}</View>
+          </Show>
+        </View>
         <Show
           when={!showEmptyState}
           fallback={

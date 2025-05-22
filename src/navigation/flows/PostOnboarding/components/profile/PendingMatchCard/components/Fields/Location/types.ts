@@ -1,7 +1,8 @@
 export type Props = {
-  location: string;
+  location?: string;
   variant: 'blue' | 'green';
   hometown?: string;
   showEmptyHometown?: boolean;
   onAddHometown?: () => void;
+  likeSectionButton?: JSX.Element;
 };

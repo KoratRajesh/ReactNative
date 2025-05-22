@@ -77,6 +77,7 @@ export enum EventEnum {
   // match rec
   MatchRecCard = 'Match Rec Card V4',
   MatchSuccessScreen = 'Match Success Screen',
+  ThreeTimesVisitModal = '3 times visit modal',
 
   //Match Widget
   MatchWidget = 'Match Widget',
@@ -283,4 +284,7 @@ export enum EventEnum {
   FCHomeScreen = 'FC home screen',
   FCPopUp = 'FC pop-up',
   FCVictoryCard = 'FC victory card',
+
+  //Match Feedback
+  MatchFeedback = 'Match feedback',
 }

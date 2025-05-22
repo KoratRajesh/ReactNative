@@ -69,7 +69,7 @@ const MyMemesPreview = ({ navigation, route }: Props) => {
       <Footer
         currentIndex={currentIndex}
         footerType={footerType}
-        meme={ugcMemes[currentIndex]}
+        memes={ugcMemes}
         profileNudgePrompted={route.params.profileNudgePrompted}
       />
     </View>
