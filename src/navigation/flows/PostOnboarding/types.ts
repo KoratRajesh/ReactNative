@@ -25,6 +25,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { NavigatorScreenParams } from '@react-navigation/native';
 import { SectionType } from './screens/Compliment/types';
 import { PreferenceTypes } from './screens/Preferences/types';
+import { PreviewFieldType } from './screens/MediaPreviews/types';
 
 export type PostOnboardingFlowNavigationProp = Props['navigation'];
 export type PaymentSuccessModalData = {
@@ -76,6 +77,7 @@ const PostOnboardingFlowRoutes = [
   'NotificationCenter',
   'Preferences',
   'MemePersonalityInsights',
+  'MediaPreviews',
 ] as const;
 
 type ShareableItem = {
@@ -202,6 +204,12 @@ type PostOnboardingFlowStackParamList = {
     vibeSeed?: string;
     removedSeed?: () => void;
     openPrefModal?: boolean;
+  };
+  MediaPreviews: {
+    field: PreviewFieldType;
+    data: MatchProfile;
+    index: number;
+    matchType: 'pending' | 'schmooze';
   };
 };
 

@@ -1,0 +1,29 @@
+import { colors } from '@foundation';
+import { Dimensions, StyleSheet } from 'react-native';
+
+const { width } = Dimensions.get('window');
+
+// TODO: change the width logic with the eight grid system
+
+const smallW = (width - 159) / 8;
+const gutter = 17;
+const itemWidth = 6 * smallW + 5 * gutter;
+const gap = gutter;
+
+const styles = StyleSheet.create({
+  item: {
+    backgroundColor: colors.common.transparent,
+    borderRadius: 20,
+    height: 267,
+    marginRight: gap,
+    width: itemWidth,
+  },
+  scrollView: {
+    alignItems: 'center',
+    marginRight: 50,
+    paddingLeft: gutter * 1 + 1 * smallW + 20,
+    paddingRight: gutter + smallW + 20,
+  },
+});
+
+export default styles;

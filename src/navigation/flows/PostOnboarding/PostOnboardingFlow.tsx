@@ -41,6 +41,7 @@ import {
   UserProfileScreen,
   MemePersonalityInsights,
   MatchFeedbackScreen,
+  MediaPreviewsScreen,
 } from './screens';
 
 import {
@@ -2610,6 +2611,13 @@ const PostOnboardingFlow = () => {
         <PostOnboardingFlowStack.Screen
           component={MemePersonalityInsights}
           name="MemePersonalityInsights"
+          options={{
+            animation: 'slide_from_bottom',
+          }}
+        />
+        <PostOnboardingFlowStack.Screen
+          component={MediaPreviewsScreen}
+          name="MediaPreviews"
           options={{
             animation: 'slide_from_bottom',
           }}
