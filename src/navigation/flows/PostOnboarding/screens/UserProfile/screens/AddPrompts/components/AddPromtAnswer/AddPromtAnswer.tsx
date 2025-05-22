@@ -2,13 +2,13 @@ import AiFeedbackContainer, {
   AiFeedbackContainerRef,
 } from '../AiFeedbackContainer';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { TextInput, View } from 'react-native';
-import { useCallback, useRef, useState } from 'react';
+import { InfoIcon, StyledText } from '@components';
+import { Keyboard, Platform, TextInput, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { AnswerFormProps } from '../../types';
 import Constants from 'expo-constants';
 import SavePromtFooter from '../SavePromtFooter';
-import { StyledText } from '@components';
 import TextArea from '../TextArea';
 import { colors } from '@foundation';
 import { debounce } from '@utils';
@@ -36,6 +36,34 @@ const AddPromtAnswer = ({
     isWaitingForUserInput: false,
   });
 
+  console.log('uiState.isButtonVisible', uiState.isButtonVisible);
+
+  const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
+
+  useEffect(() => {
+    const showKeyboard = () => {
+      setIsKeyboardVisible(true);
+    };
+    const hideKeyboard = () => {
+      setIsKeyboardVisible(false);
+    };
+
+    let showListener, hideListener;
+
+    if (Platform.OS === 'ios') {
+      showListener = Keyboard.addListener('keyboardWillShow', showKeyboard);
+      hideListener = Keyboard.addListener('keyboardWillHide', hideKeyboard);
+    } else if (Platform.OS === 'android') {
+      showListener = Keyboard.addListener('keyboardDidShow', showKeyboard);
+      hideListener = Keyboard.addListener('keyboardDidHide', hideKeyboard);
+    }
+
+    return () => {
+      if (showListener) showListener.remove();
+      if (hideListener) hideListener.remove();
+    };
+  }, []);
+
   const { mutate: getUserPromptFeedback, isLoading: isFeedbackLoading } =
     useAIPromptFeedback({
       onSuccess: (data) => {
@@ -56,6 +84,7 @@ const AddPromtAnswer = ({
   const answerSetter = (text: string) => {
     setAnswer(text);
     if (isTypingFirstTime.current && text.trim().length > 2) {
+      console.log('setting isButtonVisible to true');
       setUiState((prev) => ({ ...prev, isButtonVisible: true }));
       aiFeedbackContainerRef.current?.triggerButtonAnimation();
       isTypingFirstTime.current = false;
@@ -105,13 +134,17 @@ const AddPromtAnswer = ({
       properties: { prompt: selectedPrompt, response: aiFeedback },
     });
     textInputRef.current?.setNativeProps({ text: aiFeedback });
+    textInputRef.current?.focus();
     setAnswer(aiFeedback);
     isTypingFirstTime.current = true;
-    setUiState((prev) => ({
-      ...prev,
-      isAiPromptVisible: false,
-      isButtonVisible: false,
-    }));
+    setTimeout(() => {
+      console.log('setting isButtonVisible to false');
+      setUiState((prev) => ({
+        ...prev,
+        isAiPromptVisible: false,
+        isButtonVisible: false,
+      }));
+    }, 1000);
   };
 
   return (
@@ -150,7 +183,20 @@ const AddPromtAnswer = ({
           />
         </View>
       </View>
-
+      {!isKeyboardVisible && uiState.isAiPromptVisible ? (
+        <View style={styles.aiInfoText}>
+          <InfoIcon color={colors.typography.tDisabled} size={12} />
+          <StyledText
+            variant="c1-m"
+            style={{
+              flex: 1,
+              color: colors.typography.tDisabled,
+            }}
+          >
+            AI feedback is still learning and may make mistakes.
+          </StyledText>
+        </View>
+      ) : null}
       <SavePromtFooter
         isDisabled={isBelowTen}
         isLoading={isLoading}
