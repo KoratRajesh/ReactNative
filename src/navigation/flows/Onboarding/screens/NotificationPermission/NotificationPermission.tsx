@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { dimensions } from '@foundation';
 import styles from './styles';
 import { useEffect } from 'react';
+import colorSchemes from '@components/oasis/Button/TextButton/colorSchemes';
 
 const NotificationPermissionScreen = ({ navigation }: Props) => {
   const authToken = useAuth((auth) => auth.token);
@@ -113,8 +114,10 @@ const NotificationPermissionScreen = ({ navigation }: Props) => {
             }}
           >
             <TextButton
-              icon={<ArrowIcon />}
               label="Skip & Continue"
+              icon={
+                <ArrowIcon color={colorSchemes['blue'].defaultContentColor} />
+              }
               onPress={onPressSkip}
             />
           </View>

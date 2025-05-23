@@ -11,14 +11,6 @@ import { useInit } from '@hooks';
 
 if (__DEV__) {
   import('../reactotron.config');
-  LogBox.ignoreLogs([
-    'Warning: findNodeHandle is deprecated in StrictMode.',
-    'findNodeHandle is deprecated in StrictMode',
-    'findHostInstance_DEPRECATED is deprecated in StrictMode',
-    'Using UNSAFE_componentWillReceiveProps in strict mode is not recommended and may indicate bugs in your code',
-    'Using UNSAFE_componentWillMount in strict mode is not recommended and may indicate bugs in your code',
-    '`useBottomSheetDynamicSnapPoints` will be deprecated in the next major release! please use the new introduce prop `enableDynamicSizing`',
-  ]);
   LogBox.ignoreAllLogs();
 }
 

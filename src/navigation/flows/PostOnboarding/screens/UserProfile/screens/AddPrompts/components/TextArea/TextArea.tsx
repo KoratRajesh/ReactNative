@@ -33,7 +33,6 @@ const TextArea = ({ onFocus, onBlur, ...props }: Props) => {
       onBlur(e);
     }
   };
-
   return (
     <View style={[styles.wrapper, { backgroundColor: bgColor, borderColor }]}>
       <TextInput
