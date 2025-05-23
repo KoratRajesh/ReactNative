@@ -11,11 +11,8 @@ import Header from '../Header';
 import Footer from '../Footer';
 
 const { width } = Dimensions.get('window');
-
-const smallW = (width - 159) / 8;
-const gutter = 17;
-const itemWidth = 4 * smallW + 3 * gutter;
-const gap = gutter;
+const itemWidth = width - 128;
+const gap = 17;
 
 const Playlist = ({
   playlist,
@@ -61,15 +58,8 @@ const Playlist = ({
   }, [playlist, index]);
 
   const renderTile = ({ item }) => (
-    <View style={styles.item}>
-      <FastImage
-        source={{ uri: item.thumbnailUrl }}
-        style={{
-          width: itemWidth,
-          aspectRatio: 1 / 1.5,
-          borderRadius: 12,
-        }}
-      />
+    <View style={styles.cardWrap}>
+      <FastImage source={{ uri: item.thumbnailUrl }} style={styles.item} />
       <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
         {item.name}
       </StyledText>

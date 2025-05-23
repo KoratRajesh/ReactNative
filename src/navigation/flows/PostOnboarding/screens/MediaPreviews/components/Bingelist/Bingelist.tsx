@@ -10,11 +10,8 @@ import Header from '../Header';
 import Footer from '../Footer';
 
 const { width } = Dimensions.get('window');
-
-const smallW = (width - 159) / 8;
-const gutter = 17;
-const itemWidth = 4 * smallW + 3 * gutter;
-const gap = gutter;
+const itemWidth = width - 128;
+const gap = 17;
 
 const Bingelist = ({
   bingeList,
@@ -60,18 +57,8 @@ const Bingelist = ({
   }, [bingeList, index]);
 
   const renderTile = ({ item }) => (
-    <View style={styles.item}>
-      <FastImage
-        source={{ uri: item }}
-        style={{
-          width: itemWidth,
-          aspectRatio: 1 / 1.5,
-          borderRadius: 12,
-        }}
-      />
-    </View>
+    <FastImage source={{ uri: item }} style={styles.item} />
   );
-
   const onTapBackward = () => {
     flatlistRef.current?.scrollToOffset({
       animated: true,

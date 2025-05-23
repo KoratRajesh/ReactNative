@@ -9,11 +9,8 @@ import Header from '../Header';
 import Footer from '../Footer';
 
 const { width } = Dimensions.get('window');
-
-const smallW = (width - 159) / 8;
-const gutter = 17;
-const itemWidth = 6 * smallW + 5 * gutter;
-const gap = gutter;
+const itemWidth = width - 40;
+const gap = 12;
 
 const PhotoDump = ({
   photos,
@@ -59,17 +56,15 @@ const PhotoDump = ({
   }, [photos, index]);
 
   const renderTile = ({ item }) => (
-    <View style={styles.item}>
-      <FastImage
-        source={{ uri: item.photoUrl }}
-        style={[
-          styles.imageWrap,
-          {
-            width: itemWidth,
-          },
-        ]}
-      />
-    </View>
+    <FastImage
+      source={{ uri: item.photoUrl }}
+      style={[
+        styles.item,
+        {
+          width: itemWidth,
+        },
+      ]}
+    />
   );
 
   const onTapBackward = () => {

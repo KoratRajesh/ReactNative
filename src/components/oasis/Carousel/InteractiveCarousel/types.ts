@@ -14,4 +14,5 @@ export type Props = {
   onSnapToIndex?: (index: number) => void;
   showComplimentSection?: boolean;
   likeSectionButton?: (id: number) => JSX.Element;
+  onPressPhoto?: (index: number) => void;
 };

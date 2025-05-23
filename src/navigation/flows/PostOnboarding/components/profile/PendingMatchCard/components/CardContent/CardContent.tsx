@@ -120,6 +120,41 @@ const CardContent = ({
     [indexToCompliment, navigation, profileNudgePrompted]
   );
 
+  const onTapMusicList = (index: number) => {
+    navigation.navigate('MediaPreviews', {
+      field: 'Playlist',
+      data: data,
+      index,
+      matchType,
+    });
+  };
+  const onTapBingelist = (index: number) => {
+    navigation.navigate('MediaPreviews', {
+      field: 'Bingelist',
+      data,
+      index,
+      matchType,
+    });
+  };
+
+  const onTapInsights = (index: number) => {
+    navigation.navigate('MediaPreviews', {
+      field: 'Meme insight',
+      data,
+      index,
+      matchType,
+    });
+  };
+
+  const onTapPhotos = (index: number) => {
+    navigation.navigate('MediaPreviews', {
+      field: 'Photodump',
+      data,
+      index,
+      matchType,
+    });
+  };
+
   return (
     <ComplimentSectionContext.Provider value={handleComplimentPress}>
       <View style={styles.wrapper}>
@@ -143,6 +178,7 @@ const CardContent = ({
               otherUserProfile.ugcUserData.type === 'UGC_FEATURED_CREATOR'
             }
             onPressMatchRec={onPressMatchRec}
+            onPressPhoto={() => onTapPhotos(0)}
           >
             <BasicUserDetails
               age={getAge(new Date(otherUserProfile.dob)) ?? 0}
@@ -196,6 +232,7 @@ const CardContent = ({
                 photoUrl: media.photoUrl,
                 photoId: media.userMediaId,
               }))}
+              onPressPhoto={(index) => onTapPhotos(index + 1)}
               onSnapToIndex={(i) => setIndexToCompliment(i + 1)}
             />
           </PaddedWrapper>
@@ -228,6 +265,7 @@ const CardContent = ({
               data={otherUserProfile.userMemeInsights}
               matchType={matchType}
               variant={variant}
+              onTapPreview={onTapInsights}
             />
           </PaddedWrapper>
         ) : null}
@@ -258,6 +296,7 @@ const CardContent = ({
               matchType={matchType}
               ownerName={otherUserProfile.firstName}
               variant={variant}
+              onTapPreview={onTapBingelist}
             />
           </PaddedWrapper>
         </Show>
@@ -269,6 +308,7 @@ const CardContent = ({
               matchType={matchType}
               ownerName={otherUserProfile.firstName}
               variant={variant}
+              onTapPreview={onTapMusicList}
             />
           </PaddedWrapper>
         </Show>

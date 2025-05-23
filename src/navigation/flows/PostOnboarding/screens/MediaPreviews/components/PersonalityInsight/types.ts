@@ -7,3 +7,7 @@ export type Props = {
   showCompliment: boolean;
   onTapCompliment: (index: number) => void;
 };
+
+export type CardProps = {
+  insight: MemeInsight;
+};
