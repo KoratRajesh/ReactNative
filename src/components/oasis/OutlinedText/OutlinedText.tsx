@@ -142,11 +142,6 @@ const OutlinedTextIOS = ({
             width: currentWidth,
             height: currentHeight,
           });
-          console.log(
-            '>>children',
-            children?.toString()?.length,
-            children?.toString().length == 1
-          );
           if (debounceTimerRef.current) {
             clearTimeout(debounceTimerRef.current);
           }
