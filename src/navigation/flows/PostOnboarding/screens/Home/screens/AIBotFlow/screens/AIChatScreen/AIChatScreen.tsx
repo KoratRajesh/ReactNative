@@ -659,7 +659,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
           >
             <FastImage source={{ uri: avatarUrl }} style={styles.avatar} />
           </View>
-          <OutlinedText>{name}</OutlinedText>
+          <OutlinedText debounce>{name}</OutlinedText>
           <Show when={data?.botType != 'cupid'}>
             <View
               style={{

@@ -108,8 +108,9 @@ const OutlinedTextIOS = ({
   variant = 'h2-pro',
   ...props
 }: Props) => {
+  outlineThickness = (outlineThickness || 1) * 2.2;
   const [textDimensions, setTextDimensions] = useState({ width: 0, height: 0 });
-  const textRef = useRef<RNText>(null);
+  const textRef = useRef<Text>(null);
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   const fontStyle = textVariants[variant] || {};
@@ -125,37 +126,44 @@ const OutlinedTextIOS = ({
   const shadowOffsetX = 1;
   const shadowOffsetY = 1;
   const shadowOpacity = 1;
-
   const measureText = useCallback(() => {
     if (textRef.current) {
       textRef.current.measure(
         (_x: number, _y: number, width: number, height: number) => {
-          const currentWidth = width + outlineThickness * 2 + shadowOffsetX;
-          const currentHeight = height + outlineThickness * 2 + shadowOffsetY;
+          const currentWidth =
+            width +
+            shadowOffsetX +
+            (children?.toString()?.length == 1 ? outlineThickness : 0);
+          const currentHeight =
+            height +
+            shadowOffsetY +
+            (children?.toString()?.length == 1 ? outlineThickness : 0);
           setTextDimensions({
             width: currentWidth,
             height: currentHeight,
           });
+          console.log(
+            '>>children',
+            children?.toString()?.length,
+            children?.toString().length == 1
+          );
+          if (debounceTimerRef.current) {
+            clearTimeout(debounceTimerRef.current);
+          }
         }
       );
     }
-  }, [outlineThickness, shadowOffsetX, shadowOffsetY]);
-
+  }, [outlineThickness, shadowOffsetX, shadowOffsetY, children]);
   useEffect(() => {
-    if (debounceTimerRef.current) {
-      clearTimeout(debounceTimerRef.current);
-    }
-
-    debounceTimerRef.current = setTimeout(() => {
-      measureText();
-    }, 1000);
-
-    // Cleanup
-    return () => {
-      if (debounceTimerRef.current) {
-        clearTimeout(debounceTimerRef.current);
-      }
-    };
+    setTextDimensions({ width: 0, height: 0 });
+  }, [children]);
+  useEffect(() => {
+    debounceTimerRef.current = setTimeout(
+      () => {
+        measureText();
+      },
+      props.debounce ? 1000 : 0
+    );
   }, [
     children,
     fontSize,
@@ -165,8 +173,8 @@ const OutlinedTextIOS = ({
     letterSpacing,
     outlineThickness,
     measureText,
+    props.debounce,
   ]);
-
   return (
     <View style={[styles.wrapper, wrapperStyle]}>
       {textDimensions.width > 0 && textDimensions.height > 0 ? (
@@ -178,6 +186,8 @@ const OutlinedTextIOS = ({
             fontSize={fontSize}
             fontWeight={fontWeight}
             letterSpacing={letterSpacing}
+            stroke={outlineColor}
+            strokeWidth={outlineThickness}
             textAnchor="middle"
             x={textDimensions.width / 2 + shadowOffsetX}
             y={textDimensions.height / 2 + fontSize / 3}
@@ -191,8 +201,6 @@ const OutlinedTextIOS = ({
             fontSize={fontSize}
             fontWeight={fontWeight}
             letterSpacing={letterSpacing}
-            stroke={outlineColor}
-            strokeWidth={outlineThickness}
             textAnchor="middle"
             x={textDimensions.width / 2}
             y={textDimensions.height / 2 + fontSize / 3}
