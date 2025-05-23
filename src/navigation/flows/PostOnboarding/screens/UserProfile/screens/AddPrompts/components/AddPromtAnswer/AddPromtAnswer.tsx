@@ -1,9 +1,11 @@
+import { AIPromptCacheData, useAIPromptFeedback } from '@hooks';
 import AiFeedbackContainer, {
   AiFeedbackContainerRef,
 } from '../AiFeedbackContainer';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { InfoIcon, StyledText } from '@components';
 import { Keyboard, Platform, TextInput, View } from 'react-native';
+import { QueryKeyGenerator, debounce } from '@utils';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { AnswerFormProps } from '../../types';
@@ -11,9 +13,8 @@ import Constants from 'expo-constants';
 import SavePromtFooter from '../SavePromtFooter';
 import TextArea from '../TextArea';
 import { colors } from '@foundation';
-import { debounce } from '@utils';
 import styles from './styles';
-import { useAIPromptFeedback } from '@hooks';
+import { useQueryClient } from '@providers';
 
 const ANSWER_MAX_LENGTH =
   Constants.expoConfig?.extra?.userPromptAnswerMaxLength;
@@ -35,6 +36,10 @@ const AddPromtAnswer = ({
     isAiPromptVisible: false,
     isWaitingForUserInput: false,
   });
+
+  const usedAI = useRef(false);
+
+  const queryClient = useQueryClient();
 
   console.log('uiState.isButtonVisible', uiState.isButtonVisible);
 
@@ -78,10 +83,28 @@ const AddPromtAnswer = ({
     });
 
   const saveAnswer = () => {
+    usedAI.current = true;
     onSubmit && onSubmit({ answer, isExternal: false });
   };
 
   const answerSetter = (text: string) => {
+    if (!usedAI.current) {
+      queryClient.setQueryData<AIPromptCacheData>(
+        QueryKeyGenerator.AIPromptCache(),
+        (oldData: AIPromptCacheData) => {
+          if (!oldData) return oldData;
+          const cacheClone = [...oldData.cache];
+          const promptCacheIndex = cacheClone.findIndex(
+            (item) => item.prompt === selectedPrompt
+          );
+          if (promptCacheIndex !== -1) {
+            // Remove the item at promptCacheIndex
+            cacheClone.splice(promptCacheIndex, 1);
+          }
+          return { cache: cacheClone }; // Return the modified cache
+        }
+      );
+    }
     setAnswer(text);
     if (isTypingFirstTime.current && text.trim().length > 2) {
       console.log('setting isButtonVisible to true');
@@ -128,6 +151,7 @@ const AddPromtAnswer = ({
   const isRemainingCharNotMoreThan50 = remainingCharacters <= 50;
 
   const onPressUseThis = () => {
+    usedAI.current = true;
     AnalyticsManager.logEvent({
       eventType: EventEnum.AIPromptFeedback,
       eventName: 'Use this',

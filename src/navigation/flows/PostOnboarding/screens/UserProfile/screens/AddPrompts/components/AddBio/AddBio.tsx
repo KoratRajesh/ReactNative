@@ -1,3 +1,4 @@
+import { AIPromptCacheData, useAIPromptFeedback } from '@hooks';
 import AiFeedbackContainer, {
   AiFeedbackContainerRef,
 } from '../AiFeedbackContainer';
@@ -13,6 +14,7 @@ import {
 } from '@components';
 import { Keyboard, Platform, Pressable, TextInput, View } from 'react-native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { QueryKeyGenerator, debounce } from '@utils';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { AnswerFormProps } from '../../types';
@@ -22,9 +24,8 @@ import TextArea from '../TextArea';
 import Tip from '@components/oasis/Tooltip/Tip';
 import WritingBioTipsSheet from '../WritingBioTipsSheet';
 import { colors } from '@foundation';
-import { debounce } from '@utils';
 import styles from './styles';
-import { useAIPromptFeedback } from '@hooks';
+import { useQueryClient } from '@providers';
 
 const ANSWER_MAX_LENGTH: number =
   Constants.expoConfig?.extra?.userPromptAnswerMaxLength;
@@ -47,6 +48,8 @@ const AddBio = ({
   const [aiFeedback, setAiFeedback] = useState('');
   const isTypingFirstTime = useRef(!showFeedbackButton);
   const aiFeedbackContainerRef = useRef<AiFeedbackContainerRef>(null);
+  const queryClient = useQueryClient();
+  const usedAI = useRef(false);
 
   const [uiState, setUiState] = useState({
     isButtonVisible: showFeedbackButton,
@@ -93,6 +96,7 @@ const AddBio = ({
     });
 
   const saveBio = () => {
+    usedAI.current = true;
     Keyboard.dismiss();
     textInputRef.current?.blur();
     onSubmit && onSubmit({ answer: bioText, isExternal: false });
@@ -109,6 +113,23 @@ const AddBio = ({
   };
 
   const answerSetter = (text: string) => {
+    if (!usedAI.current) {
+      queryClient.setQueryData<AIPromptCacheData>(
+        QueryKeyGenerator.AIPromptCache(),
+        (oldData: AIPromptCacheData) => {
+          if (!oldData) return oldData;
+          const cacheClone = [...oldData.cache];
+          const promptCacheIndex = cacheClone.findIndex(
+            (item) => item.prompt === selectedPrompt
+          );
+          if (promptCacheIndex !== -1) {
+            // Remove the item at promptCacheIndex
+            cacheClone.splice(promptCacheIndex, 1);
+          }
+          return { cache: cacheClone }; // Return the modified cache
+        }
+      );
+    }
     setBioText(text);
     if (isTypingFirstTime.current && text.trim().length > 2) {
       setUiState((prev) => ({ ...prev, isButtonVisible: true }));
@@ -173,6 +194,7 @@ const AddBio = ({
   }, [initialAnswer]);
 
   const onPressUseThis = () => {
+    usedAI.current = true;
     AnalyticsManager.logEvent({
       eventType: EventEnum.AIPromptFeedback,
       eventName: 'Use this',
