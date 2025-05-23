@@ -93,9 +93,6 @@ const TabBar = ({ options, initialValue, onChange }: Props) => {
           >
             <View style={styles.unreadIcon} />
           </Show>
-          <Show when={unreadData?.isMatchUnread ? option === 'Matches' : false}>
-            <View style={styles.unreadIcon} />
-          </Show>
           <Show when={isCommunityUnread ? option === 'Community' : false}>
             <View style={styles.unreadIcon} />
           </Show>
