@@ -14,7 +14,7 @@ const MemeFailReloadCard = ({ onPressRetry }: Props) => {
       />
       <View style={styles.topView}>
         <FastImage
-          // resizeMode="contain"
+          resizeMode="contain"
           source={require('@images/common/meme-fallback.gif')}
           style={styles.catGif}
         />

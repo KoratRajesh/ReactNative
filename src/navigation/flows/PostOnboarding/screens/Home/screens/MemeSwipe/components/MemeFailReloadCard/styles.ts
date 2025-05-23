@@ -51,7 +51,6 @@ const styles = StyleSheet.create({
   },
   retryText: { color: colors.primary.yaleBlue },
   topView: {
-    backgroundColor: colors.red,
     flex: 1,
   },
   wrapper: {
