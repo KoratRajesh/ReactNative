@@ -17,7 +17,7 @@ import {
   LoadingModal,
   OutlinedText,
   ScreenFrame,
-  Tooltip,
+  StyledText,
   TopNavIconButton,
 } from '@components';
 import { dimensions } from '@foundation';
@@ -27,6 +27,7 @@ import { LivenessView, PhotoSensitivityInfo } from './components';
 import styles from './styles';
 import { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import FastImage from 'react-native-fast-image';
 
 const RekogVerification = ({ navigation }: Props) => {
   const queryClient = useQueryClient();
@@ -119,9 +120,9 @@ const RekogVerification = ({ navigation }: Props) => {
   return (
     <BottomSheetProvider>
       <ScreenFrame>
-        <View style={{ flex: 1 }}>
+        <View style={styles.insideWrapper}>
           {!livenessViewEnabled ? (
-            <View style={{ flex: 1 }}>
+            <View style={styles.fallbackView}>
               <View style={[styles.wrapper, wrapperStyle]}>
                 <View style={styles.header}>
                   <TopNavIconButton
@@ -131,13 +132,16 @@ const RekogVerification = ({ navigation }: Props) => {
                   <OutlinedText>Photo Verification</OutlinedText>
                 </View>
                 <View style={styles.innerWrapper}>
-                  <View>
-                    <Tooltip
-                      colorScheme="green"
-                      label="Center your face"
-                      size="lg"
-                      textVariant="h3"
-                      tipXOffset={84}
+                  <View style={styles.infoHeader}>
+                    <View style={styles.infoHeaderInside}>
+                      <StyledText style={styles.infoText} variant="h3">
+                        Center your face
+                      </StyledText>
+                    </View>
+                    <FastImage
+                      resizeMode="contain"
+                      source={require('@assets/images/common/tooltip-green.webp')}
+                      style={styles.tooltipIcon}
                     />
                   </View>
                   <View style={styles.cameraView}>

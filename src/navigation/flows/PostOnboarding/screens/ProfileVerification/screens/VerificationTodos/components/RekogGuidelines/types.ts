@@ -3,6 +3,7 @@ export type GuidelineItemProps = {
   uri: string;
   colorScheme: 'warningRed' | 'successGreen';
   type: string;
+  parent: 'todos' | 'instructions';
 };
 
 export type Props = {
