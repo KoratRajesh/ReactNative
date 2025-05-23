@@ -56,6 +56,7 @@ const PostOnboardingFlowRoutes = [
   'Chat',
   'Home',
   'Invite',
+  'MatchFeedback',
   'MatchProfile',
   'MatchSuccess',
   'MatchSuggestion',
@@ -100,9 +101,9 @@ type PostOnboardingFlowStackParamList = {
   Compliment: {
     section: SectionType;
     index: number;
-    meta?: { meme?: MatchUgcMemes }; // ugcTODO:  replace it with data in match payload
     flow: 'popular-nudge' | 'normal';
     nudgePrompted: boolean;
+    memes?: MatchUgcMemes[];
   };
 
   Delete: NavigatorScreenParams<DeleteFlowStackParamList>;
@@ -117,6 +118,10 @@ type PostOnboardingFlowStackParamList = {
 
   MatchProfile: {
     chatRoomId: ChatRoom['chatRoomId'];
+    userId: number;
+    from?: string;
+  };
+  MatchFeedback: {
     userId: number;
     from?: string;
   };

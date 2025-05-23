@@ -9,12 +9,14 @@ export type Props = {
     occupationalStatus: string;
   };
   variant: 'blue' | 'green';
+  likeSectionButton?: (title: string) => JSX.Element;
 };
 
 export type FieldProps = {
   source: FastImageProps['source'];
   field?: keyof typeof assetMap;
   value: string;
+  likeSectionButton?: (title: string) => JSX.Element;
 };
 export type DividerProps = {
   variant: 'blue' | 'green';

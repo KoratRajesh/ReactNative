@@ -1,5 +1,5 @@
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
-import { Dimensions, Pressable, View } from 'react-native';
+import { Dimensions, Keyboard, Pressable, View } from 'react-native';
 import {
   BottomSheet,
   BottomSheetRef,
@@ -7,7 +7,7 @@ import {
   OutlinedText,
   StyledText,
 } from '@components';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 
 // import CompatibleCategories from './CompatibleCategories';
 import FastImage from '@d11/react-native-fast-image';
@@ -38,14 +38,6 @@ Props) => {
 
   const [currentIndex, setCurrentIndex] = useState(0);
 
-  // const compatibleTagsCard = povDetails.filter(
-  //   (a) => a.cardType === 'compatible_tags'
-  // )[0];
-
-  const scrolledOneTime = useRef(false);
-
-  // const memes = povDetails.filter((a) => a.cardType !== 'compatible_tags');
-
   const listToRender = useMemo(() => {
     const modifiedList = [...povDetails];
     if (version == 0) {
@@ -53,43 +45,6 @@ Props) => {
     }
     return modifiedList.filter((item) => item.cardType === 'schmooze_predicts');
   }, [povDetails, version]);
-
-  useEffect(() => {
-    if (scrolledOneTime.current) return;
-
-    setTimeout(() => {
-      if (currentIndex === 0) {
-        carouselRef.current?.scrollTo({
-          index: 1,
-          animated: true,
-        });
-      }
-      setTimeout(() => {
-        scrolledOneTime.current = true;
-        if (currentIndex === 1) {
-          carouselRef.current?.scrollTo({
-            index: 0,
-            animated: true,
-          });
-        }
-      }, 4000);
-    }, 4000);
-  }, [currentIndex]);
-
-  // const renderItem = ({ index }) => {
-  //   if (index === 0 && version == 2) {
-  //     return <CompatibleCategories card={compatibleTagsCard} />;
-  //   }
-
-  //   return (
-  //     <MemeCarousel
-  //       memes={memes}
-  //       onPressMeme={(index) => {
-  //          onOpenFullScreen(index);
-  //       }}
-  //     />
-  //   );
-  // };
 
   const renderItem = ({ item: povItem }) => {
     return (
@@ -106,7 +61,12 @@ Props) => {
   };
 
   const onTapPOVCard = () => {
-    if (listToRender.length > 0) bottomSheetRef.current?.present();
+    if (listToRender.length > 0) {
+      if (Keyboard.isVisible()) {
+        Keyboard.dismiss();
+      }
+      bottomSheetRef.current?.present();
+    }
   };
 
   return (
@@ -141,8 +101,10 @@ Props) => {
                 ref={carouselRef}
                 // data={version === 0 ? ['1'] : ['1', '2']}
                 // enabled={version !== 0}
+                autoPlay={listToRender.length > 1}
+                autoPlayInterval={4000}
                 data={listToRender}
-                enabled={listToRender.length > 0}
+                enabled={listToRender.length > 1}
                 height={52}
                 renderItem={renderItem}
                 vertical={false}
@@ -150,27 +112,29 @@ Props) => {
                 onSnapToItem={(index) => setCurrentIndex(index)}
               />
             </View>
-            <View
-              style={{
-                flexDirection: 'row',
-                gap: 4,
-                alignContent: 'center',
-                justifyContent: 'center',
-                alignItems: 'center',
-                marginTop: 8,
-              }}
-            >
-              {Array.from({ length: listToRender.length }, (_, k) => k).map(
-                (num, i) => (
-                  <Pagination
-                    key={num}
-                    backgroundColor={colors.primary.yaleBlue}
-                    currentIndex={currentIndex}
-                    index={i}
-                  />
-                )
-              )}
-            </View>
+            {listToRender?.length > 1 && (
+              <View
+                style={{
+                  flexDirection: 'row',
+                  gap: 4,
+                  alignContent: 'center',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  marginTop: 8,
+                }}
+              >
+                {Array.from({ length: listToRender.length }, (_, k) => k).map(
+                  (num, i) => (
+                    <Pagination
+                      key={num}
+                      backgroundColor={colors.primary.yaleBlue}
+                      currentIndex={currentIndex}
+                      index={i}
+                    />
+                  )
+                )}
+              </View>
+            )}
             <View style={styles.divider} />
             <Pressable
               onPress={() => {

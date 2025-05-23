@@ -22,12 +22,8 @@ const TextArea = forwardRef<TextInput, Props>(
           ref={ref}
           multiline
           numberOfLines={numberOfLines}
+          style={[styles.input, isSingleLine ? { minHeight: 20 } : null]}
           textAlignVertical="top"
-          style={[
-            styles.input,
-            isSingleLine ? { minHeight: 20 } : null,
-            { lineHeight: 16 },
-          ]}
           {...props}
         />
         <Pressable

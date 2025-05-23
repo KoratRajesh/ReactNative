@@ -69,9 +69,9 @@ const MemeLanguage = ({ onMutateSuccess, flow }: Props) => {
         selectedLanguageSeeds?.map((seed) => seed.tagId) || [];
       const filterSeedIds: number[] =
         selectedCategorySeeds?.map((seed) => seed.tagId) || [];
-      const uploadObj = {};
-      let storesIDs: number[] = [];
       if (flow === 'onboarding') {
+        const uploadObj = {};
+        let storesIDs: number[] = [];
         const failedKeysWithValues = getFailedKeysWithValues('memeLanguage');
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const { memeVibe, memeLanguage, ...updatedFailedKeysWithValues } =
@@ -90,13 +90,13 @@ const MemeLanguage = ({ onMutateSuccess, flow }: Props) => {
         uploadObj['onboardingStatus'] = 'MEMELANGUAGE';
         uploadObj['isOnboarding'] = true;
         Object.assign(uploadObj, updatedFailedKeysWithValues);
+        mutate(uploadObj);
+        seedMutate({
+          language_seeds: languageSeedIds,
+          filter_seeds: filterSeedIds,
+          meme_vibe_seeds: storesIDs,
+        });
       }
-      mutate(uploadObj);
-      seedMutate({
-        language_seeds: languageSeedIds,
-        filter_seeds: filterSeedIds,
-        meme_vibe_seeds: storesIDs,
-      });
     }
   };
 

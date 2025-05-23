@@ -7,4 +7,5 @@ export type Props = {
     smokingHabit?: string;
   };
   variant: 'green' | 'blue';
+  likeSectionButton?: (section: string, isSmall: boolean) => JSX.Element;
 };

@@ -58,7 +58,7 @@ const ChatInputBox = forwardRef<ChatInputboxRef, Props>(
       event: NativeSyntheticEvent<TextInputFocusEventData>
     ) => {
       // setIsFocused(false);
-      setIsTextEmpty(event.nativeEvent.text.length === 0);
+      setIsTextEmpty(event.nativeEvent?.text?.length === 0);
       if (onBlur) {
         onBlur(event);
       }
@@ -68,7 +68,7 @@ const ChatInputBox = forwardRef<ChatInputboxRef, Props>(
     const textValueRef = useRef('');
     const textChangeHandler = (text: string) => {
       textValueRef.current = text;
-      setIsTextEmpty(text.trim().length === 0);
+      setIsTextEmpty(text?.trim()?.length === 0);
       if (onChangeText) {
         onChangeText(text);
       }
@@ -92,7 +92,7 @@ const ChatInputBox = forwardRef<ChatInputboxRef, Props>(
     const textInputRef = useRef<TextInput>(null);
 
     const sendTextMessage = () => {
-      if (textInputRef.current && textValueRef.current.trim().length > 0) {
+      if (textInputRef.current && textValueRef?.current?.trim()?.length > 0) {
         // textInputRef.current.blur();
         setIsTextEmpty(true);
 
@@ -112,8 +112,8 @@ const ChatInputBox = forwardRef<ChatInputboxRef, Props>(
           },
           setText: (text: string) => {
             setValue(text);
-            setIsTextEmpty(text.length === 0);
-            textValueRef.current = text.trim();
+            setIsTextEmpty(text?.length === 0);
+            textValueRef.current = text?.trim();
           },
         };
       },

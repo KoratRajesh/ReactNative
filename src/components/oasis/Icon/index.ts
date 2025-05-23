@@ -93,6 +93,7 @@ export { default as RearrangeIcon } from './Rearrange';
 export { default as LeafIcon } from './Leaf';
 export { default as ShareUpside } from './ShareUpside';
 export { default as InstaShareIcon } from './InstaShare';
+export { default as FeedbackIcon } from './Feedback';
 export type { Props as IconProps } from './types';
 
 export * from './Send';

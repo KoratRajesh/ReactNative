@@ -92,11 +92,12 @@ const PhotoDump = ({ photos, index }: Props) => {
     <View style={styles.item}>
       <FastImage
         source={{ uri: item.photoUrl }}
-        style={{
-          width: itemWidth,
-          aspectRatio: 1,
-          borderRadius: 12,
-        }}
+        style={[
+          styles.imageWrap,
+          {
+            width: itemWidth,
+          },
+        ]}
       />
     </View>
   );

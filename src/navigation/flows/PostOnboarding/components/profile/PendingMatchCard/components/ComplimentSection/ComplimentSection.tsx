@@ -46,8 +46,11 @@ const ComplimentSection = ({
   };
 
   return (
-    <View style={[styles.wrapper, wrapeprStyles]}>
-      <Pressable style={styles.complimentView} onPress={onPressCompliment}>
+    <Pressable
+      style={[styles.wrapper, wrapeprStyles]}
+      onPress={onPressCompliment}
+    >
+      <View style={styles.complimentView}>
         <StyledText style={styles.complimentText} variant="b1">
           Compliment {textMap[section]}
         </StyledText>
@@ -61,8 +64,8 @@ const ComplimentSection = ({
           }
           onPress={onPressCompliment}
         />
-      </Pressable>
-    </View>
+      </View>
+    </Pressable>
   );
 };
 

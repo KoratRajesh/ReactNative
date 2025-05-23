@@ -89,11 +89,12 @@ const Bingelist = ({ bingeList, index }: Props) => {
     <View style={styles.item}>
       <FastImage
         source={{ uri: item.thumbnailUrl }}
-        style={{
-          width: itemWidth,
-          aspectRatio: 1 / 1.5,
-          borderRadius: 12,
-        }}
+        style={[
+          styles.image,
+          {
+            width: itemWidth,
+          },
+        ]}
       />
     </View>
   );

@@ -30,8 +30,10 @@ const HumorMatchCard = ({
   version,
   matchType,
   isPovCardVisible,
+  likeSectionButton,
 }: Props) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
+  const showPreview = likeSectionButton ? false : true;
   const listToRender = useMemo(() => {
     const modifiedList = [...povDetails];
     if (version == 0) {
@@ -63,6 +65,7 @@ const HumorMatchCard = ({
   };
 
   const onTapStackCard = () => {
+    if (!showPreview) return;
     setTimeout(() => {
       setIsPreviewOpen(true);
     }, 350);
@@ -191,6 +194,11 @@ const HumorMatchCard = ({
               }
             >
               <BothVibeGradientHeader />
+              <Show when={!!likeSectionButton}>
+                <View style={styles.likeThumbIconWrap}>
+                  {likeSectionButton}
+                </View>
+              </Show>
               <View style={styles.stackCardsWrap}>
                 <StackCardsSliderView
                   isCardLongPressed={isCardLongPressed}
@@ -202,15 +210,16 @@ const HumorMatchCard = ({
                   onPress={onTapStackCard}
                 />
               </View>
-
-              <CommonMemeStack
-                images={listToRender
-                  .map((p) =>
-                    p.contentType === 'image' ? p.contentUrl : p.thumbnailUrl
-                  )
-                  .slice(0, 3)}
-                onTapCommonMeme={onTapCommonMeme}
-              />
+              <Show when={showPreview}>
+                <CommonMemeStack
+                  images={listToRender
+                    .map((p) =>
+                      p.contentType === 'image' ? p.contentUrl : p.thumbnailUrl
+                    )
+                    .slice(0, 3)}
+                  onTapCommonMeme={onTapCommonMeme}
+                />
+              </Show>
             </LinearGradient>
           </Pressable>
         </Show>

@@ -120,8 +120,8 @@ const styles = StyleSheet.create({
   subtitleText: { color: colors.typography.onyx },
   textWrapper: { flexDirection: 'column', gap: 6 },
   tile: {
-    aspectRatio: 0.88,
     borderRadius: borderRadii.lg,
+    height: 280,
     marginRight: dimensions[3],
     overflow: 'hidden',
   },

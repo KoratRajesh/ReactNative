@@ -143,7 +143,7 @@ const PricingItem = ({
             onSelectPlan(
               plan,
               label,
-              skus.filter((item) => item.skuId === plan.skuId)[0]
+              skus.filter((item) => item?.skuId === plan?.skuId)[0]
             );
           }}
         />
@@ -156,7 +156,7 @@ const PricingItem = ({
     );
   });
   const selectedplan = selectedState.filter(
-    (item) => item.sku.groupType === groupType
+    (item) => item?.sku?.groupType === groupType
   );
 
   return (

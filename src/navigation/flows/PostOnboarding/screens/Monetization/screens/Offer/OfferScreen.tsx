@@ -272,7 +272,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
   const selectedSku: SKU | undefined = useMemo(() => {
     const findSku = (data?: Record<string, SKU[]>) =>
       data?.[route.params.groupType]?.find(
-        (item) => item.skuId === selectedBasePlan?.skuId
+        (item) => item?.skuId === selectedBasePlan?.skuId
       );
 
     return findSku(offerProducts?.data) ?? findSku(products?.data);
@@ -344,8 +344,8 @@ const OfferScreen = ({ navigation, route }: Props) => {
         validityCount,
         validityType,
         groupType: route.params.groupType,
-        product_sku_id: plan.skuId,
-        base_pkan_identifier: plan.id,
+        product_sku_id: plan?.skuId,
+        base_pkan_identifier: plan?.id,
       });
     },
     [logPurchaseScreenEvents, route.params.groupType]

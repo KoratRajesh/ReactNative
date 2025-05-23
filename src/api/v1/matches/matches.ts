@@ -2,11 +2,14 @@ import type {
   BaseAPIResponse,
   GetMatchEquationAPIPayload,
   GetMatchEquationAPIResponse,
+  GetShowFeedbackAPIResponseRaw,
+  GetShowFeedbackPayload,
   GetSingleSchmoozedYouMatchAPIPayload,
   GetSingleSchmoozedYouMatchAPIResponse,
   GetSyFiltersAPIResponseRaw,
   InviteCrushAPIResponse,
   InvitedCrushAPIRawResponse,
+  MatchFeedbackPayload,
   ReactToMatchAPIPayload,
   ReactToMatchAPIRawPayload,
   ReactToMatchAPIResponse,
@@ -141,6 +144,34 @@ const updateSyFilters = async ({
   );
 };
 
+const getShouldShowMatchFeedback = async ({
+  authToken,
+  otherUserId,
+}: GetShowFeedbackPayload) => {
+  const response = await fetcher<GetShowFeedbackAPIResponseRaw>(
+    `${PATH_PREFIX}/should-show-feedback/${otherUserId}`,
+    {
+      headers: getHeaders({ authToken }),
+    }
+  );
+  return response.data;
+};
+
+const sendMatchFeedback = async ({
+  authToken,
+  payload,
+  otherUserId,
+}: MatchFeedbackPayload) => {
+  return await fetcher<BaseAPIResponse>(
+    `${PATH_PREFIX}/feedback/${otherUserId}`,
+    {
+      headers: getHeaders({ authToken }),
+      body: JSON.stringify(payload),
+      method: 'POST',
+    }
+  );
+};
+
 export {
   getMatchEquation,
   reactToMatch,
@@ -149,4 +180,6 @@ export {
   getSingleSchmoozedYouMatch,
   getSyFilters,
   updateSyFilters,
+  getShouldShowMatchFeedback,
+  sendMatchFeedback,
 };

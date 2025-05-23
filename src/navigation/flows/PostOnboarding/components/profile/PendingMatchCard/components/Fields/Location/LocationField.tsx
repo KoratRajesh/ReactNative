@@ -22,6 +22,7 @@ const LocationField = ({
   hometown,
   showEmptyHometown = false,
   onAddHometown,
+  likeSectionButton,
 }: Props) => {
   const backgroundStyles = {
     backgroundColor:
@@ -33,34 +34,41 @@ const LocationField = ({
     <View style={[styles.wrapper, backgroundStyles]}>
       <Show when={!!hometown || showEmptyHometown}>
         <>
-          <View style={styles.profession}>
-            <FastImage
-              source={assetMap[variant]['hometown']}
-              style={styles.fieldIcon}
-            />
-            <View style={styles.professionTextWrapper}>
-              <StyledText style={styles.professionTitle} variant="b1-m">
-                From
-              </StyledText>
-              <StyledText style={styles.professionText} variant="h4">
-                {showEmptyHometown ? '-' : hometown}
-              </StyledText>
-            </View>
-            <Show when={showEmptyHometown}>
-              <IconButton
-                icon={<PlusIcon size={dimensions[4]} />}
-                size="md"
-                onPress={onAddHometown}
+          <View style={styles.topWrapper}>
+            <View style={styles.profession}>
+              <FastImage
+                source={assetMap[variant]['hometown']}
+                style={styles.fieldIcon}
               />
+              <View style={styles.professionTextWrapper}>
+                <StyledText style={styles.professionTitle} variant="b1-m">
+                  From
+                </StyledText>
+                <StyledText style={styles.professionText} variant="h4">
+                  {showEmptyHometown ? '-' : hometown}
+                </StyledText>
+              </View>
+              <Show when={showEmptyHometown}>
+                <IconButton
+                  icon={<PlusIcon size={dimensions[4]} />}
+                  size="md"
+                  onPress={onAddHometown}
+                />
+              </Show>
+            </View>
+            <Show when={!!likeSectionButton}>
+              <View>{likeSectionButton}</View>
             </Show>
           </View>
-          <Divider
-            color={
-              variant === 'blue'
-                ? colors.divider.dividerWhiteDiv
-                : colors.background.tidalGreen
-            }
-          />
+          <Show when={!!location}>
+            <Divider
+              color={
+                variant === 'blue'
+                  ? colors.divider.dividerWhiteDiv
+                  : colors.background.tidalGreen
+              }
+            />
+          </Show>
         </>
       </Show>
       <Show when={!!location}>

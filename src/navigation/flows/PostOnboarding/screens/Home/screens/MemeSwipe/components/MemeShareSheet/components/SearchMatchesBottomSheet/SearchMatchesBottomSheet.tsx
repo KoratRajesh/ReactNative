@@ -5,9 +5,10 @@ import {
   useShareMemeMutation,
   useUserDetailsQuery,
 } from '@hooks';
-import { Keyboard, View } from 'react-native';
-import { useEffect, useState } from 'react';
-
+import { Keyboard, Modal, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import AnimatedLottieView from 'lottie-react-native';
+import { LoaderModal } from '@navigation/flows/PostOnboarding/screens/Home/components';
 import { ChatRoom } from '@types';
 import { FlatList } from 'react-native-gesture-handler';
 import type { Props } from './types';
@@ -34,7 +35,8 @@ const SearchMatchesBottomSheet = ({ data, onSubmit }: Props) => {
     select: (data) => data.userId,
   });
 
-  const { mutate } = useShareMemeMutation();
+  const loaderLottieRef = useRef<AnimatedLottieView>(null);
+  const { mutate, isLoading } = useShareMemeMutation();
   const [selectedChatrooms, setSelectedChatrooms] = useState({
     data: new Map<ContactListQueryPageItem['id'], ChatRoom>(),
   });
@@ -225,6 +227,15 @@ const SearchMatchesBottomSheet = ({ data, onSubmit }: Props) => {
           />
         </View>
       </Show>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={isLoading}
+        onShow={() => loaderLottieRef.current?.play()}
+      >
+        <LoaderModal ref={loaderLottieRef} />
+      </Modal>
     </View>
   );
 };

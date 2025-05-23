@@ -21,9 +21,9 @@ const CompatibleCategories = ({ cardDetails, variant = 'lg' }: Props) => {
     gap: variant === 'sm' ? dimensions[6] : dimensions[10],
   };
   const tags = useMemo(() => {
-    if (!cardDetails.compatibleTags?.tags) return [];
-    return cardDetails.compatibleTags?.tags;
-  }, [cardDetails.compatibleTags?.tags]);
+    if (!cardDetails?.compatibleTags?.tags) return [];
+    return cardDetails?.compatibleTags?.tags;
+  }, [cardDetails?.compatibleTags?.tags]);
 
   const renderTags = tags.map((item, index) => {
     const isLastItem = index === tags.length - 1;
@@ -48,7 +48,7 @@ const CompatibleCategories = ({ cardDetails, variant = 'lg' }: Props) => {
     <View style={[styles.wrapper, wrapperStyles]}>
       <View>
         <Header
-          title={cardDetails.compatibleTags?.header ?? ''}
+          title={cardDetails?.compatibleTags?.header ?? ''}
           variant={variant}
         />
       </View>

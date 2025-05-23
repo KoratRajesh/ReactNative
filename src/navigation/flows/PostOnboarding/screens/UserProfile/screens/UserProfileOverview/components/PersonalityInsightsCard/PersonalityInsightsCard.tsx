@@ -27,7 +27,7 @@ const PersonalityInsightsCard = ({ onTapCard }: Props) => {
           </StyledText>
         </View>
         <StyledText style={styles.subTitle} variant="b2-m">
-          Created by Schmooze, designed for you!
+          Created by Schmooze, designed JUST for you!
         </StyledText>
       </View>
     </Pressable>

@@ -11,6 +11,9 @@ const styles = StyleSheet.create({
     right: 0,
     top: 0,
   },
+  bullet: {
+    color: colors.typography.tDisabled,
+  },
   card: {
     borderRadius: borderRadii.md,
     gap: dimensions[1],
@@ -32,9 +35,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[1.5],
     paddingVertical: dimensions[1],
   },
+  suggestionText: {
+    color: colors.typography.tDisabled,
+  },
+  suggestionTextWrap: {
+    paddingTop: dimensions[2],
+  },
   wrapper: {
     borderRadius: borderRadii.md,
     flexGrow: 1,
+    height: 267,
     justifyContent: 'center',
   },
 });
