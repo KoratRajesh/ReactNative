@@ -131,6 +131,13 @@ const shareToInstagramDirect = async ({
   shareUrl,
   message,
 }: ShareMethodArgs) => {
+  console.log('>>shareToInstagramDirect', {
+    url,
+    type,
+    isLocal,
+    shareUrl,
+    message,
+  });
   if (shareUrl) {
     const shareOptions = {
       message: `${message ?? ''}\n${encodeURI(shareUrl)}`,
@@ -162,16 +169,11 @@ const shareToInstagramDirect = async ({
     return;
   }
 
-  const { base64 } = await getLocalMediaData({
-    url,
-    type,
-    includeBase64: true,
-  });
   await Share.shareSingle({
     social: Share.Social.INSTAGRAM as Social.Instagram,
     forceDialog: true,
     type: type === 'image' ? 'image/png' : 'video/mp4',
-    url: base64,
+    url: url,
   });
 };
 
@@ -243,7 +245,7 @@ const shareToInstagramStory = async ({
         appId: instaAppId ?? '',
         forceDialog: true,
         type: 'image/png',
-        backgroundImage: base64,
+        backgroundImage: Platform.OS === 'ios' ? url : base64,
       });
     } catch (error) {
       console.error('Instagram Story Share Error (Image):', error);

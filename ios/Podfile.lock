@@ -4288,8 +4288,30 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - RNShare (8.2.2):
+  - RNShare (12.0.11):
+    - DoubleConversion
+    - glog
+    - hermes-engine
+    - RCT-Folly (= 2024.11.18.00)
+    - RCTRequired
+    - RCTTypeSafety
     - React-Core
+    - React-debug
+    - React-Fabric
+    - React-featureflags
+    - React-graphics
+    - React-hermes
+    - React-ImageManager
+    - React-jsi
+    - React-NativeModulesApple
+    - React-RCTFabric
+    - React-renderercss
+    - React-rendererdebug
+    - React-utils
+    - ReactCodegen
+    - ReactCommon/turbomodule/bridging
+    - ReactCommon/turbomodule/core
+    - Yoga
   - RNSVG (15.11.2):
     - DoubleConversion
     - glog
@@ -5122,7 +5144,7 @@ SPEC CHECKSUMS:
   RNReactNativeSharedGroupPreferences: d4869af3c7757405b6b5ac633d0ef5f9886a9be7
   RNReanimated: a3f55346df73f35c38bf0b446294d3d0b1ac8cf9
   RNScreens: a25b818417609cbd805474dffd2d28b229704cfc
-  RNShare: 128220f40b8d6bcd7217fa19ede9eeb273f1d5d8
+  RNShare: 6300b941668273d502ecee9122cade0d5ea966bd
   RNSVG: 4470464e129f6bc58b78b961850b054dbbea8ef7
   RNUxcam: bea7c8a90a892411d9f99b3f5be1b42552980fe6
   SDWebImage: f84b0feeb08d2d11e6a9b843cb06d75ebf5b8868

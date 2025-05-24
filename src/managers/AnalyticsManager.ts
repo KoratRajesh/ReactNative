@@ -43,7 +43,8 @@ class AnalyticsManager {
     AnalyticsManager.webEngage = new WebEngage();
     AnalyticsManager.mixpanel.init();
     AnalyticsManager.sessionId = Crypto.randomUUID();
-    AnalyticsManager.mixpanel.setFlushOnBackground(true);
+    Platform.OS === 'ios' &&
+      AnalyticsManager.mixpanel.setFlushOnBackground(true);
     AppState.addEventListener('change', (status) => {
       if (status === 'active') {
         AnalyticsManager.checkSessionState();

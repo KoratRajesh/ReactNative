@@ -120,7 +120,7 @@
     "react-native-render-html": "^6.3.4",
     "react-native-safe-area-context": "^5.4.0",
     "react-native-screens": "~4.10.0",
-    "react-native-share": "^8.2.1",
+    "react-native-share": "^12.0.11",
     "react-native-shared-group-preferences": "^1.1.24",
     "react-native-shimmer-placeholder": "^2.0.9",
     "react-native-svg": "15.11.2",
