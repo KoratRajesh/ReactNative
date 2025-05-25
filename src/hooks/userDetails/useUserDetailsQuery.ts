@@ -43,7 +43,6 @@ const useUserDetailsQuery = <T = UserProfile>({
       return data;
     },
     cacheTime: Infinity,
-    enabled: false,
     refetchOnReconnect: true,
     refetchOnWindowFocus: true,
     refetchOnMount: false,

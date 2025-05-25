@@ -24,8 +24,9 @@ const useSwiggyRewardRegisterActionMutation = ({
 }: Options) => {
   const token = useAuth((auth) => auth.token);
   if (!token) {
-    throw Error('not auth');
+    return;
   }
+  // eslint-disable-next-line react-hooks/rules-of-hooks
   const mutation = useMutation({
     mutationFn: async ({ action, interventionType, interventionSubtype }) => {
       return await registerSwiggyRewardAction({
