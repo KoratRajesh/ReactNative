@@ -15,6 +15,9 @@ import com.google.firebase.messaging.FirebaseMessaging
 import com.facebook.react.ReactRootView
 import com.facebook.react.ReactInstanceManager
 import com.facebook.react.ReactInstanceEventListener
+import com.facebook.react.bridge.ReactContext
+import com.facebook.react.bridge.UiThreadUtil
+import android.view.View
 
 class MainActivity : ReactActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
@@ -45,6 +48,8 @@ class MainActivity : ReactActivity() {
    * which allows you to enable New Architecture with a single boolean flags [fabricEnabled]
    */
   override fun createReactActivityDelegate(): ReactActivityDelegate {
+    Log.d("MainActivity", fabricEnabled.toString())
+    Log.d("MainActivity", BuildConfig.IS_NEW_ARCHITECTURE_ENABLED.toString())
     return ReactActivityDelegateWrapper(
       this,
       BuildConfig.IS_NEW_ARCHITECTURE_ENABLED,
@@ -56,13 +61,27 @@ class MainActivity : ReactActivity() {
         override fun createRootView(): ReactRootView? {
           val rootView = super.createRootView()
           if (rootView != null) {
-            val reactInstanceManager = reactInstanceManager
-            reactInstanceManager?.addReactInstanceEventListener(object : ReactInstanceEventListener {
-              override fun onReactContextInitialized(context: com.facebook.react.bridge.ReactContext) {
-                window.setBackgroundDrawable(null)
-                reactInstanceManager.removeReactInstanceEventListener(this)
-              }
-            })
+            if (fabricEnabled) {
+              rootView.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+                override fun onViewAttachedToWindow(v: View) {
+                  UiThreadUtil.runOnUiThread {
+                    window.setBackgroundDrawable(null)
+                  }
+                }
+                override fun onViewDetachedFromWindow(v: View) {}
+              })
+            } else {
+              // For Bridge architecture
+              val reactInstanceManager = reactInstanceManager
+              reactInstanceManager?.addReactInstanceEventListener(object : ReactInstanceEventListener {
+                override fun onReactContextInitialized(context: ReactContext) {
+                  UiThreadUtil.runOnUiThread {
+                    window.setBackgroundDrawable(null)
+                  }
+                  reactInstanceManager.removeReactInstanceEventListener(this)
+                }
+              })
+            }
           }
           return rootView
         }
