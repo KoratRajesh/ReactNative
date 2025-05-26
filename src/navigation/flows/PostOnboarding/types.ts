@@ -25,7 +25,6 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { NavigatorScreenParams } from '@react-navigation/native';
 import { SectionType } from './screens/Compliment/types';
 import { PreferenceTypes } from './screens/Preferences/types';
-import { PreviewFieldType } from './screens/MediaPreviews/types';
 
 export type PostOnboardingFlowNavigationProp = Props['navigation'];
 export type PaymentSuccessModalData = {
@@ -206,10 +205,11 @@ type PostOnboardingFlowStackParamList = {
     openPrefModal?: boolean;
   };
   MediaPreviews: {
-    field: PreviewFieldType;
+    field: SectionType;
     data: MatchProfile;
     index: number;
     matchType: 'pending' | 'schmooze';
+    profileNudgePrompted?: boolean;
   };
 };
 

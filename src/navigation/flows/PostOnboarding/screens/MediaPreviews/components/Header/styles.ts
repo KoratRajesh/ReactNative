@@ -5,6 +5,7 @@ const styles = StyleSheet.create({
   closeButtonWrap: {
     alignSelf: 'flex-start',
     padding: dimensions[1],
+    zIndex: 2,
   },
   headerInside: {
     alignItems: 'center',

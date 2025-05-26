@@ -120,39 +120,37 @@ const CardContent = ({
     [indexToCompliment, navigation, profileNudgePrompted]
   );
 
-  const onTapMusicList = (index: number) => {
+  const openPreviewScreen = (index: number, field: SectionType) => {
     navigation.navigate('MediaPreviews', {
-      field: 'Playlist',
+      field,
       data: data,
       index,
       matchType,
+      profileNudgePrompted,
     });
   };
+
+  const onTapPovCard = (index: number) => {
+    openPreviewScreen(index, 'POV_MEMES');
+  };
+
+  const onTapMusicList = (index: number) => {
+    openPreviewScreen(index, 'ARTISTS');
+  };
   const onTapBingelist = (index: number) => {
-    navigation.navigate('MediaPreviews', {
-      field: 'Bingelist',
-      data,
-      index,
-      matchType,
-    });
+    openPreviewScreen(index, 'WATCHLIST');
   };
 
   const onTapInsights = (index: number) => {
-    navigation.navigate('MediaPreviews', {
-      field: 'Meme insight',
-      data,
-      index,
-      matchType,
-    });
+    openPreviewScreen(index, 'USER_MEME_INSIGHTS');
   };
 
   const onTapPhotos = (index: number) => {
-    navigation.navigate('MediaPreviews', {
-      field: 'Photodump',
-      data,
-      index,
-      matchType,
-    });
+    openPreviewScreen(index, 'PHOTO_DUMP');
+  };
+
+  const onTapUgcMemes = (index: number) => {
+    openPreviewScreen(index, 'UGC_MEMES');
   };
 
   return (
@@ -205,6 +203,7 @@ const CardContent = ({
               variant={variant}
               version={matchCompatibility.version}
               onSnapToItem={(i) => setIndexToCompliment(i - 1)}
+              onTapPreview={onTapPovCard}
             />
           </View>
         </Show>
@@ -285,6 +284,7 @@ const CardContent = ({
               totalCount={
                 otherUserProfile.ugcUserData.profileUgcMemes.totalCount
               }
+              onTapPreview={onTapUgcMemes}
             />
           </PaddedWrapper>
         </Show>

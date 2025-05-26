@@ -6,21 +6,40 @@ import {
   PersonalityInsight,
   PhotoDump,
   Playlist,
+  PovCards,
+  UgcMemes,
 } from './components';
-import { ReactNode } from 'react';
+import { ReactNode, useCallback } from 'react';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const MediaPreviewsScreen = ({ navigation, route }: Props) => {
-  const { data, field, index, matchType } = route.params;
+  const { data, field, index, matchType, profileNudgePrompted } = route.params;
 
   const onTapClose = () => {
+    console.log('===>');
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
   };
 
-  const onTapCompliment = (index: number) => {
-    console.log('===> ' + field + ' == ' + index);
-  };
+  const onTapCompliment = useCallback(
+    (index: number) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchRecCard,
+        eventName: 'Add compliments',
+        properties: { field },
+      });
+      const itemIndex =
+        field === 'ARTISTS' || field === 'WATCHLIST' ? 0 : index;
+      navigation.navigate('Compliment', {
+        section: field,
+        index: itemIndex,
+        nudgePrompted: profileNudgePrompted ?? false,
+        flow: 'normal',
+      });
+    },
+    [field, navigation, profileNudgePrompted]
+  );
 
   return (
     <View style={styles.wrapper}>
@@ -49,7 +68,7 @@ const RenderedFieldList = ({
   let componentToRender: ReactNode = null;
 
   switch (section) {
-    case 'Bingelist':
+    case 'WATCHLIST':
       componentToRender = (
         <Bingelist
           index={index}
@@ -62,7 +81,7 @@ const RenderedFieldList = ({
         />
       );
       break;
-    case 'Playlist':
+    case 'ARTISTS':
       componentToRender = (
         <Playlist
           index={index}
@@ -73,10 +92,18 @@ const RenderedFieldList = ({
         />
       );
       break;
-    case 'POV':
-      //TODO: if needed
+    case 'POV_MEMES':
+      componentToRender = (
+        <PovCards
+          index={index}
+          povDetails={data.matchCompatibility.pov}
+          showCompliment={showCompliment}
+          onTapClose={onTapClose}
+          onTapCompliment={onTapCompliment}
+        />
+      );
       break;
-    case 'Photodump':
+    case 'PHOTO_DUMP':
       componentToRender = (
         <PhotoDump
           index={index}
@@ -87,10 +114,19 @@ const RenderedFieldList = ({
         />
       );
       break;
-    case 'Memes':
-      //TODO: if needed
+    case 'UGC_MEMES':
+      componentToRender = (
+        <UgcMemes
+          index={index}
+          memes={data.otherUserProfile.ugcUserData.profileUgcMemes.items}
+          showCompliment={showCompliment}
+          onTapClose={onTapClose}
+          onTapCompliment={onTapCompliment}
+        />
+      );
+
       break;
-    case 'Meme insight':
+    case 'USER_MEME_INSIGHTS':
       componentToRender = (
         <PersonalityInsight
           index={index}

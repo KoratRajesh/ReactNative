@@ -31,6 +31,7 @@ const HumorMatchCard = ({
   matchType,
   isPovCardVisible,
   likeSectionButton,
+  onTapPreview,
 }: Props) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const showPreview = likeSectionButton ? false : true;
@@ -66,10 +67,14 @@ const HumorMatchCard = ({
 
   const onTapStackCard = () => {
     if (!showPreview) return;
-    setTimeout(() => {
-      setIsPreviewOpen(true);
-    }, 350);
-    bottomSheetRef.current?.present();
+    if (onTapPreview) {
+      onTapPreview(currentInsight);
+    } else {
+      setTimeout(() => {
+        setIsPreviewOpen(true);
+      }, 350);
+      bottomSheetRef.current?.present();
+    }
   };
 
   const onTapCommonMeme = () => {
@@ -80,10 +85,14 @@ const HumorMatchCard = ({
         from: variant === 'green' ? 'PR' : 'SY',
       },
     });
-    setTimeout(() => {
-      setIsPreviewOpen(true);
-    }, 350);
-    bottomSheetRef.current?.present();
+    if (onTapPreview) {
+      onTapPreview(currentInsight);
+    } else {
+      setTimeout(() => {
+        setIsPreviewOpen(true);
+      }, 350);
+      bottomSheetRef.current?.present();
+    }
   };
 
   const section = 'POV_MEMES';
