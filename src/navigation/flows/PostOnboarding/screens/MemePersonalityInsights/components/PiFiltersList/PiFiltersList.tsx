@@ -124,11 +124,14 @@ const PiFiltersList = ({
   useEffect(() => {
     const userDidScreenshot = () => {
       if (activeIndex - 1 < filteredData.length) {
-        mutate({
-          insightId: filteredData[activeIndex - 1].id,
-          shareUrl: '',
-          type: 'screenshot',
-        });
+        const insightID = filteredData[activeIndex - 1]?.id;
+        if (insightID != undefined) {
+          mutate({
+            insightId: insightID,
+            shareUrl: '',
+            type: 'screenshot',
+          });
+        }
       }
     };
     const unsubscribe = addScreenshotListener(userDidScreenshot);

@@ -190,7 +190,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   const isPremiumNudgeVisible = useMemo(() => {
     return !isCarouselSwipeable && !hasPremium && selectedPlans[index]
-      ? selectedPlans[index].sku.groupType !== 'READ_RECEIPT'
+      ? selectedPlans[index]?.sku?.groupType !== 'READ_RECEIPT'
       : false;
   }, [hasPremium, index, isCarouselSwipeable, selectedPlans]);
 
@@ -203,7 +203,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
         if (pending) {
           setPendingModalVisivle(true);
           logErrorEvents('Payment pending', {
-            groupType: selectedPlans[index].sku.groupType,
+            groupType: selectedPlans[index]?.sku?.groupType,
             reason: error ?? '',
             errorCode,
           });
@@ -212,7 +212,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
         setErrorMessage(error);
         setErrorCode(errorCode);
         logErrorEvents('Appeared', {
-          groupType: selectedPlans[index].sku.groupType,
+          groupType: selectedPlans[index]?.sku?.groupType,
           reason: error ?? '',
           errorCode,
         });
@@ -243,7 +243,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
       properties: {
         validityCount,
         validityType,
-        groupType: selectedPlans[index].sku.groupType,
+        groupType: selectedPlans[index]?.sku?.groupType,
       },
     });
     openSuccessModal();
@@ -259,8 +259,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const { initiatePurchase, initiateSubscription } = usePurchaseHandler(
     {
       baseplanId: selectedPlans[index] ? selectedPlans[index].id : '',
-      skuId: selectedPlans[index] ? selectedPlans[index].sku.skuId : '',
-      skuType: selectedPlans[index] ? selectedPlans[index].sku.type : '',
+      skuId: selectedPlans[index] ? selectedPlans[index]?.sku?.skuId : '',
+      skuType: selectedPlans[index] ? selectedPlans[index]?.sku?.type : '',
     },
     'normal',
     onSuccess,
@@ -356,7 +356,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
         logPurchaseScreenEvents('Option Selected', {
           validityCount,
           validityType,
-          groupType: selectedPlans[index].sku.groupType,
+          groupType: selectedPlans[index]?.sku?.groupType,
           product_sku_id: sku.skuId,
           base_pkan_identifier: plan.id,
         });
@@ -379,9 +379,9 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const label = useMemo(() => {
     return selectedPlans
       ? selectedPlans[index]
-        ? selectedPlans[index].sku.baseplans[0].label === 'Days'
+        ? selectedPlans[index]?.sku?.baseplans[0]?.label === 'Days'
           ? `Days of 2x Memes`
-          : selectedPlans[index].sku.baseplans[0].label
+          : selectedPlans[index]?.sku?.baseplans[0]?.label
         : ''
       : '';
   }, [index, selectedPlans]);
@@ -404,29 +404,29 @@ const PricingScreen = ({ navigation, route }: Props) => {
     const offerId = selectedPlans[index]?.selectedOfferId;
 
     logPurchaseScreenEvents('Buy Button', {
-      groupType: selectedPlans[index].sku.groupType,
+      groupType: selectedPlans[index]?.sku?.groupType,
       validityCount,
       validityType,
-      product_sku_id: sku.skuId,
+      product_sku_id: sku?.skuId,
       base_pkan_identifier: id,
     });
     startLoading();
-    const isEligible = await checkIfEligibleForIntroOffer(sku.skuId);
+    const isEligible = await checkIfEligibleForIntroOffer(sku?.skuId);
     const iosOfferDetails =
       Platform.OS === 'ios' && offerSignatures && offerId
         ? offerSignatures[offerId]
         : undefined;
     const currentPlan = selectedPlans[index];
 
-    if (currentPlan.sku.type === 'SUBSCRIPTION') {
+    if (currentPlan?.sku?.type === 'SUBSCRIPTION') {
       initiateSubscription(
-        currentPlan.sku.skuId,
-        currentPlan.id,
+        currentPlan?.sku?.skuId,
+        currentPlan?.id,
         currentPlan?.selectedOfferId ?? undefined,
         isEligible ? undefined : iosOfferDetails
       );
     } else {
-      initiatePurchase(currentPlan.sku.skuId);
+      initiatePurchase(currentPlan?.sku?.skuId);
     }
   }, [
     index,
@@ -441,7 +441,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   const onPressPremiumNudge = useCallback(() => {
     logPurchaseScreenEvents('Open Premium Purchase Screen V2', {
-      via: selectedPlans[index].sku.groupType,
+      via: selectedPlans[index]?.sku?.groupType,
     });
     setIsCarouselSwipeable(true);
     carouselRef.current?.scrollTo({ index: 0 });
@@ -537,7 +537,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
           <Show
             when={
               selectedPlans[index]
-                ? selectedPlans[index]?.sku.type === 'SUBSCRIPTION'
+                ? selectedPlans[index]?.sku?.type === 'SUBSCRIPTION'
                 : false
             }
           >
@@ -559,7 +559,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
             }
             when={
               selectedPlans[index]
-                ? selectedPlans[index].sku.groupType === 'READ_RECEIPT'
+                ? selectedPlans[index]?.sku?.groupType === 'READ_RECEIPT'
                 : false
             }
           >
@@ -585,7 +585,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
           label={buttonLabel ?? ''}
           icon={
             selectedPlans[index] ? (
-              selectedPlans[index].sku.availableOn === 'FREE_PREMIUM' ? (
+              selectedPlans[index]?.sku?.availableOn === 'FREE_PREMIUM' ? (
                 <ShareIcon color={colors.common.white} strokeWidth={3} />
               ) : null
             ) : null
@@ -606,7 +606,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
         onShow={() => pendingLottieRef.current?.play()}
         onClose={() => {
           logErrorEvents('Pending, okay button', {
-            groupType: selectedPlans[index].sku.groupType,
+            groupType: selectedPlans[index]?.sku?.groupType,
           });
           // setIsPlanChanged(false);
           setPendingModalVisivle(false);
@@ -624,7 +624,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
         onShow={() => errorLottieRef.current?.play()}
         onClose={() => {
           logErrorEvents('Retry Button', {
-            groupType: selectedPlans[index].sku.groupType,
+            groupType: selectedPlans[index]?.sku?.groupType,
             reason: errorMessage as string,
             errorCode: errorCode ?? '',
           });

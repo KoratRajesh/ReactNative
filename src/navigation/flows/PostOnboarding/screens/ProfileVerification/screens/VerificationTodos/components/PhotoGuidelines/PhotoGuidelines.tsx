@@ -31,7 +31,10 @@ const PhotoGuidelines = () => {
           <StyledText style={styles.header} variant="h3">
             ✅ Copy the pose exactly
           </StyledText>
-          <FastImage source={{ uri: images[0].url }} style={styles.topImage} />
+          <FastImage
+            source={{ uri: images[0]?.url || '' }}
+            style={styles.topImage}
+          />
         </View>
       </Show>
       <Divider
@@ -46,7 +49,7 @@ const PhotoGuidelines = () => {
             <View key={image.category} style={styles.imageWrapper}>
               <View>
                 <FastImage
-                  source={{ uri: image.url }}
+                  source={{ uri: image?.url || '' }}
                   style={styles.poseImage}
                 />
                 <FastImage

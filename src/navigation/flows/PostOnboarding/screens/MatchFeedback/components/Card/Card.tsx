@@ -132,12 +132,9 @@ const CardContent = ({ userData, onSuccess }: Props) => {
   const [matchFeedbackData, setMatchFeedbackData] = useState<
     Partial<MatchFeedbackData>
   >({});
-  const filteredKeyCount = useMemo(() => {
-    return Object.keys(matchFeedbackData).filter(
-      (key) => !excludedKeys.includes(key)
-    ).length;
-  }, [matchFeedbackData]);
-
+  const filteredKeyCount = Object.entries(matchFeedbackData).filter(
+    ([key]) => !excludedKeys.includes(key)
+  ).length;
   const allTvShows = useMemo(() => {
     return otherUserProfile.watchlist
       .filter((item) => item.type === 'tv_shows')
@@ -156,7 +153,7 @@ const CardContent = ({ userData, onSuccess }: Props) => {
       onSelect: () => void
     ) => {
       setMatchFeedbackData((prev) => {
-        if (filteredKeyCount + 1 >= maxMatchFeedbackSection && !(key in prev)) {
+        if (filteredKeyCount >= maxMatchFeedbackSection && !(key in prev)) {
           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
           Toast.show({
             visibilityTime: 2500,
@@ -372,6 +369,7 @@ const CardContent = ({ userData, onSuccess }: Props) => {
               url: otherUserProfile.userMedia[0].photoUrl ?? '',
               blurHash: otherUserProfile.userMedia[0].contentBlurhash ?? '',
             }}
+            onPressPhoto={() => {}}
           >
             {/* give dummy values later */}
             <BasicUserDetails
