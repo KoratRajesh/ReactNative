@@ -12,28 +12,26 @@ import expo.modules.ReactActivityDelegateWrapper
 import android.os.Looper
 import android.util.Log
 import com.google.firebase.messaging.FirebaseMessaging
+import com.facebook.react.ReactRootView
+import com.facebook.react.ReactInstanceManager
+import com.facebook.react.ReactInstanceEventListener
 
 class MainActivity : ReactActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
-
     super.onCreate(null)
-      try {
-
-          FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
-              try {
-                  val token: String? = task.result
-                  Log.d("firebase--token", token.toString())
-                  WebEngage.get().setRegistrationID(token)
-              } catch (e: Exception) {
-                  e.printStackTrace()
-              }
-          }
-      } catch (e:Exception) {
-          // handle exception
+    try {
+      FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
+        try {
+          val token: String? = task.result
+          Log.d("firebase--token", token.toString())
+          WebEngage.get().setRegistrationID(token)
+        } catch (e: Exception) {
+          e.printStackTrace()
+        }
       }
-      android.os.Handler(Looper.getMainLooper()).postDelayed({
-          window.setBackgroundDrawable(null)
-      }, 5000)
+    } catch (e: Exception) {
+      // handle exception
+    }
   }
 
   /**
@@ -48,13 +46,28 @@ class MainActivity : ReactActivity() {
    */
   override fun createReactActivityDelegate(): ReactActivityDelegate {
     return ReactActivityDelegateWrapper(
-          this,
-          BuildConfig.IS_NEW_ARCHITECTURE_ENABLED,
-          object : DefaultReactActivityDelegate(
-              this,
-              mainComponentName,
-              fabricEnabled
-          ){})
+      this,
+      BuildConfig.IS_NEW_ARCHITECTURE_ENABLED,
+      object : DefaultReactActivityDelegate(
+        this,
+        mainComponentName,
+        fabricEnabled
+      ) {
+        override fun createRootView(): ReactRootView? {
+          val rootView = super.createRootView()
+          if (rootView != null) {
+            val reactInstanceManager = reactInstanceManager
+            reactInstanceManager?.addReactInstanceEventListener(object : ReactInstanceEventListener {
+              override fun onReactContextInitialized(context: com.facebook.react.bridge.ReactContext) {
+                window.setBackgroundDrawable(null)
+                reactInstanceManager.removeReactInstanceEventListener(this)
+              }
+            })
+          }
+          return rootView
+        }
+      }
+    )
   }
 
   /**
