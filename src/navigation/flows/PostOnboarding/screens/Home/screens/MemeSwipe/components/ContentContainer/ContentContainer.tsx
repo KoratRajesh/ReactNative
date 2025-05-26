@@ -35,6 +35,7 @@ import { addScreenshotListener } from 'react-native-detector';
 import { primitiveStorage } from '@storage';
 import { useMemeShareSheet } from '../../providers';
 import { useQueryClient } from '@tanstack/react-query';
+import MemeFailReloadCard from '../MemeFailReloadCard';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -350,7 +351,10 @@ const ContentContainer = ({
     lockedInsightsBottomSheetRef.current?.present();
   };
 
-  // TODO: Add error fallback
+  const onPressRetry = () => {
+    refetch();
+  };
+
   return (
     <>
       {/* <PiHeaderView /> */}
@@ -358,7 +362,10 @@ const ContentContainer = ({
       <MatchWidgetVisibilityDetector>
         <MatchWidget memeSwipeCount={MemeSwipeCountManager.swipeCount} />
       </MatchWidgetVisibilityDetector>
-      <Show when={!isError}>
+      <Show
+        fallback={<MemeFailReloadCard onPressRetry={onPressRetry} />}
+        when={!isError}
+      >
         <Show fallback={<MemeLoadingFallback />} when={!isEmptyAndLoading}>
           <CardStack
             list={dataList}
