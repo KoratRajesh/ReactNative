@@ -27,6 +27,9 @@ const MemeLanguage = ({ onMutateSuccess, flow }: Props) => {
     useOnboardingStepsCompletion();
   const successCounter = useRef(0);
   const handleSuccess = () => {
+    if (!successCounter) {
+      return;
+    }
     successCounter.current += 1;
     if (successCounter.current === 2) {
       if (flow === 'onboarding') {

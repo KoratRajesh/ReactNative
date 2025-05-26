@@ -8,7 +8,8 @@ type Props = {
   card: IPov;
 };
 const CompatibleCategories = ({ card }: Props) => {
-  const tags = card.cardDetails.compatibleTags?.tags;
+  if (!card) return null;
+  const tags = card?.cardDetails?.compatibleTags?.tags;
   return (
     <View
       style={{
