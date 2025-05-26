@@ -98,7 +98,8 @@ missingDimensionStrategy "store", "play"
 		vectorDrawables.useSupportLibrary = true
         applicationId 'com.schmoozeapps.schmooze'
         minSdkVersion rootProject.ext.minSdkVersion
-        targetSdkVersion rootProject.ext.targetSdkVersion
+        targetSdkVersion 34
+//        targetSdkVersion rootProject.ext.targetSdkVersion
 
         versionCode 397
         versionName "4.5.5"
