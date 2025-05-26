@@ -129,6 +129,8 @@
     <string>Schmooze needs access to your gallery to upload pictures to showcase on your profile</string>
     <key>SCSDKClientId</key>
     <string>6faa09bb-1528-49d6-9826-9374a804e4f4</string>
+    <key>WEGLicenseCode</key>
+    <string>in~~99199205</string>
     <key>UIBackgroundModes</key>
     <array>
       <string>fetch</string>
