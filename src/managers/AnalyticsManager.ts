@@ -173,7 +173,7 @@ class AnalyticsManager {
       enableAutomaticScreenNameTagging: false,
     };
     if (Platform.OS == 'ios') {
-      configuration.enableAdvancedGestureRecognition = true;
+      configuration.enableAdvancedGestureRecognition = false;
     }
     RNUxcam.default.startWithConfiguration(configuration);
   };

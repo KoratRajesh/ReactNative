@@ -36,7 +36,6 @@ const useNoAuthForceUpdateVersion = ({
           numeric: true,
         }) === 1
       ) {
-        //TODO: revert this later
         return { show: false, header: data.header, moreText: data.more_text };
       } else {
         return { show: false, header: data.header, moreText: data.more_text };

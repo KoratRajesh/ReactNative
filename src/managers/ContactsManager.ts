@@ -29,7 +29,7 @@ const ContactsManager: ContactsPermissionManager = {
           Contacts.Fields.LastName,
           Contacts.Fields.PhoneNumbers,
           Contacts.Fields.ID,
-          Contacts.Fields.SocialProfiles,
+          // Contacts.Fields.SocialProfiles,
         ],
         sort: 'firstName',
         ...(name ? { name: name } : {}),
@@ -149,7 +149,7 @@ const ContactsManager: ContactsPermissionManager = {
             Contacts.Fields.Emails,
             Contacts.Fields.InstantMessageAddresses,
             Contacts.Fields.JobTitle,
-            Contacts.Fields.SocialProfiles,
+            // Contacts.Fields.SocialProfiles,
           ],
         });
         const contactsPayload = data.map((contact) => {

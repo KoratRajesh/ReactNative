@@ -115,8 +115,6 @@
     <string>Schmooze needs access to your camera to capture and upload pictures to showcase on your profile</string>
     <key>NSContactsUsageDescription</key>
     <string>Schmooze needs your contacts permission to share memes with your friends in your contact list and have fun together.</string>
-    <key>NSFaceIDUsageDescription</key>
-    <string>Allow $(PRODUCT_NAME) to access your Face ID biometric data.</string>
     <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
     <string>Allow Schmooze to use your location to match with other people in your area.</string>
     <key>NSLocationAlwaysUsageDescription</key>

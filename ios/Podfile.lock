@@ -4095,12 +4095,12 @@ PODS:
     - RCTTypeSafety
     - React-Core
     - ReactCommon/turbomodule/core
-  - RNImageCropPicker (0.41.6):
+  - RNImageCropPicker (0.41.2):
     - React-Core
     - React-RCTImage
-    - RNImageCropPicker/QBImagePickerController (= 0.41.6)
+    - RNImageCropPicker/QBImagePickerController (= 0.41.2)
     - TOCropViewController (~> 2.7.4)
-  - RNImageCropPicker/QBImagePickerController (0.41.6):
+  - RNImageCropPicker/QBImagePickerController (0.41.2):
     - React-Core
     - React-RCTImage
     - TOCropViewController (~> 2.7.4)
@@ -5138,7 +5138,7 @@ SPEC CHECKSUMS:
   RNGestureHandler: 381f81c675883fec9f8f10976aa278babc48d8eb
   RNGoogleSignin: b8f09e3ec56e09497e1e53b0ff66d5a45916c6b1
   RNIap: d73cedfb73b396cad75f90f4ed7d64352d6381cf
-  RNImageCropPicker: d5387003612dd08d52fb062760136e0e473df186
+  RNImageCropPicker: d14a08134d1b5bc2d5f29a12ce3ac1d402dd2389
   RNInAppBrowser: 6d3eb68d471b9834335c664704719b8be1bfdb20
   RNNotifee: 5e3b271e8ea7456a36eec994085543c9adca9168
   RNReactNativeSharedGroupPreferences: d4869af3c7757405b6b5ac633d0ef5f9886a9be7
@@ -5159,6 +5159,6 @@ SPEC CHECKSUMS:
   WebEngage: 6963bab43b864cd06a09f9b8052ff69cee1aea42
   Yoga: 50518ade05048235d91a78b803336dbb5b159d5d
 
-PODFILE CHECKSUM: e7d78928c167ab9d11cf9f01d89089183abcd291
+PODFILE CHECKSUM: ec9652e82177e4a746ec981d7cdcfc72ede8ecb7
 
 COCOAPODS: 1.16.2
