@@ -32,14 +32,11 @@ import {
   useCallback,
   useEffect,
   useImperativeHandle,
-  useMemo,
   useRef,
   useState,
 } from 'react';
 import {
   useFetchInitData,
-  useFetchMyProfileMemeInsightsQuery,
-  usePaginatedMemeInsightsQuery,
   useToggleDatingIntentions,
   useUserDetailsQuery,
 } from '@hooks';
@@ -108,41 +105,16 @@ const Card = forwardRef<EditCardRef, Props>(
     const [highlightMoreSection, setHighlightMoreSection] = useState(false);
     const faceUnmatchRef = useRef<BottomModalRef>(null);
 
-    const { data: insightsData = [] } = useFetchMyProfileMemeInsightsQuery({
-      select: (data) => data.insights ?? [],
-    });
-    const { data: notReactedData } = usePaginatedMemeInsightsQuery({
-      insights_type: 'NOT_REACTED',
-      enabled: true,
-    });
-    const { data: relatableData } = usePaginatedMemeInsightsQuery({
-      insights_type: 'RELATABLE',
-      enabled: true,
-    });
-    const allRelatable = useMemo(
-      () =>
-        relatableData?.pages?.flatMap((page) => page.insights.relatable) ?? [],
-      [relatableData]
-    );
-    const allNotReacted = useMemo(
-      () =>
-        notReactedData?.pages?.flatMap((page) => page.insights.notReacted) ??
-        [],
-      [notReactedData]
-    );
-    const filteredPending = allNotReacted.filter(
-      (item) => item.status !== 'NOT_RELATABLE'
-    );
-    const showInsightSection =
-      insightsData.length > 0 ||
-      allRelatable.length > 0 ||
-      filteredPending.length > 0;
     const [moreSectionsOffset, setMoreSectionsOffset] = useState({
       hasLoaded: false,
       y: 0,
     });
     const [workOffset, setWorkOffset] = useState(0);
-    const [insightsOffset, setInsightsOffset] = useState(0);
+    const [insightsOffset, setInsightsOffset] = useState({
+      hasLoaded: false,
+      y: 0,
+      height: 0,
+    });
 
     const { data: user, isRefetching, refetch } = useUserDetailsQuery();
 
@@ -244,7 +216,7 @@ const Card = forwardRef<EditCardRef, Props>(
           break;
         case 'insights':
           scrollViewRef.current?.scrollTo({
-            y: insightsOffset,
+            y: insightsOffset.y + insightsOffset.height,
             animated: true,
           });
           break;
@@ -283,11 +255,17 @@ const Card = forwardRef<EditCardRef, Props>(
     useEffect(() => {
       if (!firstTimeRef.current) return;
       if (!moreSectionsOffset.hasLoaded) return;
+      if (!insightsOffset.hasLoaded) return;
       if (scrollTo) {
         firstTimeRef.current = false;
         scrollToSection();
       }
-    }, [moreSectionsOffset.hasLoaded, scrollTo, scrollToSection]);
+    }, [
+      insightsOffset.hasLoaded,
+      moreSectionsOffset.hasLoaded,
+      scrollTo,
+      scrollToSection,
+    ]);
 
     const refMap = {
       Shows: bingeListFieldRef,
@@ -688,19 +666,21 @@ const Card = forwardRef<EditCardRef, Props>(
                 </>
               </Show>
               <View style={styles.sectionDivider} />
-              <Show when={showInsightSection}>
-                <View
-                  onLayout={(e) => {
-                    setInsightsOffset(e.nativeEvent.layout.y);
-                  }}
-                >
-                  <PersonalityInsightsField
-                    ref={personalityInsightsFieldRef}
-                    onTapAddNewInsite={navigateToInsightsMainScreen}
-                    onTapreorder={navigateToAllInsights}
-                  />
-                </View>
-              </Show>
+              <View
+                onLayout={(e) => {
+                  setInsightsOffset({
+                    y: e.nativeEvent.layout.y,
+                    hasLoaded: true,
+                    height: e.nativeEvent.layout.height,
+                  });
+                }}
+              >
+                <PersonalityInsightsField
+                  ref={personalityInsightsFieldRef}
+                  onTapAddNewInsite={navigateToInsightsMainScreen}
+                  onTapreorder={navigateToAllInsights}
+                />
+              </View>
               <View style={styles.sectionDivider} />
               <Show when={(user?.watchlist?.length ?? 0) > 0}>
                 <MoreOptionsTip scrollTo={scrollTo} section="bingelist" />

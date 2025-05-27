@@ -85,19 +85,17 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
     const notReviewed = allNotReacted.length > 0;
     const relatable = allRelatable.length > 0;
     if (notReviewed) {
-      list.push('Not reviewed');
+      list.push('To review');
     }
     if (relatable) {
-      list.push(`That's me`);
+      list.push(`That’s me`);
     }
-    list.push('Added to profile');
+    list.push('Visible on profile');
     return list;
   }, [allNotReacted.length, allRelatable.length, data]);
 
   const [tabIndex, setTabIndex] = useState(0);
   const tabListRef = useRef<FlatList>(null);
-
-  const showEmptyState = false;
 
   const { mutate: shareUrlMutate } = useInsightShareUrlMutation({});
 
@@ -119,6 +117,11 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
   const timestamp = new Date().toISOString().replace(/[:.-]/g, '');
   const newFileName = `Schmooze_${timestamp}.png`;
   const changeTabRef = useRef(false);
+
+  const lastPage = data?.pages?.length
+    ? data.pages[data.pages.length - 1]
+    : undefined;
+  const showEmptyState = !(lastPage?.firstInsightGenerated ?? false);
 
   const scrollToTab = (index: number) => {
     tabListRef.current?.scrollToIndex({

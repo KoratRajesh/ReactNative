@@ -1,5 +1,5 @@
 export interface Props {
-  tabTitle: 'All' | 'Not reviewed' | `That's me` | 'Added to profile';
+  tabTitle: 'All' | 'To review' | `That’s me` | 'Visible on profile';
   isInFocus: boolean;
   onPressInfo: () => void;
   onPressSeePreview: () => void;

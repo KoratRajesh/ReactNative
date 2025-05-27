@@ -2,13 +2,12 @@ import {
   BackWithShaftIcon,
   BottomSheet,
   BottomSheetRef,
-  LoadingModal,
   OutlinedText,
   ScreenFrame,
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { Modal, View } from 'react-native';
+import { View } from 'react-native';
 import styles from './styles';
 import { dimensions } from '@foundation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -152,14 +151,6 @@ const AllPersonalityInsightsCards = ({ navigation, route }: Props) => {
       <BottomSheet ref={insiteLimitSheetRef}>
         <InsiteLimitSheet />
       </BottomSheet>
-      <Modal
-        statusBarTranslucent
-        transparent
-        animationType="fade"
-        visible={isRearranging}
-      >
-        <LoadingModal />
-      </Modal>
     </ScreenFrame>
   );
 };

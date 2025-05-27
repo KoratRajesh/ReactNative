@@ -399,6 +399,10 @@ const transformInitData = (rawData: Init_Raw) => {
       female: rawData.onb_intro_video?.Female,
       nonBinary: rawData.onb_intro_video?.['Non-Binary'],
     },
+    insightsConfig: {
+      emptyStateText: rawData.insights_config?.empty_state_text,
+      emptyStateImages: rawData.insights_config.empty_state_images,
+    },
   };
   return transformedData;
 };

@@ -21,16 +21,16 @@ const PiListHeaderCard = ({
       title: 'All insights',
       subTitle: 'Here’s what Schmooze learned about you from your meme swipes',
     },
-    'Not reviewed': {
+    'To review': {
       title: 'Pending insights',
       subTitle:
         'Click That’s me if you relate with the insight, and ‘Not me’ if you don’t',
     },
-    "That's me": {
+    'That’s me': {
       title: 'Relatable insights',
       subTitle: 'See all the insights you’ve marked “That’s me” here',
     },
-    'Added to profile': {
+    'Visible on profile': {
       title: 'Insights added to profile',
       subTitle: 'Your potential matches can see these insights on your profile',
     },
@@ -75,7 +75,7 @@ const PiListHeaderCard = ({
             {infoData[tabTitle].subTitle}
           </StyledText>
         </View>
-        <Show when={tabTitle === 'Added to profile'}>
+        <Show when={tabTitle === 'Visible on profile'}>
           <Pressable style={styles.seePreviewWrap} onPress={onPressSeePreview}>
             <StyledText style={styles.seePreview}>See preview</StyledText>
             <ForwardIcon color={colors.background.tidalGreen} size={16} />

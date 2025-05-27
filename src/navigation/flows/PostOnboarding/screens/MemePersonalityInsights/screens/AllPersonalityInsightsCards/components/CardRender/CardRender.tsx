@@ -1,6 +1,5 @@
-import { useWindowDimensions } from 'react-native';
 import { useCallback, useEffect, useRef } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { useSharedValue } from 'react-native-reanimated';
 import { colors, dimensions } from '@foundation';
@@ -113,6 +112,7 @@ const CardRender = ({
   return (
     <View style={[styles.wrapper, wrapperStyle]}>
       <SortableList
+        cardAspectRatio={0.85}
         isEditingEnabled={!isLoading}
         positions={positions}
         onDragEnd={shuffleImages}
@@ -132,13 +132,9 @@ const RenderCard = ({
   onTapRemove,
   onTapAdd,
 }: RenderCardProps) => {
-  const { width: screenWidth } = useWindowDimensions();
-  const cardWidth = screenWidth - 40;
-  const cardHeight = cardWidth * 1.25;
-
   return (
     <Pressable
-      style={[styles.card, { width: cardWidth, height: cardHeight }]}
+      style={styles.card}
       onPress={() => {
         if (id.includes('placeholder')) onTapAdd();
       }}
@@ -147,7 +143,7 @@ const RenderCard = ({
         when={id.includes('placeholder')}
         fallback={
           <>
-            <View style={[styles.image, { ...StyleSheet.absoluteFillObject }]}>
+            <View style={styles.image}>
               <PersonalityInsightReorderCard insight={insightData} />
             </View>
             <RemoveButton onPress={onTapRemove} />

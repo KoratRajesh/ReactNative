@@ -46,7 +46,7 @@ const PiFiltersList = ({
   const { data: myInsights = [] } = useFetchMyProfileMemeInsightsQuery({
     select: (data) => data.insights ?? [],
   });
-  const isEmpty = myInsights.length === 0 && tabTitle === 'Added to profile';
+  const isEmpty = myInsights.length === 0 && tabTitle === 'Visible on profile';
   const getInsightsType = (
     tab: string
   ): 'ALL' | 'RELATABLE' | 'NOT_REACTED' | undefined => {
@@ -70,7 +70,7 @@ const PiFiltersList = ({
     isFetchingNextPage,
   } = usePaginatedMemeInsightsQuery({
     insights_type: insightsType,
-    enabled: tabTitle !== 'Added to profile',
+    enabled: tabTitle !== 'Visible on profile',
   });
 
   const type =
@@ -80,7 +80,7 @@ const PiFiltersList = ({
       ? 'relatable'
       : 'notReacted';
   const filteredData = useMemo(() => {
-    if (tabTitle === 'Added to profile') return myInsights;
+    if (tabTitle === 'Visible on profile') return myInsights;
     if (!insightData?.pages) return [];
     return insightData.pages.flatMap((page) => page.insights?.[type] ?? []);
   }, [insightData?.pages, myInsights, tabTitle, type]);
@@ -88,7 +88,7 @@ const PiFiltersList = ({
   //Load More Insights... (triggered on scroll) ===>
   const loadMore = () => {
     console.log('======> load more', hasNextPage, isFetchingNextPage);
-    if (tabTitle === 'Added to profile') return;
+    if (tabTitle === 'Visible on profile') return;
     if (hasNextPage && !isFetchingNextPage) {
       fetchNextPage();
     }
@@ -341,7 +341,7 @@ const PiFiltersList = ({
           data={[
             '',
             ...filteredData,
-            ...(tabTitle === 'Added to profile'
+            ...(tabTitle === 'Visible on profile'
               ? ['']
               : hasNextPage
               ? []

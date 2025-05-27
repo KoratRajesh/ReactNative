@@ -228,6 +228,10 @@ interface Init_Raw {
     match_feedback_minimum_spacing: number;
   };
   sy_full_view_nudge_to_schmooze_threshold: number;
+  insights_config: {
+    empty_state_text: string;
+    empty_state_images: string[];
+  };
 }
 
 interface UgcPublishSection {
