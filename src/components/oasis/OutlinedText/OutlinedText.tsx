@@ -269,7 +269,7 @@ const OutlinedTextIOS = ({
   ...props
 }: Props) => {
   outlineThickness = (outlineThickness || 1) * 2.2;
-  children = children?.toString() || '';
+  const _children = children?.toString() || '';
   const [textDimensions, setTextDimensions] = useState({ width: 0, height: 0 });
   const textRef = useRef<Text>(null);
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
@@ -294,11 +294,11 @@ const OutlinedTextIOS = ({
           const currentWidth =
             width +
             shadowOffsetX +
-            (children?.toString()?.length == 1 ? outlineThickness : 0);
+            (_children?.length == 1 ? outlineThickness : 0);
           const currentHeight =
             height +
             shadowOffsetY +
-            (children?.toString()?.length == 1 ? outlineThickness : 0);
+            (_children?.length == 1 ? outlineThickness : 0);
           setTextDimensions({
             width: currentWidth,
             height: currentHeight,
@@ -309,10 +309,10 @@ const OutlinedTextIOS = ({
         }
       );
     }
-  }, [outlineThickness, shadowOffsetX, shadowOffsetY, children]);
+  }, [outlineThickness, shadowOffsetX, shadowOffsetY, _children]);
   useEffect(() => {
     setTextDimensions({ width: 0, height: 0 });
-  }, [children]);
+  }, [_children]);
   useEffect(() => {
     debounceTimerRef.current = setTimeout(
       () => {
@@ -321,7 +321,7 @@ const OutlinedTextIOS = ({
       props.debounce ? 1000 : 0
     );
   }, [
-    children,
+    _children,
     fontSize,
     fontFamily,
     fontWeight,
