@@ -4,12 +4,12 @@ import React
 import ReactAppDependencyProvider
 import WebEngage
 import UserNotifications
-//import RNAppsFlyer
+import AppsFlyerLib
 
 @UIApplicationMain
 public class AppDelegate: ExpoAppDelegate, UNUserNotificationCenterDelegate {
   var window: UIWindow?
-
+  var weBridge: WEGWebEngageBridge?
   var reactNativeDelegate: ExpoReactNativeFactoryDelegate?
   var reactNativeFactory: RCTReactNativeFactory?
 
@@ -27,7 +27,7 @@ public class AppDelegate: ExpoAppDelegate, UNUserNotificationCenterDelegate {
 
       window = UIWindow(frame: UIScreen.main.bounds)
       FirebaseApp.configure()
-      WebEngage.sharedInstance().application(application, didFinishLaunchingWithOptions: launchOptions)
+     
       if #available(iOS 10.0, *) {
           UNUserNotificationCenter.current().delegate = self
       }
@@ -85,7 +85,27 @@ public class AppDelegate: ExpoAppDelegate, UNUserNotificationCenterDelegate {
     }
 
     window?.makeKeyAndVisible()
-
+    self.weBridge = WEGWebEngageBridge()
+    WebEngage.sharedInstance().pushNotificationDelegate = self.weBridge
+    WebEngage.sharedInstance().application(application, didFinishLaunchingWithOptions: launchOptions, notificationDelegate: self.weBridge, autoRegister: false)
+    // MARK: - Manual APNs Registration
+        if #available(iOS 10.0, *) {
+            let center = UNUserNotificationCenter.current()
+            center.delegate = self
+            center.requestAuthorization(options: [.alert, .sound, .badge]) { granted, error in
+                if granted {
+                    DispatchQueue.main.async {
+                        UIApplication.shared.registerForRemoteNotifications()
+                    }
+                } else if let error = error {
+                    print("❌ Notification permission error: \(error)")
+                }
+            }
+        } else {
+            let settings = UIUserNotificationSettings(types: [.alert, .badge, .sound], categories: nil)
+            UIApplication.shared.registerUserNotificationSettings(settings)
+            UIApplication.shared.registerForRemoteNotifications()
+        }
       return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
@@ -149,7 +169,7 @@ public class AppDelegate: ExpoAppDelegate, UNUserNotificationCenterDelegate {
     options: [UIApplication.OpenURLOptionsKey: Any] = [:]
   ) -> Bool {
     // Handle AppsFlyer deep links
-//    AppsFlyerAttribution.shared()?.handleOpenUrl(url, options: options)
+    AppsFlyerAttribution.shared().handleOpen(url, options: options)
     // Handle React Native Linking and superclass
     let linkingResult = RCTLinkingManager.application(app, open: url, options: options)
     let superResult = super.application(app, open: url, options: options)
@@ -163,13 +183,18 @@ public class AppDelegate: ExpoAppDelegate, UNUserNotificationCenterDelegate {
     continue userActivity: NSUserActivity,
     restorationHandler: @escaping ([UIUserActivityRestoring]?) -> Void
   ) -> Bool {
-    // Handle AppsFlyer universal links
-//    AppsFlyerAttribution.shared()?.continueUserActivity(userActivity, restorationHandler: restorationHandler)
-    // Handle React Native Linking and superclass
+
+    AppsFlyerAttribution.shared().continue(
+        userActivity,
+        restorationHandler: { restorationHandler($0 as? [UIUserActivityRestoring]) }
+    )
+
     let linkingResult = RCTLinkingManager.application(application, continue: userActivity, restorationHandler: restorationHandler)
     let superResult = super.application(application, continue: userActivity, restorationHandler: restorationHandler)
     return linkingResult || superResult
   }
+
+
 }
 
 class ReactNativeDelegate: ExpoReactNativeFactoryDelegate {

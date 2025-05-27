@@ -1,23 +1,22 @@
 package com.schmoozeapps.schmooze
 
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
-
+import android.util.Log
+import android.view.View
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
-import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled
-import com.facebook.react.defaults.DefaultReactActivityDelegate
-import com.webengage.sdk.android.WebEngage;
-import expo.modules.ReactActivityDelegateWrapper
-import android.os.Looper
-import android.util.Log
-import com.google.firebase.messaging.FirebaseMessaging
-import com.facebook.react.ReactRootView
-import com.facebook.react.ReactInstanceManager
 import com.facebook.react.ReactInstanceEventListener
+import com.facebook.react.ReactRootView
 import com.facebook.react.bridge.ReactContext
 import com.facebook.react.bridge.UiThreadUtil
-import android.view.View
+import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled
+import com.facebook.react.defaults.DefaultReactActivityDelegate
+import com.google.firebase.messaging.FirebaseMessaging
+import com.webengage.sdk.android.WebEngage
+import expo.modules.ReactActivityDelegateWrapper
+
 
 class MainActivity : ReactActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
@@ -42,6 +41,10 @@ class MainActivity : ReactActivity() {
    * rendering of the component.
    */
   override fun getMainComponentName(): String = "main"
+  override fun onNewIntent(intent: Intent) {
+    super.onNewIntent(intent)
+    setIntent(intent)
+  }
 
   /**
    * Returns the instance of the [ReactActivityDelegate]. We use [DefaultReactActivityDelegate]

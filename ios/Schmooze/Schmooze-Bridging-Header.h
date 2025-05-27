@@ -13,3 +13,5 @@
 #import <WebEngage/WebEngage.h>
 #import <WebEngage/WEGUser.h>
 #import <WebEngage/WEGAnalytics.h>
+#import <WEGWebEngageBridge.h>
+#import <RNAppsFlyer.h>

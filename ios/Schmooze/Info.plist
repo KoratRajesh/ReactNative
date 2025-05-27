@@ -50,6 +50,8 @@
     <string>202505021343</string>
     <key>ITSAppUsesNonExemptEncryption</key>
     <false/>
+    <key>NSAdvertisingAttributionReportEndpoint</key>
+	<string>https://appsflyer-skadnetwork.com/</string>
     <key>LSApplicationQueriesSchemes</key>
     <array>
       <string>facebook</string>
@@ -162,5 +164,11 @@
     <string>Light</string>
     <key>UIViewControllerBasedStatusBarAppearance</key>
     <false/>
+    <key>WEGEnvironment</key>
+    <string>IN</string>
+    <key>WEGLogLevel</key>
+    <string>VERBOSE</string>
+    <key>WEGManualIntegration</key>
+	  <true/>
   </dict>
 </plist>
