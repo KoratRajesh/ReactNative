@@ -133,6 +133,7 @@ const AddBio = ({
     setBioText(text);
     if (isTypingFirstTime.current && text.trim().length > 2) {
       setUiState((prev) => ({ ...prev, isButtonVisible: true }));
+      aiFeedbackContainerRef.current?.triggerButtonAnimation();
       isTypingFirstTime.current = false;
     } else if (text.trim().length >= 3) {
       aiFeedbackContainerRef.current?.triggerButtonAnimation();
