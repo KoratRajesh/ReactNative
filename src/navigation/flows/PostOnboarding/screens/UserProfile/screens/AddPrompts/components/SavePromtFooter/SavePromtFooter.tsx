@@ -1,6 +1,7 @@
-import { View } from 'react-native';
 import { BaseButton, StyledText } from '@components';
+
 import { Props } from './types';
+import { View } from 'react-native';
 import styles from './styles';
 
 const SavePromtFooter = ({
