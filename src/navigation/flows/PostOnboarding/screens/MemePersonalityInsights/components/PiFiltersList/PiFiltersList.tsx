@@ -28,6 +28,7 @@ const PiFiltersList = ({
   onPressInfo,
   onTapAddPi,
   onTapAddMoreInsight,
+  onPressSeePreview,
 }: Props) => {
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -284,6 +285,7 @@ const PiFiltersList = ({
                 isInFocus={activeIndex === index}
                 tabTitle={tabTitle}
                 onPressInfo={onPressInfo}
+                onPressSeePreview={onPressSeePreview}
               />
             </View>
           ) : index !== filteredData.length + 1 ? (
@@ -309,6 +311,7 @@ const PiFiltersList = ({
       tabTitle,
       activeIndex,
       onPressInfo,
+      onPressSeePreview,
       onTapAddMoreInsight,
       onTapShareWithFriends,
       onTapRemove,

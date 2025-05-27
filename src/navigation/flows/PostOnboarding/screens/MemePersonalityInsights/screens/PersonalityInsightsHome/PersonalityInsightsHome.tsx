@@ -186,6 +186,15 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
     whatIsItSheetRef.current?.present();
   };
 
+  const onPressSeePreview = () => {
+    navigation.navigate('UserProfile', {
+      screen: 'UserProfileEdit',
+      params: {
+        scrollToSection: 'insights',
+      },
+    });
+  };
+
   const onTapShareFeedback = () => {
     piAccuracyFeedbackSheetRef.current?.present();
   };
@@ -326,6 +335,7 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
       <PiFiltersList
         tabTitle={route}
         onPressInfo={quesionButtonHandler}
+        onPressSeePreview={onPressSeePreview}
         onTapAddMoreInsight={openAllInsightsScreenOpenModal}
         onTapAddPi={onTapAddPi}
         onTapShareFeedback={onTapShareFeedback}
