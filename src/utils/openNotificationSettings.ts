@@ -2,8 +2,8 @@ import { Linking, Platform } from 'react-native';
 
 const openNotificationSettings = () => {
   if (Platform.OS === 'ios') {
-    const bundleId = 'com.schmoozeapps.v1';
-    return Linking.openURL(`App-Prefs:NOTIFICATIONS_ID&path=${bundleId}`);
+    // const bundleId = 'com.schmoozeapps.v1';
+    return Linking.openSettings();
   }
 
   const packageName = 'com.schmoozeapps.schmooze';
