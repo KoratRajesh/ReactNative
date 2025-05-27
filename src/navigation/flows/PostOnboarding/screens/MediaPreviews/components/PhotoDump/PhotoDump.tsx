@@ -13,7 +13,7 @@ const itemWidth = width - 40;
 const gap = 12;
 
 const PhotoDump = ({
-  photos,
+  photos = [],
   index,
   onTapClose,
   showCompliment,

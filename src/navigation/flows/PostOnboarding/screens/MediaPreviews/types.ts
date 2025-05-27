@@ -9,9 +9,10 @@ export type Props = NativeStackScreenProps<
 >;
 
 export type RenderedComponentProps = {
+  otherUserId: number;
   section: SectionType;
   index: number;
-  data: MatchProfile;
+  data?: MatchProfile;
   onTapClose: () => void;
   showCompliment: boolean;
   onTapCompliment: (index: number) => void;

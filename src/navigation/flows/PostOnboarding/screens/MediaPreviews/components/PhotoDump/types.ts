@@ -1,7 +1,7 @@
 import { OtherUserMedia } from '@api/v3/matches/types';
 
 export type Props = {
-  photos: OtherUserMedia[];
+  photos?: OtherUserMedia[];
   index: number;
   onTapClose: () => void;
   showCompliment: boolean;

@@ -1,7 +1,8 @@
 import { MatchUgcMemes } from '@api/v3/matches/types';
 
 export type Props = {
-  memes: MatchUgcMemes[];
+  otherUserId: number;
+  memes?: MatchUgcMemes[];
   index: number;
   onTapClose: () => void;
   showCompliment: boolean;

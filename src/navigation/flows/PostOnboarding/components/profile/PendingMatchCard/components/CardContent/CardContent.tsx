@@ -122,6 +122,7 @@ const CardContent = ({
 
   const openPreviewScreen = (index: number, field: SectionType) => {
     navigation.navigate('MediaPreviews', {
+      otherUserId: otherUserProfile.userId,
       field,
       data: data,
       index,

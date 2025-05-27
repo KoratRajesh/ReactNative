@@ -1,5 +1,5 @@
 export type Props = {
-  bingeList: string[];
+  bingeList?: string[];
   index: number;
   onTapClose: () => void;
   showCompliment: boolean;

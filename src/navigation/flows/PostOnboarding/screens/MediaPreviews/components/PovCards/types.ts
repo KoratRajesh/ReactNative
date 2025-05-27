@@ -1,7 +1,7 @@
 import { IPov } from '@api/v3/matches/types';
 
 export type Props = {
-  povDetails: IPov[];
+  povDetails?: IPov[];
   index: number;
   onTapClose: () => void;
   showCompliment: boolean;

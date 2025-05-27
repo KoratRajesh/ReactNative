@@ -15,7 +15,7 @@ const itemWidth = width - 128;
 const gap = 17;
 
 const Playlist = ({
-  playlist,
+  playlist = [],
   index,
   onTapClose,
   showCompliment,

@@ -47,10 +47,11 @@ const AllUgcMemesSheet = ({
         //   params: { index, publishSection: 1 },
         // });
       } else {
-        navigation.navigate('MyMemesPreview', {
+        navigation.navigate('MediaPreviews', {
           otherUserId,
+          field: 'UGC_MEMES',
           index,
-          flow: variant === 'green' ? 'pendingMatch' : 'schmoozedYou',
+          matchType: variant === 'green' ? 'pending' : 'schmooze',
           profileNudgePrompted,
         });
       }

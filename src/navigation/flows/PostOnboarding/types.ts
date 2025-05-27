@@ -205,8 +205,9 @@ type PostOnboardingFlowStackParamList = {
     openPrefModal?: boolean;
   };
   MediaPreviews: {
+    otherUserId: number;
     field: SectionType;
-    data: MatchProfile;
+    data?: MatchProfile;
     index: number;
     matchType: 'pending' | 'schmooze';
     profileNudgePrompted?: boolean;

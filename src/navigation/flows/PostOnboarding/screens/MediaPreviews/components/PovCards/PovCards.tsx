@@ -42,7 +42,7 @@ const BG_COLORS = ['#194649', '#13233B'];
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 const PovCards = ({
-  povDetails,
+  povDetails = [],
   index,
   showCompliment,
   onTapClose,

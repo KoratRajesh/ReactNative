@@ -14,7 +14,7 @@ const itemWidth = width - 128;
 const gap = 17;
 
 const Bingelist = ({
-  bingeList,
+  bingeList = [],
   index,
   onTapClose,
   showCompliment,

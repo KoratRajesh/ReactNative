@@ -13,10 +13,10 @@ import { ReactNode, useCallback } from 'react';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 const MediaPreviewsScreen = ({ navigation, route }: Props) => {
-  const { data, field, index, matchType, profileNudgePrompted } = route.params;
+  const { data, field, index, matchType, profileNudgePrompted, otherUserId } =
+    route.params;
 
   const onTapClose = () => {
-    console.log('===>');
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
@@ -46,6 +46,7 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
       <RenderedFieldList
         data={data}
         index={index}
+        otherUserId={otherUserId}
         section={field}
         showCompliment={matchType === 'pending'}
         onTapClose={onTapClose}
@@ -64,6 +65,7 @@ const RenderedFieldList = ({
   onTapClose,
   showCompliment,
   onTapCompliment,
+  otherUserId,
 }: RenderedComponentProps) => {
   let componentToRender: ReactNode = null;
 
@@ -73,7 +75,7 @@ const RenderedFieldList = ({
         <Bingelist
           index={index}
           showCompliment={showCompliment}
-          bingeList={data.otherUserProfile.watchlist.map(
+          bingeList={data?.otherUserProfile.watchlist.map(
             (item) => item.thumbnailUrl
           )}
           onTapClose={onTapClose}
@@ -85,7 +87,7 @@ const RenderedFieldList = ({
       componentToRender = (
         <Playlist
           index={index}
-          playlist={data.otherUserProfile.artists}
+          playlist={data?.otherUserProfile.artists}
           showCompliment={showCompliment}
           onTapClose={onTapClose}
           onTapCompliment={onTapCompliment}
@@ -96,7 +98,7 @@ const RenderedFieldList = ({
       componentToRender = (
         <PovCards
           index={index}
-          povDetails={data.matchCompatibility.pov}
+          povDetails={data?.matchCompatibility.pov}
           showCompliment={showCompliment}
           onTapClose={onTapClose}
           onTapCompliment={onTapCompliment}
@@ -107,7 +109,7 @@ const RenderedFieldList = ({
       componentToRender = (
         <PhotoDump
           index={index}
-          photos={data.otherUserProfile.userMedia}
+          photos={data?.otherUserProfile.userMedia}
           showCompliment={showCompliment}
           onTapClose={onTapClose}
           onTapCompliment={onTapCompliment}
@@ -118,7 +120,8 @@ const RenderedFieldList = ({
       componentToRender = (
         <UgcMemes
           index={index}
-          memes={data.otherUserProfile.ugcUserData.profileUgcMemes.items}
+          memes={data?.otherUserProfile.ugcUserData.profileUgcMemes.items}
+          otherUserId={otherUserId}
           showCompliment={showCompliment}
           onTapClose={onTapClose}
           onTapCompliment={onTapCompliment}
@@ -130,7 +133,7 @@ const RenderedFieldList = ({
       componentToRender = (
         <PersonalityInsight
           index={index}
-          insights={data.otherUserProfile.userMemeInsights}
+          insights={data?.otherUserProfile.userMemeInsights}
           showCompliment={showCompliment}
           onTapClose={onTapClose}
           onTapCompliment={onTapCompliment}

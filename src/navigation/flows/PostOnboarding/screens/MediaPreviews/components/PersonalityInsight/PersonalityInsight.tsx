@@ -19,7 +19,7 @@ const gap = 12;
 const FIXED_HEIGHT = 100;
 
 const PersonalityInsight = ({
-  insights,
+  insights = [],
   index,
   onTapClose,
   showCompliment,
