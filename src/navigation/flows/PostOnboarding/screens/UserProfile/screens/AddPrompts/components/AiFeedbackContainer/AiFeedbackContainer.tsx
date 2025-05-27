@@ -1,11 +1,12 @@
-import { BaseButton, Show, SparkleIcon } from '@components';
-import AiPromptContainer from '../AiPromptContainer';
 import { AiFeedbackContainerRef, Props } from './types';
-import { colors } from '@foundation';
-import AnimatedLottieView from 'lottie-react-native';
-import styles from './styles';
+import { BaseButton, Show } from '@components';
 import { forwardRef, useCallback, useImperativeHandle, useRef } from 'react';
+
+import AiPromptContainer from '../AiPromptContainer';
 import { Animated } from 'react-native';
+import AnimatedLottieView from 'lottie-react-native';
+import FastImage from 'react-native-fast-image';
+import styles from './styles';
 
 const ANIMATION_DURATION = 350;
 const AiFeedbackContainer = forwardRef<AiFeedbackContainerRef, Props>(
@@ -18,6 +19,7 @@ const AiFeedbackContainer = forwardRef<AiFeedbackContainerRef, Props>(
       showFeedbackButton = false,
       prompt,
       response,
+      onPressUseThis,
     },
     ref
   ) => {
@@ -28,15 +30,21 @@ const AiFeedbackContainer = forwardRef<AiFeedbackContainerRef, Props>(
       <Show
         when={uiState.isWaitingForUserInput}
         fallback={
-          <SparkleIcon color={colors.background.tidalGreen} size={12} />
+          <FastImage
+            source={require('@images/ai-bot-screen/ai-bot-icon-square.webp')}
+            style={{
+              height: 20,
+              width: 20,
+            }}
+          />
         }
       >
         <AnimatedLottieView
           autoPlay
           loop
-          source={require('@assets/lottie/user-profile/blur-ai-star.json')}
-          speed={1.75}
-          style={{ aspectRatio: 1, height: 16 }}
+          cacheComposition={false}
+          source={require('@lottie/common/loader.json')}
+          style={{ height: 20, width: 20 }}
         />
       </Show>
     );
@@ -83,7 +91,7 @@ const AiFeedbackContainer = forwardRef<AiFeedbackContainerRef, Props>(
               icon={buttonIcon}
               isDisabled={uiState.isWaitingForUserInput}
               isLoading={isFeedbackLoading}
-              label="Get AI feedback"
+              label="Make it better"
               size="sm"
               variant="black"
               onPress={getFeedback}
@@ -96,6 +104,7 @@ const AiFeedbackContainer = forwardRef<AiFeedbackContainerRef, Props>(
             prompt={prompt}
             response={response}
             suggestionText={aiFeedback}
+            onPressUseThis={onPressUseThis}
           />
         </Show>
       </>
