@@ -1956,7 +1956,7 @@ const PostOnboardingFlow = () => {
 
   useEffect(() => {
     mutate({});
-    NotificationManager.getPermissionStatus().then((status) => {
+    NotificationManager.requestPermission().then((status) => {
       if (!authToken) return;
       AnalyticsManager.logEvent({
         eventType: EventEnum.FcmRegisterRequest,
