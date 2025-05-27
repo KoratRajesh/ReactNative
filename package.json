@@ -137,6 +137,8 @@
     "realm": "20.1.0",
     "rn-emoji-picker": "^1.1.6",
     "rn-fetch-blob": "^0.12.0",
+    "rxdb": "^16.12.0",
+    "rxjs": "^7.8.2",
     "web-streams-polyfill": "^4.0.0",
     "zustand": "^4.1.4"
   },
