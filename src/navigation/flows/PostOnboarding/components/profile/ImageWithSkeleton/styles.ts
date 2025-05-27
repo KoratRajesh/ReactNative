@@ -17,6 +17,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   imageFallbackWrapper: { ...StyleSheet.absoluteFillObject, borderRadius: 8 },
+  thumbnailIcon: {
+    aspectRatio: 1,
+    height: dimensions[8],
+  },
   wrapper: { flex: 1 },
 });
 
