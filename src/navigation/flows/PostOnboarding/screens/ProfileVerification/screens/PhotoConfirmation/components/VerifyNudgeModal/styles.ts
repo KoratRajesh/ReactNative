@@ -38,6 +38,7 @@ const styles = StyleSheet.create({
     paddingBottom: dimensions[8],
     paddingHorizontal: dimensions[5],
   },
+  xmore: { color: colors.primary.yaleBlue },
 });
 
 export default styles;
