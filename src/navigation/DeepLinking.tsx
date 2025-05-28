@@ -17,7 +17,6 @@ import {
 import { logTimeOnMixpanel } from './helpers';
 import { EmbraceNavigationTracker } from '@embrace-io/react-native-navigation';
 import { useEmbrace } from '@embrace-io/react-native';
-import { useEmbraceNativeTracerProvider } from '@embrace-io/react-native-tracer-provider';
 
 // import Constants from 'expo-constants';
 // import { Linking as RNLinking } from 'react-native';
@@ -54,7 +53,6 @@ const DeepLinking = ({ children }: Props) => {
   });
   const navigationRefVal = useNavigationContainerRef();
   const navigationRef = useRef(navigationRefVal);
-  const { tracerProvider } = useEmbraceNativeTracerProvider();
 
   const routeNameRef = useRef<TimeRef>({ name: '', time: 0 });
   const { data } = useFetchInitData();
@@ -162,7 +160,6 @@ const DeepLinking = ({ children }: Props) => {
     >
       <EmbraceNavigationTracker
         ref={navigationRef}
-        tracerProvider={tracerProvider || undefined}
 
         // screenAttributes={{
 
