@@ -4065,6 +4065,31 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
+  - RNEmbraceTracerProvider (6.0.2):
+    - DoubleConversion
+    - EmbraceIO (= 6.8.5)
+    - glog
+    - hermes-engine
+    - RCT-Folly (= 2024.11.18.00)
+    - RCTRequired
+    - RCTTypeSafety
+    - React-Core
+    - React-debug
+    - React-Fabric
+    - React-featureflags
+    - React-graphics
+    - React-hermes
+    - React-ImageManager
+    - React-jsi
+    - React-NativeModulesApple
+    - React-RCTFabric
+    - React-renderercss
+    - React-rendererdebug
+    - React-utils
+    - ReactCodegen
+    - ReactCommon/turbomodule/bridging
+    - ReactCommon/turbomodule/core
+    - Yoga
   - RNFastImage (8.9.2):
     - DoubleConversion
     - glog
@@ -4638,6 +4663,7 @@ DEPENDENCIES:
   - "RNCClipboard (from `../node_modules/@react-native-clipboard/clipboard`)"
   - RNDeviceInfo (from `../node_modules/react-native-device-info`)
   - "RNEmbraceCore (from `../node_modules/@embrace-io/react-native`)"
+  - "RNEmbraceTracerProvider (from `../node_modules/@embrace-io/react-native-tracer-provider`)"
   - "RNFastImage (from `../node_modules/@d11/react-native-fast-image`)"
   - "RNFBAnalytics (from `../node_modules/@react-native-firebase/analytics`)"
   - "RNFBApp (from `../node_modules/@react-native-firebase/app`)"
@@ -4988,6 +5014,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native-device-info"
   RNEmbraceCore:
     :path: "../node_modules/@embrace-io/react-native"
+  RNEmbraceTracerProvider:
+    :path: "../node_modules/@embrace-io/react-native-tracer-provider"
   RNFastImage:
     :path: "../node_modules/@d11/react-native-fast-image"
   RNFBAnalytics:
@@ -5218,6 +5246,7 @@ SPEC CHECKSUMS:
   RNCClipboard: 055cd8f50702b9ebc5a58f7622e0cda073878d21
   RNDeviceInfo: 98bb51ba1519cd3f19f14e7236b5bb1c312c780f
   RNEmbraceCore: 68f6120b6f4f0ed4f211c4bdc0d4daa40f55734c
+  RNEmbraceTracerProvider: 4386920c6c727bea25c01cbee66b3c3fbab56166
   RNFastImage: 2990d3d7033b95119354cc27f383010c7d1e2165
   RNFBAnalytics: 6d2cf83992d34f2ce49c838af81a9b2d9a42d9e1
   RNFBApp: cb46a0facdbd687c5379783d6dc35c5ae71e1c6d

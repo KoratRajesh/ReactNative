@@ -10,9 +10,15 @@ import {
 } from '@hooks';
 
 import { AnalyticsManager } from '@managers';
-import { NavigationContainer } from '@react-navigation/native';
+import {
+  NavigationContainer,
+  useNavigationContainerRef,
+} from '@react-navigation/native';
 import { logTimeOnMixpanel } from './helpers';
-import { useEmbraceNavigationTracker } from '@embrace-io/react-navigation';
+import { EmbraceNavigationTracker } from '@embrace-io/react-native-navigation';
+import { useEmbrace } from '@embrace-io/react-native';
+import { useEmbraceNativeTracerProvider } from '@embrace-io/react-native-tracer-provider';
+
 // import Constants from 'expo-constants';
 // import { Linking as RNLinking } from 'react-native';
 // import { PostOnboardingFlowRoute } from './flows';
@@ -40,17 +46,25 @@ export type TimeRef = {
   name: string;
 };
 const DeepLinking = ({ children }: Props) => {
+  useEmbrace({
+    ios: {
+      appId: '9TV2M',
+      disableAutomaticViewCapture: true,
+    },
+  });
+  const navigationRefVal = useNavigationContainerRef();
+  const navigationRef = useRef(navigationRefVal);
+  const { tracerProvider } = useEmbraceNativeTracerProvider();
+
   const routeNameRef = useRef<TimeRef>({ name: '', time: 0 });
   const { data } = useFetchInitData();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const navigationRef = useRef() as any;
-  useEmbraceNavigationTracker(navigationRef);
   const appState = useRef(AppState.currentState);
   const { mutate } = useSessionDetailMutation({});
   const onReady = useCallback(() => {
     if (navigationRef.current && navigationRef.current.getCurrentRoute()) {
       routeNameRef.current = {
-        name: navigationRef.current.getCurrentRoute().name,
+        name: navigationRef.current.getCurrentRoute()?.name || '',
         time: new Date().getTime(),
       };
     }
@@ -103,7 +117,10 @@ const DeepLinking = ({ children }: Props) => {
     const currentRouteName = navigationRef.current.getCurrentRoute()?.name;
 
     // currenly used for schmoozed you tab visit, since we need to read it on component mount, currentRouteName will give previous route name
-    primitiveStorage.set(MetaInfoStorageKeys.LastRouteName, currentRouteName);
+    primitiveStorage.set(
+      MetaInfoStorageKeys.LastRouteName,
+      currentRouteName || ''
+    );
 
     if (previousRouteName !== currentRouteName) {
       const timeOnLastScreen =
@@ -131,18 +148,28 @@ const DeepLinking = ({ children }: Props) => {
       );
     }
     routeNameRef.current = {
-      name: currentRouteName,
+      name: currentRouteName || '',
       time: new Date().getTime(),
     };
   }, []);
+
   return (
     <NavigationContainer
-      ref={navigationRef}
+      ref={navigationRefVal}
       linking={linking}
       onReady={onReady}
       onStateChange={onStateChange}
     >
-      {children}
+      <EmbraceNavigationTracker
+        ref={navigationRef}
+        tracerProvider={tracerProvider || undefined}
+
+        // screenAttributes={{
+
+        // }}
+      >
+        {children}
+      </EmbraceNavigationTracker>
     </NavigationContainer>
   );
 };
