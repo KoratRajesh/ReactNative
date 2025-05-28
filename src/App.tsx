@@ -10,6 +10,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { useInit } from '@hooks';
 import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
+import { AnalyticsManager } from '@managers';
+import { EventEnum } from '@managers';
 
 if (__DEV__) {
   import('../reactotron.config');
@@ -22,7 +24,7 @@ const App = () => {
     try {
       const update = await Updates.checkForUpdateAsync();
 
-      if (update.isAvailable) {
+      if (update.isAvailable) { 
         showUpdateModal(true);
         animate(0, 90, 10000);
         await Updates.fetchUpdateAsync();
@@ -33,6 +35,12 @@ const App = () => {
           Updates.reloadAsync();
           showUpdateModal(false);
         }, 2000);
+      }else{
+      !__DEV__&&  AnalyticsManager.logEvent({
+          eventType: EventEnum.NoUpdateAvailable,
+          eventName: 'no update found',
+        });
+        showUpdateModal(false);
       }
     } catch (error) {
       showUpdateModal(false);

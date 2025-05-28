@@ -32,6 +32,7 @@ export enum EventEnum {
   ApiClientDuplicateRequest = 'API_CLIENT_DUPLICATE_REQUEST',
   FcmRegisterRequest = 'FCM_REGISTER_REQUEST',
   PostLocationDataRequest = 'POST_LOCATION_DATA_REQUEST',
+  NoUpdateAvailable = 'NO_UPDATE_AVAILABLE',
 
   AIPromptFeedback = 'AI Prompt Feedback',
   // app
