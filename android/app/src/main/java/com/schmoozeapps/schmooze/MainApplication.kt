@@ -18,6 +18,7 @@ import com.webengage.WebengageBridge;
 import com.webengage.sdk.android.WebEngage
 import com.webengage.sdk.android.WebEngageActivityLifeCycleCallbacks
 import com.webengage.sdk.android.WebEngageConfig
+import io.embrace.android.embracesdk.Embrace
 
 class MainApplication : Application(), ReactApplication {
 
@@ -45,7 +46,8 @@ class MainApplication : Application(), ReactApplication {
 
     override fun onCreate() {
         super.onCreate()
-        Embrace.getInstance().start(this, false, Embrace.AppFramework.REACT_NATIVE)
+//        Embrace.getInstance().start(this, false, Embrace.AppFramework.REACT_NATIVE) //this is deplricated
+        Embrace.getInstance().start(this)
         WebengageBridge.getInstance();        // Add This
         // ... Webengage Initialization
         val webEngageConfig = WebEngageConfig.Builder()
