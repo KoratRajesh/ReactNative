@@ -1,15 +1,13 @@
 import * as Updates from 'expo-updates';
 
-import { ActivityIndicator, LogBox, Modal, StatusBar, View, Animated } from 'react-native';
+import { ActivityIndicator, LogBox, StatusBar, View } from 'react-native';
 
 import DeepLinking from '@navigation/DeepLinking';
 import { Navigator } from '@navigation';
-import { Show, StyledText } from '@components';
-import { colors, dimensions } from '@foundation';
-import { useCallback, useEffect, useState } from 'react';
+import { Show } from '@components';
+import { colors } from '@foundation';
+import { useEffect } from 'react';
 import { useInit } from '@hooks';
-import FastImage from '@d11/react-native-fast-image';
-import { LinearGradient } from 'expo-linear-gradient';
 import { AnalyticsManager } from '@managers';
 import { EventEnum } from '@managers';
 
@@ -18,52 +16,54 @@ if (__DEV__) {
   LogBox.ignoreAllLogs();
 }
 const App = () => {
-  const [updateModal, showUpdateModal] = useState(false);
-  const widthAnim = useState(new Animated.Value(0))[0];
+  // const [updateModal, showUpdateModal] = useState(false);
+  // const widthAnim = useState(new Animated.Value(0))[0];
   const onFetchUpdateAsync = async () => {
     try {
       const update = await Updates.checkForUpdateAsync();
 
-      if (update.isAvailable) { 
-        showUpdateModal(true);
-        animate(0, 90, 10000);
+      if (update.isAvailable) {
+        // showUpdateModal(true);
+        // animate(0, 90, 10000);
         await Updates.fetchUpdateAsync();
-        widthAnim.stopAnimation((currentValue) => {
-          animate(currentValue, 100, 2000);
-        });
-        setTimeout(() => {
-          Updates.reloadAsync();
-          showUpdateModal(false);
-        }, 2000);
-      }else{
-      !__DEV__&&  AnalyticsManager.logEvent({
-          eventType: EventEnum.NoUpdateAvailable,
-          eventName: 'no update found',
-        });
-        showUpdateModal(false);
+        // widthAnim.stopAnimation((currentValue) => {
+        //   animate(currentValue, 100, 2000);
+        // });
+        // setTimeout(() => {
+        //   Updates.reloadAsync();
+        //   showUpdateModal(false);
+        // }, 2000);
+        await Updates.reloadAsync();
+      } else {
+        !__DEV__ &&
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.NoUpdateAvailable,
+            eventName: 'no update found',
+          });
+        // showUpdateModal(false);
       }
     } catch (error) {
-      showUpdateModal(false);
+      // showUpdateModal(false);
     }
   };
   const isInitComplete = useInit();
 
   useEffect(() => {
     if (isInitComplete) {
-      onFetchUpdateAsync()
+      onFetchUpdateAsync();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isInitComplete]);
-  const animate = useCallback((from: number, to: number, duration: number) => {
-    if (updateModal) {
-      widthAnim.setValue(from);
-      Animated.timing(widthAnim, {
-        toValue: to,
-        duration: duration,
-        useNativeDriver: false,
-      }).start();
-    }
-  }, [updateModal, widthAnim]);
+  // const animate = useCallback((from: number, to: number, duration: number) => {
+  //   if (updateModal) {
+  //     widthAnim.setValue(from);
+  //     Animated.timing(widthAnim, {
+  //       toValue: to,
+  //       duration: duration,
+  //       useNativeDriver: false,
+  //     }).start();
+  //   }
+  // }, [updateModal, widthAnim]);
 
   return (
     <>
@@ -93,7 +93,7 @@ const App = () => {
           </DeepLinking>
         </Show>
       </View>
-      <Modal visible={updateModal} onRequestClose={() => { }} transparent={true} animationType="fade">
+      {/* <Modal visible={updateModal} onRequestClose={() => { }} transparent={true} animationType="fade">
         <View style={{ flex: 1, backgroundColor: colors.common.transparent, padding: 20, alignItems: "center", justifyContent: "center",backgroundColor:"#000000CC" }}>
           <View style={{ backgroundColor: colors.common.white, borderRadius: 20,width:"100%",opacity:1,alignItems:"center",justifyContent:"center",overflow:"hidden"}}>
             <LinearGradient
@@ -130,7 +130,7 @@ const App = () => {
             </View>
           </View>
         </View>
-      </Modal>
+      </Modal> */}
     </>
   );
 };
