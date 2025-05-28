@@ -17,6 +17,8 @@ import { Props } from './types';
 import { UserPhotoNAppLogoRow } from '../../components';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
 
 const PersonalityFTU = ({ navigation }: Props) => {
   const { bottom } = useSafeAreaInsets();
@@ -28,6 +30,7 @@ const PersonalityFTU = ({ navigation }: Props) => {
   const opacityInfo = useRef(new Animated.Value(0)).current;
   const translateFooter = useRef(new Animated.Value(50)).current;
   const opacityFooter = useRef(new Animated.Value(0)).current;
+  const queryClient = useQueryClient();
 
   const runAnimation = (
     animatedValues: Animated.Value[],
@@ -45,6 +48,7 @@ const PersonalityFTU = ({ navigation }: Props) => {
 
   useEffect(() => {
     const timeout = setTimeout(() => {
+      queryClient.setQueryData(QueryKeyGenerator.FirstInsightGenerated(), true);
       Animated.parallel([
         ...runAnimation(
           [translateContent, translateInfo, translateFooter],
@@ -63,6 +67,7 @@ const PersonalityFTU = ({ navigation }: Props) => {
     translateFooter,
     translateInfo,
     translateContent,
+    queryClient,
   ]);
 
   const onTapRevealInsight = () => {

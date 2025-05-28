@@ -313,6 +313,8 @@ interface UserAppConfig {
   swiggyCouponChatIds: string[];
   swiggyFirstCouponApiCall: boolean;
   memeVibeModalShown: boolean;
+  shownInsightTabTooltip: boolean;
+  shownInsightTabIntro: boolean;
 }
 
 interface Chat {

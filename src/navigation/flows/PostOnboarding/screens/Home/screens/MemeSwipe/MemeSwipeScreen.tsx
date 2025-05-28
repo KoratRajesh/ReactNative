@@ -6,11 +6,12 @@ import {
   MemeSwipeCountManager,
   NotificationManager,
 } from '@managers';
-import { AppState, View } from 'react-native';
+import { AppState, Modal, View } from 'react-native';
 import { BottomSheet, BottomSheetRef } from '@components';
 import {
   ContentContainer,
   Header,
+  InsightTooltip,
   MemeCreatorInfoBottomSheet,
   MemeReasonBottomSheet,
   MemeShareSheet,
@@ -21,6 +22,7 @@ import {
 import {
   InterventionQueryData,
   useFetchInitData,
+  useInitDataMutation,
   useMatchEquationQuery,
   useMatchFeedbackNudge,
   useShouldShowMatchFeedback,
@@ -46,6 +48,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NewInsightSnackbar } from '../../../MemePersonalityInsights/components';
 import { NavigationProp } from './types';
 import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
+import { InsightIntroduction } from '@navigation/flows/PostOnboarding/components/InsightIntroduction';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -397,6 +400,32 @@ const MemeSwipeScreen = () => {
   }, [matchFeedbackNudgeData]);
   // Feedback logic end
 
+  //Insight Tab Introduction
+  const { mutate: initData } = useInitDataMutation();
+  const insightIntroKey = QueryKeyGenerator.FirstInsightGenerated();
+  const [showInsightIntroduction, setShowInsightIntroduction] = useState(false);
+  useEffect(() => {
+    const showInsightTabIntro = config?.shownInsightTabIntro ?? true;
+    const showFirstInsightIntro =
+      queryClient.getQueryData<boolean>(insightIntroKey) ?? false;
+    if (!showInsightTabIntro && showFirstInsightIntro) {
+      setShowInsightIntroduction(true);
+      initData({ shownInsightTabIntro: true });
+    }
+  }, [config?.shownInsightTabIntro, initData, insightIntroKey, queryClient]);
+
+  const onPressInsightTab = () => {
+    setShowInsightIntroduction(false);
+    Toast.hide();
+    navigateToInsight();
+  };
+
+  const navigateToInsight = useCallback(() => {
+    navigation.navigate('Home', {
+      screen: 'Insights',
+    });
+  }, [navigation]);
+
   return (
     <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
       <View style={[styles.wrapper, wrapperStyle]}>
@@ -515,6 +544,18 @@ const MemeSwipeScreen = () => {
           onPressHelpUsKnowType={onPressHelpUsKnowType}
         />
       </BottomSheet>
+      <InsightTooltip />
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showInsightIntroduction}
+      >
+        <InsightIntroduction
+          onClose={() => setShowInsightIntroduction(false)}
+          onPressInsightTab={onPressInsightTab}
+        />
+      </Modal>
     </MemeShareSheetProvider>
   );
 };

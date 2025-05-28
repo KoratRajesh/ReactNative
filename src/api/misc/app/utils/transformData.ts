@@ -360,6 +360,10 @@ const transformInitData = (rawData: Init_Raw) => {
       communityGuidelinesAccepted:
         rawData.user_app_config.communityGuidelinesAccepted ?? false,
       showPromptsTooltip: rawData.user_app_config.showPromptsTooltip ?? 0,
+      shownInsightTabTooltip:
+        rawData.user_app_config.shownInsightTabTooltip ?? false,
+      shownInsightTabIntro:
+        rawData.user_app_config.shownInsightTabIntro ?? false,
     },
     cancelSubscription: rawData.cancel_subscription,
     isInstagramConnectEnabled: rawData.is_instagram_connect_enabled ?? false,
