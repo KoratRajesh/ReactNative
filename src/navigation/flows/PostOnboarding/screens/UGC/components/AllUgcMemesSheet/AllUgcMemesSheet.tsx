@@ -13,6 +13,7 @@ import { colors, dimensions } from '@foundation';
 import FastImage from 'react-native-fast-image';
 import { MatchSuggestionScreenNavigationProp } from '../../../MatchRec/types';
 import { capitalizeFirstLetter } from '@utils';
+import { AnalyticsManager, EventEnum } from '@managers';
 const overAllMargin = 4;
 const AllUgcMemesSheet = ({
   title,
@@ -47,6 +48,14 @@ const AllUgcMemesSheet = ({
         //   params: { index, publishSection: 1 },
         // });
       } else {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.Preview,
+          eventName: 'Section clicked',
+          properties: {
+            section: 'UGC_MEMES',
+            from: variant === 'green' ? 'PR' : 'SY',
+          },
+        });
         navigation.navigate('MediaPreviews', {
           otherUserId,
           field: 'UGC_MEMES',

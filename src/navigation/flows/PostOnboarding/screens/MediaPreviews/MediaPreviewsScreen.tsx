@@ -25,9 +25,9 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
   const onTapCompliment = useCallback(
     (index: number) => {
       AnalyticsManager.logEvent({
-        eventType: EventEnum.MatchRecCard,
-        eventName: 'Add compliments',
-        properties: { field },
+        eventType: EventEnum.Preview,
+        eventName: 'compliment CTA clicked',
+        properties: { section: field },
       });
       const itemIndex =
         field === 'ARTISTS' || field === 'WATCHLIST' ? 0 : index;

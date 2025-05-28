@@ -121,6 +121,14 @@ const CardContent = ({
   );
 
   const openPreviewScreen = (index: number, field: SectionType) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Preview,
+      eventName: 'Section clicked',
+      properties: {
+        section: field,
+        from: matchType === 'pending' ? 'PR' : 'SY',
+      },
+    });
     navigation.navigate('MediaPreviews', {
       otherUserId: otherUserProfile.userId,
       field,
