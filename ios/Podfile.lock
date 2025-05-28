@@ -1212,6 +1212,67 @@ PODS:
   - DoubleConversion (1.1.6)
   - EASClient (0.14.3):
     - ExpoModulesCore
+  - EmbraceIO (6.8.5):
+    - EmbraceIO/EmbraceIO (= 6.8.5)
+  - EmbraceIO/EmbraceCaptureService (6.8.5):
+    - EmbraceIO/EmbraceOTelInternal
+    - EmbraceIO/OpenTelemetrySdk
+  - EmbraceIO/EmbraceCommonInternal (6.8.5)
+  - EmbraceIO/EmbraceConfigInternal (6.8.5):
+    - EmbraceIO/EmbraceCommonInternal
+    - EmbraceIO/EmbraceConfiguration
+  - EmbraceIO/EmbraceConfiguration (6.8.5)
+  - EmbraceIO/EmbraceCore (6.8.5):
+    - EmbraceIO/EmbraceCaptureService
+    - EmbraceIO/EmbraceCommonInternal
+    - EmbraceIO/EmbraceConfigInternal
+    - EmbraceIO/EmbraceConfiguration
+    - EmbraceIO/EmbraceObjCUtilsInternal
+    - EmbraceIO/EmbraceOTelInternal
+    - EmbraceIO/EmbraceSemantics
+    - EmbraceIO/EmbraceStorageInternal
+    - EmbraceIO/EmbraceUploadInternal
+  - EmbraceIO/EmbraceCoreDataInternal (6.8.5):
+    - EmbraceIO/EmbraceCommonInternal
+  - EmbraceIO/EmbraceCrash (6.8.5):
+    - EmbraceIO/EmbraceCommonInternal
+    - EmbraceIO/KSCrash
+  - EmbraceIO/EmbraceIO (6.8.5):
+    - EmbraceIO/EmbraceCaptureService
+    - EmbraceIO/EmbraceCommonInternal
+    - EmbraceIO/EmbraceCore
+    - EmbraceIO/EmbraceCrash
+    - EmbraceIO/EmbraceSemantics
+  - EmbraceIO/EmbraceObjCUtilsInternal (6.8.5)
+  - EmbraceIO/EmbraceOTelInternal (6.8.5):
+    - EmbraceIO/EmbraceCommonInternal
+    - EmbraceIO/EmbraceSemantics
+    - EmbraceIO/OpenTelemetrySdk
+  - EmbraceIO/EmbraceSemantics (6.8.5):
+    - EmbraceIO/EmbraceCommonInternal
+    - EmbraceIO/OpenTelemetrySdk
+  - EmbraceIO/EmbraceStorageInternal (6.8.5):
+    - EmbraceIO/EmbraceCommonInternal
+    - EmbraceIO/EmbraceSemantics
+    - EmbraceIO/GRDB
+  - EmbraceIO/EmbraceUploadInternal (6.8.5):
+    - EmbraceIO/EmbraceCommonInternal
+    - EmbraceIO/EmbraceCoreDataInternal
+    - EmbraceIO/EmbraceOTelInternal
+    - EmbraceIO/GRDB
+  - EmbraceIO/GRDB (6.8.5)
+  - EmbraceIO/KSCrash (6.8.5):
+    - EmbraceIO/KSCrashCore
+    - EmbraceIO/KSCrashRecording
+    - EmbraceIO/KSCrashRecordingCore
+  - EmbraceIO/KSCrashCore (6.8.5)
+  - EmbraceIO/KSCrashRecording (6.8.5):
+    - EmbraceIO/KSCrashRecordingCore
+  - EmbraceIO/KSCrashRecordingCore (6.8.5):
+    - EmbraceIO/KSCrashCore
+  - EmbraceIO/OpenTelemetryApi (6.8.5)
+  - EmbraceIO/OpenTelemetrySdk (6.8.5):
+    - EmbraceIO/OpenTelemetryApi
   - EXApplication (6.1.4):
     - ExpoModulesCore
   - EXAV (15.1.4):
@@ -3290,8 +3351,6 @@ PODS:
     - React-Core
   - react-native-appsflyer (6.16.2):
     - AppsFlyerFramework (= 6.16.2)
-  - react-native-appsflyer (6.16.2):
-    - AppsFlyerFramework (= 6.16.2)
     - React
   - react-native-blurhash (1.1.11):
     - React-Core
@@ -3299,7 +3358,6 @@ PODS:
     - React
   - react-native-get-random-values (1.11.0):
     - React-Core
-  - react-native-in-app-review (4.3.5):
   - react-native-in-app-review (4.3.5):
     - React-Core
   - react-native-keyboard-controller (1.17.1):
@@ -3982,6 +4040,31 @@ PODS:
     - Yoga
   - RNDeviceInfo (10.14.0):
     - React-Core
+  - RNEmbraceCore (6.0.2):
+    - DoubleConversion
+    - EmbraceIO (= 6.8.5)
+    - glog
+    - hermes-engine
+    - RCT-Folly (= 2024.11.18.00)
+    - RCTRequired
+    - RCTTypeSafety
+    - React-Core
+    - React-debug
+    - React-Fabric
+    - React-featureflags
+    - React-graphics
+    - React-hermes
+    - React-ImageManager
+    - React-jsi
+    - React-NativeModulesApple
+    - React-RCTFabric
+    - React-renderercss
+    - React-rendererdebug
+    - React-utils
+    - ReactCodegen
+    - ReactCommon/turbomodule/bridging
+    - ReactCommon/turbomodule/core
+    - Yoga
   - RNFastImage (8.9.2):
     - DoubleConversion
     - glog
@@ -4098,12 +4181,12 @@ PODS:
     - RCTTypeSafety
     - React-Core
     - ReactCommon/turbomodule/core
-  - RNImageCropPicker (0.41.2):
+  - RNImageCropPicker (0.41.6):
     - React-Core
     - React-RCTImage
-    - RNImageCropPicker/QBImagePickerController (= 0.41.2)
+    - RNImageCropPicker/QBImagePickerController (= 0.41.6)
     - TOCropViewController (~> 2.7.4)
-  - RNImageCropPicker/QBImagePickerController (0.41.2):
+  - RNImageCropPicker/QBImagePickerController (0.41.6):
     - React-Core
     - React-RCTImage
     - TOCropViewController (~> 2.7.4)
@@ -4411,11 +4494,11 @@ PODS:
   - WatermelonDB (0.28.0):
     - React
     - simdjson
-  - WebEngage (6.16.0):
-    - WebEngage/Core (= 6.16.0)
-    - WebEngage/Location (= 6.16.0)
-  - WebEngage/Core (6.16.0)
-  - WebEngage/Location (6.16.0):
+  - WebEngage (6.16.1):
+    - WebEngage/Core (= 6.16.1)
+    - WebEngage/Location (= 6.16.1)
+  - WebEngage/Core (6.16.1)
+  - WebEngage/Location (6.16.1):
     - WebEngage/Core
   - Yoga (0.0.0)
 
@@ -4554,6 +4637,7 @@ DEPENDENCIES:
   - "RNCAsyncStorage (from `../node_modules/@react-native-async-storage/async-storage`)"
   - "RNCClipboard (from `../node_modules/@react-native-clipboard/clipboard`)"
   - RNDeviceInfo (from `../node_modules/react-native-device-info`)
+  - "RNEmbraceCore (from `../node_modules/@embrace-io/react-native`)"
   - "RNFastImage (from `../node_modules/@d11/react-native-fast-image`)"
   - "RNFBAnalytics (from `../node_modules/@react-native-firebase/analytics`)"
   - "RNFBApp (from `../node_modules/@react-native-firebase/app`)"
@@ -4589,6 +4673,7 @@ SPEC REPOS:
     - AppAuth
     - AppsFlyerFramework
     - BoringSSL-GRPC
+    - EmbraceIO
     - Firebase
     - FirebaseABTesting
     - FirebaseAnalytics
@@ -4901,6 +4986,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/@react-native-clipboard/clipboard"
   RNDeviceInfo:
     :path: "../node_modules/react-native-device-info"
+  RNEmbraceCore:
+    :path: "../node_modules/@embrace-io/react-native"
   RNFastImage:
     :path: "../node_modules/@d11/react-native-fast-image"
   RNFBAnalytics:
@@ -4962,6 +5049,7 @@ SPEC CHECKSUMS:
   BoringSSL-GRPC: dded2a44897e45f28f08ae87a55ee4bcd19bc508
   DoubleConversion: cb417026b2400c8f53ae97020b2be961b59470cb
   EASClient: 961c6b0118bed52023fd2c129d41cbca212d60c4
+  EmbraceIO: 05dc3d5ea307acfce9d64eccfe475fb0c3118c3d
   EXApplication: 63b87ca5204304007fac6b1be432f8afa3731c17
   EXAV: 6ef85347ee2dba74841f79f8ce3f65a69268bfba
   EXConstants: a1112af878fddfe6acc0399473ac56a07ced0f47
@@ -5129,6 +5217,7 @@ SPEC CHECKSUMS:
   RNCAsyncStorage: 646c1bf2ebfc78d6632a3b0399f471fba8101e73
   RNCClipboard: 055cd8f50702b9ebc5a58f7622e0cda073878d21
   RNDeviceInfo: 98bb51ba1519cd3f19f14e7236b5bb1c312c780f
+  RNEmbraceCore: 68f6120b6f4f0ed4f211c4bdc0d4daa40f55734c
   RNFastImage: 2990d3d7033b95119354cc27f383010c7d1e2165
   RNFBAnalytics: 6d2cf83992d34f2ce49c838af81a9b2d9a42d9e1
   RNFBApp: cb46a0facdbd687c5379783d6dc35c5ae71e1c6d
@@ -5141,7 +5230,7 @@ SPEC CHECKSUMS:
   RNGestureHandler: 381f81c675883fec9f8f10976aa278babc48d8eb
   RNGoogleSignin: b8f09e3ec56e09497e1e53b0ff66d5a45916c6b1
   RNIap: d73cedfb73b396cad75f90f4ed7d64352d6381cf
-  RNImageCropPicker: d14a08134d1b5bc2d5f29a12ce3ac1d402dd2389
+  RNImageCropPicker: d5387003612dd08d52fb062760136e0e473df186
   RNInAppBrowser: 6d3eb68d471b9834335c664704719b8be1bfdb20
   RNNotifee: 5e3b271e8ea7456a36eec994085543c9adca9168
   RNReactNativeSharedGroupPreferences: d4869af3c7757405b6b5ac633d0ef5f9886a9be7
@@ -5159,9 +5248,9 @@ SPEC CHECKSUMS:
   UXCam: 399faac85541b992709358b30a318137a0ca8b07
   VisionCamera: f56eaedde0d3fa095143b78374d29e89e71735f9
   WatermelonDB: 75e467adbaf2cb2809780fb3eda7ce4964e11778
-  WebEngage: 6963bab43b864cd06a09f9b8052ff69cee1aea42
+  WebEngage: 3b102c786b26b12e613b5d24462af8a5d359e98d
   Yoga: 50518ade05048235d91a78b803336dbb5b159d5d
 
 PODFILE CHECKSUM: ec9652e82177e4a746ec981d7cdcfc72ede8ecb7
 
-COCOAPODS: 1.15.2
+COCOAPODS: 1.16.2

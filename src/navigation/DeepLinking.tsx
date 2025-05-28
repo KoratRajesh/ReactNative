@@ -12,7 +12,7 @@ import {
 import { AnalyticsManager } from '@managers';
 import { NavigationContainer } from '@react-navigation/native';
 import { logTimeOnMixpanel } from './helpers';
-
+import { useEmbraceNavigationTracker } from '@embrace-io/react-navigation';
 // import Constants from 'expo-constants';
 // import { Linking as RNLinking } from 'react-native';
 // import { PostOnboardingFlowRoute } from './flows';
@@ -44,6 +44,7 @@ const DeepLinking = ({ children }: Props) => {
   const { data } = useFetchInitData();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const navigationRef = useRef() as any;
+  useEmbraceNavigationTracker(navigationRef);
   const appState = useRef(AppState.currentState);
   const { mutate } = useSessionDetailMutation({});
   const onReady = useCallback(() => {

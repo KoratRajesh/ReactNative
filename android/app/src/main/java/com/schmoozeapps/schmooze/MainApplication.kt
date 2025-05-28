@@ -45,6 +45,7 @@ class MainApplication : Application(), ReactApplication {
 
     override fun onCreate() {
         super.onCreate()
+        Embrace.getInstance().start(this, false, Embrace.AppFramework.REACT_NATIVE)
         WebengageBridge.getInstance();        // Add This
         // ... Webengage Initialization
         val webEngageConfig = WebEngageConfig.Builder()

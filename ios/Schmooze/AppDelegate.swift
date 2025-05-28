@@ -12,7 +12,7 @@ public class AppDelegate: ExpoAppDelegate, UNUserNotificationCenterDelegate {
   var weBridge: WEGWebEngageBridge?
   var reactNativeDelegate: ExpoReactNativeFactoryDelegate?
   var reactNativeFactory: RCTReactNativeFactory?
-
+  
   public override func application(
       _ application: UIApplication,
       didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
@@ -29,6 +29,7 @@ public class AppDelegate: ExpoAppDelegate, UNUserNotificationCenterDelegate {
       FirebaseApp.configure()
      
       if #available(iOS 10.0, *) {
+      EmbraceInitializer.start()
           UNUserNotificationCenter.current().delegate = self
       }
 

@@ -176,7 +176,7 @@ import { MemeInsight } from '@api/v2/meme-insights/types';
 import usePaginatedMemeInsightsQuery, {
   MemeInsightQueryData,
 } from '@hooks/meme-insights/usePaginatedMemeInsightsQuery';
-
+import { setUserIdentifier } from '@embrace-io/react-native';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
 const hideSYSuccessToast = [
@@ -866,6 +866,7 @@ const PostOnboardingFlow = () => {
       AnalyticsManager.setInviteLink(user?.obfuscatedReferrerId ?? '');
 
       devcycleClient.identifyUser({ user_id: (user?.userId ?? 0).toString() });
+      setUserIdentifier((user?.userId ?? 0).toString());
     }
   }, [devcycleClient, user?.obfuscatedReferrerId, user?.userId]);
 

@@ -7,7 +7,7 @@ import { loadAsync as loadFontsAsync } from 'expo-font';
 import appsFlyer from 'react-native-appsflyer';
 import { GiphySDK } from '@giphy/react-native-sdk';
 import remoteConfig from '@react-native-firebase/remote-config';
-
+import { initialize as embraceInitialize } from '@embrace-io/react-native';
 import { Audio } from 'expo-av';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 
@@ -64,6 +64,7 @@ const useInit = () => {
     useAppsflyerInstallAttributionMutation({});
 
   AnalyticsManager.initialize();
+  embraceInitialize();
   useWelcomeApiQuery();
   // Adjust.getAttribution((a) => {
   //   Adjust.getAdid((id) => {
