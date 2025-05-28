@@ -27,7 +27,6 @@ import FastImage from 'react-native-fast-image';
 import { FieldRef } from '../types';
 import { FlatList } from 'react-native-gesture-handler';
 import { Props } from './types';
-import SectionUpdateSheet from '../../SectionUpdateSheet';
 import styles from './styles';
 import {
   useFetchMyProfileMemeInsightsQuery,
@@ -250,9 +249,9 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
                 </Pressable>
               </View>
             ) : (
-              <SwipeMemesToRevealView
-                onTapSwipeMemesToReveal={onTapSwipeMemesToReveal}
-              />
+              <Pressable onPress={onTapSwipeMemesToReveal}>
+                <SwipeMemesToRevealView />
+              </Pressable>
             )
           }
         >
@@ -316,12 +315,32 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
           </View>
         </Show>
         <BottomModal ref={menuSheetRef}>
-          <SectionUpdateSheet
-            field="personality"
-            removeCTA={onTapDelete}
-            removeTitle="Remove this insight"
-            updateCTA={onTapRearrange}
-          />
+          <View
+            style={[
+              styles.menu,
+              {
+                paddingBottom: dimensions[insightsData.length > 1 ? 3 : 1],
+                paddingTop: dimensions[insightsData.length > 1 ? 2 : 1],
+              },
+            ]}
+          >
+            <Show when={insightsData.length > 1}>
+              <>
+                <Pressable style={styles.menuOption} onPress={onTapRearrange}>
+                  <StyledText style={styles.optionText} variant="b1-m">
+                    Rearrange
+                  </StyledText>
+                </Pressable>
+
+                <View style={styles.divider} />
+              </>
+            </Show>
+            <Pressable style={styles.menuOption} onPress={onTapDelete}>
+              <StyledText style={styles.deleteOptionText} variant="b1-m">
+                Remove this insight
+              </StyledText>
+            </Pressable>
+          </View>
         </BottomModal>
       </View>
     );

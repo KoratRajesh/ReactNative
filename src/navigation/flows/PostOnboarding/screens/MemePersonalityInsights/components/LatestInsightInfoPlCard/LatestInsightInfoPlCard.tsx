@@ -10,12 +10,11 @@ import {
 import { colors } from '@foundation';
 import {
   useFetchMyProfileMemeInsightsQuery,
-  useInsightAddtToProfileMutation,
   usePaginatedMemeInsightsQuery,
 } from '@hooks';
 import { LinearGradient } from 'expo-linear-gradient';
 import FastImage from 'react-native-fast-image';
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import styles from './styles';
 import AnimatedLottieView from 'lottie-react-native';
 import SwipeMemesToRevealView from '../SwipeMemesToRevealView';
@@ -25,7 +24,12 @@ import { AnalyticsManager, EventEnum } from '@managers';
 
 const FIXED_HEIGHT = 44;
 
-const LatestInsightInfoPlCard = ({ onTapOpenInsightHome }: Props) => {
+const LatestInsightInfoPlCard = ({
+  onTapOpenInsightHome,
+  onTapViewPersonality,
+  onTapAddToProfile,
+  onTapShareInsight,
+}: Props) => {
   const { data: insights } = usePaginatedMemeInsightsQuery({
     insights_type: 'ALL',
     enabled: true,
@@ -44,20 +48,54 @@ const LatestInsightInfoPlCard = ({ onTapOpenInsightHome }: Props) => {
     feedbackInsighId &&
     selectedInsight.id === feedbackInsighId;
 
-  const onTapSwipeMemesToReveal = () => {
+  const eventSend = (section: string) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.MyProfileScreen,
       eventName: 'Insight card',
       properties: {
-        section: 'locked',
+        section,
       },
     });
+  };
+
+  const onTapFeedback = () => {
+    eventSend('Feedback”');
+  };
+
+  const onTapSwipeMemesToReveal = () => {
+    eventSend('Locked');
     onTapOpenInsightHome();
   };
 
-  if (haveFeedback) return <InsightHaveFeedback />;
+  if (haveFeedback) {
+    return (
+      <Pressable onPress={onTapFeedback}>
+        <View style={styles.feedbackStateWrapper}>
+          <AnimatedLottieView
+            autoPlay
+            loop
+            cacheComposition={false}
+            source={require('@assets/lottie/personality-insights/pi_without_bg.json')}
+            speed={1}
+            style={styles.emptyStateLottie}
+          />
+          <StyledText style={styles.feedbackInfoText} variant="b2-m">
+            We have shared your feedback with Schmooze AI. Keep swiping to
+            improve the prediction about personality 💁🏻
+          </StyledText>
+        </View>
+      </Pressable>
+    );
+  }
   if (selectedInsight) {
-    return <LatestInsightAddToProfileCard insight={selectedInsight} />;
+    return (
+      <LatestInsightAddToProfileCard
+        insight={selectedInsight}
+        onTapAddToProfile={onTapAddToProfile}
+        onTapShareInsight={onTapShareInsight}
+        onTapViewPersonality={onTapViewPersonality}
+      />
+    );
   }
   return (
     <SwipeMemesToRevealView onTapSwipeMemesToReveal={onTapSwipeMemesToReveal} />
@@ -68,6 +106,9 @@ export default LatestInsightInfoPlCard;
 
 const LatestInsightAddToProfileCard = ({
   insight,
+  onTapViewPersonality,
+  onTapAddToProfile,
+  onTapShareInsight,
 }: LatestInsightAddToProfileProps) => {
   const [imageWidth, setImageWidth] = useState(0);
   const onImageLoad = (event) => {
@@ -81,15 +122,50 @@ const LatestInsightAddToProfileCard = ({
   });
   const isRelatable = insight?.status === 'RELATABLE';
   const isAddedInProfile = myInsights.some((pi) => pi.id === insight?.id);
-  const { mutateAsync: addCardInProfile } = useInsightAddtToProfileMutation({
-    onSuccess: () => {},
-  });
+  const isNotRelatable = insight?.status === 'NOT_RELATABLE';
 
-  const onTapAddToProfile = () => {
-    if (!insight) return;
-    const updatedInsights = [...myInsights, insight];
-    addCardInProfile({ myInsights: updatedInsights });
+  const eventSend = (section: string) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MyProfileScreen,
+      eventName: 'Insight card',
+      properties: {
+        section,
+      },
+    });
   };
+
+  const onAddToProfile = () => {
+    if (isAddedInProfile) {
+      eventSend('Share');
+      onTapShareInsight();
+    } else if (isRelatable) {
+      eventSend('Add to profile');
+      onTapAddToProfile();
+    } else {
+      eventSend('New');
+      onTapViewPersonality();
+    }
+  };
+  if (isNotRelatable) {
+    return (
+      <Pressable
+        style={styles.fallbackStateWrapper}
+        onPress={() => eventSend('Fallback')}
+      >
+        <AnimatedLottieView
+          autoPlay
+          loop
+          cacheComposition={false}
+          source={require('@assets/lottie/personality-insights/pi_without_bg.json')}
+          speed={1}
+          style={styles.fallbackStateLottie}
+        />
+        <StyledText style={styles.feedbackInfoText} variant="b2-m">
+          {`Swipe memes consciously to get your "Schmooze AI Personality"`}
+        </StyledText>
+      </Pressable>
+    );
+  }
 
   return (
     <View style={styles.wrapper}>
@@ -140,40 +216,40 @@ const LatestInsightAddToProfileCard = ({
           </StyledText>
         </View>
         <Divider color={colors.divider.dividerWhiteDiv} />
-        <Pressable style={styles.buttonWrapper} onPress={onTapAddToProfile}>
+        <Pressable style={styles.buttonWrapper} onPress={onAddToProfile}>
           <Show
-            when={isRelatable}
+            when={isAddedInProfile}
             fallback={
-              <>
-                <StyledText style={styles.buttonText}>
-                  View personality
-                </StyledText>
-                <ArrowIcon color={colors.primary.yaleBlue} size={14} />
-              </>
-            }
-          >
-            <Show
-              when={isAddedInProfile}
-              fallback={
+              <Show
+                when={isRelatable}
+                fallback={
+                  <>
+                    <StyledText style={styles.buttonText}>
+                      View personality
+                    </StyledText>
+                    <ArrowIcon color={colors.primary.yaleBlue} size={14} />
+                  </>
+                }
+              >
                 <>
-                  <ShareIcon
-                    color={colors.primary.yaleBlue}
-                    size={16}
-                    strokeWidth={2.2}
-                  />
+                  <PlusIcon color={colors.primary.yaleBlue} size={18} />
                   <StyledText style={styles.buttonText}>
-                    Share with friends
+                    Add to profile
                   </StyledText>
                 </>
-              }
-            >
-              <>
-                <PlusIcon color={colors.primary.yaleBlue} size={18} />
-                <StyledText style={styles.buttonText}>
-                  Add to profile
-                </StyledText>
-              </>
-            </Show>
+              </Show>
+            }
+          >
+            <>
+              <ShareIcon
+                color={colors.primary.yaleBlue}
+                size={16}
+                strokeWidth={2.2}
+              />
+              <StyledText style={styles.buttonText}>
+                Share with friends
+              </StyledText>
+            </>
           </Show>
         </Pressable>
       </View>
@@ -181,43 +257,4 @@ const LatestInsightAddToProfileCard = ({
   );
 };
 
-const InsightHaveFeedback = () => {
-  const lottieRef = useRef<AnimatedLottieView>(null);
-  return (
-    <View style={styles.feedbackStateWrapper}>
-      <AnimatedLottieView
-        ref={lottieRef}
-        autoPlay
-        loop
-        cacheComposition={false}
-        source={require('@assets/lottie/personality-insights/pi_without_bg.json')}
-        speed={1}
-        style={styles.emptyStateLottie}
-      />
-      <StyledText style={styles.feedbackInfoText} variant="b2-m">
-        We have shared your feedback with Schmooze AI. Keep swiping to improve
-        the prediction about personality 💁🏻
-      </StyledText>
-    </View>
-  );
-};
-
-// const Feedback = () => {
-//   const lottieRef = useRef<AnimatedLottieView>(null);
-//   return (
-//     <View style={styles.fallbackStateWrapper}>
-//       <AnimatedLottieView
-//         ref={lottieRef}
-//         autoPlay
-//         loop
-//         cacheComposition={false}
-//         source={require('@assets/lottie/personality-insights/pi_without_bg.json')}
-//         speed={1}
-//         style={styles.fallbackStateLottie}
-//       />
-//       <StyledText style={styles.feedbackInfoText} variant="b2-m">
-//         {`Swipe memes consciously to get your "Schmooze AI Personality"`}
-//       </StyledText>
-//     </View>
-//   );
-// };
+//event  section: Fallback

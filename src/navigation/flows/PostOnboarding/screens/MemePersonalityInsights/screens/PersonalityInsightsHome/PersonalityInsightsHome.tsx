@@ -47,6 +47,7 @@ import styles from './styles';
 import { uploadImageToS3 } from '@api';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MemeInsight } from '@api/v2/meme-insights/types';
+import { InsightFilter } from '../../components/PiFiltersList/types';
 
 const gradientHeaderBg = ['#050D17', '#061522', '#071A15'];
 const PersonalityInsightsHome = ({ navigation, route }: Props) => {
@@ -80,7 +81,7 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
     [notReactedData]
   );
   const filterList = useMemo(() => {
-    const list = ['All'];
+    const list: InsightFilter[] = ['All'];
     if (!data) return list;
     const notReviewed = allNotReacted.length > 0;
     const relatable = allRelatable.length > 0;
@@ -201,6 +202,19 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
   const onTapShareFeedback = () => {
     piAccuracyFeedbackSheetRef.current?.present();
   };
+
+  useEffect(() => {
+    const section = route.params?.section;
+    if (!changeTabRef.current && section && filterList.includes(section)) {
+      const index = filterList.indexOf(route.params?.section);
+      if (index !== -1) {
+        setTimeout(() => {
+          setTabIndex(index);
+        }, 300);
+        changeTabRef.current = true;
+      }
+    }
+  }, [filterList, route.params?.section]);
 
   useEffect(() => {
     if (route.params?.forAddInsight && !changeTabRef.current) {

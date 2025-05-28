@@ -1,4 +1,11 @@
-import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
+import {
+  borderRadii,
+  borderWidths,
+  colors,
+  dimensions,
+  gridSystem,
+  stroke,
+} from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -47,6 +54,11 @@ const styles = StyleSheet.create({
     gap: dimensions[3],
     paddingBottom: dimensions[5],
     paddingTop: dimensions[4],
+  },
+  deleteOptionText: { color: colors.semantics.cinnamonRed },
+  divider: {
+    backgroundColor: colors.divider.dividerWhiteDiv,
+    height: stroke['md'],
   },
   editIconWrap: {
     backgroundColor: colors.primary.yaleBlue,
@@ -129,6 +141,14 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
     justifyContent: 'space-between',
   },
+  menu: {
+    paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
+  },
+  menuOption: {
+    alignItems: 'center',
+    paddingVertical: dimensions[4],
+  },
+  optionText: { color: colors.typography.vampireBlack },
   piLottie: {
     alignSelf: 'center',
     height: 110,

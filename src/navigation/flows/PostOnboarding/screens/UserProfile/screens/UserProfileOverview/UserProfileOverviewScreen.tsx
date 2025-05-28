@@ -55,6 +55,7 @@ import styles from './styles';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSharedValue } from 'react-native-reanimated';
 import { LatestInsightInfoPlCard } from '../../../MemePersonalityInsights/components';
+import { InsightFilter } from '../../../MemePersonalityInsights/components/PiFiltersList/types';
 
 // Duration of each frame if the app is run in 60 FPS.
 const CARD_WIDTH = Dimensions.get('window').width * 0.8;
@@ -294,16 +295,18 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     }
   }, [route.params]);
 
-  const onTapPersonalityInsightsCard = useCallback(() => {
-    navigation.navigate('MemePersonalityInsights', {
-      screen: 'PersonalityInsightsHome',
-      params: {},
-    });
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MyProfileScreen,
-      eventName: 'Insights card',
-    });
-  }, [navigation]);
+  const navigateToPersonalityInsights = useCallback(
+    (section?: InsightFilter) => {
+      navigation.navigate('MemePersonalityInsights', {
+        screen: 'PersonalityInsightsHome',
+        params: {
+          section,
+        },
+      });
+    },
+    [navigation]
+  );
+
   useFocusEffect(
     useCallback(() => {
       if (availableItems?.hasPremium) {
@@ -339,7 +342,14 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     const personalityInsightsCard = (
       <View style={styles.viewSpacing}>
         <LatestInsightInfoPlCard
-          onTapOpenInsightHome={onTapPersonalityInsightsCard}
+          onTapAddToProfile={() => navigateToPersonalityInsights('That’s me')}
+          onTapOpenInsightHome={() => navigateToPersonalityInsights()}
+          onTapShareInsight={() =>
+            navigateToPersonalityInsights('Visible on profile')
+          }
+          onTapViewPersonality={() =>
+            navigateToPersonalityInsights('To review')
+          }
         />
       </View>
     );
@@ -420,9 +430,9 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     initData?.isInviteYourCrushFlowEnabled,
     initData?.isUgcEnabled,
     initData?.showRatingCard,
+    navigateToPersonalityInsights,
     navigateToUgc,
     navigation,
-    onTapPersonalityInsightsCard,
     user,
   ]);
 

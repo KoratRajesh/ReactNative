@@ -1,5 +1,7 @@
+import { InsightFilter } from '../PiFiltersList/types';
+
 export interface Props {
-  tabTitle: 'All' | 'To review' | `That’s me` | 'Visible on profile';
+  tabTitle: InsightFilter;
   isInFocus: boolean;
   onPressInfo: () => void;
   onPressSeePreview: () => void;

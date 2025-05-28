@@ -1,3 +1,3 @@
 export interface Props {
-  onTapSwipeMemesToReveal: () => void;
+  onTapSwipeMemesToReveal?: () => void;
 }
