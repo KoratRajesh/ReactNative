@@ -3290,6 +3290,8 @@ PODS:
     - React-Core
   - react-native-appsflyer (6.16.2):
     - AppsFlyerFramework (= 6.16.2)
+  - react-native-appsflyer (6.16.2):
+    - AppsFlyerFramework (= 6.16.2)
     - React
   - react-native-blurhash (1.1.11):
     - React-Core
@@ -3297,6 +3299,7 @@ PODS:
     - React
   - react-native-get-random-values (1.11.0):
     - React-Core
+  - react-native-in-app-review (4.3.5):
   - react-native-in-app-review (4.3.5):
     - React-Core
   - react-native-keyboard-controller (1.17.1):
@@ -5161,4 +5164,4 @@ SPEC CHECKSUMS:
 
 PODFILE CHECKSUM: ec9652e82177e4a746ec981d7cdcfc72ede8ecb7
 
-COCOAPODS: 1.16.2
+COCOAPODS: 1.15.2

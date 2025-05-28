@@ -1953,12 +1953,10 @@ const PostOnboardingFlow = () => {
     notificationChannels?.channelGroups,
     startUxCamRecordingIfEligible,
   ]);
+
   useEffect(() => {
     mutate({});
-  }, [mutate]);
-  /*useEffect(() => {
-    mutate({});
-    NotificationManager.getPermissionStatus().then((status) => {
+    NotificationManager.requestPermission().then((status) => {
       if (!authToken) return;
       AnalyticsManager.logEvent({
         eventType: EventEnum.FcmRegisterRequest,
@@ -1977,7 +1975,7 @@ const PostOnboardingFlow = () => {
       });
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mutate]);*/
+  }, [mutate]);
 
   AnalyticsManager.registerWebEngageNotificationOnClickCallback({
     onClick() {
