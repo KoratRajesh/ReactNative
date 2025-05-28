@@ -192,7 +192,7 @@ const BubbleContent = ({
             uri: messageContent.thumbnailUrl
               ? getUrlWithoutCloudinary(messageContent.thumbnailUrl)
               : getUrlWithoutCloudinary(messageContent.url),
-            headers: { Authorization: authToken ?? '' },
+            // headers: { Authorization: authToken ?? '' },
           }}
           style={
             imageSize.height > 0 && aspectRatio !== 0
@@ -208,7 +208,7 @@ const BubbleContent = ({
         />
       );
     },
-    [authToken, getUrlWithoutCloudinary]
+    [getUrlWithoutCloudinary]
   );
 
   useEffect(() => {
