@@ -10,7 +10,7 @@ import {
   usePaginatedMemeInsightsQuery,
   useUserDetailsQuery,
 } from '@hooks';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 const InsightTooltip = () => {
   const { mutate: initData } = useInitDataMutation();
@@ -29,34 +29,38 @@ const InsightTooltip = () => {
   const lastPage = data?.pages?.length
     ? data.pages[data.pages.length - 1]
     : undefined;
-  const firstInsightGenerated = lastPage?.firstInsightGenerated ?? false;
-  const showInsightTabTooltip = config?.shownInsightTabTooltip ?? true;
-  const remainingSwipeCount = lastPage?.remainingSwipeCount ?? 0;
   const threshold = useMemo(() => (gender === 'Female' ? 25 : 50), [gender]);
+  const triggered = useRef(false);
 
-  const setShownInsightTooltip = useCallback(() => {
+  const update = useCallback(() => {
+    triggered.current = true;
+    setVisible(true);
     initData({ shownInsightTabTooltip: true });
+    const timer = setTimeout(() => {
+      setVisible(false);
+    }, 3000);
+    return () => clearTimeout(timer);
   }, [initData]);
 
   useEffect(() => {
+    const firstInsightGenerated = lastPage?.firstInsightGenerated ?? false;
+    const showInsightTabTooltip = config?.shownInsightTabTooltip ?? true;
+    const remainingSwipeCount = lastPage?.remainingSwipeCount;
     if (
+      !triggered.current &&
       !showInsightTabTooltip &&
       !firstInsightGenerated &&
+      remainingSwipeCount &&
       remainingSwipeCount < threshold
     ) {
-      setVisible(true);
-      setShownInsightTooltip();
-      const timer = setTimeout(() => {
-        setVisible(false);
-      }, 3000);
-      return () => clearTimeout(timer);
+      update();
     }
   }, [
-    setShownInsightTooltip,
-    showInsightTabTooltip,
-    firstInsightGenerated,
-    remainingSwipeCount,
+    config?.shownInsightTabTooltip,
+    lastPage?.firstInsightGenerated,
+    lastPage?.remainingSwipeCount,
     threshold,
+    update,
   ]);
 
   if (!visible) return null;

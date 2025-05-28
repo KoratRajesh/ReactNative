@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { InsightsIcon } from '../../screens/Home/components';
 import styles from './styles';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { convertBase100ToHex } from '@utils';
 import { usePaginatedMemeInsightsQuery } from '@hooks';
 
@@ -25,11 +25,8 @@ const InsightIntroduction = ({
     insights_type: 'ALL',
     enabled: true,
   });
-  const insight = useMemo(() => {
-    const allInsights =
-      insights?.pages?.flatMap((page) => page.insights.all) ?? [];
-    return allInsights.length > 0 ? allInsights[1] : null;
-  }, [insights]);
+  const allInsights =
+    insights?.pages?.flatMap((page) => page.insights.all) ?? [];
   const AnimatedFastImage = Animated.createAnimatedComponent(FastImage);
   const [imageWidth, setImageWidth] = useState(0);
   const onImageLoad = (event) => {
@@ -37,8 +34,6 @@ const InsightIntroduction = ({
     const calculatedWidth = (width / height) * FIXED_HEIGHT;
     setImageWidth(calculatedWidth);
   };
-
-  if (!insight) return;
 
   return (
     <View style={styles.wrapper}>
@@ -52,12 +47,15 @@ const InsightIntroduction = ({
             <CrossIcon color={colors.typography.onyx} size={16} />
           </Pressable>
         </View>
-        <LinearGradient colors={insight.gradient} style={styles.card}>
-          <FastImage source={{ uri: insight.pattern }} style={styles.bgImage} />
+        <LinearGradient colors={allInsights[0].gradient} style={styles.card}>
+          <FastImage
+            source={{ uri: allInsights[0].pattern }}
+            style={styles.bgImage}
+          />
           <View style={styles.infoWrap}>
             <AnimatedFastImage
               resizeMode="contain"
-              source={{ uri: insight.graphic, cache: 'immutable' }}
+              source={{ uri: allInsights[0].graphic, cache: 'immutable' }}
               style={{
                 width: imageWidth,
                 height: FIXED_HEIGHT,
@@ -68,9 +66,9 @@ const InsightIntroduction = ({
               backgroundColor={colors.common.black + convertBase100ToHex(80)}
               color={colors.background.tidalGreen}
               colorVariant={'b2-m'}
-              coloredWords={insight.highlightWords}
+              coloredWords={allInsights[0].highlightWords}
               normalColor={colors.common.white}
-              text={insight.insightText}
+              text={allInsights[0].insightText}
               variant={'b2-m'}
             />
           </View>
@@ -82,7 +80,7 @@ const InsightIntroduction = ({
               Created by Schmooze, designed JUST for you!
             </StyledText>
           </StyledText>
-          <Show when={insight.isMothersDayInsight ?? false}>
+          <Show when={allInsights[0].isMothersDayInsight ?? false}>
             <View style={styles.motherDayTagWrap}>
               <StyledText style={styles.motherDayTagText} variant="c2-i">
                 #MothersDaySpecial

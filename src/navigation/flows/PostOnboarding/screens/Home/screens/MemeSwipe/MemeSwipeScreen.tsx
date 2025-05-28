@@ -404,11 +404,13 @@ const MemeSwipeScreen = () => {
   const { mutate: initData } = useInitDataMutation();
   const insightIntroKey = QueryKeyGenerator.FirstInsightGenerated();
   const [showInsightIntroduction, setShowInsightIntroduction] = useState(false);
+  const triggered = useRef(false);
   useEffect(() => {
     const showInsightTabIntro = config?.shownInsightTabIntro ?? true;
     const showFirstInsightIntro =
       queryClient.getQueryData<boolean>(insightIntroKey) ?? false;
-    if (!showInsightTabIntro && showFirstInsightIntro) {
+    if (!triggered.current && !showInsightTabIntro && showFirstInsightIntro) {
+      triggered.current = true;
       setShowInsightIntroduction(true);
       initData({ shownInsightTabIntro: true });
     }
