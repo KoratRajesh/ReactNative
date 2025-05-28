@@ -56,6 +56,7 @@ const getCountryCode = async ({
     countryCode: data.country_code,
     providerMeta: data.provider_meta,
     providerMethod: data.provider_method,
+    isFirstAppInstall: data.is_first_app_install,
   };
 };
 

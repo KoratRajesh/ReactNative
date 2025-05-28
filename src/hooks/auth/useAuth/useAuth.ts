@@ -21,6 +21,7 @@ import { UserProfile } from '@types';
 import crashlytics from '@react-native-firebase/crashlytics';
 import { create } from 'zustand';
 import { queryClient } from '@providers';
+import useSendFacebookEventMutation from '@hooks/useSendFacebookEventMutation';
 
 const useAuth = create<Auth>((set, get) => ({
   token: null,
@@ -39,6 +40,7 @@ const useAuth = create<Auth>((set, get) => ({
       };
     });
   },
+  useSendFacebookEventMutation: useSendFacebookEventMutation,
   clearAuthData: async () => {
     try {
       await GoogleSignin.signOut();

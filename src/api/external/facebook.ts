@@ -1,6 +1,8 @@
-import { Platform } from 'react-native';
+import * as Crypto from 'expo-crypto';
 
 import DeviceInfo from 'react-native-device-info';
+import { Platform } from 'react-native';
+
 const sendFacebookConversionEvent = async ({
   eventName,
   hashedEmail,
@@ -107,6 +109,35 @@ const sendFacebookConversionEvent = async ({
   return response;
 };
 
+const nonLoggedInFacebookEvent = async ({ eventName }) => {
+  const fbAccessToken =
+    'EAAhsO9CmEB8BO5EqGgOakK066rVJ44nLSxcyeZAJYILEFhg5lX0Tuat212DBeGnW0r3KSFm87RE2ZCJYX90kwIs7yOUZB5iXLvZCImOOxIll5z5sFbX6yI3QSnKWAcuVNkp7mfG3ncaUebzRJLEzo56Q6NIE0XqoICIHpx16fesBkPqXKWFPYClCIxVguZAetYwZDZD';
+  const hashedEmail = await Crypto.digestStringAsync(
+    Crypto.CryptoDigestAlgorithm.SHA256,
+    ''
+  );
+  const hashedPhoneNo = await Crypto.digestStringAsync(
+    Crypto.CryptoDigestAlgorithm.SHA256,
+    ''
+  );
+  const hashedName = await Crypto.digestStringAsync(
+    Crypto.CryptoDigestAlgorithm.SHA256,
+    ''
+  );
+  const hashedGender = await Crypto.digestStringAsync(
+    Crypto.CryptoDigestAlgorithm.SHA256,
+    ''
+  );
+  await sendFacebookConversionEvent({
+    eventName,
+    hashedEmail,
+    hashedPhoneNo,
+    hashedName,
+    hashedGender,
+    fbAccessToken,
+  });
+};
+
 const getInstagramMedia = async ({
   accessToken,
   pageCursor,
@@ -140,4 +171,8 @@ interface InstagramMediaItem {
   media_type: string;
 }
 
-export { sendFacebookConversionEvent, getInstagramMedia };
+export {
+  sendFacebookConversionEvent,
+  getInstagramMedia,
+  nonLoggedInFacebookEvent,
+};
