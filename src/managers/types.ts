@@ -290,4 +290,7 @@ export enum EventEnum {
 
   //Preview Screen
   Preview = 'Preview',
+
+  // Pre-Login
+  PreLogin = 'Pre-Login',
 }
