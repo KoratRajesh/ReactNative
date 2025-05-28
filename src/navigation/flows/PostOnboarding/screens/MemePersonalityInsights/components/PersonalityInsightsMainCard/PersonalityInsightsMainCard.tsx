@@ -158,6 +158,7 @@ const PersonalityInsightsMainCard = ({
       feedbackText: feedback,
     });
     piAccuracyFeedbackSheetRef.current?.dismiss();
+    primitiveStorage.set(MetaInfoStorageKeys.LastFeedbackInsightId, insight.id);
     Toast.show({
       type: 'successToast',
       text1: `Feedback submitted! Thank you for helping us understand.`,

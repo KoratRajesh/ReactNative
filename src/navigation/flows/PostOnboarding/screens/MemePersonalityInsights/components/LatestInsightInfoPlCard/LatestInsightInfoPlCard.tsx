@@ -15,49 +15,60 @@ import {
 } from '@hooks';
 import { LinearGradient } from 'expo-linear-gradient';
 import FastImage from 'react-native-fast-image';
-import { Animated } from 'react-native';
 import { useMemo, useRef, useState } from 'react';
 import styles from './styles';
 import AnimatedLottieView from 'lottie-react-native';
 import SwipeMemesToRevealView from '../SwipeMemesToRevealView';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { LatestInsightAddToProfileProps, Props } from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const FIXED_HEIGHT = 44;
-/* <PersonalityInsightsCard onTapCard={onTapPersonalityInsightsCard} /> */
 
-const LatestInsightInfoPlCard = () => {
+const LatestInsightInfoPlCard = ({ onTapOpenInsightHome }: Props) => {
   const { data: insights } = usePaginatedMemeInsightsQuery({
     insights_type: 'ALL',
     enabled: true,
   });
-  const lastPage = insights?.pages?.length
-    ? insights.pages[insights.pages.length - 1]
-    : undefined;
+  const feedbackInsighId = primitiveStorage.getNumber(
+    MetaInfoStorageKeys.LastFeedbackInsightId
+  );
+  const selectedInsight = useMemo(() => {
+    const allInsights =
+      insights?.pages?.flatMap((page) => page.insights.all) ?? [];
+    return allInsights.length > 0 ? allInsights[0] : null;
+  }, [insights]);
 
-  const firstInsightGenerated = lastPage?.firstInsightGenerated ?? false;
-  const haveFeedback = false;
+  const haveFeedback =
+    selectedInsight != null &&
+    feedbackInsighId &&
+    selectedInsight.id === feedbackInsighId;
 
-  const onTapSwipeMemesToReveal = () => {};
+  const onTapSwipeMemesToReveal = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MyProfileScreen,
+      eventName: 'Insight card',
+      properties: {
+        section: 'locked',
+      },
+    });
+    onTapOpenInsightHome();
+  };
 
+  if (haveFeedback) return <InsightHaveFeedback />;
+  if (selectedInsight) {
+    return <LatestInsightAddToProfileCard insight={selectedInsight} />;
+  }
   return (
-    <Show
-      when={firstInsightGenerated}
-      fallback={
-        <SwipeMemesToRevealView
-          onTapSwipeMemesToReveal={onTapSwipeMemesToReveal}
-        />
-      }
-    >
-      <Show fallback={<LatestInsightAddToProfileCard />} when={haveFeedback}>
-        <InsightHaveFeedback />
-      </Show>
-    </Show>
+    <SwipeMemesToRevealView onTapSwipeMemesToReveal={onTapSwipeMemesToReveal} />
   );
 };
 
 export default LatestInsightInfoPlCard;
 
-const LatestInsightAddToProfileCard = () => {
-  const AnimatedFastImage = Animated.createAnimatedComponent(FastImage);
+const LatestInsightAddToProfileCard = ({
+  insight,
+}: LatestInsightAddToProfileProps) => {
   const [imageWidth, setImageWidth] = useState(0);
   const onImageLoad = (event) => {
     const { width, height } = event.nativeEvent;
@@ -68,38 +79,26 @@ const LatestInsightAddToProfileCard = () => {
   const { data: myInsights = [] } = useFetchMyProfileMemeInsightsQuery({
     select: (data) => data.insights ?? [],
   });
-  const { data: insights } = usePaginatedMemeInsightsQuery({
-    insights_type: 'ALL',
-    enabled: true,
-  });
-  const selectedInsight = useMemo(() => {
-    const allInsights =
-      insights?.pages?.flatMap((page) => page.insights.all) ?? [];
-    return allInsights.length > 0 ? allInsights[0] : null;
-  }, [insights]);
-
-  const isRelatable = selectedInsight?.status === 'RELATABLE';
-  const isAddedInProfile = myInsights.some(
-    (pi) => pi.id === selectedInsight?.id
-  );
+  const isRelatable = insight?.status === 'RELATABLE';
+  const isAddedInProfile = myInsights.some((pi) => pi.id === insight?.id);
   const { mutateAsync: addCardInProfile } = useInsightAddtToProfileMutation({
     onSuccess: () => {},
   });
 
   const onTapAddToProfile = () => {
-    if (!selectedInsight) return;
-    const updatedInsights = [...myInsights, selectedInsight];
+    if (!insight) return;
+    const updatedInsights = [...myInsights, insight];
     addCardInProfile({ myInsights: updatedInsights });
   };
 
   return (
     <View style={styles.wrapper}>
       <LinearGradient
-        colors={selectedInsight?.gradient ?? []}
+        colors={insight.gradient}
         style={styles.gradientHeaderBg}
       />
       <FastImage
-        source={{ uri: selectedInsight?.pattern, cache: 'immutable' }}
+        source={{ uri: insight.pattern, cache: 'immutable' }}
         style={styles.bgImage}
       />
       <View style={styles.titleWrap}>
@@ -120,9 +119,9 @@ const LatestInsightAddToProfileCard = () => {
       </View>
       <View style={styles.insideWrap}>
         <View style={styles.infoWrap}>
-          <AnimatedFastImage
+          <FastImage
             resizeMode="contain"
-            source={{ uri: selectedInsight?.graphic, cache: 'immutable' }}
+            source={{ uri: insight.graphic, cache: 'immutable' }}
             style={[
               styles.graphics,
               {
@@ -137,7 +136,7 @@ const LatestInsightAddToProfileCard = () => {
             style={styles.insightText}
             variant="b2-m"
           >
-            {selectedInsight?.insightText}
+            {insight.insightText}
           </StyledText>
         </View>
         <Divider color={colors.divider.dividerWhiteDiv} />

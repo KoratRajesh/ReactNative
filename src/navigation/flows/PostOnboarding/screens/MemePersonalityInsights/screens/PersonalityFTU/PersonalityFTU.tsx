@@ -114,14 +114,7 @@ const PersonalityFTU = ({ navigation }: Props) => {
                 zIndex: 1,
               }}
             >
-              <View
-                style={{
-                  flexDirection: 'row',
-                  flexWrap: 'wrap',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
+              <View style={styles.infoTextWrap}>
                 <StyledText style={styles.infoText}>
                   You can validate this insight by clicking{' '}
                 </StyledText>

@@ -39,6 +39,16 @@ const styles = StyleSheet.create({
     right: dimensions[4],
     top: dimensions[4],
   },
+  infoText: {
+    color: colors.typography.tDisabled,
+    textAlign: 'center',
+  },
+  infoTextWrap: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+  },
   insideWrapper: {
     alignItems: 'center',
     backgroundColor: colors.common.black,

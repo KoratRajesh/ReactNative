@@ -338,9 +338,9 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
 
     const personalityInsightsCard = (
       <View style={styles.viewSpacing}>
-        <Pressable onPress={onTapPersonalityInsightsCard}>
-          <LatestInsightInfoPlCard />
-        </Pressable>
+        <LatestInsightInfoPlCard
+          onTapOpenInsightHome={onTapPersonalityInsightsCard}
+        />
       </View>
     );
 

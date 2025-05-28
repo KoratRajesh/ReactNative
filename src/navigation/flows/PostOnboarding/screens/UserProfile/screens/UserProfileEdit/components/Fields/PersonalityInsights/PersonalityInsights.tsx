@@ -39,6 +39,7 @@ import {
   SwipeMemesToRevealView,
 } from '@navigation/flows/PostOnboarding/screens/MemePersonalityInsights/components';
 import { MemeInsight } from '@api/v2/meme-insights/types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const itemWidth = calculateItemWitdh(20, 6, Dimensions.get('screen').width);
 const PersonalityInsightsField = forwardRef<FieldRef, Props>(
@@ -124,7 +125,10 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
     const firstInsightGenerated = lastPage?.firstInsightGenerated ?? false;
 
     const onTapSwipeMemesToReveal = () => {
-      console.log('====> Tap Swipe Memes To Reveal');
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.EditProfile,
+        eventName: 'Insight card locked',
+      });
     };
 
     const onTapRearrange = () => {

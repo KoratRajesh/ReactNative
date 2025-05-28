@@ -255,8 +255,8 @@ const Card = forwardRef<EditCardRef, Props>(
     useEffect(() => {
       if (!firstTimeRef.current) return;
       if (!moreSectionsOffset.hasLoaded) return;
-      if (!insightsOffset.hasLoaded) return;
       if (scrollTo) {
+        if (scrollTo === 'insights' && !insightsOffset.hasLoaded) return;
         firstTimeRef.current = false;
         scrollToSection();
       }

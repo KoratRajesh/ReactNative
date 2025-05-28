@@ -1,5 +1,12 @@
 import { Pressable, View } from 'react-native';
-import { ForwardIcon, QuestionIcon, Show, StyledText } from '@components';
+import {
+  CrossIcon,
+  ForwardIcon,
+  QuestionIcon,
+  Show,
+  StyledText,
+  TickIcon,
+} from '@components';
 
 import FastImage from 'react-native-fast-image';
 import UserPhotoNAppLogoRow from '../UserPhotoNAppLogoRow';
@@ -23,20 +30,21 @@ const PiListHeaderCard = ({
     },
     'To review': {
       title: 'Pending insights',
-      subTitle:
-        'Click That’s me if you relate with the insight, and ‘Not me’ if you don’t',
+      subTitle: '',
     },
     'That’s me': {
       title: 'Relatable insights',
-      subTitle: 'See all the insights you’ve marked “That’s me” here',
+      subTitle: 'See all the personality you’ve marked “That’s me” here',
     },
     'Visible on profile': {
       title: 'Insights added to profile',
-      subTitle: 'Your potential matches can see these insights on your profile',
+      subTitle: 'Your matches can see this personality on your profile ',
     },
   };
 
   const lottieRef = useRef<AnimatedLottieView>(null);
+  const isToReviewTab = tabTitle === 'To review';
+  const isProfileTab = tabTitle === 'Visible on profile';
 
   useEffect(() => {
     if (isInFocus) {
@@ -71,11 +79,35 @@ const PiListHeaderCard = ({
           <StyledText style={styles.headerTitleText} variant="h3">
             {infoData[tabTitle].title}
           </StyledText>
-          <StyledText style={styles.headerInfoText} variant="b1-m">
-            {infoData[tabTitle].subTitle}
-          </StyledText>
+          <Show
+            when={isToReviewTab}
+            fallback={
+              <StyledText style={styles.headerInfoText} variant="b1-m">
+                {infoData[tabTitle].subTitle}
+              </StyledText>
+            }
+          >
+            <View style={styles.infoTextWrap}>
+              <StyledText style={styles.infoText}>
+                {`Give your feedback ( `}
+              </StyledText>
+              <TickIcon
+                color={colors.semantics.aquaGreenGreen_1}
+                size={dimensions[4]}
+              />
+              <StyledText style={styles.infoText}> or </StyledText>
+              <CrossIcon
+                color={colors.semantics.cinnamonRedRed_1}
+                size={dimensions[4]}
+              />
+              <StyledText style={styles.infoText}>{` ), `}</StyledText>
+              <StyledText style={styles.infoText}>
+                {`so that Schmooze AI can give you better matches`}
+              </StyledText>
+            </View>
+          </Show>
         </View>
-        <Show when={tabTitle === 'Visible on profile'}>
+        <Show when={isProfileTab}>
           <Pressable style={styles.seePreviewWrap} onPress={onPressSeePreview}>
             <StyledText style={styles.seePreview}>See preview</StyledText>
             <ForwardIcon color={colors.background.tidalGreen} size={16} />
