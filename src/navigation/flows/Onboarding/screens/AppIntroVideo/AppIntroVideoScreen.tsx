@@ -67,10 +67,6 @@ const AppIntroVideoScreen = ({ navigation }: Props) => {
   }, [userDetails?.matchWithGenders, onbIntroVideo]);
 
   const onSubmit = useCallback(() => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.OnboardingSchmoozeGuide,
-      eventName: 'Continue button',
-    });
     userMutation({ onboardingStatus: 'COMPLETED', isOnboarding: true });
     AnalyticsManager.sendAppEventToAdjust(
       AdjustEventTokenEnum.OnboardingCompleted

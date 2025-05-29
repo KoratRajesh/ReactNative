@@ -251,6 +251,7 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
       eventName: 'Continue and Delete',
       properties: {
         device_id: AnalyticsManager.deviceKey,
+        profile: selectedProfile === -1 ? 'new' : 'old',
       },
     });
     deletionModalRef.current?.dismiss();
