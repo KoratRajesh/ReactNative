@@ -29,7 +29,6 @@ import {
 
 import AddToMyProfileButtons from '../AddToMyProfileButtons';
 import AddToProfileGuideSheet from '../AddToProfileGuideSheet';
-import AnimatedLottieView from 'lottie-react-native';
 import FastImage from 'react-native-fast-image';
 import ItsMeOrNotButton from '../ItsMeOrNotButtons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -64,13 +63,22 @@ const PersonalityInsightsMainCard = ({
       setShowAddToMyProfile(true);
     },
   });
-  const raysLottieRef = useRef<AnimatedLottieView>(null);
   const { mutate } = useInsightFeedbackMutation({});
 
   const { data: myInsights = [] } = useFetchMyProfileMemeInsightsQuery({
     select: (data) => data.insights ?? [],
   });
-  const { mutateAsync: addCardInProfile } = useInsightAddtToProfileMutation({});
+  const { mutateAsync: addCardInProfile } = useInsightAddtToProfileMutation({
+    onSuccess: () => onSuccess(),
+  });
+
+  const onSuccess = () => {
+    Toast.show({
+      type: 'successToast',
+      text1: `Successfully added to your profile. Want to check it out?`,
+    });
+  };
+
   const [showAddToMyProfile, setShowAddToMyProfile] = useState(
     insight?.status === 'RELATABLE'
   );
@@ -169,7 +177,6 @@ const PersonalityInsightsMainCard = ({
 
   const rotation = useRef(new Animated.Value(0)).current;
   const startRotation = () => {
-    raysLottieRef.current?.play();
     Animated.timing(rotation, {
       toValue: 1, // Rotate to 24deg
       duration: 300,
@@ -326,14 +333,6 @@ const PersonalityInsightsMainCard = ({
             zIndex: 1,
           }}
         >
-          <AnimatedLottieView
-            ref={raysLottieRef}
-            cacheComposition={false}
-            loop={false}
-            source={require('@assets/lottie/personality-insights/rays.json')}
-            speed={1.5}
-            style={styles.rayLottie}
-          />
           <View style={styles.infoWrap}>
             <AnimatedFastImage
               resizeMode="contain"
@@ -563,7 +562,6 @@ const AnimatedSwitcher = ({
         <ShareFeedbackButtons onTapShareFeedback={onTapShareFeedback} />
       ) : showAddToMyProfile ? (
         <AddToMyProfileButtons
-          isAdded={isAddedInProfile}
           showInfoIcon={showInfoIcon}
           onTapAddToProfile={onTapAddToProfile}
           onTapInfo={onTapInfo}

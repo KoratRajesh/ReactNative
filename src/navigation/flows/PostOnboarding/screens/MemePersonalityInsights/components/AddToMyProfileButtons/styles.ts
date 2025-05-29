@@ -14,6 +14,10 @@ const styles = StyleSheet.create({
   infoWrap: {
     transform: [{ rotate: '180deg' }],
   },
+  lottie: {
+    aspectRatio: 1,
+    height: dimensions[5],
+  },
   wrapper: {
     alignItems: 'center',
     flexDirection: 'row',
