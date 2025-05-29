@@ -1,12 +1,25 @@
-import { ScreenFrame } from '@components';
+import { LoadingModal, ScreenFrame } from '@components';
 
 import type { Props } from './types';
 import { UgcGuidelinesWrapper } from '../../components';
-import { useInitDataMutation } from '@hooks';
+import { useFetchUgcProfile, useInitDataMutation } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { Modal } from 'react-native';
 
 const TnCScreen = ({ navigation }: Props) => {
-  const { mutate: initData } = useInitDataMutation();
+  const { refetch, isFetching } = useFetchUgcProfile({});
+  const { mutate: initData } = useInitDataMutation({
+    onSuccess: () => onSuccessNavigate(),
+  });
+  const onSuccessNavigate = async () => {
+    await refetch();
+    navigation.replace('MemeProfile', {
+      canGoBack: false,
+      firstUpload: true,
+      openAddMeme: true,
+    });
+  };
+
   const onProceed = async () => {
     initData({ ugcTncAccepted: true });
     AnalyticsManager.logEvent({
@@ -15,11 +28,6 @@ const TnCScreen = ({ navigation }: Props) => {
       properties: {
         user_type: 'normal',
       },
-    });
-    navigation.replace('MemeProfile', {
-      canGoBack: false,
-      firstUpload: true,
-      openAddMeme: true,
     });
   };
 
@@ -37,6 +45,14 @@ const TnCScreen = ({ navigation }: Props) => {
         onHeaderButtonPress={navigateToPreviousScreen}
         onProceed={onProceed}
       />
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={isFetching}
+      >
+        <LoadingModal />
+      </Modal>
     </ScreenFrame>
   );
 };
