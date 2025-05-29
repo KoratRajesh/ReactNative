@@ -269,12 +269,13 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     });
   };
 
-  const [sessionId, setSessionId] = useState(Crypto.randomUUID());
-
-  const [aiAssistantSessionId, setAIAssistantSessionId] = useState(
-    Crypto.randomUUID()
+  const [sessionId, setSessionId] = useState(
+    Crypto?.randomUUID() || Math.random().toString()
   );
 
+  const [aiAssistantSessionId, setAIAssistantSessionId] = useState(
+    Crypto?.randomUUID() || Math.random().toString()
+  );
   const { mutate: initDataMutate } = useInitDataMutation();
 
   const { mutate: ignoreMutate } = useIgnoreCatfishMutation();
@@ -991,7 +992,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         {
           text: 'Restart',
           onPress: () => {
-            setAIAssistantSessionId(Crypto.randomUUID());
+            setAIAssistantSessionId(
+              Crypto?.randomUUID() || Math.random().toString()
+            );
             textInputBottomSheetRef.current?.present();
           },
         },
@@ -1333,7 +1336,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         onPressAskMeAnything={onPressAskMeAnything}
         onPressPickupLineOption={onPressPickupLineOption}
         onDismiss={() => {
-          if (resetSessionRef.current) setSessionId(Crypto.randomUUID());
+          if (resetSessionRef.current)
+            setSessionId(Crypto?.randomUUID() || Math.random().toString());
         }}
       />
 
@@ -1348,7 +1352,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         }}
         onPressPickupLineBottomSheetBack={onPressPickupLineBottomSheetBack}
         onDismiss={() => {
-          if (resetSessionRef.current) setSessionId(Crypto.randomUUID());
+          if (resetSessionRef.current)
+            setSessionId(Crypto?.randomUUID() || Math.random().toString());
         }}
       />
       <BottomSheet ref={textInputBottomSheetRef}>
