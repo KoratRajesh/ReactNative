@@ -1,5 +1,5 @@
 import { Show, StyledText } from '@components';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { useChatListQuery, useUserDetailsQuery } from '@hooks';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Modal, RefreshControl, ScrollView, View } from 'react-native';

@@ -2,9 +2,8 @@ import type { MessageIconsRowProps, Props } from './types';
 import { PlayIcon, Show, StyledText, Tag } from '@components';
 import { colors, dimensions } from '@foundation';
 
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { View } from 'react-native';
-import { primitiveStorage } from '@storage';
 import styles from './styles';
 
 // import { parseLastMessageTime } from '@utils';
@@ -109,9 +108,6 @@ const ChatRoomTile = ({
                 )}`
               : profilePicUrl,
             cache: 'web',
-            headers: {
-              Authorization: primitiveStorage.getString('authToken') ?? '',
-            },
           }}
         />
         <Show when={!!isCatfish}>

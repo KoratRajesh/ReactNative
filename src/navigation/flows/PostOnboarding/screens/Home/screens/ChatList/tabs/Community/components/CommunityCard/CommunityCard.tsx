@@ -7,7 +7,7 @@ import {
   TextButton,
   UptrendIcon,
 } from '@components';
-import FastImage, { ImageStyle } from 'react-native-fast-image';
+import FastImage, { ImageStyle } from '@d11/react-native-fast-image';
 import { Pressable, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
 import { useJoinCommunityMutation, useJoinedCommunitiesQuery } from '@hooks';

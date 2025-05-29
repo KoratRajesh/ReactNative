@@ -2,7 +2,7 @@ import { BaseButton, StyledText, UploadIcon } from '@components';
 import { Pressable, View } from 'react-native';
 import styles from './styles';
 import { Props } from './types';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { useAppAssets } from '@hooks';
 
 const IncognitoOnModal = ({ onClose, onPressCTA, screen }: Props) => {

@@ -6,7 +6,7 @@ import {
   TextButton,
 } from '@components';
 import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { Props } from './types';
 import { useAppAssets, useAuth, useUserDetailsQuery } from '@hooks';
 import { getAge } from '@utils';
@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { dimensions } from '@foundation';
 import styles from './styles';
 import { useEffect } from 'react';
+import colorSchemes from '@components/oasis/Button/TextButton/colorSchemes';
 
 const NotificationPermissionScreen = ({ navigation }: Props) => {
   const authToken = useAuth((auth) => auth.token);
@@ -113,8 +114,10 @@ const NotificationPermissionScreen = ({ navigation }: Props) => {
             }}
           >
             <TextButton
-              icon={<ArrowIcon />}
               label="Skip & Continue"
+              icon={
+                <ArrowIcon color={colorSchemes['blue'].defaultContentColor} />
+              }
               onPress={onPressSkip}
             />
           </View>

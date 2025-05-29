@@ -25,7 +25,7 @@ import { useUserDetailsQuery, useVideoPlayQuery } from '@hooks';
 
 import { Blurhash } from 'react-native-blurhash';
 import { CompatibleCategories } from './components';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { HeartDivider } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields/HumorMatch/components/CompatibleCategories/components';
 import { LinearGradient } from 'expo-linear-gradient';
 import Pagination from '@components/oasis/Carousel/Pagination';
@@ -33,7 +33,6 @@ import { Props } from './types';
 import { ResizeMode } from 'expo-av';
 import { View } from 'react-native';
 import { convertBase100ToHex } from '@utils';
-import convertToProxy from 'react-native-video-cache';
 import { useReplyDetailsDispatcher } from '../../providers';
 import { useSharedValue } from 'react-native-reanimated';
 
@@ -247,7 +246,7 @@ const POVFullScreen = ({ navigation, route }: Props) => {
                 isMuted={isMuted}
                 resizeMode={ResizeMode.CONTAIN}
                 shouldPlay={index === currentIndex && play}
-                source={{ uri: convertToProxy(item.contentUrl) }}
+                source={{ uri: item.contentUrl }}
                 style={{
                   flex: 1,
 

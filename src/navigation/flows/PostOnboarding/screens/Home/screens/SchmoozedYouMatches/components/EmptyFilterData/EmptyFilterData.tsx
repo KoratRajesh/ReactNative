@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { BaseButton, HighlightedText, StyledText } from '@components';
 import styles from './styles';
 import { Props } from './types';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
 
 const EmptyFilterData = ({

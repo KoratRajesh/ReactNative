@@ -1,7 +1,7 @@
 import { Dimensions, Pressable, View } from 'react-native';
 import { IconButton, StyledText } from '@components';
 
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
 
 const ChoiceTile = ({

@@ -6,11 +6,11 @@
 #
 build/
 .idea
-.gradle/
-# .gradle
+.gradle
 local.properties
 *.iml
 *.hprof
+.cxx/
 
 # Bundle artifacts
 *.jsbundle

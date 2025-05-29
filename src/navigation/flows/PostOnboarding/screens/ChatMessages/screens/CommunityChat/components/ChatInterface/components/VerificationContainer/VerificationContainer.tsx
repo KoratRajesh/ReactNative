@@ -1,7 +1,7 @@
 import { BaseButton, Show, StyledText } from '@components';
 import { Pressable, View } from 'react-native';
 
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import styles from './styles';
 import { useUserDetailsQuery } from '@hooks';
 

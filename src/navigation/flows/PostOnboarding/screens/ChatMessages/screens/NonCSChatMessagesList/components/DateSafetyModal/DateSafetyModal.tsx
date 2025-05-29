@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { View, Pressable } from 'react-native';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { FlatList } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
 

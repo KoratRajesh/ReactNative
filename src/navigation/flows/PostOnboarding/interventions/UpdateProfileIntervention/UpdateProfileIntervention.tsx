@@ -1,5 +1,5 @@
 import { BaseButton, CircularTimer, EditIcon, StyledText } from '@components';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { useMemeSwipeEditProfileHandler, useUserDetailsQuery } from '@hooks';
 import { ProfileProgressRing } from '../../screens/UserProfile/screens/UserProfileOverview/components/Avatar';
 import { Pressable, View } from 'react-native';

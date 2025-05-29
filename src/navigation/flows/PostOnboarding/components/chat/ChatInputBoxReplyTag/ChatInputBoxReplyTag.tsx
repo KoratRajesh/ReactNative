@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
 
 import Constants from 'expo-constants';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import type { Media } from '@types';
 import type { Props } from './types';
 import { getGifId } from '@utils';

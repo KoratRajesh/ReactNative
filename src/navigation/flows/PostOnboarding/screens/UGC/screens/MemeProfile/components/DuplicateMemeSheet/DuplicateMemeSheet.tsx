@@ -9,7 +9,7 @@ import {
 } from '@components';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { Props } from './types';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { FlatList } from 'react-native-gesture-handler';
 import { styles } from './styles';
 import {

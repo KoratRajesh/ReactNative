@@ -12,7 +12,6 @@ import useDeleteMemes from '../../../../utils/useDeleteMemes';
 
 const Footer = ({ meme, onDeletePress }: Props) => {
   const { showSheet } = useMemeShareSheet();
-
   const { determineTextKey } = useDeleteMemes({
     publishSection: meme.parentSection === 'memeverse' ? 2 : 1,
   });
@@ -23,9 +22,10 @@ const Footer = ({ meme, onDeletePress }: Props) => {
       properties: { memeId: meme.ugcMemeId, section: meme.parentSection },
     });
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    //share url is not correct url should be same as the media we want to share
     showSheet({
       id: meme.ugcMemeId,
-      shareUrl: meme.shareUrl,
+      shareUrl: meme.url,
       type: meme.mediaType,
       screen: 'ugc',
       flow: 'ugc',

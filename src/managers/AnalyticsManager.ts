@@ -16,11 +16,12 @@ import WebEngage from 'react-native-webengage';
 import analytics from '@react-native-firebase/analytics';
 import appsFlyer from 'react-native-appsflyer';
 import crashlytics from '@react-native-firebase/crashlytics';
-
+import { setUserIdentifier } from '@embrace-io/react-native';
 const MIXPANEL_TOKEN = '74cec2453219d83f7571786c090dbb8d';
 
 // const appsFlyerOptions: Record<string, string> =
 //   Constants.expoConfig?.extra?.appsFlyerOptions;
+
 class AnalyticsManager {
   static mixpanel: Mixpanel;
   static webEngage: WebEngage;
@@ -42,7 +43,8 @@ class AnalyticsManager {
     AnalyticsManager.webEngage = new WebEngage();
     AnalyticsManager.mixpanel.init();
     AnalyticsManager.sessionId = Crypto.randomUUID();
-    AnalyticsManager.mixpanel.setFlushOnBackground(true);
+    Platform.OS === 'ios' &&
+      AnalyticsManager.mixpanel.setFlushOnBackground(true);
     AppState.addEventListener('change', (status) => {
       if (status === 'active') {
         AnalyticsManager.checkSessionState();
@@ -76,6 +78,7 @@ class AnalyticsManager {
         sessionURL: (await RNUxcam.default.urlForCurrentSession()) ?? '',
       });
     }
+    setUserIdentifier(user_id.toString());
     this.webEngage.user.login(user_id.toString());
   };
 
@@ -166,12 +169,12 @@ class AnalyticsManager {
     // if (this.startedRecording) return;
     this.startedRecording = true;
     RNUxcam.default.optIntoSchematicRecordings(); // Add this line to enable iOS screen recordings
-    const configuration: RNUxcam.UXCamConfiguration = {
+    const configuration: RNUxcam.Configuration = {
       userAppKey: 'p7eufd3xbj3y4cf',
       enableAutomaticScreenNameTagging: false,
     };
     if (Platform.OS == 'ios') {
-      RNUxcam.default.enableAdvancedGestureRecognizers(false);
+      configuration.enableAdvancedGestureRecognition = false;
     }
     RNUxcam.default.startWithConfiguration(configuration);
   };

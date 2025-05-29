@@ -5,6 +5,7 @@ import type { Props } from './types';
 import { useFetchAllUgcTags, useMemeTaggingData } from '@hooks';
 import { useMemo } from 'react';
 import { getSelectedSeedsV2 } from '../../../../utils';
+import colorSchemes from '@components/oasis/Button/BaseButton/scheme';
 const Footer = ({ isLoading, onPressUpload }: Props) => {
   const { data: memeTaaggingData } = useMemeTaggingData();
   const { data: allTags } = useFetchAllUgcTags();
@@ -38,17 +39,25 @@ const Footer = ({ isLoading, onPressUpload }: Props) => {
     );
     return !validityArray.includes(false);
   };
-
+  const isDisabled = !isDataPublishable() || isLoading;
   return (
     <View style={styles.footer}>
       <StyledText style={styles.footerText} variant="b2-m">
         Tag memes to publish
       </StyledText>
       <BaseButton
-        icon={<UploadIcon />}
-        isDisabled={!isDataPublishable() || isLoading}
+        isDisabled={isDisabled}
         isLoading={isLoading}
         label="Publish memes"
+        icon={
+          <UploadIcon
+            color={
+              isDisabled
+                ? colorSchemes.blue.disabledContentColor
+                : colorSchemes.blue.contentColor
+            }
+          />
+        }
         onPress={onPressUpload}
       />
     </View>

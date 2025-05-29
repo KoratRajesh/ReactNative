@@ -2,7 +2,7 @@ import { StyledText } from '@components';
 import { colors } from '@foundation';
 import { convertBase100ToHex } from '@utils';
 import { Pressable, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 
 const UnavailableReadReceiptInfo = ({ onDismiss }) => {
   return (

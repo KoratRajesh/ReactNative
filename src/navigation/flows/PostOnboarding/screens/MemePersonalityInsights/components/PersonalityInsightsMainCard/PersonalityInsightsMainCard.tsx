@@ -30,7 +30,7 @@ import {
 import AddToMyProfileButtons from '../AddToMyProfileButtons';
 import AddToProfileGuideSheet from '../AddToProfileGuideSheet';
 import AnimatedLottieView from 'lottie-react-native';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import ItsMeOrNotButton from '../ItsMeOrNotButtons';
 import { LinearGradient } from 'expo-linear-gradient';
 import PIAccuracyFeedbackSheet from '../PIAccuracyFeedbackSheet';

@@ -2,7 +2,7 @@ import { Animated, View } from 'react-native';
 import { HighlightedText, Show, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
 import { useState } from 'react';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Props } from './types';
 import { convertBase100ToHex } from '@utils';

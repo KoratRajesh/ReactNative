@@ -4,12 +4,12 @@ import {
 } from 'react-native-reanimated';
 
 const animatedIconPropAdapter = createAnimatedPropAdapter(
-  (props: Record<'fill' | 'stroke', string | number | any>) => {
-    if (Object.keys(props).includes('fill')) {
-      props.fill = { type: 0, payload: processColor(props.fill) };
+  (props) => {
+    if (props?.fill) {
+      props.fill = processColor(props.fill);
     }
-    if (Object.keys(props).includes('stroke')) {
-      props.stroke = { type: 0, payload: processColor(props.stroke) };
+    if (props?.stroke) {
+      props.stroke = processColor(props.stroke);
     }
   },
   ['fill', 'stroke']

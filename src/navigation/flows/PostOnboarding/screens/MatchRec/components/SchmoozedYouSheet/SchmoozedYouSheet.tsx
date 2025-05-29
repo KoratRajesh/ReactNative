@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { ActivityIndicator, View, Animated as RnAnimated } from 'react-native';
 import Animated from 'react-native-reanimated';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 
 import {
   BaseButton,

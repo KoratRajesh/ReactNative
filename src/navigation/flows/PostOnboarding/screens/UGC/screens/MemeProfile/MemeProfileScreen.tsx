@@ -47,7 +47,7 @@ import { styles } from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useToggleUgcSections } from '../../utils';
 import { SizeLimitBottomSheet } from '../MemeTagging/components';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { UgcDataInfoSheet } from '../../components';
 import { LinearGradient } from 'expo-linear-gradient';
 

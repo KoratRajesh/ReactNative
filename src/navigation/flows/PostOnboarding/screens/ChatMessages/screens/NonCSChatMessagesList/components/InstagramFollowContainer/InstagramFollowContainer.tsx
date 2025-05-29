@@ -4,7 +4,7 @@ import { useAppAssets, useFetchInitData } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Linking } from 'react-native';
 import { Pressable, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import styles from './styles';
 const InstagramFollowContainer = () => {
   const { data: metaLinks } = useAppAssets({ select: (data) => data.meta });

@@ -6,7 +6,7 @@ import {
   useCsChatRoomDetailsQuery,
   useCSChatRoomIdQuery,
 } from '@hooks';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import type { Props } from './types';
 import { View } from 'react-native';
 import { dimensions } from '@foundation';

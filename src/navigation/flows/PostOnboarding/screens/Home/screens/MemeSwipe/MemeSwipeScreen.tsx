@@ -7,7 +7,7 @@ import {
   NotificationManager,
 } from '@managers';
 import { AppState, View } from 'react-native';
-import { BottomSheet, BottomSheetRef } from '@components';
+import { BottomSheet, BottomSheetRef, ScreenFrame } from '@components';
 import {
   ContentContainer,
   Header,
@@ -399,20 +399,22 @@ const MemeSwipeScreen = () => {
 
   return (
     <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
-      <View style={[styles.wrapper, wrapperStyle]}>
-        <Header />
-        <View style={styles.contentWrapper}>
-          <ContentContainer
-            residualTime={residualTime}
-            trackingTime={trackingTime}
-            closeOptionsBottomSheet={() =>
-              memeOptionsSheetRef.current?.dismiss()
-            }
-            onLongPress={onLongPressMeme}
-            onTapHandleName={onTapHandleName}
-          />
+      <ScreenFrame>
+        <View style={[styles.wrapper, wrapperStyle]}>
+          <Header />
+          <View style={styles.contentWrapper}>
+            <ContentContainer
+              residualTime={residualTime}
+              trackingTime={trackingTime}
+              closeOptionsBottomSheet={() =>
+                memeOptionsSheetRef.current?.dismiss()
+              }
+              onLongPress={onLongPressMeme}
+              onTapHandleName={onTapHandleName}
+            />
+          </View>
         </View>
-      </View>
+      </ScreenFrame>
       <BottomSheet ref={memeOptionsSheetRef}>
         <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
           <MoreOptionsBottomSheet

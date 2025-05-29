@@ -1,5 +1,5 @@
 import { Dimensions, Modal, Pressable, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 
 import { BlurView, OutlinedText, PageCarousel, StyledText } from '@components';
 

@@ -1,7 +1,7 @@
 import { Pressable } from 'react-native';
 import { useCallback, useMemo } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import Reanimated, {
   Easing,
   useAnimatedStyle,

@@ -15,7 +15,7 @@ import {
   TopNavIconButton,
 } from '@components';
 import type { Props } from './types';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { useFetchAvailableItems, useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import SubscriptionInfo from '@navigation/flows/PostOnboarding/components/monetization/SubscriptionInfo/SubscriptionInfo';

@@ -12,7 +12,7 @@ const TEXT_STYLE = textVariants['b1'];
 const styles = StyleSheet.create({
   input: {
     ...TEXT_STYLE,
-    lineHeight: 24,
+    // lineHeight: 24,
   },
   wrapper: {
     borderRadius: borderRadii['xs'],

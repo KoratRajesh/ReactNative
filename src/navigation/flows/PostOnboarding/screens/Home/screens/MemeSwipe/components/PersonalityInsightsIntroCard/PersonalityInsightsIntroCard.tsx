@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 
 import AnimatedLottieView from 'lottie-react-native';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { PostOnboardingNavigationProp } from '@navigation/flows/PostOnboarding/types';
 import { Props } from './types';
 import { QueryKeyGenerator } from '@utils';

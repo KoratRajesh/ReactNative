@@ -23,7 +23,7 @@ import {
   useState,
 } from 'react';
 import AnimatedLottieView from 'lottie-react-native';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { FieldRef } from '../types';
 import { FlatList } from 'react-native-gesture-handler';
 import { Props } from './types';

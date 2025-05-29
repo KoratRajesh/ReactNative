@@ -38,7 +38,8 @@ const useForceUpdateQuery = ({ onError, ...options }: BaseOptions = {}) => {
           numeric: true,
         }) === 1
       ) {
-        return { show: true, header: data.header, moreText: data.more_text };
+        //TODO: revert this later
+        return { show: false, header: data.header, moreText: data.more_text };
       } else {
         return { show: false, header: data.header, moreText: data.more_text };
       }

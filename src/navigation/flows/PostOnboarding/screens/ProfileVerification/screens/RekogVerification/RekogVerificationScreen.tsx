@@ -1,6 +1,6 @@
 import { AppState, Modal, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Camera, CameraType } from 'react-native-camera-kit';
+import { Camera, useCameraDevice } from 'react-native-vision-camera';
 import { useCallback, useEffect, useState } from 'react';
 
 import { useQueryClient } from '@providers';
@@ -32,6 +32,7 @@ const RekogVerification = ({ navigation }: Props) => {
   const queryClient = useQueryClient();
   const [isLoading, setIsLoading] = useState(false);
   const [sessionId, setSessionId] = useState('');
+  const device = useCameraDevice('front');
 
   const { refetch: fetchSessionId } = useFetchRekogSession({
     enabled: false,
@@ -141,11 +142,11 @@ const RekogVerification = ({ navigation }: Props) => {
                     />
                   </View>
                   <View style={styles.cameraView}>
-                    <Camera
-                      cameraType={CameraType.Front}
-                      resizeMode="cover"
-                      style={styles.camera}
-                    />
+                    {device ? <Camera
+                        isActive
+                        device={device}
+                        style={styles.camera}
+                      /> : null}
                   </View>
                 </View>
                 <PhotoSensitivityInfo />

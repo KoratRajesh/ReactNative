@@ -29,7 +29,7 @@ import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import AddPromtAnswer from './components/AddPromtAnswer';
 import { Prompt } from '@types';
 import { AnalyticsManager, EventEnum } from '@managers';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import Toast from 'react-native-toast-message';
 
 const AddPromptsScreen = ({ navigation, route }: Props) => {

@@ -5,7 +5,7 @@ import { colors, dimensions } from '@foundation';
 import { useUserDetailsQuery } from '@hooks';
 import React, { useEffect, useMemo, useRef } from 'react';
 import { ProfileProgressRing } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components/Avatar';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { Props } from './types';
 import { EditProfileSectionEnum } from '@navigation/flows/PostOnboarding/screens/UserProfile/types';
 import { ScrollView } from 'react-native-gesture-handler';

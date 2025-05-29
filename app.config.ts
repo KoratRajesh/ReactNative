@@ -57,7 +57,7 @@ const config: ExpoConfig = {
     fallbackToCacheTimeout: 30000,
     url: 'https://u.expo.dev/06d4d554-1fe8-4c25-85fd-59d09938130c',
   },
-  runtimeVersion: '4.5.3',
+  runtimeVersion: '4.4.10',
   // Device Properties
   orientation: 'portrait',
   userInterfaceStyle: 'light',
@@ -65,11 +65,6 @@ const config: ExpoConfig = {
 
   // Icons, Assets, and Bundling
   assetBundlePatterns: ['**/*'],
-  splash: {
-    image: './assets/splash.png',
-    resizeMode: 'cover',
-    backgroundColor: '#CDE7F9',
-  },
   web: { favicon: './assets/favicon.png' },
 
   // iOS Config
@@ -175,7 +170,7 @@ const config: ExpoConfig = {
     '@react-native-firebase/auth',
     '@react-native-google-signin/google-signin',
     'expo-apple-authentication',
-    '@react-native-firebase/crashlytics',
+    'expo-dev-client',
     './plugin/manifest-edit',
     [
       'expo-contacts',
@@ -214,7 +209,7 @@ const config: ExpoConfig = {
       {
         ios: {
           useFrameworks: 'static',
-          deploymentTarget: '14.0',
+          deploymentTarget: '15.1',
         },
         android: {
           kotlinVersion: '1.8.0',

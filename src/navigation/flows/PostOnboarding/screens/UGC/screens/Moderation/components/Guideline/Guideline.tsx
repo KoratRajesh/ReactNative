@@ -4,7 +4,7 @@ import { StyledText } from '@components';
 
 import type { Props } from './types';
 import { styles } from './styles';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 
 const Guideline = ({ item }: Props) => {
   return (

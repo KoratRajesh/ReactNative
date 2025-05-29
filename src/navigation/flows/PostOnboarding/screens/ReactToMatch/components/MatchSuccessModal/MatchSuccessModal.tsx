@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import * as Haptics from 'expo-haptics';
 import firestore from '@react-native-firebase/firestore';
 import { runOnJS, useSharedValue, withTiming } from 'react-native-reanimated';

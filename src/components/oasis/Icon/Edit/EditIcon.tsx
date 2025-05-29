@@ -117,11 +117,10 @@ const IconPath = ({
     />
   );
 };
-
 const AnimatedIconPath = () => {
-  const animatedColor = useAnimatedIconColor();
+  const animatedColor = useAnimatedIconColor() || { value: '#000' };
   const animatedProps = useAnimatedProps(
-    () => ({ stroke: animatedColor.value }),
+    () => ({ stroke: animatedColor.value || '#000' }),
     [],
     animatedIconPropAdapter
   );
@@ -136,5 +135,4 @@ const AnimatedIconPath = () => {
     />
   );
 };
-
 export default EditIcon;

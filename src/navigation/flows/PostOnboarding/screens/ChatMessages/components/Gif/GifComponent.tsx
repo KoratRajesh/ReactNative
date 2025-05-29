@@ -2,7 +2,7 @@ import { GiphyMediaView } from '@giphy/react-native-sdk';
 import { useRealm } from '@realm/react';
 import { useEffect, useRef, useState } from 'react';
 import { View, Pressable } from 'react-native';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { UpdateMode } from 'realm';
 
 import { colors, gridSystem } from '@foundation';

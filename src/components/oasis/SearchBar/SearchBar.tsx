@@ -29,7 +29,7 @@ import type {
   TextInputRef,
   TextInputWithCrossProps,
 } from './types';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 

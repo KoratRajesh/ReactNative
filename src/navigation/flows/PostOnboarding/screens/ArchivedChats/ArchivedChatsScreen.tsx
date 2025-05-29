@@ -24,7 +24,7 @@ import { dimensions, gridSystem } from '@foundation';
 import { sortChatRoomList, useAppAssets, useUserDetailsQuery } from '@hooks';
 import { useEffect, useState } from 'react';
 
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { FlashList } from '@shopify/flash-list';
 import styles from './styles';
 import { useRealm } from '@realm/react';

@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { Blurhash } from 'react-native-blurhash';
 import styles from './styles';
 // import RnVideo from 'react-native-video';
@@ -9,7 +9,6 @@ import { forwardRef, useRef, useState } from 'react';
 import { Show, VideoContent } from '@components';
 import AnimatedLottieView from 'lottie-react-native';
 import { AVPlaybackStatus, ResizeMode, Video } from 'expo-av';
-import convertToProxy from 'react-native-video-cache';
 
 const CardContent = forwardRef<Video, Props>(
   (
@@ -52,7 +51,7 @@ const CardContent = forwardRef<Video, Props>(
         progressUpdateIntervalMillis={100}
         resizeMode={ResizeMode.CONTAIN}
         shouldPlay={shouldPlay}
-        source={{ uri: convertToProxy(contentUrl) }}
+        source={{ uri: contentUrl }}
         onLoad={() => setLoading(false)}
         onLoadStart={() => setLoading(true)}
         onPlaybackStatusUpdate={onPlaybackStatusUpdate}

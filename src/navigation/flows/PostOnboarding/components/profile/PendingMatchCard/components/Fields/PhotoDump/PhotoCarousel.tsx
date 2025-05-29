@@ -5,7 +5,7 @@ import { dimensions } from '@foundation';
 import { useRef } from 'react';
 // import Pagination from './Pagination';
 import styles from './styles';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 
 const PhotoCarousel = ({ data }: Props) => {
   const screenWidth = Dimensions.get('screen').width;

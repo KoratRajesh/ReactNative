@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { View } from 'react-native';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 
 import { PinIcon, StyledText, UserIcon } from '@components';
 import { colors, dimensions } from '@foundation';
