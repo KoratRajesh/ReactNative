@@ -1,33 +1,27 @@
 diff --git a/node_modules/@react-native-firebase/firestore/android/src/reactnative/java/io/invertase/firebase/firestore/ReactNativeFirebaseFirestoreCollectionModule.java b/node_modules/@react-native-firebase/firestore/android/src/reactnative/java/io/invertase/firebase/firestore/ReactNativeFirebaseFirestoreCollectionModule.java
-index 84f15c5..8268da7 100644
+index ecf8e21..e20c28a 100644
 --- a/node_modules/@react-native-firebase/firestore/android/src/reactnative/java/io/invertase/firebase/firestore/ReactNativeFirebaseFirestoreCollectionModule.java
 +++ b/node_modules/@react-native-firebase/firestore/android/src/reactnative/java/io/invertase/firebase/firestore/ReactNativeFirebaseFirestoreCollectionModule.java
-@@ -245,33 +245,52 @@ public class ReactNativeFirebaseFirestoreCollectionModule extends ReactNativeFir
+@@ -378,11 +378,12 @@ public class ReactNativeFirebaseFirestoreCollectionModule extends ReactNativeFir
    }
  
    private void sendOnSnapshotEvent(
 -      String appName,
+-      String databaseId,
 -      int listenerId,
 -      QuerySnapshot querySnapshot,
 -      MetadataChanges metadataChanges) {
 +    String appName,
++    String databaseId,
 +    int listenerId,
 +    QuerySnapshot querySnapshot,
 +    MetadataChanges metadataChanges) {
-+
 +  try {
      Tasks.call(
              getTransactionalExecutor(Integer.toString(listenerId)),
--            () -> snapshotToWritableMap(appName, "onSnapshot", querySnapshot, metadataChanges))
-+            () -> {
-+              try {
-+                return snapshotToWritableMap(
-+                    appName, "onSnapshot", querySnapshot, metadataChanges);
-+              } catch (Exception e) {
-+                // Log or handle the exception if needed before rethrowing
-+                throw new RuntimeException("Failed to convert snapshot to WritableMap", e);
-+              }
-+            })
+             () ->
+@@ -390,25 +391,35 @@ public class ReactNativeFirebaseFirestoreCollectionModule extends ReactNativeFir
+                     appName, databaseId, "onSnapshot", querySnapshot, metadataChanges))
          .addOnCompleteListener(
              task -> {
 -              if (task.isSuccessful()) {
@@ -42,9 +36,10 @@ index 84f15c5..8268da7 100644
 -                        ReactNativeFirebaseFirestoreEvent.COLLECTION_EVENT_SYNC,
 -                        body,
 -                        appName,
+-                        databaseId,
 -                        listenerId));
 -              } else {
--                sendOnSnapshotError(appName, listenerId, task.getException());
+-                sendOnSnapshotError(appName, databaseId, listenerId, task.getException());
 +              try {
 +                if (task.isSuccessful()) {
 +                  WritableMap body = Arguments.createMap();
@@ -58,20 +53,22 @@ index 84f15c5..8268da7 100644
 +                          ReactNativeFirebaseFirestoreEvent.COLLECTION_EVENT_SYNC,
 +                          body,
 +                          appName,
++                          databaseId,
 +                          listenerId));
 +                } else {
-+                  sendOnSnapshotError(appName, listenerId, task.getException());
++                  sendOnSnapshotError(appName, databaseId, listenerId, task.getException());
 +                }
-+              } catch (Exception emitException) {
-+                // Log or forward emitter error
-+                sendOnSnapshotError(appName, listenerId, emitException);
++              } catch (Exception e) {
++                // Handle exception inside onComplete
++                sendOnSnapshotError(appName, databaseId, listenerId, e);
                }
              });
-+  } catch (Exception outerException) {
-+    // Catches exceptions like invalid executor or early runtime issues
-+    sendOnSnapshotError(appName, listenerId, outerException);
++  } catch (Exception e) {
++    // Handle exception when calling Tasks.call or setting up the listener
++    sendOnSnapshotError(appName, databaseId, listenerId, e);
    }
 +}
++
  
-   private void sendOnSnapshotError(String appName, int listenerId, Exception exception) {
-     WritableMap body = Arguments.createMap();
+   private void sendOnSnapshotError(
+       String appName, String databaseId, int listenerId, Exception exception) {

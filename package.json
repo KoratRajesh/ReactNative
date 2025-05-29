@@ -175,8 +175,7 @@
     "with-rn-image-crop-picker": "^0.2.0"
   },
   "resolutions": {
-    "metro": null,
-    "metro-resolver": null,
+    
     "use-latest-callback": "0.1.9"
   },
   "eslintConfig": {
