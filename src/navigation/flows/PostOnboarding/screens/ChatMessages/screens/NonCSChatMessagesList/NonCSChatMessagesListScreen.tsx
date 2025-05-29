@@ -993,7 +993,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
           text: 'Restart',
           onPress: () => {
             setAIAssistantSessionId(
-              Crypto.randomUUID() || Math.random().toString()
+              Crypto?.randomUUID() || Math.random().toString()
             );
             textInputBottomSheetRef.current?.present();
           },
@@ -1337,7 +1337,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         onPressPickupLineOption={onPressPickupLineOption}
         onDismiss={() => {
           if (resetSessionRef.current)
-            setSessionId(Crypto.randomUUID() || Math.random().toString());
+            setSessionId(Crypto?.randomUUID() || Math.random().toString());
         }}
       />
 
@@ -1353,7 +1353,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         onPressPickupLineBottomSheetBack={onPressPickupLineBottomSheetBack}
         onDismiss={() => {
           if (resetSessionRef.current)
-            setSessionId(Crypto.randomUUID() || Math.random().toString());
+            setSessionId(Crypto?.randomUUID() || Math.random().toString());
         }}
       />
       <BottomSheet ref={textInputBottomSheetRef}>
