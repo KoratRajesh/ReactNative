@@ -10,8 +10,8 @@ import { AnalyticsManager, EventEnum } from '@managers';
 const NewLocationModal = ({ data, onClose, onSubmit }: Props) => {
   useEffect(() => {
     AnalyticsManager.logEvent({
-      eventName: 'Popup appeared',
-      eventType: EventEnum.PreLoginLocationScreen,
+      eventType: EventEnum.OnboardingLocation,
+      eventName: 'Match with other city pop up appeared',
       properties: {
         cities: data.highlightWordsHeader,
       },
@@ -19,8 +19,8 @@ const NewLocationModal = ({ data, onClose, onSubmit }: Props) => {
   }, [data.highlightWordsHeader]);
   const onClickSubmit = () => {
     AnalyticsManager.logEvent({
-      eventName: 'Popup submit',
-      eventType: EventEnum.PreLoginLocationScreen,
+      eventType: EventEnum.OnboardingLocation,
+      eventName: 'Match with other city pop up submit',
       properties: {
         cities: data.highlightWordsHeader,
       },

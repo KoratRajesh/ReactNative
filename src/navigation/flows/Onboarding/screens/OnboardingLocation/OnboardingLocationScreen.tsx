@@ -41,7 +41,7 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
         });
         AnalyticsManager.logEvent({
           eventName: 'Other country login',
-          eventType: EventEnum.PreLoginLocationScreen,
+          eventType: EventEnum.OnboardingLocation,
           properties: {
             city: data.userMovesRegion.currentCity,
           },
@@ -54,7 +54,7 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
       );
       AnalyticsManager.logEvent({
         eventName: 'Location Granted',
-        eventType: EventEnum.PreLoginLocationScreen,
+        eventType: EventEnum.OnboardingLocation,
         properties: {
           city: data.userMovesRegion.currentCity,
           case: data.userMovesRegion.case,
@@ -211,7 +211,7 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
             onPress={() => {
               bottomSheetRef.current?.present();
               AnalyticsManager.logEvent({
-                eventType: EventEnum.PreLoginLocationScreen,
+                eventType: EventEnum.OnboardingLocation,
                 eventName: 'Location Info Safety',
               });
             }}
