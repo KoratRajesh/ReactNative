@@ -288,4 +288,7 @@ export enum EventEnum {
 
   //Match Feedback
   MatchFeedback = 'Match feedback',
+
+  // Pre-Login
+  PreLogin = 'Pre-Login',
 }

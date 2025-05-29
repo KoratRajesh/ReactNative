@@ -13,6 +13,7 @@ import { useEffect } from 'react';
 import { useQueryClient } from '@providers';
 import { useRealm } from '@realm/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const screenWidth = Dimensions.get('screen').width;
 
@@ -47,6 +48,10 @@ const FUEScreen = ({ navigation }: Props) => {
   // const carouselRef = useRef<ICarouselInstance>(null);
 
   const onContinue = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.PreLogin,
+      eventName: 'Get started button',
+    });
     navigation.navigate('PhoneNumber');
   };
   const client = useQueryClient();
@@ -80,6 +85,10 @@ const FUEScreen = ({ navigation }: Props) => {
   };
 
   useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.PreLogin,
+      eventName: 'App opened',
+    });
     resetDatabase();
     primitiveStorage.set(
       MetaInfoStorageKeys.SessionStartTime,

@@ -606,6 +606,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   };
 
   useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchRecCard,
+      eventName: 'Opened Pending Match Card',
+    });
     if (matchProfileData) {
       setLocalMatchData(matchProfileData);
     }
