@@ -1,4 +1,4 @@
-import { Platform, View, ViewStyle } from 'react-native';
+import { Platform, Pressable, View, ViewStyle } from 'react-native';
 import { Show, StyledText } from '@components';
 import {
   calculateItemWitdh,
@@ -19,6 +19,7 @@ const PersonalityInsightsField = ({
   variant,
   matchType,
   likeSectionButton,
+  onTapPreview,
 }: Props) => {
   const backgroundStyles = {
     backgroundColor:
@@ -44,15 +45,18 @@ const PersonalityInsightsField = ({
     }
   }, []);
 
-  const renderItem = ({ item }) => {
+  const renderItem = ({ item, index }) => {
     return (
-      <View
+      <Pressable
         style={[
           styles.tile,
           {
             width: itemWidth,
           },
         ]}
+        onPress={() => {
+          if (onTapPreview) onTapPreview(index);
+        }}
       >
         <MyPersonalityInsightCard insight={item} />
         <Show when={!!likeSectionButton}>
@@ -60,7 +64,7 @@ const PersonalityInsightsField = ({
             {likeSectionButton?.(item.id)}
           </View>
         </Show>
-      </View>
+      </Pressable>
     );
   };
 

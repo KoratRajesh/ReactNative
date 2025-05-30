@@ -12,6 +12,7 @@ export interface Props {
   onSnapToIndex?: (index: number) => void;
   matchType?: 'pending' | 'schmooze';
   likeSectionButton?: (id: number) => JSX.Element;
+  onPressPhoto?: (index: number) => void;
 }
 
 export type PaginationProps = {

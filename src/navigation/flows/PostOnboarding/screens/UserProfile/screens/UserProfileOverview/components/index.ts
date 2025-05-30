@@ -9,5 +9,4 @@ export { default as AppRatingCard } from './AppRatingCard';
 export { default as FooterCard } from './FooterCard';
 export { default as PurchaseCard } from './PurchaseCard';
 export { default as InviteYourCrushCard } from './InviteYourCrushCard';
-export { default as PersonalityInsightsCard } from './PersonalityInsightsCard';
 export { default as ValentineOfferCard } from './ValentineOfferCard';

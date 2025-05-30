@@ -10,6 +10,7 @@ const styles = StyleSheet.create({
   buttonWrapper: {
     backgroundColor: colors.common.white,
     bottom: 0,
+    elevation: 10,
     left: 0,
     minHeight: dimensions[13],
     paddingBottom: 32,
@@ -17,6 +18,13 @@ const styles = StyleSheet.create({
     paddingTop: 16,
     position: 'absolute',
     right: 0,
+    shadowColor: colors.common.black,
+    shadowOffset: { height: 0, width: 0 },
+    shadowOpacity: 0.15,
+    shadowRadius: 6,
+  },
+  contentContainerStyle: {
+    gap: dimensions[4],
   },
   header: {
     alignItems: 'center',
@@ -24,13 +32,48 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[2],
     paddingBottom: dimensions[2],
+    paddingHorizontal: dimensions[5],
+  },
+  infoHeader: {
+    alignItems: 'center',
+  },
+  infoHeaderInside: {
+    backgroundColor: colors.greenShades.gShadesGreen_8,
+    borderRadius: borderRadii.sm,
+    marginHorizontal: dimensions[5],
+    padding: dimensions[3],
+  },
+  infoImage1: {
+    aspectRatio: 0.75,
+    borderRadius: borderRadii.md,
+    height: 212,
+  },
+  infoImage2: {
+    height: 212,
+  },
+  infoImageWrap: {
+    flexDirection: 'row',
+    gap: dimensions[5],
+    justifyContent: 'center',
+  },
+  infoText: {
+    color: colors.greenShades.gShadesGreen_3,
+    textAlign: 'center',
+  },
+  insideWrap: {
+    gap: dimensions[4],
   },
   instructionImage: {
     borderTopRightRadius: borderRadii['sm'],
     height: dimensions[15],
     position: 'absolute',
-    right: -7,
+    right: -16,
+    top: -4,
     width: dimensions[14],
+  },
+  instructionNoteWrap: {
+    paddingHorizontal: dimensions[5],
+    width: '100%',
   },
   instructionWrapper: {
     backgroundColor: colors.common.white,
@@ -40,12 +83,20 @@ const styles = StyleSheet.create({
     padding: dimensions[4],
     width: '100%',
   },
+  instructions: { marginHorizontal: dimensions[5] },
+  iosInstructions: { gap: dimensions[5], paddingHorizontal: dimensions[5] },
+  makeSureText: { textAlign: 'center' },
   policyWrapper: {
     alignItems: 'center',
     alignSelf: 'center',
     flexDirection: 'row',
     marginTop: dimensions[5],
   },
+  retake: {
+    alignSelf: 'center',
+    marginTop: dimensions[2],
+  },
+  tooltipIcon: { aspectRatio: 1.33, height: 14 },
   userImageBg: {
     backgroundColor: bg_color,
     ...StyleSheet.absoluteFillObject,
@@ -55,7 +106,9 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     borderWidth: 2.4,
     overflow: 'hidden',
-    width: '50%',
+  },
+  viewPrivacyPolicy: {
+    color: colors.primary.yaleBlue,
   },
   warning: {
     bottom: 8,
@@ -65,11 +118,8 @@ const styles = StyleSheet.create({
     width: 20,
   },
   wrapper: {
-    alignItems: 'center',
-    flexDirection: 'column',
     flex: 1,
     gap: dimensions[4],
-    padding: dimensions[5],
   },
 });
 

@@ -9,11 +9,12 @@ import styles from './styles';
 import type { Props } from './types';
 import { colors } from '@foundation';
 
+const greenBg = '#EDFAC5';
 const ImageWithSkeleton = ({
   source,
   style,
   resizeMode = 'cover',
-  variant,
+  variant = 'blue',
   imageStyle = {},
   ...props
 }: Props) => {
@@ -33,17 +34,19 @@ const ImageWithSkeleton = ({
             styles.imageFallbackWrapper,
             {
               backgroundColor:
-                variant === 'blue'
-                  ? colors.primary.blueShadesBlue_10
-                  : colors.greenShades.matchRecCard,
+                variant === 'blue' ? colors.primary.blueShadesBlue_10 : greenBg,
             },
           ]}
         >
           <View style={[styles.image, styles.imageFallback]}>
             <FastImage
               resizeMode="contain"
-              source={require('@images/user-profile-edit-screen/empty-movies.webp')}
-              style={{ height: 52, aspectRatio: 1 }}
+              style={styles.thumbnailIcon}
+              source={
+                variant === 'blue'
+                  ? require('@images/user-profile-edit-screen/empty-movies.webp')
+                  : require('@images/user-profile-edit-screen/empty-movies-green.webp')
+              }
             />
           </View>
         </View>

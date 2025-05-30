@@ -1,10 +1,12 @@
 import { StyleSheet } from 'react-native';
-import { borderRadii, colors, dimensions } from '@foundation';
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   chipWrapper: {
     alignSelf: 'center',
-    bottom: -16,
+    borderRadius: borderRadii.full,
+    borderWidth: 2,
+    bottom: -20,
     position: 'absolute',
   },
   crossWrapper: {
@@ -27,6 +29,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     aspectRatio: 1,
     borderRadius: borderRadii.full,
+    borderWidth: borderWidths.thicker,
     height: dimensions[6],
     justifyContent: 'center',
     position: 'absolute',
@@ -34,9 +37,9 @@ const styles = StyleSheet.create({
   },
   tickWrapper: { backgroundColor: colors.semantics.aquaGreen },
   wrapper: {
-    borderRadius: dimensions[5],
+    borderRadius: borderRadii.md,
     gap: dimensions[9],
-    paddingBottom: dimensions[8],
+    paddingBottom: dimensions[10],
     paddingHorizontal: dimensions[3],
     paddingTop: dimensions[4],
     width: '100%',

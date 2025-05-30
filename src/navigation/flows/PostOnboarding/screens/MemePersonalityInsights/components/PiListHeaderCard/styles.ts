@@ -39,6 +39,16 @@ const styles = StyleSheet.create({
     right: dimensions[4],
     top: dimensions[4],
   },
+  infoText: {
+    color: colors.typography.tDisabled,
+    textAlign: 'center',
+  },
+  infoTextWrap: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+  },
   insideWrapper: {
     alignItems: 'center',
     backgroundColor: colors.common.black,
@@ -58,6 +68,13 @@ const styles = StyleSheet.create({
     bottom: dimensions[5],
     marginTop: dimensions[10],
     position: 'absolute',
+  },
+  seePreview: {
+    color: colors.background.tidalGreen,
+  },
+  seePreviewWrap: {
+    alignItems: 'center',
+    flexDirection: 'row',
   },
   swipeUpLottie: {
     alignSelf: 'center',

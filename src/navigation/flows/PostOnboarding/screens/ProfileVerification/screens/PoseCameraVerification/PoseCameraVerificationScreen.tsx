@@ -1,10 +1,4 @@
-import {
-  ActivityIndicator,
-  Dimensions,
-  Pressable,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { Camera, CameraType } from 'react-native-camera-kit';
 import {
   CrossIcon,
@@ -13,12 +7,11 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { borderRadii, colors } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import { useRef, useState } from 'react';
 
 import FastImage from 'react-native-fast-image';
 import { Props } from './types';
-import { convertBase100ToHex } from '@utils';
 import styles from './styles';
 import { useIsFocused } from '@react-navigation/native';
 import { useVerificationPoseQuery } from '@hooks';
@@ -84,11 +77,7 @@ const PoseCameraVerificationScreen = ({ navigation }: Props) => {
   };
   return (
     <ScreenFrame>
-      <View
-        style={{
-          flex: 1,
-        }}
-      >
+      <View style={styles.wrapper}>
         <Show when={isFocused}>
           <Camera
             ref={ref}
@@ -99,23 +88,13 @@ const PoseCameraVerificationScreen = ({ navigation }: Props) => {
           />
         </Show>
       </View>
-      <View
-        style={{
-          width: '100%',
-          height: 92,
-          backgroundColor: colors.common.black + convertBase100ToHex(80),
-          position: 'absolute',
-        }}
-      >
-        <View
-          style={{
-            top: 40,
-            left: 20,
-          }}
-        >
+      <View style={styles.insideWrap}>
+        <View style={styles.topButtom}>
           <TopNavIconButton
             colorScheme="white"
-            icon={<CrossIcon />}
+            icon={
+              <CrossIcon color={colors.common.white} size={dimensions[6]} />
+            }
             onPress={() => {
               navigation.goBack();
             }}
@@ -123,68 +102,31 @@ const PoseCameraVerificationScreen = ({ navigation }: Props) => {
         </View>
       </View>
 
-      <View
-        style={{
-          width: '100%',
-          position: 'absolute',
-          bottom: 0,
-          flexDirection: 'row',
-          backgroundColor: colors.common.black + convertBase100ToHex(80),
-        }}
-      >
+      <View style={styles.infoWrap}>
         <View style={styles.gestureChip}>
-          <StyledText
-            variant="c1-m"
-            style={{
-              color: colors.background.tidalGreen,
-            }}
-          >
+          <StyledText style={styles.copyHandGeture} variant="c1-m">
             Copy the exact hand gesture
           </StyledText>
         </View>
-        <View style={{ flexDirection: 'row', padding: 16 }}>
+        <View style={styles.infoImageWrap}>
           <FastImage
+            style={styles.infoImage}
             source={{
               uri: data ?? '',
-            }}
-            style={{
-              width: 80,
-              height: 112,
-              borderRadius: borderRadii['sm'],
             }}
           />
           <Show
             when={!loading}
             fallback={
-              <View
-                style={{
-                  height: 52,
-                  width: 52,
-                  position: 'absolute',
-                  left: Dimensions.get('screen').width / 2 - 26,
-                  top: 56,
-                }}
-              >
+              <View style={styles.fallbackWrap}>
                 <ActivityIndicator />
               </View>
             }
           >
-            <Pressable
-              style={{
-                height: 52,
-                width: 52,
-                position: 'absolute',
-                left: Dimensions.get('screen').width / 2 - 26,
-                top: 46,
-              }}
-              onPress={takePhoto}
-            >
+            <Pressable style={styles.takePhoto} onPress={takePhoto}>
               <FastImage
                 source={require('@images/profile-verification-screen/shutter.webp')}
-                style={{
-                  height: 52,
-                  width: 52,
-                }}
+                style={styles.shutterImage}
               />
             </Pressable>
           </Show>

@@ -41,6 +41,7 @@ import {
   UserProfileScreen,
   MemePersonalityInsights,
   MatchFeedbackScreen,
+  MediaPreviewsScreen,
 } from './screens';
 
 import {
@@ -2105,6 +2106,7 @@ const PostOnboardingFlow = () => {
                   );
                   return exists ? list : [transformedInsightData, ...list];
                 };
+                primitiveStorage.set(MetaInfoStorageKeys.InsightOpened, false);
                 client.setQueryData<MemeInsightQueryData>(
                   QueryKeyGenerator.MemeInsightsData('ALL'),
                   (prev) => {
@@ -2671,6 +2673,13 @@ const PostOnboardingFlow = () => {
         <PostOnboardingFlowStack.Screen
           component={MemePersonalityInsights}
           name="MemePersonalityInsights"
+          options={{
+            animation: 'slide_from_bottom',
+          }}
+        />
+        <PostOnboardingFlowStack.Screen
+          component={MediaPreviewsScreen}
+          name="MediaPreviews"
           options={{
             animation: 'slide_from_bottom',
           }}

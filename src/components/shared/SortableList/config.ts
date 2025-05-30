@@ -15,12 +15,14 @@ export const animationConfig = {
   duration: 350,
 };
 
-export const getPosition = (position: number) => {
+export const getPosition = (index: number, aspectRatio = 1) => {
   'worklet';
-
+  const row = Math.floor(index / COL);
+  const col = index % COL;
+  const cardHeight = SIZE / aspectRatio;
   return {
-    x: position % COL === 0 ? 0 : SIZE * (position % COL),
-    y: Math.floor(position / COL) * SIZE,
+    x: col * SIZE,
+    y: row * cardHeight,
   };
 };
 

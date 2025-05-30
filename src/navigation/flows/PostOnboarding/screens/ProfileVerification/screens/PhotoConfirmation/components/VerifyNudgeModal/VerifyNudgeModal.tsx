@@ -48,7 +48,7 @@ const VerifyNudgeModal = ({ onClose, onSubmit }: Props) => {
             variant="h3"
           >
             Verified profiles are trusted more and get upto{' '}
-            <StyledText style={{ color: colors.primary.yaleBlue }} variant="h3">
+            <StyledText style={styles.xmore} variant="h3">
               3x more
             </StyledText>{' '}
             likes
