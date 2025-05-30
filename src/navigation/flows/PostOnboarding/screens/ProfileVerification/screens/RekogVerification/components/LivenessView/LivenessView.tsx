@@ -8,8 +8,8 @@ const LivenessView = ({ sessionId, handleError, handleSuccess }: Props) => {
       disableStartView={!false}
       sessionId={sessionId}
       style={{ flex: 1 }}
-      onError={(event) => handleError(event.nativeEvent.error)}
-      onSuccess={(event) => handleSuccess(event.nativeEvent.sessionId)}
+      onError={(event) => handleError(event?.nativeEvent?.error)}
+      onSuccess={(event) => handleSuccess(event?.nativeEvent?.sessionId)}
     />
   );
 };
