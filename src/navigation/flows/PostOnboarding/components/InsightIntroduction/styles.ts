@@ -1,8 +1,12 @@
 import { borderRadii, colors, dimensions } from '@foundation';
 import { convertBase100ToHex } from '@utils';
-import { StyleSheet } from 'react-native';
+import { Dimensions, Platform, StyleSheet } from 'react-native';
 
 const iconBg = '#D9D9D9';
+const { width } = Dimensions.get('window');
+const SIZE = (width - 40) / 5;
+const paddingRight = SIZE + SIZE / 2 - 8;
+
 const styles = StyleSheet.create({
   backgroundWrapper: {
     ...StyleSheet.absoluteFillObject,
@@ -33,7 +37,7 @@ const styles = StyleSheet.create({
   },
   innerWrap: {
     alignItems: 'flex-end',
-    bottom: 14,
+    bottom: Platform.OS === 'ios' ? 24 : 14,
     left: 20,
     position: 'absolute',
     right: 20,
@@ -53,7 +57,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.full,
     height: 46,
     justifyContent: 'center',
-    right: 74,
+    right: paddingRight - 12,
     top: 2,
   },
   motherDayTagText: { color: colors.typography.tDisabled },
@@ -82,7 +86,7 @@ const styles = StyleSheet.create({
   tooltip: {
     aspectRatio: 1,
     height: 20,
-    right: 88,
+    right: paddingRight,
     top: -6,
   },
   wrapper: {
