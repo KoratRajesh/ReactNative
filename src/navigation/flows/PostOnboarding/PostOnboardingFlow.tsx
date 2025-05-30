@@ -2055,7 +2055,7 @@ const PostOnboardingFlow = () => {
                       AdjustEventTokenEnum.FirstPurchase
                     );
                     facebookMutate({
-                      eventName: `First Purchase`,
+                      eventName: `First Purchase - ${user?.gender}`,
                     });
                     AnalyticsManager.registerAdsEvent(
                       `first_purchase_${user?.gender.toLowerCase()}`
@@ -2070,7 +2070,7 @@ const PostOnboardingFlow = () => {
                     `repeated_purchase_${user?.gender.toLowerCase()}`
                   );
                   facebookMutate({
-                    eventName: `Repeated Purchase`,
+                    eventName: `Repeated Purchase - ${user?.gender}`,
                   });
                   break;
                 }

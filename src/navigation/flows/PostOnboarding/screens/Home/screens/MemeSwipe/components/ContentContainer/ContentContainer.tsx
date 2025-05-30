@@ -131,7 +131,9 @@ const ContentContainer = ({
 
     if (config && !config.adEvents['First Meme Swipe']) {
       AnalyticsManager.registerAppsflyerEventForAttribution('First Meme Swipe');
-      AnalyticsManager.registerAdsEvent('first_meme_swipe');
+      AnalyticsManager.registerAdsEvent(
+        `first_meme_swipe_${user?.gender?.toLowerCase()}`
+      );
       AnalyticsManager.sendAppEventToAdjust(
         user?.gender === 'Female'
           ? AdjustEventTokenEnum.FirstMemeSwipeFemale
