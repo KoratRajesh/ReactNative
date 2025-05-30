@@ -1,8 +1,8 @@
 import { StyleSheet } from 'react-native';
 
-import { dimensions, gridSystem } from '@foundation';
+import { borderWidths, colors, dimensions, gridSystem } from '@foundation';
 
-const BUTTON_HEIGHT = dimensions[13];
+const BUTTON_HEIGHT = dimensions[12];
 
 const styles = StyleSheet.create({
   iconButton: {
@@ -12,15 +12,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   iconsWrapper: {
-    alignItems: 'baseline',
     flexDirection: 'row',
     height: BUTTON_HEIGHT,
-    justifyContent: 'space-around',
+    justifyContent: 'space-between',
   },
   tabBar: {
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
     paddingTop: dimensions[0.5],
     zIndex: 0,
+  },
+  wrapper: {
+    backgroundColor: colors.greenShades.gShadesGreen_8,
+    borderTopColor: colors.divider.dividerBlueDiv,
+    borderWidth: borderWidths.thin,
   },
 });
 
