@@ -1,0 +1,381 @@
+/* eslint-disable */
+import { AnalyticsManager, EventEnum } from '@managers';
+/* eslint-disable no-control-regex */
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { NetworkError, NetworkErrorHandler } from '@utils';
+import { StorageKeys, keychainStorage, primitiveStorage } from '@storage';
+import axios, { AxiosHeaders, AxiosInstance, AxiosRequestConfig } from 'axios';
+
+import Constants from 'expo-constants';
+import CryptoJS from 'crypto-js';
+import getClientSignature from './getClientSignature';
+import getCommonHeaders from './getCommonHeaders';
+import remoteConfig from '@react-native-firebase/remote-config';
+import { rotateRefreshToken } from '@api';
+
+// Types
+interface RefreshTokenResponse {
+    authToken: string;
+    authTokenExpiresIn: number;
+    refreshToken: string;
+}
+
+interface PendingRequest {
+    timestamp: number;
+    shortId: string;
+}
+
+const axiosClient = axios.create({
+    timeout: 30000,
+});
+
+const PRE_LOGIN_API_PATHS = [
+    '/iam-svc/v1/auth/authorize',
+    '/iam-svc/v1/auth/otp/send',
+    '/iam-svc/v1/auth/otp/verify',
+    '/v2/users/welcome',
+    '/v2/users/welcome/appsflyer',
+    '/v3/users/welcome',
+    '/v2/auth/connected-accounts',
+    '/v2/users/no-auth-force-update',
+    '/v2/users/attribution/app-open',
+    '/v1/auth/delete/connected-accounts',
+    '/v1/auth/underage/email',
+    '/v1/attribution/appsflyer/app/install',
+    '/v1/attribution/appsflyer/app/open',
+    '/v1/attribution/adjust/app/open',
+];
+
+const API_ORIGIN: string = Constants.expoConfig?.extra?.apiOrigin;
+const TOKEN_REFRESH_BUFFER_MS = 60 * 1000; // 1 minute before expiry
+const REQUEST_CLEANUP_INTERVAL_MS = 5 * 60 * 1000; // Clean up requests older than 5 minutes
+const MAX_RETRY_ATTEMPTS = 2; // Prevent infinite recursion
+
+const handleLogout = (number) => {
+    setTimeout(() => {
+        primitiveStorage.set(StorageKeys.Is401Blocked, true);
+    }, 1000);
+    primitiveStorage.set(StorageKeys.Is401BlockedTimestamp, Date.now());
+};
+
+const getRefreshTokenClosure = () => {
+    let runningPromise: Promise<RefreshTokenResponse> | null = null;
+    return async (authToken: string, refreshToken: string): Promise<RefreshTokenResponse> => {
+        if (runningPromise) {
+            return runningPromise;
+        }
+
+        runningPromise = (async () => {
+            try {
+                const isLoggedOut = primitiveStorage.getNumber(StorageKeys.Is401BlockedTimestamp);
+                if (isLoggedOut !== undefined) {
+                    handleLogout(1);
+                    throw new Error('User is logged out');
+                }
+
+                const response = await rotateRefreshToken({ authToken, refreshToken });
+                return response;
+            } catch (error) {
+                throw error instanceof Error ? error : new Error(String(error));
+            } finally {
+                runningPromise = null;
+            }
+        })();
+
+        return runningPromise;
+    };
+};
+
+const fetchRefreshToken = getRefreshTokenClosure();
+
+const getDefaultExpiryTime = (): number => {
+    const currentTimeMs = Date.now();
+    const thirtyMinutesMs = 30 * 60 * 1000; // Fixed comment
+    const futureTimeMs = currentTimeMs + thirtyMinutesMs;
+    return futureTimeMs;
+};
+
+// Improved pending requests management with cleanup
+const pendingRequests = new Map<string, PendingRequest>();
+
+// Cleanup old pending requests periodically
+setInterval(() => {
+    const now = Date.now();
+    for (const [key, request] of pendingRequests.entries()) {
+        if (now - request.timestamp > REQUEST_CLEANUP_INTERVAL_MS) {
+            pendingRequests.delete(key);
+        }
+    }
+}, REQUEST_CLEANUP_INTERVAL_MS);
+
+const getRequestKey = (config: AxiosRequestConfig): string => {
+    if (!config) {
+        AnalyticsManager.logEvent({
+            eventType: EventEnum.ApiClientDuplicateRequest,
+            eventName: 'no config found',
+            properties: {
+                config,
+            },
+        });
+        return '';
+    }
+
+    const { url, method, data, params, headers } = config;
+    const body = typeof data === 'string' ? data : JSON.stringify(data || {});
+    const query = typeof params === 'string' ? params : JSON.stringify(params || {});
+
+    return `${method?.toUpperCase()}:${url}:${body}:${query}:${headers?.Authorization || ''}`;
+};
+
+function generateShortDeterministicId(input: string, length = 10): string {
+    const hash = CryptoJS.SHA256(input);
+    return toBase62(hash, length);
+}
+
+const base62Chars = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+function toBase62(wordArray: CryptoJS.lib.WordArray, length = 10): string {
+    const hex = wordArray.toString(CryptoJS.enc.Hex);
+    const bigint = BigInt('0x' + hex);
+    let result = '';
+    let value = bigint;
+
+    while (value > 0n && result.length < length) {
+        result = base62Chars[Number(value % 62n)] + result;
+        value = value / 62n;
+    }
+
+    return result.padStart(length, '0');
+}
+
+const createRequestSignature = (config: AxiosRequestConfig, date: number): string => {
+    const url = new URL(config.url!, config.baseURL);
+    const method = config.method?.toUpperCase() || 'GET';
+
+    const sortedSearchParams = Array.from(url.searchParams.entries())
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(
+            ([key, value]) =>
+                `${decodeURIComponent(key)}=${decodeURIComponent(value)}`
+        )
+        .join('&');
+
+    let bodyString = '';
+    if (config.data) {
+        if (typeof config.data === 'string') {
+            try {
+                const parsedData = JSON.parse(config.data);
+                const sortObject = (obj: any): any => {
+                    if (Array.isArray(obj)) {
+                        return obj.map(sortObject);
+                    } else if (obj && typeof obj === 'object') {
+                        return Object.keys(obj)
+                            .sort()
+                            .reduce((result: any, key) => {
+                                result[key] = sortObject(obj[key]);
+                                return result;
+                            }, {});
+                    }
+                    return obj;
+                };
+                bodyString = JSON.stringify(sortObject(parsedData));
+            } catch {
+                bodyString = config.data;
+            }
+        } else {
+            bodyString = JSON.stringify(config.data);
+        }
+    }
+
+    const convertToUnicode = (str: string): string => {
+        return str.replace(/[^\u0000-\u007F]/g, (char) => {
+            return '\\u' + char.codePointAt(0)?.toString(16).padStart(4, '0');
+        });
+    };
+
+    const stringToSign = `${method}&${config.url?.split('?')[0] || ''
+        }&${sortedSearchParams}&${bodyString === '{}' ? '' : bodyString}&${Math.floor(
+            date / 1000
+        )}&4fc6a4f3b1110317`;
+
+    const hmac = CryptoJS.HmacSHA256(
+        convertToUnicode(stringToSign),
+        'b00b89993af92d1b1963177261649fff22f09f06e286bc4d3b0a89baf4fbe7ea'
+    );
+
+    return hmac.toString(CryptoJS.enc.Hex);
+};
+
+const ApiClient = async <TResponse>(
+    path: RequestInfo,
+    config?: RequestInit,
+    apiOrigin?: string,
+    retryCount: number = 0
+): Promise<TResponse> => {
+    let shortId = "";
+    try {
+        // Prevent infinite recursion
+        if (retryCount > MAX_RETRY_ATTEMPTS) {
+            throw new Error('Maximum retry attempts exceeded');
+        }
+
+        let baseUrl = API_ORIGIN;
+        const remoteBaseUrl = remoteConfig()?.getString('baseUrl');
+        if (remoteBaseUrl && remoteBaseUrl.includes('https://')) {
+            baseUrl = remoteBaseUrl;
+        }
+
+        //TODO: Remove this after testing
+        baseUrl = "https://vhagar.schmooze.tech"
+        const apiPath = `${apiOrigin ?? baseUrl}${path}`;
+
+        const authToken = primitiveStorage.getString(StorageKeys.AuthToken);
+        const isPreLoginPath = PRE_LOGIN_API_PATHS.some((preLoginPath) =>
+            apiPath.toString().includes(preLoginPath)
+        );
+        const has401Timestamp = primitiveStorage.getNumber(StorageKeys.Is401BlockedTimestamp);
+
+        if ((!authToken && !isPreLoginPath) || !!has401Timestamp) {
+            handleLogout(2);
+            throw new Error('No access token available for authenticated endpoint');
+        }
+
+        // Create consistent request configuration for both signature and axios
+        const requestConfig: AxiosRequestConfig = {
+            url: apiPath,
+            method: (config?.method as any) || 'GET',
+            data: config?.body,
+            params: '',
+            headers: config?.headers as AxiosHeaders,
+        };
+
+        const requestKey = getRequestKey(requestConfig);
+        shortId = generateShortDeterministicId(requestKey);
+
+        // Atomic check and set for pending requests
+        if (pendingRequests.has(shortId)) {
+            const properties = {
+                url: apiPath,
+                method: config?.method,
+                headers: config?.headers,
+                data: config?.body,
+                params: '',
+                pendingRequests: Array.from(pendingRequests.keys()),
+            };
+
+            AnalyticsManager.logEvent({
+                eventType: EventEnum.ApiClientDuplicateRequest,
+                eventName: 'Duplicate API Request',
+                properties,
+            });
+
+            throw new Error(`Duplicate request skipped: ${requestKey}`);
+        }
+
+        // Add to pending requests
+        pendingRequests.set(shortId, {
+            timestamp: Date.now(),
+            shortId,
+        });
+
+        try {
+            const date = Date.now();
+
+            // Use the same data format for both signature and request
+            let processedData: string | undefined;
+            if (config?.body) {
+                processedData = typeof config.body === 'string'
+                    ? config.body
+                    : JSON.stringify(config.body);
+            }
+
+
+            // Update request config with processed data
+            const signatureConfig = {
+                ...requestConfig,
+                data: processedData,
+            };
+
+            const requestSignature = createRequestSignature(signatureConfig, date);
+            const clientSignature = getClientSignature(date, requestSignature);
+            const commonHeaders = getCommonHeaders();
+
+            const authTokenExpiryTime = primitiveStorage.getNumber(StorageKeys.AuthTokenExpiryTime);
+            const refreshToken = primitiveStorage.getString(StorageKeys.RefreshToken);
+
+            const headers = {
+                ...(config?.headers || {}),
+                Accept: 'application/json',
+                ...commonHeaders,
+                ClientSignature: clientSignature,
+                Authorization: authToken || '',
+            };
+
+            // Handle token refresh with proper error handling
+            if (
+                authToken &&
+                authTokenExpiryTime &&
+                Date.now() > authTokenExpiryTime - TOKEN_REFRESH_BUFFER_MS &&
+                !apiPath.includes('rotate-refresh-tokens')
+            ) {
+                try {
+                    const refreshTokenResponse = await fetchRefreshToken(
+                        authToken || '',
+                        refreshToken || ''
+                    );
+
+                    primitiveStorage.set(StorageKeys.AuthToken, refreshTokenResponse.authToken);
+                    primitiveStorage.set(
+                        StorageKeys.AuthTokenExpiryTime,
+                        refreshTokenResponse.authTokenExpiresIn
+                            ? Date.now() + refreshTokenResponse.authTokenExpiresIn * 1000
+                            : getDefaultExpiryTime()
+                    );
+                    primitiveStorage.set(StorageKeys.RefreshToken, refreshTokenResponse.refreshToken);
+                    // Retry with incremented count
+                    pendingRequests.delete(shortId);
+                    headers.Authorization = refreshTokenResponse.authToken;
+                } catch (error) {
+                    handleLogout(3);
+                    AnalyticsManager.logEvent({
+                        eventType: EventEnum.RotateRefreshTokenFailed,
+                        eventName: 'Refresh Token Failed',
+                        properties: {
+                            error: error instanceof Error ? error.message : String(error),
+                        },
+                    });
+                    throw error instanceof Error ? error : new Error(String(error));
+                }
+            }
+
+            const response = await axiosClient.request<TResponse>({
+                url: apiPath,
+                data: processedData,
+                method: signatureConfig.method,
+                headers: headers,
+            });
+
+            return response.data;
+        } catch (error) {
+            throw error;
+        }
+    } catch (err) {
+        const error = err instanceof Error ? err : new Error(String(err));
+        const statusCode = err?.status;
+        const errorCodeMapping =
+            NetworkErrorHandler.ErrorCodeMapping[statusCode] ?? NetworkError.NoAction;
+        if (errorCodeMapping === NetworkError.Logout) {
+            handleLogout(4);
+        } else if (errorCodeMapping === NetworkError.Blacklisted) {
+            await keychainStorage.setItemAsync(StorageKeys.IsBlacklisted, 'true');
+            primitiveStorage.set(StorageKeys.IsAssasinBlocked, true);
+        } else if (errorCodeMapping === NetworkError.RotateRefreshToken) {
+            primitiveStorage.set(StorageKeys.RotateRefreshToken, true);
+        }
+        throw error;
+    } finally {
+        pendingRequests.delete(shortId);
+    }
+};
+
+export default ApiClient;

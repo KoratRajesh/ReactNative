@@ -11,7 +11,7 @@ import getClientSignature from './getClientSignature';
 import getCommonHeaders from './getCommonHeaders';
 import remoteConfig from '@react-native-firebase/remote-config';
 import { rotateRefreshToken } from '@api';
-
+import ApiClient from './ApiClient';
 const PRE_LOGIN_API_PATHS = [
   '/iam-svc/v1/auth/authorize',
   '/iam-svc/v1/auth/otp/send',
@@ -442,4 +442,4 @@ const fetcher = async <TResponse>(
   throw new Error(readableLlogs, extraInfo);
 };
 
-export default fetcher;
+export default ApiClient
