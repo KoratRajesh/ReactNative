@@ -1,12 +1,13 @@
+import * as Crypto from 'expo-crypto';
+
+import { Logger, QueryKeyGenerator } from '@utils';
+import { UseMutationOptions, useMutation } from '@tanstack/react-query';
+
+import { UserProfile } from '@types';
 import { sendFacebookConversionEvent } from '@api';
-import { useAuth } from '@hooks/auth';
+import { useFetchInitData } from './misc';
 import { useQueryClient } from '@providers';
 
-import { useMutation, UseMutationOptions } from '@tanstack/react-query';
-import { UserProfile } from '@types';
-import { Logger, QueryKeyGenerator } from '@utils';
-import * as Crypto from 'expo-crypto';
-import { useFetchInitData } from './misc';
 type SnapchatConversionEvent = typeof sendFacebookConversionEvent;
 type ApiParams = Parameters<SnapchatConversionEvent>[0];
 type ApiReturnType = ReturnType<SnapchatConversionEvent>;
@@ -20,15 +21,11 @@ type Options = Omit<
   'mutationFn'
 >;
 const useSendSnapchatMutation = ({ onError, ...options }: Options) => {
-  const token = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
   const { data: creds } = useFetchInitData({
     select: (data) => data.credentials,
   });
 
-  if (!token) {
-    throw Error('not auth');
-  }
   const mutation = useMutation({
     mutationFn: async ({ eventName }) => {
       const data = queryClient.getQueryData<UserProfile>(
