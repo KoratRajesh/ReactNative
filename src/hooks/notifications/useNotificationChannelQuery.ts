@@ -1,9 +1,9 @@
 import { QueryKeyGenerator, retryCondition, retryDelayCondition } from '@utils';
 import { useAuth, useSignInStatus } from '../auth';
 
+import { Platform } from 'react-native';
 import { createChannelGroups } from '@api';
 import { useQuery } from '@tanstack/react-query';
-import { Platform } from 'react-native';
 
 const useNotificationChannelQuery = () => {
   const authToken = useAuth((auth) => auth.token);

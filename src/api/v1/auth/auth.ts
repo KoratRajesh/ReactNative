@@ -195,6 +195,7 @@ const authorizeUser = async ({
       access_token_expires_in: number;
       refresh_token: string;
       user_id: number;
+      is_new_user_created: boolean;
     };
   }>(`/iam-svc${PATH_PREFIX}/authorize`, {
     body,
@@ -205,6 +206,7 @@ const authorizeUser = async ({
     authTokenExpiresIn: response.data.access_token_expires_in,
     refreshToken: response.data.refresh_token,
     userId: response.data.user_id,
+    isNewUserCreated: response.data.is_new_user_created,
   };
 };
 

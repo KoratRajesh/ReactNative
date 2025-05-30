@@ -4,6 +4,7 @@ import {
   SHAREABLE_PLATFORM_LIST,
   useFetchInitData,
   useFetchReferralCard,
+  useInitDataMutation,
   useUserDetailsQuery,
 } from '@hooks';
 import { colors, dimensions } from '@foundation';
@@ -18,21 +19,28 @@ import {
 } from '@hooks/memeData/useShareMemeMutation/utils';
 import { useCallback, useEffect, useState } from 'react';
 
+import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import { FlatList } from 'react-native-gesture-handler';
 import { LoadingModal } from '@components';
 import { PlatformList } from '@navigation/flows/PostOnboarding/screens/Home/screens/MemeSwipe/components/MemeShareSheet/components/PlatformSection/types';
 import { PlatformTile } from '@navigation/flows/PostOnboarding/screens/Home/screens/MemeSwipe/components/MemeShareSheet/components';
-import { checkIsAppInstalled } from '@utils';
-import { saveToLibraryAsync } from 'expo-media-library';
 import { Props } from './types';
+import { checkIsAppInstalled } from '@utils';
+import { nonLoggedInFacebookEvent } from '@api';
+import { saveToLibraryAsync } from 'expo-media-library';
 
 const SharePlatformList = ({ onTapPlatform }: Props) => {
   const { data: message } = useFetchReferralCard({
     select: (data) => data.shareMessage,
   });
-  const { data: credentials } = useFetchInitData({
-    select: (data) => data.credentials,
+  const { data: initData } = useFetchInitData({
+    select: (data) => ({
+      credentials: data.credentials,
+      userAppConfig: data.userAppConfig,
+    }),
   });
+
+  const { mutate: initMutate } = useInitDataMutation();
 
   const { data } = useUserDetailsQuery();
 
@@ -117,7 +125,7 @@ const SharePlatformList = ({ onTapPlatform }: Props) => {
               type: 'image',
               isLocal: true,
               message,
-              instaAppId: credentials?.instagramAppId,
+              instaAppId: initData?.credentials?.instagramAppId,
             });
             break;
           case 'Text':
@@ -167,6 +175,21 @@ const SharePlatformList = ({ onTapPlatform }: Props) => {
           },
         });
         if (onTapPlatform) onTapPlatform();
+        if (!initData?.userAppConfig.adEvents['first_invite_sent']) {
+          initMutate({
+            adEvents: {
+              ...initData?.userAppConfig.adEvents,
+              first_invite_sent: true,
+            },
+          });
+          AnalyticsManager.sendAppEventToAdjust(
+            AdjustEventTokenEnum.InviteFriendsInviteSent
+          );
+          nonLoggedInFacebookEvent({
+            eventName: 'invite_friends_invite_sent',
+          });
+          AnalyticsManager.registerAdsEvent('invite_friends_invite_sent');
+        }
         return;
       }
 
@@ -269,8 +292,10 @@ const SharePlatformList = ({ onTapPlatform }: Props) => {
       // );
     },
     [
-      credentials?.instagramAppId,
       data?.obfuscatedReferrerId,
+      initData?.credentials?.instagramAppId,
+      initData?.userAppConfig.adEvents,
+      initMutate,
       message,
       onTapPlatform,
     ]
