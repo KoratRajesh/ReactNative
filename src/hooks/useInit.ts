@@ -19,7 +19,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { getDeviceKey, QueryKeyGenerator } from '@utils';
 
 import { useQueryClient } from '@providers';
-import { getInitData } from '@api';
+import { getInitData, nonLoggedInFacebookEvent } from '@api';
 import {
   useWelcomeApiQuery,
   useAppsflyerAppOpenAttributionMutation,
@@ -122,6 +122,15 @@ const useInit = () => {
   const logAppEvents = async () => {
     if (sentAppOpenEvent.current) return;
     sentAppOpenEvent.current = true;
+    if (!primitiveStorage.getBoolean(MetaInfoStorageKeys.InstallEventSent)) {
+      primitiveStorage.set(MetaInfoStorageKeys.InstallEventSent, true);
+      AnalyticsManager.sendAppEventToAdjust(AdjustEventTokenEnum.AppInstalled);
+      AnalyticsManager.registerAdsEvent('app_installed');
+      nonLoggedInFacebookEvent({
+        eventName: 'App Installed',
+      });
+    }
+
     const { isNewUser } = await getDeviceKey();
     if (isNewUser) AnalyticsManager.registerAdsEvent('first_open_install');
     AnalyticsManager.logEvent({

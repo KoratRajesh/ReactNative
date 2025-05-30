@@ -232,6 +232,7 @@ class AnalyticsManager {
       [AdjustEventTokenEnum.MatchReactedFemale]: 'qfpy9p',
       [AdjustEventTokenEnum.FirstMemeSwipeMale]: '2wkirm',
       [AdjustEventTokenEnum.FirstMemeSwipeFemale]: 'uxryq1',
+      [AdjustEventTokenEnum.AppInstalled]: '5dmrcg',
     };
     const event = new AdjustEvent(eventNameToTokenMap[eventName]);
     if (properties) {
@@ -267,6 +268,7 @@ export enum AdjustEventTokenEnum {
   UnderageUser = 'Underage User',
   UserVerified = 'User Verified',
   FirstTimeInstall = 'First Time Install',
+  AppInstalled = 'App Installed',
   NewUserCreated = 'New User Created',
   OldUserLoggedIn = 'Old User Logged In',
   InviteFriendsInviteSent = 'Invite Friends - Invite Sent',

@@ -1,6 +1,6 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Logger, getDeviceKey } from '@utils';
-import { StorageKeys, primitiveStorage } from '@storage';
+import { MetaInfoStorageKeys, StorageKeys, primitiveStorage } from '@storage';
 import auth, { FirebaseAuthTypes } from '@react-native-firebase/auth';
 import {
   deleteAccount,
@@ -46,6 +46,7 @@ const useAuth = create<Auth>((set, get) => ({
       await GoogleSignin.signOut();
       await auth().signOut();
       primitiveStorage.clearAll();
+      primitiveStorage.set(MetaInfoStorageKeys.InstallEventSent, true);
       set({
         token: null,
         refreshToken: null,
@@ -55,6 +56,7 @@ const useAuth = create<Auth>((set, get) => ({
       queryClient.clear();
     } catch (e) {
       primitiveStorage.clearAll();
+      primitiveStorage.set(MetaInfoStorageKeys.InstallEventSent, true);
       set({
         token: null,
         refreshToken: null,
@@ -73,6 +75,7 @@ const useAuth = create<Auth>((set, get) => ({
 
     if (!auth().currentUser) {
       primitiveStorage.clearAll();
+      primitiveStorage.set(MetaInfoStorageKeys.InstallEventSent, true);
       set({
         token: null,
         refreshToken: null,
@@ -137,6 +140,7 @@ const useAuth = create<Auth>((set, get) => ({
     } catch (e) {
       if (e.message === 'Unauthorized' || e.message === 'Blacklisted') {
         await primitiveStorage.clearAll();
+        primitiveStorage.set(MetaInfoStorageKeys.InstallEventSent, true);
         set({ token: null, meta: { isOnboardingComplete: null } });
         if (!auth().currentUser) return;
         await auth().signOut();
@@ -218,6 +222,7 @@ const useAuth = create<Auth>((set, get) => ({
               });
             } else {
               primitiveStorage.clearAll();
+              primitiveStorage.set(MetaInfoStorageKeys.InstallEventSent, true);
               set({ token: null, meta: { isOnboardingComplete: null } });
             }
           }
@@ -227,6 +232,7 @@ const useAuth = create<Auth>((set, get) => ({
           set({ token: get().token, meta: { isOnboardingComplete: false } });
         } else {
           primitiveStorage.clearAll();
+          primitiveStorage.set(MetaInfoStorageKeys.InstallEventSent, true);
           set({ token: null, meta: { isOnboardingComplete: null } });
         }
       }
@@ -270,6 +276,7 @@ const useAuth = create<Auth>((set, get) => ({
             'Due to suspicious activity, you have been disabled from using this app.',
         });
         await primitiveStorage.clearAll();
+        primitiveStorage.set(MetaInfoStorageKeys.InstallEventSent, true);
         set({ token: null, meta: { isOnboardingComplete: null } });
         if (!auth().currentUser) return;
         await auth().signOut();
@@ -372,6 +379,7 @@ const useAuth = create<Auth>((set, get) => ({
             'Due to suspicious activity, you have been disabled from using this app.',
         });
         await primitiveStorage.clearAll();
+        primitiveStorage.set(MetaInfoStorageKeys.InstallEventSent, true);
         set({ token: null, meta: { isOnboardingComplete: null } });
         if (!auth().currentUser) return;
         await auth().signOut();
@@ -422,6 +430,7 @@ const useAuth = create<Auth>((set, get) => ({
             'Due to suspicious activity, you have been disabled from using this app.',
         });
         await primitiveStorage.clearAll();
+        primitiveStorage.set(MetaInfoStorageKeys.InstallEventSent, true);
         set({ token: null, meta: { isOnboardingComplete: null } });
         if (!auth().currentUser) return;
         await auth().signOut();
@@ -524,6 +533,7 @@ const useAuth = create<Auth>((set, get) => ({
     try {
       await signOut({ authToken: token, deviceKey });
       primitiveStorage.clearAll();
+      primitiveStorage.set(MetaInfoStorageKeys.InstallEventSent, true);
       set({
         token: null,
         refreshToken: null,
@@ -533,6 +543,7 @@ const useAuth = create<Auth>((set, get) => ({
       queryClient.clear();
     } catch (e) {
       primitiveStorage.clearAll();
+      primitiveStorage.set(MetaInfoStorageKeys.InstallEventSent, true);
       set({
         token: null,
         refreshToken: null,
@@ -571,6 +582,7 @@ const useAuth = create<Auth>((set, get) => ({
       await GoogleSignin.signOut();
       await auth().signOut();
       primitiveStorage.clearAll();
+      primitiveStorage.set(MetaInfoStorageKeys.InstallEventSent, true);
       AnalyticsManager.sendAppEventToAdjust(
         AdjustEventTokenEnum.DeletedAccount
       );
@@ -589,6 +601,7 @@ const useAuth = create<Auth>((set, get) => ({
       await GoogleSignin.signOut();
       await auth().signOut();
       primitiveStorage.clearAll();
+      primitiveStorage.set(MetaInfoStorageKeys.InstallEventSent, true);
       set({
         token: null,
         refreshToken: null,
