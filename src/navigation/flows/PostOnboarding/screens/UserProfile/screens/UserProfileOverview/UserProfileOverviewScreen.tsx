@@ -344,9 +344,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         <LatestInsightInfoPlCard
           onTapAddToProfile={() => navigateToPersonalityInsights('That’s me')}
           onTapOpenInsightHome={() => navigateToPersonalityInsights()}
-          onTapShareInsight={() =>
-            navigateToPersonalityInsights('Visible on profile')
-          }
           onTapViewPersonality={() =>
             navigateToPersonalityInsights('To review')
           }

@@ -65,6 +65,20 @@ const styles = StyleSheet.create({
   insightText: {
     color: colors.typography.onyx,
   },
+  loaderBg: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: colors.common.black,
+    opacity: 0.6,
+  },
+  loaderLottie: {
+    aspectRatio: 1,
+    height: dimensions[15],
+  },
+  loaderWrap: {
+    alignItems: 'center',
+    flex: 1,
+    justifyContent: 'center',
+  },
   newTag: {
     backgroundColor: colors.greenShades.matchRecCard,
     borderRadius: borderRadii.full,
@@ -73,6 +87,15 @@ const styles = StyleSheet.create({
     paddingVertical: 1,
   },
   newText: { color: colors.typography.vampireBlack },
+  shareCardWrapper: {
+    borderRadius: borderRadii.lg,
+    left: -9999,
+    marginHorizontal: dimensions[5],
+    opacity: 1,
+    overflow: 'hidden',
+    position: 'absolute',
+    top: -9999,
+  },
   titleText: {
     color: colors.common.white,
   },

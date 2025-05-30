@@ -1,6 +1,8 @@
-import { Pressable, View } from 'react-native';
+import ViewShot, { captureRef } from 'react-native-view-shot';
+import { Modal, Pressable, View } from 'react-native';
 import {
   ArrowIcon,
+  BottomSheetRef,
   Divider,
   PlusIcon,
   ShareIcon,
@@ -10,17 +12,21 @@ import {
 import { colors } from '@foundation';
 import {
   useFetchMyProfileMemeInsightsQuery,
+  useInsightShareUrlMutation,
   usePaginatedMemeInsightsQuery,
 } from '@hooks';
 import { LinearGradient } from 'expo-linear-gradient';
 import FastImage from 'react-native-fast-image';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import styles from './styles';
 import AnimatedLottieView from 'lottie-react-native';
 import SwipeMemesToRevealView from '../SwipeMemesToRevealView';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { LatestInsightAddToProfileProps, Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import PersonalityInsightsMainCard from '../PersonalityInsightsMainCard';
+import { uploadImageToS3 } from '@api';
+import PersonalityInsightsShareSheet from '../PersonalityInsightsShareSheet';
 
 const FIXED_HEIGHT = 44;
 
@@ -28,7 +34,6 @@ const LatestInsightInfoPlCard = ({
   onTapOpenInsightHome,
   onTapViewPersonality,
   onTapAddToProfile,
-  onTapShareInsight,
 }: Props) => {
   const { data: insights } = usePaginatedMemeInsightsQuery({
     insights_type: 'ALL',
@@ -40,8 +45,15 @@ const LatestInsightInfoPlCard = ({
   const selectedInsight = useMemo(() => {
     const allInsights =
       insights?.pages?.flatMap((page) => page.insights.all) ?? [];
-    return allInsights.length > 0 ? allInsights[0] : null;
-  }, [insights]);
+    if (allInsights.length === 0) return null;
+    const [first, second] = allInsights;
+    const isNotRelatable = first.status === 'NOT_RELATABLE';
+    const noFeedback = !feedbackInsighId || first.id !== feedbackInsighId;
+    if (isNotRelatable && noFeedback && second !== undefined) {
+      return second;
+    }
+    return first;
+  }, [insights, feedbackInsighId]);
 
   const haveFeedback =
     selectedInsight != null &&
@@ -92,7 +104,6 @@ const LatestInsightInfoPlCard = ({
       <LatestInsightAddToProfileCard
         insight={selectedInsight}
         onTapAddToProfile={onTapAddToProfile}
-        onTapShareInsight={onTapShareInsight}
         onTapViewPersonality={onTapViewPersonality}
       />
     );
@@ -108,7 +119,6 @@ const LatestInsightAddToProfileCard = ({
   insight,
   onTapViewPersonality,
   onTapAddToProfile,
-  onTapShareInsight,
 }: LatestInsightAddToProfileProps) => {
   const [imageWidth, setImageWidth] = useState(0);
   const onImageLoad = (event) => {
@@ -124,6 +134,53 @@ const LatestInsightAddToProfileCard = ({
   const isAddedInProfile = myInsights.some((pi) => pi.id === insight?.id);
   const isNotRelatable = insight?.status === 'NOT_RELATABLE';
 
+  const shareInsightRef = useRef<ViewShot>(null);
+  const timestamp = new Date().toISOString().replace(/[:.-]/g, '');
+  const newFileName = `Schmooze_${timestamp}.png`;
+  const [shareImageUrl, setShareImageUrl] = useState('');
+  const [loading, setLoading] = useState(false);
+  const shareBottomSheetRef = useRef<BottomSheetRef>(null);
+  const { mutate: shareUrlMutate } = useInsightShareUrlMutation({});
+
+  const hideNewTag =
+    primitiveStorage.getBoolean(MetaInfoStorageKeys.InsightOpened) ??
+    isRelatable;
+
+  const onPressShareInsight = async () => {
+    if (insight.shareUrl) {
+      setShareImageUrl(insight.shareUrl);
+      shareBottomSheetRef.current?.present();
+      return;
+    }
+    setLoading(true);
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    captureRef(shareInsightRef, {
+      format: 'png',
+      quality: 1,
+    }).then(
+      async (uri) => {
+        const formattedUri = `file://${uri}`;
+        setShareImageUrl(formattedUri);
+        const response = await uploadImageToS3({
+          filePath: uri,
+          type: 'SCHMOOZE_INSIGHTS',
+          // mime: 'png',
+        });
+        shareUrlMutate({
+          insightId: insight.id,
+          shareUrl: response?.url ?? '',
+        });
+        setShareImageUrl(response?.url ?? '');
+        setLoading(false);
+        shareBottomSheetRef.current?.present();
+      },
+      (error) => {
+        console.error('Snapshot failed:', error);
+        setLoading(false);
+      }
+    );
+  };
+
   const eventSend = (section: string) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.MyProfileScreen,
@@ -137,7 +194,7 @@ const LatestInsightAddToProfileCard = ({
   const onAddToProfile = () => {
     if (isAddedInProfile) {
       eventSend('Share');
-      onTapShareInsight();
+      onPressShareInsight();
     } else if (isRelatable) {
       eventSend('Add to profile');
       onTapAddToProfile();
@@ -168,95 +225,132 @@ const LatestInsightAddToProfileCard = ({
   }
 
   return (
-    <View style={styles.wrapper}>
-      <LinearGradient
-        colors={insight.gradient}
-        style={styles.gradientHeaderBg}
-      />
-      <FastImage
-        source={{ uri: insight.pattern, cache: 'immutable' }}
-        style={styles.bgImage}
-      />
-      <View style={styles.titleWrap}>
-        <StyledText style={styles.titleText} variant="h4">
-          {`${
-            isAddedInProfile
-              ? 'Show off your personality'
-              : isRelatable
-              ? 'Show your personality to matches'
-              : 'Is this really you?'
-          }`}
-        </StyledText>
-        <Show when={!isRelatable}>
-          <View style={styles.newTag}>
-            <StyledText style={styles.newText} variant="c1-m">
-              New
+    <>
+      <View style={styles.wrapper}>
+        <LinearGradient
+          colors={insight.gradient}
+          style={styles.gradientHeaderBg}
+        />
+        <FastImage
+          source={{ uri: insight.pattern, cache: 'immutable' }}
+          style={styles.bgImage}
+        />
+        <View style={styles.titleWrap}>
+          <StyledText style={styles.titleText} variant="h4">
+            {`${
+              isAddedInProfile
+                ? 'Show off your personality'
+                : isRelatable
+                ? 'Show your personality to matches'
+                : 'Is this really you?'
+            }`}
+          </StyledText>
+          <Show when={!hideNewTag}>
+            <View style={styles.newTag}>
+              <StyledText style={styles.newText} variant="c1-m">
+                New
+              </StyledText>
+            </View>
+          </Show>
+        </View>
+        <View style={styles.insideWrap}>
+          <View style={styles.infoWrap}>
+            <FastImage
+              resizeMode="contain"
+              source={{ uri: insight.graphic, cache: 'immutable' }}
+              style={[
+                styles.graphics,
+                {
+                  width: imageWidth,
+                },
+              ]}
+              onLoad={onImageLoad}
+            />
+
+            <StyledText
+              numberOfLines={2}
+              style={styles.insightText}
+              variant="b2-m"
+            >
+              {insight.insightText}
             </StyledText>
           </View>
-        </Show>
-      </View>
-      <View style={styles.insideWrap}>
-        <View style={styles.infoWrap}>
-          <FastImage
-            resizeMode="contain"
-            source={{ uri: insight.graphic, cache: 'immutable' }}
-            style={[
-              styles.graphics,
-              {
-                width: imageWidth,
-              },
-            ]}
-            onLoad={onImageLoad}
-          />
-
-          <StyledText
-            numberOfLines={2}
-            style={styles.insightText}
-            variant="b2-m"
-          >
-            {insight.insightText}
-          </StyledText>
-        </View>
-        <Divider color={colors.divider.dividerWhiteDiv} />
-        <Pressable style={styles.buttonWrapper} onPress={onAddToProfile}>
-          <Show
-            when={isAddedInProfile}
-            fallback={
-              <Show
-                when={isRelatable}
-                fallback={
+          <Divider color={colors.divider.dividerWhiteDiv} />
+          <Pressable style={styles.buttonWrapper} onPress={onAddToProfile}>
+            <Show
+              when={isAddedInProfile}
+              fallback={
+                <Show
+                  when={isRelatable}
+                  fallback={
+                    <>
+                      <StyledText style={styles.buttonText}>
+                        View personality
+                      </StyledText>
+                      <ArrowIcon color={colors.primary.yaleBlue} size={14} />
+                    </>
+                  }
+                >
                   <>
+                    <PlusIcon color={colors.primary.yaleBlue} size={18} />
                     <StyledText style={styles.buttonText}>
-                      View personality
+                      Add to profile
                     </StyledText>
-                    <ArrowIcon color={colors.primary.yaleBlue} size={14} />
                   </>
-                }
-              >
-                <>
-                  <PlusIcon color={colors.primary.yaleBlue} size={18} />
-                  <StyledText style={styles.buttonText}>
-                    Add to profile
-                  </StyledText>
-                </>
-              </Show>
-            }
-          >
-            <>
-              <ShareIcon
-                color={colors.primary.yaleBlue}
-                size={16}
-                strokeWidth={2.2}
-              />
-              <StyledText style={styles.buttonText}>
-                Share with friends
-              </StyledText>
-            </>
-          </Show>
-        </Pressable>
+                </Show>
+              }
+            >
+              <>
+                <ShareIcon
+                  color={colors.primary.yaleBlue}
+                  size={16}
+                  strokeWidth={2.2}
+                />
+                <StyledText style={styles.buttonText}>
+                  Share with friends
+                </StyledText>
+              </>
+            </Show>
+          </Pressable>
+        </View>
       </View>
-    </View>
+      <ViewShot
+        ref={shareInsightRef}
+        options={{ format: 'png', quality: 1, fileName: newFileName }}
+        style={styles.shareCardWrapper}
+      >
+        {isAddedInProfile ? (
+          <PersonalityInsightsMainCard forShareInsightUI insight={insight} />
+        ) : null}
+      </ViewShot>
+      <PersonalityInsightsShareSheet
+        ref={shareBottomSheetRef}
+        data={{
+          insightId: insight.id,
+          shareUrl: shareImageUrl,
+        }}
+        onSubmit={() => {}}
+        onDismiss={() => {
+          shareBottomSheetRef.current?.dismiss();
+        }}
+      />
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={loading}
+      >
+        <View style={styles.loaderWrap}>
+          <View style={styles.loaderBg} />
+          <AnimatedLottieView
+            autoPlay
+            loop
+            cacheComposition={false}
+            source={require('@lottie/common/loader.json')}
+            style={styles.loaderLottie}
+          />
+        </View>
+      </Modal>
+    </>
   );
 };
-
-//event  section: Fallback

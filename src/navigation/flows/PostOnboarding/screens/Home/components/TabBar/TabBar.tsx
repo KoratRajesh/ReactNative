@@ -94,6 +94,12 @@ const TabBar = ({ navigation, state }: Props) => {
         // if (data?.chatroomDetails.chatroomType[type].chatroomId) {
 
         // } else navigation.navigate('AIBot');
+      } else if (route.name === 'Insights') {
+        navigation.navigate('MemePersonalityInsights', {
+          screen: 'PersonalityInsightsHome',
+          params: {},
+        });
+        return;
       } else if (!isActive && !event.defaultPrevented) {
         /**
          * The `merge: true` option makes sure that the params inside the tab screen are

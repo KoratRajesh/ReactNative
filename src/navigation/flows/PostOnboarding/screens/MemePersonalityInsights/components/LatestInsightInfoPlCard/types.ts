@@ -4,12 +4,10 @@ export interface Props {
   onTapOpenInsightHome: () => void;
   onTapViewPersonality: () => void;
   onTapAddToProfile: () => void;
-  onTapShareInsight: () => void;
 }
 
 export interface LatestInsightAddToProfileProps {
   insight: MemeInsight;
   onTapViewPersonality: () => void;
   onTapAddToProfile: () => void;
-  onTapShareInsight: () => void;
 }

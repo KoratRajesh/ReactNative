@@ -2045,6 +2045,7 @@ const PostOnboardingFlow = () => {
                   );
                   return exists ? list : [transformedInsightData, ...list];
                 };
+                primitiveStorage.set(MetaInfoStorageKeys.InsightOpened, false);
                 client.setQueryData<MemeInsightQueryData>(
                   QueryKeyGenerator.MemeInsightsData('ALL'),
                   (prev) => {

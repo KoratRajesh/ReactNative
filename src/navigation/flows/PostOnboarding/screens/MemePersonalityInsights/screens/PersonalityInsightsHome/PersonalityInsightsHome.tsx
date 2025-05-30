@@ -48,6 +48,7 @@ import { uploadImageToS3 } from '@api';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MemeInsight } from '@api/v2/meme-insights/types';
 import { InsightFilter } from '../../components/PiFiltersList/types';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 const gradientHeaderBg = ['#050D17', '#061522', '#071A15'];
 const PersonalityInsightsHome = ({ navigation, route }: Props) => {
@@ -215,6 +216,12 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
       }
     }
   }, [filterList, route.params?.section]);
+
+  useEffect(() => {
+    setTimeout(() => {
+      primitiveStorage.set(MetaInfoStorageKeys.InsightOpened, true);
+    }, 5000);
+  }, []);
 
   useEffect(() => {
     if (route.params?.forAddInsight && !changeTabRef.current) {
