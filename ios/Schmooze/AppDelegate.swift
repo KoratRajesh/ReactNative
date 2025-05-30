@@ -88,7 +88,7 @@ public class AppDelegate: ExpoAppDelegate, UNUserNotificationCenterDelegate {
     window?.makeKeyAndVisible()
     self.weBridge = WEGWebEngageBridge()
     WebEngage.sharedInstance().pushNotificationDelegate = self.weBridge
-    WebEngage.sharedInstance().application(application, didFinishLaunchingWithOptions: launchOptions, notificationDelegate: self.weBridge, autoRegister: true)
+    WebEngage.sharedInstance().application(application, didFinishLaunchingWithOptions: launchOptions, notificationDelegate: self.weBridge, autoRegister: false)
       return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
