@@ -88,25 +88,7 @@ public class AppDelegate: ExpoAppDelegate, UNUserNotificationCenterDelegate {
     window?.makeKeyAndVisible()
     self.weBridge = WEGWebEngageBridge()
     WebEngage.sharedInstance().pushNotificationDelegate = self.weBridge
-    WebEngage.sharedInstance().application(application, didFinishLaunchingWithOptions: launchOptions, notificationDelegate: self.weBridge, autoRegister: false)
-    // MARK: - Manual APNs Registration
-        if #available(iOS 10.0, *) {
-            let center = UNUserNotificationCenter.current()
-            center.delegate = self
-            center.requestAuthorization(options: [.alert, .sound, .badge]) { granted, error in
-                if granted {
-                    DispatchQueue.main.async {
-                        UIApplication.shared.registerForRemoteNotifications()
-                    }
-                } else if let error = error {
-                    print("❌ Notification permission error: \(error)")
-                }
-            }
-        } else {
-            let settings = UIUserNotificationSettings(types: [.alert, .badge, .sound], categories: nil)
-            UIApplication.shared.registerUserNotificationSettings(settings)
-            UIApplication.shared.registerForRemoteNotifications()
-        }
+    WebEngage.sharedInstance().application(application, didFinishLaunchingWithOptions: launchOptions, notificationDelegate: self.weBridge, autoRegister: true)
       return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
