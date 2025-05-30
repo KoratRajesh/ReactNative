@@ -405,7 +405,7 @@ const transformInitData = (rawData: Init_Raw) => {
     },
     insightsConfig: {
       emptyStateText: rawData.insights_config?.empty_state_text,
-      emptyStateImages: rawData.insights_config.empty_state_images,
+      emptyStateImages: rawData.insights_config?.empty_state_images,
     },
   };
   return transformedData;
