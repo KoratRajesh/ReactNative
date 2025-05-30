@@ -221,6 +221,18 @@ class AnalyticsManager {
       [AdjustEventTokenEnum.RepeatPurchase]: 'l2xv4y',
       [AdjustEventTokenEnum.UnderageUser]: 'aycdjj',
       [AdjustEventTokenEnum.UserVerified]: 'seiac8',
+      [AdjustEventTokenEnum.FirstTimeInstall]: 'fncr70',
+      [AdjustEventTokenEnum.NewUserCreated]: 'eji5qf',
+      [AdjustEventTokenEnum.OldUserLoggedIn]: 'ee1cmg',
+      [AdjustEventTokenEnum.InviteFriendsInviteSent]: 'n6172a',
+      [AdjustEventTokenEnum.InviteFriendsNewUserSignup]: 'h3lfen',
+      [AdjustEventTokenEnum.MatchSuccessMale]: 'f9fdoi',
+      [AdjustEventTokenEnum.MatchSuccessFemale]: 'k84ips',
+      [AdjustEventTokenEnum.MatchReactedMale]: 'k2w0dv',
+      [AdjustEventTokenEnum.MatchReactedFemale]: 'qfpy9p',
+      [AdjustEventTokenEnum.FirstMemeSwipeMale]: '2wkirm',
+      [AdjustEventTokenEnum.FirstMemeSwipeFemale]: 'uxryq1',
+      [AdjustEventTokenEnum.AppInstalled]: '5dmrcg',
     };
     const event = new AdjustEvent(eventNameToTokenMap[eventName]);
     if (properties) {
@@ -255,6 +267,18 @@ export enum AdjustEventTokenEnum {
   RepeatPurchase = 'Repeat Purchase',
   UnderageUser = 'Underage User',
   UserVerified = 'User Verified',
+  FirstTimeInstall = 'First Time Install',
+  AppInstalled = 'App Installed',
+  NewUserCreated = 'New User Created',
+  OldUserLoggedIn = 'Old User Logged In',
+  InviteFriendsInviteSent = 'Invite Friends - Invite Sent',
+  InviteFriendsNewUserSignup = 'Invite Friends - New User Signup',
+  MatchSuccessMale = 'Match Success - Male',
+  MatchSuccessFemale = 'Match Success - Female',
+  MatchReactedMale = 'Match Reacted - Male',
+  MatchReactedFemale = 'Match Reacted - Female',
+  FirstMemeSwipeMale = 'First Meme Swipe - Male',
+  FirstMemeSwipeFemale = 'First Meme Swipe - Female',
 }
 
 export default AnalyticsManager;

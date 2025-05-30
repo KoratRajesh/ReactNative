@@ -75,4 +75,5 @@ export enum MetaInfoStorageKeys {
   FcUserPreviousRank = 'meta.fcUserPreviousRank',
   LastFeedbackInsightId = 'meta.lastFeedbackInsightId',
   InsightOpened = 'meta.insightOpened',
+  InstallEventSent = 'meta.installEventSent',
 }

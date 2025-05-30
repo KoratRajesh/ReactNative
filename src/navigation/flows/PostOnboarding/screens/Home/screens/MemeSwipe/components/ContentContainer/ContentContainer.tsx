@@ -53,7 +53,9 @@ const ContentContainer = ({
   const { showSheet: showMemeShareSheet } = useMemeShareSheet();
   const navigation = useNavigation<NavigationProp>();
   const lockedInsightsBottomSheetRef = useRef<BottomSheetRef>(null);
+  const { data: user } = useUserDetailsQuery();
 
+  const { mutateAsync } = useInitDataMutation();
   const { data, isError, isFetching, refetch } = useSwipeableContent();
   const dataList = useMemo(() => {
     if (!data) return [];
@@ -130,9 +132,13 @@ const ContentContainer = ({
 
     if (config && !config.adEvents['First Meme Swipe']) {
       AnalyticsManager.registerAppsflyerEventForAttribution('First Meme Swipe');
-      AnalyticsManager.registerAdsEvent('first_meme_swipe');
+      AnalyticsManager.registerAdsEvent(
+        `first_meme_swipe_${user?.gender?.toLowerCase()}`
+      );
       AnalyticsManager.sendAppEventToAdjust(
-        AdjustEventTokenEnum.FirstMemeSwipe
+        user?.gender === 'Female'
+          ? AdjustEventTokenEnum.FirstMemeSwipeFemale
+          : AdjustEventTokenEnum.FirstMemeSwipeMale
       );
       mutateAsync({
         adEvents: {
@@ -263,10 +269,6 @@ const ContentContainer = ({
 
   const isEmptyAndLoading =
     ((dataList?.length ?? 0) === 0 && isFetching) || matchEquationFetching;
-
-  const { data: user } = useUserDetailsQuery();
-
-  const { mutateAsync } = useInitDataMutation();
 
   const swipeHandler = async (args: {
     action: MemeSwipeAction;

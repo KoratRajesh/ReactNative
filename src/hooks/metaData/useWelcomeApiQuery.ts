@@ -1,3 +1,6 @@
+import AnalyticsManager, {
+  AdjustEventTokenEnum,
+} from '@managers/AnalyticsManager';
 import {
   Logger,
   QueryKeyGenerator,
@@ -6,9 +9,10 @@ import {
   retryDelayCondition,
 } from '@utils';
 import { UseQueryOptions, useQuery } from '@tanstack/react-query';
+import { getCountryCode, nonLoggedInFacebookEvent } from '@api';
 
+import { EventEnum } from '@managers/types';
 import { Platform } from 'react-native';
-import { getCountryCode } from '@api';
 
 type ApiReturnType = Awaited<ReturnType<typeof getCountryCode>>;
 type BaseOptions = Omit<
@@ -31,6 +35,7 @@ const useWelcomeApiQuery = ({ onError, ...options }: BaseOptions = {}) => {
         countryCode: data.countryCode,
         providerMeta: data.providerMeta,
         providerMethod: data.providerMethod,
+        isFirstAppInstall: data.isFirstAppInstall,
       };
     },
     retry: (count: number, error: Error) => {
@@ -38,6 +43,21 @@ const useWelcomeApiQuery = ({ onError, ...options }: BaseOptions = {}) => {
     },
     retryDelay: (failureCount: number, error: Error) => {
       return retryDelayCondition(failureCount, error);
+    },
+    onSuccess: (data) => {
+      if (data.isFirstAppInstall) {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.AppOpen,
+          eventName: 'First Time Install',
+        });
+        AnalyticsManager.sendAppEventToAdjust(
+          AdjustEventTokenEnum.FirstTimeInstall
+        );
+        AnalyticsManager.registerAdsEvent('first_time_install');
+        nonLoggedInFacebookEvent({
+          eventName: 'First Time Install',
+        });
+      }
     },
     onError: (error) => {
       if (onError) {
