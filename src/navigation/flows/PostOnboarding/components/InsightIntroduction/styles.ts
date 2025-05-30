@@ -1,7 +1,8 @@
 import { borderRadii, colors, dimensions } from '@foundation';
 import { convertBase100ToHex } from '@utils';
-import { Dimensions, Platform, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 
+const iconBg = '#D9D9D9';
 const styles = StyleSheet.create({
   backgroundWrapper: {
     ...StyleSheet.absoluteFillObject,
@@ -30,29 +31,30 @@ const styles = StyleSheet.create({
   infoWrap: {
     gap: dimensions[4],
   },
+  innerWrap: {
+    alignItems: 'flex-end',
+    bottom: 14,
+    left: 20,
+    position: 'absolute',
+    right: 20,
+  },
   innerWrapper: {
     alignSelf: 'center',
     backgroundColor: colors.common.white,
     borderRadius: borderRadii.lg,
-    bottom: 80,
     gap: dimensions[3],
     padding: dimensions[3],
-    position: 'absolute',
-    width: Dimensions.get('screen').width - 40,
+    width: '100%',
   },
   insightIcon: {
-    position: 'absolute',
-    right: 104,
-  },
-  lottie: {
+    alignItems: 'center',
     aspectRatio: 1,
-    bottom: Platform.select({
-      android: -8,
-      ios: 6,
-    }),
-    position: 'absolute',
-    right: 78,
-    width: 80,
+    backgroundColor: iconBg,
+    borderRadius: borderRadii.full,
+    height: 46,
+    justifyContent: 'center',
+    right: 74,
+    top: 2,
   },
   motherDayTagText: { color: colors.typography.tDisabled },
   motherDayTagWrap: {
@@ -78,11 +80,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   tooltip: {
-    bottom: 66,
+    aspectRatio: 1,
     height: 20,
-    position: 'absolute',
-    right: 108,
-    width: 20,
+    right: 88,
+    top: -6,
   },
   wrapper: {
     backgroundColor: colors.common.black + convertBase100ToHex(70),

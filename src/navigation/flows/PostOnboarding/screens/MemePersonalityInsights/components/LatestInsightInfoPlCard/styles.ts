@@ -19,8 +19,8 @@ const styles = StyleSheet.create({
     paddingVertical: dimensions[3],
   },
   emptyStateLottie: {
-    height: 104,
-    width: 72,
+    height: 110,
+    width: 76,
   },
   fallbackStateLottie: {
     height: 68,
@@ -70,6 +70,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.full,
     justifyContent: 'center',
     paddingHorizontal: dimensions[1.5],
+    paddingVertical: 1,
   },
   newText: { color: colors.typography.vampireBlack },
   titleText: {

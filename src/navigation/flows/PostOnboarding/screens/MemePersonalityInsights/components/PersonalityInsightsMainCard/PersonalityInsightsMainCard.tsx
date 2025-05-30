@@ -1,5 +1,3 @@
-import * as Haptics from 'expo-haptics';
-
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   Animated,
@@ -119,7 +117,6 @@ const PersonalityInsightsMainCard = ({
   const onTapAddToProfile = () => {
     // primitiveStorage.set(MetaInfoStorageKeys.ShouldHidePiProfileTip, true);
     setShowAddToToolTip(false);
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     // setTimeout(() => {
     //   addToProfileGuideSheetRef.current?.present();
     // }, 50);
@@ -147,7 +144,6 @@ const PersonalityInsightsMainCard = ({
   };
   const onTapThatsMe = () => {
     mutateAsync({ insightId: insight.id, interactionStatus: 'RELATABLE' });
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     AnalyticsManager.logEvent({
       eventType: EventEnum.MemeInsightCard,
       eventName: 'Relatable',

@@ -31,7 +31,7 @@ const EmptyPersonalityInsightsView = () => {
             loop
             cacheComposition={false}
             source={require('@assets/lottie/personality-insights/pi_without_bg.json')}
-            speed={1.5}
+            speed={1}
             style={styles.piLottie}
           />
           <View style={styles.infoWrap}>
@@ -44,7 +44,7 @@ const EmptyPersonalityInsightsView = () => {
               schmooze 
               personality`}
             </GradientText>
-            <StyledText style={styles.byAI} variant="b2-mi">
+            <StyledText style={styles.byAI} variant="b2-i">
               Your personality is getting built by AI
             </StyledText>
           </View>
@@ -56,7 +56,7 @@ const EmptyPersonalityInsightsView = () => {
               backgroundColor={gray}
               color={colors.primary.blueShadesBlue_6}
               progress={100 - (data?.pages?.[0]?.remainingSwipeCount ?? 0)}
-              variant="sm"
+              variant="xs"
             />
           </View>
         </View>

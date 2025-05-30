@@ -1,3 +1,4 @@
+import * as Haptics from 'expo-haptics';
 import { InfoIcon, PlusIcon, Show, StyledText } from '@components';
 import { LayoutAnimation, Pressable, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
@@ -15,6 +16,7 @@ const AddToMyProfileButtons = ({
 
   const onTapAdd = () => {
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     setIsOnTapAdd(!isOnTapAdd);
     setTimeout(() => {
       onTapAddToProfile();
@@ -25,13 +27,12 @@ const AddToMyProfileButtons = ({
     <Show
       when={!isOnTapAdd}
       fallback={
-        <View style={styles.buttonWrapper}>
+        <View style={styles.addedWrapper}>
           <AnimatedLottieView
             autoPlay
             loop
             cacheComposition={false}
-            source={require('@lottie/common/success.json')}
-            speed={1.6}
+            source={require('@lottie/personality-insights/insight-added.json')}
             style={styles.lottie}
           />
           <StyledText style={styles.buttonText} variant="b2">

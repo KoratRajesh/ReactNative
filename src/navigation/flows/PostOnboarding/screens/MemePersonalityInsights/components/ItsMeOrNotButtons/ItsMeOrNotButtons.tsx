@@ -4,12 +4,14 @@ import { CrossIcon, Show, StyledText, TickIcon } from '@components';
 import { colors, dimensions } from '@foundation';
 import { Props } from './types';
 import { useState } from 'react';
+import * as Haptics from 'expo-haptics';
 
 const ItsMeOrNotButton = ({ onTapNotMe, onTapThatsMe }: Props) => {
   const [isOnTapThatsme, setIsOnTapThatsme] = useState(false);
   const onTapItsMe = () => {
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     setIsOnTapThatsme(true);
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     setTimeout(() => {
       if (onTapThatsMe) onTapThatsMe();
     }, 1000);

@@ -180,7 +180,9 @@ const LatestInsightAddToProfileCard = ({
       <View style={styles.titleWrap}>
         <StyledText style={styles.titleText} variant="h4">
           {`${
-            isRelatable
+            isAddedInProfile
+              ? 'Show off your personality'
+              : isRelatable
               ? 'Show your personality to matches'
               : 'Is this really you?'
           }`}

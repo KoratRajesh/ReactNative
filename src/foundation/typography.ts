@@ -90,6 +90,12 @@ const textVariants = {
     letterSpacing: 0,
     lineHeight: 18,
   },
+  'b2-i': {
+    fontSize: 12,
+    fontFamily: GTMaruFont.ItalicRegular,
+    letterSpacing: 0,
+    lineHeight: 18,
+  },
   'b2-mi': {
     fontSize: 12,
     fontFamily: GTMaruFont.Italic,
