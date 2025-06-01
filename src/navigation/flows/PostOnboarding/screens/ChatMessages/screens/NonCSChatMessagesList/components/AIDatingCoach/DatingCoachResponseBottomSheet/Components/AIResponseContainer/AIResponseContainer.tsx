@@ -101,7 +101,7 @@ const AIResponseContainer = ({
 
         {responses.length > 0 && currentIndex < responses.length ? (
           <StyledText>
-            {responses[currentIndex].content.text.trim().replace(/"/g, '')}
+            {responses[currentIndex]?.content?.text?.trim()?.replace(/"/g, '')}
           </StyledText>
         ) : // (
         //   <Carousel
@@ -222,9 +222,9 @@ const AIResponseContainer = ({
                     sessionId,
                     chatroomId,
                     tone: responses[0].pickupLineTone,
-                    selectedResponse: responses[currentIndex].content.text
-                      .trim()
-                      .replace(/"/g, ''),
+                    selectedResponse: responses[currentIndex]?.content?.text
+                      ?.trim()
+                      ?.replace(/"/g, ''),
                     dating_coach_flow: 'pickup_line',
                   },
                 });
@@ -236,9 +236,9 @@ const AIResponseContainer = ({
                     sessionId,
                     chatroomId,
 
-                    selectedResponse: responses[currentIndex].content.text
-                      .trim()
-                      .replace(/"/g, ''),
+                    selectedResponse: responses[currentIndex]?.content?.text
+                      ?.trim()
+                      ?.replace(/"/g, ''),
                     dating_coach_flow: 'ask_me_anything',
                   },
                 });
@@ -248,9 +248,9 @@ const AIResponseContainer = ({
                   QueryKeyGenerator.PopulateChatInput(),
                   () => {
                     return {
-                      text: responses[currentIndex].content.text
-                        .trim()
-                        .replace(/"/g, ''),
+                      text: responses[currentIndex]?.content?.text
+                        ?.trim()
+                        ?.replace(/"/g, ''),
                     };
                   }
                 );

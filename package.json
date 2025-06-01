@@ -39,6 +39,8 @@
     "@aws-sdk/s3-request-presigner": "^3.556.0",
     "@d11/react-native-fast-image": "^8.9.2",
     "@devcycle/react-native-client-sdk": "^2.3.0",
+    "@embrace-io/react-native": "^6.0.2",
+    "@embrace-io/react-native-navigation": "^6.0.2",
     "@expo/config-plugins": "~10.0.0",
     "@giphy/react-native-sdk": "^3.2.4",
     "@gorhom/bottom-sheet": "^4.6.1",
@@ -89,7 +91,6 @@
     "expo-screen-capture": "^7.1.4",
     "expo-secure-store": "~14.2.3",
     "expo-sms": "~13.1.4",
-    "expo-splash-screen": "^0.30.8",
     "expo-status-bar": "~2.2.3",
     "expo-system-ui": "~5.0.7",
     "expo-updates": "~0.28.12",
@@ -121,7 +122,7 @@
     "react-native-render-html": "^6.3.4",
     "react-native-safe-area-context": "^5.4.0",
     "react-native-screens": "~4.10.0",
-    "react-native-share": "^8.2.1",
+    "react-native-share": "^12.0.11",
     "react-native-shared-group-preferences": "^1.1.24",
     "react-native-shimmer-placeholder": "^2.0.9",
     "react-native-svg": "15.11.2",
@@ -174,8 +175,7 @@
     "with-rn-image-crop-picker": "^0.2.0"
   },
   "resolutions": {
-    "metro": null,
-    "metro-resolver": null,
+    
     "use-latest-callback": "0.1.9"
   },
   "eslintConfig": {

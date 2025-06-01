@@ -9,7 +9,7 @@ import {
   TopNavIconButton,
   UnMuteIcon,
 } from '@components';
-import { Pressable, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
 import { useRef, useState } from 'react';
 
@@ -91,9 +91,12 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
                 uri: isBase64
                   ? `data:image/png;base64,${media.base64}`
                   : media.url,
-                headers: {
-                  Authorization: authToken ?? '',
-                },
+                headers:
+                  Platform.OS == 'android'
+                    ? {
+                        Authorization: authToken ?? '',
+                      }
+                    : {},
               }}
             />
           }

@@ -3,6 +3,20 @@ import { InitData, InitDataPublic, InitDataPublicRaw, Init_Raw } from '@types';
 const transformInitData = (rawData: Init_Raw) => {
   const { delete_profile, ugc_terms_and_conditions } = rawData;
   const transformedData: InitData = {
+    matchFeedbackConfig: {
+      isMatchFeedbackEnabled:
+        rawData.match_feedback_config?.is_match_feedback_enabled ?? false,
+      matchFeedbackMinimumSpacing:
+        rawData.match_feedback_config?.match_feedback_minimum_spacing ?? 0,
+      matchFeedbackStartingPosition:
+        rawData.match_feedback_config?.match_feedback_starting_position ?? 0,
+      maxFeedbackSectionCount:
+        rawData.match_feedback_config?.max_feedback_section_count ?? 0,
+      remainingMatchFeedbackCount:
+        rawData.match_feedback_config?.remaining_match_feedback_count ?? 0,
+    },
+    syFullViewNudgeToSchmoozeThreshold:
+      rawData.sy_full_view_nudge_to_schmooze_threshold ?? 0,
     schmoozedYouConfig: {
       complimentsSlotSize:
         rawData.schmoozed_you_config.compliments_slot_size ?? 4,
@@ -380,6 +394,11 @@ const transformInitData = (rawData: Init_Raw) => {
       rawData.send_session_time_tracking_event_to_mixpanel,
     isNotificationCentreEnabled:
       rawData.is_notification_centre_enabled ?? false,
+    onbIntroVideo: {
+      male: rawData.onb_intro_video?.Male,
+      female: rawData.onb_intro_video?.Female,
+      nonBinary: rawData.onb_intro_video?.['Non-Binary'],
+    },
   };
   return transformedData;
 };

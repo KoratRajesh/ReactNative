@@ -1212,6 +1212,67 @@ PODS:
   - DoubleConversion (1.1.6)
   - EASClient (0.14.3):
     - ExpoModulesCore
+  - EmbraceIO (6.8.5):
+    - EmbraceIO/EmbraceIO (= 6.8.5)
+  - EmbraceIO/EmbraceCaptureService (6.8.5):
+    - EmbraceIO/EmbraceOTelInternal
+    - EmbraceIO/OpenTelemetrySdk
+  - EmbraceIO/EmbraceCommonInternal (6.8.5)
+  - EmbraceIO/EmbraceConfigInternal (6.8.5):
+    - EmbraceIO/EmbraceCommonInternal
+    - EmbraceIO/EmbraceConfiguration
+  - EmbraceIO/EmbraceConfiguration (6.8.5)
+  - EmbraceIO/EmbraceCore (6.8.5):
+    - EmbraceIO/EmbraceCaptureService
+    - EmbraceIO/EmbraceCommonInternal
+    - EmbraceIO/EmbraceConfigInternal
+    - EmbraceIO/EmbraceConfiguration
+    - EmbraceIO/EmbraceObjCUtilsInternal
+    - EmbraceIO/EmbraceOTelInternal
+    - EmbraceIO/EmbraceSemantics
+    - EmbraceIO/EmbraceStorageInternal
+    - EmbraceIO/EmbraceUploadInternal
+  - EmbraceIO/EmbraceCoreDataInternal (6.8.5):
+    - EmbraceIO/EmbraceCommonInternal
+  - EmbraceIO/EmbraceCrash (6.8.5):
+    - EmbraceIO/EmbraceCommonInternal
+    - EmbraceIO/KSCrash
+  - EmbraceIO/EmbraceIO (6.8.5):
+    - EmbraceIO/EmbraceCaptureService
+    - EmbraceIO/EmbraceCommonInternal
+    - EmbraceIO/EmbraceCore
+    - EmbraceIO/EmbraceCrash
+    - EmbraceIO/EmbraceSemantics
+  - EmbraceIO/EmbraceObjCUtilsInternal (6.8.5)
+  - EmbraceIO/EmbraceOTelInternal (6.8.5):
+    - EmbraceIO/EmbraceCommonInternal
+    - EmbraceIO/EmbraceSemantics
+    - EmbraceIO/OpenTelemetrySdk
+  - EmbraceIO/EmbraceSemantics (6.8.5):
+    - EmbraceIO/EmbraceCommonInternal
+    - EmbraceIO/OpenTelemetrySdk
+  - EmbraceIO/EmbraceStorageInternal (6.8.5):
+    - EmbraceIO/EmbraceCommonInternal
+    - EmbraceIO/EmbraceSemantics
+    - EmbraceIO/GRDB
+  - EmbraceIO/EmbraceUploadInternal (6.8.5):
+    - EmbraceIO/EmbraceCommonInternal
+    - EmbraceIO/EmbraceCoreDataInternal
+    - EmbraceIO/EmbraceOTelInternal
+    - EmbraceIO/GRDB
+  - EmbraceIO/GRDB (6.8.5)
+  - EmbraceIO/KSCrash (6.8.5):
+    - EmbraceIO/KSCrashCore
+    - EmbraceIO/KSCrashRecording
+    - EmbraceIO/KSCrashRecordingCore
+  - EmbraceIO/KSCrashCore (6.8.5)
+  - EmbraceIO/KSCrashRecording (6.8.5):
+    - EmbraceIO/KSCrashRecordingCore
+  - EmbraceIO/KSCrashRecordingCore (6.8.5):
+    - EmbraceIO/KSCrashCore
+  - EmbraceIO/OpenTelemetryApi (6.8.5)
+  - EmbraceIO/OpenTelemetrySdk (6.8.5):
+    - EmbraceIO/OpenTelemetryApi
   - EXApplication (6.1.4):
     - ExpoModulesCore
   - EXAV (15.1.4):
@@ -1558,8 +1619,6 @@ PODS:
     - ExpoModulesCore
   - ExpoSMS (13.1.4):
     - ExpoModulesCore
-  - ExpoSplashScreen (0.30.8):
-    - ExpoModulesCore
   - ExpoSystemUI (5.0.7):
     - ExpoModulesCore
   - ExpoWebBrowser (14.1.6):
@@ -1641,7 +1700,7 @@ PODS:
     - GoogleUtilities/Network (~> 8.0)
     - "GoogleUtilities/NSData+zlib (~> 8.0)"
     - nanopb (~> 3.30910.0)
-  - FirebaseAppCheckInterop (11.12.0)
+  - FirebaseAppCheckInterop (11.13.0)
   - FirebaseAuth (11.12.0):
     - FirebaseAppCheckInterop (~> 11.0)
     - FirebaseAuthInterop (~> 11.0)
@@ -1651,7 +1710,7 @@ PODS:
     - GoogleUtilities/Environment (~> 8.0)
     - GTMSessionFetcher/Core (< 5.0, >= 3.4)
     - RecaptchaInterop (~> 101.0)
-  - FirebaseAuthInterop (11.12.0)
+  - FirebaseAuthInterop (11.13.0)
   - FirebaseCore (11.12.0):
     - FirebaseCoreInternal (~> 11.12.0)
     - GoogleUtilities/Environment (~> 8.0)
@@ -1711,7 +1770,7 @@ PODS:
     - FirebaseSharedSwift (~> 11.0)
     - GoogleUtilities/Environment (~> 8.0)
     - "GoogleUtilities/NSData+zlib (~> 8.0)"
-  - FirebaseRemoteConfigInterop (11.12.0)
+  - FirebaseRemoteConfigInterop (11.13.0)
   - FirebaseSessions (11.12.0):
     - FirebaseCore (~> 11.12.0)
     - FirebaseCoreExtension (~> 11.12.0)
@@ -1721,7 +1780,7 @@ PODS:
     - GoogleUtilities/UserDefaults (~> 8.0)
     - nanopb (~> 3.30910.0)
     - PromisesSwift (~> 2.1)
-  - FirebaseSharedSwift (11.12.0)
+  - FirebaseSharedSwift (11.13.0)
   - fmt (11.0.2)
   - Giphy (2.2.13):
     - libwebp
@@ -3577,9 +3636,9 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - react-native-webengage (1.5.3):
+  - react-native-webengage (1.6.0):
     - React-Core
-    - WebEngage (>= 6.10.0)
+    - WebEngage (>= 6.16.1)
   - react-native-webview (13.13.5):
     - DoubleConversion
     - glog
@@ -3981,6 +4040,31 @@ PODS:
     - Yoga
   - RNDeviceInfo (10.14.0):
     - React-Core
+  - RNEmbraceCore (6.0.2):
+    - DoubleConversion
+    - EmbraceIO (= 6.8.5)
+    - glog
+    - hermes-engine
+    - RCT-Folly (= 2024.11.18.00)
+    - RCTRequired
+    - RCTTypeSafety
+    - React-Core
+    - React-debug
+    - React-Fabric
+    - React-featureflags
+    - React-graphics
+    - React-hermes
+    - React-ImageManager
+    - React-jsi
+    - React-NativeModulesApple
+    - React-RCTFabric
+    - React-renderercss
+    - React-rendererdebug
+    - React-utils
+    - ReactCodegen
+    - ReactCommon/turbomodule/bridging
+    - ReactCommon/turbomodule/core
+    - Yoga
   - RNFastImage (8.9.2):
     - DoubleConversion
     - glog
@@ -4290,8 +4374,30 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - RNShare (8.2.2):
+  - RNShare (12.0.11):
+    - DoubleConversion
+    - glog
+    - hermes-engine
+    - RCT-Folly (= 2024.11.18.00)
+    - RCTRequired
+    - RCTTypeSafety
     - React-Core
+    - React-debug
+    - React-Fabric
+    - React-featureflags
+    - React-graphics
+    - React-hermes
+    - React-ImageManager
+    - React-jsi
+    - React-NativeModulesApple
+    - React-RCTFabric
+    - React-renderercss
+    - React-rendererdebug
+    - React-utils
+    - ReactCodegen
+    - ReactCommon/turbomodule/bridging
+    - ReactCommon/turbomodule/core
+    - Yoga
   - RNSVG (15.11.2):
     - DoubleConversion
     - glog
@@ -4388,11 +4494,11 @@ PODS:
   - WatermelonDB (0.28.0):
     - React
     - simdjson
-  - WebEngage (6.15.0):
-    - WebEngage/Core (= 6.15.0)
-    - WebEngage/Location (= 6.15.0)
-  - WebEngage/Core (6.15.0)
-  - WebEngage/Location (6.15.0):
+  - WebEngage (6.16.1):
+    - WebEngage/Core (= 6.16.1)
+    - WebEngage/Location (= 6.16.1)
+  - WebEngage/Core (6.16.1)
+  - WebEngage/Location (6.16.1):
     - WebEngage/Core
   - Yoga (0.0.0)
 
@@ -4432,7 +4538,6 @@ DEPENDENCIES:
   - ExpoScreenCapture (from `../node_modules/expo-screen-capture/ios`)
   - ExpoSecureStore (from `../node_modules/expo-secure-store/ios`)
   - ExpoSMS (from `../node_modules/expo-sms/ios`)
-  - ExpoSplashScreen (from `../node_modules/expo-splash-screen/ios`)
   - ExpoSystemUI (from `../node_modules/expo-system-ui/ios`)
   - ExpoWebBrowser (from `../node_modules/expo-web-browser/ios`)
   - EXStructuredHeaders (from `../node_modules/expo-structured-headers/ios`)
@@ -4532,6 +4637,7 @@ DEPENDENCIES:
   - "RNCAsyncStorage (from `../node_modules/@react-native-async-storage/async-storage`)"
   - "RNCClipboard (from `../node_modules/@react-native-clipboard/clipboard`)"
   - RNDeviceInfo (from `../node_modules/react-native-device-info`)
+  - "RNEmbraceCore (from `../node_modules/@embrace-io/react-native`)"
   - "RNFastImage (from `../node_modules/@d11/react-native-fast-image`)"
   - "RNFBAnalytics (from `../node_modules/@react-native-firebase/analytics`)"
   - "RNFBApp (from `../node_modules/@react-native-firebase/app`)"
@@ -4567,6 +4673,7 @@ SPEC REPOS:
     - AppAuth
     - AppsFlyerFramework
     - BoringSSL-GRPC
+    - EmbraceIO
     - Firebase
     - FirebaseABTesting
     - FirebaseAnalytics
@@ -4684,8 +4791,6 @@ EXTERNAL SOURCES:
     :path: "../node_modules/expo-secure-store/ios"
   ExpoSMS:
     :path: "../node_modules/expo-sms/ios"
-  ExpoSplashScreen:
-    :path: "../node_modules/expo-splash-screen/ios"
   ExpoSystemUI:
     :path: "../node_modules/expo-system-ui/ios"
   ExpoWebBrowser:
@@ -4881,6 +4986,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/@react-native-clipboard/clipboard"
   RNDeviceInfo:
     :path: "../node_modules/react-native-device-info"
+  RNEmbraceCore:
+    :path: "../node_modules/@embrace-io/react-native"
   RNFastImage:
     :path: "../node_modules/@d11/react-native-fast-image"
   RNFBAnalytics:
@@ -4942,6 +5049,7 @@ SPEC CHECKSUMS:
   BoringSSL-GRPC: dded2a44897e45f28f08ae87a55ee4bcd19bc508
   DoubleConversion: cb417026b2400c8f53ae97020b2be961b59470cb
   EASClient: 961c6b0118bed52023fd2c129d41cbca212d60c4
+  EmbraceIO: 05dc3d5ea307acfce9d64eccfe475fb0c3118c3d
   EXApplication: 63b87ca5204304007fac6b1be432f8afa3731c17
   EXAV: 6ef85347ee2dba74841f79f8ce3f65a69268bfba
   EXConstants: a1112af878fddfe6acc0399473ac56a07ced0f47
@@ -4974,7 +5082,6 @@ SPEC CHECKSUMS:
   ExpoScreenCapture: 9a8af9f915c2d733d1af8c6c34456f17dc6ede0a
   ExpoSecureStore: b367d9f62c9102d808afbeb1561636d4276e439d
   ExpoSMS: 770f0b60a777f5d3f65fd7fc369ff62ff97e09a9
-  ExpoSplashScreen: f524572afd81522e40850eaa7163e2ae99cce783
   ExpoSystemUI: 82c970cf8495449698e7343b4f78a0d04bcec9ee
   ExpoWebBrowser: 06fb5f767f53ad53944b068cdd207984cb998712
   EXStructuredHeaders: 32bec6771c2db18c4cd47cecae530d1d06cdf972
@@ -4985,9 +5092,9 @@ SPEC CHECKSUMS:
   Firebase: 735108d2d0b67827cd929bfe8254983907c4479f
   FirebaseABTesting: 01b54808f64fda9d96adc2653bc393e88e21f0da
   FirebaseAnalytics: 2979c21ead00c520feff30db97ebadd669442f2a
-  FirebaseAppCheckInterop: 73b173e5ec45192e2d522ad43f526a82ad10b852
+  FirebaseAppCheckInterop: 72066489c209823649a997132bcd9269bc33a4bb
   FirebaseAuth: 4ce97ceb271fce2b6cec6c53021930841442b15a
-  FirebaseAuthInterop: b583210c039a60ed3f1e48865e1f3da44a796595
+  FirebaseAuthInterop: 4fa327ec3c551a80a6929561f83af80b1dd44937
   FirebaseCore: 9d7a0caf39ec7317fbe13b3c7864c8c2acc60da8
   FirebaseCoreExtension: 5e42645fd3f7c2c59ea5ed7641dd58f02bc565d1
   FirebaseCoreInternal: 480d23e21f699cc7bcbc3d8eaa301f15d1e3ffaf
@@ -4997,9 +5104,9 @@ SPEC CHECKSUMS:
   FirebaseInstallations: 41189d8b11007152d9e46ec844019f38a0a4282a
   FirebaseMessaging: 3a5de79d8dce82b70815123c05dfb8825111f15d
   FirebaseRemoteConfig: f0321eeb86f5463769c413bf626cece893a0a8ef
-  FirebaseRemoteConfigInterop: 82b81fd06ee550cbeff40004e2c106daedf73e38
+  FirebaseRemoteConfigInterop: 7915cec47731a806cda541f90898ad0fab8f9f86
   FirebaseSessions: 2c0ea8956085570415601d64cc7ebe83c8dd5c93
-  FirebaseSharedSwift: d2475748a2d2a36242ed13baa34b2acda846c925
+  FirebaseSharedSwift: aca73668bc95e8efccb618e0167eab05d19d3a75
   fmt: a40bb5bd0294ea969aaaba240a927bd33d878cdd
   Giphy: a11dd02b51ac2ec37b881de1717ebf2cc8e9df62
   giphy-react-native-sdk: a879e1c45116f4fa3041d9247f4d22ccbc1b80f8
@@ -5071,7 +5178,7 @@ SPEC CHECKSUMS:
   react-native-safe-area-context: 5928d84c879db2f9eb6969ca70e68f58623dbf25
   react-native-video: 0b83d16ccdd5c585fa38ed63a4e3fb8b9fcb9648
   react-native-view-shot: aacb5b315b442a2326b1212c9de49b78c0e91cf9
-  react-native-webengage: f51f68618fac02f9f702c425671cbaf53f2798ab
+  react-native-webengage: dc2dcaf1bc91687b9f6ca4cb6ac807dbe02dee8e
   react-native-webview: 2489d02c8e729bbd323dcb83ab9ea3b0a150b3f6
   React-NativeModulesApple: df8e5bc59e78ca3040ffbf41336889f3bd0fad68
   React-oscompat: ef5df1c734f19b8003e149317d041b8ce1f7d29c
@@ -5110,6 +5217,7 @@ SPEC CHECKSUMS:
   RNCAsyncStorage: 646c1bf2ebfc78d6632a3b0399f471fba8101e73
   RNCClipboard: 055cd8f50702b9ebc5a58f7622e0cda073878d21
   RNDeviceInfo: 98bb51ba1519cd3f19f14e7236b5bb1c312c780f
+  RNEmbraceCore: 68f6120b6f4f0ed4f211c4bdc0d4daa40f55734c
   RNFastImage: 2990d3d7033b95119354cc27f383010c7d1e2165
   RNFBAnalytics: 6d2cf83992d34f2ce49c838af81a9b2d9a42d9e1
   RNFBApp: cb46a0facdbd687c5379783d6dc35c5ae71e1c6d
@@ -5128,7 +5236,7 @@ SPEC CHECKSUMS:
   RNReactNativeSharedGroupPreferences: d4869af3c7757405b6b5ac633d0ef5f9886a9be7
   RNReanimated: a3f55346df73f35c38bf0b446294d3d0b1ac8cf9
   RNScreens: a25b818417609cbd805474dffd2d28b229704cfc
-  RNShare: 128220f40b8d6bcd7217fa19ede9eeb273f1d5d8
+  RNShare: 6300b941668273d502ecee9122cade0d5ea966bd
   RNSVG: 4470464e129f6bc58b78b961850b054dbbea8ef7
   RNUxcam: bea7c8a90a892411d9f99b3f5be1b42552980fe6
   SDWebImage: f84b0feeb08d2d11e6a9b843cb06d75ebf5b8868
@@ -5140,9 +5248,9 @@ SPEC CHECKSUMS:
   UXCam: 399faac85541b992709358b30a318137a0ca8b07
   VisionCamera: f56eaedde0d3fa095143b78374d29e89e71735f9
   WatermelonDB: 75e467adbaf2cb2809780fb3eda7ce4964e11778
-  WebEngage: db8d2eb3e230fa6d83e3f55fdd45dc51dbab3075
+  WebEngage: 3b102c786b26b12e613b5d24462af8a5d359e98d
   Yoga: 50518ade05048235d91a78b803336dbb5b159d5d
 
-PODFILE CHECKSUM: 53c1a79c629455552364cee1759f1321f351c5f2
+PODFILE CHECKSUM: ec9652e82177e4a746ec981d7cdcfc72ede8ecb7
 
 COCOAPODS: 1.16.2

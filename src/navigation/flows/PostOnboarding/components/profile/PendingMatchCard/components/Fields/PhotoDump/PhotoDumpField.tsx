@@ -14,12 +14,14 @@ const PhotoDumpField = ({
   variant,
   onSnapToIndex,
   matchType,
+  likeSectionButton,
 }: Props) => {
   const modalTitle = `${ownerName}'s photo dump`;
   const imageWidth = Dimensions.get('screen').width - dimensions[10];
   const photos = data.map((pic) => ({
     uri: pic.photoUrl,
     contentBlurhash: pic.contentBlurhash,
+    photoId: pic.photoId,
   }));
 
   const showComplimentSection = variant == 'green' && matchType === 'pending';
@@ -60,6 +62,7 @@ const PhotoDumpField = ({
           data={photos}
           imageHeight={(imageWidth * 4) / 3}
           imageWidth={imageWidth}
+          likeSectionButton={likeSectionButton}
           modalTitle={modalTitle}
           showComplimentSection={showComplimentSection}
           onSnapToIndex={onSnapToIndex}

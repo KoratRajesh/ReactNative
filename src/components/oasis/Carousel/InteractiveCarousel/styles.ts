@@ -12,6 +12,12 @@ const styles = StyleSheet.create({
     right: 10,
     zIndex: 3,
   },
+  likeThumbIconWrap: {
+    bottom: 10,
+    position: 'absolute',
+    right: 10,
+    zIndex: 3,
+  },
   nextButton: {
     aspectRatio: 1 / 5,
     height: '100%',

@@ -1,28 +1,39 @@
 package com.schmoozeapps.schmooze
-import expo.modules.splashscreen.SplashScreenManager
 
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
-
+import android.util.Log
+import android.view.View
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
+import com.facebook.react.ReactInstanceEventListener
+import com.facebook.react.ReactRootView
+import com.facebook.react.bridge.ReactContext
+import com.facebook.react.bridge.UiThreadUtil
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled
 import com.facebook.react.defaults.DefaultReactActivityDelegate
-
+import com.google.firebase.messaging.FirebaseMessaging
+import com.webengage.sdk.android.WebEngage
 import expo.modules.ReactActivityDelegateWrapper
-import android.content.Intent
-import androidx.appcompat.app.AppCompatActivity
+
 
 class MainActivity : ReactActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
-    // Set the theme to AppTheme BEFORE onCreate to support
-    // coloring the background, status bar, and navigation bar.
-    // This is required for expo-splash-screen.
-    // setTheme(R.style.AppTheme);
-    // @generated begin expo-splashscreen - expo prebuild (DO NOT MODIFY) sync-f3ff59a738c56c9a6119210cb55f0b613eb8b6af
-    // SplashScreenManager.registerOnActivity(this)
-    // @generated end expo-splashscreen
     super.onCreate(null)
+    try {
+      FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
+        try {
+          val token: String? = task.result
+          Log.d("firebase--token", token.toString())
+          WebEngage.get().setRegistrationID(token)
+        } catch (e: Exception) {
+          e.printStackTrace()
+        }
+      }
+    } catch (e: Exception) {
+      // handle exception
+    }
   }
 
   /**
@@ -30,20 +41,55 @@ class MainActivity : ReactActivity() {
    * rendering of the component.
    */
   override fun getMainComponentName(): String = "main"
+  override fun onNewIntent(intent: Intent) {
+    super.onNewIntent(intent)
+    setIntent(intent)
+  }
 
   /**
    * Returns the instance of the [ReactActivityDelegate]. We use [DefaultReactActivityDelegate]
    * which allows you to enable New Architecture with a single boolean flags [fabricEnabled]
    */
   override fun createReactActivityDelegate(): ReactActivityDelegate {
+    Log.d("MainActivity", fabricEnabled.toString())
+    Log.d("MainActivity", BuildConfig.IS_NEW_ARCHITECTURE_ENABLED.toString())
     return ReactActivityDelegateWrapper(
-          this,
-          BuildConfig.IS_NEW_ARCHITECTURE_ENABLED,
-          object : DefaultReactActivityDelegate(
-              this,
-              mainComponentName,
-              fabricEnabled
-          ){})
+      this,
+      BuildConfig.IS_NEW_ARCHITECTURE_ENABLED,
+      object : DefaultReactActivityDelegate(
+        this,
+        mainComponentName,
+        fabricEnabled
+      ) {
+        override fun createRootView(): ReactRootView? {
+          val rootView = super.createRootView()
+          if (rootView != null) {
+            if (fabricEnabled) {
+              rootView.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+                override fun onViewAttachedToWindow(v: View) {
+                  UiThreadUtil.runOnUiThread {
+                    window.setBackgroundDrawable(null)
+                  }
+                }
+                override fun onViewDetachedFromWindow(v: View) {}
+              })
+            } else {
+              // For Bridge architecture
+              val reactInstanceManager = reactInstanceManager
+              reactInstanceManager?.addReactInstanceEventListener(object : ReactInstanceEventListener {
+                override fun onReactContextInitialized(context: ReactContext) {
+                  UiThreadUtil.runOnUiThread {
+                    window.setBackgroundDrawable(null)
+                  }
+                  reactInstanceManager.removeReactInstanceEventListener(this)
+                }
+              })
+            }
+          }
+          return rootView
+        }
+      }
+    )
   }
 
   /**

@@ -48,7 +48,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useToggleUgcSections } from '../../utils';
 import { SizeLimitBottomSheet } from '../MemeTagging/components';
 import FastImage from '@d11/react-native-fast-image';
-import { CreatorInfo, UgcDataInfoSheet } from '../../components';
+import { UgcDataInfoSheet } from '../../components';
 import { LinearGradient } from 'expo-linear-gradient';
 
 export const UGC_TABS: ITab[] = ['My profile', 'Memeverse'];
@@ -440,21 +440,6 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
           totalMemes={totalMemeverseMemes}
           type={data?.ugcUser.type ?? 'UGC_NORMAL_CREATOR'}
         />
-        <Show when={data?.ugcUser.type === 'UGC_NORMAL_CREATOR'}>
-          <CreatorInfo
-            showUsersReached
-            handleName={data?.ugcUser.handleName ?? ''}
-            type={data?.ugcUser.type ?? 'UGC_NORMAL_CREATOR'}
-            usersReached={data?.ugcUser.engagementMetrics.usersReached ?? ''}
-            onPressHandle={() => {
-              AnalyticsManager.logEvent({
-                eventType: EventEnum.UGCMyMemeScreen,
-                eventName: 'Edit Handle',
-              });
-              editHandleRef.current?.present();
-            }}
-          />
-        </Show>
         <Show when={!!data?.ugcUser.bio}>
           <StyledText style={styles.info} variant="b2-mi">
             {data?.ugcUser.bio}

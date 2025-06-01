@@ -20,7 +20,7 @@ export const assetMap = {
   },
 };
 
-const ProfessionField = ({ profession, variant }: Props) => {
+const ProfessionField = ({ profession, variant, likeSectionButton }: Props) => {
   const backgroundStyles = {
     backgroundColor:
       variant === 'blue'
@@ -57,6 +57,7 @@ const ProfessionField = ({ profession, variant }: Props) => {
       <Fragment key={key}>
         <Field
           field={isOccupationalStatus ? undefined : field}
+          likeSectionButton={likeSectionButton}
           source={source}
           value={value}
         />
@@ -83,23 +84,28 @@ const Divider = ({ variant }: DividerProps) => {
   return <View style={[styles.divider, dividerStyles]} />;
 };
 
-const Field = ({ source, field, value }: FieldProps) => {
+const Field = ({ source, field, value, likeSectionButton }: FieldProps) => {
   return (
-    <View style={styles.profession}>
-      <FastImage source={source} style={styles.fieldIcon} />
-      <View style={styles.professionTextWrapper}>
-        <Show when={!!field}>
-          <StyledText style={styles.professionTitle} variant="b1-m">
-            {field}
+    <View style={styles.topWrapper}>
+      <View style={styles.profession}>
+        <FastImage source={source} style={styles.fieldIcon} />
+        <View style={styles.professionTextWrapper}>
+          <Show when={!!field}>
+            <StyledText style={styles.professionTitle} variant="b1-m">
+              {field}
+            </StyledText>
+          </Show>
+          <StyledText
+            style={styles.professionText}
+            variant={field ? 'h4' : 'b1-m'}
+          >
+            {value}
           </StyledText>
-        </Show>
-        <StyledText
-          style={styles.professionText}
-          variant={field ? 'h4' : 'b1-m'}
-        >
-          {value}
-        </StyledText>
+        </View>
       </View>
+      <Show when={!!likeSectionButton}>
+        <View>{likeSectionButton?.(field ?? '')}</View>
+      </Show>
     </View>
   );
 };

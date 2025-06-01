@@ -15,8 +15,8 @@ const showDivider = ['pendingMatch_compliment'];
 const Footer = ({
   footerType,
   currentIndex,
-  meme,
   profileNudgePrompted = false,
+  memes,
 }: Props) => {
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
   const onPressCompliment = () => {
@@ -27,11 +27,9 @@ const Footer = ({
     navigation.navigate('Compliment', {
       section: 'UGC_MEMES',
       index: currentIndex,
+      memes,
       nudgePrompted: profileNudgePrompted,
       flow: 'normal',
-      meta: {
-        meme,
-      },
     });
   };
   const shouldRenderDivider = showDivider.includes(footerType);

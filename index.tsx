@@ -1,5 +1,3 @@
-import * as SplashScreen from 'expo-splash-screen';
-
 import { Adjust, AdjustConfig, AdjustDeeplink } from 'react-native-adjust';
 import {
   ChatMessageMedia,
@@ -19,19 +17,14 @@ import { StrictMode } from 'react';
 import Toast from 'react-native-toast-message';
 import { enableScreens } from 'react-native-screens';
 import { getDeviceKey } from '@utils';
-import messaging from '@react-native-firebase/messaging'; // FirebaseMessagingTypes,
+import messaging from '@react-native-firebase/messaging';
 import { registerRootComponent } from 'expo';
 import { toastConfig } from '@components';
 import { withIAPContext } from 'react-native-iap';
+
 globalThis.RNFB_SILENCE_MODULAR_DEPRECATION_WARNINGS = true;
 enableScreens();
 
-// Keep the splash screen visible till we hide it...
-SplashScreen.preventAutoHideAsync();
-SplashScreen.setOptions({
-  duration: 1000,
-  fade: true,
-});
 const onMessageReceived = async () => {
   //
 };

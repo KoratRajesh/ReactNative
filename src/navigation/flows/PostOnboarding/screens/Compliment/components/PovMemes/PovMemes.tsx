@@ -12,7 +12,13 @@ import * as Haptics from 'expo-haptics';
 import { FlatList } from 'react-native-gesture-handler';
 import { ResizeMode } from 'expo-av';
 
-import { MuteIcon, Show, UnMuteIcon, VideoContent } from '@components';
+import {
+  MuteIcon,
+  Show,
+  StyledText,
+  UnMuteIcon,
+  VideoContent,
+} from '@components';
 import { colors, dimensions } from '@foundation';
 import { useVideoPlayQuery } from '@hooks';
 import { useQueryClient } from '@providers';
@@ -148,7 +154,7 @@ const Memes = ({ povMemes, index }: Props) => {
   useEffect(() => {
     let timeout: NodeJS.Timeout;
     if (index > 0) {
-      setTimeout(() => {
+      timeout = setTimeout(() => {
         flatlistRef.current?.scrollToOffset({
           animated: true,
           offset: (itemWidth + gap) * index,
@@ -181,58 +187,63 @@ const Memes = ({ povMemes, index }: Props) => {
         : false;
     return (
       <Pressable style={styles.item} onPress={() => toggleMute(isVideo)}>
-        <Blurhash
-          blurhash={item.contentBlurhash}
-          style={StyleSheet.absoluteFillObject}
-        />
-        <Show
-          when={isVideo}
-          fallback={
-            <FastImage
-              resizeMode="contain"
-              source={{ uri: item.contentUrl }}
-              style={styles.imageTile}
-            />
-          }
-        >
-          <>
-            <Animated.View
-              style={[
-                styles.pressablePlay,
-                {
-                  opacity: opacityAnimation,
-                  left: itemWidth / 2 - dimensions[11] * 0.4,
-                  top: '37.5%',
-                },
-              ]}
-            >
-              <Show
-                when={!isMuted}
-                fallback={
-                  <UnMuteIcon
+        <View style={styles.meme}>
+          <Blurhash
+            blurhash={item.contentBlurhash}
+            style={StyleSheet.absoluteFillObject}
+          />
+          <Show
+            when={isVideo}
+            fallback={
+              <FastImage
+                resizeMode="contain"
+                source={{ uri: item.contentUrl }}
+                style={{ height: '100%' }}
+              />
+            }
+          >
+            <>
+              <Animated.View
+                style={[
+                  styles.pressablePlay,
+                  {
+                    opacity: opacityAnimation,
+                    left: itemWidth / 2 - dimensions[11] * 0.4,
+                    top: '37.5%',
+                  },
+                ]}
+              >
+                <Show
+                  when={!isMuted}
+                  fallback={
+                    <UnMuteIcon
+                      color={colors.common.white}
+                      fillColor={colors.common.white}
+                      size={dimensions[6]}
+                    />
+                  }
+                >
+                  <MuteIcon
                     color={colors.common.white}
                     fillColor={colors.common.white}
                     size={dimensions[6]}
                   />
-                }
-              >
-                <MuteIcon
-                  color={colors.common.white}
-                  fillColor={colors.common.white}
-                  size={dimensions[6]}
-                />
-              </Show>
-            </Animated.View>
-            <VideoContent
-              isLooping
-              isMuted={isMuted}
-              resizeMode={ResizeMode.CONTAIN}
-              shouldPlay={shouldPlay}
-              source={{ uri: item.contentUrl }}
-              style={styles.imageTile}
-            />
-          </>
-        </Show>
+                </Show>
+              </Animated.View>
+              <VideoContent
+                isLooping
+                isMuted={isMuted}
+                resizeMode={ResizeMode.CONTAIN}
+                shouldPlay={shouldPlay}
+                source={{ uri: item.contentUrl }}
+                style={{ height: '100%' }}
+              />
+            </>
+          </Show>
+        </View>
+        <StyledText style={styles.promt} variant="b2-m">
+          {item.prompt}
+        </StyledText>
       </Pressable>
     );
   };

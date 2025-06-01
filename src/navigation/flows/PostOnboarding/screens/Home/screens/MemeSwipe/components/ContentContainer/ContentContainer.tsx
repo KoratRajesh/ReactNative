@@ -114,7 +114,7 @@ const ContentContainer = ({
       if (!data?.list || data.list.length == 0 || !isFocused) return;
 
       screenshotMutate({
-        memeId: data?.list[0].id,
+        memeId: data?.list[0]?.id,
         viewType: 'feed',
       });
     };

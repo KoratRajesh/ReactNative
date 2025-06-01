@@ -90,8 +90,8 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
         type: 'warningToast',
       });
     } else {
-      const uploadObj = {};
       if (flow === 'onboarding') {
+        const uploadObj = {};
         storeStepStatusLocally('memeVibe', {
           memeVibeIds: selectedSeeds,
           memeFilterIds: [],
@@ -102,18 +102,18 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
         uploadObj['onboardingStatus'] = 'MEMEVIBE';
         uploadObj['isOnboarding'] = true;
         Object.assign(uploadObj, updatedFailedKeysWithValues);
-      }
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.OnboardingMemeVibe,
-        eventName: 'Selected topics',
-        properties: {
-          topics_selected: selectedTopics.length,
-          sub_topics_selected: selectedSubTopics.length,
-        },
-      });
-      mutate(uploadObj);
-      if (hideLoading && onSubmit) {
-        onSubmit();
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.OnboardingMemeVibe,
+          eventName: 'Selected topics',
+          properties: {
+            topics_selected: selectedTopics.length,
+            sub_topics_selected: selectedSubTopics.length,
+          },
+        });
+        mutate(uploadObj);
+        if (hideLoading && onSubmit) {
+          onSubmit();
+        }
       }
     }
   };

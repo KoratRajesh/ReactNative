@@ -72,7 +72,7 @@ const PersonalityInsightsMainCard = ({
   });
   const { mutateAsync: addCardInProfile } = useInsightAddtToProfileMutation({});
   const [showAddToMyProfile, setShowAddToMyProfile] = useState(
-    insight.status === 'RELATABLE'
+    insight?.status === 'RELATABLE'
   );
   const [showAddToToolTip, setShowAddToToolTip] = useState(false);
   // const [showAddToToolTip, setShowAddToToolTip] = useState(
@@ -84,7 +84,7 @@ const PersonalityInsightsMainCard = ({
   // const [isAddedInProfile, setIsAddedInProfile] = useState(false);
   const isAddedInProfile = myInsights.some((pi) => pi.id === insight.id);
   const [showShareFeedback, setShowShareFeedback] = useState(
-    insight.status === 'NOT_RELATABLE'
+    insight?.status === 'NOT_RELATABLE'
   );
   const [cardLayout, setCardLayout] = useState({ height: 0, y: 0 });
   const onCardLayout = (event: LayoutChangeEvent) => {
@@ -382,7 +382,7 @@ const PersonalityInsightsMainCard = ({
                   style={{ color: colors.typography.tDisabled }}
                   variant="c2-m"
                 >
-                  Curated by Schmooze based on your meme swipes
+                  Curated by Schmooze based on my meme swipes
                 </StyledText>
               </View>
             </View>
@@ -400,7 +400,7 @@ const PersonalityInsightsMainCard = ({
                   ✦
                 </StyledText>{' '}
                 <StyledText style={styles.suggestionText} variant="b2-ri">
-                  Created by Schmooze, designed for you!
+                  Created by Schmooze, designed JUST for you!
                 </StyledText>
               </StyledText>
               <Show when={insight.isMothersDayInsight ?? false}>

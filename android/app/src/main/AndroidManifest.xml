@@ -2,6 +2,7 @@
   <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
   <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
   <uses-permission android:name="android.permission.ACCESS_MEDIA_LOCATION"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
   <uses-permission android:name="android.permission.CAMERA"/>
   <uses-permission android:name="android.permission.INTERNET"/>
   <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
@@ -11,8 +12,41 @@
   <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
   <uses-permission android:name="android.permission.VIBRATE"/>
   <uses-permission android:name="android.permission.WRITE_CONTACTS"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+
   <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:remove="android:maxSdkVersion"/>
   <queries>
+   <package android:name="com.bumble.app"/>
+    <package android:name="com.aisle.app"/>
+    <package android:name="com.arike.app"/>
+    <package android:name="com.neetho.app"/>
+    <package android:name="com.neene.app"/>
+    <package android:name="com.anbe.app"/>
+    <package android:name="com.leh.app"/>
+    <package android:name="enterprises.dating.boo"/>
+    <package android:name="com.trulymadly.android.app"/>
+    <package android:name="com.okcupid.okcupid"/>
+    <package android:name="com.ftw_and_co.happn"/>
+    <package android:name="co.hinge.app"/>
+    <package android:name="com.tinder"/>
+    <package android:name="com.netflix.mediaclient"/>
+    <package android:name="com.dreamplug.androidapp"/>
+    <package android:name="com.jeevansathi.android"/>
+    <package android:name="com.nextbillion.groww"/>
+    <package android:name="com.zerodha.kite3"/>
+    <package android:name="com.newme.mobile"/>
+    <package android:name="co.shopney.snitch"/>
+    <package android:name="com.urbanclap.urbanclap"/>
+    <package android:name="com.dream11.fantasy.cricket.football.kabaddi"/>
+    <package android:name="com.spotify.music"/>
+    <package android:name="com.eterno.shortvideos"/>
+    <package android:name="in.mohalla.sharechat"/>
+    <package android:name="in.mohalla.video"/>
+    <package android:name="in.amazon.mShop.android.shopping"/>
+    <package android:name="com.badoo.mobile"/>
+    <package android:name="com.myntra.android"/>
+    <package android:name="com.flipkart.android"/>
+    <package android:name="com.meesho.supply"/>
     <intent>
       <action android:name="android.intent.action.VIEW"/>
       <category android:name="android.intent.category.BROWSABLE"/>
@@ -25,10 +59,20 @@
     <meta-data android:name="expo.modules.notifications.default_notification_color" android:resource="@color/notification_icon_color"/>
     <meta-data android:name="expo.modules.notifications.default_notification_icon" android:resource="@drawable/notification_icon"/>
     <meta-data android:name="expo.modules.updates.ENABLED" android:value="true"/>
+    <meta-data android:name="com.webengage.sdk.android.environment" android:value="in"/>
     <meta-data android:name="expo.modules.updates.EXPO_RUNTIME_VERSION" android:value="@string/expo_runtime_version"/>
+    <meta-data android:name="expo.modules.updates.UPDATES_CONFIGURATION_REQUEST_HEADERS_KEY" android:value="{&quot;expo-channel-name&quot;:&quot;production&quot;}"/>
     <meta-data android:name="expo.modules.updates.EXPO_UPDATES_CHECK_ON_LAUNCH" android:value="ALWAYS"/>
     <meta-data android:name="expo.modules.updates.EXPO_UPDATES_LAUNCH_WAIT_MS" android:value="30000"/>
     <meta-data android:name="expo.modules.updates.EXPO_UPDATE_URL" android:value="https://u.expo.dev/06d4d554-1fe8-4c25-85fd-59d09938130c"/>
+
+
+      <service android:exported="false"
+          android:name=".MyFirebaseMessagingService">
+          <intent-filter>
+              <action android:name="com.google.firebase.MESSAGING_EVENT"/>
+          </intent-filter>
+      </service>
     <activity android:name=".MainActivity" android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|uiMode" android:launchMode="singleTask" android:windowSoftInputMode="adjustPan" android:theme="@style/SplashTheme" android:exported="true" android:screenOrientation="portrait">
       <intent-filter>
         <action android:name="android.intent.action.MAIN"/>
@@ -39,12 +83,14 @@
         <category android:name="android.intent.category.DEFAULT"/>
         <category android:name="android.intent.category.BROWSABLE"/>
         <data android:scheme="schmooze"/>
+        <data android:scheme="com.schmoozeapps.schmooze"/>
         <data android:scheme="exp+schmooze"/>
       </intent-filter>
       <intent-filter data-generated="true">
         <action android:name="android.intent.action.VIEW"/>
         <data android:scheme="https" android:host="join.schmooze.tech" android:pathPrefix="/q0DU"/>
         <data android:scheme="exp+schmooze"/>
+        <data android:scheme="schmooze"/>
         <category android:name="android.intent.category.BROWSABLE"/>
         <category android:name="android.intent.category.DEFAULT"/>
       </intent-filter>
@@ -52,6 +98,15 @@
         <action android:name="android.intent.action.VIEW"/>
         <data android:scheme="https" android:host="link.schmooze.tech" android:pathPrefix="/q0DU"/>
         <data android:scheme="exp+schmooze"/>
+        <data android:scheme="schmooze"/>
+        <category android:name="android.intent.category.BROWSABLE"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+      </intent-filter>
+        <intent-filter data-generated="true">
+        <action android:name="android.intent.action.VIEW"/>
+        <data android:scheme="https" android:host="schmooze.go.link"/>
+        <data android:scheme="exp+schmooze"/>
+        <data android:scheme="schmooze"/>
         <category android:name="android.intent.category.BROWSABLE"/>
         <category android:name="android.intent.category.DEFAULT"/>
       </intent-filter>

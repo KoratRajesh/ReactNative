@@ -497,7 +497,6 @@ const AIChatScreen = ({ navigation, route }: Props) => {
       ? data?.paywallDetails?.status === 'ENABLED'
       : false;
   }, [data?.paywallDetails]);
-
   return (
     <ScreenFrame shouldCloseKeyboard={false}>
       <FastImage
@@ -660,7 +659,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
           >
             <FastImage source={{ uri: avatarUrl }} style={styles.avatar} />
           </View>
-          <OutlinedText>{name}</OutlinedText>
+          <OutlinedText debounce>{name}</OutlinedText>
           <Show when={data?.botType != 'cupid'}>
             <View
               style={{

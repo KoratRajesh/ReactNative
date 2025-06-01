@@ -20,7 +20,7 @@ const minute =
     : `0${currentDate.getUTCMinutes()}`;
 
 const IS_STAGING = process.env.APP_VARIANT === 'staging';
-const APP_VERSION = '4.1.31';
+const APP_VERSION = '5.0.0';
 const BUILD_VERSION = `${year}${month}${date}${hour}${minute}`;
 
 const APP_NAME = IS_STAGING ? 'Schmooze (Staging)' : 'Schmooze';
@@ -57,7 +57,7 @@ const config: ExpoConfig = {
     fallbackToCacheTimeout: 30000,
     url: 'https://u.expo.dev/06d4d554-1fe8-4c25-85fd-59d09938130c',
   },
-  runtimeVersion: '4.5.3',
+  runtimeVersion: '5.0.0',
   // Device Properties
   orientation: 'portrait',
   userInterfaceStyle: 'light',
@@ -65,11 +65,6 @@ const config: ExpoConfig = {
 
   // Icons, Assets, and Bundling
   assetBundlePatterns: ['**/*'],
-  splash: {
-    image: './assets/splash.png',
-    resizeMode: 'cover',
-    backgroundColor: '#CDE7F9',
-  },
   web: { favicon: './assets/favicon.png' },
 
   // iOS Config
@@ -281,7 +276,7 @@ const config: ExpoConfig = {
     },
     giphyApiKey: 'rrWF7aey5R32v999afu0bUx3Sp1e6a2Q',
     storageEncryptionKey: IS_STAGING ? '8212F8EC59373' : 'FF5FD4295938E',
-    otaVersion: '.33',
+    otaVersion: '.1',
     // Data variables
     apiOrigin: IS_STAGING
       ? 'https://viserion.schmooze.tech'

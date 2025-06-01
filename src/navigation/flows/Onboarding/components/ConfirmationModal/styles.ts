@@ -9,7 +9,8 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii['full'],
     borderWidth: borderWidths['medium'],
     flex: 1,
-    paddingVertical: dimensions[2],
+    height: 36,
+    justifyContent: 'center',
   },
   buttonContainer: {
     flexDirection: 'row',
@@ -25,6 +26,9 @@ const styles = StyleSheet.create({
     height: 60,
     justifyContent: 'center',
     width: 60,
+  },
+  primaryButtonWrap: {
+    flex: 1,
   },
   subtitle: {
     color: colors.typography.onyx,

@@ -27,7 +27,7 @@ const FirstCard = ({
         source={require('@images/match-recommendation-screen/pov-animation-bg.webp')}
         style={styles.background}
       />
-      <CompatibleCategories cardDetails={cardDetails} />
+      <CompatibleCategories cardDetails={cardDetails || {}} />
       <Show when={version == 2}>
         <AnimatedLottieView
           autoPlay

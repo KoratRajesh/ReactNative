@@ -26,6 +26,9 @@ const styles = StyleSheet.create({
   titleWrapper: {
     color: colors.typography.vampireBlack,
   },
+  topWrapper: {
+    flexDirection: 'row',
+  },
   wrapper: {
     gap: dimensions[3],
     paddingLeft: dimensions[5],

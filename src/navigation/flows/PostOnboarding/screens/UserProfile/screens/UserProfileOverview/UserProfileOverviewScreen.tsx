@@ -421,10 +421,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       list.push(personalityInsightsCard);
     }
 
-    if (!initData?.userAppConfig.clickedInstagramFollow) {
-      list.push(spacingView);
-      list.push(<InstagramExploreCard />);
-    }
+    list.push(spacingView);
+    list.push(<InstagramExploreCard />);
     if (user?.state === 'NO_UGC_MEME_UPLOADED') {
       list.push(spacingView);
       list.push(referralCard);
@@ -434,24 +432,15 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       }
       list.push(spacingView);
       list.push(ugcCard);
-      if (initData?.userAppConfig.clickedInstagramFollow) {
-        list.push(spacingView);
-        list.push(<InstagramExploreCard />);
-      }
     } else {
-      list.push(spacingView);
-      list.push(referralCard);
       if (initData?.isInviteYourCrushFlowEnabled) {
         list.push(spacingView);
         list.push(inviteCrushCard);
       }
-
-      if (initData?.userAppConfig.clickedInstagramFollow) {
-        list.push(spacingView);
-        list.push(<InstagramExploreCard />);
-      }
       list.push(spacingView);
       list.push(ugcCard);
+      list.push(spacingView);
+      list.push(referralCard);
     }
 
     if (initData?.showRatingCard) {
@@ -465,7 +454,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     initData?.isInviteYourCrushFlowEnabled,
     initData?.isUgcEnabled,
     initData?.showRatingCard,
-    initData?.userAppConfig.clickedInstagramFollow,
     insights,
     navigateToUgc,
     navigation,
@@ -565,7 +553,15 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             onSuccess={onSuccess}
           />
         </BottomSheet>
-        <InviteConnectionsBottomSheet ref={referralSheetRef} showRewardCard />
+        {/* <BottomSheet ref={referralSheetRef} paddingBottom={0}>
+          <ReferralBottomSheet />
+        </BottomSheet> */}
+        <InviteConnectionsBottomSheet
+          ref={referralSheetRef}
+          showRewardCard
+          onClose={() => referralSheetRef.current?.dismiss()}
+        />
+
         <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>
           <PaymentInvoiceModal
             title={invoiceTitle}

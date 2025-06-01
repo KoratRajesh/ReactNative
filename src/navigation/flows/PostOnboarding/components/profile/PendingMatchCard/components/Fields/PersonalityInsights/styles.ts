@@ -61,13 +61,19 @@ const styles = StyleSheet.create({
     flex: 1,
     overflow: 'hidden',
   },
+  likeThumbIconWrap: {
+    position: 'absolute',
+    right: dimensions[3],
+    top: dimensions[3],
+    zIndex: 2,
+  },
   text: {
     color: colors.common.white,
     fontSize: 20,
   },
   tile: {
-    aspectRatio: 0.88,
     borderRadius: borderRadii.lg,
+    height: 290,
     marginLeft: dimensions[3],
     overflow: 'hidden',
   },

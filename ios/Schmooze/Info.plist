@@ -21,7 +21,7 @@
     <key>CFBundlePackageType</key>
     <string>$(PRODUCT_BUNDLE_PACKAGE_TYPE)</string>
     <key>CFBundleShortVersionString</key>
-    <string>4.1.31</string>
+    <string>5.0.0</string>
     <key>CFBundleSignature</key>
     <string>????</string>
     <key>CFBundleURLTypes</key>
@@ -47,9 +47,11 @@
       </dict>
     </array>
     <key>CFBundleVersion</key>
-    <string>202505021343</string>
+    <string>202505291345</string>
     <key>ITSAppUsesNonExemptEncryption</key>
     <false/>
+    <key>NSAdvertisingAttributionReportEndpoint</key>
+	<string>https://appsflyer-skadnetwork.com/</string>
     <key>LSApplicationQueriesSchemes</key>
     <array>
       <string>facebook</string>
@@ -115,8 +117,6 @@
     <string>Schmooze needs access to your camera to capture and upload pictures to showcase on your profile</string>
     <key>NSContactsUsageDescription</key>
     <string>Schmooze needs your contacts permission to share memes with your friends in your contact list and have fun together.</string>
-    <key>NSFaceIDUsageDescription</key>
-    <string>Allow $(PRODUCT_NAME) to access your Face ID biometric data.</string>
     <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
     <string>Allow Schmooze to use your location to match with other people in your area.</string>
     <key>NSLocationAlwaysUsageDescription</key>
@@ -131,6 +131,8 @@
     <string>Schmooze needs access to your gallery to upload pictures to showcase on your profile</string>
     <key>SCSDKClientId</key>
     <string>6faa09bb-1528-49d6-9826-9374a804e4f4</string>
+    <key>WEGLicenseCode</key>
+    <string>in~~99199205</string>
     <key>UIBackgroundModes</key>
     <array>
       <string>fetch</string>
@@ -162,5 +164,11 @@
     <string>Light</string>
     <key>UIViewControllerBasedStatusBarAppearance</key>
     <false/>
+    <key>WEGEnvironment</key>
+    <string>IN</string>
+    <key>WEGLogLevel</key>
+    <string>VERBOSE</string>
+    <key>WEGManualIntegration</key>
+	  <true/>
   </dict>
 </plist>

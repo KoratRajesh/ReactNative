@@ -32,6 +32,9 @@ export enum EventEnum {
   ApiClientDuplicateRequest = 'API_CLIENT_DUPLICATE_REQUEST',
   FcmRegisterRequest = 'FCM_REGISTER_REQUEST',
   PostLocationDataRequest = 'POST_LOCATION_DATA_REQUEST',
+  NoUpdateAvailable = 'NO_UPDATE_AVAILABLE',
+
+  AIPromptFeedback = 'AI Prompt Feedback',
   // app
   AppOpen = 'App Open',
 
@@ -75,6 +78,7 @@ export enum EventEnum {
   // match rec
   MatchRecCard = 'Match Rec Card V4',
   MatchSuccessScreen = 'Match Success Screen',
+  ThreeTimesVisitModal = '3 times visit modal',
 
   //Match Widget
   MatchWidget = 'Match Widget',
@@ -281,4 +285,10 @@ export enum EventEnum {
   FCHomeScreen = 'FC home screen',
   FCPopUp = 'FC pop-up',
   FCVictoryCard = 'FC victory card',
+
+  //Match Feedback
+  MatchFeedback = 'Match feedback',
+
+  // Pre-Login
+  PreLogin = 'Pre-Login',
 }

@@ -6,6 +6,7 @@ import {
   POVFullScreen,
   SelectedChatMessageScreen,
   CsAdminMessagesScreen,
+  MatchProfileScreen,
 } from './screens';
 
 import type { InternalChatMessagesScreenStackParamList } from './types';
@@ -62,6 +63,10 @@ const ChatMessagesScreen = () => {
         <ChatMessagesScreenStack.Screen
           component={CommunityChatScreen}
           name="CommunityChat"
+        />
+        <ChatMessagesScreenStack.Screen
+          component={MatchProfileScreen}
+          name="MatchProfile"
         />
       </ChatMessagesScreenStack.Navigator>
     </ReplyProvider>
