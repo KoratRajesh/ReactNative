@@ -367,22 +367,20 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     );
 
     const ugcCard = (
-      <Show when={!!user}>
-        <Show when={!!initData?.isUgcEnabled}>
-          <View style={styles.memeSectionView}>
-            <MemeOfficerCard
-              flow="user_profile"
-              navigateToCreateHandle={navigateToCreateHandle}
-              navigateToMemeProfile={navigateToUgc}
-              navigateToAddMemes={(images) => {
-                navigation.navigate('UGC', {
-                  screen: 'MemeTagging',
-                  params: { images },
-                });
-              }}
-            />
-          </View>
-        </Show>
+      <Show when={!!initData?.isUgcEnabled}>
+        <View style={styles.memeSectionView}>
+          <MemeOfficerCard
+            flow="user_profile"
+            navigateToCreateHandle={navigateToCreateHandle}
+            navigateToMemeProfile={navigateToUgc}
+            navigateToAddMemes={(images) => {
+              navigation.navigate('UGC', {
+                screen: 'MemeTagging',
+                params: { images },
+              });
+            }}
+          />
+        </View>
       </Show>
     );
 

@@ -8,6 +8,7 @@ import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 
 import { fetchUgcProfile } from '@api';
 import { useAuth } from '../auth';
+import { useFetchInitData } from '@hooks/misc';
 
 type ApiReturnType = Awaited<ReturnType<typeof fetchUgcProfile>>;
 
@@ -24,7 +25,9 @@ const useFetchUgcProfile = <T = ApiReturnType>({
   ...options
 }: Options<T>) => {
   const authToken = useAuth((auth) => auth.token);
-
+  const { data: ugcTncAccepted = false } = useFetchInitData({
+    select: (data) => data.userAppConfig.ugcTncAccepted,
+  });
   const fetchUgcProfileQuery = useQuery({
     queryKey: QueryKeyGenerator.UgcProfile(),
     queryFn: async () => {
@@ -37,6 +40,7 @@ const useFetchUgcProfile = <T = ApiReturnType>({
       });
       return data;
     },
+    enabled: ugcTncAccepted,
     refetchOnReconnect: true,
     refetchOnWindowFocus: true,
     cacheTime: 1000 * 60 * 5,
