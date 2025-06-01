@@ -391,6 +391,7 @@ const ApiClient = async <TResponse>(
         eventName: 'Invalid Token',
         properties: {
           authToken: authToken,
+          currentAuthToken: primitiveStorage.getString(StorageKeys.AuthToken),
         },
       });
     }
