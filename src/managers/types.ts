@@ -34,6 +34,7 @@ export enum EventEnum {
   FcmRegisterRequest = 'FCM_REGISTER_REQUEST',
   PostLocationDataRequest = 'POST_LOCATION_DATA_REQUEST',
   NoUpdateAvailable = 'NO_UPDATE_AVAILABLE',
+  GotInvalidToken = 'GOT_INVALID_TOKEN',
 
   AIPromptFeedback = 'AI Prompt Feedback',
   // app
