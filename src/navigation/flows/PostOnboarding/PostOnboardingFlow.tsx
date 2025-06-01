@@ -355,6 +355,10 @@ const screenConfig = [
       animation: 'slide_from_bottom',
     },
   },
+  {
+    name: 'MatchFeedback',
+    component: MatchFeedbackScreen,
+  },
 ] as const;
 
 const PostOnboardingFlow = () => {
