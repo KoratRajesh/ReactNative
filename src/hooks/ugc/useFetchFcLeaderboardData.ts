@@ -8,6 +8,7 @@ import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth } from '../auth';
 import { fetchUgcFcLeaderboardData } from '@api/v1/ugc';
 import useFetchUgcProfile from './useFetchUgcProfile';
+import { useFetchInitData } from '@hooks/misc';
 
 type ApiReturnType = Awaited<ReturnType<typeof fetchUgcFcLeaderboardData>>;
 
@@ -25,7 +26,9 @@ const useFetchFcLeaderboardData = <T = ApiReturnType>({
 }: Options<T>) => {
   const { data } = useFetchUgcProfile({});
   const authToken = useAuth((auth) => auth.token);
-
+  const { data: ugcTncAccepted = false } = useFetchInitData({
+    select: (data) => data.userAppConfig.ugcTncAccepted,
+  });
   const fetchUgcProfileQuery = useQuery({
     queryKey: QueryKeyGenerator.UgcFcLeaderboard(),
     queryFn: async () => {
@@ -38,7 +41,7 @@ const useFetchFcLeaderboardData = <T = ApiReturnType>({
       });
       return data;
     },
-    enabled: data?.ugcUser.type === 'UGC_FEATURED_CREATOR',
+    enabled: ugcTncAccepted && data?.ugcUser.type === 'UGC_FEATURED_CREATOR',
     refetchOnReconnect: true,
     refetchOnWindowFocus: true,
     cacheTime: Infinity,

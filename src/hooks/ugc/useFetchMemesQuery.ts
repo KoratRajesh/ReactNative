@@ -3,6 +3,7 @@ import { useAuth, useSignInStatus } from '../auth';
 
 import { fetchUgcMemes } from '@api';
 import { useInfiniteQuery } from '@tanstack/react-query';
+import { useFetchInitData } from '@hooks/misc';
 
 const LIMIT = 10;
 type FetchMemesAPI = typeof fetchUgcMemes;
@@ -11,6 +12,9 @@ type MemesData = Awaited<ReturnType<FetchMemesAPI>>;
 const useFetchMemesQuery = ({ publishSection }: { publishSection: number }) => {
   const authToken = useAuth((auth) => auth.token);
   const { isSignedIn } = useSignInStatus();
+  const { data: ugcTncAccepted = false } = useFetchInitData({
+    select: (data) => data.userAppConfig.ugcTncAccepted,
+  });
 
   const memesQuery = useInfiniteQuery({
     queryKey: QueryKeyGenerator.MyMemes(publishSection),
@@ -39,7 +43,7 @@ const useFetchMemesQuery = ({ publishSection }: { publishSection: number }) => {
       return nextPageIndex;
     },
     keepPreviousData: true,
-    enabled: isSignedIn,
+    enabled: isSignedIn && ugcTncAccepted,
     staleTime: Infinity,
     cacheTime: Infinity,
     refetchOnReconnect: false,

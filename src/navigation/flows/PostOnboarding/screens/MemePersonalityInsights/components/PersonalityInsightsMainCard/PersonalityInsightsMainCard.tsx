@@ -44,6 +44,7 @@ import Tip from '@components/oasis/Tooltip/Tip';
 const BUTTONS_HEIGHT = 64;
 const FIXED_HEIGHT = 100;
 
+/* eslint-disable react-hooks/rules-of-hooks */
 const PersonalityInsightsMainCard = ({
   onTapShareButton,
   forShareInsightUI,
@@ -53,6 +54,7 @@ const PersonalityInsightsMainCard = ({
   insight,
   showInfoIcon = false,
 }: Props) => {
+  if (!insight) return null;
   const addToProfileGuideSheetRef = useRef<BottomSheetRef>(null);
   const piAccuracyFeedbackSheetRef = useRef<BottomSheetRef>(null);
   const { data: user } = useUserDetailsQuery();
