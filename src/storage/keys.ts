@@ -73,5 +73,7 @@ export enum MetaInfoStorageKeys {
   InsightsWidgetAppear = 'meta.insightsWidgetAppear',
   FcVictoryModalLastShown = 'meta.fcVictoryModalLastShown',
   FcUserPreviousRank = 'meta.fcUserPreviousRank',
+  LastFeedbackInsightId = 'meta.lastFeedbackInsightId',
+  InsightOpened = 'meta.insightOpened',
   InstallEventSent = 'meta.installEventSent',
 }

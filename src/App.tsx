@@ -1,7 +1,7 @@
 import * as SplashScreen from 'expo-splash-screen';
 import * as Updates from 'expo-updates';
 
-import { LogBox, StatusBar } from 'react-native';
+import { LogBox, Platform, StatusBar, UIManager } from 'react-native';
 
 import DeepLinking from '@navigation/DeepLinking';
 import { Navigator } from '@navigation';
@@ -42,6 +42,12 @@ const App = () => {
   };
   const isInitComplete = useInit();
 
+  if (
+    Platform.OS === 'android' &&
+    UIManager.setLayoutAnimationEnabledExperimental
+  ) {
+    UIManager.setLayoutAnimationEnabledExperimental(true);
+  }
   // Hide the splash screen after the initialization completes.
   useEffect(() => {
     if (isInitComplete) {

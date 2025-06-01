@@ -40,6 +40,7 @@ export { default as PreferencesScreen } from './Preferences';
 export { default as MemePersonalityInsights } from './MemePersonalityInsights';
 
 export { default as ReactToMatchScreen } from './ReactToMatch';
+export { default as MediaPreviewsScreen } from './MediaPreviews';
 
 export * from './AllChats';
 export * from './ArchivedChats';

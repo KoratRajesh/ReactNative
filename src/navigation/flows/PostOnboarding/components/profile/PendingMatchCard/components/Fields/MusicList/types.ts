@@ -8,4 +8,5 @@ export interface Props {
   showEmptyState?: boolean;
   onAddItem?: () => void;
   likeSectionButton?: JSX.Element;
+  onTapPreview?: (index: number) => void;
 }

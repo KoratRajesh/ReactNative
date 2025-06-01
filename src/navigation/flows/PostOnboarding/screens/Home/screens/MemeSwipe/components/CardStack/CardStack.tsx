@@ -138,6 +138,7 @@ const CardStack = ({
         );
         break;
       default:
+        isSwipeDisabled = itemData.bucket === 'exhaustion';
         renderedCard = (
           <MemeCard
             data={itemData as MemeSwipeableItem}

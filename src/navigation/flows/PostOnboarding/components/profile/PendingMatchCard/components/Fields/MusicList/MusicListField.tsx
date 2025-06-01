@@ -3,24 +3,21 @@ import { IconButton, PlusIcon, Show, StyledText, TileChip } from '@components';
 import { useModalDisclosure } from '@hooks';
 import styles from './styles';
 import type { Props } from './types';
-import ImageListModal from '../../../../ImageListModal';
 import { colors, dimensions } from '@foundation';
 import ComplimentSection from '../../ComplimentSection';
 import { FlatList } from 'react-native-gesture-handler';
 
 const MusicListField = ({
   data,
-  ownerName,
   variant,
   matchType,
   showEmptyState = false,
   onAddItem,
   likeSectionButton,
+  onTapPreview,
 }: Props) => {
   const showPreview = likeSectionButton ? false : true;
-  const modalTitle = `${ownerName}'s artists`;
-  const { isModalOpen, initialVisibleIndex, closeModal, openModal } =
-    useModalDisclosure();
+  useModalDisclosure();
   const interestList = data.map((artist) => ({
     contentUrl: artist.thumbnailUrl,
     title: artist.name,
@@ -35,7 +32,7 @@ const MusicListField = ({
     index: number;
   }) => {
     const showModal = () => {
-      if (showPreview) openModal(index);
+      if (showPreview && onTapPreview) onTapPreview(index);
     };
     return (
       <Pressable key={item.externalId} onPress={showModal}>
@@ -119,15 +116,6 @@ const MusicListField = ({
           />
         </Show>
       </View>
-      <ImageListModal
-        isVisible={isModalOpen}
-        title={modalTitle}
-        visibleTileIndex={initialVisibleIndex}
-        imageList={interestList.map((interest) => ({
-          uri: interest.contentUrl,
-        }))}
-        onClose={closeModal}
-      />
       <Show when={showComplimentSection}>
         <ComplimentSection
           borderRadius={16}

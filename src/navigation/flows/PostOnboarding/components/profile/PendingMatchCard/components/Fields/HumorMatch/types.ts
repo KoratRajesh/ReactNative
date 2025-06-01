@@ -14,4 +14,5 @@ export type Props = {
   matchType?: 'pending' | 'schmooze'; // type of the match
   isPovCardVisible: boolean;
   likeSectionButton?: JSX.Element;
+  onTapPreview?: (index: number) => void;
 };
