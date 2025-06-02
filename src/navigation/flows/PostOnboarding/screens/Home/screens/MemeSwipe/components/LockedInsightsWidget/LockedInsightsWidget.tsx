@@ -173,7 +173,7 @@ const TypingText = ({ text, speed = 35 }) => {
     intervalRef.current = setInterval(() => {
       setDisplayedText((prev) => {
         if (index >= text.length) {
-          if (intervalRef.current) clearInterval(intervalRef.current);
+          // if (intervalRef.current) clearInterval(intervalRef.current);
           return prev;
         }
         const nextChar = text[index];
