@@ -1,11 +1,10 @@
 import { borderRadii, colors, dimensions } from '@foundation';
 
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import { convertBase100ToHex } from '@utils';
 
 const styles = StyleSheet.create({
   background: {
-    backgroundColor: colors.typography.vampireBlack,
     borderBottomLeftRadius: borderRadii.lg,
     borderBottomRightRadius: borderRadii.lg,
     height: '50%',
@@ -30,27 +29,26 @@ const styles = StyleSheet.create({
     zIndex: 3,
   },
   continWrapper: {
+    ...StyleSheet.absoluteFillObject,
+  },
+  infoWrap: {
+    flex: 1,
+    gap: dimensions[1],
+  },
+  insideWrap: {
     borderRadius: borderRadii.md,
     bottom: dimensions[2],
     flexDirection: 'row',
-    gap: 8,
-    padding: dimensions[2],
+    gap: dimensions[1],
+    overflow: 'hidden',
+    paddingHorizontal: dimensions[1],
+    paddingVertical: dimensions[4],
     width: '100%',
   },
   sheet: {
-    alignItems: 'center',
-    backgroundColor: colors.typography.vampireBlack,
-    borderBottomLeftRadius: borderRadii.lg,
-    borderBottomRightRadius: borderRadii.lg,
-    height: 132,
-    justifyContent: 'center',
-    paddingBottom: dimensions[2],
     paddingHorizontal: dimensions[5],
-    paddingTop: dimensions[16],
+    paddingTop: Platform.OS === 'ios' ? dimensions[16] : dimensions[14],
     width: '100%',
-  },
-  sheetText: {
-    color: colors.red,
   },
   snacbarImage: { height: 40, width: 46 },
 });

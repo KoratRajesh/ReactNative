@@ -103,7 +103,7 @@ const ChatRoomTile = ({
           resizeMode="cover"
           style={styles.avatar}
           source={{
-            uri: profilePicUrl.includes('cloudinary')
+            uri: profilePicUrl?.includes('cloudinary')
               ? `https://drogon.schmooze.tech/v1/third-party/s3/cloudinary-ex/?source=chatlist&url=${encodeURIComponent(
                   profilePicUrl
                 )}`

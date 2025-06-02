@@ -194,6 +194,17 @@ const FilterList = ({
     }
   });
 
+  const onScrollToIndexFailed = useCallback((info) => {
+    const wait = new Promise((resolve) => setTimeout(resolve, 500));
+    wait.then(() => {
+      flatlistRef.current?.scrollToIndex({
+        index: info.index,
+        animated: true,
+        viewPosition: 0.5,
+      });
+    });
+  }, []);
+
   useEffect(() => {
     if (selectedChip) {
       const index = visibleFilters?.findIndex(
@@ -216,8 +227,10 @@ const FilterList = ({
         horizontal
         contentContainerStyle={styles.contentContainerStyle}
         data={visibleFilters}
+        initialScrollIndex={0}
         renderItem={renderItem}
         showsHorizontalScrollIndicator={false}
+        onScrollToIndexFailed={onScrollToIndexFailed}
       />
       <BottomModal ref={verificationModalRef}>
         <VerificationModal

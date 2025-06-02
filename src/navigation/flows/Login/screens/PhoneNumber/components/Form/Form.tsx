@@ -167,9 +167,15 @@ const Form = forwardRef<LoginFormRef, Props>(
     );
 
     const onFetchConnectedAccounts = async (phoneNumber?: string) => {
-      const isBlockerFlowEnabled = remoteConfig().getBoolean(
-        'is_connected_account_blocker_enabled'
-      );
+      let isBlockerFlowEnabled = true;
+      try {
+        isBlockerFlowEnabled = remoteConfig().getBoolean(
+          'is_connected_account_blocker_enabled'
+        );
+      } catch (error) {
+        isBlockerFlowEnabled = true;
+      }
+
       if (isBlockerFlowEnabled) {
         const providerMeta = `${data?.countryCode ?? '+91'}${
           phoneNumber ? phoneNumber : number

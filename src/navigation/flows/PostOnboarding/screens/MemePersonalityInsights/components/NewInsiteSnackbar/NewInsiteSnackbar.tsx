@@ -1,6 +1,6 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Animated, PanResponder, Pressable, View } from 'react-native';
-import { QueryKeyGenerator, convertBase100ToHex } from '@utils';
+import { QueryKeyGenerator } from '@utils';
 import { useEffect, useRef, useState } from 'react';
 import { useInsightSnackbarQuery, usePaginatedMemeInsightsQuery } from '@hooks';
 
@@ -106,37 +106,31 @@ const NewInsightSnackbar = ({ openFullScreen }: Props) => {
         {...panResponder.panHandlers}
         style={[styles.sheet, { transform: [{ translateY }] }]}
       >
-        <LinearGradient
-          colors={allInsights[0].gradient}
-          style={styles.continWrapper}
-        >
-          <Pressable onPress={routeAndHideSnackbar}>
-            <FastImage
-              resizeMode="contain"
-              source={{ uri: allInsights[0].graphic }}
-              style={styles.snacbarImage}
-            />
-          </Pressable>
-          <Pressable style={{ gap: 4 }} onPress={routeAndHideSnackbar}>
+        <Pressable style={styles.insideWrap} onPress={routeAndHideSnackbar}>
+          <LinearGradient
+            colors={allInsights[0].gradient}
+            style={styles.continWrapper}
+          />
+          <FastImage
+            resizeMode="contain"
+            source={{ uri: allInsights[0].graphic }}
+            style={styles.snacbarImage}
+          />
+          <View style={styles.infoWrap}>
             <StyledText
-              style={{ color: colors.background.tidalGreen }}
+              style={{ color: colors.background.tidalGreen, flex: 1 }}
               variant="b2-m"
             >
               New Schmooze personality unlocked!
             </StyledText>
-            <StyledText style={{ color: colors.background.white }} variant="b2">
+            <StyledText
+              style={{ color: colors.background.white, flex: 1 }}
+              variant="b2"
+            >
               Based on your latest swipes, see now
             </StyledText>
-          </Pressable>
-        </LinearGradient>
-        <View
-          style={{
-            height: 6,
-            width: 44,
-            backgroundColor: colors.common.white + convertBase100ToHex(16),
-            borderRadius: 20,
-          }}
-        />
+          </View>
+        </Pressable>
       </Animated.View>
     </View>
   );
