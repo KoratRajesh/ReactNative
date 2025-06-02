@@ -15,7 +15,7 @@ import { colors, dimensions } from '@foundation';
 import { BubbleContent } from '../../components';
 import Clipboard from '@react-native-clipboard/clipboard';
 import CommunityBubble from '../CommunityChat/components/CommunityBubble/CommunityBubble';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import type { Props } from './types';
 import type { Reaction } from '@types';
 import styles from './styles';

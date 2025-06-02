@@ -1,7 +1,7 @@
 import { Modal, View } from 'react-native';
 import styles from './styles';
 import { StyledText, Switch } from '@components';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import {
   IncognitoOffModal,
   IncognitoOnModal,

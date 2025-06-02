@@ -2,7 +2,7 @@ import { StyledText } from '@components';
 import { dimensions } from '@foundation';
 import { useSchmoozedYouMatchesV2 } from '@hooks';
 import { getAge } from '@utils';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import AnimatedLottieView from 'lottie-react-native';
 import { Platform, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

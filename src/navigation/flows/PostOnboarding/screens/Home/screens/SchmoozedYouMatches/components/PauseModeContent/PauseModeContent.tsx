@@ -4,7 +4,7 @@ import { BaseButton, LoadingModal, Show, StyledText } from '@components';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import { convertBase100ToHex } from '@utils';
 import { LinearGradient } from 'expo-linear-gradient';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import Toast from 'react-native-toast-message';
 import styles from './styles';
 import { colors } from '@foundation';

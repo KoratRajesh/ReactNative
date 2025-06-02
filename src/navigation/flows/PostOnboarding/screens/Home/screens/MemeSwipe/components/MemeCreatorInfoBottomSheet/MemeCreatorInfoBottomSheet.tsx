@@ -2,7 +2,7 @@ import { LinkIcon, Show, StyledText } from '@components';
 import { Linking, Pressable, View } from 'react-native';
 import { styles } from './styles';
 import { LinearGradient } from 'expo-linear-gradient';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
 import { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';

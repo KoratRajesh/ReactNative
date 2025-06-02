@@ -47,7 +47,7 @@ import { StackActions, useFocusEffect } from '@react-navigation/native';
 import { colors, dimensions } from '@foundation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { MatchProfile } from '@api/v3/matches/types';
 import { PendingMatchCard } from '../../components';
 import { PendingMatchRef } from '../../components/profile/PendingMatchCard/types';

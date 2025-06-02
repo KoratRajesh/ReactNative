@@ -1,11 +1,12 @@
-import { View } from 'react-native';
-import styles from './styles';
 import { Show, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
-import { useMemo } from 'react';
-import FastImage from 'react-native-fast-image';
-import { useFetchInitData } from '@hooks';
+
+import FastImage from '@d11/react-native-fast-image';
 import { Props } from './types';
+import { View } from 'react-native';
+import styles from './styles';
+import { useFetchInitData } from '@hooks';
+import { useMemo } from 'react';
 
 const lightBlack = '#1B1B1B';
 

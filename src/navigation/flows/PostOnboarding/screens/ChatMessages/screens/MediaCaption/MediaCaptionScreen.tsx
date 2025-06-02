@@ -5,7 +5,7 @@ import { useRef, useState } from 'react';
 
 import { ChatInputBox } from '@navigation/flows/PostOnboarding/components';
 import { ChatInputboxRef } from '@navigation/flows/PostOnboarding/components/chat/ChatInputBox/types';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { Header } from './components';
 import { KeyboardAdjustableFrame } from '../../components';
 import type { Props } from './types';

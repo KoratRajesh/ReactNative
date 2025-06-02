@@ -1,5 +1,4 @@
-import ViewShot, { captureRef } from 'react-native-view-shot';
-import { Modal, Pressable, View } from 'react-native';
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   ArrowIcon,
   BottomSheetRef,
@@ -9,24 +8,26 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { colors } from '@foundation';
+import { LatestInsightAddToProfileProps, Props } from './types';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { Modal, Pressable, View } from 'react-native';
+import ViewShot, { captureRef } from 'react-native-view-shot';
 import {
   useFetchMyProfileMemeInsightsQuery,
   useInsightShareUrlMutation,
   usePaginatedMemeInsightsQuery,
 } from '@hooks';
-import { LinearGradient } from 'expo-linear-gradient';
-import FastImage from 'react-native-fast-image';
 import { useMemo, useRef, useState } from 'react';
-import styles from './styles';
+
 import AnimatedLottieView from 'lottie-react-native';
-import SwipeMemesToRevealView from '../SwipeMemesToRevealView';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import { LatestInsightAddToProfileProps, Props } from './types';
-import { AnalyticsManager, EventEnum } from '@managers';
+import FastImage from '@d11/react-native-fast-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import PersonalityInsightsMainCard from '../PersonalityInsightsMainCard';
-import { uploadImageToS3 } from '@api';
 import PersonalityInsightsShareSheet from '../PersonalityInsightsShareSheet';
+import SwipeMemesToRevealView from '../SwipeMemesToRevealView';
+import { colors } from '@foundation';
+import styles from './styles';
+import { uploadImageToS3 } from '@api';
 
 const FIXED_HEIGHT = 44;
 

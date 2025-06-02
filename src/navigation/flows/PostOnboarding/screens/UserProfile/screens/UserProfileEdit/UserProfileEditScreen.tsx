@@ -24,7 +24,7 @@ import { useFetchInitData, useUserDetailsQuery } from '@hooks';
 
 import Animated from 'react-native-reanimated';
 import type { EditCardRef } from './components/Card/types';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { IncognitoOnModal } from '@navigation/flows/PostOnboarding/components';
 import { PauseInfoModal } from '@navigation/flows/Common';
 import type { Props } from './types';
@@ -32,7 +32,7 @@ import { QueryKeyGenerator } from '@utils';
 import RejectedPhotoBlocker from '../../../RejectedPhotoBlocker';
 import { UserProfile } from '@types';
 import styles from './styles';
-import { useFocusEffect, useIsFocused } from '@react-navigation/native';
+import { useIsFocused } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { rejectedMessageText } from '@navigation/flows/Common/ScreenWrappers/RejectedPhotoWrapper/RejectedPhotoWrapper';
 
@@ -310,10 +310,6 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
       setShowPauseModal(false);
     }
   }, [data?.pauseStatus]);
-
-  useFocusEffect(() => {
-    console.log('focused');
-  });
 
   const performActionAfterDismiss = (action: () => void, delay = 750) => {
     viewProfileRef.current?.dismiss();

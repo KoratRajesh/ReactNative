@@ -1,6 +1,6 @@
 import { BackWithShaftIcon, StyledText, TopNavIconButton } from '@components';
 
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { TextArea } from './components';
 import { View } from 'react-native';
 import { useState } from 'react';

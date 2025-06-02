@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { FlatList, Pressable, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import * as Haptics from 'expo-haptics';
 import { ArrowIcon, Show, StyledText } from '@components';
 import styles from './styles';

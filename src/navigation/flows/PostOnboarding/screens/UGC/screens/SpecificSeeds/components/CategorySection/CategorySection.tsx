@@ -8,7 +8,7 @@
 // } from 'react';
 // import { Keyboard, Pressable, View } from 'react-native';
 // import * as Haptics from 'expo-haptics';
-// import FastImage from 'react-native-fast-image';
+// import FastImage from '@d11/react-native-fast-image';
 // import Toast from 'react-native-toast-message';
 // import { colors, dimensions } from '@foundation';
 // import {

@@ -20,7 +20,7 @@ import styles from './styles';
 import { Props } from './types';
 import TextArea from '../../../UserProfile/screens/UserProfileEdit/components/TextArea';
 import { createTextMessage, getImageFromGallery } from '@utils';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import {
   useCreateCSTicket,
   useCsChatRoomDetailsQuery,

@@ -1,5 +1,5 @@
 import { FullScreenIcon, IconButton, Show } from '@components';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import * as React from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';

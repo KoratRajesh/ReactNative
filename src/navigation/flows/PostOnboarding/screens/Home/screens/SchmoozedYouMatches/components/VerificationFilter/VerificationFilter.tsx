@@ -1,5 +1,5 @@
 import { Pressable } from 'react-native';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { BottomModal, BottomModalRef, StyledText, TickIcon } from '@components';
 
 import { Checkbox } from '@navigation/flows/Onboarding/screens/NameGenderForm/components';

@@ -8,7 +8,7 @@ import { useFetchAvailableItems, useUserDetailsQuery } from '@hooks';
 
 import { AnalyticsManager } from '@managers';
 import { EventEnum } from '@managers';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import type { SchmoozedYouMatchesScreenNavigationProp } from '../../../../types';
 import Toast from 'react-native-toast-message';
 import { colors } from '@foundation';

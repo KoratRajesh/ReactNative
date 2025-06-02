@@ -1,4 +1,4 @@
-import { ExpoLivenessDetectionView } from 'expo-liveness-detection';
+import { ExpoLivenessDetectionView } from '@_schmoozedating/expo-liveness-detection';
 import { Props } from './types';
 import { View } from 'react-native';
 import styles from './styles';

@@ -18,7 +18,6 @@ const CommunityNotifSheetIOS = ({ header }: CommonProps) => {
       (item) => item.id === 'CG_SCHMOOZE__COMMUNITY_NOTIFS'
     );
     if (!group) return;
-
     const notifeeChannels = await notifee.getChannels();
     const channels = group.channels.map((channel) => ({
       id: channel.id,

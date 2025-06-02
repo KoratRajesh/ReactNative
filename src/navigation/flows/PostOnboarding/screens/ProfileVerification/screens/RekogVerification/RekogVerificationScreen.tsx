@@ -1,15 +1,5 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import { AppState, Modal, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Camera, CameraType } from 'react-native-camera-kit';
-import { useCallback, useEffect, useState } from 'react';
-
-import { useQueryClient } from '@providers';
-import { QueryKeyGenerator } from '@utils';
-import {
-  RekogSessionIdData,
-  useRekogResultsMutation,
-  useFetchRekogSession,
-} from '@hooks';
 import {
   BackWithShaftIcon,
   BaseButton,
@@ -20,19 +10,28 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { dimensions } from '@foundation';
-
+import { Camera, useCameraDevice } from 'react-native-vision-camera';
 import { LivenessView, PhotoSensitivityInfo } from './components';
+import {
+  RekogSessionIdData,
+  useFetchRekogSession,
+  useRekogResultsMutation,
+} from '@hooks';
+import { useCallback, useEffect, useState } from 'react';
 
-import styles from './styles';
+import FastImage from '@d11/react-native-fast-image';
 import { Props } from './types';
-import { AnalyticsManager, EventEnum } from '@managers';
-import FastImage from 'react-native-fast-image';
+import { QueryKeyGenerator } from '@utils';
+import { dimensions } from '@foundation';
+import styles from './styles';
+import { useQueryClient } from '@providers';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const RekogVerification = ({ navigation }: Props) => {
   const queryClient = useQueryClient();
   const [isLoading, setIsLoading] = useState(false);
   const [sessionId, setSessionId] = useState('');
+  const device = useCameraDevice('front');
 
   const { refetch: fetchSessionId } = useFetchRekogSession({
     enabled: false,
@@ -145,11 +144,9 @@ const RekogVerification = ({ navigation }: Props) => {
                     />
                   </View>
                   <View style={styles.cameraView}>
-                    <Camera
-                      cameraType={CameraType.Front}
-                      resizeMode="cover"
-                      style={styles.camera}
-                    />
+                    {device ? (
+                      <Camera isActive device={device} style={styles.camera} />
+                    ) : null}
                   </View>
                 </View>
                 <PhotoSensitivityInfo />

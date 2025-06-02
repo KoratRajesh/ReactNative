@@ -131,6 +131,13 @@ const shareToInstagramDirect = async ({
   shareUrl,
   message,
 }: ShareMethodArgs) => {
+  console.log('>>shareToInstagramDirect', {
+    url,
+    type,
+    isLocal,
+    shareUrl,
+    message,
+  });
   if (shareUrl) {
     const shareOptions = {
       message: `${message ?? ''}\n${encodeURI(shareUrl)}`,
@@ -162,16 +169,11 @@ const shareToInstagramDirect = async ({
     return;
   }
 
-  const { base64 } = await getLocalMediaData({
-    url,
-    type,
-    includeBase64: true,
-  });
   await Share.shareSingle({
     social: Share.Social.INSTAGRAM as Social.Instagram,
     forceDialog: true,
     type: type === 'image' ? 'image/png' : 'video/mp4',
-    url: base64,
+    url: url,
   });
 };
 
@@ -190,7 +192,6 @@ const shareToInstagramStory = async ({
       type: 'text/plain',
       appId: instaAppId,
     };
-
     try {
       await Share.shareSingle(shareOptions);
       return;
@@ -199,42 +200,57 @@ const shareToInstagramStory = async ({
     }
   }
   if (isLocal) {
-    await Share.shareSingle({
-      social: Share.Social.INSTAGRAM_STORIES as Social.InstagramStories,
-      appId: instaAppId ?? '',
-      forceDialog: true,
-      type: 'image/png',
-      backgroundImage: 'file://' + url,
-      message: message ?? '',
-    });
-    return;
+    try {
+      await Share.shareSingle({
+        social: Share.Social.INSTAGRAM_STORIES as Social.InstagramStories,
+        appId: instaAppId ?? '',
+        forceDialog: true,
+        type: 'image/png',
+        backgroundImage: 'file://' + url,
+        message: message ?? '',
+      });
+      return;
+    } catch (error) {
+      console.error('Instagram Story Share Error (Local):', error);
+      throw error;
+    }
   }
   if (type === 'video') {
-    const cache = await RNFetchBlob.config({
-      fileCache: true,
-      appendExt: 'mp4',
-    }).fetch('GET', url);
+    try {
+      const cache = await RNFetchBlob.config({
+        fileCache: true,
+        appendExt: 'mp4',
+      }).fetch('GET', url);
 
-    await Share.shareSingle({
-      social: Share.Social.INSTAGRAM_STORIES as Social.InstagramStories,
-      appId: instaAppId ?? '',
-      forceDialog: true,
-      backgroundVideo: 'file://' + cache.path(),
-    });
+      await Share.shareSingle({
+        social: Share.Social.INSTAGRAM_STORIES as Social.InstagramStories,
+        appId: instaAppId ?? '',
+        forceDialog: true,
+        backgroundVideo: 'file://' + cache.path(),
+      });
+    } catch (error) {
+      console.error('Instagram Story Share Error (Video):', error);
+      throw error;
+    }
   } else {
-    const { base64 } = await getLocalMediaData({
-      url,
-      type,
-      includeBase64: true,
-    });
-    console.log('base64', base64);
-    await Share.shareSingle({
-      social: Share.Social.INSTAGRAM_STORIES as Social.InstagramStories,
-      appId: instaAppId ?? '',
-      forceDialog: true,
-      type: 'image/png',
-      backgroundImage: base64,
-    });
+    try {
+      const { base64 } = await getLocalMediaData({
+        url,
+        type,
+        includeBase64: true,
+      });
+      console.log('Media prepared for Instagram Story');
+      await Share.shareSingle({
+        social: Share.Social.INSTAGRAM_STORIES as Social.InstagramStories,
+        appId: instaAppId ?? '',
+        forceDialog: true,
+        type: 'image/png',
+        backgroundImage: Platform.OS === 'ios' ? url : base64,
+      });
+    } catch (error) {
+      console.error('Instagram Story Share Error (Image):', error);
+      throw error;
+    }
   }
 };
 

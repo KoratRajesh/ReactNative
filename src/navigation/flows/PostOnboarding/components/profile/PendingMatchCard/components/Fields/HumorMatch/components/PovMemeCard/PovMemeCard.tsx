@@ -2,7 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { ReactNode, useCallback } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Blurhash } from 'react-native-blurhash';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 
 import type { IPovCardDetails } from '@api/v3/matches/types';
 import {

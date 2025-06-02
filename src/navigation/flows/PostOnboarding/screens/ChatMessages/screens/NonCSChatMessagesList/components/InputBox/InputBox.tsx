@@ -25,7 +25,7 @@ import {
 import { useEffect, useRef, useState } from 'react';
 
 import { ChatInputboxRef } from '@navigation/flows/PostOnboarding/components/chat/ChatInputBox/types';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { NavigationProp } from '../../types';
 import type { Props } from './types';
 import { Show } from '@components';

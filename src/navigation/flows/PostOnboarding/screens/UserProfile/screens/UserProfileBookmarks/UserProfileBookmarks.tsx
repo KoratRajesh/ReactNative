@@ -18,7 +18,7 @@ import { colors, dimensions } from '@foundation';
 
 import { styles } from './styles';
 import type { Bookmark, Props } from './types';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { useBookmarkQuery } from '@hooks';
 import { BookmarkFallback } from './components';
 import { MemeShareSheet } from '../../../Home/screens/MemeSwipe/components';

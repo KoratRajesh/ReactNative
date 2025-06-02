@@ -3,7 +3,7 @@ import { HelperBtnProps, Props } from './types';
 import { Pressable, View } from 'react-native';
 import { useFetchInitData, useUserDetailsQuery } from '@hooks';
 
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
 import styles from './styles';
 import { useCallback, useEffect, useState } from 'react';

@@ -8,6 +8,7 @@ import { QueryKeyGenerator, debounce } from '@utils';
 import { Show, StyledText } from '@components';
 import { colors } from '@foundation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
 import { Props } from './types';
 import { SectionType } from '../../types';
 import TextArea from '../TextArea';

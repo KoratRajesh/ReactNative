@@ -29,7 +29,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { EmailField } from './components';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { Logger } from '@utils';
 import type { Props } from './types';
 import { logTimeOnMixpanel } from '@navigation/helpers';
@@ -104,6 +104,7 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
       Logger.error({
         error: new Error('Failed to sign out'),
       });
+      setLoading(false);
     } finally {
       setLoading(false);
     }
@@ -169,7 +170,6 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
   useEffect(() => {
     timeRef.current = new Date().getTime();
   }, []);
-
   return (
     <BottomSheetProvider>
       <ScreenFrame>

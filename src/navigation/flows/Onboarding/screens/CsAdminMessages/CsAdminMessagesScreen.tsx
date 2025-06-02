@@ -5,7 +5,7 @@ import styles from './styles';
 import { Props } from './types';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppAssets } from '@hooks';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { FlatList } from 'react-native-gesture-handler';
 import { ResizeMode, Video } from 'expo-av';
 import { useCallback } from 'react';

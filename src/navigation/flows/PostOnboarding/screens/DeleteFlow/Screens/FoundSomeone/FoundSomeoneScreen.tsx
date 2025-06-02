@@ -22,7 +22,7 @@ import { PurchaseInfoModal } from '@navigation/flows/Common';
 import { useIsFocused } from '@react-navigation/native';
 import { useEffect, useRef, useState } from 'react';
 import { Linking, Modal, Platform, Pressable, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { showDeleteAlert } from '../utils';
 import styles from './styles';

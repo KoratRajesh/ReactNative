@@ -24,7 +24,7 @@ import AnimatedLottieView from 'lottie-react-native';
 import { forwardRef, useEffect, useRef, useState } from 'react';
 import { Linking } from 'react-native';
 import { AppState, Dimensions, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { FlatList } from 'react-native-gesture-handler';
 
 import {

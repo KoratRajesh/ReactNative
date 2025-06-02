@@ -18,7 +18,7 @@ import {
 import { useEffect, useRef } from 'react';
 
 import { ExtraQuestion } from '@navigation/flows/Common/ScreenWrappers/RejectedPhotoWrapper/components';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { Props } from './types';
 import { QueryKeyGenerator } from '@utils';
 import { UserProfile } from '@types';

@@ -32,7 +32,7 @@ import {
 
 import { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import EmptyPromtField from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields/EmptyPromt';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { Props } from './types';
 import { getAge } from '@utils';
 import styles from './styles';

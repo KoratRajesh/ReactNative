@@ -1,4 +1,4 @@
-import { FastImageProps } from 'react-native-fast-image';
+import { FastImageProps } from '@d11/react-native-fast-image';
 
 export interface Props {
   title: string;

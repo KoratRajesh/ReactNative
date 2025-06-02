@@ -1,5 +1,5 @@
 import { Pressable, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 
 import { BackWithShaftIcon, OutlinedText, TopNavIconButton } from '@components';
 
@@ -26,7 +26,9 @@ const MessagesPageHeader = ({
         {/* TODO: Use image icon component here */}
         {<FastImage source={{ uri: avatarUrl }} style={styles.image} />}
         <View style={{ gap: dimensions[1] }}>
-          <OutlinedText variant="h3-pro">{name}</OutlinedText>
+          <OutlinedText debounce variant="h3-pro">
+            {name}
+          </OutlinedText>
         </View>
       </Pressable>
       {rightButton}

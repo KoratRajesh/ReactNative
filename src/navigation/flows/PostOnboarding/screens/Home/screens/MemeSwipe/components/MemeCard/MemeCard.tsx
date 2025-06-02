@@ -23,7 +23,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import CardContent from '../CardContent';
 import CardContentOverlay from '../CardContentOverlay';
 import CardFrame from '../CardFrame';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import MemeActionBar from '../MemeActionBar';
 import type { Props } from './types';
 import { QueryKeyGenerator } from '@utils';

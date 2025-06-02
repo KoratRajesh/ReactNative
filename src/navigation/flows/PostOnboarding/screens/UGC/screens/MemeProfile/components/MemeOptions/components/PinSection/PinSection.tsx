@@ -4,7 +4,6 @@ import { Alert, Pressable } from 'react-native';
 import usePinMeme from '@navigation/flows/PostOnboarding/screens/UGC/utils/usePinMeme';
 import { useFetchMemesQuery, usePinMemeMutation } from '@hooks';
 import { ProfileUgcMeme } from '@types';
-
 import { Props } from './types';
 
 const alertTitle = 'Pin limit reached';
@@ -31,16 +30,16 @@ const PinSection = ({
   const { mutate: pinMutate } = usePinMemeMutation({
     onMutate: () => setIsLoading(true),
     onError: () => {
-      onClose();
+      setIsLoading(false);
       setTimeout(() => {
-        setIsLoading(false);
-      }, 100);
+        onClose();
+      }, 1000);
     },
     onSuccess: () => {
       setIsLoading(false);
       setTimeout(() => {
         handleLocalPinning();
-      }, 10);
+      }, 1000);
     },
   });
 
@@ -74,7 +73,7 @@ const PinSection = ({
       } else {
         pinMeme(ugcMemeId, pinnedCount);
       }
-    }, 100);
+    }, 500);
   }, [onClose, isPinned, unPinMeme, ugcMemeId, pinMeme, pinnedCount]);
 
   const throwPinLimitAlert = useCallback(() => {

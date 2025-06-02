@@ -35,7 +35,7 @@ import ViewShot, { captureRef } from 'react-native-view-shot';
 import { colors, dimensions } from '@foundation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { LoaderModal } from '../../../Home/components';
 import LottieView from 'lottie-react-native';

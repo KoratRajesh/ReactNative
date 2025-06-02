@@ -1,7 +1,7 @@
 import { BaseButton, Show, StyledText } from '@components';
 import { PopularChip, PriceCard } from '../../../Pricing/components';
 
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Props } from './types';
 import { ScrollView } from 'react-native-gesture-handler';

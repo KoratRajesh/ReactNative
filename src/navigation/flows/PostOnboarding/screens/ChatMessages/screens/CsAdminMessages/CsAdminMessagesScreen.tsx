@@ -12,7 +12,7 @@ import { Props } from './types';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MessagesPageHeader } from '../../../ChatMessages/components';
 import { useAppAssets } from '@hooks';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { FlatList } from 'react-native-gesture-handler';
 
 import { useCallback, useRef } from 'react';

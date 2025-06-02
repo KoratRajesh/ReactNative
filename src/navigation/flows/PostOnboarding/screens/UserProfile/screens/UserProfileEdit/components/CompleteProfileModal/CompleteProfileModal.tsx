@@ -16,7 +16,7 @@ import styles from './styles';
 import { HeaderProps, ProfileCompletionInfo } from './types';
 import { useMemo } from 'react';
 import { VerificationState } from '@api/v2/users/profiles/types';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { HeaderProfileButton } from '@navigation/flows/PostOnboarding/screens/Home/components';
 
 const assetMapping = {

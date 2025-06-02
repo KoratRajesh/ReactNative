@@ -21,3 +21,8 @@ web-build/
 
 *error.log
 *.ipa
+
+.cxx
+
+expo-env.d.ts
+android/app/release/

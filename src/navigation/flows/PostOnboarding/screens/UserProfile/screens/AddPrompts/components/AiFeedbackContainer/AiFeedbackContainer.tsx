@@ -5,7 +5,7 @@ import { forwardRef, useCallback, useImperativeHandle, useRef } from 'react';
 import AiPromptContainer from '../AiPromptContainer';
 import { Animated } from 'react-native';
 import AnimatedLottieView from 'lottie-react-native';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import styles from './styles';
 
 const ANIMATION_DURATION = 350;

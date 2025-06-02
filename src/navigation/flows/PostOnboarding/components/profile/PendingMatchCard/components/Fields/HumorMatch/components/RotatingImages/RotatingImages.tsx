@@ -2,7 +2,7 @@ import { styles } from './styles';
 import { useCallback, useEffect, useMemo } from 'react';
 import { Animated, View } from 'react-native';
 import { Easing } from 'react-native-reanimated';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { Props } from './types';
 const oliveGreen = '#B7C788';
 const RotatingImages = ({ selfPhoto, matchPhoto, variant }: Props) => {

@@ -149,7 +149,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import AnimatedLottieView from 'lottie-react-native';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { FirebaseMessagingTypes } from '@react-native-firebase/messaging';
 import Monetization from './screens/Monetization';
 import NetInfo from '@react-native-community/netinfo';
@@ -177,7 +177,7 @@ import { MemeInsight } from '@api/v2/meme-insights/types';
 import usePaginatedMemeInsightsQuery, {
   MemeInsightQueryData,
 } from '@hooks/meme-insights/usePaginatedMemeInsightsQuery';
-
+import { setUserIdentifier } from '@embrace-io/react-native';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
 const hideSYSuccessToast = [
@@ -867,6 +867,7 @@ const PostOnboardingFlow = () => {
       AnalyticsManager.setInviteLink(user?.obfuscatedReferrerId ?? '');
 
       devcycleClient.identifyUser({ user_id: (user?.userId ?? 0).toString() });
+      setUserIdentifier((user?.userId ?? 0).toString());
     }
   }, [devcycleClient, user?.obfuscatedReferrerId, user?.userId]);
 
@@ -1683,7 +1684,7 @@ const PostOnboardingFlow = () => {
   const forceUpdateRef = useRef<BottomSheetRef>(null);
 
   useEffect(() => {
-    if (forceUpdate && forceUpdate.show) {
+    if (forceUpdate && forceUpdate.show && !__DEV__) {
       client.setQueryData(QueryKeyGenerator.MemeVideoPlay(), () => {
         return { playVideo: false, isMuted: true };
       });
@@ -1983,9 +1984,8 @@ const PostOnboardingFlow = () => {
       return;
     },
   });
-
+  const timeoutRef = useRef<NodeJS.Timeout>(null);
   useEffect(() => {
-    let timeout: NodeJS.Timeout;
     const userId = user?.userId ?? 0;
     if (userId === 0) return;
 
@@ -2004,6 +2004,7 @@ const PostOnboardingFlow = () => {
               interventionType: interventionData.type,
               interventionSubType: interventionData.subtype,
             });
+            console.log('>>interventionData', interventionData);
             if (interventionData.type === 'SWIGGY_REWARDS') {
               if (interventionData.subtype === 'FOLLOW_TO_WIN_COUPON') {
                 surpriseGiftRef.current?.present();
@@ -2183,7 +2184,7 @@ const PostOnboardingFlow = () => {
                   },
                 ],
               });
-              timeout = setTimeout(() => {
+              timeoutRef.current = setTimeout(() => {
                 setShowResetModal(true);
                 AnalyticsManager.logEvent({
                   eventType: EventEnum.FreshStartPopUp,
@@ -2394,7 +2395,6 @@ const PostOnboardingFlow = () => {
     });
     return () => {
       unsubscribe();
-      clearTimeout(timeout);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
@@ -2499,8 +2499,6 @@ const PostOnboardingFlow = () => {
       });
     }
   };
-
-  // post onboarding init
 
   return (
     <BottomSheetProvider>

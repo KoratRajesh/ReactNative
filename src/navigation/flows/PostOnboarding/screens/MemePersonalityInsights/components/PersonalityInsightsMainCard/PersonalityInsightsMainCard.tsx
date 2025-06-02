@@ -1,3 +1,5 @@
+import * as Reanimated from 'react-native-reanimated';
+
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   Animated,
@@ -15,7 +17,9 @@ import {
   Show,
   StyledText,
 } from '@components';
+import { FadeIn, FadeOut } from 'react-native-reanimated';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { Props, TooltipProps } from './types';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -27,19 +31,16 @@ import {
 
 import AddToMyProfileButtons from '../AddToMyProfileButtons';
 import AddToProfileGuideSheet from '../AddToProfileGuideSheet';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import ItsMeOrNotButton from '../ItsMeOrNotButtons';
 import { LinearGradient } from 'expo-linear-gradient';
 import PIAccuracyFeedbackSheet from '../PIAccuracyFeedbackSheet';
-import { Props, TooltipProps } from './types';
+import RemoveFromProfileButtons from '../RemoveFromProfileButtons';
 import ShareFeedbackButtons from '../ShareFeedbackButtons';
+import Tip from '@components/oasis/Tooltip/Tip';
 import Toast from 'react-native-toast-message';
 import { convertBase100ToHex } from '@utils';
 import styles from './styles';
-import RemoveFromProfileButtons from '../RemoveFromProfileButtons';
-import * as Reanimated from 'react-native-reanimated';
-import { FadeIn, FadeOut } from 'react-native-reanimated';
-import Tip from '@components/oasis/Tooltip/Tip';
 
 const BUTTONS_HEIGHT = 64;
 const FIXED_HEIGHT = 100;
