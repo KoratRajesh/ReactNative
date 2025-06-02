@@ -86,7 +86,7 @@ const Playlist = ({
   return (
     <View style={styles.wrap}>
       <Header
-        title={`${selectedIndex + 1}/${playlist.length} bingelist`}
+        title={`${selectedIndex + 1}/${playlist.length} playlist`}
         onTapClose={onTapClose}
       />
       <Animated.FlatList

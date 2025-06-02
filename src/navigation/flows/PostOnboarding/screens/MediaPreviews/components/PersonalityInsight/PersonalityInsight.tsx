@@ -85,7 +85,7 @@ const PersonalityInsight = ({
   return (
     <View style={styles.wrap}>
       <Header
-        title={`${selectedIndex + 1}/${insights.length} photos`}
+        title={`${selectedIndex + 1}/${insights.length} personality`}
         onTapClose={onTapClose}
       />
       <Animated.FlatList
