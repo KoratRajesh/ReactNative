@@ -1430,9 +1430,9 @@ PODS:
   - MixpanelReactNative (2.4.1):
     - Mixpanel-swift (= 4.2.0)
     - React-Core
-  - MMKV (2.1.0):
-    - MMKVCore (~> 2.1.0)
-  - MMKVCore (2.1.1)
+  - MMKV (2.2.2):
+    - MMKVCore (~> 2.2.2)
+  - MMKVCore (2.2.2)
   - nanopb (2.30909.1):
     - nanopb/decode (= 2.30909.1)
     - nanopb/encode (= 2.30909.1)
@@ -2644,11 +2644,11 @@ PODS:
     - React
     - React-callinvoker
     - React-Core
-  - WebEngage (6.15.0):
-    - WebEngage/Core (= 6.15.0)
-    - WebEngage/Location (= 6.15.0)
-  - WebEngage/Core (6.15.0)
-  - WebEngage/Location (6.15.0):
+  - WebEngage (6.16.1):
+    - WebEngage/Core (= 6.16.1)
+    - WebEngage/Location (= 6.16.1)
+  - WebEngage/Core (6.16.1)
+  - WebEngage/Location (6.16.1):
     - WebEngage/Core
   - Yoga (1.14.0)
 
@@ -3208,8 +3208,8 @@ SPEC CHECKSUMS:
   lottie-react-native: 8b5721400977e2dde148ca23efcf48e668940dbc
   Mixpanel-swift: e5dd85295923e6a875acf17ccbab8d2ecb10ea65
   MixpanelReactNative: 0101b8828c2f335c128850e71ab7d3b7adde089a
-  MMKV: ce484c1ac40bf76d5f09a0195d2ec5b3d3840d55
-  MMKVCore: 1eb661c6c498ab88e3df9ce5d8ff94d05fcc0567
+  MMKV: b4802ebd5a7c68fc0c4a5ccb4926fbdfb62d68e0
+  MMKVCore: a255341a3746955f50da2ad9121b18cb2b346e61
   nanopb: d4d75c12cd1316f4a64e3c6963f879ecd4b5e0d5
   PromisesObjC: f5707f49cb48b9636751c5b2e7d227e43fba9f47
   PromisesSwift: 9d77319bbe72ebf6d872900551f7eeba9bce2851
@@ -3309,7 +3309,7 @@ SPEC CHECKSUMS:
   TOCropViewController: 80b8985ad794298fb69d3341de183f33d1853654
   UXCam: 399faac85541b992709358b30a318137a0ca8b07
   VisionCamera: 36c460338692788a0d377dce7d32f8ba049fb4f2
-  WebEngage: db8d2eb3e230fa6d83e3f55fdd45dc51dbab3075
+  WebEngage: 3b102c786b26b12e613b5d24462af8a5d359e98d
   Yoga: 805bf71192903b20fc14babe48080582fee65a80
 
 PODFILE CHECKSUM: cc0e5f0871c57b4abc268bf6928ddf9f3bcf3016
