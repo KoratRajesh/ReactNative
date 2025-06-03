@@ -20,7 +20,8 @@ import expo.modules.ReactActivityDelegateWrapper
 
 class MainActivity : ReactActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
-    setTheme(R.style.SplashTheme);
+//    setTheme(R.style.SplashTheme);
+    overridePendingTransition(0, 0);
     super.onCreate(null)
     try {
       FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
