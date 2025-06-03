@@ -27,15 +27,18 @@ import FastImage from 'react-native-fast-image';
 import { FieldRef } from '../types';
 import { FlatList } from 'react-native-gesture-handler';
 import { Props } from './types';
-import SectionUpdateSheet from '../../SectionUpdateSheet';
 import styles from './styles';
 import {
   useFetchMyProfileMemeInsightsQuery,
   useInsightAddtToProfileMutation,
   usePaginatedMemeInsightsQuery,
 } from '@hooks';
-import { MyPersonalityInsightCard } from '@navigation/flows/PostOnboarding/screens/MemePersonalityInsights/components';
+import {
+  MyPersonalityInsightCard,
+  SwipeMemesToRevealView,
+} from '@navigation/flows/PostOnboarding/screens/MemePersonalityInsights/components';
 import { MemeInsight } from '@api/v2/meme-insights/types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const itemWidth = calculateItemWitdh(20, 6, Dimensions.get('screen').width);
 const PersonalityInsightsField = forwardRef<FieldRef, Props>(
@@ -47,6 +50,10 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
     useImperativeHandle(ref, () => ({ onAddField: openSheet }));
     const { data: insightsData = [] } = useFetchMyProfileMemeInsightsQuery({
       select: (data) => data.insights ?? [],
+    });
+    const { data: insights } = usePaginatedMemeInsightsQuery({
+      insights_type: 'ALL',
+      enabled: true,
     });
     const { data: notReactedData } = usePaginatedMemeInsightsQuery({
       insights_type: 'NOT_REACTED',
@@ -109,6 +116,18 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
         (insight) => insight.id !== currentInsight.id
       );
       reorderInsights({ myInsights: filteredInsights });
+    };
+
+    const lastPage = insights?.pages?.length
+      ? insights.pages[insights.pages.length - 1]
+      : undefined;
+    const firstInsightGenerated = lastPage?.firstInsightGenerated ?? false;
+
+    const onTapSwipeMemesToReveal = () => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.EditProfile,
+        eventName: 'Insight card locked',
+      });
     };
 
     const onTapRearrange = () => {
@@ -174,66 +193,76 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
               </Show>
             </View>
             <StyledText style={styles.subtitleText} variant="b2-m">
-              Show a glimpse of your personality on your profile
+              {firstInsightGenerated
+                ? `Show a glimpse of your personality on your profile`
+                : `Your personality is getting built by AI`}
             </StyledText>
           </View>
         </Show>
         <Show
           when={insightsData.length > 0}
           fallback={
-            <View>
-              <FastImage
-                resizeMode="contain"
-                source={require('@images/meme-personality-insights/empty_insights.webp')}
-                style={styles.emptyInsight}
-              />
-              <Pressable
-                style={styles.emptyInsightBg}
-                onPress={onTapAddNewInsite}
-              >
+            firstInsightGenerated ? (
+              <View>
                 <FastImage
-                  resizeMode="cover"
-                  source={require('@images/meme-personality-insights/empty_insights_BG.webp')}
-                  style={styles.emptyInsightBgImg}
+                  resizeMode="contain"
+                  source={require('@images/meme-personality-insights/empty_insights.webp')}
+                  style={styles.emptyInsight}
                 />
-                <AnimatedLottieView
-                  ref={lottieRef}
-                  autoPlay
-                  loop
-                  cacheComposition={false}
-                  source={require('@assets/lottie/personality-insights/pi_without_bg.json')}
-                  speed={1}
-                  style={styles.piLottie}
-                />
-                <View style={styles.addPersonalityWrap}>
-                  <View style={styles.plusIcon}>
-                    <IconButton
-                      showShadow
-                      colorScheme="white"
-                      icon={
-                        <PlusIcon
-                          color={colors.primary.yaleBlue}
-                          size={dimensions[3]}
-                          strokeWidth={2}
-                        />
-                      }
-                      onPress={onTapAddNewInsite}
-                    />
+                <Pressable
+                  style={styles.emptyInsightBg}
+                  onPress={onTapAddNewInsite}
+                >
+                  <FastImage
+                    resizeMode="cover"
+                    source={require('@images/meme-personality-insights/empty_insights_BG.webp')}
+                    style={styles.emptyInsightBgImg}
+                  />
+                  <AnimatedLottieView
+                    ref={lottieRef}
+                    autoPlay
+                    loop
+                    cacheComposition={false}
+                    source={require('@assets/lottie/personality-insights/pi_without_bg.json')}
+                    speed={1}
+                    style={styles.piLottie}
+                  />
+                  <View style={styles.addPersonalityWrap}>
+                    <View style={styles.plusIcon}>
+                      <IconButton
+                        showShadow
+                        colorScheme="white"
+                        icon={
+                          <PlusIcon
+                            color={colors.primary.yaleBlue}
+                            size={dimensions[3]}
+                            strokeWidth={2}
+                          />
+                        }
+                        onPress={onTapAddNewInsite}
+                      />
+                    </View>
+                    <StyledText style={styles.addPersonality} variant="b2-m">
+                      Add schmooze personality to my profile
+                    </StyledText>
                   </View>
-                  <StyledText style={styles.addPersonality} variant="b2-m">
-                    Add schmooze personality to my profile
-                  </StyledText>
-                </View>
+                </Pressable>
+              </View>
+            ) : (
+              <Pressable onPress={onTapSwipeMemesToReveal}>
+                <SwipeMemesToRevealView />
               </Pressable>
-            </View>
+            )
           }
         >
           <View
             style={[
               styles.contentWrapper,
-              isForViewMyProfile
-                ? { backgroundColor: colors.greenShades.matchRecCard }
-                : { backgroundColor: colors.primary.blueShadesBlue_10 },
+              {
+                backgroundColor: isForViewMyProfile
+                  ? colors.greenShades.matchRecCard
+                  : colors.primary.blueShadesBlue_10,
+              },
             ]}
           >
             <Show
@@ -286,12 +315,32 @@ const PersonalityInsightsField = forwardRef<FieldRef, Props>(
           </View>
         </Show>
         <BottomModal ref={menuSheetRef}>
-          <SectionUpdateSheet
-            field="personality"
-            removeCTA={onTapDelete}
-            removeTitle="Remove this insight"
-            updateCTA={onTapRearrange}
-          />
+          <View
+            style={[
+              styles.menu,
+              {
+                paddingBottom: dimensions[insightsData.length > 1 ? 3 : 1],
+                paddingTop: dimensions[insightsData.length > 1 ? 2 : 1],
+              },
+            ]}
+          >
+            <Show when={insightsData.length > 1}>
+              <>
+                <Pressable style={styles.menuOption} onPress={onTapRearrange}>
+                  <StyledText style={styles.optionText} variant="b1-m">
+                    Rearrange
+                  </StyledText>
+                </Pressable>
+
+                <View style={styles.divider} />
+              </>
+            </Show>
+            <Pressable style={styles.menuOption} onPress={onTapDelete}>
+              <StyledText style={styles.deleteOptionText} variant="b1-m">
+                Remove this insight
+              </StyledText>
+            </Pressable>
+          </View>
         </BottomModal>
       </View>
     );

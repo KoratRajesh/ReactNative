@@ -8,7 +8,6 @@ import {
   InstagramExploreCard,
   InviteYourCrushCard,
   MonetizationCard,
-  PersonalityInsightsCard,
   PurchaseCard,
   ValentineOfferCard,
 } from './components';
@@ -44,7 +43,6 @@ import {
   useFetchAvailableItems,
   useFetchInitData,
   useFetchUgcProfile,
-  usePaginatedMemeInsightsQuery,
 } from '@hooks';
 
 import { CreateHandleBottomSheet } from './components';
@@ -56,6 +54,8 @@ import { colors } from '@foundation';
 import styles from './styles';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSharedValue } from 'react-native-reanimated';
+import { LatestInsightInfoPlCard } from '../../../MemePersonalityInsights/components';
+import { InsightFilter } from '../../../MemePersonalityInsights/components/PiFiltersList/types';
 
 // Duration of each frame if the app is run in 60 FPS.
 const CARD_WIDTH = Dimensions.get('window').width * 0.8;
@@ -101,15 +101,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     select: (data) => data.ugcUser,
     notifyOnChangeProps: ['data'],
   });
-
-  const { data: insights } = usePaginatedMemeInsightsQuery({
-    insights_type: 'ALL',
-    enabled: true,
-  });
-  const lastPage = insights?.pages?.length
-    ? insights.pages[insights.pages.length - 1]
-    : undefined;
-  const firstInsightGenerated = lastPage?.firstInsightGenerated;
 
   const { data: initData } = useFetchInitData({
     select: (data) => ({
@@ -304,16 +295,18 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     }
   }, [route.params]);
 
-  const onTapPersonalityInsightsCard = useCallback(() => {
-    navigation.navigate('MemePersonalityInsights', {
-      screen: 'PersonalityInsightsHome',
-      params: {},
-    });
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MyProfileScreen,
-      eventName: 'Insights card',
-    });
-  }, [navigation]);
+  const navigateToPersonalityInsights = useCallback(
+    (section?: InsightFilter) => {
+      navigation.navigate('MemePersonalityInsights', {
+        screen: 'PersonalityInsightsHome',
+        params: {
+          section,
+        },
+      });
+    },
+    [navigation]
+  );
+
   useFocusEffect(
     useCallback(() => {
       if (availableItems?.hasPremium) {
@@ -348,7 +341,13 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
 
     const personalityInsightsCard = (
       <View style={styles.viewSpacing}>
-        <PersonalityInsightsCard onTapCard={onTapPersonalityInsightsCard} />
+        <LatestInsightInfoPlCard
+          onTapAddToProfile={() => navigateToPersonalityInsights('That’s me')}
+          onTapOpenInsightHome={() => navigateToPersonalityInsights()}
+          onTapViewPersonality={() =>
+            navigateToPersonalityInsights('To review')
+          }
+        />
       </View>
     );
 
@@ -391,10 +390,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     );
 
     const spacingView = <View style={styles.spacingView} />;
-    if (insights && firstInsightGenerated) {
-      list.push(spacingView);
-      list.push(personalityInsightsCard);
-    }
+    list.push(spacingView);
+    list.push(personalityInsightsCard);
 
     list.push(spacingView);
     list.push(<InstagramExploreCard />);
@@ -425,14 +422,12 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
 
     return list;
   }, [
-    firstInsightGenerated,
     initData?.isInviteYourCrushFlowEnabled,
     initData?.isUgcEnabled,
     initData?.showRatingCard,
-    insights,
+    navigateToPersonalityInsights,
     navigateToUgc,
     navigation,
-    onTapPersonalityInsightsCard,
     user,
   ]);
 

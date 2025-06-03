@@ -17,7 +17,7 @@ export type EditProfileSectionEnum =
   | 'artists'
   | 'verify'
   | 'profession'
-  | 'artists'
+  | 'insights'
   | 'hometown';
 
 export type UserProfileScreenStackParamList = {

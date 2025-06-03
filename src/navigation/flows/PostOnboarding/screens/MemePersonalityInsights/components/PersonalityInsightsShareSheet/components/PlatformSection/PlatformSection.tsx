@@ -30,10 +30,9 @@ const PlatformSection = ({
       if (variables.type === 'download') {
         Toast.show({
           type: 'customToast',
-          text1: 'Insight downloading...',
-
+          text1: 'Insight downloading..',
           props: {
-            imageSource: require('@images/common/bell.webp'),
+            imageSource: require('@images/meme-swipe-screen/download.webp'),
           },
         });
       }

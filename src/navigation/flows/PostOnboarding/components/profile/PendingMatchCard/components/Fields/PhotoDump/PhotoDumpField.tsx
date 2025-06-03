@@ -15,6 +15,7 @@ const PhotoDumpField = ({
   onSnapToIndex,
   matchType,
   likeSectionButton,
+  onPressPhoto,
 }: Props) => {
   const modalTitle = `${ownerName}'s photo dump`;
   const imageWidth = Dimensions.get('screen').width - dimensions[10];
@@ -65,6 +66,7 @@ const PhotoDumpField = ({
           likeSectionButton={likeSectionButton}
           modalTitle={modalTitle}
           showComplimentSection={showComplimentSection}
+          onPressPhoto={onPressPhoto}
           onSnapToIndex={onSnapToIndex}
         />
       </View>

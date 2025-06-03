@@ -2,13 +2,12 @@ import {
   BackWithShaftIcon,
   BottomSheet,
   BottomSheetRef,
-  LoadingModal,
   OutlinedText,
   ScreenFrame,
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { Modal, View } from 'react-native';
+import { View } from 'react-native';
 import styles from './styles';
 import { dimensions } from '@foundation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -28,8 +27,9 @@ import { AnalyticsManager, EventEnum } from '@managers';
 
 const AllPersonalityInsightsCards = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
-  const { mutateAsync: reorderInsights, isLoading } =
-    useInsightAddtToProfileMutation({});
+  const { mutateAsync: reorderInsights } = useInsightAddtToProfileMutation({});
+  const [isRearranging, setIsRearranging] = useState(false);
+
   const { data: myInsights = [] } = useFetchMyProfileMemeInsightsQuery({
     select: (data) => data.insights ?? [],
   });
@@ -67,7 +67,6 @@ const AllPersonalityInsightsCards = ({ navigation, route }: Props) => {
     // insiteLimitSheetRef.current?.present();
     navigation.goBack();
   };
-  const [isRearranging, setIsRearranging] = useState(false);
   const onShuffleInsights = useCallback(
     async (newPositions: Positions) => {
       setIsRearranging(true);
@@ -141,7 +140,7 @@ const AllPersonalityInsightsCards = ({ navigation, route }: Props) => {
           </StyledText>
           <CardRender
             insights={myInsights}
-            isLoading={isLoading || isRearranging}
+            isLoading={isRearranging}
             showAddCard={isShowAddButton}
             onShuffleInsights={debouncedShuffle}
             onTapAddInsights={onTapAddInsights}
@@ -152,14 +151,6 @@ const AllPersonalityInsightsCards = ({ navigation, route }: Props) => {
       <BottomSheet ref={insiteLimitSheetRef}>
         <InsiteLimitSheet />
       </BottomSheet>
-      <Modal
-        statusBarTranslucent
-        transparent
-        animationType="fade"
-        visible={isLoading}
-      >
-        <LoadingModal />
-      </Modal>
     </ScreenFrame>
   );
 };

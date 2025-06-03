@@ -30,6 +30,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   title: {
+    alignItems: 'center',
     flexDirection: 'row',
     gap: 4,
   },

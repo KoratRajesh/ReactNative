@@ -91,6 +91,11 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     return matchList[0];
   }, [matchList]);
 
+  const povList = useMemo(() => {
+    const povArray = localMatch?.matchCompatibility?.pov ?? [];
+    return povArray.filter((item) => item.cardType === 'schmooze_predicts');
+  }, [localMatch?.matchCompatibility?.pov]);
+
   const setInitialData = useCallback(() => {
     const sectionsMap = new Map<SectionType, ComplimentItemData>();
     const localData = queryClient.getQueryData<LocalComplimentData>(
@@ -112,7 +117,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       });
     }
 
-    if (localMatch.matchCompatibility.pov.length > 0) {
+    if (povList.length > 0) {
       sectionsMap.set('POV_MEMES', {
         complimentDraft: getCompliment('POV_MEMES'),
         id: 'POV_MEMES',
@@ -183,7 +188,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         };
       }
     );
-  }, [localMatch, queryClient, route.params]);
+  }, [localMatch, povList.length, queryClient, route.params.section]);
 
   const [invoiceTitle, setInvoiceTitle] = useState('');
 

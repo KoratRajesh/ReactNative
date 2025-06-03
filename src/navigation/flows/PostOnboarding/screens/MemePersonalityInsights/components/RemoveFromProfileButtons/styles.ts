@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   buttonText: {
-    color: colors.background.tidalGreen,
+    color: colors.typography.onyx,
   },
   buttonWrapper: {
     alignItems: 'center',

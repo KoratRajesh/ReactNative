@@ -1,6 +1,5 @@
-import { useWindowDimensions } from 'react-native';
 import { useCallback, useEffect, useRef } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { useSharedValue } from 'react-native-reanimated';
 import { colors, dimensions } from '@foundation';
@@ -58,13 +57,13 @@ const CardRender = ({
   }, [insights, showAddCard]);
 
   const finalSetOfInsights = dataToRender();
-  const getCardKey = (insightId: number, index: number) =>
-    insightId === -1 ? `placeholder-${index}` : `${insightId}-${index}`;
+  const getCardKey = (insightId: number) =>
+    insightId === -1 ? `placeholder` : `${insightId}`;
   const positions = useSharedValue<Positions>(
     Object.assign(
       {},
       ...finalSetOfInsights.map((insight, index) => ({
-        [getCardKey(insight.id, index)]: index,
+        [getCardKey(insight.id)]: index,
       }))
     )
   );
@@ -86,7 +85,7 @@ const CardRender = ({
   );
 
   const renderCards = finalSetOfInsights.map((insight, index) => {
-    const cardKey = getCardKey(insight.id, index);
+    const cardKey = getCardKey(insight.id);
     return (
       <RenderCard
         key={cardKey}
@@ -104,7 +103,7 @@ const CardRender = ({
       positions.value = Object.assign(
         {},
         ...finalSetOfInsights.map((insight, index) => ({
-          [getCardKey(insight.id, index)]: index,
+          [getCardKey(insight.id)]: index,
         }))
       );
     }
@@ -113,6 +112,7 @@ const CardRender = ({
   return (
     <View style={[styles.wrapper, wrapperStyle]}>
       <SortableList
+        cardAspectRatio={0.85}
         isEditingEnabled={!isLoading}
         positions={positions}
         onDragEnd={shuffleImages}
@@ -132,22 +132,18 @@ const RenderCard = ({
   onTapRemove,
   onTapAdd,
 }: RenderCardProps) => {
-  const { width: screenWidth } = useWindowDimensions();
-  const cardWidth = screenWidth - 40;
-  const cardHeight = cardWidth * 1.25;
-
   return (
     <Pressable
-      style={[styles.card, { width: cardWidth, height: cardHeight }]}
+      style={styles.card}
       onPress={() => {
-        if (id.includes('placeholder-')) onTapAdd();
+        if (id.includes('placeholder')) onTapAdd();
       }}
     >
       <Show
-        when={id.includes('placeholder-')}
+        when={id.includes('placeholder')}
         fallback={
           <>
-            <View style={[styles.image, { ...StyleSheet.absoluteFillObject }]}>
+            <View style={styles.image}>
               <PersonalityInsightReorderCard insight={insightData} />
             </View>
             <RemoveButton onPress={onTapRemove} />

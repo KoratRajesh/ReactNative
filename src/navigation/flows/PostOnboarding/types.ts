@@ -76,6 +76,7 @@ const PostOnboardingFlowRoutes = [
   'NotificationCenter',
   'Preferences',
   'MemePersonalityInsights',
+  'MediaPreviews',
 ] as const;
 
 type ShareableItem = {
@@ -202,6 +203,14 @@ type PostOnboardingFlowStackParamList = {
     vibeSeed?: string;
     removedSeed?: () => void;
     openPrefModal?: boolean;
+  };
+  MediaPreviews: {
+    otherUserId: number;
+    field: SectionType;
+    data?: MatchProfile;
+    index: number;
+    matchType: 'pending' | 'schmooze';
+    profileNudgePrompted?: boolean;
   };
 };
 
