@@ -26,7 +26,9 @@ class MainApplication : Application(), ReactApplication {
         this,
         object : DefaultReactNativeHost(this) {
             override fun getPackages(): List<ReactPackage> {
-                val packages = PackageList(this).packages
+                val packages = PackageList(this).packages.apply {
+                    add(Gemma3nPackage())
+                }
                 // Packages that cannot be autolinked yet can be added manually here
                 return packages
             }
