@@ -51,7 +51,7 @@ const TOKEN_REFRESH_BUFFER_MS = 60 * 1000; // 1 minute before expiry
 const REQUEST_CLEANUP_INTERVAL_MS = 5 * 60 * 1000; // Clean up requests older than 5 minutes
 const MAX_RETRY_ATTEMPTS = 2; // Prevent infinite recursion
 
-const handleLogout = (number) => {
+const handleLogout = () => {
   setTimeout(() => {
     primitiveStorage.set(StorageKeys.Is401Blocked, true);
   }, 1000);
@@ -74,7 +74,7 @@ const getRefreshTokenClosure = () => {
           StorageKeys.Is401BlockedTimestamp
         );
         if (isLoggedOut !== undefined) {
-          handleLogout(1);
+          handleLogout();
           throw new Error('User is logged out');
         }
 
@@ -227,8 +227,8 @@ const ApiClient = async <TResponse>(
 ): Promise<TResponse> => {
   let shortId = '';
   const authToken = primitiveStorage.getString(StorageKeys.AuthToken);
+  let apiPath = '';
   try {
-    // Prevent infinite recursion
     if (retryCount > MAX_RETRY_ATTEMPTS) {
       throw new Error('Maximum retry attempts exceeded');
     }
@@ -239,9 +239,7 @@ const ApiClient = async <TResponse>(
       baseUrl = remoteBaseUrl;
     }
 
-    //TODO: Remove this after testing
-    baseUrl = 'https://vhagar.schmooze.tech';
-    const apiPath = `${apiOrigin ?? baseUrl}${path}`;
+    apiPath = `${apiOrigin ?? baseUrl}${path}`;
 
     const isPreLoginPath = PRE_LOGIN_API_PATHS.some((preLoginPath) =>
       apiPath.toString().includes(preLoginPath)
@@ -251,7 +249,7 @@ const ApiClient = async <TResponse>(
     );
 
     if ((!authToken && !isPreLoginPath) || !!has401Timestamp) {
-      handleLogout(2);
+      handleLogout();
       throw new Error('No access token available for authenticated endpoint');
     }
 
@@ -359,7 +357,7 @@ const ApiClient = async <TResponse>(
           pendingRequests.delete(shortId);
           headers.Authorization = refreshTokenResponse.authToken;
         } catch (error) {
-          handleLogout(3);
+          handleLogout();
           AnalyticsManager.logEvent({
             eventType: EventEnum.RotateRefreshTokenFailed,
             eventName: 'Refresh Token Failed',
@@ -386,19 +384,33 @@ const ApiClient = async <TResponse>(
     const error = err instanceof Error ? err : new Error(String(err));
     const statusCode = err?.status;
     if (parseInt(statusCode) === 498) {
+      if (apiPath.includes('rotate-refresh-tokens')) {
+        handleLogout();
+      }
       AnalyticsManager.logEvent({
         eventType: EventEnum.GotInvalidToken,
         eventName: 'Invalid Token',
         properties: {
           authToken: authToken,
+          apiPath: apiPath,
           currentAuthToken: primitiveStorage.getString(StorageKeys.AuthToken),
+        },
+      });
+    } else {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.ApiFailed,
+        eventName: 'api failed',
+        properties: {
+          apiPath: apiPath,
+          statusCode: statusCode,
+          error: JSON.stringify(err),
         },
       });
     }
     const errorCodeMapping =
       NetworkErrorHandler.ErrorCodeMapping[statusCode] ?? NetworkError.NoAction;
     if (errorCodeMapping === NetworkError.Logout) {
-      handleLogout(4);
+      handleLogout();
     } else if (errorCodeMapping === NetworkError.Blacklisted) {
       await keychainStorage.setItemAsync(StorageKeys.IsBlacklisted, 'true');
       primitiveStorage.set(StorageKeys.IsAssasinBlocked, true);

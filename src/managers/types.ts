@@ -35,6 +35,7 @@ export enum EventEnum {
   PostLocationDataRequest = 'POST_LOCATION_DATA_REQUEST',
   NoUpdateAvailable = 'NO_UPDATE_AVAILABLE',
   GotInvalidToken = 'GOT_INVALID_TOKEN',
+  ApiFailed = 'API_FAILED',
 
   AIPromptFeedback = 'AI Prompt Feedback',
   // app
