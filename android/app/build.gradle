@@ -175,6 +175,8 @@ dependencies {
     implementation 'com.android.installreferrer:installreferrer:2.2'
     implementation 'com.adjust.sdk:adjust-android-meta-referrer:5.0.2'
 
+    // Add Lottie for native Android splash screen animation
+    implementation 'com.airbnb.android:lottie:6.3.0'
     
     implementation 'com.google.firebase:firebase-messaging-ktx:24.1.1'
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.2'
