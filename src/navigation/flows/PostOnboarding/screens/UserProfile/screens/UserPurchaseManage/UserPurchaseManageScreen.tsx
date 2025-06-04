@@ -17,7 +17,7 @@ import { PurchaseDetail } from './components';
 import { useFetchAvailableItems } from '@hooks';
 
 import { AnalyticsManager, EventEnum } from '@managers';
-import { useFocusEffect } from '@react-navigation/native';
+import { useEffect } from 'react';
 
 const UserPurchaseManageScreen = ({ navigation }: Props) => {
   const { data, refetch } = useFetchAvailableItems();
@@ -42,9 +42,9 @@ const UserPurchaseManageScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
 
-  useFocusEffect(() => {
+  useEffect(() => {
     refetch();
-  });
+  }, [refetch]);
 
   if (!data) {
     return <ScreenFrame />;
