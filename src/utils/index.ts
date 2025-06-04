@@ -34,3 +34,4 @@ export * from './areObjectsEqual';
 export * from './networkErrorMapping';
 export * from './dateUtils';
 export * from './ugc';
+export * from './textHelpers';

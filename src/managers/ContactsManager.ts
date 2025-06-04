@@ -1,10 +1,10 @@
-import { Linking } from 'react-native';
 import * as Contacts from 'expo-contacts';
 
-import { syncAllContacts as syncAllContactsWithServer } from '../api';
+import { StorageKeys, primitiveStorage } from '@storage';
 
+import { Linking } from 'react-native';
 import type { PermissionManager } from './types';
-import { primitiveStorage, StorageKeys } from '@storage';
+import { syncAllContacts as syncAllContactsWithServer } from '../api';
 
 type Contact = Contacts.Contact;
 interface ContactsPermissionManager extends PermissionManager {
@@ -98,7 +98,7 @@ const ContactsManager: ContactsPermissionManager = {
             Contacts.Fields.Birthday,
             Contacts.Fields.Company,
             Contacts.Fields.Emails,
-            Contacts.Fields.InstantMessageAddresses,
+            // Contacts.Fields.InstantMessageAddresses,
             Contacts.Fields.JobTitle,
             // Contacts.Fields.SocialProfiles
           ],
@@ -147,7 +147,7 @@ const ContactsManager: ContactsPermissionManager = {
             Contacts.Fields.Birthday,
             Contacts.Fields.Company,
             Contacts.Fields.Emails,
-            Contacts.Fields.InstantMessageAddresses,
+            // Contacts.Fields.InstantMessageAddresses,
             Contacts.Fields.JobTitle,
             // Contacts.Fields.SocialProfiles,
           ],
