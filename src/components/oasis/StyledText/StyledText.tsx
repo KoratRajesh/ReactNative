@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 
 import styles from './styles';
 import { textVariants } from '@foundation';
+import { ensurePositiveFontSize } from '@utils';
 
 import type { Props } from './types';
 import Svg, {
@@ -35,7 +36,7 @@ const StyledText = forwardRef<Text, Props>(
             <SvgText
               fill="url(#textGradient)"
               fontFamily={fontStyle.fontFamily || 'System'}
-              fontSize={fontStyle.fontSize || 20}
+              fontSize={ensurePositiveFontSize(fontStyle.fontSize, 20)}
               textAnchor="start"
               x="0"
               y="15"

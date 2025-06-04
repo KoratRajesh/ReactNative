@@ -82,7 +82,7 @@ Props) => {
           fallback={
             <View style={{ flexDirection: 'row', paddingTop: 12 }}>
               <FastImage
-                source={{ uri: !userMedia ? '' : userMedia[0].photoUrl }}
+                source={{ uri: !userMedia ? '' : userMedia[0]?.photoUrl }}
                 style={styles.photoAvatar}
               />
               <FastImage
