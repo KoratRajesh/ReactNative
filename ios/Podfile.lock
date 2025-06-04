@@ -1624,7 +1624,7 @@ PODS:
   - ExpoWebBrowser (14.1.6):
     - ExpoModulesCore
   - EXStructuredHeaders (4.1.0)
-  - EXUpdates (0.28.13):
+  - EXUpdates (0.28.12):
     - DoubleConversion
     - EASClient
     - EXManifests
@@ -5085,7 +5085,7 @@ SPEC CHECKSUMS:
   ExpoSystemUI: 82c970cf8495449698e7343b4f78a0d04bcec9ee
   ExpoWebBrowser: 06fb5f767f53ad53944b068cdd207984cb998712
   EXStructuredHeaders: 32bec6771c2db18c4cd47cecae530d1d06cdf972
-  EXUpdates: d0491629ea8dfcc8a6f0db6688286d9a70975cdd
+  EXUpdates: 7f4a5299eb6f0e25f6191ddc36043799d7377a90
   EXUpdatesInterface: 7ff005b7af94ee63fa452ea7bb95d7a8ff40277a
   fast_float: 06eeec4fe712a76acc9376682e4808b05ce978b6
   FBLazyVector: 84b955f7b4da8b895faf5946f73748267347c975
@@ -5108,8 +5108,8 @@ SPEC CHECKSUMS:
   FirebaseSessions: 2c0ea8956085570415601d64cc7ebe83c8dd5c93
   FirebaseSharedSwift: bdd5c8674c4712a98e70287c936bc5cca5d640f6
   fmt: a40bb5bd0294ea969aaaba240a927bd33d878cdd
-  Giphy: a11dd02b51ac2ec37b881de1717ebf2cc8e9df62
-  giphy-react-native-sdk: a879e1c45116f4fa3041d9247f4d22ccbc1b80f8
+  Giphy: dad025aa0c82e4c057e1989cde959034829dfca7
+  giphy-react-native-sdk: 6f0b6d4e595d381a5c7c395bbf09e9771d02d1db
   glog: 5683914934d5b6e4240e497e0f4a3b42d1854183
   GoogleAppMeasurement: 6ee0ee888bb1db802c49049001adb4013d7fe41b
   GoogleDataTransport: aae35b7ea0c09004c3797d53c8c41f66f219d6a7
@@ -5173,7 +5173,7 @@ SPEC CHECKSUMS:
   react-native-mmkv: c8da06f2c3ed40726ac6b51ed4e3653d099f0b6a
   react-native-netinfo: cec9c4e86083cb5b6aba0e0711f563e2fbbff187
   react-native-otp-verify: 6d153f8a8e8392c6a51f9d94c090dc16d7c756b2
-  react-native-pager-view: 04ff926ac8977b63970da40effd02963b60e0970
+  react-native-pager-view: 38d37b9c7dcddfacf97ad4a0a1ee7a6db7b85b76
   react-native-render-html: 5afc4751f1a98621b3009432ef84c47019dcb2bd
   react-native-safe-area-context: 8cf8caf5fc0f5a5d3581b650579af9c85c16be04
   react-native-video: 6a236aa5c7619d4ba9b07ddf965a0b62b1702da3
