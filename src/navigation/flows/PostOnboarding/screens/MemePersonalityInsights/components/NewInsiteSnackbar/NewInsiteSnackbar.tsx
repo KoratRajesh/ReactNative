@@ -107,13 +107,18 @@ const NewInsightSnackbar = ({ openFullScreen }: Props) => {
         style={[styles.sheet, { transform: [{ translateY }] }]}
       >
         <LinearGradient
-          colors={allInsights[0].gradient}
           style={styles.continWrapper}
+          colors={
+            allInsights[0]?.gradient || [
+              colors.common.white,
+              colors.common.white,
+            ]
+          }
         >
           <Pressable onPress={routeAndHideSnackbar}>
             <FastImage
               resizeMode="contain"
-              source={{ uri: allInsights[0].graphic }}
+              source={{ uri: allInsights[0]?.graphic }}
               style={styles.snacbarImage}
             />
           </Pressable>

@@ -7,12 +7,13 @@ import Svg, {
   Stop,
 } from 'react-native-svg';
 import { textVariants } from '@foundation';
+import { ensurePositiveFontSize } from '@utils';
 import type { Props } from './types';
 
 const GradientText = forwardRef<View, Props>(
   ({ children, style, variant = 'b1-m', gradientColors, ...props }, ref) => {
     const fontStyle = textVariants[variant];
-    const fontSize = fontStyle.fontSize || 16;
+    const fontSize = ensurePositiveFontSize(fontStyle.fontSize, 16);
     const fontFamily = fontStyle.fontFamily || 'System';
     const lineHeight = fontStyle.lineHeight || fontSize * 1.2;
     const letterSpacing = fontStyle.letterSpacing || 0;
