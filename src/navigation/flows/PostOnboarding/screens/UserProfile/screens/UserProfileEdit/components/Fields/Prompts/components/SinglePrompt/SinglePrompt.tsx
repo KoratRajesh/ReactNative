@@ -12,10 +12,10 @@ const SinglePrompt = ({ prompt, onPressEdit, onPressAi }: Props) => {
   const { data: aiCache } = useAIPromptCache();
   const showAiNudge = useMemo(() => {
     const isSuperbAnswer = aiCache?.cache.some(
-      (item) => item.prompt === prompt.prompt
+      (item) => item.prompt === prompt.prompt && !prompt.is_external
     );
     return !isSuperbAnswer;
-  }, [aiCache?.cache, prompt.prompt]);
+  }, [aiCache?.cache, prompt.is_external, prompt.prompt]);
 
   return (
     <View style={styles.wrapper}>

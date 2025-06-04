@@ -1,4 +1,5 @@
 import { colors } from '@foundation';
+import { ensurePositiveFontSize } from '@utils';
 import { View } from 'react-native';
 import { Svg, Circle, Text } from 'react-native-svg';
 
@@ -44,7 +45,7 @@ const CircularProgress = ({
           alignmentBaseline="middle"
           fill={colors.primary.yaleBlue}
           fontFamily="GT-Maru-Medium"
-          fontSize={fontSize}
+          fontSize={ensurePositiveFontSize(fontSize, 16)}
           textAnchor="middle"
           x={size / 2}
           y={size / 2 + 1}

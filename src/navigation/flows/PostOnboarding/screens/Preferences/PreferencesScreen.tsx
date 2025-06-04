@@ -33,9 +33,13 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
   });
   const categorySeeds = useMemo(() => rawCategorySeeds, [rawCategorySeeds]);
   const selectedTopicsCount = useMemo(() => {
-    return categorySeeds.reduce((count, item) => {
-      return count + item.topics.filter((seed) => seed.isFollowed).length;
-    }, 0);
+    return (
+      categorySeeds?.reduce((count, item) => {
+        return (
+          count + (item.topics?.filter((seed) => seed.isFollowed).length || 0)
+        );
+      }, 0) || 0
+    );
   }, [categorySeeds]);
 
   const vibeSeedsSectionRef = useRef<SeedRef>(null);

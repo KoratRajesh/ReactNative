@@ -6,8 +6,9 @@ import DeepLinking from '@navigation/DeepLinking';
 import { Navigator } from '@navigation';
 import { Show } from '@components';
 import { colors } from '@foundation';
-import { useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { useInit } from '@hooks';
+import crashlytics from '@react-native-firebase/crashlytics';
 import { AnalyticsManager } from '@managers';
 import { EventEnum } from '@managers';
 
@@ -16,6 +17,7 @@ if (__DEV__) {
   LogBox.ignoreAllLogs();
 }
 const App = () => {
+  const isInitComplete = useInit();
   // const [updateModal, showUpdateModal] = useState(false);
   // const widthAnim = useState(new Animated.Value(0))[0];
   const onFetchUpdateAsync = async () => {
@@ -43,10 +45,10 @@ const App = () => {
         // showUpdateModal(false);
       }
     } catch (error) {
+      crashlytics().recordError(error);
       // showUpdateModal(false);
     }
   };
-  const isInitComplete = useInit();
 
   useEffect(() => {
     if (isInitComplete) {
@@ -135,4 +137,4 @@ const App = () => {
   );
 };
 
-export default App;
+export default React.memo(App);

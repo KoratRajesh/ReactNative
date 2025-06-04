@@ -1,13 +1,14 @@
-import Svg, { Circle, Path } from 'react-native-svg';
 import Animated, {
   interpolateColor,
   useAnimatedProps,
 } from 'react-native-reanimated';
-import { useRef } from 'react';
+import Svg, { Circle, Path } from 'react-native-svg';
+
+import type { TabBarIconProps } from '../types';
 import { colors } from '@foundation';
 import { usePaginatedMemeInsightsQuery } from '@hooks';
+import { useRef } from 'react';
 import { useTabBarIconAnimation } from '../../hooks';
-import type { TabBarIconProps } from '../types';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
@@ -41,7 +42,7 @@ const InsightsIcon = ({ isActive }: TabBarIconProps) => {
   });
 
   return (
-    <Svg fill="none" height={24} viewBox="0 0 25 24" width={25}>
+    <Svg fill="none" height={24} viewBox="0 0 24 24" width={24}>
       <AnimatedPath
         ref={starPathRef}
         animatedProps={starProps}

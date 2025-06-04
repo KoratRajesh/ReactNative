@@ -4,11 +4,12 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import { colors, dimensions } from '@foundation';
+import { useMemo, useRef } from 'react';
+
 import { StyledText } from '@components';
 import type { TabBarIconProps } from '../types';
 import { View } from 'react-native';
 import styles from './styles';
-import { useMemo, useRef } from 'react';
 import { useSchmoozedYouMatchesV2 } from '@hooks';
 import { useTabBarIconAnimation } from '../../hooks';
 
@@ -44,7 +45,7 @@ const HeartIcon = ({ isActive }: TabBarIconProps) => {
   });
 
   return (
-    <View style={{ aspectRatio: 24 / 25, width: 27 }}>
+    <View style={{ aspectRatio: 25 / 25, width: 25 }}>
       <Svg fill="none" height="100%" viewBox="0 0 25 25" width="100%">
         <AnimatedPath
           ref={pathRef}

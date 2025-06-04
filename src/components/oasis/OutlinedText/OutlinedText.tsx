@@ -9,6 +9,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Text } from 'react-native';
 import Svg, { Text as SvgText } from 'react-native-svg';
 import { textVariants } from '@foundation';
+import { getSafeFontSize } from '@utils';
 
 const TOTAL_OUTLINE_DIRECTIONS = 12;
 
@@ -275,7 +276,7 @@ const OutlinedTextIOS = ({
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   const fontStyle = textVariants[variant] || {};
-  const fontSize = style?.fontSize || fontStyle.fontSize || 20;
+  const fontSize = getSafeFontSize(style, fontStyle.fontSize || 20);
   const fontFamily = style?.fontFamily || fontStyle.fontFamily || 'System';
   const fontWeight = style?.fontWeight || '900';
   const lineHeight =

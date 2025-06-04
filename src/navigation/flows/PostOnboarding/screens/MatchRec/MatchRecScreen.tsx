@@ -333,7 +333,14 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         );
         if (type !== 'snooze') {
           if (route.params.type === 'pending') {
-            const matchRecCount =
+            let matchRecCount =
+              primitiveStorage.getNumber(MetaInfoStorageKeys.MatchRecCount) ??
+              0;
+            primitiveStorage.set(
+              MetaInfoStorageKeys.MatchRecCount,
+              (matchRecCount ?? 0) + 1
+            );
+            matchRecCount =
               primitiveStorage.getNumber(MetaInfoStorageKeys.MatchRecCount) ??
               0;
             if (matchRecCount > 2) {
@@ -341,10 +348,6 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
                 updateInitData();
               }, 2500);
             }
-            primitiveStorage.set(
-              MetaInfoStorageKeys.MatchRecCount,
-              (matchRecCount ?? 0) + 1
-            );
             schmoozedYouRef.current?.present();
           } else {
             successMatchRef.current?.present();
