@@ -1,6 +1,6 @@
 import { Animated, Dimensions, Platform, View } from 'react-native';
 import { useCallback, useEffect, useRef } from 'react';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 
 import { Props } from './types';
 import * as Haptics from 'expo-haptics';

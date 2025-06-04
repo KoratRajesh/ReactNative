@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { OutlinedText, Show, StyledText } from '@components';
 import styles from './styles';
 import { LinearGradient } from 'expo-linear-gradient';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { useFetchFcLeaderboardData } from '@hooks';
 import { formatDateVariants } from '@utils';
 import { Props } from './types';

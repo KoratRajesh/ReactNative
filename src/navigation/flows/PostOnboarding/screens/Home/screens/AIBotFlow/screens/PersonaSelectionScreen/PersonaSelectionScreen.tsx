@@ -11,7 +11,7 @@ import { colors } from '@foundation';
 import { useAIBotFeatureQuery, useAICreateChatroomMutation } from '@hooks';
 import { useEffect, useState } from 'react';
 
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { Props } from './types';
 import { QueryKeyGenerator } from '@utils';
 import { UserProfile } from '@types';

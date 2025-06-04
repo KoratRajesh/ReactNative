@@ -6,7 +6,7 @@ import type {
   ReplyMediaMessage,
   ReplyTextMessage,
 } from '@types';
-import { Linking, Pressable, View } from 'react-native';
+import { Linking, Platform, Pressable, View } from 'react-native';
 import { PlayIcon, Show, StyledText } from '@components';
 import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { colors, dimensions, gridSystem } from '@foundation';
@@ -14,7 +14,7 @@ import { useAuth, useLinkPreviewData } from '@hooks';
 
 import BubbleReplyTag from '../BubbleReplyTag';
 import { CommonCompliment, PersonalityInsightMsgCard } from './components';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import GifComponent from '../Gif';
 import Hyperlink from 'react-native-hyperlink';
 import type { Props } from './types';
@@ -164,7 +164,10 @@ const BubbleContent = ({
           resizeMode="cover"
           source={{
             uri: `data:image/png;base64,${messageContent.base64}`,
-            headers: { Authorization: authToken ?? '' },
+            headers:
+              Platform.OS == 'android'
+                ? { Authorization: authToken ?? '' }
+                : {},
           }}
           style={
             imageSize.height > 0 && aspectRatio !== 0
@@ -192,7 +195,7 @@ const BubbleContent = ({
             uri: messageContent.thumbnailUrl
               ? getUrlWithoutCloudinary(messageContent.thumbnailUrl)
               : getUrlWithoutCloudinary(messageContent.url),
-            headers: { Authorization: authToken ?? '' },
+            // headers: { Authorization: authToken ?? '' },
           }}
           style={
             imageSize.height > 0 && aspectRatio !== 0
@@ -208,7 +211,7 @@ const BubbleContent = ({
         />
       );
     },
-    [authToken, getUrlWithoutCloudinary]
+    [getUrlWithoutCloudinary]
   );
 
   useEffect(() => {
@@ -262,7 +265,10 @@ const BubbleContent = ({
             resizeMode="contain"
             source={{
               uri: getUrlWithoutCloudinary(message.images[0].url),
-              headers: { Authorization: authToken ?? '' },
+              headers:
+                Platform.OS == 'android'
+                  ? { Authorization: authToken ?? '' }
+                  : {},
             }}
             style={
               imageSize.height > 0 && aspectRatio != 0
@@ -383,9 +389,12 @@ const BubbleContent = ({
                   source={{
                     uri: getUrlWithoutCloudinary(messageContent.previewUrl),
 
-                    headers: {
-                      Authorization: authToken ?? '',
-                    },
+                    headers:
+                      Platform.OS == 'android'
+                        ? {
+                            Authorization: authToken ?? '',
+                          }
+                        : {},
                   }}
                   style={
                     imageSize.height > 0 && aspectRatio != 0
@@ -433,9 +442,12 @@ const BubbleContent = ({
                   resizeMode="cover"
                   source={{
                     uri: `data:image/png;base64,${messageContent.base64}`,
-                    headers: {
-                      Authorization: authToken ?? '',
-                    },
+                    headers:
+                      Platform.OS == 'android'
+                        ? {
+                            Authorization: authToken ?? '',
+                          }
+                        : {},
                   }}
                   style={
                     imageSize.height > 0 && aspectRatio != 0

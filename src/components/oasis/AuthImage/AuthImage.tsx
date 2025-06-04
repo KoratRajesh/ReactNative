@@ -1,15 +1,21 @@
 import { useAuth } from '@hooks';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
+import { Platform } from 'react-native';
 
 const AuthImage = ({ source, style, resizeMode, ...rest }) => {
   const authToken = useAuth((auth) => auth.token);
 
   const mergedSource = {
     ...source,
-    headers: {
-      ...source.headers,
-      Authorization: authToken,
-    },
+    headers:
+      Platform.OS === 'android'
+        ? {
+            ...source.headers,
+            Authorization: authToken,
+          }
+        : {
+            ...source.headers,
+          },
   };
 
   return (

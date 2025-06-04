@@ -4,7 +4,7 @@ import { Chip, CrossIcon, StyledText, TickIcon } from '@components';
 import { useFetchInitData } from '@hooks';
 
 import styles from './styles';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
 import { GuidelineItemProps, Props } from './types';
 import { useMemo } from 'react';

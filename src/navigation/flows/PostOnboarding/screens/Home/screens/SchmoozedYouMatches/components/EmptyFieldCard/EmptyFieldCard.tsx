@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { BaseButton, StyledText } from '@components';
 import styles from './styles';
 import { Props } from './types';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 
 const assetMapping = {
   hometown: require('@images/user-profile-edit-screen/hometown.webp'),

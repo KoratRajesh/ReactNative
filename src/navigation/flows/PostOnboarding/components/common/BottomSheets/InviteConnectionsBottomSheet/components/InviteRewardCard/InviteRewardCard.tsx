@@ -2,7 +2,7 @@ import { StyledText } from '@components';
 import { colors } from '@foundation';
 
 import { View } from 'react-native';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import styles from './styles';
 
 const InviteRewardCard = () => {

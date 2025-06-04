@@ -1,0 +1,14 @@
+diff --git a/node_modules/expo/Expo.podspec b/node_modules/expo/Expo.podspec
+index 05f4ab0..fa4418d 100644
+--- a/node_modules/expo/Expo.podspec
++++ b/node_modules/expo/Expo.podspec
+@@ -18,7 +18,8 @@ end
+ 
+ reactNativeTargetVersion = reactNativeVersion.split('.')[1].to_i
+ 
+-compiler_flags = get_folly_config()[:compiler_flags]
++# compiler_flags = get_folly_config()[:compiler_flags]
++compiler_flags = '-DFOLLY_NO_CONFIG -DFOLLY_MOBILE=1 -DFOLLY_USE_LIBCPP=1'
+ 
+ package = JSON.parse(File.read(File.join(__dir__, 'package.json')))
+ 

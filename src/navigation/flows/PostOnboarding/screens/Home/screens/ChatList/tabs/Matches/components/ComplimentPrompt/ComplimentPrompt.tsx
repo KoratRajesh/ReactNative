@@ -1,6 +1,6 @@
 import { Pressable, View } from 'react-native';
 import styles from './styles';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { ArrowIcon, Divider, StyledText, TextButton } from '@components';
 import { colors } from '@foundation';
 import { Props } from './types';

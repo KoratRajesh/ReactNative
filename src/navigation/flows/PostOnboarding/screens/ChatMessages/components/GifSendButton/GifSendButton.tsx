@@ -6,7 +6,7 @@ import {
 import { MediaMessage, TextMessage } from '@types';
 import { useEffect } from 'react';
 import { Keyboard, Pressable } from 'react-native';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { GifSendButtonProps } from '../../screens/NonCSChatMessagesList/components/InputBox/types';
 import { gridSystem } from '@foundation';
 import { createPovReplyMessage } from '@utils/createPovReplyMessage';

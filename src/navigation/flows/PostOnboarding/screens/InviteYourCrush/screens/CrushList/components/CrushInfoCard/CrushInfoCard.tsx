@@ -3,7 +3,7 @@ import { colors } from '@foundation';
 
 import { LinearGradient } from 'expo-linear-gradient';
 import { StyleSheet, Pressable, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { Props } from './types';
 import styles from './styles';
 

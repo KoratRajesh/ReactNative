@@ -103,7 +103,6 @@ const Header = ({ scrollOffset }: Props) => {
     });
     navigation.navigate('UserProfileBookmarks');
   };
-
   return (
     <AnimatedGradient
       colors={gradients.userProfileHeader}

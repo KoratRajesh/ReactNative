@@ -4,7 +4,7 @@ import { QueryKeyGenerator, convertBase100ToHex } from '@utils';
 import { useEffect, useRef, useState } from 'react';
 import { useInsightSnackbarQuery, usePaginatedMemeInsightsQuery } from '@hooks';
 
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Props } from './types';
 import { StyledText } from '@components';

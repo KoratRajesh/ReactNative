@@ -1,28 +1,21 @@
+import { Divider, EditIcon, IconButton, Show, StyledText } from '@components';
 import { Pressable, View } from 'react-native';
-
-import styles from './styles';
-import { Props } from './types';
-import {
-  Divider,
-  EditIcon,
-  IconButton,
-  Show,
-  SparkleIcon,
-  StyledText,
-} from '@components';
 import { colors, dimensions } from '@foundation';
-import { useMemo } from 'react';
+
+import FastImage from '@d11/react-native-fast-image';
+import { Props } from './types';
+import styles from './styles';
 import { useAIPromptCache } from '@hooks';
+import { useMemo } from 'react';
 
 const SinglePrompt = ({ prompt, onPressEdit, onPressAi }: Props) => {
   const { data: aiCache } = useAIPromptCache();
   const showAiNudge = useMemo(() => {
     const isSuperbAnswer = aiCache?.cache.some(
-      (item) =>
-        item.prompt === prompt.prompt && item.aiFeedback === 'Superb answer!'
+      (item) => item.prompt === prompt.prompt && !prompt.is_external
     );
     return !isSuperbAnswer;
-  }, [prompt.prompt, aiCache?.cache]);
+  }, [aiCache?.cache, prompt.is_external, prompt.prompt]);
 
   return (
     <View style={styles.wrapper}>
@@ -55,12 +48,15 @@ const SinglePrompt = ({ prompt, onPressEdit, onPressAi }: Props) => {
           style={[styles.bottomRadius, styles.aiWrapper]}
           onPress={onPressAi}
         >
-          <SparkleIcon
-            color={colors.background.tidalGreen}
-            size={dimensions[3]}
+          <FastImage
+            source={require('@images/ai-bot-screen/ai-bot-icon-square.webp')}
+            style={{
+              height: 20,
+              width: 20,
+            }}
           />
           <StyledText style={styles.aiText} variant="b2-m">
-            {`See what's missing`}
+            {`Make it better with Schmooze AI`}
           </StyledText>
         </Pressable>
       </Show>

@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { Props } from './types';
 import styles from './styles';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { BaseButton, InfoIcon, StyledText } from '@components';
 import { colors } from '@foundation';
 

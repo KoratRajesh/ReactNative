@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { Props } from './types';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Show, StyledText } from '@components';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
 import styles from './styles';
 

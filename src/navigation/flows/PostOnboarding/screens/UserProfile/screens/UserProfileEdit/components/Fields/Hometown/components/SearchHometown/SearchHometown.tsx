@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Keyboard, Pressable, View } from 'react-native';
 import styles from './styles';
 import { FlatList } from 'react-native-gesture-handler';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 
 import {
   IconButton,

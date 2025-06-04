@@ -3,7 +3,7 @@ import { colors, dimensions } from '@foundation';
 import { useUserDetailsQuery } from '@hooks';
 import { convertBase100ToHex } from '@utils';
 import { Dimensions, Pressable, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 
 const ResetCompleteIntervention = ({ onPressSelectVibe }) => {
   const { data: userMedia } = useUserDetailsQuery({

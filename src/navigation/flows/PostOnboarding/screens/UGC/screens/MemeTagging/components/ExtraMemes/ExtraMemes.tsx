@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Pressable, View, Image, Platform } from 'react-native';
 import Animated from 'react-native-reanimated';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 
 import { BlurView, PlusIcon, Show } from '@components';
 

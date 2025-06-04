@@ -7,11 +7,10 @@ import {
   View,
   StyleSheet,
 } from 'react-native';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import * as Haptics from 'expo-haptics';
 import { FlatList } from 'react-native-gesture-handler';
 import { ResizeMode } from 'expo-av';
-import convertToProxy from 'react-native-video-cache';
 
 import {
   MuteIcon,
@@ -236,7 +235,7 @@ const Memes = ({ povMemes, index }: Props) => {
                 isMuted={isMuted}
                 resizeMode={ResizeMode.CONTAIN}
                 shouldPlay={shouldPlay}
-                source={{ uri: convertToProxy(item.contentUrl) }}
+                source={{ uri: item.contentUrl }}
                 style={{ height: '100%' }}
               />
             </>

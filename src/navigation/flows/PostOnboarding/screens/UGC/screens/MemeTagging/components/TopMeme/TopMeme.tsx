@@ -1,7 +1,7 @@
 import { Video } from 'expo-av';
 import { useRef, useState } from 'react';
 import { Pressable, View, Image } from 'react-native';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { AnimatedModal, type RNVideoRef, Show, RNVideo } from '@components';
 import { useMemeTaggingData } from '@hooks';

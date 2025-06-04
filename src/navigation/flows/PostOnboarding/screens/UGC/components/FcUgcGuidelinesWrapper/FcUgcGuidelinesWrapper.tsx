@@ -15,7 +15,7 @@ import { styles } from './styles';
 import { Props } from './types';
 import { useState } from 'react';
 import RenderHTML from 'react-native-render-html';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 
 const FcUgcGuidelinesWrapper = ({
   showHeader = true,

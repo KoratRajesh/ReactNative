@@ -47,7 +47,7 @@ import { StackActions, useFocusEffect } from '@react-navigation/native';
 import { colors, dimensions } from '@foundation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { MatchProfile } from '@api/v3/matches/types';
 import { PendingMatchCard } from '../../components';
 import { PendingMatchRef } from '../../components/profile/PendingMatchCard/types';
@@ -333,7 +333,14 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         );
         if (type !== 'snooze') {
           if (route.params.type === 'pending') {
-            const matchRecCount =
+            let matchRecCount =
+              primitiveStorage.getNumber(MetaInfoStorageKeys.MatchRecCount) ??
+              0;
+            primitiveStorage.set(
+              MetaInfoStorageKeys.MatchRecCount,
+              (matchRecCount ?? 0) + 1
+            );
+            matchRecCount =
               primitiveStorage.getNumber(MetaInfoStorageKeys.MatchRecCount) ??
               0;
             if (matchRecCount > 2) {
@@ -341,10 +348,6 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
                 updateInitData();
               }, 2500);
             }
-            primitiveStorage.set(
-              MetaInfoStorageKeys.MatchRecCount,
-              (matchRecCount ?? 0) + 1
-            );
             schmoozedYouRef.current?.present();
           } else {
             successMatchRef.current?.present();
@@ -606,6 +609,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   };
 
   useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchRecCard,
+      eventName: 'Opened Pending Match Card',
+    });
     if (matchProfileData) {
       setLocalMatchData(matchProfileData);
     }

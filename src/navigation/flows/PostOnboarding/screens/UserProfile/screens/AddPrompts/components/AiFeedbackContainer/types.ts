@@ -10,6 +10,7 @@ export type Props = {
   prompt: string;
   response: string;
   showFeedbackButton?: boolean;
+  onPressUseThis: () => void;
 };
 
 export type AiFeedbackContainerRef = {

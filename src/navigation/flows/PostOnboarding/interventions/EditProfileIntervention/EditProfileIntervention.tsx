@@ -1,6 +1,6 @@
 import { BaseButton, EditIcon, HighlightedText, StyledText } from '@components';
 import { Pressable, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { useUserDetailsQuery } from '@hooks';
 import { ProfileProgressRing } from '../../screens/UserProfile/screens/UserProfileOverview/components/Avatar';
 import styles from './styles';

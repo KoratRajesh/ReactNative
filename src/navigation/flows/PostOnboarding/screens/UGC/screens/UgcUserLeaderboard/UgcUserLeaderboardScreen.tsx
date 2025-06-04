@@ -31,7 +31,7 @@ import { useFetchFcLeaderboardData, useShareVictoryMutation } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import ViewShot, { captureRef } from 'react-native-view-shot';
 import FcVictoryShareSheet from '../../components/FcVictoryShareSheet';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { addScreenshotListener } from 'react-native-detector';
 import AnimatedLottieView from 'lottie-react-native';
 

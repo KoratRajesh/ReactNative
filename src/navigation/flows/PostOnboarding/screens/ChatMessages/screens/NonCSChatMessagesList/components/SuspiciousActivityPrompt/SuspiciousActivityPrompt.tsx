@@ -2,7 +2,7 @@ import { BaseButton, ReportIcon, StyledText } from '@components';
 
 import { colors, dimensions } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { useEffect } from 'react';
 import { Pressable, View } from 'react-native';
 import { useAppAssets } from '@hooks';

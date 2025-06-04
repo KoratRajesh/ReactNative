@@ -28,7 +28,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { ExtraQuestion } from './components';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { PhotoApprovalModal } from '@navigation/flows/Onboarding/components';
 import { Props } from './types';
 import { QueryKeyGenerator } from '@utils';

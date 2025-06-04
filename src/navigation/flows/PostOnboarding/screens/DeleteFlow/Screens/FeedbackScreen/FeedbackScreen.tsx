@@ -16,7 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Props } from './types';
 import { Footer, TextArea } from '../../Components';
 import { useEffect, useRef, useState } from 'react';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { Bubble } from '../../../ChatMessages/components';
 import {
   useAuth,

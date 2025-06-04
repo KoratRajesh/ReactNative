@@ -1,6 +1,6 @@
 import { Pressable, View } from 'react-native';
 import { Defs, LinearGradient, Path, Stop, Svg } from 'react-native-svg';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 
 import { Show, StyledText } from '@components';
 

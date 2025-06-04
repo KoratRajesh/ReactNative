@@ -4,7 +4,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Linking } from 'react-native';
 import { Pressable, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import styles from './styles';
 import { useAppAssets } from '@hooks';
 

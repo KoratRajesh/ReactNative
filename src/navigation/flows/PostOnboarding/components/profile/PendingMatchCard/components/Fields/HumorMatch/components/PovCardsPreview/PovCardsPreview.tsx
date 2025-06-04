@@ -24,7 +24,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BothVibeGradientHeader from '../BothVibeGradientHeader';
 import { Blurhash } from 'react-native-blurhash';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { Image } from 'react-native';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
@@ -34,7 +34,6 @@ import useVideoPlayQuery, {
 import AnimatedLottieView from 'lottie-react-native';
 import { ResizeMode, Video } from 'expo-av';
 import { VideoContent } from '@components';
-import convertToProxy from 'react-native-video-cache';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 const BG_COLORS = ['#194649', '#13233B'];
@@ -203,7 +202,7 @@ const PovCardsPreview = ({
                     isMuted={isMuted}
                     resizeMode={ResizeMode.CONTAIN}
                     // shouldPlay={currentIndex === index} //TODO:
-                    source={{ uri: convertToProxy(povItem.contentUrl) }}
+                    source={{ uri: povItem.contentUrl }}
                     onLoad={() => setLoading(false)}
                     onLoadStart={() => setLoading(true)}
                   />

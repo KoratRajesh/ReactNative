@@ -2,7 +2,7 @@ import { Pressable, View } from 'react-native';
 import { Show, StyledText } from '@components';
 import { borderRadii, colors } from '@foundation';
 
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { Reaction } from '@types';
 import { useDeleteCommunityReactionMutation } from '@hooks';
 

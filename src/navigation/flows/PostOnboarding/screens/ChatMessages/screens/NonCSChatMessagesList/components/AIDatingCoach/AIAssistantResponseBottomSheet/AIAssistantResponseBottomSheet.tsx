@@ -16,7 +16,7 @@ import { forwardRef, useState } from 'react';
 import Backdrop from '@components/oasis/BottomSheet/Backdrop';
 import { Bubble } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
 import { ChatAssistantResponse } from '@hooks/chatData/useAIChatAssistantMessagesQuery/types';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { ReduceMotion } from 'react-native-reanimated';
 
 type Props = {

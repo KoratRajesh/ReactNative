@@ -21,7 +21,7 @@ import {
 import { useSendAIBotMessageMutation, useSendMessageMutation } from '@hooks';
 
 import { ChatInputboxRef } from '@navigation/flows/PostOnboarding/components/chat/ChatInputBox/types';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { ImageSendButton } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
 import { Show } from '@components';
 import { createMediaMessage } from '@navigation/flows/PostOnboarding/screens/ChatMessages/utils';

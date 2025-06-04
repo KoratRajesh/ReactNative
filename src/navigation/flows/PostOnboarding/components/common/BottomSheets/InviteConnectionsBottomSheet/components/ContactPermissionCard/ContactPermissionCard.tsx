@@ -3,7 +3,7 @@ import { colors, dimensions } from '@foundation';
 import { ContactsManager } from '@managers';
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 
 const ContactPermissionCard = ({ onAllowAccess }) => {
   const [isPrompted, setIsPrompted] = useState(false);

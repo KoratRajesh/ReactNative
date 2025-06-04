@@ -10,7 +10,7 @@ import {
   StyledText,
 } from '@components';
 import { colors } from '@foundation';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import SubscriptionInfo from '../SubscriptionInfo/SubscriptionInfo';
 import { InfoSheet } from '../SubscriptionInfo/components';

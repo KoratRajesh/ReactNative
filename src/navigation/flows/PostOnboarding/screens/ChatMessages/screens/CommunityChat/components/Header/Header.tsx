@@ -12,7 +12,7 @@ import { forwardRef, useImperativeHandle, useState } from 'react';
 import EditInfoModal from '../EditInfoModal';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 
 const Header = forwardRef<CommunityHeaderRef, Props>(
   (

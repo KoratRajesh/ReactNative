@@ -17,7 +17,7 @@ import { useNavigation } from '@react-navigation/native';
 import styles from './styles';
 import { Props } from './types';
 import { useRef } from 'react';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { getImageFromGallery } from '@utils';
 import { createMediaMessage } from '@navigation/flows/PostOnboarding/screens/ChatMessages/utils';
 import {

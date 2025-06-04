@@ -9,11 +9,11 @@ import {
   TopNavIconButton,
   UnMuteIcon,
 } from '@components';
-import { Pressable, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
 import { useRef, useState } from 'react';
 
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import type { Props } from './types';
 import styles from './styles';
 import { useAuth } from '@hooks';
@@ -88,9 +88,12 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
               style={styles.image}
               source={{
                 uri: media.url,
-                headers: {
-                  Authorization: authToken ?? '',
-                },
+                headers:
+                  Platform.OS == 'android'
+                    ? {
+                        Authorization: authToken ?? '',
+                      }
+                    : {},
               }}
             />
           }

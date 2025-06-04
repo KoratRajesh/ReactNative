@@ -8,7 +8,7 @@ import {
   useSwipeableContent,
 } from '@hooks';
 
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
@@ -161,40 +161,70 @@ const LockedInsightsWidget = ({ onPress }) => {
 
 export default LockedInsightsWidget;
 
-const TypingText = ({ text, speed = 35 }) => {
+interface TypingTextProps {
+  text: string;
+  speed?: number; 
+  delay?: number;
+  loop?: boolean; 
+}
+const TypingText: React.FC<TypingTextProps> = ({
+  text,
+  speed = 50,
+  delay = 0,
+  loop = false,
+}) => {
   const [displayedText, setDisplayedText] = useState('');
-  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  useEffect(() => {
-    if (intervalRef.current) {
-      clearInterval(intervalRef.current);
-    }
-    setDisplayedText('');
-    let index = 0;
-    intervalRef.current = setInterval(() => {
-      setDisplayedText((prev) => {
-        if (index >= text.length) {
-          if (intervalRef.current) clearInterval(intervalRef.current);
-          return prev;
-        }
-        const nextChar = text[index];
-        index++;
-        return prev + nextChar;
-      });
-    }, speed);
+  const rafRef = useRef<number | null>(null);
+  const startTimeRef = useRef<number | null>(null);
 
-    return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
+  useEffect(() => {
+    if (!text) {
+      setDisplayedText('');
+      return;
+    }
+
+    const typingSpeed = Math.max(1, speed);
+
+    setDisplayedText('');
+    if (rafRef.current) {
+      cancelAnimationFrame(rafRef.current);
+    }
+
+    let index = 0;
+
+    const animate = (timestamp: number) => {
+      if (!startTimeRef.current) {
+        startTimeRef.current = timestamp + delay;
+      }
+
+      const elapsed = timestamp - startTimeRef.current;
+
+      const newIndex = Math.floor(elapsed / typingSpeed);
+
+      if (newIndex > index && index < text.length) {
+        setDisplayedText(text.slice(0, index + 1));
+        index++;
+      }
+
+      if (index < text.length) {
+        rafRef.current = requestAnimationFrame(animate);
+      } else if (loop) {
+        index = 0;
+        startTimeRef.current = timestamp + delay;
+        setDisplayedText('');
+        rafRef.current = requestAnimationFrame(animate);
       }
     };
-  }, [text, speed]);
 
-  return (
-    <StyledText
-      style={{ color: colors.typography.vampireBlack, flex: 1 }}
-      variant="b2-m"
-    >
-      {displayedText}
-    </StyledText>
-  );
+    rafRef.current = requestAnimationFrame(animate);
+
+    return () => {
+      if (rafRef.current) {
+        cancelAnimationFrame(rafRef.current);
+      }
+    };
+  }, [text, speed, delay, loop]);
+
+  return <StyledText style={{ color: colors.typography.vampireBlack, flex: 1 }}
+  variant="b2-m">{displayedText}</StyledText>;
 };

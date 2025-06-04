@@ -25,6 +25,7 @@ export { default as openNotificationSettings } from './openNotificationSettings'
 export { convertCamelToSnake } from './convertCamelToSnakeCase';
 export { default as capitalizeFirstLetter } from './capitalizeFirstLetter';
 export { default as checkIsAppInstalled } from './checkIsAppInstalled';
+export { default as convertToProxy } from './utility';
 export * from './notifications';
 export * from './cloudinary';
 export * from './matchAlgo';

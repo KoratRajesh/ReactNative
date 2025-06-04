@@ -3,8 +3,7 @@ import { Divider, Show, StyledText } from '@components';
 import { Pressable, ScrollView, View } from 'react-native';
 import { colors, newColors } from '@foundation';
 import { useCallback, useMemo } from 'react';
-
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { NavigationProp } from '../../types';
 import PremiumChip from '../PremiumChip';
 import ProductChip from '../ProductChip';
@@ -14,7 +13,6 @@ import { useNavigation } from '@react-navigation/native';
 
 const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
   const { data } = useFetchAvailableItems();
-
   const hasPremium = data?.hasPremium;
 
   const navigation = useNavigation<NavigationProp>();
@@ -26,19 +24,19 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
         ? 'Everyday'
         : data.itemsAvailable.twoXMemes == 1
         ? 'Ends today'
-        : `${data?.itemsAvailable.twoXMemes} days left`;
+        : `${Math.max(data?.itemsAvailable.twoXMemes, 0)} days left`;
 
     const chips = [
       {
         id: 0,
-        label: `${data.itemsAvailable.superlike} left`,
+        label: `${Math.max(data.itemsAvailable.superlike, 0)} left`,
         source: require('@images/user-profile/SuperlikeCircle.webp'),
         groupType: 'SUPERLIKE',
         isVisible: data.itemsAvailable.superlike > 0,
       },
       {
         id: 1,
-        label: `${data.itemsAvailable.compliment} left`,
+        label: `${Math.max(data.itemsAvailable.compliment, 0)} left`,
         source: require('@images/user-profile/ThunderCircle.webp'),
         groupType: 'COMPLIMENT',
         isVisible: data.itemsAvailable.compliment > 0,
@@ -53,7 +51,7 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
       {
         id: 3,
         groupType: 'READ_RECEIPT',
-        label: `${data.itemsAvailable.readReceipt} left`,
+        label: `${Math.max(data.itemsAvailable.readReceipt, 0)} left`,
         source: require('@images/common/read-receipt-icon.webp'),
         isVisible: data.itemsAvailable.readReceipt > 0,
       },

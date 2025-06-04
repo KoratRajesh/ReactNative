@@ -1,7 +1,6 @@
-import * as SplashScreen from 'expo-splash-screen';
 import * as Updates from 'expo-updates';
 
-import { LogBox, StatusBar } from 'react-native';
+import { ActivityIndicator, LogBox, StatusBar, View } from 'react-native';
 
 import DeepLinking from '@navigation/DeepLinking';
 import { Navigator } from '@navigation';
@@ -10,54 +9,130 @@ import { colors } from '@foundation';
 import React, { useEffect } from 'react';
 import { useInit } from '@hooks';
 import crashlytics from '@react-native-firebase/crashlytics';
-
-// Keep the splash screen visible till we hide it...
-SplashScreen.preventAutoHideAsync();
+import { AnalyticsManager } from '@managers';
+import { EventEnum } from '@managers';
 
 if (__DEV__) {
   import('../reactotron.config');
-
-  LogBox.ignoreLogs([
-    'Warning: findNodeHandle is deprecated in StrictMode.',
-    'findNodeHandle is deprecated in StrictMode',
-    'findHostInstance_DEPRECATED is deprecated in StrictMode',
-    'Using UNSAFE_componentWillReceiveProps in strict mode is not recommended and may indicate bugs in your code',
-    'Using UNSAFE_componentWillMount in strict mode is not recommended and may indicate bugs in your code',
-    '`useBottomSheetDynamicSnapPoints` will be deprecated in the next major release! please use the new introduce prop `enableDynamicSizing`',
-  ]);
+  LogBox.ignoreAllLogs();
 }
-
 const App = () => {
   const isInitComplete = useInit();
+  // const [updateModal, showUpdateModal] = useState(false);
+  // const widthAnim = useState(new Animated.Value(0))[0];
   const onFetchUpdateAsync = async () => {
     try {
       const update = await Updates.checkForUpdateAsync();
 
       if (update.isAvailable) {
+        // showUpdateModal(true);
+        // animate(0, 90, 10000);
         await Updates.fetchUpdateAsync();
+        // widthAnim.stopAnimation((currentValue) => {
+        //   animate(currentValue, 100, 2000);
+        // });
+        // setTimeout(() => {
+        //   Updates.reloadAsync();
+        //   showUpdateModal(false);
+        // }, 2000);
         await Updates.reloadAsync();
+      } else {
+        !__DEV__ &&
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.NoUpdateAvailable,
+            eventName: 'no update found',
+          });
+        // showUpdateModal(false);
       }
     } catch (error) {
       crashlytics().recordError(error);
+      // showUpdateModal(false);
     }
   };
 
-  useEffect(() => { 
-      onFetchUpdateAsync().then(() => {
-        SplashScreen.hideAsync();
-      });
-  }, []);
+  useEffect(() => {
+    if (isInitComplete) {
+      onFetchUpdateAsync();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isInitComplete]);
+  // const animate = useCallback((from: number, to: number, duration: number) => {
+  //   if (updateModal) {
+  //     widthAnim.setValue(from);
+  //     Animated.timing(widthAnim, {
+  //       toValue: to,
+  //       duration: duration,
+  //       useNativeDriver: false,
+  //     }).start();
+  //   }
+  // }, [updateModal, widthAnim]);
+
   return (
     <>
-      <StatusBar
-        backgroundColor={colors.common.transparent}
-        barStyle="dark-content"
-      />
-      <Show when={isInitComplete}>
-        <DeepLinking>
-          <Navigator />
-        </DeepLinking>
-      </Show>
+      <View style={{ flex: 1, backgroundColor: colors.common.white }}>
+        <StatusBar
+          translucent
+          backgroundColor={colors.common.transparent}
+          barStyle="dark-content"
+        />
+        <Show
+          when={isInitComplete}
+          fallback={
+            <View
+              style={{
+                flex: 1,
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: colors.common.white,
+              }}
+            >
+              <ActivityIndicator size="large" />
+            </View>
+          }
+        >
+          <DeepLinking>
+            <Navigator />
+          </DeepLinking>
+        </Show>
+      </View>
+      {/* <Modal visible={updateModal} onRequestClose={() => { }} transparent={true} animationType="fade">
+        <View style={{ flex: 1, backgroundColor: colors.common.transparent, padding: 20, alignItems: "center", justifyContent: "center",backgroundColor:"#000000CC" }}>
+          <View style={{ backgroundColor: colors.common.white, borderRadius: 20,width:"100%",opacity:1,alignItems:"center",justifyContent:"center",overflow:"hidden"}}>
+            <LinearGradient
+              colors={['#FFFFFF', '#FFFFFF', '#BDD5E5']}
+              locations={[0, 0.1922, 0.9717]}
+              start={{ x: 0.5, y: 0 }}
+              end={{ x: 0.5, y: 1 }}
+              style={{width:"100%", alignItems:"center",justifyContent:"center"}}
+            >
+              <FastImage source={require('@assets/images/OTA-update.webp')} style={{width:200,height:212,marginTop:44}}/>
+            </LinearGradient>
+            <View style={{width:"100%",backgroundColor:colors.background.white,padding:20}}>
+                <StyledText style={{fontWeight:"500",fontSize:14, color: colors.typography.onyx, textAlign:"center"}}>
+                We are updating the app to deliver a better experience
+                </StyledText>
+            </View>
+            <View style={{
+              width:"90%",
+              backgroundColor: colors.divider.dividerWhiteDiv,height:dimensions[1.5],
+              borderRadius: dimensions[90],
+              marginBottom: dimensions[5],
+              marginLeft: dimensions[5],
+              marginRight: dimensions[5],
+              overflow:"hidden"
+            }}>
+              <Animated.View style={{
+                width: widthAnim.interpolate({
+                  inputRange: [0, 100],
+                  outputRange: ['0%', '100%']
+                }),
+                height: '100%',
+                backgroundColor: colors.others.queenBlue
+              }}/>
+            </View>
+          </View>
+        </View>
+      </Modal> */}
     </>
   );
 };

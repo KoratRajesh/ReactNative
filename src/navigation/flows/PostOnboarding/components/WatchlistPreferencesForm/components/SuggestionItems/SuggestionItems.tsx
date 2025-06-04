@@ -2,7 +2,7 @@ import { PlusIcon, Show, TickIcon } from '@components';
 import { colors, dimensions } from '@foundation';
 import { ReactNode, useMemo } from 'react';
 import { Pressable, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { ItemRowProps, PlusButtonProps } from './types';
 import styles from './styles';
 import { LinearGradient } from 'expo-linear-gradient';

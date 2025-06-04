@@ -3,7 +3,7 @@ import { FlatList, View } from 'react-native';
 import styles from './styles';
 import { colors } from '@foundation';
 import { useCallback, useMemo } from 'react';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { useFetchFcLeaderboardData } from '@hooks';
 import AnimatedLottieView from 'lottie-react-native';
 import { getFormattedDate } from '@utils';

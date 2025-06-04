@@ -2,7 +2,7 @@ import { FlatList, Pressable, View } from 'react-native';
 import { Image, StyleSheet } from 'react-native';
 
 import { Blurhash } from 'react-native-blurhash';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { Show } from '@components';
 // import { StyledText } from '@components';
 import { colors } from '@foundation';
