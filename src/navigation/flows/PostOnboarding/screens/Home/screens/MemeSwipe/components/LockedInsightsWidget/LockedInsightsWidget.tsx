@@ -1,4 +1,5 @@
 import { AnalyticsManager, EventEnum } from '@managers';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { Pressable, View } from 'react-native';
 import { ProgressBar, StyledText } from '@components';
 import { useEffect, useRef, useState } from 'react';
@@ -10,7 +11,6 @@ import {
 
 import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 const LockedInsightsWidget = ({ onPress }) => {
   const { data: widgetDetails } = usePendingMatches({
@@ -163,9 +163,10 @@ export default LockedInsightsWidget;
 
 interface TypingTextProps {
   text: string;
-  speed?: number; 
+  speed?: number;
   delay?: number;
-  loop?: boolean; 
+  // eslint-disable-next-line react/boolean-prop-naming
+  loop?: boolean;
 }
 const TypingText: React.FC<TypingTextProps> = ({
   text,
@@ -225,6 +226,12 @@ const TypingText: React.FC<TypingTextProps> = ({
     };
   }, [text, speed, delay, loop]);
 
-  return <StyledText style={{ color: colors.typography.vampireBlack, flex: 1 }}
-  variant="b2-m">{displayedText}</StyledText>;
+  return (
+    <StyledText
+      style={{ color: colors.typography.vampireBlack, flex: 1 }}
+      variant="b2-m"
+    >
+      {displayedText}
+    </StyledText>
+  );
 };

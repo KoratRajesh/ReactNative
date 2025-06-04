@@ -4,8 +4,16 @@
  * @param fallback - The fallback value if fontSize is invalid (default: 14)
  * @returns A valid positive fontSize
  */
-export const ensurePositiveFontSize = (fontSize: number | undefined, fallback: number = 14): number => {
-  if (fontSize === undefined || fontSize === null || fontSize <= 0 || isNaN(fontSize)) {
+export const ensurePositiveFontSize = (
+  fontSize: number | undefined,
+  fallback: number = 14
+): number => {
+  if (
+    fontSize === undefined ||
+    fontSize === null ||
+    fontSize <= 0 ||
+    isNaN(fontSize)
+  ) {
     return fallback;
   }
   return fontSize;
@@ -17,6 +25,7 @@ export const ensurePositiveFontSize = (fontSize: number | undefined, fallback: n
  * @param fallback - The fallback value if fontSize is invalid
  * @returns A valid positive fontSize
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const getSafeFontSize = (style: any, fallback: number = 14): number => {
   return ensurePositiveFontSize(style?.fontSize, fallback);
-}; 
+};
