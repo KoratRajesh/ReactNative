@@ -40,18 +40,22 @@ const GIPHY_API_KEY: string = Constants.expoConfig?.extra?.giphyApiKey;
 /** Sets up initial resources such as fonts, previously-saved auth token, etc. */
 
 const useInit = () => {
-  const [isCriticalInitCompleted, setCriticalInitCompleted] = useState(false);
+  const [isCriticalInitCompleted, setIsCriticalInitCompleted] = useState(false);
   const initCompleted = useRef(false);
   const sentAppOpenEvent = useRef(false);
   const sentAttributionData = useRef(false);
   const queryClient = useQueryClient();
   const restoreData = useAuth((auth) => auth.restoreData);
   const authToken = primitiveStorage.getString(StorageKeys.AuthToken);
-  
-  const { mutate: adjustAppOpenMutate } = useAdjustAppOpenAttributionMutation({});
-  const { mutate: appsflyerAppOpenMutate } = useAppsflyerAppOpenAttributionMutation({});
-  const { mutate: appsflyerInstallMutate } = useAppsflyerInstallAttributionMutation({});
-  useWelcomeApiQuery()
+
+  const { mutate: adjustAppOpenMutate } = useAdjustAppOpenAttributionMutation(
+    {}
+  );
+  const { mutate: appsflyerAppOpenMutate } =
+    useAppsflyerAppOpenAttributionMutation({});
+  const { mutate: appsflyerInstallMutate } =
+    useAppsflyerInstallAttributionMutation({});
+  useWelcomeApiQuery();
 
   useEffect(() => {
     AnalyticsManager.initialize();
@@ -70,7 +74,12 @@ const useInit = () => {
         const creative = params.get('adj_creative');
         Adjust.getAdid(async (id) => {
           adjustAppOpenMutate({
-            trackingData: { campaign, adgroup, clickLabel: label, creative: creative ?? '' },
+            trackingData: {
+              campaign,
+              adgroup,
+              clickLabel: label,
+              creative: creative ?? '',
+            },
             adjustId: id,
             deviceKey: (await getDeviceKey()).deviceKey,
             platformName: Platform.OS,
@@ -124,7 +133,9 @@ const useInit = () => {
             'BonaNova-Bold': require('@assets/fonts/BonaNova-Bold.ttf'),
           }),
           remoteConfig().setConfigSettings({ minimumFetchIntervalMillis: 100 }),
-          remoteConfig().setDefaults({ baseUrl: 'https://drogon.schmooze.tech' }),
+          remoteConfig().setDefaults({
+            baseUrl: 'https://drogon.schmooze.tech',
+          }),
           remoteConfig().fetchAndActivate(),
           restoreData(async (profile) => {
             queryClient.setQueryData(QueryKeyGenerator.SelfUser(), profile);
@@ -137,18 +148,18 @@ const useInit = () => {
                 console.error('Error fetching init data:', e);
               }
             }
-          })
-        ]
+          }),
+        ];
         await Promise.all(promises);
         // Mark initialization as complete
         initCompleted.current = true;
-        setCriticalInitCompleted(true);
+        setIsCriticalInitCompleted(true);
         console.log('Critical init completed');
       } catch (e) {
         console.error('Error during critical init:', e);
         // Ensure completion even on error to avoid blocking
         initCompleted.current = true;
-        setCriticalInitCompleted(true);
+        setIsCriticalInitCompleted(true);
       }
     };
 
@@ -202,8 +213,6 @@ const useInit = () => {
     });
     appsFlyer.onDeepLink((data) => console.log(data, 'deeplink'));
 
-   
-
     return () => {
       unsubscribeNetInfo();
       AnalyticsManager.stopRecording();
@@ -214,34 +223,47 @@ const useInit = () => {
   useEffect(() => {
     const updateQueryData = async () => {
       await new Promise((resolve) => setTimeout(resolve, 20 * 1000));
-      queryClient.setQueryData(QueryKeyGenerator.Intervention(), (data: InterventionQueryData) => ({
-        ...data,
-        showRatingReferralPrompt: true,
-      }));
+      queryClient.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => ({
+          ...data,
+          showRatingReferralPrompt: true,
+        })
+      );
       primitiveStorage.delete(MetaInfoStorageKeys.YayPressedRecently);
       primitiveStorage.delete(MetaInfoStorageKeys.YayPressTime);
       primitiveStorage.delete(MetaInfoStorageKeys.YayBackgroundTimestamp);
     };
 
-    const appStateSubscription = AppState.addEventListener('change', async (status) => {
-      if (Platform.OS === 'web') return;
-      const yayPressed = primitiveStorage.getBoolean(MetaInfoStorageKeys.YayPressedRecently);
-      if (status === 'background') {
-        primitiveStorage.set(MetaInfoStorageKeys.YayBackgroundTimestamp, new Date().getTime().toString());
-      } else if (status === 'active' && yayPressed) {
-        const yayBackgroundTimestamp = primitiveStorage.getString(MetaInfoStorageKeys.YayBackgroundTimestamp);
-        if (yayBackgroundTimestamp) {
-          const backgroundTime = parseInt(yayBackgroundTimestamp, 10);
-          const currentTime = new Date().getTime();
-          if (currentTime - backgroundTime > 5 * 60 * 1000) {
-            await updateQueryData();
+    const appStateSubscription = AppState.addEventListener(
+      'change',
+      async (status) => {
+        if (Platform.OS === 'web') return;
+        const yayPressed = primitiveStorage.getBoolean(
+          MetaInfoStorageKeys.YayPressedRecently
+        );
+        if (status === 'background') {
+          primitiveStorage.set(
+            MetaInfoStorageKeys.YayBackgroundTimestamp,
+            new Date().getTime().toString()
+          );
+        } else if (status === 'active' && yayPressed) {
+          const yayBackgroundTimestamp = primitiveStorage.getString(
+            MetaInfoStorageKeys.YayBackgroundTimestamp
+          );
+          if (yayBackgroundTimestamp) {
+            const backgroundTime = parseInt(yayBackgroundTimestamp, 10);
+            const currentTime = new Date().getTime();
+            if (currentTime - backgroundTime > 5 * 60 * 1000) {
+              await updateQueryData();
+            }
           }
+          focusManager.setFocused(true);
+        } else {
+          focusManager.setFocused(status === 'active');
         }
-        focusManager.setFocused(true);
-      } else {
-        focusManager.setFocused(status === 'active');
       }
-    });
+    );
 
     return () => appStateSubscription.remove();
   }, [queryClient]);
