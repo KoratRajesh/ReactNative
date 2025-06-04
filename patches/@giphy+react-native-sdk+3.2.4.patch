@@ -1,0 +1,37 @@
+--- a/node_modules/@giphy/react-native-sdk/android/src/main/java/com/giphyreactnativesdk/RTNGiphyDialogModule.kt
++++ b/node_modules/@giphy/react-native-sdk/android/src/main/java/com/giphyreactnativesdk/RTNGiphyDialogModule.kt
+-      initializeDialog()
++
+ 
+       val compatActivity: AppCompatActivity = currentActivity as AppCompatActivity
++      if(compatActivity.isFinishing || compatActivity.isDestroyed){
++        return@launch
++      }
+       val fragmentManager = compatActivity.supportFragmentManager
+-
+-      gifsDialog!!.gifSelectionListener = getGifSelectionListener()
+-      gifsDialog!!.show(fragmentManager, "giphy_view")
++      if(fragmentManager.isStateSaved){
++        return@launch
++      }
++      try {
++        initializeDialog()
++        gifsDialog!!.gifSelectionListener = getGifSelectionListener()
++        gifsDialog!!.show(fragmentManager, "giphy_view")
++      }catch (_: Exception){}
+     }
+   }
+ 
+diff --git a/node_modules/@giphy/react-native-sdk/giphy-react-native-sdk.podspec b/node_modules/@giphy/react-native-sdk/giphy-react-native-sdk.podspec
+index ea4a5e8..db685a8 100644
+--- a/node_modules/@giphy/react-native-sdk/giphy-react-native-sdk.podspec
++++ b/node_modules/@giphy/react-native-sdk/giphy-react-native-sdk.podspec
+@@ -16,7 +16,7 @@ Pod::Spec.new do |s|
+ 
+   s.source_files = "ios/**/*.{h,m,mm,swift}"
+ 
+-  s.dependency "Giphy", "2.2.13"
++  s.dependency "Giphy", "2.2.7"
+ 
+   s.pod_target_xcconfig = {
+     "DEFINES_MODULE" => "YES"
