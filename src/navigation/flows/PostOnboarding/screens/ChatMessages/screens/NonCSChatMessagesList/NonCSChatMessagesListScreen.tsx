@@ -1198,13 +1198,13 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
             readReceiptState={readReceiptState}
             showWeMetNewBadge={userAppConfig?.showWeMetNewBadge ?? false}
             showWeMet={
-              selfUserData
-                ? !!selfUserData[0].weMetState &&
+              selfUserData && selfUserData.length > 0
+                ? !!selfUserData[0]?.weMetState &&
                   ![
                     'NOT_ELIGIBLE',
                     'RESPONDED_IN_CR_YES',
                     'RESPONDED_NOT_IN_CR_YES',
-                  ].includes(selfUserData[0].weMetState)
+                  ].includes(selfUserData[0]?.weMetState)
                 : false
             }
             onPressActivateReadReceipt={onPressActivateReadReceipt}
