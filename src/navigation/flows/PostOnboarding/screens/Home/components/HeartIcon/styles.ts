@@ -1,4 +1,4 @@
-import { borderRadii, colors } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 
 import { StyleSheet } from 'react-native';
 
@@ -13,6 +13,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     left: 18,
+    minWidth: dimensions[7.5],
     paddingHorizontal: 1.5,
     paddingVertical: 1,
     position: 'absolute',
