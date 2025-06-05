@@ -77,6 +77,11 @@ const typographyShadows = {
     y: 2,
     color: colors.typography.vampireBlack,
   },
+  xl: {
+    x: 3,
+    y: 3,
+    color: colors.typography.vampireBlack,
+  },
 } as const;
 
 export { innerShadows, outerShadows, typographyShadows };
