@@ -6,6 +6,7 @@ import styles from './styles';
 import { useFetchReferralCard } from '@hooks';
 import type { Props } from './types';
 import { newColors } from '@foundation';
+import React from 'react';
 
 const ReferralCard = ({ onPressInvite }: Props) => {
   const { data } = useFetchReferralCard();
@@ -49,4 +50,4 @@ const ReferralCard = ({ onPressInvite }: Props) => {
   );
 };
 
-export default ReferralCard;
+export default React.memo(ReferralCard);

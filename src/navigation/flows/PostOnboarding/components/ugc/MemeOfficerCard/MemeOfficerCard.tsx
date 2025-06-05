@@ -11,7 +11,7 @@ import {
 } from '@hooks';
 import { BasicEmptyDataTile } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileEdit/components/BasicEmptyDataTile';
 import UgcEntryCard from '../UgcEntryCard';
-import { useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 const MemeOfficerCard = ({
@@ -132,4 +132,4 @@ const MemeOfficerCard = ({
   );
 };
 
-export default MemeOfficerCard;
+export default React.memo(MemeOfficerCard);
