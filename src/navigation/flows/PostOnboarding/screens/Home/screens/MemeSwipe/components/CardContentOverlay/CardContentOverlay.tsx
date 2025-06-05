@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import Animated, {
@@ -17,6 +18,46 @@ import type { Props } from './types';
 
 const ANIMATION_CUTOFF = 10;
 
+const SuperLikeOverlay = memo(() => (
+  <Animated.View style={styles.lottieWrapper}>
+    <AnimatedLottieView
+      autoPlay
+      cacheComposition={false}
+      source={require('@lottie/meme-swipe/super-like.json')}
+      style={styles.lottie}
+    />
+    <StyledText style={styles.superLikeText} variant="h4">
+      SUPER LIKE
+    </StyledText>
+  </Animated.View>
+));
+
+const SnoozeOverlay = memo(() => (
+  <>
+    <FastImage
+      source={require('@assets/images/meme-swipe-screen/snooze.webp')}
+      style={{
+        height: dimensions[24],
+        width: dimensions[24],
+      }}
+    />
+    <StyledText variant="h2">MEH</StyledText>
+  </>
+));
+
+const SchmoozeOverlay = memo(() => (
+  <>
+    <FastImage
+      source={require('@assets/images/meme-swipe-screen/schmooze.webp')}
+      style={{
+        height: dimensions[24],
+        width: dimensions[24],
+      }}
+    />
+    <StyledText variant="h2">LOL</StyledText>
+  </>
+));
+
 const CardContentOverlay = ({
   children,
   swipeCutoffX,
@@ -25,16 +66,17 @@ const CardContentOverlay = ({
 }: Props) => {
   const { offsetX, offsetY, doubleTapOpacity } = useCardOffset();
 
-  const superLikeSwipeUpStyle = useAnimatedStyle(() => {
-    // Bookmark gesture is swiping upwards hence offsetY becomes negative when swiped up.
-    return {
+  // Optimize animation styles with appropriate dependencies
+  const superLikeSwipeUpStyle = useAnimatedStyle(
+    () => ({
       opacity: interpolate(
         offsetY.value,
         [-swipeCutoffY, -ANIMATION_CUTOFF],
         [1, 0]
       ),
-    };
-  });
+    }),
+    [swipeCutoffY]
+  );
 
   // const shareOverlayStyle = useAnimatedStyle(() => {
   //   // Share gesture is swiping downward hence offsetY increases (becomes positive).
@@ -47,33 +89,34 @@ const CardContentOverlay = ({
   //   };
   // });
 
-  const snoozeOverlayStyle = useAnimatedStyle(() => {
-    // Bookmark gesture is swiping left hence offsetX decreases (becomes negative).
-    return {
+  const snoozeOverlayStyle = useAnimatedStyle(
+    () => ({
       opacity: interpolate(
         offsetX.value,
         [-swipeCutoffX + 1, -ANIMATION_CUTOFF],
         [1, 0]
       ),
-    };
-  });
+    }),
+    [swipeCutoffX]
+  );
 
-  const schmoozeOverlayStyle = useAnimatedStyle(() => {
-    // Schmooze gesture is swiping right hence offsetX increases (becomes positive).
-    return {
+  const schmoozeOverlayStyle = useAnimatedStyle(
+    () => ({
       opacity: interpolate(
         offsetX.value,
         [ANIMATION_CUTOFF, swipeCutoffX],
         [0, 1]
       ),
-    };
-  });
+    }),
+    [swipeCutoffX]
+  );
 
-  const superLikeDoubleTapStyle = useAnimatedStyle(() => {
-    return {
+  const superLikeDoubleTapStyle = useAnimatedStyle(
+    () => ({
       opacity: doubleTapOpacity.value,
-    };
-  });
+    }),
+    []
+  );
 
   return (
     <View style={styles.wrapper}>
@@ -92,17 +135,7 @@ const CardContentOverlay = ({
             colors={['#A3C6DE', '#8AC3E8', '#438FC1']}
             locations={[0, 0.5, 1]}
           >
-            <Animated.View style={styles.lottieWrapper}>
-              <AnimatedLottieView
-                autoPlay
-                cacheComposition={false}
-                source={require('@lottie/meme-swipe/super-like.json')}
-                style={styles.lottie}
-              />
-              <StyledText style={styles.superLikeText} variant="h4">
-                SUPER LIKE
-              </StyledText>
-            </Animated.View>
+            <SuperLikeOverlay />
           </GradientOverlay>
         </Animated.View>
       )}
@@ -115,14 +148,7 @@ const CardContentOverlay = ({
           end={1.0449}
           start={-0.014}
         >
-          <FastImage
-            source={require('@assets/images/meme-swipe-screen/snooze.webp')}
-            style={{
-              height: dimensions[24],
-              width: dimensions[24],
-            }}
-          />
-          <StyledText variant="h2">MEH</StyledText>
+          <SnoozeOverlay />
         </GradientOverlay>
       </Animated.View>
 
@@ -136,18 +162,11 @@ const CardContentOverlay = ({
             colors.semantics.aquaGreenGreen_1,
           ]}
         >
-          <FastImage
-            source={require('@assets/images/meme-swipe-screen/schmooze.webp')}
-            style={{
-              height: dimensions[24],
-              width: dimensions[24],
-            }}
-          />
-          <StyledText variant="h2">LOL</StyledText>
+          <SchmoozeOverlay />
         </GradientOverlay>
       </Animated.View>
     </View>
   );
 };
 
-export default CardContentOverlay;
+export default memo(CardContentOverlay);

@@ -119,6 +119,7 @@ const AIResponseLoadingContainer = () => {
           >
             <LottieView
               autoPlay
+              renderMode="HARDWARE"
               source={require('@lottie/ai-chat/genie-typing-new.json')}
               style={{
                 height: 85,

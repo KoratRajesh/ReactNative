@@ -190,6 +190,185 @@ const hideSYSuccessToast = [
 const notShowAnyModal = ['MatchSuggestion'];
 const AnimatedView = RNAnimated.createAnimatedComponent(View);
 
+const screenConfig = [
+  {
+    name: 'AllChats',
+    component: AllChatsScreen,
+  },
+  {
+    name: 'ArchivedChats',
+    component: ArchivedChatsScreen,
+  },
+  {
+    name: 'ChatMessages',
+    component: ChatMessagesScreen,
+  },
+  {
+    name: 'EditWatchlistPreferences',
+    component: EditWatchlistPreferencesScreen,
+  },
+  {
+    name: 'FAQ',
+    component: FAQScreen,
+  },
+  {
+    name: 'EditArtistPreferences',
+    component: EditArtistPreferencesScreen,
+  },
+  {
+    name: 'Home',
+    component: HomeScreen,
+  },
+  {
+    name: 'PremiumDiscount',
+    component: DiscountModalScreen,
+    options: { presentation: 'transparentModal', animation: 'fade' },
+  },
+  {
+    name: 'Monetization',
+    component: Monetization,
+    options: { animation: 'slide_from_bottom' },
+  },
+  {
+    name: 'MatchProfile',
+    component: MatchProfileScreen,
+  },
+  {
+    name: 'RelateMeme',
+    component: RelateScreen,
+    options: {
+      animation: 'slide_from_bottom',
+      animationDuration: 300,
+    },
+  },
+  {
+    name: 'ChatMatchGuide',
+    component: ChatMatchGuideScreen,
+  },
+  {
+    name: 'MatchFUE',
+    component: MatchFUEScreen,
+  },
+  {
+    name: 'CustomerSupport',
+    component: CustomerSupportScreen,
+  },
+  {
+    name: 'MatchSuggestion',
+    component: SuggestionScreen,
+    options: {
+      animation: 'slide_from_bottom',
+      animationDuration: 300,
+      gestureEnabled: false,
+    },
+  },
+  {
+    name: 'Preferences',
+    component: PreferencesScreen,
+    options: { gestureEnabled: false },
+  },
+  {
+    name: 'MyMemesPreview',
+    component: MyMemesPreviewScreen,
+  },
+  {
+    name: 'PersonalSettings',
+    component: PersonalSettingsScreen,
+  },
+  {
+    name: 'UserProfile',
+    component: UserProfileScreen,
+  },
+  {
+    name: 'Compliment',
+    component: ComplimentScreen,
+    options: {
+      animation: 'slide_from_bottom',
+      animationDuration: 300,
+      gestureEnabled: false,
+    },
+  },
+  {
+    name: 'CameraCapture',
+    component: CameraCaptureScreen,
+  },
+  {
+    name: 'SchmoozeGuide',
+    component: SchmoozeGuideScreen,
+  },
+  {
+    name: 'OtherTGLocations',
+    component: OtherTGLocationsScreen,
+  },
+  {
+    name: 'ProfileVerification',
+    component: ProfileVerificationScreen,
+    options: {
+      animation: 'slide_from_bottom',
+    },
+  },
+  {
+    name: 'Shared',
+    component: SharedScreen,
+    options: {
+      animation: 'fade_from_bottom',
+      gestureDirection: 'vertical',
+      presentation: 'card',
+    },
+  },
+  {
+    name: 'MediaPicker',
+    component: MediaPicker,
+  },
+  {
+    name: 'ReactToMatch',
+    component: ReactToMatchScreen,
+  },
+  {
+    name: 'AlbumPicker',
+    component: AlbumPickerScreen,
+  },
+  {
+    name: 'UGC',
+    component: UGCScreen,
+    options: { gestureEnabled: false },
+  },
+  {
+    name: 'Delete',
+    component: DeleteScreen,
+  },
+  {
+    name: 'Underage',
+    component: UnderageScreen,
+  },
+  {
+    name: 'InviteYourCrush',
+    component: InviteYourCrush,
+  },
+  {
+    name: 'NotificationCenter',
+    component: NotificationCenter,
+  },
+  {
+    name: 'MemePersonalityInsights',
+    component: MemePersonalityInsights,
+    options: {
+      animation: 'slide_from_bottom',
+    },
+  },
+  {
+    name: 'MatchFeedback',
+    component: MatchFeedbackScreen,
+  },
+  {
+    name: 'MediaPreviews',
+    component: MediaPreviewsScreen,
+    options: {
+      animation: 'slide_from_bottom',
+    },
+  },
+] as const;
+
 const PostOnboardingFlow = () => {
   const twoXMemeModalRef = useRef<BottomModalRef>(null);
   const surpriseGiftRef = useRef<BottomSheetRef>(null);
@@ -2501,188 +2680,26 @@ const PostOnboardingFlow = () => {
     }
   };
 
+  const screens = useMemo(
+    () =>
+      screenConfig.map(({ name, component, options }) => (
+        <PostOnboardingFlowStack.Screen
+          key={name}
+          component={component}
+          name={name}
+          options={options}
+        />
+      )),
+    []
+  );
+
   return (
     <BottomSheetProvider>
       <PostOnboardingFlowStack.Navigator
         initialRouteName={'Home'}
         screenOptions={navigatorOptions}
       >
-        <PostOnboardingFlowStack.Screen
-          component={AllChatsScreen}
-          name="AllChats"
-        />
-        <PostOnboardingFlowStack.Screen
-          component={ArchivedChatsScreen}
-          name="ArchivedChats"
-        />
-        <PostOnboardingFlowStack.Screen
-          component={ChatMessagesScreen}
-          name="ChatMessages"
-        />
-        <PostOnboardingFlowStack.Screen
-          component={EditWatchlistPreferencesScreen}
-          name="EditWatchlistPreferences"
-        />
-
-        <PostOnboardingFlowStack.Screen component={FAQScreen} name="FAQ" />
-
-        <PostOnboardingFlowStack.Screen
-          component={EditArtistPreferencesScreen}
-          name="EditArtistPreferences"
-        />
-        <PostOnboardingFlowStack.Screen component={HomeScreen} name="Home" />
-        <PostOnboardingFlowStack.Screen
-          component={DiscountModalScreen}
-          name="PremiumDiscount"
-          options={{ presentation: 'transparentModal', animation: 'fade' }}
-        />
-        <PostOnboardingFlowStack.Screen
-          component={Monetization}
-          name="Monetization"
-          options={{ animation: 'slide_from_bottom' }}
-        />
-        <PostOnboardingFlowStack.Screen
-          component={MatchProfileScreen}
-          name="MatchProfile"
-        />
-        <PostOnboardingFlowStack.Screen
-          component={MatchFeedbackScreen}
-          name="MatchFeedback"
-        />
-        <PostOnboardingFlowStack.Screen
-          component={RelateScreen}
-          name="RelateMeme"
-          options={{
-            animation: 'slide_from_bottom',
-            animationDuration: 300,
-            // presentation: 'transparentModal',
-          }}
-        />
-        <PostOnboardingFlowStack.Screen
-          component={ChatMatchGuideScreen}
-          name="ChatMatchGuide"
-        />
-        <PostOnboardingFlowStack.Screen
-          component={MatchFUEScreen}
-          name="MatchFUE"
-        />
-
-        <PostOnboardingFlowStack.Screen
-          component={CustomerSupportScreen}
-          name="CustomerSupport"
-        />
-
-        <PostOnboardingFlowStack.Screen
-          component={SuggestionScreen}
-          name="MatchSuggestion"
-          options={{
-            animation: 'slide_from_bottom',
-            // presentation: 'fullScreenModal',
-            animationDuration: 300,
-            gestureEnabled: false,
-          }}
-        />
-        <PostOnboardingFlowStack.Screen
-          component={PreferencesScreen}
-          name="Preferences"
-          options={{ gestureEnabled: false }}
-        />
-        <PostOnboardingFlowStack.Screen
-          component={MyMemesPreviewScreen}
-          name="MyMemesPreview"
-        />
-        <PostOnboardingFlowStack.Screen
-          component={PersonalSettingsScreen}
-          name="PersonalSettings"
-        />
-        <PostOnboardingFlowStack.Screen
-          component={UserProfileScreen}
-          name="UserProfile"
-        />
-        <PostOnboardingFlowStack.Screen
-          component={ComplimentScreen}
-          name="Compliment"
-          options={{
-            animation: 'slide_from_bottom',
-            animationDuration: 300,
-            gestureEnabled: false,
-          }}
-        />
-        <PostOnboardingFlowStack.Screen
-          component={CameraCaptureScreen}
-          name="CameraCapture"
-        />
-        <PostOnboardingFlowStack.Screen
-          component={SchmoozeGuideScreen}
-          name="SchmoozeGuide"
-        />
-        <PostOnboardingFlowStack.Screen
-          component={OtherTGLocationsScreen}
-          name="OtherTGLocations"
-        />
-        <PostOnboardingFlowStack.Screen
-          component={ProfileVerificationScreen}
-          name="ProfileVerification"
-          options={{
-            animation: 'slide_from_bottom',
-          }}
-        />
-        <PostOnboardingFlowStack.Screen
-          component={SharedScreen}
-          name="Shared"
-          options={{
-            animation: 'fade_from_bottom',
-            gestureDirection: 'vertical',
-            presentation: 'card',
-          }}
-        />
-        <PostOnboardingFlowStack.Screen
-          component={MediaPicker}
-          name="MediaPicker"
-        />
-        <PostOnboardingFlowStack.Screen
-          component={ReactToMatchScreen}
-          name="ReactToMatch"
-        />
-        <PostOnboardingFlowStack.Screen
-          component={AlbumPickerScreen}
-          name="AlbumPicker"
-        />
-        <PostOnboardingFlowStack.Screen
-          component={UGCScreen}
-          name="UGC"
-          options={{ gestureEnabled: false }}
-        />
-        <PostOnboardingFlowStack.Screen
-          component={DeleteScreen}
-          name="Delete"
-        />
-        <PostOnboardingFlowStack.Screen
-          component={UnderageScreen}
-          name="Underage"
-        />
-        <PostOnboardingFlowStack.Screen
-          component={InviteYourCrush}
-          name="InviteYourCrush"
-        />
-        <PostOnboardingFlowStack.Screen
-          component={NotificationCenter}
-          name="NotificationCenter"
-        />
-        <PostOnboardingFlowStack.Screen
-          component={MemePersonalityInsights}
-          name="MemePersonalityInsights"
-          options={{
-            animation: 'slide_from_bottom',
-          }}
-        />
-        <PostOnboardingFlowStack.Screen
-          component={MediaPreviewsScreen}
-          name="MediaPreviews"
-          options={{
-            animation: 'slide_from_bottom',
-          }}
-        />
+        {screens}
       </PostOnboardingFlowStack.Navigator>
 
       <Modal

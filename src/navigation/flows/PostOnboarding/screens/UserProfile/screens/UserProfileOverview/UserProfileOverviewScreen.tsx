@@ -1,5 +1,4 @@
 import * as Haptics from 'expo-haptics';
-
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   AppRatingCard,
@@ -44,10 +43,9 @@ import {
   useFetchInitData,
   useFetchUgcProfile,
 } from '@hooks';
-
 import { CreateHandleBottomSheet } from './components';
 import FastImage from '@d11/react-native-fast-image';
-import { PurchasableGroupTypes } from '@types';
+import { InitData, PurchasableGroupTypes } from '@types';
 import { ScrollView } from 'react-native-gesture-handler';
 import Tip from '@components/oasis/Tooltip/Tip';
 import { colors } from '@foundation';
@@ -56,8 +54,9 @@ import { useFocusEffect } from '@react-navigation/native';
 import { useSharedValue } from 'react-native-reanimated';
 import { LatestInsightInfoPlCard } from '../../../MemePersonalityInsights/components';
 import { InsightFilter } from '../../../MemePersonalityInsights/components/PiFiltersList/types';
+import { createSelector } from 'reselect';
 
-// Duration of each frame if the app is run in 60 FPS.
+// Constants
 const CARD_WIDTH = Dimensions.get('window').width * 0.8;
 const CARDS_MAP = {
   SUBSCRIPTION: 0,
@@ -87,34 +86,49 @@ const PREMIUM_MAP: PremiumMap = [
     title: '2x profiles',
   },
 ];
+
+// Memoized selector for initData
+const selectInitData = createSelector([(data: InitData) => data], (data) => ({
+  config: data.userAppConfig,
+  isUgcEnabled: data.isUgcEnabled,
+  isReferralFlowEnabled: data.isReferralFlowEnabled,
+  isInviteYourCrushFlowEnabled: data.isInviteYourCrushFlowEnabled,
+  isMonetizationEnabled: data.isMonetizationEnabled,
+  showRatingCard: data.showRatingCard,
+  userAppConfig: data.userAppConfig,
+  isWomensDayCampaignActive: data.isWomensDayCampaignActive,
+}));
+
 const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   const handleSheetRef = useRef<BottomSheetRef>(null);
   const referralSheetRef = useRef<BottomSheetRef>(null);
   const ratingReviewRef = useRef<BottomSheetRef>(null);
-
   const textReviewRef = useRef<BottomSheetRef>(null);
+  const paymentCardsRef = useRef<ScrollView>(null);
 
   const [reason, setReason] = useState('');
+  const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
+  const [type, setType] = useState<PurchasableGroupTypes | ''>('');
+  const [invoiceTitle, setInvoiceTitle] = useState('');
+  const [isValentineOfferVisible, setIsValentineOfferVisible] = useState(false);
+  const scrollOffset = useSharedValue(0);
 
-  const { data: availableItems } = useFetchAvailableItems();
+  // Data fetching with optimized options
+  const { data: availableItems } = useFetchAvailableItems({
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+  });
   const { data: user } = useFetchUgcProfile({
     select: (data) => data.ugcUser,
     notifyOnChangeProps: ['data'],
+    staleTime: 5 * 60 * 1000,
   });
 
   const { data: initData } = useFetchInitData({
-    select: (data) => ({
-      config: data.userAppConfig,
-      isUgcEnabled: data.isUgcEnabled,
-      isReferralFlowEnabled: data.isReferralFlowEnabled,
-      isInviteYourCrushFlowEnabled: data.isInviteYourCrushFlowEnabled,
-      isMonetizationEnabled: data.isMonetizationEnabled,
-      showRatingCard: data.showRatingCard,
-      userAppConfig: data.userAppConfig,
-      isWomensDayCampaignActive: data.isWomensDayCampaignActive,
-    }),
+    select: selectInitData, // Memoized selector
+    staleTime: 5 * 60 * 1000,
   });
 
+  // Memoized purchasedAnyItems
   const purchasedAnyItems = useMemo(() => {
     return (
       availableItems?.hasPremium ||
@@ -123,19 +137,17 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       (availableItems?.itemsAvailable.readReceipt ?? 0) > 0 ||
       (availableItems?.itemsAvailable.twoXMemes ?? 0) > 0
     );
-  }, [availableItems]);
+  }, [
+    availableItems?.hasPremium,
+    availableItems?.itemsAvailable.compliment,
+    availableItems?.itemsAvailable.superlike,
+    availableItems?.itemsAvailable.readReceipt,
+    availableItems?.itemsAvailable.twoXMemes,
+  ]);
 
-  const paymentCardsRef = useRef<ScrollView>(null);
-
-  const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
-  const [type, setType] = useState<PurchasableGroupTypes | ''>('');
-  const [invoiceTitle, setInvoiceTitle] = useState('');
-  const [isValentineOfferVisible, setIsValentineOfferVisible] = useState(false);
-  const scrollOffset = useSharedValue(0);
-
-  const navigateToCreateHandle = () => {
+  const navigateToCreateHandle = useCallback(() => {
     handleSheetRef.current?.present();
-  };
+  }, []);
 
   const navigateToMemeProfile = useCallback(() => {
     navigation.navigate('UGC', {
@@ -145,75 +157,83 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   }, [navigation]);
 
   const navigateToUgc = useCallback(() => {
-    if (!user) {
-      return;
-    }
+    if (!user) return;
     if (user.type === 'UGC_FEATURED_CREATOR') {
       if (user.handleName) {
-        if (initData?.config && !initData?.config?.ugcTncAccepted) {
+        if (initData?.config?.ugcTncAccepted) {
+          navigateToMemeProfile();
+        } else {
           navigation.navigate('UGC', {
             screen: 'FcTnC',
             params: { showGuidelines: true },
           });
-        } else {
-          navigateToMemeProfile();
         }
       } else {
-        handleSheetRef.current?.present();
+        navigateToCreateHandle();
       }
     } else if (user.type === 'UGC_NORMAL_CREATOR') {
-      if (initData?.config && !initData?.config?.ugcTncAccepted) {
-        navigation.navigate('UGC', { screen: 'TnC' });
-      } else {
+      if (initData?.config?.ugcTncAccepted) {
         navigateToMemeProfile();
+      } else {
+        navigation.navigate('UGC', { screen: 'TnC' });
       }
     }
-  }, [initData?.config, navigateToMemeProfile, navigation, user]);
+  }, [
+    user,
+    initData?.config?.ugcTncAccepted,
+    navigateToMemeProfile,
+    navigateToCreateHandle,
+    navigation,
+  ]);
 
-  const onSuccess = () => {
-    if (initData?.config && !initData?.config?.ugcTncAccepted) {
+  const onSuccess = useCallback(() => {
+    if (initData?.config?.ugcTncAccepted) {
+      navigateToMemeProfile();
+    } else {
       navigation.navigate('UGC', {
         screen: 'FcTnC',
         params: { showGuidelines: true },
       });
-    } else {
-      navigateToMemeProfile();
     }
-  };
+  }, [initData?.config?.ugcTncAccepted, navigateToMemeProfile, navigation]);
 
-  const onPaymentSuccess = (
-    groupType: PurchasableGroupTypes | '',
-    label: string,
-    didBuySomething: boolean
-  ) => {
-    if (didBuySomething) {
-      setType(groupType);
-      setInvoiceTitle(label);
-      setIsInvoiceModalVisible(true);
-    }
-  };
-  const navigateToPricing = (groupType: PurchasableGroupTypes | 'ALL') => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MyProfileScreen,
-      eventName: groupType.toLowerCase(),
-      properties: {
-        clicked_on: 'Card',
-        groupType,
-      },
-    });
-    if (!initData?.isMonetizationEnabled) {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    } else {
+  const onPaymentSuccess = useCallback(
+    (
+      groupType: PurchasableGroupTypes | '',
+      label: string,
+      didBuySomething: boolean
+    ) => {
+      if (didBuySomething) {
+        setType(groupType);
+        setInvoiceTitle(label);
+        setIsInvoiceModalVisible(true);
+      }
+    },
+    []
+  );
+
+  const navigateToPricing = useCallback(
+    (groupType: PurchasableGroupTypes | 'ALL') => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MyProfileScreen,
+        eventName: groupType.toLowerCase(),
+        properties: { clicked_on: 'Card', groupType },
+      });
+      if (!initData?.isMonetizationEnabled) {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+        return;
+      }
       navigation.navigate('Monetization', {
         screen: 'Pricing',
         params: {
-          groupType: groupType,
+          groupType,
           isSwipeable: true,
           onSuccess: onPaymentSuccess,
         },
       });
-    }
-  };
+    },
+    [initData?.isMonetizationEnabled, navigation, onPaymentSuccess]
+  );
 
   const navigateToOffers = useCallback(() => {
     navigation.navigate('Monetization', {
@@ -224,49 +244,53 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         onSuccess: onPaymentSuccess,
       },
     });
-  }, [navigation]);
+  }, [navigation, onPaymentSuccess]);
 
   const dismissValentineOffer = useCallback(() => {
     setIsValentineOfferVisible(false);
     primitiveStorage.set(
       MetaInfoStorageKeys.ValentineOfferDismissTs,
-      new Date().getTime()
+      Date.now()
     );
   }, []);
 
   const onPressValentineOffers = useCallback(() => {
     navigateToOffers();
     dismissValentineOffer();
-  }, [dismissValentineOffer, navigateToOffers]);
+  }, [navigateToOffers, dismissValentineOffer]);
 
-  const onPressPremiumCard = () => {
+  const onPressPremiumCard = useCallback(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.MyProfileScreen,
       eventName: 'Schmooze Premium',
-      properties: {
-        clicked_on: 'Card',
-      },
+      properties: { clicked_on: 'Card' },
     });
     if (!initData?.isMonetizationEnabled) {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    } else {
-      if (availableItems?.hasPremium) {
-        navigation.navigate('UserPurchaseDetails');
-      } else {
-        navigateToPricing('SUBSCRIPTION');
-      }
+      return;
     }
-  };
+    if (availableItems?.hasPremium) {
+      navigation.navigate('UserPurchaseDetails');
+    } else {
+      navigateToPricing('SUBSCRIPTION');
+    }
+  }, [
+    initData?.isMonetizationEnabled,
+    availableItems?.hasPremium,
+    navigation,
+    navigateToPricing,
+  ]);
 
-  const onDismissRatingReview = () => {
+  const onDismissRatingReview = useCallback(() => {
     ratingReviewRef.current?.dismiss();
-  };
+  }, []);
 
-  const onSelectOtherReasonRatingModal = (reason: string) => {
+  const onSelectOtherReasonRatingModal = useCallback((reason: string) => {
     setReason(reason);
     textReviewRef.current?.present();
-  };
-  const onPressBack = (shouldDismiss: boolean) => {
+  }, []);
+
+  const onPressBack = useCallback((shouldDismiss: boolean) => {
     if (shouldDismiss) {
       ratingReviewRef.current?.dismiss();
     }
@@ -276,24 +300,15 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       },
       shouldDismiss ? 500 : 0
     );
-  };
+  }, []);
 
-  const onPressRate = () => {
+  const onPressRate = useCallback(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.MyProfileScreen,
       eventName: 'App Review Button',
     });
     ratingReviewRef.current?.present();
-  };
-
-  useEffect(() => {
-    if (route.params && route.params.initialCard) {
-      paymentCardsRef.current?.scrollTo({
-        x: CARD_WIDTH * CARDS_MAP[route.params.initialCard] - 12.5,
-        animated: false,
-      });
-    }
-  }, [route.params]);
+  }, []);
 
   const navigateToPersonalityInsights = useCallback(
     (section?: InsightFilter) => {
@@ -307,19 +322,27 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     [navigation]
   );
 
+  // Scroll to initial card
+  useEffect(() => {
+    if (route.params?.initialCard) {
+      paymentCardsRef.current?.scrollTo({
+        x: CARD_WIDTH * CARDS_MAP[route.params.initialCard] - 12.5,
+        animated: false,
+      });
+    }
+  }, [route.params?.initialCard]);
+
+  // Valentine offer logic
   useFocusEffect(
     useCallback(() => {
-      if (availableItems?.hasPremium) {
-        return;
-      }
-      if (!initData?.isWomensDayCampaignActive) {
+      if (availableItems?.hasPremium || !initData?.isWomensDayCampaignActive) {
         return;
       }
       const valentineOfferDismissTs = primitiveStorage.getNumber(
         MetaInfoStorageKeys.ValentineOfferDismissTs
       );
-      const now = new Date().getTime();
-      const twentyFourHours = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
+      const now = Date.now();
+      const twentyFourHours = 24 * 60 * 60 * 1000;
       if (
         !valentineOfferDismissTs ||
         now - valentineOfferDismissTs > twentyFourHours
@@ -331,8 +354,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       };
     }, [
       availableItems?.hasPremium,
-      dismissValentineOffer,
       initData?.isWomensDayCampaignActive,
+      dismissValentineOffer,
     ])
   );
 
@@ -429,6 +452,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     navigateToUgc,
     navigation,
     user,
+    navigateToCreateHandle,
+    onPressRate,
   ]);
 
   return (
@@ -436,7 +461,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       <ScreenFrame>
         <View style={styles.wrapper}>
           <Header scrollOffset={scrollOffset} />
-
           <ScrollView
             bounces={false}
             showsVerticalScrollIndicator={false}
@@ -507,7 +531,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             when={
               initData?.isWomensDayCampaignActive
                 ? isValentineOfferVisible
-                : false
+                : null
             }
           >
             <Pressable
@@ -537,21 +561,24 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           <PaymentInvoiceModal
             title={invoiceTitle}
             type={type}
-            onClose={() => setIsInvoiceModalVisible((prev) => !prev)}
+            onClose={() => setIsInvoiceModalVisible(false)}
           />
         </Modal>
+        <BottomSheet ref={ratingReviewRef}>
+          <RatingReviewInterventionContent
+            onDismiss={onDismissRatingReview}
+            onSelectedOther={onSelectOtherReasonRatingModal}
+          />
+        </BottomSheet>
+        <BottomSheet ref={textReviewRef}>
+          <RatingReviewAnswerContent
+            reason={reason}
+            onPressBack={onPressBack}
+          />
+        </BottomSheet>
       </ScreenFrame>
-      <BottomSheet ref={ratingReviewRef}>
-        <RatingReviewInterventionContent
-          onDismiss={onDismissRatingReview}
-          onSelectedOther={onSelectOtherReasonRatingModal}
-        />
-      </BottomSheet>
-      <BottomSheet ref={textReviewRef}>
-        <RatingReviewAnswerContent reason={reason} onPressBack={onPressBack} />
-      </BottomSheet>
     </BottomSheetProvider>
   );
 };
 
-export default UserProfileOverviewScreen;
+export default React.memo(UserProfileOverviewScreen);
