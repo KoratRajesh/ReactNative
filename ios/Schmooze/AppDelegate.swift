@@ -18,6 +18,8 @@ public class AppDelegate: ExpoAppDelegate, UNUserNotificationCenterDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
+ 
+
         let delegate = ReactNativeDelegate()
         let factory = ExpoReactNativeFactory(delegate: delegate)
         delegate.dependencyProvider = RCTAppDependencyProvider()
@@ -25,6 +27,8 @@ public class AppDelegate: ExpoAppDelegate, UNUserNotificationCenterDelegate {
         reactNativeDelegate = delegate
         reactNativeFactory = factory
         bindReactNativeFactory(factory)
+      
+
 
         window = UIWindow(frame: UIScreen.main.bounds)
         self.launchOptions = launchOptions // Store launch options
@@ -40,16 +44,24 @@ public class AppDelegate: ExpoAppDelegate, UNUserNotificationCenterDelegate {
         }
 
         // Set SplashViewController as initial root view controller
+#if !DEBUG
         let splashViewController = SplashViewController()
         window?.rootViewController = splashViewController
         window?.makeKeyAndVisible()
-
+#else
+      factory.startReactNative(
+             withModuleName: "main",
+             in: window,
+             launchOptions: launchOptions
+         )
+#endif
         // WebEngage and other integrations
         self.weBridge = WEGWebEngageBridge()
         WebEngage.sharedInstance().pushNotificationDelegate = self.weBridge
         WebEngage.sharedInstance().application(application, didFinishLaunchingWithOptions: launchOptions, notificationDelegate: self.weBridge, autoRegister: false)
 
         return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+
     }
 
 
