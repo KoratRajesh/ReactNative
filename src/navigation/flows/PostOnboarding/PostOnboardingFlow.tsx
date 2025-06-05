@@ -1130,7 +1130,11 @@ const PostOnboardingFlow = () => {
           openBy: 'foreground',
         });
       }
-      if (message.data && message.data['check_whitelist_status']) {
+      if (
+        message.data &&
+        (message.data['check_whitelist_status'] ||
+          message.data['is_profile_verification_complete'])
+      ) {
         await refetch();
         const data = client.getQueryData<UserProfile>(
           QueryKeyGenerator.SelfUser()
@@ -1152,9 +1156,6 @@ const PostOnboardingFlow = () => {
             ],
           });
         }
-      }
-      if (message.data && message.data['is_profile_verification_complete']) {
-        refetch();
       }
 
       if (message.data['is_intervention']) {

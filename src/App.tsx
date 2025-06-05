@@ -8,6 +8,7 @@ import {
   UIManager,
   View,
 } from 'react-native';
+import React, { useEffect } from 'react';
 
 import { AnalyticsManager } from '@managers';
 import DeepLinking from '@navigation/DeepLinking';
@@ -15,7 +16,7 @@ import { EventEnum } from '@managers';
 import { Navigator } from '@navigation';
 import { Show } from '@components';
 import { colors } from '@foundation';
-import { useEffect } from 'react';
+import crashlytics from '@react-native-firebase/crashlytics';
 import { useInit } from '@hooks';
 
 if (__DEV__) {
@@ -23,6 +24,7 @@ if (__DEV__) {
   LogBox.ignoreAllLogs();
 }
 const App = () => {
+  const isInitComplete = useInit();
   // const [updateModal, showUpdateModal] = useState(false);
   // const widthAnim = useState(new Animated.Value(0))[0];
   const onFetchUpdateAsync = async () => {
@@ -50,10 +52,10 @@ const App = () => {
         // showUpdateModal(false);
       }
     } catch (error) {
+      crashlytics().recordError(error);
       // showUpdateModal(false);
     }
   };
-  const isInitComplete = useInit();
 
   if (
     Platform.OS === 'android' &&
@@ -149,4 +151,4 @@ const App = () => {
   );
 };
 
-export default App;
+export default React.memo(App);

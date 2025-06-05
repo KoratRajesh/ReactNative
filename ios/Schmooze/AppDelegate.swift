@@ -8,91 +8,50 @@ import AppsFlyerLib
 
 @UIApplicationMain
 public class AppDelegate: ExpoAppDelegate, UNUserNotificationCenterDelegate {
-  var window: UIWindow?
-  var weBridge: WEGWebEngageBridge?
-  var reactNativeDelegate: ExpoReactNativeFactoryDelegate?
-  var reactNativeFactory: RCTReactNativeFactory?
-  
-  public override func application(
-      _ application: UIApplication,
-      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
-  ) -> Bool {
-      let delegate = ReactNativeDelegate()
-      let factory = ExpoReactNativeFactory(delegate: delegate)
-      delegate.dependencyProvider = RCTAppDependencyProvider()
+    var window: UIWindow?
+    var weBridge: WEGWebEngageBridge?
+    var reactNativeDelegate: ExpoReactNativeFactoryDelegate?
+    var reactNativeFactory: RCTReactNativeFactory?
+    var launchOptions: [UIApplication.LaunchOptionsKey: Any]? 
 
-      reactNativeDelegate = delegate
-      reactNativeFactory = factory
-      bindReactNativeFactory(factory)
+    public override func application(
+        _ application: UIApplication,
+        didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
+    ) -> Bool {
+        let delegate = ReactNativeDelegate()
+        let factory = ExpoReactNativeFactory(delegate: delegate)
+        delegate.dependencyProvider = RCTAppDependencyProvider()
 
-      window = UIWindow(frame: UIScreen.main.bounds)
-      FirebaseApp.configure()
-     
-      if #available(iOS 10.0, *) {
-      EmbraceInitializer.start()
-          UNUserNotificationCenter.current().delegate = self
-      }
+        reactNativeDelegate = delegate
+        reactNativeFactory = factory
+        bindReactNativeFactory(factory)
 
-      factory.startReactNative(
-          withModuleName: "main",
-          in: window,
-          launchOptions: launchOptions
-      )
+        window = UIWindow(frame: UIScreen.main.bounds)
+        self.launchOptions = launchOptions // Store launch options
 
-    if let rootViewController = window?.rootViewController {
-        let rootView = rootViewController.view!
-        rootView.backgroundColor = UIColor(named: "SplashScreenBackground") // Fallback color
-        rootView.frame = window!.bounds
-        rootView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-
-        // Add splash screen image view
-        let splashImageView = UIImageView(image: UIImage(named: "SplashScreenLogo"))
-        splashImageView.contentMode = .scaleAspectFill
-        splashImageView.clipsToBounds = true
-        splashImageView.translatesAutoresizingMaskIntoConstraints = false
-        rootView.addSubview(splashImageView)
-
-        // Pin image view to superview edges (ignoring safe areas)
-        NSLayoutConstraint.activate([
-            splashImageView.leadingAnchor.constraint(equalTo: rootView.leadingAnchor),
-            splashImageView.trailingAnchor.constraint(equalTo: rootView.trailingAnchor),
-            splashImageView.topAnchor.constraint(equalTo: rootView.topAnchor),
-            splashImageView.bottomAnchor.constraint(equalTo: rootView.bottomAnchor)
-        ])
-
-        // Set image view background color as fallback
-        splashImageView.backgroundColor = UIColor(named: "SplashScreenBackground")
-
-        // Disable safe area insets to ensure full-screen coverage
-        if #available(iOS 11.0, *) {
-            rootViewController.viewRespectsSystemMinimumLayoutMargins = false
-            rootViewController.additionalSafeAreaInsets = .zero
+        // Configure Firebase and other services
+        DispatchQueue.global(qos: .background).async {
+            FirebaseApp.configure()
         }
 
-        // Ensure React Native view fills the root view and overlays splash image
-        if let reactNativeView = rootView.subviews.first(where: { $0 !== splashImageView }) {
-            reactNativeView.frame = rootView.bounds
-            reactNativeView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-            reactNativeView.translatesAutoresizingMaskIntoConstraints = false
-            // Pin React Native view to superview edges
-            NSLayoutConstraint.activate([
-                reactNativeView.leadingAnchor.constraint(equalTo: rootView.leadingAnchor),
-                reactNativeView.trailingAnchor.constraint(equalTo: rootView.trailingAnchor),
-                reactNativeView.topAnchor.constraint(equalTo: rootView.topAnchor),
-                reactNativeView.bottomAnchor.constraint(equalTo: rootView.bottomAnchor)
-            ])
-            rootView.bringSubviewToFront(reactNativeView) // Ensure React Native view is on top
+        if #available(iOS 10.0, *) {
+            EmbraceInitializer.start()
+            UNUserNotificationCenter.current().delegate = self
         }
+
+        // Set SplashViewController as initial root view controller
+        let splashViewController = SplashViewController()
+        window?.rootViewController = splashViewController
+        window?.makeKeyAndVisible()
+
+        // WebEngage and other integrations
+        self.weBridge = WEGWebEngageBridge()
+        WebEngage.sharedInstance().pushNotificationDelegate = self.weBridge
+        WebEngage.sharedInstance().application(application, didFinishLaunchingWithOptions: launchOptions, notificationDelegate: self.weBridge, autoRegister: false)
+
+        return super.application(application, didFinishLaunchingWithOptions: launchOptions)
     }
 
-    window?.makeKeyAndVisible()
-    self.weBridge = WEGWebEngageBridge()
-    WebEngage.sharedInstance().pushNotificationDelegate = self.weBridge
-    WebEngage.sharedInstance().application(application, didFinishLaunchingWithOptions: launchOptions, notificationDelegate: self.weBridge, autoRegister: false)
-      return super.application(application, didFinishLaunchingWithOptions: launchOptions)
-  }
-
-  // MARK: - Push Notification Delegates
 
   public func userNotificationCenter(
     _ center: UNUserNotificationCenter,

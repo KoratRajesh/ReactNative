@@ -8,6 +8,8 @@
 
 /* Begin PBXBuildFile section */
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
+		25329E582DEDBD3100684CC9 /* SplashViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25329E572DEDBD2E00684CC9 /* SplashViewController.swift */; };
+		25329E5A2DEDBE0B00684CC9 /* lottieSplashScreenIos.json in Resources */ = {isa = PBXBuildFile; fileRef = 25329E592DEDBE0B00684CC9 /* lottieSplashScreenIos.json */; };
 		259C09F02DE719C300DF234C /* Embrace-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 259C09EF2DE719C300DF234C /* Embrace-Info.plist */; };
 		3E461D99554A48A4959DE609 /* SplashScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */; };
 		7D9785A25765C5FCC25D0842 /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 459D2C3C7D927A6A60910FDB /* ExpoModulesProvider.swift */; };
@@ -25,6 +27,8 @@
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = Schmooze/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = Schmooze/Info.plist; sourceTree = "<group>"; };
 		20ED0FB6890DBFBF2FECC58E /* Pods_Schmooze.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Schmooze.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		25329E572DEDBD2E00684CC9 /* SplashViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashViewController.swift; sourceTree = "<group>"; };
+		25329E592DEDBE0B00684CC9 /* lottieSplashScreenIos.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = lottieSplashScreenIos.json; sourceTree = "<group>"; };
 		259C09EF2DE719C300DF234C /* Embrace-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Embrace-Info.plist"; sourceTree = "<group>"; };
 		259CD42E2DE7056300917B64 /* EmbraceInitializer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmbraceInitializer.swift; sourceTree = "<group>"; };
 		430DC25DA5E844B39626B837 /* GoogleService-Info.plist */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = text.plist.xml; name = "GoogleService-Info.plist"; path = "Schmooze/GoogleService-Info.plist"; sourceTree = "<group>"; };
@@ -56,9 +60,11 @@
 		13B07FAE1A68108700A75B9A /* Schmooze */ = {
 			isa = PBXGroup;
 			children = (
+				25329E572DEDBD2E00684CC9 /* SplashViewController.swift */,
 				259C09EF2DE719C300DF234C /* Embrace-Info.plist */,
 				259CD42E2DE7056300917B64 /* EmbraceInitializer.swift */,
 				F11748412D0307B40044C1D9 /* AppDelegate.swift */,
+				25329E592DEDBE0B00684CC9 /* lottieSplashScreenIos.json */,
 				F11748442D0722820044C1D9 /* Schmooze-Bridging-Header.h */,
 				BB2F792B24A3F905000567C9 /* Supporting */,
 				13B07FB51A68108700A75B9A /* Images.xcassets */,
@@ -211,6 +217,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				BB2F792D24A3F905000567C9 /* Expo.plist in Resources */,
+				25329E5A2DEDBE0B00684CC9 /* lottieSplashScreenIos.json in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
 				3E461D99554A48A4959DE609 /* SplashScreen.storyboard in Resources */,
 				259C09F02DE719C300DF234C /* Embrace-Info.plist in Resources */,
@@ -516,6 +523,7 @@
 				F11748422D0307B40044C1D9 /* AppDelegate.swift in Sources */,
 				7D9785A25765C5FCC25D0842 /* ExpoModulesProvider.swift in Sources */,
 				EB6EC120B7EC4BB7AE94F09D /* EmbraceInitializer.swift in Sources */,
+				25329E582DEDBD3100684CC9 /* SplashViewController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

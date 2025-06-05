@@ -69,7 +69,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
     paddingTop: Math.max(top, dimensions[12]),
   };
 
-  const { offerSignatures } = useOfferUtils({
+  const { offerSignatures, getSubscriptionOfferBaseplans } = useOfferUtils({
     parentScreen: OfferVisibleOn.PURCHASE_SCREEN,
   });
 
@@ -481,6 +481,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
           }}
           renderItem={({ item }) => (
             <PricingItem
+              getSubscriptionOfferBaseplans={getSubscriptionOfferBaseplans}
               isPremiumNudgeVisible={isPremiumNudgeVisible}
               selectedIndex={index}
               selectedState={selectedPlans}

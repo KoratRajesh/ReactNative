@@ -194,6 +194,7 @@ class AnalyticsManager {
   };
 
   static registerAdsEvent = (eventName: string) => {
+    eventName = eventName.replaceAll('-', '_');
     analytics().logEvent(eventName);
   };
 

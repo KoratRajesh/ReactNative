@@ -1,12 +1,12 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Animated, PanResponder, Pressable, View } from 'react-native';
-import { QueryKeyGenerator } from '@utils';
 import { useEffect, useRef, useState } from 'react';
 import { useInsightSnackbarQuery, usePaginatedMemeInsightsQuery } from '@hooks';
 
 import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Props } from './types';
+import { QueryKeyGenerator } from '@utils';
 import { StyledText } from '@components';
 import { colors } from '@foundation';
 import styles from './styles';

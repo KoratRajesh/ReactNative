@@ -1,4 +1,4 @@
-import { Baseplan, SKU } from '@types';
+import { Baseplan, PurchasableGroupTypes, SKU } from '@types';
 import { SelectedPlan } from '../../types';
 
 export type Props = {
@@ -9,4 +9,8 @@ export type Props = {
   onPressNudge: () => void;
   selectedIndex: number;
   selectedState: SelectedPlan[];
+  getSubscriptionOfferBaseplans: (
+    groupType: PurchasableGroupTypes,
+    includeLifetime: boolean
+  ) => Baseplan[];
 };
