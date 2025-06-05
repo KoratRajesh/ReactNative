@@ -17,7 +17,7 @@ const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const AnimatedEllipse = Animated.createAnimatedComponent(Ellipse);
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
-const fillGreenColor = colors.background.tidalGreen;
+const fillColor = colors.common.transparent;
 const fillBlueColor = colors.primary.blueShadesBlue_8;
 
 const strokeGreenColor = colors.greenShades.gShadesGreen_4;
@@ -31,7 +31,7 @@ const FaceIcon = ({ isActive }: TabBarIconProps) => {
         fill: interpolateColor(
           activeAnimation.value,
           [0, 1],
-          [fillGreenColor, fillBlueColor]
+          [fillColor, fillBlueColor]
         ),
         stroke: interpolateColor(
           activeAnimation.value,

@@ -1,8 +1,8 @@
 import * as Haptics from 'expo-haptics';
 
 import { AnalyticsManager, EventEnum } from '@managers';
-import { Dimensions, View } from 'react-native';
-import { ReactNode, useContext, useRef } from 'react';
+import { Dimensions, LayoutAnimation, View } from 'react-native';
+import { createRef, ReactNode, useContext, useRef } from 'react';
 
 import { CompleteProfileCard } from '../CompleteProfileCard';
 import LastMemeCard from '../LastMemeCard';
@@ -20,6 +20,7 @@ import { SwipeHandlerProviderValueContext } from '../../providers/SwipeHandlerPr
 import Swipeable from '../Swipeable';
 import TwoXExhaustedCard from '../TwoXExhaustedCard';
 import styles from './styles';
+import { dimensions } from '@foundation';
 
 const memeExhaustBucketList: string[] = [
   'exhaustion_prompt_for_purchase',
@@ -35,6 +36,11 @@ const X_CUTOFF = SCREEN_WIDTH / 5;
 const Y_CUTOFF = Math.min(SCREEN_HEIGHT / 3, 60);
 
 const MAX_RENDERED_MEMES = 3;
+export interface SwipeableHandle {
+  swipeLeft: () => void;
+  swipeRight: () => void;
+  doubleTap: () => void;
+}
 
 const CardStack = ({
   list,
@@ -49,8 +55,10 @@ const CardStack = ({
   const renderedCards: JSX.Element[] = [];
   const maxRenderedCardsCount = Math.min(list.length, MAX_RENDERED_MEMES);
   const swipeHandlerData = useContext(SwipeHandlerProviderValueContext);
-
   const playbackTimeMap = useRef(new Map<number, number>());
+  const swipeableRefs = useRef<
+    Record<string, React.RefObject<SwipeableHandle>>
+  >({});
   for (let index = 0; index < maxRenderedCardsCount; index++) {
     const isFirstCard = index === 0;
     const itemData = list[index];
@@ -98,6 +106,19 @@ const CardStack = ({
 
     const setTotalPlayBackTime = (time: number) => {
       playbackTimeMap.current[itemData.id] = time;
+    };
+
+    const onLolPress = () => {
+      const firstCardId = list[0]?.id;
+      swipeableRefs.current[firstCardId]?.current?.swipeRight();
+    };
+    const onMehPress = () => {
+      const firstCardId = list[0]?.id;
+      swipeableRefs.current[firstCardId]?.current?.swipeLeft();
+    };
+    const onRelatePress = () => {
+      const firstCardId = list[0]?.id;
+      swipeableRefs.current[firstCardId]?.current?.doubleTap();
     };
 
     switch (itemData.bucket) {
@@ -148,7 +169,10 @@ const CardStack = ({
             setTotalPlayBackTime={setTotalPlayBackTime}
             swipeCutoffX={X_CUTOFF}
             swipeCutoffY={Y_CUTOFF}
+            onLolPress={onLolPress}
             onLongPress={longPressHandler}
+            onMehPress={onMehPress}
+            onRelatePress={onRelatePress}
             onSharePress={sharePressHandler}
             onTapHandleName={onHandleNamePress}
           />
@@ -156,10 +180,20 @@ const CardStack = ({
         break;
     }
 
-    const renderedCardLayer = itemData.isPromo ? (
-      <PromoCard data={itemData} isFirst={isFirstCard} />
-    ) : (
-      renderedCard
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    const renderedCardLayer = (
+      <View
+        style={{
+          paddingHorizontal: isFirstCard ? 0 : dimensions[5],
+          paddingVertical: isFirstCard ? 0 : dimensions[8],
+        }}
+      >
+        {itemData.isPromo ? (
+          <PromoCard data={itemData} isFirst={isFirstCard} />
+        ) : (
+          renderedCard
+        )}
+      </View>
     );
 
     const renderedAt = new Date();
@@ -172,9 +206,13 @@ const CardStack = ({
       });
     };
 
+    if (!swipeableRefs.current[itemData.id]) {
+      swipeableRefs.current[itemData.id] = createRef<SwipeableHandle>();
+    }
     renderedCards.push(
       <Swipeable
         key={itemData.id}
+        ref={swipeableRefs.current[itemData.id]}
         enableAfterDelay={enableAfterDelay}
         isEnabled={!isSwipeDisabled}
         isFirstCard={isFirstCard}

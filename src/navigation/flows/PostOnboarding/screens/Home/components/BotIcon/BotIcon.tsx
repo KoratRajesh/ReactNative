@@ -60,13 +60,14 @@ const BotIcon = ({ isActive }: TabBarIconProps) => {
     };
   }, [userId]);
 
+  const fillColor = colors.common.transparent;
   const shapeProps = useAnimatedProps(
     () => {
       return {
         fill: interpolateColor(
           activeAnimation.value,
           [0, 1],
-          [colors.background.tidalGreen, colors.primary.blueShadesBlue_8]
+          [fillColor, colors.primary.blueShadesBlue_8]
         ),
         stroke: interpolateColor(
           activeAnimation.value,

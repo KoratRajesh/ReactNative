@@ -39,6 +39,7 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
   });
 
   const { data: csChatroomId } = useCSChatRoomIdQuery();
+  const fillColor = colors.common.transparent;
 
   useEffect(() => {
     const query = firestore()
@@ -79,7 +80,7 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
         fill: interpolateColor(
           activeAnimation.value,
           [0, 1],
-          [colors.background.tidalGreen, colors.primary.blueShadesBlue_8]
+          [fillColor, colors.primary.blueShadesBlue_8]
         ),
         stroke: interpolateColor(
           activeAnimation.value,

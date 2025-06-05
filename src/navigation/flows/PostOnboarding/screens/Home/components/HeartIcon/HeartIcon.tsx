@@ -28,6 +28,7 @@ const HeartIcon = ({ isActive }: TabBarIconProps) => {
   const count =
     data?.filterConfig.filters.find((filter) => filter.key === 'all')?.count ??
     0;
+  const fillColor = colors.common.transparent;
 
   const shapeProps = useAnimatedProps(
     () => {
@@ -35,7 +36,7 @@ const HeartIcon = ({ isActive }: TabBarIconProps) => {
         fill: interpolateColor(
           activeAnimation.value,
           [0, 1],
-          [colors.background.tidalGreen, colors.primary.blueShadesBlue_8]
+          [fillColor, colors.primary.blueShadesBlue_8]
         ),
         stroke: interpolateColor(
           activeAnimation.value,
