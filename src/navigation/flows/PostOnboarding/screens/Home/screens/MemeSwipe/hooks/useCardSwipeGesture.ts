@@ -56,12 +56,12 @@ const useCardSwipeGesture = ({
     isAnimating.value = true;
     translationX.value = withTiming(
       -SWIPE_THRESHOLD_X,
-      { duration: 300 },
+      { duration: 600 },
       (thresholdReached) => {
         if (thresholdReached) {
           translationX.value = withTiming(
             -EXIT_DISTANCE_X,
-            { duration: 400 },
+            { duration: 500 },
             (hasFinished) => {
               if (hasFinished) {
                 isAnimating.value = false;
@@ -82,12 +82,12 @@ const useCardSwipeGesture = ({
 
     translationX.value = withTiming(
       SWIPE_THRESHOLD_X,
-      { duration: 300 },
+      { duration: 600 },
       (thresholdReached) => {
         if (thresholdReached) {
           translationX.value = withTiming(
             EXIT_DISTANCE_X,
-            { duration: 400 },
+            { duration: 500 },
             (hasFinished) => {
               if (hasFinished) {
                 isAnimating.value = false;
@@ -107,12 +107,12 @@ const useCardSwipeGesture = ({
     isAnimating.value = true;
     translationY.value = withTiming(
       -SWIPE_THRESHOLD_Y,
-      { duration: 300 },
+      { duration: 600 },
       (thresholdReached) => {
         if (thresholdReached) {
           translationY.value = withTiming(
             -EXIT_DISTANCE_Y,
-            { duration: 400 },
+            { duration: 500 },
             (hasFinished) => {
               if (hasFinished) {
                 isAnimating.value = false;

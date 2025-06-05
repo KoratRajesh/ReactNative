@@ -9,9 +9,11 @@ import { useCardOffset } from '../../providers';
 import styles from './styles';
 import AnimatedLottieView from 'lottie-react-native';
 import type { Props } from './types';
+import { dimensions } from '@foundation';
 
 const ANIMATION_CUTOFF = 0;
-const BUTTON_VIEW_WIDTH = 134;
+const LEFT_BUTTON_WIDTH = 140;
+const RIGHT_BUTTON_WIDTH = 132;
 
 const CardContentOverlay = ({
   children,
@@ -63,44 +65,21 @@ const CardContentOverlay = ({
 
   const leftbuttonSlideStyle = useAnimatedStyle(() => {
     const progress = Math.min(Math.max(-offsetX.value / swipeCutoffX, 0), 1);
-    //   const x = interpolate(
-    //     -offsetX.value,
-    //     [-swipeCutoffX, 0],
-    //     [0, BUTTON_VIEW_WIDTH]
-    //   );
-    //   return {
-    //     transform: [
-    //       {
-    //         translateX: progress >= 1 ? x : -x,
-    //       },
-    //     ],
-    //   };
     return {
       transform: [
         {
-          translateX: progress * (BUTTON_VIEW_WIDTH * 2.55),
+          translateX: progress * (LEFT_BUTTON_WIDTH * 2),
         },
       ],
     };
   });
 
   const rightbuttonSlideStyle = useAnimatedStyle(() => {
-    //   return {
-    //     transform: [
-    //       {
-    //         translateX: interpolate(
-    //           offsetX.value * 1.26,
-    //           [0, swipeCutoffX],
-    //           [0, -BUTTON_VIEW_WIDTH]
-    //         ),
-    //       },
-    //     ],
-    //   };
     const progress = Math.min(Math.max(offsetX.value / swipeCutoffX, 0), 1);
     return {
       transform: [
         {
-          translateX: -progress * BUTTON_VIEW_WIDTH * 1.66,
+          translateX: -progress * RIGHT_BUTTON_WIDTH * 2,
         },
       ],
     };
@@ -215,16 +194,21 @@ const CardContentOverlay = ({
             {
               position: 'absolute',
               top: '50%',
-              right: -BUTTON_VIEW_WIDTH,
-              width: '100%',
-              height: 60,
+              right: -RIGHT_BUTTON_WIDTH * 1.5,
+              width: RIGHT_BUTTON_WIDTH,
+              height: dimensions[15],
               marginTop: -30,
               zIndex: 2,
             },
           ]}
         >
-          <View style={styles.schmoozeInsideWrape}>
-            <Animated.View style={styles.schmoozeLottieWrapper}>
+          <View style={styles.schmoozeWrape}>
+            <Animated.View
+              style={[
+                styles.schmoozeLottieWrapper,
+                styles.reactionLottieWrapper,
+              ]}
+            >
               <AnimatedLottieView
                 autoPlay
                 cacheComposition={false}
@@ -246,28 +230,28 @@ const CardContentOverlay = ({
             {
               position: 'absolute',
               top: '50%',
-              left: -BUTTON_VIEW_WIDTH * 2,
-              width: BUTTON_VIEW_WIDTH,
-              height: 60,
+              left: -LEFT_BUTTON_WIDTH * 1.5,
+              width: LEFT_BUTTON_WIDTH,
+              height: dimensions[15],
               marginTop: -30,
               zIndex: 2,
             },
           ]}
         >
           <View style={styles.snoozeWrape}>
-            <View style={styles.snoozeInsideWrape}>
-              <Animated.View style={styles.snoozeLottieWrapper}>
-                <StyledText style={styles.reactionText} variant={'h3'}>
-                  Meh
-                </StyledText>
-                <AnimatedLottieView
-                  autoPlay
-                  cacheComposition={false}
-                  source={require('@lottie/meme-swipe/meh.json')}
-                  style={styles.selectedLottie}
-                />
-              </Animated.View>
-            </View>
+            <Animated.View
+              style={[styles.snoozeLottieWrapper, styles.reactionLottieWrapper]}
+            >
+              <StyledText style={styles.reactionText} variant={'h3'}>
+                Meh
+              </StyledText>
+              <AnimatedLottieView
+                autoPlay
+                cacheComposition={false}
+                source={require('@lottie/meme-swipe/meh.json')}
+                style={styles.selectedLottie}
+              />
+            </Animated.View>
           </View>
         </Animated.View>
       </Show>
