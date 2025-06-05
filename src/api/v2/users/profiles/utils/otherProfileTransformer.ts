@@ -109,6 +109,7 @@ const transformOtherProfile = (rawProfile: OtherProfileRaw): OtherProfile => {
               graphic: insight.graphic,
               highlightWords: insight.highlight_words,
               id: insight.id,
+              promptId: insight.prompt_id ?? 0,
               insightText: insight.insight_text,
               status: insight.status,
               pattern: insight.pattern,

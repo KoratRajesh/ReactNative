@@ -398,14 +398,17 @@ const PiFiltersList = ({
           >
             <ShareWithFriendsButton
               onTapShare={() => {
-                AnalyticsManager.logEvent({
-                  eventType: EventEnum.MemeInsightCard,
-                  eventName: 'Share outside card',
-                });
                 if (
                   activeIndex !== 0 &&
                   activeIndex != filteredData.length + 1
                 ) {
+                  AnalyticsManager.logEvent({
+                    eventType: EventEnum.MemeInsightCard,
+                    eventName: 'Share outside card',
+                    properties: {
+                      promptId: filteredData[activeIndex - 1].promptId,
+                    },
+                  });
                   onTapShareWithFriends(filteredData[activeIndex - 1]);
                 }
               }}

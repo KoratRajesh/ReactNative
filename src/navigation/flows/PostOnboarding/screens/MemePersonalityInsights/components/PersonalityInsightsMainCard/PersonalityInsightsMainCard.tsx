@@ -1,3 +1,5 @@
+import * as Reanimated from 'react-native-reanimated';
+
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   Animated,
@@ -15,7 +17,9 @@ import {
   Show,
   StyledText,
 } from '@components';
+import { FadeIn, FadeOut } from 'react-native-reanimated';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { Props, TooltipProps } from './types';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -31,15 +35,12 @@ import FastImage from 'react-native-fast-image';
 import ItsMeOrNotButton from '../ItsMeOrNotButtons';
 import { LinearGradient } from 'expo-linear-gradient';
 import PIAccuracyFeedbackSheet from '../PIAccuracyFeedbackSheet';
-import { Props, TooltipProps } from './types';
+import RemoveFromProfileButtons from '../RemoveFromProfileButtons';
 import ShareFeedbackButtons from '../ShareFeedbackButtons';
+import Tip from '@components/oasis/Tooltip/Tip';
 import Toast from 'react-native-toast-message';
 import { convertBase100ToHex } from '@utils';
 import styles from './styles';
-import RemoveFromProfileButtons from '../RemoveFromProfileButtons';
-import * as Reanimated from 'react-native-reanimated';
-import { FadeIn, FadeOut } from 'react-native-reanimated';
-import Tip from '@components/oasis/Tooltip/Tip';
 
 const BUTTONS_HEIGHT = 64;
 const FIXED_HEIGHT = 100;
@@ -129,6 +130,9 @@ const PersonalityInsightsMainCard = ({
       AnalyticsManager.logEvent({
         eventType: EventEnum.MemeInsightCard,
         eventName: 'Add to profile',
+        properties: {
+          promptId: insight.promptId,
+        },
       });
       const updatedInsights = [...myInsights, insight];
       addCardInProfile({ myInsights: updatedInsights });
@@ -141,6 +145,9 @@ const PersonalityInsightsMainCard = ({
     AnalyticsManager.logEvent({
       eventType: EventEnum.MemeInsightCard,
       eventName: 'Not relatable',
+      properties: {
+        promptId: insight.promptId,
+      },
     });
     setShowShareFeedback(true);
   };
@@ -149,6 +156,9 @@ const PersonalityInsightsMainCard = ({
     AnalyticsManager.logEvent({
       eventType: EventEnum.MemeInsightCard,
       eventName: 'Relatable',
+      properties: {
+        promptId: insight.promptId,
+      },
     });
     startRotation();
     // setTimeout(() => {
@@ -276,6 +286,9 @@ const PersonalityInsightsMainCard = ({
     AnalyticsManager.logEvent({
       eventType: EventEnum.MemeInsightCard,
       eventName: 'Tag clicked',
+      properties: {
+        promptId: insight.promptId,
+      },
     });
   };
 
@@ -312,6 +325,9 @@ const PersonalityInsightsMainCard = ({
                   AnalyticsManager.logEvent({
                     eventType: EventEnum.MemeInsightCard,
                     eventName: 'Inside share icon',
+                    properties: {
+                      promptId: insight.promptId,
+                    },
                   });
                   if (onTapShareButton) onTapShareButton(insight);
                 }}
