@@ -281,9 +281,9 @@ const MemeCard = ({
               />
             ) : (
               <FastImage
-                resizeMode="contain"
+                resizeMode={isVideo ? 'cover' : 'contain'}
                 source={{ uri: data.thumbnailUrl }}
-                style={styles.memeImage}
+                style={[styles.memeImage, { opacity: isFirst ? 1 : 0 }]}
               />
             )}
           </View>
@@ -343,7 +343,7 @@ const MemeCard = ({
           </Animated.View>
         </CardContentOverlay>
       </CardFrame>
-      <Show animate delay={350} when={data.bucket !== 'exhaustion' && isFirst}>
+      <Show animate delay={200} when={data.bucket !== 'exhaustion' && isFirst}>
         <ReAnimated.View
           style={[bottomOverlayDoubleTapStyles, buttonOverlayStyles]}
         >

@@ -56,18 +56,20 @@ const useCardSwipeGesture = ({
     isAnimating.value = true;
     translationX.value = withTiming(
       -SWIPE_THRESHOLD_X,
-      { duration: 600 },
+      { duration: 400 },
       (thresholdReached) => {
         if (thresholdReached) {
           translationX.value = withTiming(
             -EXIT_DISTANCE_X,
-            { duration: 500 },
+            { duration: 100 },
             (hasFinished) => {
               if (hasFinished) {
                 isAnimating.value = false;
                 if (onSwipe) runOnJS(onSwipe)('SNOOZE');
-                translationX.value = withSpring(0, springConfig);
-                translationY.value = withSpring(0, springConfig);
+                translationX.value = withDelay(
+                  300,
+                  withSpring(0, springConfig)
+                );
               }
             }
           );
@@ -82,18 +84,20 @@ const useCardSwipeGesture = ({
 
     translationX.value = withTiming(
       SWIPE_THRESHOLD_X,
-      { duration: 600 },
+      { duration: 400 },
       (thresholdReached) => {
         if (thresholdReached) {
           translationX.value = withTiming(
             EXIT_DISTANCE_X,
-            { duration: 500 },
+            { duration: 100 },
             (hasFinished) => {
               if (hasFinished) {
                 isAnimating.value = false;
                 if (onSwipe) runOnJS(onSwipe)('SCHMOOZE');
-                translationX.value = withSpring(0, springConfig);
-                translationY.value = withSpring(0, springConfig);
+                translationX.value = withDelay(
+                  300,
+                  withSpring(0, springConfig)
+                );
               }
             }
           );
@@ -107,18 +111,20 @@ const useCardSwipeGesture = ({
     isAnimating.value = true;
     translationY.value = withTiming(
       -SWIPE_THRESHOLD_Y,
-      { duration: 600 },
+      { duration: 400 },
       (thresholdReached) => {
         if (thresholdReached) {
           translationY.value = withTiming(
             -EXIT_DISTANCE_Y,
-            { duration: 500 },
+            { duration: 100 },
             (hasFinished) => {
               if (hasFinished) {
                 isAnimating.value = false;
                 if (onSwipe) runOnJS(onSwipe)('RELATE');
-                translationX.value = withSpring(0, springConfig);
-                translationY.value = withSpring(0, springConfig);
+                translationY.value = withDelay(
+                  300,
+                  withSpring(0, springConfig)
+                );
               }
             }
           );

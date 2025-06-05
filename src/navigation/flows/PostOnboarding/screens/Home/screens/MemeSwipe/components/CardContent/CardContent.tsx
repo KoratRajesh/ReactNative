@@ -49,7 +49,7 @@ const CardContent = forwardRef<Video, Props>(
         isLooping
         isMuted={isMuted}
         progressUpdateIntervalMillis={100}
-        resizeMode={ResizeMode.CONTAIN}
+        resizeMode={ResizeMode.COVER}
         shouldPlay={shouldPlay}
         source={{ uri: convertToProxy(contentUrl) }}
         onLoad={() => setLoading(false)}

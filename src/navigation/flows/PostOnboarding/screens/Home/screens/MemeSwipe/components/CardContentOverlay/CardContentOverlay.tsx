@@ -12,8 +12,8 @@ import type { Props } from './types';
 import { dimensions } from '@foundation';
 
 const ANIMATION_CUTOFF = 0;
-const LEFT_BUTTON_WIDTH = 140;
-const RIGHT_BUTTON_WIDTH = 132;
+const LEFT_BUTTON_WIDTH = 136;
+const RIGHT_BUTTON_WIDTH = 126;
 
 const CardContentOverlay = ({
   children,
@@ -89,13 +89,12 @@ const CardContentOverlay = ({
     const horizontalOpacity = interpolate(
       Math.abs(offsetX.value),
       [0, swipeCutoffX],
-      [1, isVideo ? 1 : 0.25]
+      [1, isVideo ? 1 : 0.06]
     );
     const verticalOpacity = interpolate(
       Math.abs(offsetY.value),
       [swipeCutoffY, 0],
-      // [isVideo ? 1 : Platform.OS === 'ios' ? 0.57 : 0.53, 1]
-      [isVideo ? 1 : 0.25, 1]
+      [isVideo ? 1 : 0.06, 1]
     );
     return {
       opacity: Math.min(horizontalOpacity, verticalOpacity),
@@ -121,12 +120,11 @@ const CardContentOverlay = ({
           ]}
         >
           <GradientOverlay
-            locations={[0, 0.25, 0.5, 1]}
+            locations={[0, 0.5, 1]}
             colors={[
-              'rgba(255, 255, 255, 0.94)',
-              'rgba(175, 201, 228, 0.94)',
-              'rgba(153, 187, 225, 0.94)',
-              'rgba(119, 165, 215, 0.94)',
+              'rgba(205, 221, 239, 0.94)', // #CDDDEF
+              'rgba(140, 177, 217, 0.94)', // #8CB1D9
+              'rgba(86, 137, 192, 0.94)', // #5689C0
             ]}
           >
             <Animated.View style={styles.relateLottieWrapper}>
@@ -154,12 +152,11 @@ const CardContentOverlay = ({
         ]}
       >
         <GradientOverlay
-          locations={[0, 0.25, 0.5, 1]}
+          locations={[0, 0.5, 1]}
           colors={[
-            'rgba(255, 255, 255, 0.94)',
-            'rgba(255, 220, 215, 0.94)',
-            'rgba(247, 181, 172, 0.94)',
-            'rgba(230, 133, 123, 0.94)',
+            'rgba(252, 205, 199, 0.94)', // #FCCDC7
+            'rgba(236, 156, 146, 0.94)', // #EC9C92
+            'rgba(212, 107, 96, 0.94)', // #D46B60
           ]}
         >
           <View />
@@ -175,12 +172,11 @@ const CardContentOverlay = ({
         ]}
       >
         <GradientOverlay
-          locations={[0, 0.25, 0.5, 1]}
+          locations={[0, 0.5, 1]}
           colors={[
-            'rgba(255, 255, 255, 0.94)',
-            'rgba(220, 254, 240, 0.94)',
-            'rgba(162, 227, 201, 0.94)',
-            'rgba(122, 197, 160, 0.94)',
+            'rgba(173, 230, 207, 0.94)', // #ADE6CF
+            'rgba(156, 224, 197, 0.94)', // #9CE0C5
+            'rgba(88, 165, 128, 0.94)', // #58A580
           ]}
         >
           <View />

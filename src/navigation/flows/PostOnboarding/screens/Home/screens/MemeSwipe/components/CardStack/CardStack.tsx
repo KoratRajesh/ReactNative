@@ -1,8 +1,8 @@
 import * as Haptics from 'expo-haptics';
 
 import { AnalyticsManager, EventEnum } from '@managers';
-import { Dimensions, LayoutAnimation, View } from 'react-native';
-import { createRef, ReactNode, useContext, useRef } from 'react';
+import { Dimensions, View } from 'react-native';
+import { createRef, ReactNode, useContext, useEffect, useRef } from 'react';
 
 import { CompleteProfileCard } from '../CompleteProfileCard';
 import LastMemeCard from '../LastMemeCard';
@@ -21,6 +21,11 @@ import Swipeable from '../Swipeable';
 import TwoXExhaustedCard from '../TwoXExhaustedCard';
 import styles from './styles';
 import { dimensions } from '@foundation';
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withTiming,
+} from 'react-native-reanimated';
 
 const memeExhaustBucketList: string[] = [
   'exhaustion_prompt_for_purchase',
@@ -30,10 +35,8 @@ const memeExhaustBucketList: string[] = [
   'user_per_day_exhaustion',
 ];
 const SCREEN_WIDTH = Dimensions.get('screen').width;
-const SCREEN_HEIGHT = Dimensions.get('screen').height;
-
-const X_CUTOFF = SCREEN_WIDTH / 5;
-const Y_CUTOFF = Math.min(SCREEN_HEIGHT / 3, 60);
+const X_CUTOFF = SCREEN_WIDTH * 0.2;
+const Y_CUTOFF = 70;
 
 const MAX_RENDERED_MEMES = 3;
 export interface SwipeableHandle {
@@ -180,20 +183,14 @@ const CardStack = ({
         break;
     }
 
-    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     const renderedCardLayer = (
-      <View
-        style={{
-          paddingHorizontal: isFirstCard ? 0 : dimensions[5],
-          paddingVertical: isFirstCard ? 0 : dimensions[8],
-        }}
-      >
+      <AnimatedCardWrapper isFirstCard={isFirstCard}>
         {itemData.isPromo ? (
           <PromoCard data={itemData} isFirst={isFirstCard} />
         ) : (
           renderedCard
         )}
-      </View>
+      </AnimatedCardWrapper>
     );
 
     const renderedAt = new Date();
@@ -240,3 +237,30 @@ const CardStackWithSwipeHandler = (props: Props) => {
 };
 
 export default CardStackWithSwipeHandler;
+
+const AnimatedCardWrapper = ({
+  isFirstCard,
+  children,
+}: {
+  isFirstCard: boolean;
+  children: React.ReactNode;
+}) => {
+  const paddingH = useSharedValue(isFirstCard ? 0 : dimensions[6]);
+  const paddingV = useSharedValue(isFirstCard ? 0 : dimensions[10]);
+
+  useEffect(() => {
+    paddingH.value = withTiming(isFirstCard ? 0 : dimensions[6], {
+      duration: 100,
+    });
+    paddingV.value = withTiming(isFirstCard ? 0 : dimensions[10], {
+      duration: 100,
+    });
+  }, [isFirstCard, paddingH, paddingV]);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    paddingHorizontal: paddingH.value,
+    paddingVertical: paddingV.value,
+  }));
+
+  return <Animated.View style={animatedStyle}>{children}</Animated.View>;
+};

@@ -36,14 +36,17 @@ const Swipeable = forwardRef(
     const wrapperStyle = useCardStyle({ position, totalCards });
     const [isCardEnabled, setIsCardEnabled] = useState(isEnabled);
     useEffect(() => {
-      if (isFirstCard && !isEnabled && enableAfterDelay) {
+      if (!isFirstCard) {
+        setIsCardEnabled(false);
+        return;
+      }
+      if (enableAfterDelay) {
         const timer = setTimeout(() => {
           setIsCardEnabled(true);
         }, ENABLE_SWIPE_DELAY);
         return () => clearTimeout(timer);
-      } else {
-        setIsCardEnabled(isEnabled);
       }
+      setIsCardEnabled(isEnabled);
     }, [enableAfterDelay, isEnabled, isFirstCard]);
     const {
       swipeGesture,
