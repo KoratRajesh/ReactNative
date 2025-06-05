@@ -10,4 +10,5 @@ export interface Props {
   onDragEnd: (diff: Positions) => void;
   positions: SharedValue<Positions>;
   onActivated?: (event: HandlerStateChangeEvent) => void;
+  cardAspectRatio?: number;
 }

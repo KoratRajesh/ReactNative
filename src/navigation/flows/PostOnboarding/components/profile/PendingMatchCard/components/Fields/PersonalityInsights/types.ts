@@ -5,4 +5,5 @@ export interface Props {
   matchType?: 'pending' | 'schmooze';
   variant: 'blue' | 'green';
   likeSectionButton?: (id: number) => JSX.Element;
+  onTapPreview?: (index: number) => void;
 }

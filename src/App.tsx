@@ -1,16 +1,23 @@
 import * as Updates from 'expo-updates';
 
-import { ActivityIndicator, LogBox, StatusBar, View } from 'react-native';
+import {
+  ActivityIndicator,
+  LogBox,
+  Platform,
+  StatusBar,
+  UIManager,
+  View,
+} from 'react-native';
+import React, { useEffect } from 'react';
 
+import { AnalyticsManager } from '@managers';
 import DeepLinking from '@navigation/DeepLinking';
+import { EventEnum } from '@managers';
 import { Navigator } from '@navigation';
 import { Show } from '@components';
 import { colors } from '@foundation';
-import React, { useEffect } from 'react';
-import { useInit } from '@hooks';
 import crashlytics from '@react-native-firebase/crashlytics';
-import { AnalyticsManager } from '@managers';
-import { EventEnum } from '@managers';
+import { useInit } from '@hooks';
 
 if (__DEV__) {
   import('../reactotron.config');
@@ -50,6 +57,13 @@ const App = () => {
     }
   };
 
+  if (
+    Platform.OS === 'android' &&
+    UIManager.setLayoutAnimationEnabledExperimental
+  ) {
+    UIManager.setLayoutAnimationEnabledExperimental(true);
+  }
+  // Hide the splash screen after the initialization completes.
   useEffect(() => {
     if (isInitComplete) {
       onFetchUpdateAsync();

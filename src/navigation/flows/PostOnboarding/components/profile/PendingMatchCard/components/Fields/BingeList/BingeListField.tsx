@@ -1,31 +1,22 @@
 import { Pressable, View, ViewStyle } from 'react-native';
-
 import ImageWithSkeleton from '../../../../ImageWithSkeleton';
 import { IconButton, PlusIcon, Show, StyledText } from '@components';
-
-import { useModalDisclosure } from '@hooks';
-
 import styles from './styles';
-
 import type { Props } from './types';
 import { FlatList } from 'react-native-gesture-handler';
-import ImageListModal from '../../../../ImageListModal';
 import ComplimentSection from '../../ComplimentSection';
 import { colors, dimensions } from '@foundation';
 
 const BingeListField = ({
   data,
-  ownerName,
   variant,
   matchType,
   showEmptyState = false,
   onAddItem,
   likeSectionButton,
+  onTapPreview,
 }: Props) => {
-  const { isModalOpen, initialVisibleIndex, closeModal, openModal } =
-    useModalDisclosure();
   const showPreview = likeSectionButton ? false : true;
-  const modalTitle = `${ownerName}'s binge list`;
   const interestList = data.map((artist) => ({
     contentUrl: artist.thumbnailUrl,
     title: artist.name,
@@ -44,7 +35,7 @@ const BingeListField = ({
 
   const renderItem = ({ item, index }) => {
     const showModal = () => {
-      if (showPreview) openModal(index);
+      if (showPreview && onTapPreview) onTapPreview(index);
     };
     return (
       <Pressable
@@ -125,15 +116,6 @@ const BingeListField = ({
           />
         </Show>
       </View>
-      <ImageListModal
-        isVisible={isModalOpen}
-        title={modalTitle}
-        visibleTileIndex={initialVisibleIndex}
-        imageList={interestList.map((interest) => ({
-          uri: interest.contentUrl,
-        }))}
-        onClose={closeModal}
-      />
       <Show when={showComplimentSection}>
         <ComplimentSection
           borderRadius={16}

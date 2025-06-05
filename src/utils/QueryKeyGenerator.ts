@@ -142,6 +142,7 @@ const QueryKeyGenerator = {
   MemeVideoPlay: () => ['meme', 'video', 'play'],
   CrushList: () => ['crush', 'list'],
   MatchProfileSchmoozed: () => ['match', 'profile', 'schmoozed'],
+  FirstInsightGenerated: () => ['first', 'insight', 'generated'],
 
   NotificationChannels: () => ['notification', 'channels'],
   IOSNotificationChannels: () => ['notification', 'ios', 'channels'],

@@ -11,4 +11,5 @@ export interface Props {
   profileNudgePrompted?: boolean; // not related to ugc
   matchType?: 'pending' | 'schmooze';
   likeSectionButton?: (id: number) => JSX.Element;
+  onTapPreview?: (index: number) => void;
 }

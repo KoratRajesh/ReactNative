@@ -1,14 +1,31 @@
-import { ScreenFrame } from '@components';
+import { LoadingModal, ScreenFrame } from '@components';
 import type { Props } from './types';
 import { FcUgcGuidelinesWrapper } from '../../components';
-import { useFetchInitData, useInitDataMutation } from '@hooks';
+import {
+  useFetchInitData,
+  useFetchUgcProfile,
+  useInitDataMutation,
+} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { Modal } from 'react-native';
 
 const FcTnCScreen = ({ navigation, route }: Props) => {
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
-  const { mutate: initData } = useInitDataMutation();
+  const { refetch, isFetching } = useFetchUgcProfile({});
+  const { mutate: initData } = useInitDataMutation({
+    onSuccess: () => onSuccessNavigate(),
+  });
+  const onSuccessNavigate = async () => {
+    await refetch();
+    navigation.replace('MemeProfile', {
+      canGoBack: false,
+      firstUpload: true,
+      openAddMeme: true,
+    });
+  };
+
   const onProceed = async () => {
     if (route.params?.showGuidelines && !config?.ugcTncAccepted) {
       initData({ ugcTncAccepted: true });
@@ -18,11 +35,6 @@ const FcTnCScreen = ({ navigation, route }: Props) => {
         properties: {
           user_type: 'FC',
         },
-      });
-      navigation.replace('MemeProfile', {
-        canGoBack: false,
-        firstUpload: true,
-        openAddMeme: true,
       });
     } else {
       navigateToPreviousScreen();
@@ -42,6 +54,14 @@ const FcTnCScreen = ({ navigation, route }: Props) => {
         onHeaderButtonPress={navigateToPreviousScreen}
         onProceed={onProceed}
       />
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={isFetching}
+      >
+        <LoadingModal />
+      </Modal>
     </ScreenFrame>
   );
 };

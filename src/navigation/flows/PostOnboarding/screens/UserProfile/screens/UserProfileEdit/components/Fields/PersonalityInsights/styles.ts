@@ -1,4 +1,11 @@
-import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
+import {
+  borderRadii,
+  borderWidths,
+  colors,
+  dimensions,
+  gridSystem,
+  stroke,
+} from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -14,6 +21,17 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: dimensions[3],
     textAlign: 'center',
+  },
+  avatar: {
+    aspectRatio: 1,
+    borderColor: colors.primary.blueShadesBlue_10,
+    borderRadius: borderRadii.full,
+    borderWidth: borderWidths.normal,
+    height: dimensions[5],
+  },
+  avatarRow: {
+    flexDirection: 'row',
+    width: 52,
   },
   bodyView: {
     backgroundColor: colors.primary.blueShadesBlue_10,
@@ -36,6 +54,11 @@ const styles = StyleSheet.create({
     gap: dimensions[3],
     paddingBottom: dimensions[5],
     paddingTop: dimensions[4],
+  },
+  deleteOptionText: { color: colors.semantics.cinnamonRed },
+  divider: {
+    backgroundColor: colors.divider.dividerWhiteDiv,
+    height: stroke['md'],
   },
   editIconWrap: {
     backgroundColor: colors.primary.yaleBlue,
@@ -60,6 +83,23 @@ const styles = StyleSheet.create({
     height: '100%',
     position: 'absolute',
     width: '100%',
+  },
+  emptyStateInfoWrap: {
+    flex: 1,
+    gap: dimensions[3],
+    justifyContent: 'center',
+  },
+  emptyStateInsideWrap: {
+    flexDirection: 'row',
+  },
+  emptyStateLottie: {
+    alignSelf: 'center',
+    height: 104,
+    width: 72,
+  },
+  emptyStateWrapper: {
+    backgroundColor: colors.common.white,
+    borderRadius: borderRadii.sm,
   },
   header: {
     alignItems: 'center',
@@ -101,6 +141,14 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
     justifyContent: 'space-between',
   },
+  menu: {
+    paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
+  },
+  menuOption: {
+    alignItems: 'center',
+    paddingVertical: dimensions[4],
+  },
+  optionText: { color: colors.typography.vampireBlack },
   piLottie: {
     alignSelf: 'center',
     height: 110,
@@ -110,6 +158,9 @@ const styles = StyleSheet.create({
   },
   plusIcon: { alignSelf: 'center' },
   rowWrapper: { flexDirection: 'row', justifyContent: 'space-between' },
+  seeWhat: {
+    color: colors.typography.onyx,
+  },
   sheetWrapper: {
     flexDirection: 'column',
     gap: dimensions[5],
@@ -118,6 +169,16 @@ const styles = StyleSheet.create({
     paddingTop: dimensions[6],
   },
   subtitleText: { color: colors.typography.onyx },
+  swipeToRevelButton: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[1],
+    justifyContent: 'center',
+    paddingVertical: dimensions[3],
+  },
+  swipeToRevelText: {
+    color: colors.primary.yaleBlue,
+  },
   textWrapper: { flexDirection: 'column', gap: 6 },
   tile: {
     borderRadius: borderRadii.lg,
@@ -131,6 +192,19 @@ const styles = StyleSheet.create({
     paddingTop: dimensions[2],
   },
   title: { color: colors.primary.yaleBlue },
+  unlockedInfo: {
+    alignItems: 'center',
+    backgroundColor: colors.primary.blueShadesBlue_10,
+    borderRadius: borderRadii.full,
+    flexDirection: 'row',
+    gap: dimensions[1],
+    marginRight: 'auto',
+    paddingHorizontal: dimensions[1.5],
+    paddingVertical: dimensions[1],
+  },
+  unlockedText: {
+    color: colors.typography.onyx,
+  },
   wrapper: {
     gap: dimensions[5],
   },

@@ -26,6 +26,7 @@ import LockedInsightsBottomSheet from '../LockedInsightsBottomSheet';
 import LockedInsightsWidget from '../LockedInsightsWidget';
 import MatchWidget from '../MatchWidget';
 import MatchWidgetVisibilityDetector from '../MatchWidgetVisibilityDetector';
+import MemeFailReloadCard from '../MemeFailReloadCard';
 import MemeLoadingFallback from '../MemeLoadingFallback';
 import { MemeSwipeAction } from '../../types';
 import { NavigationProp } from '../../types';
@@ -52,7 +53,9 @@ const ContentContainer = ({
   const { showSheet: showMemeShareSheet } = useMemeShareSheet();
   const navigation = useNavigation<NavigationProp>();
   const lockedInsightsBottomSheetRef = useRef<BottomSheetRef>(null);
+  const { data: user } = useUserDetailsQuery();
 
+  const { mutateAsync } = useInitDataMutation();
   const { data, isError, isFetching, refetch } = useSwipeableContent();
   const dataList = useMemo(() => {
     if (!data) return [];
@@ -129,9 +132,13 @@ const ContentContainer = ({
 
     if (config && !config.adEvents['First Meme Swipe']) {
       AnalyticsManager.registerAppsflyerEventForAttribution('First Meme Swipe');
-      AnalyticsManager.registerAdsEvent('first_meme_swipe');
+      AnalyticsManager.registerAdsEvent(
+        `first_meme_swipe_${user?.gender?.toLowerCase()}`
+      );
       AnalyticsManager.sendAppEventToAdjust(
-        AdjustEventTokenEnum.FirstMemeSwipe
+        user?.gender === 'Female'
+          ? AdjustEventTokenEnum.FirstMemeSwipeFemale
+          : AdjustEventTokenEnum.FirstMemeSwipeMale
       );
       mutateAsync({
         adEvents: {
@@ -263,10 +270,6 @@ const ContentContainer = ({
   const isEmptyAndLoading =
     ((dataList?.length ?? 0) === 0 && isFetching) || matchEquationFetching;
 
-  const { data: user } = useUserDetailsQuery();
-
-  const { mutateAsync } = useInitDataMutation();
-
   const swipeHandler = async (args: {
     action: MemeSwipeAction;
     data: MemeSwipeableItem | PromoSwipeableItem;
@@ -349,7 +352,11 @@ const ContentContainer = ({
   const onPressInsightWidget = () => {
     lockedInsightsBottomSheetRef.current?.present();
   };
-  // TODO: Add error fallback
+
+  const onPressRetry = () => {
+    refetch();
+  };
+
   return (
     <>
       {/* <PiHeaderView /> */}
@@ -357,7 +364,10 @@ const ContentContainer = ({
       <MatchWidgetVisibilityDetector>
         <MatchWidget memeSwipeCount={MemeSwipeCountManager.swipeCount} />
       </MatchWidgetVisibilityDetector>
-      <Show when={!isError}>
+      <Show
+        fallback={<MemeFailReloadCard onPressRetry={onPressRetry} />}
+        when={!isError}
+      >
         <Show fallback={<MemeLoadingFallback />} when={!isEmptyAndLoading}>
           <CardStack
             list={dataList}

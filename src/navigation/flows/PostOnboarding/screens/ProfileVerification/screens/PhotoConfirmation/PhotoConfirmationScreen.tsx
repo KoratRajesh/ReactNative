@@ -12,7 +12,6 @@ import {
   ArrowIcon,
   LoadingModal,
   RestoreIcon,
-  Tooltip,
 } from '@components';
 import { colors, dimensions } from '@foundation';
 import {
@@ -26,11 +25,10 @@ import {
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   Alert,
-  Dimensions,
-  FlatList,
   Linking,
   Modal,
   Pressable,
+  ScrollView,
   View,
 } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
@@ -50,8 +48,6 @@ const reviewInstructions = [
   'Schmooze will compare this photo with\n   your profile photo',
   `We’ll keep your photo and scans to verify\n  your photos in the future`,
 ];
-
-const width = Dimensions.get('window').width;
 
 const instructions = [
   'Your face must be clearly visible',
@@ -117,15 +113,6 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
   }, [isRejectedPose]);
   const openPrivacyPolicy = async () => {
     await Linking.openURL('https://privacy-policy.schmooze.tech');
-  };
-
-  const renderBulletList = ({ item }) => {
-    return (
-      <StyledText
-        style={styles.bulletItem}
-        variant="b2-m"
-      >{`\u2022 ${item}`}</StyledText>
-    );
   };
 
   const openVerifyModal = useCallback(() => {
@@ -308,115 +295,124 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
           />
           <OutlinedText>Photo Verification</OutlinedText>
         </View>
-        <View style={{ width: '100%', gap: 8 }}>
-          <Tooltip
-            textCentered
-            colorScheme="green"
-            size="lg"
-            textVariant="h4"
-            tipXOffset={width / 2 - 40}
-            label={
-              isRejectedPose
-                ? isRekogFaceLivenessEnabled
-                  ? 'Oops.. Your face was not clear'
-                  : "Oops... Pose didn't match"
-                : 'Happy with your photo?'
-            }
-          />
-          <Show
-            fallback={<RekogGuidelines parent="instructions" />}
-            when={!isRekogFaceLivenessEnabled}
-          >
-            <>
-              <Show when={!isRejectedPose}>
-                <StyledText
-                  style={{
-                    textAlign: 'center',
-                  }}
-                >
-                  Make sure your pose is as similar as possible to the original
-                  photo
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={[
+            styles.contentContainerStyle,
+            { paddingBottom: isRekogFaceLivenessEnabled ? 80 : 100 },
+          ]}
+        >
+          <View style={styles.insideWrap}>
+            <View style={styles.infoHeader}>
+              <View style={styles.infoHeaderInside}>
+                <StyledText style={styles.infoText} variant="h3">
+                  {isRejectedPose
+                    ? isRekogFaceLivenessEnabled
+                      ? 'Oops.. Your face was not clear'
+                      : "Oops... Pose didn't match"
+                    : 'Happy with your photo?'}
                 </StyledText>
-              </Show>
-              <View
-                style={{
-                  flexDirection: 'row',
-                  gap: dimensions[4],
-                  paddingHorizontal: 20,
-                }}
-              >
-                <FastImage
-                  source={{
-                    uri: data ?? '',
-                  }}
-                  style={{
-                    width: '50%',
-                    aspectRatio: 0.75,
-                    borderRadius: 16,
-                  }}
-                />
-                <View
-                  style={[
-                    styles.userImageWrapper,
-                    {
-                      borderColor: isRejectedPose
-                        ? colors.semantics.cinnamonRed
-                        : colors.background.tidalGreen,
-                    },
-                  ]}
-                >
+              </View>
+              <FastImage
+                resizeMode="contain"
+                source={require('@assets/images/common/tooltip-green.webp')}
+                style={styles.tooltipIcon}
+              />
+            </View>
+            <Show
+              when={!isRekogFaceLivenessEnabled}
+              fallback={
+                <View style={styles.instructions}>
+                  <RekogGuidelines parent="instructions" />
+                </View>
+              }
+            >
+              <View style={styles.iosInstructions}>
+                <Show when={!isRejectedPose}>
+                  <StyledText style={styles.makeSureText}>
+                    Make sure your pose is as similar as possible to the
+                    original photo
+                  </StyledText>
+                </Show>
+                <View style={styles.infoImageWrap}>
                   <FastImage
+                    style={styles.infoImage1}
                     source={{
-                      uri: isRejectedPose
-                        ? profile?.poseChallengeLog.url
-                        : photoPath,
-                    }}
-                    style={{
-                      flex: 1,
+                      uri: data ?? '',
                     }}
                   />
-                  <View style={styles.userImageBg} />
-                  {isRejectedPose ? (
+                  <View
+                    style={[
+                      styles.userImageWrapper,
+                      {
+                        borderColor: isRejectedPose
+                          ? colors.semantics.cinnamonRed
+                          : colors.background.tidalGreen,
+                      },
+                    ]}
+                  >
                     <FastImage
-                      source={require('@images/profile-verification-screen/warning.webp')}
-                      style={styles.warning}
+                      style={styles.infoImage2}
+                      source={{
+                        uri: isRejectedPose
+                          ? profile?.poseChallengeLog.url
+                          : photoPath,
+                      }}
                     />
-                  ) : null}
+                    <View style={styles.userImageBg} />
+                    {isRejectedPose ? (
+                      <FastImage
+                        source={require('@images/profile-verification-screen/warning.webp')}
+                        style={styles.warning}
+                      />
+                    ) : null}
+                  </View>
                 </View>
               </View>
-            </>
-          </Show>
-        </View>
-        <View style={styles.instructionWrapper}>
-          <Show when={isRejectedPose}>
-            <FastImage
-              resizeMode="contain"
-              source={require('@assets/images/profile-verification-screen/instruction-note.webp')}
-              style={styles.instructionImage}
-            />
-          </Show>
-          <View>
-            <StyledText variant="h4">{instructionsToRender.header}</StyledText>
-            <FlatList
-              renderItem={renderBulletList}
-              data={
-                initData?.isRekogFaceLivenessEnabled
-                  ? initData?.profileVerificationPlaceholder.livenessData
-                      .verificationChecklist
-                  : instructionsToRender.instructions
-              }
-            />
-            <Pressable style={styles.policyWrapper} onPress={openPrivacyPolicy}>
-              <StyledText
-                style={{ color: colors.primary.yaleBlue }}
-                variant="b2-m"
-              >
-                View privacy policy
-              </StyledText>
-              <ArrowIcon color={colors.primary.yaleBlue} size={dimensions[3]} />
-            </Pressable>
+            </Show>
           </View>
-        </View>
+          <View style={styles.instructionNoteWrap}>
+            <View style={styles.instructionWrapper}>
+              <Show when={isRejectedPose}>
+                <FastImage
+                  resizeMode="contain"
+                  source={require('@assets/images/profile-verification-screen/instruction-note.webp')}
+                  style={styles.instructionImage}
+                />
+              </Show>
+              <View>
+                <StyledText variant="h4">
+                  {instructionsToRender.header}
+                </StyledText>
+                {(initData?.isRekogFaceLivenessEnabled
+                  ? initData?.profileVerificationPlaceholder.livenessData
+                      .verificationChecklist ?? []
+                  : instructionsToRender.instructions
+                ).map((item) => (
+                  <StyledText
+                    key={item}
+                    style={styles.bulletItem}
+                    variant="b2-m"
+                  >
+                    {`\u2022 ${item}`}
+                  </StyledText>
+                ))}
+                <Pressable
+                  style={styles.policyWrapper}
+                  onPress={openPrivacyPolicy}
+                >
+                  <StyledText style={styles.viewPrivacyPolicy} variant="b2-m">
+                    View privacy policy
+                  </StyledText>
+                  <ArrowIcon
+                    color={colors.primary.yaleBlue}
+                    size={dimensions[3]}
+                  />
+                </Pressable>
+              </View>
+            </View>
+          </View>
+        </ScrollView>
         <View style={styles.buttonWrapper}>
           <BaseButton
             icon={
@@ -436,16 +432,11 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
             onPress={onSubmit}
           />
           <Show when={!isRejectedPose}>
-            <View
-              style={{
-                alignSelf: 'center',
-                marginTop: 8,
-              }}
-            >
+            <View style={styles.retake}>
               <TextButton
                 colorScheme="blue"
-                icon={<RestoreIcon />}
-                iconPosition={'right'}
+                icon={<RestoreIcon color={colors.primary.yaleBlue} size={14} />}
+                iconPosition={'left'}
                 label="Retake my photo"
                 onPress={() => {
                   AnalyticsManager.logEvent({

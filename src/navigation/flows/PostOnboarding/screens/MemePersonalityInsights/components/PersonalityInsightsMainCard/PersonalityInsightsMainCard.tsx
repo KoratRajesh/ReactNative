@@ -1,4 +1,4 @@
-import * as Haptics from 'expo-haptics';
+import * as Reanimated from 'react-native-reanimated';
 
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
@@ -17,7 +17,9 @@ import {
   Show,
   StyledText,
 } from '@components';
+import { FadeIn, FadeOut } from 'react-native-reanimated';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { Props, TooltipProps } from './types';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -29,20 +31,16 @@ import {
 
 import AddToMyProfileButtons from '../AddToMyProfileButtons';
 import AddToProfileGuideSheet from '../AddToProfileGuideSheet';
-import AnimatedLottieView from 'lottie-react-native';
 import FastImage from '@d11/react-native-fast-image';
 import ItsMeOrNotButton from '../ItsMeOrNotButtons';
 import { LinearGradient } from 'expo-linear-gradient';
 import PIAccuracyFeedbackSheet from '../PIAccuracyFeedbackSheet';
-import { Props, TooltipProps } from './types';
+import RemoveFromProfileButtons from '../RemoveFromProfileButtons';
 import ShareFeedbackButtons from '../ShareFeedbackButtons';
+import Tip from '@components/oasis/Tooltip/Tip';
 import Toast from 'react-native-toast-message';
 import { convertBase100ToHex } from '@utils';
 import styles from './styles';
-import RemoveFromProfileButtons from '../RemoveFromProfileButtons';
-import * as Reanimated from 'react-native-reanimated';
-import { FadeIn, FadeOut } from 'react-native-reanimated';
-import Tip from '@components/oasis/Tooltip/Tip';
 
 const BUTTONS_HEIGHT = 64;
 const FIXED_HEIGHT = 100;
@@ -66,13 +64,22 @@ const PersonalityInsightsMainCard = ({
       setShowAddToMyProfile(true);
     },
   });
-  const raysLottieRef = useRef<AnimatedLottieView>(null);
   const { mutate } = useInsightFeedbackMutation({});
 
   const { data: myInsights = [] } = useFetchMyProfileMemeInsightsQuery({
     select: (data) => data.insights ?? [],
   });
-  const { mutateAsync: addCardInProfile } = useInsightAddtToProfileMutation({});
+  const { mutateAsync: addCardInProfile } = useInsightAddtToProfileMutation({
+    onSuccess: () => onSuccess(),
+  });
+
+  const onSuccess = () => {
+    Toast.show({
+      type: 'successToast',
+      text1: `Successfully added to your profile. Want to check it out?`,
+    });
+  };
+
   const [showAddToMyProfile, setShowAddToMyProfile] = useState(
     insight?.status === 'RELATABLE'
   );
@@ -113,7 +120,6 @@ const PersonalityInsightsMainCard = ({
   const onTapAddToProfile = () => {
     // primitiveStorage.set(MetaInfoStorageKeys.ShouldHidePiProfileTip, true);
     setShowAddToToolTip(false);
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     // setTimeout(() => {
     //   addToProfileGuideSheetRef.current?.present();
     // }, 50);
@@ -141,7 +147,6 @@ const PersonalityInsightsMainCard = ({
   };
   const onTapThatsMe = () => {
     mutateAsync({ insightId: insight.id, interactionStatus: 'RELATABLE' });
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     AnalyticsManager.logEvent({
       eventType: EventEnum.MemeInsightCard,
       eventName: 'Relatable',
@@ -160,6 +165,7 @@ const PersonalityInsightsMainCard = ({
       feedbackText: feedback,
     });
     piAccuracyFeedbackSheetRef.current?.dismiss();
+    primitiveStorage.set(MetaInfoStorageKeys.LastFeedbackInsightId, insight.id);
     Toast.show({
       type: 'successToast',
       text1: `Feedback submitted! Thank you for helping us understand.`,
@@ -170,7 +176,6 @@ const PersonalityInsightsMainCard = ({
 
   const rotation = useRef(new Animated.Value(0)).current;
   const startRotation = () => {
-    raysLottieRef.current?.play();
     Animated.timing(rotation, {
       toValue: 1, // Rotate to 24deg
       duration: 300,
@@ -327,14 +332,6 @@ const PersonalityInsightsMainCard = ({
             zIndex: 1,
           }}
         >
-          <AnimatedLottieView
-            ref={raysLottieRef}
-            cacheComposition={false}
-            loop={false}
-            source={require('@assets/lottie/personality-insights/rays.json')}
-            speed={1.5}
-            style={styles.rayLottie}
-          />
           <View style={styles.infoWrap}>
             <AnimatedFastImage
               resizeMode="contain"
@@ -564,7 +561,6 @@ const AnimatedSwitcher = ({
         <ShareFeedbackButtons onTapShareFeedback={onTapShareFeedback} />
       ) : showAddToMyProfile ? (
         <AddToMyProfileButtons
-          isAdded={isAddedInProfile}
           showInfoIcon={showInfoIcon}
           onTapAddToProfile={onTapAddToProfile}
           onTapInfo={onTapInfo}

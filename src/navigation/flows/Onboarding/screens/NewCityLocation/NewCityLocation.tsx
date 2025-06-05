@@ -10,7 +10,7 @@ import { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import AnimatedLottieView from 'lottie-react-native';
 import styles from './styles';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { NewLocationModal } from './components';
 
 const NewCityLocationScreen = ({ navigation, route }: Props) => {
@@ -29,8 +29,8 @@ const NewCityLocationScreen = ({ navigation, route }: Props) => {
   };
   const onPressButton = async () => {
     AnalyticsManager.logEvent({
-      eventName: 'Yes button',
-      eventType: EventEnum.LocationBlocker,
+      eventType: EventEnum.OnboardingLocation,
+      eventName: 'Other City Screen Yes Button',
       properties: {
         region: route.params.showModal ? 'LV_TG' : 'NON_TG',
       },
@@ -41,6 +41,13 @@ const NewCityLocationScreen = ({ navigation, route }: Props) => {
       navigateToOnboarding();
     }
   };
+
+  useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingLocation,
+      eventName: 'Permission Screen Appeared',
+    });
+  }, []);
 
   return (
     <ScreenFrame screenName="Onboarding">

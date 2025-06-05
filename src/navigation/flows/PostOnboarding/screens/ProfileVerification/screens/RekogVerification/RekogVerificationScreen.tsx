@@ -1,15 +1,5 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import { AppState, Modal, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Camera, useCameraDevice } from 'react-native-vision-camera';
-import { useCallback, useEffect, useState } from 'react';
-
-import { useQueryClient } from '@providers';
-import { QueryKeyGenerator } from '@utils';
-import {
-  RekogSessionIdData,
-  useRekogResultsMutation,
-  useFetchRekogSession,
-} from '@hooks';
 import {
   BackWithShaftIcon,
   BaseButton,
@@ -17,16 +7,25 @@ import {
   LoadingModal,
   OutlinedText,
   ScreenFrame,
-  Tooltip,
+  StyledText,
   TopNavIconButton,
 } from '@components';
-import { dimensions } from '@foundation';
-
+import { Camera, useCameraDevice } from 'react-native-vision-camera';
 import { LivenessView, PhotoSensitivityInfo } from './components';
+import {
+  RekogSessionIdData,
+  useFetchRekogSession,
+  useRekogResultsMutation,
+} from '@hooks';
+import { useCallback, useEffect, useState } from 'react';
 
-import styles from './styles';
+import FastImage from '@d11/react-native-fast-image';
 import { Props } from './types';
-import { AnalyticsManager, EventEnum } from '@managers';
+import { QueryKeyGenerator } from '@utils';
+import { dimensions } from '@foundation';
+import styles from './styles';
+import { useQueryClient } from '@providers';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const RekogVerification = ({ navigation }: Props) => {
   const queryClient = useQueryClient();
@@ -120,9 +119,9 @@ const RekogVerification = ({ navigation }: Props) => {
   return (
     <BottomSheetProvider>
       <ScreenFrame>
-        <View style={{ flex: 1 }}>
+        <View style={styles.insideWrapper}>
           {!livenessViewEnabled ? (
-            <View style={{ flex: 1 }}>
+            <View style={styles.fallbackView}>
               <View style={[styles.wrapper, wrapperStyle]}>
                 <View style={styles.header}>
                   <TopNavIconButton
@@ -132,21 +131,22 @@ const RekogVerification = ({ navigation }: Props) => {
                   <OutlinedText>Photo Verification</OutlinedText>
                 </View>
                 <View style={styles.innerWrapper}>
-                  <View>
-                    <Tooltip
-                      colorScheme="green"
-                      label="Center your face"
-                      size="lg"
-                      textVariant="h3"
-                      tipXOffset={84}
+                  <View style={styles.infoHeader}>
+                    <View style={styles.infoHeaderInside}>
+                      <StyledText style={styles.infoText} variant="h3">
+                        Center your face
+                      </StyledText>
+                    </View>
+                    <FastImage
+                      resizeMode="contain"
+                      source={require('@assets/images/common/tooltip-green.webp')}
+                      style={styles.tooltipIcon}
                     />
                   </View>
                   <View style={styles.cameraView}>
-                    {device ? <Camera
-                        isActive
-                        device={device}
-                        style={styles.camera}
-                      /> : null}
+                    {device ? (
+                      <Camera isActive device={device} style={styles.camera} />
+                    ) : null}
                   </View>
                 </View>
                 <PhotoSensitivityInfo />

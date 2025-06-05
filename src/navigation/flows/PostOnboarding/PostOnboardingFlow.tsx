@@ -41,6 +41,7 @@ import {
   UserProfileScreen,
   MemePersonalityInsights,
   MatchFeedbackScreen,
+  MediaPreviewsScreen,
 } from './screens';
 
 import {
@@ -2017,6 +2018,67 @@ const PostOnboardingFlow = () => {
               });
               break;
             }
+            if (interventionData.type === 'ADJUST_EVENTS') {
+              docChange.doc.ref.update({
+                is_consumed: true,
+                consumed_at: Date.now(),
+              });
+              switch (interventionData.subtype) {
+                case 'FIRST_SUCCESSFUL_MATCH': {
+                  const gender =
+                    user?.gender === 'Male'
+                      ? AdjustEventTokenEnum.MatchSuccessMale
+                      : AdjustEventTokenEnum.MatchSuccessFemale;
+                  AnalyticsManager.sendAppEventToAdjust(gender);
+                  facebookMutate({
+                    eventName: `First Successful Match - ${user?.gender}`,
+                  });
+                  AnalyticsManager.registerAdsEvent(
+                    `first_successful_match_${user?.gender.toLowerCase()}`
+                  );
+                  break;
+                }
+                case 'FIRST_SUCCESSFUL_REFERRAL': {
+                  const gender =
+                    user?.gender === 'Male'
+                      ? AdjustEventTokenEnum.InviteFriendsNewUserSignup
+                      : AdjustEventTokenEnum.InviteFriendsNewUserSignup;
+                  AnalyticsManager.sendAppEventToAdjust(gender);
+                  facebookMutate({
+                    eventName: `First Successful Referral - ${user?.gender}`,
+                  });
+                  AnalyticsManager.registerAdsEvent(
+                    `first_successful_referral_${user?.gender.toLowerCase()}`
+                  );
+                  break;
+                }
+                case 'FIRST_SUCCESSFUL_PURCHASE':
+                  {
+                    AnalyticsManager.sendAppEventToAdjust(
+                      AdjustEventTokenEnum.FirstPurchase
+                    );
+                    facebookMutate({
+                      eventName: `First Purchase - ${user?.gender}`,
+                    });
+                    AnalyticsManager.registerAdsEvent(
+                      `first_purchase_${user?.gender.toLowerCase()}`
+                    );
+                  }
+                  break;
+                case 'REPEATED_SUCCESSFUL_PURCHASE': {
+                  AnalyticsManager.sendAppEventToAdjust(
+                    AdjustEventTokenEnum.RepeatPurchase
+                  );
+                  AnalyticsManager.registerAdsEvent(
+                    `repeated_purchase_${user?.gender.toLowerCase()}`
+                  );
+                  facebookMutate({
+                    eventName: `Repeated Purchase - ${user?.gender}`,
+                  });
+                  break;
+                }
+              }
+            }
             if (
               interventionData.type == 'INSIGHTS' &&
               interventionData.subtype == 'NEW_GENERATED'
@@ -2046,6 +2108,7 @@ const PostOnboardingFlow = () => {
                   );
                   return exists ? list : [transformedInsightData, ...list];
                 };
+                primitiveStorage.set(MetaInfoStorageKeys.InsightOpened, false);
                 client.setQueryData<MemeInsightQueryData>(
                   QueryKeyGenerator.MemeInsightsData('ALL'),
                   (prev) => {
@@ -2609,6 +2672,13 @@ const PostOnboardingFlow = () => {
         <PostOnboardingFlowStack.Screen
           component={MemePersonalityInsights}
           name="MemePersonalityInsights"
+          options={{
+            animation: 'slide_from_bottom',
+          }}
+        />
+        <PostOnboardingFlowStack.Screen
+          component={MediaPreviewsScreen}
+          name="MediaPreviews"
           options={{
             animation: 'slide_from_bottom',
           }}

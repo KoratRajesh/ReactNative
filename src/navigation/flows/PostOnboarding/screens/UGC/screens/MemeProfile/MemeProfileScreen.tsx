@@ -148,7 +148,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   };
   const { getMemeFromGallery } = useUploadMemesFromGallery();
 
-  const { data } = useFetchUgcProfile({});
+  const { data, refetch } = useFetchUgcProfile({});
 
   const navigateToPrevScreen = useCallback(() => {
     if (navigation.canGoBack() && route.params.canGoBack) {
@@ -373,7 +373,6 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
     }
   }, [onAddMemes, openAddMeme]);
 
-  const { refetch } = useFetchUgcProfile({});
   const { data: memeverseData, refetch: refetchMemeverseMemes } =
     useFetchMemesQuery({
       publishSection: 2,

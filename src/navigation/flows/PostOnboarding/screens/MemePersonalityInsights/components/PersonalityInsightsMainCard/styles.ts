@@ -90,11 +90,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[1.5],
     paddingVertical: dimensions[1],
   },
-  rayLottie: {
-    height: dimensions[36],
-    position: 'absolute',
-    width: dimensions[36],
-  },
   shareButton: {
     alignItems: 'center',
     backgroundColor: colors.typography.vampireBlack + convertBase100ToHex(10),

@@ -50,6 +50,7 @@ const UgcMemesField = ({
   matchType,
   profileNudgePrompted = false,
   likeSectionButton,
+  onTapPreview,
 }: Props) => {
   const showPreview = likeSectionButton ? false : true;
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
@@ -105,10 +106,14 @@ const UgcMemesField = ({
     (item: NewUgcMeme, index: number) => {
       if (!showPreview) return;
       if (flow !== 'self-profile') {
-        navigateToMemesPreview(index);
+        if (onTapPreview) {
+          onTapPreview(index);
+        } else {
+          navigateToMemesPreview(index);
+        }
       }
     },
-    [flow, navigateToMemesPreview, showPreview]
+    [flow, navigateToMemesPreview, onTapPreview, showPreview]
   );
 
   const presentAllMemesSheet = () => allMemesSheet.current?.present();

@@ -47,6 +47,8 @@ import styles from './styles';
 import { uploadImageToS3 } from '@api';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MemeInsight } from '@api/v2/meme-insights/types';
+import { InsightFilter } from '../../components/PiFiltersList/types';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 const gradientHeaderBg = ['#050D17', '#061522', '#071A15'];
 const PersonalityInsightsHome = ({ navigation, route }: Props) => {
@@ -80,24 +82,22 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
     [notReactedData]
   );
   const filterList = useMemo(() => {
-    const list = ['All'];
+    const list: InsightFilter[] = ['All'];
     if (!data) return list;
     const notReviewed = allNotReacted.length > 0;
     const relatable = allRelatable.length > 0;
     if (notReviewed) {
-      list.push('Not reviewed');
+      list.push('To review');
     }
     if (relatable) {
-      list.push(`That's me`);
+      list.push(`That’s me`);
     }
-    list.push('Added to profile');
+    list.push('Visible on profile');
     return list;
   }, [allNotReacted.length, allRelatable.length, data]);
 
   const [tabIndex, setTabIndex] = useState(0);
   const tabListRef = useRef<FlatList>(null);
-
-  const showEmptyState = false;
 
   const { mutate: shareUrlMutate } = useInsightShareUrlMutation({});
 
@@ -119,6 +119,11 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
   const timestamp = new Date().toISOString().replace(/[:.-]/g, '');
   const newFileName = `Schmooze_${timestamp}.png`;
   const changeTabRef = useRef(false);
+
+  const lastPage = data?.pages?.length
+    ? data.pages[data.pages.length - 1]
+    : undefined;
+  const showEmptyState = !(lastPage?.firstInsightGenerated ?? false);
 
   const scrollToTab = (index: number) => {
     tabListRef.current?.scrollToIndex({
@@ -186,9 +191,37 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
     whatIsItSheetRef.current?.present();
   };
 
+  const onPressSeePreview = () => {
+    navigation.navigate('UserProfile', {
+      screen: 'UserProfileEdit',
+      params: {
+        scrollToSection: 'insights',
+      },
+    });
+  };
+
   const onTapShareFeedback = () => {
     piAccuracyFeedbackSheetRef.current?.present();
   };
+
+  useEffect(() => {
+    const section = route.params?.section;
+    if (!changeTabRef.current && section && filterList.includes(section)) {
+      const index = filterList.indexOf(route.params?.section);
+      if (index !== -1) {
+        setTimeout(() => {
+          setTabIndex(index);
+        }, 300);
+        changeTabRef.current = true;
+      }
+    }
+  }, [filterList, route.params?.section]);
+
+  useEffect(() => {
+    setTimeout(() => {
+      primitiveStorage.set(MetaInfoStorageKeys.InsightOpened, true);
+    }, 5000);
+  }, []);
 
   useEffect(() => {
     if (route.params?.forAddInsight && !changeTabRef.current) {
@@ -326,6 +359,7 @@ const PersonalityInsightsHome = ({ navigation, route }: Props) => {
       <PiFiltersList
         tabTitle={route}
         onPressInfo={quesionButtonHandler}
+        onPressSeePreview={onPressSeePreview}
         onTapAddMoreInsight={openAllInsightsScreenOpenModal}
         onTapAddPi={onTapAddPi}
         onTapShareFeedback={onTapShareFeedback}

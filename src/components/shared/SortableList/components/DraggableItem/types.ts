@@ -12,4 +12,5 @@ export interface Props {
   scrollView: RefObject<Animated.ScrollView>; // the scrollview that contains the items
   scrollY: SharedValue<number>; // the current scroll position
   onActivated?: (event: HandlerStateChangeEvent) => void; // callback when the drag is activated
+  cardAspectRatio?: number;
 }

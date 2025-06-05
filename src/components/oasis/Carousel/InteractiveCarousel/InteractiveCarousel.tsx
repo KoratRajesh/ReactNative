@@ -30,6 +30,7 @@ const InteractiveCarousel = ({
   onSnapToIndex,
   showComplimentSection = false,
   likeSectionButton,
+  onPressPhoto,
 }: Props) => {
   const condition = paginationEnabled && data.length > 1;
   const ref = React.useRef<ICarouselInstance>(null);
@@ -77,7 +78,11 @@ const InteractiveCarousel = ({
             if (analyticsFn) {
               analyticsFn(index, true);
             }
-            openModal(index);
+            if (onPressPhoto) {
+              onPressPhoto(index);
+            } else {
+              openModal(index);
+            }
           };
 
           return (

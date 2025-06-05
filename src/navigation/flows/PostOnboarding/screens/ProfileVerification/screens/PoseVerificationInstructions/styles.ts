@@ -2,6 +2,7 @@ import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
+  bottomInfo: { textAlign: 'center' },
   bulletItem: {
     color: colors.typography.onyx,
     marginTop: dimensions[2],
@@ -9,14 +10,23 @@ const styles = StyleSheet.create({
   buttonWrapper: {
     backgroundColor: colors.common.white,
     bottom: 0,
-    gap: 12,
+    elevation: 10,
+    gap: dimensions[3],
     left: 0,
     minHeight: dimensions[13],
-    paddingBottom: 24,
+    paddingBottom: dimensions[6],
     paddingHorizontal: dimensions[5],
-    paddingTop: 16,
+    paddingTop: dimensions[4],
     position: 'absolute',
     right: 0,
+    shadowColor: colors.common.black,
+    shadowOffset: { height: 0, width: 0 },
+    shadowOpacity: 0.15,
+    shadowRadius: 6,
+  },
+  contentContainerStyle: {
+    gap: dimensions[4],
+    paddingHorizontal: dimensions[5],
   },
   divider: {
     backgroundColor: colors.divider.dividerWhiteDiv,
@@ -29,12 +39,27 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[2],
     justifyContent: 'center',
+    paddingHorizontal: dimensions[5],
   },
+  infoHeader: {
+    alignItems: 'center',
+  },
+  infoHeaderInside: {
+    backgroundColor: colors.greenShades.gShadesGreen_8,
+    borderRadius: borderRadii.sm,
+    padding: dimensions[3],
+  },
+  infoText: {
+    color: colors.greenShades.gShadesGreen_3,
+    textAlign: 'center',
+  },
+  insideWrap: { alignItems: 'center' },
   instructionImage: {
     borderTopRightRadius: borderRadii['sm'],
     height: dimensions[15],
     position: 'absolute',
-    right: -7,
+    right: -16,
+    top: -4,
     width: dimensions[14],
   },
   instructionWrapper: {
@@ -50,6 +75,7 @@ const styles = StyleSheet.create({
     height: 300,
     width: 225,
   },
+  tooltipIcon: { aspectRatio: 1.33, height: 14 },
   verificationIcon: {
     aspectRatio: 1,
     bottom: 8,
@@ -58,11 +84,8 @@ const styles = StyleSheet.create({
     right: 8,
   },
   wrapper: {
-    alignItems: 'center',
-    flexDirection: 'column',
     flex: 1,
     gap: dimensions[4],
-    padding: dimensions[5],
   },
 });
 

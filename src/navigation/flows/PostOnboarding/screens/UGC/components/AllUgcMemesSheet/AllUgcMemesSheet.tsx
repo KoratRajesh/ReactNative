@@ -13,6 +13,7 @@ import { colors, dimensions } from '@foundation';
 import FastImage from '@d11/react-native-fast-image';
 import { MatchSuggestionScreenNavigationProp } from '../../../MatchRec/types';
 import { capitalizeFirstLetter } from '@utils';
+import { AnalyticsManager, EventEnum } from '@managers';
 const overAllMargin = 4;
 const AllUgcMemesSheet = ({
   title,
@@ -47,10 +48,19 @@ const AllUgcMemesSheet = ({
         //   params: { index, publishSection: 1 },
         // });
       } else {
-        navigation.navigate('MyMemesPreview', {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.Preview,
+          eventName: 'Section clicked',
+          properties: {
+            section: 'UGC_MEMES',
+            from: variant === 'green' ? 'PR' : 'SY',
+          },
+        });
+        navigation.navigate('MediaPreviews', {
           otherUserId,
+          field: 'UGC_MEMES',
           index,
-          flow: variant === 'green' ? 'pendingMatch' : 'schmoozedYou',
+          matchType: variant === 'green' ? 'pending' : 'schmooze',
           profileNudgePrompted,
         });
       }

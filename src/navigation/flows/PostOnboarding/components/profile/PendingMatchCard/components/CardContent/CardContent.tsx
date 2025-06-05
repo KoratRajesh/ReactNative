@@ -120,6 +120,48 @@ const CardContent = ({
     [indexToCompliment, navigation, profileNudgePrompted]
   );
 
+  const openPreviewScreen = (index: number, field: SectionType) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Preview,
+      eventName: 'Section clicked',
+      properties: {
+        section: field,
+        from: matchType === 'pending' ? 'PR' : 'SY',
+      },
+    });
+    navigation.navigate('MediaPreviews', {
+      otherUserId: otherUserProfile.userId,
+      field,
+      data: data,
+      index,
+      matchType,
+      profileNudgePrompted,
+    });
+  };
+
+  const onTapPovCard = (index: number) => {
+    openPreviewScreen(index, 'POV_MEMES');
+  };
+
+  const onTapMusicList = (index: number) => {
+    openPreviewScreen(index, 'ARTISTS');
+  };
+  const onTapBingelist = (index: number) => {
+    openPreviewScreen(index, 'WATCHLIST');
+  };
+
+  const onTapInsights = (index: number) => {
+    openPreviewScreen(index, 'USER_MEME_INSIGHTS');
+  };
+
+  const onTapPhotos = (index: number) => {
+    openPreviewScreen(index, 'PHOTO_DUMP');
+  };
+
+  const onTapUgcMemes = (index: number) => {
+    openPreviewScreen(index, 'UGC_MEMES');
+  };
+
   return (
     <ComplimentSectionContext.Provider value={handleComplimentPress}>
       <View style={styles.wrapper}>
@@ -143,6 +185,7 @@ const CardContent = ({
               otherUserProfile.ugcUserData.type === 'UGC_FEATURED_CREATOR'
             }
             onPressMatchRec={onPressMatchRec}
+            onPressPhoto={() => onTapPhotos(0)}
           >
             <BasicUserDetails
               age={getAge(new Date(otherUserProfile.dob)) ?? 0}
@@ -169,6 +212,7 @@ const CardContent = ({
               variant={variant}
               version={matchCompatibility.version}
               onSnapToItem={(i) => setIndexToCompliment(i - 1)}
+              onTapPreview={onTapPovCard}
             />
           </View>
         </Show>
@@ -196,6 +240,7 @@ const CardContent = ({
                 photoUrl: media.photoUrl,
                 photoId: media.userMediaId,
               }))}
+              onPressPhoto={(index) => onTapPhotos(index + 1)}
               onSnapToIndex={(i) => setIndexToCompliment(i + 1)}
             />
           </PaddedWrapper>
@@ -228,6 +273,7 @@ const CardContent = ({
               data={otherUserProfile.userMemeInsights}
               matchType={matchType}
               variant={variant}
+              onTapPreview={onTapInsights}
             />
           </PaddedWrapper>
         ) : null}
@@ -247,6 +293,7 @@ const CardContent = ({
               totalCount={
                 otherUserProfile.ugcUserData.profileUgcMemes.totalCount
               }
+              onTapPreview={onTapUgcMemes}
             />
           </PaddedWrapper>
         </Show>
@@ -258,6 +305,7 @@ const CardContent = ({
               matchType={matchType}
               ownerName={otherUserProfile.firstName}
               variant={variant}
+              onTapPreview={onTapBingelist}
             />
           </PaddedWrapper>
         </Show>
@@ -269,6 +317,7 @@ const CardContent = ({
               matchType={matchType}
               ownerName={otherUserProfile.firstName}
               variant={variant}
+              onTapPreview={onTapMusicList}
             />
           </PaddedWrapper>
         </Show>

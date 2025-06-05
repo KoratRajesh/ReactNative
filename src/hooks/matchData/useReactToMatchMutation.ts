@@ -427,9 +427,13 @@ const useReactToMatchMutation = ({
       }
 
       if (!!config && !config.userAppConfig.adEvents['First Match Reaction']) {
-        AnalyticsManager.registerAdsEvent('first_match_reaction');
+        AnalyticsManager.registerAdsEvent(
+          `first_match_reaction_${user?.gender.toLowerCase()}`
+        );
         AnalyticsManager.sendAppEventToAdjust(
-          AdjustEventTokenEnum.FirstMatchReaction
+          user?.gender === 'Female'
+            ? AdjustEventTokenEnum.MatchReactedFemale
+            : AdjustEventTokenEnum.MatchReactedMale
         );
         if (payload.payload.status !== 'snooze') {
           AnalyticsManager.sendAppEventToAdjust(
@@ -462,38 +466,7 @@ const useReactToMatchMutation = ({
           }
         );
       }
-      if (
-        !!config &&
-        user?.gender === 'Female' &&
-        !config?.userAppConfig.adEvents['Female First Match Reaction']
-      ) {
-        AnalyticsManager.registerAdsEvent('female_first_match_reaction');
-        AnalyticsManager.registerAppsflyerEventForAttribution(
-          'Female First Match Reaction'
-        );
-        mutate({
-          adEvents: {
-            ...config.userAppConfig.adEvents,
-            'Female First Match Reaction': true,
-          },
-        });
-        queryClient.setQueryData(
-          QueryKeyGenerator.InitData(),
-          (prevData: InitData) => {
-            if (!prevData) return;
-            return {
-              ...prevData,
-              userAppConfig: {
-                ...prevData.userAppConfig,
-                adEvents: {
-                  ...prevData.userAppConfig.adEvents,
-                  'Female First Match Reaction': true,
-                },
-              },
-            };
-          }
-        );
-      }
+
       // remove local compliment cache and reset the data
       queryClient.removeQueries({
         queryKey: QueryKeyGenerator.LocalComplimentData(),

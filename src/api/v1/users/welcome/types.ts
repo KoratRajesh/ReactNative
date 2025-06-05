@@ -30,5 +30,6 @@ export type GetCountryCodeRawResponse = {
     country_code: string;
     provider_meta?: string;
     provider_method?: string;
+    is_first_app_install?: boolean;
   };
 };

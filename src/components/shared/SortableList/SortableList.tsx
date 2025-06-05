@@ -14,6 +14,7 @@ const List = ({
   onDragEnd,
   positions,
   onActivated,
+  cardAspectRatio = 1,
 }: Props) => {
   const scrollY = useSharedValue(0);
   const scrollView = useAnimatedRef<Animated.ScrollView>();
@@ -24,6 +25,9 @@ const List = ({
     },
   });
 
+  const cardHeight = SIZE / cardAspectRatio;
+  const totalHeight = Math.ceil(children.length / COL) * cardHeight;
+
   return (
     <Animated.ScrollView
       ref={scrollView}
@@ -31,7 +35,7 @@ const List = ({
       scrollEventThrottle={16}
       showsVerticalScrollIndicator={false}
       contentContainerStyle={{
-        height: Math.ceil(children.length / COL) * SIZE,
+        height: totalHeight,
       }}
       onScroll={onScroll}
     >
@@ -39,6 +43,7 @@ const List = ({
         return (
           <DraggableItem
             key={child.props.id}
+            cardAspectRatio={cardAspectRatio}
             id={child.props.id}
             positions={positions}
             scrollView={scrollView}

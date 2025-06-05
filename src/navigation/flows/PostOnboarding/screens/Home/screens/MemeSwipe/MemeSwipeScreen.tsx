@@ -6,11 +6,12 @@ import {
   MemeSwipeCountManager,
   NotificationManager,
 } from '@managers';
-import { AppState, View } from 'react-native';
+import { AppState, Modal, View } from 'react-native';
 import { BottomSheet, BottomSheetRef, ScreenFrame } from '@components';
 import {
   ContentContainer,
   Header,
+  InsightTooltip,
   MemeCreatorInfoBottomSheet,
   MemeReasonBottomSheet,
   MemeShareSheet,
@@ -21,6 +22,7 @@ import {
 import {
   InterventionQueryData,
   useFetchInitData,
+  useInitDataMutation,
   useMatchEquationQuery,
   useMatchFeedbackNudge,
   useShouldShowMatchFeedback,
@@ -32,20 +34,21 @@ import {
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { QueryKeyGenerator, getCanFetchMoreMatches } from '@utils';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 
 import Constants from 'expo-constants';
+import { InsightIntroduction } from '@navigation/flows/PostOnboarding/components/InsightIntroduction';
+import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
 import { MemeShareSheetProvider } from './providers';
 import type { MemeSwipeableItem } from '@types';
+import { NavigationProp } from './types';
+import { NewInsightSnackbar } from '../../../MemePersonalityInsights/components';
 import Toast from 'react-native-toast-message';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { dimensions } from '@foundation';
 import styles from './styles';
-import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { NewInsightSnackbar } from '../../../MemePersonalityInsights/components';
-import { NavigationProp } from './types';
-import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -397,6 +400,34 @@ const MemeSwipeScreen = () => {
   }, [matchFeedbackNudgeData]);
   // Feedback logic end
 
+  //Insight Tab Introduction
+  const { mutate: initData } = useInitDataMutation();
+  const insightIntroKey = QueryKeyGenerator.FirstInsightGenerated();
+  const [showInsightIntroduction, setShowInsightIntroduction] = useState(false);
+  const triggered = useRef(false);
+  useEffect(() => {
+    const showInsightTabIntro = config?.shownInsightTabIntro ?? true;
+    const showFirstInsightIntro =
+      queryClient.getQueryData<boolean>(insightIntroKey) ?? false;
+    if (!triggered.current && !showInsightTabIntro && showFirstInsightIntro) {
+      triggered.current = true;
+      setShowInsightIntroduction(true);
+      initData({ shownInsightTabIntro: true });
+    }
+  }, [config?.shownInsightTabIntro, initData, insightIntroKey, queryClient]);
+
+  const onPressInsightTab = () => {
+    setShowInsightIntroduction(false);
+    Toast.hide();
+    navigateToInsight();
+  };
+
+  const navigateToInsight = useCallback(() => {
+    navigation.navigate('Home', {
+      screen: 'Insights',
+    });
+  }, [navigation]);
+
   return (
     <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
       <ScreenFrame>
@@ -517,6 +548,18 @@ const MemeSwipeScreen = () => {
           onPressHelpUsKnowType={onPressHelpUsKnowType}
         />
       </BottomSheet>
+      <InsightTooltip />
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showInsightIntroduction}
+      >
+        <InsightIntroduction
+          onClose={() => setShowInsightIntroduction(false)}
+          onPressInsightTab={onPressInsightTab}
+        />
+      </Modal>
     </MemeShareSheetProvider>
   );
 };

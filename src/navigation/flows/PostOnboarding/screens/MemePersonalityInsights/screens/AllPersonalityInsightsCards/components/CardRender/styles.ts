@@ -10,13 +10,11 @@ const styles = StyleSheet.create({
   },
   addInsiteText: { color: colors.typography.onyx, textAlign: 'center' },
   card: {
-    aspectRatio: 0.86,
     backgroundColor: colors.divider.dividerBlueDiv,
     borderRadius: borderRadii.md,
-    flex: 1,
     justifyContent: 'center',
     margin: MARGIN,
-    minHeight: '94%',
+    minHeight: '96%',
     minWidth: '94%',
   },
   crossButton: {
@@ -29,9 +27,7 @@ const styles = StyleSheet.create({
     top: -dimensions[1],
   },
   image: {
-    borderColor: colors.divider.dividerBlueDiv,
-    borderRadius: borderRadii.md,
-    flex: 1,
+    ...StyleSheet.absoluteFillObject,
     overflow: 'hidden',
   },
   incognitoTitle: { height: 32, width: 28 },
@@ -57,7 +53,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: '100%',
   },
-  wrapper: { marginLeft: 7 },
+  wrapper: { marginLeft: 4 },
 });
 
 export { styles };

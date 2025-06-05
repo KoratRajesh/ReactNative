@@ -37,6 +37,7 @@ const Item = ({
   scrollY,
   isEditingEnabled,
   onActivated,
+  cardAspectRatio = 1,
 }: Props) => {
   const inset = useSafeAreaInsets();
   const containerHeight =
@@ -46,15 +47,15 @@ const Item = ({
   const isScaleActive = useSharedValue(false);
 
   const position = useMemo(() => {
-    return getPosition(positions.value[id]!);
-  }, [id, positions.value]);
+    return getPosition(positions.value[id]!, cardAspectRatio);
+  }, [cardAspectRatio, id, positions.value]);
   const translateX = useSharedValue(position.x);
   const translateY = useSharedValue(position.y);
 
   useAnimatedReaction(
     () => positions.value[id]!,
     (newIndex) => {
-      const pos = getPosition(newIndex);
+      const pos = getPosition(newIndex, cardAspectRatio);
       translateX.value = withTiming(pos.x, animationConfig);
       translateY.value = withTiming(pos.y, animationConfig);
     }
@@ -132,7 +133,7 @@ const Item = ({
       }
     },
     onEnd: () => {
-      const newPosition = getPosition(positions.value[id]!);
+      const newPosition = getPosition(positions.value[id]!, cardAspectRatio);
       runOnJS(onDragEnd)(positions.value);
       isGestureActive.value = false;
       isScaleActive.value = false;
@@ -150,7 +151,7 @@ const Item = ({
       top: 0,
       left: 0,
       width: SIZE,
-      aspectRatio: 1,
+      aspectRatio: cardAspectRatio,
       zIndex,
       transform: [{ translateX: xValue }, { translateY: yValue }, { scale }],
     };
