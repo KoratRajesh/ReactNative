@@ -14,8 +14,8 @@ import { useContext } from 'react';
 
 const SCREEN_WIDTH = Dimensions.get('screen').width;
 const SCREEN_HEIGHT = Dimensions.get('screen').height;
-const SWIPE_THRESHOLD_X = SCREEN_WIDTH * 0.25;
-const SWIPE_THRESHOLD_Y = 70; //SCREEN_HEIGHT * 0.15;
+const SWIPE_THRESHOLD_X = SCREEN_WIDTH * 0.2;
+const SWIPE_THRESHOLD_Y = 70;
 const EXIT_DISTANCE_X = SCREEN_WIDTH * 1.5;
 const EXIT_DISTANCE_Y = SCREEN_HEIGHT * 1.5;
 

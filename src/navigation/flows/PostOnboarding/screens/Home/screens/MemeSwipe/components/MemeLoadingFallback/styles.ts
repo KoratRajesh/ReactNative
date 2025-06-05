@@ -3,6 +3,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   bgImage: {
+    borderRadius: borderRadii.sm,
     bottom: 0,
     left: 0,
     position: 'absolute',
@@ -39,7 +40,6 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   wrapper: {
-    backgroundColor: colors.typography.blueDisabled,
     borderColor: colors.typography.blueDisabled,
     borderRadius: borderRadii.sm,
     borderWidth: borderWidths.thin,
