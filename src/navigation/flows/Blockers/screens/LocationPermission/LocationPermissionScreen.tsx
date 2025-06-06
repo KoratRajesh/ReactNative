@@ -1,35 +1,22 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import FastImage from 'react-native-fast-image';
-
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
-import {
-  BaseButton,
-  BottomSheetProvider,
-  BottomSheetRef,
-  ScreenFrame,
-  StyledText,
-  TextButton,
-} from '@components';
-
+import { BaseButton, InfoIcon, ScreenFrame, StyledText } from '@components';
 import { Logger } from '@utils';
-
 import styles from './styles';
-import { dimensions } from '@foundation';
-
-import type { LocationPermissionButtonProps, Props } from './types';
-import { SafetyBottomSheet } from '@navigation/flows/Common';
+import type { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { colors } from '@foundation';
 
 const LocationPermissionScreen = ({ onLocationEnable }: Props) => {
-  const { top } = useSafeAreaInsets();
-  const wrapperStyle = {
-    paddingTop: Math.max(top, dimensions[12]),
-  };
+  // const { top } = useSafeAreaInsets();
+  // const wrapperStyle = {
+  //   paddingTop: Math.max(top, dimensions[12]),
+  // };
 
-  const bottomSheetRef = useRef<BottomSheetRef>(null);
+  // const bottomSheetRef = useRef<BottomSheetRef>(null);
 
+  const [isLoading, setIsLoading] = useState(false);
   useEffect(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingLocationBlocker,
@@ -37,77 +24,14 @@ const LocationPermissionScreen = ({ onLocationEnable }: Props) => {
     });
   }, []);
 
-  const openSheet = () => {
-    bottomSheetRef.current?.present();
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.LocationBlocker,
-      eventName: 'Location Info Safety',
-    });
-  };
-
-  return (
-    <BottomSheetProvider>
-      <ScreenFrame>
-        <View style={[styles.innerWrapper, wrapperStyle]}>
-          <View style={styles.contentWrapper}>
-            <FastImage
-              source={require('@images/location-permission-screen/location.webp')}
-              style={styles.locationDisk}
-            />
-            <View style={styles.contentText}>
-              <StyledText
-                variant="h2"
-                style={{
-                  textAlign: 'center',
-                }}
-              >
-                You won’t get matches without sharing your location
-              </StyledText>
-
-              <StyledText style={styles.description} variant="b1-m">
-                Allow Schmooze to use your location “while using app” to keep
-                getting matches
-              </StyledText>
-            </View>
-          </View>
-        </View>
-        <View style={styles.buttonWrapper}>
-          <LocationPermissionButton onEnable={onLocationEnable} />
-          <View style={{ alignSelf: 'center' }}>
-            <TextButton
-              label="How do we use location information?"
-              onPress={openSheet}
-            />
-          </View>
-        </View>
-        <SafetyBottomSheet
-          ref={bottomSheetRef}
-          body="We use your location to show you potential matches in your area. Users who match with you can only see the city you live in."
-          title="How do we use location information?"
-          onClose={() => {
-            bottomSheetRef.current?.dismiss();
-          }}
-        />
-      </ScreenFrame>
-    </BottomSheetProvider>
-  );
-};
-
-const LocationPermissionButton = ({
-  onEnable,
-}: LocationPermissionButtonProps) => {
-  const [isLoading, setIsLoading] = useState(false);
-
-  const enableLocation = async () => {
+  const onPressContinue = async () => {
     setIsLoading(true);
     AnalyticsManager.logEvent({
       eventType: EventEnum.LocationBlocker,
       eventName: 'Allow Location Button',
     });
     try {
-      if (onEnable) {
-        await onEnable();
-      }
+      await onLocationEnable();
     } catch (error) {
       Logger.error({ error });
     } finally {
@@ -116,11 +40,38 @@ const LocationPermissionButton = ({
   };
 
   return (
-    <BaseButton
-      isLoading={isLoading}
-      label="Continue"
-      onPress={enableLocation}
-    />
+    <ScreenFrame>
+      <View style={styles.wrapper}>
+        <FastImage
+          resizeMode="contain"
+          source={require('@images/location-permission-screen/location-gps.webp')}
+          style={styles.locationIcon}
+        />
+        <StyledText style={styles.infoText} variant="h2">
+          You will see people from{'\n'}
+          <StyledText style={styles.highlightInfoText} variant="h2">
+            2nd line
+          </StyledText>
+        </StyledText>
+      </View>
+      <View style={styles.bottomWrapper}>
+        <View style={styles.bottomInfo}>
+          <View style={styles.infoIcon}>
+            <InfoIcon color={colors.typography.onyx} size={16} />
+          </View>
+          <StyledText style={styles.bottomInfoText} variant="b2-m">
+            You may match with users in Mumbai, Pune, and across India!
+          </StyledText>
+        </View>
+        <View style={styles.buttonWrapper}>
+          <BaseButton
+            isLoading={isLoading}
+            label="Continue"
+            onPress={onPressContinue}
+          />
+        </View>
+      </View>
+    </ScreenFrame>
   );
 };
 

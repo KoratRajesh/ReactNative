@@ -1,4 +1,4 @@
-import { colors, dimensions, gridSystem } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -8,28 +8,29 @@ const styles = StyleSheet.create({
     gap: dimensions[3],
     left: 0,
     minHeight: dimensions[13],
-    paddingBottom: dimensions[6],
-    paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
+    paddingBottom: dimensions[8],
+    paddingHorizontal: dimensions[5],
     paddingTop: dimensions[4],
     position: 'absolute',
     right: 0,
   },
-  innerWrapper: {
-    aspectRatio: 1 / 1.03,
-    backgroundColor: colors.common.white,
-    borderRadius: 20,
-    overflow: 'hidden',
-    width: '100%',
+  infoWrap: {
+    gap: dimensions[3],
   },
-  locationIcon: { aspectRatio: 1, height: 40 },
+  locationIcon: { aspectRatio: 0.9, width: 240 },
   locationInfoWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.primary.blueShadesBlue_10,
-    flexDirection: 'row',
-    gap: 8,
-    padding: 16,
+    gap: dimensions[5],
   },
-  wrapper: { flex: 1, gap: 24, paddingHorizontal: 20, paddingTop: 100 },
+  subTitle: {
+    color: colors.typography.onyx,
+    textAlign: 'center',
+  },
+  title: {
+    color: colors.typography.vampireBlack,
+    textAlign: 'center',
+  },
+  wrapper: { flex: 1, justifyContent: 'center', paddingHorizontal: 20 },
 });
 
 export default styles;
