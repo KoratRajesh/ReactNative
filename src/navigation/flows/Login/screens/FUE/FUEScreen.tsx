@@ -1,52 +1,42 @@
-import { BaseButton, LinkText, ScreenFrame, StyledText } from '@components';
-import { Dimensions, View } from 'react-native';
+import {
+  LinkText,
+  OutlinedText,
+  PrimaryButton,
+  ScreenFrame,
+  StyledText,
+  VideoContent,
+} from '@components';
+import { View } from 'react-native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-
+import { ResizeMode, Video } from 'expo-av';
 import FastImage from '@d11/react-native-fast-image';
-// import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
-// import { Pagination } from './components';
-// import { useRef, useState } from 'react';
 import type { Props } from './types';
 import { dimensions } from '@foundation';
 import styles from './styles';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useQueryClient } from '@providers';
 import { useRealm } from '@realm/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { LinearGradient } from 'expo-linear-gradient';
 
-const screenWidth = Dimensions.get('screen').width;
-
-// const fueData = [
-//   {
-//     title: 'Memes are uploaded by\nSchmooze',
-//     imgSrc: require('@images/schmoozed-you-matches-screen/memesFrog.webp'),
-//   },
-//   {
-//     title: 'Swipe memes left or right\nto react',
-//     imgSrc: require('@images/fue-screen/SwipeMemes.webp'),
-//   },
-//   {
-//     title: 'Our algorithm will\nrecommend profiles',
-//     imgSrc: require('@images/fue-screen/LoveComputer.webp'),
-//   },
-//   {
-//     title: 'When you both\nSchmooze, it’s a match!',
-//     imgSrc: require('@images/fue-screen/SchmoozeBadge.webp'),
-//   },
-// ];
-
-// const screenWidth = Dimensions.get('screen').width;
+const OVERLAY = [
+  'rgba(222, 237, 247, 0)',
+  'rgba(222, 237, 247, 0)',
+  'rgba(222, 237, 247, 0.2)',
+  'rgba(222, 237, 247, 0.6)',
+  'rgba(222, 237, 247, 0.9)',
+  'rgba(222, 237, 247, 1)',
+  'rgba(222, 237, 247, 1)',
+];
 
 const FUEScreen = ({ navigation }: Props) => {
-  // const [index, setIndex] = useState(0);
-
-  const { top } = useSafeAreaInsets();
+  const videoRef = useRef<Video>(null);
+  const { top, bottom } = useSafeAreaInsets();
   const wrapperStyles = {
     paddingTop: Math.max(top, dimensions[20]),
   };
-  // const carouselRef = useRef<ICarouselInstance>(null);
-
+  const bottomMenuStyle = { paddingBottom: Math.max(bottom, dimensions[8]) };
   const onContinue = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.PreLogin,
@@ -62,26 +52,6 @@ const FUEScreen = ({ navigation }: Props) => {
     realm.write(() => {
       realm.deleteAll();
     });
-
-    // const collection = database.get('messages');
-    // await database.write(async () => {
-    //   const allRecords = await collection.query().fetch();
-
-    //   const deleted = allRecords.map((message) =>
-    //     message.prepareDestroyPermanently()
-    //   );
-    //   await database.batch(deleted);
-    // });
-
-    // const chatCollection = database.get('chatrooms');
-    // await database.write(async () => {
-    //   const allRecords = await chatCollection.query().fetch();
-
-    //   const deleted = allRecords.map((message) =>
-    //     message.prepareDestroyPermanently()
-    //   );
-    //   await database.batch(deleted);
-    // });
   };
 
   useEffect(() => {
@@ -99,22 +69,62 @@ const FUEScreen = ({ navigation }: Props) => {
 
   return (
     <ScreenFrame screenName="Landing Page">
-      <View style={[styles.wrapper, wrapperStyles]}>
-        <FastImage
-          resizeMode="contain"
-          source={require('@images/fue-screen/dodge-fue.webp')}
-          style={{
-            width: screenWidth - 2 * 60,
-            aspectRatio: 1,
-          }}
+      <View style={styles.wrapper}>
+        <VideoContent
+          ref={videoRef}
+          isLooping
+          isMuted
+          shouldPlay
+          resizeMode={ResizeMode.COVER}
+          source={require('@assets/videos/intro-vibing.mp4')}
+          style={styles.videoView}
         />
+        <View style={[styles.infoWrapper, wrapperStyles]}>
+          <LinearGradient
+            colors={OVERLAY}
+            locations={[0, 0.75, 0.79, 0.84, 0.89, 0.95, 1]}
+            style={styles.linearGradient}
+          />
+          <OutlinedText
+            outlineThickness={3}
+            shadowVariant="xl"
+            style={styles.outlinedText}
+            variant="h-ultra"
+          >
+            SCHMOOZE
+          </OutlinedText>
+          <View style={styles.ratingDatesInfo}>
+            <View style={styles.ratingDatesView}>
+              <FastImage
+                source={require('@assets/images/common/rating-icon.webp')}
+                style={styles.infoIcon}
+              />
+              <StyledText
+                style={styles.infoText}
+                variant="b2"
+              >{`4.4\nRating`}</StyledText>
+            </View>
+            <View style={styles.ratingDatesView}>
+              <FastImage
+                source={require('@assets/images/common/dates-icon.webp')}
+                style={styles.infoIcon}
+              />
+              <StyledText style={styles.infoText} variant="b2">
+                {`2.4M successful\ndates`}
+              </StyledText>
+            </View>
+          </View>
+        </View>
       </View>
-      <View style={styles.footer}>
-        <BaseButton label="Get Started" onPress={onContinue} />
-        <StyledText style={{ textAlign: 'center' }} variant="b2-m">
+      <View style={[styles.footer, bottomMenuStyle]}>
+        <StyledText style={styles.findYourVibe} variant="h3">
+          Find your vibe
+        </StyledText>
+        <PrimaryButton label="Get Started" onPress={onContinue} />
+        <StyledText style={styles.tncTitle} variant="b2-m">
           By clicking you accept our{' '}
           <LinkText
-            style={{ textDecorationLine: 'underline' }}
+            style={styles.underlineText}
             url={'https://terms-of-use.schmooze.tech/'}
             variant="b2-m"
           >
@@ -122,7 +132,7 @@ const FUEScreen = ({ navigation }: Props) => {
           </LinkText>
           {` & `}
           <LinkText
-            style={{ textDecorationLine: 'underline' }}
+            style={styles.underlineText}
             url={'https://privacy-policy.schmooze.tech'}
             variant="b2-m"
           >
