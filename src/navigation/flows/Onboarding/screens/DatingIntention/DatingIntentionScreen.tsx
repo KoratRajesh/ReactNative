@@ -49,7 +49,7 @@ const DatingIntentionScreen = ({ navigation }: Props) => {
       datingIntentions: selectedIntention?.title,
       ...storedValues,
     });
-    navigation.navigate('MemeVibeInit');
+    navigation.navigate('OnboardingLocation');
   };
 
   const onSelectIntention = (item) => {
