@@ -18,6 +18,7 @@ import { Show } from '@components';
 import { colors } from '@foundation';
 import crashlytics from '@react-native-firebase/crashlytics';
 import { useInit } from '@hooks';
+import FaceComparisonExample from 'examples/FaceComparisonExample';
 
 if (__DEV__) {
   import('../reactotron.config');
@@ -80,7 +81,7 @@ const App = () => {
   //     }).start();
   //   }
   // }, [updateModal, widthAnim]);
-
+  return <FaceComparisonExample />;
   return (
     <>
       <View style={{ flex: 1, backgroundColor: colors.common.white }}>

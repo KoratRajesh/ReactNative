@@ -1,0 +1,1 @@
+export { default as MobileFaceNet, type FaceComparisonResult } from './MobileFaceNet'; 
