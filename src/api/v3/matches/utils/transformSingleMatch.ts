@@ -149,7 +149,7 @@ const transformSingleMatch = (match: MatchRaw): MatchProfile => {
               graphic: insight.graphic,
               highlightWords: insight.highlight_words,
               id: insight.id,
-              promptId: insight.prompt_id ?? 0,
+              promptId: insight.prompt_id ?? 1,
               insightText: insight.insight_text,
               status: insight.status,
               pattern: insight.pattern,
@@ -195,7 +195,7 @@ const transformSingleMatch = (match: MatchRaw): MatchProfile => {
                 highlightWords:
                   compliment.meta?.user_meme_insights?.highlight_words ?? [],
                 id: compliment.meta?.user_meme_insights?.id ?? 0,
-                promptId: compliment.meta?.user_meme_insights?.prompt_id ?? 0,
+                promptId: compliment.meta?.user_meme_insights?.prompt_id ?? 1,
                 insightText:
                   compliment.meta?.user_meme_insights?.insight_text ?? '',
                 pattern: compliment.meta?.user_meme_insights?.pattern ?? '',

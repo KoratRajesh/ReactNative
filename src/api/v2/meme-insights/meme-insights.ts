@@ -12,7 +12,7 @@ const mapInsights = (insights: MemeInsightRaw[] | null): MemeInsight[] =>
     highlightWords: insight.highlight_words,
     id: insight.id,
     insightText: insight.insight_text,
-    promptId: insight.prompt_id ?? 0,
+    promptId: insight.prompt_id ?? 1,
     status: insight.status,
     pattern: insight.pattern,
     shareUrl: insight.share_url,

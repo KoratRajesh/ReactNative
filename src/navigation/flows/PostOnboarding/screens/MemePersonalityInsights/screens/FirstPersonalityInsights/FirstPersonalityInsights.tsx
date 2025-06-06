@@ -216,7 +216,7 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
       eventType: EventEnum.MemeInsightCard,
       eventName: 'Remove from profile',
       properties: {
-        promptId: allInsights.length > 0 ? allInsights[0].promptId : 0,
+        promptId: allInsights.length > 0 ? allInsights[0].promptId : 1,
       },
     });
     onTapRemoveInsite(insightID);
