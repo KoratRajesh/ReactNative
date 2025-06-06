@@ -16,6 +16,7 @@ export type MemeInsightResponseRaw = {
 export type MemeInsightRaw = {
   insight_text: string;
   highlight_words: string[];
+  prompt_id?: number;
   pattern: string;
   graphic: string;
   gradient: string[];

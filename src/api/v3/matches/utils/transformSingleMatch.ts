@@ -1,5 +1,6 @@
+import { MatchProfile, MatchRaw } from '../types';
+
 import { matchUgcMemesTransformer } from '@api/v2/users/profiles/utils';
-import { MatchRaw, MatchProfile } from '../types';
 
 const transformSingleMatch = (match: MatchRaw): MatchProfile => {
   const { match_details, match_user_actions, other_user_profile } = match;
@@ -148,6 +149,7 @@ const transformSingleMatch = (match: MatchRaw): MatchProfile => {
               graphic: insight.graphic,
               highlightWords: insight.highlight_words,
               id: insight.id,
+              promptId: insight.prompt_id ?? 1,
               insightText: insight.insight_text,
               status: insight.status,
               pattern: insight.pattern,
@@ -192,7 +194,8 @@ const transformSingleMatch = (match: MatchRaw): MatchProfile => {
                 graphic: compliment.meta?.user_meme_insights?.graphic ?? '',
                 highlightWords:
                   compliment.meta?.user_meme_insights?.highlight_words ?? [],
-                id: compliment.meta?.user_meme_insights?.id ?? '',
+                id: compliment.meta?.user_meme_insights?.id ?? 0,
+                promptId: compliment.meta?.user_meme_insights?.prompt_id ?? 1,
                 insightText:
                   compliment.meta?.user_meme_insights?.insight_text ?? '',
                 pattern: compliment.meta?.user_meme_insights?.pattern ?? '',
