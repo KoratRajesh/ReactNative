@@ -15,9 +15,10 @@ import java.nio.channels.FileChannel;
  * 人脸比对
  */
 public class MobileFaceNet {
-    private static final String MODEL_FILE = "MobileFaceNet.tflite";
+    private static final String MODEL_FILE = "facenet_int_quantized.tflite";
 
     public static final int INPUT_IMAGE_SIZE = 112; // 需要feed数据的placeholder的图片宽高
+    public static final int EMBEDDING_SIZE = 128; // Update embedding size to match model output
     public static final float THRESHOLD = 0.8f; // 设置一个阙值，大于这个值认为是同一个人
 
     private final Interpreter interpreter;
@@ -34,7 +35,7 @@ public class MobileFaceNet {
         Bitmap bitmapScale2 = Bitmap.createScaledBitmap(bitmap2, INPUT_IMAGE_SIZE, INPUT_IMAGE_SIZE, true);
 
         float[][][][] datasets = getTwoImageDatasets(bitmapScale1, bitmapScale2);
-        float[][] embeddings = new float[2][192];
+        float[][] embeddings = new float[2][EMBEDDING_SIZE]; // Use EMBEDDING_SIZE constant
         interpreter.run(datasets, embeddings);
         l2Normalize(embeddings, 1e-10);
         float result = evaluate(embeddings);
@@ -52,7 +53,7 @@ public class MobileFaceNet {
         float[] embeddings1 = embeddings[0];
         float[] embeddings2 = embeddings[1];
         float dist = 0;
-        for (int i = 0; i < 192; i++) {
+        for (int i = 0; i < EMBEDDING_SIZE; i++) { // Use EMBEDDING_SIZE constant
             dist += Math.pow(embeddings1[i] - embeddings2[i], 2);
         }
         float same = 0;

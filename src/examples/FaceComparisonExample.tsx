@@ -46,6 +46,7 @@ const FaceComparisonExample: React.FC = () => {
         [{ text: 'OK' }]
       );
     } catch (error) {
+      console.log('error', error);
       Alert.alert('Error', `Failed to compare faces: ${error}`);
     } finally {
       setIsComparing(false);

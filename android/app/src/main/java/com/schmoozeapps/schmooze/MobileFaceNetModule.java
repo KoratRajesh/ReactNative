@@ -67,16 +67,17 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
         try {
             // Check if it's a base64 encoded string
             if (encodedString.startsWith("data:image")) {
-                // Extract base64 part from data URL
                 String base64String = encodedString.substring(encodedString.indexOf(",") + 1);
                 byte[] decodedBytes = Base64.decode(base64String, Base64.DEFAULT);
                 return BitmapFactory.decodeByteArray(decodedBytes, 0, decodedBytes.length);
             } else if (encodedString.startsWith("file://") || encodedString.startsWith("content://")) {
-                // Handle file URI
                 Context context = getReactApplicationContext();
                 Uri uri = Uri.parse(encodedString);
                 InputStream inputStream = context.getContentResolver().openInputStream(uri);
-                return BitmapFactory.decodeStream(inputStream);
+                Bitmap sourceBitmap = BitmapFactory.decodeStream(inputStream);
+                float aspectRatio = sourceBitmap.getWidth() / (float) sourceBitmap.getHeight();
+                int targetHeight = Math.round(128 / aspectRatio);
+                return Bitmap.createScaledBitmap(sourceBitmap, 128, targetHeight, true);
             } else {
                 // Assume it's a direct base64 string
                 byte[] decodedBytes = Base64.decode(encodedString, Base64.DEFAULT);
