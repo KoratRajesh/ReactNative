@@ -1,4 +1,3 @@
-
       # Add project specific ProGuard rules here.
 # By default, the flags in this file are appended to flags specified
 # in /usr/local/Cellar/android-sdk/24.3.3/tools/proguard/proguard-android.txt
@@ -43,3 +42,30 @@
       }
 
       -keep class io.realm.react.**
+
+# TensorFlow Lite rules (CPU only)
+-keep class org.tensorflow.lite.** { *; }
+-keep interface org.tensorflow.lite.** { *; }
+-dontwarn org.tensorflow.lite.gpu.**
+
+# MobileFaceNet module rules
+-keep class com.schmoozeapps.schmooze.MobileFaceNet { *; }
+-keep class com.schmoozeapps.schmooze.MobileFaceNet$* { *; }
+-keep class com.schmoozeapps.schmooze.MobileFaceNetModule { *; }
+-keep class com.schmoozeapps.schmooze.MobileFaceNetPackage { *; }
+
+# ML Kit Face Detection rules
+-keep class com.google.mlkit.** { *; }
+-keep class com.google.android.gms.** { *; }
+-dontwarn com.google.mlkit.**
+-dontwarn com.google.android.gms.**
+
+# React Native TurboModule rules
+-keep class com.facebook.react.bridge.** { *; }
+-keep class com.facebook.react.uimanager.** { *; }
+-keep class com.facebook.react.module.annotations.** { *; }
+
+# Keep native methods
+-keepclasseswithmembernames class * {
+    native <methods>;
+}

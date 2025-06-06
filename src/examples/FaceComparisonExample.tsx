@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, Alert, Image, StyleSheet } from 'react-native';
 import ImagePicker from 'react-native-image-crop-picker';
 import { MobileFaceNet, FaceComparisonResult } from '../modules';
+import { testMobileFaceNetConnectivity, testMobileFaceNet } from '../utils/testMobileFaceNet';
 
 const FaceComparisonExample: React.FC = () => {
   const [image1Uri, setImage1Uri] = useState<string | null>(null);
@@ -42,13 +43,39 @@ const FaceComparisonExample: React.FC = () => {
       
       Alert.alert(
         'Comparison Result',
-        `Similarity: ${(result.similarity * 100).toFixed(2)}%\nMatch: ${result.isMatch ? 'Yes' : 'No'}`,
+        `Similarity: ${(result.similarity * 100).toFixed(2)}%\nMatch: ${result.isMatch ? 'Yes' : 'No'}\n\n(Uses MobileFaceNet.compareAsync with face detection)`,
         [{ text: 'OK' }]
       );
     } catch (error) {
       Alert.alert('Error', `Failed to compare faces: ${error}`);
     } finally {
       setIsComparing(false);
+    }
+  };
+
+  const testConnectivity = async () => {
+    try {
+      const success = await testMobileFaceNetConnectivity();
+      if (success) {
+        Alert.alert('Connectivity Test Successful', 'MobileFaceNet module is loaded and accessible!');
+      } else {
+        Alert.alert('Connectivity Test Failed', 'There was an issue accessing the module');
+      }
+    } catch (error) {
+      Alert.alert('Connectivity Test Error', `Failed to test connectivity: ${error}`);
+    }
+  };
+
+  const testWithSampleImages = async () => {
+    try {
+      const success = await testMobileFaceNet();
+      if (success) {
+        Alert.alert('Sample Test Successful', 'MobileFaceNet integration is working with sample images!');
+      } else {
+        Alert.alert('Sample Test Failed', 'There was an issue with the face comparison');
+      }
+    } catch (error) {
+      Alert.alert('Sample Test Error', `Integration test failed: ${error}`);
     }
   };
 
@@ -60,7 +87,18 @@ const FaceComparisonExample: React.FC = () => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Face Comparison Example</Text>
+      <Text style={styles.title}>Face Comparison with Detection</Text>
+      <Text style={styles.subtitle}>Uses MobileFaceNet.compareAsync method</Text>
+      
+      <View style={styles.testButtonContainer}>
+        <TouchableOpacity style={styles.testButton} onPress={testConnectivity}>
+          <Text style={styles.testButtonText}>Test Connectivity</Text>
+        </TouchableOpacity>
+        
+        <TouchableOpacity style={styles.testButton2} onPress={testWithSampleImages}>
+          <Text style={styles.testButtonText}>Test with Samples</Text>
+        </TouchableOpacity>
+      </View>
       
       <View style={styles.imageContainer}>
         <View style={styles.imageSection}>
@@ -98,7 +136,7 @@ const FaceComparisonExample: React.FC = () => {
         disabled={!image1Uri || !image2Uri || isComparing}
       >
         <Text style={styles.buttonText}>
-          {isComparing ? 'Comparing...' : 'Compare Faces'}
+          {isComparing ? 'Comparing...' : 'Compare Faces (with Detection)'}
         </Text>
       </TouchableOpacity>
 
@@ -113,6 +151,9 @@ const FaceComparisonExample: React.FC = () => {
             comparisonResult.isMatch ? styles.matchText : styles.noMatchText
           ]}>
             Match: {comparisonResult.isMatch ? 'Yes' : 'No'}
+          </Text>
+          <Text style={styles.infoText}>
+            ✨ Includes automatic face detection and cropping
           </Text>
         </View>
       )}
@@ -134,8 +175,41 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: 'bold',
     textAlign: 'center',
-    marginBottom: 30,
+    marginBottom: 5,
     color: '#333',
+  },
+  subtitle: {
+    fontSize: 14,
+    textAlign: 'center',
+    marginBottom: 20,
+    color: '#666',
+    fontStyle: 'italic',
+  },
+  testButtonContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 20,
+  },
+  testButton: {
+    backgroundColor: '#28a745',
+    padding: 10,
+    borderRadius: 8,
+    alignItems: 'center',
+    flex: 1,
+    marginRight: 10,
+  },
+  testButton2: {
+    backgroundColor: '#17a2b8',
+    padding: 10,
+    borderRadius: 8,
+    alignItems: 'center',
+    flex: 1,
+    marginLeft: 10,
+  },
+  testButtonText: {
+    color: 'white',
+    fontSize: 14,
+    fontWeight: '600',
   },
   imageContainer: {
     flexDirection: 'row',
@@ -217,6 +291,12 @@ const styles = StyleSheet.create({
   noMatchText: {
     color: '#F44336',
     fontWeight: '600',
+  },
+  infoText: {
+    fontSize: 12,
+    color: '#007AFF',
+    fontStyle: 'italic',
+    marginTop: 10,
   },
   resetButton: {
     backgroundColor: '#FF6B6B',

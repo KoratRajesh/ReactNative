@@ -12,6 +12,8 @@ import com.facebook.react.bridge.Promise;
 import com.facebook.react.bridge.ReactApplicationContext;
 import com.facebook.react.bridge.ReactContextBaseJavaModule;
 import com.facebook.react.bridge.ReactMethod;
+import com.facebook.react.bridge.WritableMap;
+import com.facebook.react.bridge.Arguments;
 import com.facebook.react.module.annotations.ReactModule;
 
 import java.io.ByteArrayOutputStream;
@@ -55,8 +57,55 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
                 return;
             }
             
-            float similarity = mobileFaceNet.compare(bmp1, bmp2);
-            promise.resolve((double) similarity);
+            // Use compareAsync method which includes face detection and cropping
+            mobileFaceNet.compareAsync(bmp1, bmp2, new MobileFaceNet.FaceComparisonCallback() {
+                @Override
+                public void onResult(boolean isSamePerson, float similarity) {
+                    promise.resolve((double) similarity);
+                }
+                
+                @Override
+                public void onError(Exception e) {
+                    promise.reject("COMPARISON_ERROR", e.getMessage());
+                }
+            });
+            
+        } catch (Exception e) {
+            promise.reject("COMPARISON_ERROR", e.getMessage());
+        }
+    }
+    
+    @ReactMethod
+    public void compareWithResult(String bitmap1, String bitmap2, Promise promise) {
+        try {
+            Bitmap bmp1 = getBitmapFromString(bitmap1);
+            Bitmap bmp2 = getBitmapFromString(bitmap2);
+            
+            if (bmp1 == null || bmp2 == null) {
+                promise.reject("INVALID_BITMAP", "Failed to decode bitmap from string");
+                return;
+            }
+            
+            if (mobileFaceNet == null) {
+                promise.reject("MODEL_NOT_LOADED", "MobileFaceNet model not loaded");
+                return;
+            }
+            
+            // Use compareAsync method which includes face detection and cropping
+            mobileFaceNet.compareAsync(bmp1, bmp2, new MobileFaceNet.FaceComparisonCallback() {
+                @Override
+                public void onResult(boolean isSamePerson, float similarity) {
+                    WritableMap result = Arguments.createMap();
+                    result.putDouble("similarity", (double) similarity);
+                    result.putBoolean("isMatch", isSamePerson);
+                    promise.resolve(result);
+                }
+                
+                @Override
+                public void onError(Exception e) {
+                    promise.reject("COMPARISON_ERROR", e.getMessage());
+                }
+            });
             
         } catch (Exception e) {
             promise.reject("COMPARISON_ERROR", e.getMessage());
