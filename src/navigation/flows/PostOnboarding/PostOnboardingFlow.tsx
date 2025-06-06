@@ -2280,6 +2280,7 @@ const PostOnboardingFlow = () => {
                   profilePosition: insightData?.profile_position,
                   createdAt: insightData?.created_at,
                   isMothersDayInsight: insightData?.is_mothers_day_insight,
+                  promptId: insightData?.prompt_id ?? 1,
                 } as MemeInsight;
                 const addIfNotExists = (list: MemeInsight[]) => {
                   const exists = list.some(
