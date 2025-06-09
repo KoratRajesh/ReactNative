@@ -1,13 +1,14 @@
-import { CrossIcon, HighlightedText, Show, StyledText } from '@components';
-import { colors } from '@foundation';
-import FastImage from 'react-native-fast-image';
 import { Animated, Pressable, View } from 'react-native';
+import { CrossIcon, HighlightedText, Show, StyledText } from '@components';
+
+import FastImage from '@d11/react-native-fast-image';
 import { InsightsIcon } from '../../screens/Home/components';
-import styles from './styles';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useState } from 'react';
+import { colors } from '@foundation';
 import { convertBase100ToHex } from '@utils';
+import styles from './styles';
 import { usePaginatedMemeInsightsQuery } from '@hooks';
+import { useState } from 'react';
 
 const FIXED_HEIGHT = 60;
 
@@ -92,7 +93,7 @@ const InsightIntroduction = ({
           style={styles.tooltip}
         />
         <Pressable style={styles.insightIcon} onPress={onPressInsightTab}>
-          <InsightsIcon />
+          <InsightsIcon isActive={false} />
         </Pressable>
       </View>
     </View>

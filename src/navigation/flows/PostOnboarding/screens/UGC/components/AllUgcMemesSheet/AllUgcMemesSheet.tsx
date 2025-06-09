@@ -10,7 +10,7 @@ import AnimatedLottieView from 'lottie-react-native';
 import UgcSingleMeme from '../../screens/MemeProfile/components/UgcSingleMeme';
 import { useNavigation } from '@react-navigation/native';
 import { colors, dimensions } from '@foundation';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { MatchSuggestionScreenNavigationProp } from '../../../MatchRec/types';
 import { capitalizeFirstLetter } from '@utils';
 import { AnalyticsManager, EventEnum } from '@managers';

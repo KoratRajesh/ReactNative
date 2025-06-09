@@ -2,7 +2,7 @@ import { BaseButton, ScreenFrame, StyledText } from '@components';
 import { View } from 'react-native';
 import styles from './styles';
 import { useAppAssets } from '@hooks';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { Props } from './types';
 
 const OnboardingIntro = ({ text, imageType, onPress, isLoading }: Props) => {

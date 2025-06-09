@@ -1,6 +1,6 @@
 import { BottomSheet, BottomSheetRef, StyledText } from '@components';
 
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import LottieView from 'lottie-react-native';
 import { View } from 'react-native';
 import { forwardRef } from 'react';
@@ -52,6 +52,7 @@ const LockedInsightsBottomSheet = forwardRef<BottomSheetRef>((_, ref) => {
               autoPlay
               loop
               cacheComposition={false}
+              renderMode="HARDWARE"
               source={require('@assets/lottie/personality-insights/pi_without_bg.json')}
               speed={1}
               style={{

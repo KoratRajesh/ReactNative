@@ -1,5 +1,5 @@
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
-import { Camera, CameraType } from 'react-native-camera-kit';
+import { Camera, useCameraDevice } from 'react-native-vision-camera';
 import {
   CrossIcon,
   ScreenFrame,
@@ -10,80 +10,48 @@ import {
 import { colors, dimensions } from '@foundation';
 import { useRef, useState } from 'react';
 
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { Props } from './types';
 import styles from './styles';
 import { useIsFocused } from '@react-navigation/native';
 import { useVerificationPoseQuery } from '@hooks';
 
 const PoseCameraVerificationScreen = ({ navigation }: Props) => {
-  const ref = useRef<Camera>(null);
-
+  const camera = useRef<Camera>(null);
+  const device = useCameraDevice('front');
   const [loading, setLoading] = useState(false);
-
   const isFocused = useIsFocused();
   const { data } = useVerificationPoseQuery({});
 
   const takePhoto = async () => {
-    setLoading(true);
-    const photo = await ref.current.capture();
-    setLoading(false);
-    if (!photo) return;
+    if (!camera.current) return;
 
-    // const angleToRotate =
-    //   photo.orientation === 'landscape-left'
-    //     ? 90
-    //     : photo.orientation === 'landscape-right'
-    //     ? -90
-    //     : 0;
-    navigation.replace('PhotoConfirmation', {
-      photoPath: photo.uri,
-      isRejectedPose: false,
-    });
-    setLoading(false);
-    // if (photo.orientation !== 'portrait') {
-    //   navigation.navigate('PhotoConfirmation', {
-    //     photoPath:
-    //       Platform.OS === 'android' ? 'file://' + photo.path : photo.path,
-    //     isRejectedPose: false,
-    //   });
-    // } else {
-    //   ImageResizer.createResizedImage(
-    //     photo.path,
-    //     photo.width,
-    //     photo.height,
-    //     'PNG',
-    //     1,
-    //     angleToRotate
-    //   )
-    //     .then((response) => {
-    //       navigation.navigate('PhotoConfirmation', {
-    //         photoPath:
-    //           Platform.OS === 'android'
-    //             ? 'file://' + response.path
-    //             : photo.path,
-    //         isRejectedPose: false,
-    //       });
-    //       // response.uri is the URI of the new image that can now be displayed, uploaded...
-    //       // response.path is the path of the new image
-    //       // response.name is the name of the new image with the extension
-    //       // response.size is the size of the new image
-    //     })
-    //     .catch((err) => {
-    //       // Oops, something went wrong. Check that the filename is correct and
-    //       // inspect err to get more details.
-    //     });
-    // }
+    setLoading(true);
+    try {
+      const photo = await camera.current.takePhoto({
+        flash: 'on',
+      });
+
+      navigation.replace('PhotoConfirmation', {
+        photoPath: photo.path,
+        isRejectedPose: false,
+      });
+    } catch (error) {
+      console.error('Failed to take photo:', error);
+    } finally {
+      setLoading(false);
+    }
   };
+
   return (
     <ScreenFrame>
       <View style={styles.wrapper}>
-        <Show when={isFocused}>
+        <Show when={isFocused ? Boolean(device) : null}>
           <Camera
-            ref={ref}
-            cameraType={CameraType.Front}
-            flashMode="on"
-            shutterPhotoSound={false}
+            ref={camera}
+            photo
+            device={device!}
+            isActive={isFocused}
             style={StyleSheet.absoluteFillObject}
           />
         </Show>

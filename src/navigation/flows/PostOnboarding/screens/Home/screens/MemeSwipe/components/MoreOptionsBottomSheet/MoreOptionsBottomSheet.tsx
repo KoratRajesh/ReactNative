@@ -23,7 +23,7 @@ import { useMemeShareSheet } from '../../providers';
 import styles from './styles';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { CreatorInfoProps, Props } from './types';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 
 const MoreOptionsBottomSheet = ({
   item,

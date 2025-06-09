@@ -1,7 +1,7 @@
 import { StyledText } from '@components';
 import { colors } from '@foundation';
 import { BottomSheetBackgroundProps } from '@gorhom/bottom-sheet';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';

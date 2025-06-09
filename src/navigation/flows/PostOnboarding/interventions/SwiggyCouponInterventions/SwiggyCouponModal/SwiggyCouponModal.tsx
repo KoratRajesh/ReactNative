@@ -14,7 +14,7 @@ import { AnalyticsManager } from '@managers';
 import AnimatedLottieView from 'lottie-react-native';
 import Clipboard from '@react-native-clipboard/clipboard';
 import { EventEnum } from '@managers';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import Toast from 'react-native-toast-message';
 import { colors } from '@foundation';
 import { convertBase100ToHex } from '@utils';

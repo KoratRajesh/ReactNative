@@ -9,7 +9,7 @@ import { colors, dimensions } from '@foundation';
 
 import Backdrop from '@components/oasis/BottomSheet/Backdrop';
 import ChoiceTile from './ChoiceTile/ChoiceTile';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { ReduceMotion } from 'react-native-reanimated';
 import { View } from 'react-native';
 import { forwardRef } from 'react';

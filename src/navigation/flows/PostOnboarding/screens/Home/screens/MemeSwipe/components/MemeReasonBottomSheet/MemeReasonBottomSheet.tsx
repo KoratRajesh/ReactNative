@@ -3,7 +3,7 @@ import { colors, dimensions } from '@foundation';
 import { convertBase100ToHex } from '@utils';
 import { LinearGradient } from 'expo-linear-gradient';
 import { View, StyleSheet } from 'react-native';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 
 const MemeReasonBottomSheet = () => {
   return (

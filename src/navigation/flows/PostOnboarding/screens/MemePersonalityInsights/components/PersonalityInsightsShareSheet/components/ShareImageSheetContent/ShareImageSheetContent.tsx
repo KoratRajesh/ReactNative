@@ -1,5 +1,5 @@
 // import Clipboard from '@react-native-clipboard/clipboard';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import PeopleSectionGroup from '../PeopleSectionGroup';
 import PlatformSection from '../PlatformSection';
 import type { Props } from './types';

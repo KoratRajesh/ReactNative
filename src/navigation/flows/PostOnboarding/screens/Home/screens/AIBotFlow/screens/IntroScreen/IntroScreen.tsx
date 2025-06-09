@@ -3,7 +3,7 @@ import { BaseButton, ScreenFrame, StyledText } from '@components';
 import { useAIBotFeatureQuery, useAICreateChatroomMutation } from '@hooks';
 
 import { AIFeatureData } from '@hooks/ai-bot/useAIBotFeatureQuery';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Props } from './types';
 import { QueryKeyGenerator } from '@utils';

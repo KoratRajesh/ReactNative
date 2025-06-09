@@ -5,7 +5,7 @@ import styles from './styles';
 import type { Props } from './types';
 import { useFetchAvailableItems } from '@hooks';
 import { LinearGradient } from 'expo-linear-gradient';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { ChipSection } from '@navigation/flows/PostOnboarding/screens/Compliment/components';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 

@@ -3,7 +3,7 @@ import { Dimensions, Linking, View } from 'react-native';
 import { AnalyticsManager } from '@managers';
 import { BaseButton } from '@components';
 import { EventEnum } from '@managers';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { StyledText } from '@components';
 import { colors } from '@foundation';
 

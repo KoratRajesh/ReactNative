@@ -1,12 +1,13 @@
-import AnimatedLottieView from 'lottie-react-native';
 import { GradientText, ProgressBar, StyledText } from '@components';
-import { View } from 'react-native';
-import styles from './styles';
-import { useRef } from 'react';
+
+import AnimatedLottieView from 'lottie-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import UnlockedInsightsUsersRow from '../UnlockedInsightsUsersRow';
+import { View } from 'react-native';
 import { colors } from '@foundation';
+import styles from './styles';
 import { usePaginatedMemeInsightsQuery } from '@hooks';
+import { useRef } from 'react';
 
 const gray = '#414243';
 

@@ -13,7 +13,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { Baseplan } from '@types';
 import AnimatedLottieView from 'lottie-react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { useOfferUtils, usePurchaseHandler } from '../Monetization/hooks';
 import { PlanSection } from './components';
 import styles from './styles';

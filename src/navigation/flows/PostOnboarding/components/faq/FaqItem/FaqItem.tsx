@@ -1,7 +1,7 @@
 import { Dimensions, Linking, Platform, Pressable, View } from 'react-native';
 import Accordian from '../Accordian';
 import { Divider, Show, StyledText } from '@components';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import type { Props } from './types';
 import styles from './styles';
 import { colors, GTMaruFont } from '@foundation';

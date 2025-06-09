@@ -1,3 +1,4 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   Animated,
   Dimensions,
@@ -6,7 +7,6 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import type { Props } from './types';
 import {
   ArrowIcon,
   CrossIcon,
@@ -16,27 +16,27 @@ import {
   StyledText,
   UnMuteIcon,
 } from '@components';
-import Carousel from 'react-native-reanimated-carousel';
-import { ICarouselInstance } from 'react-native-reanimated-carousel';
-import { useMemo, useRef, useState } from 'react';
+import { ResizeMode, Video } from 'expo-av';
 import { colors, dimensions } from '@foundation';
-import styles from './styles';
-import { LinearGradient } from 'expo-linear-gradient';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Blurhash } from 'react-native-blurhash';
-import FastImage from 'react-native-fast-image';
-import { Image } from 'react-native';
-import { useQueryClient } from '@providers';
-import { QueryKeyGenerator } from '@utils';
+import { useMemo, useRef, useState } from 'react';
 import useVideoPlayQuery, {
   VideoPlayQueryData,
 } from '@hooks/useVideoPlayQuery';
+
 import AnimatedLottieView from 'lottie-react-native';
-import { ResizeMode, Video } from 'expo-av';
-import { VideoContent } from '@components';
-import convertToProxy from 'react-native-video-cache';
-import { AnalyticsManager, EventEnum } from '@managers';
+import { Blurhash } from 'react-native-blurhash';
 import { BothVibeGradientHeader } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields/HumorMatch/components';
+import Carousel from 'react-native-reanimated-carousel';
+import FastImage from '@d11/react-native-fast-image';
+import { ICarouselInstance } from 'react-native-reanimated-carousel';
+import { Image } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import type { Props } from './types';
+import { QueryKeyGenerator } from '@utils';
+import { VideoContent } from '@components';
+import styles from './styles';
+import { useQueryClient } from '@providers';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const BG_COLORS = ['#194649', '#13233B'];
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -202,7 +202,7 @@ const PovCards = ({
                     isMuted={isMuted}
                     resizeMode={ResizeMode.CONTAIN}
                     // shouldPlay={currentIndex === index} //TODO:
-                    source={{ uri: convertToProxy(povItem.contentUrl) }}
+                    source={{ uri: povItem.contentUrl }}
                     onLoad={() => setLoading(false)}
                     onLoadStart={() => setLoading(true)}
                   />

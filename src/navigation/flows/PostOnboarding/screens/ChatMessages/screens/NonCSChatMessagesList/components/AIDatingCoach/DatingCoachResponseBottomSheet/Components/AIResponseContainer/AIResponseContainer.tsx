@@ -9,7 +9,7 @@ import {
 import { Pressable, View } from 'react-native';
 import { useEffect, useState } from 'react';
 
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { QueryKeyGenerator } from '@utils';
 import ResponseCountCarousel from '../ResponseCountCarousel';
 import { colors } from '@foundation';

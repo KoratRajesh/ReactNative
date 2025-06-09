@@ -10,7 +10,7 @@ import {
 import { useMemo, useRef, useState } from 'react';
 
 // import CompatibleCategories from './CompatibleCategories';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import LottieView from 'lottie-react-native';
 // import MemeCarousel from './MemeCarousel';
 import Pagination from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components/Pagination';
@@ -82,7 +82,7 @@ Props) => {
           fallback={
             <View style={{ flexDirection: 'row', paddingTop: 12 }}>
               <FastImage
-                source={{ uri: !userMedia ? '' : userMedia[0].photoUrl }}
+                source={{ uri: !userMedia ? '' : userMedia[0]?.photoUrl }}
                 style={styles.photoAvatar}
               />
               <FastImage
@@ -144,6 +144,7 @@ Props) => {
             >
               <LottieView
                 autoPlay
+                renderMode="HARDWARE"
                 resizeMode="cover"
                 source={require('@lottie/match-recommendation/memes-in-common.json')}
                 style={styles.lottie}

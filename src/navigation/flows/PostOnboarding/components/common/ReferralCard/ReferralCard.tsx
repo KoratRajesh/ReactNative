@@ -1,11 +1,12 @@
 import { Divider, StyledText } from '@components';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { Pressable, View } from 'react-native';
 
 import styles from './styles';
 import { useFetchReferralCard } from '@hooks';
 import type { Props } from './types';
 import { newColors } from '@foundation';
+import React from 'react';
 
 const ReferralCard = ({ onPressInvite }: Props) => {
   const { data } = useFetchReferralCard();
@@ -49,4 +50,4 @@ const ReferralCard = ({ onPressInvite }: Props) => {
   );
 };
 
-export default ReferralCard;
+export default React.memo(ReferralCard);

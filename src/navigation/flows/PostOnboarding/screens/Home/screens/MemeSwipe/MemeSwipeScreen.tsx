@@ -7,7 +7,7 @@ import {
   NotificationManager,
 } from '@managers';
 import { AppState, Modal, View } from 'react-native';
-import { BottomSheet, BottomSheetRef } from '@components';
+import { BottomSheet, BottomSheetRef, ScreenFrame } from '@components';
 import {
   ContentContainer,
   Header,
@@ -34,21 +34,21 @@ import {
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { QueryKeyGenerator, getCanFetchMoreMatches } from '@utils';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 
 import Constants from 'expo-constants';
+import { InsightIntroduction } from '@navigation/flows/PostOnboarding/components/InsightIntroduction';
+import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
 import { MemeShareSheetProvider } from './providers';
 import type { MemeSwipeableItem } from '@types';
+import { NavigationProp } from './types';
+import { NewInsightSnackbar } from '../../../MemePersonalityInsights/components';
 import Toast from 'react-native-toast-message';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { dimensions } from '@foundation';
 import styles from './styles';
-import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { NewInsightSnackbar } from '../../../MemePersonalityInsights/components';
-import { NavigationProp } from './types';
-import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
-import { InsightIntroduction } from '@navigation/flows/PostOnboarding/components/InsightIntroduction';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -430,20 +430,22 @@ const MemeSwipeScreen = () => {
 
   return (
     <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
-      <View style={[styles.wrapper, wrapperStyle]}>
-        <Header />
-        <View style={styles.contentWrapper}>
-          <ContentContainer
-            residualTime={residualTime}
-            trackingTime={trackingTime}
-            closeOptionsBottomSheet={() =>
-              memeOptionsSheetRef.current?.dismiss()
-            }
-            onLongPress={onLongPressMeme}
-            onTapHandleName={onTapHandleName}
-          />
+      <ScreenFrame>
+        <View style={[styles.wrapper, wrapperStyle]}>
+          <Header />
+          <View style={styles.contentWrapper}>
+            <ContentContainer
+              residualTime={residualTime}
+              trackingTime={trackingTime}
+              closeOptionsBottomSheet={() =>
+                memeOptionsSheetRef.current?.dismiss()
+              }
+              onLongPress={onLongPressMeme}
+              onTapHandleName={onTapHandleName}
+            />
+          </View>
         </View>
-      </View>
+      </ScreenFrame>
       <BottomSheet ref={memeOptionsSheetRef}>
         <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
           <MoreOptionsBottomSheet

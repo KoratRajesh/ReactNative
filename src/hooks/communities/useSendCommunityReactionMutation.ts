@@ -32,7 +32,7 @@ const useSendCommunityReactionMutation = ({
   const queryClient = useQueryClient();
   const { data: senderMeta } = useUserDetailsQuery({
     select: (data) => ({
-      profilePhotoUrl: data.userMedia[0].photoUrl,
+      profilePhotoUrl: data.userMedia[0]?.photoUrl,
       handleName: data.communityHandleName,
       userId: data.userId,
     }),

@@ -7,7 +7,7 @@ import { colors } from '@foundation';
 
 import styles from './styles';
 import type { Props } from './types';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 
 const L1ReasonSheet = ({ flow, onPress }: Props) => {
   const { data: l1Reasons = [] } = useFetchReportReasons();

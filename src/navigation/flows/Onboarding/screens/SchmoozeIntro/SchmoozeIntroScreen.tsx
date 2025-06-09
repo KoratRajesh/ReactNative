@@ -6,7 +6,7 @@ import { useSendFacebookEventMutation, useUserDetailsQuery } from '@hooks';
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import { AnalyticsManager } from '@managers';
 import AnimatedLottieView from 'lottie-react-native';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { Gender } from '@types';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ProgressRing } from './components';
@@ -131,20 +131,23 @@ const SchmoozeIntroScreen = ({ navigation }: Props) => {
   }, [ringOpacity]);
 
   const navigateToIntroVibeCheckScreen = useCallback(() => {
-    AnalyticsManager.registerAdsEvent(
-      `${userDetails?.gender.toLowerCase()}_user_signed_up`
-    );
-    AnalyticsManager.sendAppEventToAdjust(
-      userDetails?.gender === 'Male'
-        ? AdjustEventTokenEnum.MaleUserSignedUp
-        : AdjustEventTokenEnum.FemaleUserSignedUp
-    );
-    facebookAdMutate({
-      eventName:
+    if (userDetails?.gender != 'Non-Binary') {
+      AnalyticsManager.registerAdsEvent(
+        `${userDetails?.gender.toLowerCase()}_user_signed_up`
+      );
+
+      AnalyticsManager.sendAppEventToAdjust(
         userDetails?.gender === 'Male'
-          ? 'Male User Signed Up'
-          : 'Female User Signed Up',
-    });
+          ? AdjustEventTokenEnum.MaleUserSignedUp
+          : AdjustEventTokenEnum.FemaleUserSignedUp
+      );
+      facebookAdMutate({
+        eventName:
+          userDetails?.gender === 'Male'
+            ? 'Male User Signed Up'
+            : 'Female User Signed Up',
+      });
+    }
     setTimeout(() => {
       navigation.navigate('IntroVibeCheck');
     }, 800);

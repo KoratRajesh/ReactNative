@@ -74,7 +74,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BlockUserMeta } from '@api/v1/users/block/types';
 import { BottomMenuSheetContent } from './components';
 import CouponDetails from '../../components/Swiggy/CouponDetails';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { FlatList } from 'react-native-gesture-handler';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import { PreferenceTypes } from '../../../Preferences/types';
@@ -269,12 +269,13 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     });
   };
 
-  const [sessionId, setSessionId] = useState(Crypto.randomUUID());
-
-  const [aiAssistantSessionId, setAIAssistantSessionId] = useState(
-    Crypto.randomUUID()
+  const [sessionId, setSessionId] = useState(
+    Crypto?.randomUUID() || Math.random().toString()
   );
 
+  const [aiAssistantSessionId, setAIAssistantSessionId] = useState(
+    Crypto?.randomUUID() || Math.random().toString()
+  );
   const { mutate: initDataMutate } = useInitDataMutation();
 
   const { mutate: ignoreMutate } = useIgnoreCatfishMutation();
@@ -991,7 +992,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         {
           text: 'Restart',
           onPress: () => {
-            setAIAssistantSessionId(Crypto.randomUUID());
+            setAIAssistantSessionId(
+              Crypto?.randomUUID() || Math.random().toString()
+            );
             textInputBottomSheetRef.current?.present();
           },
         },
@@ -1195,13 +1198,13 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
             readReceiptState={readReceiptState}
             showWeMetNewBadge={userAppConfig?.showWeMetNewBadge ?? false}
             showWeMet={
-              selfUserData
-                ? !!selfUserData[0].weMetState &&
+              selfUserData && selfUserData.length > 0
+                ? !!selfUserData[0]?.weMetState &&
                   ![
                     'NOT_ELIGIBLE',
                     'RESPONDED_IN_CR_YES',
                     'RESPONDED_NOT_IN_CR_YES',
-                  ].includes(selfUserData[0].weMetState)
+                  ].includes(selfUserData[0]?.weMetState)
                 : false
             }
             onPressActivateReadReceipt={onPressActivateReadReceipt}
@@ -1333,7 +1336,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         onPressAskMeAnything={onPressAskMeAnything}
         onPressPickupLineOption={onPressPickupLineOption}
         onDismiss={() => {
-          if (resetSessionRef.current) setSessionId(Crypto.randomUUID());
+          if (resetSessionRef.current)
+            setSessionId(Crypto?.randomUUID() || Math.random().toString());
         }}
       />
 
@@ -1348,7 +1352,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         }}
         onPressPickupLineBottomSheetBack={onPressPickupLineBottomSheetBack}
         onDismiss={() => {
-          if (resetSessionRef.current) setSessionId(Crypto.randomUUID());
+          if (resetSessionRef.current)
+            setSessionId(Crypto?.randomUUID() || Math.random().toString());
         }}
       />
       <BottomSheet ref={textInputBottomSheetRef}>

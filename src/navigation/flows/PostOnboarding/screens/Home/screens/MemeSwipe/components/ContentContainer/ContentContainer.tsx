@@ -26,6 +26,7 @@ import LockedInsightsBottomSheet from '../LockedInsightsBottomSheet';
 import LockedInsightsWidget from '../LockedInsightsWidget';
 import MatchWidget from '../MatchWidget';
 import MatchWidgetVisibilityDetector from '../MatchWidgetVisibilityDetector';
+import MemeFailReloadCard from '../MemeFailReloadCard';
 import MemeLoadingFallback from '../MemeLoadingFallback';
 import { MemeSwipeAction } from '../../types';
 import { NavigationProp } from '../../types';
@@ -35,7 +36,6 @@ import { addScreenshotListener } from 'react-native-detector';
 import { primitiveStorage } from '@storage';
 import { useMemeShareSheet } from '../../providers';
 import { useQueryClient } from '@tanstack/react-query';
-import MemeFailReloadCard from '../MemeFailReloadCard';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;

@@ -8,7 +8,7 @@ import { colors, dimensions } from '@foundation';
 import { FlatList, Pressable, View } from 'react-native';
 import * as MediaLibrary from 'expo-media-library';
 import { useEffect, useState } from 'react';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import styles from './styles';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

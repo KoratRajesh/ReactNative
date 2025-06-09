@@ -9,7 +9,7 @@
     <key>EXUpdatesLaunchWaitMs</key>
     <integer>30000</integer>
     <key>EXUpdatesRuntimeVersion</key>
-    <string>4.5.3</string>
+    <string>5.0.0</string>
     <key>EXUpdatesSDKVersion</key>
     <string>50.0.20</string>
     <key>EXUpdatesURL</key>

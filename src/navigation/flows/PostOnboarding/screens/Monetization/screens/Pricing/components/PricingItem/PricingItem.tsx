@@ -1,11 +1,11 @@
-import { Baseplan, OfferVisibleOn } from '@types';
+import { Baseplan } from '@types';
 import { Pressable, View } from 'react-native';
 import { Show, StyledText } from '@components';
 import { colors, dimensions, gradients } from '@foundation';
 import { useMemo, useState } from 'react';
 
 import ConsumableCard from '../ConsumableCard';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import FreePremiumCard from '../FreePremiumCard';
 import { LinearGradient } from 'expo-linear-gradient';
 import PopularChip from '../PopularChip';
@@ -14,7 +14,6 @@ import type { Props } from './types';
 import { ScrollView } from 'react-native-gesture-handler';
 import styles from './styles';
 import { useFetchInitData } from '@hooks';
-import { useOfferUtils } from '../../../../hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const selectionText = {
@@ -52,6 +51,7 @@ const PricingItem = ({
   selectedState,
   isPremiumNudgeVisible,
   onPressNudge,
+  getSubscriptionOfferBaseplans,
 }: Props) => {
   const normalBaseplans = useMemo(() => {
     const baseplans = skus.flatMap((item) => item.baseplans);
@@ -63,9 +63,6 @@ const PricingItem = ({
   });
 
   const [premiumHeight, setPremiumHeight] = useState(190);
-  const { getSubscriptionOfferBaseplans } = useOfferUtils({
-    parentScreen: OfferVisibleOn.PURCHASE_SCREEN,
-  });
 
   const type = skus[0].type;
   const groupType = useMemo(() => skus[0].groupType, [skus]);

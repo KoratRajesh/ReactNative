@@ -56,7 +56,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AiInputRef } from './components/InputBox/types';
 import { Alert } from 'react-native';
 import AnimatedLottieView from 'lottie-react-native';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
 import LottieView from 'lottie-react-native';
 import { Props } from './types';
@@ -547,6 +547,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
           >
             <LottieView
               autoPlay
+              renderMode="HARDWARE"
               resizeMode="contain"
               source={require('@lottie/ai-chat/ai-typing.json')}
               style={styles.aiTyping}
@@ -658,7 +659,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
           >
             <FastImage source={{ uri: avatarUrl }} style={styles.avatar} />
           </View>
-          <OutlinedText>{name}</OutlinedText>
+          <OutlinedText debounce>{name}</OutlinedText>
           <Show when={data?.botType != 'cupid'}>
             <View
               style={{

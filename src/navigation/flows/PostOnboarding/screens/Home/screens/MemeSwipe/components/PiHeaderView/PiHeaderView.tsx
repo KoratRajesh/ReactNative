@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { PostOnboardingNavigationProp } from '@navigation/flows/PostOnboarding/types';
 import { Pressable } from 'react-native';
 import { StyledText } from '@components';

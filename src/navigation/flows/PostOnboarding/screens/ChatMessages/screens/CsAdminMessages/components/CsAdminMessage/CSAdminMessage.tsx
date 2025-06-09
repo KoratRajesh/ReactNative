@@ -4,7 +4,7 @@ import CommunityBubble from '../../../CommunityChat/components/CommunityBubble/C
 import { useCallback, useMemo } from 'react';
 import { Show, StyledText } from '@components';
 import { ResizeMode } from 'expo-av';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { Video } from 'expo-av';
 import styles from './styles';
 import { Media, CsNotifMedia, CsNotifMediaMessage } from '@types';

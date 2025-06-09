@@ -2,7 +2,7 @@ import { Divider, EditIcon, IconButton, Show, StyledText } from '@components';
 import { Pressable, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
 
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { Props } from './types';
 import styles from './styles';
 import { useAIPromptCache } from '@hooks';
@@ -12,10 +12,10 @@ const SinglePrompt = ({ prompt, onPressEdit, onPressAi }: Props) => {
   const { data: aiCache } = useAIPromptCache();
   const showAiNudge = useMemo(() => {
     const isSuperbAnswer = aiCache?.cache.some(
-      (item) => item.prompt === prompt.prompt
+      (item) => item.prompt === prompt.prompt && !prompt.is_external
     );
     return !isSuperbAnswer;
-  }, [aiCache?.cache, prompt.prompt]);
+  }, [aiCache?.cache, prompt.is_external, prompt.prompt]);
 
   return (
     <View style={styles.wrapper}>

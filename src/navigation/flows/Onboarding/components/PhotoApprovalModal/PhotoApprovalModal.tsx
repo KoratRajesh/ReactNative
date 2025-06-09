@@ -1,6 +1,6 @@
 import { View, Animated } from 'react-native';
 import styles from './styles';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { BaseButton, StyledText } from '@components';
 import { useEffect, useMemo, useRef } from 'react';
 import { useAppAssets, useUserDetailsQuery } from '@hooks';

@@ -20,7 +20,7 @@ const colorSchemes = {
   blue: {
     backgroundGradientColor: [colors.primary.yaleBlue, colors.primary.yaleBlue],
     contentColor: colors.monoVariants.chillGrey_1,
-    disabledContentColor: colors.typography.blueDisabled,
+    disabledContentColor: colors.background.blueDisabled,
     disabledBackgroundColor: colors.primary.blueShadesBlue_10,
     loaderColor: colors.common.white,
     disabledLoaderColor: colors.primary.yaleBlue,

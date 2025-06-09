@@ -110,7 +110,7 @@ const Navigator = () => {
   const { data: forceUpdateData } = useNoAuthForceUpdateVersion();
 
   useEffect(() => {
-    if (forceUpdateData?.show) {
+    if (forceUpdateData?.show && !__DEV__) {
       forceUpdateRef.current?.present();
     }
   }, [forceUpdateData]);

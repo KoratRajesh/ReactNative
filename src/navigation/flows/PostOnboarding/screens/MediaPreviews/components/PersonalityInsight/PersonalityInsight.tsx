@@ -1,17 +1,19 @@
-import { Animated, Dimensions, Platform, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import styles from './styles';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { MemeInsight } from '@api/v2/meme-insights/types';
-import FastImage from 'react-native-fast-image';
-import { FlatList } from 'react-native-gesture-handler';
+
+import { Animated, Dimensions, Platform, View } from 'react-native';
 import { CardProps, Props } from './types';
-import Header from '../Header';
-import Footer from '../Footer';
 import { HighlightedText, Show, StyledText } from '@components';
+import { useCallback, useEffect, useRef, useState } from 'react';
+
+import FastImage from '@d11/react-native-fast-image';
+import { FlatList } from 'react-native-gesture-handler';
+import Footer from '../Footer';
+import Header from '../Header';
+import { LinearGradient } from 'expo-linear-gradient';
+import { MemeInsight } from '@api/v2/meme-insights/types';
 import { colors } from '@foundation';
 import { convertBase100ToHex } from '@utils';
-import { LinearGradient } from 'expo-linear-gradient';
+import styles from './styles';
 
 const { width } = Dimensions.get('window');
 const itemWidth = width - 40;

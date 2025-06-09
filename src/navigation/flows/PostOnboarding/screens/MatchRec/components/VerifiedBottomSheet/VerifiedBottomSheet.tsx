@@ -1,5 +1,5 @@
 import { BaseButton, Show, StyledText } from '@components';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { useUserDetailsQuery } from '@hooks';
 import AnimatedLottieView from 'lottie-react-native';

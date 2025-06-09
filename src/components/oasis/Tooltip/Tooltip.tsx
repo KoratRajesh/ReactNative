@@ -11,7 +11,7 @@ import { dimensions, innerShadows } from '@foundation';
 import type { Props } from './types';
 import { LinearGradient } from 'expo-linear-gradient';
 import { InnerShadowView } from '../ShadowView';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 
 const TIP_SIZE = dimensions[4.5];
 

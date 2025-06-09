@@ -3,7 +3,7 @@ import { Props } from './types';
 import styles from './styles';
 import { Show } from '@components';
 import { useVariableValue } from '@devcycle/react-native-client-sdk';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 
 const MemeActionBar = ({
   isBookmarked,

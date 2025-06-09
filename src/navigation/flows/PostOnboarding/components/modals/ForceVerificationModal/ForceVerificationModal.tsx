@@ -5,7 +5,7 @@ import { Pressable, StyleSheet } from 'react-native';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { useAppAssets, useAuth, useUserDetailsQuery } from '@hooks';
 
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { ProfileProgressRing } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components/Avatar';
 import { getAge } from '@utils';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

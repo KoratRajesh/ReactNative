@@ -29,9 +29,13 @@ export enum AppsFlyerCampaignEnum {
 }
 
 export enum EventEnum {
+  RotateRefreshTokenFailed = 'ROTATE_REFRESH_TOKEN_FAILED',
   ApiClientDuplicateRequest = 'API_CLIENT_DUPLICATE_REQUEST',
   FcmRegisterRequest = 'FCM_REGISTER_REQUEST',
   PostLocationDataRequest = 'POST_LOCATION_DATA_REQUEST',
+  NoUpdateAvailable = 'NO_UPDATE_AVAILABLE',
+  GotInvalidToken = 'GOT_INVALID_TOKEN',
+  ApiFailed = 'API_FAILED',
 
   AIPromptFeedback = 'AI Prompt Feedback',
   // app

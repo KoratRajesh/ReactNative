@@ -1,9 +1,10 @@
 import { Pressable, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
-import styles from './styles';
-import { Props } from './types';
 import { RefreshIcon, StyledText } from '@components';
+
+import FastImage from '@d11/react-native-fast-image';
+import { Props } from './types';
 import { colors } from '@foundation';
+import styles from './styles';
 
 const MemeFailReloadCard = ({ onPressRetry }: Props) => {
   return (

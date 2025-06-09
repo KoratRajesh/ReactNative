@@ -25,7 +25,7 @@ const Footer = ({ currentStep, changeStep, isLoading, totalSteps }: Props) => {
           size="xl"
           icon={
             <View style={styles.leftIcon}>
-              <ArrowIcon size={ICON_SIZE} />
+              <ArrowIcon color={colors.common.white} size={ICON_SIZE} />
             </View>
           }
           onPress={() => changeStep('decrease')}

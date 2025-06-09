@@ -8,7 +8,8 @@ import {
 } from '@components';
 import { View } from 'react-native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import { ResizeMode, Video } from 'expo-av';
+
+import FastImage from '@d11/react-native-fast-image';
 import type { Props } from './types';
 import { dimensions } from '@foundation';
 import styles from './styles';
@@ -17,7 +18,6 @@ import { useQueryClient } from '@providers';
 import { useRealm } from '@realm/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AnalyticsManager, EventEnum } from '@managers';
-import FastImage from 'react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 
 const OVERLAY = [

@@ -9,4 +9,5 @@ export interface Props extends StyledTextProps {
   shadowVariant?: keyof typeof typographyShadows;
   style?: TextStyle;
   wrapperStyle?: ViewStyle;
+  debounce?: boolean;
 }

@@ -10,7 +10,7 @@ import { Modal, View } from 'react-native';
 import { useCallback, useEffect } from 'react';
 import { useSaveAltEmailMutation, useUserDetailsQuery } from '@hooks';
 
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { Props } from './types';
 import { QueryKeyGenerator } from '@utils';
 import Toast from 'react-native-toast-message';

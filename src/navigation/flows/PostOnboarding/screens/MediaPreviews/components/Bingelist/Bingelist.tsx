@@ -1,13 +1,15 @@
-import { Dimensions, Platform, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
-import { useCallback, useEffect, useRef, useState } from 'react';
 import * as Haptics from 'expo-haptics';
-import { FlatList } from 'react-native-gesture-handler';
-import styles from './styles';
+
+import { Dimensions, Platform, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+
 import { Animated } from 'react-native';
-import { Props } from './types';
-import Header from '../Header';
+import FastImage from '@d11/react-native-fast-image';
+import { FlatList } from 'react-native-gesture-handler';
 import Footer from '../Footer';
+import Header from '../Header';
+import { Props } from './types';
+import styles from './styles';
 
 const { width } = Dimensions.get('window');
 const itemWidth = width - 128;

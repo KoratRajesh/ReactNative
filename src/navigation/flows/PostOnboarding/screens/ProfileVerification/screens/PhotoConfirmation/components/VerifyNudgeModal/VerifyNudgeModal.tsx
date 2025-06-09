@@ -4,7 +4,7 @@ import { BaseButton, RestoreIcon, StyledText } from '@components';
 import { Props } from './types';
 import { useInitDataMutation, useUserDetailsQuery } from '@hooks';
 import { useMemo } from 'react';
-import FastImage from 'react-native-fast-image';
+import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
 
