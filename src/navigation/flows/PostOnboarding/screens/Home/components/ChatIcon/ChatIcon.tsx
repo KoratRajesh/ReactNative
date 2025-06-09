@@ -5,10 +5,13 @@ import Animated, {
   interpolateColor,
   useAnimatedProps,
 } from 'react-native-reanimated';
-import { useRef } from 'react';
 
 import { useTabBarIconAnimation } from '../../hooks';
+
+import { animatedIconPropAdapter } from '@utils';
+
 import { borderRadii, colors, dimensions } from '@foundation';
+
 import firestore from '@react-native-firebase/firestore';
 import type { TabBarIconProps } from '../types';
 import {
@@ -17,20 +20,17 @@ import {
   useUserDetailsQuery,
 } from '@hooks';
 import { useEffect, useState } from 'react';
+
 import { Show } from '@components';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const AnimatedRect = Animated.createAnimatedComponent(Rect);
 
 const ChatIcon = ({ isActive }: TabBarIconProps) => {
-  const pathRef = useRef(null); // Ref for AnimatedPath
-  const dot1Ref = useRef(null); // Ref for first dot Rect
-  const topLineRef = useRef(null); // Ref for top line Rect
-  const dot2Ref = useRef(null); // Ref for second dot Rect
-  const bottomLineRef = useRef(null); // Ref for bottom line Rect
-
   const activeAnimation = useTabBarIconAnimation({ isActive });
+
   const { data: unreadData } = useChatUnreadQuery();
+
   const [isUnread, setIsUnread] = useState(false);
 
   const { data: userId } = useUserDetailsQuery({
@@ -39,6 +39,7 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
   });
 
   const { data: csChatroomId } = useCSChatRoomIdQuery();
+  const fillColor = colors.common.transparent;
 
   useEffect(() => {
     const query = firestore()
@@ -73,31 +74,39 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
     };
   }, [csChatroomId, userId, unreadData]);
 
-  const shapeProps = useAnimatedProps(() => {
-    return {
-      fill: interpolateColor(
-        activeAnimation.value,
-        [0, 1],
-        [colors.background.tidalGreen, colors.primary.blueShadesBlue_8]
-      ),
-      stroke: interpolateColor(
-        activeAnimation.value,
-        [0, 1],
-        [colors.greenShades.gShadesGreen_4, colors.primary.yaleBlue]
-      ),
-    };
-  });
+  const shapeProps = useAnimatedProps(
+    () => {
+      return {
+        fill: interpolateColor(
+          activeAnimation.value,
+          [0, 1],
+          [fillColor, colors.primary.blueShadesBlue_8]
+        ),
+        stroke: interpolateColor(
+          activeAnimation.value,
+          [0, 1],
+          [colors.greenShades.gShadesGreen_4, colors.primary.yaleBlue]
+        ),
+      };
+    },
+    [],
+    animatedIconPropAdapter
+  );
 
-  const dotAnimationProps = useAnimatedProps(() => {
-    return {
-      fill: interpolateColor(
-        activeAnimation.value,
-        [0, 1],
-        [colors.greenShades.gShadesGreen_4, colors.primary.yaleBlue]
-      ),
-      opacity: interpolate(activeAnimation.value, [0, 1], [1, 0]),
-    };
-  });
+  const dotAnimationProps = useAnimatedProps(
+    () => {
+      return {
+        fill: interpolateColor(
+          activeAnimation.value,
+          [0, 1],
+          [colors.greenShades.gShadesGreen_4, colors.primary.yaleBlue]
+        ),
+        opacity: activeAnimation.value,
+      };
+    },
+    [],
+    animatedIconPropAdapter
+  );
 
   const topLineProps = useAnimatedProps(() => {
     return {
@@ -120,13 +129,11 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
     <View style={{ aspectRatio: 24 / 25, width: dimensions[6] }}>
       <Svg fill="none" height="100%" viewBox="0 0 24 25" width="100%">
         <AnimatedPath
-          ref={pathRef}
           animatedProps={shapeProps}
           d="m1.475 16.068-.006-.016v-.001a10.966 10.966 0 0 1-.358-7.587 11.2 11.2 0 0 1 4.68-6.06A11.583 11.583 0 0 1 13.35.678c2.649.31 5.102 1.52 6.932 3.418a11.067 11.067 0 0 1 3.094 6.966 11.015 11.015 0 0 1-2.166 7.294 11.412 11.412 0 0 1-6.432 4.253c-2.48.61-5.006.21-7.375-.86l-.247.547.247-.547a.987.987 0 0 0-1.076.177c-1.059.982-2.007 1.346-2.854 1.445-.793.093-1.535-.039-2.29-.198.796-1.1.964-2.459.906-3.683-.061-1.28-.375-2.511-.582-3.322l-.004-.015-.01-.044-.019-.042Z"
           strokeWidth={1.2}
         />
         <AnimatedRect
-          ref={dot1Ref}
           animatedProps={dotAnimationProps}
           height={1.4}
           rx={0.7}
@@ -135,7 +142,6 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
           y={9.231}
         />
         <AnimatedRect
-          ref={topLineRef}
           animatedProps={topLineProps}
           fill={lineFillColor}
           height={1.4}
@@ -143,7 +149,6 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
           y={9.231}
         />
         <AnimatedRect
-          ref={dot2Ref}
           animatedProps={dotAnimationProps}
           height={1.4}
           rx={0.7}
@@ -152,7 +157,6 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
           y={12.923}
         />
         <AnimatedRect
-          ref={bottomLineRef}
           animatedProps={bottomLineProps}
           fill={lineFillColor}
           height={1.4}
@@ -161,21 +165,23 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
           y={12.923}
         />
       </Svg>
-      <Show when={isUnread}>
-        <View
-          style={{
-            position: 'absolute',
-            backgroundColor: colors.semantics.cinnamonRed,
-            borderColor: colors.background.tidalGreen,
-            borderWidth: 1.6,
-            height: dimensions[3],
-            width: dimensions[3],
-            borderRadius: borderRadii['full'],
-            top: -3,
-            right: -3,
-          }}
-        />
-      </Show>
+      {
+        <Show when={isUnread}>
+          <View
+            style={{
+              position: 'absolute',
+              backgroundColor: colors.semantics.cinnamonRed,
+              borderColor: colors.background.tidalGreen,
+              borderWidth: 1.6,
+              height: dimensions[3],
+              width: dimensions[3],
+              borderRadius: borderRadii['full'],
+              top: -3,
+              right: -3,
+            }}
+          />
+        </Show>
+      }
     </View>
   );
 };

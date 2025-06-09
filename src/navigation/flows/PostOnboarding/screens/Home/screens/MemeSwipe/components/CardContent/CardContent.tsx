@@ -1,6 +1,6 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
-import { Blurhash } from 'react-native-blurhash';
+// import { Blurhash } from 'react-native-blurhash';
 import styles from './styles';
 // import RnVideo from 'react-native-video';
 import type { Props } from './types';
@@ -13,7 +13,7 @@ import { AVPlaybackStatus, ResizeMode, Video } from 'expo-av';
 const CardContent = forwardRef<Video, Props>(
   (
     {
-      blurhash,
+      // blurhash,
       contentUrl,
       isMuted,
       isVideo,
@@ -49,7 +49,7 @@ const CardContent = forwardRef<Video, Props>(
         isLooping
         isMuted={isMuted}
         progressUpdateIntervalMillis={100}
-        resizeMode={ResizeMode.CONTAIN}
+        resizeMode={ResizeMode.COVER}
         shouldPlay={shouldPlay}
         source={{ uri: contentUrl }}
         onLoad={() => setLoading(false)}
@@ -79,8 +79,8 @@ const CardContent = forwardRef<Video, Props>(
             />
           </View>
         </Show>
-        <Blurhash blurhash={blurhash} style={StyleSheet.absoluteFillObject} />
-        <View style={{ flex: 1, opacity: isFirst ? 1 : 0 }}>
+        {/* <Blurhash blurhash={blurhash} style={StyleSheet.absoluteFillObject} /> */}
+        <View style={{ flex: 1, opacity: isFirst ? 1 : 1 }}>
           {renderedContent}
         </View>
       </View>
