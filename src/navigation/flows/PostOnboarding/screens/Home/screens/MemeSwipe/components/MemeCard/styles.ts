@@ -100,9 +100,9 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
   topGradient: {
-    left: 10,
+    left: dimensions[2],
     position: 'absolute',
-    top: 10,
+    top: dimensions[2],
   },
   wrapper: {
     flex: 1,

@@ -80,7 +80,7 @@ const CardContent = forwardRef<Video, Props>(
           </View>
         </Show>
         {/* <Blurhash blurhash={blurhash} style={StyleSheet.absoluteFillObject} /> */}
-        <View style={{ flex: 1, opacity: isFirst ? 1 : 0 }}>
+        <View style={{ flex: 1, opacity: isFirst ? 1 : 1 }}>
           {renderedContent}
         </View>
       </View>

@@ -15,7 +15,7 @@ import { useContext } from 'react';
 const SCREEN_WIDTH = Dimensions.get('screen').width;
 const SCREEN_HEIGHT = Dimensions.get('screen').height;
 const SWIPE_THRESHOLD_X = SCREEN_WIDTH * 0.2;
-const SWIPE_THRESHOLD_Y = 70;
+const SWIPE_THRESHOLD_Y = 60;
 const EXIT_DISTANCE_X = SCREEN_WIDTH * 1.5;
 const EXIT_DISTANCE_Y = SCREEN_HEIGHT * 1.5;
 
@@ -59,6 +59,7 @@ const useCardSwipeGesture = ({
       { duration: 400 },
       (thresholdReached) => {
         if (thresholdReached) {
+          runOnJS(triggerHapticFeedback)();
           translationX.value = withTiming(
             -EXIT_DISTANCE_X,
             { duration: 100 },
@@ -67,7 +68,7 @@ const useCardSwipeGesture = ({
                 isAnimating.value = false;
                 if (onSwipe) runOnJS(onSwipe)('SNOOZE');
                 translationX.value = withDelay(
-                  300,
+                  400,
                   withSpring(0, springConfig)
                 );
               }
@@ -87,6 +88,7 @@ const useCardSwipeGesture = ({
       { duration: 400 },
       (thresholdReached) => {
         if (thresholdReached) {
+          runOnJS(triggerHapticFeedback)();
           translationX.value = withTiming(
             EXIT_DISTANCE_X,
             { duration: 100 },
@@ -95,7 +97,7 @@ const useCardSwipeGesture = ({
                 isAnimating.value = false;
                 if (onSwipe) runOnJS(onSwipe)('SCHMOOZE');
                 translationX.value = withDelay(
-                  300,
+                  400,
                   withSpring(0, springConfig)
                 );
               }
@@ -114,6 +116,7 @@ const useCardSwipeGesture = ({
       { duration: 400 },
       (thresholdReached) => {
         if (thresholdReached) {
+          runOnJS(triggerHapticFeedback)();
           translationY.value = withTiming(
             -EXIT_DISTANCE_Y,
             { duration: 100 },
@@ -122,7 +125,7 @@ const useCardSwipeGesture = ({
                 isAnimating.value = false;
                 if (onSwipe) runOnJS(onSwipe)('RELATE');
                 translationY.value = withDelay(
-                  300,
+                  400,
                   withSpring(0, springConfig)
                 );
               }
@@ -140,16 +143,30 @@ const useCardSwipeGesture = ({
   const doubleTapGesture = Gesture.Tap()
     .numberOfTaps(2)
     .onEnd(() => {
-      runOnJS(triggerHapticFeedback)();
-      const animationEndCallback = (hasFinished: boolean) => {
-        if (hasFinished && onSwipe) {
-          runOnJS(onSwipe)('RELATE');
+      if (isAnimating.value || isRelateDisabled) return;
+      isAnimating.value = true;
+      translationY.value = withTiming(
+        -SWIPE_THRESHOLD_Y,
+        { duration: 400 },
+        (thresholdReached) => {
+          if (thresholdReached) {
+            runOnJS(triggerHapticFeedback)();
+            translationY.value = withTiming(
+              -EXIT_DISTANCE_Y,
+              { duration: 100 },
+              (hasFinished) => {
+                if (hasFinished) {
+                  isAnimating.value = false;
+                  if (onSwipe) runOnJS(onSwipe)('RELATE');
+                  translationY.value = withDelay(
+                    400,
+                    withSpring(0, springConfig)
+                  );
+                }
+              }
+            );
+          }
         }
-      };
-      doubleTapOpacity.value = withTiming(1, { duration: 600 });
-      doubleTapOffsetY.value = withDelay(
-        600,
-        withTiming(-1000, { duration: 600 }, animationEndCallback)
       );
     });
 
