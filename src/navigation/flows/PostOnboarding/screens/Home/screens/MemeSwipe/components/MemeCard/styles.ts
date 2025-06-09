@@ -55,9 +55,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
   },
   footerBlur: { flex: 1, width: '100%' },
-  footerInfoView: {
-    height: 68,
-  },
   gradient: {
     ...StyleSheet.absoluteFillObject,
   },
@@ -75,9 +72,6 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingEnd: dimensions[3],
     paddingTop: dimensions[2.5],
-  },
-  headerInfoView: {
-    height: 44,
   },
   lottie: {
     height: dimensions[20],
@@ -107,7 +101,7 @@ const styles = StyleSheet.create({
   wrapper: {
     flex: 1,
     paddingBottom: 68, //meme reactions bar
-    paddingTop: 44, // handleName bar
+    paddingTop: 38, // handleName bar
   },
 });
 

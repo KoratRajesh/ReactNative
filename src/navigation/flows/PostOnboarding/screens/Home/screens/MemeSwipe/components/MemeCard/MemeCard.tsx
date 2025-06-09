@@ -343,7 +343,7 @@ const MemeCard = ({
           </Animated.View>
         </CardContentOverlay>
       </CardFrame>
-      <Show animate delay={150} when={data.bucket !== 'exhaustion' && isFirst}>
+      <Show animate delay={120} when={data.bucket !== 'exhaustion' && isFirst}>
         <ReAnimated.View
           style={[bottomOverlayDoubleTapStyles, buttonOverlayStyles]}
         >

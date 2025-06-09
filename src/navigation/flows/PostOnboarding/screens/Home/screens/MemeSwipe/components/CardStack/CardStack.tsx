@@ -2,7 +2,14 @@ import * as Haptics from 'expo-haptics';
 
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Dimensions, View } from 'react-native';
-import { createRef, ReactNode, useContext, useEffect, useRef } from 'react';
+import {
+  createRef,
+  JSX,
+  ReactNode,
+  useContext,
+  useEffect,
+  useRef,
+} from 'react';
 
 import { CompleteProfileCard } from '../CompleteProfileCard';
 import LastMemeCard from '../LastMemeCard';
@@ -36,7 +43,7 @@ const memeExhaustBucketList: string[] = [
 ];
 const SCREEN_WIDTH = Dimensions.get('screen').width;
 const X_CUTOFF = SCREEN_WIDTH * 0.2;
-const Y_CUTOFF = 70;
+const Y_CUTOFF = 60;
 
 const MAX_RENDERED_MEMES = 3;
 export interface SwipeableHandle {

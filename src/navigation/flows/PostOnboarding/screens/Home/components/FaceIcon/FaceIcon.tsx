@@ -4,11 +4,9 @@ import Animated, {
   interpolateColor,
   useAnimatedProps,
 } from 'react-native-reanimated';
+import { useRef } from 'react';
 
 import { useTabBarIconAnimation } from '../../hooks';
-
-import { animatedIconPropAdapter } from '@utils';
-
 import { colors } from '@foundation';
 
 import type { TabBarIconProps } from '../types';
@@ -24,25 +22,27 @@ const strokeGreenColor = colors.greenShades.gShadesGreen_4;
 const strokeBlueColor = colors.primary.yaleBlue;
 
 const FaceIcon = ({ isActive }: TabBarIconProps) => {
+  const circleRef = useRef(null); // Ref for AnimatedCircle
+  const ellipseLeftRef = useRef(null); // Ref for left eye Ellipse
+  const ellipseRightRef = useRef(null); // Ref for right eye Ellipse
+  const pathRef = useRef(null); // Ref for AnimatedPath
+
   const activeAnimation = useTabBarIconAnimation({ isActive });
-  const faceColorProps = useAnimatedProps(
-    () => {
-      return {
-        fill: interpolateColor(
-          activeAnimation.value,
-          [0, 1],
-          [fillColor, fillBlueColor]
-        ),
-        stroke: interpolateColor(
-          activeAnimation.value,
-          [0, 1],
-          [strokeGreenColor, strokeBlueColor]
-        ),
-      };
-    },
-    [],
-    animatedIconPropAdapter
-  );
+
+  const faceColorProps = useAnimatedProps(() => {
+    return {
+      fill: interpolateColor(
+        activeAnimation.value,
+        [0, 1],
+        [fillColor, fillBlueColor]
+      ),
+      stroke: interpolateColor(
+        activeAnimation.value,
+        [0, 1],
+        [strokeGreenColor, strokeBlueColor]
+      ),
+    };
+  });
 
   const eyeProps = useAnimatedProps(() => {
     return {
@@ -51,28 +51,25 @@ const FaceIcon = ({ isActive }: TabBarIconProps) => {
     };
   });
 
-  const smileProps = useAnimatedProps(
-    () => {
-      return {
-        fill: interpolateColor(
-          activeAnimation.value,
-          [0, 1],
-          [colors.common.transparent, colors.common.white]
-        ),
-        stroke: interpolateColor(
-          activeAnimation.value,
-          [0, 1],
-          [strokeGreenColor, colors.primary.yaleBlue]
-        ),
-      };
-    },
-    [],
-    animatedIconPropAdapter
-  );
+  const smileProps = useAnimatedProps(() => {
+    return {
+      fill: interpolateColor(
+        activeAnimation.value,
+        [0, 1],
+        [colors.common.transparent, colors.common.white]
+      ),
+      stroke: interpolateColor(
+        activeAnimation.value,
+        [0, 1],
+        [strokeGreenColor, colors.primary.yaleBlue]
+      ),
+    };
+  });
 
   return (
     <Svg fill="none" height={24} width={24}>
       <AnimatedCircle
+        ref={circleRef}
         animatedProps={faceColorProps}
         cx={12}
         cy={12}
@@ -80,18 +77,21 @@ const FaceIcon = ({ isActive }: TabBarIconProps) => {
         strokeWidth={1.2}
       />
       <AnimatedEllipse
+        ref={ellipseLeftRef}
         animatedProps={eyeProps}
         cx={7.5}
         fill={!isActive ? strokeGreenColor : colors.primary.yaleBlue}
         rx={1.5}
       />
       <AnimatedEllipse
+        ref={ellipseRightRef}
         animatedProps={eyeProps}
         cx={16.5}
         fill={!isActive ? strokeGreenColor : colors.primary.yaleBlue}
         rx={1.5}
       />
       <AnimatedPath
+        ref={pathRef}
         animatedProps={smileProps}
         stroke="#000"
         strokeLinecap={isActive ? undefined : 'round'}
