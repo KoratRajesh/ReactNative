@@ -117,8 +117,8 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
     : colors.primary.yaleBlue;
 
   return (
-    <View style={{ aspectRatio: 24 / 25, width: dimensions[6] }}>
-      <Svg fill="none" height="100%" viewBox="0 0 24 25" width="100%">
+    <View style={{ aspectRatio: 1, width: dimensions[6] }}>
+      <Svg fill="none" height="100%" viewBox="0 0 24 24" width="100%">
         <AnimatedPath
           ref={pathRef}
           animatedProps={shapeProps}

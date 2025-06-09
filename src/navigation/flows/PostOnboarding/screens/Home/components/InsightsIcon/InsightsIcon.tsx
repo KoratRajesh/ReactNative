@@ -38,8 +38,8 @@ const InsightsIcon = ({ isActive }: TabBarIconProps) => {
   });
 
   return (
-    <View style={{ aspectRatio: 24 / 25, width: 27 }}>
-      <Svg fill="none" height="100%" viewBox="0 0 25 24" width="100%">
+    <View style={{ aspectRatio: 1, width: 24 }}>
+      <Svg fill="none" height="100%" viewBox="0 0 24 24" width="100%">
         <AnimatedPath
           ref={starPathRef}
           animatedProps={starProps}

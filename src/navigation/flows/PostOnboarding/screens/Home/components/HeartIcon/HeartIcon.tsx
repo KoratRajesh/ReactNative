@@ -45,8 +45,8 @@ const HeartIcon = ({ isActive }: TabBarIconProps) => {
   });
 
   return (
-    <View style={{ aspectRatio: 25 / 25, width: 25 }}>
-      <Svg fill="none" height="100%" viewBox="0 0 25 25" width="100%">
+    <View style={{ aspectRatio: 1, width: 24 }}>
+      <Svg fill="none" height="100%" viewBox="0 0 24 24" width="100%">
         <AnimatedPath
           ref={pathRef}
           animatedProps={shapeProps}
