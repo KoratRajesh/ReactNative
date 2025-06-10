@@ -395,6 +395,9 @@ const ApiClient = async <TResponse>(
           authToken: authToken,
           apiPath: apiPath,
           currentAuthToken: primitiveStorage.getString(StorageKeys.AuthToken),
+          authTokenExpiryTime: primitiveStorage.getNumber(
+            StorageKeys.AuthTokenExpiryTime
+          ),
         },
       });
     } else {
