@@ -91,6 +91,19 @@ class MainActivity : ReactActivity() {
         mainComponentName,
         fabricEnabled
       ) {
+        override fun onCreate(savedInstanceState: Bundle?) {
+          super.onCreate(savedInstanceState)
+
+          // ✅ Your custom logic here
+          Log.d("Delegate", "ReactActivityDelegate has been created")
+        }
+
+        override fun loadApp(appKey: String?) {
+          super.loadApp(appKey)
+          notifyReactReady()
+          // ✅ Code that depends on React instance being loaded
+          Log.d("Delegate", "React app loaded")
+        }
         override fun createRootView(): ReactRootView? {
           val rootView = super.createRootView()
           if (rootView != null) {
