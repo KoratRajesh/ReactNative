@@ -24,6 +24,20 @@ class MainActivity : ReactActivity() {
     private var isSplashShown = false
   }
   
+  private fun notifyReactReady() {
+    // Directly notify the splash activity that React is ready
+    try {
+      // Try to find splash instance and call onReactReady
+      val splashField = SplashActivity::class.java.getDeclaredField("splashInstance")
+      splashField.isAccessible = true
+      val splashInstance = splashField.get(null) as? SplashActivity
+      splashInstance?.onReactReady()
+    } catch (e: Exception) {
+      // Fallback: dismiss splash directly if instance communication fails
+      SplashActivity.dismissSplash()
+    }
+  }
+  
   override fun onCreate(savedInstanceState: Bundle?) {
 //    setTheme(R.style.SplashTheme);
     overridePendingTransition(0, 0);
@@ -85,6 +99,8 @@ class MainActivity : ReactActivity() {
                 override fun onViewAttachedToWindow(v: View) {
                   UiThreadUtil.runOnUiThread {
                     window.setBackgroundDrawable(null)
+                    // Notify splash that React is ready
+                    notifyReactReady()
                   }
                 }
                 override fun onViewDetachedFromWindow(v: View) {}
@@ -96,6 +112,8 @@ class MainActivity : ReactActivity() {
                 override fun onReactContextInitialized(context: ReactContext) {
                   UiThreadUtil.runOnUiThread {
                     window.setBackgroundDrawable(null)
+                    // Notify splash that React is ready
+                    notifyReactReady()
                   }
                   reactInstanceManager.removeReactInstanceEventListener(this)
                 }
