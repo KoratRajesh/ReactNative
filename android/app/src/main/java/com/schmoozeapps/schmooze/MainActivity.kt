@@ -1,10 +1,13 @@
 package com.schmoozeapps.schmooze
 
 import android.content.Intent
+import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
+import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
 import com.facebook.react.ReactInstanceEventListener
@@ -16,13 +19,38 @@ import com.facebook.react.defaults.DefaultReactActivityDelegate
 import com.google.firebase.messaging.FirebaseMessaging
 import com.webengage.sdk.android.WebEngage
 import expo.modules.ReactActivityDelegateWrapper
+import android.widget.FrameLayout
+import android.widget.ProgressBar
 
 
 class MainActivity : ReactActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
-//    setTheme(R.style.SplashTheme);
     overridePendingTransition(0, 0);
     super.onCreate(null)
+    val frameLayout = FrameLayout(this)
+    frameLayout.layoutParams = ViewGroup.LayoutParams(
+      ViewGroup.LayoutParams.MATCH_PARENT,
+      ViewGroup.LayoutParams.MATCH_PARENT
+    )
+
+    val backgroundView = View(this)
+    backgroundView.layoutParams = FrameLayout.LayoutParams(
+      FrameLayout.LayoutParams.MATCH_PARENT,
+      FrameLayout.LayoutParams.MATCH_PARENT
+    )
+    backgroundView.setBackgroundColor(Color.WHITE) // White background
+    frameLayout.addView(backgroundView)
+
+
+    val progressBar = ProgressBar(this)
+    val sizeInDp = 36
+    val sizeInPixels = (sizeInDp * resources.displayMetrics.density).toInt()
+    val progressBarParams = FrameLayout.LayoutParams(sizeInPixels, sizeInPixels)
+    progressBarParams.gravity = Gravity.CENTER
+    progressBar.layoutParams = progressBarParams
+    frameLayout.addView(progressBar)
+
+    setContentView(frameLayout)
     try {
       FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
         try {
