@@ -1,13 +1,17 @@
 import { Linking, Pressable, View } from 'react-native';
 import styles from './styles';
 import FastImage from '@d11/react-native-fast-image';
-import { Divider, ScreenFrame, StyledText } from '@components';
-import { colors } from '@foundation';
+import { Divider, OutlinedText, ScreenFrame, StyledText } from '@components';
+import { colors, dimensions } from '@foundation';
 
 import { Props } from './types';
 import { useAppAssets } from '@hooks';
 import { useMemo } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 const LocationBlocker = ({ route }: Props) => {
+  const { top } = useSafeAreaInsets();
+  const wrapperStyle = { top: Math.max(top, dimensions[14]) };
+
   const { data: metaLinks } = useAppAssets({ select: (data) => data.meta });
   const mediaHandlesList = useMemo(() => {
     return [
@@ -59,9 +63,19 @@ const LocationBlocker = ({ route }: Props) => {
   return (
     <ScreenFrame>
       <View style={styles.wrapper}>
+        <View style={[styles.topTitle, wrapperStyle]}>
+          <OutlinedText
+            shadowVariant="lg"
+            style={styles.outlinedText}
+            variant="h1-pro"
+          >
+            SCHMOOZE
+          </OutlinedText>
+        </View>
         <View style={styles.innerWrapper}>
           <FastImage
-            source={require('@images/location-permission-screen/location.webp')}
+            resizeMode="contain"
+            source={require('@images/location-permission-screen/location-gps.webp')}
             style={styles.image}
           />
           <View style={styles.section}>

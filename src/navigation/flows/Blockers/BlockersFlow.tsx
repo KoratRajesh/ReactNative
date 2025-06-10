@@ -11,11 +11,11 @@ import type { Props } from './types';
 import { useQueryClient } from '@providers';
 import { InitData } from '@types';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { Alert, Linking, Platform, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
+import { Alert, AppState, Linking, Platform, View } from 'react-native';
 import styles from './styles';
-import DeviceInfo from 'react-native-device-info';
 import { useEffect, useState } from 'react';
+import FastImage from '@d11/react-native-fast-image';
+import * as Location from 'expo-location';
 
 const BlockersFlow = ({ children }: Props) => {
   const { isEnabled: isLocationEnabled, enableLocation } = useLocation();
@@ -35,16 +35,30 @@ const BlockersFlow = ({ children }: Props) => {
   };
 
   const [isDeviceGpsOn, setIsDeviceGpsOn] = useState(true);
+  // const isGpsOn = useGpsStatus(2000);
+
   const checkDeviceLocationEnabled = async () => {
-    const isDeviceGpsOn = await DeviceInfo.isLocationEnabled();
+    const isDeviceGpsOn = await Location.hasServicesEnabledAsync(); //await DeviceInfo.isLocationEnabled();
     setIsDeviceGpsOn(isDeviceGpsOn);
-    console.log('=> ' + isDeviceGpsOn);
+    console.log('====> ' + isDeviceGpsOn);
   };
 
   useEffect(() => {
     checkDeviceLocationEnabled();
   }, []);
-  // Linking.openURL('android.settings.LOCATION_SOURCE_SETTINGS');
+
+  useEffect(() => {
+    const appListener = AppState.addEventListener('change', (nextAppState) => {
+      console.log(nextAppState);
+      if (nextAppState === 'active') {
+        console.log('====> active');
+        checkDeviceLocationEnabled();
+      }
+    });
+    return () => {
+      appListener.remove();
+    };
+  }, []);
 
   return (
     <Show
@@ -75,8 +89,6 @@ const DeviceLocationOffInfoView = () => {
     if (Platform.OS === 'ios') {
       await Linking.openURL('App-Prefs:Privacy&path=LOCATION'); // ⚠️ Might work in private API or older iOS versions, but WILL be rejected by App Store
     } else if (Platform.OS === 'android') {
-      // await Linking.openSettings();
-      // await Linking.openURL('android.settings.LOCATION_SOURCE_SETTINGS');
       IntentLauncher.startActivityAsync(
         IntentLauncher.ActivityAction.LOCATION_SOURCE_SETTINGS
       );
