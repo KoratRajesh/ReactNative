@@ -67,7 +67,7 @@ const CardStack = ({
   const swipeHandlerData = useContext(SwipeHandlerProviderValueContext);
   const playbackTimeMap = useRef(new Map<number, number>());
   const swipeableRefs = useRef<
-    Record<string, React.RefObject<SwipeableHandle>>
+    Record<string, React.RefObject<SwipeableHandle | null>>
   >({});
   for (let index = 0; index < maxRenderedCardsCount; index++) {
     const isFirstCard = index === 0;

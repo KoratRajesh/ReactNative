@@ -1,4 +1,4 @@
-import { Video } from 'expo-av';
+import { VideoRef } from 'react-native-video';
 import { useRef, useState } from 'react';
 import { View, Image, Pressable, StyleSheet } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
@@ -14,14 +14,14 @@ const UploadedTopMeme = ({ imageUrl, contentBlurhash, mediaType }: Props) => {
   const isVideo = mediaType === 'video';
   const isFocused = useIsFocused();
   const rnvideoRef = useRef<RNVideoRef>(null);
-  const videoRef = useRef<Video>(null);
+  const videoRef = useRef<VideoRef>(null);
   const navigation = useNavigation<MemeTaggingNavigationProp>();
 
   const onPress = () => {
     if (!isVideo) {
       setIsModalVisible(true);
     } else {
-      videoRef.current?.pauseAsync();
+      videoRef.current?.pause();
       const meme = {
         bookmark: false,
         id: 0,

@@ -15,8 +15,9 @@ import {
   Show,
   StyledText,
   UnMuteIcon,
+  VideoContent,
 } from '@components';
-import { ResizeMode, Video } from 'expo-av';
+import { ResizeMode, VideoRef } from 'react-native-video';
 import { colors, dimensions } from '@foundation';
 import { useMemo, useRef, useState } from 'react';
 import useVideoPlayQuery, {
@@ -33,7 +34,6 @@ import { Image } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { Props } from './types';
 import { QueryKeyGenerator } from '@utils';
-import { VideoContent } from '@components';
 import styles from './styles';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -60,7 +60,7 @@ const PovCards = ({
   const [isPlaying, setIsPlaying] = useState(true);
   const [loading, setLoading] = useState(false);
   const playValueHolder = useMemo(() => new Animated.Value(0), []);
-  const videoRef = useRef<Video>(null);
+  const videoRef = useRef<VideoRef>(null);
 
   const listToRender = useMemo(() => {
     const modifiedList = [...povDetails];
@@ -119,7 +119,7 @@ const PovCards = ({
         useNativeDriver: false,
       }).start((res) => {
         if (res.finished) {
-          videoRef.current?.pauseAsync();
+          videoRef.current?.pause();
         }
       });
     }
@@ -132,7 +132,7 @@ const PovCards = ({
       useNativeDriver: false,
     }).start((res) => {
       if (res.finished) {
-        videoRef.current?.playAsync();
+        videoRef.current?.resume();
       }
     });
   };
@@ -198,8 +198,8 @@ const PovCards = ({
                 <Pressable style={styles.videoView} onPress={handleOnPress}>
                   <VideoContent
                     ref={videoRef}
-                    isLooping
-                    isMuted={isMuted}
+                    repeat
+                    muted={isMuted}
                     resizeMode={ResizeMode.CONTAIN}
                     // shouldPlay={currentIndex === index} //TODO:
                     source={{ uri: povItem.contentUrl }}

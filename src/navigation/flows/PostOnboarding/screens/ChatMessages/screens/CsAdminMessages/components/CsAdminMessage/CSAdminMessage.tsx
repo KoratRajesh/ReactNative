@@ -3,9 +3,8 @@ import { Props } from './types';
 import CommunityBubble from '../../../CommunityChat/components/CommunityBubble/CommunityBubble';
 import { useCallback, useMemo } from 'react';
 import { Show, StyledText } from '@components';
-import { ResizeMode } from 'expo-av';
+import { ResizeMode, Video } from 'react-native-video';
 import FastImage from '@d11/react-native-fast-image';
-import { Video } from 'expo-av';
 import styles from './styles';
 import { Media, CsNotifMedia, CsNotifMediaMessage } from '@types';
 import { useNavigation } from '@react-navigation/native';
@@ -154,9 +153,9 @@ const MediaMessage = ({
       >
         <View style={{}}>
           <Video
-            isMuted
+            muted
+            paused
             resizeMode={ResizeMode.COVER}
-            shouldPlay={false}
             source={{ uri: messageContent.url }}
             style={[styles.messageMedia, extraStyle]}
           />

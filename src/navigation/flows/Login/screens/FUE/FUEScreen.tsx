@@ -10,7 +10,7 @@ import { View } from 'react-native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 import FastImage from '@d11/react-native-fast-image';
-import { ResizeMode, Video } from 'expo-av';
+import { ResizeMode, VideoRef } from 'react-native-video';
 import type { Props } from './types';
 import { dimensions } from '@foundation';
 import styles from './styles';
@@ -32,7 +32,7 @@ const OVERLAY = [
 ];
 
 const FUEScreen = ({ navigation }: Props) => {
-  const videoRef = useRef<Video>(null);
+  const videoRef = useRef<VideoRef>(null);
   const { top, bottom } = useSafeAreaInsets();
   const wrapperStyles = {
     paddingTop: Math.max(top, dimensions[20]),
@@ -73,9 +73,9 @@ const FUEScreen = ({ navigation }: Props) => {
       <View style={styles.wrapper}>
         <VideoContent
           ref={videoRef}
-          isLooping
-          isMuted
-          shouldPlay
+          muted
+          repeat
+          paused={false}
           resizeMode={ResizeMode.COVER}
           source={require('@assets/videos/intro-vibing.mp4')}
           style={styles.videoView}

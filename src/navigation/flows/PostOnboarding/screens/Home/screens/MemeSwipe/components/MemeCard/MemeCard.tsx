@@ -1,6 +1,4 @@
 import * as Haptics from 'expo-haptics';
-
-// import { AnalyticsManager, EventEnum } from '@managers';
 import { Animated, Pressable, StyleSheet, View } from 'react-native';
 import {
   ForwardIcon,
@@ -29,7 +27,7 @@ import type { Props } from './types';
 import { QueryKeyGenerator } from '@utils';
 import ReAnimated from 'react-native-reanimated';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
-import { Video } from 'expo-av';
+import { VideoRef } from 'react-native-video';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { styles } from './styles';
 import { useCardOffset } from '../../providers';
@@ -61,7 +59,7 @@ const MemeCard = ({
   onRelatePress,
 }: Props) => {
   const isVideo = data.type === 'video';
-  const videoRef = useRef<Video>(null);
+  const videoRef = useRef<VideoRef>(null);
   const opacityAnimation = useRef(new Animated.Value(0)).current;
   const { offsetX, offsetY, doubleTapOpacity } = useCardOffset();
   const [cardHeight, setCardHeight] = useState(0);
@@ -102,7 +100,10 @@ const MemeCard = ({
 
   const [autoPlayDisabled, setAutoPlayDisabled] = useState(false);
   const [isDoubleTap, setIsDoubleTap] = useState(false);
-  const singleTapTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const singleTapTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null
+  );
+
   const handlePress = () => {
     if (isDoubleTap) {
       clearTimeout(singleTapTimeoutRef.current!);
@@ -239,7 +240,7 @@ const MemeCard = ({
   //     eventName: 'Replay Button',
   //   });
   //   if (videoRef.current) {
-  //     videoRef.current.replayAsync();
+  //     videoRef.current.seek(0);
   //   }
   // }, []);
 
@@ -343,7 +344,7 @@ const MemeCard = ({
           </Animated.View>
         </CardContentOverlay>
       </CardFrame>
-      <Show animate delay={120} when={data.bucket !== 'exhaustion' && isFirst}>
+      <Show animate delay={100} when={data.bucket !== 'exhaustion' && isFirst}>
         <ReAnimated.View
           style={[bottomOverlayDoubleTapStyles, buttonOverlayStyles]}
         >

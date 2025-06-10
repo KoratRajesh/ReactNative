@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import AnimatedLottieView from 'lottie-react-native';
-import { ResizeMode, Video } from 'expo-av';
+import { ResizeMode, VideoRef } from 'react-native-video';
 import { MuteIcon, Show, UnMuteIcon, VideoContent } from '@components';
 
 import { colors, dimensions } from '@foundation';
@@ -24,7 +24,7 @@ const RenderItem = ({ item, type, isPlayingVideo: shouldPlay }: Props) => {
 
   const playValueHolder = useMemo(() => new Animated.Value(0), []);
 
-  const videoRef = useRef<Video>(null);
+  const videoRef = useRef<VideoRef>(null);
   const queryClient = useQueryClient();
   const contentType = item.uri.slice(-4) === '.mp4' ? 'video' : 'image';
   const { data: isMuted } = useVideoPlayQuery({
@@ -59,7 +59,7 @@ const RenderItem = ({ item, type, isPlayingVideo: shouldPlay }: Props) => {
         useNativeDriver: false,
       }).start((res) => {
         if (res.finished) {
-          videoRef.current?.pauseAsync();
+          videoRef.current?.pause();
         }
       });
     }
@@ -72,7 +72,7 @@ const RenderItem = ({ item, type, isPlayingVideo: shouldPlay }: Props) => {
       useNativeDriver: false,
     }).start((res) => {
       if (res.finished) {
-        videoRef.current?.playAsync();
+        videoRef.current?.resume();
       }
     });
   };
@@ -111,10 +111,10 @@ const RenderItem = ({ item, type, isPlayingVideo: shouldPlay }: Props) => {
         <Pressable style={{ flex: 1 }} onPress={handleOnPress}>
           <VideoContent
             ref={videoRef}
-            isLooping
-            isMuted={isMuted}
+            repeat
+            muted={isMuted}
+            paused={!shouldPlay}
             resizeMode={ResizeMode.CONTAIN}
-            shouldPlay={shouldPlay}
             source={{ uri: item.uri }}
             onLoad={() => setLoading(false)}
             onLoadStart={() => setLoading(true)}

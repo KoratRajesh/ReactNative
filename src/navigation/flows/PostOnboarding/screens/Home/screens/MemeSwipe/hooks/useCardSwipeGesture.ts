@@ -68,7 +68,7 @@ const useCardSwipeGesture = ({
                 isAnimating.value = false;
                 if (onSwipe) runOnJS(onSwipe)('SNOOZE');
                 translationX.value = withDelay(
-                  400,
+                  1000,
                   withSpring(0, springConfig)
                 );
               }
@@ -97,7 +97,7 @@ const useCardSwipeGesture = ({
                 isAnimating.value = false;
                 if (onSwipe) runOnJS(onSwipe)('SCHMOOZE');
                 translationX.value = withDelay(
-                  400,
+                  1000,
                   withSpring(0, springConfig)
                 );
               }
@@ -125,7 +125,7 @@ const useCardSwipeGesture = ({
                 isAnimating.value = false;
                 if (onSwipe) runOnJS(onSwipe)('RELATE');
                 translationY.value = withDelay(
-                  400,
+                  1000,
                   withSpring(0, springConfig)
                 );
               }
