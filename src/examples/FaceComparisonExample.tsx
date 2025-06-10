@@ -1,32 +1,226 @@
-import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, Alert, Image, StyleSheet } from 'react-native';
+import * as MediaLibrary from 'expo-media-library';
+
+import {
+  Alert,
+  FlatList,
+  Image,
+  Platform,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { FaceComparisonResult, MobileFaceNet } from '../modules';
+import React, { useEffect, useState } from 'react';
+
+import { GalleryMediaItem } from '@hooks/useAlbumMediaQuery';
 import ImagePicker from 'react-native-image-crop-picker';
-import { MobileFaceNet, FaceComparisonResult } from '../modules';
 
 const FaceComparisonExample: React.FC = () => {
   const [image1Uri, setImage1Uri] = useState<string | null>(null);
   const [image2Uri, setImage2Uri] = useState<string | null>(null);
-  const [comparisonResult, setComparisonResult] = useState<FaceComparisonResult | null>(null);
+  const [comparisonResult, setComparisonResult] =
+    useState<FaceComparisonResult | null>(null);
   const [isComparing, setIsComparing] = useState(false);
 
   const selectImage = (imageNumber: 1 | 2) => {
     ImagePicker.openPicker({
-      width: 300,
-      height: 300,
+      width: 128,
+      height: 128,
       cropping: false,
       mediaType: 'photo',
       compressImageQuality: 0.8,
-    }).then(image => {
-      if (imageNumber === 1) {
-        setImage1Uri(image.path);
-      } else {
-        setImage2Uri(image.path);
+    })
+      .then((image) => {
+        if (imageNumber === 1) {
+          setImage1Uri(image.path);
+        } else {
+          setImage2Uri(image.path);
+        }
+      })
+      .catch((error) => {
+        if (error.code !== 'E_PICKER_CANCELLED') {
+          Alert.alert('Error', 'Failed to select image');
+        }
+      });
+  };
+
+  const [assets, setAssets] = useState<GalleryMediaItem[]>([]);
+
+  // Helper function to batch promises
+
+  useEffect(() => {
+    const getAssets = async () => {
+      console.log('getAssets');
+      await MediaLibrary.requestPermissionsAsync();
+      const albums = await MediaLibrary.getAlbumsAsync({ includeSmartAlbums: true });
+      console.log('albums', albums);
+      const data = await MediaLibrary.getAssetsAsync({
+        first: 56,
+        album: albums.filter(album => album.title === 'Ayush')[0],
+        mediaType: 'photo',
+        after: undefined,
+        sortBy: 'creationTime',
+      });
+      console.log('data', data);
+      const list = [] as GalleryMediaItem[];
+      for (const a of data.assets) {
+        let asset = {
+          id: a.id,
+          fileName: a.filename,
+          uri: a.uri,
+          height: a.height,
+          width: a.width,
+        };
+        if (Platform.OS === 'ios') {
+          const hash = a.uri.replace('ph://', '').split('/')[0];
+          const ext = 'jpg';
+          const changedUri = `assets-library://asset/asset.${ext}?id=${hash}&ext=${ext}`;
+          asset = {
+            ...asset,
+            uri: changedUri,
+          };
+        }
+        list.push(asset);
       }
-    }).catch(error => {
-      if (error.code !== 'E_PICKER_CANCELLED') {
-        Alert.alert('Error', 'Failed to select image');
-      }
-    });
+      setAssets(list);
+    };
+    getAssets();
+  }, []);
+
+  const compareFaces2 = async () => {
+    if (!image1Uri) {
+      Alert.alert('Error', 'Please select image 1');
+      return;
+    }
+
+    if (assets.length === 0) {
+      Alert.alert('Error', 'No assets available for comparison');
+      return;
+    }
+
+    setIsComparing(true);
+    try {
+      const startTime = Date.now();
+      // const results = [];
+
+      console.log(
+        `Starting comparison of image1 against ${assets.length} assets...`
+      );
+      const comparisonPromises = assets.map(async (asset, index) => {
+        try {
+          const result = await MobileFaceNet.compare(
+            `file://${image1Uri}`,
+            asset.uri
+          );
+
+          return {
+            success: true,
+            assetId: asset.id,
+            fileName: asset.fileName,
+            similarity: result.similarity,
+            isMatch: result.isMatch,
+            index: index + 1,
+          };
+        } catch (assetError) {
+          console.log(
+            `Failed to compare with asset ${asset.fileName}:`,
+            assetError
+          );
+          return {
+            success: false,
+            assetId: asset.id,
+            fileName: asset.fileName,
+            error: assetError,
+            index: index + 1,
+          };
+        }
+      });
+
+      // Execute all comparisons in parallel
+      const results = await Promise.allSettled(comparisonPromises);
+      //console.log('results', results);
+      let totalMatchCount = 0;
+      results.forEach((result, index) => {
+        if (result.status === 'fulfilled' && result.value.success) {
+          const comparison = result.value;
+          console.log(
+            `Asset ${comparison.index}/${assets.length} - ${comparison.fileName}:`,
+            `Similarity: ${(comparison.similarity * 100).toFixed(2)}%`,
+            `Match: ${comparison.isMatch ? 'Yes' : 'No'}`
+          );
+          if (comparison.isMatch) {
+            totalMatchCount++;
+          }
+        } else if (result.status === 'fulfilled' && !result.value.success) {
+          // Error was already logged in the promise
+        } else {
+          // console.log(`Unexpected error for asset ${index + 1}:`, result.reason);
+        }
+      });
+      // for (let i = 0; i < assets.length; i++) {
+      //   const asset = assets[i];
+      //   try {
+      //     const result = await MobileFaceNet.compare(
+      //       `file://${image1Uri}`,
+      //       asset.uri
+      //     );
+
+      //     // const comparisonData = {
+      //     //   assetId: asset.id,
+      //     //   fileName: asset.fileName,
+      //     //   similarity: result.similarity,
+      //     //   isMatch: result.isMatch
+      //     // };
+
+      //     // results.push(comparisonData);
+
+      //     console.log(
+      //       `Asset ${i + 1}/${assets.length} - ${asset.fileName}:`,
+      //       `Similarity: ${(result.similarity * 100).toFixed(2)}%`,
+      //       `Match: ${result.isMatch ? 'Yes' : 'No'}`
+      //     );
+      //     if (result.isMatch) {
+      //       totalMatchCount++;
+      //     }
+      //   } catch (assetError) {
+      //     console.log(
+      //       `Failed to compare with asset ${asset.fileName}:`,
+      //       assetError
+      //     );
+      //   }
+      // }
+
+      const totalTime = (Date.now() - startTime) / 1000;
+      console.log(`Comparison completed in ${totalTime}s`);
+      console.log(`Total matches: ${totalMatchCount}`);
+      // Find best matches
+      // const matches = results.filter(r => r.isMatch);
+      // const bestMatch = results.reduce((best, current) =>
+      //   current.similarity > best.similarity ? current : best
+      // );
+
+      // console.log(`Total comparisons: ${results.length}`);
+      // console.log(`Matches found: ${matches.length}`);
+      // console.log(`Best match: ${bestMatch.fileName} (${(bestMatch.similarity * 100).toFixed(2)}%)`);
+
+      // Alert.alert(
+      //   'Comparison Complete',
+      //   `Compared against ${results.length} images\nMatches: ${matches.length}\nBest: ${bestMatch.fileName} (${(bestMatch.similarity * 100).toFixed(2)}%)`,
+      //   [{ text: 'OK' }]
+      // );
+
+      // // Store the best match as comparison result for display
+      // setComparisonResult({
+      //   similarity: bestMatch.similarity,
+      //   isMatch: bestMatch.isMatch
+      // });
+    } catch (error) {
+      console.log('error', error);
+      Alert.alert('Error', `Failed to compare faces: ${error}`);
+    } finally {
+      setIsComparing(false);
+    }
   };
 
   const compareFaces = async () => {
@@ -37,12 +231,20 @@ const FaceComparisonExample: React.FC = () => {
 
     setIsComparing(true);
     try {
-      const result = await MobileFaceNet.compare(`file://${image1Uri}`, `file://${image2Uri}`);
+      const time = Date.now();
+
+      const result = await MobileFaceNet.compare(
+        `file://${image1Uri}`,
+        `file://${image2Uri}`
+      );
+      console.log('compare time', (Date.now() - time) / 1000, 's');
       setComparisonResult(result);
-      
+
       Alert.alert(
         'Comparison Result',
-        `Similarity: ${(result.similarity * 100).toFixed(2)}%\nMatch: ${result.isMatch ? 'Yes' : 'No'}`,
+        `Similarity: ${(result.similarity * 100).toFixed(2)}%\nMatch: ${
+          result.isMatch ? 'Yes' : 'No'
+        }`,
         [{ text: 'OK' }]
       );
     } catch (error) {
@@ -62,7 +264,7 @@ const FaceComparisonExample: React.FC = () => {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Face Comparison Example</Text>
-      
+
       <View style={styles.imageContainer}>
         <View style={styles.imageSection}>
           <Text style={styles.imageLabel}>Image 1</Text>
@@ -71,7 +273,10 @@ const FaceComparisonExample: React.FC = () => {
             onPress={() => selectImage(1)}
           >
             {image1Uri ? (
-              <Image source={{ uri: `file://${image1Uri}` }} style={styles.image} />
+              <Image
+                source={{ uri: `file://${image1Uri}` }}
+                style={styles.image}
+              />
             ) : (
               <Text style={styles.imagePickerText}>Tap to select image</Text>
             )}
@@ -85,7 +290,10 @@ const FaceComparisonExample: React.FC = () => {
             onPress={() => selectImage(2)}
           >
             {image2Uri ? (
-              <Image source={{ uri: `file://${image2Uri}` }} style={styles.image} />
+              <Image
+                source={{ uri: `file://${image2Uri}` }}
+                style={styles.image}
+              />
             ) : (
               <Text style={styles.imagePickerText}>Tap to select image</Text>
             )}
@@ -94,9 +302,12 @@ const FaceComparisonExample: React.FC = () => {
       </View>
 
       <TouchableOpacity
-        style={[styles.button, (!image1Uri || !image2Uri || isComparing) && styles.buttonDisabled]}
-        onPress={compareFaces}
-        disabled={!image1Uri || !image2Uri || isComparing}
+        style={[
+          styles.button,
+          // (!image1Uri || !image2Uri || isComparing) && styles.buttonDisabled,
+        ]}
+        onPress={compareFaces2}
+        disabled={!image1Uri || isComparing}
       >
         <Text style={styles.buttonText}>
           {isComparing ? 'Comparing...' : 'Compare Faces'}
@@ -109,10 +320,12 @@ const FaceComparisonExample: React.FC = () => {
           <Text style={styles.resultText}>
             Similarity: {(comparisonResult.similarity * 100).toFixed(2)}%
           </Text>
-          <Text style={[
-            styles.resultText,
-            comparisonResult.isMatch ? styles.matchText : styles.noMatchText
-          ]}>
+          <Text
+            style={[
+              styles.resultText,
+              comparisonResult.isMatch ? styles.matchText : styles.noMatchText,
+            ]}
+          >
             Match: {comparisonResult.isMatch ? 'Yes' : 'No'}
           </Text>
         </View>
@@ -121,6 +334,10 @@ const FaceComparisonExample: React.FC = () => {
       <TouchableOpacity style={styles.resetButton} onPress={reset}>
         <Text style={styles.resetButtonText}>Reset</Text>
       </TouchableOpacity>
+      <FlatList data={assets} renderItem={({ item }) => <View>
+        <Image source={{ uri: item.uri }} style={{width: 100, height: 100}} />
+        <Text>{item.fileName}</Text>
+      </View>} />
     </View>
   );
 };
@@ -232,4 +449,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default FaceComparisonExample; 
+export default FaceComparisonExample;

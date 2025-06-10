@@ -14,6 +14,8 @@
 		3E461D99554A48A4959DE609 /* SplashScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */; };
 		7D9785A25765C5FCC25D0842 /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 459D2C3C7D927A6A60910FDB /* ExpoModulesProvider.swift */; };
 		7E4C1B9961904C17B1274882 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 430DC25DA5E844B39626B837 /* GoogleService-Info.plist */; };
+		8202FFB82DF7060900B9E02F /* MobileFaceNet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8202FFB72DF705FB00B9E02F /* MobileFaceNet.swift */; };
+		8202FFBA2DF70FB300B9E02F /* facenet_int_quantized.tflite in Resources */ = {isa = PBXBuildFile; fileRef = 8202FFB92DF70FB300B9E02F /* facenet_int_quantized.tflite */; };
 		8F528B6DA56BBB955FACB07A /* Pods_Schmooze.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 20ED0FB6890DBFBF2FECC58E /* Pods_Schmooze.framework */; };
 		A12DEF61FBE04C40A2441B37 /* notif_sound.wav in Resources */ = {isa = PBXBuildFile; fileRef = FF19B42DB8464B5EBE5E6A31 /* notif_sound.wav */; };
 		BB2F792D24A3F905000567C9 /* Expo.plist in Resources */ = {isa = PBXBuildFile; fileRef = BB2F792C24A3F905000567C9 /* Expo.plist */; };
@@ -33,6 +35,9 @@
 		259CD42E2DE7056300917B64 /* EmbraceInitializer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmbraceInitializer.swift; sourceTree = "<group>"; };
 		430DC25DA5E844B39626B837 /* GoogleService-Info.plist */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = text.plist.xml; name = "GoogleService-Info.plist"; path = "Schmooze/GoogleService-Info.plist"; sourceTree = "<group>"; };
 		459D2C3C7D927A6A60910FDB /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-Schmooze/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
+		8202FFB72DF705FB00B9E02F /* MobileFaceNet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MobileFaceNet.swift; sourceTree = "<group>"; };
+		8202FFB92DF70FB300B9E02F /* facenet_int_quantized.tflite */ = {isa = PBXFileReference; lastKnownFileType = file; path = facenet_int_quantized.tflite; sourceTree = "<group>"; };
+		826D6A302DF8210000DF03D6 /* MobileFaceNetModule-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "MobileFaceNetModule-Bridging-Header.h"; sourceTree = "<group>"; };
 		8F057127CD7B7369D8A5D510 /* Pods-Schmooze.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Schmooze.debug.xcconfig"; path = "Target Support Files/Pods-Schmooze/Pods-Schmooze.debug.xcconfig"; sourceTree = "<group>"; };
 		AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = SplashScreen.storyboard; path = Schmooze/SplashScreen.storyboard; sourceTree = "<group>"; };
 		BB2F792C24A3F905000567C9 /* Expo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Expo.plist; sourceTree = "<group>"; };
@@ -60,6 +65,9 @@
 		13B07FAE1A68108700A75B9A /* Schmooze */ = {
 			isa = PBXGroup;
 			children = (
+				826D6A302DF8210000DF03D6 /* MobileFaceNetModule-Bridging-Header.h */,
+				8202FFB92DF70FB300B9E02F /* facenet_int_quantized.tflite */,
+				8202FFB72DF705FB00B9E02F /* MobileFaceNet.swift */,
 				25329E572DEDBD2E00684CC9 /* SplashViewController.swift */,
 				259C09EF2DE719C300DF234C /* Embrace-Info.plist */,
 				259CD42E2DE7056300917B64 /* EmbraceInitializer.swift */,
@@ -216,6 +224,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				8202FFBA2DF70FB300B9E02F /* facenet_int_quantized.tflite in Resources */,
 				BB2F792D24A3F905000567C9 /* Expo.plist in Resources */,
 				25329E5A2DEDBE0B00684CC9 /* lottieSplashScreenIos.json in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
@@ -439,6 +448,8 @@
 				"${PODS_CONFIGURATION_BUILD_DIR}/RealmJS/RealmJS.bundle",
 				"${PODS_CONFIGURATION_BUILD_DIR}/SDWebImage/SDWebImage.bundle",
 				"${PODS_CONFIGURATION_BUILD_DIR}/TOCropViewController/TOCropViewControllerBundle.bundle",
+				"${PODS_CONFIGURATION_BUILD_DIR}/TensorFlowLiteC/TensorFlowLiteC.bundle",
+				"${PODS_CONFIGURATION_BUILD_DIR}/TensorFlowLiteSwift/TensorFlowLite.bundle",
 				"${PODS_CONFIGURATION_BUILD_DIR}/abseil/xcprivacy.bundle",
 				"${PODS_CONFIGURATION_BUILD_DIR}/boost/boost_privacy.bundle",
 				"${PODS_CONFIGURATION_BUILD_DIR}/expo-dev-launcher/EXDevLauncher.bundle",
@@ -495,6 +506,8 @@
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/RealmJS.bundle",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/SDWebImage.bundle",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/TOCropViewControllerBundle.bundle",
+				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/TensorFlowLiteC.bundle",
+				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/TensorFlowLite.bundle",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/xcprivacy.bundle",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/boost_privacy.bundle",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/EXDevLauncher.bundle",
@@ -522,6 +535,7 @@
 			files = (
 				F11748422D0307B40044C1D9 /* AppDelegate.swift in Sources */,
 				7D9785A25765C5FCC25D0842 /* ExpoModulesProvider.swift in Sources */,
+				8202FFB82DF7060900B9E02F /* MobileFaceNet.swift in Sources */,
 				EB6EC120B7EC4BB7AE94F09D /* EmbraceInitializer.swift in Sources */,
 				25329E582DEDBD3100684CC9 /* SplashViewController.swift in Sources */,
 			);
@@ -562,6 +576,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.schmoozeapps.v1;
 				PRODUCT_NAME = Schmooze;
 				SWIFT_OBJC_BRIDGING_HEADER = "Schmooze/Schmooze-Bridging-Header.h";
+				"SWIFT_OBJC_BRIDGING_HEADER[arch=*]" = "Schmooze/Schmooze-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -668,10 +683,7 @@
 				LIBRARY_SEARCH_PATHS = "$(SDKROOT)/usr/lib/swift\"$(inherited)\"";
 				MTL_ENABLE_DEBUG_INFO = YES;
 				ONLY_ACTIVE_ARCH = YES;
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					" ",
-				);
+				OTHER_LDFLAGS = "$(inherited)  ";
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
@@ -737,10 +749,7 @@
 				);
 				LIBRARY_SEARCH_PATHS = "$(SDKROOT)/usr/lib/swift\"$(inherited)\"";
 				MTL_ENABLE_DEBUG_INFO = NO;
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					" ",
-				);
+				OTHER_LDFLAGS = "$(inherited)  ";
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				USE_HERMES = true;

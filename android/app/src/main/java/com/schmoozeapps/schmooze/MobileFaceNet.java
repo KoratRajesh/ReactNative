@@ -1,6 +1,5 @@
 package com.schmoozeapps.schmooze;
 
-
 import android.content.res.AssetFileDescriptor;
 import android.content.res.AssetManager;
 import android.graphics.Bitmap;
@@ -15,9 +14,9 @@ import java.nio.channels.FileChannel;
  * 人脸比对
  */
 public class MobileFaceNet {
-    private static final String MODEL_FILE = "facenet_int_quantized.tflite";
+    private static final String MODEL_FILE = "MobileFaceNet.tflite";
 
-    public static final int INPUT_IMAGE_SIZE = 112; // 需要feed数据的placeholder的图片宽高
+    public static final int INPUT_IMAGE_SIZE = 128; // 需要feed数据的placeholder的图片宽高
     public static final int EMBEDDING_SIZE = 128; // Update embedding size to match model output
     public static final float THRESHOLD = 0.8f; // 设置一个阙值，大于这个值认为是同一个人
 
@@ -46,6 +45,7 @@ public class MobileFaceNet {
 
     /**
      * 计算两张图片的相似度，使用l2损失
+     * 
      * @param embeddings
      * @return
      */
@@ -68,14 +68,15 @@ public class MobileFaceNet {
 
     /**
      * 转换两张图片为归一化后的数据
+     * 
      * @param bitmap1
      * @param bitmap2
      * @return
      */
     private float[][][][] getTwoImageDatasets(Bitmap bitmap1, Bitmap bitmap2) {
-        Bitmap[] bitmaps = {bitmap1, bitmap2};
+        Bitmap[] bitmaps = { bitmap1, bitmap2 };
 
-        int[] ddims = {bitmaps.length, INPUT_IMAGE_SIZE, INPUT_IMAGE_SIZE, 3};
+        int[] ddims = { bitmaps.length, INPUT_IMAGE_SIZE, INPUT_IMAGE_SIZE, 3 };
         float[][][][] datasets = new float[ddims[0]][ddims[1]][ddims[2]][ddims[3]];
 
         for (int i = 0; i < ddims[0]; i++) {
@@ -84,6 +85,7 @@ public class MobileFaceNet {
         }
         return datasets;
     }
+
     private static float[][][] normalizeImage(Bitmap bitmap) {
         int h = bitmap.getHeight();
         int w = bitmap.getWidth();
@@ -100,12 +102,13 @@ public class MobileFaceNet {
                 float r = (((val >> 16) & 0xFF) - imageMean) / imageStd;
                 float g = (((val >> 8) & 0xFF) - imageMean) / imageStd;
                 float b = ((val & 0xFF) - imageMean) / imageStd;
-                float[] arr = {r, g, b};
+                float[] arr = { r, g, b };
                 floatValues[i][j] = arr;
             }
         }
         return floatValues;
     }
+
     private static MappedByteBuffer loadModelFile(AssetManager assetManager, String modelPath) throws IOException {
         AssetFileDescriptor fileDescriptor = assetManager.openFd(modelPath);
         FileInputStream inputStream = new FileInputStream(fileDescriptor.getFileDescriptor());
@@ -114,6 +117,7 @@ public class MobileFaceNet {
         long declaredLength = fileDescriptor.getDeclaredLength();
         return fileChannel.map(FileChannel.MapMode.READ_ONLY, startOffset, declaredLength);
     }
+
     public static void l2Normalize(float[][] embeddings, double epsilon) {
         for (int i = 0; i < embeddings.length; i++) {
             float squareSum = 0;
