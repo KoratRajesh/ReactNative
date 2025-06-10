@@ -16,22 +16,22 @@ const LocationBlocker = ({ route }: Props) => {
   const mediaHandlesList = useMemo(() => {
     return [
       {
-        icon: require('@images/user-profile/insta.webp'),
+        icon: require('@images/location-permission-screen/insta.webp'),
         url: metaLinks?.schmoozeSocials.instagram ?? '',
         name: 'Instagram',
       },
       {
-        icon: require('@images/user-profile/youtube.webp'),
+        icon: require('@images/location-permission-screen/youtube.webp'),
         url: metaLinks?.schmoozeSocials.youtube ?? '',
         name: 'Youtube',
       },
       {
-        icon: require('@images/user-profile/linkedin.webp'),
+        icon: require('@images/location-permission-screen/linkedin.webp'),
         url: metaLinks?.schmoozeSocials.linkedin ?? '',
         name: 'Linkedin',
       },
       {
-        icon: require('@images/user-profile/x.webp'),
+        icon: require('@images/location-permission-screen/x.webp'),
         url: metaLinks?.schmoozeSocials.x ?? '',
         name: 'X',
       },
