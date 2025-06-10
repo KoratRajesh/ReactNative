@@ -19,10 +19,24 @@ import expo.modules.ReactActivityDelegateWrapper
 
 
 class MainActivity : ReactActivity() {
+  
+  companion object {
+    private var isSplashShown = false
+  }
+  
   override fun onCreate(savedInstanceState: Bundle?) {
 //    setTheme(R.style.SplashTheme);
     overridePendingTransition(0, 0);
     super.onCreate(null)
+    
+    // Launch splash overlay only on cold start
+    if (!isSplashShown) {
+      isSplashShown = true
+      val splashIntent = Intent(this, SplashActivity::class.java)
+      splashIntent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
+      startActivity(splashIntent)
+    }
+    
     try {
       FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
         try {

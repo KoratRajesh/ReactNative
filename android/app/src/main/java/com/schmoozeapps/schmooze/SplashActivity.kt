@@ -25,15 +25,15 @@ class SplashActivity : AppCompatActivity() {
             override fun onAnimationStart(animation: android.animation.Animator) {}
             
             override fun onAnimationEnd(animation: android.animation.Animator) {
-                // Start the main activity when animation finishes
-                startActivity(Intent(this@SplashActivity, MainActivity::class.java))
+                // Simply finish the splash overlay to reveal MainActivity beneath
                 finish()
+                overridePendingTransition(0, 0) // No animation when removing splash
             }
             
             override fun onAnimationCancel(animation: android.animation.Animator) {
-                // Fallback to main activity
-                startActivity(Intent(this@SplashActivity, MainActivity::class.java))
+                // Fallback: just finish the splash overlay
                 finish()
+                overridePendingTransition(0, 0)
             }
             
             override fun onAnimationRepeat(animation: android.animation.Animator) {}
