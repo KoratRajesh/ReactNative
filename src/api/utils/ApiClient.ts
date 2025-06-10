@@ -226,7 +226,7 @@ const ApiClient = async <TResponse>(
   retryCount: number = 0
 ): Promise<TResponse> => {
   let shortId = '';
-  const authToken = primitiveStorage.getString(StorageKeys.AuthToken);
+  let authToken = primitiveStorage.getString(StorageKeys.AuthToken);
   let apiPath = '';
   try {
     if (retryCount > MAX_RETRY_ATTEMPTS) {
@@ -355,6 +355,7 @@ const ApiClient = async <TResponse>(
           );
           // Retry with incremented count
           pendingRequests.delete(shortId);
+          authToken = refreshTokenResponse.authToken;
           headers.Authorization = refreshTokenResponse.authToken;
         } catch (error) {
           handleLogout();
