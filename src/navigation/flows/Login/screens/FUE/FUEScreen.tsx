@@ -86,14 +86,16 @@ const FUEScreen = ({ navigation }: Props) => {
             locations={[0, 0.75, 0.79, 0.84, 0.89, 0.95, 1]}
             style={styles.linearGradient}
           />
-          <OutlinedText
-            outlineThickness={3}
-            shadowVariant="xl"
-            style={styles.outlinedText}
-            variant="h-ultra"
-          >
-            SCHMOOZE
-          </OutlinedText>
+          <View style={styles.titleWrap}>
+            <OutlinedText
+              outlineThickness={3}
+              shadowVariant="xl"
+              style={styles.outlinedText}
+              variant="h-ultra"
+            >
+              SCHMOOZE
+            </OutlinedText>
+          </View>
           <View style={styles.ratingDatesInfo}>
             <View style={styles.ratingDatesView}>
               <FastImage

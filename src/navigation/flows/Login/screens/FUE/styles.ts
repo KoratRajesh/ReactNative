@@ -76,6 +76,7 @@ const styles = StyleSheet.create({
     paddingTop: dimensions[2],
   },
   titleContainer: { alignItems: 'center' },
+  titleWrap: { alignItems: 'center' },
   tncTitle: {
     color: newColors.typography.typographyOnyxBlue,
     textAlign: 'center',
