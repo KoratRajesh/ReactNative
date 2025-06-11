@@ -6595,6 +6595,11 @@ expo-auth-session@~6.1.5:
     expo-web-browser "~14.1.6"
     invariant "^2.2.4"
 
+expo-av@~15.1.4:
+  version "15.1.6"
+  resolved "https://registry.yarnpkg.com/expo-av/-/expo-av-15.1.6.tgz#f1c4a404672500feb0274144a64bb3a956e85bdd"
+  integrity sha512-5ZbeXdCmdckZHwtEV+8tRZqLlUWR96gkkUIxpyZAEvK0L+aI/BnyhDCpjnSKWwZo4ZA6lx8/su9kyFNV/mQ/sQ==
+
 expo-blur@~14.1.4:
   version "14.1.5"
   resolved "https://registry.yarnpkg.com/expo-blur/-/expo-blur-14.1.5.tgz#910712389e19286ccdc136275bf569f427aa05ef"
