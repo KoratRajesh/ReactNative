@@ -11,8 +11,13 @@ import CryptoJS from 'crypto-js';
 import getClientSignature from './getClientSignature';
 import getCommonHeaders from './getCommonHeaders';
 import remoteConfig from '@react-native-firebase/remote-config';
-import { rotateRefreshToken, rotateRefreshTokenResponse } from '@api';
-
+import { rotateRefreshToken } from '@api';
+const rotateRefreshTokenResponse = {
+  lastRotateRefreshAuthToken: '',
+  lastRotateRefreshAuthTokenExpiry: 0,
+  lastRotateRefreshTokenETA: 0,
+  lastRotateRefreshTime: new Date().toLocaleString(),
+};
 // Types
 interface RefreshTokenResponse {
   authToken: string;
@@ -82,20 +87,26 @@ const getRefreshTokenClosure = () => {
           authToken,
           refreshToken,
         });
+        const tokenExpiryTime = refreshTokenResponse.authTokenExpiresIn
+          ? Date.now() + refreshTokenResponse.authTokenExpiresIn * 1000
+          : getDefaultExpiryTime();
         primitiveStorage.set(
           StorageKeys.AuthToken,
           refreshTokenResponse.authToken
         );
-        primitiveStorage.set(
-          StorageKeys.AuthTokenExpiryTime,
-          refreshTokenResponse.authTokenExpiresIn
-            ? Date.now() + refreshTokenResponse.authTokenExpiresIn * 1000
-            : getDefaultExpiryTime()
-        );
+        primitiveStorage.set(StorageKeys.AuthTokenExpiryTime, tokenExpiryTime);
         primitiveStorage.set(
           StorageKeys.RefreshToken,
           refreshTokenResponse.refreshToken
         );
+        rotateRefreshTokenResponse.lastRotateRefreshAuthToken =
+          refreshTokenResponse.authToken?.split('.')?.[1];
+        rotateRefreshTokenResponse.lastRotateRefreshAuthTokenExpiry =
+          tokenExpiryTime;
+        rotateRefreshTokenResponse.lastRotateRefreshTokenETA =
+          refreshTokenResponse.authTokenExpiresIn;
+        rotateRefreshTokenResponse.lastRotateRefreshTime =
+          new Date().toLocaleString();
         return refreshTokenResponse;
       } catch (error) {
         throw error instanceof Error ? error : new Error(String(error));
@@ -392,13 +403,13 @@ const ApiClient = async <TResponse>(
         eventType: EventEnum.GotInvalidToken,
         eventName: 'Invalid Token',
         properties: {
-          rotateRefreshTokenResponse: JSON.stringify(
-            rotateRefreshTokenResponse
-          ),
+          ...rotateRefreshTokenResponse,
           time: new Date().toLocaleString(),
-          authToken: authToken,
+          authToken: authToken?.split('.')?.[1],
           apiPath: apiPath,
-          currentAuthToken: primitiveStorage.getString(StorageKeys.AuthToken),
+          currentAuthToken: primitiveStorage
+            .getString(StorageKeys.AuthToken)
+            ?.split('.')?.[1],
           authTokenExpiryTime: primitiveStorage.getNumber(
             StorageKeys.AuthTokenExpiryTime
           ),
