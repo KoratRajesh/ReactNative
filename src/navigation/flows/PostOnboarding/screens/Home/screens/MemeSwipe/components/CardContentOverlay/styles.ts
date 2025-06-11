@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: borderRadii.full,
     borderStartWidth: borderWidths.normal,
     borderTopLeftRadius: borderRadii.full,
-    paddingEnd: dimensions[11],
+    paddingEnd: dimensions[15],
   },
   schmoozeUnselectedLottieWrap: {
     backgroundColor: colors.common.black + convertBase100ToHex(16),

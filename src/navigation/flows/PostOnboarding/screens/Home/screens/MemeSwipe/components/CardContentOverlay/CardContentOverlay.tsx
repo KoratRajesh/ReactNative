@@ -79,7 +79,7 @@ const CardContentOverlay = ({
     return {
       transform: [
         {
-          translateX: -progress * RIGHT_BUTTON_WIDTH * 2,
+          translateX: -progress * (RIGHT_BUTTON_WIDTH * 2),
         },
       ],
     };
