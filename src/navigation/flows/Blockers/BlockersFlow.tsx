@@ -35,7 +35,7 @@ const BlockersFlow = ({ children }: Props) => {
           },
           {
             text: 'Cancel',
-            isPreferred: true,
+            style: 'destructive',
           },
         ]
       );
