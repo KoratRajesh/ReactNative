@@ -209,7 +209,7 @@ const authorizeUser = async ({
     isNewUserCreated: response.data.is_new_user_created,
   };
 };
-
+export let rotateRefreshTokenResponse = { response: null, timestamp: 0 };
 const rotateRefreshToken = async ({ authToken, refreshToken }) => {
   const isLoggedOut = primitiveStorage.getNumber(
     StorageKeys.Is401BlockedTimestamp
@@ -241,6 +241,11 @@ const rotateRefreshToken = async ({ authToken, refreshToken }) => {
     }),
     method: 'POST',
   });
+  //eslint-disable-next-line @typescript-eslint/no-unused-vars
+  rotateRefreshTokenResponse = {
+    response: response.data,
+    time: new Date().toLocaleString(),
+  };
   return {
     authToken: response.data.access_token,
     authTokenExpiresIn: response.data.access_token_expires_in,

@@ -11,7 +11,7 @@ import CryptoJS from 'crypto-js';
 import getClientSignature from './getClientSignature';
 import getCommonHeaders from './getCommonHeaders';
 import remoteConfig from '@react-native-firebase/remote-config';
-import { rotateRefreshToken } from '@api';
+import { rotateRefreshToken, rotateRefreshTokenResponse } from '@api';
 
 // Types
 interface RefreshTokenResponse {
@@ -78,8 +78,25 @@ const getRefreshTokenClosure = () => {
           throw new Error('User is logged out');
         }
 
-        const response = await rotateRefreshToken({ authToken, refreshToken });
-        return response;
+        const refreshTokenResponse = await rotateRefreshToken({
+          authToken,
+          refreshToken,
+        });
+        primitiveStorage.set(
+          StorageKeys.AuthToken,
+          refreshTokenResponse.authToken
+        );
+        primitiveStorage.set(
+          StorageKeys.AuthTokenExpiryTime,
+          refreshTokenResponse.authTokenExpiresIn
+            ? Date.now() + refreshTokenResponse.authTokenExpiresIn * 1000
+            : getDefaultExpiryTime()
+        );
+        primitiveStorage.set(
+          StorageKeys.RefreshToken,
+          refreshTokenResponse.refreshToken
+        );
+        return refreshTokenResponse;
       } catch (error) {
         throw error instanceof Error ? error : new Error(String(error));
       } finally {
@@ -226,7 +243,7 @@ const ApiClient = async <TResponse>(
   retryCount: number = 0
 ): Promise<TResponse> => {
   let shortId = '';
-  const authToken = primitiveStorage.getString(StorageKeys.AuthToken);
+  let authToken = primitiveStorage.getString(StorageKeys.AuthToken);
   let apiPath = '';
   try {
     if (retryCount > MAX_RETRY_ATTEMPTS) {
@@ -339,22 +356,9 @@ const ApiClient = async <TResponse>(
             refreshToken || ''
           );
 
-          primitiveStorage.set(
-            StorageKeys.AuthToken,
-            refreshTokenResponse.authToken
-          );
-          primitiveStorage.set(
-            StorageKeys.AuthTokenExpiryTime,
-            refreshTokenResponse.authTokenExpiresIn
-              ? Date.now() + refreshTokenResponse.authTokenExpiresIn * 1000
-              : getDefaultExpiryTime()
-          );
-          primitiveStorage.set(
-            StorageKeys.RefreshToken,
-            refreshTokenResponse.refreshToken
-          );
           // Retry with incremented count
           pendingRequests.delete(shortId);
+          authToken = refreshTokenResponse.authToken;
           headers.Authorization = refreshTokenResponse.authToken;
         } catch (error) {
           handleLogout();
@@ -391,9 +395,16 @@ const ApiClient = async <TResponse>(
         eventType: EventEnum.GotInvalidToken,
         eventName: 'Invalid Token',
         properties: {
+          rotateRefreshTokenResponse: JSON.stringify(
+            rotateRefreshTokenResponse
+          ),
+          time: new Date().toLocaleString(),
           authToken: authToken,
           apiPath: apiPath,
           currentAuthToken: primitiveStorage.getString(StorageKeys.AuthToken),
+          authTokenExpiryTime: primitiveStorage.getNumber(
+            StorageKeys.AuthTokenExpiryTime
+          ),
         },
       });
     } else {
