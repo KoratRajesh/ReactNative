@@ -7,6 +7,7 @@ import { forwardRef, useRef, useState } from 'react';
 import { Show, VideoContent } from '@components';
 import AnimatedLottieView from 'lottie-react-native';
 import { OnProgressData, ResizeMode, VideoRef } from 'react-native-video';
+import { useIsFocused } from '@react-navigation/native';
 
 const CardContent = forwardRef<VideoRef, Props>(
   (
@@ -27,6 +28,7 @@ const CardContent = forwardRef<VideoRef, Props>(
     const [loading, setLoading] = useState(false);
 
     const pd = useRef(0);
+    const isFocused = useIsFocused();
     const onPlaybackStatusUpdate = (status: OnProgressData) => {
       if (status.currentTime > 0) {
         pd.current = pd.current + 100;
@@ -39,7 +41,7 @@ const CardContent = forwardRef<VideoRef, Props>(
         ref={videoRef}
         repeat
         muted={isMuted}
-        paused={!playVideo || !shouldPlayVideo || !isFirst}
+        paused={!isFocused || !playVideo || !shouldPlayVideo || !isFirst}
         progressUpdateInterval={100}
         resizeMode={ResizeMode.COVER}
         source={{ uri: contentUrl }}
