@@ -1,7 +1,5 @@
 import * as Haptics from 'expo-haptics';
-
-import { AnalyticsManager, EventEnum } from '@managers';
-import { Animated, Pressable, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, View } from 'react-native';
 import {
   ForwardIcon,
   MuteIcon,
@@ -29,12 +27,14 @@ import type { Props } from './types';
 import { QueryKeyGenerator } from '@utils';
 import ReAnimated from 'react-native-reanimated';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
-import { Video } from 'expo-av';
+import { VideoRef } from 'react-native-video';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { styles } from './styles';
 import { useCardOffset } from '../../providers';
 import { useQueryClient } from '@providers';
-import MemeReplayAction from '../MemeReplayAction';
+// import MemeReplayAction from '../MemeReplayAction';
+import MemeReactionsBar from '../MemeReactionsBar';
+import { Blurhash } from 'react-native-blurhash';
 
 const ANIMATION_CUTOFF = 10;
 
@@ -54,9 +54,12 @@ const MemeCard = ({
   setTotalPlayBackTime,
   isSwiping,
   onTapHandleName,
+  onLolPress,
+  onMehPress,
+  onRelatePress,
 }: Props) => {
   const isVideo = data.type === 'video';
-  const videoRef = useRef<Video>(null);
+  const videoRef = useRef<VideoRef>(null);
   const opacityAnimation = useRef(new Animated.Value(0)).current;
   const { offsetX, offsetY, doubleTapOpacity } = useCardOffset();
   const [cardHeight, setCardHeight] = useState(0);
@@ -93,11 +96,14 @@ const MemeCard = ({
   });
   const queryClient = useQueryClient();
   const showButtons = !hideButtons;
-  const showReplay = data.type === 'video' && !hideButtons;
+  // const showReplay = data.type === 'video' && !hideButtons;
 
   const [autoPlayDisabled, setAutoPlayDisabled] = useState(false);
   const [isDoubleTap, setIsDoubleTap] = useState(false);
-  const singleTapTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const singleTapTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null
+  );
+
   const handlePress = () => {
     if (isDoubleTap) {
       clearTimeout(singleTapTimeoutRef.current!);
@@ -228,15 +234,15 @@ const MemeCard = ({
     mutateAsync,
     updateBookmarkState,
   ]);
-  const onReplayVideoPress = useCallback(async () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.FeedScreen,
-      eventName: 'Replay Button',
-    });
-    if (videoRef.current) {
-      videoRef.current.replayAsync();
-    }
-  }, []);
+  // const onReplayVideoPress = useCallback(async () => {
+  //   AnalyticsManager.logEvent({
+  //     eventType: EventEnum.FeedScreen,
+  //     eventName: 'Replay Button',
+  //   });
+  //   if (videoRef.current) {
+  //     videoRef.current.seek(0);
+  //   }
+  // }, []);
 
   const name = data.creatorDetails?.handleName ?? data.handleName ?? '';
   const handleName = name.length > 20 ? name.slice(0, 20) + '...' : name;
@@ -251,30 +257,37 @@ const MemeCard = ({
       <CardFrame>
         <CardContentOverlay
           hideRelate={hideButtons}
+          isFirstCard={isFirst}
+          isVideo={isVideo}
           swipeCutoffX={swipeCutoffX}
           swipeCutoffY={swipeCutoffY}
         >
-          {/* TODO: Replace hardcoded blurhash value with actual value. */}
-
-          {!isVideo || (isVideo && !autoPlayDisabled) ? (
-            <CardContent
-              ref={videoRef}
-              blurhash={data.blurhash}
-              contentUrl={data.contentUrl}
-              isFirst={isFirst}
-              isMuted={isMuted}
-              isVideo={isVideo}
-              setTotalPlayBackTime={setTotalPlayBackTime}
-              shouldPlayVideo={isFirst ? !autoPlayDisabled : false}
-            />
-          ) : (
-            <FastImage
-              resizeMode="contain"
-              source={{ uri: data.thumbnailUrl }}
-              style={styles.memeImage}
-            />
-          )}
-
+          <View style={styles.wrapper}>
+            <Show when={!isVideo || (isVideo && !autoPlayDisabled)}>
+              <Blurhash
+                blurhash={data.blurhash}
+                style={StyleSheet.absoluteFillObject}
+              />
+            </Show>
+            {!isVideo || (isVideo && !autoPlayDisabled) ? (
+              <CardContent
+                ref={videoRef}
+                // blurhash={data.blurhash}
+                contentUrl={data.contentUrl}
+                isFirst={isFirst}
+                isMuted={isMuted}
+                isVideo={isVideo}
+                setTotalPlayBackTime={setTotalPlayBackTime}
+                shouldPlayVideo={isFirst ? !autoPlayDisabled : false}
+              />
+            ) : (
+              <FastImage
+                resizeMode={isVideo ? 'cover' : 'contain'}
+                source={{ uri: data.thumbnailUrl }}
+                style={[styles.memeImage, { opacity: isFirst ? 1 : 0 }]}
+              />
+            )}
+          </View>
           <Show when={autoPlayDisabled ? isVideo && !isSwiping : false}>
             <View
               style={[
@@ -331,7 +344,7 @@ const MemeCard = ({
           </Animated.View>
         </CardContentOverlay>
       </CardFrame>
-      <Show when={data.bucket !== 'exhaustion' && isFirst}>
+      <Show animate delay={100} when={data.bucket !== 'exhaustion' && isFirst}>
         <ReAnimated.View
           style={[bottomOverlayDoubleTapStyles, buttonOverlayStyles]}
         >
@@ -342,12 +355,17 @@ const MemeCard = ({
             onMenuPress={onLongPress}
             onSharePress={onSharePress}
           />
-          <Show when={showReplay}>
+          <MemeReactionsBar
+            onLolPress={onLolPress}
+            onMehPress={onMehPress}
+            onRelatePress={onRelatePress}
+          />
+          {/* <Show when={showReplay}>
             <MemeReplayAction onReplayPress={onReplayVideoPress} />
-          </Show>
+          </Show> */}
         </ReAnimated.View>
       </Show>
-      <Show when={!!data.handleName}>
+      <Show when={!!data.handleName && isFirst}>
         <ReAnimated.View
           style={[
             styles.topGradient,

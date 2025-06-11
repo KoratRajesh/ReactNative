@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
-import { dimensions } from '@foundation';
+import { borderWidths, colors, dimensions } from '@foundation';
 
-const BUTTON_HEIGHT = dimensions[13];
+const BUTTON_HEIGHT = dimensions[12];
 
 const styles = StyleSheet.create({
   iconButton: {
@@ -21,6 +21,11 @@ const styles = StyleSheet.create({
 
     paddingTop: dimensions[0.5],
     zIndex: 0,
+  },
+  wrapper: {
+    backgroundColor: colors.greenShades.gShadesGreen_8,
+    borderTopColor: colors.divider.dividerBlueDiv,
+    borderWidth: borderWidths.thin,
   },
 });
 

@@ -14,6 +14,7 @@ import {
   Show,
   StyledText,
   UnMuteIcon,
+  VideoContent,
 } from '@components';
 import Carousel from 'react-native-reanimated-carousel';
 import { ICarouselInstance } from 'react-native-reanimated-carousel';
@@ -32,8 +33,7 @@ import useVideoPlayQuery, {
   VideoPlayQueryData,
 } from '@hooks/useVideoPlayQuery';
 import AnimatedLottieView from 'lottie-react-native';
-import { ResizeMode, Video } from 'expo-av';
-import { VideoContent } from '@components';
+import { ResizeMode, VideoRef } from 'react-native-video';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 const BG_COLORS = ['#194649', '#13233B'];
@@ -61,7 +61,7 @@ const PovCardsPreview = ({
   const [isPlaying, setIsPlaying] = useState(true);
   const [loading, setLoading] = useState(false);
   const playValueHolder = useMemo(() => new Animated.Value(0), []);
-  const videoRef = useRef<Video>(null);
+  const videoRef = useRef<VideoRef>(null);
 
   const listToRender = useMemo(() => {
     const modifiedList = [...povDetails];
@@ -119,7 +119,7 @@ const PovCardsPreview = ({
         useNativeDriver: false,
       }).start((res) => {
         if (res.finished) {
-          videoRef.current?.pauseAsync();
+          videoRef.current?.pause();
         }
       });
     }
@@ -132,7 +132,7 @@ const PovCardsPreview = ({
       useNativeDriver: false,
     }).start((res) => {
       if (res.finished) {
-        videoRef.current?.playAsync();
+        videoRef.current?.resume();
       }
     });
   };
@@ -198,8 +198,8 @@ const PovCardsPreview = ({
                 <Pressable style={styles.videoView} onPress={handleOnPress}>
                   <VideoContent
                     ref={videoRef}
-                    isLooping
-                    isMuted={isMuted}
+                    repeat
+                    muted={isMuted}
                     resizeMode={ResizeMode.CONTAIN}
                     // shouldPlay={currentIndex === index} //TODO:
                     source={{ uri: povItem.contentUrl }}
