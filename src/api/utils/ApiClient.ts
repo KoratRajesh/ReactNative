@@ -372,7 +372,6 @@ const ApiClient = async <TResponse>(
           authToken = refreshTokenResponse.authToken;
           headers.Authorization = refreshTokenResponse.authToken;
         } catch (error) {
-          handleLogout();
           AnalyticsManager.logEvent({
             eventType: EventEnum.RotateRefreshTokenFailed,
             eventName: 'Refresh Token Failed',
