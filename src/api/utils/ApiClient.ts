@@ -388,9 +388,6 @@ const ApiClient = async <TResponse>(
     const error = err instanceof Error ? err : new Error(String(err));
     const statusCode = err?.status;
     if (parseInt(statusCode) === 498) {
-      if (apiPath.includes('rotate-refresh-tokens')) {
-        handleLogout();
-      }
       AnalyticsManager.logEvent({
         eventType: EventEnum.GotInvalidToken,
         eventName: 'Invalid Token',
