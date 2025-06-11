@@ -1,37 +1,23 @@
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
-
-import { BaseButton, InfoIcon, ScreenFrame, StyledText } from '@components';
-
+import { BaseButton, ScreenFrame, StyledText } from '@components';
 import { Logger } from '@utils';
 import styles from './styles';
 import type { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { colors } from '@foundation';
 
 const LocationPermissionScreen = ({ onLocationEnable }: Props) => {
-  // const { top } = useSafeAreaInsets();
-  // const wrapperStyle = {
-  //   paddingTop: Math.max(top, dimensions[12]),
-  // };
-
-  // const bottomSheetRef = useRef<BottomSheetRef>(null);
-
   const [isLoading, setIsLoading] = useState(false);
   useEffect(() => {
     AnalyticsManager.logEvent({
-      eventType: EventEnum.OnboardingLocationBlocker,
-      eventName: 'Appeared',
+      eventType: EventEnum.LocationBlocker,
+      eventName: 'Turn ON Global GPS Screen Appeared',
     });
   }, []);
 
-  const onPressContinue = async () => {
+  const onPressTurnOnLocation = async () => {
     setIsLoading(true);
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.LocationBlocker,
-      eventName: 'Allow Location Button',
-    });
     try {
       await onLocationEnable();
     } catch (error) {
@@ -46,30 +32,24 @@ const LocationPermissionScreen = ({ onLocationEnable }: Props) => {
       <View style={styles.wrapper}>
         <FastImage
           resizeMode="contain"
-          source={require('@images/location-permission-screen/location-gps.webp')}
+          source={require('@images/location-permission-screen/gps-off.webp')}
           style={styles.locationIcon}
         />
-        <StyledText style={styles.infoText} variant="h2">
-          You will see people from{'\n'}
-          <StyledText style={styles.highlightInfoText} variant="h2">
-            2nd line
+        <View style={styles.infoWrap}>
+          <StyledText style={styles.infoText} variant="h2">
+            Turn ON your device location services to continue
           </StyledText>
-        </StyledText>
-      </View>
-      <View style={styles.bottomWrapper}>
-        <View style={styles.bottomInfo}>
-          <View style={styles.infoIcon}>
-            <InfoIcon color={colors.typography.onyx} size={16} />
-          </View>
-          <StyledText style={styles.bottomInfoText} variant="b2-m">
-            You may match with users in Mumbai, Pune, and across India!
+          <StyledText style={styles.subInfoText}>
+            You won’t get matches without sharing your location
           </StyledText>
         </View>
+      </View>
+      <View style={styles.bottomWrapper}>
         <View style={styles.buttonWrapper}>
           <BaseButton
             isLoading={isLoading}
-            label="Continue"
-            onPress={onPressContinue}
+            label="Turn on location"
+            onPress={onPressTurnOnLocation}
           />
         </View>
       </View>

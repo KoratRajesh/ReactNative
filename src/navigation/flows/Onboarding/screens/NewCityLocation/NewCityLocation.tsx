@@ -11,13 +11,11 @@ const NewCityLocationScreen = ({ navigation, route }: Props) => {
   const navigateToOnboarding = () => {
     navigation.navigate('MemeVibeInit');
   };
+
   const onPressButton = async () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingLocation,
-      eventName: 'Other City Screen Yes Button',
-      properties: {
-        region: route.params.showModal ? 'LV_TG' : 'NON_TG',
-      },
+      eventName: 'Other locations Continue button',
     });
     navigateToOnboarding();
   };
@@ -25,7 +23,7 @@ const NewCityLocationScreen = ({ navigation, route }: Props) => {
   useEffect(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingLocation,
-      eventName: 'Permission Screen Appeared',
+      eventName: 'Other locations Screen Appeared',
     });
   }, []);
 
@@ -47,7 +45,7 @@ const NewCityLocationScreen = ({ navigation, route }: Props) => {
       <View style={styles.bottomWrapper}>
         <View style={styles.bottomInfo}>
           <StyledText style={styles.bottomInfoText} variant="b2-m">
-            You may match with users in Mumbai, Pune, and across India!
+            {` ${route.params.header}!`}
           </StyledText>
           <View style={styles.infoIcon}>
             <InfoIcon color={colors.typography.onyx} size={16} />

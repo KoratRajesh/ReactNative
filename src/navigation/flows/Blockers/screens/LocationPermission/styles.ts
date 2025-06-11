@@ -1,16 +1,7 @@
 import { StyleSheet } from 'react-native';
-import { borderRadii, colors, dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
-  bottomInfo: {
-    backgroundColor: colors.primary.blueShadesBlue_10,
-    borderRadius: borderRadii.sm,
-    flexDirection: 'row',
-    gap: dimensions[2],
-    marginHorizontal: dimensions[5],
-    padding: dimensions[3],
-  },
-  bottomInfoText: { color: colors.typography.onyx },
   bottomWrapper: {
     bottom: 0,
     gap: dimensions[5],
@@ -25,32 +16,25 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[5],
     paddingTop: dimensions[4],
   },
-  contentText: {
-    alignItems: 'center',
-    gap: dimensions[3],
-  },
-  description: {
-    color: colors.typography.onyx,
-    textAlign: 'center',
-  },
-  highlightInfoText: {
-    color: colors.theme.cta,
-  },
-  infoIcon: {
-    top: dimensions[1],
-  },
   infoText: {
     color: colors.typography.vampireBlack,
     textAlign: 'center',
   },
+  infoWrap: {
+    gap: dimensions[3],
+  },
   locationIcon: {
     aspectRatio: 1,
-    width: dimensions[20],
+    width: dimensions[30],
+  },
+  subInfoText: {
+    color: colors.typography.onyx,
+    textAlign: 'center',
   },
   wrapper: {
     alignItems: 'center',
     flex: 1,
-    gap: dimensions[5],
+    gap: dimensions[6],
     justifyContent: 'center',
     paddingHorizontal: dimensions[5],
   },

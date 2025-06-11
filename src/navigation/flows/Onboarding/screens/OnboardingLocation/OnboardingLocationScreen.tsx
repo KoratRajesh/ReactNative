@@ -3,7 +3,7 @@ import * as Application from 'expo-application';
 import { AnalyticsManager, EventEnum, LocationManager } from '@managers';
 import { BaseButton, ScreenFrame, StyledText } from '@components';
 import { Logger, truncateDecimal } from '@utils';
-import { Platform, View } from 'react-native';
+import { Linking, Platform, View } from 'react-native';
 import { UserInfoStorageKeys, primitiveStorage } from '@storage';
 /* eslint-disable react/jsx-no-leaked-render */
 import { useEffect, useState } from 'react';
@@ -15,8 +15,11 @@ import type { Props } from './types';
 import Toast from 'react-native-toast-message';
 import styles from './styles';
 import { LocationData } from '@api/v3/users/types';
+import { useLocation } from '@navigation/flows/Blockers/hooks';
+import { DeviceLocationOffInfoView } from './components';
 
 const OnboardingLocationScreen = ({ navigation }: Props) => {
+  const { isDeviceGpsOn } = useLocation();
   const { mutateAsync, isPaused } = useLocationDataMutation({
     onSuccess: (data: LocationData) => {
       /**
@@ -73,11 +76,8 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
           highlightWords.push(`${word},`);
         }
         navigation.navigate('NewCityLocation', {
-          body: data.locationPromptMeta.body,
           header: data.locationPromptMeta.header,
-          showModal: data.userMovesRegion.subCase === 'NA',
           city: data.userMovesRegion.currentCity,
-          highlightWordsHeader: highlightWords,
         });
       }
     },
@@ -145,6 +145,18 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
       setLoading(false);
     }
   };
+
+  const openLocationSettings = async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingLocation,
+      eventName: 'Turn ON Global GPS Settings button',
+    });
+    await Linking.openURL('App-Prefs:Privacy&path=LOCATION'); // ⚠️ Might work in private API or older iOS versions, but WILL be rejected by App Store
+  };
+
+  if (Platform.OS === 'ios' && !isDeviceGpsOn) {
+    return <DeviceLocationOffInfoView onGPSEnable={openLocationSettings} />;
+  }
 
   return (
     <ScreenFrame screenName="Onboarding">

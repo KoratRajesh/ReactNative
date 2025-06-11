@@ -6,10 +6,16 @@ import { useLocationDataMutation } from '@hooks';
 import { LocationManager } from '@managers';
 import { getCoordinateDistance, truncateDecimal } from '@utils';
 import { primitiveStorage, UserInfoStorageKeys } from '@storage';
-import { LocationPromptMeta, UserMoveRegion } from '@api/v3/users/types';
+import {
+  LocationData,
+  LocationPromptMeta,
+  UserMoveRegion,
+} from '@api/v3/users/types';
+import * as Location from 'expo-location';
 
 const useLocation = () => {
   const [isEnabled, setIsEnabled] = useState(true);
+  const [isDeviceGpsOn, setIsDeviceGpsOn] = useState(true);
 
   const [checkRouting, setCheckRouting] = useState(false);
   const [userRegion, setUserRegion] = useState<UserMoveRegion>();
@@ -21,13 +27,13 @@ const useLocation = () => {
   const updateLocationData = useCallback(async () => {
     const { latitude, longitude } = await LocationManager.getCoordinates();
     const fireLocationMutation = async () => {
-      const { userMovesRegion, locationPromptMeta } = await mutateAsync({
+      const { userMovesRegion, locationPromptMeta } = (await mutateAsync({
         payload: {
           location_lat: truncateDecimal(latitude, 6),
           location_lon: truncateDecimal(longitude, 6),
           is_onboarding: false,
         },
-      });
+      })) as LocationData;
       setUserRegion(userMovesRegion);
       setLocationPromptMeta(locationPromptMeta);
       return { userMovesRegion, locationPromptMeta };
@@ -72,14 +78,21 @@ const useLocation = () => {
     }
   }, [updateLocationData]);
 
+  const checkDeviceLocationEnabled = async () => {
+    const status = await Location.hasServicesEnabledAsync(); //await DeviceInfo.isLocationEnabled();
+    setIsDeviceGpsOn(status);
+  };
+
   useEffect(() => {
     updateLocationPreference();
+    checkDeviceLocationEnabled();
     const subscription = AppState.addEventListener('change', (status) => {
       if (
         appState.current.match(/inactive|background/) &&
         status === 'active'
       ) {
         updateLocationPreference();
+        checkDeviceLocationEnabled();
       }
       appState.current = status;
     });
@@ -102,13 +115,13 @@ const useLocation = () => {
       if (isLocationEnabled) {
         const { latitude, longitude } = await LocationManager.getCoordinates();
 
-        const { userMovesRegion, locationPromptMeta } = await mutateAsync({
+        const { userMovesRegion, locationPromptMeta } = (await mutateAsync({
           payload: {
             location_lat: truncateDecimal(latitude, 6),
             location_lon: truncateDecimal(longitude, 6),
             is_onboarding: false,
           },
-        });
+        })) as LocationData;
         primitiveStorage.set(UserInfoStorageKeys.LocationLat, latitude);
         primitiveStorage.set(UserInfoStorageKeys.LocationLon, longitude);
         setUserRegion(userMovesRegion);
@@ -132,6 +145,7 @@ const useLocation = () => {
     setCheckRouting,
     userRegion,
     locationPromptMeta,
+    isDeviceGpsOn,
   };
 };
 
