@@ -1,63 +1,35 @@
-import { useEffect } from 'react';
 import { View } from 'react-native';
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withSpring,
-} from 'react-native-reanimated';
-
 import AvatarRow from '../../AvatarRow';
-import { StyledText } from '@components';
-
+import { ProgressBar, StyledText } from '@components';
 import styles from './styles';
-
-import type { ProgressBarProps, Props } from './types';
+import type { Props } from './types';
+import { colors } from '@foundation';
 
 const FirstLockedMatchesState = ({
   percentComplete,
   profilePicList,
   showPlusSignAfterPhotos,
   widgetText,
-}: Props) => {
-  return (
-    <>
-      <View style={styles.contentWrapper}>
-        <StyledText variant="b2-m">{widgetText}</StyledText>
-        <View style={styles.progressBarWrapper}>
-          <ProgressBar progress={percentComplete == 0 ? 10 : percentComplete} />
-          <StyledText variant="c1-m">💗</StyledText>
-        </View>
-      </View>
+}: Props) => (
+  <View style={styles.wrap}>
+    <View style={styles.progressBarWrapper}>
+      <ProgressBar
+        backgroundColor={colors.divider.dividerWhiteDiv}
+        progress={percentComplete == 0 ? 10 : percentComplete}
+        variant="xs"
+      />
+    </View>
+    <View style={styles.contentWrapper}>
+      <StyledText style={styles.infoText} variant="b2-m">
+        {widgetText}
+      </StyledText>
       <AvatarRow
         isBlurred
         profilePicList={profilePicList ?? []}
         showPlusSignAfterPhotos={showPlusSignAfterPhotos}
       />
-    </>
-  );
-};
-
-const ProgressBar = ({ progress }: ProgressBarProps) => {
-  const progressAnimation = useSharedValue(0);
-  useEffect(() => {
-    progressAnimation.value = withSpring(Math.min(progress, 100), {
-      damping: 15,
-    });
-  }, [progress, progressAnimation]);
-
-  const progressBarStyle = useAnimatedStyle(() => {
-    return {
-      opacity: progressAnimation.value === 0 ? 0 : 1,
-      width: `${progressAnimation.value}%`,
-    };
-  });
-
-  return (
-    <View style={styles.wrapper}>
-      <View style={styles.emptyBar} />
-      <Animated.View style={[styles.bar, progressBarStyle]} />
     </View>
-  );
-};
+  </View>
+);
 
 export default FirstLockedMatchesState;

@@ -240,7 +240,6 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
               />
             }
           >
-            {/* <PersonalityInsightsInfo /> */}
             <FirstLockedMatchesState
               percentComplete={getFetchMatchPercent(
                 memeSwipeCount,

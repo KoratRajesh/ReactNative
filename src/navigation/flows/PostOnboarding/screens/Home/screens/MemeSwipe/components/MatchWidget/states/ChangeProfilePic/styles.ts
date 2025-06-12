@@ -8,6 +8,12 @@ const styles = StyleSheet.create({
     width: dimensions[9],
   },
   text: { flex: 1 },
+  wrapper: {
+    flex: 1,
+    flexDirection: 'row',
+    gap: dimensions[2],
+    padding: dimensions[3],
+  },
 });
 
 export default styles;
