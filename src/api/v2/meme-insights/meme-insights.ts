@@ -1,6 +1,6 @@
-import { FetchInsightsPayload } from '@api/v1/posts/types';
 import { MemeInsight, MemeInsightRaw, MemeInsightResponseRaw } from './types';
 
+import { FetchInsightsPayload } from '@api/v1/posts/types';
 import { fetcher } from '@api/utils';
 
 const BASE_URL = '/v2/meme-insights/me';
@@ -12,6 +12,7 @@ const mapInsights = (insights: MemeInsightRaw[] | null): MemeInsight[] =>
     highlightWords: insight.highlight_words,
     id: insight.id,
     insightText: insight.insight_text,
+    promptId: insight.prompt_id ?? 1,
     status: insight.status,
     pattern: insight.pattern,
     shareUrl: insight.share_url,

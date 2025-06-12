@@ -1,7 +1,9 @@
-import { Alert, Linking, Platform } from 'react-native';
 import * as Location from 'expo-location';
 
-import { PermissionManager } from './types';
+import { Alert, Linking, Platform } from 'react-native';
+import { EventEnum, PermissionManager } from './types';
+
+import AnalyticsManager from './AnalyticsManager';
 
 interface LocationPermissionManager extends PermissionManager {
   getCoordinates: () => Promise<Location.LocationObjectCoords>;
@@ -79,7 +81,13 @@ const LocationManager: LocationPermissionManager = {
   },
 
   getCoordinates: async () => {
-    const { coords } = await Location.getCurrentPositionAsync({});
+    const { coords, mocked } = await Location.getCurrentPositionAsync({});
+    if (mocked) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.AppInfo,
+        eventName: 'Location Mocked',
+      });
+    }
     return coords;
   },
 };

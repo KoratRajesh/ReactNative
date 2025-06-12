@@ -209,7 +209,6 @@ const authorizeUser = async ({
     isNewUserCreated: response.data.is_new_user_created,
   };
 };
-
 const rotateRefreshToken = async ({ authToken, refreshToken }) => {
   const isLoggedOut = primitiveStorage.getNumber(
     StorageKeys.Is401BlockedTimestamp
@@ -241,6 +240,7 @@ const rotateRefreshToken = async ({ authToken, refreshToken }) => {
     }),
     method: 'POST',
   });
+
   return {
     authToken: response.data.access_token,
     authTokenExpiresIn: response.data.access_token_expires_in,

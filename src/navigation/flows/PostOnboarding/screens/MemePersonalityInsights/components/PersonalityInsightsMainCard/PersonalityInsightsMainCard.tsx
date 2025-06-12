@@ -130,6 +130,9 @@ const PersonalityInsightsMainCard = ({
       AnalyticsManager.logEvent({
         eventType: EventEnum.MemeInsightCard,
         eventName: 'Add to profile',
+        properties: {
+          promptId: insight.promptId,
+        },
       });
       const updatedInsights = [...myInsights, insight];
       addCardInProfile({ myInsights: updatedInsights });
@@ -142,6 +145,9 @@ const PersonalityInsightsMainCard = ({
     AnalyticsManager.logEvent({
       eventType: EventEnum.MemeInsightCard,
       eventName: 'Not relatable',
+      properties: {
+        promptId: insight.promptId,
+      },
     });
     setShowShareFeedback(true);
   };
@@ -150,6 +156,9 @@ const PersonalityInsightsMainCard = ({
     AnalyticsManager.logEvent({
       eventType: EventEnum.MemeInsightCard,
       eventName: 'Relatable',
+      properties: {
+        promptId: insight.promptId,
+      },
     });
     startRotation();
     // setTimeout(() => {
@@ -277,6 +286,9 @@ const PersonalityInsightsMainCard = ({
     AnalyticsManager.logEvent({
       eventType: EventEnum.MemeInsightCard,
       eventName: 'Tag clicked',
+      properties: {
+        promptId: insight.promptId,
+      },
     });
   };
 
@@ -313,6 +325,9 @@ const PersonalityInsightsMainCard = ({
                   AnalyticsManager.logEvent({
                     eventType: EventEnum.MemeInsightCard,
                     eventName: 'Inside share icon',
+                    properties: {
+                      promptId: insight.promptId,
+                    },
                   });
                   if (onTapShareButton) onTapShareButton(insight);
                 }}

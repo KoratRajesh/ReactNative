@@ -1,15 +1,16 @@
-import { Animated, Platform, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 
-import { Props } from './types';
-import styles from './styles';
-import { calculateItemWitdh } from '../../../UGC/screens/UgcMemePreview/gridCalculator';
+import { Animated, Platform, View } from 'react-native';
 import { useCallback, useEffect, useRef } from 'react';
-import { useUpdateComplimentData } from '../../hooks';
+
 import { Compliment } from '@types';
+import { FlatList } from 'react-native-gesture-handler';
 import { MemeInsight } from '@api/v2/meme-insights/types';
 import { MyPersonalityInsightCard } from '../../../MemePersonalityInsights/components';
-import { FlatList } from 'react-native-gesture-handler';
+import { Props } from './types';
+import { calculateItemWitdh } from '../../../UGC/screens/UgcMemePreview/gridCalculator';
+import styles from './styles';
+import { useUpdateComplimentData } from '../../hooks';
 
 const itemWidth = calculateItemWitdh(20, 6);
 const gutter = 17;

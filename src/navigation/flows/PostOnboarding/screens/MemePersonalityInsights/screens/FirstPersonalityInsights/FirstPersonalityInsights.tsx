@@ -20,12 +20,6 @@ import {
   Show,
   StyledText,
 } from '@components';
-import {
-  useFetchMyProfileMemeInsightsQuery,
-  useInsightAddtToProfileMutation,
-  useInsightShareUrlMutation,
-  usePaginatedMemeInsightsQuery,
-} from '@hooks';
 import { Modal, Pressable, View, ViewStyle } from 'react-native';
 import {
   PersonalityInsightsMainCard,
@@ -34,10 +28,17 @@ import {
 import ViewShot, { captureRef } from 'react-native-view-shot';
 import { colors, dimensions } from '@foundation';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useFetchMyProfileMemeInsightsQuery,
+  useInsightAddtToProfileMutation,
+  useInsightShareUrlMutation,
+  usePaginatedMemeInsightsQuery,
+} from '@hooks';
 
 import FastImage from '@d11/react-native-fast-image';
 import { LoaderModal } from '../../../Home/components';
 import LottieView from 'lottie-react-native';
+import { MemeInsight } from '@api/v2/meme-insights/types';
 import PersonalityInsightsShareSheet from '../../components/PersonalityInsightsShareSheet';
 import { Props } from './types';
 import Tip from '@components/oasis/Tooltip/Tip';
@@ -45,7 +46,6 @@ import { convertBase100ToHex } from '@utils';
 import styles from './styles';
 import { uploadImageToS3 } from '@api';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { MemeInsight } from '@api/v2/meme-insights/types';
 
 const FirstPersonalityInsights = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
@@ -215,6 +215,9 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.MemeInsightCard,
       eventName: 'Remove from profile',
+      properties: {
+        promptId: allInsights.length > 0 ? allInsights[0].promptId : 1,
+      },
     });
     onTapRemoveInsite(insightID);
   };
