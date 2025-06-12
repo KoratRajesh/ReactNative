@@ -13,11 +13,10 @@ const styles = StyleSheet.create({
   infoWrap: {
     alignItems: 'center',
     gap: dimensions[3],
-    paddingHorizontal: dimensions[5],
     width: '100%',
   },
   lottie: {
-    aspectRatio: 1,
+    aspectRatio: 319 / 238,
     width: '100%',
   },
   memeOfficerText: { color: colors.background.tidalGreen },
@@ -48,6 +47,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     overflow: 'hidden',
+    paddingHorizontal: dimensions[5],
   },
   youCanBecome: {
     color: colors.background.white,

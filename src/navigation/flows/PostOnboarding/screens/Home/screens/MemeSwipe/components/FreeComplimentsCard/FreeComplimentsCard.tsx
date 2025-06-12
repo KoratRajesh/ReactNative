@@ -29,7 +29,7 @@ const FreeComplimentsCard = ({ isFirstCard }: Props) => {
   return (
     <View style={styles.wrapper}>
       <FastImage
-        source={require('@images/meme-swipe-screen/sw-bg.webp')}
+        source={require('@images/meme-swipe-screen/free-compliment-card-bg.webp')}
         style={styles.bgImage}
       />
       <View style={styles.progressContainer}>
