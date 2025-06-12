@@ -20,6 +20,7 @@ import { SwipeHandlerProviderValueContext } from '../../providers/SwipeHandlerPr
 import Swipeable from '../Swipeable';
 import TwoXExhaustedCard from '../TwoXExhaustedCard';
 import styles from './styles';
+import FreeComplimentsCard from '../FreeComplimentsCard';
 
 const memeExhaustBucketList: string[] = [
   'exhaustion_prompt_for_purchase',
@@ -126,6 +127,11 @@ const CardStack = ({
       case 'first_insight_reveal':
         isSwipeDisabled = true;
         renderedCard = <PersonalityInsightsIntroCard isFirst={isFirstCard} />;
+        break;
+      case 'free_compliments':
+        isSwipeDisabled = true;
+        enableAfterDelay = true;
+        renderedCard = <FreeComplimentsCard isFirstCard={isFirstCard} />;
         break;
       case 'meme_officer_discovery_card':
         isSwipeDisabled = true;
