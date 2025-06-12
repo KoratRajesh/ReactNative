@@ -6,6 +6,8 @@
     <item name="android:editTextBackground">@drawable/rn_edit_text_material</item>
     <item name="colorPrimary">@color/colorPrimary</item>
     <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
+    <item name="android:windowDisablePreview">true</item>
+    <item name="android:windowIsTranslucent">true</item>
   </style>
   <style name="ResetEditText" parent="@android:style/Widget.EditText">
     <item name="android:padding">0dp</item>
@@ -17,9 +19,12 @@
     <item name="android:windowDisablePreview">true</item>
     <item name="android:windowIsTranslucent">true</item>
   </style>
+
+<!--  new entry point for lottie splash screen-->
   <style name="Theme.App.SplashOverlay" parent="Theme.AppCompat.Light.NoActionBar">
+    <item name="android:windowDisablePreview">true</item>
     <item name="android:windowIsTranslucent">true</item>
-    <item name="android:windowBackground">@android:color/transparent</item>
+    <item name="android:windowBackground">@drawable/splashscreen</item>
     <item name="android:windowContentOverlay">@null</item>
     <item name="android:windowNoTitle">true</item>
     <item name="android:windowIsFloating">false</item>

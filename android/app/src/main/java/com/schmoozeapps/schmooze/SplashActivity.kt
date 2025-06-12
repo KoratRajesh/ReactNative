@@ -36,12 +36,12 @@ class SplashActivity : AppCompatActivity() {
         splashInstance = this
         
         // Safety timeout - remove splash after maximum duration
-        timeoutHandler.postDelayed({
-            if (!isFinishing) {
-                finish()
-                overridePendingTransition(0, 0)
-            }
-        }, MAX_SPLASH_DURATION)
+//        timeoutHandler.postDelayed({
+//            if (!isFinishing) {
+//                finish()
+//                overridePendingTransition(0, 0)
+//            }
+//        }, MAX_SPLASH_DURATION)
         
         val lottieAnimationView: LottieAnimationView = findViewById(R.id.lottie_splash)
         
