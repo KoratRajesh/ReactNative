@@ -1,5 +1,6 @@
 export interface Props {
   scrollToPauseAccount?: boolean;
+  setSwipeEnabled: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export type PreferencePayload = {

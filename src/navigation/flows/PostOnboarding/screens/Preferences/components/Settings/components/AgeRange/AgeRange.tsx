@@ -12,7 +12,7 @@ import AgeRange from '@navigation/flows/Common/ScreenWrappers/MatchPreferencesWr
 const MIN_AGE: number = Constants.expoConfig?.extra?.userMinAge;
 const MAX_AGE: number = Constants.expoConfig?.extra?.userMaxAge;
 
-const AgeRangePref = ({ onChangeData }) => {
+const AgeRangePref = ({ onChangeData, setSwipeEnabled }) => {
   const { data: val } = useUserDetailsQuery({
     select: (data) => data.hasExpandedMatchesBracket,
     notifyOnChangeProps: ['data'],
@@ -70,6 +70,7 @@ const AgeRangePref = ({ onChangeData }) => {
     <AgeRange
       hasExpandedMatchesBracket={hasExpandedMatchesBracket}
       onboarding={false}
+      setSwipeEnabled={setSwipeEnabled}
       togglePreference={togglePreference}
       value={ageRange}
       onChange={updateAgeRange}

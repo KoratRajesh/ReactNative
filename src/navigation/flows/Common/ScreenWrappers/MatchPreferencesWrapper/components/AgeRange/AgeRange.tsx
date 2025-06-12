@@ -17,10 +17,17 @@ const AgeRange = ({
   onboarding = true,
   hasExpandedMatchesBracket,
   togglePreference,
+  setSwipeEnabled,
 }: Props) => {
   const [low, setLow] = useState(value[0]);
   const [high, setHigh] = useState(value[1]);
   const [isLabelVisible, setIsLabelVisible] = useState(false);
+
+  const updateSwipeEnabled = (enabled: boolean) => {
+    if (setSwipeEnabled) {
+      setSwipeEnabled(enabled);
+    }
+  };
 
   return (
     <View style={styles.wrapper}>
@@ -116,12 +123,16 @@ const AgeRange = ({
               : colors.monoVariants.chillGrey_2,
             borderRadius: borderRadii['lg'],
           }}
-          onValuesChangeStart={() => setIsLabelVisible(true)}
           onValuesChangeFinish={(values) => {
+            updateSwipeEnabled(true);
             setIsLabelVisible(false);
             setLow(values[0]);
             setHigh(values[1]);
             onChange(values[0], values[1]);
+          }}
+          onValuesChangeStart={() => {
+            updateSwipeEnabled(false);
+            setIsLabelVisible(true);
           }}
         />
       </View>
