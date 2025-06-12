@@ -75,14 +75,10 @@
           </intent-filter>
       </service>
     <activity android:name=".SplashActivity" 
-        android:theme="@style/Theme.App.SplashScreen" 
-        android:exported="true" 
+        android:theme="@style/Theme.App.SplashOverlay" 
+        android:exported="false" 
         android:screenOrientation="portrait"
         android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|uiMode">
-      <intent-filter>
-        <action android:name="android.intent.action.MAIN"/>
-        <category android:name="android.intent.category.LAUNCHER"/>
-      </intent-filter>
     </activity>
     
     <activity
@@ -90,9 +86,12 @@
         android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|uiMode"
         android:launchMode="singleTask"
         android:windowSoftInputMode="adjustPan"
-        android:theme="@style/SplashTheme"
         android:exported="true"
         android:screenOrientation="portrait">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
       <intent-filter>
         <action android:name="android.intent.action.VIEW"/>
         <category android:name="android.intent.category.DEFAULT"/>
