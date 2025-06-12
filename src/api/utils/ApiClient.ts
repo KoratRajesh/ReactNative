@@ -12,6 +12,7 @@ import getClientSignature from './getClientSignature';
 import getCommonHeaders from './getCommonHeaders';
 import remoteConfig from '@react-native-firebase/remote-config';
 import { rotateRefreshToken } from '@api';
+
 const rotateRefreshTokenResponse = {
   lastRotateRefreshAuthToken: '',
   lastRotateRefreshAuthTokenExpiry: 0,
@@ -83,7 +84,7 @@ const getRefreshTokenClosure = () => {
           throw new Error('User is logged out');
         }
 
-        const refreshTokenResponse = await rotateRefreshToken({
+        let refreshTokenResponse = await rotateRefreshToken({
           authToken,
           refreshToken,
         });
@@ -107,6 +108,45 @@ const getRefreshTokenClosure = () => {
           refreshTokenResponse.authTokenExpiresIn;
         rotateRefreshTokenResponse.lastRotateRefreshTime =
           new Date().toLocaleString();
+        if (refreshTokenResponse.authTokenExpiresIn < 0) {
+          console.log(
+            'rotating refresh token again because of negative expiry'
+          );
+          const newAuthToken = primitiveStorage.getString(
+            StorageKeys.AuthToken
+          );
+          const newRefreshToken = primitiveStorage.getString(
+            StorageKeys.RefreshToken
+          );
+          refreshTokenResponse = await rotateRefreshToken({
+            authToken: newAuthToken,
+            refreshToken: newRefreshToken,
+          });
+          const tokenExpiryTime = refreshTokenResponse.authTokenExpiresIn
+            ? Date.now() + refreshTokenResponse.authTokenExpiresIn * 1000
+            : getDefaultExpiryTime();
+          primitiveStorage.set(
+            StorageKeys.AuthToken,
+            refreshTokenResponse.authToken
+          );
+          primitiveStorage.set(
+            StorageKeys.AuthTokenExpiryTime,
+            tokenExpiryTime
+          );
+          primitiveStorage.set(
+            StorageKeys.RefreshToken,
+            refreshTokenResponse.refreshToken
+          );
+          rotateRefreshTokenResponse.lastRotateRefreshAuthToken =
+            refreshTokenResponse.authToken?.split('.')?.[1];
+          rotateRefreshTokenResponse.lastRotateRefreshAuthTokenExpiry =
+            tokenExpiryTime;
+          rotateRefreshTokenResponse.lastRotateRefreshTokenETA =
+            refreshTokenResponse.authTokenExpiresIn;
+          rotateRefreshTokenResponse.lastRotateRefreshTime =
+            new Date().toLocaleString();
+          return refreshTokenResponse;
+        }
         return refreshTokenResponse;
       } catch (error) {
         throw error instanceof Error ? error : new Error(String(error));
@@ -266,7 +306,6 @@ const ApiClient = async <TResponse>(
     if (remoteBaseUrl && remoteBaseUrl.includes('https://')) {
       baseUrl = remoteBaseUrl;
     }
-
     apiPath = `${apiOrigin ?? baseUrl}${path}`;
 
     const isPreLoginPath = PRE_LOGIN_API_PATHS.some((preLoginPath) =>
@@ -339,7 +378,7 @@ const ApiClient = async <TResponse>(
 
       const requestSignature = createRequestSignature(signatureConfig, date);
       const clientSignature = getClientSignature(date, requestSignature);
-      const commonHeaders = getCommonHeaders();
+      const commonHeaders = await getCommonHeaders();
 
       const authTokenExpiryTime = primitiveStorage.getNumber(
         StorageKeys.AuthTokenExpiryTime
@@ -353,7 +392,6 @@ const ApiClient = async <TResponse>(
         ClientSignature: clientSignature,
         Authorization: authToken || '',
       };
-
       // Handle token refresh with proper error handling
       if (
         authToken &&
@@ -421,6 +459,7 @@ const ApiClient = async <TResponse>(
         properties: {
           apiPath: apiPath,
           statusCode: statusCode,
+          errorResponse: err.response ? JSON.stringify(err.response) : '',
           error: JSON.stringify(err),
         },
       });
