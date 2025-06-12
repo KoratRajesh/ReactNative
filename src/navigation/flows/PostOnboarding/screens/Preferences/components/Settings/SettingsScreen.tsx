@@ -29,7 +29,10 @@ import { getAge } from '@utils';
 import { useNavigation } from '@react-navigation/native';
 import { dimensions } from '@foundation';
 
-const SettingsScreen = ({ scrollToPauseAccount = false }: Props) => {
+const SettingsScreen = ({
+  scrollToPauseAccount = false,
+  setSwipeEnabled,
+}: Props) => {
   const scrollRef = useRef<ScrollView>(null);
 
   const [preferenceData, setPreferenceData] = useState<PreferencePayload>();
@@ -114,7 +117,10 @@ const SettingsScreen = ({ scrollToPauseAccount = false }: Props) => {
             {/* Match Preferences Card */}
             <Show when={!isUnderage}>
               <View style={{ paddingHorizontal: 20 }}>
-                <Form onChangeData={onChangeData} />
+                <Form
+                  setSwipeEnabled={setSwipeEnabled}
+                  onChangeData={onChangeData}
+                />
               </View>
             </Show>
             <Show when={!!isIncognitoEnabled}>

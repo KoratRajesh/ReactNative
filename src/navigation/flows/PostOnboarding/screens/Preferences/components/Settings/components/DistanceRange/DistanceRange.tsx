@@ -13,16 +13,19 @@ import MultiSlider from '@ptomasroos/react-native-multi-slider';
 const MIN_DIST: number = Constants.expoConfig?.extra?.userMinMatchDistance;
 const MAX_DIST: number = Constants.expoConfig?.extra?.userMaxMatchDistance;
 
-const DistanceRange = ({ onChangeData }) => {
+const DistanceRange = ({ onChangeData, setSwipeEnabled }) => {
   return (
     <View style={styles.wrapper}>
-      <DistanceRangeSlider onChangeData={onChangeData} />
+      <DistanceRangeSlider
+        setSwipeEnabled={setSwipeEnabled}
+        onChangeData={onChangeData}
+      />
       <DistanceSwitch onChangeData={onChangeData} />
     </View>
   );
 };
 
-const DistanceRangeSlider = ({ onChangeData }) => {
+const DistanceRangeSlider = ({ onChangeData, setSwipeEnabled }) => {
   const [isLabelVisible, setIsLabelVisible] = useState(false);
   const { data: maxMatchDistance } = useUserDetailsQuery({
     select: (data) => data.maxMatchDistance,
@@ -36,6 +39,12 @@ const DistanceRangeSlider = ({ onChangeData }) => {
   const updateDistance = (updatedDist: number) => {
     setDistance(updatedDist);
     onChangeData({ maxMatchDistance: updatedDist });
+  };
+
+  const updateSwipeEnabled = (enabled: boolean) => {
+    if (setSwipeEnabled) {
+      setSwipeEnabled(enabled);
+    }
   };
 
   return (
@@ -102,10 +111,14 @@ const DistanceRangeSlider = ({ onChangeData }) => {
           backgroundColor: colors.monoVariants.chillGrey_2,
           borderRadius: borderRadii['lg'],
         }}
-        onValuesChangeStart={() => setIsLabelVisible(true)}
         onValuesChangeFinish={(values) => {
+          updateSwipeEnabled(true);
           setIsLabelVisible(false);
           updateDistance(values[0]);
+        }}
+        onValuesChangeStart={() => {
+          updateSwipeEnabled(false);
+          setIsLabelVisible(true);
         }}
       />
     </View>
