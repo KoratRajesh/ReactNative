@@ -1,8 +1,9 @@
 import NativeMobileFaceNet from '../specs/NativeMobileFaceNet';
 
 export interface FaceComparisonResult {
-  similarity: number;
-  isMatch: boolean;
+  similarity: string;
+  providedImage: string;
+  galleryImage: string;
 }
 
 export class MobileFaceNet {
@@ -14,13 +15,10 @@ export class MobileFaceNet {
    * @param image2 - Base64 encoded image, file URI, or data URI
    * @returns Promise with similarity score (0-1) and match result
    */
-  static async compare(image1: string, image2: string): Promise<FaceComparisonResult> {
+  static async compare(image1: string, image2: string): Promise<FaceComparisonResult[]> {
     try {
-      const similarity = await NativeMobileFaceNet.compare(image1, image2);
-      return {
-        similarity,
-        isMatch: similarity >= this.THRESHOLD,
-      };
+      const result = await NativeMobileFaceNet.compare(image1, image2);
+      return result;
     } catch (error) {
       throw new Error(`Face comparison failed: ${error}`);
     }
@@ -37,13 +35,10 @@ export class MobileFaceNet {
     image1: string,
     image2: string,
     threshold: number,
-  ): Promise<FaceComparisonResult> {
+  ): Promise<FaceComparisonResult[]> {
     try {
       const similarity = await NativeMobileFaceNet.compare(image1, image2);
-      return {
-        similarity,
-        isMatch: similarity >= threshold,
-      };
+      return similarity
     } catch (error) {
       throw new Error(`Face comparison failed: ${error}`);
     }
@@ -55,6 +50,14 @@ export class MobileFaceNet {
    */
   static getDefaultThreshold(): number {
     return this.THRESHOLD;
+  }
+  static async testFaceDetection(image: string): Promise<Map<string, string | number>> {
+    try {
+      const result = await NativeMobileFaceNet.testFaceDetection(image);
+      return result;
+    } catch (error) {
+      throw new Error(`Face detection failed: ${error}`);
+    }
   }
 }
 

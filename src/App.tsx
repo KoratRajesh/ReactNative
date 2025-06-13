@@ -3,6 +3,7 @@ import * as Updates from 'expo-updates';
 import {
   ActivityIndicator,
   LogBox,
+  PermissionsAndroid,
   Platform,
   StatusBar,
   UIManager,
@@ -81,6 +82,20 @@ const App = () => {
   //     }).start();
   //   }
   // }, [updateModal, widthAnim]);
+  useEffect(() => {
+    console.log('Platform.Version', Platform.Version);
+    async function requestGalleryPermission() {
+      if (Platform.OS === 'android') {
+        const permission = Platform.Version >= 33
+          ? PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES
+          : PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE;
+        console.log('permission', permission);
+        const granted = await PermissionsAndroid.request(permission);
+        console.log('Granted?', granted === PermissionsAndroid.RESULTS.GRANTED);
+      }
+    }
+    requestGalleryPermission();
+  }, []);
   return <FaceComparisonExample />;
   return (
     <>

@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, Alert, Image, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, Alert, Image, StyleSheet, ScrollView } from 'react-native';
 import ImagePicker from 'react-native-image-crop-picker';
 import { MobileFaceNet, FaceComparisonResult } from '../modules';
 
 const FaceComparisonExample: React.FC = () => {
   const [image1Uri, setImage1Uri] = useState<string | null>(null);
   const [image2Uri, setImage2Uri] = useState<string | null>(null);
-  const [comparisonResult, setComparisonResult] = useState<FaceComparisonResult | null>(null);
+  const [comparisonResult, setComparisonResult] = useState<FaceComparisonResult[] | null>(null);
   const [isComparing, setIsComparing] = useState(false);
 
   const selectImage = (imageNumber: 1 | 2) => {
@@ -39,12 +39,6 @@ const FaceComparisonExample: React.FC = () => {
     try {
       const result = await MobileFaceNet.compare(`file://${image1Uri}`, `file://${image2Uri}`);
       setComparisonResult(result);
-      
-      Alert.alert(
-        'Comparison Result',
-        `Similarity: ${(result.similarity * 100).toFixed(2)}%\nMatch: ${result.isMatch ? 'Yes' : 'No'}`,
-        [{ text: 'OK' }]
-      );
     } catch (error) {
       console.log('error', error);
       Alert.alert('Error', `Failed to compare faces: ${error}`);
@@ -58,7 +52,7 @@ const FaceComparisonExample: React.FC = () => {
     setImage2Uri(null);
     setComparisonResult(null);
   };
-
+  console.log('comparisonResult', comparisonResult);
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Face Comparison Example</Text>
@@ -102,22 +96,19 @@ const FaceComparisonExample: React.FC = () => {
           {isComparing ? 'Comparing...' : 'Compare Faces'}
         </Text>
       </TouchableOpacity>
-
-      {comparisonResult && (
-        <View style={styles.resultContainer}>
-          <Text style={styles.resultTitle}>Result:</Text>
-          <Text style={styles.resultText}>
-            Similarity: {(comparisonResult.similarity * 100).toFixed(2)}%
-          </Text>
-          <Text style={[
-            styles.resultText,
-            comparisonResult.isMatch ? styles.matchText : styles.noMatchText
-          ]}>
-            Match: {comparisonResult.isMatch ? 'Yes' : 'No'}
-          </Text>
+      <Text>{">0<=1 is valid"}</Text>
+      <Text>{"-2 no face detected"}</Text>
+      <Text>{"-1 bitmap not loaded"}</Text>
+            <ScrollView>
+              
+      {Array.isArray(comparisonResult) && comparisonResult.map((result, index) => (
+        <View key={index} style={{flexDirection:'row', justifyContent:'space-between',marginTop:16,alignItems:'center'}}>
+          <Image source={{ uri: `${result.providedImage}` }} style={{width:100, height:100,borderRadius:12}} />
+          <Text style={styles.resultText}>{Number(result.similarity).toFixed(1)}</Text>
+          <Image source={{ uri: `${result.galleryImage}` }} style={{width:100, height:100,borderRadius:12}} />
         </View>
-      )}
-
+      ))}
+      </ScrollView>
       <TouchableOpacity style={styles.resetButton} onPress={reset}>
         <Text style={styles.resetButtonText}>Reset</Text>
       </TouchableOpacity>
@@ -209,7 +200,8 @@ const styles = StyleSheet.create({
   resultText: {
     fontSize: 16,
     marginBottom: 5,
-    color: '#666',
+    color: '#000',
+    fontWeight:'bold'
   },
   matchText: {
     color: '#4CAF50',
