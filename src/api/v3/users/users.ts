@@ -37,25 +37,3 @@ export const postLocationData = async ({
   );
   return transformLocationData(data);
 };
-
-/**
- * Posts the match location for the user.
- *
- * @param {ApiTypes.UserMatchLocationApiPayload} authToken - The authentication token
- * @param {ApiTypes.UserMatchLocationApiPayload} payload - The payload containing the location lat and long
- * @return {Promise<ApiTypes.CommonSuccessResponse>} The response data
- */
-export const postMatchLocation = async ({
-  authToken,
-  payload,
-}: ApiTypes.UserMatchLocationApiPayload) => {
-  const data = await fetcher<ApiTypes.CommonSuccessResponse>(
-    `${PATH_PREFIX}/profiles/me/match-location`,
-    {
-      method: 'POST',
-      headers: getHeaders({ authToken }),
-      body: JSON.stringify(payload),
-    }
-  );
-  return data;
-};
