@@ -15,11 +15,12 @@ import java.nio.channels.FileChannel;
  * 人脸比对
  */
 public class MobileFaceNet {
-    private static final String MODEL_FILE = "facenet_int_quantized.tflite";
+    private static final String MODEL_FILE = "arcface_mobile_quantized.tflite";
 
-    public static final int INPUT_IMAGE_SIZE = 112; // 需要feed数据的placeholder的图片宽高
-    public static final int EMBEDDING_SIZE = 128; // Update embedding size to match model output
-    public static final float THRESHOLD = 0.8f; // 设置一个阙值，大于这个值认为是同一个人
+//    public static final int INPUT_IMAGE_SIZE = 112;
+    public static final int INPUT_IMAGE_SIZE = 512;
+    public static final int EMBEDDING_SIZE = 128;
+    public static final float THRESHOLD = 0.8f;
 
     private final Interpreter interpreter;
 
@@ -52,19 +53,18 @@ public class MobileFaceNet {
     private float evaluate(float[][] embeddings) {
         float[] embeddings1 = embeddings[0];
         float[] embeddings2 = embeddings[1];
-        float dist = 0;
-        for (int i = 0; i < EMBEDDING_SIZE; i++) { // Use EMBEDDING_SIZE constant
-            dist += Math.pow(embeddings1[i] - embeddings2[i], 2);
+
+        // Cosine similarity (embeddings should already be L2 normalized)
+        float dotProduct = 0;
+        for (int i = 0; i < EMBEDDING_SIZE; i++) {
+            dotProduct += embeddings1[i] * embeddings2[i];
         }
-        float same = 0;
-        for (int i = 0; i < 400; i++) {
-            float threshold = 0.01f * (i + 1);
-            if (dist < threshold) {
-                same += 1.0 / 400;
-            }
-        }
-        return same;
+
+        // Don't add 1.0 and divide by 2 - just return dot product
+        // Cosine similarity ranges from -1 to 1, where 1 means identical
+        return dotProduct;
     }
+
 
     /**
      * 转换两张图片为归一化后的数据
@@ -89,17 +89,23 @@ public class MobileFaceNet {
         int w = bitmap.getWidth();
         float[][][] floatValues = new float[h][w][3];
 
-        float imageMean = 127.5f;
-        float imageStd = 128;
-
+        // ArcFace typically expects pixel values in range [0, 1] or [-1, 1]
+        // Try this normalization instead:
         int[] pixels = new int[h * w];
         bitmap.getPixels(pixels, 0, bitmap.getWidth(), 0, 0, w, h);
-        for (int i = 0; i < h; i++) { // 注意是先高后宽
+        for (int i = 0; i < h; i++) {
             for (int j = 0; j < w; j++) {
                 final int val = pixels[i * w + j];
-                float r = (((val >> 16) & 0xFF) - imageMean) / imageStd;
-                float g = (((val >> 8) & 0xFF) - imageMean) / imageStd;
-                float b = ((val & 0xFF) - imageMean) / imageStd;
+                // Option 1: Normalize to [0, 1]
+                float r = ((val >> 16) & 0xFF) / 255.0f;
+                float g = ((val >> 8) & 0xFF) / 255.0f;
+                float b = (val & 0xFF) / 255.0f;
+
+                // Option 2: If model expects [-1, 1], use this instead:
+                // float r = (((val >> 16) & 0xFF) / 255.0f) * 2.0f - 1.0f;
+                // float g = (((val >> 8) & 0xFF) / 255.0f) * 2.0f - 1.0f;
+                // float b = ((val & 0xFF) / 255.0f) * 2.0f - 1.0f;
+
                 float[] arr = {r, g, b};
                 floatValues[i][j] = arr;
             }
