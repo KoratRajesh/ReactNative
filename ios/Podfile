@@ -20,6 +20,10 @@ pod 'TensorFlowLiteSwift'
 # @generated begin AppsFlyer Strict Mode - expo prebuild (DO NOT MODIFY) sync-b29372208dd0dbd1274e957795cd756926086c3a
 $RNAppsFlyerStrictMode=false
 # @generated end AppsFlyer Strict Mode
+
+  # Face Detection Dependencies - iOS frameworks are built-in
+  # Vision.framework, CoreImage.framework, AVFoundation.framework, Accelerate.framework
+  
   use_expo_modules!(exclude: ['expo-splash-screen'])
 
   if ENV['EXPO_USE_COMMUNITY_AUTOLINKING'] == '1'
