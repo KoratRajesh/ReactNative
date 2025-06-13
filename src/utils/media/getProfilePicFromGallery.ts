@@ -56,14 +56,10 @@ const getProfilePicFromGallery = async () => {
     return;
   }
 
-  const height = 800;
-
   const image = await getImageFromGallery({
     pickerOptions: { mediaType: 'photo' },
     cropperOptions: {
       compressImageQuality: 0.8,
-      height,
-      width: height * 0.75,
       freeStyleCropEnabled: false,
     },
   });

@@ -1,5 +1,5 @@
 import * as RNUxcam from 'react-native-ux-cam';
-
+import * as DeviceInfo from 'react-native-device-info';
 import {
   AlbumPickerScreen,
   MediaPicker,
@@ -1052,6 +1052,14 @@ const PostOnboardingFlow = () => {
 
   useEffect(() => {
     checkInstalledApps();
+    DeviceInfo.isEmulator().then((isEmulator) => {
+      if (isEmulator) {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.AppInfo,
+          eventName: 'Emulator Detected',
+        });
+      }
+    });
     ContactsManager.syncContactsIfChanged(authToken ?? '');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [config]);

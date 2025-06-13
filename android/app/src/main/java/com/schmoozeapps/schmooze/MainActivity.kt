@@ -19,10 +19,38 @@ import expo.modules.ReactActivityDelegateWrapper
 
 
 class MainActivity : ReactActivity() {
+  
+  companion object {
+    private var isSplashShown = false
+  }
+  
+  private fun notifyReactReady() {
+    // Directly notify the splash activity that React is ready
+    try {
+      // Try to find splash instance and call onReactReady
+      val splashField = SplashActivity::class.java.getDeclaredField("splashInstance")
+      splashField.isAccessible = true
+      val splashInstance = splashField.get(null) as? SplashActivity
+      splashInstance?.onReactReady()
+    } catch (e: Exception) {
+      // Fallback: dismiss splash directly if instance communication fails
+      SplashActivity.dismissSplash()
+    }
+  }
+  
   override fun onCreate(savedInstanceState: Bundle?) {
 //    setTheme(R.style.SplashTheme);
     overridePendingTransition(0, 0);
     super.onCreate(null)
+    
+    // Launch splash overlay only on cold start
+    if (!isSplashShown) {
+      isSplashShown = true
+      val splashIntent = Intent(this, SplashActivity::class.java)
+      splashIntent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
+      startActivity(splashIntent)
+    }
+    
     try {
       FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
         try {
@@ -63,6 +91,19 @@ class MainActivity : ReactActivity() {
         mainComponentName,
         fabricEnabled
       ) {
+        override fun onCreate(savedInstanceState: Bundle?) {
+          super.onCreate(savedInstanceState)
+
+          // ✅ Your custom logic here
+          Log.d("Delegate", "ReactActivityDelegate has been created")
+        }
+
+        override fun loadApp(appKey: String?) {
+          super.loadApp(appKey)
+          notifyReactReady()
+          // ✅ Code that depends on React instance being loaded
+          Log.d("Delegate", "React app loaded")
+        }
         override fun createRootView(): ReactRootView? {
           val rootView = super.createRootView()
           if (rootView != null) {
@@ -71,6 +112,8 @@ class MainActivity : ReactActivity() {
                 override fun onViewAttachedToWindow(v: View) {
                   UiThreadUtil.runOnUiThread {
                     window.setBackgroundDrawable(null)
+                    // Notify splash that React is ready
+                    notifyReactReady()
                   }
                 }
                 override fun onViewDetachedFromWindow(v: View) {}
@@ -82,6 +125,8 @@ class MainActivity : ReactActivity() {
                 override fun onReactContextInitialized(context: ReactContext) {
                   UiThreadUtil.runOnUiThread {
                     window.setBackgroundDrawable(null)
+                    // Notify splash that React is ready
+                    notifyReactReady()
                   }
                   reactInstanceManager.removeReactInstanceEventListener(this)
                 }
