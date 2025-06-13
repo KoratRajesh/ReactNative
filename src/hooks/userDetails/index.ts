@@ -40,7 +40,6 @@ export {
 export { default as useResetAccountMutation } from './useResetAccountMutation';
 export { default as useDeleteAccountMutation } from './useDeleteAccountMutation';
 export { default as useLocationDataMutation } from './useLocationDataMutation';
-export { default as useMatchLocationMutation } from './useMatchLocationMutation';
 
 export { default as useSessionDetailMutation } from './useSessionDetailMutation';
 export { default as useToggleEmailNotification } from './useToggleEmailNotification';
