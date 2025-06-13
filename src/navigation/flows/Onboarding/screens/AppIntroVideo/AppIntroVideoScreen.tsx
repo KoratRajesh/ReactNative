@@ -14,7 +14,12 @@ import {
   useUserDetailsMutation,
   useUserDetailsQuery,
 } from '@hooks';
-import { AVPlaybackStatus, ResizeMode, Video } from 'expo-av';
+import {
+  OnLoadData,
+  OnProgressData,
+  ResizeMode,
+  VideoRef,
+} from 'react-native-video';
 import { colors, dimensions, gradients } from '@foundation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Props } from './types';
@@ -46,7 +51,7 @@ const AppIntroVideoScreen = ({ navigation }: Props) => {
   const queryClient = useQueryClient();
   const finishOnboarding = useFinishOnboardingHandler();
 
-  const videoRef = useRef<Video>(null);
+  const videoRef = useRef<VideoRef>(null);
   const [loading, setLoading] = useState(false);
   const [progress, setProgress] = useState(0.05);
 
@@ -99,13 +104,18 @@ const AppIntroVideoScreen = ({ navigation }: Props) => {
     Haptics.selectionAsync();
   };
 
-  const onPlaybackStatusUpdate = (status: AVPlaybackStatus) => {
-    if (status.isLoaded && status.isPlaying) {
-      const position = status.positionMillis ?? 0;
-      const duration = status.durationMillis ?? 1;
-      const currentProgress = position / duration;
+  const [duration, setDuration] = useState(0);
+  const onVideoEnd = () => {
+    onSubmit();
+  };
+  const onLoadVideo = (data: OnLoadData) => {
+    setDuration(data.duration);
+    setLoading(false);
+  };
+  const onPlaybackStatusUpdate = (status: OnProgressData) => {
+    if (duration > 0 && status.currentTime > 0) {
+      const currentProgress = status.currentTime / duration;
       setProgress(currentProgress);
-      if (currentProgress > 0.99) onSubmit();
     }
   };
 
@@ -134,14 +144,14 @@ const AppIntroVideoScreen = ({ navigation }: Props) => {
           <View style={styles.videoWrap}>
             <VideoContent
               ref={videoRef}
-              shouldPlay
-              isLooping={false}
-              progressUpdateIntervalMillis={100}
+              progressUpdateInterval={100}
+              repeat={false}
               resizeMode={ResizeMode.CONTAIN}
               source={{ uri: videoUrl ?? '' }}
-              onLoad={() => setLoading(false)}
+              onEnd={onVideoEnd}
+              onLoad={onLoadVideo}
               onLoadStart={() => setLoading(true)}
-              onPlaybackStatusUpdate={onPlaybackStatusUpdate}
+              onProgress={onPlaybackStatusUpdate}
             />
           </View>
         </View>

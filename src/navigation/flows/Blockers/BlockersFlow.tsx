@@ -1,21 +1,46 @@
 import { LocationPermissionScreen } from './screens';
-
 import { Show } from '@components';
-
 import { useLocation } from './hooks';
-
 import { Logger, QueryKeyGenerator } from '@utils';
-
 import type { Props } from './types';
 import { useQueryClient } from '@providers';
 import { InitData } from '@types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { Alert, Linking, Platform } from 'react-native';
 
 const BlockersFlow = ({ children }: Props) => {
-  const { isEnabled: isLocationEnabled, enableLocation } = useLocation();
+  const {
+    isEnabled: isLocationEnabled,
+    enableLocation,
+    isDeviceGpsOn,
+  } = useLocation();
   const client = useQueryClient();
   const data = client.getQueryData<InitData>(QueryKeyGenerator.InitData());
   const locationEnableHandler = async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.LocationBlocker,
+      eventName: 'Turn ON Global GPS Settings button',
+    });
+    if (Platform.OS === 'ios' && !isDeviceGpsOn) {
+      Alert.alert(
+        'Turn on location services for your iphone',
+        'This is to ensure that you get matches nearby and have a good experience',
+        [
+          {
+            onPress: () => {
+              Linking.openURL('App-Prefs:Privacy&path=LOCATION'); // ⚠️ Might work in private API or older iOS versions, but WILL be rejected by App Store
+            },
+            style: 'default',
+            text: 'Open settings',
+          },
+          {
+            text: 'Cancel',
+            style: 'destructive',
+          },
+        ]
+      );
+      return;
+    }
     await enableLocation({
       onError: (error) => Logger.error({ error }),
     });
@@ -28,9 +53,10 @@ const BlockersFlow = ({ children }: Props) => {
     });
   };
 
+  const locationEnabled = isLocationEnabled && isDeviceGpsOn;
   return (
     <Show
-      when={isLocationEnabled}
+      when={locationEnabled}
       fallback={
         data?.restrictLocation ?? true ? (
           <LocationPermissionScreen onLocationEnable={locationEnableHandler} />

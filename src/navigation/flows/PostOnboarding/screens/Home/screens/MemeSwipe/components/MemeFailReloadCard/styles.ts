@@ -10,7 +10,7 @@ const styles = StyleSheet.create({
     top: 0,
   },
   catGif: {
-    height: '100%',
+    flex: 1,
     width: '100%',
   },
   failedIcon: {
@@ -54,7 +54,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   wrapper: {
-    borderRadius: borderRadii.lg,
+    borderColor: colors.typography.blueDisabled,
+    borderRadius: borderRadii.sm,
+    borderWidth: borderWidths.thin,
     flex: 1,
     overflow: 'hidden',
   },

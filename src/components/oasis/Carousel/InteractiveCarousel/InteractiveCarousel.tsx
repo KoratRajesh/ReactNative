@@ -70,9 +70,6 @@ const InteractiveCarousel = ({
         loop={data.length > 1 && loop}
         testID={'xxx'}
         width={imageWidth}
-        panGestureHandlerProps={{
-          activeOffsetX: [-10, 10],
-        }}
         renderItem={({ item, index }) => {
           const showModal = () => {
             if (analyticsFn) {
@@ -169,6 +166,9 @@ const InteractiveCarousel = ({
           borderTopRightRadius: 16,
         }}
         onSnapToItem={onSnapToItem}
+        onConfigurePanGesture={(gesture) =>
+          gesture.activeOffsetX([-10, 10]).failOffsetY([-5, 5])
+        }
         onProgressChange={(_, absoluteProgress) =>
           (progressValue.value = absoluteProgress)
         }

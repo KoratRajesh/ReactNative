@@ -345,7 +345,9 @@ const ContentContainer = ({
         break;
     }
     if (args.action === 'SNOOZE' || args.action === 'SCHMOOZE') {
-      checkAndNavigateToMatchRec();
+      setTimeout(() => {
+        checkAndNavigateToMatchRec();
+      }, 50);
     }
   };
 

@@ -16,13 +16,6 @@ export interface UserLocationApiPayload {
   };
   authToken: string;
 }
-export interface UserMatchLocationApiPayload {
-  payload: {
-    location_lat: number;
-    location_lon: number;
-  };
-  authToken: string;
-}
 export interface UserMoveRegionRaw {
   current_city: string;
   match_city: string;

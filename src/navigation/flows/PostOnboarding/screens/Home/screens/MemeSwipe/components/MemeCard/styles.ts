@@ -54,6 +54,7 @@ const styles = StyleSheet.create({
     height: 12,
     position: 'absolute',
   },
+  footerBlur: { flex: 1, width: '100%' },
   gradient: {
     ...StyleSheet.absoluteFillObject,
   },
@@ -65,6 +66,12 @@ const styles = StyleSheet.create({
   handleVerifiedIcon: {
     aspectRatio: 1,
     height: 13,
+  },
+  headerBlur: {
+    alignItems: 'flex-end',
+    flex: 1,
+    paddingEnd: dimensions[3],
+    paddingTop: dimensions[2.5],
   },
   lottie: {
     height: dimensions[20],
@@ -87,9 +94,14 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
   topGradient: {
-    left: 10,
+    left: dimensions[2],
     position: 'absolute',
-    top: 10,
+    top: dimensions[2],
+  },
+  wrapper: {
+    flex: 1,
+    paddingBottom: 68, //meme reactions bar
+    paddingTop: 38, // handleName bar
   },
 });
 

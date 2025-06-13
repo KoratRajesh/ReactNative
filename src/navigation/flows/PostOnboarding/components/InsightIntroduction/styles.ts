@@ -4,8 +4,8 @@ import { Dimensions, Platform, StyleSheet } from 'react-native';
 
 const iconBg = '#D9D9D9';
 const { width } = Dimensions.get('window');
-const SIZE = (width - 40) / 5;
-const paddingRight = SIZE + SIZE / 2 - 8;
+const SIZE = (width - 64) / 5;
+const paddingRight = SIZE + SIZE / 2 - 12;
 
 const styles = StyleSheet.create({
   backgroundWrapper: {
