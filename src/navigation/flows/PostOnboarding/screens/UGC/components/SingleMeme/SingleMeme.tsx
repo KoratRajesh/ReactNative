@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { Animated, Pressable, StyleSheet, View } from 'react-native';
 import AnimatedLottieView from 'lottie-react-native';
-import { ResizeMode, Video } from 'expo-av';
+import { ResizeMode, VideoRef } from 'react-native-video';
 import FastImage from '@d11/react-native-fast-image';
 import {
   MuteIcon,
@@ -41,12 +41,12 @@ const SingleMeme = ({
   const [isMediaLoading, setIsMediaLoading] = useState(false);
   const [shouldPlay, setShouldPlay] = useState(true);
   const opacityAnimation = useRef(new Animated.Value(0)).current;
-  const videoRef = useRef<Video>(null);
+  const videoRef = useRef<VideoRef>(null);
   const convertUrl = url.includes('file://') ? url : url;
 
   const onReplayPress = () => {
     if (videoRef.current) {
-      videoRef.current.replayAsync();
+      videoRef.current.seek(0);
     }
   };
 
@@ -107,10 +107,10 @@ const SingleMeme = ({
         >
           <VideoContent
             ref={videoRef}
-            isLooping
-            isMuted={isMuted}
+            repeat
+            muted={isMuted}
+            paused={!playVideo}
             resizeMode={ResizeMode.CONTAIN}
-            shouldPlay={playVideo}
             source={{ uri: convertUrl }}
             style={styles.image}
             onLoad={() => setIsMediaLoading(false)}

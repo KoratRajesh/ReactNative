@@ -1,4 +1,4 @@
-import { AVPlaybackStatus, ResizeMode, Video } from 'expo-av';
+import { ResizeMode, Video, VideoRef } from 'react-native-video';
 import {
   CrossIcon,
   MuteIcon,
@@ -18,7 +18,6 @@ import type { Props } from './types';
 import styles from './styles';
 import { useAuth } from '@hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useSharedValue } from 'react-native-reanimated';
 
 const MessageMediaScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -35,25 +34,16 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
 
   console.log('media', media);
 
-  const videoRef = useRef<Video>(null);
-
-  const progressPercent = useSharedValue(0);
-  const updatePlaybackProgress = (status: AVPlaybackStatus) => {
-    if (status.isLoaded) {
-      const progressValue =
-        (status.positionMillis / (status.durationMillis ?? 1)) * 100;
-      progressPercent.value = progressValue;
-    }
-  };
+  const videoRef = useRef<VideoRef>(null);
 
   const pauseVideo = async () => {
     if (videoRef.current) {
-      videoRef.current?.pauseAsync();
+      videoRef.current?.pause();
       setIsPlaying(false);
     }
   };
   const playVideo = () => {
-    videoRef.current?.playAsync();
+    videoRef.current?.resume();
     setIsPlaying(true);
   };
 
@@ -100,14 +90,13 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
         >
           <Video
             ref={videoRef}
-            isLooping
-            shouldPlay
-            isMuted={isMuted}
-            progressUpdateIntervalMillis={16}
+            repeat
+            muted={isMuted}
+            paused={false}
+            progressUpdateInterval={16}
             resizeMode={ResizeMode.CONTAIN}
             source={{ uri: media.url }}
             style={styles.image}
-            onPlaybackStatusUpdate={updatePlaybackProgress}
           />
         </Show>
       </View>

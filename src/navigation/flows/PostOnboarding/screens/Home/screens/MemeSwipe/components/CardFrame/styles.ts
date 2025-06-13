@@ -2,8 +2,8 @@ import { StyleSheet } from 'react-native';
 
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
-const CARD_BORDER_WIDTH = borderWidths.thicker;
-const CARD_RADIUS = borderRadii.lg;
+const CARD_BORDER_WIDTH = borderWidths.thin;
+const CARD_RADIUS = borderRadii.sm;
 
 const styles = StyleSheet.create({
   contentWrapper: {
@@ -14,7 +14,7 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     backgroundColor: colors.common.white,
-    borderColor: colors.divider.dividerBlueDiv,
+    borderColor: colors.typography.blueDisabled,
     borderRadius: CARD_RADIUS,
     borderWidth: CARD_BORDER_WIDTH,
     height: '100%',

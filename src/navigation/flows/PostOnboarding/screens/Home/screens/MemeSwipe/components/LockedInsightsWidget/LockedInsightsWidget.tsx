@@ -8,9 +8,8 @@ import {
   usePendingMatches,
   useSwipeableContent,
 } from '@hooks';
-
 import FastImage from '@d11/react-native-fast-image';
-import { colors } from '@foundation';
+import { borderRadii, colors } from '@foundation';
 
 const LockedInsightsWidget = ({ onPress }) => {
   const { data: widgetDetails } = usePendingMatches({
@@ -101,7 +100,7 @@ const LockedInsightsWidget = ({ onPress }) => {
   return (
     <Pressable
       style={{
-        borderRadius: 16,
+        borderRadius: borderRadii.sm,
         backgroundColor: colors.common.white,
         borderWidth: 1.2,
         borderColor: colors.divider.dividerBlueDiv,
@@ -120,17 +119,11 @@ const LockedInsightsWidget = ({ onPress }) => {
         });
       }}
     >
-      <View
-        style={{
-          paddingHorizontal: 6,
-        }}
-      >
-        <ProgressBar
-          backgroundColor={colors.divider.dividerWhiteDiv}
-          progress={100 - (data?.pages?.[0]?.remainingSwipeCount ?? 0)}
-          variant="xs"
-        />
-      </View>
+      <ProgressBar
+        backgroundColor={colors.divider.dividerWhiteDiv}
+        progress={100 - (data?.pages?.[0]?.remainingSwipeCount ?? 0)}
+        variant="xs"
+      />
       <View
         style={{
           paddingHorizontal: 8,

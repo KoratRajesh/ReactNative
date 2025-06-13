@@ -127,6 +127,7 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
         return (
           <SettingsScreen
             scrollToPauseAccount={route.params?.scrollToPauseAccount}
+            setSwipeEnabled={setSwipeEnabled}
           />
         );
       case PreferenceTypes.MEME_PREFERENCE:

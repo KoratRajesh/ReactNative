@@ -8,9 +8,9 @@ import { Props } from './types';
 import styles from './styles';
 import AvatarList from '../AvatarList';
 import PlatformSection from '../PlatformSection';
-import { ResizeMode } from 'expo-av';
 import { useState } from 'react';
 import { Blurhash } from 'react-native-blurhash';
+import { ResizeMode } from 'react-native-video';
 
 const RelateCard = ({ memeInfo, onSharePress }: Props) => {
   const [shouldPlay, setShouldPlay] = useState(false);
@@ -52,9 +52,9 @@ const RelateCard = ({ memeInfo, onSharePress }: Props) => {
                 />
               </Animated.View>
               <VideoContent
-                isLooping
+                repeat
+                paused={!shouldPlay}
                 resizeMode={ResizeMode.CONTAIN}
-                shouldPlay={shouldPlay}
                 source={{ uri: memeInfo.uri }}
                 style={styles.image}
               />

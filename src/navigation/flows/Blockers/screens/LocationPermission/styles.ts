@@ -1,34 +1,42 @@
 import { StyleSheet } from 'react-native';
-
-import { borderRadii, colors, dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
-  buttonWrapper: {
-    gap: dimensions[2],
-    paddingBottom: dimensions[5],
-    paddingHorizontal: dimensions[5],
+  bottomWrapper: {
+    bottom: 0,
+    gap: dimensions[5],
+    left: 0,
+    position: 'absolute',
+    right: 0,
   },
-  contentText: {
-    alignItems: 'center',
+  buttonWrapper: {
+    backgroundColor: colors.common.white,
+    minHeight: dimensions[13],
+    paddingBottom: dimensions[8],
+    paddingHorizontal: dimensions[5],
+    paddingTop: dimensions[4],
+  },
+  infoText: {
+    color: colors.typography.vampireBlack,
+    textAlign: 'center',
+  },
+  infoWrap: {
     gap: dimensions[3],
   },
-  contentWrapper: {
-    alignItems: 'center',
-    gap: dimensions[7],
+  locationIcon: {
+    aspectRatio: 1,
+    width: dimensions[30],
   },
-  description: {
+  subInfoText: {
     color: colors.typography.onyx,
     textAlign: 'center',
   },
-  innerWrapper: {
+  wrapper: {
+    alignItems: 'center',
     flex: 1,
+    gap: dimensions[6],
     justifyContent: 'center',
     paddingHorizontal: dimensions[5],
-  },
-  locationDisk: {
-    aspectRatio: 1 / 1,
-    borderRadius: borderRadii.full,
-    width: dimensions[60],
   },
 });
 

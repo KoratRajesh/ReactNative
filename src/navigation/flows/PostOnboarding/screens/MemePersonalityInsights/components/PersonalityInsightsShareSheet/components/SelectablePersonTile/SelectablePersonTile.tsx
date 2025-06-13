@@ -37,7 +37,13 @@ const SelectablePersonTile = ({
           style={styles.image}
           source={
             imageUrl
-              ? { uri: imageUrl }
+              ? {
+                  uri: imageUrl.includes('cloudinary')
+                    ? `https://drogon.schmooze.tech/v1/third-party/s3/cloudinary-ex/?source=chatlist&url=${encodeURIComponent(
+                        imageUrl
+                      )}`
+                    : imageUrl,
+                }
               : require('@assets/images/meme-swipe-screen/contact-icon.webp')
           }
         />

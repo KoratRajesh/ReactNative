@@ -1,18 +1,17 @@
 import { useIsFocused } from '@react-navigation/native';
-import { Video, VideoProps } from 'expo-av';
 import { styles } from './styles';
 import { forwardRef } from 'react';
+import Video, { ReactVideoProps, VideoRef } from 'react-native-video';
 
-const VideoContent = forwardRef<Video, VideoProps>(
-  ({ shouldPlay, isMuted, ...props }, ref) => {
+const VideoContent = forwardRef<VideoRef, ReactVideoProps>(
+  ({ muted, ...props }, ref) => {
     const isFocused = useIsFocused();
-    const shouldPlayVideo = shouldPlay && isFocused;
 
     return (
       <Video
         ref={ref}
-        isMuted={isMuted}
-        shouldPlay={shouldPlayVideo}
+        muted={muted}
+        paused={!isFocused}
         style={styles.media}
         {...props}
       />

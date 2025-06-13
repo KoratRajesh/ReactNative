@@ -4,4 +4,5 @@ export interface Props {
   onboarding: boolean;
   hasExpandedMatchesBracket?: boolean;
   togglePreference?: (hasExpandedMatchesBracket: boolean) => void;
+  setSwipeEnabled?: React.Dispatch<React.SetStateAction<boolean>>;
 }

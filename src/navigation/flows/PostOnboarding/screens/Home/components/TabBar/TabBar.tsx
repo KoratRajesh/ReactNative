@@ -1,6 +1,6 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { FC, useMemo } from 'react';
-import { Platform, Pressable, View, ViewStyle } from 'react-native';
+import { Pressable, View, ViewStyle } from 'react-native';
 import { useAIBotFeatureQuery } from '@hooks';
 
 import BotIcon from '../BotIcon';
@@ -11,7 +11,6 @@ import type { HomeScreenRoute } from '../../types';
 import InsightsIcon from '../InsightsIcon';
 import type { Props } from './types';
 import type { TabBarIconProps } from '../types';
-import { WavyTopContainer } from '@components';
 import { dimensions } from '@foundation';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -31,18 +30,7 @@ const TabBar = ({ navigation, state }: Props) => {
   const { bottom } = useSafeAreaInsets();
   const footerStyle: ViewStyle = {
     ...styles.tabBar,
-    paddingBottom: Math.max(
-      0,
-      Math.max(
-        bottom,
-        Platform.select({
-          android: dimensions[6],
-          ios: dimensions[8],
-          default: dimensions[6],
-        })
-      ) -
-        BUTTON_HEIGHT / 2
-    ),
+    paddingBottom: Math.max(bottom, dimensions[6]) - BUTTON_HEIGHT / 2,
   };
 
   const renderedTabIcons = state.routes.map((route, index) => {
@@ -172,9 +160,9 @@ const TabBar = ({ navigation, state }: Props) => {
     return null;
   }
   return (
-    <WavyTopContainer style={footerStyle} variant="experimental">
+    <View style={[styles.wrapper, footerStyle]}>
       <View style={styles.iconsWrapper}>{renderedTabIcons}</View>
-    </WavyTopContainer>
+    </View>
   );
 };
 

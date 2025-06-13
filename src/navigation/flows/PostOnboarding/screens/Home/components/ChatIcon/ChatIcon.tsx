@@ -5,9 +5,9 @@ import Animated, {
   interpolateColor,
   useAnimatedProps,
 } from 'react-native-reanimated';
-import { useRef } from 'react';
 
 import { useTabBarIconAnimation } from '../../hooks';
+import { useRef } from 'react';
 import { borderRadii, colors, dimensions } from '@foundation';
 import firestore from '@react-native-firebase/firestore';
 import type { TabBarIconProps } from '../types';
@@ -23,13 +23,13 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
 const AnimatedRect = Animated.createAnimatedComponent(Rect);
 
 const ChatIcon = ({ isActive }: TabBarIconProps) => {
+  const activeAnimation = useTabBarIconAnimation({ isActive });
   const pathRef = useRef(null); // Ref for AnimatedPath
   const dot1Ref = useRef(null); // Ref for first dot Rect
   const topLineRef = useRef(null); // Ref for top line Rect
   const dot2Ref = useRef(null); // Ref for second dot Rect
   const bottomLineRef = useRef(null); // Ref for bottom line Rect
 
-  const activeAnimation = useTabBarIconAnimation({ isActive });
   const { data: unreadData } = useChatUnreadQuery();
   const [isUnread, setIsUnread] = useState(false);
 
@@ -78,7 +78,7 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
       fill: interpolateColor(
         activeAnimation.value,
         [0, 1],
-        [colors.background.tidalGreen, colors.primary.blueShadesBlue_8]
+        [colors.common.transparent, colors.primary.blueShadesBlue_8]
       ),
       stroke: interpolateColor(
         activeAnimation.value,
@@ -117,8 +117,8 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
     : colors.primary.yaleBlue;
 
   return (
-    <View style={{ aspectRatio: 24 / 25, width: dimensions[6] }}>
-      <Svg fill="none" height="100%" viewBox="0 0 24 25" width="100%">
+    <View style={{ aspectRatio: 1, width: dimensions[6] }}>
+      <Svg fill="none" height="100%" viewBox="0 0 24 24" width="100%">
         <AnimatedPath
           ref={pathRef}
           animatedProps={shapeProps}

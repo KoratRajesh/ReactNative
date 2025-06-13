@@ -1,34 +1,27 @@
 import * as Application from 'expo-application';
 
 import { AnalyticsManager, EventEnum, LocationManager } from '@managers';
-import {
-  BaseButton,
-  BottomSheetProvider,
-  BottomSheetRef,
-  OutlinedText,
-  ScreenFrame,
-  StyledText,
-} from '@components';
+import { BaseButton, ScreenFrame, StyledText } from '@components';
 import { Logger, truncateDecimal } from '@utils';
-import { Platform, Pressable, View } from 'react-native';
+import { Linking, Platform, View } from 'react-native';
 import { UserInfoStorageKeys, primitiveStorage } from '@storage';
 /* eslint-disable react/jsx-no-leaked-render */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useFetchInitData, useLocationDataMutation } from '@hooks';
 
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
-import AnimatedLottieView from 'lottie-react-native';
 import FastImage from '@d11/react-native-fast-image';
 import type { Props } from './types';
-import { SafetyBottomSheet } from '@navigation/flows/Common';
-import { ScrollView } from 'react-native-gesture-handler';
 import Toast from 'react-native-toast-message';
-import { colors } from '@foundation';
 import styles from './styles';
+import { LocationData } from '@api/v3/users/types';
+import { useLocation } from '@navigation/flows/Blockers/hooks';
+import { DeviceLocationOffInfoView } from './components';
 
 const OnboardingLocationScreen = ({ navigation }: Props) => {
+  const { isDeviceGpsOn } = useLocation();
   const { mutateAsync, isPaused } = useLocationDataMutation({
-    onSuccess: (data) => {
+    onSuccess: (data: LocationData) => {
       /**
        TG -> sub_case == NA => Continue onboarding
        LG_TV -> sub_case == LG_TV => Take the user to location screen and do now show the NON_TG modal
@@ -65,11 +58,11 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
         data.userMovesRegion.case === 'IN_TG' &&
         data.userMovesRegion.subCase === 'HV_TG'
       ) {
-        navigation.navigate('OnboardingInit');
-        Toast.show({
-          type: 'successToast',
-          text1: `We're live in your city!`,
-        });
+        navigation.navigate('MemeVibeInit');
+        // Toast.show({
+        //   type: 'successToast',
+        //   text1: `We're live in your city!`,
+        // });
         return;
       } else {
         const highlightWords: string[] = [];
@@ -83,11 +76,8 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
           highlightWords.push(`${word},`);
         }
         navigation.navigate('NewCityLocation', {
-          body: data.locationPromptMeta.body,
           header: data.locationPromptMeta.header,
-          showModal: data.userMovesRegion.subCase === 'NA',
           city: data.userMovesRegion.currentCity,
-          highlightWordsHeader: highlightWords,
         });
       }
     },
@@ -112,14 +102,12 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
 
   const [loading, setLoading] = useState(false);
 
-  const bottomSheetRef = useRef<BottomSheetRef>(null);
-
   const onPressAllow = async () => {
     if (
       Platform.OS === 'ios' &&
       data?.bypassLocationVersion === Application.nativeApplicationVersion
     ) {
-      navigation.navigate('OnboardingInit');
+      navigation.navigate('MemeVibeInit');
       return;
     }
     AnalyticsManager.logEvent({
@@ -158,75 +146,46 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
     }
   };
 
+  const openLocationSettings = async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingLocation,
+      eventName: 'Turn ON Global GPS Settings button',
+    });
+    await Linking.openURL('App-Prefs:Privacy&path=LOCATION'); // ⚠️ Might work in private API or older iOS versions, but WILL be rejected by App Store
+  };
+
+  if (Platform.OS === 'ios' && !isDeviceGpsOn) {
+    return <DeviceLocationOffInfoView onGPSEnable={openLocationSettings} />;
+  }
+
   return (
-    <BottomSheetProvider>
-      <ScreenFrame screenName="Onboarding">
-        <ScrollView>
-          <View style={styles.wrapper}>
-            <View style={{ gap: 12 }}>
-              <OutlinedText shadowVariant="lg" variant="h1">
-                Hi you,
-              </OutlinedText>
-              <StyledText variant="h2">{`Let's check if we're available in your city`}</StyledText>
-            </View>
-            <View style={styles.innerWrapper}>
-              <AnimatedLottieView
-                autoPlay
-                loop
-                cacheComposition={false}
-                source={require('@lottie/Onboarding/locaiton-india.json')}
-                style={{ flex: 1, borderRadius: 20 }}
-              />
-              <View style={styles.locationInfoWrapper}>
-                <FastImage
-                  source={require('@images/location-permission-screen/location.webp')}
-                  style={styles.locationIcon}
-                />
-                <StyledText style={{ flex: 1 }}>
-                  {`We’re live in ${data?.liveInCitiesCount}+ locations in India`}
-                </StyledText>
-              </View>
-            </View>
-          </View>
-        </ScrollView>
-        <SafetyBottomSheet
-          ref={bottomSheetRef}
-          body="We use your location to check if we are available in your city. After you sign up, we use it to show you potential matches in your area."
-          title="How do we use location information?"
-          onClose={() => {
-            bottomSheetRef.current?.dismiss();
-          }}
-        />
-        <View style={styles.buttonWrapper}>
-          <BaseButton
-            isDisabled={loading && !isPaused}
-            isLoading={loading && !isPaused}
-            label="Continue"
-            onPress={onPressAllow}
+    <ScreenFrame screenName="Onboarding">
+      <View style={styles.wrapper}>
+        <View style={styles.locationInfoWrapper}>
+          <FastImage
+            resizeMode="contain"
+            source={require('@images/location-permission-screen/user-on-map.webp')}
+            style={styles.locationIcon}
           />
-          <Pressable
-            style={{
-              alignSelf: 'center',
-            }}
-            onPress={() => {
-              bottomSheetRef.current?.present();
-              AnalyticsManager.logEvent({
-                eventType: EventEnum.OnboardingLocation,
-                eventName: 'Location Info Safety',
-              });
-            }}
-          >
-            <StyledText
-              style={{
-                color: colors.primary.yaleBlue,
-              }}
-            >
-              How do we use location information?
+          <View style={styles.infoWrap}>
+            <StyledText style={styles.title} variant="h2">
+              Allow Schmooze to use your location to find you matches
             </StyledText>
-          </Pressable>
+            <StyledText style={styles.subTitle}>
+              You won’t be able to match with people otherwise
+            </StyledText>
+          </View>
         </View>
-      </ScreenFrame>
-    </BottomSheetProvider>
+      </View>
+      <View style={styles.buttonWrapper}>
+        <BaseButton
+          isDisabled={loading && !isPaused}
+          isLoading={loading && !isPaused}
+          label="Allow Location"
+          onPress={onPressAllow}
+        />
+      </View>
+    </ScreenFrame>
   );
 };
 

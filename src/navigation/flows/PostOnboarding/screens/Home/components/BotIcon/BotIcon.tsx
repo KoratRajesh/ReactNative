@@ -14,7 +14,6 @@ import Animated, {
   useAnimatedProps,
 } from 'react-native-reanimated';
 import { useTabBarIconAnimation } from '../../hooks';
-
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const AnimatedEllipse = Animated.createAnimatedComponent(Ellipse);
 
@@ -71,7 +70,7 @@ const BotIcon = ({ isActive }: TabBarIconProps) => {
       fill: interpolateColor(
         activeAnimation.value,
         [0, 1],
-        [colors.background.tidalGreen, colors.primary.blueShadesBlue_8]
+        [colors.common.transparent, colors.primary.blueShadesBlue_8]
       ),
       stroke: interpolateColor(
         activeAnimation.value,

@@ -1,19 +1,17 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
-import { Blurhash } from 'react-native-blurhash';
 import styles from './styles';
-// import RnVideo from 'react-native-video';
 import type { Props } from './types';
 import { useVideoPlayQuery } from '@hooks';
 import { forwardRef, useRef, useState } from 'react';
 import { Show, VideoContent } from '@components';
 import AnimatedLottieView from 'lottie-react-native';
-import { AVPlaybackStatus, ResizeMode, Video } from 'expo-av';
+import { OnProgressData, ResizeMode, VideoRef } from 'react-native-video';
+import { useIsFocused } from '@react-navigation/native';
 
-const CardContent = forwardRef<Video, Props>(
+const CardContent = forwardRef<VideoRef, Props>(
   (
     {
-      blurhash,
       contentUrl,
       isMuted,
       isVideo,
@@ -30,31 +28,26 @@ const CardContent = forwardRef<Video, Props>(
     const [loading, setLoading] = useState(false);
 
     const pd = useRef(0);
-    const onPlaybackStatusUpdate = (status: AVPlaybackStatus) => {
-      if (status.isLoaded && status.isPlaying) {
+    const isFocused = useIsFocused();
+    const onPlaybackStatusUpdate = (status: OnProgressData) => {
+      if (status.currentTime > 0) {
         pd.current = pd.current + 100;
-
         setTotalPlayBackTime(pd.current / 1000);
-        // setTotalPlayBackTime(
-        //   pd.current + secondsPlayed - (pd.current % secondsPlayed)
-        // );
-        // pd.current =
-        //   pd.current + secondsPlayed - (pd.current % secondsPlayed);
       }
     };
-    const shouldPlay = shouldPlayVideo && playVideo;
+
     const renderedContent = isVideo ? (
       <VideoContent
         ref={videoRef}
-        isLooping
-        isMuted={isMuted}
-        progressUpdateIntervalMillis={100}
-        resizeMode={ResizeMode.CONTAIN}
-        shouldPlay={shouldPlay}
+        repeat
+        muted={isMuted}
+        paused={!isFocused || !playVideo || !shouldPlayVideo || !isFirst}
+        progressUpdateInterval={100}
+        resizeMode={ResizeMode.COVER}
         source={{ uri: contentUrl }}
         onLoad={() => setLoading(false)}
         onLoadStart={() => setLoading(true)}
-        onPlaybackStatusUpdate={onPlaybackStatusUpdate}
+        onProgress={onPlaybackStatusUpdate}
       />
     ) : (
       <FastImage
@@ -79,7 +72,6 @@ const CardContent = forwardRef<Video, Props>(
             />
           </View>
         </Show>
-        <Blurhash blurhash={blurhash} style={StyleSheet.absoluteFillObject} />
         <View style={{ flex: 1, opacity: isFirst ? 1 : 0 }}>
           {renderedContent}
         </View>

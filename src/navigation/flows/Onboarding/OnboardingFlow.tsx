@@ -239,7 +239,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
       <FinishOnboardingProvider handler={onComplete}>
         <ReplyProvider>
           <OnboardingFlowStack.Navigator
-            initialRouteName="OnboardingLocation"
+            initialRouteName="OnboardingInit"
             screenOptions={navigatorOptions}
             screenListeners={{
               state: navEventStateListener,

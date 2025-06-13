@@ -81,10 +81,7 @@ export type OnboardingFlowStackParamList = {
   NameGenderForm: undefined;
   NewCityLocation: {
     header: string;
-    body: string;
     city: string;
-    showModal: boolean;
-    highlightWordsHeader: string[];
   };
   CsAdminMessages: {
     messageList: CustomerSupportMessageList;

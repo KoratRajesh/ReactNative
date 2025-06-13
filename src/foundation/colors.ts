@@ -77,6 +77,9 @@ const colors = {
   secondary: {
     flashWhite: '#F1F1F1',
   },
+  theme: {
+    cta: '#1576B8',
+  },
   semantics: {
     neumRed: '#F0CEC7',
     cinnamonRed: '#EA3822',

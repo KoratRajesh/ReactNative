@@ -12,7 +12,7 @@ import PauseCard from '../PauseCard';
 import { useFetchInitData } from '@hooks';
 import { colors } from '@foundation';
 
-const Form = ({ onChangeData }) => {
+const Form = ({ onChangeData, setSwipeEnabled }) => {
   const { data } = useFetchInitData();
   return (
     <View style={styles.wrapper}>
@@ -25,12 +25,15 @@ const Form = ({ onChangeData }) => {
         <GenderList onChangeData={onChangeData} />
       </View>
       <Divider color={colors.divider.dividerWhiteDiv} />
-      <AgeRange onChangeData={onChangeData} />
+      <AgeRange setSwipeEnabled={setSwipeEnabled} onChangeData={onChangeData} />
       <Show when={data?.showDistanceSlider ?? false}>
         <Divider color={colors.divider.dividerWhiteDiv} />
       </Show>
       <Show when={data?.showDistanceSlider ?? false}>
-        <DistanceRange onChangeData={onChangeData} />
+        <DistanceRange
+          setSwipeEnabled={setSwipeEnabled}
+          onChangeData={onChangeData}
+        />
       </Show>
     </View>
   );
