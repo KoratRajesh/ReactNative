@@ -68,7 +68,7 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
             if (cursor != null) {
                 int idColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media._ID);
                 int count = 0;
-                while (cursor.moveToNext() && count < 100) {
+                while (cursor.moveToNext() && count < 500) {
                     long id = cursor.getLong(idColumn);
                     Uri uri = ContentUris.withAppendedId(collection, id);
                     imagePaths.add(uri.toString()); // Use uri.toString() instead of file path
@@ -151,8 +151,9 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
                 }
 
                 faceResult.putString("providedImage", face1Local);
-                System.out.println("galleryFaceLocal: "+ galleryFaceLocal);
                 faceResult.putString("galleryImage", galleryFaceLocal);
+                faceResult.putString("actualGalleryImage", imagePath);
+                System.out.println("galleryImage: "+ faceResult.getString("galleryImage"));
                 results.pushMap(faceResult);
             }
 

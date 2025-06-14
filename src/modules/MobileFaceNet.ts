@@ -3,7 +3,8 @@ import NativeMobileFaceNet from '../specs/NativeMobileFaceNet';
 export interface FaceComparisonResult {
   similarity: string;
   providedImage: string;
-  galleryImage: string;
+  galleryImage?: string;
+  actualGalleryImage?: string;
 }
 
 export class MobileFaceNet {

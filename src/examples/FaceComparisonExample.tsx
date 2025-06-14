@@ -104,11 +104,14 @@ const FaceComparisonExample: React.FC = () => {
       {Array.isArray(comparisonResult) && comparisonResult.map((result, index) => {
         console.log('>>result', result);
         return (
+          <ScrollView horizontal={true} style={{marginTop:16}}>
         <View key={index} style={{flexDirection:'row', justifyContent:'space-between',marginTop:16,alignItems:'center'}}>
-          <Image source={{ uri: `file://${result.providedImage||""}` }} style={{width:100, height:100,borderRadius:12}} />
+          <Image source={{ uri: `file://${result.providedImage||""}` }} style={{width:100, height:100,borderRadius:12,resizeMode:'contain'}} resizeMode='contain' />
           <Text style={styles.resultText}>{Number(result.similarity).toFixed(1)}</Text>
-          <Image source={{ uri: `file://`+result.galleryImage }} style={{width:100, height:100,borderRadius:12}} />
+          <Image source={{ uri: `file://`+result.galleryImage }} style={{width:100, height:100,borderRadius:12,resizeMode:'contain'}} resizeMode='contain' />
+          <Image source={{ uri: result.actualGalleryImage }} style={{width:100, height:100,borderRadius:12,resizeMode:'contain'}} resizeMode='contain' />
         </View>
+        </ScrollView>
       )})}
       </ScrollView>
       <TouchableOpacity style={styles.resetButton} onPress={reset}>
