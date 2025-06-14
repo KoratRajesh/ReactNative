@@ -35,6 +35,7 @@ import java.util.concurrent.TimeUnit;
 import com.facebook.react.bridge.WritableArray;
 import com.facebook.react.bridge.WritableMap;
 import com.facebook.react.bridge.Arguments;
+import java.io.File;
 
 @ReactModule(name = MobileFaceNetModule.NAME)
 public class MobileFaceNetModule extends ReactContextBaseJavaModule {
@@ -67,7 +68,7 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
             if (cursor != null) {
                 int idColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media._ID);
                 int count = 0;
-                while (cursor.moveToNext() && count < 500) {
+                while (cursor.moveToNext() && count < 100) {
                     long id = cursor.getLong(idColumn);
                     Uri uri = ContentUris.withAppendedId(collection, id);
                     imagePaths.add(uri.toString()); // Use uri.toString() instead of file path
@@ -96,6 +97,7 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
             }
 
             Bitmap face1 = detectAndCropFace(bmp1);
+            String face1Local = saveBitmapToLocal(face1);
             if (face1 == null) {
                 promise.reject("FACE_NOT_FOUND", "No face detected in the provided image");
                 return;
@@ -117,7 +119,7 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
             for (int i = 0; i < imagePaths.size(); i++) {
                 String imagePath = imagePaths.get(i);
                 WritableMap faceResult = Arguments.createMap();
-
+                String galleryFaceLocal = "";
                 try {
                     // Load gallery image
                     Bitmap galleryBitmap = getBitmapFromString(imagePath);
@@ -126,7 +128,7 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
                     } else {
                         // Detect face in gallery image
                         Bitmap galleryFace = detectAndCropFace(galleryBitmap);
-
+                        galleryFaceLocal = saveBitmapToLocal(galleryFace);
                         if (galleryFace == null) {
                             faceResult.putString("similarity", "-2.0");
                         } else {
@@ -148,8 +150,9 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
                     faceResult.putString("similarity", "-69");
                 }
 
-                faceResult.putString("providedImage", bitmap1);
-                faceResult.putString("galleryImage", imagePath);
+                faceResult.putString("providedImage", face1Local);
+                System.out.println("galleryFaceLocal: "+ galleryFaceLocal);
+                faceResult.putString("galleryImage", galleryFaceLocal);
                 results.pushMap(faceResult);
             }
 
@@ -385,6 +388,71 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
             }
         }
         return inSampleSize;
+    }
+
+    /**
+     * Saves a Bitmap to local storage and returns the file path
+     * @param bitmap The bitmap to save
+     * @param filename Optional filename (without extension). If null, generates a unique name
+     * @return String path to the saved image file, or null if saving failed
+     */
+    private String saveBitmapToLocal(Bitmap bitmap, String filename) {
+        if (bitmap == null) {
+            System.err.println("Cannot save null bitmap");
+            return "";
+        }
+
+        try {
+            Context context = getReactApplicationContext();
+            
+            // Use internal storage directory for app-specific files
+            File directory = new File(context.getFilesDir(), "face_images");
+            if (!directory.exists()) {
+                boolean created = directory.mkdirs();
+                if (!created) {
+                    System.err.println("Failed to create directory: " + directory.getAbsolutePath());
+                    return null;
+                }
+            }
+
+            // Generate filename if not provided
+            if (filename == null || filename.trim().isEmpty()) {
+                filename = "face_" + System.currentTimeMillis();
+            }
+            
+            // Ensure filename doesn't have extension, we'll add .jpg
+            if (filename.endsWith(".jpg") || filename.endsWith(".jpeg") || filename.endsWith(".png")) {
+                filename = filename.substring(0, filename.lastIndexOf('.'));
+            }
+
+            File imageFile = new File(directory, filename + ".jpg");
+            
+            // Create FileOutputStream and save the bitmap
+            try (java.io.FileOutputStream fos = new java.io.FileOutputStream(imageFile)) {
+                boolean saved = bitmap.compress(Bitmap.CompressFormat.JPEG, 90, fos);
+                if (!saved) {
+                    System.err.println("Failed to compress and save bitmap");
+                    return null;
+                }
+                fos.flush();
+            }
+
+            String filePath = imageFile.getAbsolutePath();
+            System.out.println("Image saved successfully: " + filePath);
+            return filePath;
+
+        } catch (Exception e) {
+            System.err.println("Error saving bitmap to local storage: " + e.getMessage());
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    /**
+     * Overloaded method to save bitmap with auto-generated filename
+     */
+    private String saveBitmapToLocal(Bitmap bitmap) {
+        return saveBitmapToLocal(bitmap, null);
     }
 
     //optional

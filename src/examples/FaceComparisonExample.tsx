@@ -101,13 +101,15 @@ const FaceComparisonExample: React.FC = () => {
       <Text>{"-1 bitmap not loaded"}</Text>
             <ScrollView>
               
-      {Array.isArray(comparisonResult) && comparisonResult.map((result, index) => (
+      {Array.isArray(comparisonResult) && comparisonResult.map((result, index) => {
+        console.log('>>result', result);
+        return (
         <View key={index} style={{flexDirection:'row', justifyContent:'space-between',marginTop:16,alignItems:'center'}}>
-          <Image source={{ uri: `${result.providedImage}` }} style={{width:100, height:100,borderRadius:12}} />
+          <Image source={{ uri: `file://${result.providedImage||""}` }} style={{width:100, height:100,borderRadius:12}} />
           <Text style={styles.resultText}>{Number(result.similarity).toFixed(1)}</Text>
-          <Image source={{ uri: `${result.galleryImage}` }} style={{width:100, height:100,borderRadius:12}} />
+          <Image source={{ uri: `file://`+result.galleryImage }} style={{width:100, height:100,borderRadius:12}} />
         </View>
-      ))}
+      )})}
       </ScrollView>
       <TouchableOpacity style={styles.resetButton} onPress={reset}>
         <Text style={styles.resetButtonText}>Reset</Text>

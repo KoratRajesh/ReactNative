@@ -15,11 +15,11 @@ import java.nio.channels.FileChannel;
  * 人脸比对
  */
 public class MobileFaceNet {
-    private static final String MODEL_FILE = "arcface_mobile_quantized.tflite";
+    private static final String MODEL_FILE = "MobileFaceNet.tflite";
 
 //    public static final int INPUT_IMAGE_SIZE = 112;
-    public static final int INPUT_IMAGE_SIZE = 512;
-    public static final int EMBEDDING_SIZE = 128;
+    public static final int INPUT_IMAGE_SIZE = 112;
+    public static final int EMBEDDING_SIZE = 192;
     public static final float THRESHOLD = 0.8f;
 
     private final Interpreter interpreter;
