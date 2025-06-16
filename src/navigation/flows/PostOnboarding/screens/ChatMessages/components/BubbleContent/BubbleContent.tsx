@@ -1,0 +1,913 @@
+import { AnalyticsManager, EventEnum } from '@managers';
+import { CommonInsightsFooter, GenericFooter } from '../PovFooter';
+import type {
+  Compliment,
+  ComplimentSections,
+  ReplyMediaMessage,
+  ReplyTextMessage,
+} from '@types';
+import { Linking, Platform, Pressable, View } from 'react-native';
+import { PlayIcon, Show, StyledText } from '@components';
+import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { colors, dimensions, gridSystem } from '@foundation';
+import { useAuth, useLinkPreviewData } from '@hooks';
+
+import BubbleReplyTag from '../BubbleReplyTag';
+import { CommonCompliment, PersonalityInsightMsgCard } from './components';
+import FastImage from '@d11/react-native-fast-image';
+import GifComponent from '../Gif';
+import Hyperlink from 'react-native-hyperlink';
+import type { Props } from './types';
+import { UpdateMode } from 'realm';
+import { getGifId } from '@utils';
+import styles from './styles';
+import { useRealm } from '@realm/react';
+
+const getComplimentUrl = (
+  version: number,
+  compliment: Compliment,
+  section: ComplimentSections
+) => {
+  if (version == 0) {
+    return {
+      url: compliment.complimentedOnAsset.url ?? '',
+      isVideo: compliment.complimentedOnAsset.contentType === 'video',
+    };
+  } else {
+    switch (section) {
+      case 'ARTISTS':
+        return { url: compliment.meta?.artists?.url ?? '', isVideo: false };
+      case 'WATCHLIST':
+        return { url: compliment.meta?.watchlist?.url ?? '', isVideo: false };
+      case 'PHOTO_DUMP':
+        return { url: compliment.meta?.photoDump?.url ?? '', isVideo: false };
+      case 'UGC_MEMES':
+        return {
+          url: compliment.meta?.ugcMemes?.thumbnailUrl ?? '',
+          isVideo: compliment.meta?.ugcMemes?.contentType === 'video',
+        };
+      default:
+        return { url: '', isVideo: false };
+    }
+  }
+};
+
+///TODO  ADD recycling key
+const BubbleContent = ({
+  message,
+  otherUserName,
+  selfId,
+  onGenerateLinkPreview,
+  matchProfilePhoto,
+  onPressReply,
+  onPressPOVReply,
+  isCommunityChat,
+}: Props) => {
+  // TODO: Handle messages based on `sendStatus` key.
+  let renderedMessage: ReactNode | null = null;
+
+  const [imageSize, setImageSize] = useState<{ height: number; width: number }>(
+    { height: 0, width: 0 }
+  );
+
+  const imageSizeRead = useRef(false);
+
+  const [aspectRatio, setAspectRatio] = useState(0);
+  const authToken = useAuth((auth) => auth.token);
+
+  const { data: linkData } = useLinkPreviewData({
+    message,
+    onGenerateLinkPreview,
+    isCommunityChat,
+  });
+
+  // Function to split and highlight text
+  const highlightText = (text: string) => {
+    // Regular expressions for email and phone number
+
+    const phoneRegex = /\b(?:\d{1,3}[-.]?){2,}\d{4,}\b/g;
+    const emailRegex = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z|a-z]{2,}\b/gi;
+    // Find all matches
+
+    const phoneMatches = text.match(phoneRegex) || [];
+    const emailMatches = text.match(emailRegex) || [];
+    // Combine matches and sort by index
+    const allMatches = [...emailMatches, ...phoneMatches].sort(
+      (a, b) => text.indexOf(a) - text.indexOf(b)
+    );
+
+    // Split text into segments
+    let lastIndex = 0;
+    const segments = [] as React.JSX.Element[];
+
+    allMatches.forEach((match) => {
+      const offset = text.indexOf(match, lastIndex);
+      segments.push(
+        <StyledText variant="b2-m">{text.slice(lastIndex, offset)}</StyledText>
+      );
+      segments.push(
+        <Pressable
+          onPress={() => {
+            if (match.match(phoneRegex)) {
+              if (isCommunityChat) return;
+              Linking.openURL(`tel:${match}`);
+            }
+          }}
+        >
+          <StyledText key={offset} style={styles.highlighted} variant="b2-m">
+            {match}
+          </StyledText>
+        </Pressable>
+      );
+      lastIndex = offset + match.length;
+    });
+
+    segments.push(
+      <StyledText variant="b2-m">{text.slice(lastIndex)}</StyledText>
+    );
+    return segments;
+  };
+
+  const realm = useRealm();
+
+  const messageObject = realm
+    .objects('ChatMessageMedia')
+    .filtered('messageId == $0', message.messageId);
+
+  const getUrlWithoutCloudinary = useCallback((url: string) => {
+    return url;
+    return url.includes('cloudinary')
+      ? `https://drogon.schmooze.tech/v1/third-party/s3/cloudinary-ex/?source=chat&url=${encodeURIComponent(
+          url
+        )}`
+      : url;
+  }, []);
+
+  const handleImageLoad = useCallback(
+    (event, setImageSize, setAspectRatio, saveImageSizeToDb) => {
+      const { width, height } = event.nativeEvent;
+      setImageSize({ width, height });
+      setAspectRatio(width / height);
+
+      if (messageObject.length <= 0) {
+        imageSizeRead.current = true;
+        saveImageSizeToDb({ width, height });
+      }
+    },
+    [messageObject.length]
+  );
+
+  const renderBase64Image = useCallback(
+    (messageContent, imageSize, aspectRatio, onLoad) => {
+      return (
+        <FastImage
+          resizeMode="cover"
+          source={{
+            uri: `data:image/png;base64,${messageContent.base64}`,
+            headers:
+              Platform.OS == 'android'
+                ? { Authorization: authToken ?? '' }
+                : {},
+          }}
+          style={
+            imageSize.height > 0 && aspectRatio !== 0
+              ? {
+                  aspectRatio,
+                  width: '100%',
+                  overflow: 'hidden',
+                  borderRadius: 8,
+                }
+              : styles.media
+          }
+          onLoad={onLoad}
+        />
+      );
+    },
+    [authToken]
+  );
+
+  const renderFastImage = useCallback(
+    (messageContent, imageSize, aspectRatio, onLoad) => {
+      return (
+        <FastImage
+          resizeMode="cover"
+          source={{
+            uri: messageContent.thumbnailUrl
+              ? getUrlWithoutCloudinary(messageContent.thumbnailUrl)
+              : getUrlWithoutCloudinary(messageContent.url),
+            // headers: { Authorization: authToken ?? '' },
+          }}
+          style={
+            imageSize.height > 0 && aspectRatio !== 0
+              ? {
+                  aspectRatio,
+                  width: '100%',
+                  overflow: 'hidden',
+                  borderRadius: 8,
+                }
+              : styles.media
+          }
+          onLoad={onLoad}
+        />
+      );
+    },
+    [getUrlWithoutCloudinary]
+  );
+
+  useEffect(() => {
+    if (messageObject.length > 0 && !imageSizeRead.current) {
+      imageSizeRead.current = true;
+      const object = messageObject[0];
+      const { height, width } = object;
+      const h = height as number;
+      const w = width as number;
+      setImageSize({ height: h, width: w });
+      if (height != 0 && width != 0) setAspectRatio(w / h);
+    }
+  }, [messageObject]);
+
+  const saveImageSizeToDb = ({ height, width }) => {
+    realm.write(() => {
+      realm.create(
+        'ChatMessageMedia',
+        {
+          messageId: message.messageId,
+          height,
+          width,
+        },
+        UpdateMode.Never
+      );
+    });
+  };
+
+  const onLinkClick = async (url, text) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Chatroom,
+      eventName: 'Message link clicked',
+      properties: {
+        url,
+        text,
+      },
+    });
+    if (isCommunityChat) return;
+    await Linking.openURL(url);
+  };
+
+  if (message.type === 'clickableLink') {
+    renderedMessage = (
+      <View
+        style={{
+          gap: 12,
+        }}
+      >
+        {message.images && message.images.length > 0 ? (
+          <FastImage
+            resizeMode="contain"
+            source={{
+              uri: getUrlWithoutCloudinary(message.images[0].url),
+              headers:
+                Platform.OS == 'android'
+                  ? { Authorization: authToken ?? '' }
+                  : {},
+            }}
+            style={
+              imageSize.height > 0 && aspectRatio != 0
+                ? {
+                    width:
+                      imageSize.height > imageSize.width
+                        ? gridSystem.nestedGrid.getWidthByColumns(5)
+                        : gridSystem.nestedGrid.getWidthByColumns(5),
+                    height:
+                      (imageSize.height > imageSize.width
+                        ? gridSystem.nestedGrid.getWidthByColumns(5)
+                        : gridSystem.nestedGrid.getWidthByColumns(5)) *
+                      (1 / aspectRatio),
+                    borderRadius: 12,
+                    overflow: 'hidden',
+                  }
+                : styles.media
+            }
+            onLoad={(event) => {
+              setImageSize({
+                height: event.nativeEvent.height,
+                width: event.nativeEvent.width,
+              });
+              setAspectRatio(
+                event.nativeEvent.width / event.nativeEvent.height
+              );
+              if (messageObject.length <= 0) {
+                saveImageSizeToDb({
+                  height: event.nativeEvent.height,
+                  width: event.nativeEvent.width,
+                });
+              }
+            }}
+          />
+        ) : null}
+        {message.content ? (
+          <Hyperlink
+            // linkDefault
+            linkStyle={{
+              color: isCommunityChat
+                ? colors.typography.vampireBlack
+                : colors.primary.yaleBlue,
+            }}
+            onPress={onLinkClick}
+          >
+            <StyledText
+              variant="b2-m"
+              style={[
+                styles.text,
+                {
+                  // left: message.senderId === selfId ? 4 : -4,
+                  // right: message.senderId === selfId ? 0 : 4,
+                  alignSelf:
+                    message.senderId === selfId ? 'flex-end' : 'flex-start',
+                },
+              ]}
+            >
+              {message.content}
+            </StyledText>
+          </Hyperlink>
+        ) : null}
+      </View>
+    );
+    return <View style={styles.contentWrapper}>{renderedMessage}</View>;
+  }
+
+  if (message.content && message.content.length >= 0) {
+    switch (message.type) {
+      case 'povReply':
+        renderedMessage =
+          typeof message.content === 'string' ? (
+            <View>
+              {typeof message.content === 'string' ? (
+                <Hyperlink
+                  // linkDefault
+                  linkStyle={{
+                    color: isCommunityChat
+                      ? colors.typography.vampireBlack
+                      : colors.primary.yaleBlue,
+                  }}
+                  onPress={onLinkClick}
+                >
+                  <StyledText
+                    variant="b2-m"
+                    style={[
+                      styles.text,
+                      {
+                        // left: message.senderId === selfId ? 4 : -4,
+                        // right: message.senderId === selfId ? 0 : 4,
+                        alignSelf:
+                          message.senderId === selfId
+                            ? 'flex-start'
+                            : 'flex-start',
+                      },
+                    ]}
+                  >
+                    {highlightText(message.content)}
+                  </StyledText>
+                </Hyperlink>
+              ) : null}
+            </View>
+          ) : null;
+        if (typeof message.content !== 'string') {
+          const messageContent = message.content[0];
+          if (!messageContent) break;
+          switch (messageContent.type) {
+            case 'gif': {
+              const gifId = getGifId(messageContent.url);
+              renderedMessage = (
+                <GifComponent id={gifId} messageId={message.messageId} />
+              );
+              break;
+            }
+            case 'image': {
+              renderedMessage = (
+                <FastImage
+                  resizeMode="cover"
+                  source={{
+                    uri: getUrlWithoutCloudinary(messageContent.previewUrl),
+
+                    headers:
+                      Platform.OS == 'android'
+                        ? {
+                            Authorization: authToken ?? '',
+                          }
+                        : {},
+                  }}
+                  style={
+                    imageSize.height > 0 && aspectRatio != 0
+                      ? {
+                          width:
+                            imageSize.height > imageSize.width
+                              ? gridSystem.nestedGrid.getWidthByColumns(5)
+                              : gridSystem.nestedGrid.getWidthByColumns(5),
+                          height: Math.min(
+                            430,
+                            (imageSize.height > imageSize.width
+                              ? gridSystem.nestedGrid.getWidthByColumns(5)
+                              : gridSystem.nestedGrid.getWidthByColumns(5)) *
+                              (1 / aspectRatio)
+                          ),
+                          overflow: 'hidden',
+                          borderRadius: 12,
+                        }
+                      : styles.media
+                  }
+                  onLoad={(event) => {
+                    setImageSize({
+                      height: event.nativeEvent.height,
+                      width: event.nativeEvent.width,
+                    });
+                    setAspectRatio(
+                      event.nativeEvent.width / event.nativeEvent.height
+                    );
+                    if (messageObject.length <= 0) {
+                      imageSizeRead.current = true;
+
+                      saveImageSizeToDb({
+                        height: event.nativeEvent.height,
+                        width: event.nativeEvent.width,
+                      });
+                    }
+                  }}
+                />
+              );
+              break;
+            }
+            case 'image/b64': {
+              renderedMessage = (
+                <FastImage
+                  resizeMode="cover"
+                  source={{
+                    uri: `data:image/png;base64,${messageContent.base64}`,
+                    headers:
+                      Platform.OS == 'android'
+                        ? {
+                            Authorization: authToken ?? '',
+                          }
+                        : {},
+                  }}
+                  style={
+                    imageSize.height > 0 && aspectRatio != 0
+                      ? {
+                          width:
+                            imageSize.height > imageSize.width
+                              ? gridSystem.nestedGrid.getWidthByColumns(5)
+                              : gridSystem.nestedGrid.getWidthByColumns(5),
+                          height: Math.min(
+                            430,
+                            (imageSize.height > imageSize.width
+                              ? gridSystem.nestedGrid.getWidthByColumns(5)
+                              : gridSystem.nestedGrid.getWidthByColumns(5)) *
+                              (1 / aspectRatio)
+                          ),
+                          overflow: 'hidden',
+                          borderRadius: 12,
+                        }
+                      : styles.media
+                  }
+                  onLoad={(event) => {
+                    setImageSize({
+                      height: event.nativeEvent.height,
+                      width: event.nativeEvent.width,
+                    });
+                    setAspectRatio(
+                      event.nativeEvent.width / event.nativeEvent.height
+                    );
+                    if (messageObject.length <= 0) {
+                      imageSizeRead.current = true;
+
+                      saveImageSizeToDb({
+                        height: event.nativeEvent.height,
+                        width: event.nativeEvent.width,
+                      });
+                    }
+                  }}
+                />
+              );
+              break;
+            }
+          }
+        }
+        break;
+      case 'text':
+      case 'textReply': {
+        const linkPreviewData = linkData;
+        renderedMessage = (
+          <>
+            {message.type === 'text' ? (
+              <Show when={!!linkPreviewData?.linkImg}>
+                <Pressable
+                  style={{ gap: 8 }}
+                  onPress={() => {
+                    if (linkPreviewData) {
+                      AnalyticsManager.logEvent({
+                        eventName: 'Message link clicked',
+                        eventType: EventEnum.Chatroom,
+                        properties: {
+                          link: linkPreviewData.url ?? '',
+                        },
+                      });
+                      if (isCommunityChat) return;
+                      Linking.openURL(linkPreviewData?.url);
+                    }
+                  }}
+                >
+                  {linkPreviewData?.linkImg ? (
+                    <FastImage
+                      resizeMode="contain"
+                      source={{ uri: linkPreviewData?.linkImg }}
+                      style={
+                        imageSize.height > 0 && aspectRatio != 0
+                          ? {
+                              width:
+                                imageSize.height > imageSize.width
+                                  ? gridSystem.nestedGrid.getWidthByColumns(5)
+                                  : gridSystem.nestedGrid.getWidthByColumns(5),
+                              height:
+                                (imageSize.height > imageSize.width
+                                  ? gridSystem.nestedGrid.getWidthByColumns(5)
+                                  : gridSystem.nestedGrid.getWidthByColumns(
+                                      5
+                                    )) *
+                                (1 / aspectRatio),
+                              borderRadius: 12,
+                              overflow: 'hidden',
+                            }
+                          : styles.media
+                      }
+                      onLoad={(event) => {
+                        setImageSize({
+                          height: event.nativeEvent.height,
+                          width: event.nativeEvent.width,
+                        });
+                        setAspectRatio(
+                          event.nativeEvent.width / event.nativeEvent.height
+                        );
+                        if (messageObject.length <= 0) {
+                          imageSizeRead.current = true;
+
+                          saveImageSizeToDb({
+                            height: event.nativeEvent.height,
+                            width: event.nativeEvent.width,
+                          });
+                        }
+                      }}
+                    />
+                  ) : null}
+                  <View
+                    style={{
+                      backgroundColor:
+                        selfId === message.senderId
+                          ? colors.monoVariants.chillGrey_1
+                          : colors.greenShades.matchRecCard,
+                      padding: 8,
+                      borderRadius: 8,
+                      overflow: 'hidden',
+                    }}
+                  >
+                    <Show
+                      when={
+                        !!linkPreviewData?.siteName &&
+                        !linkPreviewData.linkTitle
+                      }
+                    >
+                      <StyledText
+                        style={{
+                          color: colors.typography.onyx,
+                        }}
+                      >
+                        {linkPreviewData?.siteName}
+                      </StyledText>
+                    </Show>
+                    <Show when={!!linkPreviewData?.linkTitle}>
+                      <StyledText numberOfLines={2} variant="b2-m">
+                        {linkPreviewData?.linkTitle}
+                      </StyledText>
+                    </Show>
+                    <Show when={!!linkPreviewData?.linkDesc}>
+                      <StyledText
+                        numberOfLines={2}
+                        variant="b2"
+                        style={{
+                          color: colors.typography.onyx,
+                        }}
+                      >
+                        {linkPreviewData?.linkDesc}
+                      </StyledText>
+                    </Show>
+                    <View
+                      style={{
+                        position: 'absolute',
+                        left: 0,
+                        top: 0,
+                        bottom: 0,
+                        width: 2,
+                        backgroundColor: colors.primary.yaleBlue,
+                      }}
+                    />
+                  </View>
+                </Pressable>
+              </Show>
+            ) : null}
+            <Hyperlink
+              // linkDefault
+              linkStyle={{
+                color: isCommunityChat
+                  ? colors.typography.vampireBlack
+                  : colors.primary.yaleBlue,
+              }}
+              onPress={onLinkClick}
+            >
+              <StyledText
+                variant="b2-m"
+                style={[
+                  styles.text,
+                  {
+                    // left: message.senderId === selfId ? 4 : -4,
+                    // right: message.senderId === selfId ? 0 : 4,
+                    alignSelf:
+                      message.senderId === selfId ? 'flex-start' : 'flex-start',
+                  },
+                ]}
+              >
+                {highlightText(message.content)}
+              </StyledText>
+            </Hyperlink>
+          </>
+        );
+        break;
+      }
+      case 'media':
+      case 'mediaReply': {
+        const messageContent = message.content[0];
+
+        switch (messageContent.type) {
+          case 'gif': {
+            const gifId = getGifId(messageContent.url);
+            renderedMessage = (
+              <GifComponent id={gifId} messageId={message.messageId} />
+            );
+            break;
+          }
+
+          case 'image': {
+            renderedMessage = renderFastImage(
+              messageContent,
+              imageSize,
+              aspectRatio,
+              (event) =>
+                handleImageLoad(
+                  event,
+                  setImageSize,
+                  setAspectRatio,
+                  saveImageSizeToDb
+                )
+            );
+            break;
+          }
+          case 'image/b64': {
+            renderedMessage = renderBase64Image(
+              messageContent,
+              imageSize,
+              aspectRatio,
+              (event) =>
+                handleImageLoad(
+                  event,
+                  setImageSize,
+                  setAspectRatio,
+                  saveImageSizeToDb
+                )
+            );
+            break;
+          }
+
+          case 'video': {
+            renderedMessage = (
+              <>
+                {renderFastImage(
+                  messageContent,
+                  imageSize,
+                  aspectRatio,
+                  (event) =>
+                    handleImageLoad(
+                      event,
+                      setImageSize,
+                      setAspectRatio,
+                      saveImageSizeToDb
+                    )
+                )}
+                <View style={[styles.media, styles.videoOverlay]}>
+                  <PlayIcon color={colors.common.white} size={dimensions[13]} />
+                </View>
+              </>
+            );
+            break;
+          }
+        }
+        break;
+      }
+      case 'matchUserAction': {
+        const compliment = message.meta.matchUserActions.compliments[0];
+        const aspectRatios = {
+          ARTISTS: 1,
+          PHOTO_DUMP: 3 / 4,
+          POV_MEMES: 1,
+          PROMPTS: 3 / 4,
+          WATCHLIST: 1 / 1.5,
+          UGC_MEMES: 1,
+        };
+        let renderedMedia: ReactNode = null;
+        let renderedFooter: ReactNode = null;
+        const { url, isVideo } = getComplimentUrl(
+          compliment.version ?? 0,
+          compliment,
+          compliment.section
+        );
+
+        switch (compliment.section) {
+          case 'ARTISTS':
+          case 'WATCHLIST':
+          case 'PHOTO_DUMP':
+          case 'UGC_MEMES':
+            renderedMedia = (
+              <CommonCompliment
+                assetAspectRatio={aspectRatios[compliment.section]}
+                isVideo={isVideo}
+                url={url}
+              />
+            );
+            break;
+          case 'PROMPTS':
+            renderedMedia = (
+              <View style={styles.promptsView}>
+                <FastImage
+                  source={require('@images/common/quoteBlue.webp')}
+                  style={styles.quotes}
+                />
+                <StyledText
+                  style={[styles.text, { color: colors.typography.onyx }]}
+                  variant="b2-m"
+                >
+                  {compliment.version == 0
+                    ? compliment.complimentedOnAsset.meta?.prompt
+                    : compliment.meta?.prompts?.prompt}
+                </StyledText>
+                <StyledText style={styles.text} variant="h4">
+                  {compliment.version == 0
+                    ? compliment.complimentedOnAsset.meta?.bio
+                    : compliment.meta?.prompts?.bio}
+                </StyledText>
+              </View>
+            );
+            break;
+          case 'POV_MEMES': {
+            let url = '';
+            let isVideo = false;
+            switch (compliment.meta?.povMemes?.cardType) {
+              case 'common_insights':
+                url =
+                  compliment.version === 0
+                    ? compliment.complimentedOnAsset.url ?? ''
+                    : compliment.meta?.povMemes?.commonInsights?.thumbnailUrl ??
+                      '';
+                isVideo =
+                  compliment.version === 0
+                    ? compliment.complimentedOnAsset.contentType === 'video'
+                    : compliment.meta?.povMemes?.commonInsights?.contentType ===
+                      'video';
+                renderedFooter = (
+                  <CommonInsightsFooter
+                    matchProfilePhoto={matchProfilePhoto ?? ''}
+                    variant="blue"
+                    prompt={
+                      compliment.meta?.povMemes?.commonInsights?.prompt ?? ''
+                    }
+                  />
+                );
+                break;
+              case 'schmooze_predicts':
+                url =
+                  compliment.version === 0
+                    ? compliment.complimentedOnAsset.url ?? ''
+                    : compliment.meta?.povMemes?.schmoozePredicts
+                        ?.thumbnailUrl ?? '';
+                isVideo =
+                  compliment.version === 0
+                    ? compliment.meta?.povMemes?.schmoozePredicts
+                        ?.contentType === 'video'
+                    : false;
+
+                renderedFooter = (
+                  <GenericFooter
+                    prompt={
+                      compliment.meta?.povMemes?.schmoozePredicts?.prompt ?? ''
+                    }
+                  />
+                );
+                break;
+              default:
+                break;
+            }
+            renderedMedia = (
+              <Show
+                when={compliment.meta?.povMemes?.cardType !== 'compatible_tags'}
+              >
+                <>
+                  <CommonCompliment
+                    assetAspectRatio={aspectRatios[compliment.section]}
+                    isVideo={isVideo ?? false}
+                    url={url ?? ''}
+                  />
+                  {compliment.version !== 0 ? renderedFooter : null}
+                </>
+              </Show>
+            );
+            break;
+          }
+          case 'USER_MEME_INSIGHTS':
+            renderedMedia = (
+              <PersonalityInsightMsgCard
+                gradient={compliment.meta?.userMemeInsights?.gradient}
+                graphic={compliment.meta?.userMemeInsights?.graphic}
+                id={compliment.meta?.userMemeInsights?.id}
+                insightText={compliment.meta?.userMemeInsights?.insightText}
+                pattern={compliment.meta?.userMemeInsights?.pattern}
+                highlightWords={
+                  compliment.meta?.userMemeInsights?.highlightWords
+                }
+                isMothersDayInsight={
+                  compliment.meta?.userMemeInsights?.isMothersDayInsight
+                }
+              />
+            );
+            break;
+          default:
+            break;
+        }
+        renderedMessage = (
+          <View style={{ gap: 8 }}>
+            {renderedMedia}
+            <StyledText style={styles.text} variant="b2-m">
+              {compliment.message}
+            </StyledText>
+          </View>
+        );
+      }
+    }
+  }
+
+  const isSentBySelf = message.senderId === selfId;
+
+  let repliedToMessageSenderName = '';
+  const isReplyVisible =
+    message.type === 'mediaReply' ||
+    (message.type === 'textReply' && !message.reply.isDeleted) ||
+    message.type === 'povReply';
+  if (isReplyVisible) {
+    repliedToMessageSenderName =
+      message.type === 'povReply'
+        ? 'Schmooze'
+        : message.reply.senderId === selfId
+        ? 'You'
+        : message.reply.senderMeta
+        ? message.reply.senderMeta.handle
+        : otherUserName;
+  }
+  const onPressReplyPOV = () => {
+    if (message.type !== 'povReply') return;
+    const povMessageId =
+      message.type === 'povReply' ? message.meta.povMessageId : '';
+    onPressPOVReply(povMessageId, message.meta.memeIndex);
+  };
+  return (
+    <View style={styles.contentWrapper}>
+      <Show when={isReplyVisible}>
+        <BubbleReplyTag
+          isSentBySelf={isSentBySelf}
+          parentMessageType={message.type}
+          senderName={repliedToMessageSenderName}
+          message={
+            message.type === 'povReply'
+              ? message
+              : (message as ReplyMediaMessage | ReplyTextMessage).reply
+          }
+          onPressPOVReply={onPressReplyPOV}
+          onPressReply={onPressReply}
+        />
+      </Show>
+      {renderedMessage}
+      {typeof message.content !== 'string' &&
+      message.content.length > 0 &&
+      message.content[0].caption ? (
+        <StyledText style={{ paddingVertical: 4 }} variant="b2-m">
+          {message.content[0].caption}
+        </StyledText>
+      ) : null}
+    </View>
+  );
+};
+
+export default BubbleContent;

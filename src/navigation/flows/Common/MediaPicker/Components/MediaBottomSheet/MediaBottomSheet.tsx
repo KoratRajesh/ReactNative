@@ -1,0 +1,370 @@
+import { Image } from 'react-native';
+import { View, StyleSheet, Dimensions, Pressable } from 'react-native';
+import { ANIMATION_CONFIGS, BottomSheetModal } from '@gorhom/bottom-sheet';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowIcon, BottomSheetRef, Show, StyledText } from '@components';
+import { colors, gridSystem } from '@foundation';
+
+import { GalleryMediaItem } from '@hooks';
+import { FlatList } from 'react-native-gesture-handler';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
+import FastImage from '@d11/react-native-fast-image';
+import { convertBase100ToHex } from '@utils';
+import { ReduceMotion } from 'react-native-reanimated';
+
+type Props = {
+  data: GalleryMediaItem[];
+  maxLimit: number;
+  selectedItems: GalleryMediaItem[];
+  fetchMoreItems: () => void;
+  onSelectItem: (item: GalleryMediaItem) => void;
+  setAlbum: React.Dispatch<React.SetStateAction<string>>;
+  currentSelectedItem?: GalleryMediaItem & {
+    croppedUri?: string;
+    scale?: number;
+  };
+};
+const width = Dimensions.get('screen').width / 4;
+const Component = ({
+  item,
+  onSelect,
+  isSelected,
+  selectedIndex,
+  currentlySelected,
+}) => {
+  return (
+    <Pressable
+      style={
+        {
+          // borderWidth: isSelected ? 1.6 : 0,
+          // borderColor: isSelected ? colors.background.tidalGreen : colors.common.black,
+        }
+      }
+      onPress={onSelect}
+    >
+      <Image
+        source={{ uri: item.uri }}
+        style={{
+          width: width,
+          height: width,
+        }}
+      />
+
+      <View
+        style={{
+          flex: 1,
+          position: 'absolute',
+          top: 0,
+          bottom: 0,
+          left: 0,
+          right: 0,
+          backgroundColor: currentlySelected
+            ? colors.common.black + convertBase100ToHex(40)
+            : colors.common.transparent,
+        }}
+      >
+        <View
+          style={{
+            backgroundColor: !currentlySelected
+              ? colors.common.black
+              : colors.background.tidalGreen,
+            width: !currentlySelected ? 0.4 : 2,
+            height: Dimensions.get('screen').width / 4,
+            position: 'absolute',
+            left: 0,
+            top: 0,
+            bottom: 0,
+          }}
+        />
+        <View
+          style={{
+            backgroundColor: !currentlySelected
+              ? colors.common.black
+              : colors.background.tidalGreen,
+            width: !currentlySelected ? 0.4 : 2,
+            height: '100%',
+            position: 'absolute',
+            right: 0,
+            top: 0,
+            bottom: 0,
+          }}
+        />
+        <View
+          style={{
+            backgroundColor: !currentlySelected
+              ? colors.common.black
+              : colors.background.tidalGreen,
+            height: !currentlySelected ? 0.4 : 2,
+            width: '100%',
+            position: 'absolute',
+            top: 0,
+          }}
+        />
+        <View
+          style={{
+            backgroundColor: !currentlySelected
+              ? colors.common.black
+              : colors.background.tidalGreen,
+            height: !currentlySelected ? 0.4 : 2,
+            width: '100%',
+            position: 'absolute',
+            bottom: 0,
+          }}
+        />
+      </View>
+
+      <Show
+        when={!isSelected}
+        fallback={
+          <View
+            style={{
+              position: 'absolute',
+              top: 4,
+              right: 4,
+              height: 20,
+              width: 20,
+            }}
+          >
+            <Image
+              source={require('@images/photo-picker/media-picker-number-icon.webp')}
+              style={{
+                height: 20,
+                width: 20,
+              }}
+            />
+            <StyledText
+              variant="b2-m"
+              style={{
+                position: 'absolute',
+                alignSelf: 'center',
+                top: 2,
+              }}
+            >
+              {selectedIndex + 1}
+            </StyledText>
+          </View>
+        }
+      >
+        <View
+          style={{
+            position: 'absolute',
+            top: 4,
+            right: 4,
+            height: 20,
+            width: 20,
+            borderRadius: 9999,
+            borderWidth: 2,
+            borderColor: colors.common.white,
+          }}
+        />
+      </Show>
+    </Pressable>
+  );
+};
+type NavProps = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
+
+type NavigationProp = NavProps['navigation'];
+
+const COLOR = '#0D476E';
+const MediaBottomSheet = ({
+  data,
+  fetchMoreItems,
+  maxLimit,
+  setAlbum,
+  selectedItems,
+  currentSelectedItem,
+  onSelectItem,
+}: Props) => {
+  const [index, setIndex] = useState(0);
+
+  const navigation = useNavigation<NavigationProp>();
+  const bottomSheetModalRef = useRef<BottomSheetRef>(null);
+  const snapPoints = useMemo(
+    () => [
+      Dimensions.get('screen').height -
+        ((gridSystem.nestedGrid.getWidthByColumns(6) - 20) * 4) / 3 -
+        116,
+      Dimensions.get('screen').height - 116,
+    ],
+    []
+  );
+  const [albumName, setAlbumName] = useState('Recents');
+  // const [selected, setSelected] = useState([] as GalleryMediaItem[]);
+  useEffect(() => {
+    bottomSheetModalRef.current?.present();
+  }, []);
+
+  const onChangeIndex = (index) => {
+    setIndex(index);
+  };
+
+  const renderItem = useCallback(
+    ({ item }) => (
+      <Component
+        key={item.id}
+        currentlySelected={currentSelectedItem?.id === item.id}
+        isSelected={selectedItems.filter((i) => i.id === item.id).length > 0}
+        item={item}
+        selectedIndex={selectedItems.map((i) => i.id).indexOf(item.id)}
+        onSelect={() => {
+          onSelectItem(item);
+          setIndex(0);
+          // bottomSheetModalRef.current?.snapToIndex(0);
+        }}
+      />
+    ),
+    [currentSelectedItem?.id, onSelectItem, selectedItems]
+  );
+
+  const getItemLayout = useCallback((data, index) => {
+    return {
+      length: width,
+      offset: width * index,
+      index,
+    };
+  }, []);
+
+  return (
+    <BottomSheetModal
+      ref={bottomSheetModalRef}
+      enableDismissOnClose={false}
+      enableHandlePanningGesture={false}
+      enablePanDownToClose={false}
+      handleComponent={null}
+      handleHeight={0}
+      index={index}
+      snapPoints={snapPoints}
+      animationConfigs={{
+        ...ANIMATION_CONFIGS,
+        reduceMotion: ReduceMotion.Never,
+      }}
+      backgroundStyle={{
+        backgroundColor: colors.common.black,
+      }}
+      onChange={onChangeIndex}
+    >
+      <View style={styles.contentContainer}>
+        <View style={styles.topContainer}>
+          <Pressable
+            style={{
+              flexDirection: 'row',
+              gap: 0,
+              flex: 1,
+            }}
+            onPress={() => {
+              navigation.navigate('AlbumPicker', {
+                onSelectAlbum: (albumId, name) => {
+                  setAlbum(albumId);
+                  setAlbumName(name);
+                },
+              });
+            }}
+          >
+            <StyledText
+              numberOfLines={1}
+              style={{
+                color: colors.common.white,
+              }}
+            >
+              {albumName}
+            </StyledText>
+            <View
+              style={{
+                transform: [{ rotate: '90deg' }],
+              }}
+            >
+              <ArrowIcon color={colors.common.white} size={12} />
+            </View>
+          </Pressable>
+          <View
+            style={{
+              flexDirection: 'row',
+              gap: 8,
+            }}
+          >
+            <StyledText
+              style={{
+                color: colors.common.white,
+              }}
+            >
+              {selectedItems.length} of {maxLimit}
+            </StyledText>
+            <FastImage
+              source={require('@images/photo-picker/photo-picker-icon.webp')}
+              style={{
+                height: 16,
+                width: 16,
+              }}
+            />
+          </View>
+        </View>
+        <View style={styles.slider} />
+        <View
+          style={{
+            flex: 1,
+            width: '100%',
+          }}
+        >
+          <Show fallback={<View />} when={data.length > 0}>
+            <FlatList
+              bounces={false}
+              data={data}
+              getItemLayout={getItemLayout}
+              keyExtractor={(item) => item.id}
+              numColumns={4}
+              renderItem={renderItem}
+              contentContainerStyle={{
+                backgroundColor: colors.common.black,
+                paddingBottom:
+                  index != 0
+                    ? 0
+                    : (gridSystem.nestedGrid.getWidthByColumns(6) * 4) / 3,
+              }}
+              onEndReached={fetchMoreItems}
+              onEndReachedThreshold={0.8}
+            />
+          </Show>
+        </View>
+      </View>
+    </BottomSheetModal>
+  );
+};
+const styles = StyleSheet.create({
+  // eslint-disable-next-line react-native/no-unused-styles
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    padding: 16,
+  },
+  contentContainer: {
+    alignItems: 'center',
+    borderTopLeftRadius: 16,
+
+    borderTopRightRadius: 16,
+    flex: 1,
+  },
+  slider: {
+    backgroundColor: colors.background.tidalGreen + convertBase100ToHex(40),
+    borderRadius: 14,
+    height: 4,
+    left: Dimensions.get('screen').width / 2 - 16,
+    position: 'absolute',
+    top: 8,
+    width: 32,
+  },
+  topContainer: {
+    backgroundColor: COLOR,
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
+    flexDirection: 'row',
+    gap: 20,
+    justifyContent: 'space-between',
+    paddingHorizontal: 12,
+    paddingVertical: 16,
+    width: '100%',
+  },
+});
+
+export default MediaBottomSheet;

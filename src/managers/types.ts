@@ -1,0 +1,300 @@
+export type PermissionStatus =
+  | 'GRANTED'
+  | 'DENIED'
+  | 'PROMPTED'
+  | 'NOT_PROMPTED';
+
+export interface PermissionManager {
+  readonly getPermissionStatus: () => Promise<PermissionStatus>;
+  readonly requestPermission: () => Promise<PermissionStatus>;
+}
+
+export interface MixpanelProperties {
+  eventType: EventEnum;
+  eventName: string;
+  properties?: Record<string, unknown>;
+}
+
+export interface AnalyticsUserProperties {
+  name?: string;
+  user_id: number;
+}
+
+export enum AppsFlyerCampaignEnum {
+  ExternalMemeShare = 'external_meme_share',
+  BffInvite = 'invite_friends',
+  ReferToWinInvite = 'refer_to_win_invite',
+  ContactConnectionsInvite = 'invite_contact_connections',
+  CrushInvite = 'invite_your_crush',
+}
+
+export enum EventEnum {
+  RotateRefreshTokenFailed = 'ROTATE_REFRESH_TOKEN_FAILED',
+  ApiClientDuplicateRequest = 'API_CLIENT_DUPLICATE_REQUEST',
+  FcmRegisterRequest = 'FCM_REGISTER_REQUEST',
+  PostLocationDataRequest = 'POST_LOCATION_DATA_REQUEST',
+  NoUpdateAvailable = 'NO_UPDATE_AVAILABLE',
+  GotInvalidToken = 'GOT_INVALID_TOKEN',
+  ApiFailed = 'API_FAILED',
+
+  AIPromptFeedback = 'AI Prompt Feedback',
+  // app
+  AppOpen = 'App Open',
+
+  // force update
+  ForceUpdate = 'Force Update',
+
+  //chat
+  Chatroom = 'Chatroom',
+  ChatroomPOVV2Expanded = 'Chatroom POV V2 Expanded',
+  ChatsScreen = 'Chats Screen',
+  ChatsScreenFriends = 'Chats Screen : Friends',
+  CompleteProfilePrompt = 'Complete Profile Prompt',
+  ChatsArchivedScreen = 'Chats Archived Screen',
+
+  StepOnboarding = 'Step Onboarding',
+  Onboarding = 'Onboarding',
+
+  EmailSecurity = 'Email Security',
+
+  // edit profile
+  EditProfile = 'Edit Profile',
+  EditProfileGender = 'Edit Profile - Gender',
+  EditProfilePronouns = 'Edit Profile - Pronouns',
+  EditProfilePictures = 'Edit Profile - Pictures',
+  EditProfileWork = 'Edit Profile - Work',
+  EditProfileCollege = 'Edit Profile - College',
+  EditProfilePrompt = 'Edit Profile - Prompt',
+  EditProfilePlaylist = 'Edit Profile - Playlist',
+  EditProfileName = 'Edit Profile - Name',
+  EditProfileIncognito = 'Edit Profile Incognito',
+  CustomerSupport = 'Customer Support-v2',
+  VerifyProfileNudge = 'Verify Profile Nudge',
+
+  PopularProfile = 'Popular Profile V3',
+
+  //login flow
+  LoginScreen = 'Login Screen',
+  OTPScreen = 'OTP Screen',
+  Login = 'Login',
+
+  // match rec
+  MatchRecCard = 'Match Rec Card V4',
+  MatchSuccessScreen = 'Match Success Screen',
+  ThreeTimesVisitModal = '3 times visit modal',
+
+  //Match Widget
+  MatchWidget = 'Match Widget',
+  POV = 'POV',
+  POV2 = 'POV2',
+  POV2Preview = 'POV2 preview',
+  FabNew = 'FAB new',
+  // MultipleAccountBlocker
+  MultipleAccountBlocker = 'Multiple Account Blocker',
+
+  // Invite your Crush Screen
+  InviteYourCrushScreen = 'Invite Your Crush Screen',
+  InviteCrushPopup = 'Invite Crush Popup',
+
+  // Compliment
+  ComplimentMonetizationNudge = 'Compliment Monetization Nudge',
+
+  // FTUE
+  MatchFtue = 'Match FTUE',
+  MemeFtue = 'Meme FTUE',
+
+  // onboarding
+  OnboardingBasicDetails = 'Onboarding Basic Details',
+  OnboardingOccupation = 'Onboarding Occupation',
+  OnboardingPhotos = 'Onboarding photos',
+  OnboardingPhotoRejected = 'Onboarding photo rejected',
+  OnboardingBingelist = 'Onboarding bingelist',
+  OnboardingPlaylist = 'Onboarding Playlist',
+  OnboardingPreferences = 'Onboarding Preferences',
+  OnboardingMemeVibe = 'Onboarding Meme Vibe',
+  OnboardingNotification = 'Onboarding Notifications',
+  OnboardingPrompts = 'Onboarding Prompts',
+  OnboardingSchmoozeGuide = 'Onboarding Schmooze guide',
+  OnboardingWelcomeScreen = 'Onboarding Welcome screen',
+  OnboardingDatingIntention = 'Onboarding Dating Intention',
+  OnboardingCompleted = 'Onboarding completed',
+  OnboardingPermissionsScreen = 'Onboarding Permissions Screen',
+  OnboardingLocation = 'Onboarding Location',
+  OnboardingLocationBlocker = 'Onboarding Location Blocker',
+  OnboardingProfession = 'Onboarding Work/Study',
+  OnboardingPictures = 'Onboarding Pictures',
+  OnboardingDatingPreferences = 'Onboarding Dating Preferences',
+  OnboardingAnimationIntro = 'Onboarding animation intro',
+  Bingelist = 'Bingelist',
+  OnboardingIncognito = 'Onboarding Incognito',
+  NotificationCenter = 'Notification Center',
+
+  // Incognito prompt
+  IncognitoPrompt = 'Incognito Prompt',
+
+  // SessionDetails
+  SessionDetails = 'Session Details v2',
+
+  //pre launch
+  PreLaunch = 'Pre-Launch',
+
+  // Schmoozed you sheet
+  SchmoozedYouScreen = 'Schmoozed You Screen',
+
+  // Single meme screen
+  SingleMemeScreen = 'Single Meme Screen',
+
+  //bookmark
+  Bookmark = 'Bookmark',
+
+  // relate screen
+  RelateScreen = 'Relate Screen',
+
+  //share
+  ShareBottomSheet = 'Share Bottom Sheet',
+  ShareContactsBottomSheet = 'Share Contacts Bottom Sheet',
+
+  // bottom navigation
+  BottomNavigation = 'Bottom Navigation',
+
+  // Invite friends
+  InviteFriendsShareLinkBottomSheet = 'Invite Friends Share Link Bottom Sheet',
+  InviteFriendsPopup = 'Invite Friends Popup',
+  InviteConnectionsBottomSheet = 'Invite Connections Bottom Sheet',
+
+  // ugc
+  UGC = 'UGC',
+  UGCWidget = 'UGC widget',
+  UGCPopUp = 'UGC Popup',
+  UGCCreatorHandle = 'UGC creator handle',
+  UGCExpanded = 'UGC Expanded',
+  UGCDeletePopup = 'UGC Delete popup',
+  UGCDuplicateMeme = 'UGC Delete Meme',
+  UGCMemeTagScreen = 'UGC Meme Tag Screen',
+  UGCCategoryScreen = 'UGC Category Screen',
+  UGCGroupScreen = 'UGC Group Screen',
+  UGCRemovePopup = 'UGC Remove Popup',
+  UGCMyMemeScreen = 'UGC My Meme Screen',
+  FeedScreen = 'Feed Screen',
+  UGCUploadErrorPopup = 'UGC Uplaod Error Popup',
+  UnderageFlow = 'Underage Flow',
+
+  UGCMemeExpanded = 'UGC Meme Expanded',
+  UGCPrivacySheet = 'UGC Privacy Sheet',
+  UGCFaqScreen = 'UGC FAQ Screen',
+  UGCMoreOptions = 'UGC More Options',
+
+  // Meme Bottom Sheet
+  MemeBottomSheet = 'Meme Bottom Sheet',
+
+  // Faq screen
+  FaqScreen = 'FAQ Screen',
+
+  MatchesTab = 'Matches Tab V3',
+  // profile
+
+  MyProfileScreen = 'My Profile Screen',
+  VerificationScreen = 'Verification Screen V2',
+  VerificationTodos = 'Verification Todos',
+  VerificationDropoffPrompt = 'Verification Dropoff Prompt',
+  VerificationFailedPrompt = 'Verification Failed Prompt',
+  SettingsScreen = 'Settings Screen',
+  PreferencesScreen = 'Preferences Screen',
+
+  // Meme Vibe
+  MemeVibe = 'Meme Vibe',
+
+  // Monetization
+  SubscriptionCancelPopupReason = 'Other Reason of Subscription Cancellation Pop Up',
+  SubscriptionCancelReasonScreen = 'Subscription Cancel Reason Screen',
+  SubscriptionDetailsScreen = 'Subscription Details Screen',
+  PremiumScreen = 'Premium Screen',
+  PaymentFailedPopup = 'Payment Failed Popup V2',
+  PaymentSuccessPopup = 'Payment Success Popup V2',
+  PurchaseOptionsScreen = 'Purchase Options Screen V2',
+
+  PurchaseOfferScreen = 'Purchase Offer Screen',
+  PremiumOfferScreen = 'Premium Offer Screen',
+  PurchaseOfferFailedPopup = 'Purchase Offer Failed Popup',
+
+  // Rizz center
+  RizzCenter = 'Rizz Center',
+
+  // Rating/Review Button
+  AppReview = 'App Review',
+  AppReviewFeedback = 'App Review Feedback',
+
+  // Catfish Alert Popup
+  CatfishAlertPopup = 'Catfish Alert Popup',
+
+  // Interventions
+  ForceVerifyProfilePrompt = 'Force Verify Profile Prompt',
+  CatfishForceVerifyPrompt = 'Catfish Force Verify Prompt',
+  NotificationInterventionPrompt = 'Notification Intervention Prompt',
+  SchmoozedYouTooltip = 'Schmoozed You Tooltip',
+  SchmoozedYouEmptyfilter = 'Schmoozed You Empty filter',
+  VerifyProfilePrompt = 'Verify Profile Prompt',
+  SchmoozedYouSnackbar = 'Schmoozed You Snackbar',
+  EditProfileInterventionPrompt = 'Edit Profile Intervention Prompt',
+  SchmoozedYouAutoOpen = 'Schmoozed You Auto Open',
+  RejectedFaceBlocker = 'Pictures re-upload',
+  CustomEvent = '',
+  PreLoginLocationScreen = 'Pre-Login Location Screen',
+  LocationBlocker = 'Location Blocker Screen',
+  AppInfo = 'App Info',
+  DeleteAccountPopUp = 'Delete Account Pop-Up',
+  LocationOtherCityScreen = 'Location Other City Screen',
+  DeleteAccountScreen = 'Delete Account Screen',
+  DeleteFollowUpScreen = 'Delete Follow Up Screen',
+  ResetAccountPopUp = 'Reset Account Pop-Up',
+  FreshStartPopUp = 'Fresh Start Pop-Up',
+  PauseAccountPopUp = 'Pause Account Pop-Up',
+  PausePurchaseBlockerPopUp = 'Pause Purchase Blocker Pop-Up',
+  InstagramFollowWidget = 'Instagram Follow Widget',
+  ProfileInstagramWidget = 'Profile Instagram Widget',
+
+  WeMetPrompt = 'We Met Prompt',
+  WeMetLikeToSeeAgain = 'We Met = Like to see again Prompt',
+  WeMetPauseAccount = 'We Met - Pause Account Prompt',
+  WemetIfYouMeet = 'We Met - If you meet Prompt',
+  AIChat = 'AI Chat',
+  AIChatScreen = 'AI Chat Screen',
+  AIGiftOption = 'AI Gift Option',
+  AIGiftOptionBottomSheet = 'AI Gift Option Bottom Sheet',
+  DatingCoachPopUp = 'Dating Coach Pop Up',
+  CommunityChat = 'Community Chat',
+  SwiggyCoupon = 'Swiggy Coupon',
+  MemeOfficerDiscoveryCard = 'Meme Officer Discovery Card',
+
+  //Featured Creator
+  MemeSource = 'Meme source',
+  FeaturedCreatorBS = 'Featured Creator BS',
+  //Promt Sheet
+  PromptBottomSheet = 'Prompt Bottom Sheet',
+
+  //Dating goals
+  DatingGoals = 'Dating goals',
+  MemePreferences = 'Meme preferences',
+  TabBar = 'Tab Bar',
+  MemeInsightProgressBar = 'Meme Insight Progress Bar',
+  MemeInsightFTUE = 'Meme Insight FTUE',
+  MemeInsightCard = 'Meme Insight Card',
+  MemeInsightSnackbar = 'Meme Insight Snackbar',
+  Preferences = 'Preferences',
+  MemeInsightWidget = 'Meme insight widget',
+
+  //FC Leaderboard
+  FCMyMemes = 'FC my memes',
+  FCHomeScreen = 'FC home screen',
+  FCPopUp = 'FC pop-up',
+  FCVictoryCard = 'FC victory card',
+
+  //Match Feedback
+  MatchFeedback = 'Match feedback',
+
+  //Preview Screen
+  Preview = 'Preview',
+
+  // Pre-Login
+  PreLogin = 'Pre-Login',
+}

@@ -1,0 +1,1 @@
+export { getAppAvailabilityStatus } from './opStatus';

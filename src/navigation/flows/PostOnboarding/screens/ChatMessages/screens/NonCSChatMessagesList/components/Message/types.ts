@@ -1,0 +1,48 @@
+import type { ChatRoom, Message } from '@types';
+
+import type { CompositeScreenProps } from '@react-navigation/native';
+import type { InternalChatMessagesScreenStackParamList } from '../../../../types';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
+import type { UserSentMessageProps } from '../../../../components';
+
+interface Props {
+  chatRoomId: ChatRoom['chatRoomId'];
+  data: Message;
+  otherUserName: string;
+  selfUserId: number;
+  avatarUrl: string;
+  isDeletedChatroom?: boolean;
+  onClickAppAction: (action: string) => void;
+  onPressReply: () => void;
+  onRetry: () => Promise<void>;
+  isAIBotChatroom?: boolean;
+  onPressFeedback?: () => void;
+  onReportProfile?: (messageId: string) => void;
+  isCommunityChat?: boolean;
+  chatroomIdentifier?: string;
+}
+
+interface UserSentMessageWithGestureProps extends UserSentMessageProps {
+  chatRoomId: ChatRoom['chatRoomId'];
+  chatroomIdentifier?: string;
+  isDeletedChatroom?: boolean;
+}
+
+type NavigationProp = CompositeScreenProps<
+  NativeStackScreenProps<
+    InternalChatMessagesScreenStackParamList,
+    'NonCSChatMessagesList'
+  >,
+  NativeStackScreenProps<PostOnboardingFlowStackParamList>
+>['navigation'];
+
+type BotNavigationProp =
+  NativeStackScreenProps<PostOnboardingFlowStackParamList>['navigation'];
+
+export type {
+  Props,
+  UserSentMessageWithGestureProps,
+  NavigationProp,
+  BotNavigationProp,
+};

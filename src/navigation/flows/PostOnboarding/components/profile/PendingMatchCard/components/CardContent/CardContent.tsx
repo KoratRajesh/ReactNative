@@ -1,0 +1,365 @@
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  BingeListField,
+  HumorMatchCard,
+  LocationField,
+  MoreSectionsField,
+  MusicListField,
+  PersonalityInsightsField,
+  PhotoDumpField,
+  ProfessionField,
+  PromptAnswerField,
+  UgcMemesField,
+} from '../Fields';
+import { createContext, useCallback, useMemo, useState } from 'react';
+
+import ActionSection from '../ActionSection';
+import BasicUserDetails from '../../../BasicUserDetails';
+import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
+import ProfilePicTile from '../../../ProfilePicTile';
+import type { Props } from './types';
+import { SectionType } from '../../types';
+import { Show } from '@components';
+import { View } from 'react-native';
+import { dimensions } from '@foundation';
+import { getAge } from '@utils';
+import styles from './styles';
+import { useNavigation } from '@react-navigation/native';
+import { usePromptNudge } from '@hooks';
+
+const getHasData = (field?: string | Array<unknown>) => {
+  return !!field && field.length > 0;
+};
+
+const dummyHandlePress = (section, meta) => console.log(section, meta);
+export const ComplimentSectionContext =
+  createContext<(section: SectionType, meta?: { index?: number }) => void>(
+    dummyHandlePress
+  );
+const CardContent = ({
+  data,
+  matchType,
+  onReportPress,
+  openUgcSheet,
+  openVerifiedSheet,
+  schmoozeMatch,
+  scrollPercent,
+  snoozeMatch,
+  superVibeMatch,
+  variant,
+  profileNudgePrompted = false,
+  onPressMatchRec,
+  setPovCardDimensions,
+  isPovCardVisible,
+}: Props) => {
+  const {
+    matchDetails,
+    otherUserProfile,
+    matchCompatibility,
+    matchUserActions,
+    inviteYourCrushDetails,
+  } = data;
+
+  const [indexToCompliment, setIndexToCompliment] = useState<number>(0);
+  const { getDynamicMessage, shouldShowPromptNudge } = usePromptNudge({
+    beforeMatch: true,
+  });
+  const showNudge = useMemo(
+    () => shouldShowPromptNudge(otherUserProfile),
+    [otherUserProfile, shouldShowPromptNudge]
+  );
+  const { message, highlightedWords } = useMemo(
+    () => getDynamicMessage(otherUserProfile.gender),
+    [getDynamicMessage, otherUserProfile.gender]
+  );
+  const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
+  const profession = {
+    Work: otherUserProfile.work,
+    College: otherUserProfile.school,
+    'Languages I know': otherUserProfile.languages?.join(', '),
+    occupationalStatus: otherUserProfile.occupationalStatus,
+  };
+  const moreSections = {
+    datingIntentions: otherUserProfile.datingIntentions,
+    religiousBelief: otherUserProfile.religiousBelief,
+    height: otherUserProfile.height,
+    drinkingHabit: otherUserProfile.drinkingHabit,
+    smokingHabit: otherUserProfile.smokingHabit,
+  };
+  const hasValueNotUndefined = (
+    obj: Record<string, string | undefined>
+  ): boolean => {
+    for (const key in obj) {
+      if (obj[key]) return true;
+    }
+    return false;
+  };
+
+  const hasMoreSections = hasValueNotUndefined(moreSections);
+  const { compliments, isSuperliked } = matchUserActions;
+
+  const handleComplimentPress = useCallback(
+    (section: SectionType, meta?: { index: number }) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchRecCard,
+        eventName: 'Add compliments',
+        properties: { section },
+      });
+      const itemIndex =
+        section === 'ARTISTS' || section === 'WATCHLIST'
+          ? 0
+          : indexToCompliment;
+
+      navigation.navigate('Compliment', {
+        section,
+        index: meta ? meta.index : itemIndex,
+        nudgePrompted: profileNudgePrompted,
+        flow: 'normal',
+      });
+    },
+    [indexToCompliment, navigation, profileNudgePrompted]
+  );
+
+  const openPreviewScreen = (index: number, field: SectionType) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Preview,
+      eventName: 'Section clicked',
+      properties: {
+        section: field,
+        from: matchType === 'pending' ? 'PR' : 'SY',
+      },
+    });
+    navigation.navigate('MediaPreviews', {
+      otherUserId: otherUserProfile.userId,
+      field,
+      data: data,
+      index,
+      matchType,
+      profileNudgePrompted,
+    });
+  };
+
+  const onTapPovCard = (index: number) => {
+    openPreviewScreen(index, 'POV_MEMES');
+  };
+
+  const onTapMusicList = (index: number) => {
+    openPreviewScreen(index, 'ARTISTS');
+  };
+  const onTapBingelist = (index: number) => {
+    openPreviewScreen(index, 'WATCHLIST');
+  };
+
+  const onTapInsights = (index: number) => {
+    openPreviewScreen(index, 'USER_MEME_INSIGHTS');
+  };
+
+  const onTapPhotos = (index: number) => {
+    openPreviewScreen(index, 'PHOTO_DUMP');
+  };
+
+  const onTapUgcMemes = (index: number) => {
+    openPreviewScreen(index, 'UGC_MEMES');
+  };
+
+  return (
+    <ComplimentSectionContext.Provider value={handleComplimentPress}>
+      <View style={styles.wrapper}>
+        <PaddedWrapper>
+          <ProfilePicTile
+            activityStatus={otherUserProfile.activityStatus}
+            compliment={compliments.length > 0 ? compliments[0] : null}
+            crushDetails={inviteYourCrushDetails}
+            crushFlow={!!inviteYourCrushDetails}
+            isSuperLiked={isSuperliked}
+            matchType={matchType}
+            name={otherUserProfile.firstName}
+            openUgcSheet={openUgcSheet}
+            scrollPercent={scrollPercent}
+            variant={variant}
+            mediaDetails={{
+              url: otherUserProfile.userMedia[0].photoUrl ?? '',
+              blurHash: otherUserProfile.userMedia[0].contentBlurhash ?? '',
+            }}
+            showUGCBadge={
+              otherUserProfile.ugcUserData.type === 'UGC_FEATURED_CREATOR'
+            }
+            onPressMatchRec={onPressMatchRec}
+            onPressPhoto={() => onTapPhotos(0)}
+          >
+            <BasicUserDetails
+              age={getAge(new Date(otherUserProfile.dob)) ?? 0}
+              distance={matchDetails.distance}
+              isVerified={otherUserProfile.isProfileVerified}
+              name={otherUserProfile.firstName}
+              pronouns={otherUserProfile.pronouns}
+              onClickVerifiedBadge={openVerifiedSheet}
+            />
+          </ProfilePicTile>
+        </PaddedWrapper>
+        <Show when={matchCompatibility.showCard}>
+          <View onLayout={(e) => setPovCardDimensions(e.nativeEvent.layout)}>
+            <HumorMatchCard
+              humorScore={matchDetails.humorMatchPercentage.toString()}
+              isPovCardVisible={isPovCardVisible}
+              matchID={otherUserProfile.userId}
+              matchName={otherUserProfile.firstName}
+              matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
+              matchType={matchType}
+              openUgcSheet={openUgcSheet}
+              povDetails={matchCompatibility.pov}
+              screen={variant == 'blue' ? 'MatchRec' : 'SchmoozedYou'}
+              variant={variant}
+              version={matchCompatibility.version}
+              onSnapToItem={(i) => setIndexToCompliment(i - 1)}
+              onTapPreview={onTapPovCard}
+            />
+          </View>
+        </Show>
+
+        <Show
+          when={
+            !!profession.Work ||
+            !!profession.College ||
+            !!profession['Languages I know']
+          }
+        >
+          <PaddedWrapper>
+            <ProfessionField profession={profession} variant={variant} />
+          </PaddedWrapper>
+        </Show>
+        <Show when={otherUserProfile.userMedia.length > 1}>
+          <PaddedWrapper>
+            <PhotoDumpField
+              matchType={matchType}
+              otherUserId={otherUserProfile.userId}
+              ownerName={otherUserProfile.firstName}
+              variant={variant}
+              data={otherUserProfile.userMedia.slice(1).map((media) => ({
+                contentBlurhash: media.contentBlurhash,
+                photoUrl: media.photoUrl,
+                photoId: media.userMediaId,
+              }))}
+              onPressPhoto={(index) => onTapPhotos(index + 1)}
+              onSnapToIndex={(i) => setIndexToCompliment(i + 1)}
+            />
+          </PaddedWrapper>
+        </Show>
+        <Show when={hasMoreSections}>
+          <PaddedWrapper>
+            <MoreSectionsField moreSections={moreSections} variant={variant} />
+          </PaddedWrapper>
+        </Show>
+
+        {otherUserProfile.bioPromptResponses.length > 0 ? (
+          <PaddedWrapper>
+            <PromptAnswerField
+              answer={otherUserProfile.bioPromptResponses[0].response}
+              index={0}
+              matchType={matchType}
+              matchUserPic={otherUserProfile.userMedia[0].photoUrl ?? ''}
+              nudgeHighlightedWords={highlightedWords}
+              nudgeMessage={message}
+              prompt={otherUserProfile.bioPromptResponses[0].prompt}
+              showPromtNudge={showNudge}
+              variant={variant}
+            />
+          </PaddedWrapper>
+        ) : null}
+
+        {otherUserProfile.userMemeInsights.length > 0 ? (
+          <PaddedWrapper>
+            <PersonalityInsightsField
+              data={otherUserProfile.userMemeInsights}
+              matchType={matchType}
+              variant={variant}
+              onTapPreview={onTapInsights}
+            />
+          </PaddedWrapper>
+        ) : null}
+
+        <Show
+          when={otherUserProfile.ugcUserData.profileUgcMemes.items.length > 0}
+        >
+          <PaddedWrapper>
+            <UgcMemesField
+              data={otherUserProfile.ugcUserData.profileUgcMemes.items}
+              flow="match"
+              matchType={matchType}
+              otherUserId={otherUserProfile.userId}
+              ownerName={otherUserProfile.firstName}
+              profileNudgePrompted={profileNudgePrompted}
+              variant={variant}
+              totalCount={
+                otherUserProfile.ugcUserData.profileUgcMemes.totalCount
+              }
+              onTapPreview={onTapUgcMemes}
+            />
+          </PaddedWrapper>
+        </Show>
+
+        <Show when={getHasData(otherUserProfile.watchlist)}>
+          <PaddedWrapper>
+            <BingeListField
+              data={otherUserProfile.watchlist}
+              matchType={matchType}
+              ownerName={otherUserProfile.firstName}
+              variant={variant}
+              onTapPreview={onTapBingelist}
+            />
+          </PaddedWrapper>
+        </Show>
+
+        <Show when={getHasData(otherUserProfile.artists)}>
+          <PaddedWrapper>
+            <MusicListField
+              data={otherUserProfile.artists}
+              matchType={matchType}
+              ownerName={otherUserProfile.firstName}
+              variant={variant}
+              onTapPreview={onTapMusicList}
+            />
+          </PaddedWrapper>
+        </Show>
+        {otherUserProfile.bioPromptResponses.length > 1 ? (
+          <PaddedWrapper>
+            <PromptAnswerField
+              answer={otherUserProfile.bioPromptResponses[1].response}
+              index={1}
+              matchType={matchType}
+              prompt={otherUserProfile.bioPromptResponses[1].prompt}
+              variant={variant}
+            />
+          </PaddedWrapper>
+        ) : null}
+
+        <Show when={!!matchDetails.locationText}>
+          <PaddedWrapper>
+            <LocationField
+              hometown={otherUserProfile.hometown}
+              location={matchDetails.locationText}
+              variant={variant}
+            />
+          </PaddedWrapper>
+        </Show>
+
+        <PaddedWrapper>
+          <ActionSection
+            matchType={matchType}
+            variant={variant}
+            onReportPress={onReportPress}
+            onSchmooze={schmoozeMatch}
+            onSnooze={snoozeMatch}
+            onSuperVibe={superVibeMatch}
+          />
+        </PaddedWrapper>
+      </View>
+    </ComplimentSectionContext.Provider>
+  );
+};
+
+export default CardContent;
+
+export const PaddedWrapper = ({ children }: { children: JSX.Element }) => {
+  return <View style={{ paddingHorizontal: dimensions[5] }}>{children}</View>;
+};

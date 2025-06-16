@@ -1,0 +1,135 @@
+import { View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { NavigationProp } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/types';
+import { styles } from './styles';
+import { Show } from '@components';
+import type { Props } from './types';
+import {
+  useFetchInitData,
+  useFetchUgcProfile,
+  useFetchMemesQuery,
+} from '@hooks';
+import { BasicEmptyDataTile } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileEdit/components/BasicEmptyDataTile';
+import UgcEntryCard from '../UgcEntryCard';
+import React, { useMemo } from 'react';
+import { AnalyticsManager, EventEnum } from '@managers';
+
+const MemeOfficerCard = ({
+  navigateToMemeProfile,
+  flow,
+  profileMemesCount = 0,
+  navigateToCreateHandle,
+}: Props) => {
+  const navigation = useNavigation<NavigationProp>();
+  const { data: ugcProfile } = useFetchUgcProfile({
+    select: (data) => data.ugcUser,
+  });
+
+  const noUgcMemeUploaded = ugcProfile?.state === 'NO_UGC_MEME_UPLOADED';
+  const isFeaturedCreator = ugcProfile?.type === 'UGC_FEATURED_CREATOR';
+
+  const { data: config } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
+  const { data: profileMemes } = useFetchMemesQuery({ publishSection: 1 });
+  const { data: memeverseData } = useFetchMemesQuery({ publishSection: 2 });
+  const totalMemeverseMemes = useMemo(() => {
+    if (!memeverseData) return 0;
+    return memeverseData.pages[0].totalCount;
+  }, [memeverseData]);
+  const totalProfileMemes = useMemo(() => {
+    if (!profileMemes) return 0;
+    return profileMemes.pages[0].totalCount;
+  }, [profileMemes]);
+
+  const isEligible = () => {
+    if (isFeaturedCreator) {
+      if (ugcProfile?.handleName && config?.ugcTncAccepted) {
+        return true;
+      } else {
+        return false;
+      }
+    } else {
+      if (!config?.ugcTncAccepted) {
+        return false;
+      } else {
+        return true;
+      }
+    }
+  };
+  const showButton = isEligible();
+
+  const onPressCard = () => {
+    if (showButton) {
+      if (flow === 'user_profile') {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.UGCWidget,
+          eventName: 'My memes',
+          properties: {
+            from:
+              totalMemeverseMemes === 0 && totalProfileMemes === 0
+                ? 'empty state'
+                : totalMemeverseMemes > 0
+                ? 'memeverse added'
+                : 'my profile added',
+            ugc_meme_uploaded: !noUgcMemeUploaded,
+            user_type:
+              ugcProfile?.type === 'UGC_FEATURED_CREATOR' ? 'FC' : 'normal',
+          },
+        });
+      }
+      navigateToMemeProfile();
+    } else if (!isFeaturedCreator && !config?.ugcTncAccepted) {
+      navigation.navigate('UGC', { screen: 'TnC' });
+    } else if (isFeaturedCreator) {
+      if (!ugcProfile?.handleName) {
+        navigateToCreateHandle();
+      } else if (!config?.ugcTncAccepted) {
+        navigation.navigate('UGC', {
+          screen: 'FcTnC',
+          params: { showGuidelines: true },
+        });
+      }
+    }
+  };
+  return (
+    <Show
+      fallback={
+        <Show
+          when={flow === 'user_profile'}
+          fallback={
+            <BasicEmptyDataTile
+              imageSource={require('@assets/images/common/memes.webp')}
+              title={'Add Memes'}
+              onPress={onPressCard}
+            />
+          }
+        >
+          <View style={styles.container}>
+            <UgcEntryCard isForEmpty onPress={onPressCard} />
+          </View>
+        </Show>
+      }
+      when={
+        !noUgcMemeUploaded && (totalMemeverseMemes > 0 || totalProfileMemes > 0)
+      }
+    >
+      <Show
+        when={flow === 'edit_profile' && profileMemesCount === 0}
+        fallback={
+          <View style={styles.container}>
+            <UgcEntryCard isForEmpty={false} onPress={onPressCard} />
+          </View>
+        }
+      >
+        <BasicEmptyDataTile
+          imageSource={require('@assets/images/common/memes.webp')}
+          title={'Add Memes'}
+          onPress={onPressCard}
+        />
+      </Show>
+    </Show>
+  );
+};
+
+export default React.memo(MemeOfficerCard);

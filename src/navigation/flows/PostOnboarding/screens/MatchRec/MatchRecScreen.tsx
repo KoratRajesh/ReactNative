@@ -1,0 +1,834 @@
+import * as Haptics from 'expo-haptics';
+
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  BottomModal,
+  BottomModalRef,
+  BottomSheet,
+  BottomSheetProvider,
+  BottomSheetRef,
+  OutlinedText,
+  ScreenFrame,
+  Show,
+} from '@components';
+import {
+  ComplimentNudgeSheet,
+  PopularProfileModal,
+  SchmoozedYouSheet,
+  UgcProfileSheet,
+  VerifiedBottomSheet,
+} from './components';
+import { Dimensions, Keyboard, Modal, View } from 'react-native';
+import type { InitData, Interest, MatchReaction } from '@types';
+import {
+  InterventionQueryData,
+  LocalComplimentData,
+  PendingMatchQueryData,
+  useBlockUserMutation,
+  useFetchAvailableItems,
+  useFetchInitData,
+  useFetchOfferProducts,
+  useInitDataMutation,
+  useLocalComplimentData,
+  useMatchFeedbackNudge,
+  useMemeSwipeEditProfileHandler,
+  usePendingMatches,
+  useReactToMatchMutation,
+  useUserDetailsQuery,
+  useViewProfileMutation,
+} from '@hooks';
+import type { MatchWidget, Props } from './types';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import ReportProfileSheets, {
+  ReportFnProps,
+  ReportSheetRef,
+} from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
+import { StackActions, useFocusEffect } from '@react-navigation/native';
+import { colors, dimensions } from '@foundation';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+import FastImage from '@d11/react-native-fast-image';
+import { MatchProfile } from '@api/v3/matches/types';
+import { PendingMatchCard } from '../../components';
+import { PendingMatchRef } from '../../components/profile/PendingMatchCard/types';
+import { QueryKeyGenerator } from '@utils';
+import Toast from 'react-native-toast-message';
+import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
+import styles from './styles';
+import { useQueryClient } from '@providers';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { MatchSuccessModal } from '../ReactToMatch/components';
+
+const BACKGROUND = [colors.background.tidalGreen, colors.background.tidalGreen];
+
+const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
+  // this hook is just called here just to prepare the initial empty compliment data
+  useLocalComplimentData();
+
+  const { top } = useSafeAreaInsets();
+  const { width, height } = Dimensions.get('screen');
+  const snapPercent = ((width + 44 + 65) * 100) / height;
+
+  const { data: superLikeCount = -1 } = useFetchAvailableItems({
+    select: (data) => data.itemsAvailable.superlike,
+  });
+  const { data: complimentCount = -1 } = useFetchAvailableItems({
+    select: (data) => data.itemsAvailable.compliment,
+  });
+
+  const { data: userDetails } = useUserDetailsQuery({});
+
+  const { mutate: viewProfileMutate } = useViewProfileMutation({});
+
+  const { data } = usePendingMatches({
+    select: (data) => ({
+      matchList:
+        route.params.type === 'pending'
+          ? data.pendingMatchList
+          : data.schmoozedYouList,
+      matchWidget: data.matchWidget,
+    }),
+    notifyOnChangeProps: ['data'],
+  });
+  const matchList = useMemo(() => data?.matchList ?? [], [data]);
+  const widgetState: MatchWidget | undefined = useMemo(
+    () => data?.matchWidget,
+    [data]
+  );
+
+  const { data: config } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
+
+  const { data: isOffersFlowEnabled } = useFetchInitData({
+    select: (data) => data.isOffersFlowEnabled,
+  });
+
+  const { data: localComplimentMeta } = useLocalComplimentData({
+    select: (data) => data.meta,
+  });
+
+  const initMutation = useInitDataMutation({
+    onSuccess: () => {
+      primitiveStorage.set(MetaInfoStorageKeys.ShowMatchRecInterventions, true);
+    },
+  });
+  const { canShowMemeSwipeEditProfile } = useMemeSwipeEditProfileHandler();
+
+  const matchProfileData = matchList.length > 0 ? matchList[0] : null;
+
+  const ugcRef = useRef<BottomSheetRef>(null);
+  const schmoozedYouRef = useRef<BottomSheetRef>(null);
+  const successMatchRef = useRef<BottomSheetRef>(null);
+  const verifiedRef = useRef<BottomSheetRef>(null);
+  const reportProfileRef = useRef<ReportSheetRef>(null);
+  const queryClient = useQueryClient();
+  const pengingMatchRef = useRef<PendingMatchRef>(null);
+  const complimentNudgeRef = useRef<BottomModalRef>(null);
+
+  const allowBackActionRef = useRef<boolean>(false);
+
+  const [localMatchData, setLocalMatchData] = useState<MatchProfile>();
+  const [nudgePrompted, setNudgePrompted] = useState(false);
+
+  const [isPopularModalVisible, setIsPopularModalVisible] = useState(false);
+  const openPopularModal = () => setIsPopularModalVisible(true);
+  const closePopularModal = () => setIsPopularModalVisible(false);
+
+  const selfProfilePhoto = useMemo(() => {
+    if (!localMatchData) return '';
+    return localMatchData.otherUserProfile.userMedia[0].photoUrl;
+  }, [localMatchData]);
+
+  const shouldNudgeToVerify = useMemo(() => {
+    return (
+      route.params.type === 'pending' &&
+      localMatchData?.otherUserProfile.nudgeToVerify
+    );
+  }, [localMatchData, route.params.type]);
+
+  const { mutate } = useReactToMatchMutation({
+    onSuccess: () => {
+      if (canShowMemeSwipeEditProfile()) {
+        queryClient.setQueryData(
+          QueryKeyGenerator.Intervention(),
+          (data: InterventionQueryData) => {
+            return {
+              ...data,
+              showMemeSwipesEditProfileIntervention: true,
+            };
+          }
+        );
+      }
+      const matchData =
+        action === 'schmooze' || action === 'superlike'
+          ? widgetState?.widgetDetails.reactedSchmooze
+          : widgetState?.widgetDetails.reactedSnooze;
+
+      queryClient.setQueryData(QueryKeyGenerator.WidgetData(), () => {
+        return { ...matchData };
+      });
+
+      // check for verification nudges
+      if (shouldNudgeToVerify) {
+        queryClient.setQueryData(
+          QueryKeyGenerator.Intervention(),
+          (data: InterventionQueryData) => {
+            return {
+              ...data,
+              verificationNudgePostMatchRec: {
+                name: localMatchData?.otherUserProfile.firstName ?? '',
+                photoUrl:
+                  localMatchData?.otherUserProfile.userMedia[0].photoUrl ?? '',
+                showIntervention: true,
+              },
+            };
+          }
+        );
+        // verifiedRef.current?.present();
+      }
+    },
+  });
+
+  const [action, setAction] = useState<MatchReaction | ''>('');
+  const { setMatchFeedbackNudge } = useMatchFeedbackNudge();
+
+  const navigateBack = useCallback(() => {
+    const stepsToGoBack = route.params.parent === 'match-fue' ? 2 : 1;
+    navigation.dispatch(StackActions.pop(stepsToGoBack));
+  }, [navigation, route.params.parent]);
+  const { data: hasOffers } = useFetchOfferProducts({
+    select: (data) => data.hasOffers,
+  });
+
+  const updateInitData = useCallback(() => {
+    allowBackActionRef.current = true;
+    navigateBack();
+    queryClient.setQueryData(QueryKeyGenerator.InitData(), (data: InitData) => {
+      if (!data) {
+        return;
+      }
+      return {
+        ...data,
+        userAppConfig: {
+          ...data.userAppConfig,
+          showSchmoozedYouIntervention: true,
+        },
+      };
+    });
+  }, [navigateBack, queryClient]);
+
+  const { mutateAsync: unmatchMutate } = useBlockUserMutation({
+    onMutate: () => {
+      Keyboard.dismiss();
+      reportProfileRef.current?.dismissAll();
+      const matchId = localMatchData?.otherUserProfile.userId;
+      queryClient.setQueryData<PendingMatchQueryData>(
+        QueryKeyGenerator.PendingMatches(),
+        (data) => {
+          if (data) {
+            const updatedPendingMatchList = data.pendingMatchList.filter(
+              (matchData) => {
+                return matchData.otherUserProfile.userId !== matchId;
+              }
+            );
+
+            if (
+              updatedPendingMatchList.length !== data.pendingMatchList.length
+            ) {
+              return {
+                ...data,
+                pendingMatchList: updatedPendingMatchList,
+              };
+            }
+          }
+        }
+      );
+      navigateToPrevScreen();
+      return true;
+    },
+    onSuccess: () => {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      Toast.show({
+        type: 'successToast',
+        text1: 'Profile reported',
+        text2: 'We will take appropriate actions',
+      });
+    },
+  });
+
+  const reportProfile = useCallback(
+    (data: ReportFnProps) => {
+      if (matchProfileData) {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.MatchRecCard,
+          eventName: 'Report Profile',
+          properties: {
+            otherUserId: matchProfileData.otherUserProfile.userId,
+            ...data,
+            matchType:
+              route.params.type === 'pending' ? 'match_rec' : 'u1_match_rec',
+          },
+        });
+      }
+      unmatchMutate({
+        userId: localMatchData?.otherUserProfile.userId ?? -1,
+        isReport: data.isReport ?? true,
+        reportedFromFlow: 'match',
+        reportReason: data.l1Reason,
+        reportSubReason: data.l2Reason,
+        reportReasonMoreText: data.otherReason,
+        isVerified: localMatchData?.otherUserProfile.isProfileVerified ?? false,
+      });
+    },
+    [
+      localMatchData?.otherUserProfile.isProfileVerified,
+      localMatchData?.otherUserProfile.userId,
+      matchProfileData,
+      route.params.type,
+      unmatchMutate,
+    ]
+  );
+
+  const onReportPress = () => reportProfileRef.current?.openL1Sheet();
+
+  const reactToMatch = useCallback(
+    async (type: MatchReaction, flow: 'normal' | 'popular-modal') => {
+      if (!config) return;
+      if (config.matchRecCount < 2) {
+        initMutation.mutate({
+          matchRecCount:
+            config.matchRecCount + (config.firstMatchRecShown ? 2 : 1),
+        });
+      }
+      setMatchFeedbackNudge({
+        name: localMatchData?.otherUserProfile.firstName ?? '',
+        photoUrl: localMatchData?.otherUserProfile.userMedia[0].photoUrl ?? '',
+        userId: localMatchData?.otherUserProfile.userId ?? -1,
+        itsSchmooze: type !== 'snooze',
+      });
+      if (localMatchData && flow === 'normal' && type === 'schmooze') {
+        if (
+          localMatchData.otherUserProfile.popularProfileMeta.isPopularProfile
+        ) {
+          setNudgePrompted(true);
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.PopularProfile,
+            eventName: 'Appeared',
+            properties: {
+              type,
+              user_id: localMatchData.otherUserProfile.userId,
+            },
+          });
+          openPopularModal();
+          return;
+        }
+      }
+
+      setAction(type);
+      if (config && matchProfileData) {
+        primitiveStorage.set(
+          MetaInfoStorageKeys.LatestReactionOnMatchRec,
+          type
+        );
+        if (type !== 'snooze') {
+          if (route.params.type === 'pending') {
+            let matchRecCount =
+              primitiveStorage.getNumber(MetaInfoStorageKeys.MatchRecCount) ??
+              0;
+            primitiveStorage.set(
+              MetaInfoStorageKeys.MatchRecCount,
+              (matchRecCount ?? 0) + 1
+            );
+            matchRecCount =
+              primitiveStorage.getNumber(MetaInfoStorageKeys.MatchRecCount) ??
+              0;
+            if (matchRecCount > 2) {
+              setTimeout(() => {
+                updateInitData();
+              }, 2500);
+            }
+            schmoozedYouRef.current?.present();
+          } else {
+            successMatchRef.current?.present();
+          }
+        } else {
+          updateInitData();
+        }
+        const nudgeShown = localComplimentMeta?.nudgeShown;
+
+        mutate({
+          matchId: matchProfileData.otherUserProfile.userId,
+          isVerified:
+            localMatchData?.otherUserProfile.isProfileVerified ?? false,
+          payload: {
+            matchReaction: type,
+            screenType:
+              route.params.type === 'pending'
+                ? 'PENDING_MATCH'
+                : 'PENDING_MATCH_SCM_YOU_REC',
+            complimentBuyDropOffNudgeMeta: { nudgeShown: nudgeShown ?? false },
+            status: type,
+            userActions: { isSuperliked: type === 'superlike' },
+            nudge_to_verify_meta: shouldNudgeToVerify
+              ? {
+                  is_nudged: shouldNudgeToVerify,
+                }
+              : undefined,
+            popularProfileNudgeMeta: localMatchData?.otherUserProfile
+              .popularProfileMeta.isPopularProfile
+              ? {
+                  nudgedFor:
+                    localMatchData?.otherUserProfile.popularProfileMeta
+                      .nudgeFor,
+                  nudgePrompted,
+                  userAction: nudgePrompted
+                    ? flow === 'popular-modal'
+                      ? 'REACTED'
+                      : 'SKIPPED'
+                    : 'NA',
+                }
+              : undefined,
+          },
+        });
+      }
+    },
+    [
+      config,
+      initMutation,
+      localComplimentMeta?.nudgeShown,
+      localMatchData,
+      matchProfileData,
+      mutate,
+      nudgePrompted,
+      route.params.type,
+      setMatchFeedbackNudge,
+      shouldNudgeToVerify,
+      updateInitData,
+    ]
+  );
+
+  const wrapperStyles = { paddingTop: Math.max(top, dimensions[14]) };
+
+  const openUgcSheet = useCallback(() => {
+    if (localMatchData) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchRecCard,
+        eventName: 'Creator button',
+        properties: {
+          otherUserId: localMatchData.otherUserProfile.userId,
+          screen: 'MatchRec Screen',
+          matchType:
+            route.params.type === 'pending' ? 'match_rec' : 'u1_match_rec',
+        },
+      });
+    }
+    ugcRef.current?.present();
+  }, [localMatchData, route.params.type]);
+
+  const navigateToPrevScreen = useCallback(() => {
+    if (navigation.canGoBack()) {
+      allowBackActionRef.current = true;
+      navigateBack();
+      queryClient.setQueryData(
+        QueryKeyGenerator.InitData(),
+        (data: InitData) => {
+          if (!data) {
+            return;
+          }
+          return {
+            ...data,
+            userAppConfig: {
+              ...data.userAppConfig,
+              showSchmoozedYouIntervention: true,
+            },
+          };
+        }
+      );
+    }
+  }, [navigateBack, navigation, queryClient]);
+
+  const openVerifiedSheet = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchRecCard,
+      eventName: 'Other User Verified Button',
+      properties: {
+        matchType:
+          route.params.type === 'pending' ? 'match_rec' : 'u1_match_rec',
+      },
+    });
+    verifiedRef.current?.present();
+  };
+
+  const navigateToSwipeMemes = useCallback(() => {
+    allowBackActionRef.current = true;
+    navigateBack();
+    queryClient.setQueryData(QueryKeyGenerator.InitData(), (data: InitData) => {
+      if (!data) {
+        return;
+      }
+      return {
+        ...data,
+        userAppConfig: {
+          ...data.userAppConfig,
+          showSchmoozedYouIntervention: true,
+        },
+      };
+    });
+  }, [navigateBack, queryClient]);
+
+  const onDismissSchmoozedYouSheet = useCallback(() => {
+    setTimeout(() => {
+      if (
+        isOffersFlowEnabled &&
+        action === 'superlike' &&
+        superLikeCount === 0 &&
+        hasOffers
+      ) {
+        navigation.navigate('Monetization', {
+          screen: 'Offer',
+          params: { groupType: 'SUPERLIKE', flow: 'EXHAUSTION' },
+        });
+      }
+    }, 1500);
+  }, [action, hasOffers, isOffersFlowEnabled, navigation, superLikeCount]);
+  const navigateToSupervibe = () => {
+    if (!config) return;
+    if (localMatchData) {
+      closePopularModal();
+      setTimeout(() => {
+        pengingMatchRef.current?.supervibeMatch();
+      }, 100);
+    }
+  };
+
+  const navigateToCompliment = useCallback(() => {
+    if (!config) return;
+    if (localMatchData) {
+      closePopularModal();
+      setTimeout(() => {
+        navigation.navigate('Compliment', {
+          index: 0,
+          section: 'PHOTO_DUMP',
+          flow: 'popular-nudge',
+          nudgePrompted,
+        });
+      }, 100);
+    }
+  }, [config, localMatchData, navigation, nudgePrompted]);
+
+  const handleComplimentNudge = useCallback(() => {
+    if (!localComplimentMeta?.nudgeMatchIds) return;
+    const showComplimentNudge = localComplimentMeta?.showComplimentNudge;
+    const shouldNudge =
+      localMatchData?.otherUserProfile.complimentBuyDropOffNudgeMeta
+        ?.shouldNudge;
+    const hasId = localComplimentMeta?.nudgeMatchIds.has(
+      localMatchData?.otherUserProfile.userId ?? -1
+    );
+
+    if (showComplimentNudge && shouldNudge && !hasId) {
+      complimentNudgeRef.current?.present();
+      queryClient.setQueryData(
+        QueryKeyGenerator.LocalComplimentData(),
+        (prev: LocalComplimentData) => {
+          return {
+            ...prev,
+            meta: { ...prev.meta, nudgeShown: true },
+          };
+        }
+      );
+    }
+  }, [localComplimentMeta, localMatchData?.otherUserProfile, queryClient]);
+
+  const onPressComplimentNudgeCTA = useCallback(() => {
+    complimentNudgeRef.current?.dismiss();
+    setTimeout(() => {
+      if (complimentCount > 0) {
+        navigation.navigate('Compliment', {
+          flow: 'normal',
+          index: 0,
+          nudgePrompted: false,
+          section: localComplimentMeta?.complimentSection ?? 'PHOTO_DUMP',
+        });
+      } else {
+        pengingMatchRef.current?.navigateToPricing('COMPLIMENT');
+      }
+    }, 500);
+  }, [complimentCount, localComplimentMeta?.complimentSection, navigation]);
+
+  const getCommonItems = useCallback((arr1: Interest[], arr2: Interest[]) => {
+    const smallerList = arr1.length <= arr2.length ? arr1 : arr2;
+    const largerList = smallerList === arr2 ? arr1 : arr2;
+    const idSet = new Set(smallerList.map((item) => item.externalId));
+    const commonItems = largerList.filter((item) => idSet.has(item.externalId));
+    return commonItems;
+  }, []);
+
+  const commonItems = useMemo(() => {
+    if (!localMatchData || !userDetails) return { artists: [], watchlist: [] };
+    const commonWatchlist = getCommonItems(
+      localMatchData.otherUserProfile.watchlist,
+      userDetails.watchlist ?? []
+    );
+    const commonArtists = getCommonItems(
+      localMatchData.otherUserProfile.artists,
+      userDetails.artists ?? []
+    );
+    return { artists: commonArtists, watchlist: commonWatchlist };
+  }, [getCommonItems, localMatchData, userDetails]);
+
+  const onDismissComplimentNudge = useCallback(() => {
+    queryClient.setQueryData(
+      QueryKeyGenerator.LocalComplimentData(),
+      (prev: LocalComplimentData) => {
+        const idSet = new Set(prev?.meta?.nudgeMatchIds);
+        idSet.add(localMatchData?.otherUserProfile.userId ?? -1);
+        return {
+          ...prev,
+          meta: {
+            ...prev.meta,
+            nudgeMatchIds: idSet,
+          },
+        };
+      }
+    );
+  }, [localMatchData?.otherUserProfile.userId, queryClient]);
+
+  const navigateToChatScreen = () => {
+    const chatroomId = localMatchData?.matchDetails.chatroomId;
+    if (!chatroomId) return;
+
+    navigation.replace('ChatMessages', {
+      screen: 'NonCSChatMessagesList',
+      params: {
+        chatRoomId: chatroomId,
+      },
+    });
+    successMatchRef.current?.dismiss();
+  };
+
+  useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchRecCard,
+      eventName: 'Opened Pending Match Card',
+    });
+    if (matchProfileData) {
+      setLocalMatchData(matchProfileData);
+    }
+  }, [matchProfileData]);
+
+  useEffect(() => {
+    if (matchProfileData) {
+      viewProfileMutate({
+        payload: {
+          flow_name:
+            route.params.type === 'pending'
+              ? 'MATCH_REC_VIEW'
+              : 'U1_MATCH_REC_VIEW',
+          other_user_ids: [matchProfileData.otherUserProfile.userId],
+        },
+      });
+    }
+  }, [matchProfileData, route.params.type, viewProfileMutate]);
+
+  useFocusEffect(() => {
+    handleComplimentNudge();
+  });
+
+  useEffect(() => {
+    const listener = navigation.addListener('beforeRemove', (e) => {
+      pengingMatchRef.current?.handleModalToggle();
+      // Prevent default behavior of leaving the screen
+      if (
+        e.data.action.type === 'GO_BACK' &&
+        matchList.length > 0 &&
+        !allowBackActionRef.current
+      ) {
+        e.preventDefault();
+      }
+      queryClient.setQueryData(
+        QueryKeyGenerator.MemeVideoPlay(),
+        (prevData: VideoPlayQueryData) => {
+          return {
+            ...prevData,
+            playVideo: true,
+          };
+        }
+      );
+
+      onDismissSchmoozedYouSheet();
+      // Prompt the user before leaving the screen
+    });
+    return listener;
+  }, [navigation, matchList, queryClient, onDismissSchmoozedYouSheet]);
+
+  // useScreenCapture();
+
+  return (
+    <BottomSheetProvider>
+      <ScreenFrame colors={BACKGROUND} screenName="Match Suggestion screen">
+        <View style={styles.wrapper}>
+          <View style={[styles.headerWrapper, wrapperStyles]}>
+            <View style={[styles.topHearts, { top: top }]}>
+              <FastImage
+                source={require('@images/match-recommendation-screen/hearts.webp')}
+                style={styles.image}
+              />
+            </View>
+            <OutlinedText shadowVariant="sm" variant="h2-pro">
+              #profilerec
+            </OutlinedText>
+          </View>
+          <Show when={!!matchProfileData}>
+            <PendingMatchCard
+              ref={pengingMatchRef}
+              isOnTop
+              data={matchProfileData!}
+              matchType={route.params.type}
+              openUgcSheet={openUgcSheet}
+              openVerifiedSheet={openVerifiedSheet}
+              profileNudgePrompted={nudgePrompted}
+              variant="green"
+              switchToCustomState={
+                widgetState?.widgetDetails.reactedSchmooze?.switchToCustomState
+              }
+              onAction={(type) => reactToMatch(type, 'normal')}
+              onReportPress={onReportPress}
+            />
+          </Show>
+        </View>
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={isPopularModalVisible}
+        >
+          <PopularProfileModal
+            uri={selfProfilePhoto}
+            userId={localMatchData?.otherUserProfile.userId ?? 0}
+            metaText={{
+              body:
+                localMatchData?.otherUserProfile.popularProfileMeta.body ?? '',
+              header:
+                localMatchData?.otherUserProfile.popularProfileMeta.nudgeFor ===
+                'SUPERLIKE'
+                  ? 'Supervibe and stand out'
+                  : 'Compliment and stand out',
+            }}
+            onPressCompliment={navigateToCompliment}
+            onPressSupervibe={navigateToSupervibe}
+            onDismiss={() => {
+              closePopularModal();
+              setTimeout(() => {
+                reactToMatch('schmooze', 'popular-modal');
+              }, 100);
+            }}
+          />
+        </Modal>
+      </ScreenFrame>
+      <BottomSheet
+        ref={ugcRef}
+        snapPoints={[`${snapPercent}%`]}
+        backgroundComponent={({ ...props }) => (
+          <UgcProfileSheet
+            imageSource={selfProfilePhoto}
+            matchName={matchList[0].otherUserProfile.firstName}
+            ugcData={matchList[0].otherUserProfile.ugcUserData}
+            {...props}
+          />
+        )}
+      >
+        {/* TODO: change it later. We do not want anything here and our bottom sheet should be able to handle it */}
+        <View />
+      </BottomSheet>
+      <BottomSheet ref={verifiedRef}>
+        <VerifiedBottomSheet
+          onPressVerify={() => {
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.MatchRecCard,
+              eventName: 'Pressed verify from bottom sheet',
+              properties: {
+                matchType:
+                  route.params.type === 'pending'
+                    ? 'match_rec'
+                    : 'u1_match_rec',
+              },
+            });
+            navigation.navigate('ProfileVerification', {
+              screen: 'PoseVerificationInstructions',
+            });
+          }}
+        />
+      </BottomSheet>
+      <BottomSheet
+        ref={schmoozedYouRef}
+        autoClose={false}
+        enablePanDownToClose={false}
+        handleIndicatorStyle={{ opacity: 0 }}
+        snapPoints={['100%']}
+        backgroundStyle={{
+          backgroundColor: colors.background.tidalGreen,
+        }}
+      >
+        <SchmoozedYouSheet
+          action={action}
+          metaText={`It's their turn now!`}
+          name={localMatchData ? localMatchData.otherUserProfile.firstName : ''}
+          photoUrl={selfProfilePhoto}
+          userId={localMatchData ? localMatchData.otherUserProfile.userId : -1}
+          navigateToSwipeMemes={
+            (primitiveStorage.getNumber(MetaInfoStorageKeys.MatchRecCount) ??
+              0) <= 2
+              ? navigateToSwipeMemes
+              : undefined
+          }
+        />
+      </BottomSheet>
+
+      <BottomSheet
+        ref={successMatchRef}
+        autoClose={false}
+        enablePanDownToClose={false}
+        handleIndicatorStyle={{ opacity: 0 }}
+        snapPoints={['100%']}
+        backgroundStyle={{
+          backgroundColor: colors.background.tidalGreen,
+        }}
+      >
+        <MatchSuccessModal
+          navigateToChatScreen={navigateToChatScreen}
+          navigateToPrevScreen={navigateToPrevScreen}
+          routeParams={{
+            matchId: localMatchData?.otherUserProfile.userId ?? -1,
+            matchName: localMatchData?.otherUserProfile.firstName ?? '',
+            chatRoomId: localMatchData?.matchDetails.chatroomId ?? '',
+            matchProfilePicUrl:
+              localMatchData?.otherUserProfile.userMedia?.[0]?.photoUrl ?? '',
+            variant: 'green',
+            action,
+          }}
+        />
+      </BottomSheet>
+
+      <ReportProfileSheets
+        ref={reportProfileRef}
+        flow="match"
+        reportProfile={reportProfile}
+      />
+
+      <BottomModal
+        ref={complimentNudgeRef}
+        onDismiss={onDismissComplimentNudge}
+      >
+        <ComplimentNudgeSheet
+          commonItems={commonItems}
+          selfProfilePhoto={selfProfilePhoto}
+          onPressCompliment={onPressComplimentNudgeCTA}
+        />
+      </BottomModal>
+    </BottomSheetProvider>
+  );
+};
+
+export default MatchSuggestionsScreen;

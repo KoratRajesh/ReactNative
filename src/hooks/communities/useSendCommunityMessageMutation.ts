@@ -1,0 +1,407 @@
+import * as Haptics from 'expo-haptics';
+
+import {
+  InfiniteData,
+  UseMutationOptions,
+  useMutation,
+} from '@tanstack/react-query';
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
+import {
+  addNewMessageToPages,
+  findMessageInPages,
+  updateMessageInPages,
+} from '@hooks/chatData/utils';
+import { sendMessageToCommunity, uploadImageToS3 } from '@api';
+
+import type { Message } from '@types';
+import { useAuth } from '../auth';
+import { useQueryClient } from '@providers';
+
+// import { forceAddMessageToDB } from './useChatListQuery';
+
+type SendMessageApi = typeof sendMessageToCommunity;
+type ApiParams = Parameters<SendMessageApi>[0];
+type ApiReturnType = ReturnType<SendMessageApi>;
+type ApiMessageParam = ApiParams['message'];
+
+type MutationArgs = {
+  chatRoomId: ApiParams['chatRoomId'];
+  message: ApiMessageParam;
+  chatroomIdentifier: ApiParams['chatroomIdentifier'];
+  isRetry?: boolean;
+  isAutoResending?: boolean;
+};
+
+type Options = Omit<
+  UseMutationOptions<Awaited<ApiReturnType>, unknown, MutationArgs>,
+  'mutationFn'
+>;
+
+const useSendCommunityMessageMutation = ({
+  onError,
+  onMutate,
+  ...options
+}: Options = {}) => {
+  const authToken = useAuth((auth) => auth.token);
+  const queryClient = useQueryClient();
+
+  const chatMessageMutation = useMutation({
+    mutationFn: async ({
+      chatRoomId,
+      message,
+      isRetry,
+      chatroomIdentifier,
+    }) => {
+      if (!authToken) {
+        throw new Error('User not authenticated!');
+      }
+
+      if (message.type === 'mediaReply' || message.type === 'textReply') {
+        const parentMessageId = message.reply.messageId;
+
+        const queryData = queryClient.getQueryData<InfiniteData<Message[]>>(
+          QueryKeyGenerator.CommunityChatMessages(chatRoomId)
+        );
+        if (!queryData) return;
+        const { messageIndex, pageIndex } = findMessageInPages(
+          parentMessageId,
+          queryData.pages
+        );
+        if (messageIndex !== -1 && pageIndex !== -1) {
+          const parentMessageJSON = queryData.pages[pageIndex][messageIndex];
+          const sender = parentMessageJSON['senderId'];
+          if (
+            parentMessageJSON.status === 'failed' ||
+            (parentMessageJSON.status === 'sending' &&
+              (Date.now() - parentMessageJSON.createdAt) / 1000 > 15 &&
+              sender === message.senderId)
+          ) {
+            await sendMessageToCommunity({
+              authToken,
+              chatRoomId,
+              message: parentMessageJSON,
+              isRetry: true,
+              chatroomIdentifier,
+            });
+          }
+          if (
+            message.type === 'mediaReply' &&
+            message.content[0].type === 'image'
+          ) {
+            const localPath = message.content[0].url;
+
+            const data = await uploadImageToS3({
+              type: 'CHAT_IMAGE',
+              // base64: '',
+              filePath: localPath,
+            });
+            //       /**
+            //        * At the time of writing, sending only a single image was supported. For that
+            //        * reason, the image sending mechanism was designed to work for sending a single
+            //        * image.
+            //        */
+            return await sendMessageToCommunity({
+              authToken,
+              chatRoomId,
+              chatroomIdentifier,
+              message: {
+                ...message,
+                content: [
+                  {
+                    ...message.content[0],
+                    url: data?.url ?? '',
+                    awsPublicId: data?.awsId,
+                    thumbnailUrl: data?.url ?? '',
+                  },
+                ],
+              },
+              isRetry: isRetry,
+            });
+          }
+          return await sendMessageToCommunity({
+            authToken,
+            chatRoomId,
+            message,
+            chatroomIdentifier,
+            isRetry: isRetry,
+          });
+        }
+      }
+
+      if (message.type === 'povReply' && typeof message.content !== 'string') {
+        const localPath = message.content[0].url;
+        if (message.content[0].type === 'gif') {
+          return await sendMessageToCommunity({
+            authToken,
+            chatRoomId,
+            chatroomIdentifier,
+            message,
+            isRetry: isRetry,
+          });
+        }
+        const data = await uploadImageToS3({
+          type: 'CHAT_IMAGE',
+          // base64: '',
+          filePath: localPath,
+        });
+        return await sendMessageToCommunity({
+          authToken,
+          chatRoomId,
+          chatroomIdentifier,
+          message: {
+            ...message,
+            content: [
+              {
+                ...message.content[0],
+                url: data?.url ?? '',
+                awsPublicId: data?.awsId,
+                thumbnailUrl: data?.url ?? '',
+              },
+            ],
+          },
+          isRetry: isRetry,
+        });
+      }
+
+      if (
+        (message.type === 'media' || message.type === 'mediaReply') &&
+        message.content[0].type === 'image'
+      ) {
+        const localPath = message.content[0].url;
+
+        const data = await uploadImageToS3({
+          type: 'CHAT_IMAGE',
+          // base64: '',
+          filePath: localPath,
+        });
+        /**
+         * At the time of writing, sending only a single image was supported. For that
+         * reason, the image sending mechanism was designed to work for sending a single
+         * image.
+         */
+        return await sendMessageToCommunity({
+          authToken,
+          chatroomIdentifier,
+          chatRoomId,
+          message: {
+            ...message,
+            content: [
+              {
+                ...message.content[0],
+                url: data?.url ?? '',
+                awsPublicId: data?.awsId,
+                thumbnailUrl: data?.url ?? '',
+              },
+            ],
+          },
+          isRetry: isRetry,
+        });
+
+        return;
+      }
+
+      return await sendMessageToCommunity({
+        authToken,
+        chatroomIdentifier,
+        chatRoomId,
+        message,
+        isRetry: isRetry,
+      });
+    },
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
+    onMutate: async ({
+      chatRoomId,
+      message,
+      chatroomIdentifier,
+      isAutoResending,
+      isRetry,
+    }) => {
+      const query = QueryKeyGenerator.CommunityChatMessages(chatRoomId);
+      if (isAutoResending) {
+        message.sendStatus = 'autoResending';
+        message.updatedAt = message.updatedAt + 10;
+      }
+      // await addMessageToDB({
+      //   database,
+      //   message: message,
+      //   chatroomId: chatRoomId,
+      //   messagesRef: null,
+      // });
+
+      queryClient.setQueryData<InfiniteData<Message[]>>(query, (data) => {
+        if (!data) {
+          return;
+        }
+        const updatedPages = isRetry
+          ? updateMessageInPages(message, data.pages)
+          : addNewMessageToPages(message, data.pages);
+
+        return { ...data, pages: updatedPages };
+      });
+      setTimeout(() => {
+        const data = queryClient.getQueryData<InfiniteData<Message[]>>(query);
+        if (!data) return;
+        const { pageIndex, messageIndex } = findMessageInPages(
+          message.messageId,
+          data.pages
+        );
+        if (pageIndex === -1 || messageIndex === -1) return;
+        const pageMessage = data.pages[pageIndex][messageIndex];
+        if (pageMessage.type === 'dateStamp') return;
+        if (pageMessage.sendStatus === 'sending') {
+          // forceAddMessageToDB({
+          //   message: newMessage,
+          //   chatroomId: chatRoomId,
+          //   database: database,
+          //   messagesRef: undefined,
+          // });
+
+          queryClient.setQueryData<InfiniteData<Message[]>>(query, (data) => {
+            if (!data) {
+              return;
+            }
+
+            const updatedPages = [...data.pages];
+            updatedPages[0] = data.pages[0].map((storedMessage) => {
+              if (storedMessage.type === 'dateStamp') {
+                return storedMessage;
+              }
+              if (storedMessage.messageId === message.messageId) {
+                return {
+                  ...storedMessage,
+                  sendStatus: 'failed',
+                };
+              }
+              return storedMessage;
+            });
+            return { ...data, pages: updatedPages };
+          });
+        }
+      }, 15000);
+      if (onMutate) {
+        onMutate({ chatRoomId, message, chatroomIdentifier });
+      }
+    },
+    onSuccess: async (data) => {
+      //   const query = QueryKeyGenerator.CommunityChatMessages(chatRoomId);
+      if (data) {
+        // if (data.msg_failure_reason === 'PARENT_DOCUMENT_MISSING') {
+        //   if (message.type === 'mediaReply' || message.type === 'textReply') {
+        //     const parentMessageId = message.reply.messageId;
+        //     const parentMessage = getRealmMessageById({
+        //       realm,
+        //       messageId: parentMessageId,
+        //     }) as DBMessage;
+        //     if (parentMessage && authToken) {
+        //       const messagePayload = JSON.parse(
+        //         parentMessage.chatMessage as string
+        //       ) as Message;
+        //       await sendMessage({
+        //         authToken,
+        //         chatRoomId: chatRoomId,
+        //         message: messagePayload,
+        //       });
+        //       await sendMessage({
+        //         authToken,
+        //         chatRoomId: chatRoomId,
+        //         message: message,
+        //       });
+        //       return;
+        //     } else {
+        //       deleteMessageFromRealm({ realm, messageId: parentMessageId });
+        //       deleteMessageFromRealm({ realm, messageId: message.messageId });
+        //       const data =
+        //         queryClient.getQueryData<InfiniteData<Message[]>>(query);
+        //       if (!data) return;
+        //       const { pages: updatedPages } = deleteMessageFromPages(
+        //         parentMessageId,
+        //         data.pages
+        //       );
+        //       const { pages: updatedMsgPages } = deleteMessageFromPages(
+        //         message.messageId,
+        //         updatedPages
+        //       );
+        //       Toast.show({
+        //         type: 'warningToast',
+        //         text1:
+        //           'You cannot reply to this message as it was already deleted!',
+        //       });
+        //       queryClient.setQueryData<InfiniteData<Message[]>>(
+        //         query,
+        //         (data) => {
+        //           if (!data) {
+        //             return;
+        //           }
+        //           return { ...data, pages: updatedMsgPages };
+        //         }
+        //       );
+        //     }
+        //   }
+        // }
+      }
+      // const newMessage = { ...message, sendStatus: 'sent' };
+      // forceAddMessageToDB({
+      //   message: newMessage,
+      //   chatroomId: chatRoomId,
+      //   database: database,
+      //   messagesRef: undefined,
+      // });
+    },
+    onError: async (
+      error,
+      { chatRoomId, message, chatroomIdentifier },
+      context
+    ) => {
+      const query = QueryKeyGenerator.CommunityChatMessages(chatRoomId);
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      message.sendStatus = 'failed';
+
+      // await deleteMessageFromDB({
+      //   database,
+      //   messageId: message.messageId,
+      // });
+
+      queryClient.setQueryData<InfiniteData<Message[]>>(query, (data) => {
+        if (!data) {
+          return;
+        }
+
+        const updatedPages = [...data.pages];
+        updatedPages[0] = data.pages[0].map((storedMessage) => {
+          if (storedMessage.type === 'dateStamp') {
+            return storedMessage;
+          }
+          if (storedMessage.messageId === message.messageId) {
+            return {
+              ...storedMessage,
+              sendStatus: 'failed',
+            };
+          }
+          return storedMessage;
+        });
+
+        return { ...data, pages: updatedPages };
+      });
+
+      Logger.error({ error: error as Error });
+      if (onError) {
+        onError(error, { chatRoomId, message, chatroomIdentifier }, context);
+      }
+    },
+    ...options,
+  });
+
+  return chatMessageMutation;
+};
+
+export default useSendCommunityMessageMutation;

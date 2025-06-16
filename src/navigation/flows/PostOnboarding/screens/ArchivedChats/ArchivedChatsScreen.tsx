@@ -1,0 +1,232 @@
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  BackWithShaftIcon,
+  BaseButton,
+  ScreenFrame,
+  Show,
+  StyledText,
+  TopNavIconButton,
+} from '@components';
+import type {
+  ChatRoom,
+  DateStampMessage,
+  Message,
+  UserSentMessage,
+} from '@types';
+import { ChatRoomTile, ChatRoomTileDivider } from '../../components';
+import type {
+  EmptyChatsCardProps,
+  NonEmptyChatsCardProps,
+  Props,
+} from './types';
+import { Pressable, View } from 'react-native';
+import { dimensions, gridSystem } from '@foundation';
+import { sortChatRoomList, useAppAssets, useUserDetailsQuery } from '@hooks';
+import { useEffect, useState } from 'react';
+
+import FastImage from '@d11/react-native-fast-image';
+import { FlashList } from '@shopify/flash-list';
+import styles from './styles';
+import { useRealm } from '@realm/react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+const ArchivedChatsScreen = ({ navigation }: Props) => {
+  const { top } = useSafeAreaInsets();
+  const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
+  const realm = useRealm();
+
+  const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
+
+  useEffect(() => {
+    const messageObject = realm.objects('Chatroom');
+    const filteredObjects = messageObject.filtered(
+      'type IN $0 AND isArchived == true AND isDeleted != true',
+      ['OUTREACH', 'EXTERNAL', 'MATCH', 'FRIEND', 'REWARDS']
+    );
+
+    setChatrooms(
+      sortChatRoomList(
+        filteredObjects.map((m) =>
+          JSON.parse(m.chatroom as string)
+        ) as ChatRoom[]
+      )
+    );
+    filteredObjects.addListener((collection) => {
+      setChatrooms(
+        sortChatRoomList(
+          collection.map((m) => JSON.parse(m.chatroom as string)) as ChatRoom[]
+        )
+      );
+    });
+
+    return () => {
+      filteredObjects.removeAllListeners();
+    };
+    // const listener = filteredObjects.addListener((collection, changes) => {
+    //   // Handle changes here
+    //   console.log('Collection changed:', collection);
+    // });
+    // return () => {
+    //   // Clean up the listener when the component unmounts
+    // };
+  }, [realm]);
+  const navigateToPrevScreen = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.ChatsArchivedScreen,
+      eventName: 'Navigate to Chats',
+    });
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    }
+  };
+
+  const navigateToChatScreen = (data: {
+    chatRoomId: ChatRoom['chatRoomId'];
+    lastMessage?: Exclude<Message, DateStampMessage> | null;
+  }) => {
+    navigation.navigate('ChatMessages', {
+      screen: 'NonCSChatMessagesList',
+      params: {
+        chatRoomId: data.chatRoomId,
+        lastMessage: data.lastMessage,
+      },
+    });
+  };
+
+  return (
+    <ScreenFrame screenName="Archived chats screen">
+      <View style={[styles.wrapper, wrapperStyle]}>
+        <View style={styles.header}>
+          <TopNavIconButton
+            icon={<BackWithShaftIcon />}
+            onPress={navigateToPrevScreen}
+          />
+          <View style={styles.headingWrapper}>
+            <StyledText variant="h2">Archive</StyledText>
+          </View>
+        </View>
+        <Show
+          fallback={<EmptyChatsCard onButtonPress={navigateToPrevScreen} />}
+          when={chatrooms ? chatrooms.length > 0 : false}
+        >
+          <NonEmptyChatsCard
+            list={chatrooms}
+            onTilePress={navigateToChatScreen}
+            onRestoreSuccess={() => {
+              return;
+            }}
+          />
+        </Show>
+      </View>
+    </ScreenFrame>
+  );
+};
+
+const EmptyChatsCard = ({ onButtonPress }: EmptyChatsCardProps) => {
+  return (
+    <View style={styles.emptyCardWrapper}>
+      <View style={[styles.card, styles.emptyCard]}>
+        <FastImage
+          source={require('@images/archived-chats-screen/no-chats-cover.webp')}
+          style={styles.emptyCardImage}
+        />
+        <StyledText style={styles.emptyCardText} variant="b1-m">
+          No chats archived
+        </StyledText>
+        <View
+          style={{
+            width: '100%',
+            paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
+          }}
+        >
+          <BaseButton label="Go to chats" onPress={onButtonPress} />
+        </View>
+      </View>
+    </View>
+  );
+};
+
+const NonEmptyChatsCard = ({ list, onTilePress }: NonEmptyChatsCardProps) => {
+  const { data: icon } = useAppAssets({
+    select: (data) => data.other['new-contact-icon'],
+  });
+
+  const { data: userId = -1 } = useUserDetailsQuery({
+    select: (data) => data.userId,
+    notifyOnChangeProps: ['data'],
+  });
+
+  const renderItem = ({ chatRoomDetails }: { chatRoomDetails: ChatRoom }) => {
+    const otherUser = chatRoomDetails.userList.find((user) => {
+      return user.userId !== userId;
+    });
+
+    const selfUser = chatRoomDetails.userList.find((user) => {
+      return user.userId === userId;
+    });
+
+    let lastMessage: UserSentMessage | null = null;
+    if (chatRoomDetails.lastMessageDetails) {
+      switch (chatRoomDetails.lastMessageDetails.type) {
+        case 'media':
+        case 'mediaReply':
+        case 'text':
+        case 'textReply':
+          lastMessage = chatRoomDetails.lastMessageDetails;
+      }
+    }
+    const isMessageSentBySelf = lastMessage?.senderId === userId;
+    const pressHandler = () => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.ChatsArchivedScreen,
+        eventName: 'Open Chat',
+        properties: { chatRoomId: chatRoomDetails.chatRoomId },
+      });
+      onTilePress({
+        chatRoomId: chatRoomDetails.chatRoomId,
+        lastMessage: chatRoomDetails.lastMessageDetails,
+      });
+    };
+
+    const isDeleted =
+      (chatRoomDetails.invisibleToUserIds?.length ?? 0) > 0 ||
+      chatRoomDetails.isClosed;
+    return (
+      <Pressable style={{ paddingLeft: 20 }} onPress={pressHandler}>
+        <ChatRoomTile
+          createdAtTimestamp={chatRoomDetails.createdOn}
+          isDeleted={isDeleted}
+          isMessageSentBySelf={isMessageSentBySelf}
+          lastMessageDetails={lastMessage}
+          name={otherUser?.firstName ?? ''}
+          otherUserId={otherUser?.userId ?? 0}
+          isUnread={
+            (selfUser?.lastReadTime ?? 0) < (lastMessage?.createdAt ?? 0) &&
+            lastMessage?.senderId != selfUser?.userId
+          }
+          profilePicUrl={
+            isDeleted ? icon ?? '' : otherUser?.profilePicUrl ?? ''
+          }
+        />
+      </Pressable>
+    );
+  };
+
+  return (
+    <View style={[styles.card, styles.nonEmptyCard]}>
+      <StyledText style={{ paddingLeft: 20 }} variant="h4">
+        Swipe to restore chats
+      </StyledText>
+      <FlashList
+        ItemSeparatorComponent={ChatRoomTileDivider}
+        data={list}
+        estimatedItemSize={dimensions[21]}
+        renderItem={({ item }) => {
+          return renderItem({ chatRoomDetails: item });
+        }}
+      />
+    </View>
+  );
+};
+
+export default ArchivedChatsScreen;

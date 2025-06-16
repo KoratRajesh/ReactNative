@@ -1,0 +1,825 @@
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  BottomSheet,
+  BottomSheetRef,
+  FlashIcon,
+  HeartIcon,
+  ScreenFrame,
+  Show,
+  StyledText,
+} from '@components';
+import {
+  EmptyDatingGoals,
+  EmptyFilterData,
+  EmptyHometown,
+  EmptyReligiousBelief,
+  FilterList,
+  FirstMatchTip,
+  Header,
+  MatchItem,
+  MatchLoadingFallback,
+  MoreMatchesSheet,
+  NoSchmoozedYouMatchesLayer,
+  PauseModeContent,
+} from './components';
+import {
+  IncognitoModalProvider,
+  IncognitoModalSetterContext,
+  IncognitoModalValueContext,
+} from './providers';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import {
+  Modal,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  Pressable,
+  SectionList,
+  View,
+} from 'react-native';
+import {
+  SchmoozedYouCacheData,
+  SchmoozedYouFilterFieldFlags,
+  SchmoozedYouMatchesV2QueryData,
+  useFetchSyBucketData,
+  useMatchFeedbackNudge,
+  useSchmoozedYouCache,
+  useSchmoozedYouMatchesV2,
+  useShouldShowMatchFeedback,
+  useUserDetailsMutation,
+  useUserDetailsQuery,
+  useViewProfileMutation,
+} from '@hooks';
+import { colors, dimensions } from '@foundation';
+import { useCalculateSyGrid, useSchmoozedYouTabVisit } from './hooks';
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+
+import { IncognitoOffModal } from '@navigation/flows/PostOnboarding/components';
+import { MatchProfile } from '@api/v3/matches/types';
+import { PreferenceTypes } from '../../../Preferences/types';
+import type { Props } from './types';
+import { QueryKeyGenerator } from '@utils';
+import styles from './styles';
+import { useQueryClient } from '@providers';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { HometownSheet } from '../../../UserProfile/screens/UserProfileEdit/components/Fields/Hometown/components';
+import Toast from 'react-native-toast-message';
+import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
+
+const NUM_COLS = 2;
+const SchmoozedYouScreen = ({ navigation }: Props) => {
+  const { top } = useSafeAreaInsets();
+  const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
+  const moreMatchesSheetRef = useRef<BottomSheetRef>(null);
+  const setOneTimeRef = useRef(false);
+  const [selectedChip, setSelectedChip] = useState<string>('');
+  const queryClient = useQueryClient();
+  const { toggleFilter } = useFetchSyBucketData();
+  const { isRefetching, data } = useSchmoozedYouMatchesV2();
+  const isTapExploreNow = useRef(false);
+  const { data: syCacheData } = useSchmoozedYouCache({
+    select: (data) => ({
+      recentMatches: data.recentMatches,
+      profileVisitSet: data.profileVisitSet,
+      hasUserDismissedReactionNudge: data.hasUserDismissedReactionNudge,
+    }),
+  });
+
+  const isGoingToReactToMatchRef = useRef(false);
+
+  const bottomSheetRef = useRef<BottomSheetRef>(null);
+  //Match Feedback logic start
+  const whatDidYouLikeSheetRef = useRef<BottomSheetRef>(null);
+  const shownUserIdsRef = useRef<Set<number>>(new Set());
+  const { matchFeedbackNudgeData, updateRemainingCount, setShownModalUserId } =
+    useMatchFeedbackNudge();
+  const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
+  const { mutate: viewProfileMutate } = useViewProfileMutation({
+    onSettled: () => updateRemainingCount(),
+  });
+  const { refetch: checkMatch } = useShouldShowMatchFeedback({
+    otherUserId: selectedUserId,
+  });
+
+  const onPressHelpUsKnowType = async () => {
+    whatDidYouLikeSheetRef.current?.dismiss();
+    setTimeout(() => {
+      navigation.navigate('MatchFeedback', {
+        from: 'SY',
+        userId: matchFeedbackNudgeData?.profile?.userId ?? -1,
+      });
+    }, 100);
+  };
+
+  const checkShouldShowModal = useCallback(async () => {
+    const response = await checkMatch();
+    if (response.data && selectedUserId) {
+      shownUserIdsRef.current.add(selectedUserId);
+      whatDidYouLikeSheetRef.current?.present();
+      setShownModalUserId();
+      viewProfileMutate({
+        payload: {
+          flow_name: 'MATCH_FEEDBACK_VIEW',
+          other_user_ids: [selectedUserId],
+        },
+      });
+    } else {
+      setSelectedUserId(null);
+    }
+  }, [checkMatch, selectedUserId, setShownModalUserId, viewProfileMutate]);
+
+  useEffect(() => {
+    if (selectedUserId && !shownUserIdsRef.current.has(selectedUserId)) {
+      checkShouldShowModal();
+    }
+  }, [checkShouldShowModal, selectedUserId]);
+
+  useEffect(() => {
+    const currentId = matchFeedbackNudgeData?.profile?.userId;
+    const shownModalUserId = matchFeedbackNudgeData?.shownModalUserId;
+    if (
+      currentId &&
+      !shownUserIdsRef.current.has(currentId) &&
+      (shownModalUserId === undefined || currentId !== shownModalUserId)
+    ) {
+      setSelectedUserId(currentId);
+    }
+  }, [matchFeedbackNudgeData]);
+  // Feedback logic end
+
+  const { mutateAsync } = useUserDetailsMutation({
+    onSuccess: () => {
+      bottomSheetRef.current?.dismiss();
+      onUpdateHometown();
+      updateQueryData();
+    },
+    onError: () => {
+      Toast.show({
+        text1: 'Failed to save hometown. Please try again later.',
+        type: 'warningToast',
+      });
+    },
+  });
+  const onSaveHomeTown = async (label: string) => {
+    mutateAsync({ hometown: label });
+  };
+  const updateQueryData = () => {
+    queryClient.setQueryData<SchmoozedYouFilterFieldFlags>(
+      QueryKeyGenerator.SchmoozedYouFilterField(),
+      (prev: SchmoozedYouFilterFieldFlags) => {
+        return {
+          ...prev,
+          isHometownUpdated: true,
+        };
+      }
+    );
+  };
+  // useEffect(() => {
+  //   if (
+  //     !isGoingToReactToMatchRef.current &&
+  //     primitiveStorage.getString(MetaInfoStorageKeys.SYFilter) !== 'All'
+  //   ) {
+  //     primitiveStorage.set(MetaInfoStorageKeys.SYFilter, 'all');
+  //     primitiveStorage.set(MetaInfoStorageKeys.SYRefetchCondition, 'refetch');
+  //     setSelectedChip('All');
+  //     queryClient.invalidateQueries({
+  //       queryKey: QueryKeyGenerator.SchmoozedYouBucketedMatches(),
+  //       exact: true,
+  //     });
+  //   }
+  // }, [navigation, queryClient]);
+
+  const {
+    sections: syGrid,
+
+    calculateNextNMatches,
+  } = useCalculateSyGrid();
+
+  const incognitoModalState = useContext(IncognitoModalValueContext);
+  const setIncognitoModalState = useContext(IncognitoModalSetterContext);
+
+  const { data: user } = useUserDetailsQuery();
+  const fieldFillStatus =
+    queryClient.getQueryData<SchmoozedYouFilterFieldFlags>(
+      QueryKeyGenerator.SchmoozedYouFilterField()
+    );
+
+  const isUpdatedField = useMemo(
+    () => ({
+      only_with_hometown: fieldFillStatus?.isHometownUpdated ?? false,
+      only_with_dating_intentions:
+        fieldFillStatus?.isDatingIntentionsUpdated ?? false,
+      only_with_religious_belief:
+        fieldFillStatus?.isReligiousBeliefUpdated ?? false,
+    }),
+    [
+      fieldFillStatus?.isHometownUpdated,
+      fieldFillStatus?.isDatingIntentionsUpdated,
+      fieldFillStatus?.isReligiousBeliefUpdated,
+    ]
+  );
+
+  const hasMatches = useMemo(() => {
+    if (!syGrid) return false;
+
+    const hasMatchesInGrid = syGrid?.some((section) => section.data.length > 0);
+    const hasMatches =
+      (data?.filterConfig?.filters?.find((filter) => filter.key === 'all')
+        ?.count ?? 0) > 0;
+    const showEmptyState = isUpdatedField[selectedChip] ?? false;
+    if (
+      !hasMatchesInGrid &&
+      hasMatches &&
+      !showEmptyState &&
+      !isTapExploreNow.current
+    ) {
+      setSelectedChip('all');
+      toggleFilter('all');
+    }
+    return hasMatches;
+  }, [
+    data?.filterConfig?.filters,
+    isUpdatedField,
+    selectedChip,
+    syGrid,
+    toggleFilter,
+  ]);
+
+  useEffect(() => {
+    if (
+      hasMatches &&
+      (fieldFillStatus?.isHometownChange ||
+        fieldFillStatus?.isDatingIntentionsChange ||
+        fieldFillStatus?.isReligiousBeliefChange)
+    ) {
+      queryClient.setQueryData<SchmoozedYouFilterFieldFlags>(
+        QueryKeyGenerator.SchmoozedYouFilterField(),
+        (prev: SchmoozedYouFilterFieldFlags) => {
+          return {
+            ...prev,
+            isHometownChange: false,
+            isDatingIntentionsChange: false,
+            isReligiousBeliefChange: false,
+          };
+        }
+      );
+      setSelectedChip('all');
+      toggleFilter('all');
+    }
+  }, [
+    fieldFillStatus?.isDatingIntentionsChange,
+    fieldFillStatus?.isHometownChange,
+    fieldFillStatus?.isReligiousBeliefChange,
+    hasMatches,
+    queryClient,
+    toggleFilter,
+  ]);
+
+  const allFilterCount = useMemo(() => {
+    return (
+      data?.filterConfig?.filters?.find((filter) => filter.key === 'all')
+        ?.count ?? 0
+    );
+  }, [data?.filterConfig?.filters]);
+
+  const recentMatches = useMemo(() => {
+    if (!syCacheData?.recentMatches) return [];
+    return syCacheData.recentMatches;
+  }, [syCacheData?.recentMatches]);
+
+  // const showRefreshNudge = useMemo(() => {
+  //   const profileVisitSet = syCacheData?.profileVisitSet;
+  //   return Boolean(
+  //     profileVisitSet &&
+  //       totalMatchesCount >= 12 &&
+  //       profileVisitSet.size >= 3 &&
+  //       !syCacheData?.hasUserDismissedReactionNudge
+  //   );
+  // }, [
+  //   syCacheData?.hasUserDismissedReactionNudge,
+  //   syCacheData?.profileVisitSet,
+  //   totalMatchesCount,
+  // ]);
+
+  // const dismissRefreshNudge = useCallback(() => {
+  //   queryClient.setQueryData<SchmoozedYouCacheData>(
+  //     QueryKeyGenerator.SchmoozedYouCache(),
+  //     (prev) => {
+  //       if (!prev) return prev;
+  //       return {
+  //         ...prev,
+  //         hasUserDismissedReactionNudge: true,
+  //       };
+  //     }
+  //   );
+  // }, [queryClient]);
+
+  const goToProfileScreen = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MyProfileScreen,
+      eventName: 'Opened',
+    });
+    navigation.navigate('UserProfile', {
+      screen: 'UserProfileOverview',
+      params: { initialCard: 'SUBSCRIPTION' },
+    });
+  }, [navigation]);
+
+  const goToSettingsScreen = useCallback(() => {
+    navigation.navigate('Preferences', {
+      preference: PreferenceTypes.MATCH_PREFERENCE,
+      scrollToPauseAccount: false,
+    });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.SchmoozedYouScreen,
+      eventName: 'Preferences screen',
+    });
+  }, [navigation]);
+
+  const checkIfIsRecentMatch = useCallback(
+    (match: MatchProfile) => {
+      const isRecentMatch = recentMatches.some(
+        (item) => item.otherUserProfile.userId === match.otherUserProfile.userId
+      );
+      return isRecentMatch;
+    },
+    [recentMatches]
+  );
+
+  const hasSomeLockedMatches = useMemo(() => {
+    if (!syGrid) return false;
+    return syGrid.some((section) => section.title === 'locked-matches');
+  }, [syGrid]);
+
+  const navigateToMatchScreen = useCallback(
+    (index: number, item?: MatchProfile) => {
+      if (!item || index < 0) return;
+      const nextNMatches = calculateNextNMatches(index);
+      queryClient.setQueryData<SchmoozedYouCacheData>(
+        QueryKeyGenerator.SchmoozedYouCache(),
+        (prev) => {
+          if (!prev) return prev;
+          return {
+            ...prev,
+            isGoingToReactToMatch: true,
+            currentSyGrid: new Set([...nextNMatches]),
+          };
+        }
+      );
+      const action =
+        item.matchUserActions.compliments.length > 0
+          ? 'Complimented'
+          : item.matchUserActions.isSuperliked
+          ? 'Supervibed'
+          : 'Liked';
+      const isRecentMatch = checkIfIsRecentMatch(item);
+      const queryData =
+        queryClient.getQueryData<SchmoozedYouMatchesV2QueryData>(
+          QueryKeyGenerator.SchmoozedYouBucketedMatches()
+        );
+      const mixpanelKey = queryData?.filterConfig.filters.find(
+        (filter) =>
+          filter.key ===
+          primitiveStorage.getString(MetaInfoStorageKeys.SYFilter)
+      )?.mixpanelKey;
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchesTab,
+        eventName: 'Match card',
+        properties: {
+          index_of_match: index,
+          screen: 'SchmoozedYou',
+          other_user_id: item.otherUserProfile.userId,
+          action,
+          tag_name: isRecentMatch
+            ? 'new_match'
+            : item.otherUserProfile.activityStatus ?? undefined,
+          profile_verified: item.otherUserProfile.isProfileVerified,
+          premium_interaction: item.matchUserActions.isSuperliked
+            ? 'superliked'
+            : item.matchUserActions.compliments.length > 0
+            ? 'complimented'
+            : undefined,
+          prompt_count: item.otherUserProfile.bioPromptResponses.length,
+          photo_count: item.otherUserProfile.userMedia.length,
+          profile_completition:
+            item.otherUserProfile.profileCompletionPercentage,
+          filter: mixpanelKey,
+        },
+      });
+      isGoingToReactToMatchRef.current = true;
+      navigation.navigate('ReactToMatch', {
+        item,
+        indexOfMatch: index,
+      });
+    },
+    [calculateNextNMatches, checkIfIsRecentMatch, navigation, queryClient]
+  );
+
+  const hasCrushMatches = useMemo(() => {
+    if (!syGrid) return false;
+    return syGrid.some((section) =>
+      section.data.some((match) => !!match.inviteYourCrushDetails)
+    );
+  }, [syGrid]);
+
+  const renderSection = useCallback(
+    ({ section, index }) => {
+      if (index % NUM_COLS !== 0) return null;
+
+      const items: JSX.Element[] = [];
+      const sectionStartIndex = section.startIndex || 0; // Precomputed start index of the section
+
+      for (let i = index; i < NUM_COLS + index; i++) {
+        if (i >= section.data.length) break;
+        const flattenedIndex = sectionStartIndex + i;
+        const isLocked = section.title === 'locked-matches';
+
+        items.push(
+          <Pressable
+            onPress={() => {
+              if (isLocked) {
+                const queryData =
+                  queryClient.getQueryData<SchmoozedYouMatchesV2QueryData>(
+                    QueryKeyGenerator.SchmoozedYouBucketedMatches()
+                  );
+                const mixpanelKey = queryData?.filterConfig.filters.find(
+                  (filter) =>
+                    filter.key ===
+                    primitiveStorage.getString(MetaInfoStorageKeys.SYFilter)
+                )?.mixpanelKey;
+                AnalyticsManager.logEvent({
+                  eventType: EventEnum.MatchesTab,
+                  eventName: 'Pressed on locked match',
+                  properties: {
+                    filter: mixpanelKey,
+                  },
+                });
+                moreMatchesSheetRef.current?.present();
+                return;
+              }
+              navigateToMatchScreen(flattenedIndex, section.data[i]);
+            }}
+          >
+            <MatchItem
+              flattenedIndex={flattenedIndex}
+              isLocked={isLocked}
+              isRecentMatch={checkIfIsRecentMatch(section.data[i])}
+              item={section.data[i]}
+              rowIndex={Math.floor(flattenedIndex / NUM_COLS)}
+            />
+          </Pressable>
+        );
+      }
+
+      return <View style={styles.sectionContainer}>{items}</View>;
+    },
+    [checkIfIsRecentMatch, navigateToMatchScreen, queryClient]
+  );
+
+  const renderSectionHeader = useCallback(
+    ({ section: { title } }) => (
+      <Show when={title !== 'locked-matches'}>
+        <View style={styles.sectionHeader}>
+          <Show
+            when={title === 'Complimented you'}
+            fallback={
+              <HeartIcon
+                isFilled
+                color={colors.primary.blueShadesBlue_4}
+                gradientColors={['#BEECFE', '#F5FDFF']}
+                size={16}
+                strokeWidth={1.6}
+              />
+            }
+          >
+            <FlashIcon />
+          </Show>
+
+          <StyledText variant="h4">{title}</StyledText>
+        </View>
+      </Show>
+    ),
+    []
+  );
+  useSchmoozedYouTabVisit({
+    fetchNewMatches: () => {
+      queryClient.invalidateQueries({
+        queryKey: QueryKeyGenerator.SchmoozedYouBucketedMatches(),
+        exact: true,
+      });
+    },
+  });
+  // const listHeaderComponent = (
+  //   <Show
+  //     when={!!incognitoStatus}
+  //     fallback={
+  //       <Show when={showVerificationFilter}>
+  //         <View
+  //           style={[
+  //             styles.filterWrapper,
+  //             {
+  //               marginTop: showRefreshNudge ? 12 : 8,
+  //             },
+  //           ]}
+  //         >
+  //           <VerificationFilter />
+  //         </View>
+  //       </Show>
+  //     }
+  //   >
+  //     <IncognitoInfoCard />
+  //   </Show>
+  // );
+  const previousScrollY = useRef(0);
+
+  const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const { layoutMeasurement, contentOffset, contentSize } = event.nativeEvent;
+    const currentScrollY = contentOffset.y;
+    const isScrollingDown = currentScrollY > previousScrollY.current;
+    const isAtBottom =
+      layoutMeasurement.height + contentOffset.y >= contentSize.height - 20; // Buffer of 20px
+    if (isAtBottom && hasSomeLockedMatches && isScrollingDown) {
+      moreMatchesSheetRef.current?.present();
+    }
+    previousScrollY.current = currentScrollY;
+  };
+
+  const isEmptyFieldVisible = useMemo(() => {
+    const emptyFields = {
+      only_with_hometown: !user?.hometown,
+      only_with_religious_belief: !user?.religiousBelief,
+      only_with_dating_intentions: !user?.datingIntentions,
+    };
+    return emptyFields[selectedChip] ?? false;
+  }, [selectedChip, user]);
+
+  const selectTabAndGetData = useCallback(
+    (filterKey: string) => {
+      setSelectedChip(filterKey);
+      toggleFilter(filterKey);
+    },
+    [toggleFilter]
+  );
+
+  const updateFetchingState = useCallback(
+    (key: keyof SchmoozedYouFilterFieldFlags, tab: string) => {
+      queryClient.setQueryData<SchmoozedYouFilterFieldFlags>(
+        QueryKeyGenerator.SchmoozedYouFilterField(),
+        (prev: SchmoozedYouFilterFieldFlags) => {
+          return {
+            ...prev,
+            [key]: true,
+          };
+        }
+      );
+      selectTabAndGetData(tab);
+    },
+    [queryClient, selectTabAndGetData]
+  );
+
+  const onUpdateHometown = useCallback(() => {
+    updateFetchingState('isHometownFetching', 'only_with_hometown');
+  }, [updateFetchingState]);
+
+  const onUpdateReligiousBelief = useCallback(() => {
+    updateFetchingState(
+      'isReligiousBeliefFetching',
+      'only_with_religious_belief'
+    );
+  }, [updateFetchingState]);
+
+  const onUpdateDatingIntentions = useCallback(() => {
+    updateFetchingState(
+      'isDatingIntentionsFetching',
+      'only_with_dating_intentions'
+    );
+  }, [updateFetchingState]);
+
+  const sendExploreNowEvent = useCallback(() => {
+    const optionsKeyValue = {
+      all: 'All',
+      only_verified_profiles: 'Verified profiles',
+      only_active_today: 'Active today',
+      only_with_dating_intentions: 'Dating goal',
+      only_with_prompts: 'Filled prompts',
+      only_with_hometown: 'Hometown',
+      only_with_religious_belief: 'Religious belief',
+      only_nearby_profiles: 'Near you',
+      only_with_compliments: 'Compliments',
+    };
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.SchmoozedYouEmptyfilter,
+      eventName: 'Explore now button',
+      properties: {
+        filter: optionsKeyValue[selectedChip],
+      },
+    });
+  }, [selectedChip]);
+  const onTapExploreNow = useCallback(() => {
+    sendExploreNowEvent();
+    isTapExploreNow.current = true;
+    selectTabAndGetData('all');
+    setTimeout(() => {
+      isTapExploreNow.current = false;
+    }, 1000);
+  }, [selectTabAndGetData, sendExploreNowEvent]);
+
+  const renderEmptyField = useMemo(() => {
+    const emptyComponents: Record<
+      string,
+      { condition: boolean; component: JSX.Element }
+    > = {
+      only_with_hometown: {
+        condition: !user?.hometown,
+        component: (
+          <EmptyHometown
+            onTapAddNow={() => {
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.SchmoozedYouEmptyfilter,
+                eventName: 'Add now button',
+                properties: {
+                  filter: 'Hometown',
+                },
+              });
+              bottomSheetRef.current?.present();
+            }}
+          />
+        ),
+      },
+      only_with_religious_belief: {
+        condition: !user?.religiousBelief,
+        component: <EmptyReligiousBelief onSuccess={onUpdateReligiousBelief} />,
+      },
+      only_with_dating_intentions: {
+        condition: !user?.datingIntentions,
+        component: <EmptyDatingGoals onSuccess={onUpdateDatingIntentions} />,
+      },
+    };
+
+    return emptyComponents[selectedChip]?.condition ? (
+      emptyComponents[selectedChip].component
+    ) : (
+      <View />
+    );
+  }, [
+    user?.hometown,
+    user?.religiousBelief,
+    user?.datingIntentions,
+    onUpdateReligiousBelief,
+    onUpdateDatingIntentions,
+    selectedChip,
+  ]);
+
+  const emptyStateTitle = useMemo(() => {
+    if (selectedChip === 'only_with_hometown') {
+      return `There are no matches from ${
+        user?.hometown ?? 'your area'
+      } right now.`;
+    } else if (selectedChip === 'only_with_dating_intentions') {
+      return `There are no matches looking for a ${
+        user?.datingIntentions ?? 'specific intention'
+      } right now.`;
+    } else if (selectedChip === 'only_with_religious_belief') {
+      return `There are no matches with ${
+        user?.religiousBelief ?? 'your'
+      } preferences right now.`;
+    }
+    return 'No matches found.';
+  }, [
+    selectedChip,
+    user?.datingIntentions,
+    user?.hometown,
+    user?.religiousBelief,
+  ]);
+
+  const highlightWord = useMemo(() => {
+    if (selectedChip === 'only_with_hometown') {
+      return user?.hometown ?? '';
+    } else if (selectedChip === 'only_with_dating_intentions') {
+      return user?.datingIntentions ?? '';
+    } else if (selectedChip === 'only_with_religious_belief') {
+      return user?.religiousBelief ?? '';
+    }
+    return '';
+  }, [
+    selectedChip,
+    user?.datingIntentions,
+    user?.hometown,
+    user?.religiousBelief,
+  ]);
+
+  const emptyStateSubtitle = useMemo(() => {
+    return `But ${
+      allFilterCount > 500 ? `500+` : allFilterCount.toString()
+    } more matches are waiting, start explore now`;
+  }, [allFilterCount]);
+
+  return (
+    <>
+      <ScreenFrame>
+        <View style={[styles.wrapper, wrapperStyle]}>
+          <Header
+            goToProfileScreen={goToProfileScreen}
+            goToSettingsScreen={goToSettingsScreen}
+          />
+          <Show fallback={<NoSchmoozedYouMatchesLayer />} when={hasMatches}>
+            <>
+              <FilterList
+                selectedChip={selectedChip}
+                setOneTimeRef={setOneTimeRef}
+                setSelectedChip={setSelectedChip}
+              />
+              <Show fallback={renderEmptyField} when={!isEmptyFieldVisible}>
+                <Show fallback={<MatchLoadingFallback />} when={!isRefetching}>
+                  <Show
+                    when={syGrid.length > 0}
+                    fallback={
+                      <EmptyFilterData
+                        highlightWord={highlightWord}
+                        subtitle={emptyStateSubtitle}
+                        title={emptyStateTitle}
+                        onTapExploreNow={onTapExploreNow}
+                      />
+                    }
+                  >
+                    <>
+                      {/* <Show when={showRefreshNudge}>
+                  <RefreshNudge onClose={dismissRefreshNudge} />
+                </Show> */}
+
+                      <SectionList
+                        // ListHeaderComponent={listHeaderComponentChipList}
+                        renderItem={renderSection}
+                        renderSectionHeader={renderSectionHeader}
+                        scrollEventThrottle={16}
+                        sections={syGrid}
+                        showsVerticalScrollIndicator={false}
+                        stickySectionHeadersEnabled={false}
+                        keyExtractor={(item) =>
+                          item.otherUserProfile.userId.toString()
+                        }
+                        style={{
+                          marginTop: 12,
+                        }}
+                        onScroll={handleScroll}
+                      />
+                      <View style={styles.firstMatchTipWrapper}>
+                        <FirstMatchTip />
+                      </View>
+                    </>
+                  </Show>
+                </Show>
+              </Show>
+            </>
+          </Show>
+          <Show when={!hasCrushMatches}>
+            <PauseModeContent />
+          </Show>
+        </View>
+      </ScreenFrame>
+      <BottomSheet ref={moreMatchesSheetRef}>
+        <MoreMatchesSheet />
+      </BottomSheet>
+      <BottomSheet ref={whatDidYouLikeSheetRef}>
+        <MatchRecFeedbackSheet
+          from="SY"
+          photoUrl={matchFeedbackNudgeData?.profile?.photoUrl ?? ''}
+          userName={matchFeedbackNudgeData?.profile?.name ?? ''}
+          onPressHelpUsKnowType={onPressHelpUsKnowType}
+        />
+      </BottomSheet>
+      <BottomSheet ref={bottomSheetRef} name="hometown" snapPoints={['90%']}>
+        <HometownSheet
+          hometown={user?.hometown}
+          title="Add your hometown to use this filter"
+          onPress={onSaveHomeTown}
+        />
+      </BottomSheet>
+      <Modal transparent animationType="fade" visible={incognitoModalState}>
+        <IncognitoOffModal
+          onClose={() => {
+            if (setIncognitoModalState) {
+              setIncognitoModalState(false);
+            }
+          }}
+        />
+      </Modal>
+    </>
+  );
+};
+
+const SchmoozedYouScreenWithContext = ({ ...props }: Props) => {
+  return (
+    <IncognitoModalProvider>
+      <SchmoozedYouScreen {...props} />
+    </IncognitoModalProvider>
+  );
+};
+
+export default SchmoozedYouScreenWithContext;

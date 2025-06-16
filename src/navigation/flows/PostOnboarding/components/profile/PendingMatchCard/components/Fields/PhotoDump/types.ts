@@ -1,0 +1,22 @@
+import Animated from 'react-native-reanimated';
+
+export interface Props {
+  data: {
+    photoUrl: string;
+    contentBlurhash: string;
+    photoId?: number;
+  }[];
+  otherUserId: number;
+  ownerName: string;
+  variant: 'blue' | 'green';
+  onSnapToIndex?: (index: number) => void;
+  matchType?: 'pending' | 'schmooze';
+  likeSectionButton?: (id: number) => JSX.Element;
+  onPressPhoto?: (index: number) => void;
+}
+
+export type PaginationProps = {
+  index: number;
+  length: number;
+  animValue: Animated.SharedValue<number>;
+};

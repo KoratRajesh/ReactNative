@@ -1,0 +1,32 @@
+import { colors, dimensions } from '@foundation';
+import { StyleSheet } from 'react-native';
+
+const styles = StyleSheet.create({
+  bulletText: { color: colors.typography.onyx, flex: 1 },
+  bulletWrapper: { flexDirection: 'row', flex: 1, gap: dimensions[3] },
+  header: {
+    color: colors.typography.vampireBlack,
+    textAlign: 'center',
+  },
+  infoIcon: { transform: [{ scaleY: -1 }] },
+  infoWrapper: { gap: dimensions[4] },
+  textWrapper: { gap: dimensions[3] },
+  tipWrapper: {
+    alignItems: 'center',
+    backgroundColor: colors.greenShades.gShadesGreen_8,
+    borderColor: colors.greenShades.greenDull2,
+    borderRadius: 8,
+    borderWidth: 1.2,
+    flexDirection: 'row',
+    gap: dimensions[2],
+    padding: dimensions[3],
+  },
+  tooltipText: { color: colors.greenShades.gShadesGreen_3, flex: 1 },
+  wrapper: {
+    gap: dimensions[7],
+    paddingHorizontal: dimensions[5],
+    paddingTop: dimensions[3],
+  },
+});
+
+export default styles;

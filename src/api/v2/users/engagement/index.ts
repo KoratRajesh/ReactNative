@@ -1,0 +1,1 @@
+export { sendRatingReviewData } from './rating';

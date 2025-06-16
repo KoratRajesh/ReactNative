@@ -1,0 +1,37 @@
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import * as MonetizationScreens from './screens';
+
+import { MonetizationFlowStackParamList } from './types';
+import navigatorOptions from '@navigation/flows/navigatorOptions';
+
+const MonetizationFlowStack =
+  createNativeStackNavigator<MonetizationFlowStackParamList>();
+
+const MonetizationFlow = () => {
+  return (
+    <MonetizationFlowStack.Navigator
+      initialRouteName="Pricing"
+      screenOptions={{ ...navigatorOptions, animation: 'fade_from_bottom' }}
+    >
+      <MonetizationFlowStack.Screen
+        component={MonetizationScreens.PricingScreen}
+        name="Pricing"
+        options={{
+          animation: 'fade_from_bottom',
+          animationDuration: 300,
+          gestureEnabled: false,
+        }}
+      />
+      <MonetizationFlowStack.Screen
+        component={MonetizationScreens.OfferScreen}
+        name="Offer"
+        options={{
+          animation: 'fade_from_bottom',
+          animationDuration: 300,
+        }}
+      />
+    </MonetizationFlowStack.Navigator>
+  );
+};
+
+export default MonetizationFlow;

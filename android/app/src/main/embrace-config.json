@@ -1,0 +1,15 @@
+{
+    "app_id": "ikRp4",
+    "api_token": "9eabe91e6a2d4e95803a1974e1c506f8",
+    "sdk_config": {
+        "view_config": {
+          "enable_automatic_activity_capture": false
+        },
+        "networking": {
+          "capture_request_content_length": true,
+          "disabled_url_patterns": [],
+          "enable_native_monitoring": false,
+          "trace_id_header": "x-emb-trace-id"
+        }
+      }
+  }

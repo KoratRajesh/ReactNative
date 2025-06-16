@@ -1,0 +1,99 @@
+import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { dimensions } from '@foundation';
+
+import { ForwardIcon, IconButton, ScreenFrame, StyledText } from '@components';
+import { ProfileProgressBar } from '../../components';
+
+import { useProfileProgress } from '../../hooks';
+
+import { type Props } from './types';
+
+import styles from './styles';
+import { useRef, useState } from 'react';
+import WatchlistPreferencesForm from '@navigation/flows/PostOnboarding/components/WatchlistPreferencesForm';
+import { WatchlistPreferenceRef } from '@navigation/flows/PostOnboarding/components/WatchlistPreferencesForm/types';
+import SearchTermProvider from '../ArtistPreferences/providers/SearchTermValueContext';
+import { useOnboardingStepsCompletion, useUserDetailsMutation } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+
+const WatchlistPreferencesScreen = ({ navigation }: Props) => {
+  const { mutate } = useUserDetailsMutation();
+  const watchListRef = useRef<WatchlistPreferenceRef>(null);
+  const { top } = useSafeAreaInsets();
+  const wrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
+  const [watchlistLength, setWatchlistLength] = useState(0);
+  const increaseProgress = useProfileProgress(
+    (progress) => progress.increaseProgress
+  );
+  const onUploadSuccess = () => {
+    increaseProgress();
+    navigation.navigate('Prompts');
+  };
+  const { setSuccessStatus } = useOnboardingStepsCompletion();
+  const onDataUploadSuccess = () => {
+    setSuccessStatus('watchlist');
+  };
+
+  const handleCountChange = (mapSize: number) => {
+    setWatchlistLength(mapSize);
+  };
+
+  const onPressContinue = () => {
+    const items = watchListRef.current?.getWatchlistItems();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingBingelist,
+      eventName: 'Continue button',
+      properties: {
+        bingelist_added: items?.size ?? 0,
+      },
+    });
+    if (items?.size === 0) {
+      mutate({
+        onboardingStatus: 'WATCHLIST',
+        isOnboarding: true,
+      });
+      return onUploadSuccess();
+    }
+    watchListRef.current?.onSubmit();
+    onUploadSuccess();
+  };
+
+  return (
+    <ScreenFrame screenName="Onboarding">
+      <View style={{ flex: 1 }}>
+        <View style={[styles.wrapper, wrapperStyle]}>
+          <ProfileProgressBar progress={6} />
+          <WatchlistPreferencesForm
+            ref={watchListRef}
+            flow="onboarding"
+            handleCountChange={handleCountChange}
+            onSuccess={onDataUploadSuccess}
+          />
+        </View>
+        <View style={styles.buttonWrapper}>
+          <View style={styles.leftIcon}>
+            <IconButton isDisabled icon={<ForwardIcon size={20} />} size="xl" />
+          </View>
+          <StyledText>{watchlistLength} of 4 selected</StyledText>
+          <IconButton
+            icon={<ForwardIcon size={20} />}
+            size="xl"
+            onPress={onPressContinue}
+          />
+        </View>
+      </View>
+    </ScreenFrame>
+  );
+};
+
+const WatchlistScreenWithContext = (props: Props) => {
+  return (
+    <SearchTermProvider>
+      <WatchlistPreferencesScreen {...props} />
+    </SearchTermProvider>
+  );
+};
+
+export default WatchlistScreenWithContext;

@@ -1,0 +1,37 @@
+import { borderRadii, colors, dimensions } from '@foundation';
+import { StyleSheet } from 'react-native';
+
+const styles = StyleSheet.create({
+  headerDivider: {
+    bottom: '47%',
+    left: '10%',
+    position: 'absolute',
+    width: 180,
+  },
+  icon: {
+    aspectRatio: 1,
+    height: dimensions[5],
+  },
+  iconRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  iconWrapper: {
+    aspectRatio: 1,
+    backgroundColor: colors.common.white,
+    borderRadius: borderRadii.full,
+    height: dimensions[6],
+    padding: 3,
+  },
+  itemWrapper: {
+    alignItems: 'center',
+    gap: 4,
+  },
+  text: { color: colors.typography.onyx, textAlign: 'center' },
+  wrapper: {
+    alignSelf: 'center',
+    gap: dimensions[3],
+  },
+});
+
+export default styles;

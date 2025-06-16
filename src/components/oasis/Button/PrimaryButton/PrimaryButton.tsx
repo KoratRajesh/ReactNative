@@ -1,0 +1,133 @@
+import { ActivityIndicator, Pressable } from 'react-native';
+import Animated from 'react-native-reanimated';
+
+import { AnimatedShadowView } from '../shared/components';
+
+import { AnimatedIconColorProvider } from '@providers';
+
+import { useBouncyButtonAnimation } from '../shared/hooks';
+
+import styles from './styles';
+import colorSchemes from './colorSchemes';
+import { borderRadii, borderWidths } from '@foundation';
+
+import type { Props } from './types';
+import useButtonStyleProps from './useButtonStyleProps';
+import { StyledText } from '@components';
+
+const PrimaryButton = ({
+  icon,
+  label,
+  testID,
+  onPress,
+  isDisabled = false,
+  isLoading = false,
+  size = 'xl',
+  variant = 'blue',
+  iconPosition = 'left',
+  textColor,
+  borderWidth,
+  ...props
+}: Props) => {
+  const { bounceAnimation, extrudeButton, flattenButton } =
+    useBouncyButtonAnimation({ isDisabled });
+
+  const colors = colorSchemes[variant];
+  const {
+    animatedBackgroundColor,
+    animatedBorderColor,
+    animatedContentColor,
+    animatedShadowOffset,
+    contentWrapperStyle,
+  } = useButtonStyleProps({
+    bounceAnimation,
+    isDisabled,
+    size,
+    showShadow: !isDisabled,
+    contentColor: colors.contentColor,
+    backgroundColor: colors.backgroundColor,
+    disabledBackgroundColor: colors.disabledBackgroundColor,
+    pressedBackgroundColor: colors.pressedBackgroundColor,
+  });
+
+  // TODO: Add design-accurate spinner
+  const renderedIcon = isLoading ? (
+    <ActivityIndicator
+      color={isDisabled ? colors.disabledLoaderColor : colors.loaderColor}
+    />
+  ) : (
+    icon
+  );
+
+  const textVariant = size === 'sm' ? 'b2-m' : size === 'md' ? 'b1-m' : 'h4';
+  const labelStyle = {
+    color: textColor
+      ? textColor
+      : isDisabled
+      ? colors.disabledContentColor
+      : colors.contentColor,
+  };
+  const borderMap = {
+    xl: borderRadii.md,
+    lg: borderRadii.md,
+    md: borderRadii.full,
+    sm: borderRadii.full,
+  };
+
+  const borderWidthMap = {
+    xl: 0,
+    lg: 0,
+    md: borderWidth ?? borderWidths.normal,
+    sm: borderWidth ?? borderWidths.normal,
+  };
+
+  return (
+    <Pressable
+      accessible
+      accessibilityRole="button"
+      disabled={isDisabled || isLoading}
+      testID={testID}
+      style={[
+        styles.wrapper,
+        styles[`${size}Wrapper`],
+        { borderWidth: borderWidthMap[size] },
+      ]}
+      onPress={onPress}
+      onPressIn={flattenButton}
+      onPressOut={extrudeButton}
+      {...props}
+    >
+      <AnimatedShadowView
+        backgroundColor={animatedBackgroundColor}
+        borderColor={animatedBorderColor}
+        borderRadius={borderMap[size]}
+        shadowOffset={animatedShadowOffset}
+        style={styles[`${size}ShadowView`]}
+      >
+        {/* Button contents */}
+        <Animated.View
+          style={[
+            styles.row,
+            contentWrapperStyle,
+            {
+              flexDirection: iconPosition === 'left' ? 'row' : 'row-reverse',
+              gap: size === 'sm' ? 4 : 8,
+              paddingHorizontal: 12,
+            },
+          ]}
+        >
+          {renderedIcon ?? (
+            <AnimatedIconColorProvider colorValue={animatedContentColor}>
+              {renderedIcon}
+            </AnimatedIconColorProvider>
+          )}
+          <StyledText style={labelStyle} variant={textVariant}>
+            {label}
+          </StyledText>
+        </Animated.View>
+      </AnimatedShadowView>
+    </Pressable>
+  );
+};
+
+export default PrimaryButton;

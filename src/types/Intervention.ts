@@ -1,0 +1,40 @@
+import { MemeInsightRaw } from '@api/v2/meme-insights/types';
+
+export interface Intervention {
+  api_fetch_meta: ApiFetchMeta;
+  created_at: number;
+  consumed_at: number;
+  expire_at: number;
+  intervention_id: string;
+  is_consumed: boolean;
+  is_deleted: boolean;
+  modal_meta: ModalMeta;
+  priority: number;
+  subtype: string;
+  type: string;
+  updated_at: number;
+  deleted_at?: number;
+  identifier: string;
+}
+
+export interface ApiFetchMeta {
+  api_type: string;
+  fetch_api: boolean;
+}
+
+export interface ModalMeta {
+  body_1: string;
+  body_2: string;
+  body_3: string;
+  show_modal: boolean;
+  title: string;
+  other_meta?: {
+    chatroom_id: string;
+    other_user_id: number;
+    other_user_name: string;
+    other_user_pic_url: string;
+    logo?: string;
+    media_url?: string;
+    insight_data?: MemeInsightRaw;
+  };
+}

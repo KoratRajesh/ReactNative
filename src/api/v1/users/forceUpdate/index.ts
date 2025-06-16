@@ -1,0 +1,1 @@
+export { getForceUpdateVersion } from './forceUpdate';

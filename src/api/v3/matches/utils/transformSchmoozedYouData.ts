@@ -1,0 +1,16 @@
+import { MatchRaw, MatchProfile } from '../types';
+import transformSingleMatch from './transformSingleMatch';
+export const transformSchmoozedYouData = (
+  schmoozed_you_matches: { match_suggestion: MatchRaw; score: number }[]
+) => {
+  const transformedList: { matchSuggestion: MatchProfile; score: number }[] =
+    [];
+  schmoozed_you_matches.forEach((match) => {
+    transformedList.push({
+      matchSuggestion: transformSingleMatch(match.match_suggestion),
+      score: match.score,
+    });
+  });
+
+  return transformedList;
+};

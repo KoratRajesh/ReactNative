@@ -1,0 +1,151 @@
+{
+  "project_info": {
+    "project_number": "875669912739",
+    "firebase_url": "https://schmooze-staging-default-rtdb.firebaseio.com",
+    "project_id": "schmooze-staging",
+    "storage_bucket": "schmooze-staging.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:875669912739:android:35da4facbc52ffd7dcd316",
+        "android_client_info": {
+          "package_name": "com.schmoozeapps.schmooze"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "875669912739-0lcv3j6sv1ajmbvqhq79c4oc1e0sihvv.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCf8kRPHygp7eriu4B6jXB-5zuRgDCgNeQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "875669912739-0lcv3j6sv1ajmbvqhq79c4oc1e0sihvv.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "875669912739-jta25r8un75fls5umgqdcphi8gjv8umk.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.schmoozeapps.schmooze.staging"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:875669912739:android:7014c80dd1adb897dcd316",
+        "android_client_info": {
+          "package_name": "com.schmoozeapps.schmooze.dev"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "875669912739-8ahg2jgmmn3teuh7kiors8l0scg6sssc.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.schmoozeapps.schmooze.dev",
+            "certificate_hash": "55e14f7057aac6877513b488aa09fe81a50c3d4a"
+          }
+        },
+        {
+          "client_id": "875669912739-a07imatrbj06vrhooo7s8f2qsro8t9qr.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.schmoozeapps.schmooze.dev",
+            "certificate_hash": "ece6d70425b773f228595e0538ce59953ea3ddab"
+          }
+        },
+        {
+          "client_id": "875669912739-0lcv3j6sv1ajmbvqhq79c4oc1e0sihvv.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCf8kRPHygp7eriu4B6jXB-5zuRgDCgNeQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "875669912739-0lcv3j6sv1ajmbvqhq79c4oc1e0sihvv.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "875669912739-jta25r8un75fls5umgqdcphi8gjv8umk.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.schmoozeapps.schmooze.staging"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:875669912739:android:4eb9db0ec76df191dcd316",
+        "android_client_info": {
+          "package_name": "com.schmoozeapps.schmooze.staging"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "875669912739-0gppitn3fd89bebv1qhm6hqgcqkl7unt.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.schmoozeapps.schmooze.staging",
+            "certificate_hash": "5e8f16062ea3cd2c4a0d547876baa6f38cabf625"
+          }
+        },
+        {
+          "client_id": "875669912739-embck1h2ppm5009gikr9dmnmh0eb254b.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.schmoozeapps.schmooze.staging",
+            "certificate_hash": "2ec8bd11e8da8b30e6c2d9539531866d2f3d32e8"
+          }
+        },
+        {
+          "client_id": "875669912739-0lcv3j6sv1ajmbvqhq79c4oc1e0sihvv.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCf8kRPHygp7eriu4B6jXB-5zuRgDCgNeQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "875669912739-0lcv3j6sv1ajmbvqhq79c4oc1e0sihvv.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "875669912739-jta25r8un75fls5umgqdcphi8gjv8umk.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.schmoozeapps.schmooze.staging"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

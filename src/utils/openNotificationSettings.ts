@@ -1,0 +1,17 @@
+import { Linking, Platform } from 'react-native';
+
+const openNotificationSettings = () => {
+  if (Platform.OS === 'ios') {
+    return Linking.openSettings();
+  }
+
+  const packageName = 'com.schmoozeapps.schmooze';
+  return Linking.sendIntent('android.settings.APP_NOTIFICATION_SETTINGS', [
+    {
+      key: 'android.provider.extra.APP_PACKAGE',
+      value: packageName,
+    },
+  ]);
+};
+
+export default openNotificationSettings;

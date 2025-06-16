@@ -1,0 +1,52 @@
+import { PurchasableGroupTypes } from '@types';
+import { BioPromtType } from './screens/UserProfileEdit/components/Fields/Prompts/components/AddPromptSheetContent/types';
+
+export const UserProfileScreenRoutes = [
+  'UserProfileDetails',
+  'UserProfileEdit',
+  'UserProfileOverview',
+  'UserProfileBookmarks',
+  'CreateHandle',
+] as const;
+export type UserProfileScreenRoute = typeof UserProfileScreenRoutes[number];
+export type EditProfileSectionEnum =
+  | 'photos'
+  | 'prompts'
+  | 'aboutMe'
+  | 'bingelist'
+  | 'artists'
+  | 'verify'
+  | 'profession'
+  | 'insights'
+  | 'hometown';
+
+export type UserProfileScreenStackParamList = {
+  UserProfileDetails: undefined;
+  UserProfileEdit: {
+    incognitoStatus?: boolean;
+    openCompletetionModal?: boolean;
+    scrollToSection?: EditProfileSectionEnum;
+    openSelfProfile?: boolean;
+    openDatingIntentions?: boolean;
+  };
+  UserProfileOverview: {
+    initialCard?: PurchasableGroupTypes;
+  };
+  UserProfileBookmarks: undefined;
+  CreateHandle: undefined;
+  UserPurchaseDetails: undefined;
+  UserPurchaseManage: undefined;
+  UserPurchaseCancel: undefined;
+  EditArtistPreferences: undefined;
+  UserProfileIncognito: undefined;
+  AddPrompts: {
+    type: BioPromtType;
+    promt: string;
+    response: string;
+    index: number;
+    matchUserPic?: string;
+    onPromtSave?: (boolean) => void;
+    showToast?: boolean;
+    showFeedbackButton?: boolean;
+  };
+};

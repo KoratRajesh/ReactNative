@@ -1,0 +1,552 @@
+import * as Haptics from 'expo-haptics';
+
+import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
+import {
+  BottomSheet,
+  BottomSheetRef,
+  ScrollIndicator,
+  Show,
+  StyledText,
+} from '@components';
+import { CardContent, Fab } from './components';
+import type {
+  MatchReactionEventProperties,
+  PendingMatchRef,
+  Props,
+} from './types';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import {
+  Modal,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  Platform,
+  View,
+} from 'react-native';
+import { OfferVisibleOn, PurchasableGroupTypes } from '@types';
+import Reanimated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
+import {
+  forwardRef,
+  useCallback,
+  useContext,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import {
+  useFetchAvailableItems,
+  useFetchInitData,
+  useFetchOfferLimits,
+  useSchmoozedYouCache,
+  useScrollPercent,
+} from '@hooks';
+
+import { ActionModal } from './components';
+import AnimatedPicTileHeader from '../AnimatedPicTileHeader';
+import FastImage from '@d11/react-native-fast-image';
+import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
+import { PaymentInvoiceModal } from '../../monetization';
+import { ScrollHandlerProvider } from '@navigation/flows/PostOnboarding/providers';
+import { ScrollHandlerProviderValueContext } from '@navigation/flows/PostOnboarding/providers/ScrollHandlerProvider/ScrollHandlerProvider';
+import { ScrollView } from 'react-native-gesture-handler';
+import { colors } from '@foundation';
+import styles from './styles';
+import { useNavigation } from '@react-navigation/native';
+
+const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
+  (
+    {
+      data,
+      variant,
+      onAction,
+      openUgcSheet,
+      openVerifiedSheet,
+      onReportPress,
+      switchToCustomState,
+      matchType,
+      profileNudgePrompted = false,
+    },
+    ref
+  ) => {
+    const scrollRef = useRef<ScrollView>(null);
+    const matchRecBottomSheetRef = useRef<BottomSheetRef>(null);
+
+    const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
+    const [yOffset, setYOffset] = useState(0);
+
+    const [type, setType] = useState<PurchasableGroupTypes | ''>('');
+    const [invoiceTitle, setInvoiceTitle] = useState('');
+
+    const { navigate } = useNavigation<MatchSuggestionScreenNavigationProp>();
+
+    const scrollFunctions = useContext(ScrollHandlerProviderValueContext);
+    const { data: offerLimits } = useFetchOfferLimits();
+
+    const { data: syCacheData } = useSchmoozedYouCache({
+      select: (data) => ({
+        recentMatches: data.recentMatches,
+      }),
+    });
+
+    const { data: showPositiveReactionNudge } = useFetchInitData({
+      select: (data) => data.showPositiveReactionNudge,
+    });
+
+    const recentMatches = useMemo(() => {
+      if (!syCacheData?.recentMatches) return [];
+      return syCacheData.recentMatches;
+    }, [syCacheData?.recentMatches]);
+
+    const commonMixPanelProperties = useMemo(() => {
+      const isRecentMatch = recentMatches.some(
+        (match) =>
+          match.otherUserProfile.userId === data.otherUserProfile.userId
+      );
+      return {
+        otherUserId: data.otherUserProfile.userId,
+        screen: variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
+        tag_name: isRecentMatch
+          ? 'new_match'
+          : data.otherUserProfile.activityStatus
+          ? 'active_match'
+          : undefined,
+        profile_verified: data.otherUserProfile.isProfileVerified,
+        premium_interaction: data.matchUserActions.isSuperliked
+          ? 'superliked'
+          : data.matchUserActions.compliments.length > 0
+          ? 'complimented'
+          : undefined,
+        prompt_count: data.otherUserProfile.bioPromptResponses.length,
+        photo_count: data.otherUserProfile.userMedia.length,
+        profile_completition: data.otherUserProfile.profileCompletionPercentage,
+        matchType:
+          variant == 'blue'
+            ? 'schmoozed_you'
+            : matchType === 'pending'
+            ? 'match_rec'
+            : 'u1_match_rec',
+      };
+    }, [data, matchType, recentMatches, variant]);
+
+    const onOfferPaymentSuccess = useCallback(
+      (
+        type: PurchasableGroupTypes | '',
+        label: string,
+        didBuyAnything: boolean
+      ) => {
+        if (didBuyAnything) {
+          setType(type);
+          setInvoiceTitle(label);
+        }
+      },
+      []
+    );
+
+    const {
+      data: purchasedItemsDetails,
+      checkForSubscriptionOfferEligibility,
+    } = useFetchAvailableItems();
+
+    const onPaymentSuccess = useCallback(
+      (
+        type: PurchasableGroupTypes | '',
+        label: string,
+        didBuyAnything: boolean
+      ) => {
+        if (didBuyAnything) {
+          setType(type);
+          setInvoiceTitle(label);
+        } else {
+          const isEligible = checkForSubscriptionOfferEligibility();
+          if (
+            (offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0 &&
+            !offerLimits?.idsRef.has(data.otherUserProfile.userId) &&
+            !purchasedItemsDetails?.hasPremium &&
+            Platform.OS !== 'ios' &&
+            isEligible
+          ) {
+            setTimeout(() => {
+              navigate('PremiumDiscount', {
+                groupType: 'SUPERLIKE',
+                fromScreen: OfferVisibleOn.MATCH_REC,
+                matchId: data.otherUserProfile.userId,
+                onSuccess: onOfferPaymentSuccess,
+              });
+            }, 1000);
+          }
+        }
+      },
+      [
+        checkForSubscriptionOfferEligibility,
+        data.otherUserProfile.userId,
+        navigate,
+        offerLimits?.availableTriggerLimits?.premiumOffers,
+        offerLimits?.idsRef,
+        onOfferPaymentSuccess,
+        purchasedItemsDetails?.hasPremium,
+      ]
+    );
+
+    const floatingButtonOpacity = useSharedValue(1);
+    const actionModalOpacity = useSharedValue(0);
+    const showActionModal = () => {
+      actionModalOpacity.value = 1;
+    };
+    const hideActionModal = useCallback(() => {
+      actionModalOpacity.value = withTiming(0, { duration: 100 });
+    }, [actionModalOpacity]);
+
+    const [isPovCardVisible, setIsPovCardVisible] = useState(false);
+    const [contentHeight, setContentHeight] = useState(0);
+    const [povCardDimensions, setPovCardDimensions] = useState({
+      x: 0,
+      y: 0,
+      width: 0,
+      height: 0,
+    });
+    const { scrollPercent, updateScrollPercent } = useScrollPercent({
+      onUpdate: (percent, _, offsetY) => {
+        const notVisible = povCardDimensions.y + povCardDimensions.height * 0.7;
+        const minHeight = povCardDimensions.height * 0.65;
+        if (offsetY > notVisible) {
+          setIsPovCardVisible(false);
+        } else if (contentHeight + offsetY > minHeight + povCardDimensions.y) {
+          setIsPovCardVisible(true);
+        } else {
+          setIsPovCardVisible(false);
+        }
+        const isVisible = percent < 85;
+        floatingButtonOpacity.value = withTiming(isVisible ? 1 : 0, {
+          duration: 100,
+        });
+      },
+    });
+
+    const navigateToPricing = useCallback(
+      (groupType: PurchasableGroupTypes) => {
+        navigate('Monetization', {
+          screen: 'Pricing',
+          params: {
+            groupType,
+            isSwipeable: false,
+            onSuccess: onPaymentSuccess,
+          },
+        });
+      },
+      [navigate, onPaymentSuccess]
+    );
+
+    const getOtherUserAction = useCallback((): string => {
+      const matchUserActions = data.matchUserActions;
+      if (matchUserActions.compliments.length > 0) return 'Complimented';
+      if (matchUserActions.isSuperliked) return 'Supervibed';
+      return 'Liked';
+    }, [data.matchUserActions]);
+
+    const logMatchEvent = useCallback(
+      (eventName: string, properties: MatchReactionEventProperties) => {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.MatchRecCard,
+          eventName: eventName,
+          properties: {
+            ...commonMixPanelProperties,
+            ...properties,
+          },
+        });
+      },
+      [commonMixPanelProperties]
+    );
+
+    const superVibeMatch = useCallback(
+      async (floatingButton: boolean) => {
+        logMatchEvent('Superlike Button', {
+          isFloatingButton: floatingButton,
+        });
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+
+        if (purchasedItemsDetails?.itemsAvailable?.superlike ?? 0 > 0) {
+          onAction('superlike');
+        } else {
+          navigateToPricing('SUPERLIKE');
+        }
+      },
+      [
+        logMatchEvent,
+        navigateToPricing,
+        onAction,
+        purchasedItemsDetails?.itemsAvailable?.superlike,
+      ]
+    );
+
+    const schmoozeMatch = useCallback(
+      (floatingButton: boolean) => {
+        const otherUserAction = getOtherUserAction();
+        logMatchEvent('Schmooze Button', {
+          isFloatingButton: floatingButton,
+          otherUserAction,
+        });
+
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+        hideActionModal();
+        if (switchToCustomState) {
+          primitiveStorage.set(
+            MetaInfoStorageKeys.TempMatchCountSnapshot,
+            MemeSwipeCountManager.swipeCount
+          );
+        }
+        onAction('schmooze');
+      },
+      [
+        getOtherUserAction,
+        hideActionModal,
+        logMatchEvent,
+        onAction,
+        switchToCustomState,
+      ]
+    );
+
+    const snoozeMatch = async (floatingButton: boolean) => {
+      const otherUserAction = getOtherUserAction();
+      logMatchEvent('Snooze Button', {
+        isFloatingButton: floatingButton,
+        otherUserAction,
+      });
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      hideActionModal();
+      onAction('snooze');
+    };
+
+    const actionModalStyle = useAnimatedStyle(() => {
+      return {
+        display: actionModalOpacity.value === 0 ? 'none' : 'flex',
+        opacity: actionModalOpacity.value,
+      };
+    }, []);
+
+    const scrollToTop = useCallback((animated: boolean) => {
+      scrollRef.current?.scrollTo({ y: 0, animated });
+    }, []);
+
+    const onPressHeader = useCallback(() => {
+      if (data.matchUserActions.compliments.length > 0) {
+        scrollToTop(true);
+      } else {
+        if (matchRecBottomSheetRef.current) {
+          matchRecBottomSheetRef.current.present();
+        }
+      }
+    }, [scrollToTop, data.matchUserActions.compliments.length]);
+
+    useEffect(() => {
+      if (!!type && !!invoiceTitle) {
+        setIsInvoiceModalVisible(true);
+      }
+    }, [invoiceTitle, type]);
+
+    useImperativeHandle(
+      ref,
+      () => {
+        return {
+          supervibeMatch: () => superVibeMatch(true),
+          navigateToPricing,
+          scrollToTop: (animated: boolean) => {
+            scrollRef.current?.scrollTo({ y: 0, animated });
+          },
+          handleModalToggle: () => {
+            if (actionModalOpacity.value === 1) {
+              hideActionModal();
+            }
+          },
+        };
+      },
+      [
+        actionModalOpacity.value,
+        hideActionModal,
+        navigateToPricing,
+        superVibeMatch,
+        scrollRef,
+      ]
+    );
+
+    const onScrollBeginDrag = useCallback(() => {
+      if (scrollFunctions?.collapseHeader) {
+        scrollFunctions.collapseHeader();
+      }
+      hideActionModal();
+    }, [hideActionModal, scrollFunctions]);
+
+    const onScrollEndDrag = useCallback(
+      (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+        if (!scrollFunctions?.expandHeader) return;
+        const currentOffset = e.nativeEvent.contentOffset.y;
+
+        if (yOffset == 0 && currentOffset <= 0) {
+          if (scrollFunctions?.expandHeader) {
+            AnalyticsManager.logEvent({
+              eventName: 'Expand Compliment Card',
+              eventType: EventEnum.MatchRecCard,
+              properties: { action: 'drag' },
+            });
+            scrollFunctions.expandHeader();
+          }
+        }
+      },
+      [scrollFunctions, yOffset]
+    );
+
+    const onMomentumScrollEnd = useCallback(
+      (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+        setYOffset(Math.max(e.nativeEvent.contentOffset.y, 0));
+        const yScroll = e.nativeEvent.contentOffset.y;
+        if (yScroll <= 0) {
+          scrollFunctions?.expandHeader();
+        }
+      },
+      [scrollFunctions]
+    );
+
+    const onPressFab = () => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.FabNew,
+        eventName: 'button clicked',
+        properties: {
+          from: variant === 'green' ? 'PR' : 'SY',
+        },
+      });
+      showActionModal();
+    };
+
+    const showAnimatedHeader = useMemo(() => {
+      if (data.matchUserActions.compliments.length > 0) return true;
+      const isU1MatchRec = matchType === 'schmooze';
+
+      return isU1MatchRec && !showPositiveReactionNudge;
+    }, [
+      data.matchUserActions.compliments.length,
+      matchType,
+      showPositiveReactionNudge,
+    ]);
+
+    const onPressMatchRec = useCallback(() => {
+      matchRecBottomSheetRef.current?.present();
+    }, [matchRecBottomSheetRef]);
+
+    return (
+      <Reanimated.View
+        style={[
+          styles.wrapper,
+          {
+            backgroundColor:
+              variant === 'blue'
+                ? colors.background.arcticBlue
+                : colors.common.transparent,
+          },
+        ]}
+      >
+        <Show when={showAnimatedHeader}>
+          <AnimatedPicTileHeader
+            isSuperliked={data.matchUserActions.isSuperliked}
+            name={data.otherUserProfile.firstName}
+            variant={variant}
+            compliment={
+              data.matchUserActions.compliments.length > 0
+                ? data.matchUserActions.compliments[0]
+                : null
+            }
+            onPressHeader={onPressHeader}
+          />
+        </Show>
+        <ScrollView
+          ref={scrollRef}
+          bounces={false}
+          scrollEventThrottle={8}
+          showsVerticalScrollIndicator={false}
+          onLayout={(e) => setContentHeight(e.nativeEvent.layout.height)}
+          onMomentumScrollEnd={onMomentumScrollEnd}
+          onScroll={updateScrollPercent}
+          onScrollBeginDrag={onScrollBeginDrag}
+          onScrollEndDrag={onScrollEndDrag}
+          onTouchStart={hideActionModal}
+        >
+          <CardContent
+            data={data}
+            isPovCardVisible={isPovCardVisible}
+            matchType={matchType}
+            openUgcSheet={openUgcSheet}
+            openVerifiedSheet={openVerifiedSheet}
+            profileNudgePrompted={profileNudgePrompted}
+            schmoozeMatch={() => schmoozeMatch(false)}
+            scrollPercent={scrollPercent}
+            setPovCardDimensions={setPovCardDimensions}
+            snoozeMatch={() => snoozeMatch(false)}
+            superVibeMatch={() => superVibeMatch(false)}
+            variant={variant}
+            onPressMatchRec={onPressMatchRec}
+            onReportPress={onReportPress}
+          />
+        </ScrollView>
+        <View style={styles.scrollIndicatorWrapper}>
+          <ScrollIndicator scrollPercentProgress={scrollPercent} />
+        </View>
+        <Fab
+          floatingButtonOpacity={floatingButtonOpacity}
+          variant={variant}
+          onModalPress={onPressFab}
+        />
+        <Reanimated.View style={actionModalStyle}>
+          <ActionModal
+            isPendingMatchRec={variant === 'green' && matchType === 'pending'}
+            opacity={actionModalOpacity}
+            onClose={hideActionModal}
+            onSchmoozePress={() => schmoozeMatch(true)}
+            onSnoozePress={() => snoozeMatch(true)}
+            onSupervibePress={() => superVibeMatch(true)}
+          />
+        </Reanimated.View>
+        <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>
+          <PaymentInvoiceModal
+            title={invoiceTitle}
+            type={type}
+            onClose={() => setIsInvoiceModalVisible(false)}
+          />
+        </Modal>
+        <BottomSheet ref={matchRecBottomSheetRef}>
+          <View style={styles.bottomSheetContent}>
+            <FastImage
+              style={styles.schmoozedYouBadge}
+              source={
+                data.matchUserActions.isSuperliked
+                  ? require('@images/match-recommendation-screen/GreenSupervibe.webp')
+                  : require('@images/match-recommendation-screen/schmoozeBadge.webp')
+              }
+            />
+            <View style={styles.bottomSheetTextWrapper}>
+              <StyledText style={styles.bottomSheetDescription} variant="b1-m">
+                {data.otherUserProfile.firstName}{' '}
+                {data.matchUserActions.isSuperliked ? 'Supervibed' : `Schmozed`}{' '}
+                you. Schmooze them back to connect instantly.
+              </StyledText>
+            </View>
+          </View>
+        </BottomSheet>
+      </Reanimated.View>
+    );
+  }
+);
+
+const PendingMatchCardWithProvider = forwardRef<PendingMatchRef, Props>(
+  (props, ref) => {
+    return (
+      <ScrollHandlerProvider>
+        <PendingMatchCard ref={ref} {...props} />
+      </ScrollHandlerProvider>
+    );
+  }
+);
+
+export default PendingMatchCardWithProvider;

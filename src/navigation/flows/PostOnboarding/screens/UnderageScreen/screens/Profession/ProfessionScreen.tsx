@@ -1,0 +1,92 @@
+import { useEffect, useState } from 'react';
+import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
+
+import type { Props } from './types';
+import Toast from 'react-native-toast-message';
+import { ProfessionWrapper } from '@navigation/flows/Common';
+import { capitalizeFirstLetter } from '@utils';
+
+const ProfessionScreen = ({ navigation }: Props) => {
+  const { isLoading, mutateAsync, isPaused } = useUserDetailsMutation();
+  const { data: userData } = useUserDetailsQuery();
+
+  const [name, setName] = useState({
+    school: '',
+    work: '',
+  });
+  const [selectedProfession, setSelectedProfession] = useState('');
+
+  useEffect(() => {
+    if (isPaused) {
+      Toast.show({
+        type: 'customToast',
+        autoHide: false,
+        props: {
+          imageSource: require('@images/common/no-internet.webp'),
+        },
+        text1: 'Please check your internet connection!',
+      });
+    } else {
+      Toast.hide();
+    }
+  }, [isPaused]);
+  const isNameEmpty = !name.school && !name.work;
+
+  const onSubmit = async () => {
+    const basicDetails = {};
+    if (!isNameEmpty) {
+      if (name.school.length > 0) {
+        basicDetails['school'] = name.school;
+      }
+      if (name.work.length > 0) {
+        basicDetails['work'] = name.work;
+      }
+    }
+    await mutateAsync({
+      occupationalStatus: selectedProfession.toLowerCase(),
+      ...basicDetails,
+    });
+
+    navigation.navigate('MatchPreferencesInit');
+  };
+
+  useEffect(() => {
+    if (userData?.occupationalStatus) {
+      setSelectedProfession(
+        capitalizeFirstLetter(userData?.occupationalStatus)
+      );
+      if (userData?.occupationalStatus === 'studying') {
+        setName((prev) => ({
+          ...prev,
+          school: userData?.school || '',
+        }));
+      } else {
+        setName((prev) => ({
+          ...prev,
+          work: userData?.work || '',
+        }));
+      }
+    }
+  }, [userData?.occupationalStatus, userData?.school, userData?.work]);
+  const nameSetter = (value) => {
+    if (selectedProfession == 'Studying') {
+      setName({ ...name, school: value });
+    } else {
+      setName({ ...name, work: value });
+    }
+  };
+
+  return (
+    <ProfessionWrapper
+      isLoading={isLoading}
+      isPaused={isPaused}
+      name={name}
+      nameSetter={nameSetter}
+      selectedProfession={selectedProfession}
+      setSelectedProfession={setSelectedProfession}
+      onSubmit={onSubmit}
+    />
+  );
+};
+
+export default ProfessionScreen;

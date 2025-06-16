@@ -1,0 +1,68 @@
+import { BaseButton, StyledText } from '@components';
+import { Keyboard, View } from 'react-native';
+
+import type { Props } from './types';
+import TextArea from '../TextArea';
+import styles from './styles';
+import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
+import { useState } from 'react';
+
+const FEEDBACK_MAX_LENGTH: number = 200;
+// Constants.expoConfig?.extra?.userPromptAnswerMaxLength;
+const FEEDBACK_MIN_LENGTH: number = 3;
+
+const PIAccuracyFeedbackSheet = ({ onSubmit, isLoading }: Props) => {
+  const [feedback, setFeedback] = useState<string>('');
+  const isFeedbackBelowTen = feedback.trim().length < FEEDBACK_MIN_LENGTH;
+
+  const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
+
+  const focusHandler = () => {
+    shouldHandleKeyboardEvents.value = true;
+  };
+  const blurHandler = () => {
+    shouldHandleKeyboardEvents.value = false;
+  };
+
+  const saveFeedbackAndCloseSheet = () => {
+    Keyboard.dismiss();
+    onSubmit(feedback);
+  };
+
+  return (
+    <View style={styles.bottomSheet}>
+      <View style={styles.bottomSheetContent}>
+        <View style={styles.headerWrap}>
+          <StyledText variant="h3">Your feedback matters</StyledText>
+          <StyledText style={styles.infoText} variant="b2-m">
+            It seems the personality insights aren’t very accurate. Let us know
+            how we can improve.
+          </StyledText>
+        </View>
+        <View style={styles.bottomSheetBodyWrapper}>
+          <TextArea
+            autoFocus
+            multiline
+            blurOnSubmit={false}
+            maxLength={FEEDBACK_MAX_LENGTH}
+            numberOfLines={3}
+            placeholder={'Write your feedback..'}
+            onBlur={blurHandler}
+            onChangeText={setFeedback}
+            onFocus={focusHandler}
+          />
+        </View>
+      </View>
+      <View style={styles.bottomSheetFooter}>
+        <BaseButton
+          isDisabled={isLoading || isFeedbackBelowTen}
+          isLoading={isLoading}
+          label="Submit"
+          onPress={saveFeedbackAndCloseSheet}
+        />
+      </View>
+    </View>
+  );
+};
+
+export default PIAccuracyFeedbackSheet;

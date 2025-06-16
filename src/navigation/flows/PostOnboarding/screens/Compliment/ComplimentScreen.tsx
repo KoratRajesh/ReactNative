@@ -1,0 +1,495 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Keyboard, Modal, Platform, View } from 'react-native';
+import { StackActions } from '@react-navigation/native';
+import { ScrollView } from 'react-native-gesture-handler';
+import Toast from 'react-native-toast-message';
+import * as Haptics from 'expo-haptics';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { AnalyticsManager, EventEnum } from '@managers';
+import { colors } from '@foundation';
+import { BottomSheet, BottomSheetRef, ScreenFrame } from '@components';
+import ComplimentSection from './components/Compliment';
+import {
+  ComplimentItemData,
+  LocalComplimentData,
+  useFetchAvailableItems,
+  usePendingMatches,
+  useReactToMatchMutation,
+  useFetchInitData,
+  useFetchOfferProducts,
+  useLocalComplimentData,
+  useFetchOfferLimits,
+  useMatchFeedbackNudge,
+} from '@hooks';
+
+import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
+
+import { RenderedCompliment } from './components';
+import { PaymentInvoiceModal } from '../../components';
+import ComplimentHeader from '../../components/profile/PendingMatchCard/components/ComplimentHeader';
+
+import { Compliment, OfferVisibleOn, PurchasableGroupTypes } from '@types';
+import { SectionType, type Props } from './types';
+
+import styles from './styles';
+import { SchmoozedYouSheet } from '../MatchRec/components';
+import { ReactToMatchData } from '@api/v1/matches/types';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
+
+const ComplimentScreen = ({ navigation, route }: Props) => {
+  const scrollRef = useRef<ScrollView>(null);
+  const { index, section: selectedSection, memes } = route.params;
+  const { data: availableItems, checkForSubscriptionOfferEligibility } =
+    useFetchAvailableItems();
+  const successSheetRef = useRef<BottomSheetRef>(null);
+  const { top } = useSafeAreaInsets();
+  const [compliments, setCompliments] = useState<Compliment[]>();
+  const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
+  const queryClient = useQueryClient();
+  const { data: offerLimits } = useFetchOfferLimits();
+  const { setMatchFeedbackNudge } = useMatchFeedbackNudge();
+
+  const { data: isOffersFlowEnabled } = useFetchInitData({
+    select: (data) => data.isOffersFlowEnabled,
+  });
+
+  const { data: hasOffers } = useFetchOfferProducts({
+    select: (data) => data.hasOffers,
+  });
+
+  const { mutate } = useReactToMatchMutation({
+    onSuccess: (data) => {
+      const complimentsLeft = data.itemsAvailable.compliment;
+      setTimeout(() => {
+        Toast.show({
+          topOffset: top * 2,
+          type: 'infoToast',
+          props: {
+            text1: `${complimentsLeft} Compliments left`,
+          },
+        });
+        if (isOffersFlowEnabled && complimentsLeft === 0 && hasOffers) {
+          navigation.navigate('Monetization', {
+            screen: 'Offer',
+            params: { groupType: 'COMPLIMENT', flow: 'EXHAUSTION' },
+          });
+        }
+      }, 1500);
+    },
+  });
+
+  const [type, setType] = useState<PurchasableGroupTypes | ''>('');
+  const { data: localComplimentData } = useLocalComplimentData();
+  const { data: matchList } = usePendingMatches({
+    select: (data) => data.pendingMatchList,
+    notifyOnChangeProps: ['data'],
+  });
+  const localMatch = useMemo(() => {
+    if (!matchList) return null;
+    return matchList[0];
+  }, [matchList]);
+
+  const povList = useMemo(() => {
+    const povArray = localMatch?.matchCompatibility?.pov ?? [];
+    return povArray.filter((item) => item.cardType === 'schmooze_predicts');
+  }, [localMatch?.matchCompatibility?.pov]);
+
+  const setInitialData = useCallback(() => {
+    const sectionsMap = new Map<SectionType, ComplimentItemData>();
+    const localData = queryClient.getQueryData<LocalComplimentData>(
+      QueryKeyGenerator.LocalComplimentData()
+    );
+    if (!localMatch || !localData) return sectionsMap;
+    const getCompliment = (section: SectionType) => {
+      const complimentDraft =
+        localData.complimentableSections.get(section)?.complimentDraft ?? '';
+      return complimentDraft;
+    };
+    const selectedSection = route.params.section;
+    if (localMatch.otherUserProfile.userMedia.length > 0) {
+      sectionsMap.set('PHOTO_DUMP', {
+        complimentDraft: getCompliment('PHOTO_DUMP'),
+        id: 'PHOTO_DUMP',
+        isSelected: selectedSection === 'PHOTO_DUMP',
+        title: 'Photos',
+      });
+    }
+
+    if (povList.length > 0) {
+      sectionsMap.set('POV_MEMES', {
+        complimentDraft: getCompliment('POV_MEMES'),
+        id: 'POV_MEMES',
+        isSelected: selectedSection === 'POV_MEMES',
+        title: 'Compatible memes',
+      });
+    }
+
+    if (localMatch.otherUserProfile.bioPromptResponses.length > 0) {
+      sectionsMap.set('PROMPTS', {
+        complimentDraft: getCompliment('PROMPTS'),
+        id: 'PROMPTS',
+        isSelected: selectedSection === 'PROMPTS',
+        title: 'Prompts',
+      });
+    }
+    if (localMatch.otherUserProfile.userMemeInsights.length > 0) {
+      sectionsMap.set('USER_MEME_INSIGHTS', {
+        complimentDraft: getCompliment('USER_MEME_INSIGHTS'),
+        id: 'USER_MEME_INSIGHTS',
+        isSelected: selectedSection === 'USER_MEME_INSIGHTS',
+        title: 'My personality',
+      });
+    }
+
+    if (
+      localMatch.otherUserProfile.ugcUserData.profileUgcMemes.items.length > 0
+    ) {
+      sectionsMap.set('UGC_MEMES', {
+        complimentDraft: getCompliment('UGC_MEMES'),
+        id: 'UGC_MEMES',
+        isSelected: selectedSection === 'UGC_MEMES',
+        title: 'My Memes',
+      });
+    }
+
+    if (localMatch.otherUserProfile.watchlist.length > 0) {
+      sectionsMap.set('WATCHLIST', {
+        complimentDraft: getCompliment('WATCHLIST'),
+        id: 'WATCHLIST',
+        isSelected: selectedSection === 'WATCHLIST',
+        title: 'Bingelist',
+      });
+    }
+
+    if (localMatch.otherUserProfile.artists.length > 0) {
+      sectionsMap.set('ARTISTS', {
+        complimentDraft: getCompliment('ARTISTS'),
+        id: 'ARTISTS',
+        isSelected: selectedSection === 'ARTISTS',
+        title: 'Playlist',
+      });
+    }
+
+    queryClient.setQueryData<LocalComplimentData>(
+      QueryKeyGenerator.LocalComplimentData(),
+      (prev: LocalComplimentData) => {
+        return {
+          ...prev,
+          complimentableSections: sectionsMap,
+          currentCompliment: sectionsMap.get(
+            route.params.section
+          ) as ComplimentItemData,
+          meta: {
+            ...prev.meta,
+            firstName: localMatch.otherUserProfile.firstName,
+          },
+        };
+      }
+    );
+  }, [localMatch, povList.length, queryClient, route.params.section]);
+
+  const [invoiceTitle, setInvoiceTitle] = useState('');
+
+  const logEvents = useCallback(
+    (eventName: string, properties?: Record<string, unknown>) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.RizzCenter,
+        eventName,
+        properties: properties ?? undefined,
+      });
+    },
+    []
+  );
+
+  const onOfferPaymentSuccess = useCallback(
+    (
+      type: PurchasableGroupTypes | '',
+      label: string,
+      didBuyAnything: boolean
+    ) => {
+      if (didBuyAnything) {
+        setType(type);
+        setInvoiceTitle(label);
+        setIsInvoiceModalVisible(true);
+      }
+    },
+    []
+  );
+
+  const onPaymentSuccess = useCallback(
+    (
+      type: PurchasableGroupTypes | '',
+      label: string,
+      didBuyAnything?: boolean
+    ) => {
+      if (didBuyAnything) {
+        setType(type);
+        setInvoiceTitle(label);
+        setIsInvoiceModalVisible(true);
+      } else {
+        const isEligible = checkForSubscriptionOfferEligibility();
+        if (
+          (offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0 &&
+          !offerLimits?.idsRef.has(localMatch?.otherUserProfile.userId ?? -1) &&
+          !availableItems?.hasPremium &&
+          isEligible &&
+          Platform.OS !== 'ios'
+        ) {
+          setTimeout(() => {
+            navigation.navigate('PremiumDiscount', {
+              groupType: 'COMPLIMENT',
+              fromScreen: OfferVisibleOn.MATCH_REC,
+              matchId: localMatch?.otherUserProfile.userId ?? -1,
+              onSuccess: onOfferPaymentSuccess,
+            });
+          }, 1000);
+          queryClient.setQueryData<LocalComplimentData>(
+            QueryKeyGenerator.LocalComplimentData(),
+            (prev: LocalComplimentData) => {
+              return {
+                ...prev,
+                meta: {
+                  ...prev.meta,
+                  showComplimentNudge: true,
+                  complimentSection: route.params.section,
+                },
+              };
+            }
+          );
+        }
+      }
+    },
+    [
+      checkForSubscriptionOfferEligibility,
+      offerLimits?.availableTriggerLimits?.premiumOffers,
+      offerLimits?.idsRef,
+      localMatch?.otherUserProfile.userId,
+      availableItems?.hasPremium,
+      queryClient,
+      navigation,
+      onOfferPaymentSuccess,
+      route.params.section,
+    ]
+  );
+
+  const reactToMatch = useCallback(
+    (compliment: Compliment) => {
+      if (availableItems && availableItems.itemsAvailable.compliment < 1) {
+        logEvents('Rizz Purchase Screen Appeared V2');
+        navigation.navigate('Monetization', {
+          screen: 'Pricing',
+          params: {
+            groupType: 'COMPLIMENT',
+            isSwipeable: false,
+            onSuccess: onPaymentSuccess,
+          },
+        });
+      } else {
+        if (compliment.message.length > 0) {
+          const compliments: Compliment[] = [];
+
+          compliments.push(compliment);
+          Keyboard.dismiss();
+          successSheetRef.current?.present();
+          setTimeout(() => {
+            navigation.dispatch(StackActions.popToTop());
+          }, 2500);
+          setCompliments(compliments);
+        }
+      }
+    },
+    [availableItems, logEvents, navigation, onPaymentSuccess]
+  );
+
+  const navigateToPrevScreen = () => {
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    }
+  };
+
+  const onTap0Count = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    if (availableItems && availableItems.itemsAvailable.compliment < 1) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchRecCard,
+        eventName: 'compliments tab',
+        properties: {
+          section: 'Balance',
+        },
+      });
+      navigation.navigate('Monetization', {
+        screen: 'Pricing',
+        params: {
+          groupType: 'COMPLIMENT',
+          isSwipeable: false,
+          onSuccess: onPaymentSuccess,
+        },
+      });
+    }
+  };
+
+  const onDismissSuccessModal = () => {
+    const nudgePrompted = route.params.nudgePrompted ?? false;
+    const complimentedFromPopularNudge = route.params.flow === 'popular-nudge';
+    logEvents('Complement sent', {
+      userId: localMatch?.otherUserProfile.userId,
+      availableItems: availableItems?.itemsAvailable.compliment,
+      profile_verified: localMatch?.otherUserProfile.isProfileVerified,
+      profile_completition:
+        localMatch?.otherUserProfile.profileCompletionPercentage,
+      photo_count: localMatch?.otherUserProfile.userMedia.length,
+      prompt_count: localMatch?.otherUserProfile.bioPromptResponses.length,
+    });
+    const nudgeShown = queryClient.getQueryData<LocalComplimentData>(
+      QueryKeyGenerator.LocalComplimentData()
+    )?.meta?.nudgeShown;
+
+    const complimentPayload: ReactToMatchData = {
+      status: 'compliment',
+      matchReaction: 'compliment',
+      complimentBuyDropOffNudgeMeta: { nudgeShown: nudgeShown ?? false },
+
+      screenType: 'PENDING_MATCH',
+      popularProfileNudgeMeta: {
+        nudgedFor: complimentedFromPopularNudge ? 'COMPLIMENT' : 'NA',
+        userAction: nudgePrompted
+          ? complimentedFromPopularNudge
+            ? 'REACTED'
+            : 'SKIPPED'
+          : 'NA',
+        nudgePrompted,
+      },
+      userActions: {
+        compliments,
+      },
+    };
+    setMatchFeedbackNudge({
+      name: localMatch?.otherUserProfile.firstName ?? '',
+      photoUrl: localMatch?.otherUserProfile.userMedia[0].photoUrl ?? '',
+      userId: localMatch?.otherUserProfile.userId ?? -1,
+      itsSchmooze: true,
+    });
+    mutate({
+      matchId: localMatch?.otherUserProfile.userId ?? 0,
+      payload: complimentPayload,
+      isVerified: localMatch?.otherUserProfile.isProfileVerified ?? false,
+    });
+  };
+
+  const onPressCompliment = useCallback(
+    (message) => {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+      if (
+        !localComplimentData ||
+        !localComplimentData.currentCompliment.complimentData
+      ) {
+        return;
+      }
+      reactToMatch({
+        ...localComplimentData.currentCompliment.complimentData,
+        message: message.replaceAll('\n', ' '),
+      });
+    },
+    [localComplimentData, reactToMatch]
+  );
+
+  useEffect(() => {
+    setInitialData();
+  }, [setInitialData]);
+
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+  useEffect(() => {
+    const listenerShow = Keyboard.addListener('keyboardDidShow', (event) =>
+      setKeyboardHeight(event.endCoordinates.height)
+    );
+    const listenerHide = Keyboard.addListener('keyboardDidHide', () =>
+      setKeyboardHeight(0)
+    );
+    return () => {
+      listenerShow.remove();
+      listenerHide.remove();
+    };
+  }, []);
+
+  if (!localMatch) {
+    return;
+  }
+
+  return (
+    <ScreenFrame
+      colors={[colors.common.white, colors.common.white]}
+      shouldCloseKeyboard={false}
+    >
+      <View style={styles.wrapper}>
+        <ComplimentHeader
+          navigateToPrevScreen={navigateToPrevScreen}
+          onTap0Count={onTap0Count}
+        />
+        <KeyboardAdjustableFrame
+          style={{
+            marginBottom: keyboardHeight > 0 ? 8 : 24,
+          }}
+        >
+          <ScrollView
+            ref={scrollRef}
+            automaticallyAdjustContentInsets
+            bounces={false}
+            keyboardShouldPersistTaps={'always'}
+            contentContainerStyle={{
+              flexGrow: 1,
+            }}
+          >
+            <RenderedCompliment
+              initialParams={{
+                index,
+                section: selectedSection,
+                memes,
+              }}
+            />
+          </ScrollView>
+          <View
+            style={{
+              paddingBottom:
+                Platform.OS === 'ios' ? (keyboardHeight > 300 ? 16 : 0) : 0,
+            }}
+          >
+            <ComplimentSection
+              section="artists"
+              onPressSend={onPressCompliment}
+            />
+          </View>
+        </KeyboardAdjustableFrame>
+      </View>
+      <BottomSheet
+        ref={successSheetRef}
+        enablePanDownToClose={false}
+        handleIndicatorStyle={{ opacity: 0 }}
+        snapPoints={['100%']}
+        backgroundStyle={{
+          backgroundColor: colors.background.tidalGreen,
+        }}
+        onDismiss={onDismissSuccessModal}
+      >
+        <SchmoozedYouSheet
+          metaText={`Compliment sent! It’s their turn now :)`}
+          name={localMatch ? localMatch.otherUserProfile.firstName : ''}
+          userId={localMatch.otherUserProfile.userId}
+          photoUrl={
+            localMatch ? localMatch.otherUserProfile.userMedia[0].photoUrl : ''
+          }
+        />
+      </BottomSheet>
+      <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>
+        <PaymentInvoiceModal
+          title={invoiceTitle}
+          type={type}
+          onClose={() => setIsInvoiceModalVisible(false)}
+        />
+      </Modal>
+    </ScreenFrame>
+  );
+};
+
+export default ComplimentScreen;

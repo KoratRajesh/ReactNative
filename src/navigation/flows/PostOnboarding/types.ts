@@ -1,0 +1,256 @@
+import type {
+  ChatMessagesScreenStackParamList,
+  CsScreenStackParamList,
+  DeleteFlowStackParamList,
+  HomeScreenTabParamList,
+  InviteYourCrushStackParamList,
+  MpiScreenStackParamList,
+  ProfileVerificationScreenStackParamList,
+  SharedScreenStackParamList,
+  UGCScreenStackParamList,
+  UnderageScreenStackParamList,
+  UserProfileScreenStackParamList,
+} from './screens';
+import type {
+  ChatRoom,
+  Intervention,
+  OfferVisibleOn,
+  PurchasableGroupTypes,
+} from '@types';
+import { LocationPromptMeta, UserMoveRegion } from '@api/v3/users/types';
+import { MatchProfile, MatchUgcMemes } from '@api/v3/matches/types';
+
+import { MonetizationFlowStackParamList } from './screens/Monetization';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { NavigatorScreenParams } from '@react-navigation/native';
+import { SectionType } from './screens/Compliment/types';
+import { PreferenceTypes } from './screens/Preferences/types';
+
+export type PostOnboardingFlowNavigationProp = Props['navigation'];
+export type PaymentSuccessModalData = {
+  title: string;
+  showModal: boolean;
+  item_type: ItemType;
+  body: string;
+  body2?: string;
+};
+export type PurchaseNotification = {
+  body: string;
+  campaign_code: string;
+  instance_code: string;
+  item_type: ItemType;
+  purchase_modal_type: string;
+  show_purchase_modal: string;
+  title: string;
+  type: string;
+};
+
+type Props = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
+
+export type PostOnboardingNavigationProp = Props['navigation'];
+
+export type ItemType = PurchasableGroupTypes | '';
+const PostOnboardingFlowRoutes = [
+  'AllChats',
+  'ArchivedChats',
+  'Chat',
+  'Home',
+  'Invite',
+  'MatchFeedback',
+  'MatchProfile',
+  'MatchSuccess',
+  'MatchSuggestion',
+  'Shared',
+  'UserProfile',
+  'ProfileVerification',
+  'Invite',
+  'UGC',
+  'MemeSwipeFUE',
+  'Monetization',
+  'LocationBlocker',
+  'RejectedPhotoBlocker',
+  'MediaPicker',
+  'AlbumPicker',
+  'Delete',
+  'InviteYourCrush',
+  'NotificationCenter',
+  'Preferences',
+  'MemePersonalityInsights',
+  'MediaPreviews',
+] as const;
+
+type ShareableItem = {
+  bookmark: boolean;
+  id: number;
+  shareUrl: string;
+  type: 'image' | 'video';
+  ugcMemeId?: number;
+  url: string;
+  bookmarkId?: number;
+  isFromFeed?: boolean;
+  screen: string;
+};
+
+type PostOnboardingFlowRoute = typeof PostOnboardingFlowRoutes[number];
+type PostOnboardingFlowStackParamList = {
+  AlbumPicker: { onSelectAlbum: (albumId: string, albumName: string) => void };
+  AllChats: { type: 'matches' | 'friends' };
+  ArchivedChats: undefined;
+
+  ChatMatchGuide: { screen: 'chat' | 'global' };
+  ChatMessages: NavigatorScreenParams<ChatMessagesScreenStackParamList>;
+  Compliment: {
+    section: SectionType;
+    index: number;
+    flow: 'popular-nudge' | 'normal';
+    nudgePrompted: boolean;
+    memes?: MatchUgcMemes[];
+  };
+
+  Delete: NavigatorScreenParams<DeleteFlowStackParamList>;
+
+  FAQ: undefined;
+
+  EditArtistPreferences: undefined;
+  EditWatchlistPreferences: undefined;
+
+  Home: NavigatorScreenParams<HomeScreenTabParamList>;
+  LocationBlocker: undefined;
+
+  MatchProfile: {
+    chatRoomId: ChatRoom['chatRoomId'];
+    userId: number;
+    from?: string;
+  };
+  MatchFeedback: {
+    userId: number;
+    from?: string;
+  };
+  MatchSuccess: {
+    chatRoomId: ChatRoom['chatRoomId'];
+    matchId: number;
+    matchName: string;
+    matchProfilePicUrl: string;
+    variant: 'blue' | 'green';
+    action: string;
+  };
+  MatchSuggestion: {
+    type: 'pending' | 'schmooze';
+    parent: 'meme-swipe' | 'match-fue';
+  };
+  MatchFUE: undefined;
+  MediaPicker: {
+    maxLimit: number;
+    onSelectPhotos: (photos: string[]) => void;
+    isOnboarding: boolean;
+  };
+  CameraCapture: { callback: (uri: string) => void };
+  MemeSwipeFUE: { showRelate: boolean };
+  Monetization: NavigatorScreenParams<MonetizationFlowStackParamList>;
+
+  OtherTGLocations: {
+    userRegion: UserMoveRegion;
+    locationPromptMeta: LocationPromptMeta;
+  };
+
+  PersonalSettings: undefined;
+  ProfileVerification: NavigatorScreenParams<ProfileVerificationScreenStackParamList>;
+
+  RelateMeme: {
+    memeInfo: {
+      uri: string;
+      id: number;
+      contentType: 'image' | 'video';
+      bookmarkId: number;
+      blurhash: string;
+      shareUrl: string;
+      shareThumbnailUrl: string;
+    };
+    callbackFn: () => void;
+  };
+  ReactToMatch: {
+    item: MatchProfile;
+    indexOfMatch: number;
+  };
+
+  SchmoozeGuide: { guideType: 'meme' | 'match' | 'schmooze' };
+  MyMemesPreview: {
+    otherUserId: number;
+    index: number;
+    flow: 'pendingMatch' | 'schmoozedYou';
+    profileNudgePrompted: boolean;
+  };
+  Shared: NavigatorScreenParams<SharedScreenStackParamList>;
+  SingleMeme: { meme: ShareableItem; onNavigateBack?: (number) => void };
+  PremiumDiscount: {
+    groupType: PurchasableGroupTypes;
+    fromScreen: OfferVisibleOn;
+    matchId: number;
+    onSuccess?: (type: string, label: string, didBuyAnything?: boolean) => void;
+  };
+
+  UGC: NavigatorScreenParams<UGCScreenStackParamList>;
+  CustomerSupport: NavigatorScreenParams<CsScreenStackParamList>;
+  Underage: NavigatorScreenParams<UnderageScreenStackParamList>;
+  UserProfile: NavigatorScreenParams<UserProfileScreenStackParamList>;
+  InviteYourCrush: NavigatorScreenParams<InviteYourCrushStackParamList>;
+
+  NotificationCenter: undefined;
+  MemePersonalityInsights: NavigatorScreenParams<MpiScreenStackParamList>;
+  Preferences: {
+    preference: PreferenceTypes;
+    scrollToPauseAccount?: boolean;
+    vibeSeed?: string;
+    removedSeed?: () => void;
+    openPrefModal?: boolean;
+  };
+  MediaPreviews: {
+    otherUserId: number;
+    field: SectionType;
+    data?: MatchProfile;
+    index: number;
+    matchType: 'pending' | 'schmooze';
+    profileNudgePrompted?: boolean;
+  };
+};
+
+type ChatroomInterventionData = {
+  title: string;
+  body1: string;
+  body2: string;
+
+  otherMeta?: {
+    chatroomId?: string;
+    otherUserId?: number;
+    otherUserName?: string;
+    otherUserUrl?: string;
+  };
+  matchCount: number;
+  friendsCount: number;
+  isMultiple: boolean;
+  showModal: boolean;
+  isMatch: boolean;
+  multiplePhotos?: string[];
+};
+
+export { PostOnboardingFlowRoutes };
+export type {
+  PostOnboardingFlowRoute,
+  PostOnboardingFlowStackParamList,
+  ChatroomInterventionData,
+};
+
+export interface ChatroomInterventionProps {
+  interventionData: Intervention;
+  userId: number;
+  config;
+  initMutate;
+  chatroomsIntervention: React.MutableRefObject<string[]>;
+  isMultipleChatrooms: React.MutableRefObject<boolean>;
+  setChatroomCreatedData: (
+    data:
+      | ChatroomInterventionData
+      | ((prev: ChatroomInterventionData) => ChatroomInterventionData)
+  ) => void;
+  setExternalChatroomData: (data) => void;
+}

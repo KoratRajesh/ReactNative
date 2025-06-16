@@ -1,0 +1,7 @@
+export type Props = {
+  title: string;
+  otherUserId: number;
+  variant: 'blue' | 'green';
+  flow: 'match' | 'edit-profile' | 'self-profile';
+  profileNudgePrompted?: boolean; // not related to ugc
+};

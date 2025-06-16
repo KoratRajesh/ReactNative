@@ -1,0 +1,84 @@
+import { Dimensions, View } from 'react-native';
+import { InteractiveCarousel, Show, StyledText } from '@components';
+
+import styles from './styles';
+
+import type { Props } from './types';
+import { dimensions } from '@foundation';
+// import { AnalyticsManager, EventEnum } from '@managers';
+import ComplimentSection from '../../ComplimentSection';
+
+const PhotoDumpField = ({
+  data,
+  ownerName,
+  variant,
+  onSnapToIndex,
+  matchType,
+  likeSectionButton,
+  onPressPhoto,
+}: Props) => {
+  const modalTitle = `${ownerName}'s photo dump`;
+  const imageWidth = Dimensions.get('screen').width - dimensions[10];
+  const photos = data.map((pic) => ({
+    uri: pic.photoUrl,
+    contentBlurhash: pic.contentBlurhash,
+    photoId: pic.photoId,
+  }));
+
+  const showComplimentSection = variant == 'green' && matchType === 'pending';
+
+  const analyticsFn = (index: number, showModalFn = false) => {
+    if (showModalFn) {
+      // AnalyticsManager.logEvent({
+      //   eventType: EventEnum.MatchRecCard,
+      //   eventName: 'Expand Pictures',
+      //   properties: {
+      //     otherUserId,
+      //     index: index + 1,
+      //     screen:
+      //       variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
+      //   },
+      // });
+    } else {
+      // AnalyticsManager.logEvent({
+      //   eventType: EventEnum.MatchRecCard,
+      //   eventName: 'Tap on Pictures',
+      //   properties: {
+      //     otherUserId,
+      //     index: index + 1,
+      //     screen:
+      //       variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
+      //   },
+      // });
+    }
+  };
+  return (
+    <View>
+      <View style={styles.contentWrapper}>
+        <StyledText variant="h4">My photo dump</StyledText>
+        <InteractiveCarousel
+          loop
+          paginationEnabled
+          analyticsFn={analyticsFn}
+          data={photos}
+          imageHeight={(imageWidth * 4) / 3}
+          imageWidth={imageWidth}
+          likeSectionButton={likeSectionButton}
+          modalTitle={modalTitle}
+          showComplimentSection={showComplimentSection}
+          onPressPhoto={onPressPhoto}
+          onSnapToIndex={onSnapToIndex}
+        />
+      </View>
+      <Show when={showComplimentSection}>
+        <ComplimentSection
+          borderRadius={12}
+          section="PHOTO_DUMP"
+          variant={variant}
+        />
+      </Show>
+    </View>
+  );
+};
+
+export default PhotoDumpField;

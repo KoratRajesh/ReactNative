@@ -1,0 +1,45 @@
+import { View, Pressable } from 'react-native';
+import styles from './styles';
+import { ScrollView } from 'react-native-gesture-handler';
+import { StyledText } from '@components';
+import { Props } from './types';
+import { useMemo } from 'react';
+import {
+  getConsumableText,
+  getLifetimeText,
+  getSubscriptionText,
+} from './utils';
+
+const TermsOfModal = ({ onClose, currentPlan, buttonLabel }: Props) => {
+  const textToRender = useMemo(() => {
+    const words = buttonLabel.split(' ');
+    const validity = `${words[1]} ${words[2]}`;
+    if (currentPlan.sku.type !== 'SUBSCRIPTION') {
+      return getConsumableText(currentPlan.price, validity);
+    } else {
+      if (currentPlan.label.includes('Lifetime')) {
+        return getLifetimeText(currentPlan.price);
+      } else {
+        return getSubscriptionText(validity, currentPlan.price);
+      }
+    }
+  }, [buttonLabel, currentPlan.label, currentPlan.price, currentPlan.sku.type]);
+
+  return (
+    <View style={styles.wrapper}>
+      <Pressable style={styles.bgWrapper} onPress={onClose} />
+      <View style={styles.innerWrapper}>
+        <ScrollView bounces={false} contentContainerStyle={styles.scroll}>
+          <StyledText>{textToRender.text + '\n'}</StyledText>
+          {textToRender.points.map((point, index) => (
+            <StyledText key={point} style={styles.point}>
+              {index + 1}. {point}
+            </StyledText>
+          ))}
+        </ScrollView>
+      </View>
+    </View>
+  );
+};
+
+export default TermsOfModal;

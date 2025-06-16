@@ -1,0 +1,149 @@
+import { useCallback, useContext, useEffect, useRef } from 'react';
+import { Keyboard, Pressable, View } from 'react-native';
+import FastImage from '@d11/react-native-fast-image';
+import { FlatList } from 'react-native-gesture-handler';
+
+import {
+  IconButton,
+  PlusIcon,
+  SearchBar,
+  SearchBarRef,
+  Show,
+  StyledText,
+} from '@components';
+
+import { useMediaSearchQuery } from '@hooks';
+
+import styles from './styles';
+import { colors, dimensions } from '@foundation';
+
+import type { Props, TileProps } from './types';
+import {
+  SearchTermSetterContext,
+  SearchTermValueContext,
+} from '@navigation/flows/Onboarding/screens/ArtistPreferences/providers/SearchTermValueContext';
+import ItemRow from '../ItemRow';
+import { debounce } from '@utils';
+import { AnalyticsManager, EventEnum } from '@managers';
+
+const BottomSheetSearch = ({
+  selectedItems,
+  onAdd,
+  maxItemsCount,
+  onRemove,
+  flow,
+}: Props) => {
+  const setSearchTerm = useContext(SearchTermSetterContext);
+  const searchTerm = useContext(SearchTermValueContext);
+  const handleTermChange = (text: string) => {
+    if (setSearchTerm) {
+      setSearchTerm(text);
+    }
+  };
+
+  const isSearchTermNotEmpty = searchTerm.length > 0;
+
+  const searchBarRef = useRef<SearchBarRef>(null);
+  const debouncedSetter = debounce('movie-setter', handleTermChange, 300);
+
+  useEffect(() => {
+    const listener = Keyboard.addListener('keyboardDidHide', () => {
+      if (searchBarRef.current) {
+        searchBarRef.current.clear();
+      }
+    });
+    return () => listener.remove();
+  }, []);
+
+  const {
+    data: artistList,
+    isLoading,
+    isError,
+  } = useMediaSearchQuery({ searchTerm, keepPreviousData: true });
+  const hasSearchResults = !isLoading && !isError && artistList.length > 0;
+  const isSearchResultsVisible = isSearchTermNotEmpty && hasSearchResults;
+  const renderItem = useCallback(
+    ({ item }) => {
+      const addMediaItemAndCloseMenu = () => {
+        onAdd({ ...item, selectedFrom: 'search' });
+        searchBarRef.current?.clear();
+      };
+
+      return (
+        <Tile
+          isSelected={selectedItems.has(item.externalId)}
+          name={item.name}
+          posterUrl={item.thumbnailUrl}
+          onPress={addMediaItemAndCloseMenu}
+        />
+      );
+    },
+    [onAdd, selectedItems]
+  );
+  const hasListReachedLimit = selectedItems.size === maxItemsCount;
+
+  const onTapCard = () => {
+    if (flow === 'onboarding') {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.OnboardingBingelist,
+        eventName: 'placeholder click',
+      });
+    }
+    searchBarRef.current?.focus();
+  };
+
+  return (
+    <>
+      <Show when={!hasListReachedLimit}>
+        <SearchBar
+          ref={searchBarRef}
+          placeholder="Search & add movies/shows"
+          onChangeText={debouncedSetter}
+        />
+      </Show>
+      <ItemRow
+        items={selectedItems}
+        maxItemsCount={maxItemsCount}
+        onPress={onTapCard}
+        onRemove={onRemove}
+      />
+      <Show when={isSearchResultsVisible}>
+        <View style={styles.searchResultsWrapper}>
+          <View style={styles.searchMenuWrapper}>
+            <FlatList
+              data={artistList}
+              keyboardShouldPersistTaps="handled"
+              renderItem={renderItem}
+              showsVerticalScrollIndicator={false}
+            />
+          </View>
+        </View>
+      </Show>
+    </>
+  );
+};
+
+const Tile = ({ name, posterUrl, onPress }: TileProps) => {
+  return (
+    <Pressable style={styles.tile} onPress={onPress}>
+      <FastImage
+        resizeMode="cover"
+        source={{ uri: posterUrl, cache: 'web' }}
+        style={styles.tilePoster}
+      />
+
+      <View style={styles.tileLabelWrapper}>
+        <StyledText style={styles.tileLabel} variant="b1-m">
+          {name}
+        </StyledText>
+      </View>
+      <IconButton
+        icon={<PlusIcon color={colors.common.white} size={dimensions[3]} />}
+        size="sm"
+        onPress={onPress}
+      />
+    </Pressable>
+  );
+};
+
+export default BottomSheetSearch;

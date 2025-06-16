@@ -1,0 +1,242 @@
+import { AIPromptCacheData, useAIPromptFeedback } from '@hooks';
+import AiFeedbackContainer, {
+  AiFeedbackContainerRef,
+} from '../AiFeedbackContainer';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { InfoIcon, StyledText } from '@components';
+import { Keyboard, Platform, TextInput, View } from 'react-native';
+import { QueryKeyGenerator, debounce } from '@utils';
+import { useCallback, useEffect, useRef, useState } from 'react';
+
+import { AnswerFormProps } from '../../types';
+import Constants from 'expo-constants';
+import SavePromtFooter from '../SavePromtFooter';
+import TextArea from '../TextArea';
+import { colors } from '@foundation';
+import styles from './styles';
+import { useQueryClient } from '@providers';
+
+const ANSWER_MAX_LENGTH =
+  Constants.expoConfig?.extra?.userPromptAnswerMaxLength;
+
+const AddPromtAnswer = ({
+  selectedPrompt,
+  onSubmit,
+  isLoading,
+  initialAnswer,
+  showFeedbackButton = false,
+}: AnswerFormProps) => {
+  const [answer, setAnswer] = useState(initialAnswer);
+  const [aiFeedback, setAiFeedback] = useState('');
+  const isTypingFirstTime = useRef(!showFeedbackButton);
+  const aiFeedbackContainerRef = useRef<AiFeedbackContainerRef>(null);
+  const textInputRef = useRef<TextInput>(null);
+  const [uiState, setUiState] = useState({
+    isButtonVisible: showFeedbackButton,
+    isAiPromptVisible: false,
+    isWaitingForUserInput: false,
+  });
+
+  const usedAI = useRef(false);
+
+  const queryClient = useQueryClient();
+
+  console.log('uiState.isButtonVisible', uiState.isButtonVisible);
+
+  const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
+
+  useEffect(() => {
+    const showKeyboard = () => {
+      setIsKeyboardVisible(true);
+    };
+    const hideKeyboard = () => {
+      setIsKeyboardVisible(false);
+    };
+
+    let showListener, hideListener;
+
+    if (Platform.OS === 'ios') {
+      showListener = Keyboard.addListener('keyboardWillShow', showKeyboard);
+      hideListener = Keyboard.addListener('keyboardWillHide', hideKeyboard);
+    } else if (Platform.OS === 'android') {
+      showListener = Keyboard.addListener('keyboardDidShow', showKeyboard);
+      hideListener = Keyboard.addListener('keyboardDidHide', hideKeyboard);
+    }
+
+    return () => {
+      if (showListener) showListener.remove();
+      if (hideListener) hideListener.remove();
+    };
+  }, []);
+
+  const { mutate: getUserPromptFeedback, isLoading: isFeedbackLoading } =
+    useAIPromptFeedback({
+      onSuccess: (data) => {
+        setAiFeedback(data.feedback);
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.EditProfilePrompt,
+          eventName: 'AI feedback generated',
+          properties: { prompt: selectedPrompt, response: answer, aiFeedback },
+        });
+        setUiState((prev) => ({ ...prev, isAiPromptVisible: true }));
+      },
+    });
+
+  const saveAnswer = () => {
+    usedAI.current = true;
+    onSubmit && onSubmit({ answer, isExternal: false });
+  };
+
+  const answerSetter = (text: string) => {
+    if (!usedAI.current) {
+      queryClient.setQueryData<AIPromptCacheData>(
+        QueryKeyGenerator.AIPromptCache(),
+        (oldData: AIPromptCacheData) => {
+          if (!oldData) return oldData;
+          const cacheClone = [...oldData.cache];
+          const promptCacheIndex = cacheClone.findIndex(
+            (item) => item.prompt === selectedPrompt
+          );
+          if (promptCacheIndex !== -1) {
+            // Remove the item at promptCacheIndex
+            cacheClone.splice(promptCacheIndex, 1);
+          }
+          return { cache: cacheClone }; // Return the modified cache
+        }
+      );
+    }
+    setAnswer(text);
+    if (isTypingFirstTime.current && text.trim().length > 2) {
+      console.log('setting isButtonVisible to true');
+      setUiState((prev) => ({ ...prev, isButtonVisible: true }));
+      aiFeedbackContainerRef.current?.triggerButtonAnimation();
+      isTypingFirstTime.current = false;
+    } else if (text.trim().length >= 3) {
+      setUiState((prev) => ({ ...prev, isWaitingForUserInput: false }));
+      aiFeedbackContainerRef.current?.triggerButtonAnimation();
+    } else if (text.trim().length < 3) {
+      aiFeedbackContainerRef.current?.triggerTopAnimation();
+    }
+  };
+
+  const debouncedAnswerSetter = debounce('prompt-answer', answerSetter, 800);
+
+  const handleTextChange = (text: string) => {
+    if (!isTypingFirstTime.current) {
+      setUiState((prev) => ({
+        ...prev,
+        isWaitingForUserInput: true,
+        isAiPromptVisible: false,
+        isButtonVisible: true,
+      }));
+    }
+    debouncedAnswerSetter(text);
+  };
+
+  const getFeedback = useCallback(async () => {
+    if (!answer || !selectedPrompt) return;
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfilePrompt,
+      eventName: 'Get ai feedback',
+      properties: { prompt: selectedPrompt, response: answer },
+    });
+    await getUserPromptFeedback({
+      prompt: selectedPrompt,
+      response: answer,
+    });
+  }, [answer, getUserPromptFeedback, selectedPrompt]);
+
+  const remainingCharacters = ANSWER_MAX_LENGTH - answer.length;
+  const isBelowTen = answer.trim().length < 10;
+  const isRemainingCharNotMoreThan50 = remainingCharacters <= 50;
+
+  const onPressUseThis = () => {
+    usedAI.current = true;
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.AIPromptFeedback,
+      eventName: 'Use this',
+      properties: { prompt: selectedPrompt, response: aiFeedback },
+    });
+    textInputRef.current?.setNativeProps({ text: aiFeedback });
+    textInputRef.current?.focus();
+    setAnswer(aiFeedback);
+    isTypingFirstTime.current = true;
+    setTimeout(() => {
+      console.log('setting isButtonVisible to false');
+      setUiState((prev) => ({
+        ...prev,
+        isAiPromptVisible: false,
+        isButtonVisible: false,
+      }));
+    }, 1000);
+  };
+
+  return (
+    <View style={styles.wrapper}>
+      <View style={styles.header}>
+        <StyledText variant="h3">{selectedPrompt}</StyledText>
+      </View>
+
+      <View style={styles.textAreaWrap}>
+        <View style={styles.textAreaContainer}>
+          <TextArea
+            ref={textInputRef}
+            autoFocus
+            multiline
+            blurOnSubmit={false}
+            defaultValue={initialAnswer}
+            maxLength={ANSWER_MAX_LENGTH}
+            numberOfLines={6}
+            placeholder="Type your answer"
+            placeholderTextColor={colors.typography.blueDisabled}
+            onChangeText={handleTextChange}
+          />
+        </View>
+
+        <View>
+          <AiFeedbackContainer
+            ref={aiFeedbackContainerRef}
+            aiFeedback={aiFeedback}
+            getFeedback={getFeedback}
+            isFeedbackLoading={isFeedbackLoading}
+            prompt={selectedPrompt}
+            response={answer}
+            showFeedbackButton={showFeedbackButton}
+            uiState={uiState}
+            onPressUseThis={onPressUseThis}
+          />
+        </View>
+      </View>
+      {!isKeyboardVisible && uiState.isAiPromptVisible ? (
+        <View style={styles.aiInfoText}>
+          <InfoIcon color={colors.typography.tDisabled} size={12} />
+          <StyledText
+            variant="c1-m"
+            style={{
+              flex: 1,
+              color: colors.typography.tDisabled,
+            }}
+          >
+            AI feedback is still learning and may make mistakes.
+          </StyledText>
+        </View>
+      ) : null}
+      <SavePromtFooter
+        isDisabled={isBelowTen}
+        isLoading={isLoading}
+        infoText={
+          isRemainingCharNotMoreThan50 || isBelowTen
+            ? remainingCharacters === 0
+              ? 'Great! Looks good'
+              : isBelowTen
+              ? 'Minimum 10 characters'
+              : `${remainingCharacters} characters left`
+            : ''
+        }
+        onSavePress={saveAnswer}
+      />
+    </View>
+  );
+};
+
+export default AddPromtAnswer;

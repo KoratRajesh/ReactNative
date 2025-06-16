@@ -1,0 +1,40 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "experimentalDecorators": true,
+    "skipLibCheck": true,
+    "baseUrl": "./src/",
+    "jsx": "react-jsx",
+    "strictNullChecks": true,
+    "paths": {
+      "@api": ["./api"],
+      "@api/*": ["./api/*"],
+      "@assets/*": ["./assets/*"],
+      "@components": ["./components/index"],
+      "@components/*": ["./components/*"],
+      "@foundation": ["./foundation/index"],
+      "@foundation/*": ["./foundation/*"],
+      "@hooks": ["./hooks/index"],
+      "@hooks/*": ["./hooks/*"],
+      "@db": ["./db/index"],
+      "@db/*": ["./db/*"],
+      "@images/*": ["./assets/images/*"],
+      "@lottie/*": ["./assets/lottie/*"],
+      "@managers": ["./managers/index"],
+      "@managers/*": ["./managers/*"],
+      "@navigation": ["./navigation/index"],
+      "@navigation/*": ["./navigation/*"],
+      "@providers": ["./providers/index"],
+      "@providers/*": ["./providers/*"],
+      "@rive/*": ["./assets/rive/*"],
+      "@storage": ["./storage/index"],
+      "@storage/*": ["./storage/*"],
+      "@types": ["./types/index"],
+      "@types/*": ["./types/*"],
+      "@utils": ["./utils/index"],
+      "@utils/*": ["./utils/*"]
+    },
+    "module": "ESNext"
+  }
+}

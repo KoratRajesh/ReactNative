@@ -1,0 +1,34 @@
+import { dimensions, colors, gridSystem } from '@foundation';
+import { convertBase100ToHex } from '@utils';
+import { StyleSheet } from 'react-native';
+
+const styles = StyleSheet.create({
+  buttonWrapper: {
+    backgroundColor: colors.common.white,
+    bottom: 0,
+    elevation: 10,
+    left: 0,
+    paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
+    paddingTop: dimensions[4],
+    position: 'absolute',
+    right: 0,
+    shadowColor: colors.typography.vampireBlack + convertBase100ToHex(12),
+    shadowOffset: {
+      height: -6,
+      width: 2,
+    },
+    shadowOpacity: 1,
+    shadowRadius: 8,
+  },
+  dummySearchBarText: { color: colors.typography.tDisabled },
+  listWrapper: { gap: dimensions[3] },
+  selectedContactsWrapper: { paddingBottom: dimensions[20] },
+  wrapper: {
+    flex: 1,
+    gap: dimensions[5],
+    paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
+    paddingTop: dimensions[4],
+  },
+});
+
+export default styles;

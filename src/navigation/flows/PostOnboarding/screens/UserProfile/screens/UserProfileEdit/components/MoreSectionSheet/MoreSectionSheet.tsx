@@ -1,0 +1,75 @@
+import { Pressable, View } from 'react-native';
+import { FlatList } from 'react-native-gesture-handler';
+
+import { BaseButton, Radio, StyledText } from '@components';
+
+import styles from './styles';
+import { Props } from './types';
+import { useState } from 'react';
+import { colors } from '@foundation';
+import { useFetchInitData } from '@hooks';
+
+export const titleMap = {
+  Religion: 'What are your religious beliefs?',
+  Drinking: 'Do you drink?',
+  Smoke: 'Do you smoke?',
+  DatingIntention: 'What do you want from your dates?',
+  Gender: 'Select your gender',
+};
+
+const MoreSectionSheet = ({
+  field,
+  onPress,
+  isLoading,
+  initialData,
+  title,
+}: Props) => {
+  const [selectedItem, setSelectedItem] = useState(initialData ?? '');
+  const { data: optionsMap = {} } = useFetchInitData({
+    select: (data) => ({
+      Religion: data.religiousBeliefChoices,
+      Drinking: data.drinkingHabitChoices,
+      Smoke: data.smokingHabitChoices,
+      DatingIntention: data.datingIntentionChoices,
+      Gender: data.gender,
+    }),
+  });
+  const renderItem = ({ item }) => {
+    return (
+      <Pressable style={styles.tile} onPress={() => setSelectedItem(item)}>
+        <Radio isSelected={selectedItem == item} />
+        <StyledText
+          style={{
+            color:
+              selectedItem == item
+                ? colors.primary.yaleBlue
+                : colors.typography.onyx,
+          }}
+        >
+          {item}
+        </StyledText>
+      </Pressable>
+    );
+  };
+  return (
+    <View style={styles.wrapper}>
+      <StyledText style={styles.header} variant="h3">
+        {title ? title : titleMap[field] ?? ''}
+      </StyledText>
+      <FlatList
+        contentContainerStyle={styles.listWrapper}
+        data={optionsMap[field] ?? []}
+        renderItem={renderItem}
+        showsVerticalScrollIndicator={false}
+      />
+      <BaseButton
+        isDisabled={!selectedItem || isLoading}
+        isLoading={isLoading}
+        label="Save"
+        onPress={() => onPress(selectedItem)}
+      />
+    </View>
+  );
+};
+
+export default MoreSectionSheet;

@@ -1,0 +1,1427 @@
+import * as Crypto from 'expo-crypto';
+import * as Haptics from 'expo-haptics';
+
+import {
+  AIAssistantResponseBottomSheet,
+  CoachBottomSheet,
+  DateSafetyModal,
+  DeletedBottomMenuSheetContent,
+  GenieTooltip,
+  InputBox,
+  InstagramFollowContainer,
+  MessageList,
+  PickupLineBottomSheetWrapper,
+  ReadReceiptContainer,
+  ReadReceiptGuide,
+  SchmoozeSafetyBox,
+  TextInputBottomSheet,
+  UnavailableReadReceiptInfo,
+  UnmatchBottomSheetContent,
+  WeMetGuide,
+} from './components';
+import { Alert, BackHandler, Keyboard, Modal, View } from 'react-native';
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  BottomModal,
+  BottomModalRef,
+  BottomSheet,
+  BottomSheetProvider,
+  BottomSheetRef,
+  LoadingModal,
+  MenuHorizontalIcon,
+  ScreenFrame,
+  Show,
+  StyledText,
+  TopNavIconButton,
+} from '@components';
+import { Message as ChatMessage, ChatRoomUser } from '@types';
+import {
+  KeyboardAdjustableFrame,
+  MessagesPageHeader,
+  TapToRevealSheet,
+} from '../../components';
+import {
+  MetFeedbackSheet,
+  NotMetSheet,
+  PauseAccountSheet,
+  ReportProfileSheets,
+  WeMetQuestionSheet,
+} from '@navigation/flows/Common';
+import {
+  ReportFnProps,
+  ReportSheetRef,
+} from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
+import { colors, dimensions } from '@foundation';
+import {
+  useAIChatAssistantMessagesQuery,
+  useActivateChatroomReadReceiptMutation,
+  useAppAssets,
+  useArchiveChatRoomMutation,
+  useAskAssistantMutation,
+  useBlockUserMutation,
+  useChatRoomDetailsQuery,
+  useFetchAvailableItems,
+  useFetchInitData,
+  useHideReadReceiptContainerMutation,
+  useIgnoreCatfishMutation,
+  useInitDataMutation,
+  useSendSwiggyValentineRewardsMessage,
+  useUpdateLastReadTimeMutation,
+  useWeMetMutation,
+} from '@hooks';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+import { BlockUserMeta } from '@api/v1/users/block/types';
+import { BottomMenuSheetContent } from './components';
+import CouponDetails from '../../components/Swiggy/CouponDetails';
+import FastImage from '@d11/react-native-fast-image';
+import { FlatList } from 'react-native-gesture-handler';
+import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
+import { PreferenceTypes } from '../../../Preferences/types';
+import type { Props } from './types';
+import { StackActions } from '@react-navigation/native';
+import SuspiciousActivityPrompt from './components/SuspiciousActivityPrompt/SuspiciousActivityPrompt';
+import Toast from 'react-native-toast-message';
+import firestore from '@react-native-firebase/firestore';
+import styles from './styles';
+import { useBothUserDetails } from './hooks';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+const MIN_BOTTOM_PADDING = dimensions[5];
+
+// TODO: Handle case of archived/deleted chatrooms.
+const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
+  const { bottom, top } = useSafeAreaInsets();
+  const wrapperStyle = {
+    paddingBottom: Math.max(MIN_BOTTOM_PADDING, bottom),
+    paddingTop: Math.max(dimensions[14], top),
+  };
+
+  const { data: purchasedItems } = useFetchAvailableItems();
+
+  const { mutate: lastReadMutate } = useUpdateLastReadTimeMutation();
+
+  const chatRoomId = route.params.chatRoomId;
+  const { data } = useChatRoomDetailsQuery({ roomId: chatRoomId });
+  const lastMessage = route.params.lastMessage;
+  const [paymentLabel, setPaymentLabel] = useState('');
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [showLoadingModal, setShowLoadingModal] = useState(false);
+  const bottomMenuSheetRef = useRef<BottomModalRef>(null);
+  const deletedBottomMenuSheetRef = useRef<BottomModalRef>(null);
+  const unmatchSheetRef = useRef<BottomSheetRef>(null);
+  const reportProfileRef = useRef<ReportSheetRef>(null);
+  const [showReadReceiptUnavailableModal, setShowReadReceiptUnavailableModal] =
+    useState(false);
+
+  const coachBottomSheetRef = useRef<BottomSheetRef>(null);
+  const pickupLineBottomSheetRef = useRef<BottomSheetRef>(null);
+  const textInputBottomSheetRef = useRef<BottomSheetRef>(null);
+  const aiAssistantResponseBottomSheetRef = useRef<BottomSheetRef>(null);
+
+  const { mutateAsync: unmatchMutate } = useBlockUserMutation({
+    onMutate: () => {
+      bottomMenuSheetRef.current?.dismiss();
+      unmatchSheetRef.current?.dismiss();
+      deletedBottomMenuSheetRef.current?.dismiss();
+      setTimeout(() => {
+        if (navigation.canGoBack()) {
+          if (route.params.fromSchmoozedYou) {
+            navigation.navigate('Home', { screen: 'SchmoozedYou' });
+          } else {
+            navigation.goBack();
+            markSeenPickupLineNudge();
+          }
+        }
+      }, 500);
+      return true;
+    },
+  });
+
+  const { mutateAsync: activateReadReceipts } =
+    useActivateChatroomReadReceiptMutation({});
+
+  const { mutate: archiveMutate } = useArchiveChatRoomMutation();
+
+  const { mutate: initData } = useInitDataMutation();
+  const { mutateAsync } = useSendSwiggyValentineRewardsMessage({});
+  const { data: userAppConfig } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
+  const { data: swiggyCampaign } = useFetchInitData({
+    select: (data) => data.swiggyValentinesCampaignDetails,
+  });
+  const couponDetailsRef = useRef<BottomSheetRef>(null);
+  const tapToRevealSheetRef = useRef<BottomSheetRef>(null);
+  const isOfferActive = swiggyCampaign?.isOfferActive ?? false;
+  const [messageCount, setMessageCount] = useState(0);
+  const minMessageCount = swiggyCampaign?.minMessageCount ?? 55;
+  const maxLimitPerUser = swiggyCampaign?.maxLimitPerUser ?? 0;
+  // const maxLimitPerDay = swiggyCampaign?.maxLimitPerDay ?? 0;
+  const today = useMemo(() => new Date().toISOString().split('T')[0], []); // Memoized Today's date in YYYY-MM-DD format
+
+  // const getMessageCount = async () => {
+  //   try {
+  //     const messagesCollection = await firestore()
+  //       .collection('chatrooms_v2')
+  //       .doc(chatRoomId)
+  //       .collection('chats')
+  //       .where('sender', '!=', 0)
+  //       .count();
+  //     const count = (await messagesCollection.get()).data().count;
+  //     console.log(
+  //       'Total messages:',
+  //       (await messagesCollection.get()).data().count
+  //     );
+  //     return count;
+  //   } catch (error) {
+  //     console.error('Error fetching message count:', error);
+  //     return 0;
+  //   }
+  // };
+
+  useEffect(() => {
+    if (isOfferActive) {
+      // Firestore real-time listener
+      const unsubscribe = firestore()
+        .collection('chatrooms_v2')
+        .doc(chatRoomId)
+        .collection('chats')
+        .where('sender', '!=', 0)
+        .onSnapshot((snapshot) => {
+          setMessageCount(snapshot.size);
+        });
+      return () => unsubscribe();
+    }
+  }, [chatRoomId, isOfferActive]);
+
+  const callAPI = useCallback(async () => {
+    if (!userAppConfig?.swiggyFirstCouponApiCall) {
+      await mutateAsync({});
+      initData({ swiggyFirstCouponApiCall: true });
+    }
+  }, [initData, mutateAsync, userAppConfig?.swiggyFirstCouponApiCall]);
+
+  const setSwiggyChatId = useCallback(async () => {
+    initData({
+      swiggyCouponChatIds: [
+        ...(userAppConfig?.swiggyCouponChatIds ?? []),
+        chatRoomId,
+      ],
+    });
+  }, [chatRoomId, initData, userAppConfig?.swiggyCouponChatIds]);
+  const isDeleted =
+    (data?.invisibleToUserIds?.length ?? 0) > 0 || data?.isClosed;
+  const setSwiggyDate = useCallback(async () => {
+    initData({
+      swiggyCampaignShownDate: today,
+    });
+  }, [initData, today]);
+
+  useEffect(() => {
+    if (
+      isOfferActive &&
+      (userAppConfig?.swiggyCouponChatIds.length ?? 0) < maxLimitPerUser &&
+      !userAppConfig?.swiggyCouponChatIds.includes(chatRoomId) &&
+      userAppConfig?.swiggyCampaignShownDate !== today &&
+      messageCount >= minMessageCount &&
+      !isDeleted
+    ) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.SwiggyCoupon,
+        eventName: 'Coupon shown',
+      });
+      tapToRevealSheetRef.current?.present();
+      callAPI();
+      setSwiggyChatId();
+      setSwiggyDate();
+    }
+  }, [
+    isOfferActive,
+    chatRoomId,
+    maxLimitPerUser,
+    messageCount,
+    minMessageCount,
+    today,
+    userAppConfig?.swiggyCampaignShownDate,
+    userAppConfig?.swiggyCouponChatIds,
+    callAPI,
+    setSwiggyChatId,
+    setSwiggyDate,
+    isDeleted,
+  ]);
+
+  const onHowToRedeemPress = () => {
+    tapToRevealSheetRef.current?.dismiss();
+    setTimeout(() => {
+      couponDetailsRef.current?.present();
+    }, 400);
+  };
+
+  const onDismissTapToRevealSheet = () => {
+    Toast.show({
+      type: 'customToast',
+      autoHide: false,
+      props: {
+        imageSource: require('@images/interventions/coupon-icon.webp'),
+      },
+      text1: 'Your Swiggy coupon is saved in the chats section.',
+    });
+  };
+
+  const [sessionId, setSessionId] = useState(
+    Crypto?.randomUUID() || Math.random().toString()
+  );
+
+  const [aiAssistantSessionId, setAIAssistantSessionId] = useState(
+    Crypto?.randomUUID() || Math.random().toString()
+  );
+  const { mutate: initDataMutate } = useInitDataMutation();
+
+  const { mutate: ignoreMutate } = useIgnoreCatfishMutation();
+
+  const { mutate: weMetMutate } = useWeMetMutation();
+  const { mutate: hideReadReceiptContainerMutate } =
+    useHideReadReceiptContainerMutation();
+
+  const [isDateSafetyModalVisible, setIsDateSafetyModalVisible] =
+    useState(false);
+
+  const { selfData, userList } = useBothUserDetails(chatRoomId);
+  const otherChatroomUser = userList?.filter(
+    (user) => user.userId !== selfData?.userId
+  ) as ChatRoomUser[];
+  const otherUserData =
+    otherChatroomUser && otherChatroomUser.length > 0
+      ? otherChatroomUser[0]
+      : null;
+  const selfUserData = userList?.filter(
+    (user) => user.userId === selfData?.userId
+  ) as ChatRoomUser[];
+
+  const selfUserId = selfData?.userId ?? -1;
+  const name = otherUserData?.firstName ?? '';
+  const avatarUrl = otherUserData?.profilePicUrl ?? '';
+  const [canBuyReadReceipt, setCanBuyReadReceipt] = useState(false);
+
+  const isReadReceiptEnabled =
+    data &&
+    data.activatedReadReceipts &&
+    selfUserId in data.activatedReadReceipts &&
+    data.activatedReadReceipts[selfUserId] === true;
+
+  const showReadReceiptContainer =
+    !!data &&
+    canBuyReadReceipt &&
+    !data?.shownReadReceiptPrompt?.includes(selfUserId) &&
+    !!data?.lastMessageDetails &&
+    !isReadReceiptEnabled;
+
+  const navigateToPrevScreen = () => {
+    lastReadMutate({
+      chatRoomId: chatRoomId,
+      isCustomerSupport: false,
+    });
+    markSeenPickupLineNudge();
+    if (route.params.fromSchmoozedYou) {
+      navigation.navigate('Home', { screen: 'SchmoozedYou' });
+    } else {
+      if (navigation.canGoBack()) {
+        navigation.goBack();
+      }
+    }
+  };
+  const markSeenPickupLineNudge = useCallback(async () => {
+    const chatRoomQuery = firestore()
+      .collection('chatrooms_v2')
+      .doc(chatRoomId);
+    const roomDataDoc = await chatRoomQuery.get();
+
+    const roomData = roomDataDoc.data();
+    if (!roomData) {
+      throw new Error(
+        'Last read time: failed to query chatroom from Firestore.'
+      );
+    }
+
+    const seenPickupLineNudge =
+      (roomData.seen_pickup_line_nudge as number[]) || [];
+    if (!seenPickupLineNudge.includes(selfUserId)) {
+      seenPickupLineNudge.push(selfUserId);
+    }
+
+    chatRoomQuery.set(
+      { seen_pickup_line_nudge: seenPickupLineNudge },
+      { merge: true }
+    );
+  }, [chatRoomId, selfUserId]);
+
+  const logChatroomEvents = ({ eventName }) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Chatroom,
+      eventName,
+      properties: {
+        chatroomId: chatRoomId,
+      },
+    });
+  };
+
+  useEffect(() => {
+    const snapshot = firestore()
+      .collection('user-profiles')
+      .doc(`${otherUserData?.userId}`);
+
+    const unsubscribe = snapshot.onSnapshot((doc) => {
+      const data = doc.data();
+      if (!data) return;
+      if ('has_enabled_read_receipts' in data) {
+        setCanBuyReadReceipt(data['has_enabled_read_receipts']);
+      }
+    });
+    return () => {
+      unsubscribe();
+    };
+  }, [otherUserData?.userId]);
+
+  const type = data?.type;
+  const isArchived = data?.archived?.includes(selfUserId) ?? false;
+  const chatroomType = isArchived
+    ? 'archived'
+    : type === 'MATCH' || type === 'OUTREACH'
+    ? 'matchesAndOutreach'
+    : 'friends';
+
+  const roomType = data?.lastMessageDetails != null ? 'nonEmpty' : 'empty';
+
+  const shownWeMet = useRef(false);
+
+  const listRef = useRef<FlatList<ChatMessage> | null>(null);
+
+  const scrollToBottom = () => {
+    listRef.current?.scrollToOffset({ offset: 0, animated: true });
+  };
+
+  const onPressArchive = (from: 'Bottom Sheet' | 'Top bar') => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Chatroom,
+      eventName: 'Archive Button',
+      properties: { chatRoomId, openedVia: from },
+    });
+    bottomMenuSheetRef.current?.dismiss();
+    deletedBottomMenuSheetRef.current?.dismiss();
+    archiveMutate({
+      chatRoomId: chatRoomId,
+      chatRoomType: chatroomType,
+      chatType: isArchived ? 'both' : roomType,
+    });
+    if (!isArchived)
+      Toast.show({
+        type: 'successToast',
+        text1: 'Chat archived',
+        text2: 'You can find it in the Archived chats section',
+      });
+    else {
+      Toast.show({
+        type: 'successToast',
+        text1: 'Chat restored',
+        text2: 'You can find it in the Chats section',
+      });
+    }
+    // if (navigation.canGoBack()) {
+    //   navigation.goBack();
+    // }
+  };
+  const onPressReport = () => {
+    bottomMenuSheetRef.current?.dismiss();
+    deletedBottomMenuSheetRef.current?.dismiss();
+    reportProfileRef.current?.openL1Sheet();
+  };
+  const onPressUnmatch = () => {
+    bottomMenuSheetRef.current?.dismiss();
+    unmatchSheetRef.current?.present();
+  };
+
+  const onUnmatch = async ({ isDelete }) => {
+    let otherUserId = otherUserData?.userId;
+    if (!otherUserId) {
+      const otherUserData = data?.userList.filter(
+        (user) => user.userId !== selfData?.userId
+      );
+      if (otherUserData && otherUserData?.length > 0) {
+        otherUserId = otherUserData[0].userId;
+      }
+    }
+
+    await unmatchMutate({
+      chatroomId: chatRoomId,
+      chatroomType: chatroomType,
+      userId: otherUserId ?? -1,
+      isReport: false,
+      roomType: roomType,
+      reportedFromFlow: 'chat',
+    });
+
+    Toast.show({
+      type: 'successToast',
+      text1: isDelete
+        ? `You deleted ${otherUserData?.firstName ?? ''}`
+        : `You unmatched ${otherUserData?.firstName ?? ''}`,
+      text2: `You won't see this user again`,
+    });
+  };
+
+  const weMetQuestionSheetRef = useRef<BottomSheetRef>(null);
+  const notMetSheetRef = useRef<BottomSheetRef>(null);
+  const metFeedbackSheetRef = useRef<BottomSheetRef>(null);
+  const pauseAccountSheetRef = useRef<BottomSheetRef>(null);
+  const respondedToWeMet = useRef(false);
+  const [weMetVariant, setWeMetVariant] = useState<'normal' | 'metFeedback'>(
+    'normal'
+  );
+
+  const [weMetGuideVisible, setWeMetGuideVisible] = useState(false);
+  const [readReceiptGuideVisible, setReadReceiptGuideVisible] = useState(false);
+
+  useEffect(() => {
+    if (selfUserData) {
+      if (
+        selfUserData[0] &&
+        (selfUserData[0].weMetState === 'ELIGIBLE' ||
+          selfUserData[0].weMetState === 'RESPONDED_NOT_IN_CR_CANCELLED') &&
+        !shownWeMet.current
+      ) {
+        shownWeMet.current = true;
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.WeMetPrompt,
+          eventName: 'appeared',
+          properties: {
+            chatroomId: chatRoomId,
+          },
+        });
+        weMetQuestionSheetRef.current?.present();
+      }
+    }
+  }, [selfUserData, chatRoomId]);
+
+  const onDismissQuestionSheet = () => {
+    const responded = respondedToWeMet.current;
+    if (!responded) {
+      // AnalyticsManager.logEvent({
+      //   eventType:
+      //     weMetVariant === 'normal'
+      //       ? EventEnum.WeMetPrompt
+      //       : EventEnum.WeMetLikeToSeeAgain,
+      //   eventName: `Dismissed Prompt`,
+      //   properties: {
+      //     chatroomId: chatRoomId,
+      //   },
+      // });
+    }
+    setTimeout(() => {
+      if (weMetVariant === 'normal' && !responded) {
+        weMetMutate({
+          action: 'CANCELLED',
+          chatroomId: chatRoomId,
+          source: 'IN_CR',
+        });
+      } else if (!responded) {
+        weMetMutate({
+          wouldLikeToSeeAgain: 'CANCELLED',
+          chatroomId: chatRoomId,
+          source: 'IN_CR',
+        });
+      }
+    }, 500);
+    respondedToWeMet.current = false;
+    setTimeout(() => {
+      if (userAppConfig && userAppConfig?.showWeMetTooltip && !responded) {
+        setWeMetGuideVisible(true);
+        initDataMutate({
+          showWeMetTooltip: false,
+        });
+      }
+    }, 500);
+  };
+
+  const onPressMetFeedback = (answer: 'YES' | 'NO') => {
+    respondedToWeMet.current = true;
+    weMetQuestionSheetRef.current?.dismiss();
+
+    const chatroomId = chatRoomId;
+    AnalyticsManager.logEvent({
+      eventType:
+        weMetVariant === 'normal'
+          ? EventEnum.WeMetPrompt
+          : EventEnum.WeMetLikeToSeeAgain,
+      eventName: `${answer} Button`,
+      properties: {
+        chatroomId: chatroomId,
+      },
+    });
+    const mutateData = {
+      chatroomId,
+
+      ...(weMetVariant === 'metFeedback'
+        ? { wouldLikeToSeeAgain: answer }
+        : { action: answer }),
+    };
+
+    const presentSheet = (sheetRef, delay = 1000) => {
+      setTimeout(() => {
+        sheetRef.current?.present();
+      }, delay);
+    };
+
+    if (answer === 'NO') {
+      if (weMetVariant === 'normal') {
+        presentSheet(notMetSheetRef, 2000);
+      } else presentSheet(metFeedbackSheetRef, 2000);
+      setTimeout(() => {
+        weMetMutate({ ...mutateData, source: 'IN_CR' });
+      }, 1000);
+      return;
+    }
+    setTimeout(() => {
+      weMetMutate({ ...mutateData, source: 'IN_CR' });
+    }, 1000);
+
+    if (weMetVariant === 'metFeedback') {
+      setTimeout(() => {
+        setWeMetVariant('normal');
+      }, 1500);
+      presentSheet(pauseAccountSheetRef, 2000);
+    } else {
+      setTimeout(() => {
+        setWeMetVariant('metFeedback');
+      }, 1500);
+      presentSheet(weMetQuestionSheetRef, 2000);
+    }
+  };
+
+  const onPressWeMet = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Chatroom,
+      eventName: 'We Met Button',
+      properties: {
+        chatroomId: chatRoomId,
+      },
+    });
+    initDataMutate({
+      showWeMetNewBadge: false,
+    });
+    bottomMenuSheetRef.current?.dismiss();
+    setTimeout(() => {
+      weMetQuestionSheetRef.current?.present();
+    }, 300);
+  };
+
+  const onNotMetDismissed = () => {
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.WemetIfYouMeet,
+    //   eventName: 'Dismissed Prompt',
+    //   properties: {
+    //     chatroomId: chatRoomId,
+    //   },
+    // });
+  };
+
+  const onDismissNotMet = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.WemetIfYouMeet,
+      eventName: 'Ok,got it Button',
+      properties: {
+        chatroomId: chatRoomId,
+      },
+    });
+    setTimeout(() => {
+      notMetSheetRef.current?.dismiss();
+    }, 200);
+  };
+
+  const onDismissMetFeedback = () => {
+    metFeedbackSheetRef.current?.dismiss();
+  };
+
+  const onDismissPause = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.WeMetPauseAccount,
+      eventName: 'Ok,got it button',
+      properties: {
+        chatroomId: chatRoomId,
+      },
+    });
+    pauseAccountSheetRef.current?.dismiss();
+  };
+  const onPauseDismissed = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.WeMetPauseAccount,
+      eventName: 'Dismissed Prompt',
+      properties: {
+        chatroomId: chatRoomId,
+      },
+    });
+  };
+
+  const onPressPreferences = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.WeMetPauseAccount,
+      eventName: 'Preferences Button',
+      properties: {
+        chatroomId: chatRoomId,
+      },
+    });
+    pauseAccountSheetRef.current?.dismiss();
+    navigation.navigate('Preferences', {
+      preference: PreferenceTypes.MATCH_PREFERENCE,
+      scrollToPauseAccount: true,
+    });
+  };
+
+  const onReportCatfish = async () => {
+    await unmatchMutate({
+      chatroomId: chatRoomId,
+      chatroomType: chatroomType,
+      userId: otherUserData?.userId ?? -1,
+      isReport: true,
+      roomType: roomType,
+      reportedFromFlow: 'catfish_alert',
+      reportReason: '',
+    });
+  };
+
+  const navigateToMatchProfileScreen = () => {
+    bottomMenuSheetRef.current?.dismiss();
+    if (otherUserData) {
+      // AnalyticsManager.logEvent({
+      //   eventType: EventEnum.Chatroom,
+      //   eventName: 'Profile Opened',
+      //   properties: { otherUserId: otherUserData.userId, openedVia: from },
+      // });
+      if (otherUserData.userId !== 18868 && !(data?.isInputDisabled ?? false))
+        navigation.navigate('MatchProfile', {
+          chatRoomId,
+          userId: otherUserData.userId,
+        });
+    }
+  };
+
+  const onReportCallback = async (
+    data: ReportFnProps,
+    flow: 'profile' | 'message',
+    metaData?: BlockUserMeta
+  ) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Chatroom,
+      eventName: 'Report Button',
+      properties: {
+        chatRoomId,
+        reason: data.l1Reason,
+      },
+    });
+    const reportedFromFlow = flow === 'message' ? 'chat_message' : 'chat';
+    const meta = flow === 'message' ? metaData : undefined;
+    await unmatchMutate({
+      chatroomId: chatRoomId,
+      chatroomType: chatroomType,
+      userId: otherUserData?.userId ?? -1,
+      isReport: data.isReport ?? true,
+      roomType: roomType,
+      reportReason: data.l1Reason,
+      reportSubReason: data.l2Reason,
+      reportReasonMoreText: data.otherReason,
+      reportedFromFlow,
+      meta,
+    });
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    Toast.show({
+      type: 'successToast',
+      text1: `You reported ${otherUserData?.firstName ?? ''}`,
+      text2: `We will review this profile`,
+    });
+  };
+
+  const onClickIgnore = () => {
+    ignoreMutate({
+      chatroomId: chatRoomId,
+    });
+  };
+
+  const navigateToCsChatroom = () => {
+    navigation.navigate('CustomerSupport', { screen: 'CsFaq' });
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.Chatroom,
+    //   eventName: 'Opened chatroom through safety box',
+    // });
+  };
+  const scrollToIndexOrOffset = ({ index, offset }) => {
+    if (index) listRef.current?.scrollToIndex({ index, animated: true });
+    else if (offset)
+      listRef.current?.scrollToOffset({ offset, animated: true });
+  };
+  const onCloseDateSafetyModal = () => {
+    setIsDateSafetyModalVisible(false);
+    initDataMutate({ isDateSafetyModalShown: true });
+  };
+
+  const onPaymentSuccess = async (type, label, didBuyAnything) => {
+    // await activateReadReceipts({ chatroomId: chatRoomId });
+
+    if (didBuyAnything) {
+      setPaymentLabel(label);
+      setShowPaymentModal(true);
+    }
+    // Toast.show({
+    //   type: 'successToast',
+    //   text1: `Activated read receipts for this chatroom. ${
+    //     purchasedItems?.itemsAvailable.readReceipt - 1
+    //   } left`,
+    // });
+  };
+
+  const onPressPickupLineBottomSheetBack = () => {
+    resetSessionRef.current = false;
+    pickupLineBottomSheetRef.current?.dismiss();
+    setTimeout(() => {
+      coachBottomSheetRef.current?.present();
+    }, 800);
+    setTimeout(() => {
+      resetSessionRef.current = true;
+    }, 1300);
+  };
+
+  const onPressAskMeAnything = () => {
+    coachBottomSheetRef.current?.close();
+    setTimeout(() => {
+      textInputBottomSheetRef.current?.present();
+    }, 800);
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.DatingCoachPopUp,
+      eventName: 'Option Selected',
+      properties: {
+        chatRoomId,
+        dating_coach_flow: 'ask_me_anything',
+      },
+    });
+    // aiAssistantResponseBottomSheetRef.current?.present();
+  };
+
+  const resetSessionRef = useRef(true);
+
+  const onPressPickupLineOption = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.DatingCoachPopUp,
+      eventName: 'Option Selected',
+      properties: {
+        chatRoomId,
+        dating_coach_flow: 'pickup_line',
+      },
+    });
+    resetSessionRef.current = false;
+    coachBottomSheetRef.current?.close();
+    setTimeout(() => {
+      pickupLineBottomSheetRef.current?.present();
+    }, 800);
+    setTimeout(() => {
+      resetSessionRef.current = true;
+    }, 1300);
+  };
+
+  const onPressChatAssistant = () => {
+    markSeenPickupLineNudge();
+    coachBottomSheetRef.current?.present();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Chatroom,
+      eventName: 'Dating AI Coach Button',
+      properties: {
+        chatroomId: chatRoomId,
+      },
+    });
+  };
+
+  const onPressActivateReadReceipt = async () => {
+    setShowPaymentModal(false);
+    if (isReadReceiptEnabled) return;
+    if (canBuyReadReceipt) {
+      bottomMenuSheetRef.current?.dismiss();
+      if ((purchasedItems?.itemsAvailable.readReceipt ?? 0) > 0) {
+        logChatroomEvents({
+          eventName: 'Activate Read Receipt',
+        });
+        setShowLoadingModal(true);
+        await activateReadReceipts({ chatroomId: chatRoomId });
+        setShowLoadingModal(false);
+        Toast.show({
+          type: 'successToast',
+          text1: `Activated read receipts for this chatroom. ${
+            (purchasedItems?.itemsAvailable.readReceipt ?? 0) - 1
+          } left`,
+        });
+      } else {
+        logChatroomEvents({
+          eventName: 'Get Read Receipts',
+        });
+
+        navigation.navigate('Monetization', {
+          screen: 'Pricing',
+          params: {
+            groupType: 'READ_RECEIPT',
+            isSwipeable: false,
+            onSuccess: onPaymentSuccess,
+          },
+        });
+      }
+    } else {
+      bottomMenuSheetRef.current?.dismiss();
+      logChatroomEvents({
+        eventName: 'Read Receipt Unavailable',
+      });
+      setShowReadReceiptUnavailableModal(true);
+    }
+  };
+
+  const onDismissReadReceiptUnavailableModal = () => {
+    setShowReadReceiptUnavailableModal(false);
+  };
+
+  const hideReadReceiptContainer = () => {
+    hideReadReceiptContainerMutate({ chatRoomId: chatRoomId });
+  };
+
+  const onPressReadReceiptCross = () => {
+    // logChatroomEvents({
+    //   eventName: 'Dismiss Read Receipts',
+    // });
+    hideReadReceiptContainer();
+    if (userAppConfig && userAppConfig.showReadReceiptGuide) {
+      setReadReceiptGuideVisible(true);
+      initDataMutate({
+        showReadReceiptGuide: false,
+      });
+    }
+  };
+
+  const { mutateAsync: aiAssistantMutate, isLoading } =
+    useAskAssistantMutation();
+
+  const { data: aiAssistantResponse } = useAIChatAssistantMessagesQuery({
+    chatroomId: chatRoomId,
+    sessionId: aiAssistantSessionId,
+  });
+
+  const onSendAssistantMessage = async (message: string) => {
+    aiAssistantMutate({
+      chatroomId: chatRoomId,
+      content: {
+        text: message,
+      },
+      sessionId: aiAssistantSessionId,
+      otherUserId: otherUserData?.userId ?? 0,
+      previousMessages: aiAssistantResponse
+        ? aiAssistantResponse
+            ?.map((a) => {
+              return {
+                content: a.content,
+                sender: a.sender,
+              };
+            })
+            .reverse()
+        : [],
+    });
+    textInputBottomSheetRef.current?.dismiss();
+    Keyboard.dismiss();
+    setTimeout(() => {
+      aiAssistantResponseBottomSheetRef.current?.present();
+    }, 1000);
+  };
+  const onPressGetReadReceipt = () => {
+    logChatroomEvents({
+      eventName: 'Get Read Receipts - Floating v2',
+    });
+
+    hideReadReceiptContainer();
+    onPressActivateReadReceipt();
+  };
+
+  useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.ChatsScreen,
+      eventName: 'Chatroom Opened',
+      properties: {
+        chatRoomId,
+      },
+    });
+  }, [chatRoomId]);
+
+  const { data: icon } = useAppAssets({
+    select: (data) => data.other['new-contact-icon'],
+  });
+
+  const readReceiptState = useMemo(() => {
+    if (
+      (purchasedItems?.itemsAvailable.readReceipt ?? 0) > 0 &&
+      canBuyReadReceipt &&
+      !isReadReceiptEnabled
+    )
+      return 'purchased';
+    if (isReadReceiptEnabled) return 'activated';
+    if (!canBuyReadReceipt) return 'disabled';
+    if (!isReadReceiptEnabled && canBuyReadReceipt) return 'enabled';
+
+    return 'disabled';
+  }, [
+    canBuyReadReceipt,
+    isReadReceiptEnabled,
+    purchasedItems?.itemsAvailable.readReceipt,
+  ]);
+
+  const onRestartAIConversation = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.DatingCoachPopUp,
+      eventName: 'Restart button',
+      properties: {
+        chatroomId: chatRoomId,
+        sessionId: aiAssistantSessionId,
+        dating_coach_flow: 'ask_me_anything',
+      },
+    });
+    Alert.alert(
+      'Restart the Genie chat?',
+      'This AI chat history will be cleared permanently. You won’t be able to see it again.',
+      [
+        { text: 'Cancel' },
+        {
+          text: 'Restart',
+          onPress: () => {
+            setAIAssistantSessionId(
+              Crypto?.randomUUID() || Math.random().toString()
+            );
+            textInputBottomSheetRef.current?.present();
+          },
+        },
+      ]
+    );
+  };
+
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
+
+  const onHideKeyboard = () => {
+    setKeyboardVisible(false);
+  };
+
+  const onShowKeyboard = () => {
+    setKeyboardVisible(true);
+  };
+
+  useEffect(() => {
+    const listener = BackHandler.addEventListener('hardwareBackPress', () => {
+      navigation.dispatch(StackActions.pop(2));
+      return true;
+    });
+    return () => listener.remove();
+  }, [navigation]);
+
+  return (
+    <BottomSheetProvider>
+      <ScreenFrame screenName="Chatroom screen" shouldCloseKeyboard={false}>
+        <View style={[styles.wrapper, wrapperStyle]}>
+          <View style={styles.headerWrapper}>
+            <MessagesPageHeader
+              name={otherUserData?.userId === 18868 ? 'Schmooze Stories' : name}
+              avatarUrl={
+                isDeleted
+                  ? icon ?? ''
+                  : avatarUrl.includes('cloudinary')
+                  ? `https://drogon.schmooze.tech/v1/third-party/s3/cloudinary-ex/?source=chatlist&url=${encodeURIComponent(
+                      avatarUrl
+                    )}`
+                  : avatarUrl
+              }
+              rightButton={
+                otherUserData?.userId === 18868 ||
+                (data?.isInputDisabled ?? false) ? null : (
+                  <View style={styles.moreButton}>
+                    <TopNavIconButton
+                      size="md"
+                      icon={
+                        <MenuHorizontalIcon
+                          color={colors.primary.yaleBlue}
+                          size={dimensions[5]}
+                        />
+                      }
+                      onPress={() => {
+                        Keyboard.dismiss();
+                        AnalyticsManager.logEvent({
+                          eventType: EventEnum.Chatroom,
+                          eventName: 'More options button',
+                        });
+                        setTimeout(() => {
+                          isDeleted
+                            ? deletedBottomMenuSheetRef.current?.present()
+                            : bottomMenuSheetRef.current?.present();
+                        }, 300);
+                      }}
+                    />
+                  </View>
+                )
+              }
+              onBackPress={navigateToPrevScreen}
+              onProfilePress={() => {
+                if (!isDeleted) {
+                  navigateToMatchProfileScreen();
+                }
+              }}
+            />
+          </View>
+          <KeyboardAdjustableFrame style={styles.keyboardFrame}>
+            <FastImage
+              source={require('@images/common/doodle-black.webp')}
+              style={styles.doodle}
+            />
+            <MessageList
+              ref={listRef}
+              avatarUrl={otherUserData?.profilePicUrl ?? ''}
+              chatRoomId={chatRoomId}
+              isReadReceiptEnabled={isReadReceiptEnabled ?? false}
+              lastMessage={lastMessage}
+              lastReadTime={otherUserData?.lastReadTime ?? 0}
+              otherUserName={otherUserData?.firstName ?? ''}
+              scrollToIndexOrOffset={scrollToIndexOrOffset}
+              selfId={selfUserId}
+              openPickupLineSheet={() => {
+                Keyboard.dismiss();
+                pickupLineBottomSheetRef.current?.present();
+                AnalyticsManager.logEvent({
+                  eventName: 'Ask Genie - Floating action button',
+                  eventType: EventEnum.Chatroom,
+                  properties: {
+                    chatroom_id: chatRoomId,
+                  },
+                });
+              }}
+              onReportProfile={(data, meta) =>
+                onReportCallback(data, 'message', meta)
+              }
+            />
+
+            <Show when={otherUserData?.userId === 18868}>
+              <InstagramFollowContainer />
+            </Show>
+            <Show
+              fallback={
+                <StyledText
+                  style={{
+                    alignSelf: 'center',
+                    backgroundColor: colors.background.arcticBlue,
+                    width: '100%',
+                    paddingTop: 12,
+                    textAlign: 'center',
+                  }}
+                >
+                  {!isDeleted
+                    ? ''
+                    : `${otherUserData?.firstName} left the chat`}
+                </StyledText>
+              }
+              when={
+                !isDeleted &&
+                otherUserData?.userId !== 18868 &&
+                !(data?.isInputDisabled ?? false)
+              }
+            >
+              <Show
+                fallback={
+                  <SuspiciousActivityPrompt
+                    onClickIgnore={onClickIgnore}
+                    onClickReport={onReportCatfish}
+                  />
+                }
+                when={
+                  !(
+                    (selfUserData &&
+                      (selfUserData[0]?.showSuspiciousActivityPrompt ??
+                        false)) ??
+                    false
+                  )
+                }
+              >
+                <View style={{ marginBottom: 4 }}>
+                  <Show when={showReadReceiptContainer}>
+                    <ReadReceiptContainer
+                      onPressCrossIcon={onPressReadReceiptCross}
+                      onPressGetReadReceipt={onPressGetReadReceipt}
+                    />
+                  </Show>
+                  <Show when={!showReadReceiptContainer}>
+                    <SchmoozeSafetyBox
+                      navigateToCsChatroom={navigateToCsChatroom}
+                    />
+                  </Show>
+                  <InputBox
+                    chatRoomId={chatRoomId}
+                    scrollToBottom={scrollToBottom}
+                    selfUserId={selfUserId}
+                    onHideKeyboard={onHideKeyboard}
+                    onPressChatAssistant={onPressChatAssistant}
+                    onShowKeyboard={onShowKeyboard}
+                  />
+                  <Show
+                    when={
+                      !!data &&
+                      !data?.seenPickupLineNudge?.includes(selfUserId) &&
+                      !keyboardVisible &&
+                      !data.lastMessageDetails
+                    }
+                  >
+                    <GenieTooltip
+                      onDismiss={markSeenPickupLineNudge}
+                      onPress={() => {
+                        markSeenPickupLineNudge();
+                        coachBottomSheetRef.current?.present();
+                        AnalyticsManager.logEvent({
+                          eventName: 'Ask Genie - Tool tip button',
+                          eventType: EventEnum.Chatroom,
+                          properties: {
+                            chatroom_id: chatRoomId,
+                          },
+                        });
+                      }}
+                    />
+                  </Show>
+                </View>
+              </Show>
+            </Show>
+          </KeyboardAdjustableFrame>
+        </View>
+        <BottomModal ref={bottomMenuSheetRef}>
+          <BottomMenuSheetContent
+            isArchived={data?.archived?.includes(selfUserId) ?? false}
+            readReceiptState={readReceiptState}
+            showWeMetNewBadge={userAppConfig?.showWeMetNewBadge ?? false}
+            showWeMet={
+              selfUserData && selfUserData.length > 0
+                ? !!selfUserData[0]?.weMetState &&
+                  ![
+                    'NOT_ELIGIBLE',
+                    'RESPONDED_IN_CR_YES',
+                    'RESPONDED_NOT_IN_CR_YES',
+                  ].includes(selfUserData[0]?.weMetState)
+                : false
+            }
+            onPressActivateReadReceipt={onPressActivateReadReceipt}
+            onPressArchive={() => onPressArchive('Bottom Sheet')}
+            onPressReport={onPressReport}
+            onPressUnmatch={onPressUnmatch}
+            onPressViewProfile={() => navigateToMatchProfileScreen()}
+            onPressWeMet={onPressWeMet}
+          />
+        </BottomModal>
+        <BottomModal ref={deletedBottomMenuSheetRef}>
+          <DeletedBottomMenuSheetContent
+            isArchived={data?.archived?.includes(selfUserId) ?? false}
+            onPressReport={onPressReport}
+            onPressArchive={() => {
+              onPressArchive('Bottom Sheet');
+            }}
+            onPressDelete={() => {
+              onUnmatch({ isDelete: true });
+            }}
+          />
+        </BottomModal>
+        <BottomSheet ref={unmatchSheetRef}>
+          <UnmatchBottomSheetContent
+            onUnmatch={() => {
+              onUnmatch({ isDelete: false });
+            }}
+          />
+        </BottomSheet>
+        <ReportProfileSheets
+          ref={reportProfileRef}
+          flow="chat"
+          reportProfile={(data) => onReportCallback(data, 'profile')}
+        />
+      </ScreenFrame>
+      <Modal
+        transparent
+        animationType="fade"
+        visible={isDateSafetyModalVisible}
+      >
+        <DateSafetyModal onClose={onCloseDateSafetyModal} />
+      </Modal>
+      <Modal
+        transparent
+        animationType="fade"
+        visible={showReadReceiptUnavailableModal}
+      >
+        <UnavailableReadReceiptInfo
+          onDismiss={onDismissReadReceiptUnavailableModal}
+        />
+      </Modal>
+      <BottomSheet
+        ref={weMetQuestionSheetRef}
+        name="weMet"
+        onDismiss={onDismissQuestionSheet}
+      >
+        <WeMetQuestionSheet
+          name={name}
+          profilePic={avatarUrl}
+          variant={weMetVariant}
+          onPressFeedback={onPressMetFeedback}
+        />
+      </BottomSheet>
+      <BottomSheet
+        ref={notMetSheetRef}
+        name="notMet"
+        onDismiss={onNotMetDismissed}
+      >
+        <NotMetSheet profilePic={avatarUrl} onDismiss={onDismissNotMet} />
+      </BottomSheet>
+      <BottomSheet ref={metFeedbackSheetRef} name="metFeedback">
+        <MetFeedbackSheet onDismiss={onDismissMetFeedback} />
+      </BottomSheet>
+      <BottomSheet
+        ref={pauseAccountSheetRef}
+        name="pauseAccount"
+        onDismiss={onPauseDismissed}
+      >
+        <PauseAccountSheet
+          onPressDismiss={onDismissPause}
+          onPressPreferences={onPressPreferences}
+        />
+      </BottomSheet>
+      <Modal transparent animationType="fade" visible={weMetGuideVisible}>
+        <WeMetGuide
+          onDismiss={() => setWeMetGuideVisible(false)}
+          onPressButton={() => {
+            bottomMenuSheetRef.current?.present();
+            setWeMetGuideVisible(false);
+          }}
+        />
+      </Modal>
+      <Modal transparent animationType="fade" visible={readReceiptGuideVisible}>
+        <ReadReceiptGuide
+          onDismiss={() => setReadReceiptGuideVisible(false)}
+          onPressButton={() => {
+            bottomMenuSheetRef.current?.present();
+            setReadReceiptGuideVisible(false);
+          }}
+        />
+      </Modal>
+      <Modal transparent animationType="fade" visible={showPaymentModal}>
+        <PaymentInvoiceModal
+          buttonText="Activate read receipt"
+          title={paymentLabel}
+          type={'READ_RECEIPT'}
+          onButtonPress={() => {
+            onPressActivateReadReceipt();
+            logChatroomEvents({
+              eventName: 'Activate Read Receipt - Pop Up',
+            });
+          }}
+          onClose={() => {
+            setShowPaymentModal(false);
+          }}
+        />
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showLoadingModal}
+      >
+        <LoadingModal />
+      </Modal>
+
+      <CoachBottomSheet
+        ref={coachBottomSheetRef}
+        onPressAskMeAnything={onPressAskMeAnything}
+        onPressPickupLineOption={onPressPickupLineOption}
+        onDismiss={() => {
+          if (resetSessionRef.current)
+            setSessionId(Crypto?.randomUUID() || Math.random().toString());
+        }}
+      />
+
+      <PickupLineBottomSheetWrapper
+        ref={pickupLineBottomSheetRef}
+        chatroomId={chatRoomId}
+        otherUserId={otherChatroomUser ? otherChatroomUser[0].userId : 0}
+        sessionId={sessionId}
+        dismissBottomSheet={() => {
+          pickupLineBottomSheetRef.current?.dismiss();
+          coachBottomSheetRef.current?.dismiss();
+        }}
+        onPressPickupLineBottomSheetBack={onPressPickupLineBottomSheetBack}
+        onDismiss={() => {
+          if (resetSessionRef.current)
+            setSessionId(Crypto?.randomUUID() || Math.random().toString());
+        }}
+      />
+      <BottomSheet ref={textInputBottomSheetRef}>
+        <TextInputBottomSheet
+          onSendMessage={onSendAssistantMessage}
+          onPressBack={() => {
+            Keyboard.dismiss();
+            setTimeout(() => {
+              setTimeout(() => {
+                coachBottomSheetRef.current?.present();
+              }, 600);
+              textInputBottomSheetRef.current?.dismiss();
+            }, 500);
+          }}
+        />
+      </BottomSheet>
+
+      <AIAssistantResponseBottomSheet
+        ref={aiAssistantResponseBottomSheetRef}
+        chatroomId={chatRoomId}
+        isLoading={isLoading}
+        profilePicUrl={selfData?.userMedia[0]?.photoUrl ?? ''}
+        responses={aiAssistantResponse ?? []}
+        sessionId={aiAssistantSessionId}
+        onRestartAIConversation={onRestartAIConversation}
+        onDismiss={() => {
+          aiAssistantResponseBottomSheetRef.current?.dismiss();
+        }}
+        onPressAskMore={() => {
+          textInputBottomSheetRef.current?.present();
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.DatingCoachPopUp,
+            eventName: 'Ask more',
+            properties: {
+              flow: 'ask_me_anything',
+              sessionId: aiAssistantSessionId,
+              chatroomId: chatRoomId,
+            },
+          });
+        }}
+      />
+      <BottomSheet ref={couponDetailsRef} snapPoints={['90%']}>
+        <CouponDetails />
+      </BottomSheet>
+      <BottomSheet
+        ref={tapToRevealSheetRef}
+        name="tapToReveal"
+        onDismiss={onDismissTapToRevealSheet}
+      >
+        <TapToRevealSheet
+          onDismiss={() => {}}
+          onHowToRedeemPress={onHowToRedeemPress}
+          onPressCopyCouponCode={() => {
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.SwiggyCoupon,
+              eventName: 'Copy coupon code',
+            });
+          }}
+          onPressRedeemCoupon={() => {
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.SwiggyCoupon,
+              eventName: 'Redeem coupon',
+            });
+          }}
+        />
+      </BottomSheet>
+    </BottomSheetProvider>
+  );
+};
+
+export default NonCSChatMessagesListScreen;

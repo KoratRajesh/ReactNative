@@ -1,0 +1,142 @@
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
+import { MemeSwipeableItem, PromoSwipeableItem } from '@types';
+import { UseQueryOptions, useQuery } from '@tanstack/react-query';
+import { useAuth, useSignInStatus } from '../auth';
+
+import { getSwipeableContent } from '@api';
+import { useQueryClient } from '@providers';
+
+type SwipeableItem = MemeSwipeableItem | PromoSwipeableItem;
+
+type QueryData = {
+  list: SwipeableItem[];
+  previouslySwipedSet?: Set<number>;
+  isFinalSuggestion: boolean;
+};
+interface Options<TData>
+  extends Omit<
+    UseQueryOptions<QueryData, unknown, TData, string[]>,
+    'queryKey' | 'queryFn' | 'cacheTime' | 'select'
+  > {
+  select?: (data: QueryData) => TData;
+}
+
+const useSwipeableContent = <T = QueryData>(options?: Options<T>) => {
+  const authToken = useAuth((auth) => auth.token);
+  const { isSignedIn } = useSignInStatus();
+  const queryClient = useQueryClient();
+  const clearAuthData = useAuth((auth) => auth.clearAuthData);
+
+  const memeSeedsQuery = useQuery({
+    queryKey: QueryKeyGenerator.SwipeableMemes(),
+    queryFn: async ({ queryKey }) => {
+      if (!authToken) {
+        throw new Error('User not authenticated!');
+      }
+
+      const { isLastBatch, list } = await getSwipeableContent({
+        authToken,
+      });
+
+      const previousData = queryClient.getQueryData<QueryData>(queryKey);
+
+      // TODO: Handle de-duplication.
+      if (previousData) {
+        const oldList = previousData.list;
+        if (!oldList) {
+          throw new Error(
+            'Content/meme list inside previously saved data was not found!'
+          );
+        }
+
+        const set = previousData.previouslySwipedSet ?? new Set<number>();
+
+        const newList = [] as SwipeableItem[];
+        for (const item of list) {
+          if (!set.has(item.id)) {
+            newList.push(item);
+            set.add(item.id);
+          } else {
+            if (
+              item.id === 16 ||
+              [
+                'exhaustion_prompt_for_purchase',
+                'exhaustion_with_enough_profiles',
+                'exhaustion_without_profiles',
+                'user_per_day_exhaustion',
+              ].includes(item.bucket)
+            ) {
+              newList.push(item);
+            }
+            console.log('duplicate', item.id);
+          }
+        }
+        return {
+          list: [...oldList, ...newList],
+          isFinalSuggestion: isLastBatch,
+          previouslySwipedSet: set,
+        };
+      } else {
+        const finalList = [] as SwipeableItem[];
+        const set = new Set<number>();
+        for (const item of list) {
+          if (!set.has(item.id)) {
+            set.add(item.id);
+            finalList.push(item);
+          } else {
+            if (
+              item.id === 16 ||
+              [
+                'exhaustion_prompt_for_purchase',
+                'exhaustion_with_enough_profiles',
+                'exhaustion_without_profiles',
+                'user_per_day_exhaustion',
+              ].includes(item.bucket)
+            ) {
+              finalList.push(item);
+            }
+            console.log('duplicate first time', item.id);
+          }
+        }
+        return {
+          list: finalList,
+          isFinalSuggestion: isLastBatch,
+          previouslySwipedSet: set,
+        };
+      }
+    },
+    cacheTime: Infinity,
+    staleTime: Infinity,
+    enabled: isSignedIn,
+    refetchOnReconnect: false,
+    refetchOnWindowFocus: false,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
+    onError: (error: Error) => {
+      if (error.message === 'Unauthorized') {
+        clearAuthData();
+      }
+      Logger.error({
+        error: new Error('Failed to fetch swipeable memes'),
+      });
+    },
+    ...options,
+  });
+
+  return memeSeedsQuery;
+};
+
+export default useSwipeableContent;
+export type {
+  QueryData as SwipeableContentQueryData,
+  SwipeableItem as SwipeableContentItem,
+};

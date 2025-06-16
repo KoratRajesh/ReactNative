@@ -1,0 +1,195 @@
+import type { Compliment, ComplimentRaw, MatchReaction } from '@types';
+import { CamelCasedPropertiesDeep } from 'type-fest';
+import { AvailableItemRaw } from '../products/types';
+import { MatchRaw } from '@api/v3/matches/types';
+
+export interface InviteCrushAPIResponse {
+  success: boolean;
+  data: {
+    message: 'ALREADY_INVITED';
+  };
+}
+
+interface BaseAPIPayload {
+  abortSignal?: AbortSignal;
+  authToken: string;
+}
+
+interface BaseAPIResponse {
+  success: boolean;
+}
+
+interface ReactToMatchData {
+  status: MatchReaction;
+  screenType: 'SCHMOOZED_YOU' | 'PENDING_MATCH' | 'PENDING_MATCH_SCM_YOU_REC';
+  matchReaction: MatchReaction;
+  popularProfileNudgeMeta?: {
+    nudgedFor: 'COMPLIMENT' | 'SUPERLIKE' | 'NA' | 'ALL'; // The action for which the user was nudged
+    userAction: 'SKIPPED' | 'REACTED' | 'NA'; // If reacted through nudge, send action accordingly, otherwise send SKIPPED
+    nudgePrompted: boolean; // If the user has been prompted for nudge
+  };
+  userActions?: {
+    compliments?: Compliment[];
+    isSuperliked?: boolean;
+  };
+  nudge_to_verify_meta?: { is_nudged: boolean };
+  complimentBuyDropOffNudgeMeta?: {
+    nudgeShown: boolean;
+  };
+}
+
+interface OtherUserFeedbackPayload {
+  artist_ids?: number[];
+  bio_prompt_responses?: {
+    prompt: string;
+    response: string;
+    is_external: boolean;
+  }[];
+  drinking_habit?: string;
+  height?: string;
+  hometown?: string;
+  language?: string[];
+  match_compatibility?: boolean;
+  movie_ids?: number[];
+  school?: string;
+  tv_show_ids?: number[];
+  ugc_memes_ids?: number[];
+  user_media_ids?: number[];
+  user_meme_insights_ids?: number[];
+  work?: string;
+}
+
+interface ReactToMatchAPIPayload extends BaseAPIPayload {
+  matchId: number;
+  payload: ReactToMatchData;
+}
+
+interface ReactToMatchAPIRawPayload {
+  status: boolean;
+  user_actions: {
+    compliments?: ComplimentRaw[];
+    is_superliked?: boolean;
+  };
+  screen_type: 'SCHMOOZED_YOU' | 'PENDING_MATCH' | 'PENDING_MATCH_SCM_YOU_REC';
+  match_reaction: MatchReaction;
+  nudge_to_verify_meta?: { is_nudged: boolean };
+  /*
+   Only required in pending match reactions and not is schmoozed you reactions
+   */
+  popular_profile_nudge_meta?: {
+    nudged_for: 'COMPLIMENT' | 'SUPERLIKE' | 'NA'; // The action for which the user was nudged
+    user_action: 'SKIPPED' | 'REACTED' | 'NA'; // If reacted through nudge, send action accordingly, otherwise send SKIPPED
+    nudge_prompted: boolean; // If the user has been prompted for nudge
+  };
+  compliment_buy_drop_off_nudge_meta?: {
+    nudge_shown: boolean;
+  };
+}
+
+type ReactToMatchAPIResponse = {
+  success: boolean;
+  data: {
+    purchased_item_details: AvailableItemRaw;
+  };
+};
+
+export interface InvitedCrushAPIRawResponse {
+  success: boolean;
+  data: InvitedCrushDataRaw;
+}
+
+type InvitedCrushDataRaw = {
+  candidate_details: {
+    name: string;
+    state:
+      | 'INVITE_SENT'
+      | 'CRUSH_ON_APP'
+      | 'NOT_COMPATIBLE'
+      | 'COMPATIBILITY_SURGE'
+      | 'LEFT_THE_APP'
+      | 'NOT_ACTIVE'
+      | 'USER_SCHMOOZED'
+      | 'USER_SNOOZED'
+      | 'MATCH_CREATED'
+      | 'OTHER_USER_SNOOZED'
+      | 'OTHER_USER_SCHMOOZED';
+    profile_photo: string;
+    chatroom_id: string;
+    crush_details: {
+      provider_meta: string;
+      description: string;
+      invited_date_msg: string;
+      name: string;
+    };
+  }[];
+  total_count: number;
+};
+
+type InvitedCrushData = CamelCasedPropertiesDeep<InvitedCrushDataRaw>;
+
+type GetMatchEquationAPIPayload = BaseAPIPayload;
+
+interface GetMatchEquationAPIResponse extends BaseAPIResponse {
+  data: { match_equation: number[] };
+}
+
+interface GetSingleSchmoozedYouMatchAPIPayload extends BaseAPIPayload {
+  otherUserId: number;
+}
+
+interface GetSingleSchmoozedYouMatchAPIResponse extends BaseAPIResponse {
+  data: MatchRaw;
+}
+
+interface GetSyFiltersAPIResponseRaw extends BaseAPIResponse {
+  data: {
+    only_verified_profiles: boolean;
+  };
+}
+
+interface UpdateSyFiltersPayload extends BaseAPIPayload {
+  payload: {
+    only_verified_profiles: boolean;
+  };
+}
+
+interface GetShowFeedbackAPIResponseRaw extends BaseAPIResponse {
+  success: boolean;
+  data: boolean;
+}
+
+interface GetShowFeedbackPayload extends BaseAPIPayload {
+  otherUserId: number;
+}
+interface MatchFeedbackPayload extends BaseAPIPayload {
+  payload: OtherUserFeedbackPayload;
+  otherUserId: number;
+}
+
+type GetSyFiltersAPIResponse =
+  CamelCasedPropertiesDeep<GetSyFiltersAPIResponseRaw>;
+
+type GetShowFeedbackAPIResponse =
+  CamelCasedPropertiesDeep<GetShowFeedbackAPIResponseRaw>;
+
+export type {
+  GetMatchEquationAPIPayload,
+  GetMatchEquationAPIResponse,
+  OtherUserFeedbackPayload,
+  GetShowFeedbackPayload,
+  GetShowFeedbackAPIResponse,
+  GetShowFeedbackAPIResponseRaw,
+  ReactToMatchAPIPayload,
+  ReactToMatchAPIRawPayload,
+  ReactToMatchAPIResponse,
+  ReactToMatchData,
+  InvitedCrushDataRaw,
+  InvitedCrushData,
+  GetSingleSchmoozedYouMatchAPIPayload,
+  GetSingleSchmoozedYouMatchAPIResponse,
+  GetSyFiltersAPIResponseRaw,
+  GetSyFiltersAPIResponse,
+  UpdateSyFiltersPayload,
+  MatchFeedbackPayload,
+  BaseAPIResponse,
+};

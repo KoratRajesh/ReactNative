@@ -1,0 +1,81 @@
+const MS_PER_DAY = 24 * 60 * 60 * 1000; // Number of milliseconds in a day
+
+const isWithinLast24Hours = (date: number): boolean => {
+  const now = Date.now();
+  return now - date < MS_PER_DAY;
+};
+
+const isWithinLastWeek = (date: number): boolean => {
+  const now = Date.now();
+  return now - date < 7 * MS_PER_DAY && !isWithinLast24Hours(date);
+};
+
+const isWithinLast30Days = (date: number): boolean => {
+  const now = Date.now();
+  return (
+    now - date < 30 * MS_PER_DAY &&
+    !isWithinLastWeek(date) &&
+    !isWithinLast24Hours(date)
+  );
+};
+
+const isWithinSameTimeFrame = (date1: number, date2: number): boolean => {
+  if (isWithinLast24Hours(date1) && isWithinLast24Hours(date2)) return true;
+  if (isWithinLastWeek(date1) && isWithinLastWeek(date2)) return true;
+  if (isWithinLast30Days(date1) && isWithinLast30Days(date2)) return true;
+  return false;
+};
+
+const getOrdinal = (n: number): string => {
+  if (n > 3 && n < 21) return 'th';
+  switch (n % 10) {
+    case 1:
+      return 'st';
+    case 2:
+      return 'nd';
+    case 3:
+      return 'rd';
+    default:
+      return 'th';
+  }
+};
+
+const formatDateVariants = (date = new Date()) => {
+  const monthNames = [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ];
+  const day = date.getDate();
+  const month = monthNames[date.getMonth()];
+  const yearShort = date.getFullYear().toString().slice(-2); // e.g., '25'
+  const monthYear = `${month}’${yearShort}`;
+  const sortMonthYear = `${month.slice(0, 3)}’${yearShort}`;
+  const fullDate = `${day}${getOrdinal(day)} ${month}’${yearShort}`;
+  return { sortMonthYear, monthYear, fullDate };
+};
+
+const getFormattedDate = (inputDate?: Date): string => {
+  const date = inputDate ?? new Date();
+  const day = date.getDate();
+  const month = date.toLocaleString('default', { month: 'long' });
+  return `${day}${getOrdinal(day)} ${month}`;
+};
+
+export {
+  isWithinLast24Hours,
+  isWithinLastWeek,
+  isWithinLast30Days,
+  isWithinSameTimeFrame,
+  getFormattedDate,
+  formatDateVariants,
+};

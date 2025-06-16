@@ -1,0 +1,85 @@
+import { AnalyticsManager, EventEnum } from '@managers';
+import { BaseButton, ScreenFrame, Show, StyledText } from '@components';
+import { ProfessionCard, ProfessionInput } from './components';
+import { Props, RenderProfessions } from './types';
+import { colors, dimensions } from '@foundation';
+
+import { ProfileProgressBar } from '@navigation/flows/Onboarding/components';
+import { View } from 'react-native';
+import { styles } from './styles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+const renderProfessions: RenderProfessions = [
+  { id: 1, name: 'Studying' },
+  { id: 2, name: 'Working' },
+];
+
+const ProfessionWrapper = ({
+  selectedProfession,
+  name,
+  isLoading,
+  isPaused,
+  nameSetter,
+  onSubmit,
+  setSelectedProfession,
+}: Props) => {
+  const { top } = useSafeAreaInsets();
+  const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
+  const isNameEmpty = !name.school && !name.work;
+  const buttonLabel = isNameEmpty ? 'Skip' : 'Continue';
+
+  const renderedProfessions = renderProfessions.map((profession) => {
+    const isSelected = selectedProfession === profession.name;
+    const selectProfession = () => {
+      setSelectedProfession(profession.name);
+
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.OnboardingOccupation,
+        eventName: 'Selected',
+        properties: {
+          profession: profession.name,
+        },
+      });
+    };
+    return (
+      <ProfessionCard
+        key={profession.id}
+        isSelected={isSelected}
+        profession={profession.name}
+        onChange={selectProfession}
+      />
+    );
+  });
+  return (
+    <ScreenFrame screenName="Onboarding">
+      <View style={[styles.contentWrapper, contentWrapperStyle]}>
+        <ProfileProgressBar progress={4} />
+        <View style={styles.metaText}>
+          <StyledText variant="h3">📖 What are you doing currently?</StyledText>
+          <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
+            Help potential matches know more about you
+          </StyledText>
+        </View>
+        <View style={styles.professionWrapper}>{renderedProfessions}</View>
+        <ProfessionInput
+          name={selectedProfession == 'Studying' ? name.school : name.work}
+          selectedProfession={selectedProfession}
+          setName={nameSetter}
+        />
+        <Show when={!!selectedProfession}>
+          <View style={styles.buttonWrapper}>
+            <BaseButton
+              isDisabled={isLoading}
+              // eslint-disable-next-line react/jsx-no-leaked-render
+              isLoading={isLoading && !isPaused}
+              label={buttonLabel}
+              onPress={onSubmit}
+            />
+          </View>
+        </Show>
+      </View>
+    </ScreenFrame>
+  );
+};
+
+export default ProfessionWrapper;

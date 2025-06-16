@@ -1,0 +1,123 @@
+import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
+import {
+  BottomModal,
+  BottomModalRef,
+  BottomSheet,
+  BottomSheetRef,
+  StyledText,
+} from '@components';
+import BottomSheetContent from './BottomSheetContent';
+
+import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
+
+import type { FieldRef } from '../types';
+import { BasicDetailsTile } from '../../BasicDetailsTile';
+
+import { Props } from './types';
+import Toast from 'react-native-toast-message';
+import { Keyboard, Pressable, View } from 'react-native';
+import styles from './styles';
+
+const SchoolField = forwardRef<FieldRef, Props>(
+  ({ isUnderAge, onSave }, ref) => {
+    const { data: school = '' } = useUserDetailsQuery({
+      select: (userData) => userData.school ?? '',
+      notifyOnChangeProps: ['data'],
+    });
+    const [isForUpdate, setIsForUpdate] = useState(false);
+
+    const { mutateAsync, isLoading } = useUserDetailsMutation({
+      onError: () => {
+        Toast.show({
+          text1: 'Failed to save school. Please try again later.',
+          type: 'warningToast',
+        });
+      },
+      onSuccess: () => {
+        if (school.length) onSave();
+      },
+    });
+    const updateSchool = async (newSchool: string) => {
+      await mutateAsync({ school: newSchool });
+
+      onClose();
+    };
+    const bottomSheetRef = useRef<BottomSheetRef>(null);
+
+    useImperativeHandle(ref, () => ({
+      onAddField: () => {
+        setIsForUpdate(!!school?.length);
+        bottomSheetRef.current?.present();
+      },
+    }));
+    const onClose = () => {
+      Keyboard.dismiss();
+      setTimeout(() => {
+        bottomSheetRef.current?.dismiss();
+      }, 200);
+    };
+
+    const hasData = school.length > 0;
+    const menuSheetRef = useRef<BottomModalRef>(null);
+    const openMenuSheet = () => {
+      menuSheetRef.current?.present();
+    };
+    const closeMenuAndDeleteSchool = () => {
+      menuSheetRef.current?.dismiss();
+      mutateAsync({ school: '' });
+    };
+    const closeMenuAndOpenBottomSheet = () => {
+      menuSheetRef.current?.dismiss();
+      bottomSheetRef.current?.present();
+    };
+
+    return (
+      <>
+        <BasicDetailsTile
+          field={isUnderAge ? 'School' : 'College'}
+          value={school}
+          onPress={() => {
+            setIsForUpdate(!!school?.length);
+            if (hasData) {
+              openMenuSheet();
+            } else {
+              bottomSheetRef.current?.present();
+            }
+          }}
+        />
+        <BottomSheet ref={bottomSheetRef} name="schoolSheet">
+          <BottomSheetContent
+            initialValue={school}
+            isForUpdate={isForUpdate}
+            isLoading={isLoading}
+            onClose={onClose}
+            onSave={updateSchool}
+          />
+        </BottomSheet>
+        <BottomModal ref={menuSheetRef}>
+          <View style={styles.menu}>
+            <Pressable
+              style={styles.menuOption}
+              onPress={closeMenuAndOpenBottomSheet}
+            >
+              <StyledText style={styles.optionText} variant="b1-m">
+                Update your college
+              </StyledText>
+            </Pressable>
+            <View style={styles.divider} />
+            <Pressable
+              style={styles.menuOption}
+              onPress={closeMenuAndDeleteSchool}
+            >
+              <StyledText style={styles.deleteOptionText} variant="b1-m">
+                Remove this section
+              </StyledText>
+            </Pressable>
+          </View>
+        </BottomModal>
+      </>
+    );
+  }
+);
+
+export default SchoolField;

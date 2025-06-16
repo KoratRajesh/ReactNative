@@ -1,0 +1,24 @@
+import { StyleSheet } from 'react-native';
+
+import { colors, dimensions, gridSystem } from '@foundation';
+
+const styles = StyleSheet.create({
+  buttonWrapper: { paddingHorizontal: gridSystem.screenGrid.horizontalPadding },
+  header: { gap: dimensions[2] },
+  headerDescription: { color: colors.typography.onyx },
+  headerWrapper: {
+    gap: dimensions[6],
+    paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
+  },
+  list: {
+    gap: dimensions[10],
+    paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
+  },
+  wrapper: {
+    flex: 1,
+    gap: dimensions[8],
+    position: 'relative',
+  },
+});
+
+export default styles;

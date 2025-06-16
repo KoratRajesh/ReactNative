@@ -1,0 +1,111 @@
+import { Pressable, View } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
+import FastImage from '@d11/react-native-fast-image';
+import { sortChatRoomList, useUserDetailsQuery } from '@hooks';
+import { Show, StyledText } from '@components';
+
+import styles from './styles';
+import { Props } from './types';
+import { colors } from '@foundation';
+import { useRealm } from '@realm/react';
+import { ChatRoom } from '@types';
+
+const ITEMS_TO_RENDER = 4;
+
+const AvatarList = ({ onSharePress }: Props) => {
+  const { data: userId = 0 } = useUserDetailsQuery({
+    select: (data) => data.userId,
+  });
+
+  const realm = useRealm();
+  const [chatList, setChatList] = useState<ChatRoom[]>([]);
+  useEffect(() => {
+    const messageObject = realm.objects('Chatroom');
+    const filteredObjects = messageObject.filtered(
+      'type IN $0  AND isArchived != true AND isDeleted != true',
+      ['MATCH', 'FRIEND']
+    );
+
+    setChatList(
+      sortChatRoomList(
+        (
+          filteredObjects.map((m) =>
+            JSON.parse(m.chatroom as string)
+          ) as ChatRoom[]
+        ).filter((c) => c.invisibleToUserIds?.length === 0)
+      )
+    );
+    filteredObjects.addListener((collection) => {
+      setChatList(
+        sortChatRoomList(
+          collection.map((m) => JSON.parse(m.chatroom as string)) as ChatRoom[]
+        ).filter((c) => c.invisibleToUserIds?.length === 0)
+      );
+    });
+    return () => {
+      filteredObjects.removeAllListeners();
+    };
+  }, [realm]);
+
+  const profileUrls: string[] = useMemo(() => {
+    // Get the profilePicUrl of each user in the filtered list
+    const result: string[] = chatList.slice(0, ITEMS_TO_RENDER).map((room) => {
+      const user = room.userList.find((user) => user.userId !== userId);
+      return user?.profilePicUrl as string;
+    });
+    if (chatList.length > ITEMS_TO_RENDER) {
+      result[ITEMS_TO_RENDER - 1] = 'extra';
+    }
+    return result;
+  }, [chatList, userId]);
+
+  return (
+    <Show when={profileUrls.length > 0}>
+      <Pressable style={styles.chatsWrapper} onPress={onSharePress}>
+        <StyledText style={styles.shareText} variant="b2-m">
+          Share with your matches
+        </StyledText>
+        <View style={{ flexDirection: 'row', paddingRight: 8 }}>
+          {profileUrls.map((item, index) => {
+            if (item == 'extra') {
+              return (
+                <View
+                  key={item}
+                  style={[
+                    styles.avatar,
+                    styles.countView,
+                    {
+                      position: 'relative',
+                      left: 8 * (profileUrls.length - index),
+                      zIndex: profileUrls.length - index,
+                    },
+                  ]}
+                >
+                  <StyledText style={{ color: colors.primary.yaleBlue }}>
+                    +{Math.min(9, chatList.length - ITEMS_TO_RENDER + 1)}
+                  </StyledText>
+                </View>
+              );
+            }
+            return (
+              <FastImage
+                key={item}
+                source={{ uri: item }}
+                style={[
+                  styles.avatar,
+                  {
+                    position: 'relative',
+                    left: 8 * (profileUrls.length - index),
+                    zIndex: profileUrls.length - index,
+                  },
+                ]}
+              />
+            );
+          })}
+        </View>
+      </Pressable>
+    </Show>
+  );
+};
+
+export default AvatarList;

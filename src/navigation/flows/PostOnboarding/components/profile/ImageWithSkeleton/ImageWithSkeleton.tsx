@@ -1,0 +1,58 @@
+import { useReducer } from 'react';
+import { View } from 'react-native';
+import FastImage from '@d11/react-native-fast-image';
+
+import { Show } from '@components';
+
+import styles from './styles';
+
+import type { Props } from './types';
+import { colors } from '@foundation';
+
+const greenBg = '#EDFAC5';
+const ImageWithSkeleton = ({
+  source,
+  style,
+  resizeMode = 'cover',
+  variant = 'blue',
+  imageStyle = {},
+  ...props
+}: Props) => {
+  const [isImageLoaded, markImageAsLoaded] = useReducer(() => true, false);
+
+  return (
+    <View style={[styles.wrapper, style]} {...props}>
+      <FastImage
+        resizeMode={resizeMode}
+        source={source}
+        style={[styles.image, imageStyle]}
+        onLoad={markImageAsLoaded}
+      />
+      <Show when={!isImageLoaded}>
+        <View
+          style={[
+            styles.imageFallbackWrapper,
+            {
+              backgroundColor:
+                variant === 'blue' ? colors.primary.blueShadesBlue_10 : greenBg,
+            },
+          ]}
+        >
+          <View style={[styles.image, styles.imageFallback]}>
+            <FastImage
+              resizeMode="contain"
+              style={styles.thumbnailIcon}
+              source={
+                variant === 'blue'
+                  ? require('@images/user-profile-edit-screen/empty-movies.webp')
+                  : require('@images/user-profile-edit-screen/empty-movies-green.webp')
+              }
+            />
+          </View>
+        </View>
+      </Show>
+    </View>
+  );
+};
+
+export default ImageWithSkeleton;

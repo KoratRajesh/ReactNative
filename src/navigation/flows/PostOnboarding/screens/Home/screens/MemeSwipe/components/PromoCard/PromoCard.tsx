@@ -1,0 +1,24 @@
+import CardFrame from '../CardFrame';
+import CardContent from '../CardContent';
+// import { colors } from '@foundation';
+
+import type { Props } from './types';
+
+const PromoCard = ({ data, isFirst }: Props) => {
+  const isVideo = data.type === 'video';
+
+  return (
+    <CardFrame>
+      {/* TODO: Replace hardcoded blurhash value with actual value. */}
+      <CardContent
+        blurhash="9JCZRy01"
+        // isMuted={d}
+        contentUrl={data.contentUrl}
+        isVideo={isVideo}
+        shouldPlayVideo={isFirst}
+      />
+    </CardFrame>
+  );
+};
+
+export default PromoCard;

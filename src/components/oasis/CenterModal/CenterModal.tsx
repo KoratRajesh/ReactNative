@@ -1,0 +1,49 @@
+import { forwardRef, useCallback, useImperativeHandle, useState } from 'react';
+import { Modal, Pressable, View } from 'react-native';
+
+import styles from './styles';
+import { CenterModalRef, Props } from './types';
+
+const CenterModal = forwardRef<CenterModalRef, Props>(
+  ({ children, dismissible = true, onDismiss, ...props }, ref) => {
+    const [isVisible, setIsVisible] = useState(false);
+    const present = () => {
+      setIsVisible(true);
+    };
+    const dismiss = useCallback(() => {
+      if (onDismiss) {
+        onDismiss();
+      }
+      setIsVisible(false);
+    }, [onDismiss]);
+
+    useImperativeHandle(
+      ref,
+      () => ({
+        present,
+        dismiss,
+      }),
+      [dismiss]
+    );
+
+    const onClose = () => {
+      if (dismissible) dismiss();
+    };
+    return (
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={isVisible}
+        {...props}
+      >
+        <View style={styles.wrapper}>
+          <Pressable style={styles.bgWrapper} onPress={onClose} />
+          <View style={styles.innerWrapper}>{children}</View>
+        </View>
+      </Modal>
+    );
+  }
+);
+
+export default CenterModal;

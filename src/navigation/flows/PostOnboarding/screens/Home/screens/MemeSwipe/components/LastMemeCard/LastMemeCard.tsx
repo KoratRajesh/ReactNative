@@ -1,0 +1,213 @@
+import { AnalyticsManager, EventEnum } from '@managers';
+import { BaseButton, StyledText } from '@components';
+import { Modal, Platform, View } from 'react-native';
+import type { NavigationProp, Props } from './types';
+import { OfferVisibleOn, PurchasableGroupTypes } from '@types';
+import {
+  useAppAssets,
+  useFetchAvailableItems,
+  useFetchInitData,
+  useFetchOfferLimits,
+  useUserDetailsQuery,
+} from '@hooks';
+import { useEffect, useMemo, useRef, useState } from 'react';
+
+import CardFrame from '../CardFrame';
+import FastImage from '@d11/react-native-fast-image';
+import { LinearGradient } from 'expo-linear-gradient';
+import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
+import { QueryKeyGenerator } from '@utils';
+import { gradients } from '@foundation';
+import styles from './styles';
+import { useNavigation } from '@react-navigation/native';
+import { useQueryClient } from '@providers';
+
+/**
+ 1. For two_x_memes_activated, we will keep one modal
+ 2. After purchase [two_x_memes_exhausted], blue wala variant
+ 3. Common case for exhaustion_with_enough_profiles,exhaustion_with_enough_profiles,user_per_day_exhaustion,exhaustion_prompt_for_purchase
+ */
+
+const MEMEDATA = {
+  user_per_day_exhaustion: {
+    title: "You're out of memes for today!",
+    metaText: `You can swipe memes at 12 AM ⏰ again. Or double your meme supply from today!`,
+    gradientColors: gradients.twoXMemeCommonGradient,
+  },
+  exhaustion_prompt_for_purchase: {
+    title: "You're out of memes for today!",
+    metaText: `You can swipe memes at 12 AM ⏰ again. Or double your meme supply from today!`,
+    gradientColors: gradients.twoXMemeCommonGradient,
+  },
+  two_x_memes_exhausted: {
+    title: 'You’re out of memes for today!',
+    metaText: `You’re out of 2x memes for the day. Swipe more memes at 12 AM ⏰`,
+    gradientColors: ['#010302', '#0B2D2A', '#196A62'],
+  },
+  exhaustion_without_profiles: {
+    title: "You're out of memes for today!",
+    metaText: `You can swipe memes at 12 AM ⏰ again. Or double your meme supply from today!`,
+    gradientColors: gradients.twoXMemeCommonGradient,
+  },
+  exhaustion_with_enough_profiles: {
+    title: 'You’re out of profiles for today',
+    metaText: `You can swipe memes at 12 AM ⏰ again. Or double your meme supply from today!`,
+    gradientColors: gradients.twoXMemeCommonGradient,
+  },
+};
+
+const genderMap = {
+  Male: 'two-x-men',
+  Female: 'two-x-women',
+  'Non-Binary': 'two-x-nb',
+};
+
+const LastMemeCard = ({ variant }: Props) => {
+  const { data: isMonetizationEnabled } = useFetchInitData({
+    select: (data) => data.isMonetizationEnabled,
+  });
+  const { data: gender } = useUserDetailsQuery({
+    select: (data) => data.gender,
+  });
+  const { data: assets } = useAppAssets({ select: (data) => data.other });
+  const assetUri = useMemo(() => {
+    if (!assets || !gender) return '';
+    return assets[genderMap[gender]];
+  }, [assets, gender]);
+  const queryClient = useQueryClient();
+  const { metaText, title, gradientColors } = MEMEDATA[variant];
+  const navigation = useNavigation<NavigationProp>();
+  const firstTimeRef = useRef(false);
+
+  const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
+  const [type, setType] = useState<PurchasableGroupTypes | ''>('');
+  const [invoiceTitle, setInvoiceTitle] = useState('');
+  const { data: offerLimits } = useFetchOfferLimits();
+  const { checkForSubscriptionOfferEligibility } = useFetchAvailableItems();
+  const onOfferPaymentSuccess = (
+    type: PurchasableGroupTypes | '',
+    label: string,
+    didBuyAnything: boolean
+  ) => {
+    if (!didBuyAnything) return;
+    setIsInvoiceModalVisible(true);
+    setType(type);
+    setInvoiceTitle(label);
+    queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
+    queryClient.invalidateQueries({
+      queryKey: QueryKeyGenerator.SwipeableMemes(),
+    });
+  };
+
+  const onPaymentSuccess = (
+    type: PurchasableGroupTypes | '',
+    label: string,
+    didBuyAnything: boolean
+  ) => {
+    if (didBuyAnything) {
+      setType(type);
+      setInvoiceTitle(label);
+      setIsInvoiceModalVisible(true);
+      queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
+      queryClient.invalidateQueries({
+        queryKey: QueryKeyGenerator.SwipeableMemes(),
+      });
+    } else {
+      const isEligible = checkForSubscriptionOfferEligibility();
+      if (
+        (offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0 &&
+        isEligible &&
+        Platform.OS !== 'ios'
+      ) {
+        setTimeout(() => {
+          navigation.navigate('PremiumDiscount', {
+            groupType: 'TWO_X_MEMES',
+            fromScreen: OfferVisibleOn.MEME_SWIPE,
+            matchId: -1,
+            onSuccess: onOfferPaymentSuccess,
+          });
+        }, 1000);
+      }
+    }
+  };
+
+  const onPressHandler = () => {
+    if (!isMonetizationEnabled) {
+      //
+    } else {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.FeedScreen,
+        eventName: 'Get 2x memes v2',
+        properties: { variant },
+      });
+      navigation.navigate('Monetization', {
+        screen: 'Pricing',
+        params: {
+          groupType: 'TWO_X_MEMES',
+          isSwipeable: false,
+          onSuccess: onPaymentSuccess,
+        },
+      });
+    }
+  };
+
+  useEffect(() => {
+    if (!firstTimeRef.current) {
+      // AnalyticsManager.logEvent({
+      //   eventType: EventEnum.FeedScreen,
+      //   eventName: 'Exhaustion Popup',
+      //   properties: { variant },
+      // });
+      firstTimeRef.current = true;
+    }
+    if (!!type && !!invoiceTitle) {
+      setIsInvoiceModalVisible(true);
+    }
+  }, [invoiceTitle, type, variant]);
+  return (
+    <>
+      <CardFrame extraStyles={{ borderWidth: 0 }}>
+        <LinearGradient colors={gradientColors} style={{ flex: 1 }}>
+          <View style={styles.sectionWrapper}>
+            <FastImage source={{ uri: assetUri }} style={styles.genderImage} />
+          </View>
+          <View style={[styles.sectionWrapper, styles.bottomWrapper]}>
+            <FastImage
+              resizeMode="contain"
+              source={require('@images/user-profile/two-x-profile.webp')}
+              style={styles.logo}
+            />
+            <View style={styles.bottomContentWrapper}>
+              <View style={styles.textContainer}>
+                <StyledText style={styles.bottomTitle} variant="h3">
+                  {title}
+                </StyledText>
+                <StyledText style={styles.metaText} variant="b1-m">
+                  {metaText}
+                </StyledText>
+              </View>
+              <BaseButton
+                variant="offWhite"
+                label={
+                  variant === 'exhaustion_with_enough_profiles'
+                    ? 'Get 2x profiles'
+                    : 'Get 2x Memes'
+                }
+                onPress={onPressHandler}
+              />
+            </View>
+          </View>
+        </LinearGradient>
+      </CardFrame>
+      <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>
+        <PaymentInvoiceModal
+          title={invoiceTitle}
+          type={type}
+          onClose={() => setIsInvoiceModalVisible(false)}
+        />
+      </Modal>
+    </>
+  );
+};
+
+export default LastMemeCard;

@@ -1,0 +1,262 @@
+import { MemeInsightRaw } from '@api/v2/meme-insights/types';
+import { ComplimentRaw, Gender, Prompt } from '@types';
+import { CamelCasedPropertiesDeep } from 'type-fest';
+
+export interface GetAllMatchesAPIPayload {
+  abortSignal?: AbortSignal;
+  authToken: string;
+  appState: 'HAS_OPENED_APP' | 'IS_USING_APP';
+}
+
+export interface GetPendingMatchedPayload {
+  abortSignal?: AbortSignal;
+  authToken: string;
+}
+
+export interface GetPendingMatchAPIResponse {
+  success: boolean;
+  data: {
+    match_widget: MatchWidgetRaw;
+    pending_matches: MatchRaw[];
+    schmoozed_you_matches: MatchRaw[];
+    match_equation?: number[];
+  };
+}
+
+export interface GetSchmoozedYouAPIPayload {
+  abortSignal?: AbortSignal;
+  authToken: string;
+  limit: number;
+  offset: number;
+}
+
+export interface GetSchmoozedYouAPIResponse {
+  success: boolean;
+  data: {
+    total_count: number;
+    schmoozed_you_matches: { match_suggestion: MatchRaw; score: number }[];
+  };
+}
+
+export interface GetAllMatchesAPIResponse {
+  success: boolean;
+  data: DataRaw;
+}
+export interface DataRaw {
+  successful_matches: MatchRaw[];
+  pending_matches: MatchRaw[];
+  schmoozed_you_matches: MatchRaw[];
+  match_widget: MatchWidgetRaw;
+  total_schmoozed_you_matches_count: number;
+}
+
+export interface MatchWidgetRaw {
+  show_widget: boolean;
+  widget_details: WidgetDetailsRaw;
+}
+
+export interface WidgetDetailsRaw {
+  show_progress_bar?: boolean;
+  progress_bar_state?: ProgressBarStateRaw;
+  reacted_schmooze?: ReactedSchmoozeRaw;
+  reacted_snooze?: ReactedSnoozeRaw;
+}
+
+export interface ProgressBarStateRaw {
+  widget_text?: string;
+  meme_swipes?: number;
+  widget_user_photos?: string[];
+  show_plus_sign_after_photos?: boolean;
+}
+
+export interface ReactedSnoozeRaw {
+  widget_text?: string;
+  widget_user_photos?: string[];
+  show_plus_sign_after_photos?: boolean;
+}
+
+export interface ReactedSchmoozeRaw {
+  widget_text: string;
+  widget_user_photos: string[];
+  show_plus_sign_after_photos: boolean;
+  switch_to_custom_state: boolean;
+  custom_state_details: CustomStateDetailsRaw;
+}
+
+export interface CustomStateDetailsRaw {
+  min_post_interactions: number;
+  widget_text: string;
+  widget_user_photos: string[];
+}
+
+export interface MatchRaw {
+  other_user_profile: OtherUserProfileRaw;
+  invite_your_crush_details: InviteYourCrushDetailsRaw | null;
+  match_details: MatchDetailsRaw;
+  match_compatibility: MatchCompatibilityRaw;
+  match_user_actions: MatchUserActionsRaw;
+}
+
+export interface InviteYourCrushDetailsRaw {
+  invite_user_type: 'INVITEE' | 'INVITER';
+  invitee_name: string;
+  invitee_provider_meta: string;
+  description: string;
+  invited_date_msg: string;
+  invite_message: string;
+}
+export interface MatchUserActionsRaw {
+  compliments: ComplimentRaw[];
+  is_superliked: boolean;
+  has_crush: boolean;
+}
+
+export interface MatchCompatibilityRaw {
+  pov: PovRaw[];
+  show_card: boolean;
+  version: number;
+}
+
+export type CardDetailsRaw = {
+  compatible_tags?: {
+    tags: string[];
+    header: string;
+  };
+  common_insights?: {
+    prompt: string;
+  };
+  schmooze_predicts?: {
+    prompt: string;
+    prompt_header: string;
+  };
+};
+
+interface PovRaw {
+  post_id: number;
+  content_url: string;
+  content_blurhash: string;
+  prompt: string;
+  content_type: 'image' | 'video';
+  card_type: 'compatible_tags' | 'common_insights' | 'schmooze_predicts';
+  card_details: CardDetailsRaw;
+  thumbnail_url: string;
+}
+
+export interface MatchDetailsRaw {
+  humor_match_percentage: number;
+  chatroom_id: string;
+  other_user_status: boolean;
+  other_user_meta: OtherUserMetaRaw;
+  distance?: number;
+  location_text: string;
+}
+
+export interface OtherUserMetaRaw {
+  note_text: string;
+}
+
+export interface OtherUserProfileRaw {
+  activity_status: string | null;
+  nudge_to_verify: boolean;
+  prompt: string;
+  pronouns: string[];
+  user_media: UserMediaRaw[];
+  dob: Date;
+  user_id: number;
+  bio: string;
+  first_name: string;
+  gender: Gender;
+  ugc_user_data: UgcUserDataRaw;
+  watchlist: WatchlistRaw[];
+  artists: ArtistRaw[];
+  profile_completion_percentage: number;
+  memes: string[];
+  is_profile_verified: boolean;
+  occupational_status: string;
+  work: string;
+  school: string;
+  hometown: string;
+  dating_intentions: string;
+  religious_belief: string;
+  height: string;
+  drinking_habit: string;
+  smoking_habit: string;
+  languages: string[];
+  bio_prompt_responses: Prompt[];
+  popular_profile_meta: {
+    is_popular_profile: boolean;
+    body: string;
+    nudge_for: 'COMPLIMENT' | 'SUPERLIKE' | 'ALL';
+  };
+  compliment_buy_drop_off_nudge_meta?: {
+    should_nudge: boolean;
+  };
+  user_meme_insights: MemeInsightRaw[];
+}
+
+export interface ArtistRaw {
+  id: number;
+  external_id: string;
+  external_source: string;
+  title: string;
+  name: string;
+  thumbnail_url: string;
+}
+
+export interface MatchUgcMemesRaw {
+  ugc_meme_id: number;
+  url: string;
+  thumbnail_url: string;
+  media_type: 'image' | 'video';
+  has_audio: boolean;
+  content_blurhash: string;
+  is_pinned: boolean;
+}
+
+export interface UgcUserDataRaw {
+  right_swipes: string;
+  badge_url: string;
+  total_memes: string;
+  state: string;
+  type: 'UGC_FEATURED_CREATOR' | 'UGC_NORMAL_CREATOR';
+  profile_ugc_memes: {
+    total_count: number;
+    items: MatchUgcMemesRaw[];
+  };
+}
+
+export interface UserMediaRaw {
+  photo_url: string;
+  user_media_id: number;
+  media_type: string;
+  content_blurhash: string;
+  thumbnail_url: string;
+}
+
+export interface WatchlistRaw {
+  id: number;
+  external_id: number;
+  external_source: string;
+  title: string;
+  name: string;
+  thumbnail_url: string;
+  type: 'movies' | 'tv_shows';
+}
+
+export type MatchUserActions = CamelCasedPropertiesDeep<MatchUserActionsRaw>;
+export type MatchProfile = CamelCasedPropertiesDeep<MatchRaw>;
+export type IPov = CamelCasedPropertiesDeep<PovRaw>;
+export type IPovCardDetails = CamelCasedPropertiesDeep<CardDetailsRaw>;
+export type ReactedSchmooze = CamelCasedPropertiesDeep<ReactedSchmoozeRaw>;
+export type ReactedSnooze = CamelCasedPropertiesDeep<ReactedSnoozeRaw>;
+export type MatchUgcMemes = CamelCasedPropertiesDeep<MatchUgcMemesRaw>;
+export type OtherUserMedia = CamelCasedPropertiesDeep<UserMediaRaw>;
+export type UgcUserData = CamelCasedPropertiesDeep<UgcUserDataRaw>;
+export type InviteYourCrushDetails =
+  CamelCasedPropertiesDeep<InviteYourCrushDetailsRaw>;
+export type CustomStateDetails =
+  CamelCasedPropertiesDeep<CustomStateDetailsRaw>;
+export type Widget = ReactedSnooze & {
+  switchToCustomState?: boolean;
+  customStateDetails?: CustomStateDetails;
+};
