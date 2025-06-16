@@ -14,6 +14,7 @@ import { AnalyticsManager } from '@managers';
 import DeepLinking from '@navigation/DeepLinking';
 import { EventEnum } from '@managers';
 import FaceComparisonExample from 'examples/FaceComparisonExample';
+import FaceDetectionExample from '@components/FaceDetectionExample';
 import { Navigator } from '@navigation';
 import { Show } from '@components';
 import { colors } from '@foundation';
@@ -81,7 +82,8 @@ const App = () => {
   //     }).start();
   //   }
   // }, [updateModal, widthAnim]);
-  // return <FaceComparisonExample />; 
+  // return <FaceComparisonExample />;
+  return <FaceDetectionExample />;
   return (
     <>
       <View style={{ flex: 1, backgroundColor: colors.common.white }}>

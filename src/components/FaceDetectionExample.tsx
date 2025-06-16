@@ -1,3 +1,5 @@
+import * as MediaLibrary from 'expo-media-library';
+
 import {
   ActivityIndicator,
   Alert,
@@ -21,6 +23,8 @@ import {
   launchImageLibrary,
 } from 'react-native-image-picker';
 import React, { useEffect, useState } from 'react';
+
+import ImagePicker from 'react-native-image-crop-picker';
 
 const { width: screenWidth } = Dimensions.get('window');
 
@@ -85,7 +89,8 @@ const FaceDetectionExample: React.FC<FaceDetectionExampleProps> = ({
     }
   };
 
-  const selectImage = (imageNumber: 1 | 2) => {
+  const selectImage = async (imageNumber: 1 | 2) => {
+    await MediaLibrary.requestPermissionsAsync();
     const options = {
       mediaType: 'photo' as MediaType,
       quality: 0.8,
@@ -93,28 +98,46 @@ const FaceDetectionExample: React.FC<FaceDetectionExampleProps> = ({
       maxHeight: 1024,
       includeBase64: false,
     };
-
-    launchImageLibrary(options, (response: ImagePickerResponse) => {
-      if (response.didCancel || response.errorMessage) {
-        if (response.errorMessage) {
-          Alert.alert('Error', response.errorMessage);
-        }
-        return;
-      }
-
-      if (response.assets && response.assets[0]) {
-        const imageUri = response.assets[0].uri;
+    ImagePicker.openPicker({
+      width: 128,
+      height: 128,
+      cropping: false,
+      mediaType: 'photo',
+      compressImageQuality: 0.8,
+    })
+      .then((image) => {
         if (imageNumber === 1) {
-          setSelectedImage1(imageUri || null);
+          setSelectedImage1(image.path);
         } else {
-          setSelectedImage2(imageUri || null);
+          setSelectedImage2(image.path);
         }
+      })
+      .catch((error) => {
+        if (error.code !== 'E_PICKER_CANCELLED') {
+          Alert.alert('Error', 'Failed to select image');
+        }
+      });
+    // launchImageLibrary(options, (response: ImagePickerResponse) => {
+    //   if (response.didCancel || response.errorMessage) {
+    //     if (response.errorMessage) {
+    //       Alert.alert('Error', response.errorMessage);
+    //     }
+    //     return;
+    //   }
 
-        // Clear previous results when new image is selected
-        setDetectionResult(null);
-        setComparisonResult(null);
-      }
-    });
+    //   if (response.assets && response.assets[0]) {
+    //     const imageUri = response.assets[0].uri;
+    //     if (imageNumber === 1) {
+    //       setSelectedImage1(imageUri || null);
+    //     } else {
+    //       setSelectedImage2(imageUri || null);
+    //     }
+
+    //     // Clear previous results when new image is selected
+    //     setDetectionResult(null);
+    //     setComparisonResult(null);
+    //   }
+    // });
   };
 
   const detectFaces = async (imagePath: string) => {
