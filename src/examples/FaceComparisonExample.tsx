@@ -53,6 +53,9 @@ const FaceComparisonExample: React.FC = () => {
     setComparisonResult(null);
   };
   console.log('comparisonResult', comparisonResult);
+  if(Array.isArray(comparisonResult) && comparisonResult.length>0){
+    comparisonResult.sort((a,b)=>(b.similarity||0)-(a.similarity||0));
+  }
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Face Comparison Example</Text>

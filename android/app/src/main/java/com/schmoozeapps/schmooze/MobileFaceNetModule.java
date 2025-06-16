@@ -31,6 +31,8 @@ import android.graphics.Rect;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.*;
 import java.util.concurrent.TimeUnit;
 import com.facebook.react.bridge.WritableArray;
 import com.facebook.react.bridge.WritableMap;
@@ -116,46 +118,65 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
 
             WritableArray results = Arguments.createArray();
 
-            for (int i = 0; i < imagePaths.size(); i++) {
-                String imagePath = imagePaths.get(i);
-                WritableMap faceResult = Arguments.createMap();
-                String galleryFaceLocal = "";
-                try {
-                    // Load gallery image
-                    Bitmap galleryBitmap = getBitmapFromString(imagePath);
-                    if (galleryBitmap == null) {
-                        faceResult.putString("similarity", "-1.0");
-                    } else {
-                        // Detect face in gallery image
-                        Bitmap galleryFace = detectAndCropFace(galleryBitmap);
-                        galleryFaceLocal = saveBitmapToLocal(galleryFace);
-                        if (galleryFace == null) {
-                            faceResult.putString("similarity", "-2.0");
-                        } else {
-                            // Compare faces
-                            float similarity = mobileFaceNet.compare(face1, galleryFace);
-                            faceResult.putDouble("similarity", similarity);
-                            System.out.println("Gallery image " + i + " similarity: " + similarity);
 
-                            if (galleryFace != galleryBitmap) {
+// Get number of threads based on available CPU cores
+            int numThreads = Math.min(Runtime.getRuntime().availableProcessors(), 6);
+            ExecutorService executor = Executors.newFixedThreadPool(numThreads);
+
+            List<Future<WritableMap>> futures = new ArrayList<>();
+
+            for (int i = 0; i < imagePaths.size(); i++) {
+                final int index = i;
+                final String imagePath = imagePaths.get(index);
+
+                futures.add(executor.submit(() -> {
+                    WritableMap faceResult = Arguments.createMap();
+                    String galleryFaceLocal = "";
+
+                    try {
+                        // Load gallery image
+                        Bitmap galleryBitmap = getBitmapFromString(imagePath);
+                        if (galleryBitmap == null) {
+                            faceResult.putString("similarity", "-1.0");
+                        } else {
+                            // Detect and crop face
+                            Bitmap galleryFace = detectAndCropFace(galleryBitmap);
+                            if (galleryFace == null) {
+                                faceResult.putString("similarity", "-2.0");
+                            } else {
+                                galleryFaceLocal = saveBitmapToLocal(galleryFace);
+                                float similarity = mobileFaceNet.compare(face1, galleryFace);
+                                faceResult.putDouble("similarity", similarity);
+                                System.out.println("Gallery image " + index + " similarity: " + similarity);
                                 galleryFace.recycle();
                             }
+                            galleryBitmap.recycle();
                         }
-
-                        galleryBitmap.recycle();
+                    } catch (Exception e) {
+                        System.err.println("Error processing gallery image " + index + ": " + e.getMessage());
+                        faceResult.putString("similarity", "-69");
                     }
 
-                } catch (Exception e) {
-                    System.err.println("Error processing gallery image " + i + ": " + e.getMessage());
-                    faceResult.putString("similarity", "-69");
-                }
+                    faceResult.putString("providedImage", face1Local);
+                    faceResult.putString("galleryImage", galleryFaceLocal);
+                    faceResult.putString("actualGalleryImage", imagePath);
+                    System.out.println("galleryImage: " + faceResult.getString("galleryImage"));
 
-                faceResult.putString("providedImage", face1Local);
-                faceResult.putString("galleryImage", galleryFaceLocal);
-                faceResult.putString("actualGalleryImage", imagePath);
-                System.out.println("galleryImage: "+ faceResult.getString("galleryImage"));
-                results.pushMap(faceResult);
+                    return faceResult;
+                }));
             }
+
+// Collect results
+            for (Future<WritableMap> future : futures) {
+                try {
+                    WritableMap faceResult = future.get(); // Blocks until task is done
+                    results.pushMap(faceResult);
+                } catch (Exception e) {
+                    System.err.println("Error getting face result: " + e.getMessage());
+                }
+            }
+
+            executor.shutdown();
 
             // Clean up input face bitmap
             if (face1 != bmp1) {
