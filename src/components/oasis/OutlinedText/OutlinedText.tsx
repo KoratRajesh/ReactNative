@@ -335,7 +335,7 @@ const OutlinedTextIOS = ({
   return (
     <View style={[styles.wrapper, wrapperStyle]}>
       {textDimensions.width > 0 && textDimensions.height > 0 ? (
-        <Svg height={textDimensions.height} width={textDimensions.width}>
+        <Svg height={textDimensions.height} width={textDimensions.width + 1}>
           <SvgText
             fill={shadowColor}
             fillOpacity={shadowOpacity}
@@ -345,8 +345,8 @@ const OutlinedTextIOS = ({
             letterSpacing={letterSpacing}
             stroke={outlineColor}
             strokeWidth={outlineThickness}
-            textAnchor="middle"
-            x={textDimensions.width / 2 + shadowOffsetX}
+            textAnchor="start"
+            x={shadowOffsetX}
             y={textDimensions.height / 2 + fontSize / 3}
             {...props}
           >
@@ -358,8 +358,8 @@ const OutlinedTextIOS = ({
             fontSize={fontSize}
             fontWeight={fontWeight}
             letterSpacing={letterSpacing}
-            textAnchor="middle"
-            x={textDimensions.width / 2}
+            textAnchor="start"
+            x={0}
             y={textDimensions.height / 2 + fontSize / 3}
             {...props}
           >
