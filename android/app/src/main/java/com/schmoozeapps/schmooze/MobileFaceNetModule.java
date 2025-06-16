@@ -176,7 +176,7 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
                 }
             }
 
-            executor.shutdown();
+
 
             // Clean up input face bitmap
             if (face1 != bmp1) {
@@ -192,6 +192,7 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
             e.printStackTrace();
             promise.reject("COMPARISON_ERROR", e.getMessage());
         }
+        executor.shutdown();
     }
     private Bitmap detectAndCropFace(Bitmap bitmap) {
         if (bitmap == null) {
