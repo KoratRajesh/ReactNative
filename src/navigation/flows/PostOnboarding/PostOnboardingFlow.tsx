@@ -1092,6 +1092,11 @@ const PostOnboardingFlow = () => {
     });
   }, [client]);
 
+  const onFreeComplimentAdd = () => {
+    initMutate({ isFreeComplimentAvailable: true });
+    refetchAvailableItems();
+  };
+
   const checkForSchmoozedYouMatches = useCallback(
     (firstTime?: boolean) => {
       if (!schmoozedYouMatchList?.length) return;
@@ -1210,6 +1215,19 @@ const PostOnboardingFlow = () => {
     },
     [refetchAvailableItems]
   );
+
+  const handleFreeComplimentNotifTap = useCallback(() => {
+    client.setQueryData(
+      QueryKeyGenerator.Intervention(),
+      (data: InterventionQueryData) => {
+        return {
+          ...data,
+          showFreeComplimentCard: true,
+        };
+      }
+    );
+  }, [client]);
+
   const handleSupportChatRouting = useCallback(() => {
     navigation.navigate('CustomerSupport', {
       screen: 'CsFaq',
@@ -1416,6 +1434,9 @@ const PostOnboardingFlow = () => {
       } else if (message.data['type']) {
         const type = message.data['type'];
         switch (type) {
+          case 'ENGAGEMENT_FREE_COMPLIMENT':
+            handleFreeComplimentNotifTap();
+            break;
           case 'purchased-items-refetch':
             handlePurchaseItemsRefetch(message);
             break;
@@ -1471,6 +1492,7 @@ const PostOnboardingFlow = () => {
     [
       availableCommunities?.data.length,
       client,
+      handleFreeComplimentNotifTap,
       handlePurchaseItemsRefetch,
       handleSYRefetch,
       navigation,
@@ -1485,6 +1507,7 @@ const PostOnboardingFlow = () => {
     async (message: FirebaseMessagingTypes.RemoteMessage) => {
       navigationCheckedforSchmoozedYou.current = true;
       if (!message.data) return;
+      console.log('======>333 ' + JSON.stringify(message.data));
       if (message.data['campaign_code']) {
         notificationMutate({
           campaignCode: message.data['campaign_code'] as string,
@@ -1496,6 +1519,9 @@ const PostOnboardingFlow = () => {
         const type = message.data['type'];
 
         switch (type) {
+          case 'ENGAGEMENT_FREE_COMPLIMENT':
+            handleFreeComplimentNotifTap();
+            break;
           case 'chat':
             navigationCheckedforSchmoozedYou.current = true;
             handleChatRouting(message.data, false);
@@ -1535,6 +1561,7 @@ const PostOnboardingFlow = () => {
     [
       handleChatRouting,
       handleCommunityChatRouting,
+      handleFreeComplimentNotifTap,
       handlePurchaseItemsRefetch,
       handleSupportChatRouting,
       navigation,
@@ -1547,6 +1574,7 @@ const PostOnboardingFlow = () => {
     async (message: FirebaseMessagingTypes.RemoteMessage) => {
       navigationCheckedforSchmoozedYou.current = true;
       if (!message.data) return;
+      console.log('======>111 ' + JSON.stringify(message.data));
       if (message.data['campaign_code']) {
         notificationMutate({
           campaignCode: (message.data['campaign_code'] as string) ?? '',
@@ -1559,6 +1587,9 @@ const PostOnboardingFlow = () => {
       } else if (message.data['type']) {
         const type = message.data['type'];
         switch (type) {
+          case 'ENGAGEMENT_FREE_COMPLIMENT':
+            handleFreeComplimentNotifTap();
+            break;
           case 'schmoozed-you-match': {
             showMatchToastRef.current = true;
             const userId = message.data['other_user_id'] as string;
@@ -1627,6 +1658,7 @@ const PostOnboardingFlow = () => {
       checkForSchmoozedYouMatches,
       handleChatRouting,
       handleCommunityChatRouting,
+      handleFreeComplimentNotifTap,
       handlePurchaseItemsRefetch,
       handleSYRefetch,
       handleSupportChatRouting,
@@ -2561,6 +2593,11 @@ const PostOnboardingFlow = () => {
                 showModal: true,
                 title: interventionData.modal_meta.title,
               });
+            } else if (
+              interventionData.type === 'ENGAGEMENT' &&
+              interventionData.subtype === 'FREE_COMPLIMENT'
+            ) {
+              onFreeComplimentAdd();
             }
             if (!interventionData.is_consumed) {
               const currentTimeStamp = Date.now();

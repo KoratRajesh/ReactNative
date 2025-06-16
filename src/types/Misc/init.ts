@@ -232,6 +232,7 @@ interface Init_Raw {
     empty_state_text: string;
     empty_state_images: string[];
   };
+  free_compliment_screen_max_view: number;
 }
 
 interface UgcPublishSection {
@@ -315,6 +316,9 @@ interface UserAppConfig {
   memeVibeModalShown: boolean;
   shownInsightTabTooltip: boolean;
   shownInsightTabIntro: boolean;
+  isFreeComplimentAvailable: boolean;
+  shownFreeComplimentAddedHeader: boolean;
+  freeComplimentCardViewCount: number;
 }
 
 interface Chat {

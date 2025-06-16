@@ -21,6 +21,7 @@ import {
   useLocalComplimentData,
   useFetchOfferLimits,
   useMatchFeedbackNudge,
+  useInitDataMutation,
 } from '@hooks';
 
 import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
@@ -62,6 +63,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   const { mutate } = useReactToMatchMutation({
     onSuccess: (data) => {
       const complimentsLeft = data.itemsAvailable.compliment;
+      updateFreeComplimentState();
       setTimeout(() => {
         Toast.show({
           topOffset: top * 2,
@@ -79,6 +81,17 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       }, 1500);
     },
   });
+
+  const { mutate: initMutate } = useInitDataMutation();
+  const { data: config } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+    notifyOnChangeProps: ['data'],
+  });
+  const updateFreeComplimentState = () => {
+    if (config?.isFreeComplimentAvailable ?? false) {
+      initMutate({ isFreeComplimentAvailable: false });
+    }
+  };
 
   const [type, setType] = useState<PurchasableGroupTypes | ''>('');
   const { data: localComplimentData } = useLocalComplimentData();

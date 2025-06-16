@@ -1,10 +1,11 @@
 import { View, Image, StyleSheet, Pressable } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
-import { StyledText, UptrendIcon } from '@components';
+import { Show, StyledText, UptrendIcon } from '@components';
 import { colors } from '@foundation';
 import styles from './styles';
 import { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { useFetchInitData } from '@hooks';
 
 const assetMap = {
   COMPLIMENT: {
@@ -25,6 +26,12 @@ const PopularProfileModal = ({
   userId,
   metaText: { header, body },
 }: Props) => {
+  const { data: config } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+    notifyOnChangeProps: ['data'],
+  });
+  const haveFreeCompliment = config?.isFreeComplimentAvailable ?? false;
+
   const onActionButtonPress = (action: 'superlike' | 'compliment') => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.PopularProfile,
@@ -39,6 +46,15 @@ const PopularProfileModal = ({
     }
   };
 
+  const onPressFreeCompliment = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.PopularProfile, //Popular profile
+      eventName: 'Free compliments',
+      properties: { userId },
+    });
+    onPressCompliment();
+  };
+
   return (
     <View style={styles.wrapper}>
       <Pressable style={styles.bgWrapper} onPress={onDismiss} />
@@ -46,40 +62,64 @@ const PopularProfileModal = ({
         <ProfileImage uri={uri} />
         <View style={styles.infoWrap}>
           <StyledText style={styles.text} variant="h3">
-            {header}
+            {`${
+              haveFreeCompliment ? 'You’ve got 1 free compliment today' : header
+            }`}
           </StyledText>
           <StyledText
             style={{ color: colors.typography.onyx, textAlign: 'center' }}
             variant="b2-m"
           >
-            {body}
+            {`${
+              haveFreeCompliment ? 'Use your charm and win them over' : body
+            }`}
           </StyledText>
         </View>
         <View style={styles.section}>
-          <Pressable
-            style={styles.leftButtonWrapper}
-            onPress={() => onActionButtonPress('superlike')}
+          <Show
+            when={!haveFreeCompliment}
+            fallback={
+              <Pressable
+                style={styles.rightButtonWrapper}
+                onPress={onPressFreeCompliment}
+              >
+                <FastImage
+                  source={assetMap['COMPLIMENT']['icon']}
+                  style={[styles.flashIcon, { top: 2 }]}
+                />
+                <StyledText style={styles.rightBtnText} variant="h4">
+                  Use free compliment
+                </StyledText>
+              </Pressable>
+            }
           >
-            <FastImage
-              source={assetMap['SUPERLIKE']['icon']}
-              style={styles.flashIcon}
-            />
-            <StyledText style={styles.leftBtnText} variant="h4">
-              {assetMap['SUPERLIKE']['label']}
-            </StyledText>
-          </Pressable>
-          <Pressable
-            style={styles.rightButtonWrapper}
-            onPress={() => onActionButtonPress('compliment')}
-          >
-            <FastImage
-              source={assetMap['COMPLIMENT']['icon']}
-              style={[styles.flashIcon, { top: 2 }]}
-            />
-            <StyledText style={styles.rightBtnText} variant="h4">
-              {assetMap['COMPLIMENT']['label']}
-            </StyledText>
-          </Pressable>
+            <>
+              <Pressable
+                style={styles.leftButtonWrapper}
+                onPress={() => onActionButtonPress('superlike')}
+              >
+                <FastImage
+                  source={assetMap['SUPERLIKE']['icon']}
+                  style={styles.flashIcon}
+                />
+                <StyledText style={styles.leftBtnText} variant="h4">
+                  {assetMap['SUPERLIKE']['label']}
+                </StyledText>
+              </Pressable>
+              <Pressable
+                style={styles.rightButtonWrapper}
+                onPress={() => onActionButtonPress('compliment')}
+              >
+                <FastImage
+                  source={assetMap['COMPLIMENT']['icon']}
+                  style={[styles.flashIcon, { top: 2 }]}
+                />
+                <StyledText style={styles.rightBtnText} variant="h4">
+                  {assetMap['COMPLIMENT']['label']}
+                </StyledText>
+              </Pressable>
+            </>
+          </Show>
         </View>
       </View>
     </View>

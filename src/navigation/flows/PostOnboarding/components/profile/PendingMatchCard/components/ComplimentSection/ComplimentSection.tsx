@@ -1,4 +1,4 @@
-import { Pressable, View, ViewStyle } from 'react-native';
+import { Animated, Easing, Pressable, View, ViewStyle } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 
 import { colors } from '@foundation';
@@ -7,8 +7,10 @@ import { IconButton, StyledText } from '@components';
 
 import type { Props } from './types';
 import styles from './styles';
-import { useContext } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { ComplimentSectionContext } from '../CardContent/CardContent';
+import { pendingMatchCardScrollEventEmitter } from '../../PendingMatchCard';
+import { useFetchInitData } from '@hooks';
 
 export const textMap = {
   POV_MEMES: 'memes',
@@ -44,6 +46,65 @@ const ComplimentSection = ({
     borderBottomLeftRadius: borderRadius,
     borderBottomRightRadius: borderRadius,
   };
+  const [index, setIndex] = useState(0);
+  const translateY = useRef(new Animated.Value(0)).current;
+  const sentences = [`Compliment ${textMap[section]}`, `Use free compliments`];
+
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const isScrollIdle = useRef(false);
+
+  const { data: config } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+    notifyOnChangeProps: ['data'],
+  });
+  const haveFreeCompliment: boolean =
+    config?.isFreeComplimentAvailable ?? false;
+
+  const animateSlide = useCallback(() => {
+    setIndex((prev) => (prev + 1) % sentences.length);
+    translateY.setValue(18);
+    Animated.timing(translateY, {
+      toValue: 0,
+      duration: 400,
+      easing: Easing.out(Easing.ease),
+      useNativeDriver: true,
+    }).start();
+  }, [sentences.length, translateY]);
+
+  const clearPendingTimeout = () => {
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
+  };
+
+  const onScrollStart = useCallback(() => {
+    clearPendingTimeout();
+    setIndex(0);
+    isScrollIdle.current = false;
+  }, []);
+
+  const onScrollEnd = useCallback(() => {
+    clearPendingTimeout();
+    isScrollIdle.current = true;
+    timeoutRef.current = setTimeout(() => {
+      if (isScrollIdle.current) {
+        animateSlide();
+        isScrollIdle.current = false;
+      }
+    }, 5000);
+  }, [animateSlide]);
+
+  useEffect(() => {
+    if (haveFreeCompliment) {
+      pendingMatchCardScrollEventEmitter.on('scrollStart', onScrollStart);
+      pendingMatchCardScrollEventEmitter.on('scrollEnd', onScrollEnd);
+      return () => {
+        pendingMatchCardScrollEventEmitter.off('scrollStart', onScrollStart);
+        pendingMatchCardScrollEventEmitter.off('scrollEnd', onScrollEnd);
+      };
+    }
+  }, [haveFreeCompliment, onScrollEnd, onScrollStart]);
 
   return (
     <Pressable
@@ -51,9 +112,18 @@ const ComplimentSection = ({
       onPress={onPressCompliment}
     >
       <View style={styles.complimentView}>
-        <StyledText style={styles.complimentText} variant="b1">
-          Compliment {textMap[section]}
-        </StyledText>
+        <View style={styles.container}>
+          <Animated.View
+            style={[styles.animatedWrapper, { transform: [{ translateY }] }]}
+          >
+            <StyledText style={styles.complimentText} variant="b1">
+              {sentences[index]}
+            </StyledText>
+            <StyledText style={styles.complimentText} variant="b1">
+              {sentences[(index + 1) % sentences.length]}
+            </StyledText>
+          </Animated.View>
+        </View>
         <IconButton
           colorScheme="darkblue"
           icon={
