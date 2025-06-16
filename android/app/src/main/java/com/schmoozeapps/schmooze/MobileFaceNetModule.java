@@ -48,7 +48,7 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
     public MobileFaceNetModule(ReactApplicationContext reactContext) {
         super(reactContext);
         try {
-            mobileFaceNet = new MobileFaceNet(reactContext.getAssets());
+            mobileFaceNet = new MobileFaceNet(getReactApplicationContext());
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -120,16 +120,12 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
 
 
 // Get number of threads based on available CPU cores
-            int numThreads = Math.min(Runtime.getRuntime().availableProcessors(), 6);
-            ExecutorService executor = Executors.newFixedThreadPool(numThreads);
 
-            List<Future<WritableMap>> futures = new ArrayList<>();
 
             for (int i = 0; i < imagePaths.size(); i++) {
                 final int index = i;
                 final String imagePath = imagePaths.get(index);
 
-                futures.add(executor.submit(() -> {
                     WritableMap faceResult = Arguments.createMap();
                     String galleryFaceLocal = "";
 
@@ -162,23 +158,13 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
                     faceResult.putString("actualGalleryImage", imagePath);
                     System.out.println("galleryImage: " + faceResult.getString("galleryImage"));
 
-                    return faceResult;
-                }));
-            }
-
-// Collect results
-            for (Future<WritableMap> future : futures) {
-                try {
-                    WritableMap faceResult = future.get(); // Blocks until task is done
                     results.pushMap(faceResult);
-                } catch (Exception e) {
-                    System.err.println("Error getting face result: " + e.getMessage());
-                }
             }
 
 
 
-            // Clean up input face bitmap
+
+
             if (face1 != bmp1) {
                 face1.recycle();
             }
@@ -192,59 +178,62 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
             e.printStackTrace();
             promise.reject("COMPARISON_ERROR", e.getMessage());
         }
-        executor.shutdown();
     }
-    private Bitmap detectAndCropFace(Bitmap bitmap) {
-        if (bitmap == null) {
-            return null;
-        }
-
-        try {
-            // Configure face detection options
-            FaceDetectorOptions options = new FaceDetectorOptions.Builder()
-                    .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_ACCURATE)
-                    .setLandmarkMode(FaceDetectorOptions.LANDMARK_MODE_NONE)
-                    .setClassificationMode(FaceDetectorOptions.CLASSIFICATION_MODE_NONE)
-                    .setMinFaceSize(0.1f) // Minimum face size relative to image
-                    .enableTracking()
-                    .build();
-
-            FaceDetector detector = FaceDetection.getClient(options);
-            InputImage image = InputImage.fromBitmap(bitmap, 0);
-
-            // Use CountDownLatch to wait for async face detection
-            CountDownLatch latch = new CountDownLatch(1);
-            final Bitmap[] resultBitmap = {null};
-
-            detector.process(image)
-                    .addOnSuccessListener(faces -> {
-                        try {
-                            resultBitmap[0] = processFaceDetectionResult(faces, bitmap);
-                        } finally {
-                            latch.countDown();
-                        }
-                    })
-                    .addOnFailureListener(e -> {
-                        System.err.println("Face detection failed: " + e.getMessage());
-                        e.printStackTrace();
-                        latch.countDown();
-                    });
-
-            // Wait for face detection to complete (with timeout)
-            boolean completed = latch.await(5, TimeUnit.SECONDS);
-            if (!completed) {
-                System.err.println("Face detection timed out");
-                return null;
-            }
-
-            return resultBitmap[0];
-
-        } catch (Exception e) {
-            System.err.println("Error in face detection: " + e.getMessage());
-            e.printStackTrace();
-            return null;
-        }
+    private  Bitmap detectAndCropFace(Bitmap bitmap){
+        return bitmap;
     }
+//    private Bitmap detectAndCropFace(Bitmap bitmap) {
+//        return bitmap;
+//        if (bitmap == null) {
+//            return null;
+//        }
+//
+//        try {
+//            // Configure face detection options
+//            FaceDetectorOptions options = new FaceDetectorOptions.Builder()
+//                    .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_ACCURATE)
+//                    .setLandmarkMode(FaceDetectorOptions.LANDMARK_MODE_NONE)
+//                    .setClassificationMode(FaceDetectorOptions.CLASSIFICATION_MODE_NONE)
+//                    .setMinFaceSize(0.1f) // Minimum face size relative to image
+//                    .enableTracking()
+//                    .build();
+//
+//            FaceDetector detector = FaceDetection.getClient(options);
+//            InputImage image = InputImage.fromBitmap(bitmap, 0);
+//
+//            // Use CountDownLatch to wait for async face detection
+//            CountDownLatch latch = new CountDownLatch(1);
+//            final Bitmap[] resultBitmap = {null};
+//
+//            detector.process(image)
+//                    .addOnSuccessListener(faces -> {
+//                        try {
+//                            resultBitmap[0] = processFaceDetectionResult(faces, bitmap);
+//                        } finally {
+//                            latch.countDown();
+//                        }
+//                    })
+//                    .addOnFailureListener(e -> {
+//                        System.err.println("Face detection failed: " + e.getMessage());
+//                        e.printStackTrace();
+//                        latch.countDown();
+//                    });
+//
+//            // Wait for face detection to complete (with timeout)
+//            boolean completed = latch.await(5, TimeUnit.SECONDS);
+//            if (!completed) {
+//                System.err.println("Face detection timed out");
+//                return null;
+//            }
+//
+//            return resultBitmap[0];
+//
+//        } catch (Exception e) {
+//            System.err.println("Error in face detection: " + e.getMessage());
+//            e.printStackTrace();
+//            return null;
+//        }
+//    }
 
     private Bitmap processFaceDetectionResult(List<Face> faces, Bitmap originalBitmap) {
         if (faces.isEmpty()) {

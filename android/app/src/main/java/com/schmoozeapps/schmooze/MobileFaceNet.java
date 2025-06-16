@@ -1,80 +1,229 @@
 package com.schmoozeapps.schmooze;
 
-import android.content.res.AssetFileDescriptor;
-import android.content.res.AssetManager;
+import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.ColorMatrix;
 import android.graphics.ColorMatrixColorFilter;
 import android.graphics.Paint;
+import android.graphics.Rect;
 import android.graphics.RectF;
 
-import org.tensorflow.lite.Interpreter;
+import com.google.mediapipe.framework.image.BitmapImageBuilder;
+import com.google.mediapipe.framework.image.MPImage;
+import com.google.mediapipe.tasks.core.BaseOptions;
+import com.google.mediapipe.tasks.vision.core.RunningMode;
+import com.google.mediapipe.tasks.vision.facedetector.FaceDetector;
+import com.google.mediapipe.tasks.vision.facedetector.FaceDetectorResult;
+import com.google.mediapipe.tasks.vision.imageembedder.ImageEmbedder;
+import com.google.mediapipe.tasks.vision.imageembedder.ImageEmbedderResult;
+import com.google.mediapipe.tasks.components.containers.Detection;
 
-import java.io.FileInputStream;
 import java.io.IOException;
-import java.nio.MappedByteBuffer;
-import java.nio.channels.FileChannel;
-import java.util.Arrays;
+import java.util.List;
 
 /**
- * Enhanced 人脸比对 with improved accuracy
+ * Enhanced face comparison using MediaPipe Face Detector and Image Embedder
  */
 public class MobileFaceNet {
-    private static final String MODEL_FILE = "MobileFaceNet.tflite";
+    // MediaPipe models - using the correct model names
+    private static final String FACE_DETECTOR_MODEL = "blaze_face_short_range.tflite";
+    private static final String IMAGE_EMBEDDER_MODEL = "mobilenet_v3_small.tflite";
 
-    public static final int INPUT_IMAGE_SIZE = 112;
-
-    // Dynamic thresholding based on confidence scores
+    // Confidence thresholds
     public static final float HIGH_CONFIDENCE_THRESHOLD = 0.85f;
     public static final float MEDIUM_CONFIDENCE_THRESHOLD = 0.75f;
     public static final float LOW_CONFIDENCE_THRESHOLD = 0.65f;
 
-    private Interpreter interpreter;
+    // MediaPipe components
+    private FaceDetector faceDetector;
+    private ImageEmbedder imageEmbedder;
+    private Context context;
 
-
-    public MobileFaceNet(AssetManager assetManager) throws IOException {
-        Interpreter.Options options = new Interpreter.Options();
-        options.setNumThreads(4);
-        options.setUseNNAPI(true); // Use Android Neural Networks API if available
-        interpreter = new Interpreter(loadModelFile(assetManager, MODEL_FILE), options);
-    }
-
-    public static MappedByteBuffer loadModelFile(AssetManager assetManager, String modelPath) throws IOException {
-        AssetFileDescriptor fileDescriptor = assetManager.openFd(modelPath);
-        FileInputStream inputStream = new FileInputStream(fileDescriptor.getFileDescriptor());
-        FileChannel fileChannel = inputStream.getChannel();
-        long startOffset = fileDescriptor.getStartOffset();
-        long declaredLength = fileDescriptor.getDeclaredLength();
-        return fileChannel.map(FileChannel.MapMode.READ_ONLY, startOffset, declaredLength);
+    public MobileFaceNet(Context context) throws IOException {
+        this.context = context;
+        initializeMediaPipe();
     }
 
     /**
-     * Enhanced comparison with multiple similarity metrics
+     * Initialize MediaPipe Face Detector and Image Embedder
+     */
+    private void initializeMediaPipe() throws IOException {
+        try {
+            // Initialize Face Detector
+            BaseOptions faceDetectorBaseOptions = BaseOptions.builder()
+                    .setModelAssetPath(FACE_DETECTOR_MODEL)
+                    .build();
+            
+            FaceDetector.FaceDetectorOptions faceDetectorOptions = 
+                FaceDetector.FaceDetectorOptions.builder()
+                    .setBaseOptions(faceDetectorBaseOptions)
+                    .setRunningMode(RunningMode.IMAGE)
+                    .setMinDetectionConfidence(0.5f)
+                    .setMinSuppressionThreshold(0.3f)
+                    .build();
+            
+            faceDetector = FaceDetector.createFromOptions(context, faceDetectorOptions);
+
+            // Initialize Image Embedder
+            BaseOptions imageEmbedderBaseOptions = BaseOptions.builder()
+                    .setModelAssetPath(IMAGE_EMBEDDER_MODEL)
+                    .build();
+            
+            ImageEmbedder.ImageEmbedderOptions imageEmbedderOptions = 
+                ImageEmbedder.ImageEmbedderOptions.builder()
+                    .setBaseOptions(imageEmbedderBaseOptions)
+                    .setRunningMode(RunningMode.IMAGE)
+                    .setL2Normalize(true)
+                    .setQuantize(false)
+                    .build();
+            
+            imageEmbedder = ImageEmbedder.createFromOptions(context, imageEmbedderOptions);
+            
+        } catch (Exception e) {
+            throw new IOException("Failed to initialize MediaPipe components: " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * Enhanced comparison using MediaPipe Face Detection and Image Embedding
      */
     public float compare(Bitmap bitmap1, Bitmap bitmap2) {
-        // Preprocess images with enhancement
-        Bitmap enhanced1 = enhanceImage(bitmap1);
-        Bitmap enhanced2 = enhanceImage(bitmap2);
+        try {
+            // Detect and crop faces from both images
+            Bitmap face1 = detectAndCropFace(bitmap1);
+            Bitmap face2 = detectAndCropFace(bitmap2);
+            
+            if (face1 == null || face2 == null) {
+                return 0.0f; // No face detected in one or both images
+            }
 
-        Bitmap bitmapScale1 = Bitmap.createScaledBitmap(enhanced1, INPUT_IMAGE_SIZE, INPUT_IMAGE_SIZE, true);
-        Bitmap bitmapScale2 = Bitmap.createScaledBitmap(enhanced2, INPUT_IMAGE_SIZE, INPUT_IMAGE_SIZE, true);
+            // Enhance the cropped faces
+            Bitmap enhanced1 = enhanceImage(face1);
+            Bitmap enhanced2 = enhanceImage(face2);
 
-        // Get embeddings
-        float[][] embeddings = getEmbeddings(bitmapScale1, bitmapScale2);
+            // Get embeddings using MediaPipe Image Embedder
+            float[] embedding1 = getImageEmbedding(enhanced1);
+            float[] embedding2 = getImageEmbedding(enhanced2);
 
-        // Calculate multiple similarity metrics
-        float cosineSimilarity = calculateCosineSimilarity(embeddings[0], embeddings[1]);
-        float euclideanDistance = calculateEuclideanDistance(embeddings[0], embeddings[1]);
-        float manhattanDistance = calculateManhattanDistance(embeddings[0], embeddings[1]);
+            if (embedding1 == null || embedding2 == null) {
+                return 0.0f; // Failed to get embeddings
+            }
 
-        // Weighted combination of metrics
-        float combinedScore = calculateCombinedScore(cosineSimilarity, euclideanDistance, manhattanDistance);
+            // Calculate cosine similarity manually to avoid MediaPipe type issues
+            double cosineSimilarity = calculateCosineSimilarity(embedding1, embedding2);
 
-        // Determine confidence level
-        ConfidenceLevel confidence = determineConfidence(combinedScore, cosineSimilarity);
-        return combinedScore;
-//        return new ComparisonResult(combinedScore, cosineSimilarity, euclideanDistance, confidence).combinedScore;
+            // Convert to float and ensure positive value (cosine similarity ranges from -1 to 1)
+            // For face comparison, we want values between 0 and 1, so we normalize
+            float similarity = (float) Math.max(0.0, (cosineSimilarity + 1.0) / 2.0);
+            System.out.println(">>similarity--"+similarity);
+            return similarity;
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return 0.0f;
+        }
+    }
+
+    /**
+     * Calculate cosine similarity between two float arrays manually
+     */
+    private double calculateCosineSimilarity(float[] embedding1, float[] embedding2) {
+        if (embedding1.length != embedding2.length) {
+            return 0.0;
+        }
+
+        double dotProduct = 0.0;
+        double norm1 = 0.0;
+        double norm2 = 0.0;
+
+        for (int i = 0; i < embedding1.length; i++) {
+            dotProduct += embedding1[i] * embedding2[i];
+            norm1 += embedding1[i] * embedding1[i];
+            norm2 += embedding2[i] * embedding2[i];
+        }
+
+        if (norm1 == 0.0 || norm2 == 0.0) {
+            return 0.0;
+        }
+
+        return dotProduct / (Math.sqrt(norm1) * Math.sqrt(norm2));
+    }
+
+    /**
+     * Detect face in image and return cropped face bitmap
+     */
+    private Bitmap detectAndCropFace(Bitmap bitmap) {
+        try {
+            // Convert bitmap to MPImage
+            MPImage mpImage = new BitmapImageBuilder(bitmap).build();
+            
+            // Detect faces
+            FaceDetectorResult result = faceDetector.detect(mpImage);
+            List<Detection> detections = result.detections();
+            
+            if (detections.size() != 1) {
+                return null; // No face detected
+            }
+            
+            // Get the first (and hopefully only) face
+            Detection detection = detections.get(0);
+            
+            // Get bounding box
+            RectF boundingBox = detection.boundingBox();
+            
+            // Validate and crop the face
+            if (validateBoundingBox(bitmap, boundingBox)) {
+                int left = Math.max(0, (int) boundingBox.left);
+                int top = Math.max(0, (int) boundingBox.top);
+                int width = Math.min((int) boundingBox.width(), bitmap.getWidth() - left);
+                int height = Math.min((int) boundingBox.height(), bitmap.getHeight() - top);
+                
+                return Bitmap.createBitmap(bitmap, left, top, width, height);
+            }
+            
+            return null;
+            
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    /**
+     * Get image embedding using MediaPipe Image Embedder
+     */
+    private float[] getImageEmbedding(Bitmap bitmap) {
+        try {
+            // Convert bitmap to MPImage
+            MPImage mpImage = new BitmapImageBuilder(bitmap).build();
+            
+            // Get embedding
+            ImageEmbedderResult result = imageEmbedder.embed(mpImage);
+            
+            if (result.embeddingResult().embeddings().isEmpty()) {
+                return null;
+            }
+            
+            // Get the first embedding and convert to float array
+            return result.embeddingResult().embeddings().get(0).floatEmbedding();
+            
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    /**
+     * Validate bounding box to ensure it's within image bounds
+     */
+    private boolean validateBoundingBox(Bitmap bitmap, RectF boundingBox) {
+        return boundingBox.left >= 0 && 
+               boundingBox.top >= 0 && 
+               boundingBox.right <= bitmap.getWidth() && 
+               boundingBox.bottom <= bitmap.getHeight() &&
+               boundingBox.width() > 0 && 
+               boundingBox.height() > 0;
     }
 
     /**
@@ -106,170 +255,6 @@ public class MobileFaceNet {
         canvas.drawBitmap(original, 0, 0, paint);
 
         return enhanced;
-    }
-
-    private float[][] getEmbeddings(Bitmap bitmap1, Bitmap bitmap2) {
-        float[][][][] datasets = getTwoImageDatasets(bitmap1, bitmap2);
-        float[][] embeddings = new float[2][192];
-        interpreter.run(datasets, embeddings);
-
-        // L2 normalize embeddings
-        l2Normalize(embeddings, 1e-10);
-
-        return embeddings;
-    }
-
-    /**
-     * Calculate cosine similarity (better for face recognition)
-     */
-    private float calculateCosineSimilarity(float[] embedding1, float[] embedding2) {
-        float dotProduct = 0.0f;
-        float norm1 = 0.0f;
-        float norm2 = 0.0f;
-
-        for (int i = 0; i < embedding1.length; i++) {
-            dotProduct += embedding1[i] * embedding2[i];
-            norm1 += embedding1[i] * embedding1[i];
-            norm2 += embedding2[i] * embedding2[i];
-        }
-
-        if (norm1 == 0.0f || norm2 == 0.0f) {
-            return 0.0f;
-        }
-
-        return dotProduct / (float)(Math.sqrt(norm1) * Math.sqrt(norm2));
-    }
-
-    /**
-     * Calculate Euclidean distance
-     */
-    private float calculateEuclideanDistance(float[] embedding1, float[] embedding2) {
-        float sum = 0.0f;
-        for (int i = 0; i < embedding1.length; i++) {
-            float diff = embedding1[i] - embedding2[i];
-            sum += diff * diff;
-        }
-        return (float) Math.sqrt(sum);
-    }
-
-    /**
-     * Calculate Manhattan distance
-     */
-    private float calculateManhattanDistance(float[] embedding1, float[] embedding2) {
-        float sum = 0.0f;
-        for (int i = 0; i < embedding1.length; i++) {
-            sum += Math.abs(embedding1[i] - embedding2[i]);
-        }
-        return sum;
-    }
-
-    /**
-     * Combine multiple metrics for better accuracy
-     */
-    private float calculateCombinedScore(float cosineSimilarity, float euclideanDistance, float manhattanDistance) {
-        // Weights for different metrics (cosine similarity is most important for face recognition)
-        float cosineWeight = 0.6f;
-        float euclideanWeight = 0.25f;
-        float manhattanWeight = 0.15f;
-
-        // Normalize euclidean and manhattan distances to 0-1 range
-        float normalizedEuclidean = Math.max(0, 1.0f - (euclideanDistance / 2.0f));
-        float normalizedManhattan = Math.max(0, 1.0f - (manhattanDistance / 10.0f));
-
-        return (cosineSimilarity * cosineWeight) +
-                (normalizedEuclidean * euclideanWeight) +
-                (normalizedManhattan * manhattanWeight);
-    }
-
-    /**
-     * Determine confidence level based on scores
-     */
-    private ConfidenceLevel determineConfidence(float combinedScore, float cosineSimilarity) {
-        if (combinedScore >= HIGH_CONFIDENCE_THRESHOLD && cosineSimilarity >= 0.8f) {
-            return ConfidenceLevel.HIGH;
-        } else if (combinedScore >= MEDIUM_CONFIDENCE_THRESHOLD && cosineSimilarity >= 0.7f) {
-            return ConfidenceLevel.MEDIUM;
-        } else if (combinedScore >= LOW_CONFIDENCE_THRESHOLD) {
-            return ConfidenceLevel.LOW;
-        } else {
-            return ConfidenceLevel.VERY_LOW;
-        }
-    }
-
-    /**
-     * Enhanced L2 normalization with numerical stability
-     */
-    public static void l2Normalize(float[][] embeddings, double epsilon) {
-        for (int i = 0; i < embeddings.length; i++) {
-            double squareSum = 0;
-            for (int j = 0; j < embeddings[i].length; j++) {
-                squareSum += embeddings[i][j] * embeddings[i][j];
-            }
-            double norm = Math.sqrt(Math.max(squareSum, epsilon));
-            for (int j = 0; j < embeddings[i].length; j++) {
-                embeddings[i][j] = (float)(embeddings[i][j] / norm);
-            }
-        }
-    }
-
-    /**
-     * Original evaluate method for backward compatibility
-     */
-    private float evaluate(float[][] embeddings) {
-        float[] embeddings1 = embeddings[0];
-        float[] embeddings2 = embeddings[1];
-        float dist = 0;
-        for (int i = 0; i < 192; i++) {
-            dist += Math.pow(embeddings1[i] - embeddings2[i], 2);
-        }
-        float same = 0;
-        for (int i = 0; i < 400; i++) {
-            float threshold = 0.01f * (i + 1);
-            if (dist < threshold) {
-                same += 1.0 / 400;
-            }
-        }
-        return same;
-    }
-
-    private float[][][][] getTwoImageDatasets(Bitmap bitmap1, Bitmap bitmap2) {
-        Bitmap[] bitmaps = {bitmap1, bitmap2};
-
-        int[] ddims = {bitmaps.length, INPUT_IMAGE_SIZE, INPUT_IMAGE_SIZE, 3};
-        float[][][][] datasets = new float[ddims[0]][ddims[1]][ddims[2]][ddims[3]];
-
-        for (int i = 0; i < ddims[0]; i++) {
-            Bitmap bitmap = bitmaps[i];
-            datasets[i] = normalizeImage(bitmap);
-        }
-        return datasets;
-    }
-
-    /**
-     * Enhanced image normalization with better preprocessing
-     */
-    public static float[][][] normalizeImage(Bitmap bitmap) {
-        int h = bitmap.getHeight();
-        int w = bitmap.getWidth();
-        float[][][] floatValues = new float[h][w][3];
-
-        // Updated normalization parameters for better results
-        float imageMean = 127.5f;
-        float imageStd = 127.5f; // Changed from 128 to 127.5 for symmetrical range [-1, 1]
-
-        int[] pixels = new int[h * w];
-        bitmap.getPixels(pixels, 0, bitmap.getWidth(), 0, 0, w, h);
-
-        for (int i = 0; i < h; i++) {
-            for (int j = 0; j < w; j++) {
-                final int val = pixels[i * w + j];
-                float r = (((val >> 16) & 0xFF) - imageMean) / imageStd;
-                float g = (((val >> 8) & 0xFF) - imageMean) / imageStd;
-                float b = ((val & 0xFF) - imageMean) / imageStd;
-                floatValues[i][j] = new float[]{r, g, b};
-            }
-        }
-        return floatValues;
     }
 
     // Result classes
@@ -322,8 +307,11 @@ public class MobileFaceNet {
 
     // Cleanup method
     public void close() {
-        if (interpreter != null) {
-            interpreter.close();
+        if (faceDetector != null) {
+            faceDetector.close();
+        }
+        if (imageEmbedder != null) {
+            imageEmbedder.close();
         }
     }
 }
