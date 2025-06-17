@@ -318,7 +318,7 @@ interface UserAppConfig {
   shownInsightTabIntro: boolean;
   isFreeComplimentAvailable: boolean;
   shownFreeComplimentAddedHeader: boolean;
-  freeComplimentCardViewCount: number;
+  freeComplimentCardShownCount: number;
 }
 
 interface Chat {

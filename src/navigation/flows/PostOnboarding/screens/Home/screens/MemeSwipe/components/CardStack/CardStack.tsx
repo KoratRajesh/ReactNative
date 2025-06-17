@@ -33,6 +33,7 @@ import Animated, {
   useAnimatedStyle,
   withTiming,
 } from 'react-native-reanimated';
+import FreeComplimentsCard from '../FreeComplimentsCard';
 
 const memeExhaustBucketList: string[] = [
   'exhaustion_prompt_for_purchase',
@@ -167,6 +168,11 @@ const CardStack = ({
             onPressKnowMore={onPressKnowMore}
           />
         );
+        break;
+      case 'free_compliment_card':
+        isSwipeDisabled = true;
+        enableAfterDelay = true;
+        renderedCard = <FreeComplimentsCard isFirstCard={isFirstCard} />;
         break;
       default:
         isSwipeDisabled = itemData.bucket === 'exhaustion';

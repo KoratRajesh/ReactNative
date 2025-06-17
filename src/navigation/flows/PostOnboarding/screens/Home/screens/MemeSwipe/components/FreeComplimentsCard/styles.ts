@@ -19,6 +19,10 @@ const styles = StyleSheet.create({
     aspectRatio: 319 / 238,
     width: '100%',
   },
+  mainWrapper: {
+    height: '100%',
+    width: '100%',
+  },
   memeOfficerText: { color: colors.background.tidalGreen },
   normalContentWrapper: {
     alignItems: 'center',

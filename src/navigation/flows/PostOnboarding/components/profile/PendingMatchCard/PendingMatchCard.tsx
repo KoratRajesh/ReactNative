@@ -496,20 +496,21 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           />
         </Show>
         <Show when={showFreeCompliment}>
-          <View style={styles.freeComplimentHeader}>
+          <Pressable
+            style={styles.freeComplimentHeader}
+            onPress={onPressFreeCompText}
+          >
             <FastImage
               source={require('@images/match-recommendation-screen/thunder.webp')}
               style={styles.complimentIcon}
             />
-            <Pressable onPress={onPressFreeCompText}>
-              <StyledText style={styles.freeComplimentText} variant="b2-m">
-                1 free compliment added
-              </StyledText>
-            </Pressable>
+            <StyledText style={styles.freeComplimentText} variant="b2-m">
+              1 free compliment added
+            </StyledText>
             <Pressable style={styles.crossIcon} onPress={onPressCloseFreeComp}>
               <CrossIcon color={colors.common.white} size={20} />
             </Pressable>
-          </View>
+          </Pressable>
         </Show>
         <ScrollView
           ref={scrollRef}

@@ -66,6 +66,7 @@ import {
   ChatRoomUser,
   InitData,
   Intervention,
+  MemeSwipeableItem,
   PurchasableGroupTypes,
   UserProfile,
 } from '@types';
@@ -178,6 +179,7 @@ import usePaginatedMemeInsightsQuery, {
   MemeInsightQueryData,
 } from '@hooks/meme-insights/usePaginatedMemeInsightsQuery';
 import { setUserIdentifier } from '@embrace-io/react-native';
+import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
 const hideSYSuccessToast = [
@@ -1216,17 +1218,49 @@ const PostOnboardingFlow = () => {
     [refetchAvailableItems]
   );
 
+  const { data: configData } = useFetchInitData({});
   const handleFreeComplimentNotifTap = useCallback(() => {
-    client.setQueryData(
-      QueryKeyGenerator.Intervention(),
-      (data: InterventionQueryData) => {
-        return {
-          ...data,
-          showFreeComplimentCard: true,
-        };
-      }
-    );
-  }, [client]);
+    const shownCount =
+      configData?.userAppConfig?.freeComplimentCardShownCount ?? 0;
+    const maxCount = configData.freeComplimentScreenMaxView ?? 0;
+    if (maxCount > shownCount) {
+      const freeCompCard: MemeSwipeableItem = {
+        id: -16,
+        hasAudio: false,
+        meta: '',
+        score: 0,
+        type: 'image',
+        tags: [],
+        bucket: 'free_compliment_card',
+        thumbnailUrl: '',
+        blurhash: '',
+        contentUrl: '',
+        isLastItem: false,
+        shareThumbnailUrl: '',
+        shareUrl: '',
+        isPromo: false,
+      };
+      client.setQueryData(
+        QueryKeyGenerator.SwipeableMemes(),
+        (oldData: SwipeableContentQueryData) => {
+          if (!oldData) return oldData;
+          const updatedList = oldData.list.filter(
+            (item) => item.bucket !== 'free_compliment_card'
+          );
+          return {
+            ...oldData,
+            list: [freeCompCard, ...updatedList],
+          };
+        }
+      );
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.freeComplimentCard,
+        eventName: 'Appeared',
+      });
+      initMutate({ freeComplimentCardShownCount: shownCount + 1 });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [client, initMutate]);
 
   const handleSupportChatRouting = useCallback(() => {
     navigation.navigate('CustomerSupport', {
@@ -1507,7 +1541,6 @@ const PostOnboardingFlow = () => {
     async (message: FirebaseMessagingTypes.RemoteMessage) => {
       navigationCheckedforSchmoozedYou.current = true;
       if (!message.data) return;
-      console.log('======>333 ' + JSON.stringify(message.data));
       if (message.data['campaign_code']) {
         notificationMutate({
           campaignCode: message.data['campaign_code'] as string,
@@ -1574,7 +1607,6 @@ const PostOnboardingFlow = () => {
     async (message: FirebaseMessagingTypes.RemoteMessage) => {
       navigationCheckedforSchmoozedYou.current = true;
       if (!message.data) return;
-      console.log('======>111 ' + JSON.stringify(message.data));
       if (message.data['campaign_code']) {
         notificationMutate({
           campaignCode: (message.data['campaign_code'] as string) ?? '',

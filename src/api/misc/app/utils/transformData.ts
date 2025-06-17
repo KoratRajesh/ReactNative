@@ -287,12 +287,12 @@ const transformInitData = (rawData: Init_Raw) => {
     isLaunched: rawData.is_launched,
     isEarlyUserFlowEnabled: rawData.is_early_user_flow_enabled,
     userAppConfig: {
-      freeComplimentCardViewCount:
-        rawData.user_app_config?.freeComplimentCardViewCount ?? 0,
+      freeComplimentCardShownCount:
+        rawData.user_app_config.freeComplimentCardShownCount ?? 0,
       shownFreeComplimentAddedHeader:
-        rawData.user_app_config?.shownFreeComplimentAddedHeader ?? false,
+        rawData.user_app_config.shownFreeComplimentAddedHeader ?? false,
       isFreeComplimentAvailable:
-        rawData.user_app_config?.isFreeComplimentAvailable ?? false,
+        rawData.user_app_config.isFreeComplimentAvailable ?? false,
       memeVibeModalShown: rawData.user_app_config.memeVibeModalShown ?? false,
       swiggyCampaignShownDate:
         rawData.user_app_config.swiggyCampaignShownDate ?? '',
