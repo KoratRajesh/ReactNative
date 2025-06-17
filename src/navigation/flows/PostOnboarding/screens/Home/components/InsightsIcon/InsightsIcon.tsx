@@ -1,88 +1,67 @@
-import Animated, {
-  interpolateColor,
-  useAnimatedProps,
-} from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
-
-import type { TabBarIconProps } from '../types';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { usePaginatedMemeInsightsQuery } from '@hooks';
-import { useRef } from 'react';
-import { useTabBarIconAnimation } from '../../hooks';
 import { View } from 'react-native';
 import { Show } from '@components';
 
-const AnimatedPath = Animated.createAnimatedComponent(Path);
-const InsightsIcon = ({ isActive }: TabBarIconProps) => {
-  const starPathRef = useRef(null); // Ref for animated star Path
+const InsightsIcon = () => {
   const { data } = usePaginatedMemeInsightsQuery({
     insights_type: 'ALL',
     enabled: true,
   });
   const allInsights = data?.pages?.flatMap((page) => page.insights.all) ?? [];
   const isUnreadInsight = allInsights.some((a) => !a.status);
-  const activeAnimation = useTabBarIconAnimation({ isActive });
-  const starProps = useAnimatedProps(() => {
-    return {
-      fill: interpolateColor(
-        activeAnimation.value,
-        [0, 1],
-        [colors.greenShades.gShadesGreen_4, colors.primary.yaleBlue] // Green to blue for read
-      ),
-      stroke: interpolateColor(
-        activeAnimation.value,
-        [0, 1],
-        [colors.greenShades.gShadesGreen_4, colors.primary.yaleBlue] // Green to blue for read
-      ),
-    };
-  });
 
   return (
     <View style={{ aspectRatio: 1, width: 24 }}>
       <Svg fill="none" height="100%" viewBox="0 0 24 24" width="100%">
-        <AnimatedPath
-          ref={starPathRef}
-          animatedProps={starProps}
-          d="M18.405 1.026l-.203 1.18a2.767 2.767 0 01-.783 1.495 2.882 2.882 0 01-1.52.786l-.953.17a.312.312 0 00-.182.105.298.298 0 000 .387c.047.054.111.091.182.104l.992.178a2.883 2.883 0 011.502.766c.41.398.686.907.793 1.461l.174.904c.013.07.05.132.106.177a.315.315 0 00.397 0 .301.301 0 00.106-.177l.174-.904a2.769 2.769 0 01.793-1.46c.409-.398.932-.666 1.5-.768l.992-.177a.312.312 0 00.182-.104.298.298 0 000-.387.312.312 0 00-.182-.104l-.952-.171a2.88 2.88 0 01-1.52-.786 2.766 2.766 0 01-.782-1.495l-.204-1.18a.3.3 0 00-.105-.182.315.315 0 00-.402 0 .3.3 0 00-.105.182z"
-          stroke="#6A8F00"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={1.2}
+        <Path
+          d="M18.2339 0.221063L18.0567 1.24892C17.9719 1.74101 17.7339 2.1957 17.3751 2.55118C17.0162 2.90666 16.554 3.14571 16.0511 3.23584L15.2212 3.38448C15.1591 3.39563 15.103 3.42767 15.0625 3.47502C15.0221 3.52238 15 3.58206 15 3.64369C15 3.70531 15.0221 3.76499 15.0625 3.81235C15.103 3.8597 15.1591 3.89174 15.2212 3.90289L16.0854 4.0576C16.5804 4.1461 17.0363 4.37889 17.393 4.72531C17.7497 5.07172 17.9906 5.51549 18.0837 5.99813L18.2352 6.78484C18.2468 6.8453 18.2797 6.8999 18.3281 6.93919C18.3766 6.97849 18.4377 7 18.5007 7C18.5637 7 18.6247 6.97849 18.6732 6.93919C18.7217 6.8999 18.7546 6.8453 18.7661 6.78484L18.9176 5.99813C19.0106 5.51562 19.2512 5.07193 19.6077 4.72552C19.9642 4.3791 20.4198 4.14623 20.9146 4.0576L21.7788 3.90289C21.8409 3.89174 21.897 3.8597 21.9375 3.81235C21.9779 3.76499 22 3.70531 22 3.64369C22 3.58206 21.9779 3.52238 21.9375 3.47502C21.897 3.42767 21.8409 3.39563 21.7788 3.38448L20.9498 3.23584C20.4469 3.1458 19.9846 2.90681 19.6257 2.55137C19.2669 2.19592 19.0289 1.74126 18.9441 1.24918L18.7669 0.221326C18.7567 0.159579 18.7242 0.103409 18.6754 0.062861C18.6266 0.0223133 18.5646 3.17238e-05 18.5005 3.38496e-08C18.4364 -3.16561e-05 18.3744 0.0221887 18.3256 0.0626881C18.2767 0.103187 18.2442 0.159325 18.2339 0.221063Z"
+          fill="#6A8F00"
         />
         <Path
-          d="M18.71 10.9v9.579a2.422 2.422 0 01-2.422 2.422h-10.9a2.422 2.422 0 01-2.421-2.422V7.377a2.422 2.422 0 012.422-2.422h7.156"
+          d="M20.3384 9.456V20.578C20.3384 21.9156 19.254 23 17.9163 23H4.76037C3.42273 23 2.33836 21.9156 2.33836 20.578V4.42202C2.33836 3.08437 3.42273 2 4.76037 2H13.2077"
           stroke="#6A8F00"
           strokeLinecap="round"
           strokeWidth={1.2}
         />
         <Circle
-          cx={10.8295}
-          cy={11.9719}
-          r={2.40229}
+          cx={11.4832}
+          cy={9.79078}
+          r={2.7}
           stroke="#6A8F00"
-          strokeWidth={1.28236}
+          strokeWidth={1.2}
         />
         <Path
-          d="M6.427 18.928c0-5.842 8.56-6.304 8.832 0"
+          d="M6 18.4554C6 11.1785 16.6616 10.6031 17 18.4554"
           stroke="#6A8F00"
           strokeLinecap="round"
-          strokeWidth={1.28236}
+          strokeWidth={1.2}
         />
       </Svg>
       {
-        <Show when={isUnreadInsight}>
+        <Show when={!isUnreadInsight}>
           <View
             style={{
               position: 'absolute',
-              backgroundColor: colors.semantics.cinnamonRed,
-              borderColor: colors.background.tidalGreen,
-              borderWidth: 1.6,
+              backgroundColor: colors.greenShades.gShadesGreen_9,
+              borderRadius: borderRadii.full,
+              padding: 1.6,
               height: dimensions[3],
               width: dimensions[3],
-              borderRadius: borderRadii.full,
-              right: 0,
+              right: -2,
+              top: -2,
             }}
-          />
+          >
+            <View
+              style={{
+                width: '100%',
+                height: '100%',
+                borderRadius: borderRadii.full,
+                backgroundColor: colors.semantics.cinnamonRed,
+              }}
+            />
+          </View>
         </Show>
       }
     </View>

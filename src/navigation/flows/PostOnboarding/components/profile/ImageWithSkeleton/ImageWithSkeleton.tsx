@@ -9,7 +9,6 @@ import styles from './styles';
 import type { Props } from './types';
 import { colors } from '@foundation';
 
-const greenBg = '#EDFAC5';
 const ImageWithSkeleton = ({
   source,
   style,
@@ -34,7 +33,9 @@ const ImageWithSkeleton = ({
             styles.imageFallbackWrapper,
             {
               backgroundColor:
-                variant === 'blue' ? colors.primary.blueShadesBlue_10 : greenBg,
+                variant === 'blue'
+                  ? colors.primary.blueShadesBlue_10
+                  : colors.greenShades.gShadesGreen_9,
             },
           ]}
         >
