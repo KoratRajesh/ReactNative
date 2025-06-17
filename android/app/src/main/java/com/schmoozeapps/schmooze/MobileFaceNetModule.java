@@ -32,6 +32,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import com.facebook.react.bridge.WritableArray;
 import com.facebook.react.bridge.WritableMap;
 import com.facebook.react.bridge.Arguments;
@@ -61,19 +66,53 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
         List<String> imagePaths = new ArrayList<>();
         Uri collection = MediaStore.Images.Media.EXTERNAL_CONTENT_URI;
 
-        String[] projection = { MediaStore.Images.Media._ID };
+        String[] projection = { 
+            MediaStore.Images.Media._ID,
+            MediaStore.Images.Media.DATA, // Add DATA column to get file path for filtering
+            MediaStore.Images.Media.MIME_TYPE // Add MIME_TYPE to filter image types
+        };
+        
+        // Filter to only include common image types
+        String selection = MediaStore.Images.Media.MIME_TYPE + " IN (?, ?, ?, ?, ?)";
+        String[] selectionArgs = {
+            "image/jpeg",
+            "image/jpg", 
+            "image/png",
+            "image/webp",
+            "image/heic"
+        };
+        
         String sortOrder = MediaStore.Images.Media.DATE_MODIFIED + " DESC";
 
-        try (Cursor cursor = context.getContentResolver().query(collection, projection, null, null, sortOrder)) {
+        try (Cursor cursor = context.getContentResolver().query(collection, projection, selection, selectionArgs, sortOrder)) {
             if (cursor != null) {
                 int idColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media._ID);
+                int dataColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DATA);
                 int count = 0;
+                int skippedCount = 0;
+                
                 while (cursor.moveToNext() && count < 500) {
                     long id = cursor.getLong(idColumn);
+                    String filePath = cursor.getString(dataColumn);
+                    
+                    // Skip images from screenshot folders
+                    if (isScreenshotPath(filePath)) {
+                        skippedCount++;
+                        continue;
+                    }
+                    
+                    // Additional check to ensure it's a valid image file
+                    if (!isValidImageFile(filePath)) {
+                        skippedCount++;
+                        continue;
+                    }
+                    
                     Uri uri = ContentUris.withAppendedId(collection, id);
-                    imagePaths.add(uri.toString()); // Use uri.toString() instead of file path
+                    imagePaths.add(uri.toString());
                     count++;
                 }
+                
+                System.out.println("Loaded " + count + " images, skipped " + skippedCount + " screenshots");
             } else {
                 System.out.println("Cursor is null");
             }
@@ -82,6 +121,47 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
         }
 
         return imagePaths;
+    }
+
+    /**
+     * Check if the file path is from a screenshot folder
+     */
+    private static boolean isScreenshotPath(String filePath) {
+        if (filePath == null) {
+            return false;
+        }
+        
+        String lowerPath = filePath.toLowerCase();
+        
+        // Common screenshot folder patterns
+        return lowerPath.contains("/screenshots/") ||
+               lowerPath.contains("/screenshot/") ||
+               lowerPath.contains("/screen_shots/") ||
+               lowerPath.contains("/screen-shots/") ||
+               lowerPath.contains("/screenrecorder/") ||
+               lowerPath.contains("/screen_recorder/") ||
+               lowerPath.contains("/screen-recorder/") ||
+               lowerPath.contains("/dcim/screenshots/") ||
+               lowerPath.contains("/pictures/screenshots/") ||
+               lowerPath.endsWith("/screenshots") ||
+               lowerPath.endsWith("/screenshot");
+    }
+
+    /**
+     * Check if the file has a valid image extension
+     */
+    private static boolean isValidImageFile(String filePath) {
+        if (filePath == null) {
+            return false;
+        }
+        
+        String lowerPath = filePath.toLowerCase();
+        
+        // Check for valid image file extensions
+        return lowerPath.endsWith(".jpg") ||
+               lowerPath.endsWith(".jpeg") ||
+               lowerPath.endsWith(".png") ||
+               lowerPath.endsWith(".webp");
     }
 
     @ReactMethod
@@ -114,47 +194,60 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
             List<String> imagePaths = getTop500ImagePaths(getReactApplicationContext());
             System.out.println("Found " + imagePaths.size() + " gallery images");
 
-            WritableArray results = Arguments.createArray();
+            // Create thread pool for parallel processing
+            // Use available processors but cap at 8 to avoid overwhelming the device
+            int numThreads = Math.min(8, Math.max(2, Runtime.getRuntime().availableProcessors()));
+            ExecutorService executor = Executors.newFixedThreadPool(numThreads);
+            System.out.println("Using " + numThreads + " threads for parallel processing");
 
-            for (int i = 0; i < imagePaths.size(); i++) {
-                String imagePath = imagePaths.get(i);
-                WritableMap faceResult = Arguments.createMap();
-                String galleryFaceLocal = "";
-                try {
-                    // Load gallery image
-                    Bitmap galleryBitmap = getBitmapFromString(imagePath);
-                    if (galleryBitmap == null) {
-                        faceResult.putString("similarity", "-1.0");
-                    } else {
-                        // Detect face in gallery image
-                        Bitmap galleryFace = detectAndCropFace(galleryBitmap);
-                        galleryFaceLocal = saveBitmapToLocal(galleryFace);
-                        if (galleryFace == null) {
-                            faceResult.putString("similarity", "-2.0");
-                        } else {
-                            // Compare faces
-                            float similarity = mobileFaceNet.compare(face1, galleryFace);
-                            faceResult.putDouble("similarity", similarity);
-                            System.out.println("Gallery image " + i + " similarity: " + similarity);
+            WritableArray results;
+            try {
+                // Create a list to store CompletableFutures
+                List<CompletableFuture<WritableMap>> futures = new ArrayList<>();
 
-                            if (galleryFace != galleryBitmap) {
-                                galleryFace.recycle();
-                            }
-                        }
+                // Process images in parallel
+                for (int i = 0; i < imagePaths.size(); i++) {
+                    final int index = i;
+                    final String imagePath = imagePaths.get(i);
 
-                        galleryBitmap.recycle();
-                    }
+                    CompletableFuture<WritableMap> future = CompletableFuture.supplyAsync(() -> {
+                        return processGalleryImage(imagePath, face1, face1Local, index);
+                    }, executor);
 
-                } catch (Exception e) {
-                    System.err.println("Error processing gallery image " + i + ": " + e.getMessage());
-                    faceResult.putString("similarity", "-69");
+                    futures.add(future);
                 }
 
-                faceResult.putString("providedImage", face1Local);
-                faceResult.putString("galleryImage", galleryFaceLocal);
-                faceResult.putString("actualGalleryImage", imagePath);
-                System.out.println("galleryImage: "+ faceResult.getString("galleryImage"));
-                results.pushMap(faceResult);
+                // Wait for all futures to complete and collect results
+                results = Arguments.createArray();
+                for (CompletableFuture<WritableMap> future : futures) {
+                    try {
+                        WritableMap result = future.get();
+                        results.pushMap(result);
+                    } catch (Exception e) {
+                        System.err.println("Error getting result from future: " + e.getMessage());
+                        // Add error result
+                        WritableMap errorResult = Arguments.createMap();
+                        errorResult.putString("similarity", "-69");
+                        errorResult.putString("providedImage", face1Local);
+                        errorResult.putString("galleryImage", "");
+                        errorResult.putString("actualGalleryImage", "");
+                        results.pushMap(errorResult);
+                    }
+                }
+
+                System.out.println("Parallel processing completed. Processed " + results.size() + " images");
+
+            } finally {
+                // Always shutdown the executor
+                executor.shutdown();
+                try {
+                    if (!executor.awaitTermination(30, TimeUnit.SECONDS)) {
+                        executor.shutdownNow();
+                    }
+                } catch (InterruptedException e) {
+                    executor.shutdownNow();
+                    Thread.currentThread().interrupt();
+                }
             }
 
             // Clean up input face bitmap
@@ -172,6 +265,55 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
             promise.reject("COMPARISON_ERROR", e.getMessage());
         }
     }
+
+    /**
+     * Helper method to process a single gallery image in parallel
+     */
+    private WritableMap processGalleryImage(String imagePath, Bitmap referenceFace, String referenceFaceLocal, int index) {
+        WritableMap faceResult = Arguments.createMap();
+        String galleryFaceLocal = "";
+        
+        try {
+            // Load gallery image
+            Bitmap galleryBitmap = getBitmapFromString(imagePath);
+            if (galleryBitmap == null) {
+                faceResult.putString("similarity", "-1.0");
+            } else {
+                // Detect face in gallery image
+                Bitmap galleryFace = detectAndCropFace(galleryBitmap);
+                galleryFaceLocal = saveBitmapToLocal(galleryFace);
+                if (galleryFace == null) {
+                    faceResult.putString("similarity", "-2.0");
+                } else {
+                    // Compare faces
+                    // Note: Ensure MobileFaceNet.compare is thread-safe
+                    synchronized (mobileFaceNet) {
+                        float similarity = mobileFaceNet.compare(referenceFace, galleryFace);
+                        faceResult.putDouble("similarity", similarity);
+                        System.out.println("Gallery image " + index + " similarity: " + similarity);
+                    }
+
+                    if (galleryFace != galleryBitmap) {
+                        galleryFace.recycle();
+                    }
+                }
+
+                galleryBitmap.recycle();
+            }
+
+        } catch (Exception e) {
+            System.err.println("Error processing gallery image " + index + ": " + e.getMessage());
+            faceResult.putString("similarity", "-69");
+        }
+
+        faceResult.putString("providedImage", referenceFaceLocal);
+        faceResult.putString("galleryImage", galleryFaceLocal);
+        faceResult.putString("actualGalleryImage", imagePath);
+        System.out.println("galleryImage: " + galleryFaceLocal);
+        
+        return faceResult;
+    }
+
     private Bitmap detectAndCropFace(Bitmap bitmap) {
         if (bitmap == null) {
             return null;
