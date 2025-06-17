@@ -145,7 +145,7 @@ const BotIcon = ({ isActive }: TabBarIconProps) => {
           style={{
             position: 'absolute',
             backgroundColor: colors.semantics.cinnamonRed,
-            borderColor: colors.background.tidalGreen,
+            borderColor: colors.greenShades.gShadesGreen_8,
             borderWidth: 1.6,
             height: dimensions[3],
             width: dimensions[3],

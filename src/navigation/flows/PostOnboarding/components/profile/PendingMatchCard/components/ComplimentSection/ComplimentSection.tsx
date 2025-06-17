@@ -92,7 +92,7 @@ const ComplimentSection = ({
         animateSlide();
         isScrollIdle.current = false;
       }
-    }, 5000);
+    }, 3000);
   }, [animateSlide]);
 
   useEffect(() => {

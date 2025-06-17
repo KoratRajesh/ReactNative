@@ -7,7 +7,7 @@ const styles = StyleSheet.create({
     alignContent: 'center',
     alignItems: 'center',
     backgroundColor: colors.semantics.cinnamonRed,
-    borderColor: colors.background.tidalGreen,
+    borderColor: colors.greenShades.gShadesGreen_8,
     borderRadius: borderRadii['full'],
     borderWidth: 1.6,
     flex: 1,
