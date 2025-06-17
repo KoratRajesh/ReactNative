@@ -52,6 +52,7 @@ const FaceComparisonExample: React.FC = () => {
     setImage2Uri(null);
     setComparisonResult(null);
   };
+  comparisonResult?.sort((a,b)=>(b.similarity||0)-(a.similarity||0));
   console.log('comparisonResult', comparisonResult);
   return (
     <View style={styles.container}>
