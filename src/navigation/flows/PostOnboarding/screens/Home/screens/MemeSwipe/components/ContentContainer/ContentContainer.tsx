@@ -2,9 +2,11 @@ import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
 import { BottomSheetRef, Show } from '@components';
 import type { InitData, MemeSwipeableItem, PromoSwipeableItem } from '@types';
 import {
+  InterventionQueryData,
   PendingMatchQueryData,
   useFetchInitData,
   useInitDataMutation,
+  useInterventionDataQuery,
   useMatchEquationQuery,
   useScreenshotMemeMutation,
   useSendFacebookEventMutation,
@@ -63,6 +65,74 @@ const ContentContainer = ({
     return data.list;
   }, [data]);
   const queryClient = useQueryClient();
+
+  //Free compliment logic start
+  const { data: configData } = useFetchInitData({});
+  const { mutate: initData } = useInitDataMutation();
+  const { data: interventionData } = useInterventionDataQuery();
+  const handleFreeComplimentNotifTap = useCallback(() => {
+    const shownCount =
+      configData?.userAppConfig?.freeComplimentCardShownCount ?? 0;
+    const maxCount = configData?.freeComplimentScreenMaxView ?? 0;
+    if (maxCount > shownCount) {
+      const freeCompCard: MemeSwipeableItem = {
+        id: -16,
+        hasAudio: false,
+        meta: '',
+        score: 0,
+        type: 'image',
+        tags: [],
+        bucket: 'free_compliment_card',
+        thumbnailUrl: '',
+        blurhash: '',
+        contentUrl: '',
+        isLastItem: false,
+        shareThumbnailUrl: '',
+        shareUrl: '',
+        isPromo: false,
+      };
+      queryClient.setQueryData(
+        QueryKeyGenerator.SwipeableMemes(),
+        (oldData: SwipeableContentQueryData) => {
+          if (!oldData) return oldData;
+          const updatedList = oldData.list.filter(
+            (item) => item.bucket !== 'free_compliment_card'
+          );
+          return {
+            ...oldData,
+            list: [freeCompCard, ...updatedList],
+          };
+        }
+      );
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.freeComplimentCard,
+        eventName: 'Appeared',
+      });
+      initData({ freeComplimentCardShownCount: shownCount + 1 });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [queryClient, initData]);
+
+  useEffect(() => {
+    if (interventionData?.showFreeComplimentCard) {
+      handleFreeComplimentNotifTap();
+      queryClient.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showFreeComplimentCard: false,
+          };
+        }
+      );
+    }
+  }, [
+    handleFreeComplimentNotifTap,
+    interventionData?.showFreeComplimentCard,
+    queryClient,
+  ]);
+  //Finish free compliment card logic
+
   const backgroundTime = useRef(new Date());
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,

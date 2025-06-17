@@ -1219,6 +1219,18 @@ const PostOnboardingFlow = () => {
   );
 
   const { data: configData } = useFetchInitData({});
+  const handleFreeComplimentNotifKilledMode = useCallback(() => {
+    client.setQueryData(
+      QueryKeyGenerator.Intervention(),
+      (data: InterventionQueryData) => {
+        return {
+          ...data,
+          showFreeComplimentCard: true,
+        };
+      }
+    );
+  }, [client]);
+
   const handleFreeComplimentNotifTap = useCallback(() => {
     const shownCount =
       configData?.userAppConfig?.freeComplimentCardShownCount ?? 0;
@@ -1258,6 +1270,14 @@ const PostOnboardingFlow = () => {
         eventName: 'Appeared',
       });
       initMutate({ freeComplimentCardShownCount: shownCount + 1 });
+      navigation.reset({
+        index: 0,
+        routes: [
+          {
+            name: 'Home',
+          },
+        ],
+      });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [client, initMutate]);
@@ -1468,9 +1488,6 @@ const PostOnboardingFlow = () => {
       } else if (message.data['type']) {
         const type = message.data['type'];
         switch (type) {
-          case 'ENGAGEMENT_FREE_COMPLIMENT':
-            handleFreeComplimentNotifTap();
-            break;
           case 'purchased-items-refetch':
             handlePurchaseItemsRefetch(message);
             break;
@@ -1526,7 +1543,6 @@ const PostOnboardingFlow = () => {
     [
       availableCommunities?.data.length,
       client,
-      handleFreeComplimentNotifTap,
       handlePurchaseItemsRefetch,
       handleSYRefetch,
       navigation,
@@ -1553,7 +1569,7 @@ const PostOnboardingFlow = () => {
 
         switch (type) {
           case 'ENGAGEMENT_FREE_COMPLIMENT':
-            handleFreeComplimentNotifTap();
+            handleFreeComplimentNotifKilledMode();
             break;
           case 'chat':
             navigationCheckedforSchmoozedYou.current = true;
@@ -1594,7 +1610,7 @@ const PostOnboardingFlow = () => {
     [
       handleChatRouting,
       handleCommunityChatRouting,
-      handleFreeComplimentNotifTap,
+      handleFreeComplimentNotifKilledMode,
       handlePurchaseItemsRefetch,
       handleSupportChatRouting,
       navigation,
