@@ -12,7 +12,7 @@ import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import FastImage from '@d11/react-native-fast-image';
 import { ResizeMode, VideoRef } from 'react-native-video';
 import type { Props } from './types';
-import { dimensions } from '@foundation';
+import { dimensions, gradients } from '@foundation';
 import styles from './styles';
 import { useEffect, useRef } from 'react';
 import { useQueryClient } from '@providers';
@@ -22,13 +22,10 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { LinearGradient } from 'expo-linear-gradient';
 
 const OVERLAY = [
-  'rgba(222, 237, 247, 0)',
-  'rgba(222, 237, 247, 0)',
-  'rgba(222, 237, 247, 0.2)',
-  'rgba(222, 237, 247, 0.6)',
-  'rgba(222, 237, 247, 0.9)',
-  'rgba(222, 237, 247, 1)',
-  'rgba(222, 237, 247, 1)',
+  'rgba(0, 0, 0, 0)',
+  'rgba(0, 0, 0, 0.04)',
+  'rgba(0, 0, 0, 0.76)',
+  'rgba(0, 0, 0, 0.92)',
 ];
 
 const FUEScreen = ({ navigation }: Props) => {
@@ -69,7 +66,7 @@ const FUEScreen = ({ navigation }: Props) => {
   }, []);
 
   return (
-    <ScreenFrame screenName="Landing Page">
+    <ScreenFrame colors={gradients.primaryBlack} screenName="Landing Page">
       <View style={styles.wrapper}>
         <VideoContent
           ref={videoRef}
@@ -83,7 +80,7 @@ const FUEScreen = ({ navigation }: Props) => {
         <View style={[styles.infoWrapper, wrapperStyles]}>
           <LinearGradient
             colors={OVERLAY}
-            locations={[0, 0.75, 0.79, 0.84, 0.89, 0.95, 1]}
+            locations={[0, 0.86, 0.92, 1]}
             style={styles.linearGradient}
           />
           <View style={styles.titleWrap}>
@@ -99,6 +96,7 @@ const FUEScreen = ({ navigation }: Props) => {
           <View style={styles.ratingDatesInfo}>
             <View style={styles.ratingDatesView}>
               <FastImage
+                resizeMode="contain"
                 source={require('@assets/images/common/rating-icon.webp')}
                 style={styles.infoIcon}
               />
@@ -109,6 +107,7 @@ const FUEScreen = ({ navigation }: Props) => {
             </View>
             <View style={styles.ratingDatesView}>
               <FastImage
+                resizeMode="contain"
                 source={require('@assets/images/common/dates-icon.webp')}
                 style={styles.infoIcon}
               />
