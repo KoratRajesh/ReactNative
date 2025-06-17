@@ -288,50 +288,50 @@ const OutlinedTextIOS = ({
   const shadowOffsetX = 1;
   const shadowOffsetY = 1;
   const shadowOpacity = 1;
-  const measureText = useCallback(() => {
-    if (textRef.current) {
-      textRef.current.measure(
-        (_x: number, _y: number, width: number, height: number) => {
-          const currentWidth =
-            width +
-            shadowOffsetX +
-            (_children?.length == 1 ? outlineThickness : 0);
-          const currentHeight =
-            height +
-            shadowOffsetY +
-            (_children?.length == 1 ? outlineThickness : 0);
-          setTextDimensions({
-            width: currentWidth,
-            height: currentHeight,
-          });
-          if (debounceTimerRef.current) {
-            clearTimeout(debounceTimerRef.current);
-          }
-        }
-      );
-    }
-  }, [outlineThickness, shadowOffsetX, shadowOffsetY, _children]);
-  useEffect(() => {
-    setTextDimensions({ width: 0, height: 0 });
-  }, [_children]);
-  useEffect(() => {
-    debounceTimerRef.current = setTimeout(
-      () => {
-        measureText();
-      },
-      props.debounce ? 1000 : 0
-    );
-  }, [
-    _children,
-    fontSize,
-    fontFamily,
-    fontWeight,
-    lineHeight,
-    letterSpacing,
-    outlineThickness,
-    measureText,
-    props.debounce,
-  ]);
+  // const measureText = useCallback(() => {
+  //   if (textRef.current) {
+  //     textRef.current.measure(
+  //       (_x: number, _y: number, width: number, height: number) => {
+  //         const currentWidth =
+  //           width +
+  //           shadowOffsetX +
+  //           (_children?.length == 1 ? outlineThickness : 0);
+  //         const currentHeight =
+  //           height +
+  //           shadowOffsetY +
+  //           (_children?.length == 1 ? outlineThickness : 0);
+  //         setTextDimensions({
+  //           width: currentWidth,
+  //           height: currentHeight,
+  //         });
+  //         if (debounceTimerRef.current) {
+  //           clearTimeout(debounceTimerRef.current);
+  //         }
+  //       }
+  //     );
+  //   }
+  // }, [outlineThickness, shadowOffsetX, shadowOffsetY, _children]);
+  // useEffect(() => {
+  //   setTextDimensions({ width: 0, height: 0 });
+  // }, [_children]);
+  // useEffect(() => {
+  //   debounceTimerRef.current = setTimeout(
+  //     () => {
+  //       measureText();
+  //     },
+  //     props.debounce ? 1000 : 0
+  //   );
+  // }, [
+  //   _children,
+  //   fontSize,
+  //   fontFamily,
+  //   fontWeight,
+  //   lineHeight,
+  //   letterSpacing,
+  //   outlineThickness,
+  //   measureText,
+  //   props.debounce,
+  // ]);
   return (
     <View style={[styles.wrapper, wrapperStyle]}>
       {textDimensions.width > 0 && textDimensions.height > 0 ? (
@@ -368,9 +368,14 @@ const OutlinedTextIOS = ({
         </Svg>
       ) : (
         <Text
+          onLayout={(e)=>{
+            setTextDimensions({width:e.nativeEvent.layout.width,height:e.nativeEvent.layout.height})
+          }}
           ref={textRef}
           style={[
             {
+              borderWidth:1,
+              borderColor:'red',
               fontSize,
               fontFamily,
               fontWeight,
