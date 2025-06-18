@@ -120,7 +120,7 @@ const ContentContainer = ({
   }, [queryClient, initData]);
 
   useEffect(() => {
-    if (interventionData?.showFreeComplimentCard) {
+    if (configData && interventionData?.showFreeComplimentCard) {
       handleFreeComplimentNotifTap();
       queryClient.setQueryData(
         QueryKeyGenerator.Intervention(),
@@ -133,6 +133,7 @@ const ContentContainer = ({
       );
     }
   }, [
+    configData,
     handleFreeComplimentNotifTap,
     interventionData?.showFreeComplimentCard,
     queryClient,
