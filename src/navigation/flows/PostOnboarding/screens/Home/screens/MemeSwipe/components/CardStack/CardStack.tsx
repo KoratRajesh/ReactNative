@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 
 import { AnalyticsManager, EventEnum } from '@managers';
-import { Dimensions, View } from 'react-native';
+import { Dimensions, View, Animated } from 'react-native';
 import {
   createRef,
   JSX,
@@ -27,12 +27,7 @@ import { SwipeHandlerProviderValueContext } from '../../providers/SwipeHandlerPr
 import Swipeable from '../Swipeable';
 import TwoXExhaustedCard from '../TwoXExhaustedCard';
 import styles from './styles';
-import { dimensions } from '@foundation';
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withTiming,
-} from 'react-native-reanimated';
+import FreeComplimentsCard from '../FreeComplimentsCard';
 
 const memeExhaustBucketList: string[] = [
   'exhaustion_prompt_for_purchase',
@@ -168,6 +163,11 @@ const CardStack = ({
           />
         );
         break;
+      case 'free_compliment_card':
+        isSwipeDisabled = true;
+        enableAfterDelay = true;
+        renderedCard = <FreeComplimentsCard isFirstCard={isFirstCard} />;
+        break;
       default:
         isSwipeDisabled = itemData.bucket === 'exhaustion';
         renderedCard = (
@@ -252,22 +252,23 @@ const AnimatedCardWrapper = ({
   isFirstCard: boolean;
   children: React.ReactNode;
 }) => {
-  const paddingH = useSharedValue(isFirstCard ? 0 : dimensions[6]);
-  const paddingV = useSharedValue(isFirstCard ? 0 : dimensions[10]);
+  const scaleValue = useRef(new Animated.Value(isFirstCard ? 1 : 0.85)).current;
 
   useEffect(() => {
-    paddingH.value = withTiming(isFirstCard ? 0 : dimensions[6], {
-      duration: 100,
-    });
-    paddingV.value = withTiming(isFirstCard ? 0 : dimensions[10], {
-      duration: 100,
-    });
-  }, [isFirstCard, paddingH, paddingV]);
+    Animated.timing(scaleValue, {
+      toValue: isFirstCard ? 1 : 0.85,
+      duration: 150,
+      useNativeDriver: true,
+    }).start();
+  }, [isFirstCard, scaleValue]);
 
-  const animatedStyle = useAnimatedStyle(() => ({
-    paddingHorizontal: paddingH.value,
-    paddingVertical: paddingV.value,
-  }));
-
-  return <Animated.View style={animatedStyle}>{children}</Animated.View>;
+  return (
+    <Animated.View
+      style={{
+        transform: [{ scale: scaleValue }],
+      }}
+    >
+      {children}
+    </Animated.View>
+  );
 };

@@ -12,8 +12,6 @@ const styles = StyleSheet.create({
     borderWidth: borderWidths.normal,
     flexDirection: 'row',
     gap: dimensions[4],
-    paddingHorizontal: dimensions[3],
-    paddingVertical: dimensions[3],
   },
 });
 

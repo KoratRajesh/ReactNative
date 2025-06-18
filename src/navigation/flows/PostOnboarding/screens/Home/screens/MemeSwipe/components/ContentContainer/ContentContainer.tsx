@@ -2,9 +2,11 @@ import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
 import { BottomSheetRef, Show } from '@components';
 import type { InitData, MemeSwipeableItem, PromoSwipeableItem } from '@types';
 import {
+  InterventionQueryData,
   PendingMatchQueryData,
   useFetchInitData,
   useInitDataMutation,
+  useInterventionDataQuery,
   useMatchEquationQuery,
   useScreenshotMemeMutation,
   useSendFacebookEventMutation,
@@ -36,6 +38,7 @@ import { addScreenshotListener } from 'react-native-detector';
 import { primitiveStorage } from '@storage';
 import { useMemeShareSheet } from '../../providers';
 import { useQueryClient } from '@tanstack/react-query';
+import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -62,6 +65,82 @@ const ContentContainer = ({
     return data.list;
   }, [data]);
   const queryClient = useQueryClient();
+
+  //Free compliment logic start
+  const todayDateString = new Date().toISOString().split('T')[0];
+  const { data: configData } = useFetchInitData({});
+  const { mutate: initData } = useInitDataMutation();
+  const { data: interventionData } = useInterventionDataQuery();
+  const handleFreeComplimentNotifTap = useCallback(() => {
+    const shownDate =
+      configData?.userAppConfig?.freeComplimentCardShownDate ?? '';
+    const shownCount =
+      configData?.userAppConfig?.freeComplimentCardShownCount ?? 0;
+    const maxCount = configData?.freeComplimentScreenMaxView ?? 0;
+    if (shownDate !== todayDateString && maxCount > shownCount) {
+      const freeCompCard: MemeSwipeableItem = {
+        id: -16,
+        hasAudio: false,
+        meta: '',
+        score: 0,
+        type: 'image',
+        tags: [],
+        bucket: 'free_compliment_card',
+        thumbnailUrl: '',
+        blurhash: '',
+        contentUrl: '',
+        isLastItem: false,
+        shareThumbnailUrl: '',
+        shareUrl: '',
+        isPromo: false,
+      };
+      queryClient.setQueryData(
+        QueryKeyGenerator.SwipeableMemes(),
+        (oldData: SwipeableContentQueryData) => {
+          if (!oldData) return oldData;
+          const updatedList = oldData.list.filter(
+            (item) => item.bucket !== 'free_compliment_card'
+          );
+          return {
+            ...oldData,
+            list: [freeCompCard, ...updatedList],
+          };
+        }
+      );
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.freeComplimentCard,
+        eventName: 'Appeared',
+      });
+      initData({
+        freeComplimentCardShownCount: shownCount + 1,
+        freeComplimentCardShownDate: todayDateString,
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [queryClient, initData]);
+
+  useEffect(() => {
+    if (interventionData?.showFreeComplimentCard && configData && data) {
+      handleFreeComplimentNotifTap();
+      queryClient.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showFreeComplimentCard: false,
+          };
+        }
+      );
+    }
+  }, [
+    configData,
+    data,
+    handleFreeComplimentNotifTap,
+    interventionData?.showFreeComplimentCard,
+    queryClient,
+  ]);
+  //Finish free compliment card logic
+
   const backgroundTime = useRef(new Date());
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
@@ -286,22 +365,44 @@ const ContentContainer = ({
     trackingTime.current = new Date();
 
     const fireCommonMutation = () => {
-      mutate({
-        action:
-          args.action === 'SCHMOOZE'
-            ? 'right'
-            : args.action === 'RELATE'
-            ? 'relate'
-            : 'left',
-        bucket: args.data.bucket,
-        isPromoItem: args.data.isPromo,
-        memeId: args.data.id,
-        meta: args.data.meta,
-        screenTime: args.videoPlaybackTime ?? timeInSec,
-        tags: args.data.tags,
-        playbackDuration: args.data.playbackDuration,
-      });
-
+      if (args.data.bucket === 'free_compliment_card') {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.freeComplimentCard,
+          eventName: 'reacted',
+          properties: {
+            action: args.action,
+          },
+        });
+        queryClient.setQueryData(
+          QueryKeyGenerator.SwipeableMemes(),
+          (oldData: SwipeableContentQueryData) => {
+            if (!oldData) return oldData;
+            const updatedList = oldData.list.filter(
+              (item) => item.bucket !== args.data.bucket
+            );
+            return {
+              ...oldData,
+              list: updatedList,
+            };
+          }
+        );
+      } else {
+        mutate({
+          action:
+            args.action === 'SCHMOOZE'
+              ? 'right'
+              : args.action === 'RELATE'
+              ? 'relate'
+              : 'left',
+          bucket: args.data.bucket,
+          isPromoItem: args.data.isPromo,
+          memeId: args.data.id,
+          meta: args.data.meta,
+          screenTime: args.videoPlaybackTime ?? timeInSec,
+          tags: args.data.tags,
+          playbackDuration: args.data.playbackDuration,
+        });
+      }
       if (args.data.bucket === 'two_x_memes_activated') {
         queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
         queryClient.invalidateQueries({

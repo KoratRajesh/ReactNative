@@ -3,19 +3,10 @@ import { StyleSheet } from 'react-native';
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
-  bar: {
-    backgroundColor: colors.primary.yaleBlue,
-    borderRadius: borderRadii['xs'],
-    borderWidth: borderWidths.zero,
-    height: '100%',
-    left: 0,
-    position: 'absolute',
-    top: 0,
-    width: 0,
-  },
   contentWrapper: {
-    flex: 1,
+    flexDirection: 'row',
     gap: dimensions[2],
+    padding: dimensions[3],
   },
   emptyBar: {
     backgroundColor: colors.divider.dividerWhiteDiv,
@@ -23,18 +14,20 @@ const styles = StyleSheet.create({
     borderWidth: borderWidths.zero,
     height: '100%',
   },
-  progressBarWrapper: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: dimensions[1],
-  },
-  wrapper: {
-    borderRadius: borderRadii['xs'],
+  infoText: {
     flex: 1,
-    height: dimensions[1.5],
-    maxHeight: dimensions[1.5],
+  },
+  progressBarWrapper: {
+    left: 0,
+    position: 'absolute',
+    right: 0,
+    top: 0,
+  },
+  wrap: {
+    borderRadius: borderRadii.md,
+    flex: 1,
+    gap: dimensions[1],
     overflow: 'hidden',
-    position: 'relative',
   },
 });
 

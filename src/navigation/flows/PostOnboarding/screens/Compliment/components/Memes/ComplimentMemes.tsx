@@ -50,7 +50,7 @@ const MemesField = ({ memes, index }: Props) => {
 
   const onViewableItemsChanged = useCallback(
     ({ viewableItems }) => {
-      if (viewableItems.length > 0) {
+      if (viewableItems.length === 1) {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       }
       if (!viewableItems.length) return;

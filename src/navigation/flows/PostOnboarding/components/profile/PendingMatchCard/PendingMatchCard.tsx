@@ -4,11 +4,12 @@ import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
 import {
   BottomSheet,
   BottomSheetRef,
+  CrossIcon,
   ScrollIndicator,
   Show,
   StyledText,
 } from '@components';
-import { CardContent, Fab } from './components';
+import { CardContent, Fab, FreeComplimentSheet } from './components';
 import type {
   MatchReactionEventProperties,
   PendingMatchRef,
@@ -20,6 +21,7 @@ import {
   NativeScrollEvent,
   NativeSyntheticEvent,
   Platform,
+  Pressable,
   View,
 } from 'react-native';
 import { OfferVisibleOn, PurchasableGroupTypes } from '@types';
@@ -42,6 +44,7 @@ import {
   useFetchAvailableItems,
   useFetchInitData,
   useFetchOfferLimits,
+  useInitDataMutation,
   useSchmoozedYouCache,
   useScrollPercent,
 } from '@hooks';
@@ -57,6 +60,8 @@ import { ScrollView } from 'react-native-gesture-handler';
 import { colors } from '@foundation';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
+import { EventEmitter } from 'events';
+export const pendingMatchCardScrollEventEmitter = new EventEmitter();
 
 const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
   (
@@ -401,6 +406,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
 
     const onMomentumScrollEnd = useCallback(
       (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+        pendingMatchCardScrollEventEmitter.emit('scrollEnd', e);
         setYOffset(Math.max(e.nativeEvent.contentOffset.y, 0));
         const yScroll = e.nativeEvent.contentOffset.y;
         if (yScroll <= 0) {
@@ -436,6 +442,34 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       matchRecBottomSheetRef.current?.present();
     }, [matchRecBottomSheetRef]);
 
+    const freeComplimentAddedSheetRef = useRef<BottomSheetRef>(null);
+    const { data: config } = useFetchInitData({
+      select: (data) => data.userAppConfig,
+      notifyOnChangeProps: ['data'],
+    });
+    const { mutate: initData } = useInitDataMutation();
+
+    const haveFreeCompliment: boolean =
+      (config?.isFreeComplimentAvailable ?? false) &&
+      !(config?.shownFreeComplimentAddedHeader ?? false);
+    const [showFreeCompliment, setShowFreeCompliment] =
+      useState(haveFreeCompliment);
+
+    const onPressCloseFreeComp = () => {
+      setShowFreeCompliment(false);
+      initData({ shownFreeComplimentAddedHeader: true });
+    };
+    const onPressFreeCompText = () => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.freeComplimentBS,
+        eventName: 'Appeared',
+      });
+      freeComplimentAddedSheetRef.current?.present();
+    };
+    const onMomentumScrollBegin = useCallback(() => {
+      pendingMatchCardScrollEventEmitter.emit('scrollStart');
+    }, []);
+
     return (
       <Reanimated.View
         style={[
@@ -461,12 +495,30 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             onPressHeader={onPressHeader}
           />
         </Show>
+        <Show when={showFreeCompliment}>
+          <Pressable
+            style={styles.freeComplimentHeader}
+            onPress={onPressFreeCompText}
+          >
+            <FastImage
+              source={require('@images/match-recommendation-screen/thunder.webp')}
+              style={styles.complimentIcon}
+            />
+            <StyledText style={styles.freeComplimentText} variant="b2-m">
+              1 free compliment added
+            </StyledText>
+            <Pressable style={styles.crossIcon} onPress={onPressCloseFreeComp}>
+              <CrossIcon color={colors.common.white} size={20} />
+            </Pressable>
+          </Pressable>
+        </Show>
         <ScrollView
           ref={scrollRef}
           bounces={false}
           scrollEventThrottle={8}
           showsVerticalScrollIndicator={false}
           onLayout={(e) => setContentHeight(e.nativeEvent.layout.height)}
+          onMomentumScrollBegin={onMomentumScrollBegin}
           onMomentumScrollEnd={onMomentumScrollEnd}
           onScroll={updateScrollPercent}
           onScrollBeginDrag={onScrollBeginDrag}
@@ -533,6 +585,9 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
               </StyledText>
             </View>
           </View>
+        </BottomSheet>
+        <BottomSheet ref={freeComplimentAddedSheetRef}>
+          <FreeComplimentSheet />
         </BottomSheet>
       </Reanimated.View>
     );

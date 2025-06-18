@@ -14,6 +14,12 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
     justifyContent: 'center',
   },
+  wrapper: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[1],
+    padding: dimensions[3],
+  },
 });
 
 export default styles;

@@ -8,7 +8,3 @@ export interface Props {
 export interface LockedAvatarProps {
   imageUrl?: string;
 }
-
-export interface ProgressBarProps {
-  progress: number;
-}

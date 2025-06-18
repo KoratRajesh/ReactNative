@@ -137,7 +137,7 @@ const useCardSwipeGesture = ({
   };
 
   const triggerHapticFeedback = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Soft);
   };
 
   const doubleTapGesture = Gesture.Tap()

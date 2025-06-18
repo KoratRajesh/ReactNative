@@ -3,7 +3,7 @@ import Animated, {
   useAnimatedProps,
 } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
-import { colors, dimensions } from '@foundation';
+import { colors } from '@foundation';
 import { useMemo, useRef } from 'react';
 
 import { StyledText } from '@components';
@@ -57,30 +57,20 @@ const HeartIcon = ({ isActive }: TabBarIconProps) => {
         />
       </Svg>
       {hasMatches ? (
-        <View
-          style={[
-            count < 10
-              ? {
-                  width: dimensions[6],
-                  height: dimensions[5],
-                  padding: 0,
-                  alignContent: 'center',
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }
-              : {},
-            styles.heartIcon,
-          ]}
-        >
-          <StyledText
-            variant="c1-m"
-            style={{
-              color: colors.common.white,
-              alignSelf: 'center',
-            }}
-          >
-            {count > 99 ? '99+' : count}
-          </StyledText>
+        <View style={[styles.wrapper, { minWidth: count > 99 ? 30 : 20 }]}>
+          <View style={styles.heartIcon}>
+            <View>
+              <StyledText
+                numberOfLines={1}
+                variant="c1-m"
+                style={{
+                  color: colors.common.white,
+                }}
+              >
+                {count > 99 ? '99+' : count}
+              </StyledText>
+            </View>
+          </View>
         </View>
       ) : null}
     </View>

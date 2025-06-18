@@ -17,7 +17,7 @@ const SHIMMER_LOCATION = [0.4, 0.8];
 
 const LoadingState = () => {
   return (
-    <>
+    <View style={styles.wrapper}>
       <View style={styles.shimmerWrapper}>
         <ShimmerPlaceholder
           isInteraction={false}
@@ -34,8 +34,8 @@ const LoadingState = () => {
           />
         </View>
       </View>
-      <AvatarRow hasPlaceholder profilePicList={[]} />
-    </>
+      <AvatarRow hasPlaceholder profilePicList={['', '']} />
+    </View>
   );
 };
 

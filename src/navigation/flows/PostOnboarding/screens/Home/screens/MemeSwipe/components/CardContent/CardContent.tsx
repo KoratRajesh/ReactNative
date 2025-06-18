@@ -72,7 +72,7 @@ const CardContent = forwardRef<VideoRef, Props>(
             />
           </View>
         </Show>
-        <View style={{ flex: 1, opacity: isFirst ? 1 : 0 }}>
+        <View style={{ flex: 1, opacity: isFirst ? 1 : 1 }}>
           {renderedContent}
         </View>
       </View>

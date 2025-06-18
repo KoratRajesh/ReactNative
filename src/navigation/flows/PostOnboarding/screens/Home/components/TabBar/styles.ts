@@ -24,8 +24,11 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     backgroundColor: colors.greenShades.gShadesGreen_8,
+    borderBottomColor: colors.common.transparent,
+    borderLeftColor: colors.common.transparent,
+    borderRightColor: colors.common.transparent,
     borderTopColor: colors.divider.dividerBlueDiv,
-    borderWidth: borderWidths.thin,
+    borderWidth: borderWidths.normal,
   },
 });
 

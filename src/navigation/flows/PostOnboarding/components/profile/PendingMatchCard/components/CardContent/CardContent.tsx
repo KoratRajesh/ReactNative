@@ -11,7 +11,7 @@ import {
   PromptAnswerField,
   UgcMemesField,
 } from '../Fields';
-import { createContext, useCallback, useMemo, useState } from 'react';
+import { createContext, JSX, useCallback, useMemo, useState } from 'react';
 
 import ActionSection from '../ActionSection';
 import BasicUserDetails from '../../../BasicUserDetails';
@@ -25,7 +25,7 @@ import { dimensions } from '@foundation';
 import { getAge } from '@utils';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
-import { usePromptNudge } from '@hooks';
+import { useFetchInitData, usePromptNudge } from '@hooks';
 
 const getHasData = (field?: string | Array<unknown>) => {
   return !!field && field.length > 0;
@@ -98,12 +98,18 @@ const CardContent = ({
   const hasMoreSections = hasValueNotUndefined(moreSections);
   const { compliments, isSuperliked } = matchUserActions;
 
+  const { data: config } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+    notifyOnChangeProps: ['data'],
+  });
+  const haveFreeCompliment = config?.isFreeComplimentAvailable ?? false;
+
   const handleComplimentPress = useCallback(
     (section: SectionType, meta?: { index: number }) => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchRecCard,
         eventName: 'Add compliments',
-        properties: { section },
+        properties: { section, type: haveFreeCompliment ? 'Free' : 'Paid' },
       });
       const itemIndex =
         section === 'ARTISTS' || section === 'WATCHLIST'
@@ -117,7 +123,7 @@ const CardContent = ({
         flow: 'normal',
       });
     },
-    [indexToCompliment, navigation, profileNudgePrompted]
+    [haveFreeCompliment, indexToCompliment, navigation, profileNudgePrompted]
   );
 
   const openPreviewScreen = (index: number, field: SectionType) => {

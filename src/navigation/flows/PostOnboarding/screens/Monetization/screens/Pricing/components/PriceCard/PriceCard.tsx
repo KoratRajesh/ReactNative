@@ -75,7 +75,7 @@ const PriceCard = ({
   }, [plan.price, plan.pricePerUnit]);
 
   const suffixToRender = useMemo(() => {
-    return plan.pricePerUnitSuffix ? '/' + plan.pricePerUnitSuffix : '';
+    return plan.pricePerUnitSuffix ? plan.pricePerUnitSuffix : '';
   }, [plan.pricePerUnitSuffix]);
 
   const discountedPriceToRender = useMemo(() => {
@@ -90,6 +90,10 @@ const PriceCard = ({
     plan.pricePerUnitBeforeDiscount,
     validityCount,
   ]);
+
+  const hasDiscountedPrice = (value: string | number): boolean =>
+    (typeof value === 'number' && value > 0) ||
+    (typeof value === 'string' && value.trim() !== '');
 
   const discountedSuffixToRender = useMemo(() => {
     if (validityCount === 'inf') {
@@ -114,28 +118,32 @@ const PriceCard = ({
           </StyledText>
         </View>
         <View style={styles.textWrapper}>
-          <View style={{ flexDirection: 'row' }}>
+          <View>
             <StyledText style={styles.priceText} variant="h2">
               {'₹' + priceToRender}
             </StyledText>
-            <StyledText
-              style={[styles.priceText, { alignSelf: 'flex-end' }]}
-              variant="b1-m"
-            >
-              {suffixToRender}
-            </StyledText>
+            <Show when={!hasDiscountedPrice(discountedPriceToRender)}>
+              <StyledText
+                style={[styles.priceText, { alignSelf: 'center' }]}
+                variant="b1-m"
+              >
+                {suffixToRender}
+              </StyledText>
+            </Show>
           </View>
-          <View style={{ flexDirection: 'row' }}>
-            <StyledText style={styles.originalPrice} variant="b2-m">
-              {discountedPriceToRender}
-            </StyledText>
-            <StyledText
-              style={[styles.originalPrice, { alignSelf: 'flex-end' }]}
-              variant="b2-m"
-            >
-              {discountedSuffixToRender}
-            </StyledText>
-          </View>
+          <Show when={hasDiscountedPrice(discountedPriceToRender)}>
+            <View style={{ flexDirection: 'row' }}>
+              <StyledText style={styles.originalPrice} variant="b2-m">
+                {'₹' + discountedPriceToRender}
+              </StyledText>
+              <StyledText
+                style={[styles.originalPrice, { alignSelf: 'flex-end' }]}
+                variant="b2-m"
+              >
+                {discountedSuffixToRender}
+              </StyledText>
+            </View>
+          </Show>
         </View>
       </View>
       <Show when={!isPremiumDiscount}>
