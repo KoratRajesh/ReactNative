@@ -1,13 +1,7 @@
 import Svg, { Ellipse, Path } from 'react-native-svg';
-import { borderRadii, colors, dimensions } from '@foundation';
-import { useEffect, useState, useRef } from 'react';
-import { QueryKeyGenerator } from '@utils';
-import { Show } from '@components';
-import { UserProfile } from '@types';
+import { colors } from '@foundation';
+import { useRef } from 'react';
 import { View } from 'react-native';
-import firestore from '@react-native-firebase/firestore';
-import { useAIBotFeatureQuery } from '@hooks';
-import { useQueryClient } from '@providers';
 import { TabBarIconProps } from '../types';
 import Animated, {
   interpolateColor,
@@ -26,44 +20,6 @@ const BotIcon = ({ isActive }: TabBarIconProps) => {
   const earsPathRef = useRef(null); // Ref for ears Path
 
   const activeAnimation = useTabBarIconAnimation({ isActive });
-  const { data } = useAIBotFeatureQuery({});
-  const client = useQueryClient();
-  const userId = client.getQueryData<UserProfile>(
-    QueryKeyGenerator.SelfUser()
-  )?.userId;
-  const [isUnread, setIsUnread] = useState(false);
-
-  useEffect(() => {
-    if (!userId) return;
-    const query = firestore()
-      .collection('ai-chatrooms')
-      .where('user_ids', 'array-contains', userId);
-
-    const unsubscribe = query.onSnapshot((snapshot) => {
-      let unread = false;
-      snapshot.docChanges().forEach(async (changedSnapshot) => {
-        const chatroom = changedSnapshot.doc.data();
-        if (chatroom) {
-          const lastMessageDetails = chatroom.last_message_details;
-          const users = chatroom.users;
-          const user = users?.find((user) => user.user_id === userId);
-          const lastReadTime = user?.last_read_time ?? 0;
-
-          if (
-            !!lastMessageDetails &&
-            lastMessageDetails.created_at > lastReadTime &&
-            lastMessageDetails.sender_id !== userId
-          ) {
-            unread = true;
-          }
-        }
-      });
-      setIsUnread(unread);
-    });
-    return () => {
-      unsubscribe();
-    };
-  }, [userId]);
 
   const shapeProps = useAnimatedProps(() => {
     return {
@@ -133,37 +89,6 @@ const BotIcon = ({ isActive }: TabBarIconProps) => {
           d="M20.5 18.998l.043-8 1.694 2.18a3 3 0 01-.041 3.734L20.5 18.998zM3.5 18.998l-.043-8-1.694 2.18a3 3 0 00.041 3.734L3.5 18.998z"
         />
       </Svg>
-      <Show
-        when={
-          !(
-            data?.chatroomDetails.chatroomMeta.cupid?.chatroomId ||
-            data?.chatroomDetails.chatroomMeta.rant?.chatroomId
-          ) || isUnread
-        }
-      >
-        <View
-          style={{
-            position: 'absolute',
-            backgroundColor: colors.greenShades.gShadesGreen_9,
-            borderRadius: borderRadii.full,
-            padding: 1.6,
-            height: dimensions[3],
-            width: dimensions[3],
-            right: -3,
-            top: -2,
-          }}
-        >
-          <View
-            style={{
-              width: '100%',
-              height: '100%',
-              borderRadius: borderRadii.full,
-              backgroundColor: colors.semantics.cinnamonRed,
-              padding: 1.6,
-            }}
-          />
-        </View>
-      </Show>
     </View>
   );
 };
