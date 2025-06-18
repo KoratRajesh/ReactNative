@@ -13,7 +13,7 @@ class SplashActivity : AppCompatActivity() {
     
     companion object {
         private var splashInstance: SplashActivity? = null
-        private const val MAX_SPLASH_DURATION = 10000L // 10 seconds maximum
+        private const val MAX_SPLASH_DURATION = 6000L // 10 seconds maximum
         
         fun dismissSplash() {
             splashInstance?.let { activity ->
@@ -36,12 +36,12 @@ class SplashActivity : AppCompatActivity() {
         splashInstance = this
         
         // Safety timeout - remove splash after maximum duration
-//        timeoutHandler.postDelayed({
-//            if (!isFinishing) {
-//                finish()
-//                overridePendingTransition(0, 0)
-//            }
-//        }, MAX_SPLASH_DURATION)
+       timeoutHandler.postDelayed({
+           if (!isFinishing) {
+               finish()
+               overridePendingTransition(0, 0)
+           }
+       }, MAX_SPLASH_DURATION)
         
         val lottieAnimationView: LottieAnimationView = findViewById(R.id.lottie_splash)
         
