@@ -28,6 +28,8 @@ import com.google.mlkit.vision.face.FaceDetection;
 import com.google.mlkit.vision.face.FaceDetector;
 import com.google.mlkit.vision.face.FaceDetectorOptions;
 import android.graphics.Rect;
+import android.util.Pair;
+
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CountDownLatch;
@@ -72,8 +74,7 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
             MediaStore.Images.Media.MIME_TYPE // Add MIME_TYPE to filter image types
         };
         
-        // Filter to only include common image types
-        String selection = MediaStore.Images.Media.MIME_TYPE + " IN (?, ?, ?, ?, ?)";
+        String baseSelection = MediaStore.Images.Media.MIME_TYPE + " IN (?, ?, ?, ?, ?)";
         String[] selectionArgs = {
             "image/jpeg",
             "image/jpg", 
@@ -83,25 +84,31 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
         };
         
         String sortOrder = MediaStore.Images.Media.DATE_MODIFIED + " DESC";
+        
+        int totalCount = 0;
+        int skippedCount = 0;
 
-        try (Cursor cursor = context.getContentResolver().query(collection, projection, selection, selectionArgs, sortOrder)) {
+        // First, scan camera folder (DCIM/Camera)
+        String cameraSelection = baseSelection + " AND " + MediaStore.Images.Media.DATA + " LIKE ?";
+        String[] cameraSelectionArgs = new String[selectionArgs.length + 1];
+        System.arraycopy(selectionArgs, 0, cameraSelectionArgs, 0, selectionArgs.length);
+        cameraSelectionArgs[selectionArgs.length] = "%/DCIM/Camera/%";
+
+        System.out.println("Scanning camera folder first...");
+        try (Cursor cursor = context.getContentResolver().query(collection, projection, cameraSelection, cameraSelectionArgs, sortOrder)) {
             if (cursor != null) {
                 int idColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media._ID);
                 int dataColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DATA);
-                int count = 0;
-                int skippedCount = 0;
                 
-                while (cursor.moveToNext() && count < 500) {
+                while (cursor.moveToNext() && totalCount < 500) {
                     long id = cursor.getLong(idColumn);
                     String filePath = cursor.getString(dataColumn);
                     
-                    // Skip images from screenshot folders
-                    if (isScreenshotPath(filePath)) {
+                    if (shouldSkipImage(filePath)) {
                         skippedCount++;
                         continue;
                     }
                     
-                    // Additional check to ensure it's a valid image file
                     if (!isValidImageFile(filePath)) {
                         skippedCount++;
                         continue;
@@ -109,23 +116,79 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
                     
                     Uri uri = ContentUris.withAppendedId(collection, id);
                     imagePaths.add(uri.toString());
-                    count++;
+                    totalCount++;
                 }
                 
-                System.out.println("Loaded " + count + " images, skipped " + skippedCount + " screenshots");
-            } else {
-                System.out.println("Cursor is null");
             }
         } catch (Exception e) {
-            System.out.println("Error reading images: " + e.getMessage());
+            System.out.println("Error reading camera images: " + e.getMessage());
         }
 
+        if (totalCount < 500) {
+            System.out.println("Scanning other folders...");
+            String otherSelection = baseSelection + " AND " + MediaStore.Images.Media.DATA + " NOT LIKE ?";
+            String[] otherSelectionArgs = new String[selectionArgs.length + 1];
+            System.arraycopy(selectionArgs, 0, otherSelectionArgs, 0, selectionArgs.length);
+            otherSelectionArgs[selectionArgs.length] = "%/DCIM/Camera/%";
+
+            try (Cursor cursor = context.getContentResolver().query(collection, projection, otherSelection, otherSelectionArgs, sortOrder)) {
+                if (cursor != null) {
+                    int idColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media._ID);
+                    int dataColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DATA);
+                    
+                    while (cursor.moveToNext() && totalCount < 500) {
+                        long id = cursor.getLong(idColumn);
+                        String filePath = cursor.getString(dataColumn);
+                        
+                        if (shouldSkipImage(filePath)) {
+                            skippedCount++;
+                            continue;
+                        }
+                        
+                        if (!isValidImageFile(filePath)) {
+                            skippedCount++;
+                            continue;
+                        }
+                        
+                        Uri uri = ContentUris.withAppendedId(collection, id);
+                        imagePaths.add(uri.toString());
+                        totalCount++;
+                    }
+                }
+            } catch (Exception e) {
+                System.out.println("Error reading other images: " + e.getMessage());
+            }
+        }
+        
+        System.out.println("Total loaded " + totalCount + " images, skipped " + skippedCount + " unwanted images");
         return imagePaths;
     }
 
     /**
-     * Check if the file path is from a screenshot folder
+     * Check if the file should be skipped (screenshots, WhatsApp media, etc.)
      */
+    private static boolean shouldSkipImage(String filePath) {
+        if (filePath == null) {
+            return true;
+        }
+        
+        String lowerPath = filePath.toLowerCase();
+        
+        if (isScreenshotPath(filePath)) {
+            return true;
+        }
+        
+        if (isWhatsAppMediaPath(lowerPath)) {
+            return true;
+        }
+        
+        if (isOtherUnwantedPath(lowerPath)) {
+            return true;
+        }
+        
+        return false;
+    }
+
     private static boolean isScreenshotPath(String filePath) {
         if (filePath == null) {
             return false;
@@ -133,7 +196,6 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
         
         String lowerPath = filePath.toLowerCase();
         
-        // Common screenshot folder patterns
         return lowerPath.contains("/screenshots/") ||
                lowerPath.contains("/screenshot/") ||
                lowerPath.contains("/screen_shots/") ||
@@ -146,10 +208,44 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
                lowerPath.endsWith("/screenshots") ||
                lowerPath.endsWith("/screenshot");
     }
+    
 
-    /**
-     * Check if the file has a valid image extension
-     */
+    private static boolean isWhatsAppMediaPath(String lowerPath) {
+        return lowerPath.contains("/whatsapp/media/") ||
+               lowerPath.contains("/whatsapp images/") ||
+               lowerPath.contains("/whatsapp video/") ||
+               lowerPath.contains("/whatsapp documents/") ||
+               lowerPath.contains("/whatsapp animated gifs/") ||
+               lowerPath.contains("/whatsapp audio/") ||
+               lowerPath.contains("/whatsapp voice notes/") ||
+               lowerPath.contains("/whatsapp stickers/") ||
+               lowerPath.contains("/whatsapp business/") ||
+               lowerPath.contains("/.whatsapp_temp/") ||
+               lowerPath.contains("/whatsapp/.trash/") ||
+               lowerPath.contains("/whatsapp/media/whatsapp images/sent/") ||
+               lowerPath.contains("/whatsapp/media/whatsapp images/private/") ||
+               lowerPath.contains("/whatsapp/backups/") ||
+               lowerPath.contains("/whatsapp/databases/");
+    }
+
+    private static boolean isOtherUnwantedPath(String lowerPath) {
+        return lowerPath.contains("/telegram/") ||
+               lowerPath.contains("/instagram/") ||
+               lowerPath.contains("/facebook/") ||
+               lowerPath.contains("/snapchat/") ||
+               lowerPath.contains("/tiktok/") ||
+               lowerPath.contains("/android_secure/") ||
+               lowerPath.contains("/.thumbnails/") ||
+               lowerPath.contains("/.temp/") ||
+               lowerPath.contains("/temp/") ||
+               lowerPath.contains("/cache/") ||
+               lowerPath.contains("/.cache/") ||
+               lowerPath.contains("/download/") && lowerPath.contains("/.") ||
+               lowerPath.contains("/bluetooth/") ||
+               lowerPath.contains("/android/data/") ||
+               lowerPath.contains("/android/obb/");
+    }
+
     private static boolean isValidImageFile(String filePath) {
         if (filePath == null) {
             return false;
@@ -157,7 +253,6 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
         
         String lowerPath = filePath.toLowerCase();
         
-        // Check for valid image file extensions
         return lowerPath.endsWith(".jpg") ||
                lowerPath.endsWith(".jpeg") ||
                lowerPath.endsWith(".png") ||
@@ -169,14 +264,13 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
         try {
             System.out.println("Starting face comparison process...");
 
-            // Load the input bitmap
             Bitmap bmp1 = getBitmapFromString(bitmap1);
             if (bmp1 == null) {
                 promise.reject("INVALID_BITMAP", "Failed to decode first bitmap from string");
                 return;
             }
 
-            Bitmap face1 = detectAndCropFace(bmp1);
+            Bitmap face1 = detectAndCropFace(bmp1).second;
             String face1Local = saveBitmapToLocal(face1);
             if (face1 == null) {
                 promise.reject("FACE_NOT_FOUND", "No face detected in the provided image");
@@ -194,18 +288,15 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
             List<String> imagePaths = getTop500ImagePaths(getReactApplicationContext());
             System.out.println("Found " + imagePaths.size() + " gallery images");
 
-            // Create thread pool for parallel processing
-            // Use available processors but cap at 8 to avoid overwhelming the device
+
             int numThreads = Math.min(8, Math.max(2, Runtime.getRuntime().availableProcessors()));
             ExecutorService executor = Executors.newFixedThreadPool(numThreads);
             System.out.println("Using " + numThreads + " threads for parallel processing");
 
             WritableArray results;
             try {
-                // Create a list to store CompletableFutures
                 List<CompletableFuture<WritableMap>> futures = new ArrayList<>();
 
-                // Process images in parallel
                 for (int i = 0; i < imagePaths.size(); i++) {
                     final int index = i;
                     final String imagePath = imagePaths.get(i);
@@ -217,7 +308,6 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
                     futures.add(future);
                 }
 
-                // Wait for all futures to complete and collect results
                 results = Arguments.createArray();
                 for (CompletableFuture<WritableMap> future : futures) {
                     try {
@@ -225,7 +315,6 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
                         results.pushMap(result);
                     } catch (Exception e) {
                         System.err.println("Error getting result from future: " + e.getMessage());
-                        // Add error result
                         WritableMap errorResult = Arguments.createMap();
                         errorResult.putString("similarity", "-69");
                         errorResult.putString("providedImage", face1Local);
@@ -238,7 +327,6 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
                 System.out.println("Parallel processing completed. Processed " + results.size() + " images");
 
             } finally {
-                // Always shutdown the executor
                 executor.shutdown();
                 try {
                     if (!executor.awaitTermination(30, TimeUnit.SECONDS)) {
@@ -250,7 +338,6 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
                 }
             }
 
-            // Clean up input face bitmap
             if (face1 != bmp1) {
                 face1.recycle();
             }
@@ -269,6 +356,7 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
     /**
      * Helper method to process a single gallery image in parallel
      */
+
     private WritableMap processGalleryImage(String imagePath, Bitmap referenceFace, String referenceFaceLocal, int index) {
         WritableMap faceResult = Arguments.createMap();
         String galleryFaceLocal = "";
@@ -280,8 +368,13 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
                 faceResult.putString("similarity", "-1.0");
             } else {
                 // Detect face in gallery image
-                Bitmap galleryFace = detectAndCropFace(galleryBitmap);
+                Pair<Map<String, String>, Bitmap> galleryFaceReponse = detectAndCropFace(galleryBitmap);
+                Bitmap galleryFace = galleryFaceReponse.second;
+                Map<String, String> otherImageDetails = galleryFaceReponse.first;
                 galleryFaceLocal = saveBitmapToLocal(galleryFace);
+                for(String key : otherImageDetails.keySet()) {
+                    faceResult.putString(key, otherImageDetails.get(key));
+                }
                 if (galleryFace == null) {
                     faceResult.putString("similarity", "-2.0");
                 } else {
@@ -290,6 +383,7 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
                     synchronized (mobileFaceNet) {
                         float similarity = mobileFaceNet.compare(referenceFace, galleryFace);
                         faceResult.putDouble("similarity", similarity);
+
                         System.out.println("Gallery image " + index + " similarity: " + similarity);
                     }
 
@@ -314,27 +408,25 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
         return faceResult;
     }
 
-    private Bitmap detectAndCropFace(Bitmap bitmap) {
+    private Pair<Map<String, String>, Bitmap> detectAndCropFace(Bitmap bitmap) {
         if (bitmap == null) {
             return null;
         }
 
         try {
-            // Configure face detection options
             FaceDetectorOptions options = new FaceDetectorOptions.Builder()
                     .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_ACCURATE)
                     .setLandmarkMode(FaceDetectorOptions.LANDMARK_MODE_NONE)
                     .setClassificationMode(FaceDetectorOptions.CLASSIFICATION_MODE_NONE)
-                    .setMinFaceSize(0.1f) // Minimum face size relative to image
+                    .setMinFaceSize(0.1f)
                     .enableTracking()
                     .build();
 
             FaceDetector detector = FaceDetection.getClient(options);
             InputImage image = InputImage.fromBitmap(bitmap, 0);
 
-            // Use CountDownLatch to wait for async face detection
             CountDownLatch latch = new CountDownLatch(1);
-            final Bitmap[] resultBitmap = {null};
+            Pair<Map<String, String>, Bitmap>[] resultBitmap = new Pair[1];
 
             detector.process(image)
                     .addOnSuccessListener(faces -> {
@@ -366,15 +458,15 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
         }
     }
 
-    private Bitmap processFaceDetectionResult(List<Face> faces, Bitmap originalBitmap) {
+    private Pair<Map<String, String>, Bitmap> processFaceDetectionResult(List<Face> faces, Bitmap originalBitmap) {
         if (faces.isEmpty()) {
             System.out.println("No faces detected in image");
             return null;
         }
-        if (faces.size() > 1) {
-            System.out.println("more than one face detected in image"+originalBitmap);
-            return null;
-        }
+//        if (faces.size() > 1) {
+//            System.out.println("more than one face detected in image"+originalBitmap);
+//            return null;
+//        }
 
         // If multiple faces detected, use the largest one
         Face selectedFace = null;
@@ -392,8 +484,11 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
         if (selectedFace == null) {
             return null;
         }
+        Map<String, String>  photoDetailsMap = getPhototAndBackgroundRanks(originalBitmap, selectedFace, faces.size());
 
-        return cropFaceWithPadding(originalBitmap, selectedFace.getBoundingBox());
+        Bitmap croppedFaceBitmap =  cropFaceWithPadding(originalBitmap, selectedFace.getBoundingBox());
+        return new Pair<Map<String, String>, Bitmap>(photoDetailsMap, croppedFaceBitmap);
+
     }
 
     private Bitmap cropFaceWithPadding(Bitmap originalBitmap, Rect faceRect) {
@@ -456,10 +551,57 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
             return null;
         }
     }
-
-    private Bitmap tweakBitmapDimensions(Bitmap bitmap){
-     return Bitmap.createScaledBitmap(bitmap, 112, 112, true);
+    public static class FaceImageFeatures {
+        public float faceSizeRatio;
+        public float faceCenteringScore;
+        public float brightness;
+        public float sharpness;
+        public float backgroundComplexity;
+        public Bitmap originalBitmap;
+        public Rect faceBoundingBox;
+        public int smile;
+        public int faceCount;
+        public float totalScore() {
+            // Weighted sum - you can tweak weights
+            return faceSizeRatio * 0.3f +
+                    faceCenteringScore * 0.2f +
+                    brightness * 0.2f +
+                    sharpness * 0.2f -
+                    backgroundComplexity * 0.1f;
+        }
     }
+    private Map<String, String> getPhototAndBackgroundRanks(Bitmap originalBitmap, Face selectedFace, int facesCount) {
+        Map<String, String> result = new HashMap<>();
+        if (originalBitmap == null || selectedFace == null) return result;
+
+        FaceImageFeatures features = new FaceImageFeatures();
+        Rect bounds = selectedFace.getBoundingBox();
+        features.originalBitmap = originalBitmap;
+        features.faceBoundingBox = bounds;
+        features.faceCount = facesCount;
+        float faceArea = bounds.width() * bounds.height();
+        float imageArea = originalBitmap.getWidth() * originalBitmap.getHeight();
+        features.faceSizeRatio = faceArea / imageArea;
+
+        float faceCenterX = bounds.centerX();
+        float imageCenterX = originalBitmap.getWidth() / 2f;
+        features.faceCenteringScore = 1f - Math.abs(faceCenterX - imageCenterX) / (originalBitmap.getWidth() / 2f);
+
+        // Aesthetic features
+        features.brightness = 0;//calculateBrightness(originalBitmap);
+        features.sharpness = 0;//estimateSharpness(originalBitmap);
+        features.backgroundComplexity = 0;//estimateBackgroundComplexity(originalBitmap, bounds);
+        float totalScore = features.totalScore();
+
+        result.put("face_size_ratio", String.format("%.3f", features.faceSizeRatio));
+        result.put("face_centering_score", String.format("%.3f", features.faceCenteringScore));
+        result.put("brightness", String.format("%.3f", features.brightness));
+        result.put("sharpness", String.format("%.3f", features.sharpness));
+        result.put("background_complexity", String.format("%.3f", features.backgroundComplexity));
+        result.put("total_score", String.format("%.3f", totalScore));
+        return result;
+    }
+
     private Bitmap getBitmapFromString(String encodedString) {
         try {
             if (encodedString.startsWith("data:image")) {
@@ -615,7 +757,7 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
             System.out.println("Loaded bitmap: " + bitmap.getWidth() + "x" + bitmap.getHeight() +
                     ", config: " + bitmap.getConfig());
 
-            Bitmap face = detectAndCropFace(bitmap);
+            Bitmap face = detectAndCropFace(bitmap).second;
 
             Map<String, Object> result = new HashMap<>();
             result.put("originalWidth", bitmap.getWidth());
@@ -645,4 +787,6 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
             promise.reject("TEST_ERROR", e.getMessage());
         }
     }
-} 
+}
+
+
