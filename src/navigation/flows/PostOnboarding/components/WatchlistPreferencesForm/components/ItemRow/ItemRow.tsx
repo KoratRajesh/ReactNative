@@ -5,6 +5,7 @@ import { Pressable, View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import { ItemRowProps } from './types';
 import styles from './styles';
+import ImageWithFallback from '../ImageWithFallback';
 
 const ItemRow = ({ items, maxItemsCount, onRemove, onPress }: ItemRowProps) => {
   const renderedItems: ReactNode[] = [];
@@ -14,8 +15,9 @@ const ItemRow = ({ items, maxItemsCount, onRemove, onPress }: ItemRowProps) => {
     };
     renderedItems.push(
       <View key={item.externalId} style={styles.rowItem}>
-        <FastImage
-          source={{ uri: item.thumbnailUrl }}
+        <ImageWithFallback
+          fallbackImage={require('@images/common/no-image-fount-blue.webp')}
+          imagelUrl={item.thumbnailUrl}
           style={styles.rowItemImage}
         />
         <Pressable style={styles.crossWrapper} onPress={removeItem}>

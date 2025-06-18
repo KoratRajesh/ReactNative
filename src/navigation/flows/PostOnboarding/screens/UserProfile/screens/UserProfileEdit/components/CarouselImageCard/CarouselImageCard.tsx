@@ -7,12 +7,14 @@ import styles from './styles';
 import { colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
+import ImageWithFallback from '@navigation/flows/PostOnboarding/components/WatchlistPreferencesForm/components/ImageWithFallback';
 
 const CarouselImageCard = ({
   resizeMode = 'contain',
   localImageUrl,
   url,
   onRemove,
+  type,
 }: Props) => {
   const renderedBackground =
     resizeMode === 'contain' ? (
@@ -25,10 +27,15 @@ const CarouselImageCard = ({
   return (
     <View style={styles.card}>
       {renderedBackground}
-      <FastImage
+      <ImageWithFallback
+        imagelUrl={url ?? ''}
         resizeMode={resizeMode}
-        source={{ uri: url }}
         style={styles.cardImage}
+        fallbackImage={
+          type === 'BingeList'
+            ? require('@images/common/no-image-fount-blue.webp')
+            : undefined
+        }
       />
       <Pressable style={styles.cardCrossButton} onPress={onRemove}>
         <CrossIcon color={colors.common.white} size={dimensions[3]} />

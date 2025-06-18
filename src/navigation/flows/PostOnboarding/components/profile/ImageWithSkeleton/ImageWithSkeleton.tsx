@@ -1,4 +1,4 @@
-import { useReducer } from 'react';
+import { useReducer, useState } from 'react';
 import { View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 
@@ -18,13 +18,19 @@ const ImageWithSkeleton = ({
   ...props
 }: Props) => {
   const [isImageLoaded, markImageAsLoaded] = useReducer(() => true, false);
+  const [loadFailed, setLoadFailed] = useState(false);
 
+  const fallback =
+    variant === 'green'
+      ? require('@images/common/no-image-fount-green.webp')
+      : require('@images/common/no-image-fount-blue.webp');
   return (
     <View style={[styles.wrapper, style]} {...props}>
       <FastImage
         resizeMode={resizeMode}
-        source={source}
+        source={loadFailed ? fallback : source}
         style={[styles.image, imageStyle]}
+        onError={() => setLoadFailed(true)}
         onLoad={markImageAsLoaded}
       />
       <Show when={!isImageLoaded}>
