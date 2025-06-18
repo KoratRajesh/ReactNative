@@ -46,6 +46,16 @@ const usePendingMatches = <T = QueryData>({
           authToken,
         });
 
+      const oldPendingMatchList = primitiveStorage.getString(
+        MetaInfoStorageKeys.MatchRecData
+      );
+      if (oldPendingMatchList) {
+        return {
+          ...data,
+          schmoozedYouList,
+          pendingMatchList: JSON.parse(oldPendingMatchList),
+        };
+      }
       primitiveStorage.set(MetaInfoStorageKeys.MatchFetchTimeStamp, Date.now());
       const oldData = queryClient.getQueryData<QueryData>(queryKey);
       if (data.matchEquation) {
@@ -88,6 +98,12 @@ const usePendingMatches = <T = QueryData>({
           pendingMatchIdsRef.current.add(matchData.otherUserProfile.userId);
         }
       });
+      if (updatedPendingMatchList.length > 0) {
+        primitiveStorage.set(
+          MetaInfoStorageKeys.MatchRecData,
+          JSON.stringify(updatedPendingMatchList)
+        );
+      }
       return {
         ...data,
         pendingMatchList: updatedPendingMatchList,

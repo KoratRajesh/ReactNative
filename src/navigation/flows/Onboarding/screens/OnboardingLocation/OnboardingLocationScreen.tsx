@@ -2,21 +2,21 @@ import * as Application from 'expo-application';
 
 import { AnalyticsManager, EventEnum, LocationManager } from '@managers';
 import { BaseButton, ScreenFrame, StyledText } from '@components';
-import { Logger, truncateDecimal } from '@utils';
 import { Linking, Platform, View } from 'react-native';
+import { Logger, truncateDecimal } from '@utils';
 import { UserInfoStorageKeys, primitiveStorage } from '@storage';
 /* eslint-disable react/jsx-no-leaked-render */
 import { useEffect, useState } from 'react';
 import { useFetchInitData, useLocationDataMutation } from '@hooks';
 
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
+import { DeviceLocationOffInfoView } from './components';
 import FastImage from '@d11/react-native-fast-image';
+import { LocationData } from '@api/v3/users/types';
 import type { Props } from './types';
 import Toast from 'react-native-toast-message';
 import styles from './styles';
-import { LocationData } from '@api/v3/users/types';
 import { useLocation } from '@navigation/flows/Blockers/hooks';
-import { DeviceLocationOffInfoView } from './components';
 
 const OnboardingLocationScreen = ({ navigation }: Props) => {
   const { isDeviceGpsOn } = useLocation();
@@ -119,6 +119,9 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
     try {
       await LocationManager.requestPermission();
       const { latitude, longitude } = await LocationManager.getCoordinates();
+      if (latitude == 0) {
+        return;
+      }
       // TODO: This is taking a lot of time. Please check before pushing to release
       const locationDataPayload = {
         location_lat: truncateDecimal(latitude, 6),

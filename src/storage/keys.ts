@@ -76,4 +76,5 @@ export enum MetaInfoStorageKeys {
   LastFeedbackInsightId = 'meta.lastFeedbackInsightId',
   InsightOpened = 'meta.insightOpened',
   InstallEventSent = 'meta.installEventSent',
+  MatchRecData = 'meta.matchRecData',
 }
