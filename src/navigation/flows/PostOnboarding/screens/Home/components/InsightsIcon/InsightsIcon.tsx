@@ -40,7 +40,7 @@ const InsightsIcon = () => {
         />
       </Svg>
       {
-        <Show when={!isUnreadInsight}>
+        <Show when={isUnreadInsight}>
           <View
             style={{
               position: 'absolute',
