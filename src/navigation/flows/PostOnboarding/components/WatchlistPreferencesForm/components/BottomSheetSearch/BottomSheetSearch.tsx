@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useRef } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { Keyboard, Pressable, View } from 'react-native';
 import { FlatList } from 'react-native-gesture-handler';
 
@@ -24,7 +24,7 @@ import {
 import ItemRow from '../ItemRow';
 import { debounce } from '@utils';
 import { AnalyticsManager, EventEnum } from '@managers';
-import ImageWithFallback from '../ImageWithFallback';
+import FastImage from '@d11/react-native-fast-image';
 
 const BottomSheetSearch = ({
   selectedItems,
@@ -124,14 +124,18 @@ const BottomSheetSearch = ({
 };
 
 const Tile = ({ name, posterUrl, onPress }: TileProps) => {
+  const [loadFailed, setLoadFailed] = useState(false);
   return (
     <Pressable style={styles.tile} onPress={onPress}>
-      <ImageWithFallback
-        cache="web"
-        fallbackImage={require('@images/common/no-image-fount-blue.webp')}
-        imagelUrl={posterUrl}
+      <FastImage
         resizeMode="cover"
         style={styles.tilePoster}
+        source={
+          loadFailed
+            ? require('@images/common/no-image-fount-blue.webp')
+            : { uri: posterUrl, cache: 'web' }
+        }
+        onError={() => setLoadFailed(true)}
       />
 
       <View style={styles.tileLabelWrapper}>
