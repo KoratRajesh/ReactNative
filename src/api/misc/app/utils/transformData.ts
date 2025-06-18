@@ -287,6 +287,8 @@ const transformInitData = (rawData: Init_Raw) => {
     isLaunched: rawData.is_launched,
     isEarlyUserFlowEnabled: rawData.is_early_user_flow_enabled,
     userAppConfig: {
+      freeComplimentCardShownDate:
+        rawData.user_app_config.freeComplimentCardShownDate ?? '',
       freeComplimentCardShownCount:
         rawData.user_app_config.freeComplimentCardShownCount ?? 0,
       shownFreeComplimentAddedHeader:

@@ -67,14 +67,17 @@ const ContentContainer = ({
   const queryClient = useQueryClient();
 
   //Free compliment logic start
+  const todayDateString = new Date().toISOString().split('T')[0];
   const { data: configData } = useFetchInitData({});
   const { mutate: initData } = useInitDataMutation();
   const { data: interventionData } = useInterventionDataQuery();
   const handleFreeComplimentNotifTap = useCallback(() => {
+    const shownDate =
+      configData?.userAppConfig?.freeComplimentCardShownDate ?? '';
     const shownCount =
       configData?.userAppConfig?.freeComplimentCardShownCount ?? 0;
     const maxCount = configData?.freeComplimentScreenMaxView ?? 0;
-    if (maxCount > shownCount) {
+    if (shownDate !== todayDateString && maxCount > shownCount) {
       const freeCompCard: MemeSwipeableItem = {
         id: -16,
         hasAudio: false,
@@ -108,7 +111,10 @@ const ContentContainer = ({
         eventType: EventEnum.freeComplimentCard,
         eventName: 'Appeared',
       });
-      initData({ freeComplimentCardShownCount: shownCount + 1 });
+      initData({
+        freeComplimentCardShownCount: shownCount + 1,
+        freeComplimentCardShownDate: todayDateString,
+      });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [queryClient, initData]);

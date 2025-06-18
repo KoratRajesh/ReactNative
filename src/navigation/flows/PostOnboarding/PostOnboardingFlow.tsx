@@ -1231,11 +1231,14 @@ const PostOnboardingFlow = () => {
     );
   }, [client]);
 
+  const todayDateString = new Date().toISOString().split('T')[0];
   const handleFreeComplimentNotifTap = useCallback(() => {
+    const shownDate =
+      configData?.userAppConfig?.freeComplimentCardShownDate ?? '';
     const shownCount =
       configData?.userAppConfig?.freeComplimentCardShownCount ?? 0;
     const maxCount = configData.freeComplimentScreenMaxView ?? 0;
-    if (maxCount > shownCount) {
+    if (shownDate !== todayDateString && maxCount > shownCount) {
       const freeCompCard: MemeSwipeableItem = {
         id: -16,
         hasAudio: false,
@@ -1269,7 +1272,10 @@ const PostOnboardingFlow = () => {
         eventType: EventEnum.freeComplimentCard,
         eventName: 'Appeared',
       });
-      initMutate({ freeComplimentCardShownCount: shownCount + 1 });
+      initMutate({
+        freeComplimentCardShownCount: shownCount + 1,
+        freeComplimentCardShownDate: todayDateString,
+      });
       navigation.reset({
         index: 0,
         routes: [

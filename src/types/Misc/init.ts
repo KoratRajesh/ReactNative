@@ -319,6 +319,7 @@ interface UserAppConfig {
   isFreeComplimentAvailable: boolean;
   shownFreeComplimentAddedHeader: boolean;
   freeComplimentCardShownCount: number;
+  freeComplimentCardShownDate: string;
 }
 
 interface Chat {
