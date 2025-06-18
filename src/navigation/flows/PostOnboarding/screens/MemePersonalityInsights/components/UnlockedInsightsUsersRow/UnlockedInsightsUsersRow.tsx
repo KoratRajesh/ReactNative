@@ -32,7 +32,6 @@ const UnlockedInsightsUsersRow = ({ variant }: Props) => {
                 variant === 'black'
                   ? lightBlack
                   : colors.primary.blueShadesBlue_10,
-              zIndex: -index,
               transform: [{ translateX: -index * dimensions[1] }],
             },
           ]}

@@ -137,6 +137,7 @@ const MusicListField = forwardRef<FieldRef, Props>(
           <View style={styles.carouselContentCard}>
             <CarouselImageCard
               resizeMode="cover"
+              type="MusicList"
               url={item.thumbnailUrl}
               onRemove={() => removeItem(item)}
             />

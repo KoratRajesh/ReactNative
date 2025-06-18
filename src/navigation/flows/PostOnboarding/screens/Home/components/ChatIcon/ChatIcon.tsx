@@ -95,7 +95,7 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
         [0, 1],
         [colors.greenShades.gShadesGreen_4, colors.primary.yaleBlue]
       ),
-      opacity: interpolate(activeAnimation.value, [0, 1], [1, 0]),
+      opacity: interpolate(activeAnimation.value, [0, 1], [1, 1]),
     };
   });
 
@@ -165,16 +165,25 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
         <View
           style={{
             position: 'absolute',
-            backgroundColor: colors.semantics.cinnamonRed,
-            borderColor: colors.greenShades.gShadesGreen_8,
-            borderWidth: 1.6,
+            backgroundColor: colors.greenShades.gShadesGreen_9,
+            borderRadius: borderRadii.full,
+            padding: 1.6,
             height: dimensions[3],
             width: dimensions[3],
-            borderRadius: borderRadii['full'],
-            top: -3,
             right: -3,
+            top: -3,
           }}
-        />
+        >
+          <View
+            style={{
+              width: '100%',
+              height: '100%',
+              borderRadius: borderRadii.full,
+              backgroundColor: colors.semantics.cinnamonRed,
+              padding: 1.6,
+            }}
+          />
+        </View>
       </Show>
     </View>
   );

@@ -1,6 +1,5 @@
 import { useCallback, useContext, useEffect, useRef } from 'react';
 import { Keyboard, Pressable, View } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
 import { FlatList } from 'react-native-gesture-handler';
 
 import {
@@ -25,6 +24,7 @@ import {
 import ItemRow from '../ItemRow';
 import { debounce } from '@utils';
 import { AnalyticsManager, EventEnum } from '@managers';
+import ImageWithFallback from '../ImageWithFallback';
 
 const BottomSheetSearch = ({
   selectedItems,
@@ -126,9 +126,11 @@ const BottomSheetSearch = ({
 const Tile = ({ name, posterUrl, onPress }: TileProps) => {
   return (
     <Pressable style={styles.tile} onPress={onPress}>
-      <FastImage
+      <ImageWithFallback
+        cache="web"
+        fallbackImage={require('@images/common/no-image-fount-blue.webp')}
+        imagelUrl={posterUrl}
         resizeMode="cover"
-        source={{ uri: posterUrl, cache: 'web' }}
         style={styles.tilePoster}
       />
 
