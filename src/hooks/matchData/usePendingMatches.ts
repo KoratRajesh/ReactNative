@@ -50,11 +50,22 @@ const usePendingMatches = <T = QueryData>({
         MetaInfoStorageKeys.MatchRecData
       );
       if (oldPendingMatchList) {
-        return {
-          ...data,
-          schmoozedYouList,
-          pendingMatchList: JSON.parse(oldPendingMatchList),
-        };
+        const oldMatchRecTimestamp = primitiveStorage.getString(
+          MetaInfoStorageKeys.MatchRecTimestamp
+        );
+        if (
+          oldMatchRecTimestamp &&
+          Date.now() - parseInt(oldMatchRecTimestamp) < 1000 * 60 * 60 * 4
+        ) {
+          return {
+            ...data,
+            schmoozedYouList,
+            pendingMatchList: JSON.parse(oldPendingMatchList),
+          };
+        } else {
+          primitiveStorage.delete(MetaInfoStorageKeys.MatchRecData);
+          primitiveStorage.delete(MetaInfoStorageKeys.MatchRecTimestamp);
+        }
       }
       primitiveStorage.set(MetaInfoStorageKeys.MatchFetchTimeStamp, Date.now());
       const oldData = queryClient.getQueryData<QueryData>(queryKey);
@@ -103,6 +114,7 @@ const usePendingMatches = <T = QueryData>({
           MetaInfoStorageKeys.MatchRecData,
           JSON.stringify(updatedPendingMatchList)
         );
+        primitiveStorage.set(MetaInfoStorageKeys.MatchRecTimestamp, Date.now());
       }
       return {
         ...data,
