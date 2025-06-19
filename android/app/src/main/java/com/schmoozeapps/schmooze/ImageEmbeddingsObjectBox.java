@@ -1,0 +1,26 @@
+package com.schmoozeapps.schmooze;
+
+
+import android.content.Context;
+
+import java.util.Date;
+
+import io.objectbox.BoxStore;
+import io.objectbox.annotation.Entity;
+import io.objectbox.annotation.HnswIndex;
+import io.objectbox.annotation.Id;
+import io.objectbox.annotation.VectorDistanceType;
+
+
+@Entity
+public class ImageEmbeddingsObjectBox {
+    @Id
+    public long id;
+    public String name, galleryFacePath, galleryImagePath, provideImagePath, providedFacePath;
+    @HnswIndex(dimensions = 512, distanceType = VectorDistanceType.COSINE)
+    public float[] embeddings;
+    public Date createdAt;
+
+}
+
+

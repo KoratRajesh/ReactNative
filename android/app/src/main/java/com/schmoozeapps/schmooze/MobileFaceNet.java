@@ -15,7 +15,14 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.nio.MappedByteBuffer;
 import java.nio.channels.FileChannel;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Date;
+import java.util.List;
+
+import io.objectbox.Box;
+import io.objectbox.BoxStore;
+import io.objectbox.annotation.VectorDistanceType;
 
 /**
  * Enhanced 人脸比对 with improved accuracy using FaceNet-512
@@ -31,13 +38,19 @@ public class MobileFaceNet {
     public static final float LOW_CONFIDENCE_THRESHOLD = 0.65f;
 
     private Interpreter interpreter;
-
+    private Box<ImageEmbeddingsObjectBox> embeddingsBox;
 
     public MobileFaceNet(AssetManager assetManager) throws IOException {
         Interpreter.Options options = new Interpreter.Options();
         options.setNumThreads(4);
         options.setUseNNAPI(true); // Use Android Neural Networks API if available
         interpreter = new Interpreter(loadModelFile(assetManager, MODEL_FILE), options);
+        
+        // Initialize ObjectBox connection
+        BoxStore boxStore = ObjectBox.get();
+        if (boxStore != null) {
+            embeddingsBox = boxStore.boxFor(ImageEmbeddingsObjectBox.class);
+        }
     }
 
     public static MappedByteBuffer loadModelFile(AssetManager assetManager, String modelPath) throws IOException {
@@ -49,10 +62,12 @@ public class MobileFaceNet {
         return fileChannel.map(FileChannel.MapMode.READ_ONLY, startOffset, declaredLength);
     }
 
+
+
     /**
-     * Enhanced comparison with multiple similarity metrics
+     * Enhanced comparison with multiple similarity metrics and ObjectBox storage
      */
-    public float compare(Bitmap bitmap1, Bitmap bitmap2) {
+    public float compareV2(Bitmap bitmap1, Bitmap bitmap2, String name1, String imagePath1, String name2, String imagePath2){
         // Preprocess images with enhancement
         Bitmap enhanced1 = enhanceImage(bitmap1);
         Bitmap enhanced2 = enhanceImage(bitmap2);
@@ -63,6 +78,27 @@ public class MobileFaceNet {
         // Get embeddings
         float[][] embeddings = getEmbeddings(bitmapScale1, bitmapScale2);
 
+        // Store embeddings to ObjectBox if enabled and paths provided
+        if (embeddingsBox != null) {
+            if (name1 != null && imagePath1 != null) {
+                storeEmbedding(name1, imagePath1, null, imagePath1, null, embeddings[0]);
+            }
+            if (name2 != null && imagePath2 != null) {
+                storeEmbedding(name2, imagePath2, null, imagePath2, null, embeddings[1]);
+            }
+        }
+        return 0.0F;
+    }
+    public float compare(Bitmap bitmap1, Bitmap bitmap2) {
+        // Preprocess images with enhancement
+        Bitmap enhanced1 = enhanceImage(bitmap1);
+        Bitmap enhanced2 = enhanceImage(bitmap2);
+
+        Bitmap bitmapScale1 = Bitmap.createScaledBitmap(enhanced1, INPUT_IMAGE_SIZE, INPUT_IMAGE_SIZE, true);
+        Bitmap bitmapScale2 = Bitmap.createScaledBitmap(enhanced2, INPUT_IMAGE_SIZE, INPUT_IMAGE_SIZE, true);
+
+        // Get embeddings
+        float[][] embeddings = getEmbeddings(bitmapScale1, bitmapScale2);
         // Calculate multiple similarity metrics
         float cosineSimilarity = calculateCosineSimilarity(embeddings[0], embeddings[1]);
         float euclideanDistance = calculateEuclideanDistance(embeddings[0], embeddings[1]);
@@ -76,6 +112,40 @@ public class MobileFaceNet {
         return combinedScore;
 //        return new ComparisonResult(combinedScore, cosineSimilarity, euclideanDistance, confidence).combinedScore;
     }
+
+    public void storeEmbedding(String name, String galleryImagePath, String galleryFacePath, 
+                               String providedImagePath, String providedFacePath, float[] embedding) {
+        if (embeddingsBox == null) {
+            return;
+        }
+
+        ImageEmbeddingsObjectBox embeddingEntity = new ImageEmbeddingsObjectBox();
+        embeddingEntity.name = name;
+        embeddingEntity.galleryImagePath = galleryImagePath;
+        embeddingEntity.galleryFacePath = galleryFacePath;
+        embeddingEntity.provideImagePath = providedImagePath;
+        embeddingEntity.providedFacePath = providedFacePath;
+        embeddingEntity.embeddings = embedding.clone();
+        embeddingEntity.createdAt = new Date();
+
+        embeddingsBox.put(embeddingEntity);
+    }
+    public ImageEmbeddingsObjectBox getStoredEmbeddings(float[] embedding) {
+        if(embeddingsBox == null){
+            return null;
+        }
+        List<ImageEmbeddingsObjectBox> results = embeddingsBox.query()
+                .vector(ImageEmbeddingsObjectBox_.embeddings, embedding)
+                .distanceType(VectorDistanceType.COSINE)
+                .build()
+                .find(1);
+        return results.isEmpty() ? null : results.get(0);
+    }
+
+
+
+
+
 
     /**
      * Enhanced image preprocessing
@@ -299,6 +369,52 @@ public class MobileFaceNet {
         public String toString() {
             return String.format("Score: %.3f, Cosine: %.3f, Euclidean: %.3f, Confidence: %s",
                     combinedScore, cosineSimilarity, euclideanDistance, confidence);
+        }
+    }
+
+    public static class SimilarityResult {
+        public final ImageEmbeddingsObjectBox storedEmbedding;
+        public final float combinedScore;
+        public final float cosineSimilarity;
+        public final float euclideanDistance;
+        public final float manhattanDistance;
+        public final ConfidenceLevel confidence;
+
+        public SimilarityResult(ImageEmbeddingsObjectBox storedEmbedding, float combinedScore, 
+                               float cosineSimilarity, float euclideanDistance, 
+                               float manhattanDistance, ConfidenceLevel confidence) {
+            this.storedEmbedding = storedEmbedding;
+            this.combinedScore = combinedScore;
+            this.cosineSimilarity = cosineSimilarity;
+            this.euclideanDistance = euclideanDistance;
+            this.manhattanDistance = manhattanDistance;
+            this.confidence = confidence;
+        }
+
+        public boolean isSamePerson() {
+            return combinedScore >= LOW_CONFIDENCE_THRESHOLD;
+        }
+
+        public boolean isHighConfidenceMatch() {
+            return confidence == ConfidenceLevel.HIGH;
+        }
+
+        public String getName() {
+            return storedEmbedding != null ? storedEmbedding.name : null;
+        }
+
+        public String getImagePath() {
+            return storedEmbedding != null ? storedEmbedding.galleryImagePath : null;
+        }
+
+        public long getId() {
+            return storedEmbedding != null ? storedEmbedding.id : -1;
+        }
+
+        @Override
+        public String toString() {
+            return String.format("Name: %s, Score: %.3f, Cosine: %.3f, Euclidean: %.3f, Manhattan: %.3f, Confidence: %s",
+                    getName(), combinedScore, cosineSimilarity, euclideanDistance, manhattanDistance, confidence);
         }
     }
 

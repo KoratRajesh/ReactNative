@@ -4,7 +4,7 @@ apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
 apply plugin: 'com.google.gms.google-services'
 apply plugin: 'com.google.firebase.crashlytics'
-
+apply plugin: "io.objectbox"
 def projectRoot = rootDir.getAbsoluteFile().getParentFile().getAbsolutePath()
 
 /**
@@ -95,7 +95,7 @@ android {
 
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk 36//rootProject.ext.compileSdkVersion
-
+    ext.objectboxVersion = "4.3.0"
     namespace 'com.schmoozeapps.schmooze'
     defaultConfig {
 missingDimensionStrategy "store", "play"
