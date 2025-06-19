@@ -1,15 +1,15 @@
-import type { ReactNode } from 'react';
-import { Platform, TextStyle, View } from 'react-native';
-import StyledText from '../StyledText';
-import styles from './styles';
+import { LayoutChangeEvent, Platform, TextStyle, View } from 'react-native';
+import Svg, { Text as SvgText } from 'react-native-svg';
 import { colors, stroke, typographyShadows } from '@foundation';
-import type { Props } from './types';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import type { Props } from './types';
+import type { ReactNode } from 'react';
+import StyledText from '../StyledText';
 import { Text } from 'react-native';
-import Svg, { Text as SvgText } from 'react-native-svg';
-import { textVariants } from '@foundation';
 import { getSafeFontSize } from '@utils';
+import styles from './styles';
+import { textVariants } from '@foundation';
 
 const TOTAL_OUTLINE_DIRECTIONS = 12;
 
@@ -100,7 +100,6 @@ const OutlinedText = ({
 
 export default OutlinedText;
 
-
 const OutlinedTextIOS = ({
   children,
   style,
@@ -129,25 +128,33 @@ const OutlinedTextIOS = ({
 
   useEffect(() => {
     setTextDimensions({ width: 0, height: 0 });
-  }, [children, fontSize, fontFamily, fontWeight, lineHeight, letterSpacing, variant]);
+  }, [
+    children,
+    fontSize,
+    fontFamily,
+    fontWeight,
+    lineHeight,
+    letterSpacing,
+    variant,
+  ]);
 
-  const handleLayout = useCallback((e: any) => {
+  const handleLayout = useCallback((e: LayoutChangeEvent) => {
     const { width, height } = e.nativeEvent.layout;
-    console.log("handleLayout",width,height)
-    setTextDimensions(prev => {
+    console.log('handleLayout', width, height);
+    setTextDimensions((prev) => {
       if (prev.width !== width || prev.height !== height) {
         return { width, height };
       }
       return prev;
     });
   }, []);
-  
-  console.log("textDimensions",textDimensions)
+
+  console.log('textDimensions', textDimensions);
   return (
     <View style={[styles.wrapper, wrapperStyle]}>
       <Text
-        onLayout={handleLayout}
         ref={textRef}
+        allowFontScaling={false}
         style={[
           {
             fontSize,
@@ -161,19 +168,22 @@ const OutlinedTextIOS = ({
           },
           style,
         ]}
+        onLayout={handleLayout}
       >
         {children}
       </Text>
-      
+
       {textDimensions.width > 0 && textDimensions.height > 0 && (
-        <View style={{ 
-          position: 'absolute', 
-          top: 0, 
-          left: 0,
-          width: textDimensions.width,
-          height: textDimensions.height,
-          pointerEvents: 'none'
-        }}>
+        <View
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            width: textDimensions.width,
+            height: textDimensions.height,
+            pointerEvents: 'none',
+          }}
+        >
           <Svg height={textDimensions.height} width={textDimensions.width + 1}>
             <SvgText
               fill={shadowColor}
