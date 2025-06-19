@@ -50,12 +50,12 @@ const usePendingMatches = <T = QueryData>({
         MetaInfoStorageKeys.MatchRecData
       );
       if (oldPendingMatchList) {
-        const oldMatchRecTimestamp = primitiveStorage.getString(
+        const oldMatchRecTimestamp = primitiveStorage.getNumber(
           MetaInfoStorageKeys.MatchRecTimestamp
         );
         if (
           oldMatchRecTimestamp &&
-          Date.now() - parseInt(oldMatchRecTimestamp) < 1000 * 60 * 60 * 4
+          Date.now() - oldMatchRecTimestamp < 1000 * 60 * 60 * 4
         ) {
           return {
             ...data,
