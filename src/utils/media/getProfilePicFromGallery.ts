@@ -1,10 +1,12 @@
 import { Alert, Linking, Platform } from 'react-native';
-import getImageFromGallery from './getImageFromGallery';
-import { PermissionsAndroid } from 'react-native';
 import {
   getPermissionsAsync,
   requestPermissionsAsync,
 } from 'expo-media-library';
+
+import { PermissionsAndroid } from 'react-native';
+import getImageFromGallery from './getImageFromGallery';
+
 const getProfilePicFromGallery = async () => {
   let status = false;
   if (Platform.OS === 'android') {
@@ -59,8 +61,12 @@ const getProfilePicFromGallery = async () => {
   const image = await getImageFromGallery({
     pickerOptions: { mediaType: 'photo' },
     cropperOptions: {
-      compressImageQuality: 0.8,
+      compressImageQuality: 1,
       freeStyleCropEnabled: false,
+      ...(Platform.OS === 'ios' && {
+        height: 800,
+        width: 600,
+      }),
     },
   });
   return image;
