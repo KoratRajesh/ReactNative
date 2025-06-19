@@ -5,7 +5,6 @@ import { MobileFaceNet, FaceComparisonResult } from '../modules';
 
 const FaceComparisonExample: React.FC = () => {
   const [image1Uri, setImage1Uri] = useState<string | null>(null);
-  const [image2Uri, setImage2Uri] = useState<string | null>(null);
   const [comparisonResult, setComparisonResult] = useState<FaceComparisonResult[] | null>(null);
   const [isComparing, setIsComparing] = useState(false);
 
@@ -17,11 +16,7 @@ const FaceComparisonExample: React.FC = () => {
       mediaType: 'photo',
       compressImageQuality: 0.8,
     }).then(image => {
-      if (imageNumber === 1) {
         setImage1Uri(image.path);
-      } else {
-        setImage2Uri(image.path);
-      }
     }).catch(error => {
       if (error.code !== 'E_PICKER_CANCELLED') {
         Alert.alert('Error', 'Failed to select image');
@@ -30,14 +25,14 @@ const FaceComparisonExample: React.FC = () => {
   };
 
   const compareFaces = async () => {
-    if (!image1Uri || !image2Uri) {
-      Alert.alert('Error', 'Please select both images');
+    if (!image1Uri) {
+      Alert.alert('Error', 'Please select image');
       return;
     }
 
     setIsComparing(true);
     try {
-      const result = await MobileFaceNet.compare(`file://${image1Uri}`, `file://${image2Uri}`);
+      const result = await MobileFaceNet.compare(`file://${image1Uri}`);
       setComparisonResult(result);
     } catch (error) {
       console.log('error', error);
@@ -49,10 +44,9 @@ const FaceComparisonExample: React.FC = () => {
 
   const reset = () => {
     setImage1Uri(null);
-    setImage2Uri(null);
     setComparisonResult(null);
   };
-  comparisonResult?.sort((a,b)=>(b.similarity||0)-(a.similarity||0));
+  // comparisonResult?.sort((a,b)=>(b.similarity||0)-(a.similarity||0));
   console.log('comparisonResult', comparisonResult);
   return (
     <View style={styles.container}>
@@ -73,25 +67,12 @@ const FaceComparisonExample: React.FC = () => {
           </TouchableOpacity>
         </View>
 
-        <View style={styles.imageSection}>
-          <Text style={styles.imageLabel}>Image 2</Text>
-          <TouchableOpacity
-            style={styles.imagePicker}
-            onPress={() => selectImage(2)}
-          >
-            {image2Uri ? (
-              <Image source={{ uri: `file://${image2Uri}` }} style={styles.image} />
-            ) : (
-              <Text style={styles.imagePickerText}>Tap to select image</Text>
-            )}
-          </TouchableOpacity>
-        </View>
       </View>
 
       <TouchableOpacity
-        style={[styles.button, (!image1Uri || !image2Uri || isComparing) && styles.buttonDisabled]}
+        style={[styles.button, (!image1Uri || isComparing) && styles.buttonDisabled]}
         onPress={compareFaces}
-        disabled={!image1Uri || !image2Uri || isComparing}
+        disabled={!image1Uri || isComparing}
       >
         <Text style={styles.buttonText}>
           {isComparing ? 'Comparing...' : 'Compare Faces'}
@@ -107,10 +88,11 @@ const FaceComparisonExample: React.FC = () => {
         return (
           <ScrollView horizontal={true} style={{marginTop:16}}>
         <View key={index} style={{flexDirection:'row', justifyContent:'space-between',marginTop:16,alignItems:'center'}}>
-          <Image source={{ uri: `file://${result.providedImage||""}` }} style={{width:100, height:100,borderRadius:12,resizeMode:'contain'}} resizeMode='contain' />
-          <Text style={styles.resultText}>{Number(result.similarity).toFixed(3)}</Text>
-          <Image source={{ uri: `file://`+result.galleryImage }} style={{width:100, height:100,borderRadius:12,resizeMode:'contain'}} resizeMode='contain' />
-          <Image source={{ uri: result.actualGalleryImage }} style={{width:100, height:100,borderRadius:12,resizeMode:'contain'}} resizeMode='contain' />
+          <Image source={{ uri: `file://`+result.providedFacePath }} style={{width:100, height:100,borderRadius:12,resizeMode:'contain'}} resizeMode='contain' />
+          <Image source={{ uri: `file://${result.matchedFacePath||""}` }} style={{width:100, height:100,borderRadius:12,resizeMode:'contain'}} resizeMode='contain' />
+          <Text style={styles.resultText}>{Number(result.score||0)}</Text>
+          {/* <Image source={{ uri: 'file://'+result.providedImagePath }} style={{width:100, height:100,borderRadius:12,resizeMode:'contain'}} resizeMode='contain' /> */}
+          {/* <Image source={{ uri: 'file://'+result.matchedImagePath }} style={{width:100, height:100,borderRadius:12,resizeMode:'contain'}} resizeMode='contain' /> */}
         </View>
         </ScrollView>
       )})}

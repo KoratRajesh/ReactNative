@@ -17,7 +17,7 @@ public class ImageEmbeddingsObjectBox {
     @Id
     public long id;
     public String name, galleryFacePath, galleryImagePath, provideImagePath, providedFacePath;
-    @HnswIndex(dimensions = 512, distanceType = VectorDistanceType.COSINE)
+    @HnswIndex(dimensions = 512, distanceType = VectorDistanceType.DOT_PRODUCT)
     public float[] embeddings;
     public Date createdAt;
 

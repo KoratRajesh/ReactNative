@@ -5,6 +5,10 @@ import android.content.Context;
 import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
+import android.graphics.ColorMatrix;
+import android.graphics.ColorMatrixColorFilter;
+import android.graphics.Paint;
 import android.net.Uri;
 import android.provider.MediaStore;
 import android.util.Base64;
@@ -17,6 +21,7 @@ import com.facebook.react.bridge.ReactContextBaseJavaModule;
 import com.facebook.react.bridge.ReactMethod;
 import com.facebook.react.module.annotations.ReactModule;
 import java.io.ByteArrayOutputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -43,6 +48,8 @@ import com.facebook.react.bridge.WritableArray;
 import com.facebook.react.bridge.WritableMap;
 import com.facebook.react.bridge.Arguments;
 import java.io.File;
+
+import io.objectbox.query.ObjectWithScore;
 
 @ReactModule(name = MobileFaceNetModule.NAME)
 public class MobileFaceNetModule extends ReactContextBaseJavaModule {
@@ -211,39 +218,26 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
     
 
     private static boolean isWhatsAppMediaPath(String lowerPath) {
-        return lowerPath.contains("/whatsapp/media/") ||
-               lowerPath.contains("/whatsapp images/") ||
-               lowerPath.contains("/whatsapp video/") ||
-               lowerPath.contains("/whatsapp documents/") ||
-               lowerPath.contains("/whatsapp animated gifs/") ||
-               lowerPath.contains("/whatsapp audio/") ||
-               lowerPath.contains("/whatsapp voice notes/") ||
-               lowerPath.contains("/whatsapp stickers/") ||
-               lowerPath.contains("/whatsapp business/") ||
-               lowerPath.contains("/.whatsapp_temp/") ||
-               lowerPath.contains("/whatsapp/.trash/") ||
-               lowerPath.contains("/whatsapp/media/whatsapp images/sent/") ||
-               lowerPath.contains("/whatsapp/media/whatsapp images/private/") ||
-               lowerPath.contains("/whatsapp/backups/") ||
-               lowerPath.contains("/whatsapp/databases/");
+        return lowerPath.contains("whatsapp");
     }
 
     private static boolean isOtherUnwantedPath(String lowerPath) {
-        return lowerPath.contains("/telegram/") ||
-               lowerPath.contains("/instagram/") ||
-               lowerPath.contains("/facebook/") ||
-               lowerPath.contains("/snapchat/") ||
-               lowerPath.contains("/tiktok/") ||
-               lowerPath.contains("/android_secure/") ||
-               lowerPath.contains("/.thumbnails/") ||
-               lowerPath.contains("/.temp/") ||
-               lowerPath.contains("/temp/") ||
-               lowerPath.contains("/cache/") ||
-               lowerPath.contains("/.cache/") ||
-               lowerPath.contains("/download/") && lowerPath.contains("/.") ||
-               lowerPath.contains("/bluetooth/") ||
-               lowerPath.contains("/android/data/") ||
-               lowerPath.contains("/android/obb/");
+        return false;
+//        return lowerPath.contains("/telegram/") ||
+//               lowerPath.contains("/instagram/") ||
+//               lowerPath.contains("/facebook/") ||
+//               lowerPath.contains("/snapchat/") ||
+//               lowerPath.contains("/tiktok/") ||
+//               lowerPath.contains("/android_secure/") ||
+//               lowerPath.contains("/.thumbnails/") ||
+//               lowerPath.contains("/.temp/") ||
+//               lowerPath.contains("/temp/") ||
+//               lowerPath.contains("/cache/") ||
+//               lowerPath.contains("/.cache/") ||
+//               lowerPath.contains("/download/") && lowerPath.contains("/.") ||
+//               lowerPath.contains("/bluetooth/") ||
+//               lowerPath.contains("/android/data/") ||
+//               lowerPath.contains("/android/obb/");
     }
 
     private static boolean isValidImageFile(String filePath) {
@@ -258,21 +252,47 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
                lowerPath.endsWith(".png") ||
                lowerPath.endsWith(".webp");
     }
+    private Bitmap enhanceImage(Bitmap original) {
+        if (original == null) {
+            return null;
+        }
+        Bitmap enhanced = original.copy(Bitmap.Config.ARGB_8888, true);
+        Canvas canvas = new Canvas(enhanced);
+        Paint paint = new Paint();
+
+        ColorMatrix colorMatrix = new ColorMatrix();
+        colorMatrix.setSaturation(1.1f);
+
+        float brightness = 10f;
+        float contrast = 1.1f;
+
+        colorMatrix.set(new float[]{
+                contrast, 0, 0, 0, brightness,
+                0, contrast, 0, 0, brightness,
+                0, 0, contrast, 0, brightness,
+                0, 0, 0, 1, 0
+        });
+
+        paint.setColorFilter(new ColorMatrixColorFilter(colorMatrix));
+        canvas.drawBitmap(original, 0, 0, paint);
+
+        return enhanced;
+    }
 
     @ReactMethod
-    public void compare(String bitmap1, String bitmap2, Promise promise) {
-        try {
-            System.out.println("Starting face comparison process...");
-
-            Bitmap bmp1 = getBitmapFromString(bitmap1);
-            if (bmp1 == null) {
+    public void compare(String providedImagePath, Promise promise){
+        try{
+            WritableArray res = Arguments.createArray();
+            Bitmap bitmap = getBitmapFromString(providedImagePath);
+            if (bitmap == null) {
                 promise.reject("INVALID_BITMAP", "Failed to decode first bitmap from string");
                 return;
             }
-
-            Bitmap face1 = detectAndCropFace(bmp1).second;
-            String face1Local = saveBitmapToLocal(face1);
-            if (face1 == null) {
+            Bitmap providedFaceBitmap = detectAndCropFace(bitmap).second;
+            providedFaceBitmap = enhanceImage(providedFaceBitmap);
+            float[] providedFaceEmbeddings;
+            String providedFacePath = saveBitmapToLocal(providedFaceBitmap);
+            if (providedFaceBitmap == null) {
                 promise.reject("FACE_NOT_FOUND", "No face detected in the provided image");
                 return;
             }
@@ -282,50 +302,44 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
                 return;
             }
 
-            System.out.println("Face detected in input image. Processing gallery images...");
-
-            // Get gallery images
+            System.out.println(">>compare--Face detected in input image. Processing gallery images...");
+            //we will use this query the vector db;
+            providedFaceEmbeddings = mobileFaceNet.getEmbeddingsv2(providedFaceBitmap, providedFaceBitmap);
+            if(providedFaceEmbeddings.length==0){
+                promise.reject("EMPTY_EMBEDDINGS", "got empty embeddings provided image");
+                return;
+            }
             List<String> imagePaths = getTop500ImagePaths(getReactApplicationContext());
-            System.out.println("Found " + imagePaths.size() + " gallery images");
-
-
+            System.out.println(">>compare--Found " + imagePaths.size() + " gallery images");
+            
+            // Parallel processing setup
             int numThreads = Math.min(8, Math.max(2, Runtime.getRuntime().availableProcessors()));
             ExecutorService executor = Executors.newFixedThreadPool(numThreads);
-            System.out.println("Using " + numThreads + " threads for parallel processing");
+            System.out.println(">>compare--Using " + numThreads + " threads for parallel processing");
 
-            WritableArray results;
             try {
-                List<CompletableFuture<WritableMap>> futures = new ArrayList<>();
+                List<CompletableFuture<Void>> futures = new ArrayList<>();
 
                 for (int i = 0; i < imagePaths.size(); i++) {
                     final int index = i;
-                    final String imagePath = imagePaths.get(i);
+                    final String matchedImagePath = imagePaths.get(i);
 
-                    CompletableFuture<WritableMap> future = CompletableFuture.supplyAsync(() -> {
-                        return processGalleryImage(imagePath, face1, face1Local, index);
+                    CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
+                        processGalleryImageForEmbeddings(matchedImagePath, providedImagePath, providedFacePath, index);
                     }, executor);
 
                     futures.add(future);
                 }
 
-                results = Arguments.createArray();
-                for (CompletableFuture<WritableMap> future : futures) {
-                    try {
-                        WritableMap result = future.get();
-                        results.pushMap(result);
-                    } catch (Exception e) {
-                        System.err.println("Error getting result from future: " + e.getMessage());
-                        WritableMap errorResult = Arguments.createMap();
-                        errorResult.putString("similarity", "-69");
-                        errorResult.putString("providedImage", face1Local);
-                        errorResult.putString("galleryImage", "");
-                        errorResult.putString("actualGalleryImage", "");
-                        results.pushMap(errorResult);
-                    }
-                }
+                // Wait for all parallel processing to complete
+                CompletableFuture<Void> allOf = CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]));
+                allOf.get(60, TimeUnit.SECONDS); // 60 second timeout
 
-                System.out.println("Parallel processing completed. Processed " + results.size() + " images");
+                System.out.println(">>compare--Parallel processing completed for " + imagePaths.size() + " images");
 
+            } catch (Exception e) {
+                System.err.println(">>compare--Error in parallel processing: " + e.getMessage());
+                e.printStackTrace();
             } finally {
                 executor.shutdown();
                 try {
@@ -338,18 +352,199 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
                 }
             }
 
-            if (face1 != bmp1) {
-                face1.recycle();
+            List<ObjectWithScore<ImageEmbeddingsObjectBox>> temp = mobileFaceNet.getStoredEmbeddings(providedFaceEmbeddings, 10);
+            if(temp.isEmpty()){
+                System.out.println(">>compare--no embeddings found in store");
+                promise.reject("NO_EMBEDDINGS_FOUND", "no embeddings found in store");
+                return;
             }
-            bmp1.recycle();
 
-            System.out.println("Face comparison completed. Processed " + results.size() + " images");
-            promise.resolve(results);
+            for (ObjectWithScore<ImageEmbeddingsObjectBox> objectWithScore : temp) {
+                WritableMap embeddingsResult = Arguments.createMap();
+                ImageEmbeddingsObjectBox imageEmbeddingsObjectBox = objectWithScore.get();
+                embeddingsResult.putString("providedFacePath",imageEmbeddingsObjectBox.providedFacePath);
+                embeddingsResult.putString("matchedFacePath",imageEmbeddingsObjectBox.galleryFacePath);
+                embeddingsResult.putString("providedImagePath", imageEmbeddingsObjectBox.provideImagePath);
+                embeddingsResult.putString("matchedImagePath", imageEmbeddingsObjectBox.galleryImagePath);
+                embeddingsResult.putString("score", String.valueOf(objectWithScore.getScore()));
+                res.pushMap(embeddingsResult);
+            }
+            providedFaceBitmap.recycle();
+            bitmap.recycle();
+            mobileFaceNet.removeEmbeddings();
+            promise.resolve(res);
+
+        }catch (Exception e){
+            System.out.println("new compare error:"+ e.getMessage());
+            promise.reject("COMPARISON_ERROR", e.getMessage());
+        }
+    }
+//    @ReactMethod
+//    public void compare(String bitmap1, String bitmap2, Promise promise) {
+//        try {
+//            System.out.println("Starting face comparison process...");
+//
+//            Bitmap bmp1 = getBitmapFromString(bitmap1);
+//            if (bmp1 == null) {
+//                promise.reject("INVALID_BITMAP", "Failed to decode first bitmap from string");
+//                return;
+//            }
+//
+//            Bitmap face1 = detectAndCropFace(bmp1).second;
+//            String face1Local = saveBitmapToLocal(face1);
+//            if (face1 == null) {
+//                promise.reject("FACE_NOT_FOUND", "No face detected in the provided image");
+//                return;
+//            }
+//
+//            if (mobileFaceNet == null) {
+//                promise.reject("MODEL_NOT_LOADED", "MobileFaceNet model not loaded");
+//                return;
+//            }
+//
+//            System.out.println("Face detected in input image. Processing gallery images...");
+//
+//            // Get gallery images
+//            List<String> imagePaths = getTop500ImagePaths(getReactApplicationContext());
+//            System.out.println("Found " + imagePaths.size() + " gallery images");
+//
+//
+//            int numThreads = Math.min(8, Math.max(2, Runtime.getRuntime().availableProcessors()));
+//            ExecutorService executor = Executors.newFixedThreadPool(numThreads);
+//            System.out.println("Using " + numThreads + " threads for parallel processing");
+//
+//            WritableArray results;
+//            try {
+//                List<CompletableFuture<WritableMap>> futures = new ArrayList<>();
+//
+//                for (int i = 0; i < imagePaths.size(); i++) {
+//                    final int index = i;
+//                    final String imagePath = imagePaths.get(i);
+//
+//                    CompletableFuture<WritableMap> future = CompletableFuture.supplyAsync(() -> {
+//                        return processGalleryImage(imagePath, face1, face1Local, index);
+//                    }, executor);
+//
+//                    futures.add(future);
+//                }
+//
+//                results = Arguments.createArray();
+//                for (CompletableFuture<WritableMap> future : futures) {
+//                    try {
+//                        WritableMap result = future.get();
+//                        results.pushMap(result);
+//                    } catch (Exception e) {
+//                        System.err.println("Error getting result from future: " + e.getMessage());
+//                        WritableMap errorResult = Arguments.createMap();
+//                        errorResult.putString("similarity", "-69");
+//                        errorResult.putString("providedImage", face1Local);
+//                        errorResult.putString("galleryImage", "");
+//                        errorResult.putString("actualGalleryImage", "");
+//                        results.pushMap(errorResult);
+//                    }
+//                }
+//
+//                System.out.println("Parallel processing completed. Processed " + results.size() + " images");
+//
+//            } finally {
+//                executor.shutdown();
+//                try {
+//                    if (!executor.awaitTermination(30, TimeUnit.SECONDS)) {
+//                        executor.shutdownNow();
+//                    }
+//                } catch (InterruptedException e) {
+//                    executor.shutdownNow();
+//                    Thread.currentThread().interrupt();
+//                }
+//            }
+//
+//            float[] vectors = mobileFaceNet.getEmbeddingsv2(face1, face1);
+//            WritableArray res = Arguments.createArray();
+//            List<ImageEmbeddingsObjectBox> temp = mobileFaceNet.getStoredEmbeddings(vectors, 10);
+//            WritableMap mp = null;
+//            for (ImageEmbeddingsObjectBox imageEmbeddingsObjectBox : temp) {
+//                mp = Arguments.createMap();
+//                mp.putString("name", imageEmbeddingsObjectBox.name);
+//                mp.putString("galleryImagePath", imageEmbeddingsObjectBox.galleryImagePath);
+//                mp.putString("galleryFacePath", imageEmbeddingsObjectBox.galleryFacePath);
+//                mp.putString("provideImagePath", imageEmbeddingsObjectBox.provideImagePath);
+//                mp.putString("providedFacePath", imageEmbeddingsObjectBox.providedFacePath);
+//                res.pushMap(mp);
+//            }
+//
+//            if (face1 != bmp1) {
+//                face1.recycle();
+//            }
+//            bmp1.recycle();
+//
+//            System.out.println("Face comparison completed. Processed " + results.size() + " images");
+//
+//            promise.resolve(res);
+//
+//        } catch (Exception e) {
+//            System.err.println("Comparison error: " + e.getMessage());
+//            e.printStackTrace();
+//            promise.reject("COMPARISON_ERROR", e.getMessage());
+//        }
+//    }
+
+    /**
+     * Helper method to process a single gallery image for embeddings storage in parallel
+     */
+    private void processGalleryImageForEmbeddings(String matchedImagePath, String providedImagePath, String providedFacePath, int index) {
+        try {
+            Bitmap matchedImageBitmap = getBitmapFromString(matchedImagePath);
+            if (matchedImageBitmap == null) {
+                System.out.println(">>compare--Invalid bitmap for image " + index);
+                return;
+            }
+
+            matchedImageBitmap = enhanceImage(matchedImageBitmap);
+            if (matchedImageBitmap == null) {
+                System.out.println(">>compare--Failed to enhance image " + index);
+                return;
+            }
+
+            Pair<Map<String, String>, Bitmap> galleryFaceResponse = detectAndCropFace(matchedImageBitmap);
+            
+            // Recycle the original bitmap as soon as possible
+            matchedImageBitmap.recycle();
+            
+            if (galleryFaceResponse == null) {
+                System.out.println(">>compare--no galleryFaceResponse for image " + index);
+                return;
+            }
+
+            Bitmap matchedFaceBitmap = galleryFaceResponse.second;
+            if (matchedFaceBitmap == null) {
+                System.out.println(">>compare--no matchedFaceBitmap for image " + index);
+                return;
+            }
+
+            String matchedFacePath = saveBitmapToLocal(matchedFaceBitmap);
+            
+            float[] matchedFaceEmbeddings;
+            synchronized (mobileFaceNet) {
+                matchedFaceEmbeddings = mobileFaceNet.getEmbeddingsv2(matchedFaceBitmap, matchedFaceBitmap);
+            }
+
+            if (matchedFaceEmbeddings.length == 0) {
+                System.out.println(">>compare--got empty embeddings for matched image " + index);
+                matchedFaceBitmap.recycle();
+                return;
+            }
+
+            // Store embedding with thread-safe synchronization
+            synchronized (mobileFaceNet) {
+                mobileFaceNet.storeEmbedding("naame btaya to pehchan bura maan jaigi", matchedImagePath, matchedFacePath, providedImagePath, providedFacePath, matchedFaceEmbeddings);
+            }
+
+            matchedFaceBitmap.recycle();
+            System.out.println(">>compare--Successfully processed image " + index);
 
         } catch (Exception e) {
-            System.err.println("Comparison error: " + e.getMessage());
+            System.err.println(">>compare--Error processing gallery image " + index + ": " + e.getMessage());
             e.printStackTrace();
-            promise.reject("COMPARISON_ERROR", e.getMessage());
         }
     }
 
@@ -381,9 +576,8 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
                     // Compare faces
                     // Note: Ensure MobileFaceNet.compare is thread-safe
                     synchronized (mobileFaceNet) {
-                        float similarity = mobileFaceNet.compare(referenceFace, galleryFace);
+                        float similarity = mobileFaceNet.compare(referenceFace, galleryFace, imagePath, galleryFaceLocal,"",referenceFaceLocal);
                         faceResult.putDouble("similarity", similarity);
-
                         System.out.println("Gallery image " + index + " similarity: " + similarity);
                     }
 
@@ -443,7 +637,7 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
                     });
 
             // Wait for face detection to complete (with timeout)
-            boolean completed = latch.await(5, TimeUnit.SECONDS);
+            boolean completed = latch.await(120, TimeUnit.SECONDS);
             if (!completed) {
                 System.err.println("Face detection timed out");
                 return null;
@@ -713,7 +907,7 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
             File imageFile = new File(directory, filename + ".jpg");
             
             // Create FileOutputStream and save the bitmap
-            try (java.io.FileOutputStream fos = new java.io.FileOutputStream(imageFile)) {
+            try (FileOutputStream fos = new FileOutputStream(imageFile)) {
                 boolean saved = bitmap.compress(Bitmap.CompressFormat.JPEG, 90, fos);
                 if (!saved) {
                     System.err.println("Failed to compress and save bitmap");

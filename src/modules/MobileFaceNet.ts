@@ -1,10 +1,11 @@
 import NativeMobileFaceNet from '../specs/NativeMobileFaceNet';
 
 export interface FaceComparisonResult {
-  similarity: string;
-  providedImage: string;
-  galleryImage?: string;
-  actualGalleryImage?: string;
+ providedImagePath: string;
+ matchedImagePath: string;
+ providedFacePath: string;
+ matchedFacePath: string;
+ score: string;
 }
 
 export class MobileFaceNet {
@@ -16,9 +17,9 @@ export class MobileFaceNet {
    * @param image2 - Base64 encoded image, file URI, or data URI
    * @returns Promise with similarity score (0-1) and match result
    */
-  static async compare(image1: string, image2: string): Promise<FaceComparisonResult[]> {
+  static async compare(image1: string): Promise<FaceComparisonResult[]> {
     try {
-      const result = await NativeMobileFaceNet.compare(image1, image2);
+      const result = await NativeMobileFaceNet.compare(image1);
       return result;
     } catch (error) {
       throw new Error(`Face comparison failed: ${error}`);

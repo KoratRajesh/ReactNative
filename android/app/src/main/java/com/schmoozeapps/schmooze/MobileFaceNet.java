@@ -15,14 +15,16 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.nio.MappedByteBuffer;
 import java.nio.channels.FileChannel;
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
+import java.util.Queue;
+import java.util.ArrayList;
 
 import io.objectbox.Box;
 import io.objectbox.BoxStore;
 import io.objectbox.annotation.VectorDistanceType;
+import io.objectbox.query.ObjectWithScore;
+import io.objectbox.query.Query;
 
 /**
  * Enhanced 人脸比对 with improved accuracy using FaceNet-512
@@ -88,8 +90,11 @@ public class MobileFaceNet {
             }
         }
         return 0.0F;
+
     }
-    public float compare(Bitmap bitmap1, Bitmap bitmap2) {
+
+
+    public float compare(Bitmap bitmap1, Bitmap bitmap2,String imagePath, String galleryFaceLocal,String referenceImagePath,String referenceFaceLocal) {
         // Preprocess images with enhancement
         Bitmap enhanced1 = enhanceImage(bitmap1);
         Bitmap enhanced2 = enhanceImage(bitmap2);
@@ -99,6 +104,7 @@ public class MobileFaceNet {
 
         // Get embeddings
         float[][] embeddings = getEmbeddings(bitmapScale1, bitmapScale2);
+        storeEmbedding("no need for name", imagePath, galleryFaceLocal,referenceImagePath,referenceFaceLocal, embeddings[1]);
         // Calculate multiple similarity metrics
         float cosineSimilarity = calculateCosineSimilarity(embeddings[0], embeddings[1]);
         float euclideanDistance = calculateEuclideanDistance(embeddings[0], embeddings[1]);
@@ -130,27 +136,25 @@ public class MobileFaceNet {
 
         embeddingsBox.put(embeddingEntity);
     }
-    public ImageEmbeddingsObjectBox getStoredEmbeddings(float[] embedding) {
+    public
+    List<ObjectWithScore<ImageEmbeddingsObjectBox>> getStoredEmbeddings(float[] embedding, int maxResultCount) {
         if(embeddingsBox == null){
             return null;
         }
-        List<ImageEmbeddingsObjectBox> results = embeddingsBox.query()
-                .vector(ImageEmbeddingsObjectBox_.embeddings, embedding)
-                .distanceType(VectorDistanceType.COSINE)
+        
+        return embeddingsBox.query()
+                .nearestNeighbors(ImageEmbeddingsObjectBox_.embeddings, embedding,Integer.MAX_VALUE)
                 .build()
-                .find(1);
-        return results.isEmpty() ? null : results.get(0);
+                .findWithScores();
     }
 
-
-
-
-
-
-    /**
-     * Enhanced image preprocessing
-     */
-    private Bitmap enhanceImage(Bitmap original) {
+    public void removeEmbeddings(){
+        if(embeddingsBox!=null){
+            System.out.println("embeddings removed");
+            embeddingsBox.removeAll();
+        }
+    }
+       private Bitmap enhanceImage(Bitmap original) {
         // Create a mutable copy
         Bitmap enhanced = original.copy(Bitmap.Config.ARGB_8888, true);
         Canvas canvas = new Canvas(enhanced);
@@ -187,6 +191,17 @@ public class MobileFaceNet {
         l2Normalize(embeddings, 1e-10);
 
         return embeddings;
+    }
+    public float[] getEmbeddingsv2(Bitmap bitmap1, Bitmap bitmap2) {
+
+        Bitmap bitmapScale1 = Bitmap.createScaledBitmap(bitmap1, INPUT_IMAGE_SIZE, INPUT_IMAGE_SIZE, true);
+        Bitmap bitmapScale2 = Bitmap.createScaledBitmap(bitmap2, INPUT_IMAGE_SIZE, INPUT_IMAGE_SIZE, true);
+        float[][][][] datasets = getTwoImageDatasets(bitmapScale1, bitmapScale2);
+        float[][] embeddings = new float[2][512];
+        interpreter.run(datasets, embeddings);
+        l2Normalize(embeddings, 1e-10);
+
+        return embeddings[0];
     }
 
     /**
