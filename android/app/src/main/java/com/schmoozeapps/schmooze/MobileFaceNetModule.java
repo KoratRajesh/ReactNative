@@ -289,7 +289,7 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
             System.out.println("Found " + imagePaths.size() + " gallery images");
 
 
-            int numThreads = Math.min(8, Math.max(2, Runtime.getRuntime().availableProcessors()));
+            int numThreads = 1;//Math.min(8, Math.max(2, Runtime.getRuntime().availableProcessors()));
             ExecutorService executor = Executors.newFixedThreadPool(numThreads);
             System.out.println("Using " + numThreads + " threads for parallel processing");
 
@@ -442,7 +442,6 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
                         latch.countDown();
                     });
 
-            // Wait for face detection to complete (with timeout)
             boolean completed = latch.await(5, TimeUnit.SECONDS);
             if (!completed) {
                 System.err.println("Face detection timed out");
@@ -562,12 +561,24 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
         public int smile;
         public int faceCount;
         public float totalScore() {
-            // Weighted sum - you can tweak weights
-            return faceSizeRatio * 0.3f +
+            float baseScore = faceSizeRatio * 0.1f +
                     faceCenteringScore * 0.2f +
                     brightness * 0.2f +
                     sharpness * 0.2f -
                     backgroundComplexity * 0.1f;
+            
+            // Apply face count penalty - heavily deprioritize images with != 1 face
+            float faceCountMultiplier;
+            if (faceCount == 1) {
+                faceCountMultiplier = 1.0f; // No penalty for exactly 1 face
+            } else if (faceCount == 0) {
+                faceCountMultiplier = 0.1f; // Heavy penalty for no faces
+            } else {
+                // Multiple faces - moderate penalty, but less than no faces
+                faceCountMultiplier = 0.3f - (Math.min(faceCount - 1, 5) * 0.05f);
+            }
+            
+            return baseScore * faceCountMultiplier;
         }
     }
     private Map<String, String> getPhototAndBackgroundRanks(Bitmap originalBitmap, Face selectedFace, int facesCount) {
@@ -588,18 +599,178 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
         features.faceCenteringScore = 1f - Math.abs(faceCenterX - imageCenterX) / (originalBitmap.getWidth() / 2f);
 
         // Aesthetic features
-        features.brightness = 0;//calculateBrightness(originalBitmap);
-        features.sharpness = 0;//estimateSharpness(originalBitmap);
-        features.backgroundComplexity = 0;//estimateBackgroundComplexity(originalBitmap, bounds);
+        features.brightness = calculateBrightness(originalBitmap);
+        features.sharpness = estimateSharpness(originalBitmap);
+        features.backgroundComplexity = estimateBackgroundComplexity(originalBitmap, bounds);
         float totalScore = features.totalScore();
 
-        result.put("face_size_ratio", String.format("%.3f", features.faceSizeRatio));
-        result.put("face_centering_score", String.format("%.3f", features.faceCenteringScore));
+        result.put("faceSizeratio", String.format("%.3f", features.faceSizeRatio));
+        result.put("faceCenteringScore", String.format("%.3f", features.faceCenteringScore));
         result.put("brightness", String.format("%.3f", features.brightness));
         result.put("sharpness", String.format("%.3f", features.sharpness));
-        result.put("background_complexity", String.format("%.3f", features.backgroundComplexity));
-        result.put("total_score", String.format("%.3f", totalScore));
+        result.put("backgroundComplexity", String.format("%.3f", features.backgroundComplexity));
+        result.put("faceCount", String.valueOf(features.faceCount));
+        result.put("totalScore", String.format("%.3f", totalScore));
         return result;
+    }
+
+    /**
+     * Calculate the brightness of an image
+     * Returns a value between 0.0 (dark) and 1.0 (bright)
+     */
+    private float calculateBrightness(Bitmap bitmap) {
+        if (bitmap == null) return 0.0f;
+        
+        try {
+            // Sample pixels to avoid processing every pixel for performance
+            int width = bitmap.getWidth();
+            int height = bitmap.getHeight();
+            int sampleSize = Math.max(1, Math.min(width, height) / 50); // Sample every nth pixel
+            
+            long totalBrightness = 0;
+            int sampleCount = 0;
+            
+            for (int y = 0; y < height; y += sampleSize) {
+                for (int x = 0; x < width; x += sampleSize) {
+                    int pixel = bitmap.getPixel(x, y);
+                    
+                    // Extract RGB values
+                    int r = (pixel >> 16) & 0xFF;
+                    int g = (pixel >> 8) & 0xFF;
+                    int b = pixel & 0xFF;
+                    
+                    // Calculate luminance using standard formula
+                    int brightness = (int) (0.299 * r + 0.587 * g + 0.114 * b);
+                    totalBrightness += brightness;
+                    sampleCount++;
+                }
+            }
+            
+            if (sampleCount == 0) return 0.0f;
+            
+            float avgBrightness = (float) totalBrightness / sampleCount;
+            return avgBrightness / 255.0f; // Normalize to 0-1 range
+            
+        } catch (Exception e) {
+            System.err.println("Error calculating brightness: " + e.getMessage());
+            return 0.0f;
+        }
+    }
+
+    /**
+     * Estimate image sharpness using Laplacian variance
+     * Higher values indicate sharper images
+     */
+    private float estimateSharpness(Bitmap bitmap) {
+        if (bitmap == null) return 0.0f;
+        
+        try {
+            int width = bitmap.getWidth();
+            int height = bitmap.getHeight();
+            
+            // Convert to grayscale and apply Laplacian filter
+            long sum = 0;
+            long sumSquared = 0;
+            int count = 0;
+            
+            // Sample center region for performance
+            int startX = width / 4;
+            int endX = 3 * width / 4;
+            int startY = height / 4;
+            int endY = 3 * height / 4;
+            
+            for (int y = startY + 1; y < endY - 1; y++) {
+                for (int x = startX + 1; x < endX - 1; x++) {
+                    // Get surrounding pixels
+                    int center = getGrayValue(bitmap.getPixel(x, y));
+                    int top = getGrayValue(bitmap.getPixel(x, y - 1));
+                    int bottom = getGrayValue(bitmap.getPixel(x, y + 1));
+                    int left = getGrayValue(bitmap.getPixel(x - 1, y));
+                    int right = getGrayValue(bitmap.getPixel(x + 1, y));
+                    
+                    // Apply Laplacian kernel
+                    int laplacian = Math.abs(4 * center - top - bottom - left - right);
+                    
+                    sum += laplacian;
+                    sumSquared += (long) laplacian * laplacian;
+                    count++;
+                }
+            }
+            
+            if (count == 0) return 0.0f;
+            
+            // Calculate variance
+            double mean = (double) sum / count;
+            double variance = ((double) sumSquared / count) - (mean * mean);
+            
+            // Normalize and return (scale down for reasonable range)
+            return (float) Math.min(1.0, variance / 10000.0);
+            
+        } catch (Exception e) {
+            System.err.println("Error estimating sharpness: " + e.getMessage());
+            return 0.0f;
+        }
+    }
+
+    /**
+     * Estimate background complexity by analyzing the area outside the face
+     * Higher values indicate more complex/busy backgrounds
+     */
+    private float estimateBackgroundComplexity(Bitmap bitmap, Rect faceRect) {
+        if (bitmap == null || faceRect == null) return 0.0f;
+        
+        try {
+            int width = bitmap.getWidth();
+            int height = bitmap.getHeight();
+            
+            // Expand face rect to avoid immediate face area
+            int expandedLeft = Math.max(0, faceRect.left - faceRect.width() / 4);
+            int expandedTop = Math.max(0, faceRect.top - faceRect.height() / 4);
+            int expandedRight = Math.min(width, faceRect.right + faceRect.width() / 4);
+            int expandedBottom = Math.min(height, faceRect.bottom + faceRect.height() / 4);
+            
+            long edgeSum = 0;
+            int sampleCount = 0;
+            int sampleSize = Math.max(1, Math.min(width, height) / 100);
+            
+            // Sample background areas and calculate edge intensity
+            for (int y = 0; y < height; y += sampleSize) {
+                for (int x = 0; x < width; x += sampleSize) {
+                    // Skip expanded face area
+                    if (x >= expandedLeft && x <= expandedRight && 
+                        y >= expandedTop && y <= expandedBottom) {
+                        continue;
+                    }
+                    
+                    if (x < width - 1 && y < height - 1) {
+                        int pixel1 = getGrayValue(bitmap.getPixel(x, y));
+                        int pixel2 = getGrayValue(bitmap.getPixel(x + 1, y));
+                        int pixel3 = getGrayValue(bitmap.getPixel(x, y + 1));
+                        
+                        // Calculate edge intensity using Sobel-like approach
+                        int edgeIntensity = Math.abs(pixel1 - pixel2) + Math.abs(pixel1 - pixel3);
+                        edgeSum += edgeIntensity;
+                        sampleCount++;
+                    }
+                }
+            }
+            
+            if (sampleCount == 0) return 0.0f;
+            
+            float avgEdgeIntensity = (float) edgeSum / sampleCount;
+            return Math.min(1.0f, avgEdgeIntensity / 128.0f); // Normalize to 0-1 range
+            
+        } catch (Exception e) {
+            System.err.println("Error estimating background complexity: " + e.getMessage());
+            return 0.0f;
+        }
+    }
+
+    private int getGrayValue(int pixel) {
+        int r = (pixel >> 16) & 0xFF;
+        int g = (pixel >> 8) & 0xFF;
+        int b = pixel & 0xFF;
+        return (int) (0.299 * r + 0.587 * g + 0.114 * b);
     }
 
     private Bitmap getBitmapFromString(String encodedString) {

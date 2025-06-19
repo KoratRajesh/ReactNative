@@ -5,6 +5,13 @@ export interface FaceComparisonResult {
   providedImage: string;
   galleryImage?: string;
   actualGalleryImage?: string;
+  faceSizeratio?: string;
+  faceCenteringScore?: string;
+  brightness?: string;
+  sharpness?: string;
+  backgroundComplexity?: string;
+  faceCount?: string;
+  totalScore?: string;
 }
 
 export class MobileFaceNet {

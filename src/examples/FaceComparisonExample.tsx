@@ -37,7 +37,14 @@ const FaceComparisonExample: React.FC = () => {
 
     setIsComparing(true);
     try {
-      const result = await MobileFaceNet.compare(`file://${image1Uri}`, `file://${image2Uri}`);
+      var result = await MobileFaceNet.compare(`file://${image1Uri}`, `file://${image2Uri}`);
+      if(Array.isArray(result)){
+        result = result.map(item=>{
+          item['finalScore'] = Number(item.similarity||0)+Number(item.totalScore||0)
+          return item
+        })
+        result?.sort((a,b)=>(b.finalScore||0)-(a.finalScore||0));
+      }
       setComparisonResult(result);
     } catch (error) {
       console.log('error', error);
@@ -52,7 +59,6 @@ const FaceComparisonExample: React.FC = () => {
     setImage2Uri(null);
     setComparisonResult(null);
   };
-  comparisonResult?.sort((a,b)=>(b.similarity||0)-(a.similarity||0));
   console.log('comparisonResult', comparisonResult);
   return (
     <View style={styles.container}>
@@ -103,12 +109,13 @@ const FaceComparisonExample: React.FC = () => {
             <ScrollView>
               
       {Array.isArray(comparisonResult) && comparisonResult.map((result, index) => {
-        console.log('>>result', result);
         return (
           <ScrollView horizontal={true} style={{marginTop:16}}>
         <View key={index} style={{flexDirection:'row', justifyContent:'space-between',marginTop:16,alignItems:'center'}}>
           <Image source={{ uri: `file://${result.providedImage||""}` }} style={{width:100, height:100,borderRadius:12,resizeMode:'contain'}} resizeMode='contain' />
-          <Text style={styles.resultText}>{Number(result.similarity).toFixed(3)}</Text>
+          <View>
+          <Text style={styles.resultText}>{Number(result.finalScore||0).toFixed(3)}</Text>
+          </View>
           <Image source={{ uri: `file://`+result.galleryImage }} style={{width:100, height:100,borderRadius:12,resizeMode:'contain'}} resizeMode='contain' />
           <Image source={{ uri: result.actualGalleryImage }} style={{width:100, height:100,borderRadius:12,resizeMode:'contain'}} resizeMode='contain' />
         </View>

@@ -73,7 +73,7 @@ public class MobileFaceNet {
 
         // Determine confidence level
         ConfidenceLevel confidence = determineConfidence(combinedScore, cosineSimilarity);
-        return combinedScore;
+        return cosineSimilarity;
 //        return new ComparisonResult(combinedScore, cosineSimilarity, euclideanDistance, confidence).combinedScore;
     }
 
