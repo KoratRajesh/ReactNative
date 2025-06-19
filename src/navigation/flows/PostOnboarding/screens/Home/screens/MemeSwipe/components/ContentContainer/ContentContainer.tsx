@@ -1,6 +1,7 @@
 import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
 import { BottomSheetRef, Show } from '@components';
 import type { InitData, MemeSwipeableItem, PromoSwipeableItem } from '@types';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import {
   InterventionQueryData,
   PendingMatchQueryData,
@@ -35,7 +36,6 @@ import { NavigationProp } from '../../types';
 import { Props } from './types';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { addScreenshotListener } from 'react-native-detector';
-import { primitiveStorage } from '@storage';
 import { useMemeShareSheet } from '../../providers';
 import { useQueryClient } from '@tanstack/react-query';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
@@ -455,6 +455,15 @@ const ContentContainer = ({
   const onPressInsightWidget = () => {
     lockedInsightsBottomSheetRef.current?.present();
   };
+
+  useEffect(() => {
+    const pendingMatchList = primitiveStorage.getString(
+      MetaInfoStorageKeys.MatchRecData
+    );
+    if (pendingMatchList && dataList.length > 0) {
+      checkAndNavigateToMatchRec();
+    }
+  }, [checkAndNavigateToMatchRec, dataList.length]);
 
   const onPressRetry = () => {
     refetch();
