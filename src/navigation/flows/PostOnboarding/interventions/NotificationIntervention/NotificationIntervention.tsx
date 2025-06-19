@@ -1,5 +1,5 @@
-import { BaseButton, StyledText } from '@components';
-import { colors, dimensions } from '@foundation';
+import { BellIcon, PrimaryButton, StyledText } from '@components';
+import { colors } from '@foundation';
 import { useAuth } from '@hooks';
 import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 import { Logger } from '@utils';
@@ -9,6 +9,7 @@ import { AppState, Linking, View } from 'react-native';
 import { useCallback, useEffect } from 'react';
 
 import { Props } from './types';
+import styles from './styles';
 
 const NotificationIntervention = ({
   onPermissionGranted,
@@ -73,47 +74,22 @@ const NotificationIntervention = ({
   }, [appStateListener]);
 
   return (
-    <View
-      style={{
-        backgroundColor: colors.common.white,
-        flexDirection: 'column',
-        gap: dimensions[3],
-        alignContent: 'center',
-        padding: dimensions[5],
-        alignItems: 'center',
-      }}
-    >
-      <StyledText
-        variant="h3"
-        style={{
-          textAlign: 'center',
-        }}
-      >
-        You are gonna miss out on matches and messages!
+    <View style={styles.wrapper}>
+      <StyledText style={styles.headerTetx} variant="h3">
+        Don’t miss out on matches & messages! Turn on notification
       </StyledText>
       <FastImage
         resizeMode="contain"
         source={require('@images/interventions/notification.webp')}
-        style={{
-          width: '100%',
-          height: 270,
-        }}
+        style={styles.image}
       />
-      <StyledText
-        style={{
-          textAlign: 'center',
-          color: colors.typography.onyx,
-          marginVertical: 12,
-        }}
-      >
-        Don’t keep ‘em waiting, be prompt and flaunt your green flags 😍
-      </StyledText>
-      <View
-        style={{
-          width: '100%',
-        }}
-      >
-        <BaseButton label="Allow Notifications" size="lg" onPress={onChange} />
+      <View style={styles.buttonWrap}>
+        <PrimaryButton
+          icon={<BellIcon color={colors.common.white} size={16} />}
+          label="Allow Notifications"
+          size="xl"
+          onPress={onChange}
+        />
       </View>
     </View>
   );

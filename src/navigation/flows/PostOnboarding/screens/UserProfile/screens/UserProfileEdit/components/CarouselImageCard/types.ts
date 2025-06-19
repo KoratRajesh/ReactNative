@@ -3,4 +3,5 @@ export interface Props {
   localImageUrl?: string;
   resizeMode?: 'cover' | 'contain';
   onRemove: () => void;
+  type: 'BingeList' | 'MusicList';
 }

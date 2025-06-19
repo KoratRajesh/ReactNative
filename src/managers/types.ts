@@ -297,4 +297,7 @@ export enum EventEnum {
 
   // Pre-Login
   PreLogin = 'Pre-Login',
+
+  freeComplimentCard = '1 free compliment added  Meme card',
+  freeComplimentBS = '1 free compliment added  today BS',
 }

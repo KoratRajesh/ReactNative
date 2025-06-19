@@ -5,3 +5,4 @@ export { default as Fab } from './FAB';
 export { default as ComplimentCard } from './ComplimentCard';
 export { default as ComplimentSection } from './ComplimentSection';
 export { default as NudgeFillPrompt } from './NudgeFillPrompt';
+export { default as FreeComplimentSheet } from './FreeComplimentSheet';

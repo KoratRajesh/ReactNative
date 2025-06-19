@@ -156,6 +156,7 @@ const BingeListField = forwardRef<FieldRef, Props>(
           <View style={styles.carouselContentCard}>
             <CarouselImageCard
               resizeMode="cover"
+              type="BingeList"
               url={item.thumbnailUrl}
               onRemove={() => removeItem(item)}
             />

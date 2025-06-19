@@ -29,6 +29,7 @@ const OutlinedText = ({
         outlineThickness={outlineThickness}
         shadowVariant={shadowVariant}
         style={style}
+        variant={variant}
         wrapperStyle={wrapperStyle}
         {...props}
       >

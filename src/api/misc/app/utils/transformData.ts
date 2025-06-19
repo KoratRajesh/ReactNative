@@ -3,6 +3,7 @@ import { InitData, InitDataPublic, InitDataPublicRaw, Init_Raw } from '@types';
 const transformInitData = (rawData: Init_Raw) => {
   const { delete_profile, ugc_terms_and_conditions } = rawData;
   const transformedData: InitData = {
+    freeComplimentScreenMaxView: rawData.free_compliment_screen_max_view ?? 0,
     matchFeedbackConfig: {
       isMatchFeedbackEnabled:
         rawData.match_feedback_config?.is_match_feedback_enabled ?? false,
@@ -286,6 +287,14 @@ const transformInitData = (rawData: Init_Raw) => {
     isLaunched: rawData.is_launched,
     isEarlyUserFlowEnabled: rawData.is_early_user_flow_enabled,
     userAppConfig: {
+      freeComplimentCardShownDate:
+        rawData.user_app_config.freeComplimentCardShownDate ?? '',
+      freeComplimentCardShownCount:
+        rawData.user_app_config.freeComplimentCardShownCount ?? 0,
+      shownFreeComplimentAddedHeader:
+        rawData.user_app_config.shownFreeComplimentAddedHeader ?? false,
+      isFreeComplimentAvailable:
+        rawData.user_app_config.isFreeComplimentAvailable ?? false,
       memeVibeModalShown: rawData.user_app_config.memeVibeModalShown ?? false,
       swiggyCampaignShownDate:
         rawData.user_app_config.swiggyCampaignShownDate ?? '',

@@ -66,6 +66,7 @@ import {
   ChatRoomUser,
   InitData,
   Intervention,
+  MemeSwipeableItem,
   PurchasableGroupTypes,
   UserProfile,
 } from '@types';
@@ -178,6 +179,7 @@ import usePaginatedMemeInsightsQuery, {
   MemeInsightQueryData,
 } from '@hooks/meme-insights/usePaginatedMemeInsightsQuery';
 import { setUserIdentifier } from '@embrace-io/react-native';
+import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
 const hideSYSuccessToast = [
@@ -1092,6 +1094,11 @@ const PostOnboardingFlow = () => {
     });
   }, [client]);
 
+  const onFreeComplimentAdd = () => {
+    initMutate({ isFreeComplimentAvailable: true });
+    refetchAvailableItems();
+  };
+
   const checkForSchmoozedYouMatches = useCallback(
     (firstTime?: boolean) => {
       if (!schmoozedYouMatchList?.length) return;
@@ -1210,6 +1217,77 @@ const PostOnboardingFlow = () => {
     },
     [refetchAvailableItems]
   );
+
+  const { data: configData } = useFetchInitData({});
+  const handleFreeComplimentNotifKilledMode = useCallback(() => {
+    client.setQueryData(
+      QueryKeyGenerator.Intervention(),
+      (data: InterventionQueryData) => {
+        return {
+          ...data,
+          showFreeComplimentCard: true,
+        };
+      }
+    );
+  }, [client]);
+
+  const todayDateString = new Date().toISOString().split('T')[0];
+  const handleFreeComplimentNotifTap = useCallback(() => {
+    const shownDate =
+      configData?.userAppConfig?.freeComplimentCardShownDate ?? '';
+    const shownCount =
+      configData?.userAppConfig?.freeComplimentCardShownCount ?? 0;
+    const maxCount = configData.freeComplimentScreenMaxView ?? 0;
+    if (shownDate !== todayDateString && maxCount > shownCount) {
+      const freeCompCard: MemeSwipeableItem = {
+        id: -16,
+        hasAudio: false,
+        meta: '',
+        score: 0,
+        type: 'image',
+        tags: [],
+        bucket: 'free_compliment_card',
+        thumbnailUrl: '',
+        blurhash: '',
+        contentUrl: '',
+        isLastItem: false,
+        shareThumbnailUrl: '',
+        shareUrl: '',
+        isPromo: false,
+      };
+      client.setQueryData(
+        QueryKeyGenerator.SwipeableMemes(),
+        (oldData: SwipeableContentQueryData) => {
+          if (!oldData) return oldData;
+          const updatedList = oldData.list.filter(
+            (item) => item.bucket !== 'free_compliment_card'
+          );
+          return {
+            ...oldData,
+            list: [freeCompCard, ...updatedList],
+          };
+        }
+      );
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.freeComplimentCard,
+        eventName: 'Appeared',
+      });
+      initMutate({
+        freeComplimentCardShownCount: shownCount + 1,
+        freeComplimentCardShownDate: todayDateString,
+      });
+      navigation.reset({
+        index: 0,
+        routes: [
+          {
+            name: 'Home',
+          },
+        ],
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [client, initMutate]);
+
   const handleSupportChatRouting = useCallback(() => {
     navigation.navigate('CustomerSupport', {
       screen: 'CsFaq',
@@ -1496,6 +1574,9 @@ const PostOnboardingFlow = () => {
         const type = message.data['type'];
 
         switch (type) {
+          case 'ENGAGEMENT_FREE_COMPLIMENT':
+            handleFreeComplimentNotifKilledMode();
+            break;
           case 'chat':
             navigationCheckedforSchmoozedYou.current = true;
             handleChatRouting(message.data, false);
@@ -1535,6 +1616,7 @@ const PostOnboardingFlow = () => {
     [
       handleChatRouting,
       handleCommunityChatRouting,
+      handleFreeComplimentNotifKilledMode,
       handlePurchaseItemsRefetch,
       handleSupportChatRouting,
       navigation,
@@ -1559,6 +1641,9 @@ const PostOnboardingFlow = () => {
       } else if (message.data['type']) {
         const type = message.data['type'];
         switch (type) {
+          case 'ENGAGEMENT_FREE_COMPLIMENT':
+            handleFreeComplimentNotifTap();
+            break;
           case 'schmoozed-you-match': {
             showMatchToastRef.current = true;
             const userId = message.data['other_user_id'] as string;
@@ -1627,6 +1712,7 @@ const PostOnboardingFlow = () => {
       checkForSchmoozedYouMatches,
       handleChatRouting,
       handleCommunityChatRouting,
+      handleFreeComplimentNotifTap,
       handlePurchaseItemsRefetch,
       handleSYRefetch,
       handleSupportChatRouting,
@@ -2561,6 +2647,11 @@ const PostOnboardingFlow = () => {
                 showModal: true,
                 title: interventionData.modal_meta.title,
               });
+            } else if (
+              interventionData.type === 'ENGAGEMENT' &&
+              interventionData.subtype === 'FREE_COMPLIMENT'
+            ) {
+              onFreeComplimentAdd();
             }
             if (!interventionData.is_consumed) {
               const currentTimeStamp = Date.now();

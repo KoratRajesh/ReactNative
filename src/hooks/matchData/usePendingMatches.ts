@@ -46,6 +46,27 @@ const usePendingMatches = <T = QueryData>({
           authToken,
         });
 
+      const oldPendingMatchList = primitiveStorage.getString(
+        MetaInfoStorageKeys.MatchRecData
+      );
+      if (oldPendingMatchList) {
+        const oldMatchRecTimestamp = primitiveStorage.getNumber(
+          MetaInfoStorageKeys.MatchRecTimestamp
+        );
+        if (
+          oldMatchRecTimestamp &&
+          Date.now() - oldMatchRecTimestamp < 1000 * 60 * 60 * 4
+        ) {
+          return {
+            ...data,
+            schmoozedYouList,
+            pendingMatchList: JSON.parse(oldPendingMatchList),
+          };
+        } else {
+          primitiveStorage.delete(MetaInfoStorageKeys.MatchRecData);
+          primitiveStorage.delete(MetaInfoStorageKeys.MatchRecTimestamp);
+        }
+      }
       primitiveStorage.set(MetaInfoStorageKeys.MatchFetchTimeStamp, Date.now());
       const oldData = queryClient.getQueryData<QueryData>(queryKey);
       if (data.matchEquation) {
@@ -88,6 +109,13 @@ const usePendingMatches = <T = QueryData>({
           pendingMatchIdsRef.current.add(matchData.otherUserProfile.userId);
         }
       });
+      if (updatedPendingMatchList.length > 0) {
+        primitiveStorage.set(
+          MetaInfoStorageKeys.MatchRecData,
+          JSON.stringify(updatedPendingMatchList)
+        );
+        primitiveStorage.set(MetaInfoStorageKeys.MatchRecTimestamp, Date.now());
+      }
       return {
         ...data,
         pendingMatchList: updatedPendingMatchList,

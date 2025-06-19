@@ -284,7 +284,7 @@ const MemeCard = ({
               <FastImage
                 resizeMode={isVideo ? 'cover' : 'contain'}
                 source={{ uri: data.thumbnailUrl }}
-                style={[styles.memeImage, { opacity: isFirst ? 1 : 0 }]}
+                style={[styles.memeImage, { opacity: isFirst ? 1 : 1 }]}
               />
             )}
           </View>

@@ -1,15 +1,8 @@
-import {
-  borderRadii,
-  borderWidths,
-  colors,
-  dimensions,
-  newColors,
-} from '@foundation';
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import { convertBase100ToHex } from '@utils';
 import { Dimensions, StyleSheet } from 'react-native';
 
 const WAVE_HEIGHT = 15;
-
 const styles = StyleSheet.create({
   backgroundCircles: {
     alignSelf: 'center',
@@ -18,13 +11,14 @@ const styles = StyleSheet.create({
     width: Dimensions.get('screen').width - 40,
   },
   findYourVibe: {
+    color: colors.common.white,
     textAlign: 'center',
   },
   footer: {
-    backgroundColor: colors.background.arcticBlue,
+    backgroundColor: colors.common.black,
     gap: dimensions[4],
     paddingHorizontal: dimensions[5],
-    paddingTop: dimensions[5],
+    paddingTop: dimensions[3],
   },
   gapFill: {
     bottom: -1 * borderWidths.thin,
@@ -38,7 +32,11 @@ const styles = StyleSheet.create({
     height: dimensions[4.5],
     width: dimensions[6.5],
   },
-  infoText: { color: colors.typography.onyx, textAlign: 'center' },
+  infoText: {
+    color: colors.typography.tDisabled,
+    textAlign: 'center',
+    width: '100%',
+  },
   infoWrapper: {
     flex: 1,
     justifyContent: 'space-between',
@@ -67,7 +65,7 @@ const styles = StyleSheet.create({
   },
   ratingDatesView: {
     alignItems: 'center',
-    backgroundColor: colors.background.white + convertBase100ToHex(32),
+    backgroundColor: colors.common.white + convertBase100ToHex(12),
     borderRadius: borderRadii.sm,
     flex: 1,
     gap: dimensions[1],
@@ -78,11 +76,11 @@ const styles = StyleSheet.create({
   titleContainer: { alignItems: 'center' },
   titleWrap: { alignItems: 'center' },
   tncTitle: {
-    color: newColors.typography.typographyOnyxBlue,
+    color: colors.typography.tDisabled,
     textAlign: 'center',
   },
   underlineText: {
-    color: newColors.typography.typographyOnyxBlue,
+    color: colors.typography.tDisabled,
     textDecorationLine: 'underline',
   },
   videoView: {

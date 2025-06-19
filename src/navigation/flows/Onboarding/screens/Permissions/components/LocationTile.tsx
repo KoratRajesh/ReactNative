@@ -1,12 +1,10 @@
-import { useEffect, useState } from 'react';
 import { AppState, Linking } from 'react-native';
-
-import Tile from './Tile';
-
-import { useUserDetailsMutation } from '@hooks';
+import { Logger, truncateDecimal } from '@utils';
+import { useEffect, useState } from 'react';
 
 import { LocationManager } from '@managers';
-import { Logger, truncateDecimal } from '@utils';
+import Tile from './Tile';
+import { useUserDetailsMutation } from '@hooks';
 
 const LocationTile = () => {
   const [isEnabled, setIsEnabled] = useState(false);
@@ -24,6 +22,9 @@ const LocationTile = () => {
         }
 
         const { latitude, longitude } = await LocationManager.getCoordinates();
+        if (latitude == 0) {
+          return;
+        }
         await userDetailsMutation.mutateAsync({
           locationLat: truncateDecimal(latitude, 6),
           locationLon: truncateDecimal(longitude, 6),

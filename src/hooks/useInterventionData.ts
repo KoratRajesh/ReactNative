@@ -24,6 +24,7 @@ export type QueryData = {
     name: string;
     photoUrl: string;
   };
+  showFreeComplimentCard: boolean;
 };
 interface Options<TData>
   extends Omit<

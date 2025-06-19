@@ -26,6 +26,11 @@ const styles = StyleSheet.create({
     gap: dimensions[3],
     justifyContent: 'center',
   },
+  complimentIcon: { aspectRatio: 1, height: dimensions[3] },
+  crossIcon: {
+    position: 'absolute',
+    right: dimensions[5],
+  },
   floatingButton: {
     borderRadius: dimensions[3],
     bottom: dimensions[7],
@@ -37,6 +42,18 @@ const styles = StyleSheet.create({
   floatingButtonIcon: {
     aspectRatio: 1 / 1,
     height: dimensions[8],
+  },
+  freeComplimentHeader: {
+    alignItems: 'center',
+    backgroundColor: colors.primary.blueShadesBlue_1,
+    flexDirection: 'row',
+    gap: dimensions[2],
+    justifyContent: 'center',
+    paddingHorizontal: dimensions[5],
+    paddingVertical: dimensions[2],
+  },
+  freeComplimentText: {
+    color: colors.common.white,
   },
   linearGradient: {
     alignItems: 'center',
