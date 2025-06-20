@@ -1,7 +1,7 @@
 import { LayoutChangeEvent, Platform, TextStyle, View } from 'react-native';
 import Svg, { Text as SvgText } from 'react-native-svg';
 import { colors, stroke, typographyShadows } from '@foundation';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 import type { Props } from './types';
 import type { ReactNode } from 'react';
@@ -127,21 +127,8 @@ const OutlinedTextIOS = ({
   const shadowOffsetX = 1;
   const shadowOpacity = 1;
 
-  useEffect(() => {
-    setTextDimensions({ width: 0, height: 0 });
-  }, [
-    children,
-    fontSize,
-    fontFamily,
-    fontWeight,
-    lineHeight,
-    letterSpacing,
-    variant,
-  ]);
-
   const handleLayout = useCallback((e: LayoutChangeEvent) => {
     const { width, height } = e.nativeEvent.layout;
-    console.log('handleLayout', width, height);
     setTextDimensions((prev) => {
       if (prev.width !== width || prev.height !== height) {
         return { width, height };
@@ -150,7 +137,6 @@ const OutlinedTextIOS = ({
     });
   }, []);
 
-  console.log('textDimensions', textDimensions);
   return (
     <View style={[styles.wrapper, wrapperStyle]}>
       <Text
