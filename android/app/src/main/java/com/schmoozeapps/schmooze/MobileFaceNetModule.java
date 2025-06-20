@@ -222,22 +222,7 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
     }
 
     private static boolean isOtherUnwantedPath(String lowerPath) {
-        return false;
-//        return lowerPath.contains("/telegram/") ||
-//               lowerPath.contains("/instagram/") ||
-//               lowerPath.contains("/facebook/") ||
-//               lowerPath.contains("/snapchat/") ||
-//               lowerPath.contains("/tiktok/") ||
-//               lowerPath.contains("/android_secure/") ||
-//               lowerPath.contains("/.thumbnails/") ||
-//               lowerPath.contains("/.temp/") ||
-//               lowerPath.contains("/temp/") ||
-//               lowerPath.contains("/cache/") ||
-//               lowerPath.contains("/.cache/") ||
-//               lowerPath.contains("/download/") && lowerPath.contains("/.") ||
-//               lowerPath.contains("/bluetooth/") ||
-//               lowerPath.contains("/android/data/") ||
-//               lowerPath.contains("/android/obb/");
+        return lowerPath.contains("cache");
     }
 
     private static boolean isValidImageFile(String filePath) {
@@ -304,7 +289,7 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
 
             System.out.println(">>compare--Face detected in input image. Processing gallery images...");
             //we will use this query the vector db;
-            providedFaceEmbeddings = mobileFaceNet.getEmbeddingsv2(providedFaceBitmap, providedFaceBitmap);
+            providedFaceEmbeddings = mobileFaceNet.getEmbeddings(providedFaceBitmap, providedFaceBitmap);
             if(providedFaceEmbeddings.length==0){
                 promise.reject("EMPTY_EMBEDDINGS", "got empty embeddings provided image");
                 return;
@@ -379,118 +364,6 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
             promise.reject("COMPARISON_ERROR", e.getMessage());
         }
     }
-//    @ReactMethod
-//    public void compare(String bitmap1, String bitmap2, Promise promise) {
-//        try {
-//            System.out.println("Starting face comparison process...");
-//
-//            Bitmap bmp1 = getBitmapFromString(bitmap1);
-//            if (bmp1 == null) {
-//                promise.reject("INVALID_BITMAP", "Failed to decode first bitmap from string");
-//                return;
-//            }
-//
-//            Bitmap face1 = detectAndCropFace(bmp1).second;
-//            String face1Local = saveBitmapToLocal(face1);
-//            if (face1 == null) {
-//                promise.reject("FACE_NOT_FOUND", "No face detected in the provided image");
-//                return;
-//            }
-//
-//            if (mobileFaceNet == null) {
-//                promise.reject("MODEL_NOT_LOADED", "MobileFaceNet model not loaded");
-//                return;
-//            }
-//
-//            System.out.println("Face detected in input image. Processing gallery images...");
-//
-//            // Get gallery images
-//            List<String> imagePaths = getTop500ImagePaths(getReactApplicationContext());
-//            System.out.println("Found " + imagePaths.size() + " gallery images");
-//
-//
-//            int numThreads = Math.min(8, Math.max(2, Runtime.getRuntime().availableProcessors()));
-//            ExecutorService executor = Executors.newFixedThreadPool(numThreads);
-//            System.out.println("Using " + numThreads + " threads for parallel processing");
-//
-//            WritableArray results;
-//            try {
-//                List<CompletableFuture<WritableMap>> futures = new ArrayList<>();
-//
-//                for (int i = 0; i < imagePaths.size(); i++) {
-//                    final int index = i;
-//                    final String imagePath = imagePaths.get(i);
-//
-//                    CompletableFuture<WritableMap> future = CompletableFuture.supplyAsync(() -> {
-//                        return processGalleryImage(imagePath, face1, face1Local, index);
-//                    }, executor);
-//
-//                    futures.add(future);
-//                }
-//
-//                results = Arguments.createArray();
-//                for (CompletableFuture<WritableMap> future : futures) {
-//                    try {
-//                        WritableMap result = future.get();
-//                        results.pushMap(result);
-//                    } catch (Exception e) {
-//                        System.err.println("Error getting result from future: " + e.getMessage());
-//                        WritableMap errorResult = Arguments.createMap();
-//                        errorResult.putString("similarity", "-69");
-//                        errorResult.putString("providedImage", face1Local);
-//                        errorResult.putString("galleryImage", "");
-//                        errorResult.putString("actualGalleryImage", "");
-//                        results.pushMap(errorResult);
-//                    }
-//                }
-//
-//                System.out.println("Parallel processing completed. Processed " + results.size() + " images");
-//
-//            } finally {
-//                executor.shutdown();
-//                try {
-//                    if (!executor.awaitTermination(30, TimeUnit.SECONDS)) {
-//                        executor.shutdownNow();
-//                    }
-//                } catch (InterruptedException e) {
-//                    executor.shutdownNow();
-//                    Thread.currentThread().interrupt();
-//                }
-//            }
-//
-//            float[] vectors = mobileFaceNet.getEmbeddingsv2(face1, face1);
-//            WritableArray res = Arguments.createArray();
-//            List<ImageEmbeddingsObjectBox> temp = mobileFaceNet.getStoredEmbeddings(vectors, 10);
-//            WritableMap mp = null;
-//            for (ImageEmbeddingsObjectBox imageEmbeddingsObjectBox : temp) {
-//                mp = Arguments.createMap();
-//                mp.putString("name", imageEmbeddingsObjectBox.name);
-//                mp.putString("galleryImagePath", imageEmbeddingsObjectBox.galleryImagePath);
-//                mp.putString("galleryFacePath", imageEmbeddingsObjectBox.galleryFacePath);
-//                mp.putString("provideImagePath", imageEmbeddingsObjectBox.provideImagePath);
-//                mp.putString("providedFacePath", imageEmbeddingsObjectBox.providedFacePath);
-//                res.pushMap(mp);
-//            }
-//
-//            if (face1 != bmp1) {
-//                face1.recycle();
-//            }
-//            bmp1.recycle();
-//
-//            System.out.println("Face comparison completed. Processed " + results.size() + " images");
-//
-//            promise.resolve(res);
-//
-//        } catch (Exception e) {
-//            System.err.println("Comparison error: " + e.getMessage());
-//            e.printStackTrace();
-//            promise.reject("COMPARISON_ERROR", e.getMessage());
-//        }
-//    }
-
-    /**
-     * Helper method to process a single gallery image for embeddings storage in parallel
-     */
     private void processGalleryImageForEmbeddings(String matchedImagePath, String providedImagePath, String providedFacePath, int index) {
         try {
             Bitmap matchedImageBitmap = getBitmapFromString(matchedImagePath);
@@ -525,7 +398,7 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
             
             float[] matchedFaceEmbeddings;
             synchronized (mobileFaceNet) {
-                matchedFaceEmbeddings = mobileFaceNet.getEmbeddingsv2(matchedFaceBitmap, matchedFaceBitmap);
+                matchedFaceEmbeddings = mobileFaceNet.getEmbeddings(matchedFaceBitmap, matchedFaceBitmap);
             }
 
             if (matchedFaceEmbeddings.length == 0) {
@@ -548,59 +421,6 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
         }
     }
 
-    /**
-     * Helper method to process a single gallery image in parallel
-     */
-
-    private WritableMap processGalleryImage(String imagePath, Bitmap referenceFace, String referenceFaceLocal, int index) {
-        WritableMap faceResult = Arguments.createMap();
-        String galleryFaceLocal = "";
-        
-        try {
-            // Load gallery image
-            Bitmap galleryBitmap = getBitmapFromString(imagePath);
-            if (galleryBitmap == null) {
-                faceResult.putString("similarity", "-1.0");
-            } else {
-                // Detect face in gallery image
-                Pair<Map<String, String>, Bitmap> galleryFaceReponse = detectAndCropFace(galleryBitmap);
-                Bitmap galleryFace = galleryFaceReponse.second;
-                Map<String, String> otherImageDetails = galleryFaceReponse.first;
-                galleryFaceLocal = saveBitmapToLocal(galleryFace);
-                for(String key : otherImageDetails.keySet()) {
-                    faceResult.putString(key, otherImageDetails.get(key));
-                }
-                if (galleryFace == null) {
-                    faceResult.putString("similarity", "-2.0");
-                } else {
-                    // Compare faces
-                    // Note: Ensure MobileFaceNet.compare is thread-safe
-                    synchronized (mobileFaceNet) {
-                        float similarity = mobileFaceNet.compare(referenceFace, galleryFace, imagePath, galleryFaceLocal,"",referenceFaceLocal);
-                        faceResult.putDouble("similarity", similarity);
-                        System.out.println("Gallery image " + index + " similarity: " + similarity);
-                    }
-
-                    if (galleryFace != galleryBitmap) {
-                        galleryFace.recycle();
-                    }
-                }
-
-                galleryBitmap.recycle();
-            }
-
-        } catch (Exception e) {
-            System.err.println("Error processing gallery image " + index + ": " + e.getMessage());
-            faceResult.putString("similarity", "-69");
-        }
-
-        faceResult.putString("providedImage", referenceFaceLocal);
-        faceResult.putString("galleryImage", galleryFaceLocal);
-        faceResult.putString("actualGalleryImage", imagePath);
-        System.out.println("galleryImage: " + galleryFaceLocal);
-        
-        return faceResult;
-    }
 
     private Pair<Map<String, String>, Bitmap> detectAndCropFace(Bitmap bitmap) {
         if (bitmap == null) {
@@ -869,12 +689,7 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
         return inSampleSize;
     }
 
-    /**
-     * Saves a Bitmap to local storage and returns the file path
-     * @param bitmap The bitmap to save
-     * @param filename Optional filename (without extension). If null, generates a unique name
-     * @return String path to the saved image file, or null if saving failed
-     */
+
     private String saveBitmapToLocal(Bitmap bitmap, String filename) {
         if (bitmap == null) {
             System.err.println("Cannot save null bitmap");
@@ -883,7 +698,7 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
 
         try {
             Context context = getReactApplicationContext();
-            
+
             // Use internal storage directory for app-specific files
             File directory = new File(context.getFilesDir(), "face_images");
             if (!directory.exists()) {
@@ -898,14 +713,14 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
             if (filename == null || filename.trim().isEmpty()) {
                 filename = "face_" + System.currentTimeMillis();
             }
-            
+
             // Ensure filename doesn't have extension, we'll add .jpg
             if (filename.endsWith(".jpg") || filename.endsWith(".jpeg") || filename.endsWith(".png")) {
                 filename = filename.substring(0, filename.lastIndexOf('.'));
             }
 
             File imageFile = new File(directory, filename + ".jpg");
-            
+
             // Create FileOutputStream and save the bitmap
             try (FileOutputStream fos = new FileOutputStream(imageFile)) {
                 boolean saved = bitmap.compress(Bitmap.CompressFormat.JPEG, 90, fos);
@@ -932,54 +747,6 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
      */
     private String saveBitmapToLocal(Bitmap bitmap) {
         return saveBitmapToLocal(bitmap, null);
-    }
-
-    //optional
-
-
-    @ReactMethod
-    public void testFaceDetection(String imageString, Promise promise) {
-        try {
-            System.out.println("Testing face detection on single image...");
-
-            Bitmap bitmap = getBitmapFromString(imageString);
-            if (bitmap == null) {
-                promise.reject("INVALID_BITMAP", "Failed to decode bitmap");
-                return;
-            }
-
-            System.out.println("Loaded bitmap: " + bitmap.getWidth() + "x" + bitmap.getHeight() +
-                    ", config: " + bitmap.getConfig());
-
-            Bitmap face = detectAndCropFace(bitmap).second;
-
-            Map<String, Object> result = new HashMap<>();
-            result.put("originalWidth", bitmap.getWidth());
-            result.put("originalHeight", bitmap.getHeight());
-            result.put("faceDetected", face != null);
-
-            if (face != null) {
-                result.put("faceWidth", face.getWidth());
-                result.put("faceHeight", face.getHeight());
-
-                // Convert face to base64 for debugging
-                ByteArrayOutputStream baos = new ByteArrayOutputStream();
-                face.compress(Bitmap.CompressFormat.JPEG, 80, baos);
-                byte[] byteArray = baos.toByteArray();
-                String base64Face = Base64.encodeToString(byteArray, Base64.DEFAULT);
-                result.put("faceImage", "data:image/jpeg;base64," + base64Face);
-
-                face.recycle();
-            }
-
-            bitmap.recycle();
-            promise.resolve(result);
-
-        } catch (Exception e) {
-            System.err.println("Test face detection error: " + e.getMessage());
-            e.printStackTrace();
-            promise.reject("TEST_ERROR", e.getMessage());
-        }
     }
 }
 
