@@ -5,6 +5,7 @@ export interface Props {
   showAnimation?: boolean;
   forShareInsightUI?: boolean;
   insight: MemeInsight;
+  onThatsMeSuccess?: () => void;
   onTapRemove?: () => void;
   onTapAddMore?: () => void;
   showInfoIcon?: boolean;

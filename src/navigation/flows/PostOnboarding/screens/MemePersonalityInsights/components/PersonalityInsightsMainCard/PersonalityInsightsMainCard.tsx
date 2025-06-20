@@ -51,6 +51,7 @@ const PersonalityInsightsMainCard = ({
   forShareInsightUI,
   showAnimation = false,
   onTapRemove,
+  onThatsMeSuccess,
   onTapAddMore,
   insight,
   showInfoIcon = false,
@@ -61,7 +62,9 @@ const PersonalityInsightsMainCard = ({
   const { data: user } = useUserDetailsQuery();
   const { mutateAsync } = useInsightFeedbackMutation({
     onSuccess: () => {
-      setShowAddToMyProfile(true);
+      setTimeout(() => {
+        setShowAddToMyProfile(true);
+      }, 1000);
     },
   });
   const { mutate } = useInsightFeedbackMutation({});
@@ -160,11 +163,8 @@ const PersonalityInsightsMainCard = ({
         promptId: insight.promptId,
       },
     });
-    startRotation();
-    // setTimeout(() => {
-    //   setShowAddToMyProfile(true);
+    if (onThatsMeSuccess) onThatsMeSuccess();
     if (showInfoIcon) setShowAddToToolTip(true);
-    // }, 500);
   };
 
   const onSubmitFeedback = (feedback: string) => {
@@ -182,40 +182,6 @@ const PersonalityInsightsMainCard = ({
   };
 
   const AnimatedFastImage = Animated.createAnimatedComponent(FastImage);
-
-  const rotation = useRef(new Animated.Value(0)).current;
-  const startRotation = () => {
-    Animated.timing(rotation, {
-      toValue: 1, // Rotate to 24deg
-      duration: 300,
-      useNativeDriver: true,
-    }).start(() => {
-      rotation.setValue(0);
-      setShowAddToMyProfile(true);
-      // setShowAddToToolTip(true);
-    });
-    // Animated.sequence([
-    //   Animated.timing(rotation, {
-    //     toValue: 1,
-    //     duration: 200,
-    //     useNativeDriver: true,
-    //   }),
-    //   Animated.timing(rotation, {
-    //     toValue: 0,
-    //     duration: 200,
-    //     useNativeDriver: true,
-    //   }),
-    // ]).start(() => {
-    //   setShowAddToMyProfile(true);
-    //   setShowAddToToolTip(true);
-    // });
-  };
-
-  const rotateInterpolate = rotation.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['0deg', '24deg'],
-  });
-
   const [imageWidth, setImageWidth] = useState(0);
   const onImageLoad = (event) => {
     const { width, height } = event.nativeEvent;
@@ -355,7 +321,6 @@ const PersonalityInsightsMainCard = ({
                 styles.graphics,
                 {
                   width: imageWidth,
-                  transform: [{ rotate: rotateInterpolate }],
                 },
               ]}
               onLoad={onImageLoad}

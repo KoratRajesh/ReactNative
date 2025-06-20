@@ -21,6 +21,9 @@ const styles = StyleSheet.create({
     borderWidth: borderWidths.normal,
     height: dimensions[5],
   },
+  thatsMeWrap: {
+    flex: 1,
+  },
   wrapper: {
     alignItems: 'center',
     flexDirection: 'row',

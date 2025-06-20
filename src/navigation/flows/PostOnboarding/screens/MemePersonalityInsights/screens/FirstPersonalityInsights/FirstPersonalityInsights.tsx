@@ -22,6 +22,7 @@ import {
 } from '@components';
 import { Modal, Pressable, View, ViewStyle } from 'react-native';
 import {
+  AddInsightInProfileModal,
   PersonalityInsightsMainCard,
   WhatIsItBottomSheet,
 } from '../../components';
@@ -34,7 +35,7 @@ import {
   useInsightShareUrlMutation,
   usePaginatedMemeInsightsQuery,
 } from '@hooks';
-
+import Toast from 'react-native-toast-message';
 import FastImage from '@d11/react-native-fast-image';
 import { LoaderModal } from '../../../Home/components';
 import LottieView from 'lottie-react-native';
@@ -59,12 +60,12 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
   const [showTip, setShowTip] = useState(false);
 
   const { mutate: shareUrlMutate } = useInsightShareUrlMutation({});
-  const insightDataRef = useRef<MemeInsight>();
+  const insightDataRef = useRef<MemeInsight | null>(null);
 
   const { data: myInsights = [] } = useFetchMyProfileMemeInsightsQuery({
     select: (data) => data.insights ?? [],
   });
-  const { mutateAsync: removeInsight } = useInsightAddtToProfileMutation({});
+  const { mutateAsync: addRemoveInsight } = useInsightAddtToProfileMutation({});
 
   const { data: insights } = usePaginatedMemeInsightsQuery({
     insights_type: 'ALL',
@@ -81,6 +82,7 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
 
   const [showContent, setShowContent] = useState(false);
   const [showFooterHeader, setShowFooterHeader] = useState(false);
+  const [showAddInsightModal, setShowAddInsightModal] = useState(false);
 
   useEffect(() => {
     const contentTimeout = setTimeout(() => setShowContent(true), 500);
@@ -91,6 +93,30 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
       clearTimeout(footerTimeout);
     };
   }, []);
+
+  const onTapAddInsight = useCallback(() => {
+    setShowAddInsightModal(true);
+  }, []);
+
+  const onPressAddInsight = useCallback(
+    async (insight: MemeInsight) => {
+      setShowAddInsightModal(false);
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MemeInsightCard,
+        eventName: 'Add to profile',
+        properties: {
+          promptId: insight.promptId,
+        },
+      });
+      const updatedInsights = [...myInsights, insight];
+      await addRemoveInsight({ myInsights: updatedInsights });
+      Toast.show({
+        type: 'successToast',
+        text1: `Successfully added to your profile. Want to check it out?`,
+      });
+    },
+    [addRemoveInsight, myInsights]
+  );
 
   const closeButtonHandler = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -159,15 +185,6 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
         });
         setLoading(false);
         shareBottomSheetRef.current?.present();
-        // Share.open({
-        //   url: formattedUri,
-        // })
-        //   .then((res) => {
-        //     console.log('Share successful:', res);
-        //   })
-        //   .catch((error) => {
-        //     console.error('Share failed:', error);
-        //   });
       },
       (error) => {
         console.error('Snapshot failed:', error);
@@ -200,17 +217,6 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
     transform: [{ scale: scale.value }],
   }));
 
-  // const searchMatchesRef = useRef<BottomSheetRef>(null);
-  // const showMatchesSearch = () => {
-  //   searchMatchesRef.current?.present();
-  // };
-  // const closeAllSheets = () => {
-  //   // onDismiss();
-  //   searchMatchesRef.current?.dismiss();
-  //   // if (onSubmit) {
-  //   //   onSubmit();
-  //   // }
-  // };
   const onTapRemove = (insightID: number) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.MemeInsightCard,
@@ -228,12 +234,12 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
         const updatedInsights = myInsights.filter(
           (insight) => insight.id !== insightId
         );
-        await removeInsight({ myInsights: updatedInsights });
+        await addRemoveInsight({ myInsights: updatedInsights });
       } catch (error) {
         console.error('Error removing insight:', error);
       }
     },
-    [myInsights, removeInsight]
+    [myInsights, addRemoveInsight]
   );
 
   return (
@@ -255,6 +261,7 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
                 insight={allInsights[0]}
                 onTapRemove={() => onTapRemove(allInsights[0].id)}
                 onTapShareButton={onTapShareWithFriends}
+                onThatsMeSuccess={onTapAddInsight}
               />
             </View>
           </Animated.View>
@@ -339,6 +346,21 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
       />
       <Modal transparent visible={loading}>
         <LoaderModal ref={loaderRef} />
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showAddInsightModal}
+      >
+        <AddInsightInProfileModal
+          from={'FTUE'}
+          gradient={allInsights[0].gradient}
+          graphic={allInsights[0].graphic}
+          insightText={allInsights[0].insightText}
+          onClose={() => setShowAddInsightModal(false)}
+          onTapAdd={() => onPressAddInsight(allInsights[0])}
+        />
       </Modal>
     </ScreenFrame>
   );

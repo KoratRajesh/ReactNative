@@ -1,5 +1,12 @@
 import { AnalyticsManager, EventEnum } from '@managers';
-import { Animated, Dimensions, FlatList, Platform, View } from 'react-native';
+import {
+  Animated,
+  Dimensions,
+  FlatList,
+  Modal,
+  Platform,
+  View,
+} from 'react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useFetchMyProfileMemeInsightsQuery,
@@ -18,6 +25,9 @@ import { Show } from '@components';
 import { addScreenshotListener } from 'react-native-detector';
 import { dimensions } from '@foundation';
 import styles from './styles';
+import { MemeInsight } from '@api/v2/meme-insights/types';
+import Toast from 'react-native-toast-message';
+import AddInsightInProfileModal from '../AddInsightInProfileModal';
 
 const { height } = Dimensions.get('window');
 
@@ -38,8 +48,10 @@ const PiFiltersList = ({
   const [cardHeights, setCardHeights] = useState<number[]>([]);
   const flatListRef = useRef<FlatList>(null);
   const autoScrollRef = useRef(true);
-
-  const { mutateAsync: removeInsight } = useInsightAddtToProfileMutation({
+  const [showAddInsightModal, setShowAddInsightModal] = useState(false);
+  const [insightForAddProfile, setInsightForAddProfile] =
+    useState<MemeInsight | null>(null);
+  const { mutateAsync: addRemoveInsight } = useInsightAddtToProfileMutation({
     onSuccess: () => {},
   });
   const { mutate } = useShareInsightMutation();
@@ -177,7 +189,7 @@ const PiFiltersList = ({
         const updatedInsights = myInsights.filter(
           (insight) => insight.id !== insightId
         );
-        await removeInsight({ myInsights: updatedInsights });
+        await addRemoveInsight({ myInsights: updatedInsights });
         // setInsightList((prev) =>
         //   prev.filter((insight) => insight.id !== insightId)
         // );
@@ -185,8 +197,30 @@ const PiFiltersList = ({
         console.error('Error removing insight:', error);
       }
     },
-    [myInsights, removeInsight]
+    [myInsights, addRemoveInsight]
   );
+  const onTapAddInsight = useCallback(async (insight: MemeInsight) => {
+    setInsightForAddProfile(insight);
+    setShowAddInsightModal(true);
+  }, []);
+
+  const onPressAddInsight = useCallback(async () => {
+    setShowAddInsightModal(false);
+    if (!insightForAddProfile) return;
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MemeInsightCard,
+      eventName: 'Add to profile',
+      properties: {
+        promptId: insightForAddProfile.promptId,
+      },
+    });
+    const updatedInsights = [...myInsights, insightForAddProfile];
+    await addRemoveInsight({ myInsights: updatedInsights });
+    Toast.show({
+      type: 'successToast',
+      text1: `Successfully added to your profile. Want to check it out?`,
+    });
+  }, [addRemoveInsight, insightForAddProfile, myInsights]);
 
   const onTapRemove = useCallback(
     (insightID: number) => {
@@ -295,6 +329,9 @@ const PiFiltersList = ({
                 onTapAddMore={onTapAddMoreInsight}
                 onTapRemove={() => onTapRemove(filteredData[index - 1].id)}
                 onTapShareButton={onTapShareWithFriends}
+                onThatsMeSuccess={() =>
+                  onTapAddInsight(filteredData[index - 1])
+                }
               />
             </View>
           ) : (
@@ -308,10 +345,11 @@ const PiFiltersList = ({
       cardHeights,
       offsets,
       scrollY,
-      tabTitle,
       activeIndex,
+      tabTitle,
       onPressInfo,
       onPressSeePreview,
+      onTapAddInsight,
       onTapAddMoreInsight,
       onTapShareWithFriends,
       onTapRemove,
@@ -319,104 +357,128 @@ const PiFiltersList = ({
   );
 
   return (
-    <Show
-      fallback={<EmptyPiFilterListView onTapAddPi={onTapAddPi} />}
-      when={!isEmpty}
-    >
-      <View style={styles.wrapper}>
-        <Animated.FlatList
-          ref={flatListRef}
-          disableIntervalMomentum
-          bounces={false}
-          decelerationRate={'fast'}
-          pagingEnabled={Platform.OS === 'android'}
-          renderItem={renderItem}
-          scrollEventThrottle={8}
-          showsVerticalScrollIndicator={false}
-          snapToAlignment="center"
-          contentContainerStyle={{
-            paddingTop: height * 0.225,
-            paddingBottom: 0,
-          }}
-          data={[
-            '',
-            ...filteredData,
-            ...(tabTitle === 'Visible on profile'
-              ? ['']
-              : hasNextPage
-              ? []
-              : ['']),
-          ]}
-          keyExtractor={(item, index) => {
-            if (item?.id) return item.id.toString();
-            if (index === 0) return 'header-placeholder';
-            if (index === filteredData.length + 1) return 'footer-placeholder';
-            return `fallback-${index}`;
-          }}
-          snapToOffsets={
-            offsets.length === filteredData.length + 2 ? offsets : undefined
-          }
-          onMomentumScrollEnd={(event) => {
-            const offsetY = event.nativeEvent.contentOffset.y;
-
-            // Find the closest snap point to the current scroll position
-            let closestIndex = 0;
-            let minDistance = Number.MAX_VALUE;
-
-            offsets.forEach((offset, index) => {
-              const distance = Math.abs(offset - offsetY);
-              if (distance < minDistance) {
-                minDistance = distance;
-                closestIndex = index;
-              }
-            });
-
-            // Ensure we snap properly
-            if (flatListRef.current && offsets[closestIndex] !== undefined) {
-              // flatListRef.current.scrollToOffset({
-              //   offset: offsets[closestIndex],
-              //   animated: true,
-              // });
-            }
-
-            setActiveIndex(closestIndex);
-            if (closestIndex >= filteredData.length - 3 && hasNextPage) {
-              loadMore();
-            }
-          }}
-          onScroll={Animated.event(
-            [{ nativeEvent: { contentOffset: { y: scrollY } } }],
-            { useNativeDriver: true }
-          )}
-        />
-        {showShareButton ? (
-          <Animated.View
-            style={[
-              styles.shareButton,
-              { bottom: dimensions[10], opacity: fadeAnim },
+    <>
+      <Show
+        fallback={<EmptyPiFilterListView onTapAddPi={onTapAddPi} />}
+        when={!isEmpty}
+      >
+        <View style={styles.wrapper}>
+          <Animated.FlatList
+            ref={flatListRef}
+            disableIntervalMomentum
+            bounces={false}
+            decelerationRate={'fast'}
+            pagingEnabled={Platform.OS === 'android'}
+            renderItem={renderItem}
+            scrollEventThrottle={8}
+            showsVerticalScrollIndicator={false}
+            snapToAlignment="center"
+            contentContainerStyle={{
+              paddingTop: height * 0.225,
+              paddingBottom: 0,
+            }}
+            data={[
+              '',
+              ...filteredData,
+              ...(tabTitle === 'Visible on profile'
+                ? ['']
+                : hasNextPage
+                ? []
+                : ['']),
             ]}
-          >
-            <ShareWithFriendsButton
-              onTapShare={() => {
-                if (
-                  activeIndex !== 0 &&
-                  activeIndex != filteredData.length + 1
-                ) {
-                  AnalyticsManager.logEvent({
-                    eventType: EventEnum.MemeInsightCard,
-                    eventName: 'Share outside card',
-                    properties: {
-                      promptId: filteredData[activeIndex - 1].promptId,
-                    },
-                  });
-                  onTapShareWithFriends(filteredData[activeIndex - 1]);
+            keyExtractor={(item, index) => {
+              if (item?.id) return item.id.toString();
+              if (index === 0) return 'header-placeholder';
+              if (index === filteredData.length + 1)
+                return 'footer-placeholder';
+              return `fallback-${index}`;
+            }}
+            snapToOffsets={
+              offsets.length === filteredData.length + 2 ? offsets : undefined
+            }
+            onMomentumScrollEnd={(event) => {
+              const offsetY = event.nativeEvent.contentOffset.y;
+
+              // Find the closest snap point to the current scroll position
+              let closestIndex = 0;
+              let minDistance = Number.MAX_VALUE;
+
+              offsets.forEach((offset, index) => {
+                const distance = Math.abs(offset - offsetY);
+                if (distance < minDistance) {
+                  minDistance = distance;
+                  closestIndex = index;
                 }
-              }}
-            />
-          </Animated.View>
-        ) : null}
-      </View>
-    </Show>
+              });
+
+              // Ensure we snap properly
+              if (flatListRef.current && offsets[closestIndex] !== undefined) {
+                // flatListRef.current.scrollToOffset({
+                //   offset: offsets[closestIndex],
+                //   animated: true,
+                // });
+              }
+
+              setActiveIndex(closestIndex);
+              if (closestIndex >= filteredData.length - 3 && hasNextPage) {
+                loadMore();
+              }
+            }}
+            onScroll={Animated.event(
+              [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+              { useNativeDriver: true }
+            )}
+          />
+          {showShareButton ? (
+            <Animated.View
+              style={[
+                styles.shareButton,
+                { bottom: dimensions[10], opacity: fadeAnim },
+              ]}
+            >
+              <ShareWithFriendsButton
+                onTapShare={() => {
+                  if (
+                    activeIndex !== 0 &&
+                    activeIndex != filteredData.length + 1
+                  ) {
+                    AnalyticsManager.logEvent({
+                      eventType: EventEnum.MemeInsightCard,
+                      eventName: 'Share outside card',
+                      properties: {
+                        promptId: filteredData[activeIndex - 1].promptId,
+                      },
+                    });
+                    onTapShareWithFriends(filteredData[activeIndex - 1]);
+                  }
+                }}
+              />
+            </Animated.View>
+          ) : null}
+        </View>
+      </Show>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showAddInsightModal}
+      >
+        <AddInsightInProfileModal
+          gradient={insightForAddProfile?.gradient ?? ['', '']}
+          graphic={insightForAddProfile?.graphic ?? ''}
+          insightText={insightForAddProfile?.insightText ?? ''}
+          from={
+            tabTitle === 'That’s me'
+              ? 'Thats me'
+              : tabTitle === 'To review'
+              ? 'To review'
+              : 'All'
+          }
+          onClose={() => setShowAddInsightModal(false)}
+          onTapAdd={onPressAddInsight}
+        />
+      </Modal>
+    </>
   );
 };
 
