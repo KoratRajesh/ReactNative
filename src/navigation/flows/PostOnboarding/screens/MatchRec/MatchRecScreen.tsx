@@ -49,6 +49,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import FastImage from '@d11/react-native-fast-image';
 import { MatchProfile } from '@api/v3/matches/types';
+import { MatchSuccessModal } from '../ReactToMatch/components';
 import { PendingMatchCard } from '../../components';
 import { PendingMatchRef } from '../../components/profile/PendingMatchCard/types';
 import { QueryKeyGenerator } from '@utils';
@@ -57,7 +58,6 @@ import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import styles from './styles';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { MatchSuccessModal } from '../ReactToMatch/components';
 
 const BACKGROUND = [colors.background.tidalGreen, colors.background.tidalGreen];
 
@@ -271,6 +271,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           },
         });
       }
+      primitiveStorage.delete(MetaInfoStorageKeys.MatchRecData);
+      primitiveStorage.delete(MetaInfoStorageKeys.MatchRecTimestamp);
       unmatchMutate({
         userId: localMatchData?.otherUserProfile.userId ?? -1,
         isReport: data.isReport ?? true,
