@@ -1,3 +1,7 @@
+import * as Haptics from 'expo-haptics';
+import * as MediaLibrary from 'expo-media-library';
+
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BaseButton,
   BottomSheetProvider,
@@ -7,29 +11,24 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { colors, dimensions, gridSystem } from '@foundation';
 import {
   GalleryMediaItem,
   useAlbumMediaQuery,
   useRefreshOnScreenFocus,
 } from '@hooks';
-
-import * as Haptics from 'expo-haptics';
-
-import { getMediaPermissionStatus } from '@utils';
+import { Linking, Pressable, View } from 'react-native';
+import { colors, dimensions, gridSystem } from '@foundation';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Pressable, Linking } from 'react-native';
-import * as MediaLibrary from 'expo-media-library';
-import styles from './styles';
-import { MediaBottomSheet } from './Components';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
 
 import { CropperComponent } from './Components/CropperComponent';
-import { AnalyticsManager, EventEnum } from '@managers';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { MediaBottomSheet } from './Components';
 import Toast from 'react-native-toast-message';
 import ViewShot from 'react-native-view-shot';
+import { getMediaPermissionStatus } from '@utils';
+import styles from './styles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export type Props = {
   maxLimit: number;
@@ -116,10 +115,12 @@ const MediaPicker = () => {
   };
 
   const getAlbum = async () => {
-    const res = await MediaLibrary.getPermissionsAsync();
+    const res = await MediaLibrary.getPermissionsAsync(false, ['photo']);
     let status = res.granted;
 
-    const response = await MediaLibrary.requestPermissionsAsync();
+    const response = await MediaLibrary.requestPermissionsAsync(false, [
+      'photo',
+    ]);
     status = response.granted;
     setIsPermissionAllowed(status);
   };
@@ -222,8 +223,10 @@ const MediaPicker = () => {
                         : EventEnum.EditProfilePictures,
                       eventName: 'Media Picker - Allow Access',
                     });
-                    const response =
-                      await MediaLibrary.requestPermissionsAsync();
+                    const response = await MediaLibrary.requestPermissionsAsync(
+                      false,
+                      ['photo']
+                    );
                     if (!response.granted) {
                       await Linking.openSettings();
                     }

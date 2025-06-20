@@ -1,18 +1,18 @@
-import { Image } from 'react-native';
-import { View, StyleSheet, Dimensions, Pressable } from 'react-native';
 import { ANIMATION_CONFIGS, BottomSheetModal } from '@gorhom/bottom-sheet';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowIcon, BottomSheetRef, Show, StyledText } from '@components';
+import { Dimensions, Pressable, StyleSheet, View } from 'react-native';
 import { colors, gridSystem } from '@foundation';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import FastImage from '@d11/react-native-fast-image';
+import { FlashList } from '@shopify/flash-list';
 import { GalleryMediaItem } from '@hooks';
-import { FlatList } from 'react-native-gesture-handler';
-import { useNavigation } from '@react-navigation/native';
+import { Image } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
-import FastImage from '@d11/react-native-fast-image';
-import { convertBase100ToHex } from '@utils';
 import { ReduceMotion } from 'react-native-reanimated';
+import { convertBase100ToHex } from '@utils';
+import { useNavigation } from '@react-navigation/native';
 
 type Props = {
   data: GalleryMediaItem[];
@@ -218,13 +218,13 @@ const MediaBottomSheet = ({
     [currentSelectedItem?.id, onSelectItem, selectedItems]
   );
 
-  const getItemLayout = useCallback((data, index) => {
-    return {
-      length: width,
-      offset: width * index,
-      index,
-    };
-  }, []);
+  // const getItemLayout = useCallback((data, index) => {
+  //   return {
+  //     length: width,
+  //     offset: width * index,
+  //     index,
+  //   };
+  // }, []);
 
   return (
     <BottomSheetModal
@@ -308,10 +308,9 @@ const MediaBottomSheet = ({
           }}
         >
           <Show fallback={<View />} when={data.length > 0}>
-            <FlatList
+            <FlashList
               bounces={false}
               data={data}
-              getItemLayout={getItemLayout}
               keyExtractor={(item) => item.id}
               numColumns={4}
               renderItem={renderItem}

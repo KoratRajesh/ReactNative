@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
-import { AppState, Linking } from 'react-native';
 import * as MediaLibrary from 'expo-media-library';
-import Tile from './Tile';
+
+import { AppState, Linking } from 'react-native';
+import { useEffect, useState } from 'react';
 
 import { Logger } from '@utils';
 import { MediaStorageIcon } from '@components';
+import Tile from './Tile';
 
 const MediaTile = () => {
   const [isEnabled, setIsEnabled] = useState(false);
@@ -12,7 +13,9 @@ const MediaTile = () => {
   useEffect(() => {
     const getCurrentStatus = async () => {
       try {
-        const { status } = await MediaLibrary.getPermissionsAsync();
+        const { status } = await MediaLibrary.getPermissionsAsync(false, [
+          'photo',
+        ]);
         const isPermissionGranted = status === 'granted';
 
         setIsEnabled(isPermissionGranted);
@@ -36,10 +39,12 @@ const MediaTile = () => {
     try {
       // Only perform the work (requesting permissions) if the switch is enabled.
       if (isEnabled) {
-        const { status, canAskAgain } =
-          await MediaLibrary.getPermissionsAsync();
+        const { status, canAskAgain } = await MediaLibrary.getPermissionsAsync(
+          false,
+          ['photo']
+        );
         if (status === 'undetermined' && canAskAgain) {
-          await MediaLibrary.requestPermissionsAsync();
+          await MediaLibrary.requestPermissionsAsync(false, ['photo']);
         } else {
           await Linking.openSettings();
         }
