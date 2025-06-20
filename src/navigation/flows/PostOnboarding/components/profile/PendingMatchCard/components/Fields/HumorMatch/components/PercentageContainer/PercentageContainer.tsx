@@ -126,7 +126,7 @@ const PercentageContainer = ({
               },
             ]}
           >
-            <OutlinedText variant="h3-pro">{formatted}%</OutlinedText>
+            <OutlinedText variant="h3-pro">{formatted + '%'}</OutlinedText>
           </View>
         </View>
         <StyledText

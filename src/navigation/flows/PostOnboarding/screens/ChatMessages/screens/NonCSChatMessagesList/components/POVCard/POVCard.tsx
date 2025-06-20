@@ -91,7 +91,7 @@ Props) => {
                   uri: matchProfilePhoto,
                 }}
               />
-              <OutlinedText>{humorScore} %</OutlinedText>
+              <OutlinedText>{humorScore + '%'}</OutlinedText>
             </View>
           }
         >
