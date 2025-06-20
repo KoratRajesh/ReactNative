@@ -157,7 +157,7 @@ const OutlinedTextIOS = ({
         ]}
         onLayout={handleLayout}
       >
-        {children}
+        {' ' + children + ' '}
       </Text>
 
       {textDimensions.width > 0 && textDimensions.height > 0 && (
@@ -186,7 +186,7 @@ const OutlinedTextIOS = ({
               y={textDimensions.height / 2 + fontSize / 3}
               {...props}
             >
-              {children}
+              {' ' + children + ' '}
             </SvgText>
             <SvgText
               fill={textColor}
@@ -199,7 +199,7 @@ const OutlinedTextIOS = ({
               y={textDimensions.height / 2 + fontSize / 3}
               {...props}
             >
-              {children}
+              {' ' + children + ' '}
             </SvgText>
           </Svg>
         </View>
