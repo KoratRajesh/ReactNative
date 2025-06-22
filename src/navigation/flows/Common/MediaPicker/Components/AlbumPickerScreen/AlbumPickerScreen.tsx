@@ -51,16 +51,19 @@ const AlbumPickerScreen = () => {
     //     ...prev,
     //   ];
     // });
-    MediaLibrary.getAlbumsAsync({ includeSmartAlbums: true }).then(
-      async (val) => {
+    console.log('reached here');
+    MediaLibrary.getAlbumsAsync({ includeSmartAlbums: true })
+      .then(async (val) => {
+        console.log(val.length);
         const list = [
           {
-            albumAsset: assets.length > 0 ? getAssetUri.localUri ?? '' : '',
+            albumAsset: assets.length > 0 ? getAssetUri?.localUri ?? '' : '',
             albumId: 'Recents',
             albumName: 'Recents',
             count: totalCount,
           },
         ];
+        console.log(list);
         for (const album of val) {
           const a = await MediaLibrary.getAssetsAsync({
             first: 1,
@@ -72,19 +75,27 @@ const AlbumPickerScreen = () => {
           }
           const getAssetUri = await MediaLibrary.getAssetInfoAsync(a.assets[0]);
           list.push({
-            albumAsset: a.assets.length > 0 ? getAssetUri.localUri ?? '' : '',
+            albumAsset: a.assets.length > 0 ? getAssetUri?.localUri ?? '' : '',
             albumId: album.id,
             albumName: album.title,
             count: album.assetCount,
           });
         }
+        console.log(list);
         setAlbums(list);
-      }
-    );
+      })
+      .catch((error) => {
+        console.log(error);
+      });
   };
 
   useEffect(() => {
-    getAlbums();
+    try {
+      console.log('getAlbums');
+      getAlbums();
+    } catch (error) {
+      console.log(error);
+    }
   }, []);
 
   return (

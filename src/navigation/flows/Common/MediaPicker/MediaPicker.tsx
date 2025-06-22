@@ -11,11 +11,7 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import {
-  GalleryMediaItem,
-  useAlbumMediaQuery,
-  useRefreshOnScreenFocus,
-} from '@hooks';
+import { GalleryMediaItem, useAlbumMediaQuery } from '@hooks';
 import { Linking, Pressable, View } from 'react-native';
 import { colors, dimensions, gridSystem } from '@foundation';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -26,7 +22,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { MediaBottomSheet } from './Components';
 import Toast from 'react-native-toast-message';
 import ViewShot from 'react-native-view-shot';
-import { getMediaPermissionStatus } from '@utils';
+// import { getMediaPermissionStatus } from '@utils';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -109,20 +105,33 @@ const MediaPicker = () => {
   //   });
   // }, [scale, baseScale]);
 
-  const getPermissionStatus = async () => {
-    const status = await getMediaPermissionStatus();
-    setIsPermissionAllowed(status);
-  };
+  // const getPermissionStatus = async () => {
+  //   const status = await getMediaPermissionStatus();
+  //   setIsPermissionAllowed(status);
+  // };
 
   const getAlbum = async () => {
-    const res = await MediaLibrary.getPermissionsAsync(false, ['photo']);
-    let status = res.granted;
-
-    const response = await MediaLibrary.requestPermissionsAsync(false, [
-      'photo',
-    ]);
-    status = response.granted;
-    setIsPermissionAllowed(status);
+    console.log('getAlbum');
+    try {
+      const res = await MediaLibrary.getPermissionsAsync(false, ['photo']);
+      let status = res.granted;
+      console.log(res, '=====');
+      if (res.canAskAgain) {
+        const response = await MediaLibrary.requestPermissionsAsync(false, [
+          'photo',
+        ]);
+        status = response.granted;
+        console.log(response, res, 'response');
+        setIsPermissionAllowed(
+          status || response.accessPrivileges === 'limited'
+        );
+      } else {
+        console.log(res.accessPrivileges, '=====');
+        setIsPermissionAllowed(status || res.accessPrivileges === 'limited');
+      }
+    } catch (e) {
+      console.log(e);
+    }
   };
 
   const { bottom, top } = useSafeAreaInsets();
@@ -130,7 +139,7 @@ const MediaPicker = () => {
     paddingBottom: Math.max(dimensions[10], bottom),
     paddingTop: Math.max(top, dimensions[14]),
   };
-  useRefreshOnScreenFocus(getPermissionStatus);
+  // useRefreshOnScreenFocus(getPermissionStatus);
 
   useEffect(() => {
     // getPermissionStatus();
@@ -223,7 +232,7 @@ const MediaPicker = () => {
                         : EventEnum.EditProfilePictures,
                       eventName: 'Media Picker - Allow Access',
                     });
-                    const response = await MediaLibrary.requestPermissionsAsync(
+                    const response = await MediaLibrary.getPermissionsAsync(
                       false,
                       ['photo']
                     );
