@@ -127,6 +127,7 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
         location_lat: truncateDecimal(latitude, 6),
         location_lon: truncateDecimal(longitude, 6),
         is_onboarding: true,
+        onboarding_status: 'LOCATION',
       };
       await mutateAsync({
         payload: locationDataPayload,

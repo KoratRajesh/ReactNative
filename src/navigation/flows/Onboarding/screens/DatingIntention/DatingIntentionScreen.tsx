@@ -5,11 +5,12 @@ import { FlatList, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import styles from './styles';
 import { Props } from './types';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   useFetchInitData,
   useOnboardingStepsCompletion,
   useUserDetailsMutation,
+  useUserDetailsQuery,
 } from '@hooks';
 import { DatingGoals, DatingIntentionTile } from './components';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -23,6 +24,7 @@ const DatingIntentionScreen = ({ navigation }: Props) => {
   const { data } = useFetchInitData({
     select: (data) => data.datingIntentionChoicesWithDescription,
   });
+  const { data: userData } = useUserDetailsQuery();
 
   const { isLoading, mutateAsync } = useUserDetailsMutation({
     onSuccess: () => {
@@ -55,6 +57,20 @@ const DatingIntentionScreen = ({ navigation }: Props) => {
   const onSelectIntention = (item) => {
     setSelectedIntention(item);
   };
+
+  const hasCheck = useRef(false);
+  useEffect(() => {
+    if (hasCheck.current) return;
+    if (userData?.datingIntentions) {
+      const selectedObject = data?.find(
+        (item) => item.title === userData?.datingIntentions
+      );
+      if (selectedObject) {
+        setSelectedIntention(selectedObject);
+        hasCheck.current = true;
+      }
+    }
+  }, [data, userData]);
 
   const renderItem = ({ item }) => {
     return (

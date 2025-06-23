@@ -1,3 +1,14 @@
+import * as Haptics from 'expo-haptics';
+import * as MediaLibrary from 'expo-media-library';
+
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  AppState,
+  AppStateStatus,
+  Linking,
+  Pressable,
+  View,
+} from 'react-native';
 import {
   BaseButton,
   BottomSheetProvider,
@@ -7,29 +18,23 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { colors, dimensions, gridSystem } from '@foundation';
 import {
   GalleryMediaItem,
   useAlbumMediaQuery,
   useRefreshOnScreenFocus,
 } from '@hooks';
-
-import * as Haptics from 'expo-haptics';
-
-import { getMediaPermissionStatus } from '@utils';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Pressable, Linking } from 'react-native';
-import * as MediaLibrary from 'expo-media-library';
-import styles from './styles';
-import { MediaBottomSheet } from './Components';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { colors, dimensions, gridSystem } from '@foundation';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigation, useRoute } from '@react-navigation/native';
 
 import { CropperComponent } from './Components/CropperComponent';
-import { AnalyticsManager, EventEnum } from '@managers';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { MediaBottomSheet } from './Components';
 import Toast from 'react-native-toast-message';
 import ViewShot from 'react-native-view-shot';
+// import { getMediaPermissionStatus } from '@utils';
+import styles from './styles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export type Props = {
   maxLimit: number;
@@ -47,9 +52,12 @@ const HEIGHT = ((gridSystem.nestedGrid.getWidthByColumns(6) - 20) * 4) / 3;
 const MediaPicker = () => {
   const [isPermissionAllowed, setIsPermissionAllowed] = useState(false);
   const [selectedAlbum, setSelectedAlbum] = useState<string>('Recents');
-  const { data, fetchNextPage, isFetchingNextPage } = useAlbumMediaQuery({
-    album: selectedAlbum,
-  });
+  const { data, fetchNextPage, isFetchingNextPage, refetch } =
+    useAlbumMediaQuery({
+      album: selectedAlbum,
+    });
+
+  const getAlbumCountRef = useRef(0);
   const [selectedItems, setSelectedItems] = useState(
     [] as SelectedGalleryMediaItem[]
   );
@@ -72,6 +80,12 @@ const MediaPicker = () => {
   const [selectedItem, setSelectedItem] = useState<
     SelectedGalleryMediaItem | undefined
   >();
+
+  useEffect(() => {
+    if (selectedAlbum === 'Recents') {
+      refetch();
+    }
+  }, [refetch, selectedAlbum]);
 
   // const onPinchEvent = Animated.event(
   //   [
@@ -110,18 +124,77 @@ const MediaPicker = () => {
   //   });
   // }, [scale, baseScale]);
 
-  const getPermissionStatus = async () => {
-    const status = await getMediaPermissionStatus();
-    setIsPermissionAllowed(status);
-  };
+  // const getPermissionStatus = async () => {
+  //   const status = await getMediaPermissionStatus();
+  //   setIsPermissionAllowed(status);
+  // };
+
+  const oldAppState = useRef(AppState.currentState);
+
+  const checkAppState = useCallback(
+    async (appStatus: AppStateStatus) => {
+      if (appStatus === 'active' && oldAppState.current !== 'active') {
+        try {
+          const res = await MediaLibrary.getPermissionsAsync(false, ['photo']);
+          let status = res.granted;
+
+          if (res.canAskAgain) {
+            const response = await MediaLibrary.requestPermissionsAsync(false, [
+              'photo',
+            ]);
+            status = response.granted;
+
+            setIsPermissionAllowed(
+              status || response.accessPrivileges === 'limited'
+            );
+            if (status || response.accessPrivileges === 'limited') {
+              refetch();
+            }
+          } else {
+            setIsPermissionAllowed(
+              status || res.accessPrivileges === 'limited'
+            );
+            if (status || res.accessPrivileges === 'limited') {
+              refetch();
+            }
+          }
+        } catch (e) {
+          console.log(e);
+        }
+      }
+      oldAppState.current = appStatus;
+    },
+    [refetch]
+  );
+
+  useEffect(() => {
+    const unsubscribe = AppState.addEventListener('change', checkAppState);
+    return unsubscribe.remove;
+  }, [checkAppState]);
 
   const getAlbum = async () => {
-    const res = await MediaLibrary.getPermissionsAsync();
-    let status = res.granted;
+    getAlbumCountRef.current++;
+    if (getAlbumCountRef.current > 1) {
+      return;
+    }
+    try {
+      const res = await MediaLibrary.getPermissionsAsync(false, ['photo']);
+      let status = res.granted;
 
-    const response = await MediaLibrary.requestPermissionsAsync();
-    status = response.granted;
-    setIsPermissionAllowed(status);
+      if (res.canAskAgain) {
+        const response = await MediaLibrary.requestPermissionsAsync(false, [
+          'photo',
+        ]);
+        status = response.granted;
+        setIsPermissionAllowed(
+          status || response.accessPrivileges === 'limited'
+        );
+      } else {
+        setIsPermissionAllowed(status || res.accessPrivileges === 'limited');
+      }
+    } catch (e) {
+      console.log(e);
+    }
   };
 
   const { bottom, top } = useSafeAreaInsets();
@@ -129,7 +202,7 @@ const MediaPicker = () => {
     paddingBottom: Math.max(dimensions[10], bottom),
     paddingTop: Math.max(top, dimensions[14]),
   };
-  useRefreshOnScreenFocus(getPermissionStatus);
+  useRefreshOnScreenFocus(getAlbum);
 
   useEffect(() => {
     // getPermissionStatus();
@@ -222,8 +295,10 @@ const MediaPicker = () => {
                         : EventEnum.EditProfilePictures,
                       eventName: 'Media Picker - Allow Access',
                     });
-                    const response =
-                      await MediaLibrary.requestPermissionsAsync();
+                    const response = await MediaLibrary.getPermissionsAsync(
+                      false,
+                      ['photo']
+                    );
                     if (!response.granted) {
                       await Linking.openSettings();
                     }

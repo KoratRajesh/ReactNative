@@ -1,6 +1,6 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Animated, PanResponder, Pressable, View } from 'react-native';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useInsightSnackbarQuery, usePaginatedMemeInsightsQuery } from '@hooks';
 
 import FastImage from '@d11/react-native-fast-image';
@@ -34,14 +34,34 @@ const NewInsightSnackbar = ({ openFullScreen }: Props) => {
       eventType: EventEnum.MemeInsightSnackbar,
       eventName: 'Pressed',
     });
+    hideSnackbar();
+    openFullScreen();
+  };
+
+  const hideSnackbar = useCallback(() => {
     setIsInsightSnackbarVisible(false);
     queryClient.setQueryData(QueryKeyGenerator.InsightSnackbar(), () => {
       return {
         showSnackbar: false,
       };
     });
-    openFullScreen();
-  };
+  }, [queryClient]);
+
+  useEffect(() => {
+    let timeoutId: NodeJS.Timeout;
+    if (isInsightSnackbarVisible) {
+      timeoutId = setTimeout(() => {
+        Animated.timing(translateY, {
+          toValue: Y_POSITION,
+          duration: 500,
+          useNativeDriver: true,
+        }).start(() => hideSnackbar());
+      }, 5000);
+    }
+    return () => {
+      clearTimeout(timeoutId);
+    };
+  }, [hideSnackbar, isInsightSnackbarVisible, translateY]);
 
   useEffect(() => {
     setIsInsightSnackbarVisible(data?.showSnackbar ?? false);
