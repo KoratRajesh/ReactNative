@@ -51,7 +51,7 @@
     <key>ITSAppUsesNonExemptEncryption</key>
     <false/>
     <key>NSAdvertisingAttributionReportEndpoint</key>
-	<string>https://appsflyer-skadnetwork.com/</string>
+	<string> https://adjust-skadnetwork.com/</string>
     <key>LSApplicationQueriesSchemes</key>
     <array>
       <string>facebook</string>

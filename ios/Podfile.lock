@@ -1199,9 +1199,6 @@ PODS:
   - AppAuth/Core (1.7.6)
   - AppAuth/ExternalUserAgent (1.7.6):
     - AppAuth/Core
-  - AppsFlyerFramework (6.16.2):
-    - AppsFlyerFramework/Main (= 6.16.2)
-  - AppsFlyerFramework/Main (6.16.2)
   - boost (1.84.0)
   - BoringSSL-GRPC (0.0.37):
     - BoringSSL-GRPC/Implementation (= 0.0.37)
@@ -3349,9 +3346,6 @@ PODS:
   - react-native-adjust (5.0.3):
     - Adjust (= 5.0.1)
     - React-Core
-  - react-native-appsflyer (6.16.2):
-    - AppsFlyerFramework (= 6.16.2)
-    - React
   - react-native-blurhash (1.1.11):
     - React-Core
   - react-native-detector (0.2.3):
@@ -4585,7 +4579,6 @@ DEPENDENCIES:
   - React-Mapbuffer (from `../node_modules/react-native/ReactCommon`)
   - React-microtasksnativemodule (from `../node_modules/react-native/ReactCommon/react/nativemodule/microtasks`)
   - react-native-adjust (from `../node_modules/react-native-adjust`)
-  - react-native-appsflyer (from `../node_modules/react-native-appsflyer`)
   - react-native-blurhash (from `../node_modules/react-native-blurhash`)
   - react-native-detector (from `../node_modules/react-native-detector`)
   - react-native-get-random-values (from `../node_modules/react-native-get-random-values`)
@@ -4671,7 +4664,6 @@ SPEC REPOS:
     - Adjust
     - AdjustSignature
     - AppAuth
-    - AppsFlyerFramework
     - BoringSSL-GRPC
     - EmbraceIO
     - Firebase
@@ -4882,8 +4874,6 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native/ReactCommon/react/nativemodule/microtasks"
   react-native-adjust:
     :path: "../node_modules/react-native-adjust"
-  react-native-appsflyer:
-    :path: "../node_modules/react-native-appsflyer"
   react-native-blurhash:
     :path: "../node_modules/react-native-blurhash"
   react-native-detector:
@@ -5044,7 +5034,6 @@ SPEC CHECKSUMS:
   Adjust: f27daaa40d0df5550b89dd428cd8545d812e1f6d
   AdjustSignature: 23b9e5d4adcadffc303bb6b410fde617dd88504f
   AppAuth: d4f13a8fe0baf391b2108511793e4b479691fb73
-  AppsFlyerFramework: fe5303bffcdfd941d5f570c2d21eaaea982e7bdc
   boost: 7e761d76ca2ce687f7cc98e698152abd03a18f90
   BoringSSL-GRPC: dded2a44897e45f28f08ae87a55ee4bcd19bc508
   DoubleConversion: cb417026b2400c8f53ae97020b2be961b59470cb
@@ -5148,39 +5137,38 @@ SPEC CHECKSUMS:
   React-FabricComponents: d0c0029b9066819e736ee70ce8481fe52632ccad
   React-FabricImage: a843d50c9d21f4a6255c3cd1654cdf16209ac76d
   React-featureflags: 4ef61c283dfae8f327dbae70f41bb0399bd9e0fc
-  React-featureflagsnativemodule: 879cdf94179dc7395f28b9bf0fd340fd45c05ab7
-  React-graphics: 4e247c50991de6e2c0abd25f8367cfa3113198c0
-  React-hermes: 9116d4e6d07abeb519a2852672de087f44da8f12
-  React-idlecallbacksnativemodule: 5fd6d838b045d3f5b630a6a0714635bc9c882fdc
-  React-ImageManager: ad3f561d76883d6f7f1cf3a97e823fa39ca1b132
-  React-jserrorhandler: 35d127a39a5bc16d9ae97edce7ab4c06dc77e3a2
-  React-jsi: 753ba30c902f3a41fa7f956aca8eea3317a44ee6
-  React-jsiexecutor: 47520714aa7d9589c51c0f3713dfbfca4895d4f9
-  React-jsinspector: ec984e95482ee98692ec74f78771447599ed9781
-  React-jsinspectortracing: 7bd661f34f08b320bb797dc464d6002116fca145
-  React-jsitooling: 90d7ecbb60f70d12f60a4964dfcad0e38d9d970d
-  React-jsitracing: a9de0d25bf430574dc01f1fe67f06fd50e8a578c
-  React-logger: 8edfcedc100544791cd82692ca5a574240a16219
-  React-Mapbuffer: da73f30b000114058d6bc41490dcce204a8ede32
-  React-microtasksnativemodule: 444c5701aece79629bb73bd9e7ad8937ae65238c
-  react-native-adjust: a7a05b08bf363c6befeee946b3aa6540b6fc9fae
-  react-native-appsflyer: 4ac00a02833e9e81cc08da668728817fdc2a94e0
-  react-native-blurhash: 275104c6fb85e754c448854024bf7a8d4571ba8a
-  react-native-detector: aa2387f2a3b99e0dabbe6e3035c8b964f1eef3cc
-  react-native-get-random-values: d16467cf726c618e9c7a8c3c39c31faa2244bbba
-  react-native-in-app-review: 668f4c80d7f95945e0ad7833e98c466cb40d6808
-  react-native-keyboard-controller: 9ec5ffaff61fe5bfccc46d07f2c83859938a5479
-  react-native-mmkv: c8da06f2c3ed40726ac6b51ed4e3653d099f0b6a
-  react-native-netinfo: cec9c4e86083cb5b6aba0e0711f563e2fbbff187
-  react-native-otp-verify: 6d153f8a8e8392c6a51f9d94c090dc16d7c756b2
-  react-native-pager-view: 38d37b9c7dcddfacf97ad4a0a1ee7a6db7b85b76
-  react-native-render-html: 5afc4751f1a98621b3009432ef84c47019dcb2bd
-  react-native-safe-area-context: 8cf8caf5fc0f5a5d3581b650579af9c85c16be04
-  react-native-video: 6a236aa5c7619d4ba9b07ddf965a0b62b1702da3
-  react-native-view-shot: aacb5b315b442a2326b1212c9de49b78c0e91cf9
-  react-native-webengage: dc2dcaf1bc91687b9f6ca4cb6ac807dbe02dee8e
-  react-native-webview: 2489d02c8e729bbd323dcb83ab9ea3b0a150b3f6
-  React-NativeModulesApple: df8e5bc59e78ca3040ffbf41336889f3bd0fad68
+  React-featureflagsnativemodule: 3324bd2b55b374897914cf8c6d03cc3c35889d86
+  React-graphics: 29570df7b0b3d210ba5a4ec67024b117b5a8c74a
+  React-hermes: 8b86e5f54a65ecb69cdf22b3a00a11562eda82d2
+  React-idlecallbacksnativemodule: 8624d07a1b25045419521d5809cdf3c948dbc411
+  React-ImageManager: 21a10bb92dde7cf5ec29c139769630dadbac0cc2
+  React-jserrorhandler: 00697e19cde827e8134d543b404f3f016616e8bc
+  React-jsi: 6af1987cfbb1b6621664fdbf6c7b62bd4d38c923
+  React-jsiexecutor: 51f372998e0303585cb0317232b938d694663cbd
+  React-jsinspector: d797824c7b7c931c5ad8ab41de3841a3d7a52e6f
+  React-jsinspectortracing: d9acc748525e22e4c7b7241ea39ecbd99bfa6c22
+  React-jsitooling: 5bf7d347f145ae47bcecd4107ba7fe7539ebf55b
+  React-jsitracing: 6e27cce907f23131472594523cd6e30737a754e5
+  React-logger: 368570a253f00879a1e4fea24ed4047e72e7bbf3
+  React-Mapbuffer: f581f01e9c766bbfb7d1f57a6f6ceb86bdc310f1
+  React-microtasksnativemodule: 8fc1bfccd27980ed6cfec1f52ffcd6af336f48f7
+  react-native-adjust: 59b523d8ef1dc2c0516fb7120ed04cdfc5510a90
+  react-native-blurhash: a59e6bf8117a0304488ed576abd440f4b0777a8c
+  react-native-detector: 751696a5534f6bbc11be87515cca3d8d32593d73
+  react-native-get-random-values: 21325b2244dfa6b58878f51f9aa42821e7ba3d06
+  react-native-in-app-review: cf4a29c5a1d6bb28dd0d15f1fb1faa25e265bfb5
+  react-native-keyboard-controller: cb89a96f6176f8984620e4a6bd73ae758bdfe15c
+  react-native-mmkv: 1d37043029380c491c83a4c48649376135a762b7
+  react-native-netinfo: f0a9899081c185db1de5bb2fdc1c88c202a059ac
+  react-native-otp-verify: b524a7f44b691644bea08376d6a4782a2df57e09
+  react-native-pager-view: be507a39da97342c723b965f5ce5930d4d048423
+  react-native-render-html: 984dfe2294163d04bf5fe25d7c9f122e60e05ebe
+  react-native-safe-area-context: f2e97b088ae5f3078f1ad03f51a44bd84f479053
+  react-native-video: 1e0df051b1d5c4bfc8532d8c8bd68428de4a4081
+  react-native-view-shot: 92c37eb33b41948a68d0c4a07674cb8ac1a487a9
+  react-native-webengage: c28daf17af5e213cb899103e6f725edf7da691ba
+  react-native-webview: 02c782d78f1a20bcb739f4556d936f84e4ca4f5c
+  React-NativeModulesApple: 1b5e6bf9164371771e553f744da801f5d9f5c7e5
   React-oscompat: ef5df1c734f19b8003e149317d041b8ce1f7d29c
   React-perflogger: 9a151e0b4c933c9205fd648c246506a83f31395d
   React-performancetimeline: d6a5fd3640c873875badb33020ebe5af46ef2a12
@@ -5251,6 +5239,6 @@ SPEC CHECKSUMS:
   WebEngage: 3b102c786b26b12e613b5d24462af8a5d359e98d
   Yoga: 50518ade05048235d91a78b803336dbb5b159d5d
 
-PODFILE CHECKSUM: ec9652e82177e4a746ec981d7cdcfc72ede8ecb7
+PODFILE CHECKSUM: 8ad1c9066bf1740828c5ed915ae4a9a60e544df6
 
 COCOAPODS: 1.16.2

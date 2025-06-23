@@ -24,7 +24,7 @@ import {
   useRefreshOnScreenFocus,
 } from '@hooks';
 import { colors, dimensions, gridSystem } from '@foundation';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigation, useRoute } from '@react-navigation/native';
 
 import { CropperComponent } from './Components/CropperComponent';
@@ -131,41 +131,46 @@ const MediaPicker = () => {
 
   const oldAppState = useRef(AppState.currentState);
 
-  const checkAppState = async (appStatus: AppStateStatus) => {
-    if (appStatus === 'active' && oldAppState.current !== 'active') {
-      try {
-        const res = await MediaLibrary.getPermissionsAsync(false, ['photo']);
-        let status = res.granted;
+  const checkAppState = useCallback(
+    async (appStatus: AppStateStatus) => {
+      if (appStatus === 'active' && oldAppState.current !== 'active') {
+        try {
+          const res = await MediaLibrary.getPermissionsAsync(false, ['photo']);
+          let status = res.granted;
 
-        if (res.canAskAgain) {
-          const response = await MediaLibrary.requestPermissionsAsync(false, [
-            'photo',
-          ]);
-          status = response.granted;
+          if (res.canAskAgain) {
+            const response = await MediaLibrary.requestPermissionsAsync(false, [
+              'photo',
+            ]);
+            status = response.granted;
 
-          setIsPermissionAllowed(
-            status || response.accessPrivileges === 'limited'
-          );
-          if (status || response.accessPrivileges === 'limited') {
-            refetch();
+            setIsPermissionAllowed(
+              status || response.accessPrivileges === 'limited'
+            );
+            if (status || response.accessPrivileges === 'limited') {
+              refetch();
+            }
+          } else {
+            setIsPermissionAllowed(
+              status || res.accessPrivileges === 'limited'
+            );
+            if (status || res.accessPrivileges === 'limited') {
+              refetch();
+            }
           }
-        } else {
-          setIsPermissionAllowed(status || res.accessPrivileges === 'limited');
-          if (status || res.accessPrivileges === 'limited') {
-            refetch();
-          }
+        } catch (e) {
+          console.log(e);
         }
-      } catch (e) {
-        console.log(e);
       }
-    }
-    oldAppState.current = appStatus;
-  };
+      oldAppState.current = appStatus;
+    },
+    [refetch]
+  );
 
   useEffect(() => {
     const unsubscribe = AppState.addEventListener('change', checkAppState);
     return unsubscribe.remove;
-  }, []);
+  }, [checkAppState]);
 
   const getAlbum = async () => {
     getAlbumCountRef.current++;

@@ -4,7 +4,7 @@ import NetInfo from '@react-native-community/netinfo';
 import { onlineManager, focusManager } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 import { loadAsync as loadFontsAsync } from 'expo-font';
-import appsFlyer from 'react-native-appsflyer';
+// import appsFlyer from 'react-native-appsflyer';
 import { GiphySDK } from '@giphy/react-native-sdk';
 import remoteConfig from '@react-native-firebase/remote-config';
 import { initialize as embraceInitialize } from '@embrace-io/react-native';
@@ -21,8 +21,6 @@ import { useQueryClient } from '@providers';
 import { getInitData, nonLoggedInFacebookEvent } from '@api';
 import {
   useWelcomeApiQuery,
-  useAppsflyerAppOpenAttributionMutation,
-  useAppsflyerInstallAttributionMutation,
   useAdjustAppOpenAttributionMutation,
 } from './metaData';
 
@@ -30,8 +28,6 @@ import { type InterventionQueryData } from './useInterventionData';
 import { Adjust } from 'react-native-adjust';
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 
-const APPSFLYER_KEYS: Record<string, string> =
-  Constants.expoConfig?.extra?.appsflyerKeys;
 const GIPHY_API_KEY: string = Constants.expoConfig?.extra?.giphyApiKey;
 
 // const UXCAM_APP_KEY: string = Constants.expoConfig?.extra?.uxCamAppKey;
@@ -42,7 +38,6 @@ const useInit = () => {
   const [isCriticalInitCompleted, setIsCriticalInitCompleted] = useState(false);
   const initCompleted = useRef(false);
   const sentAppOpenEvent = useRef(false);
-  const sentAttributionData = useRef(false);
   const queryClient = useQueryClient();
   const restoreData = useAuth((auth) => auth.restoreData);
   const authToken = primitiveStorage.getString(StorageKeys.AuthToken);
@@ -50,10 +45,10 @@ const useInit = () => {
   const { mutate: adjustAppOpenMutate } = useAdjustAppOpenAttributionMutation(
     {}
   );
-  const { mutate: appsflyerAppOpenMutate } =
-    useAppsflyerAppOpenAttributionMutation({});
-  const { mutate: appsflyerInstallMutate } =
-    useAppsflyerInstallAttributionMutation({});
+  // const { mutate: appsflyerAppOpenMutate } =
+  //   useAppsflyerAppOpenAttributionMutation({});
+  // const { mutate: appsflyerInstallMutate } =
+  //   useAppsflyerInstallAttributionMutation({});
   useWelcomeApiQuery();
 
   useEffect(() => {
@@ -180,49 +175,49 @@ const useInit = () => {
 
     GiphySDK.configure({ apiKey: GIPHY_API_KEY });
 
-    appsFlyer.setOneLinkCustomDomains(
-      ['schmooze.onelink.me', 'link.schmooze.tech', 'join.schmooze.tech'],
-      (a) => console.log(a),
-      (e) => console.log(e)
-    );
-    appsFlyer.initSdk({
-      devKey: APPSFLYER_KEYS.devKey,
-      isDebug: false,
-      appId: APPSFLYER_KEYS.appId,
-      timeToWaitForATTUserAuthorization: 0,
-    });
-    appsFlyer.setAppInviteOneLinkID(APPSFLYER_KEYS.oneLinkId);
-    appsFlyer.onAppOpenAttribution(async (data) => {
-      appsFlyer.getAppsFlyerUID(async (e, uid) => {
-        appsflyerAppOpenMutate({
-          trackingData: data.data as Record<string, unknown>,
-          deviceKey: (await getDeviceKey()).deviceKey,
-          platformName: Platform.OS,
-          appsflyerId: uid,
-        });
-      });
-    });
-    appsFlyer.onInstallConversionData(async (data) => {
-      if (data.status === 'success' && !sentAttributionData.current) {
-        sentAttributionData.current = true;
-        appsFlyer.getAppsFlyerUID(async (e, uid) => {
-          console.log(e);
-          appsflyerInstallMutate({
-            trackingData: data.data,
-            deviceKey: (await getDeviceKey()).deviceKey,
-            appsflyerId: uid,
-            platformName: Platform.OS,
-          });
-        });
-      }
-    });
-    appsFlyer.onDeepLink((data) => console.log(data, 'deeplink'));
+    // appsFlyer.setOneLinkCustomDomains(
+    //   ['schmooze.onelink.me', 'link.schmooze.tech', 'join.schmooze.tech'],
+    //   (a) => console.log(a),
+    //   (e) => console.log(e)
+    // );
+    // appsFlyer.initSdk({
+    //   devKey: APPSFLYER_KEYS.devKey,
+    //   isDebug: false,
+    //   appId: APPSFLYER_KEYS.appId,
+    //   timeToWaitForATTUserAuthorization: 0,
+    // });
+    // appsFlyer.setAppInviteOneLinkID(APPSFLYER_KEYS.oneLinkId);
+    // appsFlyer.onAppOpenAttribution(async (data) => {
+    //   appsFlyer.getAppsFlyerUID(async (e, uid) => {
+    //     appsflyerAppOpenMutate({
+    //       trackingData: data.data as Record<string, unknown>,
+    //       deviceKey: (await getDeviceKey()).deviceKey,
+    //       platformName: Platform.OS,
+    //       appsflyerId: uid,
+    //     });
+    //   });
+    // });
+    // appsFlyer.onInstallConversionData(async (data) => {
+    //   if (data.status === 'success' && !sentAttributionData.current) {
+    //     sentAttributionData.current = true;
+    //     appsFlyer.getAppsFlyerUID(async (e, uid) => {
+    //       console.log(e);
+    //       appsflyerInstallMutate({
+    //         trackingData: data.data,
+    //         deviceKey: (await getDeviceKey()).deviceKey,
+    //         appsflyerId: uid,
+    //         platformName: Platform.OS,
+    //       });
+    //     });
+    //   }
+    // });
+    // appsFlyer.onDeepLink((data) => console.log(data, 'deeplink'));
 
     return () => {
       unsubscribeNetInfo();
       AnalyticsManager.stopRecording();
     };
-  }, [appsflyerAppOpenMutate, appsflyerInstallMutate]);
+  }, []);
 
   // App state and query data updates
   useEffect(() => {

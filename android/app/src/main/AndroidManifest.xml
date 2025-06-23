@@ -100,22 +100,22 @@
         <data android:scheme="com.schmoozeapps.schmooze"/>
         <data android:scheme="exp+schmooze"/>
       </intent-filter>
-      <intent-filter data-generated="true">
+      <!-- <intent-filter data-generated="true">
         <action android:name="android.intent.action.VIEW"/>
         <data android:scheme="https" android:host="join.schmooze.tech" android:pathPrefix="/q0DU"/>
         <data android:scheme="exp+schmooze"/>
         <data android:scheme="schmooze"/>
         <category android:name="android.intent.category.BROWSABLE"/>
         <category android:name="android.intent.category.DEFAULT"/>
-      </intent-filter>
-      <intent-filter data-generated="true">
+      </intent-filter> -->
+      <!-- <intent-filter data-generated="true">
         <action android:name="android.intent.action.VIEW"/>
         <data android:scheme="https" android:host="link.schmooze.tech" android:pathPrefix="/q0DU"/>
         <data android:scheme="exp+schmooze"/>
         <data android:scheme="schmooze"/>
         <category android:name="android.intent.category.BROWSABLE"/>
         <category android:name="android.intent.category.DEFAULT"/>
-      </intent-filter>
+      </intent-filter> -->
         <intent-filter data-generated="true">
         <action android:name="android.intent.action.VIEW"/>
         <data android:scheme="https" android:host="schmooze.go.link"/>
@@ -126,11 +126,19 @@
       </intent-filter>
       <intent-filter data-generated="true">
         <action android:name="android.intent.action.VIEW"/>
+        <data android:scheme="https" android:host="apqe.adj.st"/>
+        <data android:scheme="exp+schmooze"/>
+        <data android:scheme="schmooze"/>
+        <category android:name="android.intent.category.BROWSABLE"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+      </intent-filter>
+      <!-- <intent-filter data-generated="true">
+        <action android:name="android.intent.action.VIEW"/>
         <data android:scheme="https" android:host="schmooze.onelink.me" android:pathPrefix="/q0DU"/>
         <data android:scheme="exp+schmooze"/>
         <category android:name="android.intent.category.BROWSABLE"/>
         <category android:name="android.intent.category.DEFAULT"/>
-      </intent-filter>
+      </intent-filter> -->
       <intent-filter data-generated="true">
         <action android:name="android.intent.action.VIEW"/>
         <data android:scheme="schmooze"/>

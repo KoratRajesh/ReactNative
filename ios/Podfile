@@ -15,9 +15,9 @@ prepare_react_native_project!
 
 target 'Schmooze' do
 pod 'WebEngage'
-pod 'react-native-appsflyer', :path => '../node_modules/react-native-appsflyer'
+# pod 'react-native-appsflyer', :path => '../node_modules/react-native-appsflyer'
 # @generated begin AppsFlyer Strict Mode - expo prebuild (DO NOT MODIFY) sync-b29372208dd0dbd1274e957795cd756926086c3a
-$RNAppsFlyerStrictMode=false
+# $RNAppsFlyerStrictMode=false
 # @generated end AppsFlyer Strict Mode
   use_expo_modules!(exclude: ['expo-splash-screen'])
 

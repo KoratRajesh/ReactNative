@@ -256,7 +256,6 @@ const config: ExpoConfig = {
         NSContactsUsageDescription: `${APP_NAME} needs your contacts permission to share memes with your friends in your contact list and have fun together.`,
       },
     ],
-    ['react-native-appsflyer', {}],
   ],
 
   // Data and Keys
