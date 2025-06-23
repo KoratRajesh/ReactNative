@@ -75,7 +75,7 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
     public static List<String> getTop500ImagePaths(Context context) {
         List<String> imagePaths = new ArrayList<>();
         Uri collection = MediaStore.Images.Media.EXTERNAL_CONTENT_URI;
-
+        int MAX_IMAGES = 3000;
         String[] projection = { 
             MediaStore.Images.Media._ID,
             MediaStore.Images.Media.DATA, // Add DATA column to get file path for filtering
@@ -108,7 +108,7 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
                 int idColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media._ID);
                 int dataColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DATA);
                 
-                while (cursor.moveToNext()) {
+                while (cursor.moveToNext() && totalCount < MAX_IMAGES) {
                     long id = cursor.getLong(idColumn);
                     String filePath = cursor.getString(dataColumn);
                     
@@ -143,7 +143,7 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
                 int idColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media._ID);
                 int dataColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DATA);
 
-                while (cursor.moveToNext()) {
+                while (cursor.moveToNext() && totalCount<MAX_IMAGES) {
                     long id = cursor.getLong(idColumn);
                     String filePath = cursor.getString(dataColumn);
 
@@ -217,7 +217,8 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
     
 
     private static boolean isWhatsAppMediaPath(String lowerPath) {
-        return lowerPath.contains("whatsapp");
+        return false;
+//        return lowerPath.contains("whatsapp");
     }
 
     private static boolean isOtherUnwantedPath(String lowerPath) {
@@ -304,30 +305,76 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
             data.putString("timeTakenToScanGalleryInSec", String.valueOf(timeTakenToScanGalleryInSec));
             System.out.println(">>compare--Found " + imagePaths.size() + " gallery images");
             
+            MemoryCheckResult initialMemory = checkMemoryAvailability();
+            System.out.println(">>compare--Initial memory state: " + initialMemory.message);
+            
+            if (!initialMemory.hasSufficientMemory) {
+               promise.reject("LOW_MEMORY", "Initial memory state is low");
+            }
+            
             // Parallel processing setup
             int numThreads = Math.min(8, Math.max(2, Runtime.getRuntime().availableProcessors()));
             ExecutorService executor = Executors.newFixedThreadPool(numThreads);
             System.out.println(">>compare--Using " + numThreads + " threads for parallel processing");
 
             try {
-                List<CompletableFuture<Void>> futures = new ArrayList<>();
+                int BATCH_SIZE = 300;
+                int totalBatches = (int) Math.ceil(imagePaths.size() / (double) BATCH_SIZE);
+                
+                for (int batchIndex = 0; batchIndex < totalBatches; batchIndex++) {
+                    // Check memory before processing batch
+                    MemoryCheckResult memoryCheck = checkMemoryAvailability();
+                    
+                    if (!memoryCheck.hasSufficientMemory) {
+                        System.out.println(">>compare--Insufficient memory detected. " + memoryCheck.message);
+                        
+                        // Try to free memory
+                        System.gc();
+                        try {
+                            Thread.sleep(1000); // Give GC time to work
+                        } catch (InterruptedException e) {
+                            Thread.currentThread().interrupt();
+                        }
+                        
+                        // Recheck memory after GC
+                        memoryCheck = checkMemoryAvailability();
+                        
+                        if (!memoryCheck.hasSufficientMemory) {
+                            System.out.println(">>compare--Final memory state: " + memoryCheck.message);
+                            break;
+                        }
+                    }
+                    
+                    int startIdx = batchIndex * BATCH_SIZE;
+                    int endIdx = Math.min(startIdx + BATCH_SIZE, imagePaths.size());
+                    
+                    System.out.println(">>compare--Processing batch " + (batchIndex + 1) + "/" + totalBatches + 
+                                     " (images " + startIdx + "-" + (endIdx-1) + ") " + memoryCheck.message);
+                    
+                    List<CompletableFuture<Void>> batchFutures = new ArrayList<>();
 
-                for (int i = 0; i < imagePaths.size(); i++) {
-                    final int index = i;
-                    final String matchedImagePath = imagePaths.get(i);
+                    for (int i = startIdx; i < endIdx; i++) {
+                        final int index = i;
+                        final String matchedImagePath = imagePaths.get(i);
 
-                    CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
-                        processGalleryImageForEmbeddings(matchedImagePath, providedImagePath, providedFacePath, index);
-                        WritableMap photoQuality = getPhotoQualityRanking(matchedImagePath);
-                        photoScore.putMap(matchedImagePath, photoQuality);
-                    }, executor);
+                        CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
+                            try {
+                                processGalleryImageForEmbeddings(matchedImagePath, providedImagePath, providedFacePath, index);
+                                WritableMap photoQuality = getPhotoQualityRanking(matchedImagePath);
+                                synchronized (photoScore) {
+                                    photoScore.putMap(matchedImagePath, photoQuality);
+                                }
+                            } catch (Exception e) {
+                                System.err.println(">>compare--Error processing image " + index + ": " + e.getMessage());
+                            }
+                        }, executor);
 
-                    futures.add(future);
+                        batchFutures.add(future);
+                    }
+
+                    CompletableFuture<Void> batchCompletion = CompletableFuture.allOf(batchFutures.toArray(new CompletableFuture[0]));
+                    batchCompletion.get(300, TimeUnit.SECONDS);
                 }
-
-                // Wait for all parallel processing to complete
-                CompletableFuture<Void> allOf = CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]));
-                allOf.get(60, TimeUnit.SECONDS); // 60 second timeout
 
                 System.out.println(">>compare--Parallel processing completed for " + imagePaths.size() + " images");
 
@@ -337,7 +384,7 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
             } finally {
                 executor.shutdown();
                 try {
-                    if (!executor.awaitTermination(30, TimeUnit.SECONDS)) {
+                    if (!executor.awaitTermination(300, TimeUnit.SECONDS)) { // Increased timeout
                         executor.shutdownNow();
                     }
                 } catch (InterruptedException e) {
@@ -376,10 +423,17 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
             mobileFaceNet.removeEmbeddings();
             long endTime = System.currentTimeMillis();
             long timeDifferenceInSec = (endTime - startTime) / 1000;
+            
+            // Add final memory check
+            MemoryCheckResult finalMemory = checkMemoryAvailability();
+            System.out.println(">>compare--Final memory state: " + finalMemory.message);
+            
             data.putArray("data", res);
             data.putString("time", String.valueOf(timeDifferenceInSec));
             data.putString("totalImagesProcessed", String.valueOf(imagePaths.size()));
             data.putString("timeTakenToGetDataFromDbInSec", String.valueOf(timeTakenToGetDataFromDbInSec));
+            data.putString("finalMemoryUsage", String.format("%.1f%%", finalMemory.memoryUsagePercent));
+            data.putString("finalAvailableMemoryMB", String.valueOf(finalMemory.availableMemoryMB));
             promise.resolve(data);
 
         }catch (Exception e){
@@ -388,30 +442,44 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
         }
     }
     private void processGalleryImageForEmbeddings(String matchedImagePath, String providedImagePath, String providedFacePath, int index) {
+        Bitmap matchedImageBitmap = null;
+        Bitmap enhancedBitmap = null;
+        Bitmap matchedFaceBitmap = null;
+        
         try {
             long imageProcessingStartTime = System.currentTimeMillis();
-            Bitmap matchedImageBitmap = getBitmapFromString(matchedImagePath);
+            matchedImageBitmap = getBitmapFromString(matchedImagePath);
             if (matchedImageBitmap == null) {
                 System.out.println(">>compare--Invalid bitmap for image " + index);
                 return;
             }
 
-            matchedImageBitmap = enhanceImage(matchedImageBitmap);
-            if (matchedImageBitmap == null) {
+            enhancedBitmap = enhanceImage(matchedImageBitmap);
+            // Recycle original bitmap immediately after enhancement
+            if (matchedImageBitmap != enhancedBitmap) {
+                matchedImageBitmap.recycle();
+                matchedImageBitmap = null;
+            }
+            
+            if (enhancedBitmap == null) {
                 System.out.println(">>compare--Failed to enhance image " + index);
                 return;
             }
 
-            Pair<Map<String, String>, Bitmap> galleryFaceResponse = detectAndCropFace(matchedImageBitmap);
+            Pair<Map<String, String>, Bitmap> galleryFaceResponse = detectAndCropFace(enhancedBitmap);
             
-            matchedImageBitmap.recycle();
+            // Recycle enhanced bitmap after face detection
+            if (enhancedBitmap != null) {
+                enhancedBitmap.recycle();
+                enhancedBitmap = null;
+            }
             
             if (galleryFaceResponse == null) {
                 System.out.println(">>compare--no galleryFaceResponse for image " + index);
                 return;
             }
 
-            Bitmap matchedFaceBitmap = galleryFaceResponse.second;
+            matchedFaceBitmap = galleryFaceResponse.second;
             if (matchedFaceBitmap == null) {
                 System.out.println(">>compare--no matchedFaceBitmap for image " + index);
                 return;
@@ -426,7 +494,6 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
 
             if (matchedFaceEmbeddings.length == 0) {
                 System.out.println(">>compare--got empty embeddings for matched image " + index);
-                matchedFaceBitmap.recycle();
                 return;
             }
 
@@ -435,12 +502,22 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
                 mobileFaceNet.storeEmbedding("naame btaya to pehchan bura maan jaigi", matchedImagePath, matchedFacePath, providedImagePath, providedFacePath, matchedFaceEmbeddings, timeTakenToProcessEachImageInSec);
             }
 
-            matchedFaceBitmap.recycle();
             System.out.println(">>compare--Successfully processed image " + index);
 
         } catch (Exception e) {
             System.err.println(">>compare--Error processing gallery image " + index + ": " + e.getMessage());
             e.printStackTrace();
+        } finally {
+            // Ensure all bitmaps are properly recycled
+            if (matchedImageBitmap != null && !matchedImageBitmap.isRecycled()) {
+                matchedImageBitmap.recycle();
+            }
+            if (enhancedBitmap != null && !enhancedBitmap.isRecycled()) {
+                enhancedBitmap.recycle();
+            }
+            if (matchedFaceBitmap != null && !matchedFaceBitmap.isRecycled()) {
+                matchedFaceBitmap.recycle();
+            }
         }
     }
 
@@ -1113,6 +1190,66 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
         boolean phoneAspectRatio = aspectRatio > 1.2f && aspectRatio < 2.0f; // Typical phone ratios
         
         return largeFace && centered && phoneAspectRatio;
+    }
+
+    /**
+     * Class to hold memory check results
+     */
+    private static class MemoryCheckResult {
+        public boolean hasSufficientMemory;
+        public long availableMemoryMB;
+        public long usedMemoryMB;
+        public long maxMemoryMB;
+        public float memoryUsagePercent;
+        public String message;
+        
+        public MemoryCheckResult(boolean hasSufficientMemory, long availableMemoryMB, long usedMemoryMB, 
+                                long maxMemoryMB, float memoryUsagePercent, String message) {
+            this.hasSufficientMemory = hasSufficientMemory;
+            this.availableMemoryMB = availableMemoryMB;
+            this.usedMemoryMB = usedMemoryMB;
+            this.maxMemoryMB = maxMemoryMB;
+            this.memoryUsagePercent = memoryUsagePercent;
+            this.message = message;
+        }
+    }
+
+    /**
+     * Check memory availability before processing batch
+     */
+    private MemoryCheckResult checkMemoryAvailability() {
+        Runtime runtime = Runtime.getRuntime();
+        
+        long maxMemory = runtime.maxMemory() / (1024 * 1024); // Convert to MB
+        long totalMemory = runtime.totalMemory() / (1024 * 1024);
+        long freeMemoryInTotal = runtime.freeMemory() / (1024 * 1024);
+        
+        // Available memory = max heap - used memory
+        long usedMemory = totalMemory - freeMemoryInTotal;
+        long availableMemory = maxMemory - usedMemory;
+        
+        float memoryUsagePercent = (float) usedMemory / maxMemory * 100;
+        
+        // Memory thresholds
+        boolean hasSufficientMemory = availableMemory > 100;
+        boolean isMemoryHealthy = memoryUsagePercent < 75;
+        
+        String message = String.format("Memory: %dMB/%dMB used (%.1f%%), %dMB available", 
+                                     usedMemory, maxMemory, memoryUsagePercent, availableMemory);
+        
+        // Adjust sufficient memory check based on usage percentage
+        if (memoryUsagePercent > 85) {
+            hasSufficientMemory = false;
+            message += " - CRITICAL";
+        } else if (memoryUsagePercent > 75) {
+            hasSufficientMemory = availableMemory > 150; // Need more free memory when getting high
+            message += " - WARNING";
+        } else {
+            message += " - OK";
+        }
+        
+        return new MemoryCheckResult(hasSufficientMemory, availableMemory, usedMemory, 
+                                   maxMemory, memoryUsagePercent, message);
     }
 
     /**
