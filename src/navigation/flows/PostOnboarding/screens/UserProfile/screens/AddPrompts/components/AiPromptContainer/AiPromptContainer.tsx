@@ -94,14 +94,17 @@ const AiPromptContainer = ({
             <UnlikeIcon isSelected={feedback === 'UNLIKED'} size={16} />
           </Pressable>
         </Animated.View> */}
-        <View
-          style={{
-            width: '100%',
-            alignItems: 'flex-end',
-          }}
-        >
-          <BaseButton label="Use this" size="xs" onPress={onPressUseThis} />
-        </View>
+        {response.toLowerCase().includes('superb answer') ||
+        response.toLowerCase().includes(`please rewrite it`) ? null : (
+          <View
+            style={{
+              width: '100%',
+              alignItems: 'flex-end',
+            }}
+          >
+            <BaseButton label="Use this" size="xs" onPress={onPressUseThis} />
+          </View>
+        )}
       </Show>
       <BottomSheet ref={bottomSheetRef}>
         <PromptFedbackSheet onSubmit={onSubmitFeedbackText} />

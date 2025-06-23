@@ -1,18 +1,18 @@
-import { Image } from 'react-native';
-import { View, StyleSheet, Dimensions, Pressable } from 'react-native';
 import { ANIMATION_CONFIGS, BottomSheetModal } from '@gorhom/bottom-sheet';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowIcon, BottomSheetRef, Show, StyledText } from '@components';
+import { Dimensions, Pressable, StyleSheet, View } from 'react-native';
 import { colors, gridSystem } from '@foundation';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { GalleryMediaItem } from '@hooks';
+import FastImage from '@d11/react-native-fast-image';
 import { FlatList } from 'react-native-gesture-handler';
-import { useNavigation } from '@react-navigation/native';
+import { GalleryMediaItem } from '@hooks';
+import { Image } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
-import FastImage from '@d11/react-native-fast-image';
-import { convertBase100ToHex } from '@utils';
 import { ReduceMotion } from 'react-native-reanimated';
+import { convertBase100ToHex } from '@utils';
+import { useNavigation } from '@react-navigation/native';
 
 type Props = {
   data: GalleryMediaItem[];

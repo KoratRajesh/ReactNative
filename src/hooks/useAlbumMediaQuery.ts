@@ -1,10 +1,11 @@
-import { useInfiniteQuery } from '@tanstack/react-query';
-import Constants from 'expo-constants';
-// import ImageResizer from '@bam.tech/react-native-image-resizer';
+import * as MediaLibrary from 'expo-media-library';
 
 import { Logger, QueryKeyGenerator } from '@utils';
-import * as MediaLibrary from 'expo-media-library';
+
+import Constants from 'expo-constants';
 import { Platform } from 'react-native';
+import { useInfiniteQuery } from '@tanstack/react-query';
+// import ImageResizer from '@bam.tech/react-native-image-resizer';
 
 // import FastImage from '@d11/react-native-fast-image';
 // import { Dimensions } from 'react-native';
