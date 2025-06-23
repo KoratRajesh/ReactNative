@@ -5,7 +5,7 @@ import { colors, gridSystem } from '@foundation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import FastImage from '@d11/react-native-fast-image';
-import { FlashList } from '@shopify/flash-list';
+import { FlatList } from 'react-native-gesture-handler';
 import { GalleryMediaItem } from '@hooks';
 import { Image } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -218,13 +218,13 @@ const MediaBottomSheet = ({
     [currentSelectedItem?.id, onSelectItem, selectedItems]
   );
 
-  // const getItemLayout = useCallback((data, index) => {
-  //   return {
-  //     length: width,
-  //     offset: width * index,
-  //     index,
-  //   };
-  // }, []);
+  const getItemLayout = useCallback((data, index) => {
+    return {
+      length: width,
+      offset: width * index,
+      index,
+    };
+  }, []);
 
   return (
     <BottomSheetModal
@@ -308,9 +308,10 @@ const MediaBottomSheet = ({
           }}
         >
           <Show fallback={<View />} when={data.length > 0}>
-            <FlashList
+            <FlatList
               bounces={false}
               data={data}
+              getItemLayout={getItemLayout}
               keyExtractor={(item) => item.id}
               numColumns={4}
               renderItem={renderItem}

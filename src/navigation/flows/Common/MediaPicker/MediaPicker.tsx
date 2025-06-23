@@ -11,7 +11,11 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { GalleryMediaItem, useAlbumMediaQuery } from '@hooks';
+import {
+  GalleryMediaItem,
+  useAlbumMediaQuery,
+  useRefreshOnScreenFocus,
+} from '@hooks';
 import { Linking, Pressable, View } from 'react-native';
 import { colors, dimensions, gridSystem } from '@foundation';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -42,9 +46,10 @@ const HEIGHT = ((gridSystem.nestedGrid.getWidthByColumns(6) - 20) * 4) / 3;
 const MediaPicker = () => {
   const [isPermissionAllowed, setIsPermissionAllowed] = useState(false);
   const [selectedAlbum, setSelectedAlbum] = useState<string>('Recents');
-  const { data, fetchNextPage, isFetchingNextPage } = useAlbumMediaQuery({
-    album: selectedAlbum,
-  });
+  const { data, fetchNextPage, isFetchingNextPage, refetch } =
+    useAlbumMediaQuery({
+      album: selectedAlbum,
+    });
 
   const getAlbumCountRef = useRef(0);
   const [selectedItems, setSelectedItems] = useState(
@@ -69,6 +74,12 @@ const MediaPicker = () => {
   const [selectedItem, setSelectedItem] = useState<
     SelectedGalleryMediaItem | undefined
   >();
+
+  useEffect(() => {
+    if (selectedAlbum === 'Recents') {
+      refetch();
+    }
+  }, [refetch, selectedAlbum]);
 
   // const onPinchEvent = Animated.event(
   //   [
@@ -145,7 +156,7 @@ const MediaPicker = () => {
     paddingBottom: Math.max(dimensions[10], bottom),
     paddingTop: Math.max(top, dimensions[14]),
   };
-  // useRefreshOnScreenFocus(getPermissionStatus);
+  useRefreshOnScreenFocus(getAlbum);
 
   useEffect(() => {
     // getPermissionStatus();
