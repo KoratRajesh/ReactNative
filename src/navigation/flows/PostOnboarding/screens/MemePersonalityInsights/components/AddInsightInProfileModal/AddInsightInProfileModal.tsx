@@ -99,12 +99,12 @@ const AddInsightInProfileModal = ({
     Animated.parallel([
       Animated.timing(fadeAnim, {
         toValue: 0.7,
-        duration: 250,
+        duration: 300,
         useNativeDriver: true,
       }),
       Animated.timing(slideAnim, {
         toValue: 0,
-        duration: 250,
+        duration: 400,
         easing: Easing.out(Easing.ease),
         useNativeDriver: true,
       }),
