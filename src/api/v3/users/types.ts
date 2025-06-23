@@ -13,6 +13,7 @@ export interface UserLocationApiPayload {
     location_lat: number;
     location_lon: number;
     is_onboarding: boolean;
+    onboarding_status?: string;
   };
   authToken: string;
 }
