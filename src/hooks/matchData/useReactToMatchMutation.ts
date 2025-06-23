@@ -198,6 +198,8 @@ const useReactToMatchMutation = ({
 
     onMutate: (variables) => {
       if (variables.payload.screenType === 'PENDING_MATCH') {
+        primitiveStorage.delete(MetaInfoStorageKeys.MatchRecData);
+        primitiveStorage.delete(MetaInfoStorageKeys.MatchRecTimestamp);
         updateMatchesCache('PENDING_MATCH', 'pendingMatches', variables);
         updatePendingMatches(variables.matchId);
       } else if (variables.payload.screenType === 'PENDING_MATCH_SCM_YOU_REC') {

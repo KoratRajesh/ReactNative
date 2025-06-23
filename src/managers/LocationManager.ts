@@ -81,14 +81,33 @@ const LocationManager: LocationPermissionManager = {
   },
 
   getCoordinates: async () => {
-    const { coords, mocked } = await Location.getCurrentPositionAsync({});
-    if (mocked) {
+    try {
+      const { coords, mocked } = await Location.getCurrentPositionAsync({});
+      if (mocked) {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.AppInfo,
+          eventName: 'Location Mocked',
+        });
+      }
+      return coords;
+    } catch (e) {
       AnalyticsManager.logEvent({
         eventType: EventEnum.AppInfo,
-        eventName: 'Location Mocked',
+        eventName: 'Location Error',
+        properties: {
+          error: e.toString(),
+        },
       });
+      return {
+        latitude: 0,
+        longitude: 0,
+        altitude: 0,
+        accuracy: 0,
+        altitudeAccuracy: 0,
+        heading: 0,
+        speed: 0,
+      };
     }
-    return coords;
   },
 };
 

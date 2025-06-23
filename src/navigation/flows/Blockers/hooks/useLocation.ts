@@ -1,17 +1,17 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState } from 'react-native';
+import * as Location from 'expo-location';
 
-import { useLocationDataMutation } from '@hooks';
-
-import { LocationManager } from '@managers';
-import { getCoordinateDistance, truncateDecimal } from '@utils';
-import { primitiveStorage, UserInfoStorageKeys } from '@storage';
 import {
   LocationData,
   LocationPromptMeta,
   UserMoveRegion,
 } from '@api/v3/users/types';
-import * as Location from 'expo-location';
+import { UserInfoStorageKeys, primitiveStorage } from '@storage';
+import { getCoordinateDistance, truncateDecimal } from '@utils';
+import { useCallback, useEffect, useRef, useState } from 'react';
+
+import { AppState } from 'react-native';
+import { LocationManager } from '@managers';
+import { useLocationDataMutation } from '@hooks';
 
 const useLocation = () => {
   const [isEnabled, setIsEnabled] = useState(true);
@@ -27,6 +27,9 @@ const useLocation = () => {
   const updateLocationData = useCallback(async () => {
     const { latitude, longitude } = await LocationManager.getCoordinates();
     const fireLocationMutation = async () => {
+      if (latitude == 0) {
+        return;
+      }
       const { userMovesRegion, locationPromptMeta } = (await mutateAsync({
         payload: {
           location_lat: truncateDecimal(latitude, 6),
@@ -114,7 +117,9 @@ const useLocation = () => {
       setIsEnabled(isLocationEnabled);
       if (isLocationEnabled) {
         const { latitude, longitude } = await LocationManager.getCoordinates();
-
+        if (latitude == 0) {
+          return;
+        }
         const { userMovesRegion, locationPromptMeta } = (await mutateAsync({
           payload: {
             location_lat: truncateDecimal(latitude, 6),

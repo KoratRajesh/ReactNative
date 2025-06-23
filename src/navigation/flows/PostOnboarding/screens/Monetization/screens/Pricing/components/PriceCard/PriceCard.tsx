@@ -118,7 +118,7 @@ const PriceCard = ({
           </StyledText>
         </View>
         <View style={styles.textWrapper}>
-          <View>
+          <View style={{ alignItems: 'center' }}>
             <StyledText style={styles.priceText} variant="h2">
               {'₹' + priceToRender}
             </StyledText>
