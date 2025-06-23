@@ -101,7 +101,6 @@
     "react-dom": "19.0.0",
     "react-native": "0.79.2",
     "react-native-adjust": "5.0.3",
-    "react-native-appsflyer": "^6.16.2",
     "react-native-blurhash": "^1.1.11",
     "react-native-detector": "^0.2.3",
     "react-native-device-info": "^10.11.0",

@@ -4,7 +4,7 @@ import React
 import ReactAppDependencyProvider
 import WebEngage
 import UserNotifications
-import AppsFlyerLib
+// import AppsFlyerLib
 
 @UIApplicationMain
 public class AppDelegate: ExpoAppDelegate, UNUserNotificationCenterDelegate {
@@ -123,7 +123,7 @@ public class AppDelegate: ExpoAppDelegate, UNUserNotificationCenterDelegate {
     options: [UIApplication.OpenURLOptionsKey: Any] = [:]
   ) -> Bool {
     // Handle AppsFlyer deep links
-    AppsFlyerAttribution.shared().handleOpen(url, options: options)
+    // AppsFlyerAttribution.shared().handleOpen(url, options: options)
     // Handle React Native Linking and superclass
     let linkingResult = RCTLinkingManager.application(app, open: url, options: options)
     let superResult = super.application(app, open: url, options: options)
@@ -138,10 +138,10 @@ public class AppDelegate: ExpoAppDelegate, UNUserNotificationCenterDelegate {
     restorationHandler: @escaping ([UIUserActivityRestoring]?) -> Void
   ) -> Bool {
 
-    AppsFlyerAttribution.shared().continue(
-        userActivity,
-        restorationHandler: { restorationHandler($0 as? [UIUserActivityRestoring]) }
-    )
+    // AppsFlyerAttribution.shared().continue(
+    //     userActivity,
+    //     restorationHandler: { restorationHandler($0 as? [UIUserActivityRestoring]) }
+    // )
 
     let linkingResult = RCTLinkingManager.application(application, continue: userActivity, restorationHandler: restorationHandler)
     let superResult = super.application(application, continue: userActivity, restorationHandler: restorationHandler)

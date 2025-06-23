@@ -14,9 +14,10 @@ import { checkInstalledApps, getDeviceKey } from '@utils';
 import { Mixpanel } from 'mixpanel-react-native';
 import WebEngage from 'react-native-webengage';
 import analytics from '@react-native-firebase/analytics';
-import appsFlyer from 'react-native-appsflyer';
+// import appsFlyer from 'react-native-appsflyer';
 import crashlytics from '@react-native-firebase/crashlytics';
 import { setUserIdentifier } from '@embrace-io/react-native';
+
 const MIXPANEL_TOKEN = '74cec2453219d83f7571786c090dbb8d';
 
 // const appsFlyerOptions: Record<string, string> =
@@ -190,7 +191,8 @@ class AnalyticsManager {
   };
 
   static registerAppsflyerEventForAttribution = (eventName: string) => {
-    appsFlyer.logEvent(eventName, {});
+    return eventName;
+    // appsFlyer.logEvent(eventName, {});
   };
 
   static registerAdsEvent = (eventName: string) => {

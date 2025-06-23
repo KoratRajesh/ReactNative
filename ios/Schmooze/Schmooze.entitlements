@@ -10,9 +10,7 @@
 	</array>
 	<key>com.apple.developer.associated-domains</key>
 	<array>
-		<string>applinks:schmooze.onelink.me</string>
-		<string>applinks:link.schmooze.tech</string>
-		<string>applinks:join.schmooze.tech</string>
+
 		<string>applinks:schmoozedating.com</string>
 		<string>applinks:schmooze.go.link</string>
 		<string>applinks:apqe.adj.st</string>

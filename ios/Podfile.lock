@@ -1199,9 +1199,6 @@ PODS:
   - AppAuth/Core (1.7.6)
   - AppAuth/ExternalUserAgent (1.7.6):
     - AppAuth/Core
-  - AppsFlyerFramework (6.16.2):
-    - AppsFlyerFramework/Main (= 6.16.2)
-  - AppsFlyerFramework/Main (6.16.2)
   - boost (1.84.0)
   - BoringSSL-GRPC (0.0.37):
     - BoringSSL-GRPC/Implementation (= 0.0.37)
@@ -3349,9 +3346,6 @@ PODS:
   - react-native-adjust (5.0.3):
     - Adjust (= 5.0.1)
     - React-Core
-  - react-native-appsflyer (6.16.2):
-    - AppsFlyerFramework (= 6.16.2)
-    - React
   - react-native-blurhash (1.1.11):
     - React-Core
   - react-native-detector (0.2.3):
@@ -4585,7 +4579,6 @@ DEPENDENCIES:
   - React-Mapbuffer (from `../node_modules/react-native/ReactCommon`)
   - React-microtasksnativemodule (from `../node_modules/react-native/ReactCommon/react/nativemodule/microtasks`)
   - react-native-adjust (from `../node_modules/react-native-adjust`)
-  - react-native-appsflyer (from `../node_modules/react-native-appsflyer`)
   - react-native-blurhash (from `../node_modules/react-native-blurhash`)
   - react-native-detector (from `../node_modules/react-native-detector`)
   - react-native-get-random-values (from `../node_modules/react-native-get-random-values`)
@@ -4671,7 +4664,6 @@ SPEC REPOS:
     - Adjust
     - AdjustSignature
     - AppAuth
-    - AppsFlyerFramework
     - BoringSSL-GRPC
     - EmbraceIO
     - Firebase
@@ -4882,8 +4874,6 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native/ReactCommon/react/nativemodule/microtasks"
   react-native-adjust:
     :path: "../node_modules/react-native-adjust"
-  react-native-appsflyer:
-    :path: "../node_modules/react-native-appsflyer"
   react-native-blurhash:
     :path: "../node_modules/react-native-blurhash"
   react-native-detector:
@@ -5044,7 +5034,6 @@ SPEC CHECKSUMS:
   Adjust: f27daaa40d0df5550b89dd428cd8545d812e1f6d
   AdjustSignature: 23b9e5d4adcadffc303bb6b410fde617dd88504f
   AppAuth: d4f13a8fe0baf391b2108511793e4b479691fb73
-  AppsFlyerFramework: fe5303bffcdfd941d5f570c2d21eaaea982e7bdc
   boost: 7e761d76ca2ce687f7cc98e698152abd03a18f90
   BoringSSL-GRPC: dded2a44897e45f28f08ae87a55ee4bcd19bc508
   DoubleConversion: cb417026b2400c8f53ae97020b2be961b59470cb
@@ -5164,7 +5153,6 @@ SPEC CHECKSUMS:
   React-Mapbuffer: f581f01e9c766bbfb7d1f57a6f6ceb86bdc310f1
   React-microtasksnativemodule: 8fc1bfccd27980ed6cfec1f52ffcd6af336f48f7
   react-native-adjust: 59b523d8ef1dc2c0516fb7120ed04cdfc5510a90
-  react-native-appsflyer: d52a08a5e687e4c2aca78519b0e258e1a82fad0a
   react-native-blurhash: a59e6bf8117a0304488ed576abd440f4b0777a8c
   react-native-detector: 751696a5534f6bbc11be87515cca3d8d32593d73
   react-native-get-random-values: 21325b2244dfa6b58878f51f9aa42821e7ba3d06
@@ -5251,6 +5239,6 @@ SPEC CHECKSUMS:
   WebEngage: 3b102c786b26b12e613b5d24462af8a5d359e98d
   Yoga: 50518ade05048235d91a78b803336dbb5b159d5d
 
-PODFILE CHECKSUM: ec9652e82177e4a746ec981d7cdcfc72ede8ecb7
+PODFILE CHECKSUM: 8ad1c9066bf1740828c5ed915ae4a9a60e544df6
 
 COCOAPODS: 1.15.2
