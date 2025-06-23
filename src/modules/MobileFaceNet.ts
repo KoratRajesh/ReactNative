@@ -15,6 +15,7 @@ export interface FaceComparisonResult {
  matchedFacePath: string;
  score: string;
  timeTakenToProcessEachImageInSec: string;
+ photoQuality: Map<string, string|number>;
 }
 
 export class MobileFaceNet {

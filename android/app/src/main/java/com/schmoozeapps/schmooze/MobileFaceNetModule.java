@@ -271,6 +271,7 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
             long startTime = System.currentTimeMillis();
             WritableArray res = Arguments.createArray();
             WritableMap data = Arguments.createMap();
+            WritableMap photoScore = Arguments.createMap();
             Bitmap bitmap = getBitmapFromString(providedImagePath);
             if (bitmap == null) {
                 promise.reject("INVALID_BITMAP", "Failed to decode first bitmap from string");
@@ -317,6 +318,8 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
 
                     CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
                         processGalleryImageForEmbeddings(matchedImagePath, providedImagePath, providedFacePath, index);
+                        WritableMap photoQuality = getPhotoQualityRanking(matchedImagePath);
+                        photoScore.putMap(matchedImagePath, photoQuality);
                     }, executor);
 
                     futures.add(future);
@@ -362,6 +365,10 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
                 embeddingsResult.putString("matchedImagePath", imageEmbeddingsObjectBox.galleryImagePath);
                 embeddingsResult.putString("score", String.valueOf(objectWithScore.getScore()));
                 embeddingsResult.putString("timeTakenToProcessEachImageInSec", String.valueOf(imageEmbeddingsObjectBox.timeTakenToProcessEachImage));
+                embeddingsResult.putMap("photoQuality", photoScore.getMap(imageEmbeddingsObjectBox.galleryImagePath));
+                // Add photo quality ranking
+                /*WritableMap photoQuality = getPhotoQualityRanking(imageEmbeddingsObjectBox.galleryImagePath);
+                embeddingsResult.putMap("photoQuality", photoQuality);*/
                 res.pushMap(embeddingsResult);
             }
             providedFaceBitmap.recycle();
@@ -763,6 +770,368 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
      */
     private String saveBitmapToLocal(Bitmap bitmap) {
         return saveBitmapToLocal(bitmap, null);
+    }
+
+    /**
+     * Comprehensive photo quality ranking based on specified criteria
+     */
+    private WritableMap getPhotoQualityRanking(String imagePath) {
+        WritableMap result = Arguments.createMap();
+        
+        try {
+            Bitmap bitmap = getBitmapFromString(imagePath);
+            if (bitmap == null) {
+                result.putInt("totalScore", 0);
+                result.putString("error", "Failed to load image");
+                return result;
+            }
+
+            PhotoQualityFeatures features = extractPhotoQualityFeatures(bitmap);
+            
+            int faceDetectedScore = calculateFaceDetectedScore(features);
+            int faceSizeScore = calculateFaceSizeScore(features);
+            int faceCenteringScore = calculateFaceCenteringScore(features);
+            int eyeContactScore = calculateEyeContactScore(features);
+            int smileScore = calculateSmileScore(features);
+            int brightnessScore = calculateBrightnessScore(features);
+            int sharpnessScore = calculateSharpnessScore(features);
+            int groupShotPenalty = calculateGroupShotPenalty(features);
+            int selfiePenalty = calculateSelfiePenalty(features);
+            int shirtlessPenalty = calculateShirtlessPenalty(features);
+            int backgroundPenalty = calculateBackgroundPenalty(features);
+
+            int totalScore = faceDetectedScore + faceSizeScore + faceCenteringScore +
+                           eyeContactScore + smileScore + brightnessScore + sharpnessScore + 
+                           groupShotPenalty + selfiePenalty + shirtlessPenalty + backgroundPenalty;
+
+            // Populate result map
+            result.putInt("faceDetectedScore", faceDetectedScore);
+            result.putInt("faceSizeScore", faceSizeScore);
+            result.putInt("faceCenteringScore", faceCenteringScore);
+            result.putInt("eyeContactScore", eyeContactScore);
+            result.putInt("smileScore", smileScore);
+            result.putInt("brightnessScore", brightnessScore);
+            result.putInt("sharpnessScore", sharpnessScore);
+            result.putInt("groupShotPenalty", groupShotPenalty);
+            result.putInt("selfiePenalty", selfiePenalty);
+            result.putInt("shirtlessPenalty", shirtlessPenalty);
+            result.putInt("backgroundPenalty", backgroundPenalty);
+            result.putInt("totalScore", totalScore);
+            
+            // Additional metadata
+            result.putInt("faceCount", features.faceCount);
+            result.putDouble("faceSizeRatio", features.faceSizeRatio);
+            result.putDouble("brightness", features.brightness);
+            result.putDouble("sharpness", features.sharpness);
+            
+            bitmap.recycle();
+            
+        } catch (Exception e) {
+            System.err.println("Error in photo quality ranking: " + e.getMessage());
+            result.putInt("totalScore", 0);
+            result.putString("error", e.getMessage());
+        }
+        
+        return result;
+    }
+
+    /**
+     * Extract all photo quality features from the bitmap
+     */
+    private PhotoQualityFeatures extractPhotoQualityFeatures(Bitmap bitmap) {
+        PhotoQualityFeatures features = new PhotoQualityFeatures();
+        
+        try {
+            // Face detection setup
+            FaceDetectorOptions options = new FaceDetectorOptions.Builder()
+                    .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_ACCURATE)
+                    .setLandmarkMode(FaceDetectorOptions.LANDMARK_MODE_ALL)
+                    .setClassificationMode(FaceDetectorOptions.CLASSIFICATION_MODE_ALL)
+                    .setMinFaceSize(0.1f)
+                    .enableTracking()
+                    .build();
+
+            FaceDetector detector = FaceDetection.getClient(options);
+            InputImage image = InputImage.fromBitmap(bitmap, 0);
+
+            CountDownLatch latch = new CountDownLatch(1);
+
+            detector.process(image)
+                    .addOnSuccessListener(faces -> {
+                        try {
+                            features.faces = faces;
+                            features.faceCount = faces.size();
+                            features.bitmap = bitmap;
+                            
+                            if (!faces.isEmpty()) {
+                                // Find the largest face for analysis
+                                Face largestFace = null;
+                                int maxArea = 0;
+                                for (Face face : faces) {
+                                    Rect bounds = face.getBoundingBox();
+                                    int area = bounds.width() * bounds.height();
+                                    if (area > maxArea) {
+                                        maxArea = area;
+                                        largestFace = face;
+                                    }
+                                }
+                                features.primaryFace = largestFace;
+                                
+                                if (largestFace != null) {
+                                    Rect bounds = largestFace.getBoundingBox();
+                                    float faceArea = bounds.width() * bounds.height();
+                                    float imageArea = bitmap.getWidth() * bitmap.getHeight();
+                                    features.faceSizeRatio = faceArea / imageArea;
+                                    
+                                    // Calculate face centering
+                                    float faceCenterX = bounds.centerX();
+                                    float faceCenterY = bounds.centerY();
+                                    float imageCenterX = bitmap.getWidth() / 2f;
+                                    float imageCenterY = bitmap.getHeight() / 2f;
+                                    
+                                    float centerDistanceX = Math.abs(faceCenterX - imageCenterX) / (bitmap.getWidth() / 2f);
+                                    float centerDistanceY = Math.abs(faceCenterY - imageCenterY) / (bitmap.getHeight() / 2f);
+                                    features.faceCenteringScore = 1f - Math.max(centerDistanceX, centerDistanceY);
+                                    
+                                    // Get smile and eye status from ML Kit
+                                    features.smileProbability = largestFace.getSmilingProbability();
+                                    features.leftEyeOpenProbability = largestFace.getLeftEyeOpenProbability();
+                                    features.rightEyeOpenProbability = largestFace.getRightEyeOpenProbability();
+                                }
+                            }
+                            
+                            // Calculate brightness and sharpness
+                            features.brightness = calculateImageBrightness(bitmap);
+                            features.sharpness = calculateImageSharpness(bitmap);
+                            features.backgroundComplexity = estimateBackgroundComplexity(bitmap, features.primaryFace);
+                            features.isSelfie = detectSelfie(bitmap, features.primaryFace);
+                            
+                        } finally {
+                            latch.countDown();
+                        }
+                    })
+                    .addOnFailureListener(e -> {
+                        System.err.println("Face detection failed in quality analysis: " + e.getMessage());
+                        latch.countDown();
+                    });
+
+            // Wait for completion
+            latch.await(30, TimeUnit.SECONDS);
+            
+        } catch (Exception e) {
+            System.err.println("Error extracting photo features: " + e.getMessage());
+        }
+        
+        return features;
+    }
+
+    // Individual scoring methods
+    private int calculateFaceDetectedScore(PhotoQualityFeatures features) {
+        return (features.faceCount == 1) ? 2 : 0;
+    }
+
+    private int calculateFaceSizeScore(PhotoQualityFeatures features) {
+        if (features.faceSizeRatio >= 0.10f && features.faceSizeRatio <= 0.35f) {
+            return 1;
+        }
+        return 0;
+    }
+
+    private int calculateFaceCenteringScore(PhotoQualityFeatures features) {
+        // Check if face is within center 20% area (means within 40% total area from center)
+        return (features.faceCenteringScore >= 0.6f) ? 1 : 0;
+    }
+
+    private int calculateEyeContactScore(PhotoQualityFeatures features) {
+        if (features.leftEyeOpenProbability != null && features.rightEyeOpenProbability != null) {
+            float avgEyeOpen = (features.leftEyeOpenProbability + features.rightEyeOpenProbability) / 2f;
+            return (avgEyeOpen > 0.5f) ? 2 : 0; // Approximation for "eyes facing camera"
+        }
+        return 0;
+    }
+
+    private int calculateSmileScore(PhotoQualityFeatures features) {
+        if (features.smileProbability != null) {
+            return (features.smileProbability > 0.5f) ? 2 : 0;
+        }
+        return 0;
+    }
+
+    private int calculateBrightnessScore(PhotoQualityFeatures features) {
+        // Well-lit face: brightness between 0.3 and 0.8
+        return (features.brightness >= 0.3f && features.brightness <= 0.8f) ? 1 : 0;
+    }
+
+    private int calculateSharpnessScore(PhotoQualityFeatures features) {
+        // Sharp face: sharpness above threshold
+        return (features.sharpness > 0.6f) ? 2 : 0;
+    }
+
+    private int calculateGroupShotPenalty(PhotoQualityFeatures features) {
+        return (features.faceCount > 1) ? -2 : 0;
+    }
+
+    private int calculateSelfiePenalty(PhotoQualityFeatures features) {
+        return features.isSelfie ? -1 : 0;
+    }
+
+    private int calculateShirtlessPenalty(PhotoQualityFeatures features) {
+        //TODO figure out how to detect clothes on a photo
+        return 0;
+    }
+
+    private int calculateBackgroundPenalty(PhotoQualityFeatures features) {
+        return (features.backgroundComplexity > 0.7f) ? -1 : 0;
+    }
+
+    // Feature calculation methods
+    private float calculateImageBrightness(Bitmap bitmap) {
+        if (bitmap == null) return 0f;
+        
+        int width = bitmap.getWidth();
+        int height = bitmap.getHeight();
+        long totalBrightness = 0;
+        int pixelCount = 0;
+        
+        // Sample every 10th pixel for performance
+        for (int y = 0; y < height; y += 10) {
+            for (int x = 0; x < width; x += 10) {
+                int pixel = bitmap.getPixel(x, y);
+                int r = Color.red(pixel);
+                int g = Color.green(pixel);
+                int b = Color.blue(pixel);
+                
+                // Calculate luminance
+                totalBrightness += (long)(0.299 * r + 0.587 * g + 0.114 * b);
+                pixelCount++;
+            }
+        }
+        
+        return pixelCount > 0 ? (totalBrightness / (float)pixelCount) / 255f : 0f;
+    }
+
+    private float calculateImageSharpness(Bitmap bitmap) {
+        if (bitmap == null) return 0f;
+        
+        // Convert to grayscale and apply Sobel operator for edge detection
+        int width = bitmap.getWidth();
+        int height = bitmap.getHeight();
+        
+        // Sample a smaller area for performance
+        int sampleWidth = Math.min(width, 200);
+        int sampleHeight = Math.min(height, 200);
+        
+        double totalGradient = 0;
+        int count = 0;
+        
+        for (int y = 1; y < sampleHeight - 1; y++) {
+            for (int x = 1; x < sampleWidth - 1; x++) {
+                // Get surrounding pixels
+                int pixel = bitmap.getPixel(x, y);
+                int pixelLeft = bitmap.getPixel(x - 1, y);
+                int pixelRight = bitmap.getPixel(x + 1, y);
+                int pixelUp = bitmap.getPixel(x, y - 1);
+                int pixelDown = bitmap.getPixel(x, y + 1);
+                
+                // Convert to grayscale
+                int gray = (int)(0.299 * Color.red(pixel) + 0.587 * Color.green(pixel) + 0.114 * Color.blue(pixel));
+                int grayLeft = (int)(0.299 * Color.red(pixelLeft) + 0.587 * Color.green(pixelLeft) + 0.114 * Color.blue(pixelLeft));
+                int grayRight = (int)(0.299 * Color.red(pixelRight) + 0.587 * Color.green(pixelRight) + 0.114 * Color.blue(pixelRight));
+                int grayUp = (int)(0.299 * Color.red(pixelUp) + 0.587 * Color.green(pixelUp) + 0.114 * Color.blue(pixelUp));
+                int grayDown = (int)(0.299 * Color.red(pixelDown) + 0.587 * Color.green(pixelDown) + 0.114 * Color.blue(pixelDown));
+                
+                // Calculate gradients
+                double gx = grayRight - grayLeft;
+                double gy = grayDown - grayUp;
+                double gradient = Math.sqrt(gx * gx + gy * gy);
+                
+                totalGradient += gradient;
+                count++;
+            }
+        }
+        
+        return count > 0 ? (float)(totalGradient / count) / 255f : 0f;
+    }
+
+    private float estimateBackgroundComplexity(Bitmap bitmap, Face primaryFace) {
+        if (bitmap == null) return 0f;
+        
+        // Calculate edge density outside face region
+        int width = bitmap.getWidth();
+        int height = bitmap.getHeight();
+        Rect faceRect = (primaryFace != null) ? primaryFace.getBoundingBox() : new Rect(0, 0, 0, 0);
+        
+        double totalGradient = 0;
+        int count = 0;
+        
+        // Sample every 20th pixel for performance
+        for (int y = 0; y < height; y += 20) {
+            for (int x = 0; x < width; x += 20) {
+                // Skip face region
+                if (faceRect.contains(x, y)) continue;
+                
+                if (x > 0 && x < width - 1 && y > 0 && y < height - 1) {
+                    int pixel = bitmap.getPixel(x, y);
+                    int pixelRight = bitmap.getPixel(x + 1, y);
+                    int pixelDown = bitmap.getPixel(x, y + 1);
+                    
+                    // Simple gradient calculation
+                    int r1 = Color.red(pixel), g1 = Color.green(pixel), b1 = Color.blue(pixel);
+                    int r2 = Color.red(pixelRight), g2 = Color.green(pixelRight), b2 = Color.blue(pixelRight);
+                    int r3 = Color.red(pixelDown), g3 = Color.green(pixelDown), b3 = Color.blue(pixelDown);
+                    
+                    double gx = Math.abs(r2 - r1) + Math.abs(g2 - g1) + Math.abs(b2 - b1);
+                    double gy = Math.abs(r3 - r1) + Math.abs(g3 - g1) + Math.abs(b3 - b1);
+                    
+                    totalGradient += Math.sqrt(gx * gx + gy * gy);
+                    count++;
+                }
+            }
+        }
+        
+        return count > 0 ? (float)(totalGradient / count) / (255f * 3f) : 0f;
+    }
+
+    private boolean detectSelfie(Bitmap bitmap, Face primaryFace) {
+        if (bitmap == null || primaryFace == null) return false;
+        
+        // Simple heuristics for selfie detection:
+        // 1. Face takes up a large portion of the image (selfies tend to have large faces)
+        // 2. Face is centered
+        // 3. Image aspect ratio suggests mobile phone
+        
+        Rect faceRect = primaryFace.getBoundingBox();
+        float faceArea = faceRect.width() * faceRect.height();
+        float imageArea = bitmap.getWidth() * bitmap.getHeight();
+        float faceSizeRatio = faceArea / imageArea;
+        
+        // Selfie indicators
+        boolean largeFace = faceSizeRatio > 0.25f; // Face takes up more than 25% of image
+        boolean centered = Math.abs(faceRect.centerX() - bitmap.getWidth() / 2f) < bitmap.getWidth() * 0.2f;
+        
+        float aspectRatio = (float)bitmap.getHeight() / bitmap.getWidth();
+        boolean phoneAspectRatio = aspectRatio > 1.2f && aspectRatio < 2.0f; // Typical phone ratios
+        
+        return largeFace && centered && phoneAspectRatio;
+    }
+
+    /**
+     * Class to hold all photo quality features
+     */
+    private static class PhotoQualityFeatures {
+        public List<Face> faces = new ArrayList<>();
+        public Face primaryFace;
+        public int faceCount = 0;
+        public float faceSizeRatio = 0f;
+        public float faceCenteringScore = 0f;
+        public Float smileProbability;
+        public Float leftEyeOpenProbability;
+        public Float rightEyeOpenProbability;
+        public float brightness = 0f;
+        public float sharpness = 0f;
+        public float backgroundComplexity = 0f;
+        public boolean isSelfie = false;
+        public Bitmap bitmap;
     }
 }
 

@@ -24,7 +24,36 @@ const FaceComparisonExample: React.FC = () => {
       }
     });
   };
+  const sortResultByScore = (a: FaceComparisonResult, b: FaceComparisonResult)=>{
+    //sort by photoQuality.totalScore descending order and then sort by .score in ascending order
+    if(!a.photoQuality || !b.photoQuality){
+      return 0;
+    }
+    
+    // Handle both Map and plain object cases
+    const getTotalScore = (photoQuality: any) => {
+      if (typeof photoQuality.get === 'function') {
+        return photoQuality.get('totalScore') || 0;
+      }
+      return photoQuality.totalScore || 0;
+    };
+    
+    const totalScoreA = getTotalScore(a.photoQuality);
+    const totalScoreB = getTotalScore(b.photoQuality);
+    const scoreA = Number(a.score||0);
+    const scoreB = Number(b.score||0);
+    
+    if(totalScoreB>totalScoreA){
+      return 1;
+    }else if(totalScoreA>totalScoreB){
+      return -1;
+    }
+    if(scoreA>scoreB){
+      return 1;
+    }
 
+    return -1;
+  }
   const compareFaces = async () => {
     if (!image1Uri) {
       Alert.alert('Error', 'Please select image');
@@ -34,7 +63,9 @@ const FaceComparisonExample: React.FC = () => {
     setIsComparing(true);
     try {
       const result = await MobileFaceNet.compare(`file://${image1Uri}`);
-      setComparisonResult(result);
+      const filteredResult = result.data.filter((item)=>Number(item.score||0)<=0.4);
+      filteredResult.sort(sortResultByScore);
+      setComparisonResult({...result, data: filteredResult});
     } catch (error) {
       console.log('error', error);
       Alert.alert('Error', `Failed to compare faces: ${error}`);
@@ -47,7 +78,6 @@ const FaceComparisonExample: React.FC = () => {
     setImage1Uri(null);
     setComparisonResult(null);
   };
-  // comparisonResult?.sort((a,b)=>(b.similarity||0)-(a.similarity||0));
   console.log('comparisonResult', comparisonResult);
   return (
     <View style={styles.container}>
@@ -90,7 +120,6 @@ const FaceComparisonExample: React.FC = () => {
           <Text>total time taken in sec: {comparisonResult?.time}</Text>
         </View>
         {Array.isArray(comparisonResult?.data) && comparisonResult?.data.map((result, index) => {
-          console.log('>>result', result);
           return (
             <ScrollView horizontal={true} style={{ marginTop: 16 }} >
               <View>
@@ -101,6 +130,12 @@ const FaceComparisonExample: React.FC = () => {
                 <Image source={{ uri: `file://${result.matchedFacePath || ""}` }} style={{ width: 100, height: 100, borderRadius: 12, resizeMode: 'contain' }} resizeMode='contain' />
                 <Text style={styles.resultText}>{Number(result.score || 0).toFixed(4)}</Text>
                 <Text style={styles.resultText}>{"   time: "+Number(result.timeTakenToProcessEachImageInSec || 0)}</Text>
+                {(() => {
+                  const totalScore = typeof result.photoQuality?.get === 'function' 
+                    ? result.photoQuality.get('totalScore') 
+                    : (result.photoQuality as any)?.totalScore;
+                  return !!totalScore && <Text style={styles.resultText}>{"   totalScore: "+Number(totalScore || 0)}</Text>;
+                })()}
                 {/* <Image source={{ uri: 'file://'+result.providedImagePath }} style={{width:100, height:100,borderRadius:12,resizeMode:'contain'}} resizeMode='contain' /> */}
                 {/* <Image source={{ uri: 'file://'+result.matchedImagePath }} style={{width:100, height:100,borderRadius:12,resizeMode:'contain'}} resizeMode='contain' /> */}
               </View>
