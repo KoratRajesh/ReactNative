@@ -20,6 +20,7 @@ public class ImageEmbeddingsObjectBox {
     @HnswIndex(dimensions = 512, distanceType = VectorDistanceType.DOT_PRODUCT)
     public float[] embeddings;
     public Date createdAt;
+    public long timeTakenToProcessEachImage;
 
 }
 

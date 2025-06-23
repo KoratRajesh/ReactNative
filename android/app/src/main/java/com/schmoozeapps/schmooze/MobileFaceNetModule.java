@@ -6,6 +6,7 @@ import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.ColorMatrix;
 import android.graphics.ColorMatrixColorFilter;
 import android.graphics.Paint;
@@ -107,7 +108,7 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
                 int idColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media._ID);
                 int dataColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DATA);
                 
-                while (cursor.moveToNext() && totalCount < 500) {
+                while (cursor.moveToNext()) {
                     long id = cursor.getLong(idColumn);
                     String filePath = cursor.getString(dataColumn);
                     
@@ -131,42 +132,40 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
             System.out.println("Error reading camera images: " + e.getMessage());
         }
 
-        if (totalCount < 500) {
-            System.out.println("Scanning other folders...");
-            String otherSelection = baseSelection + " AND " + MediaStore.Images.Media.DATA + " NOT LIKE ?";
-            String[] otherSelectionArgs = new String[selectionArgs.length + 1];
-            System.arraycopy(selectionArgs, 0, otherSelectionArgs, 0, selectionArgs.length);
-            otherSelectionArgs[selectionArgs.length] = "%/DCIM/Camera/%";
+        System.out.println("Scanning other folders...");
+        String otherSelection = baseSelection + " AND " + MediaStore.Images.Media.DATA + " NOT LIKE ?";
+        String[] otherSelectionArgs = new String[selectionArgs.length + 1];
+        System.arraycopy(selectionArgs, 0, otherSelectionArgs, 0, selectionArgs.length);
+        otherSelectionArgs[selectionArgs.length] = "%/DCIM/Camera/%";
 
-            try (Cursor cursor = context.getContentResolver().query(collection, projection, otherSelection, otherSelectionArgs, sortOrder)) {
-                if (cursor != null) {
-                    int idColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media._ID);
-                    int dataColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DATA);
-                    
-                    while (cursor.moveToNext() && totalCount < 500) {
-                        long id = cursor.getLong(idColumn);
-                        String filePath = cursor.getString(dataColumn);
-                        
-                        if (shouldSkipImage(filePath)) {
-                            skippedCount++;
-                            continue;
-                        }
-                        
-                        if (!isValidImageFile(filePath)) {
-                            skippedCount++;
-                            continue;
-                        }
-                        
-                        Uri uri = ContentUris.withAppendedId(collection, id);
-                        imagePaths.add(uri.toString());
-                        totalCount++;
+        try (Cursor cursor = context.getContentResolver().query(collection, projection, otherSelection, otherSelectionArgs, sortOrder)) {
+            if (cursor != null) {
+                int idColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media._ID);
+                int dataColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DATA);
+
+                while (cursor.moveToNext()) {
+                    long id = cursor.getLong(idColumn);
+                    String filePath = cursor.getString(dataColumn);
+
+                    if (shouldSkipImage(filePath)) {
+                        skippedCount++;
+                        continue;
                     }
+
+                    if (!isValidImageFile(filePath)) {
+                        skippedCount++;
+                        continue;
+                    }
+
+                    Uri uri = ContentUris.withAppendedId(collection, id);
+                    imagePaths.add(uri.toString());
+                    totalCount++;
                 }
-            } catch (Exception e) {
-                System.out.println("Error reading other images: " + e.getMessage());
             }
+        } catch (Exception e) {
+            System.out.println("Error reading other images: " + e.getMessage());
         }
-        
+
         System.out.println("Total loaded " + totalCount + " images, skipped " + skippedCount + " unwanted images");
         return imagePaths;
     }
@@ -262,12 +261,16 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
         canvas.drawBitmap(original, 0, 0, paint);
 
         return enhanced;
+
+
     }
 
     @ReactMethod
     public void compare(String providedImagePath, Promise promise){
         try{
+            long startTime = System.currentTimeMillis();
             WritableArray res = Arguments.createArray();
+            WritableMap data = Arguments.createMap();
             Bitmap bitmap = getBitmapFromString(providedImagePath);
             if (bitmap == null) {
                 promise.reject("INVALID_BITMAP", "Failed to decode first bitmap from string");
@@ -289,12 +292,15 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
 
             System.out.println(">>compare--Face detected in input image. Processing gallery images...");
             //we will use this query the vector db;
-            providedFaceEmbeddings = mobileFaceNet.getEmbeddings(providedFaceBitmap, providedFaceBitmap);
+            providedFaceEmbeddings = mobileFaceNet.getEmbeddings(providedFaceBitmap);
             if(providedFaceEmbeddings.length==0){
                 promise.reject("EMPTY_EMBEDDINGS", "got empty embeddings provided image");
                 return;
             }
+            long galleryScanStartTime = System.currentTimeMillis();
             List<String> imagePaths = getTop500ImagePaths(getReactApplicationContext());
+            double timeTakenToScanGalleryInSec = (double) (System.currentTimeMillis() - galleryScanStartTime) / 1000;
+            data.putString("timeTakenToScanGalleryInSec", String.valueOf(timeTakenToScanGalleryInSec));
             System.out.println(">>compare--Found " + imagePaths.size() + " gallery images");
             
             // Parallel processing setup
@@ -336,8 +342,11 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
                     Thread.currentThread().interrupt();
                 }
             }
-
+            long gettingDataFromDb = System.currentTimeMillis();
             List<ObjectWithScore<ImageEmbeddingsObjectBox>> temp = mobileFaceNet.getStoredEmbeddings(providedFaceEmbeddings, 10);
+            long gotDataFromDb = System.currentTimeMillis();
+            long timeToGetDataFromDb = gotDataFromDb - gettingDataFromDb;
+            double timeTakenToGetDataFromDbInSec = (double) timeToGetDataFromDb / 1000;
             if(temp.isEmpty()){
                 System.out.println(">>compare--no embeddings found in store");
                 promise.reject("NO_EMBEDDINGS_FOUND", "no embeddings found in store");
@@ -352,12 +361,19 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
                 embeddingsResult.putString("providedImagePath", imageEmbeddingsObjectBox.provideImagePath);
                 embeddingsResult.putString("matchedImagePath", imageEmbeddingsObjectBox.galleryImagePath);
                 embeddingsResult.putString("score", String.valueOf(objectWithScore.getScore()));
+                embeddingsResult.putString("timeTakenToProcessEachImageInSec", String.valueOf(imageEmbeddingsObjectBox.timeTakenToProcessEachImage));
                 res.pushMap(embeddingsResult);
             }
             providedFaceBitmap.recycle();
             bitmap.recycle();
             mobileFaceNet.removeEmbeddings();
-            promise.resolve(res);
+            long endTime = System.currentTimeMillis();
+            long timeDifferenceInSec = (endTime - startTime) / 1000;
+            data.putArray("data", res);
+            data.putString("time", String.valueOf(timeDifferenceInSec));
+            data.putString("totalImagesProcessed", String.valueOf(imagePaths.size()));
+            data.putString("timeTakenToGetDataFromDbInSec", String.valueOf(timeTakenToGetDataFromDbInSec));
+            promise.resolve(data);
 
         }catch (Exception e){
             System.out.println("new compare error:"+ e.getMessage());
@@ -366,6 +382,7 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
     }
     private void processGalleryImageForEmbeddings(String matchedImagePath, String providedImagePath, String providedFacePath, int index) {
         try {
+            long imageProcessingStartTime = System.currentTimeMillis();
             Bitmap matchedImageBitmap = getBitmapFromString(matchedImagePath);
             if (matchedImageBitmap == null) {
                 System.out.println(">>compare--Invalid bitmap for image " + index);
@@ -380,7 +397,6 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
 
             Pair<Map<String, String>, Bitmap> galleryFaceResponse = detectAndCropFace(matchedImageBitmap);
             
-            // Recycle the original bitmap as soon as possible
             matchedImageBitmap.recycle();
             
             if (galleryFaceResponse == null) {
@@ -398,7 +414,7 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
             
             float[] matchedFaceEmbeddings;
             synchronized (mobileFaceNet) {
-                matchedFaceEmbeddings = mobileFaceNet.getEmbeddings(matchedFaceBitmap, matchedFaceBitmap);
+                matchedFaceEmbeddings = mobileFaceNet.getEmbeddings(matchedFaceBitmap);
             }
 
             if (matchedFaceEmbeddings.length == 0) {
@@ -407,9 +423,9 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
                 return;
             }
 
-            // Store embedding with thread-safe synchronization
             synchronized (mobileFaceNet) {
-                mobileFaceNet.storeEmbedding("naame btaya to pehchan bura maan jaigi", matchedImagePath, matchedFacePath, providedImagePath, providedFacePath, matchedFaceEmbeddings);
+                long timeTakenToProcessEachImageInSec = (System.currentTimeMillis() - imageProcessingStartTime) /1000;
+                mobileFaceNet.storeEmbedding("naame btaya to pehchan bura maan jaigi", matchedImagePath, matchedFacePath, providedImagePath, providedFacePath, matchedFaceEmbeddings, timeTakenToProcessEachImageInSec);
             }
 
             matchedFaceBitmap.recycle();

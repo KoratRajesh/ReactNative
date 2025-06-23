@@ -2,10 +2,11 @@ import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, Alert, Image, StyleSheet, ScrollView } from 'react-native';
 import ImagePicker from 'react-native-image-crop-picker';
 import { MobileFaceNet, FaceComparisonResult } from '../modules';
+import { FaceComparisonData } from 'modules/MobileFaceNet';
 
 const FaceComparisonExample: React.FC = () => {
   const [image1Uri, setImage1Uri] = useState<string | null>(null);
-  const [comparisonResult, setComparisonResult] = useState<FaceComparisonResult[] | null>(null);
+  const [comparisonResult, setComparisonResult] = useState<FaceComparisonData | null>(null);
   const [isComparing, setIsComparing] = useState(false);
 
   const selectImage = (imageNumber: 1 | 2) => {
@@ -16,7 +17,7 @@ const FaceComparisonExample: React.FC = () => {
       mediaType: 'photo',
       compressImageQuality: 0.8,
     }).then(image => {
-        setImage1Uri(image.path);
+      setImage1Uri(image.path);
     }).catch(error => {
       if (error.code !== 'E_PICKER_CANCELLED') {
         Alert.alert('Error', 'Failed to select image');
@@ -51,7 +52,7 @@ const FaceComparisonExample: React.FC = () => {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Face Comparison Example</Text>
-      
+
       <View style={styles.imageContainer}>
         <View style={styles.imageSection}>
           <Text style={styles.imageLabel}>Image 1</Text>
@@ -81,21 +82,31 @@ const FaceComparisonExample: React.FC = () => {
       <Text>{">0<=1 is valid"}</Text>
       <Text>{"-2 no face detected"}</Text>
       <Text>{"-1 bitmap not loaded"}</Text>
-            <ScrollView>
-              
-      {Array.isArray(comparisonResult) && comparisonResult.map((result, index) => {
-        console.log('>>result', result);
-        return (
-          <ScrollView horizontal={true} style={{marginTop:16}}>
-        <View key={index} style={{flexDirection:'row', justifyContent:'space-between',marginTop:16,alignItems:'center'}}>
-          <Image source={{ uri: `file://`+result.providedFacePath }} style={{width:100, height:100,borderRadius:12,resizeMode:'contain'}} resizeMode='contain' />
-          <Image source={{ uri: `file://${result.matchedFacePath||""}` }} style={{width:100, height:100,borderRadius:12,resizeMode:'contain'}} resizeMode='contain' />
-          <Text style={styles.resultText}>{Number(result.score||0)}</Text>
-          {/* <Image source={{ uri: 'file://'+result.providedImagePath }} style={{width:100, height:100,borderRadius:12,resizeMode:'contain'}} resizeMode='contain' /> */}
-          {/* <Image source={{ uri: 'file://'+result.matchedImagePath }} style={{width:100, height:100,borderRadius:12,resizeMode:'contain'}} resizeMode='contain' /> */}
+      <ScrollView>
+        <View>
+          <Text>Time taken to scan gallery in sec: {comparisonResult?.timeTakenToScanGalleryInSec}</Text>
+          <Text>Time taken to get data from db in sec: {comparisonResult?.timeTakenToGetDataFromDbInSec}</Text>
+          <Text>Total images processed: {comparisonResult?.totalImagesProcessed}</Text>
+          <Text>total time taken in sec: {comparisonResult?.time}</Text>
         </View>
-        </ScrollView>
-      )})}
+        {Array.isArray(comparisonResult?.data) && comparisonResult?.data.map((result, index) => {
+          console.log('>>result', result);
+          return (
+            <ScrollView horizontal={true} style={{ marginTop: 16 }} >
+              <View>
+
+              </View>
+              <View key={index} style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 16, alignItems: 'center' }}>
+                <Image source={{ uri: `file://` + result.providedFacePath }} style={{ width: 100, height: 100, borderRadius: 12, resizeMode: 'contain' }} resizeMode='contain' />
+                <Image source={{ uri: `file://${result.matchedFacePath || ""}` }} style={{ width: 100, height: 100, borderRadius: 12, resizeMode: 'contain' }} resizeMode='contain' />
+                <Text style={styles.resultText}>{Number(result.score || 0).toFixed(4)}</Text>
+                <Text style={styles.resultText}>{"   time: "+Number(result.timeTakenToProcessEachImageInSec || 0)}</Text>
+                {/* <Image source={{ uri: 'file://'+result.providedImagePath }} style={{width:100, height:100,borderRadius:12,resizeMode:'contain'}} resizeMode='contain' /> */}
+                {/* <Image source={{ uri: 'file://'+result.matchedImagePath }} style={{width:100, height:100,borderRadius:12,resizeMode:'contain'}} resizeMode='contain' /> */}
+              </View>
+            </ScrollView>
+          )
+        })}
       </ScrollView>
       <TouchableOpacity style={styles.resetButton} onPress={reset}>
         <Text style={styles.resetButtonText}>Reset</Text>
@@ -189,7 +200,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     marginBottom: 5,
     color: '#000',
-    fontWeight:'bold'
+    fontWeight: 'bold'
   },
   matchText: {
     color: '#4CAF50',

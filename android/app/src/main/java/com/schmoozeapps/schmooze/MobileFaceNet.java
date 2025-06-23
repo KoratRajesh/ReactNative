@@ -33,7 +33,7 @@ public class MobileFaceNet {
     public static final int INPUT_IMAGE_SIZE = 160;
 
 
-    private Interpreter interpreter;
+    private final Interpreter interpreter;
     private Box<ImageEmbeddingsObjectBox> embeddingsBox;
 
     public MobileFaceNet(AssetManager assetManager) throws IOException {
@@ -59,7 +59,7 @@ public class MobileFaceNet {
 
 
     public void storeEmbedding(String name, String galleryImagePath, String galleryFacePath, 
-                               String providedImagePath, String providedFacePath, float[] embedding) {
+                               String providedImagePath, String providedFacePath, float[] embedding, long timeTakenToProcessEachImage) {
         if (embeddingsBox == null) {
             return;
         }
@@ -72,6 +72,7 @@ public class MobileFaceNet {
         embeddingEntity.providedFacePath = providedFacePath;
         embeddingEntity.embeddings = embedding.clone();
         embeddingEntity.createdAt = new Date();
+        embeddingEntity.timeTakenToProcessEachImage = timeTakenToProcessEachImage;
 
         embeddingsBox.put(embeddingEntity);
     }
@@ -93,8 +94,21 @@ public class MobileFaceNet {
             embeddingsBox.removeAll();
         }
     }
+    public float[] getEmbeddings(Bitmap bitmap) {
+        Bitmap scaledBitmap = Bitmap.createScaledBitmap(bitmap, INPUT_IMAGE_SIZE, INPUT_IMAGE_SIZE, true);
 
-    public float[] getEmbeddings(Bitmap bitmap1, Bitmap bitmap2) {
+        float[][][][] dataset = new float[1][INPUT_IMAGE_SIZE][INPUT_IMAGE_SIZE][3];
+        dataset[0] = normalizeImage(scaledBitmap);
+
+        float[][] embedding = new float[1][512];
+        interpreter.run(dataset, embedding);
+
+        l2Normalize(embedding, 1e-10);
+
+        return embedding[0];
+    }
+
+   /* public float[] getEmbeddings(Bitmap bitmap1, Bitmap bitmap2) {
 
         Bitmap bitmapScale1 = Bitmap.createScaledBitmap(bitmap1, INPUT_IMAGE_SIZE, INPUT_IMAGE_SIZE, true);
         Bitmap bitmapScale2 = Bitmap.createScaledBitmap(bitmap2, INPUT_IMAGE_SIZE, INPUT_IMAGE_SIZE, true);
@@ -104,7 +118,7 @@ public class MobileFaceNet {
         l2Normalize(embeddings, 1e-10);
 
         return embeddings[0];
-    }
+    }*/
     public static void l2Normalize(float[][] embeddings, double epsilon) {
         for (int i = 0; i < embeddings.length; i++) {
             double squareSum = 0;
@@ -119,7 +133,7 @@ public class MobileFaceNet {
     }
 
 
-    private float[][][][] getTwoImageDatasets(Bitmap bitmap1, Bitmap bitmap2) {
+    /*private float[][][][] getTwoImageDatasets(Bitmap bitmap1, Bitmap bitmap2) {
         Bitmap[] bitmaps = {bitmap1, bitmap2};
 
         int[] ddims = {bitmaps.length, INPUT_IMAGE_SIZE, INPUT_IMAGE_SIZE, 3};
@@ -130,7 +144,7 @@ public class MobileFaceNet {
             datasets[i] = normalizeImage(bitmap);
         }
         return datasets;
-    }
+    }*/
 
     public static float[][][] normalizeImage(Bitmap bitmap) {
         int h = bitmap.getHeight();
@@ -139,7 +153,7 @@ public class MobileFaceNet {
 
         // FaceNet-512 normalization parameters
         float imageMean = 127.5f;
-        float imageStd = 128.0f; // FaceNet typically uses 128.0 for std
+        float imageStd = 128.0f;
 
         int[] pixels = new int[h * w];
         bitmap.getPixels(pixels, 0, bitmap.getWidth(), 0, 0, w, h);

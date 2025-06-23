@@ -1,11 +1,20 @@
 import NativeMobileFaceNet from '../specs/NativeMobileFaceNet';
 
+
+export interface FaceComparisonData{
+  data: FaceComparisonResult[];
+  timeTakenToScanGalleryInSec: string;
+  timeTakenToGetDataFromDbInSec: string;
+  time: string;
+  totalImagesProcessed: string;
+}
 export interface FaceComparisonResult {
  providedImagePath: string;
  matchedImagePath: string;
  providedFacePath: string;
  matchedFacePath: string;
  score: string;
+ timeTakenToProcessEachImageInSec: string;
 }
 
 export class MobileFaceNet {
@@ -17,7 +26,7 @@ export class MobileFaceNet {
    * @param image2 - Base64 encoded image, file URI, or data URI
    * @returns Promise with similarity score (0-1) and match result
    */
-  static async compare(image1: string): Promise<FaceComparisonResult[]> {
+  static async compare(image1: string): Promise<FaceComparisonData> {
     try {
       const result = await NativeMobileFaceNet.compare(image1);
       return result;
@@ -37,7 +46,7 @@ export class MobileFaceNet {
     image1: string,
     image2: string,
     threshold: number,
-  ): Promise<FaceComparisonResult[]> {
+  ): Promise<FaceComparisonData> {
     try {
       const similarity = await NativeMobileFaceNet.compare(image1, image2);
       return similarity

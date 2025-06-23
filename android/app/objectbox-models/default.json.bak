@@ -42,7 +42,9 @@
         {
           "id": "7:8976292725017513997",
           "name": "embeddings",
-          "type": 28
+          "indexId": "1:3668900256592599297",
+          "type": 28,
+          "flags": 8
         },
         {
           "id": "8:3273970976596545253",
@@ -54,7 +56,7 @@
     }
   ],
   "lastEntityId": "1:8741093565119898311",
-  "lastIndexId": "0:0",
+  "lastIndexId": "1:3668900256592599297",
   "lastRelationId": "0:0",
   "lastSequenceId": "0:0",
   "modelVersion": 5,
