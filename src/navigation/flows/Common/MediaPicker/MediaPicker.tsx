@@ -45,6 +45,8 @@ const MediaPicker = () => {
   const { data, fetchNextPage, isFetchingNextPage } = useAlbumMediaQuery({
     album: selectedAlbum,
   });
+
+  const getAlbumCountRef = useRef(0);
   const [selectedItems, setSelectedItems] = useState(
     [] as SelectedGalleryMediaItem[]
   );
@@ -111,7 +113,11 @@ const MediaPicker = () => {
   // };
 
   const getAlbum = async () => {
-    console.log('getAlbum');
+    console.log('getAlbum', getAlbumCountRef.current);
+    getAlbumCountRef.current++;
+    if (getAlbumCountRef.current > 1) {
+      return;
+    }
     try {
       const res = await MediaLibrary.getPermissionsAsync(false, ['photo']);
       let status = res.granted;
