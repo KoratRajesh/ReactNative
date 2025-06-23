@@ -202,23 +202,12 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
         
         String lowerPath = filePath.toLowerCase();
         
-        return lowerPath.contains("/screenshots/") ||
-               lowerPath.contains("/screenshot/") ||
-               lowerPath.contains("/screen_shots/") ||
-               lowerPath.contains("/screen-shots/") ||
-               lowerPath.contains("/screenrecorder/") ||
-               lowerPath.contains("/screen_recorder/") ||
-               lowerPath.contains("/screen-recorder/") ||
-               lowerPath.contains("/dcim/screenshots/") ||
-               lowerPath.contains("/pictures/screenshots/") ||
-               lowerPath.endsWith("/screenshots") ||
-               lowerPath.endsWith("/screenshot");
+        return lowerPath.contains("screen") && (lowerPath.contains("short") || lowerPath.contains("record") || lowerPath.contains("snap"));
     }
     
 
     private static boolean isWhatsAppMediaPath(String lowerPath) {
-        return false;
-//        return lowerPath.contains("whatsapp");
+        return lowerPath.contains("whatsapp");
     }
 
     private static boolean isOtherUnwantedPath(String lowerPath) {
@@ -272,7 +261,7 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
             long startTime = System.currentTimeMillis();
             WritableArray res = Arguments.createArray();
             WritableMap data = Arguments.createMap();
-            WritableMap photoScore = Arguments.createMap();
+            Map<String, WritableMap> photoScore = new HashMap<>();
             Bitmap bitmap = getBitmapFromString(providedImagePath);
             if (bitmap == null) {
                 promise.reject("INVALID_BITMAP", "Failed to decode first bitmap from string");
@@ -362,7 +351,7 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
                                 processGalleryImageForEmbeddings(matchedImagePath, providedImagePath, providedFacePath, index);
                                 WritableMap photoQuality = getPhotoQualityRanking(matchedImagePath);
                                 synchronized (photoScore) {
-                                    photoScore.putMap(matchedImagePath, photoQuality);
+                                    photoScore.put(matchedImagePath, photoQuality);
                                 }
                             } catch (Exception e) {
                                 System.err.println(">>compare--Error processing image " + index + ": " + e.getMessage());
@@ -412,10 +401,7 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
                 embeddingsResult.putString("matchedImagePath", imageEmbeddingsObjectBox.galleryImagePath);
                 embeddingsResult.putString("score", String.valueOf(objectWithScore.getScore()));
                 embeddingsResult.putString("timeTakenToProcessEachImageInSec", String.valueOf(imageEmbeddingsObjectBox.timeTakenToProcessEachImage));
-                embeddingsResult.putMap("photoQuality", photoScore.getMap(imageEmbeddingsObjectBox.galleryImagePath));
-                // Add photo quality ranking
-                /*WritableMap photoQuality = getPhotoQualityRanking(imageEmbeddingsObjectBox.galleryImagePath);
-                embeddingsResult.putMap("photoQuality", photoQuality);*/
+                embeddingsResult.putMap("photoQuality", photoScore.get(imageEmbeddingsObjectBox.galleryImagePath));
                 res.pushMap(embeddingsResult);
             }
             providedFaceBitmap.recycle();
