@@ -19,7 +19,15 @@ export const postLocationData = async ({
   if (!authToken) {
     throw new Error('Unauthorized');
   }
-  const body = JSON.stringify(payload);
+  const sanitizedPayload = {
+    location_lat: payload.location_lat,
+    location_lon: payload.location_lon,
+    is_onboarding: payload.is_onboarding,
+    ...(payload.onboarding_status !== undefined && {
+      onboarding_status: payload.onboarding_status,
+    }),
+  };
+  const body = JSON.stringify(sanitizedPayload);
   const currentPayload = body + authToken;
   const now = Date.now();
   if (lastPayload === currentPayload && now - lastCallTime < DEBOUNCE_TIME) {

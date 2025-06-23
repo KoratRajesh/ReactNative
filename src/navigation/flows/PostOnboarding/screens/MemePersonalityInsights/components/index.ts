@@ -21,3 +21,4 @@ export { default as PersonalityInsightReorderCard } from './PersonalityInsightRe
 export { default as LatestInsightInfoPlCard } from './LatestInsightInfoPlCard';
 export { default as SwipeMemesToRevealView } from './SwipeMemesToRevealView';
 export { default as UnlockedInsightsUsersRow } from './UnlockedInsightsUsersRow';
+export { default as AddInsightInProfileModal } from './AddInsightInProfileModal';
