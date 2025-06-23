@@ -3,6 +3,13 @@ import * as MediaLibrary from 'expo-media-library';
 
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
+  AppState,
+  AppStateStatus,
+  Linking,
+  Pressable,
+  View,
+} from 'react-native';
+import {
   BaseButton,
   BottomSheetProvider,
   CrossIcon,
@@ -16,7 +23,6 @@ import {
   useAlbumMediaQuery,
   useRefreshOnScreenFocus,
 } from '@hooks';
-import { Linking, Pressable, View } from 'react-native';
 import { colors, dimensions, gridSystem } from '@foundation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigation, useRoute } from '@react-navigation/native';
@@ -123,8 +129,45 @@ const MediaPicker = () => {
   //   setIsPermissionAllowed(status);
   // };
 
+  const oldAppState = useRef(AppState.currentState);
+
+  const checkAppState = async (appStatus: AppStateStatus) => {
+    if (appStatus === 'active' && oldAppState.current !== 'active') {
+      try {
+        const res = await MediaLibrary.getPermissionsAsync(false, ['photo']);
+        let status = res.granted;
+
+        if (res.canAskAgain) {
+          const response = await MediaLibrary.requestPermissionsAsync(false, [
+            'photo',
+          ]);
+          status = response.granted;
+
+          setIsPermissionAllowed(
+            status || response.accessPrivileges === 'limited'
+          );
+          if (status || response.accessPrivileges === 'limited') {
+            refetch();
+          }
+        } else {
+          setIsPermissionAllowed(status || res.accessPrivileges === 'limited');
+          if (status || res.accessPrivileges === 'limited') {
+            refetch();
+          }
+        }
+      } catch (e) {
+        console.log(e);
+      }
+    }
+    oldAppState.current = appStatus;
+  };
+
+  useEffect(() => {
+    const unsubscribe = AppState.addEventListener('change', checkAppState);
+    return unsubscribe.remove;
+  }, []);
+
   const getAlbum = async () => {
-    console.log('getAlbum', getAlbumCountRef.current);
     getAlbumCountRef.current++;
     if (getAlbumCountRef.current > 1) {
       return;
@@ -132,18 +175,16 @@ const MediaPicker = () => {
     try {
       const res = await MediaLibrary.getPermissionsAsync(false, ['photo']);
       let status = res.granted;
-      console.log(res, '=====');
+
       if (res.canAskAgain) {
         const response = await MediaLibrary.requestPermissionsAsync(false, [
           'photo',
         ]);
         status = response.granted;
-        console.log(response, res, 'response');
         setIsPermissionAllowed(
           status || response.accessPrivileges === 'limited'
         );
       } else {
-        console.log(res.accessPrivileges, '=====');
         setIsPermissionAllowed(status || res.accessPrivileges === 'limited');
       }
     } catch (e) {
