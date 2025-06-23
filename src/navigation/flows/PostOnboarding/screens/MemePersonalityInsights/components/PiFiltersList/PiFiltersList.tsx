@@ -19,7 +19,7 @@ import EmptyPiFilterListView from '../EmptyPiFilterListView';
 import PersonalityInsightsMainCard from '../PersonalityInsightsMainCard';
 import PiListFooterCard from '../PiListFooterCard';
 import PiListHeaderCard from '../PiListHeaderCard';
-import { Props } from './types';
+import { InsightFilter, Props } from './types';
 import ShareWithFriendsButton from '../ShareWithFriendsButton';
 import { Show } from '@components';
 import { addScreenshotListener } from 'react-native-detector';
@@ -60,14 +60,14 @@ const PiFiltersList = ({
   });
   const isEmpty = myInsights.length === 0 && tabTitle === 'Visible on profile';
   const getInsightsType = (
-    tab: string
+    tab: InsightFilter
   ): 'ALL' | 'RELATABLE' | 'NOT_REACTED' | undefined => {
     switch (tab) {
       case 'All':
         return 'ALL';
-      case "That's me":
+      case 'That’s me':
         return 'RELATABLE';
-      case 'Not reviewed':
+      case 'To review':
         return 'NOT_REACTED';
       default:
         return undefined;
