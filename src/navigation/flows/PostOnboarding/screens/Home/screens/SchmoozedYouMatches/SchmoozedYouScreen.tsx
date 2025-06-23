@@ -109,12 +109,15 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
 
   const onPressHelpUsKnowType = async () => {
     whatDidYouLikeSheetRef.current?.dismiss();
-    setTimeout(() => {
-      navigation.navigate('MatchFeedback', {
-        from: 'SY',
-        userId: matchFeedbackNudgeData?.profile?.userId ?? -1,
-      });
-    }, 100);
+    const currentId = matchFeedbackNudgeData?.profile?.userId ?? selectedUserId;
+    if (currentId) {
+      setTimeout(() => {
+        navigation.navigate('MatchFeedback', {
+          from: 'SY',
+          userId: currentId,
+        });
+      }, 100);
+    }
   };
 
   const checkShouldShowModal = useCallback(async () => {

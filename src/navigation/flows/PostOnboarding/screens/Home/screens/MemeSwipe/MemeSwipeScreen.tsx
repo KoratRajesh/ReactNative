@@ -356,12 +356,15 @@ const MemeSwipeScreen = () => {
 
   const onPressHelpUsKnowType = async () => {
     whatDidYouLikeSheetRef.current?.dismiss();
-    setTimeout(() => {
-      navigation.navigate('MatchFeedback', {
-        from: 'PR',
-        userId: matchFeedbackNudgeData?.profile?.userId ?? -1,
-      });
-    }, 100);
+    const currentId = matchFeedbackNudgeData?.profile?.userId ?? selectedUserId;
+    if (currentId) {
+      setTimeout(() => {
+        navigation.navigate('MatchFeedback', {
+          from: 'PR',
+          userId: currentId,
+        });
+      }, 100);
+    }
   };
 
   const checkShouldShowModal = useCallback(async () => {
