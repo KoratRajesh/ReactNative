@@ -5,7 +5,8 @@
 
 
 
-//#import <React/RCTBridgeModule.h>
+#import <React/RCTBridgeModule.h>
+#import <React/RCTEventEmitter.h>
 //#import <RNAppsFlyer/RNAppsFlyer.h>
 //#import <WebEngage/WebEngage.h>
 //#import <WebEngage/WEGUser.h>
