@@ -41,7 +41,6 @@ import {
   InterventionQueryData,
   useAIBotFeatureQuery,
   useAuth,
-  // useAuth,
   useChatListQuery,
   useFetchInitData,
   useInitDataMutation,
@@ -60,11 +59,11 @@ import { Modal } from 'react-native';
 import { PauseModeModal } from '@navigation/flows/Common';
 import { PreferenceTypes } from '../Preferences/types';
 import { QueryKeyGenerator } from '@utils';
+import { UgcLeaderboardTopRankView } from '../UGC/screens/UgcUserLeaderboard/components';
 import styles from './styles';
 import { useIsFocused } from '@react-navigation/native';
 import { useLocation } from '@navigation/flows/Blockers/hooks';
 import { useQueryClient } from '@providers';
-import { UgcLeaderboardTopRankView } from '../UGC/screens/UgcUserLeaderboard/components';
 
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
 
@@ -510,7 +509,7 @@ const HomeScreen = ({ navigation }: Props) => {
     <>
       <BottomSheetProvider>
         <ScreenFrame>
-          {aiBotData?.isFeatureEnabled ?? false ? (
+          {aiBotData?.isFeatureEnabled ?? true ? (
             <HomeScreenTabs.Navigator
               initialRouteName="MemeSwipe"
               sceneContainerStyle={styles.wrapper}

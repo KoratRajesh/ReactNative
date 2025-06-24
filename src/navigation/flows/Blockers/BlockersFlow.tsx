@@ -1,12 +1,13 @@
+import { Alert, Linking, Platform } from 'react-native';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { Logger, QueryKeyGenerator } from '@utils';
+
+import { InitData } from '@types';
 import { LocationPermissionScreen } from './screens';
+import type { Props } from './types';
 import { Show } from '@components';
 import { useLocation } from './hooks';
-import { Logger, QueryKeyGenerator } from '@utils';
-import type { Props } from './types';
 import { useQueryClient } from '@providers';
-import { InitData } from '@types';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { Alert, Linking, Platform } from 'react-native';
 
 const BlockersFlow = ({ children }: Props) => {
   const {

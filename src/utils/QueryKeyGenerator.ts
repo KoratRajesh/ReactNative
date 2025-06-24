@@ -209,6 +209,7 @@ const QueryKeyGenerator = {
   InsightSnackbar: () => ['insight', 'snackbar'],
   UgcFcLeaderboard: () => ['ugc', 'fc', 'leaderboard'],
   ShowMatchFeedback: () => ['show', 'match', 'feedback'],
+  NavigationState: () => ['navigation', 'state'],
 } as const;
 
 export default QueryKeyGenerator;
