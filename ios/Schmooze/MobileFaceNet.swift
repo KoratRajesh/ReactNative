@@ -3,6 +3,7 @@ import UIKit
 import Vision
 import Photos
 import CoreML
+import TensorFlowLiteC
 
 @objc(MobileFaceNet)
 class MobileFaceNet: RCTEventEmitter {
@@ -10,8 +11,48 @@ class MobileFaceNet: RCTEventEmitter {
     private var hasListeners = false
     private let processingQueue = DispatchQueue(label: "face-comparison", qos: .userInitiated)
     
+    // TensorFlow Lite model constants - matching Android exactly
+    private static let MODEL_FILE = "facenet_512.tflite"
+    private static let INPUT_IMAGE_SIZE = 160
+    private static let EMBEDDING_SIZE = 512
+    
+    private var interpreter: OpaquePointer?
+    
     override init() {
         super.init()
+        setupTensorFlowLite()
+    }
+    
+    private func setupTensorFlowLite() {
+        guard let modelPath = Bundle.main.path(forResource: "facenet_512", ofType: "tflite") else {
+            print("❌ facenet_512.tflite model not found in bundle")
+            return
+        }
+        
+        // Create interpreter using C API
+        let options = TfLiteInterpreterOptionsCreate()
+        TfLiteInterpreterOptionsSetNumThreads(options, 4)
+        
+        interpreter = TfLiteInterpreterCreate(TfLiteModelCreateFromFile(modelPath), options)
+        
+        if interpreter != nil {
+            let status = TfLiteInterpreterAllocateTensors(interpreter)
+            if status == kTfLiteOk {
+                print("✅ TensorFlow Lite model loaded successfully")
+            } else {
+                print("❌ Failed to allocate tensors: \(status)")
+                TfLiteInterpreterDelete(interpreter)
+                interpreter = nil
+            }
+        }
+        
+        TfLiteInterpreterOptionsDelete(options)
+    }
+    
+    deinit {
+        if let interpreter = interpreter {
+            TfLiteInterpreterDelete(interpreter)
+        }
     }
     
     // MARK: - RCTEventEmitter overrides
@@ -271,22 +312,133 @@ extension MobileFaceNet {
     }
     
     private func generateFaceEmbeddings(from image: UIImage) -> [Float] {
-        // Simplified embeddings generation
-        // In a real implementation, you'd use a face recognition model like FaceNet
-        guard let cgImage = image.cgImage else { return [] }
-        
-        // Create a simple feature vector based on image properties
-        let width = cgImage.width
-        let height = cgImage.height
-        let aspectRatio = Float(width) / Float(height)
-        
-        // Generate 128-dimensional embedding (simplified)
-        var embeddings: [Float] = []
-        for i in 0..<128 {
-            embeddings.append(Float.random(in: -1...1) * aspectRatio * Float(i % 10))
+        guard let interpreter = self.interpreter else {
+            print("❌ TensorFlow Lite interpreter not available")
+            return []
         }
         
-        return embeddings
+        // Scale bitmap to 160x160 (exact same as Android)
+        let scaledImage = image.resized(to: CGSize(width: MobileFaceNet.INPUT_IMAGE_SIZE, height: MobileFaceNet.INPUT_IMAGE_SIZE))
+        
+        // Normalize image exactly like Android: (pixel - 127.5) / 128.0
+        guard let normalizedData = normalizeImage(scaledImage) else {
+            print("❌ Failed to normalize image")
+            return []
+        }
+        
+        // Get input tensor
+        let inputTensor = TfLiteInterpreterGetInputTensor(interpreter, 0)
+        guard inputTensor != nil else {
+            print("❌ Failed to get input tensor")
+            return []
+        }
+        
+        // Copy input data
+        let inputData = Data(bytes: normalizedData, count: normalizedData.count * MemoryLayout<Float>.size)
+        let copyStatus = inputData.withUnsafeBytes { bytes in
+            TfLiteTensorCopyFromBuffer(inputTensor, bytes.bindMemory(to: UInt8.self).baseAddress, inputData.count)
+        }
+        
+        guard copyStatus == kTfLiteOk else {
+            print("❌ Failed to copy input data: \(copyStatus)")
+            return []
+        }
+        
+        // Run inference
+        let invokeStatus = TfLiteInterpreterInvoke(interpreter)
+        guard invokeStatus == kTfLiteOk else {
+            print("❌ Failed to invoke interpreter: \(invokeStatus)")
+            return []
+        }
+        
+        // Get output tensor
+        let outputTensor = TfLiteInterpreterGetOutputTensor(interpreter, 0)
+        guard outputTensor != nil else {
+            print("❌ Failed to get output tensor")
+            return []
+        }
+        
+        // Read output data
+        let outputData = TfLiteTensorData(outputTensor)
+        let outputSize = TfLiteTensorByteSize(outputTensor)
+        
+        var embeddings = [Float](repeating: 0, count: MobileFaceNet.EMBEDDING_SIZE)
+        embeddings.withUnsafeMutableBytes { bytes in
+            memcpy(bytes.baseAddress, outputData, outputSize)
+        }
+        
+        // L2 normalize the embeddings (exactly like Android)
+        let normalizedEmbeddings = l2Normalize(embeddings)
+        
+        return normalizedEmbeddings
+    }
+    
+    // Exact same normalization as Android: (pixel - 127.5) / 128.0
+    private func normalizeImage(_ image: UIImage) -> [Float]? {
+        guard let cgImage = image.cgImage else { return nil }
+        
+        let width = MobileFaceNet.INPUT_IMAGE_SIZE
+        let height = MobileFaceNet.INPUT_IMAGE_SIZE
+        
+        let colorSpace = CGColorSpaceCreateDeviceRGB()
+        let bytesPerPixel = 4
+        let bytesPerRow = bytesPerPixel * width
+        let bitsPerComponent = 8
+        
+        var pixelData = [UInt8](repeating: 0, count: width * height * bytesPerPixel)
+        
+        let context = CGContext(
+            data: &pixelData,
+            width: width,
+            height: height,
+            bitsPerComponent: bitsPerComponent,
+            bytesPerRow: bytesPerRow,
+            space: colorSpace,
+            bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
+        )
+        
+        context?.draw(cgImage, in: CGRect(x: 0, y: 0, width: width, height: height))
+        
+        // FaceNet-512 normalization parameters (exactly like Android)
+        let imageMean: Float = 127.5
+        let imageStd: Float = 128.0
+        
+        var normalizedPixels = [Float]()
+        normalizedPixels.reserveCapacity(width * height * 3)
+        
+        for y in 0..<height {
+            for x in 0..<width {
+                let pixelIndex = (y * width + x) * bytesPerPixel
+                
+                let r = Float(pixelData[pixelIndex])
+                let g = Float(pixelData[pixelIndex + 1])
+                let b = Float(pixelData[pixelIndex + 2])
+                
+                // Apply exact same normalization as Android
+                normalizedPixels.append((r - imageMean) / imageStd)
+                normalizedPixels.append((g - imageMean) / imageStd)
+                normalizedPixels.append((b - imageMean) / imageStd)
+            }
+        }
+        
+        return normalizedPixels
+    }
+    
+    // Exact same L2 normalization as Android
+    private func l2Normalize(_ embeddings: [Float]) -> [Float] {
+        let epsilon: Double = 1e-10
+        
+        // Calculate square sum
+        var squareSum: Double = 0
+        for value in embeddings {
+            squareSum += Double(value * value)
+        }
+        
+        // Calculate norm
+        let norm = sqrt(max(squareSum, epsilon))
+        
+        // Normalize
+        return embeddings.map { Float(Double($0) / norm) }
     }
     
     private func calculateSimilarity(embeddings1: [Float], embeddings2: [Float]) -> Float {
@@ -523,6 +675,24 @@ extension MobileFaceNet {
     private func getAssetPath(asset: PHAsset) -> String? {
         // This is a simplified version - getting the actual file path from PHAsset is complex
         return "content://\(asset.localIdentifier)"
+    }
+}
+
+// MARK: - Helper Extensions
+
+extension UIImage {
+    func resized(to size: CGSize) -> UIImage {
+        return UIGraphicsImageRenderer(size: size).image { _ in
+            draw(in: CGRect(origin: .zero, size: size))
+        }
+    }
+}
+
+extension Data {
+    func toArray<T>(type: T.Type) -> [T] where T: ExpressibleByIntegerLiteral {
+        var array = Array<T>(repeating: 0, count: self.count / MemoryLayout<T>.stride)
+        _ = array.withUnsafeMutableBytes { copyBytes(to: $0) }
+        return array
     }
 }
 

@@ -395,7 +395,7 @@ extension MobileFaceNet {
         providedImagePath: String,
         providedFacePath: String,
         index: Int
-    ) throws -> [String: Any]? {
+    ) async throws -> [String: Any]? {
         
         let processStart = CFAbsoluteTimeGetCurrent()
         

@@ -4483,6 +4483,9 @@ PODS:
     - SDWebImage/Core (~> 5.17)
   - simdjson (3.9.4)
   - SocketRocket (0.7.1)
+  - TensorFlowLiteC (2.17.0):
+    - TensorFlowLiteC/Core (= 2.17.0)
+  - TensorFlowLiteC/Core (2.17.0)
   - TOCropViewController (2.7.4)
   - UXCam (3.6.24)
   - VisionCamera (4.6.4):
@@ -4660,6 +4663,7 @@ DEPENDENCIES:
   - RNSVG (from `../node_modules/react-native-svg`)
   - RNUxcam (from `../node_modules/react-native-ux-cam`)
   - "simdjson (from `/Users/aamir/Desktop/work/app/node_modules/@nozbe/simdjson`)"
+  - TensorFlowLiteC
   - VisionCamera (from `../node_modules/react-native-vision-camera`)
   - "WatermelonDB (from `../node_modules/@nozbe/watermelondb`)"
   - WebEngage
@@ -4716,6 +4720,7 @@ SPEC REPOS:
     - SDWebImageAVIFCoder
     - SDWebImageWebPCoder
     - SocketRocket
+    - TensorFlowLiteC
     - TOCropViewController
     - UXCam
     - WebEngage
@@ -5244,6 +5249,7 @@ SPEC CHECKSUMS:
   SDWebImageWebPCoder: e38c0a70396191361d60c092933e22c20d5b1380
   simdjson: 7bb9e33d87737cec966e7b427773c67baa4458fe
   SocketRocket: d4aabe649be1e368d1318fdf28a022d714d65748
+  TensorFlowLiteC: eac6d689a8d391d1b202dc59e3d9165ba64aaf73
   TOCropViewController: 80b8985ad794298fb69d3341de183f33d1853654
   UXCam: 399faac85541b992709358b30a318137a0ca8b07
   VisionCamera: f56eaedde0d3fa095143b78374d29e89e71735f9
@@ -5251,6 +5257,6 @@ SPEC CHECKSUMS:
   WebEngage: 3b102c786b26b12e613b5d24462af8a5d359e98d
   Yoga: 50518ade05048235d91a78b803336dbb5b159d5d
 
-PODFILE CHECKSUM: ec9652e82177e4a746ec981d7cdcfc72ede8ecb7
+PODFILE CHECKSUM: cff9bc7a0c0a06849a16a457ee11d96fa46c2ed9
 
 COCOAPODS: 1.16.2
