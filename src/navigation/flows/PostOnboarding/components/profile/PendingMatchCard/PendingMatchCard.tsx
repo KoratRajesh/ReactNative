@@ -451,7 +451,8 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
 
     const haveFreeCompliment: boolean =
       (config?.isFreeComplimentAvailable ?? false) &&
-      !(config?.shownFreeComplimentAddedHeader ?? false);
+      !(config?.shownFreeComplimentAddedHeader ?? false) &&
+      variant === 'green';
     const [showFreeCompliment, setShowFreeCompliment] =
       useState(haveFreeCompliment);
 
