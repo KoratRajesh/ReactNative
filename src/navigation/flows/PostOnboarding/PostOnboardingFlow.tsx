@@ -172,7 +172,7 @@ import { rejectedMessageText } from '../Common/ScreenWrappers/RejectedPhotoWrapp
 import remoteConfig from '@react-native-firebase/remote-config';
 import { transformRawChatRoom } from '@hooks/chatData/utils';
 import { useDevCycleClient } from '@devcycle/react-native-client-sdk';
-import { useNavigation, useNavigationState } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import { useRealm } from '@realm/react';
 import PreferencesScreen from './screens/Preferences';
 import { PreferenceTypes } from './screens/Preferences/types';
@@ -187,6 +187,7 @@ import {
   behaviorScoreToast,
   BehaviorScoreToastProvider,
 } from './screens/BehaviorScore/components/Toast';
+import useNavigationStateQuery from '@hooks/useNavigationStateQuery';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
 const hideSYSuccessToast = [
@@ -406,6 +407,11 @@ const PostOnboardingFlow = () => {
   const authToken = useAuth((auth) => auth.token);
   useAvailableCommunitiesQuery({});
   useAIPromptsQuery({});
+
+  const { data: navigationState } = useNavigationStateQuery({
+    select: (data) => data.state,
+  });
+
   const { mutateAsync } = useVerifyPendingPurchasesMutation({});
   const { updateMatchesData } = useUpdateSchmoozedYouMatches();
   const { mutateAsync: snapchatMutate } = useSendSnapchatEventMutation({});
@@ -416,8 +422,6 @@ const PostOnboardingFlow = () => {
   const { data: notificationChannels } = useNotificationChannelQuery();
 
   useFetchProducts();
-
-  const state = useNavigationState((state) => state);
 
   const { mutate: initMutate } = useInitDataMutation();
   const [showResetModal, setShowResetModal] = useState(false);
@@ -2154,29 +2158,49 @@ const PostOnboardingFlow = () => {
   };
 
   const startUxCamRecordingIfEligible = useCallback(async () => {
-    if (
-      state &&
-      (!state.routes[state.routes.length - 1].params ||
-        state.routes[state.routes.length - 1].params['screen'] !==
-          'NonCSChatMessagesList')
-    ) {
-      console.log('startUxCamRecordingIfEligible');
-      if (user?.allowUxCamRecording ?? true) AnalyticsManager.startRecording();
+    if (!navigationState?.routes) return;
+
+    // Get the current route (last route in the stack)
+    const currentRoute =
+      navigationState.routes[navigationState.routes.length - 1];
+
+    // Check if we're in ChatMessages screen
+    if (currentRoute.name === 'ChatMessages') {
+      // Get the nested state from ChatMessages
+      const chatMessagesState = currentRoute.state;
+
+      // Check if the current screen in ChatMessages is NonCSChatMessagesList
+      if (chatMessagesState?.routes && chatMessagesState.routes.length > 0) {
+        const currentChatScreen =
+          chatMessagesState.routes[chatMessagesState.index || 0];
+        const isInNonCSChatMessagesList =
+          currentChatScreen.name === 'NonCSChatMessagesList';
+
+        if (!isInNonCSChatMessagesList) {
+          if (user?.allowUxCamRecording ?? true)
+            AnalyticsManager.startRecording();
+        } else {
+          RNUxcam.default.pauseScreenRecording();
+        }
+      }
     } else {
-      RNUxcam.default.pauseScreenRecording();
+      // Not in ChatMessages, so we can record
+
+      if (user?.allowUxCamRecording ?? true) AnalyticsManager.startRecording();
     }
+
     checkedForUXCam.current = true;
-  }, [state, user?.allowUxCamRecording]);
+  }, [navigationState, user?.allowUxCamRecording]);
 
   useEffect(() => {
     primitiveStorage.set(StorageKeys.IsOnboardingComplete, true);
     if (checkedForUXCam.current) return;
-    if (!state) return;
+    if (!navigationState) return;
     checkedForUXCam.current = true;
     Promise.resolve(() => setTimeout(() => {}, 2000)).then(() => {
       startUxCamRecordingIfEligible();
     });
-  }, [state, startUxCamRecordingIfEligible]);
+  }, [navigationState, startUxCamRecordingIfEligible]);
 
   useEffect(() => {
     const handleAppStateChange = (nextAppState: AppStateStatus) => {
