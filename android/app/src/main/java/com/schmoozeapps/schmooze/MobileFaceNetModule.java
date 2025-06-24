@@ -21,6 +21,7 @@ import com.facebook.react.bridge.ReactApplicationContext;
 import com.facebook.react.bridge.ReactContextBaseJavaModule;
 import com.facebook.react.bridge.ReactMethod;
 import com.facebook.react.module.annotations.ReactModule;
+import com.facebook.react.modules.core.RCTNativeAppEventEmitter;
 import java.io.ByteArrayOutputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -49,6 +50,9 @@ import com.facebook.react.bridge.WritableArray;
 import com.facebook.react.bridge.WritableMap;
 import com.facebook.react.bridge.Arguments;
 import java.io.File;
+import com.facebook.react.modules.core.DeviceEventManagerModule;
+import android.os.Handler;
+import android.os.Looper;
 
 import io.objectbox.query.ObjectWithScore;
 
@@ -71,6 +75,45 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
     @NonNull
     public String getName() {
         return NAME;
+    }
+    
+ 
+    private void emitProgressEvent(String eventName, WritableMap data) {
+        try {
+            ReactApplicationContext reactContext = getReactApplicationContext();
+            if (reactContext != null) {
+                System.out.println(">>emitProgressEvent--Emitting event: " + eventName + " with data: " + data.toString());
+                
+                // For New Architecture, use RCTNativeAppEventEmitter
+                Handler mainHandler = new Handler(Looper.getMainLooper());
+                mainHandler.post(() -> {
+                    try {
+                        reactContext
+                            .getJSModule(RCTNativeAppEventEmitter.class)
+                            .emit(eventName, data);
+                        System.out.println(">>emitProgressEvent--Event emitted successfully with RCTNativeAppEventEmitter: " + eventName);
+                    } catch (Exception e) {
+                        System.err.println(">>emitProgressEvent--Error with RCTNativeAppEventEmitter, trying DeviceEventManagerModule: " + e.getMessage());
+                        
+                        // Fallback to old approach
+                        try {
+                            reactContext
+                                .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter.class)
+                                .emit(eventName, data);
+                            System.out.println(">>emitProgressEvent--Event emitted successfully with DeviceEventManagerModule: " + eventName);
+                        } catch (Exception e2) {
+                            System.err.println(">>emitProgressEvent--Both event emission methods failed: " + e2.getMessage());
+                            e2.printStackTrace();
+                        }
+                    }
+                });
+            } else {
+                System.err.println(">>emitProgressEvent--ReactApplicationContext is null");
+            }
+        } catch (Exception e) {
+            System.err.println(">>emitProgressEvent--Error emitting progress event: " + e.getMessage());
+            e.printStackTrace();
+        }
     }
     public static List<String> getTop500ImagePaths(Context context) {
         List<String> imagePaths = new ArrayList<>();
@@ -254,9 +297,9 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
 
 
     }
-
     @ReactMethod
     public void compare(String providedImagePath, Promise promise){
+        mobileFaceNet.removeEmbeddings();
         try{
             long startTime = System.currentTimeMillis();
             WritableArray res = Arguments.createArray();
@@ -302,38 +345,61 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
             }
             
             // Parallel processing setup
-            int numThreads = Math.min(8, Math.max(2, Runtime.getRuntime().availableProcessors()));
+            int availableCores = Runtime.getRuntime().availableProcessors();
+            int numThreads = (int) (double) (availableCores / 2);//Math.min(8, Math.max(2, Runtime.getRuntime().availableProcessors()));
             ExecutorService executor = Executors.newFixedThreadPool(numThreads);
             System.out.println(">>compare--Using " + numThreads + " threads for parallel processing");
 
             try {
-                int BATCH_SIZE = 300;
+                int BATCH_SIZE = 10;
                 int totalBatches = (int) Math.ceil(imagePaths.size() / (double) BATCH_SIZE);
                 
+                // Emit initial progress event
+                WritableMap initialProgressData = Arguments.createMap();
+                initialProgressData.putInt("totalImages", imagePaths.size());
+                initialProgressData.putInt("totalBatches", totalBatches);
+                initialProgressData.putInt("batchSize", BATCH_SIZE);
+                initialProgressData.putInt("numThreads", numThreads);
+                initialProgressData.putString("status", "started");
+                emitProgressEvent("FaceComparisonStarted", initialProgressData);
+                
                 for (int batchIndex = 0; batchIndex < totalBatches; batchIndex++) {
+                    long batchStartTime = System.currentTimeMillis();
+                    
                     // Check memory before processing batch
                     MemoryCheckResult memoryCheck = checkMemoryAvailability();
                     
                     if (!memoryCheck.hasSufficientMemory) {
                         System.out.println(">>compare--Insufficient memory detected. " + memoryCheck.message);
-                        
+
                         // Try to free memory
                         System.gc();
                         try {
                             Thread.sleep(1000); // Give GC time to work
                         } catch (InterruptedException e) {
+                            System.out.println(">>landed to catch1");
                             Thread.currentThread().interrupt();
                         }
-                        
+
                         // Recheck memory after GC
                         memoryCheck = checkMemoryAvailability();
-                        
+
                         if (!memoryCheck.hasSufficientMemory) {
-                            System.out.println(">>compare--Final memory state: " + memoryCheck.message);
-                            break;
+                            if(memoryCheck.availableMemoryMB<10){
+                                System.out.println(">>compare--Final memory state2: " + memoryCheck.message);
+                                break;
+                            }else{
+                                System.gc();
+                                try {
+                                    Thread.sleep(1000); // Give GC time to work
+                                } catch (InterruptedException e) {
+                                    System.out.println(">>landed to catch2");
+                                    Thread.currentThread().interrupt();
+                                }
+                            }
                         }
                     }
-                    
+
                     int startIdx = batchIndex * BATCH_SIZE;
                     int endIdx = Math.min(startIdx + BATCH_SIZE, imagePaths.size());
                     
@@ -363,6 +429,30 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
 
                     CompletableFuture<Void> batchCompletion = CompletableFuture.allOf(batchFutures.toArray(new CompletableFuture[0]));
                     batchCompletion.get(300, TimeUnit.SECONDS);
+                    
+                    // Emit progress event after batch completion
+                    long batchEndTime = System.currentTimeMillis();
+                    double batchProcessingTimeInSec = (double) (batchEndTime - batchStartTime) / 1000;
+                    
+                    WritableMap progressData = Arguments.createMap();
+                    progressData.putInt("currentBatch", batchIndex + 1);
+                    progressData.putInt("totalBatches", totalBatches);
+                    progressData.putInt("imagesProcessedInBatch", endIdx - startIdx);
+                    progressData.putInt("totalImagesProcessed", endIdx);
+                    progressData.putInt("totalImages", imagePaths.size());
+                    progressData.putDouble("batchProcessingTimeInSec", batchProcessingTimeInSec);
+                    progressData.putDouble("progressPercent", ((double) (batchIndex + 1) / totalBatches) * 100);
+                    progressData.putString("memoryUsage", String.format("%.1f%%", memoryCheck.memoryUsagePercent));
+                    progressData.putString("memoryMessage", memoryCheck.message);
+                    
+                    double avgBatchTime = (double) (batchEndTime - startTime) / (batchIndex + 1) / 1000;
+                    double estimatedTimeRemaining = avgBatchTime * (totalBatches - batchIndex - 1);
+                    progressData.putDouble("estimatedTimeRemainingInSec", estimatedTimeRemaining);
+                    WritableMap batchData = getProgressData(providedFaceEmbeddings, photoScore);
+                    batchData.putMap("progressData", progressData);
+                    System.out.println(">>here we go");
+                    emitProgressEvent("FaceComparisonProgress", batchData);
+                    System.out.println(">>here we go--2");
                 }
 
                 System.out.println(">>compare--Parallel processing completed for " + imagePaths.size() + " images");
@@ -401,7 +491,15 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
                 embeddingsResult.putString("matchedImagePath", imageEmbeddingsObjectBox.galleryImagePath);
                 embeddingsResult.putString("score", String.valueOf(objectWithScore.getScore()));
                 embeddingsResult.putString("timeTakenToProcessEachImageInSec", String.valueOf(imageEmbeddingsObjectBox.timeTakenToProcessEachImage));
-                embeddingsResult.putMap("photoQuality", photoScore.get(imageEmbeddingsObjectBox.galleryImagePath));
+                
+                // Create a copy of the photo quality data to avoid "Map already consumed" error
+                WritableMap originalPhotoQuality = photoScore.get(imageEmbeddingsObjectBox.galleryImagePath);
+                if (originalPhotoQuality != null) {
+                    embeddingsResult.putMap("photoQuality", copyWritableMap(originalPhotoQuality));
+                } else {
+                    embeddingsResult.putMap("photoQuality", Arguments.createMap());
+                }
+                
                 res.pushMap(embeddingsResult);
             }
             providedFaceBitmap.recycle();
@@ -424,7 +522,76 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
 
         }catch (Exception e){
             System.out.println("new compare error:"+ e.getMessage());
+            
+            // Emit error event
+            WritableMap errorData = Arguments.createMap();
+            errorData.putString("status", "error");
+            errorData.putString("error", e.getMessage());
+            emitProgressEvent("FaceComparisonError", errorData);
+            
             promise.reject("COMPARISON_ERROR", e.getMessage());
+        }
+    }
+    /**
+     * Helper method to copy a WritableMap to avoid "Map already consumed" errors
+     */
+    private WritableMap copyWritableMap(WritableMap original) {
+        try {
+            WritableMap copy = Arguments.createMap();
+            // Since we know the structure of photoQuality map, we'll copy the known fields
+            if (original.hasKey("faceDetectedScore")) copy.putInt("faceDetectedScore", original.getInt("faceDetectedScore"));
+            if (original.hasKey("faceSizeScore")) copy.putInt("faceSizeScore", original.getInt("faceSizeScore"));
+            if (original.hasKey("faceCenteringScore")) copy.putInt("faceCenteringScore", original.getInt("faceCenteringScore"));
+            if (original.hasKey("eyeContactScore")) copy.putInt("eyeContactScore", original.getInt("eyeContactScore"));
+            if (original.hasKey("smileScore")) copy.putInt("smileScore", original.getInt("smileScore"));
+            if (original.hasKey("brightnessScore")) copy.putInt("brightnessScore", original.getInt("brightnessScore"));
+            if (original.hasKey("sharpnessScore")) copy.putInt("sharpnessScore", original.getInt("sharpnessScore"));
+            if (original.hasKey("groupShotPenalty")) copy.putInt("groupShotPenalty", original.getInt("groupShotPenalty"));
+            if (original.hasKey("selfiePenalty")) copy.putInt("selfiePenalty", original.getInt("selfiePenalty"));
+            if (original.hasKey("shirtlessPenalty")) copy.putInt("shirtlessPenalty", original.getInt("shirtlessPenalty"));
+            if (original.hasKey("backgroundPenalty")) copy.putInt("backgroundPenalty", original.getInt("backgroundPenalty"));
+            if (original.hasKey("totalScore")) copy.putInt("totalScore", original.getInt("totalScore"));
+            if (original.hasKey("faceCount")) copy.putInt("faceCount", original.getInt("faceCount"));
+            if (original.hasKey("faceSizeRatio")) copy.putDouble("faceSizeRatio", original.getDouble("faceSizeRatio"));
+            if (original.hasKey("brightness")) copy.putDouble("brightness", original.getDouble("brightness"));
+            if (original.hasKey("sharpness")) copy.putDouble("sharpness", original.getDouble("sharpness"));
+            if (original.hasKey("error")) copy.putString("error", original.getString("error"));
+            return copy;
+        } catch (Exception e) {
+            System.err.println("Error copying WritableMap: " + e.getMessage());
+            return Arguments.createMap();
+        }
+    }
+
+    private WritableMap getProgressData(float[] providedFaceEmbeddings,  Map<String, WritableMap> photoScore){
+        WritableArray res = Arguments.createArray();
+        WritableMap data = Arguments.createMap();
+        try{
+            List<ObjectWithScore<ImageEmbeddingsObjectBox>> temp = mobileFaceNet.getStoredEmbeddings(providedFaceEmbeddings, Integer.MAX_VALUE);
+            for (ObjectWithScore<ImageEmbeddingsObjectBox> objectWithScore : temp) {
+                WritableMap embeddingsResult = Arguments.createMap();
+                ImageEmbeddingsObjectBox imageEmbeddingsObjectBox = objectWithScore.get();
+                embeddingsResult.putString("providedFacePath",imageEmbeddingsObjectBox.providedFacePath);
+                embeddingsResult.putString("matchedFacePath",imageEmbeddingsObjectBox.galleryFacePath);
+                embeddingsResult.putString("providedImagePath", imageEmbeddingsObjectBox.provideImagePath);
+                embeddingsResult.putString("matchedImagePath", imageEmbeddingsObjectBox.galleryImagePath);
+                embeddingsResult.putString("score", String.valueOf(objectWithScore.getScore()));
+                embeddingsResult.putString("timeTakenToProcessEachImageInSec", String.valueOf(imageEmbeddingsObjectBox.timeTakenToProcessEachImage));
+                
+                // Create a copy of the photo quality data to avoid "Map already consumed" error
+                WritableMap originalPhotoQuality = photoScore.get(imageEmbeddingsObjectBox.galleryImagePath);
+                if (originalPhotoQuality != null) {
+                    embeddingsResult.putMap("photoQuality", copyWritableMap(originalPhotoQuality));
+                } else {
+                    embeddingsResult.putMap("photoQuality", Arguments.createMap());
+                }
+                
+                res.pushMap(embeddingsResult);
+            }
+            data.putArray("data", res);
+            return  data;
+        }catch (Exception e){
+            throw new RuntimeException(e);
         }
     }
     private void processGalleryImageForEmbeddings(String matchedImagePath, String providedImagePath, String providedFacePath, int index) {
@@ -1218,8 +1385,7 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
         
         // Memory thresholds
         boolean hasSufficientMemory = availableMemory > 100;
-        boolean isMemoryHealthy = memoryUsagePercent < 75;
-        
+
         String message = String.format("Memory: %dMB/%dMB used (%.1f%%), %dMB available", 
                                      usedMemory, maxMemory, memoryUsagePercent, availableMemory);
         

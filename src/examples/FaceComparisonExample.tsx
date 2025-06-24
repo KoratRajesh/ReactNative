@@ -1,13 +1,70 @@
-import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, Alert, Image, StyleSheet, ScrollView } from 'react-native';
+import React, { useState,useEffect } from 'react';
+import { View, Text, TouchableOpacity, Alert, Image, StyleSheet, ScrollView, NativeModules, NativeEventEmitter } from 'react-native';
 import ImagePicker from 'react-native-image-crop-picker';
 import { MobileFaceNet, FaceComparisonResult } from '../modules';
 import { FaceComparisonData } from 'modules/MobileFaceNet';
+import {DeviceEventEmitter, AppState} from 'react-native';
 
 const FaceComparisonExample: React.FC = () => {
   const [image1Uri, setImage1Uri] = useState<string | null>(null);
   const [comparisonResult, setComparisonResult] = useState<FaceComparisonData | null>(null);
   const [isComparing, setIsComparing] = useState(false);
+  const [totalImages, setTotalImages] = useState(0);
+  const [progressPercent, setProgressPercent] = useState(0);
+  
+  useEffect(() => {
+    console.log('Setting up event listeners for New Architecture...');
+    console.log('NativeModules.MobileFaceNet available:', !!NativeModules.MobileFaceNet);
+    console.log('DeviceEventEmitter available:', !!DeviceEventEmitter);
+    
+    const listeners: any[] = [];
+    
+    const setupEventListeners = () => {     
+      const deviceStartedListener = DeviceEventEmitter.addListener('FaceComparisonStarted', (data) => {
+        console.log(">>FaceComparisonStarted",data);
+        if(data.totalImages){
+          setTotalImages(Number(data.totalImages));
+        }
+      });
+    
+      const deviceProgressListener = DeviceEventEmitter.addListener('FaceComparisonProgress', (data) => {
+          console.log(">>FaceComparisonProgress--data",data);
+          setComparisonResult(data);
+          console.log(">>dataUpdated")
+          if(data?.progressData?.totalImagesProcessed){
+            console.log(">>data.progressData",data.progressData)
+            const totalImagesProcessed = Number(data.progressData?.totalImagesProcessed);
+            const totalImages = Number(data.progressData?.totalImages);
+            const progressPercent = (totalImagesProcessed/totalImages)*100;
+            setProgressPercent(progressPercent);
+          }
+      });
+    
+      const deviceCompletedListener = DeviceEventEmitter.addListener('FaceComparisonCompleted', (data) => {
+        console.log(">>FaceComparisonCompleted",data);
+      });
+    
+      const deviceErrorListener = DeviceEventEmitter.addListener('FaceComparisonError', (data) => {
+        console.log(">>FaceComparisonError",data);
+      });
+      
+      listeners.push(deviceStartedListener, deviceProgressListener, deviceCompletedListener, deviceErrorListener);
+    }
+    setupEventListeners();
+
+    return () => {
+      console.log('Cleaning up event listeners...');
+      listeners.forEach(listener => {
+        try {
+          if (listener && listener.remove) {
+            listener.remove();
+          }
+        } catch (error) {
+          console.log('Error removing listener:', error);
+        }
+      });
+    };
+  }, []);
 
   const selectImage = (imageNumber: 1 | 2) => {
     ImagePicker.openPicker({
@@ -54,6 +111,8 @@ const FaceComparisonExample: React.FC = () => {
 
     return -1;
   }
+
+
   const compareFaces = async () => {
     if (!image1Uri) {
       Alert.alert('Error', 'Please select image');
@@ -100,13 +159,15 @@ const FaceComparisonExample: React.FC = () => {
 
       </View>
 
+
+
       <TouchableOpacity
         style={[styles.button, (!image1Uri || isComparing) && styles.buttonDisabled]}
         onPress={compareFaces}
         disabled={!image1Uri || isComparing}
       >
         <Text style={styles.buttonText}>
-          {isComparing ? 'Comparing...' : 'Compare Faces'}
+          {isComparing ? 'Comparing... '+progressPercent+'%' : 'Compare Faces'}
         </Text>
       </TouchableOpacity>
       <Text>{">0<=1 is valid"}</Text>
