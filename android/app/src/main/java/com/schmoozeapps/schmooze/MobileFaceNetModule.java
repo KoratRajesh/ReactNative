@@ -415,10 +415,10 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
                         CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
                             try {
                                 processGalleryImageForEmbeddings(matchedImagePath, providedImagePath, providedFacePath, index);
-                                WritableMap photoQuality = getPhotoQualityRanking(matchedImagePath);
+                               /* WritableMap photoQuality = getPhotoQualityRanking(matchedImagePath);
                                 synchronized (photoScore) {
                                     photoScore.put(matchedImagePath, photoQuality);
-                                }
+                                }*/
                             } catch (Exception e) {
                                 System.err.println(">>compare--Error processing image " + index + ": " + e.getMessage());
                             }
@@ -579,12 +579,12 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
                 embeddingsResult.putString("timeTakenToProcessEachImageInSec", String.valueOf(imageEmbeddingsObjectBox.timeTakenToProcessEachImage));
                 
                 // Create a copy of the photo quality data to avoid "Map already consumed" error
-                WritableMap originalPhotoQuality = photoScore.get(imageEmbeddingsObjectBox.galleryImagePath);
+                /*WritableMap originalPhotoQuality = photoScore.get(imageEmbeddingsObjectBox.galleryImagePath);
                 if (originalPhotoQuality != null) {
                     embeddingsResult.putMap("photoQuality", copyWritableMap(originalPhotoQuality));
                 } else {
                     embeddingsResult.putMap("photoQuality", Arguments.createMap());
-                }
+                }*/
                 
                 res.pushMap(embeddingsResult);
             }
@@ -751,10 +751,10 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
         if (selectedFace == null) {
             return null;
         }
-        Map<String, String>  photoDetailsMap = getPhototAndBackgroundRanks(originalBitmap, selectedFace, faces.size());
+//        Map<String, String>  photoDetailsMap = getPhototAndBackgroundRanks(originalBitmap, selectedFace, faces.size());
 
         Bitmap croppedFaceBitmap =  cropFaceWithPadding(originalBitmap, selectedFace.getBoundingBox());
-        return new Pair<Map<String, String>, Bitmap>(photoDetailsMap, croppedFaceBitmap);
+        return new Pair<Map<String, String>, Bitmap>(null, croppedFaceBitmap);
 
     }
 

@@ -137,7 +137,7 @@ const FaceComparisonExample: React.FC = () => {
     setImage1Uri(null);
     setComparisonResult(null);
   };
-  console.log('comparisonResult', comparisonResult);
+  // console.log('comparisonResult', comparisonResult);
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Face Comparison Example</Text>
