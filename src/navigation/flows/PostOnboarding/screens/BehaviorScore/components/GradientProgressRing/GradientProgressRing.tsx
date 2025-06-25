@@ -59,6 +59,17 @@ const GradientProgressRing = ({
           </Defs>
         )}
 
+        <Circle
+          cx={64}
+          cy={64}
+          fill="none"
+          r={62.5}
+          stroke="black"
+          strokeDasharray={392}
+          strokeLinecap="round"
+          strokeWidth={5}
+        />
+
         <AnimatedCircle
           animatedProps={circleProps}
           cx={64}
@@ -66,7 +77,7 @@ const GradientProgressRing = ({
           r={62.5}
           strokeDasharray={392}
           strokeLinecap="round"
-          strokeWidth={3.5}
+          strokeWidth={5}
           stroke={
             gradientColors?.length >= 2 ? 'url(#progressGradient)' : color
           }
