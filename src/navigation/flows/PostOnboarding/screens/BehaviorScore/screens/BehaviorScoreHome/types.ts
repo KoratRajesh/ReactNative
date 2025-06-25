@@ -10,3 +10,8 @@ export type Props = CompositeScreenProps<
   >,
   NativeStackScreenProps<PostOnboardingFlowStackParamList>
 >;
+
+export interface WhoDoYouWantToBeProps {
+  onTapRedFlag: () => void;
+  onTapGreenFlag: () => void;
+}

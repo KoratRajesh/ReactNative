@@ -1,5 +1,5 @@
-import { Props } from './types';
-import { View } from 'react-native';
+import { Props, WhoDoYouWantToBeProps } from './types';
+import { Pressable, View } from 'react-native';
 import {
   ArrowIcon,
   BackWithShaftIcon,
@@ -20,6 +20,7 @@ import { GradientBorderCircle } from '../../../UserProfile/screens/UserProfileOv
 import {
   DosDontsBottomSheet,
   ExplainedBehaviourScoreSheet,
+  ScoringCriteriaDetails,
 } from '../../components';
 import FastImage from '@d11/react-native-fast-image';
 import { useUserDetailsQuery } from '@hooks';
@@ -47,6 +48,13 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
 
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack()) navigation.goBack();
+  };
+
+  const onTapGreenFlag = () => {
+    console.log('===>  green');
+  };
+  const onTapRedFlag = () => {
+    console.log('===> red');
   };
 
   const openExplainedBs = () => {
@@ -77,6 +85,7 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
         </View>
         <ScrollView
           bounces={false}
+          contentContainerStyle={[styles.scrollContentStyle]}
           showsVerticalScrollIndicator={false}
           style={scrollWrapperStyle}
         >
@@ -84,7 +93,12 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
             <View style={styles.progressView} />
             <TipsToBecomeGreenFlagView />
           </View>
-          <ScoringCriteriaInfo />
+          <ScoringCriteriaDetails />
+          <HeartDivider />
+          <WhatDoYouWantToBe
+            onTapGreenFlag={onTapGreenFlag}
+            onTapRedFlag={onTapRedFlag}
+          />
         </ScrollView>
         <View style={styles.scoreLogicView}>
           <StyledText style={styles.scoreLogicText} variant="b1-mi">
@@ -124,25 +138,40 @@ const TipsToBecomeGreenFlagView = () => {
   );
 };
 
-const ScoringCriteriaInfo = () => {
+const HeartDivider = () => {
   return (
-    <View style={styles.scoringCriteriaWrap}>
-      <View style={styles.scInsideWrap}>
-        <FastImage
-          source={require('@images/behaviour-score/meter.webp')}
-          style={styles.meterIcon}
-        />
-        <StyledText variant="h3">Scoring criteria</StyledText>
-        {/* <Show when={isDividerVisible}>
-            <FastImage
-              style={styles.heartDivider}
-              source={
-                variant === 'blue'
-                  ? require('@images/match-recommendation-screen/heart-divider-blue.webp')
-                  : require('@images/match-recommendation-screen/heart-divider-green.webp')
-              }
-            />
-          </Show> */}
+    <FastImage
+      source={require('@images/match-recommendation-screen/heart-divider-blue.webp')}
+      style={styles.heartDivider}
+    />
+  );
+};
+
+const WhatDoYouWantToBe = ({
+  onTapGreenFlag,
+  onTapRedFlag,
+}: WhoDoYouWantToBeProps) => {
+  return (
+    <View style={styles.whatWantToBe}>
+      <StyledText variant="h4">Who do you want to be?</StyledText>
+      <StyledText variant="b2-m">🧠 Choose wisely</StyledText>
+      <View style={styles.flagLottieWrapper}>
+        <Pressable onPress={onTapRedFlag}>
+          <AnimatedLottieView
+            autoPlay
+            loop={false}
+            source={require('@lottie/behaviour-score/red-flag.json')}
+            style={styles.greenRedFlagLottie}
+          />
+        </Pressable>
+        <Pressable onPress={onTapGreenFlag}>
+          <AnimatedLottieView
+            autoPlay
+            loop={false}
+            source={require('@lottie/behaviour-score/green-flag.json')}
+            style={styles.greenRedFlagLottie}
+          />
+        </Pressable>
       </View>
     </View>
   );

@@ -3,6 +3,15 @@ import { convertBase100ToHex } from '@utils';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
+  flagLottieWrapper: {
+    flexDirection: 'row',
+    gap: dimensions[10],
+    justifyContent: 'center',
+  },
+  greenRedFlagLottie: {
+    height: 152,
+    width: 100,
+  },
   header: {
     alignItems: 'center',
     backgroundColor: colors.primary.blueShadesBlue_1,
@@ -15,6 +24,11 @@ const styles = StyleSheet.create({
     right: 0,
     zIndex: 2,
   },
+  heartDivider: {
+    alignSelf: 'center',
+    height: 5,
+    width: dimensions[40],
+  },
   infoText: {
     color: colors.background.white,
   },
@@ -26,10 +40,6 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: dimensions[1],
   },
-  meterIcon: {
-    aspectRatio: 1,
-    height: dimensions[5],
-  },
   progressView: {
     aspectRatio: 1,
     backgroundColor: colors.red,
@@ -38,11 +48,8 @@ const styles = StyleSheet.create({
   progrssInfo: {
     alignItems: 'center',
     backgroundColor: colors.primary.blueShadesBlue_1,
-    paddingTop: dimensions[12],
-  },
-  scInsideWrap: {
-    flexDirection: 'row',
-    gap: dimensions[2],
+    gap: dimensions[5],
+    paddingTop: dimensions[14],
   },
   scoreLogicText: {
     color: colors.greenShades.gShadesGreen_3,
@@ -59,9 +66,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 0,
   },
-  scoringCriteriaWrap: {
-    paddingHorizontal: dimensions[5],
-    paddingVertical: dimensions[7],
+  scrollContentStyle: {
+    gap: dimensions[6],
+    paddingBottom: dimensions[24],
   },
   textlottie: {
     flex: 1,
@@ -82,6 +89,14 @@ const styles = StyleSheet.create({
     color: colors.typography.blueDisabled,
     flex: 1,
     textAlign: 'center',
+  },
+  whatWantToBe: {
+    alignItems: 'center',
+    backgroundColor: colors.common.white,
+    borderRadius: borderRadii.lg,
+    gap: dimensions[1],
+    marginHorizontal: dimensions[5],
+    paddingVertical: dimensions[3],
   },
   wrapper: {
     flex: 1,

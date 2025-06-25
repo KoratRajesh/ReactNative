@@ -83,6 +83,8 @@ const colors = {
     cta: '#1576B8',
   },
   semantics: {
+    typoRed: '#BA2512',
+    typoGreen: '#19784A',
     neumRed: '#F0CEC7',
     cinnamonRed: '#EA3822',
     cinnamonRedRed_1: '#FFA59A',
