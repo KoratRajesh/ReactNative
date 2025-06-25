@@ -93,9 +93,11 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
         public final long processingTime;
         public final boolean success;
         public final String error;
+        public final String providedImagePath;
+        public final String providedFacePath;
 
         public ProcessingResult(String imagePath, int index, float[] embeddings, String facePath,
-                long processingTime, boolean success, String error) {
+                long processingTime, boolean success, String error, String providedImagePath, String providedFacePath) {
             this.imagePath = imagePath;
             this.index = index;
             this.embeddings = embeddings;
@@ -103,6 +105,8 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
             this.processingTime = processingTime;
             this.success = success;
             this.error = error;
+            this.providedImagePath = providedImagePath;
+            this.providedFacePath = providedFacePath;
         }
     }
 
@@ -176,6 +180,50 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
             this.numEmbeddingWorkers = 2; // Model constraint
             this.taskTimeoutMs = 5000;
             this.resultTimeoutMs = 2000;
+        }
+    }
+
+    // Singleton FaceDetector with optimized settings
+    private static FaceDetector faceDetector;
+    private static final Object faceDetectorLock = new Object();
+
+    private static FaceDetector getFaceDetector() {
+        if (faceDetector == null) {
+            synchronized (faceDetectorLock) {
+                if (faceDetector == null) {
+                    FaceDetectorOptions options = new FaceDetectorOptions.Builder()
+                            .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_FAST) // Faster processing
+                            .setLandmarkMode(FaceDetectorOptions.LANDMARK_MODE_NONE)
+                            .setClassificationMode(FaceDetectorOptions.CLASSIFICATION_MODE_NONE)
+                            .setMinFaceSize(0.15f) // Increased minimum face size
+                            .build();
+                    faceDetector = FaceDetection.getClient(options);
+                }
+            }
+        }
+        return faceDetector;
+    }
+
+    // Method to get face detector with different configurations for quality
+    // analysis
+    private static FaceDetector getQualityAnalysisFaceDetector() {
+        // For quality analysis, we need landmarks and classifications
+        FaceDetectorOptions options = new FaceDetectorOptions.Builder()
+                .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_FAST)
+                .setLandmarkMode(FaceDetectorOptions.LANDMARK_MODE_ALL)
+                .setClassificationMode(FaceDetectorOptions.CLASSIFICATION_MODE_ALL)
+                .setMinFaceSize(0.1f)
+                .build();
+        return FaceDetection.getClient(options);
+    }
+
+    // Cleanup method for face detector
+    public static void cleanupFaceDetector() {
+        synchronized (faceDetectorLock) {
+            if (faceDetector != null) {
+                faceDetector.close();
+                faceDetector = null;
+            }
         }
     }
 
@@ -711,10 +759,10 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
                         synchronized (mobileFaceNet) {
                             mobileFaceNet.storeEmbedding(
                                     "face_embedding",
-                                    result.imagePath,
-                                    result.facePath,
-                                    result.imagePath,
-                                    result.facePath,
+                                    result.imagePath, // galleryImagePath
+                                    result.facePath, // galleryFacePath
+                                    result.providedImagePath, // providedImagePath - FIXED!
+                                    result.providedFacePath, // providedFacePath - FIXED!
                                     result.embeddings,
                                     result.processingTime);
                         }
@@ -740,7 +788,8 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
             matchedImageBitmap = getBitmapFromString(task.imagePath);
             if (matchedImageBitmap == null) {
                 return new ProcessingResult(task.imagePath, task.index, null, null,
-                        System.currentTimeMillis() - startTime, false, "Failed to load image");
+                        System.currentTimeMillis() - startTime, false, "Failed to load image",
+                        task.providedImagePath, task.providedFacePath);
             }
 
             // Step 2: Enhance image
@@ -752,7 +801,8 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
 
             if (enhancedBitmap == null) {
                 return new ProcessingResult(task.imagePath, task.index, null, null,
-                        System.currentTimeMillis() - startTime, false, "Failed to enhance image");
+                        System.currentTimeMillis() - startTime, false, "Failed to enhance image",
+                        task.providedImagePath, task.providedFacePath);
             }
 
             // Step 3: Detect and crop face
@@ -762,7 +812,8 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
 
             if (faceResult == null || faceResult.second == null) {
                 return new ProcessingResult(task.imagePath, task.index, null, null,
-                        System.currentTimeMillis() - startTime, false, "No face detected");
+                        System.currentTimeMillis() - startTime, false, "No face detected",
+                        task.providedImagePath, task.providedFacePath);
             }
 
             matchedFaceBitmap = faceResult.second;
@@ -776,15 +827,18 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
 
             if (embeddings.length == 0) {
                 return new ProcessingResult(task.imagePath, task.index, null, matchedFacePath,
-                        System.currentTimeMillis() - startTime, false, "Empty embeddings");
+                        System.currentTimeMillis() - startTime, false, "Empty embeddings",
+                        task.providedImagePath, task.providedFacePath);
             }
 
             return new ProcessingResult(task.imagePath, task.index, embeddings, matchedFacePath,
-                    System.currentTimeMillis() - startTime, true, null);
+                    System.currentTimeMillis() - startTime, true, null,
+                    task.providedImagePath, task.providedFacePath);
 
         } catch (Exception e) {
             return new ProcessingResult(task.imagePath, task.index, null, null,
-                    System.currentTimeMillis() - startTime, false, e.getMessage());
+                    System.currentTimeMillis() - startTime, false, e.getMessage(),
+                    task.providedImagePath, task.providedFacePath);
         } finally {
             // Cleanup bitmaps
             if (matchedImageBitmap != null && !matchedImageBitmap.isRecycled()) {
@@ -854,15 +908,8 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
         }
 
         try {
-            FaceDetectorOptions options = new FaceDetectorOptions.Builder()
-                    .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_ACCURATE)
-                    .setLandmarkMode(FaceDetectorOptions.LANDMARK_MODE_NONE)
-                    .setClassificationMode(FaceDetectorOptions.CLASSIFICATION_MODE_NONE)
-                    .setMinFaceSize(0.1f)
-                    .enableTracking()
-                    .build();
-
-            FaceDetector detector = FaceDetection.getClient(options);
+            // Use the singleton face detector
+            FaceDetector detector = getFaceDetector();
             InputImage image = InputImage.fromBitmap(bitmap, 0);
 
             CountDownLatch latch = new CountDownLatch(1);
@@ -883,7 +930,7 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
                     });
 
             // Wait for face detection to complete (with timeout)
-            boolean completed = latch.await(120, TimeUnit.SECONDS);
+            boolean completed = latch.await(30, TimeUnit.SECONDS);
             if (!completed) {
                 System.err.println("Face detection timed out");
                 return null;
@@ -1252,16 +1299,8 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
         PhotoQualityFeatures features = new PhotoQualityFeatures();
 
         try {
-            // Face detection setup
-            FaceDetectorOptions options = new FaceDetectorOptions.Builder()
-                    .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_ACCURATE)
-                    .setLandmarkMode(FaceDetectorOptions.LANDMARK_MODE_ALL)
-                    .setClassificationMode(FaceDetectorOptions.CLASSIFICATION_MODE_ALL)
-                    .setMinFaceSize(0.1f)
-                    .enableTracking()
-                    .build();
-
-            FaceDetector detector = FaceDetection.getClient(options);
+            // Use the quality analysis face detector
+            FaceDetector detector = getQualityAnalysisFaceDetector();
             InputImage image = InputImage.fromBitmap(bitmap, 0);
 
             CountDownLatch latch = new CountDownLatch(1);
@@ -1614,5 +1653,23 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
         public float backgroundComplexity = 0f;
         public boolean isSelfie = false;
         public Bitmap bitmap;
+    }
+
+    // Add cleanup method to the module
+    @ReactMethod
+    public void cleanup() {
+        try {
+            // Cleanup face detector
+            cleanupFaceDetector();
+
+            // Cleanup MobileFaceNet if needed
+            if (mobileFaceNet != null) {
+                mobileFaceNet.close();
+            }
+
+            System.out.println("MobileFaceNetModule cleanup completed");
+        } catch (Exception e) {
+            System.err.println("Error during cleanup: " + e.getMessage());
+        }
     }
 }
