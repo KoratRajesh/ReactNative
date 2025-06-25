@@ -25,6 +25,7 @@ const Chip = ({
   onIconPress,
   onPress,
   textVariant,
+  iconColor,
   ...props
 }: Props) => {
   const [isPressed, setIsPressed] = useState(false);
@@ -103,7 +104,7 @@ const Chip = ({
   };
 
   const renderedIcon = isValidElement(icon)
-    ? cloneElement(icon, { color: contentColor })
+    ? cloneElement(icon, { color: iconColor ?? contentColor })
     : null;
 
   return (

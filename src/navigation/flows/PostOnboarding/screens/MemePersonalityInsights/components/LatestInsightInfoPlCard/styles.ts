@@ -51,6 +51,9 @@ const styles = StyleSheet.create({
   graphics: {
     height: dimensions[11],
   },
+  headerWrap: {
+    gap: dimensions[3],
+  },
   infoWrap: {
     gap: dimensions[2],
     paddingBottom: dimensions[3],
@@ -95,6 +98,9 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     position: 'absolute',
     top: -9999,
+  },
+  title: {
+    color: colors.typography.vampireBlack,
   },
   titleText: {
     color: colors.common.white,

@@ -6,7 +6,6 @@ const styles = StyleSheet.create({
   circleWrapper: {
     alignItems: 'center',
     aspectRatio: 1,
-    flex: 1,
     justifyContent: 'center',
     position: 'relative',
   },
@@ -23,13 +22,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'center',
     gap: 8,
-    position: 'absolute',
   },
   imageWrapper: {
-    aspectRatio: 1 / 1,
+    aspectRatio: 1,
     backgroundColor: colors.common.white,
     borderRadius: borderRadii.full,
-    flex: 1,
   },
   percentRing: StyleSheet.absoluteFillObject,
   tagWrapper: {

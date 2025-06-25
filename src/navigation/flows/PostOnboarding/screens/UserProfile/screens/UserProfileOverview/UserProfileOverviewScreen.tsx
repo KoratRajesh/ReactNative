@@ -7,6 +7,7 @@ import {
   InstagramExploreCard,
   InviteYourCrushCard,
   MonetizationCard,
+  ProfileInfoCard,
   PurchaseCard,
   ValentineOfferCard,
 } from './components';
@@ -18,7 +19,7 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { Dimensions, Modal, Pressable, View } from 'react-native';
+import { Animated, Dimensions, Modal, Pressable, View } from 'react-native';
 import {
   InviteConnectionsBottomSheet,
   MemeOfficerCard,
@@ -48,13 +49,13 @@ import FastImage from '@d11/react-native-fast-image';
 import { InitData, PurchasableGroupTypes } from '@types';
 import { ScrollView } from 'react-native-gesture-handler';
 import Tip from '@components/oasis/Tooltip/Tip';
-import { colors } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import styles from './styles';
 import { useFocusEffect } from '@react-navigation/native';
-import { useSharedValue } from 'react-native-reanimated';
 import { LatestInsightInfoPlCard } from '../../../MemePersonalityInsights/components';
 import { InsightFilter } from '../../../MemePersonalityInsights/components/PiFiltersList/types';
 import { createSelector } from 'reselect';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // Constants
 const CARD_WIDTH = Dimensions.get('window').width * 0.8;
@@ -111,7 +112,10 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   const [type, setType] = useState<PurchasableGroupTypes | ''>('');
   const [invoiceTitle, setInvoiceTitle] = useState('');
   const [isValentineOfferVisible, setIsValentineOfferVisible] = useState(false);
-  const scrollOffset = useSharedValue(0);
+  const { top } = useSafeAreaInsets();
+  const wrapperStyle = {
+    paddingTop: Math.max(top, dimensions[15]),
+  };
 
   // Data fetching with optimized options
   const { data: availableItems } = useFetchAvailableItems({
@@ -391,6 +395,9 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     const ugcCard = (
       <Show when={!!initData?.isUgcEnabled}>
         <View style={styles.memeSectionView}>
+          <StyledText style={styles.myMemesTitle} variant="h4">
+            My memes
+          </StyledText>
           <MemeOfficerCard
             flow="user_profile"
             navigateToCreateHandle={navigateToCreateHandle}
@@ -455,21 +462,42 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     navigateToCreateHandle,
     onPressRate,
   ]);
+  const scrollY = useRef(new Animated.Value(0)).current;
+  const [profileInfoHeight, setProfileInfoHeight] = useState<number>(0);
+  const opacity = scrollY.interpolate({
+    inputRange: [profileInfoHeight - 90, profileInfoHeight - 50],
+    outputRange: [0, 1],
+    extrapolate: 'clamp',
+  });
+  const handleScroll = Animated.event(
+    [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+    { useNativeDriver: false }
+  );
 
   return (
     <BottomSheetProvider>
       <ScreenFrame>
         <View style={styles.wrapper}>
-          <Header scrollOffset={scrollOffset} />
           <ScrollView
             bounces={false}
             showsVerticalScrollIndicator={false}
-            style={styles.listWrapper}
+            style={wrapperStyle}
+            onScroll={handleScroll}
           >
+            <View
+              onLayout={(e) =>
+                setProfileInfoHeight(e.nativeEvent.layout.height)
+              }
+            >
+              <ProfileInfoCard />
+            </View>
             <Show
               when={purchasedAnyItems}
               fallback={
                 <>
+                  <StyledText style={styles.priceCardTitle} variant="h4">
+                    Get the best out of schmooze
+                  </StyledText>
                   <ScrollView
                     ref={paymentCardsRef}
                     horizontal
@@ -517,7 +545,10 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
                 </>
               }
             >
-              <View style={{ paddingHorizontal: 20, paddingTop: 16 }}>
+              <View style={styles.purchaseCardWrap}>
+                <StyledText style={styles.yoursubscriptionTitle} variant="h4">
+                  Your subscription
+                </StyledText>
                 <PurchaseCard
                   navigateToSubscriptionDetails={onPressPremiumCard}
                   onSuccess={onPaymentSuccess}
@@ -541,6 +572,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
               <ValentineOfferCard dismissModal={dismissValentineOffer} />
             </Pressable>
           </Show>
+          <Header opacity={opacity} />
         </View>
         <BottomSheet ref={handleSheetRef} snapPoints={['36%']}>
           <CreateHandleBottomSheet

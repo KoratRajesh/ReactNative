@@ -1,0 +1,19 @@
+// import { NativeStackScreenProps } from '@react-navigation/native-stack';
+// import { PostOnboardingFlowStackParamList } from '../../types';
+
+// export type Props = NativeStackScreenProps<
+//   PostOnboardingFlowStackParamList,
+//   'BehaviorScore'
+// >;
+
+export type BehaviorScoreScreenStackParamList = {
+  BehaviorScoreHome: undefined;
+  RecentScoreImpact: undefined;
+  ScoreDetailScreen: undefined;
+};
+
+export interface ScoreCheckListProps {
+  infoText: string;
+  color: string;
+  score: string;
+}

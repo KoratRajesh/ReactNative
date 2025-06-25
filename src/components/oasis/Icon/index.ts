@@ -95,6 +95,8 @@ export { default as ShareUpside } from './ShareUpside';
 export { default as InstaShareIcon } from './InstaShare';
 export { default as FeedbackIcon } from './Feedback';
 export { default as ComplimentIcon } from './Compliment';
+export { default as DisableIcon } from './Disable';
+export { default as RightIcon } from './Right';
 export type { Props as IconProps } from './types';
 
 export * from './Send';

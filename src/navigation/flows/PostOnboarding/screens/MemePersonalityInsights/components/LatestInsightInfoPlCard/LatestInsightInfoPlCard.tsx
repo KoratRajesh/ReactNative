@@ -82,22 +82,27 @@ const LatestInsightInfoPlCard = ({
 
   if (haveFeedback) {
     return (
-      <Pressable onPress={onTapFeedback}>
-        <View style={styles.feedbackStateWrapper}>
-          <AnimatedLottieView
-            autoPlay
-            loop
-            cacheComposition={false}
-            source={require('@assets/lottie/personality-insights/pi_without_bg.json')}
-            speed={1}
-            style={styles.emptyStateLottie}
-          />
-          <StyledText style={styles.feedbackInfoText} variant="b2-m">
-            We have shared your feedback with Schmooze AI. Keep swiping to
-            improve the prediction about personality 💁🏻
-          </StyledText>
-        </View>
-      </Pressable>
+      <View style={styles.headerWrap}>
+        <StyledText style={styles.title} variant="h4">
+          Your Schmooze personality
+        </StyledText>
+        <Pressable onPress={onTapFeedback}>
+          <View style={styles.feedbackStateWrapper}>
+            <AnimatedLottieView
+              autoPlay
+              loop
+              cacheComposition={false}
+              source={require('@assets/lottie/personality-insights/pi_without_bg.json')}
+              speed={1}
+              style={styles.emptyStateLottie}
+            />
+            <StyledText style={styles.feedbackInfoText} variant="b2-m">
+              We have shared your feedback with Schmooze AI. Keep swiping to
+              improve the prediction about personality 💁🏻
+            </StyledText>
+          </View>
+        </Pressable>
+      </View>
     );
   }
   if (selectedInsight) {
@@ -110,7 +115,14 @@ const LatestInsightInfoPlCard = ({
     );
   }
   return (
-    <SwipeMemesToRevealView onTapSwipeMemesToReveal={onTapSwipeMemesToReveal} />
+    <View style={styles.headerWrap}>
+      <StyledText style={styles.title} variant="h4">
+        Your Schmooze personality
+      </StyledText>
+      <SwipeMemesToRevealView
+        onTapSwipeMemesToReveal={onTapSwipeMemesToReveal}
+      />
+    </View>
   );
 };
 
@@ -206,22 +218,27 @@ const LatestInsightAddToProfileCard = ({
   };
   if (isNotRelatable) {
     return (
-      <Pressable
-        style={styles.fallbackStateWrapper}
-        onPress={() => eventSend('Fallback')}
-      >
-        <AnimatedLottieView
-          autoPlay
-          loop
-          cacheComposition={false}
-          source={require('@assets/lottie/personality-insights/pi_without_bg.json')}
-          speed={1}
-          style={styles.fallbackStateLottie}
-        />
-        <StyledText style={styles.feedbackInfoText} variant="b2-m">
-          {`Swipe memes consciously to get your "Schmooze AI Personality"`}
+      <View style={styles.headerWrap}>
+        <StyledText style={styles.title} variant="h4">
+          Your Schmooze personality
         </StyledText>
-      </Pressable>
+        <Pressable
+          style={styles.fallbackStateWrapper}
+          onPress={() => eventSend('Fallback')}
+        >
+          <AnimatedLottieView
+            autoPlay
+            loop
+            cacheComposition={false}
+            source={require('@assets/lottie/personality-insights/pi_without_bg.json')}
+            speed={1}
+            style={styles.fallbackStateLottie}
+          />
+          <StyledText style={styles.feedbackInfoText} variant="b2-m">
+            {`Swipe memes consciously to get your "Schmooze AI Personality"`}
+          </StyledText>
+        </Pressable>
+      </View>
     );
   }
 

@@ -11,8 +11,8 @@ const styles = StyleSheet.create({
     padding: 16,
     width: 291,
   },
-  listWrapper: { paddingTop: dimensions[2] },
   memeSectionView: {
+    gap: dimensions[3],
     paddingHorizontal: dimensions[5],
   },
   metaText: {
@@ -20,11 +20,13 @@ const styles = StyleSheet.create({
   },
   monetizationWrapper: {
     gap: dimensions[3],
-    marginTop: 8,
     paddingBottom: 4,
     paddingLeft: dimensions[5],
     paddingRight: dimensions[5],
     paddingTop: 4,
+  },
+  myMemesTitle: {
+    color: colors.typography.vampireBlack,
   },
   premiumNudge: {
     backgroundColor: colors.primary.blueShadesBlue_10,
@@ -46,6 +48,16 @@ const styles = StyleSheet.create({
   premiumNudgeWrapper: {
     marginHorizontal: 20,
   },
+  priceCardTitle: {
+    color: colors.typography.vampireBlack,
+    paddingBottom: dimensions[3],
+    paddingHorizontal: dimensions[5],
+    paddingTop: dimensions[7],
+  },
+  purchaseCardWrap: {
+    paddingHorizontal: dimensions[5],
+    paddingTop: dimensions[7],
+  },
   spacingView: {
     height: 20,
   },
@@ -62,6 +74,10 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     flex: 1,
+  },
+  yoursubscriptionTitle: {
+    color: colors.typography.vampireBlack,
+    paddingBottom: dimensions[3],
   },
 });
 

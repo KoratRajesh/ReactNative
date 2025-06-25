@@ -42,6 +42,7 @@ import {
   MemePersonalityInsights,
   MatchFeedbackScreen,
   MediaPreviewsScreen,
+  BehaviorScoreScreen,
 } from './screens';
 
 import {
@@ -368,6 +369,10 @@ const screenConfig = [
     options: {
       animation: 'slide_from_bottom',
     },
+  },
+  {
+    name: 'BehaviorScore',
+    component: BehaviorScoreScreen,
   },
 ] as const;
 

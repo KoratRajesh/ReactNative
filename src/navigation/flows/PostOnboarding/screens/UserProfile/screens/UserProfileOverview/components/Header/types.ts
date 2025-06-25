@@ -1,5 +1,4 @@
-import type { SharedValue } from 'react-native-reanimated';
-
+import { Animated } from 'react-native';
 export interface Props {
-  scrollOffset: Readonly<SharedValue<number>>;
+  opacity: Animated.AnimatedInterpolation<string | number>;
 }

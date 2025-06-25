@@ -1,4 +1,5 @@
 import type {
+  BehaviorScoreScreenStackParamList,
   ChatMessagesScreenStackParamList,
   CsScreenStackParamList,
   DeleteFlowStackParamList,
@@ -212,6 +213,7 @@ type PostOnboardingFlowStackParamList = {
     matchType: 'pending' | 'schmooze';
     profileNudgePrompted?: boolean;
   };
+  BehaviorScore: NavigatorScreenParams<BehaviorScoreScreenStackParamList>;
 };
 
 type ChatroomInterventionData = {

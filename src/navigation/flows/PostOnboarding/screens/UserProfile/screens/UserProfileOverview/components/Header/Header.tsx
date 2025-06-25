@@ -1,89 +1,32 @@
-import { useRef } from 'react';
-import { LayoutChangeEvent, LayoutRectangle, View } from 'react-native';
-import Animated, {
-  Extrapolation,
-  interpolate,
-  useAnimatedStyle,
-  useDerivedValue,
-} from 'react-native-reanimated';
+import { Animated, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
-
 import {
   BackWithShaftIcon,
   BookmarkIcon,
   PreferenceIcon,
   TopNavIconButton,
 } from '@components';
-import Avatar from '../Avatar';
-
-import { colors, dimensions, gradients } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import styles from './styles';
-
-import type { Props } from './types';
 import type { NavigationProp } from '../../types';
 
 import { AnalyticsManager, EventEnum } from '@managers';
-import { LinearGradient } from 'expo-linear-gradient';
-import { useUserDetailsQuery } from '@hooks';
 import { PreferenceTypes } from '@navigation/flows/PostOnboarding/screens/Preferences/types';
+import { Props } from './types';
 
-const EXPANDED_PADDING = dimensions[44];
-const COLLAPSED_PADDING = dimensions[5];
-const COLLAPSE_OFFSET = EXPANDED_PADDING - COLLAPSED_PADDING;
-const AnimatedGradient = Animated.createAnimatedComponent(LinearGradient);
-const Header = ({ scrollOffset }: Props) => {
-  const { data: percentComplete = 10 } = useUserDetailsQuery({
-    select: (data) => data.profileCompletionPercentage,
-  });
-
-  const navigation = useNavigation<NavigationProp>();
-
-  const collapseProgress = useDerivedValue(() => {
-    return interpolate(
-      scrollOffset.value,
-      [0, COLLAPSE_OFFSET],
-      [0, 1],
-      Extrapolation.CLAMP
-    );
-  });
-
+const Header = ({ opacity }: Props) => {
   const { top } = useSafeAreaInsets();
-  const wrapperStyle = useAnimatedStyle(() => {
-    return {
-      paddingTop: Math.max(top, dimensions[12]),
-      paddingBottom: EXPANDED_PADDING,
-    };
-  });
-  const avatarLayoutRef = useRef<LayoutRectangle | null>(null);
-
-  const barLayoutHandler = ({ nativeEvent }: LayoutChangeEvent) => {
-    const buttonAvatarGap = dimensions[4];
-    const horizontalOffset = nativeEvent.layout.height + buttonAvatarGap;
-
-    avatarLayoutRef.current = {
-      height: nativeEvent.layout.height,
-      y: 0,
-      width: nativeEvent.layout.width,
-      x: horizontalOffset,
-    };
+  const wrapperStyle = {
+    paddingTop: Math.max(top, dimensions[12]),
+    paddingBottom: dimensions[3],
   };
 
+  const navigation = useNavigation<NavigationProp>();
   const navigateToPreviousScreen = () => {
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
-  };
-
-  const navigateToProfileEditScreen = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MyProfileScreen,
-      eventName: 'Edit profile top button',
-      properties: {
-        current_profile_completion_score: percentComplete,
-      },
-    });
-    navigation.navigate('UserProfileEdit', { incognitoStatus: false });
   };
 
   const navigateToSettingsScreen = () => {
@@ -104,11 +47,9 @@ const Header = ({ scrollOffset }: Props) => {
     navigation.navigate('UserProfileBookmarks');
   };
   return (
-    <AnimatedGradient
-      colors={gradients.userProfileHeader}
-      style={[styles.wrapper, wrapperStyle]}
-    >
-      <View style={styles.row} onLayout={barLayoutHandler}>
+    <View style={[styles.wrapper, wrapperStyle]}>
+      <Animated.View style={[styles.colorBgView, { opacity }]} />
+      <View style={styles.insideWrapper}>
         <TopNavIconButton
           icon={<BackWithShaftIcon size={dimensions[5]} />}
           size="md"
@@ -138,12 +79,7 @@ const Header = ({ scrollOffset }: Props) => {
           />
         </View>
       </View>
-
-      <Avatar
-        collapseProgress={collapseProgress}
-        onPress={navigateToProfileEditScreen}
-      />
-    </AnimatedGradient>
+    </View>
   );
 };
 
