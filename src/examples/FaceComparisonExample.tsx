@@ -14,6 +14,7 @@ import { FaceComparisonResult, MobileFaceNet } from '../modules';
 import React, { useEffect, useState } from 'react';
 
 import { FaceComparisonData } from 'modules/MobileFaceNet';
+import { FlashList } from '@shopify/flash-list';
 import ImagePicker from 'react-native-image-crop-picker';
 
 const FaceComparisonExample: React.FC = () => {
@@ -23,7 +24,7 @@ const FaceComparisonExample: React.FC = () => {
   const [isComparing, setIsComparing] = useState(false);
   const [totalImages, setTotalImages] = useState(0);
   const [progressPercent, setProgressPercent] = useState(0);
-
+  const [processedImages, setProcessedImages] = useState<any[]>([]);
   useEffect(() => {
     console.log('Setting up event listeners for New Architecture...');
     console.log(
@@ -38,7 +39,7 @@ const FaceComparisonExample: React.FC = () => {
       const deviceStartedListener = DeviceEventEmitter.addListener(
         'FaceComparisonStarted',
         (data) => {
-          console.log('>>FaceComparisonStarted', data);
+          // console.log('>>FaceComparisonStarted', data);
           if (data.totalImages) {
             setTotalImages(Number(data.totalImages));
           }
@@ -48,10 +49,20 @@ const FaceComparisonExample: React.FC = () => {
       const deviceProgressListener = DeviceEventEmitter.addListener(
         'FaceComparisonProgress',
         (data) => {
-          console.log('>>FaceComparisonProgress--data', data);
+          // console.log('>>FaceComparisonProgress--data', data);
           setComparisonResult(data);
-          console.log('>>dataUpdated');
-          setProgressPercent(data.progressPercent);
+          setProcessedImages(
+            data.processedPhotos
+              .filter(
+                (item: any) =>
+                  !!item.similarityScore && item.similarityScore > 0.6
+              )
+              .sort((a: any, b: any) => b.similarityScore - a.similarityScore)
+          );
+          // console.log('>>dataUpdated');
+          setProgressPercent(
+            parseFloat(Number(data.progressPercent).toFixed(1))
+          );
           // if(data?.progressData?.totalImagesProcessed){
           //   console.log(">>data.progressData",data.progressData)
           //   const totalImagesProcessed = Number(data.progressData?.totalImagesProcessed);
@@ -65,14 +76,14 @@ const FaceComparisonExample: React.FC = () => {
       const deviceCompletedListener = DeviceEventEmitter.addListener(
         'FaceComparisonCompleted',
         (data) => {
-          console.log('>>FaceComparisonCompleted', data);
+          // console.log('>>FaceComparisonCompleted', data);
         }
       );
 
       const deviceErrorListener = DeviceEventEmitter.addListener(
         'FaceComparisonError',
         (data) => {
-          console.log('>>FaceComparisonError', data);
+          // console.log('>>FaceComparisonError', data);
         }
       );
 
@@ -233,66 +244,61 @@ const FaceComparisonExample: React.FC = () => {
           </Text>
           <Text>total time taken in sec: {comparisonResult?.time}</Text>
         </View>
-        {Array.isArray(comparisonResult?.data) &&
-          comparisonResult?.data.map((result, index) => {
+
+        <FlashList
+          data={processedImages}
+          renderItem={({ item, index }) => {
             return (
-              <ScrollView horizontal={true} style={{ marginTop: 16 }}>
-                <View></View>
-                <View
-                  key={index}
+              <View
+                key={index}
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  marginTop: 16,
+                  alignItems: 'center',
+                }}
+              >
+                <Image
+                  source={{ uri: `file://` + item.facePath }}
                   style={{
-                    flexDirection: 'row',
-                    justifyContent: 'space-between',
-                    marginTop: 16,
-                    alignItems: 'center',
+                    width: 100,
+                    height: 100,
+                    borderRadius: 12,
+                    resizeMode: 'contain',
                   }}
-                >
-                  <Image
-                    source={{ uri: `file://` + result.providedFacePath }}
-                    style={{
-                      width: 100,
-                      height: 100,
-                      borderRadius: 12,
-                      resizeMode: 'contain',
-                    }}
-                    resizeMode="contain"
-                  />
-                  <Image
-                    source={{ uri: `file://${result.matchedFacePath || ''}` }}
-                    style={{
-                      width: 100,
-                      height: 100,
-                      borderRadius: 12,
-                      resizeMode: 'contain',
-                    }}
-                    resizeMode="contain"
-                  />
-                  <Text style={styles.resultText}>
-                    {Number(result.score || 0).toFixed(4)}
-                  </Text>
-                  <Text style={styles.resultText}>
-                    {'   time: ' +
-                      Number(result.timeTakenToProcessEachImageInSec || 0)}
-                  </Text>
-                  {(() => {
-                    const totalScore =
-                      typeof result.photoQuality?.get === 'function'
-                        ? result.photoQuality.get('totalScore')
-                        : (result.photoQuality as any)?.totalScore;
-                    return (
-                      !!totalScore && (
-                        <Text style={styles.resultText}>
-                          {'   totalScore: ' + Number(totalScore || 0)}
-                        </Text>
-                      )
-                    );
-                  })()}
-                  {/* <Image source={{ uri: 'file://'+result.providedImagePath }} style={{width:100, height:100,borderRadius:12,resizeMode:'contain'}} resizeMode='contain' /> */}
-                  {/* <Image source={{ uri: 'file://'+result.matchedImagePath }} style={{width:100, height:100,borderRadius:12,resizeMode:'contain'}} resizeMode='contain' /> */}
-                </View>
-              </ScrollView>
+                  resizeMode="contain"
+                />
+
+                <Text style={styles.resultText}>
+                  {Number(item.similarityScore || 0).toFixed(4)}
+                </Text>
+                <Text style={styles.resultText}>
+                  {'   time: ' + Number(item.processingTime || 0)}
+                </Text>
+                {(() => {
+                  const totalScore =
+                    typeof item.photoQuality?.get === 'function'
+                      ? item.photoQuality.get('totalScore')
+                      : (item.photoQuality as any)?.totalScore;
+                  return (
+                    !!totalScore && (
+                      <Text style={styles.resultText}>
+                        {'   totalScore: ' + Number(totalScore || 0)}
+                      </Text>
+                    )
+                  );
+                })()}
+                {/* <Image source={{ uri: 'file://'+result.providedImagePath }} style={{width:100, height:100,borderRadius:12,resizeMode:'contain'}} resizeMode='contain' /> */}
+                {/* <Image source={{ uri: 'file://'+result.matchedImagePath }} style={{width:100, height:100,borderRadius:12,resizeMode:'contain'}} resizeMode='contain' /> */}
+              </View>
             );
-          })}
+          }}
+        />
+
+        {/* {Array.isArray(processedImages) &&
+          processedImages.map((result, index) => {
+            
+          })} */}
       </ScrollView>
       <TouchableOpacity style={styles.resetButton} onPress={reset}>
         <Text style={styles.resetButtonText}>Reset</Text>

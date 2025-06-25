@@ -95,9 +95,10 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
         public final String error;
         public final String providedImagePath;
         public final String providedFacePath;
+        public final float similarityScore;
 
         public ProcessingResult(String imagePath, int index, float[] embeddings, String facePath,
-                long processingTime, boolean success, String error, String providedImagePath, String providedFacePath) {
+                long processingTime, boolean success, String error, String providedImagePath, String providedFacePath, float similarityScore) {
             this.imagePath = imagePath;
             this.index = index;
             this.embeddings = embeddings;
@@ -107,6 +108,7 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
             this.error = error;
             this.providedImagePath = providedImagePath;
             this.providedFacePath = providedFacePath;
+            this.similarityScore = similarityScore;
         }
     }
 
@@ -116,6 +118,9 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
         private final AtomicInteger failedProcessed = new AtomicInteger(0);
         private final int totalImages;
         private final long startTime;
+        private final List<ProcessingResult> processedResults = new ArrayList<>();
+        private final Object resultsLock = new Object();
+        private int lastEmittedPercent = -1;
 
         public ProgressTracker(int totalImages) {
             this.totalImages = totalImages;
@@ -129,6 +134,27 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
             } else {
                 failedProcessed.incrementAndGet();
             }
+        }
+
+        public void addProcessedResult(ProcessingResult result) {
+            synchronized (resultsLock) {
+                processedResults.add(result);
+            }
+        }
+
+        public List<ProcessingResult> getProcessedResults() {
+            synchronized (resultsLock) {
+                return new ArrayList<>(processedResults);
+            }
+        }
+
+        public boolean shouldEmitProgress() {
+            int currentPercent = (int) getProgressPercent();
+            if (currentPercent > lastEmittedPercent) {
+                lastEmittedPercent = currentPercent;
+                return true;
+            }
+            return false;
         }
 
         public double getProgressPercent() {
@@ -544,7 +570,7 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
 
                 // Start consumers
                 List<CompletableFuture<Void>> consumerFutures = startConsumers(
-                        taskQueue, resultQueue, consumerExecutor, embeddingExecutor, progressTracker, config);
+                        taskQueue, resultQueue, consumerExecutor, embeddingExecutor, progressTracker, config, providedFaceEmbeddings);
 
                 // Start result processor
                 CompletableFuture<Void> resultProcessorFuture = startResultProcessor(
@@ -685,7 +711,8 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
             ExecutorService consumerExecutor,
             ExecutorService embeddingExecutor,
             ProgressTracker progressTracker,
-            ProcessingConfig config) {
+            ProcessingConfig config,
+            float[] providedFaceEmbeddings) {
 
         List<CompletableFuture<Void>> futures = new ArrayList<>();
         AtomicBoolean shouldStop = new AtomicBoolean(false);
@@ -707,7 +734,7 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
                         }
 
                         // Process the task
-                        ProcessingResult result = processImageTask(task, embeddingExecutor);
+                        ProcessingResult result = processImageTask(task, embeddingExecutor, providedFaceEmbeddings);
 
                         // Add result to queue with backpressure handling
                         if (!resultQueue.offer(result, config.resultTimeoutMs, TimeUnit.MILLISECONDS)) {
@@ -715,9 +742,12 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
                         }
 
                         progressTracker.incrementProcessed(result.success);
+                        if(result.success){
+                            progressTracker.addProcessedResult(result);
+                        }
 
-                        // Emit progress periodically
-                        if (progressTracker.getProgressPercent() % 10 < 1) {
+                        // Emit progress at every percent change
+                        if (progressTracker.shouldEmitProgress()) {
                             emitProgressEvent("FaceComparisonProgress",
                                     buildProgressData(progressTracker, resultQueue.size()));
                         }
@@ -777,7 +807,7 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
     }
 
     // Task processing pipeline
-    private ProcessingResult processImageTask(ImageProcessingTask task, ExecutorService embeddingExecutor) {
+    private ProcessingResult processImageTask(ImageProcessingTask task, ExecutorService embeddingExecutor, float[] providedFaceEmbeddings) {
         long startTime = System.currentTimeMillis();
         Bitmap matchedImageBitmap = null;
         Bitmap enhancedBitmap = null;
@@ -789,7 +819,7 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
             if (matchedImageBitmap == null) {
                 return new ProcessingResult(task.imagePath, task.index, null, null,
                         System.currentTimeMillis() - startTime, false, "Failed to load image",
-                        task.providedImagePath, task.providedFacePath);
+                        task.providedImagePath, task.providedFacePath, 0.0f);
             }
 
             // Step 2: Enhance image
@@ -802,7 +832,7 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
             if (enhancedBitmap == null) {
                 return new ProcessingResult(task.imagePath, task.index, null, null,
                         System.currentTimeMillis() - startTime, false, "Failed to enhance image",
-                        task.providedImagePath, task.providedFacePath);
+                        task.providedImagePath, task.providedFacePath, 0.0f);
             }
 
             // Step 3: Detect and crop face
@@ -813,7 +843,7 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
             if (faceResult == null || faceResult.second == null) {
                 return new ProcessingResult(task.imagePath, task.index, null, null,
                         System.currentTimeMillis() - startTime, false, "No face detected",
-                        task.providedImagePath, task.providedFacePath);
+                        task.providedImagePath, task.providedFacePath, 0.0f);
             }
 
             matchedFaceBitmap = faceResult.second;
@@ -828,17 +858,19 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
             if (embeddings.length == 0) {
                 return new ProcessingResult(task.imagePath, task.index, null, matchedFacePath,
                         System.currentTimeMillis() - startTime, false, "Empty embeddings",
-                        task.providedImagePath, task.providedFacePath);
+                        task.providedImagePath, task.providedFacePath, 0.0f);
             }
+
+            float similarityScore = mobileFaceNet.getSimilarityScore(providedFaceEmbeddings, embeddings);
 
             return new ProcessingResult(task.imagePath, task.index, embeddings, matchedFacePath,
                     System.currentTimeMillis() - startTime, true, null,
-                    task.providedImagePath, task.providedFacePath);
+                    task.providedImagePath, task.providedFacePath, similarityScore);
 
         } catch (Exception e) {
             return new ProcessingResult(task.imagePath, task.index, null, null,
                     System.currentTimeMillis() - startTime, false, e.getMessage(),
-                    task.providedImagePath, task.providedFacePath);
+                    task.providedImagePath, task.providedFacePath, 0.0f);
         } finally {
             // Cleanup bitmaps
             if (matchedImageBitmap != null && !matchedImageBitmap.isRecycled()) {
@@ -891,6 +923,25 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
         data.putLong("elapsedTimeMs", tracker.getElapsedTime());
         data.putInt("queueSize", queueSize);
         data.putInt("totalImages", tracker.getTotalImages());
+
+        // Add processed photos data
+        WritableArray processedPhotos = Arguments.createArray();
+        List<ProcessingResult> results = tracker.getProcessedResults();
+        
+        for (ProcessingResult result : results) {
+            WritableMap photoData = Arguments.createMap();
+            photoData.putString("imagePath", result.imagePath);
+            photoData.putString("facePath", result.facePath != null ? result.facePath : "");
+            photoData.putBoolean("success", result.success);
+            photoData.putLong("processingTime", result.processingTime);
+            photoData.putDouble("similarityScore", result.similarityScore);
+            if (result.error != null) {
+                photoData.putString("error", result.error);
+            }
+            processedPhotos.pushMap(photoData);
+        }
+        
+        data.putArray("processedPhotos", processedPhotos);
 
         // Calculate ETA
         if (tracker.getTotalProcessed() > 0) {

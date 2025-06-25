@@ -94,6 +94,22 @@ public class MobileFaceNet {
             embeddingsBox.removeAll();
         }
     }
+
+
+    public float getSimilarityScore(float[] embedding1, float[] embedding2) {
+        if (embedding1 == null || embedding2 == null || embedding1.length != embedding2.length) {
+            return 0.0f;
+        }
+        
+        // Calculate dot product (since vectors are L2-normalized, this equals cosine similarity)
+        float dotProduct = 0.0f;
+        for (int i = 0; i < embedding1.length; i++) {
+            dotProduct += embedding1[i] * embedding2[i];
+        }
+        
+        return dotProduct;
+    }
+
     public float[] getEmbeddings(Bitmap bitmap) {
         Bitmap scaledBitmap = Bitmap.createScaledBitmap(bitmap, INPUT_IMAGE_SIZE, INPUT_IMAGE_SIZE, true);
 
