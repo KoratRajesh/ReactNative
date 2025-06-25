@@ -3,6 +3,7 @@ import UIKit
 import Vision
 import Photos
 import CoreML
+import ObjectBox
 
 @objc(MobileFaceNet)
 class MobileFaceNet: RCTEventEmitter {
@@ -63,72 +64,58 @@ class MobileFaceNet: RCTEventEmitter {
                         return
                     }
                     
-                    // Get gallery images
+                    // Get gallery images for processing new/updated images
                     let galleryStart = CFAbsoluteTimeGetCurrent()
                     let galleryImages = try await self.getGalleryImages()
                     let galleryTime = CFAbsoluteTimeGetCurrent() - galleryStart
                     
-                    // Emit started event
-                    if self.hasListeners {
-                        DispatchQueue.main.async {
-                            self.sendEvent(withName: "FaceComparisonStarted", body: [
-                                "totalImages": galleryImages.count
-                            ])
-                        }
-                    }
+                    // Check and process gallery images to ObjectBox
+                    let processStart = CFAbsoluteTimeGetCurrent()
+                    let processedCount = try await self.processGalleryImagesForObjectBox(galleryImages: galleryImages)
+                    let processTime = CFAbsoluteTimeGetCurrent() - processStart
                     
-                    let dbStart = CFAbsoluteTimeGetCurrent()
+                    // Search for similar faces in ObjectBox
+                    let searchStart = CFAbsoluteTimeGetCurrent()
+                    let similarFaces = ObjectBoxManager.shared.searchSimilarFaces(
+                        targetEmbeddings: providedFaceEmbeddings,
+                        threshold: 0.4,
+                        limit: 100
+                    )
+                    let searchTime = CFAbsoluteTimeGetCurrent() - searchStart
+                    
+                    // Convert results to expected format
                     var comparisonResults: [[String: Any]] = []
-                    var processedCount = 0
-                    
-                    // Process gallery images
-                    for (index, galleryImageAsset) in galleryImages.enumerated() {
-                        do {
-                            let galleryImage = try autoreleasepool { () -> UIImage? in
-                                return try self.loadImageFromAsset(galleryImageAsset)
-                            }
-                            
-                            if let galleryImage = galleryImage {
-                                if let result = try await self.processGalleryImage(
-                                    galleryImage: galleryImage,
-                                    galleryAsset: galleryImageAsset,
-                                    providedFaceEmbeddings: providedFaceEmbeddings,
-                                    providedImagePath: imagePath,
-                                    providedFacePath: providedFacePath,
-                                    index: index
-                                ) {
-                                    comparisonResults.append(result)
-                                }
-                            }
-                        } catch {
-                            print("Error processing gallery image \(index): \(error)")
-                        }
-                        
-                        processedCount += 1
-                        
-                        // Emit progress
-                        if self.hasListeners && processedCount % 50 == 0 {
-                            DispatchQueue.main.async {
-                                self.sendEvent(withName: "FaceComparisonProgress", body: [
-                                    "data": comparisonResults,
-                                    "progressData": [
-                                        "totalImagesProcessed": processedCount,
-                                        "totalImages": galleryImages.count
-                                    ]
-                                ])
-                            }
-                        }
+                    for (faceEmbedding, distance) in similarFaces {
+                        let result: [String: Any] = [
+                            "providedImagePath": imagePath,
+                            "matchedImagePath": faceEmbedding.imagePath,
+                            "providedFacePath": providedFacePath,
+                            "matchedFacePath": faceEmbedding.facePath,
+                            "score": String(format: "%.4f", distance),
+                            "timeTakenToProcessEachImageInSec": "0.0001", // Cached result
+                            "photoQuality": [
+                                "totalScore": faceEmbedding.totalScore,
+                                "faceDetected": faceEmbedding.faceDetected,
+                                "faceSize": faceEmbedding.faceSize,
+                                "faceCentering": faceEmbedding.faceCentering,
+                                "brightness": faceEmbedding.brightness,
+                                "sharpness": faceEmbedding.sharpness
+                            ]
+                        ]
+                        comparisonResults.append(result)
                     }
                     
-                    let dbTime = CFAbsoluteTimeGetCurrent() - dbStart
                     let totalTime = CFAbsoluteTimeGetCurrent() - startTime
                     
                     let result: [String: Any] = [
                         "data": comparisonResults,
                         "timeTakenToScanGalleryInSec": String(format: "%.2f", galleryTime),
-                        "timeTakenToGetDataFromDbInSec": String(format: "%.2f", dbTime),
+                        "timeTakenToGetDataFromDbInSec": String(format: "%.2f", searchTime),
+                        "timeTakenToProcessNewImagesInSec": String(format: "%.2f", processTime),
                         "time": String(format: "%.2f", totalTime),
-                        "totalImagesProcessed": String(processedCount)
+                        "totalImagesProcessed": String(processedCount),
+                        "totalImagesInDb": String(ObjectBoxManager.shared.getFaceEmbeddingsCount()),
+                        "newImagesProcessed": String(processedCount)
                     ]
                     
                     // Emit completed event
@@ -152,6 +139,33 @@ class MobileFaceNet: RCTEventEmitter {
                         reject("COMPARISON_FAILED", error.localizedDescription, error)
                     }
                 }
+            }
+        }
+    }
+    
+    @objc
+    func clearDatabase(_ resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
+        processingQueue.async {
+            let success = ObjectBoxManager.shared.deleteAllFaceEmbeddings()
+            DispatchQueue.main.async {
+                if success {
+                    resolve(["success": true, "message": "Database cleared successfully"])
+                } else {
+                    reject("DATABASE_ERROR", "Failed to clear database", nil)
+                }
+            }
+        }
+    }
+    
+    @objc
+    func getDatabaseStats(_ resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
+        processingQueue.async {
+            let count = ObjectBoxManager.shared.getFaceEmbeddingsCount()
+            DispatchQueue.main.async {
+                resolve([
+                    "totalFaceEmbeddings": count,
+                    "success": true
+                ])
             }
         }
     }
@@ -529,6 +543,84 @@ extension MobileFaceNet {
     }
 }
 
+// MARK: - ObjectBox Processing
+
+extension MobileFaceNet {
+    
+    private func processGalleryImagesForObjectBox(galleryImages: [PHAsset]) async throws -> Int {
+        var processedCount = 0
+        var newProcessedCount = 0
+        
+        for (index, galleryImageAsset) in galleryImages.enumerated() {
+            // Check if this image is already processed in ObjectBox
+            let existingEmbedding = ObjectBoxManager.shared.getFaceEmbeddingByLocalIdentifier(galleryImageAsset.localIdentifier)
+            
+            // Only process if not exists or modification date is newer
+            let shouldProcess = existingEmbedding == nil || 
+                               (galleryImageAsset.modificationDate ?? Date.distantPast) > existingEmbedding!.modificationDate
+            
+            if shouldProcess {
+                do {
+                    let galleryImage = try autoreleasepool { () -> UIImage? in
+                        return try self.loadImageFromAsset(galleryImageAsset)
+                    }
+                    
+                    if let galleryImage = galleryImage {
+                        // Detect face and generate embeddings
+                        let faceResult = try await self.detectAndCropFace(from: galleryImage)
+                        
+                        if let embeddings = faceResult.embeddings,
+                           let facePath = faceResult.facePath {
+                            
+                            // Analyze photo quality
+                            let photoQuality = self.analyzePhotoQuality(image: galleryImage, face: faceResult.face)
+                            
+                            // Get image path
+                            let imagePath = self.getAssetPath(asset: galleryImageAsset) ?? ""
+                            
+                            // Create FaceEmbedding object
+                            let faceEmbedding = FaceEmbedding(
+                                imagePath: imagePath,
+                                facePath: facePath,
+                                embeddings: embeddings,
+                                imageWidth: Int32(galleryImage.size.width),
+                                imageHeight: Int32(galleryImage.size.height),
+                                modificationDate: galleryImageAsset.modificationDate ?? Date(),
+                                localIdentifier: galleryImageAsset.localIdentifier,
+                                photoQuality: photoQuality
+                            )
+                            
+                            // Save to ObjectBox
+                            if ObjectBoxManager.shared.saveFaceEmbedding(faceEmbedding) {
+                                newProcessedCount += 1
+                            }
+                        }
+                    }
+                } catch {
+                    print("Error processing gallery image \(index): \(error)")
+                }
+            }
+            
+            processedCount += 1
+            
+            // Emit progress for new processing
+            if hasListeners && processedCount % 100 == 0 {
+                DispatchQueue.main.async {
+                    self.sendEvent(withName: "FaceComparisonProgress", body: [
+                        "progressData": [
+                            "totalImagesProcessed": processedCount,
+                            "totalImages": galleryImages.count,
+                            "newImagesProcessed": newProcessedCount
+                        ]
+                    ])
+                }
+            }
+        }
+        
+        return newProcessedCount
+    }
+}
+
 // MARK: - Image Processing
 
 extension MobileFaceNet {
@@ -556,7 +648,7 @@ extension MobileFaceNet {
         let similarity = calculateSimilarity(embeddings1: providedFaceEmbeddings, embeddings2: galleryFaceEmbeddings)
         
         // Analyze photo quality
-        let photoQuality = analyzePhotoQuality(image: galleryImage, face: galleryFaceResult.face)
+            let photoQuality = analyzePhotoQuality(image: galleryImage, face: galleryFaceResult.face)
         
         let processTime = CFAbsoluteTimeGetCurrent() - processStart
         
@@ -605,8 +697,8 @@ extension MobileFaceNet {
     }
     
     private func calculateFaceSize(face: VNFaceObservation, imageSize: CGSize) -> Float {
-        let faceArea = face.boundingBox.width * face.boundingBox.height
-        let imageArea: CGFloat = 1.0 // Normalized coordinates
+        let faceArea:CGFloat = face.boundingBox.width * face.boundingBox.height
+        let imageArea = 1.0 // Normalized coordinates
         let ratio = Float(faceArea / imageArea)
         return min(1.0, ratio * 10) // Scale to 0-1
     }

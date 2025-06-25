@@ -2018,6 +2018,7 @@ PODS:
     - nanopb/encode (= 3.30910.0)
   - nanopb/decode (3.30910.0)
   - nanopb/encode (3.30910.0)
+  - ObjectBox (4.3.0)
   - PromisesObjC (2.4.0)
   - PromisesSwift (2.4.0):
     - PromisesObjC (= 2.4.0)
@@ -4554,6 +4555,7 @@ DEPENDENCIES:
   - hermes-engine (from `../node_modules/react-native/sdks/hermes-engine/hermes-engine.podspec`)
   - lottie-react-native (from `../node_modules/lottie-react-native`)
   - MixpanelReactNative (from `../node_modules/mixpanel-react-native`)
+  - ObjectBox
   - RCT-Folly (from `../node_modules/react-native/third-party-podspecs/RCT-Folly.podspec`)
   - RCT-Folly/Fabric (from `../node_modules/react-native/third-party-podspecs/RCT-Folly.podspec`)
   - RCTDeprecation (from `../node_modules/react-native/ReactApple/Libraries/RCTFoundation/RCTDeprecation`)
@@ -4712,6 +4714,7 @@ SPEC REPOS:
     - lottie-ios
     - Mixpanel-swift
     - nanopb
+    - ObjectBox
     - PromisesObjC
     - PromisesSwift
     - ReachabilitySwift
@@ -5134,6 +5137,7 @@ SPEC CHECKSUMS:
   Mixpanel-swift: e5dd85295923e6a875acf17ccbab8d2ecb10ea65
   MixpanelReactNative: 37259ace491ca9d927c0f81498e6577a32a69f43
   nanopb: fad817b59e0457d11a5dfbde799381cd727c1275
+  ObjectBox: 7760fa9072adcffe102a6adf4646ca84ba70ab6b
   PromisesObjC: f5707f49cb48b9636751c5b2e7d227e43fba9f47
   PromisesSwift: 9d77319bbe72ebf6d872900551f7eeba9bce2851
   RCT-Folly: e78785aa9ba2ed998ea4151e314036f6c49e6d82
@@ -5257,6 +5261,6 @@ SPEC CHECKSUMS:
   WebEngage: 3b102c786b26b12e613b5d24462af8a5d359e98d
   Yoga: 50518ade05048235d91a78b803336dbb5b159d5d
 
-PODFILE CHECKSUM: cff9bc7a0c0a06849a16a457ee11d96fa46c2ed9
+PODFILE CHECKSUM: f6b532a110a36e106b4eba65dff262a3dd56c5c4
 
 COCOAPODS: 1.16.2
