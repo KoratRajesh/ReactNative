@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import {
   BackWithShaftIcon,
   OutlinedText,
+  ReplayIcon,
   ScreenFrame,
   Show,
   TopNavIconButton,
@@ -32,6 +33,7 @@ const HowToUseSchmooze = ({ navigation }: Props) => {
     select: (data) => data.onbIntroVideo,
   });
   const [loading, setLoading] = useState(false);
+  const [showReplay, setShowReplay] = useState(false);
   const videoUrl = useMemo(() => {
     const genders = userDetails?.matchWithGenders ?? [];
     if (genders.includes('Non-Binary')) return onbIntroVideo?.nonBinary;
@@ -43,7 +45,12 @@ const HowToUseSchmooze = ({ navigation }: Props) => {
     if (navigation.canGoBack()) navigation.goBack();
   };
   const onVideoEnd = () => {
-    //Show replay button
+    setShowReplay(true);
+  };
+
+  const onPressReplay = () => {
+    videoRef.current?.seek(0);
+    setShowReplay(false);
   };
 
   return (
@@ -83,9 +90,23 @@ const HowToUseSchmooze = ({ navigation }: Props) => {
               resizeMode={ResizeMode.CONTAIN}
               source={{ uri: videoUrl ?? '' }}
               onEnd={onVideoEnd}
-              onLoad={() => setLoading(false)}
               onLoadStart={() => setLoading(true)}
+              onLoad={() => {
+                setLoading(false);
+                setShowReplay(false);
+              }}
             />
+            <Show when={showReplay}>
+              <View style={styles.replayButton}>
+                <TopNavIconButton
+                  withBackground
+                  icon={
+                    <ReplayIcon color={colors.primary.yaleBlue} size={20} />
+                  }
+                  onPress={onPressReplay}
+                />
+              </View>
+            </Show>
           </View>
         </View>
       </View>

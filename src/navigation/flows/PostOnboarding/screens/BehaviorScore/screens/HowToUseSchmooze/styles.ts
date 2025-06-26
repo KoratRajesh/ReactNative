@@ -48,6 +48,13 @@ const styles = StyleSheet.create({
     gap: dimensions[4],
     paddingHorizontal: dimensions[5],
   },
+  replayButton: {
+    alignItems: 'center',
+    height: '100%',
+    justifyContent: 'center',
+    position: 'absolute',
+    width: '100%',
+  },
   scoreView: {
     aspectRatio: 1,
     backgroundColor: colors.red,

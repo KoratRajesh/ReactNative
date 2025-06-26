@@ -55,14 +55,14 @@ const IconPath = ({
       />
       <Path
         d="M15.941 1.926c.181 1.625.437 3.891.437 3.891l-3.4.426"
-        stroke="#fff"
+        stroke={color}
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.6}
       />
       <Path
         d="M7.688 12.778c0 .479.523.775.934.528l3.936-2.362a.616.616 0 000-1.056L8.622 7.526a.616.616 0 00-.934.528v4.724z"
-        fill="#fff"
+        fill={color}
       />
     </>
   );

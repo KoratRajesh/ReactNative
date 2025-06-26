@@ -1,13 +1,17 @@
 import { Dimensions, View } from 'react-native';
 import Constants from 'expo-constants';
-import { StyledText, Switch } from '@components';
+import { HighlightedText, Show, StyledText, Switch } from '@components';
 
 import styles from './styles';
 
 import type { Props } from './types';
 import MultiSlider from '@ptomasroos/react-native-multi-slider';
 import { borderRadii, colors } from '@foundation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import Tip from '@components/oasis/Tooltip/Tip';
+import FastImage from '@d11/react-native-fast-image';
+import { useUserDetailsQuery } from '@hooks';
+import { getAge } from '@utils';
 
 const MIN_AGE: number = Constants.expoConfig?.extra?.userMinAge;
 const MAX_AGE: number = Constants.expoConfig?.extra?.userMaxAge;
@@ -28,6 +32,18 @@ const AgeRange = ({
       setSwipeEnabled(enabled);
     }
   };
+
+  const { data: userData } = useUserDetailsQuery();
+  const [showWarning, setShowWarning] = useState(false);
+  const age = (userData ? getAge(userData?.dob) : 0) ?? 0;
+  const warningText = `You're ${age} but you’re looking for ${low}–${high}? Set age near ${age} for safer matches.`;
+
+  useEffect(() => {
+    const lowerBound = low - 7;
+    const upperBound = high + 7;
+    const tooWide = age < lowerBound || age > upperBound;
+    setShowWarning(tooWide);
+  }, [age, high, low]);
 
   return (
     <View style={styles.wrapper}>
@@ -136,6 +152,42 @@ const AgeRange = ({
           }}
         />
       </View>
+      <Show when={showWarning}>
+        <View style={styles.wideAgeRangeWrap}>
+          <Tip
+            size={8}
+            color={
+              onboarding
+                ? colors.greenShades.gShadesGreen_10
+                : colors.semantics.cinnamonRedRed_3
+            }
+          />
+          <View
+            style={[
+              styles.wideAgeRangeInfo,
+              {
+                backgroundColor: onboarding
+                  ? colors.greenShades.gShadesGreen_10
+                  : colors.semantics.cinnamonRedRed_3,
+              },
+            ]}
+          >
+            <FastImage
+              resizeMode="cover"
+              source={require('@images/chat-list-screen/catfish-report.webp')}
+              style={styles.reportIcon}
+            />
+            <HighlightedText
+              color={colors.primary.yaleBlue}
+              colorVariant="b2-m"
+              coloredWords={['29', '20']}
+              style={{ flex: 1 }}
+              text={warningText}
+              variant="b2-m"
+            />
+          </View>
+        </View>
+      </Show>
       {!onboarding && togglePreference ? (
         <View style={styles.switchView}>
           <View style={styles.textContainer}>
