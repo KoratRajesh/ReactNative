@@ -18,10 +18,10 @@ const OVERLAY = [
   'rgba(256, 256, 256, 1)',
   'rgba(256, 256, 256, 1)',
 ];
-const ITEM_WIDTH = 120;
+const ITEM_WIDTH = 80;
 const GAP = 12;
 const TOTAL_ITEM_WIDTH = ITEM_WIDTH + GAP;
-const SCROLL_DURATION = 30000;
+const SCROLL_DURATION = 15000;
 
 const InstagramExploreCard = () => {
   const { data } = useFetchInitData();
@@ -50,40 +50,32 @@ const InstagramExploreCard = () => {
 
   const scrollX = useRef(new RNAnimation.Value(0)).current;
   const scrollViewRef = useRef<ScrollView>(null);
-  const reels = data?.schmoozeInstaDetails.media;
+  const reels = data?.schmoozeInstaDetails.media ?? [];
   const loopedData = [...reels, ...reels];
 
   useEffect(() => {
     if (!reels.length) return;
-    let isUnmounted = false;
-
-    const animateScroll = () => {
-      scrollX.setValue(0);
+    const animation = RNAnimation.loop(
       RNAnimation.timing(scrollX, {
         toValue: TOTAL_ITEM_WIDTH * reels.length,
         duration: SCROLL_DURATION,
         easing: Easing.linear,
         useNativeDriver: false,
-      }).start(() => {
-        if (!isUnmounted) {
-          animateScroll();
-        }
-      });
-    };
-
+      }),
+      {
+        resetBeforeIteration: true,
+      }
+    );
     const listenerId = scrollX.addListener(({ value }) => {
       scrollViewRef.current?.scrollTo({
         x: value,
         animated: false,
       });
     });
-
-    animateScroll();
-
+    animation.start();
     return () => {
-      isUnmounted = true;
       scrollX.removeListener(listenerId);
-      scrollX.stopAnimation();
+      animation.stop();
     };
   }, [reels.length, scrollX]);
 

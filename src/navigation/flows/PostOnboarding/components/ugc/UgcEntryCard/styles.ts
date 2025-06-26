@@ -1,8 +1,14 @@
-import { borderRadii, colors, dimensions, newColors } from '@foundation';
+import {
+  borderRadii,
+  borderWidths,
+  colors,
+  dimensions,
+  newColors,
+} from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  badge: { height: dimensions[15], width: dimensions[15] },
+  badge: { aspectRatio: 1, height: dimensions[11] },
   countInfo: { color: colors.primary.yaleBlue },
   countInfoText: { color: colors.typography.onyx },
   createYourHandle: {
@@ -26,6 +32,7 @@ const styles = StyleSheet.create({
   creatorInfoInside: {
     flex: 1,
     gap: dimensions[3],
+    justifyContent: 'center',
   },
   creatorPhoto: {
     aspectRatio: 1,
@@ -34,7 +41,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
   },
   engagementView: {
-    alignItems: 'flex-start',
+    alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[3],
     padding: dimensions[4],
@@ -46,7 +53,9 @@ const styles = StyleSheet.create({
   infoMemeGap: {
     gap: dimensions[2],
   },
-  infoSubtitle: { marginRight: dimensions[7] },
+  infoSubtitle: {
+    // marginRight: dimensions[7]
+  },
   infoText: {
     flex: 1,
     gap: dimensions[1],
@@ -64,7 +73,14 @@ const styles = StyleSheet.create({
     padding: dimensions[2],
   },
   metricCardFc: {
-    gap: dimensions[1],
+    alignItems: 'center',
+    borderColor: colors.divider.dividerWhiteDiv,
+    borderRadius: borderRadii.xs,
+    borderWidth: borderWidths.normal,
+    flex: 1,
+    gap: dimensions[0.5],
+    paddingHorizontal: dimensions[2],
+    paddingVertical: dimensions[1],
   },
   metricCardView: {
     flexDirection: 'row',
@@ -72,25 +88,23 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
   },
   metricCardViewFc: {
+    flex: 1,
     flexDirection: 'row',
-    gap: dimensions[5],
+    gap: dimensions[2],
   },
   nextButton: {
     transform: [{ scaleX: -1 }],
-  },
-  sepratorView: {
-    backgroundColor: colors.monoVariants.chillGrey_2,
-    width: 1.6,
   },
   titleRow: {
     flex: 1,
     flexDirection: 'row',
     gap: dimensions[1],
   },
-  titleRowWrap: {
+  uploadInfoWrap: {
+    alignItems: 'center',
+    flex: 1,
     flexDirection: 'row',
-    gap: dimensions[2],
-    justifyContent: 'space-between',
+    gap: dimensions[3],
   },
 });
 

@@ -14,8 +14,8 @@ const styles = StyleSheet.create({
   },
   editIconWrapper: {
     position: 'absolute',
-    right: 6,
-    top: 12,
+    right: 8,
+    top: 9,
   },
   image: {
     aspectRatio: 1 / 1,

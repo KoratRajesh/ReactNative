@@ -478,7 +478,7 @@ const ContentContainer = ({
       </MatchWidgetVisibilityDetector>
       <Show
         fallback={<MemeFailReloadCard onPressRetry={onPressRetry} />}
-        when={isError}
+        when={!isError}
       >
         <Show fallback={<MemeLoadingFallback />} when={!isEmptyAndLoading}>
           <CardStack

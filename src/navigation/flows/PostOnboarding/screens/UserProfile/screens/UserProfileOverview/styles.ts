@@ -11,10 +11,6 @@ const styles = StyleSheet.create({
     padding: 16,
     width: 291,
   },
-  memeSectionView: {
-    gap: dimensions[3],
-    paddingHorizontal: dimensions[5],
-  },
   metaText: {
     textAlign: 'center',
   },
@@ -24,9 +20,6 @@ const styles = StyleSheet.create({
     paddingLeft: dimensions[5],
     paddingRight: dimensions[5],
     paddingTop: 4,
-  },
-  myMemesTitle: {
-    color: colors.typography.vampireBlack,
   },
   premiumNudge: {
     backgroundColor: colors.primary.blueShadesBlue_10,

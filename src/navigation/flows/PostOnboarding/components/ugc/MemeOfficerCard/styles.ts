@@ -11,6 +11,14 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 4,
   },
+  addMemes: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[1],
+    height: dimensions[11],
+    justifyContent: 'center',
+  },
+  addMemesText: { color: colors.primary.yaleBlue },
   badgeImage: {
     height: dimensions[15],
     width: dimensions[15],
@@ -36,7 +44,20 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: dimensions[4],
   },
+  memeSectionView: {
+    gap: dimensions[3],
+    paddingHorizontal: dimensions[5],
+  },
   metaText: { textAlign: 'center' },
+  myMemesTitle: {
+    color: colors.typography.vampireBlack,
+  },
+  titleWrapper: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[1],
+  },
+  verifiedIcon: { aspectRatio: 1, height: dimensions[4] },
 });
 
 export { styles };

@@ -1,8 +1,8 @@
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NavigationProp } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/types';
 import { styles } from './styles';
-import { Show } from '@components';
+import { Divider, PlusIcon, Show, StyledText } from '@components';
 import type { Props } from './types';
 import {
   useFetchInitData,
@@ -13,6 +13,8 @@ import { BasicEmptyDataTile } from '@navigation/flows/PostOnboarding/screens/Use
 import UgcEntryCard from '../UgcEntryCard';
 import React, { useMemo } from 'react';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { colors } from '@foundation';
+import FastImage from '@d11/react-native-fast-image';
 
 const MemeOfficerCard = ({
   navigateToMemeProfile,
@@ -92,43 +94,75 @@ const MemeOfficerCard = ({
       }
     }
   };
+
+  const showVerified = isFeaturedCreator && totalMemeverseMemes > 0;
+  const title = isFeaturedCreator
+    ? totalMemeverseMemes > 0
+      ? ugcProfile?.handleName ?? ''
+      : totalProfileMemes > 0
+      ? 'My memes'
+      : 'Featured Creator'
+    : 'My memes';
+
   return (
-    <Show
-      fallback={
-        <Show
-          when={flow === 'user_profile'}
-          fallback={
-            <BasicEmptyDataTile
-              imageSource={require('@assets/images/common/memes.webp')}
-              title={'Add Memes'}
-              onPress={onPressCard}
-            />
-          }
-        >
-          <View style={styles.container}>
-            <UgcEntryCard isForEmpty onPress={onPressCard} />
-          </View>
+    <View style={styles.memeSectionView}>
+      <View style={styles.titleWrapper}>
+        <StyledText style={styles.myMemesTitle} variant="h4">
+          {title}
+        </StyledText>
+        <Show when={showVerified}>
+          <FastImage
+            resizeMode="contain"
+            source={require('@images/profile-verification-screen/blue-tick.webp')}
+            style={styles.verifiedIcon}
+          />
         </Show>
-      }
-      when={
-        !noUgcMemeUploaded && (totalMemeverseMemes > 0 || totalProfileMemes > 0)
-      }
-    >
+      </View>
       <Show
-        when={flow === 'edit_profile' && profileMemesCount === 0}
         fallback={
-          <View style={styles.container}>
-            <UgcEntryCard isForEmpty={false} onPress={onPressCard} />
-          </View>
+          <Show
+            when={flow === 'user_profile'}
+            fallback={
+              <BasicEmptyDataTile
+                imageSource={require('@assets/images/common/memes.webp')}
+                title={'Add Memes'}
+                onPress={onPressCard}
+              />
+            }
+          >
+            <View style={styles.container}>
+              <UgcEntryCard isForEmpty onPress={onPressCard} />
+              <Show when={totalMemeverseMemes === 0 && totalProfileMemes === 0}>
+                <Divider color={colors.divider.dividerWhiteDiv} />
+                <Pressable style={styles.addMemes} onPress={onPressCard}>
+                  <PlusIcon color={colors.primary.yaleBlue} size={16} />
+                  <StyledText style={styles.addMemesText}>Add memes</StyledText>
+                </Pressable>
+              </Show>
+            </View>
+          </Show>
+        }
+        when={
+          !noUgcMemeUploaded &&
+          (totalMemeverseMemes > 0 || totalProfileMemes > 0)
         }
       >
-        <BasicEmptyDataTile
-          imageSource={require('@assets/images/common/memes.webp')}
-          title={'Add Memes'}
-          onPress={onPressCard}
-        />
+        <Show
+          when={flow === 'edit_profile' && profileMemesCount === 0}
+          fallback={
+            <View style={styles.container}>
+              <UgcEntryCard isForEmpty={false} onPress={onPressCard} />
+            </View>
+          }
+        >
+          <BasicEmptyDataTile
+            imageSource={require('@assets/images/common/memes.webp')}
+            title={'Add Memes'}
+            onPress={onPressCard}
+          />
+        </Show>
       </Show>
-    </Show>
+    </View>
   );
 };
 
