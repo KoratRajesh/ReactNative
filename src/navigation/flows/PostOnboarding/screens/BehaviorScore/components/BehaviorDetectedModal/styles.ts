@@ -60,6 +60,7 @@ const styles = StyleSheet.create({
   },
   lottieContainer: {
     alignItems: 'center',
+    flex: 1,
     marginBottom: 0,
     marginTop: 0,
     width: WINDOW_WIDTH,

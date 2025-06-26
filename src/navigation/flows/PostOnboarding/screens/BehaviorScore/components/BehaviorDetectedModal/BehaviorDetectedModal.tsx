@@ -1,4 +1,4 @@
-import { forwardRef } from 'react';
+import { forwardRef, useState } from 'react';
 import {
   ImageStyle,
   StyleProp,
@@ -9,6 +9,7 @@ import {
 import {
   BottomSheet,
   BottomSheetRef,
+  CircularTimer,
   StyledText,
   VideoContent,
 } from '@components';
@@ -49,20 +50,23 @@ const BehaviorDetectedModal = forwardRef<
   BottomSheetRef,
   BehaviorDetectedModalProps
 >(({ onDismiss, heading, title, media, action, Review }, ref) => {
+  const [isDismissible, setIsDismissible] = useState(false);
   const {
     animatedHandleHeight,
     animatedSnapPoints,
     animatedContentHeight,
     handleContentLayout,
   } = useBottomSheetDynamicSnapPoints(['CONTENT_HEIGHT']);
-
   return (
     <BottomSheet
       ref={ref}
       disableBottomPadding
       contentHeight={animatedContentHeight}
+      enableHandlePanningGesture={isDismissible}
+      enablePanDownToClose={isDismissible}
       handleHeight={animatedHandleHeight}
       paddingBottom={0}
+      pressBehaviour={isDismissible ? 'close' : 'none'}
       snapPoints={animatedSnapPoints.value}
       style={{ marginTop: 0, paddingTop: 0 }}
       backgroundStyle={{
@@ -76,10 +80,17 @@ const BehaviorDetectedModal = forwardRef<
         width: 0,
         opacity: 0,
       }}
-      onDismiss={onDismiss}
+      onDismiss={isDismissible ? onDismiss : () => {}}
     >
       <BottomSheetView style={styles.container} onLayout={handleContentLayout}>
         <View style={styles.lottieContainer}>
+          <View style={styles.timerWrapper}>
+            <CircularTimer
+              seconds={5}
+              onClose={isDismissible ? onDismiss : () => {}}
+              onTimeout={() => setIsDismissible(true)}
+            />
+          </View>
           <MediaPlayer media={media} />
         </View>
         <View style={{ height: dimensions[4] }} />
@@ -141,7 +152,7 @@ const MediaPlayer = ({ media }: { media: Media }) => {
     return (
       <FastImage
         resizeMode="cover"
-        source={media.source}
+        source={media.source as Source}
         style={styles.mediaStyle}
       />
     );
@@ -150,7 +161,7 @@ const MediaPlayer = ({ media }: { media: Media }) => {
       <VideoContent
         muted
         resizeMode="contain"
-        source={media.source}
+        source={media.source as ReactVideoSource}
         style={styles.mediaStyle}
       />
     );
@@ -164,6 +175,7 @@ const MediaPlayer = ({ media }: { media: Media }) => {
       />
     );
   }
+  return null;
 };
 type BehaviorScoreToastCapsuleProps = {
   title: string;
@@ -212,9 +224,27 @@ const BehaviorScoreToastCapsule = ({
             ) : null}
           </View>
         </View>
-        <StyledText style={styles.titleText} variant="b2-b">
-          {title}
-        </StyledText>
+        <View
+          style={{
+            flex: 1,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
+          <StyledText style={styles.titleText} variant="b2-b">
+            {title}
+          </StyledText>
+          <Svg fill="none" style={styles.arrowSvg} viewBox="0 0 24 24">
+            <Path
+              d="M9 18L15 12L9 6"
+              stroke={colors.primary.yaleBlue}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="2"
+            />
+          </Svg>
+        </View>
         <View style={styles.spacer} />
       </View>
     </View>
