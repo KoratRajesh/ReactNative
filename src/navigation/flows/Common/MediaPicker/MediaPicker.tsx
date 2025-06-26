@@ -18,11 +18,7 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import {
-  GalleryMediaItem,
-  useAlbumMediaQuery,
-  useRefreshOnScreenFocus,
-} from '@hooks';
+import { GalleryMediaItem, useAlbumMediaQuery } from '@hooks';
 import { colors, dimensions, gridSystem } from '@foundation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigation, useRoute } from '@react-navigation/native';
@@ -131,14 +127,18 @@ const MediaPicker = () => {
 
   const oldAppState = useRef(AppState.currentState);
 
+  const isFetched =
+    (data?.pages.flatMap((page) => page.assets).length ?? 0) > 0;
+
   const checkAppState = useCallback(
     async (appStatus: AppStateStatus) => {
+      console.log('>>checkAppState', appStatus);
       if (appStatus === 'active' && oldAppState.current !== 'active') {
         try {
           const res = await MediaLibrary.getPermissionsAsync(false, ['photo']);
-          let status = res.granted;
+          let status = res.granted || res.accessPrivileges === 'limited';
 
-          if (res.canAskAgain) {
+          if (!status && res.canAskAgain) {
             const response = await MediaLibrary.requestPermissionsAsync(false, [
               'photo',
             ]);
@@ -148,14 +148,18 @@ const MediaPicker = () => {
               status || response.accessPrivileges === 'limited'
             );
             if (status || response.accessPrivileges === 'limited') {
-              refetch();
+              if (!isFetched) {
+                refetch();
+              }
             }
           } else {
             setIsPermissionAllowed(
               status || res.accessPrivileges === 'limited'
             );
             if (status || res.accessPrivileges === 'limited') {
-              refetch();
+              if (!isFetched) {
+                refetch();
+              }
             }
           }
         } catch (e) {
@@ -164,12 +168,14 @@ const MediaPicker = () => {
       }
       oldAppState.current = appStatus;
     },
-    [refetch]
+    [isFetched, refetch]
   );
 
   useEffect(() => {
     const unsubscribe = AppState.addEventListener('change', checkAppState);
-    return unsubscribe.remove;
+    return () => {
+      unsubscribe.remove();
+    };
   }, [checkAppState]);
 
   const getAlbum = async () => {
@@ -202,7 +208,7 @@ const MediaPicker = () => {
     paddingBottom: Math.max(dimensions[10], bottom),
     paddingTop: Math.max(top, dimensions[14]),
   };
-  useRefreshOnScreenFocus(getAlbum);
+  // useRefreshOnScreenFocus(getAlbum);
 
   useEffect(() => {
     // getPermissionStatus();
