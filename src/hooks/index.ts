@@ -64,3 +64,5 @@ export { default as useChatAssistantDetailsQuery } from './useChatAssistantDetai
 export { default as useReactionSheetQuery } from './useReactionSheet';
 
 export * from './customer-support';
+
+export { default as useBehaviourScore } from './useBehaviourScore';

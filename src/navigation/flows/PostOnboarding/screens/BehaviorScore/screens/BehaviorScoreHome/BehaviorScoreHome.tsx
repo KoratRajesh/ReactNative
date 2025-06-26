@@ -32,7 +32,7 @@ import {
   ScoringCriteriaDetails,
 } from '../../components';
 import FastImage from '@d11/react-native-fast-image';
-import { useUserDetailsQuery } from '@hooks';
+import { useUserDetailsQuery, useBehaviourScore } from '@hooks';
 import LottieView from 'lottie-react-native';
 
 const ForWomenText = 'Higher score = Higher chance\nto get quality matches';
@@ -42,12 +42,15 @@ const AnimatedLottie = Animated.createAnimatedComponent(LottieView);
 const BehaviorScoreHome = ({ navigation }: Props) => {
   const explainedBSSheetRef = useRef<BottomSheetRef>(null);
   const dosDontsBottomSheetRef = useRef<BottomSheetRef>(null);
+  
 
   const { data: userData } = useUserDetailsQuery({
     select: (data) => ({
       gender: data.gender,
     }),
   });
+
+  const { data: behaviourScoreData, isLoading: isBehaviourScoreLoading } = useBehaviourScore();
 
   const { top } = useSafeAreaInsets();
   const wrapperStyle = {

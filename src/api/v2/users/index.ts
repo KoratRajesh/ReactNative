@@ -6,4 +6,5 @@ export * from './search';
 export * from './reset';
 export * from './session';
 export * from './underage';
+export * from './behaviourScore';
 export { getNoAuthForceUpdateVersion } from './users';
