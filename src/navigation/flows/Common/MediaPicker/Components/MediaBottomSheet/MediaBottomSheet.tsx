@@ -309,12 +309,19 @@ const MediaBottomSheet = ({
         >
           <Show fallback={<View />} when={data.length > 0}>
             <FlatList
+              removeClippedSubviews
               bounces={false}
               data={data}
               getItemLayout={getItemLayout}
+              initialNumToRender={12}
               keyExtractor={(item) => item.id}
+              maxToRenderPerBatch={10}
               numColumns={4}
               renderItem={renderItem}
+              scrollEventThrottle={16}
+              showsVerticalScrollIndicator={false}
+              updateCellsBatchingPeriod={50}
+              windowSize={10}
               contentContainerStyle={{
                 backgroundColor: colors.common.black,
                 paddingBottom:
@@ -323,7 +330,10 @@ const MediaBottomSheet = ({
                     : (gridSystem.nestedGrid.getWidthByColumns(6) * 4) / 3,
               }}
               onEndReached={fetchMoreItems}
-              onEndReachedThreshold={0.8}
+              onEndReachedThreshold={0.6}
+              onScrollBeginDrag={() => {
+                bottomSheetModalRef.current?.snapToIndex(1);
+              }}
             />
           </Show>
         </View>

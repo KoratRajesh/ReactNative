@@ -61,7 +61,7 @@ const InstagramLikeImageCropper = (props: Props) => {
       _imageRatio > _viewRatio ? (height - _imageHeight) / 2 : 0;
     translation.scale.value = 1;
     const timeout = setTimeout(() => {
-      translation.opacity.value = withTiming(1, { duration: 250 });
+      translation.opacity.value = withTiming(1, { duration: 0 });
     }, 200);
 
     translation.scale.value = initialScale ?? 1;

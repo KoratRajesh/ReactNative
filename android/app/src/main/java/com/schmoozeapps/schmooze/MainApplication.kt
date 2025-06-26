@@ -52,6 +52,7 @@ class MainApplication : Application(), ReactApplication {
         // ... Webengage Initialization
         val webEngageConfig = WebEngageConfig.Builder()
             .setWebEngageKey("in~~99199205")
+            .setPushSmallIcon(R.drawable.notification_icon)
             .setDebugMode(false) // only in development mode
             .build()
         registerActivityLifecycleCallbacks(
