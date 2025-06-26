@@ -1,6 +1,6 @@
 import { Pressable, View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
-import { Show, StyledText, Tag } from '@components';
+import { Show, StyledText } from '@components';
 import ProgressRing from '../ProgressRing';
 import { useUserDetailsQuery } from '@hooks';
 import { getAge } from '@utils';
@@ -45,9 +45,7 @@ const Avatar = ({
             />
           </View>
         </View>
-        <View style={styles.tagWrapper}>
-          <ProfilePercentCompleteTag />
-        </View>
+        <ProfilePercentCompleteTag />
       </View>
 
       <NameAgeLabel
@@ -109,7 +107,13 @@ const ProfilePercentCompleteTag = () => {
   });
   const percentCompleteLabel = `${percentComplete}% completed`;
 
-  return <Tag colorScheme="white" label={percentCompleteLabel} size="md" />;
+  return (
+    <View style={styles.tagWrapper}>
+      <StyledText style={styles.completedText} variant="b2-m">
+        {percentCompleteLabel}
+      </StyledText>
+    </View>
+  );
 };
 
 export default Avatar;

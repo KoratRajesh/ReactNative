@@ -14,10 +14,7 @@ import Animated, {
   runOnJS,
   withSpring,
 } from 'react-native-reanimated';
-import {
-  Gesture,
-  GestureDetector,
-} from 'react-native-gesture-handler';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 
 type BehaviorScoreToastProps = {
   title: string;
@@ -37,22 +34,14 @@ const BehaviorScoreToast = ({
   onDismiss,
 }: BehaviorScoreToastProps) => {
   const { top } = useSafeAreaInsets();
-  
-  const translateY = useSharedValue(-200); 
+
+  const translateY = useSharedValue(-200);
   const opacity = useSharedValue(0);
 
   useEffect(() => {
     translateY.value = withSpring(0, { damping: 20, stiffness: 100 });
     opacity.value = withTiming(1, { duration: 300 });
-  }, []);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      handleDismiss();
-    }, 5000);
-
-    return () => clearTimeout(timer);
-  }, []);
+  }, [opacity, translateY]);
 
   const handleDismiss = useCallback(() => {
     translateY.value = withTiming(-200, { duration: 300 });
@@ -62,6 +51,14 @@ const BehaviorScoreToast = ({
       }
     });
   }, [onDismiss, translateY, opacity]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      handleDismiss();
+    }, 5000);
+
+    return () => clearTimeout(timer);
+  }, [handleDismiss]);
 
   const panGesture = Gesture.Pan()
     .onUpdate((event) => {

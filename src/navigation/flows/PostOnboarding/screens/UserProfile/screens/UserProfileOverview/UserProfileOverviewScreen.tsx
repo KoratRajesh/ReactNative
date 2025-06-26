@@ -381,6 +381,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     const referralCard = (
       <View style={styles.viewSpacing}>
         <ReferralCard
+          forProfileLanding
           onPressInvite={() => {
             AnalyticsManager.logEvent({
               eventType: EventEnum.MyProfileScreen,

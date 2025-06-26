@@ -9,27 +9,28 @@ import styles from './styles';
 const AppRatingCard = ({ onPressRate }) => {
   return (
     <View style={styles.wrapper}>
-      <View style={styles.innerWrapper}>
-        <FastImage
-          resizeMode="contain"
-          source={require('@images/delete-screen/rating-illustration.webp')}
-          style={styles.homieImage}
-        />
-        <View style={styles.titleTextContainer}>
-          <StyledText variant="h4">Having fun Schmoozing</StyledText>
-
-          <StyledText style={styles.title} variant="b2-m">
-            Show some love on Play store and let others find us too!
-          </StyledText>
+      <StyledText variant="h4">Give rating</StyledText>
+      <View style={styles.insideWrapper}>
+        <View style={styles.innerWrapper}>
+          <FastImage
+            resizeMode="contain"
+            source={require('@images/delete-screen/rating-illustration.webp')}
+            style={styles.homieImage}
+          />
+          <View style={styles.titleTextContainer}>
+            <StyledText variant="b2-m">
+              Having fun Schmoozing? Show some love on Play store
+            </StyledText>
+          </View>
         </View>
+        <Divider color={colors.divider.dividerWhiteDiv} />
+        <Pressable style={styles.footer} onPress={onPressRate}>
+          <StarIcon size={dimensions[4]} />
+          <StyledText style={{ color: colors.primary.yaleBlue }}>
+            Rate us 5
+          </StyledText>
+        </Pressable>
       </View>
-      <Divider color={colors.divider.dividerWhiteDiv} />
-      <Pressable style={styles.footer} onPress={onPressRate}>
-        <StarIcon size={dimensions[4]} />
-        <StyledText style={{ color: colors.primary.yaleBlue }}>
-          Rate us 5
-        </StyledText>
-      </Pressable>
     </View>
   );
 };

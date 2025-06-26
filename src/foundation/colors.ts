@@ -89,6 +89,7 @@ const colors = {
     cinnamonRed: '#EA3822',
     cinnamonRedRed_1: '#FFA59A',
     cinnamonRedRed_2: '#FFE2DF',
+    cinnamonRedRed_3: '#FFF1F0',
     aquaGreen: '#20905A',
     aquaGreenGreen_1: '#5FD8A0',
     aquaGreenGreen_2: '#D1F4DF',

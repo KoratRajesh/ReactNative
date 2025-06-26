@@ -10,10 +10,12 @@ export type BehaviorScoreScreenStackParamList = {
   BehaviorScoreHome: undefined;
   RecentScoreImpact: undefined;
   ScoreDetailScreen: undefined;
+  HowToUseSchmooze: undefined;
 };
 
 export interface ScoreCheckListProps {
   infoText: string;
   color: string;
   score: string;
+  varient?: 'white' | 'grey';
 }

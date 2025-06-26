@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { ScoreCheckListTile } from '..';
 import { colors } from '@foundation';
 import { ScoreCheckListProps } from '../../types';
+import { Props } from './types';
 
 const options = ['Do’s', 'Dont’s'];
 
@@ -53,8 +54,8 @@ const donts: ScoreCheckListProps[] = [
   },
 ];
 
-const DosDontsBottomSheet = () => {
-  const [selectedIndex, setSelectedIndex] = useState(0);
+const DosDontsBottomSheet = ({ showPros }: Props) => {
+  const [selectedIndex, setSelectedIndex] = useState(showPros ? 0 : 1);
   const data = selectedIndex === 0 ? does : donts;
   const image =
     selectedIndex === 0
@@ -107,7 +108,9 @@ const DosDontsBottomSheet = () => {
         <View style={styles.chipSelection}>{renderTags}</View>
         <View style={styles.infoWrapper}>
           <FastImage source={image} style={styles.image} />
-          <StyledText variant="h3">{title}</StyledText>
+          <StyledText style={styles.title} variant="h3">
+            {title}
+          </StyledText>
         </View>
         <FlatList
           contentContainerStyle={styles.listWrapper}

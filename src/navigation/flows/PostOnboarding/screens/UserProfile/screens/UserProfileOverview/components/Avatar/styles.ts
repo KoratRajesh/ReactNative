@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { borderRadii, colors } from '@foundation';
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   circleWrapper: {
@@ -8,6 +8,9 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     justifyContent: 'center',
     position: 'relative',
+  },
+  completedText: {
+    color: colors.primary.yaleBlue,
   },
   editIconWrapper: {
     position: 'absolute',
@@ -30,7 +33,12 @@ const styles = StyleSheet.create({
   },
   percentRing: StyleSheet.absoluteFillObject,
   tagWrapper: {
+    backgroundColor: colors.primary.blueShadesBlue_11,
+    borderColor: colors.others.blueL3,
+    borderRadius: borderRadii.full,
+    borderWidth: borderWidths.normal,
     bottom: 0,
+    paddingHorizontal: dimensions[2],
     position: 'absolute',
   },
 });

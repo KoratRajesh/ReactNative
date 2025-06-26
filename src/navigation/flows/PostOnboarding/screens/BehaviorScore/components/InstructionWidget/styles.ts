@@ -1,16 +1,20 @@
 import { StyleSheet } from 'react-native';
-import { colors, dimensions } from '@foundation';
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
+import { convertBase100ToHex } from '@utils';
 
 const styles = StyleSheet.create({
-  arrowContainer: {
-    // hitSlop is not a style, it will be passed as a prop
-  },
   arrowSvg: {
     height: dimensions[4],
     width: dimensions[4],
   },
   container: {
-    position: 'relative',
+    borderColor: colors.greenShades.gShadesGreen_8,
+    borderRadius: borderRadii.lg,
+    borderWidth: borderWidths.thicker,
+    flex: 1,
+    overflow: 'hidden',
+    paddingHorizontal: dimensions[4],
+    paddingTop: dimensions[5],
   },
   heading: {
     color: colors.typography.blueDisabled,
@@ -27,32 +31,38 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     flex: 1,
+    gap: dimensions[2],
   },
   itemDescription: {
     color: colors.background.tidalGreen,
   },
   itemIcon: {
+    aspectRatio: 1,
     height: dimensions[4],
-    marginRight: dimensions[2],
-    width: dimensions[4],
   },
   itemTitle: {
     color: colors.typography.typoWhite,
   },
   linearGradient: {
-    borderRadius: dimensions[5],
-    marginHorizontal: dimensions[4],
-    marginTop: dimensions[7],
-    paddingHorizontal: dimensions[4],
-    paddingTop: dimensions[4],
+    ...StyleSheet.absoluteFillObject,
   },
+  listWrapper: {},
   lottieAnimation: {
     alignSelf: 'center',
+    aspectRatio: 1,
     height: dimensions[7],
     position: 'absolute',
-    top: dimensions[3.5],
-    width: dimensions[7],
-    zIndex: 1,
+    top: -14,
+    zIndex: 2,
+  },
+  pipe: {
+    backgroundColor: colors.divider.dividerWhiteDiv + convertBase100ToHex(12),
+    borderRadius: 1,
+    height: dimensions[3],
+    width: 2,
+  },
+  wrapper: {
+    flex: 1,
   },
 });
 

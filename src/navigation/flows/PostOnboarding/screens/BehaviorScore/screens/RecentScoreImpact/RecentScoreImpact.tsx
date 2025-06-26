@@ -16,34 +16,30 @@ import { ScoreCheckListTile } from '../../components';
 const list: ScoreCheckListProps[] = [
   {
     color: colors.semantics.aquaGreen,
-    score: '+10',
+    score: '-10',
     infoText:
       'Swipe 10+ memes daily to help us learn your vibe for better matches',
   },
   {
     color: colors.semantics.aquaGreen,
     score: '+10',
-    infoText: 'Don’t swipe memes in a rush. React  honestly!',
+    infoText: 'Verification completed ✅ Your profile now builds more trust.',
   },
   {
     color: colors.semantics.aquaGreen,
-    score: '+10',
-    infoText: 'Verify your profile to build trust and stand out from the rest',
+    score: '5/10',
+    infoText: 'Complete your profile to get more likes than usual',
   },
   {
     color: colors.semantics.aquaGreen,
-    score: '+10',
-    infoText: 'Having clear face photos get 10x more matches.',
+    score: '6/10',
+    infoText: 'Clear face photos = 10x higher matches. Upload now!',
   },
   {
     color: colors.semantics.aquaGreen,
-    score: '+10',
-    infoText: 'Having clear face photos get 10x more matches.',
-  },
-  {
-    color: colors.semantics.aquaGreen,
-    score: '+10',
-    infoText: 'Having clear face photos get 10x more matches.',
+    score: '-10',
+    infoText:
+      '<3> people reported you. Improve your behavior or you will get banned',
   },
 ];
 
@@ -63,6 +59,7 @@ const RecentScoreImpact = ({ navigation }: Props) => {
         color={item.color}
         infoText={item.infoText}
         score={item.score}
+        varient="white"
       />
     );
   };
@@ -74,13 +71,13 @@ const RecentScoreImpact = ({ navigation }: Props) => {
           <TopNavIconButton
             icon={
               <BackWithShaftIcon
-                color={colors.background.white}
+                color={colors.primary.yaleBlue}
                 size={dimensions[5]}
               />
             }
             onPress={navigateToPrevScreen}
           />
-          <OutlinedText shadowVariant="lg" variant="h2-pro">
+          <OutlinedText shadowVariant="sm" variant="h2-pro">
             Recent score impact
           </OutlinedText>
         </View>

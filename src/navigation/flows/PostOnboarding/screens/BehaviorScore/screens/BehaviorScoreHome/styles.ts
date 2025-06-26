@@ -1,4 +1,4 @@
-import { borderRadii, colors, dimensions } from '@foundation';
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import { convertBase100ToHex } from '@utils';
 import { StyleSheet } from 'react-native';
 
@@ -7,6 +7,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[10],
     justifyContent: 'center',
+  },
+  flagvibeChip: {
+    backgroundColor: colors.semantics.cinnamonRedRed_2,
+    borderColor: colors.primary.yaleBlue,
+    borderRadius: borderRadii.full,
+    borderWidth: borderWidths.normal,
+    bottom: 0,
+    paddingHorizontal: dimensions[2],
+    paddingVertical: dimensions[1],
+    position: 'absolute',
+  },
+  flagvibeText: {
+    color: colors.semantics.cinnamonRed,
   },
   greenRedFlagLottie: {
     height: 152,
@@ -40,10 +53,24 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: dimensions[1],
   },
-  progressView: {
+  progressBg: { ...StyleSheet.absoluteFillObject },
+  progressRingContainer: {
+    alignItems: 'center',
     aspectRatio: 1,
-    backgroundColor: colors.red,
+    borderRadius: borderRadii.full,
     height: dimensions[30],
+    justifyContent: 'center',
+    overflow: 'hidden',
+    position: 'relative',
+  },
+  progressText: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'absolute',
+  },
+  progressWrapper: {
+    alignItems: 'center',
+    paddingBottom: dimensions[3],
   },
   progrssInfo: {
     alignItems: 'center',
@@ -59,16 +86,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.greenShades.gShadesGreen_10,
     borderTopLeftRadius: borderRadii.md,
     borderTopRightRadius: borderRadii.md,
-    bottom: 0,
-    left: 0,
     paddingBottom: dimensions[6],
     paddingTop: dimensions[3],
-    position: 'absolute',
-    right: 0,
   },
   scrollContentStyle: {
     gap: dimensions[6],
-    paddingBottom: dimensions[24],
+    paddingBottom: dimensions[5],
   },
   textlottie: {
     flex: 1,

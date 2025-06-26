@@ -39,7 +39,6 @@ const ProfileInfoCard = () => {
   };
 
   const navigateToBehaviorScore = () => {
-    //Event
     navigation.navigate('BehaviorScore', { screen: 'BehaviorScoreHome' });
   };
 

@@ -9,9 +9,10 @@ const ScoreCheckListTile = ({
   infoText,
   score,
   color,
+  varient = 'grey',
 }: ScoreCheckListProps) => {
   return (
-    <View style={styles.wrapper}>
+    <View style={[styles.wrapper, styles[`${varient}Bg`]]}>
       <GradientBorderCircle
         backgroundColor={colors.common.white}
         score={score}

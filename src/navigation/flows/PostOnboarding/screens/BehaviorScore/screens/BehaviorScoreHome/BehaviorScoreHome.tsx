@@ -1,11 +1,20 @@
-import { Props, WhoDoYouWantToBeProps } from './types';
-import { Pressable, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Props } from './types';
+import {
+  Animated,
+  LayoutChangeEvent,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  Pressable,
+  View,
+} from 'react-native';
 import {
   ArrowIcon,
   BackWithShaftIcon,
   BottomSheet,
   BottomSheetRef,
   FaqIcon,
+  OutlinedText,
   ScreenFrame,
   StyledText,
   TopNavIconButton,
@@ -14,19 +23,21 @@ import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, dimensions } from '@foundation';
 import { ScrollView } from 'react-native-gesture-handler';
-import AnimatedLottieView from 'lottie-react-native';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { GradientBorderCircle } from '../../../UserProfile/screens/UserProfileOverview/components';
 import {
   DosDontsBottomSheet,
   ExplainedBehaviourScoreSheet,
+  GradientProgressRing,
   ScoringCriteriaDetails,
 } from '../../components';
 import FastImage from '@d11/react-native-fast-image';
 import { useUserDetailsQuery } from '@hooks';
+import LottieView from 'lottie-react-native';
 
 const ForWomenText = 'Higher score = Higher chance\nto get quality matches';
 const ForMenText = 'HigHigher score = Higher chance\nto get more matches';
+const AnimatedLottie = Animated.createAnimatedComponent(LottieView);
 
 const BehaviorScoreHome = ({ navigation }: Props) => {
   const explainedBSSheetRef = useRef<BottomSheetRef>(null);
@@ -43,23 +54,61 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
     paddingTop: Math.max(top, dimensions[12]),
   };
   const scrollWrapperStyle = {
-    paddingTop: Math.max(top, dimensions[12]),
+    flex: 1,
+    marginTop: Math.max(top, dimensions[12]),
   };
 
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack()) navigation.goBack();
   };
 
+  const [showPros, setShowPros] = useState(true);
   const onTapGreenFlag = () => {
-    console.log('===>  green');
+    setShowPros(true);
+    dosDontsBottomSheetRef.current?.present();
   };
   const onTapRedFlag = () => {
-    console.log('===> red');
+    setShowPros(false);
+    dosDontsBottomSheetRef.current?.present();
   };
 
   const openExplainedBs = () => {
     explainedBSSheetRef.current?.present();
-    // dosDontsBottomSheetRef.current?.present();
+  };
+
+  const [lottieViewY, setLottieViewY] = useState(0);
+  const [lottieViewHeight, setLottieViewHeight] = useState(0);
+  const progress = useRef(new Animated.Value(0)).current;
+
+  const onLottieViewLayout = (event: LayoutChangeEvent) => {
+    const extraPadding = 112;
+    setLottieViewY(event.nativeEvent.layout.y + extraPadding);
+    setLottieViewHeight(event.nativeEvent.layout.height - extraPadding);
+  };
+
+  const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const { contentOffset, layoutMeasurement } = event.nativeEvent;
+    const scrollY = contentOffset.y;
+    const screenHeight = layoutMeasurement.height;
+
+    const lottieTop = lottieViewY;
+    const lottieHeight = lottieViewHeight;
+    const lottieBottom = lottieTop + lottieHeight;
+
+    const visibleTop = Math.max(scrollY, lottieTop);
+    const visibleBottom = Math.min(scrollY + screenHeight, lottieBottom);
+    const visibleHeight = Math.max(0, visibleBottom - visibleTop);
+
+    const requiredVisibleHeight = lottieHeight;
+    const ratio = Math.min(
+      1,
+      Math.max(0, visibleHeight / requiredVisibleHeight)
+    );
+    Animated.timing(progress, {
+      toValue: ratio,
+      duration: 0,
+      useNativeDriver: false,
+    }).start();
   };
 
   return (
@@ -86,19 +135,39 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
         <ScrollView
           bounces={false}
           contentContainerStyle={[styles.scrollContentStyle]}
+          scrollEventThrottle={16}
           showsVerticalScrollIndicator={false}
           style={scrollWrapperStyle}
+          onScroll={handleScroll}
         >
           <View style={styles.progrssInfo}>
-            <View style={styles.progressView} />
+            <ProgressView />
             <TipsToBecomeGreenFlagView />
           </View>
           <ScoringCriteriaDetails />
           <HeartDivider />
-          <WhatDoYouWantToBe
-            onTapGreenFlag={onTapGreenFlag}
-            onTapRedFlag={onTapRedFlag}
-          />
+          <View style={styles.whatWantToBe} onLayout={onLottieViewLayout}>
+            <StyledText variant="h4">Who do you want to be?</StyledText>
+            <StyledText variant="b2-m">🧠 Choose wisely</StyledText>
+            <View style={styles.flagLottieWrapper}>
+              <Pressable onPress={onTapRedFlag}>
+                <AnimatedLottie
+                  loop={false}
+                  progress={progress}
+                  source={require('@lottie/behaviour-score/red-flag.json')}
+                  style={styles.greenRedFlagLottie}
+                />
+              </Pressable>
+              <Pressable onPress={onTapGreenFlag}>
+                <AnimatedLottie
+                  loop={false}
+                  progress={progress}
+                  source={require('@lottie/behaviour-score/green-flag.json')}
+                  style={styles.greenRedFlagLottie}
+                />
+              </Pressable>
+            </View>
+          </View>
         </ScrollView>
         <View style={styles.scoreLogicView}>
           <StyledText style={styles.scoreLogicText} variant="b1-mi">
@@ -110,7 +179,7 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
         <ExplainedBehaviourScoreSheet />
       </BottomSheet>
       <BottomSheet ref={dosDontsBottomSheetRef}>
-        <DosDontsBottomSheet />
+        <DosDontsBottomSheet showPros={showPros} />
       </BottomSheet>
     </ScreenFrame>
   );
@@ -122,7 +191,7 @@ const TipsToBecomeGreenFlagView = () => {
       <GradientBorderCircle score="-10" />
       <View style={styles.infoViewInside}>
         <View style={styles.infoTitleView}>
-          <AnimatedLottieView
+          <AnimatedLottie
             autoPlay
             source={require('@lottie/behaviour-score/tips-to-becomre-green-flag.json')}
             style={styles.textlottie}
@@ -147,31 +216,31 @@ const HeartDivider = () => {
   );
 };
 
-const WhatDoYouWantToBe = ({
-  onTapGreenFlag,
-  onTapRedFlag,
-}: WhoDoYouWantToBeProps) => {
+const ProgressView = () => {
+  const progress = 64;
   return (
-    <View style={styles.whatWantToBe}>
-      <StyledText variant="h4">Who do you want to be?</StyledText>
-      <StyledText variant="b2-m">🧠 Choose wisely</StyledText>
-      <View style={styles.flagLottieWrapper}>
-        <Pressable onPress={onTapRedFlag}>
-          <AnimatedLottieView
-            autoPlay
-            loop={false}
-            source={require('@lottie/behaviour-score/red-flag.json')}
-            style={styles.greenRedFlagLottie}
-          />
-        </Pressable>
-        <Pressable onPress={onTapGreenFlag}>
-          <AnimatedLottieView
-            autoPlay
-            loop={false}
-            source={require('@lottie/behaviour-score/green-flag.json')}
-            style={styles.greenRedFlagLottie}
-          />
-        </Pressable>
+    <View style={styles.progressWrapper}>
+      <View style={styles.progressRingContainer}>
+        <LinearGradient
+          colors={['#0D3B5C', '#0E5E91']}
+          // end={{ x: 0, y: 0 }}
+          // start={{ x: 0, y: 1 }}
+          style={styles.progressBg}
+        />
+        <GradientProgressRing
+          color={colors.greenShades.gShadesGreen_1}
+          completePercent={progress}
+        />
+        <View style={styles.progressText}>
+          <OutlinedText shadowVariant="xl" variant="h-ultra-max">
+            {progress}
+          </OutlinedText>
+        </View>
+      </View>
+      <View style={styles.flagvibeChip}>
+        <StyledText style={styles.flagvibeText} variant="b2-m">
+          Close to Red flag vibe
+        </StyledText>
       </View>
     </View>
   );

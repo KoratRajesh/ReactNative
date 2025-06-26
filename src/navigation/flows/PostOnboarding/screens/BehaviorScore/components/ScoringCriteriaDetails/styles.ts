@@ -16,8 +16,11 @@ const styles = StyleSheet.create({
     color: newColors.typography.typographyOnyxBlue,
   },
   cardImage: {
-    height: dimensions[25],
+    height: '100%',
     width: '100%',
+  },
+  cardInfoWrapper: {
+    flex: 1,
   },
   cardLeft: {
     flex: 1,
@@ -38,23 +41,39 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
     justifyContent: 'space-between',
   },
-  criteriaDetailWrap: {
-    gap: dimensions[6],
+  editIcon: {
+    aspectRatio: 1,
+    height: dimensions[4],
+  },
+  image: {
+    aspectRatio: 1,
+    borderRadius: borderRadii.full,
+  },
+  imageTile: {
+    aspectRatio: 1,
+    height: dimensions[15],
+    padding: 4,
   },
   infoCard: {
     backgroundColor: colors.primary.blueShadesBlue_10,
     borderColor: colors.divider.dividerBlueDiv,
     borderRadius: borderRadii.md,
     borderWidth: borderWidths.thin,
+    flex: 1,
     gap: dimensions[3],
     overflow: 'hidden',
   },
   infoCardWrapper: {
+    flexDirection: 'row',
     gap: dimensions[3],
   },
   insideWrap: {
     flexDirection: 'row',
     gap: dimensions[2],
+  },
+  leftLineView: {
+    alignItems: 'center',
+    width: dimensions[4],
   },
   meterIcon: {
     aspectRatio: 1,
@@ -64,15 +83,45 @@ const styles = StyleSheet.create({
     height: dimensions[2],
     width: dimensions[15],
   },
-  progressText: {},
+  percentRing: StyleSheet.absoluteFillObject,
+  progressText: {
+    color: colors.greenShades.greenDull1,
+  },
   progressWrapper: {
     alignItems: 'center',
+    gap: dimensions[1.5],
   },
   statusPill: {
     borderRadius: borderRadii.full,
     borderWidth: borderWidths.thin,
     paddingHorizontal: dimensions[1],
     paddingVertical: 1,
+  },
+  tagWrapper: {
+    alignSelf: 'center',
+    backgroundColor: colors.greenShades.gShadesGreen_9,
+    borderColor: colors.background.white,
+    borderRadius: borderRadii.full,
+    borderWidth: borderWidths.normal,
+    bottom: -dimensions[1],
+    paddingHorizontal: dimensions[1],
+    paddingVertical: 1,
+    position: 'absolute',
+  },
+  tileNumber: {
+    alignItems: 'center',
+    aspectRatio: 1,
+    backgroundColor: colors.greenShades.gShadesGreen_10,
+    borderColor: colors.greenShades.greenDull2,
+    borderRadius: borderRadii.full,
+    borderWidth: borderWidths.normal,
+    height: dimensions[4],
+    justifyContent: 'center',
+    marginTop: dimensions[3],
+    position: 'absolute',
+  },
+  tileNumberText: {
+    color: colors.greenShades.gShadesGreen_4,
   },
   wrapper: {
     gap: dimensions[5],

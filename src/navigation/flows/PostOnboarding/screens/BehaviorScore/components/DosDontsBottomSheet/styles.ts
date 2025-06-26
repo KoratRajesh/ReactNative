@@ -28,6 +28,7 @@ const styles = StyleSheet.create({
     gap: dimensions[5],
   },
   listWrapper: { gap: dimensions[5] },
+  title: { textAlign: 'center' },
   wrapper: {
     gap: dimensions[6],
     paddingBottom: dimensions[5],

@@ -1,7 +1,12 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { BehaviorScoreScreenStackParamList } from './types';
 import navigatorOptions from '@navigation/flows/navigatorOptions';
-import { BehaviorScoreHome, RecentScoreImpact } from './screens';
+import {
+  BehaviorScoreHome,
+  HowToUseSchmooze,
+  RecentScoreImpact,
+  ScoreDetailScreen,
+} from './screens';
 
 const BehaviorScoreStack =
   createNativeStackNavigator<BehaviorScoreScreenStackParamList>();
@@ -17,8 +22,16 @@ const BehaviorScoreFlow = () => {
         name="BehaviorScoreHome"
       />
       <BehaviorScoreStack.Screen
+        component={ScoreDetailScreen}
+        name="ScoreDetailScreen"
+      />
+      <BehaviorScoreStack.Screen
         component={RecentScoreImpact}
         name="RecentScoreImpact"
+      />
+      <BehaviorScoreStack.Screen
+        component={HowToUseSchmooze}
+        name="HowToUseSchmooze"
       />
     </BehaviorScoreStack.Navigator>
   );
