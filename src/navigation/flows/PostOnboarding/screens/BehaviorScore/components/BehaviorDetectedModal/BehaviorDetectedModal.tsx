@@ -1,5 +1,7 @@
-import { forwardRef } from 'react';
+import { forwardRef, useState, useEffect } from 'react';
 import {
+  Dimensions,
+  Image,
   ImageStyle,
   StyleProp,
   TextStyle,
@@ -9,6 +11,7 @@ import {
 import {
   BottomSheet,
   BottomSheetRef,
+  CircularTimer,
   StyledText,
   VideoContent,
 } from '@components';
@@ -49,20 +52,23 @@ const BehaviorDetectedModal = forwardRef<
   BottomSheetRef,
   BehaviorDetectedModalProps
 >(({ onDismiss, heading, title, media, action, Review }, ref) => {
+  const [isDismissible, setIsDismissible] = useState(false);
   const {
     animatedHandleHeight,
     animatedSnapPoints,
     animatedContentHeight,
     handleContentLayout,
   } = useBottomSheetDynamicSnapPoints(['CONTENT_HEIGHT']);
-
   return (
     <BottomSheet
       ref={ref}
       disableBottomPadding
       contentHeight={animatedContentHeight}
+      enableHandlePanningGesture={isDismissible}
+      enablePanDownToClose={isDismissible}
       handleHeight={animatedHandleHeight}
       paddingBottom={0}
+      pressBehaviour={isDismissible ? 'close' : 'none'}
       snapPoints={animatedSnapPoints.value}
       style={{ marginTop: 0, paddingTop: 0 }}
       backgroundStyle={{
@@ -76,10 +82,17 @@ const BehaviorDetectedModal = forwardRef<
         width: 0,
         opacity: 0,
       }}
-      onDismiss={onDismiss}
+      onDismiss={isDismissible ? onDismiss : () => {}}
     >
       <BottomSheetView style={styles.container} onLayout={handleContentLayout}>
         <View style={styles.lottieContainer}>
+          <View style={styles.timerWrapper}>
+            <CircularTimer
+              seconds={5}
+              onClose={isDismissible ? onDismiss : () => {}}
+              onTimeout={() => setIsDismissible(true)}
+            />
+          </View>
           <MediaPlayer media={media} />
         </View>
         <View style={{ height: dimensions[4] }} />
@@ -137,21 +150,73 @@ const BehaviorDetectedModal = forwardRef<
 export default BehaviorDetectedModal;
 
 const MediaPlayer = ({ media }: { media: Media }) => {
+  const [videoHeight, setVideoHeight] = useState<number | null>(null);
+  const [imageHeight, setImageHeight] = useState<number | null>(null);
+  const screenWidth = Dimensions.get('window').width;
+
+  useEffect(() => {
+    if (media.type === 'image') {
+      const source = media.source as Source | { uri: string };
+
+      if (typeof source === 'number') {
+        try {
+          const resolvedSource = Image.resolveAssetSource(source);
+          if (resolvedSource) {
+            const imageAspectRatio =
+              resolvedSource.width / resolvedSource.height;
+            const calculatedHeight = screenWidth / imageAspectRatio;
+            setImageHeight(calculatedHeight);
+          }
+        } catch (error) {
+          console.error('Failed to resolve local image:', error);
+          setImageHeight(screenWidth);
+        }
+      } else if (source.uri) {
+        Image.getSize(
+          source.uri,
+          (width, height) => {
+            const imageAspectRatio = width / height;
+            const calculatedHeight = screenWidth / imageAspectRatio;
+            setImageHeight(calculatedHeight);
+          },
+          (error) => {
+            console.error('Failed to get image size:', error);
+            setImageHeight(screenWidth);
+          }
+        );
+      }
+    }
+  }, [media, screenWidth]);
+
   if (media.type === 'image') {
     return (
       <FastImage
         resizeMode="cover"
-        source={media.source}
-        style={styles.mediaStyle}
+        source={media.source as Source}
+        style={[
+          styles.mediaStyle,
+          imageHeight ? { height: imageHeight, width: screenWidth } : {},
+        ]}
       />
     );
   } else if (media.type === 'video') {
     return (
       <VideoContent
         muted
-        resizeMode="contain"
-        source={media.source}
-        style={styles.mediaStyle}
+        repeat
+        paused={false}
+        resizeMode="cover"
+        source={media.source as ReactVideoSource}
+        style={[
+          styles.mediaStyle,
+          videoHeight ? { height: videoHeight, width: screenWidth } : {},
+        ]}
+        onLoad={(data) => {
+          const videoAspectRatio =
+            data.naturalSize.width / data.naturalSize.height;
+          const calculatedHeight = screenWidth / videoAspectRatio;
+          setVideoHeight(calculatedHeight);
+        }}
       />
     );
   } else if (media.type === 'lottie') {
@@ -164,6 +229,7 @@ const MediaPlayer = ({ media }: { media: Media }) => {
       />
     );
   }
+  return null;
 };
 type BehaviorScoreToastCapsuleProps = {
   title: string;
@@ -212,9 +278,27 @@ const BehaviorScoreToastCapsule = ({
             ) : null}
           </View>
         </View>
-        <StyledText style={styles.titleText} variant="b2-b">
-          {title}
-        </StyledText>
+        <View
+          style={{
+            flex: 1,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
+          <StyledText style={styles.titleText} variant="b2-b">
+            {title}
+          </StyledText>
+          <Svg fill="none" style={styles.arrowSvg} viewBox="0 0 24 24">
+            <Path
+              d="M9 18L15 12L9 6"
+              stroke={colors.primary.yaleBlue}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="2"
+            />
+          </Svg>
+        </View>
         <View style={styles.spacer} />
       </View>
     </View>
