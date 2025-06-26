@@ -23,6 +23,7 @@ type BehaviorScoreToastProps = {
   progress: number;
   imageIconStyle?: StyleProp<ImageStyle>;
   onDismiss?: () => void;
+  duration?: number;
 };
 
 const BehaviorScoreToast = ({
@@ -32,6 +33,7 @@ const BehaviorScoreToast = ({
   progress,
   imageIconStyle,
   onDismiss,
+  duration = 5000,
 }: BehaviorScoreToastProps) => {
   const { top } = useSafeAreaInsets();
 
@@ -55,10 +57,10 @@ const BehaviorScoreToast = ({
   useEffect(() => {
     const timer = setTimeout(() => {
       handleDismiss();
-    }, 5000);
+    }, duration);
 
     return () => clearTimeout(timer);
-  }, [handleDismiss]);
+  }, [handleDismiss, duration]);
 
   const panGesture = Gesture.Pan()
     .onUpdate((event) => {
