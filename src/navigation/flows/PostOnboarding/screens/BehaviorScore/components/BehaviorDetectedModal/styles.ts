@@ -82,12 +82,19 @@ const styles = StyleSheet.create({
   spacer: {
     width: dimensions[4],
   },
+  timerWrapper: {
+    position: 'absolute',
+    right: 12,
+    top: 12,
+    zIndex: 1000,
+  },
   title: {
     color: colors.typography.vampireBlack,
     marginBottom: dimensions[3],
     textAlign: 'center',
   },
   titleText: {
+    color: colors.greenShades.gShadesGreen_3,
     flex: 1,
   },
   toastContainer: {

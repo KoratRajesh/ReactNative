@@ -1,5 +1,7 @@
-import { forwardRef, useState } from 'react';
+import { forwardRef, useState, useEffect } from 'react';
 import {
+  Dimensions,
+  Image,
   ImageStyle,
   StyleProp,
   TextStyle,
@@ -148,21 +150,73 @@ const BehaviorDetectedModal = forwardRef<
 export default BehaviorDetectedModal;
 
 const MediaPlayer = ({ media }: { media: Media }) => {
+  const [videoHeight, setVideoHeight] = useState<number | null>(null);
+  const [imageHeight, setImageHeight] = useState<number | null>(null);
+  const screenWidth = Dimensions.get('window').width;
+
+  useEffect(() => {
+    if (media.type === 'image') {
+      const source = media.source as Source | { uri: string };
+
+      if (typeof source === 'number') {
+        try {
+          const resolvedSource = Image.resolveAssetSource(source);
+          if (resolvedSource) {
+            const imageAspectRatio =
+              resolvedSource.width / resolvedSource.height;
+            const calculatedHeight = screenWidth / imageAspectRatio;
+            setImageHeight(calculatedHeight);
+          }
+        } catch (error) {
+          console.error('Failed to resolve local image:', error);
+          setImageHeight(screenWidth);
+        }
+      } else if (source.uri) {
+        Image.getSize(
+          source.uri,
+          (width, height) => {
+            const imageAspectRatio = width / height;
+            const calculatedHeight = screenWidth / imageAspectRatio;
+            setImageHeight(calculatedHeight);
+          },
+          (error) => {
+            console.error('Failed to get image size:', error);
+            setImageHeight(screenWidth);
+          }
+        );
+      }
+    }
+  }, [media, screenWidth]);
+
   if (media.type === 'image') {
     return (
       <FastImage
         resizeMode="cover"
         source={media.source as Source}
-        style={styles.mediaStyle}
+        style={[
+          styles.mediaStyle,
+          imageHeight ? { height: imageHeight, width: screenWidth } : {},
+        ]}
       />
     );
   } else if (media.type === 'video') {
     return (
       <VideoContent
         muted
-        resizeMode="contain"
+        repeat
+        paused={false}
+        resizeMode="cover"
         source={media.source as ReactVideoSource}
-        style={styles.mediaStyle}
+        style={[
+          styles.mediaStyle,
+          videoHeight ? { height: videoHeight, width: screenWidth } : {},
+        ]}
+        onLoad={(data) => {
+          const videoAspectRatio =
+            data.naturalSize.width / data.naturalSize.height;
+          const calculatedHeight = screenWidth / videoAspectRatio;
+          setVideoHeight(calculatedHeight);
+        }}
       />
     );
   } else if (media.type === 'lottie') {
