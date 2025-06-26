@@ -181,6 +181,7 @@ import usePaginatedMemeInsightsQuery, {
 } from '@hooks/meme-insights/usePaginatedMemeInsightsQuery';
 import { setUserIdentifier } from '@embrace-io/react-native';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
+import { behaviorScoreToast, BehaviorScoreToastProvider } from './screens/BehaviorScore/components/Toast';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
 const hideSYSuccessToast = [
@@ -2797,8 +2798,20 @@ const PostOnboardingFlow = () => {
       )),
     []
   );
-
+useEffect(() => {
+  // Show a toast
+behaviorScoreToast.show({
+  title: "Great job! using various reaction to show your taste",
+  progress: 75,
+  localImage: require('@assets/images/common/female-avatar.webp'),
+  // OR use remoteImage
+  // remoteImage: "https://example.com/image.png",
+  duration: 300000, // Optional, defaults to 5000ms
+  imageIconStyle: { width: 30, height: 30 }, // Optional custom styling
+});
+},[])
   return (
+    <BehaviorScoreToastProvider>
     <BottomSheetProvider>
       <PostOnboardingFlowStack.Navigator
         initialRouteName={'Home'}
@@ -3071,6 +3084,7 @@ const PostOnboardingFlow = () => {
         </AnimatedView>
       ) : null}
     </BottomSheetProvider>
+    </BehaviorScoreToastProvider>
   );
 };
 
