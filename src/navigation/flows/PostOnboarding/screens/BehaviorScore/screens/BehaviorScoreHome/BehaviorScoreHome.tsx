@@ -32,7 +32,7 @@ import {
   ScoringCriteriaDetails,
 } from '../../components';
 import FastImage from '@d11/react-native-fast-image';
-import { useUserDetailsQuery } from '@hooks';
+import { useBehaviourScore, useUserDetailsQuery } from '@hooks';
 import LottieView from 'lottie-react-native';
 
 const ForWomenText = 'Higher score = Higher chance\nto get quality matches';
