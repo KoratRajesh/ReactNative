@@ -10,7 +10,8 @@ import android.graphics.Paint;
 import android.graphics.RectF;
 
 import org.tensorflow.lite.Interpreter;
-
+import org.tensorflow.lite.gpu.GpuDelegate;
+import org.tensorflow.lite.Delegate;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.nio.MappedByteBuffer;
@@ -37,9 +38,11 @@ public class MobileFaceNet {
     private Box<ImageEmbeddingsObjectBox> embeddingsBox;
 
     public MobileFaceNet(AssetManager assetManager) throws IOException {
+        GpuDelegate gpuDelegate = new GpuDelegate();
         Interpreter.Options options = new Interpreter.Options();
         options.setNumThreads(4);
         options.setUseNNAPI(true);
+        options.addDelegate(gpuDelegate);
         interpreter = new Interpreter(loadModelFile(assetManager, MODEL_FILE), options);
         
         BoxStore boxStore = ObjectBox.get();

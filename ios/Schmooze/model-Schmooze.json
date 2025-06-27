@@ -1,0 +1,69 @@
+{
+  "_note1": "KEEP THIS FILE! Check it into a version control system (VCS) like git.",
+  "_note2": "ObjectBox manages crucial IDs for your object model. See docs for details.",
+  "_note3": "If you have VCS merge conflicts, you must resolve them according to ObjectBox docs.",
+  "entities": [
+    {
+      "id": "1:75785685137097472",
+      "lastPropertyId": "8:4365137113221472000",
+      "name": "ImageEmbedding",
+      "properties": [
+        {
+          "flags": 1,
+          "id": "1:8786301870263482112",
+          "name": "id",
+          "type": 6
+        },
+        {
+          "id": "2:3134099568329221888",
+          "name": "name",
+          "type": 9
+        },
+        {
+          "id": "3:5442926048075518720",
+          "name": "galleryFacePath",
+          "type": 9
+        },
+        {
+          "id": "4:4240648798498339840",
+          "name": "galleryImagePath",
+          "type": 9
+        },
+        {
+          "id": "5:6863931480426630144",
+          "name": "providedImagePath",
+          "type": 9
+        },
+        {
+          "id": "6:2360628148629427200",
+          "name": "providedFacePath",
+          "type": 9
+        },
+        {
+          "flags": 8,
+          "id": "7:6020840663768483840",
+          "indexId": "1:7514485309457682176",
+          "name": "embeddings",
+          "type": 28
+        },
+        {
+          "id": "8:4365137113221472000",
+          "name": "createdAt",
+          "type": 10
+        }
+      ],
+      "relations": []
+    }
+  ],
+  "lastEntityId": "1:75785685137097472",
+  "lastIndexId": "1:7514485309457682176",
+  "lastRelationId": "0:0",
+  "lastSequenceId": "0:0",
+  "modelVersion": 5,
+  "modelVersionParserMinimum": 4,
+  "retiredEntityUids": [],
+  "retiredIndexUids": [],
+  "retiredPropertyUids": [],
+  "retiredRelationUids": [],
+  "version": 1
+}

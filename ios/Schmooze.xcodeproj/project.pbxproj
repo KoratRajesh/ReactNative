@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		03ABA504786523491A6496C0 /* EntityInfo-Schmooze.generated.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E8ED75352BAB08268F6FD98 /* EntityInfo-Schmooze.generated.swift */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		25329E582DEDBD3100684CC9 /* SplashViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25329E572DEDBD2E00684CC9 /* SplashViewController.swift */; };
 		25329E5A2DEDBE0B00684CC9 /* lottieSplashScreenIos.json in Resources */ = {isa = PBXBuildFile; fileRef = 25329E592DEDBE0B00684CC9 /* lottieSplashScreenIos.json */; };
@@ -14,6 +15,12 @@
 		3E461D99554A48A4959DE609 /* SplashScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */; };
 		7D9785A25765C5FCC25D0842 /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 459D2C3C7D927A6A60910FDB /* ExpoModulesProvider.swift */; };
 		7E4C1B9961904C17B1274882 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 430DC25DA5E844B39626B837 /* GoogleService-Info.plist */; };
+		82411FFC2E0D73930099EF0F /* Objectbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82411FFB2E0D73890099EF0F /* Objectbox.swift */; };
+		8241200A2E0EADD90099EF0F /* ImageEmbeddingObjectBox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 824120042E0EADD90099EF0F /* ImageEmbeddingObjectBox.swift */; };
+		824120112E0EB1090099EF0F /* facenet_512.tflite in Resources */ = {isa = PBXBuildFile; fileRef = 8241200D2E0EB1090099EF0F /* facenet_512.tflite */; };
+		824120122E0EB1090099EF0F /* MobileFaceNetModule.m in Sources */ = {isa = PBXBuildFile; fileRef = 8241200E2E0EB1090099EF0F /* MobileFaceNetModule.m */; };
+		824120132E0EB1090099EF0F /* TensorFlowLiteManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 824120102E0EB1090099EF0F /* TensorFlowLiteManager.swift */; };
+		824120142E0EB1090099EF0F /* MobileFaceNetModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8241200F2E0EB1090099EF0F /* MobileFaceNetModule.swift */; };
 		8F528B6DA56BBB955FACB07A /* Pods_Schmooze.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 20ED0FB6890DBFBF2FECC58E /* Pods_Schmooze.framework */; };
 		A12DEF61FBE04C40A2441B37 /* notif_sound.wav in Resources */ = {isa = PBXBuildFile; fileRef = FF19B42DB8464B5EBE5E6A31 /* notif_sound.wav */; };
 		BB2F792D24A3F905000567C9 /* Expo.plist in Resources */ = {isa = PBXBuildFile; fileRef = BB2F792C24A3F905000567C9 /* Expo.plist */; };
@@ -33,7 +40,14 @@
 		259CD42E2DE7056300917B64 /* EmbraceInitializer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmbraceInitializer.swift; sourceTree = "<group>"; };
 		430DC25DA5E844B39626B837 /* GoogleService-Info.plist */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = text.plist.xml; name = "GoogleService-Info.plist"; path = "Schmooze/GoogleService-Info.plist"; sourceTree = "<group>"; };
 		459D2C3C7D927A6A60910FDB /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-Schmooze/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
+		82411FFB2E0D73890099EF0F /* Objectbox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Objectbox.swift; sourceTree = "<group>"; };
+		824120042E0EADD90099EF0F /* ImageEmbeddingObjectBox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageEmbeddingObjectBox.swift; sourceTree = "<group>"; };
+		8241200D2E0EB1090099EF0F /* facenet_512.tflite */ = {isa = PBXFileReference; lastKnownFileType = file; name = facenet_512.tflite; path = Schmooze/facenet_512.tflite; sourceTree = "<group>"; };
+		8241200E2E0EB1090099EF0F /* MobileFaceNetModule.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = MobileFaceNetModule.m; path = Schmooze/MobileFaceNetModule.m; sourceTree = "<group>"; };
+		8241200F2E0EB1090099EF0F /* MobileFaceNetModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MobileFaceNetModule.swift; path = Schmooze/MobileFaceNetModule.swift; sourceTree = "<group>"; };
+		824120102E0EB1090099EF0F /* TensorFlowLiteManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TensorFlowLiteManager.swift; path = Schmooze/TensorFlowLiteManager.swift; sourceTree = "<group>"; };
 		8F057127CD7B7369D8A5D510 /* Pods-Schmooze.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Schmooze.debug.xcconfig"; path = "Target Support Files/Pods-Schmooze/Pods-Schmooze.debug.xcconfig"; sourceTree = "<group>"; };
+		9E8ED75352BAB08268F6FD98 /* EntityInfo-Schmooze.generated.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "EntityInfo-Schmooze.generated.swift"; sourceTree = "<group>"; };
 		AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = SplashScreen.storyboard; path = Schmooze/SplashScreen.storyboard; sourceTree = "<group>"; };
 		BB2F792C24A3F905000567C9 /* Expo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Expo.plist; sourceTree = "<group>"; };
 		BFE7D65EFBF145E1996ED676 /* EmbraceInitializer.swift */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = sourcecode.swift; name = EmbraceInitializer.swift; path = Schmooze/EmbraceInitializer.swift; sourceTree = "<group>"; };
@@ -60,6 +74,12 @@
 		13B07FAE1A68108700A75B9A /* Schmooze */ = {
 			isa = PBXGroup;
 			children = (
+				8241200D2E0EB1090099EF0F /* facenet_512.tflite */,
+				8241200E2E0EB1090099EF0F /* MobileFaceNetModule.m */,
+				8241200F2E0EB1090099EF0F /* MobileFaceNetModule.swift */,
+				824120102E0EB1090099EF0F /* TensorFlowLiteManager.swift */,
+				824120042E0EADD90099EF0F /* ImageEmbeddingObjectBox.swift */,
+				82411FFB2E0D73890099EF0F /* Objectbox.swift */,
 				25329E572DEDBD2E00684CC9 /* SplashViewController.swift */,
 				259C09EF2DE719C300DF234C /* Embrace-Info.plist */,
 				259CD42E2DE7056300917B64 /* EmbraceInitializer.swift */,
@@ -103,6 +123,7 @@
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
 				B11A23A02FE1A63F0406E26B /* Pods */,
 				C841F04F90E89649D3261519 /* ExpoModulesProviders */,
+				C356B254F3A656E5B5CD1D15 /* generated */,
 			);
 			indentWidth = 2;
 			sourceTree = "<group>";
@@ -143,6 +164,14 @@
 			path = Schmooze/Supporting;
 			sourceTree = "<group>";
 		};
+		C356B254F3A656E5B5CD1D15 /* generated */ = {
+			isa = PBXGroup;
+			children = (
+				9E8ED75352BAB08268F6FD98 /* EntityInfo-Schmooze.generated.swift */,
+			);
+			path = generated;
+			sourceTree = "<group>";
+		};
 		C841F04F90E89649D3261519 /* ExpoModulesProviders */ = {
 			isa = PBXGroup;
 			children = (
@@ -160,6 +189,7 @@
 			buildPhases = (
 				741D6C8FAD015B89D9B0FAC4 /* [CP] Check Pods Manifest.lock */,
 				CB3A1A8F85722C93024A08E6 /* [Expo] Configure project */,
+				2B2727E831E89C0E3750018C /* [OBX] Update Sourcery Generated Files */,
 				13B07F871A680F5B00A75B9A /* Sources */,
 				13B07F8C1A680F5B00A75B9A /* Frameworks */,
 				13B07F8E1A680F5B00A75B9A /* Resources */,
@@ -219,6 +249,7 @@
 				BB2F792D24A3F905000567C9 /* Expo.plist in Resources */,
 				25329E5A2DEDBE0B00684CC9 /* lottieSplashScreenIos.json in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
+				824120112E0EB1090099EF0F /* facenet_512.tflite in Resources */,
 				3E461D99554A48A4959DE609 /* SplashScreen.storyboard in Resources */,
 				259C09F02DE719C300DF234C /* Embrace-Info.plist in Resources */,
 				7E4C1B9961904C17B1274882 /* GoogleService-Info.plist in Resources */,
@@ -301,6 +332,7 @@
 				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/OpenTelemetryApi/OpenTelemetryApi.framework/OpenTelemetryApi",
 				"${PODS_XCFRAMEWORKS_BUILD_DIR}/EmbraceIO/OpenTelemetrySdk/OpenTelemetrySdk.framework/OpenTelemetrySdk",
 				"${PODS_XCFRAMEWORKS_BUILD_DIR}/Giphy/GiphyUISDK.framework/GiphyUISDK",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ObjectBox/ObjectBox.framework/ObjectBox",
 				"${PODS_XCFRAMEWORKS_BUILD_DIR}/WebEngage/Core/WebEngage.framework/WebEngage",
 				"${PODS_XCFRAMEWORKS_BUILD_DIR}/WebEngage/Location/WELocation.framework/WELocation",
 				"${PODS_XCFRAMEWORKS_BUILD_DIR}/hermes-engine/Pre-built/hermes.framework/hermes",
@@ -328,6 +360,7 @@
 				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/OpenTelemetryApi.framework",
 				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/OpenTelemetrySdk.framework",
 				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/GiphyUISDK.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/ObjectBox.framework",
 				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/WebEngage.framework",
 				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/WELocation.framework",
 				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/hermes.framework",
@@ -336,6 +369,25 @@
 			shellPath = /bin/sh;
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Schmooze/Pods-Schmooze-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
+		};
+		2B2727E831E89C0E3750018C /* [OBX] Update Sourcery Generated Files */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "[OBX] Update Sourcery Generated Files";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"$PODS_ROOT/ObjectBox/generate_sources.sh\" -- --output \"$PROJECT_DIR/generated/EntityInfo-Schmooze.generated.swift\" --model-json \"$PROJECT_DIR/model-Schmooze.json\"\n";
 		};
 		420831B7AB932C49BB0870A8 /* [CP-User] [RNFB] Core Configuration */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -439,6 +491,10 @@
 				"${PODS_CONFIGURATION_BUILD_DIR}/RealmJS/RealmJS.bundle",
 				"${PODS_CONFIGURATION_BUILD_DIR}/SDWebImage/SDWebImage.bundle",
 				"${PODS_CONFIGURATION_BUILD_DIR}/TOCropViewController/TOCropViewControllerBundle.bundle",
+				"${PODS_CONFIGURATION_BUILD_DIR}/TensorFlowLiteC/TensorFlowLiteC.bundle",
+				"${PODS_CONFIGURATION_BUILD_DIR}/TensorFlowLiteC/TensorFlowLiteCCoreML.bundle",
+				"${PODS_CONFIGURATION_BUILD_DIR}/TensorFlowLiteC/TensorFlowLiteCMetal.bundle",
+				"${PODS_CONFIGURATION_BUILD_DIR}/TensorFlowLiteSwift/TensorFlowLite.bundle",
 				"${PODS_CONFIGURATION_BUILD_DIR}/abseil/xcprivacy.bundle",
 				"${PODS_CONFIGURATION_BUILD_DIR}/boost/boost_privacy.bundle",
 				"${PODS_CONFIGURATION_BUILD_DIR}/expo-dev-launcher/EXDevLauncher.bundle",
@@ -495,6 +551,10 @@
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/RealmJS.bundle",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/SDWebImage.bundle",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/TOCropViewControllerBundle.bundle",
+				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/TensorFlowLiteC.bundle",
+				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/TensorFlowLiteCCoreML.bundle",
+				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/TensorFlowLiteCMetal.bundle",
+				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/TensorFlowLite.bundle",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/xcprivacy.bundle",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/boost_privacy.bundle",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/EXDevLauncher.bundle",
@@ -520,10 +580,16 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				8241200A2E0EADD90099EF0F /* ImageEmbeddingObjectBox.swift in Sources */,
 				F11748422D0307B40044C1D9 /* AppDelegate.swift in Sources */,
+				82411FFC2E0D73930099EF0F /* Objectbox.swift in Sources */,
 				7D9785A25765C5FCC25D0842 /* ExpoModulesProvider.swift in Sources */,
 				EB6EC120B7EC4BB7AE94F09D /* EmbraceInitializer.swift in Sources */,
 				25329E582DEDBD3100684CC9 /* SplashViewController.swift in Sources */,
+				824120122E0EB1090099EF0F /* MobileFaceNetModule.m in Sources */,
+				824120132E0EB1090099EF0F /* TensorFlowLiteManager.swift in Sources */,
+				824120142E0EB1090099EF0F /* MobileFaceNetModule.swift in Sources */,
+				03ABA504786523491A6496C0 /* EntityInfo-Schmooze.generated.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

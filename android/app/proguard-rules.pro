@@ -120,3 +120,15 @@
 -dontwarn org.jaxen.VariableContext
 -dontwarn org.jaxen.XPath
 -dontwarn org.osgi.annotation.bundle.Export
+-keep class org.tensorflow.lite.gpu.** { *; }
+-keep class org.tensorflow.lite.gpu.GpuDelegate { *; }
+-keep class org.tensorflow.lite.gpu.GpuDelegate$Options { *; }
+-keep class org.tensorflow.lite.gpu.CompatibilityList { *; }
+-keep class org.tensorflow.lite.gpu.GpuDelegateFactory$Options { *; }
+-keep class org.tensorflow.lite.gpu.GpuDelegateFactory$Options$GpuBackend { *; }
+
+-keep class org.tensorflow.lite.gpu.GpuDelegate { *; }
+-keep class org.tensorflow.lite.gpu.GpuDelegateFactory { *; }
+-keep class org.tensorflow.lite.gpu.GpuDelegateFactory$Options { *; }
+-keep class org.tensorflow.lite.gpu.GpuDelegateFactory$Options$GpuBackend { *; }
+-keep class org.tensorflow.lite.gpu.CompatibilityList { *; }

@@ -15,3 +15,5 @@
 #import <WebEngage/WEGAnalytics.h>
 #import <WEGWebEngageBridge.h>
 #import <RNAppsFlyer.h>
+#import "React/RCTBridgeModule.h"
+#import "ReactCommon/TurboModule.h"

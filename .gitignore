@@ -23,6 +23,6 @@ web-build/
 *.ipa
 
 .cxx
-
+build/generated/
 expo-env.d.ts
 android/app/release/
