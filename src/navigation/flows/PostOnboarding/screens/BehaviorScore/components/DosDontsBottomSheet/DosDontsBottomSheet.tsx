@@ -2,7 +2,7 @@ import { FlatList, View } from 'react-native';
 import styles from './styles';
 import { Chip, DisableIcon, RightIcon, StyledText } from '@components';
 import FastImage from '@d11/react-native-fast-image';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ScoreCheckListTile } from '..';
 import { colors } from '@foundation';
 import { ScoreCheckListProps } from '../../types';
@@ -10,7 +10,7 @@ import { Props } from './types';
 
 const options = ['Do’s', 'Dont’s'];
 
-const does: ScoreCheckListProps[] = [
+const dos: ScoreCheckListProps[] = [
   {
     color: colors.semantics.aquaGreen,
     score: '+10',
@@ -54,9 +54,9 @@ const donts: ScoreCheckListProps[] = [
   },
 ];
 
-const DosDontsBottomSheet = ({ showPros }: Props) => {
-  const [selectedIndex, setSelectedIndex] = useState(showPros ? 0 : 1);
-  const data = selectedIndex === 0 ? does : donts;
+const DosDontsBottomSheet = ({ showDos }: Props) => {
+  const [selectedIndex, setSelectedIndex] = useState(showDos ? 0 : 1);
+  const data = selectedIndex === 0 ? dos : donts;
   const image =
     selectedIndex === 0
       ? require('@images/behaviour-score/dos.webp')
@@ -65,6 +65,17 @@ const DosDontsBottomSheet = ({ showPros }: Props) => {
     selectedIndex === 0
       ? `Gain points by following below steps`
       : `Avoid these behavior`;
+
+  useEffect(() => {
+    console.log('Behaviour score: Do’s & Dont’s Appeared');
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.BehaviourScore,
+    //   eventName: 'Do’s & Dont’s Appeared',
+    //   properties: {
+    //     section: showDos ? 'DO' : 'Dont’s',
+    //   },
+    // });
+  }, []);
 
   const renderItem = ({ item }: { item: ScoreCheckListProps }) => {
     return (

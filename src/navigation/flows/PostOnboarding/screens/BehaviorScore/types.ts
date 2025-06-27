@@ -19,3 +19,9 @@ export interface ScoreCheckListProps {
   score: string;
   varient?: 'white' | 'grey';
 }
+
+export enum ScoringCriteriaType {
+  ProfileQuality = 'Profile Quality',
+  MemeSwipes = 'Meme swipes',
+  TrustSafety = 'Trust & Safety',
+}

@@ -9,6 +9,9 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingVertical: dimensions[3],
   },
+  footerWrap: {
+    alignItems: 'center',
+  },
   icon: {
     aspectRatio: 1,
     position: 'absolute',

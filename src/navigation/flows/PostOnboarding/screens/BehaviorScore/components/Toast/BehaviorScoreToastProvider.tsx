@@ -1,17 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import BehaviorScoreToast from './';
-import { 
-  behaviorScoreToast, 
-  BehaviorScoreToastState, 
-  BehaviorScoreToastConfig 
+import {
+  behaviorScoreToast,
+  BehaviorScoreToastState,
 } from './BehaviorScoreToastManager';
 
 interface BehaviorScoreToastProviderProps {
   children: React.ReactNode;
 }
 
-const BehaviorScoreToastProvider: React.FC<BehaviorScoreToastProviderProps> = ({ children }) => {
+const BehaviorScoreToastProvider: React.FC<BehaviorScoreToastProviderProps> = ({
+  children,
+}) => {
   const [toastState, setToastState] = useState<BehaviorScoreToastState>({
     isVisible: false,
   });
@@ -31,20 +32,20 @@ const BehaviorScoreToastProvider: React.FC<BehaviorScoreToastProviderProps> = ({
   return (
     <View style={styles.container}>
       {children}
-      {toastState.isVisible && toastState.config && (
+      {toastState.isVisible && toastState.config ? (
         <View style={styles.toastContainer}>
           <BehaviorScoreToast
-            title={toastState.config.title}
-            localImage={toastState.config.localImage || 0}
-            remoteImage={toastState.config.remoteImage || ''}
-            progress={toastState.config.progress}
-            imageIconStyle={toastState.config.imageIconStyle}
             duration={toastState.config.duration}
+            imageIconStyle={toastState.config.imageIconStyle}
             increasedBy={toastState.config.increasedBy}
+            localImage={toastState.config.localImage || 0}
+            progress={toastState.config.progress}
+            remoteImage={toastState.config.remoteImage || ''}
+            title={toastState.config.title}
             onDismiss={handleDismiss}
           />
         </View>
-      )}
+      ) : null}
     </View>
   );
 };
@@ -54,12 +55,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   toastContainer: {
-    position: 'absolute',
-    top: 0,
     left: 0,
+    position: 'absolute',
     right: 0,
+    top: 0,
     zIndex: 9999,
   },
 });
 
-export default BehaviorScoreToastProvider; 
+export default BehaviorScoreToastProvider;

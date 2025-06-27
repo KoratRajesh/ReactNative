@@ -32,7 +32,7 @@ import {
   ScoringCriteriaDetails,
 } from '../../components';
 import FastImage from '@d11/react-native-fast-image';
-import { useUserDetailsQuery, useBehaviourScore } from '@hooks';
+import { useUserDetailsQuery } from '@hooks';
 import LottieView from 'lottie-react-native';
 
 const ForWomenText = 'Higher score = Higher chance\nto get quality matches';
@@ -42,7 +42,6 @@ const AnimatedLottie = Animated.createAnimatedComponent(LottieView);
 const BehaviorScoreHome = ({ navigation }: Props) => {
   const explainedBSSheetRef = useRef<BottomSheetRef>(null);
   const dosDontsBottomSheetRef = useRef<BottomSheetRef>(null);
-  
 
   const { data: userData } = useUserDetailsQuery({
     select: (data) => ({
@@ -65,13 +64,31 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
     if (navigation.canGoBack()) navigation.goBack();
   };
 
-  const [showPros, setShowPros] = useState(true);
+  const [showDos, setShowDos] = useState(true);
+
   const onTapGreenFlag = () => {
-    setShowPros(true);
+    console.log('Behaviour score: hand {section: DO}');
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.BehaviourScore,
+    //   eventName: 'Behaviour score',
+    //   properties: {
+    //     section: 'DO',
+    //   },
+    // });
+    // Behaviour score: hand {section: DO , Don’t}
+    setShowDos(true);
     dosDontsBottomSheetRef.current?.present();
   };
   const onTapRedFlag = () => {
-    setShowPros(false);
+    console.log('Behaviour score: hand {section: Don’t}');
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.BehaviourScore,
+    //   eventName: 'Behaviour score',
+    //   properties: {
+    //     section: 'Don’t',
+    //   },
+    // });
+    setShowDos(false);
     dosDontsBottomSheetRef.current?.present();
   };
 
@@ -114,6 +131,28 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
     }).start();
   };
 
+  const onPressScoreCircle = () => {
+    console.log('==>Behaviour score: score circle');
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.MyProfileScreen,
+    //   eventName: 'Behaviour score',
+    // });
+    navigateToScoreDetail();
+  };
+
+  const onPressTips = () => {
+    console.log('==>Behaviour score: TIps');
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.MyProfileScreen,
+    //   eventName: 'Behaviour score',
+    // });
+    navigateToScoreDetail();
+  };
+
+  const navigateToScoreDetail = () => {
+    navigation.navigate('ScoreDetailScreen');
+  };
+
   return (
     <ScreenFrame>
       <View style={styles.wrapper}>
@@ -144,8 +183,8 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
           onScroll={handleScroll}
         >
           <View style={styles.progrssInfo}>
-            <ProgressView progress={behaviourScoreData?.userBehaviourScore||0} />
-            <TipsToBecomeGreenFlagView />
+            <ProgressView progress={behaviourScoreData?.userBehaviourScore||0} onPress={onPressScoreCircle} />
+            <TipsToBecomeGreenFlagView onPress={onPressTips} />
           </View>
           <ScoringCriteriaDetails />
           <HeartDivider />
@@ -182,15 +221,15 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
         <ExplainedBehaviourScoreSheet />
       </BottomSheet>
       <BottomSheet ref={dosDontsBottomSheetRef}>
-        <DosDontsBottomSheet showPros={showPros} />
+        <DosDontsBottomSheet showDos={showDos} />
       </BottomSheet>
     </ScreenFrame>
   );
 };
 
-const TipsToBecomeGreenFlagView = () => {
+const TipsToBecomeGreenFlagView = ({ onPress }: { onPress: () => void }) => {
   return (
-    <View style={styles.tipsToBecome}>
+    <Pressable style={styles.tipsToBecome} onPress={onPress}>
       <GradientBorderCircle score="-10" />
       <View style={styles.infoViewInside}>
         <View style={styles.infoTitleView}>
@@ -206,7 +245,7 @@ const TipsToBecomeGreenFlagView = () => {
           quality
         </StyledText>
       </View>
-    </View>
+    </Pressable>
   );
 };
 
@@ -221,10 +260,11 @@ const HeartDivider = () => {
 
 type ProgressViewProps = {
   progress: number;
+  onPress: () => void;
 }
-const ProgressView = ({progress}:ProgressViewProps) => {
+const ProgressView = ({progress,onPress}:ProgressViewProps) => {
   return (
-    <View style={styles.progressWrapper}>
+    <Pressable style={styles.progressWrapper} onPress={onPress}>
       <View style={styles.progressRingContainer}>
         <LinearGradient
           colors={['#0D3B5C', '#0E5E91']}
@@ -237,7 +277,11 @@ const ProgressView = ({progress}:ProgressViewProps) => {
           completePercent={progress}
         />
         <View style={styles.progressText}>
-          <OutlinedText shadowVariant="xl" variant="h-ultra-max">
+          <OutlinedText
+            outlineThickness={2.4}
+            shadowVariant="lg"
+            variant="h-ultra-max"
+          >
             {progress}
           </OutlinedText>
         </View>
@@ -247,7 +291,7 @@ const ProgressView = ({progress}:ProgressViewProps) => {
           Close to Red flag vibe
         </StyledText>
       </View>
-    </View>
+    </Pressable>
   );
 };
 

@@ -9,6 +9,9 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingVertical: dimensions[3],
   },
+  managePremiumWrap: {
+    alignItems: 'center',
+  },
   premiumIcon: {
     aspectRatio: 1,
     width: 20,

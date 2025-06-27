@@ -1,3 +1,5 @@
+import { ScoringCriteriaType } from '../../types';
+
 export interface Props {
-  type: 'Profile Quality' | 'Meme swipes' | 'Trust & Safety';
+  type: ScoringCriteriaType;
 }
