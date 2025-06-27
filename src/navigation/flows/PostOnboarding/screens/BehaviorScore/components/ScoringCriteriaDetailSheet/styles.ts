@@ -13,6 +13,15 @@ const styles = StyleSheet.create({
   checkListWrap: {
     gap: dimensions[4],
   },
+  header: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[3],
+  },
+  headerInside: {
+    alignItems: 'flex-start',
+    gap: dimensions[1],
+  },
   highlightedText: {
     textAlign: 'center',
   },

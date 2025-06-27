@@ -16,6 +16,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[4],
     paddingTop: dimensions[5],
   },
+  divider: {
+    backgroundColor: colors.divider.dividerWhiteDiv + convertBase100ToHex(12),
+    borderRadius: 1,
+    height: 1.2,
+  },
   heading: {
     color: colors.typography.blueDisabled,
     textAlign: 'center',

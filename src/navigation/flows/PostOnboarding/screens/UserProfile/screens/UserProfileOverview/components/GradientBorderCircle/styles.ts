@@ -10,6 +10,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.full,
     flex: 1,
     justifyContent: 'center',
+    overflow: 'hidden',
   },
   progressView: {
     aspectRatio: 1,

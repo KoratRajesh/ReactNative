@@ -1,5 +1,5 @@
 import { Props } from './types';
-import { StyledText } from '@components';
+import { Show, StyledText } from '@components';
 import { View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import styles from './styles';
@@ -7,7 +7,7 @@ import { colors } from '@foundation';
 
 const GradientBorderCircle = ({
   score,
-  backgroundColor = colors.typography.vampireBlack,
+  backgroundColor,
   textColor = colors.background.white,
 }: Props) => {
   return (
@@ -19,6 +19,14 @@ const GradientBorderCircle = ({
         style={styles.progressBg}
       />
       <View style={[styles.progressInfoView, { backgroundColor }]}>
+        <Show when={!backgroundColor}>
+          <LinearGradient
+            colors={['#03253A', '#093B5D']}
+            end={{ y: 1, x: 0 }}
+            start={{ x: 0, y: 0 }}
+            style={styles.progressBg}
+          />
+        </Show>
         <StyledText style={{ color: textColor }} variant="b1-m">
           {score}
         </StyledText>

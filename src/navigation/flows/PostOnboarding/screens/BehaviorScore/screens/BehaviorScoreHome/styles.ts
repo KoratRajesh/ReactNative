@@ -10,9 +10,9 @@ const styles = StyleSheet.create({
   },
   flagvibeChip: {
     backgroundColor: colors.semantics.cinnamonRedRed_2,
-    borderColor: colors.primary.yaleBlue,
+    borderColor: colors.primary.blueShadesBlue_1,
     borderRadius: borderRadii.full,
-    borderWidth: borderWidths.normal,
+    borderWidth: borderWidths.thick,
     bottom: 0,
     paddingHorizontal: dimensions[2],
     paddingVertical: dimensions[1],
@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
   progrssInfo: {
     alignItems: 'center',
     backgroundColor: colors.primary.blueShadesBlue_1,
-    gap: dimensions[5],
+    gap: dimensions[7],
     paddingTop: dimensions[14],
   },
   scoreLogicText: {
@@ -91,7 +91,7 @@ const styles = StyleSheet.create({
   },
   scrollContentStyle: {
     gap: dimensions[6],
-    paddingBottom: dimensions[5],
+    paddingBottom: dimensions[10],
   },
   textlottie: {
     flex: 1,
@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.lg,
     gap: dimensions[1],
     marginHorizontal: dimensions[5],
-    paddingVertical: dimensions[3],
+    paddingVertical: dimensions[4],
   },
   wrapper: {
     flex: 1,

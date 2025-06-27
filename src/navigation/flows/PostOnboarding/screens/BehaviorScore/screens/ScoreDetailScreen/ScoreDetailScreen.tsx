@@ -17,35 +17,20 @@ import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, dimensions } from '@foundation';
 import { FlatList, ScrollView } from 'react-native-gesture-handler';
-import { ScoreCheckListProps, ScoringCriteriaType } from '../../types';
+import { ScoreCheckListProps } from '../../types';
 import {
   DosDontsBottomSheet,
   GradientProgressRing,
   ScoreCheckListTile,
 } from '../../components';
-import FastImage from '@d11/react-native-fast-image';
+import FastImage, { Source } from '@d11/react-native-fast-image';
 import { useCallback, useRef, useState } from 'react';
 import InstructionWidget from '../../components/InstructionWidget';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useBehaviourScore } from '@hooks';
 
+//TODO: max 3 show if user want to check all then click see all
 const list: ScoreCheckListProps[] = [
-  {
-    color: colors.semantics.cinnamonRed,
-    score: '-10',
-    infoText:
-      'Swipe 10+ memes daily to help us learn your vibe for better matches',
-  },
-  {
-    color: colors.semantics.aquaGreen,
-    score: '5/10',
-    infoText: 'Complete your profile to get more likes than usual',
-  },
-  {
-    color: colors.semantics.aquaGreen,
-    score: '6/10',
-    infoText: 'Clear face photos = 10x higher matches. Upload now!',
-  },
   {
     color: colors.semantics.cinnamonRed,
     score: '-10',
@@ -66,7 +51,7 @@ const list: ScoreCheckListProps[] = [
 
 const ScoreDetailScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
-  const { data: behaviourScoreData, isLoading: isBehaviourScoreLoading } = useBehaviourScore();
+  const { data: behaviourScoreData } = useBehaviourScore();
   const wrapperStyle = {
     paddingTop: Math.max(top, dimensions[12]),
   };
@@ -76,19 +61,19 @@ const ScoreDetailScreen = ({ navigation }: Props) => {
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack()) navigation.goBack();
   };
-  const getFlagMessage = useCallback((progress:number) => {
+  const getFlagMessage = useCallback((progress: number) => {
     if (progress < 50) {
-      return "🚩 Red flag alert: fix it";
+      return 'Red flag alert: fix it';
     } else if (progress >= 50 && progress <= 69) {
-      return "🚩 Giving red flag vibes";
+      return 'Giving red flag vibes';
     } else if (progress >= 70 && progress <= 84) {
-      return "💚 You’re almost a green flag";
+      return 'You’re almost a green flag';
     } else if (progress >= 85 && progress <= 100) {
-      return "💚 You’re a green forest";
+      return 'You’re a green forest';
     } else {
-      return "❓ Invalid progress value";
+      return '❓ Invalid progress value';
     }
-  },[])
+  }, []);
 
   const onPressSeeAll = () => {
     navigation.navigate('RecentScoreImpact');
@@ -110,40 +95,64 @@ const ScoreDetailScreen = ({ navigation }: Props) => {
     dosDontsBottomSheetRef.current?.present();
   };
 
-  const getItems = useCallback(():{ title: string; icon: any; description: string }[]=>{
-    const result: { title: string; icon: any; description: string }[] = []
-        const profleCompletionDescription = behaviourScoreData?.sectionWiseScores?.profileQuality?.profileCompletion?.improvable || 0
-        const facePhotoUploadDescription = behaviourScoreData?.sectionWiseScores?.profileQuality?.facePhotoUpload?.improvable || 0
-        const matchAgeRangeDescription = behaviourScoreData?.sectionWiseScores?.profileQuality?.matchAgeRange?.improvable || 0
-        result.push({
-          title: "Update profile",
-          icon: require('@assets/images/behaviour-score/edit.webp'), 
-          description: profleCompletionDescription?"+"+String(profleCompletionDescription):"+"
-        })
-        result.push({
-          title: "Upload your photos",
-          icon: require('@assets/images/behaviour-score/matches.webp'), 
-          description: facePhotoUploadDescription?"+"+String(facePhotoUploadDescription):""
-        })
-        result.push({
-          title: "Adjust match age range",
-          icon: require('@assets/images/behaviour-score/user.webp'), 
-          description: matchAgeRangeDescription?"+"+String(matchAgeRangeDescription):""
-        })
-        const normalMemeSwipeDescription = behaviourScoreData?.sectionWiseScores?.memeSwipe?.normalMemeSwipe?.improvable || 0
-        result.push({
-          title: "Swipe a few memes now",
-          icon: require('@assets/images/behaviour-score/swipe.webp'), 
-          description: normalMemeSwipeDescription?"+"+String(normalMemeSwipeDescription):""
-        })
-        const profileVerificationSuccessDescription = behaviourScoreData?.sectionWiseScores?.trustSafety?.profileVerificationSuccess?.improvable || 0
-        result.push({
-          title: "Verify your profile",
-          icon: require('@assets/images/behaviour-score/verification.webp'), 
-          description: profileVerificationSuccessDescription?"+"+String(profileVerificationSuccessDescription):""
-        })
-    return result
-  },[behaviourScoreData])
+  const getItems = useCallback((): {
+    title: string;
+    icon: Source;
+    description: string;
+  }[] => {
+    const result: { title: string; icon: Source; description: string }[] = [];
+    const profleCompletionDescription =
+      behaviourScoreData?.sectionWiseScores?.profileQuality?.profileCompletion
+        ?.improvable || 0;
+    const facePhotoUploadDescription =
+      behaviourScoreData?.sectionWiseScores?.profileQuality?.facePhotoUpload
+        ?.improvable || 0;
+    const matchAgeRangeDescription =
+      behaviourScoreData?.sectionWiseScores?.profileQuality?.matchAgeRange
+        ?.improvable || 0;
+    result.push({
+      title: 'Update profile',
+      icon: require('@assets/images/behaviour-score/edit.webp'),
+      description: profleCompletionDescription
+        ? '+' + String(profleCompletionDescription)
+        : '+',
+    });
+    result.push({
+      title: 'Upload your photos',
+      icon: require('@assets/images/behaviour-score/user.webp'),
+      description: facePhotoUploadDescription
+        ? '+' + String(facePhotoUploadDescription)
+        : '',
+    });
+    result.push({
+      title: 'Adjust match age range',
+      icon: require('@assets/images/behaviour-score/matches.webp'),
+      description: matchAgeRangeDescription
+        ? '+' + String(matchAgeRangeDescription)
+        : '',
+    });
+    const normalMemeSwipeDescription =
+      behaviourScoreData?.sectionWiseScores?.memeSwipe?.normalMemeSwipe
+        ?.improvable || 0;
+    result.push({
+      title: 'Swipe a few memes now',
+      icon: require('@assets/images/behaviour-score/swipe.webp'),
+      description: normalMemeSwipeDescription
+        ? '+' + String(normalMemeSwipeDescription)
+        : '',
+    });
+    const profileVerificationSuccessDescription =
+      behaviourScoreData?.sectionWiseScores?.trustSafety
+        ?.profileVerificationSuccess?.improvable || 0;
+    result.push({
+      title: 'Verify your profile',
+      icon: require('@assets/images/behaviour-score/verification.webp'),
+      description: profileVerificationSuccessDescription
+        ? '+' + String(profileVerificationSuccessDescription)
+        : '',
+    });
+    return result;
+  }, [behaviourScoreData]);
   const options = ['Do’s', 'Dont’s'];
   const renderTags = options.map((value, index) => {
     const iconColor =
@@ -182,9 +191,7 @@ const ScoreDetailScreen = ({ navigation }: Props) => {
             }
             onPress={navigateToPrevScreen}
           />
-          <OutlinedText shadowVariant="sm" variant="h2-pro">
-            Score detail
-          </OutlinedText>
+          <OutlinedText variant="h2-pro">Score detail</OutlinedText>
         </View>
         <ScrollView
           contentContainerStyle={styles.contentContainerStyle}
@@ -192,7 +199,9 @@ const ScoreDetailScreen = ({ navigation }: Props) => {
         >
           <View style={styles.headerInfoWrap}>
             <View style={styles.headerInfoInside}>
-              <ProgressView progress={behaviourScoreData?.userBehaviourScore || 0} />
+              <ProgressView
+                progress={behaviourScoreData?.userBehaviourScore || 0}
+              />
               <View>
                 <StyledText style={styles.headerInfoTitle} variant="h3">
                   {getFlagMessage(behaviourScoreData?.userBehaviourScore || 0)}
@@ -240,7 +249,7 @@ const ScoreDetailScreen = ({ navigation }: Props) => {
   );
 };
 
-const ProgressView = ({progress}:{progress:number}) => {
+const ProgressView = ({ progress }: { progress: number }) => {
   return (
     <View style={styles.progressWrapper}>
       <LinearGradient

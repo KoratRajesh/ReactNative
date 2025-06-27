@@ -66,6 +66,7 @@ const styles = StyleSheet.create({
   infoCardWrapper: {
     flexDirection: 'row',
     gap: dimensions[3],
+    minHeight: dimensions[26],
   },
   insideWrap: {
     flexDirection: 'row',
@@ -90,13 +91,8 @@ const styles = StyleSheet.create({
   progressWrapper: {
     alignItems: 'center',
     gap: dimensions[1.5],
-  },
-  statusPill: {
-    alignItems: 'center',
-    borderRadius: borderRadii.full,
-    borderWidth: borderWidths.thin,
-    // height: 16,
-    paddingHorizontal: dimensions[1],
+    height: '100%',
+    justifyContent: 'center',
   },
   tagWrapper: {
     alignSelf: 'center',

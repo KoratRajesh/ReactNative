@@ -8,32 +8,32 @@ export interface ScoreItem {
   improvable: number;
 }
 
-export enum RecentImpacts{
-  NORMAL_MEME_SWIPE = "NORMAL_MEME_SWIPE",
-  RAGE_MEME_SWIPE = "RAGE_MEME_SWIPE",
-  UNIDIRECTIONAL_MEME_SWIPE = "UNIDIRECTIONAL_MEME_SWIPE",
-  ABNORMAL_AGE_RANGE = "ABNORMAL_AGE_RANGE",
-  PROFILE_VERIFICATION = "PROFILE_VERIFICATION",
-  FAILED_VERIFICATION_ATTEMPTS = "FAILED_VERIFICATION_ATTEMPTS",
-  PROFILE_COMPLETION = "PROFILE_COMPLETION",
-  PROFILE_REPORTS = "PROFILE_REPORTS",
-  NSFW_MESSAGE = "NSFW_MESSAGE", 
+export enum RecentImpacts {
+  NORMAL_MEME_SWIPE = 'NORMAL_MEME_SWIPE',
+  RAGE_MEME_SWIPE = 'RAGE_MEME_SWIPE',
+  UNIDIRECTIONAL_MEME_SWIPE = 'UNIDIRECTIONAL_MEME_SWIPE',
+  ABNORMAL_AGE_RANGE = 'ABNORMAL_AGE_RANGE',
+  PROFILE_VERIFICATION = 'PROFILE_VERIFICATION',
+  FAILED_VERIFICATION_ATTEMPTS = 'FAILED_VERIFICATION_ATTEMPTS',
+  PROFILE_COMPLETION = 'PROFILE_COMPLETION',
+  PROFILE_REPORTS = 'PROFILE_REPORTS',
+  NSFW_MESSAGE = 'NSFW_MESSAGE',
 }
-export enum IntervationTypes{
-  SCORE_UPDATED = "SCORE_UPDATED",
-    RAGE_SWIPE_WARNING = "RAGE_SWIPE_WARNING",
-    RAGE_SWIPE_DETECTED = "RAGE_SWIPE_DETECTED",
-    RAGE_SWIPE_REVERSED = "RAGE_SWIPE_REVERSED",
-    UNIDIRECTIONAL_SWIPE_DETECTED = "UNIDIRECTIONAL_SWIPE_DETECTED",
-    UNIDIRECTIONAL_SWIPE_REVERSED = "UNIDIRECTIONAL_SWIPE_REVERSED",
-    UNIDIRECTIONAL_SWIPE_WARNING = "UNIDIRECTIONAL_SWIPE_WARNING",
-    MIN_DAILY_SWIPES_DETECTED = "MIN_DAILY_SWIPES_DETECTED",
-    FAILED_VERIFICATION_ATTEMPT = "FAILED_VERIFICATION_ATTEMPT",
-    REPORTED_MULTIPLE_TIMES = "REPORTED_MULTIPLE_TIMES",
-    AGE_RANGE_CHANGED = "AGE_RANGE_CHANGED",
-    VERIFICATION_SUCCESS = "VERIFICATION_SUCCESS",
-    GALLERY_UPDATED = "GALLERY_UPDATED",
-    PROFILE_COMPLETION_SCORE_UPDATED = "PROFILE_COMPLETION_SCORE_UPDATED",
+export enum IntervationTypes {
+  SCORE_UPDATED = 'SCORE_UPDATED',
+  RAGE_SWIPE_WARNING = 'RAGE_SWIPE_WARNING',
+  RAGE_SWIPE_DETECTED = 'RAGE_SWIPE_DETECTED',
+  RAGE_SWIPE_REVERSED = 'RAGE_SWIPE_REVERSED',
+  UNIDIRECTIONAL_SWIPE_DETECTED = 'UNIDIRECTIONAL_SWIPE_DETECTED',
+  UNIDIRECTIONAL_SWIPE_REVERSED = 'UNIDIRECTIONAL_SWIPE_REVERSED',
+  UNIDIRECTIONAL_SWIPE_WARNING = 'UNIDIRECTIONAL_SWIPE_WARNING',
+  MIN_DAILY_SWIPES_DETECTED = 'MIN_DAILY_SWIPES_DETECTED',
+  FAILED_VERIFICATION_ATTEMPT = 'FAILED_VERIFICATION_ATTEMPT',
+  REPORTED_MULTIPLE_TIMES = 'REPORTED_MULTIPLE_TIMES',
+  AGE_RANGE_CHANGED = 'AGE_RANGE_CHANGED',
+  VERIFICATION_SUCCESS = 'VERIFICATION_SUCCESS',
+  GALLERY_UPDATED = 'GALLERY_UPDATED',
+  PROFILE_COMPLETION_SCORE_UPDATED = 'PROFILE_COMPLETION_SCORE_UPDATED',
 }
 
 export interface MemeSwipeSection {
@@ -65,7 +65,7 @@ export interface SectionWiseScores {
   profileQuality: ProfileQualitySection;
   trustSafety: TrustSafetySection;
 }
-export interface RecentImpactsResponse{
+export interface RecentImpactsResponse {
   event: RecentImpacts;
   score: number;
 }
@@ -110,7 +110,7 @@ export interface TrustSafetySectionRaw {
   status: BehaviorScoreStatus;
 }
 
-export interface RecentImpactsRaw{
+export interface RecentImpactsRaw {
   event: RecentImpacts;
   score: number;
 }
@@ -140,7 +140,9 @@ export const convertBehaviorScoreResponse = (
     improvable: raw.improvable,
   });
 
-  const convertMemeSwipeSection = (raw: MemeSwipeSectionRaw): MemeSwipeSection => ({
+  const convertMemeSwipeSection = (
+    raw: MemeSwipeSectionRaw
+  ): MemeSwipeSection => ({
     normalMemeSwipe: convertScoreItem(raw.normal_meme_swipe),
     unidirectionalMemeSwipe: convertScoreItem(raw.unidirectional_meme_swipe),
     rageMemeSwipe: convertScoreItem(raw.rage_meme_swipe),
@@ -148,7 +150,9 @@ export const convertBehaviorScoreResponse = (
     status: raw.status,
   });
 
-  const convertProfileQualitySection = (raw: ProfileQualitySectionRaw): ProfileQualitySection => ({
+  const convertProfileQualitySection = (
+    raw: ProfileQualitySectionRaw
+  ): ProfileQualitySection => ({
     matchAgeRange: convertScoreItem(raw.match_age_range),
     facePhotoUpload: convertScoreItem(raw.face_photo_upload),
     profileCompletion: convertScoreItem(raw.profile_completion),
@@ -156,42 +160,70 @@ export const convertBehaviorScoreResponse = (
     status: raw.status,
   });
 
-  const convertTrustSafetySection = (raw: TrustSafetySectionRaw): TrustSafetySection => ({
-    profileVerificationSuccess: convertScoreItem(raw.profile_verification_success),
-    profileVerificationAttempts: convertScoreItem(raw.profile_verification_attempts),
+  const convertTrustSafetySection = (
+    raw: TrustSafetySectionRaw
+  ): TrustSafetySection => ({
+    profileVerificationSuccess: convertScoreItem(
+      raw.profile_verification_success
+    ),
+    profileVerificationAttempts: convertScoreItem(
+      raw.profile_verification_attempts
+    ),
     profileReports: convertScoreItem(raw.profile_reports),
     sectionSum: raw.section_sum,
     status: raw.status,
   });
-  const convertRecentImpactsSection = (raw: RecentImpactsRaw[]): RecentImpactsResponse[] => {
-   return raw.map((item)=>{
-    return {
-      event: item.event,
-      score: item.score,
-    }
-   })
+  const convertRecentImpactsSection = (
+    raw: RecentImpactsRaw[]
+  ): RecentImpactsResponse[] => {
+    return raw.map((item) => {
+      return {
+        event: item.event,
+        score: item.score,
+      };
+    });
   };
   return {
     success: rawResponse.success,
     data: {
-      userBehaviourScore: rawResponse.data.user_behaviour_score,
+      userBehaviourScore: Math.round(rawResponse.data.user_behaviour_score),
       sectionWiseScores: {
-        memeSwipe: convertMemeSwipeSection(rawResponse.data.section_wise_scores.meme_swipe),
-        profileQuality: convertProfileQualitySection(rawResponse.data.section_wise_scores.profile_quality),
-        trustSafety: convertTrustSafetySection(rawResponse.data.section_wise_scores.trust_safety),
+        memeSwipe: convertMemeSwipeSection(
+          rawResponse.data.section_wise_scores.meme_swipe
+        ),
+        profileQuality: convertProfileQualitySection(
+          rawResponse.data.section_wise_scores.profile_quality
+        ),
+        trustSafety: convertTrustSafetySection(
+          rawResponse.data.section_wise_scores.trust_safety
+        ),
       },
-      recentImpactsResponse: convertRecentImpactsSection(rawResponse.data?.recent_impacts || []),
+      recentImpactsResponse: convertRecentImpactsSection(
+        rawResponse.data?.recent_impacts || []
+      ),
     },
   };
 };
 
 // Helper type for individual section types
-export type BehaviorScoreSection = MemeSwipeSection | ProfileQualitySection | TrustSafetySection;
+export type BehaviorScoreSection =
+  | MemeSwipeSection
+  | ProfileQualitySection
+  | TrustSafetySection;
 
 // Type for section names
 export type SectionName = keyof SectionWiseScores;
 
 // Type for score item names within each section
-export type MemeSwipeScoreItem = keyof Omit<MemeSwipeSection, 'sectionSum' | 'status'>;
-export type ProfileQualityScoreItem = keyof Omit<ProfileQualitySection, 'sectionSum' | 'status'>;
-export type TrustSafetyScoreItem = keyof Omit<TrustSafetySection, 'sectionSum' | 'status'>;
+export type MemeSwipeScoreItem = keyof Omit<
+  MemeSwipeSection,
+  'sectionSum' | 'status'
+>;
+export type ProfileQualityScoreItem = keyof Omit<
+  ProfileQualitySection,
+  'sectionSum' | 'status'
+>;
+export type TrustSafetyScoreItem = keyof Omit<
+  TrustSafetySection,
+  'sectionSum' | 'status'
+>;

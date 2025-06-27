@@ -77,9 +77,7 @@ const RecentScoreImpact = ({ navigation }: Props) => {
             }
             onPress={navigateToPrevScreen}
           />
-          <OutlinedText shadowVariant="sm" variant="h2-pro">
-            Recent score impact
-          </OutlinedText>
+          <OutlinedText variant="h2-pro">Recent score impact</OutlinedText>
         </View>
         <FlatList
           contentContainerStyle={styles.listWrapper}

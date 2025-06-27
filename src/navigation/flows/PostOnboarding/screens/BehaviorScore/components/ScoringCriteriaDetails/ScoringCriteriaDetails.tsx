@@ -8,14 +8,20 @@ import {
   StyledText,
 } from '@components';
 import FastImage from '@d11/react-native-fast-image';
-import { colors, dimensions } from '@foundation';
+import { colors } from '@foundation';
 import { useBehaviourScore, useUserDetailsQuery } from '@hooks';
 import { ProgressRing } from '../../../UserProfile/screens/UserProfileOverview/components';
 import { FlatList } from 'react-native-gesture-handler';
 import ScoringCriteriaDetailSheet from '../ScoringCriteriaDetailSheet';
 import { useEffect, useRef, useState } from 'react';
-import { BehaviorScoreStatus, MemeSwipeSection, ProfileQualitySection, TrustSafetySection } from '@api/v2/users/behaviourScore/types';
+import {
+  BehaviorScoreStatus,
+  MemeSwipeSection,
+  ProfileQualitySection,
+  TrustSafetySection,
+} from '@api/v2/users/behaviourScore/types';
 import { ScoringCriteriaType } from '../../types';
+import StatusChip from '../StatusChip';
 
 const insightsData = [
   {
@@ -48,9 +54,11 @@ const insightsData = [
 ];
 
 const ScoringCriteriaDetails = () => {
-  const [insightsDataState, setInsightsDataState] = useState<typeof insightsData>(insightsData);
+  const [insightsDataState, setInsightsDataState] =
+    useState<typeof insightsData>(insightsData);
   const scoringCriteriaDetailSheetRef = useRef<BottomSheetRef>(null);
-  const { data: behaviourScoreData, isLoading: isBehaviourScoreLoading } = useBehaviourScore();
+  const { data: behaviourScoreData, isLoading: isBehaviourScoreLoading } =
+    useBehaviourScore();
 
   const [type, setType] = useState<ScoringCriteriaType>(
     ScoringCriteriaType.ProfileQuality
@@ -65,22 +73,45 @@ const ScoringCriteriaDetails = () => {
     // });
     scoringCriteriaDetailSheetRef.current?.present();
   };
-  const getType = (type:ScoringCriteriaType):ProfileQualitySection | MemeSwipeSection | TrustSafetySection | undefined=> {
-    switch(type){
+  const getType = (
+    type: ScoringCriteriaType
+  ):
+    | ProfileQualitySection
+    | MemeSwipeSection
+    | TrustSafetySection
+    | undefined => {
+    switch (type) {
       case ScoringCriteriaType.ProfileQuality:
-        return behaviourScoreData?.sectionWiseScores?.profileQuality
+        return behaviourScoreData?.sectionWiseScores?.profileQuality;
       case ScoringCriteriaType.MemeSwipes:
-        return behaviourScoreData?.sectionWiseScores?.memeSwipe
+        return behaviourScoreData?.sectionWiseScores?.memeSwipe;
       case ScoringCriteriaType.TrustSafety:
-        return behaviourScoreData?.sectionWiseScores?.trustSafety
+        return behaviourScoreData?.sectionWiseScores?.trustSafety;
     }
-  }
-useEffect(()=>{
-  insightsData[0].status=behaviourScoreData?.sectionWiseScores?.profileQuality?.status===BehaviorScoreStatus.GOOD?"Good":"Low"
-  insightsData[1].status=behaviourScoreData?.sectionWiseScores?.memeSwipe?.status===BehaviorScoreStatus.GOOD?"Good":"Low"
-  insightsData[2].status=behaviourScoreData?.sectionWiseScores?.trustSafety?.status===BehaviorScoreStatus.GOOD?"Good":"Low"
-  setInsightsDataState([...insightsData])
-},[isBehaviourScoreLoading])
+  };
+  useEffect(() => {
+    insightsData[0].status =
+      behaviourScoreData?.sectionWiseScores?.profileQuality?.status ===
+      BehaviorScoreStatus.GOOD
+        ? 'Good'
+        : 'Low';
+    insightsData[1].status =
+      behaviourScoreData?.sectionWiseScores?.memeSwipe?.status ===
+      BehaviorScoreStatus.GOOD
+        ? 'Good'
+        : 'Low';
+    insightsData[2].status =
+      behaviourScoreData?.sectionWiseScores?.trustSafety?.status ===
+      BehaviorScoreStatus.GOOD
+        ? 'Good'
+        : 'Low';
+    setInsightsDataState([...insightsData]);
+  }, [
+    behaviourScoreData?.sectionWiseScores?.memeSwipe?.status,
+    behaviourScoreData?.sectionWiseScores?.profileQuality?.status,
+    behaviourScoreData?.sectionWiseScores?.trustSafety?.status,
+    isBehaviourScoreLoading,
+  ]);
   return (
     <>
       <View style={styles.wrapper}>
@@ -104,7 +135,7 @@ useEffect(()=>{
         />
       </View>
       <BottomSheet ref={scoringCriteriaDetailSheetRef}>
-        <ScoringCriteriaDetailSheet type={type} typeData={getType(type)}/>
+        <ScoringCriteriaDetailSheet type={type} typeData={getType(type)} />
       </BottomSheet>
     </>
   );
@@ -184,34 +215,6 @@ const InsightCard = ({
           </View>
         </View>
       </Pressable>
-    </View>
-  );
-};
-
-const StatusChip = ({ status }: { status: string }) => {
-  const isGood = status === 'Good';
-  return (
-    <View
-      style={[
-        styles.statusPill,
-        {
-          backgroundColor: isGood
-            ? colors.semantics.aquaGreenGreen_2
-            : colors.semantics.cinnamonRedRed_2,
-          borderColor: isGood
-            ? colors.semantics.aquaGreenGreen_1
-            : colors.semantics.cinnamonRedRed_1,
-        },
-        {paddingVertical: dimensions["px"],paddingHorizontal: dimensions[1]},  
-      ]}
-    >
-      <StyledText
-        style={{
-          color: isGood ? colors.semantics.typoGreen : colors.semantics.typoRed,
-        }}
-      >
-        {status}
-      </StyledText>
     </View>
   );
 };

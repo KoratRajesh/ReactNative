@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from 'react';
+import { useEffect } from 'react';
 import { View } from 'react-native';
 import Animated, {
   interpolate,
@@ -23,19 +23,13 @@ const GradientProgressRing = ({
   children,
   increasedBy,
 }: Props) => {
-  const radius = 61; 
+  const radius = 61;
   const circumference = 2 * Math.PI * radius;
-  const fullRingOffset = 0;
-  const emptyRingOffset = circumference;
 
   const progress = useSharedValue(0);
   const circleProps = useAnimatedProps(() => {
     return {
-      strokeDashoffset: interpolate(
-        progress.value,
-        [0, 1],
-        [circumference, 0]
-      ),
+      strokeDashoffset: interpolate(progress.value, [0, 1], [circumference, 0]),
     };
   });
 
@@ -47,43 +41,30 @@ const GradientProgressRing = ({
       strokeDashoffset: 0,
     };
   });
-  const onProgressDone=useCallback(()=>{
-    console.log('onProgressDone',completePercent,increasedBy)
-    progress.value = withSpring(
-      Math.min(1, (completePercent+(increasedBy||0)) / 100), 
-      {
-        damping: 20,
-        mass: 3,
-      }
-    );
-  },[increasedBy])
   useEffect(() => {
     const timer = setTimeout(() => {
-      progress.value = withSpring(
-        Math.min(1, completePercent / 100), 
-        {
-          damping: 20,
-          mass: 3,
-        },
-      );
+      progress.value = withSpring(Math.min(1, completePercent / 100), {
+        damping: 20,
+        mass: 3,
+      });
     }, 1000);
 
     return () => clearTimeout(timer);
-  }, []);
+  }, [completePercent, progress]);
   useEffect(() => {
-    if(!increasedBy) return;
+    if (!increasedBy) return;
     const timer = setTimeout(() => {
       progress.value = withSpring(
-        Math.min(1, (completePercent+increasedBy) / 100), 
+        Math.min(1, (completePercent + increasedBy) / 100),
         {
           damping: 20,
           mass: 3,
-        },
+        }
       );
     }, 1500);
 
     return () => clearTimeout(timer);
-  }, []);
+  }, [completePercent, increasedBy, progress]);
 
   return (
     <View style={[styles.wrapper, style]}>
@@ -106,11 +87,11 @@ const GradientProgressRing = ({
           animatedProps={circleProps}
           cx={64}
           cy={64}
+          fill="none"
           r={radius}
           strokeDasharray={circumference}
           strokeLinecap="round"
           strokeWidth={8}
-          fill="none"
           stroke={
             gradientColors?.length >= 2 ? 'url(#progressGradient)' : color
           }
@@ -120,18 +101,16 @@ const GradientProgressRing = ({
           animatedProps={blackCircleProps}
           cx={64}
           cy={64}
+          fill="none"
           r={radius}
+          stroke="rgba(0, 0, 0, 0.8)"
           strokeLinecap="round"
           strokeWidth={8}
-          fill="none"
-          stroke="rgba(0, 0, 0, 0.8)"
         />
       </Svg>
-      {children && (
-        <View style={styles.childrenContainer}>
-          {children}
-        </View>
-      )}
+      {children ? (
+        <View style={styles.childrenContainer}>{children}</View>
+      ) : null}
     </View>
   );
 };

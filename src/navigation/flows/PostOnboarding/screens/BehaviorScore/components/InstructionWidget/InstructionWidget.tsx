@@ -31,27 +31,30 @@ const InstructionWidget = ({ heading, items }: InstructionWidgetProps) => {
 
   const renderItem = ({ item, index }: { item: item; index: number }) => {
     return (
-      <Pressable
-        key={index + item.title}
-        style={styles.itemContainer}
-        onPress={navigateToProfileEdit}
-      >
-        <View style={styles.itemContent}>
-          <FastImage
-            resizeMode="contain"
-            source={item.icon}
-            style={styles.itemIcon}
-          />
-          <StyledText style={styles.itemTitle} variant="b1-m">
-            {item.title}
-          </StyledText>
-          <View style={styles.pipe} />
-          <StyledText style={styles.itemDescription} variant="b2-m">
-            {item.description}
-          </StyledText>
-        </View>
-        <ArrowIcon color={colors.background.tidalGreen} />
-      </Pressable>
+      <>
+        <Pressable
+          key={index + item.title}
+          style={styles.itemContainer}
+          onPress={navigateToProfileEdit}
+        >
+          <View style={styles.itemContent}>
+            <FastImage
+              resizeMode="contain"
+              source={item.icon}
+              style={styles.itemIcon}
+            />
+            <StyledText style={styles.itemTitle} variant="b1-m">
+              {item.title}
+            </StyledText>
+            <View style={styles.pipe} />
+            <StyledText style={styles.itemDescription} variant="b2-m">
+              {item.description}
+            </StyledText>
+          </View>
+          <ArrowIcon color={colors.background.tidalGreen} />
+        </Pressable>
+        <View style={styles.divider} />
+      </>
     );
   };
 
