@@ -7,13 +7,10 @@ import {
 import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from './auth';
 import { getBehaviourScore } from '@api';
+import { BehaviorScoreData } from '@api/v2/users/behaviourScore/types';
 
-interface BehaviourScoreData {
-  // Add the expected behavior score response type here
-  // This should match what your API returns
-  score?: number;
-  // Add other fields as needed based on your API response
-}
+// Use the proper types from your API types file
+interface BehaviourScoreData extends BehaviorScoreData {}
 
 interface Options<TData>
   extends Omit<

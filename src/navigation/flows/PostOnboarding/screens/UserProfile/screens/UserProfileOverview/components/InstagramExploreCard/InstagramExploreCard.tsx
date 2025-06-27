@@ -53,7 +53,7 @@ const InstagramExploreCard = () => {
   const reels = data?.schmoozeInstaDetails.media ?? [];
   const loopedData = [...reels, ...reels];
 
-  useEffect(() => {
+  /*useEffect(() => {
     if (!reels.length) return;
     const animation = RNAnimation.loop(
       RNAnimation.timing(scrollX, {
@@ -77,7 +77,7 @@ const InstagramExploreCard = () => {
       scrollX.removeListener(listenerId);
       animation.stop();
     };
-  }, [reels.length, scrollX]);
+  }, [reels.length, scrollX]);*/
 
   return (
     <View style={styles.wrapper}>

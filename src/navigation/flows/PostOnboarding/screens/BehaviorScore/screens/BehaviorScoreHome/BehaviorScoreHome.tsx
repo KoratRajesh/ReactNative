@@ -51,7 +51,7 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
   });
 
   const { data: behaviourScoreData, isLoading: isBehaviourScoreLoading } = useBehaviourScore();
-
+  console.log("behaviourScoreData",behaviourScoreData)
   const { top } = useSafeAreaInsets();
   const wrapperStyle = {
     paddingTop: Math.max(top, dimensions[12]),
@@ -144,7 +144,7 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
           onScroll={handleScroll}
         >
           <View style={styles.progrssInfo}>
-            <ProgressView />
+            <ProgressView progress={behaviourScoreData?.userBehaviourScore||0} />
             <TipsToBecomeGreenFlagView />
           </View>
           <ScoringCriteriaDetails />
@@ -219,8 +219,10 @@ const HeartDivider = () => {
   );
 };
 
-const ProgressView = () => {
-  const progress = 64;
+type ProgressViewProps = {
+  progress: number;
+}
+const ProgressView = ({progress}:ProgressViewProps) => {
   return (
     <View style={styles.progressWrapper}>
       <View style={styles.progressRingContainer}>

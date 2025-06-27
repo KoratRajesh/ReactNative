@@ -9,11 +9,12 @@ import {
 } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
-import { useUserDetailsQuery } from '@hooks';
+import { useBehaviourScore, useUserDetailsQuery } from '@hooks';
 import { ProgressRing } from '../../../UserProfile/screens/UserProfileOverview/components';
 import { FlatList } from 'react-native-gesture-handler';
 import ScoringCriteriaDetailSheet from '../ScoringCriteriaDetailSheet';
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { BehaviorScoreStatus } from '@api/v2/users/behaviourScore/types';
 
 const insightsData = [
   {
@@ -46,11 +47,18 @@ const insightsData = [
 ];
 
 const ScoringCriteriaDetails = () => {
+  const [insightsDataState, setInsightsDataState] = useState<typeof insightsData>(insightsData);
   const scoringCriteriaDetailSheetRef = useRef<BottomSheetRef>(null);
+  const { data: behaviourScoreData, isLoading: isBehaviourScoreLoading } = useBehaviourScore();
   const onPressTile = () => {
     scoringCriteriaDetailSheetRef.current?.present();
   };
-
+useEffect(()=>{
+  insightsData[0].status=behaviourScoreData?.sectionWiseScores?.profileQuality?.status===BehaviorScoreStatus.GOOD?"Good":"Low"
+  insightsData[1].status=behaviourScoreData?.sectionWiseScores?.memeSwipe?.status===BehaviorScoreStatus.GOOD?"Good":"Low"
+  insightsData[2].status=behaviourScoreData?.sectionWiseScores?.trustSafety?.status===BehaviorScoreStatus.GOOD?"Good":"Low"
+  setInsightsDataState([...insightsData])
+},[isBehaviourScoreLoading])
   return (
     <>
       <View style={styles.wrapper}>
@@ -62,7 +70,7 @@ const ScoringCriteriaDetails = () => {
           <StyledText variant="h3">Scoring criteria</StyledText>
         </View>
         <FlatList
-          data={insightsData}
+          data={insightsDataState}
           keyExtractor={(item) => item.id.toString()}
           renderItem={({ item, index }) => (
             <InsightCard index={index} item={item} onPress={onPressTile} />
