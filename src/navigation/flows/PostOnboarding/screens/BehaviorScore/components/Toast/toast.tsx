@@ -204,7 +204,7 @@ const BehaviorScoreToast = ({
                 </GradientProgressRing>
               </View> 
                {!!showSaperator && (
-                 <View style={{flex: 1, paddingLeft: dimensions[2],paddingRight:dimensions[4]}}>
+                 <View style={{flex: 1, paddingLeft: dimensions[2.5],paddingRight:dimensions[4]}}>
                    <StyledText variant="b2-b" numberOfLines={2} style={{textAlign: 'left'}}>
                      {title}
                    </StyledText>

@@ -23,7 +23,8 @@ const GradientProgressRing = ({
   children,
   increasedBy,
 }: Props) => {
-  const circumference = 2 * Math.PI * 62.5; // ~392
+  const radius = 61; 
+  const circumference = 2 * Math.PI * radius;
   const fullRingOffset = 0;
   const emptyRingOffset = circumference;
 
@@ -105,7 +106,7 @@ const GradientProgressRing = ({
           animatedProps={circleProps}
           cx={64}
           cy={64}
-          r={62.5}
+          r={radius}
           strokeDasharray={circumference}
           strokeLinecap="round"
           strokeWidth={8}
@@ -119,7 +120,7 @@ const GradientProgressRing = ({
           animatedProps={blackCircleProps}
           cx={64}
           cy={64}
-          r={62.5}
+          r={radius}
           strokeLinecap="round"
           strokeWidth={8}
           fill="none"

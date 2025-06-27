@@ -42,6 +42,7 @@ export const styles = StyleSheet.create({
     height: dimensions[14],
     position: 'relative',
     width: dimensions[14],
+    transform:[{scale:1.15}],
   },
   spacer: {
     width: dimensions[4],
