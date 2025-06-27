@@ -21,11 +21,13 @@ export const styles = StyleSheet.create({
   },
   gradientBackground: {
     borderRadius: borderRadii.full,
-    height: dimensions[14],
-    left: 0,
-    position: 'absolute',
-    top: 0,
-    width: dimensions[14],
+    height: dimensions[13],
+    // left: 0,
+    // position: 'absolute',
+    // top: 0,
+    width: dimensions[13],
+    alignItems:"center",
+    justifyContent:"center"
   },
   imageStyle: {
     borderRadius: borderRadii.full,
@@ -38,7 +40,6 @@ export const styles = StyleSheet.create({
   },
   progressRingContainer: {
     height: dimensions[14],
-    marginRight: dimensions[2],
     position: 'relative',
     width: dimensions[14],
   },

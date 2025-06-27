@@ -5,6 +5,7 @@ export interface BehaviorScoreToastConfig {
   progress: number;
   imageIconStyle?: any;
   duration?: number;
+  increasedBy?:number;
 }
 
 export interface BehaviorScoreToastState {
@@ -20,7 +21,6 @@ class BehaviorScoreToastManager {
 
   subscribe(listener: Listener): () => void {
     this.listeners.push(listener);
-    // Return unsubscribe function
     return () => {
       const index = this.listeners.indexOf(listener);
       if (index > -1) {

@@ -40,6 +40,7 @@ const BehaviorScoreToastProvider: React.FC<BehaviorScoreToastProviderProps> = ({
             progress={toastState.config.progress}
             imageIconStyle={toastState.config.imageIconStyle}
             duration={toastState.config.duration}
+            increasedBy={toastState.config.increasedBy}
             onDismiss={handleDismiss}
           />
         </View>
