@@ -17,16 +17,17 @@ import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, dimensions } from '@foundation';
 import { FlatList, ScrollView } from 'react-native-gesture-handler';
-import { ScoreCheckListProps } from '../../types';
+import { ScoreCheckListProps, ScoringCriteriaType } from '../../types';
 import {
   DosDontsBottomSheet,
   GradientProgressRing,
   ScoreCheckListTile,
 } from '../../components';
 import FastImage from '@d11/react-native-fast-image';
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import InstructionWidget from '../../components/InstructionWidget';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useBehaviourScore } from '@hooks';
 
 const list: ScoreCheckListProps[] = [
   {
@@ -65,6 +66,7 @@ const list: ScoreCheckListProps[] = [
 
 const ScoreDetailScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
+  const { data: behaviourScoreData, isLoading: isBehaviourScoreLoading } = useBehaviourScore();
   const wrapperStyle = {
     paddingTop: Math.max(top, dimensions[12]),
   };
@@ -74,6 +76,19 @@ const ScoreDetailScreen = ({ navigation }: Props) => {
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack()) navigation.goBack();
   };
+  const getFlagMessage = useCallback((progress:number) => {
+    if (progress < 50) {
+      return "🚩 Red flag alert: fix it";
+    } else if (progress >= 50 && progress <= 69) {
+      return "🚩 Giving red flag vibes";
+    } else if (progress >= 70 && progress <= 84) {
+      return "💚 You’re almost a green flag";
+    } else if (progress >= 85 && progress <= 100) {
+      return "💚 You’re a green forest";
+    } else {
+      return "❓ Invalid progress value";
+    }
+  },[])
 
   const onPressSeeAll = () => {
     navigation.navigate('RecentScoreImpact');
@@ -95,6 +110,40 @@ const ScoreDetailScreen = ({ navigation }: Props) => {
     dosDontsBottomSheetRef.current?.present();
   };
 
+  const getItems = useCallback(():{ title: string; icon: any; description: string }[]=>{
+    const result: { title: string; icon: any; description: string }[] = []
+        const profleCompletionDescription = behaviourScoreData?.sectionWiseScores?.profileQuality?.profileCompletion?.improvable || 0
+        const facePhotoUploadDescription = behaviourScoreData?.sectionWiseScores?.profileQuality?.facePhotoUpload?.improvable || 0
+        const matchAgeRangeDescription = behaviourScoreData?.sectionWiseScores?.profileQuality?.matchAgeRange?.improvable || 0
+        result.push({
+          title: "Update profile",
+          icon: require('@assets/images/behaviour-score/edit.webp'), 
+          description: profleCompletionDescription?"+"+String(profleCompletionDescription):"+"
+        })
+        result.push({
+          title: "Upload your photos",
+          icon: require('@assets/images/behaviour-score/matches.webp'), 
+          description: facePhotoUploadDescription?"+"+String(facePhotoUploadDescription):""
+        })
+        result.push({
+          title: "Adjust match age range",
+          icon: require('@assets/images/behaviour-score/user.webp'), 
+          description: matchAgeRangeDescription?"+"+String(matchAgeRangeDescription):""
+        })
+        const normalMemeSwipeDescription = behaviourScoreData?.sectionWiseScores?.memeSwipe?.normalMemeSwipe?.improvable || 0
+        result.push({
+          title: "Swipe a few memes now",
+          icon: require('@assets/images/behaviour-score/swipe.webp'), 
+          description: normalMemeSwipeDescription?"+"+String(normalMemeSwipeDescription):""
+        })
+        const profileVerificationSuccessDescription = behaviourScoreData?.sectionWiseScores?.trustSafety?.profileVerificationSuccess?.improvable || 0
+        result.push({
+          title: "Verify your profile",
+          icon: require('@assets/images/behaviour-score/verification.webp'), 
+          description: profileVerificationSuccessDescription?"+"+String(profileVerificationSuccessDescription):""
+        })
+    return result
+  },[behaviourScoreData])
   const options = ['Do’s', 'Dont’s'];
   const renderTags = options.map((value, index) => {
     const iconColor =
@@ -143,10 +192,10 @@ const ScoreDetailScreen = ({ navigation }: Props) => {
         >
           <View style={styles.headerInfoWrap}>
             <View style={styles.headerInfoInside}>
-              <ProgressView />
+              <ProgressView progress={behaviourScoreData?.userBehaviourScore || 0} />
               <View>
                 <StyledText style={styles.headerInfoTitle} variant="h3">
-                  Close to Red flag vibe
+                  {getFlagMessage(behaviourScoreData?.userBehaviourScore || 0)}
                 </StyledText>
                 <StyledText variant="b2-m">
                   Lower score will affect your matches
@@ -158,23 +207,7 @@ const ScoreDetailScreen = ({ navigation }: Props) => {
           <View style={{ paddingHorizontal: dimensions[5], flex: 1 }}>
             <InstructionWidget
               heading={'Boost your score now'}
-              items={[
-                {
-                  title: 'Swipe a few memes now',
-                  icon: require('@assets/images/behaviour-score/meter.webp'),
-                  description: '+10',
-                },
-                {
-                  title: 'Swipe a few memes now',
-                  icon: require('@assets/images/behaviour-score/meter.webp'),
-                  description: '+10',
-                },
-                {
-                  title: 'Swipe a few memes now',
-                  icon: require('@assets/images/behaviour-score/meter.webp'),
-                  description: '+10',
-                },
-              ]}
+              items={getItems()}
             />
           </View>
           <View style={styles.recentImpactWrap}>
@@ -207,8 +240,7 @@ const ScoreDetailScreen = ({ navigation }: Props) => {
   );
 };
 
-const ProgressView = () => {
-  const progress = 64;
+const ProgressView = ({progress}:{progress:number}) => {
   return (
     <View style={styles.progressWrapper}>
       <LinearGradient

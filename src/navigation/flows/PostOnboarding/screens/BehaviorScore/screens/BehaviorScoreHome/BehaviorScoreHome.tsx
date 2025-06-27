@@ -23,7 +23,7 @@ import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, dimensions } from '@foundation';
 import { ScrollView } from 'react-native-gesture-handler';
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { GradientBorderCircle } from '../../../UserProfile/screens/UserProfileOverview/components';
 import {
   DosDontsBottomSheet,
@@ -263,8 +263,7 @@ type ProgressViewProps = {
   onPress: () => void;
 }
 const ProgressView = ({progress,onPress}:ProgressViewProps) => {
-  const getFlagMessage = (progress:number) => {
-    progress = 10
+  const getFlagMessage = useCallback((progress:number) => {
     if (progress < 50) {
       return "🚩 Red flag alert: fix it";
     } else if (progress >= 50 && progress <= 69) {
@@ -276,8 +275,7 @@ const ProgressView = ({progress,onPress}:ProgressViewProps) => {
     } else {
       return "❓ Invalid progress value";
     }
-  }
-  
+  },[])
   return (
     <Pressable style={styles.progressWrapper} onPress={onPress}>
       <View style={styles.progressRingContainer}>

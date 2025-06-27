@@ -50,37 +50,33 @@ const ScoringCriteriaDetailSheet = ({ type,typeData }: Props) => {
         const matchAgeRangeDescription = (typeData as ProfileQualitySection)?.matchAgeRange?.improvable || 0
         result.push({
           title: "Update profile",
-          icon: require('@assets/images/behaviour-score/meter.webp'), 
-          description: profleCompletionDescription?"+"+String(profleCompletionDescription):""
+          icon: require('@assets/images/behaviour-score/edit.webp'), 
+          description: profleCompletionDescription?"+"+String(profleCompletionDescription):"+"
         })
         result.push({
           title: "Upload your photos",
-          icon: require('@assets/images/behaviour-score/meter.webp'), 
+          icon: require('@assets/images/behaviour-score/matches.webp'), 
           description: facePhotoUploadDescription?"+"+String(facePhotoUploadDescription):""
         })
         result.push({
           title: "Adjust match age range",
-          icon: require('@assets/images/behaviour-score/meter.webp'), 
+          icon: require('@assets/images/behaviour-score/user.webp'), 
           description: matchAgeRangeDescription?"+"+String(matchAgeRangeDescription):""
         })
         break
       case ScoringCriteriaType.MemeSwipes:
         const normalMemeSwipeDescription = (typeData as MemeSwipeSection)?.normalMemeSwipe?.improvable || 0
-        const unidirectionalMemeSwipeDescription = (typeData as MemeSwipeSection)?.unidirectionalMemeSwipe?.improvable || 0
-        const rageMemeSwipeDescription = (typeData as MemeSwipeSection)?.rageMemeSwipe?.improvable || 0
         result.push({
           title: "Swipe a few memes now",
-          icon: require('@assets/images/behaviour-score/meter.webp'), 
+          icon: require('@assets/images/behaviour-score/swipe.webp'), 
           description: normalMemeSwipeDescription?"+"+String(normalMemeSwipeDescription):""
         })
         break
       case ScoringCriteriaType.TrustSafety:
         const profileVerificationSuccessDescription = (typeData as TrustSafetySection)?.profileVerificationSuccess?.improvable || 0
-        const profileVerificationAttemptsDescription = (typeData as TrustSafetySection)?.profileVerificationAttempts?.improvable || 0
-        const profileReportsDescription = (typeData as TrustSafetySection)?.profileReports?.improvable || 0
         result.push({
           title: "Verify your profile",
-          icon: require('@assets/images/behaviour-score/meter.webp'), 
+          icon: require('@assets/images/behaviour-score/verification.webp'), 
           description: profileVerificationSuccessDescription?"+"+String(profileVerificationSuccessDescription):""
         })
         break

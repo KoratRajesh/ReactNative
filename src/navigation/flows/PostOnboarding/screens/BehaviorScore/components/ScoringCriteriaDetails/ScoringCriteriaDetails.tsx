@@ -42,8 +42,8 @@ const insightsData = [
     status: 'Good',
     description:
       'Avoid behavior that could make others feel unsafe or uncomfortable.',
-    negativeImage: require('@images/behaviour-score/trust-negative.webp'),
-    positiveImage: require('@images/behaviour-score/trust-positive.webp'),
+    negativeImage: require('@images/behaviour-score/women-trust-negative.webp'),
+    positiveImage: require('@images/behaviour-score/women-trust-positive.webp'),
   },
 ];
 
