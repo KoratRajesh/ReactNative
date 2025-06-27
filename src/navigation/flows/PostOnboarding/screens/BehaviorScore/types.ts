@@ -11,6 +11,7 @@ export type BehaviorScoreScreenStackParamList = {
   RecentScoreImpact: undefined;
   ScoreDetailScreen: undefined;
   HowToUseSchmooze: undefined;
+  recentImpacts: ScoreCheckListProps[]
 };
 
 export interface ScoreCheckListProps {

@@ -28,6 +28,7 @@ import { useCallback, useRef, useState } from 'react';
 import InstructionWidget from '../../components/InstructionWidget';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useBehaviourScore } from '@hooks';
+import { RecentImpacts, RecentImpactsResponse } from '@api/v2/users/behaviourScore/types';
 
 //TODO: max 3 show if user want to check all then click see all
 const list: ScoreCheckListProps[] = [
@@ -75,8 +76,8 @@ const ScoreDetailScreen = ({ navigation }: Props) => {
     }
   }, []);
 
-  const onPressSeeAll = () => {
-    navigation.navigate('RecentScoreImpact');
+  const onPressSeeAll = (recentImpacts:ScoreCheckListProps[]) => {
+    navigation.navigate('RecentScoreImpact',{recentImpacts});
   };
 
   const renderItem = ({ item }: { item: ScoreCheckListProps }) => {
@@ -177,7 +178,63 @@ const ScoreDetailScreen = ({ navigation }: Props) => {
       </View>
     );
   });
+  const getInfotext = useCallback((type:RecentImpacts,checklistState:string)=>{
+    switch(type){
+      case RecentImpacts.PROFILE_COMPLETION:
+        return "Complete your profile to get more likes than usual"
+      case RecentImpacts.PROFILE_VERIFICATION:
+        if(checklistState==="GOOD"){
+          return "Verification completed ✅ Your profile now builds more trust."
+        }
+        return "Verify your profile now. Build trust & stand out from the rest "
+      case RecentImpacts.FAILED_VERIFICATION_ATTEMPTS:
+        return "Too many failed attempts. Try verifying with a clearer photo."
+      case RecentImpacts.PROFILE_REPORTS:
+        return "<3> people reported you. Improve your behavior or you will get banned"
+      case RecentImpacts.NSFW_MESSAGE:
+        return "⚠️ Warning: Inappropriate message detected. Improve your behavior or you will get banned"
+      case RecentImpacts.ABNORMAL_AGE_RANGE:
+        if(checklistState==="GOOD"){
+          return "Great job swiping memes today. We are learning your humor & trends."
+        }
+        return "Swipe 10+ memes daily to help us learn your vibe for better matches"
+      case RecentImpacts.RAGE_MEME_SWIPE:
+        const yourAge = "20"
+        const lookingForAge = "40"
+        //one more - You’re looking for 20-40? Age range is too wide for quality matching
+        return "You're"+yourAge+"  but you’re looking for "+lookingForAge+"+?Set age near 20 for safer matches." 
+      case RecentImpacts.UNIDIRECTIONAL_MEME_SWIPE:
+        if(checklistState==="GOOD"){
+          return "We have 3 meme swipes Lol ➡️, Meh ⬅️, Relate ⬆️  try all! Show us your taste";
+        }
+        return "Only <right> swipe detected. Did you know there are 3 swipe gestures Lol ➡️, Meh ⬅️, Relate ⬆️"
+      case RecentImpacts.NORMAL_MEME_SWIPE:
+        if(checklistState==="GOOD"){
+          return "Great job swiping memes today. We are learning your humor & trends."
+        }
+        return "Swipe 10+ memes daily to help us learn your vibe for better matches"
+      default:
+        return ""
+    }
+  },[])
+const getRecentImpacts = useCallback((recentImpacts:RecentImpactsResponse[])=> {
+  if(recentImpacts.length === 0) return []
+  const result: ScoreCheckListProps[] = recentImpacts.map((recentImpact:RecentImpactsResponse)=>{
+    //const score = recentImpact.score; we don't need this
+    const type = recentImpact.event;
+    const checklistScore = recentImpact.checklistScore; //TODO we might need to show this in the future
+    const checklistState = recentImpact.checklistState;
+    const infoText = getInfotext(type,checklistState);
+    return {
+      score: checklistScore || "",
+      infoText,
+      color: checklistState === "GOOD" ? colors.semantics.aquaGreen : colors.semantics.cinnamonRed,
+    }
 
+  })
+  return result
+},[])
+console.log(">>getRecentImpacts",getRecentImpacts(behaviourScoreData?.recentImpacts|| []))
   return (
     <ScreenFrame>
       <View style={styles.wrapper}>
@@ -229,11 +286,11 @@ const ScoreDetailScreen = ({ navigation }: Props) => {
             </View>
             <FlatList
               contentContainerStyle={styles.listWrapper}
-              data={list}
+              data={getRecentImpacts(behaviourScoreData?.recentImpactsResponse || [])?.slice(0,3)}
               renderItem={renderItem}
               showsVerticalScrollIndicator={false}
             />
-            <Pressable style={styles.seeAllButtonWrap} onPress={onPressSeeAll}>
+            <Pressable style={styles.seeAllButtonWrap} onPress={()=>onPressSeeAll(getRecentImpacts(behaviourScoreData?.recentImpactsResponse || []))}>
               <StyledText style={styles.seeAllText} variant="b2-m">
                 See all
               </StyledText>

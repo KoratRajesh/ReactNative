@@ -43,7 +43,7 @@ const list: ScoreCheckListProps[] = [
   },
 ];
 
-const RecentScoreImpact = ({ navigation }: Props) => {
+const RecentScoreImpact = ({ navigation,recentImpacts }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = {
     paddingTop: Math.max(top, dimensions[12]),
@@ -81,7 +81,7 @@ const RecentScoreImpact = ({ navigation }: Props) => {
         </View>
         <FlatList
           contentContainerStyle={styles.listWrapper}
-          data={list}
+          data={recentImpacts||[]}
           renderItem={renderItem}
           showsVerticalScrollIndicator={false}
         />

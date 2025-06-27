@@ -6,6 +6,8 @@ export enum BehaviorScoreStatus {
 export interface ScoreItem {
   currentScore: number;
   improvable: number;
+  checklistScore: string;
+  checklistState: string;
 }
 
 export enum RecentImpacts {
@@ -68,11 +70,13 @@ export interface SectionWiseScores {
 export interface RecentImpactsResponse {
   event: RecentImpacts;
   score: number;
+  checklistScore?: string;
+  checklistState: string;
 }
 export interface BehaviorScoreData {
   userBehaviourScore: number;
   sectionWiseScores: SectionWiseScores;
-  recentImpactsResponse: RecentImpactsResponse[];
+  recentImpacts: RecentImpactsResponse[];
 }
 
 export interface BehaviorScoreResponse {
@@ -84,6 +88,8 @@ export interface BehaviorScoreResponse {
 export interface ScoreItemRaw {
   current_score: number;
   improvable: number;
+  checklist_score: string;
+  checklist_state: string;
 }
 
 export interface MemeSwipeSectionRaw {
@@ -113,6 +119,8 @@ export interface TrustSafetySectionRaw {
 export interface RecentImpactsRaw {
   event: RecentImpacts;
   score: number;
+  checklist_score: string;
+  checklist_state: string;
 }
 
 export interface SectionWiseScoresRaw {
@@ -124,7 +132,7 @@ export interface SectionWiseScoresRaw {
 export interface BehaviorScoreDataRaw {
   user_behaviour_score: number;
   section_wise_scores: SectionWiseScoresRaw;
-  recent_impacts?: RecentImpactsRaw[];
+  recent_impact?: RecentImpactsRaw[];
 }
 
 export interface BehaviorScoreRawResponse {
@@ -138,6 +146,8 @@ export const convertBehaviorScoreResponse = (
   const convertScoreItem = (raw: ScoreItemRaw): ScoreItem => ({
     currentScore: raw.current_score,
     improvable: raw.improvable,
+    checklistScore: raw.checklist_score,
+    checklistState: raw.checklist_state,
   });
 
   const convertMemeSwipeSection = (
@@ -173,34 +183,26 @@ export const convertBehaviorScoreResponse = (
     sectionSum: raw.section_sum,
     status: raw.status,
   });
-  const convertRecentImpactsSection = (
-    raw: RecentImpactsRaw[]
-  ): RecentImpactsResponse[] => {
-    return raw.map((item) => {
-      return {
-        event: item.event,
-        score: item.score,
-      };
-    });
+  const convertRecentImpactsSection = (raw: RecentImpactsRaw[]): RecentImpactsResponse[] => {
+   return raw.map((item)=>{
+    return {
+      event: item.event,
+      score: item.score,
+      checklistScore: item.checklist_score,
+      checklistState: item.checklist_state,
+    }
+   })
   };
   return {
     success: rawResponse.success,
     data: {
-      userBehaviourScore: Math.round(rawResponse.data.user_behaviour_score),
+      userBehaviourScore: Math.round(rawResponse.data?.user_behaviour_score || 0),
       sectionWiseScores: {
-        memeSwipe: convertMemeSwipeSection(
-          rawResponse.data.section_wise_scores.meme_swipe
-        ),
-        profileQuality: convertProfileQualitySection(
-          rawResponse.data.section_wise_scores.profile_quality
-        ),
-        trustSafety: convertTrustSafetySection(
-          rawResponse.data.section_wise_scores.trust_safety
-        ),
+        memeSwipe: convertMemeSwipeSection(rawResponse.data?.section_wise_scores?.meme_swipe),
+        profileQuality: convertProfileQualitySection(rawResponse.data?.section_wise_scores?.profile_quality),
+        trustSafety: convertTrustSafetySection(rawResponse.data?.section_wise_scores?.trust_safety),
       },
-      recentImpactsResponse: convertRecentImpactsSection(
-        rawResponse.data?.recent_impacts || []
-      ),
+      recentImpacts: convertRecentImpactsSection(rawResponse.data?.recent_impact || []),
     },
   };
 };
