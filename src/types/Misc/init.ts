@@ -233,6 +233,33 @@ interface Init_Raw {
     empty_state_images: string[];
   };
   free_compliment_screen_max_view: number;
+  behavior_score_map?: {
+    meme_swipe?: {
+      total?: number;
+      parameters?: {
+        normal_meme_swipe?: number;
+        unidirectional_meme_swipe?: number;
+        rage_meme_swipe?: number;
+      };
+    };
+    profile_quality?: {
+      total?: number;
+      parameters?: {
+        match_age_range?: number;
+        face_photo_upload?: number;
+        profile_completion?: number;
+      };
+    };
+    trust_and_safety?: {
+      total?: number;
+      parameters?: {
+        profile_verification_success?: number;
+        profile_verification_attempts?: number;
+        profile_reports?: number;
+        nsfw_message?: number;
+      };
+    };
+  };
 }
 
 interface UgcPublishSection {
