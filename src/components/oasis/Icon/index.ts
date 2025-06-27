@@ -97,6 +97,8 @@ export { default as FeedbackIcon } from './Feedback';
 export { default as ComplimentIcon } from './Compliment';
 export { default as DisableIcon } from './Disable';
 export { default as RightIcon } from './Right';
+export { default as ArrowUpIcon } from './ArrowUp';
+export { default as ArrowDownIcon } from './ArrowDown';
 export type { Props as IconProps } from './types';
 
 export * from './Send';
