@@ -13,12 +13,13 @@ import { useUserDetailsQuery } from '@hooks';
 import { ProgressRing } from '../../../UserProfile/screens/UserProfileOverview/components';
 import { FlatList } from 'react-native-gesture-handler';
 import ScoringCriteriaDetailSheet from '../ScoringCriteriaDetailSheet';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
+import { ScoringCriteriaType } from '../../types';
 
 const insightsData = [
   {
     id: 1,
-    title: 'Profile Quality',
+    title: ScoringCriteriaType.ProfileQuality,
     status: 'Low',
     description:
       'Verified and complete profiles and get more likes than usual ',
@@ -27,7 +28,7 @@ const insightsData = [
   },
   {
     id: 2,
-    title: 'Swipe Behavior',
+    title: ScoringCriteriaType.MemeSwipes,
     status: 'Good',
     description:
       'Swipe memes regularly, it helps us know your vibe and show better profiles',
@@ -36,7 +37,7 @@ const insightsData = [
   },
   {
     id: 3,
-    title: 'Trust & Safety',
+    title: ScoringCriteriaType.TrustSafety,
     status: 'Good',
     description:
       'Avoid behavior that could make others feel unsafe or uncomfortable.',
@@ -47,7 +48,18 @@ const insightsData = [
 
 const ScoringCriteriaDetails = () => {
   const scoringCriteriaDetailSheetRef = useRef<BottomSheetRef>(null);
-  const onPressTile = () => {
+
+  const [type, setType] = useState<ScoringCriteriaType>(
+    ScoringCriteriaType.ProfileQuality
+  );
+
+  const onPressTile = (riteriaType: ScoringCriteriaType) => {
+    setType(riteriaType);
+    console.log('==>Behaviour score: ' + riteriaType);
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.MyProfileScreen,
+    //   eventName: riteriaType,
+    // });
     scoringCriteriaDetailSheetRef.current?.present();
   };
 
@@ -65,12 +77,16 @@ const ScoringCriteriaDetails = () => {
           data={insightsData}
           keyExtractor={(item) => item.id.toString()}
           renderItem={({ item, index }) => (
-            <InsightCard index={index} item={item} onPress={onPressTile} />
+            <InsightCard
+              index={index}
+              item={item}
+              onPress={() => onPressTile(item.title)}
+            />
           )}
         />
       </View>
       <BottomSheet ref={scoringCriteriaDetailSheetRef}>
-        <ScoringCriteriaDetailSheet type="Profile Quality" />
+        <ScoringCriteriaDetailSheet type={type} />
       </BottomSheet>
     </>
   );

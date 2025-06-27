@@ -32,7 +32,7 @@ import {
   ScoringCriteriaDetails,
 } from '../../components';
 import FastImage from '@d11/react-native-fast-image';
-import { useUserDetailsQuery, useBehaviourScore } from '@hooks';
+import { useUserDetailsQuery } from '@hooks';
 import LottieView from 'lottie-react-native';
 
 const ForWomenText = 'Higher score = Higher chance\nto get quality matches';
@@ -42,7 +42,6 @@ const AnimatedLottie = Animated.createAnimatedComponent(LottieView);
 const BehaviorScoreHome = ({ navigation }: Props) => {
   const explainedBSSheetRef = useRef<BottomSheetRef>(null);
   const dosDontsBottomSheetRef = useRef<BottomSheetRef>(null);
-  
 
   const { data: userData } = useUserDetailsQuery({
     select: (data) => ({
@@ -50,7 +49,8 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
     }),
   });
 
-  const { data: behaviourScoreData, isLoading: isBehaviourScoreLoading } = useBehaviourScore();
+  // const { data: behaviourScoreData, isLoading: isBehaviourScoreLoading } =
+  //   useBehaviourScore();
 
   const { top } = useSafeAreaInsets();
   const wrapperStyle = {
@@ -114,6 +114,22 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
     }).start();
   };
 
+  const onPressScoreCircle = () => {
+    console.log('==>Behaviour score: score circle');
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.MyProfileScreen,
+    //   eventName: 'Behaviour score',
+    // });
+  };
+
+  const onPressTips = () => {
+    console.log('==>Behaviour score: TIps');
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.MyProfileScreen,
+    //   eventName: 'Behaviour score',
+    // });
+  };
+
   return (
     <ScreenFrame>
       <View style={styles.wrapper}>
@@ -144,8 +160,8 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
           onScroll={handleScroll}
         >
           <View style={styles.progrssInfo}>
-            <ProgressView />
-            <TipsToBecomeGreenFlagView />
+            <ProgressView onPress={onPressScoreCircle} />
+            <TipsToBecomeGreenFlagView onPress={onPressTips} />
           </View>
           <ScoringCriteriaDetails />
           <HeartDivider />
@@ -188,9 +204,9 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
   );
 };
 
-const TipsToBecomeGreenFlagView = () => {
+const TipsToBecomeGreenFlagView = ({ onPress }: { onPress: () => void }) => {
   return (
-    <View style={styles.tipsToBecome}>
+    <Pressable style={styles.tipsToBecome} onPress={onPress}>
       <GradientBorderCircle score="-10" />
       <View style={styles.infoViewInside}>
         <View style={styles.infoTitleView}>
@@ -206,7 +222,7 @@ const TipsToBecomeGreenFlagView = () => {
           quality
         </StyledText>
       </View>
-    </View>
+    </Pressable>
   );
 };
 
@@ -219,10 +235,10 @@ const HeartDivider = () => {
   );
 };
 
-const ProgressView = () => {
+const ProgressView = ({ onPress }: { onPress: () => void }) => {
   const progress = 64;
   return (
-    <View style={styles.progressWrapper}>
+    <Pressable style={styles.progressWrapper} onPress={onPress}>
       <View style={styles.progressRingContainer}>
         <LinearGradient
           colors={['#0D3B5C', '#0E5E91']}
@@ -245,7 +261,7 @@ const ProgressView = () => {
           Close to Red flag vibe
         </StyledText>
       </View>
-    </View>
+    </Pressable>
   );
 };
 

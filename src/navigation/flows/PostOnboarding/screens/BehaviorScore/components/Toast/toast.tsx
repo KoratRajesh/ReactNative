@@ -1,12 +1,18 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { View, StyleProp, Dimensions, LayoutAnimation } from 'react-native';
+import { View, StyleProp, Dimensions, Easing } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, dimensions } from '@foundation';
-import { OutlinedText, StyledText } from '@components';
+import {
+  ArrowDownIcon,
+  ArrowUpIcon,
+  OutlinedText,
+  Show,
+  StyledText,
+} from '@components';
 import GradientProgressRing from '../GradientProgressRing';
 import FastImage, { ImageStyle } from '@d11/react-native-fast-image';
 import { styles } from './styles';
-import { useEffect, useCallback, useState } from 'react';
+import { useEffect, useCallback, useState, useRef } from 'react';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -15,32 +21,15 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Svg, { Path } from 'react-native-svg';
+import { Animated as RNAnimated } from 'react-native';
 
-const UpGreenArrow = ({ size = 12 }) => (
-  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" style={{transform: [{rotate: '-90deg'}]}}>
-    <Path
-      d="M5 12H19M19 12L13 6M19 12L13 18"
-      stroke={colors.semantics.aquaGreenGreen_1}
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </Svg>
-);
-
-const DownRedArrow = ({ size = 12 }) => (
-  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" style={{transform: [{rotate: '-90deg'}]}}>
-    <Path
-      d="M19 12H5M5 12L11 6M5 12L11 18"
-      stroke={colors.semantics.cinnamonRedRed_1}
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </Svg>
-);
-
+const gradientBg = [
+  'rgba(0, 0, 0, 0.9)',
+  'rgba(0, 0, 0, 0.8)',
+  'rgba(0, 0, 0, 0.5)',
+  'rgba(0, 0, 0, 0.1)',
+  'rgba(0, 0, 0, 0)',
+];
 type BehaviorScoreToastProps = {
   title: string;
   localImage: number;
@@ -49,7 +38,7 @@ type BehaviorScoreToastProps = {
   imageIconStyle?: StyleProp<ImageStyle>;
   onDismiss?: () => void;
   duration?: number;
-  increasedBy?:number;
+  increasedBy?: number;
 };
 
 const BehaviorScoreToast = ({
@@ -63,34 +52,60 @@ const BehaviorScoreToast = ({
   increasedBy,
 }: BehaviorScoreToastProps) => {
   const { top } = useSafeAreaInsets();
-  const [showSaperator,setShowSaperator] = useState(false);
+  const [showSaperator, setShowSaperator] = useState(false);
   const translateY = useSharedValue(-200);
   const opacity = useSharedValue(0);
   const textWidth = useSharedValue(dimensions[14]);
-  const [progressScore,setProgressScore] = useState<number>(0);
+  const [progressScore, setProgressScore] = useState<number>(0);
+  const [newSrore, setNewSrore] = useState<number>(0);
+  const [showUpDown, setShowUpDown] = useState(false);
 
   useEffect(() => {
     translateY.value = withSpring(0, { damping: 20, stiffness: 100 });
     opacity.value = withTiming(1, { duration: 300 });
-    
+
     const timer = setTimeout(() => {
       setShowSaperator(true);
       const windowWidth = Dimensions.get('window').width;
       const targetWidth = windowWidth - 32;
-      textWidth.value = withSpring(targetWidth, { damping: 20, stiffness: 100 });
+      textWidth.value = withSpring(targetWidth, {
+        damping: 20,
+        stiffness: 100,
+      });
     }, 2000);
 
     return () => clearTimeout(timer);
   }, [opacity, translateY, textWidth]);
-  useEffect(()=>{
-    const timer = setTimeout(()=>{
-      progress && increasedBy && setProgressScore(progress+increasedBy)
-    },1500)
-    return () => clearTimeout(timer)
-  },[progress])
+
+  const [index, setIndex] = useState(0);
+  const items = [progressScore, newSrore];
+  const translateYY = useRef(new RNAnimated.Value(0)).current;
+  const animateSlide = useCallback(() => {
+    setIndex((prev) => (prev + 1) % items.length);
+    translateYY.setValue(24);
+    RNAnimated.timing(translateYY, {
+      toValue: 0,
+      duration: 400,
+      easing: Easing.out(Easing.ease),
+      useNativeDriver: true,
+    }).start();
+  }, [items.length, translateYY]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (progress && increasedBy) {
+        setNewSrore(progress + increasedBy);
+        animateSlide();
+        setShowUpDown(true);
+      }
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [animateSlide, increasedBy, progress]);
+
   useEffect(() => {
     setProgressScore(progress);
-  },[progress]);
+  }, [progress]);
+
   const handleDismiss = useCallback(() => {
     translateY.value = withTiming(-200, { duration: 300 });
     opacity.value = withTiming(0, { duration: 300 }, () => {
@@ -137,22 +152,50 @@ const BehaviorScoreToast = ({
     };
   });
 
-
   const renderProgressScore = () => {
-    if(progressScore <= 0){
-      return null
+    if (progressScore <= 0) {
+      return null;
     }
     return (
-      <View style={{ alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
-          <OutlinedText>{progressScore}</OutlinedText>
-
+      <View style={styles.progressScore}>
+        <View style={styles.progressWrap}>
+          <RNAnimated.View
+            style={[
+              styles.animatedWrapper,
+              { transform: [{ translateY: translateYY }] },
+            ]}
+          >
+            <OutlinedText> {items[index]}</OutlinedText>
+            <OutlinedText>{items[index + 1]}</OutlinedText>
+          </RNAnimated.View>
+        </View>
         {increasedBy !== undefined && (
-          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center"}}>
-            {increasedBy > 0 ? <UpGreenArrow /> : increasedBy < 0 ? <DownRedArrow /> : null}
-            <StyledText variant="b2-m" style={{color: increasedBy<0?colors.semantics.cinnamonRedRed_1:colors.semantics.aquaGreenGreen_1}}>
-              {Math.abs(increasedBy)}
-            </StyledText>
-          </View>
+          <Show when={showUpDown}>
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              {increasedBy > 0 ? (
+                <ArrowUpIcon />
+              ) : increasedBy < 0 ? (
+                <ArrowDownIcon />
+              ) : null}
+              <StyledText
+                variant="b2-m"
+                style={{
+                  color:
+                    increasedBy < 0
+                      ? colors.semantics.cinnamonRedRed_1
+                      : colors.semantics.aquaGreenGreen_1,
+                }}
+              >
+                {Math.abs(increasedBy)}
+              </StyledText>
+            </View>
+          </Show>
         )}
       </View>
     );
@@ -162,54 +205,59 @@ const BehaviorScoreToast = ({
     <GestureDetector gesture={panGesture}>
       <Animated.View style={animatedStyle}>
         <LinearGradient
+          colors={gradientBg}
           locations={[0, 0.5635, 0.7628, 0.921, 1]}
-          colors={[
-            'rgba(0, 0, 0, 0.9)',
-            'rgba(0, 0, 0, 0.8)',
-            'rgba(0, 0, 0, 0.5)',
-            'rgba(0, 0, 0, 0.1)',
-            'rgba(0, 0, 0, 0)',
-          ]}
-          style={{alignItems:"center",justifyContent:"center"}}
+          style={{ alignItems: 'center', justifyContent: 'center' }}
         >
           <View style={[styles.outerContainer, { marginTop: top }]}>
-            <Animated.View style={[styles.toastContainer,textAnimatedStyle]}>
+            <Animated.View style={[styles.toastContainer, textAnimatedStyle]}>
               <View style={styles.progressRingContainer}>
-                
                 <GradientProgressRing
                   color={colors.greenShades.gShadesGreen_1}
                   completePercent={progress}
                   increasedBy={increasedBy}
                 >
                   <LinearGradient
-                  colors={['#03253A', '#093B5D']}
-                  end={{ x: 0, y: 0 }}
-                  start={{ x: 0, y: 1 }}
-                  style={styles.gradientBackground}
-                >
-                   {remoteImage ? (
-                    <FastImage
-                      resizeMode="contain"
-                      source={{ uri: remoteImage }}
-                      style={[styles.imageStyle, imageIconStyle]}
-                    />
-                  ) : localImage ? (
-                    <FastImage
-                      resizeMode="contain"
-                      source={localImage}
-                      style={[styles.imageStyle, imageIconStyle]}
-                    />
-                  ) : renderProgressScore()}
-                </LinearGradient>
+                    colors={['#03253A', '#093B5D']}
+                    end={{ x: 0, y: 0 }}
+                    start={{ x: 0, y: 1 }}
+                    style={styles.gradientBackground}
+                  >
+                    {remoteImage ? (
+                      <FastImage
+                        resizeMode="contain"
+                        source={{ uri: remoteImage }}
+                        style={[styles.imageStyle, imageIconStyle]}
+                      />
+                    ) : localImage ? (
+                      <FastImage
+                        resizeMode="contain"
+                        source={localImage}
+                        style={[styles.imageStyle, imageIconStyle]}
+                      />
+                    ) : (
+                      renderProgressScore()
+                    )}
+                  </LinearGradient>
                 </GradientProgressRing>
-              </View> 
-               {!!showSaperator && (
-                 <View style={{flex: 1, paddingLeft: dimensions[2.5],paddingRight:dimensions[4]}}>
-                   <StyledText variant="b2-b" numberOfLines={2} style={{textAlign: 'left'}}>
-                     {title}
-                   </StyledText>
-                 </View>
-               )}
+              </View>
+              {!!showSaperator && (
+                <View
+                  style={{
+                    flex: 1,
+                    paddingLeft: dimensions[2.5],
+                    paddingRight: dimensions[4],
+                  }}
+                >
+                  <StyledText
+                    numberOfLines={2}
+                    style={{ textAlign: 'left' }}
+                    variant="b2-b"
+                  >
+                    {title}
+                  </StyledText>
+                </View>
+              )}
             </Animated.View>
           </View>
         </LinearGradient>

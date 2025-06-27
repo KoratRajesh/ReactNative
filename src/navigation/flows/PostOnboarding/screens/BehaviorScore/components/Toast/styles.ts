@@ -2,6 +2,9 @@ import { StyleSheet } from 'react-native';
 import { borderRadii, colors, dimensions } from '@foundation';
 
 export const styles = StyleSheet.create({
+  animatedWrapper: {
+    justifyContent: 'flex-start',
+  },
   centerContent: {
     alignItems: 'center',
     backgroundColor: colors.common.white,
@@ -20,14 +23,11 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   gradientBackground: {
+    alignItems: 'center',
     borderRadius: borderRadii.full,
     height: dimensions[13],
-    // left: 0,
-    // position: 'absolute',
-    // top: 0,
+    justifyContent: 'center',
     width: dimensions[13],
-    alignItems:"center",
-    justifyContent:"center"
   },
   imageStyle: {
     borderRadius: borderRadii.full,
@@ -41,8 +41,17 @@ export const styles = StyleSheet.create({
   progressRingContainer: {
     height: dimensions[14],
     position: 'relative',
+    transform: [{ scale: 1.15 }],
     width: dimensions[14],
-    transform:[{scale:1.15}],
+  },
+  progressScore: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+  },
+  progressWrap: {
+    height: 24,
+    overflow: 'hidden',
   },
   spacer: {
     width: dimensions[4],
