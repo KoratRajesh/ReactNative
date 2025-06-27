@@ -24,11 +24,13 @@ const AppRatingCard = ({ onPressRate }) => {
           </View>
         </View>
         <Divider color={colors.divider.dividerWhiteDiv} />
-        <Pressable style={styles.footer} onPress={onPressRate}>
-          <StarIcon size={dimensions[4]} />
-          <StyledText style={{ color: colors.primary.yaleBlue }}>
-            Rate us 5
-          </StyledText>
+        <Pressable style={styles.footerWrap} onPress={onPressRate}>
+          <View style={styles.footer}>
+            <StarIcon size={dimensions[4]} />
+            <StyledText style={{ color: colors.primary.yaleBlue }}>
+              Rate us 5
+            </StyledText>
+          </View>
         </Pressable>
       </View>
     </View>

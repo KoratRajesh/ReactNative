@@ -9,6 +9,9 @@ const styles = StyleSheet.create({
     gap: dimensions[1],
     paddingVertical: dimensions[3],
   },
+  footerWrap: {
+    alignItems: 'center',
+  },
   homieImage: {
     height: 52,
     width: 60,

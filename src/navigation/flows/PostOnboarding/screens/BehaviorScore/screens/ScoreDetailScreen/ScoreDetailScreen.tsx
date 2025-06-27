@@ -69,14 +69,14 @@ const ScoreDetailScreen = ({ navigation }: Props) => {
     paddingTop: Math.max(top, dimensions[12]),
   };
   const dosDontsBottomSheetRef = useRef<BottomSheetRef>(null);
-  const [showPros, setShowPros] = useState(true);
+  const [showDos, setShowDos] = useState(true);
 
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack()) navigation.goBack();
   };
 
   const onPressSeeAll = () => {
-    navigation.navigate('BehaviorScore', { screen: 'RecentScoreImpact' });
+    navigation.navigate('RecentScoreImpact');
   };
 
   const renderItem = ({ item }: { item: ScoreCheckListProps }) => {
@@ -91,7 +91,7 @@ const ScoreDetailScreen = ({ navigation }: Props) => {
   };
 
   const openDosDontSheet = (isDos: boolean) => {
-    setShowPros(isDos);
+    setShowDos(isDos);
     dosDontsBottomSheetRef.current?.present();
   };
 
@@ -201,7 +201,7 @@ const ScoreDetailScreen = ({ navigation }: Props) => {
         </ScrollView>
       </View>
       <BottomSheet ref={dosDontsBottomSheetRef}>
-        <DosDontsBottomSheet showPros={showPros} />
+        <DosDontsBottomSheet showDos={showDos} />
       </BottomSheet>
     </ScreenFrame>
   );

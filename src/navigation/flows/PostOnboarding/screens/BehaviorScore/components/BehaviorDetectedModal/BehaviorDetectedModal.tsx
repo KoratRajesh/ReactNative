@@ -9,6 +9,7 @@ import {
   View,
 } from 'react-native';
 import {
+  ArrowIcon,
   BottomSheet,
   BottomSheetRef,
   CircularTimer,
@@ -289,15 +290,7 @@ const BehaviorScoreToastCapsule = ({
           <StyledText style={styles.titleText} variant="b2-b">
             {title}
           </StyledText>
-          <Svg fill="none" style={styles.arrowSvg} viewBox="0 0 24 24">
-            <Path
-              d="M9 18L15 12L9 6"
-              stroke={colors.primary.yaleBlue}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2"
-            />
-          </Svg>
+          <ArrowIcon color={colors.primary.yaleBlue} size={16} />
         </View>
         <View style={styles.spacer} />
       </View>

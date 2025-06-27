@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
   },
   infoViewInside: {
     flex: 1,
-    gap: dimensions[1],
+    gap: dimensions[1.5],
   },
   progressBg: { ...StyleSheet.absoluteFillObject },
   progressRingContainer: {

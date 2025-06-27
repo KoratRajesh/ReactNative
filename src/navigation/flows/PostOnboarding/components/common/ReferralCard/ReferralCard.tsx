@@ -33,11 +33,15 @@ const ReferralCard = ({ onPressInvite, forProfileLanding = false }: Props) => {
               </View>
             </View>
             <Divider color={newColors.divider.dividerWhiteDiv} />
-            <Pressable style={styles.footer} onPress={onPressInvite}>
-              <ShareIcon color={colors.primary.yaleBlue} strokeWidth={2} />
-              <StyledText style={{ color: newColors.primary.primaryYaleBlue }}>
-                Invite friends
-              </StyledText>
+            <Pressable style={styles.footerWrap} onPress={onPressInvite}>
+              <View style={styles.footer}>
+                <ShareIcon color={colors.primary.yaleBlue} strokeWidth={2} />
+                <StyledText
+                  style={{ color: newColors.primary.primaryYaleBlue }}
+                >
+                  Invite friends
+                </StyledText>
+              </View>
             </Pressable>
           </View>
         </View>

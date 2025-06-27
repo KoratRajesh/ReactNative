@@ -300,4 +300,7 @@ export enum EventEnum {
 
   freeComplimentCard = '1 free compliment added  Meme card',
   freeComplimentBS = '1 free compliment added  today BS',
+
+  //Behaviour score
+  BehaviourScore = 'Behaviour score',
 }

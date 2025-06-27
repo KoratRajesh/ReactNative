@@ -4,10 +4,12 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   footer: {
     alignItems: 'center',
-    alignSelf: 'center',
     flexDirection: 'row',
     gap: dimensions[1],
     paddingVertical: dimensions[3],
+  },
+  footerWrap: {
+    alignItems: 'center',
   },
   homieImage: {
     aspectRatio: 1,

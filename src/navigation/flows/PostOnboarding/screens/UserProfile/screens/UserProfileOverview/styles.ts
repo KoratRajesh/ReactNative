@@ -52,7 +52,7 @@ const styles = StyleSheet.create({
     paddingTop: dimensions[7],
   },
   spacingView: {
-    height: 20,
+    height: 28,
   },
   valentineOfferWrapper: {
     bottom: 28,

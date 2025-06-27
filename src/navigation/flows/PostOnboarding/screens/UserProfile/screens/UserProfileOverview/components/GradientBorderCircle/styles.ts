@@ -14,7 +14,7 @@ const styles = StyleSheet.create({
   progressView: {
     aspectRatio: 1,
     borderRadius: borderRadii.full,
-    height: dimensions[11.5],
+    height: dimensions[12],
     overflow: 'hidden',
     padding: 2,
   },

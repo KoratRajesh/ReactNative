@@ -65,13 +65,31 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
     if (navigation.canGoBack()) navigation.goBack();
   };
 
-  const [showPros, setShowPros] = useState(true);
+  const [showDos, setShowDos] = useState(true);
+
   const onTapGreenFlag = () => {
-    setShowPros(true);
+    console.log('Behaviour score: hand {section: DO}');
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.BehaviourScore,
+    //   eventName: 'Behaviour score',
+    //   properties: {
+    //     section: 'DO',
+    //   },
+    // });
+    // Behaviour score: hand {section: DO , Don’t}
+    setShowDos(true);
     dosDontsBottomSheetRef.current?.present();
   };
   const onTapRedFlag = () => {
-    setShowPros(false);
+    console.log('Behaviour score: hand {section: Don’t}');
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.BehaviourScore,
+    //   eventName: 'Behaviour score',
+    //   properties: {
+    //     section: 'Don’t',
+    //   },
+    // });
+    setShowDos(false);
     dosDontsBottomSheetRef.current?.present();
   };
 
@@ -120,6 +138,7 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
     //   eventType: EventEnum.MyProfileScreen,
     //   eventName: 'Behaviour score',
     // });
+    navigateToScoreDetail();
   };
 
   const onPressTips = () => {
@@ -128,6 +147,11 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
     //   eventType: EventEnum.MyProfileScreen,
     //   eventName: 'Behaviour score',
     // });
+    navigateToScoreDetail();
+  };
+
+  const navigateToScoreDetail = () => {
+    navigation.navigate('ScoreDetailScreen');
   };
 
   return (
@@ -198,7 +222,7 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
         <ExplainedBehaviourScoreSheet />
       </BottomSheet>
       <BottomSheet ref={dosDontsBottomSheetRef}>
-        <DosDontsBottomSheet showPros={showPros} />
+        <DosDontsBottomSheet showDos={showDos} />
       </BottomSheet>
     </ScreenFrame>
   );
@@ -236,7 +260,7 @@ const HeartDivider = () => {
 };
 
 const ProgressView = ({ onPress }: { onPress: () => void }) => {
-  const progress = 64;
+  const progress = 90;
   return (
     <Pressable style={styles.progressWrapper} onPress={onPress}>
       <View style={styles.progressRingContainer}>
@@ -251,7 +275,11 @@ const ProgressView = ({ onPress }: { onPress: () => void }) => {
           completePercent={progress}
         />
         <View style={styles.progressText}>
-          <OutlinedText shadowVariant="xl" variant="h-ultra-max">
+          <OutlinedText
+            outlineThickness={2.4}
+            shadowVariant="lg"
+            variant="h-ultra-max"
+          >
             {progress}
           </OutlinedText>
         </View>

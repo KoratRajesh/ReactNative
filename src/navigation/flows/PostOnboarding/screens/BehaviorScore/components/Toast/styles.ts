@@ -50,7 +50,7 @@ export const styles = StyleSheet.create({
     position: 'relative',
   },
   progressWrap: {
-    height: 24,
+    height: 18,
     overflow: 'hidden',
   },
   spacer: {

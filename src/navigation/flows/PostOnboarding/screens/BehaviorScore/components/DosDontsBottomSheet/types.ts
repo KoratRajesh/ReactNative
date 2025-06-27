@@ -1,3 +1,3 @@
 export interface Props {
-  showPros: boolean;
+  showDos: boolean;
 }

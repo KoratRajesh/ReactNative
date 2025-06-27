@@ -73,7 +73,7 @@ const styles = StyleSheet.create({
   },
   leftLineView: {
     alignItems: 'center',
-    width: dimensions[4],
+    width: dimensions[5],
   },
   meterIcon: {
     aspectRatio: 1,
@@ -92,10 +92,11 @@ const styles = StyleSheet.create({
     gap: dimensions[1.5],
   },
   statusPill: {
+    alignItems: 'center',
     borderRadius: borderRadii.full,
     borderWidth: borderWidths.thin,
+    height: 16,
     paddingHorizontal: dimensions[1],
-    paddingVertical: 1,
   },
   tagWrapper: {
     alignSelf: 'center',
@@ -115,7 +116,7 @@ const styles = StyleSheet.create({
     borderColor: colors.greenShades.greenDull2,
     borderRadius: borderRadii.full,
     borderWidth: borderWidths.normal,
-    height: dimensions[4],
+    height: dimensions[5],
     justifyContent: 'center',
     marginTop: dimensions[3],
     position: 'absolute',

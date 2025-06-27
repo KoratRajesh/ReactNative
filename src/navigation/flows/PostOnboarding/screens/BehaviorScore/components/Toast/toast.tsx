@@ -165,8 +165,8 @@ const BehaviorScoreToast = ({
               { transform: [{ translateY: translateYY }] },
             ]}
           >
-            <OutlinedText> {items[index]}</OutlinedText>
-            <OutlinedText>{items[index + 1]}</OutlinedText>
+            <OutlinedText variant="h4"> {items[index]}</OutlinedText>
+            <OutlinedText variant="h4">{items[index + 1]}</OutlinedText>
           </RNAnimated.View>
         </View>
         {increasedBy !== undefined && (
@@ -184,7 +184,7 @@ const BehaviorScoreToast = ({
                 <ArrowDownIcon />
               ) : null}
               <StyledText
-                variant="b2-m"
+                variant="c1-m"
                 style={{
                   color:
                     increasedBy < 0
@@ -209,7 +209,7 @@ const BehaviorScoreToast = ({
           locations={[0, 0.5635, 0.7628, 0.921, 1]}
           style={{ alignItems: 'center', justifyContent: 'center' }}
         >
-          <View style={[styles.outerContainer, { marginTop: top }]}>
+          <View style={[styles.outerContainer, { marginTop: top + 12 }]}>
             <Animated.View style={[styles.toastContainer, textAnimatedStyle]}>
               <View style={styles.progressRingContainer}>
                 <GradientProgressRing
@@ -252,7 +252,7 @@ const BehaviorScoreToast = ({
                   <StyledText
                     numberOfLines={2}
                     style={{ textAlign: 'left' }}
-                    variant="b2-b"
+                    variant="b2-m"
                   >
                     {title}
                   </StyledText>
