@@ -19,7 +19,7 @@ const GradientBorderCircle = ({
         style={styles.progressBg}
       />
       <View style={[styles.progressInfoView, { backgroundColor }]}>
-        <StyledText style={{ color: textColor }} variant="h4">
+        <StyledText style={{ color: textColor }} variant="b1-m">
           {score}
         </StyledText>
       </View>

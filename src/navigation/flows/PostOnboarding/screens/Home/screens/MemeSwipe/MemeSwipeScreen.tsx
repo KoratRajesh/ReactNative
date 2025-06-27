@@ -49,6 +49,8 @@ import { dimensions } from '@foundation';
 import styles from './styles';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { UniDirectionalSwipeDetected } from '../../../BehaviorScore/components';
+import RushedSwipesDetected from '../../../BehaviorScore/components/RushedSwipesDetected';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -341,6 +343,17 @@ const MemeSwipeScreen = () => {
     });
   };
 
+  const [isUniDirectionalSwipeDetected, setIsUniDirectionalSwipeDetected] =
+    useState(false);
+  const [isRushedSwipesDetected, setIsRushedSwipesDetected] = useState(false);
+  const openHowToUseSchmooze = () => {
+    setIsUniDirectionalSwipeDetected(false);
+    navigation.navigate('BehaviorScore', { screen: 'HowToUseSchmooze' });
+  };
+  const openBehaviorScore = () => {
+    navigation.navigate('BehaviorScore', { screen: 'BehaviorScoreHome' });
+  };
+
   //Match Feedback logic start
   const whatDidYouLikeSheetRef = useRef<BottomSheetRef>(null);
   const shownUserIdsRef = useRef<Set<number>>(new Set());
@@ -561,6 +574,40 @@ const MemeSwipeScreen = () => {
         <InsightIntroduction
           onClose={() => setShowInsightIntroduction(false)}
           onPressInsightTab={onPressInsightTab}
+        />
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={isUniDirectionalSwipeDetected ? isFocused : false}
+      >
+        <UniDirectionalSwipeDetected
+          direction="left"
+          onPressHowToUse={openHowToUseSchmooze}
+          onClose={() => {
+            setIsUniDirectionalSwipeDetected(false);
+          }}
+          onPressProgress={() => {
+            setIsUniDirectionalSwipeDetected(false);
+            openBehaviorScore();
+          }}
+        />
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={isRushedSwipesDetected ? isFocused : false}
+      >
+        <RushedSwipesDetected
+          onClose={() => {
+            setIsRushedSwipesDetected(false);
+          }}
+          onPressProgress={() => {
+            setIsRushedSwipesDetected(false);
+            openBehaviorScore();
+          }}
         />
       </Modal>
     </MemeShareSheetProvider>
