@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: borderRadii.full,
     borderWidth: borderWidths.thin,
-    height: 16,
+    // height: 16,
     paddingHorizontal: dimensions[1],
   },
   tagWrapper: {

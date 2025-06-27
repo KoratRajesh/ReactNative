@@ -8,13 +8,13 @@ import {
   StyledText,
 } from '@components';
 import FastImage from '@d11/react-native-fast-image';
-import { colors } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import { useBehaviourScore, useUserDetailsQuery } from '@hooks';
 import { ProgressRing } from '../../../UserProfile/screens/UserProfileOverview/components';
 import { FlatList } from 'react-native-gesture-handler';
 import ScoringCriteriaDetailSheet from '../ScoringCriteriaDetailSheet';
 import { useEffect, useRef, useState } from 'react';
-import { BehaviorScoreStatus } from '@api/v2/users/behaviourScore/types';
+import { BehaviorScoreStatus, MemeSwipeSection, ProfileQualitySection, TrustSafetySection } from '@api/v2/users/behaviourScore/types';
 import { ScoringCriteriaType } from '../../types';
 
 const insightsData = [
@@ -65,6 +65,16 @@ const ScoringCriteriaDetails = () => {
     // });
     scoringCriteriaDetailSheetRef.current?.present();
   };
+  const getType = (type:ScoringCriteriaType):ProfileQualitySection | MemeSwipeSection | TrustSafetySection | undefined=> {
+    switch(type){
+      case ScoringCriteriaType.ProfileQuality:
+        return behaviourScoreData?.sectionWiseScores?.profileQuality
+      case ScoringCriteriaType.MemeSwipes:
+        return behaviourScoreData?.sectionWiseScores?.memeSwipe
+      case ScoringCriteriaType.TrustSafety:
+        return behaviourScoreData?.sectionWiseScores?.trustSafety
+    }
+  }
 useEffect(()=>{
   insightsData[0].status=behaviourScoreData?.sectionWiseScores?.profileQuality?.status===BehaviorScoreStatus.GOOD?"Good":"Low"
   insightsData[1].status=behaviourScoreData?.sectionWiseScores?.memeSwipe?.status===BehaviorScoreStatus.GOOD?"Good":"Low"
@@ -94,7 +104,7 @@ useEffect(()=>{
         />
       </View>
       <BottomSheet ref={scoringCriteriaDetailSheetRef}>
-        <ScoringCriteriaDetailSheet type={type} />
+        <ScoringCriteriaDetailSheet type={type} typeData={getType(type)}/>
       </BottomSheet>
     </>
   );
@@ -192,6 +202,7 @@ const StatusChip = ({ status }: { status: string }) => {
             ? colors.semantics.aquaGreenGreen_1
             : colors.semantics.cinnamonRedRed_1,
         },
+        {paddingVertical: dimensions["px"],paddingHorizontal: dimensions[1]},  
       ]}
     >
       <StyledText

@@ -263,6 +263,21 @@ type ProgressViewProps = {
   onPress: () => void;
 }
 const ProgressView = ({progress,onPress}:ProgressViewProps) => {
+  const getFlagMessage = (progress:number) => {
+    progress = 10
+    if (progress < 50) {
+      return "🚩 Red flag alert: fix it";
+    } else if (progress >= 50 && progress <= 69) {
+      return "🚩 Giving red flag vibes";
+    } else if (progress >= 70 && progress <= 84) {
+      return "💚 You’re almost a green flag";
+    } else if (progress >= 85 && progress <= 100) {
+      return "💚 You’re a green forest";
+    } else {
+      return "❓ Invalid progress value";
+    }
+  }
+  
   return (
     <Pressable style={styles.progressWrapper} onPress={onPress}>
       <View style={styles.progressRingContainer}>
@@ -286,9 +301,9 @@ const ProgressView = ({progress,onPress}:ProgressViewProps) => {
           </OutlinedText>
         </View>
       </View>
-      <View style={styles.flagvibeChip}>
-        <StyledText style={styles.flagvibeText} variant="b2-m">
-          Close to Red flag vibe
+      <View style={[styles.flagvibeChip,{backgroundColor:getFlagMessage(progress).includes("🚩")?colors.semantics.cinnamonRedRed_2:colors.semantics.aquaGreenGreen_2}]}>
+        <StyledText style={[styles.flagvibeText,{color:getFlagMessage(progress).includes("🚩")?colors.semantics.cinnamonRed:colors.semantics.typoGreen}]} variant="b2-m">
+          {getFlagMessage(progress)}
         </StyledText>
       </View>
     </Pressable>
