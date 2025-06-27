@@ -13,7 +13,7 @@ import { useBehaviourScore, useUserDetailsQuery } from '@hooks';
 import { ProgressRing } from '../../../UserProfile/screens/UserProfileOverview/components';
 import { FlatList } from 'react-native-gesture-handler';
 import ScoringCriteriaDetailSheet from '../ScoringCriteriaDetailSheet';
-import { useEffect, useRef, useState, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BehaviorScoreStatus } from '@api/v2/users/behaviourScore/types';
 import { ScoringCriteriaType } from '../../types';
 
