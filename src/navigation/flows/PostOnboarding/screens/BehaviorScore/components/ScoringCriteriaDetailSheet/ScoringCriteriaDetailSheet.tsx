@@ -360,6 +360,16 @@ const ScoringCriteriaDetailSheet = ({ type, typeData, onClose }: Props) => {
         break;
       case ScoringCriteriaType.TrustSafety:
         {
+          const trustSafetyInappropriateMessageChecklistScore =
+            (typeData as TrustSafetySection)?.inappropriateMessage
+              ?.checklistScore || 0;
+          const trustSafetyInappropriateMessageChecklistState =
+            (typeData as TrustSafetySection)?.inappropriateMessage
+              ?.checklistState || 'LOW';
+          const trustSafetyInappropriateMessageImprovable =
+            (typeData as TrustSafetySection)?.inappropriateMessage
+              ?.improvable || 0;
+
           const trustSafetyProfileVerificationSuccessChecklistScore =
             (typeData as TrustSafetySection)?.profileVerificationSuccess
               ?.checklistScore || 0;
@@ -426,7 +436,7 @@ const ScoringCriteriaDetailSheet = ({ type, typeData, onClose }: Props) => {
                   ? colors.semantics.aquaGreen
                   : colors.semantics.cinnamonRedRed_1,
               score:
-                trustSafetyProfileVerificationAttemptsChecklistScore.toString(),
+                trustSafetyProfileVerificationSuccessChecklistScore.toString(),
               infoText:
                 'Verify your profile now. Build trust & stand out from the rest.',
             });
@@ -436,7 +446,7 @@ const ScoringCriteriaDetailSheet = ({ type, typeData, onClose }: Props) => {
           ) {
             result.push({
               color:
-                trustSafetyProfileVerificationAttemptsChecklistState === 'GOOD'
+                trustSafetyProfileVerificationSuccessChecklistScore === 'GOOD'
                   ? colors.semantics.aquaGreen
                   : colors.semantics.cinnamonRedRed_1,
               score:
@@ -463,6 +473,27 @@ const ScoringCriteriaDetailSheet = ({ type, typeData, onClose }: Props) => {
               score: trustSafetyProfileReportedChecklistScore.toString(),
               infoText:
                 'Multiple people reported you. Improve your behavior or you will get banned',
+            });
+          }
+          if (trustSafetyInappropriateMessageImprovable > 0) {
+            result.push({
+              color:
+                trustSafetyInappropriateMessageChecklistState === 'GOOD'
+                  ? colors.semantics.aquaGreen
+                  : colors.semantics.cinnamonRedRed_1,
+              score: trustSafetyInappropriateMessageChecklistScore.toString(),
+              infoText:
+                'Be respectful. Sharing inappropriate messages can get you banned.',
+            });
+          } else {
+            result.push({
+              color:
+                trustSafetyInappropriateMessageChecklistState === 'GOOD'
+                  ? colors.semantics.aquaGreen
+                  : colors.semantics.cinnamonRedRed_1,
+              score: trustSafetyInappropriateMessageChecklistScore.toString(),
+              infoText:
+                '⚠️ Warning: Inappropriate message detected. Improve your behavior or you will get banned',
             });
           }
         }

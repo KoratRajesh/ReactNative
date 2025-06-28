@@ -62,6 +62,7 @@ export interface TrustSafetySection {
   profileVerificationSuccess: ScoreItem;
   profileVerificationAttempts: ScoreItem;
   profileReports: ScoreItem;
+  inappropriateMessage: ScoreItem;
   sectionSum: number;
   maxSectionScore: number;
   status: BehaviorScoreStatus;
@@ -119,6 +120,7 @@ export interface TrustSafetySectionRaw {
   profile_verification_success: ScoreItemRaw;
   profile_verification_attempts: ScoreItemRaw;
   profile_reports: ScoreItemRaw;
+  inappropriate_message: ScoreItemRaw;
   section_sum: number;
   max_section_score: number;
   status: BehaviorScoreStatus;
@@ -190,6 +192,7 @@ export const convertBehaviorScoreResponse = (
       raw.profile_verification_attempts
     ),
     profileReports: convertScoreItem(raw.profile_reports),
+    inappropriateMessage: convertScoreItem(raw.inappropriate_message),
     sectionSum: raw.section_sum,
     maxSectionScore: raw.max_section_score,
     status: raw.status,
