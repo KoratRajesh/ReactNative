@@ -156,7 +156,7 @@ const RenderProgressScore = ({
           style={styles.gradientBackground}
         >
           <View style={styles.progressScore}>
-            <OutlinedText variant="h4"> {progressScore}</OutlinedText>
+            <OutlinedText variant="h4">{progressScore}</OutlinedText>
             {increasedBy !== undefined && (
               <View
                 style={{
