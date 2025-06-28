@@ -1,18 +1,25 @@
-import { RecentImpacts } from '@api/v2/users/behaviourScore/types';
+import { RecentImpacts, SectionWiseScores } from '@api/v2/users/behaviourScore/types';
 import { colors } from '@foundation';
 export const getInfotext = (
   type: RecentImpacts,
   checklistState: string,
   age: number,
   matchWithMinAge: number,
-  matchWithMaxAge: number
+  matchWithMaxAge: number,
+  sectionWiseScores: SectionWiseScores | undefined
 ) => {
   switch (type) {
     case RecentImpacts.PROFILE_COMPLETION_PERCENTAGE:
     case RecentImpacts.PROFILE_COMPLETION:
-      return 'Complete your profile to get more likes than usual';
+      const profileCompletionImprovable = sectionWiseScores?.profileQuality?.profileCompletion?.improvable || 0;
+      if(profileCompletionImprovable === 0){
+        return 'Woohoo! Your completed profile is in the top 5%  🎉';
+      }else{
+        return 'Complete your profile to get more likes than usual';
+      }
     case RecentImpacts.FACE_PHOTO_MATCHES:
-      return 'Clear face photos = 10x higher matches. Upload now!';
+      const facePhotoUploadImprovable =sectionWiseScores?.profileQuality?.facePhotoUpload?.improvable || 0;
+      return  facePhotoUploadImprovable == 0? 'Yayy! Well done adding photos, your profile is now 10x better.': 'Clear face photos = 10x higher matches. Upload now!';
     case RecentImpacts.PROFILE_VERIFICATION:
       if (checklistState === 'GOOD') {
         return 'Verification completed ✅ Your profile now builds more trust.';

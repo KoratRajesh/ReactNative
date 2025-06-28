@@ -47,7 +47,8 @@ const BehaviorScoreCard = ({ onPress }: Props) => {
         impact?.checklistState,
         age,
         data?.matchWithMinAge || 0,
-        data?.matchWithMaxAge || 0
+        data?.matchWithMaxAge || 0,
+        behaviourScoreData?.sectionWiseScores
       );
     }
     return '';

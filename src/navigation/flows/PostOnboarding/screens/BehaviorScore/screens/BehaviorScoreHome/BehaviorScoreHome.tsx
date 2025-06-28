@@ -247,6 +247,7 @@ const TipsToBecomeGreenFlagView = ({
   onPress: () => void;
   recentImpact?: RecentImpactsResponse;
 }) => {
+  const {data:behaviourScoreData} = useBehaviourScore();
   const { data: userData } = useUserDetailsQuery();
   const { data } = useUserDetailsQuery({
     select: (data) => ({
@@ -260,7 +261,8 @@ const TipsToBecomeGreenFlagView = ({
     recentImpact?.checklistState,
     age,
     data?.matchWithMinAge || 0,
-    data?.matchWithMaxAge || 0
+    data?.matchWithMaxAge || 0,
+    behaviourScoreData?.sectionWiseScores 
   );
   return (
     <Pressable style={styles.tipsToBecome} onPress={onPress}>

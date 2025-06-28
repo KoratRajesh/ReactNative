@@ -202,7 +202,8 @@ const ScoreDetailScreen = ({ navigation }: Props) => {
             checklistState,
             age,
             data?.matchWithMinAge || 0,
-            data?.matchWithMaxAge || 0
+            data?.matchWithMaxAge || 0,
+            behaviourScoreData?.sectionWiseScores
           );
           const res: ScoreCheckListProps = {
             score: checklistScore || '',
