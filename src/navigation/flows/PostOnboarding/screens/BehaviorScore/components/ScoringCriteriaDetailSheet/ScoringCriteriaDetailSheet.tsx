@@ -366,10 +366,6 @@ const ScoringCriteriaDetailSheet = ({ type, typeData, onClose }: Props) => {
           const trustSafetyInappropriateMessageChecklistState =
             (typeData as TrustSafetySection)?.inappropriateMessage
               ?.checklistState || 'LOW';
-          const trustSafetyInappropriateMessageImprovable =
-            (typeData as TrustSafetySection)?.inappropriateMessage
-              ?.improvable || 0;
-
           const trustSafetyProfileVerificationSuccessChecklistScore =
             (typeData as TrustSafetySection)?.profileVerificationSuccess
               ?.checklistScore || 0;
@@ -475,22 +471,16 @@ const ScoringCriteriaDetailSheet = ({ type, typeData, onClose }: Props) => {
                 'Multiple people reported you. Improve your behavior or you will get banned',
             });
           }
-          if (trustSafetyInappropriateMessageImprovable > 0) {
+          if (trustSafetyInappropriateMessageChecklistState === 'GOOD') {
             result.push({
-              color:
-                trustSafetyInappropriateMessageChecklistState === 'GOOD'
-                  ? colors.semantics.aquaGreen
-                  : colors.semantics.cinnamonRedRed_1,
+              color: colors.semantics.aquaGreen,
               score: trustSafetyInappropriateMessageChecklistScore.toString(),
               infoText:
                 'Be respectful. Sharing inappropriate messages can get you banned.',
             });
           } else {
             result.push({
-              color:
-                trustSafetyInappropriateMessageChecklistState === 'GOOD'
-                  ? colors.semantics.aquaGreen
-                  : colors.semantics.cinnamonRedRed_1,
+              color: colors.semantics.cinnamonRedRed_1,
               score: trustSafetyInappropriateMessageChecklistScore.toString(),
               infoText:
                 '⚠️ Warning: Inappropriate message detected. Improve your behavior or you will get banned',
