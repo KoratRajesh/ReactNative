@@ -44,7 +44,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     aspectRatio: 1,
     borderRadius: borderRadii.full,
-    height: dimensions[14],
+    height: dimensions[15],
     justifyContent: 'center',
     overflow: 'hidden',
     position: 'relative',

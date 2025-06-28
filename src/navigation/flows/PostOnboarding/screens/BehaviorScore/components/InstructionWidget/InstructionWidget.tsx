@@ -8,25 +8,58 @@ import { PostOnboardingNavigationProp } from '@navigation/flows/PostOnboarding/t
 import LottieView from 'lottie-react-native';
 import styles from './styles';
 import { FlatList } from 'react-native-gesture-handler';
+import { BoostScorActionType } from '../../types';
+import { PreferenceTypes } from '../../../Preferences/types';
 
 type InstructionWidgetProps = {
   heading: string;
   items: item[];
+  onTapAction: () => void;
 };
 type item = {
   title: string;
   description: string;
   icon: Source;
+  action: BoostScorActionType;
 };
 
-const InstructionWidget = ({ heading, items }: InstructionWidgetProps) => {
+const InstructionWidget = ({
+  heading,
+  items,
+  onTapAction,
+}: InstructionWidgetProps) => {
   const navigation = useNavigation<PostOnboardingNavigationProp>();
 
-  const navigateToProfileEdit = () => {
-    navigation.navigate('UserProfile', {
-      screen: 'UserProfileEdit',
-      params: {},
-    });
+  const navigateToProfileEdit = (item: item) => {
+    if (item.action === BoostScorActionType.updateProfile) {
+      navigation.navigate('UserProfile', {
+        screen: 'UserProfileEdit',
+        params: {
+          openCompletetionModal: true,
+        },
+      });
+    } else if (item.action === BoostScorActionType.uploadPhotos) {
+      navigation.navigate('UserProfile', {
+        screen: 'UserProfileEdit',
+        params: {
+          addPhoto: true,
+        },
+      });
+    } else if (item.action === BoostScorActionType.verifyProfile) {
+      navigation.navigate('ProfileVerification', {
+        screen: 'VerificationTodos',
+      });
+    } else if (item.action === BoostScorActionType.ageRange) {
+      navigation.navigate('Preferences', {
+        preference: PreferenceTypes.MATCH_PREFERENCE,
+        scrollToPauseAccount: false,
+      });
+    } else if (item.action === BoostScorActionType.swipeMemes) {
+      navigation.replace('Home', {
+        screen: 'MemeSwipe',
+      });
+    }
+    onTapAction();
   };
 
   const renderItem = ({ item, index }: { item: item; index: number }) => {
@@ -35,7 +68,7 @@ const InstructionWidget = ({ heading, items }: InstructionWidgetProps) => {
         <Pressable
           key={index + item.title}
           style={styles.itemContainer}
-          onPress={navigateToProfileEdit}
+          onPress={() => navigateToProfileEdit(item)}
         >
           <View style={styles.itemContent}>
             <FastImage

@@ -260,7 +260,11 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
     if (route.params.openDatingIntentions) {
       editCardRef.current?.onOpenDatingIntention();
     }
+    if (route.params.addPhoto) {
+      editCardRef.current?.onAddPhotos('normal');
+    }
   }, [
+    route.params.addPhoto,
     route.params.openCompletetionModal,
     route.params.openDatingIntentions,
     route.params.openSelfProfile,

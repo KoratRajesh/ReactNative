@@ -185,7 +185,11 @@ const ScoringCriteriaDetails = () => {
         />
       </View>
       <BottomSheet ref={scoringCriteriaDetailSheetRef}>
-        <ScoringCriteriaDetailSheet type={type} typeData={getType(type)} />
+        <ScoringCriteriaDetailSheet
+          type={type}
+          typeData={getType(type)}
+          onClose={() => scoringCriteriaDetailSheetRef.current?.dismiss()}
+        />
       </BottomSheet>
     </>
   );

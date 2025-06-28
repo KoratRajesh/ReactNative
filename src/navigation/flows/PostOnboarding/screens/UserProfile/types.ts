@@ -23,6 +23,7 @@ export type EditProfileSectionEnum =
 export type UserProfileScreenStackParamList = {
   UserProfileDetails: undefined;
   UserProfileEdit: {
+    addPhoto?: boolean;
     incognitoStatus?: boolean;
     openCompletetionModal?: boolean;
     scrollToSection?: EditProfileSectionEnum;

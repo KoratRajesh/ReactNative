@@ -1,4 +1,4 @@
-import { StyleProp, TextStyle } from "react-native";
+import { StyleProp, TextStyle } from 'react-native';
 
 type BehaviorScoreScreenStackParamList = {
   BehaviorScoreHome: undefined;
@@ -21,9 +21,17 @@ export interface ScoreCheckListProps {
     style?: StyleProp<TextStyle>;
   }[];
 }
-  
+
 export enum ScoringCriteriaType {
   ProfileQuality = 'Profile Quality',
   MemeSwipes = 'Meme swipes',
   TrustSafety = 'Trust & Safety',
+}
+
+export enum BoostScorActionType {
+  swipeMemes = 'Swipe Memes',
+  updateProfile = 'Update profile',
+  ageRange = 'Age Range',
+  verifyProfile = 'Verify profile',
+  uploadPhotos = 'Upload Photos',
 }

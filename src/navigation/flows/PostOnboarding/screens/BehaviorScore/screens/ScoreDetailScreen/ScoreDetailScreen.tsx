@@ -18,7 +18,7 @@ import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, dimensions } from '@foundation';
 import { FlatList, ScrollView } from 'react-native-gesture-handler';
-import { ScoreCheckListProps } from '../../types';
+import { BoostScorActionType, ScoreCheckListProps } from '../../types';
 import {
   DosDontsBottomSheet,
   GradientProgressRing,
@@ -64,8 +64,8 @@ const ScoreDetailScreen = ({ navigation }: Props) => {
       <ScoreCheckListTile
         color={item.color}
         infoText={item.infoText}
-        score={item.score}
         infoTextArray={item.infoTextArray}
+        score={item.score}
         varient="white"
       />
     );
@@ -80,8 +80,14 @@ const ScoreDetailScreen = ({ navigation }: Props) => {
     title: string;
     icon: Source;
     description: string;
+    action: BoostScorActionType;
   }[] => {
-    const result: { title: string; icon: Source; description: string }[] = [];
+    const result: {
+      title: string;
+      icon: Source;
+      description: string;
+      action: BoostScorActionType;
+    }[] = [];
     const profleCompletionDescription =
       behaviourScoreData?.sectionWiseScores?.profileQuality?.profileCompletion
         ?.improvable || 0;
@@ -97,6 +103,7 @@ const ScoreDetailScreen = ({ navigation }: Props) => {
       description: profleCompletionDescription
         ? '+' + String(profleCompletionDescription)
         : '+',
+      action: BoostScorActionType.updateProfile,
     });
     result.push({
       title: 'Upload your photos',
@@ -104,6 +111,7 @@ const ScoreDetailScreen = ({ navigation }: Props) => {
       description: facePhotoUploadDescription
         ? '+' + String(facePhotoUploadDescription)
         : '',
+      action: BoostScorActionType.uploadPhotos,
     });
     result.push({
       title: 'Adjust match age range',
@@ -111,6 +119,7 @@ const ScoreDetailScreen = ({ navigation }: Props) => {
       description: matchAgeRangeDescription
         ? '+' + String(matchAgeRangeDescription)
         : '',
+      action: BoostScorActionType.ageRange,
     });
     const normalMemeSwipeDescription =
       behaviourScoreData?.sectionWiseScores?.memeSwipe?.normalMemeSwipe
@@ -121,6 +130,7 @@ const ScoreDetailScreen = ({ navigation }: Props) => {
       description: normalMemeSwipeDescription
         ? '+' + String(normalMemeSwipeDescription)
         : '',
+      action: BoostScorActionType.swipeMemes,
     });
     const profileVerificationSuccessDescription =
       behaviourScoreData?.sectionWiseScores?.trustSafety
@@ -131,6 +141,7 @@ const ScoreDetailScreen = ({ navigation }: Props) => {
       description: profileVerificationSuccessDescription
         ? '+' + String(profileVerificationSuccessDescription)
         : '',
+      action: BoostScorActionType.verifyProfile,
     });
     return result;
   }, [behaviourScoreData]);
@@ -191,9 +202,9 @@ const ScoreDetailScreen = ({ navigation }: Props) => {
                 ? colors.semantics.aquaGreen
                 : colors.semantics.cinnamonRed,
           };
-          if(Array.isArray(infoText)){
+          if (Array.isArray(infoText)) {
             res.infoTextArray = infoText;
-          }else{
+          } else {
             res.infoText = infoText;
           }
           return res;
@@ -204,6 +215,8 @@ const ScoreDetailScreen = ({ navigation }: Props) => {
     [data?.matchWithMaxAge, data?.matchWithMinAge, userData]
   );
   const list = getRecentImpacts(behaviourScoreData?.recentImpacts || []);
+
+  const onTapActionFromBoost = () => {};
 
   const onPressSeeAll = () => {
     navigation.navigate('RecentScoreImpact', {
@@ -250,6 +263,7 @@ const ScoreDetailScreen = ({ navigation }: Props) => {
             <InstructionWidget
               heading={'Boost your score now'}
               items={getItems()}
+              onTapAction={onTapActionFromBoost}
             />
           </View>
           <View style={styles.recentImpactWrap}>

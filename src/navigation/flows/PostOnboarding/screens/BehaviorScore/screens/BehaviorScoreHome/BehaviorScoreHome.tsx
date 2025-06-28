@@ -241,7 +241,7 @@ const TipsToBecomeGreenFlagView = ({
   recentImpact,
 }: {
   onPress: () => void;
-  recentImpact: RecentImpactsResponse;
+  recentImpact?: RecentImpactsResponse;
 }) => {
   const { data: userData } = useUserDetailsQuery();
   const { data } = useUserDetailsQuery({
@@ -257,7 +257,7 @@ const TipsToBecomeGreenFlagView = ({
     age,
     data?.matchWithMinAge || 0,
     data?.matchWithMaxAge || 0
-  )
+  );
   return (
     <Pressable style={styles.tipsToBecome} onPress={onPress}>
       <GradientBorderCircle
@@ -277,11 +277,15 @@ const TipsToBecomeGreenFlagView = ({
           />
           <ArrowIcon color={colors.background.tidalGreen} size={16} />
         </View>
-        {recentImpact?.event ? 
-          Array.isArray(text) ? getInfoTextArray(text) : <StyledText style={styles.infoText} variant="b2-m">
-            {text}
-          </StyledText>
-         : null}
+        {recentImpact?.event ? (
+          Array.isArray(text) ? (
+            getInfoTextArray(text)
+          ) : (
+            <StyledText style={styles.infoText} variant="b2-m">
+              {text}
+            </StyledText>
+          )
+        ) : null}
       </View>
     </Pressable>
   );
@@ -319,8 +323,6 @@ const ProgressView = ({ progress, onPress }: ProgressViewProps) => {
       <View style={styles.progressRingContainer}>
         <LinearGradient
           colors={['#0D3B5C', '#0E5E91']}
-          // end={{ x: 0, y: 0 }}
-          // start={{ x: 0, y: 1 }}
           style={styles.progressBg}
         />
         <GradientProgressRing
