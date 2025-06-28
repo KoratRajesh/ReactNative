@@ -12,7 +12,6 @@ const ScoreCheckListTile = ({
   varient = 'grey',
   infoTextArray,
 }: ScoreCheckListProps) => {
-  console.log(">>infoTextArray", infoTextArray)
   return (
     <View style={[styles.wrapper, styles[`${varient}Bg`]]}>
       <GradientBorderCircle
@@ -20,24 +19,34 @@ const ScoreCheckListTile = ({
         score={score}
         textColor={color}
       />
-      {infoTextArray ? getInfoTextArray(infoTextArray) : <StyledText style={styles.infoText} variant="b2-m">
-        {infoText}
-      </StyledText>}
+      {infoTextArray ? (
+        getInfoTextArray(infoTextArray)
+      ) : (
+        <StyledText style={styles.infoText} variant="b2-m">
+          {infoText}
+        </StyledText>
+      )}
     </View>
   );
 };
 
 export default ScoreCheckListTile;
-export function getInfoTextArray(title: {text: string, style?: StyleProp<TextStyle>}[]) {
+export function getInfoTextArray(
+  title: { text: string; style?: StyleProp<TextStyle> }[]
+) {
   return (
-    <View style={{flex:1}}>
-    <StyledText numberOfLines={2} style={{ textAlign: 'left',flex:1 }} variant="b2-m">
-      {title.map((item, index) => (
-        <StyledText key={index + item.text} style={item.style}>
-          {item.text}
-        </StyledText>
-      ))}
-    </StyledText>
+    <View style={{ flex: 1 }}>
+      <StyledText
+        numberOfLines={2}
+        style={{ textAlign: 'left', flex: 1 }}
+        variant="b2-m"
+      >
+        {title.map((item, index) => (
+          <StyledText key={index + item.text} style={item.style}>
+            {item.text}
+          </StyledText>
+        ))}
+      </StyledText>
     </View>
   );
 }
