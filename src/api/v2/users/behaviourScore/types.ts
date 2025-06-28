@@ -45,6 +45,7 @@ export interface MemeSwipeSection {
   unidirectionalMemeSwipe: ScoreItem;
   rageMemeSwipe: ScoreItem;
   sectionSum: number;
+  maxSectionScore: number;
   status: BehaviorScoreStatus;
 }
 
@@ -53,6 +54,7 @@ export interface ProfileQualitySection {
   facePhotoUpload: ScoreItem;
   profileCompletion: ScoreItem;
   sectionSum: number;
+  maxSectionScore: number;
   status: BehaviorScoreStatus;
 }
 
@@ -61,6 +63,7 @@ export interface TrustSafetySection {
   profileVerificationAttempts: ScoreItem;
   profileReports: ScoreItem;
   sectionSum: number;
+  maxSectionScore: number;
   status: BehaviorScoreStatus;
 }
 
@@ -99,6 +102,7 @@ export interface MemeSwipeSectionRaw {
   unidirectional_meme_swipe: ScoreItemRaw;
   rage_meme_swipe: ScoreItemRaw;
   section_sum: number;
+  max_section_score: number;
   status: BehaviorScoreStatus;
 }
 
@@ -107,6 +111,7 @@ export interface ProfileQualitySectionRaw {
   face_photo_upload: ScoreItemRaw;
   profile_completion: ScoreItemRaw;
   section_sum: number;
+  max_section_score: number;
   status: BehaviorScoreStatus;
 }
 
@@ -115,6 +120,7 @@ export interface TrustSafetySectionRaw {
   profile_verification_attempts: ScoreItemRaw;
   profile_reports: ScoreItemRaw;
   section_sum: number;
+  max_section_score: number;
   status: BehaviorScoreStatus;
 }
 
@@ -159,6 +165,7 @@ export const convertBehaviorScoreResponse = (
     unidirectionalMemeSwipe: convertScoreItem(raw.unidirectional_meme_swipe),
     rageMemeSwipe: convertScoreItem(raw.rage_meme_swipe),
     sectionSum: raw.section_sum,
+    maxSectionScore: raw.max_section_score,
     status: raw.status,
   });
 
@@ -168,7 +175,8 @@ export const convertBehaviorScoreResponse = (
     matchAgeRange: convertScoreItem(raw.match_age_range),
     facePhotoUpload: convertScoreItem(raw.face_photo_upload),
     profileCompletion: convertScoreItem(raw.profile_completion),
-    sectionSum: raw.section_sum,
+    sectionSum: raw.section_sum || 0,
+    maxSectionScore: raw.max_section_score,
     status: raw.status,
   });
 
@@ -183,6 +191,7 @@ export const convertBehaviorScoreResponse = (
     ),
     profileReports: convertScoreItem(raw.profile_reports),
     sectionSum: raw.section_sum,
+    maxSectionScore: raw.max_section_score,
     status: raw.status,
   });
   const convertRecentImpactsSection = (

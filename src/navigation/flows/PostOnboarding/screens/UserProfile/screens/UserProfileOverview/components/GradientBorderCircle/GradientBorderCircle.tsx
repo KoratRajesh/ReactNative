@@ -9,6 +9,7 @@ const GradientBorderCircle = ({
   score,
   backgroundColor,
   textColor = colors.background.white,
+  variant = 'b1-m'
 }: Props) => {
   return (
     <View style={styles.progressView}>
@@ -27,7 +28,7 @@ const GradientBorderCircle = ({
             style={styles.progressBg}
           />
         </Show>
-        <StyledText style={{ color: textColor }} variant="b1-m">
+        <StyledText style={{ color: textColor }} variant={variant}>
           {score}
         </StyledText>
       </View>

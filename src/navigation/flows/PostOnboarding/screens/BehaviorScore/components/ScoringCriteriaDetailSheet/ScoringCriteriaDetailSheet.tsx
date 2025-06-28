@@ -331,10 +331,14 @@ const ScoringCriteriaDetailSheet = ({ type, typeData }: Props) => {
     }
     return result;
   };
+  let sectionScore = typeData?.sectionSum?.toString() || "0"
+  if(typeData?.maxSectionScore){
+    sectionScore += '/' + typeData.maxSectionScore
+  }
   return (
     <View style={styles.wrapper}>
       <View style={styles.header}>
-        <GradientBorderCircle score={typeData?.sectionSum.toString() || "0"} />
+        <GradientBorderCircle score={sectionScore} variant="c1-m"/>
         <View style={styles.headerInside}>
           <StyledText variant="h3">{type}</StyledText>
           <StatusChip status={typeData?.status == "LOW" ? "Low" : "Good"} />
