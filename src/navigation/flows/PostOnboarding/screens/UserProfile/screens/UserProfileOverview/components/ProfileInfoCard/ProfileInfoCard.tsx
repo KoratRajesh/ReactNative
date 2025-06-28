@@ -39,11 +39,10 @@ const ProfileInfoCard = () => {
   };
 
   const navigateToBehaviorScore = () => {
-    console.log('==> My Profile Screen: Behaviour score');
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.MyProfileScreen,
-    //   eventName: 'Behaviour score',
-    // });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MyProfileScreen,
+      eventName: 'Behaviour score',
+    });
     navigation.navigate('BehaviorScore', { screen: 'BehaviorScoreHome' });
   };
 

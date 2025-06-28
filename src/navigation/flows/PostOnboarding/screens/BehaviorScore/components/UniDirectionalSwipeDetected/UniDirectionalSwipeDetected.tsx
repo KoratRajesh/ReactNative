@@ -10,11 +10,12 @@ import {
 } from '@components';
 import { Pressable, View } from 'react-native';
 import styles from './styles';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Props } from './types';
 import { colors } from '@foundation';
 import GradientProgressRing from '../GradientProgressRing';
 import { useBehaviourScore } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const UniDirectionalSwipeDetected = ({
   direction,
@@ -66,6 +67,13 @@ const UniDirectionalSwipeDetected = ({
   const { data: behaviourScoreData } = useBehaviourScore();
   const newScore = behaviourScoreData?.userBehaviourScore ?? 0;
   const diff = newScore - oldScore;
+
+  useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.BSTrigger,
+      eventName: 'uni swipe modal appeared',
+    });
+  }, []);
 
   return (
     <Pressable style={styles.outerWrapper} onPress={onTapOutside}>

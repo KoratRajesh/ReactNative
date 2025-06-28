@@ -29,9 +29,9 @@ export enum ScoringCriteriaType {
 }
 
 export enum BoostScorActionType {
-  swipeMemes = 'Swipe Memes',
-  updateProfile = 'Update profile',
-  ageRange = 'Age Range',
-  verifyProfile = 'Verify profile',
-  uploadPhotos = 'Upload Photos',
+  swipeMemes = 'swipe memes',
+  updateProfile = 'update profile',
+  ageRange = 'adjust match age range',
+  verifyProfile = 'verify profile',
+  uploadPhotos = '“upload face photo”',
 }

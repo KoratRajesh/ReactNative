@@ -38,6 +38,7 @@ import { RecentImpactsResponse } from '@api/v2/users/behaviourScore/types';
 import { getInfotext } from '@navigation/helpers/BehaviorScore';
 import { getAge } from '@utils';
 import { getInfoTextArray } from '../../components/ScoreCheckListTile/ScoreCheckListTile';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const ForWomenText = 'Higher score = Higher chance\nto get quality matches';
 const ForMenText = 'Higher score = Higher chance\nto get more matches';
@@ -70,27 +71,24 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
   const [showDos, setShowDos] = useState(true);
 
   const onTapGreenFlag = () => {
-    console.log('Behaviour score: hand {section: DO}');
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.BehaviourScore,
-    //   eventName: 'Behaviour score',
-    //   properties: {
-    //     section: 'DO',
-    //   },
-    // });
-    // Behaviour score: hand {section: DO , Don’t}
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.BehaviourScore,
+      eventName: 'hand',
+      properties: {
+        section: 'DO',
+      },
+    });
     setShowDos(true);
     dosDontsBottomSheetRef.current?.present();
   };
   const onTapRedFlag = () => {
-    console.log('Behaviour score: hand {section: Don’t}');
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.BehaviourScore,
-    //   eventName: 'Behaviour score',
-    //   properties: {
-    //     section: 'Don’t',
-    //   },
-    // });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.BehaviourScore,
+      eventName: 'hand',
+      properties: {
+        section: 'Don’t',
+      },
+    });
     setShowDos(false);
     dosDontsBottomSheetRef.current?.present();
   };
@@ -135,20 +133,18 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
   };
 
   const onPressScoreCircle = () => {
-    console.log('==>Behaviour score: score circle');
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.MyProfileScreen,
-    //   eventName: 'Behaviour score',
-    // });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.BehaviourScore,
+      eventName: 'score circle',
+    });
     navigateToScoreDetail();
   };
 
   const onPressTips = () => {
-    console.log('==>Behaviour score: TIps');
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.MyProfileScreen,
-    //   eventName: 'Behaviour score',
-    // });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.BehaviourScore,
+      eventName: 'Tips',
+    });
     navigateToScoreDetail();
   };
 

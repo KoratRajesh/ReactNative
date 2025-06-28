@@ -22,6 +22,7 @@ import {
 } from '@api/v2/users/behaviourScore/types';
 import { ScoringCriteriaType } from '../../types';
 import StatusChip from '../StatusChip';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const womenPositive = '@images/behaviour-score/men-trust-positive.webp';
 const womenNegative = '@images/behaviour-score/men-trust-negative.webp';
@@ -93,13 +94,12 @@ const ScoringCriteriaDetails = () => {
     ScoringCriteriaType.ProfileQuality
   );
 
-  const onPressTile = (riteriaType: ScoringCriteriaType) => {
-    setType(riteriaType);
-    console.log('==>Behaviour score: ' + riteriaType);
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.MyProfileScreen,
-    //   eventName: riteriaType,
-    // });
+  const onPressTile = (criteriaType: ScoringCriteriaType) => {
+    setType(criteriaType);
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.BehaviourScore,
+      eventName: criteriaType,
+    });
     scoringCriteriaDetailSheetRef.current?.present();
   };
   const getType = (

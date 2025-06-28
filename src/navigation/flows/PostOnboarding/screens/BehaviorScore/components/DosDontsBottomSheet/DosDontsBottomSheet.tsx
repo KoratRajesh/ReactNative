@@ -7,6 +7,7 @@ import { ScoreCheckListTile } from '..';
 import { colors } from '@foundation';
 import { ScoreCheckListProps } from '../../types';
 import { Props } from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const options = ['Do’s', 'Dont’s'];
 
@@ -67,23 +68,22 @@ const DosDontsBottomSheet = ({ showDos }: Props) => {
       : `Avoid these behavior`;
 
   useEffect(() => {
-    console.log('Behaviour score: Do’s & Dont’s Appeared');
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.BehaviourScore,
-    //   eventName: 'Do’s & Dont’s Appeared',
-    //   properties: {
-    //     section: showDos ? 'DO' : 'Dont’s',
-    //   },
-    // });
-  }, []);
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.BehaviourScore,
+      eventName: 'Do’s & Dont’s Appeared',
+      properties: {
+        section: showDos ? 'DO' : 'Don’t',
+      },
+    });
+  }, [showDos]);
 
   const renderItem = ({ item }: { item: ScoreCheckListProps }) => {
     return (
       <ScoreCheckListTile
         color={item.color}
         infoText={item.infoText}
-        score={item.score}
         infoTextArray={item.infoTextArray}
+        score={item.score}
       />
     );
   };
