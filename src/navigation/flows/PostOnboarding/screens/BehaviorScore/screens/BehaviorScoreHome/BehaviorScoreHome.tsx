@@ -280,7 +280,7 @@ const TipsToBecomeGreenFlagView = ({
         </View>
         {recentImpact?.event ? (
           Array.isArray(text) ? (
-            getInfoTextArray(text)
+            getInfoTextArray(text,2,colors.common.white)
           ) : (
             <StyledText style={styles.infoText} variant="b2-m">
               {text}

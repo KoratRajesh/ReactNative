@@ -32,21 +32,23 @@ const ScoreCheckListTile = ({
 
 export default ScoreCheckListTile;
 export function getInfoTextArray(
-  title: { text: string; style?: StyleProp<TextStyle> }[]
+  title: { text: string; style?: StyleProp<TextStyle> }[],
+  numberOfLines?: number,
+  textColor?: string
 ) {
+  const extraProps = numberOfLines ? { numberOfLines } : {};
+  
   return (
-    <View style={{ flex: 1 }}>
       <StyledText
-        numberOfLines={2}
-        style={{ textAlign: 'left', flex: 1 }}
+        {...extraProps}
+        style={[styles.infoText, textColor?{ color: textColor }:{}]} 
         variant="b2-m"
       >
         {title.map((item, index) => (
-          <StyledText key={index + item.text} style={item.style}>
+          <StyledText key={index + item.text} style={[{color:textColor},item.style]} variant="b2-m">
             {item.text}
           </StyledText>
         ))}
       </StyledText>
-    </View>
   );
 }

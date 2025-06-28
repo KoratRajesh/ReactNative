@@ -106,7 +106,7 @@ const BehaviorScoreCard = ({ onPress }: Props) => {
             }
           />
           {Array.isArray(text) ? (
-            getInfoTextArray(text)
+            getInfoTextArray(text,2,colors.common.white)
           ) : (
             <StyledText
               numberOfLines={2}
