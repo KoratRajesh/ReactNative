@@ -37,6 +37,7 @@ import LottieView from 'lottie-react-native';
 import { RecentImpactsResponse } from '@api/v2/users/behaviourScore/types';
 import { getInfotext } from '@navigation/helpers/BehaviorScore';
 import { getAge } from '@utils';
+import { getInfoTextArray } from '../../components/ScoreCheckListTile/ScoreCheckListTile';
 
 const ForWomenText = 'Higher score = Higher chance\nto get quality matches';
 const ForMenText = 'HigHigher score = Higher chance\nto get more matches';
@@ -250,6 +251,13 @@ const TipsToBecomeGreenFlagView = ({
     }),
   });
   const age = (userData ? getAge(userData?.dob) : 0) ?? 0;
+  const text = getInfotext(
+    recentImpact?.event,
+    recentImpact?.checklistState,
+    age,
+    data?.matchWithMinAge || 0,
+    data?.matchWithMaxAge || 0
+  )
   return (
     <Pressable style={styles.tipsToBecome} onPress={onPress}>
       <GradientBorderCircle
@@ -269,17 +277,11 @@ const TipsToBecomeGreenFlagView = ({
           />
           <ArrowIcon color={colors.background.tidalGreen} size={16} />
         </View>
-        {recentImpact?.event ? (
-          <StyledText style={styles.infoText} variant="b2-m">
-            {getInfotext(
-              recentImpact?.event,
-              recentImpact?.checklistState,
-              age,
-              data?.matchWithMinAge || 0,
-              data?.matchWithMaxAge || 0
-            )}
+        {recentImpact?.event ? 
+          Array.isArray(text) ? getInfoTextArray(text) : <StyledText style={styles.infoText} variant="b2-m">
+            {text}
           </StyledText>
-        ) : null}
+         : null}
       </View>
     </Pressable>
   );

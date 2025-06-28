@@ -1,4 +1,5 @@
 import { RecentImpacts } from '@api/v2/users/behaviourScore/types';
+import { colors } from '@foundation';
 export const getInfotext = (
   type: RecentImpacts,
   checklistState: string,
@@ -6,7 +7,6 @@ export const getInfotext = (
   matchWithMinAge: number,
   matchWithMaxAge: number
 ) => {
-  console.log(type);
   switch (type) {
     case RecentImpacts.PROFILE_COMPLETION_PERCENTAGE:
     case RecentImpacts.PROFILE_COMPLETION:
@@ -43,9 +43,59 @@ export const getInfotext = (
     }
     case RecentImpacts.UNIDIRECTIONAL_MEME_SWIPE:
       if (checklistState === 'GOOD') {
-        return 'We have 3 meme swipes Lol ➡️, Meh ⬅️, Relate ⬆️  try all! Show us your taste';
+        return [
+          {
+            text: 'We have 3 meme swipes ',
+          },
+          {
+            text: 'Lol ',
+            style: {color: colors.semantics.aquaGreen}
+          },
+          {
+            text: '➡️ ',
+          },
+          {
+            text: 'Meh ',
+            style: {color: colors.semantics.cinnamonRed}
+          },
+          {
+            text: '⬅️ ',
+          },
+          {
+            text: 'Relate ',
+            style: {color: colors.primary.blueShadesBlue_4}
+          },
+          {
+            text: 'try all! Show us your taste'
+          }
+        ]
       }
-      return 'Only <right> swipe detected. Did you know there are 3 swipe gestures Lol ➡️, Meh ⬅️, Relate ⬆️';
+      return [
+        {
+          text: 'Only <right> swipe detected. Did you know there are 3 swipe gestures ',
+        },
+        {
+          text: 'Lol ',
+          style: {color: colors.semantics.aquaGreen}
+        },
+        {
+          text: '➡️ ',
+        },
+        {
+          text: 'Meh ',
+          style: {color: colors.semantics.cinnamonRed}
+        },
+        {
+          text: '⬅️ ',
+        },
+        {
+          text: 'Relate',
+          style: {color: colors.primary.blueShadesBlue_4}
+        },
+        {
+          text: '⬆️'
+        }
+      ]
     case RecentImpacts.NORMAL_MEME_SWIPE:
       if (checklistState === 'GOOD') {
         return 'Great job swiping memes today. We are learning your humor & trends.';
@@ -55,3 +105,5 @@ export const getInfotext = (
       return '';
   }
 };
+
+

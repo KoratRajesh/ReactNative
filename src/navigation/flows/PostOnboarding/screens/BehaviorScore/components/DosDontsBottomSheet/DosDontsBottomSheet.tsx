@@ -83,6 +83,7 @@ const DosDontsBottomSheet = ({ showDos }: Props) => {
         color={item.color}
         infoText={item.infoText}
         score={item.score}
+        infoTextArray={item.infoTextArray}
       />
     );
   };

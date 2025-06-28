@@ -29,6 +29,7 @@ const RecentScoreImpact = ({ navigation, route }: Props) => {
         color={item.color}
         infoText={item.infoText}
         score={item.score}
+        infoTextArray={item.infoTextArray}
         varient="white"
       />
     );

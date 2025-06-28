@@ -9,6 +9,7 @@ import GradientBorderCircle from '../GradientBorderCircle';
 import { useBehaviourScore, useUserDetailsQuery } from '@hooks';
 import { getInfotext } from '@navigation/helpers/BehaviorScore';
 import { getAge } from '@utils';
+import { getInfoTextArray } from '@navigation/flows/PostOnboarding/screens/BehaviorScore/components/ScoreCheckListTile/ScoreCheckListTile';
 
 const BehaviorScoreCard = ({ onPress }: Props) => {
   const { data: userData } = useUserDetailsQuery();
@@ -64,7 +65,7 @@ const BehaviorScoreCard = ({ onPress }: Props) => {
       ]).start();
     }
   }, [isLottiePlayFinish, opacityAnim, scaleAnim]);
-
+  const text = getScoreInfo()
   return (
     <Pressable style={styles.wrapper} onPress={onPress}>
       <Show
@@ -94,9 +95,9 @@ const BehaviorScoreCard = ({ onPress }: Props) => {
               behaviourScoreData?.userBehaviourScore.toString() || '0' + '%'
             }
           />
-          <StyledText numberOfLines={2} style={styles.infoText} variant="b2-m">
-            {getScoreInfo()}
-          </StyledText>
+          {Array.isArray(text) ? getInfoTextArray(text) : <StyledText numberOfLines={2} style={styles.infoText} variant="b2-m">
+            {text}
+          </StyledText>}
           <ArrowIcon color={colors.background.tidalGreen} size={16} />
         </Animated.View>
       </Show>

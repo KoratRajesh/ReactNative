@@ -65,6 +65,7 @@ const ScoreDetailScreen = ({ navigation }: Props) => {
         color={item.color}
         infoText={item.infoText}
         score={item.score}
+        infoTextArray={item.infoTextArray}
         varient="white"
       />
     );
@@ -182,14 +183,20 @@ const ScoreDetailScreen = ({ navigation }: Props) => {
             data?.matchWithMinAge || 0,
             data?.matchWithMaxAge || 0
           );
-          return {
+          const res: ScoreCheckListProps = {
             score: checklistScore || '',
-            infoText,
+            infoText: '',
             color:
               checklistState === 'GOOD'
                 ? colors.semantics.aquaGreen
                 : colors.semantics.cinnamonRed,
           };
+          if(Array.isArray(infoText)){
+            res.infoTextArray = infoText;
+          }else{
+            res.infoText = infoText;
+          }
+          return res;
         }
       );
       return result;

@@ -1,3 +1,5 @@
+import { StyleProp, TextStyle } from "react-native";
+
 type BehaviorScoreScreenStackParamList = {
   BehaviorScoreHome: undefined;
   RecentScoreImpact: {
@@ -14,8 +16,12 @@ export interface ScoreCheckListProps {
   color: string;
   score: string;
   varient?: 'white' | 'grey';
+  infoTextArray?: {
+    text: string;
+    style?: StyleProp<TextStyle>;
+  }[];
 }
-
+  
 export enum ScoringCriteriaType {
   ProfileQuality = 'Profile Quality',
   MemeSwipes = 'Meme swipes',

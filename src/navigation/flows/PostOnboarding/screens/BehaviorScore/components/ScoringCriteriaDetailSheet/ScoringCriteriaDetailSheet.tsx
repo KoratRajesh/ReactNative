@@ -42,13 +42,13 @@ const renderItem = ({ item }: { item: ScoreCheckListProps }) => {
       color={item.color}
       infoText={item.infoText}
       score={item.score}
+      infoTextArray={item.infoTextArray}
     />
   );
 };
 
 const ScoringCriteriaDetailSheet = ({ type, typeData }: Props) => {
   const { data: userData } = useUserDetailsQuery();
-  console.log(">>userData", userData)
   const getItems = (): {
     title: string;
     icon: Source;
@@ -218,13 +218,65 @@ const ScoringCriteriaDetailSheet = ({ type, typeData }: Props) => {
           result.push({
             color: unidirectionalMemeChecklistState === "GOOD" ? colors.semantics.aquaGreen : colors.semantics.cinnamonRedRed_1,
             score: unidirectionalMemeChecklistScore.toString(),
-            infoText: 'We have 3 meme swipes Lol ➡️, Meh ⬅️, Relate ⬆️  try all! Show us your taste',
+            infoText: '',
+            infoTextArray:  [
+              {
+                text: 'We have 3 meme swipes ',
+              },
+              {
+                text: 'Lol ',
+                style: {color: colors.semantics.aquaGreen}
+              },
+              {
+                text: '➡️ ',
+              },
+              {
+                text: 'Meh ',
+                style: {color: colors.semantics.cinnamonRed}
+              },
+              {
+                text: '⬅️ ',
+              },
+              {
+                text: 'Relate ',
+                style: {color: colors.primary.blueShadesBlue_4}
+              },
+              {
+                text: 'try all! Show us your taste'
+              }
+            ]
           });
         }else{
           result.push({
             color: unidirectionalMemeChecklistState === "GOOD" ? colors.semantics.aquaGreen : colors.semantics.cinnamonRedRed_1,
             score: unidirectionalMemeChecklistScore.toString(),
-            infoText: 'Only <right> swipe detected. Did you know there are 3 swipe gestures Lol ➡️, Meh ⬅️, Relate ⬆️',
+            infoText: '',
+            infoTextArray: [
+              {
+                text: 'Only <right> swipe detected. Did you know there are 3 swipe gestures ',
+              },
+              {
+                text: 'Lol ',
+                style: {color: colors.semantics.aquaGreen}
+              },
+              {
+                text: '➡️ ',
+              },
+              {
+                text: 'Meh ',
+                style: {color: colors.semantics.cinnamonRed}
+              },
+              {
+                text: '⬅️ ',
+              },
+              {
+                text: 'Relate',
+                style: {color: colors.primary.blueShadesBlue_4}
+              },
+              {
+                text: '⬆️'
+              }
+            ]
           });
         }
         break;
