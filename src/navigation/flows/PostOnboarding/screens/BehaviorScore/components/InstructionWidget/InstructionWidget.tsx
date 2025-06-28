@@ -42,6 +42,7 @@ const InstructionWidget = ({
   };
 
   const navigateToProfileEdit = (item: item) => {
+    if (!item) return;
     sendEvent(item.action);
     if (item.action === BoostScorActionType.updateProfile) {
       navigation.navigate('UserProfile', {
@@ -76,6 +77,9 @@ const InstructionWidget = ({
   };
 
   const renderItem = ({ item, index }: { item: item; index: number }) => {
+    if (!item) {
+      return null;
+    }
     return (
       <>
         <Pressable

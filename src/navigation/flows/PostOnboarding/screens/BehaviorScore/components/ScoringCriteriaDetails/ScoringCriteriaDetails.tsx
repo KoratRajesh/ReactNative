@@ -120,7 +120,6 @@ const ScoringCriteriaDetails = ({ onTapScore }: { onTapScore: () => void }) => {
   };
 
   useEffect(() => {
-    console.log(userData?.gender);
     insightsData[0].descriptionGood =
       userData?.gender === 'Male'
         ? menProfileQualityGood
