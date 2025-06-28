@@ -13,38 +13,7 @@ import { FlatList } from 'react-native-gesture-handler';
 import { ScoreCheckListProps } from '../../types';
 import { ScoreCheckListTile } from '../../components';
 
-const list: ScoreCheckListProps[] = [
-  {
-    color: colors.semantics.aquaGreen,
-    score: '-10',
-    infoText:
-      'Swipe 10+ memes daily to help us learn your vibe for better matches',
-  },
-  {
-    color: colors.semantics.aquaGreen,
-    score: '+10',
-    infoText: 'Verification completed ✅ Your profile now builds more trust.',
-  },
-  {
-    color: colors.semantics.aquaGreen,
-    score: '5/10',
-    infoText: 'Complete your profile to get more likes than usual',
-  },
-  {
-    color: colors.semantics.aquaGreen,
-    score: '6/10',
-    infoText: 'Clear face photos = 10x higher matches. Upload now!',
-  },
-  {
-    color: colors.semantics.aquaGreen,
-    score: '-10',
-    infoText:
-      '<3> people reported you. Improve your behavior or you will get banned',
-  },
-];
-
-const RecentScoreImpact = ({ navigation,route }: Props) => {
-  const { data: recentImpacts } = route?.params as { data: ScoreCheckListProps[] } || { data: [] };
+const RecentScoreImpact = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = {
     paddingTop: Math.max(top, dimensions[12]),
@@ -82,7 +51,7 @@ const RecentScoreImpact = ({ navigation,route }: Props) => {
         </View>
         <FlatList
           contentContainerStyle={styles.listWrapper}
-          data={recentImpacts||[]}
+          data={route?.params?.list ?? []}
           renderItem={renderItem}
           showsVerticalScrollIndicator={false}
         />

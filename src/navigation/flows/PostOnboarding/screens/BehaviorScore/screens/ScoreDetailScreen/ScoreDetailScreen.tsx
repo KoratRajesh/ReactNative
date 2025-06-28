@@ -1,5 +1,5 @@
 import { Props } from './types';
-import { Pressable, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import {
   BackWithShaftIcon,
   BottomSheet,
@@ -29,7 +29,7 @@ import { useCallback, useRef, useState } from 'react';
 import InstructionWidget from '../../components/InstructionWidget';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useBehaviourScore, useUserDetailsQuery } from '@hooks';
-import { RecentImpacts, RecentImpactsResponse } from '@api/v2/users/behaviourScore/types';
+import { RecentImpactsResponse } from '@api/v2/users/behaviourScore/types';
 import { getInfotext } from '@navigation/helpers/BehaviorScore';
 import { getAge } from '@utils';
 
@@ -58,13 +58,6 @@ const ScoreDetailScreen = ({ navigation }: Props) => {
       return '❓ Invalid progress value';
     }
   }, []);
-
-  const onPressSeeAll = (recentImpacts:ScoreCheckListProps[]) => {
-    navigation.navigate('BehaviorScore', {
-      screen: 'RecentScoreImpact',
-      params: { data: recentImpacts },
-    });
-  };
 
   const renderItem = ({ item }: { item: ScoreCheckListProps }) => {
     return (
@@ -164,33 +157,53 @@ const ScoreDetailScreen = ({ navigation }: Props) => {
       </View>
     );
   });
- 
-const getRecentImpacts = useCallback((recentImpacts:RecentImpactsResponse[])=> {
+
   const { data: userData } = useUserDetailsQuery();
   const { data } = useUserDetailsQuery({
     select: (data) => ({
       matchWithMaxAge: data.matchWithMaxAge,
       matchWithMinAge: data.matchWithMinAge,
     }),
-  })
-  const age = (userData ? getAge(userData?.dob) : 0) ?? 0;
-  if(recentImpacts.length === 0) return []
-  const result: ScoreCheckListProps[] = recentImpacts.map((recentImpact:RecentImpactsResponse)=>{
-    //const score = recentImpact.score; we don't need this
-    const type = recentImpact.event;
-    const checklistScore = recentImpact.checklistScore; //TODO we might need to show this in the future
-    const checklistState = recentImpact.checklistState;
-    const infoText = getInfotext(type,checklistState,age,data?.matchWithMinAge||0,data?.matchWithMaxAge||0);
-    return {
-      score: checklistScore || "",
-      infoText,
-      color: checklistState === "GOOD" ? colors.semantics.aquaGreen : colors.semantics.cinnamonRed,
-    }
+  });
+  const getRecentImpacts = useCallback(
+    (recentImpacts: RecentImpactsResponse[]) => {
+      const age = (userData ? getAge(userData?.dob) : 0) ?? 0;
+      if (recentImpacts.length === 0) return [];
+      const result: ScoreCheckListProps[] = recentImpacts.map(
+        (recentImpact: RecentImpactsResponse) => {
+          //const score = recentImpact.score; we don't need this
+          const type = recentImpact.event;
+          const checklistScore = recentImpact.checklistScore; //TODO we might need to show this in the future
+          const checklistState = recentImpact.checklistState;
+          const infoText = getInfotext(
+            type,
+            checklistState,
+            age,
+            data?.matchWithMinAge || 0,
+            data?.matchWithMaxAge || 0
+          );
+          return {
+            score: checklistScore || '',
+            infoText,
+            color:
+              checklistState === 'GOOD'
+                ? colors.semantics.aquaGreen
+                : colors.semantics.cinnamonRed,
+          };
+        }
+      );
+      return result;
+    },
+    [data?.matchWithMaxAge, data?.matchWithMinAge, userData]
+  );
+  const list = getRecentImpacts(behaviourScoreData?.recentImpacts || []);
 
-  })
-  return result
-},[])
-console.log(">>getRecentImpacts",getRecentImpacts(behaviourScoreData?.recentImpacts|| []))
+  const onPressSeeAll = () => {
+    navigation.navigate('RecentScoreImpact', {
+      list: list,
+    });
+  };
+
   return (
     <ScreenFrame>
       <View style={styles.wrapper}>
@@ -242,17 +255,25 @@ console.log(">>getRecentImpacts",getRecentImpacts(behaviourScoreData?.recentImpa
             </View>
             <FlatList
               contentContainerStyle={styles.listWrapper}
-              data={getRecentImpacts(behaviourScoreData?.recentImpacts || [])?.slice(0,3)}
+              data={list.slice(0, 3)}
               renderItem={renderItem}
               showsVerticalScrollIndicator={false}
             />
-            <Show when={getRecentImpacts(behaviourScoreData?.recentImpacts || []).length > 3}>
-            <TouchableOpacity style={styles.seeAllButtonWrap} onPress={()=>onPressSeeAll(getRecentImpacts(behaviourScoreData?.recentImpacts || []))}>
-              <StyledText style={styles.seeAllText} variant="b2-m">
-                See all
-              </StyledText>
-              <ForwardIcon color={colors.primary.yaleBlue} size={12} />
-            </TouchableOpacity>
+            <Show
+              when={
+                getRecentImpacts(behaviourScoreData?.recentImpacts || [])
+                  .length > 3
+              }
+            >
+              <TouchableOpacity
+                style={styles.seeAllButtonWrap}
+                onPress={onPressSeeAll}
+              >
+                <StyledText style={styles.seeAllText} variant="b2-m">
+                  See all
+                </StyledText>
+                <ForwardIcon color={colors.primary.yaleBlue} size={12} />
+              </TouchableOpacity>
             </Show>
           </View>
         </ScrollView>

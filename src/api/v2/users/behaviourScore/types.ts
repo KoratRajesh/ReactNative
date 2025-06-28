@@ -21,6 +21,7 @@ export enum RecentImpacts {
   PROFILE_REPORTS = 'PROFILE_REPORTS',
   NSFW_MESSAGE = 'NSFW_MESSAGE',
   PROFILE_COMPLETION_PERCENTAGE = 'PROFILE_COMPLETION_PERCENTAGE',
+  FACE_PHOTO_MATCHES = 'FACE_PHOTO_MATCHES',
 }
 export enum IntervationTypes {
   SCORE_UPDATED = 'SCORE_UPDATED',
@@ -184,26 +185,38 @@ export const convertBehaviorScoreResponse = (
     sectionSum: raw.section_sum,
     status: raw.status,
   });
-  const convertRecentImpactsSection = (raw: RecentImpactsRaw[]): RecentImpactsResponse[] => {
-   return raw.map((item)=>{
-    return {
-      event: item.event,
-      score: item.score,
-      checklistScore: item.checklist_score,
-      checklistState: item.checklist_state,
-    }
-   })
+  const convertRecentImpactsSection = (
+    raw: RecentImpactsRaw[]
+  ): RecentImpactsResponse[] => {
+    return raw.map((item) => {
+      return {
+        event: item.event,
+        score: item.score,
+        checklistScore: item.checklist_score,
+        checklistState: item.checklist_state,
+      };
+    });
   };
   return {
     success: rawResponse.success,
     data: {
-      userBehaviourScore: Math.round(rawResponse.data?.user_behaviour_score || 0),
+      userBehaviourScore: Math.round(
+        rawResponse.data?.user_behaviour_score || 0
+      ),
       sectionWiseScores: {
-        memeSwipe: convertMemeSwipeSection(rawResponse.data?.section_wise_scores?.meme_swipe),
-        profileQuality: convertProfileQualitySection(rawResponse.data?.section_wise_scores?.profile_quality),
-        trustSafety: convertTrustSafetySection(rawResponse.data?.section_wise_scores?.trust_safety),
+        memeSwipe: convertMemeSwipeSection(
+          rawResponse.data?.section_wise_scores?.meme_swipe
+        ),
+        profileQuality: convertProfileQualitySection(
+          rawResponse.data?.section_wise_scores?.profile_quality
+        ),
+        trustSafety: convertTrustSafetySection(
+          rawResponse.data?.section_wise_scores?.trust_safety
+        ),
       },
-      recentImpacts: convertRecentImpactsSection(rawResponse.data?.recent_impact || []),
+      recentImpacts: convertRecentImpactsSection(
+        rawResponse.data?.recent_impact || []
+      ),
     },
   };
 };

@@ -43,6 +43,7 @@ const styles = StyleSheet.create({
   wrapper: {
     backgroundColor: colors.common.white,
     borderRadius: dimensions[5],
+    gap: dimensions[1],
     paddingBottom: dimensions[4],
     paddingTop: dimensions[10],
   },

@@ -6,10 +6,13 @@ export const getInfotext = (
   matchWithMinAge: number,
   matchWithMaxAge: number
 ) => {
+  console.log(type);
   switch (type) {
     case RecentImpacts.PROFILE_COMPLETION_PERCENTAGE:
     case RecentImpacts.PROFILE_COMPLETION:
       return 'Complete your profile to get more likes than usual';
+    case RecentImpacts.FACE_PHOTO_MATCHES:
+      return 'Clear face photos = 10x higher matches. Upload now!';
     case RecentImpacts.PROFILE_VERIFICATION:
       if (checklistState === 'GOOD') {
         return 'Verification completed ✅ Your profile now builds more trust.';
