@@ -26,9 +26,9 @@ export const getInfotext = (
       return '⚠️ Warning: Inappropriate message detected. Improve your behavior or you will get banned';
     case RecentImpacts.RAGE_MEME_SWIPE:
       if (checklistState === 'GOOD') {
-        return 'Great job swiping memes today. We are learning your humor & trends.';
+        return 'Don’t swipe memes in a rush. React  honestly!';
       }
-      return 'Swipe 10+ memes daily to help us learn your vibe for better matches';
+      return 'Rushed swipes detected. swiping too quickly will affect your match quality';
     case RecentImpacts.ABNORMAL_AGE_RANGE: {
       const gapFromUserMin = Math.abs(age - matchWithMinAge);
       const gapFromUserMax = Math.abs(matchWithMaxAge - age);
