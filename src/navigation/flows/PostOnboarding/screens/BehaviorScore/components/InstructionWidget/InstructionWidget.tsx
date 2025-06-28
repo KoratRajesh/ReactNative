@@ -58,8 +58,11 @@ const InstructionWidget = ({
         },
       });
     } else if (item.action === BoostScorActionType.verifyProfile) {
-      navigation.navigate('ProfileVerification', {
-        screen: 'VerificationTodos',
+      navigation.navigate('UserProfile', {
+        screen: 'UserProfileEdit',
+        params: {
+          scrollToSection: 'verify',
+        },
       });
     } else if (item.action === BoostScorActionType.ageRange) {
       navigation.navigate('Preferences', {
