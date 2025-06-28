@@ -93,6 +93,7 @@ const styles = StyleSheet.create({
     gap: dimensions[1.5],
     height: '100%',
     justifyContent: 'center',
+    minHeight: dimensions[26],
   },
   tagWrapper: {
     alignSelf: 'center',

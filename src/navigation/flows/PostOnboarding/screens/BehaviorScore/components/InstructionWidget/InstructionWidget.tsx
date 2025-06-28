@@ -67,9 +67,7 @@ const InstructionWidget = ({
         scrollToPauseAccount: false,
       });
     } else if (item.action === BoostScorActionType.swipeMemes) {
-      navigation.replace('Home', {
-        screen: 'MemeSwipe',
-      });
+      navigation.navigate('Home', { screen: 'MemeSwipe' });
     }
     onTapAction();
   };

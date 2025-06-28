@@ -59,8 +59,8 @@ const insightsData = [
     status: 'Low',
     descriptionGood: '',
     descriptionLow: '',
-    negativeImage: require('@images/behaviour-score/meme-negative.webp'),
-    positiveImage: require('@images/behaviour-score/meme-positive.webp'),
+    negativeImage: '',
+    positiveImage: '',
   },
   {
     id: 2,
@@ -118,11 +118,9 @@ const ScoringCriteriaDetails = ({ onTapScore }: { onTapScore: () => void }) => {
         return behaviourScoreData?.sectionWiseScores?.trustSafety;
     }
   };
+
   useEffect(() => {
-    insightsData[0].positiveImage =
-      userData?.gender === 'Male' ? menPositive : womenPositive;
-    insightsData[0].negativeImage =
-      userData?.gender === 'Male' ? menNegative : womenNegative;
+    console.log(userData?.gender);
     insightsData[0].descriptionGood =
       userData?.gender === 'Male'
         ? menProfileQualityGood
@@ -154,6 +152,14 @@ const ScoringCriteriaDetails = ({ onTapScore }: { onTapScore: () => void }) => {
       userData?.gender === 'Male' ? menTrustSafetyGood : womenTrustSafetyGood;
     insightsData[2].descriptionLow =
       userData?.gender === 'Male' ? menTrustSafetyLow : womenTrustSafetyLow;
+    insightsData[2].positiveImage =
+      userData?.gender === 'Male'
+        ? require(menPositive)
+        : require(womenPositive);
+    insightsData[2].negativeImage =
+      userData?.gender === 'Male'
+        ? require(menNegative)
+        : require(womenNegative);
     setInsightsDataState([...insightsData]);
   }, [
     behaviourScoreData?.sectionWiseScores?.memeSwipe?.status,
