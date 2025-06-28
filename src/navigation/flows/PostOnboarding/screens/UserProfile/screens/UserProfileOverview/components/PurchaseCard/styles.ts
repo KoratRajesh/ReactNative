@@ -14,7 +14,7 @@ const styles = StyleSheet.create({
   },
   premiumIcon: {
     aspectRatio: 1,
-    width: 20,
+    width: 22,
   },
   scrollWrapper: {
     gap: 8,

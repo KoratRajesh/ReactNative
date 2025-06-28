@@ -117,7 +117,7 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
           >
             <View style={styles.managePremium}>
               <FastImage
-                source={require('@images/common/premium-crown.webp')}
+                source={require('@images/user-profile/premium.webp')}
                 style={styles.premiumIcon}
               />
               <StyledText style={{ color: colors.primary.yaleBlue }}>

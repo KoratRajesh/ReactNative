@@ -30,6 +30,7 @@ const MemeOfficerCard = ({
   const noUgcMemeUploaded = ugcProfile?.state === 'NO_UGC_MEME_UPLOADED';
   const isFeaturedCreator = ugcProfile?.type === 'UGC_FEATURED_CREATOR';
 
+  const showCreateYourHandle = isFeaturedCreator && !ugcProfile?.handleName;
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
@@ -132,7 +133,13 @@ const MemeOfficerCard = ({
           >
             <View style={styles.container}>
               <UgcEntryCard isForEmpty onPress={onPressCard} />
-              <Show when={totalMemeverseMemes === 0 && totalProfileMemes === 0}>
+              <Show
+                when={
+                  totalMemeverseMemes === 0 &&
+                  totalProfileMemes === 0 &&
+                  !showCreateYourHandle
+                }
+              >
                 <Divider color={colors.divider.dividerWhiteDiv} />
                 <Pressable style={styles.addMemes} onPress={onPressCard}>
                   <PlusIcon color={colors.primary.yaleBlue} size={16} />
