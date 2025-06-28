@@ -66,7 +66,6 @@ const styles = StyleSheet.create({
   infoCardWrapper: {
     flexDirection: 'row',
     gap: dimensions[3],
-    minHeight: dimensions[26],
   },
   insideWrap: {
     flexDirection: 'row',
@@ -93,7 +92,6 @@ const styles = StyleSheet.create({
     gap: dimensions[1.5],
     height: '100%',
     justifyContent: 'center',
-    minHeight: dimensions[26],
   },
   tagWrapper: {
     alignSelf: 'center',
