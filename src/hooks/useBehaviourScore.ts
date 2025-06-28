@@ -24,8 +24,8 @@ const useBehaviourScore = <T = BehaviourScoreData>({
   onError,
   ...options
 }: Options<T> = {}) => {
-  const authToken = useAuth((auth) => auth.token);
   const { isSignedIn } = useSignInStatus();
+  const authToken = useAuth((auth) => auth.token);
 
   const behaviourScoreQuery = useQuery({
     queryKey: QueryKeyGenerator.BehaviourScore(),
@@ -38,14 +38,16 @@ const useBehaviourScore = <T = BehaviourScoreData>({
       return data;
     },
     enabled: isSignedIn,
-    refetchOnReconnect: true,
-    refetchOnWindowFocus: true,
+    refetchOnReconnect: false,
+    refetchOnWindowFocus: false,
     retry: (count: number, error: Error) => {
       return retryCondition(count, error);
     },
     retryDelay: (failureCount: number, error: Error) => {
       return retryDelayCondition(failureCount, error);
     },
+    staleTime: Infinity,
+    cacheTime: Infinity,
     onError: (error) => {
       if (onError) {
         onError(error);
