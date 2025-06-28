@@ -8,7 +8,6 @@ import { colors } from '@foundation';
 import GradientBorderCircle from '../GradientBorderCircle';
 import { useBehaviourScore, useUserDetailsQuery } from '@hooks';
 import { getInfotext } from '@navigation/helpers/BehaviorScore';
-import { RecentImpacts } from '@api/v2/users/behaviourScore/types';
 import { getAge } from '@utils';
 
 const BehaviorScoreCard = ({ onPress }: Props) => {
@@ -18,21 +17,35 @@ const BehaviorScoreCard = ({ onPress }: Props) => {
       matchWithMaxAge: data.matchWithMaxAge,
       matchWithMinAge: data.matchWithMinAge,
     }),
-  })
+  });
   const age = (userData ? getAge(userData?.dob) : 0) ?? 0;
   const [isLottiePlayFinish, setIsLottiePlayFinish] = useState(false);
-  const { data: behaviourScoreData,isLoading: isBehaviourScoreLoading } = useBehaviourScore();
+  const { data: behaviourScoreData } = useBehaviourScore();
   const onAnimationFinish = () => {
     setIsLottiePlayFinish(true);
   };
   const scaleAnim = useRef(new Animated.Value(0.9)).current;
   const opacityAnim = useRef(new Animated.Value(0)).current;
-  const getScoreInfo = useCallback(()=>{
-    if(behaviourScoreData?.recentImpacts?.length && behaviourScoreData?.recentImpacts?.length > 0){
-      return getInfotext(behaviourScoreData?.recentImpacts[0]?.event,behaviourScoreData?.recentImpacts[0]?.checklistState,age,data?.matchWithMinAge||0,data?.matchWithMaxAge||0)
+  const getScoreInfo = useCallback(() => {
+    if (
+      behaviourScoreData?.recentImpacts?.length &&
+      behaviourScoreData?.recentImpacts?.length > 0
+    ) {
+      return getInfotext(
+        behaviourScoreData?.recentImpacts[0]?.event,
+        behaviourScoreData?.recentImpacts[0]?.checklistState,
+        age,
+        data?.matchWithMinAge || 0,
+        data?.matchWithMaxAge || 0
+      );
     }
-    return ""
-  },[behaviourScoreData])
+    return '';
+  }, [
+    age,
+    behaviourScoreData?.recentImpacts,
+    data?.matchWithMaxAge,
+    data?.matchWithMinAge,
+  ]);
   useEffect(() => {
     if (isLottiePlayFinish) {
       Animated.parallel([
@@ -76,7 +89,11 @@ const BehaviorScoreCard = ({ onPress }: Props) => {
             },
           ]}
         >
-          <GradientBorderCircle score={behaviourScoreData?.userBehaviourScore.toString() || "0"+"%"} />
+          <GradientBorderCircle
+            score={
+              behaviourScoreData?.userBehaviourScore.toString() || '0' + '%'
+            }
+          />
           <StyledText numberOfLines={2} style={styles.infoText} variant="b2-m">
             {getScoreInfo()}
           </StyledText>
