@@ -2839,6 +2839,7 @@ const PostOnboardingFlow = () => {
 
   const { data: scoreData, refetch: updateScore } = useBehaviourScore();
   const showBehaviourScoreToast = async (interventionData: Intervention) => {
+    console.log('====> ' + JSON.stringify(interventionData));
     const oldScore = scoreData?.userBehaviourScore ?? 0;
     if (
       interventionData.subtype === 'RAGE_SWIPE_WARNING' ||
@@ -2864,17 +2865,19 @@ const PostOnboardingFlow = () => {
     } else {
       if (
         interventionData.subtype === 'SCORE_UPDATED' ||
-        interventionData.subtype === 'PROFILE_COMPLETION_SCORE_UPDATED'
+        interventionData.subtype === 'PROFILE_COMPLETION_SCORE_UPDATED' ||
+        interventionData.subtype === 'GALLERY_UPDATED'
       ) {
         //Don't show toast only data update
         await updateScore();
       } else if (interventionData.subtype === 'RAGE_SWIPE_DETECTED') {
+        await updateScore();
         client.setQueryData(
           QueryKeyGenerator.Intervention(),
           (data: InterventionQueryData) => {
             return {
               ...data,
-              showUnidirectionalSwipeDetected: {
+              showRushedSwipesDetected: {
                 showIntervention: true,
                 oldScore: oldScore,
               },
@@ -2883,6 +2886,7 @@ const PostOnboardingFlow = () => {
         );
       } else if (interventionData.subtype === 'UNIDIRECTIONAL_SWIPE_DETECTED') {
         const direction = interventionData.modal_meta.other_meta?.direction;
+        await updateScore();
         client.setQueryData(
           QueryKeyGenerator.Intervention(),
           (data: InterventionQueryData) => {
