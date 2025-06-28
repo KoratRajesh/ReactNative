@@ -10,6 +10,7 @@ import { useBehaviourScore, useUserDetailsQuery } from '@hooks';
 import { getInfotext } from '@navigation/helpers/BehaviorScore';
 import { getAge } from '@utils';
 import { getInfoTextArray } from '@navigation/flows/PostOnboarding/screens/BehaviorScore/components/ScoreCheckListTile/ScoreCheckListTile';
+import { RecentImpactsResponse } from '@api/v2/users/behaviourScore/types';
 
 const BehaviorScoreCard = ({ onPress }: Props) => {
   const { data: userData } = useUserDetailsQuery();
@@ -32,9 +33,18 @@ const BehaviorScoreCard = ({ onPress }: Props) => {
       behaviourScoreData?.recentImpacts?.length &&
       behaviourScoreData?.recentImpacts?.length > 0
     ) {
+      const impacts = behaviourScoreData?.recentImpacts;
+      const negativeImpacts = impacts?.filter(
+        (impact: RecentImpactsResponse) =>
+          impact.checklistState?.toLowerCase() != 'good'
+      );
+      let impact = impacts[0];
+      if (negativeImpacts?.length) {
+        impact = negativeImpacts[0];
+      }
       return getInfotext(
-        behaviourScoreData?.recentImpacts[0]?.event,
-        behaviourScoreData?.recentImpacts[0]?.checklistState,
+        impact?.event,
+        impact?.checklistState,
         age,
         data?.matchWithMinAge || 0,
         data?.matchWithMaxAge || 0
@@ -65,7 +75,7 @@ const BehaviorScoreCard = ({ onPress }: Props) => {
       ]).start();
     }
   }, [isLottiePlayFinish, opacityAnim, scaleAnim]);
-  const text = getScoreInfo()
+  const text = getScoreInfo();
   return (
     <Pressable style={styles.wrapper} onPress={onPress}>
       <Show
@@ -95,9 +105,17 @@ const BehaviorScoreCard = ({ onPress }: Props) => {
               behaviourScoreData?.userBehaviourScore.toString() || '0' + '%'
             }
           />
-          {Array.isArray(text) ? getInfoTextArray(text) : <StyledText numberOfLines={2} style={styles.infoText} variant="b2-m">
-            {text}
-          </StyledText>}
+          {Array.isArray(text) ? (
+            getInfoTextArray(text)
+          ) : (
+            <StyledText
+              numberOfLines={2}
+              style={styles.infoText}
+              variant="b2-m"
+            >
+              {text}
+            </StyledText>
+          )}
           <ArrowIcon color={colors.background.tidalGreen} size={16} />
         </Animated.View>
       </Show>

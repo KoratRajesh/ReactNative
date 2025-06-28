@@ -155,7 +155,10 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
   const navigateToScoreDetail = () => {
     navigation.navigate('ScoreDetailScreen');
   };
-
+  const negativeImpacts = behaviourScoreData?.recentImpacts?.filter(
+    (impact: RecentImpactsResponse) =>
+      impact.checklistState?.toLowerCase() != 'good'
+  );
   return (
     <ScreenFrame>
       <View style={styles.wrapper}>
@@ -190,10 +193,12 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
               progress={behaviourScoreData?.userBehaviourScore || 0}
               onPress={onPressScoreCircle}
             />
-            <TipsToBecomeGreenFlagView
-              recentImpact={behaviourScoreData?.recentImpacts?.[0]}
-              onPress={onPressTips}
-            />
+            {!!negativeImpacts?.length && (
+              <TipsToBecomeGreenFlagView
+                recentImpact={negativeImpacts[0]}
+                onPress={onPressTips}
+              />
+            )}
           </View>
           <ScoringCriteriaDetails />
           <HeartDivider />
