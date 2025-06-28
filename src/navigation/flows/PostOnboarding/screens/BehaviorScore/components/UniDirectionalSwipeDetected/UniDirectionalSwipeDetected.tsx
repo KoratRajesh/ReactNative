@@ -14,13 +14,16 @@ import { useState } from 'react';
 import { Props } from './types';
 import { colors } from '@foundation';
 import GradientProgressRing from '../GradientProgressRing';
+import { useBehaviourScore } from '@hooks';
 
 const UniDirectionalSwipeDetected = ({
   direction,
+  oldScore,
   onClose,
   onPressHowToUse,
   onPressProgress,
 }: Props) => {
+  const dire = direction === 'relate' ? 'up' : direction;
   const [isCloseEnable, setIsCloseEnable] = useState(false);
   const onTapOutside = () => {
     if (isCloseEnable) onClose();
@@ -28,8 +31,6 @@ const UniDirectionalSwipeDetected = ({
   const onTimeout = () => {
     setIsCloseEnable(true);
   };
-
-  // We have 3 meme swipes Lol ➡️, Meh ⬅️, Relate ⬆️ . Use all swipes to help us learn your vibe for better matching.
   const title = [
     {
       text: 'We have 3 meme swipes ',
@@ -62,6 +63,9 @@ const UniDirectionalSwipeDetected = ({
       text: ' ⬆️ . Use all swipes to help us learn your vibe for better matching.',
     },
   ];
+  const { data: behaviourScoreData } = useBehaviourScore();
+  const newScore = behaviourScoreData?.userBehaviourScore ?? 0;
+  const diff = newScore - oldScore;
 
   return (
     <Pressable style={styles.outerWrapper} onPress={onTapOutside}>
@@ -84,7 +88,7 @@ const UniDirectionalSwipeDetected = ({
           </View>
         </View>
         <View style={styles.infoWrap}>
-          <StyledText variant="h3">{`Only ${direction} swipe detected`}</StyledText>
+          <StyledText variant="h3">{`Only ${dire} swipe detected`}</StyledText>
           <StyledText style={{ textAlign: 'center' }}>
             {title.map((item, index) => (
               <StyledText
@@ -104,7 +108,10 @@ const UniDirectionalSwipeDetected = ({
           </Pressable>
           <Pressable style={styles.scoreInfo} onPress={onPressProgress}>
             <View style={styles.honestSwipeInfo}>
-              <RenderProgressScore increasedBy={10} progressScore={60} />
+              <RenderProgressScore
+                increasedBy={diff}
+                progressScore={newScore}
+              />
               <StyledText style={styles.honestSwipeText} variant="b1-mi">
                 Honest swipes = Better matches
               </StyledText>

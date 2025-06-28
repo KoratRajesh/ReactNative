@@ -35,14 +35,26 @@ const AgeRange = ({
 
   const { data: userData } = useUserDetailsQuery();
   const [showWarning, setShowWarning] = useState(false);
+  const [warningText, setWarningText] = useState('');
   const age = (userData ? getAge(userData?.dob) : 0) ?? 0;
-  const warningText = `You're ${age} but you’re looking for ${low}–${high}? Set age near ${age} for safer matches.`;
 
   useEffect(() => {
-    const lowerBound = low - 7;
-    const upperBound = high + 7;
-    const tooWide = age < lowerBound || age > upperBound;
-    setShowWarning(tooWide);
+    const gapFromUserMin = Math.abs(age - low);
+    const gapFromUserMax = Math.abs(high - age);
+    const ageRange = high - low;
+    if (gapFromUserMin > 7 || gapFromUserMax > 7) {
+      setWarningText(
+        `You're ${age} but you’re looking for ${low}–${high}? Set age near ${age} for safer matches.`
+      );
+      setShowWarning(true);
+    } else if (ageRange > 7) {
+      setWarningText(
+        `You’re looking for ${low}-${high}? Age range is too wide for quality matching`
+      );
+      setShowWarning(true);
+    } else {
+      setShowWarning(false);
+    }
   }, [age, high, low]);
 
   return (

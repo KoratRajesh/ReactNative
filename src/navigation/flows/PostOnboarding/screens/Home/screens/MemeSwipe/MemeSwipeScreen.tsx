@@ -23,6 +23,7 @@ import {
   InterventionQueryData,
   useFetchInitData,
   useInitDataMutation,
+  useInterventionDataQuery,
   useMatchEquationQuery,
   useMatchFeedbackNudge,
   useShouldShowMatchFeedback,
@@ -186,6 +187,62 @@ const MemeSwipeScreen = () => {
     handleInterventions();
   }, [handleInterventions]);
 
+  //Behavior Score Logic Start
+  const { data: interventionData } = useInterventionDataQuery();
+  const [isUniDirectionalSwipeDetected, setIsUniDirectionalSwipeDetected] =
+    useState(false);
+  const [isRushedSwipesDetected, setIsRushedSwipesDetected] = useState(false);
+  const [swipeDirection, setSwipeDirection] = useState<
+    'left' | 'right' | 'relate'
+  >('right');
+  const [oldScore, setOldScore] = useState(0);
+  const openHowToUseSchmooze = () => {
+    setIsUniDirectionalSwipeDetected(false);
+    navigation.navigate('BehaviorScore', { screen: 'HowToUseSchmooze' });
+  };
+  const openBehaviorScore = () => {
+    navigation.navigate('BehaviorScore', { screen: 'BehaviorScoreHome' });
+  };
+
+  useEffect(() => {
+    if (interventionData?.showRushedSwipesDetected) {
+      setIsRushedSwipesDetected(true);
+      queryClient.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showRushedSwipesDetected: false,
+          };
+        }
+      );
+    } else if (
+      interventionData?.showUnidirectionalSwipeDetected.showIntervention
+    ) {
+      setSwipeDirection(
+        interventionData?.showUnidirectionalSwipeDetected.direction
+      );
+      setOldScore(interventionData?.showUnidirectionalSwipeDetected.oldScore);
+      setIsUniDirectionalSwipeDetected(true);
+      queryClient.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showUnidirectionalSwipeDetected: {
+              showIntervention: false,
+            },
+          };
+        }
+      );
+    }
+  }, [
+    interventionData?.showUnidirectionalSwipeDetected,
+    interventionData?.showRushedSwipesDetected,
+    queryClient,
+  ]);
+  //Finish Behavior Score Logic
+
   const handleAppState = useCallback((status) => {
     if (appState.current.match(/inactive|background/) && status === 'active') {
       appState.current = status;
@@ -341,17 +398,6 @@ const MemeSwipeScreen = () => {
       screen: 'PersonalityInsightsHome',
       params: {},
     });
-  };
-
-  const [isUniDirectionalSwipeDetected, setIsUniDirectionalSwipeDetected] =
-    useState(false);
-  const [isRushedSwipesDetected, setIsRushedSwipesDetected] = useState(false);
-  const openHowToUseSchmooze = () => {
-    setIsUniDirectionalSwipeDetected(false);
-    navigation.navigate('BehaviorScore', { screen: 'HowToUseSchmooze' });
-  };
-  const openBehaviorScore = () => {
-    navigation.navigate('BehaviorScore', { screen: 'BehaviorScoreHome' });
   };
 
   //Match Feedback logic start
@@ -583,7 +629,8 @@ const MemeSwipeScreen = () => {
         visible={isUniDirectionalSwipeDetected ? isFocused : false}
       >
         <UniDirectionalSwipeDetected
-          direction="left"
+          direction={swipeDirection}
+          oldScore={oldScore}
           onPressHowToUse={openHowToUseSchmooze}
           onClose={() => {
             setIsUniDirectionalSwipeDetected(false);

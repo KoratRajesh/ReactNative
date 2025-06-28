@@ -34,7 +34,7 @@ import {
 import FastImage from '@d11/react-native-fast-image';
 import { useBehaviourScore, useUserDetailsQuery } from '@hooks';
 import LottieView from 'lottie-react-native';
-import { RecentImpacts, RecentImpactsResponse } from '@api/v2/users/behaviourScore/types';
+import { RecentImpactsResponse } from '@api/v2/users/behaviourScore/types';
 import { getInfotext } from '@navigation/helpers/BehaviorScore';
 import { getAge } from '@utils';
 
@@ -189,7 +189,10 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
               progress={behaviourScoreData?.userBehaviourScore || 0}
               onPress={onPressScoreCircle}
             />
-            <TipsToBecomeGreenFlagView onPress={onPressTips} recentImpact={behaviourScoreData?.recentImpacts?.[0]}/>
+            <TipsToBecomeGreenFlagView
+              recentImpact={behaviourScoreData?.recentImpacts?.[0]}
+              onPress={onPressTips}
+            />
           </View>
           <ScoringCriteriaDetails />
           <HeartDivider />
@@ -232,18 +235,31 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
   );
 };
 
-const TipsToBecomeGreenFlagView = ({ onPress,recentImpact }: { onPress: () => void,recentImpact:RecentImpactsResponse  }) => {
+const TipsToBecomeGreenFlagView = ({
+  onPress,
+  recentImpact,
+}: {
+  onPress: () => void;
+  recentImpact: RecentImpactsResponse;
+}) => {
   const { data: userData } = useUserDetailsQuery();
   const { data } = useUserDetailsQuery({
     select: (data) => ({
       matchWithMaxAge: data.matchWithMaxAge,
       matchWithMinAge: data.matchWithMinAge,
     }),
-  })
+  });
   const age = (userData ? getAge(userData?.dob) : 0) ?? 0;
   return (
     <Pressable style={styles.tipsToBecome} onPress={onPress}>
-      <GradientBorderCircle score={recentImpact?.checklistScore?.toString() || "0"}  textColor={recentImpact?.checklistState === "GOOD" ? colors.semantics.typoGreen : colors.semantics.cinnamonRedRed_1}/>
+      <GradientBorderCircle
+        score={recentImpact?.checklistScore?.toString() || '0'}
+        textColor={
+          recentImpact?.checklistState === 'GOOD'
+            ? colors.semantics.typoGreen
+            : colors.semantics.cinnamonRedRed_1
+        }
+      />
       <View style={styles.infoViewInside}>
         <View style={styles.infoTitleView}>
           <AnimatedLottie
@@ -253,9 +269,15 @@ const TipsToBecomeGreenFlagView = ({ onPress,recentImpact }: { onPress: () => vo
           />
           <ArrowIcon color={colors.background.tidalGreen} size={16} />
         </View>
-        {recentImpact?.event && <StyledText style={styles.infoText} variant="b2-m">
-          {getInfotext(recentImpact?.event, recentImpact?.checklistState,age,data?.matchWithMinAge||0,data?.matchWithMaxAge||0)}
-        </StyledText>}
+        {recentImpact?.event ? <StyledText style={styles.infoText} variant="b2-m">
+            {getInfotext(
+              recentImpact?.event,
+              recentImpact?.checklistState,
+              age,
+              data?.matchWithMinAge || 0,
+              data?.matchWithMaxAge || 0
+            )}
+          </StyledText> : null}
       </View>
     </Pressable>
   );

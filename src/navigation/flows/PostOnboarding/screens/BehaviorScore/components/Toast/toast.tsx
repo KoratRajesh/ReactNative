@@ -39,6 +39,7 @@ type BehaviorScoreToastProps = {
   onDismiss?: () => void;
   duration?: number;
   increasedBy?: number;
+  uniDirection?: string;
 };
 
 const BehaviorScoreToast = ({
@@ -50,6 +51,7 @@ const BehaviorScoreToast = ({
   onDismiss,
   duration = 5000,
   increasedBy,
+  uniDirection,
 }: BehaviorScoreToastProps) => {
   const { top } = useSafeAreaInsets();
   const [showSaperator, setShowSaperator] = useState(false);
@@ -249,13 +251,17 @@ const BehaviorScoreToast = ({
                     paddingRight: dimensions[4],
                   }}
                 >
-                  <StyledText
-                    numberOfLines={2}
-                    style={{ textAlign: 'left' }}
-                    variant="b2-m"
-                  >
-                    {title}
-                  </StyledText>
+                  {uniDirection ? (
+                    <UniDirectionText direction={uniDirection} />
+                  ) : (
+                    <StyledText
+                      numberOfLines={2}
+                      style={{ textAlign: 'left' }}
+                      variant="b2-m"
+                    >
+                      {title}
+                    </StyledText>
+                  )}
                 </View>
               )}
             </Animated.View>
@@ -263,6 +269,51 @@ const BehaviorScoreToast = ({
         </LinearGradient>
       </Animated.View>
     </GestureDetector>
+  );
+};
+
+const UniDirectionText = ({ direction }: { direction: string }) => {
+  const dir = direction === 'relate' ? 'up' : direction;
+  const title = [
+    {
+      text: `Only ${dir} swipe detected. Try all gestures `,
+    },
+    {
+      text: 'Lol',
+      style: {
+        color: colors.semantics.aquaGreen,
+      },
+    },
+    {
+      text: ' ➡️, ',
+    },
+    {
+      text: 'Meh',
+      style: {
+        color: colors.semantics.cinnamonRed,
+      },
+    },
+    {
+      text: ' ⬅️, ',
+    },
+    {
+      text: 'Relate ⬆️',
+      style: {
+        color: colors.primary.blueShadesBlue_4,
+      },
+    },
+    {
+      text: ' ⬆️ . Use all swipes to help us learn your vibe for better matching.',
+    },
+  ];
+  return (
+    <StyledText style={{ textAlign: 'center' }}>
+      {title.map((item, index) => (
+        <StyledText key={index + item.text} style={item.style} variant="b1-m">
+          {item.text}
+        </StyledText>
+      ))}
+    </StyledText>
   );
 };
 

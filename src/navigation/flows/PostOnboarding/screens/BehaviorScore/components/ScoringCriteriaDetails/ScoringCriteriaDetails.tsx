@@ -23,13 +23,41 @@ import {
 import { ScoringCriteriaType } from '../../types';
 import StatusChip from '../StatusChip';
 
+const womenPositive = '@images/behaviour-score/men-trust-positive.webp';
+const womenNegative = '@images/behaviour-score/men-trust-negative.webp';
+const menPositive = '@images/behaviour-score/women-trust-positive.webp';
+const menNegative = '@images/behaviour-score/women-trust-negative.webp';
+
+const menMemeSwipesGood =
+  'Great! Keep swiping regularly. It help us learn your vibe.';
+const menMemeSwipesLow =
+  'Swipe 10+ memes daily to help us learn your vibe for more matches';
+const menProfileQualityGood = 'Your profile quality is top notch. Well done!';
+const menProfileQualityLow =
+  'Complete your profile to get more likes than usual';
+const menTrustSafetyGood = 'Be genuine. Stay away from inappropriate behavior';
+const menTrustSafetyLow =
+  'Inappropriate behavior detected. This might get you banned.';
+
+const womenMemeSwipesGood =
+  'Great! Keep swiping regularly. It help us learn your vibe.';
+const womenMemeSwipesLow =
+  'Swipe 10+ memes daily to help us learn your vibe for better matches';
+const womenProfileQualityGood = 'Your profile quality is top notch. Well done!';
+const womenProfileQualityLow =
+  'Complete your profile to get better quality match';
+const womenTrustSafetyGood =
+  'Be genuine. Stay away from inappropriate behavior';
+const womenTrustSafetyLow =
+  'Inappropriate behavior detected. This might get you banned.';
+
 const insightsData = [
   {
     id: 1,
     title: ScoringCriteriaType.ProfileQuality,
     status: 'Low',
-    description:
-      'Verified and complete profiles and get more likes than usual ',
+    descriptionGood: '',
+    descriptionLow: '',
     negativeImage: require('@images/behaviour-score/meme-negative.webp'),
     positiveImage: require('@images/behaviour-score/meme-positive.webp'),
   },
@@ -37,8 +65,8 @@ const insightsData = [
     id: 2,
     title: ScoringCriteriaType.MemeSwipes,
     status: 'Good',
-    description:
-      'Swipe memes regularly, it helps us know your vibe and show better profiles',
+    descriptionGood: '',
+    descriptionLow: '',
     negativeImage: require('@images/behaviour-score/meme-negative.webp'),
     positiveImage: require('@images/behaviour-score/meme-positive.webp'),
   },
@@ -46,10 +74,10 @@ const insightsData = [
     id: 3,
     title: ScoringCriteriaType.TrustSafety,
     status: 'Good',
-    description:
-      'Avoid behavior that could make others feel unsafe or uncomfortable.',
-    negativeImage: require('@images/behaviour-score/women-trust-negative.webp'),
-    positiveImage: require('@images/behaviour-score/women-trust-positive.webp'),
+    descriptionGood: '',
+    descriptionLow: '',
+    negativeImage: require(menNegative),
+    positiveImage: require(menPositive),
   },
 ];
 
@@ -59,6 +87,7 @@ const ScoringCriteriaDetails = () => {
   const scoringCriteriaDetailSheetRef = useRef<BottomSheetRef>(null);
   const { data: behaviourScoreData, isLoading: isBehaviourScoreLoading } =
     useBehaviourScore();
+  const { data: userData } = useUserDetailsQuery();
 
   const [type, setType] = useState<ScoringCriteriaType>(
     ScoringCriteriaType.ProfileQuality
@@ -90,6 +119,18 @@ const ScoringCriteriaDetails = () => {
     }
   };
   useEffect(() => {
+    insightsData[0].positiveImage =
+      userData?.gender === 'Male' ? menPositive : womenPositive;
+    insightsData[0].negativeImage =
+      userData?.gender === 'Male' ? menNegative : womenNegative;
+    insightsData[0].descriptionGood =
+      userData?.gender === 'Male'
+        ? menProfileQualityGood
+        : womenProfileQualityGood;
+    insightsData[0].descriptionLow =
+      userData?.gender === 'Male'
+        ? menProfileQualityLow
+        : womenProfileQualityLow;
     insightsData[0].status =
       behaviourScoreData?.sectionWiseScores?.profileQuality?.status ===
       BehaviorScoreStatus.GOOD
@@ -100,17 +141,26 @@ const ScoringCriteriaDetails = () => {
       BehaviorScoreStatus.GOOD
         ? 'Good'
         : 'Low';
+    insightsData[1].descriptionGood =
+      userData?.gender === 'Male' ? menMemeSwipesGood : womenMemeSwipesGood;
+    insightsData[1].descriptionLow =
+      userData?.gender === 'Male' ? menMemeSwipesLow : womenMemeSwipesLow;
     insightsData[2].status =
       behaviourScoreData?.sectionWiseScores?.trustSafety?.status ===
       BehaviorScoreStatus.GOOD
         ? 'Good'
         : 'Low';
+    insightsData[2].descriptionGood =
+      userData?.gender === 'Male' ? menTrustSafetyGood : womenTrustSafetyGood;
+    insightsData[2].descriptionLow =
+      userData?.gender === 'Male' ? menTrustSafetyLow : womenTrustSafetyLow;
     setInsightsDataState([...insightsData]);
   }, [
     behaviourScoreData?.sectionWiseScores?.memeSwipe?.status,
     behaviourScoreData?.sectionWiseScores?.profileQuality?.status,
     behaviourScoreData?.sectionWiseScores?.trustSafety?.status,
     isBehaviourScoreLoading,
+    userData?.gender,
   ]);
   return (
     <>

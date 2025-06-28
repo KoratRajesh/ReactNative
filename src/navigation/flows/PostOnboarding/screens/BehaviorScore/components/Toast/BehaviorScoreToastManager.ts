@@ -1,11 +1,15 @@
+import { ImageStyle } from '@d11/react-native-fast-image';
+import { StyleProp } from 'react-native';
+
 export interface BehaviorScoreToastConfig {
   title: string;
   localImage?: number;
   remoteImage?: string;
   progress: number;
-  imageIconStyle?: any;
+  imageIconStyle?: StyleProp<ImageStyle>;
   duration?: number;
-  increasedBy?:number;
+  increasedBy?: number;
+  uniDirection?: string;
 }
 
 export interface BehaviorScoreToastState {
@@ -31,7 +35,7 @@ class BehaviorScoreToastManager {
 
   private notify(state: BehaviorScoreToastState) {
     this.currentState = state;
-    this.listeners.forEach(listener => listener(state));
+    this.listeners.forEach((listener) => listener(state));
   }
 
   show(config: BehaviorScoreToastConfig) {
@@ -48,4 +52,4 @@ class BehaviorScoreToastManager {
   }
 }
 
-export const behaviorScoreToast = new BehaviorScoreToastManager(); 
+export const behaviorScoreToast = new BehaviorScoreToastManager();
