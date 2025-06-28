@@ -2925,7 +2925,6 @@ const PostOnboardingFlow = () => {
           interventionData.subtype === 'FAILED_VERIFICATION_EXCEEDED'
         ) {
           sendEvent('multiple failed verification attempt appeared');
-          icon = require('@assets/images/behaviour-score/warning.webp');
           title = `Multiple failed attempts detected. Impersonation leads to ban`;
         } else if (interventionData.subtype === 'REPORTED_MULTIPLE_TIMES') {
           sendEvent('reported many times appeared');
@@ -2939,6 +2938,7 @@ const PostOnboardingFlow = () => {
             '⚠️ Warning: Your message was flagged. One more could lead to a ban.';
         } else if (interventionData.subtype === 'FAILED_VERIFICATION_WARNING') {
           sendEvent('failed verification attempt warning appeared');
+          icon = require('@assets/images/behaviour-score/warning.webp');
           title = `Too many failed attempts. Try verifying with a clear photo.`;
         } else if (interventionData.subtype === 'AGE_RANGE_CHANGED') {
           title = getAgeRangeWarningMessage();
