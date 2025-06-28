@@ -1,0 +1,44 @@
+import { RecentImpacts } from "@api/v2/users/behaviourScore/types"
+import { useUserDetailsQuery } from '@hooks';
+import { getAge } from '@utils';
+
+export const getInfotext = (type:RecentImpacts,checklistState:string,age:number,matchWithMinAge:number,matchWithMaxAge:number)=>{  
+    switch(type){
+      case RecentImpacts.PROFILE_COMPLETION_PERCENTAGE:
+      case RecentImpacts.PROFILE_COMPLETION:
+        return "Complete your profile to get more likes than usual"
+      case RecentImpacts.PROFILE_VERIFICATION:
+        if(checklistState==="GOOD"){
+          return "Verification completed ✅ Your profile now builds more trust."
+        }
+        return "Verify your profile now. Build trust & stand out from the rest "
+      case RecentImpacts.FAILED_VERIFICATION_ATTEMPTS:
+        return "Too many failed attempts. Try verifying with a clearer photo."
+      case RecentImpacts.PROFILE_REPORTS:
+        return "<3> people reported you. Improve your behavior or you will get banned"
+      case RecentImpacts.NSFW_MESSAGE:
+        return "⚠️ Warning: Inappropriate message detected. Improve your behavior or you will get banned"
+      case RecentImpacts.ABNORMAL_AGE_RANGE:
+        if(checklistState==="GOOD"){
+          return "Great job swiping memes today. We are learning your humor & trends."
+        }
+        return "Swipe 10+ memes daily to help us learn your vibe for better matches"
+      case RecentImpacts.RAGE_MEME_SWIPE:
+        const yourAge = age
+        const minAgeLookingForAge = matchWithMinAge;
+        const maxAgeLookingForAge = matchWithMaxAge;
+        return `You're ${yourAge} but you’re looking for ${minAgeLookingForAge}-${maxAgeLookingForAge}?Set age near ${yourAge} for safer matches.`
+      case RecentImpacts.UNIDIRECTIONAL_MEME_SWIPE:
+        if(checklistState==="GOOD"){
+          return "We have 3 meme swipes Lol ➡️, Meh ⬅️, Relate ⬆️  try all! Show us your taste";
+        }
+        return "Only <right> swipe detected. Did you know there are 3 swipe gestures Lol ➡️, Meh ⬅️, Relate ⬆️"
+      case RecentImpacts.NORMAL_MEME_SWIPE:
+        if(checklistState==="GOOD"){
+          return "Great job swiping memes today. We are learning your humor & trends."
+        }
+        return "Swipe 10+ memes daily to help us learn your vibe for better matches"
+      default:
+        return ""
+    }
+  }

@@ -34,6 +34,9 @@ import {
 import FastImage from '@d11/react-native-fast-image';
 import { useBehaviourScore, useUserDetailsQuery } from '@hooks';
 import LottieView from 'lottie-react-native';
+import { RecentImpacts, RecentImpactsResponse } from '@api/v2/users/behaviourScore/types';
+import { getInfotext } from '@navigation/helpers/BehaviorScore';
+import { getAge } from '@utils';
 
 const ForWomenText = 'Higher score = Higher chance\nto get quality matches';
 const ForMenText = 'HigHigher score = Higher chance\nto get more matches';
@@ -50,7 +53,6 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
   });
 
   const { data: behaviourScoreData } = useBehaviourScore();
-  console.log('behaviourScoreData', behaviourScoreData);
   const { top } = useSafeAreaInsets();
   const wrapperStyle = {
     paddingTop: Math.max(top, dimensions[12]),
@@ -187,7 +189,7 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
               progress={behaviourScoreData?.userBehaviourScore || 0}
               onPress={onPressScoreCircle}
             />
-            <TipsToBecomeGreenFlagView onPress={onPressTips} />
+            <TipsToBecomeGreenFlagView onPress={onPressTips} recentImpact={behaviourScoreData?.recentImpacts?.[0]}/>
           </View>
           <ScoringCriteriaDetails />
           <HeartDivider />
@@ -230,10 +232,18 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
   );
 };
 
-const TipsToBecomeGreenFlagView = ({ onPress }: { onPress: () => void }) => {
+const TipsToBecomeGreenFlagView = ({ onPress,recentImpact }: { onPress: () => void,recentImpact:RecentImpactsResponse  }) => {
+  const { data: userData } = useUserDetailsQuery();
+  const { data } = useUserDetailsQuery({
+    select: (data) => ({
+      matchWithMaxAge: data.matchWithMaxAge,
+      matchWithMinAge: data.matchWithMinAge,
+    }),
+  })
+  const age = (userData ? getAge(userData?.dob) : 0) ?? 0;
   return (
     <Pressable style={styles.tipsToBecome} onPress={onPress}>
-      <GradientBorderCircle score="-10" />
+      <GradientBorderCircle score={recentImpact?.checklistScore?.toString() || "0"}  textColor={recentImpact?.checklistState === "GOOD" ? colors.semantics.typoGreen : colors.semantics.cinnamonRedRed_1}/>
       <View style={styles.infoViewInside}>
         <View style={styles.infoTitleView}>
           <AnimatedLottie
@@ -243,10 +253,9 @@ const TipsToBecomeGreenFlagView = ({ onPress }: { onPress: () => void }) => {
           />
           <ArrowIcon color={colors.background.tidalGreen} size={16} />
         </View>
-        <StyledText style={styles.infoText} variant="b2-m">
-          Rushed swipes detected. swiping too quickly will affect your match
-          quality
-        </StyledText>
+        {recentImpact?.event && <StyledText style={styles.infoText} variant="b2-m">
+          {getInfotext(recentImpact?.event, recentImpact?.checklistState,age,data?.matchWithMinAge||0,data?.matchWithMaxAge||0)}
+        </StyledText>}
       </View>
     </Pressable>
   );

@@ -43,7 +43,8 @@ const list: ScoreCheckListProps[] = [
   },
 ];
 
-const RecentScoreImpact = ({ navigation,recentImpacts }: Props) => {
+const RecentScoreImpact = ({ navigation,route }: Props) => {
+  const { data: recentImpacts } = route?.params as { data: ScoreCheckListProps[] } || { data: [] };
   const { top } = useSafeAreaInsets();
   const wrapperStyle = {
     paddingTop: Math.max(top, dimensions[12]),

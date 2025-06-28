@@ -2,21 +2,37 @@ import { Animated, Easing, Pressable } from 'react-native';
 import styles from './styles';
 import { Props } from './types';
 import AnimatedLottieView from 'lottie-react-native';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowIcon, Show, StyledText } from '@components';
 import { colors } from '@foundation';
 import GradientBorderCircle from '../GradientBorderCircle';
-
-const scoreInfo =
-  'Rushed swipes detected. swiping too quickly will affect your match quality';
+import { useBehaviourScore, useUserDetailsQuery } from '@hooks';
+import { getInfotext } from '@navigation/helpers/BehaviorScore';
+import { RecentImpacts } from '@api/v2/users/behaviourScore/types';
+import { getAge } from '@utils';
 
 const BehaviorScoreCard = ({ onPress }: Props) => {
+  const { data: userData } = useUserDetailsQuery();
+  const { data } = useUserDetailsQuery({
+    select: (data) => ({
+      matchWithMaxAge: data.matchWithMaxAge,
+      matchWithMinAge: data.matchWithMinAge,
+    }),
+  })
+  const age = (userData ? getAge(userData?.dob) : 0) ?? 0;
   const [isLottiePlayFinish, setIsLottiePlayFinish] = useState(false);
+  const { data: behaviourScoreData,isLoading: isBehaviourScoreLoading } = useBehaviourScore();
   const onAnimationFinish = () => {
     setIsLottiePlayFinish(true);
   };
   const scaleAnim = useRef(new Animated.Value(0.9)).current;
   const opacityAnim = useRef(new Animated.Value(0)).current;
+  const getScoreInfo = useCallback(()=>{
+    if(behaviourScoreData?.recentImpacts?.length && behaviourScoreData?.recentImpacts?.length > 0){
+      return getInfotext(behaviourScoreData?.recentImpacts[0]?.event,behaviourScoreData?.recentImpacts[0]?.checklistState,age,data?.matchWithMinAge||0,data?.matchWithMaxAge||0)
+    }
+    return ""
+  },[behaviourScoreData])
   useEffect(() => {
     if (isLottiePlayFinish) {
       Animated.parallel([
@@ -60,9 +76,9 @@ const BehaviorScoreCard = ({ onPress }: Props) => {
             },
           ]}
         >
-          <GradientBorderCircle score="64%" />
+          <GradientBorderCircle score={behaviourScoreData?.userBehaviourScore.toString() || "0"+"%"} />
           <StyledText numberOfLines={2} style={styles.infoText} variant="b2-m">
-            {scoreInfo}
+            {getScoreInfo()}
           </StyledText>
           <ArrowIcon color={colors.background.tidalGreen} size={16} />
         </Animated.View>

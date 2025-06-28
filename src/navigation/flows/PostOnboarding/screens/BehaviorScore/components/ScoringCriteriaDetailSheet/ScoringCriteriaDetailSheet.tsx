@@ -115,68 +115,50 @@ const ScoringCriteriaDetailSheet = ({ type, typeData }: Props) => {
     }
     return result;
   };
-  // const getCheckList = (): {
-  //   color: string;
-  //   score: string;
-  //   infoText: string;
-  // }[] => {
-  //   const result: ScoreCheckListProps[] = [];
-  //   switch (type) {
-  //     case ScoringCriteriaType.ProfileQuality:
-  //       const profileCompletionImprovable =
-  //         (typeData as ProfileQualitySection)?.profileCompletion?.improvable ||
-  //         0;
-  //       const profileCompletioncurrentScore =
-  //         (typeData as ProfileQualitySection)?.profileCompletion
-  //           ?.currentScore || 0;
-  //       const facePhotoUploadImprovable =
-  //         (typeData as ProfileQualitySection)?.facePhotoUpload?.improvable || 0;
-  //       const facePhotoUploadcurrentScore =
-  //         (typeData as ProfileQualitySection)?.facePhotoUpload?.currentScore ||
-  //         0;
-  //       const matchAgeRangeImprovable =
-  //         (typeData as ProfileQualitySection)?.matchAgeRange?.improvable || 0;
-  //       const matchAgeRangecurrentScore =
-  //         (typeData as ProfileQualitySection)?.matchAgeRange?.currentScore || 0;
-  //       result.push({
-  //         color: colors.semantics.aquaGreen,
-  //         score: String(profileCompletionImprovable),
-  //         infoText: 'complete profiles get more likes than usual',
-  //       });
-  //       break;
-  //     case ScoringCriteriaType.MemeSwipes:
-  //       const normalMemeSwipeImprovable =
-  //         (typeData as MemeSwipeSection)?.normalMemeSwipe?.improvable || 0;
-  //       const normalMemeSwipecurrentScore =
-  //         (typeData as MemeSwipeSection)?.normalMemeSwipe?.currentScore || 0;
-  //       const unidirectionalMemeSwipeImprovable =
-  //         (typeData as MemeSwipeSection)?.unidirectionalMemeSwipe?.improvable ||
-  //         0;
-  //       const unidirectionalMemeSwipecurrentScore =
-  //         (typeData as MemeSwipeSection)?.unidirectionalMemeSwipe
-  //           ?.currentScore || 0;
-  //       const rageMemeSwipeImprovable =
-  //         (typeData as MemeSwipeSection)?.rageMemeSwipe?.improvable || 0;
-  //       const rageMemeSwipecurrentScore =
-  //         (typeData as MemeSwipeSection)?.rageMemeSwipe?.currentScore || 0;
-  //       result.push({
-  //         color: colors.semantics.aquaGreen,
-  //         score: String(normalMemeSwipeImprovable),
-  //         infoText: 'Swipe a few memes now',
-  //       });
-  //       break;
-  //     case ScoringCriteriaType.TrustSafety:
-  //       break;
-  //   }
-  //   return result;
-  // };
+  const getCheckList = (): {
+    color: string;
+    score: string;
+    infoText: string;
+  }[] => {
+    const result: ScoreCheckListProps[] = [];
+    switch (type) {
+      case ScoringCriteriaType.ProfileQuality:
+        const profileChecklistScore = (typeData as ProfileQualitySection)?.profileCompletion?.checklistScore || 0;
+        const profilelistState = (typeData as ProfileQualitySection)?.profileCompletion?.checklistState || "LOW";
+        result.push({
+          color: colors.semantics.aquaGreen,
+          score: "",//String(profileCompletionImprovable),
+          infoText: 'complete profiles get more likes than usual',
+        });
+        break;
+      case ScoringCriteriaType.MemeSwipes:
+        const memeChecklistScore = (typeData as MemeSwipeSection)?.normalMemeSwipe?.checklistScore || 0;
+        const memeChecklistState = (typeData as MemeSwipeSection)?.normalMemeSwipe?.checklistState || "LOW";
+        result.push({
+          color: colors.semantics.aquaGreen,
+          score: "",//String(normalMemeSwipeImprovable),
+          infoText: 'Swipe a few memes now',
+        });
+        break;
+      case ScoringCriteriaType.TrustSafety:
+        const trustSafetyChecklistScore = (typeData as TrustSafetySection)?.profileVerificationSuccess?.checklistScore || 0;
+        const trustSafetyChecklistState = (typeData as TrustSafetySection)?.profileVerificationSuccess?.checklistState || "LOW";
+        result.push({
+          color: colors.semantics.aquaGreen,
+          score: "",//String(normalMemeSwipeImprovable),
+          infoText: 'Swipe a few memes now',
+        });
+        break;
+    }
+    return result;
+  };
   return (
     <View style={styles.wrapper}>
       <View style={styles.header}>
-        <GradientBorderCircle score="64%" />
+        <GradientBorderCircle score={typeData?.sectionSum.toString() || "0"} />
         <View style={styles.headerInside}>
           <StyledText variant="h3">{type}</StyledText>
-          <StatusChip status={'Good'} />
+          <StatusChip status={typeData?.status=="LOW"?"Low":"Good"} />
         </View>
       </View>
       <InstructionWidget heading={'Boost your score now'} items={getItems()} />
