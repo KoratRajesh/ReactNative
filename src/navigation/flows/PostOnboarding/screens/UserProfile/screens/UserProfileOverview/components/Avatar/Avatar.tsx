@@ -10,7 +10,7 @@ import type { NameAgeLabelProps, Props } from './types';
 
 const Avatar = ({
   onPress,
-  avatarSize = dimensions[30],
+  avatarSize = dimensions[32],
   editIconSize = dimensions[5],
 }: Props) => {
   const { data } = useUserDetailsQuery();

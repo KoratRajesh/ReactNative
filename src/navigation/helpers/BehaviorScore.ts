@@ -24,12 +24,12 @@ export const getInfotext = (
       return 'Multiple people reported you. Improve your behavior or you will get banned';
     case RecentImpacts.NSFW_MESSAGE:
       return '⚠️ Warning: Inappropriate message detected. Improve your behavior or you will get banned';
-    case RecentImpacts.ABNORMAL_AGE_RANGE:
+    case RecentImpacts.RAGE_MEME_SWIPE:
       if (checklistState === 'GOOD') {
         return 'Great job swiping memes today. We are learning your humor & trends.';
       }
       return 'Swipe 10+ memes daily to help us learn your vibe for better matches';
-    case RecentImpacts.RAGE_MEME_SWIPE: {
+    case RecentImpacts.ABNORMAL_AGE_RANGE: {
       const gapFromUserMin = Math.abs(age - matchWithMinAge);
       const gapFromUserMax = Math.abs(matchWithMaxAge - age);
       const ageRange = matchWithMaxAge - matchWithMinAge;
@@ -49,53 +49,53 @@ export const getInfotext = (
           },
           {
             text: 'Lol ',
-            style: {color: colors.semantics.aquaGreen}
+            style: { color: colors.semantics.aquaGreen },
           },
           {
             text: '➡️ ',
           },
           {
             text: 'Meh ',
-            style: {color: colors.semantics.cinnamonRed}
+            style: { color: colors.semantics.cinnamonRed },
           },
           {
             text: '⬅️ ',
           },
           {
             text: 'Relate ',
-            style: {color: colors.primary.blueShadesBlue_4}
+            style: { color: colors.primary.blueShadesBlue_4 },
           },
           {
-            text: 'try all! Show us your taste'
-          }
-        ]
+            text: 'try all! Show us your taste',
+          },
+        ];
       }
       return [
         {
-          text: 'Only one swipe direction detected. Did you know there are 3 swipe gestures ',
+          text: 'Only one direction swipe detected. Did you know there are 3 swipe gestures ',
         },
         {
           text: 'Lol ',
-          style: {color: colors.semantics.aquaGreen}
+          style: { color: colors.semantics.aquaGreen },
         },
         {
           text: '➡️ ',
         },
         {
           text: 'Meh ',
-          style: {color: colors.semantics.cinnamonRed}
+          style: { color: colors.semantics.cinnamonRed },
         },
         {
           text: '⬅️ ',
         },
         {
           text: 'Relate',
-          style: {color: colors.primary.blueShadesBlue_4}
+          style: { color: colors.primary.blueShadesBlue_4 },
         },
         {
-          text: '⬆️'
-        }
-      ]
+          text: '⬆️',
+        },
+      ];
     case RecentImpacts.NORMAL_MEME_SWIPE:
       if (checklistState === 'GOOD') {
         return 'Great job swiping memes today. We are learning your humor & trends.';
@@ -105,5 +105,3 @@ export const getInfotext = (
       return '';
   }
 };
-
-

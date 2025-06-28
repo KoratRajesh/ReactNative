@@ -6,6 +6,7 @@ import {
 import { ScoringCriteriaType } from '../../types';
 
 export interface Props {
+  onTapScore: () => void;
   onClose: () => void;
   type: ScoringCriteriaType;
   typeData?: ProfileQualitySection | MemeSwipeSection | TrustSafetySection;

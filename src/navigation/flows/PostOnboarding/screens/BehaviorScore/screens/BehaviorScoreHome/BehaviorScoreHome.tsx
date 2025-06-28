@@ -151,6 +151,7 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
   const navigateToScoreDetail = () => {
     navigation.navigate('ScoreDetailScreen');
   };
+
   const negativeImpacts = behaviourScoreData?.recentImpacts?.filter(
     (impact: RecentImpactsResponse) =>
       impact.checklistState?.toLowerCase() != 'good'
@@ -196,7 +197,7 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
               />
             )}
           </View>
-          <ScoringCriteriaDetails />
+          <ScoringCriteriaDetails onTapScore={navigateToScoreDetail} />
           <HeartDivider />
           <View style={styles.whatWantToBe} onLayout={onLottieViewLayout}>
             <StyledText variant="h4">Who do you want to be?</StyledText>
@@ -280,7 +281,7 @@ const TipsToBecomeGreenFlagView = ({
         </View>
         {recentImpact?.event ? (
           Array.isArray(text) ? (
-            getInfoTextArray(text,2,colors.common.white)
+            getInfoTextArray(text, 2, colors.common.white)
           ) : (
             <StyledText style={styles.infoText} variant="b2-m">
               {text}

@@ -97,52 +97,62 @@ const ScoreDetailScreen = ({ navigation }: Props) => {
     const matchAgeRangeDescription =
       behaviourScoreData?.sectionWiseScores?.profileQuality?.matchAgeRange
         ?.improvable || 0;
-    result.push({
-      title: 'Update profile',
-      icon: require('@assets/images/behaviour-score/edit.webp'),
-      description: profleCompletionDescription
-        ? '+' + String(profleCompletionDescription)
-        : '+',
-      action: BoostScorActionType.updateProfile,
-    });
-    result.push({
-      title: 'Upload your photos',
-      icon: require('@assets/images/behaviour-score/user.webp'),
-      description: facePhotoUploadDescription
-        ? '+' + String(facePhotoUploadDescription)
-        : '',
-      action: BoostScorActionType.uploadPhotos,
-    });
-    result.push({
-      title: 'Adjust match age range',
-      icon: require('@assets/images/behaviour-score/matches.webp'),
-      description: matchAgeRangeDescription
-        ? '+' + String(matchAgeRangeDescription)
-        : '',
-      action: BoostScorActionType.ageRange,
-    });
+    if (profleCompletionDescription > 0) {
+      result.push({
+        title: 'Update profile',
+        icon: require('@assets/images/behaviour-score/edit.webp'),
+        description: profleCompletionDescription
+          ? '+' + String(profleCompletionDescription)
+          : '+',
+        action: BoostScorActionType.updateProfile,
+      });
+    }
+    if (facePhotoUploadDescription > 0) {
+      result.push({
+        title: 'Upload your photos',
+        icon: require('@assets/images/behaviour-score/user.webp'),
+        description: facePhotoUploadDescription
+          ? '+' + String(facePhotoUploadDescription)
+          : '',
+        action: BoostScorActionType.uploadPhotos,
+      });
+    }
+    if (matchAgeRangeDescription > 0) {
+      result.push({
+        title: 'Adjust match age range',
+        icon: require('@assets/images/behaviour-score/matches.webp'),
+        description: matchAgeRangeDescription
+          ? '+' + String(matchAgeRangeDescription)
+          : '',
+        action: BoostScorActionType.ageRange,
+      });
+    }
     const normalMemeSwipeDescription =
       behaviourScoreData?.sectionWiseScores?.memeSwipe?.normalMemeSwipe
         ?.improvable || 0;
-    result.push({
-      title: 'Swipe a few memes now',
-      icon: require('@assets/images/behaviour-score/swipe.webp'),
-      description: normalMemeSwipeDescription
-        ? '+' + String(normalMemeSwipeDescription)
-        : '',
-      action: BoostScorActionType.swipeMemes,
-    });
+    if (normalMemeSwipeDescription > 0) {
+      result.push({
+        title: 'Swipe a few memes now',
+        icon: require('@assets/images/behaviour-score/swipe.webp'),
+        description: normalMemeSwipeDescription
+          ? '+' + String(normalMemeSwipeDescription)
+          : '',
+        action: BoostScorActionType.swipeMemes,
+      });
+    }
     const profileVerificationSuccessDescription =
       behaviourScoreData?.sectionWiseScores?.trustSafety
         ?.profileVerificationSuccess?.improvable || 0;
-    result.push({
-      title: 'Verify your profile',
-      icon: require('@assets/images/behaviour-score/verification.webp'),
-      description: profileVerificationSuccessDescription
-        ? '+' + String(profileVerificationSuccessDescription)
-        : '',
-      action: BoostScorActionType.verifyProfile,
-    });
+    if (profileVerificationSuccessDescription > 0) {
+      result.push({
+        title: 'Verify your profile',
+        icon: require('@assets/images/behaviour-score/verification.webp'),
+        description: profileVerificationSuccessDescription
+          ? '+' + String(profileVerificationSuccessDescription)
+          : '',
+        action: BoostScorActionType.verifyProfile,
+      });
+    }
     return result;
   }, [behaviourScoreData]);
   const options = ['Do’s', 'Dont’s'];
@@ -224,6 +234,8 @@ const ScoreDetailScreen = ({ navigation }: Props) => {
     });
   };
 
+  const boosList = getItems();
+
   return (
     <ScreenFrame>
       <View style={styles.wrapper}>
@@ -267,13 +279,15 @@ const ScoreDetailScreen = ({ navigation }: Props) => {
             </View>
             <View style={styles.chipSelection}>{renderTags}</View>
           </View>
-          <View style={{ paddingHorizontal: dimensions[5], flex: 1 }}>
-            <InstructionWidget
-              heading={'Boost your score now'}
-              items={getItems()}
-              onTapAction={onTapActionFromBoost}
-            />
-          </View>
+          <Show when={boosList.length > 0}>
+            <View style={{ paddingHorizontal: dimensions[5], flex: 1 }}>
+              <InstructionWidget
+                heading={'Boost your score now'}
+                items={getItems()}
+                onTapAction={onTapActionFromBoost}
+              />
+            </View>
+          </Show>
           <View style={styles.recentImpactWrap}>
             <View style={styles.recentImpact}>
               <FastImage

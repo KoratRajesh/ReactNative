@@ -106,14 +106,14 @@ const BehaviorScoreCard = ({ onPress }: Props) => {
             }
           />
           {Array.isArray(text) ? (
-            getInfoTextArray(text,2,colors.common.white)
+            getInfoTextArray(text, 2, colors.common.white)
           ) : (
             <StyledText
               numberOfLines={2}
               style={styles.infoText}
               variant="b2-m"
             >
-              {text}
+              {text || 'Your Behaviour Score'}
             </StyledText>
           )}
           <ArrowIcon color={colors.background.tidalGreen} size={16} />

@@ -82,7 +82,7 @@ const insightsData = [
   },
 ];
 
-const ScoringCriteriaDetails = () => {
+const ScoringCriteriaDetails = ({ onTapScore }: { onTapScore: () => void }) => {
   const [insightsDataState, setInsightsDataState] =
     useState<typeof insightsData>(insightsData);
   const scoringCriteriaDetailSheetRef = useRef<BottomSheetRef>(null);
@@ -162,6 +162,12 @@ const ScoringCriteriaDetails = () => {
     isBehaviourScoreLoading,
     userData?.gender,
   ]);
+
+  const onTapScoreDetails = () => {
+    scoringCriteriaDetailSheetRef.current?.dismiss();
+    onTapScore();
+  };
+
   return (
     <>
       <View style={styles.wrapper}>
@@ -189,6 +195,7 @@ const ScoringCriteriaDetails = () => {
           type={type}
           typeData={getType(type)}
           onClose={() => scoringCriteriaDetailSheetRef.current?.dismiss()}
+          onTapScore={onTapScoreDetails}
         />
       </BottomSheet>
     </>

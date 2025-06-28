@@ -2938,6 +2938,9 @@ const PostOnboardingFlow = () => {
           title = `Too many failed attempts. Try verifying with a clear photo.`;
         } else if (interventionData.subtype === 'AGE_RANGE_CHANGED') {
           title = getAgeRangeWarningMessage();
+        } else if (interventionData.subtype === 'VERIFICATION_SUCCESS') {
+          sendEvent('verification success appeared');
+          title = `Verification completed ✅ Your profile now builds more trust.`;
         }
         behaviorScoreToast.show({
           title: title,

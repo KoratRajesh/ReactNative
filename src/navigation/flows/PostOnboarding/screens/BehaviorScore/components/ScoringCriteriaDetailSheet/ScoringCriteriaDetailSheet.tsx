@@ -1,5 +1,5 @@
 import { colors } from '@foundation';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import styles from './styles';
 import { Show, StyledText } from '@components';
 import FastImage, { Source } from '@d11/react-native-fast-image';
@@ -33,7 +33,12 @@ const renderItem = ({ item }: { item: ScoreCheckListProps }) => {
   );
 };
 
-const ScoringCriteriaDetailSheet = ({ type, typeData, onClose }: Props) => {
+const ScoringCriteriaDetailSheet = ({
+  type,
+  typeData,
+  onClose,
+  onTapScore,
+}: Props) => {
   const { data: userData } = useUserDetailsQuery();
   const getItems = (): {
     title: string;
@@ -330,7 +335,7 @@ const ScoringCriteriaDetailSheet = ({ type, typeData, onClose }: Props) => {
               infoText: '',
               infoTextArray: [
                 {
-                  text: 'Only one swipe direction detected. Did you know there are 3 swipe gestures ',
+                  text: 'Only one direction swipe detected. Did you know there are 3 swipe gestures ',
                 },
                 {
                   text: 'Lol ',
@@ -500,7 +505,9 @@ const ScoringCriteriaDetailSheet = ({ type, typeData, onClose }: Props) => {
   return (
     <View style={styles.wrapper}>
       <View style={styles.header}>
-        <GradientBorderCircle score={sectionScore} variant="c1-m" />
+        <Pressable onPress={onTapScore}>
+          <GradientBorderCircle score={sectionScore} variant="c1-m" />
+        </Pressable>
         <View style={styles.headerInside}>
           <StyledText variant="h3">{title}</StyledText>
           <StatusChip status={typeData?.status == 'LOW' ? 'Low' : 'Good'} />
