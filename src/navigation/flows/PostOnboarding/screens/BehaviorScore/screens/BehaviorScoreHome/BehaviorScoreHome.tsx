@@ -190,11 +190,13 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
               progress={behaviourScoreData?.userBehaviourScore || 0}
               onPress={onPressScoreCircle}
             />
-            {!!negativeImpacts?.length && (
+            {negativeImpacts?.length ? (
               <TipsToBecomeGreenFlagView
                 recentImpact={negativeImpacts[0]}
                 onPress={onPressTips}
               />
+            ) : (
+              <View />
             )}
           </View>
           <ScoringCriteriaDetails onTapScore={navigateToScoreDetail} />
