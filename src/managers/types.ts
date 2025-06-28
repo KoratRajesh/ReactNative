@@ -303,4 +303,5 @@ export enum EventEnum {
 
   //Behaviour score
   BehaviourScore = 'Behaviour score',
+  BSTrigger = 'BS: trigger',
 }

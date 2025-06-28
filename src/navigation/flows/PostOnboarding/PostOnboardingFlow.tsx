@@ -2817,24 +2817,38 @@ const PostOnboardingFlow = () => {
     const ageRange = maxAge - minAge;
     // 1. Check for Age gap > 7 years from user's age
     if (gapFromUserMin > 7 || gapFromUserMax > 7) {
+      sendEvent('age gap appeared');
       return `You're ${age} but you’re looking for ${minAge}-${maxAge}? Set age near ${age} for safer matches.`;
     }
     // 2. Check for wide age range (range >= 8)
     if (ageRange > 7) {
+      sendEvent('wide age range gap appeared');
       return `You’re looking for ${minAge}-${maxAge}? Age range is too wide for quality matching.`;
     }
     // 3. Ideal range
+    sendEvent('picked ideal age range appeared');
     return `Perfect! You’ve picked a great match range 👍`;
+  };
+
+  const sendEvent = (event: string) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.BSTrigger,
+      eventName: event,
+    });
   };
 
   const { data: scoreData, refetch: updateScore } = useBehaviourScore();
   const showBehaviourScoreToast = async (interventionData: Intervention) => {
-    console.log('=====> ' + JSON.stringify(interventionData));
     const oldScore = scoreData?.userBehaviourScore ?? 0;
     if (
       interventionData.subtype === 'RAGE_SWIPE_WARNING' ||
       interventionData.subtype === 'UNIDIRECTIONAL_SWIPE_WARNING'
     ) {
+      sendEvent(
+        interventionData.subtype === 'RAGE_SWIPE_WARNING'
+          ? 'rage swipe warning appeared'
+          : 'uni swipe warning appeared'
+      );
       const direction = interventionData.modal_meta.other_meta?.direction;
       behaviorScoreToast.show({
         title:
@@ -2891,29 +2905,36 @@ const PostOnboardingFlow = () => {
         let title = '';
         let icon: undefined | number = undefined;
         if (interventionData.subtype === 'MIN_DAILY_SWIPES_DETECTED') {
+          sendEvent('10+ meme swiped appeared');
           title =
             'Great job swiping memes today. We are learning your humor & trends.';
         } else if (interventionData.subtype === 'RAGE_SWIPE_REVERSED') {
+          sendEvent('rage swipe points earned');
           title =
             'Great job! reacting to memes honestly. It helped us learn your vibe';
         } else if (
           interventionData.subtype === 'UNIDIRECTIONAL_SWIPE_REVERSED'
         ) {
+          sendEvent('uni direction swipe points earned');
           title = 'Great job! using various reaction to show your taste';
         } else if (
           interventionData.subtype === 'FAILED_VERIFICATION_EXCEEDED'
         ) {
+          sendEvent('multiple failed verification attempt appeared');
           icon = require('@assets/images/behaviour-score/warning.webp');
           title = `Multiple failed attempts detected. Impersonation leads to ban`;
         } else if (interventionData.subtype === 'REPORTED_MULTIPLE_TIMES') {
+          sendEvent('reported many times appeared');
           title =
             'You’ve been reported many times. One more & your account will be banned.';
         } else if (
           interventionData.subtype === 'INAPPROPRIATE_MESSAGE_DETECTED'
         ) {
+          sendEvent('inappropriate message flagged appeared');
           title =
             '⚠️ Warning: Your message was flagged. One more could lead to a ban.';
         } else if (interventionData.subtype === 'FAILED_VERIFICATION_WARNING') {
+          sendEvent('failed verification attempt warning appeared');
           title = `Too many failed attempts. Try verifying with a clear photo.`;
         } else if (interventionData.subtype === 'AGE_RANGE_CHANGED') {
           title = getAgeRangeWarningMessage();

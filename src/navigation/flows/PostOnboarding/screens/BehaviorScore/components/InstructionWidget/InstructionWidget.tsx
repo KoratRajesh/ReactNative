@@ -10,6 +10,7 @@ import styles from './styles';
 import { FlatList } from 'react-native-gesture-handler';
 import { BoostScorActionType } from '../../types';
 import { PreferenceTypes } from '../../../Preferences/types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 type InstructionWidgetProps = {
   heading: string;
@@ -30,7 +31,18 @@ const InstructionWidget = ({
 }: InstructionWidgetProps) => {
   const navigation = useNavigation<PostOnboardingNavigationProp>();
 
+  const sendEvent = (section: string) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.BehaviourScore,
+      eventName: 'Quick action',
+      properties: {
+        section,
+      },
+    });
+  };
+
   const navigateToProfileEdit = (item: item) => {
+    sendEvent(item.action);
     if (item.action === BoostScorActionType.updateProfile) {
       navigation.navigate('UserProfile', {
         screen: 'UserProfileEdit',

@@ -249,7 +249,15 @@ const ScoreDetailScreen = ({ navigation }: Props) => {
                 progress={behaviourScoreData?.userBehaviourScore || 0}
               />
               <View>
-                <StyledText style={styles.headerInfoTitle} variant="h3">
+                <StyledText
+                  variant="h3"
+                  style={{
+                    color:
+                      (behaviourScoreData?.userBehaviourScore ?? 0) < 70
+                        ? colors.semantics.cinnamonRed
+                        : colors.semantics.typoGreen,
+                  }}
+                >
                   {getFlagMessage(behaviourScoreData?.userBehaviourScore || 0)}
                 </StyledText>
                 <StyledText variant="b2-m">

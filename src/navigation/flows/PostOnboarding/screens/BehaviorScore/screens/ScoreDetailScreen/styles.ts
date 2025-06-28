@@ -24,9 +24,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[3],
   },
-  headerInfoTitle: {
-    color: colors.semantics.cinnamonRed,
-  },
   headerInfoWrap: {
     backgroundColor: colors.primary.blueShadesBlue_11,
     gap: dimensions[4],
