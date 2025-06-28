@@ -33,26 +33,6 @@ import { RecentImpacts, RecentImpactsResponse } from '@api/v2/users/behaviourSco
 import { getInfotext } from '@navigation/helpers/BehaviorScore';
 import { getAge } from '@utils';
 
-//TODO: max 3 show if user want to check all then click see all
-const list: ScoreCheckListProps[] = [
-  {
-    color: colors.semantics.cinnamonRed,
-    score: '-10',
-    infoText:
-      'Swipe 10+ memes daily to help us learn your vibe for better matches',
-  },
-  {
-    color: colors.semantics.aquaGreen,
-    score: '5/10',
-    infoText: 'Complete your profile to get more likes than usual',
-  },
-  {
-    color: colors.semantics.aquaGreen,
-    score: '6/10',
-    infoText: 'Clear face photos = 10x higher matches. Upload now!',
-  },
-];
-
 const ScoreDetailScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const { data: behaviourScoreData } = useBehaviourScore();

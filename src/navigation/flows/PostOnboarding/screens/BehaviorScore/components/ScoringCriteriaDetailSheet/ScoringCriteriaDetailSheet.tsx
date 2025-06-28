@@ -15,6 +15,8 @@ import {
 } from '@api/v2/users/behaviourScore/types';
 import StatusChip from '../StatusChip';
 import { GradientBorderCircle } from '../../../UserProfile/screens/UserProfileOverview/components';
+import { useUserDetailsQuery } from '@hooks';
+import { getAge } from '@utils';
 
 const checkList: ScoreCheckListProps[] = [
   {
@@ -45,6 +47,8 @@ const renderItem = ({ item }: { item: ScoreCheckListProps }) => {
 };
 
 const ScoringCriteriaDetailSheet = ({ type, typeData }: Props) => {
+  const { data: userData } = useUserDetailsQuery();
+  console.log(">>userData", userData)
   const getItems = (): {
     title: string;
     icon: Source;
@@ -115,6 +119,23 @@ const ScoringCriteriaDetailSheet = ({ type, typeData }: Props) => {
     }
     return result;
   };
+  const getAgeRangeWarningMessage = (): string => {
+    if (!userData) return '';
+    const age = getAge(userData.dob) ?? 0;
+    const minAge = userData.matchWithMinAge;
+    const maxAge = userData.matchWithMaxAge;
+
+    const gapFromUserMin = Math.abs(age - minAge);
+    const gapFromUserMax = Math.abs(maxAge - age);
+    const ageRange = maxAge - minAge;
+    if (gapFromUserMin > 7 || gapFromUserMax > 7) {
+      return `You're ${age} but you’re looking for ${minAge}-${maxAge}? Set age near ${age} for safer matches.`;
+    }
+    if (ageRange > 7) {
+      return `You’re looking for ${minAge}-${maxAge}? Age range is too wide for quality matching.`;
+    }
+    return `Perfect! You’ve picked a great match range 👍`;
+  };
   const getCheckList = (): {
     color: string;
     score: string;
@@ -125,29 +146,135 @@ const ScoringCriteriaDetailSheet = ({ type, typeData }: Props) => {
       case ScoringCriteriaType.ProfileQuality:
         const profileChecklistScore = (typeData as ProfileQualitySection)?.profileCompletion?.checklistScore || 0;
         const profilelistState = (typeData as ProfileQualitySection)?.profileCompletion?.checklistState || "LOW";
+        const matchAgeRangeChecklistScore = (typeData as ProfileQualitySection)?.matchAgeRange?.checklistScore || 0;
+        const matchAgeRangeChecklistState = (typeData as ProfileQualitySection)?.matchAgeRange?.checklistState || "LOW";
+        const profileCompletionImprovable = (typeData as ProfileQualitySection)?.profileCompletion?.improvable || 0;
+        const facePhotoUploadChecklistScore = (typeData as ProfileQualitySection)?.facePhotoUpload?.checklistScore || 0;
+        const facePhotoUploadChecklistState = (typeData as ProfileQualitySection)?.facePhotoUpload?.checklistState || "LOW";
+        const facePhotoUploadImprovable = (typeData as ProfileQualitySection)?.facePhotoUpload?.improvable || 0;
+        let infoText = "";
+        if (profileCompletionImprovable === 0) {
+          infoText = "Woohoo! Your completed profile is in the top 5%  🎉"
+        } else {
+          if (userData?.gender?.toLowerCase() === "male") {
+            infoText = "Complete your profile to get more likes than usual";
+          } else {
+            infoText = "Complete your profile to get better matches than usual";
+          }
+        }
         result.push({
-          color: colors.semantics.aquaGreen,
-          score: "",//String(profileCompletionImprovable),
-          infoText: 'complete profiles get more likes than usual',
+          color: profilelistState === "GOOD" ? colors.semantics.aquaGreen : colors.semantics.cinnamonRedRed_1,
+          score: profileChecklistScore.toString(),
+          infoText: infoText,
+        });
+        result.push({
+          color: matchAgeRangeChecklistState === "GOOD" ? colors.semantics.aquaGreen : colors.semantics.cinnamonRedRed_1,
+          score: matchAgeRangeChecklistScore.toString(),
+          infoText: getAgeRangeWarningMessage(),
+        });
+        result.push({
+          color: facePhotoUploadChecklistState === "GOOD" ? colors.semantics.aquaGreen : colors.semantics.cinnamonRedRed_1,
+          score: facePhotoUploadChecklistScore.toString(),
+          infoText: facePhotoUploadImprovable == 0 ? "Yayy! Well done adding photos, your profile is now 10x better." : "Clear face photos = 10x higher matches. Upload now!",
         });
         break;
       case ScoringCriteriaType.MemeSwipes:
-        const memeChecklistScore = (typeData as MemeSwipeSection)?.normalMemeSwipe?.checklistScore || 0;
-        const memeChecklistState = (typeData as MemeSwipeSection)?.normalMemeSwipe?.checklistState || "LOW";
-        result.push({
-          color: colors.semantics.aquaGreen,
-          score: "",//String(normalMemeSwipeImprovable),
-          infoText: 'Swipe a few memes now',
-        });
+        const normalMemeChecklistScore = (typeData as MemeSwipeSection)?.normalMemeSwipe?.checklistScore || 0;
+        const normalMemeChecklistState = (typeData as MemeSwipeSection)?.normalMemeSwipe?.checklistState || "LOW";
+        const notmalMemeChecklistImprovable = (typeData as MemeSwipeSection)?.normalMemeSwipe?.improvable || 0;
+        const unidirectionalMemeChecklistScore = (typeData as MemeSwipeSection)?.unidirectionalMemeSwipe?.checklistScore || 0;
+        const unidirectionalMemeChecklistState = (typeData as MemeSwipeSection)?.unidirectionalMemeSwipe?.checklistState || "LOW";
+        const unidirectionalMemeChecklistImprovable = (typeData as MemeSwipeSection)?.unidirectionalMemeSwipe?.improvable || 0;
+        const rageMemeChecklistScore = (typeData as MemeSwipeSection)?.rageMemeSwipe?.checklistScore || 0;
+        const rageMemeChecklistState = (typeData as MemeSwipeSection)?.rageMemeSwipe?.checklistState || "LOW";
+        const rageMemeChecklistImprovable = (typeData as MemeSwipeSection)?.rageMemeSwipe?.improvable || 0;
+        if(notmalMemeChecklistImprovable===0){
+          result.push({
+            color: normalMemeChecklistState === "GOOD" ? colors.semantics.aquaGreen : colors.semantics.cinnamonRedRed_1,
+            score: normalMemeChecklistScore.toString(),
+            infoText: 'Great job swiping memes today. We are learning your humor & trends.',
+          });
+        }else{
+          result.push({
+            color: normalMemeChecklistState === "GOOD" ? colors.semantics.aquaGreen : colors.semantics.cinnamonRedRed_1,
+            score: normalMemeChecklistScore.toString(),
+            infoText: 'Swipe 10+ memes daily to help us learn your vibe for better matches',
+          });
+        }
+        if(rageMemeChecklistImprovable===0){
+          result.push({
+            color: rageMemeChecklistState === "GOOD" ? colors.semantics.aquaGreen : colors.semantics.cinnamonRedRed_1,
+            score: rageMemeChecklistScore.toString(),
+            infoText: 'Don’t swipe memes in a rush. React  honestly!',
+          });
+        }else{
+          result.push({
+            color: rageMemeChecklistState === "GOOD" ? colors.semantics.aquaGreen : colors.semantics.cinnamonRedRed_1,
+            score: rageMemeChecklistScore.toString(),
+            infoText: 'Rushed swipes detected. swiping too quickly will affect your match quality',
+          });
+        }
+        if(unidirectionalMemeChecklistImprovable===0){
+          result.push({
+            color: unidirectionalMemeChecklistState === "GOOD" ? colors.semantics.aquaGreen : colors.semantics.cinnamonRedRed_1,
+            score: unidirectionalMemeChecklistScore.toString(),
+            infoText: 'We have 3 meme swipes Lol ➡️, Meh ⬅️, Relate ⬆️  try all! Show us your taste',
+          });
+        }else{
+          result.push({
+            color: unidirectionalMemeChecklistState === "GOOD" ? colors.semantics.aquaGreen : colors.semantics.cinnamonRedRed_1,
+            score: unidirectionalMemeChecklistScore.toString(),
+            infoText: 'Only <right> swipe detected. Did you know there are 3 swipe gestures Lol ➡️, Meh ⬅️, Relate ⬆️',
+          });
+        }
         break;
       case ScoringCriteriaType.TrustSafety:
-        const trustSafetyChecklistScore = (typeData as TrustSafetySection)?.profileVerificationSuccess?.checklistScore || 0;
-        const trustSafetyChecklistState = (typeData as TrustSafetySection)?.profileVerificationSuccess?.checklistState || "LOW";
-        result.push({
-          color: colors.semantics.aquaGreen,
-          score: "",//String(normalMemeSwipeImprovable),
-          infoText: 'Swipe a few memes now',
-        });
+        const trustSafetyProfileVerificationSuccessChecklistScore = (typeData as TrustSafetySection)?.profileVerificationSuccess?.checklistScore || 0;
+        const trustSafetyProfileVerificationSuccessChecklistState = (typeData as TrustSafetySection)?.profileVerificationSuccess?.checklistState || "LOW";
+        const trustSafetyProfileVerificationSuccessImprovable = (typeData as TrustSafetySection)?.profileVerificationSuccess?.improvable || 0;
+        const trustSafetyProfileVerificationAttemptsChecklistScore = (typeData as TrustSafetySection)?.profileVerificationAttempts?.checklistScore || 0;
+        const trustSafetyProfileVerificationAttemptsChecklistState = (typeData as TrustSafetySection)?.profileVerificationAttempts?.checklistState || "LOW";
+        // const trustSafetyProfileVerificationAttemptsImprovable = (typeData as TrustSafetySection)?.profileVerificationAttempts?.improvable || 0;
+        const trustSafetyProfileVerificationAttemptsCurrentScore = (typeData as TrustSafetySection)?.profileVerificationAttempts?.currentScore || 0;
+        const trustSafetyProfileReportedChecklistScore = (typeData as TrustSafetySection)?.profileReports?.checklistScore || 0;
+        const trustSafetyProfileReportedChecklistState = (typeData as TrustSafetySection)?.profileReports?.checklistState || "LOW";
+        const trustSafetyProfileReportedImprovable = (typeData as TrustSafetySection)?.profileReports?.improvable || 0;
+        //profile verified
+        if(trustSafetyProfileVerificationSuccessImprovable===0){
+          result.push({
+            color: trustSafetyProfileVerificationSuccessChecklistState === "GOOD" ? colors.semantics.aquaGreen : colors.semantics.cinnamonRedRed_1,
+            score: trustSafetyProfileVerificationSuccessChecklistScore.toString(),
+            infoText: 'Verification completed ✅ Your profile now builds more trust.',
+          });
+        }else{
+          if(trustSafetyProfileVerificationAttemptsCurrentScore>0){
+
+            result.push({
+              color: trustSafetyProfileVerificationAttemptsChecklistState === "GOOD" ? colors.semantics.aquaGreen : colors.semantics.cinnamonRedRed_1,
+              score: trustSafetyProfileVerificationAttemptsChecklistScore.toString(),
+              infoText: 'Verify your profile now. Build trust & stand out from the rest.',
+            });
+          }else{
+            result.push({
+              color: trustSafetyProfileVerificationAttemptsChecklistState === "GOOD" ? colors.semantics.aquaGreen : colors.semantics.cinnamonRedRed_1,
+              score: trustSafetyProfileVerificationAttemptsChecklistScore.toString(),
+              infoText: 'Too many failed attempts. Try verifying with a clearer photo.',
+            });
+          }
+        }
+        if(trustSafetyProfileReportedImprovable===0){
+          result.push({
+            color: trustSafetyProfileReportedChecklistState === "GOOD" ? colors.semantics.aquaGreen : colors.semantics.cinnamonRedRed_1,
+            score: trustSafetyProfileReportedChecklistScore.toString(),
+            infoText: 'No reports so far. Your profile is on track.',
+          });
+        }else{
+          result.push({
+            color: trustSafetyProfileReportedChecklistState === "GOOD" ? colors.semantics.aquaGreen : colors.semantics.cinnamonRedRed_1,
+            score: trustSafetyProfileReportedChecklistScore.toString(),
+            infoText: '<n> people reported you. Improve your behavior or you will get banned',
+          });
+        }
         break;
     }
     return result;
@@ -158,7 +285,7 @@ const ScoringCriteriaDetailSheet = ({ type, typeData }: Props) => {
         <GradientBorderCircle score={typeData?.sectionSum.toString() || "0"} />
         <View style={styles.headerInside}>
           <StyledText variant="h3">{type}</StyledText>
-          <StatusChip status={typeData?.status=="LOW"?"Low":"Good"} />
+          <StatusChip status={typeData?.status == "LOW" ? "Low" : "Good"} />
         </View>
       </View>
       <InstructionWidget heading={'Boost your score now'} items={getItems()} />
@@ -172,7 +299,7 @@ const ScoringCriteriaDetailSheet = ({ type, typeData }: Props) => {
         </View>
         <FlatList
           contentContainerStyle={styles.listWrapper}
-          data={checkList}
+          data={getCheckList()}
           renderItem={renderItem}
           scrollEnabled={false}
           showsVerticalScrollIndicator={false}

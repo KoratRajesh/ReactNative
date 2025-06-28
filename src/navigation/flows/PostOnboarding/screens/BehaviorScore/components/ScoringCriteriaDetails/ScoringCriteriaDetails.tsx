@@ -239,7 +239,7 @@ const InsightCard = ({
                 <StatusChip status={item.status} />
               </View>
               <StyledText style={styles.cardDescription} variant="b2-m">
-                {item.description}
+                {isGood ? item.descriptionGood : item.descriptionLow}
               </StyledText>
             </View>
             <View style={styles.cardRight}>
