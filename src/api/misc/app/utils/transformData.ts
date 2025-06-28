@@ -36,69 +36,6 @@ const transformInitData = (rawData: Init_Raw) => {
       couponCode: rawData.swiggy_valentines_campaign_details.coupon_code,
       linkUrl: rawData.swiggy_valentines_campaign_details.link_url,
     },
-    behaviorScoreMap: rawData.behavior_score_map
-      ? {
-          memeSwipe: rawData.behavior_score_map.meme_swipe
-            ? {
-                total: rawData.behavior_score_map.meme_swipe.total,
-                parameters: rawData.behavior_score_map.meme_swipe.parameters
-                  ? {
-                      normalMemeSwipe:
-                        rawData.behavior_score_map.meme_swipe.parameters
-                          .normal_meme_swipe,
-                      unidirectionalMemeSwipe:
-                        rawData.behavior_score_map.meme_swipe.parameters
-                          .unidirectional_meme_swipe,
-                      rageMemeSwipe:
-                        rawData.behavior_score_map.meme_swipe.parameters
-                          .rage_meme_swipe,
-                    }
-                  : undefined,
-              }
-            : undefined,
-          profileQuality: rawData.behavior_score_map.profile_quality
-            ? {
-                total: rawData.behavior_score_map.profile_quality.total,
-                parameters: rawData.behavior_score_map.profile_quality
-                  .parameters
-                  ? {
-                      matchAgeRange:
-                        rawData.behavior_score_map.profile_quality.parameters
-                          .match_age_range,
-                      facePhotoUpload:
-                        rawData.behavior_score_map.profile_quality.parameters
-                          .face_photo_upload,
-                      profileCompletion:
-                        rawData.behavior_score_map.profile_quality.parameters
-                          .profile_completion,
-                    }
-                  : undefined,
-              }
-            : undefined,
-          trustAndSafety: rawData.behavior_score_map.trust_and_safety
-            ? {
-                total: rawData.behavior_score_map.trust_and_safety.total,
-                parameters: rawData.behavior_score_map.trust_and_safety
-                  .parameters
-                  ? {
-                      profileVerificationSuccess:
-                        rawData.behavior_score_map.trust_and_safety.parameters
-                          .profile_verification_success,
-                      profileVerificationAttempts:
-                        rawData.behavior_score_map.trust_and_safety.parameters
-                          .profile_verification_attempts,
-                      profileReports:
-                        rawData.behavior_score_map.trust_and_safety.parameters
-                          .profile_reports,
-                      nsfwMessage:
-                        rawData.behavior_score_map.trust_and_safety.parameters
-                          .nsfw_message,
-                    }
-                  : undefined,
-              }
-            : undefined,
-        }
-      : undefined,
     onboardingProfilePhotoGuide: {
       male: rawData.onboarding_profile_photo_guide.Male,
       female: rawData.onboarding_profile_photo_guide.Female,
