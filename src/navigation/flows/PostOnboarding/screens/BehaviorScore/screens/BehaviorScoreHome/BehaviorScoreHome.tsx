@@ -40,7 +40,7 @@ import { getAge } from '@utils';
 import { getInfoTextArray } from '../../components/ScoreCheckListTile/ScoreCheckListTile';
 
 const ForWomenText = 'Higher score = Higher chance\nto get quality matches';
-const ForMenText = 'HigHigher score = Higher chance\nto get more matches';
+const ForMenText = 'Higher score = Higher chance\nto get more matches';
 const AnimatedLottie = Animated.createAnimatedComponent(LottieView);
 
 const BehaviorScoreHome = ({ navigation }: Props) => {

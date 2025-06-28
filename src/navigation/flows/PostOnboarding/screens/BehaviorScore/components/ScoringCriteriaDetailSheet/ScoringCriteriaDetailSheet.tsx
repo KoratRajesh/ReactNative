@@ -366,19 +366,12 @@ const ScoringCriteriaDetailSheet = ({ type, typeData, onClose }: Props) => {
           const trustSafetyProfileVerificationSuccessChecklistState =
             (typeData as TrustSafetySection)?.profileVerificationSuccess
               ?.checklistState || 'LOW';
-          const trustSafetyProfileVerificationSuccessImprovable =
-            (typeData as TrustSafetySection)?.profileVerificationSuccess
-              ?.improvable || 0;
           const trustSafetyProfileVerificationAttemptsChecklistScore =
             (typeData as TrustSafetySection)?.profileVerificationAttempts
               ?.checklistScore || 0;
           const trustSafetyProfileVerificationAttemptsChecklistState =
             (typeData as TrustSafetySection)?.profileVerificationAttempts
               ?.checklistState || 'LOW';
-          // const trustSafetyProfileVerificationAttemptsImprovable = (typeData as TrustSafetySection)?.profileVerificationAttempts?.improvable || 0;
-          const trustSafetyProfileVerificationAttemptsCurrentScore =
-            (typeData as TrustSafetySection)?.profileVerificationAttempts
-              ?.currentScore || 0;
           const trustSafetyProfileReportedChecklistScore =
             (typeData as TrustSafetySection)?.profileReports?.checklistScore ||
             0;
@@ -388,7 +381,17 @@ const ScoringCriteriaDetailSheet = ({ type, typeData, onClose }: Props) => {
           const trustSafetyProfileReportedImprovable =
             (typeData as TrustSafetySection)?.profileReports?.improvable || 0;
           //profile verified
-          if (trustSafetyProfileVerificationSuccessImprovable === 0) {
+
+          const profileVerificationAttemptCurrentScrore = (
+            typeData as TrustSafetySection
+          )?.profileVerificationAttempts?.currentScore;
+          const profileVerificationSuccessCurrentScore = (
+            typeData as TrustSafetySection
+          )?.profileVerificationSuccess?.currentScore;
+          if (
+            profileVerificationSuccessCurrentScore > 0 &&
+            profileVerificationAttemptCurrentScrore > 0
+          ) {
             result.push({
               color:
                 trustSafetyProfileVerificationSuccessChecklistState === 'GOOD'
@@ -399,32 +402,48 @@ const ScoringCriteriaDetailSheet = ({ type, typeData, onClose }: Props) => {
               infoText:
                 'Verification completed ✅ Your profile now builds more trust.',
             });
-          } else {
-            if (trustSafetyProfileVerificationAttemptsCurrentScore > 0) {
-              result.push({
-                color:
-                  trustSafetyProfileVerificationAttemptsChecklistState ===
-                  'GOOD'
-                    ? colors.semantics.aquaGreen
-                    : colors.semantics.cinnamonRedRed_1,
-                score:
-                  trustSafetyProfileVerificationAttemptsChecklistScore.toString(),
-                infoText:
-                  'Verify your profile now. Build trust & stand out from the rest.',
-              });
-            } else {
-              result.push({
-                color:
-                  trustSafetyProfileVerificationAttemptsChecklistState ===
-                  'GOOD'
-                    ? colors.semantics.aquaGreen
-                    : colors.semantics.cinnamonRedRed_1,
-                score:
-                  trustSafetyProfileVerificationAttemptsChecklistScore.toString(),
-                infoText:
-                  'Too many failed attempts. Try verifying with a clearer photo.',
-              });
-            }
+          } else if (
+            profileVerificationSuccessCurrentScore > 0 &&
+            profileVerificationAttemptCurrentScrore === 0
+          ) {
+            result.push({
+              color:
+                trustSafetyProfileVerificationSuccessChecklistState === 'GOOD'
+                  ? colors.semantics.aquaGreen
+                  : colors.semantics.cinnamonRedRed_1,
+              score:
+                trustSafetyProfileVerificationSuccessChecklistScore.toString(),
+              infoText:
+                'Verification completed ✅ Your profile now builds more trust.',
+            });
+          } else if (
+            profileVerificationSuccessCurrentScore === 0 &&
+            profileVerificationAttemptCurrentScrore > 0
+          ) {
+            result.push({
+              color:
+                trustSafetyProfileVerificationAttemptsChecklistState === 'GOOD'
+                  ? colors.semantics.aquaGreen
+                  : colors.semantics.cinnamonRedRed_1,
+              score:
+                trustSafetyProfileVerificationAttemptsChecklistScore.toString(),
+              infoText:
+                'Verify your profile now. Build trust & stand out from the rest.',
+            });
+          } else if (
+            profileVerificationSuccessCurrentScore === 0 &&
+            profileVerificationAttemptCurrentScrore === 0
+          ) {
+            result.push({
+              color:
+                trustSafetyProfileVerificationAttemptsChecklistState === 'GOOD'
+                  ? colors.semantics.aquaGreen
+                  : colors.semantics.cinnamonRedRed_1,
+              score:
+                trustSafetyProfileVerificationAttemptsChecklistScore.toString(),
+              infoText:
+                'Too many failed attempts. Try verifying with a clearer photo.',
+            });
           }
           if (trustSafetyProfileReportedImprovable === 0) {
             result.push({
