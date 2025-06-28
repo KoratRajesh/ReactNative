@@ -269,7 +269,8 @@ const TipsToBecomeGreenFlagView = ({
           />
           <ArrowIcon color={colors.background.tidalGreen} size={16} />
         </View>
-        {recentImpact?.event ? <StyledText style={styles.infoText} variant="b2-m">
+        {recentImpact?.event ? (
+          <StyledText style={styles.infoText} variant="b2-m">
             {getInfotext(
               recentImpact?.event,
               recentImpact?.checklistState,
@@ -277,7 +278,8 @@ const TipsToBecomeGreenFlagView = ({
               data?.matchWithMinAge || 0,
               data?.matchWithMaxAge || 0
             )}
-          </StyledText> : null}
+          </StyledText>
+        ) : null}
       </View>
     </Pressable>
   );

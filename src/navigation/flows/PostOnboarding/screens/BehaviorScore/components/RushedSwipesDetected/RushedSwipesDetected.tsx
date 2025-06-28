@@ -14,8 +14,13 @@ import { useState } from 'react';
 import { colors } from '@foundation';
 import GradientProgressRing from '../GradientProgressRing';
 import { Props } from './types';
+import { useBehaviourScore } from '@hooks';
 
-const RushedSwipesDetected = ({ onClose, onPressProgress }: Props) => {
+const RushedSwipesDetected = ({
+  onClose,
+  onPressProgress,
+  oldScore,
+}: Props) => {
   const [isCloseEnable, setIsCloseEnable] = useState(false);
   const onTapOutside = () => {
     if (isCloseEnable) onClose();
@@ -23,6 +28,10 @@ const RushedSwipesDetected = ({ onClose, onPressProgress }: Props) => {
   const onTimeout = () => {
     setIsCloseEnable(true);
   };
+
+  const { data: behaviourScoreData } = useBehaviourScore();
+  const newScore = behaviourScoreData?.userBehaviourScore ?? 0;
+  const diff = newScore - oldScore;
 
   return (
     <Pressable style={styles.outerWrapper} onPress={onTapOutside}>
@@ -51,7 +60,10 @@ const RushedSwipesDetected = ({ onClose, onPressProgress }: Props) => {
           </StyledText>
           <Pressable style={styles.scoreInfo} onPress={onPressProgress}>
             <View style={styles.honestSwipeInfo}>
-              <RenderProgressScore increasedBy={10} progressScore={60} />
+              <RenderProgressScore
+                increasedBy={diff}
+                progressScore={newScore}
+              />
               <StyledText style={styles.honestSwipeText} variant="b1-mi">
                 Honest swipes = Better matches
               </StyledText>

@@ -2860,7 +2860,10 @@ const PostOnboardingFlow = () => {
           (data: InterventionQueryData) => {
             return {
               ...data,
-              showRushedSwipesDetected: true,
+              showUnidirectionalSwipeDetected: {
+                showIntervention: true,
+                oldScore: oldScore,
+              },
             };
           }
         );
@@ -2886,6 +2889,7 @@ const PostOnboardingFlow = () => {
         const progress = newScore - diff;
 
         let title = '';
+        let icon: undefined | number = undefined;
         if (interventionData.subtype === 'MIN_DAILY_SWIPES_DETECTED') {
           title =
             'Great job swiping memes today. We are learning your humor & trends.';
@@ -2899,6 +2903,7 @@ const PostOnboardingFlow = () => {
         } else if (
           interventionData.subtype === 'FAILED_VERIFICATION_EXCEEDED'
         ) {
+          icon = require('@assets/images/behaviour-score/warning.webp');
           title = `Multiple failed attempts detected. Impersonation leads to ban`;
         } else if (interventionData.subtype === 'REPORTED_MULTIPLE_TIMES') {
           title =
@@ -2918,6 +2923,7 @@ const PostOnboardingFlow = () => {
           progress: progress,
           increasedBy: diff,
           duration: 8000,
+          localImage: icon,
           imageIconStyle: { width: 30, height: 30 },
         });
       }

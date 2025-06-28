@@ -167,7 +167,7 @@ const BehaviorScoreToast = ({
               { transform: [{ translateY: translateYY }] },
             ]}
           >
-            <OutlinedText variant="h4"> {items[index]}</OutlinedText>
+            <OutlinedText variant="h4">{items[index]}</OutlinedText>
             <OutlinedText variant="h4">{items[index + 1]}</OutlinedText>
           </RNAnimated.View>
         </View>
@@ -302,14 +302,11 @@ const UniDirectionText = ({ direction }: { direction: string }) => {
         color: colors.primary.blueShadesBlue_4,
       },
     },
-    {
-      text: ' ⬆️ . Use all swipes to help us learn your vibe for better matching.',
-    },
   ];
   return (
-    <StyledText style={{ textAlign: 'center' }}>
+    <StyledText numberOfLines={2} style={{ textAlign: 'left' }} variant="b2-m">
       {title.map((item, index) => (
-        <StyledText key={index + item.text} style={item.style} variant="b1-m">
+        <StyledText key={index + item.text} style={item.style}>
           {item.text}
         </StyledText>
       ))}

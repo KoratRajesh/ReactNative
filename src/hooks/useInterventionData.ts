@@ -25,7 +25,10 @@ export type QueryData = {
     photoUrl: string;
   };
   showFreeComplimentCard: boolean;
-  showRushedSwipesDetected: boolean;
+  showRushedSwipesDetected: {
+    showIntervention: boolean;
+    oldScore: number;
+  };
   showUnidirectionalSwipeDetected: {
     showIntervention: boolean;
     direction: 'left' | 'right' | 'relate';

@@ -3,6 +3,7 @@ import { borderRadii, colors, dimensions } from '@foundation';
 
 export const styles = StyleSheet.create({
   animatedWrapper: {
+    alignItems: 'center',
     justifyContent: 'flex-start',
   },
   centerContent: {
@@ -30,9 +31,8 @@ export const styles = StyleSheet.create({
     width: dimensions[13],
   },
   imageStyle: {
-    borderRadius: borderRadii.full,
-    height: dimensions[5],
-    width: dimensions[5],
+    aspectRatio: 1,
+    height: dimensions[7],
   },
   outerContainer: {
     marginBottom: dimensions[11],

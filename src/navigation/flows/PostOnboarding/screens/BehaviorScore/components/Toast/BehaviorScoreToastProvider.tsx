@@ -42,6 +42,7 @@ const BehaviorScoreToastProvider: React.FC<BehaviorScoreToastProviderProps> = ({
             progress={toastState.config.progress}
             remoteImage={toastState.config.remoteImage || ''}
             title={toastState.config.title}
+            uniDirection={toastState.config.uniDirection}
             onDismiss={handleDismiss}
           />
         </View>

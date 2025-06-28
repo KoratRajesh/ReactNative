@@ -205,19 +205,22 @@ const MemeSwipeScreen = () => {
   };
 
   useEffect(() => {
-    if (interventionData?.showRushedSwipesDetected) {
+    if (interventionData?.showRushedSwipesDetected?.showIntervention) {
+      setOldScore(interventionData?.showRushedSwipesDetected.oldScore);
       setIsRushedSwipesDetected(true);
       queryClient.setQueryData(
         QueryKeyGenerator.Intervention(),
         (data: InterventionQueryData) => {
           return {
             ...data,
-            showRushedSwipesDetected: false,
+            showRushedSwipesDetected: {
+              showIntervention: false,
+            },
           };
         }
       );
     } else if (
-      interventionData?.showUnidirectionalSwipeDetected.showIntervention
+      interventionData?.showUnidirectionalSwipeDetected?.showIntervention
     ) {
       setSwipeDirection(
         interventionData?.showUnidirectionalSwipeDetected.direction
@@ -648,6 +651,7 @@ const MemeSwipeScreen = () => {
         visible={isRushedSwipesDetected ? isFocused : false}
       >
         <RushedSwipesDetected
+          oldScore={oldScore}
           onClose={() => {
             setIsRushedSwipesDetected(false);
           }}
