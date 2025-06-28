@@ -2839,7 +2839,6 @@ const PostOnboardingFlow = () => {
 
   const { data: scoreData, refetch: updateScore } = useBehaviourScore();
   const showBehaviourScoreToast = async (interventionData: Intervention) => {
-    console.log('====> ' + JSON.stringify(interventionData));
     const oldScore = scoreData?.userBehaviourScore ?? 0;
     if (
       interventionData.subtype === 'RAGE_SWIPE_WARNING' ||
