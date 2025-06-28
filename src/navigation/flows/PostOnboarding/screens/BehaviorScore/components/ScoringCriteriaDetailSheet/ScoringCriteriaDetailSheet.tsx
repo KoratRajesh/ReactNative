@@ -253,7 +253,7 @@ const ScoringCriteriaDetailSheet = ({ type, typeData }: Props) => {
             infoText: '',
             infoTextArray: [
               {
-                text: 'Only <right> swipe detected. Did you know there are 3 swipe gestures ',
+                text: 'Only one swipe direction detected. Did you know there are 3 swipe gestures ',
               },
               {
                 text: 'Lol ',
@@ -324,7 +324,7 @@ const ScoringCriteriaDetailSheet = ({ type, typeData }: Props) => {
           result.push({
             color: trustSafetyProfileReportedChecklistState === "GOOD" ? colors.semantics.aquaGreen : colors.semantics.cinnamonRedRed_1,
             score: trustSafetyProfileReportedChecklistScore.toString(),
-            infoText: '<n> people reported you. Improve your behavior or you will get banned',
+            infoText: 'Multiple people reported you. Improve your behavior or you will get banned',
           });
         }
         break;

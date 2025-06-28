@@ -21,7 +21,7 @@ export const getInfotext = (
     case RecentImpacts.FAILED_VERIFICATION_ATTEMPTS:
       return 'Too many failed attempts. Try verifying with a clearer photo.';
     case RecentImpacts.PROFILE_REPORTS:
-      return '<3> people reported you. Improve your behavior or you will get banned';
+      return 'Multiple people reported you. Improve your behavior or you will get banned';
     case RecentImpacts.NSFW_MESSAGE:
       return '⚠️ Warning: Inappropriate message detected. Improve your behavior or you will get banned';
     case RecentImpacts.ABNORMAL_AGE_RANGE:
@@ -72,7 +72,7 @@ export const getInfotext = (
       }
       return [
         {
-          text: 'Only <right> swipe detected. Did you know there are 3 swipe gestures ',
+          text: 'Only one swipe direction detected. Did you know there are 3 swipe gestures ',
         },
         {
           text: 'Lol ',
