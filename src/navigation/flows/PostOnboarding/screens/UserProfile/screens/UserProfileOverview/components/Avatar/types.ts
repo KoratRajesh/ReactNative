@@ -1,7 +1,4 @@
-import type { SharedValue } from 'react-native-reanimated';
-
 export interface Props {
-  collapseProgress: Readonly<SharedValue<number>>;
   onPress?: () => void;
   avatarSize?: number;
   editIconSize?: number;

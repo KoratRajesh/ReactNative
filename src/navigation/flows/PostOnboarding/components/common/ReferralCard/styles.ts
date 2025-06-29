@@ -1,4 +1,4 @@
-import { colors, dimensions, newColors } from '@foundation';
+import { borderRadii, colors, dimensions, newColors } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -9,6 +9,9 @@ const styles = StyleSheet.create({
     gap: dimensions[1],
     paddingVertical: dimensions[3],
   },
+  footerWrap: {
+    alignItems: 'center',
+  },
   homieImage: {
     height: 52,
     width: 60,
@@ -18,11 +21,19 @@ const styles = StyleSheet.create({
     height: dimensions[4],
   },
   innerWrapper: {
+    alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[3],
-    padding: dimensions[4],
+    padding: dimensions[3],
+  },
+  plInsideWrapper: {
+    backgroundColor: newColors.background.backgroundWhite,
+    borderRadius: borderRadii.sm,
   },
   plane: { height: 32, position: 'absolute', right: -4, top: -4, width: 46 },
+  plwrapper: {
+    gap: dimensions[3],
+  },
   title: { color: colors.typography.onyx, flexWrap: 'wrap' },
   titleTextContainer: { flexDirection: 'column', flex: 1, gap: dimensions[1] },
   wrapper: {

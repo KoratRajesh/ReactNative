@@ -1,4 +1,4 @@
-import { borderRadii, colors, dimensions } from '@foundation';
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -8,6 +8,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 4,
     paddingVertical: dimensions[3],
+  },
+  footerWrap: {
+    alignItems: 'center',
   },
   icon: {
     aspectRatio: 1,
@@ -19,10 +22,15 @@ const styles = StyleSheet.create({
   image: { flex: 1 },
   imageWrapper: {
     aspectRatio: 2 / 3,
-    borderRadius: 8,
+    borderColor: colors.divider.dividerBlueDiv,
+    borderRadius: borderRadii.xs,
+    borderWidth: borderWidths.thin,
     height: 120,
     marginRight: 8,
     overflow: 'hidden',
+  },
+  insideWrapper: {
+    backgroundColor: colors.background.white,
   },
   instaIcon: {
     aspectRatio: 1,
@@ -31,10 +39,27 @@ const styles = StyleSheet.create({
   lastImageStyles: {
     paddingRight: 8,
   },
+  leftOverlay: {
+    bottom: 0,
+    left: 0,
+    position: 'absolute',
+    top: 0,
+    width: dimensions[7],
+  },
+  linearGradient: {
+    ...StyleSheet.absoluteFillObject,
+  },
   postsWrapper: {
     flexDirection: 'row',
     gap: dimensions[3],
     paddingVertical: dimensions[4],
+  },
+  rightOverlay: {
+    bottom: 0,
+    position: 'absolute',
+    right: 0,
+    top: 0,
+    width: dimensions[7],
   },
   stories: {
     aspectRatio: 1,
@@ -44,16 +69,14 @@ const styles = StyleSheet.create({
   storiesWrapper: {
     flexDirection: 'column',
     gap: dimensions[1],
-    marginLeft: dimensions[4],
-    marginRight: dimensions[3],
+    marginHorizontal: dimensions[4],
+  },
+  title: {
+    color: colors.typography.vampireBlack,
+    paddingLeft: dimensions[5],
   },
   wrapper: {
-    backgroundColor: colors.background.white,
-    borderColor: colors.divider.dividerBlueDiv,
-    borderRadius: dimensions[5],
-    borderWidth: 1.2,
-    marginLeft: dimensions[5],
-    marginRight: dimensions[5],
+    gap: dimensions[3],
   },
 });
 

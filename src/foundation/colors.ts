@@ -51,6 +51,7 @@ const colors = {
     gShadesGreen_7: '#E1FF87',
     gShadesGreen_8: '#F5FFD6',
     gShadesGreen_9: '#EDFAC5',
+    gShadesGreen_10: '#FAFFEB',
     greenBorderDark: '#1A3239',
   },
   monoVariants: {
@@ -82,10 +83,13 @@ const colors = {
     cta: '#1576B8',
   },
   semantics: {
+    typoRed: '#BA2512',
+    typoGreen: '#19784A',
     neumRed: '#F0CEC7',
     cinnamonRed: '#EA3822',
     cinnamonRedRed_1: '#FFA59A',
     cinnamonRedRed_2: '#FFE2DF',
+    cinnamonRedRed_3: '#FFF1F0',
     aquaGreen: '#20905A',
     aquaGreenGreen_1: '#5FD8A0',
     aquaGreenGreen_2: '#D1F4DF',

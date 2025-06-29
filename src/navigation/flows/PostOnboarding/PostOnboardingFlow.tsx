@@ -42,6 +42,7 @@ import {
   MemePersonalityInsights,
   MatchFeedbackScreen,
   MediaPreviewsScreen,
+  BehaviorScoreScreen,
 } from './screens';
 
 import {
@@ -108,6 +109,7 @@ import {
   useAIPromptsQuery,
   useAuth,
   useAvailableCommunitiesQuery,
+  useBehaviourScore,
   useFetchAvailableItems,
   useFetchInitData,
   useFetchOfferProducts,
@@ -134,6 +136,7 @@ import {
   NotificationHandler,
   QueryKeyGenerator,
   checkInstalledApps,
+  getAge,
 } from '@utils';
 import { useQueryClient } from '@providers';
 import {
@@ -180,6 +183,10 @@ import usePaginatedMemeInsightsQuery, {
 } from '@hooks/meme-insights/usePaginatedMemeInsightsQuery';
 import { setUserIdentifier } from '@embrace-io/react-native';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
+import {
+  behaviorScoreToast,
+  BehaviorScoreToastProvider,
+} from './screens/BehaviorScore/components/Toast';
 import useNavigationStateQuery from '@hooks/useNavigationStateQuery';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
@@ -369,6 +376,10 @@ const screenConfig = [
     options: {
       animation: 'slide_from_bottom',
     },
+  },
+  {
+    name: 'BehaviorScore',
+    component: BehaviorScoreScreen,
   },
 ] as const;
 
@@ -2676,6 +2687,8 @@ const PostOnboardingFlow = () => {
               interventionData.subtype === 'FREE_COMPLIMENT'
             ) {
               onFreeComplimentAdd();
+            } else if (interventionData.type === 'USER_BEHAVIOUR') {
+              showBehaviourScoreToast(interventionData);
             }
             if (!interventionData.is_consumed) {
               const currentTimeStamp = Date.now();
@@ -2817,279 +2830,443 @@ const PostOnboardingFlow = () => {
     []
   );
 
+  const getAgeRangeWarningMessage = (): string => {
+    if (!user) return '';
+    const age = getAge(user.dob) ?? 0;
+    const minAge = user.matchWithMinAge;
+    const maxAge = user.matchWithMaxAge;
+
+    const gapFromUserMin = Math.abs(age - minAge);
+    const gapFromUserMax = Math.abs(maxAge - age);
+    const ageRange = maxAge - minAge;
+    // 1. Check for Age gap > 7 years from user's age
+    if (gapFromUserMin > 7 || gapFromUserMax > 7) {
+      sendEvent('age gap appeared');
+      return `You're ${age} but you’re looking for ${minAge}-${maxAge}? Set age near ${age} for safer matches.`;
+    }
+    // 2. Check for wide age range (range >= 8)
+    if (ageRange > 7) {
+      sendEvent('wide age range gap appeared');
+      return `You’re looking for ${minAge}-${maxAge}? Age range is too wide for quality matching.`;
+    }
+    // 3. Ideal range
+    sendEvent('picked ideal age range appeared');
+    return `Perfect! You’ve picked a great match range 👍`;
+  };
+
+  const sendEvent = (event: string) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.BSTrigger,
+      eventName: event,
+    });
+  };
+
+  const { data: scoreData, refetch: updateScore } = useBehaviourScore();
+  const showBehaviourScoreToast = async (interventionData: Intervention) => {
+    const oldScore = scoreData?.userBehaviourScore ?? 0;
+    if (
+      interventionData.subtype === 'RAGE_SWIPE_WARNING' ||
+      interventionData.subtype === 'UNIDIRECTIONAL_SWIPE_WARNING'
+    ) {
+      sendEvent(
+        interventionData.subtype === 'RAGE_SWIPE_WARNING'
+          ? 'rage swipe warning appeared'
+          : 'uni swipe warning appeared'
+      );
+      const direction = interventionData.modal_meta.other_meta?.direction;
+      behaviorScoreToast.show({
+        title:
+          interventionData.subtype === 'RAGE_SWIPE_WARNING'
+            ? 'Don’t swipe memes in a rush. React  honestly!'
+            : '',
+        uniDirection: direction,
+        progress: oldScore,
+        localImage: require('@assets/images/behaviour-score/warning.webp'),
+        duration: 8000,
+        imageIconStyle: { width: 30, height: 30 },
+      });
+    } else {
+      if (
+        interventionData.subtype === 'SCORE_UPDATED' ||
+        interventionData.subtype === 'PROFILE_COMPLETION_SCORE_UPDATED' ||
+        interventionData.subtype === 'GALLERY_UPDATED'
+      ) {
+        //Don't show toast only data update
+        await updateScore();
+      } else if (interventionData.subtype === 'RAGE_SWIPE_DETECTED') {
+        await updateScore();
+        client.setQueryData(
+          QueryKeyGenerator.Intervention(),
+          (data: InterventionQueryData) => {
+            return {
+              ...data,
+              showRushedSwipesDetected: {
+                showIntervention: true,
+                oldScore: oldScore,
+              },
+            };
+          }
+        );
+      } else if (interventionData.subtype === 'UNIDIRECTIONAL_SWIPE_DETECTED') {
+        const direction = interventionData.modal_meta.other_meta?.direction;
+        await updateScore();
+        client.setQueryData(
+          QueryKeyGenerator.Intervention(),
+          (data: InterventionQueryData) => {
+            return {
+              ...data,
+              showUnidirectionalSwipeDetected: {
+                direction: direction,
+                showIntervention: true,
+                oldScore: oldScore,
+              },
+            };
+          }
+        );
+      } else {
+        const newData = await updateScore();
+        const newScore = newData?.data?.userBehaviourScore ?? oldScore;
+        const diff = newScore - oldScore;
+        const progress = newScore - diff;
+
+        let title = '';
+        let icon: undefined | number = undefined;
+        if (interventionData.subtype === 'MIN_DAILY_SWIPES_DETECTED') {
+          sendEvent('10+ meme swiped appeared');
+          title =
+            'Great job swiping memes today. We are learning your humor & trends.';
+        } else if (interventionData.subtype === 'RAGE_SWIPE_REVERSED') {
+          sendEvent('rage swipe points earned');
+          title =
+            'Great job! reacting to memes honestly. It helped us learn your vibe';
+        } else if (
+          interventionData.subtype === 'UNIDIRECTIONAL_SWIPE_REVERSED'
+        ) {
+          sendEvent('uni direction swipe points earned');
+          title = 'Great job! using various reaction to show your taste';
+        } else if (
+          interventionData.subtype === 'FAILED_VERIFICATION_EXCEEDED'
+        ) {
+          sendEvent('multiple failed verification attempt appeared');
+          title = `Multiple failed attempts detected. Impersonation leads to ban`;
+        } else if (interventionData.subtype === 'REPORTED_MULTIPLE_TIMES') {
+          sendEvent('reported many times appeared');
+          title =
+            'You’ve been reported many times. One more & your account will be banned.';
+        } else if (
+          interventionData.subtype === 'INAPPROPRIATE_MESSAGE_DETECTED'
+        ) {
+          sendEvent('inappropriate message flagged appeared');
+          title =
+            '⚠️ Warning: Your message was flagged. One more could lead to a ban.';
+        } else if (interventionData.subtype === 'FAILED_VERIFICATION_WARNING') {
+          sendEvent('failed verification attempt warning appeared');
+          icon = require('@assets/images/behaviour-score/warning.webp');
+          title = `Too many failed attempts. Try verifying with a clear photo.`;
+        } else if (interventionData.subtype === 'AGE_RANGE_CHANGED') {
+          title = getAgeRangeWarningMessage();
+        } else if (interventionData.subtype === 'VERIFICATION_SUCCESS') {
+          sendEvent('verification success appeared');
+          title = `Verification completed ✅ Your profile now builds more trust.`;
+        }
+        behaviorScoreToast.show({
+          title: title,
+          progress: progress,
+          increasedBy: diff,
+          duration: 8000,
+          localImage: icon,
+          imageIconStyle: { width: 30, height: 30 },
+        });
+      }
+    }
+  };
+
   return (
-    <BottomSheetProvider>
-      <PostOnboardingFlowStack.Navigator
-        initialRouteName={'Home'}
-        screenOptions={navigatorOptions}
-      >
-        {screens}
-      </PostOnboardingFlowStack.Navigator>
+    <BehaviorScoreToastProvider>
+      <BottomSheetProvider>
+        <PostOnboardingFlowStack.Navigator
+          initialRouteName={'Home'}
+          screenOptions={navigatorOptions}
+        >
+          {screens}
+        </PostOnboardingFlowStack.Navigator>
 
-      <Modal
-        transparent
-        animationType="fade"
-        visible={paymentSuccessData.showModal}
-      >
-        <PaymentInvoiceModal
-          body={paymentSuccessData.body}
-          body2={paymentSuccessData.body2}
-          title={paymentSuccessData.title}
-          type={paymentSuccessData.item_type}
+        <Modal
+          transparent
+          animationType="fade"
+          visible={paymentSuccessData.showModal}
+        >
+          <PaymentInvoiceModal
+            body={paymentSuccessData.body}
+            body2={paymentSuccessData.body2}
+            title={paymentSuccessData.title}
+            type={paymentSuccessData.item_type}
+            onClose={() =>
+              setPaymentSuccessData({ ...paymentSuccessData, showModal: false })
+            }
+          />
+        </Modal>
+        <PaymentErrorModal
+          ref={errorModalRef}
+          errorMessage={paymentErrorData.body}
+          isModalVisible={paymentErrorData.showModal}
+          label="Retry"
+          onShow={() => errorModalRef.current?.play()}
           onClose={() =>
-            setPaymentSuccessData({ ...paymentSuccessData, showModal: false })
+            onErrorModalClose(paymentErrorData.item_type, paymentErrorData.flow)
           }
         />
-      </Modal>
-      <PaymentErrorModal
-        ref={errorModalRef}
-        errorMessage={paymentErrorData.body}
-        isModalVisible={paymentErrorData.showModal}
-        label="Retry"
-        onShow={() => errorModalRef.current?.play()}
-        onClose={() =>
-          onErrorModalClose(paymentErrorData.item_type, paymentErrorData.flow)
-        }
-      />
-      <Modal transparent visible={isReferralModalVisible.showModal}>
-        <ReferredModal
-          body1={isReferralModalVisible.body}
-          title={isReferralModalVisible.title}
-          onClose={() =>
-            setIsReferralModalVisible((prev) => ({ ...prev, showModal: false }))
-          }
-        />
-      </Modal>
-      <Modal
-        transparent
-        animationType="fade"
-        visible={chatroomCreatedData.showModal}
-      >
-        <ChatroomCreatedModal
-          data={chatroomCreatedData}
+        <Modal transparent visible={isReferralModalVisible.showModal}>
+          <ReferredModal
+            body1={isReferralModalVisible.body}
+            title={isReferralModalVisible.title}
+            onClose={() =>
+              setIsReferralModalVisible((prev) => ({
+                ...prev,
+                showModal: false,
+              }))
+            }
+          />
+        </Modal>
+        <Modal
+          transparent
+          animationType="fade"
+          visible={chatroomCreatedData.showModal}
+        >
+          <ChatroomCreatedModal
+            data={chatroomCreatedData}
+            onDismiss={() => {
+              onChatroomCreatedModalDismiss();
+            }}
+          />
+        </Modal>
+        <BottomSheet
+          ref={surpriseGiftRef}
           onDismiss={() => {
-            onChatroomCreatedModalDismiss();
-          }}
-        />
-      </Modal>
-      <BottomSheet
-        ref={surpriseGiftRef}
-        onDismiss={() => {
-          if (!hasTakenSurpriseGiftAction.current) {
-            AnalyticsManager.logEvent({
-              eventType: EventEnum.SwiggyCoupon,
-              eventName: 'Dismissed',
-            });
-            swiggyRewardRegisterActionMutate({
-              action: 'DISMISSED',
-              interventionType: interventionData?.interventionType ?? '',
-              interventionSubtype: interventionData?.interventionSubType ?? '',
-            });
-          }
-        }}
-      >
-        <SurpriseGiftIntervention
-          onPressButton={() => {
-            hasTakenSurpriseGiftAction.current = true;
-            surpriseGiftRef.current?.close();
-            swiggyRewardRegisterActionMutate({
-              action: 'CLICKED_CTA',
-              interventionType: interventionData?.interventionType ?? '',
-              interventionSubtype: interventionData?.interventionSubType ?? '',
-            });
-          }}
-        />
-      </BottomSheet>
-
-      <BottomSheet ref={couponDetailsRef} snapPoints={['90%']}>
-        <CouponDetails />
-      </BottomSheet>
-
-      {showCouponModal ? (
-        <SwiggyCouponModal
-          onDismiss={onDismissSwiggyCouponModal}
-          onHowToRedeemPress={() => {
-            AnalyticsManager.logEvent({
-              eventType: EventEnum.SwiggyCoupon,
-              eventName: 'How to redeem',
-            });
-            couponDetailsRef.current?.present();
-          }}
-          onPressCopyCouponCode={() => {
-            hasTakenSwiggyCouponAction.current = true;
-            swiggyRewardRegisterActionMutate({
-              action: 'COUPON_CODE_COPIED',
-              interventionType: interventionData?.interventionType ?? '',
-              interventionSubtype: interventionData?.interventionSubType ?? '',
-            });
-          }}
-          onPressRedeemCoupon={() => {
-            hasTakenSwiggyCouponAction.current = true;
-            swiggyRewardRegisterActionMutate({
-              action: 'CLICKED_CTA',
-              interventionType: interventionData?.interventionType ?? '',
-              interventionSubtype: interventionData?.interventionSubType ?? '',
-            });
-          }}
-        />
-      ) : null}
-
-      <Modal
-        transparent
-        animationType="fade"
-        visible={externalChatroomData.modalMeta.showModal}
-      >
-        <ExternalModal
-          data={externalChatroomData.modalMeta}
-          onDismiss={() => {
-            onPressDismissExternalModal();
-          }}
-        />
-      </Modal>
-
-      <Modal
-        transparent
-        animationType="fade"
-        visible={inviteCrushData.showModal}
-      >
-        <InviteCrushModal
-          data={inviteCrushData}
-          onClose={() => {
-            onCloseInviteCrushModal();
-          }}
-        />
-      </Modal>
-      <Modal
-        transparent
-        animationType="fade"
-        visible={showSchmoozedYouIntroduction}
-      >
-        <SchmoozedYouIntroduction
-          onClose={() => setShowSchmoozedYouIntroduction(false)}
-          onPressSchmoozeTab={() => {
-            onPressSchmoozeTab();
-          }}
-        />
-      </Modal>
-      <Modal transparent animationType="fade" visible={showResetModal}>
-        <ResetCompleteIntervention
-          onPressSelectVibe={() => {
-            onPressSelectVibe();
-          }}
-        />
-      </Modal>
-      <BottomModal ref={twoXMemeModalRef}>
-        <TwoXMemeIntervention
-          body1={twoXData.body1}
-          title={twoXData.title}
-          onClose={() => twoXMemeModalRef.current?.dismiss()}
-        />
-      </BottomModal>
-      <BottomSheet
-        ref={forceUpdateRef}
-        autoClose={false}
-        enableDismissOnClose={false}
-        enableHandlePanningGesture={false}
-        enablePanDownToClose={false}
-        pressBehaviour={
-          remoteConfig().getBoolean('isForceUpdateEnabled') ? 'none' : undefined
-        }
-      >
-        <ForceUpdateIntervention
-          header={forceUpdate?.header ?? ''}
-          moreText={forceUpdate?.moreText ?? ''}
-        />
-      </BottomSheet>
-      <BottomSheet
-        ref={weMetQuestionSheetRef}
-        onDismiss={onDismissQuestionSheet}
-      >
-        <WeMetQuestionSheet
-          name={weMetChatroomData?.name ?? ''}
-          profilePic={weMetChatroomData?.avatarUrl ?? ''}
-          variant={weMetVariant}
-          onPressFeedback={onPressMetFeedback}
-        />
-      </BottomSheet>
-      <BottomSheet ref={notMetSheetRef} onDismiss={onNotMetDismissed}>
-        <NotMetSheet
-          profilePic={weMetChatroomData?.avatarUrl}
-          onDismiss={onDismissNotMet}
-        />
-      </BottomSheet>
-      <BottomSheet ref={metFeedbackSheetRef}>
-        <MetFeedbackSheet onDismiss={onDismissMetFeedback} />
-      </BottomSheet>
-      <BottomSheet ref={pauseAccountSheetRef} onDismiss={onPauseDismissed}>
-        <PauseAccountSheet
-          onPressDismiss={onDismissPause}
-          onPressPreferences={onPressPreferences}
-        />
-      </BottomSheet>
-      <BottomSheet ref={weMetGuideSheetRef}>
-        <WeMetGuideSheet onDismiss={onDismissWeMetGuideSheet} />
-      </BottomSheet>
-      {showForceVerifyModal ? (
-        <AnimatedView
-          style={{
-            flex: 1,
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
+            if (!hasTakenSurpriseGiftAction.current) {
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.SwiggyCoupon,
+                eventName: 'Dismissed',
+              });
+              swiggyRewardRegisterActionMutate({
+                action: 'DISMISSED',
+                interventionType: interventionData?.interventionType ?? '',
+                interventionSubtype:
+                  interventionData?.interventionSubType ?? '',
+              });
+            }
           }}
         >
-          <ForceVerificationModal
-            navigateToProfileEdit={() => {
-              navigation.navigate('UserProfile', {
-                screen: 'UserProfileEdit',
-                params: {},
+          <SurpriseGiftIntervention
+            onPressButton={() => {
+              hasTakenSurpriseGiftAction.current = true;
+              surpriseGiftRef.current?.close();
+              swiggyRewardRegisterActionMutate({
+                action: 'CLICKED_CTA',
+                interventionType: interventionData?.interventionType ?? '',
+                interventionSubtype:
+                  interventionData?.interventionSubType ?? '',
               });
             }}
           />
-        </AnimatedView>
-      ) : null}
+        </BottomSheet>
 
-      {isBlockerModalVisible ? (
-        <AnimatedView
-          style={{
-            flex: 1,
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-          }}
-        >
-          <RejectedPhotoBlocker
-            onClickChallengeDismiss={() => {
-              setIsBlockerModalVisible(false);
+        <BottomSheet ref={couponDetailsRef} snapPoints={['90%']}>
+          <CouponDetails />
+        </BottomSheet>
+
+        {showCouponModal ? (
+          <SwiggyCouponModal
+            onDismiss={onDismissSwiggyCouponModal}
+            onHowToRedeemPress={() => {
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.SwiggyCoupon,
+                eventName: 'How to redeem',
+              });
+              couponDetailsRef.current?.present();
             }}
-            onClickCustomerSupport={() => {
-              navigation.navigate('ChatMessages', {
-                screen: 'CsAdminMessages',
-                params: {
-                  messageList: [{ type: 'text', content: rejectedMessageText }],
-                  showMailBlocker: true,
-                },
+            onPressCopyCouponCode={() => {
+              hasTakenSwiggyCouponAction.current = true;
+              swiggyRewardRegisterActionMutate({
+                action: 'COUPON_CODE_COPIED',
+                interventionType: interventionData?.interventionType ?? '',
+                interventionSubtype:
+                  interventionData?.interventionSubType ?? '',
               });
             }}
-            onClickIncognitoCallback={() => {
-              navigation.navigate('UserProfile', {
-                screen: 'UserProfileIncognito',
-              });
-            }}
-            onClickUploadCallback={() => {
-              navigation.navigate('UserProfile', {
-                screen: 'UserProfileEdit',
-                params: { incognitoStatus: false },
+            onPressRedeemCoupon={() => {
+              hasTakenSwiggyCouponAction.current = true;
+              swiggyRewardRegisterActionMutate({
+                action: 'CLICKED_CTA',
+                interventionType: interventionData?.interventionType ?? '',
+                interventionSubtype:
+                  interventionData?.interventionSubType ?? '',
               });
             }}
           />
-        </AnimatedView>
-      ) : null}
-    </BottomSheetProvider>
+        ) : null}
+
+        <Modal
+          transparent
+          animationType="fade"
+          visible={externalChatroomData.modalMeta.showModal}
+        >
+          <ExternalModal
+            data={externalChatroomData.modalMeta}
+            onDismiss={() => {
+              onPressDismissExternalModal();
+            }}
+          />
+        </Modal>
+
+        <Modal
+          transparent
+          animationType="fade"
+          visible={inviteCrushData.showModal}
+        >
+          <InviteCrushModal
+            data={inviteCrushData}
+            onClose={() => {
+              onCloseInviteCrushModal();
+            }}
+          />
+        </Modal>
+        <Modal
+          transparent
+          animationType="fade"
+          visible={showSchmoozedYouIntroduction}
+        >
+          <SchmoozedYouIntroduction
+            onClose={() => setShowSchmoozedYouIntroduction(false)}
+            onPressSchmoozeTab={() => {
+              onPressSchmoozeTab();
+            }}
+          />
+        </Modal>
+        <Modal transparent animationType="fade" visible={showResetModal}>
+          <ResetCompleteIntervention
+            onPressSelectVibe={() => {
+              onPressSelectVibe();
+            }}
+          />
+        </Modal>
+        <BottomModal ref={twoXMemeModalRef}>
+          <TwoXMemeIntervention
+            body1={twoXData.body1}
+            title={twoXData.title}
+            onClose={() => twoXMemeModalRef.current?.dismiss()}
+          />
+        </BottomModal>
+        <BottomSheet
+          ref={forceUpdateRef}
+          autoClose={false}
+          enableDismissOnClose={false}
+          enableHandlePanningGesture={false}
+          enablePanDownToClose={false}
+          pressBehaviour={
+            remoteConfig().getBoolean('isForceUpdateEnabled')
+              ? 'none'
+              : undefined
+          }
+        >
+          <ForceUpdateIntervention
+            header={forceUpdate?.header ?? ''}
+            moreText={forceUpdate?.moreText ?? ''}
+          />
+        </BottomSheet>
+        <BottomSheet
+          ref={weMetQuestionSheetRef}
+          onDismiss={onDismissQuestionSheet}
+        >
+          <WeMetQuestionSheet
+            name={weMetChatroomData?.name ?? ''}
+            profilePic={weMetChatroomData?.avatarUrl ?? ''}
+            variant={weMetVariant}
+            onPressFeedback={onPressMetFeedback}
+          />
+        </BottomSheet>
+        <BottomSheet ref={notMetSheetRef} onDismiss={onNotMetDismissed}>
+          <NotMetSheet
+            profilePic={weMetChatroomData?.avatarUrl}
+            onDismiss={onDismissNotMet}
+          />
+        </BottomSheet>
+        <BottomSheet ref={metFeedbackSheetRef}>
+          <MetFeedbackSheet onDismiss={onDismissMetFeedback} />
+        </BottomSheet>
+        <BottomSheet ref={pauseAccountSheetRef} onDismiss={onPauseDismissed}>
+          <PauseAccountSheet
+            onPressDismiss={onDismissPause}
+            onPressPreferences={onPressPreferences}
+          />
+        </BottomSheet>
+        <BottomSheet ref={weMetGuideSheetRef}>
+          <WeMetGuideSheet onDismiss={onDismissWeMetGuideSheet} />
+        </BottomSheet>
+        {showForceVerifyModal ? (
+          <AnimatedView
+            style={{
+              flex: 1,
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+            }}
+          >
+            <ForceVerificationModal
+              navigateToProfileEdit={() => {
+                navigation.navigate('UserProfile', {
+                  screen: 'UserProfileEdit',
+                  params: {},
+                });
+              }}
+            />
+          </AnimatedView>
+        ) : null}
+
+        {isBlockerModalVisible ? (
+          <AnimatedView
+            style={{
+              flex: 1,
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+            }}
+          >
+            <RejectedPhotoBlocker
+              onClickChallengeDismiss={() => {
+                setIsBlockerModalVisible(false);
+              }}
+              onClickCustomerSupport={() => {
+                navigation.navigate('ChatMessages', {
+                  screen: 'CsAdminMessages',
+                  params: {
+                    messageList: [
+                      { type: 'text', content: rejectedMessageText },
+                    ],
+                    showMailBlocker: true,
+                  },
+                });
+              }}
+              onClickIncognitoCallback={() => {
+                navigation.navigate('UserProfile', {
+                  screen: 'UserProfileIncognito',
+                });
+              }}
+              onClickUploadCallback={() => {
+                navigation.navigate('UserProfile', {
+                  screen: 'UserProfileEdit',
+                  params: { incognitoStatus: false },
+                });
+              }}
+            />
+          </AnimatedView>
+        ) : null}
+      </BottomSheetProvider>
+    </BehaviorScoreToastProvider>
   );
 };
 

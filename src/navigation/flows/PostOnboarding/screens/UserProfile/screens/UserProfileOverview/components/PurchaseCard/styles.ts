@@ -9,9 +9,12 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingVertical: dimensions[3],
   },
+  managePremiumWrap: {
+    alignItems: 'center',
+  },
   premiumIcon: {
     aspectRatio: 1,
-    width: 20,
+    width: 22,
   },
   scrollWrapper: {
     gap: 8,
@@ -22,9 +25,7 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     backgroundColor: colors.common.white,
-    borderColor: colors.divider.dividerBlueDiv,
     borderRadius: dimensions[5],
-    borderWidth: 1.2,
   },
 });
 

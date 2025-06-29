@@ -1,17 +1,16 @@
 import { Pressable, View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import {
-  BackWithShaftIcon,
+  ArrowIcon,
   Divider,
   HighlightedText,
-  IconButton,
   PlusIcon,
   Show,
   StyledText,
 } from '@components';
 import { styles } from './styles';
 import type { Props } from './types';
-import { colors, dimensions, newColors } from '@foundation';
+import { colors, newColors } from '@foundation';
 import { useFetchMemesQuery, useFetchUgcProfile } from '@hooks';
 import { useMemo } from 'react';
 const UgcEntryCard = ({ isForEmpty, onPress }: Props) => {
@@ -78,56 +77,23 @@ const UgcEntryCard = ({ isForEmpty, onPress }: Props) => {
           </Show>
         </Show>
         <View style={[styles.infoText, isForEmpty ? {} : styles.infoMemeGap]}>
-          <View style={styles.titleRowWrap}>
-            <View style={styles.titleRow}>
-              <StyledText style={styles.infoTitle} variant="h4">
-                {isForEmpty
-                  ? isFeaturedCreator
-                    ? 'Featured Creator'
-                    : 'Are you a meme lord?'
-                  : isFeaturedCreator
-                  ? ugcProfile?.handleName
-                  : 'My memes'}
-              </StyledText>
-              <Show when={!isForEmpty && isFeaturedCreator}>
-                <FastImage
-                  resizeMode="contain"
-                  source={require('@images/profile-verification-screen/blue-tick.webp')}
-                  style={styles.handleVerifiedIcon}
-                />
-              </Show>
-            </View>
-            <View style={styles.nextButton}>
-              {isForEmpty ? (
-                showCreateYourHandle ? null : (
-                  <IconButton
-                    size="md"
-                    icon={
-                      <PlusIcon
-                        color={colors.common.white}
-                        size={dimensions[3.5]}
-                      />
-                    }
-                    onPress={onPress}
-                  />
-                )
-              ) : (
-                <BackWithShaftIcon size={dimensions[4]} />
-              )}
-            </View>
-          </View>
           <Show
             when={totalMemeverseMemes > 0}
             fallback={
-              <HighlightedText
-                color={colors.primary.yaleBlue}
-                colorVariant="b2-m"
-                coloredWords={[`${totalProfileMemes}`]}
-                normalColor={newColors.typography.typographyOnyxBlue}
-                style={showCreateYourHandle ? {} : styles.infoSubtitle}
-                text={infoText}
-                variant="b2-m"
-              />
+              <View style={styles.uploadInfoWrap}>
+                <HighlightedText
+                  color={colors.primary.yaleBlue}
+                  colorVariant="b2-m"
+                  coloredWords={[`${totalProfileMemes}`]}
+                  normalColor={newColors.typography.typographyOnyxBlue}
+                  style={{ flex: 1 }}
+                  text={infoText}
+                  variant="b2-m"
+                />
+                <Show when={totalProfileMemes > 0}>
+                  <ArrowIcon color={colors.primary.yaleBlue} />
+                </Show>
+              </View>
             }
           >
             <Show
@@ -165,7 +131,6 @@ const UgcEntryCard = ({ isForEmpty, onPress }: Props) => {
                       Total memes
                     </StyledText>
                   </View>
-                  <View style={styles.sepratorView} />
                   <View style={styles.metricCardFc}>
                     <StyledText style={styles.countInfo} variant="h4">
                       {rightSwipes}

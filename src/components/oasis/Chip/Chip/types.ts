@@ -18,6 +18,7 @@ export interface Props extends AccessibilityProps {
   onIconPress?: () => void;
   textVariant?: keyof typeof textVariants;
   size?: 'sm' | 'md';
+  iconColor?: string;
 }
 
 export interface ColorValues {

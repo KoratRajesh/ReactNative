@@ -1,0 +1,1 @@
+export { getBehaviourScore } from './behaviourScore';

@@ -1,19 +1,21 @@
 import { StyleSheet } from 'react-native';
 
-import { borderRadii, colors } from '@foundation';
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   circleWrapper: {
     alignItems: 'center',
     aspectRatio: 1,
-    flex: 1,
     justifyContent: 'center',
     position: 'relative',
   },
+  completedText: {
+    color: colors.primary.yaleBlue,
+  },
   editIconWrapper: {
     position: 'absolute',
-    right: 6,
-    top: 12,
+    right: 8,
+    top: 9,
   },
   image: {
     aspectRatio: 1 / 1,
@@ -23,17 +25,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'center',
     gap: 8,
-    position: 'absolute',
   },
   imageWrapper: {
-    aspectRatio: 1 / 1,
+    aspectRatio: 1,
     backgroundColor: colors.common.white,
     borderRadius: borderRadii.full,
-    flex: 1,
   },
   percentRing: StyleSheet.absoluteFillObject,
   tagWrapper: {
+    backgroundColor: colors.primary.blueShadesBlue_11,
+    borderColor: colors.others.blueL3,
+    borderRadius: borderRadii.full,
+    borderWidth: borderWidths.normal,
     bottom: 0,
+    paddingHorizontal: dimensions[2],
     position: 'absolute',
   },
 });

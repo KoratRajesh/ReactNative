@@ -25,6 +25,15 @@ export type QueryData = {
     photoUrl: string;
   };
   showFreeComplimentCard: boolean;
+  showRushedSwipesDetected: {
+    showIntervention: boolean;
+    oldScore: number;
+  };
+  showUnidirectionalSwipeDetected: {
+    showIntervention: boolean;
+    direction: 'left' | 'right' | 'relate';
+    oldScore: number;
+  };
 };
 interface Options<TData>
   extends Omit<

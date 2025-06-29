@@ -41,6 +41,7 @@ export { default as MemePersonalityInsights } from './MemePersonalityInsights';
 
 export { default as ReactToMatchScreen } from './ReactToMatch';
 export { default as MediaPreviewsScreen } from './MediaPreviews';
+export { default as BehaviorScoreScreen } from './BehaviorScore';
 
 export * from './AllChats';
 export * from './ArchivedChats';
@@ -59,3 +60,4 @@ export * from './InviteYourCrush';
 export * from './CustomerSupport';
 export * from './Preferences';
 export * from './MemePersonalityInsights';
+export * from './BehaviorScore';

@@ -16,6 +16,10 @@ const styles = StyleSheet.create({
     borderWidth: 2,
   },
   recommendText: { color: colors.typography.onyx, marginBottom: 12 },
+  reportIcon: {
+    aspectRatio: 1,
+    height: dimensions[3],
+  },
   sliderLabel: {
     alignItems: 'center',
     backgroundColor: colors.primary.blueShadesBlue_4,
@@ -38,7 +42,6 @@ const styles = StyleSheet.create({
   sliderView: {
     gap: dimensions[2],
   },
-
   switchView: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -46,9 +49,20 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginTop: dimensions[1.5],
   },
-
   textContainer: {
     flex: 0.8, // 80% width
+  },
+  wideAgeRangeInfo: {
+    alignItems: 'center',
+    borderRadius: borderRadii.full,
+    flexDirection: 'row',
+    gap: dimensions[2],
+    paddingHorizontal: dimensions[3],
+    paddingVertical: dimensions[2],
+  },
+  wideAgeRangeWrap: {
+    alignItems: 'center',
+    top: -dimensions[2],
   },
   wrapper: { gap: dimensions[2] },
 });

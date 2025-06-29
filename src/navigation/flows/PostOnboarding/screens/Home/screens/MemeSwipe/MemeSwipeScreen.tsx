@@ -23,6 +23,7 @@ import {
   InterventionQueryData,
   useFetchInitData,
   useInitDataMutation,
+  useInterventionDataQuery,
   useMatchEquationQuery,
   useMatchFeedbackNudge,
   useShouldShowMatchFeedback,
@@ -49,6 +50,8 @@ import { dimensions } from '@foundation';
 import styles from './styles';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { UniDirectionalSwipeDetected } from '../../../BehaviorScore/components';
+import RushedSwipesDetected from '../../../BehaviorScore/components/RushedSwipesDetected';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -183,6 +186,65 @@ const MemeSwipeScreen = () => {
   useEffect(() => {
     handleInterventions();
   }, [handleInterventions]);
+
+  //Behavior Score Logic Start
+  const { data: interventionData } = useInterventionDataQuery();
+  const [isUniDirectionalSwipeDetected, setIsUniDirectionalSwipeDetected] =
+    useState(false);
+  const [isRushedSwipesDetected, setIsRushedSwipesDetected] = useState(false);
+  const [swipeDirection, setSwipeDirection] = useState<
+    'left' | 'right' | 'relate'
+  >('right');
+  const [oldScore, setOldScore] = useState(0);
+  const openHowToUseSchmooze = () => {
+    setIsUniDirectionalSwipeDetected(false);
+    navigation.navigate('BehaviorScore', { screen: 'HowToUseSchmooze' });
+  };
+  const openBehaviorScore = () => {
+    navigation.navigate('BehaviorScore', { screen: 'BehaviorScoreHome' });
+  };
+
+  useEffect(() => {
+    if (interventionData?.showRushedSwipesDetected?.showIntervention) {
+      setOldScore(interventionData?.showRushedSwipesDetected.oldScore);
+      setIsRushedSwipesDetected(true);
+      queryClient.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showRushedSwipesDetected: {
+              showIntervention: false,
+            },
+          };
+        }
+      );
+    } else if (
+      interventionData?.showUnidirectionalSwipeDetected?.showIntervention
+    ) {
+      setSwipeDirection(
+        interventionData?.showUnidirectionalSwipeDetected.direction
+      );
+      setOldScore(interventionData?.showUnidirectionalSwipeDetected.oldScore);
+      setIsUniDirectionalSwipeDetected(true);
+      queryClient.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showUnidirectionalSwipeDetected: {
+              showIntervention: false,
+            },
+          };
+        }
+      );
+    }
+  }, [
+    interventionData?.showUnidirectionalSwipeDetected,
+    interventionData?.showRushedSwipesDetected,
+    queryClient,
+  ]);
+  //Finish Behavior Score Logic
 
   const handleAppState = useCallback((status) => {
     if (appState.current.match(/inactive|background/) && status === 'active') {
@@ -561,6 +623,42 @@ const MemeSwipeScreen = () => {
         <InsightIntroduction
           onClose={() => setShowInsightIntroduction(false)}
           onPressInsightTab={onPressInsightTab}
+        />
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={isUniDirectionalSwipeDetected ? isFocused : false}
+      >
+        <UniDirectionalSwipeDetected
+          direction={swipeDirection}
+          oldScore={oldScore}
+          onPressHowToUse={openHowToUseSchmooze}
+          onClose={() => {
+            setIsUniDirectionalSwipeDetected(false);
+          }}
+          onPressProgress={() => {
+            setIsUniDirectionalSwipeDetected(false);
+            openBehaviorScore();
+          }}
+        />
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={isRushedSwipesDetected ? isFocused : false}
+      >
+        <RushedSwipesDetected
+          oldScore={oldScore}
+          onClose={() => {
+            setIsRushedSwipesDetected(false);
+          }}
+          onPressProgress={() => {
+            setIsRushedSwipesDetected(false);
+            openBehaviorScore();
+          }}
         />
       </Modal>
     </MemeShareSheetProvider>

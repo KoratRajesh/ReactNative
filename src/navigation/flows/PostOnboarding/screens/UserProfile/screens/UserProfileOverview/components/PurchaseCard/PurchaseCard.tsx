@@ -112,16 +112,18 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
         <>
           <Divider color={newColors.divider.dividerWhiteDiv} />
           <Pressable
-            style={styles.managePremium}
+            style={styles.managePremiumWrap}
             onPress={navigateToSubscriptionDetails}
           >
-            <FastImage
-              source={require('@images/common/premium-crown.webp')}
-              style={styles.premiumIcon}
-            />
-            <StyledText style={{ color: colors.primary.yaleBlue }}>
-              Manage Premium
-            </StyledText>
+            <View style={styles.managePremium}>
+              <FastImage
+                source={require('@images/user-profile/premium.webp')}
+                style={styles.premiumIcon}
+              />
+              <StyledText style={{ color: colors.primary.yaleBlue }}>
+                Manage Premium
+              </StyledText>
+            </View>
           </Pressable>
         </>
       </Show>
