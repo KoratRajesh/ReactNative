@@ -26,3 +26,4 @@ web-build/
 
 expo-env.d.ts
 android/app/release/
+build/generated/
