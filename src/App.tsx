@@ -7,18 +7,17 @@ import {
   StatusBar,
   UIManager,
   View,
+  SafeAreaView,
 } from 'react-native';
 import React, { useEffect } from 'react';
-
 import { AnalyticsManager } from '@managers';
 import DeepLinking from '@navigation/DeepLinking';
 import { EventEnum } from '@managers';
 import { Navigator } from '@navigation';
-import { Show } from '@components';
+import { OutlinedText, Show } from '@components';
 import { colors } from '@foundation';
 import crashlytics from '@react-native-firebase/crashlytics';
 import { useInit } from '@hooks';
-
 if (__DEV__) {
   import('../reactotron.config');
   LogBox.ignoreAllLogs();
@@ -89,21 +88,7 @@ const App = () => {
           backgroundColor={colors.common.transparent}
           barStyle="dark-content"
         />
-        <Show
-          when={isInitComplete}
-          fallback={
-            <View
-              style={{
-                flex: 1,
-                alignItems: 'center',
-                justifyContent: 'center',
-                backgroundColor: colors.common.white,
-              }}
-            >
-              <ActivityIndicator size="large" />
-            </View>
-          }
-        >
+        <Show fallback={<HomePageLoadingView />} when={false}>
           <DeepLinking>
             <Navigator />
           </DeepLinking>
@@ -152,3 +137,21 @@ const App = () => {
 };
 
 export default React.memo(App);
+
+const HomePageLoadingView = () => {
+  return (
+    <SafeAreaView
+      style={{
+        flex: 1,
+        backgroundColor: colors.common.white,
+      }}
+    >
+      <View style={{ alignItems: 'center', justifyContent: 'center' }}>
+        <OutlinedText shadowVariant="sm" variant="h2-pro">
+          SCHMOOZE
+        </OutlinedText>
+      </View>
+      <ActivityIndicator size="large" />
+    </SafeAreaView>
+  );
+};
