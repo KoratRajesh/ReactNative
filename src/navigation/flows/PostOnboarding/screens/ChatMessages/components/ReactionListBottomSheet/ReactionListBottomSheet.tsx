@@ -5,6 +5,7 @@ import { borderRadii, colors } from '@foundation';
 import FastImage from '@d11/react-native-fast-image';
 import { Reaction } from '@types';
 import { useDeleteCommunityReactionMutation } from '@hooks';
+import { getSafeEmoji } from '@utils';
 
 const ReactionListBottomSheet = ({
   reactions,
@@ -56,9 +57,7 @@ const ReactionListBottomSheet = ({
             color: colors.common.black,
           }}
         >
-          {!item.includes('0x')
-            ? String.fromCodePoint(parseInt('0x' + item))
-            : String.fromCodePoint(parseInt(item))}
+          {getSafeEmoji(item)}
           {' ' + reactionMap[item]}
         </StyledText>
       </View>
@@ -120,11 +119,7 @@ const ReactionListBottomSheet = ({
               }}
             />
             <StyledText style={{}}>
-              {!reactedByUser[0].reaction.includes('0x')
-                ? String.fromCodePoint(
-                    parseInt('0x' + reactedByUser[0].reaction)
-                  )
-                : String.fromCodePoint(parseInt(reactedByUser[0].reaction))}
+              {getSafeEmoji(reactedByUser[0]?.reaction ?? '')}
             </StyledText>
           </Pressable>
         </Show>

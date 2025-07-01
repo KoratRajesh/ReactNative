@@ -4,6 +4,7 @@ import FastImage from '@d11/react-native-fast-image';
 import { Reaction } from '@types';
 import { StyledText } from '@components';
 import { View } from 'react-native';
+import { getSafeEmoji } from '@utils';
 
 const BubbleReaction = ({
   userSent,
@@ -78,7 +79,7 @@ const BubbleReaction = ({
               top: 2,
             }}
           >
-            {String.fromCodePoint(parseInt(a.includes('0x') ? a : '0x' + a))}
+            {getSafeEmoji(a)}
           </StyledText>
         );
       })}
