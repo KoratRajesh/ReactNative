@@ -489,7 +489,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       ) {
         navigation.navigate('Monetization', {
           screen: 'Offer',
-          params: { groupType: 'SUPERLIKE', flow: 'EXHAUSTION' },
+          params: {
+            groupType: 'SUPERLIKE',
+            flow: 'EXHAUSTION',
+            source: 'Supervibe Exhaustion',
+          },
         });
       }
     }, 1500);

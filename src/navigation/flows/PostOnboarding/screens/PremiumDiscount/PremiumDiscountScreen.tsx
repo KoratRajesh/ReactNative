@@ -1,5 +1,4 @@
-import { Modal, Platform, Pressable, View } from 'react-native';
-
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BaseButton,
   Chip,
@@ -7,29 +6,30 @@ import {
   OutlinedText,
   StyledText,
 } from '@components';
-import { colors, dimensions } from '@foundation';
-import { useFetchOfferProducts, useOfferLimitMutation } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { Baseplan } from '@types';
-import AnimatedLottieView from 'lottie-react-native';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import FastImage from '@d11/react-native-fast-image';
-import { useOfferUtils, usePurchaseHandler } from '../Monetization/hooks';
-import { PlanSection } from './components';
-import styles from './styles';
-import { Props } from './types';
+import { Modal, Platform, Pressable, View } from 'react-native';
 import {
   PaymentErrorModal,
   PaymentPendingModal,
   PaymentSuccessModal,
 } from '../Monetization/screens/Pricing/components';
-import { LoaderModal } from '../Home/components';
-import { getProducts } from 'react-native-iap';
+import { colors, dimensions } from '@foundation';
 import {
   getMetricsFromLabel,
   getPurchaseButtonLabel,
   getUniqueSkus,
 } from '../Monetization/utils';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useFetchOfferProducts, useOfferLimitMutation } from '@hooks';
+import { useOfferUtils, usePurchaseHandler } from '../Monetization/hooks';
+
+import AnimatedLottieView from 'lottie-react-native';
+import { Baseplan } from '@types';
+import FastImage from '@d11/react-native-fast-image';
+import { LoaderModal } from '../Home/components';
+import { PlanSection } from './components';
+import { Props } from './types';
+import { getProducts } from 'react-native-iap';
+import styles from './styles';
 
 const PremiumDiscountScreen = ({ navigation, route }: Props) => {
   const { data: offerProducts } = useFetchOfferProducts({});
@@ -180,10 +180,17 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.PurchaseOfferFailedPopup,
         eventName,
-        properties: properties ?? undefined,
+        properties: properties
+          ? {
+              ...properties,
+              source: route.params.source,
+            }
+          : {
+              source: route.params.source,
+            },
       });
     },
-    []
+    [route.params.source]
   );
 
   const logPurchaseScreenEvents = useCallback(
@@ -191,10 +198,17 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.PremiumOfferScreen,
         eventName,
-        properties: properties ?? undefined,
+        properties: properties
+          ? {
+              ...properties,
+              source: route.params.source,
+            }
+          : {
+              source: route.params.source,
+            },
       });
     },
-    []
+    [route.params.source]
   );
 
   const onClickPlan = useCallback(
@@ -321,10 +335,13 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.PremiumOfferScreen,
         eventName: 'Screen Opened',
+        properties: {
+          source: route.params.source,
+        },
       });
       firstTimeRef.current = false;
     }
-  }, [markOfferLimit]);
+  }, [markOfferLimit, route.params.source]);
 
   useEffect(() => {
     handleInitialSelection();

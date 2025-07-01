@@ -51,6 +51,7 @@ import {
 
 import { ActionModal } from './components';
 import AnimatedPicTileHeader from '../AnimatedPicTileHeader';
+import { EventEmitter } from 'events';
 import FastImage from '@d11/react-native-fast-image';
 import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
 import { PaymentInvoiceModal } from '../../monetization';
@@ -60,7 +61,7 @@ import { ScrollView } from 'react-native-gesture-handler';
 import { colors } from '@foundation';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
-import { EventEmitter } from 'events';
+
 export const pendingMatchCardScrollEventEmitter = new EventEmitter();
 
 const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
@@ -181,6 +182,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
                 fromScreen: OfferVisibleOn.MATCH_REC,
                 matchId: data.otherUserProfile.userId,
                 onSuccess: onOfferPaymentSuccess,
+                source: 'Subscription Offer Bottom Sheet (Supervibe drop off)',
               });
             }, 1000);
           }
@@ -240,6 +242,10 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             groupType,
             isSwipeable: false,
             onSuccess: onPaymentSuccess,
+            source:
+              groupType === 'SUPERLIKE'
+                ? 'Profilerec Supervibes'
+                : 'Profilerec Compliments',
           },
         });
       },

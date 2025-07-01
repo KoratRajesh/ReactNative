@@ -335,6 +335,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
         chatroom_id: chatRoomId,
         type_of_chat: data?.botType,
         flow,
+        source: 'AI chatbot',
       },
     });
     purchasesSheetRef.current?.present();
@@ -360,6 +361,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
         chatroom_id: chatRoomId,
         type_of_chat: data?.botType,
         errorCode,
+        source: 'AI chatbot',
       },
     });
   };
@@ -414,6 +416,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
         properties: {
           type_of_chat: data?.botType,
           groupType,
+          source: 'AI chatbot',
         },
       });
       await rechargeAIMessageLimit({
@@ -429,6 +432,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
           chatroom_id: chatRoomId,
           type_of_chat: data?.botType,
           errorCode,
+          source: 'AI chatbot',
         },
       });
     }
@@ -447,6 +451,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
       properties: {
         chatroom_id: chatRoomId,
         type_of_chat: data?.botType,
+        source: 'AI chatbot',
       },
     });
     bottomModalRef.current?.dismiss();
