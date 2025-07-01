@@ -3,7 +3,6 @@ import * as MediaLibrary from 'expo-media-library';
 import { Logger, QueryKeyGenerator } from '@utils';
 
 import Constants from 'expo-constants';
-import { Platform } from 'react-native';
 import { useInfiniteQuery } from '@tanstack/react-query';
 // import ImageResizer from '@bam.tech/react-native-image-resizer';
 
@@ -33,49 +32,34 @@ const useAlbumMediaQuery = ({ album }: { album: string }) => {
         after: pageParam,
         sortBy: 'creationTime',
       });
-      const list = [] as GalleryMediaItem[];
+      let list = [] as GalleryMediaItem[];
+      const promises = data.assets.map((a) => {
+        return MediaLibrary.getAssetInfoAsync(a.id);
+      });
+      const moreAssetDetails = await Promise.allSettled(promises);
+
       for (const a of data.assets) {
-        let asset = {
+        const asset = {
           id: a.id,
           fileName: a.filename,
           uri: a.uri,
           height: a.height,
           width: a.width,
         };
-        if (Platform.OS === 'ios') {
-          const hash = a.uri.replace('ph://', '').split('/')[0];
-          const ext = 'jpg';
-          const changedUri = `assets-library://asset/asset.${ext}?id=${hash}&ext=${ext}`;
-          asset = {
-            ...asset,
-            uri: changedUri,
-          };
-        }
-        // if (Platform.OS === 'ios') {
-        //   const info = await MediaLibrary.getAssetInfoAsync(a);
-        //   asset = {
-        //     ...asset,
-        //     uri: info.localUri ?? '',
-        //   };
-        // }
-        // const resizedUri = await ImageResizer.createResizedImage(
-        //   info.localUri ?? a.uri,
-        //   400,
-        //   400,
-        //   'JPEG',
-        //   100,
-        //   undefined,
-        //   undefined,
-        //   false,
-        //   {
-        //     mode: 'contain',
-        //     onlyScaleDown: false,
-        //   }
-        // );
-
         list.push(asset);
       }
-
+      list = list.map((l, index) => {
+        const moreAssetDetail = moreAssetDetails[index];
+        if (moreAssetDetail.status === 'fulfilled') {
+          return {
+            ...l,
+            uri: moreAssetDetail.value.localUri,
+          };
+        } else {
+          return l;
+        }
+      });
+      console.log('>>list', list);
       return {
         assets: list,
         endCursor: data.endCursor,
