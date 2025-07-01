@@ -10,7 +10,8 @@
 //#import <WebEngage/WebEngage.h>
 //#import <WebEngage/WEGUser.h>
 //#import <WebEngage/WEGAnalytics.h>
-#import "React/RCTBridgeModule.h"
+
+#import <React/RCTBridgeModule.h>
 
 #import <WebEngage/WebEngage.h>
 #import <WebEngage/WEGUser.h>

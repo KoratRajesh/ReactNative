@@ -209,7 +209,7 @@ const config: ExpoConfig = {
       {
         ios: {
           useFrameworks: 'static',
-          deploymentTarget: '15.1',
+          deploymentTarget: '16.0',
         },
         android: {
           kotlinVersion: '1.8.0',

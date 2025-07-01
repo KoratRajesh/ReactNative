@@ -15,6 +15,14 @@
 		3E461D99554A48A4959DE609 /* SplashScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */; };
 		7D9785A25765C5FCC25D0842 /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 459D2C3C7D927A6A60910FDB /* ExpoModulesProvider.swift */; };
 		7E4C1B9961904C17B1274882 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 430DC25DA5E844B39626B837 /* GoogleService-Info.plist */; };
+		821B04E32E12C7A400CFAFE1 /* HybridFaceNetSpec_cxx.swift in Sources */ = {isa = PBXBuildFile; fileRef = 821B04D82E12C7A400CFAFE1 /* HybridFaceNetSpec_cxx.swift */; };
+		821B04E42E12C7A400CFAFE1 /* Func_void_std__exception_ptr.swift in Sources */ = {isa = PBXBuildFile; fileRef = 821B04D62E12C7A400CFAFE1 /* Func_void_std__exception_ptr.swift */; };
+		821B04E52E12C7A400CFAFE1 /* HybridFaceNetSpec.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 821B04E02E12C7A400CFAFE1 /* HybridFaceNetSpec.cpp */; };
+		821B04E62E12C7A400CFAFE1 /* Schmooze-Swift-Cxx-Bridge.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 821B04DB2E12C7A400CFAFE1 /* Schmooze-Swift-Cxx-Bridge.cpp */; };
+		821B04E72E12C7A400CFAFE1 /* HybridFaceNetSpecSwift.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 821B04D32E12C7A400CFAFE1 /* HybridFaceNetSpecSwift.cpp */; };
+		821B04E82E12C7A400CFAFE1 /* Func_void_double.swift in Sources */ = {isa = PBXBuildFile; fileRef = 821B04D52E12C7A400CFAFE1 /* Func_void_double.swift */; };
+		821B04E92E12C7A400CFAFE1 /* HybridFaceNetSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = 821B04D72E12C7A400CFAFE1 /* HybridFaceNetSpec.swift */; };
+		821B04EA2E12C7A400CFAFE1 /* Schmooze+autolinking.rb in Resources */ = {isa = PBXBuildFile; fileRef = 821B04DD2E12C7A400CFAFE1 /* Schmooze+autolinking.rb */; };
 		821B0FC72E127CA400E7E943 /* MobileFaceNet.mm in Sources */ = {isa = PBXBuildFile; fileRef = 821B0FC62E127CA400E7E943 /* MobileFaceNet.mm */; };
 		821B0FC92E127DD500E7E943 /* MobileFaceNetImpl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 821B0FC82E127DCB00E7E943 /* MobileFaceNetImpl.swift */; };
 		821B0FCB2E12826100E7E943 /* ImageEmbeddingObjectBox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 821B0FCA2E12826100E7E943 /* ImageEmbeddingObjectBox.swift */; };
@@ -40,6 +48,19 @@
 		259CD42E2DE7056300917B64 /* EmbraceInitializer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmbraceInitializer.swift; sourceTree = "<group>"; };
 		430DC25DA5E844B39626B837 /* GoogleService-Info.plist */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = text.plist.xml; name = "GoogleService-Info.plist"; path = "Schmooze/GoogleService-Info.plist"; sourceTree = "<group>"; };
 		459D2C3C7D927A6A60910FDB /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-Schmooze/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
+		821B04D22E12C7A400CFAFE1 /* HybridFaceNetSpecSwift.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = HybridFaceNetSpecSwift.hpp; sourceTree = "<group>"; };
+		821B04D32E12C7A400CFAFE1 /* HybridFaceNetSpecSwift.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = HybridFaceNetSpecSwift.cpp; sourceTree = "<group>"; };
+		821B04D52E12C7A400CFAFE1 /* Func_void_double.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Func_void_double.swift; sourceTree = "<group>"; };
+		821B04D62E12C7A400CFAFE1 /* Func_void_std__exception_ptr.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Func_void_std__exception_ptr.swift; sourceTree = "<group>"; };
+		821B04D72E12C7A400CFAFE1 /* HybridFaceNetSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HybridFaceNetSpec.swift; sourceTree = "<group>"; };
+		821B04D82E12C7A400CFAFE1 /* HybridFaceNetSpec_cxx.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HybridFaceNetSpec_cxx.swift; sourceTree = "<group>"; };
+		821B04DA2E12C7A400CFAFE1 /* Schmooze-Swift-Cxx-Bridge.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = "Schmooze-Swift-Cxx-Bridge.hpp"; sourceTree = "<group>"; };
+		821B04DB2E12C7A400CFAFE1 /* Schmooze-Swift-Cxx-Bridge.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = "Schmooze-Swift-Cxx-Bridge.cpp"; sourceTree = "<group>"; };
+		821B04DC2E12C7A400CFAFE1 /* Schmooze-Swift-Cxx-Umbrella.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = "Schmooze-Swift-Cxx-Umbrella.hpp"; sourceTree = "<group>"; };
+		821B04DD2E12C7A400CFAFE1 /* Schmooze+autolinking.rb */ = {isa = PBXFileReference; lastKnownFileType = text.script.ruby; path = "Schmooze+autolinking.rb"; sourceTree = "<group>"; };
+		821B04DF2E12C7A400CFAFE1 /* HybridFaceNetSpec.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = HybridFaceNetSpec.hpp; sourceTree = "<group>"; };
+		821B04E02E12C7A400CFAFE1 /* HybridFaceNetSpec.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = HybridFaceNetSpec.cpp; sourceTree = "<group>"; };
+		821B04EB2E12C7DA00CFAFE1 /* FaceNet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FaceNet.swift; sourceTree = "<group>"; };
 		821B0FC52E127CA400E7E943 /* MobileFaceNet.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MobileFaceNet.h; sourceTree = "<group>"; };
 		821B0FC62E127CA400E7E943 /* MobileFaceNet.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = MobileFaceNet.mm; sourceTree = "<group>"; };
 		821B0FC82E127DCB00E7E943 /* MobileFaceNetImpl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MobileFaceNetImpl.swift; sourceTree = "<group>"; };
@@ -104,6 +125,67 @@
 			name = Frameworks;
 			sourceTree = "<group>";
 		};
+		821B04CF2E12C73900CFAFE1 /* FaceNet */ = {
+			isa = PBXGroup;
+			children = (
+				821B04DE2E12C7A400CFAFE1 /* ios */,
+				821B04E22E12C7A400CFAFE1 /* shared */,
+			);
+			path = FaceNet;
+			sourceTree = "<group>";
+		};
+		821B04D42E12C7A400CFAFE1 /* c++ */ = {
+			isa = PBXGroup;
+			children = (
+				821B04D22E12C7A400CFAFE1 /* HybridFaceNetSpecSwift.hpp */,
+				821B04D32E12C7A400CFAFE1 /* HybridFaceNetSpecSwift.cpp */,
+			);
+			path = "c++";
+			sourceTree = "<group>";
+		};
+		821B04D92E12C7A400CFAFE1 /* swift */ = {
+			isa = PBXGroup;
+			children = (
+				821B04D52E12C7A400CFAFE1 /* Func_void_double.swift */,
+				821B04D62E12C7A400CFAFE1 /* Func_void_std__exception_ptr.swift */,
+				821B04D72E12C7A400CFAFE1 /* HybridFaceNetSpec.swift */,
+				821B04D82E12C7A400CFAFE1 /* HybridFaceNetSpec_cxx.swift */,
+			);
+			path = swift;
+			sourceTree = "<group>";
+		};
+		821B04DE2E12C7A400CFAFE1 /* ios */ = {
+			isa = PBXGroup;
+			children = (
+				821B04D42E12C7A400CFAFE1 /* c++ */,
+				821B04D92E12C7A400CFAFE1 /* swift */,
+				821B04DA2E12C7A400CFAFE1 /* Schmooze-Swift-Cxx-Bridge.hpp */,
+				821B04DB2E12C7A400CFAFE1 /* Schmooze-Swift-Cxx-Bridge.cpp */,
+				821B04DC2E12C7A400CFAFE1 /* Schmooze-Swift-Cxx-Umbrella.hpp */,
+				821B04DD2E12C7A400CFAFE1 /* Schmooze+autolinking.rb */,
+			);
+			name = ios;
+			path = ../nitrogen/generated/ios;
+			sourceTree = SOURCE_ROOT;
+		};
+		821B04E12E12C7A400CFAFE1 /* c++ */ = {
+			isa = PBXGroup;
+			children = (
+				821B04DF2E12C7A400CFAFE1 /* HybridFaceNetSpec.hpp */,
+				821B04E02E12C7A400CFAFE1 /* HybridFaceNetSpec.cpp */,
+			);
+			path = "c++";
+			sourceTree = "<group>";
+		};
+		821B04E22E12C7A400CFAFE1 /* shared */ = {
+			isa = PBXGroup;
+			children = (
+				821B04E12E12C7A400CFAFE1 /* c++ */,
+			);
+			name = shared;
+			path = ../nitrogen/generated/shared;
+			sourceTree = SOURCE_ROOT;
+		};
 		821B0FC42E127C7400E7E943 /* MobileFaceNet */ = {
 			isa = PBXGroup;
 			children = (
@@ -126,6 +208,8 @@
 		83CBB9F61A601CBA00E9B192 = {
 			isa = PBXGroup;
 			children = (
+				821B04EB2E12C7DA00CFAFE1 /* FaceNet.swift */,
+				821B04CF2E12C73900CFAFE1 /* FaceNet */,
 				821B0FC42E127C7400E7E943 /* MobileFaceNet */,
 				13B07FAE1A68108700A75B9A /* Schmooze */,
 				832341AE1AAA6A7D00B99B32 /* Libraries */,
@@ -261,6 +345,7 @@
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
 				824120112E0EB1090099EF0F /* facenet_512.tflite in Resources */,
 				3E461D99554A48A4959DE609 /* SplashScreen.storyboard in Resources */,
+				821B04EA2E12C7A400CFAFE1 /* Schmooze+autolinking.rb in Resources */,
 				259C09F02DE719C300DF234C /* Embrace-Info.plist in Resources */,
 				7E4C1B9961904C17B1274882 /* GoogleService-Info.plist in Resources */,
 				A12DEF61FBE04C40A2441B37 /* notif_sound.wav in Resources */,
@@ -592,6 +677,13 @@
 			files = (
 				821B0FCD2E12826600E7E943 /* TensorFlowLiteManager.swift in Sources */,
 				F11748422D0307B40044C1D9 /* AppDelegate.swift in Sources */,
+				821B04E32E12C7A400CFAFE1 /* HybridFaceNetSpec_cxx.swift in Sources */,
+				821B04E42E12C7A400CFAFE1 /* Func_void_std__exception_ptr.swift in Sources */,
+				821B04E52E12C7A400CFAFE1 /* HybridFaceNetSpec.cpp in Sources */,
+				821B04E62E12C7A400CFAFE1 /* Schmooze-Swift-Cxx-Bridge.cpp in Sources */,
+				821B04E72E12C7A400CFAFE1 /* HybridFaceNetSpecSwift.cpp in Sources */,
+				821B04E82E12C7A400CFAFE1 /* Func_void_double.swift in Sources */,
+				821B04E92E12C7A400CFAFE1 /* HybridFaceNetSpec.swift in Sources */,
 				82411FFC2E0D73930099EF0F /* Objectbox.swift in Sources */,
 				821B0FC72E127CA400E7E943 /* MobileFaceNet.mm in Sources */,
 				821B0FCB2E12826100E7E943 /* ImageEmbeddingObjectBox.swift in Sources */,
@@ -624,7 +716,7 @@
 					"FB_SONARKIT_ENABLED=1",
 				);
 				INFOPLIST_FILE = Schmooze/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -659,7 +751,7 @@
 				DEFINES_MODULE = NO;
 				DEVELOPMENT_TEAM = 2LT7Q9Y27K;
 				INFOPLIST_FILE = Schmooze/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -746,10 +838,7 @@
 				LIBRARY_SEARCH_PATHS = "$(SDKROOT)/usr/lib/swift\"$(inherited)\"";
 				MTL_ENABLE_DEBUG_INFO = YES;
 				ONLY_ACTIVE_ARCH = YES;
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					" ",
-				);
+				OTHER_LDFLAGS = "$(inherited)  ";
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
@@ -815,10 +904,7 @@
 				);
 				LIBRARY_SEARCH_PATHS = "$(SDKROOT)/usr/lib/swift\"$(inherited)\"";
 				MTL_ENABLE_DEBUG_INFO = NO;
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					" ",
-				);
+				OTHER_LDFLAGS = "$(inherited)  ";
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				USE_HERMES = true;

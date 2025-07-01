@@ -14,6 +14,7 @@ import { FaceComparisonResult, MobileFaceNet } from '../modules';
 import React, { useEffect, useState } from 'react';
 
 import { FaceComparisonData } from 'modules/MobileFaceNet';
+import { FaceNetModule } from './testModule';
 import { FlashList } from '@shopify/flash-list';
 import ImagePicker from 'react-native-image-crop-picker';
 
@@ -32,7 +33,9 @@ const FaceComparisonExample: React.FC = () => {
       !!NativeModules.MobileFaceNet
     );
     console.log('DeviceEventEmitter available:', !!DeviceEventEmitter);
-
+    FaceNetModule.compare('file://', 'file://').then((res) => {
+      console.log('res', res);
+    });
     const listeners: any[] = [];
 
     const setupEventListeners = () => {
