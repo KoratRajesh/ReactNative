@@ -1,7 +1,6 @@
 import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
 import { BottomSheetRef, Show } from '@components';
 import type { InitData, MemeSwipeableItem, PromoSwipeableItem } from '@types';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import {
   InterventionQueryData,
   PendingMatchQueryData,
@@ -16,6 +15,7 @@ import {
   useSwipeableContent,
   useUserDetailsQuery,
 } from '@hooks';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { QueryKeyGenerator, getCanFetchMoreMatches } from '@utils';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
@@ -34,11 +34,11 @@ import MemeLoadingFallback from '../MemeLoadingFallback';
 import { MemeSwipeAction } from '../../types';
 import { NavigationProp } from '../../types';
 import { Props } from './types';
+import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { addScreenshotListener } from 'react-native-detector';
 import { useMemeShareSheet } from '../../providers';
 import { useQueryClient } from '@tanstack/react-query';
-import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -174,12 +174,15 @@ const ContentContainer = ({
       if (dataList.length <= MIN_MEMES_COUNT && !isFetching) {
         refetch();
       }
-
+      const pendingMatches = queryClient.getQueryData<PendingMatchQueryData>(
+        QueryKeyGenerator.PendingMatches()
+      );
       if (
         getCanFetchMoreMatches(
           MemeSwipeCountManager.swipeCount + 1,
           matchEquationData?.equation ?? [10, 10]
-        )
+        ) &&
+        pendingMatches?.pendingMatchList.length === 0
       ) {
         queryClient.invalidateQueries({
           exact: true,
@@ -446,9 +449,15 @@ const ContentContainer = ({
         break;
     }
     if (args.action === 'SNOOZE' || args.action === 'SCHMOOZE') {
-      setTimeout(() => {
-        checkAndNavigateToMatchRec();
-      }, 50);
+      const shouldShowMatch = getCanFetchMoreMatches(
+        MemeSwipeCountManager.swipeCount - 1,
+        matchEquationData?.equation ?? [10, 10]
+      );
+      if (shouldShowMatch) {
+        setTimeout(() => {
+          checkAndNavigateToMatchRec();
+        }, 50);
+      }
     }
   };
 
@@ -460,10 +469,10 @@ const ContentContainer = ({
     const pendingMatchList = primitiveStorage.getString(
       MetaInfoStorageKeys.MatchRecData
     );
-    if (pendingMatchList && dataList.length > 0) {
+    if (pendingMatchList) {
       checkAndNavigateToMatchRec();
     }
-  }, [checkAndNavigateToMatchRec, dataList.length]);
+  }, [checkAndNavigateToMatchRec]);
 
   const onPressRetry = () => {
     refetch();
