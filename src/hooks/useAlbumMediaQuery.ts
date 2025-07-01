@@ -27,7 +27,7 @@ const useAlbumMediaQuery = ({ album }: { album: string }) => {
     queryKey: QueryKeyGenerator.AlbumMedia(album),
     queryFn: async ({ pageParam }) => {
       const data = await MediaLibrary.getAssetsAsync({
-        first: 20,
+        first: 100,
         album: album === 'Recents' ? undefined : album,
         mediaType: 'photo',
         after: pageParam,

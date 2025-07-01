@@ -46,36 +46,50 @@ const WIDTH = gridSystem.nestedGrid.getWidthByColumns(6) - 20;
 const HEIGHT = ((gridSystem.nestedGrid.getWidthByColumns(6) - 20) * 4) / 3;
 
 const MediaPicker = () => {
+  const route = useRoute();
+  const navigation = useNavigation();
+  const { bottom, top } = useSafeAreaInsets();
+
+  // Route params
+  const maxLimit = route.params!['maxLimit'];
+  const onSelectImages = route.params!['onSelectPhotos'];
+  const isOnboarding = route.params!['isOnboarding'];
+
+  // State
   const [isPermissionAllowed, setIsPermissionAllowed] = useState(false);
   const [selectedAlbum, setSelectedAlbum] = useState<string>('Recents');
+  const [selectedItems, setSelectedItems] = useState<
+    SelectedGalleryMediaItem[]
+  >([]);
+  const [selectedItem, setSelectedItem] = useState<
+    SelectedGalleryMediaItem | undefined
+  >();
+
+  // Refs
+  const getAlbumCountRef = useRef(0);
+  const viewShotRef = useRef<ViewShot>(null!);
+  const translationXRef = useRef<number>(0);
+  const translationYRef = useRef<number>(0);
+  const scaleRef = useRef(1);
+  const oldAppState = useRef(AppState.currentState);
+
   const { data, fetchNextPage, isFetchingNextPage, refetch } =
     useAlbumMediaQuery({
       album: selectedAlbum,
     });
 
-  const getAlbumCountRef = useRef(0);
-  const [selectedItems, setSelectedItems] = useState(
-    [] as SelectedGalleryMediaItem[]
-  );
-  // const navigation = useNavigation();
-  const viewShotRef = useRef<ViewShot>(null);
-  const route = useRoute();
-  const navigation = useNavigation();
-  const maxLimit = route.params!['maxLimit'];
-  const onSelectImages = route.params!['onSelectPhotos'];
+  const assets = useMemo(() => {
+    if (!data?.pages) return [];
 
-  const isOnboarding = route.params!['isOnboarding'];
+    const recentPages = data.pages.slice(-15);
+    const allAssets = recentPages.flatMap((page) => page.assets);
 
-  const translationXRef = useRef<number>(0);
-  const translationYRef = useRef<number>(0);
+    console.log(
+      `📱 Memory optimized: ${data.pages.length} total pages → ${recentPages.length} pages in memory (${allAssets.length} items)`
+    );
 
-  const scaleRef = useRef(1);
-  const assetsPages = data?.pages.map((page) => page.assets);
-  const assets = assetsPages?.flat(1);
-
-  const [selectedItem, setSelectedItem] = useState<
-    SelectedGalleryMediaItem | undefined
-  >();
+    return allAssets;
+  }, [data?.pages]);
 
   useEffect(() => {
     if (selectedAlbum === 'Recents') {
@@ -83,137 +97,81 @@ const MediaPicker = () => {
     }
   }, [refetch, selectedAlbum]);
 
-  // const onPinchEvent = Animated.event(
-  //   [
-  //     {
-  //       nativeEvent: { scale },
-  //     },
-  //   ],
-  //   { useNativeDriver: true }
-  // );
+  const isFetched = useMemo(() => assets.length > 0, [assets.length]);
 
-  // const handlePinchStateChange = ({ nativeEvent }) => {
-  //   const nScale = nativeEvent.scale;
+  const requestPermission = useCallback(async (): Promise<boolean> => {
+    try {
+      const res = await MediaLibrary.getPermissionsAsync(false, ['photo']);
+      let status = res.granted || res.accessPrivileges === 'limited';
 
-  //   if (nativeEvent.oldState === State.ACTIVE) {
-  //     baseScale.setValue(scaleRef.current * baseScaleRef.current);
-  //     scale.setValue(1);
-  //   }
+      if (!status && res.canAskAgain) {
+        const response = await MediaLibrary.requestPermissionsAsync(false, [
+          'photo',
+        ]);
+        status = response.granted || response.accessPrivileges === 'limited';
+      }
 
-  //   if (nativeEvent.state === State.END) {
-  //     if (nScale * baseScaleRef.current < 1) {
-  //       baseScale.setValue(1);
-  //       Animated.spring(scale, {
-  //         toValue: 1,
-  //         useNativeDriver: true,
-  //       }).start();
-  //     }
-  //   }
-  // };
-
-  // useEffect(() => {
-  //   scale.addListener((value) => {
-  //     scaleRef.current = value.value;
-  //   });
-  //   baseScale.addListener((baseValue) => {
-  //     baseScaleRef.current = baseValue.value;
-  //   });
-  // }, [scale, baseScale]);
-
-  // const getPermissionStatus = async () => {
-  //   const status = await getMediaPermissionStatus();
-  //   setIsPermissionAllowed(status);
-  // };
-
-  const oldAppState = useRef(AppState.currentState);
-
-  const isFetched =
-    (data?.pages.flatMap((page) => page.assets).length ?? 0) > 0;
+      return status;
+    } catch (e) {
+      console.log('Permission error:', e);
+      return false;
+    }
+  }, []);
 
   const checkAppState = useCallback(
     async (appStatus: AppStateStatus) => {
-      console.log('>>checkAppState', appStatus);
       if (appStatus === 'active' && oldAppState.current !== 'active') {
-        try {
-          const res = await MediaLibrary.getPermissionsAsync(false, ['photo']);
-          let status = res.granted || res.accessPrivileges === 'limited';
+        const hasPermission = await requestPermission();
+        setIsPermissionAllowed(hasPermission);
 
-          if (!status && res.canAskAgain) {
-            const response = await MediaLibrary.requestPermissionsAsync(false, [
-              'photo',
-            ]);
-            status = response.granted;
-
-            setIsPermissionAllowed(
-              status || response.accessPrivileges === 'limited'
-            );
-            if (status || response.accessPrivileges === 'limited') {
-              if (!isFetched) {
-                refetch();
-              }
-            }
-          } else {
-            setIsPermissionAllowed(
-              status || res.accessPrivileges === 'limited'
-            );
-            if (status || res.accessPrivileges === 'limited') {
-              if (!isFetched) {
-                refetch();
-              }
-            }
-          }
-        } catch (e) {
-          console.log(e);
+        if (hasPermission && !isFetched) {
+          refetch();
         }
       }
       oldAppState.current = appStatus;
     },
-    [isFetched, refetch]
+    [requestPermission, isFetched, refetch]
   );
+
+  const getAlbum = useCallback(async () => {
+    if (getAlbumCountRef.current > 0) return;
+
+    getAlbumCountRef.current++;
+    const hasPermission = await requestPermission();
+    setIsPermissionAllowed(hasPermission);
+  }, [requestPermission]);
+
+  const handleAllowAccess = useCallback(async () => {
+    AnalyticsManager.logEvent({
+      eventType: isOnboarding
+        ? EventEnum.OnboardingPictures
+        : EventEnum.EditProfilePictures,
+      eventName: 'Media Picker - Allow Access',
+    });
+
+    const response = await MediaLibrary.getPermissionsAsync(false, ['photo']);
+    if (!response.granted) {
+      await Linking.openSettings();
+    }
+  }, [isOnboarding]);
 
   useEffect(() => {
     const unsubscribe = AppState.addEventListener('change', checkAppState);
-    return () => {
-      unsubscribe.remove();
-    };
+    return () => unsubscribe.remove();
   }, [checkAppState]);
 
-  const getAlbum = async () => {
-    getAlbumCountRef.current++;
-    if (getAlbumCountRef.current > 1) {
-      return;
-    }
-    try {
-      const res = await MediaLibrary.getPermissionsAsync(false, ['photo']);
-      let status = res.granted;
-
-      if (res.canAskAgain) {
-        const response = await MediaLibrary.requestPermissionsAsync(false, [
-          'photo',
-        ]);
-        status = response.granted;
-        setIsPermissionAllowed(
-          status || response.accessPrivileges === 'limited'
-        );
-      } else {
-        setIsPermissionAllowed(status || res.accessPrivileges === 'limited');
-      }
-    } catch (e) {
-      console.log(e);
-    }
-  };
-
-  const { bottom, top } = useSafeAreaInsets();
-  const wrapperStyle = {
-    paddingBottom: Math.max(dimensions[10], bottom),
-    paddingTop: Math.max(top, dimensions[14]),
-  };
+  const wrapperStyle = useMemo(
+    () => ({
+      paddingBottom: Math.max(dimensions[10], bottom),
+      paddingTop: Math.max(top, dimensions[14]),
+    }),
+    [bottom, top]
+  );
   // useRefreshOnScreenFocus(getAlbum);
 
   useEffect(() => {
-    // getPermissionStatus();
     getAlbum();
-  }, []);
+  }, [getAlbum]);
 
   const memoChild = useMemo(
     () => (
@@ -244,22 +202,116 @@ const MediaPicker = () => {
     [selectedItem]
   );
 
-  const onCropped = (uri) => {
-    if (selectedItem) {
-      const selectedItemsURI = selectedItems.map((a) => {
-        if (a.id === selectedItem.id) {
-          return {
-            ...a,
-            croppedURI: uri,
-          };
-        }
-        return {
-          ...a,
-        };
-      });
-      setSelectedItems(selectedItemsURI);
+  const onCropped = useCallback(
+    (uri: string) => {
+      if (selectedItem) {
+        setSelectedItems((prev) =>
+          prev.map((item) =>
+            item.id === selectedItem.id ? { ...item, croppedURI: uri } : item
+          )
+        );
+      }
+    },
+    [selectedItem]
+  );
+
+  const fetchMoreItems = useCallback(async () => {
+    if (!isFetchingNextPage) {
+      await fetchNextPage();
     }
-  };
+  }, [isFetchingNextPage, fetchNextPage]);
+
+  const updateSelectedItemPosition = useCallback(() => {
+    if (selectedItem) {
+      setSelectedItems((prev) =>
+        prev.map((item) =>
+          item.id === selectedItem.id
+            ? {
+                ...item,
+                scale: scaleRef.current,
+                translateX: translationXRef.current,
+                translateY: translationYRef.current,
+              }
+            : item
+        )
+      );
+    }
+  }, [selectedItem]);
+
+  const showLimitToast = useCallback(() => {
+    Toast.show({
+      type: 'limitToast',
+      position: 'bottom',
+      autoHide: true,
+      visibilityTime: 2000,
+      props: {
+        text: `You can select maximum ${maxLimit} photos`,
+      },
+    });
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+  }, [maxLimit]);
+
+  const handleItemSelection = useCallback(
+    (item: GalleryMediaItem) => {
+      const isItemSelected = selectedItems.some((i) => i.id === item.id);
+      const isNewItemWhenHavingSelection =
+        selectedItem && selectedItem.id !== item.id && isItemSelected;
+
+      if (isNewItemWhenHavingSelection) {
+        updateSelectedItemPosition();
+        const existingItem = selectedItems.find((i) => i.id === item.id);
+        if (existingItem) {
+          setSelectedItem(existingItem);
+        }
+      } else if (isItemSelected) {
+        const filteredList = selectedItems.filter((a) => a.id !== item.id);
+        setSelectedItems(filteredList);
+        setSelectedItem(
+          filteredList.length > 0
+            ? filteredList[filteredList.length - 1]
+            : undefined
+        );
+      } else {
+        if (selectedItems.length >= maxLimit) {
+          showLimitToast();
+          return;
+        }
+        const newItem = item as SelectedGalleryMediaItem;
+        setSelectedItems((prev) => [...prev, newItem]);
+        setSelectedItem(newItem);
+      }
+    },
+    [
+      selectedItems,
+      selectedItem,
+      maxLimit,
+      updateSelectedItemPosition,
+      showLimitToast,
+    ]
+  );
+
+  const handleSavePress = useCallback(async () => {
+    if (selectedItems.length === 0) return;
+
+    const urls = selectedItems.map((item) => item.croppedURI).filter(Boolean);
+
+    AnalyticsManager.logEvent({
+      eventType: isOnboarding
+        ? EventEnum.OnboardingPictures
+        : EventEnum.EditProfilePictures,
+      eventName: 'Save Button',
+      properties: {
+        pics_selected: urls.length,
+      },
+    });
+
+    onSelectImages([...urls]);
+    navigation.goBack();
+  }, [selectedItems, isOnboarding, onSelectImages, navigation]);
+
+  const handleGoBack = useCallback(() => {
+    navigation.goBack();
+  }, [navigation]);
 
   return (
     <BottomSheetProvider>
@@ -294,21 +346,7 @@ const MediaPicker = () => {
                 <BaseButton
                   label="Allow access to photos"
                   size="md"
-                  onPress={async () => {
-                    AnalyticsManager.logEvent({
-                      eventType: isOnboarding
-                        ? EventEnum.OnboardingPictures
-                        : EventEnum.EditProfilePictures,
-                      eventName: 'Media Picker - Allow Access',
-                    });
-                    const response = await MediaLibrary.getPermissionsAsync(
-                      false,
-                      ['photo']
-                    );
-                    if (!response.granted) {
-                      await Linking.openSettings();
-                    }
-                  }}
+                  onPress={handleAllowAccess}
                 />
               </View>
             }
@@ -324,9 +362,7 @@ const MediaPicker = () => {
                       size={dimensions[6]}
                     />
                   }
-                  onPress={() => {
-                    navigation.goBack();
-                  }}
+                  onPress={handleGoBack}
                 />
                 <StyledText
                   variant="h3"
@@ -345,25 +381,7 @@ const MediaPicker = () => {
                     gap: dimensions[1],
                     alignItems: 'center',
                   }}
-                  onPress={async () => {
-                    if (selectedItems.length === 0) return;
-                    const urls = selectedItems.map((item) => item.croppedURI);
-
-                    const filter = urls.filter((s) => !!s);
-
-                    AnalyticsManager.logEvent({
-                      eventType: isOnboarding
-                        ? EventEnum.OnboardingPictures
-                        : EventEnum.EditProfilePictures,
-                      eventName: 'Save Button',
-                      properties: {
-                        pics_selected: filter.length,
-                      },
-                    });
-
-                    onSelectImages([...filter]);
-                    navigation.goBack();
-                  }}
+                  onPress={handleSavePress}
                 >
                   <StyledText
                     style={{
@@ -512,96 +530,13 @@ const MediaPicker = () => {
               </View>
               <MediaBottomSheet
                 currentSelectedItem={selectedItem}
-                data={assets ?? []}
+                data={assets}
+                fetchMoreItems={fetchMoreItems}
+                isFetchingNextPage={isFetchingNextPage}
                 maxLimit={maxLimit}
                 selectedItems={selectedItems}
                 setAlbum={setSelectedAlbum}
-                fetchMoreItems={() => {
-                  if (!isFetchingNextPage) {
-                    fetchNextPage();
-                  }
-                }}
-                onSelectItem={async (item) => {
-                  if (
-                    !!selectedItem &&
-                    selectedItem?.id !== item.id &&
-                    selectedItems.map((item) => item.id).includes(item.id)
-                  ) {
-                    // Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-                    const items = selectedItems.map((i) => {
-                      if (i.id === selectedItem?.id) {
-                        return {
-                          ...i,
-                          scale: scaleRef.current,
-
-                          translateX: translationXRef.current,
-                          translateY: translationYRef.current,
-                        };
-                      } else {
-                        return {
-                          ...i,
-                        };
-                      }
-                    });
-                    setSelectedItems(items);
-
-                    const isNewItem =
-                      selectedItems.filter((i) => i.id === item.id).length ===
-                      0;
-                    if (!isNewItem) {
-                      const seta = selectedItems.filter(
-                        (i) => i.id === item.id
-                      )[0];
-
-                      setSelectedItem(seta);
-                    } else {
-                      if (selectedItems.length === maxLimit) {
-                        return;
-                      }
-                      setSelectedItems((prev) => {
-                        return [...prev, item as SelectedGalleryMediaItem];
-                      });
-
-                      setSelectedItem(item);
-                    }
-                  } else {
-                    // setSelectedItem(item);
-
-                    if (selectedItems.map((i) => i.id).includes(item.id)) {
-                      const filteredList = selectedItems.filter(
-                        (a) => a.id !== item.id
-                      );
-                      if (filteredList.length === 0) {
-                        setSelectedItem(undefined);
-                      } else {
-                        const newItem = {
-                          ...filteredList[filteredList.length - 1],
-                        };
-                        setSelectedItem(newItem);
-                      }
-                      setSelectedItems(filteredList);
-                    } else {
-                      if (selectedItems.length === maxLimit) {
-                        Toast.show({
-                          type: 'limitToast',
-                          position: 'bottom',
-                          autoHide: true,
-                          visibilityTime: 2000,
-                          props: {
-                            text: `You can select maximum ${maxLimit} photos`,
-                          },
-                        });
-                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-                        return;
-                      }
-
-                      setSelectedItems((prev) => {
-                        return [...prev, item as SelectedGalleryMediaItem];
-                      });
-                      setSelectedItem(item);
-                    }
-                  }
-                }}
+                onSelectItem={handleItemSelection}
               />
             </>
           </Show>

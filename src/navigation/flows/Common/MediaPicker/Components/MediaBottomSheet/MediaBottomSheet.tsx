@@ -1,8 +1,14 @@
 import { ANIMATION_CONFIGS, BottomSheetModal } from '@gorhom/bottom-sheet';
 import { ArrowIcon, BottomSheetRef, Show, StyledText } from '@components';
-import { Dimensions, Pressable, StyleSheet, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Dimensions,
+  Pressable,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { colors, gridSystem } from '@foundation';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import FastImage from '@d11/react-native-fast-image';
 import { FlatList } from 'react-native-gesture-handler';
@@ -13,11 +19,12 @@ import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboardi
 import { ReduceMotion } from 'react-native-reanimated';
 import { convertBase100ToHex } from '@utils';
 import { useNavigation } from '@react-navigation/native';
-
+const WINDOW_WIDTH = Dimensions.get('screen').width;
 type Props = {
   data: GalleryMediaItem[];
   maxLimit: number;
   selectedItems: GalleryMediaItem[];
+  isFetchingNextPage: boolean;
   fetchMoreItems: () => void;
   onSelectItem: (item: GalleryMediaItem) => void;
   setAlbum: React.Dispatch<React.SetStateAction<string>>;
@@ -26,98 +33,133 @@ type Props = {
     scale?: number;
   };
 };
+
+interface ComponentProps {
+  item: GalleryMediaItem;
+  onSelect: () => void;
+  isSelected: boolean;
+  selectedIndex: number;
+  currentlySelected: boolean;
+}
+
 const width = Dimensions.get('screen').width / 4;
-const Component = ({
-  item,
-  onSelect,
-  isSelected,
-  selectedIndex,
-  currentlySelected,
-}) => {
-  return (
-    <Pressable
-      style={
-        {
-          // borderWidth: isSelected ? 1.6 : 0,
-          // borderColor: isSelected ? colors.background.tidalGreen : colors.common.black,
+
+const Component = memo<ComponentProps>(
+  ({ item, onSelect, isSelected, selectedIndex, currentlySelected }) => {
+    return (
+      <Pressable
+        style={
+          {
+            // borderWidth: isSelected ? 1.6 : 0,
+            // borderColor: isSelected ? colors.background.tidalGreen : colors.common.black,
+          }
         }
-      }
-      onPress={onSelect}
-    >
-      <Image
-        source={{ uri: item.uri }}
-        style={{
-          width: width,
-          height: width,
-        }}
-      />
-
-      <View
-        style={{
-          flex: 1,
-          position: 'absolute',
-          top: 0,
-          bottom: 0,
-          left: 0,
-          right: 0,
-          backgroundColor: currentlySelected
-            ? colors.common.black + convertBase100ToHex(40)
-            : colors.common.transparent,
-        }}
+        onPress={onSelect}
       >
-        <View
+        <FastImage
+          resizeMode={FastImage.resizeMode.cover}
+          source={{ uri: item.uri }}
           style={{
-            backgroundColor: !currentlySelected
-              ? colors.common.black
-              : colors.background.tidalGreen,
-            width: !currentlySelected ? 0.4 : 2,
-            height: Dimensions.get('screen').width / 4,
-            position: 'absolute',
-            left: 0,
-            top: 0,
-            bottom: 0,
+            width: width,
+            height: width,
           }}
         />
-        <View
-          style={{
-            backgroundColor: !currentlySelected
-              ? colors.common.black
-              : colors.background.tidalGreen,
-            width: !currentlySelected ? 0.4 : 2,
-            height: '100%',
-            position: 'absolute',
-            right: 0,
-            top: 0,
-            bottom: 0,
-          }}
-        />
-        <View
-          style={{
-            backgroundColor: !currentlySelected
-              ? colors.common.black
-              : colors.background.tidalGreen,
-            height: !currentlySelected ? 0.4 : 2,
-            width: '100%',
-            position: 'absolute',
-            top: 0,
-          }}
-        />
-        <View
-          style={{
-            backgroundColor: !currentlySelected
-              ? colors.common.black
-              : colors.background.tidalGreen,
-            height: !currentlySelected ? 0.4 : 2,
-            width: '100%',
-            position: 'absolute',
-            bottom: 0,
-          }}
-        />
-      </View>
 
-      <Show
-        when={!isSelected}
-        fallback={
+        <View
+          style={{
+            flex: 1,
+            position: 'absolute',
+            top: 0,
+            bottom: 0,
+            left: 0,
+            right: 0,
+            backgroundColor: currentlySelected
+              ? colors.common.black + convertBase100ToHex(40)
+              : colors.common.transparent,
+          }}
+        >
+          <View
+            style={{
+              backgroundColor: !currentlySelected
+                ? colors.common.black
+                : colors.background.tidalGreen,
+              width: !currentlySelected ? 0.4 : 2,
+              height: Dimensions.get('screen').width / 4,
+              position: 'absolute',
+              left: 0,
+              top: 0,
+              bottom: 0,
+            }}
+          />
+          <View
+            style={{
+              backgroundColor: !currentlySelected
+                ? colors.common.black
+                : colors.background.tidalGreen,
+              width: !currentlySelected ? 0.4 : 2,
+              height: '100%',
+              position: 'absolute',
+              right: 0,
+              top: 0,
+              bottom: 0,
+            }}
+          />
+          <View
+            style={{
+              backgroundColor: !currentlySelected
+                ? colors.common.black
+                : colors.background.tidalGreen,
+              height: !currentlySelected ? 0.4 : 2,
+              width: '100%',
+              position: 'absolute',
+              top: 0,
+            }}
+          />
+          <View
+            style={{
+              backgroundColor: !currentlySelected
+                ? colors.common.black
+                : colors.background.tidalGreen,
+              height: !currentlySelected ? 0.4 : 2,
+              width: '100%',
+              position: 'absolute',
+              bottom: 0,
+            }}
+          />
+        </View>
+
+        <Show
+          when={!isSelected}
+          fallback={
+            <View
+              style={{
+                position: 'absolute',
+                top: 4,
+                right: 4,
+                height: 20,
+                width: 20,
+              }}
+            >
+              <Image
+                source={require('@images/photo-picker/media-picker-number-icon.webp')}
+                style={{
+                  height: 20,
+                  width: 20,
+                }}
+              />
+              <StyledText
+                variant="b2-m"
+                style={{
+                  position: 'absolute',
+                  alignSelf: 'center',
+                  top: 2,
+                }}
+              >
+                {selectedIndex + 1}
+              </StyledText>
+            </View>
+          }
+        >
           <View
             style={{
               position: 'absolute',
@@ -125,49 +167,22 @@ const Component = ({
               right: 4,
               height: 20,
               width: 20,
+              borderRadius: 9999,
+              borderWidth: 2,
+              borderColor: colors.common.white,
             }}
-          >
-            <Image
-              source={require('@images/photo-picker/media-picker-number-icon.webp')}
-              style={{
-                height: 20,
-                width: 20,
-              }}
-            />
-            <StyledText
-              variant="b2-m"
-              style={{
-                position: 'absolute',
-                alignSelf: 'center',
-                top: 2,
-              }}
-            >
-              {selectedIndex + 1}
-            </StyledText>
-          </View>
-        }
-      >
-        <View
-          style={{
-            position: 'absolute',
-            top: 4,
-            right: 4,
-            height: 20,
-            width: 20,
-            borderRadius: 9999,
-            borderWidth: 2,
-            borderColor: colors.common.white,
-          }}
-        />
-      </Show>
-    </Pressable>
-  );
-};
-type NavProps = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
+          />
+        </Show>
+      </Pressable>
+    );
+  }
+);
 
+type NavProps = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
 type NavigationProp = NavProps['navigation'];
 
 const COLOR = '#0D476E';
+
 const MediaBottomSheet = ({
   data,
   fetchMoreItems,
@@ -175,6 +190,7 @@ const MediaBottomSheet = ({
   setAlbum,
   selectedItems,
   currentSelectedItem,
+  isFetchingNextPage,
   onSelectItem,
 }: Props) => {
   const [index, setIndex] = useState(0);
@@ -191,17 +207,17 @@ const MediaBottomSheet = ({
     []
   );
   const [albumName, setAlbumName] = useState('Recents');
-  // const [selected, setSelected] = useState([] as GalleryMediaItem[]);
+
   useEffect(() => {
     bottomSheetModalRef.current?.present();
   }, []);
 
-  const onChangeIndex = (index) => {
+  const onChangeIndex = (index: number) => {
     setIndex(index);
   };
 
   const renderItem = useCallback(
-    ({ item }) => (
+    ({ item }: { item: GalleryMediaItem }) => (
       <Component
         key={item.id}
         currentlySelected={currentSelectedItem?.id === item.id}
@@ -211,14 +227,13 @@ const MediaBottomSheet = ({
         onSelect={() => {
           onSelectItem(item);
           setIndex(0);
-          // bottomSheetModalRef.current?.snapToIndex(0);
         }}
       />
     ),
     [currentSelectedItem?.id, onSelectItem, selectedItems]
   );
 
-  const getItemLayout = useCallback((data, index) => {
+  const getItemLayout = useCallback((data: unknown, index: number) => {
     return {
       length: width,
       offset: width * index,
@@ -312,16 +327,33 @@ const MediaBottomSheet = ({
               removeClippedSubviews
               bounces={false}
               data={data}
+              disableVirtualization={false}
               getItemLayout={getItemLayout}
-              initialNumToRender={12}
-              keyExtractor={(item) => item.id}
-              maxToRenderPerBatch={10}
+              initialNumToRender={100}
+              keyExtractor={(item) => item.id + item.uri}
+              legacyImplementation={false}
+              maxToRenderPerBatch={100}
               numColumns={4}
               renderItem={renderItem}
-              scrollEventThrottle={16}
               showsVerticalScrollIndicator={false}
-              updateCellsBatchingPeriod={50}
-              windowSize={10}
+              updateCellsBatchingPeriod={100}
+              ListFooterComponent={
+                isFetchingNextPage ? (
+                  <View
+                    style={{
+                      width: WINDOW_WIDTH,
+                      height: 150,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <ActivityIndicator
+                      color={colors.common.white}
+                      size="large"
+                    />
+                  </View>
+                ) : null
+              }
               contentContainerStyle={{
                 backgroundColor: colors.common.black,
                 paddingBottom:
@@ -329,8 +361,11 @@ const MediaBottomSheet = ({
                     ? 0
                     : (gridSystem.nestedGrid.getWidthByColumns(6) * 4) / 3,
               }}
+              maintainVisibleContentPosition={{
+                minIndexForVisible: 0,
+              }}
               onEndReached={fetchMoreItems}
-              onEndReachedThreshold={0.6}
+              onEndReachedThreshold={0.3}
               onScrollBeginDrag={() => {
                 bottomSheetModalRef.current?.snapToIndex(1);
               }}
@@ -341,6 +376,7 @@ const MediaBottomSheet = ({
     </BottomSheetModal>
   );
 };
+
 const styles = StyleSheet.create({
   // eslint-disable-next-line react-native/no-unused-styles
   container: {
