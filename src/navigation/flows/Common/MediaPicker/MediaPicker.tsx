@@ -73,7 +73,7 @@ const MediaPicker = () => {
   const scaleRef = useRef(1);
   const oldAppState = useRef(AppState.currentState);
 
-  const { data, fetchNextPage, isFetchingNextPage, hasNextPage, refetch } =
+  const { data, fetchNextPage, isFetchingNextPage, refetch } =
     useAlbumMediaQuery({
       album: selectedAlbum,
     });
@@ -212,10 +212,12 @@ const MediaPicker = () => {
   );
 
   const fetchMoreItems = useCallback(async () => {
+    const hasNextPage = data?.pages[data?.pages.length - 1]?.hasNextPage;
     if (!isFetchingNextPage && hasNextPage) {
       fetchNextPage();
     }
-  }, [isFetchingNextPage, hasNextPage, fetchNextPage]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isFetchingNextPage, fetchNextPage]);
 
   const updateSelectedItemPosition = useCallback(() => {
     if (selectedItem) {

@@ -56,7 +56,7 @@ const Component = memo<ComponentProps>(
         }
         onPress={onSelect}
       >
-        <FastImage
+        <Image
           resizeMode={FastImage.resizeMode.cover}
           source={{ uri: item.uri }}
           style={{
@@ -367,7 +367,9 @@ const MediaBottomSheet = ({
               onEndReached={fetchMoreItems}
               onEndReachedThreshold={0.3}
               onScrollBeginDrag={() => {
-                bottomSheetModalRef.current?.snapToIndex(1);
+                if (index === 0) {
+                  bottomSheetModalRef.current?.snapToIndex(1);
+                }
               }}
             />
           </Show>
