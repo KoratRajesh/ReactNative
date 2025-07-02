@@ -51,8 +51,8 @@ const useButtonStyleProps = ({
       y: 8,
     },
     xl: {
-      x: 8,
-      y: 10,
+      x: 4,
+      y: 6,
     },
   } as const;
 

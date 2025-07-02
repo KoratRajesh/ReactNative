@@ -1,7 +1,7 @@
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, dimensions } from '@foundation';
-import { BaseButton, ScreenFrame, Show, StyledText } from '@components';
+import { PrimaryButton, ScreenFrame, Show, StyledText } from '@components';
 import { ProfileProgressBar } from '../../components';
 import { useProfileProgress } from '../../hooks';
 import { type Props } from './types';
@@ -120,7 +120,7 @@ const PromptsScreen = ({ navigation }: Props) => {
               You can always update these later!
             </StyledText>
           </Show>
-          <BaseButton label={buttonLabel} onPress={onSubmit} />
+          <PrimaryButton label={buttonLabel} onPress={onSubmit} />
         </View>
       </View>
     </ScreenFrame>

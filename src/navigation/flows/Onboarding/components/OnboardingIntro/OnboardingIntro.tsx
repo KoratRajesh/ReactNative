@@ -1,4 +1,4 @@
-import { BaseButton, ScreenFrame, StyledText } from '@components';
+import { PrimaryButton, ScreenFrame, StyledText } from '@components';
 import { View } from 'react-native';
 import styles from './styles';
 import { useAppAssets } from '@hooks';
@@ -25,7 +25,7 @@ const OnboardingIntro = ({ text, imageType, onPress, isLoading }: Props) => {
           />
         </View>
         <View style={styles.buttonWrapper}>
-          <BaseButton
+          <PrimaryButton
             isDisabled={isLoading}
             isLoading={isLoading}
             label="Continue"

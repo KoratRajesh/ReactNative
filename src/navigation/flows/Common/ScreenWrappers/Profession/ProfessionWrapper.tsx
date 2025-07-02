@@ -1,5 +1,5 @@
 import { AnalyticsManager, EventEnum } from '@managers';
-import { BaseButton, ScreenFrame, Show, StyledText } from '@components';
+import { PrimaryButton, ScreenFrame, Show, StyledText } from '@components';
 import { ProfessionCard, ProfessionInput } from './components';
 import { Props, RenderProfessions } from './types';
 import { colors, dimensions } from '@foundation';
@@ -68,10 +68,9 @@ const ProfessionWrapper = ({
         />
         <Show when={!!selectedProfession}>
           <View style={styles.buttonWrapper}>
-            <BaseButton
+            <PrimaryButton
               isDisabled={isLoading}
-              // eslint-disable-next-line react/jsx-no-leaked-render
-              isLoading={isLoading && !isPaused}
+              isLoading={!isPaused && isLoading}
               label={buttonLabel}
               onPress={onSubmit}
             />

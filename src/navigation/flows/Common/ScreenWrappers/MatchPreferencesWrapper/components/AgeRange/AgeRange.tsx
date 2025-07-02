@@ -49,7 +49,7 @@ const AgeRange = ({
       setShowWarning(true);
     } else if (ageRange > 7) {
       setWarningText(
-        `You’re looking for ${low}-${high}? Age range is too wide for quality matching`
+        `You’re looking for ${low}–${high}? Age range is too wide for quality matching`
       );
       setShowWarning(true);
     } else {
@@ -192,7 +192,7 @@ const AgeRange = ({
             <HighlightedText
               color={colors.primary.yaleBlue}
               colorVariant="b2-m"
-              coloredWords={['29', '20']}
+              coloredWords={[`${age}`, `${low}–${high}`]}
               style={{ flex: 1 }}
               text={warningText}
               variant="b2-m"

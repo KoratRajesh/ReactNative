@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BaseButton, ScreenFrame, StyledText } from '@components';
+import { PrimaryButton, ScreenFrame, StyledText } from '@components';
 import { dimensions } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
@@ -123,7 +123,7 @@ const MemeLanguage = ({ onMutateSuccess, flow }: Props) => {
         </ScrollView>
       </View>
       <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
-        <BaseButton
+        <PrimaryButton
           isLoading={isSavingSeeds}
           label="Continue"
           onPress={saveMemeSeeds}
