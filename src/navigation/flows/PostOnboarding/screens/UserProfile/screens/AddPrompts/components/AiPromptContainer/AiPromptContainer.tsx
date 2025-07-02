@@ -94,8 +94,8 @@ const AiPromptContainer = ({
             <UnlikeIcon isSelected={feedback === 'UNLIKED'} size={16} />
           </Pressable>
         </Animated.View> */}
-        {response.toLowerCase().includes('superb answer') ||
-        response.toLowerCase().includes(`please rewrite it`) ? null : (
+        {suggestionText.toLowerCase().includes('superb answer') ||
+        suggestionText.toLowerCase().includes(`please rewrite it`) ? null : (
           <View
             style={{
               width: '100%',
