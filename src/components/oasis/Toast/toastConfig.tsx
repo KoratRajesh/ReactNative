@@ -142,9 +142,15 @@ const toastConfig: ToastConfig = {
       >
         <StyledText variant="b2-m">{props.name} schmoozed you</StyledText>
         <TextButton
-          icon={<ForwardIcon size={dimensions[2]} />}
           label="View now"
           size="md"
+          icon={
+            <ForwardIcon
+              color={colors.primary.yaleBlue}
+              size={dimensions[2.5]}
+              strokeWidth={2}
+            />
+          }
           onPress={() => {
             props.onPressView();
           }}
