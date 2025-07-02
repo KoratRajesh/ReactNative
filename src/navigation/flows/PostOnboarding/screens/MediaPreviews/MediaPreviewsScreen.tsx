@@ -29,11 +29,9 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
         eventName: 'compliment CTA clicked',
         properties: { section: field },
       });
-      const itemIndex =
-        field === 'ARTISTS' || field === 'WATCHLIST' ? 0 : index;
       navigation.navigate('Compliment', {
         section: field,
-        index: itemIndex,
+        index: index,
         nudgePrompted: profileNudgePrompted ?? false,
         flow: 'normal',
       });
