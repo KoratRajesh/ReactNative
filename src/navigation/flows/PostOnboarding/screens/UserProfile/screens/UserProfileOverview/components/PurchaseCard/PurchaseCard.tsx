@@ -3,6 +3,7 @@ import { Divider, Show, StyledText } from '@components';
 import { Pressable, ScrollView, View } from 'react-native';
 import { colors, newColors } from '@foundation';
 import { useCallback, useMemo } from 'react';
+
 import FastImage from '@d11/react-native-fast-image';
 import { NavigationProp } from '../../types';
 import PremiumChip from '../PremiumChip';
@@ -63,7 +64,12 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
     (groupType) => {
       navigation.navigate('Monetization', {
         screen: 'Pricing',
-        params: { groupType, isSwipeable: true, onSuccess: onSuccess },
+        params: {
+          groupType,
+          isSwipeable: true,
+          onSuccess: onSuccess,
+          source: 'Profile Landing Page',
+        },
       });
 
       AnalyticsManager.logEvent({
@@ -101,7 +107,11 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
             onPress={() => {
               navigation.navigate('Monetization', {
                 screen: 'Pricing',
-                params: { groupType: 'SUBSCRIPTION', isSwipeable: true },
+                params: {
+                  groupType: 'SUBSCRIPTION',
+                  isSwipeable: true,
+                  source: 'Profile Landing Page',
+                },
               });
             }}
           />

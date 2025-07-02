@@ -88,6 +88,7 @@ const Header = ({ onPaymentSuccess }: Props) => {
           groupType: 'ALL',
           isSwipeable: true,
           onSuccess: onPaymentSuccess,
+          source: 'Empty Schmoozed You Tab',
         },
       });
     }

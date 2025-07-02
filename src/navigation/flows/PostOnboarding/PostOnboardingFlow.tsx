@@ -2219,6 +2219,7 @@ const PostOnboardingFlow = () => {
         }
         mutate({});
         try {
+          notifee.setBadgeCount(0);
           notificationChannels?.channelGroups.forEach(async (group) => {
             await notifee.createChannelGroup({
               id: group.id,
@@ -2621,6 +2622,7 @@ const PostOnboardingFlow = () => {
                       groupType === 'SUBSCRIPTION'
                         ? 'PREMIUM_NUDGE'
                         : 'INTERVENTION',
+                    source: 'Offer Intervention',
                   },
                 });
               }
