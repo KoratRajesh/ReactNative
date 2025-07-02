@@ -41,8 +41,6 @@ const AddPromtAnswer = ({
 
   const queryClient = useQueryClient();
 
-  console.log('uiState.isButtonVisible', uiState.isButtonVisible);
-
   const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
 
   useEffect(() => {
@@ -107,7 +105,6 @@ const AddPromtAnswer = ({
     }
     setAnswer(text);
     if (isTypingFirstTime.current && text.trim().length > 2) {
-      console.log('setting isButtonVisible to true');
       setUiState((prev) => ({ ...prev, isButtonVisible: true }));
       aiFeedbackContainerRef.current?.triggerButtonAnimation();
       isTypingFirstTime.current = false;
@@ -162,7 +159,6 @@ const AddPromtAnswer = ({
     setAnswer(aiFeedback);
     isTypingFirstTime.current = true;
     setTimeout(() => {
-      console.log('setting isButtonVisible to false');
       setUiState((prev) => ({
         ...prev,
         isAiPromptVisible: false,

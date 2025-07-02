@@ -3457,7 +3457,7 @@ PODS:
     - Yoga
   - react-native-render-html (6.3.4):
     - React-Core
-  - react-native-safe-area-context (5.5.0):
+  - react-native-safe-area-context (5.5.1):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -3472,8 +3472,8 @@ PODS:
     - React-hermes
     - React-ImageManager
     - React-jsi
-    - react-native-safe-area-context/common (= 5.5.0)
-    - react-native-safe-area-context/fabric (= 5.5.0)
+    - react-native-safe-area-context/common (= 5.5.1)
+    - react-native-safe-area-context/fabric (= 5.5.1)
     - React-NativeModulesApple
     - React-RCTFabric
     - React-renderercss
@@ -3483,7 +3483,7 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - react-native-safe-area-context/common (5.5.0):
+  - react-native-safe-area-context/common (5.5.1):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -3507,7 +3507,7 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - react-native-safe-area-context/fabric (5.5.0):
+  - react-native-safe-area-context/fabric (5.5.1):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -3532,7 +3532,7 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - react-native-video (6.15.0):
+  - react-native-video (6.16.0):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -3547,7 +3547,7 @@ PODS:
     - React-hermes
     - React-ImageManager
     - React-jsi
-    - react-native-video/Video (= 6.15.0)
+    - react-native-video/Video (= 6.16.0)
     - React-NativeModulesApple
     - React-RCTFabric
     - React-renderercss
@@ -3557,7 +3557,7 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - react-native-video/Fabric (6.15.0):
+  - react-native-video/Fabric (6.16.0):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -3581,7 +3581,7 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - react-native-video/Video (6.15.0):
+  - react-native-video/Video (6.16.0):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -4141,7 +4141,7 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - RNGestureHandler (2.27.0):
+  - RNGestureHandler (2.27.1):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -5163,8 +5163,8 @@ SPEC CHECKSUMS:
   react-native-otp-verify: b524a7f44b691644bea08376d6a4782a2df57e09
   react-native-pager-view: be507a39da97342c723b965f5ce5930d4d048423
   react-native-render-html: 984dfe2294163d04bf5fe25d7c9f122e60e05ebe
-  react-native-safe-area-context: 7cf042d07c006b07f4a72d906723334d4adc1635
-  react-native-video: 1bec8e7fdd0ea2b2446b5ccb701f272468cedf86
+  react-native-safe-area-context: 357110bd0d653344a63d3bc53099c171f3374a5e
+  react-native-video: ec0d2044d0c99bfdd81b23c2605dda14aa4f635c
   react-native-view-shot: 92c37eb33b41948a68d0c4a07674cb8ac1a487a9
   react-native-webengage: c28daf17af5e213cb899103e6f725edf7da691ba
   react-native-webview: 02c782d78f1a20bcb739f4556d936f84e4ca4f5c
@@ -5215,7 +5215,7 @@ SPEC CHECKSUMS:
   RNFBMessaging: 8ce084d2f49f59bae6d1abea130335d6b26969cd
   RNFBRemoteConfig: 1c6a8d9765283a9ed1b537fb1537a2d9cd5d7883
   RNFlashList: d698d1afdda4a2b1a7bce9b7c1437460b6110298
-  RNGestureHandler: fcaca9048c6abe2e1ef1c1cf4f821d131f8a5459
+  RNGestureHandler: 557517e4f3f540dfbe136b8d8b43f48c7e785f35
   RNGoogleSignin: 24d3b3261f78b0fae0aa013f8ab6f8d25e369b0c
   RNIap: f193da865e819a25638d29c845629e17a943590c
   RNImageCropPicker: 8e39c01f205e00d739c31e682f068aac315587bf

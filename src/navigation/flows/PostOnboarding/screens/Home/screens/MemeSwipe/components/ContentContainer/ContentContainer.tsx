@@ -8,6 +8,7 @@ import {
   useInitDataMutation,
   useInterventionDataQuery,
   useMatchEquationQuery,
+  usePendingMatches,
   useScreenshotMemeMutation,
   useSendFacebookEventMutation,
   useSendSnapchatEventMutation,
@@ -57,9 +58,12 @@ const ContentContainer = ({
   const navigation = useNavigation<NavigationProp>();
   const lockedInsightsBottomSheetRef = useRef<BottomSheetRef>(null);
   const { data: user } = useUserDetailsQuery();
-
+  const checkedForStoragePendingMatch = useRef(false);
   const { mutateAsync } = useInitDataMutation();
   const { data, isError, isFetching, refetch } = useSwipeableContent();
+  const { data: pendingMatchData } = usePendingMatches({
+    select: (data) => data.pendingMatchList,
+  });
   const dataList = useMemo(() => {
     if (!data) return [];
     return data.list;
@@ -150,6 +154,7 @@ const ContentContainer = ({
     const pendingMatches = queryClient.getQueryData<PendingMatchQueryData>(
       QueryKeyGenerator.PendingMatches()
     );
+
     const parent = 'meme-swipe';
     if (pendingMatches && pendingMatches.pendingMatchList.length > 0) {
       if (!config?.matchFUEShown) {
@@ -466,13 +471,16 @@ const ContentContainer = ({
   };
 
   useEffect(() => {
+    if (checkedForStoragePendingMatch.current && !pendingMatchData) return;
+    checkedForStoragePendingMatch.current = true;
     const pendingMatchList = primitiveStorage.getString(
       MetaInfoStorageKeys.MatchRecData
     );
+
     if (pendingMatchList) {
       checkAndNavigateToMatchRec();
     }
-  }, [checkAndNavigateToMatchRec]);
+  }, [checkAndNavigateToMatchRec, pendingMatchData]);
 
   const onPressRetry = () => {
     refetch();
