@@ -7,7 +7,7 @@ import {
   StatusBar,
   UIManager,
   View,
-  SafeAreaView,
+  Dimensions,
 } from 'react-native';
 import React, { useEffect } from 'react';
 import { AnalyticsManager } from '@managers';
@@ -15,9 +15,15 @@ import DeepLinking from '@navigation/DeepLinking';
 import { EventEnum } from '@managers';
 import { Navigator } from '@navigation';
 import { OutlinedText, Show } from '@components';
-import { colors } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import crashlytics from '@react-native-firebase/crashlytics';
 import { useInit } from '@hooks';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient);
+
 if (__DEV__) {
   import('../reactotron.config');
   LogBox.ignoreAllLogs();
@@ -139,19 +145,212 @@ const App = () => {
 export default React.memo(App);
 
 const HomePageLoadingView = () => {
+  const { top } = useSafeAreaInsets();
   return (
-    <SafeAreaView
-      style={{
-        flex: 1,
-        backgroundColor: colors.common.white,
-      }}
-    >
-      <View style={{ alignItems: 'center', justifyContent: 'center' }}>
-        <OutlinedText shadowVariant="sm" variant="h2-pro">
-          SCHMOOZE
-        </OutlinedText>
+    <View style={{ flex: 1, backgroundColor: colors.background.arcticBlue }}>
+      <View
+        style={{
+          flex: 1,
+          marginTop: top,
+        }}
+      >
+        <StatusBar
+          translucent
+          backgroundColor={colors.common.transparent}
+          barStyle="dark-content"
+        />
+        <View
+          style={{
+            alignItems: 'center',
+            flexDirection: 'row',
+            paddingHorizontal: dimensions[6],
+            justifyContent: 'flex-start',
+          }}
+        >
+          <ShimmerPlaceholder
+            location={[0.3, 0.5, 0.7]}
+            style={{
+              width: 34,
+              height: 34,
+              borderRadius: 16,
+              marginRight: dimensions[3],
+            }}
+          />
+          <OutlinedText>SCHMOOZE</OutlinedText>
+        </View>
+        <View
+          style={{
+            height: Dimensions.get('window').height * 0.75,
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginVertical: dimensions[6],
+            borderWidth: 1,
+            borderColor: colors.typography.blueDisabled_2,
+            margin: dimensions[4],
+            borderRadius: dimensions[4],
+            padding: dimensions[4],
+          }}
+        >
+          <View
+            style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}
+          >
+            <ActivityIndicator
+              color={colors.primary.blueShadesBlue_1}
+              size="large"
+            />
+          </View>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-evenly',
+              width: '100%',
+            }}
+          >
+            <View
+              style={{
+                width: dimensions[10],
+                height: dimensions[10],
+                borderRadius: dimensions[5],
+                backgroundColor: colors.common.black,
+                opacity: 0.08,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <ShimmerPlaceholder
+                style={{
+                  width: dimensions[5],
+                  height: dimensions[5],
+                  borderRadius: dimensions[2.5],
+                }}
+              />
+            </View>
+            <View
+              style={{
+                width: dimensions[10],
+                height: dimensions[10],
+                borderRadius: dimensions[5],
+                backgroundColor: colors.common.black,
+                opacity: 0.08,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <ShimmerPlaceholder
+                style={{
+                  width: dimensions[5],
+                  height: dimensions[5],
+                  borderRadius: dimensions[2.5],
+                }}
+              />
+            </View>
+            <View
+              style={{
+                width: dimensions[10],
+                height: dimensions[10],
+                borderRadius: dimensions[5],
+                backgroundColor: colors.common.black,
+                opacity: 0.08,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <ShimmerPlaceholder
+                style={{
+                  width: dimensions[5],
+                  height: dimensions[5],
+                  borderRadius: dimensions[2.5],
+                }}
+              />
+            </View>
+          </View>
+          <View
+            style={{
+              position: 'absolute',
+              bottom: dimensions[4],
+              right: dimensions[3],
+            }}
+          >
+            <ShimmerPlaceholder
+              location={[0.3, 0.5, 0.7]}
+              style={{
+                width: dimensions[6],
+                height: dimensions[6],
+                borderRadius: dimensions[3],
+              }}
+            />
+            <ShimmerPlaceholder
+              location={[0.3, 0.5, 0.7]}
+              style={{
+                width: dimensions[6],
+                height: dimensions[6],
+                borderRadius: dimensions[3],
+                marginTop: dimensions[6],
+              }}
+            />
+            <ShimmerPlaceholder
+              location={[0.3, 0.5, 0.7]}
+              style={{
+                width: dimensions[6],
+                height: dimensions[6],
+                borderRadius: dimensions[3],
+                marginTop: dimensions[6],
+              }}
+            />
+          </View>
+        </View>
+        <View
+          style={{
+            flex: 1,
+            alignItems: 'center',
+            justifyContent: 'space-evenly',
+            backgroundColor: colors.greenShades.gShadesGreen_9,
+            flexDirection: 'row',
+          }}
+        >
+          <View
+            style={{
+              width: dimensions[6],
+              height: dimensions[6],
+              borderRadius: dimensions[2],
+              backgroundColor: colors.greenShades.matchRecCard,
+            }}
+          />
+          <View
+            style={{
+              width: dimensions[6],
+              height: dimensions[6],
+              borderRadius: dimensions[2],
+              backgroundColor: colors.greenShades.matchRecCard,
+            }}
+          />
+          <View
+            style={{
+              width: dimensions[6],
+              height: dimensions[6],
+              borderRadius: dimensions[2],
+              backgroundColor: colors.greenShades.matchRecCard,
+            }}
+          />
+          <View
+            style={{
+              width: dimensions[6],
+              height: dimensions[6],
+              borderRadius: dimensions[2],
+              backgroundColor: colors.greenShades.matchRecCard,
+            }}
+          />
+          <View
+            style={{
+              width: dimensions[6],
+              height: dimensions[6],
+              borderRadius: dimensions[2],
+              backgroundColor: colors.greenShades.matchRecCard,
+            }}
+          />
+        </View>
       </View>
-      <ActivityIndicator size="large" />
-    </SafeAreaView>
+    </View>
   );
 };
