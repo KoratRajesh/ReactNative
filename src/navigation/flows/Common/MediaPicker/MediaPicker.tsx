@@ -213,9 +213,8 @@ const MediaPicker = () => {
 
   const fetchMoreItems = useCallback(async () => {
     const hasNextPage = data?.pages[data?.pages.length - 1]?.hasNextPage;
-    if (!isFetchingNextPage && hasNextPage) {
-      fetchNextPage();
-    }
+    if (isFetchingNextPage || hasNextPage === false) return;
+    fetchNextPage();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isFetchingNextPage, fetchNextPage]);
 

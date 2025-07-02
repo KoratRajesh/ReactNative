@@ -3,6 +3,8 @@ import { ArrowIcon, BottomSheetRef, Show, StyledText } from '@components';
 import {
   ActivityIndicator,
   Dimensions,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
   Pressable,
   StyleSheet,
   View,
@@ -232,7 +234,14 @@ const MediaBottomSheet = ({
     ),
     [currentSelectedItem?.id, onSelectItem, selectedItems]
   );
-
+  const scrollHandler = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      if (event.nativeEvent.contentOffset.y <= 0 && index === 1) {
+        setIndex(0);
+      }
+    },
+    [index]
+  );
   const getItemLayout = useCallback((data: unknown, index: number) => {
     return {
       length: width,
@@ -335,6 +344,7 @@ const MediaBottomSheet = ({
               maxToRenderPerBatch={100}
               numColumns={4}
               renderItem={renderItem}
+              scrollEnabled={index === 1}
               showsVerticalScrollIndicator={false}
               updateCellsBatchingPeriod={100}
               ListFooterComponent={
@@ -366,11 +376,7 @@ const MediaBottomSheet = ({
               }}
               onEndReached={fetchMoreItems}
               onEndReachedThreshold={0.3}
-              onScrollBeginDrag={() => {
-                if (index === 0) {
-                  bottomSheetModalRef.current?.snapToIndex(1);
-                }
-              }}
+              onScroll={scrollHandler}
             />
           </Show>
         </View>
