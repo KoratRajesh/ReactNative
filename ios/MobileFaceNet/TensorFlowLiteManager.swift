@@ -14,11 +14,35 @@ class TensorFlowLiteManager {
     init() {}
     
   func loadModel(modelName: String) throws {
-    guard let modelURL = Bundle.main.url(forResource: modelName, withExtension: "tflite") else {
+    var modelURL: URL?
+    
+    // First try to load from this class's bundle
+    let currentBundle = Bundle(for: type(of: self))
+    modelURL = currentBundle.url(forResource: modelName, withExtension: "tflite")
+    
+    // If not found, try to find in all available bundles
+    if modelURL == nil {
+      let bundles = Bundle.allBundles + Bundle.allFrameworks
+      for bundle in bundles {
+        if let url = bundle.url(forResource: modelName, withExtension: "tflite") {
+          modelURL = url
+          print("Found model in bundle: \(bundle.bundleIdentifier ?? "unknown")")
+          break
+        }
+      }
+    }
+    
+    // Final fallback: try main bundle
+    if modelURL == nil {
+      modelURL = Bundle.main.url(forResource: modelName, withExtension: "tflite")
+    }
+    
+    guard let finalModelURL = modelURL else {
+      print("Failed to find model \(modelName).tflite in any bundle")
       throw TensorFlowLiteError.modelNotFound
     }
     
-    modelPath = modelURL.path
+    modelPath = finalModelURL.path
     
     // Create interpreter with options
     var options = Interpreter.Options()

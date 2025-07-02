@@ -1193,6 +1193,12 @@ PODS:
   - Adjust/Adjust (5.0.1):
     - AdjustSignature (~> 3.18)
   - AdjustSignature (3.47.0)
+  - AiPhotoPicker (1.0.0):
+    - ExpoModulesCore
+    - ObjectBox
+    - TensorFlowLiteSwift
+    - TensorFlowLiteSwift/CoreML
+    - TensorFlowLiteSwift/Metal
   - AppAuth (1.7.6):
     - AppAuth/Core (= 1.7.6)
     - AppAuth/ExternalUserAgent (= 1.7.6)
@@ -4525,6 +4531,7 @@ PODS:
   - Yoga (0.0.0)
 
 DEPENDENCIES:
+  - AiPhotoPicker (from `../modules/ai-photo-picker/ios`)
   - boost (from `../node_modules/react-native/third-party-podspecs/boost.podspec`)
   - DoubleConversion (from `../node_modules/react-native/third-party-podspecs/DoubleConversion.podspec`)
   - EASClient (from `../node_modules/expo-eas-client/ios`)
@@ -4750,6 +4757,8 @@ SPEC REPOS:
     - WebEngage
 
 EXTERNAL SOURCES:
+  AiPhotoPicker:
+    :path: "../modules/ai-photo-picker/ios"
   boost:
     :podspec: "../node_modules/react-native/third-party-podspecs/boost.podspec"
   DoubleConversion:
@@ -5072,6 +5081,7 @@ SPEC CHECKSUMS:
   abseil: a05cc83bf02079535e17169a73c5be5ba47f714b
   Adjust: f27daaa40d0df5550b89dd428cd8545d812e1f6d
   AdjustSignature: d634fc6b66295c38807f3b4e50978c1f72355950
+  AiPhotoPicker: 099e609e8fb82f3678baf2e67c197a996b257639
   AppAuth: d4f13a8fe0baf391b2108511793e4b479691fb73
   AppsFlyerFramework: fe5303bffcdfd941d5f570c2d21eaaea982e7bdc
   boost: 7e761d76ca2ce687f7cc98e698152abd03a18f90

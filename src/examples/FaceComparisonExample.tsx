@@ -13,6 +13,7 @@ import { AppState, DeviceEventEmitter } from 'react-native';
 import { FaceComparisonResult, MobileFaceNet } from '../modules';
 import React, { useEffect, useState } from 'react';
 
+import AiPhotoPicker from '../../modules/ai-photo-picker';
 import { FaceComparisonData } from 'modules/MobileFaceNet';
 import { FlashList } from '@shopify/flash-list';
 import ImagePicker from 'react-native-image-crop-picker';
@@ -25,6 +26,9 @@ const FaceComparisonExample: React.FC = () => {
   const [totalImages, setTotalImages] = useState(0);
   const [progressPercent, setProgressPercent] = useState(0);
   const [processedImages, setProcessedImages] = useState<any[]>([]);
+  AiPhotoPicker.getPhotos('photo1').then((photos) => {
+    console.log('photos', photos);
+  });
   useEffect(() => {
     console.log('Setting up event listeners for New Architecture...');
     console.log(
