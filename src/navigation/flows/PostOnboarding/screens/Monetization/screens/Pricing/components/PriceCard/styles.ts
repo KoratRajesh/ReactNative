@@ -20,6 +20,9 @@ const styles = StyleSheet.create({
     color: colors.typography.tDisabled,
     textDecorationLine: 'line-through',
   },
+  originalPriceText: {
+    color: colors.typography.tDisabled,
+  },
   popularWrapper: {
     position: 'absolute',
   },

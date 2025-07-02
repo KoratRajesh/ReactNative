@@ -133,14 +133,19 @@ const PriceCard = ({
           </View>
           <Show when={hasDiscountedPrice(discountedPriceToRender)}>
             <View style={{ flexDirection: 'row' }}>
+              <Show when={!String(discountedPriceToRender).includes('₹')}>
+                <StyledText style={styles.originalPriceText} variant="b2-m">
+                  ₹
+                </StyledText>
+              </Show>
               <StyledText style={styles.originalPrice} variant="b2-m">
-                {'₹' + discountedPriceToRender}
+                {discountedPriceToRender}
               </StyledText>
               <StyledText
-                style={[styles.originalPrice, { alignSelf: 'flex-end' }]}
+                style={[styles.originalPriceText, { alignSelf: 'flex-end' }]}
                 variant="b2-m"
               >
-                {discountedSuffixToRender}
+                {` ${discountedSuffixToRender}`}
               </StyledText>
             </View>
           </Show>
