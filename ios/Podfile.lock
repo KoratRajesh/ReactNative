@@ -5081,7 +5081,7 @@ SPEC CHECKSUMS:
   abseil: a05cc83bf02079535e17169a73c5be5ba47f714b
   Adjust: f27daaa40d0df5550b89dd428cd8545d812e1f6d
   AdjustSignature: d634fc6b66295c38807f3b4e50978c1f72355950
-  AiPhotoPicker: 099e609e8fb82f3678baf2e67c197a996b257639
+  AiPhotoPicker: ea275dfff460176ae15522a6cfedb7cadac28a96
   AppAuth: d4f13a8fe0baf391b2108511793e4b479691fb73
   AppsFlyerFramework: fe5303bffcdfd941d5f570c2d21eaaea982e7bdc
   boost: 7e761d76ca2ce687f7cc98e698152abd03a18f90

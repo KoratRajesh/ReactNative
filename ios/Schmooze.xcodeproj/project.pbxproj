@@ -19,7 +19,6 @@
 		821B0FC92E127DD500E7E943 /* MobileFaceNetImpl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 821B0FC82E127DCB00E7E943 /* MobileFaceNetImpl.swift */; };
 		821B0FCB2E12826100E7E943 /* ImageEmbeddingObjectBox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 821B0FCA2E12826100E7E943 /* ImageEmbeddingObjectBox.swift */; };
 		821B0FCD2E12826600E7E943 /* TensorFlowLiteManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 821B0FCC2E12826600E7E943 /* TensorFlowLiteManager.swift */; };
-		821C503B2E152A5900C51DE0 /* facenet_512.tflite in Resources */ = {isa = PBXBuildFile; fileRef = 821C503A2E152A5900C51DE0 /* facenet_512.tflite */; };
 		821C503D2E152CFC00C51DE0 /* facenet512_optimized.tflite in Resources */ = {isa = PBXBuildFile; fileRef = 821C503C2E152CFC00C51DE0 /* facenet512_optimized.tflite */; };
 		82411FFC2E0D73930099EF0F /* Objectbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82411FFB2E0D73890099EF0F /* Objectbox.swift */; };
 		8F528B6DA56BBB955FACB07A /* Pods_Schmooze.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 20ED0FB6890DBFBF2FECC58E /* Pods_Schmooze.framework */; };
@@ -46,7 +45,6 @@
 		821B0FC82E127DCB00E7E943 /* MobileFaceNetImpl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MobileFaceNetImpl.swift; sourceTree = "<group>"; };
 		821B0FCA2E12826100E7E943 /* ImageEmbeddingObjectBox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageEmbeddingObjectBox.swift; sourceTree = "<group>"; };
 		821B0FCC2E12826600E7E943 /* TensorFlowLiteManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TensorFlowLiteManager.swift; sourceTree = "<group>"; };
-		821C503A2E152A5900C51DE0 /* facenet_512.tflite */ = {isa = PBXFileReference; lastKnownFileType = file; name = facenet_512.tflite; path = Schmooze/facenet_512.tflite; sourceTree = "<group>"; };
 		821C503C2E152CFC00C51DE0 /* facenet512_optimized.tflite */ = {isa = PBXFileReference; lastKnownFileType = file; name = facenet512_optimized.tflite; path = Schmooze/facenet512_optimized.tflite; sourceTree = "<group>"; };
 		82411FFB2E0D73890099EF0F /* Objectbox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Objectbox.swift; sourceTree = "<group>"; };
 		8F057127CD7B7369D8A5D510 /* Pods-Schmooze.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Schmooze.debug.xcconfig"; path = "Target Support Files/Pods-Schmooze/Pods-Schmooze.debug.xcconfig"; sourceTree = "<group>"; };
@@ -80,7 +78,6 @@
 				82411FFB2E0D73890099EF0F /* Objectbox.swift */,
 				25329E572DEDBD2E00684CC9 /* SplashViewController.swift */,
 				259C09EF2DE719C300DF234C /* Embrace-Info.plist */,
-				821C503A2E152A5900C51DE0 /* facenet_512.tflite */,
 				821C503C2E152CFC00C51DE0 /* facenet512_optimized.tflite */,
 				259CD42E2DE7056300917B64 /* EmbraceInitializer.swift */,
 				F11748412D0307B40044C1D9 /* AppDelegate.swift */,
@@ -262,7 +259,6 @@
 				BB2F792D24A3F905000567C9 /* Expo.plist in Resources */,
 				25329E5A2DEDBE0B00684CC9 /* lottieSplashScreenIos.json in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
-				821C503B2E152A5900C51DE0 /* facenet_512.tflite in Resources */,
 				3E461D99554A48A4959DE609 /* SplashScreen.storyboard in Resources */,
 				821C503D2E152CFC00C51DE0 /* facenet512_optimized.tflite in Resources */,
 				259C09F02DE719C300DF234C /* Embrace-Info.plist in Resources */,
@@ -465,6 +461,7 @@
 			inputPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Schmooze/Pods-Schmooze-resources.sh",
 				"${PODS_CONFIGURATION_BUILD_DIR}/Adjust/Adjust.bundle",
+				"${PODS_ROOT}/../../modules/ai-photo-picker/ios/facenet_512.tflite",
 				"${PODS_CONFIGURATION_BUILD_DIR}/AppAuth/AppAuthCore_Privacy.bundle",
 				"${PODS_CONFIGURATION_BUILD_DIR}/AppsFlyerFramework/AppsFlyerLib_Privacy.bundle",
 				"${PODS_CONFIGURATION_BUILD_DIR}/BoringSSL-GRPC/openssl_grpc.bundle",
@@ -525,6 +522,7 @@
 			name = "[CP] Copy Pods Resources";
 			outputPaths = (
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/Adjust.bundle",
+				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/facenet_512.tflite",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/AppAuthCore_Privacy.bundle",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/AppsFlyerLib_Privacy.bundle",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/openssl_grpc.bundle",

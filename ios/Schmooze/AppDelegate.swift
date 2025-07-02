@@ -5,6 +5,7 @@ import ReactAppDependencyProvider
 import WebEngage
 import UserNotifications
 import AppsFlyerLib
+import ObjectBox
 
 @UIApplicationMain
 public class AppDelegate: ExpoAppDelegate, UNUserNotificationCenterDelegate {
@@ -60,6 +61,21 @@ public class AppDelegate: ExpoAppDelegate, UNUserNotificationCenterDelegate {
         WebEngage.sharedInstance().pushNotificationDelegate = self.weBridge
         WebEngage.sharedInstance().application(application, didFinishLaunchingWithOptions: launchOptions, notificationDelegate: self.weBridge, autoRegister: false)
 
+
+        do {
+            let documentsPath = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            let objectBoxPath = documentsPath.appendingPathComponent("objectbox")
+            
+            try FileManager.default.createDirectory(at: objectBoxPath, withIntermediateDirectories: true)
+            
+            let store = try Store(directoryPath: objectBoxPath.path)
+            
+           
+            
+            print("ObjectBox initialized successfully at: \(objectBoxPath.path)")
+        } catch {
+            print("Failed to initialize ObjectBox: \(error)")
+        }
         return super.application(application, didFinishLaunchingWithOptions: launchOptions)
 
     }

@@ -59,6 +59,7 @@ public class MobileFaceNetImpl: NSObject {
       super.init()
       setupFaceDetection()
       setupMobileFaceNet()
+      setupObjectBox()
   }
 
 
@@ -96,7 +97,13 @@ public class MobileFaceNetImpl: NSObject {
           print("Failed to initialize FaceNet: \(error)")
       }
   }
-
+  private func setupObjectBox() {
+    do {
+        try SharedObjectBoxManager.initializeStore()
+    } catch {
+        print("Failed to initialize ObjectBox: \(error)")
+    }
+  }
 private func emitProgressEvent(eventName: String, data: [String: Any]) {
     do {
         print(">>emitProgressEvent--Emitting event: \(eventName) with data: \(data)")
