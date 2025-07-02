@@ -73,7 +73,7 @@ const MediaPicker = () => {
   const scaleRef = useRef(1);
   const oldAppState = useRef(AppState.currentState);
 
-  const { data, fetchNextPage, isFetchingNextPage, refetch } =
+  const { data, fetchNextPage, isFetchingNextPage, hasNextPage, refetch } =
     useAlbumMediaQuery({
       album: selectedAlbum,
     });
@@ -81,12 +81,8 @@ const MediaPicker = () => {
   const assets = useMemo(() => {
     if (!data?.pages) return [];
 
-    const recentPages = data.pages.slice(-15);
+    const recentPages = data.pages;
     const allAssets = recentPages.flatMap((page) => page.assets);
-
-    console.log(
-      `📱 Memory optimized: ${data.pages.length} total pages → ${recentPages.length} pages in memory (${allAssets.length} items)`
-    );
 
     return allAssets;
   }, [data?.pages]);
@@ -216,10 +212,10 @@ const MediaPicker = () => {
   );
 
   const fetchMoreItems = useCallback(async () => {
-    if (!isFetchingNextPage) {
-      await fetchNextPage();
+    if (!isFetchingNextPage && hasNextPage) {
+      fetchNextPage();
     }
-  }, [isFetchingNextPage, fetchNextPage]);
+  }, [isFetchingNextPage, hasNextPage, fetchNextPage]);
 
   const updateSelectedItemPosition = useCallback(() => {
     if (selectedItem) {
@@ -312,7 +308,6 @@ const MediaPicker = () => {
   const handleGoBack = useCallback(() => {
     navigation.goBack();
   }, [navigation]);
-
   return (
     <BottomSheetProvider>
       <GestureHandlerRootView

@@ -4,6 +4,7 @@ import { Logger, QueryKeyGenerator } from '@utils';
 
 import Constants from 'expo-constants';
 import { useInfiniteQuery } from '@tanstack/react-query';
+import { AnalyticsManager, EventEnum } from '@managers';
 // import ImageResizer from '@bam.tech/react-native-image-resizer';
 
 // import FastImage from '@d11/react-native-fast-image';
@@ -25,45 +26,60 @@ const useAlbumMediaQuery = ({ album }: { album: string }) => {
   const mediaQuery = useInfiniteQuery({
     queryKey: QueryKeyGenerator.AlbumMedia(album),
     queryFn: async ({ pageParam }) => {
-      const data = await MediaLibrary.getAssetsAsync({
-        first: 100,
-        album: album === 'Recents' ? undefined : album,
-        mediaType: 'photo',
-        after: pageParam,
-        sortBy: 'creationTime',
-      });
-      let list = [] as GalleryMediaItem[];
-      const promises = data.assets.map((a) => {
-        return MediaLibrary.getAssetInfoAsync(a.id);
-      });
-      const moreAssetDetails = await Promise.allSettled(promises);
+      try {
+        const data = await MediaLibrary.getAssetsAsync({
+          first: 100,
+          album: album === 'Recents' ? undefined : album,
+          mediaType: 'photo',
+          after: pageParam,
+          sortBy: 'creationTime',
+        });
+        let list = [] as GalleryMediaItem[];
+        const promises = data.assets.map((a) => {
+          return MediaLibrary.getAssetInfoAsync(a.id);
+        });
+        const moreAssetDetails = await Promise.allSettled(promises);
 
-      for (const a of data.assets) {
-        const asset = {
-          id: a.id,
-          fileName: a.filename,
-          uri: a.uri,
-          height: a.height,
-          width: a.width,
-        };
-        list.push(asset);
-      }
-      list = list.map((l, index) => {
-        const moreAssetDetail = moreAssetDetails[index];
-        if (moreAssetDetail.status === 'fulfilled') {
-          return {
-            ...l,
-            uri: moreAssetDetail.value.localUri,
+        for (const a of data.assets) {
+          const asset = {
+            id: a.id,
+            fileName: a.filename,
+            uri: a.uri,
+            height: a.height,
+            width: a.width,
           };
-        } else {
-          return l;
+          list.push(asset);
         }
-      });
-      console.log('>>list', list);
-      return {
-        assets: list,
-        endCursor: data.endCursor,
-      };
+        list = list.map((l, index) => {
+          const moreAssetDetail = moreAssetDetails[index];
+          if (moreAssetDetail.status === 'fulfilled') {
+            return {
+              ...l,
+              uri: moreAssetDetail.value.localUri,
+            };
+          } else {
+            return l;
+          }
+        });
+        return {
+          assets: list,
+          endCursor: data.endCursor,
+        };
+      } catch (e) {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.FailedToFetchAlbumItems,
+          eventName: 'Failed to fetch album items',
+          properties: {
+            errorMessage: e.message,
+            album: album,
+            pageParam: pageParam,
+          },
+        });
+        return {
+          assets: [],
+          endCursor: undefined,
+        };
+      }
     },
     staleTime: Infinity,
     cacheTime: Infinity,
