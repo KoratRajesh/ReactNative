@@ -94,7 +94,7 @@ const App = () => {
           backgroundColor={colors.common.transparent}
           barStyle="dark-content"
         />
-        <Show fallback={<HomePageLoadingView />} when={false}>
+        <Show fallback={<HomePageLoadingView />} when={isInitComplete}>
           <DeepLinking>
             <Navigator />
           </DeepLinking>
