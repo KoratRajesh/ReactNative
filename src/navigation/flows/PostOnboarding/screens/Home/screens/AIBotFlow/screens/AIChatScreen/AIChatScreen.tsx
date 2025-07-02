@@ -172,8 +172,6 @@ const AIChatScreen = ({ navigation, route }: Props) => {
 
   useEffect(() => {
     if (currentPersona && aiBotData) {
-      console.log('currentPersona', currentPersona);
-      console.log('aiBotData', aiBotData);
       setAvatarUrl(
         aiBotData?.chatroomDetails.chatroomMeta[camelize(currentPersona)].image
       );

@@ -1,34 +1,33 @@
-import { Platform, Pressable, View } from 'react-native';
-
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   ArrowIcon,
   BottomModal,
+  BottomModalRef,
+  CrossIcon,
   IconButton,
   InfoIcon,
   PlusIcon,
   StyledText,
-  BottomModalRef,
-  CrossIcon,
 } from '@components';
+import { Platform, Pressable, View } from 'react-native';
 import { colors, gridSystem } from '@foundation';
-
-import { CsFaqAnswerNavigationProp } from '../../types';
-import { useNavigation } from '@react-navigation/native';
-import styles from './styles';
-import { Props } from './types';
-import { useRef } from 'react';
-import FastImage from '@d11/react-native-fast-image';
-import { getImageFromGallery } from '@utils';
-import { createMediaMessage } from '@navigation/flows/PostOnboarding/screens/ChatMessages/utils';
 import {
+  useCSChatRoomIdQuery,
   useCreateCSTicket,
   useCsChatRoomDetailsQuery,
-  useCSChatRoomIdQuery,
   useFetchCsFaqs,
   useSendCSMessageMutation,
   useUserDetailsQuery,
 } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
+
+import { CsFaqAnswerNavigationProp } from '../../types';
+import FastImage from '@d11/react-native-fast-image';
+import { Props } from './types';
+import { createMediaMessage } from '@navigation/flows/PostOnboarding/screens/ChatMessages/utils';
+import { getImageFromGallery } from '@utils';
+import styles from './styles';
+import { useNavigation } from '@react-navigation/native';
+import { useRef } from 'react';
 
 const CHAT_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
 
@@ -97,7 +96,12 @@ const PaymentReceiptSection = ({ ctaText }: Props) => {
     });
     try {
       const image = await getImageFromGallery({
-        cropperOptions: {},
+        cropperOptions: {
+          ...(Platform.OS === 'ios' && {
+            height: 800,
+            width: 800,
+          }),
+        },
       });
       if (!image) return;
       const localPath = image.path;

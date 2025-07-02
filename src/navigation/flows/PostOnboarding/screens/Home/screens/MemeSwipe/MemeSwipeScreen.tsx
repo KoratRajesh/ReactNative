@@ -21,6 +21,7 @@ import {
 } from './components';
 import {
   InterventionQueryData,
+  PendingMatchQueryData,
   useFetchInitData,
   useInitDataMutation,
   useInterventionDataQuery,
@@ -44,14 +45,14 @@ import { MemeShareSheetProvider } from './providers';
 import type { MemeSwipeableItem } from '@types';
 import { NavigationProp } from './types';
 import { NewInsightSnackbar } from '../../../MemePersonalityInsights/components';
+import RushedSwipesDetected from '../../../BehaviorScore/components/RushedSwipesDetected';
 import Toast from 'react-native-toast-message';
+import { UniDirectionalSwipeDetected } from '../../../BehaviorScore/components';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { dimensions } from '@foundation';
 import styles from './styles';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { UniDirectionalSwipeDetected } from '../../../BehaviorScore/components';
-import RushedSwipesDetected from '../../../BehaviorScore/components/RushedSwipesDetected';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -308,8 +309,13 @@ const MemeSwipeScreen = () => {
         MemeSwipeCountManager.swipeCount + 1,
         matchEquationData?.equation ?? [10, 10]
       );
-
-      if (isEquationSatisfied) {
+      const pendingMatches = queryClient.getQueryData<PendingMatchQueryData>(
+        QueryKeyGenerator.PendingMatches()
+      );
+      if (
+        isEquationSatisfied &&
+        pendingMatches?.pendingMatchList.length === 0
+      ) {
         queryClient.invalidateQueries({
           exact: true,
           queryKey: QueryKeyGenerator.PendingMatches(),
