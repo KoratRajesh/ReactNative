@@ -450,6 +450,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
   );
 
   const galleryPress = useCallback(async () => {
+    if (isLoading) return;
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfilePictures,
       eventName: 'Gallery Button',
@@ -477,9 +478,11 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     openMediaPicker,
     operation,
     triggerUpload,
+    isLoading,
   ]);
 
   const cameraPress: () => void = async () => {
+    if (isLoading) return;
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfilePictures,
       eventName: 'Camera Button',
