@@ -339,8 +339,10 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           isOnboarding: false,
           maxLimit: 1,
           onSelectPhotos: async (photos: string[]) => {
+            setIsLoading(true);
             const image = photos[0];
             await updatePhotoFromPicker(image);
+            setIsLoading(false);
           },
         });
       } else {
@@ -348,6 +350,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           isOnboarding: false,
           maxLimit: 5 - userMedia.length,
           onSelectPhotos: async (photos: string[]) => {
+            setIsLoading(true);
             const idMap: Map<string, string> = new Map();
             addMultiplePhotos(
               photos.map((item) => {
