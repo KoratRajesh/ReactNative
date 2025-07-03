@@ -51,7 +51,9 @@ const BottomSheetSearchBar = ({
     isError,
   } = useArtistSearchQuery({ searchTerm, keepPreviousData: true });
   const hasSearchResults = !isLoading && !isError && artistList.length > 0;
-  const isSearchResultsVisible = isSearchTermNotEmpty && hasSearchResults;
+  const hasListReachedLimit = selectedItems.size === maxItemsCount;
+  const isSearchResultsVisible =
+    isSearchTermNotEmpty && hasSearchResults && !hasListReachedLimit;
   const renderItem = useCallback(
     ({ item }: { item: UnregisteredArtist }) => {
       const addMediaItemAndCloseMenu = () => {
@@ -70,7 +72,6 @@ const BottomSheetSearchBar = ({
     },
     [onAdd, selectedItems]
   );
-  const hasListReachedLimit = selectedItems.size === maxItemsCount;
 
   useEffect(() => {
     const listener = Keyboard.addListener('keyboardDidHide', () => {
@@ -123,13 +124,8 @@ const BottomSheetSearchBar = ({
 };
 
 const Tile = ({ name, posterUrl, onPress }: TileProps) => {
-  const onActualPress = () => {
-    if (onPress) {
-      onPress();
-    }
-  };
   return (
-    <Pressable style={styles.tile} onPress={onActualPress}>
+    <Pressable style={styles.tile} onPress={onPress}>
       <FastImage
         resizeMode="cover"
         source={{ uri: posterUrl, cache: 'web' }}
@@ -144,6 +140,7 @@ const Tile = ({ name, posterUrl, onPress }: TileProps) => {
       <IconButton
         icon={<PlusIcon color={colors.common.white} size={dimensions[3]} />}
         size="sm"
+        onPress={onPress}
       />
     </Pressable>
   );

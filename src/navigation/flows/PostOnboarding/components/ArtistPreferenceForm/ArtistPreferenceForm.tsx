@@ -291,6 +291,7 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [artistList]);
     const onScreenPress = () => {
+      Keyboard.dismiss();
       if (setSearchTerm) {
         setSearchTerm('');
       }
