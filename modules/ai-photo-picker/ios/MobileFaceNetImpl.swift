@@ -39,12 +39,12 @@ public class MobileFaceNetImpl: NSObject {
   
   // MARK: - Properties
   private var mobileFaceNet: FaceNet?
-  private var faceDetectionRequest: VNDetectFaceRectanglesRequest?
-  private var faceLandmarksRequest: VNDetectFaceLandmarksRequest?
-  private var faceRecognitionRequest: VNDetectFaceRectanglesRequest?
+//   private var faceDetectionRequest: VNDetectFaceRectanglesRequest?
+//   private var faceLandmarksRequest: VNDetectFaceLandmarksRequest?
+//   private var faceRecognitionRequest: VNDetectFaceRectanglesRequest?
   
   // MARK: - Producer-Consumer Architecture
-  private var taskQueue: DispatchQueue?
+  private var taskQueue: BoundedBlockingQueue<ImageProcessingTask>?
   private var resultQueue: DispatchQueue?
   private var processingGroup: DispatchGroup?
   private var shouldStopProcessing = false
@@ -61,7 +61,7 @@ private let resultAvailableSemaphore = DispatchSemaphore(value: 0)
   
   override init() {
       super.init()
-      setupFaceDetection()
+    //   setupFaceDetection()
       setupMobileFaceNet()
       setupObjectBox()
   }
@@ -69,28 +69,28 @@ private let resultAvailableSemaphore = DispatchSemaphore(value: 0)
 
   
   // MARK: - Setup Methods
-  private func setupFaceDetection() {
-      // Create face detection request for basic detection
-      faceDetectionRequest = VNDetectFaceRectanglesRequest { [weak self] request, error in
-          if let error = error {
-              print("Face detection error: \(error)")
-          }
-      }
-      
-      // Create face landmarks request for quality analysis
-      faceLandmarksRequest = VNDetectFaceLandmarksRequest { [weak self] request, error in
-          if let error = error {
-              print("Face landmarks error: \(error)")
-          }
-      }
-      
-      // Create face recognition request for detailed analysis
-      faceRecognitionRequest = VNDetectFaceRectanglesRequest { [weak self] request, error in
-          if let error = error {
-              print("Face recognition error: \(error)")
-          }
-      }
-  }
+//  private func setupFaceDetection() {
+//      // Create face detection request for basic detection
+//      faceDetectionRequest = VNDetectFaceRectanglesRequest { [weak self] request, error in
+//          if let error = error {
+//              print("Face detection error: \(error)")
+//          }
+//      }
+//      
+//      // Create face landmarks request for quality analysis
+//      faceLandmarksRequest = VNDetectFaceLandmarksRequest { [weak self] request, error in
+//          if let error = error {
+//              print("Face landmarks error: \(error)")
+//          }
+//      }
+//      
+//      // Create face recognition request for detailed analysis
+//      faceRecognitionRequest = VNDetectFaceRectanglesRequest { [weak self] request, error in
+//          if let error = error {
+//              print("Face recognition error: \(error)")
+//          }
+//      }
+//  }
   
   private func setupMobileFaceNet() {
       // Initialize FaceNet model
@@ -194,7 +194,7 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
           progressTracker = ProgressTracker(totalImages: imagePaths.count)
           
           // Setup queues
-          taskQueue = DispatchQueue(label: "com.schmooze.taskQueue", qos: .userInitiated, attributes: .concurrent)
+          taskQueue = BoundedBlockingQueue<ImageProcessingTask>(capacity: 200)
           resultQueue = DispatchQueue(label: "com.schmooze.resultQueue", qos: .userInitiated, attributes: .concurrent)
           processingGroup = DispatchGroup()
           
@@ -220,15 +220,18 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
           )
           
           // Wait for completion with timeout
-          let timeoutResult = processingGroup?.wait(timeout: .now() + 600) // 10 minutes
-          if timeoutResult == .timedOut {
-              shouldStopProcessing = true
-              
-              return []
-          }
+         let timeoutResult = processingGroup?.wait(timeout: .now() + 180) // 10 minutes
+         
+         if timeoutResult == .timedOut {
+             print("timed out")
+             shouldStopProcessing = true
+             
+             return []
+         }
           
           // Get final results from database
           let gettingDataFromDb = Date()
+          print("getting results")
           let results = mobileFaceNet.getStoredEmbeddings(matching: providedFaceEmbeddings, limit: 10)
           let timeToGetDataFromDb = Date().timeIntervalSince(gettingDataFromDb)
           
@@ -246,8 +249,8 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
               timeToGetDataFromDb: timeToGetDataFromDb,
               timeToScanGallery: timeTakenToScanGallery
           )
-          
-          return []
+          print("data",results.map({result in result.matchedImagePath}))
+          return results.map { result in result.matchedImagePath }
           
       } catch {
           print("Compare error: \(error)")
@@ -310,88 +313,12 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
       // Start result processor
       processingGroup.enter()
       DispatchQueue.global(qos: .userInitiated).async {
+        print("processing results")
           self.processResults(providedFaceEmbeddings: providedFaceEmbeddings)
           processingGroup.leave()
       }
   }
   
-  private func produceTasks(
-      imagePaths: [String],
-      producerId: Int,
-      numProducers: Int,
-      providedImagePath: String,
-      providedFacePath: String
-  ) {
-      for i in stride(from: producerId, to: imagePaths.count, by: numProducers) {
-          guard !shouldStopProcessing else { break }
-          
-          let task = ImageProcessingTask(
-              imagePath: imagePaths[i],
-              index: i,
-              providedImagePath: providedImagePath,
-              providedFacePath: providedFacePath
-          )
-          
-          // Add task to queue with timeout
-          let semaphore = DispatchSemaphore(value: 0)
-          taskQueue?.async {
-              // Simulate task processing
-              semaphore.signal()
-          }
-          
-          if semaphore.wait(timeout: .now() + TASK_TIMEOUT_MS) == .timedOut {
-              print("Producer \(producerId) blocked due to full queue")
-          }
-      }
-      print("Producer \(producerId) completed")
-  }
-  
-  private func consumeTasks(consumerId: Int, providedFaceEmbeddings: [Float]) {
-      while !shouldStopProcessing {
-          // Process tasks (simplified for this example)
-          // In a real implementation, you'd get tasks from the queue
-          let result = ProcessingResult(
-              imagePath: "",
-              index: 0,
-              embeddings: [],
-              facePath: "",
-              processingTime: 0,
-              success: false,
-              error: "Not implemented",
-              providedImagePath: "",
-              providedFacePath: "",
-              similarityScore: 0.0
-          )
-          
-          resultQueue?.async {
-              // Process result
-          }
-          
-          progressTracker?.incrementProcessed(success: result.success)
-          
-          // Emit progress
-        if let tracker = progressTracker, tracker.shouldEmitProgress {
-          emitProgressEvent(eventName: "FaceComparisonProgress", data: buildProgressData(tracker))
-          }
-          
-          // Small delay to prevent busy waiting
-          Thread.sleep(forTimeInterval: 0.1)
-      }
-      print("Consumer \(consumerId) completed")
-  }
-  
-  private func processResults(providedFaceEmbeddings: [Float]) {
-      while !shouldStopProcessing {
-          // Process results from queue
-          // In a real implementation, you'd get results from the queue and store embeddings
-          
-          // Small delay to prevent busy waiting
-          Thread.sleep(forTimeInterval: 0.1)
-      }
-      print("Result processor completed")
-  }
-
-
   private func produceTasks2(
     imagePaths: [String],
     producerId: Int,
@@ -413,49 +340,26 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
             providedFacePath: providedFacePath
         )
         
-        // Add task to buffer with timeout
-        taskBufferSemaphore.wait()
-        
-        // Check if buffer is full (limit to prevent memory issues)
-        if taskBuffer.count >= 50 {
-            taskBufferSemaphore.signal()
-            Thread.sleep(forTimeInterval: 0.1)
-            continue
-        }
-        
-        taskBuffer.append(task)
-        taskBufferSemaphore.signal()
-        
-        // Signal that a task is available
-        taskAvailableSemaphore.signal()
+        // Use bounded queue with timeout
+        taskQueue?.enqueue(task)
         
         // Small delay to prevent overwhelming the system
         Thread.sleep(forTimeInterval: 0.01)
     }
     
+    print("Producer \(producerId) completed")
 }
 
 private func consumeTasks2(consumerId: Int, providedFaceEmbeddings: [Float]) {
     
     while !shouldStopProcessing {
-        // Wait for available task
-        if taskAvailableSemaphore.wait(timeout: .now() + 1.0) == .timedOut {
-            // Check if we should stop
+        // Get task from bounded queue with timeout
+        guard let task = taskQueue?.dequeue(timeout: .now() + 1.0) else {
             if shouldStopProcessing {
                 break
             }
             continue
         }
-        
-        // Get task from buffer
-        taskBufferSemaphore.wait()
-        guard !taskBuffer.isEmpty else {
-            taskBufferSemaphore.signal()
-            continue
-        }
-        
-        let task = taskBuffer.removeFirst()
-        taskBufferSemaphore.signal()
         
         // Process the task
         let startTime = Date()
@@ -494,6 +398,7 @@ private func consumeTasks2(consumerId: Int, providedFaceEmbeddings: [Float]) {
         }
     }
     
+    print("Consumer \(consumerId) completed")
 }
 
 // Helper function to process individual image tasks
@@ -514,7 +419,7 @@ private func processImageTask2(_ task: ImageProcessingTask, providedFaceEmbeddin
         
         // Save face image locally
         let facePath = saveImageToLocal(enhancedFaceImage)
-        
+        print("facePath", facePath)
         // Get embeddings using FaceNet
         guard let mobileFaceNet = mobileFaceNet else {
             return ([], facePath, false, "FaceNet model not loaded", 0.0)
@@ -619,13 +524,12 @@ private func processImageTask2(_ task: ImageProcessingTask, providedFaceEmbeddin
       
       // Request the image data
       let imageRequestOptions = PHImageRequestOptions()
-      imageRequestOptions.isSynchronous = false
-      imageRequestOptions.deliveryMode = .highQualityFormat
-      imageRequestOptions.resizeMode = .exact
-      imageRequestOptions.isNetworkAccessAllowed = true
-      
+      imageRequestOptions.isSynchronous = true
+      imageRequestOptions.deliveryMode = .fastFormat
+      imageRequestOptions.resizeMode = .fast
+      imageRequestOptions.isNetworkAccessAllowed = false
       // Calculate target size (you can adjust this based on your needs)
-      let targetSize = CGSize(width: 1024, height: 1024)
+      let targetSize = CGSize(width: 200, height: 200)
       
       PHImageManager.default().requestImage(
           for: asset,
@@ -659,8 +563,15 @@ private func processImageTask2(_ task: ImageProcessingTask, providedFaceEmbeddin
       guard let cgImage = image.cgImage else { return nil }
       
       let requestHandler = VNImageRequestHandler(cgImage: cgImage, options: [:])
-      
-      guard let faceDetectionRequest = faceDetectionRequest else { return nil }
+      let faceDetectionRequest = VNDetectFaceRectanglesRequest { request, error in
+        if let error = error {
+            print("Face detection error: \(error)")
+        }
+    }
+
+
+
+    //   guard let faceDetectionRequest = faceDetectionRequest else { return nil }
 //      faceDetectionRequest
 //        faceDetectionRequest.maximumObservations = 10
 //        faceDetectionRequest.minimumAspectRatio = 0.1
@@ -671,7 +582,7 @@ private func processImageTask2(_ task: ImageProcessingTask, providedFaceEmbeddin
       do {
           try requestHandler.perform([faceDetectionRequest])
           
-          guard let results = faceDetectionRequest.results as? [VNFaceObservation],
+          guard let results = faceDetectionRequest.results,
                 !results.isEmpty else {
               return nil
           }
@@ -1014,6 +925,43 @@ private func processImageTask2(_ task: ImageProcessingTask, providedFaceEmbeddin
           "timeTakenToScanGalleryInSec": String(timeToScanGallery)
       ]
   }
+
+  private func processResults(providedFaceEmbeddings: [Float]) {
+      while !shouldStopProcessing {
+          // Wait for available result
+          if resultAvailableSemaphore.wait(timeout: .now() + 1.0) == .timedOut {
+              // Check if we should stop
+              if shouldStopProcessing {
+                  break
+              }
+              continue
+          }
+          
+          // Get result from buffer
+          resultBufferSemaphore.wait()
+          guard !resultBuffer.isEmpty else {
+              resultBufferSemaphore.signal()
+              continue
+          }
+          
+          let result = resultBuffer.removeFirst()
+          resultBufferSemaphore.signal()
+          
+          // Process the result - store embeddings in database
+          if result.success && !result.embeddings.isEmpty {
+              mobileFaceNet?.storeEmbedding(
+                  "gallery",
+                  result.imagePath,
+                  result.facePath,
+                  result.providedImagePath,
+                  result.providedFacePath,
+                  result.embeddings,
+                  result.processingTime
+              )
+          }
+      }
+      print("Result processor completed")
+  }
 }
 
 
@@ -1128,7 +1076,7 @@ class FaceNet {
     private var storedEmbeddings: [String: [Float]] = [:]
     private let modelName = "facenet_512"
     private let queue = DispatchQueue(label: "com.schmooze.facenet", qos: .userInitiated)
-    
+    private let embeddingSemaphore = DispatchSemaphore(value: 0)
     init() throws {
         tensorFlowManager = TensorFlowLiteManager()
         try tensorFlowManager.loadModel(modelName: modelName)
@@ -1136,7 +1084,7 @@ class FaceNet {
     
     func getEmbeddings(from image: UIImage) -> [Float] {
         // Use a semaphore to ensure thread safety
-        let semaphore = DispatchSemaphore(value: 0)
+        // let semaphore = DispatchSemaphore(value: 0)
         var result: [Float] = []
         
         queue.async {
@@ -1146,11 +1094,11 @@ class FaceNet {
                 print("Error extracting embeddings: \(error)")
                 result = []
             }
-            semaphore.signal()
+            self.embeddingSemaphore.signal()
         }
         
         // Wait for completion with timeout
-        _ = semaphore.wait(timeout: .now() + 30.0) // 30 second timeout
+        _ = self.embeddingSemaphore.wait(timeout: .now() + 30.0) // 30 second timeout
         return result
     }
     
@@ -1212,4 +1160,49 @@ struct EmbeddingResult {
     let matchedImagePath: String
     let similarityScore: Float
     let processingTime: TimeInterval
+}
+
+
+final class BoundedBlockingQueue<T> {
+    private var queue: [T] = []
+    private let capacity: Int
+    private let accessQueue = DispatchQueue(label: "BoundedBlockingQueue.Access", attributes: .concurrent)
+
+    private let itemsSemaphore: DispatchSemaphore
+    private let spaceSemaphore: DispatchSemaphore
+
+    init(capacity: Int) {
+        self.capacity = capacity
+        self.itemsSemaphore = DispatchSemaphore(value: 0)
+        self.spaceSemaphore = DispatchSemaphore(value: capacity)
+    }
+
+    func enqueue(_ item: T) {
+        spaceSemaphore.wait() // Wait for space
+        accessQueue.async(flags: .barrier) {
+            self.queue.append(item)
+            self.itemsSemaphore.signal() // Signal new item
+        }
+    }
+
+    func dequeue(timeout: DispatchTime = .distantFuture) -> T? {
+        guard itemsSemaphore.wait(timeout: timeout) == .success else {
+            return nil // Timed out waiting for item
+        }
+
+        var item: T?
+        accessQueue.sync(flags: .barrier) {
+            item = self.queue.removeFirst()
+            spaceSemaphore.signal() // Signal space available
+        }
+        return item
+    }
+
+    var isEmpty: Bool {
+        var result = false
+        accessQueue.sync {
+            result = queue.isEmpty
+        }
+        return result
+    }
 }

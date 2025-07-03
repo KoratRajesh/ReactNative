@@ -228,7 +228,14 @@ class TensorFlowLiteManager {
         }
         
         // Run inference
-        var embeddings = try runInference(inputData: inputData)
+        var embeddings: [Float]
+        do {
+            embeddings = try runInference(inputData: inputData)
+        } catch {
+            print("Inference failed: \(error.localizedDescription)")
+            // throw TensorFlowLiteError.inferenceFailed
+            embeddings = []
+        }
         
         // Apply L2 normalization (same as Android)
         l2Normalize(&embeddings, epsilon: 1e-10)
