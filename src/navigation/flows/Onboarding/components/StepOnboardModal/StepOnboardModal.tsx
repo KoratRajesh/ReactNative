@@ -2,7 +2,7 @@ import { View, Pressable } from 'react-native';
 import styles from './styles';
 import FastImage from '@d11/react-native-fast-image';
 import {
-  BaseButton,
+  PrimaryButton,
   DashedLine,
   Divider,
   Show,
@@ -132,7 +132,7 @@ const StepOnboardModal = ({ onClose }: Props) => {
           </StyledText>
           <View style={styles.stepsCard}>{renderSteps}</View>
         </View>
-        <BaseButton label="Ok, got it" onPress={onCloseModal} />
+        <PrimaryButton label="Ok, got it" onPress={onCloseModal} />
       </View>
     </View>
   );

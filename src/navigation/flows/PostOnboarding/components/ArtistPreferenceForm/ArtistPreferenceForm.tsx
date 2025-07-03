@@ -63,6 +63,7 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
       select: (data) => data.credentials,
     });
     const firstCheck = useRef(false);
+    const apiCalled = useRef(false);
     const suggestionRef = useRef<SuggestionRef>(null);
     const sendSearchEventRef = useRef(false);
     const { mutate: authorizeSpotifyMutation } = useAuthorizeSpotifyMutation({
@@ -198,7 +199,12 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
           mutationObj['onboardingStatus'] = 'ARTISTS';
           Object.assign(mutationObj, getFailedKeysWithValues('artists'));
         }
-        mutate(mutationObj);
+        if (!apiCalled.current) {
+          apiCalled.current = true;
+          mutate(mutationObj);
+        } else {
+          apiCalled.current = false;
+        }
       },
       [
         flow,
@@ -285,6 +291,7 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [artistList]);
     const onScreenPress = () => {
+      Keyboard.dismiss();
       if (setSearchTerm) {
         setSearchTerm('');
       }

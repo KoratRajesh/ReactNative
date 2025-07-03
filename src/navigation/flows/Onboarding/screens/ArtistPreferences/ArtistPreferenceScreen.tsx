@@ -1,9 +1,16 @@
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
-import { ForwardIcon, IconButton, ScreenFrame, StyledText } from '@components';
+import {
+  ArrowIcon,
+  ForwardIcon,
+  IconButton,
+  ScreenFrame,
+  StyledText,
+  TopNavIconButton,
+} from '@components';
 import { ProfileProgressBar } from '../../components';
 
 import { useProfileProgress } from '../../hooks';
@@ -56,9 +63,10 @@ const ArtistPreferencesScreen = ({ navigation }: Props) => {
         onboardingStatus: 'ARTISTS',
       });
       return onUploadSuccess();
+    } else {
+      artistRef.current?.onSubmit();
+      onUploadSuccess();
     }
-    artistRef.current?.onSubmit();
-    onUploadSuccess();
   };
 
   return (
@@ -83,8 +91,10 @@ const ArtistPreferencesScreen = ({ navigation }: Props) => {
               />
             </View>
             <StyledText>{watchlistLength} of 4 selected</StyledText>
-            <IconButton
-              icon={<ForwardIcon size={20} />}
+            <TopNavIconButton
+              withBackground
+              colorScheme="blue"
+              icon={<ArrowIcon color={colors.common.white} size={20} />}
               size="xl"
               onPress={onPressContinue}
             />

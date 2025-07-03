@@ -117,6 +117,16 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
   const matchProfileData = matchList.length > 0 ? matchList[0] : null;
 
+  useEffect(() => {
+    if (matchList.length > 0 && route.params.type === 'pending') {
+      primitiveStorage.set(
+        MetaInfoStorageKeys.MatchRecData,
+        JSON.stringify(matchList)
+      );
+      primitiveStorage.set(MetaInfoStorageKeys.MatchRecTimestamp, Date.now());
+    }
+  }, [matchList, route.params.type]);
+
   const ugcRef = useRef<BottomSheetRef>(null);
   const schmoozedYouRef = useRef<BottomSheetRef>(null);
   const successMatchRef = useRef<BottomSheetRef>(null);
@@ -489,7 +499,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       ) {
         navigation.navigate('Monetization', {
           screen: 'Offer',
-          params: { groupType: 'SUPERLIKE', flow: 'EXHAUSTION' },
+          params: {
+            groupType: 'SUPERLIKE',
+            flow: 'EXHAUSTION',
+            source: 'Supervibe Exhaustion',
+          },
         });
       }
     }, 1500);

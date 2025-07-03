@@ -2,6 +2,7 @@ export type AgeRefProps = {
   getIsValid: () => boolean;
   setIsValid: (isValid: boolean) => void;
   getDob: () => Date;
+  focusDay: () => void;
 };
 
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';

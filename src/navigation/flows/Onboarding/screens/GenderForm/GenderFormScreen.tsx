@@ -1,6 +1,6 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
-  BaseButton,
+  PrimaryButton,
   CenterModal,
   CenterModalRef,
   ScreenFrame,
@@ -9,7 +9,6 @@ import {
 import type { FieldRef, FormFieldRef, GenderFields, Props } from './types';
 import { colors, dimensions } from '@foundation';
 import { useCallback, useEffect, useRef, useState } from 'react';
-// import { GenderField } from './components';
 import {
   useFetchInitData,
   useInitDataMutation,
@@ -230,10 +229,9 @@ const GenderFormScreen = ({ navigation }: Props) => {
           </StyledText>
         </View>
         <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
-          <BaseButton
+          <PrimaryButton
             isDisabled={isLoading || isDisabled}
-            // eslint-disable-next-line react/jsx-no-leaked-render
-            isLoading={isLoading && !isPaused}
+            isLoading={!isPaused && isLoading}
             label="Continue"
             onPress={onProceed}
           />

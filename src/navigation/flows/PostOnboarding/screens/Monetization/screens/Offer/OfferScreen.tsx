@@ -1,37 +1,36 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Modal, View, ViewStyle, AppState, Platform } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import AnimatedLottieView from 'lottie-react-native';
-import { getProducts } from 'react-native-iap';
-
-import { colors, dimensions, gradients } from '@foundation';
-import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
-
-import { ErrorData, OnClickPlan, Props } from './types';
-import styles from './styles';
-import { CrossIcon, ScreenFrame, TopNavIconButton } from '@components';
-import {
-  useFetchOfferProducts,
-  useOfferLimitMutation,
-  useSaveOfferInteractionMutation,
-  useFetchProducts,
-} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  getMetricsFromLabel,
-  getPurchaseButtonLabel,
-  getUniqueSkus,
-} from '../../utils';
+import { AppState, Modal, Platform, View, ViewStyle } from 'react-native';
 import { Baseplan, CardMetaItem, OfferVisibleOn, SKU } from '@types';
-import { OfferCard } from './components';
+import { CrossIcon, ScreenFrame, TopNavIconButton } from '@components';
+import { ErrorData, OnClickPlan, Props } from './types';
 import {
   LoaderModal,
   PaymentErrorModal,
   PaymentPendingModal,
   PaymentSuccessModal,
 } from '../Pricing/components';
+import { colors, dimensions, gradients } from '@foundation';
+import {
+  getMetricsFromLabel,
+  getPurchaseButtonLabel,
+  getUniqueSkus,
+} from '../../utils';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useFetchOfferProducts,
+  useFetchProducts,
+  useOfferLimitMutation,
+  useSaveOfferInteractionMutation,
+} from '@hooks';
 import { useOfferUtils, usePurchaseHandler } from '../../hooks';
+
+import AnimatedLottieView from 'lottie-react-native';
+import { OfferCard } from './components';
+import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import { SaveOfferInteractionPayload } from '@api/v1/products/types';
+import { getProducts } from 'react-native-iap';
+import styles from './styles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const purchasableGroupTypesMap = {
   SUPERLIKE: 'superlike',
@@ -53,10 +52,17 @@ const OfferScreen = ({ navigation, route }: Props) => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.PurchaseOfferFailedPopup,
         eventName,
-        properties: properties ?? undefined,
+        properties: properties
+          ? {
+              ...properties,
+              source: route.params.source,
+            }
+          : {
+              source: route.params.source,
+            },
       });
     },
-    []
+    [route.params.source]
   );
 
   const logPurchaseScreenEvents = useCallback(
@@ -64,10 +70,17 @@ const OfferScreen = ({ navigation, route }: Props) => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.PurchaseOfferScreen,
         eventName,
-        properties: properties ?? undefined,
+        properties: properties
+          ? {
+              ...properties,
+              source: route.params.source,
+            }
+          : {
+              source: route.params.source,
+            },
       });
     },
-    []
+    [route.params.source]
   );
 
   const wrapperStyles: ViewStyle = {
@@ -246,10 +259,13 @@ const OfferScreen = ({ navigation, route }: Props) => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.PurchaseOfferScreen,
         eventName: 'Appeared',
-        properties: { group_type: route.params.groupType },
+        properties: {
+          group_type: route.params.groupType,
+          source: route.params.source,
+        },
       });
     }
-  }, [offerProducts, route.params.groupType]);
+  }, [offerProducts, route.params.groupType, route.params.source]);
 
   useEffect(() => {
     const listener = navigation.addListener('beforeRemove', () => {

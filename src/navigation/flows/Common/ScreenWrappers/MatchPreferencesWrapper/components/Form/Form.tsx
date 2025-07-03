@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import Constants from 'expo-constants';
 
 import {
-  BaseButton,
+  PrimaryButton,
   CenterModal,
   CenterModalRef,
   HeartIcon,
@@ -166,7 +166,7 @@ const Form = ({
         <AgeRange onboarding value={ageRange} onChange={updateAgeRange} />
       </View>
       <View style={styles.buttonWrapper}>
-        <BaseButton
+        <PrimaryButton
           isDisabled={isButtonDisabled}
           isLoading={isLoading}
           label="Continue"

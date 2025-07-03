@@ -75,7 +75,11 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         if (isOffersFlowEnabled && complimentsLeft === 0 && hasOffers) {
           navigation.navigate('Monetization', {
             screen: 'Offer',
-            params: { groupType: 'COMPLIMENT', flow: 'EXHAUSTION' },
+            params: {
+              groupType: 'COMPLIMENT',
+              flow: 'EXHAUSTION',
+              source: 'Compliment Exhaustion',
+            },
           });
         }
       }, 1500);
@@ -256,6 +260,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
               fromScreen: OfferVisibleOn.MATCH_REC,
               matchId: localMatch?.otherUserProfile.userId ?? -1,
               onSuccess: onOfferPaymentSuccess,
+              source: 'Subscription Offer Bottom Sheet (Compliment drop off)',
             });
           }, 1000);
           queryClient.setQueryData<LocalComplimentData>(
@@ -289,6 +294,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
 
   const reactToMatch = useCallback(
     (compliment: Compliment) => {
+      const nudgePrompted = route.params.nudgePrompted ?? false;
       if (availableItems && availableItems.itemsAvailable.compliment < 1) {
         logEvents('Rizz Purchase Screen Appeared V2');
         navigation.navigate('Monetization', {
@@ -297,6 +303,9 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
             groupType: 'COMPLIMENT',
             isSwipeable: false,
             onSuccess: onPaymentSuccess,
+            source: nudgePrompted
+              ? 'Popular profile'
+              : 'Profilerec Compliments',
           },
         });
       } else {
@@ -313,7 +322,13 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         }
       }
     },
-    [availableItems, logEvents, navigation, onPaymentSuccess]
+    [
+      availableItems,
+      logEvents,
+      navigation,
+      onPaymentSuccess,
+      route.params.nudgePrompted,
+    ]
   );
 
   const navigateToPrevScreen = () => {
@@ -338,6 +353,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           groupType: 'COMPLIMENT',
           isSwipeable: false,
           onSuccess: onPaymentSuccess,
+          source: 'Profilerec Compliments',
         },
       });
     }

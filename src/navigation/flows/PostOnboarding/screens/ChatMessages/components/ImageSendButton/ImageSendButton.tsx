@@ -1,10 +1,9 @@
-import { Keyboard, Pressable } from 'react-native';
+import { Keyboard, Platform, Pressable } from 'react-native';
+import { Logger, getImageFromGallery } from '@utils';
+
 import FastImage from '@d11/react-native-fast-image';
-import { getImageFromGallery, Logger } from '@utils';
-
-import styles from './styles';
-
 import type { Props } from './types';
+import styles from './styles';
 
 const ImageSendButton = ({ onSend }: Props) => {
   const sendImageFromGallery = async () => {
@@ -12,7 +11,12 @@ const ImageSendButton = ({ onSend }: Props) => {
 
     try {
       const image = await getImageFromGallery({
-        cropperOptions: {},
+        cropperOptions: {
+          ...(Platform.OS === 'ios' && {
+            height: 800,
+            width: 800,
+          }),
+        },
       });
       if (!image) return;
       const localPath = image.path;

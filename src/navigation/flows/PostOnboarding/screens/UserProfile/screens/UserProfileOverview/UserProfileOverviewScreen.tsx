@@ -1,5 +1,7 @@
 import * as Haptics from 'expo-haptics';
+
 import { AnalyticsManager, EventEnum } from '@managers';
+import { Animated, Dimensions, Modal, Pressable, View } from 'react-native';
 import {
   AppRatingCard,
   FooterCard,
@@ -19,7 +21,7 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { Animated, Dimensions, Modal, Pressable, View } from 'react-native';
+import { InitData, PurchasableGroupTypes } from '@types';
 import {
   InviteConnectionsBottomSheet,
   MemeOfficerCard,
@@ -39,22 +41,22 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { colors, dimensions } from '@foundation';
 import {
   useFetchAvailableItems,
   useFetchInitData,
   useFetchUgcProfile,
 } from '@hooks';
+
 import { CreateHandleBottomSheet } from './components';
 import FastImage from '@d11/react-native-fast-image';
-import { InitData, PurchasableGroupTypes } from '@types';
+import { InsightFilter } from '../../../MemePersonalityInsights/components/PiFiltersList/types';
+import { LatestInsightInfoPlCard } from '../../../MemePersonalityInsights/components';
 import { ScrollView } from 'react-native-gesture-handler';
 import Tip from '@components/oasis/Tooltip/Tip';
-import { colors, dimensions } from '@foundation';
+import { createSelector } from 'reselect';
 import styles from './styles';
 import { useFocusEffect } from '@react-navigation/native';
-import { LatestInsightInfoPlCard } from '../../../MemePersonalityInsights/components';
-import { InsightFilter } from '../../../MemePersonalityInsights/components/PiFiltersList/types';
-import { createSelector } from 'reselect';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // Constants
@@ -233,6 +235,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           groupType,
           isSwipeable: true,
           onSuccess: onPaymentSuccess,
+          source: 'Profile Landing Page',
         },
       });
     },
@@ -246,6 +249,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         groupType: 'SUBSCRIPTION',
         isSwipeable: true,
         onSuccess: onPaymentSuccess,
+        source: 'Profile Landing Page Offer',
       },
     });
   }, [navigation, onPaymentSuccess]);

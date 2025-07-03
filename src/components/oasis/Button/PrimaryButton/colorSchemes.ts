@@ -7,7 +7,7 @@ const colorSchemes = {
     disabledBackgroundColor: colors.primary.blueShadesBlue_10,
     pressedBackgroundColor: colors.primary.yaleBlue,
     disabledContentColor: colors.typography.blueDisabled,
-    loaderColor: colors.common.black,
+    loaderColor: colors.common.white,
     disabledLoaderColor: colors.typography.blueDisabled,
   },
   white: {

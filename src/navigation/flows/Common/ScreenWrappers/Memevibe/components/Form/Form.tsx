@@ -3,13 +3,7 @@ import { FlatList, Pressable, View } from 'react-native';
 import Constants from 'expo-constants';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import {
-  ArrowIcon,
-  ForwardIcon,
-  IconButton,
-  Show,
-  StyledText,
-} from '@components';
+import { ArrowIcon, TopNavIconButton, Show, StyledText } from '@components';
 
 import {
   useMemeSeedsQueryV2,
@@ -319,6 +313,7 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
       </Pressable>
     );
   };
+  const isDisabled = selectedTopics.length < MIN_MEME_VIBE_SELECTIONS;
 
   return (
     <View style={styles.wrapper}>
@@ -348,11 +343,21 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
               : `${selectedTopics.length} Selected`}
           </StyledText>
           <View style={styles.saveButton}>
-            <IconButton
-              colorScheme="darkblue"
-              icon={<ForwardIcon size={20} />}
-              isDisabled={selectedTopics.length < MIN_MEME_VIBE_SELECTIONS}
-              size="lg"
+            <TopNavIconButton
+              withBackground
+              colorScheme="blue"
+              isDisabled={isDisabled}
+              size="xl"
+              icon={
+                <ArrowIcon
+                  size={dimensions[5]}
+                  color={
+                    isDisabled
+                      ? colors.divider.dividerBlueDiv
+                      : colors.common.white
+                  }
+                />
+              }
               onPress={saveMemeSeeds}
             />
           </View>

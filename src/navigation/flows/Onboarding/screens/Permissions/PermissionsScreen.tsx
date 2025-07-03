@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import {
-  BaseButton,
+  PrimaryButton,
   Divider,
   ScreenFrame,
   Show,
@@ -76,7 +76,7 @@ const PermissionsScreen = ({ navigation }: Props) => {
         </View>
       </View>
       <View style={styles.buttonWrapper}>
-        <BaseButton label="Get started" size="lg" onPress={onPressSchmooze} />
+        <PrimaryButton label="Get started" onPress={onPressSchmooze} />
       </View>
     </ScreenFrame>
   );

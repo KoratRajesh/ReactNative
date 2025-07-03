@@ -61,7 +61,9 @@ const BottomSheetSearch = ({
     isError,
   } = useMediaSearchQuery({ searchTerm, keepPreviousData: true });
   const hasSearchResults = !isLoading && !isError && artistList.length > 0;
-  const isSearchResultsVisible = isSearchTermNotEmpty && hasSearchResults;
+  const hasListReachedLimit = selectedItems.size === maxItemsCount;
+  const isSearchResultsVisible =
+    isSearchTermNotEmpty && hasSearchResults && !hasListReachedLimit;
   const renderItem = useCallback(
     ({ item }) => {
       const addMediaItemAndCloseMenu = () => {
@@ -80,7 +82,6 @@ const BottomSheetSearch = ({
     },
     [onAdd, selectedItems]
   );
-  const hasListReachedLimit = selectedItems.size === maxItemsCount;
 
   const onTapCard = () => {
     if (flow === 'onboarding') {

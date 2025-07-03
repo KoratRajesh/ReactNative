@@ -282,7 +282,7 @@ const MemeCard = ({
               />
             ) : (
               <FastImage
-                resizeMode={isVideo ? 'cover' : 'contain'}
+                resizeMode="contain"
                 source={{ uri: data.thumbnailUrl }}
                 style={[styles.memeImage, { opacity: isFirst ? 1 : 1 }]}
               />

@@ -1,5 +1,5 @@
 import { AnalyticsManager, EventEnum } from '@managers';
-import { BaseButton, Show, StyledText, TextField } from '@components';
+import { PrimaryButton, Show, StyledText, TextField } from '@components';
 import { Logger, getDeviceKey } from '@utils';
 import { LoginFormRef, PhoneNumberNavProp } from '../../types';
 import { Platform, Pressable, View } from 'react-native';
@@ -328,7 +328,7 @@ const Form = forwardRef<LoginFormRef, Props>(
           />
         </View>
 
-        <BaseButton
+        <PrimaryButton
           isLoading={signingInData.isSavingNumber || isLoading}
           label="Continue"
           isDisabled={
