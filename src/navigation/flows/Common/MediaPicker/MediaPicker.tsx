@@ -31,6 +31,7 @@ import ViewShot from 'react-native-view-shot';
 // import { getMediaPermissionStatus } from '@utils';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { CroppedData } from './Components/CropperComponent/types';
 
 export type Props = {
   maxLimit: number;
@@ -172,11 +173,12 @@ const MediaPicker = () => {
   const memoChild = useMemo(
     () => (
       <CropperComponent
+        key={selectedItem?.id || 'no-item'} // Force re-render when switching images
         gridColor={colors.common.white}
         height={HEIGHT}
         initialScale={!selectedItem ? 1 : selectedItem.scale ?? 1}
-        initialX={selectedItem ? selectedItem.translateX : 0}
-        initialY={selectedItem ? selectedItem.translateY : 0}
+        initialX={selectedItem ? selectedItem.translateX ?? 0 : 0}
+        initialY={selectedItem ? selectedItem.translateY ?? 0 : 0}
         maxScale={10000}
         scaleRef={scaleRef}
         translationXRef={translationXRef}
@@ -186,26 +188,39 @@ const MediaPicker = () => {
         image={{
           height: selectedItem ? selectedItem.height : 1,
           width: selectedItem ? selectedItem.width : 1,
-
           uri: selectedItem ? selectedItem.uri : '',
         }}
         onCropped={(data) => {
-          onCropped(data.croppedUri);
+          onCropped(data);
         }}
       />
     ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [selectedItem]
+    [
+      selectedItem?.id,
+      selectedItem?.uri,
+      selectedItem?.scale,
+      selectedItem?.translateX,
+      selectedItem?.translateY,
+    ]
   );
-
   const onCropped = useCallback(
-    (uri: string) => {
+    (cropped: CroppedData) => {
       if (selectedItem) {
-        setSelectedItems((prev) =>
-          prev.map((item) =>
-            item.id === selectedItem.id ? { ...item, croppedURI: uri } : item
-          )
-        );
+        setSelectedItems((prev) => {
+          return prev.map((item) =>
+            item.id === selectedItem.id
+              ? {
+                  ...item,
+                  croppedURI: cropped.croppedUri || '',
+                  scale: cropped.scale,
+                  translateX: cropped.translateX,
+                  translateY: cropped.translateY,
+                }
+              : item
+          );
+        });
+        console.log('>>cropped image for item:', selectedItem.id, cropped);
       }
     },
     [selectedItem]
@@ -290,7 +305,9 @@ const MediaPicker = () => {
   const handleSavePress = useCallback(async () => {
     if (selectedItems.length === 0) return;
 
-    const urls = selectedItems.map((item) => item.croppedURI).filter(Boolean);
+    const urls = selectedItems
+      .map((item) => item.croppedURI || item.uri)
+      .filter(Boolean);
 
     AnalyticsManager.logEvent({
       eventType: isOnboarding

@@ -75,7 +75,7 @@ const InstagramLikeImageCropper = (props: Props) => {
       clearTimeout(timeout);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [image]);
+  }, [image.uri]);
 
   const onEnd = async () => {
     if (!width) {
@@ -155,17 +155,26 @@ const InstagramLikeImageCropper = (props: Props) => {
     // });
 
     // const croppedUri = await viewShotRef.current?.capture();
-
+    const res = {
+      originalUri: image.uri,
+      croppedUri: result.uri,
+      translateX: 0,
+      translateY: 0,
+      scale: 1,
+    };
     if (translationXRef) {
       translationXRef.current = translation.x.value;
+      res['translateX'] = translation.x.value;
     }
     if (translationYRef) {
       translationYRef.current = translation.y.value;
+      res['translateY'] = translation.y.value;
     }
     if (scaleRef) {
       scaleRef.current = translation.scale.value;
+      res['scale'] = translation.scale.value;
     }
-    onCropped && onCropped({ originalUri: image.uri, croppedUri: result.uri });
+    onCropped && onCropped(res);
   };
 
   const panGestureHandler = useAnimatedGestureHandler({
