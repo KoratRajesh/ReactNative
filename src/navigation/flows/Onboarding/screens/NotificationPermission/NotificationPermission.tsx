@@ -1,6 +1,6 @@
 import {
   ArrowIcon,
-  BaseButton,
+  PrimaryButton,
   ScreenFrame,
   StyledText,
   TextButton,
@@ -107,7 +107,7 @@ const NotificationPermissionScreen = ({ navigation }: Props) => {
         />
         <View style={{ flex: 1 }} />
         <View style={styles.buttonWrapper}>
-          <BaseButton label="Allow notifications" onPress={onPressAllow} />
+          <PrimaryButton label="Allow notifications" onPress={onPressAllow} />
           <View
             style={{
               alignSelf: 'center',

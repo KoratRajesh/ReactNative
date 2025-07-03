@@ -8,7 +8,7 @@ import {
   BirthdayIcon,
   CenterModal,
   CenterModalRef,
-  IconButton,
+  TopNavIconButton,
   ScreenFrame,
   StyledText,
 } from '@components';
@@ -167,6 +167,12 @@ const AgeFormScreen = ({ navigation }: Props) => {
   ]);
 
   const isDisabled = !hasMaxLengthReached || !showOnCalendar;
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      ageRef.current?.focusDay();
+    }, 300);
+    return () => clearTimeout(timeout);
+  }, []);
 
   return (
     <KeyboardAvoidingView
@@ -195,12 +201,22 @@ const AgeFormScreen = ({ navigation }: Props) => {
             setAgeData={setAgeData}
           />
           <View style={styles.buttonContainer}>
-            <IconButton
-              showShadow
-              icon={<ArrowIcon size={dimensions[5]} />}
-              isDisabled={!!isDisabled}
+            <TopNavIconButton
+              withBackground
+              colorScheme="blue"
+              isDisabled={isDisabled}
               isLoading={isLoading}
               size="xl"
+              icon={
+                <ArrowIcon
+                  size={dimensions[5]}
+                  color={
+                    isDisabled
+                      ? colors.divider.dividerBlueDiv
+                      : colors.common.white
+                  }
+                />
+              }
               onPress={onSubmit}
             />
           </View>

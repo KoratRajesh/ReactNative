@@ -43,6 +43,7 @@ const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
     const suggestionRef = useRef<SuggestionRef>(null);
     const sendSearchEventRef = useRef(false);
     const firstCheck = useRef(false);
+    const apiCalled = useRef(false);
     const [{ items: musicItems }, dispatch] = useReducer(
       (
         state: InterestReducerState<WatchlistItem>,
@@ -79,7 +80,7 @@ const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
           dispatch({ action: 'RE_INITIALIZE', list });
         }
         Toast.show({
-          text1: 'Failed to save artists. Please try again later.',
+          text1: 'Failed to save binge list. Please try again later.',
           type: 'warningToast',
         });
       },
@@ -139,7 +140,12 @@ const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
           mutationObj['isOnboarding'] = true;
           Object.assign(mutationObj, getFailedKeysWithValues('watchlist'));
         }
-        mutate(mutationObj);
+        if (!apiCalled.current) {
+          apiCalled.current = true;
+          mutate(mutationObj);
+        } else {
+          apiCalled.current = false;
+        }
       },
       [
         flow,

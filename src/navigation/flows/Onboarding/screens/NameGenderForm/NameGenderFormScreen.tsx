@@ -1,10 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, View } from 'react-native';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, dimensions } from '@foundation';
 
-import { ArrowIcon, IconButton, ScreenFrame, StyledText } from '@components';
+import {
+  ArrowIcon,
+  ScreenFrame,
+  StyledText,
+  TopNavIconButton,
+} from '@components';
 import { ProfileProgressBar } from '../../components';
 
 import type { FieldRef, FormFieldRef, Props } from './types';
@@ -19,6 +24,7 @@ import { QueryKeyGenerator } from '@utils';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { OldUnderAgeDetails } from '@api/v1/auth/types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 const NameGenderFormScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -112,10 +118,11 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
     navigation.navigate('GenderForm');
   };
 
+  const isDisabled = (isLoading && !isPaused) || disabled;
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      style={{ flex: 1 }}
+    <KeyboardAwareScrollView
+      contentContainerStyle={{ flexGrow: 1 }}
+      keyboardShouldPersistTaps="handled"
     >
       <ScreenFrame screenName="Onboarding">
         <View style={[styles.contentWrapper, contentWrapperStyle]}>
@@ -142,33 +149,30 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
                 }}
               />
             </View>
-            {/* <View style={styles.gender}>
-            <GenderField ref={genderFieldRef} />
-          </View> */}
           </View>
-
-          {/* <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
-          <BaseButton
-            isDisabled={isLoading || disabled}
-            isLoading={isLoading}
-            label="Continue"
-            onPress={onProceed}
-          />
-        </View> */}
           <View style={styles.buttonContainer}>
-            <IconButton
-              showShadow
-              icon={<ArrowIcon size={dimensions[5]} />}
-              isDisabled={(isLoading && !isPaused) || disabled}
-              // eslint-disable-next-line react/jsx-no-leaked-render
-              isLoading={isLoading && !isPaused}
+            <TopNavIconButton
+              withBackground
+              colorScheme="blue"
+              isDisabled={isDisabled}
+              isLoading={!isPaused && isLoading}
               size="xl"
+              icon={
+                <ArrowIcon
+                  size={dimensions[5]}
+                  color={
+                    isDisabled
+                      ? colors.divider.dividerBlueDiv
+                      : colors.common.white
+                  }
+                />
+              }
               onPress={onProceed}
             />
           </View>
         </View>
       </ScreenFrame>
-    </KeyboardAvoidingView>
+    </KeyboardAwareScrollView>
   );
 };
 

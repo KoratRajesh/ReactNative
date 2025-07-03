@@ -76,10 +76,7 @@ const PhoneNumberScreen = ({ navigation }: Props) => {
           />
           <View>
             <StyledText style={styles.title} variant="h-ultra">
-              Swipe memes,
-            </StyledText>
-            <StyledText style={styles.title} variant="h-ultra">
-              not people
+              {`Swipe memes,\nnot people`}
             </StyledText>
           </View>
         </LinearGradient>

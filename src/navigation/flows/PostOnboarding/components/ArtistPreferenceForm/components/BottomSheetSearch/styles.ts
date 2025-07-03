@@ -34,7 +34,7 @@ const styles = StyleSheet.create({
     paddingVertical: dimensions[3],
   },
   tileLabel: { color: colors.typography.vampireBlack },
-  tileLabelWrapper: { flex: 1 },
+  tileLabelWrapper: { flex: 1, marginRight: 16 },
   tilePoster: {
     aspectRatio: 32 / 40,
     borderRadius: borderRadii['2xs'],
