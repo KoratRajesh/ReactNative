@@ -4,50 +4,50 @@
   "_note3": "If you have VCS merge conflicts, you must resolve them according to ObjectBox docs.",
   "entities": [
     {
-      "id": "1:6574835169440776704",
-      "lastPropertyId": "8:3303569782945106176",
+      "id": "1:6298557100064850432",
+      "lastPropertyId": "8:7273836943710205696",
       "name": "ImageEmbedding",
       "properties": [
         {
           "flags": 1,
-          "id": "1:5951025693477991680",
+          "id": "1:5304361147223155200",
           "name": "id",
           "type": 6
         },
         {
-          "id": "2:1852012596116056832",
+          "id": "2:8454721833739249408",
           "name": "name",
           "type": 9
         },
         {
-          "id": "3:7460076324838581504",
+          "id": "3:4266415798573459200",
           "name": "galleryFacePath",
           "type": 9
         },
         {
-          "id": "4:3933463959672832512",
+          "id": "4:4059630657486901248",
           "name": "galleryImagePath",
           "type": 9
         },
         {
-          "id": "5:4733194717664891904",
+          "id": "5:5398823489404877312",
           "name": "providedImagePath",
           "type": 9
         },
         {
-          "id": "6:1211846328124216832",
+          "id": "6:6957322327403151104",
           "name": "providedFacePath",
           "type": 9
         },
         {
           "flags": 8,
-          "id": "7:3399861632532485632",
-          "indexId": "1:3796690500546408192",
+          "id": "7:8597909330622762240",
+          "indexId": "1:4444803889733752320",
           "name": "embeddings",
           "type": 28
         },
         {
-          "id": "8:3303569782945106176",
+          "id": "8:7273836943710205696",
           "name": "createdAt",
           "type": 10
         }
@@ -55,8 +55,8 @@
       "relations": []
     }
   ],
-  "lastEntityId": "1:6574835169440776704",
-  "lastIndexId": "1:3796690500546408192",
+  "lastEntityId": "1:6298557100064850432",
+  "lastIndexId": "1:4444803889733752320",
   "lastRelationId": "0:0",
   "lastSequenceId": "0:0",
   "modelVersion": 5,

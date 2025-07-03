@@ -26,9 +26,7 @@ const FaceComparisonExample: React.FC = () => {
   const [totalImages, setTotalImages] = useState(0);
   const [progressPercent, setProgressPercent] = useState(0);
   const [processedImages, setProcessedImages] = useState<any[]>([]);
-  AiPhotoPicker.getPhotos('photo1').then((photos) => {
-    console.log('photos', photos);
-  });
+
   useEffect(() => {
     console.log('Setting up event listeners for New Architecture...');
     console.log(
@@ -173,6 +171,10 @@ const FaceComparisonExample: React.FC = () => {
 
     setIsComparing(true);
     try {
+      console.log('image1Uri', image1Uri);
+      const photos = await AiPhotoPicker.getPhotos('file://' + image1Uri);
+      console.log('photos', photos);
+      return;
       const result = await MobileFaceNet.compare(`file://${image1Uri}`);
       const filteredResult = result.data.filter(
         (item) => Number(item.score || 0) <= 0.4

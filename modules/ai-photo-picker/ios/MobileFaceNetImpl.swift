@@ -1,6 +1,3 @@
-
-
-
 import Foundation
 import Photos
 import CoreML
@@ -51,6 +48,13 @@ public class MobileFaceNetImpl: NSObject {
   private var resultQueue: DispatchQueue?
   private var processingGroup: DispatchGroup?
   private var shouldStopProcessing = false
+
+private var taskBuffer: [ImageProcessingTask] = []
+private var resultBuffer: [ProcessingResult] = []
+private let taskBufferSemaphore = DispatchSemaphore(value: 1)
+private let resultBufferSemaphore = DispatchSemaphore(value: 1)
+private let taskAvailableSemaphore = DispatchSemaphore(value: 0)
+private let resultAvailableSemaphore = DispatchSemaphore(value: 0)
   
   // MARK: - Progress Tracking
   private var progressTracker: ProgressTracker?
@@ -148,7 +152,7 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
       guard let mobileFaceNet = mobileFaceNet else {
           return ["error","MODEL_NOT_LOADED"]
       }
-       return ["photo1","photo2","photo3"]
+    
       let startTime = Date()
       
       // Clear previous embeddings
@@ -170,14 +174,15 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
           // Enhance the face image
           let enhancedProvidedFace = enhanceImageWithCoreImage(providedFaceImage)
           let providedFacePath = saveImageToLocal(enhancedProvidedFace)
-          
+          print("providedFacePath", providedFacePath)
           // Get embeddings for provided face
           let providedFaceEmbeddings = mobileFaceNet.getEmbeddings(from: enhancedProvidedFace)
           guard !providedFaceEmbeddings.isEmpty else {
               
               return []
           }
-          
+          print("providedFaceEmbeddings", providedFaceEmbeddings)
+         
           // Get gallery images
           let galleryScanStartTime = Date()
           let imagePaths = getTopImagePaths()
@@ -279,7 +284,7 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
       for i in 0..<config.numProducers {
           processingGroup.enter()
           DispatchQueue.global(qos: .userInitiated).async {
-              self.produceTasks(
+              self.produceTasks2(
                   imagePaths: imagePaths,
                   producerId: i,
                   numProducers: config.numProducers,
@@ -294,7 +299,7 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
       for i in 0..<config.numConsumers {
           processingGroup.enter()
           DispatchQueue.global(qos: .userInitiated).async {
-              self.consumeTasks(
+              self.consumeTasks2(
                   consumerId: i,
                   providedFaceEmbeddings: providedFaceEmbeddings
               )
@@ -385,7 +390,180 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
       }
       print("Result processor completed")
   }
-  
+
+
+  private func produceTasks2(
+    imagePaths: [String],
+    producerId: Int,
+    numProducers: Int,
+    providedImagePath: String,
+    providedFacePath: String
+) {
+    
+    for i in stride(from: producerId, to: imagePaths.count, by: numProducers) {
+        guard !shouldStopProcessing else { 
+            print("Producer \(producerId) stopped due to shouldStopProcessing")
+            break 
+        }
+        
+        let task = ImageProcessingTask(
+            imagePath: imagePaths[i],
+            index: i,
+            providedImagePath: providedImagePath,
+            providedFacePath: providedFacePath
+        )
+        
+        // Add task to buffer with timeout
+        taskBufferSemaphore.wait()
+        
+        // Check if buffer is full (limit to prevent memory issues)
+        if taskBuffer.count >= 50 {
+            taskBufferSemaphore.signal()
+            Thread.sleep(forTimeInterval: 0.1)
+            continue
+        }
+        
+        taskBuffer.append(task)
+        taskBufferSemaphore.signal()
+        
+        // Signal that a task is available
+        taskAvailableSemaphore.signal()
+        
+        // Small delay to prevent overwhelming the system
+        Thread.sleep(forTimeInterval: 0.01)
+    }
+    
+}
+
+private func consumeTasks2(consumerId: Int, providedFaceEmbeddings: [Float]) {
+    
+    while !shouldStopProcessing {
+        // Wait for available task
+        if taskAvailableSemaphore.wait(timeout: .now() + 1.0) == .timedOut {
+            // Check if we should stop
+            if shouldStopProcessing {
+                break
+            }
+            continue
+        }
+        
+        // Get task from buffer
+        taskBufferSemaphore.wait()
+        guard !taskBuffer.isEmpty else {
+            taskBufferSemaphore.signal()
+            continue
+        }
+        
+        let task = taskBuffer.removeFirst()
+        taskBufferSemaphore.signal()
+        
+        // Process the task
+        let startTime = Date()
+        let result = processImageTask2(task, providedFaceEmbeddings: providedFaceEmbeddings)
+        let processingTime = Date().timeIntervalSince(startTime)
+        print("Error: \(result.error)")
+        print("Success: \(result.success)")
+        // Create processing result
+        let processingResult = ProcessingResult(
+            imagePath: task.imagePath,
+            index: task.index,
+            embeddings: result.embeddings,
+            facePath: result.facePath,
+            processingTime: processingTime,
+            success: result.success,
+            error: result.error,
+            providedImagePath: task.providedImagePath,
+            providedFacePath: task.providedFacePath,
+            similarityScore: result.similarityScore
+        )
+        
+        // Add result to result buffer
+        resultBufferSemaphore.wait()
+        resultBuffer.append(processingResult)
+        resultBufferSemaphore.signal()
+        
+        // Signal that a result is available
+        resultAvailableSemaphore.signal()
+        
+        // Update progress tracker
+        progressTracker?.incrementProcessed(success: result.success)
+        
+        // Emit progress if needed
+        if let tracker = progressTracker, tracker.shouldEmitProgress {
+            emitProgressEvent(eventName: "FaceComparisonProgress", data: buildProgressData(tracker))
+        }
+    }
+    
+}
+
+// Helper function to process individual image tasks
+private func processImageTask2(_ task: ImageProcessingTask, providedFaceEmbeddings: [Float]) -> (embeddings: [Float], facePath: String, success: Bool, error: String?, similarityScore: Float) {
+    do {
+        // Load image from path (handle both ph:// and file:// URLs)
+        guard let image = loadImage(from: task.imagePath) else {
+            return ([], "", false, "Failed to load image", 0.0)
+        }
+        
+        // Detect and crop face
+        guard let (faceImage, _) = detectAndCropFace(from: image) else {
+            return ([], "", false, "No face detected", 0.0)
+        }
+        
+        // Enhance face image
+        let enhancedFaceImage = enhanceImageWithCoreImage(faceImage)
+        
+        // Save face image locally
+        let facePath = saveImageToLocal(enhancedFaceImage)
+        
+        // Get embeddings using FaceNet
+        guard let mobileFaceNet = mobileFaceNet else {
+            return ([], facePath, false, "FaceNet model not loaded", 0.0)
+        }
+        
+        let embeddings = mobileFaceNet.getEmbeddings(from: enhancedFaceImage)
+        guard !embeddings.isEmpty else {
+            return ([], facePath, false, "Failed to extract embeddings", 0.0)
+        }
+        
+        // Calculate similarity score
+        let similarityScore = calculateSimilarity(embeddings1: providedFaceEmbeddings, embeddings2: embeddings)
+        print("Similarity score: \(similarityScore)")
+        // Store embeddings in FaceNet
+        mobileFaceNet.storeEmbedding(
+            "gallery",
+            task.imagePath,
+            facePath,
+            task.providedImagePath,
+            task.providedFacePath,
+            embeddings,
+            0.0 // processing time will be set by caller
+        )
+        
+        return (embeddings, facePath, true, nil, similarityScore)
+        
+    } catch {
+        return ([], "", false, error.localizedDescription, 0.0)
+    }
+}
+  private func calculateSimilarity(embeddings1: [Float], embeddings2: [Float]) -> Float {
+    guard embeddings1.count == embeddings2.count else { return 0.0 }
+    
+    // Calculate cosine similarity
+    var dotProduct: Float = 0.0
+    var norm1: Float = 0.0
+    var norm2: Float = 0.0
+    
+    for i in 0..<embeddings1.count {
+        dotProduct += embeddings1[i] * embeddings2[i]
+        norm1 += embeddings1[i] * embeddings1[i]
+        norm2 += embeddings2[i] * embeddings2[i]
+    }
+    
+    let denominator = sqrt(norm1) * sqrt(norm2)
+    guard denominator > 0 else { return 0.0 }
+    
+    return dotProduct / denominator
+}
   // MARK: - Image Processing
   private func loadImage(from path: String) -> UIImage? {
       if path.hasPrefix("data:image") {
@@ -396,6 +574,9 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
               return nil
           }
           return image
+      } else if path.hasPrefix("ph://") {
+          // Handle Photo Library URLs
+          return loadImageFromPhotoLibrary(path: path)
       } else if path.hasPrefix("file://") || path.hasPrefix("content://") {
           // Handle file URLs
           guard let url = URL(string: path),
@@ -412,6 +593,66 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
           }
           return image
       }
+  }
+  
+  private func loadImageFromPhotoLibrary(path: String) -> UIImage? {
+      // Extract the local identifier from ph:// URL
+      // ph:// format: ph://[local-identifier]
+      let localIdentifier = String(path.dropFirst(5)) // Remove "ph://" prefix
+      
+      // Create fetch options
+      let fetchOptions = PHFetchOptions()
+      fetchOptions.includeHiddenAssets = false
+      fetchOptions.includeAllBurstAssets = false
+      
+      // Fetch the asset by local identifier
+      let assets = PHAsset.fetchAssets(withLocalIdentifiers: [localIdentifier], options: fetchOptions)
+      
+      guard let asset = assets.firstObject else {
+          return nil
+      }
+      
+      
+      // Create a semaphore to wait for the async image request
+      let semaphore = DispatchSemaphore(value: 0)
+      var resultImage: UIImage?
+      
+      // Request the image data
+      let imageRequestOptions = PHImageRequestOptions()
+      imageRequestOptions.isSynchronous = false
+      imageRequestOptions.deliveryMode = .highQualityFormat
+      imageRequestOptions.resizeMode = .exact
+      imageRequestOptions.isNetworkAccessAllowed = true
+      
+      // Calculate target size (you can adjust this based on your needs)
+      let targetSize = CGSize(width: 1024, height: 1024)
+      
+      PHImageManager.default().requestImage(
+          for: asset,
+          targetSize: targetSize,
+          contentMode: .aspectFill,
+          options: imageRequestOptions
+      ) { image, info in
+          if let error = info?[PHImageErrorKey] as? Error {
+              print("Error loading image from Photo Library: \(error)")
+          }
+          
+          if let cancelled = info?[PHImageCancelledKey] as? Bool, cancelled {
+              print("Image request was cancelled")
+          }
+          
+          resultImage = image
+          semaphore.signal()
+      }
+      
+      // Wait for the image to be loaded (with timeout)
+      let timeoutResult = semaphore.wait(timeout: .now() + 10.0) // 10 second timeout
+      
+      if timeoutResult == .timedOut {
+          return nil
+      }
+      
+      return resultImage
   }
   
   private func detectAndCropFace(from image: UIImage) -> (UIImage, CGRect)? {
@@ -449,7 +690,6 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
           return (croppedFace, face.boundingBox)
           
       } catch {
-          print("Face detection error: \(error)")
           return nil
       }
   }
@@ -482,7 +722,6 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
       
       // Ensure we have valid dimensions
       guard width > 0, height > 0 else {
-          print("Invalid crop dimensions")
           return image
       }
       
@@ -568,7 +807,6 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
           try data.write(to: fileURL)
           return fileURL.path
       } catch {
-          print("Error saving image: \(error)")
           return ""
       }
   }
@@ -888,7 +1126,8 @@ class ProcessingConfig {
 class FaceNet {
     private var tensorFlowManager: TensorFlowLiteManager
     private var storedEmbeddings: [String: [Float]] = [:]
-    private let modelName = "facenet_512" // Your model file name without extension
+    private let modelName = "facenet_512"
+    private let queue = DispatchQueue(label: "com.schmooze.facenet", qos: .userInitiated)
     
     init() throws {
         tensorFlowManager = TensorFlowLiteManager()
@@ -896,12 +1135,23 @@ class FaceNet {
     }
     
     func getEmbeddings(from image: UIImage) -> [Float] {
-        do {
-            return try tensorFlowManager.extractFaceEmbeddings(from: image)
-        } catch {
-            print("Error extracting embeddings: \(error)")
-            return []
+        // Use a semaphore to ensure thread safety
+        let semaphore = DispatchSemaphore(value: 0)
+        var result: [Float] = []
+        
+        queue.async {
+            do {
+                result = try self.tensorFlowManager.extractFaceEmbeddings(from: image)
+            } catch {
+                print("Error extracting embeddings: \(error)")
+                result = []
+            }
+            semaphore.signal()
         }
+        
+        // Wait for completion with timeout
+        _ = semaphore.wait(timeout: .now() + 30.0) // 30 second timeout
+        return result
     }
     
     func getStoredEmbeddings(matching embeddings: [Float], limit: Int) -> [EmbeddingResult] {

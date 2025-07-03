@@ -135,11 +135,66 @@ class TensorFlowLiteManager {
         
         return Data(bytes: floatData, count: floatData.count * MemoryLayout<Float>.size)
     }
+
+
+    func preprocessImage2(_ image: UIImage, targetSize: CGSize) -> Data? {
+        guard let cgImage = image.cgImage else { return nil }
+        
+        let width = Int(targetSize.width)
+        let height = Int(targetSize.height)
+        let channels = 3 // RGB
+        
+        // Create bitmap context
+        let colorSpace = CGColorSpaceCreateDeviceRGB()
+        let bitmapInfo = CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue)
+        
+        // Calculate proper bytes per row - must account for 4 bytes per pixel (RGBA)
+        let bytesPerRow = width * 4 // 4 bytes per pixel (RGBA)
+        
+        guard let context = CGContext(
+            data: nil,
+            width: width,
+            height: height,
+            bitsPerComponent: 8,
+            bytesPerRow: bytesPerRow,
+            space: colorSpace,
+            bitmapInfo: bitmapInfo.rawValue
+        ) else { return nil }
+        
+        // Draw image
+        context.draw(cgImage, in: CGRect(x: 0, y: 0, width: width, height: height))
+        
+        guard let data = context.data else { return nil }
+        
+        // Convert to float array and normalize
+        let ptr = data.bindMemory(to: UInt8.self, capacity: width * height * 4)
+        var floatData = [Float](repeating: 0, count: width * height * channels)
+        
+        // Extract only RGB channels (skip alpha)
+        var pixelIndex = 0
+        for i in stride(from: 0, to: width * height * 4, by: 4) {
+            floatData[pixelIndex] = Float(ptr[i]) / 255.0     // R
+            floatData[pixelIndex + 1] = Float(ptr[i + 1]) / 255.0 // G
+            floatData[pixelIndex + 2] = Float(ptr[i + 2]) / 255.0 // B
+            pixelIndex += 3
+        }
+        
+        return Data(bytes: floatData, count: floatData.count * MemoryLayout<Float>.size)
+    }
+
     
     // MARK: - Inference
     func runInference(inputData: Data) throws -> [Float] {
         guard let interpreter = interpreter else {
             throw TensorFlowLiteError.interpreterNotInitialized
+        }
+        
+        // Validate input data size matches expected input shape
+        let expectedInputSize = inputShape.reduce(1, *) * MemoryLayout<Float>.size
+        guard inputData.count == expectedInputSize else {
+            print("Input data size mismatch: expected \(expectedInputSize) bytes, got \(inputData.count) bytes")
+            print("Expected input shape: \(inputShape)")
+            throw TensorFlowLiteError.inputSizeMismatch
         }
         
         // Allocate tensors
@@ -168,12 +223,35 @@ class TensorFlowLiteManager {
     func extractFaceEmbeddings(from image: UIImage) throws -> [Float] {
         // Preprocess image to match model input size
         let targetSize = CGSize(width: 160, height: 160) // Common face recognition model size
-        guard let inputData = preprocessImage(image, targetSize: targetSize) else {
+        guard let inputData = preprocessImageForFaceNet(image, targetSize: targetSize) else {
             throw TensorFlowLiteError.preprocessingFailed
         }
         
         // Run inference
-        return try runInference(inputData: inputData)
+        var embeddings = try runInference(inputData: inputData)
+        
+        // Apply L2 normalization (same as Android)
+        l2Normalize(&embeddings, epsilon: 1e-10)
+        
+        return embeddings
+    }
+    
+    // MARK: - L2 Normalization (same as Android)
+    func l2Normalize(_ embeddings: inout [Float], epsilon: Double) {
+        var squareSum: Double = 0.0
+        
+        // Calculate sum of squares
+        for embedding in embeddings {
+            squareSum += Double(embedding * embedding)
+        }
+        
+        // Calculate norm
+        let norm = sqrt(max(squareSum, epsilon))
+        
+        // Normalize
+        for i in 0..<embeddings.count {
+            embeddings[i] = Float(Double(embeddings[i]) / norm)
+        }
     }
     
     // MARK: - Similarity Calculation
@@ -212,6 +290,60 @@ class TensorFlowLiteManager {
         interpreter = nil
         modelPath = nil
     }
+
+    func preprocessImageForFaceNet(_ image: UIImage, targetSize: CGSize) -> Data? {
+        guard let cgImage = image.cgImage else { return nil }
+        
+        let width = Int(targetSize.width)
+        let height = Int(targetSize.height)
+        let channels = 3 // RGB
+        
+        // Create bitmap context
+        let colorSpace = CGColorSpaceCreateDeviceRGB()
+        let bitmapInfo = CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue)
+        
+        // Calculate proper bytes per row - must account for 4 bytes per pixel (RGBA)
+        let bytesPerRow = width * 4 // 4 bytes per pixel (RGBA)
+        
+        guard let context = CGContext(
+            data: nil,
+            width: width,
+            height: height,
+            bitsPerComponent: 8,
+            bytesPerRow: bytesPerRow,
+            space: colorSpace,
+            bitmapInfo: bitmapInfo.rawValue
+        ) else { return nil }
+        
+        // Draw image
+        context.draw(cgImage, in: CGRect(x: 0, y: 0, width: width, height: height))
+        
+        guard let data = context.data else { return nil }
+        
+        // FaceNet-512 normalization parameters (same as Android)
+        let imageMean: Float = 127.5
+        let imageStd: Float = 128.0
+        
+        // Convert to float array with FaceNet normalization
+        let ptr = data.bindMemory(to: UInt8.self, capacity: width * height * 4)
+        var floatData = [Float](repeating: 0, count: width * height * channels)
+        
+        // Extract only RGB channels (skip alpha) and apply FaceNet normalization
+        var pixelIndex = 0
+        for i in stride(from: 0, to: width * height * 4, by: 4) {
+            let r = Float(ptr[i])
+            let g = Float(ptr[i + 1])
+            let b = Float(ptr[i + 2])
+            
+            // Apply FaceNet-512 normalization: (pixel - mean) / std
+            floatData[pixelIndex] = (r - imageMean) / imageStd     // R
+            floatData[pixelIndex + 1] = (g - imageMean) / imageStd // G
+            floatData[pixelIndex + 2] = (b - imageMean) / imageStd // B
+            pixelIndex += 3
+        }
+        
+        return Data(bytes: floatData, count: floatData.count * MemoryLayout<Float>.size)
+    }
 }
 
 // MARK: - Error Types
@@ -220,6 +352,7 @@ enum TensorFlowLiteError: Error, LocalizedError {
     case interpreterNotInitialized
     case preprocessingFailed
     case inferenceFailed
+    case inputSizeMismatch
     
     var errorDescription: String? {
         switch self {
@@ -231,6 +364,8 @@ enum TensorFlowLiteError: Error, LocalizedError {
             return "Failed to preprocess image"
         case .inferenceFailed:
             return "Inference failed"
+        case .inputSizeMismatch:
+            return "Input data size mismatch"
         }
     }
 }

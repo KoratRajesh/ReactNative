@@ -68,7 +68,7 @@ public class AppDelegate: ExpoAppDelegate, UNUserNotificationCenterDelegate {
             
             try FileManager.default.createDirectory(at: objectBoxPath, withIntermediateDirectories: true)
             
-            let store = try Store(directoryPath: objectBoxPath.path)
+          
             
            
             

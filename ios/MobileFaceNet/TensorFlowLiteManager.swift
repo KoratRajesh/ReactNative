@@ -168,7 +168,9 @@ class TensorFlowLiteManager {
     func extractFaceEmbeddings(from image: UIImage) throws -> [Float] {
         // Preprocess image to match model input size
         let targetSize = CGSize(width: 160, height: 160) // Common face recognition model size
+        print("preprocessImage")
         guard let inputData = preprocessImage(image, targetSize: targetSize) else {
+            print("Failed to preprocess image")
             throw TensorFlowLiteError.preprocessingFailed
         }
         

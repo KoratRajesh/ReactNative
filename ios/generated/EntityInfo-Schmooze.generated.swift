@@ -26,18 +26,18 @@ extension ImageEmbedding: ObjectBox.EntityInspectable {
     internal static var entityBinding = EntityBindingType()
 
     fileprivate static func buildEntity(modelBuilder: ObjectBox.ModelBuilder) throws {
-        let entityBuilder = try modelBuilder.entityBuilder(for: ImageEmbedding.self, id: 1, uid: 6574835169440776704)
-        try entityBuilder.addProperty(name: "id", type: PropertyType.long, flags: [.id], id: 1, uid: 5951025693477991680)
-        try entityBuilder.addProperty(name: "name", type: PropertyType.string, id: 2, uid: 1852012596116056832)
-        try entityBuilder.addProperty(name: "galleryFacePath", type: PropertyType.string, id: 3, uid: 7460076324838581504)
-        try entityBuilder.addProperty(name: "galleryImagePath", type: PropertyType.string, id: 4, uid: 3933463959672832512)
-        try entityBuilder.addProperty(name: "providedImagePath", type: PropertyType.string, id: 5, uid: 4733194717664891904)
-        try entityBuilder.addProperty(name: "providedFacePath", type: PropertyType.string, id: 6, uid: 1211846328124216832)
-        try entityBuilder.addProperty(name: "embeddings", type: PropertyType.floatVector, flags: [.indexed], id: 7, uid: 3399861632532485632, indexId: 1, indexUid: 3796690500546408192)
+        let entityBuilder = try modelBuilder.entityBuilder(for: ImageEmbedding.self, id: 1, uid: 6298557100064850432)
+        try entityBuilder.addProperty(name: "id", type: PropertyType.long, flags: [.id], id: 1, uid: 5304361147223155200)
+        try entityBuilder.addProperty(name: "name", type: PropertyType.string, id: 2, uid: 8454721833739249408)
+        try entityBuilder.addProperty(name: "galleryFacePath", type: PropertyType.string, id: 3, uid: 4266415798573459200)
+        try entityBuilder.addProperty(name: "galleryImagePath", type: PropertyType.string, id: 4, uid: 4059630657486901248)
+        try entityBuilder.addProperty(name: "providedImagePath", type: PropertyType.string, id: 5, uid: 5398823489404877312)
+        try entityBuilder.addProperty(name: "providedFacePath", type: PropertyType.string, id: 6, uid: 6957322327403151104)
+        try entityBuilder.addProperty(name: "embeddings", type: PropertyType.floatVector, flags: [.indexed], id: 7, uid: 8597909330622762240, indexId: 1, indexUid: 4444803889733752320)
             .hnswParams(dimensions: 2, neighborsPerNode: nil, indexingSearchCount: nil, flags: nil, distanceType: HnswDistanceType.cosine, reparationBacklinkProbability: nil, vectorCacheHintSizeKB: nil)
-        try entityBuilder.addProperty(name: "createdAt", type: PropertyType.date, id: 8, uid: 3303569782945106176)
+        try entityBuilder.addProperty(name: "createdAt", type: PropertyType.date, id: 8, uid: 7273836943710205696)
 
-        try entityBuilder.lastProperty(id: 8, uid: 3303569782945106176)
+        try entityBuilder.lastProperty(id: 8, uid: 7273836943710205696)
     }
 }
 
@@ -228,8 +228,8 @@ fileprivate func optConstruct<T: RawRepresentable>(_ type: T.Type, rawValue: T.R
 fileprivate func cModel() throws -> OpaquePointer {
     let modelBuilder = try ObjectBox.ModelBuilder()
     try ImageEmbedding.buildEntity(modelBuilder: modelBuilder)
-    modelBuilder.lastEntity(id: 1, uid: 6574835169440776704)
-    modelBuilder.lastIndex(id: 1, uid: 3796690500546408192)
+    modelBuilder.lastEntity(id: 1, uid: 6298557100064850432)
+    modelBuilder.lastIndex(id: 1, uid: 4444803889733752320)
     return modelBuilder.finish()
 }
 
