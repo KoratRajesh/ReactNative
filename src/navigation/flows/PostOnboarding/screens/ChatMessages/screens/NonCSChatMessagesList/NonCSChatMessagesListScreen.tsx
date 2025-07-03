@@ -867,6 +867,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
             groupType: 'READ_RECEIPT',
             isSwipeable: false,
             onSuccess: onPaymentSuccess,
+            source: 'Match Chatroom',
           },
         });
       }

@@ -109,13 +109,7 @@ const usePendingMatches = <T = QueryData>({
           pendingMatchIdsRef.current.add(matchData.otherUserProfile.userId);
         }
       });
-      if (updatedPendingMatchList.length > 0) {
-        primitiveStorage.set(
-          MetaInfoStorageKeys.MatchRecData,
-          JSON.stringify(updatedPendingMatchList)
-        );
-        primitiveStorage.set(MetaInfoStorageKeys.MatchRecTimestamp, Date.now());
-      }
+
       return {
         ...data,
         pendingMatchList: updatedPendingMatchList,

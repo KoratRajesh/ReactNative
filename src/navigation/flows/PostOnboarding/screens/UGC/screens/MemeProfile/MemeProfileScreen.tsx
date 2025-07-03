@@ -1,6 +1,7 @@
 import * as Haptics from 'expo-haptics';
 
 import { AnalyticsManager, EventEnum } from '@managers';
+import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 import {
   ArrowIcon,
   BottomSheet,
@@ -35,21 +36,20 @@ import {
   useUploadMemesFromGallery,
 } from '@hooks';
 
-import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 import { CreateHandleBottomSheet } from '../../../UserProfile/screens/UserProfileOverview/components';
 import { EngagementCard } from '@navigation/flows/PostOnboarding/components';
+import FastImage from '@d11/react-native-fast-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import MemePrivacySheet from '../MemeTagging/components/MemePrivacySheet';
 import { ModerationModal } from '../UgcMemePreview/components';
 import { NewUgcMeme } from '@types';
+import { SizeLimitBottomSheet } from '../MemeTagging/components';
 import Toast from 'react-native-toast-message';
+import { UgcDataInfoSheet } from '../../components';
 import { arraysContainSameItems } from '@utils';
 import { styles } from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useToggleUgcSections } from '../../utils';
-import { SizeLimitBottomSheet } from '../MemeTagging/components';
-import FastImage from '@d11/react-native-fast-image';
-import { UgcDataInfoSheet } from '../../components';
-import { LinearGradient } from 'expo-linear-gradient';
 
 export const UGC_TABS: ITab[] = ['My profile', 'Memeverse'];
 
@@ -227,7 +227,6 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
 
   const onPressMeme = useCallback(
     (item: NewUgcMeme, index: number) => {
-      console.log(isLongPress.current);
       if (isLongPress.current) return;
       if (item.state === 'DUPLICATE' || item.state === 'REJECTED') {
         setCurrentMeme(item);

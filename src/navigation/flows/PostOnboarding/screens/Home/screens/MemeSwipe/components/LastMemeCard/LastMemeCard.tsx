@@ -125,6 +125,8 @@ const LastMemeCard = ({ variant }: Props) => {
             fromScreen: OfferVisibleOn.MEME_SWIPE,
             matchId: -1,
             onSuccess: onOfferPaymentSuccess,
+            source:
+              'Subscription Offer Bottom Sheet (Meme Exhaustion drop off)',
           });
         }, 1000);
       }
@@ -146,6 +148,7 @@ const LastMemeCard = ({ variant }: Props) => {
           groupType: 'TWO_X_MEMES',
           isSwipeable: false,
           onSuccess: onPaymentSuccess,
+          source: 'Meme Exhaustion',
         },
       });
     }

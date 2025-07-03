@@ -1,14 +1,13 @@
-import { Modal, Pressable, View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-
 import { AnalyticsManager, EventEnum } from '@managers';
+import { CardHeader, TipsCarousel } from './components';
+import { Modal, Pressable, View } from 'react-native';
+import { useCallback, useState } from 'react';
 
+import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
+import { PurchasableGroupTypes } from '@types';
 import { SchmoozedYouMatchesScreenNavigationProp } from '../../types';
 import styles from './styles';
-import { useCallback, useState } from 'react';
-import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
-import { TipsCarousel, CardHeader } from './components';
-import { PurchasableGroupTypes } from '@types';
+import { useNavigation } from '@react-navigation/native';
 
 const TipsCard = () => {
   const [type, setType] = useState<PurchasableGroupTypes | ''>('');
@@ -50,6 +49,7 @@ const TipsCard = () => {
         groupType: 'ALL',
         isSwipeable: true,
         onSuccess: onPaymentSuccess,
+        source: 'Empty Schmoozed You Tab',
       },
     });
   }, [navigation]);

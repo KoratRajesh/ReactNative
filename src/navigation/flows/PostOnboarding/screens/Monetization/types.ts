@@ -9,11 +9,13 @@ type MonetizationFlowStackParamList = {
     groupType: PurchasableGroupTypes | 'ALL';
     isSwipeable: boolean;
     onSuccess?: (type: string, label: string, didBuyAnything?: boolean) => void;
+    source?: string;
   };
   Offer: {
     groupType: PurchasableGroupTypes;
     flow: IOfferFlow;
     onSuccess?: (type: string, label: string) => void;
+    source?: string;
   };
 };
 
