@@ -3,8 +3,6 @@ import { ArrowIcon, BottomSheetRef, Show, StyledText } from '@components';
 import {
   ActivityIndicator,
   Dimensions,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
   Pressable,
   StyleSheet,
   View,
@@ -195,8 +193,6 @@ const MediaBottomSheet = ({
   isFetchingNextPage,
   onSelectItem,
 }: Props) => {
-  const [index, setIndex] = useState(0);
-
   const navigation = useNavigation<NavigationProp>();
   const bottomSheetModalRef = useRef<BottomSheetRef>(null);
   const snapPoints = useMemo(
@@ -214,10 +210,6 @@ const MediaBottomSheet = ({
     bottomSheetModalRef.current?.present();
   }, []);
 
-  const onChangeIndex = (index: number) => {
-    setIndex(index);
-  };
-
   const renderItem = useCallback(
     ({ item }: { item: GalleryMediaItem }) => (
       <Component
@@ -228,19 +220,11 @@ const MediaBottomSheet = ({
         selectedIndex={selectedItems.map((i) => i.id).indexOf(item.id)}
         onSelect={() => {
           onSelectItem(item);
-          setIndex(0);
+          bottomSheetModalRef.current?.snapToIndex(0);
         }}
       />
     ),
     [currentSelectedItem?.id, onSelectItem, selectedItems]
-  );
-  const scrollHandler = useCallback(
-    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-      if (event.nativeEvent.contentOffset.y <= 0 && index === 1) {
-        setIndex(0);
-      }
-    },
-    [index]
   );
   const getItemLayout = useCallback((data: unknown, index: number) => {
     return {
@@ -249,7 +233,6 @@ const MediaBottomSheet = ({
       index,
     };
   }, []);
-
   return (
     <BottomSheetModal
       ref={bottomSheetModalRef}
@@ -258,7 +241,6 @@ const MediaBottomSheet = ({
       enablePanDownToClose={false}
       handleComponent={null}
       handleHeight={0}
-      index={index}
       snapPoints={snapPoints}
       animationConfigs={{
         ...ANIMATION_CONFIGS,
@@ -267,7 +249,6 @@ const MediaBottomSheet = ({
       backgroundStyle={{
         backgroundColor: colors.common.black,
       }}
-      onChange={onChangeIndex}
     >
       <View style={styles.contentContainer}>
         <View style={styles.topContainer}>
@@ -344,7 +325,6 @@ const MediaBottomSheet = ({
               maxToRenderPerBatch={100}
               numColumns={4}
               renderItem={renderItem}
-              scrollEnabled={index === 1}
               showsVerticalScrollIndicator={false}
               updateCellsBatchingPeriod={100}
               ListFooterComponent={
@@ -362,21 +342,25 @@ const MediaBottomSheet = ({
                       size="large"
                     />
                   </View>
-                ) : null
+                ) : (
+                  <View
+                    style={{
+                      height: 150,
+                    }}
+                  />
+                )
               }
               contentContainerStyle={{
                 backgroundColor: colors.common.black,
-                paddingBottom:
-                  index != 0
-                    ? 0
-                    : (gridSystem.nestedGrid.getWidthByColumns(6) * 4) / 3,
               }}
               maintainVisibleContentPosition={{
                 minIndexForVisible: 0,
               }}
               onEndReached={fetchMoreItems}
               onEndReachedThreshold={0.3}
-              onScroll={scrollHandler}
+              onScrollBeginDrag={() => {
+                bottomSheetModalRef.current?.snapToIndex(1);
+              }}
             />
           </Show>
         </View>
