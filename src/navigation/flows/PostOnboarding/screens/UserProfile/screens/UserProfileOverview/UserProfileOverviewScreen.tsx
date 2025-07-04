@@ -480,6 +480,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         <View style={styles.wrapper}>
           <ScrollView
             bounces={false}
+            scrollEnabled={false} //set logic for stop scroll
             showsVerticalScrollIndicator={false}
             style={wrapperStyle}
             onScroll={handleScroll}

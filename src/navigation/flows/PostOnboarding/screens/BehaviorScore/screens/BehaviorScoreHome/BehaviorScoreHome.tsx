@@ -1,4 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { Props } from './types';
 import {
   Animated,
@@ -14,7 +13,6 @@ import {
   BottomSheet,
   BottomSheetRef,
   FaqIcon,
-  OutlinedText,
   ScreenFrame,
   StyledText,
   TopNavIconButton,
@@ -23,12 +21,12 @@ import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, dimensions } from '@foundation';
 import { ScrollView } from 'react-native-gesture-handler';
-import { useCallback, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { GradientBorderCircle } from '../../../UserProfile/screens/UserProfileOverview/components';
 import {
   DosDontsBottomSheet,
   ExplainedBehaviourScoreSheet,
-  GradientProgressRing,
+  ScoreProgressView,
   ScoringCriteriaDetails,
 } from '../../components';
 import FastImage from '@d11/react-native-fast-image';
@@ -186,7 +184,7 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
           onScroll={handleScroll}
         >
           <View style={styles.progrssInfo}>
-            <ProgressView
+            <ScoreProgressView
               progress={behaviourScoreData?.userBehaviourScore || 0}
               onPress={onPressScoreCircle}
             />
@@ -247,7 +245,7 @@ const TipsToBecomeGreenFlagView = ({
   onPress: () => void;
   recentImpact?: RecentImpactsResponse;
 }) => {
-  const {data:behaviourScoreData} = useBehaviourScore();
+  const { data: behaviourScoreData } = useBehaviourScore();
   const { data: userData } = useUserDetailsQuery();
   const { data } = useUserDetailsQuery({
     select: (data) => ({
@@ -262,7 +260,7 @@ const TipsToBecomeGreenFlagView = ({
     age,
     data?.matchWithMinAge || 0,
     data?.matchWithMaxAge || 0,
-    behaviourScoreData?.sectionWiseScores 
+    behaviourScoreData?.sectionWiseScores
   );
   return (
     <Pressable style={styles.tipsToBecome} onPress={onPress}>
@@ -303,73 +301,6 @@ const HeartDivider = () => {
       source={require('@images/match-recommendation-screen/heart-divider-blue.webp')}
       style={styles.heartDivider}
     />
-  );
-};
-
-type ProgressViewProps = {
-  progress: number;
-  onPress: () => void;
-};
-const ProgressView = ({ progress, onPress }: ProgressViewProps) => {
-  const getFlagMessage = useCallback((progress: number) => {
-    if (progress < 50) {
-      return '🚩 Red flag alert: fix it';
-    } else if (progress >= 50 && progress <= 69) {
-      return '🚩 Giving red flag vibes';
-    } else if (progress >= 70 && progress <= 84) {
-      return '💚 You’re almost a green flag';
-    } else if (progress >= 85 && progress <= 100) {
-      return '💚 You’re a green forest';
-    } else {
-      return '❓ Invalid progress value';
-    }
-  }, []);
-  return (
-    <Pressable style={styles.progressWrapper} onPress={onPress}>
-      <View style={styles.progressRingContainer}>
-        <LinearGradient
-          colors={['#0D3B5C', '#0E5E91']}
-          style={styles.progressBg}
-        />
-        <GradientProgressRing
-          color={colors.greenShades.gShadesGreen_1}
-          completePercent={progress}
-        />
-        <View style={styles.progressText}>
-          <OutlinedText
-            outlineThickness={2.4}
-            shadowVariant="lg"
-            variant="h-ultra-max"
-          >
-            {progress}
-          </OutlinedText>
-        </View>
-      </View>
-      <View
-        style={[
-          styles.flagvibeChip,
-          {
-            backgroundColor: getFlagMessage(progress).includes('🚩')
-              ? colors.semantics.cinnamonRedRed_2
-              : colors.semantics.aquaGreenGreen_2,
-          },
-        ]}
-      >
-        <StyledText
-          variant="b2-m"
-          style={[
-            styles.flagvibeText,
-            {
-              color: getFlagMessage(progress).includes('🚩')
-                ? colors.semantics.cinnamonRed
-                : colors.semantics.typoGreen,
-            },
-          ]}
-        >
-          {getFlagMessage(progress)}
-        </StyledText>
-      </View>
-    </Pressable>
   );
 };
 

@@ -7,5 +7,6 @@ export interface Props {
   style?: ViewStyle;
   gradientColors?: string[];
   children?: ReactNode;
-  increasedBy?:number;
+  increasedBy?: number;
+  showAnimation?: boolean;
 }

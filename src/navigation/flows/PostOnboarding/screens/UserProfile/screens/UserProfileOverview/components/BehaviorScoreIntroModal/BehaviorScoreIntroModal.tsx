@@ -1,0 +1,263 @@
+import { View, Animated, Pressable } from 'react-native';
+import styles from './styles';
+import { useEffect, useRef, useState } from 'react';
+import { LockedViewProps, Props } from './types';
+import * as Haptics from 'expo-haptics';
+import BehaviorScoreCard from '../BehaviorScoreCard';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { colors, dimensions } from '@foundation';
+import {
+  GradientProgressRing,
+  ScoreProgressView,
+} from '@navigation/flows/PostOnboarding/screens/BehaviorScore/components';
+import {
+  LockIcon,
+  PrimaryButton,
+  ScoreMeter,
+  Show,
+  StyledText,
+} from '@components';
+import Svg, { Polygon } from 'react-native-svg';
+import { useBehaviourScore, useUserDetailsQuery } from '@hooks';
+import FastImage from '@d11/react-native-fast-image';
+
+const duration = 600;
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
+const BehaviorScoreIntroModal = ({ position, onPress }: Props) => {
+  const { data: behaviourScoreData } = useBehaviourScore();
+  const { data: userData } = useUserDetailsQuery({
+    select: (data) => ({ gender: data.gender }),
+  });
+
+  const [isTapToReveal, setIsTapToReveal] = useState(false);
+  const [showScoreFlage, setShowScoreFlage] = useState(false);
+  const [showScoreLogic, setShowScoreLogic] = useState(false);
+  const [showSeeProfileBtn, setShowSeeProfileBtn] = useState(false);
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+
+  const { top } = useSafeAreaInsets();
+  const wrapperStyle = { paddingTop: Math.max(top, dimensions[15]) };
+
+  const [count, setCount] = useState(0);
+  const score = behaviourScoreData?.userBehaviourScore ?? 0;
+  const logicTextOpacity = useRef(new Animated.Value(0)).current;
+  const logicTextTranslate = useRef(new Animated.Value(-10)).current;
+  const btnOpacity = useRef(new Animated.Value(0)).current;
+  const btnTranslate = useRef(new Animated.Value(-10)).current;
+  const containerHeight = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    Animated.timing(fadeAnim, {
+      toValue: 0.7,
+      duration: 300,
+      useNativeDriver: true,
+    }).start();
+  }, [fadeAnim]);
+
+  useEffect(() => {
+    if (!isTapToReveal) return;
+
+    const timeoutReveal = setTimeout(() => {
+      let start = null;
+      const step = (timestamp) => {
+        if (!start) start = timestamp;
+        const progress = timestamp - (start ?? 0);
+        const value = Math.min(
+          score,
+          Math.floor((progress / duration) * score)
+        );
+        setCount(value);
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+        if (progress < duration) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }, 300);
+
+    const timeoutShow = setTimeout(() => setShowScoreFlage(true), 800);
+
+    const timeoutAnim = setTimeout(() => {
+      Animated.timing(containerHeight, {
+        toValue: 140,
+        duration: 400,
+        useNativeDriver: false,
+      }).start();
+
+      setTimeout(() => {
+        setShowScoreLogic(true);
+        setShowSeeProfileBtn(true);
+
+        Animated.parallel([
+          Animated.timing(logicTextOpacity, {
+            toValue: 1,
+            duration: 300,
+            useNativeDriver: true,
+          }),
+          Animated.timing(logicTextTranslate, {
+            toValue: 0,
+            duration: 300,
+            useNativeDriver: true,
+          }),
+          Animated.timing(btnOpacity, {
+            toValue: 1,
+            duration: 300,
+            useNativeDriver: true,
+          }),
+          Animated.timing(btnTranslate, {
+            toValue: 0,
+            duration: 300,
+            useNativeDriver: true,
+          }),
+        ]).start();
+      }, 100);
+    }, 1300);
+
+    return () => {
+      clearTimeout(timeoutReveal);
+      clearTimeout(timeoutShow);
+      clearTimeout(timeoutAnim);
+    };
+  }, [
+    btnOpacity,
+    btnTranslate,
+    containerHeight,
+    isTapToReveal,
+    logicTextOpacity,
+    logicTextTranslate,
+    score,
+  ]);
+
+  const onPressTapToReveal = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    setIsTapToReveal(true);
+  };
+
+  return (
+    <View style={[styles.wrapper, wrapperStyle]}>
+      <AnimatedPressable
+        style={[styles.bgWrapper, { opacity: fadeAnim }]}
+        onPress={onPress}
+      />
+
+      <View style={[styles.insideWrap, { top: position }]}>
+        <BehaviorScoreCard
+          notShowLottie
+          showColorBorder
+          showAnimation={showScoreLogic}
+          showIntoText={!showScoreLogic}
+          onPress={() => {}}
+        />
+
+        <View>
+          <View style={styles.tooltipIcon}>
+            <TriangleTip />
+          </View>
+          <View style={styles.progressInfoView}>
+            <Show
+              when={!isTapToReveal}
+              fallback={
+                <View>
+                  <ScoreProgressView
+                    borderColor={colors.common.white}
+                    progress={count}
+                    score={score}
+                    showFlage={showScoreFlage}
+                    onPress={() => {}}
+                  />
+                  <Animated.View
+                    style={{
+                      height: containerHeight,
+                      overflow: 'hidden',
+                      gap: dimensions[6],
+                      paddingTop: dimensions[6],
+                    }}
+                  >
+                    {showScoreLogic ? (
+                      <Animated.View
+                        style={{
+                          opacity: logicTextOpacity,
+                          transform: [{ translateY: logicTextTranslate }],
+                        }}
+                      >
+                        <StyledText
+                          style={styles.scoreLogicText}
+                          variant="b1-mi"
+                        >
+                          {userData?.gender === 'Male'
+                            ? 'Higher score = Higher chance to get more matches'
+                            : 'Higher score = Higher chance to get quality matches'}
+                        </StyledText>
+                      </Animated.View>
+                    ) : null}
+                    {showSeeProfileBtn ? (
+                      <Animated.View
+                        style={{
+                          opacity: btnOpacity,
+                          transform: [{ translateY: btnTranslate }],
+                        }}
+                      >
+                        <Pressable
+                          style={styles.seeProfileRating}
+                          onPress={onPress}
+                        >
+                          <StyledText
+                            style={styles.seeProfileRatingText}
+                            variant="h4"
+                          >
+                            See profile rating
+                          </StyledText>
+                        </Pressable>
+                      </Animated.View>
+                    ) : null}
+                  </Animated.View>
+                </View>
+              }
+            >
+              <LockedAvtarView onPressTapToRevel={onPressTapToReveal} />
+            </Show>
+          </View>
+        </View>
+      </View>
+    </View>
+  );
+};
+
+const LockedAvtarView = ({ onPressTapToRevel }: LockedViewProps) => {
+  const { data } = useUserDetailsQuery();
+  const imageUrl = data?.userMedia?.[0]?.photoUrl ?? '';
+
+  return (
+    <View style={styles.lockedWrapper}>
+      <View style={styles.lockedView}>
+        <Pressable
+          style={styles.progressRingContainer}
+          onPress={onPressTapToRevel}
+        >
+          <GradientProgressRing completePercent={100} showAnimation={false} />
+          <View style={styles.imageWrap}>
+            <FastImage source={{ uri: imageUrl }} style={styles.lockOverlay} />
+            <View style={styles.lockOverlay} />
+            <LockIcon size={32} />
+          </View>
+        </Pressable>
+      </View>
+      <StyledText style={styles.unlockProfileText} variant="h3">
+        Unlock your profile rating now!
+      </StyledText>
+      <PrimaryButton
+        icon={<ScoreMeter size={18} />}
+        label="Tap to reveal"
+        size="lg"
+        onPress={onPressTapToRevel}
+      />
+    </View>
+  );
+};
+
+const TriangleTip = () => (
+  <Svg height={14} viewBox="0 0 24 14" width={24}>
+    <Polygon fill={colors.background.white} points="0,14 12,0 24,14" />
+  </Svg>
+);
+
+export default BehaviorScoreIntroModal;

@@ -177,6 +177,9 @@ const CardStack = ({
         renderedCard = <FreeComplimentsCard isFirstCard={isFirstCard} />;
         break;
       default:
+        // isSwipeDisabled = true;
+        // enableAfterDelay = true;
+        // renderedCard = <ProfileRatingIntroCard isFirstCard={isFirstCard} />;
         isSwipeDisabled = itemData.bucket === 'exhaustion';
         renderedCard = (
           <MemeCard
