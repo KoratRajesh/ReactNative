@@ -7,7 +7,7 @@ import {
   PlusIcon,
   StyledText,
 } from '@components';
-import { Platform, Pressable, View, Image } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { borderRadii, colors } from '@foundation';
 import {
   useCommunityMessageReactionQuery,
@@ -23,8 +23,6 @@ import EmojiPicker from 'rn-emoji-picker';
 import { Reaction } from '@types';
 import { emojis } from 'rn-emoji-picker/dist/data';
 import { useRef } from 'react';
-import { EmojiPopup } from 'react-native-emoji-popup';
-import { getSafeEmoji } from '@utils';
 
 const ReactionContent = ({
   chatroomId,
@@ -198,74 +196,38 @@ const ReactionContent = ({
                   marginRight: 4,
                 }}
               >
-                {getSafeEmoji(a)}
+                {String.fromCodePoint(parseInt(a, 16))}
               </StyledText>
             </Pressable>
           );
         })}
-        {Platform.OS === 'ios' ? (
-          <IconButton
-            colorScheme="blue"
-            icon={<PlusIcon />}
-            onPress={onPressMore}
-          />
-        ) : (
-          <EmojiPopup
-            closeButton={({ close }) => (
-              <Pressable
-                style={{
-                  width: '100%',
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  position: 'absolute',
-                  top: 0,
-                  right: 0,
-                }}
-                onPress={close}
-              >
-                <View style={{ flex: 1 }} />
-                <Image
-                  source={require('@assets/images/common/cross-circle.webp')}
-                  style={{ width: 20, height: 20 }}
-                />
-              </Pressable>
-            )}
-            onEmojiSelected={(emoji) =>
-              onSelectEmoji({ unified: emoji } as Emoji)
-            }
-          >
-            <Image
-              resizeMode="contain"
-              source={require('@assets/images/common/add-button-icon.webp')}
-              style={{ width: 24, height: 24 }}
-            />
-          </EmojiPopup>
-        )}
+        <IconButton
+          colorScheme="blue"
+          icon={<PlusIcon />}
+          onPress={onPressMore}
+        />
       </View>
-      {Platform.OS === 'ios' && (
-        <BottomSheet ref={bottomSheetRef} snapPoints={['90%']}>
-          <EmojiPicker
-            autoFocus={false}
-            darkMode={false}
-            emojis={emojis}
-            loading={false}
-            perLine={8}
-            enabledCategories={[
-              'emojis',
-              'activities',
-              'emotion',
-              'flags',
-              'nature',
-              'objects',
-              'people',
-              'places',
-              'food',
-            ]}
-            onSelect={(emoji) => onSelectEmoji(emoji)}
-          />
-        </BottomSheet>
-      )}
+      <BottomSheet ref={bottomSheetRef} snapPoints={['90%']}>
+        <EmojiPicker
+          autoFocus={false}
+          darkMode={false}
+          emojis={emojis}
+          loading={false}
+          perLine={8}
+          enabledCategories={[
+            'emojis',
+            'activities',
+            'emotion',
+            'flags',
+            'nature',
+            'objects',
+            'people',
+            'places',
+            'food',
+          ]}
+          onSelect={(emoji) => onSelectEmoji(emoji)}
+        />
+      </BottomSheet>
     </>
   );
 };
