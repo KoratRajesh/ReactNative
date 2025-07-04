@@ -17,6 +17,7 @@ import styles from './styles';
 import type { ButtonBackgroundProps, Props } from './types';
 import colorSchemes from './scheme';
 import { dimensions } from '@foundation';
+import React from 'react';
 
 const BaseButton = ({
   icon,
@@ -154,4 +155,4 @@ const ButtonBackground = ({
   );
 };
 
-export default BaseButton;
+export default React.memo(BaseButton);
