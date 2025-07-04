@@ -3,8 +3,6 @@ import { ArrowIcon, BottomSheetRef, Show, StyledText } from '@components';
 import {
   ActivityIndicator,
   Dimensions,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
   Pressable,
   StyleSheet,
   View,
@@ -197,7 +195,6 @@ const MediaBottomSheet = ({
 }: Props) => {
   const navigation = useNavigation<NavigationProp>();
   const bottomSheetModalRef = useRef<BottomSheetRef>(null);
-  const previousScrollY = useRef(0);
   const snapPoints = useMemo(
     () => [
       Dimensions.get('screen').height -
@@ -228,16 +225,6 @@ const MediaBottomSheet = ({
       />
     ),
     [currentSelectedItem?.id, onSelectItem, selectedItems]
-  );
-  const handleScroll = useCallback(
-    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-      const currentScrollY = event.nativeEvent.contentOffset.y;
-      if (currentScrollY <= 0 && currentScrollY < previousScrollY.current) {
-        bottomSheetModalRef.current?.snapToIndex(0);
-      }
-      previousScrollY.current = event.nativeEvent.contentOffset.y;
-    },
-    []
   );
   const getItemLayout = useCallback((data: unknown, index: number) => {
     return {
@@ -371,10 +358,6 @@ const MediaBottomSheet = ({
               }}
               onEndReached={fetchMoreItems}
               onEndReachedThreshold={0.3}
-              onScroll={handleScroll}
-              onScrollBeginDrag={() => {
-                bottomSheetModalRef.current?.snapToIndex(1);
-              }}
             />
           </Show>
         </View>
