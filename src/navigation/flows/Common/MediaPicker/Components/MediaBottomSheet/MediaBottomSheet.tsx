@@ -8,7 +8,14 @@ import {
   View,
 } from 'react-native';
 import { colors, gridSystem } from '@foundation';
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 import FastImage from '@d11/react-native-fast-image';
 import { FlatList } from 'react-native-gesture-handler';
@@ -193,6 +200,7 @@ const MediaBottomSheet = ({
   isFetchingNextPage,
   onSelectItem,
 }: Props) => {
+  const bottomSheetIndex = useRef(0);
   const navigation = useNavigation<NavigationProp>();
   const bottomSheetModalRef = useRef<BottomSheetRef>(null);
   const snapPoints = useMemo(
@@ -219,8 +227,11 @@ const MediaBottomSheet = ({
         item={item}
         selectedIndex={selectedItems.map((i) => i.id).indexOf(item.id)}
         onSelect={() => {
+          if (bottomSheetIndex.current === 1) {
+            bottomSheetModalRef.current?.snapToIndex(0);
+            bottomSheetIndex.current = 0;
+          }
           onSelectItem(item);
-          bottomSheetModalRef.current?.snapToIndex(0);
         }}
       />
     ),
@@ -241,6 +252,7 @@ const MediaBottomSheet = ({
       enablePanDownToClose={false}
       handleComponent={null}
       handleHeight={0}
+      index={bottomSheetIndex.current}
       snapPoints={snapPoints}
       animationConfigs={{
         ...ANIMATION_CONFIGS,
@@ -248,6 +260,9 @@ const MediaBottomSheet = ({
       }}
       backgroundStyle={{
         backgroundColor: colors.common.black,
+      }}
+      onChange={(index) => {
+        bottomSheetIndex.current = index;
       }}
     >
       <View style={styles.contentContainer}>
@@ -357,7 +372,7 @@ const MediaBottomSheet = ({
                 minIndexForVisible: 0,
               }}
               onEndReached={fetchMoreItems}
-              onEndReachedThreshold={0.3}
+              onEndReachedThreshold={0.5}
             />
           </Show>
         </View>
