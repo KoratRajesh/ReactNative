@@ -1,18 +1,16 @@
-import { useCallback, useMemo, useState } from 'react';
-import { Modal, Pressable, View } from 'react-native';
-import FastImage from '@d11/react-native-fast-image';
-import { useNavigation } from '@react-navigation/native';
-
-import { PurchasableGroupTypes } from '@types';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { ArrowIcon, StyledText } from '@components';
-import { colors } from '@foundation';
+import { Modal, Pressable, View } from 'react-native';
+import { useCallback, useMemo, useState } from 'react';
 
 import { CsFaqAnswerNavigationProp } from '../../types';
-
-import styles from '../FaqCta/styles';
-import { Props } from './types';
+import FastImage from '@d11/react-native-fast-image';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
-import { AnalyticsManager, EventEnum } from '@managers';
+import { Props } from './types';
+import { PurchasableGroupTypes } from '@types';
+import { colors } from '@foundation';
+import styles from '../FaqCta/styles';
+import { useNavigation } from '@react-navigation/native';
 
 const MonetizationCta = ({ type: ctaType }: Props) => {
   const navigation = useNavigation<CsFaqAnswerNavigationProp>();
@@ -48,6 +46,7 @@ const MonetizationCta = ({ type: ctaType }: Props) => {
           groupType: type,
           isSwipeable: true,
           onSuccess: onPaymentSuccess,
+          source: 'FAQ',
         },
       });
     },

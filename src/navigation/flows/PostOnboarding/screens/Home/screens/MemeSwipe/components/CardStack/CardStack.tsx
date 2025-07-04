@@ -9,6 +9,7 @@ import {
   useContext,
   useEffect,
   useRef,
+  useState,
 } from 'react';
 
 import { CompleteProfileCard } from '../CompleteProfileCard';
@@ -57,6 +58,13 @@ const CardStack = ({
   openReferralSheet,
   onPressMemeOfficerCard,
 }: Props) => {
+  const [isInitialRenderDone, setIsInitialRenderDone] = useState(false);
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      setIsInitialRenderDone(true);
+    }, 0);
+    return () => clearTimeout(timeout);
+  }, []);
   const renderedCards: JSX.Element[] = [];
   const maxRenderedCardsCount = Math.min(list.length, MAX_RENDERED_MEMES);
   const swipeHandlerData = useContext(SwipeHandlerProviderValueContext);
@@ -65,7 +73,7 @@ const CardStack = ({
     Record<string, React.RefObject<SwipeableHandle | null>>
   >({});
   for (let index = 0; index < maxRenderedCardsCount; index++) {
-    const isFirstCard = index === 0;
+    const isFirstCard = isInitialRenderDone && index === 0;
     const itemData = list[index];
     let enableAfterDelay = false;
     let isSwipeDisabled =

@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 
 import styles from './styles';
-import { BaseButton, StyledText } from '@components';
+import { PrimaryButton, StyledText } from '@components';
 import { Props, SingleCardProps } from './types';
 import { useFetchInitData } from '@hooks';
 import { colors } from '@foundation';
@@ -66,7 +66,7 @@ const PhotoAssistantModal = ({ onPress }: Props) => {
         )}
       </View>
       <View style={{ marginHorizontal: 20, marginTop: 4 }}>
-        <BaseButton label="Continue" onPress={onPress} />
+        <PrimaryButton label="Continue" onPress={onPress} />
       </View>
     </View>
   );

@@ -3,7 +3,7 @@ import * as Crypto from 'expo-crypto';
 import { Alert, Linking, Modal, View } from 'react-native';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
-  BaseButton,
+  PrimaryButton,
   BottomModal,
   BottomModalRef,
   BottomSheet,
@@ -807,7 +807,7 @@ const PhotoUploadScreen = ({
             />
           </ScrollView>
           <View style={styles.buttonWrapper}>
-            <BaseButton
+            <PrimaryButton
               isDisabled={isDisabled}
               isLoading={isLoading ? !isPaused : false}
               label={'Continue'}

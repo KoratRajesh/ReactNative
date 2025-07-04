@@ -4,7 +4,6 @@ import {
   RefObject,
   forwardRef,
   useCallback,
-  useEffect,
   useImperativeHandle,
   useRef,
   useState,
@@ -94,7 +93,7 @@ const AgeInput = forwardRef<AgeRefProps, Props>(
       field: string,
       value: string,
       maxLength: number,
-      nextInputRef?: RefObject<TextInput>
+      nextInputRef?: RefObject<TextInput | null>
     ) => {
       const newValue = removeSpecialCharactersAndNumbers(value);
       if (newValue.length === maxLength && nextInputRef) {
@@ -115,15 +114,13 @@ const AgeInput = forwardRef<AgeRefProps, Props>(
           getDob: () => new Date(`${year}-${month}-${day}`),
           getIsValid: () => isValidAge(),
           setIsValid: (isInvalid) => setIsInvalid(!isInvalid),
+          focusDay: () => {
+            dayRef.current?.focus();
+          },
         };
       },
       [ageData, isValidAge]
     );
-    useEffect(() => {
-      if (dayRef.current) {
-        dayRef.current.focus();
-      }
-    }, [dayRef]);
     return (
       <View style={styles.container}>
         <View style={styles.wrapper}>
@@ -131,7 +128,6 @@ const AgeInput = forwardRef<AgeRefProps, Props>(
             <StyledText>Day</StyledText>
             <TextField
               ref={dayRef}
-              autoFocus
               isInvalid={isInvalid}
               keyboardType="numeric"
               maxLength={2}

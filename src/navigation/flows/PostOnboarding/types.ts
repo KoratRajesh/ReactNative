@@ -24,8 +24,8 @@ import { MatchProfile, MatchUgcMemes } from '@api/v3/matches/types';
 import { MonetizationFlowStackParamList } from './screens/Monetization';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { NavigatorScreenParams } from '@react-navigation/native';
-import { SectionType } from './screens/Compliment/types';
 import { PreferenceTypes } from './screens/Preferences/types';
+import { SectionType } from './screens/Compliment/types';
 
 export type PostOnboardingFlowNavigationProp = Props['navigation'];
 export type PaymentSuccessModalData = {
@@ -188,6 +188,7 @@ type PostOnboardingFlowStackParamList = {
     fromScreen: OfferVisibleOn;
     matchId: number;
     onSuccess?: (type: string, label: string, didBuyAnything?: boolean) => void;
+    source?: string;
   };
 
   UGC: NavigatorScreenParams<UGCScreenStackParamList>;

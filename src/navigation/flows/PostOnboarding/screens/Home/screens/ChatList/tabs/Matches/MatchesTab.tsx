@@ -1,25 +1,24 @@
-import { Show, StyledText } from '@components';
-import FastImage from '@d11/react-native-fast-image';
-import { useChatListQuery, useUserDetailsQuery } from '@hooks';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Modal, RefreshControl, ScrollView, View } from 'react-native';
-
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   ConversationsSection,
   MatchGuideTip,
   NewMatchesSection,
 } from './components';
+import { Modal, RefreshControl, ScrollView, View } from 'react-native';
+import { Show, StyledText } from '@components';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useChatListQuery, useUserDetailsQuery } from '@hooks';
 
 import { ChatListScreenNavigationProp } from '../../types';
 import ComplimentPrompt from './components/ComplimentPrompt';
+import FastImage from '@d11/react-native-fast-image';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import type { Props } from './types';
 import { PurchasableGroupTypes } from '@types';
-import { useRealm } from '@realm/react';
 import { getAge } from '@utils';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
+import { useRealm } from '@realm/react';
 
 const MatchesTab = ({ maxVisibleConversations }: Props) => {
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
@@ -71,6 +70,7 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
         groupType: 'COMPLIMENT',
         isSwipeable: true,
         onSuccess: onPaymentSuccess,
+        source: 'Empty Chats Tab',
       },
     });
   };

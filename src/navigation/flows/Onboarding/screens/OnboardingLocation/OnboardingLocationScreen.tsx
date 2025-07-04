@@ -1,7 +1,7 @@
 import * as Application from 'expo-application';
 
 import { AnalyticsManager, EventEnum, LocationManager } from '@managers';
-import { BaseButton, ScreenFrame, StyledText } from '@components';
+import { PrimaryButton, ScreenFrame, StyledText } from '@components';
 import { Linking, Platform, View } from 'react-native';
 import { Logger, truncateDecimal } from '@utils';
 import { UserInfoStorageKeys, primitiveStorage } from '@storage';
@@ -182,7 +182,7 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
         </View>
       </View>
       <View style={styles.buttonWrapper}>
-        <BaseButton
+        <PrimaryButton
           isDisabled={loading && !isPaused}
           isLoading={loading && !isPaused}
           label="Allow Location"

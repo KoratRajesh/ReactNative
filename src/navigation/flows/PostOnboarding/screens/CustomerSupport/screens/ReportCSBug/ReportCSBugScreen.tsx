@@ -1,7 +1,4 @@
-import { useState } from 'react';
-import { Modal, Pressable, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BaseButton,
   CrossIcon,
@@ -14,23 +11,25 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
+import { Modal, Platform, Pressable, View } from 'react-native';
 import { colors, dimensions, gridSystem } from '@foundation';
-
-import styles from './styles';
-import { Props } from './types';
-import TextArea from '../../../UserProfile/screens/UserProfileEdit/components/TextArea';
 import { createTextMessage, getImageFromGallery } from '@utils';
-import FastImage from '@d11/react-native-fast-image';
 import {
+  useCSChatRoomIdQuery,
   useCreateCSTicket,
   useCsChatRoomDetailsQuery,
-  useCSChatRoomIdQuery,
   useFetchCsFaqs,
   useSendCSMessageMutation,
   useUserDetailsQuery,
 } from '@hooks';
+
+import FastImage from '@d11/react-native-fast-image';
+import { Props } from './types';
+import TextArea from '../../../UserProfile/screens/UserProfileEdit/components/TextArea';
 import { createMediaMessage } from '../../../ChatMessages/utils';
-import { AnalyticsManager, EventEnum } from '@managers';
+import styles from './styles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useState } from 'react';
 
 const CHAT_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
 
@@ -71,7 +70,12 @@ const ReportCSBugScreen = ({ navigation }: Props) => {
   const onPressAddScreenshot = async () => {
     try {
       const image = await getImageFromGallery({
-        cropperOptions: {},
+        cropperOptions: {
+          ...(Platform.OS === 'ios' && {
+            height: 800,
+            width: 800,
+          }),
+        },
       });
       if (!image) return;
       const localPath = image.path;

@@ -156,10 +156,17 @@ const PricingScreen = ({ navigation, route }: Props) => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.PaymentFailedPopup,
         eventName,
-        properties: properties ?? undefined,
+        properties: properties
+          ? {
+              ...properties,
+              source: route.params.source,
+            }
+          : {
+              source: route.params.source,
+            },
       });
     },
-    []
+    [route.params.source]
   );
 
   const logPurchaseScreenEvents = useCallback(
@@ -167,10 +174,17 @@ const PricingScreen = ({ navigation, route }: Props) => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.PurchaseOptionsScreen,
         eventName,
-        properties: properties ?? undefined,
+        properties: properties
+          ? {
+              ...properties,
+              source: route.params.source,
+            }
+          : {
+              source: route.params.source,
+            },
       });
     },
-    []
+    [route.params.source]
   );
 
   const checkIfEligibleForIntroOffer = useCallback(

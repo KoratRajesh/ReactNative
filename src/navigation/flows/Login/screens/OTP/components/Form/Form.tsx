@@ -9,7 +9,7 @@ import {
 } from '@hooks';
 import { useEffect, useState } from 'react';
 
-import { BaseButton } from '@components';
+import { PrimaryButton } from '@components';
 import Constants from 'expo-constants';
 import { Logger } from '@utils';
 import OTPInput from '../OTPInput';
@@ -158,11 +158,10 @@ const Form = ({ phoneNumber }: Props) => {
           phoneNumber={phoneNumber}
         />
       </View>
-      <BaseButton
+      <PrimaryButton
         isDisabled={otp.length !== OTP_LENGTH || signingInData.isSigningIn}
         isLoading={signingInData.isSigningIn}
         label="Verify & Proceed"
-        size="lg"
         onPress={verifyOTPAndSignIn}
       />
     </View>

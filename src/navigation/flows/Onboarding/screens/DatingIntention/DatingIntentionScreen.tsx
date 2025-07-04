@@ -1,4 +1,4 @@
-import { BaseButton, ScreenFrame, StyledText } from '@components';
+import { PrimaryButton, ScreenFrame, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
 import { ProfileProgressBar } from '@navigation/flows/Onboarding/components';
 import { FlatList, View } from 'react-native';
@@ -105,7 +105,7 @@ const DatingIntentionScreen = ({ navigation }: Props) => {
             renderItem={renderItem}
           />
           <View style={styles.buttonWrapper}>
-            <BaseButton
+            <PrimaryButton
               isDisabled={!selectedIntention}
               isLoading={isLoading}
               label="Continue"

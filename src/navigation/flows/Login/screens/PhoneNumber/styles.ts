@@ -40,7 +40,7 @@ const styles = StyleSheet.create({
   },
   headerDoodle: {
     ...StyleSheet.absoluteFillObject,
-    opacity: 0.7,
+    opacity: 0.88,
   },
   safetyText: {
     alignSelf: 'center',
