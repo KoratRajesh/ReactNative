@@ -36,7 +36,7 @@ export enum EventEnum {
   NoUpdateAvailable = 'NO_UPDATE_AVAILABLE',
   GotInvalidToken = 'GOT_INVALID_TOKEN',
   ApiFailed = 'API_FAILED',
-
+  FailedToFetchAlbumItems = 'FAILED_TO_FETCH_ALBUM_ITEMS',
   AIPromptFeedback = 'AI Prompt Feedback',
   // app
   AppOpen = 'App Open',

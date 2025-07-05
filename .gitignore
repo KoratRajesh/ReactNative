@@ -27,3 +27,7 @@ web-build/
 expo-env.d.ts
 android/app/release/
 build/generated/
+
+# Lock files
+yarn.lock
+ios/Podfile.lock

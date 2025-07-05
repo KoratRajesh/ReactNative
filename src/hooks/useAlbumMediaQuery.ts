@@ -3,8 +3,9 @@ import * as MediaLibrary from 'expo-media-library';
 import { Logger, QueryKeyGenerator } from '@utils';
 
 import Constants from 'expo-constants';
-import { Platform } from 'react-native';
 import { useInfiniteQuery } from '@tanstack/react-query';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { Platform } from 'react-native';
 // import ImageResizer from '@bam.tech/react-native-image-resizer';
 
 // import FastImage from '@d11/react-native-fast-image';
@@ -26,60 +27,52 @@ const useAlbumMediaQuery = ({ album }: { album: string }) => {
   const mediaQuery = useInfiniteQuery({
     queryKey: QueryKeyGenerator.AlbumMedia(album),
     queryFn: async ({ pageParam }) => {
-      const data = await MediaLibrary.getAssetsAsync({
-        first: 20,
-        album: album === 'Recents' ? undefined : album,
-        mediaType: 'photo',
-        after: pageParam,
-        sortBy: 'creationTime',
-      });
-      const list = [] as GalleryMediaItem[];
-      for (const a of data.assets) {
-        let asset = {
-          id: a.id,
-          fileName: a.filename,
-          uri: a.uri,
-          height: a.height,
-          width: a.width,
-        };
-        if (Platform.OS === 'ios') {
-          const hash = a.uri.replace('ph://', '').split('/')[0];
-          const ext = 'jpg';
-          const changedUri = `assets-library://asset/asset.${ext}?id=${hash}&ext=${ext}`;
-          asset = {
-            ...asset,
-            uri: changedUri,
+      try {
+        const data = await MediaLibrary.getAssetsAsync({
+          first: 100,
+          album: album === 'Recents' ? undefined : album,
+          mediaType: 'photo',
+          after: pageParam,
+          sortBy: 'creationTime',
+        });
+        const list = [] as GalleryMediaItem[];
+
+        for (const a of data.assets) {
+          const asset = {
+            id: a.id,
+            fileName: a.filename,
+            uri: a.uri,
+            height: a.height,
+            width: a.width,
           };
+          if (Platform.OS === 'ios') {
+            const hash = a.uri.replace('ph://', '').split('/')[0];
+            const ext = 'jpg';
+            const changedUri = `assets-library://asset/asset.${ext}?id=${hash}&ext=${ext}`;
+            asset.uri = changedUri;
+          }
+          list.push(asset);
         }
-        // if (Platform.OS === 'ios') {
-        //   const info = await MediaLibrary.getAssetInfoAsync(a);
-        //   asset = {
-        //     ...asset,
-        //     uri: info.localUri ?? '',
-        //   };
-        // }
-        // const resizedUri = await ImageResizer.createResizedImage(
-        //   info.localUri ?? a.uri,
-        //   400,
-        //   400,
-        //   'JPEG',
-        //   100,
-        //   undefined,
-        //   undefined,
-        //   false,
-        //   {
-        //     mode: 'contain',
-        //     onlyScaleDown: false,
-        //   }
-        // );
-
-        list.push(asset);
+        return {
+          assets: list,
+          endCursor: data.endCursor,
+          hasNextPage: data.hasNextPage,
+        };
+      } catch (e) {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.FailedToFetchAlbumItems,
+          eventName: 'Failed to fetch album items',
+          properties: {
+            errorMessage: e.message,
+            album: album,
+            pageParam: pageParam,
+          },
+        });
+        return {
+          assets: [],
+          endCursor: undefined,
+        };
       }
-
-      return {
-        assets: list,
-        endCursor: data.endCursor,
-      };
     },
     staleTime: Infinity,
     cacheTime: Infinity,

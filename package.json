@@ -104,7 +104,6 @@
     "react-native-blurhash": "^1.1.11",
     "react-native-detector": "^0.2.3",
     "react-native-device-info": "^10.11.0",
-    "react-native-emoji-popup": "^0.3.2",
     "react-native-gesture-handler": "^2.25.0",
     "react-native-get-random-values": "~1.11.0",
     "react-native-hyperlink": "^0.0.22",
