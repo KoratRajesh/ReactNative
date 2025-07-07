@@ -322,7 +322,7 @@ interface UserAppConfig {
   freeComplimentCardShownDate: string;
   behaviorScore: {
     introShown: boolean;
-    cardShownDate: number;
+    cardShownDate: string;
     cardShownCount: number;
   };
 }

@@ -18,13 +18,16 @@ import {
   StyledText,
 } from '@components';
 import Svg, { Polygon } from 'react-native-svg';
-import { useBehaviourScore, useUserDetailsQuery } from '@hooks';
+import {
+  useBehaviourScore,
+  useInitDataMutation,
+  useUserDetailsQuery,
+} from '@hooks';
 import FastImage from '@d11/react-native-fast-image';
 
 const duration = 600;
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
-
 const BehaviorScoreIntroModal = ({ position, onPress }: Props) => {
+  const { mutate: initMutate } = useInitDataMutation();
   const { data: behaviourScoreData } = useBehaviourScore();
   const { data: userData } = useUserDetailsQuery({
     select: (data) => ({ gender: data.gender }),
@@ -54,6 +57,17 @@ const BehaviorScoreIntroModal = ({ position, onPress }: Props) => {
       useNativeDriver: true,
     }).start();
   }, [fadeAnim]);
+
+  useEffect(() => {
+    const todayDate = new Date().toISOString().split('T')[0];
+    initMutate({
+      behaviorScore: {
+        introShown: true,
+        cardShownDate: todayDate,
+        cardShownCount: 2,
+      },
+    });
+  }, [initMutate]);
 
   useEffect(() => {
     if (!isTapToReveal) return;
@@ -134,18 +148,14 @@ const BehaviorScoreIntroModal = ({ position, onPress }: Props) => {
 
   return (
     <View style={[styles.wrapper, wrapperStyle]}>
-      <AnimatedPressable
-        style={[styles.bgWrapper, { opacity: fadeAnim }]}
-        onPress={onPress}
-      />
-
+      <Animated.View style={[styles.bgWrapper, { opacity: fadeAnim }]} />
       <View style={[styles.insideWrap, { top: position }]}>
         <BehaviorScoreCard
           notShowLottie
           showColorBorder
           showAnimation={showScoreLogic}
           showIntoText={!showScoreLogic}
-          onPress={() => {}}
+          onPress={onPress}
         />
 
         <View>
@@ -162,7 +172,7 @@ const BehaviorScoreIntroModal = ({ position, onPress }: Props) => {
                     progress={count}
                     score={score}
                     showFlage={showScoreFlage}
-                    onPress={() => {}}
+                    onPress={onPress}
                   />
                   <Animated.View
                     style={{

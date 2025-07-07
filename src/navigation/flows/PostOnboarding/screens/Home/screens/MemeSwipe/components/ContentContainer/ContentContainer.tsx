@@ -357,6 +357,33 @@ const ContentContainer = ({
   const isEmptyAndLoading =
     ((dataList?.length ?? 0) === 0 && isFetching) || matchEquationFetching;
 
+  const handleLocalMemeCard = (action: MemeSwipeAction, bucket: string) => {
+    if (bucket === 'free_compliment_card') {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.freeComplimentCard,
+        eventName: 'reacted',
+        properties: {
+          action: action,
+        },
+      });
+    } else if (bucket === 'profile_rating_intro_card') {
+      console.log('===>> add event');
+    }
+    queryClient.setQueryData(
+      QueryKeyGenerator.SwipeableMemes(),
+      (oldData: SwipeableContentQueryData) => {
+        if (!oldData) return oldData;
+        const updatedList = oldData.list.filter(
+          (item) => item.bucket !== bucket
+        );
+        return {
+          ...oldData,
+          list: updatedList,
+        };
+      }
+    );
+  };
+
   const swipeHandler = async (args: {
     action: MemeSwipeAction;
     data: MemeSwipeableItem | PromoSwipeableItem;
@@ -373,27 +400,11 @@ const ContentContainer = ({
     trackingTime.current = new Date();
 
     const fireCommonMutation = () => {
-      if (args.data.bucket === 'free_compliment_card') {
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.freeComplimentCard,
-          eventName: 'reacted',
-          properties: {
-            action: args.action,
-          },
-        });
-        queryClient.setQueryData(
-          QueryKeyGenerator.SwipeableMemes(),
-          (oldData: SwipeableContentQueryData) => {
-            if (!oldData) return oldData;
-            const updatedList = oldData.list.filter(
-              (item) => item.bucket !== args.data.bucket
-            );
-            return {
-              ...oldData,
-              list: updatedList,
-            };
-          }
-        );
+      if (
+        args.data.bucket === 'free_compliment_card' ||
+        args.data.bucket === 'profile_rating_intro_card'
+      ) {
+        handleLocalMemeCard(args.action, args.data.bucket);
       } else {
         mutate({
           action:

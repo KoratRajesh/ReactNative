@@ -85,7 +85,6 @@ const ScoringCriteriaDetails = ({ onTapScore }: { onTapScore: () => void }) => {
 
   const onPressTile = (criteriaType: ScoringCriteriaType) => {
     setType(criteriaType);
-    //TODO: confirm if name change then event also change
     AnalyticsManager.logEvent({
       eventType: EventEnum.BehaviourScore,
       eventName: criteriaType,

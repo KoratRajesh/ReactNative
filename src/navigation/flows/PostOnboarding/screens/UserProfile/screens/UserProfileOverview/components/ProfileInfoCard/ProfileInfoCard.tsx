@@ -5,19 +5,23 @@ import Avatar from '../Avatar';
 import { dimensions, gradients } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useUserDetailsQuery } from '@hooks';
+import { useFetchInitData, useUserDetailsQuery } from '@hooks';
 import { Modal, View } from 'react-native';
 import styles from './styles';
 import BehaviorScoreCard from '../BehaviorScoreCard';
 import { PostOnboardingNavigationProp } from '@navigation/flows/PostOnboarding/types';
 import BehaviorScoreIntroModal from '../BehaviorScoreIntroModal';
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 const ProfileInfoCard = () => {
   const { data: percentComplete = 10 } = useUserDetailsQuery({
     select: (data) => data.profileCompletionPercentage,
   });
+  const { data: config } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
   const navigation = useNavigation<PostOnboardingNavigationProp>();
+  const [animationFinish, setAnimationFinish] = useState(false);
   const [showIntroModal, setShowIntroModal] = useState(false);
   const [bsCardY, setBsCardY] = useState<number>(0);
 
@@ -27,6 +31,16 @@ const ProfileInfoCard = () => {
       paddingTop: Math.max(top, dimensions[12]),
     };
   });
+
+  const introShown = useMemo(
+    () => config?.userAppConfig?.behaviorScore?.introShown ?? false,
+    [config?.userAppConfig?.behaviorScore?.introShown]
+  );
+  useEffect(() => {
+    if (!introShown && animationFinish) {
+      setShowIntroModal(true);
+    }
+  }, [animationFinish, introShown]);
 
   const navigateToProfileEditScreen = () => {
     AnalyticsManager.logEvent({
@@ -43,7 +57,6 @@ const ProfileInfoCard = () => {
   };
 
   const navigateToBehaviorScore = () => {
-    //check if not first time then normal flow
     AnalyticsManager.logEvent({
       eventType: EventEnum.MyProfileScreen,
       eventName: 'Behaviour score',
@@ -61,7 +74,8 @@ const ProfileInfoCard = () => {
         <Avatar onPress={navigateToProfileEditScreen} />
         <View onLayout={(e) => setBsCardY(e.nativeEvent.layout.y)}>
           <BehaviorScoreCard
-            onFinish={() => setShowIntroModal(true)}
+            showIntoText={!introShown}
+            onFinish={() => setAnimationFinish(true)}
             onPress={navigateToBehaviorScore}
           />
         </View>
@@ -74,7 +88,7 @@ const ProfileInfoCard = () => {
       >
         <BehaviorScoreIntroModal
           position={bsCardY}
-          onPress={() => setShowIntroModal(false)}
+          onPress={navigateToBehaviorScore}
         />
       </Modal>
     </>

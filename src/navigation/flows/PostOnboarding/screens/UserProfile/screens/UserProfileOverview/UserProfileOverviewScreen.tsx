@@ -473,6 +473,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     [{ nativeEvent: { contentOffset: { y: scrollY } } }],
     { useNativeDriver: false }
   );
+  const introShown = !!initData?.userAppConfig?.behaviorScore?.introShown;
 
   return (
     <BottomSheetProvider>
@@ -480,7 +481,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         <View style={styles.wrapper}>
           <ScrollView
             bounces={false}
-            // scrollEnabled={false} //set logic for stop scroll
+            scrollEnabled={introShown}
             showsVerticalScrollIndicator={false}
             style={wrapperStyle}
             onScroll={handleScroll}

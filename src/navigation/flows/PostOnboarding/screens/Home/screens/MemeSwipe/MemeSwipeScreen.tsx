@@ -53,6 +53,7 @@ import { dimensions } from '@foundation';
 import styles from './styles';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -498,6 +499,60 @@ const MemeSwipeScreen = () => {
       screen: 'Insights',
     });
   }, [navigation]);
+
+  const addBehaviorScoreCard = useCallback(() => {
+    const todayDate = new Date().toISOString().split('T')[0];
+    const bsData = config?.userAppConfig?.behaviorScore;
+    if (!bsData) return;
+
+    const { introShown = false, cardShownCount = 0, cardShownDate } = bsData;
+    if (introShown) return;
+
+    const recOpenDate = primitiveStorage.getString(
+      MetaInfoStorageKeys.ProfileRecOpenDate
+    );
+    if (recOpenDate !== todayDate) return;
+
+    const shouldShowCard = cardShownCount < 2 && cardShownDate !== todayDate;
+    if (!shouldShowCard) return;
+
+    const bsCard: MemeSwipeableItem = {
+      id: -16,
+      hasAudio: false,
+      meta: '',
+      score: 0,
+      type: 'image',
+      tags: [],
+      bucket: 'profile_rating_intro_card',
+      thumbnailUrl: '',
+      blurhash: '',
+      contentUrl: '',
+      isLastItem: false,
+      shareThumbnailUrl: '',
+      shareUrl: '',
+      isPromo: false,
+    };
+
+    client.setQueryData(
+      QueryKeyGenerator.SwipeableMemes(),
+      (oldData: SwipeableContentQueryData) => {
+        if (!oldData?.list) return oldData;
+
+        const filteredList = oldData.list.filter(
+          (item) => item.bucket !== 'profile_rating_intro_card'
+        );
+
+        return {
+          ...oldData,
+          list: [...filteredList.slice(0, 1), bsCard, ...filteredList.slice(1)],
+        };
+      }
+    );
+  }, [client, config?.userAppConfig?.behaviorScore]);
+
+  useEffect(() => {
+    addBehaviorScoreCard();
+  }, [addBehaviorScoreCard]);
 
   return (
     <MemeShareSheetProvider SheetComponent={MemeShareSheet}>

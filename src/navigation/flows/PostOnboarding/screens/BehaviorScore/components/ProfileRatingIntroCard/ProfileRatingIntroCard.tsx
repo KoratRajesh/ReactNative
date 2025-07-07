@@ -6,7 +6,11 @@ import styles from './styles';
 import { useEffect, useRef } from 'react';
 import { NavigationProp, Props } from './types';
 import AnimatedLottieView from 'lottie-react-native';
-import { useUserDetailsQuery } from '@hooks';
+import {
+  useFetchInitData,
+  useInitDataMutation,
+  useUserDetailsQuery,
+} from '@hooks';
 import GradientProgressRing from '../GradientProgressRing';
 import { useNavigation } from '@react-navigation/native';
 
@@ -15,6 +19,24 @@ const ProfileRatingIntroCard = ({ isFirstCard }: Props) => {
   const progressAnim = useRef(new Animated.Value(100)).current;
   const lottieRef = useRef<AnimatedLottieView>(null);
   const navigation = useNavigation<NavigationProp>();
+
+  const { mutate: initData } = useInitDataMutation();
+  const { data: config } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
+
+  useEffect(() => {
+    const todayDate = new Date().toISOString().split('T')[0];
+    const shownCount =
+      config?.userAppConfig?.behaviorScore?.cardShownCount ?? 0;
+    initData({
+      behaviorScore: {
+        introShown: false,
+        cardShownDate: todayDate,
+        cardShownCount: shownCount + 1,
+      },
+    });
+  }, [config?.userAppConfig?.behaviorScore?.cardShownCount, initData]);
 
   useEffect(() => {
     if (isFirstCard) {
