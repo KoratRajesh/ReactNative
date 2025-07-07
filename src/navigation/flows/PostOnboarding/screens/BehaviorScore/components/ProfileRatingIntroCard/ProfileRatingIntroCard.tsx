@@ -24,6 +24,8 @@ const ProfileRatingIntroCard = ({ isFirstCard }: Props) => {
         useNativeDriver: false,
       }).start();
       lottieRef.current?.play();
+    } else {
+      lottieRef.current?.pause();
     }
     return () => progressAnim.stopAnimation();
   }, [isFirstCard, progressAnim]);
@@ -60,8 +62,7 @@ const ProfileRatingIntroCard = ({ isFirstCard }: Props) => {
           <View style={styles.profileWrap}>
             <AnimatedLottieView
               ref={lottieRef}
-              loop
-              autoPlay={false}
+              loop={isFirstCard}
               source={require('@assets/lottie/behaviour-score/rays-bounce.json')}
               speed={0.4}
               style={styles.lottie}

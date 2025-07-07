@@ -8,6 +8,7 @@ export interface ScoreItem {
   improvable: number;
   checklistScore: string;
   checklistState: string;
+  tileText: string;
 }
 
 export enum RecentImpacts {
@@ -75,14 +76,29 @@ export interface SectionWiseScores {
 }
 export interface RecentImpactsResponse {
   event: RecentImpacts;
-  score: number;
   checklistScore?: string;
   checklistState: string;
+  tileText: string;
 }
 export interface BehaviorScoreData {
   userBehaviourScore: number;
   sectionWiseScores: SectionWiseScores;
   recentImpacts: RecentImpactsResponse[];
+  dosAndDonts?: DosAndDonts;
+}
+export interface DosAndDontItem {
+  title: string;
+  value: string;
+}
+
+export interface DosAndDontsRaw {
+  "Do's": DosAndDontItem[];
+  "Dont's": DosAndDontItem[];
+}
+
+export interface DosAndDonts {
+  dos: DosAndDontItem[];
+  donts: DosAndDontItem[];
 }
 
 export interface BehaviorScoreResponse {
@@ -96,6 +112,7 @@ export interface ScoreItemRaw {
   improvable: number;
   checklist_score: string;
   checklist_state: string;
+  tile_text: string;
 }
 
 export interface MemeSwipeSectionRaw {
@@ -128,9 +145,9 @@ export interface TrustSafetySectionRaw {
 
 export interface RecentImpactsRaw {
   event: RecentImpacts;
-  score: number;
   checklist_score: string;
   checklist_state: string;
+  tile_text: string;
 }
 
 export interface SectionWiseScoresRaw {
@@ -143,12 +160,18 @@ export interface BehaviorScoreDataRaw {
   user_behaviour_score: number;
   section_wise_scores: SectionWiseScoresRaw;
   recent_impact?: RecentImpactsRaw[];
+  dos_and_donts?: DosAndDontsRaw;
 }
 
 export interface BehaviorScoreRawResponse {
   success: boolean;
   data: BehaviorScoreDataRaw;
 }
+
+const convertDosAndDonts = (raw: DosAndDontsRaw): DosAndDonts => ({
+  dos: raw["Do's"] || [],
+  donts: raw["Dont's"] || [],
+});
 
 export const convertBehaviorScoreResponse = (
   rawResponse: BehaviorScoreRawResponse
@@ -158,6 +181,7 @@ export const convertBehaviorScoreResponse = (
     improvable: raw.improvable,
     checklistScore: raw.checklist_score,
     checklistState: raw.checklist_state,
+    tileText: raw.tile_text,
   });
 
   const convertMemeSwipeSection = (
@@ -203,9 +227,9 @@ export const convertBehaviorScoreResponse = (
     return raw.map((item) => {
       return {
         event: item.event,
-        score: item.score,
         checklistScore: item.checklist_score,
         checklistState: item.checklist_state,
+        tileText: item.tile_text,
       };
     });
   };
@@ -228,6 +252,9 @@ export const convertBehaviorScoreResponse = (
       },
       recentImpacts: convertRecentImpactsSection(
         rawResponse.data?.recent_impact || []
+      ),
+      dosAndDonts: convertDosAndDonts(
+        rawResponse.data?.dos_and_donts || { "Do's": [], "Dont's": [] }
       ),
     },
   };

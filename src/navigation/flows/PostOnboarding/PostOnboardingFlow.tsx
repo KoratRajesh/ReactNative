@@ -2833,6 +2833,7 @@ const PostOnboardingFlow = () => {
     []
   );
 
+  // Behaviour score intervention logic start
   const getAgeRangeWarningMessage = (): string => {
     if (!user) return '';
     const age = getAge(user.dob) ?? 0;
@@ -2887,6 +2888,7 @@ const PostOnboardingFlow = () => {
         localImage: require('@assets/images/behaviour-score/warning.webp'),
         duration: 8000,
         imageIconStyle: { width: 30, height: 30 },
+        onTapToast: openBehaviourScore,
       });
     } else {
       if (
@@ -2979,10 +2981,16 @@ const PostOnboardingFlow = () => {
           duration: 8000,
           localImage: icon,
           imageIconStyle: { width: 30, height: 30 },
+          onTapToast: openBehaviourScore,
         });
       }
     }
   };
+
+  const openBehaviourScore = () => {
+    navigation.navigate('BehaviorScore', { screen: 'BehaviorScoreHome' });
+  };
+  // Behaviour score intervention logic finish
 
   return (
     <BehaviorScoreToastProvider>

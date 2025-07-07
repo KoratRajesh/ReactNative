@@ -1,5 +1,6 @@
+import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
-import { View, StyleProp, Dimensions, Easing } from 'react-native';
+import { View, StyleProp, Dimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, dimensions } from '@foundation';
 import {
@@ -12,7 +13,7 @@ import {
 import GradientProgressRing from '../GradientProgressRing';
 import FastImage, { ImageStyle } from '@d11/react-native-fast-image';
 import { styles } from './styles';
-import { useEffect, useCallback, useState, useRef } from 'react';
+import { useEffect, useCallback, useState } from 'react';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -21,8 +22,8 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import { Animated as RNAnimated } from 'react-native';
 
+const animationDuration = 600;
 const gradientBg = [
   'rgba(0, 0, 0, 0.9)',
   'rgba(0, 0, 0, 0.8)',
@@ -58,8 +59,6 @@ const BehaviorScoreToast = ({
   const translateY = useSharedValue(-200);
   const opacity = useSharedValue(0);
   const textWidth = useSharedValue(dimensions[14]);
-  const [progressScore, setProgressScore] = useState<number>(0);
-  const [newSrore, setNewSrore] = useState<number>(0);
   const [showUpDown, setShowUpDown] = useState(false);
 
   useEffect(() => {
@@ -79,34 +78,36 @@ const BehaviorScoreToast = ({
     return () => clearTimeout(timer);
   }, [opacity, translateY, textWidth]);
 
-  const [index, setIndex] = useState(0);
-  const items = [progressScore, newSrore];
-  const translateYY = useRef(new RNAnimated.Value(0)).current;
-  const animateSlide = useCallback(() => {
-    setIndex((prev) => (prev + 1) % items.length);
-    translateYY.setValue(24);
-    RNAnimated.timing(translateYY, {
-      toValue: 0,
-      duration: 400,
-      easing: Easing.out(Easing.ease),
-      useNativeDriver: true,
-    }).start();
-  }, [items.length, translateYY]);
-
+  const [newScore, setNewScore] = useState<number>(progress);
   useEffect(() => {
-    const timer = setTimeout(() => {
-      if (progress && increasedBy) {
-        setNewSrore(progress + increasedBy);
-        animateSlide();
-        setShowUpDown(true);
+    if (progress == null || increasedBy == null) return;
+    const totalScore = progress + increasedBy;
+    const startTimestamp = { current: 0 };
+    let lastValue = progress;
+    const step = (timestamp: number) => {
+      if (!startTimestamp.current) startTimestamp.current = timestamp;
+      const elapsed = timestamp - startTimestamp.current;
+      const value = Math.min(
+        totalScore,
+        Math.floor(
+          (elapsed / animationDuration) * (totalScore - progress) + progress
+        )
+      );
+      if (value !== lastValue) {
+        setNewScore(value);
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+        lastValue = value;
       }
+      if (elapsed < animationDuration) {
+        requestAnimationFrame(step);
+      }
+    };
+    const timer = setTimeout(() => {
+      requestAnimationFrame(step);
+      setShowUpDown(true);
     }, 1500);
     return () => clearTimeout(timer);
-  }, [animateSlide, increasedBy, progress]);
-
-  useEffect(() => {
-    setProgressScore(progress);
-  }, [progress]);
+  }, [increasedBy, progress]);
 
   const handleDismiss = useCallback(() => {
     translateY.value = withTiming(-200, { duration: 300 });
@@ -155,22 +156,12 @@ const BehaviorScoreToast = ({
   });
 
   const renderProgressScore = () => {
-    if (progressScore <= 0) {
+    if (newScore <= 0) {
       return null;
     }
     return (
       <View style={styles.progressScore}>
-        <View style={styles.progressWrap}>
-          <RNAnimated.View
-            style={[
-              styles.animatedWrapper,
-              { transform: [{ translateY: translateYY }] },
-            ]}
-          >
-            <OutlinedText variant="h4">{items[index]}</OutlinedText>
-            <OutlinedText variant="h4">{items[index + 1]}</OutlinedText>
-          </RNAnimated.View>
-        </View>
+        <OutlinedText variant="h4">{newScore}</OutlinedText>
         {increasedBy !== undefined && (
           <Show when={showUpDown}>
             <View

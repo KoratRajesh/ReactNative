@@ -5,63 +5,30 @@ import FastImage from '@d11/react-native-fast-image';
 import { useEffect, useState } from 'react';
 import { ScoreCheckListTile } from '..';
 import { colors } from '@foundation';
-import { ScoreCheckListProps } from '../../types';
 import { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { useBehaviourScore } from '@hooks';
+import { DosAndDontItem } from '@api/v2/users/behaviourScore/types';
 
 const options = ['Do’s', 'Dont’s'];
-
-const dos: ScoreCheckListProps[] = [
-  {
-    color: colors.semantics.aquaGreen,
-    score: '+10',
-    infoText:
-      'Swipe 10+ memes daily to help us learn your vibe for better matches',
-  },
-  {
-    color: colors.semantics.aquaGreen,
-    score: '+10',
-    infoText: 'Don’t swipe memes in a rush. React  honestly!',
-  },
-  {
-    color: colors.semantics.aquaGreen,
-    score: '+10',
-    infoText: 'Verify your profile to build trust and stand out from the rest',
-  },
-  {
-    color: colors.semantics.aquaGreen,
-    score: '+10',
-    infoText: 'Having clear face photos get 10x more matches.',
-  },
-];
-const donts: ScoreCheckListProps[] = [
-  {
-    color: colors.semantics.cinnamonRed,
-    score: '-10',
-    infoText:
-      'Don’t swipe memes in a rush. swiping too quickly will affect your match quality',
-  },
-  {
-    color: colors.semantics.cinnamonRed,
-    score: '-10',
-    infoText:
-      'Be respectful. Sharing inappropriate messages can get you banned.',
-  },
-  {
-    color: colors.semantics.cinnamonRed,
-    score: '-10',
-    infoText:
-      'Wide match age preference gaps = weak matches. Set age near your age for safer matches.',
-  },
-];
-
 const DosDontsBottomSheet = ({ showDos }: Props) => {
+  const { data: behaviourScoreData } = useBehaviourScore();
   const [selectedIndex, setSelectedIndex] = useState(showDos ? 0 : 1);
-  const data = selectedIndex === 0 ? dos : donts;
+  const data =
+    selectedIndex === 0
+      ? behaviourScoreData?.dosAndDonts?.dos ?? []
+      : behaviourScoreData?.dosAndDonts?.donts ?? [];
+
   const image =
     selectedIndex === 0
       ? require('@images/behaviour-score/dos.webp')
       : require('@images/behaviour-score/dont.webp');
+
+  const scoreColor =
+    selectedIndex === 0
+      ? colors.semantics.aquaGreen
+      : colors.semantics.cinnamonRed;
+
   const title =
     selectedIndex === 0
       ? `Gain points by following below steps`
@@ -77,13 +44,12 @@ const DosDontsBottomSheet = ({ showDos }: Props) => {
     });
   }, [showDos]);
 
-  const renderItem = ({ item }: { item: ScoreCheckListProps }) => {
+  const renderItem = ({ item }: { item: DosAndDontItem }) => {
     return (
       <ScoreCheckListTile
-        color={item.color}
-        infoText={item.infoText}
-        infoTextArray={item.infoTextArray}
-        score={item.score}
+        color={scoreColor}
+        infoText={item.title}
+        score={item.value}
       />
     );
   };

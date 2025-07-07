@@ -10,6 +10,7 @@ export interface BehaviorScoreToastConfig {
   duration?: number;
   increasedBy?: number;
   uniDirection?: string;
+  onTapToast: () => void;
 }
 
 export interface BehaviorScoreToastState {
