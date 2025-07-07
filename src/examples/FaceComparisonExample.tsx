@@ -15,8 +15,10 @@ import React, { useEffect, useState } from 'react';
 
 import AiPhotoPicker from '../../modules/ai-photo-picker';
 import { FaceComparisonData } from 'modules/MobileFaceNet';
+import FastImage from '@d11/react-native-fast-image';
 import { FlashList } from '@shopify/flash-list';
 import ImagePicker from 'react-native-image-crop-picker';
+import { colors } from '@foundation';
 
 const FaceComparisonExample: React.FC = () => {
   const [image1Uri, setImage1Uri] = useState<string | null>(null);
@@ -24,9 +26,14 @@ const FaceComparisonExample: React.FC = () => {
     useState<FaceComparisonData | null>(null);
   const [isComparing, setIsComparing] = useState(false);
   const [totalImages, setTotalImages] = useState(0);
+  const [photos, setPhotos] = useState<string[]>([]);
   const [progressPercent, setProgressPercent] = useState(0);
   const [processedImages, setProcessedImages] = useState<any[]>([]);
 
+  AiPhotoPicker.addListener('progress', (data) => {
+    console.log('progress', data);
+    setPhotos(data.progress);
+  });
   useEffect(() => {
     console.log('Setting up event listeners for New Architecture...');
     console.log(
@@ -173,7 +180,8 @@ const FaceComparisonExample: React.FC = () => {
     try {
       console.log('image1Uri', image1Uri);
       const photos = await AiPhotoPicker.getPhotos('file://' + image1Uri);
-      console.log('photos', photos);
+
+      setPhotos(photos);
       return;
       const result = await MobileFaceNet.compare(`file://${image1Uri}`);
       const filteredResult = result.data.filter(
@@ -193,6 +201,7 @@ const FaceComparisonExample: React.FC = () => {
     setImage1Uri(null);
     setComparisonResult(null);
   };
+
   // console.log('comparisonResults', comparisonResult.data[0]);
   // console.log('comparisonResult', comparisonResult);
   return (
@@ -252,58 +261,98 @@ const FaceComparisonExample: React.FC = () => {
         </View>
 
         <FlashList
-          data={processedImages}
+          data={photos}
           renderItem={({ item, index }) => {
-            return (
-              <View
-                key={index}
-                style={{
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                  marginTop: 16,
-                  alignItems: 'center',
-                }}
-              >
-                <Image
-                  source={{ uri: `file://` + item.facePath }}
-                  style={{
-                    width: 100,
-                    height: 100,
-                    borderRadius: 12,
-                    resizeMode: 'contain',
-                  }}
-                  resizeMode="contain"
-                />
+            // console.log('item', item);
+            // const filePath = item.replace('ph://', '');
+            // const fileUrl = `file://${filePath}`;
+            let path = '';
+            const stringIndex = item.indexOf('/var/');
+            if (stringIndex !== -1) {
+              path = item.substring(stringIndex);
+            }
 
-                <Text style={styles.resultText}>
-                  {Number(item.similarityScore || 0).toFixed(4)}
-                </Text>
-                <Text style={styles.resultText}>
-                  {'   time: ' + Number(item.processingTime || 0)}
-                </Text>
-                {(() => {
-                  const totalScore =
-                    typeof item.photoQuality?.get === 'function'
-                      ? item.photoQuality.get('totalScore')
-                      : (item.photoQuality as any)?.totalScore;
-                  return (
-                    !!totalScore && (
-                      <Text style={styles.resultText}>
-                        {'   totalScore: ' + Number(totalScore || 0)}
-                      </Text>
-                    )
-                  );
-                })()}
-                {/* <Image source={{ uri: 'file://'+result.providedImagePath }} style={{width:100, height:100,borderRadius:12,resizeMode:'contain'}} resizeMode='contain' /> */}
-                {/* <Image source={{ uri: 'file://'+result.matchedImagePath }} style={{width:100, height:100,borderRadius:12,resizeMode:'contain'}} resizeMode='contain' /> */}
-              </View>
+            return (
+              <FastImage
+                resizeMode="contain"
+                source={{ uri: 'file://' + path }}
+                style={{
+                  width: 100,
+                  height: 100,
+                  borderRadius: 12,
+                  backgroundColor: colors.red,
+                }}
+              />
             );
+            // return (
+            //   <View
+            //     key={index}
+            //     style={{
+            //       flexDirection: 'row',
+            //       justifyContent: 'space-between',
+            //       marginTop: 16,
+            //       alignItems: 'center',
+            //     }}
+            //   >
+            //     <Image
+            //       source={{ uri: `file://` + item.facePath }}
+            //       style={{
+            //         width: 100,
+            //         height: 100,
+            //         borderRadius: 12,
+            //         resizeMode: 'contain',
+            //       }}
+            //       resizeMode="contain"
+            //     />
+
+            //     <Text style={styles.resultText}>
+            //       {Number(item.similarityScore || 0).toFixed(4)}
+            //     </Text>
+            //     <Text style={styles.resultText}>
+            //       {'   time: ' + Number(item.processingTime || 0)}
+            //     </Text>
+            //     {(() => {
+            //       const totalScore =
+            //         typeof item.photoQuality?.get === 'function'
+            //           ? item.photoQuality.get('totalScore')
+            //           : (item.photoQuality as any)?.totalScore;
+            //       return (
+            //         !!totalScore && (
+            //           <Text style={styles.resultText}>
+            //             {'   totalScore: ' + Number(totalScore || 0)}
+            //           </Text>
+            //         )
+            //       );
+            //     })()}
+            //     {/* <Image source={{ uri: 'file://'+result.providedImagePath }} style={{width:100, height:100,borderRadius:12,resizeMode:'contain'}} resizeMode='contain' /> */}
+            //     {/* <Image source={{ uri: 'file://'+result.matchedImagePath }} style={{width:100, height:100,borderRadius:12,resizeMode:'contain'}} resizeMode='contain' /> */}
+            //   </View>
+            // );
           }}
         />
 
-        {/* {Array.isArray(processedImages) &&
-          processedImages.map((result, index) => {
-            
+        {/* {Array.isArray(photos) &&
+          photos.map((result, index) => {
+            let path = "";
+            const stringIndex = result.indexOf('/var/');
+            if (stringIndex !== -1) {
+              path = result.substring(stringIndex);
+            }
+           
+            // const filePath = result.replace('ph://', '');
+            // const fileUrl = `file://${filePath}`;
+            return (
+              <FastImage
+                resizeMode="contain"
+                source={{ uri: "file://" + path }}
+                style={{
+                  width: 100,
+                  height: 100,
+                  borderRadius: 12,
+                  backgroundColor: colors.red,
+                }}
+              />
+            );
           })} */}
       </ScrollView>
       <TouchableOpacity style={styles.resetButton} onPress={reset}>

@@ -19,7 +19,7 @@ public class AiPhotoPickerModule: Module {
       "PI": Double.pi
     ])
 
-    Events("onChange")
+    Events("progress")
 
    
     Function("hello") {
@@ -29,6 +29,12 @@ public class AiPhotoPickerModule: Module {
 
 
     AsyncFunction("getPhotos"){(photo1:String) in 
+    mobileFaceNet.onChange = { [weak self] progressData in
+//      self?.sendEvent("onChange", params: ["progress": progressData])
+    }
+    mobileFaceNet.onProgress = { [weak self] progressData in
+        self?.sendEvent("progress",["progress": progressData])
+    }
     return mobileFaceNet.compare(providedImagePath: photo1)
 
     }

@@ -49,13 +49,18 @@ public class MobileFaceNetImpl: NSObject {
   private var processingGroup: DispatchGroup?
   private var shouldStopProcessing = false
 
+
+
 private var taskBuffer: [ImageProcessingTask] = []
 private var resultBuffer: [ProcessingResult] = []
+var totalImagesProcessed = 0
+var totalImagesToProcess = 0
 private let taskBufferSemaphore = DispatchSemaphore(value: 1)
 private let resultBufferSemaphore = DispatchSemaphore(value: 1)
 private let taskAvailableSemaphore = DispatchSemaphore(value: 0)
 private let resultAvailableSemaphore = DispatchSemaphore(value: 0)
   
+  var referenceFaceEmbeddings: [Float] = []
   // MARK: - Progress Tracking
   private var progressTracker: ProgressTracker?
   
@@ -65,6 +70,10 @@ private let resultAvailableSemaphore = DispatchSemaphore(value: 0)
       setupMobileFaceNet()
       setupObjectBox()
   }
+    
+
+    var onChange: (([String: Any]) -> Void)?
+    var onProgress: (([String]) -> Void)?
 
 
   
@@ -111,7 +120,17 @@ private let resultAvailableSemaphore = DispatchSemaphore(value: 0)
 private func emitProgressEvent(eventName: String, data: [String: Any]) {
     do {
         print(">>emitProgressEvent--Emitting event: \(eventName) with data: \(data)")
-        
+
+        if self.referenceFaceEmbeddings.isEmpty || mobileFaceNet == nil {
+           return
+        } else {
+            let photos = mobileFaceNet?.getStoredEmbeddings(matching: referenceFaceEmbeddings, limit: 10)
+                if photos != nil {
+                  let results = photos!.map { $0.matchedImagePath }
+                  onProgress?(results)
+                   
+                }
+            }
         // Ensure we're on the main thread for UI updates
 //          DispatchQueue.main.async { [weak self] in
 //              guard let self = self else { return }
@@ -177,6 +196,7 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
           print("providedFacePath", providedFacePath)
           // Get embeddings for provided face
           let providedFaceEmbeddings = mobileFaceNet.getEmbeddings(from: enhancedProvidedFace)
+          referenceFaceEmbeddings = providedFaceEmbeddings
           guard !providedFaceEmbeddings.isEmpty else {
               
               return []
@@ -208,7 +228,7 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
               "status": "started"
           ]
         emitProgressEvent(eventName: "FaceComparisonStarted", data: initialProgressData)
-          
+        totalImagesToProcess = imagePaths.count
           // Start processing
           shouldStopProcessing = false
           startProcessing(
@@ -226,7 +246,7 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
              print("timed out")
              shouldStopProcessing = true
              
-             return []
+            //  return []
          }
           
           // Get final results from database
@@ -294,6 +314,7 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
                   providedImagePath: providedImagePath,
                   providedFacePath: providedFacePath
               )
+              print("producer \(i) completed leaving")
               processingGroup.leave()
           }
       }
@@ -306,6 +327,7 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
                   consumerId: i,
                   providedFaceEmbeddings: providedFaceEmbeddings
               )
+              print("consumer \(i) completed leaving")
               processingGroup.leave()
           }
       }
@@ -328,7 +350,7 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
 ) {
     
     for i in stride(from: producerId, to: imagePaths.count, by: numProducers) {
-        guard !shouldStopProcessing else { 
+        guard !shouldStopProcessing || !(totalImagesProcessed >= totalImagesToProcess) else { 
             print("Producer \(producerId) stopped due to shouldStopProcessing")
             break 
         }
@@ -355,7 +377,9 @@ private func consumeTasks2(consumerId: Int, providedFaceEmbeddings: [Float]) {
     while !shouldStopProcessing {
         // Get task from bounded queue with timeout
         guard let task = taskQueue?.dequeue(timeout: .now() + 1.0) else {
-            if shouldStopProcessing {
+            print("totalImagesProcessed", totalImagesProcessed,totalImagesToProcess)
+            
+            if shouldStopProcessing || totalImagesProcessed >= totalImagesToProcess {
                 break
             }
             continue
@@ -363,6 +387,7 @@ private func consumeTasks2(consumerId: Int, providedFaceEmbeddings: [Float]) {
         
         // Process the task
         let startTime = Date()
+        totalImagesProcessed += 1
         let result = processImageTask2(task, providedFaceEmbeddings: providedFaceEmbeddings)
         let processingTime = Date().timeIntervalSince(startTime)
         print("Error: \(result.error)")
@@ -732,7 +757,7 @@ private func processImageTask2(_ task: ImageProcessingTask, providedFaceEmbeddin
   colorControlsFilter.setValue(ciImage, forKey: kCIInputImageKey)
   colorControlsFilter.setValue(1.1, forKey: kCIInputSaturationKey) // Saturation
   colorControlsFilter.setValue(1.1, forKey: kCIInputContrastKey)   // Contrast
-  colorControlsFilter.setValue(10.0 / 255.0, forKey: kCIInputBrightnessKey) // Brightness (normalized)
+  colorControlsFilter.setValue(0.1 , forKey: kCIInputBrightnessKey) // Brightness (normalized)
   
   guard let outputImage = colorControlsFilter.outputImage else { return image }
   
@@ -927,11 +952,12 @@ private func processImageTask2(_ task: ImageProcessingTask, providedFaceEmbeddin
   }
 
   private func processResults(providedFaceEmbeddings: [Float]) {
-      while !shouldStopProcessing {
+      while !shouldStopProcessing  {
           // Wait for available result
           if resultAvailableSemaphore.wait(timeout: .now() + 1.0) == .timedOut {
               // Check if we should stop
-              if shouldStopProcessing {
+              if shouldStopProcessing || totalImagesProcessed >= totalImagesToProcess {
+                  print("result processor stopped due to shouldStopProcessing or totalImagesProcessed >= totalImagesToProcess")
                   break
               }
               continue
@@ -1076,7 +1102,7 @@ class FaceNet {
     private var storedEmbeddings: [String: [Float]] = [:]
     private let modelName = "facenet_512"
     private let queue = DispatchQueue(label: "com.schmooze.facenet", qos: .userInitiated)
-    private let embeddingSemaphore = DispatchSemaphore(value: 0)
+
     init() throws {
         tensorFlowManager = TensorFlowLiteManager()
         try tensorFlowManager.loadModel(modelName: modelName)
@@ -1086,7 +1112,7 @@ class FaceNet {
         // Use a semaphore to ensure thread safety
         // let semaphore = DispatchSemaphore(value: 0)
         var result: [Float] = []
-        
+        let embeddingSemaphore = DispatchSemaphore(value: 0)
         queue.async {
             do {
                 result = try self.tensorFlowManager.extractFaceEmbeddings(from: image)
@@ -1094,11 +1120,11 @@ class FaceNet {
                 print("Error extracting embeddings: \(error)")
                 result = []
             }
-            self.embeddingSemaphore.signal()
+            embeddingSemaphore.signal()
         }
         
         // Wait for completion with timeout
-        _ = self.embeddingSemaphore.wait(timeout: .now() + 30.0) // 30 second timeout
+        _ = embeddingSemaphore.wait(timeout: .now() + 30.0) // 30 second timeout
         return result
     }
     
@@ -1122,7 +1148,7 @@ class FaceNet {
         }
         
         // Sort by similarity score and return top results
-        return results.sorted { $0.similarityScore > $1.similarityScore }.prefix(limit).map { $0 }
+        return results.sorted { $0.similarityScore > $1.similarityScore }.filter { $0.similarityScore > 0.5 }.map { $0 }
     }
     
     func storeEmbedding(
