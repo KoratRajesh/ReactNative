@@ -10,8 +10,8 @@ import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, dimensions } from '@foundation';
 import { FlatList } from 'react-native-gesture-handler';
-import { ScoreCheckListProps } from '../../types';
 import { ScoreCheckListTile } from '../../components';
+import { RecentImpactsResponse } from '@api/v2/users/behaviourScore/types';
 
 const RecentScoreImpact = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -23,13 +23,17 @@ const RecentScoreImpact = ({ navigation, route }: Props) => {
     if (navigation.canGoBack()) navigation.goBack();
   };
 
-  const renderItem = ({ item }: { item: ScoreCheckListProps }) => {
+  const renderItem = ({ item }: { item: RecentImpactsResponse }) => {
+    const scoreColor =
+      item.checklistState === 'GOOD'
+        ? colors.semantics.aquaGreen
+        : colors.semantics.cinnamonRed;
     return (
       <ScoreCheckListTile
-        color={item.color}
-        infoText={item.infoText}
-        score={item.score}
-        infoTextArray={item.infoTextArray}
+        color={scoreColor}
+        highlightedWords={item.highlightedWords}
+        score={item.checklistScore ?? ''}
+        title={item.tileText}
         varient="white"
       />
     );

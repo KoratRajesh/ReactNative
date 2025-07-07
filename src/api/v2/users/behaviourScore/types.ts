@@ -9,6 +9,7 @@ export interface ScoreItem {
   checklistScore: string;
   checklistState: string;
   tileText: string;
+  highlightedWords: string[];
 }
 
 export enum RecentImpacts {
@@ -79,6 +80,7 @@ export interface RecentImpactsResponse {
   checklistScore?: string;
   checklistState: string;
   tileText: string;
+  highlightedWords: string[];
 }
 export interface BehaviorScoreData {
   userBehaviourScore: number;
@@ -113,6 +115,7 @@ export interface ScoreItemRaw {
   checklist_score: string;
   checklist_state: string;
   tile_text: string;
+  highlighted_words: string[];
 }
 
 export interface MemeSwipeSectionRaw {
@@ -148,6 +151,7 @@ export interface RecentImpactsRaw {
   checklist_score: string;
   checklist_state: string;
   tile_text: string;
+  highlighted_words: string[];
 }
 
 export interface SectionWiseScoresRaw {
@@ -182,6 +186,7 @@ export const convertBehaviorScoreResponse = (
     checklistScore: raw.checklist_score,
     checklistState: raw.checklist_state,
     tileText: raw.tile_text,
+    highlightedWords: raw.highlighted_words,
   });
 
   const convertMemeSwipeSection = (
@@ -230,6 +235,7 @@ export const convertBehaviorScoreResponse = (
         checklistScore: item.checklist_score,
         checklistState: item.checklist_state,
         tileText: item.tile_text,
+        highlightedWords: item.highlighted_words,
       };
     });
   };

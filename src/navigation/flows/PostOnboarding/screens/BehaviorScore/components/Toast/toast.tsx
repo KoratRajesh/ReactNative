@@ -6,6 +6,7 @@ import { colors, dimensions } from '@foundation';
 import {
   ArrowDownIcon,
   ArrowUpIcon,
+  HighlightedText,
   OutlinedText,
   Show,
   StyledText,
@@ -40,7 +41,7 @@ type BehaviorScoreToastProps = {
   onDismiss?: () => void;
   duration?: number;
   increasedBy?: number;
-  uniDirection?: string;
+  highlightedWords?: string[];
 };
 
 const BehaviorScoreToast = ({
@@ -52,7 +53,7 @@ const BehaviorScoreToast = ({
   onDismiss,
   duration = 5000,
   increasedBy,
-  uniDirection,
+  highlightedWords = [],
 }: BehaviorScoreToastProps) => {
   const { top } = useSafeAreaInsets();
   const [showSaperator, setShowSaperator] = useState(false);
@@ -242,17 +243,14 @@ const BehaviorScoreToast = ({
                     paddingRight: dimensions[4],
                   }}
                 >
-                  {uniDirection ? (
-                    <UniDirectionText direction={uniDirection} />
-                  ) : (
-                    <StyledText
-                      numberOfLines={2}
-                      style={{ textAlign: 'left' }}
-                      variant="b2-m"
-                    >
-                      {title}
-                    </StyledText>
-                  )}
+                  <HighlightedText
+                    color={colors.primary.blueShadesBlue_4}
+                    colorVariant="b2-m"
+                    coloredWords={highlightedWords}
+                    style={{ textAlign: 'left' }}
+                    text={title}
+                    variant="b2-m"
+                  />
                 </View>
               )}
             </Animated.View>
@@ -260,48 +258,6 @@ const BehaviorScoreToast = ({
         </LinearGradient>
       </Animated.View>
     </GestureDetector>
-  );
-};
-
-const UniDirectionText = ({ direction }: { direction: string }) => {
-  const dir = direction === 'relate' ? 'up' : direction;
-  const title = [
-    {
-      text: `Only ${dir} swipe detected. Try all gestures `,
-    },
-    {
-      text: 'Lol',
-      style: {
-        color: colors.semantics.aquaGreen,
-      },
-    },
-    {
-      text: ' ➡️, ',
-    },
-    {
-      text: 'Meh',
-      style: {
-        color: colors.semantics.cinnamonRed,
-      },
-    },
-    {
-      text: ' ⬅️, ',
-    },
-    {
-      text: 'Relate ⬆️',
-      style: {
-        color: colors.primary.blueShadesBlue_4,
-      },
-    },
-  ];
-  return (
-    <StyledText numberOfLines={2} style={{ textAlign: 'left' }} variant="b2-m">
-      {title.map((item, index) => (
-        <StyledText key={index + item.text} style={item.style}>
-          {item.text}
-        </StyledText>
-      ))}
-    </StyledText>
   );
 };
 

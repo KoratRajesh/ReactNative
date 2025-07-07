@@ -1,9 +1,9 @@
-import { StyleProp, TextStyle } from 'react-native';
+import { RecentImpactsResponse } from '@api/v2/users/behaviourScore/types';
 
 type BehaviorScoreScreenStackParamList = {
   BehaviorScoreHome: undefined;
   RecentScoreImpact: {
-    list: ScoreCheckListProps[];
+    list: RecentImpactsResponse[];
   };
   ScoreDetailScreen: undefined;
   HowToUseSchmooze: undefined;
@@ -12,14 +12,11 @@ type BehaviorScoreScreenStackParamList = {
 export type { BehaviorScoreScreenStackParamList };
 
 export interface ScoreCheckListProps {
-  infoText: string;
+  title: string;
   color: string;
   score: string;
   varient?: 'white' | 'grey';
-  infoTextArray?: {
-    text: string;
-    style?: StyleProp<TextStyle>;
-  }[];
+  highlightedWords: string[];
 }
 
 export enum ScoringCriteriaType {

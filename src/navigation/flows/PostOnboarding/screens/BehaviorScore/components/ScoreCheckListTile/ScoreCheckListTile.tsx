@@ -1,16 +1,16 @@
-import { StyleProp, TextStyle, View } from 'react-native';
+import { View } from 'react-native';
 import styles from './styles';
-import { StyledText } from '@components';
+import { HighlightedText } from '@components';
 import { GradientBorderCircle } from '../../../UserProfile/screens/UserProfileOverview/components';
 import { colors } from '@foundation';
 import { ScoreCheckListProps } from '../../types';
 
 const ScoreCheckListTile = ({
-  infoText,
+  title: infoText,
   score,
   color,
   varient = 'grey',
-  infoTextArray,
+  highlightedWords,
 }: ScoreCheckListProps) => {
   return (
     <View style={[styles.wrapper, styles[`${varient}Bg`]]}>
@@ -19,36 +19,17 @@ const ScoreCheckListTile = ({
         score={score}
         textColor={color}
       />
-      {infoTextArray ? (
-        getInfoTextArray(infoTextArray)
-      ) : (
-        <StyledText style={styles.infoText} variant="b2-m">
-          {infoText}
-        </StyledText>
-      )}
+      <HighlightedText
+        color={colors.primary.blueShadesBlue_4}
+        colorVariant="b2-m"
+        coloredWords={highlightedWords}
+        normalColor={colors.typography.vampireBlack}
+        style={styles.infoText}
+        text={infoText}
+        variant="b2-m"
+      />
     </View>
   );
 };
 
 export default ScoreCheckListTile;
-export function getInfoTextArray(
-  title: { text: string; style?: StyleProp<TextStyle> }[],
-  numberOfLines?: number,
-  textColor?: string
-) {
-  const extraProps = numberOfLines ? { numberOfLines } : {};
-  
-  return (
-      <StyledText
-        {...extraProps}
-        style={[styles.infoText, textColor?{ color: textColor }:{}]} 
-        variant="b2-m"
-      >
-        {title.map((item, index) => (
-          <StyledText key={index + item.text} style={[{color:textColor},item.style]} variant="b2-m">
-            {item.text}
-          </StyledText>
-        ))}
-      </StyledText>
-  );
-}

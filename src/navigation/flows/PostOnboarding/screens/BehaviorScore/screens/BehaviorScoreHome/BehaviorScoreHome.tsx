@@ -13,6 +13,7 @@ import {
   BottomSheet,
   BottomSheetRef,
   FaqIcon,
+  HighlightedText,
   ScreenFrame,
   StyledText,
   TopNavIconButton,
@@ -32,11 +33,9 @@ import {
 import FastImage from '@d11/react-native-fast-image';
 import { useBehaviourScore, useUserDetailsQuery } from '@hooks';
 import LottieView from 'lottie-react-native';
-import { RecentImpactsResponse } from '@api/v2/users/behaviourScore/types';
-import { getInfotext } from '@navigation/helpers/BehaviorScore';
-import { getAge } from '@utils';
-import { getInfoTextArray } from '../../components/ScoreCheckListTile/ScoreCheckListTile';
+import { BehaviorScoreData } from '@api/v2/users/behaviourScore/types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { getBehaviorScoreData } from '@navigation/helpers/BehaviorScore';
 
 const ForWomenText = 'Higher score = Higher chance\nto get quality matches';
 const ForMenText = 'Higher score = Higher chance\nto get more matches';
@@ -150,10 +149,6 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
     navigation.navigate('ScoreDetailScreen');
   };
 
-  const negativeImpacts = behaviourScoreData?.recentImpacts?.filter(
-    (impact: RecentImpactsResponse) =>
-      impact.checklistState?.toLowerCase() != 'good'
-  );
   return (
     <ScreenFrame>
       <View style={styles.wrapper}>
@@ -188,14 +183,10 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
               progress={behaviourScoreData?.userBehaviourScore || 0}
               onPress={onPressScoreCircle}
             />
-            {negativeImpacts?.length ? (
-              <TipsToBecomeGreenFlagView
-                recentImpact={negativeImpacts[0]}
-                onPress={onPressTips}
-              />
-            ) : (
-              <View />
-            )}
+            <TipsToBecomeGreenFlagView
+              behaviourScoreData={behaviourScoreData}
+              onPress={onPressTips}
+            />
           </View>
           <ScoringCriteriaDetails onTapScore={navigateToScoreDetail} />
           <HeartDivider />
@@ -240,34 +231,20 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
 
 const TipsToBecomeGreenFlagView = ({
   onPress,
-  recentImpact,
+  behaviourScoreData,
 }: {
   onPress: () => void;
-  recentImpact?: RecentImpactsResponse;
+  behaviourScoreData?: BehaviorScoreData;
 }) => {
-  const { data: behaviourScoreData } = useBehaviourScore();
-  const { data: userData } = useUserDetailsQuery();
-  const { data } = useUserDetailsQuery({
-    select: (data) => ({
-      matchWithMaxAge: data.matchWithMaxAge,
-      matchWithMinAge: data.matchWithMinAge,
-    }),
-  });
-  const age = (userData ? getAge(userData?.dob) : 0) ?? 0;
-  const text = getInfotext(
-    recentImpact?.event,
-    recentImpact?.checklistState,
-    age,
-    data?.matchWithMinAge || 0,
-    data?.matchWithMaxAge || 0,
-    behaviourScoreData?.sectionWiseScores
-  );
+  const { highlightedWords, isGood, score, title } =
+    getBehaviorScoreData(behaviourScoreData);
+
   return (
     <Pressable style={styles.tipsToBecome} onPress={onPress}>
       <GradientBorderCircle
-        score={recentImpact?.checklistScore?.toString() || '0'}
+        score={score}
         textColor={
-          recentImpact?.checklistState === 'GOOD'
+          isGood
             ? colors.semantics.typoGreen
             : colors.semantics.cinnamonRedRed_1
         }
@@ -281,15 +258,15 @@ const TipsToBecomeGreenFlagView = ({
           />
           <ArrowIcon color={colors.background.tidalGreen} size={16} />
         </View>
-        {recentImpact?.event ? (
-          Array.isArray(text) ? (
-            getInfoTextArray(text, 2, colors.common.white)
-          ) : (
-            <StyledText style={styles.infoText} variant="b2-m">
-              {text}
-            </StyledText>
-          )
-        ) : null}
+        <HighlightedText
+          color={colors.primary.blueShadesBlue_4}
+          colorVariant="b2-m"
+          coloredWords={highlightedWords}
+          normalColor={colors.background.white}
+          style={styles.infoText}
+          text={title}
+          variant="b2-m"
+        />
       </View>
     </Pressable>
   );

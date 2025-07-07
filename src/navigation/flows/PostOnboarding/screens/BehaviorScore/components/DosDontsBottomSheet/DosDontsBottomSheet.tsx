@@ -48,8 +48,8 @@ const DosDontsBottomSheet = ({ showDos }: Props) => {
     return (
       <ScoreCheckListTile
         color={scoreColor}
-        infoText={item.title}
         score={item.value}
+        title={item.title}
       />
     );
   };

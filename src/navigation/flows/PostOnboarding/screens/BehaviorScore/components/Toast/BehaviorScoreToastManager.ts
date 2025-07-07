@@ -9,7 +9,7 @@ export interface BehaviorScoreToastConfig {
   imageIconStyle?: StyleProp<ImageStyle>;
   duration?: number;
   increasedBy?: number;
-  uniDirection?: string;
+  highlightedWords: string[];
   onTapToast: () => void;
 }
 

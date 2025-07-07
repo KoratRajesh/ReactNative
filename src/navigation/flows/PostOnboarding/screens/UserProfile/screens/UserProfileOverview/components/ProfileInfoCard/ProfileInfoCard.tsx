@@ -61,7 +61,6 @@ const ProfileInfoCard = () => {
         <Avatar onPress={navigateToProfileEditScreen} />
         <View onLayout={(e) => setBsCardY(e.nativeEvent.layout.y)}>
           <BehaviorScoreCard
-            // showIntoText
             onFinish={() => setShowIntroModal(true)}
             onPress={navigateToBehaviorScore}
           />

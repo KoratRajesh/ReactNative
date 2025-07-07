@@ -11,7 +11,6 @@ const styles = StyleSheet.create({
     gap: dimensions[1],
   },
   infoText: {
-    color: colors.background.white,
     flex: 1,
   },
   infoWrap: {

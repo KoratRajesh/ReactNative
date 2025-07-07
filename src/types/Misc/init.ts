@@ -320,6 +320,11 @@ interface UserAppConfig {
   shownFreeComplimentAddedHeader: boolean;
   freeComplimentCardShownCount: number;
   freeComplimentCardShownDate: string;
+  behaviorScore: {
+    introShown: boolean;
+    cardShownDate: number;
+    cardShownCount: number;
+  };
 }
 
 interface Chat {
