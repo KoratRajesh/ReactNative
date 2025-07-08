@@ -137,6 +137,7 @@ const BehaviorScoreCard = ({
                 colorVariant="b2-m"
                 coloredWords={highlightedWords}
                 normalColor={colors.background.white}
+                numberOfLines={2}
                 style={styles.infoText}
                 text={title}
                 variant="b2-m"
