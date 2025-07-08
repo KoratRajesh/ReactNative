@@ -158,7 +158,8 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
             }}
           />
           <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
-            Show only initials to other people
+            Show only initials to other people {'\n'}
+            <StyledText variant="b2-mi">(💡: Ria shown as R)</StyledText>
           </StyledText>
         </View>
       </View>
