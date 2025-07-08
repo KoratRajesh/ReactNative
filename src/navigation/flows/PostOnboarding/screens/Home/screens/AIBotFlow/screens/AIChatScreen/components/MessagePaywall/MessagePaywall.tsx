@@ -27,6 +27,7 @@ import { AnalyticsManager } from '@managers';
 import { EventEnum } from '@managers';
 import FastImage from '@d11/react-native-fast-image';
 import { StyleSheet } from 'react-native';
+import { borderRadii } from '@foundation/borders';
 import colors from '@foundation/colors';
 import { convertBase100ToHex } from '@utils';
 import { getProducts } from 'react-native-iap';
@@ -55,6 +56,7 @@ interface Props {
   onPurchaseStart: () => void;
   onPurchaseSuccess: (type: string) => void;
   paywallSkuIds: string[];
+  botImage: string;
 }
 
 const MessagePaywall = forwardRef<MessagePaywallRef, Props>(
@@ -65,6 +67,7 @@ const MessagePaywall = forwardRef<MessagePaywallRef, Props>(
       onPurchaseStart,
       onPurchaseSuccess,
       paywallSkuIds,
+      botImage,
     },
     ref
   ) => {
@@ -76,6 +79,28 @@ const MessagePaywall = forwardRef<MessagePaywallRef, Props>(
     const animateTransition = useCallback((toExpanded: boolean) => {
       setExpanded(toExpanded);
     }, []);
+
+    const botDescription = useMemo(() => {
+      switch (currentPersona) {
+        case 'rant':
+          return 'Your ranting session on pause. Recharge and pour your heart out';
+        case 'roast':
+          return 'Out of jokes! Recharge RoastAI to get roasted again';
+        case 'sexual_wellness':
+          return 'Get honest answers to your most awkward questions, with recharge';
+      }
+    }, [currentPersona]);
+
+    const collapsedBotDescription = useMemo(() => {
+      switch (currentPersona) {
+        case 'rant':
+          return 'Need more vent time? Power up Rant AI';
+        case 'roast':
+          return "RoastAI's out of fire. Charge it up!";
+        case 'sexual_wellness':
+          return 'Need more real talk? Recharge';
+      }
+    }, [currentPersona]);
 
     useImperativeHandle(
       ref,
@@ -176,33 +201,34 @@ const MessagePaywall = forwardRef<MessagePaywallRef, Props>(
                 alignItems: 'center',
               }}
             >
-              <FastImage
-                source={{
-                  uri: baseplans.length > 0 ? baseplans[0].itemDescUrl : '',
-                }}
+              <View
                 style={{
-                  height: 60,
                   width: 60,
+                  height: 60,
+                  backgroundColor: colors.primary.blueShadesBlue_10,
+                  borderRadius: borderRadii.full,
+                  justifyContent: 'center',
+                  alignContent: 'center',
+                  alignItems: 'center',
                 }}
-              />
-
+              >
+                <FastImage
+                  source={{
+                    uri: botImage,
+                  }}
+                  style={{
+                    height: 60,
+                    width: 60,
+                  }}
+                />
+              </View>
               <StyledText
                 style={{
                   textAlign: 'center',
                   marginTop: 12,
                 }}
               >
-                {paywallSkuIds.length > 1
-                  ? `Re-charge ${
-                      currentPersona.substring(0, 1).toUpperCase() +
-                      currentPersona.substring(1)
-                    } AI to continue`
-                  : `Re-charge ${
-                      currentPersona.substring(0, 1).toUpperCase() +
-                      currentPersona.substring(1)
-                    } AI for the next ${
-                      baseplans[0].items[0].itemLimit
-                    } messages`}
+                {botDescription}
               </StyledText>
             </Animated.View>
 
@@ -261,31 +287,33 @@ const MessagePaywall = forwardRef<MessagePaywallRef, Props>(
                   gap: 8,
                 }}
               >
-                <FastImage
-                  source={{
-                    uri: baseplans.length > 0 ? baseplans[0].itemDescUrl : '',
-                  }}
+                <View
                   style={{
-                    height: 40,
-                    width: 40,
+                    width: 36,
+                    height: 36,
+                    backgroundColor: colors.primary.blueShadesBlue_10,
+                    borderRadius: borderRadii.full,
+                    justifyContent: 'center',
+                    alignContent: 'center',
+                    alignItems: 'center',
                   }}
-                />
+                >
+                  <FastImage
+                    source={{
+                      uri: botImage,
+                    }}
+                    style={{
+                      height: 40,
+                      width: 40,
+                    }}
+                  />
+                </View>
                 <StyledText
                   style={{
                     flex: 1,
                   }}
                 >
-                  {paywallSkuIds.length > 1
-                    ? `Re-charge ${
-                        currentPersona.substring(0, 1).toUpperCase() +
-                        currentPersona.substring(1)
-                      } AI to continue`
-                    : `Re-charge ${
-                        currentPersona.substring(0, 1).toUpperCase() +
-                        currentPersona.substring(1)
-                      } AI for the next ${
-                        baseplans[0].items[0].itemLimit
-                      } messages`}
+                  {collapsedBotDescription}
                 </StyledText>
                 <IconButton
                   icon={

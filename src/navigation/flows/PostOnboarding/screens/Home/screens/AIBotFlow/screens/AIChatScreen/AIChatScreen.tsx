@@ -591,6 +591,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
           {showPaywall ? (
             <MessagePaywall
               ref={messagePaywallRef}
+              botImage={avatarUrl}
               currentPersona={data?.botType ?? ''}
               paywallSkuIds={data?.paywallDetails?.skuIds[Platform.OS] ?? []}
               onPurchaseFailure={onPurchaseFailure}
