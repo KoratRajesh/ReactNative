@@ -297,8 +297,6 @@ const MemeSwipeScreen = () => {
 
   const { mutate } = useSwipeContentMutation({
     onMutate: () => {
-      reportOptionsSheetRef.current?.dismiss();
-      memeOptionsSheetRef.current?.dismiss();
       Toast.show({
         type: 'warningToast',
         text1: 'The meme has been reported',
@@ -634,8 +632,12 @@ const MemeSwipeScreen = () => {
           closeSheet={() => reportOptionsSheetRef.current?.dismiss()}
           memeTags={currentMeme?.tags}
           onReport={(reason) => {
-            reportOptionsSheetRef.current?.dismiss();
-            memeOptionsSheetRef.current?.dismiss();
+            setTimeout(() => {
+              setTimeout(() => {
+                memeOptionsSheetRef.current?.dismiss();
+              }, 500);
+              reportOptionsSheetRef.current?.dismiss();
+            }, 500);
             const time =
               residualTime.current +
               (new Date().getTime() - trackingTime.current.getTime());
