@@ -55,7 +55,7 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     borderColor: colors.typography.blueDisabled,
-    borderRadius: borderRadii.sm,
+    borderRadius: borderRadii.lg,
     borderWidth: borderWidths.thin,
     flex: 1,
     overflow: 'hidden',
