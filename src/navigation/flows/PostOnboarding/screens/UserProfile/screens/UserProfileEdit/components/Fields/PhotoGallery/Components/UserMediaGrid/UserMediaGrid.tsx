@@ -150,13 +150,11 @@ const UserMediaGrid = ({
   });
 
   useEffect(() => {
-    if (!isLoading) {
-      positions.value = Object.assign(
-        {},
-        ...finalSetOfImages.map((child, index) => ({ [child.uuid]: index }))
-      );
-    }
-  }, [finalSetOfImages, isLoading, positions]);
+    positions.value = Object.assign(
+      {},
+      ...finalSetOfImages.map((child, index) => ({ [child.uuid]: index }))
+    );
+  }, [finalSetOfImages, positions]);
 
   return (
     <View style={{ marginLeft: 10 }}>
@@ -220,7 +218,7 @@ RenderCardProps) => {
         <EditButton onPress={editImage} />
       </Show>
       <Show when={photoData?.status !== 'success'}>
-        <PlusButton picState={photoData} onPressPlusBotton={onPressPlus} />
+        <PlusButton onPressPlusBotton={onPressPlus} />
       </Show>
       {/* <Show
         when={
