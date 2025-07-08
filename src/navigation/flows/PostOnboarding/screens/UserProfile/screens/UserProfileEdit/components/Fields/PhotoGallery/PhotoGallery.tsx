@@ -339,8 +339,10 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           isOnboarding: false,
           maxLimit: 1,
           onSelectPhotos: async (photos: string[]) => {
+            setIsLoading(true);
             const image = photos[0];
             await updatePhotoFromPicker(image);
+            setIsLoading(false);
           },
         });
       } else {
@@ -348,6 +350,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           isOnboarding: false,
           maxLimit: 5 - userMedia.length,
           onSelectPhotos: async (photos: string[]) => {
+            setIsLoading(true);
             const idMap: Map<string, string> = new Map();
             addMultiplePhotos(
               photos.map((item) => {
@@ -447,6 +450,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
   );
 
   const galleryPress = useCallback(async () => {
+    if (isLoading) return;
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfilePictures,
       eventName: 'Gallery Button',
@@ -474,9 +478,11 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     openMediaPicker,
     operation,
     triggerUpload,
+    isLoading,
   ]);
 
   const cameraPress: () => void = async () => {
+    if (isLoading) return;
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfilePictures,
       eventName: 'Camera Button',

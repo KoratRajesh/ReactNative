@@ -4,6 +4,9 @@ import ViewShot from 'react-native-view-shot';
 export interface CroppedData {
   croppedUri: string;
   originalUri: string;
+  translateX: number;
+  translateY: number;
+  scale: number;
 }
 export interface Props {
   image: {

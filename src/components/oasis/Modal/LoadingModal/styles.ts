@@ -1,7 +1,8 @@
 import { colors } from '@foundation';
 import { convertBase100ToHex } from '@utils';
-import { StyleSheet } from 'react-native';
-
+import { Dimensions, StyleSheet } from 'react-native';
+const WINDOW_HEIGHT = Dimensions.get('window').height;
+const WINDOW_WIDTH = Dimensions.get('window').width;
 const styles = StyleSheet.create({
   lottie: {
     alignSelf: 'center',
@@ -14,9 +15,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: colors.common.black + convertBase100ToHex(80),
     flexDirection: 'column',
-    height: '100%',
+    height: WINDOW_HEIGHT * 1.2,
     justifyContent: 'center',
-    width: '100%',
+    width: WINDOW_WIDTH,
   },
 });
 

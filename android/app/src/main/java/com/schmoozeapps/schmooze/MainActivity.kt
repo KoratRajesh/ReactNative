@@ -1,6 +1,7 @@
 package com.schmoozeapps.schmooze
 
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
@@ -137,6 +138,17 @@ class MainActivity : ReactActivity() {
         }
       }
     )
+  }
+
+  /**
+   * Override onConfigurationChanged to handle configuration changes safely
+   * when React Native might not be fully initialized yet.
+   */
+  override fun onConfigurationChanged(newConfig: Configuration) {
+    super.onConfigurationChanged(newConfig)
+    val intent = Intent("onConfigurationChanged")
+    intent.putExtra("newConfig", newConfig)
+    this.sendBroadcast(intent)
   }
 
   /**

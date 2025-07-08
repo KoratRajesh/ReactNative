@@ -7,6 +7,7 @@ import Show from '../../Show';
 
 import styles from './styles';
 import { Props } from './types';
+import React from 'react';
 
 const LoadingModal = ({ text }: Props) => {
   return (
@@ -27,4 +28,4 @@ const LoadingModal = ({ text }: Props) => {
   );
 };
 
-export default LoadingModal;
+export default React.memo(LoadingModal);
