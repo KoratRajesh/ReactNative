@@ -41,7 +41,7 @@ import {
   PhotoApprovalModal,
   ProfileProgressBar,
 } from '@navigation/flows/Onboarding/components';
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import firestore, {
   FirebaseFirestoreTypes,
 } from '@react-native-firebase/firestore';
@@ -63,7 +63,8 @@ import { useProfileProgress } from '@navigation/flows/Onboarding/hooks';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Positions } from '@components/shared/SortableList/config';
-
+import FastImage from '@d11/react-native-fast-image';
+import { useFeatureValue } from '@growthbook/growthbook-react';
 const PhotoUploadScreen = ({
   incognitoStatus,
   navigateToMediaPicker,
@@ -73,6 +74,8 @@ const PhotoUploadScreen = ({
   showPicker,
   flow,
 }: Props) => {
+  const userType = useFeatureValue('onboarding-photo-upload', 0);
+  console.log('userType', userType);
   const queryClient = useQueryClient();
   const { top } = useSafeAreaInsets();
   const isFocused = useIsFocused();
@@ -82,6 +85,7 @@ const PhotoUploadScreen = ({
       setSuccessStatus('photos');
     },
   });
+  const tooltipClicked = useRef(false);
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
   const [isRearranging, setIsRearranging] = useState(false);
   const { setSuccessStatus, getFailedKeysWithValues, storeStepStatusLocally } =
@@ -96,16 +100,15 @@ const PhotoUploadScreen = ({
       humanFaceReviewState: data.humanFaceReviewState,
       gender: data.gender,
       dob: data.dob,
-      age: (data ? getAge(data?.dob) : 0) ?? 0,
     }),
   });
-  const userType = (userData?.userId ?? 0) % 3;
   useEffect(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingPhotos,
       eventName: 'opened',
       properties: {
         type: userType == 0 ? 'group A' : userType == 1 ? 'group B' : 'group C',
+        'screen variant': userType == 0 ? 'A' : userType == 1 ? 'B' : 'C',
       },
     });
   }, [userType]);
@@ -450,17 +453,32 @@ const PhotoUploadScreen = ({
       }
     }
     bottomSheetRef.current?.dismiss();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingPhotos,
+      eventName: 'Selected upload from gallery',
+      properties: {
+        'screen variant': userType == 0 ? 'A' : userType == 1 ? 'B' : 'C',
+      },
+    });
   }, [
     configData?.isCustomMediaPickerEnabled,
     openMediaPicker,
     operation,
     saveImageUriAndUpload,
     uploadImageAndUpdate,
+    userType,
   ]);
 
   const { hasPermission, requestPermission } = useCameraPermission();
 
   const cameraPress = useCallback(async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingPhotos,
+      eventName: 'Selected upload from Camera',
+      properties: {
+        'screen variant': userType == 0 ? 'A' : userType == 1 ? 'B' : 'C',
+      },
+    });
     if (hasPermission) {
       try {
         openCameraPicker({ isUpdate: operation === 'UPDATE' });
@@ -501,7 +519,7 @@ const PhotoUploadScreen = ({
         }
       }
     }
-  }, [hasPermission, openCameraPicker, operation, requestPermission]);
+  }, [hasPermission, openCameraPicker, operation, requestPermission, userType]);
   const onPressPlusButton = () => {
     if (firstPlusClickRef.current && selectedPhotos.size === 0) {
       photoAssistantModalRef.current?.present();
@@ -781,7 +799,6 @@ const PhotoUploadScreen = ({
       />
     );
   };
-  console.log('selectedPhotos', selectedPhotos);
   return (
     <BottomSheetProvider>
       <ScreenFrame screenName="Onboarding">
@@ -799,7 +816,7 @@ const PhotoUploadScreen = ({
           >
             <View style={styles.metaText}>
               <StyledText variant="h3">
-                {userType === 2
+                {userType <= 1
                   ? '📷 Keep it real. Add your photos!'
                   : '📷 Add photos to make your profile shine'}
               </StyledText>
@@ -815,22 +832,58 @@ const PhotoUploadScreen = ({
             {photoRenderer()}
           </ScrollView>
           <View style={styles.buttonWrapper}>
-            <StyledText
-              style={{ color: colors.typography.onyx }}
-              variant="b2-m"
-            >
-              {/* TODO add icon */}
-              Not sure which photos to use?{' '}
-              <StyledText
-                style={{ color: colors.primary.yaleBlue }}
-                variant="b2-m"
-                onPress={() => {
-                  photoAssistantModalRef.current?.present();
+            {userType == 2 && (
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  maxWidth: '90%',
                 }}
               >
-                Check out our photo tips
-              </StyledText>
-            </StyledText>
+                <View
+                  style={{
+                    width: dimensions[8],
+                    height: dimensions[8],
+                    marginRight: dimensions[2],
+                    borderRadius: borderRadii['xs'],
+                    backgroundColor: colors.background.arcticBlue,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <FastImage
+                    resizeMode="contain"
+                    source={require('@assets/images/Onboarding/bulb-icon.webp')}
+                    style={{ width: dimensions[4], height: dimensions[4] }}
+                  />
+                </View>
+                <StyledText
+                  style={{ color: colors.typography.onyx }}
+                  variant="b2-m"
+                >
+                  Not sure which photos to use?{' '}
+                  <StyledText
+                    style={{ color: colors.primary.yaleBlue }}
+                    variant="b2-m"
+                    onPress={() => {
+                      if (tooltipClicked.current) return;
+                      AnalyticsManager.logEvent({
+                        eventType: EventEnum.OnboardingPhotos,
+                        eventName: 'Clicked Photo tips',
+                        properties: {
+                          'screen variant':
+                            userType == 0 ? 'A' : userType == 1 ? 'B' : 'C',
+                        },
+                      });
+                      tooltipClicked.current = true;
+                      photoAssistantModalRef.current?.present();
+                    }}
+                  >
+                    Check out our photo tips
+                  </StyledText>
+                </StyledText>
+              </View>
+            )}
             <PrimaryButton
               isDisabled={isDisabled}
               isLoading={isLoading ? !isPaused : false}

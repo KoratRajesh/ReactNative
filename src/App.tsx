@@ -16,7 +16,9 @@ import { Navigator } from '@navigation';
 import { Show } from '@components';
 import { colors, dimensions } from '@foundation';
 import crashlytics from '@react-native-firebase/crashlytics';
-import { useInit } from '@hooks';
+import { useInit, useUserDetailsQuery } from '@hooks';
+import { GrowthBookProvider } from '@growthbook/growthbook-react';
+import growthbook from '@api/utils/GrowthBook';
 import AnimatedLottieView from 'lottie-react-native';
 if (__DEV__) {
   import('../reactotron.config');
@@ -24,6 +26,7 @@ if (__DEV__) {
 }
 const App = () => {
   const isInitComplete = useInit();
+  const { data: userData } = useUserDetailsQuery();
 
   const onFetchUpdateAsync = async () => {
     try {
@@ -54,8 +57,15 @@ const App = () => {
   useEffect(() => {
     if (isInitComplete) {
       onFetchUpdateAsync();
+
+      growthbook.init({ streaming: true });
+      for (const [key, value] of Object.entries(userData ?? {})) {
+        growthbook.setAttributes({
+          [key]: value?.toString() ?? '',
+        });
+      }
     }
-  }, [isInitComplete]);
+  }, [isInitComplete, userData]);
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.common.white }}>
@@ -65,9 +75,11 @@ const App = () => {
         barStyle="dark-content"
       />
       <Show fallback={<HomePageLoadingView />} when={isInitComplete}>
-        <DeepLinking>
-          <Navigator />
-        </DeepLinking>
+        <GrowthBookProvider growthbook={growthbook}>
+          <DeepLinking>
+            <Navigator />
+          </DeepLinking>
+        </GrowthBookProvider>
       </Show>
     </View>
   );
