@@ -27,7 +27,6 @@ import {
 } from '@hooks';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { ExtraQuestion } from './components';
 import FastImage from '@d11/react-native-fast-image';
 import { PhotoApprovalModal } from '@navigation/flows/Onboarding/components';
 import { Props } from './types';
@@ -38,7 +37,26 @@ import styles from './styles';
 import { useIsFocused } from '@react-navigation/native';
 import { useProfileProgress } from '@navigation/flows/Onboarding/hooks';
 import { useQueryClient } from '@providers';
-
+const photoGuideLines = {
+  heading: ':no_entry_sign: Avoid photos like these',
+  guides: [
+    {
+      title: 'No AI generated or Fake photos',
+      image_url:
+        'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/ai-generated-photo.png',
+    },
+    {
+      title: 'Don’t hide your face ',
+      image_url:
+        'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/face-hidden-photo.png',
+    },
+    {
+      title: 'Avoid photos taken in low light',
+      image_url:
+        'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/low-light-photo.png',
+    },
+  ],
+};
 export const rejectedMessageText = `Hey Schmoozer!
 
 As Schmooze is a dating app, it is mandatory to upload a photo showing your face clearly to continue.
@@ -58,7 +76,6 @@ const RejectedPhotoUploadScreen = ({
   canChallenge,
   profilePics,
   navigateToCSChat,
-  navigateToIncognito,
   navigateToNextScreen,
   navigatePhotoUplaod,
   onCameraPress,
@@ -87,12 +104,9 @@ const RejectedPhotoUploadScreen = ({
     notifyOnChangeProps: ['data'],
   });
   const navigateToCSChatRoom = () => {
-    setIsUnread(false);
     navigateToCSChat(rejectedMessageText);
     // logEvent('Schmooze boo Button');
   };
-
-  const [isUnread, setIsUnread] = useState(true);
 
   const queryClient = useQueryClient();
 
@@ -120,13 +134,6 @@ const RejectedPhotoUploadScreen = ({
   }, []);
   useCSChatRoomIdQuery();
 
-  const onPressIncognito = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.OnboardingPhotoRejected,
-      eventName: 'I don’t want everyone to see me button',
-    });
-    navigateToIncognito();
-  };
   const onClickChallenge = () => {
     logEvent('Challenge Button');
     Alert.alert(
@@ -244,17 +251,6 @@ const RejectedPhotoUploadScreen = ({
                   ? 'Even to browse incognito, you need to add a real photo'
                   : 'Your photo was rejected as your face is not clearly visible'}
               </StyledText>
-              <StyledText
-                variant="b1-m"
-                style={{
-                  textAlign: 'center',
-                  color: colors.typography.onyx,
-                }}
-              >
-                {userData?.incognitoStatus
-                  ? 'When you’re incognito, others can see your photo and profile ONLY if you like them first'
-                  : 'Please upload a different photo with your face clearly visible to continue.'}
-              </StyledText>
             </View>
             {/* <Show when={(userData?.userId ?? 0) % 2 === 0}>
               <View
@@ -360,20 +356,15 @@ const RejectedPhotoUploadScreen = ({
             <View style={styles.incognitoText}>
               <TextButton
                 icon={<ForwardIcon size={dimensions[2]} />}
-                label="I don’t want everyone to see me"
+                label="Go to support"
                 size="lg"
-                onPress={onPressIncognito}
+                onPress={navigateToCSChatRoom}
               />
             </View>
           </Show>
         </View>
-        <View style={{ position: 'absolute', bottom: 32, left: 0, right: 0 }}>
-          <ExtraQuestion
-            flow="onboarding"
-            isUnread={isUnread}
-            navigateToCSChat={navigateToCSChatRoom}
-          />
-        </View>
+        <PhotoGuideLines />
+        {/* <View style={{flex:1}}/> */}
         <Modal
           transparent
           animationType="fade"
@@ -411,3 +402,55 @@ const RejectedPhotoUploadScreen = ({
 };
 
 export default RejectedPhotoUploadScreen;
+const PhotoGuideLines = () => {
+  return (
+    <View
+      style={{
+        backgroundColor: colors.background.white,
+        padding: dimensions[4],
+        paddingBottom: 0,
+        marginHorizontal: dimensions[4],
+        borderRadius: borderRadii.md,
+      }}
+    >
+      <StyledText style={{ textAlign: 'center' }} variant="h4">
+        🚫 Avoid photos like these
+      </StyledText>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'flex-start',
+          justifyContent: 'space-between',
+        }}
+      >
+        {photoGuideLines.guides.map((guide, index) => {
+          return (
+            <View
+              key={index}
+              style={{
+                justifyContent: 'space-between',
+                alignItems: 'space-between',
+                paddingVertical: dimensions[4],
+                width: 92,
+              }}
+            >
+              <FastImage
+                resizeMode="cover"
+                source={{ uri: guide.image_url }}
+                style={{
+                  width: '100%',
+                  height: 116,
+                  marginBottom: dimensions[2],
+                  borderRadius: borderRadii.xs,
+                }}
+              />
+              <StyledText style={{ textAlign: 'center' }} variant="c1-m">
+                {guide.title}
+              </StyledText>
+            </View>
+          );
+        })}
+      </View>
+    </View>
+  );
+};
