@@ -11,15 +11,13 @@ import styles from './styles';
 import BehaviorScoreCard from '../BehaviorScoreCard';
 import { PostOnboardingNavigationProp } from '@navigation/flows/PostOnboarding/types';
 import BehaviorScoreIntroModal from '../BehaviorScoreIntroModal';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const ProfileInfoCard = () => {
   const { data: percentComplete = 10 } = useUserDetailsQuery({
     select: (data) => data.profileCompletionPercentage,
   });
-  const { data: config } = useFetchInitData({
-    select: (data) => data.userAppConfig,
-  });
+  const { data: config } = useFetchInitData();
   const navigation = useNavigation<PostOnboardingNavigationProp>();
   const [animationFinish, setAnimationFinish] = useState(false);
   const [showIntroModal, setShowIntroModal] = useState(false);
@@ -32,10 +30,7 @@ const ProfileInfoCard = () => {
     };
   });
 
-  const introShown = useMemo(
-    () => config?.userAppConfig?.behaviorScore?.introShown ?? false,
-    [config?.userAppConfig?.behaviorScore?.introShown]
-  );
+  const introShown = config?.userAppConfig?.behaviorScore?.introShown ?? false;
   useEffect(() => {
     if (!introShown && animationFinish) {
       setShowIntroModal(true);
@@ -57,6 +52,7 @@ const ProfileInfoCard = () => {
   };
 
   const navigateToBehaviorScore = () => {
+    setShowIntroModal(false);
     AnalyticsManager.logEvent({
       eventType: EventEnum.MyProfileScreen,
       eventName: 'Behaviour score',

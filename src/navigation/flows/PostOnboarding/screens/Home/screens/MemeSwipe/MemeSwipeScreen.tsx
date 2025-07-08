@@ -500,22 +500,19 @@ const MemeSwipeScreen = () => {
     });
   }, [navigation]);
 
+  const { data: appconfig } = useFetchInitData();
   const addBehaviorScoreCard = useCallback(() => {
-    const todayDate = new Date().toISOString().split('T')[0];
-    const bsData = config?.userAppConfig?.behaviorScore;
+    const bsData = appconfig?.userAppConfig?.behaviorScore;
     if (!bsData) return;
 
     const { introShown = false, cardShownCount = 0, cardShownDate } = bsData;
-    if (introShown) return;
+    if (introShown || cardShownCount >= 2) return;
 
+    const todayDate = new Date().toISOString().split('T')[0];
     const recOpenDate = primitiveStorage.getString(
       MetaInfoStorageKeys.ProfileRecOpenDate
     );
-    if (recOpenDate !== todayDate) return;
-
-    const shouldShowCard = cardShownCount < 2 && cardShownDate !== todayDate;
-    if (!shouldShowCard) return;
-
+    if (recOpenDate !== todayDate || cardShownDate === todayDate) return;
     const bsCard: MemeSwipeableItem = {
       id: -16,
       hasAudio: false,
@@ -532,12 +529,10 @@ const MemeSwipeScreen = () => {
       shareUrl: '',
       isPromo: false,
     };
-
     client.setQueryData(
       QueryKeyGenerator.SwipeableMemes(),
       (oldData: SwipeableContentQueryData) => {
         if (!oldData?.list) return oldData;
-
         const filteredList = oldData.list.filter(
           (item) => item.bucket !== 'profile_rating_intro_card'
         );
@@ -548,7 +543,14 @@ const MemeSwipeScreen = () => {
         };
       }
     );
-  }, [client, config?.userAppConfig?.behaviorScore]);
+    initData({
+      behaviorScore: {
+        introShown: introShown,
+        cardShownDate: todayDate,
+        cardShownCount: cardShownCount + 1,
+      },
+    });
+  }, [appconfig?.userAppConfig?.behaviorScore, client, initData]);
 
   useEffect(() => {
     addBehaviorScoreCard();

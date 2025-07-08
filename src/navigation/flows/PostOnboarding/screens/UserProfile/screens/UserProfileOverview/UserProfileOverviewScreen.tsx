@@ -574,7 +574,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
               <ValentineOfferCard dismissModal={dismissValentineOffer} />
             </Pressable>
           </Show>
-          <Header opacity={opacity} />
+          <Header introShown={introShown} opacity={opacity} />
         </View>
         <BottomSheet ref={handleSheetRef} snapPoints={['36%']}>
           <CreateHandleBottomSheet

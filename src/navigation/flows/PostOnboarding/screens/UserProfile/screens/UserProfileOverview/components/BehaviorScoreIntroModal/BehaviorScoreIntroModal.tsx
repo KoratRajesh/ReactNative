@@ -59,14 +59,17 @@ const BehaviorScoreIntroModal = ({ position, onPress }: Props) => {
   }, [fadeAnim]);
 
   useEffect(() => {
-    const todayDate = new Date().toISOString().split('T')[0];
-    initMutate({
-      behaviorScore: {
-        introShown: true,
-        cardShownDate: todayDate,
-        cardShownCount: 2,
-      },
-    });
+    const timeout = setTimeout(() => {
+      const todayDate = new Date().toISOString().split('T')[0];
+      initMutate({
+        behaviorScore: {
+          introShown: true,
+          cardShownDate: todayDate,
+          cardShownCount: 2,
+        },
+      });
+    }, 1000);
+    return () => clearTimeout(timeout);
   }, [initMutate]);
 
   useEffect(() => {

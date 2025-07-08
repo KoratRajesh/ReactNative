@@ -291,7 +291,7 @@ const transformInitData = (rawData: Init_Raw) => {
         cardShownCount:
           rawData.user_app_config?.behaviorScore?.cardShownCount ?? 0,
         cardShownDate:
-          rawData.user_app_config?.behaviorScore?.cardShownDate ?? 0,
+          rawData.user_app_config?.behaviorScore?.cardShownDate ?? '',
         introShown: rawData.user_app_config?.behaviorScore?.introShown ?? false,
       },
       freeComplimentCardShownDate:

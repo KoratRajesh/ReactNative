@@ -36,13 +36,13 @@ const BehaviorScoreToastProvider: React.FC<BehaviorScoreToastProviderProps> = ({
         <View style={styles.toastContainer}>
           <BehaviorScoreToast
             duration={toastState.config.duration}
+            highlightedWords={toastState.config.highlightedWords}
             imageIconStyle={toastState.config.imageIconStyle}
             increasedBy={toastState.config.increasedBy}
             localImage={toastState.config.localImage || 0}
             progress={toastState.config.progress}
             remoteImage={toastState.config.remoteImage || ''}
             title={toastState.config.title}
-            uniDirection={toastState.config.uniDirection}
             onDismiss={handleDismiss}
           />
         </View>
