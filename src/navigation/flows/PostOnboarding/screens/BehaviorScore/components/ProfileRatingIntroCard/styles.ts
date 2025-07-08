@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   wrapper: {
-    borderRadius: borderRadii.sm,
+    borderRadius: borderRadii.lg,
     flex: 1,
     justifyContent: 'center',
     overflow: 'hidden',

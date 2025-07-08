@@ -4,7 +4,7 @@ import { dimensions } from '@foundation';
 const styles = StyleSheet.create({
   contentWrapper: {
     flex: 1,
-    gap: dimensions[3],
+    gap: dimensions[2],
     padding: dimensions[2],
   },
   wrapper: {
