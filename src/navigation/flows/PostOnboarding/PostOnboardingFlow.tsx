@@ -2953,6 +2953,7 @@ const PostOnboardingFlow = () => {
   };
 
   const openBehaviourScore = () => {
+    behaviorScoreToast.hide();
     navigation.navigate('BehaviorScore', { screen: 'BehaviorScoreHome' });
   };
   // Behaviour score intervention logic finish

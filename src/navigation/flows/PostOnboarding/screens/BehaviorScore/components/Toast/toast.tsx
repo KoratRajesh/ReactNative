@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
-import { View, StyleProp, Dimensions } from 'react-native';
+import { View, StyleProp, Dimensions, Pressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, dimensions } from '@foundation';
 import {
@@ -24,6 +24,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 const animationDuration = 600;
 const gradientBg = [
   'rgba(0, 0, 0, 0.9)',
@@ -42,6 +43,7 @@ type BehaviorScoreToastProps = {
   duration?: number;
   increasedBy?: number;
   highlightedWords?: string[];
+  onTapToast: () => void;
 };
 
 const BehaviorScoreToast = ({
@@ -54,6 +56,7 @@ const BehaviorScoreToast = ({
   duration = 5000,
   increasedBy,
   highlightedWords = [],
+  onTapToast,
 }: BehaviorScoreToastProps) => {
   const { top } = useSafeAreaInsets();
   const [showSaperator, setShowSaperator] = useState(false);
@@ -195,9 +198,13 @@ const BehaviorScoreToast = ({
     );
   };
 
+  const onTap = () => {
+    if (showSaperator) onTapToast();
+  };
+
   return (
     <GestureDetector gesture={panGesture}>
-      <Animated.View style={animatedStyle}>
+      <AnimatedPressable style={animatedStyle} onPress={onTap}>
         <LinearGradient
           colors={gradientBg}
           locations={[0, 0.5635, 0.7628, 0.921, 1]}
@@ -256,7 +263,7 @@ const BehaviorScoreToast = ({
             </Animated.View>
           </View>
         </LinearGradient>
-      </Animated.View>
+      </AnimatedPressable>
     </GestureDetector>
   );
 };

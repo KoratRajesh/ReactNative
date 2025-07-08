@@ -44,6 +44,7 @@ const BehaviorScoreToastProvider: React.FC<BehaviorScoreToastProviderProps> = ({
             remoteImage={toastState.config.remoteImage || ''}
             title={toastState.config.title}
             onDismiss={handleDismiss}
+            onTapToast={toastState.config.onTapToast}
           />
         </View>
       ) : null}
