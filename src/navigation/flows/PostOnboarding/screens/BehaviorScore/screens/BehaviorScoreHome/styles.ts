@@ -67,11 +67,12 @@ const styles = StyleSheet.create({
     maxWidth: 174,
   },
   tipsToBecome: {
+    alignItems: 'center',
     backgroundColor: colors.common.white + convertBase100ToHex(16),
     borderRadius: borderRadii.sm,
     flexDirection: 'row',
     gap: dimensions[3],
-    marginBottom: dimensions[5],
+    marginBottom: dimensions[6],
     marginHorizontal: dimensions[5],
     paddingHorizontal: dimensions[3],
     paddingVertical: dimensions[2],

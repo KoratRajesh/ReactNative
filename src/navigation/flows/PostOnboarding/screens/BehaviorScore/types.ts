@@ -13,7 +13,7 @@ export type { BehaviorScoreScreenStackParamList };
 
 export interface ScoreCheckListProps {
   title: string;
-  color: string;
+  isGreen: boolean;
   score: string;
   varient?: 'white' | 'grey';
   highlightedWords: string[];

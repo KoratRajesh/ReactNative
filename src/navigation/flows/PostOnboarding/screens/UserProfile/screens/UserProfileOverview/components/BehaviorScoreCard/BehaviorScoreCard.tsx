@@ -1,3 +1,4 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { Animated, Easing, Pressable, View } from 'react-native';
 import styles from './styles';
 import { Props } from './types';
@@ -7,14 +8,15 @@ import {
   ArrowIcon,
   Divider,
   HighlightedText,
+  OutlinedText,
   Show,
   StyledText,
 } from '@components';
 import { colors } from '@foundation';
-import GradientBorderCircle from '../GradientBorderCircle';
 import { useBehaviourScore } from '@hooks';
 import { convertBase100ToHex } from '@utils';
 import { getBehaviorScoreData } from '@navigation/helpers/BehaviorScore';
+import { GradientProgressRing } from '@navigation/flows/PostOnboarding/screens/BehaviorScore/components';
 
 const BehaviorScoreCard = ({
   onPress,
@@ -127,10 +129,8 @@ const BehaviorScoreCard = ({
                 </StyledText>
               }
             >
-              <GradientBorderCircle
-                score={
-                  behaviourScoreData?.userBehaviourScore.toString() || '0' + '%'
-                }
+              <ProgressView
+                progress={behaviourScoreData?.userBehaviourScore ?? 0}
               />
               <HighlightedText
                 color={colors.primary.blueShadesBlue_4}
@@ -148,6 +148,26 @@ const BehaviorScoreCard = ({
         </Show>
       </View>
     </Pressable>
+  );
+};
+
+const ProgressView = ({ progress }: { progress: number }) => {
+  return (
+    <View style={styles.progressWrapper}>
+      <LinearGradient
+        colors={['#03253A', '#093B5D']}
+        style={styles.progressBg}
+      />
+      <GradientProgressRing
+        color={colors.greenShades.gShadesGreen_1}
+        completePercent={progress}
+      />
+      <View style={styles.progressText}>
+        <OutlinedText outlineThickness={1.2} variant="b1-m">
+          {progress}
+        </OutlinedText>
+      </View>
+    </View>
   );
 };
 

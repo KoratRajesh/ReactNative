@@ -18,13 +18,13 @@ import {
   TrustSafetySection,
 } from '@api/v2/users/behaviourScore/types';
 import StatusChip from '../StatusChip';
-import { GradientBorderCircle } from '../../../UserProfile/screens/UserProfileOverview/components';
+import { LinearGradient } from 'expo-linear-gradient';
 
 const renderItem = ({ item }: { item: ScoreCheckListProps }) => {
   return (
     <ScoreCheckListTile
-      color={item.color}
       highlightedWords={item.highlightedWords}
+      isGreen={item.isGreen}
       score={item.score}
       title={item.title}
     />
@@ -33,6 +33,7 @@ const renderItem = ({ item }: { item: ScoreCheckListProps }) => {
 
 const ScoringCriteriaDetailSheet = ({
   type,
+  title,
   typeData,
   onClose,
   onTapScore,
@@ -137,28 +138,19 @@ const ScoringCriteriaDetailSheet = ({
         {
           const data = (typeData as ProfileQualitySection) ?? null;
           result.push({
-            color:
-              data?.profileCompletion?.checklistState === 'GOOD'
-                ? colors.semantics.aquaGreen
-                : colors.semantics.cinnamonRedRed_1,
+            isGreen: data?.profileCompletion?.checklistState === 'GOOD',
             score: data?.profileCompletion?.checklistScore ?? '0',
             title: data?.profileCompletion?.tileText ?? '',
             highlightedWords: data?.profileCompletion?.highlightedWords ?? [],
           });
           result.push({
-            color:
-              data?.matchAgeRange?.checklistState === 'GOOD'
-                ? colors.semantics.aquaGreen
-                : colors.semantics.cinnamonRedRed_1,
+            isGreen: data?.matchAgeRange?.checklistState === 'GOOD',
             score: data?.matchAgeRange?.checklistScore ?? '0',
             title: data?.matchAgeRange?.tileText ?? '',
             highlightedWords: data?.matchAgeRange?.highlightedWords ?? [],
           });
           result.push({
-            color:
-              data?.facePhotoUpload?.checklistState === 'GOOD'
-                ? colors.semantics.aquaGreen
-                : colors.semantics.cinnamonRedRed_1,
+            isGreen: data?.facePhotoUpload?.checklistState === 'GOOD',
             score: data?.facePhotoUpload?.checklistScore ?? '0',
             title: data?.facePhotoUpload?.tileText ?? '',
             highlightedWords: data?.facePhotoUpload?.highlightedWords ?? [],
@@ -169,28 +161,19 @@ const ScoringCriteriaDetailSheet = ({
         {
           const data = (typeData as MemeSwipeSection) ?? null;
           result.push({
-            color:
-              data?.normalMemeSwipe?.checklistState === 'GOOD'
-                ? colors.semantics.aquaGreen
-                : colors.semantics.cinnamonRedRed_1,
+            isGreen: data?.normalMemeSwipe?.checklistState === 'GOOD',
             score: data?.normalMemeSwipe?.checklistScore ?? '0',
             title: data?.normalMemeSwipe?.tileText ?? '',
             highlightedWords: data?.normalMemeSwipe?.highlightedWords ?? [],
           });
           result.push({
-            color:
-              data?.rageMemeSwipe?.checklistState === 'GOOD'
-                ? colors.semantics.aquaGreen
-                : colors.semantics.cinnamonRedRed_1,
+            isGreen: data?.rageMemeSwipe?.checklistState === 'GOOD',
             score: data?.rageMemeSwipe?.checklistScore ?? '0',
             title: data?.rageMemeSwipe?.tileText ?? '',
             highlightedWords: data?.rageMemeSwipe?.highlightedWords ?? [],
           });
           result.push({
-            color:
-              data?.unidirectionalMemeSwipe?.checklistState === 'GOOD'
-                ? colors.semantics.aquaGreen
-                : colors.semantics.cinnamonRedRed_1,
+            isGreen: data?.unidirectionalMemeSwipe?.checklistState === 'GOOD',
             score: data?.unidirectionalMemeSwipe?.checklistScore ?? '0',
             title: data?.unidirectionalMemeSwipe?.tileText ?? '',
             highlightedWords:
@@ -202,29 +185,21 @@ const ScoringCriteriaDetailSheet = ({
         {
           const data = (typeData as TrustSafetySection) ?? null;
           result.push({
-            color:
-              data?.profileVerificationSuccess?.checklistState === 'GOOD'
-                ? colors.semantics.aquaGreen
-                : colors.semantics.cinnamonRedRed_1,
+            isGreen:
+              data?.profileVerificationSuccess?.checklistState === 'GOOD',
             score: data?.profileVerificationSuccess?.checklistScore ?? '0',
             title: data?.profileVerificationSuccess?.tileText ?? '',
             highlightedWords:
               data?.profileVerificationSuccess?.highlightedWords ?? [],
           });
           result.push({
-            color:
-              data?.profileReports?.checklistState === 'GOOD'
-                ? colors.semantics.aquaGreen
-                : colors.semantics.cinnamonRedRed_1,
+            isGreen: data?.profileReports?.checklistState === 'GOOD',
             score: data?.profileReports?.checklistScore ?? '0',
             title: data?.profileReports?.tileText ?? '',
             highlightedWords: data?.profileReports?.highlightedWords ?? [],
           });
           result.push({
-            color:
-              data?.inappropriateMessage?.checklistState === 'GOOD'
-                ? colors.semantics.aquaGreen
-                : colors.semantics.cinnamonRedRed_1,
+            isGreen: data?.inappropriateMessage?.checklistState === 'GOOD',
             score: data?.inappropriateMessage?.checklistScore ?? '0',
             title: data?.inappropriateMessage?.tileText ?? '',
             highlightedWords:
@@ -239,14 +214,32 @@ const ScoringCriteriaDetailSheet = ({
   if (typeData?.maxSectionScore) {
     sectionScore += '/' + typeData.maxSectionScore;
   }
-  const title =
-    type === ScoringCriteriaType.MemeSwipes ? 'Meme swipe behaviour' : type;
-
   return (
     <View style={styles.wrapper}>
       <View style={styles.header}>
         <Pressable onPress={onTapScore}>
-          <GradientBorderCircle score={sectionScore} variant="c1-m" />
+          <View style={styles.progressView}>
+            <LinearGradient
+              colors={['#00CDA4', '#E0E069', '#FE8600']}
+              end={{ y: 0, x: 0 }}
+              start={{ x: 1, y: 0 }}
+              style={styles.progressBg}
+            />
+            <View style={styles.progressInfoView}>
+              <LinearGradient
+                colors={['#03253A', '#093B5D']}
+                end={{ y: 1, x: 0 }}
+                start={{ x: 0, y: 0 }}
+                style={styles.progressBg}
+              />
+              <StyledText
+                style={{ color: colors.background.white }}
+                variant="c1-m"
+              >
+                {sectionScore}
+              </StyledText>
+            </View>
+          </View>
         </Pressable>
         <View style={styles.headerInside}>
           <StyledText variant="h3">{title}</StyledText>

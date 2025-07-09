@@ -19,7 +19,7 @@ const ScoreProgressView = ({
   const opacityAnim = useRef(new Animated.Value(0)).current;
   const getFlagMessage = useCallback((progress: number) => {
     if (progress < 50) {
-      return '🚩 Red flag alert: fix it';
+      return '🚩 Red flag alert: needs fixing';
     } else if (progress >= 50 && progress <= 69) {
       return '🚩 Giving red flag vibes';
     } else if (progress >= 70 && progress <= 84) {
@@ -77,7 +77,7 @@ const ScoreProgressView = ({
             styles.flagvibeChip,
             {
               borderColor,
-              backgroundColor: getFlagMessage(progress).includes('🚩')
+              backgroundColor: getFlagMessage(score ?? progress).includes('🚩')
                 ? colors.semantics.cinnamonRedRed_2
                 : colors.semantics.aquaGreenGreen_2,
               transform: [{ scale: scaleAnim }],
@@ -90,13 +90,13 @@ const ScoreProgressView = ({
             style={[
               styles.flagvibeText,
               {
-                color: getFlagMessage(progress).includes('🚩')
+                color: getFlagMessage(score ?? progress).includes('🚩')
                   ? colors.semantics.cinnamonRed
                   : colors.semantics.typoGreen,
               },
             ]}
           >
-            {getFlagMessage(progress)}
+            {getFlagMessage(score ?? progress)}
           </StyledText>
         </Animated.View>
       </Show>

@@ -1,9 +1,11 @@
+import * as Haptics from 'expo-haptics';
 import { Props } from './types';
 import {
   Animated,
   LayoutChangeEvent,
   NativeScrollEvent,
   NativeSyntheticEvent,
+  Platform,
   Pressable,
   View,
 } from 'react-native';
@@ -22,7 +24,7 @@ import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, dimensions } from '@foundation';
 import { ScrollView } from 'react-native-gesture-handler';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { GradientBorderCircle } from '../../../UserProfile/screens/UserProfileOverview/components';
 import {
   DosDontsBottomSheet,
@@ -41,6 +43,7 @@ const ForWomenText = 'Higher score = Higher chance\nto get quality matches';
 const ForMenText = 'Higher score = Higher chance\nto get more matches';
 const AnimatedLottie = Animated.createAnimatedComponent(LottieView);
 
+const animationDuration = 500;
 const BehaviorScoreHome = ({ navigation }: Props) => {
   const explainedBSSheetRef = useRef<BottomSheetRef>(null);
   const dosDontsBottomSheetRef = useRef<BottomSheetRef>(null);
@@ -98,6 +101,8 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
   const [lottieViewHeight, setLottieViewHeight] = useState(0);
   const progress = useRef(new Animated.Value(0)).current;
 
+  const [count, setCount] = useState(0);
+  const score = behaviourScoreData?.userBehaviourScore ?? 0;
   const onLottieViewLayout = (event: LayoutChangeEvent) => {
     const extraPadding = 112;
     setLottieViewY(event.nativeEvent.layout.y + extraPadding);
@@ -149,6 +154,31 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
     navigation.navigate('ScoreDetailScreen');
   };
 
+  useEffect(() => {
+    const timeoutReveal = setTimeout(() => {
+      let start = null;
+      const step = (timestamp) => {
+        if (!start) start = timestamp;
+        const progress = timestamp - (start ?? 0);
+        const value = Math.min(
+          score,
+          Math.floor((progress / animationDuration) * score)
+        );
+        if (Platform.OS === 'ios') {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        } else {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+        }
+        setCount(value);
+        if (progress < animationDuration) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }, 300);
+    return () => {
+      clearTimeout(timeoutReveal);
+    };
+  }, [score]);
+
   return (
     <ScreenFrame>
       <View style={styles.wrapper}>
@@ -163,7 +193,7 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
             onPress={navigateToPrevScreen}
           />
           <StyledText style={styles.title} variant="h3">
-            Your Behaviour Score
+            Profile rating
           </StyledText>
           <TopNavIconButton
             icon={<FaqIcon size={dimensions[5]} />}
@@ -180,7 +210,8 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
         >
           <View style={styles.progrssInfo}>
             <ScoreProgressView
-              progress={behaviourScoreData?.userBehaviourScore || 0}
+              progress={count}
+              score={score}
               onPress={onPressScoreCircle}
             />
             <TipsToBecomeGreenFlagView
@@ -242,10 +273,11 @@ const TipsToBecomeGreenFlagView = ({
   return (
     <Pressable style={styles.tipsToBecome} onPress={onPress}>
       <GradientBorderCircle
+        isGreen={isGood}
         score={score}
         textColor={
           isGood
-            ? colors.semantics.typoGreen
+            ? colors.semantics.aquaGreenGreen_1
             : colors.semantics.cinnamonRedRed_1
         }
       />

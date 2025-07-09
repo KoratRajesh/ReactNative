@@ -8,7 +8,7 @@ import { ScoreCheckListProps } from '../../types';
 const ScoreCheckListTile = ({
   title: infoText,
   score,
-  color,
+  isGreen,
   varient = 'grey',
   highlightedWords,
 }: ScoreCheckListProps) => {
@@ -16,8 +16,11 @@ const ScoreCheckListTile = ({
     <View style={[styles.wrapper, styles[`${varient}Bg`]]}>
       <GradientBorderCircle
         backgroundColor={colors.common.white}
+        isGreen={isGreen}
         score={score}
-        textColor={color}
+        textColor={
+          isGreen ? colors.semantics.aquaGreen : colors.semantics.cinnamonRed
+        }
       />
       <HighlightedText
         color={colors.primary.blueShadesBlue_4}

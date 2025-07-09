@@ -48,7 +48,7 @@ export const getBehaviorScoreData = (
       const fallback = behaviourScoreData?.recentImpacts?.[0];
       if (fallback) {
         score = fallback.checklistScore ?? '0';
-        title = fallback.tileText ?? 'Your Behaviour Score';
+        title = fallback.tileText ?? 'Profile rating';
         highlightedWords = fallback.highlightedWords ?? [];
         isGood = fallback.checklistState?.toUpperCase() === 'GOOD';
       }

@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { Animated, View } from 'react-native';
+import { Animated, Pressable, View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import { LockIcon, PrimaryButton, ScoreMeter, StyledText } from '@components';
 import styles from './styles';
@@ -67,7 +67,7 @@ const ProfileRatingIntroCard = ({ isFirstCard }: Props) => {
               speed={0.4}
               style={styles.lottie}
             />
-            <LockedAvtarView />
+            <LockedAvtarView onPress={onPressCheckYourRating} />
             <StyledText style={styles.infoText} variant={'h3'}>
               Introducing profile rating! See how your profile is performing.
             </StyledText>
@@ -86,12 +86,12 @@ const ProfileRatingIntroCard = ({ isFirstCard }: Props) => {
   );
 };
 
-const LockedAvtarView = () => {
+const LockedAvtarView = ({ onPress }: { onPress: () => void }) => {
   const { data } = useUserDetailsQuery();
   const imageUrl = data?.userMedia?.[0]?.photoUrl ?? '';
 
   return (
-    <View style={styles.lockedView}>
+    <Pressable style={styles.lockedView} onPress={onPress}>
       <View>
         <View style={styles.progressRingContainer}>
           <GradientProgressRing completePercent={100} showAnimation={false} />
@@ -105,7 +105,7 @@ const LockedAvtarView = () => {
           <StyledText style={styles.newTagText}>New</StyledText>
         </View>
       </View>
-    </View>
+    </Pressable>
   );
 };
 

@@ -1,4 +1,4 @@
-import { View, Animated, Pressable } from 'react-native';
+import { View, Animated, Pressable, Platform } from 'react-native';
 import styles from './styles';
 import { useEffect, useRef, useState } from 'react';
 import { LockedViewProps, Props } from './types';
@@ -85,7 +85,11 @@ const BehaviorScoreIntroModal = ({ position, onPress }: Props) => {
           Math.floor((progress / duration) * score)
         );
         setCount(value);
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+        if (Platform.OS === 'ios') {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        } else {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+        }
         if (progress < duration) requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
@@ -197,7 +201,7 @@ const BehaviorScoreIntroModal = ({ position, onPress }: Props) => {
                           variant="b1-mi"
                         >
                           {userData?.gender === 'Male'
-                            ? 'Higher score = Higher chance to get more matches'
+                            ? 'Higher score = Higher chances of getting matched'
                             : 'Higher score = Higher chance to get quality matches'}
                         </StyledText>
                       </Animated.View>

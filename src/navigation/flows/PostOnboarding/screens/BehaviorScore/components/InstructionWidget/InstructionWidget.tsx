@@ -97,7 +97,7 @@ const InstructionWidget = ({
               {item.title}
             </StyledText>
             <View style={styles.pipe} />
-            <StyledText style={styles.itemDescription} variant="b2-m">
+            <StyledText style={styles.itemDescription} variant="b2">
               {`${item.description} points`}
             </StyledText>
           </View>

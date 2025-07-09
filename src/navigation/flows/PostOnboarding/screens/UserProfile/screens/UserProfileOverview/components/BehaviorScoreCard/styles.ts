@@ -30,6 +30,19 @@ const styles = StyleSheet.create({
     height: '100%',
     width: '100%',
   },
+  progressBg: { ...StyleSheet.absoluteFillObject },
+  progressText: {
+    position: 'absolute',
+  },
+  progressWrapper: {
+    alignItems: 'center',
+    aspectRatio: 1,
+    borderRadius: borderRadii.full,
+    height: dimensions[11],
+    justifyContent: 'center',
+    overflow: 'hidden',
+    position: 'relative',
+  },
   wrapper: {
     backgroundColor: colors.primary.blueShadesBlue_2,
     borderColor: colors.background.tidalGreen,

@@ -24,14 +24,10 @@ const RecentScoreImpact = ({ navigation, route }: Props) => {
   };
 
   const renderItem = ({ item }: { item: RecentImpactsResponse }) => {
-    const scoreColor =
-      item.checklistState === 'GOOD'
-        ? colors.semantics.aquaGreen
-        : colors.semantics.cinnamonRed;
     return (
       <ScoreCheckListTile
-        color={scoreColor}
         highlightedWords={item.highlightedWords}
+        isGreen={item.checklistState === 'GOOD'}
         score={item.checklistScore ?? ''}
         title={item.tileText}
         varient="white"
@@ -52,7 +48,7 @@ const RecentScoreImpact = ({ navigation, route }: Props) => {
             }
             onPress={navigateToPrevScreen}
           />
-          <OutlinedText variant="h2-pro">Recent score impact</OutlinedText>
+          <OutlinedText variant="h2-pro">Recent rating impact</OutlinedText>
         </View>
         <FlatList
           contentContainerStyle={styles.listWrapper}

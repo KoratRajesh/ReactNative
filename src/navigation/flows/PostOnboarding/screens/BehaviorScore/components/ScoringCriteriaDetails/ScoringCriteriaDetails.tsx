@@ -42,7 +42,7 @@ const insightsData = [
     id: 1,
     type: ScoringCriteriaType.ProfileQuality,
     title: 'Profile rating',
-    status: 'Low',
+    status: '',
     descriptionGood: 'Your profile quality is top notch. Well done!',
     descriptionLow: '',
     negativeImage: '',
@@ -52,7 +52,7 @@ const insightsData = [
     id: 2,
     type: ScoringCriteriaType.MemeSwipes,
     title: 'Meme swipes',
-    status: 'Low',
+    status: '',
     descriptionGood:
       'Great! Keep swiping regularly. It helps us learn your vibe.',
     descriptionLow: '',
@@ -63,7 +63,7 @@ const insightsData = [
     id: 3,
     type: ScoringCriteriaType.TrustSafety,
     title: 'Trust & Safety',
-    status: 'Low',
+    status: '',
     descriptionGood: 'So far so good. Stay away from inappropriate behavior.',
     descriptionLow:
       'Inappropriate behavior detected. This might get you banned.',
@@ -82,8 +82,11 @@ const ScoringCriteriaDetails = ({ onTapScore }: { onTapScore: () => void }) => {
   const [type, setType] = useState<ScoringCriteriaType>(
     ScoringCriteriaType.ProfileQuality
   );
+  const isMale = userData?.gender === 'Male';
+  const [title, setTitle] = useState('');
 
-  const onPressTile = (criteriaType: ScoringCriteriaType) => {
+  const onPressTile = (criteriaType: ScoringCriteriaType, title: string) => {
+    setTitle(title);
     setType(criteriaType);
     AnalyticsManager.logEvent({
       eventType: EventEnum.BehaviourScore,
@@ -110,10 +113,9 @@ const ScoringCriteriaDetails = ({ onTapScore }: { onTapScore: () => void }) => {
 
   useEffect(() => {
     const data = behaviourScoreData?.sectionWiseScores;
-    insightsData[0].descriptionLow =
-      userData?.gender === 'Male'
-        ? menProfileQualityLow
-        : womenProfileQualityLow;
+    insightsData[0].descriptionLow = isMale
+      ? menProfileQualityLow
+      : womenProfileQualityLow;
     insightsData[0].status =
       data?.profileQuality?.status === BehaviorScoreStatus.GOOD
         ? 'Good'
@@ -121,21 +123,20 @@ const ScoringCriteriaDetails = ({ onTapScore }: { onTapScore: () => void }) => {
 
     insightsData[1].status =
       data?.memeSwipe?.status === BehaviorScoreStatus.GOOD ? 'Good' : 'Low';
-    insightsData[1].descriptionLow =
-      userData?.gender === 'Male' ? menMemeSwipesLow : womenMemeSwipesLow;
+    insightsData[1].descriptionLow = isMale
+      ? menMemeSwipesLow
+      : womenMemeSwipesLow;
 
     insightsData[2].status =
       data?.trustSafety?.status === BehaviorScoreStatus.GOOD ? 'Good' : 'Low';
-    insightsData[2].positiveImage =
-      userData?.gender === 'Male'
-        ? require(menPositive)
-        : require(womenPositive);
-    insightsData[2].negativeImage =
-      userData?.gender === 'Male'
-        ? require(menNegative)
-        : require(womenNegative);
+    insightsData[2].positiveImage = isMale
+      ? require(menPositive)
+      : require(womenPositive);
+    insightsData[2].negativeImage = isMale
+      ? require(menNegative)
+      : require(womenNegative);
     setInsightsDataState([...insightsData]);
-  }, [behaviourScoreData?.sectionWiseScores, userData?.gender]);
+  }, [behaviourScoreData?.sectionWiseScores, isMale]);
 
   const onTapScoreDetails = () => {
     scoringCriteriaDetailSheetRef.current?.dismiss();
@@ -150,7 +151,7 @@ const ScoringCriteriaDetails = ({ onTapScore }: { onTapScore: () => void }) => {
             source={require('@images/behaviour-score/meter.webp')}
             style={styles.meterIcon}
           />
-          <StyledText variant="h3">Scoring criteria</StyledText>
+          <StyledText variant="h3">Rating criteria</StyledText>
         </View>
         <FlatList
           data={insightsDataState}
@@ -159,13 +160,14 @@ const ScoringCriteriaDetails = ({ onTapScore }: { onTapScore: () => void }) => {
             <InsightCard
               index={index}
               item={item}
-              onPress={() => onPressTile(item.type)}
+              onPress={() => onPressTile(item.type, item.title)}
             />
           )}
         />
       </View>
       <BottomSheet ref={scoringCriteriaDetailSheetRef}>
         <ScoringCriteriaDetailSheet
+          title={title}
           type={type}
           typeData={getType(type)}
           onClose={() => scoringCriteriaDetailSheetRef.current?.dismiss()}

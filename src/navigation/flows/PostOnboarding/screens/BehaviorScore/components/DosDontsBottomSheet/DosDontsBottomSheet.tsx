@@ -24,15 +24,10 @@ const DosDontsBottomSheet = ({ showDos }: Props) => {
       ? require('@images/behaviour-score/dos.webp')
       : require('@images/behaviour-score/dont.webp');
 
-  const scoreColor =
-    selectedIndex === 0
-      ? colors.semantics.aquaGreen
-      : colors.semantics.cinnamonRed;
-
   const title =
     selectedIndex === 0
-      ? `Gain points by following below steps`
-      : `Avoid these behavior`;
+      ? `You'll gain more points if you:`
+      : `You'll lose points if you:`;
 
   useEffect(() => {
     AnalyticsManager.logEvent({
@@ -47,7 +42,8 @@ const DosDontsBottomSheet = ({ showDos }: Props) => {
   const renderItem = ({ item }: { item: DosAndDontItem }) => {
     return (
       <ScoreCheckListTile
-        color={scoreColor}
+        highlightedWords={[]}
+        isGreen={selectedIndex === 0}
         score={item.value}
         title={item.title}
       />

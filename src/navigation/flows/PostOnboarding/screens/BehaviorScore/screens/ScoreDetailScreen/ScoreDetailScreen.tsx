@@ -45,7 +45,7 @@ const ScoreDetailScreen = ({ navigation }: Props) => {
   };
   const getFlagMessage = useCallback((progress: number) => {
     if (progress < 50) {
-      return 'Red flag alert: fix it';
+      return 'Red flag alert: needs fixing';
     } else if (progress >= 50 && progress <= 69) {
       return 'Giving red flag vibes';
     } else if (progress >= 70 && progress <= 84) {
@@ -58,14 +58,10 @@ const ScoreDetailScreen = ({ navigation }: Props) => {
   }, []);
 
   const renderItem = ({ item }: { item: RecentImpactsResponse }) => {
-    const scoreColor =
-      item.checklistState === 'GOOD'
-        ? colors.semantics.aquaGreen
-        : colors.semantics.cinnamonRed;
     return (
       <ScoreCheckListTile
-        color={scoreColor}
         highlightedWords={item.highlightedWords}
+        isGreen={item.checklistState === 'GOOD'}
         score={item.checklistScore ?? ''}
         title={item.tileText}
         varient="white"
@@ -182,7 +178,7 @@ const ScoreDetailScreen = ({ navigation }: Props) => {
             }
             onPress={navigateToPrevScreen}
           />
-          <OutlinedText variant="h2-pro">Score detail</OutlinedText>
+          <OutlinedText variant="h2-pro">Rating info</OutlinedText>
         </View>
         <ScrollView
           contentContainerStyle={styles.contentContainerStyle}
@@ -226,7 +222,7 @@ const ScoreDetailScreen = ({ navigation }: Props) => {
                 source={require('@images/behaviour-score/recent-score.webp')}
                 style={styles.recentIcon}
               />
-              <StyledText variant="h4">Recent score impact</StyledText>
+              <StyledText variant="h4">Recent rating impact</StyledText>
             </View>
             <FlatList
               contentContainerStyle={styles.listWrapper}
@@ -239,10 +235,14 @@ const ScoreDetailScreen = ({ navigation }: Props) => {
                 style={styles.seeAllButtonWrap}
                 onPress={onPressSeeAll}
               >
-                <StyledText style={styles.seeAllText} variant="b2-m">
+                <StyledText style={styles.seeAllText} variant="b1-m">
                   See all
                 </StyledText>
-                <ForwardIcon color={colors.primary.yaleBlue} size={12} />
+                <ForwardIcon
+                  color={colors.primary.yaleBlue}
+                  size={14}
+                  strokeWidth={2}
+                />
               </TouchableOpacity>
             </Show>
           </View>

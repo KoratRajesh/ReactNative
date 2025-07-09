@@ -11,7 +11,7 @@ const ExplainedBehaviourScoreSheet = () => {
       gender: data.gender,
     }),
   });
-  const info = `This tells you how you're doing on Schmooze – how swipe-savvy, profile-polished, and chat-charming you are.`;
+  const info = `It’s a score based on your profile, swipes and chat behavior. It shows how real, respectful, and responsive you are.`;
   return (
     <View style={styles.wrapper}>
       <FastImage
@@ -19,10 +19,10 @@ const ExplainedBehaviourScoreSheet = () => {
         style={styles.meterIcon}
       />
       <View style={styles.infoWrapper}>
-        <StyledText variant="h3">Behaviour score, explained!</StyledText>
+        <StyledText variant="h3">{`What's a profile rating?`}</StyledText>
         <HighlightedText
           color={colors.primary.blueShadesBlue_4}
-          coloredWords={['swipe', 'profile', 'chat']}
+          coloredWords={[]}
           style={styles.highlightedText}
           text={info}
         />
@@ -30,7 +30,7 @@ const ExplainedBehaviourScoreSheet = () => {
       <View style={styles.scoreLogicView}>
         <StyledText style={styles.scoreLogicText} variant="b1-mi">
           {userData?.gender === 'Male'
-            ? `Higher score = Higher chance to get more matches`
+            ? `Higher score = Higher chances of getting matched`
             : `Higher score = Higher chance to get quality matches`}
         </StyledText>
       </View>
