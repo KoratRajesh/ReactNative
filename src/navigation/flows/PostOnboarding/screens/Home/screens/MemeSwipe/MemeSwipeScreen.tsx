@@ -297,6 +297,8 @@ const MemeSwipeScreen = () => {
 
   const { mutate } = useSwipeContentMutation({
     onMutate: () => {
+      reportOptionsSheetRef.current?.dismiss();
+      memeOptionsSheetRef.current?.dismiss();
       Toast.show({
         type: 'warningToast',
         text1: 'The meme has been reported',

@@ -38,8 +38,10 @@ const MemeOptionsModal = ({
       top,
       left: modalProperties.coordinates.x,
       renderOptionsOnTop,
+      width: modalProperties.coordinates.width,
     };
   }, [
+    modalProperties.coordinates.width,
     modalProperties.coordinates.x,
     modalProperties.coordinates.y,
     optionsHeight,
@@ -90,7 +92,11 @@ const MemeOptionsModal = ({
       <Animated.View
         style={[
           styles.innerWrapper,
-          { top: memeWrapperStyles.top, left: memeWrapperStyles.left },
+          {
+            top: memeWrapperStyles.top,
+            left: memeWrapperStyles.left,
+            width: memeWrapperStyles.width,
+          },
           {
             flexDirection: memeWrapperStyles.renderOptionsOnTop
               ? 'column-reverse'
