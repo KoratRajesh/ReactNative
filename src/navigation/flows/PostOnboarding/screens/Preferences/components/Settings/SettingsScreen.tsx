@@ -1,3 +1,5 @@
+import Toast from 'react-native-toast-message';
+import * as Haptics from 'expo-haptics';
 import { AppState, ScrollView, View } from 'react-native';
 
 import { BottomSheetProvider, BottomSheetRef, Show } from '@components';
@@ -24,7 +26,6 @@ import {
   useUserDetailsMutation,
   useUserDetailsQuery,
 } from '@hooks';
-import { useIsFocused } from '@react-navigation/native';
 import { getAge } from '@utils';
 import { useNavigation } from '@react-navigation/native';
 import { dimensions } from '@foundation';
@@ -32,6 +33,7 @@ import { dimensions } from '@foundation';
 const SettingsScreen = ({
   scrollToPauseAccount = false,
   setSwipeEnabled,
+  setMatchWithGenders,
 }: Props) => {
   const scrollRef = useRef<ScrollView>(null);
 
@@ -58,22 +60,18 @@ const SettingsScreen = ({
     }, 500);
   }
 
-  const isFocused = useIsFocused();
-
   useEffect(() => {
     const subscribe = AppState.addEventListener('change', (e) => {
       if (e != 'active' && preferenceData) {
-        mutate(preferenceData);
-        setPreferenceData(undefined);
+        const matchPref = preferenceData.matchWithGenders?.length ?? 0;
+        if (matchPref > 0) {
+          mutate(preferenceData);
+          setPreferenceData(undefined);
+        }
       }
     });
     return subscribe.remove;
   }, [mutate, preferenceData]);
-
-  if (!isFocused && preferenceData) {
-    mutate(preferenceData);
-    setPreferenceData(undefined);
-  }
 
   const onChangeData = (data: PreferencePayload) => {
     setPreferenceData((prev) => {
@@ -86,11 +84,31 @@ const SettingsScreen = ({
             ...data,
           };
     });
+    setMatchWithGenders(data.matchWithGenders);
+    setSwipeEnabled(!!data.matchWithGenders?.length);
   };
+
+  const showToast = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    Toast.show({
+      visibilityTime: 3000,
+      type: 'infoIconToast',
+      props: {
+        text: `Select "match gender" to continue`,
+      },
+      position: 'bottom',
+    });
+  };
+
   useEffect(() => {
-    const listener = navigation.addListener('beforeRemove', () => {
+    const listener = navigation.addListener('beforeRemove', (e) => {
       if (preferenceData) {
-        mutate(preferenceData);
+        if (preferenceData.matchWithGenders?.length === 0) {
+          e.preventDefault();
+          showToast();
+        } else {
+          mutate(preferenceData);
+        }
       }
     });
     return listener;
