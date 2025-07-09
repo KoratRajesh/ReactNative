@@ -1,0 +1,316 @@
+import { ArrowIcon, BackWithShaftIcon, BaseButton, BottomModal, BottomModalRef, CrossIcon, OutlinedText, StyledText, TopNavIconButton } from '@components';
+import FastImage from '@d11/react-native-fast-image';
+import { borderRadii, colors, dimensions } from '@foundation';
+import { ProgressRing } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
+import { useNavigation } from '@react-navigation/native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Image, ImageBackground, Modal, TouchableOpacity, View } from 'react-native';
+import ImageCropPicker from 'react-native-image-crop-picker';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Camera, useCameraDevice } from 'react-native-vision-camera';
+import styles from '../flows/PostOnboarding/screens/ProfileVerification/screens/RekogVerification/styles';
+const aboutPhotoPicker = [
+    {
+        "title": "All processing happen on device",
+        "image": require("@assets/images/aiphotopicker/Delete.png"),
+    },
+    {
+        "title": "Schmooze don't store or see any data",
+        "image": require("@assets/images/aiphotopicker/disable.png"),
+    },
+    {
+        "title": "Reference photo will be deleted after adding or exiting",
+        "image": require("@assets/images/aiphotopicker/Device.png"),
+    }
+]
+const AiPhotoPickerInstructions: React.FC = () => {
+    const navigation = useNavigation();
+    const previouslyOpened = useRef<"camera" | "gallery">("camera");
+    const takeSelfiModalRef = useRef<BottomModalRef>(null);
+    const photoAssistantModalRef = useRef<BottomModalRef>(null);
+    const [isTakeSelfiModalVisible, setIsTakeSelfiModalVisible] = useState(false);
+    const { top } = useSafeAreaInsets();
+    const handleBackPress = () => {
+        navigation.goBack();
+    };
+    useEffect(() => {
+        setTimeout(() => {
+            takeSelfiModalRef.current?.present();
+        }, 1000)
+    }, [])
+    const openImagePicker = useCallback(async () => {
+        //TODO: complete this
+        try {
+            previouslyOpened.current = "gallery";
+            const image = await ImageCropPicker.openPicker({
+                mediaType: 'photo',
+                compressImageQuality: 0.95,
+
+                forceJpg: true,
+                smartAlbums: [
+                    'UserLibrary',
+                    'PhotoStream',
+                    'Panoramas',
+                    'Bursts',
+                    'CloudShared',
+                    'Screenshots',
+                    'Favorites',
+                    'RecentlyAdded',
+                ],
+            });
+            console.log(image);
+        } catch (error) {
+            console.log(error);
+        }
+    }, [])
+    const openCamera = useCallback(async () => {
+        //TOOD: complete this
+
+        previouslyOpened.current = "camera";
+        setIsTakeSelfiModalVisible(true);
+    }, [])
+    const capturePhoto = useCallback((photoPath: string) => {
+        console.log("Photo captured:", photoPath);
+        // TODO: Process the captured photo path here
+        // You might want to:
+        // 1. Navigate to next screen with photo
+        // 2. Upload/process the image
+        // 3. Validate the photo using AI
+
+        setIsTakeSelfiModalVisible(false);
+    }, [])
+
+    return (
+        <View style={{ flex: 1, backgroundColor: colors.background.arcticBlue, paddingTop: top, borderWidth: 1 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+
+                <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginLeft: dimensions[2] }}>
+                    <TopNavIconButton
+                        icon={<BackWithShaftIcon size={dimensions[4]} />}
+                        onPress={handleBackPress}
+                    />
+                    <OutlinedText variant="h1">
+                        Select photo
+                    </OutlinedText>
+                </View>
+                <View style={{
+                    width: dimensions[17],
+                    height: dimensions[17],
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                }}>
+                    <ProgressRing completePercent={33} style={{ width: dimensions[8], height: dimensions[8], position: "absolute", transform: [{ rotate: "260deg" }] }} />
+                    <StyledText variant="b2-m" style={{
+                        textAlign: "center",
+                        color: colors.primary.yaleBlue,
+                    }}>
+                        1/3
+                    </StyledText>
+                </View>
+            </View>
+            <View style={{ padding: dimensions[4], margin: dimensions[4], backgroundColor: colors.background.white, borderRadius: borderRadii.md, alignItems: "center", justifyContent: "center" }} >
+                <ImageBackground resizeMode='contain' source={require("@assets/images/aiphotopicker/select-photo-bg.png")} style={{ flex: 1, position: "absolute", top: -dimensions[4], left: 0, right: 0, height: 104, }} />
+                <Image source={require("@assets/images/aiphotopicker/ai-face.webp")} style={{ width: 100, height: 100, marginTop: dimensions[4] }} />
+                <View style={{ height: dimensions[8] }} />
+                <StyledText style={{ textAlign: "center" }} variant='h2'>
+                    Select one of your photo
+                </StyledText>
+                <View style={{ height: dimensions[4] }} />
+                <StyledText variant='b1-m' style={{
+                    textAlign: "center",
+                    color: colors.typography.onyx,
+                }}>
+                    We'll use your photo to find images of you in your library
+                </StyledText>
+                <View style={{ margin: dimensions[4], marginBottom: dimensions[2] }}>
+                    {aboutPhotoPicker.map((item, index) => {
+                        return (
+                            <View key={index} style={{ flexDirection: "row", alignItems: "center", justifyContent: "flex-start", paddingVertical: dimensions[4], borderTopWidth: index ? 1 : 0, borderTopColor: colors.divider.dividerWhiteDiv }}>
+                                <Image source={item.image} style={{ width: dimensions[4], height: dimensions[4], marginRight: dimensions[2] }} />
+                                <StyledText variant='b1-m' style={{
+                                    color: colors.typography.onyx,
+                                }}>
+                                    {`${item.title}`}
+                                </StyledText>
+                            </View>
+                        )
+                    })}
+                </View>
+                <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center" }}>
+                    <StyledText variant='b1-m' style={{
+                        color: colors.primary.yaleBlue,
+                    }}>
+                        How we use your photo{" "}
+                    </StyledText>
+                    <ArrowIcon color={colors.primary.yaleBlue} size={dimensions[3]} />
+                </View>
+                <View style={{ height: dimensions[8] }} />
+                <BaseButton
+                    icon={<Image source={require("@images/aiphotopicker/gallery-blank.png")} style={{ width: dimensions[4], height: dimensions[4] }} />}
+                    label="Pick one from gallery"
+                    size="lg"
+                    style={{ width: "100%" }}
+                    variant="blue"
+                    onPress={openImagePicker}
+                />
+                <View style={{ height: dimensions[6] }} />
+                <BaseButton
+                    icon={<Image source={require("@images/aiphotopicker/camera-blank.png")} style={{ width: dimensions[4], height: dimensions[4] }} />}
+                    label="Take a selfie"
+                    size="lg"
+                    style={{ width: "100%" }}
+                    variant="outline"
+                    onPress={openCamera}
+                />
+            </View>
+            <BottomModal ref={photoAssistantModalRef}>
+                <InappropriatePhotoModal openCamera={openCamera} openImagePicker={openImagePicker} previouslyOpened={previouslyOpened?.current} />
+            </BottomModal>
+            <Modal statusBarTranslucent animationType='slide' visible={isTakeSelfiModalVisible} onRequestClose={() => setIsTakeSelfiModalVisible(false)}>
+                <TakeSelfiModal onCapture={capturePhoto} onClose={() => setIsTakeSelfiModalVisible(false)} />
+            </Modal>
+
+        </View>
+    );
+};
+
+export default AiPhotoPickerInstructions;
+
+type InappropriatePhotoModalProp = {
+    openCamera: () => void;
+    openImagePicker: () => void;
+    previouslyOpened: "camera" | "gallery";
+}
+const InappropriatePhotoModal = ({ openCamera, openImagePicker, previouslyOpened }: InappropriatePhotoModalProp) => {
+    const tryAgain = useCallback(() => {
+        if (previouslyOpened === "camera") {
+            openCamera();
+        } else {
+            openImagePicker();
+        }
+    }, [previouslyOpened, openCamera, openImagePicker])
+    return (
+        <View style={{ backgroundColor: colors.background.white, borderRadius: borderRadii.md, alignItems: "center", justifyContent: "center", padding: dimensions[4] }}>
+            <Image source={require("@assets/images/aiphotopicker/inappropriate-photo.png")} style={{ width: 80, height: 80 }} />
+            <View style={{ height: dimensions[4] }} />
+            <StyledText style={{ textAlign: "center" }} variant='h3'>
+                We couldn&apos;t use this photo
+            </StyledText>
+            <View style={{ height: dimensions[3] }} />
+            <StyledText style={{ color: colors.typography.onyx, textAlign: "center" }} variant='b1-m'>
+                Ensure you pick your photo, face clearly visible with good lighting, no blurring
+            </StyledText>
+
+            <View style={{ height: dimensions[8] }} />
+            <BaseButton
+                icon={<Image source={require("@images/aiphotopicker/gallery-blank.png")} style={{ width: dimensions[4], height: dimensions[4] }} />}
+                label="Try again"
+                size="lg"
+                style={{ width: "100%" }}
+                variant="blue"
+                onPress={tryAgain}
+            />
+            <View style={{ height: dimensions[6] }} />
+            <TouchableOpacity style={{ flexDirection: "row", alignItems: "center" }} onPress={openCamera}>
+                <Image source={require("@assets/images/aiphotopicker/camera-blank.png")} style={{ width: dimensions[4], height: dimensions[4], marginRight: dimensions[2] }} />
+                <StyledText style={{ color: colors.primary.yaleBlue }} variant='b1-m'>
+                    Take a selfie
+                </StyledText>
+            </TouchableOpacity>
+        </View>
+    )
+}
+
+type TakeSelfiModalProp = {
+    onClose: () => void;
+    onCapture: (photoPath: string) => void;
+}
+const TakeSelfiModal = ({ onClose, onCapture }: TakeSelfiModalProp) => {
+    const { top } = useSafeAreaInsets();
+    const device = useCameraDevice('front');
+    const camera = useRef<Camera>(null);
+    const wrapperStyle = {
+        paddingTop: Math.max(top, dimensions[12]),
+    };
+
+    const handleCapture = useCallback(async () => {
+        if (!camera.current) {
+            console.log("Camera ref not available");
+            return;
+        }
+
+        try {
+            const photo = await camera.current.takePhoto({
+                flash: 'off',
+            });
+
+            onCapture(photo.path);
+        } catch (error) {
+            console.error('Failed to take photo:', error);
+        }
+    }, [onCapture]);
+    return (
+        <View style={styles.fallbackView}>
+            <View style={[styles.wrapper, wrapperStyle]}>
+                <View style={styles.header}>
+                    <TopNavIconButton
+                        icon={<CrossIcon size={dimensions[5]} />}
+                        onPress={onClose}
+                    />
+                    <OutlinedText>Take selfie</OutlinedText>
+                </View>
+                <View style={styles.innerWrapper}>
+                    <View style={styles.infoHeader}>
+                        <View style={styles.infoHeaderInside}>
+                            <StyledText style={styles.infoText} variant="h3">
+                                Center your face & capture
+                            </StyledText>
+                        </View>
+                        <FastImage
+                            resizeMode="contain"
+                            source={require('@assets/images/common/tooltip-green.webp')}
+                            style={styles.tooltipIcon}
+                        />
+                    </View>
+                    <View style={styles.cameraView}>
+                        {device ? (
+                            <Camera
+                                ref={camera}
+                                isActive
+                                photo
+                                device={device}
+                                style={styles.camera}
+                            />
+                        ) : null}
+                    </View>
+                </View>
+            </View>
+            <View style={{ margin: dimensions[4], backgroundColor: colors.primary.blueShadesBlue_11, borderRadius: borderRadii.md, alignItems: "flex-start", padding: dimensions[4] }}>
+
+                <View style={{ flexDirection: "row", alignItems: "center", }}>
+                    <Image source={require("@assets/images/aiphotopicker/incognito.png")} style={{ width: dimensions[4], height: dimensions[4], marginRight: dimensions[2] }} />
+                    <StyledText style={{ color: colors.typography.onyx }} variant='b1-m'>
+                        Don’t cover your face with a sunglasses or mask
+                    </StyledText>
+                </View>
+                <View style={{ height: dimensions[4] }} />
+                <View style={{ flexDirection: "row", alignItems: "center", }}>
+                    <Image source={require("@assets/images/aiphotopicker/tree.png")} style={{ width: dimensions[4], height: dimensions[4], marginRight: dimensions[2] }} />
+                    <StyledText style={{ color: colors.typography.onyx }} variant='b1-m'>
+                        Move to a well-lit place
+                    </StyledText>
+                </View>
+            </View>
+            <View style={styles.buttonWrapper}>
+                <BaseButton
+                    icon={<Image source={require("@images/aiphotopicker/gallery-blank.png")} style={{ width: dimensions[4], height: dimensions[4] }} />}
+                    label={`Capture`}
+                    size="lg"
+                    style={{ width: "100%" }}
+                    variant="blue"
+                    onPress={handleCapture}
+                />
+            </View>
+        </View>
+    )
+}

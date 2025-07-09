@@ -35,6 +35,7 @@ import {
   AppIntroVideoScreen,
 } from './screens';
 import { AlbumPickerScreen, MediaPicker } from '../Common';
+import AiPhotoPickerInstructions from '../../aiphotopicker/AiPhotoPickerInstructions';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { AppState, Linking, Modal } from 'react-native';
 import { CenterModal, CenterModalRef } from '@components';
@@ -397,6 +398,10 @@ const OnboardingFlow = ({ onComplete }: Props) => {
               options={{
                 gestureEnabled: false,
               }}
+            />
+            <OnboardingFlowStack.Screen
+              component={AiPhotoPickerInstructions}
+              name="AiPhotoPickerInstructions"
             />
           </OnboardingFlowStack.Navigator>
         </ReplyProvider>

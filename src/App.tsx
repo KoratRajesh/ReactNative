@@ -20,6 +20,7 @@ import { useInit, useUserDetailsQuery } from '@hooks';
 import { GrowthBookProvider } from '@growthbook/growthbook-react';
 import growthbook from '@api/utils/GrowthBook';
 import AnimatedLottieView from 'lottie-react-native';
+import { navigateToAiPhotoPickerInstructions } from '@navigation/NavigationService';
 if (__DEV__) {
   import('../reactotron.config');
   LogBox.ignoreAllLogs();
@@ -66,6 +67,18 @@ const App = () => {
       }
     }
   }, [isInitComplete, userData]);
+
+  // Navigate to AiPhotoPickerInstructions screen on app start
+  useEffect(() => {
+    if (isInitComplete) {
+      // Add a small delay to ensure navigation is ready
+      const timer = setTimeout(() => {
+        navigateToAiPhotoPickerInstructions();
+      }, 1000);
+
+      return () => clearTimeout(timer);
+    }
+  }, [isInitComplete]);
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.common.white }}>

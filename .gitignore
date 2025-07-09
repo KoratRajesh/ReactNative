@@ -31,3 +31,5 @@ build/generated/
 # Lock files
 yarn.lock
 ios/Podfile.lock
+
+.editorconfig

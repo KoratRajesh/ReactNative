@@ -10,6 +10,8 @@ import {
   WeMetQuestionSheet,
 } from '../Common';
 
+import AiPhotoPickerInstructions from '../../aiphotopicker/AiPhotoPickerInstructions';
+
 import {
   AllChatsScreen,
   ArchivedChatsScreen,
@@ -381,6 +383,10 @@ const screenConfig = [
   {
     name: 'BehaviorScore',
     component: BehaviorScoreScreen,
+  },
+  {
+    name: 'AiPhotoPickerInstructions',
+    component: AiPhotoPickerInstructions,
   },
 ] as const;
 

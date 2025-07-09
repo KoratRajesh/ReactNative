@@ -41,6 +41,7 @@ export const OnboardingFlowRoutes = [
   'UnderageBlockerScreen',
   'NotificationPermission',
   'AppIntroVideo',
+  'AiPhotoPickerInstructions',
 ] as const;
 export type OnboardingFlowRoute = typeof OnboardingFlowRoutes[number];
 
@@ -106,4 +107,5 @@ export type OnboardingFlowStackParamList = {
   UnderageBlockerScreen: undefined;
   NotificationPermission: undefined;
   CameraCapture: { callback: (uri: string) => void };
+  AiPhotoPickerInstructions: undefined;
 };

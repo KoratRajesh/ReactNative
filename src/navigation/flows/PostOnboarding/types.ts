@@ -78,6 +78,7 @@ const PostOnboardingFlowRoutes = [
   'Preferences',
   'MemePersonalityInsights',
   'MediaPreviews',
+  'AiPhotoPickerInstructions',
 ] as const;
 
 type ShareableItem = {
@@ -215,6 +216,7 @@ type PostOnboardingFlowStackParamList = {
     profileNudgePrompted?: boolean;
   };
   BehaviorScore: NavigatorScreenParams<BehaviorScoreScreenStackParamList>;
+  AiPhotoPickerInstructions: undefined;
 };
 
 type ChatroomInterventionData = {
