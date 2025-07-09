@@ -85,22 +85,22 @@ const BehaviorScoreToast = ({
   const [newScore, setNewScore] = useState<number>(progress);
   useEffect(() => {
     if (progress == null || increasedBy == null) return;
-    const totalScore = progress + increasedBy;
+    const startValue = progress;
+    const endValue = progress + increasedBy;
     const startTimestamp = { current: 0 };
-    let lastValue = progress;
+    let lastValue = startValue;
     const step = (timestamp: number) => {
       if (!startTimestamp.current) startTimestamp.current = timestamp;
+
       const elapsed = timestamp - startTimestamp.current;
-      const value = Math.min(
-        totalScore,
-        Math.floor(
-          (elapsed / animationDuration) * (totalScore - progress) + progress
-        )
+      const progressRatio = Math.min(elapsed / animationDuration, 1);
+      const currentValue = Math.round(
+        startValue + (endValue - startValue) * progressRatio
       );
-      if (value !== lastValue) {
-        setNewScore(value);
+      if (currentValue !== lastValue) {
+        setNewScore(currentValue);
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-        lastValue = value;
+        lastValue = currentValue;
       }
       if (elapsed < animationDuration) {
         requestAnimationFrame(step);
