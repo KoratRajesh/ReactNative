@@ -65,6 +65,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Positions } from '@components/shared/SortableList/config';
 import FastImage from '@d11/react-native-fast-image';
 import { useFeatureValue } from '@growthbook/growthbook-react';
+import OptionsModal from '@navigation/aiphotopicker/OptionsModal';
 const PhotoUploadScreen = ({
   incognitoStatus,
   navigateToMediaPicker,
@@ -74,6 +75,7 @@ const PhotoUploadScreen = ({
   showPicker,
   flow,
 }: Props) => {
+  const optionsModalRef = useRef<BottomModalRef>(null);
   const userType = useFeatureValue('onboarding-photo-upload', 0);
   console.log('userType', userType);
   const queryClient = useQueryClient();
@@ -775,7 +777,7 @@ const PhotoUploadScreen = ({
   };
   const handlePlusButtonPress = () => {
     //TODO aamir handle aipicker
-    userType === 2 ? galleryPress() : onPressPlusButton();
+    optionsModalRef.current?.present();
   };
 
   const photoRenderer = () => {
@@ -947,6 +949,17 @@ const PhotoUploadScreen = ({
           <PhotoAssistantModal onPress={onPhotoAssistantContinue} />
         </BottomModal>
       </ScreenFrame>
+      <OptionsModal
+        ref={optionsModalRef}
+        onAiPhotoPress={() => {
+          optionsModalRef.current?.dismiss();
+          // TODO navigate to select photo screen
+        }}
+        onGalleryPress={() => {
+          optionsModalRef.current?.dismiss();
+          userType === 2 ? galleryPress() : onPressPlusButton();
+        }}
+      />
     </BottomSheetProvider>
   );
 };
