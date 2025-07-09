@@ -12,7 +12,7 @@ const styles = StyleSheet.create({
     transform: [{ rotate: '-90deg' }],
   },
   wrapper: {
-    aspectRatio: 1 / 1,
+    aspectRatio: 1,
     flex: 1,
     transform: [{ rotate: '90deg' }],
   },

@@ -22,7 +22,7 @@ const GradientProgressRing = ({
 }: Props) => {
   const radius = 61;
   const circumference = 2 * Math.PI * radius;
-  const center = 64;
+  const center = 65;
   const strokeWidth = 8;
 
   const progress = useSharedValue(0);
@@ -69,7 +69,7 @@ const GradientProgressRing = ({
 
   return (
     <View style={[styles.wrapper, style]}>
-      <Svg fill="none" viewBox="0 0 128 128">
+      <Svg fill="none" viewBox="0 0 130 130">
         <Defs>
           {segments.map((seg, i) => (
             <LinearGradient
