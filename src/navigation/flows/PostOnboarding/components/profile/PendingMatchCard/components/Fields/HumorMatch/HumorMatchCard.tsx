@@ -1,9 +1,12 @@
-import { useContext, useMemo, useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { BottomSheet, BottomSheetRef, Show, StyledText } from '@components';
+import FastImage from '@d11/react-native-fast-image';
+import { colors } from '@foundation';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { LinearGradient } from 'expo-linear-gradient';
 import AnimatedLottieView from 'lottie-react-native';
-import { BottomSheet, BottomSheetRef, Show, StyledText } from '@components';
-import { colors } from '@foundation';
+import { useContext, useMemo, useRef, useState } from 'react';
+import { Pressable, View } from 'react-native';
+import { ComplimentSectionContext } from '../../CardContent/CardContent';
 import ComplimentSection from '../../ComplimentSection';
 import {
   BothVibeGradientHeader,
@@ -12,11 +15,8 @@ import {
   PovCardsPreview,
   StackCardsSliderView,
 } from './components';
-import type { Props } from './types';
 import { styles } from './styles';
-import FastImage from '@d11/react-native-fast-image';
-import { ComplimentSectionContext } from '../../CardContent/CardContent';
-import { AnalyticsManager, EventEnum } from '@managers';
+import type { Props } from './types';
 
 const POV_INFO_BG = ['#194649', '#13233B'];
 const HumorMatchCard = ({
@@ -102,14 +102,6 @@ const HumorMatchCard = ({
   };
   const [currentInsight, setCurrentInsight] = useState(0);
 
-  const [isCardLongPressed, setIsCardLongPressed] = useState(false);
-  const onHoldCard = () => {
-    setIsCardLongPressed(true);
-  };
-  const onReleaseCard = () => {
-    setIsCardLongPressed(false);
-  };
-
   const onTapLockedInsight = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.POV2,
@@ -145,8 +137,10 @@ const HumorMatchCard = ({
         />
         <AnimatedLottieView
           autoPlay
+          cacheComposition
+          hardwareAccelerationAndroid
           loop
-          cacheComposition={false}
+          resizeMode="cover"
           source={assetMap[variant].vibecheckShimmer}
           style={styles.vibeCheckLottie}
         />
@@ -189,9 +183,7 @@ const HumorMatchCard = ({
                 ? styles.vibeInfoViewTopCorner
                 : styles.vibeInfoViewAllCorner
             }
-            onLongPress={onHoldCard}
-            onPressIn={onHoldCard}
-            onPressOut={onReleaseCard}
+            onPress={onTapStackCard}
           >
             <LinearGradient
               colors={POV_INFO_BG}
@@ -210,11 +202,9 @@ const HumorMatchCard = ({
               </Show>
               <View style={styles.stackCardsWrap}>
                 <StackCardsSliderView
-                  isCardLongPressed={isCardLongPressed}
                   isPovCardVisible={!isPreviewOpen && isPovCardVisible}
                   povDetails={povDetails}
                   setCurrentInsight={setCurrentInsight}
-                  variant={variant}
                   version={version}
                   onPress={onTapStackCard}
                 />

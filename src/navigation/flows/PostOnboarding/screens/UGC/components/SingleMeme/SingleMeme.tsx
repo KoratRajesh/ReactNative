@@ -1,8 +1,3 @@
-import { useCallback, useRef, useState } from 'react';
-import { Animated, Pressable, StyleSheet, View } from 'react-native';
-import AnimatedLottieView from 'lottie-react-native';
-import { ResizeMode, VideoRef } from 'react-native-video';
-import FastImage from '@d11/react-native-fast-image';
 import {
   MuteIcon,
   NoAudioIcon,
@@ -11,15 +6,20 @@ import {
   UnMuteIcon,
   VideoContent,
 } from '@components';
+import FastImage from '@d11/react-native-fast-image';
 import { colors, dimensions } from '@foundation';
 import { useVideoPlayQuery } from '@hooks';
+import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { queryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
-import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
+import AnimatedLottieView from 'lottie-react-native';
+import { useCallback, useRef, useState } from 'react';
+import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import { ResizeMode, VideoRef } from 'react-native-video';
 
-import { Props } from './types';
-import styles from './styles';
 import { Blurhash } from 'react-native-blurhash';
+import styles from './styles';
+import { Props } from './types';
 const SingleMeme = ({
   mediaType,
   contentBlurhash,
@@ -122,8 +122,9 @@ const SingleMeme = ({
         <View style={styles.loaderWrapper}>
           <AnimatedLottieView
             autoPlay
+            cacheComposition
+            hardwareAccelerationAndroid
             loop
-            cacheComposition={false}
             source={require('@lottie/common/loader.json')}
             style={styles.lottie}
           />

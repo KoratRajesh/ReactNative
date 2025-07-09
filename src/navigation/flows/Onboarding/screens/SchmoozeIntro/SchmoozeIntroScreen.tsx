@@ -1,17 +1,17 @@
-import { Dimensions, Animated as RNAnimated, View } from 'react-native';
 import { ScreenFrame, StyledText } from '@components';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSendFacebookEventMutation, useUserDetailsQuery } from '@hooks';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Dimensions, Animated as RNAnimated, View } from 'react-native';
 
-import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
-import { AnalyticsManager } from '@managers';
-import AnimatedLottieView from 'lottie-react-native';
 import FastImage from '@d11/react-native-fast-image';
+import { AnalyticsManager } from '@managers';
+import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import { Gender } from '@types';
 import { LinearGradient } from 'expo-linear-gradient';
+import AnimatedLottieView from 'lottie-react-native';
 import { ProgressRing } from './components';
-import { Props } from './types';
 import styles from './styles';
+import { Props } from './types';
 
 const introLottie = {
   Female: require('@lottie/Onboarding/women-intro.json'),
@@ -204,7 +204,8 @@ const SchmoozeIntroScreen = ({ navigation }: Props) => {
         />
         <AnimatedLottieView
           autoPlay
-          cacheComposition={false}
+          cacheComposition
+          hardwareAccelerationAndroid
           source={introLottie[useIntroLottie()]}
           style={styles.bglottie}
         />
@@ -230,11 +231,12 @@ const SchmoozeIntroScreen = ({ navigation }: Props) => {
             />
           </View>
           <StyledText style={styles.weCuratingText} variant="h3">
-            We’re curating profiles just for you—based on
+            We're curating profiles just for you—based on
           </StyledText>
           <AnimatedLottieView
             ref={profilePrefLocRef}
-            cacheComposition={false}
+            cacheComposition
+            hardwareAccelerationAndroid
             loop={false}
             source={require('@lottie/Onboarding/profile-pref-loc.json')}
             style={styles.profilePrefLoclottie}

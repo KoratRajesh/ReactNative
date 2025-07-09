@@ -1,8 +1,8 @@
-import { View, Pressable } from 'react-native';
-import { Props } from './types';
-import styles from './styles';
 import AnimatedLottieView from 'lottie-react-native';
 import { useEffect, useRef } from 'react';
+import { Pressable, View } from 'react-native';
+import styles from './styles';
+import { Props } from './types';
 
 const MemeReactionsBar = ({ onLolPress, onMehPress, onRelatePress }: Props) => {
   const lottieRef = useRef<AnimatedLottieView>(null);
@@ -18,7 +18,8 @@ const MemeReactionsBar = ({ onLolPress, onMehPress, onRelatePress }: Props) => {
           <AnimatedLottieView
             ref={lottieRef}
             autoPlay
-            cacheComposition={false}
+            cacheComposition
+            hardwareAccelerationAndroid
             loop={false}
             source={require('@lottie/meme-swipe/meh.json')}
             speed={0.5}
@@ -28,7 +29,8 @@ const MemeReactionsBar = ({ onLolPress, onMehPress, onRelatePress }: Props) => {
         <Pressable style={styles.buttonWrapper} onPress={onRelatePress}>
           <AnimatedLottieView
             autoPlay
-            cacheComposition={false}
+            cacheComposition
+            hardwareAccelerationAndroid
             loop={false}
             source={require('@lottie/meme-swipe/relate.json')}
             style={styles.lottie}
@@ -37,7 +39,8 @@ const MemeReactionsBar = ({ onLolPress, onMehPress, onRelatePress }: Props) => {
         <Pressable style={styles.buttonWrapper} onPress={onLolPress}>
           <AnimatedLottieView
             autoPlay
-            cacheComposition={false}
+            cacheComposition
+            hardwareAccelerationAndroid
             loop={false}
             source={require('@lottie/meme-swipe/lol.json')}
             style={styles.lottie}

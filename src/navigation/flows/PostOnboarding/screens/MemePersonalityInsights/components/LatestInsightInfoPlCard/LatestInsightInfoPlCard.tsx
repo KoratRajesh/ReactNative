@@ -1,4 +1,3 @@
-import { AnalyticsManager, EventEnum } from '@managers';
 import {
   ArrowIcon,
   BottomSheetRef,
@@ -8,26 +7,27 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { LatestInsightAddToProfileProps, Props } from './types';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import { Modal, Pressable, View } from 'react-native';
-import ViewShot, { captureRef } from 'react-native-view-shot';
 import {
   useFetchMyProfileMemeInsightsQuery,
   useInsightShareUrlMutation,
   usePaginatedMemeInsightsQuery,
 } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { useMemo, useRef, useState } from 'react';
+import { Modal, Pressable, View } from 'react-native';
+import ViewShot, { captureRef } from 'react-native-view-shot';
+import { LatestInsightAddToProfileProps, Props } from './types';
 
-import AnimatedLottieView from 'lottie-react-native';
+import { uploadImageToS3 } from '@api';
 import FastImage from '@d11/react-native-fast-image';
+import { colors } from '@foundation';
 import { LinearGradient } from 'expo-linear-gradient';
+import AnimatedLottieView from 'lottie-react-native';
 import PersonalityInsightsMainCard from '../PersonalityInsightsMainCard';
 import PersonalityInsightsShareSheet from '../PersonalityInsightsShareSheet';
 import SwipeMemesToRevealView from '../SwipeMemesToRevealView';
-import { colors } from '@foundation';
 import styles from './styles';
-import { uploadImageToS3 } from '@api';
 
 const FIXED_HEIGHT = 44;
 
@@ -255,13 +255,12 @@ const LatestInsightAddToProfileCard = ({
         />
         <View style={styles.titleWrap}>
           <StyledText style={styles.titleText} variant="h4">
-            {`${
-              isAddedInProfile
+            {`${isAddedInProfile
                 ? 'Show off your personality'
                 : isRelatable
-                ? 'Show your personality to matches'
-                : 'Is this really you?'
-            }`}
+                  ? 'Show your personality to matches'
+                  : 'Is this really you?'
+              }`}
           </StyledText>
           <Show when={!hideNewTag}>
             <View style={styles.newTag}>
@@ -347,7 +346,7 @@ const LatestInsightAddToProfileCard = ({
           insightId: insight.id,
           shareUrl: shareImageUrl,
         }}
-        onSubmit={() => {}}
+        onSubmit={() => { }}
         onDismiss={() => {
           shareBottomSheetRef.current?.dismiss();
         }}
@@ -362,8 +361,9 @@ const LatestInsightAddToProfileCard = ({
           <View style={styles.loaderBg} />
           <AnimatedLottieView
             autoPlay
+            cacheComposition
+            hardwareAccelerationAndroid
             loop
-            cacheComposition={false}
             source={require('@lottie/common/loader.json')}
             style={styles.loaderLottie}
           />

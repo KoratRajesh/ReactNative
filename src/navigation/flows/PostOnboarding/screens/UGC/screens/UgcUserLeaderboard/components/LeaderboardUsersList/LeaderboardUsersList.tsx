@@ -1,13 +1,13 @@
+import { LeaderboardUser } from '@api/v1/ugc/types';
 import { Show, StyledText } from '@components';
+import FastImage from '@d11/react-native-fast-image';
+import { colors } from '@foundation';
+import { useFetchFcLeaderboardData } from '@hooks';
+import { getFormattedDate } from '@utils';
+import AnimatedLottieView from 'lottie-react-native';
+import { useCallback, useMemo } from 'react';
 import { FlatList, View } from 'react-native';
 import styles from './styles';
-import { colors } from '@foundation';
-import { useCallback, useMemo } from 'react';
-import FastImage from '@d11/react-native-fast-image';
-import { useFetchFcLeaderboardData } from '@hooks';
-import AnimatedLottieView from 'lottie-react-native';
-import { getFormattedDate } from '@utils';
-import { LeaderboardUser } from '@api/v1/ugc/types';
 
 const MIN_DAY = 3;
 const today = new Date();
@@ -38,22 +38,22 @@ const LeaderboardUsersList = () => {
     const myRank = myUserInfo?.rank;
     const myRankData = myUserInfo
       ? {
-          leaderboardId: 0,
-          userId: myUserInfo.userId,
-          score: myUserInfo.score,
-          totalUploads: myUserInfo.totalUploads,
-          shares: myUserInfo.shares,
-          bookmarks: myUserInfo.bookmarks,
-          usersReached: myUserInfo.usersReached,
-          scoreDisplay: myUserInfo.scoreDisplay,
-          totalUploadsDisplay: myUserInfo.totalUploadsDisplay,
-          sharesDisplay: myUserInfo.sharesDisplay,
-          bookmarksDisplay: myUserInfo.bookmarksDisplay,
-          usersReachedDisplay: myUserInfo.usersReachedDisplay,
-          rank: myUserInfo.rank,
-          profilePhoto: myUserInfo.profileImage,
-          name: myUserInfo.name,
-        }
+        leaderboardId: 0,
+        userId: myUserInfo.userId,
+        score: myUserInfo.score,
+        totalUploads: myUserInfo.totalUploads,
+        shares: myUserInfo.shares,
+        bookmarks: myUserInfo.bookmarks,
+        usersReached: myUserInfo.usersReached,
+        scoreDisplay: myUserInfo.scoreDisplay,
+        totalUploadsDisplay: myUserInfo.totalUploadsDisplay,
+        sharesDisplay: myUserInfo.sharesDisplay,
+        bookmarksDisplay: myUserInfo.bookmarksDisplay,
+        usersReachedDisplay: myUserInfo.usersReachedDisplay,
+        rank: myUserInfo.rank,
+        profilePhoto: myUserInfo.profileImage,
+        name: myUserInfo.name,
+      }
       : null;
     const shouldAddFallback = !isUserInTop10 && typeof myRank === 'number';
     const finalList: LeaderboardUser[] =
@@ -99,8 +99,8 @@ const LeaderboardUsersList = () => {
             source={
               userData?.profilePhoto
                 ? {
-                    uri: userData.profilePhoto,
-                  }
+                  uri: userData.profilePhoto,
+                }
                 : require('@images/UGCFlow/turtle.webp')
             }
           />
@@ -130,8 +130,9 @@ const LeaderboardUsersList = () => {
           <View style={styles.waitingLottieWrap}>
             <AnimatedLottieView
               autoPlay
+              cacheComposition
+              hardwareAccelerationAndroid
               loop
-              cacheComposition={false}
               source={require('@lottie/ugc/waiting.json')}
               style={styles.waitingLottie}
             />

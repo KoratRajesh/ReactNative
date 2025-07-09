@@ -1,7 +1,7 @@
 import AnimatedLottieView from 'lottie-react-native';
+import { forwardRef } from 'react';
 import { View } from 'react-native';
 import styles from './styles';
-import { forwardRef } from 'react';
 
 const LoaderModal = forwardRef<AnimatedLottieView>((_, ref) => {
   return (
@@ -9,8 +9,9 @@ const LoaderModal = forwardRef<AnimatedLottieView>((_, ref) => {
       <View style={styles.backgroundWrapper} />
       <AnimatedLottieView
         ref={ref}
+        cacheComposition
+        hardwareAccelerationAndroid
         loop
-        cacheComposition={false}
         source={require('@lottie/common/loader.json')}
         style={styles.lottie}
       />

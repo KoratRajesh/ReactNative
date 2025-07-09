@@ -1,7 +1,3 @@
-import { useEffect, useRef, useState } from 'react';
-import AnimatedLottieView from 'lottie-react-native';
-import { View, Animated, Pressable, StyleSheet } from 'react-native';
-import { ImpactFeedbackStyle, impactAsync } from 'expo-haptics';
 import {
   BaseButton,
   BottomSheetProvider,
@@ -9,12 +5,16 @@ import {
   CrossIcon,
   Show,
 } from '@components';
-import type { Props } from './types';
-import { RelateCard } from './components';
-import styles from './styles';
-import { MemeShareSheet } from '../Home/screens/MemeSwipe/components';
 import { colors } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { ImpactFeedbackStyle, impactAsync } from 'expo-haptics';
+import AnimatedLottieView from 'lottie-react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import { MemeShareSheet } from '../Home/screens/MemeSwipe/components';
+import { RelateCard } from './components';
+import styles from './styles';
+import type { Props } from './types';
 
 const RelateScreen = ({ navigation, route }: Props) => {
   const { memeInfo } = route.params;
@@ -104,7 +104,8 @@ const RelateScreen = ({ navigation, route }: Props) => {
       <View style={{ flex: 1 }}>
         <AnimatedLottieView
           ref={backgroundRef}
-          cacheComposition={false}
+          cacheComposition
+          hardwareAccelerationAndroid
           loop={false}
           resizeMode="cover"
           source={require('@lottie/meme-swipe/Backgroundd.json')}
@@ -113,7 +114,8 @@ const RelateScreen = ({ navigation, route }: Props) => {
         <AnimatedLottieView
           ref={lottieRef}
           autoPlay
-          cacheComposition={false}
+          cacheComposition
+          hardwareAccelerationAndroid
           resizeMode="cover"
           source={require('@lottie/meme-swipe/Wave.json')}
           style={[

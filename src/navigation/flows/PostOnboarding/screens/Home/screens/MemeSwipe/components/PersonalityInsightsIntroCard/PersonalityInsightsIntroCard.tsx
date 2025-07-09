@@ -1,17 +1,17 @@
 import * as Haptics from 'expo-haptics';
 
-import AnimatedLottieView from 'lottie-react-native';
-import FastImage from '@d11/react-native-fast-image';
-import { PostOnboardingNavigationProp } from '@navigation/flows/PostOnboarding/types';
-import { Props } from './types';
-import { QueryKeyGenerator } from '@utils';
 import { StyledText } from '@components';
+import FastImage from '@d11/react-native-fast-image';
+import { useSwipeContentMutation } from '@hooks';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
+import { PostOnboardingNavigationProp } from '@navigation/flows/PostOnboarding/types';
+import { useQueryClient } from '@providers';
+import { useNavigation } from '@react-navigation/native';
+import { QueryKeyGenerator } from '@utils';
+import AnimatedLottieView from 'lottie-react-native';
 import { View } from 'react-native';
 import styles from './styles';
-import { useNavigation } from '@react-navigation/native';
-import { useQueryClient } from '@providers';
-import { useSwipeContentMutation } from '@hooks';
+import { Props } from './types';
 
 const PersonalityInsightsIntroCard = ({ isFirst }: Props) => {
   const navigation = useNavigation<PostOnboardingNavigationProp>();
@@ -49,8 +49,9 @@ const PersonalityInsightsIntroCard = ({ isFirst }: Props) => {
           Meme science at work, decoding your personality...
         </StyledText>
         <AnimatedLottieView
+          cacheComposition
+          hardwareAccelerationAndroid
           autoPlay={isFirst}
-          cacheComposition={false}
           loop={false}
           source={require('@lottie/personality-insights/countdown.json')}
           style={styles.lottie}

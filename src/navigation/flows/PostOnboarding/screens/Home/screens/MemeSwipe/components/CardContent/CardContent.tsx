@@ -1,13 +1,13 @@
-import { View } from 'react-native';
+import { Show, VideoContent } from '@components';
 import FastImage from '@d11/react-native-fast-image';
+import { useVideoPlayQuery } from '@hooks';
+import { useIsFocused } from '@react-navigation/native';
+import AnimatedLottieView from 'lottie-react-native';
+import { forwardRef, useRef, useState } from 'react';
+import { View } from 'react-native';
+import { OnProgressData, ResizeMode, VideoRef } from 'react-native-video';
 import styles from './styles';
 import type { Props } from './types';
-import { useVideoPlayQuery } from '@hooks';
-import { forwardRef, useRef, useState } from 'react';
-import { Show, VideoContent } from '@components';
-import AnimatedLottieView from 'lottie-react-native';
-import { OnProgressData, ResizeMode, VideoRef } from 'react-native-video';
-import { useIsFocused } from '@react-navigation/native';
 
 const CardContent = forwardRef<VideoRef, Props>(
   (
@@ -65,8 +65,9 @@ const CardContent = forwardRef<VideoRef, Props>(
           <View style={styles.loaderWrapper}>
             <AnimatedLottieView
               autoPlay
+              cacheComposition
+              hardwareAccelerationAndroid
               loop
-              cacheComposition={false}
               source={require('@lottie/common/loader.json')}
               style={styles.lottie}
             />

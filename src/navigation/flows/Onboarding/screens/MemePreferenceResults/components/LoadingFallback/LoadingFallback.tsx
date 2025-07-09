@@ -1,7 +1,7 @@
-import { View } from 'react-native';
 import { StyledText } from '@components';
-import styles from './styles';
 import AnimatedLottieView from 'lottie-react-native';
+import { View } from 'react-native';
+import styles from './styles';
 
 const LoadingFallback = () => {
   return (
@@ -12,7 +12,8 @@ const LoadingFallback = () => {
       <View>
         <AnimatedLottieView
           autoPlay
-          cacheComposition={false}
+          cacheComposition
+          hardwareAccelerationAndroid
           source={require('@lottie/meme-preference-results/flying-doge-circle.json')}
           style={styles.lottie}
         />
