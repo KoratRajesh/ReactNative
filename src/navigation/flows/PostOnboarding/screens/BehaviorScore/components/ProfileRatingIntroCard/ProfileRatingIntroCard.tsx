@@ -9,6 +9,7 @@ import AnimatedLottieView from 'lottie-react-native';
 import { useUserDetailsQuery } from '@hooks';
 import GradientProgressRing from '../GradientProgressRing';
 import { useNavigation } from '@react-navigation/native';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const duration = 3000;
 const ProfileRatingIntroCard = ({ isFirstCard }: Props) => {
@@ -31,6 +32,10 @@ const ProfileRatingIntroCard = ({ isFirstCard }: Props) => {
   }, [isFirstCard, progressAnim]);
 
   const onPressCheckYourRating = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.IntroProfileRating,
+      eventName: 'Meme',
+    });
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
     navigation.navigate('UserProfile', {
       screen: 'UserProfileOverview',

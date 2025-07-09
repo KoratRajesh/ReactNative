@@ -24,6 +24,7 @@ import {
   useUserDetailsQuery,
 } from '@hooks';
 import FastImage from '@d11/react-native-fast-image';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const duration = 600;
 const BehaviorScoreIntroModal = ({ position, onPress }: Props) => {
@@ -59,6 +60,13 @@ const BehaviorScoreIntroModal = ({ position, onPress }: Props) => {
   }, [fadeAnim]);
 
   useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.IntroProfileRating,
+      eventName: 'landing page appeared',
+    });
+  }, []);
+
+  useEffect(() => {
     const timeout = setTimeout(() => {
       const todayDate = new Date().toISOString().split('T')[0];
       initMutate({
@@ -71,6 +79,13 @@ const BehaviorScoreIntroModal = ({ position, onPress }: Props) => {
     }, 1000);
     return () => clearTimeout(timeout);
   }, [initMutate]);
+
+  const sendEventIntroFinish = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.IntroProfileRating,
+      eventName: 'intro finished',
+    });
+  };
 
   useEffect(() => {
     if (!isTapToReveal) return;
@@ -107,6 +122,7 @@ const BehaviorScoreIntroModal = ({ position, onPress }: Props) => {
       setTimeout(() => {
         setShowScoreLogic(true);
         setShowSeeProfileBtn(true);
+        sendEventIntroFinish();
 
         Animated.parallel([
           Animated.timing(logicTextOpacity, {
@@ -149,6 +165,10 @@ const BehaviorScoreIntroModal = ({ position, onPress }: Props) => {
   ]);
 
   const onPressTapToReveal = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.IntroProfileRating,
+      eventName: 'landing page: clicked',
+    });
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
     setIsTapToReveal(true);
   };
