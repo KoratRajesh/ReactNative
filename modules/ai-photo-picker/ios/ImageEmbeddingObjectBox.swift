@@ -9,12 +9,12 @@ import ObjectBox
 
 // objectbox: entity
 class ImageEmbedding {
-    var id: Id = 0
-    var name:String = ""
-    var galleryFacePath:String = ""
-    var galleryImagePath:String = ""
-    var providedImagePath:String = ""
-    var providedFacePath:String = ""
+    public var id: Id = 0
+    public var name:String = ""
+    public var galleryFacePath:String = ""
+    public var galleryImagePath:String = ""
+    public var providedImagePath:String = ""
+    public var providedFacePath:String = ""
     
   // objectbox:hnswIndex: dimensions=512, distanceType="cosine"
   var embeddings: [Float]? = []

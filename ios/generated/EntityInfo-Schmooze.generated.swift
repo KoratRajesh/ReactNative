@@ -34,7 +34,7 @@ extension ImageEmbedding: ObjectBox.EntityInspectable {
         try entityBuilder.addProperty(name: "providedImagePath", type: PropertyType.string, id: 5, uid: 5398823489404877312)
         try entityBuilder.addProperty(name: "providedFacePath", type: PropertyType.string, id: 6, uid: 6957322327403151104)
         try entityBuilder.addProperty(name: "embeddings", type: PropertyType.floatVector, flags: [.indexed], id: 7, uid: 8597909330622762240, indexId: 1, indexUid: 4444803889733752320)
-            .hnswParams(dimensions: 2, neighborsPerNode: nil, indexingSearchCount: nil, flags: nil, distanceType: HnswDistanceType.cosine, reparationBacklinkProbability: nil, vectorCacheHintSizeKB: nil)
+            .hnswParams(dimensions: 512, neighborsPerNode: nil, indexingSearchCount: nil, flags: nil, distanceType: HnswDistanceType.cosine, reparationBacklinkProbability: nil, vectorCacheHintSizeKB: nil)
         try entityBuilder.addProperty(name: "createdAt", type: PropertyType.date, id: 8, uid: 7273836943710205696)
 
         try entityBuilder.lastProperty(id: 8, uid: 7273836943710205696)

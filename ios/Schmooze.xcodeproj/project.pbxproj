@@ -7,7 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		03ABA504786523491A6496C0 /* EntityInfo-Schmooze.generated.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E8ED75352BAB08268F6FD98 /* EntityInfo-Schmooze.generated.swift */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		25329E582DEDBD3100684CC9 /* SplashViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25329E572DEDBD2E00684CC9 /* SplashViewController.swift */; };
 		25329E5A2DEDBE0B00684CC9 /* lottieSplashScreenIos.json in Resources */ = {isa = PBXBuildFile; fileRef = 25329E592DEDBE0B00684CC9 /* lottieSplashScreenIos.json */; };
@@ -21,6 +20,8 @@
 		821B0FCD2E12826600E7E943 /* TensorFlowLiteManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 821B0FCC2E12826600E7E943 /* TensorFlowLiteManager.swift */; };
 		821C503D2E152CFC00C51DE0 /* facenet512_optimized.tflite in Resources */ = {isa = PBXBuildFile; fileRef = 821C503C2E152CFC00C51DE0 /* facenet512_optimized.tflite */; };
 		82411FFC2E0D73930099EF0F /* Objectbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82411FFB2E0D73890099EF0F /* Objectbox.swift */; };
+		82621EA82E1D501200F25CEE /* SharedObjectBoxManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82621EA72E1D501200F25CEE /* SharedObjectBoxManager.swift */; };
+		82621EAA2E1D506300F25CEE /* EntityInfo-Schmooze.generated.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82621EA92E1D506300F25CEE /* EntityInfo-Schmooze.generated.swift */; };
 		8F528B6DA56BBB955FACB07A /* Pods_Schmooze.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 20ED0FB6890DBFBF2FECC58E /* Pods_Schmooze.framework */; };
 		A12DEF61FBE04C40A2441B37 /* notif_sound.wav in Resources */ = {isa = PBXBuildFile; fileRef = FF19B42DB8464B5EBE5E6A31 /* notif_sound.wav */; };
 		BB2F792D24A3F905000567C9 /* Expo.plist in Resources */ = {isa = PBXBuildFile; fileRef = BB2F792C24A3F905000567C9 /* Expo.plist */; };
@@ -47,8 +48,9 @@
 		821B0FCC2E12826600E7E943 /* TensorFlowLiteManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TensorFlowLiteManager.swift; sourceTree = "<group>"; };
 		821C503C2E152CFC00C51DE0 /* facenet512_optimized.tflite */ = {isa = PBXFileReference; lastKnownFileType = file; name = facenet512_optimized.tflite; path = Schmooze/facenet512_optimized.tflite; sourceTree = "<group>"; };
 		82411FFB2E0D73890099EF0F /* Objectbox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Objectbox.swift; sourceTree = "<group>"; };
+		82621EA72E1D501200F25CEE /* SharedObjectBoxManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SharedObjectBoxManager.swift; path = "../modules/ai-photo-picker/ios/SharedObjectBoxManager.swift"; sourceTree = "<group>"; };
+		82621EA92E1D506300F25CEE /* EntityInfo-Schmooze.generated.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "EntityInfo-Schmooze.generated.swift"; path = "generated/EntityInfo-Schmooze.generated.swift"; sourceTree = "<group>"; };
 		8F057127CD7B7369D8A5D510 /* Pods-Schmooze.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Schmooze.debug.xcconfig"; path = "Target Support Files/Pods-Schmooze/Pods-Schmooze.debug.xcconfig"; sourceTree = "<group>"; };
-		9E8ED75352BAB08268F6FD98 /* EntityInfo-Schmooze.generated.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "EntityInfo-Schmooze.generated.swift"; sourceTree = "<group>"; };
 		AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = SplashScreen.storyboard; path = Schmooze/SplashScreen.storyboard; sourceTree = "<group>"; };
 		BB2F792C24A3F905000567C9 /* Expo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Expo.plist; sourceTree = "<group>"; };
 		BFE7D65EFBF145E1996ED676 /* EmbraceInitializer.swift */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = sourcecode.swift; name = EmbraceInitializer.swift; path = Schmooze/EmbraceInitializer.swift; sourceTree = "<group>"; };
@@ -76,7 +78,10 @@
 			isa = PBXGroup;
 			children = (
 				82411FFB2E0D73890099EF0F /* Objectbox.swift */,
+				821B0FCA2E12826100E7E943 /* ImageEmbeddingObjectBox.swift */,
+				82621EA72E1D501200F25CEE /* SharedObjectBoxManager.swift */,
 				25329E572DEDBD2E00684CC9 /* SplashViewController.swift */,
+				82621EA92E1D506300F25CEE /* EntityInfo-Schmooze.generated.swift */,
 				259C09EF2DE719C300DF234C /* Embrace-Info.plist */,
 				821C503C2E152CFC00C51DE0 /* facenet512_optimized.tflite */,
 				259CD42E2DE7056300917B64 /* EmbraceInitializer.swift */,
@@ -108,7 +113,6 @@
 			isa = PBXGroup;
 			children = (
 				821B0FC82E127DCB00E7E943 /* MobileFaceNetImpl.swift */,
-				821B0FCA2E12826100E7E943 /* ImageEmbeddingObjectBox.swift */,
 				821B0FCC2E12826600E7E943 /* TensorFlowLiteManager.swift */,
 				821B0FC52E127CA400E7E943 /* MobileFaceNet.h */,
 				821B0FC62E127CA400E7E943 /* MobileFaceNet.mm */,
@@ -177,7 +181,6 @@
 		C356B254F3A656E5B5CD1D15 /* generated */ = {
 			isa = PBXGroup;
 			children = (
-				9E8ED75352BAB08268F6FD98 /* EntityInfo-Schmooze.generated.swift */,
 			);
 			path = generated;
 			sourceTree = "<group>";
@@ -592,16 +595,17 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				82621EAA2E1D506300F25CEE /* EntityInfo-Schmooze.generated.swift in Sources */,
 				821B0FCD2E12826600E7E943 /* TensorFlowLiteManager.swift in Sources */,
 				F11748422D0307B40044C1D9 /* AppDelegate.swift in Sources */,
 				82411FFC2E0D73930099EF0F /* Objectbox.swift in Sources */,
+				82621EA82E1D501200F25CEE /* SharedObjectBoxManager.swift in Sources */,
 				821B0FC72E127CA400E7E943 /* MobileFaceNet.mm in Sources */,
 				821B0FCB2E12826100E7E943 /* ImageEmbeddingObjectBox.swift in Sources */,
 				7D9785A25765C5FCC25D0842 /* ExpoModulesProvider.swift in Sources */,
 				EB6EC120B7EC4BB7AE94F09D /* EmbraceInitializer.swift in Sources */,
 				821B0FC92E127DD500E7E943 /* MobileFaceNetImpl.swift in Sources */,
 				25329E582DEDBD3100684CC9 /* SplashViewController.swift in Sources */,
-				03ABA504786523491A6496C0 /* EntityInfo-Schmooze.generated.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -748,10 +752,7 @@
 				LIBRARY_SEARCH_PATHS = "$(SDKROOT)/usr/lib/swift\"$(inherited)\"";
 				MTL_ENABLE_DEBUG_INFO = YES;
 				ONLY_ACTIVE_ARCH = YES;
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					" ",
-				);
+				OTHER_LDFLAGS = "$(inherited)  ";
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
@@ -817,10 +818,7 @@
 				);
 				LIBRARY_SEARCH_PATHS = "$(SDKROOT)/usr/lib/swift\"$(inherited)\"";
 				MTL_ENABLE_DEBUG_INFO = NO;
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					" ",
-				);
+				OTHER_LDFLAGS = "$(inherited)  ";
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				USE_HERMES = true;

@@ -58,42 +58,39 @@ public class SharedObjectBoxManager {
     /**
      * Save an ImageEmbedding entity
      */
-//    public static func saveImageEmbedding(_ embedding: ImageEmbedding) throws {
-//        guard let box = getImageEmbeddingBox() else {
-//            throw ObjectBoxError.storeNotInitialized
-//        }
-//        try box.put(embedding)
-//        print("SharedObjectBoxManager: Saved ImageEmbedding with ID \(embedding.id)")
-//    }
+    static func saveImageEmbedding(_ embedding: ImageEmbedding) throws {
+       guard let store = getStore() else {
+           throw ObjectBoxError.storeNotInitialized
+       }
+       try store.box(for: ImageEmbedding.self).put(embedding)
+       print("SharedObjectBoxManager: Saved ImageEmbedding with ID \(embedding.id)")
+   }
     
     /**
      * Find similar ImageEmbeddings using HNSW vector search
      */
-//    public static func findSimilarImageEmbeddings(
-//        to queryEmbeddings: [Float], 
-//        maxResults: Int = 10,
-//        scoreThreshold: Double = 0.7
-//    ) throws -> [(ImageEmbedding, Double)] {
-//        guard let box = getImageEmbeddingBox() else {
-//            throw ObjectBoxError.storeNotInitialized
-//        }
-//        
-//        // Create HNSW query for similarity search
-//        let query = try box.query {
-//            ImageEmbedding.embeddings.nearestNeighbors(
-//                queryVector: queryEmbeddings,
-//                maxResultCount: UInt32(maxResults)
-//            )
-//        }
-//        
-//        // Execute the query and get results with scores
-//        let resultsWithScores = try query.findWithScores()
-//        
-//        // Filter by score threshold and return as tuples
-//        return resultsWithScores
-//            .filter { $0.score >= scoreThreshold }
-//            .map { ($0.object, $0.score) }
-//    }
+static func findSimilarImageEmbeddings(
+       to queryEmbeddings: [Float], 
+       maxResults: Int = 10,
+       scoreThreshold: Double = 0.7
+   ) throws -> [(ImageEmbedding, Double)] {
+       guard let store = getStore() else {
+           throw ObjectBoxError.storeNotInitialized
+       }
+       
+       // Create HNSW query for similarity search
+       let query = try store.box(for: ImageEmbedding.self).query {
+         ImageEmbedding.embeddings.nearestNeighbors(queryVector:queryEmbeddings , maxCount: 10)
+       }.build()
+       
+       // Execute the query and get results with scores
+      let resultsWithScores = try query.findWithScores()
+       
+       // Filter by score threshold and return as tuples
+       return resultsWithScores
+           .filter { $0.score >= scoreThreshold }
+           .map { ($0.object, $0.score) }
+   }
     
     /**
      * Remove all ImageEmbeddings

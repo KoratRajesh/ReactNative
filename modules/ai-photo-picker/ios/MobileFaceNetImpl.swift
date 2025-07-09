@@ -269,7 +269,7 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
               timeToGetDataFromDb: timeToGetDataFromDb,
               timeToScanGallery: timeTakenToScanGallery
           )
-          print("data",results.map({result in result.matchedImagePath}))
+//          print("data",results.map({result in result.matchedImagePath}))
           return results.map { result in result.matchedImagePath }
           
       } catch {
@@ -1163,8 +1163,16 @@ class FaceNet {
         // Store embeddings with metadata
         let key = "\(galleryImagePath)_\(galleryFacePath)"
         storedEmbeddings[key] = embeddings
-        
-        // You might want to persist this to disk or database
+        do {
+            try SharedObjectBoxManager.saveImageEmbedding(ImageEmbedding(name: "", galleryFacePath: galleryFacePath, galleryImagePath: galleryImagePath, providedImagePath: providedImagePath, providedFacePath: providedFacePath, embeddings: embeddings, createdAt: Date()))
+            print(
+                "saved to object box"
+            )
+        }
+        catch {
+            print("error saving to object box: \(error)")
+        }
+            // You might want to persist this to disk or database
         print("Stored embeddings for: \(key)")
     }
     
