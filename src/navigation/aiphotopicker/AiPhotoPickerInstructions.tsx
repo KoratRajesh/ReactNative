@@ -13,7 +13,7 @@ import FastImage from '@d11/react-native-fast-image';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { ProgressRing } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
 import { useNavigation } from '@react-navigation/native';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import {
   Alert,
   Image,
@@ -48,7 +48,6 @@ const aboutPhotoPicker = [
 const AiPhotoPickerInstructions: React.FC = () => {
   const navigation = useNavigation();
   const previouslyOpened = useRef<'camera' | 'gallery'>('camera');
-  const takeSelfiModalRef = useRef<BottomModalRef>(null);
   const photoAssistantModalRef = useRef<BottomModalRef>(null);
   const [isTakeSelfiModalVisible, setIsTakeSelfiModalVisible] = useState(false);
   const { top } = useSafeAreaInsets();
@@ -56,11 +55,6 @@ const AiPhotoPickerInstructions: React.FC = () => {
   const handleBackPress = () => {
     navigation.goBack();
   };
-  useEffect(() => {
-    setTimeout(() => {
-      takeSelfiModalRef.current?.present();
-    }, 1000);
-  }, []);
   const openImagePicker = useCallback(async () => {
     //TODO: complete this
     try {

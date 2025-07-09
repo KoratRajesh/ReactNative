@@ -18,8 +18,4 @@ export const navigate = (routeName: string, params?: any) => {
   }
 };
 
-export const navigateToAiPhotoPickerInstructions = () => {
-  navigate('AiPhotoPickerInstructions');
-};
-
 export const getNavigationRef = () => navigationRef;

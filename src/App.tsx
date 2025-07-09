@@ -1,26 +1,25 @@
 import * as Updates from 'expo-updates';
 
+import growthbook from '@api/utils/GrowthBook';
+import { Show } from '@components';
+import { colors, dimensions } from '@foundation';
+import { GrowthBookProvider } from '@growthbook/growthbook-react';
+import { useInit, useUserDetailsQuery } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { Navigator } from '@navigation';
+import DeepLinking from '@navigation/DeepLinking';
+import { navigate } from '@navigation/NavigationService';
+import crashlytics from '@react-native-firebase/crashlytics';
+import AnimatedLottieView from 'lottie-react-native';
+import React, { useEffect } from 'react';
 import {
   LogBox,
   Platform,
+  SafeAreaView,
   StatusBar,
   UIManager,
   View,
-  SafeAreaView,
 } from 'react-native';
-import React, { useEffect } from 'react';
-import { AnalyticsManager } from '@managers';
-import DeepLinking from '@navigation/DeepLinking';
-import { EventEnum } from '@managers';
-import { Navigator } from '@navigation';
-import { Show } from '@components';
-import { colors, dimensions } from '@foundation';
-import crashlytics from '@react-native-firebase/crashlytics';
-import { useInit, useUserDetailsQuery } from '@hooks';
-import { GrowthBookProvider } from '@growthbook/growthbook-react';
-import growthbook from '@api/utils/GrowthBook';
-import AnimatedLottieView from 'lottie-react-native';
-import { navigateToAiPhotoPickerInstructions } from '@navigation/NavigationService';
 if (__DEV__) {
   import('../reactotron.config');
   LogBox.ignoreAllLogs();
@@ -73,7 +72,7 @@ const App = () => {
     if (isInitComplete) {
       // Add a small delay to ensure navigation is ready
       const timer = setTimeout(() => {
-        navigateToAiPhotoPickerInstructions();
+        navigate('FullGalleryAccess');
       }, 1000);
 
       return () => clearTimeout(timer);

@@ -1,15 +1,31 @@
 import * as Haptics from 'expo-haptics';
 
+import { CenterModal, CenterModalRef } from '@components';
+import { useAppAssets, useFetchInitData, useUserDetailsQuery } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  CommonActions,
+  EventArg,
+  useNavigation,
+} from '@react-navigation/native';
+import { UserInfoStorageKeys, primitiveStorage } from '@storage';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState, Linking, Modal } from 'react-native';
+import AiPhotoPickerInstructions from '../../aiphotopicker/AiPhotoPickerInstructions';
+import { AlbumPickerScreen, MediaPicker } from '../Common';
+import { NoInternetModal, StepOnboardModal } from './components';
 import {
   AddPromptsScreen,
   AgeBlockerScreen,
   AgeFormScreen,
+  AppIntroVideoScreen,
   ArtistPreferencesScreen,
   CameraCaptureScreen,
   CsAdminMessagesScreen,
   DatingIntentionScreen,
   GenderFormScreen,
   IncognitoScreen,
+  IntroVibeCheckScreen,
   LocationBlockerScreen,
   MatchPreferencesInitScreen,
   MatchPreferencesScreen,
@@ -28,36 +44,21 @@ import {
   ProfessionScreen,
   PromptsScreen,
   RejectedPhotoUploadScreen,
+  SchmoozeIntroScreen,
   SchmoozerScreen,
   WatchlistPreferencesScreen,
-  SchmoozeIntroScreen,
-  IntroVibeCheckScreen,
-  AppIntroVideoScreen,
 } from './screens';
-import { AlbumPickerScreen, MediaPicker } from '../Common';
-import AiPhotoPickerInstructions from '../../aiphotopicker/AiPhotoPickerInstructions';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { AppState, Linking, Modal } from 'react-native';
-import { CenterModal, CenterModalRef } from '@components';
-import {
-  CommonActions,
-  EventArg,
-  useNavigation,
-} from '@react-navigation/native';
 import { NavigationProp, OnboardingFlowStackParamList, Props } from './types';
-import { NoInternetModal, StepOnboardModal } from './components';
-import { UserInfoStorageKeys, primitiveStorage } from '@storage';
-import { useAppAssets, useFetchInitData, useUserDetailsQuery } from '@hooks';
-import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { FinishOnboardingProvider } from './providers';
+import { FullGalleryAccess } from '@navigation/aiphotopicker';
 import NetInfo from '@react-native-community/netinfo';
-import { ReplyProvider } from '../PostOnboarding/screens/ChatMessages/providers';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import navigatorOptions from '../navigatorOptions';
 import { preloadImages } from '@utils';
-import { progressMap } from './hooks/progressMap';
+import navigatorOptions from '../navigatorOptions';
+import { ReplyProvider } from '../PostOnboarding/screens/ChatMessages/providers';
 import { useProfileProgress } from './hooks';
+import { progressMap } from './hooks/progressMap';
+import { FinishOnboardingProvider } from './providers';
 
 const OnboardingFlowStack =
   createNativeStackNavigator<OnboardingFlowStackParamList>();
@@ -402,6 +403,10 @@ const OnboardingFlow = ({ onComplete }: Props) => {
             <OnboardingFlowStack.Screen
               component={AiPhotoPickerInstructions}
               name="AiPhotoPickerInstructions"
+            />
+            <OnboardingFlowStack.Screen
+              component={FullGalleryAccess}
+              name="FullGalleryAccess"
             />
           </OnboardingFlowStack.Navigator>
         </ReplyProvider>

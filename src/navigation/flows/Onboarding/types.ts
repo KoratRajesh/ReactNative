@@ -42,6 +42,7 @@ export const OnboardingFlowRoutes = [
   'NotificationPermission',
   'AppIntroVideo',
   'AiPhotoPickerInstructions',
+  'FullGalleryAccess',
 ] as const;
 export type OnboardingFlowRoute = typeof OnboardingFlowRoutes[number];
 
