@@ -1,8 +1,9 @@
 import { borderRadii, colors } from '@foundation';
 
+import { StyledText } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import { Reaction } from '@types';
-import { StyledText } from '@components';
+import { getSafeEmoji } from '@utils';
 import { View } from 'react-native';
 
 const BubbleReaction = ({
@@ -78,7 +79,7 @@ const BubbleReaction = ({
               top: 2,
             }}
           >
-            {String.fromCodePoint(parseInt(a.includes('0x') ? a : '0x' + a))}
+            {getSafeEmoji(a)}
           </StyledText>
         );
       })}
