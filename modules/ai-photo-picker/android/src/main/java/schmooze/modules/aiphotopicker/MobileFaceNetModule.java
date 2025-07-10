@@ -1,4 +1,4 @@
-package com.schmoozeapps.schmooze;
+package schmooze.modules.aiphotopicker;
 
 import android.content.ContentUris;
 import android.content.Context;
@@ -13,15 +13,15 @@ import android.graphics.Paint;
 import android.net.Uri;
 import android.provider.MediaStore;
 import android.util.Base64;
-
+import android.content.res.AssetManager;
 import androidx.annotation.NonNull;
 
 import com.facebook.react.bridge.Promise;
-import com.facebook.react.bridge.ReactApplicationContext;
-import com.facebook.react.bridge.ReactContextBaseJavaModule;
-import com.facebook.react.bridge.ReactMethod;
-import com.facebook.react.module.annotations.ReactModule;
-import com.facebook.react.modules.core.RCTNativeAppEventEmitter;
+// import com.facebook.react.bridge.ReactApplicationContext;
+// import com.facebook.react.bridge.ReactContextBaseJavaModule;
+// import com.facebook.react.bridge.ReactMethod;
+// import com.facebook.react.module.annotations.ReactModule;
+// import com.facebook.react.modules.core.RCTNativeAppEventEmitter;
 import java.io.ByteArrayOutputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -62,12 +62,12 @@ import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-@ReactModule(name = MobileFaceNetModule.NAME)
-public class MobileFaceNetModule extends ReactContextBaseJavaModule {
-    public static final String NAME = "MobileFaceNet";
+// @ReactModule(name = MobileFaceNetModule.NAME)
+public class MobileFaceNetModule  {
+    // public static final String NAME = "MobileFaceNet";
 
     private MobileFaceNet mobileFaceNet;
-
+    private Context context;    
     // Producer-Consumer Architecture Data Structures
     public static class ImageProcessingTask {
         public final String imagePath;
@@ -253,65 +253,60 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
         }
     }
 
-    public MobileFaceNetModule(ReactApplicationContext reactContext) {
-        super(reactContext);
+    public MobileFaceNetModule(AssetManager assetManager, Context context) {
+        // super(reactContext);
         try {
-            mobileFaceNet = new MobileFaceNet(reactContext.getAssets());
+            mobileFaceNet = new MobileFaceNet(assetManager);
+            this.context = context;
         } catch (IOException e) {
             e.printStackTrace();
         }
     }
 
-    @Override
-    @NonNull
-    public String getName() {
-        return NAME;
-    }
-
     private void emitProgressEvent(String eventName, WritableMap data) {
-        try {
-            ReactApplicationContext reactContext = getReactApplicationContext();
-            if (reactContext != null) {
-                System.out.println(
-                        ">>emitProgressEvent--Emitting event: " + eventName + " with data: " + data.toString());
+        // try {
+        //     ReactApplicationContext reactContext = getReactApplicationContext();
+        //     if (reactContext != null) {
+        //         System.out.println(
+        //                 ">>emitProgressEvent--Emitting event: " + eventName + " with data: " + data.toString());
 
-                // For New Architecture, use RCTNativeAppEventEmitter
-                Handler mainHandler = new Handler(Looper.getMainLooper());
-                mainHandler.post(() -> {
-                    try {
-                        reactContext
-                                .getJSModule(RCTNativeAppEventEmitter.class)
-                                .emit(eventName, data);
-                        System.out.println(
-                                ">>emitProgressEvent--Event emitted successfully with RCTNativeAppEventEmitter: "
-                                        + eventName);
-                    } catch (Exception e) {
-                        System.err.println(
-                                ">>emitProgressEvent--Error with RCTNativeAppEventEmitter, trying DeviceEventManagerModule: "
-                                        + e.getMessage());
+        //         // For New Architecture, use RCTNativeAppEventEmitter
+        //         Handler mainHandler = new Handler(Looper.getMainLooper());
+        //         mainHandler.post(() -> {
+        //             try {
+        //                 reactContext
+        //                         .getJSModule(RCTNativeAppEventEmitter.class)
+        //                         .emit(eventName, data);
+        //                 System.out.println(
+        //                         ">>emitProgressEvent--Event emitted successfully with RCTNativeAppEventEmitter: "
+        //                                 + eventName);
+        //             } catch (Exception e) {
+        //                 System.err.println(
+        //                         ">>emitProgressEvent--Error with RCTNativeAppEventEmitter, trying DeviceEventManagerModule: "
+        //                                 + e.getMessage());
 
-                        // Fallback to old approach
-                        try {
-                            reactContext
-                                    .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter.class)
-                                    .emit(eventName, data);
-                            System.out.println(
-                                    ">>emitProgressEvent--Event emitted successfully with DeviceEventManagerModule: "
-                                            + eventName);
-                        } catch (Exception e2) {
-                            System.err.println(
-                                    ">>emitProgressEvent--Both event emission methods failed: " + e2.getMessage());
-                            e2.printStackTrace();
-                        }
-                    }
-                });
-            } else {
-                System.err.println(">>emitProgressEvent--ReactApplicationContext is null");
-            }
-        } catch (Exception e) {
-            System.err.println(">>emitProgressEvent--Error emitting progress event: " + e.getMessage());
-            e.printStackTrace();
-        }
+        //                 // Fallback to old approach
+        //                 try {
+        //                     reactContext
+        //                             .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter.class)
+        //                             .emit(eventName, data);
+        //                     System.out.println(
+        //                             ">>emitProgressEvent--Event emitted successfully with DeviceEventManagerModule: "
+        //                                     + eventName);
+        //                 } catch (Exception e2) {
+        //                     System.err.println(
+        //                             ">>emitProgressEvent--Both event emission methods failed: " + e2.getMessage());
+        //                     e2.printStackTrace();
+        //                 }
+        //             }
+        //         });
+        //     } else {
+        //         System.err.println(">>emitProgressEvent--ReactApplicationContext is null");
+        //     }
+        // } catch (Exception e) {
+        //     System.err.println(">>emitProgressEvent--Error emitting progress event: " + e.getMessage());
+        //     e.printStackTrace();
+        // }
     }
 
     public static List<String> getTop500ImagePaths(Context context) {
@@ -499,8 +494,8 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
 
     }
 
-    @ReactMethod
-    public void compare(String providedImagePath, Promise promise) {
+    // @ReactMethod
+    public void compare(String providedImagePath, Promise promise,Context context) {
         mobileFaceNet.removeEmbeddings();
 
         try {
@@ -536,7 +531,7 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
 
             // Get gallery images
             long galleryScanStartTime = System.currentTimeMillis();
-            List<String> imagePaths = getTop500ImagePaths(getReactApplicationContext());
+            List<String> imagePaths = getTop500ImagePaths(context);
             double timeTakenToScanGalleryInSec = (double) (System.currentTimeMillis() - galleryScanStartTime) / 1000;
             System.out.println(">>compare--Found " + imagePaths.size() + " gallery images");
 
@@ -1154,7 +1149,7 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
                         + (bitmap != null ? bitmap.getWidth() + "x" + bitmap.getHeight() : "null"));
                 return bitmap;
             } else if (encodedString.startsWith("file://") || encodedString.startsWith("content://")) {
-                Context context = getReactApplicationContext();
+                // Context context = getReactApplicationContext();
                 Uri uri = Uri.parse(encodedString);
 
                 try (InputStream inputStream = context.getContentResolver().openInputStream(uri)) {
@@ -1228,7 +1223,7 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
         }
 
         try {
-            Context context = getReactApplicationContext();
+            // Context context = getReactApplicationContext();
 
             // Use internal storage directory for app-specific files
             File directory = new File(context.getFilesDir(), "face_images");
@@ -1707,7 +1702,7 @@ public class MobileFaceNetModule extends ReactContextBaseJavaModule {
     }
 
     // Add cleanup method to the module
-    @ReactMethod
+    // @ReactMethod
     public void cleanup() {
         try {
             // Cleanup face detector

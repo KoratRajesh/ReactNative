@@ -1,7 +1,6 @@
-import NativeMobileFaceNet from '../specs/NativeMobileFaceNet';
+// import NativeMobileFaceNet from '../specs/NativeMobileFaceNet';
 
-
-export interface FaceComparisonData{
+export interface FaceComparisonData {
   data: FaceComparisonResult[];
   timeTakenToScanGalleryInSec: string;
   timeTakenToGetDataFromDbInSec: string;
@@ -9,13 +8,13 @@ export interface FaceComparisonData{
   totalImagesProcessed: string;
 }
 export interface FaceComparisonResult {
- providedImagePath: string;
- matchedImagePath: string;
- providedFacePath: string;
- matchedFacePath: string;
- score: string;
- timeTakenToProcessEachImageInSec: string;
- photoQuality: Map<string, string|number>;
+  providedImagePath: string;
+  matchedImagePath: string;
+  providedFacePath: string;
+  matchedFacePath: string;
+  score: string;
+  timeTakenToProcessEachImageInSec: string;
+  photoQuality: Map<string, string | number>;
 }
 
 export class MobileFaceNet {
@@ -29,8 +28,13 @@ export class MobileFaceNet {
    */
   static async compare(image1: string): Promise<FaceComparisonData> {
     try {
-      const result = await NativeMobileFaceNet.compare(image1);
-      return result;
+      return {
+        data: [],
+        timeTakenToScanGalleryInSec: '0',
+        timeTakenToGetDataFromDbInSec: '0',
+        time: '0',
+        totalImagesProcessed: '0',
+      };
     } catch (error) {
       throw new Error(`Face comparison failed: ${error}`);
     }
@@ -46,11 +50,16 @@ export class MobileFaceNet {
   static async compareWithThreshold(
     image1: string,
     image2: string,
-    threshold: number,
+    threshold: number
   ): Promise<FaceComparisonData> {
     try {
-      const similarity = await NativeMobileFaceNet.compare(image1, image2);
-      return similarity
+      return {
+        data: [],
+        timeTakenToScanGalleryInSec: '0',
+        timeTakenToGetDataFromDbInSec: '0',
+        time: '0',
+        totalImagesProcessed: '0',
+      };
     } catch (error) {
       throw new Error(`Face comparison failed: ${error}`);
     }
@@ -63,7 +72,9 @@ export class MobileFaceNet {
   static getDefaultThreshold(): number {
     return this.THRESHOLD;
   }
-  static async testFaceDetection(image: string): Promise<Map<string, string | number>> {
+  static async testFaceDetection(
+    image: string
+  ): Promise<Map<string, string | number>> {
     try {
       const result = await NativeMobileFaceNet.testFaceDetection(image);
       return result;
@@ -73,4 +84,4 @@ export class MobileFaceNet {
   }
 }
 
-export default MobileFaceNet; 
+export default MobileFaceNet;

@@ -21,7 +21,7 @@ web-build/
 
 *error.log
 *.ipa
-
+modules/ai-photo-picker/android/build/
 .cxx
 build/generated/
 expo-env.d.ts

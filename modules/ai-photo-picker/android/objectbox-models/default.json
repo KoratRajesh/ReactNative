@@ -1,0 +1,74 @@
+{
+  "_note1": "KEEP THIS FILE! Check it into a version control system (VCS) like git.",
+  "_note2": "ObjectBox manages crucial IDs for your object model. See docs for details.",
+  "_note3": "If you have VCS merge conflicts, you must resolve them according to ObjectBox docs.",
+  "entities": [
+    {
+      "id": "1:4831689631091658335",
+      "lastPropertyId": "9:4568190068936678708",
+      "name": "ImageEmbeddingsObjectBox",
+      "properties": [
+        {
+          "id": "1:2278048895649463800",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:1730414799633339799",
+          "name": "name",
+          "type": 9
+        },
+        {
+          "id": "3:8790486704823716557",
+          "name": "galleryFacePath",
+          "type": 9
+        },
+        {
+          "id": "4:5316728831562942265",
+          "name": "galleryImagePath",
+          "type": 9
+        },
+        {
+          "id": "5:690158762756037056",
+          "name": "provideImagePath",
+          "type": 9
+        },
+        {
+          "id": "6:4543060329655036946",
+          "name": "providedFacePath",
+          "type": 9
+        },
+        {
+          "id": "7:6024895784351158258",
+          "name": "embeddings",
+          "indexId": "1:1684881999147783424",
+          "type": 28,
+          "flags": 8
+        },
+        {
+          "id": "8:3516611820063284952",
+          "name": "createdAt",
+          "type": 10
+        },
+        {
+          "id": "9:4568190068936678708",
+          "name": "timeTakenToProcessEachImage",
+          "type": 6
+        }
+      ],
+      "relations": []
+    }
+  ],
+  "lastEntityId": "1:4831689631091658335",
+  "lastIndexId": "1:1684881999147783424",
+  "lastRelationId": "0:0",
+  "lastSequenceId": "0:0",
+  "modelVersion": 5,
+  "modelVersionParserMinimum": 5,
+  "retiredEntityUids": [],
+  "retiredIndexUids": [],
+  "retiredPropertyUids": [],
+  "retiredRelationUids": [],
+  "version": 1
+}

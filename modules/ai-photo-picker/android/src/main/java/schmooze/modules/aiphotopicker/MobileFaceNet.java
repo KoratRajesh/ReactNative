@@ -1,4 +1,4 @@
-package com.schmoozeapps.schmooze;
+package schmooze.modules.aiphotopicker;
 
 import android.content.res.AssetFileDescriptor;
 import android.content.res.AssetManager;
@@ -195,4 +195,4 @@ public class MobileFaceNet {
             interpreter.close();
         }
     }
-}
+} 

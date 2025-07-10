@@ -1,5 +1,6 @@
 apply plugin: 'com.android.library'
-
+apply plugin: "io.objectbox"
+apply plugin: "com.facebook.react"
 group = 'schmooze.modules.aiphotopicker'
 version = '0.7.2'
 
@@ -37,7 +38,19 @@ android {
     versionCode 1
     versionName "0.7.2"
   }
+  ext.objectboxVersion = "4.3.0"
   lintOptions {
     abortOnError false
   }
+}
+
+dependencies {
+    implementation("com.facebook.react:react-android")
+    implementation 'com.google.mlkit:vision-common:17.3.0'
+    implementation platform('com.google.firebase:firebase-bom:33.5.1')
+    implementation 'com.google.android.gms:play-services-mlkit-face-detection:17.1.0'
+    implementation 'com.google.firebase:firebase-ml-modeldownloader'
+    implementation 'org.tensorflow:tensorflow-lite:2.16.1'
+    implementation 'org.tensorflow:tensorflow-lite-gpu:2.16.1'
+    implementation "org.tensorflow:tensorflow-lite-gpu-api:2.16.1"
 }
