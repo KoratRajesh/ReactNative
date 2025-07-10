@@ -16,6 +16,7 @@ import {
   BottomSheetRef,
   FaqIcon,
   HighlightedText,
+  LockIcon,
   ScreenFrame,
   StyledText,
   TopNavIconButton,
@@ -219,6 +220,16 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
               onPress={onPressTips}
             />
           </View>
+          <Pressable style={styles.privateTag} onPress={openExplainedBs}>
+            <LockIcon
+              color={colors.primary.blueShadesBlue_4}
+              size={12}
+              strokeWidth={2}
+            />
+            <StyledText style={styles.privateText} variant="b2-m">
+              This is private & not visible to matches
+            </StyledText>
+          </Pressable>
           <ScoringCriteriaDetails onTapScore={navigateToScoreDetail} />
           <HeartDivider />
           <View style={styles.whatWantToBe} onLayout={onLottieViewLayout}>

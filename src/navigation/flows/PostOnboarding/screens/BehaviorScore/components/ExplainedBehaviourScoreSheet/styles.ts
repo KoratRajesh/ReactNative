@@ -13,6 +13,15 @@ const styles = StyleSheet.create({
     height: dimensions[11],
     width: dimensions[16],
   },
+  privateTag: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[1],
+    justifyContent: 'center',
+  },
+  privateText: {
+    color: colors.typography.onyx,
+  },
   scoreLogicText: {
     color: colors.greenShades.gShadesGreen_3,
     textAlign: 'center',

@@ -40,6 +40,20 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: dimensions[1.5],
   },
+  privateTag: {
+    alignItems: 'center',
+    backgroundColor: colors.background.white,
+    borderRadius: borderRadii.full,
+    flexDirection: 'row',
+    gap: dimensions[1],
+    justifyContent: 'center',
+    marginHorizontal: dimensions[5],
+    paddingHorizontal: dimensions[2],
+    paddingVertical: dimensions[1],
+  },
+  privateText: {
+    color: colors.typography.onyx,
+  },
   progrssInfo: {
     alignItems: 'center',
     backgroundColor: colors.primary.blueShadesBlue_1,

@@ -31,6 +31,16 @@ const styles = StyleSheet.create({
   lockedWrapper: {
     gap: dimensions[6],
   },
+  privateTag: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[1],
+    justifyContent: 'center',
+    paddingTop: dimensions[1],
+  },
+  privateText: {
+    color: colors.typography.onyx,
+  },
   progressBg: { ...StyleSheet.absoluteFillObject },
   progressInfoView: {
     backgroundColor: colors.background.white,

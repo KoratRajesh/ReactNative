@@ -1,7 +1,7 @@
 import { colors } from '@foundation';
 import { View } from 'react-native';
 import styles from './styles';
-import { HighlightedText, StyledText } from '@components';
+import { HighlightedText, LockIcon, StyledText } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import { useUserDetailsQuery } from '@hooks';
 
@@ -32,6 +32,16 @@ const ExplainedBehaviourScoreSheet = () => {
           {userData?.gender === 'Male'
             ? `Higher score = Higher chances of getting matched`
             : `Higher score = Higher chance to get quality matches`}
+        </StyledText>
+      </View>
+      <View style={styles.privateTag}>
+        <LockIcon
+          color={colors.primary.blueShadesBlue_4}
+          size={12}
+          strokeWidth={2}
+        />
+        <StyledText style={styles.privateText} variant="b2-m">
+          This is private & not visible to your matches
         </StyledText>
       </View>
     </View>

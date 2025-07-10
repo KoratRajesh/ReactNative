@@ -247,6 +247,18 @@ const BehaviorScoreIntroModal = ({ position, onPress }: Props) => {
                       </Animated.View>
                     ) : null}
                   </Animated.View>
+                  <Show when={showSeeProfileBtn}>
+                    <View style={styles.privateTag}>
+                      <LockIcon
+                        color={colors.primary.blueShadesBlue_4}
+                        size={12}
+                        strokeWidth={2}
+                      />
+                      <StyledText style={styles.privateText} variant="c1-m">
+                        This is private & not visible to your matches
+                      </StyledText>
+                    </View>
+                  </Show>
                 </View>
               }
             >
