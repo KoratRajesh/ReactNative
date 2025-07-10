@@ -254,6 +254,7 @@ const BehaviorScoreToast = ({
                     color={colors.primary.blueShadesBlue_4}
                     colorVariant="b2-m"
                     coloredWords={highlightedWords}
+                    numberOfLines={2}
                     style={{ textAlign: 'left' }}
                     text={title}
                     variant="b2-m"
