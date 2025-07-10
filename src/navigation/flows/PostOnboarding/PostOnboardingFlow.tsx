@@ -1,5 +1,5 @@
-import * as RNUxcam from 'react-native-ux-cam';
 import * as DeviceInfo from 'react-native-device-info';
+import * as RNUxcam from 'react-native-ux-cam';
 import {
   AlbumPickerScreen,
   MediaPicker,
@@ -15,6 +15,7 @@ import AiPhotoPickerInstructions from '../../aiphotopicker/AiPhotoPickerInstruct
 import {
   AllChatsScreen,
   ArchivedChatsScreen,
+  BehaviorScoreScreen,
   CameraCaptureScreen,
   ChatMatchGuideScreen,
   ChatMessagesScreen,
@@ -26,25 +27,24 @@ import {
   HomeScreen,
   InviteYourCrush,
   MatchFUEScreen,
+  MatchFeedbackScreen,
   MatchProfileScreen,
+  MediaPreviewsScreen,
+  MemePersonalityInsights,
   MyMemesPreviewScreen,
   NotificationCenter,
   OtherTGLocationsScreen,
   PersonalSettingsScreen,
   ProfileVerificationScreen,
+  ReactToMatchScreen,
   RejectedPhotoBlocker,
   RelateScreen,
-  ReactToMatchScreen,
   SchmoozeGuideScreen,
   SharedScreen,
   SuggestionScreen,
   UGCScreen,
   UnderageScreen,
   UserProfileScreen,
-  MemePersonalityInsights,
-  MatchFeedbackScreen,
-  MediaPreviewsScreen,
-  BehaviorScoreScreen,
 } from './screens';
 
 import {
@@ -54,7 +54,6 @@ import {
   NotificationManager,
 } from '@managers';
 
-import { AppState, AppStateStatus, Modal, Platform, View } from 'react-native';
 import {
   BottomModal,
   BottomModalRef,
@@ -62,6 +61,7 @@ import {
   BottomSheetProvider,
   BottomSheetRef,
 } from '@components';
+import { AppState, AppStateStatus, Modal, Platform, View } from 'react-native';
 
 import {
   ChatRoom,
@@ -135,13 +135,14 @@ import {
 
 import { MetaInfoStorageKeys, StorageKeys, primitiveStorage } from '@storage';
 
+import { useQueryClient } from '@providers';
 import {
   NotificationHandler,
   QueryKeyGenerator,
   checkInstalledApps,
   getAge,
 } from '@utils';
-import { useQueryClient } from '@providers';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   endConnection,
   finishTransaction,
@@ -150,47 +151,48 @@ import {
   initConnection,
 } from 'react-native-iap';
 import {
-  useUpdateSchmoozedYouMatches,
   useFetchApiFromIntervention,
+  useUpdateSchmoozedYouMatches,
 } from './utils';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import AnimatedLottieView from 'lottie-react-native';
-import FastImage from '@d11/react-native-fast-image';
-import { FirebaseMessagingTypes } from '@react-native-firebase/messaging';
-import Monetization from './screens/Monetization';
-import NetInfo from '@react-native-community/netinfo';
-import { PaymentErrorModal } from './screens/Monetization/screens/Pricing/components';
-import RNAnimated from 'react-native-reanimated';
-import Toast from 'react-native-toast-message';
-import { TwoXMemeIntervention } from './components';
-import { VerificationState } from '@api/v2/users/profiles/types';
-import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import firestore from '@react-native-firebase/firestore';
-import messaging from '@react-native-firebase/messaging';
-import navigatorOptions from '../navigatorOptions';
-import notifee from '@notifee/react-native';
-import { rejectedMessageText } from '../Common/ScreenWrappers/RejectedPhotoWrapper/RejectedPhotoWrapper';
-import remoteConfig from '@react-native-firebase/remote-config';
-import { transformRawChatRoom } from '@hooks/chatData/utils';
-import { useDevCycleClient } from '@devcycle/react-native-client-sdk';
-import { useNavigation } from '@react-navigation/native';
-import { useRealm } from '@realm/react';
-import PreferencesScreen from './screens/Preferences';
-import { PreferenceTypes } from './screens/Preferences/types';
-import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import { MemeInsight } from '@api/v2/meme-insights/types';
+import { VerificationState } from '@api/v2/users/profiles/types';
+import FastImage from '@d11/react-native-fast-image';
+import { useDevCycleClient } from '@devcycle/react-native-client-sdk';
+import { setUserIdentifier } from '@embrace-io/react-native';
+import { transformRawChatRoom } from '@hooks/chatData/utils';
 import usePaginatedMemeInsightsQuery, {
   MemeInsightQueryData,
 } from '@hooks/meme-insights/usePaginatedMemeInsightsQuery';
-import { setUserIdentifier } from '@embrace-io/react-native';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
-import {
-  behaviorScoreToast,
-  BehaviorScoreToastProvider,
-} from './screens/BehaviorScore/components/Toast';
 import useNavigationStateQuery from '@hooks/useNavigationStateQuery';
+import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
+import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
+import { FullGalleryAccess, ScanPhotos } from '@navigation/aiphotopicker';
+import notifee from '@notifee/react-native';
+import NetInfo from '@react-native-community/netinfo';
+import firestore from '@react-native-firebase/firestore';
+import messaging, {
+  FirebaseMessagingTypes,
+} from '@react-native-firebase/messaging';
+import remoteConfig from '@react-native-firebase/remote-config';
+import { useNavigation } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { useRealm } from '@realm/react';
+import AnimatedLottieView from 'lottie-react-native';
+import RNAnimated from 'react-native-reanimated';
+import Toast from 'react-native-toast-message';
+import { rejectedMessageText } from '../Common/ScreenWrappers/RejectedPhotoWrapper/RejectedPhotoWrapper';
+import navigatorOptions from '../navigatorOptions';
+import { TwoXMemeIntervention } from './components';
+import {
+  BehaviorScoreToastProvider,
+  behaviorScoreToast,
+} from './screens/BehaviorScore/components/Toast';
+import Monetization from './screens/Monetization';
+import { PaymentErrorModal } from './screens/Monetization/screens/Pricing/components';
+import PreferencesScreen from './screens/Preferences';
+import { PreferenceTypes } from './screens/Preferences/types';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
 const hideSYSuccessToast = [
@@ -387,6 +389,14 @@ const screenConfig = [
   {
     name: 'AiPhotoPickerInstructions',
     component: AiPhotoPickerInstructions,
+  },
+  {
+    name: 'FullGalleryAccess',
+    component: FullGalleryAccess,
+  },
+  {
+    name: 'ScanPhotos',
+    component: ScanPhotos,
   },
 ] as const;
 

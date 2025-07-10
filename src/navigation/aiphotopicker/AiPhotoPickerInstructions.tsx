@@ -12,6 +12,7 @@ import {
 import FastImage from '@d11/react-native-fast-image';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { ProgressRing } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
+import { navigate } from '@navigation/NavigationService';
 import { useNavigation } from '@react-navigation/native';
 import React, { useCallback, useRef, useState } from 'react';
 import {
@@ -75,7 +76,18 @@ const AiPhotoPickerInstructions: React.FC = () => {
           'RecentlyAdded',
         ],
       });
-      console.log(image);
+      /*{
+                "modificationDate": "1752132501595",
+                "size": 905110,
+                "mime": "image/jpeg",
+                "height": 4000,
+                "width": 1848,
+                "filename": "1752132501593.jpg",
+                "path": "file:///storage/emulated/0/Android/data/com.schmoozeapps.schmooze/files/Pictures/4c1b9e04-8ac6-4d53-90a4-54ad5c35baf0.jpg"
+            }*/
+      navigate('FullGalleryAccess', {
+        referenceImage: image.path,
+      });
     } catch (error) {
       console.log(error);
     }
@@ -109,6 +121,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
     }
   }, [hasPermission, requestPermission]);
   const capturePhoto = useCallback((photoPath: string) => {
+    //      /data/user/0/com.schmoozeapps.schmooze/cache/mrousavy1363748914733338298.jpg
     console.log('Photo captured:', photoPath);
     // TODO: Process the captured photo path here
     // You might want to:
@@ -117,6 +130,9 @@ const AiPhotoPickerInstructions: React.FC = () => {
     // 3. Validate the photo using AI
 
     setIsTakeSelfiModalVisible(false);
+    navigate('FullGalleryAccess', {
+      referenceImage: photoPath,
+    });
   }, []);
 
   return (

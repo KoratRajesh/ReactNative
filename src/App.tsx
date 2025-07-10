@@ -72,8 +72,11 @@ const App = () => {
     if (isInitComplete) {
       // Add a small delay to ensure navigation is ready
       const timer = setTimeout(() => {
-        navigate('FullGalleryAccess');
-      }, 1000);
+        navigate('AiPhotoPickerInstructions', {
+          referenceImage:
+            '/data/user/0/com.schmoozeapps.schmooze/cache/mrousavy1363748914733338298.jpg',
+        });
+      }, 2000);
 
       return () => clearTimeout(timer);
     }
