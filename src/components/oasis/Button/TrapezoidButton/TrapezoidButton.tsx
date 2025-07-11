@@ -18,6 +18,7 @@ const SvgComponent = ({
   return (
     <Pressable style={[styles.wrapper, style]} onPress={onPress} {...props}>
       <FastImage
+        resizeMode="contain"
         style={styles.image}
         source={
           colorScheme === 'green'

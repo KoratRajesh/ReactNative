@@ -29,54 +29,44 @@ const womenNegative = '@images/behaviour-score/men-trust-negative.webp';
 const menPositive = '@images/behaviour-score/women-trust-positive.webp';
 const menNegative = '@images/behaviour-score/women-trust-negative.webp';
 
-const menMemeSwipesGood =
-  'Great! Keep swiping regularly. It help us learn your vibe.';
-const menMemeSwipesLow =
-  'Swipe 10+ memes daily to help us learn your vibe for more matches';
-const menProfileQualityGood = 'Your profile quality is top notch. Well done!';
 const menProfileQualityLow =
-  'Complete your profile to get more likes than usual';
-const menTrustSafetyGood = 'Be genuine. Stay away from inappropriate behavior';
-const menTrustSafetyLow =
-  'Inappropriate behavior detected. This might get you banned.';
-
-const womenMemeSwipesGood =
-  'Great! Keep swiping regularly. It help us learn your vibe.';
-const womenMemeSwipesLow =
-  'Swipe 10+ memes daily to help us learn your vibe for better matches';
-const womenProfileQualityGood = 'Your profile quality is top notch. Well done!';
+  'Complete your profile to get more likes than usual.';
 const womenProfileQualityLow =
-  'Complete your profile to get better quality match';
-const womenTrustSafetyGood =
-  'Be genuine. Stay away from inappropriate behavior';
-const womenTrustSafetyLow =
-  'Inappropriate behavior detected. This might get you banned.';
+  'Complete your profile to get better quality matches.';
+
+const menMemeSwipesLow = 'Swipe 10+ memes daily to help us match you faster';
+const womenMemeSwipesLow = 'Swipe 10+ memes daily to help us match you better';
 
 const insightsData = [
   {
     id: 1,
-    title: ScoringCriteriaType.ProfileQuality,
-    status: 'Low',
-    descriptionGood: '',
+    type: ScoringCriteriaType.ProfileQuality,
+    title: 'Profile rating',
+    status: '',
+    descriptionGood: 'Your profile quality is top notch. Well done!',
     descriptionLow: '',
     negativeImage: '',
     positiveImage: '',
   },
   {
     id: 2,
-    title: ScoringCriteriaType.MemeSwipes,
-    status: 'Good',
-    descriptionGood: '',
+    type: ScoringCriteriaType.MemeSwipes,
+    title: 'Meme swipes',
+    status: '',
+    descriptionGood:
+      'Great! Keep swiping regularly. It helps us learn your vibe.',
     descriptionLow: '',
     negativeImage: require('@images/behaviour-score/meme-negative.webp'),
     positiveImage: require('@images/behaviour-score/meme-positive.webp'),
   },
   {
     id: 3,
-    title: ScoringCriteriaType.TrustSafety,
-    status: 'Good',
-    descriptionGood: '',
-    descriptionLow: '',
+    type: ScoringCriteriaType.TrustSafety,
+    title: 'Trust & Safety',
+    status: '',
+    descriptionGood: 'So far so good. Stay away from inappropriate behavior.',
+    descriptionLow:
+      'Inappropriate behavior detected. This might get you banned.',
     negativeImage: require(menNegative),
     positiveImage: require(menPositive),
   },
@@ -86,15 +76,17 @@ const ScoringCriteriaDetails = ({ onTapScore }: { onTapScore: () => void }) => {
   const [insightsDataState, setInsightsDataState] =
     useState<typeof insightsData>(insightsData);
   const scoringCriteriaDetailSheetRef = useRef<BottomSheetRef>(null);
-  const { data: behaviourScoreData, isLoading: isBehaviourScoreLoading } =
-    useBehaviourScore();
+  const { data: behaviourScoreData } = useBehaviourScore();
   const { data: userData } = useUserDetailsQuery();
 
   const [type, setType] = useState<ScoringCriteriaType>(
     ScoringCriteriaType.ProfileQuality
   );
+  const isMale = userData?.gender === 'Male';
+  const [title, setTitle] = useState('');
 
-  const onPressTile = (criteriaType: ScoringCriteriaType) => {
+  const onPressTile = (criteriaType: ScoringCriteriaType, title: string) => {
+    setTitle(title);
     setType(criteriaType);
     AnalyticsManager.logEvent({
       eventType: EventEnum.BehaviourScore,
@@ -120,53 +112,31 @@ const ScoringCriteriaDetails = ({ onTapScore }: { onTapScore: () => void }) => {
   };
 
   useEffect(() => {
-    insightsData[0].descriptionGood =
-      userData?.gender === 'Male'
-        ? menProfileQualityGood
-        : womenProfileQualityGood;
-    insightsData[0].descriptionLow =
-      userData?.gender === 'Male'
-        ? menProfileQualityLow
-        : womenProfileQualityLow;
+    const data = behaviourScoreData?.sectionWiseScores;
+    insightsData[0].descriptionLow = isMale
+      ? menProfileQualityLow
+      : womenProfileQualityLow;
     insightsData[0].status =
-      behaviourScoreData?.sectionWiseScores?.profileQuality?.status ===
-      BehaviorScoreStatus.GOOD
+      data?.profileQuality?.status === BehaviorScoreStatus.GOOD
         ? 'Good'
         : 'Low';
+
     insightsData[1].status =
-      behaviourScoreData?.sectionWiseScores?.memeSwipe?.status ===
-      BehaviorScoreStatus.GOOD
-        ? 'Good'
-        : 'Low';
-    insightsData[1].descriptionGood =
-      userData?.gender === 'Male' ? menMemeSwipesGood : womenMemeSwipesGood;
-    insightsData[1].descriptionLow =
-      userData?.gender === 'Male' ? menMemeSwipesLow : womenMemeSwipesLow;
+      data?.memeSwipe?.status === BehaviorScoreStatus.GOOD ? 'Good' : 'Low';
+    insightsData[1].descriptionLow = isMale
+      ? menMemeSwipesLow
+      : womenMemeSwipesLow;
+
     insightsData[2].status =
-      behaviourScoreData?.sectionWiseScores?.trustSafety?.status ===
-      BehaviorScoreStatus.GOOD
-        ? 'Good'
-        : 'Low';
-    insightsData[2].descriptionGood =
-      userData?.gender === 'Male' ? menTrustSafetyGood : womenTrustSafetyGood;
-    insightsData[2].descriptionLow =
-      userData?.gender === 'Male' ? menTrustSafetyLow : womenTrustSafetyLow;
-    insightsData[2].positiveImage =
-      userData?.gender === 'Male'
-        ? require(menPositive)
-        : require(womenPositive);
-    insightsData[2].negativeImage =
-      userData?.gender === 'Male'
-        ? require(menNegative)
-        : require(womenNegative);
+      data?.trustSafety?.status === BehaviorScoreStatus.GOOD ? 'Good' : 'Low';
+    insightsData[2].positiveImage = isMale
+      ? require(menPositive)
+      : require(womenPositive);
+    insightsData[2].negativeImage = isMale
+      ? require(menNegative)
+      : require(womenNegative);
     setInsightsDataState([...insightsData]);
-  }, [
-    behaviourScoreData?.sectionWiseScores?.memeSwipe?.status,
-    behaviourScoreData?.sectionWiseScores?.profileQuality?.status,
-    behaviourScoreData?.sectionWiseScores?.trustSafety?.status,
-    isBehaviourScoreLoading,
-    userData?.gender,
-  ]);
+  }, [behaviourScoreData?.sectionWiseScores, isMale]);
 
   const onTapScoreDetails = () => {
     scoringCriteriaDetailSheetRef.current?.dismiss();
@@ -181,22 +151,24 @@ const ScoringCriteriaDetails = ({ onTapScore }: { onTapScore: () => void }) => {
             source={require('@images/behaviour-score/meter.webp')}
             style={styles.meterIcon}
           />
-          <StyledText variant="h3">Scoring criteria</StyledText>
+          <StyledText variant="h3">Rating criteria</StyledText>
         </View>
         <FlatList
           data={insightsDataState}
           keyExtractor={(item) => item.id.toString()}
+          scrollEnabled={false}
           renderItem={({ item, index }) => (
             <InsightCard
               index={index}
               item={item}
-              onPress={() => onPressTile(item.title)}
+              onPress={() => onPressTile(item.type, item.title)}
             />
           )}
         />
       </View>
       <BottomSheet ref={scoringCriteriaDetailSheetRef}>
         <ScoringCriteriaDetailSheet
+          title={title}
           type={type}
           typeData={getType(type)}
           onClose={() => scoringCriteriaDetailSheetRef.current?.dismiss()}
@@ -260,7 +232,7 @@ const InsightCard = ({
             </View>
             <View style={styles.cardRight}>
               <Show
-                when={item.title === 'Profile Quality'}
+                when={item.type === ScoringCriteriaType.ProfileQuality}
                 fallback={
                   <FastImage
                     source={isGood ? item.positiveImage : item.negativeImage}

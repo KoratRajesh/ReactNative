@@ -4,6 +4,7 @@ import {
   ArrowIcon,
   ArrowUpIcon,
   CircularTimer,
+  HighlightedText,
   OutlinedText,
   StyledText,
   VideoContent,
@@ -32,38 +33,6 @@ const UniDirectionalSwipeDetected = ({
   const onTimeout = () => {
     setIsCloseEnable(true);
   };
-  const title = [
-    {
-      text: 'We have 3 meme swipes ',
-    },
-    {
-      text: 'Lol',
-      style: {
-        color: colors.semantics.aquaGreen,
-      },
-    },
-    {
-      text: ' ➡️, ',
-    },
-    {
-      text: 'Meh',
-      style: {
-        color: colors.semantics.cinnamonRed,
-      },
-    },
-    {
-      text: ' ⬅️, ',
-    },
-    {
-      text: 'Relate',
-      style: {
-        color: colors.primary.blueShadesBlue_4,
-      },
-    },
-    {
-      text: ' ⬆️ . Use all swipes to help us learn your vibe for better matching.',
-    },
-  ];
   const { data: behaviourScoreData } = useBehaviourScore();
   const newScore = behaviourScoreData?.userBehaviourScore ?? 0;
   const diff = newScore - oldScore;
@@ -97,17 +66,13 @@ const UniDirectionalSwipeDetected = ({
         </View>
         <View style={styles.infoWrap}>
           <StyledText variant="h3">{`Only ${dire} swipe detected`}</StyledText>
-          <StyledText style={{ textAlign: 'center' }}>
-            {title.map((item, index) => (
-              <StyledText
-                key={index + item.text}
-                style={item.style}
-                variant="b1-m"
-              >
-                {item.text}
-              </StyledText>
-            ))}
-          </StyledText>
+          <HighlightedText
+            color={colors.primary.blueShadesBlue_4}
+            coloredWords={['Lol', 'Meh', 'Relate']}
+            normalColor={colors.typography.vampireBlack}
+            style={{ textAlign: 'center' }}
+            text={`Use all 3 swipes Lol ➡️, Meh ⬅️, Relate ⬆️ to help us learn your vibe for better matching.`}
+          />
           <Pressable style={styles.seeHowToUseWrap} onPress={onPressHowToUse}>
             <StyledText style={styles.seeHowToUse} variant="h4">
               See how to use schmooze

@@ -1,60 +1,56 @@
-import { ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
-
 import { GenderCard } from '@components';
-
 import { useFetchInitData, useUserDetailsQuery } from '@hooks';
-import { useSelectedGenders } from '../../hooks';
-
 import styles from './styles';
 
-const GenderList = ({ onChangeData }) => {
-  const { data: genders } = useFetchInitData({
-    select: (data) => data.matchWithGender,
-  });
+const genderMap: Record<string, string> = {
+  Male: 'Men',
+  Female: 'Women',
+};
 
+const GenderList = ({ onChangeData }) => {
+  const { data: genders } = useFetchInitData();
   const { data: initialSelectedGenders = [] } = useUserDetailsQuery({
     select: (userData) => userData.matchWithGenders,
     notifyOnChangeProps: ['data'],
   });
 
-  const { selectedGenders, toggleGender } = useSelectedGenders(
-    initialSelectedGenders
+  const [selectedGenders, setSelectedGenders] = useState<Set<string>>(
+    new Set(initialSelectedGenders)
   );
-  const genderMap: { [key: string]: string } = {
-    Male: 'Men',
-    Female: 'Women',
-  };
 
-  const renderedGenders: ReactNode[] = [];
-  for (const genderLabel in genders) {
-    const genderValue = genders[genderLabel];
-    const setToggleGender = () => {
-      toggleGender(genderValue);
-      if (selectedGenders.size === 0) {
-        toggleGender(genderValue);
-      } else {
-        onChangeData({ matchWithGenders: [...selectedGenders] });
+  useEffect(() => {
+    setSelectedGenders(new Set(initialSelectedGenders));
+  }, [initialSelectedGenders]);
 
-        // mutate({
-        //   matchWithGenders: [...selectedGenders],
-        // });
-      }
-    };
+  const toggleGender = useCallback(
+    (gender: string) => {
+      setSelectedGenders((prev) => {
+        const updated = new Set(prev);
+        updated.has(gender) ? updated.delete(gender) : updated.add(gender);
+        onChangeData({ matchWithGenders: [...updated] });
+        return updated;
+      });
+    },
+    [onChangeData]
+  );
 
-    renderedGenders.push(
+  const genderCards = useMemo(() => {
+    if (!genders?.matchWithGender) return null;
+    return Object.entries(genders.matchWithGender).map(([label, value]) => (
       <GenderCard
-        key={genderLabel}
-        gender={genderMap[genderValue] || genderValue}
+        key={label}
+        gender={genderMap[value] || value}
         isOnboarding={false}
-        isSelected={selectedGenders.has(genderValue)}
+        isSelected={selectedGenders.has(value)}
         variant="vertical"
-        onChange={setToggleGender}
+        onChange={() => toggleGender(value)}
       />
-    );
-  }
+    ));
+  }, [genders, selectedGenders, toggleGender]);
 
-  return <View style={styles.wrapper}>{renderedGenders}</View>;
+  return <View style={styles.wrapper}>{genderCards}</View>;
 };
 
 export default GenderList;

@@ -1,10 +1,11 @@
-import { LinearGradient } from 'expo-linear-gradient';
+import * as Haptics from 'expo-haptics';
 import { Props } from './types';
 import {
   Animated,
   LayoutChangeEvent,
   NativeScrollEvent,
   NativeSyntheticEvent,
+  Platform,
   Pressable,
   View,
 } from 'react-native';
@@ -14,7 +15,8 @@ import {
   BottomSheet,
   BottomSheetRef,
   FaqIcon,
-  OutlinedText,
+  HighlightedText,
+  LockIcon,
   ScreenFrame,
   StyledText,
   TopNavIconButton,
@@ -23,27 +25,26 @@ import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, dimensions } from '@foundation';
 import { ScrollView } from 'react-native-gesture-handler';
-import { useCallback, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { GradientBorderCircle } from '../../../UserProfile/screens/UserProfileOverview/components';
 import {
   DosDontsBottomSheet,
   ExplainedBehaviourScoreSheet,
-  GradientProgressRing,
+  ScoreProgressView,
   ScoringCriteriaDetails,
 } from '../../components';
 import FastImage from '@d11/react-native-fast-image';
 import { useBehaviourScore, useUserDetailsQuery } from '@hooks';
 import LottieView from 'lottie-react-native';
-import { RecentImpactsResponse } from '@api/v2/users/behaviourScore/types';
-import { getInfotext } from '@navigation/helpers/BehaviorScore';
-import { getAge } from '@utils';
-import { getInfoTextArray } from '../../components/ScoreCheckListTile/ScoreCheckListTile';
+import { BehaviorScoreData } from '@api/v2/users/behaviourScore/types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { getBehaviorScoreData } from '@navigation/helpers/BehaviorScore';
 
 const ForWomenText = 'Higher score = Higher chance\nto get quality matches';
 const ForMenText = 'Higher score = Higher chance\nto get more matches';
 const AnimatedLottie = Animated.createAnimatedComponent(LottieView);
 
+const animationDuration = 500;
 const BehaviorScoreHome = ({ navigation }: Props) => {
   const explainedBSSheetRef = useRef<BottomSheetRef>(null);
   const dosDontsBottomSheetRef = useRef<BottomSheetRef>(null);
@@ -101,6 +102,8 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
   const [lottieViewHeight, setLottieViewHeight] = useState(0);
   const progress = useRef(new Animated.Value(0)).current;
 
+  const [count, setCount] = useState(0);
+  const score = behaviourScoreData?.userBehaviourScore ?? 0;
   const onLottieViewLayout = (event: LayoutChangeEvent) => {
     const extraPadding = 112;
     setLottieViewY(event.nativeEvent.layout.y + extraPadding);
@@ -152,10 +155,31 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
     navigation.navigate('ScoreDetailScreen');
   };
 
-  const negativeImpacts = behaviourScoreData?.recentImpacts?.filter(
-    (impact: RecentImpactsResponse) =>
-      impact.checklistState?.toLowerCase() != 'good'
-  );
+  useEffect(() => {
+    const timeoutReveal = setTimeout(() => {
+      let start = null;
+      const step = (timestamp) => {
+        if (!start) start = timestamp;
+        const progress = timestamp - (start ?? 0);
+        const value = Math.min(
+          score,
+          Math.floor((progress / animationDuration) * score)
+        );
+        if (Platform.OS === 'ios') {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        } else {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+        }
+        setCount(value);
+        if (progress < animationDuration) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }, 300);
+    return () => {
+      clearTimeout(timeoutReveal);
+    };
+  }, [score]);
+
   return (
     <ScreenFrame>
       <View style={styles.wrapper}>
@@ -170,7 +194,7 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
             onPress={navigateToPrevScreen}
           />
           <StyledText style={styles.title} variant="h3">
-            Your Behaviour Score
+            Profile rating
           </StyledText>
           <TopNavIconButton
             icon={<FaqIcon size={dimensions[5]} />}
@@ -186,19 +210,26 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
           onScroll={handleScroll}
         >
           <View style={styles.progrssInfo}>
-            <ProgressView
-              progress={behaviourScoreData?.userBehaviourScore || 0}
+            <ScoreProgressView
+              progress={count}
+              score={score}
               onPress={onPressScoreCircle}
             />
-            {negativeImpacts?.length ? (
-              <TipsToBecomeGreenFlagView
-                recentImpact={negativeImpacts[0]}
-                onPress={onPressTips}
-              />
-            ) : (
-              <View />
-            )}
+            <TipsToBecomeGreenFlagView
+              behaviourScoreData={behaviourScoreData}
+              onPress={onPressTips}
+            />
           </View>
+          <Pressable style={styles.privateTag} onPress={openExplainedBs}>
+            <LockIcon
+              color={colors.primary.blueShadesBlue_4}
+              size={12}
+              strokeWidth={2}
+            />
+            <StyledText style={styles.privateText} variant="b2-m">
+              This is private & not visible to matches
+            </StyledText>
+          </Pressable>
           <ScoringCriteriaDetails onTapScore={navigateToScoreDetail} />
           <HeartDivider />
           <View style={styles.whatWantToBe} onLayout={onLottieViewLayout}>
@@ -242,35 +273,22 @@ const BehaviorScoreHome = ({ navigation }: Props) => {
 
 const TipsToBecomeGreenFlagView = ({
   onPress,
-  recentImpact,
+  behaviourScoreData,
 }: {
   onPress: () => void;
-  recentImpact?: RecentImpactsResponse;
+  behaviourScoreData?: BehaviorScoreData;
 }) => {
-  const {data:behaviourScoreData} = useBehaviourScore();
-  const { data: userData } = useUserDetailsQuery();
-  const { data } = useUserDetailsQuery({
-    select: (data) => ({
-      matchWithMaxAge: data.matchWithMaxAge,
-      matchWithMinAge: data.matchWithMinAge,
-    }),
-  });
-  const age = (userData ? getAge(userData?.dob) : 0) ?? 0;
-  const text = getInfotext(
-    recentImpact?.event,
-    recentImpact?.checklistState,
-    age,
-    data?.matchWithMinAge || 0,
-    data?.matchWithMaxAge || 0,
-    behaviourScoreData?.sectionWiseScores 
-  );
+  const { highlightedWords, isGood, score, title } =
+    getBehaviorScoreData(behaviourScoreData);
+
   return (
     <Pressable style={styles.tipsToBecome} onPress={onPress}>
       <GradientBorderCircle
-        score={recentImpact?.checklistScore?.toString() || '0'}
+        isGreen={isGood}
+        score={score}
         textColor={
-          recentImpact?.checklistState === 'GOOD'
-            ? colors.semantics.typoGreen
+          isGood
+            ? colors.semantics.aquaGreenGreen_1
             : colors.semantics.cinnamonRedRed_1
         }
       />
@@ -283,15 +301,15 @@ const TipsToBecomeGreenFlagView = ({
           />
           <ArrowIcon color={colors.background.tidalGreen} size={16} />
         </View>
-        {recentImpact?.event ? (
-          Array.isArray(text) ? (
-            getInfoTextArray(text, 2, colors.common.white)
-          ) : (
-            <StyledText style={styles.infoText} variant="b2-m">
-              {text}
-            </StyledText>
-          )
-        ) : null}
+        <HighlightedText
+          color={colors.primary.blueShadesBlue_4}
+          colorVariant="b2-m"
+          coloredWords={highlightedWords}
+          normalColor={colors.background.white}
+          style={styles.infoText}
+          text={title}
+          variant="b2-m"
+        />
       </View>
     </Pressable>
   );
@@ -303,73 +321,6 @@ const HeartDivider = () => {
       source={require('@images/match-recommendation-screen/heart-divider-blue.webp')}
       style={styles.heartDivider}
     />
-  );
-};
-
-type ProgressViewProps = {
-  progress: number;
-  onPress: () => void;
-};
-const ProgressView = ({ progress, onPress }: ProgressViewProps) => {
-  const getFlagMessage = useCallback((progress: number) => {
-    if (progress < 50) {
-      return '🚩 Red flag alert: fix it';
-    } else if (progress >= 50 && progress <= 69) {
-      return '🚩 Giving red flag vibes';
-    } else if (progress >= 70 && progress <= 84) {
-      return '💚 You’re almost a green flag';
-    } else if (progress >= 85 && progress <= 100) {
-      return '💚 You’re a green forest';
-    } else {
-      return '❓ Invalid progress value';
-    }
-  }, []);
-  return (
-    <Pressable style={styles.progressWrapper} onPress={onPress}>
-      <View style={styles.progressRingContainer}>
-        <LinearGradient
-          colors={['#0D3B5C', '#0E5E91']}
-          style={styles.progressBg}
-        />
-        <GradientProgressRing
-          color={colors.greenShades.gShadesGreen_1}
-          completePercent={progress}
-        />
-        <View style={styles.progressText}>
-          <OutlinedText
-            outlineThickness={2.4}
-            shadowVariant="lg"
-            variant="h-ultra-max"
-          >
-            {progress}
-          </OutlinedText>
-        </View>
-      </View>
-      <View
-        style={[
-          styles.flagvibeChip,
-          {
-            backgroundColor: getFlagMessage(progress).includes('🚩')
-              ? colors.semantics.cinnamonRedRed_2
-              : colors.semantics.aquaGreenGreen_2,
-          },
-        ]}
-      >
-        <StyledText
-          variant="b2-m"
-          style={[
-            styles.flagvibeText,
-            {
-              color: getFlagMessage(progress).includes('🚩')
-                ? colors.semantics.cinnamonRed
-                : colors.semantics.typoGreen,
-            },
-          ]}
-        >
-          {getFlagMessage(progress)}
-        </StyledText>
-      </View>
-    </Pressable>
   );
 };
 

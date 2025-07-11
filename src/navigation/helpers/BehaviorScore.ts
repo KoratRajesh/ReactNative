@@ -1,114 +1,59 @@
-import { RecentImpacts, SectionWiseScores } from '@api/v2/users/behaviourScore/types';
-import { colors } from '@foundation';
-export const getInfotext = (
-  type: RecentImpacts,
-  checklistState: string,
-  age: number,
-  matchWithMinAge: number,
-  matchWithMaxAge: number,
-  sectionWiseScores: SectionWiseScores | undefined
+import {
+  BehaviorScoreData,
+  RecentImpactsResponse,
+  ScoreItem,
+} from '@api/v2/users/behaviourScore/types';
+
+export const getBehaviorScoreData = (
+  behaviourScoreData?: BehaviorScoreData
 ) => {
-  switch (type) {
-    case RecentImpacts.PROFILE_COMPLETION_PERCENTAGE:
-    case RecentImpacts.PROFILE_COMPLETION:
-      const profileCompletionImprovable = sectionWiseScores?.profileQuality?.profileCompletion?.improvable || 0;
-      if(profileCompletionImprovable === 0){
-        return 'Woohoo! Your completed profile is in the top 5%  🎉';
-      }else{
-        return 'Complete your profile to get more likes than usual';
+  let score = '';
+  let title = '';
+  let highlightedWords: string[] = [];
+  let isGood = false;
+
+  const negativeImpacts = behaviourScoreData?.recentImpacts?.filter(
+    (impact: RecentImpactsResponse) =>
+      impact.checklistState?.toLowerCase() !== 'good'
+  );
+
+  if (negativeImpacts?.length) {
+    const recent = negativeImpacts[0];
+    title = recent?.tileText ?? 'Profile rating';
+    score = recent?.checklistScore ?? '0';
+    highlightedWords = recent?.highlightedWords ?? [];
+    isGood = recent?.checklistState?.toUpperCase() === 'GOOD';
+  } else {
+    const profileQuality =
+      behaviourScoreData?.sectionWiseScores?.profileQuality;
+    const memeSwipe = behaviourScoreData?.sectionWiseScores?.memeSwipe;
+    const trustSafety = behaviourScoreData?.sectionWiseScores?.trustSafety;
+
+    const candidates: ScoreItem[] = [
+      profileQuality?.profileCompletion,
+      profileQuality?.matchAgeRange,
+      profileQuality?.facePhotoUpload,
+      memeSwipe?.normalMemeSwipe,
+      trustSafety?.profileVerificationSuccess,
+    ].filter(Boolean) as ScoreItem[];
+
+    const improvableCandidate = candidates.find((item) => item.improvable > 0);
+
+    if (improvableCandidate) {
+      score = improvableCandidate.checklistScore;
+      title = improvableCandidate.tileText;
+      highlightedWords = improvableCandidate.highlightedWords;
+      isGood = improvableCandidate.checklistState?.toUpperCase() === 'GOOD';
+    } else {
+      const fallback = behaviourScoreData?.recentImpacts?.[0];
+      if (fallback) {
+        score = fallback.checklistScore ?? '0';
+        title = fallback.tileText ?? 'Profile rating';
+        highlightedWords = fallback.highlightedWords ?? [];
+        isGood = fallback.checklistState?.toUpperCase() === 'GOOD';
       }
-    case RecentImpacts.FACE_PHOTO_MATCHES:
-      const facePhotoUploadImprovable =sectionWiseScores?.profileQuality?.facePhotoUpload?.improvable || 0;
-      return  facePhotoUploadImprovable == 0? 'Yayy! Well done adding photos, your profile is now 10x better.': 'Clear face photos = 10x higher matches. Upload now!';
-    case RecentImpacts.PROFILE_VERIFICATION:
-      if (checklistState === 'GOOD') {
-        return 'Verification completed ✅ Your profile now builds more trust.';
-      }
-      return 'Verify your profile now. Build trust & stand out from the rest ';
-    case RecentImpacts.FAILED_VERIFICATION_ATTEMPTS:
-      return 'Too many failed attempts. Try verifying with a clearer photo.';
-    case RecentImpacts.PROFILE_REPORTS:
-      return 'Multiple people reported you. Improve your behavior or you will get banned';
-    case RecentImpacts.NSFW_MESSAGE:
-      return '⚠️ Warning: Inappropriate message detected. Improve your behavior or you will get banned';
-    case RecentImpacts.RAGE_MEME_SWIPE:
-      if (checklistState === 'GOOD') {
-        return 'Don’t swipe memes in a rush. React  honestly!';
-      }
-      return 'Rushed swipes detected. swiping too quickly will affect your match quality';
-    case RecentImpacts.ABNORMAL_AGE_RANGE: {
-      const gapFromUserMin = Math.abs(age - matchWithMinAge);
-      const gapFromUserMax = Math.abs(matchWithMaxAge - age);
-      const ageRange = matchWithMaxAge - matchWithMinAge;
-      if (gapFromUserMin > 7 || gapFromUserMax > 7) {
-        return `You're ${age} but you’re looking for ${matchWithMinAge}-${matchWithMaxAge}? Set age near ${age} for safer matches.`;
-      }
-      if (ageRange > 7) {
-        return `You’re looking for ${matchWithMinAge}-${matchWithMaxAge}? Age range is too wide for quality matching.`;
-      }
-      return `Perfect! You’ve picked a great match range 👍`;
     }
-    case RecentImpacts.UNIDIRECTIONAL_MEME_SWIPE:
-      if (checklistState === 'GOOD') {
-        return [
-          {
-            text: 'We have 3 meme swipes ',
-          },
-          {
-            text: 'Lol ',
-            style: { color: colors.semantics.aquaGreen },
-          },
-          {
-            text: '➡️ ',
-          },
-          {
-            text: 'Meh ',
-            style: { color: colors.semantics.cinnamonRed },
-          },
-          {
-            text: '⬅️ ',
-          },
-          {
-            text: 'Relate ',
-            style: { color: colors.primary.blueShadesBlue_4 },
-          },
-          {
-            text: 'try all! Show us your taste',
-          },
-        ];
-      }
-      return [
-        {
-          text: 'Only one direction swipe detected. Did you know there are 3 swipe gestures ',
-        },
-        {
-          text: 'Lol ',
-          style: { color: colors.semantics.aquaGreen },
-        },
-        {
-          text: '➡️ ',
-        },
-        {
-          text: 'Meh ',
-          style: { color: colors.semantics.cinnamonRed },
-        },
-        {
-          text: '⬅️ ',
-        },
-        {
-          text: 'Relate',
-          style: { color: colors.primary.blueShadesBlue_4 },
-        },
-        {
-          text: '⬆️',
-        },
-      ];
-    case RecentImpacts.NORMAL_MEME_SWIPE:
-      if (checklistState === 'GOOD') {
-        return 'Great job swiping memes today. We are learning your humor & trends.';
-      }
-      return 'Swipe 10+ memes daily to help us learn your vibe for better matches';
-    default:
-      return '';
   }
+
+  return { score, title, highlightedWords, isGood };
 };

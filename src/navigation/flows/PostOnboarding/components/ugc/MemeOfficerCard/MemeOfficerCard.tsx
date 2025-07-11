@@ -13,7 +13,7 @@ import { BasicEmptyDataTile } from '@navigation/flows/PostOnboarding/screens/Use
 import UgcEntryCard from '../UgcEntryCard';
 import React, { useMemo } from 'react';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { colors } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import FastImage from '@d11/react-native-fast-image';
 
 const MemeOfficerCard = ({
@@ -106,19 +106,26 @@ const MemeOfficerCard = ({
     : 'My memes';
 
   return (
-    <View style={styles.memeSectionView}>
-      <View style={styles.titleWrapper}>
-        <StyledText style={styles.myMemesTitle} variant="h4">
-          {title}
-        </StyledText>
-        <Show when={showVerified}>
-          <FastImage
-            resizeMode="contain"
-            source={require('@images/profile-verification-screen/blue-tick.webp')}
-            style={styles.verifiedIcon}
-          />
-        </Show>
-      </View>
+    <View
+      style={[
+        styles.memeSectionView,
+        { paddingHorizontal: flow == 'user_profile' ? dimensions[5] : 0 },
+      ]}
+    >
+      <Show when={flow === 'user_profile'}>
+        <View style={styles.titleWrapper}>
+          <StyledText style={styles.myMemesTitle} variant="h4">
+            {title}
+          </StyledText>
+          <Show when={showVerified}>
+            <FastImage
+              resizeMode="contain"
+              source={require('@images/profile-verification-screen/blue-tick.webp')}
+              style={styles.verifiedIcon}
+            />
+          </Show>
+        </View>
+      </Show>
       <Show
         fallback={
           <Show

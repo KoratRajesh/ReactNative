@@ -6,6 +6,7 @@ import {
 import { ScoringCriteriaType } from '../../types';
 
 export interface Props {
+  title: string;
   onTapScore: () => void;
   onClose: () => void;
   type: ScoringCriteriaType;

@@ -46,7 +46,6 @@ const styles = StyleSheet.create({
   },
   memeSectionView: {
     gap: dimensions[3],
-    paddingHorizontal: dimensions[5],
   },
   metaText: { textAlign: 'center' },
   myMemesTitle: {

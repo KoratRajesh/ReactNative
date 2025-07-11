@@ -287,6 +287,13 @@ const transformInitData = (rawData: Init_Raw) => {
     isLaunched: rawData.is_launched,
     isEarlyUserFlowEnabled: rawData.is_early_user_flow_enabled,
     userAppConfig: {
+      behaviorScore: {
+        cardShownCount:
+          rawData.user_app_config?.behaviorScore?.cardShownCount ?? 0,
+        cardShownDate:
+          rawData.user_app_config?.behaviorScore?.cardShownDate ?? '',
+        introShown: rawData.user_app_config?.behaviorScore?.introShown ?? false,
+      },
       freeComplimentCardShownDate:
         rawData.user_app_config.freeComplimentCardShownDate ?? '',
       freeComplimentCardShownCount:

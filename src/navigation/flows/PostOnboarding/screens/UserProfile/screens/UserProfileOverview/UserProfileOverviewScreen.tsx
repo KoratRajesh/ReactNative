@@ -473,6 +473,17 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     [{ nativeEvent: { contentOffset: { y: scrollY } } }],
     { useNativeDriver: false }
   );
+  const introShown = !!initData?.userAppConfig?.behaviorScore?.introShown;
+  useEffect(() => {
+    const listener = navigation.addListener('beforeRemove', (e) => {
+      if (!introShown) {
+        e.preventDefault();
+      }
+    });
+    return () => {
+      listener();
+    };
+  }, [introShown, navigation]);
 
   return (
     <BottomSheetProvider>
@@ -480,6 +491,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         <View style={styles.wrapper}>
           <ScrollView
             bounces={false}
+            scrollEnabled={introShown}
             showsVerticalScrollIndicator={false}
             style={wrapperStyle}
             onScroll={handleScroll}
@@ -573,6 +585,9 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             </Pressable>
           </Show>
           <Header opacity={opacity} />
+          <Show when={!introShown}>
+            <View style={styles.overlay} />
+          </Show>
         </View>
         <BottomSheet ref={handleSheetRef} snapPoints={['36%']}>
           <CreateHandleBottomSheet

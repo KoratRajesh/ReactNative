@@ -35,6 +35,10 @@ const styles = StyleSheet.create({
   knowMoreSmall: {
     width: '50%',
   },
+  mainWrapper: {
+    height: '100%',
+    width: '100%',
+  },
   memeOfficerText: { color: colors.background.tidalGreen },
   normalContentWrapper: {
     alignItems: 'center',

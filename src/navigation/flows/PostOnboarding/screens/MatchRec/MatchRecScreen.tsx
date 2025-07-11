@@ -625,6 +625,14 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   };
 
   useEffect(() => {
+    const todayDateString = new Date().toISOString().split('T')[0];
+    primitiveStorage.set(
+      MetaInfoStorageKeys.ProfileRecOpenDate,
+      todayDateString
+    );
+  }, []);
+
+  useEffect(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.MatchRecCard,
       eventName: 'Opened Pending Match Card',

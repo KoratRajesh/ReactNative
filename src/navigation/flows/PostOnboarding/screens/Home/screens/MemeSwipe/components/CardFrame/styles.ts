@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 const CARD_BORDER_WIDTH = borderWidths.thin;
-const CARD_RADIUS = borderRadii.sm;
+const CARD_RADIUS = borderRadii.lg;
 
 const styles = StyleSheet.create({
   contentWrapper: {

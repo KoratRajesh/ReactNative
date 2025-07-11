@@ -22,7 +22,7 @@ import Toast from 'react-native-toast-message';
 import * as Haptics from 'expo-haptics';
 import FastImage from '@d11/react-native-fast-image';
 import Constants from 'expo-constants';
-import { useMemeSeedsQueryV2 } from '@hooks';
+import { useMemeSeedsQueryV2, useUserDetailsQuery } from '@hooks';
 
 const MIN_MEME_VIBE_SELECTIONS: number =
   Constants.expoConfig?.extra?.userMemeVibeMinCount;
@@ -43,6 +43,11 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
   }, [categorySeeds]);
 
   const vibeSeedsSectionRef = useRef<SeedRef>(null);
+  const { data: matchPref } = useUserDetailsQuery();
+  const [matchWithGenders, setMatchWithGenders] = useState<
+    ('Male' | 'Female' | 'Non-Binary')[]
+  >(matchPref?.matchWithGenders ?? []);
+
   const routes = useMemo(
     () => [
       {
@@ -100,6 +105,18 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
     }
   };
 
+  const showToast = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    Toast.show({
+      visibilityTime: 3000,
+      type: 'infoIconToast',
+      props: {
+        text: `Select "match gender" to continue`,
+      },
+      position: 'bottom',
+    });
+  };
+
   const navigateToPersonalSettingsScreen = () => {
     let selectedSeeds: number = selectedTopicsCount;
     if (vibeSeedsSectionRef.current?.getSelectedTopics()) {
@@ -117,6 +134,9 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
         position: 'bottom',
       });
       return;
+    } else if (matchWithGenders.length === 0) {
+      showToast();
+      return;
     }
     navigation.navigate('PersonalSettings');
   };
@@ -127,6 +147,7 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
         return (
           <SettingsScreen
             scrollToPauseAccount={route.params?.scrollToPauseAccount}
+            setMatchWithGenders={setMatchWithGenders}
             setSwipeEnabled={setSwipeEnabled}
           />
         );
@@ -210,6 +231,11 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
                   },
                   position: 'bottom',
                 });
+              }
+            } else {
+              if (matchWithGenders.length === 0) {
+                e.preventDefault();
+                showToast();
               }
             }
           }}

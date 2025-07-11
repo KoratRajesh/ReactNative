@@ -18,101 +18,73 @@ const GradientProgressRing = ({
   gradientColors = ['#00CDA4', '#CDEF39', '#F1E05D', '#F69C0F', '#FD6A08'],
   children,
   increasedBy,
+  showAnimation = true,
 }: Props) => {
   const radius = 61;
   const circumference = 2 * Math.PI * radius;
-  const center = 64;
+  const center = 65;
   const strokeWidth = 8;
 
   const progress = useSharedValue(0);
-  const segments = [
-    {
-      startAngle: 0,
-      endAngle: 72,
-      startColor: gradientColors[0],
-      endColor: gradientColors[1],
-    },
-    {
-      startAngle: 72,
-      endAngle: 144,
-      startColor: gradientColors[1],
-      endColor: gradientColors[2],
-    },
-    {
-      startAngle: 144,
-      endAngle: 216,
-      startColor: gradientColors[2],
-      endColor: gradientColors[3],
-    },
-    {
-      startAngle: 216,
-      endAngle: 288,
-      startColor: gradientColors[3],
-      endColor: gradientColors[4],
-    },
-    {
-      startAngle: 288,
-      endAngle: 360,
-      startColor: gradientColors[4],
-      endColor: gradientColors[0],
-    },
-  ];
 
-  // Animated props for the progress circle
-  const circleProps = useAnimatedProps(() => {
-    return {
-      strokeDashoffset: interpolate(progress.value, [0, 1], [circumference, 0]),
-    };
-  });
+  const animatedProps = useAnimatedProps(() => ({
+    strokeDashoffset: interpolate(progress.value, [0, 1], [circumference, 0]),
+  }));
 
   useEffect(() => {
+    const finalPercent = Math.min(1, completePercent / 100);
+    const delay = showAnimation ? 500 : 0;
+
     const timer = setTimeout(() => {
-      progress.value = withSpring(Math.min(1, completePercent / 100), {
-        damping: 20,
-        mass: 3,
-      });
-    }, 1000);
+      progress.value = showAnimation
+        ? withSpring(finalPercent, { damping: 20, mass: 3 })
+        : finalPercent;
+    }, delay);
 
     return () => clearTimeout(timer);
-  }, [completePercent, progress]);
+  }, [completePercent, progress, showAnimation]);
 
   useEffect(() => {
     if (!increasedBy) return;
+
+    const finalPercent = Math.min(1, (completePercent + increasedBy) / 100);
+    const delay = showAnimation ? 1500 : 0;
+
     const timer = setTimeout(() => {
-      progress.value = withSpring(
-        Math.min(1, (completePercent + increasedBy) / 100),
-        {
-          damping: 20,
-          mass: 3,
-        }
-      );
-    }, 1500);
+      progress.value = showAnimation
+        ? withSpring(finalPercent, { damping: 20, mass: 3 })
+        : finalPercent;
+    }, delay);
 
     return () => clearTimeout(timer);
-  }, [completePercent, increasedBy, progress]);
+  }, [completePercent, increasedBy, progress, showAnimation]);
+
+  const segments = [
+    { startColor: gradientColors[0], endColor: gradientColors[1] },
+    { startColor: gradientColors[1], endColor: gradientColors[2] },
+    { startColor: gradientColors[2], endColor: gradientColors[3] },
+    { startColor: gradientColors[3], endColor: gradientColors[4] },
+    { startColor: gradientColors[4], endColor: gradientColors[0] },
+  ];
 
   return (
     <View style={[styles.wrapper, style]}>
-      <Svg fill="none" viewBox="0 0 128 128">
+      <Svg fill="none" viewBox="0 0 130 130">
         <Defs>
-          {segments.map((segment, index) => (
+          {segments.map((seg, i) => (
             <LinearGradient
-              key={`gradient-${index}`}
-              id={`segmentGradient${index}`}
+              key={`gradient-${i}`}
+              gradientTransform={`rotate(${22.6 + i * 72} ${center} ${center})`}
+              id={`segmentGradient${i}`}
               x1="0%"
               x2="100%"
               y1="0%"
               y2="100%"
-              gradientTransform={`rotate(${
-                22.6 + index * 72
-              } ${center} ${center})`}
             >
-              <Stop offset="0%" stopColor={segment.startColor} />
-              <Stop offset="100%" stopColor={segment.endColor} />
+              <Stop offset="0%" stopColor={seg.startColor} />
+              <Stop offset="100%" stopColor={seg.endColor} />
             </LinearGradient>
           ))}
-
-          {/* Single gradient for fallback */}
           <LinearGradient
             gradientTransform={`rotate(22.6 ${center} ${center})`}
             id="progressGradient"
@@ -121,15 +93,16 @@ const GradientProgressRing = ({
             y1="0%"
             y2="100%"
           >
-            <Stop offset="22.7%" stopColor={gradientColors[0]} />
-            <Stop offset="37.63%" stopColor={gradientColors[1]} />
-            <Stop offset="52.56%" stopColor={gradientColors[2]} />
-            <Stop offset="67.49%" stopColor={gradientColors[3]} />
-            <Stop offset="82.42%" stopColor={gradientColors[4]} />
+            {gradientColors.map((color, i) => (
+              <Stop
+                key={`stop-${i}`}
+                offset={`${22.7 + i * 14.93}%`}
+                stopColor={color}
+              />
+            ))}
           </LinearGradient>
         </Defs>
 
-        {/* Background circle */}
         <Circle
           cx={center}
           cy={center}
@@ -139,9 +112,8 @@ const GradientProgressRing = ({
           strokeWidth={strokeWidth}
         />
 
-        {/* Method 1: Single circle with complex gradient (simpler but less accurate) */}
         <AnimatedCircle
-          animatedProps={circleProps}
+          animatedProps={animatedProps}
           cx={center}
           cy={center}
           fill="none"
@@ -153,6 +125,7 @@ const GradientProgressRing = ({
           transform={`rotate(18 ${center} ${center})`}
         />
       </Svg>
+
       {children ? (
         <View style={styles.childrenContainer}>{children}</View>
       ) : null}

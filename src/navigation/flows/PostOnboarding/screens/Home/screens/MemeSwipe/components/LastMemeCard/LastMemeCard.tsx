@@ -10,7 +10,7 @@ import {
   useFetchOfferLimits,
   useUserDetailsQuery,
 } from '@hooks';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import CardFrame from '../CardFrame';
 import FastImage from '@d11/react-native-fast-image';
@@ -21,6 +21,7 @@ import { gradients } from '@foundation';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
 import { useQueryClient } from '@providers';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 /**
  1. For two_x_memes_activated, we will keep one modal
@@ -62,7 +63,7 @@ const genderMap = {
   'Non-Binary': 'two-x-nb',
 };
 
-const LastMemeCard = ({ variant }: Props) => {
+const LastMemeCard = ({ variant, isFirstCard }: Props) => {
   const { data: isMonetizationEnabled } = useFetchInitData({
     select: (data) => data.isMonetizationEnabled,
   });
@@ -77,7 +78,6 @@ const LastMemeCard = ({ variant }: Props) => {
   const queryClient = useQueryClient();
   const { metaText, title, gradientColors } = MEMEDATA[variant];
   const navigation = useNavigation<NavigationProp>();
-  const firstTimeRef = useRef(false);
 
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
   const [type, setType] = useState<PurchasableGroupTypes | ''>('');
@@ -155,14 +155,25 @@ const LastMemeCard = ({ variant }: Props) => {
   };
 
   useEffect(() => {
-    if (!firstTimeRef.current) {
-      // AnalyticsManager.logEvent({
-      //   eventType: EventEnum.FeedScreen,
-      //   eventName: 'Exhaustion Popup',
-      //   properties: { variant },
-      // });
-      firstTimeRef.current = true;
+    if (!isFirstCard) return;
+    const todayDate = new Date().toISOString().split('T')[0];
+    const eventDate = primitiveStorage.getString(
+      MetaInfoStorageKeys.MemesExhaustedEventDate
+    );
+    const isNewDay = todayDate !== eventDate;
+    if (isNewDay) {
+      primitiveStorage.set(
+        MetaInfoStorageKeys.MemesExhaustedEventDate,
+        todayDate
+      );
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MemeExhaustion,
+        eventName: 'Get 2x memes card appeared',
+      });
     }
+  }, [isFirstCard]);
+
+  useEffect(() => {
     if (!!type && !!invoiceTitle) {
       setIsInvoiceModalVisible(true);
     }

@@ -1,6 +1,9 @@
 export interface Props {
   scrollToPauseAccount?: boolean;
   setSwipeEnabled: React.Dispatch<React.SetStateAction<boolean>>;
+  setMatchWithGenders: React.Dispatch<
+    React.SetStateAction<('Male' | 'Female' | 'Non-Binary')[] | undefined>
+  >;
 }
 
 export type PreferencePayload = {

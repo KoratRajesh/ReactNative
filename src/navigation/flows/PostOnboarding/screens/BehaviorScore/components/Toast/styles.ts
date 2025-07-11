@@ -2,10 +2,6 @@ import { StyleSheet } from 'react-native';
 import { borderRadii, colors, dimensions } from '@foundation';
 
 export const styles = StyleSheet.create({
-  animatedWrapper: {
-    alignItems: 'center',
-    justifyContent: 'flex-start',
-  },
   centerContent: {
     alignItems: 'center',
     backgroundColor: colors.common.white,
@@ -48,10 +44,6 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
-  },
-  progressWrap: {
-    height: 18,
-    overflow: 'hidden',
   },
   spacer: {
     width: dimensions[4],
