@@ -1,29 +1,31 @@
 import * as Updates from 'expo-updates';
 
+import growthbook from '@api/utils/GrowthBook';
+import { Show } from '@components';
+import { colors, dimensions } from '@foundation';
+import { GrowthBookProvider } from '@growthbook/growthbook-react';
+import { useInit, useUserDetailsQuery } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { Navigator } from '@navigation';
+import DeepLinking from '@navigation/DeepLinking';
+import crashlytics from '@react-native-firebase/crashlytics';
+import AnimatedLottieView from 'lottie-react-native';
+import React, { useEffect } from 'react';
 import {
   LogBox,
   Platform,
+  SafeAreaView,
   StatusBar,
   UIManager,
   View,
-  SafeAreaView,
 } from 'react-native';
-import React, { useEffect } from 'react';
-import { AnalyticsManager } from '@managers';
-import DeepLinking from '@navigation/DeepLinking';
-import { EventEnum } from '@managers';
-import { Navigator } from '@navigation';
-import { Show } from '@components';
-import { colors, dimensions } from '@foundation';
-import crashlytics from '@react-native-firebase/crashlytics';
-import { useInit } from '@hooks';
-import AnimatedLottieView from 'lottie-react-native';
 if (__DEV__) {
   import('../reactotron.config');
   LogBox.ignoreAllLogs();
 }
 const App = () => {
   const isInitComplete = useInit();
+  const { data: userData } = useUserDetailsQuery();
 
   const onFetchUpdateAsync = async () => {
     try {
@@ -52,11 +54,18 @@ const App = () => {
     UIManager.setLayoutAnimationEnabledExperimental(true);
   }
   useEffect(() => {
+    const initGrowthBook = async () => {
+      growthbook.init({ streaming: true });
+      growthbook.setAttributes({
+        userId: userData?.userId?.toString() ?? '',
+      });
+    };
     if (isInitComplete) {
       onFetchUpdateAsync();
+      initGrowthBook();
     }
-  }, [isInitComplete]);
-
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isInitComplete, userData?.userId]);
   return (
     <View style={{ flex: 1, backgroundColor: colors.common.white }}>
       <StatusBar
@@ -65,9 +74,11 @@ const App = () => {
         barStyle="dark-content"
       />
       <Show fallback={<HomePageLoadingView />} when={isInitComplete}>
-        <DeepLinking>
-          <Navigator />
-        </DeepLinking>
+        <GrowthBookProvider growthbook={growthbook}>
+          <DeepLinking>
+            <Navigator />
+          </DeepLinking>
+        </GrowthBookProvider>
       </Show>
     </View>
   );

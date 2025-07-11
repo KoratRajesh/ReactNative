@@ -20,7 +20,6 @@ const styles = StyleSheet.create({
   cardWrapper: {
     alignItems: 'center',
     alignSelf: 'center',
-    backgroundColor: colors.common.white,
     borderRadius: 20,
     gap: dimensions[6],
     justifyContent: 'center',
