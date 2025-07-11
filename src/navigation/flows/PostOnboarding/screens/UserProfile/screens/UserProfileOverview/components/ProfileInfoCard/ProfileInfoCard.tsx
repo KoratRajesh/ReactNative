@@ -51,6 +51,10 @@ const ProfileInfoCard = () => {
     });
   };
 
+  const onTapCloseIntro = () => {
+    setShowIntroModal(false);
+  };
+
   const navigateToBehaviorScore = () => {
     setShowIntroModal(false);
     AnalyticsManager.logEvent({
@@ -84,6 +88,7 @@ const ProfileInfoCard = () => {
       >
         <BehaviorScoreIntroModal
           position={bsCardY}
+          onClose={onTapCloseIntro}
           onPress={navigateToBehaviorScore}
         />
       </Modal>

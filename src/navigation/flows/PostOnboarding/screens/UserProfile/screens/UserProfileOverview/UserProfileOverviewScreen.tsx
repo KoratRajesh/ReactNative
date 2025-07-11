@@ -474,6 +474,16 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     { useNativeDriver: false }
   );
   const introShown = !!initData?.userAppConfig?.behaviorScore?.introShown;
+  useEffect(() => {
+    const listener = navigation.addListener('beforeRemove', (e) => {
+      if (!introShown) {
+        e.preventDefault();
+      }
+    });
+    return () => {
+      listener();
+    };
+  }, [introShown, navigation]);
 
   return (
     <BottomSheetProvider>
@@ -574,7 +584,10 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
               <ValentineOfferCard dismissModal={dismissValentineOffer} />
             </Pressable>
           </Show>
-          <Header introShown={introShown} opacity={opacity} />
+          <Header opacity={opacity} />
+          <Show when={!introShown}>
+            <View style={styles.overlay} />
+          </Show>
         </View>
         <BottomSheet ref={handleSheetRef} snapPoints={['36%']}>
           <CreateHandleBottomSheet

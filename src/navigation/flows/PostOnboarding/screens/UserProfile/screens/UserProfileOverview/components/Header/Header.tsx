@@ -15,7 +15,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { PreferenceTypes } from '@navigation/flows/PostOnboarding/screens/Preferences/types';
 import { Props } from './types';
 
-const Header = ({ opacity, introShown }: Props) => {
+const Header = ({ opacity }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = {
     paddingTop: Math.max(top, dimensions[12]),
@@ -24,7 +24,6 @@ const Header = ({ opacity, introShown }: Props) => {
 
   const navigation = useNavigation<NavigationProp>();
   const navigateToPreviousScreen = () => {
-    if (!introShown) return;
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
@@ -35,14 +34,12 @@ const Header = ({ opacity, introShown }: Props) => {
     //   eventType: EventEnum.MyProfileScreen,
     //   eventName: 'Preferences screen',
     // });
-    if (!introShown) return;
     navigation.navigate('Preferences', {
       preference: PreferenceTypes.MATCH_PREFERENCE,
     });
   };
 
   const navigateToBookmark = () => {
-    if (!introShown) return;
     AnalyticsManager.logEvent({
       eventType: EventEnum.MyProfileScreen,
       eventName: 'Bookmark button',

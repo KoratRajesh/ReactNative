@@ -21,6 +21,11 @@ const styles = StyleSheet.create({
     paddingRight: dimensions[5],
     paddingTop: 4,
   },
+  overlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: colors.common.transparent,
+    zIndex: 3,
+  },
   premiumNudge: {
     backgroundColor: colors.primary.blueShadesBlue_10,
     borderRadius: 12,

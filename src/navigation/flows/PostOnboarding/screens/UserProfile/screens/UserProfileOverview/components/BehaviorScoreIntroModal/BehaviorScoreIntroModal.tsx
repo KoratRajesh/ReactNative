@@ -27,7 +27,8 @@ import FastImage from '@d11/react-native-fast-image';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 const duration = 600;
-const BehaviorScoreIntroModal = ({ position, onPress }: Props) => {
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+const BehaviorScoreIntroModal = ({ position, onPress, onClose }: Props) => {
   const { mutate: initMutate } = useInitDataMutation();
   const { data: behaviourScoreData } = useBehaviourScore();
   const { data: userData } = useUserDetailsQuery({
@@ -164,6 +165,14 @@ const BehaviorScoreIntroModal = ({ position, onPress }: Props) => {
     score,
   ]);
 
+  const onPressOverlay = () => {
+    if (showSeeProfileBtn) onClose();
+  };
+
+  const onPressTile = () => {
+    if (showSeeProfileBtn) onPress();
+  };
+
   const onPressTapToReveal = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.IntroProfileRating,
@@ -175,14 +184,17 @@ const BehaviorScoreIntroModal = ({ position, onPress }: Props) => {
 
   return (
     <View style={[styles.wrapper, wrapperStyle]}>
-      <Animated.View style={[styles.bgWrapper, { opacity: fadeAnim }]} />
+      <AnimatedPressable
+        style={[styles.bgWrapper, { opacity: fadeAnim }]}
+        onPress={onPressOverlay}
+      />
       <View style={[styles.insideWrap, { top: position }]}>
         <BehaviorScoreCard
           notShowLottie
           showColorBorder
           showAnimation={showScoreLogic}
           showIntoText={!showScoreLogic}
-          onPress={onPress}
+          onPress={onPressTile}
         />
 
         <View>
@@ -199,7 +211,7 @@ const BehaviorScoreIntroModal = ({ position, onPress }: Props) => {
                     progress={count}
                     score={score}
                     showFlage={showScoreFlage}
-                    onPress={onPress}
+                    onPress={onPressTile}
                   />
                   <Animated.View
                     style={{
@@ -235,7 +247,7 @@ const BehaviorScoreIntroModal = ({ position, onPress }: Props) => {
                       >
                         <Pressable
                           style={styles.seeProfileRating}
-                          onPress={onPress}
+                          onPress={onPressTile}
                         >
                           <StyledText
                             style={styles.seeProfileRatingText}
