@@ -367,7 +367,7 @@ const ContentContainer = ({
         },
       });
     } else if (bucket === 'profile_rating_intro_card') {
-      console.log('===>> add event');
+      //
     }
     queryClient.setQueryData(
       QueryKeyGenerator.SwipeableMemes(),

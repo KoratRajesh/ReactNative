@@ -305,4 +305,5 @@ export enum EventEnum {
   BehaviourScore = 'Behaviour score',
   BSTrigger = 'BS: trigger',
   IntroProfileRating = 'Intro: profile rating',
+  MemeExhaustion = 'Meme Exhaustion',
 }

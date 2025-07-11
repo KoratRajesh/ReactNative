@@ -5,7 +5,7 @@ import { colors } from '@foundation';
 import styles from './styles';
 import { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { useFetchInitData } from '@hooks';
+import { useFetchAvailableItems, useFetchInitData } from '@hooks';
 
 const assetMap = {
   COMPLIMENT: {
@@ -31,12 +31,17 @@ const PopularProfileModal = ({
     notifyOnChangeProps: ['data'],
   });
   const haveFreeCompliment = config?.isFreeComplimentAvailable ?? false;
+  const { data: availableItems } = useFetchAvailableItems();
+  const totalCompliments = availableItems?.itemsAvailable?.compliment ?? 0;
+  const totalSuperlikes = availableItems?.itemsAvailable?.superlike ?? 0;
 
   const onActionButtonPress = (action: 'superlike' | 'compliment') => {
+    const has_balance =
+      action === 'superlike' ? totalSuperlikes > 0 : totalCompliments > 0;
     AnalyticsManager.logEvent({
       eventType: EventEnum.PopularProfile,
       eventName: action,
-      properties: { userId },
+      properties: { userId, has_balance },
     });
 
     if (action === 'superlike') {
