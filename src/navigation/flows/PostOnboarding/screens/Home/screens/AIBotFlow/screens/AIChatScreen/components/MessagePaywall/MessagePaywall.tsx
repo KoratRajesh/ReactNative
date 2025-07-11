@@ -38,6 +38,7 @@ const personaVisibleOnMap = {
   rant: 'RANT_AI_PAYWALL',
   roast: 'ROAST_AI_PAYWALL',
   cupid: 'CUPID_AI_PAYWALL',
+  sexualWellness: 'SEXUAL_WELLNESS_AI_PAYWALL',
 };
 
 export interface MessagePaywallRef {
@@ -86,7 +87,7 @@ const MessagePaywall = forwardRef<MessagePaywallRef, Props>(
           return 'Your ranting session on pause. Recharge and pour your heart out';
         case 'roast':
           return 'Out of jokes! Recharge RoastAI to get roasted again';
-        case 'sexual_wellness':
+        case 'sexualWellness':
           return 'Get honest answers to your most awkward questions, with recharge';
       }
     }, [currentPersona]);
@@ -97,7 +98,7 @@ const MessagePaywall = forwardRef<MessagePaywallRef, Props>(
           return 'Need more vent time? Power up Rant AI';
         case 'roast':
           return "RoastAI's out of fire. Charge it up!";
-        case 'sexual_wellness':
+        case 'sexualWellness':
           return 'Need more real talk? Recharge';
       }
     }, [currentPersona]);
@@ -380,14 +381,13 @@ interface PlanOptionProps {
 const PlanOption = ({ messageCount, price, onPress }: PlanOptionProps) => {
   return (
     <Pressable style={styles.container} onPress={onPress}>
-      <BaseButton label={price} size="sm" onPress={onPress} />
-
       <StyledText style={styles.messageCount} variant="b2-m">
         {messageCount}
       </StyledText>
       <StyledText style={styles.label} variant="b2-m">
         Messages
       </StyledText>
+      <BaseButton label={price} size="sm" onPress={onPress} />
     </Pressable>
   );
 };
@@ -407,9 +407,9 @@ const styles = StyleSheet.create({
   },
   label: {
     color: colors.typography.onyx,
+    marginBottom: 16,
   },
   messageCount: {
-    marginTop: 16,
     textAlign: 'center',
   },
   wrapper: {
