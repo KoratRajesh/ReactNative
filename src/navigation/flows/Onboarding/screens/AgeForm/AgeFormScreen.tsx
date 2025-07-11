@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 
-import { AgeInput, Calendar } from './components';
+import { AgeInput } from './components';
 import type { AgeRefProps, Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
@@ -192,7 +192,6 @@ const AgeFormScreen = ({ navigation }: Props) => {
               able to change this later.
             </StyledText>
           </View>
-          <Calendar ageData={ageData} showOnCalendar={showOnCalendar} />
           <AgeInput
             ref={ageRef}
             ageData={ageData}

@@ -8,11 +8,11 @@ import {
 import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 import FastImage from '@d11/react-native-fast-image';
 import { Props } from './types';
-import { useAppAssets, useAuth, useUserDetailsQuery } from '@hooks';
+import { useAuth, useUserDetailsQuery } from '@hooks';
 import { getAge } from '@utils';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import styles from './styles';
 import { useEffect } from 'react';
 import colorSchemes from '@components/oasis/Button/TextButton/colorSchemes';
@@ -21,9 +21,6 @@ const NotificationPermissionScreen = ({ navigation }: Props) => {
   const authToken = useAuth((auth) => auth.token);
   const { data } = useUserDetailsQuery({
     select: (data) => data.dob,
-  });
-  const { data: notificationGif } = useAppAssets({
-    select: (data) => data.gifs['notification'],
   });
 
   const { bottom, top } = useSafeAreaInsets();
@@ -92,20 +89,27 @@ const NotificationPermissionScreen = ({ navigation }: Props) => {
   return (
     <ScreenFrame>
       <View style={wrapperStyle}>
-        <StyledText variant="h1">
-          {`Don't miss any ${
-            isUnderage ? 'BFFs' : 'matches'
-          } or DMs, get notified!`}
-        </StyledText>
-        <FastImage
-          source={{ uri: notificationGif }}
+        <View style={{ flex: 1 }} />
+        <StyledText
+          variant="h1"
           style={{
-            height: 190,
-            borderRadius: 20,
-            top: 24,
+            textAlign: 'center',
+            backgroundColor: colors.primary.blueShadesBlue_10,
+            borderRadius: borderRadii.md,
+            padding: dimensions[2],
+          }}
+        >
+          {`Don’t miss out on your ${isUnderage ? 'BFFs' : 'matches'}  & chats`}
+        </StyledText>
+        <View style={{ height: dimensions[10] }} />
+        <FastImage
+          resizeMode="contain"
+          source={require('@images/interventions/notification.webp')}
+          style={{
+            height: 307,
           }}
         />
-        <View style={{ flex: 1 }} />
+        <View style={{ height: 66 }} />
         <View style={styles.buttonWrapper}>
           <PrimaryButton label="Allow notifications" onPress={onPressAllow} />
           <View

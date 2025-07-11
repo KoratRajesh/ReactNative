@@ -7,7 +7,7 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     borderColor: colors.divider.dividerBlueDiv,
     borderRadius: dimensions[3],
-    borderStyle: 'dashed',
+    borderStyle: 'solid',
     flex: 1,
     justifyContent: 'center',
     margin: MARGIN,

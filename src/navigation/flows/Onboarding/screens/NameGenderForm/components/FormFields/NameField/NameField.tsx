@@ -12,13 +12,13 @@ import { Show, StyledText, TextField, TickIcon } from '@components';
 
 import styles from './styles';
 
-import type { FormFieldRef, UserDetailsFormFieldType } from '../../../types';
-import type { Props } from './types';
-import { useUserDetailsQuery } from '@hooks';
 import { colors, dimensions } from '@foundation';
-import * as Haptics from 'expo-haptics';
+import { useUserDetailsQuery } from '@hooks';
 import auth from '@react-native-firebase/auth';
+import * as Haptics from 'expo-haptics';
+import type { FormFieldRef, UserDetailsFormFieldType } from '../../../types';
 import Checkbox from '../../Checkbox';
+import type { Props } from './types';
 
 interface NameFieldProps extends Props {
   onSubmit?: () => void;
@@ -158,7 +158,8 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
             }}
           />
           <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
-            Show only initials to other people
+            Show only the first letter on profile {'\n'}
+            <StyledText variant="b2-mi">(💡: Ria shown as R)</StyledText>
           </StyledText>
         </View>
       </View>
