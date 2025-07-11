@@ -1,0 +1,57 @@
+import ExpoModulesCore
+
+
+public class AiPhotoPickerModule: Module {
+
+  public func definition() -> ModuleDefinition {
+    Name("AiPhotoPicker")
+
+
+
+    let mobileFaceNet = MobileFaceNetImpl()
+   
+    Constants([
+      "PI": Double.pi
+    ])
+
+    Events("progress")
+
+   
+    Function("hello") {
+      return "Hello world! 👋"
+    }
+
+
+
+    AsyncFunction("getPhotos"){(photo1:String) in 
+    mobileFaceNet.onChange = { [weak self] progressData in
+//      self?.sendEvent("onChange", params: ["progress": progressData])
+    }
+    mobileFaceNet.onProgress = { [weak self] progressData in
+        self?.sendEvent("progress",["progress": progressData])
+    }
+    return mobileFaceNet.compare(providedImagePath: photo1)
+
+    }
+
+  }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
