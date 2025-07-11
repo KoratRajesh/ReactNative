@@ -156,6 +156,7 @@ const ScoringCriteriaDetails = ({ onTapScore }: { onTapScore: () => void }) => {
         <FlatList
           data={insightsDataState}
           keyExtractor={(item) => item.id.toString()}
+          scrollEnabled={false}
           renderItem={({ item, index }) => (
             <InsightCard
               index={index}

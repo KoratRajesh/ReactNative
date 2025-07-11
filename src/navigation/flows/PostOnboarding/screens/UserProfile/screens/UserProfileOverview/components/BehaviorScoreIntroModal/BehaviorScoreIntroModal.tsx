@@ -206,13 +206,15 @@ const BehaviorScoreIntroModal = ({ position, onPress, onClose }: Props) => {
               when={!isTapToReveal}
               fallback={
                 <View>
-                  <ScoreProgressView
-                    borderColor={colors.common.white}
-                    progress={count}
-                    score={score}
-                    showFlage={showScoreFlage}
-                    onPress={onPressTile}
-                  />
+                  <Pressable onPress={onPressTile}>
+                    <ScoreProgressView
+                      borderColor={colors.common.white}
+                      progress={count}
+                      score={score}
+                      showFlage={showScoreFlage}
+                      onPress={onPressTile}
+                    />
+                  </Pressable>
                   <Animated.View
                     style={{
                       height: containerHeight,

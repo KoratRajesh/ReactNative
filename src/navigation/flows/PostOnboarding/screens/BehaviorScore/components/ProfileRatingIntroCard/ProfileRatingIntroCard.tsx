@@ -34,7 +34,7 @@ const ProfileRatingIntroCard = ({ isFirstCard }: Props) => {
   const onPressCheckYourRating = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.IntroProfileRating,
-      eventName: 'Meme',
+      eventName: 'Meme appeared',
     });
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
     navigation.navigate('UserProfile', {

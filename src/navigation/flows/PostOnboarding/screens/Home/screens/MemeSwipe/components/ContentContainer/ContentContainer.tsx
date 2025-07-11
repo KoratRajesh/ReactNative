@@ -367,7 +367,13 @@ const ContentContainer = ({
         },
       });
     } else if (bucket === 'profile_rating_intro_card') {
-      //
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.IntroProfileRating,
+        eventName: 'reacted',
+        properties: {
+          action: action,
+        },
+      });
     }
     queryClient.setQueryData(
       QueryKeyGenerator.SwipeableMemes(),
