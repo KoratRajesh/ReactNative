@@ -5,6 +5,7 @@ import FastImage from '@d11/react-native-fast-image';
 import { Reaction } from '@types';
 import { getSafeEmoji } from '@utils';
 import { View } from 'react-native';
+import { getSafeEmoji } from '@utils';
 
 const BubbleReaction = ({
   userSent,

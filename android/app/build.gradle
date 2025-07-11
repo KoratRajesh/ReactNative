@@ -103,7 +103,7 @@ missingDimensionStrategy "store", "play"
 //        targetSdkVersion rootProject.ext.targetSdkVersion
 
         versionCode 412
-        versionName "5.0.8"
+        versionName "5.0.9"
 
  buildConfigField("boolean", "REACT_NATIVE_UNSTABLE_USE_RUNTIME_SCHEDULER_ALWAYS", (findProperty("reactNative.unstable_useRuntimeSchedulerAlways") ?: true).toString())
     }
