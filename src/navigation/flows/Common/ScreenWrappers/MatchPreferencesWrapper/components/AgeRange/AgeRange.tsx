@@ -39,17 +39,16 @@ const AgeRange = ({
   const age = (userData ? getAge(userData?.dob) : 0) ?? 0;
 
   useEffect(() => {
-    const gapFromUserMin = Math.abs(age - low);
-    const gapFromUserMax = Math.abs(high - age);
-    const ageRange = high - low;
-    if (gapFromUserMin > 7 || gapFromUserMax > 7) {
+    const isWideRange = high - low > 8;
+    const isAgeGap = age < low - 7 || age > high + 7;
+    if (isWideRange) {
       setWarningText(
-        `You're ${age} but you’re looking for ${low}–${high}? Set age near ${age} for safer matches.`
+        `Looking for ${low}–${high} age range? Seems too wide for quality matching.`
       );
       setShowWarning(true);
-    } else if (ageRange > 7) {
+    } else if (isAgeGap) {
       setWarningText(
-        `You’re looking for ${low}–${high}? Age range is too wide for quality matching`
+        `You're ${age} but want someone ${low}+? Try a smaller age gap to match safer.`
       );
       setShowWarning(true);
     } else {
@@ -192,7 +191,7 @@ const AgeRange = ({
             <HighlightedText
               color={colors.primary.yaleBlue}
               colorVariant="b2-m"
-              coloredWords={[`${age}`, `${low}–${high}`]}
+              coloredWords={[`${age}`, `${low}–${high}`, `${low}`]}
               style={{ flex: 1 }}
               text={warningText}
               variant="b2-m"
