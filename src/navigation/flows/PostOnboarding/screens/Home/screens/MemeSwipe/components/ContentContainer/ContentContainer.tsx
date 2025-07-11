@@ -454,10 +454,9 @@ const ContentContainer = ({
         break;
     }
     if (args.action === 'SNOOZE' || args.action === 'SCHMOOZE') {
-      const shouldShowMatch = getCanFetchMoreMatches(
-        MemeSwipeCountManager.swipeCount - 1,
-        matchEquationData?.equation ?? [10, 10]
-      );
+      const shouldShowMatch =
+        MemeSwipeCountManager.swipeCount >=
+        (matchEquationData?.equation[0] ?? 10);
       if (shouldShowMatch) {
         setTimeout(() => {
           checkAndNavigateToMatchRec();

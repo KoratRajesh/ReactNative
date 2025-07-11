@@ -25,8 +25,6 @@ class MainActivity : ReactActivity() {
     private var isSplashShown = false
   }
   
-  private var pendingConfigurationChange: Configuration? = null
-  
   private fun notifyReactReady() {
     // Directly notify the splash activity that React is ready
     try {
@@ -38,16 +36,6 @@ class MainActivity : ReactActivity() {
     } catch (e: Exception) {
       // Fallback: dismiss splash directly if instance communication fails
       SplashActivity.dismissSplash()
-    }
-    
-    // Handle any pending configuration changes now that React is ready
-    pendingConfigurationChange?.let { config ->
-      try {
-        super.onConfigurationChanged(config)
-        pendingConfigurationChange = null
-      } catch (e: Exception) {
-        Log.w("MainActivity", "Error applying pending configuration change: ${e.message}")
-      }
     }
   }
   
@@ -157,25 +145,10 @@ class MainActivity : ReactActivity() {
    * when React Native might not be fully initialized yet.
    */
   override fun onConfigurationChanged(newConfig: Configuration) {
-      try {
-          // Check if React Native is ready
-          val isReactReady = reactDelegate != null && reactInstanceManager != null
-          
-          if (isReactReady) {
-              // React Native is ready, handle configuration change normally
-              super.onConfigurationChanged(newConfig)
-          } else {
-              // React Native isn't ready yet, store the configuration change for later
-              Log.d("MainActivity", "Deferring configuration change until React Native is ready")
-              pendingConfigurationChange = newConfig
-          }
-      } catch (e: Exception) {
-          // Log the error but don't crash - React Native will handle configuration 
-          // changes properly once it's initialized
-          Log.w("MainActivity", "Error handling configuration change: ${e.message}")
-          // Still store the configuration change for later processing
-          pendingConfigurationChange = newConfig
-      }
+    super.onConfigurationChanged(newConfig)
+    val intent = Intent("onConfigurationChanged")
+    intent.putExtra("newConfig", newConfig)
+    this.sendBroadcast(intent)
   }
 
   /**
