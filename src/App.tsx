@@ -1,25 +1,24 @@
 import * as Updates from 'expo-updates';
 
+import growthbook from '@api/utils/GrowthBook';
+import { Show } from '@components';
+import { colors, dimensions } from '@foundation';
+import { GrowthBookProvider } from '@growthbook/growthbook-react';
+import { useInit, useUserDetailsQuery } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { Navigator } from '@navigation';
+import DeepLinking from '@navigation/DeepLinking';
+import crashlytics from '@react-native-firebase/crashlytics';
+import AnimatedLottieView from 'lottie-react-native';
+import React, { useEffect } from 'react';
 import {
   LogBox,
   Platform,
+  SafeAreaView,
   StatusBar,
   UIManager,
   View,
-  SafeAreaView,
 } from 'react-native';
-import React, { useEffect } from 'react';
-import { AnalyticsManager } from '@managers';
-import DeepLinking from '@navigation/DeepLinking';
-import { EventEnum } from '@managers';
-import { Navigator } from '@navigation';
-import { Show } from '@components';
-import { colors, dimensions } from '@foundation';
-import crashlytics from '@react-native-firebase/crashlytics';
-import { useInit, useUserDetailsQuery } from '@hooks';
-import { GrowthBookProvider } from '@growthbook/growthbook-react';
-import growthbook from '@api/utils/GrowthBook';
-import AnimatedLottieView from 'lottie-react-native';
 if (__DEV__) {
   import('../reactotron.config');
   LogBox.ignoreAllLogs();
@@ -55,18 +54,18 @@ const App = () => {
     UIManager.setLayoutAnimationEnabledExperimental(true);
   }
   useEffect(() => {
+    const initGrowthBook = async () => {
+      growthbook.init({ streaming: true });
+      growthbook.setAttributes({
+        userId: userData?.userId?.toString() ?? '',
+      });
+    };
     if (isInitComplete) {
       onFetchUpdateAsync();
-
-      growthbook.init({ streaming: true });
-      for (const [key, value] of Object.entries(userData ?? {})) {
-        growthbook.setAttributes({
-          [key]: value?.toString() ?? '',
-        });
-      }
+      initGrowthBook();
     }
-  }, [isInitComplete, userData]);
-
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isInitComplete, userData?.userId]);
   return (
     <View style={{ flex: 1, backgroundColor: colors.common.white }}>
       <StatusBar
