@@ -6,7 +6,6 @@ import { HomeScreenTabParamList } from '../../../Home';
 
 export interface Props {
   isFirstCard: boolean;
-  // onPressCheckRating: () => void;
 }
 
 export type Navigation = CompositeScreenProps<

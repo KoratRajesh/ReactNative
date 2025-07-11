@@ -92,7 +92,7 @@ const UgcUserLeaderboardScreen = ({ navigation }: Props) => {
     ? leaderboardData?.leaderboardTop10Fc?.[rank - 1]?.leaderboardId ?? 0
     : 0;
   const totalMyMemes = leaderboardData?.ugcStats.totalUploads ?? 0;
-  const isInternal = leaderboardData?.ugcStats.isMarkedInternal ?? false;
+  const isInternal = leaderboardData?.ugcStats?.isMarkedInternal ?? false;
 
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack()) {

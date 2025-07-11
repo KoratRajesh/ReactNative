@@ -19,7 +19,7 @@ export const getBehaviorScoreData = (
 
   if (negativeImpacts?.length) {
     const recent = negativeImpacts[0];
-    title = recent?.tileText ?? 'Your Behaviour Score';
+    title = recent?.tileText ?? 'Profile rating';
     score = recent?.checklistScore ?? '0';
     highlightedWords = recent?.highlightedWords ?? [];
     isGood = recent?.checklistState?.toUpperCase() === 'GOOD';

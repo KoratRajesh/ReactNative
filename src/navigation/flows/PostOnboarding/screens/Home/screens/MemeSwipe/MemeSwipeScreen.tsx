@@ -543,6 +543,10 @@ const MemeSwipeScreen = () => {
         };
       }
     );
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.IntroProfileRating,
+      eventName: 'Meme appeared',
+    });
     initData({
       behaviorScore: {
         introShown: introShown,
