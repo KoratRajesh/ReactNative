@@ -83,7 +83,6 @@ const PhotoUploadScreen = ({
   flow,
 }: Props) => {
   const userType = useFeatureValue('onboarding-photo-upload', 0);
-  console.log('>>userType', userType);
   const queryClient = useQueryClient();
   const { top } = useSafeAreaInsets();
   const isFocused = useIsFocused();
