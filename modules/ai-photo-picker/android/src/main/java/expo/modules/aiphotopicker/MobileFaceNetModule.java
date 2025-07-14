@@ -261,50 +261,18 @@ public class MobileFaceNetModule  {
         }
     }
 
-    private void emitProgressEvent(String eventName, WritableMap data) {
-        // try {
-        //     ReactApplicationContext reactContext = getReactApplicationContext();
-        //     if (reactContext != null) {
-        //         System.out.println(
-        //                 ">>emitProgressEvent--Emitting event: " + eventName + " with data: " + data.toString());
-
-        //         // For New Architecture, use RCTNativeAppEventEmitter
-        //         Handler mainHandler = new Handler(Looper.getMainLooper());
-        //         mainHandler.post(() -> {
-        //             try {
-        //                 reactContext
-        //                         .getJSModule(RCTNativeAppEventEmitter.class)
-        //                         .emit(eventName, data);
-        //                 System.out.println(
-        //                         ">>emitProgressEvent--Event emitted successfully with RCTNativeAppEventEmitter: "
-        //                                 + eventName);
-        //             } catch (Exception e) {
-        //                 System.err.println(
-        //                         ">>emitProgressEvent--Error with RCTNativeAppEventEmitter, trying DeviceEventManagerModule: "
-        //                                 + e.getMessage());
-
-        //                 // Fallback to old approach
-        //                 try {
-        //                     reactContext
-        //                             .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter.class)
-        //                             .emit(eventName, data);
-        //                     System.out.println(
-        //                             ">>emitProgressEvent--Event emitted successfully with DeviceEventManagerModule: "
-        //                                     + eventName);
-        //                 } catch (Exception e2) {
-        //                     System.err.println(
-        //                             ">>emitProgressEvent--Both event emission methods failed: " + e2.getMessage());
-        //                     e2.printStackTrace();
-        //                 }
-        //             }
-        //         });
-        //     } else {
-        //         System.err.println(">>emitProgressEvent--ReactApplicationContext is null");
-        //     }
-        // } catch (Exception e) {
-        //     System.err.println(">>emitProgressEvent--Error emitting progress event: " + e.getMessage());
-        //     e.printStackTrace();
-        // }
+        private void emitProgressEvent(String eventName, WritableMap data) {
+        try {
+            System.out.println(">>emitProgressEvent--" + eventName + ": " + data.toString());
+            
+            if (progressCallback != null) {
+                progressCallback.onProgress(eventName, data);
+            }
+            
+        } catch (Exception e) {
+            System.err.println(">>emitProgressEvent--Error emitting progress event: " + e.getMessage());
+            e.printStackTrace();
+        }
     }
 
     public static List<String> getTop500ImagePaths(Context context) {
@@ -490,6 +458,17 @@ public class MobileFaceNetModule  {
 
         return enhanced;
 
+    }
+
+    // Interface for progress callbacks
+    public interface ProgressCallback {
+        void onProgress(String eventName, WritableMap data);
+    }
+    
+    private ProgressCallback progressCallback;
+    
+    public void setProgressCallback(ProgressCallback callback) {
+        this.progressCallback = callback;
     }
 
     // @ReactMethod

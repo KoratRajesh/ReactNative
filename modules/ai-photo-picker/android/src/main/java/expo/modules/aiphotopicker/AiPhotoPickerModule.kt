@@ -6,22 +6,14 @@ import expo.modules.kotlin.Promise
 import java.net.URL
 
 class AiPhotoPickerModule : Module() {
-  // Each module class must implement the definition function. The definition consists of components
-  // that describes the module's functionality and behavior.
-  // See https://docs.expo.dev/modules/module-api for more details about available components.
   override fun definition() = ModuleDefinition {
-    // Sets the name of the module that JavaScript code will use to refer to the module. Takes a string as an argument.
-    // Can be inferred from module's class name, but it's recommended to set it explicitly for clarity.
-    // The module will be accessible from `requireNativeModule('AiPhotoPicker')` in JavaScript.
     Name("AiPhotoPicker")
 
-    // Sets constant properties on the module. Can take a dictionary or a closure that returns a dictionary.
     Constants(
       "PI" to Math.PI
     )
 
-    // Defines event names that the module can send to JavaScript.
-    Events("onChange")
+    Events("onChange", "FaceComparisonStarted", "FaceComparisonProgress", "FaceComparisonError")
 
 
     Function("hello") {
@@ -36,9 +28,33 @@ class AiPhotoPickerModule : Module() {
       ))
     }
 
-    val mobileFaceNetModule = MobileFaceNetModule(appContext.reactContext?.assets, appContext.reactContext)
-
     AsyncFunction("getPhotos") { image1: String, promise: Promise ->
+       val mobileFaceNetModule = MobileFaceNetModule(appContext.reactContext?.assets, appContext.reactContext)
+       
+       mobileFaceNetModule.setProgressCallback(object : MobileFaceNetModule.ProgressCallback {
+         override fun onProgress(eventName: String, data: com.facebook.react.bridge.WritableMap) {
+           // Convert React Native WritableMap to Expo modules compatible map
+           val eventData = mutableMapOf<String, Any?>()
+           
+           try {
+             if (data.hasKey("status")) eventData["status"] = data.getString("status")
+             if (data.hasKey("totalImages")) eventData["totalImages"] = data.getInt("totalImages")
+             if (data.hasKey("totalProcessed")) eventData["totalProcessed"] = data.getInt("totalProcessed")
+             if (data.hasKey("progressPercent")) eventData["progressPercent"] = data.getDouble("progressPercent")
+             if (data.hasKey("successfulProcessed")) eventData["successfulProcessed"] = data.getInt("successfulProcessed")
+             if (data.hasKey("failedProcessed")) eventData["failedProcessed"] = data.getInt("failedProcessed")
+             if (data.hasKey("remainingImages")) eventData["remainingImages"] = data.getInt("remainingImages")
+             if (data.hasKey("elapsedTimeMs")) eventData["elapsedTimeMs"] = data.getLong("elapsedTimeMs")
+             if (data.hasKey("estimatedTimeRemainingMs")) eventData["estimatedTimeRemainingMs"] = data.getLong("estimatedTimeRemainingMs")
+             if (data.hasKey("error")) eventData["error"] = data.getString("error")
+           } catch (e: Exception) {
+             eventData["message"] = "Progress update: $eventName"
+             eventData["error"] = e.message
+           }
+           sendEvent(eventName, eventData)
+         }
+       })
+       
        mobileFaceNetModule.compare(image1, promise)
     }
 

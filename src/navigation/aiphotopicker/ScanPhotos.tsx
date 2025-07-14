@@ -12,9 +12,33 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Image, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AiPhotoPickerModule from '../../../modules/ai-photo-picker/src/AiPhotoPickerModule';
+
 type RouteParams = {
   referenceImage: string;
 };
+
+interface ProgressEventData {
+  status?: string;
+  totalImages?: number;
+  totalProcessed?: number;
+  progressPercent?: number;
+  successfulProcessed?: number;
+  failedProcessed?: number;
+  remainingImages?: number;
+  elapsedTimeMs?: number;
+  estimatedTimeRemainingMs?: number;
+  error?: string;
+  message?: string;
+}
+
+interface ModuleWithEvents {
+  addListener?: (
+    eventName: string,
+    listener: (data: ProgressEventData) => void
+  ) => { remove?: () => void };
+  getPhotos: (referenceImage: string) => Promise<string[]>;
+}
+
 const ScanPhotos = () => {
   const [viewType, setViewType] = useState<'first' | 'final' | 'match'>(
     'first'
@@ -31,6 +55,7 @@ const ScanPhotos = () => {
       setViewType('final');
     });
   }, [progressValue]);
+
   const { top } = useSafeAreaInsets();
   const navigation = useNavigation();
   const route = useRoute();
@@ -39,17 +64,65 @@ const ScanPhotos = () => {
   const handleBackPress = useCallback(() => {
     navigation.goBack();
   }, [navigation]);
+
+  useEffect(() => {
+    const subscriptions: Array<{ remove?: () => void }> = [];
+
+    try {
+      const moduleWithEvents = AiPhotoPickerModule as ModuleWithEvents;
+
+      if (moduleWithEvents.addListener) {
+        const startedSub = moduleWithEvents.addListener(
+          'FaceComparisonStarted',
+          (data: ProgressEventData) => {
+            console.log('>>Face comparison started:', data);
+          }
+        );
+
+        const progressSub = moduleWithEvents.addListener(
+          'FaceComparisonProgress',
+          (data: ProgressEventData) => {
+            console.log('>>Progress:', data);
+          }
+        );
+
+        const errorSub = moduleWithEvents.addListener(
+          'FaceComparisonError',
+          (data: ProgressEventData) => {
+            console.error('Face comparison error:', data.error);
+          }
+        );
+
+        subscriptions.push(startedSub, progressSub, errorSub);
+      }
+    } catch (error) {
+      console.log('Event listeners not available:', error);
+    }
+
+    return () => {
+      // Clean up subscriptions
+      subscriptions.forEach((sub) => {
+        try {
+          sub?.remove?.();
+        } catch (e) {
+          console.log('Error removing subscription:', e);
+        }
+      });
+    };
+  }, [progressValue]);
+
   useEffect(() => {
     const getPhotos = async () => {
       try {
-        const res = await AiPhotoPickerModule.getPhotos(referenceImage)
-        console.log(">>AiPhotoPickerModule", res);
+        const res = await AiPhotoPickerModule.getPhotos(referenceImage);
+        console.log('>>AiPhotoPickerModule', res);
       } catch (error) {
-        console.error(error)
+        console.error(error);
       }
-    }
-    getPhotos()
-  }, [referenceImage])
+    };
+    getPhotos();
+  }, [referenceImage]);
+
   return (
     <View
       style={{
