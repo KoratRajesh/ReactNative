@@ -209,7 +209,7 @@ const UgcMemesField = ({
           <Show when={totalCount > (flow === 'match' ? 4 : 0) && showPreview}>
             <TextButton
               colorScheme="blue"
-              icon={<ArrowIcon />}
+              icon={<ArrowIcon color={colors.primary.yaleBlue} />}
               label={flow == 'edit-profile' ? 'Edit' : 'View All'}
               onPress={onPressViewAll}
             />
