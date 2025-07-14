@@ -216,6 +216,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       width: 0,
       height: 0,
     });
+    const [actionButtonY, setActionButtonY] = useState(0);
     const { scrollPercent, updateScrollPercent } = useScrollPercent({
       onUpdate: (percent, _, offsetY) => {
         const notVisible = povCardDimensions.y + povCardDimensions.height * 0.7;
@@ -227,7 +228,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         } else {
           setIsPovCardVisible(false);
         }
-        const isVisible = percent < 85;
+        const isVisible = contentHeight + offsetY < actionButtonY;
         floatingButtonOpacity.value = withTiming(isVisible ? 1 : 0, {
           duration: 100,
         });
@@ -541,6 +542,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             profileNudgePrompted={profileNudgePrompted}
             schmoozeMatch={() => schmoozeMatch(false)}
             scrollPercent={scrollPercent}
+            setActionButtonY={setActionButtonY}
             setPovCardDimensions={setPovCardDimensions}
             snoozeMatch={() => snoozeMatch(false)}
             superVibeMatch={() => superVibeMatch(false)}

@@ -51,6 +51,7 @@ const CardContent = ({
   onPressMatchRec,
   setPovCardDimensions,
   isPovCardVisible,
+  setActionButtonY,
 }: Props) => {
   const {
     matchDetails,
@@ -349,16 +350,18 @@ const CardContent = ({
           </PaddedWrapper>
         </Show>
 
-        <PaddedWrapper>
-          <ActionSection
-            matchType={matchType}
-            variant={variant}
-            onReportPress={onReportPress}
-            onSchmooze={schmoozeMatch}
-            onSnooze={snoozeMatch}
-            onSuperVibe={superVibeMatch}
-          />
-        </PaddedWrapper>
+        <View onLayout={(e) => setActionButtonY(e.nativeEvent.layout.y)}>
+          <PaddedWrapper>
+            <ActionSection
+              matchType={matchType}
+              variant={variant}
+              onReportPress={onReportPress}
+              onSchmooze={schmoozeMatch}
+              onSnooze={snoozeMatch}
+              onSuperVibe={superVibeMatch}
+            />
+          </PaddedWrapper>
+        </View>
       </View>
     </ComplimentSectionContext.Provider>
   );
