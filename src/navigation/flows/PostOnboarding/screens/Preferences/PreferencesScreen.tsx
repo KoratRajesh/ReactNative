@@ -45,7 +45,7 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
   const vibeSeedsSectionRef = useRef<SeedRef>(null);
   const { data: matchPref } = useUserDetailsQuery();
   const [matchWithGenders, setMatchWithGenders] = useState<
-    ('Male' | 'Female' | 'Non-Binary')[]
+    ('Male' | 'Female' | 'Non-Binary')[] | undefined
   >(matchPref?.matchWithGenders ?? []);
 
   const routes = useMemo(
@@ -134,7 +134,10 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
         position: 'bottom',
       });
       return;
-    } else if (matchWithGenders.length === 0) {
+    } else if (
+      matchWithGenders === undefined ||
+      matchWithGenders?.length === 0
+    ) {
       showToast();
       return;
     }
@@ -233,7 +236,10 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
                 });
               }
             } else {
-              if (matchWithGenders.length === 0) {
+              if (
+                matchWithGenders === undefined ||
+                matchWithGenders?.length === 0
+              ) {
                 e.preventDefault();
                 showToast();
               }
