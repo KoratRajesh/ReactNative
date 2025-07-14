@@ -48,7 +48,12 @@ public class MobileFaceNet {
         BoxStore boxStore = ObjectBox.get();
         if (boxStore != null) {
             embeddingsBox = boxStore.boxFor(ImageEmbeddingsObjectBox.class);
+            System.out.println(">>MobileFaceNet constructor - ObjectBox initialized successfully: " + boxStore);
+            System.out.println(">>MobileFaceNet constructor - EmbeddingsBox created: " + embeddingsBox);
+        } else {
+            System.err.println(">>MobileFaceNet constructor - ObjectBox.get() returned null! ObjectBox not initialized.");
         }
+        System.out.println(">>MobileFaceNet constructor completed with boxStore: " + boxStore);
     }
 
     public static MappedByteBuffer loadModelFile(AssetManager assetManager, String modelPath) throws IOException {
@@ -64,6 +69,8 @@ public class MobileFaceNet {
     public void storeEmbedding(String name, String galleryImagePath, String galleryFacePath, 
                                String providedImagePath, String providedFacePath, float[] embedding, long timeTakenToProcessEachImage) {
         if (embeddingsBox == null) {
+            System.err.println(">>storeEmbedding - embeddingsBox is null, cannot store embedding for: " + galleryImagePath);
+            System.err.println(">>storeEmbedding - ObjectBox state: " + ObjectBox.get());
             return;
         }
 
@@ -82,7 +89,9 @@ public class MobileFaceNet {
     public
     List<ObjectWithScore<ImageEmbeddingsObjectBox>> getStoredEmbeddings(float[] embedding, int maxResultCount) {
         if(embeddingsBox == null){
-            return null;
+            System.err.println(">>getStoredEmbeddings - embeddingsBox is null, cannot retrieve embeddings");
+            System.err.println(">>getStoredEmbeddings - ObjectBox state: " + ObjectBox.get());
+            return new ArrayList<>(); // Return empty list instead of null
         }
         
         return embeddingsBox.query()
@@ -93,8 +102,11 @@ public class MobileFaceNet {
 
     public void removeEmbeddings(){
         if(embeddingsBox!=null){
-            System.out.println("embeddings removed");
+            System.out.println(">>removeEmbeddings - removing all embeddings");
             embeddingsBox.removeAll();
+        } else {
+            System.err.println(">>removeEmbeddings - embeddingsBox is null, cannot remove embeddings");
+            System.err.println(">>removeEmbeddings - ObjectBox state: " + ObjectBox.get());
         }
     }
 

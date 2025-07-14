@@ -1,9 +1,8 @@
 package schmooze.modules.aiphotopicker
 
 import expo.modules.kotlin.modules.Module
-import com.facebook.react.bridge.Promise
 import expo.modules.kotlin.modules.ModuleDefinition
-
+import expo.modules.kotlin.Promise
 import java.net.URL
 
 class AiPhotoPickerModule : Module() {
@@ -39,7 +38,7 @@ class AiPhotoPickerModule : Module() {
 
     val mobileFaceNetModule = MobileFaceNetModule(appContext.reactContext?.assets, appContext.reactContext)
 
-    AsyncFunction("compare") { image1: String, promise: Promise ->
+    AsyncFunction("getPhotos") { image1: String, promise: Promise ->
        mobileFaceNetModule.compare(image1, promise)
     }
 
