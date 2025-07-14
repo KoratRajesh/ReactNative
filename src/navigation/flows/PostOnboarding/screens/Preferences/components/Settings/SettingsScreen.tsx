@@ -103,11 +103,12 @@ const SettingsScreen = ({
   useEffect(() => {
     const listener = navigation.addListener('beforeRemove', (e) => {
       if (preferenceData) {
-        if (preferenceData.matchWithGenders?.length === 0) {
+        const matchPref = preferenceData.matchWithGenders?.length ?? 0;
+        if (matchPref > 0) {
+          mutate(preferenceData);
+        } else {
           e.preventDefault();
           showToast();
-        } else {
-          mutate(preferenceData);
         }
       }
     });
