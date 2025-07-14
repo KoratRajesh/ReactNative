@@ -11,6 +11,7 @@ import AnimatedLottieView from 'lottie-react-native';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Image, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import AiPhotoPickerModule from '../../../modules/ai-photo-picker/src/AiPhotoPickerModule';
 type RouteParams = {
   referenceImage: string;
 };
@@ -38,6 +39,17 @@ const ScanPhotos = () => {
   const handleBackPress = useCallback(() => {
     navigation.goBack();
   }, [navigation]);
+  useEffect(() => {
+    const getPhotos = async () => {
+      try {
+        const res = await AiPhotoPickerModule.getPhotos(referenceImage)
+        console.log(">>AiPhotoPickerModule", res);
+      } catch (error) {
+        console.error(error)
+      }
+    }
+    getPhotos()
+  }, [referenceImage])
   return (
     <View
       style={{

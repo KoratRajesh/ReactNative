@@ -74,14 +74,8 @@ const FullGalleryAccess = () => {
         ['photo']
       );
 
-      let permissionGranted = status === 'granted';
-
-      if (!permissionGranted && canAskAgain) {
-        const response = await MediaLibrary.requestPermissionsAsync(false, [
-          'photo',
-        ]);
-        permissionGranted = response.granted;
-      }
+      const permissionGranted = status === 'granted';
+      console.log(">>permissionGranted", permissionGranted, status, canAskAgain);
       if (permissionGranted) {
         navigate('ScanPhotos', {
           referenceImage: referenceImage,
@@ -96,7 +90,6 @@ const FullGalleryAccess = () => {
         flex: 1,
         backgroundColor: colors.background.arcticBlue,
         paddingTop: top,
-        borderWidth: 1,
       }}
     >
       <View

@@ -14,6 +14,7 @@ import { borderRadii, colors, dimensions } from '@foundation';
 import { ProgressRing } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
 import { navigate } from '@navigation/NavigationService';
 import { useNavigation } from '@react-navigation/native';
+import * as MediaLibrary from 'expo-media-library';
 import React, { useCallback, useRef, useState } from 'react';
 import {
   Alert,
@@ -32,6 +33,7 @@ import {
   useCameraPermission,
 } from 'react-native-vision-camera';
 import styles from '../flows/PostOnboarding/screens/ProfileVerification/screens/RekogVerification/styles';
+import BackToPreviousModal from './BackToPreviousModal';
 const aboutPhotoPicker = [
   {
     title: 'All processing happen on device',
@@ -46,16 +48,43 @@ const aboutPhotoPicker = [
     image: require('@assets/images/aiphotopicker/Device.png'),
   },
 ];
+type RouteParams = {
+  showBackToPreviousFlow: boolean;
+};
 const AiPhotoPickerInstructions: React.FC = () => {
+  const backToPreviousModalRef = useRef<BottomModalRef>(null);
   const navigation = useNavigation();
   const previouslyOpened = useRef<'camera' | 'gallery'>('camera');
   const photoAssistantModalRef = useRef<BottomModalRef>(null);
   const [isTakeSelfiModalVisible, setIsTakeSelfiModalVisible] = useState(false);
   const { top } = useSafeAreaInsets();
   const { hasPermission, requestPermission } = useCameraPermission();
-  const handleBackPress = () => {
+  const handleBackPress = useCallback(() => {
     navigation.goBack();
-  };
+  }, [navigation]);
+  const navigateToNextScreen = useCallback(async (photoPath: string) => {
+    console.log(">>photoPath", photoPath);
+    if (!photoPath) return;
+    try {
+      const { status } = await MediaLibrary.getPermissionsAsync(
+        false,
+        ['photo']
+      );
+      const permissionGranted = status === 'granted';
+      if (permissionGranted) {
+        navigate('ScanPhotos', {
+          referenceImage: photoPath,
+        });
+      } else {
+        navigate('FullGalleryAccess', {
+          referenceImage: photoPath
+        });
+      }
+    } catch (error) {
+      console.log(">>navigateToNextScreen", error);
+    }
+
+  }, []);
   const openImagePicker = useCallback(async () => {
     //TODO: complete this
     try {
@@ -85,13 +114,11 @@ const AiPhotoPickerInstructions: React.FC = () => {
                 "filename": "1752132501593.jpg",
                 "path": "file:///storage/emulated/0/Android/data/com.schmoozeapps.schmooze/files/Pictures/4c1b9e04-8ac6-4d53-90a4-54ad5c35baf0.jpg"
             }*/
-      navigate('FullGalleryAccess', {
-        referenceImage: image.path,
-      });
+      navigateToNextScreen(image.path);
     } catch (error) {
       console.log(error);
     }
-  }, []);
+  }, [navigateToNextScreen]);
   const openCamera = useCallback(async () => {
     previouslyOpened.current = 'camera';
 
@@ -122,18 +149,8 @@ const AiPhotoPickerInstructions: React.FC = () => {
   }, [hasPermission, requestPermission]);
   const capturePhoto = useCallback((photoPath: string) => {
     //      /data/user/0/com.schmoozeapps.schmooze/cache/mrousavy1363748914733338298.jpg
-    console.log('Photo captured:', photoPath);
-    // TODO: Process the captured photo path here
-    // You might want to:
-    // 1. Navigate to next screen with photo
-    // 2. Upload/process the image
-    // 3. Validate the photo using AI
-
-    setIsTakeSelfiModalVisible(false);
-    navigate('FullGalleryAccess', {
-      referenceImage: photoPath,
-    });
-  }, []);
+    navigateToNextScreen(photoPath);
+  }, [navigateToNextScreen]);
 
   return (
     <View
@@ -141,7 +158,6 @@ const AiPhotoPickerInstructions: React.FC = () => {
         flex: 1,
         backgroundColor: colors.background.arcticBlue,
         paddingTop: top,
-        borderWidth: 1,
       }}
     >
       <View
@@ -331,6 +347,19 @@ const AiPhotoPickerInstructions: React.FC = () => {
           onClose={() => setIsTakeSelfiModalVisible(false)}
         />
       </Modal>
+      <BottomModal ref={backToPreviousModalRef}>
+        <BackToPreviousModal
+          primaryCtaLabel='Pick photo from gallery'
+          secondaryCtaLabel='Take a selfie'
+          subTitle='Ensure you select your own photo, with your face clearly visible in good lighting. Be authentic!'
+          tertiaryCtaLabel='Exit AI picker'
+          title='Face not found in gallery'
+          onClose={() => { }}
+          onPrimaryCtaPress={() => { }}
+          onSecondaryCtaPress={() => { }}
+          onTertiaryCtaPress={() => { }}
+        />
+      </BottomModal>
     </View>
   );
 };

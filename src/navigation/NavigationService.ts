@@ -12,9 +12,11 @@ export const setNavigationRef = (
 };
 
 //eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const navigate = (routeName: string, params?: any) => {
+export const navigate = async(routeName: string, params?: any) => {
   if (navigationRef?.isReady()) {
     navigationRef.navigate(routeName, params);
+  }else{
+    console.log('>>Navigation not ready');
   }
 };
 
