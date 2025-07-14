@@ -33,3 +33,4 @@ yarn.lock
 ios/Podfile.lock
 
 .editorconfig
+modules/ai-photo-picker/android/build
