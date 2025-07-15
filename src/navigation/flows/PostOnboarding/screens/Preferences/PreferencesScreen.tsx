@@ -23,6 +23,7 @@ import * as Haptics from 'expo-haptics';
 import FastImage from '@d11/react-native-fast-image';
 import Constants from 'expo-constants';
 import { useMemeSeedsQueryV2, useUserDetailsQuery } from '@hooks';
+import { SettingsRef } from './components/Settings/types';
 
 const MIN_MEME_VIBE_SELECTIONS: number =
   Constants.expoConfig?.extra?.userMemeVibeMinCount;
@@ -42,11 +43,15 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
     );
   }, [categorySeeds]);
 
+  const settingScreenRef = useRef<SettingsRef>(null);
   const vibeSeedsSectionRef = useRef<SeedRef>(null);
-  const { data: matchPref } = useUserDetailsQuery();
+  const { data: initialSelectedGenders = [] } = useUserDetailsQuery({
+    select: (userData) => userData.matchWithGenders,
+    notifyOnChangeProps: ['data'],
+  });
   const [matchWithGenders, setMatchWithGenders] = useState<
-    ('Male' | 'Female' | 'Non-Binary')[] | undefined
-  >(matchPref?.matchWithGenders ?? []);
+    ('Male' | 'Female' | 'Non-Binary')[]
+  >(initialSelectedGenders);
 
   const routes = useMemo(
     () => [
@@ -134,13 +139,11 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
         position: 'bottom',
       });
       return;
-    } else if (
-      matchWithGenders === undefined ||
-      matchWithGenders?.length === 0
-    ) {
+    } else if (matchWithGenders?.length === 0) {
       showToast();
       return;
     }
+    settingScreenRef.current?.updateData();
     navigation.navigate('PersonalSettings');
   };
 
@@ -149,6 +152,7 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
       case PreferenceTypes.MATCH_PREFERENCE:
         return (
           <SettingsScreen
+            ref={settingScreenRef}
             scrollToPauseAccount={route.params?.scrollToPauseAccount}
             setMatchWithGenders={setMatchWithGenders}
             setSwipeEnabled={setSwipeEnabled}
@@ -236,10 +240,7 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
                 });
               }
             } else {
-              if (
-                matchWithGenders === undefined ||
-                matchWithGenders?.length === 0
-              ) {
+              if (matchWithGenders?.length === 0) {
                 e.preventDefault();
                 showToast();
               }
