@@ -3006,6 +3006,7 @@ const PostOnboardingFlow = () => {
           />
         </Modal>
         <Modal
+          statusBarTranslucent
           transparent
           animationType="fade"
           visible={chatroomCreatedData.showModal}
