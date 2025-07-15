@@ -36,6 +36,7 @@ type InternalChatMessagesScreenStackParamList = {
     chatRoomId: string;
     lastMessage?: Exclude<Message, DateStampMessage> | null;
     fromSchmoozedYou?: boolean;
+    createdOn?: number;
   };
   SelectedChatMessage: {
     chatRoomId: string;

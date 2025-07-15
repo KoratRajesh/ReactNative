@@ -13,7 +13,7 @@ import { debounce } from '@utils';
 import { dimensions } from '@foundation';
 
 import type { Props } from './types';
-import type { UserSentMessage } from '@types';
+import type { MatchActionType, UserSentMessage } from '@types';
 
 const TileList = ({ data, onTilePress }: Props) => {
   const { data: userId = -1 } = useUserDetailsQuery({
@@ -89,6 +89,9 @@ const TileList = ({ data, onTilePress }: Props) => {
           };
           const isDeleted =
             (chatroom.invisibleToUserIds?.length ?? 0) > 0 || chatroom.isClosed;
+          const usermatchType: MatchActionType | undefined = (
+            chatroom as Partial<{ u1MatchActionType: MatchActionType }>
+          )?.u1MatchActionType;
 
           return (
             <Pressable onPress={pressHandler}>
@@ -97,6 +100,7 @@ const TileList = ({ data, onTilePress }: Props) => {
                 isDeleted={isDeleted}
                 isMessageSentBySelf={isMessageSentBySelf}
                 lastMessageDetails={lastMessage}
+                matchtype={usermatchType}
                 name={otherUser?.firstName ?? ''}
                 otherUserId={otherUser?.userId ?? 0}
                 isUnread={

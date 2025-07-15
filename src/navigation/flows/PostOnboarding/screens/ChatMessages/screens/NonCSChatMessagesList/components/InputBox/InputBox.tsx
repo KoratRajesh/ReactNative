@@ -25,10 +25,9 @@ import {
 import { useEffect, useRef, useState } from 'react';
 
 import { ChatInputboxRef } from '@navigation/flows/PostOnboarding/components/chat/ChatInputBox/types';
-import FastImage from '@d11/react-native-fast-image';
 import { NavigationProp } from '../../types';
 import type { Props } from './types';
-import { Show } from '@components';
+import { BotIcon, Show, TopNavIconButton } from '@components';
 import { createMediaMessage } from '../../../../utils';
 import { createPovReplyMessage } from '@utils/createPovReplyMessage';
 import styles from './styles';
@@ -245,12 +244,11 @@ const InputBox = ({
           }}
           onPress={onPressChatAssistant}
         >
-          <FastImage
-            source={require('@images/ai-chat-assistant/genie-chat-icon.webp')}
-            style={{
-              height: 44,
-              width: 44,
-            }}
+          <TopNavIconButton
+            withBackground
+            colorScheme="blue"
+            icon={<BotIcon size={24} />}
+            size="xl"
           />
         </Pressable>
       </Show>

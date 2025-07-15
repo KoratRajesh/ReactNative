@@ -1,5 +1,5 @@
 import { AnalyticsManager, EventEnum } from '@managers';
-import { CommonInsightsFooter, GenericFooter } from '../PovFooter';
+// import { CommonInsightsFooter, GenericFooter } from '../PovFooter';
 import type {
   Compliment,
   ComplimentSections,
@@ -9,7 +9,7 @@ import type {
 import { Linking, Platform, Pressable, View } from 'react-native';
 import { PlayIcon, Show, StyledText } from '@components';
 import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
-import { colors, dimensions, gridSystem } from '@foundation';
+import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
 import { useAuth, useLinkPreviewData } from '@hooks';
 
 import BubbleReplyTag from '../BubbleReplyTag';
@@ -22,6 +22,7 @@ import { UpdateMode } from 'realm';
 import { getGifId } from '@utils';
 import styles from './styles';
 import { useRealm } from '@realm/react';
+import { Image } from 'react-native';
 
 const getComplimentUrl = (
   version: number,
@@ -58,7 +59,7 @@ const BubbleContent = ({
   otherUserName,
   selfId,
   onGenerateLinkPreview,
-  matchProfilePhoto,
+  // matchProfilePhoto,
   onPressReply,
   onPressPOVReply,
   isCommunityChat,
@@ -720,7 +721,7 @@ const BubbleContent = ({
           UGC_MEMES: 1,
         };
         let renderedMedia: ReactNode = null;
-        let renderedFooter: ReactNode = null;
+        // let renderedFooter: ReactNode = null;
         const { url, isVideo } = getComplimentUrl(
           compliment.version ?? 0,
           compliment,
@@ -729,6 +730,49 @@ const BubbleContent = ({
 
         switch (compliment.section) {
           case 'ARTISTS':
+            {
+              const artistName = compliment.meta?.artists?.name ?? '';
+              renderedMedia = (
+                <View
+                  style={{
+                    borderRadius: borderRadii.sm,
+                    overflow: 'hidden',
+                    backgroundColor:
+                      message.senderId === selfId
+                        ? colors.monoVariants.chillGrey_1
+                        : colors.greenShades.matchRecCard,
+                  }}
+                >
+                  <FastImage
+                    resizeMode="cover"
+                    source={{
+                      uri: url,
+                    }}
+                    style={{
+                      aspectRatio: aspectRatios[compliment.section],
+                      width: '100%',
+                    }}
+                  />
+                  <Show when={artistName.length > 0}>
+                    <View
+                      style={{
+                        height: 34,
+                        paddingLeft: 8,
+                        justifyContent: 'center',
+                      }}
+                    >
+                      <StyledText
+                        style={{ color: colors.typography.onyx }}
+                        variant="b2-m"
+                      >
+                        {artistName}
+                      </StyledText>
+                    </View>
+                  </Show>
+                </View>
+              );
+            }
+            break;
           case 'WATCHLIST':
           case 'PHOTO_DUMP':
           case 'UGC_MEMES':
@@ -742,20 +786,31 @@ const BubbleContent = ({
             break;
           case 'PROMPTS':
             renderedMedia = (
-              <View style={styles.promptsView}>
+              <View
+                style={[
+                  styles.promptsView,
+                  {
+                    backgroundColor:
+                      message.senderId === selfId
+                        ? colors.monoVariants.chillGrey_1
+                        : colors.greenShades.matchRecCard,
+                  },
+                ]}
+              >
                 <FastImage
-                  source={require('@images/common/quoteBlue.webp')}
+                  resizeMode="contain"
+                  source={require('@images/common/quoteGreen.webp')}
                   style={styles.quotes}
                 />
                 <StyledText
                   style={[styles.text, { color: colors.typography.onyx }]}
-                  variant="b2-m"
+                  variant="b2-mi"
                 >
                   {compliment.version == 0
                     ? compliment.complimentedOnAsset.meta?.prompt
                     : compliment.meta?.prompts?.prompt}
                 </StyledText>
-                <StyledText style={styles.text} variant="h4">
+                <StyledText style={styles.text} variant="b2-m">
                   {compliment.version == 0
                     ? compliment.complimentedOnAsset.meta?.bio
                     : compliment.meta?.prompts?.bio}
@@ -765,7 +820,9 @@ const BubbleContent = ({
             break;
           case 'POV_MEMES': {
             let url = '';
-            let isVideo = false;
+            // let isVideo = false;
+            const povInfo =
+              compliment.meta?.povMemes?.schmoozePredicts?.prompt ?? '';
             switch (compliment.meta?.povMemes?.cardType) {
               case 'common_insights':
                 url =
@@ -773,20 +830,20 @@ const BubbleContent = ({
                     ? compliment.complimentedOnAsset.url ?? ''
                     : compliment.meta?.povMemes?.commonInsights?.thumbnailUrl ??
                       '';
-                isVideo =
-                  compliment.version === 0
-                    ? compliment.complimentedOnAsset.contentType === 'video'
-                    : compliment.meta?.povMemes?.commonInsights?.contentType ===
-                      'video';
-                renderedFooter = (
-                  <CommonInsightsFooter
-                    matchProfilePhoto={matchProfilePhoto ?? ''}
-                    variant="blue"
-                    prompt={
-                      compliment.meta?.povMemes?.commonInsights?.prompt ?? ''
-                    }
-                  />
-                );
+                // isVideo =
+                //   compliment.version === 0
+                //     ? compliment.complimentedOnAsset.contentType === 'video'
+                //     : compliment.meta?.povMemes?.commonInsights?.contentType ===
+                //       'video';
+                // renderedFooter = (
+                //   <CommonInsightsFooter
+                //     matchProfilePhoto={matchProfilePhoto ?? ''}
+                //     variant="blue"
+                //     prompt={
+                //       compliment.meta?.povMemes?.commonInsights?.prompt ?? ''
+                //     }
+                //   />
+                // );
                 break;
               case 'schmooze_predicts':
                 url =
@@ -794,19 +851,19 @@ const BubbleContent = ({
                     ? compliment.complimentedOnAsset.url ?? ''
                     : compliment.meta?.povMemes?.schmoozePredicts
                         ?.thumbnailUrl ?? '';
-                isVideo =
-                  compliment.version === 0
-                    ? compliment.meta?.povMemes?.schmoozePredicts
-                        ?.contentType === 'video'
-                    : false;
+                // isVideo =
+                //   compliment.version === 0
+                //     ? compliment.meta?.povMemes?.schmoozePredicts
+                //         ?.contentType === 'video'
+                //     : false;
 
-                renderedFooter = (
-                  <GenericFooter
-                    prompt={
-                      compliment.meta?.povMemes?.schmoozePredicts?.prompt ?? ''
-                    }
-                  />
-                );
+                // renderedFooter = (
+                //   <GenericFooter
+                //     prompt={
+                //       compliment.meta?.povMemes?.schmoozePredicts?.prompt ?? ''
+                //     }
+                //   />
+                // );
                 break;
               default:
                 break;
@@ -815,14 +872,63 @@ const BubbleContent = ({
               <Show
                 when={compliment.meta?.povMemes?.cardType !== 'compatible_tags'}
               >
-                <>
+                <View
+                  style={{
+                    borderRadius: borderRadii.sm,
+                    overflow: 'hidden',
+                    backgroundColor:
+                      message.senderId === selfId
+                        ? colors.monoVariants.chillGrey_1
+                        : colors.greenShades.matchRecCard,
+                  }}
+                >
+                  <Image
+                    blurRadius={50}
+                    resizeMode="cover"
+                    source={{ uri: url }}
+                    style={[
+                      styles.complimentAsset,
+                      {
+                        aspectRatio: aspectRatios[compliment.section],
+                        position: 'absolute',
+                      },
+                    ]}
+                  />
+                  <FastImage
+                    resizeMode="contain"
+                    source={{
+                      uri: url,
+                    }}
+                    style={{
+                      aspectRatio: aspectRatios[compliment.section],
+                      width: '100%',
+                    }}
+                  />
+                  <Show when={povInfo.length > 0}>
+                    <View
+                      style={{
+                        flex: 1,
+                        padding: 8,
+                        justifyContent: 'center',
+                      }}
+                    >
+                      <StyledText
+                        style={{ color: colors.typography.onyx }}
+                        variant="b2-m"
+                      >
+                        {povInfo}
+                      </StyledText>
+                    </View>
+                  </Show>
+                </View>
+                {/* <>
                   <CommonCompliment
                     assetAspectRatio={aspectRatios[compliment.section]}
                     isVideo={isVideo ?? false}
                     url={url ?? ''}
                   />
                   {compliment.version !== 0 ? renderedFooter : null}
-                </>
+                </> */}
               </Show>
             );
             break;
@@ -848,11 +954,48 @@ const BubbleContent = ({
             break;
         }
         renderedMessage = (
-          <View style={{ gap: 8 }}>
-            {renderedMedia}
-            <StyledText style={styles.text} variant="b2-m">
-              {compliment.message}
-            </StyledText>
+          <View>
+            <View
+              style={{
+                borderRadius: borderRadii.sm,
+                width: '100%',
+                height: 48,
+                position: 'absolute',
+                backgroundColor: colors.common.black,
+              }}
+            >
+              <View
+                style={{
+                  paddingTop: 4,
+                  gap: 4,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <FastImage
+                  source={require('@images/match-recommendation-screen/thunder.webp')}
+                  style={{ aspectRatio: 1, height: dimensions[3.5] }}
+                />
+                <StyledText
+                  style={{ color: colors.greenShades.gShadesGreen_9 }}
+                  variant="b2-m"
+                >
+                  Complimented you!
+                </StyledText>
+              </View>
+            </View>
+            <View
+              style={{
+                gap: 8,
+                marginTop: 26,
+              }}
+            >
+              {renderedMedia}
+              <StyledText style={styles.text} variant="b2-m">
+                {compliment.message}
+              </StyledText>
+            </View>
           </View>
         );
       }

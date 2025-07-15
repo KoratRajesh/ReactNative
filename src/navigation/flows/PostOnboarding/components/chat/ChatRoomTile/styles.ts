@@ -50,9 +50,7 @@ const styles = StyleSheet.create({
     top: -2,
   },
   replyIcon: {
-    aspectRatio: 1 / 1,
     marginRight: dimensions[1],
-    width: dimensions[3],
   },
   time: {
     color: colors.typography.onyx,

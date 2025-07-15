@@ -1,10 +1,11 @@
 import type { MessageIconsRowProps, Props } from './types';
-import { PlayIcon, Show, StyledText, Tag } from '@components';
+import { PlayIcon, ReplyFillIcon, Show, StyledText, Tag } from '@components';
 import { colors, dimensions } from '@foundation';
 
-import FastImage from '@d11/react-native-fast-image';
+import FastImage, { Source } from '@d11/react-native-fast-image';
 import { View } from 'react-native';
 import styles from './styles';
+import { useMemo } from 'react';
 
 // import { parseLastMessageTime } from '@utils';
 
@@ -18,6 +19,7 @@ const ChatRoomTile = ({
   isDeleted,
   otherUserId,
   isCatfish,
+  matchtype,
 }: Props) => {
   /**
    * TODO: Handle the following cases
@@ -81,19 +83,30 @@ const ChatRoomTile = ({
   }
 
   let isTagVisible = false;
-  let tagColor: 'green' | 'yellow' | 'red' = 'green';
+  let tagColor: 'green' | 'lightBlue' | 'red' | 'blue' = 'blue';
   let tagLabel = 'New';
   if (!lastMessageDetails) {
     isTagVisible = true;
   } else if (!!lastMessageDetails && !isMessageSentBySelf) {
     isTagVisible = true;
-    tagColor = 'yellow';
+    tagColor = 'lightBlue';
     tagLabel = 'Reply';
   }
 
   if (isDeleted || otherUserId === 18868) {
     isTagVisible = false;
   }
+
+  const badgeSource: Source | undefined = useMemo(() => {
+    switch (matchtype) {
+      case 'COMPLIMENT':
+        return require('@assets/images/chat-list-screen/compliment-s.webp');
+      case 'SUPERLIKE':
+        return require('@assets/images/chat-list-screen/suopervibe-s.webp');
+      default:
+        return undefined;
+    }
+  }, [matchtype]);
 
   return (
     <View style={styles.wrapper}>
@@ -110,7 +123,18 @@ const ChatRoomTile = ({
             cache: 'web',
           }}
         />
-        <Show when={!!isCatfish}>
+        <Show
+          when={!!isCatfish}
+          fallback={
+            <Show when={badgeSource !== undefined}>
+              <FastImage
+                resizeMode="contain"
+                source={badgeSource}
+                style={styles.catfish}
+              />
+            </Show>
+          }
+        >
           <FastImage
             resizeMode="cover"
             source={require('@images/chat-list-screen/catfish-report.webp')}
@@ -130,13 +154,14 @@ const ChatRoomTile = ({
             <Show when={!!lastMessageDetails}>
               <MessageIconsRow
                 isSentBySelf={isMessageSentBySelf}
+                isUnread={isUnread}
                 lastMessageDetails={lastMessageDetails!}
               />
             </Show>
             {/* TODO: Show text in vampire black if message is unread. */}
             <StyledText
               numberOfLines={1}
-              variant={'b2-m'}
+              variant={isTagVisible ? 'b2-m' : 'b2'} //TODO: confirm this use isUnread or isTagVisible or otherUserId === 18868
               style={
                 isUnread
                   ? { color: colors.typography.vampireBlack }
@@ -183,6 +208,7 @@ const ChatRoomTile = ({
 const MessageIconsRow = ({
   isSentBySelf,
   lastMessageDetails,
+  isUnread,
 }: MessageIconsRowProps) => {
   const isMediaMessage =
     !!lastMessageDetails &&
@@ -197,10 +223,16 @@ const MessageIconsRow = ({
     <Show when={isSentBySelf || isMediaMessage}>
       <View style={styles.iconRow}>
         <Show when={isSentBySelf}>
-          <FastImage
-            source={require('@images/chat-list-screen/reply-icon.webp')}
-            style={styles.replyIcon}
-          />
+          <View style={styles.replyIcon}>
+            <ReplyFillIcon
+              size={dimensions[3]}
+              color={
+                isUnread
+                  ? colors.typography.vampireBlack
+                  : colors.typography.onyx
+              }
+            />
+          </View>
         </Show>
         <Show when={isMediaMessage}>
           <Show

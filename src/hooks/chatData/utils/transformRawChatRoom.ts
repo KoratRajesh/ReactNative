@@ -91,6 +91,7 @@ function transformRawChatRoom(
         ...parsedCommonData,
         type,
         humorMatchPercentage: rawChatRoom.humor_match_percentage,
+        u1MatchActionType: rawChatRoom.u1_match_action_type,
         matchReasonList: rawChatRoom.match_reasons
           ? transformMatchReason(rawChatRoom.match_reasons)
           : [],

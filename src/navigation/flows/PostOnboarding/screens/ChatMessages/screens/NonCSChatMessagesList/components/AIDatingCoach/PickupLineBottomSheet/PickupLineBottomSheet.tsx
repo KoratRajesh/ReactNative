@@ -99,7 +99,7 @@ const PickupLineBottomSheet = ({
             color: colors.typography.vampireBlack,
           }}
         >
-          Genie
+          Schmooze AI
         </StyledText>
       </View>
       <View

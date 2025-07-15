@@ -33,7 +33,7 @@ const Playlist = ({ playlist, index }: Props) => {
   const setComplimentData = useCallback(
     (currentItem: RegisteredArtist) => {
       if (!currentItem) return;
-      const { id, thumbnailUrl } = currentItem;
+      const { id, thumbnailUrl, name } = currentItem;
       const compliment: Omit<Compliment, 'message'> = {
         complimentedOnAsset: {
           id,
@@ -45,6 +45,7 @@ const Playlist = ({ playlist, index }: Props) => {
           artists: {
             url: thumbnailUrl,
             id,
+            name,
           },
         },
       };
