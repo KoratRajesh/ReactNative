@@ -25,6 +25,7 @@ const IconButton = ({
   size = 'md',
   showShadow = true,
   withBackground = false,
+  hideBorder = false,
   ...props
 }: Props) => {
   const colors = colorSchemes[colorScheme];
@@ -69,6 +70,7 @@ const IconButton = ({
         styles.wrapper,
         withBackground ? styles[`${size}Wrapper`] : styles[`${size}Normal`],
         isDisabled ? disabledStyles : null,
+        hideBorder && { borderWidth: 0 },
       ]}
       onPress={onPress}
       onPressIn={flattenButton}

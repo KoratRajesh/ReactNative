@@ -16,6 +16,7 @@ interface Props extends AccessibilityProps {
   onPress?: () => void;
   withBackground?: boolean;
   showShadow?: boolean;
+  hideBorder?: boolean;
 }
 
 export type { Props, ButtonSize };

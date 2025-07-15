@@ -21,6 +21,14 @@ const colorSchemes = {
     backgroundColor: colors.common.white,
     textColor: colors.typography.vampireBlack,
   },
+  blue: {
+    backgroundColor: colors.primary.blueShadesBlue_4,
+    textColor: colors.common.white,
+  },
+  lightBlue: {
+    backgroundColor: colors.primary.blueShadesBlue_11,
+    textColor: colors.primary.blueShadesBlue_4,
+  },
 } satisfies {
   [scheme: string]: {
     backgroundColor: ColorValue;
