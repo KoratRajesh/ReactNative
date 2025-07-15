@@ -22,6 +22,8 @@ import MemePreferencesScreen from './components/MemePreferences/MemePreferencesS
 import { SeedRef } from './components/MemePreferences/types';
 import SettingsScreen from './components/Settings/SettingsScreen';
 import { SettingsRef } from './components/Settings/types';
+import styles from './styles';
+import { PreferenceTypes } from './types';
 
 const MIN_MEME_VIBE_SELECTIONS: number =
   Constants.expoConfig?.extra?.userMemeVibeMinCount;
