@@ -21,8 +21,7 @@ import Toast from 'react-native-toast-message';
 import MemePreferencesScreen from './components/MemePreferences/MemePreferencesScreen';
 import { SeedRef } from './components/MemePreferences/types';
 import SettingsScreen from './components/Settings/SettingsScreen';
-import styles from './styles';
-import { PreferenceTypes, Props } from './types';
+import { SettingsRef } from './components/Settings/types';
 
 const MIN_MEME_VIBE_SELECTIONS: number =
   Constants.expoConfig?.extra?.userMemeVibeMinCount;
@@ -42,11 +41,15 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
     );
   }, [categorySeeds]);
 
+  const settingScreenRef = useRef<SettingsRef>(null);
   const vibeSeedsSectionRef = useRef<SeedRef>(null);
-  const { data: matchPref } = useUserDetailsQuery();
+  const { data: initialSelectedGenders = [] } = useUserDetailsQuery({
+    select: (userData) => userData.matchWithGenders,
+    notifyOnChangeProps: ['data'],
+  });
   const [matchWithGenders, setMatchWithGenders] = useState<
     ('Male' | 'Female' | 'Non-Binary')[]
-  >(matchPref?.matchWithGenders ?? []);
+  >(initialSelectedGenders);
 
   const routes = useMemo(
     () => [
@@ -138,6 +141,7 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
       showToast();
       return;
     }
+    settingScreenRef.current?.updateData();
     navigation.navigate('PersonalSettings');
   };
 
@@ -146,6 +150,7 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
       case PreferenceTypes.MATCH_PREFERENCE:
         return (
           <SettingsScreen
+            ref={settingScreenRef}
             scrollToPauseAccount={route.params?.scrollToPauseAccount}
             setMatchWithGenders={setMatchWithGenders}
             setSwipeEnabled={setSwipeEnabled}
