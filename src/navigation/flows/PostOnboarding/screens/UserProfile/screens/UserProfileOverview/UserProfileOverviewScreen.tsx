@@ -1,6 +1,39 @@
 import * as Haptics from 'expo-haptics';
 
+import {
+  BottomSheet,
+  BottomSheetProvider,
+  BottomSheetRef,
+  ScreenFrame,
+  Show,
+  StyledText,
+} from '@components';
+import { colors, dimensions } from '@foundation';
+import {
+  useFetchAvailableItems,
+  useFetchInitData,
+  useFetchUgcProfile,
+} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  InviteConnectionsBottomSheet,
+  MemeOfficerCard,
+  PaymentInvoiceModal,
+  ReferralCard,
+} from '@navigation/flows/PostOnboarding/components';
+import {
+  RatingReviewAnswerContent,
+  RatingReviewInterventionContent,
+} from '@navigation/flows/PostOnboarding/interventions';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { InitData, PurchasableGroupTypes } from '@types';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { Animated, Dimensions, Modal, Pressable, View } from 'react-native';
 import {
   AppRatingCard,
@@ -13,51 +46,19 @@ import {
   PurchaseCard,
   ValentineOfferCard,
 } from './components';
-import {
-  BottomSheet,
-  BottomSheetProvider,
-  BottomSheetRef,
-  ScreenFrame,
-  Show,
-  StyledText,
-} from '@components';
-import { InitData, PurchasableGroupTypes } from '@types';
-import {
-  InviteConnectionsBottomSheet,
-  MemeOfficerCard,
-  PaymentInvoiceModal,
-  ReferralCard,
-} from '@navigation/flows/PostOnboarding/components';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import type { PremiumMap, Props } from './types';
-import {
-  RatingReviewAnswerContent,
-  RatingReviewInterventionContent,
-} from '@navigation/flows/PostOnboarding/interventions';
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-import { colors, dimensions } from '@foundation';
-import {
-  useFetchAvailableItems,
-  useFetchInitData,
-  useFetchUgcProfile,
-} from '@hooks';
 
-import { CreateHandleBottomSheet } from './components';
-import FastImage from '@d11/react-native-fast-image';
-import { InsightFilter } from '../../../MemePersonalityInsights/components/PiFiltersList/types';
-import { LatestInsightInfoPlCard } from '../../../MemePersonalityInsights/components';
-import { ScrollView } from 'react-native-gesture-handler';
 import Tip from '@components/oasis/Tooltip/Tip';
-import { createSelector } from 'reselect';
-import styles from './styles';
+import FastImage from '@d11/react-native-fast-image';
 import { useFocusEffect } from '@react-navigation/native';
+import { ScrollView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { createSelector } from 'reselect';
+import { LatestInsightInfoPlCard } from '../../../MemePersonalityInsights/components';
+import { InsightFilter } from '../../../MemePersonalityInsights/components/PiFiltersList/types';
+import { Timer } from '../../../Monetization/screens/Offersnew';
+import { CreateHandleBottomSheet } from './components';
+import styles from './styles';
 
 // Constants
 const CARD_WIDTH = Dimensions.get('window').width * 0.8;
@@ -72,6 +73,7 @@ const PREMIUM_MAP: PremiumMap = [
     title: 'Premium',
     icon: require('@images/user-profile/PremiumCrown.webp'),
     key: 'SUBSCRIPTION',
+    discountAvailable: true
   },
   {
     title: 'Supervibes',
@@ -100,6 +102,7 @@ const selectInitData = createSelector([(data: InitData) => data], (data) => ({
   showRatingCard: data.showRatingCard,
   userAppConfig: data.userAppConfig,
   isWomensDayCampaignActive: data.isWomensDayCampaignActive,
+  purchaseScreenOffersMap: data.purchaseScreenOffersMap,
 }));
 
 const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
@@ -484,7 +487,9 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       listener();
     };
   }, [introShown, navigation]);
-
+  const offerEndTime = useMemo(() => {
+    return new Date(initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.offerValidityDate)?.getTime() || 0
+  }, [initData]);
   return (
     <BottomSheetProvider>
       <ScreenFrame>
@@ -519,6 +524,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
                     {PREMIUM_MAP.map((item) => (
                       <MonetizationCard
                         key={item.key}
+                        discount={initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.discount}
+                        discountAvailable={item.discountAvailable}
                         icon={item.icon}
                         title={item.title}
                         onPress={() => navigateToPricing(item.key)}
@@ -572,16 +579,20 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           </ScrollView>
           <Show
             when={
-              initData?.isWomensDayCampaignActive
+              initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive || (initData?.isWomensDayCampaignActive
                 ? isValentineOfferVisible
-                : null
+                : null)
             }
           >
             <Pressable
               style={styles.valentineOfferWrapper}
               onPress={onPressValentineOffers}
             >
-              <ValentineOfferCard dismissModal={dismissValentineOffer} />
+              <ValentineOfferCard discount={initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.discount} dismissModal={dismissValentineOffer}
+                subTitle={offerEndTime ? <Timer color={colors.background.tidalGreen}
+                  colors={colors.background.tidalGreen}
+                  prefix="Ends in "
+                  timeInMs={offerEndTime - Date.now()} onTimeEnd={dismissValentineOffer} /> : null} />
             </Pressable>
           </Show>
           <Header opacity={opacity} />

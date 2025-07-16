@@ -430,6 +430,7 @@ const transformInitData = (rawData: Init_Raw) => {
 const transformPurchaseScreenOffersMap = (
   rawData: Init_Raw['purchase_screen_offers_map']
 ): InitData['purchaseScreenOffersMap'] => {
+  console.log('>>rawData', rawData);
   const transformedData = {} as InitData['purchaseScreenOffersMap'];
   for (const key in rawData) {
     transformedData[key] = {
@@ -437,6 +438,8 @@ const transformPurchaseScreenOffersMap = (
       offerValidityDate: rawData[key].offer_validity_date
         ? new Date(rawData[key].offer_validity_date)
         : null,
+      discount: rawData[key]?.discount || 0,
+      imageUrl: rawData[key]?.image_url || '',
     };
   }
   return transformedData;

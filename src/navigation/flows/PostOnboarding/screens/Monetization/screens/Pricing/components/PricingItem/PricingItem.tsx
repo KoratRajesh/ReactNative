@@ -1,20 +1,20 @@
-import { Baseplan } from '@types';
-import { Pressable, View } from 'react-native';
 import { Show, StyledText } from '@components';
 import { colors, dimensions, gradients } from '@foundation';
+import { Baseplan } from '@types';
 import { useMemo, useState } from 'react';
+import { Pressable, View } from 'react-native';
 
-import ConsumableCard from '../ConsumableCard';
 import FastImage from '@d11/react-native-fast-image';
-import FreePremiumCard from '../FreePremiumCard';
+import { useFetchInitData } from '@hooks';
 import { LinearGradient } from 'expo-linear-gradient';
+import { ScrollView } from 'react-native-gesture-handler';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import ConsumableCard from '../ConsumableCard';
+import FreePremiumCard from '../FreePremiumCard';
 import PopularChip from '../PopularChip';
 import PriceCard from '../PriceCard';
-import type { Props } from './types';
-import { ScrollView } from 'react-native-gesture-handler';
 import styles from './styles';
-import { useFetchInitData } from '@hooks';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { Props } from './types';
 
 const selectionText = {
   SUBSCRIPTION: { title: 'Select a subscription', metaText: '' },
@@ -60,6 +60,11 @@ const PricingItem = ({
 
   const { data: isWomensDayCampaignActive } = useFetchInitData({
     select: (data) => data.isWomensDayCampaignActive,
+  });
+  const { data: initData } = useFetchInitData({
+    select: (data) => ({
+      purchaseScreenOffersMap: data.purchaseScreenOffersMap,
+    }),
   });
 
   const [premiumHeight, setPremiumHeight] = useState(190);
@@ -136,6 +141,11 @@ const PricingItem = ({
           offerTextComponent={offerTextNode(isItemSelected)}
           plan={item}
           type={type}
+          discountPercentage={
+            item?.offers && item.offers.length > 0
+              ? item.offers[0]?.discountPercentage
+              : 0
+          }
           setButtonLabel={(plan, label) => {
             onSelectPlan(
               plan,

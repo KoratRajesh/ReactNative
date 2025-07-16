@@ -2,7 +2,7 @@ import { BaseButton, Show, StyledText } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { useFeatureValue } from '@growthbook/growthbook-react';
-import { useFetchOfferProducts, useFetchProducts } from '@hooks';
+import { useFetchInitData, useFetchOfferProducts, useFetchProducts } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useNavigation } from '@react-navigation/native';
 import type { Baseplan, SKU } from '@types';
@@ -38,14 +38,19 @@ import {
 } from './Pricing/components';
 
 const WINDOW_WIDTH = Dimensions.get('window').width;
-const image =
-  'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/sexual-wellness-new.png';
+
 
 const Offersnew = () => {
   const successLottieRef = useRef<AnimatedLottieView>(null);
   const pendingLottieRef = useRef<AnimatedLottieView>(null);
   const { data } = useFetchProducts({});
   const { data: offerProducts } = useFetchOfferProducts({});
+  const { data: initData } = useFetchInitData({
+    select: (data) => ({
+      purchaseScreenOffersMap: data.purchaseScreenOffersMap,
+    }),
+  });
+
   const offerLifetime = offerProducts?.data['SUBSCRIPTION']?.find(
     (item) => item.type === 'CONSUMABLE'
   );
@@ -56,17 +61,16 @@ const Offersnew = () => {
     []
   );
 
-  console.log('>>offerProducts', offerLifetime);
   const [imageDimensions, setImageDimensions] = useState<{
     width: number;
     height: number;
+    aspectRatio: number;
   } | null>(null);
   const [selectedPlan, setSelectedPlan] = useState<Baseplan | null>(null);
-  const [buttonLabel, setButtonLabel] = useState('Upgrade for ₹67.25/Week');
+  const [buttonLabel, setButtonLabel] = useState('');
   const navigation = useNavigation();
   const { top } = useSafeAreaInsets();
-  const normalWeeklySubscriptionPrice = '₹99';
-  const discount = 10 + '%';
+  const discount = (initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.discount || 10) + '%';
   const userType = useFeatureValue('subscription-offers', 0);
 
   // Purchase flow states
@@ -85,7 +89,6 @@ const Offersnew = () => {
       .filter((item) => item.validityType !== 'LIFETIME')
       .concat(offerLifetime?.baseplans || []);
   }, [data, offerLifetime]);
-  console.log('>>subscriptionPlans', subscriptionPlans);
   const groupType = useMemo(() => {
     return data?.data?.SUBSCRIPTION?.[0]?.groupType || 'SUBSCRIPTION';
   }, [data]);
@@ -97,12 +100,12 @@ const Offersnew = () => {
         eventName,
         properties: properties
           ? {
-              ...properties,
-              source: 'Offersnew Screen',
-            }
+            ...properties,
+            source: 'Offersnew Screen',
+          }
           : {
-              source: 'Offersnew Screen',
-            },
+            source: 'Offersnew Screen',
+          },
       });
     },
     []
@@ -161,32 +164,26 @@ const Offersnew = () => {
 
   useEffect(() => {
     Image.getSize(
-      image,
+      initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.imageUrl || '',
       (width, height) => {
-        setImageDimensions({ width, height });
+        setImageDimensions({ width, height, aspectRatio: height / width });
       },
-      (error) => {
-        console.error('Error getting image size:', error);
-        setImageDimensions({ width: WINDOW_WIDTH, height: 300 });
+      () => {
+        setImageDimensions({ width: WINDOW_WIDTH, height: 300, aspectRatio: 1 });
       }
     );
-  }, []);
+  }, [initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.imageUrl]);
 
   useEffect(() => {
     if (subscriptionPlans.length > 0 && !selectedPlan) {
-      const monthlyPlan = subscriptionPlans[1];
-      setSelectedPlan(monthlyPlan);
-      const { label } = getPurchaseButtonLabel(monthlyPlan, false, groupType);
+      const plan = userType == 1 ? subscriptionPlans[0] : subscriptionPlans[1];
+      setSelectedPlan(plan);
+      const { label } = getPurchaseButtonLabel(plan, false, groupType);
       setButtonLabel(label);
     }
-  }, [subscriptionPlans, selectedPlan, groupType]);
+  }, [subscriptionPlans, selectedPlan, groupType, userType]);
 
-  const imageHeight = useMemo(() => {
-    if (!imageDimensions) return WINDOW_WIDTH * (9 / 16);
 
-    const aspectRatio = imageDimensions.width / imageDimensions.height;
-    return WINDOW_WIDTH / aspectRatio;
-  }, [imageDimensions]);
 
   const onSelectPlan = useCallback((plan: Baseplan, label: string) => {
     setSelectedPlan(plan);
@@ -273,6 +270,9 @@ const Offersnew = () => {
       </View>
     );
   });
+  const offerEndTime = useMemo(() => {
+    return new Date(initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.offerValidityDate || "")?.getTime() || 0
+  }, [initData]);
   return (
     <View style={{ flex: 1, backgroundColor: colors.background.arcticBlue }}>
       <ScrollView>
@@ -287,11 +287,11 @@ const Offersnew = () => {
           />
         </TouchableOpacity>
         <FastImage
-          resizeMode="contain"
-          source={{ uri: image }}
+          resizeMode='contain'
+          source={{ uri: initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.imageUrl || '' }}
           style={{
             width: WINDOW_WIDTH,
-            height: imageHeight,
+            height: WINDOW_WIDTH * (imageDimensions?.aspectRatio || 0),
           }}
         />
         <View
@@ -584,7 +584,7 @@ const Offersnew = () => {
               color: colors.primary.blueShadesBlue_4,
               textDecorationLine: 'line-through',
             }}
-          >{`Normal price ${normalWeeklySubscriptionPrice}`}</StyledText>
+          >{`Normal price ₹${selectedPlan?.price}`}</StyledText>
         )}
         <BaseButton
           icon={null}
@@ -593,9 +593,8 @@ const Offersnew = () => {
           label={buttonLabel}
           onPress={onPressPurchase}
         />
-        <Timer timeInMs={10000} onTimeEnd={() => {}} />
+        {offerEndTime > Date.now() && <Timer timeInMs={offerEndTime - Date.now()} onTimeEnd={() => { }} />}
       </View>
-      {/* pending modal */}
       <PaymentPendingModal
         ref={pendingLottieRef}
         isModalVisible={pendingModalVisivle}
@@ -608,7 +607,7 @@ const Offersnew = () => {
         statusBarTranslucent
         transparent
         animationType="fade"
-        visible={successModalVisivle ? hasInitiatedPurchase : false}
+        visible={successModalVisivle}
         onShow={() => successLottieRef.current?.play()}
       >
         <PaymentSuccessModal
@@ -622,10 +621,9 @@ const Offersnew = () => {
 
 export default Offersnew;
 
-const Timer = React.memo(
-  ({ timeInMs, onTimeEnd }: { timeInMs: number; onTimeEnd: () => void }) => {
+export const Timer = React.memo(
+  ({ timeInMs, onTimeEnd, color, prefix }: { timeInMs: number; onTimeEnd: () => void, color?: string, prefix?: string }) => {
     const [remainingTime, setRemainingTime] = useState(timeInMs);
-
     useEffect(() => {
       setRemainingTime(timeInMs);
     }, [timeInMs]);
@@ -656,10 +654,10 @@ const Timer = React.memo(
 
     return (
       <StyledText
-        style={{ color: colors.typography.onyx, textAlign: 'center' }}
+        style={{ color: color || colors.typography.onyx, textAlign: 'center' }}
         variant="b2-m"
       >
-        ⏳ Offer ends in {formatTime(time.hours)}:{formatTime(time.minutes)}:
+        {prefix || "⏳ Offer ends in "}{formatTime(time.hours)}:{formatTime(time.minutes)}:
         {formatTime(time.seconds)} Hrs
       </StyledText>
     );

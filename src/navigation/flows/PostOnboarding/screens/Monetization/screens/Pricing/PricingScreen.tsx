@@ -1,4 +1,3 @@
-import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BaseButton,
   BottomSheet,
@@ -8,9 +7,27 @@ import {
   Show,
   StyledText,
 } from '@components';
+import { colors, dimensions } from '@foundation';
+import {
+  useFetchAvailableItems,
+  useFetchInitData,
+  useFetchOfferProducts,
+  useFetchProducts,
+  useUserDetailsQuery,
+} from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { Baseplan, OfferVisibleOn, SKU } from '@types';
-import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Dimensions, Modal, Platform, Pressable, View } from 'react-native';
+import { IapIosSk2, getProducts } from 'react-native-iap';
+import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
+import { useOfferUtils, usePurchaseHandler } from '../../hooks';
+import {
+  getMetricsFromLabel,
+  getPopularPlanIds,
+  getUniqueSkus,
+  sortPlansByPopularity,
+} from '../../utils';
 import {
   Header,
   LoaderModal,
@@ -21,31 +38,15 @@ import {
   ReadReceiptsInfoSheet,
   TermsOfUseModal,
 } from './components';
-import { IapIosSk2, getProducts } from 'react-native-iap';
 import type { Props, SelectedPlan } from './types';
-import { colors, dimensions } from '@foundation';
-import {
-  getMetricsFromLabel,
-  getPopularPlanIds,
-  getUniqueSkus,
-  sortPlansByPopularity,
-} from '../../utils';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  useFetchAvailableItems,
-  useFetchInitData,
-  useFetchOfferProducts,
-  useFetchProducts,
-  useUserDetailsQuery,
-} from '@hooks';
-import { useOfferUtils, usePurchaseHandler } from '../../hooks';
 
-import AnimatedLottieView from 'lottie-react-native';
 import { PauseInfoModal } from '@navigation/flows/Common';
-import PricingItem from './components/PricingItem';
-import styles from './styles';
+import AnimatedLottieView from 'lottie-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Timer } from '../Offersnew';
+import PricingItem from './components/PricingItem';
 import { useSendAdEvents } from './hooks';
+import styles from './styles';
 
 const titleMap = [
   { title: 'Schmooze Premium' },
@@ -158,12 +159,12 @@ const PricingScreen = ({ navigation, route }: Props) => {
         eventName,
         properties: properties
           ? {
-              ...properties,
-              source: route.params.source,
-            }
+            ...properties,
+            source: route.params.source,
+          }
           : {
-              source: route.params.source,
-            },
+            source: route.params.source,
+          },
       });
     },
     [route.params.source]
@@ -176,12 +177,12 @@ const PricingScreen = ({ navigation, route }: Props) => {
         eventName,
         properties: properties
           ? {
-              ...properties,
-              source: route.params.source,
-            }
+            ...properties,
+            source: route.params.source,
+          }
           : {
-              source: route.params.source,
-            },
+            source: route.params.source,
+          },
       });
     },
     [route.params.source]
@@ -332,10 +333,10 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const initialIndex = useMemo(() => {
     return orderedList.length > 0
       ? orderedList.findIndex(
-          (group) =>
-            group[0]?.groupType === route.params.groupType &&
-            group[0].availableOn != 'FREE_PREMIUM'
-        )
+        (group) =>
+          group[0]?.groupType === route.params.groupType &&
+          group[0].availableOn != 'FREE_PREMIUM'
+      )
       : -1;
   }, [orderedList, route.params.groupType]);
 
@@ -475,7 +476,9 @@ const PricingScreen = ({ navigation, route }: Props) => {
       ? selectedPlans[index]?.label
       : slicedLabel;
   }, [index, initData?.showPriceWhilePurchase, selectedPlans]);
-
+  const offerEndTime = useMemo(() => {
+    return new Date(initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.offerValidityDate || "")?.getTime() || 0
+  }, [initData]);
   return (
     <ScreenFrame
       colors={[colors.common.white, colors.common.white]}
@@ -501,6 +504,11 @@ const PricingScreen = ({ navigation, route }: Props) => {
               selectedState={selectedPlans}
               setHeight={setHeight}
               skus={item}
+              discountPercentage={
+                item?.offers && item.offers.length > 0
+                  ? item.offers[0]?.discountPercentage
+                  : 0
+              }
               onPressNudge={onPressPremiumNudge}
               onSelectPlan={onSelectPlan}
             />
@@ -548,6 +556,25 @@ const PricingScreen = ({ navigation, route }: Props) => {
         </Show>
       </View>
       <View style={styles.buttonWrapper}>
+
+        {offerEndTime > Date.now() && <Timer timeInMs={offerEndTime - Date.now()} onTimeEnd={() => { }} />}
+        <BaseButton
+          isLoading={loading}
+          label={buttonLabel ?? ''}
+          icon={
+            selectedPlans[index] ? (
+              selectedPlans[index]?.sku?.availableOn === 'FREE_PREMIUM' ? (
+                <ShareIcon color={colors.common.white} strokeWidth={3} />
+              ) : null
+            ) : null
+          }
+          isDisabled={
+            loading || selectedPlans[index]
+              ? selectedPlans[index].isDisabled
+              : false
+          }
+          onPress={onPressPurchase}
+        />
         <View style={{ gap: 2 }}>
           <Show
             when={
@@ -594,24 +621,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
             </View>
           </Show>
         </View>
-
-        <BaseButton
-          isLoading={loading}
-          label={buttonLabel ?? ''}
-          icon={
-            selectedPlans[index] ? (
-              selectedPlans[index]?.sku?.availableOn === 'FREE_PREMIUM' ? (
-                <ShareIcon color={colors.common.white} strokeWidth={3} />
-              ) : null
-            ) : null
-          }
-          isDisabled={
-            loading || selectedPlans[index]
-              ? selectedPlans[index].isDisabled
-              : false
-          }
-          onPress={onPressPurchase}
-        />
       </View>
 
       {/* pending modal */}
