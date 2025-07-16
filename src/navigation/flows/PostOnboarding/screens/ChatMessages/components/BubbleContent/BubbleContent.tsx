@@ -717,7 +717,7 @@ const BubbleContent = ({
           PHOTO_DUMP: 3 / 4,
           POV_MEMES: 1,
           PROMPTS: 3 / 4,
-          WATCHLIST: 1 / 1.5,
+          WATCHLIST: 1,
           UGC_MEMES: 1,
         };
         let renderedMedia: ReactNode = null;
@@ -957,7 +957,8 @@ const BubbleContent = ({
           <View>
             <View
               style={{
-                borderRadius: borderRadii.sm,
+                borderTopLeftRadius: borderRadii.sm,
+                borderTopRightRadius: borderRadii.sm,
                 width: '100%',
                 height: 48,
                 position: 'absolute',

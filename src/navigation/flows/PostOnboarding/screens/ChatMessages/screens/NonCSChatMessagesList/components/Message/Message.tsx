@@ -53,6 +53,7 @@ const Message = ({
   chatroomIdentifier,
   onReportProfile,
   isCommunityChat,
+  usermatchType,
   ...props
 }: Props) => {
   // const navigation = useNavigation<NavigationProp>();
@@ -184,6 +185,7 @@ const Message = ({
             matchProfilePhoto={avatarUrl}
             povDetails={data.meta.matchCompatibilityCard.pov}
             screen="chat"
+            usermatchType={usermatchType}
             variant="blue"
             version={data.meta.matchCompatibilityCard.version}
             // onOpenFullScreen={(index) => {

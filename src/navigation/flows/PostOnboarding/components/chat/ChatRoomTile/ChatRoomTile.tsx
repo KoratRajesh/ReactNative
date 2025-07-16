@@ -130,7 +130,7 @@ const ChatRoomTile = ({
               <FastImage
                 resizeMode="contain"
                 source={badgeSource}
-                style={styles.catfish}
+                style={styles.matchIcon}
               />
             </Show>
           }
@@ -154,16 +154,15 @@ const ChatRoomTile = ({
             <Show when={!!lastMessageDetails}>
               <MessageIconsRow
                 isSentBySelf={isMessageSentBySelf}
-                isUnread={isUnread}
                 lastMessageDetails={lastMessageDetails!}
               />
             </Show>
             {/* TODO: Show text in vampire black if message is unread. */}
             <StyledText
               numberOfLines={1}
-              variant={isTagVisible ? 'b2-m' : 'b2'} //TODO: confirm this use isUnread or isTagVisible or otherUserId === 18868
+              variant={isTagVisible ? 'b2-m' : 'b2'}
               style={
-                isUnread
+                isTagVisible
                   ? { color: colors.typography.vampireBlack }
                   : styles.message
               }
@@ -208,7 +207,6 @@ const ChatRoomTile = ({
 const MessageIconsRow = ({
   isSentBySelf,
   lastMessageDetails,
-  isUnread,
 }: MessageIconsRowProps) => {
   const isMediaMessage =
     !!lastMessageDetails &&
@@ -225,12 +223,8 @@ const MessageIconsRow = ({
         <Show when={isSentBySelf}>
           <View style={styles.replyIcon}>
             <ReplyFillIcon
+              color={colors.typography.onyx}
               size={dimensions[3]}
-              color={
-                isUnread
-                  ? colors.typography.vampireBlack
-                  : colors.typography.onyx
-              }
             />
           </View>
         </Show>

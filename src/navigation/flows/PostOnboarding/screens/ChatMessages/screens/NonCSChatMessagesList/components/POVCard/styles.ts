@@ -4,10 +4,10 @@ import { borderRadii, colors, dimensions } from '@foundation';
 const styles = StyleSheet.create({
   avatar: {
     aspectRatio: 42 / 56,
-    borderRadius: dimensions[1],
+    borderRadius: borderRadii.xs,
     height: 56,
   },
-  avatarWrapper: { flexDirection: 'row' },
+  avatarWrapper: { flexDirection: 'row', gap: 4 },
   card: {
     alignContent: 'center',
     alignItems: 'center',
@@ -58,8 +58,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: colors.background.white,
     borderRadius: borderRadii.md,
-    gap: dimensions[5],
+    gap: dimensions[4],
     height: 152,
+    justifyContent: 'center',
     marginHorizontal: dimensions[5],
     paddingHorizontal: dimensions[3],
     paddingVertical: dimensions[4],
@@ -82,7 +83,7 @@ const styles = StyleSheet.create({
     marginHorizontal: dimensions[3],
   },
   wrapper: {
-    gap: dimensions[3],
+    gap: dimensions[2],
   },
   youConnect: {
     textAlign: 'center',

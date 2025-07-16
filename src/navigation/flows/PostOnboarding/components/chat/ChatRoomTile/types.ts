@@ -16,5 +16,4 @@ export interface Props {
 export interface MessageIconsRowProps {
   isSentBySelf: boolean;
   lastMessageDetails: UserSentMessage;
-  isUnread: boolean;
 }

@@ -2,6 +2,7 @@ import type {
   ChatRoom,
   CsNotifMessage,
   DateStampMessage,
+  MatchActionType,
   Media,
   Message,
   UserSentMessage,
@@ -37,6 +38,7 @@ type InternalChatMessagesScreenStackParamList = {
     lastMessage?: Exclude<Message, DateStampMessage> | null;
     fromSchmoozedYou?: boolean;
     createdOn?: number;
+    usermatchType?: MatchActionType;
   };
   SelectedChatMessage: {
     chatRoomId: string;

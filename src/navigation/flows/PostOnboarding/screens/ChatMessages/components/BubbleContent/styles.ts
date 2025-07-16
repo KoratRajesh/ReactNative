@@ -36,7 +36,7 @@ const styles = StyleSheet.create({
     top: '40%',
   },
   promptsView: {
-    borderRadius: 20,
+    borderRadius: 12,
     gap: 8,
     padding: 12,
   },

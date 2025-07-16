@@ -210,6 +210,7 @@ const ConversationsSection = ({
         params: {
           chatRoomId: chatRoomDetails.chatRoomId,
           lastMessage: chatRoomDetails.lastMessageDetails,
+          usermatchType: chatRoomDetails.u1MatchActionType,
         },
       });
     };
@@ -241,7 +242,11 @@ const ConversationsSection = ({
               }
             />
           </Pressable>
-          {hasDivider ? <ChatRoomTileDivider key={`divider-${index}`} /> : null}
+          {hasDivider ? (
+            <View style={{ marginLeft: 20, paddingRight: 20 }}>
+              <ChatRoomTileDivider key={`divider-${index}`} />
+            </View>
+          ) : null}
         </>
       );
     }

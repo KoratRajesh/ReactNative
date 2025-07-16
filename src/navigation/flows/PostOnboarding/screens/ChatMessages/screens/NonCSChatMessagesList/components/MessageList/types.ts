@@ -1,4 +1,9 @@
-import type { ChatRoom, DateStampMessage, Message } from '@types';
+import type {
+  ChatRoom,
+  DateStampMessage,
+  MatchActionType,
+  Message,
+} from '@types';
 
 import { BlockUserMeta } from '@api/v1/users/block/types';
 import { ReportFnProps } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
@@ -20,4 +25,5 @@ export interface Props {
   }) => void;
   onReportProfile?: (data: ReportFnProps, meta?: BlockUserMeta) => void;
   openPickupLineSheet: () => void;
+  usermatchType?: MatchActionType;
 }

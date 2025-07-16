@@ -6,7 +6,6 @@ import {
   CoachBottomSheet,
   DateSafetyModal,
   DeletedBottomMenuSheetContent,
-  GenieTooltip,
   InputBox,
   InstagramFollowContainer,
   MessageList,
@@ -1008,14 +1007,14 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     );
   };
 
-  const [keyboardVisible, setKeyboardVisible] = useState(false);
+  // const [keyboardVisible, setKeyboardVisible] = useState(false);
 
   const onHideKeyboard = () => {
-    setKeyboardVisible(false);
+    // setKeyboardVisible(false);
   };
 
   const onShowKeyboard = () => {
-    setKeyboardVisible(true);
+    // setKeyboardVisible(true);
   };
 
   useEffect(() => {
@@ -1027,6 +1026,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   }, [navigation]);
   const msLeft = (route.params.createdOn ?? 0) + MS_IN_TWO_DAYS - Date.now();
   const hoursLeft = Math.round(msLeft / MS_IN_HOUR);
+  const showTimerHeader = hoursLeft > 0 && data?.lastMessageDetails === null;
 
   return (
     <BottomSheetProvider>
@@ -1083,13 +1083,13 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                 }}
               />
             </View>
-            <Show when={hoursLeft > 0}>
+            <Show when={showTimerHeader}>
               <View style={styles.timeLeftInfo}>
                 <TimerIcon />
                 <StyledText style={styles.timeHrInfo} variant="c1-m">
                   {`Only ${hoursLeft} Hrs left!`}
-                  <StyledText style={styles.timeHrInfo} variant="c1-m">
-                    {` Send the first message & break the ice!`}
+                  <StyledText style={styles.timeInfo} variant="c1-m">
+                    {` Text them first to break the ice!`}
                   </StyledText>
                 </StyledText>
               </View>
@@ -1110,6 +1110,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
               otherUserName={otherUserData?.firstName ?? ''}
               scrollToIndexOrOffset={scrollToIndexOrOffset}
               selfId={selfUserId}
+              usermatchType={route.params.usermatchType}
               openPickupLineSheet={() => {
                 Keyboard.dismiss();
                 pickupLineBottomSheetRef.current?.present();
@@ -1187,7 +1188,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                     onPressChatAssistant={onPressChatAssistant}
                     onShowKeyboard={onShowKeyboard}
                   />
-                  <Show
+                  {/* <Show
                     when={
                       !!data &&
                       !data?.seenPickupLineNudge?.includes(selfUserId) &&
@@ -1209,7 +1210,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                         });
                       }}
                     />
-                  </Show>
+                  </Show> */}
                 </View>
               </Show>
             </Show>

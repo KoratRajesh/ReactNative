@@ -113,6 +113,7 @@ const NewMatchesSection = () => {
           chatRoomId: item.chatRoomId,
           lastMessage: item.lastMessageDetails,
           createdOn: item.createdOn,
+          usermatchType: chatRoomDetails.u1MatchActionType,
         },
       });
     };

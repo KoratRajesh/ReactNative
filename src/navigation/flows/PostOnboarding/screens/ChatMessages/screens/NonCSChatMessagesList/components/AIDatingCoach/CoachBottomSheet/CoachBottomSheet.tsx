@@ -4,8 +4,13 @@ import {
   BottomSheetView,
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
-import { BotIcon, BottomSheetRef, StyledText } from '@components';
-import { borderRadii, colors, dimensions } from '@foundation';
+import {
+  BotIcon,
+  BottomSheetRef,
+  StyledText,
+  TopNavIconButton,
+} from '@components';
+import { colors, dimensions } from '@foundation';
 
 import Backdrop from '@components/oasis/BottomSheet/Backdrop';
 import ChoiceTile from './ChoiceTile/ChoiceTile';
@@ -59,29 +64,23 @@ const CoachBottomSheet = ({
           gap: 8,
         }}
       >
-        <View
-          style={{
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: colors.primary.yaleBlue,
-            height: 68,
-            aspectRatio: 1,
-            borderRadius: borderRadii.full,
-          }}
-        >
-          <BotIcon size={34} />
-        </View>
+        <TopNavIconButton
+          hideBorder
+          withBackground
+          colorScheme="blue"
+          icon={<BotIcon size={34} />}
+          size="xxxl"
+        />
         <StyledText
           variant="h4"
           style={{
-            width: '100%',
             textAlign: 'center',
+            width: '100%',
             color: colors.typography.vampireBlack,
             marginVertical: 8,
-            paddingLeft: 20,
           }}
         >
-          Schmooze AI can help you with
+          {`Schmooze AI can help you with`}
         </StyledText>
         <ChoiceTile
           extraText={'with a pickup line'}

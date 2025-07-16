@@ -142,7 +142,7 @@ const POVInfoCard = ({
           />
         </View>
         <Show
-          when={listToRender.length > 1}
+          when={listToRender.length > 0}
           fallback={
             <View style={{ paddingTop: 16 }}>
               <StyledText>{`You both are ${
@@ -157,13 +157,13 @@ const POVInfoCard = ({
                 ref={carouselRef}
                 // data={version === 0 ? ['1'] : ['1', '2']}
                 // enabled={version !== 0}
+                vertical
                 autoPlay={listToRender.length > 1}
-                autoPlayInterval={4000}
+                autoPlayInterval={3000}
                 data={listToRender}
-                enabled={listToRender.length > 1}
+                enabled={false}
                 height={52}
                 renderItem={renderItem}
-                vertical={false}
                 width={Dimensions.get('screen').width - 40}
                 onSnapToItem={(index) => setCurrentIndex(index)}
               />
@@ -304,7 +304,6 @@ const MatchTypeInfoCard = ({
       </View>
       <View
         style={{
-          flex: 1,
           justifyContent: 'center',
         }}
       >

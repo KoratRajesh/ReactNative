@@ -27,6 +27,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[1],
   },
+  matchIcon: {
+    aspectRatio: 1,
+    bottom: -3,
+    height: dimensions[5],
+    position: 'absolute',
+    right: -2,
+  },
   message: { color: colors.typography.onyx },
   messageTextIcon: {
     aspectRatio: 1 / 1,
