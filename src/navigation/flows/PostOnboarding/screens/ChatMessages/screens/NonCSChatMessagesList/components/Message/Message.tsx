@@ -120,19 +120,18 @@ const Message = ({
       );
     case 'matchUserAction':
       if (data.meta.matchUserActions.isSuperliked) {
-        const textToRender =
-          data.senderId !== selfUserId
-            ? `${otherUserName} Supervibed with you`
-            : `You Supervibed with ${otherUserName}`;
-        return (
-          <View style={styles.matchUserActionWrapper}>
-            <FastImage
-              source={require('@images/user-profile/SuperlikeCircle.webp')}
-              style={{ aspectRatio: 1, height: 28 }}
-            />
-            <StyledText>{textToRender}</StyledText>
-          </View>
-        );
+        // const textToRender =
+        //   data.senderId !== selfUserId
+        //     ? `${otherUserName} Supervibed with you`
+        //     : `You Supervibed with ${otherUserName}`;
+        return null;
+        // <View style={styles.matchUserActionWrapper}>
+        //   <FastImage
+        //     source={require('@images/user-profile/SuperlikeCircle.webp')}
+        //     style={{ aspectRatio: 1, height: 28 }}
+        //   />
+        //   <StyledText>{textToRender}</StyledText>
+        // </View>
       } else {
         return (
           <UserSentMessageWithGesture

@@ -45,6 +45,7 @@ const styles = StyleSheet.create({
   timeHrInfo: { color: colors.typography.vampireBlack, flex: 1 },
   timeInfo: { color: colors.typography.onyx },
   timeLeftInfo: {
+    backgroundColor: colors.primary.blueShadesBlue_10,
     flexDirection: 'row',
     gap: dimensions[1],
     paddingHorizontal: dimensions[4],
