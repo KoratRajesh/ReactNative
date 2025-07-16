@@ -137,9 +137,10 @@ const PriceCard = ({
         <View style={styles.textWrapper}>
           <View style={{ alignItems: 'center' }}>
             <StyledText style={styles.priceText} variant="h2">
-              {'₹' + isOfferActive
-                ? getofferItems()?.price || priceToRender
-                : priceToRender}
+              {'₹' +
+                (isOfferActive
+                  ? getofferItems()?.price || priceToRender
+                  : priceToRender)}
             </StyledText>
             <Show when={!hasDiscountedPrice(discountedPriceToRender)}>
               <StyledText
@@ -156,7 +157,12 @@ const PriceCard = ({
             )}
           >
             <View style={{ flexDirection: 'row' }}>
-              <Show when={!String(discountedPriceToRender).includes('₹')}>
+              <Show
+                when={
+                  !String(discountedPriceToRender).includes('₹') ||
+                  isOfferActive
+                }
+              >
                 <StyledText style={styles.originalPriceText} variant="b2-m">
                   ₹
                 </StyledText>

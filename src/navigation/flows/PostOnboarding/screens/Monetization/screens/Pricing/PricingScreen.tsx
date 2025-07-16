@@ -582,12 +582,13 @@ const PricingScreen = ({ navigation, route }: Props) => {
         </Show>
       </View>
       <View style={styles.buttonWrapper}>
-        {offerEndTime > Date.now() && (
-          <Timer
-            timeInMs={offerEndTime - Date.now()}
-            onTimeEnd={invalidateProducts}
-          />
-        )}
+        {offerEndTime > Date.now() &&
+          selectedPlans[index]?.sku?.type === 'SUBSCRIPTION' && (
+            <Timer
+              timeInMs={offerEndTime - Date.now()}
+              onTimeEnd={invalidateProducts}
+            />
+          )}
         <BaseButton
           isLoading={loading}
           label={buttonLabel ?? ''}
