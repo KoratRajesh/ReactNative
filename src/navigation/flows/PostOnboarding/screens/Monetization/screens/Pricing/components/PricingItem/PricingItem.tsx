@@ -78,7 +78,12 @@ const PricingItem = ({
 
   const baseplans = useMemo(() => {
     const basePlansToRender: Baseplan[] = [];
-    if (!isWomensDayCampaignActive || groupType !== 'SUBSCRIPTION') {
+    const shouldUseOffers =
+      (isWomensDayCampaignActive ||
+        initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive) &&
+      groupType === 'SUBSCRIPTION';
+
+    if (!shouldUseOffers) {
       basePlansToRender.push(...normalBaseplans);
     } else {
       basePlansToRender.push(...subscriptionOfferBaseplans);
@@ -93,6 +98,7 @@ const PricingItem = ({
     return basePlansToRender;
   }, [
     isWomensDayCampaignActive,
+    initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive,
     groupType,
     subscriptionOfferBaseplans,
     normalBaseplans,
@@ -110,7 +116,11 @@ const PricingItem = ({
   };
 
   const offerTextNode = (isItemSelected: boolean) => {
-    if (!isWomensDayCampaignActive || type === 'CONSUMABLE') {
+    if (
+      !isWomensDayCampaignActive ||
+      type === 'CONSUMABLE' ||
+      initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive
+    ) {
       return null;
     }
 
@@ -131,7 +141,6 @@ const PricingItem = ({
 
   const renderedPlans = baseplans.map((item) => {
     const isItemSelected = selectedState.some((plan) => plan.id === item.id);
-
     return (
       <View key={item.id}>
         <PriceCard
@@ -145,6 +154,9 @@ const PricingItem = ({
             item?.offers && item.offers.length > 0
               ? item.offers[0]?.discountPercentage
               : 0
+          }
+          isOfferActive={
+            initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive
           }
           setButtonLabel={(plan, label) => {
             onSelectPlan(

@@ -159,12 +159,12 @@ const PricingScreen = ({ navigation, route }: Props) => {
         eventName,
         properties: properties
           ? {
-            ...properties,
-            source: route.params.source,
-          }
+              ...properties,
+              source: route.params.source,
+            }
           : {
-            source: route.params.source,
-          },
+              source: route.params.source,
+            },
       });
     },
     [route.params.source]
@@ -177,12 +177,12 @@ const PricingScreen = ({ navigation, route }: Props) => {
         eventName,
         properties: properties
           ? {
-            ...properties,
-            source: route.params.source,
-          }
+              ...properties,
+              source: route.params.source,
+            }
           : {
-            source: route.params.source,
-          },
+              source: route.params.source,
+            },
       });
     },
     [route.params.source]
@@ -318,6 +318,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
       normalLifeTimeIndex !== -1
     ) {
       subscriptions[normalLifeTimeIndex] = offerLifetime;
+    } else if (initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive) {
+      subscriptions[normalLifeTimeIndex] = offerLifetime;
     }
 
     listToReturn.push(sortPlansByPopularity(subscriptions));
@@ -326,17 +328,22 @@ const PricingScreen = ({ navigation, route }: Props) => {
     listToReturn.push(sortPlansByPopularity(data.data['COMPLIMENT']));
     listToReturn.push(sortPlansByPopularity(data.data['TWO_X_MEMES']));
     listToReturn.push(sortPlansByPopularity(data.data['READ_RECEIPT']));
-
+    console.log('listToReturn', listToReturn);
     return listToReturn;
-  }, [data, initData?.isWomensDayCampaignActive, offerProducts?.data]);
+  }, [
+    data,
+    initData?.isWomensDayCampaignActive,
+    offerProducts?.data,
+    initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive,
+  ]);
 
   const initialIndex = useMemo(() => {
     return orderedList.length > 0
       ? orderedList.findIndex(
-        (group) =>
-          group[0]?.groupType === route.params.groupType &&
-          group[0].availableOn != 'FREE_PREMIUM'
-      )
+          (group) =>
+            group[0]?.groupType === route.params.groupType &&
+            group[0].availableOn != 'FREE_PREMIUM'
+        )
       : -1;
   }, [orderedList, route.params.groupType]);
 
@@ -372,7 +379,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
           validityCount,
           validityType,
           groupType: selectedPlans[index]?.sku?.groupType,
-          product_sku_id: sku.skuId,
+          product_sku_id: sku?.skuId,
           base_pkan_identifier: plan.id,
         });
       setSelectedPlans((prevData) => {
@@ -417,6 +424,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
       selectedPlans[index].label
     );
     const offerId = selectedPlans[index]?.selectedOfferId;
+    console.log('>>selectedPlans', offerId);
 
     logPurchaseScreenEvents('Buy Button', {
       groupType: selectedPlans[index]?.sku?.groupType,
@@ -471,13 +479,17 @@ const PricingScreen = ({ navigation, route }: Props) => {
       .split(' ')
       .slice(0, -2)
       .join(' ');
-
+    console.log(selectedPlans[index]?.label);
     return initData?.showPriceWhilePurchase
       ? selectedPlans[index]?.label
       : slicedLabel;
   }, [index, initData?.showPriceWhilePurchase, selectedPlans]);
   const offerEndTime = useMemo(() => {
-    return new Date(initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.offerValidityDate || "")?.getTime() || 0
+    return (
+      new Date(
+        initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.offerValidityDate || ''
+      )?.getTime() || 0
+    );
   }, [initData]);
   return (
     <ScreenFrame
@@ -556,8 +568,9 @@ const PricingScreen = ({ navigation, route }: Props) => {
         </Show>
       </View>
       <View style={styles.buttonWrapper}>
-
-        {offerEndTime > Date.now() && <Timer timeInMs={offerEndTime - Date.now()} onTimeEnd={() => { }} />}
+        {offerEndTime > Date.now() && (
+          <Timer timeInMs={offerEndTime - Date.now()} onTimeEnd={() => {}} />
+        )}
         <BaseButton
           isLoading={loading}
           label={buttonLabel ?? ''}

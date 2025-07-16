@@ -16,6 +16,7 @@ const PriceCard = ({
   groupType,
   offerTextComponent,
   discountPercentage,
+  isOfferActive,
 }: Props) => {
   const isConsumable = useMemo(() => {
     return type === 'CONSUMABLE';
@@ -59,6 +60,7 @@ const PriceCard = ({
   }, [isSelected]);
 
   const onCardPress = useCallback(() => {
+    console.log(plan);
     setButtonLabel(plan, label);
   }, [label, plan, setButtonLabel]);
 
@@ -92,6 +94,17 @@ const PriceCard = ({
     validityCount,
   ]);
 
+  const getofferItems = useCallback(() => {
+    if (isOfferActive && plan?.offers?.length > 0) {
+      return {
+        priceBeforeDiscount: plan?.offers[0]?.priceBeforeDiscount,
+        price: plan?.offers[0]?.price,
+      };
+    }
+
+    return null;
+  }, [isOfferActive, plan?.offers]);
+
   const hasDiscountedPrice = (value: string | number): boolean =>
     (typeof value === 'number' && value > 0) ||
     (typeof value === 'string' && value.trim() !== '');
@@ -102,14 +115,17 @@ const PriceCard = ({
     }
     return plan.priceBeforeDiscount !== plan.price ? suffixToRender : '';
   }, [plan.price, plan.priceBeforeDiscount, suffixToRender, validityCount]);
-
   return (
-    <Pressable style={[styles.wrapper, topBgStyles]} onPress={onCardPress}>
+    <Pressable
+      style={[styles.wrapper, topBgStyles, { flex: 1 }]}
+      onPress={onCardPress}
+    >
       <View
         style={[
           styles.topWrapper,
           topBorderStyles,
           isPremiumDiscount ? styles.bottomBorderRadius : null,
+          { flex: 1 },
         ]}
       >
         <View style={styles.textWrapper}>
@@ -121,7 +137,9 @@ const PriceCard = ({
         <View style={styles.textWrapper}>
           <View style={{ alignItems: 'center' }}>
             <StyledText style={styles.priceText} variant="h2">
-              {'₹' + priceToRender}
+              {'₹' + isOfferActive
+                ? getofferItems()?.price || priceToRender
+                : priceToRender}
             </StyledText>
             <Show when={!hasDiscountedPrice(discountedPriceToRender)}>
               <StyledText
@@ -132,7 +150,11 @@ const PriceCard = ({
               </StyledText>
             </Show>
           </View>
-          <Show when={hasDiscountedPrice(discountedPriceToRender)}>
+          <Show
+            when={hasDiscountedPrice(
+              isOfferActive ? getofferItems()?.price : discountedPriceToRender
+            )}
+          >
             <View style={{ flexDirection: 'row' }}>
               <Show when={!String(discountedPriceToRender).includes('₹')}>
                 <StyledText style={styles.originalPriceText} variant="b2-m">
@@ -140,7 +162,9 @@ const PriceCard = ({
                 </StyledText>
               </Show>
               <StyledText style={styles.originalPrice} variant="b2-m">
-                {discountedPriceToRender}
+                {isOfferActive
+                  ? getofferItems()?.priceBeforeDiscount
+                  : discountedPriceToRender}
               </StyledText>
               <StyledText
                 style={[styles.originalPriceText, { alignSelf: 'flex-end' }]}

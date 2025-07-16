@@ -1,10 +1,10 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import Animated, {
   interpolateColor,
   useAnimatedStyle,
   useDerivedValue,
 } from 'react-native-reanimated';
-import { LinearGradient } from 'expo-linear-gradient';
 
 import { AnimatedIconColorProvider } from '@providers';
 import Show from '../../Show';
@@ -14,10 +14,10 @@ import { useBouncyButtonAnimation, useDisabledAnimation } from '../shared';
 
 import styles from './styles';
 
-import type { ButtonBackgroundProps, Props } from './types';
-import colorSchemes from './scheme';
 import { dimensions } from '@foundation';
 import React from 'react';
+import colorSchemes from './scheme';
+import type { ButtonBackgroundProps, Props } from './types';
 
 const BaseButton = ({
   icon,

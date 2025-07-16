@@ -2,10 +2,15 @@ import { BaseButton, Show, StyledText } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { useFeatureValue } from '@growthbook/growthbook-react';
-import { useFetchInitData, useFetchOfferProducts, useFetchProducts } from '@hooks';
+import {
+  useFetchInitData,
+  useFetchOfferProducts,
+  useFetchProducts,
+} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useNavigation } from '@react-navigation/native';
 import type { Baseplan, SKU } from '@types';
+import { OfferVisibleOn } from '@types';
 import AnimatedLottieView from 'lottie-react-native';
 import React, {
   useCallback,
@@ -23,12 +28,14 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { IapIosSk2 } from 'react-native-iap';
+import { getProducts, IapIosSk2 } from 'react-native-iap';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import useOfferUtils from '../hooks/useOfferUtils/useOfferUtils';
 import usePurchaseHandler from '../hooks/usePurchaseHandler';
 import {
   getMetricsFromLabel,
   getPurchaseButtonLabel,
+  getUniqueSkus,
 } from './Pricing/../../utils';
 import {
   PaymentPendingModal,
@@ -39,7 +46,6 @@ import {
 
 const WINDOW_WIDTH = Dimensions.get('window').width;
 
-
 const Offersnew = () => {
   const successLottieRef = useRef<AnimatedLottieView>(null);
   const pendingLottieRef = useRef<AnimatedLottieView>(null);
@@ -49,6 +55,11 @@ const Offersnew = () => {
     select: (data) => ({
       purchaseScreenOffersMap: data.purchaseScreenOffersMap,
     }),
+  });
+
+  // Add useOfferUtils hook for proper offer handling
+  const { getSubscriptionOfferBaseplans, offerSignatures } = useOfferUtils({
+    parentScreen: OfferVisibleOn.PURCHASE_SCREEN,
   });
 
   const offerLifetime = offerProducts?.data['SUBSCRIPTION']?.find(
@@ -70,7 +81,8 @@ const Offersnew = () => {
   const [buttonLabel, setButtonLabel] = useState('');
   const navigation = useNavigation();
   const { top } = useSafeAreaInsets();
-  const discount = (initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.discount || 10) + '%';
+  const discount =
+    (initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.discount || 10) + '%';
   const userType = useFeatureValue('subscription-offers', 0);
 
   // Purchase flow states
@@ -81,6 +93,13 @@ const Offersnew = () => {
   const stopLoading = useCallback(() => setLoading(false), []);
 
   const subscriptionPlans = useMemo(() => {
+    // Use getSubscriptionOfferBaseplans instead of raw data
+    const offerBaseplans = getSubscriptionOfferBaseplans('SUBSCRIPTION');
+    if (offerBaseplans.length > 0) {
+      return offerBaseplans;
+    }
+
+    // Fallback to normal plans if no offers
     if (!data?.data?.SUBSCRIPTION) return [];
     const subscriptionSkus: SKU[] = data.data.SUBSCRIPTION;
     return subscriptionSkus
@@ -88,7 +107,7 @@ const Offersnew = () => {
       .sort((a, b) => a.price - b.price)
       .filter((item) => item.validityType !== 'LIFETIME')
       .concat(offerLifetime?.baseplans || []);
-  }, [data, offerLifetime]);
+  }, [data, offerLifetime, getSubscriptionOfferBaseplans]);
   const groupType = useMemo(() => {
     return data?.data?.SUBSCRIPTION?.[0]?.groupType || 'SUBSCRIPTION';
   }, [data]);
@@ -100,12 +119,12 @@ const Offersnew = () => {
         eventName,
         properties: properties
           ? {
-            ...properties,
-            source: 'Offersnew Screen',
-          }
+              ...properties,
+              source: 'Offersnew Screen',
+            }
           : {
-            source: 'Offersnew Screen',
-          },
+              source: 'Offersnew Screen',
+            },
       });
     },
     []
@@ -169,34 +188,64 @@ const Offersnew = () => {
         setImageDimensions({ width, height, aspectRatio: height / width });
       },
       () => {
-        setImageDimensions({ width: WINDOW_WIDTH, height: 300, aspectRatio: 1 });
+        setImageDimensions({
+          width: WINDOW_WIDTH,
+          height: 300,
+          aspectRatio: 1,
+        });
       }
     );
   }, [initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.imageUrl]);
+
+  // Add the critical useEffect for fetching SKUs - this is what's missing!
+  useEffect(() => {
+    if (offerProducts) {
+      const uniqueSkus = getUniqueSkus(offerProducts.data);
+      getProducts({ skus: uniqueSkus.consumable });
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.PurchaseOfferScreen,
+        eventName: 'Appeared',
+        properties: {
+          group_type: 'SUBSCRIPTION',
+          source: 'Offersnew Screen',
+        },
+      });
+    }
+  }, [offerProducts]); // Remove getProducts from dependencies since it's a stable function
 
   useEffect(() => {
     if (subscriptionPlans.length > 0 && !selectedPlan) {
       const plan = userType == 1 ? subscriptionPlans[0] : subscriptionPlans[1];
       setSelectedPlan(plan);
-      const { label } = getPurchaseButtonLabel(plan, false, groupType);
+      const { label } = getPurchaseButtonLabel(
+        plan,
+        false,
+        groupType,
+        plan?.offers?.[0]?.price
+      );
       setButtonLabel(label);
     }
   }, [subscriptionPlans, selectedPlan, groupType, userType]);
 
-
-
-  const onSelectPlan = useCallback((plan: Baseplan, label: string) => {
-    setSelectedPlan(plan);
-    setButtonLabel(label);
-  }, []);
+  const onSelectPlan = useCallback(
+    (plan: Baseplan) => {
+      setSelectedPlan(plan);
+      const { label } = getPurchaseButtonLabel(
+        plan,
+        false,
+        groupType,
+        plan?.offers?.[0]?.price
+      );
+      setButtonLabel(label);
+    },
+    [groupType]
+  );
 
   const onPressPurchase = useCallback(async () => {
     if (!selectedPlan) return;
     const { validityCount, validityType } = getMetricsFromLabel(buttonLabel);
-    const offerId =
-      selectedPlan?.offers && selectedPlan.offers.length > 0
-        ? selectedPlan.offers[0]?.id
-        : undefined;
+    // Use selectedOfferId instead of extracting from offers
+    const offerId = selectedPlan?.selectedOfferId;
 
     logOfferScreenEvents('Buy Button', {
       groupType: groupType,
@@ -209,17 +258,19 @@ const Offersnew = () => {
     startLoading();
 
     const isEligible = await checkIfEligibleForIntroOffer(selectedPlan?.skuId);
+    // Use proper iOS offer signatures from useOfferUtils
     const iosOfferDetails =
-      Platform.OS === 'ios' && offerId
-        ? undefined // Would need offer signatures here
+      Platform.OS === 'ios' && offerSignatures && offerId
+        ? offerSignatures[offerId]
         : undefined;
 
     const currentPlan = selectedPlan;
+    console.log('>>currentPlan', currentPlan, offerId);
     if (currentPlan?.validityType !== 'LIFETIME') {
       initiateSubscription(
         currentPlan?.skuId,
         currentPlan?.id,
-        currentPlan?.selectedOfferId ?? undefined,
+        offerId,
         isEligible ? undefined : iosOfferDetails
       );
     } else {
@@ -234,6 +285,7 @@ const Offersnew = () => {
     checkIfEligibleForIntroOffer,
     initiateSubscription,
     initiatePurchase,
+    offerSignatures, // Add to dependencies
   ]);
 
   const onSuccessAnimationFinish = () => {
@@ -258,8 +310,11 @@ const Offersnew = () => {
               ? item.offers[0]?.discountPercentage
               : 0
           }
-          setButtonLabel={(plan, label) => {
-            onSelectPlan(plan, label);
+          isOfferActive={
+            initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive
+          }
+          setButtonLabel={(plan) => {
+            onSelectPlan(plan);
           }}
         />
         <Show when={item.isPopular}>
@@ -271,7 +326,11 @@ const Offersnew = () => {
     );
   });
   const offerEndTime = useMemo(() => {
-    return new Date(initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.offerValidityDate || "")?.getTime() || 0
+    return (
+      new Date(
+        initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.offerValidityDate || ''
+      )?.getTime() || 0
+    );
   }, [initData]);
   return (
     <View style={{ flex: 1, backgroundColor: colors.background.arcticBlue }}>
@@ -287,8 +346,11 @@ const Offersnew = () => {
           />
         </TouchableOpacity>
         <FastImage
-          resizeMode='contain'
-          source={{ uri: initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.imageUrl || '' }}
+          resizeMode="contain"
+          source={{
+            uri:
+              initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.imageUrl || '',
+          }}
           style={{
             width: WINDOW_WIDTH,
             height: WINDOW_WIDTH * (imageDimensions?.aspectRatio || 0),
@@ -593,7 +655,9 @@ const Offersnew = () => {
           label={buttonLabel}
           onPress={onPressPurchase}
         />
-        {offerEndTime > Date.now() && <Timer timeInMs={offerEndTime - Date.now()} onTimeEnd={() => { }} />}
+        {offerEndTime > Date.now() && (
+          <Timer timeInMs={offerEndTime - Date.now()} onTimeEnd={() => {}} />
+        )}
       </View>
       <PaymentPendingModal
         ref={pendingLottieRef}
@@ -622,7 +686,17 @@ const Offersnew = () => {
 export default Offersnew;
 
 export const Timer = React.memo(
-  ({ timeInMs, onTimeEnd, color, prefix }: { timeInMs: number; onTimeEnd: () => void, color?: string, prefix?: string }) => {
+  ({
+    timeInMs,
+    onTimeEnd,
+    color,
+    prefix,
+  }: {
+    timeInMs: number;
+    onTimeEnd: () => void;
+    color?: string;
+    prefix?: string;
+  }) => {
     const [remainingTime, setRemainingTime] = useState(timeInMs);
     useEffect(() => {
       setRemainingTime(timeInMs);
@@ -657,7 +731,8 @@ export const Timer = React.memo(
         style={{ color: color || colors.typography.onyx, textAlign: 'center' }}
         variant="b2-m"
       >
-        {prefix || "⏳ Offer ends in "}{formatTime(time.hours)}:{formatTime(time.minutes)}:
+        {prefix || '⏳ Offer ends in '}
+        {formatTime(time.hours)}:{formatTime(time.minutes)}:
         {formatTime(time.seconds)} Hrs
       </StyledText>
     );

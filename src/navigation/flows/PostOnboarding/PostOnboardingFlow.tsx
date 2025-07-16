@@ -168,7 +168,9 @@ import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import notifee from '@notifee/react-native';
 import NetInfo from '@react-native-community/netinfo';
 import firestore from '@react-native-firebase/firestore';
-import messaging, { FirebaseMessagingTypes } from '@react-native-firebase/messaging';
+import messaging, {
+  FirebaseMessagingTypes,
+} from '@react-native-firebase/messaging';
 import remoteConfig from '@react-native-firebase/remote-config';
 import { useNavigation } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -387,7 +389,7 @@ const screenConfig = [
     options: {
       animation: 'slide_from_bottom',
     },
-  }
+  },
 ] as const;
 
 const PostOnboardingFlow = () => {
@@ -2094,16 +2096,16 @@ const PostOnboardingFlow = () => {
 
   const updateMultipleChatroomData =
     (interventionData: Intervention, type: 'BFF' | 'MATCH') =>
-      (prev: ChatroomInterventionData): ChatroomInterventionData => ({
-        ...prev,
-        isMultiple: true,
-        friendsCount: type === 'BFF' ? prev.friendsCount + 1 : prev.friendsCount,
-        matchCount: type === 'MATCH' ? prev.matchCount + 1 : prev.matchCount,
-        multiplePhotos: [
-          prev.otherMeta?.otherUserUrl ?? '',
-          interventionData.modal_meta.other_meta?.other_user_pic_url ?? '',
-        ],
-      });
+    (prev: ChatroomInterventionData): ChatroomInterventionData => ({
+      ...prev,
+      isMultiple: true,
+      friendsCount: type === 'BFF' ? prev.friendsCount + 1 : prev.friendsCount,
+      matchCount: type === 'MATCH' ? prev.matchCount + 1 : prev.matchCount,
+      multiplePhotos: [
+        prev.otherMeta?.otherUserUrl ?? '',
+        interventionData.modal_meta.other_meta?.other_user_pic_url ?? '',
+      ],
+    });
 
   const handleChatroomIntervention = async ({
     interventionData,
@@ -2204,7 +2206,7 @@ const PostOnboardingFlow = () => {
     if (checkedForUXCam.current) return;
     if (!navigationState) return;
     checkedForUXCam.current = true;
-    Promise.resolve(() => setTimeout(() => { }, 2000)).then(() => {
+    Promise.resolve(() => setTimeout(() => {}, 2000)).then(() => {
       startUxCamRecordingIfEligible();
     });
   }, [navigationState, startUxCamRecordingIfEligible]);
@@ -2698,6 +2700,11 @@ const PostOnboardingFlow = () => {
               onFreeComplimentAdd();
             } else if (interventionData.type === 'USER_BEHAVIOUR') {
               showBehaviourScoreToast(interventionData);
+            } else if (
+              interventionData.type === 'WEEKEND_PROMO' &&
+              interventionData.subtype === 'WEEKEND_OFFER'
+            ) {
+              navigation.navigate('Offersnew');
             }
             if (!interventionData.is_consumed) {
               const currentTimeStamp = Date.now();
@@ -2963,9 +2970,17 @@ const PostOnboardingFlow = () => {
     behaviorScoreToast.hide();
     navigation.navigate('BehaviorScore', { screen: 'BehaviorScoreHome' });
   };
-  useEffect(() => {
+  /*useEffect(() => {
+    // navigation.navigate('Monetization', {
+    //   screen: 'Offer',
+    //   params: {
+    //     groupType: 'SUBSCRIPTION',
+    //     flow: 'PREMIUM_NUDGE',
+    //     source: 'Offer Intervention',
+    //   },
+    // });
     navigation.navigate('Offersnew');
-  }, [])
+  }, [])*/
   return (
     <BehaviorScoreToastProvider>
       <BottomSheetProvider>

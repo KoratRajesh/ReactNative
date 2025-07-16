@@ -1,3 +1,12 @@
+import {
+  useFetchOfferProducts,
+  useFetchProducts,
+  useFinishTransactionMutation,
+  useUserDetailsQuery,
+  useVerifyPurchaseAppStoreMutation,
+  useVerifyPurchasePlayStoreMutation,
+} from '@hooks';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { EmitterSubscription, Platform } from 'react-native';
 import {
   ErrorCode,
@@ -11,19 +20,10 @@ import {
   purchaseUpdatedListener,
   useIAP,
 } from 'react-native-iap';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  useFetchOfferProducts,
-  useFetchProducts,
-  useFinishTransactionMutation,
-  useUserDetailsQuery,
-  useVerifyPurchaseAppStoreMutation,
-  useVerifyPurchasePlayStoreMutation,
-} from '@hooks';
 
 import { OfferSignature } from '@api/v1/iap/types';
-import { errorMessages } from './constants';
 import { getDeviceKey } from '@utils';
+import { errorMessages } from './constants';
 
 type SelectedPlan = {
   baseplanId: string;
@@ -278,15 +278,19 @@ const usePurchaseHandler = (
   }, [flow, handlePayment, handlePaymentError]);
 
   const initiatePurchase = async (skuId: string) => {
-    console.log('reached initiate purchase', selectedPlan);
+    console.log('reached initiate purchase', { selectedPlan, skuId });
     const itemSkus = Platform.OS === 'ios' ? { sku: skuId } : { skus: [skuId] };
     const { deviceKey } = await getDeviceKey();
     if (Platform.OS === 'android') {
-      await requestPurchase({
-        ...itemSkus,
-        obfuscatedAccountIdAndroid: deviceKey,
-        obfuscatedProfileIdAndroid: userUuid,
-      });
+      try {
+        await requestPurchase({
+          ...itemSkus,
+          obfuscatedAccountIdAndroid: deviceKey,
+          obfuscatedProfileIdAndroid: userUuid,
+        });
+      } catch (err) {
+        console.log('>>error', err);
+      }
     } else if (Platform.OS === 'ios') {
       try {
         const purchase = await requestPurchase({

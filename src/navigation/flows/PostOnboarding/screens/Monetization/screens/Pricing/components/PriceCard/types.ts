@@ -9,4 +9,5 @@ export type Props = {
   flow: 'pricing' | 'premium-discount' | 'offer';
   offerTextComponent?: React.ReactNode;
   discountPercentage?: number;
+  isOfferActive?: boolean;
 };
