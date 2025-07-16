@@ -2704,7 +2704,7 @@ const PostOnboardingFlow = () => {
               interventionData.type === 'WEEKEND_PROMO' &&
               interventionData.subtype === 'WEEKEND_OFFER'
             ) {
-              navigation.navigate('Offersnew');
+              Platform.OS == 'android' && navigation.navigate('Offersnew');
             }
             if (!interventionData.is_consumed) {
               const currentTimeStamp = Date.now();

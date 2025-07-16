@@ -41,6 +41,8 @@ import {
 import type { Props, SelectedPlan } from './types';
 
 import { PauseInfoModal } from '@navigation/flows/Common';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
 import AnimatedLottieView from 'lottie-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Timer } from '../Offersnew';
@@ -65,6 +67,7 @@ const titleMap = [
 ];
 
 const PricingScreen = ({ navigation, route }: Props) => {
+  const { queryClient } = useQueryClient();
   const { top } = useSafeAreaInsets();
   const wrapperStyles = {
     paddingTop: Math.max(top, dimensions[12]),
@@ -100,8 +103,9 @@ const PricingScreen = ({ navigation, route }: Props) => {
   // Flag to check if data is transformed
   const isDataTransformed = useRef(false);
 
-  const { data } = useFetchProducts({});
-  const { data: offerProducts } = useFetchOfferProducts({});
+  const { data, refetch: refetchProducts } = useFetchProducts({});
+  const { data: offerProducts, refetch: refetchOfferProducts } =
+    useFetchOfferProducts({});
   const { data: hasPremium } = useFetchAvailableItems({
     select: (data) => data.hasPremium,
   });
@@ -491,6 +495,16 @@ const PricingScreen = ({ navigation, route }: Props) => {
       )?.getTime() || 0
     );
   }, [initData]);
+  const invalidateProducts = useCallback(() => {
+    queryClient.invalidateQueries({
+      queryKey: QueryKeyGenerator.AllProducts(),
+    });
+    queryClient.invalidateQueries({
+      queryKey: QueryKeyGenerator.AllDiscountedProducts(),
+    });
+    refetchProducts();
+    refetchOfferProducts();
+  }, [refetchProducts, refetchOfferProducts, queryClient]);
   return (
     <ScreenFrame
       colors={[colors.common.white, colors.common.white]}
@@ -569,7 +583,10 @@ const PricingScreen = ({ navigation, route }: Props) => {
       </View>
       <View style={styles.buttonWrapper}>
         {offerEndTime > Date.now() && (
-          <Timer timeInMs={offerEndTime - Date.now()} onTimeEnd={() => {}} />
+          <Timer
+            timeInMs={offerEndTime - Date.now()}
+            onTimeEnd={invalidateProducts}
+          />
         )}
         <BaseButton
           isLoading={loading}

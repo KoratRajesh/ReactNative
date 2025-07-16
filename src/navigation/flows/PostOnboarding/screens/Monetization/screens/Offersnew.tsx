@@ -8,9 +8,11 @@ import {
   useFetchProducts,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { useQueryClient } from '@providers';
 import { useNavigation } from '@react-navigation/native';
 import type { Baseplan, SKU } from '@types';
 import { OfferVisibleOn } from '@types';
+import { QueryKeyGenerator } from '@utils';
 import AnimatedLottieView from 'lottie-react-native';
 import React, {
   useCallback,
@@ -49,13 +51,15 @@ const WINDOW_WIDTH = Dimensions.get('window').width;
 const Offersnew = () => {
   const successLottieRef = useRef<AnimatedLottieView>(null);
   const pendingLottieRef = useRef<AnimatedLottieView>(null);
-  const { data } = useFetchProducts({});
-  const { data: offerProducts } = useFetchOfferProducts({});
+  const { data, refetch: refetchProducts } = useFetchProducts({});
+  const { data: offerProducts, refetch: refetchOfferProducts } =
+    useFetchOfferProducts({});
   const { data: initData } = useFetchInitData({
     select: (data) => ({
       purchaseScreenOffersMap: data.purchaseScreenOffersMap,
     }),
   });
+  const queryClient = useQueryClient();
 
   // Add useOfferUtils hook for proper offer handling
   const { getSubscriptionOfferBaseplans, offerSignatures } = useOfferUtils({
@@ -332,6 +336,16 @@ const Offersnew = () => {
       )?.getTime() || 0
     );
   }, [initData]);
+  const invalidateProducts = useCallback(() => {
+    queryClient.invalidateQueries({
+      queryKey: QueryKeyGenerator.AllProducts(),
+    });
+    queryClient.invalidateQueries({
+      queryKey: QueryKeyGenerator.AllDiscountedProducts(),
+    });
+    refetchProducts();
+    refetchOfferProducts();
+  }, [refetchProducts, refetchOfferProducts, queryClient]);
   return (
     <View style={{ flex: 1, backgroundColor: colors.background.arcticBlue }}>
       <ScrollView>
@@ -656,7 +670,10 @@ const Offersnew = () => {
           onPress={onPressPurchase}
         />
         {offerEndTime > Date.now() && (
-          <Timer timeInMs={offerEndTime - Date.now()} onTimeEnd={() => {}} />
+          <Timer
+            timeInMs={offerEndTime - Date.now()}
+            onTimeEnd={invalidateProducts}
+          />
         )}
       </View>
       <PaymentPendingModal

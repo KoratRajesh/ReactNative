@@ -1,35 +1,63 @@
 import FastImage from '@d11/react-native-fast-image';
-import { Pressable, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 
 import { StyledText } from '@components';
-import { borderRadii, colors, dimensions, gradients } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { LinearGradient } from 'expo-linear-gradient';
 import styles from './styles';
 import type { Props } from './types';
 
-const MonetizationCard = ({ icon, title, onPress, discountAvailable, discount }: Props) => {
-  const discountText = discountAvailable && discount ? `${discount}% OFF` : null;
+const MonetizationCard = ({
+  icon,
+  title,
+  onPress,
+  discountAvailable,
+  discount,
+}: Props) => {
+  const discountText =
+    discountAvailable && discount ? `${discount}% OFF` : null;
   return (
-    <Pressable style={{ flexDirection: 'row', alignItems: 'center', position: 'relative' }} onPress={onPress}>
-      {!!discountText && <LinearGradient
-        colors={gradients.premiumGradient}
-        style={{
-          transform: [{ rotate: `-90deg` }],
-          borderWidth: 1,
-          position: 'absolute',
-          zIndex: -1,
-          left: -dimensions[10],
-          width: 90,
-          paddingVertical: dimensions[1],
-          paddingBottom: dimensions[2.5],
-          borderTopLeftRadius: borderRadii.md,
-          borderTopRightRadius: borderRadii.md,
-        }}
-      >
-        {discountText ? <StyledText style={{ color: colors.common.white, textAlign: "center" }} variant="b2-m">{discountText}</StyledText> : null}
-      </LinearGradient>}
-      {!!discountText && <View style={{ width: dimensions[3] }} />}
-      <View style={styles.wrapper} onPress={onPress}>
+    <Pressable
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        position: 'relative',
+      }}
+      onPress={onPress}
+    >
+      {!!discountText && Platform.OS == 'android' && (
+        <LinearGradient
+          colors={['#0C6267', '#05252C']}
+          end={{ x: 0.9, y: 1 }}
+          locations={[0.053, 0.9579]}
+          start={{ x: 0.1, y: 0 }}
+          style={{
+            transform: [{ rotate: `-90deg` }],
+            borderWidth: 1,
+            position: 'absolute',
+            zIndex: -1,
+            left: -dimensions[10],
+            width: 90,
+            paddingVertical: dimensions[1],
+            paddingBottom: dimensions[2.5],
+            borderTopLeftRadius: borderRadii.md,
+            borderTopRightRadius: borderRadii.md,
+          }}
+        >
+          {discountText ? (
+            <StyledText
+              style={{ color: colors.common.white, textAlign: 'center' }}
+              variant="b2-m"
+            >
+              {discountText}
+            </StyledText>
+          ) : null}
+        </LinearGradient>
+      )}
+      {!!discountText && Platform.OS == 'android' && (
+        <View style={{ width: dimensions[3] }} />
+      )}
+      <View style={styles.wrapper}>
         <FastImage resizeMode="contain" source={icon} style={styles.image} />
         <StyledText variant="b2-m">{title}</StyledText>
       </View>

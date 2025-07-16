@@ -34,7 +34,14 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { Animated, Dimensions, Modal, Pressable, View } from 'react-native';
+import {
+  Animated,
+  Dimensions,
+  Modal,
+  Platform,
+  Pressable,
+  View,
+} from 'react-native';
 import {
   AppRatingCard,
   FooterCard,
@@ -73,7 +80,7 @@ const PREMIUM_MAP: PremiumMap = [
     title: 'Premium',
     icon: require('@images/user-profile/PremiumCrown.webp'),
     key: 'SUBSCRIPTION',
-    discountAvailable: true
+    discountAvailable: true,
   },
   {
     title: 'Supervibes',
@@ -488,7 +495,11 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     };
   }, [introShown, navigation]);
   const offerEndTime = useMemo(() => {
-    return new Date(initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.offerValidityDate)?.getTime() || 0
+    return (
+      new Date(
+        initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.offerValidityDate
+      )?.getTime() || 0
+    );
   }, [initData]);
   return (
     <BottomSheetProvider>
@@ -524,10 +535,13 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
                     {PREMIUM_MAP.map((item) => (
                       <MonetizationCard
                         key={item.key}
-                        discount={initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.discount}
                         discountAvailable={item.discountAvailable}
                         icon={item.icon}
                         title={item.title}
+                        discount={
+                          initData?.purchaseScreenOffersMap?.SUBSCRIPTION
+                            ?.discount
+                        }
                         onPress={() => navigateToPricing(item.key)}
                       />
                     ))}
@@ -579,7 +593,10 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           </ScrollView>
           <Show
             when={
-              initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive || (initData?.isWomensDayCampaignActive
+              (initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive &&
+                !availableItems?.hasPremium &&
+                Platform.OS === 'android') ||
+              (initData?.isWomensDayCampaignActive
                 ? isValentineOfferVisible
                 : null)
             }
@@ -588,11 +605,23 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
               style={styles.valentineOfferWrapper}
               onPress={onPressValentineOffers}
             >
-              <ValentineOfferCard discount={initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.discount} dismissModal={dismissValentineOffer}
-                subTitle={offerEndTime ? <Timer color={colors.background.tidalGreen}
-                  colors={colors.background.tidalGreen}
-                  prefix="Ends in "
-                  timeInMs={offerEndTime - Date.now()} onTimeEnd={dismissValentineOffer} /> : null} />
+              <ValentineOfferCard
+                dismissModal={dismissValentineOffer}
+                discount={
+                  initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.discount
+                }
+                subTitle={
+                  offerEndTime ? (
+                    <Timer
+                      color={colors.background.tidalGreen}
+                      colors={colors.background.tidalGreen}
+                      prefix="Ends in "
+                      timeInMs={offerEndTime - Date.now()}
+                      onTimeEnd={dismissValentineOffer}
+                    />
+                  ) : null
+                }
+              />
             </Pressable>
           </Show>
           <Header opacity={opacity} />
