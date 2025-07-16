@@ -593,12 +593,11 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           </ScrollView>
           <Show
             when={
+              initData?.isWomensDayCampaignActive ||
               (initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive &&
-                !availableItems?.hasPremium &&
-                Platform.OS === 'android') ||
-              (initData?.isWomensDayCampaignActive
+                Platform.OS == 'android')
                 ? isValentineOfferVisible
-                : null)
+                : null
             }
           >
             <Pressable

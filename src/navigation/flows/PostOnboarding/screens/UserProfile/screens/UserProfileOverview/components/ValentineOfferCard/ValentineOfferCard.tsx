@@ -41,25 +41,32 @@ const ValentineOfferCard = ({ dismissModal, discount, subTitle }: Props) => {
         <StyledText style={styles.title} variant="h2">
           {`${discount ? discount + '%' : '10%'}`} off premium
         </StyledText>
-        {subTitle || <HighlightedText
-          color={colors.background.tidalGreen}
-          colorVariant="b2-m"
-          coloredWords={['8-Mar-25']}
-          normalColor={colors.common.white}
-          style={styles.title}
-          text="Women's Day special offer till 8-Mar-25"
-          variant="b2-m"
-        />}
+        {subTitle || (
+          <HighlightedText
+            color={colors.background.tidalGreen}
+            colorVariant="b2-m"
+            coloredWords={['8-Mar-25']}
+            normalColor={colors.common.white}
+            style={styles.title}
+            text="Women's Day special offer till 8-Mar-25"
+            variant="b2-m"
+          />
+        )}
       </View>
-      <Pressable style={styles.crossIconWrapper} onPress={dismissModal}>
-        <CrossIcon color={colors.common.white} size={16} />
-      </Pressable>
+
       <Animated.View style={[animatedStyle, styles.bgImage]}>
         <FastImage
           source={require('@images/user-profile/rays.webp')}
           style={styles.bgImage}
         />
       </Animated.View>
+      <Pressable
+        hitSlop={32}
+        style={styles.crossIconWrapper}
+        onPress={dismissModal}
+      >
+        <CrossIcon color={colors.common.white} size={16} />
+      </Pressable>
     </LinearGradient>
   );
 };

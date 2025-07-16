@@ -345,7 +345,8 @@ const Offersnew = () => {
     });
     refetchProducts();
     refetchOfferProducts();
-  }, [refetchProducts, refetchOfferProducts, queryClient]);
+    navigation.canGoBack() && navigation.goBack();
+  }, [refetchProducts, refetchOfferProducts, queryClient, navigation]);
   return (
     <View style={{ flex: 1, backgroundColor: colors.background.arcticBlue }}>
       <ScrollView>
