@@ -151,12 +151,16 @@ const PricingItem = ({
           plan={item}
           type={type}
           discountPercentage={
-            item?.offers && item.offers.length > 0
-              ? item.offers[0]?.discountPercentage
-              : 0
+            groupType === 'SUBSCRIPTION'
+              ? item?.offers && item.offers.length > 0
+                ? item.offers[0]?.discountPercentage
+                : 0
+              : undefined
           }
           isOfferActive={
-            initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive
+            groupType === 'SUBSCRIPTION'
+              ? initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive
+              : undefined
           }
           setButtonLabel={(plan, label) => {
             onSelectPlan(
