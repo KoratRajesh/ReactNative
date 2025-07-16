@@ -1,11 +1,11 @@
-import { Pressable, View, ViewStyle } from 'react-native';
 import { Show, StyledText } from '@components';
 import { useCallback, useMemo } from 'react';
+import { Pressable, View, ViewStyle } from 'react-native';
 
-import { Props } from './types';
 import { colors } from '@foundation';
 import { getPurchaseButtonLabel } from '../../../../utils';
 import styles from './styles';
+import { Props } from './types';
 
 const PriceCard = ({
   flow,
@@ -15,6 +15,7 @@ const PriceCard = ({
   type,
   groupType,
   offerTextComponent,
+  discountPercentage,
 }: Props) => {
   const isConsumable = useMemo(() => {
     return type === 'CONSUMABLE';
@@ -159,7 +160,9 @@ const PriceCard = ({
               color: isSelected ? colors.common.white : colors.common.black,
             }}
           >
-            {discountToRender}
+            {discountPercentage
+              ? `${discountPercentage}% OFF`
+              : discountToRender}
           </StyledText>
           {offerTextComponent}
         </View>
