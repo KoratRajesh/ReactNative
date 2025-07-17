@@ -238,7 +238,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   );
 
   const navigateToPricing = useCallback(
-    (groupType: PurchasableGroupTypes | 'ALL') => {
+    (groupType: PurchasableGroupTypes | 'ALL', type?: string) => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.MyProfileScreen,
         eventName: groupType.toLowerCase(),
@@ -257,8 +257,16 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           source: 'Profile Landing Page',
         },
       });
+      type && AnalyticsManager.logEvent({
+        eventType: EventEnum.MyProfileScreen,
+        eventName: "Schmooze Premium",
+        properties: {
+          "clicked on": type,
+          offer_type: isOfferActive ? "weekly" : "none"
+        },
+      });
     },
-    [initData?.isMonetizationEnabled, navigation, onPaymentSuccess]
+    [initData?.isMonetizationEnabled, navigation, onPaymentSuccess, isOfferActive]
   );
 
   const navigateToOffers = useCallback(() => {
@@ -282,11 +290,21 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   }, []);
 
   const onPressValentineOffers = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MyProfileScreen,
+      eventName: 'Schmooze Premium',
+      properties: { "source": 'Premium Offer PIP', offer_type: isOfferActive ? "weekly" : "none" },
+    });
     navigateToOffers();
     dismissValentineOffer();
-  }, [navigateToOffers, dismissValentineOffer]);
+  }, [navigateToOffers, dismissValentineOffer, isOfferActive]);
 
   const onPressPremiumCard = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MyProfileScreen,
+      eventName: 'Schmooze Premium',
+      properties: { "clicked on": 'chip', offer_type: isOfferActive ? "weekly" : "none" },
+    });
     AnalyticsManager.logEvent({
       eventType: EventEnum.MyProfileScreen,
       eventName: 'Schmooze Premium',
@@ -306,6 +324,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     availableItems?.hasPremium,
     navigation,
     navigateToPricing,
+    isOfferActive
   ]);
 
   const onDismissRatingReview = useCallback(() => {
@@ -550,7 +569,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
                         discountAvailable={
                           item.discountAvailable ? isOfferActive : false
                         }
-                        onPress={() => navigateToPricing(item.key)}
+                        onPress={() => navigateToPricing(item.key, item.discountAvailable ? "card" : undefined)}
                       />
                     ))}
                   </ScrollView>
@@ -602,7 +621,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           <Show
             when={
               initData?.isWomensDayCampaignActive ||
-              (isOfferActive && Platform.OS == 'android')
+                (isOfferActive && Platform.OS == 'android')
                 ? isValentineOfferVisible
                 : null
             }
@@ -623,7 +642,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
                       colors={colors.background.tidalGreen}
                       prefix="Ends in "
                       timeInMs={offerEndTime - Date.now()}
-                      onTimeEnd={() => {}}
+                      onTimeEnd={dismissValentineOffer}
                     />
                   ) : null
                 }

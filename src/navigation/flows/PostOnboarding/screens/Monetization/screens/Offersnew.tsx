@@ -231,7 +231,17 @@ const Offersnew = () => {
       setButtonLabel(label);
     }
   }, [subscriptionPlans, selectedPlan, groupType, userType]);
-
+  useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.PremiumOfferScreen,
+      eventName: 'Screen Opened',
+      properties: {
+        "offer_type": "weekly",
+        "variant": userType == 0 ? "all subscriptions" : "weekly only",
+        "source": "Weekly Premium Offer Screen"
+      }
+    });
+  }, [userType]);
   const onSelectPlan = useCallback(
     (plan: Baseplan) => {
       setSelectedPlan(plan);
@@ -242,22 +252,33 @@ const Offersnew = () => {
         plan?.offers?.[0]?.price
       );
       setButtonLabel(label);
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.PremiumOfferScreen,
+        eventName: 'Option Selected',
+        properties: {
+          "offer_type": "weekly",
+          "variant": userType == 0 ? "all subscriptions" : "weekly only",
+          "source": "Weekly Premium Offer Screen",
+          "option": plan.validityType
+        }
+      });
     },
-    [groupType]
+    [groupType, userType]
   );
 
   const onPressPurchase = useCallback(async () => {
     if (!selectedPlan) return;
-    const { validityCount, validityType } = getMetricsFromLabel(buttonLabel);
-    // Use selectedOfferId instead of extracting from offers
     const offerId = selectedPlan?.selectedOfferId;
 
-    logOfferScreenEvents('Buy Button', {
-      groupType: groupType,
-      validityCount,
-      validityType,
-      product_sku_id: selectedPlan?.skuId,
-      base_pkan_identifier: selectedPlan?.id,
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.PremiumOfferScreen,
+      eventName: 'Buy Button',
+      properties: {
+        "offer_type": "weekly",
+        "variant": userType == 0 ? "all subscriptions" : "weekly only",
+        "option_selected": selectedPlan.validityType,
+        "source": "Weekly Premium Offer Screen"
+      }
     });
 
     startLoading();
