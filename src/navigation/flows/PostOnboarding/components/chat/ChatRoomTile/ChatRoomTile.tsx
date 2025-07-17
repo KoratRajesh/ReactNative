@@ -160,9 +160,9 @@ const ChatRoomTile = ({
             {/* TODO: Show text in vampire black if message is unread. */}
             <StyledText
               numberOfLines={1}
-              variant={isTagVisible ? 'b2-m' : 'b2'}
+              variant={isUnread ? 'b2-m' : 'b2'}
               style={
-                isTagVisible
+                isUnread
                   ? { color: colors.typography.vampireBlack }
                   : styles.message
               }

@@ -3,7 +3,7 @@ import {
   ChatInputBoxReplyTag,
 } from '../../../../../../components';
 import { GifSendButton, ImageSendButton } from '../../../../components';
-import { Keyboard, Platform, Pressable, View } from 'react-native';
+import { Keyboard, Platform, View } from 'react-native';
 import type {
   MediaMessage,
   POVReplyMessage,
@@ -237,20 +237,13 @@ const InputBox = ({
             : false
         }
       >
-        <Pressable
-          style={{
-            height: 44,
-            width: 44,
-          }}
+        <TopNavIconButton
+          withBackground
+          colorScheme="blue"
+          icon={<BotIcon size={24} />}
+          size="xl"
           onPress={onPressChatAssistant}
-        >
-          <TopNavIconButton
-            withBackground
-            colorScheme="blue"
-            icon={<BotIcon size={24} />}
-            size="xl"
-          />
-        </Pressable>
+        />
       </Show>
       <ChatInputBox
         ref={textInputRef}

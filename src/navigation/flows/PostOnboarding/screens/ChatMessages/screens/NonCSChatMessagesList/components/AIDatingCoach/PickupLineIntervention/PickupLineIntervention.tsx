@@ -23,6 +23,7 @@ const PickupLineIntervention = ({ onPress }) => {
           withBackground
           colorScheme="blue"
           icon={<BotIcon size={20} />}
+          onPress={onPress}
         />
         <StyledText
           variant="b2-m"
