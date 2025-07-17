@@ -160,12 +160,12 @@ const PricingScreen = ({ navigation, route }: Props) => {
         eventName,
         properties: properties
           ? {
-            ...properties,
-            source: route.params.source,
-          }
+              ...properties,
+              source: route.params.source,
+            }
           : {
-            source: route.params.source,
-          },
+              source: route.params.source,
+            },
       });
     },
     [route.params.source]
@@ -178,12 +178,12 @@ const PricingScreen = ({ navigation, route }: Props) => {
         eventName,
         properties: properties
           ? {
-            ...properties,
-            source: route.params.source,
-          }
+              ...properties,
+              source: route.params.source,
+            }
           : {
-            source: route.params.source,
-          },
+              source: route.params.source,
+            },
       });
     },
     [route.params.source]
@@ -271,7 +271,13 @@ const PricingScreen = ({ navigation, route }: Props) => {
       navigateToPrevScreen();
     }, 200);
   };
-  const isOfferActive = useMemo(() => initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive ? hasPremium === false : false, [initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive, hasPremium])
+  const isOfferActive = useMemo(
+    () =>
+      initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive
+        ? hasPremium === false
+        : false,
+    [initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive, hasPremium]
+  );
   const { initiatePurchase, initiateSubscription } = usePurchaseHandler(
     {
       baseplanId: selectedPlans[index] ? selectedPlans[index].id : '',
@@ -322,7 +328,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
     } else if (isOfferActive) {
       subscriptions[normalLifeTimeIndex] = offerLifetime;
     }
-    console.log(">>isOfferActive", isOfferActive, hasPremium)
 
     listToReturn.push(sortPlansByPopularity(subscriptions));
 
@@ -330,22 +335,21 @@ const PricingScreen = ({ navigation, route }: Props) => {
     listToReturn.push(sortPlansByPopularity(data.data['COMPLIMENT']));
     listToReturn.push(sortPlansByPopularity(data.data['TWO_X_MEMES']));
     listToReturn.push(sortPlansByPopularity(data.data['READ_RECEIPT']));
-    console.log('listToReturn', listToReturn);
     return listToReturn;
   }, [
     data,
     initData?.isWomensDayCampaignActive,
     offerProducts?.data,
-    isOfferActive
+    isOfferActive,
   ]);
 
   const initialIndex = useMemo(() => {
     return orderedList.length > 0
       ? orderedList.findIndex(
-        (group) =>
-          group[0]?.groupType === route.params.groupType &&
-          group[0].availableOn != 'FREE_PREMIUM'
-      )
+          (group) =>
+            group[0]?.groupType === route.params.groupType &&
+            group[0].availableOn != 'FREE_PREMIUM'
+        )
       : -1;
   }, [orderedList, route.params.groupType]);
 
@@ -426,7 +430,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
       selectedPlans[index].label
     );
     const offerId = selectedPlans[index]?.selectedOfferId;
-    console.log('>>selectedPlans', offerId);
 
     logPurchaseScreenEvents('Buy Button', {
       groupType: selectedPlans[index]?.sku?.groupType,
@@ -481,7 +484,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
       .split(' ')
       .slice(0, -2)
       .join(' ');
-    console.log(selectedPlans[index]?.label);
     return initData?.showPriceWhilePurchase
       ? selectedPlans[index]?.label
       : slicedLabel;
@@ -576,11 +578,14 @@ const PricingScreen = ({ navigation, route }: Props) => {
         </Show>
       </View>
       <View style={styles.buttonWrapper}>
-        {offerEndTime > Date.now() && isOfferActive &&
-          selectedPlans[index]?.sku?.groupType === 'SUBSCRIPTION' ? <Timer
-          timeInMs={offerEndTime - Date.now()}
-          onTimeEnd={invalidateProducts}
-        /> : null}
+        {offerEndTime > Date.now() &&
+        isOfferActive &&
+        selectedPlans[index]?.sku?.groupType === 'SUBSCRIPTION' ? (
+          <Timer
+            timeInMs={offerEndTime - Date.now()}
+            onTimeEnd={invalidateProducts}
+          />
+        ) : null}
         <BaseButton
           isLoading={loading}
           label={buttonLabel ?? ''}
@@ -602,7 +607,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
           <Show
             when={
               selectedPlans[index]
-                ? selectedPlans[index]?.sku?.groupType === 'SUBSCRIPTION'
+                ? selectedPlans[index]?.sku?.type === 'SUBSCRIPTION'
                 : false
             }
           >

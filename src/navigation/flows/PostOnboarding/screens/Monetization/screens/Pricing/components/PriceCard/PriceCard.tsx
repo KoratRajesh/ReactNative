@@ -33,12 +33,17 @@ const PriceCard = ({
     return {
       backgroundColor: isSelected
         ? colors.common.black
-        : isOfferActive ? colors.primary.blueShadesBlue_11 : colors.monoVariants.chillGrey_3,
-      borderColor: isSelected ? colors.common.black : isOfferActive ? colors.divider.dividerBlueDiv : colors.common.transparent,
+        : isOfferActive
+        ? colors.primary.blueShadesBlue_11
+        : colors.monoVariants.chillGrey_3,
+      borderColor: isSelected
+        ? colors.common.black
+        : isOfferActive
+        ? colors.divider.dividerBlueDiv
+        : colors.common.transparent,
       borderWidth: isSelected ? 1.2 : isOfferActive ? 1 : 0,
-
     };
-  }, [isSelected]);
+  }, [isSelected, isOfferActive]);
 
   const topBorderStyles: ViewStyle = useMemo(() => {
     return {
@@ -56,13 +61,13 @@ const PriceCard = ({
     return {
       backgroundColor: isSelected
         ? colors.background.tidalGreen
-        : isOfferActive ? colors.common.white : colors.monoVariants.chillGrey_1,
-      // ...(isOfferActive && !isSelected ? { borderColor: colors.divider.dividerBlueDiv } : {})
+        : isOfferActive
+        ? colors.common.white
+        : colors.monoVariants.chillGrey_1,
     };
   }, [isSelected, isOfferActive]);
 
   const onCardPress = useCallback(() => {
-    console.log(plan);
     setButtonLabel(plan, label);
   }, [label, plan, setButtonLabel]);
 
@@ -126,7 +131,13 @@ const PriceCard = ({
           styles.topWrapper,
           topBorderStyles,
           isPremiumDiscount ? styles.bottomBorderRadius : null,
-          isOfferActive ? { flex: 1, borderColor: colors.divider.dividerBlueDiv, borderWidth: 1 } : {},
+          isOfferActive
+            ? {
+                flex: 1,
+                borderColor: colors.divider.dividerBlueDiv,
+                borderWidth: 1,
+              }
+            : {},
         ]}
       >
         <View style={styles.textWrapper}>
@@ -172,22 +183,31 @@ const PriceCard = ({
                 {isOfferActive
                   ? getofferItems()?.priceBeforeDiscount
                   : discountedPriceToRender}
-                {isOfferActive && !!discountedSuffixToRender ? <StyledText style={styles.originalPriceText} variant="b2-m">
-                  {`/`}
-                </StyledText> : null}
-                {isOfferActive ? <StyledText
+                {isOfferActive && !!discountedSuffixToRender ? (
+                  <StyledText style={styles.originalPriceText} variant="b2-m">
+                    {`/`}
+                  </StyledText>
+                ) : null}
+                {isOfferActive ? (
+                  <StyledText
+                    variant="b2-m"
+                    style={[
+                      styles.originalPriceText,
+                      { alignSelf: 'flex-end' },
+                    ]}
+                  >
+                    {`${discountedSuffixToRender}`}
+                  </StyledText>
+                ) : null}
+              </StyledText>
+              {!isOfferActive && (
+                <StyledText
                   style={[styles.originalPriceText, { alignSelf: 'flex-end' }]}
                   variant="b2-m"
                 >
-                  {`${discountedSuffixToRender}`}
-                </StyledText> : null}
-              </StyledText>
-              {!isOfferActive && <StyledText
-                style={[styles.originalPriceText, { alignSelf: 'flex-end' }]}
-                variant="b2-m"
-              >
-                {` ${discountedSuffixToRender}`}
-              </StyledText>}
+                  {` ${discountedSuffixToRender}`}
+                </StyledText>
+              )}
             </View>
           </Show>
         </View>

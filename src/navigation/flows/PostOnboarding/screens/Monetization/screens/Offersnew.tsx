@@ -51,7 +51,7 @@ const Offersnew = () => {
   const successLottieRef = useRef<AnimatedLottieView>(null);
   const { data: hasPremium } = useFetchAvailableItems({
     select: (data) => data.hasPremium,
-  })
+  });
   const pendingLottieRef = useRef<AnimatedLottieView>(null);
   const { data, refetch: refetchProducts } = useFetchProducts({});
   const { data: offerProducts, refetch: refetchOfferProducts } =
@@ -116,24 +116,6 @@ const Offersnew = () => {
   const groupType = useMemo(() => {
     return data?.data?.SUBSCRIPTION?.[0]?.groupType || 'SUBSCRIPTION';
   }, [data]);
-
-  const logOfferScreenEvents = useCallback(
-    (eventName: string, properties?: Record<string, string | number>) => {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.PurchaseOptionsScreen,
-        eventName,
-        properties: properties
-          ? {
-            ...properties,
-            source: 'Offersnew Screen',
-          }
-          : {
-            source: 'Offersnew Screen',
-          },
-      });
-    },
-    []
-  );
   const openSuccessModal = useCallback(() => setSuccessModalVisivle(true), []);
   const onSuccess = useCallback(() => {
     stopLoading();
@@ -202,7 +184,6 @@ const Offersnew = () => {
     );
   }, [initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.imageUrl]);
 
-  // Add the critical useEffect for fetching SKUs - this is what's missing!
   useEffect(() => {
     if (offerProducts) {
       const uniqueSkus = getUniqueSkus(offerProducts.data);
@@ -216,7 +197,7 @@ const Offersnew = () => {
         },
       });
     }
-  }, [offerProducts]); // Remove getProducts from dependencies since it's a stable function
+  }, [offerProducts]);
 
   useEffect(() => {
     if (subscriptionPlans.length > 0 && !selectedPlan) {
@@ -236,10 +217,10 @@ const Offersnew = () => {
       eventType: EventEnum.PremiumOfferScreen,
       eventName: 'Screen Opened',
       properties: {
-        "offer_type": "weekly",
-        "variant": userType == 0 ? "all subscriptions" : "weekly only",
-        "source": "Weekly Premium Offer Screen"
-      }
+        offer_type: 'weekly',
+        variant: userType == 0 ? 'all subscriptions' : 'weekly only',
+        source: 'Weekly Premium Offer Screen',
+      },
     });
   }, [userType]);
   const onSelectPlan = useCallback(
@@ -256,11 +237,11 @@ const Offersnew = () => {
         eventType: EventEnum.PremiumOfferScreen,
         eventName: 'Option Selected',
         properties: {
-          "offer_type": "weekly",
-          "variant": userType == 0 ? "all subscriptions" : "weekly only",
-          "source": "Weekly Premium Offer Screen",
-          "option": plan.validityType
-        }
+          offer_type: 'weekly',
+          variant: userType == 0 ? 'all subscriptions' : 'weekly only',
+          source: 'Weekly Premium Offer Screen',
+          option: plan.validityType,
+        },
       });
     },
     [groupType, userType]
@@ -274,11 +255,11 @@ const Offersnew = () => {
       eventType: EventEnum.PremiumOfferScreen,
       eventName: 'Buy Button',
       properties: {
-        "offer_type": "weekly",
-        "variant": userType == 0 ? "all subscriptions" : "weekly only",
-        "option_selected": selectedPlan.validityType,
-        "source": "Weekly Premium Offer Screen"
-      }
+        offer_type: 'weekly',
+        variant: userType == 0 ? 'all subscriptions' : 'weekly only',
+        option_selected: selectedPlan.validityType,
+        source: 'Weekly Premium Offer Screen',
+      },
     });
 
     startLoading();
@@ -291,7 +272,6 @@ const Offersnew = () => {
         : undefined;
 
     const currentPlan = selectedPlan;
-    console.log('>>currentPlan', currentPlan, offerId);
     if (currentPlan?.validityType !== 'LIFETIME') {
       initiateSubscription(
         currentPlan?.skuId,
@@ -304,14 +284,12 @@ const Offersnew = () => {
     }
   }, [
     selectedPlan,
-    buttonLabel,
-    groupType,
-    logOfferScreenEvents,
+    userType,
     startLoading,
     checkIfEligibleForIntroOffer,
+    offerSignatures,
     initiateSubscription,
     initiatePurchase,
-    offerSignatures, // Add to dependencies
   ]);
 
   const onSuccessAnimationFinish = () => {
@@ -337,7 +315,9 @@ const Offersnew = () => {
               : 0
           }
           isOfferActive={
-            initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive ? !hasPremium : false
+            initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive
+              ? !hasPremium
+              : false
           }
           setButtonLabel={(plan) => {
             onSelectPlan(plan);
@@ -361,7 +341,7 @@ const Offersnew = () => {
   const invalidateProducts = useCallback(() => {
     refetchProducts();
     refetchOfferProducts();
-    refetchInitData()
+    refetchInitData();
     navigation.canGoBack() && navigation.goBack();
   }, [refetchProducts, refetchOfferProducts, navigation, refetchInitData]);
   return (
@@ -379,8 +359,7 @@ const Offersnew = () => {
       <FastImage
         resizeMode="contain"
         source={{
-          uri:
-            initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.imageUrl || '',
+          uri: initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.imageUrl || '',
         }}
         style={{
           width: WINDOW_WIDTH,
@@ -393,7 +372,7 @@ const Offersnew = () => {
           alignItems: 'center',
           justifyContent: 'center',
           marginTop: -dimensions[6],
-          zIndex: 1
+          zIndex: 1,
         }}
       >
         <View
@@ -410,14 +389,11 @@ const Offersnew = () => {
             style={{ color: colors.background.tidalGreen }}
             variant="h3"
           >
-            {userType == 0
-              ? `${discount} discount`
-              : `${discount} off premium`}
+            {userType == 0 ? `${discount} discount` : `${discount} off premium`}
           </StyledText>
         </View>
       </View>
       <ScrollView contentContainerStyle={{ paddingBottom: dimensions[10] }}>
-
         {userType == 0 ? (
           <View style={{ flex: 1, marginTop: dimensions[6] }}>
             <View style={{ width: '100%', paddingHorizontal: dimensions[6] }}>
@@ -450,7 +426,13 @@ const Offersnew = () => {
             >
               {renderedPlans}
             </ScrollView>
-            <View style={{ width: '100%', marginTop: dimensions[6], marginBottom: dimensions[4] }}>
+            <View
+              style={{
+                width: '100%',
+                marginTop: dimensions[6],
+                marginBottom: dimensions[4],
+              }}
+            >
               <StyledText
                 variant="b1"
                 style={{

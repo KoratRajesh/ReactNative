@@ -4,7 +4,7 @@ import {
   useFinishTransactionMutation,
   useUserDetailsQuery,
   useVerifyPurchaseAppStoreMutation,
-  useVerifyPurchasePlayStoreMutation
+  useVerifyPurchasePlayStoreMutation,
 } from '@hooks';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { EmitterSubscription, Platform } from 'react-native';
@@ -281,7 +281,6 @@ const usePurchaseHandler = (
   }, [flow, handlePayment, handlePaymentError]);
 
   const initiatePurchase = async (skuId: string) => {
-    console.log('reached initiate purchase', { selectedPlan, skuId });
     const itemSkus = Platform.OS === 'ios' ? { sku: skuId } : { skus: [skuId] };
     const { deviceKey } = await getDeviceKey();
     if (Platform.OS === 'android') {
@@ -292,7 +291,7 @@ const usePurchaseHandler = (
           obfuscatedProfileIdAndroid: userUuid,
         });
       } catch (err) {
-        console.log('>>error', err);
+        handlePaymentError(err);
       }
     } else if (Platform.OS === 'ios') {
       try {
