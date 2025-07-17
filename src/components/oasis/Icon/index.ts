@@ -100,6 +100,7 @@ export { default as RightIcon } from './Right';
 export { default as ArrowUpIcon } from './ArrowUp';
 export { default as ArrowDownIcon } from './ArrowDown';
 export { default as ScoreMeter } from './ScoreMeter';
+export { default as ComplimentStrokeIcon } from './ComplimentStrokeIcon';
 export type { Props as IconProps } from './types';
 
 export * from './Send';

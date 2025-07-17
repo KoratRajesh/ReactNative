@@ -332,6 +332,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
               user_id: localMatchData.otherUserProfile.userId,
             },
           });
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
           openPopularModal();
           return;
         }
@@ -729,17 +730,9 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           visible={isPopularModalVisible}
         >
           <PopularProfileModal
+            name={localMatchData?.otherUserProfile.firstName ?? ''}
             uri={selfProfilePhoto}
             userId={localMatchData?.otherUserProfile.userId ?? 0}
-            metaText={{
-              body:
-                localMatchData?.otherUserProfile.popularProfileMeta.body ?? '',
-              header:
-                localMatchData?.otherUserProfile.popularProfileMeta.nudgeFor ===
-                'SUPERLIKE'
-                  ? 'Supervibe and stand out'
-                  : 'Compliment and stand out',
-            }}
             onPressCompliment={navigateToCompliment}
             onPressSupervibe={navigateToSupervibe}
             onDismiss={() => {

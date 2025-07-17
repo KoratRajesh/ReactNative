@@ -3,9 +3,6 @@ export type Props = {
   onPressCompliment: () => void;
   onDismiss: () => void;
   uri: string;
+  name: string;
   userId: number;
-  metaText: {
-    header: string;
-    body: string;
-  };
 };
