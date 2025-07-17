@@ -535,12 +535,17 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
                     {PREMIUM_MAP.map((item) => (
                       <MonetizationCard
                         key={item.key}
-                        discountAvailable={item.discountAvailable}
                         icon={item.icon}
                         title={item.title}
                         discount={
                           initData?.purchaseScreenOffersMap?.SUBSCRIPTION
                             ?.discount
+                        }
+                        discountAvailable={
+                          item.discountAvailable
+                            ? initData?.purchaseScreenOffersMap?.SUBSCRIPTION
+                                ?.isOfferActive
+                            : false
                         }
                         onPress={() => navigateToPricing(item.key)}
                       />
