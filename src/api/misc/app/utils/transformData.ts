@@ -430,7 +430,6 @@ const transformInitData = (rawData: Init_Raw) => {
 const transformPurchaseScreenOffersMap = (
   rawData: Init_Raw['purchase_screen_offers_map']
 ): InitData['purchaseScreenOffersMap'] => {
-  console.log('>>rawData', rawData);
   const transformedData = {} as InitData['purchaseScreenOffersMap'];
   for (const key in rawData) {
     transformedData[key] = {

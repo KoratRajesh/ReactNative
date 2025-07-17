@@ -3,16 +3,15 @@ import FastImage from '@d11/react-native-fast-image';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { useFeatureValue } from '@growthbook/growthbook-react';
 import {
+  useFetchAvailableItems,
   useFetchInitData,
   useFetchOfferProducts,
   useFetchProducts,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { useQueryClient } from '@providers';
 import { useNavigation } from '@react-navigation/native';
 import type { Baseplan, SKU } from '@types';
 import { OfferVisibleOn } from '@types';
-import { QueryKeyGenerator } from '@utils';
 import AnimatedLottieView from 'lottie-react-native';
 import React, {
   useCallback,
@@ -50,16 +49,18 @@ const WINDOW_WIDTH = Dimensions.get('window').width;
 
 const Offersnew = () => {
   const successLottieRef = useRef<AnimatedLottieView>(null);
+  const { data: hasPremium } = useFetchAvailableItems({
+    select: (data) => data.hasPremium,
+  })
   const pendingLottieRef = useRef<AnimatedLottieView>(null);
   const { data, refetch: refetchProducts } = useFetchProducts({});
   const { data: offerProducts, refetch: refetchOfferProducts } =
     useFetchOfferProducts({});
-  const { data: initData } = useFetchInitData({
+  const { data: initData, refetch: refetchInitData } = useFetchInitData({
     select: (data) => ({
       purchaseScreenOffersMap: data.purchaseScreenOffersMap,
     }),
   });
-  const queryClient = useQueryClient();
 
   // Add useOfferUtils hook for proper offer handling
   const { getSubscriptionOfferBaseplans, offerSignatures } = useOfferUtils({
@@ -123,12 +124,12 @@ const Offersnew = () => {
         eventName,
         properties: properties
           ? {
-              ...properties,
-              source: 'Offersnew Screen',
-            }
+            ...properties,
+            source: 'Offersnew Screen',
+          }
           : {
-              source: 'Offersnew Screen',
-            },
+            source: 'Offersnew Screen',
+          },
       });
     },
     []
@@ -315,7 +316,7 @@ const Offersnew = () => {
               : 0
           }
           isOfferActive={
-            initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive
+            initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive ? hasPremium : false
           }
           setButtonLabel={(plan) => {
             onSelectPlan(plan);
@@ -337,16 +338,11 @@ const Offersnew = () => {
     );
   }, [initData]);
   const invalidateProducts = useCallback(() => {
-    queryClient.invalidateQueries({
-      queryKey: QueryKeyGenerator.AllProducts(),
-    });
-    queryClient.invalidateQueries({
-      queryKey: QueryKeyGenerator.AllDiscountedProducts(),
-    });
     refetchProducts();
     refetchOfferProducts();
+    refetchInitData()
     navigation.canGoBack() && navigation.goBack();
-  }, [refetchProducts, refetchOfferProducts, queryClient, navigation]);
+  }, [refetchProducts, refetchOfferProducts, navigation, refetchInitData]);
   return (
     <View style={{ flex: 1, backgroundColor: colors.background.arcticBlue }}>
       <ScrollView>
@@ -725,7 +721,7 @@ export const Timer = React.memo(
         setRemainingTime((prev) => {
           const newTime = prev - 1000;
           if (newTime <= 0) {
-            onTimeEnd();
+            onTimeEnd && onTimeEnd();
             return 0;
           }
           return newTime;

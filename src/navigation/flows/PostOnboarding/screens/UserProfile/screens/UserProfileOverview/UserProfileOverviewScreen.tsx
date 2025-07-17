@@ -143,6 +143,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     select: selectInitData, // Memoized selector
     staleTime: 5 * 60 * 1000,
   });
+  const isOfferActive = useMemo(() => initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive ? availableItems?.hasPremium === false : false, [initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive, availableItems?.hasPremium])
+
 
   // Memoized purchasedAnyItems
   const purchasedAnyItems = useMemo(() => {
@@ -353,7 +355,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   // Valentine offer logic
   useFocusEffect(
     useCallback(() => {
-      if (availableItems?.hasPremium || !initData?.isWomensDayCampaignActive) {
+      if (availableItems?.hasPremium || (!initData?.isWomensDayCampaignActive && !isOfferActive)) {
         return;
       }
       const valentineOfferDismissTs = primitiveStorage.getNumber(
@@ -374,6 +376,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       availableItems?.hasPremium,
       initData?.isWomensDayCampaignActive,
       dismissValentineOffer,
+      isOfferActive
     ])
   );
 
@@ -543,8 +546,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
                         }
                         discountAvailable={
                           item.discountAvailable
-                            ? initData?.purchaseScreenOffersMap?.SUBSCRIPTION
-                                ?.isOfferActive
+                            ? isOfferActive
                             : false
                         }
                         onPress={() => navigateToPricing(item.key)}
@@ -599,8 +601,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           <Show
             when={
               initData?.isWomensDayCampaignActive ||
-              (initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive &&
-                Platform.OS == 'android')
+                (isOfferActive &&
+                  Platform.OS == 'android')
                 ? isValentineOfferVisible
                 : null
             }

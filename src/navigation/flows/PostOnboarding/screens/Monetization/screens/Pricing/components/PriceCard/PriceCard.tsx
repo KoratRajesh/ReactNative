@@ -117,7 +117,7 @@ const PriceCard = ({
   }, [plan.price, plan.priceBeforeDiscount, suffixToRender, validityCount]);
   return (
     <Pressable
-      style={[styles.wrapper, topBgStyles, { flex: 1 }]}
+      style={[styles.wrapper, topBgStyles, isOfferActive ? { flex: 1 } : {}]}
       onPress={onCardPress}
     >
       <View
@@ -125,7 +125,7 @@ const PriceCard = ({
           styles.topWrapper,
           topBorderStyles,
           isPremiumDiscount ? styles.bottomBorderRadius : null,
-          { flex: 1 },
+          isOfferActive ? { flex: 1 } : {},
         ]}
       >
         <View style={styles.textWrapper}>

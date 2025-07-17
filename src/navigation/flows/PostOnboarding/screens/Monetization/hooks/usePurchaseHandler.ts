@@ -4,7 +4,7 @@ import {
   useFinishTransactionMutation,
   useUserDetailsQuery,
   useVerifyPurchaseAppStoreMutation,
-  useVerifyPurchasePlayStoreMutation,
+  useVerifyPurchasePlayStoreMutation
 } from '@hooks';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { EmitterSubscription, Platform } from 'react-native';
@@ -70,6 +70,9 @@ const usePurchaseHandler = (
         }
         if (flow === 'normal') {
           refetchProducts();
+        } else if (flow === 'offer') {
+          refetchProducts();
+          refetchOfferProducts();
         } else {
           refetchOfferProducts();
         }

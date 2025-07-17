@@ -41,8 +41,6 @@ import {
 import type { Props, SelectedPlan } from './types';
 
 import { PauseInfoModal } from '@navigation/flows/Common';
-import { useQueryClient } from '@providers';
-import { QueryKeyGenerator } from '@utils';
 import AnimatedLottieView from 'lottie-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Timer } from '../Offersnew';
@@ -67,7 +65,6 @@ const titleMap = [
 ];
 
 const PricingScreen = ({ navigation, route }: Props) => {
-  const { queryClient } = useQueryClient();
   const { top } = useSafeAreaInsets();
   const wrapperStyles = {
     paddingTop: Math.max(top, dimensions[12]),
@@ -142,7 +139,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const [errorMessage, setErrorMessage] = useState<string>();
   const [errorCode, setErrorCode] = useState<string>();
 
-  const { data: initData } = useFetchInitData({
+  const { data: initData, refetch: refetchInitData } = useFetchInitData({
     select: (data) => ({
       showPriceWhilePurchase: data.showPriceWhilePurchase,
       isWomensDayCampaignActive: data.isWomensDayCampaignActive,
@@ -163,12 +160,12 @@ const PricingScreen = ({ navigation, route }: Props) => {
         eventName,
         properties: properties
           ? {
-              ...properties,
-              source: route.params.source,
-            }
+            ...properties,
+            source: route.params.source,
+          }
           : {
-              source: route.params.source,
-            },
+            source: route.params.source,
+          },
       });
     },
     [route.params.source]
@@ -181,12 +178,12 @@ const PricingScreen = ({ navigation, route }: Props) => {
         eventName,
         properties: properties
           ? {
-              ...properties,
-              source: route.params.source,
-            }
+            ...properties,
+            source: route.params.source,
+          }
           : {
-              source: route.params.source,
-            },
+            source: route.params.source,
+          },
       });
     },
     [route.params.source]
@@ -274,14 +271,14 @@ const PricingScreen = ({ navigation, route }: Props) => {
       navigateToPrevScreen();
     }, 200);
   };
-
+  const isOfferActive = useMemo(() => initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive ? hasPremium === false : false, [initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive, hasPremium])
   const { initiatePurchase, initiateSubscription } = usePurchaseHandler(
     {
       baseplanId: selectedPlans[index] ? selectedPlans[index].id : '',
       skuId: selectedPlans[index] ? selectedPlans[index]?.sku?.skuId : '',
       skuType: selectedPlans[index] ? selectedPlans[index]?.sku?.type : '',
     },
-    'normal',
+    isOfferActive ? 'offer' : 'normal',
     onSuccess,
     onError
   );
@@ -322,9 +319,10 @@ const PricingScreen = ({ navigation, route }: Props) => {
       normalLifeTimeIndex !== -1
     ) {
       subscriptions[normalLifeTimeIndex] = offerLifetime;
-    } else if (initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive) {
+    } else if (isOfferActive) {
       subscriptions[normalLifeTimeIndex] = offerLifetime;
     }
+    console.log(">>isOfferActive", isOfferActive, hasPremium)
 
     listToReturn.push(sortPlansByPopularity(subscriptions));
 
@@ -338,16 +336,16 @@ const PricingScreen = ({ navigation, route }: Props) => {
     data,
     initData?.isWomensDayCampaignActive,
     offerProducts?.data,
-    initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive,
+    isOfferActive
   ]);
 
   const initialIndex = useMemo(() => {
     return orderedList.length > 0
       ? orderedList.findIndex(
-          (group) =>
-            group[0]?.groupType === route.params.groupType &&
-            group[0].availableOn != 'FREE_PREMIUM'
-        )
+        (group) =>
+          group[0]?.groupType === route.params.groupType &&
+          group[0].availableOn != 'FREE_PREMIUM'
+      )
       : -1;
   }, [orderedList, route.params.groupType]);
 
@@ -496,15 +494,10 @@ const PricingScreen = ({ navigation, route }: Props) => {
     );
   }, [initData]);
   const invalidateProducts = useCallback(() => {
-    queryClient.invalidateQueries({
-      queryKey: QueryKeyGenerator.AllProducts(),
-    });
-    queryClient.invalidateQueries({
-      queryKey: QueryKeyGenerator.AllDiscountedProducts(),
-    });
     refetchProducts();
     refetchOfferProducts();
-  }, [refetchProducts, refetchOfferProducts, queryClient]);
+    refetchInitData();
+  }, [refetchProducts, refetchOfferProducts, refetchInitData]);
   return (
     <ScreenFrame
       colors={[colors.common.white, colors.common.white]}
@@ -525,6 +518,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
           renderItem={({ item }) => (
             <PricingItem
               getSubscriptionOfferBaseplans={getSubscriptionOfferBaseplans}
+              isOfferActive={isOfferActive}
               isPremiumNudgeVisible={isPremiumNudgeVisible}
               selectedIndex={index}
               selectedState={selectedPlans}
@@ -582,13 +576,11 @@ const PricingScreen = ({ navigation, route }: Props) => {
         </Show>
       </View>
       <View style={styles.buttonWrapper}>
-        {offerEndTime > Date.now() &&
-          selectedPlans[index]?.sku?.type === 'SUBSCRIPTION' && (
-            <Timer
-              timeInMs={offerEndTime - Date.now()}
-              onTimeEnd={invalidateProducts}
-            />
-          )}
+        {offerEndTime > Date.now() && isOfferActive &&
+          selectedPlans[index]?.sku?.groupType === 'SUBSCRIPTION' ? <Timer
+          timeInMs={offerEndTime - Date.now()}
+          onTimeEnd={invalidateProducts}
+        /> : null}
         <BaseButton
           isLoading={loading}
           label={buttonLabel ?? ''}
@@ -610,7 +602,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
           <Show
             when={
               selectedPlans[index]
-                ? selectedPlans[index]?.sku?.type === 'SUBSCRIPTION'
+                ? selectedPlans[index]?.sku?.groupType === 'SUBSCRIPTION'
                 : false
             }
           >

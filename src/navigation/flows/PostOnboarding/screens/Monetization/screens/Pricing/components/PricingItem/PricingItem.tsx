@@ -52,6 +52,7 @@ const PricingItem = ({
   isPremiumNudgeVisible,
   onPressNudge,
   getSubscriptionOfferBaseplans,
+  isOfferActive
 }: Props) => {
   const normalBaseplans = useMemo(() => {
     const baseplans = skus.flatMap((item) => item.baseplans);
@@ -80,7 +81,7 @@ const PricingItem = ({
     const basePlansToRender: Baseplan[] = [];
     const shouldUseOffers =
       (isWomensDayCampaignActive ||
-        initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive) &&
+        isOfferActive) &&
       groupType === 'SUBSCRIPTION';
 
     if (!shouldUseOffers) {
@@ -98,7 +99,7 @@ const PricingItem = ({
     return basePlansToRender;
   }, [
     isWomensDayCampaignActive,
-    initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive,
+    isOfferActive,
     groupType,
     subscriptionOfferBaseplans,
     normalBaseplans,
@@ -119,7 +120,7 @@ const PricingItem = ({
     if (
       !isWomensDayCampaignActive ||
       type === 'CONSUMABLE' ||
-      initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive
+      isOfferActive
     ) {
       return null;
     }
@@ -159,7 +160,7 @@ const PricingItem = ({
           }
           isOfferActive={
             groupType === 'SUBSCRIPTION'
-              ? initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive
+              ? isOfferActive
               : undefined
           }
           setButtonLabel={(plan, label) => {
