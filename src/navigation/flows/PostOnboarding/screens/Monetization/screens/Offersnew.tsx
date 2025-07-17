@@ -337,7 +337,7 @@ const Offersnew = () => {
               : 0
           }
           isOfferActive={
-            initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive ? hasPremium : false
+            initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive ? !hasPremium : false
           }
           setButtonLabel={(plan) => {
             onSelectPlan(plan);
@@ -366,56 +366,58 @@ const Offersnew = () => {
   }, [refetchProducts, refetchOfferProducts, navigation, refetchInitData]);
   return (
     <View style={{ flex: 1, backgroundColor: colors.background.arcticBlue }}>
-      <ScrollView>
-        <TouchableOpacity
-          hitSlop={16}
-          style={{ position: 'absolute', top, left: dimensions[6], zIndex: 1 }}
-          onPress={() => navigation.goBack()}
-        >
-          <Image
-            source={require('@assets/images/common/circular-cross.png')}
-            style={{ width: 32, height: 32 }}
-          />
-        </TouchableOpacity>
-        <FastImage
-          resizeMode="contain"
-          source={{
-            uri:
-              initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.imageUrl || '',
-          }}
-          style={{
-            width: WINDOW_WIDTH,
-            height: WINDOW_WIDTH * (imageDimensions?.aspectRatio || 0),
-          }}
+      <TouchableOpacity
+        hitSlop={16}
+        style={{ position: 'absolute', top, left: dimensions[6], zIndex: 1 }}
+        onPress={() => navigation.goBack()}
+      >
+        <Image
+          source={require('@assets/images/common/circular-cross.png')}
+          style={{ width: 32, height: 32 }}
         />
+      </TouchableOpacity>
+      <FastImage
+        resizeMode="contain"
+        source={{
+          uri:
+            initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.imageUrl || '',
+        }}
+        style={{
+          width: WINDOW_WIDTH,
+          height: WINDOW_WIDTH * (imageDimensions?.aspectRatio || 0),
+        }}
+      />
+      <View
+        style={{
+          width: WINDOW_WIDTH,
+          alignItems: 'center',
+          justifyContent: 'center',
+          marginTop: -dimensions[6],
+          zIndex: 1
+        }}
+      >
         <View
           style={{
-            width: WINDOW_WIDTH,
-            alignItems: 'center',
-            justifyContent: 'center',
-            marginTop: -dimensions[6],
+            paddingHorizontal: dimensions[4],
+            paddingVertical: dimensions[2],
+            backgroundColor: colors.common.black,
+            borderWidth: 2,
+            borderColor: colors.divider.dividerBlueDiv,
+            borderRadius: borderRadii.full,
           }}
         >
-          <View
-            style={{
-              paddingHorizontal: dimensions[4],
-              paddingVertical: dimensions[2],
-              backgroundColor: colors.common.black,
-              borderWidth: 2,
-              borderColor: colors.divider.dividerBlueDiv,
-              borderRadius: borderRadii.full,
-            }}
+          <StyledText
+            style={{ color: colors.background.tidalGreen }}
+            variant="h3"
           >
-            <StyledText
-              style={{ color: colors.background.tidalGreen }}
-              variant="h3"
-            >
-              {userType == 0
-                ? `${discount} discount`
-                : `${discount} off premium`}
-            </StyledText>
-          </View>
+            {userType == 0
+              ? `${discount} discount`
+              : `${discount} off premium`}
+          </StyledText>
         </View>
+      </View>
+      <ScrollView contentContainerStyle={{ paddingBottom: dimensions[10] }}>
+
         {userType == 0 ? (
           <View style={{ flex: 1, marginTop: dimensions[6] }}>
             <View style={{ width: '100%', paddingHorizontal: dimensions[6] }}>
@@ -429,7 +431,7 @@ const Offersnew = () => {
                 </StyledText>{' '}
                 for you!
               </StyledText>
-              <View style={{ height: dimensions[4] }} />
+              <View style={{ height: dimensions[2] }} />
               <StyledText
                 style={{ color: colors.typography.onyx, textAlign: 'center' }}
                 variant="b1-m"
@@ -442,14 +444,15 @@ const Offersnew = () => {
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={{
                 paddingHorizontal: dimensions[5],
-                paddingTop: dimensions[6],
+                paddingTop: dimensions[8],
                 gap: dimensions[4],
               }}
             >
               {renderedPlans}
             </ScrollView>
-            <View style={{ width: '100%', marginVertical: dimensions[6] }}>
+            <View style={{ width: '100%', marginTop: dimensions[6], marginBottom: dimensions[4] }}>
               <StyledText
+                variant="b1"
                 style={{
                   color: colors.typography.blueDisabled_2,
                   textAlign: 'center',
@@ -464,7 +467,7 @@ const Offersnew = () => {
                 flexDirection: 'row',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                paddingHorizontal: dimensions[4],
+                paddingHorizontal: dimensions[2],
               }}
             >
               <View
@@ -563,7 +566,7 @@ const Offersnew = () => {
             >
               Be seen more and find matches faster, with Premium
             </StyledText>
-            <View style={{ height: dimensions[5] }} />
+            <View style={{ height: dimensions[6] }} />
             <View
               style={{
                 flex: 1,
@@ -600,7 +603,7 @@ const Offersnew = () => {
                 alignItems: 'center',
                 justifyContent: 'center',
                 flexDirection: 'row',
-                marginTop: dimensions[4],
+                marginTop: dimensions[5],
               }}
             >
               <Image
@@ -622,7 +625,7 @@ const Offersnew = () => {
                   {' '}
                   2
                 </StyledText>{' '}
-                Compliments/ week
+                Compliments / week
               </StyledText>
             </View>
             <View
@@ -631,7 +634,7 @@ const Offersnew = () => {
                 alignItems: 'center',
                 justifyContent: 'center',
                 flexDirection: 'row',
-                marginTop: dimensions[4],
+                marginTop: dimensions[5],
               }}
             >
               <Image
@@ -675,7 +678,7 @@ const Offersnew = () => {
             variant="b2-m"
             style={{
               textAlign: 'center',
-              color: colors.primary.blueShadesBlue_4,
+              color: colors.typography.blueDisabled,
               textDecorationLine: 'line-through',
             }}
           >{`Normal price ₹${selectedPlan?.priceBeforeDiscount}`}</StyledText>
@@ -764,7 +767,7 @@ export const Timer = React.memo(
     return (
       <StyledText
         style={{ color: color || colors.typography.onyx, textAlign: 'center' }}
-        variant="b2-m"
+        variant="c1"
       >
         {prefix || '⏳ Offer ends in '}
         {formatTime(time.hours)}:{formatTime(time.minutes)}:

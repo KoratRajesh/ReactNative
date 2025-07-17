@@ -22,18 +22,19 @@ const MonetizationCard = ({
         flexDirection: 'row',
         alignItems: 'center',
         position: 'relative',
+        marginLeft: discountText ? dimensions[3] : 0
       }}
       onPress={onPress}
     >
       {!!discountText && Platform.OS == 'android' && (
         <LinearGradient
-          colors={['#0C6267', '#05252C']}
+          colors={['#0C6267', '#05252C'].reverse()}
           end={{ x: 0.9, y: 1 }}
           locations={[0.053, 0.9579]}
           start={{ x: 0.1, y: 0 }}
           style={{
             transform: [{ rotate: `-90deg` }],
-            borderWidth: 1,
+            // borderWidth: 1,
             position: 'absolute',
             zIndex: -1,
             left: -dimensions[10],
@@ -47,7 +48,7 @@ const MonetizationCard = ({
           {discountText ? (
             <StyledText
               style={{ color: colors.common.white, textAlign: 'center' }}
-              variant="b2-m"
+              variant="c1-m"
             >
               {discountText}
             </StyledText>

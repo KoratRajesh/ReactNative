@@ -33,9 +33,10 @@ const PriceCard = ({
     return {
       backgroundColor: isSelected
         ? colors.common.black
-        : colors.monoVariants.chillGrey_3,
-      borderColor: isSelected ? colors.common.black : colors.common.transparent,
-      borderWidth: isSelected ? 1.2 : 0,
+        : isOfferActive ? colors.primary.blueShadesBlue_11 : colors.monoVariants.chillGrey_3,
+      borderColor: isSelected ? colors.common.black : isOfferActive ? colors.divider.dividerBlueDiv : colors.common.transparent,
+      borderWidth: isSelected ? 1.2 : isOfferActive ? 1 : 0,
+
     };
   }, [isSelected]);
 
@@ -55,9 +56,10 @@ const PriceCard = ({
     return {
       backgroundColor: isSelected
         ? colors.background.tidalGreen
-        : colors.monoVariants.chillGrey_1,
+        : isOfferActive ? colors.common.white : colors.monoVariants.chillGrey_1,
+      // ...(isOfferActive && !isSelected ? { borderColor: colors.divider.dividerBlueDiv } : {})
     };
-  }, [isSelected]);
+  }, [isSelected, isOfferActive]);
 
   const onCardPress = useCallback(() => {
     console.log(plan);
@@ -104,7 +106,6 @@ const PriceCard = ({
 
     return null;
   }, [isOfferActive, plan?.offers]);
-
   const hasDiscountedPrice = (value: string | number): boolean =>
     (typeof value === 'number' && value > 0) ||
     (typeof value === 'string' && value.trim() !== '');
@@ -125,7 +126,7 @@ const PriceCard = ({
           styles.topWrapper,
           topBorderStyles,
           isPremiumDiscount ? styles.bottomBorderRadius : null,
-          isOfferActive ? { flex: 1 } : {},
+          isOfferActive ? { flex: 1, borderColor: colors.divider.dividerBlueDiv, borderWidth: 1 } : {},
         ]}
       >
         <View style={styles.textWrapper}>
@@ -171,13 +172,22 @@ const PriceCard = ({
                 {isOfferActive
                   ? getofferItems()?.priceBeforeDiscount
                   : discountedPriceToRender}
+                {isOfferActive && !!discountedSuffixToRender ? <StyledText style={styles.originalPriceText} variant="b2-m">
+                  {`/`}
+                </StyledText> : null}
+                {isOfferActive ? <StyledText
+                  style={[styles.originalPriceText, { alignSelf: 'flex-end' }]}
+                  variant="b2-m"
+                >
+                  {`${discountedSuffixToRender}`}
+                </StyledText> : null}
               </StyledText>
-              <StyledText
+              {!isOfferActive && <StyledText
                 style={[styles.originalPriceText, { alignSelf: 'flex-end' }]}
                 variant="b2-m"
               >
                 {` ${discountedSuffixToRender}`}
-              </StyledText>
+              </StyledText>}
             </View>
           </Show>
         </View>

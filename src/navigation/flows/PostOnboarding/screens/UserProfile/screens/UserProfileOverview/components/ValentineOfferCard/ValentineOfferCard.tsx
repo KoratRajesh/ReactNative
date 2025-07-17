@@ -38,7 +38,7 @@ const ValentineOfferCard = ({ dismissModal, discount, subTitle }: Props) => {
           source={require('@images/common/golden-crown.webp')}
           style={styles.premiumLogo}
         />
-        <StyledText style={styles.title} variant="h2">
+        <StyledText style={styles.title} variant="h3">
           {`${discount ? discount + '%' : '10%'}`} off premium
         </StyledText>
         {subTitle || (

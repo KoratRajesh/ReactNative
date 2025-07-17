@@ -14,13 +14,11 @@ const styles = StyleSheet.create({
   },
   innerWrapper: {
     gap: 12,
-    paddingBottom: 16,
     paddingHorizontal: 12,
-    paddingTop: 20,
   },
   premiumLogo: {
     alignSelf: 'center',
-    height: 18,
+    height: 24,
     width: 32,
   },
   title: {
@@ -28,9 +26,11 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   wrapper: {
-    aspectRatio: 1,
+    alignItems: 'center',
     borderRadius: 20,
-    width: 175,
+    height: 150,
+    justifyContent: 'center',
+    width: 150,
   },
 });
 
