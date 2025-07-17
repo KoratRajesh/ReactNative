@@ -190,7 +190,7 @@ const PriceCard = ({
               color: isSelected ? colors.common.white : colors.common.black,
             }}
           >
-            {discountPercentage
+            {discountPercentage && isOfferActive
               ? `${discountPercentage}% OFF`
               : discountToRender}
           </StyledText>

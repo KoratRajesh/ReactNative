@@ -678,7 +678,7 @@ const Offersnew = () => {
               color: colors.primary.blueShadesBlue_4,
               textDecorationLine: 'line-through',
             }}
-          >{`Normal price ₹${selectedPlan?.price}`}</StyledText>
+          >{`Normal price ₹${selectedPlan?.priceBeforeDiscount}`}</StyledText>
         )}
         <BaseButton
           icon={null}
