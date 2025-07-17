@@ -207,6 +207,7 @@ const transformSingleMatch = (match: MatchRaw): MatchProfile => {
           })),
           isSuperliked: match_user_actions.is_superliked,
           hasCrush: match_user_actions.has_crush,
+          actionByUserId: match_user_actions?.action_by_user_id,
         }
       : { compliments: [], isSuperliked: false, hasCrush: false },
   };
