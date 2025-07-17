@@ -57,7 +57,6 @@ import type { PremiumMap, Props } from './types';
 
 import Tip from '@components/oasis/Tooltip/Tip';
 import FastImage from '@d11/react-native-fast-image';
-import { useFocusEffect } from '@react-navigation/native';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createSelector } from 'reselect';
@@ -143,8 +142,16 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     select: selectInitData, // Memoized selector
     staleTime: 5 * 60 * 1000,
   });
-  const isOfferActive = useMemo(() => initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive ? availableItems?.hasPremium === false : false, [initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive, availableItems?.hasPremium])
-
+  const isOfferActive = useMemo(
+    () =>
+      initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive
+        ? availableItems?.hasPremium === false
+        : false,
+    [
+      initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive,
+      availableItems?.hasPremium,
+    ]
+  );
 
   // Memoized purchasedAnyItems
   const purchasedAnyItems = useMemo(() => {
@@ -351,34 +358,30 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       });
     }
   }, [route.params?.initialCard]);
-
   // Valentine offer logic
-  useFocusEffect(
-    useCallback(() => {
-      if (availableItems?.hasPremium || (!initData?.isWomensDayCampaignActive && !isOfferActive)) {
-        return;
-      }
-      const valentineOfferDismissTs = primitiveStorage.getNumber(
-        MetaInfoStorageKeys.ValentineOfferDismissTs
-      );
-      const now = Date.now();
-      const twentyFourHours = 24 * 60 * 60 * 1000;
-      if (
-        !valentineOfferDismissTs ||
-        now - valentineOfferDismissTs > twentyFourHours
-      ) {
-        setIsValentineOfferVisible(true);
-      }
-      return () => {
-        dismissValentineOffer();
-      };
-    }, [
-      availableItems?.hasPremium,
-      initData?.isWomensDayCampaignActive,
-      dismissValentineOffer,
-      isOfferActive
-    ])
-  );
+  useEffect(() => {
+    if (
+      availableItems?.hasPremium ||
+      (!initData?.isWomensDayCampaignActive && !isOfferActive)
+    ) {
+      return;
+    }
+    const valentineOfferDismissTs = primitiveStorage.getNumber(
+      MetaInfoStorageKeys.ValentineOfferDismissTs
+    );
+    const now = Date.now();
+    const twentyFourHours = 24 * 60 * 60 * 1000;
+    if (
+      !valentineOfferDismissTs ||
+      now - valentineOfferDismissTs > twentyFourHours
+    ) {
+      setIsValentineOfferVisible(true);
+    }
+  }, [
+    availableItems?.hasPremium,
+    initData?.isWomensDayCampaignActive,
+    isOfferActive,
+  ]);
 
   const cardList = useMemo(() => {
     const list = [] as React.JSX.Element[];
@@ -545,9 +548,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
                             ?.discount
                         }
                         discountAvailable={
-                          item.discountAvailable
-                            ? isOfferActive
-                            : false
+                          item.discountAvailable ? isOfferActive : false
                         }
                         onPress={() => navigateToPricing(item.key)}
                       />
@@ -601,8 +602,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           <Show
             when={
               initData?.isWomensDayCampaignActive ||
-                (isOfferActive &&
-                  Platform.OS == 'android')
+              (isOfferActive && Platform.OS == 'android')
                 ? isValentineOfferVisible
                 : null
             }
@@ -623,7 +623,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
                       colors={colors.background.tidalGreen}
                       prefix="Ends in "
                       timeInMs={offerEndTime - Date.now()}
-                      onTimeEnd={dismissValentineOffer}
+                      onTimeEnd={() => {}}
                     />
                   ) : null
                 }
