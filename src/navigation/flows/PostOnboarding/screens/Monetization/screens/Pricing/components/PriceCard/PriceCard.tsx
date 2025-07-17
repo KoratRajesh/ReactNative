@@ -1,11 +1,11 @@
-import { Pressable, View, ViewStyle } from 'react-native';
 import { Show, StyledText } from '@components';
 import { useCallback, useMemo } from 'react';
+import { Pressable, View, ViewStyle } from 'react-native';
 
-import { Props } from './types';
 import { colors } from '@foundation';
 import { getPurchaseButtonLabel } from '../../../../utils';
 import styles from './styles';
+import { Props } from './types';
 
 const PriceCard = ({
   flow,
@@ -15,6 +15,8 @@ const PriceCard = ({
   type,
   groupType,
   offerTextComponent,
+  discountPercentage,
+  isOfferActive,
 }: Props) => {
   const isConsumable = useMemo(() => {
     return type === 'CONSUMABLE';
@@ -31,11 +33,17 @@ const PriceCard = ({
     return {
       backgroundColor: isSelected
         ? colors.common.black
+        : isOfferActive
+        ? colors.primary.blueShadesBlue_11
         : colors.monoVariants.chillGrey_3,
-      borderColor: isSelected ? colors.common.black : colors.common.transparent,
-      borderWidth: isSelected ? 1.2 : 0,
+      borderColor: isSelected
+        ? colors.common.black
+        : isOfferActive
+        ? colors.divider.dividerBlueDiv
+        : colors.common.transparent,
+      borderWidth: isSelected ? 1.2 : isOfferActive ? 1 : 0,
     };
-  }, [isSelected]);
+  }, [isSelected, isOfferActive]);
 
   const topBorderStyles: ViewStyle = useMemo(() => {
     return {
@@ -53,9 +61,11 @@ const PriceCard = ({
     return {
       backgroundColor: isSelected
         ? colors.background.tidalGreen
+        : isOfferActive
+        ? colors.common.white
         : colors.monoVariants.chillGrey_1,
     };
-  }, [isSelected]);
+  }, [isSelected, isOfferActive]);
 
   const onCardPress = useCallback(() => {
     setButtonLabel(plan, label);
@@ -91,6 +101,16 @@ const PriceCard = ({
     validityCount,
   ]);
 
+  const getofferItems = useCallback(() => {
+    if (isOfferActive && plan?.offers?.length > 0) {
+      return {
+        priceBeforeDiscount: plan?.offers[0]?.priceBeforeDiscount,
+        price: plan?.offers[0]?.price,
+      };
+    }
+
+    return null;
+  }, [isOfferActive, plan?.offers]);
   const hasDiscountedPrice = (value: string | number): boolean =>
     (typeof value === 'number' && value > 0) ||
     (typeof value === 'string' && value.trim() !== '');
@@ -101,14 +121,23 @@ const PriceCard = ({
     }
     return plan.priceBeforeDiscount !== plan.price ? suffixToRender : '';
   }, [plan.price, plan.priceBeforeDiscount, suffixToRender, validityCount]);
-
   return (
-    <Pressable style={[styles.wrapper, topBgStyles]} onPress={onCardPress}>
+    <Pressable
+      style={[styles.wrapper, topBgStyles, isOfferActive ? { flex: 1 } : {}]}
+      onPress={onCardPress}
+    >
       <View
         style={[
           styles.topWrapper,
           topBorderStyles,
           isPremiumDiscount ? styles.bottomBorderRadius : null,
+          isOfferActive
+            ? {
+                flex: 1,
+                borderColor: colors.divider.dividerBlueDiv,
+                borderWidth: 1,
+              }
+            : {},
         ]}
       >
         <View style={styles.textWrapper}>
@@ -120,7 +149,10 @@ const PriceCard = ({
         <View style={styles.textWrapper}>
           <View style={{ alignItems: 'center' }}>
             <StyledText style={styles.priceText} variant="h2">
-              {'₹' + priceToRender}
+              {'₹' +
+                (isOfferActive
+                  ? getofferItems()?.price || priceToRender
+                  : priceToRender)}
             </StyledText>
             <Show when={!hasDiscountedPrice(discountedPriceToRender)}>
               <StyledText
@@ -131,22 +163,51 @@ const PriceCard = ({
               </StyledText>
             </Show>
           </View>
-          <Show when={hasDiscountedPrice(discountedPriceToRender)}>
+          <Show
+            when={hasDiscountedPrice(
+              isOfferActive ? getofferItems()?.price : discountedPriceToRender
+            )}
+          >
             <View style={{ flexDirection: 'row' }}>
-              <Show when={!String(discountedPriceToRender).includes('₹')}>
+              <Show
+                when={
+                  !String(discountedPriceToRender).includes('₹') ||
+                  isOfferActive
+                }
+              >
                 <StyledText style={styles.originalPriceText} variant="b2-m">
                   ₹
                 </StyledText>
               </Show>
               <StyledText style={styles.originalPrice} variant="b2-m">
-                {discountedPriceToRender}
+                {isOfferActive
+                  ? getofferItems()?.priceBeforeDiscount
+                  : discountedPriceToRender}
+                {isOfferActive && !!discountedSuffixToRender ? (
+                  <StyledText style={styles.originalPriceText} variant="b2-m">
+                    {`/`}
+                  </StyledText>
+                ) : null}
+                {isOfferActive ? (
+                  <StyledText
+                    variant="b2-m"
+                    style={[
+                      styles.originalPriceText,
+                      { alignSelf: 'flex-end' },
+                    ]}
+                  >
+                    {`${discountedSuffixToRender}`}
+                  </StyledText>
+                ) : null}
               </StyledText>
-              <StyledText
-                style={[styles.originalPriceText, { alignSelf: 'flex-end' }]}
-                variant="b2-m"
-              >
-                {` ${discountedSuffixToRender}`}
-              </StyledText>
+              {!isOfferActive && (
+                <StyledText
+                  style={[styles.originalPriceText, { alignSelf: 'flex-end' }]}
+                  variant="b2-m"
+                >
+                  {` ${discountedSuffixToRender}`}
+                </StyledText>
+              )}
             </View>
           </Show>
         </View>
@@ -159,7 +220,9 @@ const PriceCard = ({
               color: isSelected ? colors.common.white : colors.common.black,
             }}
           >
-            {discountToRender}
+            {discountPercentage && isOfferActive
+              ? `${discountPercentage}% OFF`
+              : discountToRender}
           </StyledText>
           {offerTextComponent}
         </View>

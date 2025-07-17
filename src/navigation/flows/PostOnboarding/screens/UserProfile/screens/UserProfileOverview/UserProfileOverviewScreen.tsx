@@ -1,7 +1,47 @@
 import * as Haptics from 'expo-haptics';
 
+import {
+  BottomSheet,
+  BottomSheetProvider,
+  BottomSheetRef,
+  ScreenFrame,
+  Show,
+  StyledText,
+} from '@components';
+import { colors, dimensions } from '@foundation';
+import {
+  useFetchAvailableItems,
+  useFetchInitData,
+  useFetchUgcProfile,
+} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { Animated, Dimensions, Modal, Pressable, View } from 'react-native';
+import {
+  InviteConnectionsBottomSheet,
+  MemeOfficerCard,
+  PaymentInvoiceModal,
+  ReferralCard,
+} from '@navigation/flows/PostOnboarding/components';
+import {
+  RatingReviewAnswerContent,
+  RatingReviewInterventionContent,
+} from '@navigation/flows/PostOnboarding/interventions';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { InitData, PurchasableGroupTypes } from '@types';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import {
+  Animated,
+  Dimensions,
+  Modal,
+  Platform,
+  Pressable,
+  View,
+} from 'react-native';
 import {
   AppRatingCard,
   FooterCard,
@@ -13,51 +53,18 @@ import {
   PurchaseCard,
   ValentineOfferCard,
 } from './components';
-import {
-  BottomSheet,
-  BottomSheetProvider,
-  BottomSheetRef,
-  ScreenFrame,
-  Show,
-  StyledText,
-} from '@components';
-import { InitData, PurchasableGroupTypes } from '@types';
-import {
-  InviteConnectionsBottomSheet,
-  MemeOfficerCard,
-  PaymentInvoiceModal,
-  ReferralCard,
-} from '@navigation/flows/PostOnboarding/components';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import type { PremiumMap, Props } from './types';
-import {
-  RatingReviewAnswerContent,
-  RatingReviewInterventionContent,
-} from '@navigation/flows/PostOnboarding/interventions';
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-import { colors, dimensions } from '@foundation';
-import {
-  useFetchAvailableItems,
-  useFetchInitData,
-  useFetchUgcProfile,
-} from '@hooks';
 
-import { CreateHandleBottomSheet } from './components';
-import FastImage from '@d11/react-native-fast-image';
-import { InsightFilter } from '../../../MemePersonalityInsights/components/PiFiltersList/types';
-import { LatestInsightInfoPlCard } from '../../../MemePersonalityInsights/components';
-import { ScrollView } from 'react-native-gesture-handler';
 import Tip from '@components/oasis/Tooltip/Tip';
-import { createSelector } from 'reselect';
-import styles from './styles';
-import { useFocusEffect } from '@react-navigation/native';
+import FastImage from '@d11/react-native-fast-image';
+import { ScrollView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { createSelector } from 'reselect';
+import { LatestInsightInfoPlCard } from '../../../MemePersonalityInsights/components';
+import { InsightFilter } from '../../../MemePersonalityInsights/components/PiFiltersList/types';
+import { Timer } from '../../../Monetization/screens/Offersnew';
+import { CreateHandleBottomSheet } from './components';
+import styles from './styles';
 
 // Constants
 const CARD_WIDTH = Dimensions.get('window').width * 0.8;
@@ -72,6 +79,7 @@ const PREMIUM_MAP: PremiumMap = [
     title: 'Premium',
     icon: require('@images/user-profile/PremiumCrown.webp'),
     key: 'SUBSCRIPTION',
+    discountAvailable: true,
   },
   {
     title: 'Supervibes',
@@ -100,6 +108,7 @@ const selectInitData = createSelector([(data: InitData) => data], (data) => ({
   showRatingCard: data.showRatingCard,
   userAppConfig: data.userAppConfig,
   isWomensDayCampaignActive: data.isWomensDayCampaignActive,
+  purchaseScreenOffersMap: data.purchaseScreenOffersMap,
 }));
 
 const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
@@ -133,6 +142,16 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     select: selectInitData, // Memoized selector
     staleTime: 5 * 60 * 1000,
   });
+  const isOfferActive = useMemo(
+    () =>
+      initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive
+        ? availableItems?.hasPremium === false
+        : false,
+    [
+      initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive,
+      availableItems?.hasPremium,
+    ]
+  );
 
   // Memoized purchasedAnyItems
   const purchasedAnyItems = useMemo(() => {
@@ -219,7 +238,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   );
 
   const navigateToPricing = useCallback(
-    (groupType: PurchasableGroupTypes | 'ALL') => {
+    (groupType: PurchasableGroupTypes | 'ALL', type?: string) => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.MyProfileScreen,
         eventName: groupType.toLowerCase(),
@@ -238,8 +257,16 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           source: 'Profile Landing Page',
         },
       });
+      type && AnalyticsManager.logEvent({
+        eventType: EventEnum.MyProfileScreen,
+        eventName: "Schmooze Premium",
+        properties: {
+          "clicked on": type,
+          offer_type: isOfferActive ? "weekly" : "none"
+        },
+      });
     },
-    [initData?.isMonetizationEnabled, navigation, onPaymentSuccess]
+    [initData?.isMonetizationEnabled, navigation, onPaymentSuccess, isOfferActive]
   );
 
   const navigateToOffers = useCallback(() => {
@@ -263,11 +290,21 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   }, []);
 
   const onPressValentineOffers = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MyProfileScreen,
+      eventName: 'Schmooze Premium',
+      properties: { "source": 'Premium Offer PIP', offer_type: isOfferActive ? "weekly" : "none" },
+    });
     navigateToOffers();
     dismissValentineOffer();
-  }, [navigateToOffers, dismissValentineOffer]);
+  }, [navigateToOffers, dismissValentineOffer, isOfferActive]);
 
   const onPressPremiumCard = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MyProfileScreen,
+      eventName: 'Schmooze Premium',
+      properties: { "clicked on": 'chip', offer_type: isOfferActive ? "weekly" : "none" },
+    });
     AnalyticsManager.logEvent({
       eventType: EventEnum.MyProfileScreen,
       eventName: 'Schmooze Premium',
@@ -287,6 +324,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     availableItems?.hasPremium,
     navigation,
     navigateToPricing,
+    isOfferActive
   ]);
 
   const onDismissRatingReview = useCallback(() => {
@@ -339,33 +377,30 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       });
     }
   }, [route.params?.initialCard]);
-
   // Valentine offer logic
-  useFocusEffect(
-    useCallback(() => {
-      if (availableItems?.hasPremium || !initData?.isWomensDayCampaignActive) {
-        return;
-      }
-      const valentineOfferDismissTs = primitiveStorage.getNumber(
-        MetaInfoStorageKeys.ValentineOfferDismissTs
-      );
-      const now = Date.now();
-      const twentyFourHours = 24 * 60 * 60 * 1000;
-      if (
-        !valentineOfferDismissTs ||
-        now - valentineOfferDismissTs > twentyFourHours
-      ) {
-        setIsValentineOfferVisible(true);
-      }
-      return () => {
-        dismissValentineOffer();
-      };
-    }, [
-      availableItems?.hasPremium,
-      initData?.isWomensDayCampaignActive,
-      dismissValentineOffer,
-    ])
-  );
+  useEffect(() => {
+    if (
+      availableItems?.hasPremium ||
+      (!initData?.isWomensDayCampaignActive && !isOfferActive)
+    ) {
+      return;
+    }
+    const valentineOfferDismissTs = primitiveStorage.getNumber(
+      MetaInfoStorageKeys.ValentineOfferDismissTs
+    );
+    const now = Date.now();
+    const twentyFourHours = 24 * 60 * 60 * 1000;
+    if (
+      !valentineOfferDismissTs ||
+      now - valentineOfferDismissTs > twentyFourHours
+    ) {
+      setIsValentineOfferVisible(true);
+    }
+  }, [
+    availableItems?.hasPremium,
+    initData?.isWomensDayCampaignActive,
+    isOfferActive,
+  ]);
 
   const cardList = useMemo(() => {
     const list = [] as React.JSX.Element[];
@@ -484,7 +519,13 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       listener();
     };
   }, [introShown, navigation]);
-
+  const offerEndTime = useMemo(() => {
+    return (
+      new Date(
+        initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.offerValidityDate
+      )?.getTime() || 0
+    );
+  }, [initData]);
   return (
     <BottomSheetProvider>
       <ScreenFrame>
@@ -521,7 +562,14 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
                         key={item.key}
                         icon={item.icon}
                         title={item.title}
-                        onPress={() => navigateToPricing(item.key)}
+                        discount={
+                          initData?.purchaseScreenOffersMap?.SUBSCRIPTION
+                            ?.discount
+                        }
+                        discountAvailable={
+                          item.discountAvailable ? isOfferActive : false
+                        }
+                        onPress={() => navigateToPricing(item.key, item.discountAvailable ? "card" : undefined)}
                       />
                     ))}
                   </ScrollView>
@@ -572,7 +620,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           </ScrollView>
           <Show
             when={
-              initData?.isWomensDayCampaignActive
+              initData?.isWomensDayCampaignActive ||
+                (isOfferActive && Platform.OS == 'android')
                 ? isValentineOfferVisible
                 : null
             }
@@ -581,7 +630,23 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
               style={styles.valentineOfferWrapper}
               onPress={onPressValentineOffers}
             >
-              <ValentineOfferCard dismissModal={dismissValentineOffer} />
+              <ValentineOfferCard
+                dismissModal={dismissValentineOffer}
+                discount={
+                  initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.discount
+                }
+                subTitle={
+                  offerEndTime ? (
+                    <Timer
+                      color={colors.background.tidalGreen}
+                      colors={colors.background.tidalGreen}
+                      prefix="Ends in "
+                      timeInMs={offerEndTime - Date.now()}
+                      onTimeEnd={dismissValentineOffer}
+                    />
+                  ) : null
+                }
+              />
             </Pressable>
           </Show>
           <Header opacity={opacity} />

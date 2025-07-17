@@ -437,6 +437,8 @@ const transformPurchaseScreenOffersMap = (
       offerValidityDate: rawData[key].offer_validity_date
         ? new Date(rawData[key].offer_validity_date)
         : null,
+      discount: rawData[key]?.discount || 0,
+      imageUrl: rawData[key]?.image_url || '',
     };
   }
   return transformedData;

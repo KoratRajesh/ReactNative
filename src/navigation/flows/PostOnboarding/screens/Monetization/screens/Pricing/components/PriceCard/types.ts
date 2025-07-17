@@ -8,4 +8,6 @@ export type Props = {
   groupType: PurchasableGroupTypes;
   flow: 'pricing' | 'premium-discount' | 'offer';
   offerTextComponent?: React.ReactNode;
+  discountPercentage?: number;
+  isOfferActive?: boolean;
 };
