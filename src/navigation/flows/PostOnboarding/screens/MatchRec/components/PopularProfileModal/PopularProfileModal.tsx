@@ -1,7 +1,6 @@
 import { View, Pressable } from 'react-native';
 import styles from './styles';
 import { Props } from './types';
-import { AnalyticsManager, EventEnum } from '@managers';
 import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
@@ -11,7 +10,6 @@ import {
   UptrendIcon,
 } from '@components';
 import { colors, dimensions } from '@foundation';
-import { useFetchAvailableItems, useFetchInitData } from '@hooks';
 
 const gradientColors = [
   'rgba(0, 0, 0, 0)',
@@ -22,49 +20,16 @@ const gradientColors = [
 const PopularProfileModal = ({
   onPressCompliment,
   onPressSupervibe,
+  onPressFreeCompliment,
   uri,
   name,
   onDismiss,
-  userId,
+  freeComplimentAvailable,
 }: Props) => {
-  const { data: config } = useFetchInitData({
-    select: (data) => data.userAppConfig,
-    notifyOnChangeProps: ['data'],
-  });
-  const haveFreeCompliment = config?.isFreeComplimentAvailable ?? false;
-  const { data: availableItems } = useFetchAvailableItems();
-  const totalCompliments = availableItems?.itemsAvailable?.compliment ?? 0;
-  const totalSuperlikes = availableItems?.itemsAvailable?.superlike ?? 0;
-
-  const onActionButtonPress = (action: 'superlike' | 'compliment') => {
-    const has_balance =
-      action === 'superlike' ? totalSuperlikes > 0 : totalCompliments > 0;
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.PopularProfile,
-      eventName: action,
-      properties: { userId, has_balance },
-    });
-
-    if (action === 'superlike') {
-      onPressSupervibe();
-    } else {
-      onPressCompliment();
-    }
-  };
-
-  const onPressFreeCompliment = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.PopularProfile, //Popular profile
-      eventName: 'Free compliments',
-      properties: { userId },
-    });
-    onPressCompliment();
-  };
-
-  const title = haveFreeCompliment
+  const title = freeComplimentAvailable
     ? `You’ve got free compliment today`
     : `${name} is getting lot of attention`;
-  const subTitle = haveFreeCompliment
+  const subTitle = freeComplimentAvailable
     ? `Use your charm and win them over`
     : `Stand out amongst 100s of matches`;
 
@@ -114,11 +79,11 @@ const PopularProfileModal = ({
           style={{
             paddingHorizontal: 16,
             paddingTop: 12,
-            paddingBottom: haveFreeCompliment ? 20 : 16,
+            paddingBottom: freeComplimentAvailable ? 20 : 16,
             gap: dimensions[3],
           }}
         >
-          {haveFreeCompliment ? (
+          {freeComplimentAvailable ? (
             <PrimaryButton
               icon={<ComplimentStrokeIcon />}
               label="Use free Compliment"
@@ -131,7 +96,7 @@ const PopularProfileModal = ({
                 icon={<ComplimentStrokeIcon />}
                 label="Send Compliment"
                 size="lg"
-                onPress={() => onActionButtonPress('compliment')}
+                onPress={onPressCompliment}
               />
               <Pressable
                 style={{
@@ -141,7 +106,7 @@ const PopularProfileModal = ({
                   justifyContent: 'center',
                   height: dimensions[10],
                 }}
-                onPress={() => onActionButtonPress('superlike')}
+                onPress={onPressSupervibe}
               >
                 <FastImage
                   source={require('@assets/images/match-recommendation-screen/supervibe.webp')}
