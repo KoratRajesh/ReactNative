@@ -17,4 +17,5 @@ export interface Props {
   onPressMatchRec?: () => void;
   setPovCardDimensions: React.Dispatch<React.SetStateAction<LayoutRectangle>>;
   isPovCardVisible: boolean;
+  startTime?: number;
 }

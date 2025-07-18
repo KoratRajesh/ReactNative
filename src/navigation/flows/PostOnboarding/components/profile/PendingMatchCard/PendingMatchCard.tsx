@@ -76,6 +76,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       switchToCustomState,
       matchType,
       profileNudgePrompted = false,
+      startTime,
     },
     ref
   ) => {
@@ -543,6 +544,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             scrollPercent={scrollPercent}
             setPovCardDimensions={setPovCardDimensions}
             snoozeMatch={() => snoozeMatch(false)}
+            startTime={startTime}
             superVibeMatch={() => superVibeMatch(false)}
             variant={variant}
             onPressMatchRec={onPressMatchRec}

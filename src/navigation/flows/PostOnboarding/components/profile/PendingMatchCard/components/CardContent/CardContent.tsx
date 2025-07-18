@@ -51,6 +51,7 @@ const CardContent = ({
   onPressMatchRec,
   setPovCardDimensions,
   isPovCardVisible,
+  startTime = 0,
 }: Props) => {
   const {
     matchDetails,
@@ -117,13 +118,20 @@ const CardContent = ({
           : indexToCompliment;
 
       navigation.navigate('Compliment', {
+        startTime,
         section,
         index: meta ? meta.index : itemIndex,
         nudgePrompted: profileNudgePrompted,
         flow: 'normal',
       });
     },
-    [haveFreeCompliment, indexToCompliment, navigation, profileNudgePrompted]
+    [
+      haveFreeCompliment,
+      indexToCompliment,
+      navigation,
+      profileNudgePrompted,
+      startTime,
+    ]
   );
 
   const openPreviewScreen = (index: number, field: SectionType) => {
@@ -142,6 +150,7 @@ const CardContent = ({
       index,
       matchType,
       profileNudgePrompted,
+      startTime,
     });
   };
 
@@ -295,6 +304,7 @@ const CardContent = ({
               otherUserId={otherUserProfile.userId}
               ownerName={otherUserProfile.firstName}
               profileNudgePrompted={profileNudgePrompted}
+              startTime={startTime}
               variant={variant}
               totalCount={
                 otherUserProfile.ugcUserData.profileUgcMemes.totalCount

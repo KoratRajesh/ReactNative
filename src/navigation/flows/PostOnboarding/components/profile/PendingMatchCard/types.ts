@@ -31,6 +31,7 @@ export interface Props {
   matchType: 'pending' | 'schmooze';
   openVerifiedSheet: () => void;
   onReportPress?: () => void;
+  startTime?: number;
 }
 
 export type PendingMatchRef = {
