@@ -523,7 +523,7 @@ const Offersnew = () => {
                   }}
                 />
                 <StyledText style={{ textAlign: 'center' }} variant="b2-m">
-                  2x profiles everyday
+                  2x Profiles everyday
                 </StyledText>
               </View>
             </View>
