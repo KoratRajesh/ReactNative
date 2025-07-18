@@ -40,8 +40,3 @@ export type PendingMatchRef = {
   handleModalToggle: () => void;
   scrollToTop: (animated: boolean) => void;
 };
-
-export interface MatchReactionEventProperties {
-  isFloatingButton: boolean;
-  otherUserAction?: string;
-}
