@@ -303,7 +303,7 @@ const Offersnew = () => {
     return (
       <View key={item.id}>
         <PriceCard
-          flow="pricing"
+          flow="offer-new"
           groupType={groupType}
           isSelected={isItemSelected}
           offerTextComponent={null}

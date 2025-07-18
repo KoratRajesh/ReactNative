@@ -52,7 +52,7 @@ const PricingItem = ({
   isPremiumNudgeVisible,
   onPressNudge,
   getSubscriptionOfferBaseplans,
-  isOfferActive
+  isOfferActive,
 }: Props) => {
   const normalBaseplans = useMemo(() => {
     const baseplans = skus.flatMap((item) => item.baseplans);
@@ -61,11 +61,6 @@ const PricingItem = ({
 
   const { data: isWomensDayCampaignActive } = useFetchInitData({
     select: (data) => data.isWomensDayCampaignActive,
-  });
-  const { data: initData } = useFetchInitData({
-    select: (data) => ({
-      purchaseScreenOffersMap: data.purchaseScreenOffersMap,
-    }),
   });
 
   const [premiumHeight, setPremiumHeight] = useState(190);
@@ -80,8 +75,7 @@ const PricingItem = ({
   const baseplans = useMemo(() => {
     const basePlansToRender: Baseplan[] = [];
     const shouldUseOffers =
-      (isWomensDayCampaignActive ||
-        isOfferActive) &&
+      (isWomensDayCampaignActive || isOfferActive) &&
       groupType === 'SUBSCRIPTION';
 
     if (!shouldUseOffers) {
@@ -117,11 +111,7 @@ const PricingItem = ({
   };
 
   const offerTextNode = (isItemSelected: boolean) => {
-    if (
-      !isWomensDayCampaignActive ||
-      type === 'CONSUMABLE' ||
-      isOfferActive
-    ) {
+    if (!isWomensDayCampaignActive || type === 'CONSUMABLE' || isOfferActive) {
       return null;
     }
 
@@ -159,9 +149,7 @@ const PricingItem = ({
               : undefined
           }
           isOfferActive={
-            groupType === 'SUBSCRIPTION'
-              ? isOfferActive
-              : undefined
+            groupType === 'SUBSCRIPTION' ? isOfferActive : undefined
           }
           setButtonLabel={(plan, label) => {
             onSelectPlan(

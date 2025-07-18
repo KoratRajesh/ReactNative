@@ -33,17 +33,21 @@ const PriceCard = ({
     return {
       backgroundColor: isSelected
         ? colors.common.black
-        : isOfferActive
+        : isOfferActive && flow === 'offer-new'
         ? colors.primary.blueShadesBlue_11
         : colors.monoVariants.chillGrey_3,
       borderColor: isSelected
         ? colors.common.black
-        : isOfferActive
+        : isOfferActive && flow === 'offer-new'
         ? colors.divider.dividerBlueDiv
         : colors.common.transparent,
-      borderWidth: isSelected ? 1.2 : isOfferActive ? 1 : 0,
+      borderWidth: isSelected
+        ? 1.2
+        : isOfferActive && flow === 'offer-new'
+        ? 1
+        : 0,
     };
-  }, [isSelected, isOfferActive]);
+  }, [isSelected, isOfferActive, flow]);
 
   const topBorderStyles: ViewStyle = useMemo(() => {
     return {
@@ -61,11 +65,11 @@ const PriceCard = ({
     return {
       backgroundColor: isSelected
         ? colors.background.tidalGreen
-        : isOfferActive
+        : isOfferActive && flow === 'offer-new'
         ? colors.common.white
         : colors.monoVariants.chillGrey_1,
     };
-  }, [isSelected, isOfferActive]);
+  }, [isSelected, isOfferActive, flow]);
 
   const onCardPress = useCallback(() => {
     setButtonLabel(plan, label);
@@ -121,6 +125,8 @@ const PriceCard = ({
     }
     return plan.priceBeforeDiscount !== plan.price ? suffixToRender : '';
   }, [plan.price, plan.priceBeforeDiscount, suffixToRender, validityCount]);
+  isOfferActive = true;
+  console.log('>>discountedPriceToRender', discountedPriceToRender);
   return (
     <Pressable
       style={[styles.wrapper, topBgStyles, isOfferActive ? { flex: 1 } : {}]}
@@ -134,6 +140,10 @@ const PriceCard = ({
           isOfferActive
             ? {
                 flex: 1,
+              }
+            : {},
+          isOfferActive && flow === 'offer-new'
+            ? {
                 borderColor: colors.divider.dividerBlueDiv,
                 borderWidth: 1,
               }
@@ -165,7 +175,9 @@ const PriceCard = ({
           </View>
           <Show
             when={hasDiscountedPrice(
-              isOfferActive ? getofferItems()?.price : discountedPriceToRender
+              isOfferActive
+                ? getofferItems()?.price || discountedPriceToRender
+                : discountedPriceToRender
             )}
           >
             <View style={{ flexDirection: 'row' }}>
@@ -181,11 +193,12 @@ const PriceCard = ({
               </Show>
               <StyledText style={styles.originalPrice} variant="b2-m">
                 {isOfferActive
-                  ? getofferItems()?.priceBeforeDiscount
+                  ? getofferItems()?.priceBeforeDiscount ||
+                    discountedPriceToRender
                   : discountedPriceToRender}
                 {isOfferActive && !!discountedSuffixToRender ? (
                   <StyledText style={styles.originalPriceText} variant="b2-m">
-                    {`/`}
+                    {` `}
                   </StyledText>
                 ) : null}
                 {isOfferActive ? (
@@ -193,7 +206,7 @@ const PriceCard = ({
                     variant="b2-m"
                     style={[
                       styles.originalPriceText,
-                      { alignSelf: 'flex-end' },
+                      { alignSelf: 'flex-end', textDecorationLine: 'none' },
                     ]}
                   >
                     {`${discountedSuffixToRender}`}
