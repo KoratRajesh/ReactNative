@@ -1,36 +1,36 @@
-import { AnalyticsManager, EventEnum } from '@managers';
-import { AppState, Modal, Platform, View, ViewStyle } from 'react-native';
-import { Baseplan, CardMetaItem, OfferVisibleOn, SKU } from '@types';
 import { CrossIcon, ScreenFrame, TopNavIconButton } from '@components';
-import { ErrorData, OnClickPlan, Props } from './types';
-import {
-  LoaderModal,
-  PaymentErrorModal,
-  PaymentPendingModal,
-  PaymentSuccessModal,
-} from '../Pricing/components';
 import { colors, dimensions, gradients } from '@foundation';
-import {
-  getMetricsFromLabel,
-  getPurchaseButtonLabel,
-  getUniqueSkus,
-} from '../../utils';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useFetchOfferProducts,
   useFetchProducts,
   useOfferLimitMutation,
   useSaveOfferInteractionMutation,
 } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { Baseplan, CardMetaItem, OfferVisibleOn, SKU } from '@types';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AppState, Modal, Platform, View, ViewStyle } from 'react-native';
 import { useOfferUtils, usePurchaseHandler } from '../../hooks';
+import {
+  getMetricsFromLabel,
+  getPurchaseButtonLabel,
+  getUniqueSkus,
+} from '../../utils';
+import {
+  LoaderModal,
+  PaymentErrorModal,
+  PaymentPendingModal,
+  PaymentSuccessModal,
+} from '../Pricing/components';
+import { ErrorData, OnClickPlan, Props } from './types';
 
-import AnimatedLottieView from 'lottie-react-native';
-import { OfferCard } from './components';
-import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import { SaveOfferInteractionPayload } from '@api/v1/products/types';
+import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
+import AnimatedLottieView from 'lottie-react-native';
 import { getProducts } from 'react-native-iap';
-import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { OfferCard } from './components';
+import styles from './styles';
 
 const purchasableGroupTypesMap = {
   SUPERLIKE: 'superlike',

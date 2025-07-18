@@ -48,6 +48,7 @@ import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ConfirmationModal } from '@navigation/flows/Onboarding/components';
 import FastImage from '@d11/react-native-fast-image';
+import { useFocusEffect } from '@react-navigation/native';
 
 const { width, height } = Dimensions.get('screen');
 const snapPercent = ((width + 44 + 65) * 100) / height;
@@ -64,6 +65,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
   const actionRef = useRef<string>('');
   const queryClient = useQueryClient();
   const confirmationModalRef = useRef<CenterModalRef>(null);
+  const screenStartTimeRef = useRef<number>(0);
 
   const { data: config } = useFetchInitData();
   const shouldShowModal = useRef(false);
@@ -160,8 +162,18 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     },
   });
 
+  useFocusEffect(
+    useCallback(() => {
+      if (!screenStartTimeRef.current) screenStartTimeRef.current = Date.now();
+    }, [])
+  );
+
   const fireReactMutation = useCallback(
     async (type: MatchReaction) => {
+      const timeSpent =
+        screenStartTimeRef.current > 0
+          ? Date.now() - screenStartTimeRef.current
+          : 0;
       actionRef.current = type;
       const queryData =
         queryClient.getQueryData<SchmoozedYouMatchesV2QueryData>(
@@ -195,6 +207,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
           screenType: 'SCHMOOZED_YOU',
           status: type,
           userActions: { isSuperliked: type === 'superlike' },
+          screenTimeMs: timeSpent,
         },
       });
     },

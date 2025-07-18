@@ -30,6 +30,7 @@ const Footer = ({
       memes,
       nudgePrompted: profileNudgePrompted,
       flow: 'normal',
+      startTime: 0,
     });
   };
   const shouldRenderDivider = showDivider.includes(footerType);

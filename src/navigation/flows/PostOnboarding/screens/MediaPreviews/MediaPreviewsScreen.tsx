@@ -13,8 +13,15 @@ import { ReactNode, useCallback } from 'react';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 const MediaPreviewsScreen = ({ navigation, route }: Props) => {
-  const { data, field, index, matchType, profileNudgePrompted, otherUserId } =
-    route.params;
+  const {
+    data,
+    field,
+    index,
+    matchType,
+    profileNudgePrompted,
+    otherUserId,
+    startTime,
+  } = route.params;
 
   const onTapClose = () => {
     if (navigation.canGoBack()) {
@@ -34,9 +41,10 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
         index: index,
         nudgePrompted: profileNudgePrompted ?? false,
         flow: 'normal',
+        startTime: startTime,
       });
     },
-    [field, navigation, profileNudgePrompted]
+    [field, navigation, profileNudgePrompted, startTime]
   );
 
   return (

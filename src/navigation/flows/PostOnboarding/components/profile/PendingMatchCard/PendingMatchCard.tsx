@@ -10,11 +10,7 @@ import {
   StyledText,
 } from '@components';
 import { CardContent, Fab, FreeComplimentSheet } from './components';
-import type {
-  MatchReactionEventProperties,
-  PendingMatchRef,
-  Props,
-} from './types';
+import type { PendingMatchRef, Props } from './types';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import {
   Modal,
@@ -47,6 +43,7 @@ import {
   useInitDataMutation,
   useSchmoozedYouCache,
   useScrollPercent,
+  useUserDetailsQuery,
 } from '@hooks';
 
 import { ActionModal } from './components';
@@ -76,6 +73,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       switchToCustomState,
       matchType,
       profileNudgePrompted = false,
+      startTime = 0,
     },
     ref
   ) => {
@@ -108,28 +106,44 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       return syCacheData.recentMatches;
     }, [syCacheData?.recentMatches]);
 
+    const { data: userDetails } = useUserDetailsQuery({});
+
     const commonMixPanelProperties = useMemo(() => {
       const isRecentMatch = recentMatches.some(
         (match) =>
           match.otherUserProfile.userId === data.otherUserProfile.userId
       );
+      const time_spent =
+        startTime > 0 ? Math.floor((Date.now() - startTime) / 1000) : 0;
       return {
-        otherUserId: data.otherUserProfile.userId,
         screen: variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
+        profile_completion:
+          data?.otherUserProfile?.profileCompletionPercentage ?? 0,
+        profile_verified: data?.otherUserProfile?.isProfileVerified ?? false,
+        photo_count: data?.otherUserProfile?.userMedia?.length ?? 0,
+        prompt_count: data?.otherUserProfile?.bioPromptResponses?.length ?? 0,
+        otherUserId: data?.otherUserProfile?.userId ?? -1,
+        myUserId: userDetails?.userId ?? -1,
+        myGender: userDetails?.gender ?? '',
+        otherUserGender: data?.otherUserProfile?.gender ?? '',
+        is_popular_profile:
+          data.otherUserProfile?.popularProfileMeta?.isPopularProfile ?? false,
+        popular_profile_nudge_shown: profileNudgePrompted,
+        other_profile_likeness:
+          data?.otherUserProfile?.likeabilityPercentage ?? 0,
+        reactions_on_other_profile:
+          data?.otherUserProfile?.matchActionOnUserCount ?? 0,
+        time_spent,
         tag_name: isRecentMatch
           ? 'new_match'
-          : data.otherUserProfile.activityStatus
+          : data.otherUserProfile?.activityStatus
           ? 'active_match'
           : undefined,
-        profile_verified: data.otherUserProfile.isProfileVerified,
-        premium_interaction: data.matchUserActions.isSuperliked
+        premium_interaction: data?.matchUserActions?.isSuperliked
           ? 'superliked'
-          : data.matchUserActions.compliments.length > 0
+          : data?.matchUserActions?.compliments?.length > 0
           ? 'complimented'
           : undefined,
-        prompt_count: data.otherUserProfile.bioPromptResponses.length,
-        photo_count: data.otherUserProfile.userMedia.length,
-        profile_completition: data.otherUserProfile.profileCompletionPercentage,
         matchType:
           variant == 'blue'
             ? 'schmoozed_you'
@@ -137,7 +151,27 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             ? 'match_rec'
             : 'u1_match_rec',
       };
-    }, [data, matchType, recentMatches, variant]);
+    }, [
+      recentMatches,
+      startTime,
+      variant,
+      data.otherUserProfile?.profileCompletionPercentage,
+      data.otherUserProfile?.isProfileVerified,
+      data.otherUserProfile?.userMedia?.length,
+      data.otherUserProfile?.bioPromptResponses?.length,
+      data.otherUserProfile.userId,
+      data.otherUserProfile?.gender,
+      data.otherUserProfile?.popularProfileMeta?.isPopularProfile,
+      data.otherUserProfile?.likeabilityPercentage,
+      data.otherUserProfile?.matchActionOnUserCount,
+      data.otherUserProfile?.activityStatus,
+      data?.matchUserActions?.isSuperliked,
+      data?.matchUserActions?.compliments?.length,
+      userDetails?.userId,
+      userDetails?.gender,
+      profileNudgePrompted,
+      matchType,
+    ]);
 
     const onOfferPaymentSuccess = useCallback(
       (
@@ -253,21 +287,14 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       [navigate, onPaymentSuccess]
     );
 
-    const getOtherUserAction = useCallback((): string => {
-      const matchUserActions = data.matchUserActions;
-      if (matchUserActions.compliments.length > 0) return 'Complimented';
-      if (matchUserActions.isSuperliked) return 'Supervibed';
-      return 'Liked';
-    }, [data.matchUserActions]);
-
     const logMatchEvent = useCallback(
-      (eventName: string, properties: MatchReactionEventProperties) => {
+      (eventName: string, properties?: Record<string, unknown>) => {
         AnalyticsManager.logEvent({
           eventType: EventEnum.MatchRecCard,
           eventName: eventName,
           properties: {
             ...commonMixPanelProperties,
-            ...properties,
+            ...(properties ?? {}),
           },
         });
       },
@@ -278,6 +305,9 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       async (floatingButton: boolean) => {
         logMatchEvent('Superlike Button', {
           isFloatingButton: floatingButton,
+          has_superlike_balance:
+            purchasedItemsDetails?.itemsAvailable?.superlike ?? 0 > 0,
+          fromPopularProfileNudge: false,
         });
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
 
@@ -297,10 +327,8 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
 
     const schmoozeMatch = useCallback(
       (floatingButton: boolean) => {
-        const otherUserAction = getOtherUserAction();
         logMatchEvent('Schmooze Button', {
           isFloatingButton: floatingButton,
-          otherUserAction,
         });
 
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -313,20 +341,12 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         }
         onAction('schmooze');
       },
-      [
-        getOtherUserAction,
-        hideActionModal,
-        logMatchEvent,
-        onAction,
-        switchToCustomState,
-      ]
+      [hideActionModal, logMatchEvent, onAction, switchToCustomState]
     );
 
     const snoozeMatch = async (floatingButton: boolean) => {
-      const otherUserAction = getOtherUserAction();
       logMatchEvent('Snooze Button', {
         isFloatingButton: floatingButton,
-        otherUserAction,
       });
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       hideActionModal();
@@ -545,6 +565,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             setActionButtonY={setActionButtonY}
             setPovCardDimensions={setPovCardDimensions}
             snoozeMatch={() => snoozeMatch(false)}
+            startTime={startTime}
             superVibeMatch={() => superVibeMatch(false)}
             variant={variant}
             onPressMatchRec={onPressMatchRec}

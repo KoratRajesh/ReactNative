@@ -109,6 +109,7 @@ export interface MatchUserActionsRaw {
   compliments: ComplimentRaw[];
   is_superliked: boolean;
   has_crush: boolean;
+  action_by_user_id?: number;
 }
 
 export interface MatchCompatibilityRaw {
@@ -192,6 +193,8 @@ export interface OtherUserProfileRaw {
     should_nudge: boolean;
   };
   user_meme_insights: MemeInsightRaw[];
+  likeability_percentage?: number;
+  match_action_on_user_count?: number;
 }
 
 export interface ArtistRaw {

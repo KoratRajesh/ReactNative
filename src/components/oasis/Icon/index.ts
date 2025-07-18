@@ -103,6 +103,7 @@ export { default as ScoreMeter } from './ScoreMeter';
 export { default as ReplyFillIcon } from './ReplyFill';
 export { default as BotIcon } from './Bot';
 export { default as TimerIcon } from './Timer';
+export { default as ComplimentStrokeIcon } from './ComplimentStrokeIcon';
 export type { Props as IconProps } from './types';
 
 export * from './Send';

@@ -25,7 +25,7 @@ import { dimensions } from '@foundation';
 import { getAge } from '@utils';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
-import { useFetchInitData, usePromptNudge } from '@hooks';
+import { useFetchInitData, usePromptNudge, useUserDetailsQuery } from '@hooks';
 
 const getHasData = (field?: string | Array<unknown>) => {
   return !!field && field.length > 0;
@@ -52,6 +52,7 @@ const CardContent = ({
   setPovCardDimensions,
   isPovCardVisible,
   setActionButtonY,
+  startTime = 0,
 }: Props) => {
   const {
     matchDetails,
@@ -105,26 +106,80 @@ const CardContent = ({
   });
   const haveFreeCompliment = config?.isFreeComplimentAvailable ?? false;
 
-  const handleComplimentPress = useCallback(
-    (section: SectionType, meta?: { index: number }) => {
+  const { data: userDetails } = useUserDetailsQuery({});
+  const logAddComplimentsEvent = useCallback(
+    (section: SectionType) => {
+      const time_spent =
+        startTime > 0 ? Math.floor((Date.now() - startTime) / 1000) : 0;
+      const has_compliment_balance = 0;
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchRecCard,
         eventName: 'Add compliments',
-        properties: { section, type: haveFreeCompliment ? 'Free' : 'Paid' },
+        properties: {
+          complimenting_field: section,
+          type: haveFreeCompliment ? 'Free' : 'Paid',
+          otherUserId: data?.otherUserProfile?.userId ?? -1,
+          otherUserGender: data?.otherUserProfile?.gender ?? '',
+          myUserId: userDetails?.userId ?? -1,
+          myGender: userDetails?.gender ?? '',
+          profile_completion:
+            data?.otherUserProfile?.profileCompletionPercentage ?? 0,
+          profile_verified: data?.otherUserProfile?.isProfileVerified ?? false,
+          photo_count: data?.otherUserProfile?.userMedia?.length ?? 0,
+          prompt_count: data?.otherUserProfile?.bioPromptResponses?.length ?? 0,
+          profile_likeness: data?.otherUserProfile?.likeabilityPercentage ?? 0,
+          reactions_on_profile:
+            data?.otherUserProfile?.matchActionOnUserCount ?? 0,
+          is_popular_profile:
+            data.otherUserProfile?.popularProfileMeta?.isPopularProfile ??
+            false,
+          popular_profile_nudge_shown: profileNudgePrompted,
+          time_spent,
+          has_compliment_balance,
+        },
       });
+    },
+    [
+      data.otherUserProfile?.bioPromptResponses?.length,
+      data.otherUserProfile?.gender,
+      data.otherUserProfile?.isProfileVerified,
+      data.otherUserProfile?.likeabilityPercentage,
+      data.otherUserProfile?.matchActionOnUserCount,
+      data.otherUserProfile?.popularProfileMeta?.isPopularProfile,
+      data.otherUserProfile?.profileCompletionPercentage,
+      data.otherUserProfile?.userId,
+      data.otherUserProfile?.userMedia?.length,
+      haveFreeCompliment,
+      profileNudgePrompted,
+      startTime,
+      userDetails?.gender,
+      userDetails?.userId,
+    ]
+  );
+
+  const handleComplimentPress = useCallback(
+    (section: SectionType, meta?: { index: number }) => {
+      logAddComplimentsEvent(section);
       const itemIndex =
         section === 'ARTISTS' || section === 'WATCHLIST'
           ? 0
           : indexToCompliment;
 
       navigation.navigate('Compliment', {
+        startTime,
         section,
         index: meta ? meta.index : itemIndex,
         nudgePrompted: profileNudgePrompted,
         flow: 'normal',
       });
     },
-    [haveFreeCompliment, indexToCompliment, navigation, profileNudgePrompted]
+    [
+      indexToCompliment,
+      logAddComplimentsEvent,
+      navigation,
+      profileNudgePrompted,
+      startTime,
+    ]
   );
 
   const openPreviewScreen = (index: number, field: SectionType) => {
@@ -143,6 +198,7 @@ const CardContent = ({
       index,
       matchType,
       profileNudgePrompted,
+      startTime,
     });
   };
 
@@ -296,6 +352,7 @@ const CardContent = ({
               otherUserId={otherUserProfile.userId}
               ownerName={otherUserProfile.firstName}
               profileNudgePrompted={profileNudgePrompted}
+              startTime={startTime}
               variant={variant}
               totalCount={
                 otherUserProfile.ugcUserData.profileUgcMemes.totalCount

@@ -41,7 +41,7 @@ import { QueryKeyGenerator } from '@utils';
 
 const ComplimentScreen = ({ navigation, route }: Props) => {
   const scrollRef = useRef<ScrollView>(null);
-  const { index, section: selectedSection, memes } = route.params;
+  const { index, section: selectedSection, memes, startTime } = route.params;
   const { data: availableItems, checkForSubscriptionOfferEligibility } =
     useFetchAvailableItems();
   const successSheetRef = useRef<BottomSheetRef>(null);
@@ -375,12 +375,14 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       QueryKeyGenerator.LocalComplimentData()
     )?.meta?.nudgeShown;
 
+    const timeSpent = startTime > 0 ? Date.now() - startTime : 0;
     const complimentPayload: ReactToMatchData = {
       status: 'compliment',
       matchReaction: 'compliment',
       complimentBuyDropOffNudgeMeta: { nudgeShown: nudgeShown ?? false },
 
       screenType: 'PENDING_MATCH',
+      screenTimeMs: timeSpent,
       popularProfileNudgeMeta: {
         nudgedFor: complimentedFromPopularNudge ? 'COMPLIMENT' : 'NA',
         userAction: nudgePrompted

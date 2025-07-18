@@ -4,4 +4,5 @@ export type Props = {
   variant: 'blue' | 'green';
   flow: 'match' | 'edit-profile' | 'self-profile';
   profileNudgePrompted?: boolean; // not related to ugc
+  startTime?: number;
 };
