@@ -321,19 +321,19 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const onReportPress = () => reportProfileRef.current?.openL1Sheet();
 
   const commonMixPanelProperties = useMemo(() => {
-    const myUserId = userDetails?.userId ?? -1;
     const profileData = localMatchData?.otherUserProfile;
-    const otherUserId = localMatchData?.otherUserProfile.userId ?? -1;
-    if (!localMatchData?.otherUserProfile) return {};
+    if (!profileData) return {};
+    const myUserId = userDetails?.userId ?? -1;
+    const otherUserId = profileData.userId;
     return {
       myUserId,
       otherUserId,
-      profile_completion: profileData?.profileCompletionPercentage,
-      profile_verified: profileData?.isProfileVerified,
-      photo_count: profileData?.userMedia?.length ?? 0,
-      prompt_count: profileData?.bioPromptResponses?.length ?? 0,
-      profile_likeness: profileData?.likeabilityPercentage ?? 0,
-      reactions_on_profile: profileData?.matchActionOnUserCount ?? 0,
+      profile_completion: profileData.profileCompletionPercentage,
+      profile_verified: profileData.isProfileVerified,
+      photo_count: profileData.userMedia?.length ?? 0,
+      prompt_count: profileData.bioPromptResponses?.length ?? 0,
+      profile_likeness: profileData.likeabilityPercentage ?? 0,
+      reactions_on_profile: profileData.matchActionOnUserCount ?? 0,
     };
   }, [localMatchData?.otherUserProfile, userDetails?.userId]);
 
@@ -372,6 +372,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
   const closePopularModal = () => setIsPopularModalVisible(false);
 
+  //Free compliment
   const openFreeCompModal = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     logEvent(EventEnum.FreeComplimentNudge, 'Appeared');
@@ -381,7 +382,6 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
   const closeFreeCompModal = () => setIsFreeComModalVisible(false);
 
-  //Free compliment
   const onDismissFreeComplimentModal = () => {
     logEvent(EventEnum.FreeComplimentNudge, 'Dismissed');
     closeFreeCompModal();
