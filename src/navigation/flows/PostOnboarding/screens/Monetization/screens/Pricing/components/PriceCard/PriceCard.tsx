@@ -104,8 +104,8 @@ const PriceCard = ({
   const getofferItems = useCallback(() => {
     if (isOfferActive && plan?.offers?.length > 0) {
       return {
-        priceBeforeDiscount: plan?.offers[0]?.priceBeforeDiscount,
-        price: plan?.offers[0]?.price,
+        priceBeforeDiscount: plan?.offers[0]?.pricePerUnitBeforeDiscount,
+        price: plan?.offers[0]?.pricePerUnit,
       };
     }
 
