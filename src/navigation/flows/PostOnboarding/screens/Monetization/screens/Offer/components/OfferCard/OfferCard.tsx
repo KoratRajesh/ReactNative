@@ -2,13 +2,13 @@ import { BaseButton, Show, StyledText } from '@components';
 import { PopularChip, PriceCard } from '../../../Pricing/components';
 
 import FastImage from '@d11/react-native-fast-image';
-import { LinearGradient } from 'expo-linear-gradient';
-import { Props } from './types';
-import { ScrollView } from 'react-native-gesture-handler';
-import { View } from 'react-native';
 import { colors } from '@foundation';
-import styles from './styles';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useMemo } from 'react';
+import { View } from 'react-native';
+import { ScrollView } from 'react-native-gesture-handler';
+import styles from './styles';
+import { Props } from './types';
 
 const OFFER_END_DATE = '2025-03-08';
 const OFFER_END_DISPLAY_DATE = '08/03/25';
