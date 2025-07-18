@@ -161,6 +161,8 @@ const transformSingleMatch = (match: MatchRaw): MatchProfile => {
           })
         : [],
       work: other_user_profile.work,
+      likeabilityPercentage: other_user_profile?.likeability_percentage,
+      matchActionOnUserCount: other_user_profile?.match_action_on_user_count,
     },
     matchUserActions: match_user_actions
       ? {

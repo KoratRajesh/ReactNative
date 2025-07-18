@@ -113,8 +113,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         (match) =>
           match.otherUserProfile.userId === data.otherUserProfile.userId
       );
-      const time_spent =
-        startTime > 0 ? Math.floor((Date.now() - startTime) / 1000) : 0;
+      if (!data?.otherUserProfile) return {};
       return {
         screen: variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
         profile_completion:
@@ -133,7 +132,6 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           data?.otherUserProfile?.likeabilityPercentage ?? 0,
         reactions_on_other_profile:
           data?.otherUserProfile?.matchActionOnUserCount ?? 0,
-        time_spent,
         tag_name: isRecentMatch
           ? 'new_match'
           : data.otherUserProfile?.activityStatus
@@ -153,20 +151,10 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       };
     }, [
       recentMatches,
-      startTime,
-      variant,
-      data.otherUserProfile?.profileCompletionPercentage,
-      data.otherUserProfile?.isProfileVerified,
-      data.otherUserProfile?.userMedia?.length,
-      data.otherUserProfile?.bioPromptResponses?.length,
-      data.otherUserProfile.userId,
-      data.otherUserProfile?.gender,
-      data.otherUserProfile?.popularProfileMeta?.isPopularProfile,
-      data.otherUserProfile?.likeabilityPercentage,
-      data.otherUserProfile?.matchActionOnUserCount,
-      data.otherUserProfile?.activityStatus,
+      data.otherUserProfile,
       data?.matchUserActions?.isSuperliked,
       data?.matchUserActions?.compliments?.length,
+      variant,
       userDetails?.userId,
       userDetails?.gender,
       profileNudgePrompted,
@@ -288,16 +276,19 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
 
     const logMatchEvent = useCallback(
       (eventName: string, properties?: Record<string, unknown>) => {
+        const time_spent =
+          startTime > 0 ? Math.floor((Date.now() - startTime) / 1000) : 0;
         AnalyticsManager.logEvent({
           eventType: EventEnum.MatchRecCard,
           eventName: eventName,
           properties: {
             ...commonMixPanelProperties,
             ...(properties ?? {}),
+            time_spent,
           },
         });
       },
-      [commonMixPanelProperties]
+      [commonMixPanelProperties, startTime]
     );
 
     const superVibeMatch = useCallback(
@@ -306,7 +297,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           isFloatingButton: floatingButton,
           has_superlike_balance:
             purchasedItemsDetails?.itemsAvailable?.superlike ?? 0 > 0,
-          fromPopularProfileNudge: false,
+          fromPopularProfileNudge: false, //TODO:
         });
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
 

@@ -324,10 +324,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     const myUserId = userDetails?.userId ?? -1;
     const profileData = localMatchData?.otherUserProfile;
     const otherUserId = localMatchData?.otherUserProfile.userId ?? -1;
-    const time_spent =
-      screenStartTimeRef.current > 0
-        ? Math.floor((Date.now() - screenStartTimeRef.current) / 1000)
-        : 0;
+    if (!localMatchData?.otherUserProfile) return {};
     return {
       myUserId,
       otherUserId,
@@ -337,7 +334,6 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       prompt_count: profileData?.bioPromptResponses?.length ?? 0,
       profile_likeness: profileData?.likeabilityPercentage ?? 0,
       reactions_on_profile: profileData?.matchActionOnUserCount ?? 0,
-      time_spent,
     };
   }, [localMatchData?.otherUserProfile, userDetails?.userId]);
 
@@ -347,12 +343,17 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       eventName: string,
       properties?: Record<string, unknown>
     ) => {
+      const time_spent =
+        screenStartTimeRef.current > 0
+          ? Math.floor((Date.now() - screenStartTimeRef.current) / 1000)
+          : 0;
       AnalyticsManager.logEvent({
         eventType: eventType,
         eventName: eventName,
         properties: {
           ...commonMixPanelProperties,
           ...(properties ?? {}),
+          time_spent,
         },
       });
     },
@@ -490,6 +491,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           timeSpent > TIME_SPENT_THRESHOLD
         ) {
           openFreeCompModal();
+          return;
         }
       }
 

@@ -130,8 +130,6 @@ interface OtherUserProfileRawData extends BaseUserProfileRawData {
     rank: number;
     state: string;
   };
-  likeability_percentage?: number;
-  match_action_on_user_count?: number;
 }
 
 export type RegisterProfileViewPayload = {
