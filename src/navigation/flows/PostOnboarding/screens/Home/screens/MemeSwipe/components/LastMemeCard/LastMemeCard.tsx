@@ -83,7 +83,8 @@ const LastMemeCard = ({ variant, isFirstCard }: Props) => {
   }, [assets, gender]);
   const queryClient = useQueryClient();
 
-  const userType = useFeatureValue('exhaustion-with-enough-profiles-card', 0);
+  const userType = useFeatureValue('exhaustion-meme-card', 0);
+
   const exhaustionEnoughProfiles =
     variant === 'exhaustion_with_enough_profiles';
   const variantKey = exhaustionEnoughProfiles
