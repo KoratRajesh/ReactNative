@@ -126,7 +126,6 @@ const PriceCard = ({
     return plan.priceBeforeDiscount !== plan.price ? suffixToRender : '';
   }, [plan.price, plan.priceBeforeDiscount, suffixToRender, validityCount]);
   isOfferActive = true;
-  console.log('>>discountedPriceToRender', discountedPriceToRender);
   return (
     <Pressable
       style={[styles.wrapper, topBgStyles, isOfferActive ? { flex: 1 } : {}]}
