@@ -32,6 +32,7 @@ import {
   useCameraDevice,
   useCameraPermission,
 } from 'react-native-vision-camera';
+import AiPhotoPickerModule from '../../../modules/ai-photo-picker/src/AiPhotoPickerModule';
 import styles from '../flows/PostOnboarding/screens/ProfileVerification/screens/RekogVerification/styles';
 import BackToPreviousModal from './BackToPreviousModal';
 const aboutPhotoPicker = [
@@ -48,13 +49,11 @@ const aboutPhotoPicker = [
     image: require('@assets/images/aiphotopicker/Device.png'),
   },
 ];
-type RouteParams = {
-  showBackToPreviousFlow: boolean;
-};
+
 const AiPhotoPickerInstructions: React.FC = () => {
   const backToPreviousModalRef = useRef<BottomModalRef>(null);
   const navigation = useNavigation();
-  const previouslyOpened = useRef<'camera' | 'gallery'>('camera');
+  const [previouslyOpened, setPreviouslyOpened] = useState<'camera' | 'gallery'>('gallery');
   const photoAssistantModalRef = useRef<BottomModalRef>(null);
   const [isTakeSelfiModalVisible, setIsTakeSelfiModalVisible] = useState(false);
   const { top } = useSafeAreaInsets();
@@ -88,7 +87,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
   const openImagePicker = useCallback(async () => {
     //TODO: complete this
     try {
-      previouslyOpened.current = 'gallery';
+      setPreviouslyOpened('gallery');
       const image = await ImageCropPicker.openPicker({
         mediaType: 'photo',
         compressImageQuality: 0.95,
@@ -105,22 +104,18 @@ const AiPhotoPickerInstructions: React.FC = () => {
           'RecentlyAdded',
         ],
       });
-      /*{
-                "modificationDate": "1752132501595",
-                "size": 905110,
-                "mime": "image/jpeg",
-                "height": 4000,
-                "width": 1848,
-                "filename": "1752132501593.jpg",
-                "path": "file:///storage/emulated/0/Android/data/com.schmoozeapps.schmooze/files/Pictures/4c1b9e04-8ac6-4d53-90a4-54ad5c35baf0.jpg"
-            }*/
+      const isFaceAvailable = await AiPhotoPickerModule.isFaceAvailable(image.path);
+      if (!isFaceAvailable) {
+        photoAssistantModalRef.current?.present();
+        return
+      }
       navigateToNextScreen(image.path);
     } catch (error) {
       console.log(error);
     }
   }, [navigateToNextScreen]);
   const openCamera = useCallback(async () => {
-    previouslyOpened.current = 'camera';
+    setPreviouslyOpened('camera');
 
     if (hasPermission) {
       setIsTakeSelfiModalVisible(true);
@@ -147,9 +142,19 @@ const AiPhotoPickerInstructions: React.FC = () => {
       }
     }
   }, [hasPermission, requestPermission]);
-  const capturePhoto = useCallback((photoPath: string) => {
-    //      /data/user/0/com.schmoozeapps.schmooze/cache/mrousavy1363748914733338298.jpg
-    navigateToNextScreen(photoPath);
+  const capturePhoto = useCallback(async (photoPath: string) => {
+    try {
+
+      const isFaceAvailable = await AiPhotoPickerModule.isFaceAvailable(photoPath);
+      if (!isFaceAvailable) {
+        photoAssistantModalRef.current?.present();
+        return
+      }
+      navigateToNextScreen(photoPath);
+    } catch (error) {
+      console.log(">>capturePhoto", error);
+      photoAssistantModalRef.current?.present();
+    }
   }, [navigateToNextScreen]);
 
   return (
@@ -333,7 +338,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
         <InappropriatePhotoModal
           openCamera={openCamera}
           openImagePicker={openImagePicker}
-          previouslyOpened={previouslyOpened?.current}
+          previouslyOpened={previouslyOpened}
         />
       </BottomModal>
       <Modal

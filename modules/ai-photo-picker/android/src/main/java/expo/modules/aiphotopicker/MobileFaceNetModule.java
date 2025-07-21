@@ -535,7 +535,23 @@ public class MobileFaceNetModule  {
     public void setProgressCallback(ProgressCallback callback) {
         this.progressCallback = callback;
     }
-
+   public void isFaceAvailable(String providedImagePath, Promise promise){
+        try{
+            Bitmap bitmap = getBitmapFromString(providedImagePath);
+            if (bitmap == null) {
+                promise.resolve(false);
+                return;
+            }
+            Pair<Map<String,String>,Bitmap> providedFaceBitmap = detectAndCropFace(bitmap);
+            if (providedFaceBitmap == null || providedFaceBitmap.second==null) {
+                promise.resolve(false);
+                return;
+            }
+            promise.resolve(true);
+        } catch (Exception e) {
+            promise.reject("FACE_NOT_DETECTED", "failed to detect face", null);
+        }
+   }
     // @ReactMethod
     public void compare(String providedImagePath, Promise promise) {
         if (mobileFaceNet == null) {

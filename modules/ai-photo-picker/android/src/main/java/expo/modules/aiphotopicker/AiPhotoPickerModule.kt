@@ -6,6 +6,15 @@ import expo.modules.kotlin.Promise
 import java.net.URL
 
 class AiPhotoPickerModule : Module() {
+  private var mobileFaceNetModule: MobileFaceNetModule? = null
+
+  private fun getMobileFaceNetModule(): MobileFaceNetModule {
+    if (mobileFaceNetModule == null) {
+      mobileFaceNetModule = MobileFaceNetModule(appContext.reactContext?.assets, appContext.reactContext)
+    }
+    return mobileFaceNetModule!!
+  }
+
   override fun definition() = ModuleDefinition {
     Name("AiPhotoPicker")
 
@@ -28,10 +37,14 @@ class AiPhotoPickerModule : Module() {
       ))
     }
 
+    AsyncFunction("isFaceAvailable") { image: String, promise: Promise ->
+      val module = getMobileFaceNetModule()
+      module.isFaceAvailable(image, promise)
+    }
+
     AsyncFunction("getPhotos") { image1: String, promise: Promise ->
-       val mobileFaceNetModule = MobileFaceNetModule(appContext.reactContext?.assets, appContext.reactContext)
-       
-       mobileFaceNetModule.setProgressCallback(object : MobileFaceNetModule.ProgressCallback {
+       val module = getMobileFaceNetModule()
+       module.setProgressCallback(object : MobileFaceNetModule.ProgressCallback {
          override fun onProgress(eventName: String, data: com.facebook.react.bridge.WritableMap) {
            // Convert React Native WritableMap to Expo modules compatible map
            val eventData = mutableMapOf<String, Any?>()
@@ -108,7 +121,7 @@ class AiPhotoPickerModule : Module() {
          }
        })
        
-       mobileFaceNetModule.compare(image1, promise)
+       module.compare(image1, promise)
     }
 
 

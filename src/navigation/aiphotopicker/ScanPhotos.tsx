@@ -1,6 +1,8 @@
 import {
   ArrowIcon,
   BackWithShaftIcon,
+  BaseButton,
+  CrossIcon,
   OutlinedText,
   StyledText,
   TopNavIconButton
@@ -10,12 +12,13 @@ import { borderRadii, colors, dimensions } from '@foundation';
 import { ProgressRing } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { getPhototWithFilters } from '@utils/utility';
+import { LinearGradient } from 'expo-linear-gradient';
 import AnimatedLottieView from 'lottie-react-native';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Image, ScrollView, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AiPhotoPickerModule, { EventResponse, ModuleWithEvents } from '../../../modules/ai-photo-picker/src/AiPhotoPickerModule';
-
+const TOTAL_IMAGES = 6
 type RouteParams = {
   referenceImage: string;
 };
@@ -36,6 +39,7 @@ export type PhotoData = {
 const ScanPhotos = () => {
   const [processedPhotos, setProcessedPhotos] = useState<unknown>(null);
   const [firstEventReceived, setFirstEventReceived] = useState(false);
+  const [selectedPhotos, setSelectedPhotos] = useState<string[]>([]);
   const [viewType, setViewType] = useState<'first' | 'final'>(
     'first'
   );
@@ -120,7 +124,18 @@ const ScanPhotos = () => {
       });
     };
   }, [progressValue, firstEventReceived]);
-
+  const removePhotos = useCallback((path: string) => {
+    setSelectedPhotos((prev) => prev.filter((p) => p !== path));
+  }, []);
+  const addPhotos = useCallback((path: string) => {
+    setSelectedPhotos((prev) => {
+      if (prev.includes(path)) {
+        return prev.filter((p) => p !== path);
+      } else {
+        return [...prev, path];
+      }
+    });
+  }, []);
   useEffect(() => {
     const getPhotos = async () => {
       if (!referenceImage || getPhotosLoading.current) {
@@ -131,7 +146,7 @@ const ScanPhotos = () => {
         const res = await AiPhotoPickerModule.getPhotos(referenceImage);
         if (Array.isArray(res?.data)) {
           const photoWithFilters = getPhototWithFilters(res.data)
-          setProcesedPhotos(photoWithFilters)
+          setProcessedPhotos(photoWithFilters)
         }
       } catch (error) {
         console.error(error);
@@ -305,7 +320,7 @@ const ScanPhotos = () => {
           </View>
         </View>
       ) : (
-        !!Object.keys(processedPhotos || {})?.length && <GridComponent processedPhotos={processedPhotos} showLoadingFooter={getPhotosLoading.current} />
+        !!Object.keys(processedPhotos || {})?.length && <GridComponent addPhotos={addPhotos} processedPhotos={processedPhotos} removePhotos={removePhotos} selectedPhotos={selectedPhotos} showLoadingFooter={getPhotosLoading.current} />
       )}
     </View>
   );
@@ -313,7 +328,7 @@ const ScanPhotos = () => {
 
 export default React.memo(ScanPhotos);
 
-const GridComponent = React.memo(({ processedPhotos, showLoadingFooter }: { processedPhotos: unknown, showLoadingFooter: boolean }) => {
+const GridComponent = React.memo(({ processedPhotos, showLoadingFooter, selectedPhotos, addPhotos, removePhotos }: { processedPhotos: unknown, showLoadingFooter: boolean, selectedPhotos: string[], addPhotos: (path: string) => void, removePhotos: (path: string) => void }) => {
   const [selectedYear, setSelectedYear] = useState<string | null>(Object?.keys(processedPhotos || {})?.[0] || null);
   const years = Object.keys(processedPhotos || {});
   const [yearDropdownVisible, setYearDropdownVisible] = useState(false);
@@ -375,7 +390,7 @@ const GridComponent = React.memo(({ processedPhotos, showLoadingFooter }: { proc
     );
   }, [selectedYear, selectedQuarter, yearDropdownVisible, years]);
   // Get photos for the selected quarter
-  let photos: any[] = [];
+  let photos: unknown[] = [];
   if (
     processedPhotos &&
     selectedYear &&
@@ -391,7 +406,7 @@ const GridComponent = React.memo(({ processedPhotos, showLoadingFooter }: { proc
       <ScrollView contentContainerStyle={{ padding: dimensions[4] }}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-start' }}>
           {photos.map((photo, idx) => (
-            <View
+            <TouchableOpacity
               key={photo.matchedImagePath || idx}
               style={{
                 width: `32%`,
@@ -404,13 +419,29 @@ const GridComponent = React.memo(({ processedPhotos, showLoadingFooter }: { proc
                 borderColor: colors.divider.dividerBlueDiv,
                 backgroundColor: colors.background.white,
               }}
+              onPress={() => {
+                console.log(">>here")
+                setTimeout(() => {
+                  console.log(">>here", selectedPhotos)
+                }, 1000)
+                if (selectedPhotos.includes(photo.matchedImagePath)) {
+                  removePhotos(photo.matchedImagePath);
+                } else {
+                  addPhotos(photo.matchedImagePath);
+                }
+              }}
             >
+              {!!selectedPhotos.includes(photo.matchedImagePath) && <View style={{ position: 'absolute', top: dimensions[2], right: dimensions[2], backgroundColor: colors.background.tidalGreen, alignItems: "center", justifyContent: "center", width: 20, height: 20, borderRadius: borderRadii.lg, zIndex: 1 }}>
+                <StyledText style={{ color: colors.primary.yaleBlue }}>
+                  {selectedPhotos.indexOf(photo.matchedImagePath) + 1}
+                </StyledText>
+              </View>}
               <FastImage
                 resizeMode="cover"
                 source={{ uri: photo.matchedImagePath }}
                 style={{ width: '100%', height: '100%' }}
               />
-            </View>
+            </TouchableOpacity>
           ))}
         </View>
         {/* TOOD may be we need to add more conditions here */}
@@ -499,6 +530,50 @@ const GridComponent = React.memo(({ processedPhotos, showLoadingFooter }: { proc
           ))}
         </View> : null}
       </ScrollView >
+      <View style={{ position: 'absolute', bottom: dimensions[0], left: dimensions[0], right: dimensions[0], backgroundColor: colors.background.white, padding: dimensions[4], shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.15, shadowRadius: 4, elevation: 4, overflow: "visible", flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+        <ScrollView horizontal contentContainerStyle={{ overflow: "visible" }} showsHorizontalScrollIndicator={false}>
+
+          {Array(6).fill(null).map((_, index) => {
+            const photoPath = selectedPhotos[index];
+            return (
+              <React.Fragment key={photoPath || `empty-${index}`}>
+                {photoPath ? (
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      marginRight: dimensions[2],
+                      overflow: "visible"
+                    }}
+                  >
+                    <TouchableOpacity style={{ position: "absolute", top: 0, right: 0, zIndex: 1, backgroundColor: colors.primary.yaleBlue, borderRadius: borderRadii.lg, padding: dimensions[0.5], }} onPress={() => removePhotos(photoPath)}>
+                      <CrossIcon color={colors.background.white} size={dimensions[5]} size={dimensions[2]} />
+                    </TouchableOpacity>
+                    <FastImage
+                      source={{ uri: photoPath }}
+                      style={{ width: 52, height: 52, borderRadius: borderRadii.sm }}
+                    />
+                  </View>
+                ) : (
+                  <View
+                    style={{ width: 52, height: 52, borderRadius: borderRadii.sm, marginRight: dimensions[2], backgroundColor: colors.primary.blueShadesBlue_10, borderWidth: 1, borderColor: colors.divider.dividerBlueDiv, borderStyle: 'dashed' }}
+                  />
+                )}
+              </React.Fragment>
+            );
+          })}
+        </ScrollView>
+        {/* TODO amir fix this later */}
+        <LinearGradient
+          colors={['#FFFFFF', 'rgba(255, 255, 255, 0.8)', 'rgba(255, 255, 255, 0.52)', 'rgba(255, 255, 255, 0)']}
+          end={{ x: 1, y: 0 }}
+          locations={[0, 0.3977, 0.68, 1]}
+          start={{ x: 0, y: 0 }}
+          style={{ paddingHorizontal: dimensions[4] }}
+        >
+          <BaseButton label={`${selectedPhotos.length}/${TOTAL_IMAGES}`} size="md" onPress={() => { }} />
+        </LinearGradient>
+      </View>
     </View >
   );
 });
