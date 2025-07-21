@@ -57,6 +57,21 @@ const styles = StyleSheet.create({
   xlWrapper: {
     height: dimensions[11],
   },
+  xxxlNormal: {
+    alignItems: 'center',
+    aspectRatio: 1 / 1,
+    height: dimensions[17],
+    justifyContent: 'center',
+  },
+  xxxlShadowView: {
+    alignItems: 'center',
+    height: '100%',
+    justifyContent: 'center',
+    width: '100%',
+  },
+  xxxlWrapper: {
+    height: dimensions[17],
+  },
 });
 
 export default styles;

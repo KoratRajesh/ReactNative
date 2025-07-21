@@ -6,7 +6,7 @@ import {
 } from './components';
 import { Modal, RefreshControl, ScrollView, View } from 'react-native';
 import { Show, StyledText } from '@components';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { JSX, useCallback, useEffect, useMemo, useState } from 'react';
 import { useChatListQuery, useUserDetailsQuery } from '@hooks';
 
 import { ChatListScreenNavigationProp } from '../../types';

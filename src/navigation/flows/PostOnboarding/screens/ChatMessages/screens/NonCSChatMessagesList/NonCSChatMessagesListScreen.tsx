@@ -6,7 +6,6 @@ import {
   CoachBottomSheet,
   DateSafetyModal,
   DeletedBottomMenuSheetContent,
-  GenieTooltip,
   InputBox,
   InstagramFollowContainer,
   MessageList,
@@ -32,6 +31,7 @@ import {
   ScreenFrame,
   Show,
   StyledText,
+  TimerIcon,
   TopNavIconButton,
 } from '@components';
 import { Message as ChatMessage, ChatRoomUser } from '@types';
@@ -88,13 +88,17 @@ import { useBothUserDetails } from './hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
+const MS_IN_HOUR = 3600000;
+const MS_IN_TWO_DAYS = 2 * 24 * MS_IN_HOUR;
 
 // TODO: Handle case of archived/deleted chatrooms.
 const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const { bottom, top } = useSafeAreaInsets();
   const wrapperStyle = {
     paddingBottom: Math.max(MIN_BOTTOM_PADDING, bottom),
-    paddingTop: Math.max(dimensions[14], top),
+  };
+  const wrapperTopStyle = {
+    paddingTop: Math.max(dimensions[12], top),
   };
 
   const { data: purchasedItems } = useFetchAvailableItems();
@@ -1003,14 +1007,14 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     );
   };
 
-  const [keyboardVisible, setKeyboardVisible] = useState(false);
+  // const [keyboardVisible, setKeyboardVisible] = useState(false);
 
   const onHideKeyboard = () => {
-    setKeyboardVisible(false);
+    // setKeyboardVisible(false);
   };
 
   const onShowKeyboard = () => {
-    setKeyboardVisible(true);
+    // setKeyboardVisible(true);
   };
 
   useEffect(() => {
@@ -1020,58 +1024,76 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     });
     return () => listener.remove();
   }, [navigation]);
+  const msLeft = (route.params.createdOn ?? 0) + MS_IN_TWO_DAYS - Date.now();
+  const hoursLeft = Math.round(msLeft / MS_IN_HOUR);
+  const showTimerHeader = hoursLeft > 0 && data?.lastMessageDetails === null;
 
   return (
     <BottomSheetProvider>
       <ScreenFrame screenName="Chatroom screen" shouldCloseKeyboard={false}>
         <View style={[styles.wrapper, wrapperStyle]}>
-          <View style={styles.headerWrapper}>
-            <MessagesPageHeader
-              name={otherUserData?.userId === 18868 ? 'Schmooze Stories' : name}
-              avatarUrl={
-                isDeleted
-                  ? icon ?? ''
-                  : avatarUrl.includes('cloudinary')
-                  ? `https://drogon.schmooze.tech/v1/third-party/s3/cloudinary-ex/?source=chatlist&url=${encodeURIComponent(
-                      avatarUrl
-                    )}`
-                  : avatarUrl
-              }
-              rightButton={
-                otherUserData?.userId === 18868 ||
-                (data?.isInputDisabled ?? false) ? null : (
-                  <View style={styles.moreButton}>
-                    <TopNavIconButton
-                      size="md"
-                      icon={
-                        <MenuHorizontalIcon
-                          color={colors.primary.yaleBlue}
-                          size={dimensions[5]}
-                        />
-                      }
-                      onPress={() => {
-                        Keyboard.dismiss();
-                        AnalyticsManager.logEvent({
-                          eventType: EventEnum.Chatroom,
-                          eventName: 'More options button',
-                        });
-                        setTimeout(() => {
-                          isDeleted
-                            ? deletedBottomMenuSheetRef.current?.present()
-                            : bottomMenuSheetRef.current?.present();
-                        }, 300);
-                      }}
-                    />
-                  </View>
-                )
-              }
-              onBackPress={navigateToPrevScreen}
-              onProfilePress={() => {
-                if (!isDeleted) {
-                  navigateToMatchProfileScreen();
+          <View style={[styles.headerWrapper, wrapperTopStyle]}>
+            <View style={styles.headerInsideWrapper}>
+              <MessagesPageHeader
+                avatarUrl={
+                  isDeleted
+                    ? icon ?? ''
+                    : avatarUrl.includes('cloudinary')
+                    ? `https://drogon.schmooze.tech/v1/third-party/s3/cloudinary-ex/?source=chatlist&url=${encodeURIComponent(
+                        avatarUrl
+                      )}`
+                    : avatarUrl
                 }
-              }}
-            />
+                name={
+                  otherUserData?.userId === 18868 ? 'Schmooze Stories' : name
+                }
+                rightButton={
+                  otherUserData?.userId === 18868 ||
+                  (data?.isInputDisabled ?? false) ? null : (
+                    <View style={styles.moreButton}>
+                      <TopNavIconButton
+                        size="md"
+                        icon={
+                          <MenuHorizontalIcon
+                            color={colors.primary.yaleBlue}
+                            size={dimensions[5]}
+                          />
+                        }
+                        onPress={() => {
+                          Keyboard.dismiss();
+                          AnalyticsManager.logEvent({
+                            eventType: EventEnum.Chatroom,
+                            eventName: 'More options button',
+                          });
+                          setTimeout(() => {
+                            isDeleted
+                              ? deletedBottomMenuSheetRef.current?.present()
+                              : bottomMenuSheetRef.current?.present();
+                          }, 300);
+                        }}
+                      />
+                    </View>
+                  )
+                }
+                onBackPress={navigateToPrevScreen}
+                onProfilePress={() => {
+                  if (!isDeleted) {
+                    navigateToMatchProfileScreen();
+                  }
+                }}
+              />
+            </View>
+            <Show when={showTimerHeader}>
+              <View style={styles.timeLeftInfo}>
+                <TimerIcon />
+                <StyledText style={styles.timeHrInfo} variant="c1-m">
+                  {`Only ${hoursLeft} Hrs left!`}
+                  <StyledText style={styles.timeInfo} variant="c1-m">
+                    {` Text them first to break the ice!`}
+                  </StyledText>
+                </StyledText>
+              </View>
+            </Show>
           </View>
           <KeyboardAdjustableFrame style={styles.keyboardFrame}>
             <FastImage
@@ -1088,6 +1110,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
               otherUserName={otherUserData?.firstName ?? ''}
               scrollToIndexOrOffset={scrollToIndexOrOffset}
               selfId={selfUserId}
+              usermatchType={route.params.usermatchType}
               openPickupLineSheet={() => {
                 Keyboard.dismiss();
                 pickupLineBottomSheetRef.current?.present();
@@ -1165,7 +1188,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                     onPressChatAssistant={onPressChatAssistant}
                     onShowKeyboard={onShowKeyboard}
                   />
-                  <Show
+                  {/* <Show
                     when={
                       !!data &&
                       !data?.seenPickupLineNudge?.includes(selfUserId) &&
@@ -1187,7 +1210,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                         });
                       }}
                     />
-                  </Show>
+                  </Show> */}
                 </View>
               </Show>
             </Show>

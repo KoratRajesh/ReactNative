@@ -28,7 +28,7 @@ const Tag = ({
   let paddingHorizontal = dimensions[3];
   switch (size) {
     case 'md':
-      height = dimensions[5];
+      height = dimensions[5.5];
       paddingHorizontal = dimensions[2];
       break;
     case 'sm':

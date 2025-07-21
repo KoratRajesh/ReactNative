@@ -1,5 +1,5 @@
 import { AnalyticsManager, EventEnum } from '@managers';
-import { BaseButton, StyledText } from '@components';
+import { PrimaryButton, StyledText, UnlockIcon } from '@components';
 import { Modal, Platform, View } from 'react-native';
 import type { NavigationProp, Props } from './types';
 import { OfferVisibleOn, PurchasableGroupTypes } from '@types';
@@ -17,11 +17,12 @@ import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import { QueryKeyGenerator } from '@utils';
-import { gradients } from '@foundation';
+import { colors, gradients } from '@foundation';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
 import { useQueryClient } from '@providers';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import remoteConfig from '@react-native-firebase/remote-config';
 
 /**
  1. For two_x_memes_activated, we will keep one modal
@@ -50,9 +51,14 @@ const MEMEDATA = {
     metaText: `You can swipe memes at 12 AM ⏰ again. Or double your meme supply from today!`,
     gradientColors: gradients.twoXMemeCommonGradient,
   },
-  exhaustion_with_enough_profiles: {
+  exhaustion_with_enough_profiles_A: {
     title: 'You’re out of profiles for today',
-    metaText: `You can swipe memes at 12 AM ⏰ again. Or double your meme supply from today!`,
+    metaText: `We've got more fish in the sea, just for a catch like you!`,
+    gradientColors: gradients.twoXMemeCommonGradient,
+  },
+  exhaustion_with_enough_profiles_B: {
+    title: 'See 2x profiles now',
+    metaText: `You’re out of profiles for today.`,
     gradientColors: gradients.twoXMemeCommonGradient,
   },
 };
@@ -76,7 +82,14 @@ const LastMemeCard = ({ variant, isFirstCard }: Props) => {
     return assets[genderMap[gender]];
   }, [assets, gender]);
   const queryClient = useQueryClient();
-  const { metaText, title, gradientColors } = MEMEDATA[variant];
+
+  const userType = remoteConfig().getString('meme_exhaustion_variation') || 'A';
+  const exhaustionEnoughProfiles =
+    variant === 'exhaustion_with_enough_profiles';
+  const variantKey = exhaustionEnoughProfiles
+    ? `${variant}_${userType}`
+    : variant;
+  const { metaText, title, gradientColors } = MEMEDATA[variantKey];
   const navigation = useNavigation<NavigationProp>();
 
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
@@ -154,6 +167,12 @@ const LastMemeCard = ({ variant, isFirstCard }: Props) => {
     }
   };
 
+  const buttonTitle = exhaustionEnoughProfiles
+    ? userType === 'A'
+      ? 'Unlock more profiles'
+      : 'Get 2x profiles'
+    : 'Get 2x Memes';
+
   useEffect(() => {
     if (!isFirstCard) return;
     const todayDate = new Date().toISOString().split('T')[0];
@@ -169,9 +188,13 @@ const LastMemeCard = ({ variant, isFirstCard }: Props) => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.MemeExhaustion,
         eventName: 'Get 2x memes card appeared',
+        properties: {
+          enough_profiles: exhaustionEnoughProfiles,
+          cta_variant: buttonTitle.toLowerCase(),
+        },
       });
     }
-  }, [isFirstCard]);
+  }, [buttonTitle, exhaustionEnoughProfiles, isFirstCard]);
 
   useEffect(() => {
     if (!!type && !!invoiceTitle) {
@@ -200,13 +223,10 @@ const LastMemeCard = ({ variant, isFirstCard }: Props) => {
                   {metaText}
                 </StyledText>
               </View>
-              <BaseButton
-                variant="offWhite"
-                label={
-                  variant === 'exhaustion_with_enough_profiles'
-                    ? 'Get 2x profiles'
-                    : 'Get 2x Memes'
-                }
+              <PrimaryButton
+                icon={<UnlockIcon color={colors.primary.yaleBlue} size={16} />}
+                label={buttonTitle}
+                variant="white"
                 onPress={onPressHandler}
               />
             </View>

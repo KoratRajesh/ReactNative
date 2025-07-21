@@ -9,7 +9,7 @@ import {
   CenterModalRef,
   ScreenFrame,
 } from '@components';
-import { Dimensions, View } from 'react-native';
+import { AppState, AppStateStatus, Dimensions, View } from 'react-native';
 import { Header, MatchSuccessModal } from './components';
 import {
   ReportFnProps,
@@ -30,7 +30,7 @@ import {
   UgcProfileSheet,
   VerifiedBottomSheet,
 } from '@navigation/flows/PostOnboarding/screens/MatchRec/components';
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { MatchReaction } from '@types';
 import { MetaInfoStorageKeys } from '@storage';
@@ -48,6 +48,7 @@ import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ConfirmationModal } from '@navigation/flows/Onboarding/components';
 import FastImage from '@d11/react-native-fast-image';
+import { useFocusEffect } from '@react-navigation/native';
 
 const { width, height } = Dimensions.get('screen');
 const snapPercent = ((width + 44 + 65) * 100) / height;
@@ -64,6 +65,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
   const actionRef = useRef<string>('');
   const queryClient = useQueryClient();
   const confirmationModalRef = useRef<CenterModalRef>(null);
+  const screenStartTimeRef = useRef<number>(0);
 
   const { data: config } = useFetchInitData();
   const shouldShowModal = useRef(false);
@@ -160,8 +162,51 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     },
   });
 
+  useFocusEffect(
+    useCallback(() => {
+      if (!screenStartTimeRef.current) screenStartTimeRef.current = Date.now();
+    }, [])
+  );
+
+  const appState = useRef(AppState.currentState);
+  const backgroundStartTime = useRef<number | null>(null);
+  const [totalBackgroundTime, setTotalBackgroundTime] = useState(0);
+  useEffect(() => {
+    const handleAppStateChange = (nextAppState: AppStateStatus) => {
+      if (
+        appState.current.match(/active|inactive/) &&
+        nextAppState === 'background'
+      ) {
+        backgroundStartTime.current = Date.now();
+      }
+      if (
+        appState.current === 'background' &&
+        nextAppState.match(/active|inactive/)
+      ) {
+        if (backgroundStartTime.current) {
+          const timeSpent = Date.now() - backgroundStartTime.current;
+          setTotalBackgroundTime((prev) => prev + timeSpent);
+          backgroundStartTime.current = null;
+        }
+      }
+      appState.current = nextAppState;
+    };
+    const subscription = AppState.addEventListener(
+      'change',
+      handleAppStateChange
+    );
+    return () => {
+      subscription.remove();
+    };
+  }, [totalBackgroundTime]);
+
   const fireReactMutation = useCallback(
     async (type: MatchReaction) => {
+      const rawTimeSpent =
+        screenStartTimeRef.current > 0
+          ? Date.now() - screenStartTimeRef.current
+          : 0;
+      const timeSpent = Math.max(rawTimeSpent - totalBackgroundTime, 0);
       actionRef.current = type;
       const queryData =
         queryClient.getQueryData<SchmoozedYouMatchesV2QueryData>(
@@ -195,6 +240,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
           screenType: 'SCHMOOZED_YOU',
           status: type,
           userActions: { isSuperliked: type === 'superlike' },
+          screenTimeMs: timeSpent,
         },
       });
     },
@@ -206,6 +252,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       mutate,
       queryClient,
       setMatchFeedbackNudge,
+      totalBackgroundTime,
     ]
   );
 

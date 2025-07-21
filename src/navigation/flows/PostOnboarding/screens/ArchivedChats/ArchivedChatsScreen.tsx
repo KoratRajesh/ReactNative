@@ -10,6 +10,7 @@ import {
 import type {
   ChatRoom,
   DateStampMessage,
+  MatchActionType,
   Message,
   UserSentMessage,
 } from '@types';
@@ -191,6 +192,11 @@ const NonEmptyChatsCard = ({ list, onTilePress }: NonEmptyChatsCardProps) => {
     const isDeleted =
       (chatRoomDetails.invisibleToUserIds?.length ?? 0) > 0 ||
       chatRoomDetails.isClosed;
+
+    const usermatchType: MatchActionType | undefined = (
+      chatRoomDetails as Partial<{ u1MatchActionType: MatchActionType }>
+    )?.u1MatchActionType;
+
     return (
       <Pressable style={{ paddingLeft: 20 }} onPress={pressHandler}>
         <ChatRoomTile
@@ -198,6 +204,7 @@ const NonEmptyChatsCard = ({ list, onTilePress }: NonEmptyChatsCardProps) => {
           isDeleted={isDeleted}
           isMessageSentBySelf={isMessageSentBySelf}
           lastMessageDetails={lastMessage}
+          matchtype={usermatchType}
           name={otherUser?.firstName ?? ''}
           otherUserId={otherUser?.userId ?? 0}
           isUnread={

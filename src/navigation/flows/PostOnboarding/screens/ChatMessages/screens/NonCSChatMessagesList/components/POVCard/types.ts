@@ -1,4 +1,5 @@
 import { IPov } from '@api/v3/matches/types';
+import { MatchActionType } from '@types';
 
 export type Props = {
   variant: 'blue' | 'green'; // decides whether to show blue or green variant
@@ -13,4 +14,20 @@ export type Props = {
   version: number; // version of the card enum is 0,2
   matchType?: 'pending' | 'schmooze'; // type of the match
   onOpenFullScreen: (index?: number) => void;
+  usermatchType?: MatchActionType;
 };
+
+export type MatchInfoProps = {
+  matchProfilePhoto: string; // profile photo of the match
+  matchName: string; // name of the match
+  usermatchType?: MatchActionType;
+};
+
+export type POVInfoProps = {
+  matchProfilePhoto: string; // profile photo of the match
+  humorScore: string; // humor score of the match
+  version: number; // version of the card enum is 0,2
+  povDetails: IPov[]; // pov details of the match compatibility
+};
+
+export type InfoCardType = 'POV' | 'MatchInfo';

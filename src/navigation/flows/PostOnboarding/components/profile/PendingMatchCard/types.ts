@@ -31,6 +31,8 @@ export interface Props {
   matchType: 'pending' | 'schmooze';
   openVerifiedSheet: () => void;
   onReportPress?: () => void;
+  startTime?: number;
+  backgroundTime?: number;
 }
 
 export type PendingMatchRef = {
@@ -39,8 +41,3 @@ export type PendingMatchRef = {
   handleModalToggle: () => void;
   scrollToTop: (animated: boolean) => void;
 };
-
-export interface MatchReactionEventProperties {
-  isFloatingButton: boolean;
-  otherUserAction?: string;
-}

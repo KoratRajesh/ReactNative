@@ -182,12 +182,12 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
         eventName,
         properties: properties
           ? {
-            ...properties,
-            source: route.params.source,
-          }
+              ...properties,
+              source: route.params.source,
+            }
           : {
-            source: route.params.source,
-          },
+              source: route.params.source,
+            },
       });
     },
     [route.params.source]
@@ -200,12 +200,12 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
         eventName,
         properties: properties
           ? {
-            ...properties,
-            source: route.params.source,
-          }
+              ...properties,
+              source: route.params.source,
+            }
           : {
-            source: route.params.source,
-          },
+              source: route.params.source,
+            },
       });
     },
     [route.params.source]

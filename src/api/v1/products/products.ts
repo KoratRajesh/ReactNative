@@ -233,6 +233,5 @@ export {
   fetchOfferProducts,
   getOfferTriggerLimits,
   postOfferTriggerLimits,
-  saveOfferInteraction
+  saveOfferInteraction,
 };
-

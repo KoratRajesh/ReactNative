@@ -1,27 +1,14 @@
-import { Dimensions, StyleSheet } from 'react-native';
-
-import {
-  borderRadii,
-  borderWidths,
-  colors,
-  dimensions,
-  gridSystem,
-} from '@foundation';
+import { StyleSheet } from 'react-native';
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   wrapper: {
-    aspectRatio: 1 / 1,
+    aspectRatio: 1,
     borderColor: colors.primary.yaleBlue,
-    borderRadius: borderRadii['xs'],
+    borderRadius: borderRadii.full,
     borderStyle: 'dashed',
     borderWidth: borderWidths['thicker'],
-    width:
-      (Dimensions.get('screen').width -
-        2 * gridSystem.screenGrid.horizontalPadding -
-        2 * gridSystem.nestedGrid.horizontalPadding -
-        2 * borderWidths['normal'] -
-        2 * dimensions[6]) /
-      3,
+    width: dimensions[18],
   },
 });
 

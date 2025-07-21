@@ -13,6 +13,7 @@ import type { CamelCasedPropertiesDeep } from 'type-fest';
 import type { ChatRoomBase } from './ChatRoomBase';
 import type { ChatRoomRaw } from './ChatRoomRaw';
 import type { MatchReason } from '../../Match';
+import { MatchActionType } from './CustomerSupportChatRoom';
 
 type MatchChatRoomAttributesRaw = Pick<ChatRoomRaw, 'humor_match_percentage'>;
 type MatchChatRoomAttributes =
@@ -48,6 +49,7 @@ interface MatchChatRoom extends ChatRoomBase, MatchChatRoomAttributes {
    * @remarks In very rare cases, this could be empty.
    */
   matchReasonList: MatchReason[];
+  u1MatchActionType?: MatchActionType;
 }
 
 export type { MatchChatRoom };

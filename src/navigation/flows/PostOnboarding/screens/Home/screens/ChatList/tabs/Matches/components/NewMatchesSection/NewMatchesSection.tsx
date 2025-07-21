@@ -21,6 +21,7 @@ import MatchTimerModal from '../MatchTimerModal';
 import NewMatchTile from '../NewMatchTile';
 import styles from './styles';
 import { useRealm } from '@realm/react';
+import FastImage from '@d11/react-native-fast-image';
 
 const NewMatchesSection = () => {
   const navigation = useNavigation<ChatListScreenNavigationProp>();
@@ -111,6 +112,8 @@ const NewMatchesSection = () => {
         params: {
           chatRoomId: item.chatRoomId,
           lastMessage: item.lastMessageDetails,
+          createdOn: item.createdOn,
+          usermatchType: chatRoomDetails.u1MatchActionType,
         },
       });
     };
@@ -119,7 +122,7 @@ const NewMatchesSection = () => {
       <NewMatchTile
         key={matchDetails.userId}
         createdAt={chatRoomDetails.createdOn}
-        name={matchDetails.firstName}
+        matchtype={chatRoomDetails.u1MatchActionType}
         profilePicUrl={matchDetails.profilePicUrl}
         onPress={navigateToChatScreen}
       />
@@ -130,8 +133,7 @@ const NewMatchesSection = () => {
   const [, rerender] = useReducer((value) => !value, false);
   useFocusEffect(rerender);
   useEffect(() => {
-    let timeout: NodeJS.Timeout;
-    setTimeout(() => {
+    const timeout = setTimeout(() => {
       if (listViewRef.current && isViewLoaded) {
         listViewRef.current.measure((_, __, ___, ____, pageX, pageY) => {
           setListCoordinates({
@@ -152,7 +154,7 @@ const NewMatchesSection = () => {
     return () => clearInterval(intervalId);
   }, []);
   useEffect(() => {
-    let timeout: NodeJS.Timeout;
+    let timeout: number;
     if (
       chatrooms &&
       chatrooms?.length > 0 &&
@@ -175,15 +177,15 @@ const NewMatchesSection = () => {
     <>
       <Show when={(chatrooms?.length ?? 0) > 0}>
         <View style={styles.wrapper}>
-          <View style={styles.headingWrapper}>
-            <View style={styles.titleWrapper}>
-              <StyledText style={styles.heading} variant="h4">
-                {`New Matches ` +
-                  (chatrooms ? `(` + chatrooms?.length + `)` : '')}
-              </StyledText>
-            </View>
-            <StyledText style={styles.subHeading} variant="b2-m">
-              Make your move before time runs out
+          <View style={styles.titleWrapper}>
+            <FastImage
+              resizeMode="contain"
+              source={require('@assets/images/chat-list-screen/matches.webp')}
+              style={styles.datesIcon}
+            />
+            <StyledText style={styles.heading}>
+              {`New Matches ` +
+                (chatrooms ? `(` + chatrooms?.length + `)` : '')}
             </StyledText>
           </View>
           <View
@@ -209,7 +211,7 @@ const NewMatchesSection = () => {
             <FlatList
               horizontal
               bounces={false}
-              contentContainerStyle={styles.list}
+              contentContainerStyle={styles.modalList}
               data={dataToRender.slice(0, 3)}
               renderItem={renderItem}
               showsHorizontalScrollIndicator={false}

@@ -22,7 +22,7 @@ const MonetizationCard = ({
         flexDirection: 'row',
         alignItems: 'center',
         position: 'relative',
-        marginLeft: discountText ? dimensions[3] : 0
+        marginLeft: discountText ? dimensions[3] : 0,
       }}
       onPress={onPress}
     >

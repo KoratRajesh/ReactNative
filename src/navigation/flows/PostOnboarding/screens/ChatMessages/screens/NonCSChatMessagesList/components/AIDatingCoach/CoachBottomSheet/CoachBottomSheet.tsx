@@ -4,12 +4,11 @@ import {
   BottomSheetView,
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
-import { BottomSheetRef, StyledText } from '@components';
-import { colors, dimensions } from '@foundation';
+import { BotIcon, BottomSheetRef, StyledText } from '@components';
+import { borderRadii, colors, dimensions } from '@foundation';
 
 import Backdrop from '@components/oasis/BottomSheet/Backdrop';
 import ChoiceTile from './ChoiceTile/ChoiceTile';
-import FastImage from '@d11/react-native-fast-image';
 import { ReduceMotion } from 'react-native-reanimated';
 import { View } from 'react-native';
 import { forwardRef } from 'react';
@@ -28,7 +27,7 @@ const CoachBottomSheet = ({
         marginTop: 4,
       }}
     >
-      <View
+      {/* <View
         style={{
           flexDirection: 'row',
           alignItems: 'center',
@@ -50,27 +49,38 @@ const CoachBottomSheet = ({
             aspectRatio: 214 / 86,
           }}
         />
-      </View>
+      </View> */}
       <View
         style={{
-          backgroundColor: colors.background.arcticBlue,
           width: '100%',
           alignItems: 'center',
-          paddingVertical: 20,
+          paddingTop: 8,
+          paddingBottom: 20,
           gap: 8,
         }}
       >
+        <View
+          style={{
+            backgroundColor: colors.divider.dividerWhiteDiv,
+            width: dimensions[16],
+            aspectRatio: 1,
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderRadius: borderRadii.full,
+          }}
+        >
+          <BotIcon color={colors.primary.yaleBlue} size={40} />
+        </View>
         <StyledText
           variant="h4"
           style={{
+            textAlign: 'center',
             width: '100%',
-            textAlign: 'left',
             color: colors.typography.vampireBlack,
             marginVertical: 8,
-            paddingLeft: 20,
           }}
         >
-          Genie can help you with
+          {`Schmooze AI can help you with`}
         </StyledText>
         <ChoiceTile
           extraText={'with a pickup line'}
@@ -123,16 +133,14 @@ const CoachBottomSheetWrapper = forwardRef<BottomSheetRef, Props>(
           <Backdrop {...props} opacity={0.4} pressBehaviour={'close'} />
         )}
         handleIndicatorStyle={{
-          backgroundColor: colors.primary.blueShadesBlue_9,
+          backgroundColor: colors.divider.dividerWhiteDiv,
           height: dimensions[1.5],
           marginTop: dimensions[2],
           width: dimensions[15],
         }}
         onDismiss={onDismiss}
         {...animatedProps}
-        backgroundStyle={{
-          backgroundColor: colors.common.white,
-        }}
+        backgroundStyle={{}}
       >
         <BottomSheetView
           style={{

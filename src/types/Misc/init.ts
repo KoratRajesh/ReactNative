@@ -455,7 +455,12 @@ type CloudinaryConfig = CamelCasedPropertiesDeep<CloudinaryConfigRaw>;
 type InitWatchlist = CamelCasedPropertiesDeep<InitWatchlistRaw>;
 
 export {
-  CloudinaryConfig, Init_Raw, InitData, InitDataPublic,
-  InitDataPublicRaw, InitWatchlist, InitWatchlistRaw, UserAppConfig
+  CloudinaryConfig,
+  Init_Raw,
+  InitData,
+  InitDataPublic,
+  InitDataPublicRaw,
+  InitWatchlist,
+  InitWatchlistRaw,
+  UserAppConfig,
 };
-

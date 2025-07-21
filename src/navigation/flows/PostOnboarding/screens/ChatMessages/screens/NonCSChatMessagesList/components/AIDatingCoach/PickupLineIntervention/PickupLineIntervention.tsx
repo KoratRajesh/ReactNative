@@ -1,21 +1,11 @@
 import { Dimensions, Pressable, View } from 'react-native';
 
-import FastImage from '@d11/react-native-fast-image';
-import { StyledText } from '@components';
+import { BotIcon, StyledText, TopNavIconButton } from '@components';
 import { colors } from '@foundation';
 
 const PickupLineIntervention = ({ onPress }) => {
   return (
-    <View style={{ width: '100%', gap: 12, marginTop: 4 }}>
-      <FastImage
-        source={require('@images/ai-chat-assistant/pickupcard-divider.webp')}
-        style={{
-          width: 120,
-
-          height: 5,
-          alignSelf: 'center',
-        }}
-      />
+    <View style={{ width: '100%', marginTop: 4 }}>
       <Pressable
         style={{
           flexDirection: 'row',
@@ -28,12 +18,12 @@ const PickupLineIntervention = ({ onPress }) => {
         }}
         onPress={onPress}
       >
-        <FastImage
-          source={require('@images/ai-chat-assistant/genie-girl.webp')}
-          style={{
-            width: 33,
-            height: 35,
-          }}
+        <TopNavIconButton
+          hideBorder
+          withBackground
+          colorScheme="blue"
+          icon={<BotIcon size={20} />}
+          onPress={onPress}
         />
         <StyledText
           variant="b2-m"
@@ -49,7 +39,7 @@ const PickupLineIntervention = ({ onPress }) => {
               color: colors.primary.yaleBlue,
             }}
           >
-            {` Ask Genie for a pickup line!`}
+            {` Ask Schmooze AI for a pickup line!`}
           </StyledText>
         </StyledText>
       </Pressable>

@@ -54,12 +54,12 @@ const OfferScreen = ({ navigation, route }: Props) => {
         eventName,
         properties: properties
           ? {
-            ...properties,
-            source: route.params.source,
-          }
+              ...properties,
+              source: route.params.source,
+            }
           : {
-            source: route.params.source,
-          },
+              source: route.params.source,
+            },
       });
     },
     [route.params.source]
@@ -72,12 +72,12 @@ const OfferScreen = ({ navigation, route }: Props) => {
         eventName,
         properties: properties
           ? {
-            ...properties,
-            source: route.params.source,
-          }
+              ...properties,
+              source: route.params.source,
+            }
           : {
-            source: route.params.source,
-          },
+              source: route.params.source,
+            },
       });
     },
     [route.params.source]
