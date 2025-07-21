@@ -109,7 +109,7 @@ const PopularProfileModal = ({
                 onPress={onPressSupervibe}
               >
                 <FastImage
-                  source={require('@assets/images/match-recommendation-screen/supervibe.webp')}
+                  source={require('@images/match-recommendation-screen/supervibe.webp')}
                   style={styles.supervibeIcon}
                 />
                 <StyledText style={{ color: colors.primary.blueShadesBlue_6 }}>
