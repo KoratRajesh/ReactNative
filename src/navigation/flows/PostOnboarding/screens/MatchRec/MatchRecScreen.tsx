@@ -19,7 +19,14 @@ import {
   UgcProfileSheet,
   VerifiedBottomSheet,
 } from './components';
-import { Dimensions, Keyboard, Modal, View } from 'react-native';
+import {
+  AppState,
+  AppStateStatus,
+  Dimensions,
+  Keyboard,
+  Modal,
+  View,
+} from 'react-native';
 import type { InitData, Interest, MatchReaction } from '@types';
 import {
   InterventionQueryData,
@@ -165,6 +172,38 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       if (!screenStartTimeRef.current) screenStartTimeRef.current = Date.now();
     }, [])
   );
+
+  const appState = useRef(AppState.currentState);
+  const backgroundStartTime = useRef<number | null>(null);
+  const [totalBackgroundTime, setTotalBackgroundTime] = useState(0);
+  useEffect(() => {
+    const handleAppStateChange = (nextAppState: AppStateStatus) => {
+      if (
+        appState.current.match(/active|inactive/) &&
+        nextAppState === 'background'
+      ) {
+        backgroundStartTime.current = Date.now();
+      }
+      if (
+        appState.current === 'background' &&
+        nextAppState.match(/active|inactive/)
+      ) {
+        if (backgroundStartTime.current) {
+          const timeSpent = Date.now() - backgroundStartTime.current;
+          setTotalBackgroundTime((prev) => prev + timeSpent);
+          backgroundStartTime.current = null;
+        }
+      }
+      appState.current = nextAppState;
+    };
+    const subscription = AppState.addEventListener(
+      'change',
+      handleAppStateChange
+    );
+    return () => {
+      subscription.remove();
+    };
+  }, [totalBackgroundTime]);
 
   const shouldNudgeToVerify = useMemo(() => {
     return (
@@ -318,7 +357,12 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     ) => {
       const time_spent =
         screenStartTimeRef.current > 0
-          ? Math.floor((Date.now() - screenStartTimeRef.current) / 1000)
+          ? Math.floor(
+              Math.max(
+                Date.now() - screenStartTimeRef.current - totalBackgroundTime,
+                0
+              ) / 1000
+            )
           : 0;
       AnalyticsManager.logEvent({
         eventType: eventType,
@@ -330,7 +374,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         },
       });
     },
-    [commonMixPanelProperties]
+    [commonMixPanelProperties, totalBackgroundTime]
   );
 
   const reportProfile = useCallback(
@@ -448,7 +492,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       if (localMatchData) {
         setTimeout(() => {
           navigation.navigate('Compliment', {
-            startTime: screenStartTimeRef.current,
+            startTime: Math.max(
+              screenStartTimeRef.current - totalBackgroundTime,
+              0
+            ),
             index: 0,
             section: 'PHOTO_DUMP',
             flow: from === 'FREE_MODAL' ? 'normal' : 'popular-nudge',
@@ -457,7 +504,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         }, 100);
       }
     },
-    [config, localMatchData, navigation, nudgePrompted]
+    [config, localMatchData, navigation, nudgePrompted, totalBackgroundTime]
   );
 
   const reactToMatch = useCallback(
@@ -469,10 +516,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             config.matchRecCount + (config.firstMatchRecShown ? 2 : 1),
         });
       }
-      const timeSpent =
+      const rawTimeSpent =
         screenStartTimeRef.current > 0
           ? Date.now() - screenStartTimeRef.current
           : 0;
+      const timeSpent = Math.max(rawTimeSpent - totalBackgroundTime, 0);
       setMatchFeedbackNudge({
         name: localMatchData?.otherUserProfile.firstName ?? '',
         photoUrl: localMatchData?.otherUserProfile.userMedia[0].photoUrl ?? '',
@@ -583,6 +631,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       route.params.type,
       setMatchFeedbackNudge,
       shouldNudgeToVerify,
+      totalBackgroundTime,
       updateInitData,
     ]
   );
@@ -709,13 +758,21 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           index: 0,
           nudgePrompted: false,
           section: localComplimentMeta?.complimentSection ?? 'PHOTO_DUMP',
-          startTime: screenStartTimeRef.current,
+          startTime: Math.max(
+            screenStartTimeRef.current - totalBackgroundTime,
+            0
+          ),
         });
       } else {
         pengingMatchRef.current?.navigateToPricing('COMPLIMENT');
       }
     }, 500);
-  }, [complimentCount, localComplimentMeta?.complimentSection, navigation]);
+  }, [
+    complimentCount,
+    localComplimentMeta?.complimentSection,
+    navigation,
+    totalBackgroundTime,
+  ]);
 
   const getCommonItems = useCallback((arr1: Interest[], arr2: Interest[]) => {
     const smallerList = arr1.length <= arr2.length ? arr1 : arr2;
@@ -852,6 +909,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             <PendingMatchCard
               ref={pengingMatchRef}
               isOnTop
+              backgroundTime={totalBackgroundTime}
               data={matchProfileData!}
               matchType={route.params.type}
               openUgcSheet={openUgcSheet}

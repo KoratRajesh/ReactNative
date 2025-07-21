@@ -19,4 +19,5 @@ export interface Props {
   setActionButtonY: React.Dispatch<React.SetStateAction<number>>;
   isPovCardVisible: boolean;
   startTime?: number;
+  backgroundTime?: number;
 }
