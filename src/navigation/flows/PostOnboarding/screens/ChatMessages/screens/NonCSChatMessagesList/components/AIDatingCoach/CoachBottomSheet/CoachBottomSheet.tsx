@@ -4,13 +4,8 @@ import {
   BottomSheetView,
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
-import {
-  BotIcon,
-  BottomSheetRef,
-  StyledText,
-  TopNavIconButton,
-} from '@components';
-import { colors, dimensions } from '@foundation';
+import { BotIcon, BottomSheetRef, StyledText } from '@components';
+import { borderRadii, colors, dimensions } from '@foundation';
 
 import Backdrop from '@components/oasis/BottomSheet/Backdrop';
 import ChoiceTile from './ChoiceTile/ChoiceTile';
@@ -64,13 +59,18 @@ const CoachBottomSheet = ({
           gap: 8,
         }}
       >
-        <TopNavIconButton
-          hideBorder
-          withBackground
-          colorScheme="blue"
-          icon={<BotIcon size={34} />}
-          size="xxxl"
-        />
+        <View
+          style={{
+            backgroundColor: colors.divider.dividerWhiteDiv,
+            width: dimensions[16],
+            aspectRatio: 1,
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderRadius: borderRadii.full,
+          }}
+        >
+          <BotIcon color={colors.primary.yaleBlue} size={40} />
+        </View>
         <StyledText
           variant="h4"
           style={{
@@ -133,16 +133,14 @@ const CoachBottomSheetWrapper = forwardRef<BottomSheetRef, Props>(
           <Backdrop {...props} opacity={0.4} pressBehaviour={'close'} />
         )}
         handleIndicatorStyle={{
-          backgroundColor: colors.common.white,
+          backgroundColor: colors.divider.dividerWhiteDiv,
           height: dimensions[1.5],
           marginTop: dimensions[2],
           width: dimensions[15],
         }}
         onDismiss={onDismiss}
         {...animatedProps}
-        backgroundStyle={{
-          backgroundColor: colors.background.arcticBlue,
-        }}
+        backgroundStyle={{}}
       >
         <BottomSheetView
           style={{
