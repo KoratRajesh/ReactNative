@@ -113,28 +113,26 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         (match) =>
           match.otherUserProfile.userId === data.otherUserProfile.userId
       );
-      if (!data?.otherUserProfile) return {};
+      const profileData = data?.otherUserProfile;
+      if (!profileData) return {};
       return {
         screen: variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
-        profile_completion:
-          data?.otherUserProfile?.profileCompletionPercentage ?? 0,
-        profile_verified: data?.otherUserProfile?.isProfileVerified ?? false,
-        photo_count: data?.otherUserProfile?.userMedia?.length ?? 0,
-        prompt_count: data?.otherUserProfile?.bioPromptResponses?.length ?? 0,
-        otherUserId: data?.otherUserProfile?.userId ?? -1,
+        profile_completion: profileData?.profileCompletionPercentage ?? 0,
+        profile_verified: profileData?.isProfileVerified ?? false,
+        photo_count: profileData?.userMedia?.length ?? 0,
+        prompt_count: profileData?.bioPromptResponses?.length ?? 0,
+        otherUserId: profileData?.userId ?? -1,
         myUserId: userDetails?.userId ?? -1,
         myGender: userDetails?.gender ?? '',
-        otherUserGender: data?.otherUserProfile?.gender ?? '',
+        otherUserGender: profileData?.gender ?? '',
         is_popular_profile:
-          data.otherUserProfile?.popularProfileMeta?.isPopularProfile ?? false,
+          profileData?.popularProfileMeta?.isPopularProfile ?? false,
         popular_profile_nudge_shown: profileNudgePrompted,
-        other_profile_likeness:
-          data?.otherUserProfile?.likeabilityPercentage ?? 0,
-        reactions_on_other_profile:
-          data?.otherUserProfile?.matchActionOnUserCount ?? 0,
+        other_profile_likeness: profileData?.likeabilityPercentage ?? 0,
+        reactions_on_other_profile: profileData?.matchActionOnUserCount ?? 0,
         tag_name: isRecentMatch
           ? 'new_match'
-          : data.otherUserProfile?.activityStatus
+          : profileData?.activityStatus
           ? 'active_match'
           : undefined,
         premium_interaction: data?.matchUserActions?.isSuperliked
@@ -297,7 +295,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           isFloatingButton: floatingButton,
           has_superlike_balance:
             purchasedItemsDetails?.itemsAvailable?.superlike ?? 0 > 0,
-          fromPopularProfileNudge: false, //TODO:
+          fromPopularProfileNudge: profileNudgePrompted,
         });
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
 
@@ -311,6 +309,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         logMatchEvent,
         navigateToPricing,
         onAction,
+        profileNudgePrompted,
         purchasedItemsDetails?.itemsAvailable?.superlike,
       ]
     );

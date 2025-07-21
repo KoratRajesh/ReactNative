@@ -25,7 +25,12 @@ import { dimensions } from '@foundation';
 import { getAge } from '@utils';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
-import { useFetchInitData, usePromptNudge, useUserDetailsQuery } from '@hooks';
+import {
+  useFetchAvailableItems,
+  useFetchInitData,
+  usePromptNudge,
+  useUserDetailsQuery,
+} from '@hooks';
 
 const getHasData = (field?: string | Array<unknown>) => {
   return !!field && field.length > 0;
@@ -106,11 +111,11 @@ const CardContent = ({
   const haveFreeCompliment = config?.isFreeComplimentAvailable ?? false;
 
   const { data: userDetails } = useUserDetailsQuery({});
+  const { data: availableItems } = useFetchAvailableItems();
   const logAddComplimentsEvent = useCallback(
     (section: SectionType) => {
       const time_spent =
         startTime > 0 ? Math.floor((Date.now() - startTime) / 1000) : 0;
-      const has_compliment_balance = 0;
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchRecCard,
         eventName: 'Add compliments',
@@ -134,11 +139,13 @@ const CardContent = ({
             false,
           popular_profile_nudge_shown: profileNudgePrompted,
           time_spent,
-          has_compliment_balance,
+          has_compliment_balance:
+            (availableItems?.itemsAvailable?.compliment ?? 0) > 0,
         },
       });
     },
     [
+      availableItems?.itemsAvailable?.compliment,
       data.otherUserProfile?.bioPromptResponses?.length,
       data.otherUserProfile?.gender,
       data.otherUserProfile?.isProfileVerified,
