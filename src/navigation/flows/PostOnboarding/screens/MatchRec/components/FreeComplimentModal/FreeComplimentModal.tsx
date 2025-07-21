@@ -77,8 +77,6 @@ const FreeComplimentModal = ({
           />
           <Pressable
             style={{
-              gap: dimensions[2],
-              flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'center',
               height: dimensions[10],
