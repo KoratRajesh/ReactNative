@@ -412,18 +412,20 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   const onDismissSuccessModal = () => {
     const nudgePrompted = route.params.nudgePrompted ?? false;
     const complimentedFromPopularNudge = route.params.flow === 'popular-nudge';
-    const nudgeShown = queryClient.getQueryData<LocalComplimentData>(
+    const compData = queryClient.getQueryData<LocalComplimentData>(
       QueryKeyGenerator.LocalComplimentData()
-    )?.meta?.nudgeShown;
+    );
     logComplementEvents('Complement sent', {
-      // complimented_field: compliment.section,
+      complimented_field: compData?.currentCompliment?.id ?? 'NA',
     });
 
     const timeSpent = startTime > 0 ? Date.now() - startTime : 0;
     const complimentPayload: ReactToMatchData = {
       status: 'compliment',
       matchReaction: 'compliment',
-      complimentBuyDropOffNudgeMeta: { nudgeShown: nudgeShown ?? false },
+      complimentBuyDropOffNudgeMeta: {
+        nudgeShown: compData?.meta?.nudgeShown ?? false,
+      },
 
       screenType: 'PENDING_MATCH',
       screenTimeMs: timeSpent,
