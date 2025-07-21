@@ -74,6 +74,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       matchType,
       profileNudgePrompted = false,
       startTime = 0,
+      backgroundTime = 0,
     },
     ref
   ) => {
@@ -275,7 +276,11 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     const logMatchEvent = useCallback(
       (eventName: string, properties?: Record<string, unknown>) => {
         const time_spent =
-          startTime > 0 ? Math.floor((Date.now() - startTime) / 1000) : 0;
+          startTime > 0
+            ? Math.floor(
+                Math.max(Date.now() - startTime - backgroundTime, 0) / 1000
+              )
+            : 0;
         AnalyticsManager.logEvent({
           eventType: EventEnum.MatchRecCard,
           eventName: eventName,
@@ -286,7 +291,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           },
         });
       },
-      [commonMixPanelProperties, startTime]
+      [backgroundTime, commonMixPanelProperties, startTime]
     );
 
     const superVibeMatch = useCallback(
@@ -543,6 +548,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           onTouchStart={hideActionModal}
         >
           <CardContent
+            backgroundTime={backgroundTime}
             data={data}
             isPovCardVisible={isPovCardVisible}
             matchType={matchType}

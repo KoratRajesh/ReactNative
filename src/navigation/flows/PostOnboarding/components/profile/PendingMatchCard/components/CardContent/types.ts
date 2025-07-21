@@ -18,4 +18,5 @@ export interface Props {
   setPovCardDimensions: React.Dispatch<React.SetStateAction<LayoutRectangle>>;
   isPovCardVisible: boolean;
   startTime?: number;
+  backgroundTime?: number;
 }

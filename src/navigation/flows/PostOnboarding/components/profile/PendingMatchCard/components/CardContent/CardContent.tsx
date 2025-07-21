@@ -57,6 +57,7 @@ const CardContent = ({
   setPovCardDimensions,
   isPovCardVisible,
   startTime = 0,
+  backgroundTime = 0,
 }: Props) => {
   const {
     matchDetails,
@@ -115,7 +116,11 @@ const CardContent = ({
   const logAddComplimentsEvent = useCallback(
     (section: SectionType) => {
       const time_spent =
-        startTime > 0 ? Math.floor((Date.now() - startTime) / 1000) : 0;
+        startTime > 0
+          ? Math.floor(
+              Math.max(Date.now() - startTime - backgroundTime, 0) / 1000
+            )
+          : 0;
       const profileData = data?.otherUserProfile;
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchRecCard,
@@ -144,6 +149,7 @@ const CardContent = ({
     },
     [
       availableItems?.itemsAvailable?.compliment,
+      backgroundTime,
       data?.otherUserProfile,
       haveFreeCompliment,
       profileNudgePrompted,
@@ -162,7 +168,7 @@ const CardContent = ({
           : indexToCompliment;
 
       navigation.navigate('Compliment', {
-        startTime,
+        startTime: Math.max(startTime - backgroundTime, 0),
         section,
         index: meta ? meta.index : itemIndex,
         nudgePrompted: profileNudgePrompted,
@@ -170,6 +176,7 @@ const CardContent = ({
       });
     },
     [
+      backgroundTime,
       indexToCompliment,
       logAddComplimentsEvent,
       navigation,
@@ -194,7 +201,7 @@ const CardContent = ({
       index,
       matchType,
       profileNudgePrompted,
-      startTime,
+      startTime: Math.max(startTime - backgroundTime, 0),
     });
   };
 
@@ -342,6 +349,7 @@ const CardContent = ({
         >
           <PaddedWrapper>
             <UgcMemesField
+              backgroundTime={backgroundTime}
               data={otherUserProfile.ugcUserData.profileUgcMemes.items}
               flow="match"
               matchType={matchType}

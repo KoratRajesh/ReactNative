@@ -9,7 +9,7 @@ import {
   CenterModalRef,
   ScreenFrame,
 } from '@components';
-import { Dimensions, View } from 'react-native';
+import { AppState, AppStateStatus, Dimensions, View } from 'react-native';
 import { Header, MatchSuccessModal } from './components';
 import {
   ReportFnProps,
@@ -30,7 +30,7 @@ import {
   UgcProfileSheet,
   VerifiedBottomSheet,
 } from '@navigation/flows/PostOnboarding/screens/MatchRec/components';
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { MatchReaction } from '@types';
 import { MetaInfoStorageKeys } from '@storage';
@@ -168,12 +168,45 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     }, [])
   );
 
+  const appState = useRef(AppState.currentState);
+  const backgroundStartTime = useRef<number | null>(null);
+  const [totalBackgroundTime, setTotalBackgroundTime] = useState(0);
+  useEffect(() => {
+    const handleAppStateChange = (nextAppState: AppStateStatus) => {
+      if (
+        appState.current.match(/active|inactive/) &&
+        nextAppState === 'background'
+      ) {
+        backgroundStartTime.current = Date.now();
+      }
+      if (
+        appState.current === 'background' &&
+        nextAppState.match(/active|inactive/)
+      ) {
+        if (backgroundStartTime.current) {
+          const timeSpent = Date.now() - backgroundStartTime.current;
+          setTotalBackgroundTime((prev) => prev + timeSpent);
+          backgroundStartTime.current = null;
+        }
+      }
+      appState.current = nextAppState;
+    };
+    const subscription = AppState.addEventListener(
+      'change',
+      handleAppStateChange
+    );
+    return () => {
+      subscription.remove();
+    };
+  }, [totalBackgroundTime]);
+
   const fireReactMutation = useCallback(
     async (type: MatchReaction) => {
-      const timeSpent =
+      const rawTimeSpent =
         screenStartTimeRef.current > 0
           ? Date.now() - screenStartTimeRef.current
           : 0;
+      const timeSpent = Math.max(rawTimeSpent - totalBackgroundTime, 0);
       actionRef.current = type;
       const queryData =
         queryClient.getQueryData<SchmoozedYouMatchesV2QueryData>(
@@ -219,6 +252,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       mutate,
       queryClient,
       setMatchFeedbackNudge,
+      totalBackgroundTime,
     ]
   );
 
