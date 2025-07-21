@@ -283,59 +283,32 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     },
   });
 
-  const reportProfile = useCallback(
-    (data: ReportFnProps) => {
-      if (matchProfileData) {
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.MatchRecCard,
-          eventName: 'Report Profile',
-          properties: {
-            otherUserId: matchProfileData.otherUserProfile.userId,
-            ...data,
-            matchType:
-              route.params.type === 'pending' ? 'match_rec' : 'u1_match_rec',
-          },
-        });
-      }
-      primitiveStorage.delete(MetaInfoStorageKeys.MatchRecData);
-      primitiveStorage.delete(MetaInfoStorageKeys.MatchRecTimestamp);
-      unmatchMutate({
-        userId: localMatchData?.otherUserProfile.userId ?? -1,
-        isReport: data.isReport ?? true,
-        reportedFromFlow: 'match',
-        reportReason: data.l1Reason,
-        reportSubReason: data.l2Reason,
-        reportReasonMoreText: data.otherReason,
-        isVerified: localMatchData?.otherUserProfile.isProfileVerified ?? false,
-      });
-    },
-    [
-      localMatchData?.otherUserProfile.isProfileVerified,
-      localMatchData?.otherUserProfile.userId,
-      matchProfileData,
-      route.params.type,
-      unmatchMutate,
-    ]
-  );
-
-  const onReportPress = () => reportProfileRef.current?.openL1Sheet();
-
   const commonMixPanelProperties = useMemo(() => {
-    const profileData = localMatchData?.otherUserProfile;
+    const profileData =
+      localMatchData?.otherUserProfile ?? matchProfileData?.otherUserProfile;
     if (!profileData) return {};
-    const myUserId = userDetails?.userId ?? -1;
-    const otherUserId = profileData.userId;
     return {
-      myUserId,
-      otherUserId,
+      myUserId: userDetails?.userId ?? -1,
+      myGender: userDetails?.gender ?? '',
+      otherUserId: profileData.userId ?? -1,
+      otherUserGender: profileData?.gender ?? '',
       profile_completion: profileData.profileCompletionPercentage,
       profile_verified: profileData.isProfileVerified,
       photo_count: profileData.userMedia?.length ?? 0,
       prompt_count: profileData.bioPromptResponses?.length ?? 0,
       profile_likeness: profileData.likeabilityPercentage ?? 0,
       reactions_on_profile: profileData.matchActionOnUserCount ?? 0,
+      is_popular_profile:
+        profileData?.popularProfileMeta?.isPopularProfile ?? false,
+      popular_profile_nudge_shown: nudgePrompted,
     };
-  }, [localMatchData?.otherUserProfile, userDetails?.userId]);
+  }, [
+    localMatchData?.otherUserProfile,
+    matchProfileData?.otherUserProfile,
+    nudgePrompted,
+    userDetails?.gender,
+    userDetails?.userId,
+  ]);
 
   const logEvent = useCallback(
     (
@@ -359,6 +332,38 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     },
     [commonMixPanelProperties]
   );
+
+  const reportProfile = useCallback(
+    (data: ReportFnProps) => {
+      if (matchProfileData) {
+        logEvent(EventEnum.MatchRecCard, 'Report Profile', {
+          ...data,
+          matchType:
+            route.params.type === 'pending' ? 'match_rec' : 'u1_match_rec',
+        });
+      }
+      primitiveStorage.delete(MetaInfoStorageKeys.MatchRecData);
+      primitiveStorage.delete(MetaInfoStorageKeys.MatchRecTimestamp);
+      unmatchMutate({
+        userId: localMatchData?.otherUserProfile.userId ?? -1,
+        isReport: data.isReport ?? true,
+        reportedFromFlow: 'match',
+        reportReason: data.l1Reason,
+        reportSubReason: data.l2Reason,
+        reportReasonMoreText: data.otherReason,
+        isVerified: localMatchData?.otherUserProfile.isProfileVerified ?? false,
+      });
+    },
+    [
+      localMatchData?.otherUserProfile.isProfileVerified,
+      localMatchData?.otherUserProfile.userId,
+      logEvent,
+      matchProfileData,
+      route.params.type,
+      unmatchMutate,
+    ]
+  );
+  const onReportPress = () => reportProfileRef.current?.openL1Sheet();
 
   const openPopularModal = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);

@@ -25,7 +25,12 @@ import { dimensions } from '@foundation';
 import { getAge } from '@utils';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
-import { useFetchInitData, usePromptNudge, useUserDetailsQuery } from '@hooks';
+import {
+  useFetchAvailableItems,
+  useFetchInitData,
+  usePromptNudge,
+  useUserDetailsQuery,
+} from '@hooks';
 
 const getHasData = (field?: string | Array<unknown>) => {
   return !!field && field.length > 0;
@@ -107,48 +112,40 @@ const CardContent = ({
   const haveFreeCompliment = config?.isFreeComplimentAvailable ?? false;
 
   const { data: userDetails } = useUserDetailsQuery({});
+  const { data: availableItems } = useFetchAvailableItems();
   const logAddComplimentsEvent = useCallback(
     (section: SectionType) => {
       const time_spent =
         startTime > 0 ? Math.floor((Date.now() - startTime) / 1000) : 0;
-      const has_compliment_balance = 0;
+      const profileData = data?.otherUserProfile;
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchRecCard,
         eventName: 'Add compliments',
         properties: {
           complimenting_field: section,
           type: haveFreeCompliment ? 'Free' : 'Paid',
-          otherUserId: data?.otherUserProfile?.userId ?? -1,
-          otherUserGender: data?.otherUserProfile?.gender ?? '',
+          otherUserId: profileData?.userId ?? -1,
+          otherUserGender: profileData?.gender ?? '',
           myUserId: userDetails?.userId ?? -1,
           myGender: userDetails?.gender ?? '',
-          profile_completion:
-            data?.otherUserProfile?.profileCompletionPercentage ?? 0,
-          profile_verified: data?.otherUserProfile?.isProfileVerified ?? false,
-          photo_count: data?.otherUserProfile?.userMedia?.length ?? 0,
-          prompt_count: data?.otherUserProfile?.bioPromptResponses?.length ?? 0,
-          profile_likeness: data?.otherUserProfile?.likeabilityPercentage ?? 0,
-          reactions_on_profile:
-            data?.otherUserProfile?.matchActionOnUserCount ?? 0,
+          profile_completion: profileData?.profileCompletionPercentage ?? 0,
+          profile_verified: profileData?.isProfileVerified ?? false,
+          photo_count: profileData?.userMedia?.length ?? 0,
+          prompt_count: profileData?.bioPromptResponses?.length ?? 0,
+          profile_likeness: profileData?.likeabilityPercentage ?? 0,
+          reactions_on_profile: profileData?.matchActionOnUserCount ?? 0,
           is_popular_profile:
-            data.otherUserProfile?.popularProfileMeta?.isPopularProfile ??
-            false,
+            profileData?.popularProfileMeta?.isPopularProfile ?? false,
           popular_profile_nudge_shown: profileNudgePrompted,
           time_spent,
-          has_compliment_balance,
+          has_compliment_balance:
+            (availableItems?.itemsAvailable?.compliment ?? 0) > 0,
         },
       });
     },
     [
-      data.otherUserProfile?.bioPromptResponses?.length,
-      data.otherUserProfile?.gender,
-      data.otherUserProfile?.isProfileVerified,
-      data.otherUserProfile?.likeabilityPercentage,
-      data.otherUserProfile?.matchActionOnUserCount,
-      data.otherUserProfile?.popularProfileMeta?.isPopularProfile,
-      data.otherUserProfile?.profileCompletionPercentage,
-      data.otherUserProfile?.userId,
-      data.otherUserProfile?.userMedia?.length,
+      availableItems?.itemsAvailable?.compliment,
+      data?.otherUserProfile,
       haveFreeCompliment,
       profileNudgePrompted,
       startTime,
