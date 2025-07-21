@@ -4,4 +4,6 @@ export type Props = {
   icon: FastImageProps['source'];
   title: string;
   onPress: () => void;
+  discountAvailable?: boolean;
+  discount?: number;
 };

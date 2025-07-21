@@ -34,6 +34,7 @@ export type QueryData = {
     direction: 'left' | 'right' | 'relate';
     oldScore: number;
   };
+  showWeekendOffer: boolean;
 };
 interface Options<TData>
   extends Omit<

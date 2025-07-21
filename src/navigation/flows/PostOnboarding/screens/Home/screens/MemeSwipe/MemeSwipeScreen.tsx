@@ -1,24 +1,6 @@
 import * as Haptics from 'expo-haptics';
 
-import {
-  AnalyticsManager,
-  EventEnum,
-  MemeSwipeCountManager,
-  NotificationManager,
-} from '@managers';
-import { AppState, Modal, View } from 'react-native';
 import { BottomSheet, BottomSheetRef, ScreenFrame } from '@components';
-import {
-  ContentContainer,
-  Header,
-  InsightTooltip,
-  MemeCreatorInfoBottomSheet,
-  MemeReasonBottomSheet,
-  MemeShareSheet,
-  MemeSourceInfoBottomSheet,
-  MoreOptionsBottomSheet,
-  ReportPostBottomSheet,
-} from './components';
 import {
   InterventionQueryData,
   PendingMatchQueryData,
@@ -33,27 +15,45 @@ import {
   useUserDetailsQuery,
   useViewProfileMutation,
 } from '@hooks';
+import {
+  AnalyticsManager,
+  EventEnum,
+  MemeSwipeCountManager,
+  NotificationManager,
+} from '@managers';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { QueryKeyGenerator, getCanFetchMoreMatches } from '@utils';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useIsFocused, useNavigation } from '@react-navigation/native';
+import { AppState, Modal, View } from 'react-native';
+import {
+  ContentContainer,
+  Header,
+  InsightTooltip,
+  MemeCreatorInfoBottomSheet,
+  MemeReasonBottomSheet,
+  MemeShareSheet,
+  MemeSourceInfoBottomSheet,
+  MoreOptionsBottomSheet,
+  ReportPostBottomSheet,
+} from './components';
 
-import Constants from 'expo-constants';
+import { dimensions } from '@foundation';
+import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
+import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { InsightIntroduction } from '@navigation/flows/PostOnboarding/components/InsightIntroduction';
-import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
-import { MemeShareSheetProvider } from './providers';
+import { useQueryClient } from '@providers';
 import type { MemeSwipeableItem } from '@types';
-import { NavigationProp } from './types';
-import { NewInsightSnackbar } from '../../../MemePersonalityInsights/components';
-import RushedSwipesDetected from '../../../BehaviorScore/components/RushedSwipesDetected';
+import Constants from 'expo-constants';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import { UniDirectionalSwipeDetected } from '../../../BehaviorScore/components';
-import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
-import { dimensions } from '@foundation';
+import RushedSwipesDetected from '../../../BehaviorScore/components/RushedSwipesDetected';
+import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
+import { NewInsightSnackbar } from '../../../MemePersonalityInsights/components';
+import { MemeShareSheetProvider } from './providers';
 import styles from './styles';
-import { useQueryClient } from '@providers';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
+import { NavigationProp } from './types';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -207,7 +207,18 @@ const MemeSwipeScreen = () => {
   };
 
   useEffect(() => {
-    if (interventionData?.showRushedSwipesDetected?.showIntervention) {
+    if (interventionData?.showWeekendOffer) {
+      navigation.navigate('Offersnew');
+      queryClient.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showWeekendOffer: false,
+          };
+        }
+      );
+    } else if (interventionData?.showRushedSwipesDetected?.showIntervention) {
       setOldScore(interventionData?.showRushedSwipesDetected.oldScore);
       setIsRushedSwipesDetected(true);
       queryClient.setQueryData(
@@ -245,6 +256,8 @@ const MemeSwipeScreen = () => {
     interventionData?.showUnidirectionalSwipeDetected,
     interventionData?.showRushedSwipesDetected,
     queryClient,
+    navigation,
+    interventionData?.showWeekendOffer,
   ]);
   //Finish Behavior Score Logic
 
