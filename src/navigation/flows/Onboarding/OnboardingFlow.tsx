@@ -51,7 +51,6 @@ import {
 import { NavigationProp, OnboardingFlowStackParamList, Props } from './types';
 
 import { FullGalleryAccess, ScanPhotos } from '@navigation/aiphotopicker';
-import { navigate } from '@navigation/NavigationService';
 import NetInfo from '@react-native-community/netinfo';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { preloadImages } from '@utils';
@@ -234,17 +233,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
       unsubscribe.remove();
     };
   }, [navigation]);
-  useEffect(() => {
-    // Add a small delay to ensure navigation is ready
-    const timer = setTimeout(() => {
-      navigate('AiPhotoPickerInstructions', {
-        referenceImage:
-          '/data/user/0/com.schmoozeapps.schmooze/cache/mrousavy1363748914733338298.jpg',
-      });
-    }, 2000);
 
-    return () => clearTimeout(timer);
-  }, []);
 
   // While adding new screens, arrange according to the UX flow
   return (

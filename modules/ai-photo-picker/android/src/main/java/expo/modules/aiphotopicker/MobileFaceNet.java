@@ -67,7 +67,7 @@ public class MobileFaceNet {
 
 
     public void storeEmbedding(String name, String galleryImagePath, String galleryFacePath, 
-                               String providedImagePath, String providedFacePath, float[] embedding, long timeTakenToProcessEachImage) {
+                               String providedImagePath, String providedFacePath, float[] embedding, long timeTakenToProcessEachImage, long photoTimestamp) {
         if (embeddingsBox == null) {
             System.err.println(">>storeEmbedding - embeddingsBox is null, cannot store embedding for: " + galleryImagePath);
             System.err.println(">>storeEmbedding - ObjectBox state: " + ObjectBox.get());
@@ -83,6 +83,7 @@ public class MobileFaceNet {
         embeddingEntity.embeddings = embedding.clone();
         embeddingEntity.createdAt = new Date();
         embeddingEntity.timeTakenToProcessEachImage = timeTakenToProcessEachImage;
+        embeddingEntity.photoTimestamp = photoTimestamp;
 
         embeddingsBox.put(embeddingEntity);
     }

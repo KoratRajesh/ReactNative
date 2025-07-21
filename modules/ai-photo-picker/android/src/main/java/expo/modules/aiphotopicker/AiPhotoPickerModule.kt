@@ -47,6 +47,59 @@ class AiPhotoPickerModule : Module() {
              if (data.hasKey("elapsedTimeMs")) eventData["elapsedTimeMs"] = data.getLong("elapsedTimeMs")
              if (data.hasKey("estimatedTimeRemainingMs")) eventData["estimatedTimeRemainingMs"] = data.getLong("estimatedTimeRemainingMs")
              if (data.hasKey("error")) eventData["error"] = data.getString("error")
+             
+             // Handle data field separately with better error handling
+             if (data.hasKey("data")) {
+               try {
+                 println("Data field exists, type: ${data.getType("data")}")
+                 val dataMap = data.getMap("data")
+                 
+                 // Convert WritableMap to regular Map for proper serialization
+                 val convertedData = mutableMapOf<String, Any>()
+                 if (dataMap?.hasKey("results") == true) {
+                   val resultsArray = dataMap.getArray("results")
+                   val resultsList = mutableListOf<Map<String, Any>>()
+                   
+                   resultsArray?.let { array ->
+                     for (i in 0 until array.size()) {
+                       val resultMap = array.getMap(i)
+                       val convertedResult = mutableMapOf<String, Any>()
+                       
+                       resultMap?.let { map ->
+                         // Convert each field from WritableMap to regular Map
+                         listOf("providedFacePath", "matchedFacePath", "providedImagePath", 
+                               "matchedImagePath", "score", "timeTakenToProcessEachImageInSec", 
+                               "photoTimestamp").forEach { key ->
+                           if (map.hasKey(key)) {
+                             convertedResult[key] = map.getString(key) ?: ""
+                           }
+                         }
+                         if (map.hasKey("photoQuality")) {
+                           convertedResult["photoQuality"] = emptyMap<String, Any>()
+                         }
+                       }
+                       
+                       resultsList.add(convertedResult)
+                     }
+                   }
+                   
+                   convertedData["results"] = resultsList
+                 } else {
+                   convertedData["results"] = emptyList<Map<String, Any>>()
+                 }
+                 
+                 eventData["data"] = convertedData
+                 println("Successfully converted and set data map with ${(convertedData["results"] as List<*>).size} results")
+               } catch (e: Exception) {
+                 println("Error getting data map: ${e.message}")
+                 e.printStackTrace()
+                 // Provide fallback empty data structure
+                 eventData["data"] = mapOf("results" to emptyList<Any>())
+               }
+             } else {
+               println("Data field does not exist in WritableMap")
+               eventData["data"] = mapOf("results" to emptyList<Any>())
+             }
            } catch (e: Exception) {
              eventData["message"] = "Progress update: $eventName"
              eventData["error"] = e.message

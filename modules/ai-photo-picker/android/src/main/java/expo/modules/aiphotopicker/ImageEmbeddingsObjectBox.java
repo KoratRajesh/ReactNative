@@ -21,6 +21,7 @@ public class ImageEmbeddingsObjectBox {
     public float[] embeddings;
     public Date createdAt;
     public long timeTakenToProcessEachImage;
+    public long photoTimestamp; // Timestamp when the photo was originally taken
 
 }
 

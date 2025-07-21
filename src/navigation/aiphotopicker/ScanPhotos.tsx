@@ -1,66 +1,70 @@
 import {
+  ArrowIcon,
   BackWithShaftIcon,
   OutlinedText,
   StyledText,
-  TopNavIconButton,
+  TopNavIconButton
 } from '@components';
+import FastImage from '@d11/react-native-fast-image';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { ProgressRing } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
 import { useNavigation, useRoute } from '@react-navigation/native';
+import { getPhototWithFilters } from '@utils/utility';
 import AnimatedLottieView from 'lottie-react-native';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, Image, View } from 'react-native';
+import { Animated, Image, ScrollView, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import AiPhotoPickerModule from '../../../modules/ai-photo-picker/src/AiPhotoPickerModule';
+import AiPhotoPickerModule, { EventResponse, ModuleWithEvents } from '../../../modules/ai-photo-picker/src/AiPhotoPickerModule';
 
 type RouteParams = {
   referenceImage: string;
 };
 
-interface ProgressEventData {
-  status?: string;
-  totalImages?: number;
-  totalProcessed?: number;
-  progressPercent?: number;
-  successfulProcessed?: number;
-  failedProcessed?: number;
-  remainingImages?: number;
-  elapsedTimeMs?: number;
-  estimatedTimeRemainingMs?: number;
-  error?: string;
-  message?: string;
+export type PhotoData = {
+  matchedFacePath: string;
+  matchedImagePath: string;
+  photoQuality: unknown;
+  photoTimestamp: string;
+  providedFacePath: string;
+  providedImagePath: string;
+  score: string;
+  timeTakenToProcessEachImageInSec: string;
 }
 
-interface ModuleWithEvents {
-  addListener?: (
-    eventName: string,
-    listener: (data: ProgressEventData) => void
-  ) => { remove?: () => void };
-  getPhotos: (referenceImage: string) => Promise<string[]>;
-}
+
 
 const ScanPhotos = () => {
-  const [viewType, setViewType] = useState<'first' | 'final' | 'match'>(
+  const [processedPhotos, setProcessedPhotos] = useState<unknown>(null);
+  const [firstEventReceived, setFirstEventReceived] = useState(false);
+  const [viewType, setViewType] = useState<'first' | 'final'>(
     'first'
   );
   const progressValue = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     Animated.timing(progressValue, {
-      toValue: 100,
+      toValue: 90,
       duration: 5000,
-      useNativeDriver: false, // Width animations need layout thread
+      useNativeDriver: false,
+    }).start();
+  }, [progressValue]);
+  useEffect(() => {
+    if (!firstEventReceived) return;
+    progressValue.stopAnimation();
+    Animated.timing(progressValue, {
+      toValue: 100,
+      duration: 1000,
+      useNativeDriver: false,
     }).start(() => {
-      //TODO get check if we got the first chunk
       setViewType('final');
     });
-  }, [progressValue]);
+  }, [firstEventReceived, progressValue]);
 
   const { top } = useSafeAreaInsets();
   const navigation = useNavigation();
   const route = useRoute();
   const { referenceImage = '' } = route.params as RouteParams;
-
+  const getPhotosLoading = useRef<boolean>(false);
   const handleBackPress = useCallback(() => {
     navigation.goBack();
   }, [navigation]);
@@ -72,28 +76,34 @@ const ScanPhotos = () => {
       const moduleWithEvents = AiPhotoPickerModule as ModuleWithEvents;
 
       if (moduleWithEvents.addListener) {
-        const startedSub = moduleWithEvents.addListener(
-          'FaceComparisonStarted',
-          (data: ProgressEventData) => {
-            console.log('>>Face comparison started:', data);
-          }
-        );
+        //not needed
+        // const startedSub = moduleWithEvents.addListener(
+        //   'FaceComparisonStarted',
+        //   (data: EventResponse) => {
+        //     console.log('>>Face comparison started:', data);
+        //   }
+        // );
 
         const progressSub = moduleWithEvents.addListener(
           'FaceComparisonProgress',
-          (data: ProgressEventData) => {
+          (data: EventResponse) => {
+            if (Array.isArray(data?.data?.results)) {
+              const photoWithFilters = getPhototWithFilters(data.data.results)
+              setProcessedPhotos(photoWithFilters)
+              !firstEventReceived && setFirstEventReceived(true);
+            }
             console.log('>>Progress:', data);
           }
         );
+        //not needed
+        // const errorSub = moduleWithEvents.addListener(
+        //   'FaceComparisonError',
+        //   (data: ProgressEventData) => {
+        //     console.error('Face comparison error:', data.error);
+        //   }
+        // );
 
-        const errorSub = moduleWithEvents.addListener(
-          'FaceComparisonError',
-          (data: ProgressEventData) => {
-            console.error('Face comparison error:', data.error);
-          }
-        );
-
-        subscriptions.push(startedSub, progressSub, errorSub);
+        subscriptions.push(progressSub);
       }
     } catch (error) {
       console.log('Event listeners not available:', error);
@@ -109,20 +119,28 @@ const ScanPhotos = () => {
         }
       });
     };
-  }, [progressValue]);
+  }, [progressValue, firstEventReceived]);
 
   useEffect(() => {
     const getPhotos = async () => {
+      if (!referenceImage || getPhotosLoading.current) {
+        return;
+      }
+      getPhotosLoading.current = true;
       try {
         const res = await AiPhotoPickerModule.getPhotos(referenceImage);
-        console.log('>>AiPhotoPickerModule', res);
+        if (Array.isArray(res?.data)) {
+          const photoWithFilters = getPhototWithFilters(res.data)
+          setProcesedPhotos(photoWithFilters)
+        }
       } catch (error) {
         console.error(error);
+      } finally {
+        getPhotosLoading.current = false;
       }
     };
     getPhotos();
   }, [referenceImage]);
-
   return (
     <View
       style={{
@@ -287,7 +305,7 @@ const ScanPhotos = () => {
           </View>
         </View>
       ) : (
-        <GridComponent />
+        !!Object.keys(processedPhotos || {})?.length && <GridComponent processedPhotos={processedPhotos} showLoadingFooter={getPhotosLoading.current} />
       )}
     </View>
   );
@@ -295,10 +313,192 @@ const ScanPhotos = () => {
 
 export default React.memo(ScanPhotos);
 
-const GridComponent = React.memo(() => {
+const GridComponent = React.memo(({ processedPhotos, showLoadingFooter }: { processedPhotos: unknown, showLoadingFooter: boolean }) => {
+  const [selectedYear, setSelectedYear] = useState<string | null>(Object?.keys(processedPhotos || {})?.[0] || null);
+  const years = Object.keys(processedPhotos || {});
+  const [yearDropdownVisible, setYearDropdownVisible] = useState(false);
+  useEffect(() => {
+    setSelectedYear(Object?.keys(processedPhotos || {})?.[0] || null)
+  }, [processedPhotos])
+  const [selectedQuarter, setSelectedQuarter] = useState<string | null>(null);
+  useEffect(() => {
+    if (!selectedYear) return;
+    if (processedPhotos && processedPhotos[selectedYear]) {
+      for (const [key, value] of Object.entries(processedPhotos[selectedYear])) {
+        if (Array.isArray(value) && value.length > 0) {
+          setSelectedQuarter(key);
+          break;
+        }
+      }
+    }
+  }, [selectedYear, processedPhotos]);
+  const renderFilters = useCallback((photos: unknown) => {
+    if (!photos) {
+      return null;
+    }
+    const quarters = selectedYear && photos[selectedYear] ? Object.keys(photos[selectedYear]) : [];
+    return (
+      <View style={{ width: "100%", flexDirection: "row", alignItems: "center", backgroundColor: colors.background.white }}>
+        <View style={{ padding: dimensions[4], flexDirection: "row", alignItems: "center", backgroundColor: colors.background.arcticBlue, position: 'relative' }}>
+          <Image resizeMode='contain' source={require("@assets/images/user-profile/Calendar.webp")} style={{ width: dimensions[4], height: dimensions[4], marginRight: dimensions[2] }} />
+          <StyledText style={{ color: colors.primary.yaleBlue }} variant='b2-m' onPress={() => years.length > 1 && setYearDropdownVisible((v) => !v)}>
+            {selectedYear}
+          </StyledText>
+          {years.length > 1 && (
+            <View style={{ transform: [{ rotate: yearDropdownVisible ? "-90deg" : '90deg' }], marginLeft: dimensions[2] }}>
+              <ArrowIcon color={colors.primary.yaleBlue} size={12} onPress={() => setYearDropdownVisible((v) => !v)} />
+            </View>
+          )}
+        </View>
+        {quarters.length > 0 && (
+          <ScrollView horizontal contentContainerStyle={{ paddingLeft: dimensions[4] }} showsHorizontalScrollIndicator={false}>
+            {quarters.map((quarter, index) => {
+              return (
+                <TouchableOpacity
+                  key={quarter + index}
+                  style={{ paddingHorizontal: dimensions[4], paddingVertical: dimensions[1], marginRight: dimensions[4], backgroundColor: selectedQuarter === quarter ? colors.background.tidalGreen : colors.background.white, borderWidth: 1, borderColor: selectedQuarter === quarter ? colors.greenShades.greenDull1 : colors.divider.dividerBlueDiv, borderRadius: borderRadii.lg }} onPress={() => setSelectedQuarter(quarter)}>
+                  <StyledText
+                    variant="b2-m"
+                    style={{
+                      color: selectedQuarter === quarter ? colors.common.black : colors.typography.onyx,
+                    }}
+                    onPress={() => setSelectedQuarter(quarter)}
+                  >
+                    {quarter}
+                  </StyledText>
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
+        )}
+      </View>
+    );
+  }, [selectedYear, selectedQuarter, yearDropdownVisible, years]);
+  // Get photos for the selected quarter
+  let photos: any[] = [];
+  if (
+    processedPhotos &&
+    selectedYear &&
+    selectedQuarter &&
+    processedPhotos[selectedYear] &&
+    Array.isArray(processedPhotos[selectedYear][selectedQuarter])
+  ) {
+    photos = processedPhotos[selectedYear][selectedQuarter];
+  }
   return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      <StyledText>TODO: will implement this later</StyledText>
-    </View>
+    <View style={{ flex: 1 }}>
+      {renderFilters(processedPhotos)}
+      <ScrollView contentContainerStyle={{ padding: dimensions[4] }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-start' }}>
+          {photos.map((photo, idx) => (
+            <View
+              key={photo.matchedImagePath || idx}
+              style={{
+                width: `32%`,
+                aspectRatio: 0.8,
+                marginRight: (idx + 1) % 3 === 0 ? 0 : '2%',
+                marginBottom: dimensions[4],
+                borderRadius: borderRadii.sm,
+                overflow: 'hidden',
+                borderWidth: 1,
+                borderColor: colors.divider.dividerBlueDiv,
+                backgroundColor: colors.background.white,
+              }}
+            >
+              <FastImage
+                resizeMode="cover"
+                source={{ uri: photo.matchedImagePath }}
+                style={{ width: '100%', height: '100%' }}
+              />
+            </View>
+          ))}
+        </View>
+        {/* TOOD may be we need to add more conditions here */}
+        {!!showLoadingFooter && <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-start', width: '100%' }}>
+          <View
+            style={{
+              width: `32%`,
+              aspectRatio: 0.8,
+              marginRight: '2%',
+              marginBottom: dimensions[4],
+              borderRadius: borderRadii.sm,
+              overflow: 'hidden',
+              borderWidth: 1,
+              borderColor: colors.divider.dividerBlueDiv,
+              backgroundColor: colors.background.white,
+            }}
+          >
+            <AnimatedLottieView
+              autoPlay
+              loop
+              style={{ width: '100%', height: '100%' }}
+              source={{
+                uri: 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/lotties/photo-loader-vertical.json',
+              }}
+            />
+          </View>
+          <View
+            style={{
+              width: `32%`,
+              aspectRatio: 0.8,
+              marginRight: '2%',
+              marginBottom: dimensions[4],
+              borderRadius: borderRadii.sm,
+              overflow: 'hidden',
+              borderWidth: 1,
+              borderColor: colors.divider.dividerBlueDiv,
+              backgroundColor: colors.background.white,
+            }}
+          >
+            <AnimatedLottieView
+              autoPlay
+              loop
+              style={{ width: '100%', height: '100%' }}
+              source={{
+                uri: 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/lotties/photo-loader-vertical.json',
+              }}
+            />
+          </View>
+          <View
+            style={{
+              width: `32%`,
+              aspectRatio: 0.8,
+              marginBottom: dimensions[4],
+              borderRadius: borderRadii.sm,
+              overflow: 'hidden',
+              borderWidth: 1,
+              borderColor: colors.divider.dividerBlueDiv,
+              backgroundColor: colors.background.white,
+            }}
+          >
+            <AnimatedLottieView
+              autoPlay
+              loop
+              style={{ width: '100%', height: '100%' }}
+              source={{
+                uri: 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/lotties/photo-loader-vertical.json',
+              }}
+            />
+          </View>
+        </View>}
+
+        {/* Dropdown Modal */}
+        {yearDropdownVisible ? <View style={{ position: 'absolute', top: dimensions[7], left: 0, width: 150, marginTop: dimensions[7] * -1, backgroundColor: colors.background.white, borderRadius: borderRadii.md, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.15, shadowRadius: 4, elevation: 4, zIndex: 100, overflow: "hidden" }}>
+          {years.map((year) => (
+            <StyledText
+              key={year}
+              style={{ padding: dimensions[3], color: year === selectedYear ? colors.primary.yaleBlue : colors.typography.onyx, backgroundColor: year === selectedYear ? colors.background.tidalGreen : colors.background.white }}
+              variant='b2-m'
+              onPress={() => {
+                setSelectedYear(year);
+                setYearDropdownVisible(false);
+              }}
+            >
+              {year}
+            </StyledText>
+          ))}
+        </View> : null}
+      </ScrollView >
+    </View >
   );
 });

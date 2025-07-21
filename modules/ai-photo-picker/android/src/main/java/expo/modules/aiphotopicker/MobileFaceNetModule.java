@@ -50,7 +50,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 // @ReactModule(name = MobileFaceNetModule.NAME)
 public class MobileFaceNetModule  {
     // public static final String NAME = "MobileFaceNet";
-
+    private final Double THERSHOLD = 0.35;
     private MobileFaceNet mobileFaceNet;
     private Context context;    
     // Producer-Consumer Architecture Data Structures
@@ -59,14 +59,16 @@ public class MobileFaceNetModule  {
         public final int index;
         public final String providedImagePath;
         public final String providedFacePath;
-        public final long timestamp;
+        public final long processTimestamp;
+        public final long photoTimestamp;
 
-        public ImageProcessingTask(String imagePath, int index, String providedImagePath, String providedFacePath) {
+        public ImageProcessingTask(String imagePath, int index, String providedImagePath, String providedFacePath, long photoTimestamp) {
             this.imagePath = imagePath;
             this.index = index;
             this.providedImagePath = providedImagePath;
             this.providedFacePath = providedFacePath;
-            this.timestamp = System.currentTimeMillis();
+            this.processTimestamp = System.currentTimeMillis();
+            this.photoTimestamp = photoTimestamp;
         }
     }
 
@@ -81,9 +83,10 @@ public class MobileFaceNetModule  {
         public final String providedImagePath;
         public final String providedFacePath;
         public final float similarityScore;
+        public final long photoTimestamp;
 
         public ProcessingResult(String imagePath, int index, float[] embeddings, String facePath,
-                long processingTime, boolean success, String error, String providedImagePath, String providedFacePath, float similarityScore) {
+                long processingTime, boolean success, String error, String providedImagePath, String providedFacePath, float similarityScore, long photoTimestamp) {
             this.imagePath = imagePath;
             this.index = index;
             this.embeddings = embeddings;
@@ -94,6 +97,7 @@ public class MobileFaceNetModule  {
             this.providedImagePath = providedImagePath;
             this.providedFacePath = providedFacePath;
             this.similarityScore = similarityScore;
+            this.photoTimestamp = photoTimestamp;
         }
     }
 
@@ -241,23 +245,50 @@ public class MobileFaceNetModule  {
     public MobileFaceNetModule(AssetManager assetManager, Context context) {
         // super(reactContext);
         try {
+            System.out.println(">>MobileFaceNetModule constructor started");
+            
             // Initialize ObjectBox before creating MobileFaceNet (only if not already initialized)
             if (ObjectBox.get() == null) {
                 System.out.println(">>Initializing ObjectBox with context: " + context);
-                ObjectBox.init(context);
-                System.out.println(">>ObjectBox initialized successfully: " + ObjectBox.get());
+                try {
+                    ObjectBox.init(context);
+                    System.out.println(">>ObjectBox initialized successfully: " + ObjectBox.get());
+                } catch (Exception objectBoxException) {
+                    System.err.println(">>ObjectBox initialization failed: " + objectBoxException.getMessage());
+                    objectBoxException.printStackTrace();
+                    throw objectBoxException;
+                }
             } else {
                 System.out.println(">>ObjectBox already initialized: " + ObjectBox.get());
             }
             
-            mobileFaceNet = new MobileFaceNet(assetManager);
+            System.out.println(">>Creating MobileFaceNet with assetManager: " + assetManager);
+            try {
+                mobileFaceNet = new MobileFaceNet(assetManager);
+                System.out.println(">>MobileFaceNet created successfully: " + mobileFaceNet);
+            } catch (IOException ioException) {
+                System.err.println(">>MobileFaceNet creation failed (IOException): " + ioException.getMessage());
+                ioException.printStackTrace();
+                throw ioException;
+            } catch (Exception mobileFaceNetException) {
+                System.err.println(">>MobileFaceNet creation failed (Exception): " + mobileFaceNetException.getMessage());
+                mobileFaceNetException.printStackTrace();
+                throw mobileFaceNetException;
+            }
+            
             this.context = context;
+            System.out.println(">>MobileFaceNetModule constructor completed successfully");
+            
         } catch (IOException e) {
-            System.err.println(">>Error initializing MobileFaceNetModule: " + e.getMessage());
+            System.err.println(">>MobileFaceNetModule initialization failed (IOException): " + e.getMessage());
+            System.err.println(">>This is usually due to missing or corrupted model file (facenet_512.tflite)");
             e.printStackTrace();
+            mobileFaceNet = null; // Ensure it's null for proper error handling
         } catch (Exception e) {
-            System.err.println(">>Error initializing ObjectBox: " + e.getMessage());
+            System.err.println(">>MobileFaceNetModule initialization failed (Exception): " + e.getMessage());
+            System.err.println(">>Check ObjectBox dependencies and model file existence");
             e.printStackTrace();
+            mobileFaceNet = null; // Ensure it's null for proper error handling
         }
     }
 
@@ -267,6 +298,7 @@ public class MobileFaceNetModule  {
             
             if (progressCallback != null) {
                 progressCallback.onProgress(eventName, data);
+                System.out.println(data);
             }
             
         } catch (Exception e) {
@@ -275,14 +307,26 @@ public class MobileFaceNetModule  {
         }
     }
 
-    public static List<String> getTop500ImagePaths(Context context) {
-        List<String> imagePaths = new ArrayList<>();
+    public static class ImagePathWithTimestamp {
+        public final String imagePath;
+        public final long timestamp;
+        
+        public ImagePathWithTimestamp(String imagePath, long timestamp) {
+            this.imagePath = imagePath;
+            this.timestamp = timestamp;
+        }
+    }
+
+    public static List<ImagePathWithTimestamp> getTop500ImagePaths(Context context) {
+        List<ImagePathWithTimestamp> imagePaths = new ArrayList<>();
         Uri collection = MediaStore.Images.Media.EXTERNAL_CONTENT_URI;
-        int MAX_IMAGES = 3000;
+        int MAX_IMAGES = 6000;
         String[] projection = {
                 MediaStore.Images.Media._ID,
                 MediaStore.Images.Media.DATA, // Add DATA column to get file path for filtering
-                MediaStore.Images.Media.MIME_TYPE // Add MIME_TYPE to filter image types
+                MediaStore.Images.Media.MIME_TYPE, // Add MIME_TYPE to filter image types
+                MediaStore.Images.Media.DATE_TAKEN, // Add DATE_TAKEN for when photo was captured
+                MediaStore.Images.Media.DATE_MODIFIED // Fallback if DATE_TAKEN is not available
         };
 
         String baseSelection = MediaStore.Images.Media.MIME_TYPE + " IN (?, ?, ?, ?, ?)";
@@ -311,6 +355,8 @@ public class MobileFaceNetModule  {
             if (cursor != null) {
                 int idColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media._ID);
                 int dataColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DATA);
+                int dateTakenColumn = cursor.getColumnIndex(MediaStore.Images.Media.DATE_TAKEN);
+                int dateModifiedColumn = cursor.getColumnIndex(MediaStore.Images.Media.DATE_MODIFIED);
 
                 while (cursor.moveToNext() && totalCount < MAX_IMAGES) {
                     long id = cursor.getLong(idColumn);
@@ -326,8 +372,16 @@ public class MobileFaceNetModule  {
                         continue;
                     }
 
+                    // Get timestamp - prefer DATE_TAKEN, fallback to DATE_MODIFIED
+                    long timestamp = 0;
+                    if (dateTakenColumn >= 0 && !cursor.isNull(dateTakenColumn)) {
+                        timestamp = cursor.getLong(dateTakenColumn);
+                    } else if (dateModifiedColumn >= 0 && !cursor.isNull(dateModifiedColumn)) {
+                        timestamp = cursor.getLong(dateModifiedColumn) * 1000; // Convert to milliseconds
+                    }
+
                     Uri uri = ContentUris.withAppendedId(collection, id);
-                    imagePaths.add(uri.toString());
+                    imagePaths.add(new ImagePathWithTimestamp(uri.toString(), timestamp));
                     totalCount++;
                 }
 
@@ -347,6 +401,8 @@ public class MobileFaceNetModule  {
             if (cursor != null) {
                 int idColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media._ID);
                 int dataColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DATA);
+                int dateTakenColumn = cursor.getColumnIndex(MediaStore.Images.Media.DATE_TAKEN);
+                int dateModifiedColumn = cursor.getColumnIndex(MediaStore.Images.Media.DATE_MODIFIED);
 
                 while (cursor.moveToNext() && totalCount < MAX_IMAGES) {
                     long id = cursor.getLong(idColumn);
@@ -362,8 +418,16 @@ public class MobileFaceNetModule  {
                         continue;
                     }
 
+                    // Get timestamp - prefer DATE_TAKEN, fallback to DATE_MODIFIED
+                    long timestamp = 0;
+                    if (dateTakenColumn >= 0 && !cursor.isNull(dateTakenColumn)) {
+                        timestamp = cursor.getLong(dateTakenColumn);
+                    } else if (dateModifiedColumn >= 0 && !cursor.isNull(dateModifiedColumn)) {
+                        timestamp = cursor.getLong(dateModifiedColumn) * 1000; // Convert to milliseconds
+                    }
+
                     Uri uri = ContentUris.withAppendedId(collection, id);
-                    imagePaths.add(uri.toString());
+                    imagePaths.add(new ImagePathWithTimestamp(uri.toString(), timestamp));
                     totalCount++;
                 }
             }
@@ -412,7 +476,8 @@ public class MobileFaceNetModule  {
     }
 
     private static boolean isWhatsAppMediaPath(String lowerPath) {
-        return lowerPath.contains("whatsapp");
+        return false; //TODO amir revert this
+//        return lowerPath.contains("whatsapp");
     }
 
     private static boolean isOtherUnwantedPath(String lowerPath) {
@@ -473,6 +538,11 @@ public class MobileFaceNetModule  {
 
     // @ReactMethod
     public void compare(String providedImagePath, Promise promise) {
+        if (mobileFaceNet == null) {
+            promise.reject("MODEL_NOT_INITIALIZED", "MobileFaceNet model failed to initialize. Please check logs for initialization errors.", null);
+            return;
+        }
+        
         mobileFaceNet.removeEmbeddings();
 
         try {
@@ -508,7 +578,7 @@ public class MobileFaceNetModule  {
 
             // Get gallery images
             long galleryScanStartTime = System.currentTimeMillis();
-            List<String> imagePaths = getTop500ImagePaths(context);
+            List<ImagePathWithTimestamp> imagePaths = getTop500ImagePaths(context);
             double timeTakenToScanGalleryInSec = (double) (System.currentTimeMillis() - galleryScanStartTime) / 1000;
             
             if (imagePaths == null) {
@@ -594,14 +664,20 @@ public class MobileFaceNetModule  {
 
             for (ObjectWithScore<ImageEmbeddingsObjectBox> objectWithScore : temp) {
                 WritableMap embeddingsResult = Arguments.createMap();
+
                 ImageEmbeddingsObjectBox imageEmbeddingsObjectBox = objectWithScore.get();
+                double score = objectWithScore.getScore();
+                if(score > THERSHOLD){
+                    continue;
+                }
                 embeddingsResult.putString("providedFacePath", imageEmbeddingsObjectBox.providedFacePath);
                 embeddingsResult.putString("matchedFacePath", imageEmbeddingsObjectBox.galleryFacePath);
                 embeddingsResult.putString("providedImagePath", imageEmbeddingsObjectBox.provideImagePath);
                 embeddingsResult.putString("matchedImagePath", imageEmbeddingsObjectBox.galleryImagePath);
-                embeddingsResult.putString("score", String.valueOf(objectWithScore.getScore()));
+                embeddingsResult.putString("score", String.valueOf(score));
                 embeddingsResult.putString("timeTakenToProcessEachImageInSec",
                         String.valueOf(imageEmbeddingsObjectBox.timeTakenToProcessEachImage));
+                embeddingsResult.putString("photoTimestamp", String.valueOf(imageEmbeddingsObjectBox.photoTimestamp));
                 embeddingsResult.putMap("photoQuality", Arguments.createMap()); // Placeholder
 
                 res.pushMap(embeddingsResult);
@@ -630,7 +706,7 @@ public class MobileFaceNetModule  {
             // Add producer-consumer specific metrics
             data.putInt("successfulProcessed", progressTracker.getSuccessfulProcessed());
             data.putInt("failedProcessed", progressTracker.getFailedProcessed());
-            data.putLong("totalProcessingTimeMs", progressTracker.getElapsedTime());
+//            data.putLong("totalProcessingTimeMs", progressTracker.getElapsedTime());
 
             promise.resolve(data);
 
@@ -648,7 +724,7 @@ public class MobileFaceNetModule  {
 
     // Producer: Generates tasks from image paths
     private List<CompletableFuture<Void>> startProducers(
-            List<String> imagePaths,
+            List<ImagePathWithTimestamp> imagePaths,
             BlockingQueue<ImageProcessingTask> taskQueue,
             ProcessingConfig config,
             String providedImagePath,
@@ -661,8 +737,9 @@ public class MobileFaceNetModule  {
             CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
                 try {
                     for (int j = producerId; j < imagePaths.size(); j += config.numProducers) {
+                        ImagePathWithTimestamp imagePathWithTimestamp = imagePaths.get(j);
                         ImageProcessingTask task = new ImageProcessingTask(
-                                imagePaths.get(j), j, providedImagePath, providedFacePath);
+                                imagePathWithTimestamp.imagePath, j, providedImagePath, providedFacePath, imagePathWithTimestamp.timestamp);
 
                         // Blocking put with timeout for backpressure
                         if (!taskQueue.offer(task, config.taskTimeoutMs, TimeUnit.MILLISECONDS)) {
@@ -726,7 +803,7 @@ public class MobileFaceNetModule  {
                         // Emit progress at every percent change
                         if (progressTracker.shouldEmitProgress()) {
                             emitProgressEvent("FaceComparisonProgress",
-                                    buildProgressData(progressTracker, resultQueue.size()));
+                                    buildProgressData(progressTracker,providedFaceEmbeddings));
                         }
                     }
                     System.out.println("Consumer " + consumerId + " completed");
@@ -771,7 +848,8 @@ public class MobileFaceNetModule  {
                                     result.providedImagePath, // providedImagePath - FIXED!
                                     result.providedFacePath, // providedFacePath - FIXED!
                                     result.embeddings,
-                                    result.processingTime);
+                                    result.processingTime,
+                                    result.photoTimestamp);
                         }
                     }
                 }
@@ -796,7 +874,7 @@ public class MobileFaceNetModule  {
             if (matchedImageBitmap == null) {
                 return new ProcessingResult(task.imagePath, task.index, null, null,
                         System.currentTimeMillis() - startTime, false, "Failed to load image",
-                        task.providedImagePath, task.providedFacePath, 0.0f);
+                        task.providedImagePath, task.providedFacePath, 0.0f, task.photoTimestamp);
             }
 
             // Step 2: Enhance image
@@ -809,7 +887,7 @@ public class MobileFaceNetModule  {
             if (enhancedBitmap == null) {
                 return new ProcessingResult(task.imagePath, task.index, null, null,
                         System.currentTimeMillis() - startTime, false, "Failed to enhance image",
-                        task.providedImagePath, task.providedFacePath, 0.0f);
+                        task.providedImagePath, task.providedFacePath, 0.0f, task.photoTimestamp);
             }
 
             // Step 3: Detect and crop face
@@ -820,7 +898,7 @@ public class MobileFaceNetModule  {
             if (faceResult == null || faceResult.second == null) {
                 return new ProcessingResult(task.imagePath, task.index, null, null,
                         System.currentTimeMillis() - startTime, false, "No face detected",
-                        task.providedImagePath, task.providedFacePath, 0.0f);
+                        task.providedImagePath, task.providedFacePath, 0.0f, task.photoTimestamp);
             }
 
             matchedFaceBitmap = faceResult.second;
@@ -835,19 +913,19 @@ public class MobileFaceNetModule  {
             if (embeddings.length == 0) {
                 return new ProcessingResult(task.imagePath, task.index, null, matchedFacePath,
                         System.currentTimeMillis() - startTime, false, "Empty embeddings",
-                        task.providedImagePath, task.providedFacePath, 0.0f);
+                        task.providedImagePath, task.providedFacePath, 0.0f, task.photoTimestamp);
             }
 
             float similarityScore = mobileFaceNet.getSimilarityScore(providedFaceEmbeddings, embeddings);
 
             return new ProcessingResult(task.imagePath, task.index, embeddings, matchedFacePath,
                     System.currentTimeMillis() - startTime, true, null,
-                    task.providedImagePath, task.providedFacePath, similarityScore);
+                    task.providedImagePath, task.providedFacePath, similarityScore, task.photoTimestamp);
 
         } catch (Exception e) {
             return new ProcessingResult(task.imagePath, task.index, null, null,
                     System.currentTimeMillis() - startTime, false, e.getMessage(),
-                    task.providedImagePath, task.providedFacePath, 0.0f);
+                    task.providedImagePath, task.providedFacePath, 0.0f, task.photoTimestamp);
         } finally {
             // Cleanup bitmaps
             if (matchedImageBitmap != null && !matchedImageBitmap.isRecycled()) {
@@ -889,46 +967,49 @@ public class MobileFaceNetModule  {
         }
     }
 
-    private WritableMap buildProgressData(ProgressTracker tracker, int queueSize) {
+    private WritableMap buildProgressData(ProgressTracker tracker,float[] providedFaceEmbeddings) {
         WritableMap data = Arguments.createMap();
-
         data.putInt("totalProcessed", tracker.getTotalProcessed());
         data.putInt("successfulProcessed", tracker.getSuccessfulProcessed());
         data.putInt("failedProcessed", tracker.getFailedProcessed());
         data.putInt("remainingImages", tracker.getRemainingImages());
         data.putDouble("progressPercent", tracker.getProgressPercent());
-        data.putLong("elapsedTimeMs", tracker.getElapsedTime());
-        data.putInt("queueSize", queueSize);
         data.putInt("totalImages", tracker.getTotalImages());
-
-        // Add processed photos data
-        WritableArray processedPhotos = Arguments.createArray();
-        List<ProcessingResult> results = tracker.getProcessedResults();
         
-        if (results != null) {
-            for (ProcessingResult result : results) {
-            WritableMap photoData = Arguments.createMap();
-            photoData.putString("imagePath", result.imagePath);
-            photoData.putString("facePath", result.facePath != null ? result.facePath : "");
-            photoData.putBoolean("success", result.success);
-            photoData.putLong("processingTime", result.processingTime);
-            photoData.putDouble("similarityScore", result.similarityScore);
-            if (result.error != null) {
-                photoData.putString("error", result.error);
+        WritableArray res = Arguments.createArray();
+        try {
+            List<ObjectWithScore<ImageEmbeddingsObjectBox>> temp = mobileFaceNet
+            .getStoredEmbeddings(providedFaceEmbeddings, 10);
+            
+            if (temp != null) {
+                for (ObjectWithScore<ImageEmbeddingsObjectBox> objectWithScore : temp) {
+                    WritableMap embeddingsResult = Arguments.createMap();
+
+                    ImageEmbeddingsObjectBox imageEmbeddingsObjectBox = objectWithScore.get();
+                    double score = objectWithScore.getScore();
+                    if(score > THERSHOLD){
+                        continue;
+                    }
+                    embeddingsResult.putString("providedFacePath", imageEmbeddingsObjectBox.providedFacePath);
+                    embeddingsResult.putString("matchedFacePath", imageEmbeddingsObjectBox.galleryFacePath);
+                    embeddingsResult.putString("providedImagePath", imageEmbeddingsObjectBox.provideImagePath);
+                    embeddingsResult.putString("matchedImagePath", imageEmbeddingsObjectBox.galleryImagePath);
+                    embeddingsResult.putString("score", String.valueOf(score));
+                    embeddingsResult.putString("timeTakenToProcessEachImageInSec",
+                            String.valueOf(imageEmbeddingsObjectBox.timeTakenToProcessEachImage));
+                    embeddingsResult.putString("photoTimestamp", String.valueOf(imageEmbeddingsObjectBox.photoTimestamp));
+                    embeddingsResult.putMap("photoQuality", Arguments.createMap()); // Placeholder
+
+                    res.pushMap(embeddingsResult);
+                }
             }
-            processedPhotos.pushMap(photoData);
-            }
+        } catch (Exception e) {
+            System.err.println("Error getting stored embeddings for progress: " + e.getMessage());
         }
         
-        data.putArray("processedPhotos", processedPhotos);
-
-        // Calculate ETA
-        if (tracker.getTotalProcessed() > 0) {
-            long avgTimePerImage = tracker.getElapsedTime() / tracker.getTotalProcessed();
-            long estimatedTimeRemaining = avgTimePerImage * tracker.getRemainingImages();
-            data.putLong("estimatedTimeRemainingMs", estimatedTimeRemaining);
-        }
-
+        WritableMap dataMap = Arguments.createMap();
+        dataMap.putArray("results", res);
+        data.putMap("data", dataMap);
         return data;
     }
 

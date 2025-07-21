@@ -1,12 +1,41 @@
 import { NativeModule, requireNativeModule } from 'expo';
 
+import { PhotoData } from '@navigation/aiphotopicker/ScanPhotos';
 import { AiPhotoPickerModuleEvents } from './AiPhotoPicker.types';
-
+export type EventResponse = {
+  failedProcessed?: number;
+  progressPercent?: number;
+  remainingImages?: number;
+  successfulProcessed?: number;
+  totalImages?: number;
+  totalProcessed?: number;
+  data?: {
+    results?: PhotoData[];
+  };
+};
+export interface ModuleWithEvents {
+  addListener?: (
+    eventName: string,
+    listener: (data: EventResponse) => void
+  ) => { remove?: () => void };
+  getPhotos: (referenceImage: string) => Promise<FinalResponse>;
+}
+type FinalResponse = {
+  failedProcessed?: number;
+  finalAvailableMemoryMB?: string;
+  finalMemoryUsage?: string;
+  finalProcessedImages?: number;
+  time?: string;
+  timeTakenToGetDataFromDbInSec?: string;
+  timeTakenToScanGalleryInSec?: string;
+  totalImagesProcessed?: string;
+  data?: PhotoData[];
+};
 declare class AiPhotoPickerModule extends NativeModule<AiPhotoPickerModuleEvents> {
   PI: number;
   hello(): string;
   setValueAsync(value: string): Promise<void>;
-  getPhotos:(photo1:string) => Promise<string[]>;
+  getPhotos: (photo1: string) => Promise<FinalResponse>;
 }
 
 // This call loads the native module object from the JSI.

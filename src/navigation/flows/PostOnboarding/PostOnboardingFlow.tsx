@@ -169,6 +169,7 @@ import useNavigationStateQuery from '@hooks/useNavigationStateQuery';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import { FullGalleryAccess, ScanPhotos } from '@navigation/aiphotopicker';
+import { navigate } from '@navigation/NavigationService';
 import notifee from '@notifee/react-native';
 import NetInfo from '@react-native-community/netinfo';
 import firestore from '@react-native-firebase/firestore';
@@ -2104,16 +2105,16 @@ const PostOnboardingFlow = () => {
 
   const updateMultipleChatroomData =
     (interventionData: Intervention, type: 'BFF' | 'MATCH') =>
-    (prev: ChatroomInterventionData): ChatroomInterventionData => ({
-      ...prev,
-      isMultiple: true,
-      friendsCount: type === 'BFF' ? prev.friendsCount + 1 : prev.friendsCount,
-      matchCount: type === 'MATCH' ? prev.matchCount + 1 : prev.matchCount,
-      multiplePhotos: [
-        prev.otherMeta?.otherUserUrl ?? '',
-        interventionData.modal_meta.other_meta?.other_user_pic_url ?? '',
-      ],
-    });
+      (prev: ChatroomInterventionData): ChatroomInterventionData => ({
+        ...prev,
+        isMultiple: true,
+        friendsCount: type === 'BFF' ? prev.friendsCount + 1 : prev.friendsCount,
+        matchCount: type === 'MATCH' ? prev.matchCount + 1 : prev.matchCount,
+        multiplePhotos: [
+          prev.otherMeta?.otherUserUrl ?? '',
+          interventionData.modal_meta.other_meta?.other_user_pic_url ?? '',
+        ],
+      });
 
   const handleChatroomIntervention = async ({
     interventionData,
@@ -2214,7 +2215,7 @@ const PostOnboardingFlow = () => {
     if (checkedForUXCam.current) return;
     if (!navigationState) return;
     checkedForUXCam.current = true;
-    Promise.resolve(() => setTimeout(() => {}, 2000)).then(() => {
+    Promise.resolve(() => setTimeout(() => { }, 2000)).then(() => {
       startUxCamRecordingIfEligible();
     });
   }, [navigationState, startUxCamRecordingIfEligible]);
@@ -2999,6 +3000,16 @@ const PostOnboardingFlow = () => {
       }
     }
   };
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      navigate('AiPhotoPickerInstructions', {
+        referenceImage:
+          '/data/user/0/com.schmoozeapps.schmooze/cache/mrousavy1363748914733338298.jpg',
+      });
+    }, 2000);
+
+    return () => clearTimeout(timer);
+  }, []);
 
   return (
     <BehaviorScoreToastProvider>

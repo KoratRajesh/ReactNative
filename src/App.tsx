@@ -8,7 +8,6 @@ import { useInit, useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Navigator } from '@navigation';
 import DeepLinking from '@navigation/DeepLinking';
-import { navigate } from '@navigation/NavigationService';
 import crashlytics from '@react-native-firebase/crashlytics';
 import AnimatedLottieView from 'lottie-react-native';
 import React, { useEffect } from 'react';
@@ -67,20 +66,6 @@ const App = () => {
     }
   }, [isInitComplete, userData]);
 
-  // Navigate to AiPhotoPickerInstructions screen on app start
-  useEffect(() => {
-    if (isInitComplete) {
-      // Add a small delay to ensure navigation is ready
-      const timer = setTimeout(() => {
-        navigate('AiPhotoPickerInstructions', {
-          referenceImage:
-            '/data/user/0/com.schmoozeapps.schmooze/cache/mrousavy1363748914733338298.jpg',
-        });
-      }, 2000);
-
-      return () => clearTimeout(timer);
-    }
-  }, [isInitComplete]);
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.common.white }}>

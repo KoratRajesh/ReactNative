@@ -5,7 +5,7 @@
   "entities": [
     {
       "id": "1:2502031714516752097",
-      "lastPropertyId": "9:5632274170676425691",
+      "lastPropertyId": "10:6889561355898764975",
       "name": "ImageEmbeddingsObjectBox",
       "properties": [
         {
@@ -54,6 +54,11 @@
         {
           "id": "9:5632274170676425691",
           "name": "timeTakenToProcessEachImage",
+          "type": 6
+        },
+        {
+          "id": "10:6889561355898764975",
+          "name": "photoTimestamp",
           "type": 6
         }
       ],
