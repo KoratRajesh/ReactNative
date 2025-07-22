@@ -66,8 +66,7 @@ public class MobileFaceNet {
     }
 
 
-    public void storeEmbedding(String name, String galleryImagePath, String galleryFacePath, 
-                               String providedImagePath, String providedFacePath, float[] embedding, long timeTakenToProcessEachImage, long photoTimestamp) {
+    public void storeEmbedding(String name, String galleryImagePath, float[] embedding, long timeTakenToProcessEachImage, long photoTimestamp) {
         if (embeddingsBox == null) {
             System.err.println(">>storeEmbedding - embeddingsBox is null, cannot store embedding for: " + galleryImagePath);
             System.err.println(">>storeEmbedding - ObjectBox state: " + ObjectBox.get());
@@ -77,9 +76,6 @@ public class MobileFaceNet {
         ImageEmbeddingsObjectBox embeddingEntity = new ImageEmbeddingsObjectBox();
         embeddingEntity.name = name;
         embeddingEntity.galleryImagePath = galleryImagePath;
-        embeddingEntity.galleryFacePath = galleryFacePath;
-        embeddingEntity.provideImagePath = providedImagePath;
-        embeddingEntity.providedFacePath = providedFacePath;
         embeddingEntity.embeddings = embedding.clone();
         embeddingEntity.createdAt = new Date();
         embeddingEntity.timeTakenToProcessEachImage = timeTakenToProcessEachImage;
@@ -112,7 +108,7 @@ public class MobileFaceNet {
     }
 
 
-    public float getSimilarityScore(float[] embedding1, float[] embedding2) {
+    /*public float getSimilarityScore(float[] embedding1, float[] embedding2) {
         if (embedding1 == null || embedding2 == null || embedding1.length != embedding2.length) {
             return 0.0f;
         }
@@ -124,7 +120,7 @@ public class MobileFaceNet {
         }
         
         return dotProduct;
-    }
+    }*/
 
     public float[] getEmbeddings(Bitmap bitmap) {
         Bitmap scaledBitmap = Bitmap.createScaledBitmap(bitmap, INPUT_IMAGE_SIZE, INPUT_IMAGE_SIZE, true);

@@ -2,6 +2,7 @@ import {
   ArrowIcon,
   BackWithShaftIcon,
   BaseButton,
+  BottomModal,
   CrossIcon,
   OutlinedText,
   StyledText,
@@ -18,6 +19,7 @@ import AnimatedLottieView from 'lottie-react-native';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Image, ScrollView, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import SelectDropdown from 'react-native-select-dropdown';
 import Toast from 'react-native-toast-message';
 import AiPhotoPickerModule, { EventResponse, ModuleWithEvents } from '../../../modules/ai-photo-picker/src/AiPhotoPickerModule';
 const TOTAL_IMAGES = 6
@@ -77,6 +79,7 @@ const ScanPhotos = () => {
   const route = useRoute();
   const { referenceImage = '' } = route.params as RouteParams;
   const getPhotosLoading = useRef<boolean>(false);
+  const [showLoadingFooter, setShowLoadingFooter] = useState<boolean>(false);
   const handleBackPress = useCallback(() => {
     navigation.goBack();
   }, [navigation]);
@@ -102,9 +105,9 @@ const ScanPhotos = () => {
             if (Array.isArray(data?.data?.results)) {
               const photoWithFilters = getPhototWithFilters(data.data.results)
               setProcessedPhotos(photoWithFilters)
-              !firstEventReceived && setFirstEventReceived(true);
+              !firstEventReceived && setFirstEventReceived(data.data.results.length > 0);
             }
-            console.log('>>Progress:', data);
+            console.log(">>progress", data)
           }
         );
         //not needed
@@ -166,6 +169,7 @@ const ScanPhotos = () => {
       if (!referenceImage || getPhotosLoading.current) {
         return;
       }
+      setShowLoadingFooter(true);
       getPhotosLoading.current = true;
       try {
         const res = await AiPhotoPickerModule.getPhotos(referenceImage);
@@ -177,6 +181,8 @@ const ScanPhotos = () => {
         console.error(error);
       } finally {
         getPhotosLoading.current = false;
+        !firstEventReceived && setFirstEventReceived(true);
+        setShowLoadingFooter(false);
       }
     };
     getPhotos();
@@ -345,34 +351,35 @@ const ScanPhotos = () => {
           </View>
         </View>
       ) : (
-        !!Object.keys(processedPhotos || {})?.length && <GridComponent addPhotos={addPhotos} processedPhotos={processedPhotos} removePhotos={removePhotos} selectedPhotos={selectedPhotos} showLoadingFooter={getPhotosLoading.current} />
+        !!Object.keys(processedPhotos || {})?.length && <GridComponent addPhotos={addPhotos} processedPhotos={processedPhotos} removePhotos={removePhotos} selectedPhotos={selectedPhotos} showLoadingFooter={showLoadingFooter} />
       )}
     </View>
   );
 };
 
 export default React.memo(ScanPhotos);
-
+//TODO amir you need to check what is happening with the filters
 const GridComponent = React.memo(({ processedPhotos, showLoadingFooter, selectedPhotos, addPhotos, removePhotos, onSelectPhotos }: { processedPhotos: unknown, showLoadingFooter: boolean, selectedPhotos: string[], addPhotos?: (path: string) => void, removePhotos?: (path: string) => void, onSelectPhotos?: () => void }) => {
   const [selectedYear, setSelectedYear] = useState<string | null>(Object?.keys(processedPhotos || {})?.[0] || null);
+  const photoOverlayRef = useRef(null);
+  const [selectedPhotoForOverlay, setSelectedPhotoForOverlay] = useState<unknown>(null);
   const navigation = useNavigation();
   const years = Object.keys(processedPhotos || {});
-  const [yearDropdownVisible, setYearDropdownVisible] = useState(false);
+  const [selectedQuarter, setSelectedQuarter] = useState<string | null>(processedPhotos ? Object?.keys(processedPhotos[selectedYear || ""] || {})?.[0] || null : null);
   useEffect(() => {
-    setSelectedYear(Object?.keys(processedPhotos || {})?.[0] || null)
-  }, [processedPhotos])
-  const [selectedQuarter, setSelectedQuarter] = useState<string | null>(null);
-  useEffect(() => {
-    if (!selectedYear) return;
-    if (processedPhotos && processedPhotos[selectedYear]) {
-      for (const [key, value] of Object.entries(processedPhotos[selectedYear])) {
-        if (Array.isArray(value) && value.length > 0) {
-          setSelectedQuarter(key);
-          break;
-        }
+    if (!selectedYear || !processedPhotos || !processedPhotos[selectedYear]) {
+      return;
+    }
+    const quartersOfThisYear = processedPhotos[selectedYear || ""]
+    if (quartersOfThisYear) {
+      const allQuarters = Object.keys(quartersOfThisYear)
+      if (allQuarters.length > 0 && !allQuarters.includes(selectedQuarter || "")) {
+        setSelectedQuarter(allQuarters[0])
       }
     }
-  }, [selectedYear, processedPhotos]);
+    //eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedYear])
+
   const renderFilters = useCallback((photos: unknown) => {
     if (!photos) {
       return null;
@@ -380,17 +387,68 @@ const GridComponent = React.memo(({ processedPhotos, showLoadingFooter, selected
     const quarters = selectedYear && photos[selectedYear] ? Object.keys(photos[selectedYear]) : [];
     return (
       <View style={{ width: "100%", flexDirection: "row", alignItems: "center", backgroundColor: colors.background.white }}>
-        <View style={{ padding: dimensions[4], flexDirection: "row", alignItems: "center", backgroundColor: colors.background.arcticBlue, position: 'relative' }}>
-          <Image resizeMode='contain' source={require("@assets/images/user-profile/Calendar.webp")} style={{ width: dimensions[4], height: dimensions[4], marginRight: dimensions[2] }} />
-          <StyledText style={{ color: colors.primary.yaleBlue }} variant='b2-m' onPress={() => years.length > 1 && setYearDropdownVisible((v) => !v)}>
+        {years.length > 1 ? (
+          <SelectDropdown
+            data={years}
+            defaultValue={selectedYear || 'Select Year'}
+            dropdownStyle={{
+              backgroundColor: colors.background.white,
+              borderRadius: borderRadii.md,
+              shadowColor: colors.common.black,
+              shadowOffset: { width: 0, height: 2 },
+              shadowOpacity: 0.15,
+              shadowRadius: 4,
+              elevation: 4,
+              marginTop: dimensions[13] * -1
+
+            }}
+            renderButton={(selectedItem, isOpened) => {
+              return (
+                <View style={{ padding: dimensions[4], flexDirection: "row", alignItems: "center", backgroundColor: colors.background.arcticBlue, position: 'relative' }}>
+                  <Image resizeMode='contain' source={require("@assets/images/user-profile/Calendar.webp")} style={{ width: dimensions[4], height: dimensions[4], marginRight: dimensions[2] }} />
+                  <StyledText style={{ color: colors.primary.yaleBlue }} variant='b2-m'>
+                    {selectedItem}
+                  </StyledText>
+                  {years.length > 1 && (
+                    <View style={{ transform: [{ rotate: isOpened ? "-90deg" : '90deg' }], marginLeft: dimensions[2] }}>
+                      <ArrowIcon color={colors.primary.yaleBlue} size={12} />
+                    </View>
+                  )}
+                </View>
+
+              );
+            }}
+            renderItem={(item, index, isSelected) => {
+              return (
+                <>
+                  <View style={{
+                    paddingHorizontal: dimensions[3],
+                    paddingVertical: dimensions[2],
+                    backgroundColor: isSelected ? colors.background.tidalGreen : colors.background.white,
+                  }}>
+                    <StyledText
+                      variant='b2-m'
+                      style={{
+                        color: isSelected ? colors.primary.yaleBlue : colors.typography.onyx,
+                        fontWeight: isSelected ? '500' : '400',
+                      }}
+                    >
+                      {item}
+                    </StyledText>
+                  </View>
+                  <View style={{ width: '100%', height: 1, backgroundColor: colors.divider.dividerBlueDiv }} />
+                </>
+              );
+            }}
+            onSelect={(selectedItem) => {
+              setSelectedYear(selectedItem);
+            }}
+          />
+        ) : (
+          <StyledText style={{ color: colors.primary.yaleBlue }} variant='b2-m'>
             {selectedYear}
           </StyledText>
-          {years.length > 1 && (
-            <View style={{ transform: [{ rotate: yearDropdownVisible ? "-90deg" : '90deg' }], marginLeft: dimensions[2] }}>
-              <ArrowIcon color={colors.primary.yaleBlue} size={12} onPress={() => setYearDropdownVisible((v) => !v)} />
-            </View>
-          )}
-        </View>
+        )}
         {quarters.length > 0 && (
           <ScrollView horizontal contentContainerStyle={{ paddingLeft: dimensions[4] }} showsHorizontalScrollIndicator={false}>
             {quarters.map((quarter, index) => {
@@ -414,7 +472,7 @@ const GridComponent = React.memo(({ processedPhotos, showLoadingFooter, selected
         )}
       </View>
     );
-  }, [selectedYear, selectedQuarter, yearDropdownVisible, years]);
+  }, [selectedYear, selectedQuarter, years]);
   // Get photos for the selected quarter
   let photos: unknown[] = [];
   if (
@@ -449,10 +507,15 @@ const GridComponent = React.memo(({ processedPhotos, showLoadingFooter, selected
     });
   }, [selectedPhotos, navigation, onSelectPhotos]);
 
+
+  const handleLongPress = useCallback((photo: unknown) => {
+    setSelectedPhotoForOverlay(photo)
+    photoOverlayRef.current?.present();
+  }, [])
   return (
     <View style={{ flex: 1 }}>
       {renderFilters(processedPhotos)}
-      <ScrollView contentContainerStyle={{ padding: dimensions[4] }}>
+      <ScrollView contentContainerStyle={{ padding: dimensions[4], paddingBottom: dimensions[20] }}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-start' }}>
           {photos.map((photo, idx) => (
             <TouchableOpacity
@@ -468,6 +531,7 @@ const GridComponent = React.memo(({ processedPhotos, showLoadingFooter, selected
                 borderColor: colors.divider.dividerBlueDiv,
                 backgroundColor: colors.background.white,
               }}
+              onLongPress={handleLongPress.bind(null, photo)}
               onPress={() => {
                 if (!photo) return;
                 if (selectedPhotos.includes(photo.matchedImagePath)) {
@@ -558,23 +622,6 @@ const GridComponent = React.memo(({ processedPhotos, showLoadingFooter, selected
             />
           </View>
         </View>}
-
-        {/* Dropdown Modal */}
-        {yearDropdownVisible ? <View style={{ position: 'absolute', top: dimensions[7], left: 0, width: 150, marginTop: dimensions[7] * -1, backgroundColor: colors.background.white, borderRadius: borderRadii.md, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.15, shadowRadius: 4, elevation: 4, zIndex: 100, overflow: "hidden" }}>
-          {years.map((year) => (
-            <StyledText
-              key={year}
-              style={{ padding: dimensions[3], color: year === selectedYear ? colors.primary.yaleBlue : colors.typography.onyx, backgroundColor: year === selectedYear ? colors.background.tidalGreen : colors.background.white }}
-              variant='b2-m'
-              onPress={() => {
-                setSelectedYear(year);
-                setYearDropdownVisible(false);
-              }}
-            >
-              {year}
-            </StyledText>
-          ))}
-        </View> : null}
       </ScrollView >
       <View style={{ position: 'absolute', bottom: dimensions[0], backgroundColor: colors.background.white, padding: dimensions[4], shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.15, shadowRadius: 4, elevation: 4, overflow: "visible", flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
         <ScrollView horizontal contentContainerStyle={{ overflow: "visible" }} showsHorizontalScrollIndicator={false}>
@@ -621,6 +668,15 @@ const GridComponent = React.memo(({ processedPhotos, showLoadingFooter, selected
           <BaseButton icon={<ArrowIcon color={colors.background.white} size={dimensions[3]} />} iconPosition={"right"} label={`${selectedPhotos.length}/${TOTAL_IMAGES}`} size="md" onPress={navigateToMediaPicker} />
         </View>
       </View>
+      <BottomModal ref={photoOverlayRef} innerWrapperStyle={{ backgroundColor: "transparent" }} wrapperStyle={{ justifyContent: "center" }}>
+        <PhotoOverlay photo={selectedPhotoForOverlay} />
+      </BottomModal>
     </View >
   );
 });
+
+
+
+export const PhotoOverlay = ({ photo }: { photo: unknown }) => {
+  return (<FastImage resizeMode='cover' source={{ uri: photo.matchedImagePath }} style={{ width: "100%", height: 437, borderRadius: borderRadii.sm }} />)
+}

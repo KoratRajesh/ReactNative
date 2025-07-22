@@ -16,7 +16,7 @@ import io.objectbox.annotation.VectorDistanceType;
 public class ImageEmbeddingsObjectBox {
     @Id
     public long id;
-    public String name, galleryFacePath, galleryImagePath, provideImagePath, providedFacePath;
+    public String name, galleryImagePath;
     @HnswIndex(dimensions = 512, distanceType = VectorDistanceType.DOT_PRODUCT)
     public float[] embeddings;
     public Date createdAt;

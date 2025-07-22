@@ -1,6 +1,7 @@
 // videoCache.js
 import { PhotoData } from '@navigation/aiphotopicker/ScanPhotos';
 import * as FileSystem from 'expo-file-system';
+import { Dimensions, Image } from 'react-native';
 
 // Helper function to generate a safe file name from a URL
 const getFileNameFromUrl = (url) => {
@@ -92,10 +93,10 @@ export function getPhototWithFilters(photoData: PhotoData[]) {
 
     // Create year key (handle consecutive years)
     const prevYear = year - 1;
-    const yearKey = yearFilters.includes(prevYear)
-      ? `${year} - ${prevYear}`
-      : `${year}`;
-
+    // const yearKey = yearFilters.includes(prevYear)
+    //   ? `${year} - ${prevYear}`
+    //   : `${year}`;
+    const yearKey = `${year} - ${prevYear}`;
     result[yearKey] = quarterFilters;
   });
 
@@ -229,3 +230,41 @@ export function getPhototWithFilters(photoData: PhotoData[]) {
   console.log('>>result', result);
 }
 */
+export async function getImageAutoHeightWithAspectRatio(
+  uri: string,
+  width: number = Dimensions.get('window').width
+): Promise<number> {
+  if (!uri || typeof uri !== 'string' || width <= 0) {
+    console.warn(
+      'Invalid input: URI must be a non-empty string and width must be positive'
+    );
+    return 0;
+  }
+
+  try {
+    const { width: imageWidth, height: imageHeight } = await Image.getSize(uri);
+
+    if (imageWidth <= 0 || imageHeight <= 0) {
+      console.warn(
+        'Invalid image dimensions: width and height must be positive'
+      );
+      return 0;
+    }
+
+    const imageAspectRatio = imageWidth / imageHeight;
+    const calculatedHeight = width / imageAspectRatio;
+
+    if (isNaN(calculatedHeight) || !isFinite(calculatedHeight)) {
+      console.warn('Calculated height is invalid');
+      return 0;
+    }
+
+    console.log(
+      `Image aspect ratio: ${imageAspectRatio}, Calculated height: ${calculatedHeight}`
+    );
+    return calculatedHeight;
+  } catch (error) {
+    console.error('Failed to get image size:', error);
+    return 0;
+  }
+}

@@ -5,7 +5,7 @@ import styles from './styles';
 import { BottomModalRef, Props } from './types';
 
 const BottomModal = forwardRef<BottomModalRef, Props>(
-  ({ children, onDismiss, ...props }, ref) => {
+  ({ children, onDismiss, wrapperStyle, innerWrapperStyle, ...props }, ref) => {
     const [isVisible, setIsVisible] = useState(false);
     const present = () => {
       setIsVisible(true);
@@ -35,9 +35,9 @@ const BottomModal = forwardRef<BottomModalRef, Props>(
         visible={isVisible}
         {...props}
       >
-        <View style={styles.wrapper}>
+        <View style={[styles.wrapper, wrapperStyle || {}]}>
           <Pressable style={styles.bgWrapper} onPress={onClose} />
-          <View style={styles.innerWrapper}>{children}</View>
+          <View style={[styles.innerWrapper, innerWrapperStyle || {}]}>{children}</View>
         </View>
       </Modal>
     );
