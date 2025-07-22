@@ -14,6 +14,7 @@ import {
 import {
   ComplimentNudgeSheet,
   FreeComplimentModal,
+  Get2xprofilesModal,
   PopularProfileModal,
   SchmoozedYouSheet,
   UgcProfileSheet,
@@ -157,6 +158,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     if (!localMatchData) return '';
     return localMatchData.otherUserProfile.userMedia[0].photoUrl;
   }, [localMatchData]);
+
+  //
+  const [isGet2xModalVisible, setIsGet2xModalVisible] = useState(false);
+  //
 
   const [isFreeComModalVisible, setIsFreeComModalVisible] = useState(false);
   const isPopularOrFreeModalShown = useRef(false);
@@ -420,6 +425,15 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   }, [isFreeComplimentAvailable, logEvent]);
 
   const closePopularModal = () => setIsPopularModalVisible(false);
+
+  //
+  const onPressGetTwoXProfiles = useCallback(() => {
+    setIsGet2xModalVisible(false);
+  }, []);
+  const onDismissGetTwoXProfilesModal = () => {
+    setIsGet2xModalVisible(false);
+  };
+  //
 
   //Free compliment
   const openFreeCompModal = useCallback(() => {
@@ -953,6 +967,20 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             onDismiss={onDismissFreeComplimentModal}
             onPressSchmoozeAnyway={onPressSchmoozeAnyway}
             onPressUseFreeCompliment={onPressUseFreeCompliment}
+          />
+        </Modal>
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={isGet2xModalVisible}
+        >
+          <Get2xprofilesModal
+            name={localMatchData?.otherUserProfile.firstName ?? ''}
+            uri={selfProfilePhoto}
+            userId={0}
+            onDismiss={onDismissGetTwoXProfilesModal}
+            onPressGetTwoXProfiles={onPressGetTwoXProfiles}
           />
         </Modal>
       </ScreenFrame>
