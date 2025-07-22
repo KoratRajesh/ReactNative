@@ -1,6 +1,13 @@
 import * as MediaLibrary from 'expo-media-library';
 
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Image,
+  Linking,
+  Platform,
+  Pressable,
+  View,
+} from 'react-native';
 import {
   ArrowIcon,
   CrossIcon,
@@ -11,7 +18,6 @@ import { colors, dimensions } from '@foundation';
 import { useEffect, useState } from 'react';
 import { useNavigation, useRoute } from '@react-navigation/native';
 
-import FastImage from '@d11/react-native-fast-image';
 import { FlashList } from '@shopify/flash-list';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -31,6 +37,7 @@ const AlbumPickerScreen = () => {
     paddingBottom: Math.max(dimensions[10], bottom),
     paddingTop: Math.max(top, dimensions[14]),
   };
+  const [hasLimitedAccess, setHasLimitedAccess] = useState(false);
   const route = useRoute();
   const navigation = useNavigation();
   const onSelectAlbum = route.params!['onSelectAlbum'];
@@ -40,53 +47,62 @@ const AlbumPickerScreen = () => {
       first: 2,
     });
     const getAssetUri = await MediaLibrary.getAssetInfoAsync(assets[0]);
-    // setAlbums((prev) => {
-    //   return [
-    //     {
-    //       albumAsset: assets.length > 0 ? getAssetUri.localUri ?? '' : '',
-    //       albumId: 'Recents',
-    //       albumName: 'Recents',
-    //       count: totalCount,
-    //     },
-    //     ...prev,
-    //   ];
-    // });
-    console.log('reached here');
-    MediaLibrary.getAlbumsAsync({ includeSmartAlbums: true })
-      .then(async (val) => {
-        console.log(val.length);
-        const list = [
-          {
-            albumAsset: assets.length > 0 ? getAssetUri?.localUri ?? '' : '',
-            albumId: 'Recents',
-            albumName: 'Recents',
-            count: totalCount,
-          },
-        ];
-        console.log(list);
-        for (const album of val) {
-          const a = await MediaLibrary.getAssetsAsync({
-            first: 1,
-            album,
-            sortBy: 'creationTime',
-          });
-          if (a.assets.length === 0) {
-            continue;
-          }
-          const getAssetUri = await MediaLibrary.getAssetInfoAsync(a.assets[0]);
-          list.push({
-            albumAsset: a.assets.length > 0 ? getAssetUri?.localUri ?? '' : '',
-            albumId: album.id,
-            albumName: album.title,
-            count: album.assetCount,
-          });
-        }
-        console.log(list);
-        setAlbums(list);
-      })
-      .catch((error) => {
-        console.log(error);
+
+    try {
+      console.log('reached here');
+      const albums = await MediaLibrary.getAlbumsAsync({
+        includeSmartAlbums: true,
       });
+
+      const list = [
+        {
+          albumAsset: assets.length > 0 ? getAssetUri?.localUri ?? '' : '',
+          albumId: 'Recents',
+          albumName: 'Recents',
+          count: totalCount,
+        },
+      ];
+
+      // Create an array of promises for processing albums in parallel
+      const albumPromises = albums.map(async (album) => {
+        const a = await MediaLibrary.getAssetsAsync({
+          first: 1,
+          album,
+          sortBy: 'creationTime',
+        });
+
+        if (a.assets.length === 0) {
+          return null;
+        }
+
+        let assetUri = a.assets[0].uri;
+        if (Platform.OS === 'ios') {
+          const hash = a.assets[0].uri.replace('ph://', '').split('/')[0];
+          const ext = 'jpg';
+          const changedUri = `assets-library://asset/asset.${ext}?id=${hash}&ext=${ext}`;
+          assetUri = changedUri;
+        }
+
+        return {
+          albumAsset: a.assets.length > 0 ? assetUri ?? '' : '',
+          albumId: album.id,
+          albumName: album.title,
+          count: album.assetCount,
+        };
+      });
+
+      // Wait for all album processing to complete in parallel
+      const albumResults = await Promise.all(albumPromises);
+
+      // Filter out null results and add to list
+      const validAlbums = albumResults.filter((album) => album !== null);
+      list.push(...validAlbums);
+
+      console.log(list);
+      setAlbums(list);
+    } catch (error) {
+      setHasLimitedAccess(true);
+    }
   };
 
   useEffect(() => {
@@ -153,7 +169,7 @@ const AlbumPickerScreen = () => {
                   navigation.goBack();
                 }}
               >
-                <FastImage
+                <Image
                   source={{
                     uri: item.albumAsset,
                   }}
@@ -208,6 +224,38 @@ const AlbumPickerScreen = () => {
             );
           }}
         />
+      ) : hasLimitedAccess ? (
+        <View
+          style={{
+            flex: 1,
+            justifyContent: 'center',
+            alignItems: 'center',
+            gap: dimensions[4],
+          }}
+        >
+          <StyledText
+            variant="h4"
+            style={{
+              color: colors.typography.onyx,
+            }}
+          >
+            Allow full access to see all the albums
+          </StyledText>
+          <Pressable
+            style={styles.allowAccessButton}
+            onPress={() => {
+              Linking.openSettings();
+            }}
+          >
+            <StyledText
+              style={{
+                color: colors.background.tidalGreen,
+              }}
+            >
+              Allow access
+            </StyledText>
+          </Pressable>
+        </View>
       ) : (
         <View
           style={{
