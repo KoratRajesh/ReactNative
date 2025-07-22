@@ -2,9 +2,9 @@ import * as MediaLibrary from 'expo-media-library';
 
 import { Logger, QueryKeyGenerator } from '@utils';
 
-import Constants from 'expo-constants';
-import { useInfiniteQuery } from '@tanstack/react-query';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { useInfiniteQuery } from '@tanstack/react-query';
+import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 // import ImageResizer from '@bam.tech/react-native-image-resizer';
 
@@ -23,11 +23,24 @@ export type GalleryMediaItem = {
 
 // const height = Dimensions.get('screen').width / 4;
 
-const useAlbumMediaQuery = ({ album }: { album: string }) => {
+const useAlbumMediaQuery = ({
+  album,
+  selectedPhotos,
+}: {
+  album: string;
+  selectedPhotos?: GalleryMediaItem[];
+}) => {
   const mediaQuery = useInfiniteQuery({
     queryKey: QueryKeyGenerator.AlbumMedia(album),
     queryFn: async ({ pageParam }) => {
       try {
+        if (selectedPhotos && selectedPhotos.length) {
+          return {
+            assets: selectedPhotos,
+            endCursor: undefined,
+            hasNextPage: false,
+          };
+        }
         const data = await MediaLibrary.getAssetsAsync({
           first: 100,
           album: album === 'Recents' ? undefined : album,

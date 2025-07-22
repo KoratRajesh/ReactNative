@@ -1,14 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import * as MediaLibrary from 'expo-media-library';
 
-import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  AppState,
-  AppStateStatus,
-  Linking,
-  Pressable,
-  View,
-} from 'react-native';
 import {
   BaseButton,
   BottomSheetProvider,
@@ -18,20 +10,28 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { GalleryMediaItem, useAlbumMediaQuery } from '@hooks';
 import { colors, dimensions, gridSystem } from '@foundation';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { GalleryMediaItem, useAlbumMediaQuery } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { useNavigation, useRoute } from '@react-navigation/native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  AppState,
+  AppStateStatus,
+  Linking,
+  Pressable,
+  View,
+} from 'react-native';
 
-import { CropperComponent } from './Components/CropperComponent';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { MediaBottomSheet } from './Components';
 import Toast from 'react-native-toast-message';
 import ViewShot from 'react-native-view-shot';
+import { MediaBottomSheet } from './Components';
+import { CropperComponent } from './Components/CropperComponent';
 // import { getMediaPermissionStatus } from '@utils';
-import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CroppedData } from './Components/CropperComponent/types';
+import styles from './styles';
 
 export type Props = {
   maxLimit: number;
@@ -55,9 +55,10 @@ const MediaPicker = () => {
   const maxLimit = route.params!['maxLimit'];
   const onSelectImages = route.params!['onSelectPhotos'];
   const isOnboarding = route.params!['isOnboarding'];
+  const selectedPhotos = route.params?.['selectedPhotos'] || null;
 
   // State
-  const [isPermissionAllowed, setIsPermissionAllowed] = useState(false);
+  const [isPermissionAllowed, setIsPermissionAllowed] = useState(selectedPhotos?.length ? true : false);
   const [selectedAlbum, setSelectedAlbum] = useState<string>('Recents');
   const [selectedItems, setSelectedItems] = useState<
     SelectedGalleryMediaItem[]
@@ -77,6 +78,7 @@ const MediaPicker = () => {
   const { data, fetchNextPage, isFetchingNextPage, refetch } =
     useAlbumMediaQuery({
       album: selectedAlbum,
+      selectedPhotos
     });
 
   const assets = useMemo(() => {
@@ -169,6 +171,16 @@ const MediaPicker = () => {
   useEffect(() => {
     getAlbum();
   }, [getAlbum]);
+  const useEffectCalled = useRef<boolean>(false);
+  useEffect(() => {
+    if (selectedPhotos?.length && !useEffectCalled.current) {
+      useEffectCalled.current = true;
+      selectedPhotos.forEach((item) => {
+        handleItemSelection(item)
+      })
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const memoChild = useMemo(
     () => (
@@ -211,12 +223,12 @@ const MediaPicker = () => {
           return prev.map((item) =>
             item.id === selectedItem.id
               ? {
-                  ...item,
-                  croppedURI: cropped.croppedUri || '',
-                  scale: cropped.scale,
-                  translateX: cropped.translateX,
-                  translateY: cropped.translateY,
-                }
+                ...item,
+                croppedURI: cropped.croppedUri || '',
+                scale: cropped.scale,
+                translateX: cropped.translateX,
+                translateY: cropped.translateY,
+              }
               : item
           );
         });
@@ -239,11 +251,11 @@ const MediaPicker = () => {
         prev.map((item) =>
           item.id === selectedItem.id
             ? {
-                ...item,
-                scale: scaleRef.current,
-                translateX: translationXRef.current,
-                translateY: translationYRef.current,
-              }
+              ...item,
+              scale: scaleRef.current,
+              translateX: translationXRef.current,
+              translateY: translationYRef.current,
+            }
             : item
         )
       );
@@ -547,6 +559,7 @@ const MediaPicker = () => {
                 fetchMoreItems={fetchMoreItems}
                 isFetchingNextPage={isFetchingNextPage}
                 maxLimit={maxLimit}
+                preSelectedPhotos={!!selectedPhotos?.length}
                 selectedItems={selectedItems}
                 setAlbum={setSelectedAlbum}
                 onSelectItem={handleItemSelection}

@@ -1,13 +1,6 @@
-import { ANIMATION_CONFIGS, BottomSheetModal } from '@gorhom/bottom-sheet';
 import { ArrowIcon, BottomSheetRef, Show, StyledText } from '@components';
-import {
-  ActivityIndicator,
-  Dimensions,
-  Pressable,
-  StyleSheet,
-  View,
-} from 'react-native';
 import { colors, gridSystem } from '@foundation';
+import { ANIMATION_CONFIGS, BottomSheetModal } from '@gorhom/bottom-sheet';
 import React, {
   memo,
   useCallback,
@@ -16,16 +9,23 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import {
+  ActivityIndicator,
+  Dimensions,
+  Pressable,
+  StyleSheet,
+  View,
+} from 'react-native';
 
 import FastImage from '@d11/react-native-fast-image';
-import { FlatList } from 'react-native-gesture-handler';
 import { GalleryMediaItem } from '@hooks';
-import { Image } from 'react-native';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
-import { ReduceMotion } from 'react-native-reanimated';
-import { convertBase100ToHex } from '@utils';
 import { useNavigation } from '@react-navigation/native';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { convertBase100ToHex } from '@utils';
+import { Image } from 'react-native';
+import { FlatList } from 'react-native-gesture-handler';
+import { ReduceMotion } from 'react-native-reanimated';
 const WINDOW_WIDTH = Dimensions.get('screen').width;
 type Props = {
   data: GalleryMediaItem[];
@@ -39,6 +39,7 @@ type Props = {
     croppedUri?: string;
     scale?: number;
   };
+  preSelectedPhotos?: boolean
 };
 
 interface ComponentProps {
@@ -47,6 +48,7 @@ interface ComponentProps {
   isSelected: boolean;
   selectedIndex: number;
   currentlySelected: boolean;
+  selectedItemsId?: string[];
 }
 
 const width = Dimensions.get('screen').width / 4;
@@ -198,6 +200,7 @@ const MediaBottomSheet = ({
   selectedItems,
   currentSelectedItem,
   isFetchingNextPage,
+  preSelectedPhotos = false,
   onSelectItem,
 }: Props) => {
   const bottomSheetIndex = useRef(0);
@@ -206,8 +209,8 @@ const MediaBottomSheet = ({
   const snapPoints = useMemo(
     () => [
       Dimensions.get('screen').height -
-        ((gridSystem.nestedGrid.getWidthByColumns(6) - 20) * 4) / 3 -
-        116,
+      ((gridSystem.nestedGrid.getWidthByColumns(6) - 20) * 4) / 3 -
+      116,
       Dimensions.get('screen').height - 116,
     ],
     []
@@ -267,7 +270,7 @@ const MediaBottomSheet = ({
     >
       <View style={styles.contentContainer}>
         <View style={styles.topContainer}>
-          <Pressable
+          {preSelectedPhotos ? <View /> : <Pressable
             style={{
               flexDirection: 'row',
               gap: 0,
@@ -297,7 +300,7 @@ const MediaBottomSheet = ({
             >
               <ArrowIcon color={colors.common.white} size={12} />
             </View>
-          </Pressable>
+          </Pressable>}
           <View
             style={{
               flexDirection: 'row',

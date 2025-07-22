@@ -12,11 +12,13 @@ import { borderRadii, colors, dimensions } from '@foundation';
 import { ProgressRing } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { getPhototWithFilters } from '@utils/utility';
+import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import AnimatedLottieView from 'lottie-react-native';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Image, ScrollView, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
 import AiPhotoPickerModule, { EventResponse, ModuleWithEvents } from '../../../modules/ai-photo-picker/src/AiPhotoPickerModule';
 const TOTAL_IMAGES = 6
 type RouteParams = {
@@ -34,7 +36,13 @@ export type PhotoData = {
   timeTakenToProcessEachImageInSec: string;
 }
 
-
+const OVERLAY = [
+  'rgba(256, 256, 256, 0)',
+  'rgba(256, 256, 256, 0.32)',
+  'rgba(256, 256, 256, 0.84)',
+  'rgba(256, 256, 256, 1)',
+  'rgba(256, 256, 256, 1)',
+] as const;
 
 const ScanPhotos = () => {
   const [processedPhotos, setProcessedPhotos] = useState<unknown>(null);
@@ -127,15 +135,32 @@ const ScanPhotos = () => {
   const removePhotos = useCallback((path: string) => {
     setSelectedPhotos((prev) => prev.filter((p) => p !== path));
   }, []);
+  const showLimitToast = useCallback(() => {
+    const maxLimit = TOTAL_IMAGES;
+    Toast.show({
+      type: 'limitToast',
+      position: 'bottom',
+      autoHide: true,
+      visibilityTime: 2000,
+      props: {
+        text: `You can select maximum ${maxLimit} photos`,
+      },
+    });
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+  }, []);
   const addPhotos = useCallback((path: string) => {
     setSelectedPhotos((prev) => {
       if (prev.includes(path)) {
         return prev.filter((p) => p !== path);
       } else {
+        if (prev.length >= TOTAL_IMAGES) {
+          showLimitToast();
+          return prev;
+        }
         return [...prev, path];
       }
     });
-  }, []);
+  }, [showLimitToast]);
   useEffect(() => {
     const getPhotos = async () => {
       if (!referenceImage || getPhotosLoading.current) {
@@ -328,8 +353,9 @@ const ScanPhotos = () => {
 
 export default React.memo(ScanPhotos);
 
-const GridComponent = React.memo(({ processedPhotos, showLoadingFooter, selectedPhotos, addPhotos, removePhotos }: { processedPhotos: unknown, showLoadingFooter: boolean, selectedPhotos: string[], addPhotos: (path: string) => void, removePhotos: (path: string) => void }) => {
+const GridComponent = React.memo(({ processedPhotos, showLoadingFooter, selectedPhotos, addPhotos, removePhotos, onSelectPhotos }: { processedPhotos: unknown, showLoadingFooter: boolean, selectedPhotos: string[], addPhotos?: (path: string) => void, removePhotos?: (path: string) => void, onSelectPhotos?: () => void }) => {
   const [selectedYear, setSelectedYear] = useState<string | null>(Object?.keys(processedPhotos || {})?.[0] || null);
+  const navigation = useNavigation();
   const years = Object.keys(processedPhotos || {});
   const [yearDropdownVisible, setYearDropdownVisible] = useState(false);
   useEffect(() => {
@@ -400,6 +426,29 @@ const GridComponent = React.memo(({ processedPhotos, showLoadingFooter, selected
   ) {
     photos = processedPhotos[selectedYear][selectedQuarter];
   }
+  const navigateToMediaPicker = useCallback(async () => {
+    const assets = await Promise.all(
+      selectedPhotos.map(async photo => {
+        const dimensions = await Image.getSize(photo);
+        return {
+          height: dimensions.height,
+          width: dimensions.width,
+          uri: photo,
+          fileName: '',
+          id: Math.random().toString() + Date.now(),
+        };
+      })
+    );
+    //eslint-disable-next-line react-hooks/exhaustive-deps
+    navigation.navigate('MediaPicker', {
+      photos: selectedPhotos,
+      isOnboarding: false,
+      selectedPhotos: assets,
+      onSelectPhotos: onSelectPhotos,
+      maxLimit: TOTAL_IMAGES
+    });
+  }, [selectedPhotos, navigation, onSelectPhotos]);
+
   return (
     <View style={{ flex: 1 }}>
       {renderFilters(processedPhotos)}
@@ -420,14 +469,11 @@ const GridComponent = React.memo(({ processedPhotos, showLoadingFooter, selected
                 backgroundColor: colors.background.white,
               }}
               onPress={() => {
-                console.log(">>here")
-                setTimeout(() => {
-                  console.log(">>here", selectedPhotos)
-                }, 1000)
+                if (!photo) return;
                 if (selectedPhotos.includes(photo.matchedImagePath)) {
-                  removePhotos(photo.matchedImagePath);
+                  removePhotos && removePhotos(photo.matchedImagePath);
                 } else {
-                  addPhotos(photo.matchedImagePath);
+                  addPhotos && addPhotos(photo.matchedImagePath);
                 }
               }}
             >
@@ -530,7 +576,7 @@ const GridComponent = React.memo(({ processedPhotos, showLoadingFooter, selected
           ))}
         </View> : null}
       </ScrollView >
-      <View style={{ position: 'absolute', bottom: dimensions[0], left: dimensions[0], right: dimensions[0], backgroundColor: colors.background.white, padding: dimensions[4], shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.15, shadowRadius: 4, elevation: 4, overflow: "visible", flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+      <View style={{ position: 'absolute', bottom: dimensions[0], backgroundColor: colors.background.white, padding: dimensions[4], shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.15, shadowRadius: 4, elevation: 4, overflow: "visible", flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
         <ScrollView horizontal contentContainerStyle={{ overflow: "visible" }} showsHorizontalScrollIndicator={false}>
 
           {Array(6).fill(null).map((_, index) => {
@@ -563,16 +609,17 @@ const GridComponent = React.memo(({ processedPhotos, showLoadingFooter, selected
             );
           })}
         </ScrollView>
-        {/* TODO amir fix this later */}
         <LinearGradient
-          colors={['#FFFFFF', 'rgba(255, 255, 255, 0.8)', 'rgba(255, 255, 255, 0.52)', 'rgba(255, 255, 255, 0)']}
+          colors={OVERLAY}
           end={{ x: 1, y: 0 }}
-          locations={[0, 0.3977, 0.68, 1]}
+          locations={[0, 0.15, 0.3, 0.5, 1]}
           start={{ x: 0, y: 0 }}
-          style={{ paddingHorizontal: dimensions[4] }}
-        >
-          <BaseButton label={`${selectedPhotos.length}/${TOTAL_IMAGES}`} size="md" onPress={() => { }} />
-        </LinearGradient>
+          style={{ position: "absolute", top: 0, bottom: 0, right: 100, width: dimensions[10] }}
+        />
+        <View style={{ alignItems: "flex-end", justifyContent: "flex-end" }}>
+
+          <BaseButton icon={<ArrowIcon color={colors.background.white} size={dimensions[3]} />} iconPosition={"right"} label={`${selectedPhotos.length}/${TOTAL_IMAGES}`} size="md" onPress={navigateToMediaPicker} />
+        </View>
       </View>
     </View >
   );
