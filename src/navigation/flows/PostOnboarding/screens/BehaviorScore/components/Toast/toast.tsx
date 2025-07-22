@@ -32,7 +32,7 @@ const gradientBg = [
   'rgba(0, 0, 0, 0.5)',
   'rgba(0, 0, 0, 0.1)',
   'rgba(0, 0, 0, 0)',
-];
+] as const;
 type BehaviorScoreToastProps = {
   title: string;
   localImage: number;
@@ -44,6 +44,7 @@ type BehaviorScoreToastProps = {
   increasedBy?: number;
   highlightedWords?: string[];
   onTapToast: () => void;
+  isAnimationEnabled?: boolean;
 };
 
 const BehaviorScoreToast = ({
@@ -57,6 +58,7 @@ const BehaviorScoreToast = ({
   increasedBy,
   highlightedWords = [],
   onTapToast,
+  isAnimationEnabled = true,
 }: BehaviorScoreToastProps) => {
   const { top } = useSafeAreaInsets();
   const [showSaperator, setShowSaperator] = useState(false);
@@ -69,18 +71,21 @@ const BehaviorScoreToast = ({
     translateY.value = withSpring(0, { damping: 20, stiffness: 100 });
     opacity.value = withTiming(1, { duration: 300 });
 
-    const timer = setTimeout(() => {
-      setShowSaperator(true);
-      const windowWidth = Dimensions.get('window').width;
-      const targetWidth = windowWidth - 32;
-      textWidth.value = withSpring(targetWidth, {
-        damping: 20,
-        stiffness: 100,
-      });
-    }, 2000);
+    const timer = setTimeout(
+      () => {
+        setShowSaperator(true);
+        const windowWidth = Dimensions.get('window').width;
+        const targetWidth = windowWidth - 32;
+        textWidth.value = withSpring(targetWidth, {
+          damping: 20,
+          stiffness: 100,
+        });
+      },
+      isAnimationEnabled ? 2000 : 0
+    );
 
     return () => clearTimeout(timer);
-  }, [opacity, translateY, textWidth]);
+  }, [opacity, translateY, textWidth, isAnimationEnabled]);
 
   const [newScore, setNewScore] = useState<number>(progress);
   useEffect(() => {
@@ -109,7 +114,7 @@ const BehaviorScoreToast = ({
     const timer = setTimeout(() => {
       requestAnimationFrame(step);
       setShowUpDown(true);
-    }, 1500);
+    }, 1000);
     return () => clearTimeout(timer);
   }, [increasedBy, progress]);
 
@@ -217,6 +222,7 @@ const BehaviorScoreToast = ({
                   color={colors.greenShades.gShadesGreen_1}
                   completePercent={progress}
                   increasedBy={increasedBy}
+                  showAnimation={false}
                 >
                   <LinearGradient
                     colors={['#03253A', '#093B5D']}

@@ -21,7 +21,9 @@ import { colors, dimensions } from '@foundation';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FueWrapper } from '../../components';
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
+import { useToastStore } from '../BehaviorScore/components/Toast/useToastStore';
 
 const gradientColors = ['#C8E6FA', '#E7F4FD'];
 
@@ -87,6 +89,16 @@ const MatchScreenFUE = ({ navigation }: Props) => {
       })
     );
   };
+
+  const { setScreenOpen } = useToastStore();
+  useFocusEffect(
+    useCallback(() => {
+      setScreenOpen(true);
+      return () => {
+        setScreenOpen(false);
+      };
+    }, [setScreenOpen])
+  );
 
   return (
     <ScreenFrame colors={gradientColors}>

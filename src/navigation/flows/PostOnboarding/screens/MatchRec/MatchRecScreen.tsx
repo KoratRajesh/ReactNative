@@ -59,6 +59,7 @@ import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import styles from './styles';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useToastStore } from '../BehaviorScore/components/Toast/useToastStore';
 
 const BACKGROUND = [colors.background.tidalGreen, colors.background.tidalGreen];
 
@@ -164,6 +165,16 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     useCallback(() => {
       if (!screenStartTimeRef.current) screenStartTimeRef.current = Date.now();
     }, [])
+  );
+
+  const { setScreenOpen } = useToastStore();
+  useFocusEffect(
+    useCallback(() => {
+      setScreenOpen(true);
+      return () => {
+        setScreenOpen(false);
+      };
+    }, [setScreenOpen])
   );
 
   const shouldNudgeToVerify = useMemo(() => {

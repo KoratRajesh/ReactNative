@@ -27,6 +27,7 @@ const BehaviorScoreToastProvider: React.FC<BehaviorScoreToastProviderProps> = ({
 
   const handleDismiss = () => {
     behaviorScoreToast.hide();
+    toastState.config?.onDismiss();
   };
 
   return (
@@ -39,6 +40,7 @@ const BehaviorScoreToastProvider: React.FC<BehaviorScoreToastProviderProps> = ({
             highlightedWords={toastState.config.highlightedWords}
             imageIconStyle={toastState.config.imageIconStyle}
             increasedBy={toastState.config.increasedBy}
+            isAnimationEnabled={toastState.config.isAnimationEnabled}
             localImage={toastState.config.localImage || 0}
             progress={toastState.config.progress}
             remoteImage={toastState.config.remoteImage || ''}

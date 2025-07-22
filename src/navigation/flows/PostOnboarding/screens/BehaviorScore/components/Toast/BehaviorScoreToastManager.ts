@@ -11,6 +11,8 @@ export interface BehaviorScoreToastConfig {
   increasedBy?: number;
   highlightedWords: string[];
   onTapToast: () => void;
+  onDismiss: () => void;
+  isAnimationEnabled?: boolean;
 }
 
 export interface BehaviorScoreToastState {

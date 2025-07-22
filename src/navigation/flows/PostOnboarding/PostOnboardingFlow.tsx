@@ -190,6 +190,7 @@ import Offersnew from './screens/Monetization/screens/Offersnew';
 import { PaymentErrorModal } from './screens/Monetization/screens/Pricing/components';
 import PreferencesScreen from './screens/Preferences';
 import { PreferenceTypes } from './screens/Preferences/types';
+import { useToastStore } from './screens/BehaviorScore/components/Toast/useToastStore';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
 const hideSYSuccessToast = [
@@ -2864,6 +2865,7 @@ const PostOnboardingFlow = () => {
   };
 
   const { data: scoreData, refetch: updateScore } = useBehaviourScore();
+  const { showToastOrQueue, onToastDismissed } = useToastStore();
   const showBehaviourScoreToast = async (interventionData: Intervention) => {
     const oldScore = scoreData?.userBehaviourScore ?? 0;
     if (
@@ -2875,15 +2877,19 @@ const PostOnboardingFlow = () => {
           ? 'rage swipe warning appeared'
           : 'uni swipe warning appeared'
       );
-      behaviorScoreToast.show({
-        title: interventionData.modal_meta.title,
-        progress: oldScore,
-        localImage: require('@assets/images/behaviour-score/warning.webp'),
-        duration: 8000,
-        imageIconStyle: { width: 30, height: 30 },
-        onTapToast: openBehaviourScore,
-        highlightedWords:
-          interventionData.modal_meta?.other_meta?.highlighted_words ?? [],
+      showToastOrQueue(() => {
+        behaviorScoreToast.show({
+          isAnimationEnabled: false,
+          title: interventionData.modal_meta.title,
+          progress: oldScore,
+          localImage: require('@assets/images/behaviour-score/warning.webp'),
+          duration: 8000,
+          imageIconStyle: { width: 30, height: 30 },
+          onTapToast: openBehaviourScore,
+          highlightedWords:
+            interventionData.modal_meta?.other_meta?.highlighted_words ?? [],
+          onDismiss: onToastDismissed,
+        });
       });
     } else {
       if (
@@ -2930,6 +2936,7 @@ const PostOnboardingFlow = () => {
         const progress = newScore - diff;
 
         let icon: undefined | number = undefined;
+        let animate: boolean = true;
         if (interventionData.subtype === 'MIN_DAILY_SWIPES_DETECTED') {
           sendEvent('10+ meme swiped appeared');
         } else if (interventionData.subtype === 'RAGE_SWIPE_REVERSED') {
@@ -2951,6 +2958,7 @@ const PostOnboardingFlow = () => {
         } else if (interventionData.subtype === 'FAILED_VERIFICATION_WARNING') {
           sendEvent('failed verification attempt warning appeared');
           icon = require('@assets/images/behaviour-score/warning.webp');
+          animate = false;
         } else if (interventionData.subtype === 'PERFECT_AGE_RANGE') {
           sendEvent('picked ideal age range appeared');
         } else if (interventionData.subtype === 'WIDE_AGE_GAP') {
@@ -2960,16 +2968,20 @@ const PostOnboardingFlow = () => {
         } else if (interventionData.subtype === 'VERIFICATION_SUCCESS') {
           sendEvent('verification success appeared');
         }
-        behaviorScoreToast.show({
-          title: interventionData.modal_meta.title,
-          progress: progress,
-          increasedBy: diff,
-          duration: 8000,
-          localImage: icon,
-          imageIconStyle: { width: 30, height: 30 },
-          onTapToast: openBehaviourScore,
-          highlightedWords:
-            interventionData.modal_meta?.other_meta?.highlighted_words ?? [],
+        showToastOrQueue(() => {
+          behaviorScoreToast.show({
+            isAnimationEnabled: animate,
+            title: interventionData.modal_meta.title,
+            progress: progress,
+            increasedBy: diff,
+            duration: animate ? 8000 : 6000,
+            localImage: icon,
+            imageIconStyle: { width: 30, height: 30 },
+            onTapToast: openBehaviourScore,
+            highlightedWords:
+              interventionData.modal_meta?.other_meta?.highlighted_words ?? [],
+            onDismiss: onToastDismissed,
+          });
         });
       }
     }
@@ -2979,17 +2991,7 @@ const PostOnboardingFlow = () => {
     behaviorScoreToast.hide();
     navigation.navigate('BehaviorScore', { screen: 'BehaviorScoreHome' });
   };
-  /*useEffect(() => {
-    // navigation.navigate('Monetization', {
-    //   screen: 'Offer',
-    //   params: {
-    //     groupType: 'SUBSCRIPTION',
-    //     flow: 'PREMIUM_NUDGE',
-    //     source: 'Offer Intervention',
-    //   },
-    // });
-    navigation.navigate('Offersnew');
-  }, [])*/
+
   return (
     <BehaviorScoreToastProvider>
       <BottomSheetProvider>
