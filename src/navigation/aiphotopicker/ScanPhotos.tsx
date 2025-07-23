@@ -549,13 +549,26 @@ const GridComponent = React.memo(({ processedPhotos, showLoadingFooter, selected
         };
       })
     );
+    if (!assets.length) {
+      Toast.show({
+        type: 'limitToast',
+        position: 'bottom',
+        autoHide: true,
+        visibilityTime: 2000,
+        props: {
+          text: `select at least one photo`,
+        },
+      });
+      return
+    }
     //eslint-disable-next-line react-hooks/exhaustive-deps
     navigation.navigate('MediaPicker', {
       photos: selectedPhotos,
       isOnboarding: false,
       selectedPhotos: assets,
       onSelectPhotos: onSelectPhotos,
-      maxLimit: maxLimit
+      maxLimit: maxLimit,
+      flow: 'aiphotopicker'
     });
   }, [selectedPhotos, navigation, onSelectPhotos, maxLimit]);
 

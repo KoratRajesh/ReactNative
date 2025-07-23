@@ -13,7 +13,7 @@ import {
 import { colors, dimensions, gridSystem } from '@foundation';
 import { GalleryMediaItem, useAlbumMediaQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { StackActions, useNavigation, useRoute } from '@react-navigation/native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AppState,
@@ -29,6 +29,7 @@ import ViewShot from 'react-native-view-shot';
 import { MediaBottomSheet } from './Components';
 import { CropperComponent } from './Components/CropperComponent';
 // import { getMediaPermissionStatus } from '@utils';
+import { POP_PAGES } from '@navigation/aiphotopicker/AiPhotoPickerInstructions';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CroppedData } from './Components/CropperComponent/types';
 import styles from './styles';
@@ -333,11 +334,12 @@ const MediaPicker = () => {
     });
 
     onSelectImages([...urls]);
-    navigation.goBack();
     if (flow === 'aiphotopicker') {
+      navigation.dispatch(StackActions.pop(POP_PAGES));
+    } else {
       navigation.goBack();
     }
-  }, [selectedItems, isOnboarding, onSelectImages, navigation]);
+  }, [selectedItems, isOnboarding, onSelectImages, navigation, flow]);
 
   const handleGoBack = useCallback(() => {
     navigation.goBack();

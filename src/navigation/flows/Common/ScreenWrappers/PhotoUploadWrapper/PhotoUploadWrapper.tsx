@@ -1,21 +1,20 @@
 import * as Crypto from 'expo-crypto';
 
-import { Alert, ImageBackground, Linking, Modal, View } from 'react-native';
-import { AnalyticsManager, EventEnum } from '@managers';
+import { uploadImageToS3, uploadInstagramImageToCloudinary } from '@api';
 import {
-  PrimaryButton,
   BottomModal,
   BottomModalRef,
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
+  IconButton,
+  PlusIcon,
+  PrimaryButton,
   ScreenFrame,
   Show,
   StyledText,
-  IconButton,
-  PlusIcon,
 } from '@components';
-import { InitData, UserMedia, UserProfile } from '@types';
+import { borderRadii, colors, dimensions } from '@foundation';
 import {
   InstagramMediaItem,
   useFetchInitData,
@@ -24,6 +23,15 @@ import {
   useUserDetailsQuery,
   useUserMediaMutation,
 } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  PhotoApprovalModal,
+  ProfileProgressBar,
+} from '@navigation/flows/Onboarding/components';
+import firestore, {
+  FirebaseFirestoreTypes,
+} from '@react-native-firebase/firestore';
+import { InitData, UserMedia, UserProfile } from '@types';
 import {
   Logger,
   QueryKeyGenerator,
@@ -31,41 +39,34 @@ import {
   getAge,
   getProfilePicFromGallery,
 } from '@utils';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Alert, ImageBackground, Linking, Modal, View } from 'react-native';
 import {
   MenuSheetContent,
   PhotoAssistantModal,
   PhotoPicker,
   PhotoRender,
 } from './components';
-import {
-  PhotoApprovalModal,
-  ProfileProgressBar,
-} from '@navigation/flows/Onboarding/components';
-import { borderRadii, colors, dimensions } from '@foundation';
-import firestore, {
-  FirebaseFirestoreTypes,
-} from '@react-native-firebase/firestore';
-import { uploadImageToS3, uploadInstagramImageToCloudinary } from '@api';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { IncognitoOnModal } from '@navigation/flows/PostOnboarding/components';
-import { InstagramPhotosScreen } from '@navigation/flows/Onboarding/screens';
-import type { Props } from './types';
-import { ScrollView } from 'react-native-gesture-handler';
-import Toast from 'react-native-toast-message';
-import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
-import crashlytics from '@react-native-firebase/crashlytics';
-import { styles } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/styles';
-import { useCameraPermission } from 'react-native-vision-camera';
-import { useIsFocused } from '@react-navigation/native';
-import usePhotoQuery from './hooks/useSelectedGalleryPhotos/usePhotosQuery';
-import { useProfileProgress } from '@navigation/flows/Onboarding/hooks';
-import { useQueryClient } from '@providers';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Positions } from '@components/shared/SortableList/config';
 import FastImage from '@d11/react-native-fast-image';
 import { useFeatureValue } from '@growthbook/growthbook-react';
+import { navigate } from '@navigation';
 import OptionsModal from '@navigation/aiphotopicker/OptionsModal';
+import { styles } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/styles';
+import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
+import { useProfileProgress } from '@navigation/flows/Onboarding/hooks';
+import { InstagramPhotosScreen } from '@navigation/flows/Onboarding/screens';
+import { IncognitoOnModal } from '@navigation/flows/PostOnboarding/components';
+import { useQueryClient } from '@providers';
+import crashlytics from '@react-native-firebase/crashlytics';
+import { useIsFocused } from '@react-navigation/native';
+import { ScrollView } from 'react-native-gesture-handler';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
+import { useCameraPermission } from 'react-native-vision-camera';
+import usePhotoQuery from './hooks/useSelectedGalleryPhotos/usePhotosQuery';
+import type { Props } from './types';
 const PhotoUploadScreen = ({
   incognitoStatus,
   navigateToMediaPicker,
@@ -77,7 +78,6 @@ const PhotoUploadScreen = ({
 }: Props) => {
   const optionsModalRef = useRef<BottomModalRef>(null);
   const userType = useFeatureValue('onboarding-photo-upload', 0);
-  console.log('userType', userType);
   const queryClient = useQueryClient();
   const { top } = useSafeAreaInsets();
   const isFocused = useIsFocused();
@@ -776,7 +776,6 @@ const PhotoUploadScreen = ({
     onPressPlusButton();
   };
   const handlePlusButtonPress = () => {
-    //TODO aamir handle aipicker
     optionsModalRef.current?.present();
   };
 
@@ -796,7 +795,7 @@ const PhotoUploadScreen = ({
         isLoading={isLoading || isRearranging}
         selectedPhotos={selectedPhotos}
         updatePhoto={onPressEditButton}
-        onPressPlusBotton={onPressPlusButton}
+        onPressPlusBotton={handlePlusButtonPress}
         onShuffleImages={debouncedShuffle}
       />
     );
@@ -953,7 +952,9 @@ const PhotoUploadScreen = ({
         ref={optionsModalRef}
         onAiPhotoPress={() => {
           optionsModalRef.current?.dismiss();
-          // TODO navigate to select photo screen
+          navigate('AiPhotoPickerInstructions', {
+            maxLimit: 6
+          });
         }}
         onGalleryPress={() => {
           optionsModalRef.current?.dismiss();
@@ -1004,7 +1005,7 @@ const PhotoRenderLarge = ({
         <IconButton
           icon={<PlusIcon />}
           size="lg"
-          onPress={onPressPlusBotton || (() => {})}
+          onPress={onPressPlusBotton || (() => { })}
         />
       </ImageBackground>
     </View>

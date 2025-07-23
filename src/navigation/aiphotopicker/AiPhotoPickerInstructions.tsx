@@ -49,7 +49,7 @@ const aboutPhotoPicker = [
     image: require('@assets/images/aiphotopicker/Device.png'),
   },
 ];
-
+export let POP_PAGES = 1;
 const AiPhotoPickerInstructions: React.FC = () => {
   const backToPreviousModalRef = useRef<BottomModalRef>(null);
   const navigation = useNavigation();
@@ -72,11 +72,13 @@ const AiPhotoPickerInstructions: React.FC = () => {
       );
       const permissionGranted = status === 'granted';
       if (permissionGranted) {
+        POP_PAGES = 3;
         navigate('ScanPhotos', {
           referenceImage: photoPath,
           maxLimit: maxLimit
         });
       } else {
+        POP_PAGES = 4;
         navigate('FullGalleryAccess', {
           referenceImage: photoPath
         });
@@ -85,7 +87,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
       console.log(">>navigateToNextScreen", error);
     }
 
-  }, []);
+  }, [maxLimit]);
   const openImagePicker = useCallback(async () => {
     //TODO: complete this
     try {
