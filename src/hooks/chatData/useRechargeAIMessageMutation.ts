@@ -1,8 +1,15 @@
-import { Logger, retryCondition, retryDelayCondition } from '@utils';
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
 import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 
+import { AvailableItemsQueryData } from '@hooks/products';
 import { rechargeMessageLimit } from '@api';
 import { useAuth } from '../auth';
+import { useQueryClient } from '@providers';
 
 type RechargeMessageLimit = typeof rechargeMessageLimit;
 type ApiParams = Parameters<RechargeMessageLimit>[0];
@@ -26,7 +33,7 @@ const useGenerateAIFlirtMutation = ({
   ...options
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
-
+  const queryClient = useQueryClient();
   const chatMessageMutation = useMutation({
     mutationFn: async ({ chatroomId, botType }) => {
       if (!authToken) {
@@ -45,6 +52,18 @@ const useGenerateAIFlirtMutation = ({
       return retryDelayCondition(failureCount, error);
     },
     onMutate: async (variables) => {
+      queryClient.setQueryData(
+        QueryKeyGenerator.AvailableItems(),
+        (old: AvailableItemsQueryData) => {
+          return {
+            ...old,
+            itemsAvailable: {
+              ...old.itemsAvailable,
+              aiMessage: 0,
+            },
+          };
+        }
+      );
       if (onMutate) onMutate(variables);
     },
     onError: async (error, { chatroomId, botType }) => {
