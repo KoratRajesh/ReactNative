@@ -57,7 +57,7 @@ const config: ExpoConfig = {
     fallbackToCacheTimeout: 30000,
     url: 'https://u.expo.dev/06d4d554-1fe8-4c25-85fd-59d09938130c',
   },
-  runtimeVersion: '5.0.3',
+  runtimeVersion: '5.0.10',
   // Device Properties
   orientation: 'portrait',
   userInterfaceStyle: 'light',
