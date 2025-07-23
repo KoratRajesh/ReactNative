@@ -1,3 +1,4 @@
+import { uploadImageToS3 } from '@api/external/cloudinary';
 import {
   ArrowIcon,
   BackWithShaftIcon,
@@ -10,9 +11,13 @@ import {
 } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import { borderRadii, colors, dimensions } from '@foundation';
+import { useUserDetailsQuery } from '@hooks';
+import usePhotoQuery from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks/useSelectedGalleryPhotos/usePhotosQuery';
+import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
 import { ProgressRing } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { getPhototWithFilters } from '@utils/utility';
+import * as Crypto from 'expo-crypto';
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import AnimatedLottieView from 'lottie-react-native';
@@ -22,9 +27,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import SelectDropdown from 'react-native-select-dropdown';
 import Toast from 'react-native-toast-message';
 import AiPhotoPickerModule, { EventResponse, ModuleWithEvents } from '../../../modules/ai-photo-picker/src/AiPhotoPickerModule';
+
 const TOTAL_IMAGES = 6
 type RouteParams = {
   referenceImage: string;
+  maxLimit: number;
 };
 
 export type PhotoData = {
@@ -47,6 +54,14 @@ const OVERLAY = [
 ] as const;
 
 const ScanPhotos = () => {
+  const { data: userData } = useUserDetailsQuery({
+    select: (data) => ({
+      userMedia: data.userMedia,
+    }),
+  });
+  const {
+    addMultiplePhotos,
+  } = usePhotoQuery({ initialData: userData?.userMedia ?? [] });
   const [processedPhotos, setProcessedPhotos] = useState<unknown>(null);
   const [firstEventReceived, setFirstEventReceived] = useState(false);
   const [selectedPhotos, setSelectedPhotos] = useState<string[]>([]);
@@ -77,7 +92,7 @@ const ScanPhotos = () => {
   const { top } = useSafeAreaInsets();
   const navigation = useNavigation();
   const route = useRoute();
-  const { referenceImage = '' } = route.params as RouteParams;
+  const { referenceImage = '', maxLimit = TOTAL_IMAGES } = route.params as RouteParams;
   const getPhotosLoading = useRef<boolean>(false);
   const [showLoadingFooter, setShowLoadingFooter] = useState<boolean>(false);
   const handleBackPress = useCallback(() => {
@@ -139,7 +154,6 @@ const ScanPhotos = () => {
     setSelectedPhotos((prev) => prev.filter((p) => p !== path));
   }, []);
   const showLimitToast = useCallback(() => {
-    const maxLimit = TOTAL_IMAGES;
     Toast.show({
       type: 'limitToast',
       position: 'bottom',
@@ -150,13 +164,13 @@ const ScanPhotos = () => {
       },
     });
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-  }, []);
+  }, [maxLimit]);
   const addPhotos = useCallback((path: string) => {
     setSelectedPhotos((prev) => {
       if (prev.includes(path)) {
         return prev.filter((p) => p !== path);
       } else {
-        if (prev.length >= TOTAL_IMAGES) {
+        if (prev.length >= maxLimit) {
           showLimitToast();
           return prev;
         }
@@ -187,6 +201,41 @@ const ScanPhotos = () => {
     };
     getPhotos();
   }, [referenceImage]);
+
+  const onSelectPhotos = useCallback(async (photos: string[]) => {
+    const idMap = {} as Map<string, string>;
+    addMultiplePhotos(
+      photos.map((item) => {
+        const uuid = Crypto.randomUUID();
+        idMap[item] = uuid;
+        return {
+          local: item,
+          status: 'loading',
+          cloudinary: '',
+
+          uuid,
+        };
+      })
+    );
+    const requests = photos.map((item) => {
+      return uploadImageToS3({
+        filePath: item,
+        type: 'USER_PIC',
+      });
+    });
+
+    const results = await Promise.all(requests);
+    const data = results.map((item) => {
+      return {
+        local: item?.url,
+        status: 'success',
+        cloudinary: item?.url,
+        uuid: idMap[item?.filePath ?? ''],
+      } as TransformedData;
+    });
+
+    addMultiplePhotos(data);
+  }, [addMultiplePhotos]);
   return (
     <View
       style={{
@@ -351,7 +400,7 @@ const ScanPhotos = () => {
           </View>
         </View>
       ) : (
-        !!Object.keys(processedPhotos || {})?.length && <GridComponent addPhotos={addPhotos} processedPhotos={processedPhotos} removePhotos={removePhotos} selectedPhotos={selectedPhotos} showLoadingFooter={showLoadingFooter} />
+        !!Object.keys(processedPhotos || {})?.length && <GridComponent addPhotos={addPhotos} maxLimit={maxLimit} processedPhotos={processedPhotos} removePhotos={removePhotos} selectedPhotos={selectedPhotos} showLoadingFooter={showLoadingFooter} onSelectPhotos={onSelectPhotos} />
       )}
     </View>
   );
@@ -359,7 +408,7 @@ const ScanPhotos = () => {
 
 export default React.memo(ScanPhotos);
 //TODO amir you need to check what is happening with the filters
-const GridComponent = React.memo(({ processedPhotos, showLoadingFooter, selectedPhotos, addPhotos, removePhotos, onSelectPhotos }: { processedPhotos: unknown, showLoadingFooter: boolean, selectedPhotos: string[], addPhotos?: (path: string) => void, removePhotos?: (path: string) => void, onSelectPhotos?: () => void }) => {
+const GridComponent = React.memo(({ processedPhotos, showLoadingFooter, selectedPhotos, addPhotos, removePhotos, onSelectPhotos, maxLimit }: { processedPhotos: unknown, showLoadingFooter: boolean, selectedPhotos: string[], addPhotos?: (path: string) => void, removePhotos?: (path: string) => void, onSelectPhotos?: () => void, maxLimit: number }) => {
   const [selectedYear, setSelectedYear] = useState<string | null>(Object?.keys(processedPhotos || {})?.[0] || null);
   const photoOverlayRef = useRef(null);
   const [selectedPhotoForOverlay, setSelectedPhotoForOverlay] = useState<unknown>(null);
@@ -445,9 +494,12 @@ const GridComponent = React.memo(({ processedPhotos, showLoadingFooter, selected
             }}
           />
         ) : (
-          <StyledText style={{ color: colors.primary.yaleBlue }} variant='b2-m'>
-            {selectedYear}
-          </StyledText>
+          <View style={{ padding: dimensions[4], flexDirection: "row", alignItems: "center", backgroundColor: colors.background.arcticBlue, position: 'relative' }}>
+            <Image resizeMode='contain' source={require("@assets/images/user-profile/Calendar.webp")} style={{ width: dimensions[4], height: dimensions[4], marginRight: dimensions[2] }} />
+            <StyledText style={{ color: colors.primary.yaleBlue }} variant='b2-m'>
+              {selectedYear}
+            </StyledText>
+          </View>
         )}
         {quarters.length > 0 && (
           <ScrollView horizontal contentContainerStyle={{ paddingLeft: dimensions[4] }} showsHorizontalScrollIndicator={false}>
@@ -503,9 +555,9 @@ const GridComponent = React.memo(({ processedPhotos, showLoadingFooter, selected
       isOnboarding: false,
       selectedPhotos: assets,
       onSelectPhotos: onSelectPhotos,
-      maxLimit: TOTAL_IMAGES
+      maxLimit: maxLimit
     });
-  }, [selectedPhotos, navigation, onSelectPhotos]);
+  }, [selectedPhotos, navigation, onSelectPhotos, maxLimit]);
 
 
   const handleLongPress = useCallback((photo: unknown) => {
@@ -665,7 +717,7 @@ const GridComponent = React.memo(({ processedPhotos, showLoadingFooter, selected
         />
         <View style={{ alignItems: "flex-end", justifyContent: "flex-end" }}>
 
-          <BaseButton icon={<ArrowIcon color={colors.background.white} size={dimensions[3]} />} iconPosition={"right"} label={`${selectedPhotos.length}/${TOTAL_IMAGES}`} size="md" onPress={navigateToMediaPicker} />
+          <BaseButton icon={<ArrowIcon color={colors.background.white} size={dimensions[3]} />} iconPosition={"right"} label={`${selectedPhotos.length}/${maxLimit}`} size="md" onPress={navigateToMediaPicker} />
         </View>
       </View>
       <BottomModal ref={photoOverlayRef} innerWrapperStyle={{ backgroundColor: "transparent" }} wrapperStyle={{ justifyContent: "center" }}>

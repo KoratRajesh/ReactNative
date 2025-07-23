@@ -1,3 +1,4 @@
+import * as Crypto from 'expo-crypto';
 import {
   forwardRef,
   useCallback,
@@ -5,11 +6,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import * as Crypto from 'expo-crypto';
 
-import { AddPhotoRef, Props, SubmitProps } from './types';
-import { Alert, Linking, Modal, View } from 'react-native';
-import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BottomModal,
   BottomModalRef,
@@ -19,13 +16,6 @@ import {
   StyledText,
 } from '@components';
 import {
-  ClearPhotoSheet,
-  InvalidPhotoModal,
-  PhotoMenuSheet,
-  UserMediaGrid,
-} from './components';
-import { InitData, UserMedia, UserProfile } from '@types';
-import {
   InstagramMediaItem,
   useFetchInitData,
   useInitDataMutation,
@@ -33,35 +23,48 @@ import {
   useUserDetailsQuery,
   useUserMediaMutation,
 } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { InitData, UserMedia, UserProfile } from '@types';
 import {
   Logger,
   QueryKeyGenerator,
   debounce,
   getProfilePicFromGallery,
 } from '@utils';
+import { Alert, Linking, Modal, Platform, View } from 'react-native';
+import {
+  ClearPhotoSheet,
+  InvalidPhotoModal,
+  PhotoMenuSheet,
+  UserMediaGrid,
+} from './components';
+import { AddPhotoRef, Props, SubmitProps } from './types';
 
 import { uploadImageToS3, uploadInstagramImageToCloudinary } from '@api';
 
-import { InstagramPhotosScreen } from '@navigation/flows/Onboarding/screens';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { PhotoPicker } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/components';
-import { Image as PickerImage } from 'react-native-image-crop-picker';
 import { Positions } from '@components/shared/SortableList/config';
-import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
-import SectionHeader from '../../SectionHeader';
-import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
-import { styles } from './styles';
-import { useCameraPermission } from 'react-native-vision-camera';
-import { useNavigation } from '@react-navigation/native';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { navigate } from '@navigation';
+import { OptionsModal } from '@navigation/aiphotopicker';
+import { PhotoPicker } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/components';
 import usePhotoQuery from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks/useSelectedGalleryPhotos/usePhotosQuery';
+import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
+import { InstagramPhotosScreen } from '@navigation/flows/Onboarding/screens';
+import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
 import { useQueryClient } from '@providers';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { Image as PickerImage } from 'react-native-image-crop-picker';
+import { useCameraPermission } from 'react-native-vision-camera';
+import SectionHeader from '../../SectionHeader';
+import { styles } from './styles';
 
 type NavProps = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
 
 type NavigationProp = NavProps['navigation'];
 const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
   const navigation = useNavigation<NavigationProp>();
-
+  const optionsModalRef = useRef<BottomSheetModal>(null);
   const { mutateAsync } = useUserMediaMutation({});
   const { mutateAsync: initMutation } = useInitDataMutation({});
   const { data: userAppConfig } = useFetchInitData({
@@ -689,10 +692,25 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           presentUnclearPhotoSheet={presentUnclearPhotoSheet}
           selectedPhotos={selectedPhotos}
           updatePhoto={onPressEditButton}
-          onPressPlusBotton={() => onPressPlusButton('normal')}
+          onPressPlusBotton={() => {
+            if (Platform.OS == "android") {
+              optionsModalRef.current?.present()
+            } else {
+              onPressPlusButton('normal')
+            }
+          }}
+          // onPressPlusBotton={() => onPressPlusButton('normal')}
           onShuffleImages={debouncedShuffle}
         />
       </View>
+      <OptionsModal ref={optionsModalRef} onAiPhotoPress={() => {
+        navigate('AiPhotoPickerInstructions', {
+          maxLimit: 6 - userMedia.length,
+        });
+      }} onGalleryPress={() => {
+        optionsModalRef.current?.dismiss()
+        onPressPlusButton('normal')
+      }} />
       <BottomSheet ref={bottomSheetRef}>
         <View style={styles.bottomSheet}>
           <StyledText variant="h4">Add Photos from</StyledText>

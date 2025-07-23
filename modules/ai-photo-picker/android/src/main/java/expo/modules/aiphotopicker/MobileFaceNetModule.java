@@ -29,11 +29,13 @@ import android.graphics.Rect;
 import android.util.Pair;
 
 import java.util.Map;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import com.google.android.gms.tasks.Tasks;
 import com.facebook.react.bridge.WritableArray;
 import com.facebook.react.bridge.WritableMap;
 import com.facebook.react.bridge.Arguments;
@@ -49,13 +51,16 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 import android.content.ContentValues;
+import java.security.MessageDigest;
 
 // @ReactModule(name = MobileFaceNetModule.NAME)
 public class MobileFaceNetModule  {
     // public static final String NAME = "MobileFaceNet";
     private final Double THERSHOLD = 0.35;
     private MobileFaceNet mobileFaceNet;
-    private Context context;    
+    private Context context;
+    private ImageProcessingDbHelper dbHelper; // Single instance for the module
+    private final Object dbHelperLock = new Object(); // For thread-safe database operations    
     // Producer-Consumer Architecture Data Structures
     public static class ImageProcessingTask {
         public final String imagePath;
@@ -272,6 +277,7 @@ public class MobileFaceNetModule  {
             }
             
             this.context = context;
+            
             System.out.println(">>MobileFaceNetModule constructor completed successfully");
             
         } catch (IOException e) {
@@ -316,17 +322,19 @@ public class MobileFaceNetModule  {
     public static class ImageProcessingDbHelper extends SQLiteOpenHelper {
         private static final String DATABASE_NAME = "image_processing.db";
         private static final int DATABASE_VERSION = 1;
-        private static final String TABLE_NAME = "processed_images";
+        private final String tableName="processed_images";
         private static final String COLUMN_IMAGE_PATH = "image_path";
         private static final String COLUMN_TIMESTAMP = "timestamp";
 
-        public ImageProcessingDbHelper(Context context) {
+        public ImageProcessingDbHelper(Context context, String tableName) {
             super(context, DATABASE_NAME, null, DATABASE_VERSION);
+            // this.tableName = tableName;
         }
 
         @Override
         public void onCreate(SQLiteDatabase db) {
-            String CREATE_TABLE = "CREATE TABLE " + TABLE_NAME + " (" +
+            System.out.println(">>tableName: " + tableName);
+            String CREATE_TABLE = "CREATE TABLE IF NOT EXISTS " + tableName + " (" +
                     COLUMN_IMAGE_PATH + " TEXT PRIMARY KEY, " +
                     COLUMN_TIMESTAMP + " INTEGER)";
             db.execSQL(CREATE_TABLE);
@@ -334,34 +342,70 @@ public class MobileFaceNetModule  {
 
         @Override
         public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-            db.execSQL("DROP TABLE IF EXISTS " + TABLE_NAME);
+            db.execSQL("DROP TABLE IF EXISTS " + tableName);
             onCreate(db);
         }
 
         public void insertProcessedImage(String imagePath, long timestamp) {
-            SQLiteDatabase db = this.getWritableDatabase();
-            ContentValues values = new ContentValues();
-            values.put(COLUMN_IMAGE_PATH, imagePath);
-            values.put(COLUMN_TIMESTAMP, timestamp);
-            db.insertWithOnConflict(TABLE_NAME, null, values, SQLiteDatabase.CONFLICT_REPLACE);
-            System.out.println(">>Image inserting todb: " + imagePath);
-            db.close();
+            try {
+                SQLiteDatabase db = this.getWritableDatabase();
+                ContentValues values = new ContentValues();
+                values.put(COLUMN_IMAGE_PATH, imagePath);
+                values.put(COLUMN_TIMESTAMP, timestamp);
+                long result = db.insertWithOnConflict(tableName, null, values, SQLiteDatabase.CONFLICT_REPLACE);
+                System.out.println(">>Image inserting to db: " + imagePath + ", result: " + result);
+                db.close();
+            } catch (Exception e) {
+                System.err.println(">>Error inserting image to database: " + imagePath + ", error: " + e.getMessage());
+                e.printStackTrace();
+            }
         }
 
         public boolean isImageProcessed(String imagePath) {
-            SQLiteDatabase db = this.getReadableDatabase();
-            String query = "SELECT 1 FROM " + TABLE_NAME + " WHERE " + COLUMN_IMAGE_PATH + " = ?";
-            android.database.Cursor cursor = db.rawQuery(query, new String[]{imagePath});
-            boolean exists = cursor.moveToFirst();
-            cursor.close();
-            db.close();
-            if(exists){
-                System.out.println(">>Image already processed: " + imagePath);
+            try {
+                SQLiteDatabase db = this.getReadableDatabase();
+                String query = "SELECT 1 FROM " + tableName + " WHERE " + COLUMN_IMAGE_PATH + " = ?";
+                android.database.Cursor cursor = db.rawQuery(query, new String[]{imagePath});
+                boolean exists = cursor.moveToFirst();
+                cursor.close();
+                db.close();
+                if(exists){
+                    System.out.println(">>Image already processed: " + imagePath);
+                }
+                return exists;
+            } catch (Exception e) {
+                System.err.println(">>Error checking if image is processed: " + imagePath + ", error: " + e.getMessage());
+                e.printStackTrace();
+                return false; // Assume not processed if there's an error
             }
-            return exists;
         }
     }
-    public static List<ImagePathWithTimestamp> getTop500ImagePaths(Context context) {
+
+    private String generateMd5(String s) {
+        try {
+            // Create MD5 Hash
+            MessageDigest digest = java.security.MessageDigest.getInstance("MD5");
+            digest.update(s.getBytes());
+            byte messageDigest[] = digest.digest();
+
+            // Create Hex String
+            StringBuilder hexString = new StringBuilder();
+            for (byte aMessageDigest : messageDigest) {
+                String h = Integer.toHexString(0xFF & aMessageDigest);
+                while (h.length() < 2)
+                    h = "0" + h;
+                hexString.append(h);
+            }
+            return hexString.toString();
+
+        } catch (java.security.NoSuchAlgorithmException e) {
+            e.printStackTrace();
+        }
+        // Fallback to a sanitized version if MD5 fails
+        return s.replaceAll("[^a-zA-Z0-9]", "_");
+    }
+
+    public List<ImagePathWithTimestamp> getTop500ImagePaths(Context context) {
         List<ImagePathWithTimestamp> imagePaths = new ArrayList<>();
         Uri collection = MediaStore.Images.Media.EXTERNAL_CONTENT_URI;
         int MAX_IMAGES = 6000;
@@ -480,13 +524,21 @@ public class MobileFaceNetModule  {
         }
 
         System.out.println("Total loaded " + totalCount + " images, skipped " + skippedCount + " unwanted images");
-        ImageProcessingDbHelper dbHelper = new ImageProcessingDbHelper(context);
+        System.out.println(">>sizeBefore"+ imagePaths.size());
+        
+        // Use the instance variable instead of creating a new one
         List<ImagePathWithTimestamp> filteredImagePaths = new ArrayList<>();
-        for (ImagePathWithTimestamp img : imagePaths) {
-            if (!dbHelper.isImageProcessed(img.imagePath)) {
-                filteredImagePaths.add(img);
+        int alreadyProcessedCount = 0;
+        synchronized (dbHelperLock) {
+            for (ImagePathWithTimestamp img : imagePaths) {
+                if (!dbHelper.isImageProcessed(img.imagePath)) {
+                    filteredImagePaths.add(img);
+                } else {
+                    alreadyProcessedCount++;
+                }
             }
         }
+        System.out.println(">>sizeAfter"+ filteredImagePaths.size() + ", already processed: " + alreadyProcessedCount);
         return filteredImagePaths;
     }
 
@@ -610,6 +662,9 @@ public class MobileFaceNetModule  {
             return;
         }
         
+        // String tableName = "processed_" + generateMd5(providedImagePath);
+        this.dbHelper = new ImageProcessingDbHelper(context, "");
+        
 //        mobileFaceNet.removeEmbeddings();
 
         try {
@@ -682,23 +737,41 @@ public class MobileFaceNetModule  {
                 // Start producers
                 List<CompletableFuture<Void>> producerFutures = startProducers(
                         imagePaths, taskQueue, config);
+                CompletableFuture<Void> allProducersDone = CompletableFuture.allOf(producerFutures.toArray(new CompletableFuture[0]));
 
                 // Start consumers
                 List<CompletableFuture<Void>> consumerFutures = startConsumers(
                         taskQueue, resultQueue, consumerExecutor, embeddingExecutor, progressTracker, config, providedFaceEmbeddings);
+                CompletableFuture<Void> allConsumersDone = CompletableFuture.allOf(consumerFutures.toArray(new CompletableFuture[0]));
 
                 // Start result processor
                 CompletableFuture<Void> resultProcessorFuture = startResultProcessor(
                         resultQueue, embeddingExecutor, progressTracker, providedFaceEmbeddings, config);
 
-                // Wait for completion
-                List<CompletableFuture<Void>> allFutures = new ArrayList<>();
-                allFutures.addAll(producerFutures);
-                allFutures.addAll(consumerFutures);
-                allFutures.add(resultProcessorFuture);
+                // Wait for producers to finish and then send poison pills to consumers
+                allProducersDone.thenRun(() -> {
+                    try {
+                        System.out.println(">> All producers have finished. Posting poison pills for consumers.");
+                        for (int i = 0; i < config.numConsumers; i++) {
+                            taskQueue.put(new ImageProcessingTask(null, -1, -1)); // Poison pill
+                        }
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
+                });
 
-                CompletableFuture.allOf(allFutures.toArray(new CompletableFuture[0]))
-                        .get(600, TimeUnit.SECONDS); // 10 minute timeout
+                // Wait for consumers to finish and then send a poison pill to the result processor
+                allConsumersDone.thenRun(() -> {
+                    try {
+                        System.out.println(">> All consumers have finished. Posting poison pill for result processor.");
+                        resultQueue.put(new ProcessingResult(null, -1, null, null, 0, false, "POISON_PILL", 0, 0));
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
+                });
+
+                // Wait for the entire pipeline to complete
+                resultProcessorFuture.get(600, TimeUnit.SECONDS);
 
                 System.out.println(
                         ">>compare--Producer-consumer processing completed for " + imagePaths.size() + " images");
@@ -833,16 +906,20 @@ public class MobileFaceNetModule  {
             final int consumerId = i;
             CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
                 try {
-                    while (!shouldStop.get()) {
-                        // Poll with timeout to allow checking shouldStop
-                        ImageProcessingTask task = taskQueue.poll(1, TimeUnit.SECONDS);
-                        if (task == null) {
-                            // Check if all producers are done
-                            if (taskQueue.isEmpty() && allProducersDone()) {
-                                shouldStop.set(true);
-                                break;
-                            }
-                            continue;
+                    while (true) {
+                        ImageProcessingTask task;
+                        try {
+                            // Block until a task is available
+                            task = taskQueue.take();
+                        } catch (InterruptedException e) {
+                            System.err.println("Consumer " + consumerId + " interrupted while waiting for a task.");
+                            Thread.currentThread().interrupt();
+                            break; // Exit if interrupted
+                        }
+
+                        // Check for poison pill
+                        if (task.imagePath == null) {
+                            break; // Exit loop
                         }
 
                         // Process the task
@@ -853,6 +930,7 @@ public class MobileFaceNetModule  {
                         } catch (InterruptedException e) {
                             Thread.currentThread().interrupt();
                             System.err.println("Consumer " + consumerId + " interrupted while waiting to put result in queue");
+                            break; // Exit if interrupted
                         }
 
                         progressTracker.incrementProcessed(result.success);
@@ -861,9 +939,9 @@ public class MobileFaceNetModule  {
                         }
                     }
                     System.out.println("Consumer " + consumerId + " completed");
-                } catch (InterruptedException e) {
-                    System.err.println("Consumer " + consumerId + " interrupted: " + e.getMessage());
-                    Thread.currentThread().interrupt();
+                } catch (Exception e) {
+                    System.err.println("Consumer " + consumerId + " failed: " + e.getMessage());
+                    e.printStackTrace();
                 }
             }, consumerExecutor);
             futures.add(future);
@@ -883,16 +961,23 @@ public class MobileFaceNetModule  {
         return CompletableFuture.runAsync(() -> {
             try {
                 while (true) {
-                    ProcessingResult result = resultQueue.poll(1, TimeUnit.SECONDS);
-                    if (result == null) {
-                        // Check if all consumers are done
-                        if (resultQueue.isEmpty() && allConsumersDone()) {
-                            break;
-                        }
-                        continue;
+                    ProcessingResult result;
+                    try {
+                        result = resultQueue.take();
+                    } catch (InterruptedException e) {
+                        System.err.println("Result processor interrupted while waiting for a result.");
+                        Thread.currentThread().interrupt();
+                        break;
+                    }
+
+                    // Check for poison pill
+                    if ("POISON_PILL".equals(result.error)) {
+                        break; // Exit loop
                     }
 
                     if (result.success && result.embeddings != null) {
+                        System.out.println(">>Processing successful for image: " + result.imagePath);
+                        
                         // Store embedding in database
                         synchronized (mobileFaceNet) {
                             mobileFaceNet.storeEmbedding(
@@ -909,16 +994,19 @@ public class MobileFaceNetModule  {
                                     buildProgressData(progressTracker,providedFaceEmbeddings));
                         }
                         
-                        ImageProcessingDbHelper dbHelper = new ImageProcessingDbHelper(context);
-                        if (!dbHelper.isImageProcessed(result.imagePath)) {
-                            dbHelper.insertProcessedImage(result.imagePath, result.photoTimestamp);
-                        }
+                    } else {
+                        System.out.println(">>Processing failed for image: " + result.imagePath + ", success: " + result.success + ", embeddings null: " + (result.embeddings == null));
+                    }
+                    
+                    synchronized (dbHelperLock) {
+                        dbHelper.insertProcessedImage(result.imagePath, result.photoTimestamp);
                     }
                 }
+
                 System.out.println("Result processor completed");
-            } catch (InterruptedException e) {
-                System.err.println("Result processor interrupted: " + e.getMessage());
-                Thread.currentThread().interrupt();
+            } catch (Exception e) {
+                System.err.println("Result processor failed: " + e.getMessage());
+                e.printStackTrace();
             }
         }, embeddingExecutor);
     }
@@ -929,6 +1017,8 @@ public class MobileFaceNetModule  {
         Bitmap matchedImageBitmap = null;
         Bitmap enhancedBitmap = null;
         Bitmap matchedFaceBitmap = null;
+
+        System.out.println(">>Starting to process image task: " + task.imagePath);
 
         try {
             // Step 1: Load image
@@ -976,12 +1066,16 @@ public class MobileFaceNetModule  {
 
             float similarityScore = 0.0f;//mobileFaceNet.getSimilarityScore(providedFaceEmbeddings, embeddings);
 
-            return new ProcessingResult(task.imagePath, task.index, embeddings, matchedFacePath,
+            ProcessingResult result = new ProcessingResult(task.imagePath, task.index, embeddings, matchedFacePath,
                     System.currentTimeMillis() - startTime, true, null, similarityScore, task.photoTimestamp);
+            System.out.println(">>Successfully processed image task: " + task.imagePath + ", processing time: " + result.processingTime + "ms");
+            return result;
 
         } catch (Exception e) {
-            return new ProcessingResult(task.imagePath, task.index, null, null,
+            ProcessingResult result = new ProcessingResult(task.imagePath, task.index, null, null,
                     System.currentTimeMillis() - startTime, false, e.getMessage(), 0.0f, task.photoTimestamp);
+            System.err.println(">>Failed to process image task: " + task.imagePath + ", error: " + e.getMessage());
+            return result;
         } finally {
             // Cleanup bitmaps
             if (matchedImageBitmap != null && !matchedImageBitmap.isRecycled()) {
@@ -997,18 +1091,6 @@ public class MobileFaceNetModule  {
     }
 
     // Helper methods for producer-consumer coordination
-    private boolean allProducersDone() {
-        // This is a simplified check - in a real implementation you'd track producer
-        // completion
-        return true; // For now, assume producers are done when queue is empty
-    }
-
-    private boolean allConsumersDone() {
-        // This is a simplified check - in a real implementation you'd track consumer
-        // completion
-        return true; // For now, assume consumers are done when result queue is empty
-    }
-
     private void shutdownExecutors(ExecutorService... executors) {
         for (ExecutorService executor : executors) {
             executor.shutdown();
@@ -1074,39 +1156,26 @@ public class MobileFaceNetModule  {
         // Synchronize face detection to prevent overwhelming the ML Kit detector
         synchronized (faceDetectorLock) {
             try {
-                // Use the singleton face detector
                 FaceDetector detector = getFaceDetector();
                 InputImage image = InputImage.fromBitmap(bitmap, 0);
 
-                CountDownLatch latch = new CountDownLatch(1);
-                Pair<Map<String, String>, Bitmap>[] resultBitmap = new Pair[1];
+                // Use Tasks.await to make the call synchronous. This avoids holding the lock
+                // while waiting on a latch, which can cause deadlocks if MLKit tasks back up.
+                List<Face> faces = Tasks.await(detector.process(image), 30, TimeUnit.SECONDS);
+                return processFaceDetectionResult(faces, bitmap);
 
-                detector.process(image)
-                        .addOnSuccessListener(faces -> {
-                            try {
-                                resultBitmap[0] = processFaceDetectionResult(faces, bitmap);
-                            } finally {
-                                latch.countDown();
-                            }
-                        })
-                        .addOnFailureListener(e -> {
-                            System.err.println("Face detection failed: " + e.getMessage());
-                            e.printStackTrace();
-                            latch.countDown();
-                        });
-
-                // Wait for face detection to complete (with timeout)
-                boolean completed = latch.await(60, TimeUnit.SECONDS);
-                if (!completed) {
-                    System.err.println("Face detection timed out");
-                    return null;
-                }
-
-                return resultBitmap[0];
-
+            } catch (ExecutionException e) {
+                System.err.println("Face detection task failed: " + e.getMessage());
+                return null;
+            } catch (TimeoutException e) {
+                System.err.println("Face detection timed out after 30 seconds.");
+                return null;
+            } catch (InterruptedException e) {
+                System.err.println("Face detection interrupted.");
+                Thread.currentThread().interrupt();
+                return null;
             } catch (Exception e) {
-                System.err.println("Error in face detection: " + e.getMessage());
-                e.printStackTrace();
+                System.err.println("An unexpected error occurred during face detection: " + e.getMessage());
                 return null;
             }
         }
@@ -1394,153 +1463,6 @@ public class MobileFaceNetModule  {
      */
     private String saveBitmapToLocal(Bitmap bitmap) {
         return saveBitmapToLocal(bitmap, null);
-    }
-
-    /**
-     * Comprehensive photo quality ranking based on specified criteria
-     */
-    private WritableMap getPhotoQualityRanking(String imagePath) {
-        WritableMap result = Arguments.createMap();
-
-        try {
-            Bitmap bitmap = getBitmapFromString(imagePath);
-            if (bitmap == null) {
-                result.putInt("totalScore", 0);
-                result.putString("error", "Failed to load image");
-                return result;
-            }
-
-            PhotoQualityFeatures features = extractPhotoQualityFeatures(bitmap);
-
-            int faceDetectedScore = calculateFaceDetectedScore(features);
-            int faceSizeScore = calculateFaceSizeScore(features);
-            int faceCenteringScore = calculateFaceCenteringScore(features);
-            int eyeContactScore = calculateEyeContactScore(features);
-            int smileScore = calculateSmileScore(features);
-            int brightnessScore = calculateBrightnessScore(features);
-            int sharpnessScore = calculateSharpnessScore(features);
-            int groupShotPenalty = calculateGroupShotPenalty(features);
-            int selfiePenalty = calculateSelfiePenalty(features);
-            int shirtlessPenalty = calculateShirtlessPenalty(features);
-            int backgroundPenalty = calculateBackgroundPenalty(features);
-
-            int totalScore = faceDetectedScore + faceSizeScore + faceCenteringScore +
-                    eyeContactScore + smileScore + brightnessScore + sharpnessScore +
-                    groupShotPenalty + selfiePenalty + shirtlessPenalty + backgroundPenalty;
-
-            // Populate result map
-            result.putInt("faceDetectedScore", faceDetectedScore);
-            result.putInt("faceSizeScore", faceSizeScore);
-            result.putInt("faceCenteringScore", faceCenteringScore);
-            result.putInt("eyeContactScore", eyeContactScore);
-            result.putInt("smileScore", smileScore);
-            result.putInt("brightnessScore", brightnessScore);
-            result.putInt("sharpnessScore", sharpnessScore);
-            result.putInt("groupShotPenalty", groupShotPenalty);
-            result.putInt("selfiePenalty", selfiePenalty);
-            result.putInt("shirtlessPenalty", shirtlessPenalty);
-            result.putInt("backgroundPenalty", backgroundPenalty);
-            result.putInt("totalScore", totalScore);
-
-            // Additional metadata
-            result.putInt("faceCount", features.faceCount);
-            result.putDouble("faceSizeRatio", features.faceSizeRatio);
-            result.putDouble("brightness", features.brightness);
-            result.putDouble("sharpness", features.sharpness);
-
-            bitmap.recycle();
-
-        } catch (Exception e) {
-            System.err.println("Error in photo quality ranking: " + e.getMessage());
-            result.putInt("totalScore", 0);
-            result.putString("error", e.getMessage());
-        }
-
-        return result;
-    }
-
-    /**
-     * Extract all photo quality features from the bitmap
-     */
-    private PhotoQualityFeatures extractPhotoQualityFeatures(Bitmap bitmap) {
-        PhotoQualityFeatures features = new PhotoQualityFeatures();
-
-        try {
-            // Use the quality analysis face detector
-            FaceDetector detector = getQualityAnalysisFaceDetector();
-            InputImage image = InputImage.fromBitmap(bitmap, 0);
-
-            CountDownLatch latch = new CountDownLatch(1);
-
-            detector.process(image)
-                    .addOnSuccessListener(faces -> {
-                        try {
-                            features.faces = faces;
-                            features.faceCount = faces != null ? faces.size() : 0;
-                            features.bitmap = bitmap;
-
-                            if (faces != null && !faces.isEmpty()) {
-                                // Find the largest face for analysis
-                                Face largestFace = null;
-                                int maxArea = 0;
-                                for (Face face : faces) {
-                                    Rect bounds = face.getBoundingBox();
-                                    int area = bounds.width() * bounds.height();
-                                    if (area > maxArea) {
-                                        maxArea = area;
-                                        largestFace = face;
-                                    }
-                                }
-                                features.primaryFace = largestFace;
-
-                                if (largestFace != null) {
-                                    Rect bounds = largestFace.getBoundingBox();
-                                    float faceArea = bounds.width() * bounds.height();
-                                    float imageArea = bitmap.getWidth() * bitmap.getHeight();
-                                    features.faceSizeRatio = faceArea / imageArea;
-
-                                    // Calculate face centering
-                                    float faceCenterX = bounds.centerX();
-                                    float faceCenterY = bounds.centerY();
-                                    float imageCenterX = bitmap.getWidth() / 2f;
-                                    float imageCenterY = bitmap.getHeight() / 2f;
-
-                                    float centerDistanceX = Math.abs(faceCenterX - imageCenterX)
-                                            / (bitmap.getWidth() / 2f);
-                                    float centerDistanceY = Math.abs(faceCenterY - imageCenterY)
-                                            / (bitmap.getHeight() / 2f);
-                                    features.faceCenteringScore = 1f - Math.max(centerDistanceX, centerDistanceY);
-
-                                    // Get smile and eye status from ML Kit
-                                    features.smileProbability = largestFace.getSmilingProbability();
-                                    features.leftEyeOpenProbability = largestFace.getLeftEyeOpenProbability();
-                                    features.rightEyeOpenProbability = largestFace.getRightEyeOpenProbability();
-                                }
-                            }
-
-                            // Calculate brightness and sharpness
-                            features.brightness = calculateImageBrightness(bitmap);
-                            features.sharpness = calculateImageSharpness(bitmap);
-                            features.backgroundComplexity = estimateBackgroundComplexity(bitmap, features.primaryFace);
-                            features.isSelfie = detectSelfie(bitmap, features.primaryFace);
-
-                        } finally {
-                            latch.countDown();
-                        }
-                    })
-                    .addOnFailureListener(e -> {
-                        System.err.println("Face detection failed in quality analysis: " + e.getMessage());
-                        latch.countDown();
-                    });
-
-            // Wait for completion
-            latch.await(30, TimeUnit.SECONDS);
-
-        } catch (Exception e) {
-            System.err.println("Error extracting photo features: " + e.getMessage());
-        }
-
-        return features;
     }
 
     // Individual scoring methods
@@ -1832,6 +1754,12 @@ public class MobileFaceNetModule  {
             // Cleanup MobileFaceNet if needed
             if (mobileFaceNet != null) {
                 mobileFaceNet.close();
+            }
+
+            // Cleanup database helper
+            if (dbHelper != null) {
+                dbHelper.close();
+                System.out.println(">>Database helper closed successfully");
             }
 
             System.out.println("MobileFaceNetModule cleanup completed");

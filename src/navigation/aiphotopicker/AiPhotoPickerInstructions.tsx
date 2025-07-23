@@ -11,9 +11,9 @@ import {
 } from '@components';
 import FastImage from '@d11/react-native-fast-image';
 import { borderRadii, colors, dimensions } from '@foundation';
-import { ProgressRing } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
 import { navigate } from '@navigation/NavigationService';
-import { useNavigation } from '@react-navigation/native';
+import { ProgressRing } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import * as MediaLibrary from 'expo-media-library';
 import React, { useCallback, useRef, useState } from 'react';
 import {
@@ -53,16 +53,17 @@ const aboutPhotoPicker = [
 const AiPhotoPickerInstructions: React.FC = () => {
   const backToPreviousModalRef = useRef<BottomModalRef>(null);
   const navigation = useNavigation();
+  const route = useRoute();
   const [previouslyOpened, setPreviouslyOpened] = useState<'camera' | 'gallery'>('gallery');
   const photoAssistantModalRef = useRef<BottomModalRef>(null);
   const [isTakeSelfiModalVisible, setIsTakeSelfiModalVisible] = useState(false);
   const { top } = useSafeAreaInsets();
   const { hasPermission, requestPermission } = useCameraPermission();
+  const { maxLimit } = route.params as { maxLimit: number };
   const handleBackPress = useCallback(() => {
     navigation.goBack();
   }, [navigation]);
   const navigateToNextScreen = useCallback(async (photoPath: string) => {
-    console.log(">>photoPath", photoPath);
     if (!photoPath) return;
     try {
       const { status } = await MediaLibrary.getPermissionsAsync(
@@ -73,6 +74,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
       if (permissionGranted) {
         navigate('ScanPhotos', {
           referenceImage: photoPath,
+          maxLimit: maxLimit
         });
       } else {
         navigate('FullGalleryAccess', {

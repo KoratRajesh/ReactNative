@@ -43,3 +43,14 @@
       }
 
       -keep class io.realm.react.**
+
+# ObjectBox
+-keepclassmembers class io.objectbox.** { *; }
+-keep class io.objectbox.** { *; }
+-keep interface io.objectbox.** { *; }
+-dontwarn io.objectbox.**
+-keepclassmembers public class **_ {
+    public static volatile io.objectbox.EntityInfo ENTITY_INFO;
+}
+-keep public class MyObjectBox { *; }
+-keep class io.objectbox.android.AndroidObjectBrowser { *; }

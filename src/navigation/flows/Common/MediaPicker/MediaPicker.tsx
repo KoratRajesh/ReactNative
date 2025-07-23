@@ -56,6 +56,7 @@ const MediaPicker = () => {
   const onSelectImages = route.params!['onSelectPhotos'];
   const isOnboarding = route.params!['isOnboarding'];
   const selectedPhotos = route.params?.['selectedPhotos'] || null;
+  const flow = route.params?.['flow'] || 'normal';
 
   // State
   const [isPermissionAllowed, setIsPermissionAllowed] = useState(selectedPhotos?.length ? true : false);
@@ -333,6 +334,9 @@ const MediaPicker = () => {
 
     onSelectImages([...urls]);
     navigation.goBack();
+    if (flow === 'aiphotopicker') {
+      navigation.goBack();
+    }
   }, [selectedItems, isOnboarding, onSelectImages, navigation]);
 
   const handleGoBack = useCallback(() => {

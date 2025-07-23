@@ -106,8 +106,6 @@ import {
 } from './components';
 
 import {
-  type InterventionQueryData,
-
   // MemeInsightData,
   useAIPromptsQuery,
   useAuth,
@@ -131,6 +129,7 @@ import {
   useVerifyPendingAndroidPurchasesMutation,
   useVerifyPendingPurchasesMutation,
   useWeMetMutation,
+  type InterventionQueryData,
 } from '@hooks';
 
 import { MetaInfoStorageKeys, StorageKeys, primitiveStorage } from '@storage';
@@ -169,7 +168,6 @@ import useNavigationStateQuery from '@hooks/useNavigationStateQuery';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import { FullGalleryAccess, ScanPhotos } from '@navigation/aiphotopicker';
-import { navigate } from '@navigation/NavigationService';
 import notifee from '@notifee/react-native';
 import NetInfo from '@react-native-community/netinfo';
 import firestore from '@react-native-firebase/firestore';
@@ -3000,16 +2998,16 @@ const PostOnboardingFlow = () => {
       }
     }
   };
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      navigate('AiPhotoPickerInstructions', {
-        referenceImage:
-          '/data/user/0/com.schmoozeapps.schmooze/cache/mrousavy1363748914733338298.jpg',
-      });
-    }, 2000);
-
-    return () => clearTimeout(timer);
-  }, []);
+  /* useEffect(() => {
+     const timer = setTimeout(() => {
+       navigate('AiPhotoPickerInstructions', {
+         referenceImage:
+           '/data/user/0/com.schmoozeapps.schmooze/cache/mrousavy1363748914733338298.jpg',
+       });
+     }, 2000);
+ 
+     return () => clearTimeout(timer);
+   }, []);*/
 
   return (
     <BehaviorScoreToastProvider>
