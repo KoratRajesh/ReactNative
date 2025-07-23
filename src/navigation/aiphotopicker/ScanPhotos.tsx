@@ -537,39 +537,45 @@ const GridComponent = React.memo(({ processedPhotos, showLoadingFooter, selected
     photos = processedPhotos[selectedYear][selectedQuarter];
   }
   const navigateToMediaPicker = useCallback(async () => {
-    const assets = await Promise.all(
-      selectedPhotos.map(async photo => {
-        const dimensions = await Image.getSize(photo);
-        return {
-          height: dimensions.height,
-          width: dimensions.width,
-          uri: photo,
-          fileName: '',
-          id: Math.random().toString() + Date.now(),
-        };
-      })
-    );
-    if (!assets.length) {
-      Toast.show({
-        type: 'limitToast',
-        position: 'bottom',
-        autoHide: true,
-        visibilityTime: 2000,
-        props: {
-          text: `select at least one photo`,
-        },
+    try {
+      const assets = await Promise.all(
+        selectedPhotos.map(async photo => {
+          const dimensions = await Image.getSize(photo);
+          const filePath = await AiPhotoPickerModule.getFilePath(photo);
+          console.log('>>filePath', filePath);
+          return {
+            height: dimensions.height,
+            width: dimensions.width,
+            uri: filePath?.includes('file://') ? filePath : `file://${filePath}`,
+            fileName: '',
+            id: Math.random().toString() + Date.now(),
+          };
+        })
+      );
+      if (!assets.length) {
+        Toast.show({
+          type: 'limitToast',
+          position: 'bottom',
+          autoHide: true,
+          visibilityTime: 2000,
+          props: {
+            text: `select at least one photo`,
+          },
+        });
+        return
+      }
+      //eslint-disable-next-line react-hooks/exhaustive-deps
+      navigation.navigate('MediaPicker', {
+        photos: selectedPhotos,
+        isOnboarding: false,
+        selectedPhotos: assets,
+        onSelectPhotos: onSelectPhotos,
+        maxLimit: maxLimit,
+        flow: 'aiphotopicker'
       });
-      return
+    } catch (error) {
+      console.log('>>error', error);
     }
-    //eslint-disable-next-line react-hooks/exhaustive-deps
-    navigation.navigate('MediaPicker', {
-      photos: selectedPhotos,
-      isOnboarding: false,
-      selectedPhotos: assets,
-      onSelectPhotos: onSelectPhotos,
-      maxLimit: maxLimit,
-      flow: 'aiphotopicker'
-    });
   }, [selectedPhotos, navigation, onSelectPhotos, maxLimit]);
 
 

@@ -37,6 +37,7 @@ declare class AiPhotoPickerModule extends NativeModule<AiPhotoPickerModuleEvents
   setValueAsync(value: string): Promise<void>;
   getPhotos: (photo1: string) => Promise<FinalResponse>;
   isFaceAvailable: (image: string) => Promise<boolean>;
+  getFilePath: (image: string) => Promise<string>;
 }
 
 // This call loads the native module object from the JSI.

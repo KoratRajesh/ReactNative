@@ -1,5 +1,6 @@
 package schmooze.modules.aiphotopicker;
 
+import android.content.ContentResolver;
 import android.content.ContentUris;
 import android.content.Context;
 import android.database.Cursor;
@@ -12,6 +13,7 @@ import android.graphics.ColorMatrixColorFilter;
 import android.graphics.Paint;
 import android.net.Uri;
 import android.provider.MediaStore;
+import android.provider.OpenableColumns;
 import android.util.Base64;
 import android.content.res.AssetManager;
 import java.io.FileOutputStream;
@@ -1765,6 +1767,47 @@ public class MobileFaceNetModule  {
             System.out.println("MobileFaceNetModule cleanup completed");
         } catch (Exception e) {
             System.err.println("Error during cleanup: " + e.getMessage());
+        }
+    }
+    public void getFilePath(String uriString, Promise promise) {
+        try {
+            Uri uri = Uri.parse(uriString);
+            ContentResolver resolver = context.getContentResolver();
+            
+            String[] projection = {MediaStore.Images.Media.DATA};
+            Cursor cursor = resolver.query(uri, projection, null, null, null);
+            
+            if (cursor != null && cursor.moveToFirst()) {
+                int columnIndex = cursor.getColumnIndex(MediaStore.Images.Media.DATA);
+                String filePath = cursor.getString(columnIndex);
+                cursor.close();
+                
+                if (filePath != null && !filePath.isEmpty()) {
+                    promise.resolve(filePath);
+                    return;
+                }
+            }
+            
+            if ("file".equals(uri.getScheme())) {
+                promise.resolve(uri.getPath());
+                return;
+            }
+            
+            cursor = resolver.query(uri, null, null, null, null);
+            if (cursor != null && cursor.moveToFirst()) {
+                int columnIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+                String fileName = cursor.getString(columnIndex);
+                cursor.close();
+                
+                if (fileName != null && !fileName.isEmpty()) {
+                    promise.resolve(uriString);
+                    return;
+                }
+            }
+            
+            promise.reject("ERROR", "Could not resolve path", null);
+        } catch (Exception e) {
+            promise.reject("ERROR", e.getMessage(), null);
         }
     }
 }

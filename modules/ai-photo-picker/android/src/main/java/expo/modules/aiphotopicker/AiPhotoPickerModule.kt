@@ -37,6 +37,11 @@ class AiPhotoPickerModule : Module() {
       ))
     }
 
+    AsyncFunction("getFilePath"){ image: String, promise: Promise ->
+      val module = getMobileFaceNetModule()
+      module.getFilePath(image, promise)
+    }
+
     AsyncFunction("isFaceAvailable") { image: String, promise: Promise ->
       val module = getMobileFaceNetModule()
       module.isFaceAvailable(image, promise)
