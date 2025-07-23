@@ -1810,4 +1810,33 @@ public class MobileFaceNetModule  {
             promise.reject("ERROR", e.getMessage(), null);
         }
     }
+    public void expirePhotoPickerCache() {
+        
+        mobileFaceNet.removeEmbeddings();
+        clearProcessedImagesTable();
+    }
+    
+    public void clearProcessedImagesTable() {
+        try {
+            synchronized (dbHelperLock) {
+                if (dbHelper != null) {
+                    SQLiteDatabase db = dbHelper.getWritableDatabase();
+                    db.delete(dbHelper.tableName, null, null);
+                    db.close();
+                    System.out.println(">>Processed images table cleared successfully");
+                } else {
+                    System.out.println(">>Database helper is null, creating new instance to clear table");
+                    ImageProcessingDbHelper tempDbHelper = new ImageProcessingDbHelper(context, "");
+                    SQLiteDatabase db = tempDbHelper.getWritableDatabase();
+                    db.delete(tempDbHelper.tableName, null, null);
+                    db.close();
+                    tempDbHelper.close();
+                    System.out.println(">>Processed images table cleared successfully using temporary helper");
+                }
+            }
+        } catch (Exception e) {
+            System.err.println(">>Error clearing processed images table: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
 }

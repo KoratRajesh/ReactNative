@@ -41,7 +41,10 @@ class AiPhotoPickerModule : Module() {
       val module = getMobileFaceNetModule()
       module.getFilePath(image, promise)
     }
-
+    AsyncFunction("expirePhotoPickerCache"){
+      val module = getMobileFaceNetModule()
+      module.expirePhotoPickerCache()
+    }
     AsyncFunction("isFaceAvailable") { image: String, promise: Promise ->
       val module = getMobileFaceNetModule()
       module.isFaceAvailable(image, promise)

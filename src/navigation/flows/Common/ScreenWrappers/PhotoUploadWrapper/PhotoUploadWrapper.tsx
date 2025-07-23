@@ -36,8 +36,7 @@ import {
   Logger,
   QueryKeyGenerator,
   debounce,
-  getAge,
-  getProfilePicFromGallery,
+  getAge
 } from '@utils';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, ImageBackground, Linking, Modal, View } from 'react-native';
@@ -51,6 +50,7 @@ import {
 import { Positions } from '@components/shared/SortableList/config';
 import FastImage from '@d11/react-native-fast-image';
 import { useFeatureValue } from '@growthbook/growthbook-react';
+import { useGalleryPress } from '@hooks/useGalleryPress';
 import { navigate } from '@navigation';
 import OptionsModal from '@navigation/aiphotopicker/OptionsModal';
 import { styles } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/styles';
@@ -435,41 +435,14 @@ const PhotoUploadScreen = ({
     ]
   );
 
-  const galleryPress = useCallback(async () => {
-    if (configData?.isCustomMediaPickerEnabled) {
-      openMediaPicker({ isUpdate: operation === 'UPDATE' ? true : false });
-    } else {
-      try {
-        const profilePic = await getProfilePicFromGallery();
-        if (!profilePic) return;
-        if (operation === 'ADD') {
-          await saveImageUriAndUpload(profilePic.path);
-        } else {
-          uploadImageAndUpdate(profilePic.path);
-        }
-      } catch (e) {
-        Logger.error({
-          error: new Error('Failed to obtain profile pic'),
-        });
-        crashlytics().recordError(e);
-      }
-    }
-    bottomSheetRef.current?.dismiss();
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.OnboardingPhotos,
-      eventName: 'Selected upload from gallery',
-      properties: {
-        'screen variant': userType == 0 ? 'A' : userType == 1 ? 'B' : 'C',
-      },
-    });
-  }, [
-    configData?.isCustomMediaPickerEnabled,
+  const { galleryPress } = useGalleryPress({
     openMediaPicker,
     operation,
     saveImageUriAndUpload,
     uploadImageAndUpdate,
     userType,
-  ]);
+    bottomSheetRef,
+  });
 
   const { hasPermission, requestPermission } = useCameraPermission();
 

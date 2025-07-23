@@ -69,6 +69,10 @@ const App = () => {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.common.white }}>
+      {/* <View style={{ width: "100%", height: 150, backgroundColor: "red", alignItems: "center", justifyContent: "center" }}><StyledText onPress={() => {
+        console.log(">>pressed")
+        AiPhotoPickerModule.expirePhotoPickerCache()
+      }}>GOTO</StyledText></View> */}
       <StatusBar
         translucent
         backgroundColor={colors.common.transparent}

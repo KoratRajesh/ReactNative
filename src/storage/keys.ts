@@ -14,6 +14,7 @@ export enum StorageKeys {
   AuthTokenExpiryTime = 'AuthTokenExpiryTime',
   RotateRefreshToken = 'RotateRefreshToken',
   RefreshTokenExpiryTime = 'RefreshTokenExpiryTime',
+  CachedReferenceImagePath = 'CachedReferenceImagePath',
 }
 
 export enum UserInfoStorageKeys {

@@ -1,21 +1,26 @@
 import {
   BackWithShaftIcon,
   BaseButton,
+  BottomModal,
+  BottomModalRef,
   OutlinedText,
   StyledText,
   TopNavIconButton,
 } from '@components';
 import { borderRadii, colors, dimensions } from '@foundation';
-import { ProgressRing } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
 import { navigate } from '@navigation/NavigationService';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { ProgressRing } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
+import { StackActions, useNavigation, useRoute } from '@react-navigation/native';
 import * as MediaLibrary from 'expo-media-library';
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { Image, Linking, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BackToPreviousModal2 } from '.';
 
 type RouteParams = {
   referenceImage: string;
+  openImagePicker: () => void;
+  openCamera: () => void;
 };
 const promises = [
   {
@@ -32,13 +37,14 @@ const promises = [
   },
 ];
 const FullGalleryAccess = () => {
+  const backToPreviousModalRef = useRef<BottomModalRef>(null);
   const navigation = useNavigation();
   const route = useRoute();
   const { top } = useSafeAreaInsets();
 
   const { referenceImage = '' } = route.params as RouteParams;
   const handleBackPress = useCallback(() => {
-    navigation.goBack();
+    navigation.dispatch(StackActions.pop(2));
   }, [navigation]);
   const requestFullGalleryAccess = useCallback(async () => {
     try {
@@ -109,7 +115,9 @@ const FullGalleryAccess = () => {
         >
           <TopNavIconButton
             icon={<BackWithShaftIcon size={dimensions[4]} />}
-            onPress={handleBackPress}
+            onPress={() => {
+              backToPreviousModalRef.current?.present()
+            }}
           />
           <OutlinedText variant="h1">Gallery access</OutlinedText>
         </View>
@@ -266,6 +274,28 @@ const FullGalleryAccess = () => {
           onPress={requestFullGalleryAccess}
         />
       </View>
+      <BottomModal ref={backToPreviousModalRef}>
+        <BackToPreviousModal2
+          primaryCtaLabel='Reselect sample photo'
+          secondaryCtaLabel='Pick photos manually'
+          tertiaryCtaLabel='Exit AI picker'
+          title='Are you sure you want to leave this page?'
+          primaryCtaIcon={
+            <View style={{ width: 36, height: 36, borderRadius: borderRadii.sm, backgroundColor: colors.monoVariants.chillGrey_1, marginRight: dimensions[2], alignItems: "center", justifyContent: "center" }}>
+              <Image source={{ uri: referenceImage }} style={{ width: dimensions[5], height: dimensions[5], borderRadius: borderRadii.md }} />
+            </View>
+          }
+          secondaryCtaIcon={
+            <View style={{ width: 36, height: 36, borderRadius: borderRadii.sm, backgroundColor: colors.monoVariants.chillGrey_1, marginRight: dimensions[2], alignItems: "center", justifyContent: "center" }}>
+              <Image source={require("@images/common/gallery.webp")} style={{ width: dimensions[5], height: dimensions[5] }} />
+            </View>
+          }
+          onClose={() => { backToPreviousModalRef.current?.dismiss() }}
+          onPrimaryCtaPress={() => { }}
+          onSecondaryCtaPress={() => { }}
+          onTertiaryCtaPress={handleBackPress}
+        />
+      </BottomModal>
     </View>
   );
 };

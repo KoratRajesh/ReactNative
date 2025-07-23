@@ -14,8 +14,9 @@ import { borderRadii, colors, dimensions } from '@foundation';
 import { navigate } from '@navigation/NavigationService';
 import { ProgressRing } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
 import { useNavigation, useRoute } from '@react-navigation/native';
+import { StorageKeys, asyncStorage } from '@storage';
 import * as MediaLibrary from 'expo-media-library';
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Alert,
   Image,
@@ -52,6 +53,7 @@ const aboutPhotoPicker = [
 export let POP_PAGES = 1;
 const AiPhotoPickerInstructions: React.FC = () => {
   const backToPreviousModalRef = useRef<BottomModalRef>(null);
+  const isComponentMounted = useRef<boolean>(false);
   const navigation = useNavigation();
   const route = useRoute();
   const [previouslyOpened, setPreviouslyOpened] = useState<'camera' | 'gallery'>('gallery');
@@ -59,12 +61,29 @@ const AiPhotoPickerInstructions: React.FC = () => {
   const [isTakeSelfiModalVisible, setIsTakeSelfiModalVisible] = useState(false);
   const { top } = useSafeAreaInsets();
   const { hasPermission, requestPermission } = useCameraPermission();
+  const [checkFaceAvailablity, setCheckFaceAvailablity] = useState(false);
+  useEffect(() => {
+    if (isComponentMounted.current) {
+      return
+    }
+    const checkCachedPhoto = async () => {
+      const cachedReferencePhoto = await asyncStorage.getItem(StorageKeys.CachedReferenceImagePath) || "";
+      navigateToNextScreen(cachedReferencePhoto)
+    }
+    checkCachedPhoto();
+    isComponentMounted.current = true
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   const { maxLimit } = route.params as { maxLimit: number };
   const handleBackPress = useCallback(() => {
     navigation.goBack();
   }, [navigation]);
+  const openOptions = useCallback(() => {
+    backToPreviousModalRef.current?.present();
+  }, [])
   const navigateToNextScreen = useCallback(async (photoPath: string) => {
     if (!photoPath) return;
+    await asyncStorage.setItem(StorageKeys.CachedReferenceImagePath, photoPath)
     try {
       const { status } = await MediaLibrary.getPermissionsAsync(
         false,
@@ -80,7 +99,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
       } else {
         POP_PAGES = 4;
         navigate('FullGalleryAccess', {
-          referenceImage: photoPath
+          referenceImage: photoPath,
         });
       }
     } catch (error) {
@@ -108,7 +127,9 @@ const AiPhotoPickerInstructions: React.FC = () => {
           'RecentlyAdded',
         ],
       });
+      setCheckFaceAvailablity(true)
       const isFaceAvailable = await AiPhotoPickerModule.isFaceAvailable(image.path);
+      setCheckFaceAvailablity(false)
       if (!isFaceAvailable) {
         photoAssistantModalRef.current?.present();
         return
@@ -148,8 +169,9 @@ const AiPhotoPickerInstructions: React.FC = () => {
   }, [hasPermission, requestPermission]);
   const capturePhoto = useCallback(async (photoPath: string) => {
     try {
-
+      setCheckFaceAvailablity(true)
       const isFaceAvailable = await AiPhotoPickerModule.isFaceAvailable(photoPath);
+      setCheckFaceAvailablity(false)
       if (!isFaceAvailable) {
         photoAssistantModalRef.current?.present();
         return
@@ -186,7 +208,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
         >
           <TopNavIconButton
             icon={<BackWithShaftIcon size={dimensions[4]} />}
-            onPress={handleBackPress}
+            onPress={openOptions}
           />
           <OutlinedText variant="h1">Select photo</OutlinedText>
         </View>
@@ -311,6 +333,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
         </View>
         <View style={{ height: dimensions[8] }} />
         <BaseButton
+          isDisabled={checkFaceAvailablity}
           label="Pick one from gallery"
           size="lg"
           style={{ width: '100%' }}
@@ -325,6 +348,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
         />
         <View style={{ height: dimensions[6] }} />
         <BaseButton
+          isDisabled={checkFaceAvailablity}
           label="Take a selfie"
           size="lg"
           style={{ width: '100%' }}
@@ -363,10 +387,10 @@ const AiPhotoPickerInstructions: React.FC = () => {
           subTitle='Ensure you select your own photo, with your face clearly visible in good lighting. Be authentic!'
           tertiaryCtaLabel='Exit AI picker'
           title='Face not found in gallery'
-          onClose={() => { }}
-          onPrimaryCtaPress={() => { }}
-          onSecondaryCtaPress={() => { }}
-          onTertiaryCtaPress={() => { }}
+          onClose={() => { backToPreviousModalRef.current?.dismiss() }}
+          onPrimaryCtaPress={openImagePicker}
+          onSecondaryCtaPress={openCamera}
+          onTertiaryCtaPress={handleBackPress}
         />
       </BottomModal>
     </View>
