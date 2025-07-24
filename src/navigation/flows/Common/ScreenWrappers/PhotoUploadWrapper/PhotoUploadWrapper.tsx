@@ -432,7 +432,7 @@ const PhotoUploadScreen = ({
   );
 
   const galleryPress = useCallback(async () => {
-    if (!configData?.isCustomMediaPickerEnabled) {
+    if (configData?.isCustomMediaPickerEnabled) {
       openMediaPicker({ isUpdate: operation === 'UPDATE' ? true : false });
     } else {
       try {
@@ -964,7 +964,7 @@ const UseAIInfoView = () => {
       }}
     >
       <FastImage
-        source={require('@images/photo-picker/ai-picker.webp')}
+        source={require('@assets/images/photo-picker/ai-picker.webp')}
         style={{ height: dimensions[5], aspectRatio: 1 }}
       />
       <StyledText style={{ flex: 1 }}>

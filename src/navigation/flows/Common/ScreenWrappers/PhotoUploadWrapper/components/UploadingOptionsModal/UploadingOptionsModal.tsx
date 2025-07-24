@@ -16,19 +16,19 @@ const UploadingOptionsModal = ({
     <View style={styles.wrapper}>
       {/* <UploadingOptionsTile
         showNewTag
-        iconSource={require('@images/photo-picker/ai-picker.webp')}
+        iconSource={require('@assets/images/photo-picker/ai-picker.webp')}
         subTitle="Use AI to pick your photos"
         title="AI photo selector"
         onPress={onAiPhotoPress}
       /> */}
       <UploadingOptionsTile
-        iconSource={require('@images/photo-picker/gallery-round.webp')}
+        iconSource={require('@assets/images/photo-picker/gallery-round.webp')}
         subTitle="Pick your photos manually"
         title="Upload from gallery"
         onPress={onGalleryPress}
       />
       <UploadingOptionsTile
-        iconSource={require('@images/photo-picker/camera.webp')}
+        iconSource={require('@assets/images/photo-picker/camera.webp')}
         subTitle="Take a selfie & upload"
         title="Open Camera"
         onPress={onCameraPress}
