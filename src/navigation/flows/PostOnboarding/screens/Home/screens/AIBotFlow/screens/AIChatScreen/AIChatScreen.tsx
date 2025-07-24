@@ -92,7 +92,8 @@ const AIChatScreen = ({ navigation, route }: Props) => {
   const { mutateAsync: rechargeAIMessageLimit } =
     useRechargeAIMessageMutation();
 
-  const { data: availableItems } = useFetchAvailableItems({});
+  const { data: availableItems, refetch: refetchAvailableItems } =
+    useFetchAvailableItems({});
 
   // Reference to the success animation
   const successLottieRef = useRef<AnimatedLottieView>(null);
@@ -400,9 +401,16 @@ const AIChatScreen = ({ navigation, route }: Props) => {
           botType: convertCamelToSnake(data?.botType ?? ''),
           chatroomId: chatRoomId,
         });
+        refetchAvailableItems();
       }
     }
-  }, [availableItems, chatRoomId, data, rechargeAIMessageLimit]);
+  }, [
+    availableItems,
+    chatRoomId,
+    data,
+    rechargeAIMessageLimit,
+    refetchAvailableItems,
+  ]);
   const onPurchaseSuccess = async (groupType: PurchasableGroupTypes | '') => {
     if (!groupType) return;
     setShowLoading(false);
@@ -421,6 +429,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
         botType: convertCamelToSnake(data?.botType ?? ''),
         chatroomId: chatRoomId,
       });
+      refetchAvailableItems();
     } else {
       await sendGiftMessage(groupType);
       AnalyticsManager.logEvent({
@@ -591,6 +600,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
           {showPaywall ? (
             <MessagePaywall
               ref={messagePaywallRef}
+              botImage={avatarUrl}
               currentPersona={data?.botType ?? ''}
               paywallSkuIds={data?.paywallDetails?.skuIds[Platform.OS] ?? []}
               onPurchaseFailure={onPurchaseFailure}
