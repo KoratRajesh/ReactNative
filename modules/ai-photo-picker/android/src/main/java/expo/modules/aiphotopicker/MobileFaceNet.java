@@ -20,6 +20,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.Queue;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 
 import io.objectbox.Box;
 import io.objectbox.BoxStore;
@@ -83,18 +85,34 @@ public class MobileFaceNet {
 
         embeddingsBox.put(embeddingEntity);
     }
-    public
-    List<ObjectWithScore<ImageEmbeddingsObjectBox>> getStoredEmbeddings(float[] embedding, int maxResultCount) {
+    public List<ObjectWithScore<ImageEmbeddingsObjectBox>> getStoredEmbeddings(float[] embedding, int maxResultCount) {
         if(embeddingsBox == null){
             System.err.println(">>getStoredEmbeddings - embeddingsBox is null, cannot retrieve embeddings");
             System.err.println(">>getStoredEmbeddings - ObjectBox state: " + ObjectBox.get());
             return new ArrayList<>(); // Return empty list instead of null
         }
         
-        return embeddingsBox.query()
-                .nearestNeighbors(ImageEmbeddingsObjectBox_.embeddings, embedding,Integer.MAX_VALUE)
+        List<ImageEmbeddingsObjectBox> allEmbeddings = embeddingsBox.query().build().find();
+        
+        List<ObjectWithScore<ImageEmbeddingsObjectBox>> scoredResults = embeddingsBox.query()
+                .nearestNeighbors(ImageEmbeddingsObjectBox_.embeddings, embedding, Integer.MAX_VALUE)
                 .build()
                 .findWithScores();
+        
+        Map<Long, Double> idToScoreMap = new HashMap<>();
+        for (ObjectWithScore<ImageEmbeddingsObjectBox> scoredResult : scoredResults) {
+            idToScoreMap.put(scoredResult.get().id, scoredResult.getScore());
+        }
+        
+        List<ObjectWithScore<ImageEmbeddingsObjectBox>> resultsWithScores = new ArrayList<>();
+        for (ImageEmbeddingsObjectBox storedEmbedding : allEmbeddings) {
+            Double score = idToScoreMap.get(storedEmbedding.id);
+            if (score != null) {
+                resultsWithScores.add(new ObjectWithScore<>(storedEmbedding, score));
+            }
+        }
+        
+        return resultsWithScores;
     }
 
     public void removeEmbeddings(){

@@ -16,7 +16,7 @@ import { StackActions, useNavigation, useRoute } from '@react-navigation/native'
 import { StorageKeys } from '@storage';
 import * as MediaLibrary from 'expo-media-library';
 import { useCallback, useEffect, useRef } from 'react';
-import { Image, Linking, View } from 'react-native';
+import { AppState, Image, Linking, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BackToPreviousModal2 } from '.';
 import AiPhotoPickerModule from '../../../modules/ai-photo-picker/src/AiPhotoPickerModule';
@@ -83,23 +83,37 @@ const FullGalleryAccess = () => {
     navigation.canGoBack() && navigation.goBack()
     AiPhotoPickerModule.expirePhotoPickerCache()
   }, [navigation])
-  useEffect(() => {
-    const requestGalleryPermission = async () => {
-      const { status, canAskAgain } = await MediaLibrary.getPermissionsAsync(
-        false,
-        ['photo']
-      );
+  const requestGalleryPermission = useCallback(async () => {
+    const { status } = await MediaLibrary.getPermissionsAsync(
+      false,
+      ['photo']
+    );
 
-      const permissionGranted = status === 'granted';
-      console.log(">>permissionGranted", permissionGranted, status, canAskAgain);
-      if (permissionGranted) {
-        navigate('ScanPhotos', {
-          referenceImage: referenceImage,
-        });
+    const permissionGranted = status === 'granted';
+    if (permissionGranted) {
+      navigate('ScanPhotos', {
+        referenceImage: referenceImage,
+      });
+    }
+  }, [referenceImage]);
+
+  useEffect(() => {
+    requestGalleryPermission();
+  }, [requestGalleryPermission]);
+
+  useEffect(() => {
+    const handleAppStateChange = (nextAppState: string) => {
+      if (nextAppState === 'active') {
+        requestGalleryPermission();
       }
     };
-    requestGalleryPermission();
-  }, [referenceImage]);
+
+    const subscription = AppState.addEventListener('change', handleAppStateChange);
+
+    return () => {
+      subscription?.remove();
+    };
+  }, [requestGalleryPermission]);
   return (
     <View
       style={{
@@ -293,8 +307,8 @@ const FullGalleryAccess = () => {
           primaryCtaIcon={
             <View style={{ width: 36, height: 36, borderRadius: borderRadii.sm, backgroundColor: colors.monoVariants.chillGrey_1, marginRight: dimensions[2], alignItems: "center", justifyContent: "center" }}>
               <Image source={{ uri: referenceImage }} style={{ width: dimensions[5], height: dimensions[5], borderRadius: borderRadii.md }} />
-              <View style={{ position: "absolute", bottom: 0, right: 0 }}>
-                <RefreshIcon color={colors.primary.yaleBlue} size={dimensions[10]} />
+              <View style={{ position: "absolute", bottom: -1 * dimensions[0.5], zIndex: 1, backgroundColor: colors.background.white, borderRadius: borderRadii.md, padding: dimensions[0.5] }}>
+                <RefreshIcon color={colors.primary.yaleBlue} size={dimensions[3]} />
               </View>
             </View>
           }

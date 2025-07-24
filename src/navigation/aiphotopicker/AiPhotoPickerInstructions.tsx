@@ -28,7 +28,6 @@ import {
   TouchableOpacity,
   View
 } from 'react-native';
-import ImageCropPicker from 'react-native-image-crop-picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   Camera,
@@ -111,37 +110,32 @@ const AiPhotoPickerInstructions: React.FC = () => {
 
   }, [maxLimit, openMediaPicker, isOnboarding]);
   const openImagePicker = useCallback(async () => {
-    //TODO: complete this
-    try {
-      setPreviouslyOpened('gallery');
-      const image = await ImageCropPicker.openPicker({
-        mediaType: 'photo',
-        compressImageQuality: 0.95,
 
-        forceJpg: true,
-        smartAlbums: [
-          'UserLibrary',
-          'PhotoStream',
-          'Panoramas',
-          'Bursts',
-          'CloudShared',
-          'Screenshots',
-          'Favorites',
-          'RecentlyAdded',
-        ],
+    try {
+      navigation.navigate('MediaPicker', {
+        isOnboarding: false,
+        maxLimit: 1,
+        onSelectPhotos: async (photos: string[]) => {
+          if (!photos?.length) {
+            return
+          }
+          const image = { path: photos[0] };
+          setPreviouslyOpened('gallery');
+
+          setCheckFaceAvailablity(true)
+          const isFaceAvailable = await AiPhotoPickerModule.isFaceAvailable(image.path);
+          setCheckFaceAvailablity(false)
+          if (!isFaceAvailable) {
+            photoAssistantModalRef.current?.present();
+            return
+          }
+          navigateToNextScreen(image.path);
+        },
       });
-      setCheckFaceAvailablity(true)
-      const isFaceAvailable = await AiPhotoPickerModule.isFaceAvailable(image.path);
-      setCheckFaceAvailablity(false)
-      if (!isFaceAvailable) {
-        photoAssistantModalRef.current?.present();
-        return
-      }
-      navigateToNextScreen(image.path);
     } catch (error) {
       console.log(error);
     }
-  }, [navigateToNextScreen]);
+  }, [navigateToNextScreen, navigation]);
   const openCamera = useCallback(async () => {
     setPreviouslyOpened('camera');
 

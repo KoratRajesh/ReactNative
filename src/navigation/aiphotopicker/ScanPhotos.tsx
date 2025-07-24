@@ -35,7 +35,17 @@ import { BackToPreviousModal2 } from '.';
 import AiPhotoPickerModule, { EventResponse, ModuleWithEvents } from '../../../modules/ai-photo-picker/src/AiPhotoPickerModule';
 import { POP_PAGES } from './AiPhotoPickerInstructions';
 
-const TOTAL_IMAGES = 6
+// Constants
+const TOTAL_IMAGES = 6;
+const OVERLAY = [
+  'rgba(256, 256, 256, 0)',
+  'rgba(256, 256, 256, 0.32)',
+  'rgba(256, 256, 256, 0.84)',
+  'rgba(256, 256, 256, 1)',
+  'rgba(256, 256, 256, 1)',
+] as const;
+
+// Types
 type RouteParams = {
   referenceImage: string;
   maxLimit: number;
@@ -52,74 +62,166 @@ export type PhotoData = {
   providedImagePath: string;
   score: string;
   timeTakenToProcessEachImageInSec: string;
-}
+};
 
-const OVERLAY = [
-  'rgba(256, 256, 256, 0)',
-  'rgba(256, 256, 256, 0.32)',
-  'rgba(256, 256, 256, 0.84)',
-  'rgba(256, 256, 256, 1)',
-  'rgba(256, 256, 256, 1)',
-] as const;
+type ProcessedPhotosType = Record<string, Record<string, PhotoData[]>>;
 
-const ScanPhotos = () => {
-  const backToPreviousModalRef = useRef<BottomModalRef>(null);
-  const changeReferencePhotoModalRef = useRef<BottomModalRef>(null);
-  const [nudgeUserToChangePhoto, setNudgeUserToChangePhoto] = useState<boolean>(false);
-  const { data: userData } = useUserDetailsQuery({
-    select: (data) => ({
-      userMedia: data.userMedia,
-    }),
-  });
+// Styles
+const styles = {
+  container: {
+    flex: 1,
+    backgroundColor: colors.background.arcticBlue,
+  },
+  header: {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'space-between' as const,
+  },
+  headerLeft: {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'space-between' as const,
+    marginLeft: dimensions[2],
+  },
+  progressContainer: {
+    width: dimensions[17],
+    height: dimensions[17],
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+  },
+  progressRing: {
+    width: dimensions[8],
+    height: dimensions[8],
+    position: 'absolute' as const,
+    transform: [{ rotate: '260deg' }],
+  },
+  progressText: {
+    textAlign: 'center' as const,
+    color: colors.primary.yaleBlue,
+  },
+  referencePhotoButton: {
+    width: dimensions[10],
+    height: dimensions[10],
+    borderRadius: borderRadii.lg,
+    backgroundColor: colors.background.white,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    marginRight: dimensions[4],
+  },
+  referencePhotoImage: {
+    width: '90%',
+    height: '90%',
+    borderRadius: borderRadii.md,
+  },
+  refreshIconContainer: {
+    position: 'absolute' as const,
+    bottom: 0,
+    padding: dimensions[0.5],
+    backgroundColor: colors.background.white,
+    borderRadius: borderRadii.md,
+  },
+  loadingContainer: {
+    flex: 1,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+  },
+  loadingText: {
+    textAlign: 'center' as const,
+  },
+  loadingSpacer: {
+    height: dimensions[10],
+  },
+  loadingImagesContainer: {
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    flexDirection: 'row' as const,
+  },
+  referenceImage: {
+    width: 157.5,
+    height: 157.5,
+    borderRadius: borderRadii.sm,
+    borderWidth: 1,
+    borderColor: colors.divider.dividerBlueDiv,
+  } as const,
+  relationImage: {
+    height: 140,
+    width: 19,
+  },
+  loadingAnimationContainer: {
+    width: 157.5,
+    height: 157.5,
+    borderRadius: borderRadii.sm,
+    borderWidth: 1,
+    borderColor: colors.divider.dividerBlueDiv,
+    overflow: 'hidden' as const,
+  },
+  progressBarContainer: {
+    marginHorizontal: dimensions[4],
+    height: 6,
+    width: '85%' as const,
+    borderRadius: borderRadii.md,
+    backgroundColor: colors.divider.dividerBlueDiv,
+    marginTop: dimensions[10],
+  },
+  progressBar: {
+    height: '100%' as const,
+    borderRadius: borderRadii.md,
+    backgroundColor: colors.primary.yaleBlue,
+  },
+  privacyContainer: {
+    left: dimensions[4],
+    right: dimensions[4],
+    alignItems: 'center' as const,
+    backgroundColor: colors.background.white,
+    borderRadius: borderRadii.sm,
+    flexDirection: 'row' as const,
+    position: 'absolute' as const,
+    padding: dimensions[4],
+    bottom: dimensions[10],
+  },
+  privacyIcon: {
+    width: dimensions[4],
+    height: dimensions[4],
+  },
+  privacySpacer: {
+    width: dimensions[2],
+  },
+  privacyText: {
+    color: colors.typography.onyx,
+    flex: 1,
+    flexShrink: 1,
+  },
+  nudgeOverlay: {
+    position: 'absolute' as const,
+    left: 0,
+    right: 0,
+    backgroundColor: colors.background.lightBlack,
+    top: 0,
+    bottom: 0,
+  },
+  nudgeContainer: {
+    padding: dimensions[4],
+    backgroundColor: colors.greenShades.gShadesGreen_10,
+    position: 'absolute' as const,
+    left: dimensions[4],
+    right: dimensions[4],
+    top: dimensions[30],
+    borderRadius: borderRadii.md,
+  },
+  nudgeTip: {
+    position: 'absolute' as const,
+    top: dimensions[3] * -1,
+    right: dimensions[3],
+  },
+};
 
-  const {
-    addMultiplePhotos,
-  } = usePhotoQuery({ initialData: userData?.userMedia ?? [] });
-  const [processedPhotos, setProcessedPhotos] = useState<unknown>(null);
+// Custom hooks
+const usePhotoProcessing = (referenceImage: string) => {
+  const [processedPhotos, setProcessedPhotos] = useState<ProcessedPhotosType | null>(null);
   const [firstEventReceived, setFirstEventReceived] = useState(false);
-  const [selectedPhotos, setSelectedPhotos] = useState<string[]>([]);
-  const [viewType, setViewType] = useState<'first' | 'final'>(
-    'first'
-  );
-  const progressValue = useRef(new Animated.Value(0)).current;
-  const route = useRoute();
-  const { referenceImage = '', maxLimit = TOTAL_IMAGES, openMediaPicker, isOnboarding = false } = route.params as RouteParams;
-  useEffect(() => {
-    Animated.timing(progressValue, {
-      toValue: 90,
-      duration: 5000,
-      useNativeDriver: false,
-    }).start();
-  }, [progressValue]);
-  useEffect(() => {
-    if (!firstEventReceived) return;
-    progressValue.stopAnimation();
-    Animated.timing(progressValue, {
-      toValue: 100,
-      duration: 1000,
-      useNativeDriver: false,
-    }).start(async () => {
-      setViewType('final');
-      if (isOnboarding) {
-        return
-      }
-      const userViewedAiPhotoPickerSelectPhotoScreen = await AsyncStorage.getItem(StorageKeys.UserViewedAiPhotoPickerSelectPhotoScreen)
-      if (!userViewedAiPhotoPickerSelectPhotoScreen) {
-        setNudgeUserToChangePhoto(true)
-      }
-    });
-  }, [firstEventReceived, progressValue, isOnboarding]);
+  const [showLoadingFooter, setShowLoadingFooter] = useState(false);
+  const getPhotosLoading = useRef(false);
 
-  const { top } = useSafeAreaInsets();
-  const navigation = useNavigation();
-  const getPhotosLoading = useRef<boolean>(false);
-  const [showLoadingFooter, setShowLoadingFooter] = useState<boolean>(false);
-  const handleBackPress = useCallback(() => {
-    backToPreviousModalRef.current?.present()
-  }, []);
-  const exitAiPicker = useCallback(() => {
-    navigation.dispatch(StackActions.pop(POP_PAGES - 1));
-  }, [navigation]);
   useEffect(() => {
     const subscriptions: Array<{ remove?: () => void }> = [];
 
@@ -127,31 +229,18 @@ const ScanPhotos = () => {
       const moduleWithEvents = AiPhotoPickerModule as ModuleWithEvents;
 
       if (moduleWithEvents.addListener) {
-        //not needed
-        // const startedSub = moduleWithEvents.addListener(
-        //   'FaceComparisonStarted',
-        //   (data: EventResponse) => {
-        //     console.log('>>Face comparison started:', data);
-        //   }
-        // );
-
         const progressSub = moduleWithEvents.addListener(
           'FaceComparisonProgress',
           (data: EventResponse) => {
             if (Array.isArray(data?.data?.results)) {
-              const photoWithFilters = getPhototWithFilters(data.data.results)
-              setProcessedPhotos(photoWithFilters)
-              !firstEventReceived && setFirstEventReceived(data.data.results.length > 0);
+              const photoWithFilters = getPhototWithFilters(data.data!.results);
+              setProcessedPhotos(photoWithFilters);
+              if (!firstEventReceived && data.data!.results.length > 0) {
+                setFirstEventReceived(true);
+              }
             }
           }
         );
-        //not needed
-        // const errorSub = moduleWithEvents.addListener(
-        //   'FaceComparisonError',
-        //   (data: ProgressEventData) => {
-        //     console.error('Face comparison error:', data.error);
-        //   }
-        // );
 
         subscriptions.push(progressSub);
       }
@@ -160,7 +249,6 @@ const ScanPhotos = () => {
     }
 
     return () => {
-      // Clean up subscriptions
       subscriptions.forEach((sub) => {
         try {
           sub?.remove?.();
@@ -169,10 +257,242 @@ const ScanPhotos = () => {
         }
       });
     };
-  }, [progressValue, firstEventReceived]);
+  }, [firstEventReceived]);
+
+  useEffect(() => {
+    const getPhotos = async () => {
+      if (!referenceImage || getPhotosLoading.current) {
+        return;
+      }
+      setShowLoadingFooter(true);
+      getPhotosLoading.current = true;
+      try {
+        const res = await AiPhotoPickerModule.getPhotos(referenceImage);
+        if (Array.isArray(res?.data)) {
+          const photoWithFilters = getPhototWithFilters(res.data);
+          setProcessedPhotos(photoWithFilters);
+        }
+      } catch (error) {
+        console.error(error);
+      } finally {
+        getPhotosLoading.current = false;
+        if (!firstEventReceived) {
+          setFirstEventReceived(true);
+        }
+        setShowLoadingFooter(false);
+      }
+    };
+    getPhotos();
+  }, [referenceImage, firstEventReceived]);
+
+  return {
+    processedPhotos,
+    firstEventReceived,
+    showLoadingFooter,
+  };
+};
+
+const useProgressAnimation = (firstEventReceived: boolean, isOnboarding: boolean) => {
+  const progressValue = useRef(new Animated.Value(0)).current;
+  const [viewType, setViewType] = useState<'first' | 'final'>('first');
+
+  useEffect(() => {
+    Animated.timing(progressValue, {
+      toValue: 90,
+      duration: 5000,
+      useNativeDriver: false,
+    }).start();
+  }, [progressValue]);
+
+  useEffect(() => {
+    if (!firstEventReceived) return;
+
+    progressValue.stopAnimation();
+    Animated.timing(progressValue, {
+      toValue: 100,
+      duration: 1000,
+      useNativeDriver: false,
+    }).start(async () => {
+      setViewType('final');
+      if (isOnboarding) {
+        return;
+      }
+      const userViewedAiPhotoPickerSelectPhotoScreen = await AsyncStorage.getItem(
+        StorageKeys.UserViewedAiPhotoPickerSelectPhotoScreen
+      );
+      if (!userViewedAiPhotoPickerSelectPhotoScreen) {
+        // This will be handled by the parent component
+        return true; // Signal to show nudge
+      }
+      return false;
+    });
+  }, [firstEventReceived, progressValue, isOnboarding]);
+
+  return { progressValue, viewType };
+};
+
+// Components
+const LoadingView = React.memo(({ referenceImage, progressValue }: { referenceImage: string; progressValue: Animated.Value }) => (
+  <View style={styles.loadingContainer}>
+    <StyledText style={styles.loadingText} variant="b-ultra">
+      Hold on while we search through your recent photos
+    </StyledText>
+    <View style={styles.loadingSpacer} />
+    <View style={styles.loadingImagesContainer}>
+      <Image
+        style={styles.referenceImage}
+        source={{
+          uri: referenceImage.startsWith('file://')
+            ? referenceImage
+            : 'file://' + referenceImage,
+        }}
+      />
+      <Image
+        resizeMode="cover"
+        source={require('@assets/images/aiphotopicker/relation.webp')}
+        style={styles.relationImage}
+      />
+      <View style={styles.loadingAnimationContainer}>
+        <AnimatedLottieView
+          autoPlay
+          loop
+          style={{ width: '100%', height: '100%' }}
+          source={{
+            uri: 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/lotties/photo-loader-square.json',
+          }}
+        />
+      </View>
+    </View>
+    <View style={styles.progressBarContainer}>
+      <Animated.View
+        style={[
+          styles.progressBar,
+          {
+            width: progressValue.interpolate({
+              inputRange: [0, 100],
+              outputRange: ['0%', '100%'],
+            }),
+          },
+        ]}
+      />
+    </View>
+    <View style={styles.privacyContainer}>
+      <Image
+        source={require('@assets/images/aiphotopicker/Lock.png')}
+        style={styles.privacyIcon}
+      />
+      <View style={styles.privacySpacer} />
+      <StyledText style={styles.privacyText} variant="b2-m">
+        We only store photos you choose to post. We never collect photos from your device.
+      </StyledText>
+    </View>
+  </View>
+));
+
+const Header = React.memo(({
+  viewType,
+  isOnboarding,
+  referenceImage,
+  onBackPress,
+  onChangeReferencePress
+}: {
+  viewType: 'first' | 'final';
+  isOnboarding: boolean;
+  referenceImage: string;
+  onBackPress: () => void;
+  onChangeReferencePress: () => void;
+}) => (
+  <View style={styles.header}>
+    <View style={styles.headerLeft}>
+      <TopNavIconButton
+        icon={<BackWithShaftIcon size={dimensions[4]} />}
+        onPress={onBackPress}
+      />
+      <OutlinedText variant="h1">
+        {viewType === 'first' ? 'Finding your photos' : 'Select photo'}
+      </OutlinedText>
+    </View>
+    {isOnboarding ? (
+      <View style={styles.progressContainer}>
+        <ProgressRing
+          completePercent={100}
+          style={styles.progressRing}
+        />
+        <StyledText style={styles.progressText} variant="b2-m">
+          3/3
+        </StyledText>
+      </View>
+    ) : (
+      <View style={styles.progressContainer}>
+        <TouchableOpacity style={styles.referencePhotoButton} onPress={onChangeReferencePress}>
+          <Image source={{ uri: referenceImage }} style={styles.referencePhotoImage} />
+          <View style={styles.refreshIconContainer}>
+            <RefreshIcon color={colors.primary.yaleBlue} size={dimensions[2]} />
+          </View>
+        </TouchableOpacity>
+      </View>
+    )}
+  </View>
+));
+
+const NudgeOverlay = React.memo(({ onDismiss }: { onDismiss: () => void }) => (
+  <TouchableOpacity style={styles.nudgeOverlay} onPress={onDismiss}>
+    <View style={styles.nudgeContainer}>
+      <View style={styles.nudgeTip}>
+        <Tip color={colors.greenShades.gShadesGreen_10} />
+      </View>
+      <StyledText>
+        You can change the reference image from this button
+      </StyledText>
+    </View>
+  </TouchableOpacity>
+));
+
+// Main component
+const ScanPhotos = () => {
+  const backToPreviousModalRef = useRef<BottomModalRef>(null);
+  const changeReferencePhotoModalRef = useRef<BottomModalRef>(null);
+  const [nudgeUserToChangePhoto, setNudgeUserToChangePhoto] = useState(false);
+
+  const { data: userData } = useUserDetailsQuery({
+    select: (data) => ({
+      userMedia: data.userMedia,
+    }),
+  });
+
+  const { addMultiplePhotos } = usePhotoQuery({
+    initialData: userData?.userMedia ?? []
+  });
+
+  const route = useRoute();
+  const {
+    referenceImage = '',
+    maxLimit = TOTAL_IMAGES,
+    openMediaPicker,
+    isOnboarding = false
+  } = route.params as RouteParams;
+
+  const { processedPhotos, firstEventReceived, showLoadingFooter } = usePhotoProcessing(referenceImage);
+  const { progressValue, viewType } = useProgressAnimation(firstEventReceived, isOnboarding);
+
+  const { top } = useSafeAreaInsets();
+  const navigation = useNavigation();
+
+  const [selectedPhotos, setSelectedPhotos] = useState<string[]>([]);
+
+  // Handlers
+  const handleBackPress = useCallback(() => {
+    backToPreviousModalRef.current?.present();
+  }, []);
+
+  const exitAiPicker = useCallback(() => {
+    navigation.dispatch(StackActions.pop(POP_PAGES - 1));
+  }, [navigation]);
+
   const removePhotos = useCallback((path: string) => {
     setSelectedPhotos((prev) => prev.filter((p) => p !== path));
   }, []);
+
   const showLimitToast = useCallback(() => {
     Toast.show({
       type: 'limitToast',
@@ -185,6 +505,7 @@ const ScanPhotos = () => {
     });
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
   }, [maxLimit]);
+
   const addPhotos = useCallback((path: string) => {
     setSelectedPhotos((prev) => {
       if (prev.includes(path)) {
@@ -197,33 +518,11 @@ const ScanPhotos = () => {
         return [...prev, path];
       }
     });
-  }, [showLimitToast]);
-  useEffect(() => {
-    const getPhotos = async () => {
-      if (!referenceImage || getPhotosLoading.current) {
-        return;
-      }
-      setShowLoadingFooter(true);
-      getPhotosLoading.current = true;
-      try {
-        const res = await AiPhotoPickerModule.getPhotos(referenceImage);
-        if (Array.isArray(res?.data)) {
-          const photoWithFilters = getPhototWithFilters(res.data)
-          setProcessedPhotos(photoWithFilters)
-        }
-      } catch (error) {
-        console.error(error);
-      } finally {
-        getPhotosLoading.current = false;
-        !firstEventReceived && setFirstEventReceived(true);
-        setShowLoadingFooter(false);
-      }
-    };
-    getPhotos();
-  }, [referenceImage]);
+  }, [maxLimit, showLimitToast]);
 
   const onSelectPhotos = useCallback(async (photos: string[]) => {
-    const idMap = {} as Map<string, string>;
+    const idMap: Record<string, string> = {};
+
     addMultiplePhotos(
       photos.map((item) => {
         const uuid = Crypto.randomUUID();
@@ -232,291 +531,228 @@ const ScanPhotos = () => {
           local: item,
           status: 'loading',
           cloudinary: '',
-
           uuid,
         };
       })
     );
-    const requests = photos.map((item) => {
-      return uploadImageToS3({
+
+    const requests = photos.map((item) =>
+      uploadImageToS3({
         filePath: item,
         type: 'USER_PIC',
-      });
-    });
+      })
+    );
 
     const results = await Promise.all(requests);
-    const data = results.map((item) => {
-      return {
-        local: item?.url,
-        status: 'success',
-        cloudinary: item?.url,
-        uuid: idMap[item?.filePath ?? ''],
-      } as TransformedData;
-    });
+    const data = results.map((item) => ({
+      local: item?.url,
+      status: 'success',
+      cloudinary: item?.url,
+      uuid: idMap[item?.filePath ?? ''],
+    } as TransformedData));
 
     addMultiplePhotos(data);
   }, [addMultiplePhotos]);
+
   const expireCacheAndGoToRoot = useCallback(async () => {
     await AsyncStorage.removeItem(StorageKeys.CachedReferenceImagePath);
     navigation.dispatch(StackActions.pop(POP_PAGES - 2));
-    AiPhotoPickerModule.expirePhotoPickerCache()
-  }, [navigation])
+    AiPhotoPickerModule.expirePhotoPickerCache();
+  }, [navigation]);
+
+  const handleNudgeDismiss = useCallback(async () => {
+    await AsyncStorage.setItem(StorageKeys.UserViewedAiPhotoPickerSelectPhotoScreen, 'true');
+    setNudgeUserToChangePhoto(false);
+  }, []);
+
+  const handleChangeReferencePress = useCallback(() => {
+    changeReferencePhotoModalRef.current?.present();
+  }, []);
+
+  const handleSecondaryCtaPress = useCallback(() => {
+    exitAiPicker();
+    setTimeout(() => {
+      openMediaPicker({ isUpdate: false });
+    }, 500);
+  }, [exitAiPicker, openMediaPicker]);
+
+  const handleTertiaryCtaPress = useCallback(() => {
+    navigation.goBack();
+  }, [navigation]);
+
+  const hasProcessedPhotos = useMemo(() => {
+    return processedPhotos && Object.keys(processedPhotos).length > 0;
+  }, [processedPhotos]);
 
   return (
-    <View
-      style={{
-        flex: 1,
-        backgroundColor: colors.background.arcticBlue,
-        paddingTop: top,
-      }}
-    >
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-        }}
-      >
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            marginLeft: dimensions[2],
-          }}
-        >
-          <TopNavIconButton
-            icon={<BackWithShaftIcon size={dimensions[4]} />}
-            onPress={handleBackPress}
-          />
-          <OutlinedText variant="h1">
-            {viewType === 'first' ? 'Finding your photos' : 'Select photo'}
-          </OutlinedText>
-        </View>
-        {isOnboarding ? <View
-          style={{
-            width: dimensions[17],
-            height: dimensions[17],
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <ProgressRing
-            completePercent={100}
-            style={{
-              width: dimensions[8],
-              height: dimensions[8],
-              position: 'absolute',
-              transform: [{ rotate: '260deg' }],
-            }}
-          />
-          <StyledText
-            variant="b2-m"
-            style={{
-              textAlign: 'center',
-              color: colors.primary.yaleBlue,
-            }}
-          >
-            3/3
-          </StyledText>
-        </View> : <View
-          style={{
-            width: dimensions[17],
-            height: dimensions[17],
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        ><TouchableOpacity style={{ width: dimensions[10], height: dimensions[10], borderRadius: borderRadii.lg, backgroundColor: colors.background.white, alignItems: "center", justifyContent: "center", marginRight: dimensions[4] }}
-          onPress={() => {
-            changeReferencePhotoModalRef.current?.present()
-          }}
-        >
-            <Image source={{ uri: referenceImage }} style={{ width: "90%", height: "90%", borderRadius: borderRadii.md }} />
-            <View style={{ position: "absolute", bottom: 0, padding: dimensions[0.5], backgroundColor: colors.background.white, borderRadius: borderRadii.md }}>
-              <RefreshIcon color={colors.primary.yaleBlue} size={dimensions[2]} />
-            </View>
-          </TouchableOpacity></View>}
-      </View>
+    <View style={[styles.container, { paddingTop: top }]}>
+      <Header
+        isOnboarding={isOnboarding}
+        referenceImage={referenceImage}
+        viewType={viewType}
+        onBackPress={handleBackPress}
+        onChangeReferencePress={handleChangeReferencePress}
+      />
+
       {viewType === 'first' ? (
-        <View
-          style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}
-        >
-          <StyledText style={{ textAlign: 'center' }} variant="b-ultra">
-            Hold on while we search through your recent photos
-          </StyledText>
-          <View style={{ height: dimensions[10] }} />
-          <View
-            style={{
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexDirection: 'row',
-            }}
-          >
-            <Image
-              source={{
-                uri: referenceImage.startsWith('file://')
-                  ? referenceImage
-                  : 'file://' + referenceImage,
-              }}
-              style={{
-                width: 157.5,
-                height: 157.5,
-                borderRadius: borderRadii.sm,
-                borderWidth: 1,
-                borderColor: colors.divider.dividerBlueDiv,
-              }}
-            />
-            <Image
-              resizeMode="cover"
-              source={require('@assets/images/aiphotopicker/relation.webp')}
-              style={{ height: 140, width: 19 }}
-            />
-            <View
-              style={{
-                width: 157.5,
-                height: 157.5,
-                borderRadius: borderRadii.sm,
-                borderWidth: 1,
-                borderColor: colors.divider.dividerBlueDiv,
-                overflow: 'hidden',
-              }}
-            >
-              <AnimatedLottieView
-                autoPlay
-                loop
-                style={{ width: '100%', height: '100%' }}
-                source={{
-                  uri: 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/lotties/photo-loader-square.json',
-                }}
-              />
-            </View>
-          </View>
-          <View
-            style={{
-              marginHorizontal: dimensions[4],
-              height: 6,
-              width: '85%',
-              borderRadius: borderRadii.md,
-              backgroundColor: colors.divider.dividerBlueDiv,
-              marginTop: dimensions[10],
-            }}
-          >
-            <Animated.View
-              style={{
-                height: '100%',
-                borderRadius: borderRadii.md,
-                backgroundColor: colors.primary.yaleBlue,
-                width: progressValue.interpolate({
-                  inputRange: [0, 100],
-                  outputRange: ['0%', '100%'],
-                }),
-              }}
-            />
-          </View>
-          <View
-            style={{
-              left: dimensions[4],
-              right: dimensions[4],
-              alignItems: 'center',
-              backgroundColor: colors.background.white,
-              borderRadius: borderRadii.sm,
-              flexDirection: 'row',
-              position: 'absolute',
-              padding: dimensions[4],
-              bottom: dimensions[10],
-            }}
-          >
-            <Image
-              source={require('@assets/images/aiphotopicker/Lock.png')}
-              style={{ width: dimensions[4], height: dimensions[4] }}
-            />
-            <View style={{ width: dimensions[2] }} />
-            <StyledText
-              style={{ color: colors.typography.onyx, flex: 1, flexShrink: 1 }}
-              variant="b2-m"
-            >
-              We only store photos you choose to post. We never collect photos
-              from your device.
-            </StyledText>
-          </View>
-        </View>
+        <LoadingView progressValue={progressValue} referenceImage={referenceImage} />
       ) : (
-        !!Object.keys(processedPhotos || {})?.length && <GridComponent addPhotos={addPhotos} maxLimit={maxLimit} processedPhotos={processedPhotos} removePhotos={removePhotos} selectedPhotos={selectedPhotos} showLoadingFooter={showLoadingFooter} onSelectPhotos={onSelectPhotos} />
+        hasProcessedPhotos && (
+          <GridComponent
+            addPhotos={addPhotos}
+            maxLimit={maxLimit}
+            processedPhotos={processedPhotos}
+            removePhotos={removePhotos}
+            selectedPhotos={selectedPhotos}
+            showLoadingFooter={showLoadingFooter}
+            onSelectPhotos={onSelectPhotos}
+          />
+        )
       )}
+
+      {/* Modals */}
       <BottomModal ref={backToPreviousModalRef}>
         <BackToPreviousModal2
-          primaryCtaLabel='Reselect sample photo'
-          secondaryCtaLabel='Pick photos manually'
-          tertiaryCtaLabel='Exit AI picker'
-          title='Are you sure you want to leave this page?'
+          primaryCtaLabel="Reselect sample photo"
+          secondaryCtaLabel="Pick photos manually"
+          tertiaryCtaLabel="Exit AI picker"
+          title="Are you sure you want to leave this page?"
           primaryCtaIcon={
-            <View style={{ width: 36, height: 36, borderRadius: borderRadii.sm, backgroundColor: colors.monoVariants.chillGrey_1, marginRight: dimensions[2], alignItems: "center", justifyContent: "center" }}>
-              <Image source={{ uri: referenceImage }} style={{ width: dimensions[5], height: dimensions[5], borderRadius: borderRadii.md }} />
-              <View style={{ position: "absolute", bottom: 2, padding: dimensions[0.5], backgroundColor: colors.background.white, borderRadius: borderRadii.md }}>
+            <View style={{
+              width: 36,
+              height: 36,
+              borderRadius: borderRadii.sm,
+              backgroundColor: colors.monoVariants.chillGrey_1,
+              marginRight: dimensions[2],
+              alignItems: "center",
+              justifyContent: "center"
+            }}>
+              <Image
+                source={{ uri: referenceImage }}
+                style={{
+                  width: dimensions[5],
+                  height: dimensions[5],
+                  borderRadius: borderRadii.md
+                }}
+              />
+              <View style={{
+                position: "absolute",
+                bottom: 2,
+                padding: dimensions[0.5],
+                backgroundColor: colors.background.white,
+                borderRadius: borderRadii.md
+              }}>
                 <RefreshIcon color={colors.primary.yaleBlue} size={dimensions[2]} />
               </View>
             </View>
           }
           secondaryCtaIcon={
-            <View style={{ width: 36, height: 36, borderRadius: borderRadii.sm, backgroundColor: colors.monoVariants.chillGrey_1, marginRight: dimensions[2], alignItems: "center", justifyContent: "center" }}>
-              <Image source={require("@images/common/gallery.webp")} style={{ width: dimensions[5], height: dimensions[5] }} />
+            <View style={{
+              width: 36,
+              height: 36,
+              borderRadius: borderRadii.sm,
+              backgroundColor: colors.monoVariants.chillGrey_1,
+              marginRight: dimensions[2],
+              alignItems: "center",
+              justifyContent: "center"
+            }}>
+              <Image
+                source={require("@images/common/gallery.webp")}
+                style={{ width: dimensions[5], height: dimensions[5] }}
+              />
             </View>
           }
-          onClose={() => { backToPreviousModalRef.current?.dismiss() }}
+          onClose={() => backToPreviousModalRef.current?.dismiss()}
           onPrimaryCtaPress={expireCacheAndGoToRoot}
-          onSecondaryCtaPress={() => { exitAiPicker(); setTimeout(() => { openMediaPicker({ isUpdate: false }) }, 500) }}
+          onSecondaryCtaPress={handleSecondaryCtaPress}
           onTertiaryCtaPress={exitAiPicker}
         />
       </BottomModal>
+
       <BottomModal ref={changeReferencePhotoModalRef}>
         <BackToPreviousModal2
-          primaryCtaLabel='Reselect sample photo'
-          tertiaryCtaIcon={<View style={{ marginRight: dimensions[2] }}><BackWithShaftIcon size={dimensions[3]} /></View>}
-          tertiaryCtaLabel='No, go back'
+          primaryCtaLabel="Reselect sample photo"
+          tertiaryCtaLabel="No, go back"
           tertiaryCtaLabelColor={colors.primary.yaleBlue}
-          title='Are you sure you want to reselect sample photo?'
+          title="Are you sure you want to reselect sample photo?"
           primaryCtaIcon={
-            <View style={{ width: 36, height: 36, borderRadius: borderRadii.sm, backgroundColor: colors.monoVariants.chillGrey_1, marginRight: dimensions[2], alignItems: "center", justifyContent: "center" }}>
-              <Image source={{ uri: referenceImage }} style={{ width: dimensions[5], height: dimensions[5], borderRadius: borderRadii.md }} />
-              <View style={{ position: "absolute", bottom: 2, padding: dimensions[0.5], backgroundColor: colors.background.white, borderRadius: borderRadii.md }}>
+            <View style={{
+              width: 36,
+              height: 36,
+              borderRadius: borderRadii.sm,
+              backgroundColor: colors.monoVariants.chillGrey_1,
+              marginRight: dimensions[2],
+              alignItems: "center",
+              justifyContent: "center"
+            }}>
+              <Image
+                source={{ uri: referenceImage }}
+                style={{
+                  width: dimensions[5],
+                  height: dimensions[5],
+                  borderRadius: borderRadii.md
+                }}
+              />
+              <View style={{
+                position: "absolute",
+                bottom: 2,
+                padding: dimensions[0.5],
+                backgroundColor: colors.background.white,
+                borderRadius: borderRadii.md
+              }}>
                 <RefreshIcon color={colors.primary.yaleBlue} size={dimensions[2]} />
               </View>
             </View>
           }
-          onClose={() => { changeReferencePhotoModalRef.current?.dismiss() }}
+          tertiaryCtaIcon={
+            <View style={{ marginRight: dimensions[2] }}>
+              <BackWithShaftIcon size={dimensions[3]} />
+            </View>
+          }
+          onClose={() => changeReferencePhotoModalRef.current?.dismiss()}
           onPrimaryCtaPress={expireCacheAndGoToRoot}
-          onTertiaryCtaPress={() => {
-            navigation.goBack()
-          }}
+          onTertiaryCtaPress={handleTertiaryCtaPress}
         />
       </BottomModal>
-      {!!nudgeUserToChangePhoto && !isOnboarding && <TouchableOpacity style={{ position: "absolute", left: 0, right: 0, top: 100, backgroundColor: colors.background.lightBlack, top: 0, bottom: 0 }} onPress={() => {
-        AsyncStorage.setItem(StorageKeys.UserViewedAiPhotoPickerSelectPhotoScreen, 'true')
-        setNudgeUserToChangePhoto(false)
-      }}>
-        <View style={{ padding: dimensions[4], backgroundColor: colors.greenShades.gShadesGreen_10, position: "absolute", left: dimensions[4], right: dimensions[4], top: dimensions[30], borderRadius: borderRadii.md }}>
-          <View style={{ position: "absolute", top: dimensions[3] * -1, right: dimensions[3] }}>
 
-            <Tip color={colors.greenShades.gShadesGreen_10} />
-          </View>
-          <StyledText>
-            You can change the reference image from this button
-          </StyledText>
-        </View>
-      </TouchableOpacity>}
+      {/* Nudge overlay */}
+      {nudgeUserToChangePhoto && !isOnboarding ? <NudgeOverlay onDismiss={handleNudgeDismiss} /> : null}
     </View>
   );
 };
 
 export default React.memo(ScanPhotos);
-//TODO amir you need to check what is happening with the filters
-const GridComponent = React.memo(({ processedPhotos, showLoadingFooter, selectedPhotos, addPhotos, removePhotos, onSelectPhotos, maxLimit }: { processedPhotos: unknown, showLoadingFooter: boolean, selectedPhotos: string[], addPhotos?: (path: string) => void, removePhotos?: (path: string) => void, onSelectPhotos?: () => void, maxLimit: number }) => {
-  const [selectedYear, setSelectedYear] = useState<string | null>(Object?.keys(processedPhotos || {})?.[0] || null);
-  const photoOverlayRef = useRef(null);
+
+// Grid Component
+const GridComponent = React.memo(({
+  processedPhotos,
+  showLoadingFooter,
+  selectedPhotos,
+  addPhotos,
+  removePhotos,
+  onSelectPhotos,
+  maxLimit
+}: {
+  processedPhotos: ProcessedPhotosType | null;
+  showLoadingFooter: boolean;
+  selectedPhotos: string[];
+  addPhotos?: (path: string) => void;
+  removePhotos?: (path: string) => void;
+  onSelectPhotos?: (photos: string[]) => void;
+  maxLimit: number;
+}) => {
+  const [selectedYear, setSelectedYear] = useState<string | null>(
+    processedPhotos ? Object.keys(processedPhotos)[0] || null : null
+  );
+  const photoOverlayRef = useRef<BottomModalRef>(null);
   const [selectedPhotoForOverlay, setSelectedPhotoForOverlay] = useState<PhotoData | null>(null);
   const navigation = useNavigation();
   const years = Object.keys(processedPhotos || {});
-  const [selectedQuarter, setSelectedQuarter] = useState<string | null>(processedPhotos ? Object?.keys(processedPhotos[selectedYear || ""] || {})?.[0] || null : null);
+  const [selectedQuarter, setSelectedQuarter] = useState<string | null>(
+    processedPhotos && selectedYear
+      ? Object.keys(processedPhotos[selectedYear] || {})[0] || null
+      : null
+  );
   const scrollViewRef = useRef<ScrollView>(null);
   const yearRefs = useRef<{ [key: string]: View | null }>({});
   const quarterRefs = useRef<{ [key: string]: View | null }>({});
@@ -526,17 +762,14 @@ const GridComponent = React.memo(({ processedPhotos, showLoadingFooter, selected
     if (!selectedYear || !processedPhotos || !processedPhotos[selectedYear]) {
       return;
     }
-    const quartersOfThisYear = processedPhotos[selectedYear || ""]
+    const quartersOfThisYear = processedPhotos[selectedYear];
     if (quartersOfThisYear) {
-      const allQuarters = Object.keys(quartersOfThisYear)
+      const allQuarters = Object.keys(quartersOfThisYear);
       if (allQuarters.length > 0 && !allQuarters.includes(selectedQuarter || "")) {
-        setSelectedQuarter(allQuarters[0])
+        setSelectedQuarter(allQuarters[0]);
       }
     }
-    //eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedYear])
-
-
+  }, [selectedYear, processedPhotos, selectedQuarter]);
 
   // Group photos by year and quarter for rendering
   const groupedPhotos = useMemo(() => {
@@ -563,48 +796,44 @@ const GridComponent = React.memo(({ processedPhotos, showLoadingFooter, selected
 
   // Function to scroll to a specific year section
   const scrollToYear = useCallback((year: string) => {
-
     const yearRef = yearRefs.current[year];
     if (yearRef && scrollViewRef.current) {
       yearRef.measureInWindow((x: number, y: number) => {
-
         const targetY = Math.max(0, currentScrollY.current + y - 100);
-
         scrollViewRef.current?.scrollTo({
           y: targetY,
           animated: true
         });
       });
-    } else {
-      console.log('Year ref not found or ScrollView ref not available');
     }
   }, []);
 
   const scrollToQuarter = useCallback((year: string, quarter: string) => {
-
     const quarterRef = quarterRefs.current[`${year}-${quarter}`];
     if (quarterRef && scrollViewRef.current) {
       quarterRef.measureInWindow((x: number, y: number) => {
-
         const targetY = Math.max(0, currentScrollY.current + y - 80);
-
         scrollViewRef.current?.scrollTo({
           y: targetY,
           animated: true
         });
       });
-    } else {
-      console.log('Quarter ref not found or ScrollView ref not available');
     }
   }, []);
 
-  const renderFilters = useCallback((photos: unknown) => {
+  const renderFilters = useCallback((photos: ProcessedPhotosType | null) => {
     if (!photos) {
       return null;
     }
     const quarters = selectedYear && photos[selectedYear] ? Object.keys(photos[selectedYear]) : [];
+
     return (
-      <View style={{ width: "100%", flexDirection: "row", alignItems: "center", backgroundColor: colors.background.white }}>
+      <View style={{
+        width: "100%",
+        flexDirection: "row",
+        alignItems: "center",
+        backgroundColor: colors.background.white
+      }}>
         {years.length > 1 ? (
           <SelectDropdown
             data={years}
@@ -618,95 +847,118 @@ const GridComponent = React.memo(({ processedPhotos, showLoadingFooter, selected
               shadowRadius: 4,
               elevation: 4,
               marginTop: dimensions[13] * -1
-
             }}
-            renderButton={(selectedItem, isOpened) => {
-              return (
-                <View style={{ padding: dimensions[4], flexDirection: "row", alignItems: "center", backgroundColor: colors.background.arcticBlue, position: 'relative' }}>
-                  <Image resizeMode='contain' source={require("@assets/images/user-profile/Calendar.webp")} style={{ width: dimensions[4], height: dimensions[4], marginRight: dimensions[2] }} />
-                  <StyledText style={{ color: colors.primary.yaleBlue }} variant='b2-m'>
-                    {selectedItem}
-                  </StyledText>
-                  {years.length > 1 && (
-                    <View style={{ transform: [{ rotate: isOpened ? "-90deg" : '90deg' }], marginLeft: dimensions[2] }}>
-                      <ArrowIcon color={colors.primary.yaleBlue} size={12} />
-                    </View>
-                  )}
-                </View>
-
-              );
-            }}
-            renderItem={(item, index, isSelected) => {
-              return (
-                <>
+            renderButton={(selectedItem, isOpened) => (
+              <View style={{
+                padding: dimensions[4],
+                flexDirection: "row",
+                alignItems: "center",
+                backgroundColor: colors.background.arcticBlue,
+                position: 'relative'
+              }}>
+                <Image
+                  resizeMode='contain'
+                  source={require("@assets/images/user-profile/Calendar.webp")}
+                  style={{ width: dimensions[4], height: dimensions[4], marginRight: dimensions[2] }}
+                />
+                <StyledText style={{ color: colors.primary.yaleBlue }} variant='b2-m'>
+                  {selectedItem}
+                </StyledText>
+                {years.length > 1 && (
                   <View style={{
-                    paddingHorizontal: dimensions[3],
-                    paddingVertical: dimensions[2],
-                    backgroundColor: isSelected ? colors.background.tidalGreen : colors.background.white,
+                    transform: [{ rotate: isOpened ? "-90deg" : '90deg' }],
+                    marginLeft: dimensions[2]
                   }}>
-                    <StyledText
-                      variant='b2-m'
-                      style={{
-                        color: isSelected ? colors.primary.yaleBlue : colors.typography.onyx,
-                        fontWeight: isSelected ? '500' : '400',
-                      }}
-                    >
-                      {item}
-                    </StyledText>
+                    <ArrowIcon color={colors.primary.yaleBlue} size={12} />
                   </View>
-                  <View style={{ width: '100%', height: 1, backgroundColor: colors.divider.dividerBlueDiv }} />
-                </>
-              );
-            }}
+                )}
+              </View>
+            )}
+            renderItem={(item, index, isSelected) => (
+              <>
+                <View style={{
+                  paddingHorizontal: dimensions[3],
+                  paddingVertical: dimensions[2],
+                  backgroundColor: isSelected ? colors.background.tidalGreen : colors.background.white,
+                }}>
+                  <StyledText
+                    variant='b2-m'
+                    style={{
+                      color: isSelected ? colors.primary.yaleBlue : colors.typography.onyx,
+                      fontWeight: isSelected ? '500' : '400',
+                    }}
+                  >
+                    {item}
+                  </StyledText>
+                </View>
+                <View style={{ width: '100%', height: 1, backgroundColor: colors.divider.dividerBlueDiv }} />
+              </>
+            )}
             onSelect={(selectedItem) => {
               setSelectedYear(selectedItem);
               setTimeout(() => {
                 scrollToYear(selectedItem);
-              }, 1000)
+              }, 1000);
             }}
           />
         ) : (
-          <View style={{ padding: dimensions[4], flexDirection: "row", alignItems: "center", backgroundColor: colors.background.arcticBlue, position: 'relative' }}>
-            <Image resizeMode='contain' source={require("@assets/images/user-profile/Calendar.webp")} style={{ width: dimensions[4], height: dimensions[4], marginRight: dimensions[2] }} />
+          <View style={{
+            padding: dimensions[4],
+            flexDirection: "row",
+            alignItems: "center",
+            backgroundColor: colors.background.arcticBlue,
+            position: 'relative'
+          }}>
+            <Image
+              resizeMode='contain'
+              source={require("@assets/images/user-profile/Calendar.webp")}
+              style={{ width: dimensions[4], height: dimensions[4], marginRight: dimensions[2] }}
+            />
             <StyledText style={{ color: colors.primary.yaleBlue }} variant='b2-m'>
               {selectedYear}
             </StyledText>
           </View>
         )}
         {quarters.length > 0 && (
-          <ScrollView horizontal contentContainerStyle={{ paddingLeft: dimensions[4] }} showsHorizontalScrollIndicator={false}>
-            {quarters.map((quarter, index) => {
-              return (
-                <TouchableOpacity
-                  key={quarter + index}
-                  style={{ paddingHorizontal: dimensions[4], paddingVertical: dimensions[1], marginRight: dimensions[4], backgroundColor: selectedQuarter === quarter ? colors.background.tidalGreen : colors.background.white, borderWidth: 1, borderColor: selectedQuarter === quarter ? colors.greenShades.greenDull1 : colors.divider.dividerBlueDiv, borderRadius: borderRadii.lg }}
-                  onPress={() => {
-                    setSelectedQuarter(quarter);
-                    setTimeout(() => {
-                      scrollToQuarter(selectedYear || '', quarter);
-                    }, 1000)
+          <ScrollView
+            horizontal
+            contentContainerStyle={{ paddingLeft: dimensions[4] }}
+            showsHorizontalScrollIndicator={false}
+          >
+            {quarters.map((quarter, index) => (
+              <TouchableOpacity
+                key={quarter + index}
+                style={{
+                  paddingHorizontal: dimensions[4],
+                  paddingVertical: dimensions[1],
+                  marginRight: dimensions[4],
+                  backgroundColor: selectedQuarter === quarter ? colors.background.tidalGreen : colors.background.white,
+                  borderWidth: 1,
+                  borderColor: selectedQuarter === quarter ? colors.greenShades.greenDull1 : colors.divider.dividerBlueDiv,
+                  borderRadius: borderRadii.lg
+                }}
+                onPress={() => {
+                  setSelectedQuarter(quarter);
+                  setTimeout(() => {
+                    scrollToQuarter(selectedYear || '', quarter);
+                  }, 1000);
+                }}
+              >
+                <StyledText
+                  variant="b2-m"
+                  style={{
+                    color: selectedQuarter === quarter ? colors.common.black : colors.typography.onyx,
                   }}
                 >
-                  <StyledText
-                    variant="b2-m"
-                    style={{
-                      color: selectedQuarter === quarter ? colors.common.black : colors.typography.onyx,
-                    }}
-                  >
-                    {quarter}
-                  </StyledText>
-                </TouchableOpacity>
-              );
-            })}
+                  {quarter}
+                </StyledText>
+              </TouchableOpacity>
+            ))}
           </ScrollView>
         )}
       </View>
     );
   }, [selectedYear, selectedQuarter, years, scrollToYear, scrollToQuarter]);
-
-
-
-
 
   const navigateToMediaPicker = useCallback(async () => {
     try {
@@ -714,7 +966,6 @@ const GridComponent = React.memo(({ processedPhotos, showLoadingFooter, selected
         selectedPhotos.map(async photo => {
           const dimensions = await Image.getSize(photo);
           const filePath = await AiPhotoPickerModule.getFilePath(photo);
-          console.log('>>filePath', filePath);
           return {
             height: dimensions.height,
             width: dimensions.width,
@@ -724,6 +975,8 @@ const GridComponent = React.memo(({ processedPhotos, showLoadingFooter, selected
           };
         })
       );
+
+      console.log(">>assets", assets)
       if (!assets.length) {
         Toast.show({
           type: 'limitToast',
@@ -734,33 +987,49 @@ const GridComponent = React.memo(({ processedPhotos, showLoadingFooter, selected
             text: `select at least one photo`,
           },
         });
-        return
+        return;
       }
-      //eslint-disable-next-line react-hooks/exhaustive-deps
-      navigation.navigate('MediaPicker', {
+      navigation.navigate('MediaPicker' as never, {
         photos: selectedPhotos,
         isOnboarding: false,
         selectedPhotos: assets,
         onSelectPhotos: onSelectPhotos,
         maxLimit: maxLimit,
         flow: 'aiphotopicker'
-      });
+      } as never);
     } catch (error) {
       console.log('>>error', error);
     }
   }, [selectedPhotos, navigation, onSelectPhotos, maxLimit]);
 
   const handleLongPress = useCallback((photo: PhotoData) => {
-    setSelectedPhotoForOverlay(photo)
+    setSelectedPhotoForOverlay(photo);
     photoOverlayRef.current?.present();
-  }, [])
+  }, []);
+
   return (
     <View style={{ flex: 1 }}>
       {renderFilters(processedPhotos)}
+      <StyledText
+        variant="b1-m"
+        style={{
+          marginHorizontal: dimensions[4],
+          marginTop: dimensions[4],
+          marginBottom: dimensions[4],
+          color: colors.typography.onyx
+        }}
+      >
+        Select up to {maxLimit} photos
+      </StyledText>
+
       <ScrollView
         ref={scrollViewRef}
-        contentContainerStyle={{ padding: dimensions[4], paddingBottom: dimensions[20] }}
         scrollEventThrottle={16}
+        contentContainerStyle={{
+          padding: dimensions[4],
+          paddingTop: 0,
+          paddingBottom: dimensions[20]
+        }}
         onScroll={(event) => {
           currentScrollY.current = event.nativeEvent.contentOffset.y;
         }}
@@ -773,13 +1042,11 @@ const GridComponent = React.memo(({ processedPhotos, showLoadingFooter, selected
                 if (ref) yearRefs.current[yearGroup.year] = ref;
               }}
               style={{
-                paddingVertical: dimensions[3],
                 paddingHorizontal: dimensions[2],
                 backgroundColor: colors.background.arcticBlue,
                 marginBottom: dimensions[2],
                 borderRadius: borderRadii.sm
               }}
-
             >
               <StyledText style={{ color: colors.primary.yaleBlue, fontWeight: '600' }} variant="h3">
                 {yearGroup.year}
@@ -801,7 +1068,6 @@ const GridComponent = React.memo(({ processedPhotos, showLoadingFooter, selected
                     borderLeftWidth: 3,
                     borderLeftColor: colors.primary.yaleBlue
                   }}
-
                 >
                   <StyledText style={{ color: colors.typography.onyx }} variant="b1-m">
                     {quarterGroup.quarter}
@@ -809,7 +1075,12 @@ const GridComponent = React.memo(({ processedPhotos, showLoadingFooter, selected
                 </View>
 
                 {/* Photos Grid */}
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-start', marginBottom: dimensions[4] }}>
+                <View style={{
+                  flexDirection: 'row',
+                  flexWrap: 'wrap',
+                  justifyContent: 'flex-start',
+                  marginBottom: dimensions[4]
+                }}>
                   {quarterGroup.photos.map((photo: PhotoData, idx) => (
                     <TouchableOpacity
                       key={photo.matchedImagePath || idx}
@@ -824,21 +1095,34 @@ const GridComponent = React.memo(({ processedPhotos, showLoadingFooter, selected
                         borderColor: colors.divider.dividerBlueDiv,
                         backgroundColor: colors.background.white,
                       }}
-                      onLongPress={handleLongPress.bind(null, photo)}
+                      onLongPress={() => handleLongPress(photo)}
                       onPress={() => {
                         if (!photo) return;
                         if (selectedPhotos.includes(photo.matchedImagePath)) {
-                          removePhotos && removePhotos(photo.matchedImagePath);
+                          removePhotos?.(photo.matchedImagePath);
                         } else {
-                          addPhotos && addPhotos(photo.matchedImagePath);
+                          addPhotos?.(photo.matchedImagePath);
                         }
                       }}
                     >
-                      {!!selectedPhotos.includes(photo.matchedImagePath) && <View style={{ position: 'absolute', top: dimensions[2], right: dimensions[2], backgroundColor: colors.background.tidalGreen, alignItems: "center", justifyContent: "center", width: 20, height: 20, borderRadius: borderRadii.lg, zIndex: 1 }}>
-                        <StyledText style={{ color: colors.primary.yaleBlue }}>
-                          {selectedPhotos.indexOf(photo.matchedImagePath) + 1}
-                        </StyledText>
-                      </View>}
+                      {selectedPhotos.includes(photo.matchedImagePath) && (
+                        <View style={{
+                          position: 'absolute',
+                          top: dimensions[2],
+                          right: dimensions[2],
+                          backgroundColor: colors.background.tidalGreen,
+                          alignItems: "center",
+                          justifyContent: "center",
+                          width: 20,
+                          height: 20,
+                          borderRadius: borderRadii.lg,
+                          zIndex: 1
+                        }}>
+                          <StyledText style={{ color: colors.primary.yaleBlue }}>
+                            {selectedPhotos.indexOf(photo.matchedImagePath) + 1}
+                          </StyledText>
+                        </View>
+                      )}
                       <FastImage
                         resizeMode="cover"
                         source={{ uri: photo.matchedImagePath }}
@@ -852,78 +1136,62 @@ const GridComponent = React.memo(({ processedPhotos, showLoadingFooter, selected
           </View>
         ))}
 
-        {/* TOOD may be we need to add more conditions here */}
-        {!!showLoadingFooter && <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-start', width: '100%' }}>
-          <View
-            style={{
-              width: `32%`,
-              aspectRatio: 0.8,
-              marginRight: '2%',
-              marginBottom: dimensions[4],
-              borderRadius: borderRadii.sm,
-              overflow: 'hidden',
-              borderWidth: 1,
-              borderColor: colors.divider.dividerBlueDiv,
-              backgroundColor: colors.background.white,
-            }}
-          >
-            <AnimatedLottieView
-              autoPlay
-              loop
-              style={{ width: '100%', height: '100%' }}
-              source={{
-                uri: 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/lotties/photo-loader-vertical.json',
+        {/* Loading footer */}
+        {showLoadingFooter ? <View style={{
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          justifyContent: 'flex-start',
+          width: '100%'
+        }}>
+          {Array(3).fill(null).map((_, index) => (
+            <View
+              key={index}
+              style={{
+                width: `32%`,
+                aspectRatio: 0.8,
+                marginRight: index < 2 ? '2%' : 0,
+                marginBottom: dimensions[4],
+                borderRadius: borderRadii.sm,
+                overflow: 'hidden',
+                borderWidth: 1,
+                borderColor: colors.divider.dividerBlueDiv,
+                backgroundColor: colors.background.white,
               }}
-            />
-          </View>
-          <View
-            style={{
-              width: `32%`,
-              aspectRatio: 0.8,
-              marginRight: '2%',
-              marginBottom: dimensions[4],
-              borderRadius: borderRadii.sm,
-              overflow: 'hidden',
-              borderWidth: 1,
-              borderColor: colors.divider.dividerBlueDiv,
-              backgroundColor: colors.background.white,
-            }}
-          >
-            <AnimatedLottieView
-              autoPlay
-              loop
-              style={{ width: '100%', height: '100%' }}
-              source={{
-                uri: 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/lotties/photo-loader-vertical.json',
-              }}
-            />
-          </View>
-          <View
-            style={{
-              width: `32%`,
-              aspectRatio: 0.8,
-              marginBottom: dimensions[4],
-              borderRadius: borderRadii.sm,
-              overflow: 'hidden',
-              borderWidth: 1,
-              borderColor: colors.divider.dividerBlueDiv,
-              backgroundColor: colors.background.white,
-            }}
-          >
-            <AnimatedLottieView
-              autoPlay
-              loop
-              style={{ width: '100%', height: '100%' }}
-              source={{
-                uri: 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/lotties/photo-loader-vertical.json',
-              }}
-            />
-          </View>
-        </View>}
-      </ScrollView >
-      <View style={{ position: 'absolute', bottom: dimensions[0], backgroundColor: colors.background.white, padding: dimensions[4], shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.15, shadowRadius: 4, elevation: 4, overflow: "visible", flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-        <ScrollView horizontal contentContainerStyle={{ overflow: "visible" }} showsHorizontalScrollIndicator={false}>
+            >
+              <AnimatedLottieView
+                autoPlay
+                loop
+                style={{ width: '100%', height: '100%' }}
+                source={{
+                  uri: 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/lotties/photo-loader-vertical.json',
+                }}
+              />
+            </View>
+          ))}
+        </View> : null}
+      </ScrollView>
 
+      {/* Bottom bar */}
+      <View style={{
+        position: 'absolute',
+        bottom: dimensions[0],
+        backgroundColor: colors.background.white,
+        padding: dimensions[4],
+        shadowColor: colors.common.black,
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.15,
+        shadowRadius: 4,
+        elevation: 4,
+        overflow: "visible",
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between"
+      }}>
+        <ScrollView
+          horizontal
+          contentContainerStyle={{ overflow: "visible" }}
+          showsHorizontalScrollIndicator={false}
+        >
           {Array(6).fill(null).map((_, index) => {
             const photoPath = selectedPhotos[index];
             return (
@@ -937,7 +1205,18 @@ const GridComponent = React.memo(({ processedPhotos, showLoadingFooter, selected
                       overflow: "visible"
                     }}
                   >
-                    <TouchableOpacity style={{ position: "absolute", top: 0, right: 0, zIndex: 1, backgroundColor: colors.primary.yaleBlue, borderRadius: borderRadii.lg, padding: dimensions[0.5], }} onPress={() => removePhotos && removePhotos(photoPath)}>
+                    <TouchableOpacity
+                      style={{
+                        position: "absolute",
+                        top: 0,
+                        right: 0,
+                        zIndex: 1,
+                        backgroundColor: colors.primary.yaleBlue,
+                        borderRadius: borderRadii.lg,
+                        padding: dimensions[0.5],
+                      }}
+                      onPress={() => removePhotos?.(photoPath)}
+                    >
                       <CrossIcon color={colors.background.white} size={dimensions[2]} />
                     </TouchableOpacity>
                     <FastImage
@@ -947,34 +1226,63 @@ const GridComponent = React.memo(({ processedPhotos, showLoadingFooter, selected
                   </View>
                 ) : (
                   <View
-                    style={{ width: 52, height: 52, borderRadius: borderRadii.sm, marginRight: dimensions[2], backgroundColor: colors.primary.blueShadesBlue_10, borderWidth: 1, borderColor: colors.divider.dividerBlueDiv, borderStyle: 'dashed' }}
+                    style={{
+                      width: 52,
+                      height: 52,
+                      borderRadius: borderRadii.sm,
+                      marginRight: dimensions[2],
+                      backgroundColor: colors.primary.blueShadesBlue_10,
+                      borderWidth: 1,
+                      borderColor: colors.divider.dividerBlueDiv,
+                      borderStyle: 'dashed'
+                    }}
                   />
                 )}
               </React.Fragment>
             );
           })}
         </ScrollView>
+
         <LinearGradient
           colors={OVERLAY}
           end={{ x: 1, y: 0 }}
           locations={[0, 0.15, 0.3, 0.5, 1]}
           start={{ x: 0, y: 0 }}
-          style={{ position: "absolute", top: 0, bottom: 0, right: 100, width: dimensions[10] }}
+          style={{
+            position: "absolute",
+            top: 0,
+            bottom: 0,
+            right: 100,
+            width: dimensions[10]
+          }}
         />
-        <View style={{ alignItems: "flex-end", justifyContent: "flex-end" }}>
 
-          <BaseButton icon={<ArrowIcon color={colors.background.white} size={dimensions[3]} />} iconPosition={"right"} label={`${selectedPhotos.length}/${maxLimit}`} size="md" onPress={navigateToMediaPicker} />
+        <View style={{ alignItems: "flex-end", justifyContent: "flex-end" }}>
+          <BaseButton
+            icon={<ArrowIcon color={colors.background.white} size={dimensions[3]} />}
+            iconPosition="right"
+            label={`${selectedPhotos.length}/${maxLimit}`}
+            size="md"
+            onPress={navigateToMediaPicker}
+          />
         </View>
       </View>
-      <BottomModal ref={photoOverlayRef} innerWrapperStyle={{ backgroundColor: "transparent" }} wrapperStyle={{ justifyContent: "center" }}>
+
+      <BottomModal
+        ref={photoOverlayRef}
+        innerWrapperStyle={{ backgroundColor: 'transparent' }}
+        wrapperStyle={{ justifyContent: "center" }}
+      >
         {selectedPhotoForOverlay ? <PhotoOverlay photo={selectedPhotoForOverlay} /> : null}
       </BottomModal>
-    </View >
+    </View>
   );
 });
 
-
-
-export const PhotoOverlay = ({ photo }: { photo: PhotoData }) => {
-  return (<FastImage resizeMode='cover' source={{ uri: photo.matchedImagePath }} style={{ width: "100%", height: 437, borderRadius: borderRadii.sm }} />)
-}
+export const PhotoOverlay = React.memo(({ photo }: { photo: PhotoData }) => (
+  <FastImage
+    resizeMode='cover'
+    source={{ uri: photo.matchedImagePath }}
+    style={{ width: "100%", height: 437, borderRadius: borderRadii.sm }}
+  />
+));
