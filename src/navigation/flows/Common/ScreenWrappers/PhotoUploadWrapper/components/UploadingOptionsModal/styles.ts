@@ -45,7 +45,8 @@ export const styles = StyleSheet.create({
   },
   wrapper: {
     gap: dimensions[5],
+    paddingBottom: dimensions[3],
     paddingHorizontal: dimensions[5],
-    paddingVertical: dimensions[3],
+    paddingTop: dimensions[2],
   },
 });

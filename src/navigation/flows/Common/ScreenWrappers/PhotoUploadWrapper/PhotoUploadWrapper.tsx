@@ -815,7 +815,7 @@ const PhotoUploadScreen = ({
             showsVerticalScrollIndicator={false}
             contentContainerStyle={[
               styles.innerWrapper,
-              { gap: dimensions[3] },
+              { gap: dimensions[6] },
             ]}
           >
             <View style={styles.metaText}>
@@ -943,7 +943,8 @@ const UseAIInfoView = () => {
         gap: dimensions[2],
         marginHorizontal: dimensions[5],
         borderRadius: borderRadii.xs,
-        padding: dimensions[2],
+        paddingHorizontal: dimensions[2],
+        paddingVertical: dimensions[3],
         backgroundColor: colors.common.white,
         flexDirection: 'row',
       }}
@@ -953,7 +954,7 @@ const UseAIInfoView = () => {
         style={{ height: dimensions[5], aspectRatio: 1 }}
       />
       <StyledText style={{ flex: 1 }}>
-        Use AI to pick your photos quickly
+        Use AI to choose photos quickly
       </StyledText>
       <ArrowIcon color={colors.primary.yaleBlue} size={18} strokeWidth={2.4} />
     </View>

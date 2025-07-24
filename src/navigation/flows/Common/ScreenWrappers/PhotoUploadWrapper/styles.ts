@@ -5,7 +5,7 @@ import {
   dimensions,
   gridSystem,
 } from '@foundation';
-import { Dimensions, StyleSheet } from 'react-native';
+import { Dimensions, Platform, StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   avatar: {
     aspectRatio: 1,
@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     backgroundColor: colors.background.arcticBlue,
     borderRadius: borderRadii.xs,
-    height: dimensions[6],
+    height: dimensions[7],
     justifyContent: 'center',
   },
   buttonWrapper: {
@@ -88,7 +88,7 @@ const styles = StyleSheet.create({
   },
   largeCard: {
     borderRadius: borderRadii.lg,
-    height: dimensions[90],
+    height: Platform.OS === 'ios' ? 400 : dimensions[90],
     marginHorizontal: dimensions[5],
     overflow: 'hidden',
     padding: borderWidths.thick,
