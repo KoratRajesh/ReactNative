@@ -13,6 +13,7 @@ import {
   Show,
   SortableList,
   StyledText,
+  TopNavIconButton,
 } from '@components';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { styles } from './styles';
@@ -26,7 +27,6 @@ import type {
 import { Positions } from '@components/shared/SortableList/config';
 import { areObjectsEqual } from '@utils';
 import MainPhotoTag from '../MainPhotoTag';
-// import PhotoPlaceHolder from '../PhotoPlaceHolder';
 
 const PhotoRender = ({
   selectedPhotos,
@@ -272,9 +272,11 @@ const PlusButton = ({ onPressPlusBotton, picState }: PlusButtonProps) => {
       <Show
         when={picState.status === 'loading'}
         fallback={
-          <IconButton
-            icon={<PlusIcon size={dimensions[4]} />}
-            size="lg"
+          <TopNavIconButton
+            withBackground
+            colorScheme="blue"
+            icon={<PlusIcon color={colors.common.white} />}
+            size="md"
             onPress={onPressPlusBotton}
           />
         }
