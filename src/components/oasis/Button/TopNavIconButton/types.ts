@@ -4,7 +4,7 @@ import type colorSchemes from './colorSchemes';
 
 type ColorScheme = keyof typeof colorSchemes;
 
-type ButtonSize = 'xl' | 'lg' | 'md' | 'sm' | 'xxxl';
+type ButtonSize = 'xl' | 'lg' | 'l' | 'md' | 'sm' | 'xxxl';
 
 interface Props extends AccessibilityProps {
   colorScheme?: ColorScheme;

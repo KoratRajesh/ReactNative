@@ -262,10 +262,11 @@ const PlusButton = ({ onPressPlusBotton, picState }: PlusButtonProps) => {
         when={picState.status === 'loading'}
         fallback={
           <TopNavIconButton
+            hideBorder
             withBackground
             colorScheme="blue"
             icon={<PlusIcon color={colors.common.white} />}
-            size="md"
+            size="l"
             onPress={onPressPlusBotton}
           />
         }

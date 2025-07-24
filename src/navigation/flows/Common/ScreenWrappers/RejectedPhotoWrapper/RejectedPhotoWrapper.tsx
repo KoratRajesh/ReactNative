@@ -1,11 +1,11 @@
 import {
-  BaseButton,
   BottomModal,
   BottomModalRef,
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
   ForwardIcon,
+  PrimaryButton,
   ScreenFrame,
   Show,
   StyledText,
@@ -21,7 +21,7 @@ import {
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Dimensions, Modal, Pressable, View } from 'react-native';
+import { Alert, Modal, Pressable, View } from 'react-native';
 import {
   PhotoAssistantModal,
   UploadingOptionsModal,
@@ -243,11 +243,11 @@ const RejectedPhotoUploadScreen = ({
                   position: 'absolute',
                   height: 24,
                   width: 24,
-                  top: 125,
-                  left: Dimensions.get('screen').width / 2 - 30,
+                  top: 108,
+                  alignSelf: 'center',
                 }}
               />
-              <View style={{ gap: 12 }}>
+              <View>
                 <StyledText style={{ textAlign: 'center' }} variant="h3">
                   {userData?.incognitoStatus
                     ? 'Even to browse incognito, you need to add a real photo'
@@ -280,9 +280,9 @@ const RejectedPhotoUploadScreen = ({
               </View>
             </Show> */}
               <View style={{ width: '100%' }}>
-                <BaseButton
-                  icon={<UploadIcon />}
-                  label="Upload your photo"
+                <PrimaryButton
+                  icon={<UploadIcon color={colors.common.white} />}
+                  label="Upload clear photo"
                   onPress={onClickUpload}
                 />
               </View>
@@ -370,7 +370,7 @@ const RejectedPhotoUploadScreen = ({
                   onPress={navigateToCSChatRoom}
                 />
               </View>
-              <View style={{ height: dimensions[10] }} />
+              <View style={{ height: dimensions[8] }} />
             </Show>
           </View>
           <PhotoGuideLines />
@@ -436,7 +436,7 @@ const PhotoGuideLines = () => {
               key={index}
               style={{
                 justifyContent: 'space-between',
-                alignItems: 'space-between',
+                alignItems: 'center',
                 paddingVertical: dimensions[4],
                 width: 92,
               }}
