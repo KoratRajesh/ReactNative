@@ -82,8 +82,14 @@ public class MobileFaceNet {
         embeddingEntity.createdAt = new Date();
         embeddingEntity.timeTakenToProcessEachImage = timeTakenToProcessEachImage;
         embeddingEntity.photoTimestamp = photoTimestamp;
-
-        embeddingsBox.put(embeddingEntity);
+        try{
+            embeddingsBox.put(embeddingEntity);
+        } catch (Exception e) {
+            System.err.println(">>storeEmbedding - Error storing embedding for: " + galleryImagePath);
+            System.err.println(">>storeEmbedding - Exception: " + e.getMessage());
+            e.printStackTrace();
+        }
+       
     }
     public List<ObjectWithScore<ImageEmbeddingsObjectBox>> getStoredEmbeddings(float[] embedding, int maxResultCount) {
         if(embeddingsBox == null){

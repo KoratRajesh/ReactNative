@@ -1261,6 +1261,7 @@ const GridComponent = React.memo(({
           <BaseButton
             icon={<ArrowIcon color={colors.background.white} size={dimensions[3]} />}
             iconPosition="right"
+            isDisabled={showLoadingFooter}
             label={`${selectedPhotos.length}/${maxLimit}`}
             size="md"
             onPress={navigateToMediaPicker}
