@@ -27,7 +27,7 @@ import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import AnimatedLottieView from 'lottie-react-native';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Image, ScrollView, TouchableOpacity, View } from 'react-native';
+import { Animated, FlatList, Image, ScrollView, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import SelectDropdown from 'react-native-select-dropdown';
 import Toast from 'react-native-toast-message';
@@ -65,6 +65,13 @@ export type PhotoData = {
 };
 
 type ProcessedPhotosType = Record<string, Record<string, PhotoData[]>>;
+
+// FlatList data structure types
+type FlatListItemType =
+  | { type: 'year'; year: string; data: null }
+  | { type: 'quarter'; year: string; quarter: string; data: null }
+  | { type: 'photoRow'; year: string; quarter: string; photos: PhotoData[]; data: null }
+  | { type: 'loading'; data: null };
 
 // Styles
 const styles = {
@@ -109,8 +116,8 @@ const styles = {
     marginRight: dimensions[4],
   },
   referencePhotoImage: {
-    width: '90%',
-    height: '90%',
+    width: 0.9,
+    height: 0.9,
     borderRadius: borderRadii.md,
   },
   refreshIconContainer: {
@@ -753,7 +760,7 @@ const GridComponent = React.memo(({
       ? Object.keys(processedPhotos[selectedYear] || {})[0] || null
       : null
   );
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<FlatList<FlatListItemType>>(null);
   const yearRefs = useRef<{ [key: string]: View | null }>({});
   const quarterRefs = useRef<{ [key: string]: View | null }>({});
   const currentScrollY = useRef<number>(0);
@@ -794,14 +801,49 @@ const GridComponent = React.memo(({
     return groups;
   }, [processedPhotos]);
 
+  // Create FlatList data structure
+  const flatListData = useMemo(() => {
+    const data: FlatListItemType[] = [];
+
+    groupedPhotos.forEach((yearGroup) => {
+      // Add year header
+      data.push({ type: 'year', year: yearGroup.year, data: null });
+
+      yearGroup.quarters.forEach((quarterGroup) => {
+        // Add quarter header
+        data.push({ type: 'quarter', year: yearGroup.year, quarter: quarterGroup.quarter, data: null });
+
+        // Group photos into rows of 3
+        const photos = quarterGroup.photos;
+        for (let i = 0; i < photos.length; i += 3) {
+          const photoRow = photos.slice(i, i + 3);
+          data.push({
+            type: 'photoRow',
+            year: yearGroup.year,
+            quarter: quarterGroup.quarter,
+            photos: photoRow,
+            data: null
+          });
+        }
+      });
+    });
+
+    // Add loading footer if needed
+    if (showLoadingFooter) {
+      data.push({ type: 'loading', data: null });
+    }
+
+    return data;
+  }, [groupedPhotos, showLoadingFooter]);
+
   // Function to scroll to a specific year section
   const scrollToYear = useCallback((year: string) => {
     const yearRef = yearRefs.current[year];
     if (yearRef && scrollViewRef.current) {
       yearRef.measureInWindow((x: number, y: number) => {
         const targetY = Math.max(0, currentScrollY.current + y - 100);
-        scrollViewRef.current?.scrollTo({
-          y: targetY,
+        scrollViewRef.current?.scrollToOffset({
+          offset: targetY,
           animated: true
         });
       });
@@ -813,13 +855,73 @@ const GridComponent = React.memo(({
     if (quarterRef && scrollViewRef.current) {
       quarterRef.measureInWindow((x: number, y: number) => {
         const targetY = Math.max(0, currentScrollY.current + y - 80);
-        scrollViewRef.current?.scrollTo({
-          y: targetY,
+        scrollViewRef.current?.scrollToOffset({
+          offset: targetY,
           animated: true
         });
       });
     }
   }, []);
+
+  const handleLongPress = useCallback((photo: PhotoData) => {
+    setSelectedPhotoForOverlay(photo);
+    photoOverlayRef.current?.present();
+  }, []);
+
+  // Optimized callback functions
+  const handlePhotoPress = useCallback((photo: PhotoData) => {
+    if (!photo) return;
+    if (selectedPhotos.includes(photo.matchedImagePath)) {
+      removePhotos?.(photo.matchedImagePath);
+    } else {
+      addPhotos?.(photo.matchedImagePath);
+    }
+  }, [selectedPhotos, addPhotos, removePhotos]);
+
+  const handleYearRef = useCallback((year: string) => (ref: View | null) => {
+    yearRefs.current[year] = ref;
+  }, []);
+
+  const handleQuarterRef = useCallback((year: string, quarter: string) => (ref: View | null) => {
+    quarterRefs.current[`${year}-${quarter}`] = ref;
+  }, []);
+
+  // Render item for FlatList
+  const renderItem = useCallback(({ item }: { item: FlatListItemType }) => {
+    switch (item.type) {
+      case 'year':
+        return (
+          <YearHeader
+            year={item.year}
+            onRef={handleYearRef(item.year)}
+          />
+        );
+
+      case 'quarter':
+        return (
+          <QuarterHeader
+            quarter={item.quarter}
+            onRef={handleQuarterRef(item.year, item.quarter)}
+          />
+        );
+
+      case 'photoRow':
+        return (
+          <PhotoRow
+            photos={item.photos}
+            selectedPhotos={selectedPhotos}
+            onPhotoLongPress={handleLongPress}
+            onPhotoPress={handlePhotoPress}
+          />
+        );
+
+      case 'loading':
+        return <LoadingRow />;
+
+      default:
+        return null;
+    }
+  }, [selectedPhotos, handlePhotoPress, handleLongPress, handleYearRef, handleQuarterRef]);
 
   const renderFilters = useCallback((photos: ProcessedPhotosType | null) => {
     if (!photos) {
@@ -1002,11 +1104,6 @@ const GridComponent = React.memo(({
     }
   }, [selectedPhotos, navigation, onSelectPhotos, maxLimit]);
 
-  const handleLongPress = useCallback((photo: PhotoData) => {
-    setSelectedPhotoForOverlay(photo);
-    photoOverlayRef.current?.present();
-  }, []);
-
   return (
     <View style={{ flex: 1 }}>
       {renderFilters(processedPhotos)}
@@ -1022,154 +1119,45 @@ const GridComponent = React.memo(({
         Select up to {maxLimit} photos
       </StyledText>
 
-      <ScrollView
+      <FlatList
         ref={scrollViewRef}
+        removeClippedSubviews
+        data={flatListData}
+        initialNumToRender={5}
+        maxToRenderPerBatch={10}
+        renderItem={renderItem}
         scrollEventThrottle={16}
+        showsVerticalScrollIndicator={false}
+        updateCellsBatchingPeriod={50}
+        windowSize={10}
         contentContainerStyle={{
           padding: dimensions[4],
           paddingTop: 0,
           paddingBottom: dimensions[20]
         }}
+        getItemLayout={(data, index) => ({
+          length: 120, // Approximate height of each item
+          offset: 120 * index,
+          index,
+        })}
+        keyExtractor={(item, index) => {
+          switch (item.type) {
+            case 'year':
+              return `year-${item.year}`;
+            case 'quarter':
+              return `quarter-${item.year}-${item.quarter}`;
+            case 'photoRow':
+              return `photoRow-${item.year}-${item.quarter}-${index}`;
+            case 'loading':
+              return `loading-${index}`;
+            default:
+              return `item-${index}`;
+          }
+        }}
         onScroll={(event) => {
           currentScrollY.current = event.nativeEvent.contentOffset.y;
         }}
-      >
-        {groupedPhotos.map((yearGroup) => (
-          <View key={yearGroup.year}>
-            {/* Year Header */}
-            <View
-              ref={(ref) => {
-                if (ref) yearRefs.current[yearGroup.year] = ref;
-              }}
-              style={{
-                paddingHorizontal: dimensions[2],
-                backgroundColor: colors.background.arcticBlue,
-                marginBottom: dimensions[2],
-                borderRadius: borderRadii.sm
-              }}
-            >
-              <StyledText style={{ color: colors.primary.yaleBlue, fontWeight: '600' }} variant="h3">
-                {yearGroup.year}
-              </StyledText>
-            </View>
-
-            {yearGroup.quarters.map((quarterGroup) => (
-              <View key={`${yearGroup.year}-${quarterGroup.quarter}`}>
-                {/* Quarter Header */}
-                <View
-                  ref={(ref) => {
-                    if (ref) quarterRefs.current[`${yearGroup.year}-${quarterGroup.quarter}`] = ref;
-                  }}
-                  style={{
-                    paddingVertical: dimensions[2],
-                    paddingHorizontal: dimensions[2],
-                    backgroundColor: colors.background.white,
-                    marginBottom: dimensions[2],
-                    borderLeftWidth: 3,
-                    borderLeftColor: colors.primary.yaleBlue
-                  }}
-                >
-                  <StyledText style={{ color: colors.typography.onyx }} variant="b1-m">
-                    {quarterGroup.quarter}
-                  </StyledText>
-                </View>
-
-                {/* Photos Grid */}
-                <View style={{
-                  flexDirection: 'row',
-                  flexWrap: 'wrap',
-                  justifyContent: 'flex-start',
-                  marginBottom: dimensions[4]
-                }}>
-                  {quarterGroup.photos.map((photo: PhotoData, idx) => (
-                    <TouchableOpacity
-                      key={photo.matchedImagePath || idx}
-                      style={{
-                        width: `32%`,
-                        aspectRatio: 0.8,
-                        marginRight: (idx + 1) % 3 === 0 ? 0 : '2%',
-                        marginBottom: dimensions[4],
-                        borderRadius: borderRadii.sm,
-                        overflow: 'hidden',
-                        borderWidth: 1,
-                        borderColor: colors.divider.dividerBlueDiv,
-                        backgroundColor: colors.background.white,
-                      }}
-                      onLongPress={() => handleLongPress(photo)}
-                      onPress={() => {
-                        if (!photo) return;
-                        if (selectedPhotos.includes(photo.matchedImagePath)) {
-                          removePhotos?.(photo.matchedImagePath);
-                        } else {
-                          addPhotos?.(photo.matchedImagePath);
-                        }
-                      }}
-                    >
-                      {selectedPhotos.includes(photo.matchedImagePath) && (
-                        <View style={{
-                          position: 'absolute',
-                          top: dimensions[2],
-                          right: dimensions[2],
-                          backgroundColor: colors.background.tidalGreen,
-                          alignItems: "center",
-                          justifyContent: "center",
-                          width: 20,
-                          height: 20,
-                          borderRadius: borderRadii.lg,
-                          zIndex: 1
-                        }}>
-                          <StyledText style={{ color: colors.primary.yaleBlue }}>
-                            {selectedPhotos.indexOf(photo.matchedImagePath) + 1}
-                          </StyledText>
-                        </View>
-                      )}
-                      <FastImage
-                        resizeMode="cover"
-                        source={{ uri: photo.matchedImagePath }}
-                        style={{ width: '100%', height: '100%' }}
-                      />
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              </View>
-            ))}
-          </View>
-        ))}
-
-        {/* Loading footer */}
-        {showLoadingFooter ? <View style={{
-          flexDirection: 'row',
-          flexWrap: 'wrap',
-          justifyContent: 'flex-start',
-          width: '100%'
-        }}>
-          {Array(3).fill(null).map((_, index) => (
-            <View
-              key={index}
-              style={{
-                width: `32%`,
-                aspectRatio: 0.8,
-                marginRight: index < 2 ? '2%' : 0,
-                marginBottom: dimensions[4],
-                borderRadius: borderRadii.sm,
-                overflow: 'hidden',
-                borderWidth: 1,
-                borderColor: colors.divider.dividerBlueDiv,
-                backgroundColor: colors.background.white,
-              }}
-            >
-              <AnimatedLottieView
-                autoPlay
-                loop
-                style={{ width: '100%', height: '100%' }}
-                source={{
-                  uri: 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/lotties/photo-loader-vertical.json',
-                }}
-              />
-            </View>
-          ))}
-        </View> : null}
-      </ScrollView>
+      />
 
       {/* Bottom bar */}
       <View style={{
@@ -1286,4 +1274,181 @@ export const PhotoOverlay = React.memo(({ photo }: { photo: PhotoData }) => (
     source={{ uri: photo.matchedImagePath }}
     style={{ width: "100%", height: 437, borderRadius: borderRadii.sm }}
   />
+));
+
+// Memoized components for better performance
+const YearHeader = React.memo(({ year, onRef }: { year: string; onRef: (ref: View | null) => void }) => (
+  <View
+    ref={onRef}
+    style={{
+      paddingHorizontal: dimensions[2],
+      backgroundColor: colors.background.arcticBlue,
+      marginBottom: dimensions[2],
+      borderRadius: borderRadii.sm
+    }}
+  >
+    <StyledText style={{ color: colors.primary.yaleBlue, fontWeight: '600' }} variant="h3">
+      {year}
+    </StyledText>
+  </View>
+));
+
+const QuarterHeader = React.memo(({ quarter, onRef }: { quarter: string; onRef: (ref: View | null) => void }) => (
+  <View
+    ref={onRef}
+    style={{
+      paddingVertical: dimensions[2],
+      paddingHorizontal: dimensions[2],
+      backgroundColor: colors.background.white,
+      marginBottom: dimensions[2],
+      borderLeftWidth: 3,
+      borderLeftColor: colors.primary.yaleBlue
+    }}
+  >
+    <StyledText style={{ color: colors.typography.onyx }} variant="b1-m">
+      {quarter}
+    </StyledText>
+  </View>
+));
+
+const PhotoItem = React.memo(({
+  photo,
+  index,
+  isSelected,
+  selectionIndex,
+  onPress,
+  onLongPress
+}: {
+  photo: PhotoData;
+  index: number;
+  isSelected: boolean;
+  selectionIndex: number;
+  onPress: () => void;
+  onLongPress: () => void;
+}) => (
+  <TouchableOpacity
+    style={{
+      width: `32%`,
+      aspectRatio: 0.8,
+      marginRight: (index + 1) % 3 === 0 ? 0 : '2%',
+      marginBottom: dimensions[4],
+      borderRadius: borderRadii.sm,
+      overflow: 'hidden',
+      borderWidth: 1,
+      borderColor: colors.divider.dividerBlueDiv,
+      backgroundColor: colors.background.white,
+    }}
+    onLongPress={onLongPress}
+    onPress={onPress}
+  >
+    {isSelected ? <View style={{
+      position: 'absolute',
+      top: dimensions[2],
+      right: dimensions[2],
+      backgroundColor: colors.background.tidalGreen,
+      alignItems: "center",
+      justifyContent: "center",
+      width: 20,
+      height: 20,
+      borderRadius: borderRadii.lg,
+      zIndex: 1
+    }}>
+      <StyledText style={{ color: colors.primary.yaleBlue }}>
+        {selectionIndex + 1}
+      </StyledText>
+    </View> : null}
+    <FastImage
+      resizeMode="cover"
+      source={{ uri: photo.matchedImagePath }}
+      style={{ width: '100%', height: '100%' }}
+    />
+  </TouchableOpacity>
+));
+
+const PhotoRow = React.memo(({
+  photos,
+  selectedPhotos,
+  onPhotoPress,
+  onPhotoLongPress
+}: {
+  photos: PhotoData[];
+  selectedPhotos: string[];
+  onPhotoPress: (photo: PhotoData) => void;
+  onPhotoLongPress: (photo: PhotoData) => void;
+}) => (
+  <View style={{
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'flex-start',
+    marginBottom: dimensions[4]
+  }}>
+    {photos.map((photo, index) => (
+      <PhotoItem
+        key={photo.matchedImagePath}
+        index={index}
+        isSelected={selectedPhotos.includes(photo.matchedImagePath)}
+        photo={photo}
+        selectionIndex={selectedPhotos.indexOf(photo.matchedImagePath)}
+        onLongPress={() => onPhotoLongPress(photo)}
+        onPress={() => onPhotoPress(photo)}
+      />
+    ))}
+  </View>
+), (prevProps, nextProps) => {
+  // Custom comparison to prevent unnecessary re-renders
+  if (prevProps.photos.length !== nextProps.photos.length) return false;
+  if (prevProps.selectedPhotos.length !== nextProps.selectedPhotos.length) return false;
+
+  // Check if any photos changed
+  for (let i = 0; i < prevProps.photos.length; i++) {
+    if (prevProps.photos[i].matchedImagePath !== nextProps.photos[i].matchedImagePath) {
+      return false;
+    }
+  }
+
+  // Check if selection changed for any photo in this row
+  const prevPhotoPaths = prevProps.photos.map(p => p.matchedImagePath);
+
+  for (const path of prevPhotoPaths) {
+    if (prevProps.selectedPhotos.includes(path) !== nextProps.selectedPhotos.includes(path)) {
+      return false;
+    }
+  }
+
+  return true;
+});
+
+const LoadingRow = React.memo(() => (
+  <View style={{
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'flex-start',
+    width: '100%'
+  }}>
+    {Array(3).fill(null).map((_, index) => (
+      <View
+        key={index}
+        style={{
+          width: `32%`,
+          aspectRatio: 0.8,
+          marginRight: index < 2 ? '2%' : 0,
+          marginBottom: dimensions[4],
+          borderRadius: borderRadii.sm,
+          overflow: 'hidden',
+          borderWidth: 1,
+          borderColor: colors.divider.dividerBlueDiv,
+          backgroundColor: colors.background.white,
+        }}
+      >
+        <AnimatedLottieView
+          autoPlay
+          loop
+          style={{ width: '100%', height: '100%' }}
+          source={{
+            uri: 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/lotties/photo-loader-vertical.json',
+          }}
+        />
+      </View>
+    ))}
+  </View>
 ));
