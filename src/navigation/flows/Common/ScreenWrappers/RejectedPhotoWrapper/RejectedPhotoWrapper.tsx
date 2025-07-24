@@ -25,6 +25,7 @@ import { Alert, Dimensions, Modal, Pressable, View } from 'react-native';
 import {
   PhotoAssistantModal,
   PhotoPicker,
+  UploadingOptionsModal,
 } from '../PhotoUploadWrapper/components';
 
 import FastImage from '@d11/react-native-fast-image';
@@ -93,6 +94,7 @@ const RejectedPhotoUploadScreen = ({
   const firstPlusClickRef = useRef(true);
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
+  const optionsBottomSheetRef = useRef<BottomSheetRef>(null);
   const photoAssistantModalRef = useRef<BottomModalRef>(null);
 
   const { data: userData } = useUserDetailsQuery({
@@ -207,7 +209,8 @@ const RejectedPhotoUploadScreen = ({
       logEvent('Photo guide appeared');
       return;
     }
-    bottomSheetRef.current?.present();
+    // bottomSheetRef.current?.present();
+    optionsBottomSheetRef.current?.present();
     setOperation('ADD');
     return;
   };
@@ -382,6 +385,18 @@ const RejectedPhotoUploadScreen = ({
         >
           <PhotoApprovalModal onSubmit={marchForward} />
         </Modal>
+        <BottomSheet ref={optionsBottomSheetRef}>
+          <UploadingOptionsModal
+            onCameraPress={() => {
+              onCameraPress();
+              navigatePhotoUplaod();
+            }}
+            onGalleryPress={() => {
+              onGalleryPress();
+              navigatePhotoUplaod();
+            }}
+          />
+        </BottomSheet>
         <BottomSheet ref={bottomSheetRef}>
           <View style={styles.bottomSheet}>
             <StyledText>Add Photos from</StyledText>
