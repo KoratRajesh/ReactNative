@@ -761,11 +761,15 @@ const PhotoUploadScreen = ({
 
   const debouncedShuffle = debounce('rearrange-media', shuffleImages, 500);
 
+  const sendTipsEventRef = useRef(false);
   const onPressTips = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.OnboardingPhotos,
-      eventName: 'Clicked Photo tips',
-    });
+    if (!sendTipsEventRef.current) {
+      sendTipsEventRef.current = true;
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.OnboardingPhotos,
+        eventName: 'Clicked Photo tips',
+      });
+    }
     photoAssistantV2ModalRef.current?.present();
   };
 
