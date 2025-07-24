@@ -7,7 +7,7 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import { borderRadii, colors, gridSystem } from '@foundation';
+import { colors, gridSystem } from '@foundation';
 import React, {
   memo,
   useCallback,
@@ -140,20 +140,27 @@ const Component = memo<ComponentProps>(
           fallback={
             <View
               style={{
-                backgroundColor: colors.background.tidalGreen,
-                borderRadius: borderRadii.full,
                 position: 'absolute',
                 top: 4,
                 right: 4,
                 height: 20,
                 width: 20,
-                alignItems: 'center',
-                justifyContent: 'center',
               }}
             >
+              <Image
+                source={require('@images/photo-picker/media-picker-number-icon.webp')}
+                style={{
+                  height: 20,
+                  width: 20,
+                }}
+              />
               <StyledText
-                style={{ color: colors.primary.yaleBlue }}
                 variant="b2-m"
+                style={{
+                  position: 'absolute',
+                  alignSelf: 'center',
+                  top: 2,
+                }}
               >
                 {selectedIndex + 1}
               </StyledText>

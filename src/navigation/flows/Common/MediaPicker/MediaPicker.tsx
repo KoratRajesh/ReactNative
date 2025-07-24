@@ -301,13 +301,6 @@ const MediaPicker = () => {
       showLimitToast,
     ]
   );
-  const isAutoSelectFirstPhoto = useRef(false);
-  useEffect(() => {
-    if (!isAutoSelectFirstPhoto.current && assets.length > 0) {
-      handleItemSelection(assets[0]);
-      isAutoSelectFirstPhoto.current = true;
-    }
-  }, [assets, refetch, handleItemSelection]);
 
   const handleSavePress = useCallback(async () => {
     if (selectedItems.length === 0) return;
