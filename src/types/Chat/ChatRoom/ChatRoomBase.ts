@@ -32,6 +32,8 @@ interface ChatRoomBase extends CommonChatRoomAttributes {
   isClosed: boolean;
   activatedReadReceipts?: Map<string, boolean>;
   shownReadReceiptPrompt?: number[];
+  shownReadReceiptSecondNudge?: number[];
+  readReceiptPromptTimestamps?: Record<string, number>;
   seenPickupLineNudge?: number[];
   isInputDisabled?: boolean;
 }
