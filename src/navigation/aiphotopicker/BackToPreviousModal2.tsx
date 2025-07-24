@@ -1,11 +1,11 @@
 import { StyledText } from '@components';
 import { borderRadii, colors, dimensions } from '@foundation';
 import React from 'react';
-import { Image, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 type Props = {
     title?: string;
     onPrimaryCtaPress: () => void;
-    onSecondaryCtaPress: () => void;
+    onSecondaryCtaPress?: () => void;
     onTertiaryCtaPress: () => void;
     onClose: () => void;
     primaryCtaLabel?: string;
@@ -14,8 +14,9 @@ type Props = {
     primaryCtaIcon?: React.ReactNode;
     secondaryCtaIcon?: React.ReactNode;
     tertiaryCtaIcon?: React.ReactNode;
+    tertiaryCtaLabelColor?: string;
 };
-const BackToPreviousModal2 = ({ title, onPrimaryCtaPress, onSecondaryCtaPress, onTertiaryCtaPress, onClose, primaryCtaLabel, secondaryCtaLabel, tertiaryCtaLabel, primaryCtaIcon, secondaryCtaIcon, tertiaryCtaIcon }: Props) => {
+const BackToPreviousModal2 = ({ title, onPrimaryCtaPress, onSecondaryCtaPress, onTertiaryCtaPress, primaryCtaLabel, secondaryCtaLabel, tertiaryCtaLabel, primaryCtaIcon, secondaryCtaIcon, tertiaryCtaIcon, tertiaryCtaLabelColor }: Props) => {
 
 
     return (
@@ -62,8 +63,8 @@ const BackToPreviousModal2 = ({ title, onPrimaryCtaPress, onSecondaryCtaPress, o
                 style={{ flexDirection: 'row', alignItems: 'center' }}
                 onPress={onTertiaryCtaPress}
             >
-                {!!tertiaryCtaIcon && <Image source={tertiaryCtaIcon} style={{ width: dimensions[3], height: dimensions[3], marginRight: dimensions[2], }} />}
-                <StyledText style={{ color: colors.semantics.cinnamonRed }} variant="b1-m">
+                {!!tertiaryCtaIcon && tertiaryCtaIcon}
+                <StyledText style={{ color: tertiaryCtaLabelColor || colors.semantics.cinnamonRed }} variant="b1-m">
                     {tertiaryCtaLabel}
                 </StyledText>
             </TouchableOpacity>}

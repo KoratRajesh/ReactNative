@@ -4,23 +4,27 @@ import {
   BottomModal,
   BottomModalRef,
   OutlinedText,
+  RefreshIcon,
   StyledText,
   TopNavIconButton,
 } from '@components';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { navigate } from '@navigation/NavigationService';
 import { ProgressRing } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { StackActions, useNavigation, useRoute } from '@react-navigation/native';
+import { StorageKeys } from '@storage';
 import * as MediaLibrary from 'expo-media-library';
 import { useCallback, useEffect, useRef } from 'react';
 import { Image, Linking, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BackToPreviousModal2 } from '.';
+import AiPhotoPickerModule from '../../../modules/ai-photo-picker/src/AiPhotoPickerModule';
 
 type RouteParams = {
   referenceImage: string;
-  openImagePicker: () => void;
-  openCamera: () => void;
+  openMediaPicker: ({ isUpdate }: { isUpdate: boolean }) => void;
+  isOnboarding?: boolean;
 };
 const promises = [
   {
@@ -42,7 +46,7 @@ const FullGalleryAccess = () => {
   const route = useRoute();
   const { top } = useSafeAreaInsets();
 
-  const { referenceImage = '' } = route.params as RouteParams;
+  const { referenceImage = '', openMediaPicker, isOnboarding } = route.params as RouteParams;
   const handleBackPress = useCallback(() => {
     navigation.dispatch(StackActions.pop(2));
   }, [navigation]);
@@ -67,12 +71,18 @@ const FullGalleryAccess = () => {
       } else {
         navigate('ScanPhotos', {
           referenceImage: referenceImage,
+          isOnboarding: isOnboarding
         });
       }
     } catch (error) {
       Linking.openSettings();
     }
-  }, [referenceImage]);
+  }, [referenceImage, isOnboarding]);
+  const expireCacheAndGoToRoot = useCallback(async () => {
+    await AsyncStorage.removeItem(StorageKeys.CachedReferenceImagePath);
+    navigation.canGoBack() && navigation.goBack()
+    AiPhotoPickerModule.expirePhotoPickerCache()
+  }, [navigation])
   useEffect(() => {
     const requestGalleryPermission = async () => {
       const { status, canAskAgain } = await MediaLibrary.getPermissionsAsync(
@@ -283,6 +293,9 @@ const FullGalleryAccess = () => {
           primaryCtaIcon={
             <View style={{ width: 36, height: 36, borderRadius: borderRadii.sm, backgroundColor: colors.monoVariants.chillGrey_1, marginRight: dimensions[2], alignItems: "center", justifyContent: "center" }}>
               <Image source={{ uri: referenceImage }} style={{ width: dimensions[5], height: dimensions[5], borderRadius: borderRadii.md }} />
+              <View style={{ position: "absolute", bottom: 0, right: 0 }}>
+                <RefreshIcon color={colors.primary.yaleBlue} size={dimensions[10]} />
+              </View>
             </View>
           }
           secondaryCtaIcon={
@@ -291,8 +304,8 @@ const FullGalleryAccess = () => {
             </View>
           }
           onClose={() => { backToPreviousModalRef.current?.dismiss() }}
-          onPrimaryCtaPress={() => { }}
-          onSecondaryCtaPress={() => { }}
+          onPrimaryCtaPress={expireCacheAndGoToRoot}
+          onSecondaryCtaPress={() => { handleBackPress(); setTimeout(() => { openMediaPicker({ isUpdate: false }) }, 500) }}
           onTertiaryCtaPress={handleBackPress}
         />
       </BottomModal>

@@ -706,6 +706,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       <OptionsModal ref={optionsModalRef} onAiPhotoPress={() => {
         navigate('AiPhotoPickerInstructions', {
           maxLimit: 6 - userMedia.length,
+          openMediaPicker: openMediaPicker
         });
       }} onGalleryPress={() => {
         optionsModalRef.current?.dismiss()

@@ -7,16 +7,20 @@ import {
   BottomModalRef,
   CrossIcon,
   OutlinedText,
+  RefreshIcon,
   StyledText,
   TopNavIconButton
 } from '@components';
+import Tip from '@components/oasis/Tooltip/Tip';
 import FastImage from '@d11/react-native-fast-image';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { useUserDetailsQuery } from '@hooks';
 import usePhotoQuery from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks/useSelectedGalleryPhotos/usePhotosQuery';
 import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
 import { ProgressRing } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { StackActions, useNavigation, useRoute } from '@react-navigation/native';
+import { StorageKeys } from '@storage';
 import { getPhototWithFilters } from '@utils/utility';
 import * as Crypto from 'expo-crypto';
 import * as Haptics from 'expo-haptics';
@@ -35,6 +39,8 @@ const TOTAL_IMAGES = 6
 type RouteParams = {
   referenceImage: string;
   maxLimit: number;
+  openMediaPicker: ({ isUpdate }: { isUpdate: boolean }) => void;
+  isOnboarding?: boolean;
 };
 
 export type PhotoData = {
@@ -58,11 +64,14 @@ const OVERLAY = [
 
 const ScanPhotos = () => {
   const backToPreviousModalRef = useRef<BottomModalRef>(null);
+  const changeReferencePhotoModalRef = useRef<BottomModalRef>(null);
+  const [nudgeUserToChangePhoto, setNudgeUserToChangePhoto] = useState<boolean>(false);
   const { data: userData } = useUserDetailsQuery({
     select: (data) => ({
       userMedia: data.userMedia,
     }),
   });
+
   const {
     addMultiplePhotos,
   } = usePhotoQuery({ initialData: userData?.userMedia ?? [] });
@@ -73,7 +82,8 @@ const ScanPhotos = () => {
     'first'
   );
   const progressValue = useRef(new Animated.Value(0)).current;
-
+  const route = useRoute();
+  const { referenceImage = '', maxLimit = TOTAL_IMAGES, openMediaPicker, isOnboarding = false } = route.params as RouteParams;
   useEffect(() => {
     Animated.timing(progressValue, {
       toValue: 90,
@@ -88,15 +98,20 @@ const ScanPhotos = () => {
       toValue: 100,
       duration: 1000,
       useNativeDriver: false,
-    }).start(() => {
+    }).start(async () => {
       setViewType('final');
+      if (isOnboarding) {
+        return
+      }
+      const userViewedAiPhotoPickerSelectPhotoScreen = await AsyncStorage.getItem(StorageKeys.UserViewedAiPhotoPickerSelectPhotoScreen)
+      if (!userViewedAiPhotoPickerSelectPhotoScreen) {
+        setNudgeUserToChangePhoto(true)
+      }
     });
-  }, [firstEventReceived, progressValue]);
+  }, [firstEventReceived, progressValue, isOnboarding]);
 
   const { top } = useSafeAreaInsets();
   const navigation = useNavigation();
-  const route = useRoute();
-  const { referenceImage = '', maxLimit = TOTAL_IMAGES } = route.params as RouteParams;
   const getPhotosLoading = useRef<boolean>(false);
   const [showLoadingFooter, setShowLoadingFooter] = useState<boolean>(false);
   const handleBackPress = useCallback(() => {
@@ -241,13 +256,18 @@ const ScanPhotos = () => {
 
     addMultiplePhotos(data);
   }, [addMultiplePhotos]);
+  const expireCacheAndGoToRoot = useCallback(async () => {
+    await AsyncStorage.removeItem(StorageKeys.CachedReferenceImagePath);
+    navigation.dispatch(StackActions.pop(POP_PAGES - 2));
+    AiPhotoPickerModule.expirePhotoPickerCache()
+  }, [navigation])
+
   return (
     <View
       style={{
         flex: 1,
         backgroundColor: colors.background.arcticBlue,
         paddingTop: top,
-        borderWidth: 1,
       }}
     >
       <View
@@ -273,7 +293,7 @@ const ScanPhotos = () => {
             {viewType === 'first' ? 'Finding your photos' : 'Select photo'}
           </OutlinedText>
         </View>
-        <View
+        {isOnboarding ? <View
           style={{
             width: dimensions[17],
             height: dimensions[17],
@@ -299,7 +319,23 @@ const ScanPhotos = () => {
           >
             3/3
           </StyledText>
-        </View>
+        </View> : <View
+          style={{
+            width: dimensions[17],
+            height: dimensions[17],
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        ><TouchableOpacity style={{ width: dimensions[10], height: dimensions[10], borderRadius: borderRadii.lg, backgroundColor: colors.background.white, alignItems: "center", justifyContent: "center", marginRight: dimensions[4] }}
+          onPress={() => {
+            changeReferencePhotoModalRef.current?.present()
+          }}
+        >
+            <Image source={{ uri: referenceImage }} style={{ width: "90%", height: "90%", borderRadius: borderRadii.md }} />
+            <View style={{ position: "absolute", bottom: 0, padding: dimensions[0.5], backgroundColor: colors.background.white, borderRadius: borderRadii.md }}>
+              <RefreshIcon color={colors.primary.yaleBlue} size={dimensions[2]} />
+            </View>
+          </TouchableOpacity></View>}
       </View>
       {viewType === 'first' ? (
         <View
@@ -416,6 +452,9 @@ const ScanPhotos = () => {
           primaryCtaIcon={
             <View style={{ width: 36, height: 36, borderRadius: borderRadii.sm, backgroundColor: colors.monoVariants.chillGrey_1, marginRight: dimensions[2], alignItems: "center", justifyContent: "center" }}>
               <Image source={{ uri: referenceImage }} style={{ width: dimensions[5], height: dimensions[5], borderRadius: borderRadii.md }} />
+              <View style={{ position: "absolute", bottom: 2, padding: dimensions[0.5], backgroundColor: colors.background.white, borderRadius: borderRadii.md }}>
+                <RefreshIcon color={colors.primary.yaleBlue} size={dimensions[2]} />
+              </View>
             </View>
           }
           secondaryCtaIcon={
@@ -424,11 +463,47 @@ const ScanPhotos = () => {
             </View>
           }
           onClose={() => { backToPreviousModalRef.current?.dismiss() }}
-          onPrimaryCtaPress={() => { }}
-          onSecondaryCtaPress={() => { }}
+          onPrimaryCtaPress={expireCacheAndGoToRoot}
+          onSecondaryCtaPress={() => { exitAiPicker(); setTimeout(() => { openMediaPicker({ isUpdate: false }) }, 500) }}
           onTertiaryCtaPress={exitAiPicker}
         />
       </BottomModal>
+      <BottomModal ref={changeReferencePhotoModalRef}>
+        <BackToPreviousModal2
+          primaryCtaLabel='Reselect sample photo'
+          tertiaryCtaIcon={<View style={{ marginRight: dimensions[2] }}><BackWithShaftIcon size={dimensions[3]} /></View>}
+          tertiaryCtaLabel='No, go back'
+          tertiaryCtaLabelColor={colors.primary.yaleBlue}
+          title='Are you sure you want to reselect sample photo?'
+          primaryCtaIcon={
+            <View style={{ width: 36, height: 36, borderRadius: borderRadii.sm, backgroundColor: colors.monoVariants.chillGrey_1, marginRight: dimensions[2], alignItems: "center", justifyContent: "center" }}>
+              <Image source={{ uri: referenceImage }} style={{ width: dimensions[5], height: dimensions[5], borderRadius: borderRadii.md }} />
+              <View style={{ position: "absolute", bottom: 2, padding: dimensions[0.5], backgroundColor: colors.background.white, borderRadius: borderRadii.md }}>
+                <RefreshIcon color={colors.primary.yaleBlue} size={dimensions[2]} />
+              </View>
+            </View>
+          }
+          onClose={() => { changeReferencePhotoModalRef.current?.dismiss() }}
+          onPrimaryCtaPress={expireCacheAndGoToRoot}
+          onTertiaryCtaPress={() => {
+            navigation.goBack()
+          }}
+        />
+      </BottomModal>
+      {!!nudgeUserToChangePhoto && !isOnboarding && <TouchableOpacity style={{ position: "absolute", left: 0, right: 0, top: 100, backgroundColor: colors.background.lightBlack, top: 0, bottom: 0 }} onPress={() => {
+        AsyncStorage.setItem(StorageKeys.UserViewedAiPhotoPickerSelectPhotoScreen, 'true')
+        setNudgeUserToChangePhoto(false)
+      }}>
+        <View style={{ padding: dimensions[4], backgroundColor: colors.greenShades.gShadesGreen_10, position: "absolute", left: dimensions[4], right: dimensions[4], top: dimensions[30], borderRadius: borderRadii.md }}>
+          <View style={{ position: "absolute", top: dimensions[3] * -1, right: dimensions[3] }}>
+
+            <Tip color={colors.greenShades.gShadesGreen_10} />
+          </View>
+          <StyledText>
+            You can change the reference image from this button
+          </StyledText>
+        </View>
+      </TouchableOpacity>}
     </View>
   );
 };

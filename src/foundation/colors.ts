@@ -24,6 +24,7 @@ const colors = {
     tidalGreen: '#EBFFAF',
     green: '#0E393C',
     blueDisabled: '#D6E5EF',
+    lightBlack: '#00000099',
   },
   typography: {
     vampireBlack: '#050505',
