@@ -44,7 +44,6 @@ import { Alert, Linking, Modal, Pressable, View } from 'react-native';
 import {
   MenuSheetContent,
   PhotoAssistantModal,
-  PhotoPicker,
   PhotoRender,
 } from './components';
 
@@ -124,7 +123,6 @@ const PhotoUploadScreen = ({
     }
   }, [isPaused]);
 
-  const bottomSheetRef = useRef<BottomSheetRef>(null);
   const optionsBottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomModalRef>(null);
   const firstTimeRef = useRef<boolean>(true);
@@ -384,7 +382,7 @@ const PhotoUploadScreen = ({
         const imagesArray = await getSelectedPhotosArray();
         navigateToMediaPicker({
           isOnboarding: true,
-          maxLimit: 5 - imagesArray.length,
+          maxLimit: 4 - imagesArray.length,
           onSelectPhotos: async (photos: string[]) => {
             const idMap = {} as Map<string, string>;
             // addMultiplePhotos()
@@ -857,19 +855,6 @@ const PhotoUploadScreen = ({
             onCameraPress={cameraPress}
             onGalleryPress={galleryPress}
           />
-        </BottomSheet>
-        <BottomSheet ref={bottomSheetRef}>
-          <View style={styles.bottomSheet}>
-            <StyledText>Add Photos from</StyledText>
-            <PhotoPicker
-              fromBottomSheet
-              cameraPress={cameraPress}
-              galleryPress={galleryPress}
-              onSelectPhoto={() => {
-                setIsInstagramScreenVisible(true);
-              }}
-            />
-          </View>
         </BottomSheet>
         <BottomModal ref={menuSheetRef}>
           <MenuSheetContent

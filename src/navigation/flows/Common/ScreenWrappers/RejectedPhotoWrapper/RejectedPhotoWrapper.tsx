@@ -24,7 +24,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Dimensions, Modal, Pressable, View } from 'react-native';
 import {
   PhotoAssistantModal,
-  PhotoPicker,
   UploadingOptionsModal,
 } from '../PhotoUploadWrapper/components';
 
@@ -93,7 +92,6 @@ const RejectedPhotoUploadScreen = ({
   const [isModalVisible, setIsModalVisible] = useState(false);
   const firstPlusClickRef = useRef(true);
 
-  const bottomSheetRef = useRef<BottomSheetRef>(null);
   const optionsBottomSheetRef = useRef<BottomSheetRef>(null);
   const photoAssistantModalRef = useRef<BottomModalRef>(null);
 
@@ -396,22 +394,6 @@ const RejectedPhotoUploadScreen = ({
               navigatePhotoUplaod();
             }}
           />
-        </BottomSheet>
-        <BottomSheet ref={bottomSheetRef}>
-          <View style={styles.bottomSheet}>
-            <StyledText>Add Photos from</StyledText>
-            <PhotoPicker
-              fromBottomSheet
-              cameraPress={() => {
-                onCameraPress();
-                navigatePhotoUplaod();
-              }}
-              galleryPress={() => {
-                onGalleryPress();
-                navigatePhotoUplaod();
-              }}
-            />
-          </View>
         </BottomSheet>
         <BottomModal ref={photoAssistantModalRef}>
           <PhotoAssistantModal

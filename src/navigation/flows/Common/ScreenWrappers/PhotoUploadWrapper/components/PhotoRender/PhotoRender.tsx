@@ -57,17 +57,6 @@ const PhotoRender = ({
 
   const dataToRender = useCallback(() => {
     const selectedPhotosArray = Array.from(selectedPhotos);
-    if (selectedPhotosArray.length === 4) {
-      selectedPhotosArray.push([
-        placeholder ?? '',
-        {
-          local: '',
-          status: 'initial',
-          cloudinary: placeholder ?? '',
-          uuid: `placeholder-${selectedPhotosArray.length}`,
-        },
-      ]);
-    }
     //Ensure at least 4 cards (initial slots)
     while (selectedPhotosArray.length < 4) {
       selectedPhotosArray.push([
