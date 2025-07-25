@@ -1118,8 +1118,11 @@ const PostOnboardingFlow = () => {
     });
   }, [client]);
 
-  const onFreeComplimentAdd = () => {
-    initMutate({ isFreeComplimentAvailable: true });
+  const onFreeComplimentAdd = (expireTime: number) => {
+    initMutate({
+      isFreeComplimentAvailable: true,
+      freeComplimentExpiryTime: expireTime,
+    });
     refetchAvailableItems();
   };
 
@@ -2697,7 +2700,9 @@ const PostOnboardingFlow = () => {
               interventionData.type === 'ENGAGEMENT' &&
               interventionData.subtype === 'FREE_COMPLIMENT'
             ) {
-              onFreeComplimentAdd();
+              const expireTime =
+                interventionData.modal_meta?.other_meta?.expiry_time ?? 0;
+              onFreeComplimentAdd(expireTime);
             } else if (interventionData.type === 'USER_BEHAVIOUR') {
               showBehaviourScoreToast(interventionData);
             } else if (

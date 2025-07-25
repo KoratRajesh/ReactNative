@@ -471,8 +471,13 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     });
     const { mutate: initData } = useInitDataMutation();
 
+    const isFreeComplimneExpire: boolean =
+      (config?.freeComplimentExpiryTime ?? 0) > 0
+        ? Date.now() > config?.freeComplimentExpiryTime
+        : false;
     const haveFreeCompliment: boolean =
       (config?.isFreeComplimentAvailable ?? false) &&
+      !isFreeComplimneExpire &&
       !(config?.shownFreeComplimentAddedHeader ?? false) &&
       variant === 'green';
     const [showFreeCompliment, setShowFreeCompliment] =

@@ -57,8 +57,13 @@ const ComplimentSection = ({
     select: (data) => data.userAppConfig,
     notifyOnChangeProps: ['data'],
   });
+
+  const isFreeComplimneExpire: boolean =
+    (config?.freeComplimentExpiryTime ?? 0) > 0
+      ? Date.now() > config?.freeComplimentExpiryTime
+      : false;
   const haveFreeCompliment: boolean =
-    config?.isFreeComplimentAvailable ?? false;
+    (config?.isFreeComplimentAvailable ?? false) && !isFreeComplimneExpire;
 
   const animateSlide = useCallback(() => {
     setIndex((prev) => (prev + 1) % sentences.length);

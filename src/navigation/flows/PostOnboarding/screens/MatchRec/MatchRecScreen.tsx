@@ -163,8 +163,19 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const { data: initConfig } = useFetchInitData();
 
   const isFreeComplimentAvailable = useMemo(() => {
-    return initConfig?.userAppConfig.isFreeComplimentAvailable ?? false;
-  }, [initConfig?.userAppConfig.isFreeComplimentAvailable]);
+    const isFreeComplimneExpire: boolean =
+      (initConfig?.userAppConfig?.freeComplimentExpiryTime ?? 0) > 0
+        ? Date.now() > initConfig?.userAppConfig?.freeComplimentExpiryTime
+        : false;
+    return (
+      (initConfig?.userAppConfig.isFreeComplimentAvailable ?? false) &&
+      !isFreeComplimneExpire
+    );
+  }, [
+    initConfig?.userAppConfig?.freeComplimentExpiryTime,
+    initConfig?.userAppConfig.isFreeComplimentAvailable,
+  ]);
+
   const screenStartTimeRef = useRef<number>(0);
 
   useFocusEffect(

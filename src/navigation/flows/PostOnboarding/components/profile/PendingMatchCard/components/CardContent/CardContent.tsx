@@ -110,7 +110,13 @@ const CardContent = ({
     select: (data) => data.userAppConfig,
     notifyOnChangeProps: ['data'],
   });
-  const haveFreeCompliment = config?.isFreeComplimentAvailable ?? false;
+
+  const isFreeComplimneExpire: boolean =
+    (config?.freeComplimentExpiryTime ?? 0) > 0
+      ? Date.now() > config?.freeComplimentExpiryTime
+      : false;
+  const haveFreeCompliment =
+    (config?.isFreeComplimentAvailable ?? false) && !isFreeComplimneExpire;
 
   const { data: userDetails } = useUserDetailsQuery({});
   const { data: availableItems } = useFetchAvailableItems();

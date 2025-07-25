@@ -302,6 +302,8 @@ const transformInitData = (rawData: Init_Raw) => {
         rawData.user_app_config.shownFreeComplimentAddedHeader ?? false,
       isFreeComplimentAvailable:
         rawData.user_app_config.isFreeComplimentAvailable ?? false,
+      freeComplimentExpiryTime:
+        rawData.user_app_config.freeComplimentExpiryTime ?? 0,
       memeVibeModalShown: rawData.user_app_config.memeVibeModalShown ?? false,
       swiggyCampaignShownDate:
         rawData.user_app_config.swiggyCampaignShownDate ?? '',
