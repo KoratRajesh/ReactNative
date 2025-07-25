@@ -105,6 +105,8 @@ export { default as BotIcon } from './Bot';
 export { default as TimerIcon } from './Timer';
 export { default as UnlockIcon } from './Unlock';
 export { default as ComplimentStrokeIcon } from './ComplimentStrokeIcon';
+export { default as PremiumIcon } from './Premium';
+export { default as VerifyIcon } from './Verify';
 export type { Props as IconProps } from './types';
 
 export * from './Send';
