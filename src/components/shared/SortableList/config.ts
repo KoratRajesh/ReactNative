@@ -7,18 +7,17 @@ export interface Positions {
 
 const { width } = Dimensions.get('window');
 export const MARGIN = 8;
-export const SIZE = width / 2 - MARGIN;
-export const COL = 2;
 
 export const animationConfig = {
   easing: Easing.inOut(Easing.ease),
   duration: 350,
 };
 
-export const getPosition = (index: number, aspectRatio = 1) => {
+export const getPosition = (index: number, aspectRatio = 1, COL = 2) => {
   'worklet';
   const row = Math.floor(index / COL);
   const col = index % COL;
+  const SIZE = width / COL - MARGIN;
   const cardHeight = SIZE / aspectRatio;
   return {
     x: col * SIZE,
@@ -26,8 +25,9 @@ export const getPosition = (index: number, aspectRatio = 1) => {
   };
 };
 
-export const getNewIndex = (tx: number, ty: number, max: number) => {
+export const getNewIndex = (tx: number, ty: number, max: number, COL = 2) => {
   'worklet';
+  const SIZE = width / COL - MARGIN;
   const x = Math.round(tx / SIZE) * SIZE;
   const y = Math.round(ty / SIZE) * SIZE;
   const row = Math.max(y, 0) / SIZE;

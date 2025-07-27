@@ -38,7 +38,7 @@ const PhotoAssistantModal = ({ onPress }: Props) => {
         <StyledText style={styles.safelyTitle} variant="h3">
           Choose the right photos, get better matches
         </StyledText>
-        <StyledText style={styles.grayText} variant="c1-m">
+        <StyledText style={styles.grayText} variant="c1">
           by Schmooze Security
         </StyledText>
       </View>
@@ -77,24 +77,13 @@ export default PhotoAssistantModal;
 const SingleCard = ({ data }: SingleCardProps) => {
   return (
     <View key={data.title} style={styles.itemWrapper}>
-      <FastImage
-        resizeMode="cover"
-        source={{ uri: data.blurredUrl }}
-        style={styles.blurImage}
-      />
       <View style={styles.itemDataWrapper}>
-        <FastImage source={{ uri: data.url }} style={styles.image} />
-        <View style={styles.textWrapper}>
-          <StyledText style={styles.whiteText} variant="h4">
-            {data.title}
-          </StyledText>
-          <StyledText
-            style={{ color: colors.typography.grayDisabled }}
-            variant="b2-m"
-          >
-            {data.description}
-          </StyledText>
-        </View>
+        <FastImage
+          resizeMode="cover"
+          source={{ uri: data.url }}
+          style={styles.image}
+        />
+        <StyledText style={styles.titleText}>{data.title}</StyledText>
       </View>
     </View>
   );

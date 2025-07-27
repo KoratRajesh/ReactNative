@@ -5,7 +5,7 @@ import {
   dimensions,
   gridSystem,
 } from '@foundation';
-import { StyleSheet } from 'react-native';
+import { Dimensions, Platform, StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   avatar: {
     aspectRatio: 1,
@@ -40,6 +40,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[5],
     paddingTop: dimensions[5],
   },
+  bulbIcon: {
+    alignItems: 'center',
+    aspectRatio: 1,
+    backgroundColor: colors.background.arcticBlue,
+    borderRadius: borderRadii.xs,
+    height: dimensions[7],
+    justifyContent: 'center',
+  },
   buttonWrapper: {
     backgroundColor: colors.common.white,
     bottom: 0,
@@ -52,16 +60,51 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 0,
   },
+  checkOutTipsWrap: {
+    alignItems: 'center',
+    backgroundColor: colors.primary.blueShadesBlue_10,
+    borderRadius: borderRadii.sm,
+    bottom: dimensions[29],
+    flexDirection: 'row',
+    gap: dimensions[2],
+    justifyContent: 'space-between',
+    left: dimensions[5],
+    padding: dimensions[3],
+    position: 'absolute',
+    right: dimensions[5],
+  },
   contentWrapper: {
     flex: 1,
     flexDirection: 'column',
     gap: dimensions[5],
   },
+  gradientBg: {
+    ...StyleSheet.absoluteFillObject,
+  },
   innerWrapper: {
     flexDirection: 'column',
     gap: dimensions[6],
     paddingBottom: dimensions[34],
-    paddingRight: 6,
+  },
+  largeCard: {
+    borderRadius: borderRadii.lg,
+    height: Platform.OS === 'ios' ? 400 : dimensions[90],
+    marginHorizontal: dimensions[5],
+    overflow: 'hidden',
+    padding: borderWidths.thick,
+    width: Dimensions.get('screen').width - dimensions[10],
+  },
+  largeCardInside: {
+    alignItems: 'center',
+    backgroundColor: colors.common.white,
+    borderRadius: borderRadii.lg,
+    flex: 1,
+    justifyContent: 'center',
+  },
+  largeCardPlaceholder: {
+    borderRadius: borderRadii.lg,
+    height: '100%',
+    width: '100%',
   },
   metaText: {
     gap: dimensions[2],
@@ -69,7 +112,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[5],
   },
   progressWrapper: {
-    paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
+    paddingHorizontal: dimensions[5],
   },
   tagline: {
     alignItems: 'center',
