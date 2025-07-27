@@ -116,8 +116,8 @@ const styles = {
     marginRight: dimensions[4],
   },
   referencePhotoImage: {
-    width: 0.9,
-    height: 0.9,
+    width: dimensions[7.5],
+    height: dimensions[7.5],
     borderRadius: borderRadii.md,
   },
   refreshIconContainer: {
@@ -590,7 +590,7 @@ const ScanPhotos = () => {
   const hasProcessedPhotos = useMemo(() => {
     return processedPhotos && Object.keys(processedPhotos).length > 0;
   }, [processedPhotos]);
-
+  console.log(">>referenceImage", referenceImage)
   return (
     <View style={[styles.container, { paddingTop: top }]}>
       <Header
@@ -761,9 +761,6 @@ const GridComponent = React.memo(({
       : null
   );
   const scrollViewRef = useRef<FlatList<FlatListItemType>>(null);
-  const yearRefs = useRef<{ [key: string]: View | null }>({});
-  const quarterRefs = useRef<{ [key: string]: View | null }>({});
-  const currentScrollY = useRef<number>(0);
 
   useEffect(() => {
     if (!selectedYear || !processedPhotos || !processedPhotos[selectedYear]) {
@@ -778,7 +775,6 @@ const GridComponent = React.memo(({
     }
   }, [selectedYear, processedPhotos, selectedQuarter]);
 
-  // Group photos by year and quarter for rendering
   const groupedPhotos = useMemo(() => {
     if (!processedPhotos) return [];
 
@@ -801,19 +797,15 @@ const GridComponent = React.memo(({
     return groups;
   }, [processedPhotos]);
 
-  // Create FlatList data structure
   const flatListData = useMemo(() => {
     const data: FlatListItemType[] = [];
 
     groupedPhotos.forEach((yearGroup) => {
-      // Add year header
       data.push({ type: 'year', year: yearGroup.year, data: null });
 
       yearGroup.quarters.forEach((quarterGroup) => {
-        // Add quarter header
         data.push({ type: 'quarter', year: yearGroup.year, quarter: quarterGroup.quarter, data: null });
 
-        // Group photos into rows of 3
         const photos = quarterGroup.photos;
         for (let i = 0; i < photos.length; i += 3) {
           const photoRow = photos.slice(i, i + 3);
@@ -828,7 +820,6 @@ const GridComponent = React.memo(({
       });
     });
 
-    // Add loading footer if needed
     if (showLoadingFooter) {
       data.push({ type: 'loading', data: null });
     }
@@ -836,39 +827,63 @@ const GridComponent = React.memo(({
     return data;
   }, [groupedPhotos, showLoadingFooter]);
 
-  // Function to scroll to a specific year section
+
+
+
+
+  const findYearIndex = useCallback((year: string) => {
+    return flatListData.findIndex(item => item.type === 'year' && item.year === year);
+  }, [flatListData]);
+
+  const findQuarterIndex = useCallback((year: string, quarter: string) => {
+    return flatListData.findIndex(item =>
+      item.type === 'quarter' &&
+      item.year === year &&
+      item.quarter === quarter
+    );
+  }, [flatListData]);
+
   const scrollToYear = useCallback((year: string) => {
-    const yearRef = yearRefs.current[year];
-    if (yearRef && scrollViewRef.current) {
-      yearRef.measureInWindow((x: number, y: number) => {
-        const targetY = Math.max(0, currentScrollY.current + y - 100);
-        scrollViewRef.current?.scrollToOffset({
-          offset: targetY,
-          animated: true
+    const yearIndex = findYearIndex(year);
+
+
+    if (yearIndex !== -1 && yearIndex < flatListData.length && scrollViewRef.current) {
+      try {
+        scrollViewRef.current.scrollToIndex({
+          index: yearIndex,
+          animated: true,
+          viewPosition: 0,
         });
-      });
+      } catch (error) {
+        console.warn('Failed to scroll to year index:', error);
+      }
+    } else {
+      console.warn('Invalid year index or scrollView not ready:', yearIndex, 'total items:', flatListData.length);
     }
-  }, []);
+  }, [findYearIndex, flatListData.length]);
 
   const scrollToQuarter = useCallback((year: string, quarter: string) => {
-    const quarterRef = quarterRefs.current[`${year}-${quarter}`];
-    if (quarterRef && scrollViewRef.current) {
-      quarterRef.measureInWindow((x: number, y: number) => {
-        const targetY = Math.max(0, currentScrollY.current + y - 80);
-        scrollViewRef.current?.scrollToOffset({
-          offset: targetY,
-          animated: true
+    const quarterIndex = findQuarterIndex(year, quarter);
+    if (quarterIndex !== -1 && quarterIndex < flatListData.length && scrollViewRef.current) {
+      try {
+        scrollViewRef.current.scrollToIndex({
+          index: quarterIndex,
+          animated: true,
+          viewPosition: 0,
         });
-      });
+      } catch (error) {
+        console.warn('Failed to scroll to quarter index:', error);
+      }
+    } else {
+      console.warn('Invalid quarter index or scrollView not ready:', quarterIndex, 'total items:', flatListData.length);
     }
-  }, []);
+  }, [findQuarterIndex, flatListData.length]);
 
   const handleLongPress = useCallback((photo: PhotoData) => {
     setSelectedPhotoForOverlay(photo);
     photoOverlayRef.current?.present();
   }, []);
 
-  // Optimized callback functions
   const handlePhotoPress = useCallback((photo: PhotoData) => {
     if (!photo) return;
     if (selectedPhotos.includes(photo.matchedImagePath)) {
@@ -878,13 +893,7 @@ const GridComponent = React.memo(({
     }
   }, [selectedPhotos, addPhotos, removePhotos]);
 
-  const handleYearRef = useCallback((year: string) => (ref: View | null) => {
-    yearRefs.current[year] = ref;
-  }, []);
 
-  const handleQuarterRef = useCallback((year: string, quarter: string) => (ref: View | null) => {
-    quarterRefs.current[`${year}-${quarter}`] = ref;
-  }, []);
 
   // Render item for FlatList
   const renderItem = useCallback(({ item }: { item: FlatListItemType }) => {
@@ -893,7 +902,6 @@ const GridComponent = React.memo(({
         return (
           <YearHeader
             year={item.year}
-            onRef={handleYearRef(item.year)}
           />
         );
 
@@ -901,7 +909,6 @@ const GridComponent = React.memo(({
         return (
           <QuarterHeader
             quarter={item.quarter}
-            onRef={handleQuarterRef(item.year, item.quarter)}
           />
         );
 
@@ -921,7 +928,7 @@ const GridComponent = React.memo(({
       default:
         return null;
     }
-  }, [selectedPhotos, handlePhotoPress, handleLongPress, handleYearRef, handleQuarterRef]);
+  }, [selectedPhotos, handlePhotoPress, handleLongPress]);
 
   const renderFilters = useCallback((photos: ProcessedPhotosType | null) => {
     if (!photos) {
@@ -1091,19 +1098,52 @@ const GridComponent = React.memo(({
         });
         return;
       }
-      navigation.navigate('MediaPicker' as never, {
+      (navigation as any).navigate('MediaPicker', {
         photos: selectedPhotos,
         isOnboarding: false,
         selectedPhotos: assets,
         onSelectPhotos: onSelectPhotos,
         maxLimit: maxLimit,
         flow: 'aiphotopicker'
-      } as never);
+      });
     } catch (error) {
       console.log('>>error', error);
     }
   }, [selectedPhotos, navigation, onSelectPhotos, maxLimit]);
+  const scrollToIndexFailed = useCallback((info) => {
+    console.warn('>>ScrollToIndex failed:', info);
+    if (scrollViewRef.current) {
+      const estimatedOffset = info.index * 200;
+      scrollViewRef.current.scrollToOffset({
+        offset: estimatedOffset,
+        animated: true
+      });
 
+      setTimeout(() => {
+        if (scrollViewRef.current) {
+          scrollViewRef.current.scrollToIndex({
+            index: info.index,
+            animated: true,
+            viewPosition: 0,
+          });
+        }
+      }, 300);
+    }
+  }, [])
+  const keyExtractor = useCallback((item, index) => {
+    switch (item.type) {
+      case 'year':
+        return `year-${item.year}`;
+      case 'quarter':
+        return `quarter-${item.year}-${item.quarter}`;
+      case 'photoRow':
+        return `photoRow-${item.year}-${item.quarter}-${index}`;
+      case 'loading':
+        return `loading-${index}`;
+      default:
+        return `item-${index}`;
+    }
+  }, [])
   return (
     <View style={{ flex: 1 }}>
       {renderFilters(processedPhotos)}
@@ -1124,42 +1164,22 @@ const GridComponent = React.memo(({
         removeClippedSubviews
         data={flatListData}
         initialNumToRender={5}
+        keyExtractor={keyExtractor}
         maxToRenderPerBatch={10}
         renderItem={renderItem}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
         updateCellsBatchingPeriod={50}
         windowSize={10}
+
         contentContainerStyle={{
           padding: dimensions[4],
           paddingTop: 0,
           paddingBottom: dimensions[20]
         }}
-        getItemLayout={(data, index) => ({
-          length: 120, // Approximate height of each item
-          offset: 120 * index,
-          index,
-        })}
-        keyExtractor={(item, index) => {
-          switch (item.type) {
-            case 'year':
-              return `year-${item.year}`;
-            case 'quarter':
-              return `quarter-${item.year}-${item.quarter}`;
-            case 'photoRow':
-              return `photoRow-${item.year}-${item.quarter}-${index}`;
-            case 'loading':
-              return `loading-${index}`;
-            default:
-              return `item-${index}`;
-          }
-        }}
-        onScroll={(event) => {
-          currentScrollY.current = event.nativeEvent.contentOffset.y;
-        }}
+        onScrollToIndexFailed={scrollToIndexFailed}
       />
 
-      {/* Bottom bar */}
       <View style={{
         position: 'absolute',
         bottom: dimensions[0],
@@ -1277,9 +1297,8 @@ export const PhotoOverlay = React.memo(({ photo }: { photo: PhotoData }) => (
 ));
 
 // Memoized components for better performance
-const YearHeader = React.memo(({ year, onRef }: { year: string; onRef: (ref: View | null) => void }) => (
+const YearHeader = React.memo(({ year }: { year: string }) => (
   <View
-    ref={onRef}
     style={{
       paddingHorizontal: dimensions[2],
       backgroundColor: colors.background.arcticBlue,
@@ -1293,9 +1312,8 @@ const YearHeader = React.memo(({ year, onRef }: { year: string; onRef: (ref: Vie
   </View>
 ));
 
-const QuarterHeader = React.memo(({ quarter, onRef }: { quarter: string; onRef: (ref: View | null) => void }) => (
+const QuarterHeader = React.memo(({ quarter }: { quarter: string }) => (
   <View
-    ref={onRef}
     style={{
       paddingVertical: dimensions[2],
       paddingHorizontal: dimensions[2],
@@ -1376,12 +1394,14 @@ const PhotoRow = React.memo(({
   onPhotoPress: (photo: PhotoData) => void;
   onPhotoLongPress: (photo: PhotoData) => void;
 }) => (
-  <View style={{
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'flex-start',
-    marginBottom: dimensions[4]
-  }}>
+  <View
+    style={{
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      justifyContent: 'flex-start',
+      marginBottom: dimensions[4]
+    }}
+  >
     {photos.map((photo, index) => (
       <PhotoItem
         key={photo.matchedImagePath}
@@ -1419,12 +1439,14 @@ const PhotoRow = React.memo(({
 });
 
 const LoadingRow = React.memo(() => (
-  <View style={{
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'flex-start',
-    width: '100%'
-  }}>
+  <View
+    style={{
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      justifyContent: 'flex-start',
+      width: '100%'
+    }}
+  >
     {Array(3).fill(null).map((_, index) => (
       <View
         key={index}

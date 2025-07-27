@@ -60,6 +60,8 @@ public class MobileFaceNetModule  {
     // public static final String NAME = "MobileFaceNet";
     private final Double THERSHOLD = 0.35;
     private MobileFaceNet mobileFaceNet;
+    private int previouslySavedImages = 0;
+    private int newlySavedImages = 0;
     private Context context;
     private ImageProcessingDbHelper dbHelper; // Single instance for the module
     private final Object dbHelperLock = new Object(); // For thread-safe database operations    
@@ -139,13 +141,14 @@ public class MobileFaceNetModule  {
             }
         }
 
-        public boolean shouldEmitProgress() {
-            int currentPercent = (int) getProgressPercent();
-            if (currentPercent > lastEmittedPercent) {
-                lastEmittedPercent = currentPercent;
-                return true;
-            }
-            return false;
+        public boolean shouldEmitProgress(int previouslySavedImages, int newlySavedImages) {
+            return Math.abs(previouslySavedImages-newlySavedImages)>=5;
+//            int currentPercent = (int) getProgressPercent();
+//            if (currentPercent > lastEmittedPercent) {
+//                lastEmittedPercent = currentPercent;
+//                return true;
+//            }
+//            return false;
         }
 
         public double getProgressPercent() {
@@ -663,7 +666,8 @@ public class MobileFaceNetModule  {
             promise.reject("MODEL_NOT_INITIALIZED", "MobileFaceNet model failed to initialize. Please check logs for initialization errors.", null);
             return;
         }
-        
+        previouslySavedImages = 0;
+        newlySavedImages = 0;
         // String tableName = "processed_" + generateMd5(providedImagePath);
         this.dbHelper = new ImageProcessingDbHelper(context, "");
         
@@ -988,10 +992,12 @@ public class MobileFaceNetModule  {
                                     result.embeddings,
                                     result.processingTime,
                                     result.photoTimestamp);
+                            newlySavedImages++;
                         }
                         
                         // Emit progress at every percent change
-                        if (progressTracker.shouldEmitProgress()) {
+                        if (progressTracker.shouldEmitProgress(previouslySavedImages, newlySavedImages)) {
+                            previouslySavedImages = newlySavedImages;
                             emitProgressEvent("FaceComparisonProgress",
                                     buildProgressData(progressTracker,providedFaceEmbeddings));
                         }
@@ -1188,10 +1194,10 @@ public class MobileFaceNetModule  {
             System.out.println("No faces detected in image");
             return null;
         }
-        // if (faces.size() > 1) {
-        // System.out.println("more than one face detected in image"+originalBitmap);
-        // return null;
-        // }
+         if (faces.size() > 1) {
+         System.out.println("more than one face detected in image"+originalBitmap);
+         return null;
+         }
 
         // If multiple faces detected, use the largest one
         Face selectedFace = null;
