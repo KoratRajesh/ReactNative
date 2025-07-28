@@ -1,21 +1,18 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   ConversationsSection,
-  MatchGuideTip,
+  MatchesEmptyStates,
   NewMatchesSection,
 } from './components';
-import { Modal, RefreshControl, ScrollView, View } from 'react-native';
-import { Show, StyledText } from '@components';
-import { JSX, useCallback, useEffect, useMemo, useState } from 'react';
-import { useChatListQuery, useUserDetailsQuery } from '@hooks';
+import { Modal, RefreshControl, ScrollView } from 'react-native';
+import { Show } from '@components';
+import { useCallback, useEffect, useState } from 'react';
+import { useChatListQuery } from '@hooks';
 
 import { ChatListScreenNavigationProp } from '../../types';
-import ComplimentPrompt from './components/ComplimentPrompt';
-import FastImage from '@d11/react-native-fast-image';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import type { Props } from './types';
 import { PurchasableGroupTypes } from '@types';
-import { getAge } from '@utils';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
 import { useRealm } from '@realm/react';
@@ -43,21 +40,21 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
     }
   };
 
-  const navigateToMatchGuide = () => {
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.ChatsScreen,
-    //   eventName: 'Match Guide',
-    // });
-    navigation.navigate('ChatMatchGuide', { screen: 'chat' });
-  };
+  // const navigateToMatchGuide = () => {
+  //   // AnalyticsManager.logEvent({
+  //   //   eventType: EventEnum.ChatsScreen,
+  //   //   eventName: 'Match Guide',
+  //   // });
+  //   navigation.navigate('ChatMatchGuide', { screen: 'chat' });
+  // };
 
-  const navigateToSchmoozedYou = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.ChatsScreen,
-      eventName: 'Schmoozed You',
-    });
-    navigation.navigate('Home', { screen: 'SchmoozedYou' });
-  };
+  // const navigateToSchmoozedYou = () => {
+  //   AnalyticsManager.logEvent({
+  //     eventType: EventEnum.ChatsScreen,
+  //     eventName: 'Schmoozed You',
+  //   });
+  //   navigation.navigate('Home', { screen: 'SchmoozedYou' });
+  // };
 
   const navigateToCompliments = () => {
     AnalyticsManager.logEvent({
@@ -87,12 +84,6 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
     chatRoomType: 'empty',
   });
 
-  const { data: dob = '' } = useUserDetailsQuery({
-    select: (data) => data.dob,
-  });
-  const age = getAge(new Date(dob ?? ''));
-  const isUnderage = age ? age < 18 : false;
-
   const realm = useRealm();
 
   const calculateHasMatches = useCallback((list) => {
@@ -106,7 +97,6 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
         chatroom.type === 'REWARDS' ||
         chatroom.type === 'EXTERNAL'
     );
-
     setChatRoomBooleans({
       hasMatches,
       hasOutreach,
@@ -138,69 +128,35 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
     }, 2000);
   }, [refetchNewMatches, refreshConversations]);
 
-  const showTip = useMemo(() => {
-    if (chatRoomBooleans.hasMatches) return false;
-    return true;
-  }, [chatRoomBooleans.hasMatches]);
-
   return (
-    <ScrollView
-      contentContainerStyle={styles.wrapper}
-      showsVerticalScrollIndicator={false}
-      refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+    <Show
+      when={chatRoomBooleans.hasMatches}
+      fallback={
+        <MatchesEmptyStates hasOutreach={chatRoomBooleans.hasOutreach} />
       }
     >
-      <Show when={showTip}>
-        <PaddedWrapper>
-          <MatchGuideTip
-            navigateToMatchGuide={navigateToMatchGuide}
-            navigateToSchmoozedYou={navigateToSchmoozedYou}
-          />
-        </PaddedWrapper>
-      </Show>
-      <Show
-        when={chatRoomBooleans.hasMatches || chatRoomBooleans.hasOutreach}
-        fallback={
-          <PaddedWrapper>
-            <View style={styles.emptyWrapper}>
-              <View style={styles.fallbackWrapper}>
-                <FastImage
-                  resizeMode="contain"
-                  source={require('@images/chat-list-screen/chat-new.webp')}
-                  style={styles.image}
-                />
-                <StyledText style={styles.noMatchesText} variant="b2-m">
-                  No {isUnderage ? 'BFF' : 'matches'} right now 😞
-                </StyledText>
-              </View>
-              <ComplimentPrompt navigateToCompliments={navigateToCompliments} />
-            </View>
-          </PaddedWrapper>
+      <ScrollView
+        contentContainerStyle={styles.wrapper}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
       >
-        <>
-          <NewMatchesSection />
-          <ConversationsSection
-            maxVisibleCount={maxVisibleConversations}
-            navigateToCompliments={navigateToCompliments}
-          />
-        </>
-      </Show>
-
-      <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>
-        <PaymentInvoiceModal
-          title={invoiceTitle}
-          type={type}
-          onClose={() => setIsInvoiceModalVisible(false)}
+        <NewMatchesSection />
+        <ConversationsSection
+          maxVisibleCount={maxVisibleConversations}
+          navigateToCompliments={navigateToCompliments}
         />
-      </Modal>
-    </ScrollView>
+        <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>
+          <PaymentInvoiceModal
+            title={invoiceTitle}
+            type={type}
+            onClose={() => setIsInvoiceModalVisible(false)}
+          />
+        </Modal>
+      </ScrollView>
+    </Show>
   );
 };
 
 export default MatchesTab;
-
-const PaddedWrapper = ({ children }: { children: JSX.Element }) => {
-  return <View style={{ paddingHorizontal: 20 }}>{children}</View>;
-};

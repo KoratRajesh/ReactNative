@@ -31,6 +31,7 @@ import { useNavigation } from '@react-navigation/native';
 import { SchmoozedYouMatchesScreenNavigationProp } from '../../types';
 import { PurchasableGroupTypes } from '@types';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const NoSchmoozedYouMatchesLayer = () => {
   const carouselRef = useRef<ICarouselInstance>(null);
@@ -119,11 +120,17 @@ const NoSchmoozedYouMatchesLayer = () => {
     navigation.navigate('Home', { screen: 'MemeSwipe' });
   };
 
+  const logEvent = (cta_shown: string) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.SchmoozedYouScreen,
+      eventName: 'Empty state opened',
+      properties: {
+        cta_shown,
+      },
+    });
+  };
   const onPressEditProfile = useCallback(() => {
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.SchmoozedYouScreen,
-    //   eventName: 'Update profile',
-    // });
+    logEvent('Edit profile');
     navigation.navigate('UserProfile', {
       screen: 'UserProfileEdit',
       params: { incognitoStatus: false, openCompletetionModal: true },
@@ -131,10 +138,7 @@ const NoSchmoozedYouMatchesLayer = () => {
   }, [navigation]);
 
   const onPressUpgrade = useCallback(() => {
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.SchmoozedYouScreen,
-    //   eventName: 'Premium',
-    // });
+    logEvent('Upgrade to premium');
     navigation.navigate('Monetization', {
       screen: 'Pricing',
       params: {
