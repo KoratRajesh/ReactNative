@@ -22,7 +22,7 @@ const BottomMenuSheetContent = ({
     >
       <Pressable style={styles.buttonWrapper} onPress={onPressArchive}>
         <StyledText variant="b1-m">
-          {isArchived ? 'Restore' : 'Archive'}
+          {isArchived ? 'Unarchive' : 'Archive'}
         </StyledText>
       </Pressable>
       <View style={styles.divider} />

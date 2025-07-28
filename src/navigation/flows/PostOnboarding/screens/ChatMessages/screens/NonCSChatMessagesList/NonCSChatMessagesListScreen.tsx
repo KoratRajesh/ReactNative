@@ -164,6 +164,17 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   // const maxLimitPerDay = swiggyCampaign?.maxLimitPerDay ?? 0;
   const today = useMemo(() => new Date().toISOString().split('T')[0], []); // Memoized Today's date in YYYY-MM-DD format
 
+  const openSchmoozeAI = route.params.openSchmoozeAI ?? false;
+  const fromRouteOpenSchmoozeAI = useRef(false);
+
+  useEffect(() => {
+    if (!fromRouteOpenSchmoozeAI.current && openSchmoozeAI) {
+      fromRouteOpenSchmoozeAI.current = true;
+      Keyboard.dismiss();
+      pickupLineBottomSheetRef.current?.present();
+    }
+  }, [openSchmoozeAI]);
+
   // const getMessageCount = async () => {
   //   try {
   //     const messagesCollection = await firestore()

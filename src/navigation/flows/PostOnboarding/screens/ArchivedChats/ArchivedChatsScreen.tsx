@@ -1,7 +1,7 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BackWithShaftIcon,
-  BaseButton,
+  PrimaryButton,
   ScreenFrame,
   Show,
   StyledText,
@@ -32,8 +32,9 @@ import { useRealm } from '@realm/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const ArchivedChatsScreen = ({ navigation }: Props) => {
-  const { top } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
+  const bottomStyle = { paddingBottom: Math.max(bottom, dimensions[10]) };
   const realm = useRealm();
 
   const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
@@ -96,8 +97,8 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
 
   return (
     <ScreenFrame screenName="Archived chats screen">
-      <View style={[styles.wrapper, wrapperStyle]}>
-        <View style={styles.header}>
+      <View style={[styles.wrapper, bottomStyle]}>
+        <View style={[styles.header, wrapperStyle]}>
           <TopNavIconButton
             icon={<BackWithShaftIcon />}
             onPress={navigateToPrevScreen}
@@ -140,7 +141,7 @@ const EmptyChatsCard = ({ onButtonPress }: EmptyChatsCardProps) => {
             paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
           }}
         >
-          <BaseButton label="Go to chats" onPress={onButtonPress} />
+          <PrimaryButton label="Go to chats" onPress={onButtonPress} />
         </View>
       </View>
     </View>
@@ -221,9 +222,6 @@ const NonEmptyChatsCard = ({ list, onTilePress }: NonEmptyChatsCardProps) => {
 
   return (
     <View style={[styles.card, styles.nonEmptyCard]}>
-      <StyledText style={{ paddingLeft: 20 }} variant="h4">
-        Swipe to restore chats
-      </StyledText>
       <FlashList
         ItemSeparatorComponent={ChatRoomTileDivider}
         data={list}
