@@ -1,6 +1,15 @@
-import { ArrowIcon, BottomSheetRef, Show, StyledText } from '@components';
-import { colors, gridSystem } from '@foundation';
+import * as MediaLibrary from 'expo-media-library';
+
 import { ANIMATION_CONFIGS, BottomSheetModal } from '@gorhom/bottom-sheet';
+import {
+  ActivityIndicator,
+  Dimensions,
+  Linking,
+  Pressable,
+  StyleSheet,
+  View,
+} from 'react-native';
+import { ArrowIcon, BottomSheetRef, Show, StyledText } from '@components';
 import React, {
   memo,
   useCallback,
@@ -10,22 +19,24 @@ import React, {
   useState,
 } from 'react';
 import {
-  ActivityIndicator,
-  Dimensions,
-  Pressable,
-  StyleSheet,
-  View,
-} from 'react-native';
+  borderRadii,
+  borderWidths,
+  colors,
+  dimensions,
+  gridSystem,
+} from '@foundation';
 
 import FastImage from '@d11/react-native-fast-image';
 import { GalleryMediaItem } from '@hooks';
 import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
 import { useNavigation } from '@react-navigation/native';
+
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { convertBase100ToHex } from '@utils';
 import { Image } from 'react-native';
 import { FlatList } from 'react-native-gesture-handler';
 import { ReduceMotion } from 'react-native-reanimated';
+
 const WINDOW_WIDTH = Dimensions.get('screen').width;
 type Props = {
   data: GalleryMediaItem[];
@@ -39,7 +50,8 @@ type Props = {
     croppedUri?: string;
     scale?: number;
   };
-  preSelectedPhotos?: boolean
+  // eslint-disable-next-line react/boolean-prop-naming
+  preSelectedPhotos?: boolean;
 };
 
 interface ComponentProps {
@@ -142,27 +154,20 @@ const Component = memo<ComponentProps>(
           fallback={
             <View
               style={{
+                backgroundColor: colors.background.tidalGreen,
+                borderRadius: borderRadii.full,
                 position: 'absolute',
                 top: 4,
                 right: 4,
                 height: 20,
                 width: 20,
+                alignItems: 'center',
+                justifyContent: 'center',
               }}
             >
-              <Image
-                source={require('@images/photo-picker/media-picker-number-icon.webp')}
-                style={{
-                  height: 20,
-                  width: 20,
-                }}
-              />
               <StyledText
+                style={{ color: colors.primary.yaleBlue }}
                 variant="b2-m"
-                style={{
-                  position: 'absolute',
-                  alignSelf: 'center',
-                  top: 2,
-                }}
               >
                 {selectedIndex + 1}
               </StyledText>
@@ -209,12 +214,20 @@ const MediaBottomSheet = ({
   const snapPoints = useMemo(
     () => [
       Dimensions.get('screen').height -
-      ((gridSystem.nestedGrid.getWidthByColumns(6) - 20) * 4) / 3 -
-      116,
+        ((gridSystem.nestedGrid.getWidthByColumns(6) - 20) * 4) / 3 -
+        116,
       Dimensions.get('screen').height - 116,
     ],
     []
   );
+
+  const [hasLimitedGalleryAccess, setHasLimitedGalleryAccess] = useState(false);
+  useEffect(() => {
+    MediaLibrary.getPermissionsAsync(false, ['photo']).then((res) => {
+      setHasLimitedGalleryAccess(res.accessPrivileges === 'limited');
+    });
+  }, []);
+
   const [albumName, setAlbumName] = useState('Recents');
 
   useEffect(() => {
@@ -270,37 +283,41 @@ const MediaBottomSheet = ({
     >
       <View style={styles.contentContainer}>
         <View style={styles.topContainer}>
-          {preSelectedPhotos ? <View /> : <Pressable
-            style={{
-              flexDirection: 'row',
-              gap: 0,
-              flex: 1,
-            }}
-            onPress={() => {
-              navigation.navigate('AlbumPicker', {
-                onSelectAlbum: (albumId, name) => {
-                  setAlbum(albumId);
-                  setAlbumName(name);
-                },
-              });
-            }}
-          >
-            <StyledText
-              numberOfLines={1}
+          {preSelectedPhotos ? (
+            <View />
+          ) : (
+            <Pressable
               style={{
-                color: colors.common.white,
+                flexDirection: 'row',
+                gap: 0,
+                flex: 1,
+              }}
+              onPress={() => {
+                navigation.navigate('AlbumPicker', {
+                  onSelectAlbum: (albumId, name) => {
+                    setAlbum(albumId);
+                    setAlbumName(name);
+                  },
+                });
               }}
             >
-              {albumName}
-            </StyledText>
-            <View
-              style={{
-                transform: [{ rotate: '90deg' }],
-              }}
-            >
-              <ArrowIcon color={colors.common.white} size={12} />
-            </View>
-          </Pressable>}
+              <StyledText
+                numberOfLines={1}
+                style={{
+                  color: colors.common.white,
+                }}
+              >
+                {albumName}
+              </StyledText>
+              <View
+                style={{
+                  transform: [{ rotate: '90deg' }],
+                }}
+              >
+                <ArrowIcon color={colors.common.white} size={12} />
+              </View>
+            </Pressable>
+          )}
           <View
             style={{
               flexDirection: 'row',
@@ -361,11 +378,41 @@ const MediaBottomSheet = ({
                     />
                   </View>
                 ) : (
-                  <View
-                    style={{
-                      height: 150,
-                    }}
-                  />
+                  <Show
+                    when={hasLimitedGalleryAccess}
+                    fallback={
+                      <View
+                        style={{
+                          height: 150,
+                        }}
+                      />
+                    }
+                  >
+                    <View style={styles.limitedAccessContainer}>
+                      <StyledText
+                        variant="h4"
+                        style={{
+                          color: colors.typography.onyx,
+                        }}
+                      >
+                        Allow full access to see all the photos
+                      </StyledText>
+                      <Pressable
+                        style={styles.allowAccessButton}
+                        onPress={() => {
+                          Linking.openSettings();
+                        }}
+                      >
+                        <StyledText
+                          style={{
+                            color: colors.background.tidalGreen,
+                          }}
+                        >
+                          Allow access
+                        </StyledText>
+                      </Pressable>
+                    </View>
+                  </Show>
                 )
               }
               contentContainerStyle={{
@@ -385,11 +432,21 @@ const MediaBottomSheet = ({
 };
 
 const styles = StyleSheet.create({
-  // eslint-disable-next-line react-native/no-unused-styles
-  container: {
-    flex: 1,
+  // container: {
+  //   flex: 1,
+  //   justifyContent: 'center',
+  //   padding: 16,
+  // },
+  allowAccessButton: {
+    alignItems: 'center',
+    backgroundColor: colors.typography.vampireBlack,
+    borderColor: colors.typography.onyx,
+    borderRadius: borderRadii.full,
+    borderWidth: borderWidths.normal,
+    flexDirection: 'row',
+    gap: dimensions[2],
     justifyContent: 'center',
-    padding: 16,
+    padding: dimensions[3],
   },
   contentContainer: {
     alignItems: 'center',
@@ -397,6 +454,13 @@ const styles = StyleSheet.create({
 
     borderTopRightRadius: 16,
     flex: 1,
+  },
+  limitedAccessContainer: {
+    alignItems: 'center',
+    gap: dimensions[3],
+    justifyContent: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: dimensions[5],
   },
   slider: {
     backgroundColor: colors.background.tidalGreen + convertBase100ToHex(40),

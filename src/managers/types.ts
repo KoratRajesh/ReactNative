@@ -72,8 +72,6 @@ export enum EventEnum {
   CustomerSupport = 'Customer Support-v2',
   VerifyProfileNudge = 'Verify Profile Nudge',
 
-  PopularProfile = 'Popular Profile V3',
-
   //login flow
   LoginScreen = 'Login Screen',
   OTPScreen = 'OTP Screen',
@@ -301,8 +299,13 @@ export enum EventEnum {
 
   freeComplimentCard = '1 free compliment added  Meme card',
   freeComplimentBS = '1 free compliment added  today BS',
+  FreeComplimentNudge = 'Free Compliment nudge',
 
   //Behaviour score
   BehaviourScore = 'Behaviour score',
   BSTrigger = 'BS: trigger',
+  IntroProfileRating = 'Intro: profile rating',
+  MemeExhaustion = 'Meme Exhaustion',
+
+  PopularProfile = 'Popular Profile V4',
 }

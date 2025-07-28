@@ -13,7 +13,6 @@ import {
   BottomSheet,
   BottomSheetRef,
   LoadingModal,
-  StyledText,
 } from '@components';
 import {
   InstagramMediaItem,
@@ -42,11 +41,10 @@ import { AddPhotoRef, Props, SubmitProps } from './types';
 
 import { uploadImageToS3, uploadInstagramImageToCloudinary } from '@api';
 
+import { UploadingOptionsModal } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/components';
 import { Positions } from '@components/shared/SortableList/config';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { navigate } from '@navigation';
-import { OptionsModal } from '@navigation/aiphotopicker';
-import { PhotoPicker } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/components';
 import usePhotoQuery from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks/useSelectedGalleryPhotos/usePhotosQuery';
 import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
 import { InstagramPhotosScreen } from '@navigation/flows/Onboarding/screens';
@@ -89,7 +87,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
 
   const { hasPermission, requestPermission } = useCameraPermission();
 
-  const bottomSheetRef = useRef<BottomSheetRef>(null);
+  const optionsBottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomModalRef>(null);
   const unclearPhotoRef = useRef<BottomModalRef>(null);
   const [unclearPhotoUri, setUnclearPhotoUri] = useState('');
@@ -452,6 +450,13 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     [operation, saveImageUriAndUpload, uploadImageAndUpdate]
   );
 
+  const onAiPhotoPress = useCallback(async () => {
+    navigate('AiPhotoPickerInstructions', {
+      maxLimit: 6 - userMedia.length,
+      openMediaPicker: openMediaPicker,
+    });
+  }, [openMediaPicker, userMedia.length]);
+
   const galleryPress = useCallback(async () => {
     if (isLoading) return;
     AnalyticsManager.logEvent({
@@ -466,7 +471,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         if (!profilePic) {
           return;
         }
-        bottomSheetRef.current?.dismiss();
+        optionsBottomSheetRef.current?.dismiss();
 
         await triggerUpload(profilePic);
       } catch (error) {
@@ -475,7 +480,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         });
       }
     }
-    bottomSheetRef.current?.dismiss();
+    optionsBottomSheetRef.current?.dismiss();
   }, [
     configData?.isCustomMediaPickerEnabled,
     openMediaPicker,
@@ -493,7 +498,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     if (hasPermission) {
       try {
         openCameraPicker({ isUpdate: operation === 'UPDATE' });
-        bottomSheetRef.current?.dismiss();
+        optionsBottomSheetRef.current?.dismiss();
       } catch (error) {
         Logger.error({
           error: new Error('Failed to obtain profile pic'),
@@ -520,7 +525,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       } else {
         try {
           openCameraPicker({ isUpdate: operation === 'UPDATE' });
-          bottomSheetRef.current?.dismiss();
+          optionsBottomSheetRef.current?.dismiss();
         } catch (error) {
           Logger.error({
             error: new Error('Failed to obtain profile pic'),
@@ -578,7 +583,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
 
   const onPressPlusButton = useCallback(
     (flow: 'normal' | 'verification') => {
-      bottomSheetRef.current?.present();
+      optionsBottomSheetRef.current?.present();
       if (flow === 'verification') {
         setIsVerificationFlow(true);
         const photos = getSelectedPhotosArray();
@@ -606,7 +611,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       if (!isFirstPhoto) {
         menuSheetRef.current?.present();
       } else {
-        bottomSheetRef.current?.present();
+        optionsBottomSheetRef.current?.present();
       }
     }, 0);
   };
@@ -614,7 +619,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
   const updatePhotoCTA = () => {
     menuSheetRef.current?.dismiss();
     setOperation('UPDATE');
-    bottomSheetRef.current?.present();
+    optionsBottomSheetRef.current?.present();
   };
   const removePhotoCTA = () => {
     AnalyticsManager.logEvent({
@@ -692,38 +697,22 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           presentUnclearPhotoSheet={presentUnclearPhotoSheet}
           selectedPhotos={selectedPhotos}
           updatePhoto={onPressEditButton}
+          onShuffleImages={debouncedShuffle}
           onPressPlusBotton={() => {
-            if (Platform.OS == "android") {
-              optionsModalRef.current?.present()
+            if (Platform.OS == 'android') {
+              optionsModalRef.current?.present();
             } else {
-              onPressPlusButton('normal')
+              onPressPlusButton('normal');
             }
           }}
-          // onPressPlusBotton={() => onPressPlusButton('normal')}
-          onShuffleImages={debouncedShuffle}
         />
       </View>
-      <OptionsModal ref={optionsModalRef} onAiPhotoPress={() => {
-        navigate('AiPhotoPickerInstructions', {
-          maxLimit: 6 - userMedia.length,
-          openMediaPicker: openMediaPicker
-        });
-      }} onGalleryPress={() => {
-        optionsModalRef.current?.dismiss()
-        onPressPlusButton('normal')
-      }} />
-      <BottomSheet ref={bottomSheetRef}>
-        <View style={styles.bottomSheet}>
-          <StyledText variant="h4">Add Photos from</StyledText>
-          <PhotoPicker
-            fromBottomSheet
-            cameraPress={cameraPress}
-            galleryPress={galleryPress}
-            onSelectPhoto={() => {
-              setIsVisible(true);
-            }}
-          />
-        </View>
+      <BottomSheet ref={optionsBottomSheetRef}>
+        <UploadingOptionsModal
+          onAiPhotoPress={onAiPhotoPress}
+          onCameraPress={cameraPress}
+          onGalleryPress={galleryPress}
+        />
       </BottomSheet>
       <BottomModal ref={menuSheetRef}>
         <PhotoMenuSheet removeCTA={removePhotoCTA} updateCTA={updatePhotoCTA} />
@@ -756,7 +745,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           onPressSelect={(items) => {
             addInstagramPhotos(items);
             setIsVisible(false);
-            bottomSheetRef.current?.dismiss();
+            optionsBottomSheetRef.current?.dismiss();
           }}
         />
       </Modal>

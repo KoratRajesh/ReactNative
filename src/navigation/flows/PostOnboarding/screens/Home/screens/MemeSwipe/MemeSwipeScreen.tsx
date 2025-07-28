@@ -1,24 +1,6 @@
 import * as Haptics from 'expo-haptics';
 
-import {
-  AnalyticsManager,
-  EventEnum,
-  MemeSwipeCountManager,
-  NotificationManager,
-} from '@managers';
-import { AppState, Modal, View } from 'react-native';
 import { BottomSheet, BottomSheetRef, ScreenFrame } from '@components';
-import {
-  ContentContainer,
-  Header,
-  InsightTooltip,
-  MemeCreatorInfoBottomSheet,
-  MemeReasonBottomSheet,
-  MemeShareSheet,
-  MemeSourceInfoBottomSheet,
-  MoreOptionsBottomSheet,
-  ReportPostBottomSheet,
-} from './components';
 import {
   InterventionQueryData,
   PendingMatchQueryData,
@@ -33,26 +15,45 @@ import {
   useUserDetailsQuery,
   useViewProfileMutation,
 } from '@hooks';
+import {
+  AnalyticsManager,
+  EventEnum,
+  MemeSwipeCountManager,
+  NotificationManager,
+} from '@managers';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { QueryKeyGenerator, getCanFetchMoreMatches } from '@utils';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useIsFocused, useNavigation } from '@react-navigation/native';
+import { AppState, Modal, View } from 'react-native';
+import {
+  ContentContainer,
+  Header,
+  InsightTooltip,
+  MemeCreatorInfoBottomSheet,
+  MemeReasonBottomSheet,
+  MemeShareSheet,
+  MemeSourceInfoBottomSheet,
+  MoreOptionsBottomSheet,
+  ReportPostBottomSheet,
+} from './components';
 
-import Constants from 'expo-constants';
+import { dimensions } from '@foundation';
+import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
+import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { InsightIntroduction } from '@navigation/flows/PostOnboarding/components/InsightIntroduction';
-import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
-import { MemeShareSheetProvider } from './providers';
+import { useQueryClient } from '@providers';
 import type { MemeSwipeableItem } from '@types';
-import { NavigationProp } from './types';
-import { NewInsightSnackbar } from '../../../MemePersonalityInsights/components';
-import RushedSwipesDetected from '../../../BehaviorScore/components/RushedSwipesDetected';
+import Constants from 'expo-constants';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import { UniDirectionalSwipeDetected } from '../../../BehaviorScore/components';
-import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
-import { dimensions } from '@foundation';
+import RushedSwipesDetected from '../../../BehaviorScore/components/RushedSwipesDetected';
+import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
+import { NewInsightSnackbar } from '../../../MemePersonalityInsights/components';
+import { MemeShareSheetProvider } from './providers';
 import styles from './styles';
-import { useQueryClient } from '@providers';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { NavigationProp } from './types';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -206,7 +207,18 @@ const MemeSwipeScreen = () => {
   };
 
   useEffect(() => {
-    if (interventionData?.showRushedSwipesDetected?.showIntervention) {
+    if (interventionData?.showWeekendOffer) {
+      navigation.navigate('Offersnew');
+      queryClient.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showWeekendOffer: false,
+          };
+        }
+      );
+    } else if (interventionData?.showRushedSwipesDetected?.showIntervention) {
       setOldScore(interventionData?.showRushedSwipesDetected.oldScore);
       setIsRushedSwipesDetected(true);
       queryClient.setQueryData(
@@ -244,6 +256,8 @@ const MemeSwipeScreen = () => {
     interventionData?.showUnidirectionalSwipeDetected,
     interventionData?.showRushedSwipesDetected,
     queryClient,
+    navigation,
+    interventionData?.showWeekendOffer,
   ]);
   //Finish Behavior Score Logic
 
@@ -499,6 +513,66 @@ const MemeSwipeScreen = () => {
     });
   }, [navigation]);
 
+  const { data: appconfig } = useFetchInitData();
+  const addBehaviorScoreCard = useCallback(() => {
+    const bsData = appconfig?.userAppConfig?.behaviorScore;
+    if (!bsData) return;
+
+    const { introShown = false, cardShownCount = 0, cardShownDate } = bsData;
+    if (introShown || cardShownCount >= 2) return;
+
+    const todayDate = new Date().toISOString().split('T')[0];
+    const recOpenDate = primitiveStorage.getString(
+      MetaInfoStorageKeys.ProfileRecOpenDate
+    );
+    if (recOpenDate !== todayDate || cardShownDate === todayDate) return;
+    const bsCard: MemeSwipeableItem = {
+      id: -16,
+      hasAudio: false,
+      meta: '',
+      score: 0,
+      type: 'image',
+      tags: [],
+      bucket: 'profile_rating_intro_card',
+      thumbnailUrl: '',
+      blurhash: '',
+      contentUrl: '',
+      isLastItem: false,
+      shareThumbnailUrl: '',
+      shareUrl: '',
+      isPromo: false,
+    };
+    client.setQueryData(
+      QueryKeyGenerator.SwipeableMemes(),
+      (oldData: SwipeableContentQueryData) => {
+        if (!oldData?.list) return oldData;
+        const filteredList = oldData.list.filter(
+          (item) => item.bucket !== 'profile_rating_intro_card'
+        );
+
+        return {
+          ...oldData,
+          list: [...filteredList.slice(0, 1), bsCard, ...filteredList.slice(1)],
+        };
+      }
+    );
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.IntroProfileRating,
+      eventName: 'Meme appeared',
+    });
+    initData({
+      behaviorScore: {
+        introShown: introShown,
+        cardShownDate: todayDate,
+        cardShownCount: cardShownCount + 1,
+      },
+    });
+  }, [appconfig?.userAppConfig?.behaviorScore, client, initData]);
+
+  useEffect(() => {
+    addBehaviorScoreCard();
+  }, [addBehaviorScoreCard]);
+
   return (
     <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
       <ScreenFrame>
@@ -577,8 +651,12 @@ const MemeSwipeScreen = () => {
           closeSheet={() => reportOptionsSheetRef.current?.dismiss()}
           memeTags={currentMeme?.tags}
           onReport={(reason) => {
-            reportOptionsSheetRef.current?.dismiss();
-            memeOptionsSheetRef.current?.dismiss();
+            setTimeout(() => {
+              setTimeout(() => {
+                memeOptionsSheetRef.current?.dismiss();
+              }, 500);
+              reportOptionsSheetRef.current?.dismiss();
+            }, 500);
             const time =
               residualTime.current +
               (new Date().getTime() - trackingTime.current.getTime());

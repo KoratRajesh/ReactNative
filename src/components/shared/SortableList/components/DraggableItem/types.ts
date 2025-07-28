@@ -13,4 +13,5 @@ export interface Props {
   scrollY: SharedValue<number>; // the current scroll position
   onActivated?: (event: HandlerStateChangeEvent) => void; // callback when the drag is activated
   cardAspectRatio?: number;
+  cardInRow?: number;
 }

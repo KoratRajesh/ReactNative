@@ -9,6 +9,7 @@ import styles from './styles';
 import type { Props } from './types';
 import Avatar from '../Avatar/Avatar';
 import { useMemo } from 'react';
+import { Show } from '@components';
 
 const SHIMMER_COLORS = [
   colors.background.arcticBlue,
@@ -40,16 +41,18 @@ const AvatarRow = ({
   const renderPhotos = photosToRender.map((url, index) => {
     return (
       <ShimmerPlaceholder
-        key={url}
+        key={url === '' ? index : url}
         isInteraction={false}
         location={SHIMMER_LOCATION}
         shimmerColors={SHIMMER_COLORS}
         style={[styles.circle, getNthCircleStyle(index + 1)]}
         visible={!hasPlaceholder}
       >
-        <View style={styles.innerCircle}>
-          <Avatar imageUrl={url} isBlurred={isBlurred} />
-        </View>
+        <Show when={url.length > 0}>
+          <View style={styles.innerCircle}>
+            <Avatar imageUrl={url} isBlurred={isBlurred} />
+          </View>
+        </Show>
       </ShimmerPlaceholder>
     );
   });

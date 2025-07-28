@@ -30,6 +30,21 @@ const styles = StyleSheet.create({
     gap: dimensions[3],
   },
   listWrapper: { gap: dimensions[4] },
+  progressBg: StyleSheet.absoluteFillObject,
+  progressInfoView: {
+    alignItems: 'center',
+    borderRadius: borderRadii.full,
+    flex: 1,
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  progressView: {
+    aspectRatio: 1,
+    borderRadius: borderRadii.full,
+    height: dimensions[12],
+    overflow: 'hidden',
+    padding: 2,
+  },
   scoreLogicText: {
     color: colors.greenShades.gShadesGreen_3,
     textAlign: 'center',

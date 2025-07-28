@@ -107,6 +107,7 @@ type PostOnboardingFlowStackParamList = {
     flow: 'popular-nudge' | 'normal';
     nudgePrompted: boolean;
     memes?: MatchUgcMemes[];
+    startTime: number;
   };
 
   Delete: NavigatorScreenParams<DeleteFlowStackParamList>;
@@ -214,6 +215,7 @@ type PostOnboardingFlowStackParamList = {
     index: number;
     matchType: 'pending' | 'schmooze';
     profileNudgePrompted?: boolean;
+    startTime: number;
   };
   BehaviorScore: NavigatorScreenParams<BehaviorScoreScreenStackParamList>;
   AiPhotoPickerInstructions: undefined;

@@ -50,8 +50,9 @@ const BingeListField = ({
             variant={variant}
           />
         </View>
-        <StyledText style={styles.tileName} variant="b2-m">
-          {item.name.length > 18 ? item.name.slice(0, 15) + '...' : item.name}
+        <StyledText numberOfLines={1} style={styles.tileName} variant="b2-m">
+          {item.name}
+          {/* {item.name.length > 18 ? item.name.slice(0, 15) + '...' : item.name} */}
         </StyledText>
       </Pressable>
     );

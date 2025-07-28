@@ -51,6 +51,8 @@ const UgcMemesField = ({
   profileNudgePrompted = false,
   likeSectionButton,
   onTapPreview,
+  startTime = 0,
+  backgroundTime = 0,
 }: Props) => {
   const showPreview = likeSectionButton ? false : true;
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
@@ -209,7 +211,7 @@ const UgcMemesField = ({
           <Show when={totalCount > (flow === 'match' ? 4 : 0) && showPreview}>
             <TextButton
               colorScheme="blue"
-              icon={<ArrowIcon />}
+              icon={<ArrowIcon color={colors.primary.yaleBlue} />}
               label={flow == 'edit-profile' ? 'Edit' : 'View All'}
               onPress={onPressViewAll}
             />
@@ -242,9 +244,11 @@ const UgcMemesField = ({
       </Show>
       <BottomSheet ref={allMemesSheet} snapPoints={['90%']}>
         <AllUgcMemesSheet
+          backgroundTime={backgroundTime}
           flow={flow}
           otherUserId={otherUserId}
           profileNudgePrompted={profileNudgePrompted}
+          startTime={startTime}
           title={sheetTitle}
           variant={variant}
         />

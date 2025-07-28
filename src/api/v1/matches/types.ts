@@ -36,6 +36,7 @@ interface ReactToMatchData {
   complimentBuyDropOffNudgeMeta?: {
     nudgeShown: boolean;
   };
+  screenTimeMs?: number;
 }
 
 interface OtherUserFeedbackPayload {
@@ -84,6 +85,7 @@ interface ReactToMatchAPIRawPayload {
   compliment_buy_drop_off_nudge_meta?: {
     nudge_shown: boolean;
   };
+  screen_time_ms?: number;
 }
 
 type ReactToMatchAPIResponse = {

@@ -1,4 +1,4 @@
-import type { ChatRoom, UserSentMessage } from '@types';
+import type { ChatRoom, MatchActionType, UserSentMessage } from '@types';
 import {
   ChatRoomTile,
   ChatRoomTileDivider,
@@ -124,6 +124,10 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
         (chatRoomDetails.invisibleToUserIds?.length ?? 0) > 0 ||
         chatRoomDetails.isClosed;
 
+      const usermatchType: MatchActionType | undefined = (
+        chatRoomDetails as Partial<{ u1MatchActionType: MatchActionType }>
+      )?.u1MatchActionType;
+
       if (friendUser) {
         renderedList.push(
           <Pressable style={styles.tileWrapper} onPress={navigateToChatScreen}>
@@ -133,6 +137,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
               isDeleted={isDeleted}
               isMessageSentBySelf={isMessageSentBySelf}
               lastMessageDetails={lastMessage}
+              matchtype={usermatchType}
               name={friendUser.firstName}
               otherUserId={friendUser.userId}
               profilePicUrl={isDeleted ? icon ?? '' : friendUser.profilePicUrl}

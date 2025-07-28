@@ -1,4 +1,4 @@
-import type { ChatRoom, Message } from '@types';
+import type { ChatRoom, MatchActionType, Message } from '@types';
 
 import type { CompositeScreenProps } from '@react-navigation/native';
 import type { InternalChatMessagesScreenStackParamList } from '../../../../types';
@@ -21,6 +21,7 @@ interface Props {
   onReportProfile?: (messageId: string) => void;
   isCommunityChat?: boolean;
   chatroomIdentifier?: string;
+  usermatchType?: MatchActionType;
 }
 
 interface UserSentMessageWithGestureProps extends UserSentMessageProps {

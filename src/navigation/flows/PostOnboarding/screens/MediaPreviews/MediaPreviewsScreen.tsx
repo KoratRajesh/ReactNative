@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { AppState, AppStateStatus, View } from 'react-native';
 import type { Props, RenderedComponentProps } from './types';
 import styles from './styles';
 import {
@@ -9,18 +9,57 @@ import {
   PovCards,
   UgcMemes,
 } from './components';
-import { ReactNode, useCallback } from 'react';
+import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 const MediaPreviewsScreen = ({ navigation, route }: Props) => {
-  const { data, field, index, matchType, profileNudgePrompted, otherUserId } =
-    route.params;
+  const {
+    data,
+    field,
+    index,
+    matchType,
+    profileNudgePrompted,
+    otherUserId,
+    startTime,
+  } = route.params;
 
   const onTapClose = () => {
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
   };
+
+  const appState = useRef(AppState.currentState);
+  const backgroundStartTime = useRef<number | null>(null);
+  const [totalBackgroundTime, setTotalBackgroundTime] = useState(0);
+  useEffect(() => {
+    const handleAppStateChange = (nextAppState: AppStateStatus) => {
+      if (
+        appState.current.match(/active|inactive/) &&
+        nextAppState === 'background'
+      ) {
+        backgroundStartTime.current = Date.now();
+      }
+      if (
+        appState.current === 'background' &&
+        nextAppState.match(/active|inactive/)
+      ) {
+        if (backgroundStartTime.current) {
+          const timeSpent = Date.now() - backgroundStartTime.current;
+          setTotalBackgroundTime((prev) => prev + timeSpent);
+          backgroundStartTime.current = null;
+        }
+      }
+      appState.current = nextAppState;
+    };
+    const subscription = AppState.addEventListener(
+      'change',
+      handleAppStateChange
+    );
+    return () => {
+      subscription.remove();
+    };
+  }, [totalBackgroundTime]);
 
   const onTapCompliment = useCallback(
     (index: number) => {
@@ -34,9 +73,10 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
         index: index,
         nudgePrompted: profileNudgePrompted ?? false,
         flow: 'normal',
+        startTime: Math.max(startTime - totalBackgroundTime, 0),
       });
     },
-    [field, navigation, profileNudgePrompted]
+    [field, navigation, profileNudgePrompted, startTime, totalBackgroundTime]
   );
 
   return (

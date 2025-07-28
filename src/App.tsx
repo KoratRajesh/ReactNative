@@ -54,25 +54,20 @@ const App = () => {
     UIManager.setLayoutAnimationEnabledExperimental(true);
   }
   useEffect(() => {
+    const initGrowthBook = async () => {
+      growthbook.init({ streaming: true });
+      growthbook.setAttributes({
+        userId: userData?.userId?.toString() ?? '',
+      });
+    };
     if (isInitComplete) {
       onFetchUpdateAsync();
-
-      growthbook.init({ streaming: true });
-      for (const [key, value] of Object.entries(userData ?? {})) {
-        growthbook.setAttributes({
-          [key]: value?.toString() ?? '',
-        });
-      }
+      initGrowthBook();
     }
-  }, [isInitComplete, userData]);
-
-
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isInitComplete, userData?.userId]);
   return (
     <View style={{ flex: 1, backgroundColor: colors.common.white }}>
-      {/* <View style={{ width: "100%", height: 150, backgroundColor: "red", alignItems: "center", justifyContent: "center" }}><StyledText onPress={() => {
-        console.log(">>pressed")
-        AiPhotoPickerModule.expirePhotoPickerCache()
-      }}>GOTO</StyledText></View> */}
       <StatusBar
         translucent
         backgroundColor={colors.common.transparent}

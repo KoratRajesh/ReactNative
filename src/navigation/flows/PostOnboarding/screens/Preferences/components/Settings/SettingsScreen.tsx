@@ -1,3 +1,5 @@
+import Toast from 'react-native-toast-message';
+import * as Haptics from 'expo-haptics';
 import { AppState, ScrollView, View } from 'react-native';
 
 import { BottomSheetProvider, BottomSheetRef, Show } from '@components';
@@ -10,13 +12,20 @@ import {
 
 import styles from './styles';
 
-import type { PreferencePayload, Props } from './types';
+import type { PreferencePayload, Props, SettingsRef } from './types';
 
 import {
   InviteConnectionsBottomSheet,
   ReferralCard,
 } from '../../../../components';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
@@ -24,126 +33,162 @@ import {
   useUserDetailsMutation,
   useUserDetailsQuery,
 } from '@hooks';
-import { useIsFocused } from '@react-navigation/native';
 import { getAge } from '@utils';
 import { useNavigation } from '@react-navigation/native';
 import { dimensions } from '@foundation';
 
-const SettingsScreen = ({
-  scrollToPauseAccount = false,
-  setSwipeEnabled,
-}: Props) => {
-  const scrollRef = useRef<ScrollView>(null);
+const SettingsScreen = forwardRef<SettingsRef, Props>(
+  (
+    { scrollToPauseAccount = false, setSwipeEnabled, setMatchWithGenders },
+    ref
+  ) => {
+    const scrollRef = useRef<ScrollView>(null);
 
-  const [preferenceData, setPreferenceData] = useState<PreferencePayload>();
-  const { mutate } = useUserDetailsMutation();
-  const { data: userDob } = useUserDetailsQuery({ select: (data) => data.dob });
-  const { data: isIncognitoEnabled } = useFetchInitData({
-    select: (data) => data.isIncognitoEnabled,
-  });
-  const navigation = useNavigation();
+    const [preferenceData, setPreferenceData] = useState<PreferencePayload>();
+    const { mutate } = useUserDetailsMutation();
+    const { data: userDob } = useUserDetailsQuery({
+      select: (data) => data.dob,
+    });
+    const { data: isIncognitoEnabled } = useFetchInitData({
+      select: (data) => data.isIncognitoEnabled,
+    });
+    const navigation = useNavigation();
 
-  const isUnderage = useMemo(() => {
-    if (!userDob) return true;
-    const age = getAge(userDob);
-    if (!age) return true;
-    return age < 18;
-  }, [userDob]);
+    const isUnderage = useMemo(() => {
+      if (!userDob) return true;
+      const age = getAge(userDob);
+      if (!age) return true;
+      return age < 18;
+    }, [userDob]);
 
-  const referralSheetRef = useRef<BottomSheetRef>(null);
+    const referralSheetRef = useRef<BottomSheetRef>(null);
 
-  if (scrollToPauseAccount) {
-    setTimeout(() => {
-      scrollRef.current?.scrollToEnd();
-    }, 500);
-  }
+    if (scrollToPauseAccount) {
+      setTimeout(() => {
+        scrollRef.current?.scrollToEnd();
+      }, 500);
+    }
 
-  const isFocused = useIsFocused();
+    useEffect(() => {
+      const subscribe = AppState.addEventListener('change', (e) => {
+        if (e != 'active' && preferenceData) {
+          const matchWithGendersEmpty =
+            preferenceData.matchWithGenders &&
+            preferenceData.matchWithGenders?.length === 0;
+          if (!matchWithGendersEmpty) {
+            mutate(preferenceData);
+            setPreferenceData(undefined);
+          }
+        }
+      });
+      return subscribe.remove;
+    }, [mutate, preferenceData]);
 
-  useEffect(() => {
-    const subscribe = AppState.addEventListener('change', (e) => {
-      if (e != 'active' && preferenceData) {
+    const onChangeData = (data: PreferencePayload) => {
+      setPreferenceData((prev) => {
+        return prev
+          ? {
+              ...prev,
+              ...data,
+            }
+          : {
+              ...data,
+            };
+      });
+      if (data.matchWithGenders) {
+        setMatchWithGenders(data.matchWithGenders);
+      }
+    };
+
+    const callAPI = () => {
+      if (preferenceData) {
         mutate(preferenceData);
         setPreferenceData(undefined);
       }
-    });
-    return subscribe.remove;
-  }, [mutate, preferenceData]);
+    };
 
-  if (!isFocused && preferenceData) {
-    mutate(preferenceData);
-    setPreferenceData(undefined);
-  }
+    const showToast = () => {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      Toast.show({
+        visibilityTime: 3000,
+        type: 'infoIconToast',
+        props: {
+          text: `Select "match gender" to continue`,
+        },
+        position: 'bottom',
+      });
+    };
 
-  const onChangeData = (data: PreferencePayload) => {
-    setPreferenceData((prev) => {
-      return prev
-        ? {
-            ...prev,
-            ...data,
+    useImperativeHandle(ref, () => ({
+      updateData: callAPI,
+    }));
+
+    useEffect(() => {
+      const listener = navigation.addListener('beforeRemove', (e) => {
+        if (preferenceData) {
+          const matchWithGendersEmpty =
+            preferenceData.matchWithGenders &&
+            preferenceData.matchWithGenders?.length === 0;
+          if (matchWithGendersEmpty) {
+            e.preventDefault();
+            showToast();
+          } else {
+            mutate(preferenceData);
           }
-        : {
-            ...data,
-          };
-    });
-  };
-  useEffect(() => {
-    const listener = navigation.addListener('beforeRemove', () => {
-      if (preferenceData) {
-        mutate(preferenceData);
-      }
-    });
-    return listener;
-  }, [navigation, preferenceData, mutate]);
+        }
+      });
+      return listener;
+    }, [navigation, preferenceData, mutate]);
 
-  const presentRefSheet = () => {
-    referralSheetRef.current?.present();
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.PreferencesScreen,
-      eventName: 'Invite friends',
-    });
-  };
+    const presentRefSheet = () => {
+      referralSheetRef.current?.present();
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.PreferencesScreen,
+        eventName: 'Invite friends',
+      });
+    };
 
-  return (
-    <BottomSheetProvider>
-      <View style={{ marginTop: dimensions[4] }}>
-        <ScrollView
-          ref={scrollRef}
-          bounces={false}
-          contentContainerStyle={styles.scrollWrapper}
-          showsVerticalScrollIndicator={false}
-        >
-          <View style={styles.innerScrollWrapper}>
-            {/* Match Preferences Card */}
-            <Show when={!isUnderage}>
+    return (
+      <BottomSheetProvider>
+        <View style={{ marginTop: dimensions[4] }}>
+          <ScrollView
+            ref={scrollRef}
+            bounces={false}
+            contentContainerStyle={styles.scrollWrapper}
+            showsVerticalScrollIndicator={false}
+          >
+            <View style={styles.innerScrollWrapper}>
+              {/* Match Preferences Card */}
+              <Show when={!isUnderage}>
+                <View style={{ paddingHorizontal: 20 }}>
+                  <Form
+                    setSwipeEnabled={setSwipeEnabled}
+                    onChangeData={onChangeData}
+                  />
+                </View>
+              </Show>
+              <Show when={!!isIncognitoEnabled}>
+                <View style={{ paddingHorizontal: 20 }}>
+                  <IncognitoTile />
+                </View>
+              </Show>
+              {/* Permissions Card */}
               <View style={{ paddingHorizontal: 20 }}>
-                <Form
-                  setSwipeEnabled={setSwipeEnabled}
-                  onChangeData={onChangeData}
-                />
+                <PermissionsCard />
               </View>
-            </Show>
-            <Show when={!!isIncognitoEnabled}>
               <View style={{ paddingHorizontal: 20 }}>
-                <IncognitoTile />
+                <MiscSettingsCard />
               </View>
-            </Show>
-            {/* Permissions Card */}
-            <View style={{ paddingHorizontal: 20 }}>
-              <PermissionsCard />
+              <View style={{ paddingHorizontal: 20 }}>
+                <ReferralCard onPressInvite={presentRefSheet} />
+              </View>
             </View>
-            <View style={{ paddingHorizontal: 20 }}>
-              <MiscSettingsCard />
-            </View>
-            <View style={{ paddingHorizontal: 20 }}>
-              <ReferralCard onPressInvite={presentRefSheet} />
-            </View>
-          </View>
-        </ScrollView>
-        <InviteConnectionsBottomSheet ref={referralSheetRef} showRewardCard />
-      </View>
-    </BottomSheetProvider>
-  );
-};
+          </ScrollView>
+          <InviteConnectionsBottomSheet ref={referralSheetRef} showRewardCard />
+        </View>
+      </BottomSheetProvider>
+    );
+  }
+);
 
 export default SettingsScreen;

@@ -29,3 +29,11 @@ export const ensurePositiveFontSize = (
 export const getSafeFontSize = (style: any, fallback: number = 14): number => {
   return ensurePositiveFontSize(style?.fontSize, fallback);
 };
+
+export const getSafeEmoji = (emoji: string) => {
+  const __emoji = parseInt(emoji.includes('0x') ? emoji : '0x' + emoji);
+  if (isNaN(__emoji)) {
+    return emoji;
+  }
+  return String.fromCodePoint(__emoji);
+};

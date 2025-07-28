@@ -19,6 +19,7 @@ const transformUgcLeaderboard = (
       userRightSwipes: rawData.ugc_stats.user_right_swipes,
       rank: rawData.ugc_stats.rank,
       profileImage: rawData.ugc_stats.profile_image,
+      isMarkedInternal: rawData.ugc_stats?.is_marked_internal ?? false,
       name: rawData.ugc_stats.name,
       currentMonthTitle: rawData.ugc_stats.current_month_title,
       lastMonthTitle: rawData.ugc_stats.last_month_title,

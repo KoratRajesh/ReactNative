@@ -13,4 +13,5 @@ export type Props = {
     groupType: PurchasableGroupTypes,
     includeLifetime: boolean
   ) => Baseplan[];
+  isOfferActive?: boolean;
 };

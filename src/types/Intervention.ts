@@ -37,5 +37,6 @@ export interface ModalMeta {
     media_url?: string;
     insight_data?: MemeInsightRaw;
     direction?: string;
+    highlighted_words?: string[];
   };
 }

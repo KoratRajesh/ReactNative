@@ -4,23 +4,22 @@ import type { Gender } from '@types';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 const useSelectedGenders = (initialSelectedGenders: Gender[]) => {
-  const [selectedGendersData, setSelectedGendersData] = useState(() => ({
-    selectedGenders: new Set<Gender>(initialSelectedGenders),
-  }));
-  const { selectedGenders } = selectedGendersData;
+  const [selectedGenders, setSelectedGenders] = useState<Set<Gender>>(
+    new Set(initialSelectedGenders)
+  );
   const toggleGender = (gender: Gender) => {
-    setSelectedGendersData(({ selectedGenders: currSelectedGenders }) => {
-      if (currSelectedGenders.has(gender)) {
-        currSelectedGenders.delete(gender);
+    setSelectedGenders((prevSelectedGenders) => {
+      const newSelectedGenders = new Set(prevSelectedGenders);
+      if (newSelectedGenders.has(gender)) {
+        newSelectedGenders.delete(gender);
       } else {
         AnalyticsManager.logEvent({
           eventType: EventEnum.OnboardingPreferences,
           eventName: 'Selected Gender',
         });
-        currSelectedGenders.add(gender);
+        newSelectedGenders.add(gender);
       }
-
-      return { selectedGenders: currSelectedGenders };
+      return newSelectedGenders;
     });
   };
 

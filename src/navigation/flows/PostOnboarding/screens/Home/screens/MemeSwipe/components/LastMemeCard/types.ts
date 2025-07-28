@@ -6,6 +6,7 @@ import { HomeScreenTabParamList } from '../../../../types';
 
 export type Props = {
   variant: string;
+  isFirstCard: boolean;
 };
 
 export type Navigation = CompositeScreenProps<

@@ -15,7 +15,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 type InstructionWidgetProps = {
   heading: string;
   items: item[];
-  onTapAction: () => void;
+  onTapAction?: () => void;
 };
 type item = {
   title: string;
@@ -73,7 +73,7 @@ const InstructionWidget = ({
     } else if (item.action === BoostScorActionType.swipeMemes) {
       navigation.navigate('Home', { screen: 'MemeSwipe' });
     }
-    onTapAction();
+    if (onTapAction) onTapAction();
   };
 
   const renderItem = ({ item, index }: { item: item; index: number }) => {
@@ -97,8 +97,8 @@ const InstructionWidget = ({
               {item.title}
             </StyledText>
             <View style={styles.pipe} />
-            <StyledText style={styles.itemDescription} variant="b2-m">
-              {item.description}
+            <StyledText style={styles.itemDescription} variant="b2">
+              {`${item.description} points`}
             </StyledText>
           </View>
           <ArrowIcon color={colors.background.tidalGreen} />

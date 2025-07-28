@@ -48,6 +48,7 @@ export interface ComplimentRaw {
     artists?: {
       id?: number;
       url: string;
+      name?: string;
     };
     ugc_memes?: {
       id?: number;

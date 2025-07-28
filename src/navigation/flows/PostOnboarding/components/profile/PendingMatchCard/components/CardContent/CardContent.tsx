@@ -25,7 +25,12 @@ import { dimensions } from '@foundation';
 import { getAge } from '@utils';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
-import { useFetchInitData, usePromptNudge } from '@hooks';
+import {
+  useFetchAvailableItems,
+  useFetchInitData,
+  usePromptNudge,
+  useUserDetailsQuery,
+} from '@hooks';
 
 const getHasData = (field?: string | Array<unknown>) => {
   return !!field && field.length > 0;
@@ -51,6 +56,9 @@ const CardContent = ({
   onPressMatchRec,
   setPovCardDimensions,
   isPovCardVisible,
+  setActionButtonY,
+  startTime = 0,
+  backgroundTime = 0,
 }: Props) => {
   const {
     matchDetails,
@@ -104,26 +112,78 @@ const CardContent = ({
   });
   const haveFreeCompliment = config?.isFreeComplimentAvailable ?? false;
 
-  const handleComplimentPress = useCallback(
-    (section: SectionType, meta?: { index: number }) => {
+  const { data: userDetails } = useUserDetailsQuery({});
+  const { data: availableItems } = useFetchAvailableItems();
+  const logAddComplimentsEvent = useCallback(
+    (section: SectionType) => {
+      const time_spent =
+        startTime > 0
+          ? Math.floor(
+              Math.max(Date.now() - startTime - backgroundTime, 0) / 1000
+            )
+          : 0;
+      const profileData = data?.otherUserProfile;
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchRecCard,
         eventName: 'Add compliments',
-        properties: { section, type: haveFreeCompliment ? 'Free' : 'Paid' },
+        properties: {
+          complimenting_field: section,
+          type: haveFreeCompliment ? 'Free' : 'Paid',
+          otherUserId: profileData?.userId ?? -1,
+          otherUserGender: profileData?.gender ?? '',
+          myUserId: userDetails?.userId ?? -1,
+          myGender: userDetails?.gender ?? '',
+          profile_completion: profileData?.profileCompletionPercentage ?? 0,
+          profile_verified: profileData?.isProfileVerified ?? false,
+          photo_count: profileData?.userMedia?.length ?? 0,
+          prompt_count: profileData?.bioPromptResponses?.length ?? 0,
+          profile_likeness: profileData?.likeabilityPercentage ?? 0,
+          reactions_on_profile: profileData?.matchActionOnUserCount ?? 0,
+          is_popular_profile:
+            profileData?.popularProfileMeta?.isPopularProfile ?? false,
+          popular_profile_nudge_shown: profileNudgePrompted,
+          time_spent,
+          has_compliment_balance:
+            (availableItems?.itemsAvailable?.compliment ?? 0) > 0,
+        },
       });
+    },
+    [
+      availableItems?.itemsAvailable?.compliment,
+      backgroundTime,
+      data?.otherUserProfile,
+      haveFreeCompliment,
+      profileNudgePrompted,
+      startTime,
+      userDetails?.gender,
+      userDetails?.userId,
+    ]
+  );
+
+  const handleComplimentPress = useCallback(
+    (section: SectionType, meta?: { index: number }) => {
+      logAddComplimentsEvent(section);
       const itemIndex =
         section === 'ARTISTS' || section === 'WATCHLIST'
           ? 0
           : indexToCompliment;
 
       navigation.navigate('Compliment', {
+        startTime: Math.max(startTime - backgroundTime, 0),
         section,
         index: meta ? meta.index : itemIndex,
         nudgePrompted: profileNudgePrompted,
         flow: 'normal',
       });
     },
-    [haveFreeCompliment, indexToCompliment, navigation, profileNudgePrompted]
+    [
+      backgroundTime,
+      indexToCompliment,
+      logAddComplimentsEvent,
+      navigation,
+      profileNudgePrompted,
+      startTime,
+    ]
   );
 
   const openPreviewScreen = (index: number, field: SectionType) => {
@@ -142,6 +202,7 @@ const CardContent = ({
       index,
       matchType,
       profileNudgePrompted,
+      startTime: Math.max(startTime - backgroundTime, 0),
     });
   };
 
@@ -289,12 +350,14 @@ const CardContent = ({
         >
           <PaddedWrapper>
             <UgcMemesField
+              backgroundTime={backgroundTime}
               data={otherUserProfile.ugcUserData.profileUgcMemes.items}
               flow="match"
               matchType={matchType}
               otherUserId={otherUserProfile.userId}
               ownerName={otherUserProfile.firstName}
               profileNudgePrompted={profileNudgePrompted}
+              startTime={startTime}
               variant={variant}
               totalCount={
                 otherUserProfile.ugcUserData.profileUgcMemes.totalCount
@@ -349,16 +412,18 @@ const CardContent = ({
           </PaddedWrapper>
         </Show>
 
-        <PaddedWrapper>
-          <ActionSection
-            matchType={matchType}
-            variant={variant}
-            onReportPress={onReportPress}
-            onSchmooze={schmoozeMatch}
-            onSnooze={snoozeMatch}
-            onSuperVibe={superVibeMatch}
-          />
-        </PaddedWrapper>
+        <View onLayout={(e) => setActionButtonY(e.nativeEvent.layout.y)}>
+          <PaddedWrapper>
+            <ActionSection
+              matchType={matchType}
+              variant={variant}
+              onReportPress={onReportPress}
+              onSchmooze={schmoozeMatch}
+              onSnooze={snoozeMatch}
+              onSuperVibe={superVibeMatch}
+            />
+          </PaddedWrapper>
+        </View>
       </View>
     </ComplimentSectionContext.Provider>
   );

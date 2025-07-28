@@ -18,7 +18,7 @@ import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, dimensions } from '@foundation';
 import { FlatList, ScrollView } from 'react-native-gesture-handler';
-import { BoostScorActionType, ScoreCheckListProps } from '../../types';
+import { BoostScorActionType } from '../../types';
 import {
   DosDontsBottomSheet,
   GradientProgressRing,
@@ -28,10 +28,8 @@ import FastImage, { Source } from '@d11/react-native-fast-image';
 import { useCallback, useRef, useState } from 'react';
 import InstructionWidget from '../../components/InstructionWidget';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useBehaviourScore, useUserDetailsQuery } from '@hooks';
+import { useBehaviourScore } from '@hooks';
 import { RecentImpactsResponse } from '@api/v2/users/behaviourScore/types';
-import { getInfotext } from '@navigation/helpers/BehaviorScore';
-import { getAge } from '@utils';
 
 const ScoreDetailScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -47,7 +45,7 @@ const ScoreDetailScreen = ({ navigation }: Props) => {
   };
   const getFlagMessage = useCallback((progress: number) => {
     if (progress < 50) {
-      return 'Red flag alert: fix it';
+      return 'Red flag alert: needs fixing';
     } else if (progress >= 50 && progress <= 69) {
       return 'Giving red flag vibes';
     } else if (progress >= 70 && progress <= 84) {
@@ -59,13 +57,13 @@ const ScoreDetailScreen = ({ navigation }: Props) => {
     }
   }, []);
 
-  const renderItem = ({ item }: { item: ScoreCheckListProps }) => {
+  const renderItem = ({ item }: { item: RecentImpactsResponse }) => {
     return (
       <ScoreCheckListTile
-        color={item.color}
-        infoText={item.infoText}
-        infoTextArray={item.infoTextArray}
-        score={item.score}
+        highlightedWords={item.highlightedWords}
+        isGreen={item.checklistState === 'GOOD'}
+        score={item.checklistScore ?? ''}
+        title={item.tileText}
         varient="white"
       />
     );
@@ -82,79 +80,58 @@ const ScoreDetailScreen = ({ navigation }: Props) => {
     description: string;
     action: BoostScorActionType;
   }[] => {
-    const result: {
-      title: string;
-      icon: Source;
-      description: string;
-      action: BoostScorActionType;
-    }[] = [];
-    const profleCompletionDescription =
-      behaviourScoreData?.sectionWiseScores?.profileQuality?.profileCompletion
-        ?.improvable || 0;
-    const facePhotoUploadDescription =
-      behaviourScoreData?.sectionWiseScores?.profileQuality?.facePhotoUpload
-        ?.improvable || 0;
-    const matchAgeRangeDescription =
-      behaviourScoreData?.sectionWiseScores?.profileQuality?.matchAgeRange
-        ?.improvable || 0;
-    if (profleCompletionDescription > 0) {
-      result.push({
-        title: 'Update profile',
-        icon: require('@assets/images/behaviour-score/edit.webp'),
-        description: profleCompletionDescription
-          ? '+' + String(profleCompletionDescription)
-          : '+',
-        action: BoostScorActionType.updateProfile,
-      });
-    }
-    if (facePhotoUploadDescription > 0) {
-      result.push({
-        title: 'Upload your photos',
-        icon: require('@assets/images/behaviour-score/user.webp'),
-        description: facePhotoUploadDescription
-          ? '+' + String(facePhotoUploadDescription)
-          : '',
-        action: BoostScorActionType.uploadPhotos,
-      });
-    }
-    if (matchAgeRangeDescription > 0) {
-      result.push({
-        title: 'Adjust match age range',
-        icon: require('@assets/images/behaviour-score/matches.webp'),
-        description: matchAgeRangeDescription
-          ? '+' + String(matchAgeRangeDescription)
-          : '',
-        action: BoostScorActionType.ageRange,
-      });
-    }
-    const normalMemeSwipeDescription =
-      behaviourScoreData?.sectionWiseScores?.memeSwipe?.normalMemeSwipe
-        ?.improvable || 0;
-    if (normalMemeSwipeDescription > 0) {
-      result.push({
+    const { profileCompletion, facePhotoUpload, matchAgeRange } =
+      behaviourScoreData?.sectionWiseScores?.profileQuality || {};
+
+    const { normalMemeSwipe } =
+      behaviourScoreData?.sectionWiseScores?.memeSwipe || {};
+
+    const { profileVerificationSuccess } =
+      behaviourScoreData?.sectionWiseScores?.trustSafety || {};
+
+    const config = [
+      {
         title: 'Swipe a few memes now',
         icon: require('@assets/images/behaviour-score/swipe.webp'),
-        description: normalMemeSwipeDescription
-          ? '+' + String(normalMemeSwipeDescription)
-          : '',
+        scoreItem: normalMemeSwipe,
         action: BoostScorActionType.swipeMemes,
-      });
-    }
-    const profileVerificationSuccessDescription =
-      behaviourScoreData?.sectionWiseScores?.trustSafety
-        ?.profileVerificationSuccess?.improvable || 0;
-    if (profileVerificationSuccessDescription > 0) {
-      result.push({
+      },
+      {
+        title: 'Update profile',
+        icon: require('@assets/images/behaviour-score/edit.webp'),
+        scoreItem: profileCompletion,
+        action: BoostScorActionType.updateProfile,
+      },
+      {
+        title: 'Upload your photos',
+        icon: require('@assets/images/behaviour-score/user.webp'),
+        scoreItem: facePhotoUpload,
+        action: BoostScorActionType.uploadPhotos,
+      },
+      {
         title: 'Verify your profile',
         icon: require('@assets/images/behaviour-score/verification.webp'),
-        description: profileVerificationSuccessDescription
-          ? '+' + String(profileVerificationSuccessDescription)
-          : '',
+        scoreItem: profileVerificationSuccess,
         action: BoostScorActionType.verifyProfile,
-      });
-    }
-    return result;
+      },
+      {
+        title: 'Adjust match age range',
+        icon: require('@assets/images/behaviour-score/matches.webp'),
+        scoreItem: matchAgeRange,
+        action: BoostScorActionType.ageRange,
+      },
+    ];
+
+    return config
+      .filter(({ scoreItem }) => (scoreItem?.improvable ?? 0) > 0)
+      .map(({ title, icon, scoreItem, action }) => ({
+        title,
+        icon,
+        description: `+${scoreItem!.improvable}`,
+        action,
+      }));
   }, [behaviourScoreData]);
+
   const options = ['Do’s', 'Dont’s'];
   const renderTags = options.map((value, index) => {
     const iconColor =
@@ -180,58 +157,9 @@ const ScoreDetailScreen = ({ navigation }: Props) => {
     );
   });
 
-  const { data: userData } = useUserDetailsQuery();
-  const { data } = useUserDetailsQuery({
-    select: (data) => ({
-      matchWithMaxAge: data.matchWithMaxAge,
-      matchWithMinAge: data.matchWithMinAge,
-    }),
-  });
-  const getRecentImpacts = useCallback(
-    (recentImpacts: RecentImpactsResponse[]) => {
-      const age = (userData ? getAge(userData?.dob) : 0) ?? 0;
-      if (recentImpacts.length === 0) return [];
-      const result: ScoreCheckListProps[] = recentImpacts.map(
-        (recentImpact: RecentImpactsResponse) => {
-          //const score = recentImpact.score; we don't need this
-          const type = recentImpact.event;
-          const checklistScore = recentImpact.checklistScore; //TODO we might need to show this in the future
-          const checklistState = recentImpact.checklistState;
-          const infoText = getInfotext(
-            type,
-            checklistState,
-            age,
-            data?.matchWithMinAge || 0,
-            data?.matchWithMaxAge || 0,
-            behaviourScoreData?.sectionWiseScores
-          );
-          const res: ScoreCheckListProps = {
-            score: checklistScore || '',
-            infoText: '',
-            color:
-              checklistState === 'GOOD'
-                ? colors.semantics.aquaGreen
-                : colors.semantics.cinnamonRed,
-          };
-          if (Array.isArray(infoText)) {
-            res.infoTextArray = infoText;
-          } else {
-            res.infoText = infoText;
-          }
-          return res;
-        }
-      );
-      return result;
-    },
-    [data?.matchWithMaxAge, data?.matchWithMinAge, userData]
-  );
-  const list = getRecentImpacts(behaviourScoreData?.recentImpacts || []);
-
-  const onTapActionFromBoost = () => {};
-
   const onPressSeeAll = () => {
     navigation.navigate('RecentScoreImpact', {
-      list: list,
+      list: behaviourScoreData?.recentImpacts ?? [],
     });
   };
 
@@ -250,7 +178,7 @@ const ScoreDetailScreen = ({ navigation }: Props) => {
             }
             onPress={navigateToPrevScreen}
           />
-          <OutlinedText variant="h2-pro">Score detail</OutlinedText>
+          <OutlinedText variant="h2-pro">Rating info</OutlinedText>
         </View>
         <ScrollView
           contentContainerStyle={styles.contentContainerStyle}
@@ -283,9 +211,8 @@ const ScoreDetailScreen = ({ navigation }: Props) => {
           <Show when={boosList.length > 0}>
             <View style={{ paddingHorizontal: dimensions[5], flex: 1 }}>
               <InstructionWidget
-                heading={'Boost your score now'}
+                heading={'Boost your rating'}
                 items={getItems()}
-                onTapAction={onTapActionFromBoost}
               />
             </View>
           </Show>
@@ -295,28 +222,27 @@ const ScoreDetailScreen = ({ navigation }: Props) => {
                 source={require('@images/behaviour-score/recent-score.webp')}
                 style={styles.recentIcon}
               />
-              <StyledText variant="h4">Recent score impact</StyledText>
+              <StyledText variant="h4">Recent rating impact</StyledText>
             </View>
             <FlatList
               contentContainerStyle={styles.listWrapper}
-              data={list.slice(0, 3)}
+              data={behaviourScoreData?.recentImpacts.slice(0, 3)}
               renderItem={renderItem}
               showsVerticalScrollIndicator={false}
             />
-            <Show
-              when={
-                getRecentImpacts(behaviourScoreData?.recentImpacts || [])
-                  .length > 3
-              }
-            >
+            <Show when={(behaviourScoreData?.recentImpacts?.length ?? 0) > 3}>
               <TouchableOpacity
                 style={styles.seeAllButtonWrap}
                 onPress={onPressSeeAll}
               >
-                <StyledText style={styles.seeAllText} variant="b2-m">
+                <StyledText style={styles.seeAllText} variant="b1-m">
                   See all
                 </StyledText>
-                <ForwardIcon color={colors.primary.yaleBlue} size={12} />
+                <ForwardIcon
+                  color={colors.primary.yaleBlue}
+                  size={14}
+                  strokeWidth={2}
+                />
               </TouchableOpacity>
             </Show>
           </View>

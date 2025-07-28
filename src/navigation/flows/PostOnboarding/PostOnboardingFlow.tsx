@@ -139,7 +139,6 @@ import {
   NotificationHandler,
   QueryKeyGenerator,
   checkInstalledApps,
-  getAge,
 } from '@utils';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -189,6 +188,7 @@ import {
   behaviorScoreToast,
 } from './screens/BehaviorScore/components/Toast';
 import Monetization from './screens/Monetization';
+import Offersnew from './screens/Monetization/screens/Offersnew';
 import { PaymentErrorModal } from './screens/Monetization/screens/Pricing/components';
 import PreferencesScreen from './screens/Preferences';
 import { PreferenceTypes } from './screens/Preferences/types';
@@ -396,6 +396,13 @@ const screenConfig = [
   {
     name: 'ScanPhotos',
     component: ScanPhotos,
+  },
+  {
+    name: 'Offersnew',
+    component: Offersnew,
+    options: {
+      animation: 'slide_from_bottom',
+    },
   },
 ] as const;
 
@@ -2103,16 +2110,16 @@ const PostOnboardingFlow = () => {
 
   const updateMultipleChatroomData =
     (interventionData: Intervention, type: 'BFF' | 'MATCH') =>
-      (prev: ChatroomInterventionData): ChatroomInterventionData => ({
-        ...prev,
-        isMultiple: true,
-        friendsCount: type === 'BFF' ? prev.friendsCount + 1 : prev.friendsCount,
-        matchCount: type === 'MATCH' ? prev.matchCount + 1 : prev.matchCount,
-        multiplePhotos: [
-          prev.otherMeta?.otherUserUrl ?? '',
-          interventionData.modal_meta.other_meta?.other_user_pic_url ?? '',
-        ],
-      });
+    (prev: ChatroomInterventionData): ChatroomInterventionData => ({
+      ...prev,
+      isMultiple: true,
+      friendsCount: type === 'BFF' ? prev.friendsCount + 1 : prev.friendsCount,
+      matchCount: type === 'MATCH' ? prev.matchCount + 1 : prev.matchCount,
+      multiplePhotos: [
+        prev.otherMeta?.otherUserUrl ?? '',
+        interventionData.modal_meta.other_meta?.other_user_pic_url ?? '',
+      ],
+    });
 
   const handleChatroomIntervention = async ({
     interventionData,
@@ -2213,7 +2220,7 @@ const PostOnboardingFlow = () => {
     if (checkedForUXCam.current) return;
     if (!navigationState) return;
     checkedForUXCam.current = true;
-    Promise.resolve(() => setTimeout(() => { }, 2000)).then(() => {
+    Promise.resolve(() => setTimeout(() => {}, 2000)).then(() => {
       startUxCamRecordingIfEligible();
     });
   }, [navigationState, startUxCamRecordingIfEligible]);
@@ -2707,6 +2714,20 @@ const PostOnboardingFlow = () => {
               onFreeComplimentAdd();
             } else if (interventionData.type === 'USER_BEHAVIOUR') {
               showBehaviourScoreToast(interventionData);
+            } else if (
+              interventionData.type === 'WEEKEND_PROMO' &&
+              interventionData.subtype === 'WEEKEND_OFFER'
+            ) {
+              Platform.OS == 'android' &&
+                client.setQueryData(
+                  QueryKeyGenerator.Intervention(),
+                  (data: InterventionQueryData) => {
+                    return {
+                      ...data,
+                      showWeekendOffer: true,
+                    };
+                  }
+                );
             }
             if (!interventionData.is_consumed) {
               const currentTimeStamp = Date.now();
@@ -2848,30 +2869,7 @@ const PostOnboardingFlow = () => {
     []
   );
 
-  const getAgeRangeWarningMessage = (): string => {
-    if (!user) return '';
-    const age = getAge(user.dob) ?? 0;
-    const minAge = user.matchWithMinAge;
-    const maxAge = user.matchWithMaxAge;
-
-    const gapFromUserMin = Math.abs(age - minAge);
-    const gapFromUserMax = Math.abs(maxAge - age);
-    const ageRange = maxAge - minAge;
-    // 1. Check for Age gap > 7 years from user's age
-    if (gapFromUserMin > 7 || gapFromUserMax > 7) {
-      sendEvent('age gap appeared');
-      return `You're ${age} but you’re looking for ${minAge}-${maxAge}? Set age near ${age} for safer matches.`;
-    }
-    // 2. Check for wide age range (range >= 8)
-    if (ageRange > 7) {
-      sendEvent('wide age range gap appeared');
-      return `You’re looking for ${minAge}-${maxAge}? Age range is too wide for quality matching.`;
-    }
-    // 3. Ideal range
-    sendEvent('picked ideal age range appeared');
-    return `Perfect! You’ve picked a great match range 👍`;
-  };
-
+  // Behaviour score intervention logic start
   const sendEvent = (event: string) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.BSTrigger,
@@ -2891,17 +2889,15 @@ const PostOnboardingFlow = () => {
           ? 'rage swipe warning appeared'
           : 'uni swipe warning appeared'
       );
-      const direction = interventionData.modal_meta.other_meta?.direction;
       behaviorScoreToast.show({
-        title:
-          interventionData.subtype === 'RAGE_SWIPE_WARNING'
-            ? 'Don’t swipe memes in a rush. React  honestly!'
-            : '',
-        uniDirection: direction,
+        title: interventionData.modal_meta.title,
         progress: oldScore,
         localImage: require('@assets/images/behaviour-score/warning.webp'),
         duration: 8000,
         imageIconStyle: { width: 30, height: 30 },
+        onTapToast: openBehaviourScore,
+        highlightedWords:
+          interventionData.modal_meta?.other_meta?.highlighted_words ?? [],
       });
     } else {
       if (
@@ -2947,53 +2943,47 @@ const PostOnboardingFlow = () => {
         const diff = newScore - oldScore;
         const progress = newScore - diff;
 
-        let title = '';
         let icon: undefined | number = undefined;
         if (interventionData.subtype === 'MIN_DAILY_SWIPES_DETECTED') {
           sendEvent('10+ meme swiped appeared');
-          title =
-            'Great job swiping memes today. We are learning your humor & trends.';
         } else if (interventionData.subtype === 'RAGE_SWIPE_REVERSED') {
           sendEvent('rage swipe points earned');
-          title =
-            'Great job! reacting to memes honestly. It helped us learn your vibe';
         } else if (
           interventionData.subtype === 'UNIDIRECTIONAL_SWIPE_REVERSED'
         ) {
           sendEvent('uni direction swipe points earned');
-          title = 'Great job! using various reaction to show your taste';
         } else if (
           interventionData.subtype === 'FAILED_VERIFICATION_EXCEEDED'
         ) {
           sendEvent('multiple failed verification attempt appeared');
-          title = `Multiple failed attempts detected. Impersonation leads to ban`;
         } else if (interventionData.subtype === 'REPORTED_MULTIPLE_TIMES') {
           sendEvent('reported many times appeared');
-          title =
-            'You’ve been reported many times. One more & your account will be banned.';
         } else if (
           interventionData.subtype === 'INAPPROPRIATE_MESSAGE_DETECTED'
         ) {
           sendEvent('inappropriate message flagged appeared');
-          title =
-            '⚠️ Warning: Your message was flagged. One more could lead to a ban.';
         } else if (interventionData.subtype === 'FAILED_VERIFICATION_WARNING') {
           sendEvent('failed verification attempt warning appeared');
           icon = require('@assets/images/behaviour-score/warning.webp');
-          title = `Too many failed attempts. Try verifying with a clear photo.`;
-        } else if (interventionData.subtype === 'AGE_RANGE_CHANGED') {
-          title = getAgeRangeWarningMessage();
+        } else if (interventionData.subtype === 'PERFECT_AGE_RANGE') {
+          sendEvent('picked ideal age range appeared');
+        } else if (interventionData.subtype === 'WIDE_AGE_GAP') {
+          sendEvent('age gap appeared');
+        } else if (interventionData.subtype === 'WIDE_AGE_RANGE') {
+          sendEvent('wide age range gap appeared');
         } else if (interventionData.subtype === 'VERIFICATION_SUCCESS') {
           sendEvent('verification success appeared');
-          title = `Verification completed ✅ Your profile now builds more trust.`;
         }
         behaviorScoreToast.show({
-          title: title,
+          title: interventionData.modal_meta.title,
           progress: progress,
           increasedBy: diff,
           duration: 8000,
           localImage: icon,
           imageIconStyle: { width: 30, height: 30 },
+          onTapToast: openBehaviourScore,
+          highlightedWords:
+            interventionData.modal_meta?.other_meta?.highlighted_words ?? [],
         });
       }
     }
@@ -3009,6 +2999,21 @@ const PostOnboardingFlow = () => {
      return () => clearTimeout(timer);
    }, []);*/
 
+  const openBehaviourScore = () => {
+    behaviorScoreToast.hide();
+    navigation.navigate('BehaviorScore', { screen: 'BehaviorScoreHome' });
+  };
+  /*useEffect(() => {
+    // navigation.navigate('Monetization', {
+    //   screen: 'Offer',
+    //   params: {
+    //     groupType: 'SUBSCRIPTION',
+    //     flow: 'PREMIUM_NUDGE',
+    //     source: 'Offer Intervention',
+    //   },
+    // });
+    navigation.navigate('Offersnew');
+  }, [])*/
   return (
     <BehaviorScoreToastProvider>
       <BottomSheetProvider>
@@ -3057,6 +3062,7 @@ const PostOnboardingFlow = () => {
           />
         </Modal>
         <Modal
+          statusBarTranslucent
           transparent
           animationType="fade"
           visible={chatroomCreatedData.showModal}

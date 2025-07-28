@@ -287,6 +287,13 @@ const transformInitData = (rawData: Init_Raw) => {
     isLaunched: rawData.is_launched,
     isEarlyUserFlowEnabled: rawData.is_early_user_flow_enabled,
     userAppConfig: {
+      behaviorScore: {
+        cardShownCount:
+          rawData.user_app_config?.behaviorScore?.cardShownCount ?? 0,
+        cardShownDate:
+          rawData.user_app_config?.behaviorScore?.cardShownDate ?? '',
+        introShown: rawData.user_app_config?.behaviorScore?.introShown ?? false,
+      },
       freeComplimentCardShownDate:
         rawData.user_app_config.freeComplimentCardShownDate ?? '',
       freeComplimentCardShownCount:
@@ -430,6 +437,8 @@ const transformPurchaseScreenOffersMap = (
       offerValidityDate: rawData[key].offer_validity_date
         ? new Date(rawData[key].offer_validity_date)
         : null,
+      discount: rawData[key]?.discount || 0,
+      imageUrl: rawData[key]?.image_url || '',
     };
   }
   return transformedData;

@@ -10,8 +10,8 @@ import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, dimensions } from '@foundation';
 import { FlatList } from 'react-native-gesture-handler';
-import { ScoreCheckListProps } from '../../types';
 import { ScoreCheckListTile } from '../../components';
+import { RecentImpactsResponse } from '@api/v2/users/behaviourScore/types';
 
 const RecentScoreImpact = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -23,13 +23,13 @@ const RecentScoreImpact = ({ navigation, route }: Props) => {
     if (navigation.canGoBack()) navigation.goBack();
   };
 
-  const renderItem = ({ item }: { item: ScoreCheckListProps }) => {
+  const renderItem = ({ item }: { item: RecentImpactsResponse }) => {
     return (
       <ScoreCheckListTile
-        color={item.color}
-        infoText={item.infoText}
-        score={item.score}
-        infoTextArray={item.infoTextArray}
+        highlightedWords={item.highlightedWords}
+        isGreen={item.checklistState === 'GOOD'}
+        score={item.checklistScore ?? ''}
+        title={item.tileText}
         varient="white"
       />
     );
@@ -48,7 +48,7 @@ const RecentScoreImpact = ({ navigation, route }: Props) => {
             }
             onPress={navigateToPrevScreen}
           />
-          <OutlinedText variant="h2-pro">Recent score impact</OutlinedText>
+          <OutlinedText variant="h2-pro">Recent rating impact</OutlinedText>
         </View>
         <FlatList
           contentContainerStyle={styles.listWrapper}

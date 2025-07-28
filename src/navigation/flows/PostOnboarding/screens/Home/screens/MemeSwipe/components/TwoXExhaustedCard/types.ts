@@ -10,3 +10,7 @@ export type Navigation = CompositeScreenProps<
 >;
 
 export type NavigationProp = Navigation['navigation'];
+
+export interface Props {
+  isFirstCard: boolean;
+}

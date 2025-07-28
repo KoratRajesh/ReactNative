@@ -1,11 +1,17 @@
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import { AnalyticsManager, EventEnum } from '@managers';
-import type { ChatRoom, Message, MessageRaw, UserSentMessage } from '@types';
+import type {
+  ChatRoom,
+  MatchActionType,
+  Message,
+  MessageRaw,
+  UserSentMessage,
+} from '@types';
 import {
   ChatRoomTile,
   ChatRoomTileDivider,
 } from '../../../../../../../../components';
-import { ForwardIcon, Show, StyledText, TextButton } from '@components';
+import { SearchIcon, Show, StyledText } from '@components';
 import { sortChatRoomList, useAppAssets, useUserDetailsQuery } from '@hooks';
 import { useEffect, useRef, useState } from 'react';
 
@@ -19,13 +25,14 @@ import type { Props } from './types';
 import { QueryKeyGenerator } from '@utils';
 import { addMessagesToRealm } from '@db';
 import { createSingleReadQuery } from '@hooks/chatData/useChatMessagesQuery/utils';
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import { queryClient } from '@providers';
 import styles from './styles';
 import { transformRawMessage } from '@hooks/chatData/utils';
 import { useNavigation } from '@react-navigation/native';
 import { useRealm } from '@realm/react';
 import { useUpdateLastReadTimeMutation } from '@hooks';
+import FastImage from '@d11/react-native-fast-image';
 
 const ConversationsSection = ({
   maxVisibleCount,
@@ -69,14 +76,6 @@ const ConversationsSection = ({
     return () => {
       filteredObjects.removeAllListeners();
     };
-
-    // const listener = filteredObjects.addListener((collection, changes) => {
-    //   // Handle changes here
-    //   console.log('Collection changed:', collection);
-    // });
-    // return () => {
-    //   // Clean up the listener when the component unmounts
-    // };
   }, [realm]);
 
   const onceCheck = useRef(true);
@@ -211,6 +210,7 @@ const ConversationsSection = ({
         params: {
           chatRoomId: chatRoomDetails.chatRoomId,
           lastMessage: chatRoomDetails.lastMessageDetails,
+          usermatchType: chatRoomDetails.u1MatchActionType,
         },
       });
     };
@@ -218,6 +218,9 @@ const ConversationsSection = ({
     const isDeleted =
       (chatRoomDetails.invisibleToUserIds?.length ?? 0) > 0 ||
       chatRoomDetails.isClosed;
+
+    const usermatchType: MatchActionType | undefined =
+      chatRoomDetails?.u1MatchActionType;
 
     if (matchUser) {
       return (
@@ -229,6 +232,7 @@ const ConversationsSection = ({
               isDeleted={isDeleted}
               isMessageSentBySelf={isMessageSentBySelf}
               lastMessageDetails={lastMessage}
+              matchtype={usermatchType}
               name={matchUser.firstName}
               otherUserId={matchUser.userId}
               profilePicUrl={isDeleted ? icon ?? '' : matchUser.profilePicUrl}
@@ -238,7 +242,11 @@ const ConversationsSection = ({
               }
             />
           </Pressable>
-          {hasDivider ? <ChatRoomTileDivider key={`divider-${index}`} /> : null}
+          {hasDivider ? (
+            <View style={{ marginLeft: 20, paddingRight: 20 }}>
+              <ChatRoomTileDivider key={`divider-${index}`} />
+            </View>
+          ) : null}
         </>
       );
     }
@@ -248,9 +256,14 @@ const ConversationsSection = ({
   return (
     <View style={styles.wrapper}>
       <Show when={!isListEmpty}>
-        <StyledText style={styles.heading} variant="h4">
-          Conversations
-        </StyledText>
+        <View style={styles.titleWrapper}>
+          <FastImage
+            resizeMode="contain"
+            source={require('@assets/images/chat-list-screen/recent.webp')}
+            style={styles.recentIcon}
+          />
+          <StyledText style={styles.heading}>Recent chats</StyledText>
+        </View>
       </Show>
       {/* TODO: Add loading state. */}
       <Show
@@ -305,14 +318,10 @@ const SeeMoreButton = () => {
 
   return (
     <View style={styles.footerWrapper}>
-      <View>
-        <TextButton
-          icon={<ForwardIcon size={dimensions[2]} />}
-          label="See more"
-          size="md"
-          onPress={navigateToAllChatsScreen}
-        />
-      </View>
+      <Pressable style={styles.seeAllButton} onPress={navigateToAllChatsScreen}>
+        <SearchIcon color={colors.primary.yaleBlue} size={16} />
+        <StyledText style={styles.seeAllText}>See all chats</StyledText>
+      </Pressable>
     </View>
   );
 };

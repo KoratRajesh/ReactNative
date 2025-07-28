@@ -1,6 +1,6 @@
 import { CamelCasedPropertiesDeep } from 'type-fest';
-import { MsUploadSources } from '../Profile';
 import { NormalPurchasableGroupTypes } from '../Product';
+import { MsUploadSources } from '../Profile';
 interface Init_Raw {
   ugc_creator_faq_data: {
     guidelines: string;
@@ -195,6 +195,8 @@ interface Init_Raw {
     [key in NormalPurchasableGroupTypes]: {
       is_offer_active: boolean;
       offer_validity_date?: Date;
+      discount?: number;
+      image_url?: string;
     };
   };
   ai_bot_data: {
@@ -320,6 +322,11 @@ interface UserAppConfig {
   shownFreeComplimentAddedHeader: boolean;
   freeComplimentCardShownCount: number;
   freeComplimentCardShownDate: string;
+  behaviorScore: {
+    introShown: boolean;
+    cardShownDate: string;
+    cardShownCount: number;
+  };
 }
 
 interface Chat {
@@ -438,6 +445,8 @@ type InitData = CamelCasedPropertiesDeep<
     [key in NormalPurchasableGroupTypes]: {
       isOfferActive: boolean;
       offerValidityDate?: Date;
+      discount?: number;
+      imageUrl?: string;
     };
   };
 };
@@ -446,12 +455,12 @@ type CloudinaryConfig = CamelCasedPropertiesDeep<CloudinaryConfigRaw>;
 type InitWatchlist = CamelCasedPropertiesDeep<InitWatchlistRaw>;
 
 export {
-  InitData,
+  CloudinaryConfig,
   Init_Raw,
-  UserAppConfig,
+  InitData,
   InitDataPublic,
   InitDataPublicRaw,
-  CloudinaryConfig,
-  InitWatchlistRaw,
   InitWatchlist,
+  InitWatchlistRaw,
+  UserAppConfig,
 };
