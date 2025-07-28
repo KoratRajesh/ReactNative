@@ -1,5 +1,5 @@
-import { Modal, Platform, View } from 'react-native';
-import { Show, StyledText } from '@components';
+import { Modal, Pressable, View } from 'react-native';
+import { BotIcon, CrossIcon, Show, StyledText } from '@components';
 import {
   sortChatRoomList,
   useFetchInitData,
@@ -22,6 +22,8 @@ import NewMatchTile from '../NewMatchTile';
 import styles from './styles';
 import { useRealm } from '@realm/react';
 import FastImage from '@d11/react-native-fast-image';
+import { colors } from '@foundation';
+import Tip from '@components/oasis/Tooltip/Tip';
 
 const NewMatchesSection = () => {
   const navigation = useNavigation<ChatListScreenNavigationProp>();
@@ -68,10 +70,7 @@ const NewMatchesSection = () => {
 
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [isViewLoaded, setIsViewLoaded] = useState(false);
-  const [listCoordinates, setListCoordinates] = useState({
-    pageX: 0,
-    pageY: 0,
-  });
+  const [listCoordinateY, setListCoordinateY] = useState(0);
   const { data: userAppConfig } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
@@ -129,6 +128,44 @@ const NewMatchesSection = () => {
     );
   };
 
+  const renderModalItem = ({ item }) => {
+    if (isEmpty) {
+      return <EmptyNewMatchTile />;
+    }
+    const chatRoomDetails = item;
+    const matchDetails = chatRoomDetails?.userList?.find(
+      (userData) => userData.userId !== selfUserId
+    );
+    if (!matchDetails) {
+      return null;
+    }
+    const navigateToChatScreen = () => {
+      navigation.navigate('ChatMessages', {
+        screen: 'NonCSChatMessagesList',
+        params: {
+          chatRoomId: item.chatRoomId,
+          lastMessage: item.lastMessageDetails,
+          createdOn: item.createdOn,
+          usermatchType: chatRoomDetails.u1MatchActionType,
+        },
+      });
+    };
+
+    return (
+      <View style={styles.introOuter}>
+        <View style={styles.introOuterInside}>
+          <NewMatchTile
+            key={matchDetails.userId}
+            createdAt={chatRoomDetails.createdOn}
+            matchtype={chatRoomDetails.u1MatchActionType}
+            profilePicUrl={matchDetails.profilePicUrl}
+            onPress={navigateToChatScreen}
+          />
+        </View>
+      </View>
+    );
+  };
+
   // To update the displayed timer whenever the user comes to the same screen.
   const [, rerender] = useReducer((value) => !value, false);
   useFocusEffect(rerender);
@@ -136,10 +173,7 @@ const NewMatchesSection = () => {
     const timeout = setTimeout(() => {
       if (listViewRef.current && isViewLoaded) {
         listViewRef.current.measure((_, __, ___, ____, pageX, pageY) => {
-          setListCoordinates({
-            pageX,
-            pageY: Platform.OS === 'ios' ? pageY : pageY - 50,
-          });
+          setListCoordinateY(pageY);
         });
       }
     }, 200);
@@ -173,6 +207,26 @@ const NewMatchesSection = () => {
     };
   }, [chatrooms, userAppConfig]);
 
+  const onPressAskAI = () => {
+    if (dataToRender.length > 0) {
+      const item = dataToRender[0];
+      if (typeof item !== 'number') {
+        navigation.navigate('ChatMessages', {
+          screen: 'NonCSChatMessagesList',
+          params: {
+            chatRoomId: item.chatRoomId,
+            lastMessage: item.lastMessageDetails,
+            createdOn: item.createdOn,
+            usermatchType: item.u1MatchActionType ?? 'NORMAL',
+            openSchmoozeAI: true,
+          },
+        });
+      }
+    }
+  };
+
+  const onPressCloseAskAI = () => {};
+
   return (
     <>
       <Show when={(chatrooms?.length ?? 0) > 0}>
@@ -203,17 +257,43 @@ const NewMatchesSection = () => {
               showsHorizontalScrollIndicator={false}
             />
           </View>
+          <View style={{ top: -8 }}>
+            <View style={{ left: 48 }}>
+              <Tip color={colors.common.white} size={8} tipPosition="up" />
+            </View>
+            <Pressable style={styles.askAIWrap} onPress={onPressAskAI}>
+              <BotIcon
+                color={colors.primary.blueShadesBlue_4}
+                strokeWidth={1}
+              />
+              <StyledText
+                style={{ color: colors.typography.vampireBlack, flex: 1 }}
+                variant="b2-m"
+              >
+                {`Not sure what to text?`}
+                <StyledText
+                  style={{ color: colors.primary.blueShadesBlue_4 }}
+                  variant="b2-m"
+                >
+                  {` Ask Schmooze AI`}
+                </StyledText>
+              </StyledText>
+              <Pressable onPress={onPressCloseAskAI}>
+                <CrossIcon color={colors.typography.tDisabled} />
+              </Pressable>
+            </Pressable>
+          </View>
         </View>
       </Show>
       <Modal transparent visible={isModalVisible ? isFocused : false}>
-        <MatchTimerModal listCoordinates={listCoordinates} onClose={onClose}>
+        <MatchTimerModal pageY={listCoordinateY} onClose={onClose}>
           <View style={styles.listWrapper}>
             <FlatList
               horizontal
               bounces={false}
               contentContainerStyle={styles.modalList}
-              data={dataToRender.slice(0, 3)}
-              renderItem={renderItem}
+              data={dataToRender.slice(0, 1)}
+              renderItem={renderModalItem}
               showsHorizontalScrollIndicator={false}
             />
           </View>

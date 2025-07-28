@@ -1,12 +1,34 @@
 import { StyleSheet } from 'react-native';
 
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
+
+const iconBg = '#D9D9D9';
+
 const styles = StyleSheet.create({
+  askAIWrap: {
+    backgroundColor: colors.common.white,
+    borderRadius: 8,
+    flexDirection: 'row',
+    gap: 4,
+    marginHorizontal: 20,
+    padding: 8,
+  },
   datesIcon: {
     aspectRatio: 1,
     height: dimensions[5.5],
   },
   heading: { color: colors.typography.vampireBlack },
+  introOuter: {
+    alignItems: 'center',
+    aspectRatio: 1,
+    backgroundColor: iconBg,
+    borderRadius: borderRadii.full,
+    height: dimensions[23],
+    justifyContent: 'center',
+  },
+  introOuterInside: {
+    top: 3,
+  },
   list: { gap: dimensions[3], paddingLeft: 20, paddingRight: 20 },
   listWrapper: {
     alignItems: 'flex-start',

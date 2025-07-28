@@ -1,5 +1,5 @@
 import { AnalyticsManager, EventEnum } from '@managers';
-import { BaseButton, ScreenFrame, Show, StyledText } from '@components';
+import { ScreenFrame, Show, StyledText } from '@components';
 import { CommunityTab, FriendsTab, MatchesTab, getChatTabs } from './tabs';
 import { ReactNode, useEffect, useMemo, useState } from 'react';
 import {
@@ -11,16 +11,18 @@ import { useCSChatRoomIdQuery, useUserDetailsQuery } from '@hooks';
 import FastImage from '@d11/react-native-fast-image';
 import { Header } from './components';
 import type { Props } from './types';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { dimensions } from '@foundation';
 import firestore from '@react-native-firebase/firestore';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useRealm } from '@realm/react';
 
 const MAX_CHATROOMS_VISIBLE = 10;
 
 const ChatListScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
+  const realm = useRealm();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
   const { mutate } = useUpdateLastReadTimeMutation();
   const { data: chatroomid } = useCSChatRoomIdQuery();
@@ -77,6 +79,22 @@ const ChatListScreen = ({ navigation, route }: Props) => {
     // });
     navigation.navigate('CustomerSupport', { screen: 'CsFaq' });
   };
+  const [hasArchivedChats, setHasArchivedChats] = useState(false);
+  useEffect(() => {
+    const messageObjects = realm.objects('Chatroom');
+    const filtered = messageObjects.filtered(
+      'type IN $0 AND isArchived == true AND isDeleted != true',
+      ['OUTREACH', 'EXTERNAL', 'MATCH', 'FRIEND', 'REWARDS']
+    );
+    const updateHasArchivedChats = (collection) => {
+      setHasArchivedChats(collection.length > 0);
+    };
+    updateHasArchivedChats(filtered);
+    filtered.addListener(updateHasArchivedChats);
+    return () => {
+      filtered.removeAllListeners();
+    };
+  }, [realm]);
 
   useEffect(() => {
     const query = firestore()
@@ -135,32 +153,30 @@ const ChatListScreen = ({ navigation, route }: Props) => {
         <Header
           changeSelectedTab={changeSelectedTab}
           selectedTab={selectedTab}
-        />
-        <View style={styles.cardContentWrapper}>
-          {renderedTab}
-          <Show when={selectedTab === 'Matches'}>
-            <View style={styles.csButton}>
-              <BaseButton
-                label="Talk to us"
-                size="sm"
-                icon={
-                  <FastImage
-                    source={require('@images/chat-list-screen/help-icon.webp')}
-                    style={styles.helpIcon}
-                  />
-                }
+          showArchived={hasArchivedChats}
+          talkToUsButton={
+            <Show fallback={<View />} when={selectedTab === 'Matches'}>
+              <Pressable
+                style={styles.talkToUsWrap}
                 onPress={navigateToCSChatRoom}
-              />
-              <Show when={isUnread}>
-                <View style={styles.unreadIndicator}>
-                  <StyledText style={styles.unreadText} variant="c2-m">
-                    1
-                  </StyledText>
-                </View>
-              </Show>
-            </View>
-          </Show>
-        </View>
+              >
+                <FastImage
+                  source={require('@images/chat-list-screen/help-blue.webp')}
+                  style={styles.helpIcon}
+                />
+                <StyledText style={styles.talkToUsText}>Talk to us</StyledText>
+                <Show when={isUnread}>
+                  <View style={styles.unreadIndicator}>
+                    <StyledText style={styles.unreadText} variant="c2-m">
+                      1
+                    </StyledText>
+                  </View>
+                </Show>
+              </Pressable>
+            </Show>
+          }
+        />
+        <View style={styles.cardContentWrapper}>{renderedTab}</View>
       </View>
     </ScreenFrame>
   );

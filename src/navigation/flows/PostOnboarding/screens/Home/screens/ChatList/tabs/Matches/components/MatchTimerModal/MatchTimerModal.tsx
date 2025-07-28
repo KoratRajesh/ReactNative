@@ -8,17 +8,17 @@ import { Pressable, View } from 'react-native';
 import styles from './styles';
 import { Props } from './types';
 
-const MatchTimerModal = ({ onClose, children, listCoordinates }: Props) => {
+const MatchTimerModal = ({ onClose, children, pageY }: Props) => {
   return (
     <View style={styles.wrapper}>
       <Pressable style={styles.backgroundWrapper} onPress={onClose} />
-      <View style={[styles.innerWrapper, { top: listCoordinates.pageY }]}>
-        <View style={styles.chatList}>{children}</View>
+      <View style={[styles.innerWrapper, { top: pageY - 11 }]}>
+        <View>{children}</View>
         <View style={{}}>
           <View style={styles.topTipWrapper}>
             <Tip
               color={colors.background.tidalGreen}
-              size={12}
+              size={8}
               tipPosition="down"
             />
           </View>
@@ -28,7 +28,7 @@ const MatchTimerModal = ({ onClose, children, listCoordinates }: Props) => {
               loop
               cacheComposition={false}
               source={require('@lottie/common/timer.json')}
-              style={{ height: 44, aspectRatio: 1 }}
+              style={{ height: 40, aspectRatio: 1 }}
             />
             <HighlightedText
               color={colors.primary.yaleBlue}

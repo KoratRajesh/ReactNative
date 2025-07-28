@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import { JSX, ReactNode } from 'react';
 import { AccessibilityProps, ColorValue } from 'react-native';
 import type colorSchemes from './colorSchemes';
 
@@ -16,6 +16,7 @@ interface Props extends AccessibilityProps {
   iconPosition?: 'right' | 'left';
   textColor?: ColorValue;
   borderWidth?: number;
+  customChild?: JSX.Element;
 }
 
 export type { Props, ButtonSize };
