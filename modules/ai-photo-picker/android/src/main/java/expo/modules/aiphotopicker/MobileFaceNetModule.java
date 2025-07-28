@@ -55,6 +55,8 @@ import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 import android.content.ContentValues;
 import java.security.MessageDigest;
+import android.media.ExifInterface;
+import android.graphics.Matrix;
 
 // @ReactModule(name = MobileFaceNetModule.NAME)
 public class MobileFaceNetModule  {
@@ -1396,7 +1398,7 @@ public class MobileFaceNetModule  {
         return result;
     }
 
-    private Bitmap getBitmapFromString(String encodedString) {
+    public Bitmap getBitmapFromString(String encodedString) {
         try {
             if (encodedString.startsWith("data:image")) {
                 String base64String = encodedString.substring(encodedString.indexOf(",") + 1);
@@ -1433,6 +1435,32 @@ public class MobileFaceNetModule  {
                         newInputStream.close();
                     }
 
+                    if (bitmap != null && encodedString.startsWith("content://")) {
+                        // For content URIs, we need to get the file path to read EXIF data
+                        try {
+                            String[] projection = {MediaStore.Images.Media.DATA};
+                            Cursor cursor = context.getContentResolver().query(uri, projection, null, null, null);
+                            if (cursor != null && cursor.moveToFirst()) {
+                                int columnIndex = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DATA);
+                                String filePath = cursor.getString(columnIndex);
+                                cursor.close();
+                                
+                                if (filePath != null) {
+                                    // Apply EXIF orientation correction
+                                    int orientation = getExifOrientation(filePath);
+                                    if (orientation != ExifInterface.ORIENTATION_NORMAL) {
+                                        System.out.println("Applying EXIF orientation correction for content URI: " + orientation);
+                                        bitmap = rotateBitmap(bitmap, orientation);
+                                    }
+                                }
+                            } else if (cursor != null) {
+                                cursor.close();
+                            }
+                        } catch (Exception e) {
+                            System.err.println("Error getting file path for content URI: " + e.getMessage());
+                        }
+                    }
+
                     System.out.println("Decoded URI bitmap: "
                             + (bitmap != null ? bitmap.getWidth() + "x" + bitmap.getHeight() : "null"));
                     return bitmap;
@@ -1442,6 +1470,36 @@ public class MobileFaceNetModule  {
                     e.printStackTrace();
                     return null;
                 }
+            } else if (encodedString.startsWith("/")) {
+                // Handle regular file paths
+                File file = new File(encodedString);
+                if (!file.exists()) {
+                    System.err.println("File does not exist: " + encodedString);
+                    return null;
+                }
+
+                // First, get bitmap dimensions without loading the full image
+                BitmapFactory.Options options = new BitmapFactory.Options();
+                options.inJustDecodeBounds = true;
+                BitmapFactory.decodeFile(file.getAbsolutePath(), options);
+
+                // Calculate sample size to avoid memory issues
+                options.inJustDecodeBounds = false;
+                options.inSampleSize = calculateInSampleSize(options, 1024, 1024); // Max 1024x1024
+
+                Bitmap bitmap = BitmapFactory.decodeFile(file.getAbsolutePath(), options);
+                if (bitmap != null) {
+                    // Apply EXIF orientation correction
+                    int orientation = getExifOrientation(file.getAbsolutePath());
+                    if (orientation != ExifInterface.ORIENTATION_NORMAL) {
+                        System.out.println("Applying EXIF orientation correction: " + orientation);
+                        bitmap = rotateBitmap(bitmap, orientation);
+                    }
+                }
+                
+                System.out.println("Decoded file path bitmap: "
+                        + (bitmap != null ? bitmap.getWidth() + "x" + bitmap.getHeight() : "null"));
+                return bitmap;
             } else {
                 // Assume it's a direct base64 string
                 byte[] decodedBytes = Base64.decode(encodedString, Base64.DEFAULT);
@@ -1471,6 +1529,63 @@ public class MobileFaceNetModule  {
             }
         }
         return inSampleSize;
+    }
+
+    private int getExifOrientation(String imagePath) {
+        try {
+            ExifInterface exif = new ExifInterface(imagePath);
+            int orientation = exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL);
+            return orientation;
+        } catch (Exception e) {
+            System.err.println("Error reading EXIF orientation: " + e.getMessage());
+            return ExifInterface.ORIENTATION_NORMAL;
+        }
+    }
+
+    private Bitmap rotateBitmap(Bitmap bitmap, int orientation) {
+        if (orientation == ExifInterface.ORIENTATION_NORMAL) {
+            return bitmap;
+        }
+
+        Matrix matrix = new Matrix();
+        switch (orientation) {
+            case ExifInterface.ORIENTATION_ROTATE_90:
+                matrix.postRotate(90);
+                break;
+            case ExifInterface.ORIENTATION_ROTATE_180:
+                matrix.postRotate(180);
+                break;
+            case ExifInterface.ORIENTATION_ROTATE_270:
+                matrix.postRotate(270);
+                break;
+            case ExifInterface.ORIENTATION_FLIP_HORIZONTAL:
+                matrix.postScale(-1, 1);
+                break;
+            case ExifInterface.ORIENTATION_FLIP_VERTICAL:
+                matrix.postScale(1, -1);
+                break;
+            case ExifInterface.ORIENTATION_TRANSPOSE:
+                matrix.postRotate(90);
+                matrix.postScale(-1, 1);
+                break;
+            case ExifInterface.ORIENTATION_TRANSVERSE:
+                matrix.postRotate(270);
+                matrix.postScale(-1, 1);
+                break;
+            default:
+                return bitmap;
+        }
+
+        try {
+            Bitmap rotatedBitmap = Bitmap.createBitmap(bitmap, 0, 0, bitmap.getWidth(), bitmap.getHeight(), matrix, true);
+            if (rotatedBitmap != bitmap) {
+                bitmap.recycle();
+            }
+            return rotatedBitmap;
+        } catch (OutOfMemoryError e) {
+            System.err.println("Out of memory while rotating bitmap: " + e.getMessage());
+            return bitmap;
+        }
     }
 
     private String saveBitmapToLocal(Bitmap bitmap, String filename) {
@@ -1528,7 +1643,7 @@ public class MobileFaceNetModule  {
     /**
      * Overloaded method to save bitmap with auto-generated filename
      */
-    private String saveBitmapToLocal(Bitmap bitmap) {
+    public String saveBitmapToLocal(Bitmap bitmap) {
         return saveBitmapToLocal(bitmap, null);
     }
 

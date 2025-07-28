@@ -36,7 +36,21 @@ class AiPhotoPickerModule : Module() {
         "value" to value
       ))
     }
-
+    AsyncFunction("saveBitmapTolocal"){ image: String, promise: Promise ->
+      val module = getMobileFaceNetModule()
+      println(">>Input image string length: ${image.length}")
+      println(">>Input image string starts with: ${image}")
+      
+      val bitmap = module.getBitmapFromString(image)
+      println(">>Bitmap is null: ${bitmap == null}")
+      if (bitmap != null) {
+        println(">>Bitmap dimensions: ${bitmap.width}x${bitmap.height}")
+      }
+      
+      val path = module.saveBitmapToLocal(bitmap)
+      
+      promise.resolve(path)
+    }
     AsyncFunction("getFilePath"){ image: String, promise: Promise ->
       val module = getMobileFaceNetModule()
       module.getFilePath(image, promise)
