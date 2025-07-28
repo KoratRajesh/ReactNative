@@ -44,6 +44,7 @@ import com.facebook.react.bridge.Arguments;
 import java.io.File;
 import expo.modules.kotlin.Promise;
 import io.objectbox.query.ObjectWithScore;
+import schmooze.modules.aiphotopicker.ObjectBox;
 
 // Producer-Consumer Architecture Imports
 import java.util.concurrent.BlockingQueue;
@@ -249,7 +250,21 @@ public class MobileFaceNetModule  {
                 } catch (Exception objectBoxException) {
                     System.err.println(">>ObjectBox initialization failed: " + objectBoxException.getMessage());
                     objectBoxException.printStackTrace();
-                    throw objectBoxException;
+                    
+                    // If initialization fails due to schema mismatch, try clearing the database
+                    if (objectBoxException.getMessage().contains("does not match existing UID")) {
+                        System.out.println(">>Detected schema mismatch, clearing ObjectBox database...");
+                        try {
+                            clearObjectBoxDatabase(context);
+                            ObjectBox.init(context);
+                            System.out.println(">>ObjectBox re-initialized successfully after clearing database");
+                        } catch (Exception retryException) {
+                            System.err.println(">>Failed to re-initialize ObjectBox after clearing: " + retryException.getMessage());
+                            throw retryException;
+                        }
+                    } else {
+                        throw objectBoxException;
+                    }
                 }
             } else {
                 System.out.println(">>ObjectBox already initialized: " + ObjectBox.get());
@@ -283,10 +298,65 @@ public class MobileFaceNetModule  {
             System.err.println(">>Check ObjectBox dependencies and model file existence");
             e.printStackTrace();
             mobileFaceNet = null; // Ensure it's null for proper error handling
+                }
+    }
+
+    /**
+     * Clear the ObjectBox database to resolve schema conflicts
+     */
+    private void clearObjectBoxDatabase(Context context) {
+        try {
+            // Close existing ObjectBox instance if it exists
+            if (ObjectBox.get() != null) {
+                ObjectBox.get().close();
+            }
+            
+            // Delete the ObjectBox database files
+            File dbDir = new File(context.getFilesDir(), "objectbox");
+            if (dbDir.exists()) {
+                deleteDirectory(dbDir);
+                System.out.println(">>ObjectBox database directory cleared: " + dbDir.getAbsolutePath());
+            }
+            
+            // Also try to delete from external files dir
+            File externalDbDir = new File(context.getExternalFilesDir(null), "objectbox");
+            if (externalDbDir.exists()) {
+                deleteDirectory(externalDbDir);
+                System.out.println(">>External ObjectBox database directory cleared: " + externalDbDir.getAbsolutePath());
+            }
+            
+        } catch (Exception e) {
+            System.err.println(">>Error clearing ObjectBox database: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+    
+    /**
+     * Recursively delete a directory and its contents
+     */
+    private void deleteDirectory(File dir) {
+        if (dir.exists()) {
+            File[] files = dir.listFiles();
+            if (files != null) {
+                for (File file : files) {
+                    if (file.isDirectory()) {
+                        deleteDirectory(file);
+                    } else {
+                        boolean deleted = file.delete();
+                        if (!deleted) {
+                            System.err.println(">>Failed to delete file: " + file.getAbsolutePath());
+                        }
+                    }
+                }
+            }
+            boolean deleted = dir.delete();
+            if (!deleted) {
+                System.err.println(">>Failed to delete directory: " + dir.getAbsolutePath());
+            }
         }
     }
 
-        private void emitProgressEvent(String eventName, WritableMap data) {
+    private void emitProgressEvent(String eventName, WritableMap data) {
         try {
             System.out.println(">>emitProgressEvent--" + eventName + ": " + data.toString());
             
@@ -1809,6 +1879,15 @@ public class MobileFaceNetModule  {
         
         mobileFaceNet.removeEmbeddings();
         clearProcessedImagesTable();
+    }
+    
+    /**
+     * Public method to clear ObjectBox database - useful for resolving schema conflicts
+     */
+    public void clearObjectBoxDatabase() {
+        if (context != null) {
+            clearObjectBoxDatabase(context);
+        }
     }
     
     public void clearProcessedImagesTable() {
