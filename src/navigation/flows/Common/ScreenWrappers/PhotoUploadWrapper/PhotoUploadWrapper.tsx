@@ -2,6 +2,7 @@ import * as Crypto from 'expo-crypto';
 
 import { uploadImageToS3, uploadInstagramImageToCloudinary } from '@api';
 import {
+  ArrowIcon,
   BottomModal,
   BottomModalRef,
   BottomSheet,
@@ -14,7 +15,7 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import {
   InstagramMediaItem,
   useFetchInitData,
@@ -40,7 +41,7 @@ import {
   getProfilePicFromGallery,
 } from '@utils';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Linking, Modal, View, Pressable } from 'react-native';
+import { Alert, Linking, Modal, Pressable, View } from 'react-native';
 import {
   MenuSheetContent,
   PhotoAssistantModal,
@@ -58,15 +59,15 @@ import { IncognitoOnModal } from '@navigation/flows/PostOnboarding/components';
 import { useQueryClient } from '@providers';
 import crashlytics from '@react-native-firebase/crashlytics';
 import { useIsFocused } from '@react-navigation/native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import { useCameraPermission } from 'react-native-vision-camera';
 import { PhotoAssistantModalV2 } from './components/PhotoAssistantModal';
+import UploadingOptionsModal from './components/UploadingOptionsModal';
 import usePhotoQuery from './hooks/useSelectedGalleryPhotos/usePhotosQuery';
 import type { Props } from './types';
-import { LinearGradient } from 'expo-linear-gradient';
-import UploadingOptionsModal from './components/UploadingOptionsModal';
 
 const PhotoUploadScreen = ({
   incognitoStatus,
@@ -947,10 +948,7 @@ const CheckOutTips = ({ onPress }: { onPress: () => void }) => {
   );
 };
 
-//TODO: Amir use this when AI thing is merge
 const UseAIInfoView = () => {
-  return null;
-  /*
   return (
     <View
       style={{
@@ -973,7 +971,7 @@ const UseAIInfoView = () => {
       </StyledText>
       <ArrowIcon color={colors.primary.yaleBlue} size={18} strokeWidth={2.4} />
     </View>
-  );*/
+  );
 };
 
 const PhotoRenderLarge = ({

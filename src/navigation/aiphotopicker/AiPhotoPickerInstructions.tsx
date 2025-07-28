@@ -8,6 +8,7 @@ import {
   OutlinedText,
   RefreshIcon,
   StyledText,
+  SunIcon,
   TopNavIconButton
 } from '@components';
 import FastImage from '@d11/react-native-fast-image';
@@ -81,6 +82,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
   }, [])
   const navigateToNextScreen = useCallback(async (photoPath: string) => {
     if (!photoPath) return;
+    console.log(">>photoPath", photoPath)
     await asyncStorage.setItem(StorageKeys.CachedReferenceImagePath, photoPath)
     try {
       const { status } = await MediaLibrary.getPermissionsAsync(
@@ -166,7 +168,11 @@ const AiPhotoPickerInstructions: React.FC = () => {
   }, [hasPermission, requestPermission]);
   const capturePhoto = useCallback(async (photoPath: string) => {
     try {
+      if (!photoPath) {
+        return
+      }
       setCheckFaceAvailablity(true)
+      photoPath = photoPath.startsWith("file://") ? photoPath : `file://${photoPath}`
       const isFaceAvailable = await AiPhotoPickerModule.isFaceAvailable(photoPath);
       setCheckFaceAvailablity(false)
       if (!isFaceAvailable) {
@@ -511,7 +517,6 @@ const TakeSelfiModal = ({ onClose, onCapture }: TakeSelfiModalProp) => {
       const photo = await camera.current.takePhoto({
         flash: 'off',
       });
-
       onCapture(photo.path);
     } catch (error) {
       console.error('Failed to take photo:', error);
@@ -531,7 +536,7 @@ const TakeSelfiModal = ({ onClose, onCapture }: TakeSelfiModalProp) => {
           <View style={styles.infoHeader}>
             <View style={styles.infoHeaderInside}>
               <StyledText style={styles.infoText} variant="h3">
-                Center your face & capture
+                Fit your face & capture
               </StyledText>
             </View>
             <FastImage
@@ -577,16 +582,10 @@ const TakeSelfiModal = ({ onClose, onCapture }: TakeSelfiModalProp) => {
         </View>
         <View style={{ height: dimensions[4] }} />
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <Image
-            source={require('@assets/images/aiphotopicker/tree.png')}
-            style={{
-              width: dimensions[4],
-              height: dimensions[4],
-              marginRight: dimensions[2],
-            }}
-          />
+
+          <SunIcon color={colors.primary.yaleBlue} size={dimensions[4]} />
           <StyledText style={{ color: colors.typography.onyx }} variant="b1-m">
-            Move to a well-lit place
+            {"  "}Ensure you’re in good lighting
           </StyledText>
         </View>
       </View>

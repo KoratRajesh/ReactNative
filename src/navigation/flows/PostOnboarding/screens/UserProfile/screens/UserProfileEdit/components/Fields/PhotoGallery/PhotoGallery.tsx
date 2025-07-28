@@ -41,10 +41,9 @@ import { AddPhotoRef, Props, SubmitProps } from './types';
 
 import { uploadImageToS3, uploadInstagramImageToCloudinary } from '@api';
 
-import { UploadingOptionsModal } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/components';
 import { Positions } from '@components/shared/SortableList/config';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { navigate } from '@navigation';
+import { UploadingOptionsModal } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/components';
 import usePhotoQuery from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks/useSelectedGalleryPhotos/usePhotosQuery';
 import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
 import { InstagramPhotosScreen } from '@navigation/flows/Onboarding/screens';
@@ -62,7 +61,6 @@ type NavProps = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
 type NavigationProp = NavProps['navigation'];
 const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
   const navigation = useNavigation<NavigationProp>();
-  const optionsModalRef = useRef<BottomSheetModal>(null);
   const { mutateAsync } = useUserMediaMutation({});
   const { mutateAsync: initMutation } = useInitDataMutation({});
   const { data: userAppConfig } = useFetchInitData({
@@ -700,7 +698,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           onShuffleImages={debouncedShuffle}
           onPressPlusBotton={() => {
             if (Platform.OS == 'android') {
-              optionsModalRef.current?.present();
+              optionsBottomSheetRef.current?.present();
             } else {
               onPressPlusButton('normal');
             }

@@ -416,7 +416,7 @@ const Header = React.memo(({
         onPress={onBackPress}
       />
       <OutlinedText variant="h1">
-        {viewType === 'first' ? 'Finding your photos' : 'Select photo'}
+        {viewType === 'first' ? 'Picking your photos' : 'Pick one photo'}
       </OutlinedText>
     </View>
     {isOnboarding ? (
@@ -590,7 +590,6 @@ const ScanPhotos = () => {
   const hasProcessedPhotos = useMemo(() => {
     return processedPhotos && Object.keys(processedPhotos).length > 0;
   }, [processedPhotos]);
-  console.log(">>referenceImage", referenceImage)
   return (
     <View style={[styles.container, { paddingTop: top }]}>
       <Header

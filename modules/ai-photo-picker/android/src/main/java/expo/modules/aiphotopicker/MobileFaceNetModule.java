@@ -215,7 +215,7 @@ public class MobileFaceNetModule  {
                             .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_FAST) // Faster processing
                             .setLandmarkMode(FaceDetectorOptions.LANDMARK_MODE_NONE)
                             .setClassificationMode(FaceDetectorOptions.CLASSIFICATION_MODE_NONE)
-                            .setMinFaceSize(0.15f) // Increased minimum face size
+                            .setMinFaceSize(0.3f) // Increased minimum face size
                             .build();
                     faceDetector = FaceDetection.getClient(options);
                 }
@@ -224,18 +224,6 @@ public class MobileFaceNetModule  {
         return faceDetector;
     }
 
-    // Method to get face detector with different configurations for quality
-    // analysis
-    private static FaceDetector getQualityAnalysisFaceDetector() {
-        // For quality analysis, we need landmarks and classifications
-        FaceDetectorOptions options = new FaceDetectorOptions.Builder()
-                .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_FAST)
-                .setLandmarkMode(FaceDetectorOptions.LANDMARK_MODE_ALL)
-                .setClassificationMode(FaceDetectorOptions.CLASSIFICATION_MODE_ALL)
-                .setMinFaceSize(0.1f)
-                .build();
-        return FaceDetection.getClient(options);
-    }
 
     // Cleanup method for face detector
     public static void cleanupFaceDetector() {
@@ -544,6 +532,9 @@ public class MobileFaceNetModule  {
             }
         }
         System.out.println(">>sizeAfter"+ filteredImagePaths.size() + ", already processed: " + alreadyProcessedCount);
+        
+        filteredImagePaths.sort((img1, img2) -> Long.compare(img2.timestamp, img1.timestamp));
+        
         return filteredImagePaths;
     }
 
@@ -584,8 +575,7 @@ public class MobileFaceNetModule  {
     }
 
     private static boolean isWhatsAppMediaPath(String lowerPath) {
-        return false; //TODO amir revert this
-//        return lowerPath.contains("whatsapp");
+      return lowerPath.contains("whatsapp");
     }
 
     private static boolean isOtherUnwantedPath(String lowerPath) {
@@ -685,7 +675,6 @@ public class MobileFaceNetModule  {
 
             Bitmap providedFaceBitmap = detectAndCropFace(bitmap).second;
             providedFaceBitmap = enhanceImage(providedFaceBitmap);
-            String providedFacePath = saveBitmapToLocal(providedFaceBitmap);
 
             if (providedFaceBitmap == null) {
                 promise.reject("FACE_NOT_FOUND", "No face detected in the provided image",null);
