@@ -3,11 +3,13 @@ import {
   BaseButton,
   BottomModal,
   BottomModalRef,
+  DeleteIcon,
   OutlinedText,
   RefreshIcon,
   StyledText,
   TopNavIconButton,
 } from '@components';
+import FastImage from '@d11/react-native-fast-image';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { navigate } from '@navigation/NavigationService';
 import { ProgressRing } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
@@ -16,7 +18,7 @@ import { StackActions, useNavigation, useRoute } from '@react-navigation/native'
 import { StorageKeys } from '@storage';
 import * as MediaLibrary from 'expo-media-library';
 import { useCallback, useEffect, useRef } from 'react';
-import { AppState, Image, Linking, View } from 'react-native';
+import { AppState, Dimensions, Image, Linking, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BackToPreviousModal2 } from '.';
 import AiPhotoPickerModule from '../../../modules/ai-photo-picker/src/AiPhotoPickerModule';
@@ -26,20 +28,7 @@ type RouteParams = {
   openMediaPicker: ({ isUpdate }: { isUpdate: boolean }) => void;
   isOnboarding?: boolean;
 };
-const promises = [
-  {
-    title: 'Everything happens on your device',
-    image: require('@assets/images/aiphotopicker/Device.png'),
-  },
-  {
-    title: 'Schmooze never sees or stores your photos anywhere',
-    image: require('@assets/images/aiphotopicker/disable.png'),
-  },
-  {
-    title: 'Other users already trust us with this',
-    image: require('@assets/images/aiphotopicker/verification.png'),
-  },
-];
+
 const FullGalleryAccess = () => {
   const backToPreviousModalRef = useRef<BottomModalRef>(null);
   const navigation = useNavigation();
@@ -173,98 +162,59 @@ const FullGalleryAccess = () => {
           </StyledText>
         </View>
       </View>
-      <View
-        style={{
-          alignItems: 'center',
-          justifyContent: 'center',
-          marginTop: dimensions[4],
-          paddingHorizontal: dimensions[4],
-        }}
-      >
-        <Image
-          defaultSource={require('@assets/images/user-profile-edit-screen/empty-music.webp')}
-          style={{ width: 80, height: 80, borderRadius: 40 }}
-          source={{
-            uri: referenceImage.startsWith('file://')
-              ? referenceImage
-              : 'file://' + referenceImage,
-          }}
-        />
-        <View style={{ height: dimensions[6] }} />
-        <StyledText style={{ textAlign: 'center' }} variant="h2">
-          We need your photo library access to pick the best, it stay private
-        </StyledText>
-        <View style={{ height: dimensions[4] }} />
-        <StyledText
-          style={{ textAlign: 'center', color: colors.typography.onyx }}
-          variant="b1-m"
-        >
-          We’ll find the photos that show you at your best.
-        </StyledText>
-      </View>
-      <View
-        style={{
-          margin: dimensions[4],
-          marginTop: dimensions[10],
-          backgroundColor: colors.background.white,
-          borderRadius: borderRadii.md,
-          padding: dimensions[2],
-        }}
-      >
+      <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
         <View
           style={{
-            width: '100%',
             alignItems: 'center',
             justifyContent: 'center',
-            position: 'absolute',
-            left: 0,
-            right: 0,
-            top: -dimensions[3.5],
+            paddingHorizontal: dimensions[4],
+            backgroundColor: colors.background.white,
+            marginHorizontal: dimensions[4], padding: dimensions[4], borderRadius: borderRadii.md
           }}
         >
-          <View
-            style={{
-              backgroundColor: colors.background.tidalGreen,
-              paddingHorizontal: dimensions[4],
-              paddingVertical: dimensions[1],
-              borderRadius: borderRadii.md,
-              borderWidth: 1,
-              borderColor: colors.background.arcticBlue,
+          <Image
+            defaultSource={require('@assets/images/user-profile-edit-screen/empty-music.webp')}
+            style={{ width: 80, height: 80, borderRadius: 40 }}
+            source={{
+              uri: referenceImage.startsWith('file://')
+                ? referenceImage
+                : 'file://' + referenceImage,
             }}
+          />
+          <View style={{ height: dimensions[6] }} />
+          <StyledText style={{ textAlign: 'center' }} variant="h3">
+            Turn on full gallery access to use AI picker
+          </StyledText>
+          <View style={{ height: dimensions[4] }} />
+          <StyledText
+            style={{ textAlign: 'center', color: colors.typography.onyx }}
+            variant="b1-m"
           >
-            <StyledText variant="b2-m">WE PROMISE:</StyledText>
-          </View>
-        </View>
-        <View style={{ height: dimensions[4] }} />
-        {promises.map((promise, index) => {
-          return (
-            <View
-              key={index + promise.title}
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                padding: dimensions[4],
-                borderBottomWidth: index === promises.length - 1 ? 0 : 1,
-                borderBottomColor: colors.divider.dividerWhiteDiv,
-              }}
-            >
+            Access to gallery helps our AI to recommend photos for you
+          </StyledText>
+
+          <View style={{ height: dimensions[8] }} />
+
+          <BaseButton
+            label="Allow full access"
+            size="lg"
+            style={{ width: Dimensions.get("window").width * 0.7 }}
+            icon={
               <Image
-                source={promise.image}
-                style={{
-                  width: dimensions[4],
-                  height: dimensions[4],
-                  marginRight: dimensions[4],
-                }}
+                source={require('@images/aiphotopicker/gallery-blank.png')}
+                style={{ width: dimensions[4], height: dimensions[4] }}
               />
-              <StyledText
-                style={{ color: colors.typography.onyx }}
-                variant="b1-m"
-              >
-                {promise.title}
-              </StyledText>
-            </View>
-          );
-        })}
+            }
+            onPress={requestFullGalleryAccess}
+          />
+          <StyledText
+            style={{ textAlign: 'center', color: colors.typography.onyx, marginTop: dimensions[4] }}
+            variant="c1-m"
+          >
+            You can turn it off anytime!
+          </StyledText>
+        </View>
+
       </View>
 
       <View
@@ -275,28 +225,33 @@ const FullGalleryAccess = () => {
           bottom: 0,
           padding: dimensions[5],
           paddingTop: dimensions[4],
-          backgroundColor: colors.background.white,
+          alignItems: "flex-start"
         }}
       >
-        <StyledText
-          style={{ textAlign: 'center', color: colors.typography.onyx }}
-          variant="b1-m"
-        >
-          You can turn it off anytime!
-        </StyledText>
-        <View style={{ height: dimensions[4] }} />
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center" }}>
+          <Image source={require("@assets/images/aiphotopicker/Lock.png")} style={{ width: dimensions[4], height: dimensions[4] }} />
+          <StyledText style={{ color: colors.typography.onyx, marginLeft: dimensions[2] }} variant="b1-m">
+            Your photos stay secure on your device
+          </StyledText>
+        </View>
+        <View style={{ height: 1, backgroundColor: colors.divider.dividerBlueDiv, width: "100%", marginVertical: dimensions[3] }} />
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center" }}>
+          <DeleteIcon
+            color={colors.primary.yaleBlue}
+            size={dimensions[5]}
+            strokeWidth={2}
+          />
+          <StyledText style={{ color: colors.typography.onyx, marginLeft: dimensions[2] }} variant="b1-m">
+            Your sample photo will not be used on your profile.
+          </StyledText>
+        </View>
 
-        <BaseButton
-          label="Allow full access"
-          size="lg"
-          icon={
-            <Image
-              source={require('@images/aiphotopicker/gallery-blank.png')}
-              style={{ width: dimensions[4], height: dimensions[4] }}
-            />
-          }
-          onPress={requestFullGalleryAccess}
-        />
+        <TouchableOpacity style={{ flexDirection: "row", alignItems: "center", marginTop: dimensions[4], justifyContent: "center", width: "100%" }}>
+          <FastImage source={require("@assets/images/chat-screen/linkIcon.webp")} style={{ width: dimensions[4], height: dimensions[4], marginRight: dimensions[2] }} />
+          <StyledText style={{ color: colors.primary.yaleBlue, }}>
+            Learn more
+          </StyledText>
+        </TouchableOpacity>
       </View>
       <BottomModal ref={backToPreviousModalRef}>
         <BackToPreviousModal2

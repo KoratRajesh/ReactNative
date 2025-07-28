@@ -72,22 +72,22 @@ export function getPhototWithFilters(photoData: PhotoData[]) {
 
     // Create quarter filters for this year
     const quarterFilters = {
-      [`Today - ${getQuarterFilter(currentMonth, 3)} ${currentDate}`]:
+      [`Today - ${currentDate} ${getQuarterFilter(currentMonth, 3)}`]:
         [] as PhotoData[],
       [`${currentDate} ${getQuarterFilter(
         currentMonth,
         3
-      )} - ${getQuarterFilter(currentMonth, 6)} ${currentDate}`]:
+      )} - ${currentDate} ${getQuarterFilter(currentMonth, 6)}`]:
         [] as PhotoData[],
       [`${currentDate} ${getQuarterFilter(
         currentMonth,
         6
-      )} - ${getQuarterFilter(currentMonth, 9)} ${currentDate}`]:
+      )} - ${currentDate} ${getQuarterFilter(currentMonth, 9)}`]:
         [] as PhotoData[],
       [`${currentDate} ${getQuarterFilter(
         currentMonth,
         9
-      )} - ${getQuarterFilter(currentMonth, 12)} ${currentDate}`]:
+      )} - $${currentDate} {getQuarterFilter(currentMonth, 12)}`]:
         [] as PhotoData[],
     };
 
@@ -137,25 +137,25 @@ export function getPhototWithFilters(photoData: PhotoData[]) {
         twelveMonthsAgo.setMonth(twelveMonthsAgo.getMonth() - 12);
 
         if (photoDate >= threeMonthsAgo) {
-          quarterKey = `Today - ${getQuarterFilter(
+          quarterKey = `Today - ${currentDate} ${getQuarterFilter(
             currentMonth,
             3
-          )} ${currentDate}`;
+          )}`;
         } else if (photoDate >= sixMonthsAgo) {
           quarterKey = `${currentDate} ${getQuarterFilter(
             currentMonth,
             3
-          )} - ${getQuarterFilter(currentMonth, 6)} ${currentDate}`;
+          )} - ${currentDate} ${getQuarterFilter(currentMonth, 6)}`;
         } else if (photoDate >= nineMonthsAgo) {
           quarterKey = `${currentDate} ${getQuarterFilter(
             currentMonth,
             6
-          )} - ${getQuarterFilter(currentMonth, 9)} ${currentDate}`;
+          )} - ${currentDate} ${getQuarterFilter(currentMonth, 9)}`;
         } else {
           quarterKey = `${currentDate} ${getQuarterFilter(
             currentMonth,
             9
-          )} - ${getQuarterFilter(currentMonth, 12)} ${currentDate}`;
+          )} - ${currentDate} ${getQuarterFilter(currentMonth, 12)}`;
         }
 
         // Add photo to the appropriate quarter

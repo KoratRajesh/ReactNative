@@ -27,7 +27,7 @@ import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import AnimatedLottieView from 'lottie-react-native';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, FlatList, Image, ScrollView, TouchableOpacity, View } from 'react-native';
+import { Animated, FlatList, Image, Pressable, ScrollView, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import SelectDropdown from 'react-native-select-dropdown';
 import Toast from 'react-native-toast-message';
@@ -1343,7 +1343,7 @@ const PhotoItem = React.memo(({
   onPress: () => void;
   onLongPress: () => void;
 }) => (
-  <TouchableOpacity
+  <Pressable
     style={{
       width: `32%`,
       aspectRatio: 0.8,
@@ -1379,7 +1379,7 @@ const PhotoItem = React.memo(({
       source={{ uri: photo.matchedImagePath }}
       style={{ width: '100%', height: '100%' }}
     />
-  </TouchableOpacity>
+  </Pressable>
 ));
 
 const PhotoRow = React.memo(({

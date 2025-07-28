@@ -114,6 +114,8 @@ const AiPhotoPickerInstructions: React.FC = () => {
   const openImagePicker = useCallback(async () => {
 
     try {
+      photoAssistantModalRef.current?.dismiss();
+      setIsTakeSelfiModalVisible(false);
       navigation.navigate('MediaPicker', {
         isOnboarding: false,
         maxLimit: 1,
@@ -139,6 +141,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
     }
   }, [navigateToNextScreen, navigation]);
   const openCamera = useCallback(async () => {
+    photoAssistantModalRef.current?.dismiss();
     setPreviouslyOpened('camera');
 
     if (hasPermission) {
@@ -335,23 +338,24 @@ const AiPhotoPickerInstructions: React.FC = () => {
           <View style={{ height: dimensions[8] }} />
           <BaseButton
             isDisabled={checkFaceAvailablity}
-            label="Pick one from gallery"
+            label="Take a selfie"
             size="lg"
             style={{ width: WINDOW_WIDTH * 0.75 }}
             variant="blue"
             icon={
-              <Image
-                source={require('@images/aiphotopicker/gallery-blank.png')}
-                style={{ width: dimensions[4], height: dimensions[4] }}
-              />
+
+              <Image source={require("@assets/images/aiphotopicker/camera-blank.png")} style={{ width: dimensions[4], height: dimensions[4], tintColor: colors.background.white }} />
             }
-            onPress={openImagePicker}
+            onPress={openCamera}
           />
           <View style={{ height: dimensions[4] }} />
-          <TouchableOpacity style={{ flexDirection: "row", alignItems: "center", justifyContent: "center" }} onPress={openCamera}>
-            <Image source={require("@assets/images/aiphotopicker/camera-blank.png")} style={{ width: dimensions[4], height: dimensions[4] }} />
+          <TouchableOpacity style={{ flexDirection: "row", alignItems: "center", justifyContent: "center" }} onPress={openImagePicker}>
+            <Image
+              source={require('@images/common/gallery.webp')}
+              style={{ width: dimensions[4], height: dimensions[4] }}
+            />
             <StyledText style={{ color: colors.primary.yaleBlue, marginLeft: dimensions[2] }}>
-              Take a selfie
+              Pick one from gallery
             </StyledText>
           </TouchableOpacity>
           <View style={{ height: dimensions[4] }} />
@@ -468,7 +472,7 @@ const InappropriatePhotoModal = ({
         variant="blue"
         icon={
           <Image
-            source={require('@images/aiphotopicker/gallery-blank.png')}
+            source={require('@assets/images/profile-verification-screen/retry.webp')}
             style={{ width: dimensions[4], height: dimensions[4] }}
           />
         }
