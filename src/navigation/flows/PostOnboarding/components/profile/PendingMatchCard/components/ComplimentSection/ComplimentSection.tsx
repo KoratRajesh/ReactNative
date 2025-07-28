@@ -7,7 +7,14 @@ import { IconButton, StyledText } from '@components';
 
 import type { Props } from './types';
 import styles from './styles';
-import { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { ComplimentSectionContext } from '../CardContent/CardContent';
 import { pendingMatchCardScrollEventEmitter } from '../../PendingMatchCard';
 import { useFetchInitData } from '@hooks';
@@ -50,20 +57,13 @@ const ComplimentSection = ({
   const translateY = useRef(new Animated.Value(0)).current;
   const sentences = [`Compliment ${textMap[section]}`, `Use free compliments`];
 
-  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const timeoutRef = useRef<number | null>(null);
   const isScrollIdle = useRef(false);
 
-  const { data: config } = useFetchInitData({
-    select: (data) => data.userAppConfig,
-    notifyOnChangeProps: ['data'],
-  });
-
-  const isFreeComplimneExpire: boolean =
-    (config?.freeComplimentExpiryTime ?? 0) > 0
-      ? Date.now() > config?.freeComplimentExpiryTime
-      : false;
-  const haveFreeCompliment: boolean =
-    (config?.isFreeComplimentAvailable ?? false) && !isFreeComplimneExpire;
+  const { data: config } = useFetchInitData();
+  const haveFreeCompliment = useMemo(() => {
+    return config?.userAppConfig?.isFreeComplimentAvailable ?? false;
+  }, [config?.userAppConfig?.isFreeComplimentAvailable]);
 
   const animateSlide = useCallback(() => {
     setIndex((prev) => (prev + 1) % sentences.length);
@@ -82,6 +82,13 @@ const ComplimentSection = ({
       timeoutRef.current = null;
     }
   };
+
+  useEffect(() => {
+    if (!haveFreeCompliment) {
+      setIndex(0);
+      clearPendingTimeout();
+    }
+  }, [haveFreeCompliment]);
 
   const onScrollStart = useCallback(() => {
     clearPendingTimeout();

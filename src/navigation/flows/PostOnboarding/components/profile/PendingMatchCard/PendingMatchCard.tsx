@@ -465,23 +465,22 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     }, [matchRecBottomSheetRef]);
 
     const freeComplimentAddedSheetRef = useRef<BottomSheetRef>(null);
-    const { data: config } = useFetchInitData({
-      select: (data) => data.userAppConfig,
-      notifyOnChangeProps: ['data'],
-    });
+    const { data: config } = useFetchInitData();
     const { mutate: initData } = useInitDataMutation();
 
-    const isFreeComplimneExpire: boolean =
-      (config?.freeComplimentExpiryTime ?? 0) > 0
-        ? Date.now() > config?.freeComplimentExpiryTime
-        : false;
-    const haveFreeCompliment: boolean =
-      (config?.isFreeComplimentAvailable ?? false) &&
-      !isFreeComplimneExpire &&
-      !(config?.shownFreeComplimentAddedHeader ?? false) &&
-      variant === 'green';
-    const [showFreeCompliment, setShowFreeCompliment] =
-      useState(haveFreeCompliment);
+    const showHeader = useMemo(() => {
+      return (
+        (config?.userAppConfig?.isFreeComplimentAvailable ?? false) &&
+        !(config?.userAppConfig?.shownFreeComplimentAddedHeader ?? false)
+      );
+    }, [
+      config?.userAppConfig?.isFreeComplimentAvailable,
+      config?.userAppConfig?.shownFreeComplimentAddedHeader,
+    ]);
+    const [showFreeCompliment, setShowFreeCompliment] = useState(false);
+    useEffect(() => {
+      setShowFreeCompliment(variant === 'green' && showHeader);
+    }, [showHeader, variant]);
 
     const onPressCloseFreeComp = () => {
       setShowFreeCompliment(false);
