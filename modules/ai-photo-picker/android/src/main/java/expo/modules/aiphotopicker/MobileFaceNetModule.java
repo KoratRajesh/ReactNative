@@ -218,7 +218,7 @@ public class MobileFaceNetModule  {
                             .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_FAST) // Faster processing
                             .setLandmarkMode(FaceDetectorOptions.LANDMARK_MODE_NONE)
                             .setClassificationMode(FaceDetectorOptions.CLASSIFICATION_MODE_NONE)
-                            .setMinFaceSize(0.3f) // Increased minimum face size
+                            .setMinFaceSize(0.15f) // Increased minimum face size
                             .build();
                     faceDetector = FaceDetection.getClient(options);
                 }

@@ -1084,7 +1084,6 @@ const GridComponent = React.memo(({
         })
       );
 
-      console.log(">>assets", assets)
       if (!assets.length) {
         Toast.show({
           type: 'limitToast',
@@ -1143,6 +1142,17 @@ const GridComponent = React.memo(({
         return `item-${index}`;
     }
   }, [])
+  const onViewableItemsChanged = useCallback(({ viewableItems }) => {
+    if (viewableItems?.length > 0 && viewableItems[0]?.item?.type == "year") {
+      setSelectedYear(viewableItems[0].item.year)
+      const quarter = viewableItems.find(item => item.type === 'quarter')
+      if (quarter) {
+        setSelectedQuarter(quarter.quarter)
+      }
+    } else if (viewableItems?.length > 0 && viewableItems[0]?.item?.type == "quarter") {
+      setSelectedQuarter(viewableItems[0].item.quarter)
+    }
+  }, [])
   return (
     <View style={{ flex: 1 }}>
       {renderFilters(processedPhotos)}
@@ -1177,6 +1187,7 @@ const GridComponent = React.memo(({
           paddingBottom: dimensions[20]
         }}
         onScrollToIndexFailed={scrollToIndexFailed}
+        onViewableItemsChanged={onViewableItemsChanged}
       />
 
       <View style={{
