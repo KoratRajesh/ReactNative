@@ -174,26 +174,26 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
     
       let startTime = Date()
       
-      // Clear previous embeddings
+    
       mobileFaceNet.removeEmbeddings()
       
       do {
           // Process input image first
           guard let providedImage = loadImage(from: providedImagePath) else {
-              
+              print(">>compare>> Error loading provided image: ",providedImagePath)
               return []
           }
           
           // Detect and crop face from provided image
           guard let (providedFaceImage, _) = detectAndCropFace(from: providedImage) else {
-             
+             print(">>compare>> Error detecting or cropping face from provided image")
               return []
           }
           
           // Enhance the face image
           let enhancedProvidedFace = enhanceImageWithCoreImage(providedFaceImage)
           let providedFacePath = saveImageToLocal(enhancedProvidedFace)
-          print("providedFacePath", providedFacePath)
+          print(">>compare>> providedFacePath", providedFacePath)
           // Get embeddings for provided face
           let providedFaceEmbeddings = mobileFaceNet.getEmbeddings(from: enhancedProvidedFace)
           referenceFaceEmbeddings = providedFaceEmbeddings
@@ -201,7 +201,7 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
               
               return []
           }
-          print("providedFaceEmbeddings", providedFaceEmbeddings)
+          print(">>compare>> providedFaceEmbeddings", providedFaceEmbeddings)
          
           // Get gallery images
           let galleryScanStartTime = Date()
@@ -507,14 +507,25 @@ private func processImageTask2(_ task: ImageProcessingTask, providedFaceEmbeddin
       } else if path.hasPrefix("ph://") {
           // Handle Photo Library URLs
           return loadImageFromPhotoLibrary(path: path)
-      } else if path.hasPrefix("file://") || path.hasPrefix("content://") {
-          // Handle file URLs
-          guard let url = URL(string: path),
-                let data = try? Data(contentsOf: url),
+      } else if path.hasPrefix("file://") {
+          // Remove "file://" prefix by using URL
+          guard let fileURL = URL(string: path) else {
+              print("Invalid file URL string: \(path)")
+              return nil
+          }
+
+          // For file URLs, use path directly
+          let filePath = fileURL.path
+          print("Attempting to load image from file path: \(filePath)")
+          print("File exists: \(FileManager.default.fileExists(atPath: filePath))")
+
+          guard let data = try? Data(contentsOf: fileURL),
                 let image = UIImage(data: data) else {
+              print("Failed to load image from file path: \(filePath)")
               return nil
           }
           return image
+
       } else {
           // Handle direct base64
           guard let data = Data(base64Encoded: path),

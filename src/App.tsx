@@ -19,6 +19,7 @@ import {
   UIManager,
   View,
 } from 'react-native';
+import AiPhotoPickerModule from '../modules/ai-photo-picker';
 if (__DEV__) {
   import('../reactotron.config');
   LogBox.ignoreAllLogs();
@@ -66,6 +67,13 @@ const App = () => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isInitComplete, userData?.userId]);
+  useEffect(() => {
+    const test = async () => {
+      const result = await AiPhotoPickerModule.getPhotos(testFile);
+      console.log('>>result', result);
+    };
+    test();
+  }, []);
   return (
     <View style={{ flex: 1, backgroundColor: colors.common.white }}>
       <StatusBar
@@ -109,3 +117,6 @@ const HomePageLoadingView = () => {
     </SafeAreaView>
   );
 };
+
+const testFile =
+  'file:///Users/aamir/Library/Developer/CoreSimulator/Devices/F1149A18-DC44-4E9E-942B-B0286C888350/data/Containers/Data/Application/AA2F0A66-3949-457D-8F92-96470B9A6D9F/Library/Caches/ImageManipulator/912BEEA3-EB35-4577-99D8-C440A21D7A81.jpg';
