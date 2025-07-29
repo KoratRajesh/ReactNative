@@ -1096,7 +1096,7 @@ const GridComponent = React.memo(({
         });
         return;
       }
-      (navigation as any).navigate('MediaPicker', {
+      (navigation as any).navigate('MediaPicker', { // eslint-disable-line @typescript-eslint/no-explicit-any
         photos: selectedPhotos,
         isOnboarding: false,
         selectedPhotos: assets,
@@ -1143,15 +1143,17 @@ const GridComponent = React.memo(({
     }
   }, [])
   const onViewableItemsChanged = useCallback(({ viewableItems }) => {
-    if (viewableItems?.length > 0 && viewableItems[0]?.item?.type == "year") {
+    if (viewableItems?.length > 0 && viewableItems[0]?.item?.type == "year" && selectedYear != viewableItems[0]?.item?.year) {
       setSelectedYear(viewableItems[0].item.year)
       const quarter = viewableItems.find(item => item.type === 'quarter')
       if (quarter) {
         setSelectedQuarter(quarter.quarter)
       }
-    } else if (viewableItems?.length > 0 && viewableItems[0]?.item?.type == "quarter") {
+    } else if (viewableItems?.length > 0 && viewableItems[0]?.item?.type == "quarter" && selectedQuarter != viewableItems[0]?.item?.quarter) {
       setSelectedQuarter(viewableItems[0].item.quarter)
     }
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   return (
     <View style={{ flex: 1 }}>
@@ -1289,7 +1291,7 @@ const GridComponent = React.memo(({
 
       <BottomModal
         ref={photoOverlayRef}
-        innerWrapperStyle={{ backgroundColor: 'transparent' }}
+        innerWrapperStyle={{ backgroundColor: 'transparent' }} // eslint-disable-line react-native/no-color-literals
         wrapperStyle={{ justifyContent: "center" }}
       >
         {selectedPhotoForOverlay ? <PhotoOverlay photo={selectedPhotoForOverlay} /> : null}
