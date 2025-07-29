@@ -1,4 +1,4 @@
-import { Dimensions, Modal, View } from 'react-native';
+import { Dimensions, Modal, Pressable, View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import {
   EditIcon,
@@ -23,7 +23,6 @@ import {
   SYEditProfileNudgeProps,
   SyEmptySectionEnum,
   SYFallbackStateProps,
-  SYNoProfileYetProps,
   SYUpgradeNudgeProps,
   SYVerifyProfileNudgeProps,
 } from './types';
@@ -31,7 +30,7 @@ import { useNavigation } from '@react-navigation/native';
 import { SchmoozedYouMatchesScreenNavigationProp } from '../../types';
 import { PurchasableGroupTypes } from '@types';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
-import { AnalyticsManager, EventEnum } from '@managers';
+// import { AnalyticsManager, EventEnum } from '@managers';
 
 const NoSchmoozedYouMatchesLayer = () => {
   const carouselRef = useRef<ICarouselInstance>(null);
@@ -66,14 +65,14 @@ const NoSchmoozedYouMatchesLayer = () => {
   useEffect(() => {
     const cards: SyEmptySectionEnum[] = [];
     if (isFemale) {
-      if (!isProfileVerified) cards.push('verify yourself');
       if (!isProfileComplete) cards.push('edit profile');
+      if (!isProfileVerified) cards.push('verify yourself');
     } else {
       if (!hasPremium) cards.push('upgrade');
-      if (!isProfileComplete) cards.push('edit profile');
       if (!isProfileVerified) cards.push('verify yourself');
+      if (!isProfileComplete) cards.push('edit profile');
     }
-    setNudgeCards(cards);
+    setNudgeCards(cards.slice(0, 3));
   }, [hasPremium, isFemale, isProfileComplete, isProfileVerified]);
 
   const imageUrl = useMemo(() => {
@@ -81,6 +80,7 @@ const NoSchmoozedYouMatchesLayer = () => {
   }, [userData?.userMedia]);
 
   const onPressVerify = () => {
+    logEvent('Verify yourself');
     const retryVerificationAfterTs = userData?.retryVerificationAfterTs ?? 0;
     const verificationState = userData?.verificationState ?? '';
     const hasVerified = userData?.hasAnySuccessfulProfileVerification;
@@ -99,17 +99,6 @@ const NoSchmoozedYouMatchesLayer = () => {
         },
       });
     } else {
-      if (userData?.verificationState === 'REJECTED') {
-        // AnalyticsManager.logEvent({
-        //   eventType: EventEnum.EditProfile,
-        //   eventName: 'Retry Verification Button',
-        // });
-      } else {
-        // AnalyticsManager.logEvent({
-        //   eventType: EventEnum.EditProfile,
-        //   eventName: 'Verify Profile Button',
-        // });
-      }
       navigation.navigate('ProfileVerification', {
         screen: 'VerificationTodos',
       });
@@ -120,15 +109,14 @@ const NoSchmoozedYouMatchesLayer = () => {
     navigation.navigate('Home', { screen: 'MemeSwipe' });
   };
 
-  const logEvent = (cta_shown: string) => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.SchmoozedYouScreen,
-      eventName: 'Empty state opened',
-      properties: {
-        cta_shown,
-      },
-    });
+  const logEvent = (eventName: string) => {
+    console.log('===>> ', eventName);
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.SchmoozedYouScreen,
+    //   eventName: eventName,
+    // });
   };
+
   const onPressEditProfile = useCallback(() => {
     logEvent('Edit profile');
     navigation.navigate('UserProfile', {
@@ -170,6 +158,51 @@ const NoSchmoozedYouMatchesLayer = () => {
     );
   };
 
+  const logEmptyStateEvent = (cta_shown: string) => {
+    console.log('Auto', ' <<===>> ', cta_shown);
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.SchmoozedYouScreen,
+    //   eventName: 'Empty state opened',
+    //   properties: {
+    //     cta_shown,
+    //   },
+    // });
+  };
+
+  const prevIndexRef = useRef(-1);
+  const onProgressChange = (_, absoluteProgress: number) => {
+    const rawIndex = carouselRef.current?.getCurrentIndex?.();
+    if (rawIndex === undefined || nudgeCards.length === 0) return;
+    const currentIndex = rawIndex % nudgeCards.length;
+    if (
+      absoluteProgress > 0.5 &&
+      currentIndex !== undefined &&
+      currentIndex !== prevIndexRef.current
+    ) {
+      prevIndexRef.current = currentIndex;
+      setIndex(currentIndex);
+
+      if (currentIndex < nudgeCards.length) {
+        const item = nudgeCards[currentIndex];
+        if (item === 'edit profile') logEmptyStateEvent('Edit profile');
+        if (item === 'upgrade') logEmptyStateEvent('Upgrade to premium');
+        if (item === 'verify yourself') logEmptyStateEvent('Verify yourself');
+      }
+    }
+  };
+
+  // const onSnapToItem = (index: number) => {
+  //   setIndex(index);
+  // };
+
+  // const panGesture = Gesture.Pan()
+  //   .onBegin(() => {
+  //     console.log('===> 👉 onBegin');
+  //   })
+  //   .onFinalize(() => {
+  //     console.log('===> 👉 onFinalize');
+  //   });
+
   return (
     <>
       <Show
@@ -182,19 +215,21 @@ const NoSchmoozedYouMatchesLayer = () => {
         }
       >
         <View style={styles.noMatchesWrapper}>
-          <NoProfileYetHeader isFemale={isFemale} />
+          <NoProfileYetHeader />
           <View style={styles.cardWrapper}>
+            {/* <GestureDetector gesture={panGesture}> */}
             <Carousel
               ref={carouselRef}
               autoPlay={nudgeCards.length > 1}
               autoPlayInterval={5000}
-              data={nudgeCards.slice(0, 3)}
+              data={nudgeCards}
               enabled={nudgeCards.length > 1}
-              height={300}
+              height={264}
               renderItem={renderInfoCardItem}
               width={Dimensions.get('screen').width - 40}
-              onSnapToItem={(index) => setIndex(index)}
+              onProgressChange={onProgressChange}
             />
+            {/* </GestureDetector> */}
             {nudgeCards?.length > 1 && (
               <View style={styles.bulletsWrap}>
                 {nudgeCards.map((item, i) => (
@@ -204,11 +239,11 @@ const NoSchmoozedYouMatchesLayer = () => {
                       styles.bullet,
                       {
                         backgroundColor:
-                          i != index
-                            ? colors.typography.vampireBlack
-                            : colors.primary.yaleBlue,
-                        opacity: i != index ? 0.2 : 1,
-                        width: i != index ? 4 : 6,
+                          i === index
+                            ? colors.primary.yaleBlue
+                            : colors.typography.vampireBlack,
+                        opacity: i === index ? 1 : 0.2,
+                        width: i === index ? 6 : 4,
                       },
                     ]}
                   />
@@ -229,7 +264,7 @@ const NoSchmoozedYouMatchesLayer = () => {
   );
 };
 
-const NoProfileYetHeader = ({ isFemale }: SYNoProfileYetProps) => {
+const NoProfileYetHeader = () => {
   return (
     <View style={styles.topSectionWrap}>
       <LinearGradient
@@ -242,9 +277,7 @@ const NoProfileYetHeader = ({ isFemale }: SYNoProfileYetProps) => {
         style={styles.matchesIcon}
       />
       <StyledText style={styles.topSectionInfo} variant="b2-m">
-        {isFemale
-          ? `No profiles yet. You’ll see them when someone Schmooze-es back`
-          : `No profiles yet. You’ll see them when someone Schmooze-es you first`}
+        No profiles yet. You’ll see them when someone Schmooze-es you first
       </StyledText>
     </View>
   );
@@ -277,6 +310,7 @@ const VerifyProfileNudgeView = ({
             source={require('@images/schmoozed-you-matches-screen/verification-empty.webp')}
             style={styles.nudgeImage}
           />
+          <Pressable style={styles.overlayButton} onPress={onPressVerify} />
         </View>
       }
       title={
@@ -315,11 +349,15 @@ const EditProfileNudgeView = ({
             source={require('@images/schmoozed-you-matches-screen/completion-empty.webp')}
             style={styles.nudgeImage}
           />
+          <Pressable
+            style={styles.overlayButton}
+            onPress={onPressEditProfile}
+          />
         </View>
       }
       title={
         isFemale
-          ? 'Catch the attention of quality matches! Add more than just photos'
+          ? 'Catch the attention of quality matches! Add more than just photos.'
           : 'Complete your profile to boost your match chances'
       }
     />
@@ -339,11 +377,14 @@ const UpgradeNudgeView = ({ onPressUpgrade }: SYUpgradeNudgeProps) => {
         />
       }
       header={
-        <FastImage
-          resizeMode="contain"
-          source={require('@images/schmoozed-you-matches-screen/premium-empty.webp')}
-          style={styles.nudgeImage}
-        />
+        <View>
+          <FastImage
+            resizeMode="contain"
+            source={require('@images/schmoozed-you-matches-screen/premium-empty.webp')}
+            style={styles.nudgeImage}
+          />
+          <Pressable style={styles.overlayButton} onPress={onPressUpgrade} />
+        </View>
       }
     />
   );
@@ -356,6 +397,17 @@ const FallbackEmptyState = ({
   const isMemeExhausted = useIsMemeExhausted();
   const showSwipeMemes = isFemale && !isMemeExhausted;
 
+  useEffect(() => {
+    console.log('===>> Fallback Empty State');
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.SchmoozedYouScreen,
+    //   eventName: 'Empty state opened',
+    //   properties: {
+    //     cta_shown: showSwipeMemes ? 'Swipe memes' : 'none',
+    //   },
+    // });
+  }, []);
+
   return (
     <View style={styles.fallbackWrap}>
       <FastImage
@@ -366,27 +418,25 @@ const FallbackEmptyState = ({
       <Show
         when={showSwipeMemes}
         fallback={
-          <View style={{ gap: 4 }}>
-            <StyledText style={styles.fallbackTitle} variant="h3">
-              Likes you
+          <View style={{ gap: 8 }}>
+            <StyledText style={styles.fallbackTitle} variant="b1">
+              No likes yet
             </StyledText>
             <StyledText style={styles.fallbackInfo} variant="b2-m">
-              when someone Schmooze-es your profile, you’ll find them here
+              When someone Schmooze-es your profile, you’ll find them here
             </StyledText>
           </View>
         }
       >
-        <View style={{ gap: 20, alignItems: 'center' }}>
-          <View style={{ gap: 8 }}>
-            <StyledText style={styles.fallbackMemeSwipeTitle} variant="b1">
-              No likes right now
-            </StyledText>
-            <FastImage
-              resizeMode="contain"
-              source={require('@images/match-recommendation-screen/heart-divider-blue.webp')}
-              style={styles.heartDivider}
-            />
-          </View>
+        <View style={{ gap: 16, alignItems: 'center' }}>
+          <StyledText style={styles.fallbackMemeSwipeTitle} variant="b1">
+            No likes yet
+          </StyledText>
+          <FastImage
+            resizeMode="contain"
+            source={require('@images/match-recommendation-screen/heart-divider-blue.webp')}
+            style={styles.heartDivider}
+          />
           <StyledText style={styles.fallbackMemeSwipeInfo} variant="b1-m">
             Keep swiping memes to get a quality match
           </StyledText>
@@ -406,7 +456,14 @@ const CommonEmptyCard = ({ title, header, button }: SYCommonEmptyProps) => {
     <View style={styles.emptyCardWrap}>
       {header}
       <View style={styles.emptyCardInside}>
-        <StyledText style={styles.emptyCardTitle}>{title}</StyledText>
+        <View
+          style={{
+            flex: 1,
+            justifyContent: 'center',
+          }}
+        >
+          <StyledText style={styles.emptyCardTitle}>{title}</StyledText>
+        </View>
         {button}
       </View>
     </View>

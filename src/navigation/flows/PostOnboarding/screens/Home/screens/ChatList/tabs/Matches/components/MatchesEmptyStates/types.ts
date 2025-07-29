@@ -34,5 +34,6 @@ export type ChVerifyProfileNudgeProps = {
 
 export type ChFallbackStateProps = {
   onPressSwipeMemes: () => void;
+  onPressSeeWhoLikes: () => void;
   isFemale: boolean;
 };

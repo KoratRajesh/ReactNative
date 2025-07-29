@@ -146,15 +146,7 @@ const NewMatchesSection = () => {
       return null;
     }
     const navigateToChatScreen = () => {
-      navigation.navigate('ChatMessages', {
-        screen: 'NonCSChatMessagesList',
-        params: {
-          chatRoomId: item.chatRoomId,
-          lastMessage: item.lastMessageDetails,
-          createdOn: item.createdOn,
-          usermatchType: chatRoomDetails.u1MatchActionType,
-        },
-      });
+      setIsModalVisible(false);
     };
 
     return (
@@ -305,7 +297,7 @@ const AskAINudgeTooltip = ({ onClose, onTapAsk }: AskAiTooltipProps) => {
       <Pressable style={styles.askAIWrap} onPress={onTapAsk}>
         <BotIcon color={colors.primary.blueShadesBlue_4} strokeWidth={1} />
         <StyledText
-          style={{ color: colors.typography.vampireBlack, flex: 1 }}
+          style={{ color: colors.typography.vampireBlack }}
           variant="b2-m"
         >
           {`Not sure what to text?`}

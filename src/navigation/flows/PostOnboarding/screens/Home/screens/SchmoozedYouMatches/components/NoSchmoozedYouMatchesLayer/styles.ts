@@ -12,11 +12,13 @@ const styles = StyleSheet.create({
   },
   cardWrapper: {
     flex: 1,
+    gap: dimensions[6],
     justifyContent: 'center',
   },
   emptyCardInside: {
     alignItems: 'center',
-    gap: dimensions[4],
+    flex: 1,
+    gap: dimensions[3],
   },
   emptyCardTitle: {
     color: colors.typography.vampireBlack,
@@ -24,7 +26,7 @@ const styles = StyleSheet.create({
   },
   emptyCardWrap: {
     flex: 1,
-    gap: dimensions[6],
+    gap: dimensions[3],
   },
   fallbackIcon: {
     alignSelf: 'center',
@@ -44,14 +46,14 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   fallbackTitle: {
-    color: colors.typography.vampireBlack,
+    color: colors.typography.blueDisabled_2,
     textAlign: 'center',
   },
   fallbackWrap: {
     flex: 1,
     gap: dimensions[3],
     justifyContent: 'center',
-    paddingHorizontal: dimensions[10],
+    paddingHorizontal: dimensions[5],
   },
   heartDivider: {
     alignSelf: 'center',
@@ -60,7 +62,7 @@ const styles = StyleSheet.create({
   },
   matchesIcon: {
     aspectRatio: 1,
-    height: dimensions[4],
+    height: dimensions[5],
   },
   noMatchesWrapper: {
     flex: 1,
@@ -79,6 +81,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     height: 160,
   },
+  overlayButton: {
+    alignSelf: 'center',
+    aspectRatio: 1,
+    height: '100%',
+    position: 'absolute',
+  },
   topSectionBg: StyleSheet.absoluteFillObject,
   topSectionInfo: {
     color: colors.typography.onyx,
@@ -88,7 +96,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.sm,
     borderWidth: borderWidths.normal,
     flexDirection: 'row',
-    gap: dimensions[2],
+    gap: dimensions[1],
     marginTop: dimensions[5],
     overflow: 'hidden',
     padding: dimensions[2],

@@ -12,11 +12,13 @@ const styles = StyleSheet.create({
   },
   cardWrapper: {
     flex: 1,
+    gap: dimensions[6],
     justifyContent: 'center',
   },
   emptyCardInside: {
     alignItems: 'center',
-    gap: dimensions[4],
+    flex: 1,
+    gap: dimensions[3],
   },
   emptyCardTitle: {
     color: colors.typography.vampireBlack,
@@ -24,7 +26,7 @@ const styles = StyleSheet.create({
   },
   emptyCardWrap: {
     flex: 1,
-    gap: dimensions[6],
+    gap: dimensions[3],
   },
   fallbackIcon: {
     alignSelf: 'center',
@@ -39,13 +41,9 @@ const styles = StyleSheet.create({
     color: colors.typography.vampireBlack,
     textAlign: 'center',
   },
-  fallbackTitle: {
-    color: colors.typography.vampireBlack,
-    textAlign: 'center',
-  },
   fallbackWrap: {
     flex: 1,
-    gap: 12,
+    gap: dimensions[6],
     justifyContent: 'center',
   },
   heartDivider: {
@@ -74,6 +72,12 @@ const styles = StyleSheet.create({
   nudgeMaskWrap: {
     alignItems: 'center',
     height: 160,
+  },
+  overlayButton: {
+    alignSelf: 'center',
+    aspectRatio: 1,
+    height: '100%',
+    position: 'absolute',
   },
   topSectionBg: StyleSheet.absoluteFillObject,
   topSectionInfo: {

@@ -1,44 +1,44 @@
-import { AnalyticsManager, EventEnum } from '@managers';
+// import { AnalyticsManager, EventEnum } from '@managers';
 import {
   ConversationsSection,
   MatchesEmptyStates,
   NewMatchesSection,
 } from './components';
-import { Modal, RefreshControl, ScrollView } from 'react-native';
+import { RefreshControl, ScrollView } from 'react-native';
 import { Show } from '@components';
 import { useCallback, useEffect, useState } from 'react';
 import { useChatListQuery } from '@hooks';
 
-import { ChatListScreenNavigationProp } from '../../types';
-import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
+// import { ChatListScreenNavigationProp } from '../../types';
+// import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import type { Props } from './types';
-import { PurchasableGroupTypes } from '@types';
+// import { PurchasableGroupTypes } from '@types';
 import styles from './styles';
-import { useNavigation } from '@react-navigation/native';
+// import { useNavigation } from '@react-navigation/native';
 import { useRealm } from '@realm/react';
 
 const MatchesTab = ({ maxVisibleConversations }: Props) => {
-  const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
-  const [type, setType] = useState<PurchasableGroupTypes | ''>('');
-  const [invoiceTitle, setInvoiceTitle] = useState('');
+  // const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
+  // const [type, setType] = useState<PurchasableGroupTypes | ''>('');
+  // const [invoiceTitle, setInvoiceTitle] = useState('');
 
   const [chatRoomBooleans, setChatRoomBooleans] = useState({
     hasMatches: false,
     hasOutreach: false,
   });
-  const navigation = useNavigation<ChatListScreenNavigationProp>();
+  // const navigation = useNavigation<ChatListScreenNavigationProp>();
 
-  const onPaymentSuccess = (
-    type: PurchasableGroupTypes | '',
-    label: string,
-    didBuySomething: boolean
-  ) => {
-    if (didBuySomething) {
-      setType(type);
-      setInvoiceTitle(label);
-      setIsInvoiceModalVisible(true);
-    }
-  };
+  // const onPaymentSuccess = (
+  //   type: PurchasableGroupTypes | '',
+  //   label: string,
+  //   didBuySomething: boolean
+  // ) => {
+  //   if (didBuySomething) {
+  //     setType(type);
+  //     setInvoiceTitle(label);
+  //     setIsInvoiceModalVisible(true);
+  //   }
+  // };
 
   // const navigateToMatchGuide = () => {
   //   // AnalyticsManager.logEvent({
@@ -56,21 +56,21 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
   //   navigation.navigate('Home', { screen: 'SchmoozedYou' });
   // };
 
-  const navigateToCompliments = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.ChatsScreen,
-      eventName: 'Compliments',
-    });
-    navigation.navigate('Monetization', {
-      screen: 'Pricing',
-      params: {
-        groupType: 'COMPLIMENT',
-        isSwipeable: true,
-        onSuccess: onPaymentSuccess,
-        source: 'Empty Chats Tab',
-      },
-    });
-  };
+  // const navigateToCompliments = () => {
+  //   AnalyticsManager.logEvent({
+  //     eventType: EventEnum.ChatsScreen,
+  //     eventName: 'Compliments',
+  //   });
+  //   navigation.navigate('Monetization', {
+  //     screen: 'Pricing',
+  //     params: {
+  //       groupType: 'COMPLIMENT',
+  //       isSwipeable: true,
+  //       onSuccess: onPaymentSuccess,
+  //       source: 'Empty Chats Tab',
+  //     },
+  //   });
+  // };
 
   const [refreshing, setRefreshing] = useState(false);
 
@@ -143,17 +143,14 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
         }
       >
         <NewMatchesSection />
-        <ConversationsSection
-          maxVisibleCount={maxVisibleConversations}
-          navigateToCompliments={navigateToCompliments}
-        />
-        <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>
+        <ConversationsSection maxVisibleCount={maxVisibleConversations} />
+        {/* <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>
           <PaymentInvoiceModal
             title={invoiceTitle}
             type={type}
             onClose={() => setIsInvoiceModalVisible(false)}
           />
-        </Modal>
+        </Modal> */}
       </ScrollView>
     </Show>
   );

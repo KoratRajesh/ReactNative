@@ -33,7 +33,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const ArchivedChatsScreen = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
-  const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
+  const wrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
   const bottomStyle = { paddingBottom: Math.max(bottom, dimensions[10]) };
   const realm = useRealm();
 
@@ -219,11 +219,18 @@ const NonEmptyChatsCard = ({ list, onTilePress }: NonEmptyChatsCardProps) => {
       </Pressable>
     );
   };
+  const divider = () => {
+    return (
+      <View style={{ paddingHorizontal: 20 }}>
+        <ChatRoomTileDivider />
+      </View>
+    );
+  };
 
   return (
     <View style={[styles.card, styles.nonEmptyCard]}>
       <FlashList
-        ItemSeparatorComponent={ChatRoomTileDivider}
+        ItemSeparatorComponent={divider}
         data={list}
         estimatedItemSize={dimensions[21]}
         renderItem={({ item }) => {

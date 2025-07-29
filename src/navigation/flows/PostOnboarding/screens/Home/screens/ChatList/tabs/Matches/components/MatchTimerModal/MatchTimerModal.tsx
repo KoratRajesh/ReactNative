@@ -14,7 +14,7 @@ const MatchTimerModal = ({ onClose, children, pageY }: Props) => {
     <View style={styles.wrapper}>
       <Pressable style={styles.backgroundWrapper} onPress={onClose} />
       <View style={[styles.innerWrapper, { top: pageY - 11 }]}>
-        <View>{children}</View>
+        <Pressable onPress={onClose}>{children}</Pressable>
         <View style={{}}>
           <View style={styles.topTipWrapper}>
             <Tip

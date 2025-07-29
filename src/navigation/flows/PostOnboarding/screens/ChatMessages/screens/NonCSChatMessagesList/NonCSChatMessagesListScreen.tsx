@@ -314,6 +314,14 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     (user) => user.userId === selfData?.userId
   ) as ChatRoomUser[];
 
+  const selfUserInfo = selfUserData?.[0];
+  const isFirstTimeOpen =
+    !selfUserInfo ||
+    !selfUserInfo.lastReadTime ||
+    selfUserInfo.lastReadTime <= 0;
+  const isEmpty = data?.isEmpty ?? true;
+  const showAiPickupline = !isFirstTimeOpen && isEmpty;
+
   const selfUserId = selfData?.userId ?? -1;
   const name = otherUserData?.firstName ?? '';
   const avatarUrl = otherUserData?.profilePicUrl ?? '';
@@ -1121,6 +1129,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
               otherUserName={otherUserData?.firstName ?? ''}
               scrollToIndexOrOffset={scrollToIndexOrOffset}
               selfId={selfUserId}
+              showAiPickupline={showAiPickupline}
               usermatchType={route.params.usermatchType}
               openPickupLineSheet={() => {
                 Keyboard.dismiss();

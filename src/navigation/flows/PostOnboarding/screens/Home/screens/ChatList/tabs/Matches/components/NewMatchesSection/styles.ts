@@ -6,16 +6,18 @@ const iconBg = '#D9D9D9';
 
 const styles = StyleSheet.create({
   askAIWrap: {
+    alignItems: 'center',
     backgroundColor: colors.common.white,
     borderRadius: 8,
     flexDirection: 'row',
-    gap: 4,
+    gap: dimensions[2],
     marginHorizontal: 20,
+    marginRight: 'auto',
     padding: 8,
   },
   datesIcon: {
     aspectRatio: 1,
-    height: dimensions[5.5],
+    height: dimensions[5],
   },
   heading: { color: colors.typography.vampireBlack },
   introOuter: {
