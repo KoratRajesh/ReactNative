@@ -327,6 +327,7 @@ interface UserAppConfig {
     cardShownDate: string;
     cardShownCount: number;
   };
+  shownAskAiTooltipInNewMatch: boolean;
 }
 
 interface Chat {

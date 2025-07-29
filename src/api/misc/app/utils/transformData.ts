@@ -380,6 +380,8 @@ const transformInitData = (rawData: Init_Raw) => {
         rawData.user_app_config.shownInsightTabTooltip ?? false,
       shownInsightTabIntro:
         rawData.user_app_config.shownInsightTabIntro ?? false,
+      shownAskAiTooltipInNewMatch:
+        rawData.user_app_config.shownAskAiTooltipInNewMatch ?? false,
     },
     cancelSubscription: rawData.cancel_subscription,
     isInstagramConnectEnabled: rawData.is_instagram_connect_enabled ?? false,

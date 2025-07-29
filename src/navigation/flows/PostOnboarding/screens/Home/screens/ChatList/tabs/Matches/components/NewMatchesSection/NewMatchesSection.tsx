@@ -24,15 +24,21 @@ import { useRealm } from '@realm/react';
 import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
 import Tip from '@components/oasis/Tooltip/Tip';
+import { AskAiTooltipProps } from './types';
 
 const NewMatchesSection = () => {
   const navigation = useNavigation<ChatListScreenNavigationProp>();
   const { mutate } = useInitDataMutation();
+  const { data: initData } = useFetchInitData();
 
   const isFocused = useIsFocused();
 
   const realm = useRealm();
   const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
+
+  const shownAskAiTooltipInNewMatch = useMemo(() => {
+    return initData?.userAppConfig?.shownAskAiTooltipInNewMatch ?? false;
+  }, [initData?.userAppConfig?.shownAskAiTooltipInNewMatch]);
 
   useEffect(() => {
     const messageObject = realm.objects('Chatroom');
@@ -225,7 +231,11 @@ const NewMatchesSection = () => {
     }
   };
 
-  const onPressCloseAskAI = () => {};
+  const onPressCloseAskAI = () => {
+    mutate({
+      shownAskAiTooltipInNewMatch: true,
+    });
+  };
 
   return (
     <>
@@ -257,32 +267,12 @@ const NewMatchesSection = () => {
               showsHorizontalScrollIndicator={false}
             />
           </View>
-          <View style={{ top: -8 }}>
-            <View style={{ left: 48 }}>
-              <Tip color={colors.common.white} size={8} tipPosition="up" />
-            </View>
-            <Pressable style={styles.askAIWrap} onPress={onPressAskAI}>
-              <BotIcon
-                color={colors.primary.blueShadesBlue_4}
-                strokeWidth={1}
-              />
-              <StyledText
-                style={{ color: colors.typography.vampireBlack, flex: 1 }}
-                variant="b2-m"
-              >
-                {`Not sure what to text?`}
-                <StyledText
-                  style={{ color: colors.primary.blueShadesBlue_4 }}
-                  variant="b2-m"
-                >
-                  {` Ask Schmooze AI`}
-                </StyledText>
-              </StyledText>
-              <Pressable onPress={onPressCloseAskAI}>
-                <CrossIcon color={colors.typography.tDisabled} />
-              </Pressable>
-            </Pressable>
-          </View>
+          <Show when={!shownAskAiTooltipInNewMatch}>
+            <AskAINudgeTooltip
+              onClose={onPressCloseAskAI}
+              onTapAsk={onPressAskAI}
+            />
+          </Show>
         </View>
       </Show>
       <Modal transparent visible={isModalVisible ? isFocused : false}>
@@ -300,6 +290,37 @@ const NewMatchesSection = () => {
         </MatchTimerModal>
       </Modal>
     </>
+  );
+};
+
+const AskAINudgeTooltip = ({ onClose, onTapAsk }: AskAiTooltipProps) => {
+  // const { data: userInfo } = useUserDetailsQuery();
+  // const isFemale = userInfo?.gender === 'Female';
+
+  return (
+    <View style={{ top: -8 }}>
+      <View style={{ left: 48 }}>
+        <Tip color={colors.common.white} size={8} tipPosition="up" />
+      </View>
+      <Pressable style={styles.askAIWrap} onPress={onTapAsk}>
+        <BotIcon color={colors.primary.blueShadesBlue_4} strokeWidth={1} />
+        <StyledText
+          style={{ color: colors.typography.vampireBlack, flex: 1 }}
+          variant="b2-m"
+        >
+          {`Not sure what to text?`}
+          <StyledText
+            style={{ color: colors.primary.blueShadesBlue_4 }}
+            variant="b2-m"
+          >
+            {` Ask Schmooze AI`}
+          </StyledText>
+        </StyledText>
+        <Pressable onPress={onClose}>
+          <CrossIcon color={colors.typography.tDisabled} />
+        </Pressable>
+      </Pressable>
+    </View>
   );
 };
 

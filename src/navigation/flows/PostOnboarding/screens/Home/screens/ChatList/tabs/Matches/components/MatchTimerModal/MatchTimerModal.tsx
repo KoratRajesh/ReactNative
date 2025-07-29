@@ -9,6 +9,7 @@ import styles from './styles';
 import { Props } from './types';
 
 const MatchTimerModal = ({ onClose, children, pageY }: Props) => {
+  const title = 'New matches will expire in 48 hrs if no one sends a message';
   return (
     <View style={styles.wrapper}>
       <Pressable style={styles.backgroundWrapper} onPress={onClose} />
@@ -35,7 +36,7 @@ const MatchTimerModal = ({ onClose, children, pageY }: Props) => {
               colorVariant="b2-m"
               coloredWords={['48 hrs']}
               style={{ flex: 1 }}
-              text="New matches expire in 48 hrs if no one sends a message"
+              text={title}
               variant="b2-m"
             />
           </View>
