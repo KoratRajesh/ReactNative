@@ -85,6 +85,7 @@ import Toast from 'react-native-toast-message';
 import firestore from '@react-native-firebase/firestore';
 import styles from './styles';
 import { useBothUserDetails } from './hooks';
+import useHideReadReceiptSecondNudgeMutation from '@hooks/chatData/useHideReadReceiptSecondNudgeMutation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
@@ -287,7 +288,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const { mutate: weMetMutate } = useWeMetMutation();
   const { mutate: hideReadReceiptContainerMutate } =
     useHideReadReceiptContainerMutation();
-
+  const { mutate: hideReadReceiptSecondNudgeMutate } =
+    useHideReadReceiptSecondNudgeMutation();
   const [isDateSafetyModalVisible, setIsDateSafetyModalVisible] =
     useState(false);
 
@@ -320,6 +322,18 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     !data?.shownReadReceiptPrompt?.includes(selfUserId) &&
     !!data?.lastMessageDetails &&
     !isReadReceiptEnabled;
+
+  const showSecondReadReceiptNudge =
+    !!data &&
+    canBuyReadReceipt &&
+    !data?.shownReadReceiptSecondNudge?.includes(selfUserId) &&
+    !!data?.lastMessageDetails &&
+    data.lastMessageDetails.senderId === selfUserId &&
+    Date.now() - data.lastMessageDetails.createdAt > 1000 * 60 * 60 * 1 &&
+    !isReadReceiptEnabled &&
+    !showReadReceiptContainer &&
+    Date.now() - (data?.readReceiptPromptTimestamps?.[selfUserId] ?? 0) >
+      1000 * 60 * 60 * 24;
 
   const navigateToPrevScreen = () => {
     lastReadMutate({
@@ -892,11 +906,18 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     hideReadReceiptContainerMutate({ chatRoomId: chatRoomId });
   };
 
+  const hideReadReceiptSecondNudge = () => {
+    hideReadReceiptSecondNudgeMutate({ chatRoomId: chatRoomId });
+  };
+
   const onPressReadReceiptCross = () => {
     // logChatroomEvents({
     //   eventName: 'Dismiss Read Receipts',
     // });
     hideReadReceiptContainer();
+    if (showSecondReadReceiptNudge) {
+      hideReadReceiptSecondNudge();
+    }
     if (userAppConfig && userAppConfig.showReadReceiptGuide) {
       setReadReceiptGuideVisible(true);
       initDataMutate({
@@ -939,9 +960,14 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     }, 1000);
   };
   const onPressGetReadReceipt = () => {
-    logChatroomEvents({
-      eventName: 'Get Read Receipts - Floating v2',
-    });
+    if (showSecondReadReceiptNudge) {
+      logChatroomEvents({
+        eventName: 'Get Read Receipts - Second Nudge',
+      });
+    } else
+      logChatroomEvents({
+        eventName: 'Get Read Receipts - Floating v2',
+      });
 
     hideReadReceiptContainer();
     onPressActivateReadReceipt();
@@ -1169,13 +1195,21 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                 }
               >
                 <View style={{ marginBottom: 4 }}>
-                  <Show when={showReadReceiptContainer}>
+                  <Show
+                    when={
+                      showReadReceiptContainer || showSecondReadReceiptNudge
+                    }
+                  >
                     <ReadReceiptContainer
                       onPressCrossIcon={onPressReadReceiptCross}
                       onPressGetReadReceipt={onPressGetReadReceipt}
                     />
                   </Show>
-                  <Show when={!showReadReceiptContainer}>
+                  <Show
+                    when={
+                      !showReadReceiptContainer && !showSecondReadReceiptNudge
+                    }
+                  >
                     <SchmoozeSafetyBox
                       navigateToCsChatroom={navigateToCsChatroom}
                     />
