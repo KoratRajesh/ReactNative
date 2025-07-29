@@ -1,12 +1,12 @@
 import { MARGIN } from '@components/shared/SortableList/config';
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   card: {
     aspectRatio: 1,
     borderColor: colors.divider.dividerBlueDiv,
-    borderRadius: dimensions[3],
+    borderRadius: borderRadii.md,
     borderStyle: 'solid',
     flex: 1,
     justifyContent: 'center',
@@ -15,19 +15,19 @@ const styles = StyleSheet.create({
   },
   crossButton: {
     position: 'absolute',
-    right: -3,
+    right: -4,
     top: -4,
   },
   image: {
     borderColor: colors.divider.dividerBlueDiv,
-    borderRadius: dimensions[3],
+    borderRadius: borderRadii.md,
     flex: 1,
   },
   incognitoTitle: { height: 32, width: 28 },
   incognitoView: {
     alignItems: 'center',
     backgroundColor: colors.primary.blueShadesBlue_10,
-    borderRadius: 12,
+    borderRadius: borderRadii.md,
     flexDirection: 'row',
     gap: 12,
     marginHorizontal: dimensions[3],

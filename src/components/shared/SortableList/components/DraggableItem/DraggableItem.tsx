@@ -17,10 +17,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   animationConfig,
-  COL,
   getNewIndex,
   getPosition,
-  SIZE,
+  MARGIN,
 } from '../../config';
 import { Props } from './types';
 import { useMemo } from 'react';
@@ -38,24 +37,28 @@ const Item = ({
   isEditingEnabled,
   onActivated,
   cardAspectRatio = 1,
+  cardInRow = 2,
 }: Props) => {
   const inset = useSafeAreaInsets();
   const containerHeight =
     Dimensions.get('window').height - inset.top - inset.bottom;
-  const contentHeight = (Object.keys(positions.value).length / COL) * SIZE;
+
+  const SIZE = Dimensions.get('window').width / cardInRow - MARGIN;
+  const contentHeight =
+    (Object.keys(positions.value).length / cardInRow) * SIZE;
   const isGestureActive = useSharedValue(false);
   const isScaleActive = useSharedValue(false);
 
   const position = useMemo(() => {
-    return getPosition(positions.value[id]!, cardAspectRatio);
-  }, [cardAspectRatio, id, positions.value]);
+    return getPosition(positions.value[id]!, cardAspectRatio, cardInRow);
+  }, [cardAspectRatio, cardInRow, id, positions.value]);
   const translateX = useSharedValue(position.x);
   const translateY = useSharedValue(position.y);
 
   useAnimatedReaction(
     () => positions.value[id]!,
     (newIndex) => {
-      const pos = getPosition(newIndex, cardAspectRatio);
+      const pos = getPosition(newIndex, cardAspectRatio, cardInRow);
       translateX.value = withTiming(pos.x, animationConfig);
       translateY.value = withTiming(pos.y, animationConfig);
     }
@@ -88,7 +91,8 @@ const Item = ({
         const newIndex = getNewIndex(
           translateX.value,
           translateY.value,
-          totalPositions
+          totalPositions,
+          cardInRow
         );
 
         // 2. We swap the positions
@@ -133,7 +137,11 @@ const Item = ({
       }
     },
     onEnd: () => {
-      const newPosition = getPosition(positions.value[id]!, cardAspectRatio);
+      const newPosition = getPosition(
+        positions.value[id]!,
+        cardAspectRatio,
+        cardInRow
+      );
       runOnJS(onDragEnd)(positions.value);
       isGestureActive.value = false;
       isScaleActive.value = false;

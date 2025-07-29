@@ -82,22 +82,21 @@ const PhotoAssistantModalV2 = () => {
       <View
         style={{
           alignItems: 'center',
-          borderTopLeftRadius: 20,
-          borderTopRightRadius: 20,
           flexDirection: 'row',
-          padding: 16,
+          paddingTop: dimensions[4],
+          paddingHorizontal: dimensions[4],
+          gap: dimensions[1],
         }}
       >
         <Image
           resizeMode="contain"
           source={require('@assets/images/Onboarding/bulb-icon.webp')}
           style={{
-            width: dimensions[3],
-            height: dimensions[3],
-            marginRight: dimensions[2],
+            width: dimensions[3.5],
+            aspectRatio: 1,
           }}
         />
-        <StyledText variant="h3">Tips for picking better photos</StyledText>
+        <StyledText variant="h4">Tips for picking better photos</StyledText>
       </View>
 
       <FlatList
@@ -127,36 +126,32 @@ const PhotoAssistantModalV2 = () => {
 };
 
 export default PhotoAssistantModalV2;
+
 type SingleCardProps = {
   title: string;
   image: string;
 };
-const SingleCard = ({ title, image }: SingleCardProps) => {
+
+const SingleCard = ({ image, title }: SingleCardProps) => {
   return (
-    <View style={{ overflow: 'hidden' }}>
-      <View
-        style={{
-          width: 220,
-          height: 219,
-          padding: dimensions[4],
-          backgroundColor: colors.divider.dividerWhiteDiv,
-          alignItems: 'center',
-          justifyContent: 'center',
-          borderRadius: borderRadii.md,
-        }}
-      >
+    <View
+      key={title}
+      style={{
+        aspectRatio: 1,
+        backgroundColor: colors.divider.dividerWhiteDiv,
+        borderRadius: borderRadii.md,
+        width: 220,
+      }}
+    >
+      <View style={styles.itemDataWrapper}>
         <FastImage
+          resizeMode="cover"
           source={{ uri: image }}
-          style={{ width: '95%', height: '90%', borderRadius: borderRadii.md }}
+          style={styles.image}
         />
-        <View style={{ alignItems: 'flex-start', width: '100%' }}>
-          <StyledText
-            style={{ textAlign: 'left', marginTop: dimensions[2] }}
-            variant="h4"
-          >
-            {title}
-          </StyledText>
-        </View>
+        <StyledText numberOfLines={1} style={styles.titleText}>
+          {title}
+        </StyledText>
       </View>
     </View>
   );

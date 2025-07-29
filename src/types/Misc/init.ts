@@ -319,6 +319,7 @@ interface UserAppConfig {
   shownInsightTabTooltip: boolean;
   shownInsightTabIntro: boolean;
   isFreeComplimentAvailable: boolean;
+  freeComplimentExpiryTime: number;
   shownFreeComplimentAddedHeader: boolean;
   freeComplimentCardShownCount: number;
   freeComplimentCardShownDate: string;

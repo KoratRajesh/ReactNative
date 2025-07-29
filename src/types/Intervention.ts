@@ -38,5 +38,6 @@ export interface ModalMeta {
     insight_data?: MemeInsightRaw;
     direction?: string;
     highlighted_words?: string[];
+    expiry_time?: number;
   };
 }

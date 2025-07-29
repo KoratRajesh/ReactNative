@@ -4,24 +4,30 @@ import FastImage from '@d11/react-native-fast-image';
 import * as Haptics from 'expo-haptics';
 import { useSharedValue } from 'react-native-reanimated';
 
-import { borderWidths } from '@foundation';
+import { borderWidths, colors } from '@foundation';
 import { UserMedia } from '@types';
 import { useAppAssets, useFetchInitData, useUserDetailsQuery } from '@hooks';
 
-import { Show, SortableList } from '@components';
+import { PlusIcon, Show, SortableList, TopNavIconButton } from '@components';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 import { areObjectsEqual } from '@utils';
 
 import { styles } from './styles';
 
-import type { EditButtonProps, Props, RenderCardProps } from './types';
+import type {
+  EditButtonProps,
+  PlusButtonProps,
+  Props,
+  RenderCardProps,
+} from './types';
 import { Positions } from '@components/shared/SortableList/config';
 import {
   MainPhotoTag,
   // PhotoPlaceHolder,
 } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/components';
 import Svg, { Path } from 'react-native-svg';
+import AnimatedLottieView from 'lottie-react-native';
 
 const UserMediaGrid = ({
   selectedPhotos,
@@ -55,8 +61,8 @@ const UserMediaGrid = ({
 
   const dataToRender = useCallback(() => {
     const selectedPhotosArray = Array.from(selectedPhotos);
-    //Ensure 5 cards
-    while (selectedPhotosArray.length < 5) {
+    //Ensure 6 cards
+    while (selectedPhotosArray.length < 6) {
       selectedPhotosArray.push([
         placeholder ?? '',
         {
@@ -159,6 +165,8 @@ const UserMediaGrid = ({
   return (
     <View style={{ marginLeft: 10 }}>
       <SortableList
+        cardAspectRatio={3 / 4}
+        cardInRow={3}
         isEditingEnabled={!isLoading}
         positions={positions}
         onDragEnd={shuffleImages}
@@ -218,7 +226,7 @@ RenderCardProps) => {
         <EditButton onPress={editImage} />
       </Show>
       <Show when={photoData?.status !== 'success'}>
-        <PlusButton onPressPlusBotton={onPressPlus} />
+        <PlusButton picState={photoData} onPressPlusBotton={onPressPlus} />
       </Show>
       {/* <Show
         when={
@@ -251,32 +259,34 @@ const EditButton = ({ onPress }: EditButtonProps) => {
     </TouchableOpacity>
   );
 };
-const PlusButton = ({
-  onPressPlusBotton,
-}: {
-  onPressPlusBotton: () => void;
-}) => {
+const PlusButton = ({ onPressPlusBotton, picState }: PlusButtonProps) => {
   return (
-    <TouchableOpacity style={styles.newAddButton} onPress={onPressPlusBotton}>
-      <Svg fill="none" height="13" viewBox="0 0 13 13" width="13">
-        <Path
-          d="M6.5 2V11"
-          stroke="white"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="1.6"
+    <View style={styles.plusButton}>
+      <Show
+        when={picState.status === 'loading'}
+        fallback={
+          <TopNavIconButton
+            hideBorder
+            withBackground
+            colorScheme="blue"
+            icon={<PlusIcon color={colors.common.white} size={12} />}
+            size="sm"
+            onPress={onPressPlusBotton}
+          />
+        }
+      >
+        <AnimatedLottieView
+          autoPlay
+          loop
+          cacheComposition={false}
+          source={require('@lottie/common/loader.json')}
+          style={styles.loader}
         />
-        <Path
-          d="M2 6.5H11"
-          stroke="white"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="1.6"
-        />
-      </Svg>
-    </TouchableOpacity>
+      </Show>
+    </View>
   );
 };
+
 /*const EditButton = ({ onPress }: EditButtonProps) => {
   return (
     <View style={styles.crossButton}>
