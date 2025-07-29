@@ -79,12 +79,15 @@ const PriceCard = ({
   }, [validityCount]);
 
   const discountToRender = useMemo(() => {
+    if (isOfferActive && flow != 'offer') {
+      return `${plan.discountPercentage}% OFF`;
+    }
     return plan.discountPercentage
       ? `${flow !== 'offer' ? 'SAVE ' : ''}${plan.discountPercentage}%${
           flow === 'offer' ? ' OFF' : ''
         }`
       : '';
-  }, [plan.discountPercentage, flow]);
+  }, [plan.discountPercentage, flow, isOfferActive]);
 
   const priceToRender = useMemo(() => {
     if (!plan.pricePerUnit) return `₹ ${plan.price}`;
