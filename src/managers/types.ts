@@ -308,5 +308,5 @@ export enum EventEnum {
   IntroProfileRating = 'Intro: profile rating',
   MemeExhaustion = 'Meme Exhaustion',
 
-  PopularProfile = 'Popular Profile V4',
+  PopularProfile = 'Popular Profile V5',
 }

@@ -1,11 +1,11 @@
 import {
-  BaseButton,
   BottomModal,
   BottomModalRef,
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
   ForwardIcon,
+  PrimaryButton,
   ScreenFrame,
   Show,
   StyledText,
@@ -21,10 +21,10 @@ import {
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Dimensions, Modal, Pressable, View } from 'react-native';
+import { Alert, Modal, Pressable, View } from 'react-native';
 import {
   PhotoAssistantModal,
-  PhotoPicker,
+  UploadingOptionsModal,
 } from '../PhotoUploadWrapper/components';
 
 import FastImage from '@d11/react-native-fast-image';
@@ -92,7 +92,7 @@ const RejectedPhotoUploadScreen = ({
   const [isModalVisible, setIsModalVisible] = useState(false);
   const firstPlusClickRef = useRef(true);
 
-  const bottomSheetRef = useRef<BottomSheetRef>(null);
+  const optionsBottomSheetRef = useRef<BottomSheetRef>(null);
   const photoAssistantModalRef = useRef<BottomModalRef>(null);
 
   const { data: userData } = useUserDetailsQuery({
@@ -207,7 +207,8 @@ const RejectedPhotoUploadScreen = ({
       logEvent('Photo guide appeared');
       return;
     }
-    bottomSheetRef.current?.present();
+    // bottomSheetRef.current?.present();
+    optionsBottomSheetRef.current?.present();
     setOperation('ADD');
     return;
   };
@@ -242,11 +243,11 @@ const RejectedPhotoUploadScreen = ({
                   position: 'absolute',
                   height: 24,
                   width: 24,
-                  top: 125,
-                  left: Dimensions.get('screen').width / 2 - 30,
+                  top: 108,
+                  alignSelf: 'center',
                 }}
               />
-              <View style={{ gap: 12 }}>
+              <View>
                 <StyledText style={{ textAlign: 'center' }} variant="h3">
                   {userData?.incognitoStatus
                     ? 'Even to browse incognito, you need to add a real photo'
@@ -279,9 +280,9 @@ const RejectedPhotoUploadScreen = ({
               </View>
             </Show> */}
               <View style={{ width: '100%' }}>
-                <BaseButton
-                  icon={<UploadIcon />}
-                  label="Upload your photo"
+                <PrimaryButton
+                  icon={<UploadIcon color={colors.common.white} />}
+                  label="Upload clear photo"
                   onPress={onClickUpload}
                 />
               </View>
@@ -369,7 +370,7 @@ const RejectedPhotoUploadScreen = ({
                   onPress={navigateToCSChatRoom}
                 />
               </View>
-              <View style={{ height: dimensions[10] }} />
+              <View style={{ height: dimensions[8] }} />
             </Show>
           </View>
           <PhotoGuideLines />
@@ -382,21 +383,17 @@ const RejectedPhotoUploadScreen = ({
         >
           <PhotoApprovalModal onSubmit={marchForward} />
         </Modal>
-        <BottomSheet ref={bottomSheetRef}>
-          <View style={styles.bottomSheet}>
-            <StyledText>Add Photos from</StyledText>
-            <PhotoPicker
-              fromBottomSheet
-              cameraPress={() => {
-                onCameraPress();
-                navigatePhotoUplaod();
-              }}
-              galleryPress={() => {
-                onGalleryPress();
-                navigatePhotoUplaod();
-              }}
-            />
-          </View>
+        <BottomSheet ref={optionsBottomSheetRef}>
+          <UploadingOptionsModal
+            onCameraPress={() => {
+              onCameraPress();
+              navigatePhotoUplaod();
+            }}
+            onGalleryPress={() => {
+              onGalleryPress();
+              navigatePhotoUplaod();
+            }}
+          />
         </BottomSheet>
         <BottomModal ref={photoAssistantModalRef}>
           <PhotoAssistantModal
@@ -439,7 +436,7 @@ const PhotoGuideLines = () => {
               key={index}
               style={{
                 justifyContent: 'space-between',
-                alignItems: 'space-between',
+                alignItems: 'center',
                 paddingVertical: dimensions[4],
                 width: 92,
               }}

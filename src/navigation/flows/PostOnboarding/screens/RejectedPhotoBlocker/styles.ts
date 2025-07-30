@@ -1,4 +1,4 @@
-import { colors, dimensions } from '@foundation';
+import { dimensions } from '@foundation';
 import { Dimensions, StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -12,11 +12,9 @@ const styles = StyleSheet.create({
   cardWrapper: {
     alignItems: 'center',
     alignSelf: 'center',
-    backgroundColor: colors.common.white,
-    borderRadius: 12,
-    gap: dimensions[3],
+    borderRadius: 20,
+    gap: dimensions[6],
     justifyContent: 'center',
-    padding: dimensions[5],
     width: Dimensions.get('screen').width - 40,
   },
   countContainer: {
@@ -27,14 +25,12 @@ const styles = StyleSheet.create({
   },
   csButton: {
     aspectRatio: 1 / 1,
-
     elevation: 10,
-
     height: dimensions[13],
     position: 'absolute',
     right: dimensions[3],
   },
-  incognitoText: { alignSelf: 'center', marginTop: dimensions[2] },
+  incognitoText: { alignSelf: 'center', marginTop: dimensions[4] },
   warningIcon: {
     height: 32,
     left: Dimensions.get('screen').width / 2 + 20,

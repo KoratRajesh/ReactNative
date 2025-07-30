@@ -1,4 +1,4 @@
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -11,8 +11,8 @@ const styles = StyleSheet.create({
   flatlistContainer: { gap: 12, paddingVertical: 16 },
   grayText: { color: colors.typography.onyx },
   image: {
-    aspectRatio: 1.55,
-    borderRadius: 12,
+    aspectRatio: 1.186,
+    borderRadius: borderRadii.sm,
     width: '100%',
   },
   innerWrapper: {
@@ -20,27 +20,27 @@ const styles = StyleSheet.create({
     paddingBottom: dimensions[2],
   },
   itemDataWrapper: {
-    gap: 12,
-    paddingHorizontal: 12,
-    paddingTop: 12,
+    gap: dimensions[3],
+    padding: dimensions[2],
     position: 'absolute',
   },
   itemWrapper: {
-    aspectRatio: 0.85,
-    borderRadius: dimensions[4],
-    width: 273,
+    aspectRatio: 0.92,
+    backgroundColor: colors.divider.dividerWhiteDiv,
+    borderRadius: borderRadii.md,
+    width: 220,
   },
-  safelyTitle: { color: colors.primary.yaleBlue },
+  safelyTitle: { color: colors.typography.vampireBlack },
   scrollView: { gap: 12, paddingHorizontal: 16 },
-  textWrapper: { gap: 8 },
+  titleText: { color: colors.typography.onyx },
   topWrapper: {
-    backgroundColor: colors.primary.blueShadesBlue_10,
+    backgroundColor: colors.monoVariants.chillGrey_1,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
+    gap: dimensions[1],
     padding: 16,
   },
-  whiteText: { color: colors.common.white },
-  wrapper: { gap: dimensions[4], paddingBottom: dimensions[6] },
+  wrapper: { gap: dimensions[5], paddingBottom: dimensions[6] },
 });
 
 export default styles;
