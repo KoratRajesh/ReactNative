@@ -10,25 +10,21 @@ import ObjectBox
 // objectbox: entity
 class ImageEmbedding {
     public var id: Id = 0
-    public var name:String = ""
-    public var galleryFacePath:String = ""
-    public var galleryImagePath:String = ""
-    public var providedImagePath:String = ""
-    public var providedFacePath:String = ""
+    public var name: String = ""
+    public var galleryImagePath: String = ""
+    public var photoTimestamp: Int64 = 0
     
-  // objectbox:hnswIndex: dimensions=512, distanceType="cosine"
-  var embeddings: [Float]? = []
-  var createdAt:Date = Date.now
+    // objectbox: hnswIndex: dimensions=512, distanceType="dotProduct"
+    var embeddings: [Float]? = []
+    var createdAt: Date = Date.now
     
     init() {} // Used by ObjectBox
     
-  init(id: Id = 0,name:String,galleryFacePath:String,galleryImagePath:String,providedImagePath:String,providedFacePath:String, embeddings: [Float]?, createdAt:Date) {
+    init(id: Id = 0, name: String, galleryImagePath: String, photoTimestamp: Int64, embeddings: [Float]?, createdAt: Date) {
         self.id = id
         self.name = name
-        self.galleryFacePath = galleryFacePath
         self.galleryImagePath = galleryImagePath
-        self.providedImagePath = providedImagePath
-        self.providedFacePath = providedFacePath
+        self.photoTimestamp = photoTimestamp
         self.embeddings = embeddings
         self.createdAt = createdAt
     }

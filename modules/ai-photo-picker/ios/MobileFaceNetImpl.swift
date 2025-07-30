@@ -163,6 +163,28 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
         print(error)
     }
 }
+    
+    func isFaceAvailable(imagePath: String) -> Bool {
+        do {
+            // Load the image
+            guard let image = loadImage(from: imagePath) else {
+                print("Failed to load image from path: \(imagePath)")
+                return false
+            }
+            
+            // Detect and crop face
+            guard let (_, _) = detectAndCropFace(from: image) else {
+                print("No face detected in image: \(imagePath)")
+                return false
+            }
+            
+            return true
+        } catch {
+            print("Error checking face availability: \(error)")
+            return false
+        }
+    }
+
   
   // MARK: - TurboModule Methods
 
@@ -192,8 +214,6 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
           
           // Enhance the face image
           let enhancedProvidedFace = enhanceImageWithCoreImage(providedFaceImage)
-          let providedFacePath = saveImageToLocal(enhancedProvidedFace)
-          print(">>compare>> providedFacePath", providedFacePath)
           // Get embeddings for provided face
           let providedFaceEmbeddings = mobileFaceNet.getEmbeddings(from: enhancedProvidedFace)
           referenceFaceEmbeddings = providedFaceEmbeddings
@@ -205,13 +225,13 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
          
           // Get gallery images
           let galleryScanStartTime = Date()
-          let imagePaths = getTopImagePaths()
+          let imagePathsWithTimestamps = getTopImagePaths()
           let timeTakenToScanGallery = Date().timeIntervalSince(galleryScanStartTime)
-          print("Found \(imagePaths.count) gallery images")
+          print("Found \(imagePathsWithTimestamps.count) gallery images")
           
           // Initialize producer-consumer architecture
           let config = ProcessingConfig()
-          progressTracker = ProgressTracker(totalImages: imagePaths.count)
+          progressTracker = ProgressTracker(totalImages: imagePathsWithTimestamps.count)
           
           // Setup queues
           taskQueue = BoundedBlockingQueue<ImageProcessingTask>(capacity: 200)
@@ -220,7 +240,7 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
           
           // Emit initial progress event
           let initialProgressData: [String: Any] = [
-              "totalImages": imagePaths.count,
+              "totalImages": imagePathsWithTimestamps.count,
               "numProducers": config.numProducers,
               "numConsumers": config.numConsumers,
               "taskQueueSize": config.taskQueueSize,
@@ -228,14 +248,12 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
               "status": "started"
           ]
         emitProgressEvent(eventName: "FaceComparisonStarted", data: initialProgressData)
-        totalImagesToProcess = imagePaths.count
+        totalImagesToProcess = imagePathsWithTimestamps.count
           // Start processing
           shouldStopProcessing = false
           startProcessing(
-              imagePaths: imagePaths,
+              imagePathsWithTimestamps: imagePathsWithTimestamps,
               providedFaceEmbeddings: providedFaceEmbeddings,
-              providedImagePath: providedImagePath,
-              providedFacePath: providedFacePath,
               config: config
           )
           
@@ -265,7 +283,7 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
           let responseData = buildResponseData(
               results: results,
               totalTime: Date().timeIntervalSince(startTime),
-              totalImagesProcessed: imagePaths.count,
+              totalImagesProcessed: imagePathsWithTimestamps.count,
               timeToGetDataFromDb: timeToGetDataFromDb,
               timeToScanGallery: timeTakenToScanGallery
           )
@@ -295,10 +313,8 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
   
   // MARK: - Producer-Consumer Processing
   private func startProcessing(
-      imagePaths: [String],
+      imagePathsWithTimestamps: [(String, Int64)],
       providedFaceEmbeddings: [Float],
-      providedImagePath: String,
-      providedFacePath: String,
       config: ProcessingConfig
   ) {
       guard let processingGroup = processingGroup else { return }
@@ -308,11 +324,9 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
           processingGroup.enter()
           DispatchQueue.global(qos: .userInitiated).async {
               self.produceTasks2(
-                  imagePaths: imagePaths,
+                  imagePathsWithTimestamps: imagePathsWithTimestamps,
                   producerId: i,
-                  numProducers: config.numProducers,
-                  providedImagePath: providedImagePath,
-                  providedFacePath: providedFacePath
+                  numProducers: config.numProducers
               )
               print("producer \(i) completed leaving")
               processingGroup.leave()
@@ -342,24 +356,22 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
   }
   
   private func produceTasks2(
-    imagePaths: [String],
+    imagePathsWithTimestamps: [(String, Int64)],
     producerId: Int,
-    numProducers: Int,
-    providedImagePath: String,
-    providedFacePath: String
+    numProducers: Int
 ) {
     
-    for i in stride(from: producerId, to: imagePaths.count, by: numProducers) {
+    for i in stride(from: producerId, to: imagePathsWithTimestamps.count, by: numProducers) {
         guard !shouldStopProcessing || !(totalImagesProcessed >= totalImagesToProcess) else { 
             print("Producer \(producerId) stopped due to shouldStopProcessing")
             break 
         }
         
+        let (imagePath, photoTimestamp) = imagePathsWithTimestamps[i]
         let task = ImageProcessingTask(
-            imagePath: imagePaths[i],
+            imagePath: imagePath,
             index: i,
-            providedImagePath: providedImagePath,
-            providedFacePath: providedFacePath
+            photoTimestamp: photoTimestamp
         )
         
         // Use bounded queue with timeout
@@ -401,8 +413,7 @@ private func consumeTasks2(consumerId: Int, providedFaceEmbeddings: [Float]) {
             processingTime: processingTime,
             success: result.success,
             error: result.error,
-            providedImagePath: task.providedImagePath,
-            providedFacePath: task.providedFacePath,
+            photoTimestamp: task.photoTimestamp,
             similarityScore: result.similarityScore
         )
         
@@ -427,32 +438,28 @@ private func consumeTasks2(consumerId: Int, providedFaceEmbeddings: [Float]) {
 }
 
 // Helper function to process individual image tasks
-private func processImageTask2(_ task: ImageProcessingTask, providedFaceEmbeddings: [Float]) -> (embeddings: [Float], facePath: String, success: Bool, error: String?, similarityScore: Float) {
+private func processImageTask2(_ task: ImageProcessingTask, providedFaceEmbeddings: [Float]) -> (embeddings: [Float], facePath: String, success: Bool, error: String?, similarityScore: Float, photoTimestamp: Int64) {
     do {
         // Load image from path (handle both ph:// and file:// URLs)
         guard let image = loadImage(from: task.imagePath) else {
-            return ([], "", false, "Failed to load image", 0.0)
+            return ([], "", false, "Failed to load image", 0.0, task.photoTimestamp)
         }
         
         // Detect and crop face
         guard let (faceImage, _) = detectAndCropFace(from: image) else {
-            return ([], "", false, "No face detected", 0.0)
+            return ([], "", false, "No face detected", 0.0, task.photoTimestamp)
         }
         
         // Enhance face image
         let enhancedFaceImage = enhanceImageWithCoreImage(faceImage)
-        
-        // Save face image locally
-        let facePath = saveImageToLocal(enhancedFaceImage)
-        print("facePath", facePath)
-        // Get embeddings using FaceNet
+
         guard let mobileFaceNet = mobileFaceNet else {
-            return ([], facePath, false, "FaceNet model not loaded", 0.0)
+            return ([], "", false, "FaceNet model not loaded", 0.0, task.photoTimestamp)
         }
         
         let embeddings = mobileFaceNet.getEmbeddings(from: enhancedFaceImage)
         guard !embeddings.isEmpty else {
-            return ([], facePath, false, "Failed to extract embeddings", 0.0)
+            return ([], "", false, "Failed to extract embeddings", 0.0, task.photoTimestamp)
         }
         
         // Calculate similarity score
@@ -462,17 +469,15 @@ private func processImageTask2(_ task: ImageProcessingTask, providedFaceEmbeddin
         mobileFaceNet.storeEmbedding(
             "gallery",
             task.imagePath,
-            facePath,
-            task.providedImagePath,
-            task.providedFacePath,
             embeddings,
+            task.photoTimestamp,
             0.0 // processing time will be set by caller
         )
         
-        return (embeddings, facePath, true, nil, similarityScore)
+        return (embeddings, "", true, nil, similarityScore, task.photoTimestamp)
         
     } catch {
-        return ([], "", false, error.localizedDescription, 0.0)
+        return ([], "", false, error.localizedDescription, 0.0, task.photoTimestamp)
     }
 }
   private func calculateSimilarity(embeddings1: [Float], embeddings2: [Float]) -> Float {
@@ -738,25 +743,7 @@ private func processImageTask2(_ task: ImageProcessingTask, providedFaceEmbeddin
 //        return UIImage(cgImage: enhancedCGImage)
 //    }
   
-  private func saveImageToLocal(_ image: UIImage) -> String {
-      guard let data = image.jpegData(compressionQuality: 0.9) else { return "" }
-      
-      let documentsPath = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-      let faceImagesPath = documentsPath.appendingPathComponent("face_images")
-      
-      // Create directory if it doesn't exist
-      try? FileManager.default.createDirectory(at: faceImagesPath, withIntermediateDirectories: true)
-      
-      let filename = "face_\(Int(Date().timeIntervalSince1970 * 1000)).jpg"
-      let fileURL = faceImagesPath.appendingPathComponent(filename)
-      
-      do {
-          try data.write(to: fileURL)
-          return fileURL.path
-      } catch {
-          return ""
-      }
-  }
+
   private func enhanceImageWithCoreImage(_ image: UIImage) -> UIImage {
   guard let ciImage = CIImage(image: image) else { return image }
   
@@ -777,8 +764,8 @@ private func processImageTask2(_ task: ImageProcessingTask, providedFaceEmbeddin
   return UIImage(cgImage: cgImage)
 }
   // MARK: - Gallery Access
-  private func getTopImagePaths() -> [String] {
-      var imagePaths: [String] = []
+  private func getTopImagePaths() -> [(String, Int64)] {
+      var imagePaths: [(String, Int64)] = []
   let maxImages = MAX_IMAGES
   var totalCount = 0
   var skippedCount = 0
@@ -827,9 +814,10 @@ private func processImageTask2(_ task: ImageProcessingTask, providedFaceEmbeddin
               continue
           }
           
-          // Get the asset identifier as the path
+          // Get the asset identifier as the path and photo timestamp
           let assetPath = "ph://\(asset.localIdentifier)"
-          imagePaths.append(assetPath)
+          let photoTimestamp = Int64(asset.creationDate?.timeIntervalSince1970 ?? 0)
+          imagePaths.append((assetPath, photoTimestamp))
           totalCount += 1
       }
   }
@@ -844,7 +832,7 @@ private func processImageTask2(_ task: ImageProcessingTask, providedFaceEmbeddin
       
       // Skip if already added from camera roll
       let assetPath = "ph://\(asset.localIdentifier)"
-      if imagePaths.contains(assetPath) {
+      if imagePaths.contains(where: { $0.0 == assetPath }) {
           continue
       }
       
@@ -858,7 +846,8 @@ private func processImageTask2(_ task: ImageProcessingTask, providedFaceEmbeddin
           continue
       }
       
-      imagePaths.append(assetPath)
+      let photoTimestamp = Int64(asset.creationDate?.timeIntervalSince1970 ?? 0)
+      imagePaths.append((assetPath, photoTimestamp))
       totalCount += 1
   }
   
@@ -943,9 +932,6 @@ private func processImageTask2(_ task: ImageProcessingTask, providedFaceEmbeddin
   ) -> [String: Any] {
       let responseArray = results.map { result in
           [
-              "providedFacePath": result.providedFacePath,
-              "matchedFacePath": result.matchedFacePath,
-              "providedImagePath": result.providedImagePath,
               "matchedImagePath": result.matchedImagePath,
               "score": String(result.similarityScore),
               "timeTakenToProcessEachImageInSec": String(result.processingTime),
@@ -989,10 +975,8 @@ private func processImageTask2(_ task: ImageProcessingTask, providedFaceEmbeddin
               mobileFaceNet?.storeEmbedding(
                   "gallery",
                   result.imagePath,
-                  result.facePath,
-                  result.providedImagePath,
-                  result.providedFacePath,
                   result.embeddings,
+                  result.photoTimestamp,
                   result.processingTime
               )
           }
@@ -1005,15 +989,13 @@ private func processImageTask2(_ task: ImageProcessingTask, providedFaceEmbeddin
 class ImageProcessingTask {
     let imagePath: String
     let index: Int
-    let providedImagePath: String
-    let providedFacePath: String
+    let photoTimestamp: Int64
     let timestamp: TimeInterval
     
-    init(imagePath: String, index: Int, providedImagePath: String, providedFacePath: String) {
+    init(imagePath: String, index: Int, photoTimestamp: Int64) {
         self.imagePath = imagePath
         self.index = index
-        self.providedImagePath = providedImagePath
-        self.providedFacePath = providedFacePath
+        self.photoTimestamp = photoTimestamp
         self.timestamp = Date().timeIntervalSince1970
     }
 }
@@ -1026,11 +1008,10 @@ class ProcessingResult {
     let processingTime: TimeInterval
     let success: Bool
     let error: String?
-    let providedImagePath: String
-    let providedFacePath: String
+    let photoTimestamp: Int64
     let similarityScore: Float
     
-    init(imagePath: String, index: Int, embeddings: [Float], facePath: String, processingTime: TimeInterval, success: Bool, error: String?, providedImagePath: String, providedFacePath: String, similarityScore: Float) {
+    init(imagePath: String, index: Int, embeddings: [Float], facePath: String, processingTime: TimeInterval, success: Bool, error: String?, photoTimestamp: Int64, similarityScore: Float) {
         self.imagePath = imagePath
         self.index = index
         self.embeddings = embeddings
@@ -1038,8 +1019,7 @@ class ProcessingResult {
         self.processingTime = processingTime
         self.success = success
         self.error = error
-        self.providedImagePath = providedImagePath
-        self.providedFacePath = providedFacePath
+        self.photoTimestamp = photoTimestamp
         self.similarityScore = similarityScore
     }
 }
@@ -1145,14 +1125,11 @@ class FaceNet {
         for (imagePath, storedEmbedding) in storedEmbeddings {
             let similarity = tensorFlowManager.calculateSimilarity(embeddings1: embeddings, embeddings2: storedEmbedding)
             
-            // Create a placeholder result - you'll need to store more metadata
+            // Create a result with the matched image path
             let result = EmbeddingResult(
-                providedFacePath: "", // You'll need to store this
-                matchedFacePath: imagePath,
-                providedImagePath: "", // You'll need to store this
                 matchedImagePath: imagePath,
                 similarityScore: similarity,
-                processingTime: 0.0 // You'll need to store this
+                processingTime: 0.0
             )
             
             results.append(result)
@@ -1165,17 +1142,15 @@ class FaceNet {
     func storeEmbedding(
         _ type: String,
         _ galleryImagePath: String,
-        _ galleryFacePath: String,
-        _ providedImagePath: String,
-        _ providedFacePath: String,
         _ embeddings: [Float],
+        _ photoTimestamp: Int64,
         _ processingTime: TimeInterval
     ) {
         // Store embeddings with metadata
-        let key = "\(galleryImagePath)_\(galleryFacePath)"
+        let key = galleryImagePath
         storedEmbeddings[key] = embeddings
         do {
-            try SharedObjectBoxManager.saveImageEmbedding(ImageEmbedding(name: "", galleryFacePath: galleryFacePath, galleryImagePath: galleryImagePath, providedImagePath: providedImagePath, providedFacePath: providedFacePath, embeddings: embeddings, createdAt: Date()))
+            try SharedObjectBoxManager.saveImageEmbedding(ImageEmbedding(name: "", galleryImagePath: galleryImagePath, photoTimestamp: photoTimestamp, embeddings: embeddings, createdAt: Date()))
             print(
                 "saved to object box"
             )
@@ -1199,9 +1174,6 @@ class FaceNet {
 }
 
 struct EmbeddingResult {
-    let providedFacePath: String
-    let matchedFacePath: String
-    let providedImagePath: String
     let matchedImagePath: String
     let similarityScore: Float
     let processingTime: TimeInterval

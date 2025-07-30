@@ -29,15 +29,13 @@ extension ImageEmbedding: ObjectBox.EntityInspectable {
         let entityBuilder = try modelBuilder.entityBuilder(for: ImageEmbedding.self, id: 1, uid: 6104801715135556352)
         try entityBuilder.addProperty(name: "id", type: PropertyType.long, flags: [.id], id: 1, uid: 4599184384934883328)
         try entityBuilder.addProperty(name: "name", type: PropertyType.string, id: 2, uid: 8576977897140435712)
-        try entityBuilder.addProperty(name: "galleryFacePath", type: PropertyType.string, id: 3, uid: 6093534050048012032)
         try entityBuilder.addProperty(name: "galleryImagePath", type: PropertyType.string, id: 4, uid: 6327014885590235904)
-        try entityBuilder.addProperty(name: "providedImagePath", type: PropertyType.string, id: 5, uid: 6035193522446120704)
-        try entityBuilder.addProperty(name: "providedFacePath", type: PropertyType.string, id: 6, uid: 347170846624222976)
+        try entityBuilder.addProperty(name: "photoTimestamp", type: PropertyType.long, id: 9, uid: 5116204079889069824)
         try entityBuilder.addProperty(name: "embeddings", type: PropertyType.floatVector, flags: [.indexed], id: 7, uid: 6566321252323989504, indexId: 1, indexUid: 2239386923453451264)
-            .hnswParams(dimensions: 512, neighborsPerNode: nil, indexingSearchCount: nil, flags: nil, distanceType: HnswDistanceType.cosine, reparationBacklinkProbability: nil, vectorCacheHintSizeKB: nil)
+            .hnswParams(dimensions: 512, neighborsPerNode: nil, indexingSearchCount: nil, flags: nil, distanceType: HnswDistanceType.dotProduct, reparationBacklinkProbability: nil, vectorCacheHintSizeKB: nil)
         try entityBuilder.addProperty(name: "createdAt", type: PropertyType.date, id: 8, uid: 2435400645536025344)
 
-        try entityBuilder.lastProperty(id: 8, uid: 2435400645536025344)
+        try entityBuilder.lastProperty(id: 9, uid: 5116204079889069824)
     }
 }
 
@@ -58,26 +56,14 @@ extension ImageEmbedding {
     ///
     /// You may want to use this in queries to specify fetch conditions, for example:
     ///
-    ///     box.query { ImageEmbedding.galleryFacePath.startsWith("X") }
-    internal static var galleryFacePath: Property<ImageEmbedding, String, Void> { return Property<ImageEmbedding, String, Void>(propertyId: 3, isPrimaryKey: false) }
-    /// Generated entity property information.
-    ///
-    /// You may want to use this in queries to specify fetch conditions, for example:
-    ///
     ///     box.query { ImageEmbedding.galleryImagePath.startsWith("X") }
     internal static var galleryImagePath: Property<ImageEmbedding, String, Void> { return Property<ImageEmbedding, String, Void>(propertyId: 4, isPrimaryKey: false) }
     /// Generated entity property information.
     ///
     /// You may want to use this in queries to specify fetch conditions, for example:
     ///
-    ///     box.query { ImageEmbedding.providedImagePath.startsWith("X") }
-    internal static var providedImagePath: Property<ImageEmbedding, String, Void> { return Property<ImageEmbedding, String, Void>(propertyId: 5, isPrimaryKey: false) }
-    /// Generated entity property information.
-    ///
-    /// You may want to use this in queries to specify fetch conditions, for example:
-    ///
-    ///     box.query { ImageEmbedding.providedFacePath.startsWith("X") }
-    internal static var providedFacePath: Property<ImageEmbedding, String, Void> { return Property<ImageEmbedding, String, Void>(propertyId: 6, isPrimaryKey: false) }
+    ///     box.query { ImageEmbedding.photoTimestamp > 1234 }
+    internal static var photoTimestamp: Property<ImageEmbedding, Int64, Void> { return Property<ImageEmbedding, Int64, Void>(propertyId: 9, isPrimaryKey: false) }
     /// Generated entity property information.
     ///
     /// You may want to use this in queries to specify fetch conditions, for example:
@@ -117,14 +103,6 @@ extension ObjectBox.Property where E == ImageEmbedding {
     ///
     /// You may want to use this in queries to specify fetch conditions, for example:
     ///
-    ///     box.query { .galleryFacePath.startsWith("X") }
-
-    internal static var galleryFacePath: Property<ImageEmbedding, String, Void> { return Property<ImageEmbedding, String, Void>(propertyId: 3, isPrimaryKey: false) }
-
-    /// Generated entity property information.
-    ///
-    /// You may want to use this in queries to specify fetch conditions, for example:
-    ///
     ///     box.query { .galleryImagePath.startsWith("X") }
 
     internal static var galleryImagePath: Property<ImageEmbedding, String, Void> { return Property<ImageEmbedding, String, Void>(propertyId: 4, isPrimaryKey: false) }
@@ -133,17 +111,9 @@ extension ObjectBox.Property where E == ImageEmbedding {
     ///
     /// You may want to use this in queries to specify fetch conditions, for example:
     ///
-    ///     box.query { .providedImagePath.startsWith("X") }
+    ///     box.query { .photoTimestamp > 1234 }
 
-    internal static var providedImagePath: Property<ImageEmbedding, String, Void> { return Property<ImageEmbedding, String, Void>(propertyId: 5, isPrimaryKey: false) }
-
-    /// Generated entity property information.
-    ///
-    /// You may want to use this in queries to specify fetch conditions, for example:
-    ///
-    ///     box.query { .providedFacePath.startsWith("X") }
-
-    internal static var providedFacePath: Property<ImageEmbedding, String, Void> { return Property<ImageEmbedding, String, Void>(propertyId: 6, isPrimaryKey: false) }
+    internal static var photoTimestamp: Property<ImageEmbedding, Int64, Void> { return Property<ImageEmbedding, Int64, Void>(propertyId: 9, isPrimaryKey: false) }
 
     /// Generated entity property information.
     ///
@@ -184,19 +154,14 @@ internal final class ImageEmbeddingBinding: ObjectBox.EntityBinding, Sendable {
     internal func collect(fromEntity entity: EntityType, id: ObjectBox.Id,
                                   propertyCollector: ObjectBox.FlatBufferBuilder, store: ObjectBox.Store) throws {
         let propertyOffset_name = propertyCollector.prepare(string: entity.name)
-        let propertyOffset_galleryFacePath = propertyCollector.prepare(string: entity.galleryFacePath)
         let propertyOffset_galleryImagePath = propertyCollector.prepare(string: entity.galleryImagePath)
-        let propertyOffset_providedImagePath = propertyCollector.prepare(string: entity.providedImagePath)
-        let propertyOffset_providedFacePath = propertyCollector.prepare(string: entity.providedFacePath)
         let propertyOffset_embeddings = propertyCollector.prepare(values: entity.embeddings)
 
         propertyCollector.collect(id, at: 2 + 2 * 1)
+        propertyCollector.collect(entity.photoTimestamp, at: 2 + 2 * 9)
         propertyCollector.collect(entity.createdAt, at: 2 + 2 * 8)
         propertyCollector.collect(dataOffset: propertyOffset_name, at: 2 + 2 * 2)
-        propertyCollector.collect(dataOffset: propertyOffset_galleryFacePath, at: 2 + 2 * 3)
         propertyCollector.collect(dataOffset: propertyOffset_galleryImagePath, at: 2 + 2 * 4)
-        propertyCollector.collect(dataOffset: propertyOffset_providedImagePath, at: 2 + 2 * 5)
-        propertyCollector.collect(dataOffset: propertyOffset_providedFacePath, at: 2 + 2 * 6)
         propertyCollector.collect(dataOffset: propertyOffset_embeddings, at: 2 + 2 * 7)
     }
 
@@ -205,10 +170,8 @@ internal final class ImageEmbeddingBinding: ObjectBox.EntityBinding, Sendable {
 
         entity.id = entityReader.read(at: 2 + 2 * 1)
         entity.name = entityReader.read(at: 2 + 2 * 2)
-        entity.galleryFacePath = entityReader.read(at: 2 + 2 * 3)
         entity.galleryImagePath = entityReader.read(at: 2 + 2 * 4)
-        entity.providedImagePath = entityReader.read(at: 2 + 2 * 5)
-        entity.providedFacePath = entityReader.read(at: 2 + 2 * 6)
+        entity.photoTimestamp = entityReader.read(at: 2 + 2 * 9)
         entity.embeddings = entityReader.read(at: 2 + 2 * 7)
         entity.createdAt = entityReader.read(at: 2 + 2 * 8)
 

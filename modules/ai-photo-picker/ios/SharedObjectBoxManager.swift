@@ -72,7 +72,7 @@ public class SharedObjectBoxManager {
 static func findSimilarImageEmbeddings(
        to queryEmbeddings: [Float], 
        maxResults: Int = 10,
-       scoreThreshold: Double = 0.7
+       scoreThreshold: Double = 0.35
    ) throws -> [(ImageEmbedding, Double)] {
        guard let store = getStore() else {
            throw ObjectBoxError.storeNotInitialized
@@ -88,7 +88,7 @@ static func findSimilarImageEmbeddings(
        
        // Filter by score threshold and return as tuples
        return resultsWithScores
-           .filter { $0.score >= scoreThreshold }
+           .filter { $0.score <= scoreThreshold }
            .map { ($0.object, $0.score) }
    }
     

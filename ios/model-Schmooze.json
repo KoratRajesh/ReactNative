@@ -5,7 +5,7 @@
   "entities": [
     {
       "id": "1:6104801715135556352",
-      "lastPropertyId": "8:2435400645536025344",
+      "lastPropertyId": "9:5116204079889069824",
       "name": "ImageEmbedding",
       "properties": [
         {
@@ -20,23 +20,8 @@
           "type": 9
         },
         {
-          "id": "3:6093534050048012032",
-          "name": "galleryFacePath",
-          "type": 9
-        },
-        {
           "id": "4:6327014885590235904",
           "name": "galleryImagePath",
-          "type": 9
-        },
-        {
-          "id": "5:6035193522446120704",
-          "name": "providedImagePath",
-          "type": 9
-        },
-        {
-          "id": "6:347170846624222976",
-          "name": "providedFacePath",
           "type": 9
         },
         {
@@ -50,6 +35,11 @@
           "id": "8:2435400645536025344",
           "name": "createdAt",
           "type": 10
+        },
+        {
+          "id": "9:5116204079889069824",
+          "name": "photoTimestamp",
+          "type": 6
         }
       ],
       "relations": []
@@ -63,7 +53,11 @@
   "modelVersionParserMinimum": 4,
   "retiredEntityUids": [],
   "retiredIndexUids": [],
-  "retiredPropertyUids": [],
+  "retiredPropertyUids": [
+    6093534050048012032,
+    347170846624222976,
+    6035193522446120704
+  ],
   "retiredRelationUids": [],
   "version": 1
 }
