@@ -647,7 +647,8 @@ public class MobileFaceNetModule  {
     }
 
     private static boolean isWhatsAppMediaPath(String lowerPath) {
-      return lowerPath.contains("whatsapp");
+        return  false;
+//      return lowerPath.contains("whatsapp");
     }
 
     private static boolean isOtherUnwantedPath(String lowerPath) {
@@ -1433,32 +1434,6 @@ public class MobileFaceNetModule  {
                     Bitmap bitmap = BitmapFactory.decodeStream(newInputStream, null, options);
                     if (newInputStream != null) {
                         newInputStream.close();
-                    }
-
-                    if (bitmap != null && encodedString.startsWith("content://")) {
-                        // For content URIs, we need to get the file path to read EXIF data
-                        try {
-                            String[] projection = {MediaStore.Images.Media.DATA};
-                            Cursor cursor = context.getContentResolver().query(uri, projection, null, null, null);
-                            if (cursor != null && cursor.moveToFirst()) {
-                                int columnIndex = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DATA);
-                                String filePath = cursor.getString(columnIndex);
-                                cursor.close();
-                                
-                                if (filePath != null) {
-                                    // Apply EXIF orientation correction
-                                    int orientation = getExifOrientation(filePath);
-                                    if (orientation != ExifInterface.ORIENTATION_NORMAL) {
-                                        System.out.println("Applying EXIF orientation correction for content URI: " + orientation);
-                                        bitmap = rotateBitmap(bitmap, orientation);
-                                    }
-                                }
-                            } else if (cursor != null) {
-                                cursor.close();
-                            }
-                        } catch (Exception e) {
-                            System.err.println("Error getting file path for content URI: " + e.getMessage());
-                        }
                     }
 
                     System.out.println("Decoded URI bitmap: "
