@@ -32,7 +32,7 @@ import {
   ChFallbackStateProps,
   Props,
 } from './types';
-import { useNavigation } from '@react-navigation/native';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { ChatRoom, PurchasableGroupTypes } from '@types';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import { ChatListScreenNavigationProp } from '../../../../types';
@@ -205,15 +205,18 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
     });
   };
 
+  const isFocused = useIsFocused();
   const logEmptyStateEvent = (cta_shown: string) => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.ChatsScreenV2,
-      eventName: 'Empty state opened',
-      properties: {
-        has_schmooze_stories_chatroom: hasOutreach,
-        cta_shown,
-      },
-    });
+    if (isFocused) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.ChatsScreenV2,
+        eventName: 'Empty state opened',
+        properties: {
+          has_schmooze_stories_chatroom: hasOutreach,
+          cta_shown,
+        },
+      });
+    }
   };
 
   const prevIndexRef = useRef(-1);

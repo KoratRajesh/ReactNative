@@ -26,7 +26,7 @@ import {
   SYUpgradeNudgeProps,
   SYVerifyProfileNudgeProps,
 } from './types';
-import { useNavigation } from '@react-navigation/native';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { SchmoozedYouMatchesScreenNavigationProp } from '../../types';
 import { PurchasableGroupTypes } from '@types';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
@@ -71,6 +71,7 @@ const NoSchmoozedYouMatchesLayer = () => {
   };
 
   const navigation = useNavigation<SchmoozedYouMatchesScreenNavigationProp>();
+  const isFocused = useIsFocused();
 
   useEffect(() => {
     const cards: SyEmptySectionEnum[] = [];
@@ -169,13 +170,15 @@ const NoSchmoozedYouMatchesLayer = () => {
   };
 
   const logEmptyStateEvent = (cta_shown: string) => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.SchmoozedYouScreen,
-      eventName: 'Empty state opened',
-      properties: {
-        cta_shown,
-      },
-    });
+    if (isFocused) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.SchmoozedYouScreen,
+        eventName: 'Empty state opened',
+        properties: {
+          cta_shown,
+        },
+      });
+    }
   };
 
   const prevIndexRef = useRef(-1);
