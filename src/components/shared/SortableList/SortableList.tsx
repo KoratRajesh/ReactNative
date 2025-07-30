@@ -5,8 +5,9 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { DraggableItem } from './components';
-import { COL, SIZE } from './config';
+import { MARGIN } from './config';
 import { Props } from './types';
+import { Dimensions } from 'react-native';
 
 const List = ({
   children,
@@ -15,6 +16,7 @@ const List = ({
   positions,
   onActivated,
   cardAspectRatio = 1,
+  cardInRow = 2,
 }: Props) => {
   const scrollY = useSharedValue(0);
   const scrollView = useAnimatedRef<Animated.ScrollView>();
@@ -25,8 +27,9 @@ const List = ({
     },
   });
 
+  const SIZE = Dimensions.get('window').width / cardInRow - MARGIN;
   const cardHeight = SIZE / cardAspectRatio;
-  const totalHeight = Math.ceil(children.length / COL) * cardHeight;
+  const totalHeight = Math.ceil(children.length / cardInRow) * cardHeight;
 
   return (
     <Animated.ScrollView
@@ -44,6 +47,7 @@ const List = ({
           <DraggableItem
             key={child.props.id}
             cardAspectRatio={cardAspectRatio}
+            cardInRow={cardInRow}
             id={child.props.id}
             positions={positions}
             scrollView={scrollView}

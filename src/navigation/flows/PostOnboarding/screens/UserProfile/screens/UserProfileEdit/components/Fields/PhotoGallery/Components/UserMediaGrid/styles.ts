@@ -6,7 +6,7 @@ const styles = StyleSheet.create({
   card: {
     borderColor: colors.divider.dividerBlueDiv,
     borderRadius: dimensions[3],
-    borderStyle: 'dashed',
+    borderStyle: 'solid',
     flex: 1,
     justifyContent: 'center',
     margin: MARGIN,
@@ -39,7 +39,7 @@ const styles = StyleSheet.create({
     height: dimensions[4],
     justifyContent: 'center',
     position: 'absolute',
-    right: -3,
+    right: -4,
     top: -4,
     width: dimensions[4],
   },
@@ -55,7 +55,7 @@ const styles = StyleSheet.create({
   scrim: {
     backgroundColor: colors.common.black,
     height: '100%',
-    opacity: 0.6,
+    opacity: 0.4,
     position: 'absolute',
     width: '100%',
   },

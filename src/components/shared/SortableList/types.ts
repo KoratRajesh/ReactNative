@@ -11,4 +11,5 @@ export interface Props {
   positions: SharedValue<Positions>;
   onActivated?: (event: HandlerStateChangeEvent) => void;
   cardAspectRatio?: number;
+  cardInRow?: number;
 }

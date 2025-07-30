@@ -168,8 +168,9 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const { data: initConfig } = useFetchInitData();
 
   const isFreeComplimentAvailable = useMemo(() => {
-    return initConfig?.userAppConfig.isFreeComplimentAvailable ?? false;
-  }, [initConfig?.userAppConfig.isFreeComplimentAvailable]);
+    return initConfig?.userAppConfig?.isFreeComplimentAvailable ?? false;
+  }, [initConfig?.userAppConfig?.isFreeComplimentAvailable]);
+
   const screenStartTimeRef = useRef<number>(0);
 
   useFocusEffect(
@@ -345,11 +346,15 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       is_popular_profile:
         profileData?.popularProfileMeta?.isPopularProfile ?? false,
       popular_profile_nudge_shown: nudgePrompted,
+      has_compliment_balance: complimentCount > 0,
+      has_supervibe_balance: superLikeCount > 0,
     };
   }, [
+    complimentCount,
     localMatchData?.otherUserProfile,
     matchProfileData?.otherUserProfile,
     nudgePrompted,
+    superLikeCount,
     userDetails?.gender,
     userDetails?.userId,
   ]);
@@ -466,10 +471,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
   //Popular profile
   const onDismissPopularProfileModal = () => {
-    logEvent(EventEnum.PopularProfile, 'Nudge dismissed', {
-      has_compliment_balance: complimentCount > 0,
-      has_supervibe_balance: superLikeCount > 0,
-    });
+    logEvent(EventEnum.PopularProfile, 'Nudge dismissed');
     closePopularModal();
   };
 
@@ -950,6 +952,15 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             name={localMatchData?.otherUserProfile.firstName ?? ''}
             uri={selfProfilePhoto}
             userId={localMatchData?.otherUserProfile.userId ?? 0}
+            metaText={{
+              body:
+                localMatchData?.otherUserProfile.popularProfileMeta.body ?? '',
+              header:
+                localMatchData?.otherUserProfile.popularProfileMeta.nudgeFor ===
+                'SUPERLIKE'
+                  ? 'Supervibe and stand out'
+                  : 'Compliment and stand out',
+            }}
             onDismiss={onDismissPopularProfileModal}
             onPressCompliment={onPressCompliment}
             onPressFreeCompliment={onPressFreeCompliment}

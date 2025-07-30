@@ -1,7 +1,8 @@
+import { MatchActionType, TicketStatus } from './CustomerSupportChatRoom';
+
 import type { ChatRoomUserRaw } from '../User';
 import type { MatchReasonRaw } from '../../Match';
 import type { MessageRaw } from '../Message';
-import { MatchActionType, TicketStatus } from './CustomerSupportChatRoom';
 
 interface ChatRoomRaw {
   archived?: number[];
@@ -98,6 +99,8 @@ interface ChatRoomRaw {
 
   shown_read_receipt_prompt?: number[];
 
+  shown_read_receipt_second_nudge?: number[];
+  read_receipt_prompt_timestamps?: Record<string, number>;
   is_closed: boolean;
   query_status?: TicketStatus;
   seen_pickup_line_nudge?: number[];

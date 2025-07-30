@@ -127,13 +127,13 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   });
 
   const { mutate: initMutate } = useInitDataMutation();
-  const { data: config } = useFetchInitData({
-    select: (data) => data.userAppConfig,
-    notifyOnChangeProps: ['data'],
-  });
+  const { data: config } = useFetchInitData();
   const updateFreeComplimentState = () => {
-    if (config?.isFreeComplimentAvailable ?? false) {
-      initMutate({ isFreeComplimentAvailable: false });
+    if (config?.userAppConfig?.isFreeComplimentAvailable) {
+      initMutate({
+        isFreeComplimentAvailable: false,
+        freeComplimentExpiryTime: 0,
+      });
     }
   };
 

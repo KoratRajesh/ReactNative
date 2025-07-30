@@ -16,7 +16,6 @@ import {
   BottomSheet,
   BottomSheetRef,
   LoadingModal,
-  StyledText,
 } from '@components';
 import {
   ClearPhotoSheet,
@@ -44,7 +43,7 @@ import { uploadImageToS3, uploadInstagramImageToCloudinary } from '@api';
 
 import { InstagramPhotosScreen } from '@navigation/flows/Onboarding/screens';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { PhotoPicker } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/components';
+import { UploadingOptionsModal } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/components';
 import { Image as PickerImage } from 'react-native-image-crop-picker';
 import { Positions } from '@components/shared/SortableList/config';
 import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
@@ -86,7 +85,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
 
   const { hasPermission, requestPermission } = useCameraPermission();
 
-  const bottomSheetRef = useRef<BottomSheetRef>(null);
+  const optionsBottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomModalRef>(null);
   const unclearPhotoRef = useRef<BottomModalRef>(null);
   const [unclearPhotoUri, setUnclearPhotoUri] = useState('');
@@ -463,7 +462,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         if (!profilePic) {
           return;
         }
-        bottomSheetRef.current?.dismiss();
+        optionsBottomSheetRef.current?.dismiss();
 
         await triggerUpload(profilePic);
       } catch (error) {
@@ -472,7 +471,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         });
       }
     }
-    bottomSheetRef.current?.dismiss();
+    optionsBottomSheetRef.current?.dismiss();
   }, [
     configData?.isCustomMediaPickerEnabled,
     openMediaPicker,
@@ -490,7 +489,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     if (hasPermission) {
       try {
         openCameraPicker({ isUpdate: operation === 'UPDATE' });
-        bottomSheetRef.current?.dismiss();
+        optionsBottomSheetRef.current?.dismiss();
       } catch (error) {
         Logger.error({
           error: new Error('Failed to obtain profile pic'),
@@ -517,7 +516,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       } else {
         try {
           openCameraPicker({ isUpdate: operation === 'UPDATE' });
-          bottomSheetRef.current?.dismiss();
+          optionsBottomSheetRef.current?.dismiss();
         } catch (error) {
           Logger.error({
             error: new Error('Failed to obtain profile pic'),
@@ -575,7 +574,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
 
   const onPressPlusButton = useCallback(
     (flow: 'normal' | 'verification') => {
-      bottomSheetRef.current?.present();
+      optionsBottomSheetRef.current?.present();
       if (flow === 'verification') {
         setIsVerificationFlow(true);
         const photos = getSelectedPhotosArray();
@@ -603,7 +602,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       if (!isFirstPhoto) {
         menuSheetRef.current?.present();
       } else {
-        bottomSheetRef.current?.present();
+        optionsBottomSheetRef.current?.present();
       }
     }, 0);
   };
@@ -611,7 +610,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
   const updatePhotoCTA = () => {
     menuSheetRef.current?.dismiss();
     setOperation('UPDATE');
-    bottomSheetRef.current?.present();
+    optionsBottomSheetRef.current?.present();
   };
   const removePhotoCTA = () => {
     AnalyticsManager.logEvent({
@@ -693,18 +692,11 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           onShuffleImages={debouncedShuffle}
         />
       </View>
-      <BottomSheet ref={bottomSheetRef}>
-        <View style={styles.bottomSheet}>
-          <StyledText variant="h4">Add Photos from</StyledText>
-          <PhotoPicker
-            fromBottomSheet
-            cameraPress={cameraPress}
-            galleryPress={galleryPress}
-            onSelectPhoto={() => {
-              setIsVisible(true);
-            }}
-          />
-        </View>
+      <BottomSheet ref={optionsBottomSheetRef}>
+        <UploadingOptionsModal
+          onCameraPress={cameraPress}
+          onGalleryPress={galleryPress}
+        />
       </BottomSheet>
       <BottomModal ref={menuSheetRef}>
         <PhotoMenuSheet removeCTA={removePhotoCTA} updateCTA={updatePhotoCTA} />
@@ -737,7 +729,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           onPressSelect={(items) => {
             addInstagramPhotos(items);
             setIsVisible(false);
-            bottomSheetRef.current?.dismiss();
+            optionsBottomSheetRef.current?.dismiss();
           }}
         />
       </Modal>

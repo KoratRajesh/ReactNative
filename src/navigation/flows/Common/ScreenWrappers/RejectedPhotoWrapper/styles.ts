@@ -23,7 +23,6 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     gap: dimensions[6],
     justifyContent: 'center',
-    padding: dimensions[5],
     width: Dimensions.get('screen').width - 40,
   },
   challengeIcon: {
@@ -66,7 +65,7 @@ const styles = StyleSheet.create({
     color: colors.typography.onyx,
     textAlign: 'center',
   },
-  incognitoText: { alignSelf: 'center', marginTop: dimensions[2] },
+  incognitoText: { alignSelf: 'center', marginTop: dimensions[4] },
   sheetsWrapper: {
     backgroundColor: colors.primary.blueShadesBlue_10,
     borderColor: colors.divider.dividerBlueDiv,

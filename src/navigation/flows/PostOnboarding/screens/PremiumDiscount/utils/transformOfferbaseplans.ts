@@ -7,7 +7,7 @@ const transformOfferbaseplans = (
   const baseplans: Baseplan[] = [];
   const offers = plan.offers;
   for (const offer of offers) {
-    if (offer.visibleOn.includes(visibleOn)) {
+    if (offer?.visibleOn?.includes(visibleOn)) {
       baseplans.push({
         ...plan,
         price: offer.price,
