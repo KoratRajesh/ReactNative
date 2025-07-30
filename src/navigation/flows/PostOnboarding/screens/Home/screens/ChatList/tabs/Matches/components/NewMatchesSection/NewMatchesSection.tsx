@@ -25,6 +25,7 @@ import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
 import Tip from '@components/oasis/Tooltip/Tip';
 import { AskAiTooltipProps } from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const NewMatchesSection = () => {
   const navigation = useNavigation<ChatListScreenNavigationProp>();
@@ -206,6 +207,11 @@ const NewMatchesSection = () => {
   }, [chatrooms, userAppConfig]);
 
   const onPressAskAI = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.ChatsScreen,
+      eventName: 'New match - Clicked Ask Schmooze AI',
+    });
+    onPressCloseAskAI();
     if (dataToRender.length > 0) {
       const item = dataToRender[0];
       if (typeof item !== 'number') {

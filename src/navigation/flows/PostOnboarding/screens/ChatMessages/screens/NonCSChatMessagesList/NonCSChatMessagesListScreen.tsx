@@ -319,8 +319,11 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     !selfUserInfo ||
     !selfUserInfo.lastReadTime ||
     selfUserInfo.lastReadTime <= 0;
-  const isEmpty = data?.isEmpty ?? true;
-  const showAiPickupline = !isFirstTimeOpen && isEmpty;
+  const isMatchFirstTimeOpen = useRef(isFirstTimeOpen);
+  const showAiPickupline = useMemo(
+    () => !isMatchFirstTimeOpen.current && (data?.isEmpty ?? false),
+    [data?.isEmpty]
+  );
 
   const selfUserId = selfData?.userId ?? -1;
   const name = otherUserData?.firstName ?? '';

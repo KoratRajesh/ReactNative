@@ -37,7 +37,7 @@ import { ChatRoom, PurchasableGroupTypes } from '@types';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import { ChatListScreenNavigationProp } from '../../../../types';
 import { useRealm } from '@realm/react';
-// import { AnalyticsManager, EventEnum } from '@managers';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const MatchesEmptyStates = ({ hasOutreach }: Props) => {
   const carouselRef = useRef<ICarouselInstance>(null);
@@ -45,12 +45,27 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
   const { data: userData } = useUserDetailsQuery();
   const { data: purchaseData } = useFetchAvailableItems();
 
-  const hasPremium = purchaseData?.hasPremium ?? false;
-  const isProfileComplete = (userData?.profileCompletionPercentage ?? 0) == 100;
-  const isProfileVerified = userData?.isProfileVerified ?? false;
-  const isFemale = userData?.gender === 'Female';
-  const hasCompliments = purchaseData?.itemsAvailable.compliment ?? 0;
-  const hasSuperlike = purchaseData?.itemsAvailable.superlike ?? 0;
+  const isProfileComplete = useMemo(() => {
+    return (userData?.profileCompletionPercentage ?? 0) == 100;
+  }, [userData?.profileCompletionPercentage]);
+
+  const isProfileVerified = useMemo(() => {
+    return userData?.isProfileVerified ?? false;
+  }, [userData?.isProfileVerified]);
+
+  const isFemale = useMemo(() => {
+    return userData?.gender === 'Female';
+  }, [userData?.gender]);
+
+  const hasPremium = useMemo(() => {
+    return purchaseData?.hasPremium ?? false;
+  }, [purchaseData?.hasPremium]);
+  const hasCompliments = useMemo(() => {
+    return (purchaseData?.itemsAvailable.compliment ?? 0) > 0;
+  }, [purchaseData?.itemsAvailable.compliment]);
+  const hasSuperlike = useMemo(() => {
+    return (purchaseData?.itemsAvailable.superlike ?? 0) > 0;
+  }, [purchaseData?.itemsAvailable.superlike]);
 
   const [nudgeCards, setNudgeCards] = useState<ChEmptySectionEnum[]>([]);
 
@@ -78,8 +93,8 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
       if (!isProfileComplete) cards.push('edit profile');
       if (!isProfileVerified) cards.push('verify yourself');
     } else {
-      if (!hasPremium && hasCompliments === 0) cards.push('compliments');
-      if (!hasPremium && hasSuperlike === 0) cards.push('supervibes');
+      if (!hasPremium && hasCompliments) cards.push('compliments');
+      if (!hasPremium && hasSuperlike) cards.push('supervibes');
       if (!isProfileVerified) cards.push('verify yourself');
       if (!isProfileComplete) cards.push('edit profile');
     }
@@ -98,6 +113,7 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
   }, [userData?.userMedia]);
 
   const onPressVerify = () => {
+    logActionEvent('Verify yourself');
     const retryVerificationAfterTs = userData?.retryVerificationAfterTs ?? 0;
     const verificationState = userData?.verificationState ?? '';
     const hasVerified = userData?.hasAnySuccessfulProfileVerification;
@@ -116,17 +132,6 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
         },
       });
     } else {
-      if (userData?.verificationState === 'REJECTED') {
-        // AnalyticsManager.logEvent({
-        //   eventType: EventEnum.EditProfile,
-        //   eventName: 'Retry Verification Button',
-        // });
-      } else {
-        // AnalyticsManager.logEvent({
-        //   eventType: EventEnum.EditProfile,
-        //   eventName: 'Verify Profile Button',
-        // });
-      }
       navigation.navigate('ProfileVerification', {
         screen: 'VerificationTodos',
       });
@@ -134,10 +139,7 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
   };
 
   const onPressEditProfile = useCallback(() => {
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.SchmoozedYouScreen,
-    //   eventName: 'Update profile',
-    // });
+    logActionEvent('Edit profile');
     navigation.navigate('UserProfile', {
       screen: 'UserProfileEdit',
       params: { incognitoStatus: false, openCompletetionModal: true },
@@ -146,10 +148,9 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
 
   const onPressUpgrade = useCallback(
     (groupType: 'COMPLIMENT' | 'SUPERLIKE') => {
-      // AnalyticsManager.logEvent({
-      //   eventType: EventEnum.SchmoozedYouScreen,
-      //   eventName: 'Premium',
-      // });
+      logActionEvent(
+        groupType === 'SUPERLIKE' ? 'Get Supervibes' : 'Get Compliments'
+      );
       navigation.navigate('Monetization', {
         screen: 'Pricing',
         params: {
@@ -188,27 +189,33 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
   };
 
   const onPressSwipeMemes = () => {
+    logActionEvent('Swipe memes');
     navigation.navigate('Home', { screen: 'MemeSwipe' });
   };
 
   const onPressSeeWhoLikes = () => {
+    //
     navigation.navigate('Home', { screen: 'SchmoozedYou' });
   };
 
-  // const [isUserScroll, setIsUserScroll] = useState(false);
-  const logEmptyStateEvent = (cta_shown: string) => {
-    console.log('===>> ', cta_shown);
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.ChatsScreenV2,
-    //   eventName: 'Empty state opened',
-    //   properties: {
-    //     has_schmooze_stories_chatroom: hasOutreach,
-    //     cta_shown,
-    //   },
-    // });
+  const logActionEvent = (eventName: string) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.SchmoozedYouScreen,
+      eventName: eventName,
+    });
   };
 
-  // cta_shown: See who likes you / none
+  const logEmptyStateEvent = (cta_shown: string) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.ChatsScreenV2,
+      eventName: 'Empty state opened',
+      properties: {
+        has_schmooze_stories_chatroom: hasOutreach,
+        cta_shown,
+      },
+    });
+  };
+
   const prevIndexRef = useRef(-1);
   const onProgressChange = (_, absoluteProgress: number) => {
     const rawIndex = carouselRef.current?.getCurrentIndex?.();
@@ -227,7 +234,6 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
         if (item === 'edit profile') logEmptyStateEvent('Edit profile');
         if (item === 'compliments') logEmptyStateEvent('Get compliments');
         if (item === 'supervibes') logEmptyStateEvent('Get supervibes');
-        if (item === 'swipe memes') logEmptyStateEvent('Swipe memes');
         if (item === 'verify yourself') logEmptyStateEvent('Verify yourself');
       }
     }
@@ -243,6 +249,7 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
           when={nudgeCards.length > 0}
           fallback={
             <FallbackEmptyState
+              hasOutreach={hasOutreach}
               isFemale={isFemale}
               onPressSeeWhoLikes={onPressSeeWhoLikes}
               onPressSwipeMemes={onPressSwipeMemes}
@@ -529,68 +536,13 @@ const FallbackEmptyState = ({
   isFemale,
   onPressSwipeMemes,
   onPressSeeWhoLikes,
-}: ChFallbackStateProps) => {
-  useEffect(() => {
-    console.log('===>> Fallback Empty State');
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.ChatsScreenV2,
-    //   eventName: 'Empty state opened',
-    //   properties: {
-    //     has_schmooze_stories_chatroom: hasOutreach,
-    //     cta_shown: '',
-    //   },
-    // });
-  }, []);
-
-  return (
-    <View style={styles.fallbackWrap}>
-      <View style={{ gap: 12 }}>
-        <FastImage
-          resizeMode="contain"
-          source={require('@assets/images/chat-list-screen/no-chats.webp')}
-          style={styles.fallbackIcon}
-        />
-        <StyledText style={styles.fallbackInfo} variant="b1">
-          No matches right now
-        </StyledText>
-      </View>
-      <SchmoozedUsersRow
-        isFemale={isFemale}
-        onPressSeeWhoLikes={onPressSeeWhoLikes}
-        onPressSwipeMemes={onPressSwipeMemes}
-      />
-    </View>
-  );
-};
-
-const CommonEmptyCard = ({ title, header, button }: ChCommonEmptyProps) => {
-  return (
-    <View style={styles.emptyCardWrap}>
-      {header}
-      <View style={styles.emptyCardInside}>
-        <View
-          style={{
-            flex: 1,
-            justifyContent: 'center',
-          }}
-        >
-          <StyledText style={styles.emptyCardTitle}>{title}</StyledText>
-        </View>
-        {button}
-      </View>
-    </View>
-  );
-};
-
-const SchmoozedUsersRow = ({
-  isFemale,
-  onPressSwipeMemes,
-  onPressSeeWhoLikes,
+  hasOutreach,
 }: ChFallbackStateProps) => {
   const isMemeExhausted = useIsMemeExhausted();
   const showSwipeMemes = !isMemeExhausted;
 
   const { data: schmoozedYouList } = useSchmoozedYouMatchesV2();
+
   const images = useMemo(() => {
     if (!schmoozedYouList) return [];
     return schmoozedYouList?.bucketedSyMatches?.flatMap((bucket) =>
@@ -619,78 +571,126 @@ const SchmoozedUsersRow = ({
     });
   }, [images]);
 
-  if (images.length < 3) {
-    return (
-      <Show when={showSwipeMemes}>
-        <View style={{ gap: 20, alignItems: 'center' }}>
-          <FastImage
-            resizeMode="contain"
-            source={require('@images/match-recommendation-screen/heart-divider-blue.webp')}
-            style={styles.heartDivider}
-          />
-          <StyledText style={styles.fallbackMemeSwipeInfo} variant="b1-m">
-            {isFemale
-              ? `Every meme swipe helps us find better profiles to match your vibe  `
-              : `Keep swiping memes to get a match and chat with them here`}
-          </StyledText>
-          <PrimaryButton
-            label="Swipe memes"
-            size="md"
-            onPress={onPressSwipeMemes}
-          />
-        </View>
-      </Show>
-    );
-  } else {
-    return (
-      <Pressable
-        style={{ backgroundColor: colors.common.white, borderRadius: 20 }}
-        onPress={onPressSeeWhoLikes}
+  useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.ChatsScreenV2,
+      eventName: 'Empty state opened',
+      properties: {
+        has_schmooze_stories_chatroom: hasOutreach,
+        cta_shown:
+          images.length > 2
+            ? 'See who likes you'
+            : showSwipeMemes
+            ? 'Swipe memes'
+            : 'none',
+      },
+    });
+  }, [hasOutreach, images.length, showSwipeMemes]);
+
+  return (
+    <View style={styles.fallbackWrap}>
+      <View style={{ gap: 12 }}>
+        <FastImage
+          resizeMode="contain"
+          source={require('@assets/images/chat-list-screen/no-chats.webp')}
+          style={styles.fallbackIcon}
+        />
+        <StyledText style={styles.fallbackInfo} variant="b1">
+          No matches right now
+        </StyledText>
+      </View>
+      <Show
+        when={images.length > 2}
+        fallback={
+          <Show when={showSwipeMemes}>
+            <View style={{ gap: 20, alignItems: 'center' }}>
+              <FastImage
+                resizeMode="contain"
+                source={require('@images/match-recommendation-screen/heart-divider-blue.webp')}
+                style={styles.heartDivider}
+              />
+              <StyledText style={styles.fallbackMemeSwipeInfo} variant="b1-m">
+                {isFemale
+                  ? `Every meme swipe helps us find better profiles to match your vibe  `
+                  : `Keep swiping memes to get a match and chat with them here`}
+              </StyledText>
+              <PrimaryButton
+                label="Swipe memes"
+                size="md"
+                onPress={onPressSwipeMemes}
+              />
+            </View>
+          </Show>
+        }
       >
-        <View
-          style={{
-            gap: 12,
-            padding: 12,
-            alignItems: 'center',
-          }}
+        <Pressable
+          style={{ backgroundColor: colors.common.white, borderRadius: 20 }}
+          onPress={onPressSeeWhoLikes}
         >
           <View
             style={{
-              flexDirection: 'row',
+              gap: 12,
+              padding: 12,
               alignItems: 'center',
-              left: 10,
             }}
           >
-            {userPhotos}
-          </View>
-          <StyledText style={styles.fallbackMemeSwipeInfo} variant="b2-m">
-            Check your likes in ‘Schmoozed you ❤️’ to find a match you vibe
-            with.
-          </StyledText>
-        </View>
-        <Divider color={colors.divider.dividerWhiteDiv} />
-        <View>
-          <View
-            style={{
-              height: 40,
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexDirection: 'row',
-              gap: 4,
-            }}
-          >
-            <StyledText
-              style={{ color: colors.primary.yaleBlue }}
-              variant="b2-m"
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                left: 10,
+              }}
             >
-              See who likes you
+              {userPhotos}
+            </View>
+            <StyledText style={styles.fallbackMemeSwipeInfo} variant="b2-m">
+              Check your likes in ‘Schmoozed you ❤️’ to find a match you vibe
+              with.
             </StyledText>
-            <ArrowIcon color={colors.primary.yaleBlue} size={12} />
           </View>
+          <Divider color={colors.divider.dividerWhiteDiv} />
+          <View>
+            <View
+              style={{
+                height: 40,
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexDirection: 'row',
+                gap: 4,
+              }}
+            >
+              <StyledText
+                style={{ color: colors.primary.yaleBlue }}
+                variant="b2-m"
+              >
+                See who likes you
+              </StyledText>
+              <ArrowIcon color={colors.primary.yaleBlue} size={12} />
+            </View>
+          </View>
+        </Pressable>
+      </Show>
+    </View>
+  );
+};
+
+const CommonEmptyCard = ({ title, header, button }: ChCommonEmptyProps) => {
+  return (
+    <View style={styles.emptyCardWrap}>
+      {header}
+      <View style={styles.emptyCardInside}>
+        <View
+          style={{
+            flex: 1,
+            justifyContent: 'center',
+          }}
+        >
+          <StyledText style={styles.emptyCardTitle}>{title}</StyledText>
         </View>
-      </Pressable>
-    );
-  }
+        {button}
+      </View>
+    </View>
+  );
 };
 
 export default MatchesEmptyStates;

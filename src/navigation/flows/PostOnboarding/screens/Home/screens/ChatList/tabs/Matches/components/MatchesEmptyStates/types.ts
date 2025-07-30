@@ -7,7 +7,6 @@ export type ChEmptySectionEnum =
   | 'compliments'
   | 'supervibes'
   | 'verify yourself'
-  | 'swipe memes'
   | 'edit profile';
 
 export type ChCommonEmptyProps = {
@@ -36,4 +35,5 @@ export type ChFallbackStateProps = {
   onPressSwipeMemes: () => void;
   onPressSeeWhoLikes: () => void;
   isFemale: boolean;
+  hasOutreach: boolean;
 };

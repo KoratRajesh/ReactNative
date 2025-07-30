@@ -30,7 +30,7 @@ import { useNavigation } from '@react-navigation/native';
 import { SchmoozedYouMatchesScreenNavigationProp } from '../../types';
 import { PurchasableGroupTypes } from '@types';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
-// import { AnalyticsManager, EventEnum } from '@managers';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const NoSchmoozedYouMatchesLayer = () => {
   const carouselRef = useRef<ICarouselInstance>(null);
@@ -39,9 +39,19 @@ const NoSchmoozedYouMatchesLayer = () => {
   const { data: hasPremium = false } = useFetchAvailableItems({
     select: (data) => data.hasPremium,
   });
-  const isProfileComplete = (userData?.profileCompletionPercentage ?? 0) == 100;
-  const isProfileVerified = userData?.isProfileVerified ?? false;
-  const isFemale = userData?.gender === 'Female';
+
+  const isProfileComplete = useMemo(() => {
+    return (userData?.profileCompletionPercentage ?? 0) == 100;
+  }, [userData?.profileCompletionPercentage]);
+
+  const isProfileVerified = useMemo(() => {
+    return userData?.isProfileVerified ?? false;
+  }, [userData?.isProfileVerified]);
+
+  const isFemale = useMemo(() => {
+    return userData?.gender === 'Female';
+  }, [userData?.gender]);
+
   const [nudgeCards, setNudgeCards] = useState<SyEmptySectionEnum[]>([]);
 
   const [type, setType] = useState<PurchasableGroupTypes | ''>('');
@@ -80,7 +90,7 @@ const NoSchmoozedYouMatchesLayer = () => {
   }, [userData?.userMedia]);
 
   const onPressVerify = () => {
-    logEvent('Verify yourself');
+    logActionEvent('Verify yourself');
     const retryVerificationAfterTs = userData?.retryVerificationAfterTs ?? 0;
     const verificationState = userData?.verificationState ?? '';
     const hasVerified = userData?.hasAnySuccessfulProfileVerification;
@@ -106,19 +116,19 @@ const NoSchmoozedYouMatchesLayer = () => {
   };
 
   const onPressSwipeMemes = () => {
+    logActionEvent('Swipe memes');
     navigation.navigate('Home', { screen: 'MemeSwipe' });
   };
 
-  const logEvent = (eventName: string) => {
-    console.log('===>> ', eventName);
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.SchmoozedYouScreen,
-    //   eventName: eventName,
-    // });
+  const logActionEvent = (eventName: string) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.SchmoozedYouScreen,
+      eventName: eventName,
+    });
   };
 
   const onPressEditProfile = useCallback(() => {
-    logEvent('Edit profile');
+    logActionEvent('Edit profile');
     navigation.navigate('UserProfile', {
       screen: 'UserProfileEdit',
       params: { incognitoStatus: false, openCompletetionModal: true },
@@ -126,7 +136,7 @@ const NoSchmoozedYouMatchesLayer = () => {
   }, [navigation]);
 
   const onPressUpgrade = useCallback(() => {
-    logEvent('Upgrade to premium');
+    logActionEvent('Upgrade to premium');
     navigation.navigate('Monetization', {
       screen: 'Pricing',
       params: {
@@ -159,14 +169,13 @@ const NoSchmoozedYouMatchesLayer = () => {
   };
 
   const logEmptyStateEvent = (cta_shown: string) => {
-    console.log('Auto', ' <<===>> ', cta_shown);
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.SchmoozedYouScreen,
-    //   eventName: 'Empty state opened',
-    //   properties: {
-    //     cta_shown,
-    //   },
-    // });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.SchmoozedYouScreen,
+      eventName: 'Empty state opened',
+      properties: {
+        cta_shown,
+      },
+    });
   };
 
   const prevIndexRef = useRef(-1);
@@ -191,18 +200,6 @@ const NoSchmoozedYouMatchesLayer = () => {
     }
   };
 
-  // const onSnapToItem = (index: number) => {
-  //   setIndex(index);
-  // };
-
-  // const panGesture = Gesture.Pan()
-  //   .onBegin(() => {
-  //     console.log('===> 👉 onBegin');
-  //   })
-  //   .onFinalize(() => {
-  //     console.log('===> 👉 onFinalize');
-  //   });
-
   return (
     <>
       <Show
@@ -217,7 +214,6 @@ const NoSchmoozedYouMatchesLayer = () => {
         <View style={styles.noMatchesWrapper}>
           <NoProfileYetHeader />
           <View style={styles.cardWrapper}>
-            {/* <GestureDetector gesture={panGesture}> */}
             <Carousel
               ref={carouselRef}
               autoPlay={nudgeCards.length > 1}
@@ -229,7 +225,6 @@ const NoSchmoozedYouMatchesLayer = () => {
               width={Dimensions.get('screen').width - 40}
               onProgressChange={onProgressChange}
             />
-            {/* </GestureDetector> */}
             {nudgeCards?.length > 1 && (
               <View style={styles.bulletsWrap}>
                 {nudgeCards.map((item, i) => (
@@ -398,15 +393,14 @@ const FallbackEmptyState = ({
   const showSwipeMemes = isFemale && !isMemeExhausted;
 
   useEffect(() => {
-    console.log('===>> Fallback Empty State');
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.SchmoozedYouScreen,
-    //   eventName: 'Empty state opened',
-    //   properties: {
-    //     cta_shown: showSwipeMemes ? 'Swipe memes' : 'none',
-    //   },
-    // });
-  }, []);
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.SchmoozedYouScreen,
+      eventName: 'Empty state opened',
+      properties: {
+        cta_shown: showSwipeMemes ? 'Swipe memes' : 'none',
+      },
+    });
+  }, [showSwipeMemes]);
 
   return (
     <View style={styles.fallbackWrap}>
