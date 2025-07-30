@@ -80,7 +80,7 @@ static func findSimilarImageEmbeddings(
        
        // Create HNSW query for similarity search
        let query = try store.box(for: ImageEmbedding.self).query {
-         ImageEmbedding.embeddings.nearestNeighbors(queryVector:queryEmbeddings , maxCount: 10)
+           ImageEmbedding.embeddings.nearestNeighbors(queryVector:queryEmbeddings , maxCount: Int.max)
        }.build()
        
        // Execute the query and get results with scores

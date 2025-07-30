@@ -72,8 +72,9 @@ private let resultAvailableSemaphore = DispatchSemaphore(value: 0)
   }
     
 
-    var onChange: (([String: Any]) -> Void)?
-    var onProgress: (([String]) -> Void)?
+    // MARK: - Callbacks
+    var onChange: (([String]) -> Void)?
+    var onProgress: (([String: Any]) -> Void)?
 
 
   
@@ -120,44 +121,12 @@ private let resultAvailableSemaphore = DispatchSemaphore(value: 0)
 private func emitProgressEvent(eventName: String, data: [String: Any]) {
     do {
         print(">>emitProgressEvent--Emitting event: \(eventName) with data: \(data)")
-
-        if self.referenceFaceEmbeddings.isEmpty || mobileFaceNet == nil {
-           return
-        } else {
-            let photos = mobileFaceNet?.getStoredEmbeddings(matching: referenceFaceEmbeddings, limit: 10)
-                if photos != nil {
-                  let results = photos!.map { $0.matchedImagePath }
-                  onProgress?(results)
-                   
-                }
-            }
-        // Ensure we're on the main thread for UI updates
-//          DispatchQueue.main.async { [weak self] in
-//              guard let self = self else { return }
-//
-//              do {
-//                  // Try New Architecture first (RCTNativeAppEventEmitter)
-//                  if let bridge = self.bridge {
-//                      bridge.eventDispatcher().sendAppEvent(withName: eventName, body: data)
-//                      print(">>emitProgressEvent--Event emitted successfully with RCTNativeAppEventEmitter: \(eventName)")
-//                  } else {
-//                      // Fallback to old approach (DeviceEventManagerModule)
-//                      self.sendEvent(withName: eventName, body: data)
-//                      print(">>emitProgressEvent--Event emitted successfully with DeviceEventManagerModule: \(eventName)")
-//                  }
-//              } catch {
-//                  print(">>emitProgressEvent--Error with RCTNativeAppEventEmitter, trying DeviceEventManagerModule: \(error.localizedDescription)")
-//
-//                  // Fallback to old approach
-//                  do {
-//                      self.sendEvent(withName: eventName, body: data)
-//                      print(">>emitProgressEvent--Event emitted successfully with DeviceEventManagerModule: \(eventName)")
-//                  } catch let error2 {
-//                      print(">>emitProgressEvent--Both event emission methods failed: \(error2.localizedDescription)")
-//                      print(error2)
-//                  }
-//              }
-//          }
+        
+        // Send event through the progress callback
+        if eventName == "FaceComparisonProgress" {
+            onProgress?(data)
+        }
+        
     } catch {
         print(">>emitProgressEvent--Error emitting progress event: \(error.localizedDescription)")
         print(error)
@@ -188,39 +157,35 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
   
   // MARK: - TurboModule Methods
 
-  func compare(providedImagePath: String) -> [String] {
-   
-      guard let mobileFaceNet = mobileFaceNet else {
-          return ["error","MODEL_NOT_LOADED"]
-      }
-    
-      let startTime = Date()
-      
-    
-      mobileFaceNet.removeEmbeddings()
-      
+  func compare(providedImagePath: String) -> [String: Any] {
       do {
+          let startTime = Date()
+          
           // Process input image first
-          guard let providedImage = loadImage(from: providedImagePath) else {
-              print(">>compare>> Error loading provided image: ",providedImagePath)
-              return []
+          guard let image = loadImage(from: providedImagePath) else {
+              print("Failed to load image from path: \(providedImagePath)")
+              return buildErrorResponse(error: "Failed to load image")
           }
           
-          // Detect and crop face from provided image
-          guard let (providedFaceImage, _) = detectAndCropFace(from: providedImage) else {
-             print(">>compare>> Error detecting or cropping face from provided image")
-              return []
+          // Detect and crop face
+          guard let (faceBitmap, _) = detectAndCropFace(from: image) else {
+              print("No face detected in input image")
+              return buildErrorResponse(error: "No face detected in input image")
           }
           
-          // Enhance the face image
-          let enhancedProvidedFace = enhanceImageWithCoreImage(providedFaceImage)
-          // Get embeddings for provided face
-          let providedFaceEmbeddings = mobileFaceNet.getEmbeddings(from: enhancedProvidedFace)
+          // Get embeddings for the provided face
+          guard let mobileFaceNet = mobileFaceNet else {
+              print("MobileFaceNet not initialized")
+              return buildErrorResponse(error: "MobileFaceNet not initialized")
+          }
+          
+          let providedFaceEmbeddings = mobileFaceNet.getEmbeddings(from: faceBitmap)
+          if providedFaceEmbeddings.isEmpty {
+              print("Failed to get embeddings for provided face")
+              return buildErrorResponse(error: "Failed to get embeddings for provided face")
+          }
+          
           referenceFaceEmbeddings = providedFaceEmbeddings
-          guard !providedFaceEmbeddings.isEmpty else {
-              
-              return []
-          }
           print(">>compare>> providedFaceEmbeddings", providedFaceEmbeddings)
          
           // Get gallery images
@@ -241,14 +206,9 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
           // Emit initial progress event
           let initialProgressData: [String: Any] = [
               "totalImages": imagePathsWithTimestamps.count,
-              "numProducers": config.numProducers,
-              "numConsumers": config.numConsumers,
-              "taskQueueSize": config.taskQueueSize,
-              "resultQueueSize": config.resultQueueSize,
               "status": "started"
           ]
-        emitProgressEvent(eventName: "FaceComparisonStarted", data: initialProgressData)
-        totalImagesToProcess = imagePathsWithTimestamps.count
+          totalImagesToProcess = imagePathsWithTimestamps.count
           // Start processing
           shouldStopProcessing = false
           startProcessing(
@@ -270,25 +230,32 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
           // Get final results from database
           let gettingDataFromDb = Date()
           print("getting results")
-          let results = mobileFaceNet.getStoredEmbeddings(matching: providedFaceEmbeddings, limit: 10)
-          let timeToGetDataFromDb = Date().timeIntervalSince(gettingDataFromDb)
           
-          if results.isEmpty {
-              print("No embeddings found in store")
-              
-              return []
+          var results: [(ImageEmbedding, Double)] = []
+          do {
+              results = try SharedObjectBoxManager.findSimilarImageEmbeddings(
+                  to: providedFaceEmbeddings,
+                  maxResults: 10,
+                  scoreThreshold: 0.35
+              )
+          } catch {
+              print("Error getting final results from SharedObjectBoxManager: \(error)")
           }
           
-          // Build response
-          let responseData = buildResponseData(
+          let timeToGetDataFromDb = Date().timeIntervalSince(gettingDataFromDb)
+          
+          // Build FinalResponse
+          let totalTime = Date().timeIntervalSince(startTime)
+          let finalResponse = buildFinalResponse(
               results: results,
-              totalTime: Date().timeIntervalSince(startTime),
+              totalTime: totalTime,
               totalImagesProcessed: imagePathsWithTimestamps.count,
               timeToGetDataFromDb: timeToGetDataFromDb,
-              timeToScanGallery: timeTakenToScanGallery
+              timeToScanGallery: timeTakenToScanGallery,
+              progressTracker: progressTracker
           )
-//          print("data",results.map({result in result.matchedImagePath}))
-          return results.map { result in result.matchedImagePath }
+          
+          return finalResponse
           
       } catch {
           print("Compare error: \(error)")
@@ -298,9 +265,8 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
               "status": "error",
               "error": error.localizedDescription
           ]
-        emitProgressEvent(eventName: "FaceComparisonError", data: errorData)
           
-          return []
+          return buildErrorResponse(error: error.localizedDescription)
       }
   }
   
@@ -912,42 +878,43 @@ private func processImageTask2(_ task: ImageProcessingTask, providedFaceEmbeddin
   
   // MARK: - Progress Tracking
   private func buildProgressData(_ tracker: ProgressTracker) -> [String: Any] {
-      return [
+      var progressData: [String: Any] = [
           "totalProcessed": tracker.totalProcessed,
           "successfulProcessed": tracker.successfulProcessed,
           "failedProcessed": tracker.failedProcessed,
           "remainingImages": tracker.remainingImages,
           "progressPercent": tracker.progressPercent,
-          "elapsedTimeMs": tracker.elapsedTime,
           "totalImages": tracker.totalImages
       ]
-  }
-  
-  private func buildResponseData(
-      results: [EmbeddingResult],
-      totalTime: TimeInterval,
-      totalImagesProcessed: Int,
-      timeToGetDataFromDb: TimeInterval,
-      timeToScanGallery: TimeInterval
-  ) -> [String: Any] {
-      let responseArray = results.map { result in
-          [
-              "matchedImagePath": result.matchedImagePath,
-              "score": String(result.similarityScore),
-              "timeTakenToProcessEachImageInSec": String(result.processingTime),
-              "photoQuality": [:] // Placeholder
-          ]
+      
+      // Add data field with results if available using SharedObjectBoxManager
+      if !referenceFaceEmbeddings.isEmpty {
+          do {
+              let similarEmbeddings = try SharedObjectBoxManager.findSimilarImageEmbeddings(
+                  to: referenceFaceEmbeddings,
+                  maxResults: 10,
+                  scoreThreshold: 0.35
+              )
+              
+              if !similarEmbeddings.isEmpty {
+                  let results = similarEmbeddings.map { (embedding, score) in
+                      return [
+                          "matchedImagePath": embedding.galleryImagePath,
+                          "score": String(score),
+                          "photoTimestamp": String(embedding.photoTimestamp),
+                          "photoQuality": [:] // Empty map as placeholder
+                      ]
+                  }
+                  progressData["data"] = ["results": results]
+              }
+          } catch {
+              print("Error getting similar embeddings from SharedObjectBoxManager: \(error)")
+          }
       }
       
-      return [
-          "data": responseArray,
-          "time": String(totalTime),
-          "totalImagesProcessed": String(totalImagesProcessed),
-          "timeTakenToGetDataFromDbInSec": String(timeToGetDataFromDb),
-          "timeTakenToScanGalleryInSec": String(timeToScanGallery)
-      ]
+      return progressData
   }
-
+  
   private func processResults(providedFaceEmbeddings: [Float]) {
       while !shouldStopProcessing  {
           // Wait for available result
@@ -982,6 +949,60 @@ private func processImageTask2(_ task: ImageProcessingTask, providedFaceEmbeddin
           }
       }
       print("Result processor completed")
+  }
+  
+  private func buildFinalResponse(
+      results: [(ImageEmbedding, Double)],
+      totalTime: TimeInterval,
+      totalImagesProcessed: Int,
+      timeToGetDataFromDb: TimeInterval,
+      timeToScanGallery: TimeInterval,
+      progressTracker: ProgressTracker?
+  ) -> [String: Any] {
+      let photoDataArray = results.map { (embedding, score) in
+          return [
+              "matchedImagePath": embedding.galleryImagePath,
+              "score": String(score),
+              "timeTakenToProcessEachImageInSec": String(0.0), // Placeholder
+              "photoTimestamp": String(embedding.photoTimestamp),
+              "photoQuality": [:] // Placeholder
+          ]
+      }
+      
+      var finalResponse: [String: Any] = [
+          "time": String(totalTime),
+          "totalImagesProcessed": String(totalImagesProcessed),
+          "timeTakenToGetDataFromDbInSec": String(timeToGetDataFromDb),
+          "timeTakenToScanGalleryInSec": String(timeToScanGallery),
+          "data": photoDataArray
+      ]
+      
+      // Add progress tracker data if available
+      if let tracker = progressTracker {
+          finalResponse["failedProcessed"] = tracker.failedProcessed
+          finalResponse["finalProcessedImages"] = tracker.totalProcessed
+      }
+      
+      // Add memory information (placeholders for now)
+      finalResponse["finalAvailableMemoryMB"] = "0" // Could be implemented with actual memory check
+      finalResponse["finalMemoryUsage"] = "0%" // Could be implemented with actual memory check
+      
+      return finalResponse
+  }
+  
+  private func buildErrorResponse(error: String) -> [String: Any] {
+      return [
+          "error": error,
+          "data": [],
+          "time": "0",
+          "totalImagesProcessed": "0",
+          "timeTakenToGetDataFromDbInSec": "0",
+          "timeTakenToScanGalleryInSec": "0",
+          "failedProcessed": 0,
+          "finalProcessedImages": 0,
+          "finalAvailableMemoryMB": "0",
+          "finalMemoryUsage": "0%"
+      ]
   }
 }
 
@@ -1119,25 +1140,6 @@ class FaceNet {
         return result
     }
     
-    func getStoredEmbeddings(matching embeddings: [Float], limit: Int) -> [EmbeddingResult] {
-        var results: [EmbeddingResult] = []
-        
-        for (imagePath, storedEmbedding) in storedEmbeddings {
-            let similarity = tensorFlowManager.calculateSimilarity(embeddings1: embeddings, embeddings2: storedEmbedding)
-            
-            // Create a result with the matched image path
-            let result = EmbeddingResult(
-                matchedImagePath: imagePath,
-                similarityScore: similarity,
-                processingTime: 0.0
-            )
-            
-            results.append(result)
-        }
-        
-        // Sort by similarity score and return top results
-        return results.sorted { $0.similarityScore > $1.similarityScore }.filter { $0.similarityScore > 0.5 }.map { $0 }
-    }
     
     func storeEmbedding(
         _ type: String,
