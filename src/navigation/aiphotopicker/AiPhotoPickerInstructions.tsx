@@ -188,9 +188,6 @@ const AiPhotoPickerInstructions: React.FC = () => {
           return;
         }
         setCheckFaceAvailablity(true);
-        photoPath = !photoPath.startsWith('file://')
-          ? photoPath
-          : `file://${photoPath}`;
         const isFaceAvailable = await AiPhotoPickerModule.isFaceAvailable(
           photoPath
         );
@@ -306,7 +303,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
                 }}
               >
                 <FastImage
-                  source={{ uri: cachedReferencePhotoSource.current }}
+                  source={{ uri: cachedReferencePhotoSource.current?.startsWith('file://') ? cachedReferencePhotoSource.current : 'file://' + cachedReferencePhotoSource.current }}
                   style={{
                     width: 100,
                     height: 100,

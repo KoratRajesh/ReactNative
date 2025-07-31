@@ -106,11 +106,10 @@ const CardContent = ({
   const hasMoreSections = hasValueNotUndefined(moreSections);
   const { compliments, isSuperliked } = matchUserActions;
 
-  const { data: config } = useFetchInitData({
-    select: (data) => data.userAppConfig,
-    notifyOnChangeProps: ['data'],
-  });
-  const haveFreeCompliment = config?.isFreeComplimentAvailable ?? false;
+  const { data: config } = useFetchInitData();
+  const haveFreeCompliment = useMemo(() => {
+    return config?.userAppConfig.isFreeComplimentAvailable ?? false;
+  }, [config?.userAppConfig.isFreeComplimentAvailable]);
 
   const { data: userDetails } = useUserDetailsQuery({});
   const { data: availableItems } = useFetchAvailableItems();

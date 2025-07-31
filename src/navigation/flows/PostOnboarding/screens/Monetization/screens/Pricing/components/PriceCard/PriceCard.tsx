@@ -23,7 +23,6 @@ const PriceCard = ({
   }, [type]);
 
   const isPremiumDiscount = flow === 'premium-discount';
-
   const { label, validityCount } = getPurchaseButtonLabel(
     plan,
     isConsumable,
@@ -80,8 +79,12 @@ const PriceCard = ({
   }, [validityCount]);
 
   const discountToRender = useMemo(() => {
-    return plan.discountPercentage ? `${plan.discountPercentage}% OFF` : '';
-  }, [plan.discountPercentage]);
+    return plan.discountPercentage
+      ? `${flow !== 'offer' ? 'SAVE ' : ''}${plan.discountPercentage}%${
+          flow === 'offer' ? ' OFF' : ''
+        }`
+      : '';
+  }, [plan.discountPercentage, flow]);
 
   const priceToRender = useMemo(() => {
     if (!plan.pricePerUnit) return `₹ ${plan.price}`;

@@ -21,6 +21,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import com.google.mlkit.vision.common.InputImage;
 import com.google.mlkit.vision.face.Face;
@@ -31,6 +32,8 @@ import android.graphics.Rect;
 import android.util.Pair;
 
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.CompletableFuture;
@@ -57,6 +60,17 @@ import android.content.ContentValues;
 import java.security.MessageDigest;
 import android.media.ExifInterface;
 import android.graphics.Matrix;
+import android.content.ContentUris;
+import android.content.Context;
+import android.database.Cursor;
+import android.net.Uri;
+import android.provider.MediaStore;
+import java.io.IOException;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 
 // @ReactModule(name = MobileFaceNetModule.NAME)
 public class MobileFaceNetModule  {
@@ -470,19 +484,19 @@ public class MobileFaceNetModule  {
         return s.replaceAll("[^a-zA-Z0-9]", "_");
     }
 
-    public List<ImagePathWithTimestamp> getTop500ImagePaths(Context context) {
+    public List<ImagePathWithTimestamp> getTopImagePaths(Context context) {
         List<ImagePathWithTimestamp> imagePaths = new ArrayList<>();
-        Uri collection = MediaStore.Images.Media.EXTERNAL_CONTENT_URI;
-        int MAX_IMAGES = 6000;
+        Set<String> processedPaths = new HashSet<>();
+        int MAX_IMAGES = 10000;
         String[] projection = {
                 MediaStore.Images.Media._ID,
-                MediaStore.Images.Media.DATA, // Add DATA column to get file path for filtering
-                MediaStore.Images.Media.MIME_TYPE, // Add MIME_TYPE to filter image types
-                MediaStore.Images.Media.DATE_TAKEN, // Add DATE_TAKEN for when photo was captured
-                MediaStore.Images.Media.DATE_MODIFIED // Fallback if DATE_TAKEN is not available
+                MediaStore.Images.Media.DATA,
+                MediaStore.Images.Media.MIME_TYPE,
+                MediaStore.Images.Media.DATE_TAKEN,
+                MediaStore.Images.Media.DATE_MODIFIED
         };
 
-        String baseSelection = MediaStore.Images.Media.MIME_TYPE + " IN (?, ?, ?, ?, ?)";
+        String selection = MediaStore.Images.Media.MIME_TYPE + " IN (?, ?, ?, ?, ?)";
         String[] selectionArgs = {
                 "image/jpeg",
                 "image/jpg",
@@ -495,103 +509,77 @@ public class MobileFaceNetModule  {
 
         int totalCount = 0;
         int skippedCount = 0;
+        int exifFailedCount = 0;
 
-        // First, scan camera folder (DCIM/Camera)
-        String cameraSelection = baseSelection + " AND " + MediaStore.Images.Media.DATA + " LIKE ?";
-        String[] cameraSelectionArgs = new String[selectionArgs.length + 1];
-        System.arraycopy(selectionArgs, 0, cameraSelectionArgs, 0, selectionArgs.length);
-        cameraSelectionArgs[selectionArgs.length] = "%/DCIM/Camera/%";
+        // Query both external and internal storage
+        Uri[] collections = {
+                MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                MediaStore.Images.Media.INTERNAL_CONTENT_URI
+        };
 
-        System.out.println("Scanning camera folder first...");
-        try (Cursor cursor = context.getContentResolver().query(collection, projection, cameraSelection,
-                cameraSelectionArgs, sortOrder)) {
-            if (cursor != null) {
-                int idColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media._ID);
-                int dataColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DATA);
-                int dateTakenColumn = cursor.getColumnIndex(MediaStore.Images.Media.DATE_TAKEN);
-                int dateModifiedColumn = cursor.getColumnIndex(MediaStore.Images.Media.DATE_MODIFIED);
+        for (Uri collection : collections) {
+            System.out.println("Scanning " + (collection == MediaStore.Images.Media.EXTERNAL_CONTENT_URI ? "external" : "internal") + " storage...");
+            try (Cursor cursor = context.getContentResolver().query(collection, projection, selection,
+                    selectionArgs, sortOrder)) {
+                if (cursor != null) {
+                    int idColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media._ID);
+                    int dataColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DATA);
+                    int dateTakenColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DATE_TAKEN);
+                    int dateModifiedColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DATE_MODIFIED);
 
-                while (cursor.moveToNext() && totalCount < MAX_IMAGES) {
-                    long id = cursor.getLong(idColumn);
-                    String filePath = cursor.getString(dataColumn);
+                    while (cursor.moveToNext() && totalCount < MAX_IMAGES) {
+                        long id = cursor.getLong(idColumn);
+                        String filePath = cursor.getString(dataColumn);
+                        Uri uri = ContentUris.withAppendedId(collection, id);
 
-                    if (shouldSkipImage(filePath)) {
-                        skippedCount++;
-                        continue;
+                        // Deduplicate based on file path
+                        if (processedPaths.contains(filePath)) {
+                            System.out.println("Skipping duplicate path: " + filePath);
+                            skippedCount++;
+                            continue;
+                        }
+                        processedPaths.add(filePath);
+
+                        if (shouldSkipImage(filePath)) {
+                            skippedCount++;
+                            continue;
+                        }
+
+                        if (!isValidImageFile(filePath)) {
+                            skippedCount++;
+                            continue;
+                        }
+
+                        // Get timestamp - prefer EXIF, then DATE_TAKEN, then DATE_MODIFIED
+                        long timestamp = getExifTimestamp(context, filePath, uri);
+                        if (timestamp == 0) {
+                            exifFailedCount++;
+                            if (dateTakenColumn >= 0 && !cursor.isNull(dateTakenColumn)) {
+                                timestamp = cursor.getLong(dateTakenColumn);
+                                System.out.println("Using DATE_TAKEN for " + filePath + ": " + timestamp);
+                            }
+                        }
+                        if (timestamp == 0 && dateModifiedColumn >= 0 && !cursor.isNull(dateModifiedColumn)) {
+                            timestamp = cursor.getLong(dateModifiedColumn) * 1000; // Convert to milliseconds
+                            System.out.println("Using DATE_MODIFIED for " + filePath + ": " + timestamp);
+                        }
+
+                        if (timestamp == 0) {
+                            System.out.println(">>timestamp 0"+uri.toString()+filePath);
+                        }
+
+                        imagePaths.add(new ImagePathWithTimestamp(uri.toString(), timestamp));
+                        totalCount++;
                     }
-
-                    if (!isValidImageFile(filePath)) {
-                        skippedCount++;
-                        continue;
-                    }
-
-                    // Get timestamp - prefer DATE_TAKEN, fallback to DATE_MODIFIED
-                    long timestamp = 0;
-                    if (dateTakenColumn >= 0 && !cursor.isNull(dateTakenColumn)) {
-                        timestamp = cursor.getLong(dateTakenColumn);
-                    } else if (dateModifiedColumn >= 0 && !cursor.isNull(dateModifiedColumn)) {
-                        timestamp = cursor.getLong(dateModifiedColumn) * 1000; // Convert to milliseconds
-                    }
-
-                    Uri uri = ContentUris.withAppendedId(collection, id);
-                    imagePaths.add(new ImagePathWithTimestamp(uri.toString(), timestamp));
-                    totalCount++;
                 }
-
+            } catch (Exception e) {
+                System.out.println("Error reading images from " + collection + ": " + e.getMessage());
             }
-        } catch (Exception e) {
-            System.out.println("Error reading camera images: " + e.getMessage());
         }
 
-        System.out.println("Scanning other folders...");
-        String otherSelection = baseSelection + " AND " + MediaStore.Images.Media.DATA + " NOT LIKE ?";
-        String[] otherSelectionArgs = new String[selectionArgs.length + 1];
-        System.arraycopy(selectionArgs, 0, otherSelectionArgs, 0, selectionArgs.length);
-        otherSelectionArgs[selectionArgs.length] = "%/DCIM/Camera/%";
+        System.out.println("Total loaded " + totalCount + " images, skipped " + skippedCount + " unwanted images, EXIF failed for " + exifFailedCount + " images");
+        System.out.println(">>sizeBefore" + imagePaths.size());
 
-        try (Cursor cursor = context.getContentResolver().query(collection, projection, otherSelection,
-                otherSelectionArgs, sortOrder)) {
-            if (cursor != null) {
-                int idColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media._ID);
-                int dataColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DATA);
-                int dateTakenColumn = cursor.getColumnIndex(MediaStore.Images.Media.DATE_TAKEN);
-                int dateModifiedColumn = cursor.getColumnIndex(MediaStore.Images.Media.DATE_MODIFIED);
-
-                while (cursor.moveToNext() && totalCount < MAX_IMAGES) {
-                    long id = cursor.getLong(idColumn);
-                    String filePath = cursor.getString(dataColumn);
-
-                    if (shouldSkipImage(filePath)) {
-                        skippedCount++;
-                        continue;
-                    }
-
-                    if (!isValidImageFile(filePath)) {
-                        skippedCount++;
-                        continue;
-                    }
-
-                    // Get timestamp - prefer DATE_TAKEN, fallback to DATE_MODIFIED
-                    long timestamp = 0;
-                    if (dateTakenColumn >= 0 && !cursor.isNull(dateTakenColumn)) {
-                        timestamp = cursor.getLong(dateTakenColumn);
-                    } else if (dateModifiedColumn >= 0 && !cursor.isNull(dateModifiedColumn)) {
-                        timestamp = cursor.getLong(dateModifiedColumn) * 1000; // Convert to milliseconds
-                    }
-
-                    Uri uri = ContentUris.withAppendedId(collection, id);
-                    imagePaths.add(new ImagePathWithTimestamp(uri.toString(), timestamp));
-                    totalCount++;
-                }
-            }
-        } catch (Exception e) {
-            System.out.println("Error reading other images: " + e.getMessage());
-        }
-
-        System.out.println("Total loaded " + totalCount + " images, skipped " + skippedCount + " unwanted images");
-        System.out.println(">>sizeBefore"+ imagePaths.size());
-        
-        // Use the instance variable instead of creating a new one
         List<ImagePathWithTimestamp> filteredImagePaths = new ArrayList<>();
         int alreadyProcessedCount = 0;
         synchronized (dbHelperLock) {
@@ -603,13 +591,76 @@ public class MobileFaceNetModule  {
                 }
             }
         }
-        System.out.println(">>sizeAfter"+ filteredImagePaths.size() + ", already processed: " + alreadyProcessedCount);
-        
+        System.out.println(">>sizeAfter" + filteredImagePaths.size() + ", already processed: " + alreadyProcessedCount);
+
+        // Sort by timestamp in descending order
         filteredImagePaths.sort((img1, img2) -> Long.compare(img2.timestamp, img1.timestamp));
-        
         return filteredImagePaths;
     }
+    private long getExifTimestamp(Context context, String filePath, Uri uri) {
+        try {
+            // Try file path first
+            File file = new File(filePath);
+            ExifInterface exif;
+            if (file.exists() && file.canRead()) {
+                exif = new ExifInterface(filePath);
+                System.out.println("Using file path for EXIF: " + filePath);
+            } else {
+                System.out.println("File inaccessible: " + filePath + ", trying Uri");
+                try (InputStream is = context.getContentResolver().openInputStream(uri)) {
+                    if (is == null) {
+                        System.out.println("Failed to open InputStream for Uri: " + uri);
+                        return 0;
+                    }
+                    exif = new ExifInterface(is);
+                    System.out.println("Using Uri for EXIF: " + uri);
+                }
+            }
 
+            // Try DateTimeOriginal first
+            String dateTime = exif.getAttribute(ExifInterface.TAG_DATETIME_ORIGINAL);
+            if (dateTime == null) {
+                // Fallback to DateTime
+                dateTime = exif.getAttribute(ExifInterface.TAG_DATETIME);
+            }
+
+            if (dateTime == null) {
+                System.out.println("No EXIF date found for " + filePath);
+                return 0;
+            }
+
+            // Try multiple date formats
+            String[] dateFormats = {
+                    "yyyy:MM:dd HH:mm:ss",
+                    "yyyy-MM-dd HH:mm:ss",
+                    "yyyy/MM/dd HH:mm:ss",
+                    "yyyy:MM:dd'T'HH:mm:ss",
+                    "yyyy-MM-dd'T'HH:mm:ss"
+            };
+
+            for (String format : dateFormats) {
+                try {
+                    SimpleDateFormat sdf = new SimpleDateFormat(format, Locale.US);
+                    sdf.setLenient(false); // Strict parsing
+                    long timestamp = sdf.parse(dateTime).getTime();
+                    System.out.println("Parsed EXIF date for " + filePath + ": " + dateTime + " -> " + timestamp);
+                    return timestamp;
+                } catch (ParseException e) {
+                    // Continue to next format
+                }
+            }
+
+            System.out.println("Invalid EXIF date format for " + filePath + ": " + dateTime);
+            return 0;
+
+        } catch (IOException e) {
+            System.out.println("IOException reading EXIF for " + filePath + ": " + e.getMessage());
+            return 0;
+        } catch (Exception e) {
+            System.out.println("Unexpected error reading EXIF for " + filePath + ": " + e.getMessage());
+            return 0;
+        }
+    }
     /**
      * Check if the file should be skipped (screenshots, WhatsApp media, etc.)
      */
@@ -647,7 +698,8 @@ public class MobileFaceNetModule  {
     }
 
     private static boolean isWhatsAppMediaPath(String lowerPath) {
-      return lowerPath.contains("whatsapp");
+        return  false;
+//      return lowerPath.contains("whatsapp");
     }
 
     private static boolean isOtherUnwantedPath(String lowerPath) {
@@ -767,7 +819,7 @@ public class MobileFaceNetModule  {
 
             // Get gallery images
             long galleryScanStartTime = System.currentTimeMillis();
-            List<ImagePathWithTimestamp> imagePaths = getTop500ImagePaths(context);
+            List<ImagePathWithTimestamp> imagePaths = getTopImagePaths(context);
             double timeTakenToScanGalleryInSec = (double) (System.currentTimeMillis() - galleryScanStartTime) / 1000;
             
             if (imagePaths == null) {
@@ -1433,32 +1485,6 @@ public class MobileFaceNetModule  {
                     Bitmap bitmap = BitmapFactory.decodeStream(newInputStream, null, options);
                     if (newInputStream != null) {
                         newInputStream.close();
-                    }
-
-                    if (bitmap != null && encodedString.startsWith("content://")) {
-                        // For content URIs, we need to get the file path to read EXIF data
-                        try {
-                            String[] projection = {MediaStore.Images.Media.DATA};
-                            Cursor cursor = context.getContentResolver().query(uri, projection, null, null, null);
-                            if (cursor != null && cursor.moveToFirst()) {
-                                int columnIndex = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DATA);
-                                String filePath = cursor.getString(columnIndex);
-                                cursor.close();
-                                
-                                if (filePath != null) {
-                                    // Apply EXIF orientation correction
-                                    int orientation = getExifOrientation(filePath);
-                                    if (orientation != ExifInterface.ORIENTATION_NORMAL) {
-                                        System.out.println("Applying EXIF orientation correction for content URI: " + orientation);
-                                        bitmap = rotateBitmap(bitmap, orientation);
-                                    }
-                                }
-                            } else if (cursor != null) {
-                                cursor.close();
-                            }
-                        } catch (Exception e) {
-                            System.err.println("Error getting file path for content URI: " + e.getMessage());
-                        }
                     }
 
                     System.out.println("Decoded URI bitmap: "

@@ -454,7 +454,7 @@ const Header = React.memo(({
     ) : (
       <View style={styles.progressContainer}>
         <TouchableOpacity style={styles.referencePhotoButton} onPress={onChangeReferencePress}>
-          <Image source={{ uri: referenceImage }} style={styles.referencePhotoImage} />
+          <Image source={{ uri: referenceImage?.startsWith('file://') ? referenceImage : 'file://' + referenceImage }} style={styles.referencePhotoImage} />
           <View style={styles.refreshIconContainer}>
             <RefreshIcon color={colors.primary.yaleBlue} size={dimensions[2]} />
           </View>
@@ -656,7 +656,7 @@ const ScanPhotos = () => {
               justifyContent: "center"
             }}>
               <Image
-                source={{ uri: referenceImage }}
+                source={{ uri: referenceImage?.startsWith('file://') ? referenceImage : 'file://' + referenceImage }}
                 style={{
                   width: dimensions[5],
                   height: dimensions[5],
@@ -714,7 +714,7 @@ const ScanPhotos = () => {
               justifyContent: "center"
             }}>
               <Image
-                source={{ uri: referenceImage }}
+                source={{ uri: referenceImage?.startsWith('file://') ? referenceImage : 'file://' + referenceImage }}
                 style={{
                   width: dimensions[5],
                   height: dimensions[5],

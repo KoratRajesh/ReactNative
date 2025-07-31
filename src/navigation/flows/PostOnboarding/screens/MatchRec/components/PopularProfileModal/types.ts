@@ -7,4 +7,8 @@ export type Props = {
   name: string;
   userId: number;
   freeComplimentAvailable: boolean;
+  metaText: {
+    header: string;
+    body: string;
+  };
 };

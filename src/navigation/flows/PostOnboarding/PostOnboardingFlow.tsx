@@ -1132,10 +1132,54 @@ const PostOnboardingFlow = () => {
     });
   }, [client]);
 
-  const onFreeComplimentAdd = () => {
-    initMutate({ isFreeComplimentAvailable: true });
+  const { data: configData } = useFetchInitData({});
+  //Free compliment expiry logic
+  const onFreeComplimentAdd = (expireTime: number) => {
+    initMutate({
+      isFreeComplimentAvailable: true,
+      freeComplimentExpiryTime: expireTime,
+    });
     refetchAvailableItems();
   };
+
+  const onFreeComplimentExpire = useCallback(() => {
+    initMutate({
+      isFreeComplimentAvailable: false,
+      freeComplimentExpiryTime: 0,
+    });
+    refetchAvailableItems();
+    hasSetTimeoutRef.current = false;
+  }, [initMutate, refetchAvailableItems]);
+
+  const freeComptimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hasSetTimeoutRef = useRef(false);
+  useEffect(() => {
+    const isAvailable =
+      configData?.userAppConfig?.isFreeComplimentAvailable ?? false;
+    const expiryTime = configData?.userAppConfig?.freeComplimentExpiryTime ?? 0;
+    if (!isAvailable || hasSetTimeoutRef.current) return;
+
+    const delay = expiryTime - Date.now();
+    if (expiryTime > 0 && delay > 0) {
+      hasSetTimeoutRef.current = true;
+      freeComptimeoutRef.current = setTimeout(() => {
+        onFreeComplimentExpire();
+      }, delay);
+    } else {
+      hasSetTimeoutRef.current = true;
+      onFreeComplimentExpire();
+    }
+    return () => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+        timeoutRef.current = null;
+      }
+    };
+  }, [
+    configData?.userAppConfig?.isFreeComplimentAvailable,
+    configData?.userAppConfig?.freeComplimentExpiryTime,
+    onFreeComplimentExpire,
+  ]);
 
   const checkForSchmoozedYouMatches = useCallback(
     (firstTime?: boolean) => {
@@ -1256,7 +1300,6 @@ const PostOnboardingFlow = () => {
     [refetchAvailableItems]
   );
 
-  const { data: configData } = useFetchInitData({});
   const handleFreeComplimentNotifKilledMode = useCallback(() => {
     client.setQueryData(
       QueryKeyGenerator.Intervention(),
@@ -2711,7 +2754,9 @@ const PostOnboardingFlow = () => {
               interventionData.type === 'ENGAGEMENT' &&
               interventionData.subtype === 'FREE_COMPLIMENT'
             ) {
-              onFreeComplimentAdd();
+              const expireTime =
+                interventionData.modal_meta?.other_meta?.expiry_time ?? 0;
+              onFreeComplimentAdd(expireTime);
             } else if (interventionData.type === 'USER_BEHAVIOUR') {
               showBehaviourScoreToast(interventionData);
             } else if (
