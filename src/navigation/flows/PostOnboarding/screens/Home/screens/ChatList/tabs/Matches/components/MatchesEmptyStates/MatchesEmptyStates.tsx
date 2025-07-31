@@ -122,7 +122,10 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
   }, [userData?.userMedia]);
 
   const onPressVerify = (from: 'button' | 'graphic') => {
-    logActionEvent('Verify yourself', { from });
+    logActionEvent('Verify yourself', {
+      from,
+      has_schmooze_stories_chatroom: hasOutreach,
+    });
     const retryVerificationAfterTs = userData?.retryVerificationAfterTs ?? 0;
     const verificationState = userData?.verificationState ?? 'NA';
     const hasVerified = userData?.hasAnySuccessfulProfileVerification;
@@ -149,20 +152,23 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
 
   const onPressEditProfile = useCallback(
     (from: 'button' | 'graphic') => {
-      logActionEvent('Edit profile', { from });
+      logActionEvent('Edit profile', {
+        from,
+        has_schmooze_stories_chatroom: hasOutreach,
+      });
       navigation.navigate('UserProfile', {
         screen: 'UserProfileEdit',
         params: { incognitoStatus: false, openCompletetionModal: true },
       });
     },
-    [navigation]
+    [hasOutreach, navigation]
   );
 
   const onPressUpgrade = useCallback(
     (groupType: 'COMPLIMENT' | 'SUPERLIKE', from: 'button' | 'graphic') => {
       logActionEvent(
         groupType === 'SUPERLIKE' ? 'Get Supervibes' : 'Get Compliments',
-        { from }
+        { from, has_schmooze_stories_chatroom: hasOutreach }
       );
       navigation.navigate('Monetization', {
         screen: 'Pricing',
@@ -174,7 +180,7 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
         },
       });
     },
-    [navigation]
+    [hasOutreach, navigation]
   );
 
   const renderInfoCardItem = ({ item }: { item: ChEmptySectionEnum }) => {
@@ -204,18 +210,22 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
   };
 
   const onPressSwipeMemes = () => {
-    logActionEvent('Swipe memes');
+    logActionEvent('Swipe memes', {
+      has_schmooze_stories_chatroom: hasOutreach,
+    });
     navigation.navigate('Home', { screen: 'MemeSwipe' });
   };
 
   const onPressSeeWhoLikes = () => {
-    //
+    logActionEvent('See who likes you', {
+      has_schmooze_stories_chatroom: hasOutreach,
+    });
     navigation.navigate('Home', { screen: 'SchmoozedYou' });
   };
 
   const logActionEvent = (
     eventName: string,
-    properties?: Record<string, unknown>
+    properties: Record<string, unknown>
   ) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.ChatsScreenV2,
