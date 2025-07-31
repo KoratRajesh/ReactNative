@@ -50,7 +50,6 @@ function getQuarterFilter(startMonth: number, subtract: number): string {
 }
 
 export function getPhototWithFilters(photoData: PhotoData[]) {
-  // Get unique years from photo data
   const yearFilters = [
     ...new Set(
       photoData
@@ -62,7 +61,6 @@ export function getPhototWithFilters(photoData: PhotoData[]) {
         .filter((item): item is number => !!item)
     ),
   ].sort((a, b) => b - a); // Sort years in descending order
-
   const result: { [year: string]: { [quarter: string]: PhotoData[] } } = {};
 
   // Initialize structure for each year

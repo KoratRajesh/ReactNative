@@ -27,7 +27,7 @@ import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import AnimatedLottieView from 'lottie-react-native';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, FlatList, Image, Pressable, ScrollView, TouchableOpacity, View } from 'react-native';
+import { Animated, FlatList, Image, Platform, Pressable, ScrollView, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import SelectDropdown from 'react-native-select-dropdown';
 import Toast from 'react-native-toast-message';
@@ -240,6 +240,17 @@ const usePhotoProcessing = (referenceImage: string) => {
           'FaceComparisonProgress',
           (data: EventResponse) => {
             if (Array.isArray(data?.data?.results)) {
+              if (Platform.OS === 'ios') {
+                data.data!.results = data.data!.results.map((item) => {
+                  if (item.matchedImagePath.startsWith('ph://')) {
+                    const hash = item.matchedImagePath.replace('ph://', '').split('/')[0];
+                    const ext = 'jpg';
+                    const changedUri = `assets-library://asset/asset.${ext}?id=${hash}&ext=${ext}`;
+                    return { ...item, matchedImagePath: changedUri };
+                  }
+                  return item;
+                });
+              }
               const photoWithFilters = getPhototWithFilters(data.data!.results);
               setProcessedPhotos(photoWithFilters);
               if (!firstEventReceived && data.data!.results.length > 0) {
@@ -276,6 +287,17 @@ const usePhotoProcessing = (referenceImage: string) => {
       try {
         const res = await AiPhotoPickerModule.getPhotos(referenceImage);
         if (Array.isArray(res?.data)) {
+          if (Platform.OS === 'ios') {
+            res.data = res.data.map((item) => {
+              if (item.matchedImagePath.startsWith('ph://')) {
+                const hash = item.matchedImagePath.replace('ph://', '').split('/')[0];
+                const ext = 'jpg';
+                const changedUri = `assets-library://asset/asset.${ext}?id=${hash}&ext=${ext}`;
+                return { ...item, matchedImagePath: changedUri };
+              }
+              return item;
+            });
+          }
           const photoWithFilters = getPhototWithFilters(res.data);
           setProcessedPhotos(photoWithFilters);
         }
@@ -1073,17 +1095,16 @@ const GridComponent = React.memo(({
       const assets = await Promise.all(
         selectedPhotos.map(async photo => {
           const dimensions = await Image.getSize(photo);
-          const filePath = await AiPhotoPickerModule.getFilePath(photo);
+          const filePath = Platform.OS === 'ios' ? photo : await AiPhotoPickerModule.getFilePath(photo);
           return {
             height: dimensions.height,
             width: dimensions.width,
-            uri: filePath?.includes('file://') ? filePath : `file://${filePath}`,
+            uri: Platform.OS == "android" ? filePath?.includes('file://') ? filePath : `file://${filePath}` : filePath,
             fileName: '',
             id: Math.random().toString() + Date.now(),
           };
         })
       );
-
       if (!assets.length) {
         Toast.show({
           type: 'limitToast',
@@ -1239,10 +1260,13 @@ const GridComponent = React.memo(({
                     >
                       <CrossIcon color={colors.background.white} size={dimensions[2]} />
                     </TouchableOpacity>
-                    <FastImage
+                    {Platform.OS === 'ios' ? <Image
                       source={{ uri: photoPath }}
                       style={{ width: 52, height: 52, borderRadius: borderRadii.sm }}
-                    />
+                    /> : <FastImage
+                      source={{ uri: photoPath }}
+                      style={{ width: 52, height: 52, borderRadius: borderRadii.sm }}
+                    />}
                   </View>
                 ) : (
                   <View
@@ -1387,11 +1411,15 @@ const PhotoItem = React.memo(({
         {selectionIndex + 1}
       </StyledText>
     </View> : null}
-    <FastImage
+    {Platform.OS === 'ios' ? <Image
       resizeMode="cover"
       source={{ uri: photo.matchedImagePath }}
       style={{ width: '100%', height: '100%' }}
-    />
+    /> : <FastImage
+      resizeMode="cover"
+      source={{ uri: photo.matchedImagePath }}
+      style={{ width: '100%', height: '100%' }}
+    />}
   </Pressable>
 ));
 

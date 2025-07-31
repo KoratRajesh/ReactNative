@@ -85,23 +85,25 @@ static func findSimilarImageEmbeddings(
        
        // Execute the query and get results with scores
       let resultsWithScores = try query.findWithScores()
-       
        // Filter by score threshold and return as tuples
        return resultsWithScores
-           .filter { $0.score <= scoreThreshold }
+          .filter { $0.score <= scoreThreshold }
            .map { ($0.object, $0.score) }
    }
     
     /**
-     * Remove all ImageEmbeddings
+     * Clear all data from the ObjectBox store
      */
-//    public static func removeAllImageEmbeddings() throws {
-//        guard let box = getImageEmbeddingBox() else {
-//            throw ObjectBoxError.storeNotInitialized
-//        }
-//        try box.removeAll()
-//        print("SharedObjectBoxManager: Removed all ImageEmbeddings")
-//    }
+    static func clearAllData() throws {
+        guard let store = getStore() else {
+            throw ObjectBoxError.storeNotInitialized
+        }
+        
+        // Clear all ImageEmbedding entities
+        try store.box(for: ImageEmbedding.self).removeAll()
+        print("SharedObjectBoxManager: All data cleared successfully")
+    }
+    
 }
 
 // MARK: - Error Handling

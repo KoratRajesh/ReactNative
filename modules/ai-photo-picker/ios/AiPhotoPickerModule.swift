@@ -39,6 +39,14 @@ public class AiPhotoPickerModule: Module {
     return mobileFaceNet.compare(providedImagePath: photo1)
 
     }
+    
+    AsyncFunction("expirePhotoPickerCache") {
+        mobileFaceNet.expirePhotoPickerCache()
+    }
+    
+    AsyncFunction("clearObjectBoxDatabase") {
+        mobileFaceNet.clearObjectBoxDatabase()
+    }
 
   }
 }

@@ -39,9 +39,9 @@ public class MobileFaceNetImpl: NSObject {
   
   // MARK: - Properties
   private var mobileFaceNet: FaceNet?
-//   private var faceDetectionRequest: VNDetectFaceRectanglesRequest?
-//   private var faceLandmarksRequest: VNDetectFaceLandmarksRequest?
-//   private var faceRecognitionRequest: VNDetectFaceRectanglesRequest?
+  private var dbHelper: ImageProcessingDbHelper?
+  private let dbHelperLock = NSLock() // For thread-safe database operations
+
   
   // MARK: - Producer-Consumer Architecture
   private var taskQueue: BoundedBlockingQueue<ImageProcessingTask>?
@@ -66,9 +66,9 @@ private let resultAvailableSemaphore = DispatchSemaphore(value: 0)
   
   override init() {
       super.init()
-    //   setupFaceDetection()
       setupMobileFaceNet()
       setupObjectBox()
+      setupImageProcessingDb()
   }
     
 
@@ -76,31 +76,6 @@ private let resultAvailableSemaphore = DispatchSemaphore(value: 0)
     var onChange: (([String]) -> Void)?
     var onProgress: (([String: Any]) -> Void)?
 
-
-  
-  // MARK: - Setup Methods
-//  private func setupFaceDetection() {
-//      // Create face detection request for basic detection
-//      faceDetectionRequest = VNDetectFaceRectanglesRequest { [weak self] request, error in
-//          if let error = error {
-//              print("Face detection error: \(error)")
-//          }
-//      }
-//      
-//      // Create face landmarks request for quality analysis
-//      faceLandmarksRequest = VNDetectFaceLandmarksRequest { [weak self] request, error in
-//          if let error = error {
-//              print("Face landmarks error: \(error)")
-//          }
-//      }
-//      
-//      // Create face recognition request for detailed analysis
-//      faceRecognitionRequest = VNDetectFaceRectanglesRequest { [weak self] request, error in
-//          if let error = error {
-//              print("Face recognition error: \(error)")
-//          }
-//      }
-//  }
   
   private func setupMobileFaceNet() {
       // Initialize FaceNet model
@@ -117,6 +92,11 @@ private let resultAvailableSemaphore = DispatchSemaphore(value: 0)
     } catch {
         print("Failed to initialize ObjectBox: \(error)")
     }
+  }
+  
+  private func setupImageProcessingDb() {
+    dbHelper = ImageProcessingDbHelper()
+    print(">>ImageProcessingDbHelper initialized successfully")
   }
 private func emitProgressEvent(eventName: String, data: [String: Any]) {
     do {
@@ -156,7 +136,22 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
 
   
   // MARK: - TurboModule Methods
-
+    func expirePhotoPickerCache() {
+        dbHelperLock.lock()
+        dbHelper?.clearProcessedImagesTable()
+        dbHelperLock.unlock()
+        clearObjectBoxDatabase()
+        print(">>Photo picker cache expired successfully")
+    }
+    
+    func clearObjectBoxDatabase() {
+        do {
+            try SharedObjectBoxManager.clearAllData()
+            print(">>ObjectBox database cleared successfully")
+        } catch {
+            print(">>Error clearing ObjectBox database: \(error)")
+        }
+    }
   func compare(providedImagePath: String) -> [String: Any] {
       do {
           let startTime = Date()
@@ -202,12 +197,7 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
           taskQueue = BoundedBlockingQueue<ImageProcessingTask>(capacity: 200)
           resultQueue = DispatchQueue(label: "com.schmooze.resultQueue", qos: .userInitiated, attributes: .concurrent)
           processingGroup = DispatchGroup()
-          
-          // Emit initial progress event
-          let initialProgressData: [String: Any] = [
-              "totalImages": imagePathsWithTimestamps.count,
-              "status": "started"
-          ]
+         
           totalImagesToProcess = imagePathsWithTimestamps.count
           // Start processing
           shouldStopProcessing = false
@@ -259,24 +249,10 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
           
       } catch {
           print("Compare error: \(error)")
-          
-          // Emit error event
-          let errorData: [String: Any] = [
-              "status": "error",
-              "error": error.localizedDescription
-          ]
-          
           return buildErrorResponse(error: error.localizedDescription)
       }
   }
-  
-
-  func cleanup() {
-      shouldStopProcessing = true
-      mobileFaceNet?.removeEmbeddings()
-      print("MobileFaceNetModule cleanup completed")
-  }
-  
+    
   // MARK: - Producer-Consumer Processing
   private func startProcessing(
       imagePathsWithTimestamps: [(String, Int64)],
@@ -334,6 +310,18 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
         }
         
         let (imagePath, photoTimestamp) = imagePathsWithTimestamps[i]
+        
+        // Check if image is already processed using cache
+        dbHelperLock.lock()
+        let isAlreadyProcessed = dbHelper?.isImageProcessed(imagePath) ?? false
+        dbHelperLock.unlock()
+        
+        if isAlreadyProcessed {
+            print(">>Skipping already processed image: \(imagePath)")
+            totalImagesProcessed += 1
+            continue
+        }
+        
         let task = ImageProcessingTask(
             imagePath: imagePath,
             index: i,
@@ -379,8 +367,7 @@ private func consumeTasks2(consumerId: Int, providedFaceEmbeddings: [Float]) {
             processingTime: processingTime,
             success: result.success,
             error: result.error,
-            photoTimestamp: task.photoTimestamp,
-            similarityScore: result.similarityScore
+            photoTimestamp: task.photoTimestamp
         )
         
         // Add result to result buffer
@@ -404,66 +391,40 @@ private func consumeTasks2(consumerId: Int, providedFaceEmbeddings: [Float]) {
 }
 
 // Helper function to process individual image tasks
-private func processImageTask2(_ task: ImageProcessingTask, providedFaceEmbeddings: [Float]) -> (embeddings: [Float], facePath: String, success: Bool, error: String?, similarityScore: Float, photoTimestamp: Int64) {
+private func processImageTask2(_ task: ImageProcessingTask, providedFaceEmbeddings: [Float]) -> (embeddings: [Float], facePath: String, success: Bool, error: String?, photoTimestamp: Int64) {
+    
     do {
-        // Load image from path (handle both ph:// and file:// URLs)
         guard let image = loadImage(from: task.imagePath) else {
-            return ([], "", false, "Failed to load image", 0.0, task.photoTimestamp)
+            return ([] , "", false, "Failed to load image", task.photoTimestamp)
         }
         
-        // Detect and crop face
+      
         guard let (faceImage, _) = detectAndCropFace(from: image) else {
-            return ([], "", false, "No face detected", 0.0, task.photoTimestamp)
+            return ([], "", false, "No face detected", task.photoTimestamp)
         }
         
-        // Enhance face image
+        
         let enhancedFaceImage = enhanceImageWithCoreImage(faceImage)
 
         guard let mobileFaceNet = mobileFaceNet else {
-            return ([], "", false, "FaceNet model not loaded", 0.0, task.photoTimestamp)
+            return ([], "", false, "FaceNet model not loaded", task.photoTimestamp)
         }
         
         let embeddings = mobileFaceNet.getEmbeddings(from: enhancedFaceImage)
         guard !embeddings.isEmpty else {
-            return ([], "", false, "Failed to extract embeddings", 0.0, task.photoTimestamp)
+            return ([], "", false, "Failed to extract embeddings", task.photoTimestamp)
         }
         
-        // Calculate similarity score
-        let similarityScore = calculateSimilarity(embeddings1: providedFaceEmbeddings, embeddings2: embeddings)
-        print("Similarity score: \(similarityScore)")
-        // Store embeddings in FaceNet
-        mobileFaceNet.storeEmbedding(
-            "gallery",
-            task.imagePath,
-            embeddings,
-            task.photoTimestamp,
-            0.0 // processing time will be set by caller
-        )
+        // Cache the processed image
+        dbHelperLock.lock()
+        dbHelper?.insertProcessedImage(task.imagePath, timestamp: task.photoTimestamp)
+        dbHelperLock.unlock()
         
-        return (embeddings, "", true, nil, similarityScore, task.photoTimestamp)
+        return (embeddings, "", true, nil, task.photoTimestamp)
         
     } catch {
-        return ([], "", false, error.localizedDescription, 0.0, task.photoTimestamp)
+        return ([], "", false, error.localizedDescription, task.photoTimestamp)
     }
-}
-  private func calculateSimilarity(embeddings1: [Float], embeddings2: [Float]) -> Float {
-    guard embeddings1.count == embeddings2.count else { return 0.0 }
-    
-    // Calculate cosine similarity
-    var dotProduct: Float = 0.0
-    var norm1: Float = 0.0
-    var norm2: Float = 0.0
-    
-    for i in 0..<embeddings1.count {
-        dotProduct += embeddings1[i] * embeddings2[i]
-        norm1 += embeddings1[i] * embeddings1[i]
-        norm2 += embeddings2[i] * embeddings2[i]
-    }
-    
-    let denominator = sqrt(norm1) * sqrt(norm2)
-    guard denominator > 0 else { return 0.0 }
-    
-    return dotProduct / denominator
 }
   // MARK: - Image Processing
   private func loadImage(from path: String) -> UIImage? {
@@ -668,47 +629,6 @@ private func processImageTask2(_ task: ImageProcessingTask, providedFaceEmbeddin
       return UIImage(cgImage: cgImage)
   }
   
-//    private func enhanceImage(_ image: UIImage) -> UIImage {
-//        guard let cgImage = image.cgImage else { return image }
-//
-//        let width = cgImage.width
-//        let height = cgImage.height
-//        let bytesPerRow = cgImage.bytesPerRow
-//
-//        guard let colorSpace = CGColorSpace(name: CGColorSpace.sRGB),
-//              let context = CGContext(
-//                data: nil,
-//                width: width,
-//                height: height,
-//                bitsPerComponent: 8,
-//                bytesPerRow: bytesPerRow,
-//                space: colorSpace,
-//                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-//              ) else {
-//            return image
-//        }
-//
-//        context.draw(cgImage, in: CGRect(x: 0, y: 0, width: width, height: height))
-//
-//        guard let data = context.data else { return image }
-//
-//        let ptr = data.bindMemory(to: UInt8.self, capacity: width * height * 4)
-//        let floatData = UnsafeMutablePointer<Float>.allocate(capacity: width * height * 4)
-//        defer { floatData.deallocate() }
-//
-//
-//        vDSP_vfltu8(ptr, 1, floatData, 1, vDSP_Length(width * height * 4))
-//        // Apply brightness and contrast adjustments
-//        let brightness: Float = 10.0
-//        let contrast: Float = 1.1
-//
-//        vDSP_vsmul(ptr, 1, &contrast, floatData, 1, vDSP_Length(width * height * 4))
-//        vDSP_vsadd(ptr, 1, &brightness, floatData, 1, vDSP_Length(width * height * 4))
-//
-//        guard let enhancedCGImage = context.makeImage() else { return image }
-//        return UIImage(cgImage: enhancedCGImage)
-//    }
-  
 
   private func enhanceImageWithCoreImage(_ image: UIImage) -> UIImage {
   guard let ciImage = CIImage(image: image) else { return image }
@@ -730,97 +650,80 @@ private func processImageTask2(_ task: ImageProcessingTask, providedFaceEmbeddin
   return UIImage(cgImage: cgImage)
 }
   // MARK: - Gallery Access
-  private func getTopImagePaths() -> [(String, Int64)] {
-      var imagePaths: [(String, Int64)] = []
-  let maxImages = MAX_IMAGES
-  var totalCount = 0
-  var skippedCount = 0
   
-  // Request photo library access
-  let status = PHPhotoLibrary.authorizationStatus()
-  if status != .authorized {
-      print("Photo library access not authorized")
-      return []
-  }
-  
-  // Create fetch options
-  let fetchOptions = PHFetchOptions()
-  fetchOptions.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
-  fetchOptions.predicate = NSPredicate(format: "mediaType = %d", PHAssetMediaType.image.rawValue)
-  
-  // Fetch all photos
-  let allPhotos = PHAsset.fetchAssets(with: fetchOptions)
-  print("Found \(allPhotos.count) total photos in library")
-  
-  // First, prioritize camera photos (from Camera Roll)
-  let cameraRollFetchOptions = PHFetchOptions()
-  cameraRollFetchOptions.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
-  cameraRollFetchOptions.predicate = NSPredicate(format: "mediaType = %d", PHAssetMediaType.image.rawValue)
-  
-  // Get Camera Roll collection
-  let cameraRollCollection = PHAssetCollection.fetchAssetCollections(with: .smartAlbum, subtype: .smartAlbumUserLibrary, options: nil)
-  
-  if let cameraRoll = cameraRollCollection.firstObject {
-      print("Scanning camera folder first...")
-      let cameraPhotos = PHAsset.fetchAssets(in: cameraRoll, options: cameraRollFetchOptions)
-      
-      for i in 0..<cameraPhotos.count {
-          if totalCount >= maxImages { break }
-          
-          let asset = cameraPhotos.object(at: i)
-          let fileName = asset.value(forKey: "filename") as? String ?? ""
-          
-          if shouldSkipImage(fileName: fileName) {
-              skippedCount += 1
-              continue
-          }
-          
-          if !isValidImageFile(fileName: fileName) {
-              skippedCount += 1
-              continue
-          }
-          
-          // Get the asset identifier as the path and photo timestamp
-          let assetPath = "ph://\(asset.localIdentifier)"
-          let photoTimestamp = Int64(asset.creationDate?.timeIntervalSince1970 ?? 0)
-          imagePaths.append((assetPath, photoTimestamp))
-          totalCount += 1
-      }
-  }
-  
-  // Then scan other photos
-  print("Scanning other folders...")
-  for i in 0..<allPhotos.count {
-      if totalCount >= maxImages { break }
-      
-      let asset = allPhotos.object(at: i)
-      let fileName = asset.value(forKey: "filename") as? String ?? ""
-      
-      // Skip if already added from camera roll
-      let assetPath = "ph://\(asset.localIdentifier)"
-      if imagePaths.contains(where: { $0.0 == assetPath }) {
-          continue
-      }
-      
-      if shouldSkipImage(fileName: fileName) {
-          skippedCount += 1
-          continue
-      }
-      
-      if !isValidImageFile(fileName: fileName) {
-          skippedCount += 1
-          continue
-      }
-      
-      let photoTimestamp = Int64(asset.creationDate?.timeIntervalSince1970 ?? 0)
-      imagePaths.append((assetPath, photoTimestamp))
-      totalCount += 1
-  }
-  
-  print("Total loaded \(totalCount) images, skipped \(skippedCount) unwanted images")
-  return imagePaths
-      
-  }
+    private func getTopImagePaths() -> [(String, Int64)] {
+        var imagePaths: [(String, Int64)] = []
+        let maxImages = MAX_IMAGES
+        var totalCount = 0
+        var skippedCount = 0
+        
+        // Request photo library access
+        let status = PHPhotoLibrary.authorizationStatus()
+        if status != .authorized {
+            print("Photo library access not authorized")
+            return []
+        }
+        
+        // Create fetch options
+        let fetchOptions = PHFetchOptions()
+        fetchOptions.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
+        fetchOptions.predicate = NSPredicate(format: "mediaType = %d", PHAssetMediaType.image.rawValue)
+        
+        // Fetch all photos
+        let allPhotos = PHAsset.fetchAssets(with: fetchOptions)
+        print("Found \(allPhotos.count) total photos in library")
+        
+        // Scan all photos
+        for i in 0..<allPhotos.count {
+            if totalCount >= maxImages { break }
+            
+            let asset = allPhotos.object(at: i)
+            let fileName = asset.value(forKey: "filename") as? String ?? ""
+            
+            if shouldSkipImage(fileName: fileName) {
+                skippedCount += 1
+                continue
+            }
+            
+            if !isValidImageFile(fileName: fileName) {
+                skippedCount += 1
+                continue
+            }
+            
+            // Get the asset identifier as the path and photo timestamp
+            let assetPath = "ph://\(asset.localIdentifier)"
+            let photoTimestamp = Int64((asset.creationDate?.timeIntervalSince1970 ?? Date().timeIntervalSince1970) * 1000)
+            print(">>photoTimestamp:", photoTimestamp)
+            imagePaths.append((assetPath, photoTimestamp))
+            totalCount += 1
+        }
+        
+        print("Total loaded \(totalCount) images, skipped \(skippedCount) unwanted images")
+        print(">>sizeBefore: \(imagePaths.count)")
+        
+        // Filter out already processed images using database helper
+        var filteredImagePaths: [(String, Int64)] = []
+        var alreadyProcessedCount = 0
+        
+        dbHelperLock.lock()
+        defer { dbHelperLock.unlock() }
+        
+        for imagePathWithTimestamp in imagePaths {
+            let (imagePath, timestamp) = imagePathWithTimestamp
+            if !(dbHelper?.isImageProcessed(imagePath) ?? false) {
+                filteredImagePaths.append(imagePathWithTimestamp)
+            } else {
+                alreadyProcessedCount += 1
+            }
+        }
+        
+        print(">>sizeAfter: \(filteredImagePaths.count), already processed: \(alreadyProcessedCount)")
+        
+        // Sort by timestamp (newest first)
+        filteredImagePaths.sort { $0.1 > $1.1 }
+        
+        return filteredImagePaths
+    }
 
   private func shouldSkipImage(fileName: String) -> Bool {
   if fileName.isEmpty {
@@ -864,18 +767,9 @@ private func processImageTask2(_ task: ImageProcessingTask, providedFaceEmbeddin
   }
 
   private func isValidImageFile(fileName: String) -> Bool {
-      if fileName.isEmpty {
-          return false
-      }
-      
-      let lowerFileName = fileName.lowercased()
-      
-      return lowerFileName.hasSuffix(".jpg") ||
-          lowerFileName.hasSuffix(".jpeg") ||
-          lowerFileName.hasSuffix(".png") ||
-          lowerFileName.hasSuffix(".webp")
+      let validExtensions = [".heic", ".jpg", ".jpeg", ".png"]
+      return validExtensions.contains { fileName.lowercased().hasSuffix($0) }
   }
-  
   // MARK: - Progress Tracking
   private func buildProgressData(_ tracker: ProgressTracker) -> [String: Any] {
       var progressData: [String: Any] = [
@@ -901,7 +795,7 @@ private func processImageTask2(_ task: ImageProcessingTask, providedFaceEmbeddin
                       return [
                           "matchedImagePath": embedding.galleryImagePath,
                           "score": String(score),
-                          "photoTimestamp": String(embedding.photoTimestamp),
+                          "photoTimestamp": embedding.photoTimestamp,
                           "photoQuality": [:] // Empty map as placeholder
                       ]
                   }
@@ -944,7 +838,6 @@ private func processImageTask2(_ task: ImageProcessingTask, providedFaceEmbeddin
                   result.imagePath,
                   result.embeddings,
                   result.photoTimestamp,
-                  result.processingTime
               )
           }
       }
@@ -964,7 +857,7 @@ private func processImageTask2(_ task: ImageProcessingTask, providedFaceEmbeddin
               "matchedImagePath": embedding.galleryImagePath,
               "score": String(score),
               "timeTakenToProcessEachImageInSec": String(0.0), // Placeholder
-              "photoTimestamp": String(embedding.photoTimestamp),
+              "photoTimestamp": embedding.photoTimestamp,
               "photoQuality": [:] // Placeholder
           ]
       }
@@ -1030,9 +923,8 @@ class ProcessingResult {
     let success: Bool
     let error: String?
     let photoTimestamp: Int64
-    let similarityScore: Float
     
-    init(imagePath: String, index: Int, embeddings: [Float], facePath: String, processingTime: TimeInterval, success: Bool, error: String?, photoTimestamp: Int64, similarityScore: Float) {
+    init(imagePath: String, index: Int, embeddings: [Float], facePath: String, processingTime: TimeInterval, success: Bool, error: String?, photoTimestamp: Int64) {
         self.imagePath = imagePath
         self.index = index
         self.embeddings = embeddings
@@ -1041,7 +933,6 @@ class ProcessingResult {
         self.success = success
         self.error = error
         self.photoTimestamp = photoTimestamp
-        self.similarityScore = similarityScore
     }
 }
 
@@ -1069,7 +960,7 @@ class ProgressTracker {
     
     var shouldEmitProgress: Bool {
         let currentPercent = Int(progressPercent)
-        if currentPercent > lastEmittedPercent {
+        if (currentPercent-lastEmittedPercent) > 1 {
             lastEmittedPercent = currentPercent
             return true
         }
@@ -1134,9 +1025,7 @@ class FaceNet {
             }
             embeddingSemaphore.signal()
         }
-        
-        // Wait for completion with timeout
-        _ = embeddingSemaphore.wait(timeout: .now() + 30.0) // 30 second timeout
+        _ = embeddingSemaphore.wait(timeout: .now() + 30.0)
         return result
     }
     
@@ -1145,8 +1034,7 @@ class FaceNet {
         _ type: String,
         _ galleryImagePath: String,
         _ embeddings: [Float],
-        _ photoTimestamp: Int64,
-        _ processingTime: TimeInterval
+        _ photoTimestamp: Int64
     ) {
         // Store embeddings with metadata
         let key = galleryImagePath
@@ -1169,10 +1057,6 @@ class FaceNet {
         print("Cleared all stored embeddings")
     }
     
-    func cleanup() {
-        tensorFlowManager.cleanup()
-        removeEmbeddings()
-    }
 }
 
 struct EmbeddingResult {
