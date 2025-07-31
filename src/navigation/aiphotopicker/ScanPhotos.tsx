@@ -1264,7 +1264,7 @@ const GridComponent = React.memo(({
                       source={{ uri: photoPath }}
                       style={{ width: 52, height: 52, borderRadius: borderRadii.sm }}
                     /> : <FastImage
-                      source={{ uri: photoPath }}
+                      source={{ uri: photoPath.startsWith('file://') ? photoPath : `file://${photoPath}` }}
                       style={{ width: 52, height: 52, borderRadius: borderRadii.sm }}
                     />}
                   </View>
