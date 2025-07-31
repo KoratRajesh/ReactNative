@@ -155,25 +155,23 @@ const ChatListScreen = ({ navigation, route }: Props) => {
           selectedTab={selectedTab}
           showArchived={hasArchivedChats}
           talkToUsButton={
-            <Show fallback={<View />} when={selectedTab === 'Matches'}>
-              <Pressable
-                style={styles.talkToUsWrap}
-                onPress={navigateToCSChatRoom}
-              >
-                <FastImage
-                  source={require('@images/chat-list-screen/help-blue.webp')}
-                  style={styles.helpIcon}
-                />
-                <StyledText style={styles.talkToUsText}>Talk to us</StyledText>
-                <Show when={isUnread}>
-                  <View style={styles.unreadIndicator}>
-                    <StyledText style={styles.unreadText} variant="c2-m">
-                      1
-                    </StyledText>
-                  </View>
-                </Show>
-              </Pressable>
-            </Show>
+            <Pressable
+              style={styles.talkToUsWrap}
+              onPress={navigateToCSChatRoom}
+            >
+              <FastImage
+                source={require('@images/chat-list-screen/help-blue.webp')}
+                style={styles.helpIcon}
+              />
+              <StyledText style={styles.talkToUsText}>Talk to us</StyledText>
+              <Show when={isUnread}>
+                <View style={styles.unreadIndicator}>
+                  <StyledText style={styles.unreadText} variant="c2-m">
+                    1
+                  </StyledText>
+                </View>
+              </Show>
+            </Pressable>
           }
         />
         <View style={styles.cardContentWrapper}>{renderedTab}</View>
