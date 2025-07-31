@@ -90,6 +90,7 @@ const styles = StyleSheet.create({
   topSectionBg: StyleSheet.absoluteFillObject,
   topSectionInfo: {
     color: colors.typography.onyx,
+    flex: 1,
   },
   topSectionWrap: {
     borderColor: colors.divider.dividerBlueDiv,

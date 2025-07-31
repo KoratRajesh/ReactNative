@@ -58,6 +58,8 @@ import { useQueryClient } from '@providers';
 type NavProps = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
 
 type NavigationProp = NavProps['navigation'];
+
+const MAX_PHOTOS = 6;
 const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
   const navigation = useNavigation<NavigationProp>();
 
@@ -347,7 +349,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       } else {
         navigation.navigate('MediaPicker', {
           isOnboarding: false,
-          maxLimit: 5 - userMedia.length,
+          maxLimit: MAX_PHOTOS - userMedia.length,
           onSelectPhotos: async (photos: string[]) => {
             setIsLoading(true);
             const idMap: Map<string, string> = new Map();
@@ -722,7 +724,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       <Modal visible={isVisible}>
         <InstagramPhotosScreen
           isOnboarding={false}
-          maxLimit={5 - userMedia.length}
+          maxLimit={MAX_PHOTOS - userMedia.length}
           onClose={() => {
             setIsVisible(false);
           }}
