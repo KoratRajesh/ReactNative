@@ -39,6 +39,13 @@ import { ChatListScreenNavigationProp } from '../../../../types';
 import { useRealm } from '@realm/react';
 import { AnalyticsManager, EventEnum } from '@managers';
 
+const disablePressStates = new Set([
+  'UNDER_REVIEW',
+  'UNDER_REVIEW__FACE_NOT_MATCH',
+  'UNDER_REVIEW__POSE_NOT_MATCH',
+  'VERIFIED',
+]);
+
 const MatchesEmptyStates = ({ hasOutreach }: Props) => {
   const carouselRef = useRef<ICarouselInstance>(null);
   const [index, setIndex] = useState(0);
@@ -93,8 +100,8 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
       if (!isProfileComplete) cards.push('edit profile');
       if (!isProfileVerified) cards.push('verify yourself');
     } else {
-      if (!hasPremium && hasCompliments) cards.push('compliments');
-      if (!hasPremium && hasSuperlike) cards.push('supervibes');
+      if (!hasPremium && !hasCompliments) cards.push('compliments');
+      if (!hasPremium && !hasSuperlike) cards.push('supervibes');
       if (!isProfileVerified) cards.push('verify yourself');
       if (!isProfileComplete) cards.push('edit profile');
     }
@@ -115,7 +122,7 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
   const onPressVerify = () => {
     logActionEvent('Verify yourself');
     const retryVerificationAfterTs = userData?.retryVerificationAfterTs ?? 0;
-    const verificationState = userData?.verificationState ?? '';
+    const verificationState = userData?.verificationState ?? 'NA';
     const hasVerified = userData?.hasAnySuccessfulProfileVerification;
     const shouldBlockVerification =
       (retryVerificationAfterTs > Date.now() &&
@@ -124,7 +131,7 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
       ['REJECTED__POSE_NOT_MATCH', 'REJECTED__FACE_NOT_MATCH'].includes(
         verificationState
       );
-    if (shouldBlockVerification) {
+    if (shouldBlockVerification || disablePressStates.has(verificationState)) {
       navigation.navigate('UserProfile', {
         screen: 'UserProfileEdit',
         params: {

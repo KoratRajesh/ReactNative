@@ -32,6 +32,13 @@ import { PurchasableGroupTypes } from '@types';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import { AnalyticsManager, EventEnum } from '@managers';
 
+const disablePressStates = new Set([
+  'UNDER_REVIEW',
+  'UNDER_REVIEW__FACE_NOT_MATCH',
+  'UNDER_REVIEW__POSE_NOT_MATCH',
+  'VERIFIED',
+]);
+
 const NoSchmoozedYouMatchesLayer = () => {
   const carouselRef = useRef<ICarouselInstance>(null);
   const [index, setIndex] = useState(0);
@@ -93,7 +100,7 @@ const NoSchmoozedYouMatchesLayer = () => {
   const onPressVerify = () => {
     logActionEvent('Verify yourself');
     const retryVerificationAfterTs = userData?.retryVerificationAfterTs ?? 0;
-    const verificationState = userData?.verificationState ?? '';
+    const verificationState = userData?.verificationState ?? 'NA';
     const hasVerified = userData?.hasAnySuccessfulProfileVerification;
     const shouldBlockVerification =
       (retryVerificationAfterTs > Date.now() &&
@@ -102,7 +109,7 @@ const NoSchmoozedYouMatchesLayer = () => {
       ['REJECTED__POSE_NOT_MATCH', 'REJECTED__FACE_NOT_MATCH'].includes(
         verificationState
       );
-    if (shouldBlockVerification) {
+    if (shouldBlockVerification || disablePressStates.has(verificationState)) {
       navigation.navigate('UserProfile', {
         screen: 'UserProfileEdit',
         params: {
