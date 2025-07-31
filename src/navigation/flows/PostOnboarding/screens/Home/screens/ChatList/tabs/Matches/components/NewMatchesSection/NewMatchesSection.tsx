@@ -210,6 +210,9 @@ const NewMatchesSection = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.ChatsScreen,
       eventName: 'New match - Clicked Ask Schmooze AI',
+      properties: {
+        matches_in_queue: dataToRender.length,
+      },
     });
     onPressCloseAskAI();
     if (dataToRender.length > 0) {

@@ -75,6 +75,7 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
   }, [purchaseData?.itemsAvailable.superlike]);
 
   const [nudgeCards, setNudgeCards] = useState<ChEmptySectionEnum[]>([]);
+  const isConditionsChecked = useRef(false);
 
   const [type, setType] = useState<PurchasableGroupTypes | ''>('');
   const [invoiceTitle, setInvoiceTitle] = useState('');
@@ -106,6 +107,7 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
       if (!isProfileComplete) cards.push('edit profile');
     }
     setNudgeCards(cards.slice(0, 3));
+    isConditionsChecked.current = true;
   }, [
     hasCompliments,
     hasPremium,
@@ -119,8 +121,8 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
     return userData?.userMedia?.[0]?.photoUrl ?? '';
   }, [userData?.userMedia]);
 
-  const onPressVerify = () => {
-    logActionEvent('Verify yourself');
+  const onPressVerify = (from: 'button' | 'graphic') => {
+    logActionEvent('Verify yourself', { from });
     const retryVerificationAfterTs = userData?.retryVerificationAfterTs ?? 0;
     const verificationState = userData?.verificationState ?? 'NA';
     const hasVerified = userData?.hasAnySuccessfulProfileVerification;
@@ -145,18 +147,22 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
     }
   };
 
-  const onPressEditProfile = useCallback(() => {
-    logActionEvent('Edit profile');
-    navigation.navigate('UserProfile', {
-      screen: 'UserProfileEdit',
-      params: { incognitoStatus: false, openCompletetionModal: true },
-    });
-  }, [navigation]);
+  const onPressEditProfile = useCallback(
+    (from: 'button' | 'graphic') => {
+      logActionEvent('Edit profile', { from });
+      navigation.navigate('UserProfile', {
+        screen: 'UserProfileEdit',
+        params: { incognitoStatus: false, openCompletetionModal: true },
+      });
+    },
+    [navigation]
+  );
 
   const onPressUpgrade = useCallback(
-    (groupType: 'COMPLIMENT' | 'SUPERLIKE') => {
+    (groupType: 'COMPLIMENT' | 'SUPERLIKE', from: 'button' | 'graphic') => {
       logActionEvent(
-        groupType === 'SUPERLIKE' ? 'Get Supervibes' : 'Get Compliments'
+        groupType === 'SUPERLIKE' ? 'Get Supervibes' : 'Get Compliments',
+        { from }
       );
       navigation.navigate('Monetization', {
         screen: 'Pricing',
@@ -174,10 +180,12 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
   const renderInfoCardItem = ({ item }: { item: ChEmptySectionEnum }) => {
     return item === 'compliments' ? (
       <ComplimentsNudgeView
-        onPressUpgrade={() => onPressUpgrade('COMPLIMENT')}
+        onPressUpgrade={(from) => onPressUpgrade('COMPLIMENT', from)}
       />
     ) : item === 'supervibes' ? (
-      <SupervibesNudgeView onPressUpgrade={() => onPressUpgrade('SUPERLIKE')} />
+      <SupervibesNudgeView
+        onPressUpgrade={(from) => onPressUpgrade('SUPERLIKE', from)}
+      />
     ) : item === 'edit profile' ? (
       <EditProfileNudgeView
         imageUrl={imageUrl}
@@ -205,10 +213,14 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
     navigation.navigate('Home', { screen: 'SchmoozedYou' });
   };
 
-  const logActionEvent = (eventName: string) => {
+  const logActionEvent = (
+    eventName: string,
+    properties?: Record<string, unknown>
+  ) => {
     AnalyticsManager.logEvent({
-      eventType: EventEnum.SchmoozedYouScreen,
+      eventType: EventEnum.ChatsScreenV2,
       eventName: eventName,
+      properties: properties,
     });
   };
 
@@ -260,6 +272,7 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
           fallback={
             <FallbackEmptyState
               hasOutreach={hasOutreach}
+              isConditionsChecked={isConditionsChecked.current}
               isFemale={isFemale}
               onPressSeeWhoLikes={onPressSeeWhoLikes}
               onPressSwipeMemes={onPressSwipeMemes}
@@ -418,7 +431,7 @@ const VerifyProfileNudgeView = ({
           icon={<VerifyIcon />}
           label="Verify yourself"
           size="md"
-          onPress={onPressVerify}
+          onPress={() => onPressVerify('button')}
         />
       }
       header={
@@ -433,7 +446,10 @@ const VerifyProfileNudgeView = ({
             source={require('@images/schmoozed-you-matches-screen/verification-empty.webp')}
             style={styles.nudgeImage}
           />
-          <Pressable style={styles.overlayButton} onPress={onPressVerify} />
+          <Pressable
+            style={styles.overlayButton}
+            onPress={() => onPressVerify('graphic')}
+          />
         </View>
       }
       title={
@@ -457,7 +473,7 @@ const EditProfileNudgeView = ({
           icon={<EditIcon color={colors.common.white} size={12} />}
           label="Edit profile"
           size="md"
-          onPress={onPressEditProfile}
+          onPress={() => onPressEditProfile('button')}
         />
       }
       header={
@@ -474,7 +490,7 @@ const EditProfileNudgeView = ({
           />
           <Pressable
             style={styles.overlayButton}
-            onPress={onPressEditProfile}
+            onPress={() => onPressEditProfile('graphic')}
           />
         </View>
       }
@@ -496,7 +512,7 @@ const ComplimentsNudgeView = ({ onPressUpgrade }: ChComplimentNudgeProps) => {
           icon={<ComplimentStrokeIcon size={16} />}
           label="Get compliments"
           size="md"
-          onPress={onPressUpgrade}
+          onPress={() => onPressUpgrade('button')}
         />
       }
       header={
@@ -508,7 +524,7 @@ const ComplimentsNudgeView = ({ onPressUpgrade }: ChComplimentNudgeProps) => {
           />
           <Pressable
             style={[styles.overlayButton, { aspectRatio: 1.3 }]}
-            onPress={onPressUpgrade}
+            onPress={() => onPressUpgrade('graphic')}
           />
         </View>
       }
@@ -525,7 +541,7 @@ const SupervibesNudgeView = ({ onPressUpgrade }: ChComplimentNudgeProps) => {
           icon={<SupervibeIcon />}
           label="Get Supervibes"
           size="md"
-          onPress={onPressUpgrade}
+          onPress={() => onPressUpgrade('button')}
         />
       }
       header={
@@ -535,7 +551,10 @@ const SupervibesNudgeView = ({ onPressUpgrade }: ChComplimentNudgeProps) => {
             source={require('@images/schmoozed-you-matches-screen/supervibe-empty.webp')}
             style={styles.nudgeImage}
           />
-          <Pressable style={styles.overlayButton} onPress={onPressUpgrade} />
+          <Pressable
+            style={styles.overlayButton}
+            onPress={() => onPressUpgrade('graphic')}
+          />
         </View>
       }
     />
@@ -547,6 +566,7 @@ const FallbackEmptyState = ({
   onPressSwipeMemes,
   onPressSeeWhoLikes,
   hasOutreach,
+  isConditionsChecked,
 }: ChFallbackStateProps) => {
   const isMemeExhausted = useIsMemeExhausted();
   const showSwipeMemes = !isMemeExhausted;
@@ -582,20 +602,22 @@ const FallbackEmptyState = ({
   }, [images]);
 
   useEffect(() => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.ChatsScreenV2,
-      eventName: 'Empty state opened',
-      properties: {
-        has_schmooze_stories_chatroom: hasOutreach,
-        cta_shown:
-          images.length > 2
-            ? 'See who likes you'
-            : showSwipeMemes
-            ? 'Swipe memes'
-            : 'none',
-      },
-    });
-  }, [hasOutreach, images.length, showSwipeMemes]);
+    if (isConditionsChecked) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.ChatsScreenV2,
+        eventName: 'Empty state opened',
+        properties: {
+          has_schmooze_stories_chatroom: hasOutreach,
+          cta_shown:
+            images.length > 2
+              ? 'See who likes you'
+              : showSwipeMemes
+              ? 'Swipe memes'
+              : 'none',
+        },
+      });
+    }
+  }, [hasOutreach, images.length, isConditionsChecked, showSwipeMemes]);
 
   return (
     <View style={styles.fallbackWrap}>

@@ -16,17 +16,17 @@ export type ChCommonEmptyProps = {
 };
 
 export type ChComplimentNudgeProps = {
-  onPressUpgrade: () => void;
+  onPressUpgrade: (from: 'button' | 'graphic') => void;
 };
 
 export type ChEditProfileNudgeProps = {
-  onPressEditProfile: () => void;
+  onPressEditProfile: (from: 'button' | 'graphic') => void;
   imageUrl: string;
   isFemale: boolean;
 };
 
 export type ChVerifyProfileNudgeProps = {
-  onPressVerify: () => void;
+  onPressVerify: (from: 'button' | 'graphic') => void;
   imageUrl: string;
   isFemale: boolean;
 };
@@ -36,4 +36,5 @@ export type ChFallbackStateProps = {
   onPressSeeWhoLikes: () => void;
   isFemale: boolean;
   hasOutreach: boolean;
+  isConditionsChecked: boolean;
 };

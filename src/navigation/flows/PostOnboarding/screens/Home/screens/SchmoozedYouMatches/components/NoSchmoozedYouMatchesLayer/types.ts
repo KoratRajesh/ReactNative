@@ -9,17 +9,17 @@ export type SYCommonEmptyProps = {
 };
 
 export type SYUpgradeNudgeProps = {
-  onPressUpgrade: () => void;
+  onPressUpgrade: (from: 'button' | 'graphic') => void;
 };
 
 export type SYEditProfileNudgeProps = {
-  onPressEditProfile: () => void;
+  onPressEditProfile: (from: 'button' | 'graphic') => void;
   imageUrl: string;
   isFemale: boolean;
 };
 
 export type SYVerifyProfileNudgeProps = {
-  onPressVerify: () => void;
+  onPressVerify: (from: 'button' | 'graphic') => void;
   imageUrl: string;
   isFemale: boolean;
 };
@@ -31,4 +31,5 @@ export type SYNoProfileYetProps = {
 export type SYFallbackStateProps = {
   isFemale: boolean;
   onPressSwipeMemes: () => void;
+  isConditionsChecked: boolean;
 };

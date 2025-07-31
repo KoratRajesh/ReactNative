@@ -60,6 +60,7 @@ const NoSchmoozedYouMatchesLayer = () => {
   }, [userData?.gender]);
 
   const [nudgeCards, setNudgeCards] = useState<SyEmptySectionEnum[]>([]);
+  const isConditionsChecked = useRef(false);
 
   const [type, setType] = useState<PurchasableGroupTypes | ''>('');
   const [invoiceTitle, setInvoiceTitle] = useState('');
@@ -91,14 +92,15 @@ const NoSchmoozedYouMatchesLayer = () => {
       if (!isProfileComplete) cards.push('edit profile');
     }
     setNudgeCards(cards.slice(0, 3));
+    isConditionsChecked.current = true;
   }, [hasPremium, isFemale, isProfileComplete, isProfileVerified]);
 
   const imageUrl = useMemo(() => {
     return userData?.userMedia?.[0]?.photoUrl ?? '';
   }, [userData?.userMedia]);
 
-  const onPressVerify = () => {
-    logActionEvent('Verify yourself');
+  const onPressVerify = (from: 'button' | 'graphic') => {
+    logActionEvent('Verify yourself', { from });
     const retryVerificationAfterTs = userData?.retryVerificationAfterTs ?? 0;
     const verificationState = userData?.verificationState ?? 'NA';
     const hasVerified = userData?.hasAnySuccessfulProfileVerification;
@@ -128,33 +130,43 @@ const NoSchmoozedYouMatchesLayer = () => {
     navigation.navigate('Home', { screen: 'MemeSwipe' });
   };
 
-  const logActionEvent = (eventName: string) => {
+  const logActionEvent = (
+    eventName: string,
+    properties?: Record<string, unknown>
+  ) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.SchmoozedYouScreen,
       eventName: eventName,
+      properties: properties,
     });
   };
 
-  const onPressEditProfile = useCallback(() => {
-    logActionEvent('Edit profile');
-    navigation.navigate('UserProfile', {
-      screen: 'UserProfileEdit',
-      params: { incognitoStatus: false, openCompletetionModal: true },
-    });
-  }, [navigation]);
+  const onPressEditProfile = useCallback(
+    (from: 'button' | 'graphic') => {
+      logActionEvent('Edit profile', { from });
+      navigation.navigate('UserProfile', {
+        screen: 'UserProfileEdit',
+        params: { incognitoStatus: false, openCompletetionModal: true },
+      });
+    },
+    [navigation]
+  );
 
-  const onPressUpgrade = useCallback(() => {
-    logActionEvent('Upgrade to premium');
-    navigation.navigate('Monetization', {
-      screen: 'Pricing',
-      params: {
-        groupType: 'ALL',
-        isSwipeable: true,
-        onSuccess: onPaymentSuccess,
-        source: 'Empty Schmoozed You Tab',
-      },
-    });
-  }, [navigation]);
+  const onPressUpgrade = useCallback(
+    (from: 'button' | 'graphic') => {
+      logActionEvent('Upgrade to premium', { from });
+      navigation.navigate('Monetization', {
+        screen: 'Pricing',
+        params: {
+          groupType: 'ALL',
+          isSwipeable: true,
+          onSuccess: onPaymentSuccess,
+          source: 'Empty Schmoozed You Tab',
+        },
+      });
+    },
+    [navigation]
+  );
 
   const renderInfoCardItem = ({ item }: { item: SyEmptySectionEnum }) => {
     return item === 'upgrade' ? (
@@ -216,6 +228,7 @@ const NoSchmoozedYouMatchesLayer = () => {
         when={nudgeCards.length > 0}
         fallback={
           <FallbackEmptyState
+            isConditionsChecked={isConditionsChecked.current}
             isFemale={isFemale}
             onPressSwipeMemes={onPressSwipeMemes}
           />
@@ -282,7 +295,7 @@ const NoProfileYetHeader = () => {
         style={styles.matchesIcon}
       />
       <StyledText style={styles.topSectionInfo} variant="b2-m">
-        No profiles yet. You’ll see them when someone Schmooze-es you first
+        No likes yet. You’ll see them when someone Schmooze-es you first
       </StyledText>
     </View>
   );
@@ -300,7 +313,7 @@ const VerifyProfileNudgeView = ({
           icon={<VerifyIcon />}
           label="Verify yourself"
           size="md"
-          onPress={onPressVerify}
+          onPress={() => onPressVerify('button')}
         />
       }
       header={
@@ -315,7 +328,10 @@ const VerifyProfileNudgeView = ({
             source={require('@images/schmoozed-you-matches-screen/verification-empty.webp')}
             style={styles.nudgeImage}
           />
-          <Pressable style={styles.overlayButton} onPress={onPressVerify} />
+          <Pressable
+            style={styles.overlayButton}
+            onPress={() => onPressVerify('graphic')}
+          />
         </View>
       }
       title={
@@ -339,7 +355,7 @@ const EditProfileNudgeView = ({
           icon={<EditIcon color={colors.common.white} size={12} />}
           label="Edit profile"
           size="md"
-          onPress={onPressEditProfile}
+          onPress={() => onPressEditProfile('button')}
         />
       }
       header={
@@ -356,7 +372,7 @@ const EditProfileNudgeView = ({
           />
           <Pressable
             style={styles.overlayButton}
-            onPress={onPressEditProfile}
+            onPress={() => onPressEditProfile('graphic')}
           />
         </View>
       }
@@ -378,7 +394,7 @@ const UpgradeNudgeView = ({ onPressUpgrade }: SYUpgradeNudgeProps) => {
           icon={<PremiumIcon />}
           label="Upgrade"
           size="md"
-          onPress={onPressUpgrade}
+          onPress={() => onPressUpgrade('button')}
         />
       }
       header={
@@ -388,7 +404,10 @@ const UpgradeNudgeView = ({ onPressUpgrade }: SYUpgradeNudgeProps) => {
             source={require('@images/schmoozed-you-matches-screen/premium-empty.webp')}
             style={styles.nudgeImage}
           />
-          <Pressable style={styles.overlayButton} onPress={onPressUpgrade} />
+          <Pressable
+            style={styles.overlayButton}
+            onPress={() => onPressUpgrade('graphic')}
+          />
         </View>
       }
     />
@@ -398,19 +417,22 @@ const UpgradeNudgeView = ({ onPressUpgrade }: SYUpgradeNudgeProps) => {
 const FallbackEmptyState = ({
   isFemale,
   onPressSwipeMemes,
+  isConditionsChecked,
 }: SYFallbackStateProps) => {
   const isMemeExhausted = useIsMemeExhausted();
   const showSwipeMemes = isFemale && !isMemeExhausted;
 
   useEffect(() => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.SchmoozedYouScreen,
-      eventName: 'Empty state opened',
-      properties: {
-        cta_shown: showSwipeMemes ? 'Swipe memes' : 'none',
-      },
-    });
-  }, [showSwipeMemes]);
+    if (isConditionsChecked) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.SchmoozedYouScreen,
+        eventName: 'Empty state opened',
+        properties: {
+          cta_shown: showSwipeMemes ? 'Swipe memes' : 'none',
+        },
+      });
+    }
+  }, [showSwipeMemes, isConditionsChecked]);
 
   return (
     <View style={styles.fallbackWrap}>
