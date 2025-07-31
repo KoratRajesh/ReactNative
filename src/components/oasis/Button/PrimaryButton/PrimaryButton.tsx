@@ -71,8 +71,8 @@ const PrimaryButton = ({
   const borderMap = {
     xl: borderRadii.md,
     lg: borderRadii.md,
-    md: borderRadii.full,
-    sm: borderRadii.full,
+    md: 18, //height is 36
+    sm: 12, //height is 24
   };
 
   const borderWidthMap = {
