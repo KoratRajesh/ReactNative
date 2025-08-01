@@ -1,10 +1,3 @@
-import {
-  forwardRef,
-  useCallback,
-  useImperativeHandle,
-  useRef,
-  useState,
-} from 'react';
 import * as Crypto from 'expo-crypto';
 
 import { AddPhotoRef, Props, SubmitProps } from './types';
@@ -38,17 +31,23 @@ import {
   debounce,
   getProfilePicFromGallery,
 } from '@utils';
-
+import {
+  forwardRef,
+  useCallback,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react';
 import { uploadImageToS3, uploadInstagramImageToCloudinary } from '@api';
 
 import { InstagramPhotosScreen } from '@navigation/flows/Onboarding/screens';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { UploadingOptionsModal } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/components';
 import { Image as PickerImage } from 'react-native-image-crop-picker';
 import { Positions } from '@components/shared/SortableList/config';
 import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
 import SectionHeader from '../../SectionHeader';
 import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
+import { UploadingOptionsModal } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/components';
 import { styles } from './styles';
 import { useCameraPermission } from 'react-native-vision-camera';
 import { useNavigation } from '@react-navigation/native';
