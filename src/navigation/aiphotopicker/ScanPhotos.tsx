@@ -21,7 +21,7 @@ import { ProgressRing } from '@navigation/flows/PostOnboarding/screens/UserProfi
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { StackActions, useNavigation, useRoute } from '@react-navigation/native';
 import { StorageKeys } from '@storage';
-import { getPhototWithFilters } from '@utils/utility';
+import { getPhotosWithFilters } from '@utils/utility';
 import * as Crypto from 'expo-crypto';
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -251,7 +251,7 @@ const usePhotoProcessing = (referenceImage: string) => {
                   return item;
                 });
               }
-              const photoWithFilters = getPhototWithFilters(data.data!.results);
+              const photoWithFilters = getPhotosWithFilters(data.data!.results);
               setProcessedPhotos(photoWithFilters);
               if (!firstEventReceived && data.data!.results.length > 0) {
                 setFirstEventReceived(true);
@@ -298,7 +298,7 @@ const usePhotoProcessing = (referenceImage: string) => {
               return item;
             });
           }
-          const photoWithFilters = getPhototWithFilters(res.data);
+          const photoWithFilters = getPhotosWithFilters(res.data);
           setProcessedPhotos(photoWithFilters);
         }
       } catch (error) {
@@ -1264,7 +1264,7 @@ const GridComponent = React.memo(({
                       source={{ uri: photoPath }}
                       style={{ width: 52, height: 52, borderRadius: borderRadii.sm }}
                     /> : <FastImage
-                      source={{ uri: photoPath.startsWith('file://') ? photoPath : `file://${photoPath}` }}
+                      source={{ uri: photoPath }}
                       style={{ width: 52, height: 52, borderRadius: borderRadii.sm }}
                     />}
                   </View>

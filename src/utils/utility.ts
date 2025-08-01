@@ -30,7 +30,6 @@ export const convertToProxy = async (url: string) => {
 };
 
 export default convertToProxy;
-
 const monthNames = [
   'January',
   'February',
@@ -45,11 +44,15 @@ const monthNames = [
   'November',
   'December',
 ];
-function getQuarterFilter(startMonth: number, subtract: number): string {
-  return monthNames[(startMonth + 12 - subtract) % 12];
+
+function getQuarterFilter(date: Date, monthsBack: number): string {
+  const targetDate = new Date(date);
+  targetDate.setMonth(targetDate.getMonth() - monthsBack);
+  return `${targetDate.getDate()} ${monthNames[targetDate.getMonth()]}`;
 }
 
-export function getPhototWithFilters(photoData: PhotoData[]) {
+export function getPhotosWithFilters(photoData: PhotoData[]) {
+  // Get unique years
   const yearFilters = [
     ...new Set(
       photoData
@@ -60,40 +63,41 @@ export function getPhototWithFilters(photoData: PhotoData[]) {
         )
         .filter((item): item is number => !!item)
     ),
-  ].sort((a, b) => b - a); // Sort years in descending order
+  ].sort((a, b) => b - a);
+
   const result: { [year: string]: { [quarter: string]: PhotoData[] } } = {};
+  const currentYear = new Date().getFullYear();
 
   // Initialize structure for each year
   yearFilters.forEach((year) => {
-    const currentMonth = new Date().getMonth();
-    const currentDate = new Date().getDate();
+    const referenceDate = new Date();
+    referenceDate.setFullYear(year);
 
-    // Create quarter filters for this year
+    // Create dynamic quarter filters based on reference date
     const quarterFilters = {
-      [`Today - ${currentDate} ${getQuarterFilter(currentMonth, 3)}`]:
-        [] as PhotoData[],
-      [`${currentDate} ${getQuarterFilter(
-        currentMonth,
-        3
-      )} - ${currentDate} ${getQuarterFilter(currentMonth, 6)}`]:
-        [] as PhotoData[],
-      [`${currentDate} ${getQuarterFilter(
-        currentMonth,
+      // Use "today" for current year, otherwise use the date
+      [year === currentYear
+        ? `today - ${getQuarterFilter(referenceDate, 3)}`
+        : `${getQuarterFilter(referenceDate, 0)} - ${getQuarterFilter(
+            referenceDate,
+            3
+          )}`]: [],
+      [`${getQuarterFilter(referenceDate, 3)} - ${getQuarterFilter(
+        referenceDate,
         6
-      )} - ${currentDate} ${getQuarterFilter(currentMonth, 9)}`]:
-        [] as PhotoData[],
-      [`${currentDate} ${getQuarterFilter(
-        currentMonth,
+      )}`]: [],
+      [`${getQuarterFilter(referenceDate, 6)} - ${getQuarterFilter(
+        referenceDate,
         9
-      )} - $${currentDate} {getQuarterFilter(currentMonth, 12)}`]:
-        [] as PhotoData[],
+      )}`]: [],
+      [`${getQuarterFilter(referenceDate, 9)} - ${getQuarterFilter(
+        referenceDate,
+        12
+      )}`]: [],
     };
 
-    // Create year key (handle consecutive years)
+    // Create year key (current year to previous year)
     const prevYear = year - 1;
-    // const yearKey = yearFilters.includes(prevYear)
-    //   ? `${year} - ${prevYear}`
-    //   : `${year}`;
     const yearKey = `${year} - ${prevYear}`;
     result[yearKey] = quarterFilters;
   });
@@ -106,63 +110,62 @@ export function getPhototWithFilters(photoData: PhotoData[]) {
 
       // Find the correct year key
       const yearKey = Object.keys(result).find((key) => {
-        if (key.includes(' - ')) {
-          const [startYear, endYear] = key.split(' - ').map(Number);
-          return photoYear >= endYear && photoYear <= startYear;
-        } else {
-          return photoYear === parseInt(key);
-        }
+        const [startYear, endYear] = key.split(' - ').map(Number);
+        return photoYear >= endYear && photoYear <= startYear;
       });
 
       if (yearKey) {
-        // Determine which quarter this photo belongs to
-        const currentMonth = new Date().getMonth();
-        const currentDate = new Date().getDate();
+        // Use the year of the photo as the reference for quarter boundaries
+        const referenceDate = new Date();
+        referenceDate.setFullYear(photoYear);
+
+        // Define quarter boundaries dynamically
+        const threeMonthsAgo = new Date(referenceDate);
+        threeMonthsAgo.setMonth(threeMonthsAgo.getMonth() - 3);
+
+        const sixMonthsAgo = new Date(referenceDate);
+        sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
+
+        const nineMonthsAgo = new Date(referenceDate);
+        nineMonthsAgo.setMonth(nineMonthsAgo.getMonth() - 9);
+
+        const twelveMonthsAgo = new Date(referenceDate);
+        twelveMonthsAgo.setMonth(twelveMonthsAgo.getMonth() - 12);
 
         let quarterKey: string;
 
-        // Check if photo is from current quarter (last 3 months)
-        const threeMonthsAgo = new Date();
-        threeMonthsAgo.setMonth(threeMonthsAgo.getMonth() - 3);
-
-        const sixMonthsAgo = new Date();
-        sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
-
-        const nineMonthsAgo = new Date();
-        nineMonthsAgo.setMonth(nineMonthsAgo.getMonth() - 9);
-
-        const twelveMonthsAgo = new Date();
-        twelveMonthsAgo.setMonth(twelveMonthsAgo.getMonth() - 12);
-
         if (photoDate >= threeMonthsAgo) {
-          quarterKey = `Today - ${currentDate} ${getQuarterFilter(
-            currentMonth,
-            3
-          )}`;
+          quarterKey =
+            photoYear === currentYear
+              ? `today - ${getQuarterFilter(referenceDate, 3)}`
+              : `${getQuarterFilter(referenceDate, 0)} - ${getQuarterFilter(
+                  referenceDate,
+                  3
+                )}`;
         } else if (photoDate >= sixMonthsAgo) {
-          quarterKey = `${currentDate} ${getQuarterFilter(
-            currentMonth,
+          quarterKey = `${getQuarterFilter(
+            referenceDate,
             3
-          )} - ${currentDate} ${getQuarterFilter(currentMonth, 6)}`;
+          )} - ${getQuarterFilter(referenceDate, 6)}`;
         } else if (photoDate >= nineMonthsAgo) {
-          quarterKey = `${currentDate} ${getQuarterFilter(
-            currentMonth,
+          quarterKey = `${getQuarterFilter(
+            referenceDate,
             6
-          )} - ${currentDate} ${getQuarterFilter(currentMonth, 9)}`;
+          )} - ${getQuarterFilter(referenceDate, 9)}`;
         } else {
-          quarterKey = `${currentDate} ${getQuarterFilter(
-            currentMonth,
+          quarterKey = `${getQuarterFilter(
+            referenceDate,
             9
-          )} - ${currentDate} ${getQuarterFilter(currentMonth, 12)}`;
+          )} - ${getQuarterFilter(referenceDate, 12)}`;
         }
 
         // Add photo to the appropriate quarter
-        if (result[yearKey][quarterKey]) {
-          result[yearKey][quarterKey].push(photo);
-        }
+        result[yearKey][quarterKey].push(photo);
       }
     }
   });
+
+  // Filter out empty quarters and years
   const finalResult = Object.entries(result).reduce((acc, [year, quarters]) => {
     const filteredQuarters = Object.entries(quarters).reduce(
       (quarterAcc, [quarter, photos]) => {
@@ -171,63 +174,17 @@ export function getPhototWithFilters(photoData: PhotoData[]) {
         }
         return quarterAcc;
       },
-      {}
+      {} as { [quarter: string]: PhotoData[] }
     );
+
     if (Object.keys(filteredQuarters).length > 0) {
       acc[year] = filteredQuarters;
     }
     return acc;
-  }, {});
+  }, {} as { [year: string]: { [quarter: string]: PhotoData[] } });
+
   return finalResult;
 }
-/*function getQuarterFilter(startMonth, subtract) {
-  return monthNames[(startMonth + 1xx2 - subtract) % 12];
-}
-
-export function getPhototWithFilters(photoData: PhotoData[]) {
-  const quarterFilters = {
-    [`${'Today'} - ${getQuarterFilter(
-      new Date().getMonth(),
-      3
-    )} ${new Date().getDate()}`]: [],
-    [`${new Date().getDate()} ${getQuarterFilter(
-      new Date().getMonth(),
-      3
-    )} - ${getQuarterFilter(
-      new Date().getMonth(),
-      6
-    )} ${new Date().getDate()}`]: [],
-    [`${new Date().getDate()} ${getQuarterFilter(
-      new Date().getMonth(),
-      6
-    )} - ${getQuarterFilter(
-      new Date().getMonth(),
-      9
-    )} ${new Date().getDate()}`]: [],
-    [`${new Date().getDate()} ${getQuarterFilter(
-      new Date().getMonth(),
-      9
-    )} - ${getQuarterFilter(
-      new Date().getMonth(),
-      12
-    )} ${new Date().getDate()}`]: [],
-  };
-  const yearFilters = photoData
-    .map((data) =>
-      data.photoTimestamp
-        ? new Date(parseInt(data.photoTimestamp)).getFullYear()
-        : null
-    )
-    .filter((item) => !!item);
-  const result = {};
-  yearFilters.forEach((filter) => {
-    result[
-      `${filter}${yearFilters.includes(filter - 1) ? ' - ' + filter - 1 : ''}`
-    ] = quarterFilters;
-  });
-  console.log('>>result', result);
-}
-*/
 export async function getImageAutoHeightWithAspectRatio(
   uri: string,
   width: number = Dimensions.get('window').width
