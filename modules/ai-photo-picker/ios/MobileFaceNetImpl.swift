@@ -126,12 +126,70 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
                 print("No face detected in image: \(imagePath)")
                 return false
             }
-            
             return true
         } catch {
             print("Error checking face availability: \(error)")
             return false
         }
+    }
+    
+    func saveImageToLocal(image: UIImage, fileName: String) -> String? {
+        // Get the temporary directory path
+        let temporaryDirectory = NSTemporaryDirectory()
+        let filePath = temporaryDirectory.appending(fileName)
+        
+        // Determine the file extension to decide how to save
+        let lowercasedFileName = fileName.lowercased()
+        do {
+            if lowercasedFileName.hasSuffix(".png") {
+                // Save as PNG to preserve original format
+                guard let pngData = image.pngData() else {
+                    print("Failed to convert image to PNG data")
+                    return nil
+                }
+                try pngData.write(to: URL(fileURLWithPath: filePath))
+                print("Saved PNG image to: \(filePath)")
+                return filePath
+            } else if lowercasedFileName.hasSuffix(".heic") || lowercasedFileName.hasSuffix(".heif") {
+                // Save as HEIC/HEIF if supported
+                if #available(iOS 17.0, *) {
+                    if #available(iOS 11.0, *), let heicData = image.heicData() {
+                        try heicData.write(to: URL(fileURLWithPath: filePath))
+                        print("Saved HEIC image to: \(filePath)")
+                        return filePath
+                    } else {
+                        print("HEIC not supported, falling back to JPEG")
+                        // Fall back to JPEG if HEIC is not available
+                        guard let jpegData = image.jpegData(compressionQuality: 1.0) else {
+                            print("Failed to convert image to JPEG data")
+                            return nil
+                        }
+                        let jpegFilePath = temporaryDirectory.appending(fileName.replacingOccurrences(of: ".heic", with: ".jpg").replacingOccurrences(of: ".heif", with: ".jpg"))
+                        try jpegData.write(to: URL(fileURLWithPath: jpegFilePath))
+                        print("Saved JPEG image to: \(jpegFilePath)")
+                        return jpegFilePath
+                    }
+                } else {
+                    
+                }
+            } else if lowercasedFileName.hasSuffix(".jpg") || lowercasedFileName.hasSuffix(".jpeg") {
+                // Save as JPEG
+                guard let jpegData = image.jpegData(compressionQuality: 1.0) else {
+                    print("Failed to convert image to JPEG data")
+                    return nil
+                }
+                try jpegData.write(to: URL(fileURLWithPath: filePath))
+                print("Saved JPEG image to: \(filePath)")
+                return filePath
+            } else {
+                print("Unsupported file extension for fileName: \(fileName)")
+                return nil
+            }
+        } catch {
+            print("Failed to save image: \(error.localizedDescription)")
+            return nil
+        }
+        return "something went wrong"
     }
 
   

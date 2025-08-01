@@ -26,9 +26,6 @@ public class AiPhotoPickerModule: Module {
     AsyncFunction("isFaceAvailable") { (image: String) -> Bool in
       return mobileFaceNet.isFaceAvailable(imagePath: image)
     }
-      AsyncFunction("isFaceAvailable") { (image: String) -> String in
-        return image
-      }
     AsyncFunction("getPhotos"){(photo1:String) in
     mobileFaceNet.onChange = { [weak self] progressData in
 //      self?.sendEvent("onChange", params: ["progress": progressData])

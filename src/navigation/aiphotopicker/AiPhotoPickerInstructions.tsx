@@ -17,6 +17,7 @@ import { navigate } from '@navigation/NavigationService';
 import { ProgressRing } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { StorageKeys, asyncStorage } from '@storage';
+import { copyFileToDocuments } from '@utils/media/copyFileToDocuments';
 import * as MediaLibrary from 'expo-media-library';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -26,6 +27,7 @@ import {
   ImageBackground,
   Linking,
   Modal,
+  Platform,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -187,6 +189,10 @@ const AiPhotoPickerInstructions: React.FC = () => {
         if (!photoPath) {
           return;
         }
+        if (Platform.OS === 'ios') {
+          photoPath = await copyFileToDocuments(photoPath);
+        }
+        setIsTakeSelfiModalVisible(false);
         setCheckFaceAvailablity(true);
         const isFaceAvailable = await AiPhotoPickerModule.isFaceAvailable(
           photoPath
@@ -303,7 +309,13 @@ const AiPhotoPickerInstructions: React.FC = () => {
                 }}
               >
                 <FastImage
-                  source={{ uri: cachedReferencePhotoSource.current?.startsWith('file://') ? cachedReferencePhotoSource.current : 'file://' + cachedReferencePhotoSource.current }}
+                  source={{
+                    uri: cachedReferencePhotoSource.current?.startsWith(
+                      'file://'
+                    )
+                      ? cachedReferencePhotoSource.current
+                      : 'file://' + cachedReferencePhotoSource.current,
+                  }}
                   style={{
                     width: 100,
                     height: 100,
