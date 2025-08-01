@@ -1,4 +1,3 @@
-import { fetcher, getHeaders } from '../../utils';
 import {
   BaseFetchPayload,
   BaseSuccessResponse,
@@ -13,6 +12,7 @@ import {
   PostOfferLimitsResponse,
   SaveOfferInteractionPayload,
 } from './types';
+import { fetcher, getHeaders } from '../../utils';
 import {
   transformAvailableItemsData,
   transformConsumedAIProducts,

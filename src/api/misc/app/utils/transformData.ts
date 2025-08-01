@@ -443,6 +443,16 @@ const transformPurchaseScreenOffersMap = (
         : null,
       discount: rawData[key]?.discount || 0,
       imageUrl: rawData[key]?.image_url || '',
+      singleOfferScreenMeta: rawData[key]?.single_offer_screen_meta
+        ? {
+            productSkuId:
+              rawData[key]?.single_offer_screen_meta?.product_sku_id,
+            basePlanIdentifier:
+              rawData[key]?.single_offer_screen_meta?.base_plan_identifier,
+            offerIdentifier:
+              rawData[key]?.single_offer_screen_meta?.offer_identifier,
+          }
+        : null,
     };
   }
   return transformedData;

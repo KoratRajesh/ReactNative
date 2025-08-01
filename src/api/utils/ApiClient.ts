@@ -1,17 +1,17 @@
 /* eslint-disable */
 import { AnalyticsManager, EventEnum } from '@managers';
+import { NetworkError, NetworkErrorHandler } from '@utils';
 /* eslint-disable no-control-regex */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { StorageKeys, keychainStorage, primitiveStorage } from '@storage';
-import { NetworkError, NetworkErrorHandler } from '@utils';
 import axios, { AxiosHeaders, AxiosRequestConfig } from 'axios';
 
-import { rotateRefreshToken } from '@api';
-import remoteConfig from '@react-native-firebase/remote-config';
-import CryptoJS from 'crypto-js';
 import Constants from 'expo-constants';
+import CryptoJS from 'crypto-js';
 import getClientSignature from './getClientSignature';
 import getCommonHeaders from './getCommonHeaders';
+import remoteConfig from '@react-native-firebase/remote-config';
+import { rotateRefreshToken } from '@api';
 
 const rotateRefreshTokenResponse = {
   lastRotateRefreshAuthToken: '',

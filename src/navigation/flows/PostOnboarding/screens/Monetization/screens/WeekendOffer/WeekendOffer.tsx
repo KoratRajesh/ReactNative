@@ -1,14 +1,20 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { CrossIcon, PrimaryButton, StyledText } from '@components';
-import { Dimensions, Pressable, StyleSheet, View } from 'react-native';
+import { Dimensions, Modal, Pressable, StyleSheet, View } from 'react-native';
+import {
+  PaymentPendingModal,
+  PaymentSuccessModal,
+} from '../Pricing/components';
 import { colors, dimensions } from '@foundation';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { useFetchInitData, useFetchProducts } from '@hooks';
 
+import AnimatedLottieView from 'lottie-react-native';
 import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Props } from './types';
 import { Timer } from '../Offersnew';
-import { useFetchInitData } from '@hooks';
-import { useMemo } from 'react';
+import { usePurchaseHandler } from '../../hooks';
 
 const DIVIDER_COLOR = '#5C616685';
 
@@ -18,6 +24,85 @@ const WeekendOffer = ({ navigation }: Props) => {
       purchaseScreenOffersMap: data.purchaseScreenOffersMap,
     }),
   });
+  const pendingLottieRef = useRef<AnimatedLottieView>(null);
+  const successLottieRef = useRef<AnimatedLottieView>(null);
+
+  const { data: productsData } = useFetchProducts();
+  const [pendingModalVisivle, setPendingModalVisivle] = useState(false);
+  const [successModalVisivle, setSuccessModalVisivle] = useState(false);
+  const closeSuccessModal = useCallback(
+    () => setSuccessModalVisivle(false),
+    []
+  );
+  const [loading, setLoading] = useState(false);
+  const purchaseTrackerRef = useRef(false);
+
+  const startLoading = useCallback(() => setLoading(true), []);
+  const stopLoading = useCallback(() => setLoading(false), []);
+  const openSuccessModal = useCallback(() => setSuccessModalVisivle(true), []);
+  const weeklyProduct = useMemo(() => {
+    return productsData?.data.SUBSCRIPTION?.find(
+      (product) =>
+        product.skuId ===
+        initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.singleOfferScreenMeta
+          ?.productSkuId
+    )
+      ?.baseplans.find(
+        (baseplan) =>
+          baseplan.id ===
+          initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.singleOfferScreenMeta
+            ?.basePlanIdentifier
+      )
+      ?.offers?.find(
+        (offer) =>
+          offer.id ===
+          initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.singleOfferScreenMeta
+            ?.offerIdentifier
+      );
+  }, [productsData, initData]);
+
+  const onSuccess = useCallback(() => {
+    stopLoading();
+
+    purchaseTrackerRef.current = true;
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.PaymentSuccessPopup,
+      eventName: 'Appeared',
+      properties: {
+        validityCount: 1,
+        validityType: 'WEEKLY',
+        groupType: 'SUBSCRIPTION',
+      },
+    });
+    openSuccessModal();
+  }, [openSuccessModal, stopLoading]);
+
+  const onError = useCallback(
+    (error: string, pending: boolean) => {
+      if (error) {
+        stopLoading();
+        if (pending) {
+          setPendingModalVisivle(true);
+        }
+      }
+    },
+    [stopLoading]
+  );
+  const { initiateSubscription } = usePurchaseHandler(
+    {
+      baseplanId:
+        initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.singleOfferScreenMeta
+          ?.basePlanIdentifier || '',
+      skuId:
+        initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.singleOfferScreenMeta
+          ?.productSkuId || '',
+      skuType: 'SUBSCRIPTION',
+    },
+    'offer',
+    onSuccess,
+    onError
+  );
+
   const offerEndTime = useMemo(() => {
     return (
       new Date(
@@ -25,6 +110,13 @@ const WeekendOffer = ({ navigation }: Props) => {
       )?.getTime() || 0
     );
   }, [initData]);
+
+  const onSuccessAnimationFinish = () => {
+    closeSuccessModal();
+    setTimeout(() => {
+      navigation.canGoBack() && navigation.goBack();
+    }, 200);
+  };
   return (
     <View style={styles.container}>
       <FastImage
@@ -55,7 +147,7 @@ const WeekendOffer = ({ navigation }: Props) => {
             color: colors.common.white,
           }}
         >
-          10% OFF
+          {initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.discount || 10}% OFF
         </StyledText>
         <StyledText
           variant="h-xxl"
@@ -189,8 +281,25 @@ const WeekendOffer = ({ navigation }: Props) => {
         </View>
       </LinearGradient>
       <View style={styles.buttonContainer}>
+        <StyledText
+          style={{
+            color: colors.primary.blueShadesBlue_6,
+            textAlign: 'center',
+          }}
+        >
+          Normal price{' '}
+          <StyledText
+            style={{
+              textDecorationLine: 'line-through',
+              color: colors.primary.blueShadesBlue_6,
+            }}
+          >
+            ₹{weeklyProduct?.priceBeforeDiscount}
+          </StyledText>
+        </StyledText>
         <PrimaryButton
-          label="Get premium"
+          label={`Upgrade for ₹${weeklyProduct?.price} per week`}
+          loading={loading}
           icon={
             <FastImage
               source={require('@images/monetization/crown-white.webp')}
@@ -201,7 +310,7 @@ const WeekendOffer = ({ navigation }: Props) => {
               }}
             />
           }
-          onPress={() => {
+          onPress={async () => {
             AnalyticsManager.logEvent({
               eventType: EventEnum.PremiumOfferScreen,
               eventName: 'Buy Button',
@@ -209,12 +318,16 @@ const WeekendOffer = ({ navigation }: Props) => {
                 source: 'Weekend Offer Screen',
               },
             });
-            navigation.replace('Pricing', {
-              groupType: 'SUBSCRIPTION',
-              isSwipeable: false,
-              onSuccess: () => {},
-              source: 'Weekend Offer Screen',
-            });
+            startLoading();
+
+            await initiateSubscription(
+              initData?.purchaseScreenOffersMap?.SUBSCRIPTION
+                ?.singleOfferScreenMeta?.productSkuId || '',
+              initData?.purchaseScreenOffersMap?.SUBSCRIPTION
+                ?.singleOfferScreenMeta?.basePlanIdentifier || '',
+              initData?.purchaseScreenOffersMap?.SUBSCRIPTION
+                ?.singleOfferScreenMeta?.offerIdentifier || ''
+            );
           }}
         />
         <Timer
@@ -231,6 +344,26 @@ const WeekendOffer = ({ navigation }: Props) => {
       >
         <CrossIcon color={colors.common.white} size={16} />
       </Pressable>
+      <PaymentPendingModal
+        ref={pendingLottieRef}
+        isModalVisible={pendingModalVisivle}
+        onShow={() => pendingLottieRef.current?.play()}
+        onClose={() => {
+          setPendingModalVisivle(false);
+        }}
+      />
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={successModalVisivle}
+        onShow={() => successLottieRef.current?.play()}
+      >
+        <PaymentSuccessModal
+          ref={successLottieRef}
+          onAnimationFinish={onSuccessAnimationFinish}
+        />
+      </Modal>
     </View>
   );
 };
