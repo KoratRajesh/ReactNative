@@ -176,7 +176,7 @@ const MatchesEmptyStates = ({ hasOutreach }: Props) => {
           groupType: groupType,
           isSwipeable: true,
           onSuccess: onPaymentSuccess,
-          source: 'Empty Schmoozed You Tab',
+          source: 'Empty Chats Tab',
         },
       });
     },
