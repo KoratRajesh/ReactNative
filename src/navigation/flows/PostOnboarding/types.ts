@@ -139,6 +139,7 @@ type PostOnboardingFlowStackParamList = {
   MatchSuggestion: {
     type: 'pending' | 'schmooze';
     parent: 'meme-swipe' | 'match-fue';
+    exhaustionProfileId?: number;
   };
   MatchFUE: undefined;
   MediaPicker: {

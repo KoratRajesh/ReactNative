@@ -7,6 +7,7 @@ import {
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
+  CrossIcon,
   OutlinedText,
   ScreenFrame,
   Show,
@@ -26,9 +27,15 @@ import {
   Dimensions,
   Keyboard,
   Modal,
+  Pressable,
   View,
 } from 'react-native';
-import type { InitData, Interest, MatchReaction } from '@types';
+import type {
+  InitData,
+  Interest,
+  MatchReaction,
+  PurchasableGroupTypes,
+} from '@types';
 import {
   InterventionQueryData,
   LocalComplimentData,
@@ -67,6 +74,8 @@ import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import styles from './styles';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { TwoXMemeMatchQueryData } from '@hooks/matchData/useTwoXMemePendingMatches';
+import TwoXProfilePurchaseSuccessModal from './components/TwoxProfilePurchaseSuccessModal';
 
 const BACKGROUND = [colors.background.tidalGreen, colors.background.tidalGreen];
 
@@ -159,8 +168,61 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     return localMatchData.otherUserProfile.userMedia[0].photoUrl;
   }, [localMatchData]);
 
-  //
+  //2X Meme Profile logic
+  const [type, setType] = useState<PurchasableGroupTypes | ''>('');
+  const [invoiceTitle, setInvoiceTitle] = useState('');
+  const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
+
+  const onPaymentSuccess = (
+    type: PurchasableGroupTypes | '',
+    label: string,
+    ifDidBuySomething: boolean
+  ) => {
+    if (ifDidBuySomething) {
+      setType(type);
+      setInvoiceTitle(label);
+      setIsInvoiceModalVisible(true);
+    }
+  };
+
   const [isGet2xModalVisible, setIsGet2xModalVisible] = useState(false);
+  const profileId = route.params.exhaustionProfileId;
+  const [twoXMemeProfile, setTwoXMemeProfile] = useState<MatchProfile>();
+  useEffect(() => {
+    const twoXMemePendingMatchs =
+      queryClient.getQueryData<TwoXMemeMatchQueryData>(
+        QueryKeyGenerator.TwoXMemePendingMatches()
+      );
+    const matchList = twoXMemePendingMatchs?.pendingMatchList ?? [];
+    if (profileId) {
+      const selectedProfile = matchList.find((user) => {
+        return user?.otherUserProfile?.userId === profileId;
+      });
+      if (selectedProfile) setTwoXMemeProfile(selectedProfile);
+    }
+  }, [navigation, profileId, queryClient, route.params.exhaustionProfileId]);
+
+  const onPressGetTwoXProfiles = useCallback(() => {
+    setIsGet2xModalVisible(false);
+    // open 2x profile purchase
+    navigation.navigate('Monetization', {
+      screen: 'Pricing',
+      params: {
+        groupType: 'TWO_X_MEMES',
+        isSwipeable: true,
+        onSuccess: onPaymentSuccess,
+        source: 'Empty Schmoozed You Tab',
+      },
+    });
+  }, [navigation]);
+
+  const onDismissGetTwoXProfilesModal = () => {
+    setIsGet2xModalVisible(false);
+  };
+
+  const onTapClose = () => {
+    navigation.goBack();
+  };
   //
 
   const [isFreeComModalVisible, setIsFreeComModalVisible] = useState(false);
@@ -431,15 +493,6 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
   const closePopularModal = () => setIsPopularModalVisible(false);
 
-  //
-  const onPressGetTwoXProfiles = useCallback(() => {
-    setIsGet2xModalVisible(false);
-  }, []);
-  const onDismissGetTwoXProfilesModal = () => {
-    setIsGet2xModalVisible(false);
-  };
-  //
-
   //Free compliment
   const openFreeCompModal = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -525,6 +578,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
   const reactToMatch = useCallback(
     async (type: MatchReaction) => {
+      //TODO: check user purchase data
+      if (profileId) {
+        setIsGet2xModalVisible(true);
+        return;
+      }
       if (!config) return;
       if (config.matchRecCount < 2) {
         initMutation.mutate({
@@ -644,6 +702,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       nudgePrompted,
       openFreeCompModal,
       openPopularModal,
+      profileId,
       route.params.type,
       setMatchFeedbackNudge,
       shouldNudgeToVerify,
@@ -905,28 +964,40 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   }, [navigation, matchList, queryClient, onDismissSchmoozedYouSheet]);
 
   // useScreenCapture();
+  const showPendingMatch = !!matchProfileData || !!twoXMemeProfile;
 
   return (
     <BottomSheetProvider>
       <ScreenFrame colors={BACKGROUND} screenName="Match Suggestion screen">
         <View style={styles.wrapper}>
-          <View style={[styles.headerWrapper, wrapperStyles]}>
+          <View
+            style={[
+              styles.headerWrapper,
+              wrapperStyles,
+              { justifyContent: profileId ? 'flex-start' : 'center' },
+            ]}
+          >
             <View style={[styles.topHearts, { top: top }]}>
               <FastImage
                 source={require('@images/match-recommendation-screen/hearts.webp')}
                 style={styles.image}
               />
             </View>
+            <Show when={!!profileId}>
+              <Pressable style={styles.closeButton} onPress={onTapClose}>
+                <CrossIcon color={colors.primary.yaleBlue} size={16} />
+              </Pressable>
+            </Show>
             <OutlinedText shadowVariant="sm" variant="h2-pro">
               #profilerec
             </OutlinedText>
           </View>
-          <Show when={!!matchProfileData}>
+          <Show when={showPendingMatch}>
             <PendingMatchCard
               ref={pengingMatchRef}
               isOnTop
               backgroundTime={totalBackgroundTime}
-              data={matchProfileData!}
+              data={matchProfileData ? matchProfileData : twoXMemeProfile}
               matchType={route.params.type}
               openUgcSheet={openUgcSheet}
               openVerifiedSheet={openVerifiedSheet}
@@ -989,9 +1060,20 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           <Get2xprofilesModal
             name={localMatchData?.otherUserProfile.firstName ?? ''}
             uri={selfProfilePhoto}
-            userId={0}
             onDismiss={onDismissGetTwoXProfilesModal}
             onPressGetTwoXProfiles={onPressGetTwoXProfiles}
+          />
+        </Modal>
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={isInvoiceModalVisible}
+        >
+          <TwoXProfilePurchaseSuccessModal
+            title={invoiceTitle}
+            type={type}
+            onClose={() => setIsInvoiceModalVisible(false)}
           />
         </Modal>
       </ScreenFrame>

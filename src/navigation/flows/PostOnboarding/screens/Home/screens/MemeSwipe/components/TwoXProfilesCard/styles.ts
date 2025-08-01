@@ -7,6 +7,10 @@ const sideSpacing = (screenWidth - itemWidth) / 2;
 
 const styles = StyleSheet.create({
   bgImage: StyleSheet.absoluteFillObject,
+  bottomInfo: {
+    alignItems: 'center',
+    gap: 20,
+  },
   cardWrap: {
     borderRadius: borderRadii.lg,
     borderWidth: borderWidths.normal,
@@ -15,10 +19,19 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     width: itemWidth,
   },
+  gradient: {
+    ...StyleSheet.absoluteFillObject,
+    transform: [{ rotate: '180deg' }],
+  },
   infoText: { color: colors.typography.tDisabled, textAlign: 'center' },
-  profileImage: {
-    height: '100%',
-    width: '100%',
+  infoView: {
+    ...StyleSheet.absoluteFillObject,
+    paddingBottom: dimensions[4],
+    paddingHorizontal: dimensions[4],
+  },
+  insideWrap: {
+    alignItems: 'center',
+    flex: 1,
   },
   titleText: { color: colors.common.white, textAlign: 'center' },
   wrapper: {
