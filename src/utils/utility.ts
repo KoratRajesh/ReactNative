@@ -160,7 +160,11 @@ export function getPhotosWithFilters(photoData: PhotoData[]) {
         }
 
         // Add photo to the appropriate quarter
-        result[yearKey][quarterKey].push(photo);
+        if (result[yearKey][quarterKey]) {
+          result[yearKey][quarterKey].push(photo);
+        } else {
+          result[yearKey][quarterKey] = [photo];
+        }
       }
     }
   });

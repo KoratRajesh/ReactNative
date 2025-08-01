@@ -41,7 +41,7 @@ import {
   getProfilePicFromGallery,
 } from '@utils';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Linking, Modal, Pressable, View } from 'react-native';
+import { Alert, Linking, Modal, Pressable, TouchableOpacity, View } from 'react-native';
 import {
   MenuSheetContent,
   PhotoAssistantModal,
@@ -434,11 +434,11 @@ const PhotoUploadScreen = ({
   const aiPhotoPress = useCallback(async () => {
     optionsBottomSheetRef.current?.dismiss();
     navigate('AiPhotoPickerInstructions', {
-      maxLimit: 6,
+      maxLimit: 6 - (selectedPhotos.size ?? 0),
       openMediaPicker: openMediaPicker,
       isOnboarding: true,
     });
-  }, [openMediaPicker]);
+  }, [openMediaPicker, selectedPhotos]);
 
   const galleryPress = useCallback(async () => {
     if (configData?.isCustomMediaPickerEnabled) {
@@ -850,7 +850,7 @@ const PhotoUploadScreen = ({
             </View>
             {photoRenderer()}
             <Show when={selectedPhotos.size === 0}>
-              <UseAIInfoView />
+              <UseAIInfoView aiPhotoPress={aiPhotoPress} />
             </Show>
           </ScrollView>
           <Show when={selectedPhotos.size > 0}>
@@ -948,9 +948,9 @@ const CheckOutTips = ({ onPress }: { onPress: () => void }) => {
   );
 };
 
-const UseAIInfoView = () => {
+const UseAIInfoView = ({ aiPhotoPress }: { aiPhotoPress: () => void }) => {
   return (
-    <View
+    <TouchableOpacity
       style={{
         marginTop: dimensions[2],
         gap: dimensions[2],
@@ -960,17 +960,19 @@ const UseAIInfoView = () => {
         paddingVertical: dimensions[3],
         backgroundColor: colors.common.white,
         flexDirection: 'row',
+        alignItems: "center"
       }}
+      onPress={aiPhotoPress}
     >
       <FastImage
         source={require('@assets/images/photo-picker/ai-picker.webp')}
         style={{ height: dimensions[5], aspectRatio: 1 }}
       />
       <StyledText style={{ flex: 1 }}>
-        Use AI to choose photos quickly
+        Use AI to pick your photos quickly
       </StyledText>
       <ArrowIcon color={colors.primary.yaleBlue} size={18} strokeWidth={2.4} />
-    </View>
+    </TouchableOpacity>
   );
 };
 

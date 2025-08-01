@@ -1164,15 +1164,20 @@ const GridComponent = React.memo(({
     }
   }, [])
   const onViewableItemsChanged = useCallback(({ viewableItems }) => {
-    if (viewableItems?.length > 0 && viewableItems[0]?.item?.type == "year" && selectedYear != viewableItems[0]?.item?.year) {
-      setSelectedYear(viewableItems[0].item.year)
-      const quarter = viewableItems.find(item => item.type === 'quarter')
-      if (quarter) {
-        setSelectedQuarter(quarter.quarter)
-      }
-    } else if (viewableItems?.length > 0 && viewableItems[0]?.item?.type == "quarter" && selectedQuarter != viewableItems[0]?.item?.quarter) {
-      setSelectedQuarter(viewableItems[0].item.quarter)
+    if (!viewableItems?.length) {
+      return
     }
+    const firstViewableItem = viewableItems[0]
+    if (firstViewableItem) {
+      const { year, quarter } = firstViewableItem.item;
+      if (year && year !== selectedYear) {
+        setSelectedYear(year)
+      }
+      if (quarter && quarter !== selectedQuarter) {
+        setSelectedQuarter(quarter)
+      }
+    }
+
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])

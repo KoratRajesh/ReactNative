@@ -5,6 +5,7 @@ import {
   BottomModalRef,
   CrossIcon,
   DeleteIcon,
+  DisableIcon,
   OutlinedText,
   RefreshIcon,
   StyledText,
@@ -27,9 +28,8 @@ import {
   ImageBackground,
   Linking,
   Modal,
-  Platform,
   TouchableOpacity,
-  View,
+  View
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -75,6 +75,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
       if (cachedReferencePhoto) {
         setAskConfirmation(true);
       }
+      // TODO confirm amir we may need to remove this
       if (isOnboarding && cachedReferencePhoto) {
         navigateToNextScreen(cachedReferencePhoto);
       }
@@ -87,9 +88,6 @@ const AiPhotoPickerInstructions: React.FC = () => {
   const handleBackPress = useCallback(() => {
     navigation.goBack();
   }, [navigation]);
-  const openOptions = useCallback(() => {
-    backToPreviousModalRef.current?.present();
-  }, []);
   const navigateToNextScreen = useCallback(
     async (photoPath: string) => {
       if (!photoPath) return;
@@ -189,9 +187,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
         if (!photoPath) {
           return;
         }
-        if (Platform.OS === 'ios') {
-          photoPath = await copyFileToDocuments(photoPath);
-        }
+        photoPath = await copyFileToDocuments(photoPath);
         setIsTakeSelfiModalVisible(false);
         setCheckFaceAvailablity(true);
         const isFaceAvailable = await AiPhotoPickerModule.isFaceAvailable(
@@ -235,10 +231,10 @@ const AiPhotoPickerInstructions: React.FC = () => {
         >
           <TopNavIconButton
             icon={<BackWithShaftIcon size={dimensions[4]} />}
-            onPress={openOptions}
+            onPress={() => navigation.canGoBack() && navigation.goBack()}
           />
           <OutlinedText variant="h1">
-            {askConfirmation ? 'Verify sample photo' : 'Select photo'}
+            {askConfirmation ? 'Verify sample photo' : 'Pick one photo'}
           </OutlinedText>
         </View>
         <View
@@ -250,7 +246,9 @@ const AiPhotoPickerInstructions: React.FC = () => {
           }}
         >
           <ProgressRing
+            backgroundColor={colors.divider.dividerBlueDiv}
             completePercent={33}
+            ringWidth={5}
             style={{
               width: dimensions[8],
               height: dimensions[8],
@@ -480,15 +478,8 @@ const AiPhotoPickerInstructions: React.FC = () => {
             alignSelf: 'flex-start',
           }}
         >
-          <Image
-            source={require('@assets/images/aiphotopicker/disable.png')}
-            style={{
-              width: dimensions[4],
-              aspectRatio: 1,
-              marginRight: dimensions[2],
-            }}
-          />
-          <StyledText style={{ color: colors.typography.onyx }}>
+          <DisableIcon color={colors.primary.yaleBlue} size={16} />
+          <StyledText style={{ color: colors.typography.onyx, marginLeft: dimensions[2], flexShrink: 1 }}>
             Your photos are not stored on schmooze
           </StyledText>
         </View>
@@ -514,7 +505,7 @@ const AiPhotoPickerInstructions: React.FC = () => {
             size={dimensions[4]}
           />
           <StyledText
-            style={{ color: colors.typography.onyx, marginLeft: dimensions[2] }}
+            style={{ color: colors.typography.onyx, marginLeft: dimensions[2], flexShrink: 1 }}
           >
             Your sample photo will not be used on your profile.
           </StyledText>
@@ -526,17 +517,17 @@ const AiPhotoPickerInstructions: React.FC = () => {
             marginBottom: dimensions[4],
           }}
         >
+          <StyledText style={{ color: colors.primary.yaleBlue }}>
+            Learn more
+          </StyledText>
           <FastImage
             source={require('@assets/images/chat-screen/linkIcon.webp')}
             style={{
               width: dimensions[4],
               height: dimensions[4],
-              marginRight: dimensions[2],
+              marginLeft: dimensions[2],
             }}
           />
-          <StyledText style={{ color: colors.primary.yaleBlue }}>
-            Learn more
-          </StyledText>
         </View>
       </View>
       <BottomModal ref={photoAssistantModalRef}>
@@ -618,8 +609,7 @@ const InappropriatePhotoModal = ({
         style={{ color: colors.typography.onyx, textAlign: 'center' }}
         variant="b1-m"
       >
-        Ensure you pick your photo, face clearly visible with good lighting, no
-        blurring
+        {previouslyOpened === "camera" ? "Ensure you take selfie in good lighting and keep the camera still" : "Ensure you pick your photo, face clearly visible with good lighting, no blurring"}
       </StyledText>
 
       <View style={{ height: dimensions[8] }} />
@@ -631,7 +621,7 @@ const InappropriatePhotoModal = ({
         icon={
           <Image
             source={require('@assets/images/profile-verification-screen/retry.webp')}
-            style={{ width: dimensions[4], height: dimensions[4] }}
+            style={{ width: dimensions[4], height: dimensions[4], tintColor: colors.background.white }}
           />
         }
         onPress={tryAgain}
@@ -639,18 +629,25 @@ const InappropriatePhotoModal = ({
       <View style={{ height: dimensions[6] }} />
       <TouchableOpacity
         style={{ flexDirection: 'row', alignItems: 'center' }}
-        onPress={openCamera}
+        onPress={() => {
+          if (previouslyOpened !== 'camera') {
+            openCamera();
+          } else {
+            openImagePicker();
+          }
+        }}
       >
         <Image
-          source={require('@assets/images/aiphotopicker/camera-blank.png')}
+          source={previouslyOpened !== 'camera' ? require('@assets/images/aiphotopicker/camera-blank.png') : require('@assets/images/aiphotopicker/gallery-blank.png')}
           style={{
             width: dimensions[4],
             height: dimensions[4],
             marginRight: dimensions[2],
+            tintColor: colors.primary.yaleBlue,
           }}
         />
         <StyledText style={{ color: colors.primary.yaleBlue }} variant="b1-m">
-          Take a selfie
+          {previouslyOpened !== 'camera' ? 'Take a selfie' : 'Pick one from gallery'}
         </StyledText>
       </TouchableOpacity>
     </View>
@@ -692,7 +689,7 @@ const TakeSelfiModal = ({ onClose, onCapture }: TakeSelfiModalProp) => {
             icon={<CrossIcon size={dimensions[5]} />}
             onPress={onClose}
           />
-          <OutlinedText>Take selfie</OutlinedText>
+          <OutlinedText>Take a selfie</OutlinedText>
         </View>
         <View style={styles.innerWrapper}>
           <View style={styles.infoHeader}>
@@ -738,14 +735,14 @@ const TakeSelfiModal = ({ onClose, onCapture }: TakeSelfiModalProp) => {
               marginRight: dimensions[2],
             }}
           />
-          <StyledText style={{ color: colors.typography.onyx }} variant="b1-m">
+          <StyledText style={{ color: colors.typography.onyx, flexShrink: 1 }} variant="b1-m">
             Don’t cover your face with a sunglasses or mask
           </StyledText>
         </View>
         <View style={{ height: dimensions[4] }} />
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <SunIcon color={colors.primary.yaleBlue} size={dimensions[4]} />
-          <StyledText style={{ color: colors.typography.onyx }} variant="b1-m">
+          <StyledText style={{ color: colors.typography.onyx, flexShrink: 1 }} variant="b1-m">
             {'  '}Ensure you’re in good lighting
           </StyledText>
         </View>
@@ -758,8 +755,8 @@ const TakeSelfiModal = ({ onClose, onCapture }: TakeSelfiModalProp) => {
           variant="blue"
           icon={
             <Image
-              source={require('@images/aiphotopicker/gallery-blank.png')}
-              style={{ width: dimensions[4], height: dimensions[4] }}
+              source={require('@images/aiphotopicker/camera-blank.png')}
+              style={{ width: dimensions[4], height: dimensions[4], tintColor: colors.background.white }}
             />
           }
           onPress={handleCapture}
