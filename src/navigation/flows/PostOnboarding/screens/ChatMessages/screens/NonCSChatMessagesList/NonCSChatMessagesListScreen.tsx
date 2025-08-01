@@ -165,6 +165,17 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   // const maxLimitPerDay = swiggyCampaign?.maxLimitPerDay ?? 0;
   const today = useMemo(() => new Date().toISOString().split('T')[0], []); // Memoized Today's date in YYYY-MM-DD format
 
+  const openSchmoozeAI = route.params.openSchmoozeAI ?? false;
+  const fromRouteOpenSchmoozeAI = useRef(false);
+
+  useEffect(() => {
+    if (!fromRouteOpenSchmoozeAI.current && openSchmoozeAI) {
+      fromRouteOpenSchmoozeAI.current = true;
+      Keyboard.dismiss();
+      pickupLineBottomSheetRef.current?.present();
+    }
+  }, [openSchmoozeAI]);
+
   // const getMessageCount = async () => {
   //   try {
   //     const messagesCollection = await firestore()
@@ -304,6 +315,17 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const selfUserData = userList?.filter(
     (user) => user.userId === selfData?.userId
   ) as ChatRoomUser[];
+
+  const selfUserInfo = selfUserData?.[0];
+  const isFirstTimeOpen =
+    !selfUserInfo ||
+    !selfUserInfo.lastReadTime ||
+    selfUserInfo.lastReadTime <= 0;
+  const isMatchFirstTimeOpen = useRef(isFirstTimeOpen);
+  const showAiPickupline = useMemo(
+    () => !isMatchFirstTimeOpen.current && (data?.isEmpty ?? false),
+    [data?.isEmpty]
+  );
 
   const selfUserId = selfData?.userId ?? -1;
   const name = otherUserData?.firstName ?? '';
@@ -1136,6 +1158,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
               otherUserName={otherUserData?.firstName ?? ''}
               scrollToIndexOrOffset={scrollToIndexOrOffset}
               selfId={selfUserId}
+              showAiPickupline={showAiPickupline}
               usermatchType={route.params.usermatchType}
               openPickupLineSheet={() => {
                 Keyboard.dismiss();

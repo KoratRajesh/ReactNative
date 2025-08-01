@@ -13,7 +13,7 @@ import { borderRadii, borderWidths } from '@foundation';
 
 import type { Props } from './types';
 import useButtonStyleProps from './useButtonStyleProps';
-import { StyledText } from '@components';
+import { Show, StyledText } from '@components';
 
 const PrimaryButton = ({
   icon,
@@ -27,6 +27,7 @@ const PrimaryButton = ({
   iconPosition = 'left',
   textColor,
   borderWidth,
+  customChild,
   ...props
 }: Props) => {
   const { bounceAnimation, extrudeButton, flattenButton } =
@@ -70,8 +71,8 @@ const PrimaryButton = ({
   const borderMap = {
     xl: borderRadii.md,
     lg: borderRadii.md,
-    md: borderRadii.full,
-    sm: borderRadii.full,
+    md: 18, //height is 36
+    sm: 12, //height is 24
   };
 
   const borderWidthMap = {
@@ -116,14 +117,23 @@ const PrimaryButton = ({
             },
           ]}
         >
-          {renderedIcon ?? (
-            <AnimatedIconColorProvider colorValue={animatedContentColor}>
-              {renderedIcon}
-            </AnimatedIconColorProvider>
-          )}
-          <StyledText style={labelStyle} variant={textVariant}>
-            {label}
-          </StyledText>
+          <Show
+            when={customChild !== undefined}
+            fallback={
+              <>
+                {renderedIcon ?? (
+                  <AnimatedIconColorProvider colorValue={animatedContentColor}>
+                    {renderedIcon}
+                  </AnimatedIconColorProvider>
+                )}
+                <StyledText style={labelStyle} variant={textVariant}>
+                  {label}
+                </StyledText>
+              </>
+            }
+          >
+            {customChild}
+          </Show>
         </Animated.View>
       </AnimatedShadowView>
     </Pressable>

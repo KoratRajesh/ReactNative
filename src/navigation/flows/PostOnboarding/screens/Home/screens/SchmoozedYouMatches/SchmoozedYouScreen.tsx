@@ -4,9 +4,12 @@ import {
   BottomSheetRef,
   FlashIcon,
   HeartIcon,
+  OutlinedText,
+  PreferenceIcon,
   ScreenFrame,
   Show,
   StyledText,
+  TopNavIconButton,
 } from '@components';
 import {
   EmptyDatingGoals,
@@ -15,7 +18,6 @@ import {
   EmptyReligiousBelief,
   FilterList,
   FirstMatchTip,
-  Header,
   MatchItem,
   MatchLoadingFallback,
   MoreMatchesSheet,
@@ -52,6 +54,7 @@ import {
 import { colors, dimensions } from '@foundation';
 import { useCalculateSyGrid, useSchmoozedYouTabVisit } from './hooks';
 import {
+  JSX,
   useCallback,
   useContext,
   useEffect,
@@ -71,6 +74,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HometownSheet } from '../../../UserProfile/screens/UserProfileEdit/components/Fields/Hometown/components';
 import Toast from 'react-native-toast-message';
 import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
+import { HeaderProfileButton } from '../../components';
 
 const NUM_COLS = 2;
 const SchmoozedYouScreen = ({ navigation }: Props) => {
@@ -726,60 +730,74 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   return (
     <>
       <ScreenFrame>
-        <View style={[styles.wrapper, wrapperStyle]}>
-          <Header
-            goToProfileScreen={goToProfileScreen}
-            goToSettingsScreen={goToSettingsScreen}
-          />
-          <Show fallback={<NoSchmoozedYouMatchesLayer />} when={hasMatches}>
-            <>
+        <View style={styles.wrapper}>
+          <View style={[styles.header, wrapperStyle]}>
+            <View style={styles.headerWrapper}>
+              <HeaderProfileButton onPress={goToProfileScreen} />
+              <View style={styles.headingWrapper}>
+                <OutlinedText variant="h2-pro">Schmoozed you</OutlinedText>
+              </View>
+              <TopNavIconButton
+                size="md"
+                icon={
+                  <PreferenceIcon
+                    color={colors.primary.yaleBlue}
+                    size={dimensions[5]}
+                  />
+                }
+                onPress={goToSettingsScreen}
+              />
+            </View>
+            <Show when={hasMatches}>
               <FilterList
                 selectedChip={selectedChip}
                 setOneTimeRef={setOneTimeRef}
                 setSelectedChip={setSelectedChip}
               />
-              <Show fallback={renderEmptyField} when={!isEmptyFieldVisible}>
-                <Show fallback={<MatchLoadingFallback />} when={!isRefetching}>
-                  <Show
-                    when={syGrid.length > 0}
-                    fallback={
-                      <EmptyFilterData
-                        highlightWord={highlightWord}
-                        subtitle={emptyStateSubtitle}
-                        title={emptyStateTitle}
-                        onTapExploreNow={onTapExploreNow}
-                      />
-                    }
-                  >
-                    <>
-                      {/* <Show when={showRefreshNudge}>
+            </Show>
+          </View>
+          <Show fallback={<NoSchmoozedYouMatchesLayer />} when={hasMatches}>
+            <Show fallback={renderEmptyField} when={!isEmptyFieldVisible}>
+              <Show fallback={<MatchLoadingFallback />} when={!isRefetching}>
+                <Show
+                  when={syGrid.length > 0}
+                  fallback={
+                    <EmptyFilterData
+                      highlightWord={highlightWord}
+                      subtitle={emptyStateSubtitle}
+                      title={emptyStateTitle}
+                      onTapExploreNow={onTapExploreNow}
+                    />
+                  }
+                >
+                  <>
+                    {/* <Show when={showRefreshNudge}>
                   <RefreshNudge onClose={dismissRefreshNudge} />
                 </Show> */}
 
-                      <SectionList
-                        // ListHeaderComponent={listHeaderComponentChipList}
-                        renderItem={renderSection}
-                        renderSectionHeader={renderSectionHeader}
-                        scrollEventThrottle={16}
-                        sections={syGrid}
-                        showsVerticalScrollIndicator={false}
-                        stickySectionHeadersEnabled={false}
-                        keyExtractor={(item) =>
-                          item.otherUserProfile.userId.toString()
-                        }
-                        style={{
-                          marginTop: 12,
-                        }}
-                        onScroll={handleScroll}
-                      />
-                      <View style={styles.firstMatchTipWrapper}>
-                        <FirstMatchTip />
-                      </View>
-                    </>
-                  </Show>
+                    <SectionList
+                      // ListHeaderComponent={listHeaderComponentChipList}
+                      renderItem={renderSection}
+                      renderSectionHeader={renderSectionHeader}
+                      scrollEventThrottle={16}
+                      sections={syGrid}
+                      showsVerticalScrollIndicator={false}
+                      stickySectionHeadersEnabled={false}
+                      keyExtractor={(item) =>
+                        item.otherUserProfile.userId.toString()
+                      }
+                      style={{
+                        marginTop: 12,
+                      }}
+                      onScroll={handleScroll}
+                    />
+                    <View style={styles.firstMatchTipWrapper}>
+                      <FirstMatchTip />
+                    </View>
+                  </>
                 </Show>
               </Show>
-            </>
+            </Show>
           </Show>
           <Show when={!hasCrushMatches}>
             <PauseModeContent />

@@ -67,6 +67,8 @@ import { useProfileProgress } from '@navigation/flows/Onboarding/hooks';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+const MAX_PHOTOS = 4;
+
 const PhotoUploadScreen = ({
   incognitoStatus,
   navigateToMediaPicker,
@@ -382,7 +384,7 @@ const PhotoUploadScreen = ({
         const imagesArray = await getSelectedPhotosArray();
         navigateToMediaPicker({
           isOnboarding: true,
-          maxLimit: 4 - imagesArray.length,
+          maxLimit: MAX_PHOTOS - imagesArray.length,
           onSelectPhotos: async (photos: string[]) => {
             const idMap = {} as Map<string, string>;
             // addMultiplePhotos()
