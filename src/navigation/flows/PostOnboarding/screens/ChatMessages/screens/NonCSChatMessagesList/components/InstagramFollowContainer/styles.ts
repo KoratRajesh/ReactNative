@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { colors } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   followButton: {
@@ -12,8 +12,8 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   imageWrapper: {
-    height: 40,
-    width: 40,
+    aspectRatio: 1,
+    height: dimensions[8],
   },
   innerWrapper: {
     alignItems: 'center',
@@ -28,10 +28,9 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1.2,
     flexDirection: 'row',
-    gap: 8,
+    gap: dimensions[2],
     marginHorizontal: 20,
-    paddingHorizontal: 12,
-    paddingVertical: 12,
+    padding: dimensions[3],
   },
 });
 

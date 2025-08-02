@@ -310,6 +310,10 @@ const HomeScreen = ({ navigation }: Props) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const { data: userInfo } = useUserDetailsQuery();
+  const isProfileNotCompleted =
+    (userInfo?.profileCompletionPercentage ?? 0) < 80;
+
   useEffect(() => {
     updateFCMToken();
   }, [updateFCMToken]);
@@ -354,7 +358,7 @@ const HomeScreen = ({ navigation }: Props) => {
           }
         );
       } else if (interventionData?.showMemeSwipesEditProfileIntervention) {
-        setIsMemeSwipesEditModalOpen(true);
+        setIsMemeSwipesEditModalOpen(isProfileNotCompleted);
         client.setQueryData(
           QueryKeyGenerator.Intervention(),
           (data: InterventionQueryData) => {
@@ -462,6 +466,7 @@ const HomeScreen = ({ navigation }: Props) => {
     isFocused,
     openMailPromptSheet,
     navigation,
+    isProfileNotCompleted,
   ]);
 
   const onNotificationInterventionDismiss = useCallback(async () => {
