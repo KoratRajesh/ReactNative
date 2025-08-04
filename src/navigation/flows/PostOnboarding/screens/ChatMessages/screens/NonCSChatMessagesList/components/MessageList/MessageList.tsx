@@ -45,6 +45,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       onReportProfile,
       openPickupLineSheet,
       usermatchType,
+      showAiPickupline,
     },
     listRef
   ) => {
@@ -325,7 +326,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                 onReportProfile={openReportSheets}
                 onRetry={onRetry}
               />
-              {jsonMessage.type === 'matchCompatibility' ? (
+              {jsonMessage.type === 'matchCompatibility' && showAiPickupline ? (
                 <PickupLineIntervention onPress={openPickupLineSheet} />
               ) : null}
               <Show
@@ -403,7 +404,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
               onReportProfile={openReportSheets}
               onRetry={onRetry}
             />
-            {jsonMessage.type === 'matchCompatibility' ? (
+            {jsonMessage.type === 'matchCompatibility' && showAiPickupline ? (
               <PickupLineIntervention onPress={openPickupLineSheet} />
             ) : null}
             <Show
@@ -476,6 +477,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
         otherUserName,
         usermatchType,
         openReportSheets,
+        showAiPickupline,
         openPickupLineSheet,
         onPressReply,
         lastReadTime,

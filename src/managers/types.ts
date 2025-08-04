@@ -49,6 +49,7 @@ export enum EventEnum {
   Chatroom = 'Chatroom',
   ChatroomPOVV2Expanded = 'Chatroom POV V2 Expanded',
   ChatsScreen = 'Chats Screen',
+  ChatsScreenV2 = 'Chats Screen V2',
   ChatsScreenFriends = 'Chats Screen : Friends',
   CompleteProfilePrompt = 'Complete Profile Prompt',
   ChatsArchivedScreen = 'Chats Archived Screen',

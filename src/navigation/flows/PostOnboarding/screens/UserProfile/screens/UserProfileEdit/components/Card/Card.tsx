@@ -58,7 +58,7 @@ import styles from './styles';
 import { useQueryClient } from '@providers';
 
 const toolTipTextMap = {
-  verify: 'Verify your photo',
+  verify: 'Click here to verify yourself', //'Verify your photo',
   profession: 'Fill your basic details here',
   aboutMe: 'Fill your extra details here',
   prompts: 'Fill your prompts here',
@@ -544,8 +544,12 @@ const Card = forwardRef<EditCardRef, Props>(
                 )}
               >
                 <>
-                  <MoreOptionsTip scrollTo={scrollTo} section="verify" />
                   <ProfileVerificationTile onPress={onPressVerificationTile} />
+                  <MoreOptionsTip
+                    position="up"
+                    scrollTo={scrollTo}
+                    section="verify"
+                  />
                 </>
               </Show>
               <View style={styles.sectionDivider} />
@@ -749,9 +753,11 @@ export default Card;
 const MoreOptionsTip = ({
   scrollTo,
   section,
+  position = 'down',
 }: {
   scrollTo?: EditProfileSectionEnum;
   section: string;
+  position?: 'up' | 'down';
 }) => {
   const [showTip, setShowTip] = useState(true);
   useEffect(() => {
@@ -774,11 +780,18 @@ const MoreOptionsTip = ({
           </StyledText>
         </View>
 
-        <View style={styles.tipWrapper}>
+        <View
+          style={[
+            styles.tipWrapper,
+            position === 'down'
+              ? { bottom: -dimensions[3.5] }
+              : { top: -dimensions[3.5] },
+          ]}
+        >
           <Tip
             color={colors.common.black}
             size={dimensions[3]}
-            tipPosition="down"
+            tipPosition={position}
           />
         </View>
       </Animated.View>

@@ -1,3 +1,4 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BaseButton,
   BottomSheet,
@@ -7,27 +8,9 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { colors, dimensions } from '@foundation';
-import {
-  useFetchAvailableItems,
-  useFetchInitData,
-  useFetchOfferProducts,
-  useFetchProducts,
-  useUserDetailsQuery,
-} from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
 import { Baseplan, OfferVisibleOn, SKU } from '@types';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Dimensions, Modal, Platform, Pressable, View } from 'react-native';
-import { IapIosSk2, getProducts } from 'react-native-iap';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
-import { useOfferUtils, usePurchaseHandler } from '../../hooks';
-import {
-  getMetricsFromLabel,
-  getPopularPlanIds,
-  getUniqueSkus,
-  sortPlansByPopularity,
-} from '../../utils';
+import { Dimensions, Modal, Platform, Pressable, View } from 'react-native';
 import {
   Header,
   LoaderModal,
@@ -38,15 +21,32 @@ import {
   ReadReceiptsInfoSheet,
   TermsOfUseModal,
 } from './components';
+import { IapIosSk2, getProducts } from 'react-native-iap';
 import type { Props, SelectedPlan } from './types';
+import { colors, dimensions } from '@foundation';
+import {
+  getMetricsFromLabel,
+  getPopularPlanIds,
+  getUniqueSkus,
+  sortPlansByPopularity,
+} from '../../utils';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useFetchAvailableItems,
+  useFetchInitData,
+  useFetchOfferProducts,
+  useFetchProducts,
+  useUserDetailsQuery,
+} from '@hooks';
+import { useOfferUtils, usePurchaseHandler } from '../../hooks';
 
-import { PauseInfoModal } from '@navigation/flows/Common';
 import AnimatedLottieView from 'lottie-react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Timer } from '../Offersnew';
+import { PauseInfoModal } from '@navigation/flows/Common';
 import PricingItem from './components/PricingItem';
-import { useSendAdEvents } from './hooks';
+import { Timer } from '../Offersnew';
 import styles from './styles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSendAdEvents } from './hooks';
 
 const titleMap = [
   { title: 'Schmooze Premium' },
