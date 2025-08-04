@@ -47,7 +47,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
   },
   wrapper: {
-    borderRadius: borderRadii.sm,
+    borderRadius: borderRadii.lg,
     flex: 1,
     justifyContent: 'center',
     overflow: 'hidden',

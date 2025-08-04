@@ -7,19 +7,10 @@ const styles = StyleSheet.create({
     backgroundColor: colors.common.black,
     opacity: 0.8,
   },
-  chatList: {
-    alignItems: 'flex-start',
-    backgroundColor: colors.common.white,
-    borderRadius: 12,
-    flexDirection: 'row',
-    gap: 12,
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    width: '100%',
-  },
   innerWrapper: {
     alignSelf: 'center',
-    gap: 20,
+    gap: dimensions[3],
+    paddingHorizontal: dimensions[2.5],
     position: 'absolute',
     width: '100%',
   },
@@ -29,15 +20,15 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     flexDirection: 'row',
     gap: 8,
-    padding: 12,
+    marginHorizontal: dimensions[2],
+    padding: dimensions[3],
   },
   topTipWrapper: {
-    left: 50,
+    left: 40,
     transform: [{ rotateX: '180deg' }],
   },
   wrapper: {
     flex: 1,
-    paddingHorizontal: dimensions[5],
   },
 });
 

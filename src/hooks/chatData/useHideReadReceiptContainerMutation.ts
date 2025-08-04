@@ -1,12 +1,10 @@
-import { useMutation, UseMutationOptions } from '@tanstack/react-query';
-import Constants from 'expo-constants';
-import firestore from '@react-native-firebase/firestore';
-
-import { useAuth } from '../auth';
-
-import { useUserDetailsQuery } from '../userDetails';
+import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 
 import type { ChatRoom } from '@types';
+import Constants from 'expo-constants';
+import firestore from '@react-native-firebase/firestore';
+import { useAuth } from '../auth';
+import { useUserDetailsQuery } from '../userDetails';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -62,6 +60,34 @@ const useHideReadReceiptContainerMutation = ({ ...options }: Options = {}) => {
         } else {
           chatRoomQuery.set(
             { shown_read_receipt_prompt: [userId] },
+            { merge: true }
+          );
+        }
+        const currentTimestamp = Date.now();
+        if (
+          'read_receipt_prompt_timestamps' in roomData &&
+          typeof roomData['read_receipt_prompt_timestamps'] === 'object'
+        ) {
+          if (
+            !(userId.toString() in roomData['read_receipt_prompt_timestamps'])
+          ) {
+            chatRoomQuery.set(
+              {
+                read_receipt_prompt_timestamps: {
+                  ...roomData['read_receipt_prompt_timestamps'],
+                  [userId.toString()]: currentTimestamp,
+                },
+              },
+              { merge: true }
+            );
+          }
+        } else {
+          chatRoomQuery.set(
+            {
+              read_receipt_prompt_timestamps: {
+                [userId.toString()]: currentTimestamp,
+              },
+            },
             { merge: true }
           );
         }

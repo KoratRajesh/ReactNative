@@ -1,4 +1,5 @@
 import { MatchUgcMemes } from '@api/v3/matches/types';
+import { JSX } from 'react';
 
 export interface Props {
   data: MatchUgcMemes[];
@@ -12,4 +13,6 @@ export interface Props {
   matchType?: 'pending' | 'schmooze';
   likeSectionButton?: (id: number) => JSX.Element;
   onTapPreview?: (index: number) => void;
+  startTime?: number;
+  backgroundTime?: number;
 }

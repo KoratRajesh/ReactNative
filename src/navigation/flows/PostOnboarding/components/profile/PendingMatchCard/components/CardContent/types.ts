@@ -16,5 +16,8 @@ export interface Props {
   onReportPress?: () => void;
   onPressMatchRec?: () => void;
   setPovCardDimensions: React.Dispatch<React.SetStateAction<LayoutRectangle>>;
+  setActionButtonY: React.Dispatch<React.SetStateAction<number>>;
   isPovCardVisible: boolean;
+  startTime?: number;
+  backgroundTime?: number;
 }

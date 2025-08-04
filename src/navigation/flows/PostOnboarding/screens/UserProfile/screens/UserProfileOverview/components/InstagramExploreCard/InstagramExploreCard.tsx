@@ -1,14 +1,20 @@
 import { Linking, Pressable, View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
-
 import { Divider, Show, StyledText } from '@components';
 import { colors } from '@foundation';
 import { useAppAssets, useFetchInitData, useInitDataMutation } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useRef, useEffect } from 'react';
+import { useEffect } from 'react';
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withTiming,
+  withRepeat,
+  cancelAnimation,
+  Easing,
+} from 'react-native-reanimated';
 import styles from './styles';
-import { Animated as RNAnimation, Easing } from 'react-native';
 
 const OVERLAY = [
   'rgba(256, 256, 256, 0)',
@@ -37,7 +43,6 @@ const InstagramExploreCard = () => {
   };
 
   const onPressPost = (igLink: string) => {
-    Linking.openURL(igLink);
     AnalyticsManager.logEvent({
       eventType: EventEnum.MyProfileScreen,
       eventName: 'Instagram Post',
@@ -45,31 +50,31 @@ const InstagramExploreCard = () => {
         postUrl: igLink,
       },
     });
+    Linking.openURL(igLink);
   };
 
-  const scrollX = useRef(new RNAnimation.Value(0)).current;
+  const scrollX = useSharedValue(0);
   const reels = data?.schmoozeInstaDetails.media ?? [];
   const loopedData = [...reels, ...reels];
 
   useEffect(() => {
     if (!reels.length) return;
-    const animation = RNAnimation.loop(
-      RNAnimation.timing(scrollX, {
-        toValue: -TOTAL_ITEM_WIDTH * reels.length,
+    scrollX.value = withRepeat(
+      withTiming(-TOTAL_ITEM_WIDTH * reels.length, {
         duration: SCROLL_DURATION,
         easing: Easing.linear,
-        useNativeDriver: true,
       }),
-      {
-        resetBeforeIteration: true,
-      }
+      -1,
+      false
     );
-    
-    animation.start();
     return () => {
-      animation.stop();
+      cancelAnimation(scrollX);
     };
   }, [reels.length, scrollX]);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: scrollX.value }],
+  }));
 
   return (
     <View style={styles.wrapper}>
@@ -79,59 +84,57 @@ const InstagramExploreCard = () => {
       <View style={styles.insideWrapper}>
         <View style={styles.postsWrapper}>
           <View style={{ overflow: 'hidden' }}>
-            <RNAnimation.View
-              style={{
-                flexDirection: 'row',
-                transform: [{ translateX: scrollX }],
-              }}
-            >
-              {loopedData.map((item, index) => (
-                <Pressable
-                  key={`${item.igLink}-${index}`}
-                  style={styles.imageWrapper}
-                  onPress={() => onPressPost(item.igLink)}
-                >
-                  <FastImage
-                    source={{ uri: item.url }}
-                    style={[
-                      styles.image,
-                      index === data.schmoozeInstaDetails.media.length - 1
-                        ? styles.lastImageStyles
-                        : null,
-                    ]}
-                  />
-                  <Show when={item.type != 'POST'}>
+            <Animated.View style={[{ flexDirection: 'row' }, animatedStyle]}>
+              {loopedData.map((item, index) => {
+                const key = `${item.igLink}-${index}`;
+                return (
+                  <Pressable
+                    key={key}
+                    style={styles.imageWrapper}
+                    onPress={() => onPressPost(item.igLink)}
+                  >
                     <FastImage
-                      style={styles.icon}
-                      source={
-                        item.type === 'CAROUSEL_ALBUM'
-                          ? require('@images/common/carousel-icon.webp')
-                          : require('@images/common/reel-icon.webp')
-                      }
+                      source={{ uri: item.url }}
+                      style={[
+                        styles.image,
+                        index === data.schmoozeInstaDetails.media.length - 1
+                          ? styles.lastImageStyles
+                          : null,
+                      ]}
                     />
-                  </Show>
-                </Pressable>
-              ))}
-            </RNAnimation.View>
+                    <Show when={item.type !== 'POST'}>
+                      <FastImage
+                        style={styles.icon}
+                        source={
+                          item.type === 'CAROUSEL_ALBUM'
+                            ? require('@images/common/carousel-icon.webp')
+                            : require('@images/common/reel-icon.webp')
+                        }
+                      />
+                    </Show>
+                  </Pressable>
+                );
+              })}
+            </Animated.View>
           </View>
-          <View style={styles.leftOverlay} pointerEvents="none">
+          <View pointerEvents="none" style={styles.leftOverlay}>
             <LinearGradient
               colors={OVERLAY}
               end={{ x: 0, y: 0 }}
               locations={[0, 0.15, 0.3, 0.5, 1]}
+              pointerEvents="none"
               start={{ x: 1, y: 0 }}
               style={styles.linearGradient}
-              pointerEvents="none"
             />
           </View>
-          <View style={styles.rightOverlay} pointerEvents="none">
+          <View pointerEvents="none" style={styles.rightOverlay}>
             <LinearGradient
               colors={OVERLAY}
               end={{ x: 1, y: 0 }}
               locations={[0, 0.15, 0.3, 0.5, 1]}
+              pointerEvents="none"
               start={{ x: 0, y: 0 }}
               style={styles.linearGradient}
-              pointerEvents="none"
             />
           </View>
         </View>

@@ -1,10 +1,4 @@
-import {
-  CrossIcon,
-  FlipIcon,
-  ScreenFrame,
-  Show,
-  TopNavIconButton,
-} from '@components';
+import { CrossIcon, FlipIcon, ScreenFrame, Show } from '@components';
 import { colors, dimensions } from '@foundation';
 import { useIsFocused } from '@react-navigation/native';
 import { convertBase100ToHex } from '@utils';
@@ -51,12 +45,9 @@ const CameraCaptureWrapper = ({ navigateToPrevScreen, onTakePhoto }: Props) => {
     <ScreenFrame colors={[bgBlack, bgBlack]}>
       <View style={[styles.wrapper, wrapperStyles]}>
         <View style={styles.header}>
-          <TopNavIconButton
-            icon={
-              <CrossIcon color={colors.common.white} size={dimensions[6]} />
-            }
-            onPress={navigateToPrevScreen}
-          />
+          <Pressable style={styles.closeButton} onPress={navigateToPrevScreen}>
+            <CrossIcon color={colors.common.white} size={dimensions[5]} />
+          </Pressable>
         </View>
         <View style={{ flex: 1, justifyContent: 'center' }}>
           <View style={styles.camera}>

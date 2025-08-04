@@ -1,12 +1,5 @@
-import { Dimensions, StyleSheet } from 'react-native';
-
-import {
-  borderRadii,
-  borderWidths,
-  colors,
-  dimensions,
-  gridSystem,
-} from '@foundation';
+import { StyleSheet } from 'react-native';
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 const CHIP_COLOR = '#CDEBF6';
 const DURATION_COLOR = '#14779A';
@@ -25,26 +18,28 @@ const styles = StyleSheet.create({
     top: '100%',
     transform: [{ translateY: dimensions[1] }],
   },
+  icon: {
+    alignSelf: 'center',
+    aspectRatio: 1,
+    bottom: 0,
+    height: dimensions[5],
+    position: 'absolute',
+  },
   image: {
-    aspectRatio: 1 / 1,
-    borderRadius: (borderRadii['sm'] * 3) / 4,
-    flex: 1,
+    aspectRatio: 1,
+    borderRadius: borderRadii.full,
+    width: '100%',
   },
-  innerWrapper: {
-    aspectRatio: 1 / 1,
-    padding: dimensions[2],
-    width:
-      (Dimensions.get('screen').width -
-        2 * gridSystem.screenGrid.horizontalPadding -
-        2 * gridSystem.nestedGrid.horizontalPadding -
-        2 * borderWidths['normal'] -
-        2 * dimensions[6]) /
-      3,
+  ringWrapper: {
+    aspectRatio: 1,
+    left: 0,
+    position: 'absolute',
+    right: 0,
   },
-  ringWrapper: { ...StyleSheet.absoluteFillObject },
   wrapper: {
-    alignItems: 'center',
-    gap: dimensions[3],
+    height: dimensions[19.5],
+    padding: dimensions[1.5],
+    width: dimensions[18],
   },
 });
 

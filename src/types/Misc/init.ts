@@ -195,6 +195,13 @@ interface Init_Raw {
     [key in NormalPurchasableGroupTypes]: {
       is_offer_active: boolean;
       offer_validity_date?: Date;
+      discount?: number;
+      image_url?: string;
+      single_offer_screen_meta?: {
+        product_sku_id: string;
+        base_plan_identifier: string;
+        offer_identifier: string;
+      };
     };
   };
   ai_bot_data: {
@@ -317,9 +324,16 @@ interface UserAppConfig {
   shownInsightTabTooltip: boolean;
   shownInsightTabIntro: boolean;
   isFreeComplimentAvailable: boolean;
+  freeComplimentExpiryTime: number;
   shownFreeComplimentAddedHeader: boolean;
   freeComplimentCardShownCount: number;
   freeComplimentCardShownDate: string;
+  behaviorScore: {
+    introShown: boolean;
+    cardShownDate: string;
+    cardShownCount: number;
+  };
+  shownAskAiTooltipInNewMatch: boolean;
 }
 
 interface Chat {
@@ -438,6 +452,13 @@ type InitData = CamelCasedPropertiesDeep<
     [key in NormalPurchasableGroupTypes]: {
       isOfferActive: boolean;
       offerValidityDate?: Date;
+      discount?: number;
+      imageUrl?: string;
+      singleOfferScreenMeta?: {
+        productSkuId: string;
+        basePlanIdentifier: string;
+        offerIdentifier: string;
+      };
     };
   };
 };
@@ -446,12 +467,12 @@ type CloudinaryConfig = CamelCasedPropertiesDeep<CloudinaryConfigRaw>;
 type InitWatchlist = CamelCasedPropertiesDeep<InitWatchlistRaw>;
 
 export {
-  InitData,
+  CloudinaryConfig,
   Init_Raw,
-  UserAppConfig,
+  InitData,
   InitDataPublic,
   InitDataPublicRaw,
-  CloudinaryConfig,
-  InitWatchlistRaw,
   InitWatchlist,
+  InitWatchlistRaw,
+  UserAppConfig,
 };

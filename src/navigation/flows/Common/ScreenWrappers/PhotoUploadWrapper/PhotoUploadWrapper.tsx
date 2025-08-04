@@ -1,17 +1,19 @@
 import * as Crypto from 'expo-crypto';
 
-import { Alert, Linking, Modal, View } from 'react-native';
+import { Alert, Linking, Modal, Pressable, View } from 'react-native';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
-  PrimaryButton,
   BottomModal,
   BottomModalRef,
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
+  PlusIcon,
+  PrimaryButton,
   ScreenFrame,
   Show,
   StyledText,
+  TopNavIconButton,
 } from '@components';
 import { InitData, UserMedia, UserProfile } from '@types';
 import {
@@ -26,12 +28,12 @@ import {
   Logger,
   QueryKeyGenerator,
   debounce,
+  getAge,
   getProfilePicFromGallery,
 } from '@utils';
 import {
   MenuSheetContent,
   PhotoAssistantModal,
-  PhotoPicker,
   PhotoRender,
 } from './components';
 import {
@@ -45,12 +47,17 @@ import firestore, {
 import { uploadImageToS3, uploadInstagramImageToCloudinary } from '@api';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import FastImage from '@d11/react-native-fast-image';
 import { IncognitoOnModal } from '@navigation/flows/PostOnboarding/components';
 import { InstagramPhotosScreen } from '@navigation/flows/Onboarding/screens';
+import { LinearGradient } from 'expo-linear-gradient';
+import { PhotoAssistantModalV2 } from './components/PhotoAssistantModal';
+import { Positions } from '@components/shared/SortableList/config';
 import type { Props } from './types';
 import { ScrollView } from 'react-native-gesture-handler';
 import Toast from 'react-native-toast-message';
 import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
+import UploadingOptionsModal from './components/UploadingOptionsModal';
 import crashlytics from '@react-native-firebase/crashlytics';
 import { styles } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/styles';
 import { useCameraPermission } from 'react-native-vision-camera';
@@ -59,9 +66,8 @@ import usePhotoQuery from './hooks/useSelectedGalleryPhotos/usePhotosQuery';
 import { useProfileProgress } from '@navigation/flows/Onboarding/hooks';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Positions } from '@components/shared/SortableList/config';
-import FastImage from '@d11/react-native-fast-image';
-import { Pressable } from 'react-native';
+
+const MAX_PHOTOS = 4;
 
 const PhotoUploadScreen = ({
   incognitoStatus,
@@ -89,22 +95,20 @@ const PhotoUploadScreen = ({
 
   const { data: userData } = useUserDetailsQuery({
     select: (data) => ({
+      name: data.fullFirstName,
       userMedia: data.userMedia,
       userId: data.userId,
       humanFaceReviewState: data.humanFaceReviewState,
       gender: data.gender,
+      dob: data.dob,
     }),
   });
-  const isGroupA = (userData?.userId ?? -1) % 2 === 0;
   useEffect(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingPhotos,
       eventName: 'opened',
-      properties: {
-        type: isGroupA ? 'group A' : 'group B',
-      },
     });
-  }, [isGroupA]);
+  }, []);
 
   useEffect(() => {
     if (isPaused) {
@@ -121,11 +125,12 @@ const PhotoUploadScreen = ({
     }
   }, [isPaused]);
 
-  const bottomSheetRef = useRef<BottomSheetRef>(null);
+  const optionsBottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomModalRef>(null);
   const firstTimeRef = useRef<boolean>(true);
   const firstPlusClickRef = useRef<boolean>(true);
   const photoAssistantModalRef = useRef<BottomModalRef>(null);
+  const photoAssistantV2ModalRef = useRef<BottomModalRef>(null);
 
   const [operation, setOperation] = useState<'ADD' | 'UPDATE'>('ADD');
   const [selectedPhoto, setSelectedPhoto] = useState<TransformedData>();
@@ -379,7 +384,7 @@ const PhotoUploadScreen = ({
         const imagesArray = await getSelectedPhotosArray();
         navigateToMediaPicker({
           isOnboarding: true,
-          maxLimit: 5 - imagesArray.length,
+          maxLimit: MAX_PHOTOS - imagesArray.length,
           onSelectPhotos: async (photos: string[]) => {
             const idMap = {} as Map<string, string>;
             // addMultiplePhotos()
@@ -445,7 +450,12 @@ const PhotoUploadScreen = ({
         crashlytics().recordError(e);
       }
     }
-    bottomSheetRef.current?.dismiss();
+    // bottomSheetRef.current?.dismiss();
+    optionsBottomSheetRef.current?.dismiss();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingPhotos,
+      eventName: 'Selected upload from gallery',
+    });
   }, [
     configData?.isCustomMediaPickerEnabled,
     openMediaPicker,
@@ -457,10 +467,15 @@ const PhotoUploadScreen = ({
   const { hasPermission, requestPermission } = useCameraPermission();
 
   const cameraPress = useCallback(async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingPhotos,
+      eventName: 'Selected upload from Camera',
+    });
     if (hasPermission) {
       try {
         openCameraPicker({ isUpdate: operation === 'UPDATE' });
-        bottomSheetRef.current?.dismiss();
+        // bottomSheetRef.current?.dismiss();
+        optionsBottomSheetRef.current?.dismiss();
       } catch (error) {
         Logger.error({
           error: new Error('Failed to obtain profile pic'),
@@ -488,7 +503,8 @@ const PhotoUploadScreen = ({
       } else {
         try {
           openCameraPicker({ isUpdate: operation === 'UPDATE' });
-          bottomSheetRef.current?.dismiss();
+          // bottomSheetRef.current?.dismiss();
+          optionsBottomSheetRef.current?.dismiss();
         } catch (error) {
           Logger.error({
             error: new Error('Failed to obtain profile pic'),
@@ -498,7 +514,6 @@ const PhotoUploadScreen = ({
       }
     }
   }, [hasPermission, openCameraPicker, operation, requestPermission]);
-
   const onPressPlusButton = () => {
     if (firstPlusClickRef.current && selectedPhotos.size === 0) {
       photoAssistantModalRef.current?.present();
@@ -509,7 +524,8 @@ const PhotoUploadScreen = ({
       });
       return;
     }
-    bottomSheetRef.current?.present();
+    // bottomSheetRef.current?.present();
+    optionsBottomSheetRef.current?.present();
     setOperation('ADD');
     return;
   };
@@ -521,15 +537,16 @@ const PhotoUploadScreen = ({
   const onPressUpdatePhoto = () => {
     menuSheetRef.current?.dismiss();
     setOperation('UPDATE');
-    bottomSheetRef.current?.present();
+    // bottomSheetRef.current?.present();
+    optionsBottomSheetRef.current?.present();
   };
-
-  const onTapUsersTrusted = () => {
+  // wo dont need this for now
+  /*const onTapUsersTrusted = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingPhotos,
       eventName: 'Trust info clicked',
     });
-  };
+  };*/
   const onPressRemovePhoto = () => {
     removePhoto(selectedPhoto?.uuid ?? '');
     menuSheetRef.current?.dismiss();
@@ -586,7 +603,8 @@ const PhotoUploadScreen = ({
 
   const onPressIncognitoUpload = () => {
     setIsIncognitoModalVisible(false);
-    bottomSheetRef.current?.present();
+    // bottomSheetRef.current?.present();
+    optionsBottomSheetRef.current?.present();
   };
 
   const onSubmit = async () => {
@@ -692,7 +710,7 @@ const PhotoUploadScreen = ({
   };
 
   useEffect(() => {
-    let timeout: NodeJS.Timeout;
+    let timeout: number;
     if (incognitoStatus) {
       timeout = setTimeout(() => {
         setIsIncognitoModalVisible(true);
@@ -707,10 +725,11 @@ const PhotoUploadScreen = ({
   }, [incognitoStatus]);
 
   useEffect(() => {
-    let timeout: NodeJS.Timeout;
+    let timeout: number;
     if (showPicker) {
       timeout = setTimeout(() => {
-        bottomSheetRef.current?.present();
+        // bottomSheetRef.current?.present();
+        optionsBottomSheetRef.current?.present();
       }, 300);
     }
     return () => {
@@ -742,6 +761,18 @@ const PhotoUploadScreen = ({
 
   const debouncedShuffle = debounce('rearrange-media', shuffleImages, 500);
 
+  const sendTipsEventRef = useRef(false);
+  const onPressTips = () => {
+    if (!sendTipsEventRef.current) {
+      sendTipsEventRef.current = true;
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.OnboardingPhotos,
+        eventName: 'Clicked Photo tips',
+      });
+    }
+    photoAssistantV2ModalRef.current?.present();
+  };
+
   const onPhotoAssistantContinue = () => {
     if (flow === 'onboarding') {
       AnalyticsManager.logEvent({
@@ -753,6 +784,27 @@ const PhotoUploadScreen = ({
     onPressPlusButton();
   };
 
+  const photoRenderer = () => {
+    if (selectedPhotos.size === 0) {
+      return (
+        <PhotoRenderLarge
+          dob={userData?.dob || new Date()}
+          name={userData?.name || ''}
+          onPressPlusBotton={onPressPlusButton}
+        />
+      );
+    }
+    return (
+      <PhotoRender
+        flow={flow}
+        isLoading={isLoading || isRearranging}
+        selectedPhotos={selectedPhotos}
+        updatePhoto={onPressEditButton}
+        onPressPlusBotton={onPressPlusButton}
+        onShuffleImages={debouncedShuffle}
+      />
+    );
+  };
   return (
     <BottomSheetProvider>
       <ScreenFrame screenName="Onboarding">
@@ -765,47 +817,32 @@ const PhotoUploadScreen = ({
             showsVerticalScrollIndicator={false}
             contentContainerStyle={[
               styles.innerWrapper,
-              { gap: isGroupA ? dimensions[4] : dimensions[3] },
+              { gap: dimensions[6] },
             ]}
           >
             <View style={styles.metaText}>
               <StyledText variant="h3">
-                📷 Add photos to make your profile shine
+                {selectedPhotos.size > 0
+                  ? `📷 Nice! Click ‘continue’ or keep adding more photos`
+                  : `📷 Keep it real. Add your photos!`}
               </StyledText>
-              <Show
-                when={isGroupA}
-                fallback={
-                  <Pressable
-                    style={styles.bTestingInfoView}
-                    onPress={onTapUsersTrusted}
-                  >
-                    <FastImage
-                      source={require('@images/common/ribbon.webp')}
-                      style={styles.bBadgeIcon}
-                    />
-                    <StyledText style={styles.bTestingInfoText} variant="b2-m">
-                      3 Million+ users have trusted us with their photos
-                    </StyledText>
-                  </Pressable>
-                }
+              <StyledText
+                style={{ color: colors.typography.onyx }}
+                variant="b2-m"
               >
-                <StyledText
-                  style={{ color: colors.typography.onyx }}
-                  variant="b2-m"
-                >
-                  Hold and drag to reorder your photos
-                </StyledText>
-              </Show>
+                {selectedPhotos.size > 0
+                  ? `Hold & drag to rearrange the photos`
+                  : `Join 3M+ users who trusted us with their photos`}
+              </StyledText>
             </View>
-            <PhotoRender
-              flow={flow}
-              isLoading={isLoading || isRearranging}
-              selectedPhotos={selectedPhotos}
-              updatePhoto={onPressEditButton}
-              onPressPlusBotton={onPressPlusButton}
-              onShuffleImages={debouncedShuffle}
-            />
+            {photoRenderer()}
+            <Show when={selectedPhotos.size === 0}>
+              <UseAIInfoView />
+            </Show>
           </ScrollView>
+          <Show when={selectedPhotos.size > 0}>
+            <CheckOutTips onPress={onPressTips} />
+          </Show>
           <View style={styles.buttonWrapper}>
             <PrimaryButton
               isDisabled={isDisabled}
@@ -815,18 +852,11 @@ const PhotoUploadScreen = ({
             />
           </View>
         </View>
-        <BottomSheet ref={bottomSheetRef}>
-          <View style={styles.bottomSheet}>
-            <StyledText>Add Photos from</StyledText>
-            <PhotoPicker
-              fromBottomSheet
-              cameraPress={cameraPress}
-              galleryPress={galleryPress}
-              onSelectPhoto={() => {
-                setIsInstagramScreenVisible(true);
-              }}
-            />
-          </View>
+        <BottomSheet ref={optionsBottomSheetRef}>
+          <UploadingOptionsModal
+            onCameraPress={cameraPress}
+            onGalleryPress={galleryPress}
+          />
         </BottomSheet>
         <BottomModal ref={menuSheetRef}>
           <MenuSheetContent
@@ -837,14 +867,15 @@ const PhotoUploadScreen = ({
         <Modal visible={isInstagramScreenVisible}>
           <InstagramPhotosScreen
             isOnboarding
-            maxLimit={5 - selectedPhotos.size}
+            maxLimit={6 - selectedPhotos.size}
             onClose={() => {
               setIsInstagramScreenVisible(false);
             }}
             onPressSelect={(items) => {
               addInstagramPhotos(items);
               setIsInstagramScreenVisible(false);
-              bottomSheetRef.current?.dismiss();
+              // bottomSheetRef.current?.dismiss();
+              optionsBottomSheetRef.current?.dismiss();
             }}
           />
         </Modal>
@@ -869,9 +900,125 @@ const PhotoUploadScreen = ({
         <BottomModal ref={photoAssistantModalRef}>
           <PhotoAssistantModal onPress={onPhotoAssistantContinue} />
         </BottomModal>
+        <BottomModal ref={photoAssistantV2ModalRef}>
+          <PhotoAssistantModalV2 />
+        </BottomModal>
       </ScreenFrame>
     </BottomSheetProvider>
   );
 };
 
+const CheckOutTips = ({ onPress }: { onPress: () => void }) => {
+  return (
+    <Pressable style={styles.checkOutTipsWrap} onPress={onPress}>
+      <View style={styles.bulbIcon}>
+        <FastImage
+          resizeMode="contain"
+          source={require('@assets/images/Onboarding/bulb-icon.webp')}
+          style={{ width: dimensions[4], aspectRatio: 1 }}
+        />
+      </View>
+      <StyledText
+        variant="b2-m"
+        style={{
+          color: colors.typography.onyx,
+          flex: 1,
+        }}
+      >
+        Not sure which photos to use?{' '}
+        <StyledText style={{ color: colors.primary.yaleBlue }} variant="b2-m">
+          Check out our photo tips
+        </StyledText>
+      </StyledText>
+    </Pressable>
+  );
+};
+
+//TODO: Amir use this when AI thing is merge
+const UseAIInfoView = () => {
+  return null;
+  /*
+  return (
+    <View
+      style={{
+        marginTop: dimensions[2],
+        gap: dimensions[2],
+        marginHorizontal: dimensions[5],
+        borderRadius: borderRadii.xs,
+        paddingHorizontal: dimensions[2],
+        paddingVertical: dimensions[3],
+        backgroundColor: colors.common.white,
+        flexDirection: 'row',
+      }}
+    >
+      <FastImage
+        source={require('@assets/images/photo-picker/ai-picker.webp')}
+        style={{ height: dimensions[5], aspectRatio: 1 }}
+      />
+      <StyledText style={{ flex: 1 }}>
+        Use AI to choose photos quickly
+      </StyledText>
+      <ArrowIcon color={colors.primary.yaleBlue} size={18} strokeWidth={2.4} />
+    </View>
+  );*/
+};
+
+const PhotoRenderLarge = ({
+  name,
+  dob,
+  onPressPlusBotton,
+}: {
+  name: string;
+  dob: Date;
+  onPressPlusBotton: () => void;
+}) => {
+  const age = getAge(dob);
+  return (
+    <Pressable style={styles.largeCard} onPress={onPressPlusBotton}>
+      <LinearGradient
+        colors={['#E1EDF4', '#BDD5E5']}
+        locations={[0, 1]}
+        style={styles.gradientBg}
+      />
+      <View style={styles.largeCardInside}>
+        <FastImage
+          source={require('@assets/images/Onboarding/onboarding-empty-user.webp')}
+          style={styles.largeCardPlaceholder}
+        />
+        <View
+          style={{
+            position: 'absolute',
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}
+        >
+          <TopNavIconButton
+            withBackground
+            colorScheme="blue"
+            size="lg"
+            icon={
+              <PlusIcon
+                color={colors.common.white}
+                size={18}
+                strokeWidth={1.6}
+              />
+            }
+            onPress={onPressPlusBotton}
+          />
+        </View>
+        <View
+          style={{
+            position: 'absolute',
+            left: dimensions[4],
+            bottom: dimensions[4],
+          }}
+        >
+          <StyledText style={{ color: colors.primary.yaleBlue }} variant="h2">
+            {name}, {age}
+          </StyledText>
+        </View>
+      </View>
+    </Pressable>
+  );
+};
 export default PhotoUploadScreen;

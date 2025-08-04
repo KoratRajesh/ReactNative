@@ -29,6 +29,7 @@ import Swipeable from '../Swipeable';
 import TwoXExhaustedCard from '../TwoXExhaustedCard';
 import styles from './styles';
 import FreeComplimentsCard from '../FreeComplimentsCard';
+import { ProfileRatingIntroCard } from '@navigation/flows/PostOnboarding/screens/BehaviorScore/components';
 
 const memeExhaustBucketList: string[] = [
   'exhaustion_prompt_for_purchase',
@@ -136,14 +137,18 @@ const CardStack = ({
 
     switch (itemData.bucket) {
       case 'two_x_memes_exhausted':
-        renderedCard = <TwoXExhaustedCard />;
+        renderedCard = <TwoXExhaustedCard isFirstCard={isFirstCard} />;
         break;
       case 'exhaustion_prompt_for_purchase':
       case 'exhaustion_with_enough_profiles':
       case 'exhaustion_without_profiles':
       case 'user_per_day_exhaustion':
         renderedCard = (
-          <LastMemeCard key={itemData.id} variant={itemData.bucket} />
+          <LastMemeCard
+            key={itemData.id}
+            isFirstCard={isFirstCard}
+            variant={itemData.bucket}
+          />
         );
         break;
       case 'promote_profile_completion':
@@ -175,6 +180,11 @@ const CardStack = ({
         isSwipeDisabled = true;
         enableAfterDelay = true;
         renderedCard = <FreeComplimentsCard isFirstCard={isFirstCard} />;
+        break;
+      case 'profile_rating_intro_card':
+        isSwipeDisabled = true;
+        enableAfterDelay = true;
+        renderedCard = <ProfileRatingIntroCard isFirstCard={isFirstCard} />;
         break;
       default:
         isSwipeDisabled = itemData.bucket === 'exhaustion';

@@ -36,6 +36,7 @@ const VerifiedFilterModal = ({ onClose, name, photoUrl }: Props) => {
       </View>
       <View style={styles.textWrapper}>
         <HighlightedText
+          exactMatch
           color={colors.primary.yaleBlue}
           coloredWords={[name, 'Verify', 'your', 'profile']}
           style={styles.text}

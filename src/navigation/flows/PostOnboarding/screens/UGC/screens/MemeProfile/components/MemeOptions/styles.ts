@@ -15,6 +15,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 12,
   },
+  removeOption: {
+    color: colors.semantics.cinnamonRed,
+    flex: 1,
+  },
   wrapper: {
     backgroundColor: colors.common.white,
     borderRadius: 16,

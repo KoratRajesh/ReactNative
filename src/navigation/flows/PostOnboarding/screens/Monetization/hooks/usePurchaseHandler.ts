@@ -70,6 +70,9 @@ const usePurchaseHandler = (
         }
         if (flow === 'normal') {
           refetchProducts();
+        } else if (flow === 'offer') {
+          refetchProducts();
+          refetchOfferProducts();
         } else {
           refetchOfferProducts();
         }
@@ -278,15 +281,18 @@ const usePurchaseHandler = (
   }, [flow, handlePayment, handlePaymentError]);
 
   const initiatePurchase = async (skuId: string) => {
-    console.log('reached initiate purchase', selectedPlan);
     const itemSkus = Platform.OS === 'ios' ? { sku: skuId } : { skus: [skuId] };
     const { deviceKey } = await getDeviceKey();
     if (Platform.OS === 'android') {
-      await requestPurchase({
-        ...itemSkus,
-        obfuscatedAccountIdAndroid: deviceKey,
-        obfuscatedProfileIdAndroid: userUuid,
-      });
+      try {
+        await requestPurchase({
+          ...itemSkus,
+          obfuscatedAccountIdAndroid: deviceKey,
+          obfuscatedProfileIdAndroid: userUuid,
+        });
+      } catch (err) {
+        handlePaymentError(err);
+      }
     } else if (Platform.OS === 'ios') {
       try {
         const purchase = await requestPurchase({

@@ -1,5 +1,5 @@
-import * as RNUxcam from 'react-native-ux-cam';
 import * as DeviceInfo from 'react-native-device-info';
+import * as RNUxcam from 'react-native-ux-cam';
 import {
   AlbumPickerScreen,
   MediaPicker,
@@ -13,6 +13,7 @@ import {
 import {
   AllChatsScreen,
   ArchivedChatsScreen,
+  BehaviorScoreScreen,
   CameraCaptureScreen,
   ChatMatchGuideScreen,
   ChatMessagesScreen,
@@ -24,25 +25,24 @@ import {
   HomeScreen,
   InviteYourCrush,
   MatchFUEScreen,
+  MatchFeedbackScreen,
   MatchProfileScreen,
+  MediaPreviewsScreen,
+  MemePersonalityInsights,
   MyMemesPreviewScreen,
   NotificationCenter,
   OtherTGLocationsScreen,
   PersonalSettingsScreen,
   ProfileVerificationScreen,
+  ReactToMatchScreen,
   RejectedPhotoBlocker,
   RelateScreen,
-  ReactToMatchScreen,
   SchmoozeGuideScreen,
   SharedScreen,
   SuggestionScreen,
   UGCScreen,
   UnderageScreen,
   UserProfileScreen,
-  MemePersonalityInsights,
-  MatchFeedbackScreen,
-  MediaPreviewsScreen,
-  BehaviorScoreScreen,
 } from './screens';
 
 import {
@@ -52,7 +52,6 @@ import {
   NotificationManager,
 } from '@managers';
 
-import { AppState, AppStateStatus, Modal, Platform, View } from 'react-native';
 import {
   BottomModal,
   BottomModalRef,
@@ -60,6 +59,7 @@ import {
   BottomSheetProvider,
   BottomSheetRef,
 } from '@components';
+import { AppState, AppStateStatus, Modal, Platform, View } from 'react-native';
 
 import {
   ChatRoom,
@@ -133,13 +133,13 @@ import {
 
 import { MetaInfoStorageKeys, StorageKeys, primitiveStorage } from '@storage';
 
+import { useQueryClient } from '@providers';
 import {
   NotificationHandler,
   QueryKeyGenerator,
   checkInstalledApps,
-  getAge,
 } from '@utils';
-import { useQueryClient } from '@providers';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   endConnection,
   finishTransaction,
@@ -148,47 +148,48 @@ import {
   initConnection,
 } from 'react-native-iap';
 import {
-  useUpdateSchmoozedYouMatches,
   useFetchApiFromIntervention,
+  useUpdateSchmoozedYouMatches,
 } from './utils';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import AnimatedLottieView from 'lottie-react-native';
-import FastImage from '@d11/react-native-fast-image';
-import { FirebaseMessagingTypes } from '@react-native-firebase/messaging';
-import Monetization from './screens/Monetization';
-import NetInfo from '@react-native-community/netinfo';
-import { PaymentErrorModal } from './screens/Monetization/screens/Pricing/components';
-import RNAnimated from 'react-native-reanimated';
-import Toast from 'react-native-toast-message';
-import { TwoXMemeIntervention } from './components';
-import { VerificationState } from '@api/v2/users/profiles/types';
-import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import firestore from '@react-native-firebase/firestore';
-import messaging from '@react-native-firebase/messaging';
-import navigatorOptions from '../navigatorOptions';
-import notifee from '@notifee/react-native';
-import { rejectedMessageText } from '../Common/ScreenWrappers/RejectedPhotoWrapper/RejectedPhotoWrapper';
-import remoteConfig from '@react-native-firebase/remote-config';
-import { transformRawChatRoom } from '@hooks/chatData/utils';
-import { useDevCycleClient } from '@devcycle/react-native-client-sdk';
-import { useNavigation } from '@react-navigation/native';
-import { useRealm } from '@realm/react';
-import PreferencesScreen from './screens/Preferences';
-import { PreferenceTypes } from './screens/Preferences/types';
-import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
 import { MemeInsight } from '@api/v2/meme-insights/types';
+import { VerificationState } from '@api/v2/users/profiles/types';
+import FastImage from '@d11/react-native-fast-image';
+import { useDevCycleClient } from '@devcycle/react-native-client-sdk';
+import { setUserIdentifier } from '@embrace-io/react-native';
+import { transformRawChatRoom } from '@hooks/chatData/utils';
 import usePaginatedMemeInsightsQuery, {
   MemeInsightQueryData,
 } from '@hooks/meme-insights/usePaginatedMemeInsightsQuery';
-import { setUserIdentifier } from '@embrace-io/react-native';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
-import {
-  behaviorScoreToast,
-  BehaviorScoreToastProvider,
-} from './screens/BehaviorScore/components/Toast';
 import useNavigationStateQuery from '@hooks/useNavigationStateQuery';
+import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
+import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
+import notifee from '@notifee/react-native';
+import NetInfo from '@react-native-community/netinfo';
+import firestore from '@react-native-firebase/firestore';
+import messaging, {
+  FirebaseMessagingTypes,
+} from '@react-native-firebase/messaging';
+import remoteConfig from '@react-native-firebase/remote-config';
+import { useNavigation } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { useRealm } from '@realm/react';
+import AnimatedLottieView from 'lottie-react-native';
+import RNAnimated from 'react-native-reanimated';
+import Toast from 'react-native-toast-message';
+import { rejectedMessageText } from '../Common/ScreenWrappers/RejectedPhotoWrapper/RejectedPhotoWrapper';
+import navigatorOptions from '../navigatorOptions';
+import { TwoXMemeIntervention } from './components';
+import {
+  BehaviorScoreToastProvider,
+  behaviorScoreToast,
+} from './screens/BehaviorScore/components/Toast';
+import Monetization from './screens/Monetization';
+import Offersnew from './screens/Monetization/screens/Offersnew';
+import { PaymentErrorModal } from './screens/Monetization/screens/Pricing/components';
+import PreferencesScreen from './screens/Preferences';
+import { PreferenceTypes } from './screens/Preferences/types';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
 const hideSYSuccessToast = [
@@ -381,6 +382,13 @@ const screenConfig = [
   {
     name: 'BehaviorScore',
     component: BehaviorScoreScreen,
+  },
+  {
+    name: 'Offersnew',
+    component: Offersnew,
+    options: {
+      animation: 'slide_from_bottom',
+    },
   },
 ] as const;
 
@@ -1110,10 +1118,54 @@ const PostOnboardingFlow = () => {
     });
   }, [client]);
 
-  const onFreeComplimentAdd = () => {
-    initMutate({ isFreeComplimentAvailable: true });
+  const { data: configData } = useFetchInitData({});
+  //Free compliment expiry logic
+  const onFreeComplimentAdd = (expireTime: number) => {
+    initMutate({
+      isFreeComplimentAvailable: true,
+      freeComplimentExpiryTime: expireTime,
+    });
     refetchAvailableItems();
   };
+
+  const onFreeComplimentExpire = useCallback(() => {
+    initMutate({
+      isFreeComplimentAvailable: false,
+      freeComplimentExpiryTime: 0,
+    });
+    refetchAvailableItems();
+    hasSetTimeoutRef.current = false;
+  }, [initMutate, refetchAvailableItems]);
+
+  const freeComptimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hasSetTimeoutRef = useRef(false);
+  useEffect(() => {
+    const isAvailable =
+      configData?.userAppConfig?.isFreeComplimentAvailable ?? false;
+    const expiryTime = configData?.userAppConfig?.freeComplimentExpiryTime ?? 0;
+    if (!isAvailable || hasSetTimeoutRef.current) return;
+
+    const delay = expiryTime - Date.now();
+    if (expiryTime > 0 && delay > 0) {
+      hasSetTimeoutRef.current = true;
+      freeComptimeoutRef.current = setTimeout(() => {
+        onFreeComplimentExpire();
+      }, delay);
+    } else {
+      hasSetTimeoutRef.current = true;
+      onFreeComplimentExpire();
+    }
+    return () => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+        timeoutRef.current = null;
+      }
+    };
+  }, [
+    configData?.userAppConfig?.isFreeComplimentAvailable,
+    configData?.userAppConfig?.freeComplimentExpiryTime,
+    onFreeComplimentExpire,
+  ]);
 
   const checkForSchmoozedYouMatches = useCallback(
     (firstTime?: boolean) => {
@@ -1234,7 +1286,6 @@ const PostOnboardingFlow = () => {
     [refetchAvailableItems]
   );
 
-  const { data: configData } = useFetchInitData({});
   const handleFreeComplimentNotifKilledMode = useCallback(() => {
     client.setQueryData(
       QueryKeyGenerator.Intervention(),
@@ -2689,9 +2740,25 @@ const PostOnboardingFlow = () => {
               interventionData.type === 'ENGAGEMENT' &&
               interventionData.subtype === 'FREE_COMPLIMENT'
             ) {
-              onFreeComplimentAdd();
+              const expireTime =
+                interventionData.modal_meta?.other_meta?.expiry_time ?? 0;
+              onFreeComplimentAdd(expireTime);
             } else if (interventionData.type === 'USER_BEHAVIOUR') {
               showBehaviourScoreToast(interventionData);
+            } else if (
+              interventionData.type === 'WEEKEND_PROMO' &&
+              interventionData.subtype === 'WEEKEND_OFFER'
+            ) {
+              Platform.OS == 'android' &&
+                client.setQueryData(
+                  QueryKeyGenerator.Intervention(),
+                  (data: InterventionQueryData) => {
+                    return {
+                      ...data,
+                      showWeekendOffer: true,
+                    };
+                  }
+                );
             }
             if (!interventionData.is_consumed) {
               const currentTimeStamp = Date.now();
@@ -2833,30 +2900,7 @@ const PostOnboardingFlow = () => {
     []
   );
 
-  const getAgeRangeWarningMessage = (): string => {
-    if (!user) return '';
-    const age = getAge(user.dob) ?? 0;
-    const minAge = user.matchWithMinAge;
-    const maxAge = user.matchWithMaxAge;
-
-    const gapFromUserMin = Math.abs(age - minAge);
-    const gapFromUserMax = Math.abs(maxAge - age);
-    const ageRange = maxAge - minAge;
-    // 1. Check for Age gap > 7 years from user's age
-    if (gapFromUserMin > 7 || gapFromUserMax > 7) {
-      sendEvent('age gap appeared');
-      return `You're ${age} but you’re looking for ${minAge}-${maxAge}? Set age near ${age} for safer matches.`;
-    }
-    // 2. Check for wide age range (range >= 8)
-    if (ageRange > 7) {
-      sendEvent('wide age range gap appeared');
-      return `You’re looking for ${minAge}-${maxAge}? Age range is too wide for quality matching.`;
-    }
-    // 3. Ideal range
-    sendEvent('picked ideal age range appeared');
-    return `Perfect! You’ve picked a great match range 👍`;
-  };
-
+  // Behaviour score intervention logic start
   const sendEvent = (event: string) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.BSTrigger,
@@ -2876,17 +2920,15 @@ const PostOnboardingFlow = () => {
           ? 'rage swipe warning appeared'
           : 'uni swipe warning appeared'
       );
-      const direction = interventionData.modal_meta.other_meta?.direction;
       behaviorScoreToast.show({
-        title:
-          interventionData.subtype === 'RAGE_SWIPE_WARNING'
-            ? 'Don’t swipe memes in a rush. React  honestly!'
-            : '',
-        uniDirection: direction,
+        title: interventionData.modal_meta.title,
         progress: oldScore,
         localImage: require('@assets/images/behaviour-score/warning.webp'),
         duration: 8000,
         imageIconStyle: { width: 30, height: 30 },
+        onTapToast: openBehaviourScore,
+        highlightedWords:
+          interventionData.modal_meta?.other_meta?.highlighted_words ?? [],
       });
     } else {
       if (
@@ -2932,58 +2974,67 @@ const PostOnboardingFlow = () => {
         const diff = newScore - oldScore;
         const progress = newScore - diff;
 
-        let title = '';
         let icon: undefined | number = undefined;
         if (interventionData.subtype === 'MIN_DAILY_SWIPES_DETECTED') {
           sendEvent('10+ meme swiped appeared');
-          title =
-            'Great job swiping memes today. We are learning your humor & trends.';
         } else if (interventionData.subtype === 'RAGE_SWIPE_REVERSED') {
           sendEvent('rage swipe points earned');
-          title =
-            'Great job! reacting to memes honestly. It helped us learn your vibe';
         } else if (
           interventionData.subtype === 'UNIDIRECTIONAL_SWIPE_REVERSED'
         ) {
           sendEvent('uni direction swipe points earned');
-          title = 'Great job! using various reaction to show your taste';
         } else if (
           interventionData.subtype === 'FAILED_VERIFICATION_EXCEEDED'
         ) {
           sendEvent('multiple failed verification attempt appeared');
-          title = `Multiple failed attempts detected. Impersonation leads to ban`;
         } else if (interventionData.subtype === 'REPORTED_MULTIPLE_TIMES') {
           sendEvent('reported many times appeared');
-          title =
-            'You’ve been reported many times. One more & your account will be banned.';
         } else if (
           interventionData.subtype === 'INAPPROPRIATE_MESSAGE_DETECTED'
         ) {
           sendEvent('inappropriate message flagged appeared');
-          title =
-            '⚠️ Warning: Your message was flagged. One more could lead to a ban.';
         } else if (interventionData.subtype === 'FAILED_VERIFICATION_WARNING') {
           sendEvent('failed verification attempt warning appeared');
           icon = require('@assets/images/behaviour-score/warning.webp');
-          title = `Too many failed attempts. Try verifying with a clear photo.`;
-        } else if (interventionData.subtype === 'AGE_RANGE_CHANGED') {
-          title = getAgeRangeWarningMessage();
+        } else if (interventionData.subtype === 'PERFECT_AGE_RANGE') {
+          sendEvent('picked ideal age range appeared');
+        } else if (interventionData.subtype === 'WIDE_AGE_GAP') {
+          sendEvent('age gap appeared');
+        } else if (interventionData.subtype === 'WIDE_AGE_RANGE') {
+          sendEvent('wide age range gap appeared');
         } else if (interventionData.subtype === 'VERIFICATION_SUCCESS') {
           sendEvent('verification success appeared');
-          title = `Verification completed ✅ Your profile now builds more trust.`;
         }
         behaviorScoreToast.show({
-          title: title,
+          title: interventionData.modal_meta.title,
           progress: progress,
           increasedBy: diff,
           duration: 8000,
           localImage: icon,
           imageIconStyle: { width: 30, height: 30 },
+          onTapToast: openBehaviourScore,
+          highlightedWords:
+            interventionData.modal_meta?.other_meta?.highlighted_words ?? [],
         });
       }
     }
   };
 
+  const openBehaviourScore = () => {
+    behaviorScoreToast.hide();
+    navigation.navigate('BehaviorScore', { screen: 'BehaviorScoreHome' });
+  };
+  /*useEffect(() => {
+    // navigation.navigate('Monetization', {
+    //   screen: 'Offer',
+    //   params: {
+    //     groupType: 'SUBSCRIPTION',
+    //     flow: 'PREMIUM_NUDGE',
+    //     source: 'Offer Intervention',
+    //   },
+    // });
+    navigation.navigate('Offersnew');
+  }, [])*/
   return (
     <BehaviorScoreToastProvider>
       <BottomSheetProvider>
@@ -3032,6 +3083,7 @@ const PostOnboardingFlow = () => {
           />
         </Modal>
         <Modal
+          statusBarTranslucent
           transparent
           animationType="fade"
           visible={chatroomCreatedData.showModal}

@@ -1,4 +1,4 @@
-import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { convertBase100ToHex } from '@utils';
 import { StyleSheet } from 'react-native';
 
@@ -7,19 +7,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[10],
     justifyContent: 'center',
-  },
-  flagvibeChip: {
-    backgroundColor: colors.semantics.cinnamonRedRed_2,
-    borderColor: colors.primary.blueShadesBlue_1,
-    borderRadius: borderRadii.full,
-    borderWidth: borderWidths.thick,
-    bottom: 0,
-    paddingHorizontal: dimensions[2],
-    paddingVertical: dimensions[1],
-    position: 'absolute',
-  },
-  flagvibeText: {
-    color: colors.semantics.cinnamonRed,
   },
   greenRedFlagLottie: {
     height: 152,
@@ -53,24 +40,19 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: dimensions[1.5],
   },
-  progressBg: { ...StyleSheet.absoluteFillObject },
-  progressRingContainer: {
+  privateTag: {
     alignItems: 'center',
-    aspectRatio: 1,
+    backgroundColor: colors.background.white,
     borderRadius: borderRadii.full,
-    height: dimensions[30],
+    flexDirection: 'row',
+    gap: dimensions[1],
     justifyContent: 'center',
-    overflow: 'hidden',
-    position: 'relative',
+    marginHorizontal: dimensions[5],
+    paddingHorizontal: dimensions[2],
+    paddingVertical: dimensions[1],
   },
-  progressText: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    position: 'absolute',
-  },
-  progressWrapper: {
-    alignItems: 'center',
-    paddingBottom: dimensions[3],
+  privateText: {
+    color: colors.typography.onyx,
   },
   progrssInfo: {
     alignItems: 'center',
@@ -99,11 +81,12 @@ const styles = StyleSheet.create({
     maxWidth: 174,
   },
   tipsToBecome: {
+    alignItems: 'center',
     backgroundColor: colors.common.white + convertBase100ToHex(16),
     borderRadius: borderRadii.sm,
     flexDirection: 'row',
     gap: dimensions[3],
-    marginBottom: dimensions[5],
+    marginBottom: dimensions[6],
     marginHorizontal: dimensions[5],
     paddingHorizontal: dimensions[3],
     paddingVertical: dimensions[2],

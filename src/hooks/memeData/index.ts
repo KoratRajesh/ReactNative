@@ -7,6 +7,7 @@ export { default as useScreenshotMemeMutation } from './useScreenshotMemeMutatio
 export { default as useShareShortcodeMutation } from './useShareUrlMutation';
 export { default as useSwipeableContent } from './useSwipeableContent';
 export { default as useSwipeContentMutation } from './useSwipeContentMutation';
+export { useIsMemeExhausted } from './useIsMemeExhausted';
 
 export {
   default as useShareMemeMutation,

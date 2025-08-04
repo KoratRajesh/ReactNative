@@ -38,6 +38,7 @@ export interface UserStatRaw {
   last_month_title: string;
   rank_message: string;
   leaderboard_icon: string;
+  is_marked_internal: boolean;
 }
 export interface Top3CardsRaw {
   rank: number;

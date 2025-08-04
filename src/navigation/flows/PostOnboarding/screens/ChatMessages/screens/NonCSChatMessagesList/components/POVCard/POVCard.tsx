@@ -1,20 +1,14 @@
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { Dimensions, Keyboard, Pressable, View } from 'react-native';
-import {
-  BottomSheet,
-  BottomSheetRef,
-  Show,
-  OutlinedText,
-  StyledText,
-} from '@components';
-import { useMemo, useRef, useState } from 'react';
+import { BottomSheet, BottomSheetRef, Show, StyledText } from '@components';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 // import CompatibleCategories from './CompatibleCategories';
-import FastImage from '@d11/react-native-fast-image';
+import FastImage, { Source } from '@d11/react-native-fast-image';
 import LottieView from 'lottie-react-native';
 // import MemeCarousel from './MemeCarousel';
 import Pagination from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components/Pagination';
-import { Props } from './types';
+import { InfoCardType, MatchInfoProps, POVInfoProps, Props } from './types';
 import { colors } from '@foundation';
 import styles from './styles';
 import { useUserDetailsQuery } from '@hooks';
@@ -25,16 +19,80 @@ const POVCard = ({
   matchProfilePhoto,
   povDetails,
   version,
+  usermatchType = 'NORMAL',
+  matchName,
 }: // onOpenFullScreen,
 Props) => {
-  const bottomSheetRef = useRef<BottomSheetRef>(null);
+  const [currentInofCardIndex, setCurrentInofCardIndex] = useState(0);
+  const renderInfoCardItem = ({ item }) => {
+    return item === 'MatchInfo' ? (
+      <MatchTypeInfoCard
+        matchName={matchName}
+        matchProfilePhoto={matchProfilePhoto}
+        usermatchType={usermatchType}
+      />
+    ) : (
+      <POVInfoCard
+        humorScore={humorScore}
+        matchProfilePhoto={matchProfilePhoto}
+        povDetails={povDetails}
+        version={version}
+      />
+    );
+  };
 
-  const { data: userMedia } = useUserDetailsQuery({
-    select: (data) => data.userMedia,
-    notifyOnChangeProps: ['data'],
-  });
+  const [infoCards, setInfoCards] = useState<InfoCardType[]>(['POV']);
+  useEffect(() => {
+    if (usermatchType !== 'NORMAL') {
+      setInfoCards(['MatchInfo', 'POV']);
+    }
+  }, [usermatchType]);
 
+  return (
+    <View style={styles.wrapper}>
+      <Carousel
+        data={infoCards}
+        enabled={infoCards.length > 1}
+        height={152}
+        renderItem={renderInfoCardItem}
+        style={styles.mainCarouselWrap}
+        vertical={false}
+        width={Dimensions.get('screen').width}
+        onSnapToItem={(index) => setCurrentInofCardIndex(index)}
+      />
+      {infoCards?.length > 1 && (
+        <View
+          style={{
+            flexDirection: 'row',
+            gap: 4,
+            alignContent: 'center',
+            justifyContent: 'center',
+            alignItems: 'center',
+            marginTop: 8,
+          }}
+        >
+          {Array.from({ length: 2 }, (_, k) => k).map((num, i) => (
+            <Pagination
+              key={num}
+              backgroundColor={colors.primary.yaleBlue}
+              currentIndex={currentInofCardIndex}
+              index={i}
+            />
+          ))}
+        </View>
+      )}
+    </View>
+  );
+};
+
+const POVInfoCard = ({
+  povDetails,
+  humorScore,
+  version,
+  matchProfilePhoto,
+}: POVInfoProps) => {
   const carouselRef = useRef<ICarouselInstance>(null);
+  const bottomSheetRef = useRef<BottomSheetRef>(null);
 
   const [currentIndex, setCurrentIndex] = useState(0);
 
@@ -49,9 +107,7 @@ Props) => {
   const renderItem = ({ item: povItem }) => {
     return (
       <Pressable style={styles.povItemWrap} onPress={onTapPOVCard}>
-        <StyledText style={styles.insightText} variant="h3-i">
-          {povItem.prompt}
-        </StyledText>
+        <StyledText style={styles.insightText}>{povItem.prompt}</StyledText>
       </Pressable>
     );
   };
@@ -72,26 +128,26 @@ Props) => {
   return (
     <>
       <Pressable style={styles.card} onPress={onTapPOVCard}>
-        <Pressable style={styles.header} onPress={onTapPOVCard}>
+        <View style={styles.header}>
+          <FastImage
+            source={require('@assets/images/chat-screen/ai-spark.webp')}
+            style={{ height: 12, aspectRatio: 1 }}
+          />
           <StyledText style={styles.povHeaderText} variant="b2-m">
             {listToRender.length > 0 ? `HERE’S HOW BOTH VIBE!` : 'VIBE MATCH!'}
           </StyledText>
-        </Pressable>
+          <FastImage
+            source={require('@assets/images/chat-screen/ai-spark.webp')}
+            style={{ height: 12, aspectRatio: 1 }}
+          />
+        </View>
         <Show
           when={listToRender.length > 0}
           fallback={
-            <View style={{ flexDirection: 'row', paddingTop: 12 }}>
-              <FastImage
-                source={{ uri: !userMedia ? '' : userMedia[0]?.photoUrl }}
-                style={styles.photoAvatar}
-              />
-              <FastImage
-                style={[styles.photoAvatar, { right: 12 }]}
-                source={{
-                  uri: matchProfilePhoto,
-                }}
-              />
-              <OutlinedText>{humorScore + '% '}</OutlinedText>
+            <View style={{ paddingTop: 16 }}>
+              <StyledText>{`You both are ${
+                humorScore + '% '
+              }vibe matched!`}</StyledText>
             </View>
           }
         >
@@ -101,18 +157,18 @@ Props) => {
                 ref={carouselRef}
                 // data={version === 0 ? ['1'] : ['1', '2']}
                 // enabled={version !== 0}
+                vertical
                 autoPlay={listToRender.length > 1}
-                autoPlayInterval={4000}
+                autoPlayInterval={3000}
                 data={listToRender}
-                enabled={listToRender.length > 1}
+                enabled={false}
                 height={52}
                 renderItem={renderItem}
-                vertical={false}
                 width={Dimensions.get('screen').width - 40}
                 onSnapToItem={(index) => setCurrentIndex(index)}
               />
             </View>
-            {listToRender?.length > 1 && (
+            {/* {listToRender?.length > 1 && (
               <View
                 style={{
                   flexDirection: 'row',
@@ -134,7 +190,7 @@ Props) => {
                   )
                 )}
               </View>
-            )}
+            )} */}
             <View style={styles.divider} />
             <Pressable
               onPress={() => {
@@ -189,6 +245,71 @@ Props) => {
         />
       </BottomSheet>
     </>
+  );
+};
+
+const MatchTypeInfoCard = ({
+  matchName,
+  usermatchType,
+  matchProfilePhoto,
+}: MatchInfoProps) => {
+  const { data: userMedia } = useUserDetailsQuery({
+    select: (data) => data.userMedia,
+    notifyOnChangeProps: ['data'],
+  });
+
+  const badgeSource: Source | undefined = useMemo(() => {
+    switch (usermatchType) {
+      case 'COMPLIMENT':
+        return require('@assets/images/chat-screen/compliment-b.webp');
+      case 'SUPERLIKE':
+        return require('@assets/images/chat-screen/supervibe-b.webp');
+      default:
+        return undefined;
+    }
+  }, [usermatchType]);
+
+  const infoTitle: string =
+    usermatchType === 'SUPERLIKE'
+      ? 'Supervibe made you connect. It’s a match!'
+      : usermatchType === 'COMPLIMENT'
+      ? `Compliment has worked its magic 🪄 It's a match with ${matchName}!`
+      : '';
+
+  return (
+    <View style={styles.matchTypeInfoCard}>
+      <View
+        style={{
+          alignItems: 'center',
+          height: 62,
+        }}
+      >
+        <View style={styles.avatarWrapper}>
+          <FastImage
+            source={{ uri: userMedia?.[0]?.photoUrl ?? '' }}
+            style={[styles.avatar, styles.photo1]}
+          />
+          <FastImage
+            source={{ uri: matchProfilePhoto }}
+            style={[styles.avatar, styles.photo2]}
+          />
+        </View>
+        <Show when={badgeSource !== undefined}>
+          <FastImage
+            resizeMode="contain"
+            source={badgeSource}
+            style={styles.iconWrap}
+          />
+        </Show>
+      </View>
+      <View
+        style={{
+          justifyContent: 'center',
+        }}
+      >
+        <StyledText style={styles.youConnect}>{infoTitle}</StyledText>
+      </View>
+    </View>
   );
 };
 

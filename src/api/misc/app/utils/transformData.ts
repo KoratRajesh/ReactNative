@@ -287,6 +287,13 @@ const transformInitData = (rawData: Init_Raw) => {
     isLaunched: rawData.is_launched,
     isEarlyUserFlowEnabled: rawData.is_early_user_flow_enabled,
     userAppConfig: {
+      behaviorScore: {
+        cardShownCount:
+          rawData.user_app_config?.behaviorScore?.cardShownCount ?? 0,
+        cardShownDate:
+          rawData.user_app_config?.behaviorScore?.cardShownDate ?? '',
+        introShown: rawData.user_app_config?.behaviorScore?.introShown ?? false,
+      },
       freeComplimentCardShownDate:
         rawData.user_app_config.freeComplimentCardShownDate ?? '',
       freeComplimentCardShownCount:
@@ -295,6 +302,8 @@ const transformInitData = (rawData: Init_Raw) => {
         rawData.user_app_config.shownFreeComplimentAddedHeader ?? false,
       isFreeComplimentAvailable:
         rawData.user_app_config.isFreeComplimentAvailable ?? false,
+      freeComplimentExpiryTime:
+        rawData.user_app_config.freeComplimentExpiryTime ?? 0,
       memeVibeModalShown: rawData.user_app_config.memeVibeModalShown ?? false,
       swiggyCampaignShownDate:
         rawData.user_app_config.swiggyCampaignShownDate ?? '',
@@ -373,6 +382,8 @@ const transformInitData = (rawData: Init_Raw) => {
         rawData.user_app_config.shownInsightTabTooltip ?? false,
       shownInsightTabIntro:
         rawData.user_app_config.shownInsightTabIntro ?? false,
+      shownAskAiTooltipInNewMatch:
+        rawData.user_app_config.shownAskAiTooltipInNewMatch ?? false,
     },
     cancelSubscription: rawData.cancel_subscription,
     isInstagramConnectEnabled: rawData.is_instagram_connect_enabled ?? false,
@@ -429,6 +440,18 @@ const transformPurchaseScreenOffersMap = (
       isOfferActive: rawData[key].is_offer_active,
       offerValidityDate: rawData[key].offer_validity_date
         ? new Date(rawData[key].offer_validity_date)
+        : null,
+      discount: rawData[key]?.discount || 0,
+      imageUrl: rawData[key]?.image_url || '',
+      singleOfferScreenMeta: rawData[key]?.single_offer_screen_meta
+        ? {
+            productSkuId:
+              rawData[key]?.single_offer_screen_meta?.product_sku_id,
+            basePlanIdentifier:
+              rawData[key]?.single_offer_screen_meta?.base_plan_identifier,
+            offerIdentifier:
+              rawData[key]?.single_offer_screen_meta?.offer_identifier,
+          }
         : null,
     };
   }

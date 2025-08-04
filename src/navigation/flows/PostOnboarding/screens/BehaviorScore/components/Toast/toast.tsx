@@ -1,10 +1,12 @@
+import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
-import { View, StyleProp, Dimensions, Easing } from 'react-native';
+import { View, StyleProp, Dimensions, Pressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, dimensions } from '@foundation';
 import {
   ArrowDownIcon,
   ArrowUpIcon,
+  HighlightedText,
   OutlinedText,
   Show,
   StyledText,
@@ -12,7 +14,7 @@ import {
 import GradientProgressRing from '../GradientProgressRing';
 import FastImage, { ImageStyle } from '@d11/react-native-fast-image';
 import { styles } from './styles';
-import { useEffect, useCallback, useState, useRef } from 'react';
+import { useEffect, useCallback, useState } from 'react';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -21,8 +23,9 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import { Animated as RNAnimated } from 'react-native';
 
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+const animationDuration = 600;
 const gradientBg = [
   'rgba(0, 0, 0, 0.9)',
   'rgba(0, 0, 0, 0.8)',
@@ -39,7 +42,8 @@ type BehaviorScoreToastProps = {
   onDismiss?: () => void;
   duration?: number;
   increasedBy?: number;
-  uniDirection?: string;
+  highlightedWords?: string[];
+  onTapToast: () => void;
 };
 
 const BehaviorScoreToast = ({
@@ -51,15 +55,14 @@ const BehaviorScoreToast = ({
   onDismiss,
   duration = 5000,
   increasedBy,
-  uniDirection,
+  highlightedWords = [],
+  onTapToast,
 }: BehaviorScoreToastProps) => {
   const { top } = useSafeAreaInsets();
   const [showSaperator, setShowSaperator] = useState(false);
   const translateY = useSharedValue(-200);
   const opacity = useSharedValue(0);
   const textWidth = useSharedValue(dimensions[14]);
-  const [progressScore, setProgressScore] = useState<number>(0);
-  const [newSrore, setNewSrore] = useState<number>(0);
   const [showUpDown, setShowUpDown] = useState(false);
 
   useEffect(() => {
@@ -79,34 +82,36 @@ const BehaviorScoreToast = ({
     return () => clearTimeout(timer);
   }, [opacity, translateY, textWidth]);
 
-  const [index, setIndex] = useState(0);
-  const items = [progressScore, newSrore];
-  const translateYY = useRef(new RNAnimated.Value(0)).current;
-  const animateSlide = useCallback(() => {
-    setIndex((prev) => (prev + 1) % items.length);
-    translateYY.setValue(24);
-    RNAnimated.timing(translateYY, {
-      toValue: 0,
-      duration: 400,
-      easing: Easing.out(Easing.ease),
-      useNativeDriver: true,
-    }).start();
-  }, [items.length, translateYY]);
-
+  const [newScore, setNewScore] = useState<number>(progress);
   useEffect(() => {
-    const timer = setTimeout(() => {
-      if (progress && increasedBy) {
-        setNewSrore(progress + increasedBy);
-        animateSlide();
-        setShowUpDown(true);
+    if (progress == null || increasedBy == null) return;
+    const startValue = progress;
+    const endValue = progress + increasedBy;
+    const startTimestamp = { current: 0 };
+    let lastValue = startValue;
+    const step = (timestamp: number) => {
+      if (!startTimestamp.current) startTimestamp.current = timestamp;
+
+      const elapsed = timestamp - startTimestamp.current;
+      const progressRatio = Math.min(elapsed / animationDuration, 1);
+      const currentValue = Math.round(
+        startValue + (endValue - startValue) * progressRatio
+      );
+      if (currentValue !== lastValue) {
+        setNewScore(currentValue);
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+        lastValue = currentValue;
       }
+      if (elapsed < animationDuration) {
+        requestAnimationFrame(step);
+      }
+    };
+    const timer = setTimeout(() => {
+      requestAnimationFrame(step);
+      setShowUpDown(true);
     }, 1500);
     return () => clearTimeout(timer);
-  }, [animateSlide, increasedBy, progress]);
-
-  useEffect(() => {
-    setProgressScore(progress);
-  }, [progress]);
+  }, [increasedBy, progress]);
 
   const handleDismiss = useCallback(() => {
     translateY.value = withTiming(-200, { duration: 300 });
@@ -155,22 +160,12 @@ const BehaviorScoreToast = ({
   });
 
   const renderProgressScore = () => {
-    if (progressScore <= 0) {
+    if (newScore <= 0) {
       return null;
     }
     return (
       <View style={styles.progressScore}>
-        <View style={styles.progressWrap}>
-          <RNAnimated.View
-            style={[
-              styles.animatedWrapper,
-              { transform: [{ translateY: translateYY }] },
-            ]}
-          >
-            <OutlinedText variant="h4">{items[index]}</OutlinedText>
-            <OutlinedText variant="h4">{items[index + 1]}</OutlinedText>
-          </RNAnimated.View>
-        </View>
+        <OutlinedText variant="h4">{newScore}</OutlinedText>
         {increasedBy !== undefined && (
           <Show when={showUpDown}>
             <View
@@ -203,9 +198,13 @@ const BehaviorScoreToast = ({
     );
   };
 
+  const onTap = () => {
+    if (showSaperator) onTapToast();
+  };
+
   return (
     <GestureDetector gesture={panGesture}>
-      <Animated.View style={animatedStyle}>
+      <AnimatedPressable style={animatedStyle} onPress={onTap}>
         <LinearGradient
           colors={gradientBg}
           locations={[0, 0.5635, 0.7628, 0.921, 1]}
@@ -251,66 +250,22 @@ const BehaviorScoreToast = ({
                     paddingRight: dimensions[4],
                   }}
                 >
-                  {uniDirection ? (
-                    <UniDirectionText direction={uniDirection} />
-                  ) : (
-                    <StyledText
-                      numberOfLines={2}
-                      style={{ textAlign: 'left' }}
-                      variant="b2-m"
-                    >
-                      {title}
-                    </StyledText>
-                  )}
+                  <HighlightedText
+                    color={colors.primary.blueShadesBlue_4}
+                    colorVariant="b2-m"
+                    coloredWords={highlightedWords}
+                    numberOfLines={2}
+                    style={{ textAlign: 'left' }}
+                    text={title}
+                    variant="b2-m"
+                  />
                 </View>
               )}
             </Animated.View>
           </View>
         </LinearGradient>
-      </Animated.View>
+      </AnimatedPressable>
     </GestureDetector>
-  );
-};
-
-const UniDirectionText = ({ direction }: { direction: string }) => {
-  const dir = direction === 'relate' ? 'up' : direction;
-  const title = [
-    {
-      text: `Only ${dir} swipe detected. Try all gestures `,
-    },
-    {
-      text: 'Lol',
-      style: {
-        color: colors.semantics.aquaGreen,
-      },
-    },
-    {
-      text: ' ➡️, ',
-    },
-    {
-      text: 'Meh',
-      style: {
-        color: colors.semantics.cinnamonRed,
-      },
-    },
-    {
-      text: ' ⬅️, ',
-    },
-    {
-      text: 'Relate ⬆️',
-      style: {
-        color: colors.primary.blueShadesBlue_4,
-      },
-    },
-  ];
-  return (
-    <StyledText numberOfLines={2} style={{ textAlign: 'left' }} variant="b2-m">
-      {title.map((item, index) => (
-        <StyledText key={index + item.text} style={item.style}>
-          {item.text}
-        </StyledText>
-      ))}
-    </StyledText>
   );
 };
 

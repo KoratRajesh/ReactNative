@@ -53,6 +53,7 @@ const styles = StyleSheet.create({
   tileWrapper: {
     flex: 1,
     gap: dimensions[2],
+    width: 115,
   },
   title: {
     color: colors.typography.vampireBlack,

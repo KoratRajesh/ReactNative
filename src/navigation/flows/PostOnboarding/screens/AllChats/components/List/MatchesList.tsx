@@ -6,6 +6,7 @@ import type { Props } from './types';
 import TileList from '../TileList';
 import { useRealm } from '@realm/react';
 
+const filterId = 18868;
 const MatchesList = ({ onTilePress }: Props) => {
   useChatListQuery({
     chatListType: 'matchesAndOutreach',
@@ -24,15 +25,21 @@ const MatchesList = ({ onTilePress }: Props) => {
 
     setChatrooms(
       sortChatRoomList(
-        filteredObjects.map((m) =>
-          JSON.parse(m.chatroom as string)
-        ) as ChatRoom[]
+        filteredObjects
+          .map((m) => JSON.parse(m.chatroom as string))
+          .filter(
+            (chatroom) => !chatroom.userIds?.includes(filterId)
+          ) as ChatRoom[]
       )
     );
     filteredObjects.addListener((collection) => {
       setChatrooms(
         sortChatRoomList(
-          collection.map((m) => JSON.parse(m.chatroom as string)) as ChatRoom[]
+          collection
+            .map((m) => JSON.parse(m.chatroom as string))
+            .filter(
+              (chatroom) => !chatroom.userIds?.includes(filterId)
+            ) as ChatRoom[]
         )
       );
     });

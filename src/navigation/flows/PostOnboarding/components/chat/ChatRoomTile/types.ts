@@ -1,4 +1,4 @@
-import type { UserSentMessage } from '@types';
+import type { MatchActionType, UserSentMessage } from '@types';
 
 export interface Props {
   createdAtTimestamp: number;
@@ -10,6 +10,7 @@ export interface Props {
   isCatfish?: boolean;
   otherUserId: number;
   lastMessageDetails?: UserSentMessage | null;
+  matchtype?: MatchActionType;
 }
 
 export interface MessageIconsRowProps {

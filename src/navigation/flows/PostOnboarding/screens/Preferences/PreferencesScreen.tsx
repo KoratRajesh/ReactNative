@@ -1,28 +1,29 @@
-import { useState, useEffect, useRef, useMemo } from 'react';
-import { View } from 'react-native';
-import { Props, PreferenceTypes } from './types';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, dimensions } from '@foundation';
 import {
-  TopNavIconButton,
   BackWithShaftIcon,
   OutlinedText,
+  ScreenFrame,
   SettingsIcon,
   StyledText,
-  ScreenFrame,
+  TopNavIconButton,
 } from '@components';
-import styles from './styles';
-import MemePreferencesScreen from './components/MemePreferences/MemePreferencesScreen';
-import SettingsScreen from './components/Settings/SettingsScreen';
-import { TabView, TabBar } from 'react-native-tab-view';
-import Animated from 'react-native-reanimated';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { SeedRef } from './components/MemePreferences/types';
-import Toast from 'react-native-toast-message';
-import * as Haptics from 'expo-haptics';
 import FastImage from '@d11/react-native-fast-image';
+import { colors, dimensions } from '@foundation';
+import { useMemeSeedsQueryV2, useUserDetailsQuery } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 import Constants from 'expo-constants';
-import { useMemeSeedsQueryV2 } from '@hooks';
+import * as Haptics from 'expo-haptics';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { View } from 'react-native';
+import Animated from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { TabBar, TabView } from 'react-native-tab-view';
+import Toast from 'react-native-toast-message';
+import MemePreferencesScreen from './components/MemePreferences/MemePreferencesScreen';
+import { SeedRef } from './components/MemePreferences/types';
+import SettingsScreen from './components/Settings/SettingsScreen';
+import { SettingsRef } from './components/Settings/types';
+import styles from './styles';
+import { PreferenceTypes } from './types';
 
 const MIN_MEME_VIBE_SELECTIONS: number =
   Constants.expoConfig?.extra?.userMemeVibeMinCount;
@@ -42,7 +43,16 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
     );
   }, [categorySeeds]);
 
+  const settingScreenRef = useRef<SettingsRef>(null);
   const vibeSeedsSectionRef = useRef<SeedRef>(null);
+  const { data: initialSelectedGenders = [] } = useUserDetailsQuery({
+    select: (userData) => userData.matchWithGenders,
+    notifyOnChangeProps: ['data'],
+  });
+  const [matchWithGenders, setMatchWithGenders] = useState<
+    ('Male' | 'Female' | 'Non-Binary')[]
+  >(initialSelectedGenders);
+
   const routes = useMemo(
     () => [
       {
@@ -100,11 +110,23 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
     }
   };
 
+  const showToast = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    Toast.show({
+      visibilityTime: 3000,
+      type: 'infoIconToast',
+      props: {
+        text: `Select "match gender" to continue`,
+      },
+      position: 'bottom',
+    });
+  };
+
   const navigateToPersonalSettingsScreen = () => {
     let selectedSeeds: number = selectedTopicsCount;
     if (vibeSeedsSectionRef.current?.getSelectedTopics()) {
       selectedSeeds =
-        vibeSeedsSectionRef.current?.getSelectedTopics().length ?? 0;
+        vibeSeedsSectionRef.current?.getSelectedTopics()?.length ?? 0;
     }
     if (selectedSeeds < MIN_MEME_VIBE_SELECTIONS) {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -117,7 +139,11 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
         position: 'bottom',
       });
       return;
+    } else if (matchWithGenders?.length === 0) {
+      showToast();
+      return;
     }
+    settingScreenRef.current?.updateData();
     navigation.navigate('PersonalSettings');
   };
 
@@ -126,7 +152,9 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
       case PreferenceTypes.MATCH_PREFERENCE:
         return (
           <SettingsScreen
+            ref={settingScreenRef}
             scrollToPauseAccount={route.params?.scrollToPauseAccount}
+            setMatchWithGenders={setMatchWithGenders}
             setSwipeEnabled={setSwipeEnabled}
           />
         );
@@ -197,7 +225,7 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
               let selectedSeeds: number = selectedTopicsCount;
               if (vibeSeedsSectionRef.current?.getSelectedTopics()) {
                 selectedSeeds =
-                  vibeSeedsSectionRef.current?.getSelectedTopics().length ?? 0;
+                  vibeSeedsSectionRef.current?.getSelectedTopics()?.length ?? 0;
               }
               if (selectedSeeds < MIN_MEME_VIBE_SELECTIONS) {
                 e.preventDefault();
@@ -210,6 +238,11 @@ const PreferencesScreen = ({ navigation, route }: Props) => {
                   },
                   position: 'bottom',
                 });
+              }
+            } else {
+              if (matchWithGenders?.length === 0) {
+                e.preventDefault();
+                showToast();
               }
             }
           }}

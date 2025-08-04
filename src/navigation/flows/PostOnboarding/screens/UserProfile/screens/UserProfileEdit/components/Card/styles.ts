@@ -60,13 +60,12 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   tipWrapper: {
-    bottom: -dimensions[3.5],
     left: 16,
     position: 'absolute',
   },
   toolTipTextWrapper: {
     backgroundColor: colors.common.black,
-    borderRadius: 16,
+    borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 8,
   },

@@ -5,7 +5,7 @@ const styles = StyleSheet.create({
   greyBg: {
     backgroundColor: colors.monoVariants.chillGrey_1,
   },
-  infoText: { color: colors.typography.vampireBlack, flex: 1 },
+  infoText: { flex: 1 },
   whiteBg: {
     backgroundColor: colors.primary.blueShadesBlue_11,
   },

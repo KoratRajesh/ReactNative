@@ -1,4 +1,4 @@
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -19,13 +19,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     width: dimensions[44],
   },
+  mainWrapper: {
+    height: '100%',
+    width: '100%',
+  },
   title: {
     color: colors.greenShades.gShadesGreen_8,
     textAlign: 'center',
   },
   wrapper: {
     alignItems: 'center',
-    borderRadius: 20,
+    borderRadius: borderRadii.lg,
     flex: 1,
     justifyContent: 'center',
     overflow: 'hidden',

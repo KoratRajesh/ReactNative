@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { borderRadii, colors, dimensions } from '@foundation';
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   card: {
@@ -11,7 +11,6 @@ const styles = StyleSheet.create({
   },
   csButton: {
     bottom: dimensions[4],
-
     position: 'absolute',
     right: dimensions[4],
   },
@@ -34,6 +33,21 @@ const styles = StyleSheet.create({
   helpIcon: {
     height: 16,
     width: 16,
+  },
+  talkToUsText: {
+    color: colors.primary.yaleBlue,
+  },
+  talkToUsWrap: {
+    alignItems: 'center',
+    backgroundColor: colors.common.white,
+    borderColor: colors.divider.dividerBlueDiv,
+    borderRadius: borderRadii.full,
+    borderWidth: borderWidths.thick,
+    flexDirection: 'row',
+    gap: dimensions[1],
+    height: dimensions[8],
+    justifyContent: 'center',
+    paddingHorizontal: dimensions[2],
   },
   unreadIndicator: {
     alignContent: 'center',

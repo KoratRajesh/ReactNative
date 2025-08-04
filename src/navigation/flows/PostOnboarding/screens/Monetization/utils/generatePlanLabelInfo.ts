@@ -3,7 +3,8 @@ import { Baseplan, PurchasableGroupTypes } from '@types';
 const generatePlanLabelInfo = (
   plan: Baseplan,
   isConsumable: boolean,
-  groupType: PurchasableGroupTypes
+  groupType: PurchasableGroupTypes,
+  price?: number
 ) => {
   const validityCount = getValidityCount(plan, isConsumable);
   const subLabel = groupType === 'READ_RECEIPT' ? 'read receipts' : plan.label;
@@ -12,7 +13,9 @@ const generatePlanLabelInfo = (
       ? `Invite friends`
       : `Get ${
           plan.validityType !== 'LIFETIME' ? `${validityCount} ` : ''
-        }${subLabel} ${!isConsumable ? 'plan ' : ''}for ₹${plan.price}`;
+        }${subLabel} ${!isConsumable ? 'plan ' : ''}for ₹${
+          price || plan.price
+        }`;
 
   return { label, validityCount };
 };

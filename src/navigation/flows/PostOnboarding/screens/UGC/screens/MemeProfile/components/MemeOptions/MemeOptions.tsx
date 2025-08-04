@@ -178,10 +178,7 @@ const MemeOptions = ({ onClose, item, onPressPrivacySettings }: Props) => {
                 style={styles.optionWrapper}
                 onPress={openSeprateDeleteModal}
               >
-                <StyledText
-                  style={{ color: colors.semantics.cinnamonRed, flex: 1 }}
-                  variant="b2-m"
-                >
+                <StyledText style={styles.removeOption} variant="b2-m">
                   {seprateDeleteTitle}
                 </StyledText>
                 <DeleteIcon
@@ -194,10 +191,7 @@ const MemeOptions = ({ onClose, item, onPressPrivacySettings }: Props) => {
             </>
           </Show>
           <Pressable style={styles.optionWrapper} onPress={openDeleteModal}>
-            <StyledText
-              style={{ color: colors.semantics.cinnamonRed }}
-              variant="b2-m"
-            >
+            <StyledText style={styles.removeOption} variant="b2-m">
               Delete
             </StyledText>
             <DeleteIcon

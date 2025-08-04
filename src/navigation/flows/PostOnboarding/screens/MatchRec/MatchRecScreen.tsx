@@ -13,12 +13,20 @@ import {
 } from '@components';
 import {
   ComplimentNudgeSheet,
+  FreeComplimentModal,
   PopularProfileModal,
   SchmoozedYouSheet,
   UgcProfileSheet,
   VerifiedBottomSheet,
 } from './components';
-import { Dimensions, Keyboard, Modal, View } from 'react-native';
+import {
+  AppState,
+  AppStateStatus,
+  Dimensions,
+  Keyboard,
+  Modal,
+  View,
+} from 'react-native';
 import type { InitData, Interest, MatchReaction } from '@types';
 import {
   InterventionQueryData,
@@ -60,6 +68,8 @@ import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const BACKGROUND = [colors.background.tidalGreen, colors.background.tidalGreen];
+
+const TIME_SPENT_THRESHOLD = 20000; //20 seconds
 
 const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   // this hook is just called here just to prepare the initial empty compliment data
@@ -142,13 +152,59 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const [nudgePrompted, setNudgePrompted] = useState(false);
 
   const [isPopularModalVisible, setIsPopularModalVisible] = useState(false);
-  const openPopularModal = () => setIsPopularModalVisible(true);
-  const closePopularModal = () => setIsPopularModalVisible(false);
 
   const selfProfilePhoto = useMemo(() => {
     if (!localMatchData) return '';
     return localMatchData.otherUserProfile.userMedia[0].photoUrl;
   }, [localMatchData]);
+
+  const [isFreeComModalVisible, setIsFreeComModalVisible] = useState(false);
+  const isPopularOrFreeModalShown = useRef(false);
+  const { data: initConfig } = useFetchInitData();
+
+  const isFreeComplimentAvailable = useMemo(() => {
+    return initConfig?.userAppConfig?.isFreeComplimentAvailable ?? false;
+  }, [initConfig?.userAppConfig?.isFreeComplimentAvailable]);
+
+  const screenStartTimeRef = useRef<number>(0);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (!screenStartTimeRef.current) screenStartTimeRef.current = Date.now();
+    }, [])
+  );
+
+  const appState = useRef(AppState.currentState);
+  const backgroundStartTime = useRef<number | null>(null);
+  const [totalBackgroundTime, setTotalBackgroundTime] = useState(0);
+  useEffect(() => {
+    const handleAppStateChange = (nextAppState: AppStateStatus) => {
+      if (
+        appState.current.match(/active|inactive/) &&
+        nextAppState === 'background'
+      ) {
+        backgroundStartTime.current = Date.now();
+      }
+      if (
+        appState.current === 'background' &&
+        nextAppState.match(/active|inactive/)
+      ) {
+        if (backgroundStartTime.current) {
+          const timeSpent = Date.now() - backgroundStartTime.current;
+          setTotalBackgroundTime((prev) => prev + timeSpent);
+          backgroundStartTime.current = null;
+        }
+      }
+      appState.current = nextAppState;
+    };
+    const subscription = AppState.addEventListener(
+      'change',
+      handleAppStateChange
+    );
+    return () => {
+      subscription.remove();
+    };
+  }, [totalBackgroundTime]);
 
   const shouldNudgeToVerify = useMemo(() => {
     return (
@@ -267,18 +323,72 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     },
   });
 
+  const commonMixPanelProperties = useMemo(() => {
+    const profileData =
+      localMatchData?.otherUserProfile ?? matchProfileData?.otherUserProfile;
+    if (!profileData) return {};
+    return {
+      myUserId: userDetails?.userId ?? -1,
+      myGender: userDetails?.gender ?? '',
+      otherUserId: profileData.userId ?? -1,
+      otherUserGender: profileData?.gender ?? '',
+      profile_completion: profileData.profileCompletionPercentage,
+      profile_verified: profileData.isProfileVerified,
+      photo_count: profileData.userMedia?.length ?? 0,
+      prompt_count: profileData.bioPromptResponses?.length ?? 0,
+      profile_likeness: profileData.likeabilityPercentage ?? 0,
+      reactions_on_profile: profileData.matchActionOnUserCount ?? 0,
+      is_popular_profile:
+        profileData?.popularProfileMeta?.isPopularProfile ?? false,
+      popular_profile_nudge_shown: nudgePrompted,
+      has_compliment_balance: complimentCount > 0,
+      has_supervibe_balance: superLikeCount > 0,
+    };
+  }, [
+    complimentCount,
+    localMatchData?.otherUserProfile,
+    matchProfileData?.otherUserProfile,
+    nudgePrompted,
+    superLikeCount,
+    userDetails?.gender,
+    userDetails?.userId,
+  ]);
+
+  const logEvent = useCallback(
+    (
+      eventType: EventEnum,
+      eventName: string,
+      properties?: Record<string, unknown>
+    ) => {
+      const time_spent =
+        screenStartTimeRef.current > 0
+          ? Math.floor(
+              Math.max(
+                Date.now() - screenStartTimeRef.current - totalBackgroundTime,
+                0
+              ) / 1000
+            )
+          : 0;
+      AnalyticsManager.logEvent({
+        eventType: eventType,
+        eventName: eventName,
+        properties: {
+          ...commonMixPanelProperties,
+          ...(properties ?? {}),
+          time_spent,
+        },
+      });
+    },
+    [commonMixPanelProperties, totalBackgroundTime]
+  );
+
   const reportProfile = useCallback(
     (data: ReportFnProps) => {
       if (matchProfileData) {
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.MatchRecCard,
-          eventName: 'Report Profile',
-          properties: {
-            otherUserId: matchProfileData.otherUserProfile.userId,
-            ...data,
-            matchType:
-              route.params.type === 'pending' ? 'match_rec' : 'u1_match_rec',
-          },
+        logEvent(EventEnum.MatchRecCard, 'Report Profile', {
+          ...data,
+          matchType:
+            route.params.type === 'pending' ? 'match_rec' : 'u1_match_rec',
         });
       }
       primitiveStorage.delete(MetaInfoStorageKeys.MatchRecData);
@@ -296,16 +406,111 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     [
       localMatchData?.otherUserProfile.isProfileVerified,
       localMatchData?.otherUserProfile.userId,
+      logEvent,
       matchProfileData,
       route.params.type,
       unmatchMutate,
     ]
   );
-
   const onReportPress = () => reportProfileRef.current?.openL1Sheet();
 
+  const openPopularModal = useCallback(() => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    logEvent(
+      EventEnum.PopularProfile,
+      isFreeComplimentAvailable ? 'Appeared with Free Compliment' : 'Appeared'
+    );
+    isPopularOrFreeModalShown.current = true;
+    setIsPopularModalVisible(true);
+  }, [isFreeComplimentAvailable, logEvent]);
+
+  const closePopularModal = () => setIsPopularModalVisible(false);
+
+  //Free compliment
+  const openFreeCompModal = useCallback(() => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    logEvent(EventEnum.FreeComplimentNudge, 'Appeared');
+    isPopularOrFreeModalShown.current = true;
+    setIsFreeComModalVisible(true);
+  }, [logEvent]);
+
+  const closeFreeCompModal = () => setIsFreeComModalVisible(false);
+
+  const onDismissFreeComplimentModal = () => {
+    logEvent(EventEnum.FreeComplimentNudge, 'Dismissed');
+    closeFreeCompModal();
+  };
+
+  const onPressSchmoozeAnyway = () => {
+    logEvent(EventEnum.FreeComplimentNudge, 'Clicked Schmooze anyway');
+    closeFreeCompModal();
+    setTimeout(() => {
+      reactToMatch('schmooze');
+    }, 100);
+  };
+
+  const onPressUseFreeCompliment = () => {
+    logEvent(EventEnum.FreeComplimentNudge, 'Clicked Use Free Compliment');
+    closeFreeCompModal();
+    navigateToCompliment('FREE_MODAL');
+  };
+
+  //Popular profile
+  const onDismissPopularProfileModal = () => {
+    logEvent(EventEnum.PopularProfile, 'Nudge dismissed');
+    closePopularModal();
+  };
+
+  const onPressCompliment = () => {
+    logEvent(EventEnum.PopularProfile, 'compliment', {
+      has_balance: complimentCount > 0,
+    });
+    closePopularModal();
+    navigateToCompliment('POPULAR_MODAL');
+  };
+
+  const onPressFreeCompliment = () => {
+    logEvent(EventEnum.PopularProfile, 'Use Free Compliment');
+    closePopularModal();
+    navigateToCompliment('POPULAR_MODAL');
+  };
+
+  const onPressSupervibe = () => {
+    logEvent(EventEnum.PopularProfile, 'superlike', {
+      has_balance: superLikeCount > 0,
+    });
+    closePopularModal();
+    if (!config) return;
+    if (localMatchData) {
+      setTimeout(() => {
+        pengingMatchRef.current?.supervibeMatch();
+      }, 100);
+    }
+  };
+
+  const navigateToCompliment = useCallback(
+    (from: 'FREE_MODAL' | 'POPULAR_MODAL') => {
+      if (!config) return;
+      if (localMatchData) {
+        setTimeout(() => {
+          navigation.navigate('Compliment', {
+            startTime: Math.max(
+              screenStartTimeRef.current - totalBackgroundTime,
+              0
+            ),
+            index: 0,
+            section: 'PHOTO_DUMP',
+            flow: from === 'FREE_MODAL' ? 'normal' : 'popular-nudge',
+            nudgePrompted,
+          });
+        }, 100);
+      }
+    },
+    [config, localMatchData, navigation, nudgePrompted, totalBackgroundTime]
+  );
+
   const reactToMatch = useCallback(
-    async (type: MatchReaction, flow: 'normal' | 'popular-modal') => {
+    async (type: MatchReaction) => {
       if (!config) return;
       if (config.matchRecCount < 2) {
         initMutation.mutate({
@@ -313,26 +518,34 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             config.matchRecCount + (config.firstMatchRecShown ? 2 : 1),
         });
       }
+      const rawTimeSpent =
+        screenStartTimeRef.current > 0
+          ? Date.now() - screenStartTimeRef.current
+          : 0;
+      const timeSpent = Math.max(rawTimeSpent - totalBackgroundTime, 0);
       setMatchFeedbackNudge({
         name: localMatchData?.otherUserProfile.firstName ?? '',
         photoUrl: localMatchData?.otherUserProfile.userMedia[0].photoUrl ?? '',
         userId: localMatchData?.otherUserProfile.userId ?? -1,
         itsSchmooze: type !== 'snooze',
       });
-      if (localMatchData && flow === 'normal' && type === 'schmooze') {
-        if (
-          localMatchData.otherUserProfile.popularProfileMeta.isPopularProfile
-        ) {
+      if (
+        localMatchData &&
+        !isPopularOrFreeModalShown.current &&
+        type === 'schmooze'
+      ) {
+        const isPopularProfile =
+          localMatchData?.otherUserProfile?.popularProfileMeta
+            ?.isPopularProfile ?? false;
+        if (isPopularProfile) {
           setNudgePrompted(true);
-          AnalyticsManager.logEvent({
-            eventType: EventEnum.PopularProfile,
-            eventName: 'Appeared',
-            properties: {
-              type,
-              user_id: localMatchData.otherUserProfile.userId,
-            },
-          });
           openPopularModal();
+          return;
+        } else if (
+          isFreeComplimentAvailable &&
+          timeSpent > TIME_SPENT_THRESHOLD
+        ) {
+          openFreeCompModal();
           return;
         }
       }
@@ -395,12 +608,13 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
                       .nudgeFor,
                   nudgePrompted,
                   userAction: nudgePrompted
-                    ? flow === 'popular-modal'
+                    ? type === 'superlike' || type === 'compliment'
                       ? 'REACTED'
                       : 'SKIPPED'
                     : 'NA',
                 }
               : undefined,
+            screenTimeMs: timeSpent,
           },
         });
       }
@@ -408,14 +622,18 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     [
       config,
       initMutation,
+      isFreeComplimentAvailable,
       localComplimentMeta?.nudgeShown,
       localMatchData,
       matchProfileData,
       mutate,
       nudgePrompted,
+      openFreeCompModal,
+      openPopularModal,
       route.params.type,
       setMatchFeedbackNudge,
       shouldNudgeToVerify,
+      totalBackgroundTime,
       updateInitData,
     ]
   );
@@ -508,30 +726,6 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       }
     }, 1500);
   }, [action, hasOffers, isOffersFlowEnabled, navigation, superLikeCount]);
-  const navigateToSupervibe = () => {
-    if (!config) return;
-    if (localMatchData) {
-      closePopularModal();
-      setTimeout(() => {
-        pengingMatchRef.current?.supervibeMatch();
-      }, 100);
-    }
-  };
-
-  const navigateToCompliment = useCallback(() => {
-    if (!config) return;
-    if (localMatchData) {
-      closePopularModal();
-      setTimeout(() => {
-        navigation.navigate('Compliment', {
-          index: 0,
-          section: 'PHOTO_DUMP',
-          flow: 'popular-nudge',
-          nudgePrompted,
-        });
-      }, 100);
-    }
-  }, [config, localMatchData, navigation, nudgePrompted]);
 
   const handleComplimentNudge = useCallback(() => {
     if (!localComplimentMeta?.nudgeMatchIds) return;
@@ -566,12 +760,21 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           index: 0,
           nudgePrompted: false,
           section: localComplimentMeta?.complimentSection ?? 'PHOTO_DUMP',
+          startTime: Math.max(
+            screenStartTimeRef.current - totalBackgroundTime,
+            0
+          ),
         });
       } else {
         pengingMatchRef.current?.navigateToPricing('COMPLIMENT');
       }
     }, 500);
-  }, [complimentCount, localComplimentMeta?.complimentSection, navigation]);
+  }, [
+    complimentCount,
+    localComplimentMeta?.complimentSection,
+    navigation,
+    totalBackgroundTime,
+  ]);
 
   const getCommonItems = useCallback((arr1: Interest[], arr2: Interest[]) => {
     const smallerList = arr1.length <= arr2.length ? arr1 : arr2;
@@ -623,6 +826,14 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     });
     successMatchRef.current?.dismiss();
   };
+
+  useEffect(() => {
+    const todayDateString = new Date().toISOString().split('T')[0];
+    primitiveStorage.set(
+      MetaInfoStorageKeys.ProfileRecOpenDate,
+      todayDateString
+    );
+  }, []);
 
   useEffect(() => {
     AnalyticsManager.logEvent({
@@ -700,16 +911,18 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             <PendingMatchCard
               ref={pengingMatchRef}
               isOnTop
+              backgroundTime={totalBackgroundTime}
               data={matchProfileData!}
               matchType={route.params.type}
               openUgcSheet={openUgcSheet}
               openVerifiedSheet={openVerifiedSheet}
               profileNudgePrompted={nudgePrompted}
+              startTime={screenStartTimeRef.current}
               variant="green"
               switchToCustomState={
                 widgetState?.widgetDetails.reactedSchmooze?.switchToCustomState
               }
-              onAction={(type) => reactToMatch(type, 'normal')}
+              onAction={(type) => reactToMatch(type)}
               onReportPress={onReportPress}
             />
           </Show>
@@ -721,6 +934,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           visible={isPopularModalVisible}
         >
           <PopularProfileModal
+            freeComplimentAvailable={isFreeComplimentAvailable}
+            name={localMatchData?.otherUserProfile.firstName ?? ''}
             uri={selfProfilePhoto}
             userId={localMatchData?.otherUserProfile.userId ?? 0}
             metaText={{
@@ -732,14 +947,23 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
                   ? 'Supervibe and stand out'
                   : 'Compliment and stand out',
             }}
-            onPressCompliment={navigateToCompliment}
-            onPressSupervibe={navigateToSupervibe}
-            onDismiss={() => {
-              closePopularModal();
-              setTimeout(() => {
-                reactToMatch('schmooze', 'popular-modal');
-              }, 100);
-            }}
+            onDismiss={onDismissPopularProfileModal}
+            onPressCompliment={onPressCompliment}
+            onPressFreeCompliment={onPressFreeCompliment}
+            onPressSupervibe={onPressSupervibe}
+          />
+        </Modal>
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={isFreeComModalVisible}
+        >
+          <FreeComplimentModal
+            uri={selfProfilePhoto}
+            onDismiss={onDismissFreeComplimentModal}
+            onPressSchmoozeAnyway={onPressSchmoozeAnyway}
+            onPressUseFreeCompliment={onPressUseFreeCompliment}
           />
         </Modal>
       </ScreenFrame>

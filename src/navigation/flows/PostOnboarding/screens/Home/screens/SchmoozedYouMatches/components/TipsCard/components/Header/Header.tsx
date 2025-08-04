@@ -71,7 +71,7 @@ const Header = ({ onPaymentSuccess }: Props) => {
         });
         AnalyticsManager.logEvent({
           eventType: EventEnum.SchmoozedYouScreen,
-          eventName: 'Complete Profile',
+          eventName: 'Edit profile',
         });
       }
     },

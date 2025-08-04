@@ -1,7 +1,7 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BackWithShaftIcon,
-  BaseButton,
+  PrimaryButton,
   ScreenFrame,
   Show,
   StyledText,
@@ -10,6 +10,7 @@ import {
 import type {
   ChatRoom,
   DateStampMessage,
+  MatchActionType,
   Message,
   UserSentMessage,
 } from '@types';
@@ -31,8 +32,9 @@ import { useRealm } from '@realm/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const ArchivedChatsScreen = ({ navigation }: Props) => {
-  const { top } = useSafeAreaInsets();
-  const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
+  const { top, bottom } = useSafeAreaInsets();
+  const wrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
+  const bottomStyle = { paddingBottom: Math.max(bottom, dimensions[10]) };
   const realm = useRealm();
 
   const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
@@ -95,8 +97,8 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
 
   return (
     <ScreenFrame screenName="Archived chats screen">
-      <View style={[styles.wrapper, wrapperStyle]}>
-        <View style={styles.header}>
+      <View style={[styles.wrapper, bottomStyle]}>
+        <View style={[styles.header, wrapperStyle]}>
           <TopNavIconButton
             icon={<BackWithShaftIcon />}
             onPress={navigateToPrevScreen}
@@ -139,7 +141,7 @@ const EmptyChatsCard = ({ onButtonPress }: EmptyChatsCardProps) => {
             paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
           }}
         >
-          <BaseButton label="Go to chats" onPress={onButtonPress} />
+          <PrimaryButton label="Go to chats" onPress={onButtonPress} />
         </View>
       </View>
     </View>
@@ -191,6 +193,11 @@ const NonEmptyChatsCard = ({ list, onTilePress }: NonEmptyChatsCardProps) => {
     const isDeleted =
       (chatRoomDetails.invisibleToUserIds?.length ?? 0) > 0 ||
       chatRoomDetails.isClosed;
+
+    const usermatchType: MatchActionType | undefined = (
+      chatRoomDetails as Partial<{ u1MatchActionType: MatchActionType }>
+    )?.u1MatchActionType;
+
     return (
       <Pressable style={{ paddingLeft: 20 }} onPress={pressHandler}>
         <ChatRoomTile
@@ -198,6 +205,7 @@ const NonEmptyChatsCard = ({ list, onTilePress }: NonEmptyChatsCardProps) => {
           isDeleted={isDeleted}
           isMessageSentBySelf={isMessageSentBySelf}
           lastMessageDetails={lastMessage}
+          matchtype={usermatchType}
           name={otherUser?.firstName ?? ''}
           otherUserId={otherUser?.userId ?? 0}
           isUnread={
@@ -211,14 +219,18 @@ const NonEmptyChatsCard = ({ list, onTilePress }: NonEmptyChatsCardProps) => {
       </Pressable>
     );
   };
+  const divider = () => {
+    return (
+      <View style={{ paddingHorizontal: 20 }}>
+        <ChatRoomTileDivider />
+      </View>
+    );
+  };
 
   return (
     <View style={[styles.card, styles.nonEmptyCard]}>
-      <StyledText style={{ paddingLeft: 20 }} variant="h4">
-        Swipe to restore chats
-      </StyledText>
       <FlashList
-        ItemSeparatorComponent={ChatRoomTileDivider}
+        ItemSeparatorComponent={divider}
         data={list}
         estimatedItemSize={dimensions[21]}
         renderItem={({ item }) => {

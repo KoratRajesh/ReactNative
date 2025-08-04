@@ -13,6 +13,7 @@ import {
   Show,
   SortableList,
   StyledText,
+  TopNavIconButton,
 } from '@components';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { styles } from './styles';
@@ -26,7 +27,6 @@ import type {
 import { Positions } from '@components/shared/SortableList/config';
 import { areObjectsEqual } from '@utils';
 import MainPhotoTag from '../MainPhotoTag';
-// import PhotoPlaceHolder from '../PhotoPlaceHolder';
 
 const PhotoRender = ({
   selectedPhotos,
@@ -57,17 +57,6 @@ const PhotoRender = ({
 
   const dataToRender = useCallback(() => {
     const selectedPhotosArray = Array.from(selectedPhotos);
-    if (selectedPhotosArray.length === 4) {
-      selectedPhotosArray.push([
-        placeholder ?? '',
-        {
-          local: '',
-          status: 'initial',
-          cloudinary: placeholder ?? '',
-          uuid: `placeholder-${selectedPhotosArray.length}`,
-        },
-      ]);
-    }
     //Ensure at least 4 cards (initial slots)
     while (selectedPhotosArray.length < 4) {
       selectedPhotosArray.push([
@@ -272,8 +261,12 @@ const PlusButton = ({ onPressPlusBotton, picState }: PlusButtonProps) => {
       <Show
         when={picState.status === 'loading'}
         fallback={
-          <IconButton
-            icon={<PlusIcon size={dimensions[4]} />}
+          <TopNavIconButton
+            hideBorder
+            withBackground
+            colorScheme="blue"
+            icon={<PlusIcon color={colors.common.white} />}
+            size="l"
             onPress={onPressPlusBotton}
           />
         }

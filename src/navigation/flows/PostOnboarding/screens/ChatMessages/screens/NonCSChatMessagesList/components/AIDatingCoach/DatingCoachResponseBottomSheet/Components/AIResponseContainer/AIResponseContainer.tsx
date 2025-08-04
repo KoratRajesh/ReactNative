@@ -1,15 +1,16 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BaseButton,
+  BotIcon,
   RefreshIcon,
   ReplyIcon,
   Show,
   StyledText,
+  TopNavIconButton,
 } from '@components';
 import { Pressable, View } from 'react-native';
 import { useEffect, useState } from 'react';
 
-import FastImage from '@d11/react-native-fast-image';
 import { QueryKeyGenerator } from '@utils';
 import ResponseCountCarousel from '../ResponseCountCarousel';
 import { colors } from '@foundation';
@@ -78,16 +79,16 @@ const AIResponseContainer = ({
         <View
           style={{
             flexDirection: 'row',
+            alignItems: 'center',
             gap: 4,
           }}
         >
-          <FastImage
-            source={require('@images/ai-chat-assistant/genie-chat-icon.webp')}
-            style={{
-              width: 16,
-              height: 16,
-              borderRadius: 8,
-            }}
+          <TopNavIconButton
+            hideBorder
+            withBackground
+            colorScheme="blue"
+            icon={<BotIcon />}
+            size="sm"
           />
           <StyledText
             variant="b2-m"
@@ -95,7 +96,7 @@ const AIResponseContainer = ({
               color: colors.typography.tDisabled,
             }}
           >
-            Genie
+            Schmooze AI
           </StyledText>
         </View>
 

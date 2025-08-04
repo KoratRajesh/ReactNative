@@ -2,6 +2,8 @@ import { StyleSheet } from 'react-native';
 
 import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
 
+const SHADOW_COLOR = '#82a6bf';
+
 const styles = StyleSheet.create({
   card: {
     gap: dimensions[4],
@@ -28,10 +30,20 @@ const styles = StyleSheet.create({
   },
   header: {
     alignItems: 'center',
+    backgroundColor: colors.background.arcticBlue,
+    elevation: 4,
     flexDirection: 'row',
     gap: dimensions[2],
     justifyContent: 'space-between',
-    paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
+    paddingBottom: dimensions[2],
+    paddingHorizontal: dimensions[5],
+    shadowColor: SHADOW_COLOR,
+    shadowOffset: {
+      width: 0,
+      height: 0,
+    },
+    shadowOpacity: 0.32,
+    shadowRadius: 8,
     width: '100%',
   },
   headingWrapper: {
@@ -41,13 +53,10 @@ const styles = StyleSheet.create({
   nonEmptyCard: {
     flex: 1,
     gap: dimensions[2],
-    // paddingHorizontal: dimensions[4],
-    paddingVertical: dimensions[5],
   },
   wrapper: {
     flex: 1,
-    gap: dimensions[4],
-    paddingBottom: dimensions[5.5],
+    gap: dimensions[3],
   },
 });
 

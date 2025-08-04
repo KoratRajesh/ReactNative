@@ -3,7 +3,10 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   contentContainerStyle: {
-    paddingHorizontal: dimensions[4],
+    paddingHorizontal: dimensions[3],
+  },
+  wrapper: {
+    height: dimensions[11],
   },
 });
 

@@ -5,13 +5,12 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   actionBar: {
     bottom: dimensions[2],
-    paddingRight: dimensions[1],
     position: 'absolute',
     right: 0,
   },
   actionButtons: {
     alignItems: 'center',
-    gap: dimensions[3],
+    gap: dimensions[2],
     marginLeft: 'auto',
   },
   buttonIcon: {
@@ -23,7 +22,7 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     gap: dimensions[1],
     justifyContent: 'center',
-    padding: dimensions[1],
+    padding: dimensions[2],
   },
   countText: {
     color: colors.common.white,

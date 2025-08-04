@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Keyboard, Modal, Platform, View } from 'react-native';
+import {
+  AppState,
+  AppStateStatus,
+  Keyboard,
+  Modal,
+  Platform,
+  View,
+} from 'react-native';
 import { StackActions } from '@react-navigation/native';
 import { ScrollView } from 'react-native-gesture-handler';
 import Toast from 'react-native-toast-message';
@@ -22,6 +29,7 @@ import {
   useFetchOfferLimits,
   useMatchFeedbackNudge,
   useInitDataMutation,
+  useUserDetailsQuery,
 } from '@hooks';
 
 import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
@@ -41,7 +49,7 @@ import { QueryKeyGenerator } from '@utils';
 
 const ComplimentScreen = ({ navigation, route }: Props) => {
   const scrollRef = useRef<ScrollView>(null);
-  const { index, section: selectedSection, memes } = route.params;
+  const { index, section: selectedSection, memes, startTime } = route.params;
   const { data: availableItems, checkForSubscriptionOfferEligibility } =
     useFetchAvailableItems();
   const successSheetRef = useRef<BottomSheetRef>(null);
@@ -59,6 +67,38 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   const { data: hasOffers } = useFetchOfferProducts({
     select: (data) => data.hasOffers,
   });
+
+  const appState = useRef(AppState.currentState);
+  const backgroundStartTime = useRef<number | null>(null);
+  const [totalBackgroundTime, setTotalBackgroundTime] = useState(0);
+  useEffect(() => {
+    const handleAppStateChange = (nextAppState: AppStateStatus) => {
+      if (
+        appState.current.match(/active|inactive/) &&
+        nextAppState === 'background'
+      ) {
+        backgroundStartTime.current = Date.now();
+      }
+      if (
+        appState.current === 'background' &&
+        nextAppState.match(/active|inactive/)
+      ) {
+        if (backgroundStartTime.current) {
+          const timeSpent = Date.now() - backgroundStartTime.current;
+          setTotalBackgroundTime((prev) => prev + timeSpent);
+          backgroundStartTime.current = null;
+        }
+      }
+      appState.current = nextAppState;
+    };
+    const subscription = AppState.addEventListener(
+      'change',
+      handleAppStateChange
+    );
+    return () => {
+      subscription.remove();
+    };
+  }, [totalBackgroundTime]);
 
   const { mutate } = useReactToMatchMutation({
     onSuccess: (data) => {
@@ -87,13 +127,13 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   });
 
   const { mutate: initMutate } = useInitDataMutation();
-  const { data: config } = useFetchInitData({
-    select: (data) => data.userAppConfig,
-    notifyOnChangeProps: ['data'],
-  });
+  const { data: config } = useFetchInitData();
   const updateFreeComplimentState = () => {
-    if (config?.isFreeComplimentAvailable ?? false) {
-      initMutate({ isFreeComplimentAvailable: false });
+    if (config?.userAppConfig?.isFreeComplimentAvailable) {
+      initMutate({
+        isFreeComplimentAvailable: false,
+        freeComplimentExpiryTime: 0,
+      });
     }
   };
 
@@ -208,6 +248,54 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   }, [localMatch, povList.length, queryClient, route.params.section]);
 
   const [invoiceTitle, setInvoiceTitle] = useState('');
+  const { data: userDetails } = useUserDetailsQuery({});
+  const commonMixPanelProperties = useMemo(() => {
+    const profileData = localMatch?.otherUserProfile;
+    if (!profileData) return {};
+    return {
+      popular_profile_nudge_shown: route.params.nudgePrompted ?? false,
+      availableItems: availableItems?.itemsAvailable?.compliment ?? 0,
+      myUserId: userDetails?.userId ?? -1,
+      myGender: userDetails?.gender ?? '',
+      otherUserId: profileData.userId ?? -1,
+      otherUserGender: profileData?.gender ?? '',
+      profile_completion: profileData.profileCompletionPercentage,
+      profile_verified: profileData.isProfileVerified,
+      photo_count: profileData.userMedia?.length ?? 0,
+      prompt_count: profileData.bioPromptResponses?.length ?? 0,
+      profile_likeness: profileData.likeabilityPercentage ?? 0,
+      reactions_on_profile: profileData.matchActionOnUserCount ?? 0,
+      is_popular_profile:
+        profileData?.popularProfileMeta?.isPopularProfile ?? false,
+    };
+  }, [
+    availableItems?.itemsAvailable?.compliment,
+    localMatch?.otherUserProfile,
+    route.params.nudgePrompted,
+    userDetails?.gender,
+    userDetails?.userId,
+  ]);
+
+  const logComplementEvents = useCallback(
+    (eventName: string, properties?: Record<string, unknown>) => {
+      const time_spent =
+        startTime > 0
+          ? Math.floor(
+              Math.max(Date.now() - startTime - totalBackgroundTime, 0) / 1000
+            )
+          : 0;
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.RizzCenter,
+        eventName,
+        properties: {
+          ...commonMixPanelProperties,
+          ...(properties ?? {}),
+          time_spent,
+        },
+      });
+    },
+    [commonMixPanelProperties, startTime, totalBackgroundTime]
+  );
 
   const logEvents = useCallback(
     (eventName: string, properties?: Record<string, unknown>) => {
@@ -295,6 +383,9 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   const reactToMatch = useCallback(
     (compliment: Compliment) => {
       const nudgePrompted = route.params.nudgePrompted ?? false;
+      logComplementEvents('Send button clicked', {
+        complimented_field: compliment.section,
+      });
       if (availableItems && availableItems.itemsAvailable.compliment < 1) {
         logEvents('Rizz Purchase Screen Appeared V2');
         navigation.navigate('Monetization', {
@@ -324,6 +415,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     },
     [
       availableItems,
+      logComplementEvents,
       logEvents,
       navigation,
       onPaymentSuccess,
@@ -359,28 +451,28 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     }
   };
 
+  //TODO: get complimented_field from queryClient
   const onDismissSuccessModal = () => {
     const nudgePrompted = route.params.nudgePrompted ?? false;
     const complimentedFromPopularNudge = route.params.flow === 'popular-nudge';
-    logEvents('Complement sent', {
-      userId: localMatch?.otherUserProfile.userId,
-      availableItems: availableItems?.itemsAvailable.compliment,
-      profile_verified: localMatch?.otherUserProfile.isProfileVerified,
-      profile_completition:
-        localMatch?.otherUserProfile.profileCompletionPercentage,
-      photo_count: localMatch?.otherUserProfile.userMedia.length,
-      prompt_count: localMatch?.otherUserProfile.bioPromptResponses.length,
-    });
-    const nudgeShown = queryClient.getQueryData<LocalComplimentData>(
+    const compData = queryClient.getQueryData<LocalComplimentData>(
       QueryKeyGenerator.LocalComplimentData()
-    )?.meta?.nudgeShown;
+    );
+    logComplementEvents('Complement sent', {
+      complimented_field: compData?.currentCompliment?.id ?? 'NA',
+    });
 
+    const rawTimeSpent = startTime > 0 ? Date.now() - startTime : 0;
+    const timeSpent = Math.max(rawTimeSpent - totalBackgroundTime, 0);
     const complimentPayload: ReactToMatchData = {
       status: 'compliment',
       matchReaction: 'compliment',
-      complimentBuyDropOffNudgeMeta: { nudgeShown: nudgeShown ?? false },
+      complimentBuyDropOffNudgeMeta: {
+        nudgeShown: compData?.meta?.nudgeShown ?? false,
+      },
 
       screenType: 'PENDING_MATCH',
+      screenTimeMs: timeSpent,
       popularProfileNudgeMeta: {
         nudgedFor: complimentedFromPopularNudge ? 'COMPLIMENT' : 'NA',
         userAction: nudgePrompted

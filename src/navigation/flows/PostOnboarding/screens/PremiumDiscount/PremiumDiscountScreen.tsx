@@ -1,4 +1,3 @@
-import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BaseButton,
   Chip,
@@ -6,30 +5,31 @@ import {
   OutlinedText,
   StyledText,
 } from '@components';
+import { colors, dimensions } from '@foundation';
+import { useFetchOfferProducts, useOfferLimitMutation } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Modal, Platform, Pressable, View } from 'react-native';
+import { useOfferUtils, usePurchaseHandler } from '../Monetization/hooks';
 import {
   PaymentErrorModal,
   PaymentPendingModal,
   PaymentSuccessModal,
 } from '../Monetization/screens/Pricing/components';
-import { colors, dimensions } from '@foundation';
 import {
   getMetricsFromLabel,
   getPurchaseButtonLabel,
   getUniqueSkus,
 } from '../Monetization/utils';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useFetchOfferProducts, useOfferLimitMutation } from '@hooks';
-import { useOfferUtils, usePurchaseHandler } from '../Monetization/hooks';
 
-import AnimatedLottieView from 'lottie-react-native';
-import { Baseplan } from '@types';
 import FastImage from '@d11/react-native-fast-image';
+import { Baseplan } from '@types';
+import AnimatedLottieView from 'lottie-react-native';
+import { getProducts } from 'react-native-iap';
 import { LoaderModal } from '../Home/components';
 import { PlanSection } from './components';
-import { Props } from './types';
-import { getProducts } from 'react-native-iap';
 import styles from './styles';
+import { Props } from './types';
 
 const PremiumDiscountScreen = ({ navigation, route }: Props) => {
   const { data: offerProducts } = useFetchOfferProducts({});

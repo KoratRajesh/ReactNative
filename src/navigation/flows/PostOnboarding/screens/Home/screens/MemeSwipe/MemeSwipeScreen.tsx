@@ -46,6 +46,7 @@ import type { MemeSwipeableItem } from '@types';
 import { NavigationProp } from './types';
 import { NewInsightSnackbar } from '../../../MemePersonalityInsights/components';
 import RushedSwipesDetected from '../../../BehaviorScore/components/RushedSwipesDetected';
+import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 import Toast from 'react-native-toast-message';
 import { UniDirectionalSwipeDetected } from '../../../BehaviorScore/components';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
@@ -206,7 +207,20 @@ const MemeSwipeScreen = () => {
   };
 
   useEffect(() => {
-    if (interventionData?.showRushedSwipesDetected?.showIntervention) {
+    if (interventionData?.showWeekendOffer) {
+      navigation.navigate('Monetization', {
+        screen: 'WeekendOffer',
+      });
+      queryClient.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showWeekendOffer: false,
+          };
+        }
+      );
+    } else if (interventionData?.showRushedSwipesDetected?.showIntervention) {
       setOldScore(interventionData?.showRushedSwipesDetected.oldScore);
       setIsRushedSwipesDetected(true);
       queryClient.setQueryData(
@@ -244,6 +258,8 @@ const MemeSwipeScreen = () => {
     interventionData?.showUnidirectionalSwipeDetected,
     interventionData?.showRushedSwipesDetected,
     queryClient,
+    navigation,
+    interventionData?.showWeekendOffer,
   ]);
   //Finish Behavior Score Logic
 
@@ -499,6 +515,66 @@ const MemeSwipeScreen = () => {
     });
   }, [navigation]);
 
+  const { data: appconfig } = useFetchInitData();
+  const addBehaviorScoreCard = useCallback(() => {
+    const bsData = appconfig?.userAppConfig?.behaviorScore;
+    if (!bsData) return;
+
+    const { introShown = false, cardShownCount = 0, cardShownDate } = bsData;
+    if (introShown || cardShownCount >= 2) return;
+
+    const todayDate = new Date().toISOString().split('T')[0];
+    const recOpenDate = primitiveStorage.getString(
+      MetaInfoStorageKeys.ProfileRecOpenDate
+    );
+    if (recOpenDate !== todayDate || cardShownDate === todayDate) return;
+    const bsCard: MemeSwipeableItem = {
+      id: -16,
+      hasAudio: false,
+      meta: '',
+      score: 0,
+      type: 'image',
+      tags: [],
+      bucket: 'profile_rating_intro_card',
+      thumbnailUrl: '',
+      blurhash: '',
+      contentUrl: '',
+      isLastItem: false,
+      shareThumbnailUrl: '',
+      shareUrl: '',
+      isPromo: false,
+    };
+    client.setQueryData(
+      QueryKeyGenerator.SwipeableMemes(),
+      (oldData: SwipeableContentQueryData) => {
+        if (!oldData?.list) return oldData;
+        const filteredList = oldData.list.filter(
+          (item) => item.bucket !== 'profile_rating_intro_card'
+        );
+
+        return {
+          ...oldData,
+          list: [...filteredList.slice(0, 1), bsCard, ...filteredList.slice(1)],
+        };
+      }
+    );
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.IntroProfileRating,
+      eventName: 'Meme appeared',
+    });
+    initData({
+      behaviorScore: {
+        introShown: introShown,
+        cardShownDate: todayDate,
+        cardShownCount: cardShownCount + 1,
+      },
+    });
+  }, [appconfig?.userAppConfig?.behaviorScore, client, initData]);
+
+  useEffect(() => {
+    addBehaviorScoreCard();
+  }, [addBehaviorScoreCard]);
+
   return (
     <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
       <ScreenFrame>
@@ -577,8 +653,12 @@ const MemeSwipeScreen = () => {
           closeSheet={() => reportOptionsSheetRef.current?.dismiss()}
           memeTags={currentMeme?.tags}
           onReport={(reason) => {
-            reportOptionsSheetRef.current?.dismiss();
-            memeOptionsSheetRef.current?.dismiss();
+            setTimeout(() => {
+              setTimeout(() => {
+                memeOptionsSheetRef.current?.dismiss();
+              }, 500);
+              reportOptionsSheetRef.current?.dismiss();
+            }, 500);
             const time =
               residualTime.current +
               (new Date().getTime() - trackingTime.current.getTime());

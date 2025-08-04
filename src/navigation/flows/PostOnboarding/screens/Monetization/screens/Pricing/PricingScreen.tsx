@@ -43,6 +43,7 @@ import { useOfferUtils, usePurchaseHandler } from '../../hooks';
 import AnimatedLottieView from 'lottie-react-native';
 import { PauseInfoModal } from '@navigation/flows/Common';
 import PricingItem from './components/PricingItem';
+import { Timer } from '../Offersnew';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSendAdEvents } from './hooks';
@@ -99,8 +100,9 @@ const PricingScreen = ({ navigation, route }: Props) => {
   // Flag to check if data is transformed
   const isDataTransformed = useRef(false);
 
-  const { data } = useFetchProducts({});
-  const { data: offerProducts } = useFetchOfferProducts({});
+  const { data, refetch: refetchProducts } = useFetchProducts({});
+  const { data: offerProducts, refetch: refetchOfferProducts } =
+    useFetchOfferProducts({});
   const { data: hasPremium } = useFetchAvailableItems({
     select: (data) => data.hasPremium,
   });
@@ -137,7 +139,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const [errorMessage, setErrorMessage] = useState<string>();
   const [errorCode, setErrorCode] = useState<string>();
 
-  const { data: initData } = useFetchInitData({
+  const { data: initData, refetch: refetchInitData } = useFetchInitData({
     select: (data) => ({
       showPriceWhilePurchase: data.showPriceWhilePurchase,
       isWomensDayCampaignActive: data.isWomensDayCampaignActive,
@@ -269,14 +271,20 @@ const PricingScreen = ({ navigation, route }: Props) => {
       navigateToPrevScreen();
     }, 200);
   };
-
+  const isOfferActive = useMemo(
+    () =>
+      initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive
+        ? hasPremium === false
+        : false,
+    [initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.isOfferActive, hasPremium]
+  );
   const { initiatePurchase, initiateSubscription } = usePurchaseHandler(
     {
       baseplanId: selectedPlans[index] ? selectedPlans[index].id : '',
       skuId: selectedPlans[index] ? selectedPlans[index]?.sku?.skuId : '',
       skuType: selectedPlans[index] ? selectedPlans[index]?.sku?.type : '',
     },
-    'normal',
+    isOfferActive ? 'offer' : 'normal',
     onSuccess,
     onError
   );
@@ -317,6 +325,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
       normalLifeTimeIndex !== -1
     ) {
       subscriptions[normalLifeTimeIndex] = offerLifetime;
+    } else if (isOfferActive) {
+      subscriptions[normalLifeTimeIndex] = offerLifetime;
     }
 
     listToReturn.push(sortPlansByPopularity(subscriptions));
@@ -325,9 +335,13 @@ const PricingScreen = ({ navigation, route }: Props) => {
     listToReturn.push(sortPlansByPopularity(data.data['COMPLIMENT']));
     listToReturn.push(sortPlansByPopularity(data.data['TWO_X_MEMES']));
     listToReturn.push(sortPlansByPopularity(data.data['READ_RECEIPT']));
-
     return listToReturn;
-  }, [data, initData?.isWomensDayCampaignActive, offerProducts?.data]);
+  }, [
+    data,
+    initData?.isWomensDayCampaignActive,
+    offerProducts?.data,
+    isOfferActive,
+  ]);
 
   const initialIndex = useMemo(() => {
     return orderedList.length > 0
@@ -371,7 +385,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
           validityCount,
           validityType,
           groupType: selectedPlans[index]?.sku?.groupType,
-          product_sku_id: sku.skuId,
+          product_sku_id: sku?.skuId,
           base_pkan_identifier: plan.id,
         });
       setSelectedPlans((prevData) => {
@@ -470,12 +484,22 @@ const PricingScreen = ({ navigation, route }: Props) => {
       .split(' ')
       .slice(0, -2)
       .join(' ');
-
     return initData?.showPriceWhilePurchase
       ? selectedPlans[index]?.label
       : slicedLabel;
   }, [index, initData?.showPriceWhilePurchase, selectedPlans]);
-
+  const offerEndTime = useMemo(() => {
+    return (
+      new Date(
+        initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.offerValidityDate || ''
+      )?.getTime() || 0
+    );
+  }, [initData]);
+  const invalidateProducts = useCallback(() => {
+    refetchProducts();
+    refetchOfferProducts();
+    refetchInitData();
+  }, [refetchProducts, refetchOfferProducts, refetchInitData]);
   return (
     <ScreenFrame
       colors={[colors.common.white, colors.common.white]}
@@ -496,11 +520,17 @@ const PricingScreen = ({ navigation, route }: Props) => {
           renderItem={({ item }) => (
             <PricingItem
               getSubscriptionOfferBaseplans={getSubscriptionOfferBaseplans}
+              isOfferActive={isOfferActive}
               isPremiumNudgeVisible={isPremiumNudgeVisible}
               selectedIndex={index}
               selectedState={selectedPlans}
               setHeight={setHeight}
               skus={item}
+              discountPercentage={
+                item?.offers && item.offers.length > 0
+                  ? item.offers[0]?.discountPercentage
+                  : 0
+              }
               onPressNudge={onPressPremiumNudge}
               onSelectPlan={onSelectPlan}
             />
@@ -548,6 +578,31 @@ const PricingScreen = ({ navigation, route }: Props) => {
         </Show>
       </View>
       <View style={styles.buttonWrapper}>
+        {offerEndTime > Date.now() &&
+        isOfferActive &&
+        selectedPlans[index]?.sku?.groupType === 'SUBSCRIPTION' ? (
+          <Timer
+            timeInMs={offerEndTime - Date.now()}
+            onTimeEnd={invalidateProducts}
+          />
+        ) : null}
+        <BaseButton
+          isLoading={loading}
+          label={buttonLabel ?? ''}
+          icon={
+            selectedPlans[index] ? (
+              selectedPlans[index]?.sku?.availableOn === 'FREE_PREMIUM' ? (
+                <ShareIcon color={colors.common.white} strokeWidth={3} />
+              ) : null
+            ) : null
+          }
+          isDisabled={
+            loading || selectedPlans[index]
+              ? selectedPlans[index].isDisabled
+              : false
+          }
+          onPress={onPressPurchase}
+        />
         <View style={{ gap: 2 }}>
           <Show
             when={
@@ -594,24 +649,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
             </View>
           </Show>
         </View>
-
-        <BaseButton
-          isLoading={loading}
-          label={buttonLabel ?? ''}
-          icon={
-            selectedPlans[index] ? (
-              selectedPlans[index]?.sku?.availableOn === 'FREE_PREMIUM' ? (
-                <ShareIcon color={colors.common.white} strokeWidth={3} />
-              ) : null
-            ) : null
-          }
-          isDisabled={
-            loading || selectedPlans[index]
-              ? selectedPlans[index].isDisabled
-              : false
-          }
-          onPress={onPressPurchase}
-        />
       </View>
 
       {/* pending modal */}

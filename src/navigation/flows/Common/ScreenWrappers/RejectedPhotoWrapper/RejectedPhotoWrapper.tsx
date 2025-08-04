@@ -1,23 +1,17 @@
-import { Alert, Dimensions, Modal, Pressable, View } from 'react-native';
-import { AnalyticsManager, EventEnum } from '@managers';
 import {
-  BaseButton,
   BottomModal,
   BottomModalRef,
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
   ForwardIcon,
+  PrimaryButton,
   ScreenFrame,
   Show,
   StyledText,
   TextButton,
   UploadIcon,
 } from '@components';
-import {
-  PhotoAssistantModal,
-  PhotoPicker,
-} from '../PhotoUploadWrapper/components';
 import { borderRadii, colors, dimensions } from '@foundation';
 import {
   useCSChatRoomIdQuery,
@@ -25,20 +19,44 @@ import {
   useFetchInitData,
   useUserDetailsQuery,
 } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Alert, Modal, Pressable, View } from 'react-native';
+import {
+  PhotoAssistantModal,
+  UploadingOptionsModal,
+} from '../PhotoUploadWrapper/components';
 
-import { ExtraQuestion } from './components';
 import FastImage from '@d11/react-native-fast-image';
 import { PhotoApprovalModal } from '@navigation/flows/Onboarding/components';
-import { Props } from './types';
-import { QueryKeyGenerator } from '@utils';
-import { UserProfile } from '@types';
-import firestore from '@react-native-firebase/firestore';
-import styles from './styles';
-import { useIsFocused } from '@react-navigation/native';
 import { useProfileProgress } from '@navigation/flows/Onboarding/hooks';
 import { useQueryClient } from '@providers';
-
+import firestore from '@react-native-firebase/firestore';
+import { useIsFocused } from '@react-navigation/native';
+import { UserProfile } from '@types';
+import { QueryKeyGenerator } from '@utils';
+import styles from './styles';
+import { Props } from './types';
+const photoGuideLines = {
+  heading: ':no_entry_sign: Avoid photos like these',
+  guides: [
+    {
+      title: 'No AI generated or Fake photos',
+      image_url:
+        'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/ai-generated-photo.png',
+    },
+    {
+      title: 'Don’t hide your face ',
+      image_url:
+        'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/face-hidden-photo.png',
+    },
+    {
+      title: 'Avoid photos taken in low light',
+      image_url:
+        'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/low-light-photo.png',
+    },
+  ],
+};
 export const rejectedMessageText = `Hey Schmoozer!
 
 As Schmooze is a dating app, it is mandatory to upload a photo showing your face clearly to continue.
@@ -58,7 +76,6 @@ const RejectedPhotoUploadScreen = ({
   canChallenge,
   profilePics,
   navigateToCSChat,
-  navigateToIncognito,
   navigateToNextScreen,
   navigatePhotoUplaod,
   onCameraPress,
@@ -75,7 +92,7 @@ const RejectedPhotoUploadScreen = ({
   const [isModalVisible, setIsModalVisible] = useState(false);
   const firstPlusClickRef = useRef(true);
 
-  const bottomSheetRef = useRef<BottomSheetRef>(null);
+  const optionsBottomSheetRef = useRef<BottomSheetRef>(null);
   const photoAssistantModalRef = useRef<BottomModalRef>(null);
 
   const { data: userData } = useUserDetailsQuery({
@@ -87,12 +104,9 @@ const RejectedPhotoUploadScreen = ({
     notifyOnChangeProps: ['data'],
   });
   const navigateToCSChatRoom = () => {
-    setIsUnread(false);
     navigateToCSChat(rejectedMessageText);
     // logEvent('Schmooze boo Button');
   };
-
-  const [isUnread, setIsUnread] = useState(true);
 
   const queryClient = useQueryClient();
 
@@ -120,13 +134,6 @@ const RejectedPhotoUploadScreen = ({
   }, []);
   useCSChatRoomIdQuery();
 
-  const onPressIncognito = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.OnboardingPhotoRejected,
-      eventName: 'I don’t want everyone to see me button',
-    });
-    navigateToIncognito();
-  };
   const onClickChallenge = () => {
     logEvent('Challenge Button');
     Alert.alert(
@@ -200,7 +207,8 @@ const RejectedPhotoUploadScreen = ({
       logEvent('Photo guide appeared');
       return;
     }
-    bottomSheetRef.current?.present();
+    // bottomSheetRef.current?.present();
+    optionsBottomSheetRef.current?.present();
     setOperation('ADD');
     return;
   };
@@ -216,47 +224,37 @@ const RejectedPhotoUploadScreen = ({
   return (
     <BottomSheetProvider>
       <ScreenFrame>
-        <View style={{ paddingTop: 60, marginBottom: 40 }}>
-          <View style={styles.cardWrapper}>
-            <FastImage
-              source={{
-                uri: profilePics[0],
-              }}
-              style={{
-                borderRadius: borderRadii['full'],
-                height: 120,
-                width: 120,
-              }}
-            />
-            <FastImage
-              source={require('@images/profile-verification-screen/warning.webp')}
-              style={{
-                position: 'absolute',
-                height: 24,
-                width: 24,
-                top: 110,
-                left: Dimensions.get('screen').width / 2 + 10,
-              }}
-            />
-            <View style={{ gap: 12 }}>
-              <StyledText style={{ textAlign: 'center' }} variant="h3">
-                {userData?.incognitoStatus
-                  ? 'Even to browse incognito, you need to add a real photo'
-                  : 'Your photo was rejected as your face is not clearly visible'}
-              </StyledText>
-              <StyledText
-                variant="b1-m"
-                style={{
-                  textAlign: 'center',
-                  color: colors.typography.onyx,
+        <View style={{ flex: 1, justifyContent: 'center' }}>
+          <View>
+            <View style={styles.cardWrapper}>
+              <FastImage
+                source={{
+                  uri: profilePics[0],
                 }}
-              >
-                {userData?.incognitoStatus
-                  ? 'When you’re incognito, others can see your photo and profile ONLY if you like them first'
-                  : 'Please upload a different photo with your face clearly visible to continue.'}
-              </StyledText>
-            </View>
-            {/* <Show when={(userData?.userId ?? 0) % 2 === 0}>
+                style={{
+                  borderRadius: borderRadii['full'],
+                  height: 120,
+                  width: 120,
+                }}
+              />
+              <FastImage
+                source={require('@images/profile-verification-screen/warning.webp')}
+                style={{
+                  position: 'absolute',
+                  height: 24,
+                  width: 24,
+                  top: 108,
+                  alignSelf: 'center',
+                }}
+              />
+              <View>
+                <StyledText style={{ textAlign: 'center' }} variant="h3">
+                  {userData?.incognitoStatus
+                    ? 'Even to browse incognito, you need to add a real photo'
+                    : 'Your photo was rejected as your face is not clearly visible'}
+                </StyledText>
+              </View>
+              {/* <Show when={(userData?.userId ?? 0) % 2 === 0}>
               <View
                 style={{
                   backgroundColor: colors.monoVariants.chillGrey_1,
@@ -281,99 +279,103 @@ const RejectedPhotoUploadScreen = ({
                 </StyledText>
               </View>
             </Show> */}
-            <View style={{ width: '100%' }}>
-              <BaseButton
-                icon={<UploadIcon />}
-                label="Upload your photo"
-                onPress={onClickUpload}
-              />
-            </View>
+              <View style={{ width: '100%' }}>
+                <PrimaryButton
+                  icon={<UploadIcon color={colors.common.white} />}
+                  label="Upload clear photo"
+                  onPress={onClickUpload}
+                />
+              </View>
 
-            <Show when={canChallenge}>
-              <View
-                style={{
-                  height: 1.2,
-                  width: '100%',
-                  backgroundColor: colors.divider.dividerBlueDiv,
-                }}
-              />
-            </Show>
-            <Show when={canChallenge}>
-              <View
-                style={{
-                  backgroundColor: colors.primary.blueShadesBlue_10,
-                  width: '100%',
-                  marginTop: 16,
-                  // width: Dimensions.get('screen').width - 40,
-                  borderRadius: dimensions[3],
-                }}
-              >
+              <Show when={canChallenge}>
                 <View
                   style={{
-                    flexDirection: 'row',
-                    gap: dimensions[3],
-                    padding: dimensions[4],
-                  }}
-                >
-                  <FastImage
-                    source={require('@images/profile-verification-screen/challenge-icon.webp')}
-                    style={{
-                      height: 32,
-                      width: 32,
-                    }}
-                  />
-                  <StyledText
-                    style={{
-                      flex: 1,
-                      flexWrap: 'wrap',
-                    }}
-                  >
-                    If you think your face is clearly visible, try challenging
-                    our AI
-                  </StyledText>
-                </View>
-                <View
-                  style={{
-                    height: 0.8,
+                    height: 1.2,
                     width: '100%',
-                    backgroundColor: colors.monoVariants.chillGrey_4,
+                    backgroundColor: colors.divider.dividerBlueDiv,
                   }}
                 />
-                <Pressable onPress={onClickChallenge}>
-                  <StyledText
-                    variant="b1-m"
+              </Show>
+              <Show when={canChallenge}>
+                <View
+                  style={{
+                    backgroundColor: colors.primary.blueShadesBlue_10,
+                    width: '100%',
+                    marginTop: 16,
+                    // width: Dimensions.get('screen').width - 40,
+                    borderRadius: dimensions[3],
+                  }}
+                >
+                  <View
                     style={{
-                      alignSelf: 'center',
-                      paddingVertical: 12,
-                      color: colors.primary.yaleBlue,
+                      flexDirection: 'row',
+                      gap: dimensions[3],
+                      padding: dimensions[4],
                     }}
                   >
-                    Challenge
-                  </StyledText>
-                </Pressable>
+                    <FastImage
+                      source={require('@images/profile-verification-screen/challenge-icon.webp')}
+                      style={{
+                        height: 32,
+                        width: 32,
+                      }}
+                    />
+                    <StyledText
+                      style={{
+                        flex: 1,
+                        flexWrap: 'wrap',
+                      }}
+                    >
+                      If you think your face is clearly visible, try challenging
+                      our AI
+                    </StyledText>
+                  </View>
+                  <View
+                    style={{
+                      height: 0.8,
+                      width: '100%',
+                      backgroundColor: colors.monoVariants.chillGrey_4,
+                    }}
+                  />
+                  <Pressable onPress={onClickChallenge}>
+                    <StyledText
+                      variant="b1-m"
+                      style={{
+                        alignSelf: 'center',
+                        paddingVertical: 12,
+                        color: colors.primary.yaleBlue,
+                      }}
+                    >
+                      Challenge
+                    </StyledText>
+                  </Pressable>
+                </View>
+              </Show>
+            </View>
+            <Show
+              when={
+                !!initData?.isIncognitoEnabled && !userData?.incognitoStatus
+              }
+            >
+              <View style={styles.incognitoText}>
+                <TextButton
+                  label="Go to support"
+                  size="lg"
+                  icon={
+                    <ForwardIcon
+                      color={colors.primary.yaleBlue}
+                      size={dimensions[3]}
+                    />
+                  }
+                  onPress={navigateToCSChatRoom}
+                />
               </View>
+              <View style={{ height: dimensions[8] }} />
             </Show>
           </View>
-          <Show
-            when={!!initData?.isIncognitoEnabled && !userData?.incognitoStatus}
-          >
-            <View style={styles.incognitoText}>
-              <TextButton
-                icon={<ForwardIcon size={dimensions[2]} />}
-                label="I don’t want everyone to see me"
-                size="lg"
-                onPress={onPressIncognito}
-              />
-            </View>
-          </Show>
+          <PhotoGuideLines />
         </View>
-        <View style={{ position: 'absolute', bottom: 32, left: 0, right: 0 }}>
-          <ExtraQuestion
-            flow="onboarding"
-            isUnread={isUnread}
-            navigateToCSChat={navigateToCSChatRoom}
-          />
-        </View>
+        {/* <View style={{flex:1}}/> */}
         <Modal
           transparent
           animationType="fade"
@@ -381,21 +383,17 @@ const RejectedPhotoUploadScreen = ({
         >
           <PhotoApprovalModal onSubmit={marchForward} />
         </Modal>
-        <BottomSheet ref={bottomSheetRef}>
-          <View style={styles.bottomSheet}>
-            <StyledText>Add Photos from</StyledText>
-            <PhotoPicker
-              fromBottomSheet
-              cameraPress={() => {
-                onCameraPress();
-                navigatePhotoUplaod();
-              }}
-              galleryPress={() => {
-                onGalleryPress();
-                navigatePhotoUplaod();
-              }}
-            />
-          </View>
+        <BottomSheet ref={optionsBottomSheetRef}>
+          <UploadingOptionsModal
+            onCameraPress={() => {
+              onCameraPress();
+              navigatePhotoUplaod();
+            }}
+            onGalleryPress={() => {
+              onGalleryPress();
+              navigatePhotoUplaod();
+            }}
+          />
         </BottomSheet>
         <BottomModal ref={photoAssistantModalRef}>
           <PhotoAssistantModal
@@ -411,3 +409,55 @@ const RejectedPhotoUploadScreen = ({
 };
 
 export default RejectedPhotoUploadScreen;
+const PhotoGuideLines = () => {
+  return (
+    <View
+      style={{
+        backgroundColor: colors.background.white,
+        padding: dimensions[4],
+        paddingBottom: 0,
+        marginHorizontal: dimensions[4],
+        borderRadius: borderRadii.md,
+      }}
+    >
+      <StyledText style={{ textAlign: 'center' }} variant="h4">
+        🚫 Avoid photos like these
+      </StyledText>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'flex-start',
+          justifyContent: 'space-between',
+        }}
+      >
+        {photoGuideLines.guides.map((guide, index) => {
+          return (
+            <View
+              key={index}
+              style={{
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                paddingVertical: dimensions[4],
+                width: 92,
+              }}
+            >
+              <FastImage
+                resizeMode="cover"
+                source={{ uri: guide.image_url }}
+                style={{
+                  width: '100%',
+                  height: 116,
+                  marginBottom: dimensions[2],
+                  borderRadius: borderRadii.xs,
+                }}
+              />
+              <StyledText style={{ textAlign: 'center' }} variant="c1-m">
+                {guide.title}
+              </StyledText>
+            </View>
+          );
+        })}
+      </View>
+    </View>
+  );
+};

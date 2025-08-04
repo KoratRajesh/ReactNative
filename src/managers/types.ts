@@ -29,6 +29,7 @@ export enum AppsFlyerCampaignEnum {
 }
 
 export enum EventEnum {
+  GrowthBookExperimentStarted = 'GROWTHBOOK_EXPERIMENT_STARTED',
   RotateRefreshTokenFailed = 'ROTATE_REFRESH_TOKEN_FAILED',
   ApiClientDuplicateRequest = 'API_CLIENT_DUPLICATE_REQUEST',
   FcmRegisterRequest = 'FCM_REGISTER_REQUEST',
@@ -48,6 +49,7 @@ export enum EventEnum {
   Chatroom = 'Chatroom',
   ChatroomPOVV2Expanded = 'Chatroom POV V2 Expanded',
   ChatsScreen = 'Chats Screen',
+  ChatsScreenV2 = 'Chats Screen V2',
   ChatsScreenFriends = 'Chats Screen : Friends',
   CompleteProfilePrompt = 'Complete Profile Prompt',
   ChatsArchivedScreen = 'Chats Archived Screen',
@@ -70,8 +72,6 @@ export enum EventEnum {
   EditProfileIncognito = 'Edit Profile Incognito',
   CustomerSupport = 'Customer Support-v2',
   VerifyProfileNudge = 'Verify Profile Nudge',
-
-  PopularProfile = 'Popular Profile V3',
 
   //login flow
   LoginScreen = 'Login Screen',
@@ -300,8 +300,13 @@ export enum EventEnum {
 
   freeComplimentCard = '1 free compliment added  Meme card',
   freeComplimentBS = '1 free compliment added  today BS',
+  FreeComplimentNudge = 'Free Compliment nudge',
 
   //Behaviour score
   BehaviourScore = 'Behaviour score',
   BSTrigger = 'BS: trigger',
+  IntroProfileRating = 'Intro: profile rating',
+  MemeExhaustion = 'Meme Exhaustion',
+
+  PopularProfile = 'Popular Profile V5',
 }

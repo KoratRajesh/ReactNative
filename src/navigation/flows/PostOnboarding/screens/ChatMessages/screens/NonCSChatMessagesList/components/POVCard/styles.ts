@@ -1,17 +1,22 @@
 import { Dimensions, StyleSheet } from 'react-native';
-
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
+  avatar: {
+    aspectRatio: 42 / 56,
+    borderRadius: borderRadii.xs,
+    height: 56,
+  },
+  avatarWrapper: { flexDirection: 'row', gap: 4 },
   card: {
     alignContent: 'center',
     alignItems: 'center',
     backgroundColor: colors.common.white,
     borderRadius: 16,
+    height: 152,
     justifyContent: 'center',
     left: 20,
     overflow: 'hidden',
-    paddingBottom: 12,
     width: Dimensions.get('screen').width - 40,
   },
   carouselWrap: {
@@ -24,14 +29,17 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   header: {
-    alignContent: 'center',
     alignItems: 'center',
-    backgroundColor: colors.primary.blueShadesBlue_10,
     flexDirection: 'row',
-
+    gap: dimensions[2],
     justifyContent: 'center',
-    padding: 12,
     width: '100%',
+  },
+  iconWrap: {
+    aspectRatio: 1,
+    bottom: -4,
+    height: dimensions[6.5],
+    position: 'absolute',
   },
   insightText: {
     color: colors.typography.vampireBlack,
@@ -39,9 +47,26 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   lottie: {
-    height: 20,
-    width: 150,
+    height: 14,
+    width: 140,
   },
+  mainCarouselWrap: {
+    overflow: 'hidden',
+    width: Dimensions.get('screen').width,
+  },
+  matchTypeInfoCard: {
+    alignItems: 'center',
+    backgroundColor: colors.background.white,
+    borderRadius: borderRadii.md,
+    gap: dimensions[4],
+    height: 152,
+    justifyContent: 'center',
+    marginHorizontal: dimensions[5],
+    paddingHorizontal: dimensions[3],
+    paddingVertical: dimensions[4],
+  },
+  photo1: { transform: [{ rotate: '-8deg' }] },
+  photo2: { transform: [{ rotate: '8deg' }] },
   photoAvatar: {
     borderColor: colors.divider.dividerWhiteDiv,
     borderRadius: 12,
@@ -56,6 +81,12 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     marginHorizontal: dimensions[3],
+  },
+  wrapper: {
+    gap: dimensions[2],
+  },
+  youConnect: {
+    textAlign: 'center',
   },
 });
 

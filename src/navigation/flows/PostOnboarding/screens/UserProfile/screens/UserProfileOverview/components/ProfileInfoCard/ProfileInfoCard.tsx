@@ -5,17 +5,23 @@ import Avatar from '../Avatar';
 import { dimensions, gradients } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useUserDetailsQuery } from '@hooks';
-import { View } from 'react-native';
+import { useFetchInitData, useUserDetailsQuery } from '@hooks';
+import { Modal, View } from 'react-native';
 import styles from './styles';
 import BehaviorScoreCard from '../BehaviorScoreCard';
 import { PostOnboardingNavigationProp } from '@navigation/flows/PostOnboarding/types';
+import BehaviorScoreIntroModal from '../BehaviorScoreIntroModal';
+import { useEffect, useState } from 'react';
 
 const ProfileInfoCard = () => {
   const { data: percentComplete = 10 } = useUserDetailsQuery({
     select: (data) => data.profileCompletionPercentage,
   });
+  const { data: config } = useFetchInitData();
   const navigation = useNavigation<PostOnboardingNavigationProp>();
+  const [animationFinish, setAnimationFinish] = useState(false);
+  const [showIntroModal, setShowIntroModal] = useState(false);
+  const [bsCardY, setBsCardY] = useState<number>(0);
 
   const { top } = useSafeAreaInsets();
   const wrapperStyle = useAnimatedStyle(() => {
@@ -23,6 +29,13 @@ const ProfileInfoCard = () => {
       paddingTop: Math.max(top, dimensions[12]),
     };
   });
+
+  const introShown = config?.userAppConfig?.behaviorScore?.introShown ?? false;
+  useEffect(() => {
+    if (!introShown && animationFinish) {
+      setShowIntroModal(true);
+    }
+  }, [animationFinish, introShown]);
 
   const navigateToProfileEditScreen = () => {
     AnalyticsManager.logEvent({
@@ -38,7 +51,12 @@ const ProfileInfoCard = () => {
     });
   };
 
+  const onTapCloseIntro = () => {
+    setShowIntroModal(false);
+  };
+
   const navigateToBehaviorScore = () => {
+    setShowIntroModal(false);
     AnalyticsManager.logEvent({
       eventType: EventEnum.MyProfileScreen,
       eventName: 'Behaviour score',
@@ -47,14 +65,34 @@ const ProfileInfoCard = () => {
   };
 
   return (
-    <View style={styles.wrapper}>
-      <LinearGradient
-        colors={gradients.userProfileHeader}
-        style={[styles.gradient, wrapperStyle]}
-      />
-      <Avatar onPress={navigateToProfileEditScreen} />
-      <BehaviorScoreCard onPress={navigateToBehaviorScore} />
-    </View>
+    <>
+      <View style={styles.wrapper}>
+        <LinearGradient
+          colors={gradients.userProfileHeader}
+          style={[styles.gradient, wrapperStyle]}
+        />
+        <Avatar onPress={navigateToProfileEditScreen} />
+        <View onLayout={(e) => setBsCardY(e.nativeEvent.layout.y)}>
+          <BehaviorScoreCard
+            showIntoText={!introShown}
+            onFinish={() => setAnimationFinish(true)}
+            onPress={navigateToBehaviorScore}
+          />
+        </View>
+      </View>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showIntroModal}
+      >
+        <BehaviorScoreIntroModal
+          position={bsCardY}
+          onClose={onTapCloseIntro}
+          onPress={navigateToBehaviorScore}
+        />
+      </Modal>
+    </>
   );
 };
 

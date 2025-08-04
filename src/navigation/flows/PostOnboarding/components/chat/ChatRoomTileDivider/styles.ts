@@ -14,7 +14,6 @@ const styles = StyleSheet.create({
      * name/message.
      */
     marginLeft: dimensions[13] + dimensions[2.5],
-    marginRight: dimensions[5],
   },
 });
 

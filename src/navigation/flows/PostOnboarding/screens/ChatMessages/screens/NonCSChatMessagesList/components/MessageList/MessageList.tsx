@@ -44,6 +44,8 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       scrollToIndexOrOffset,
       onReportProfile,
       openPickupLineSheet,
+      usermatchType,
+      showAiPickupline,
     },
     listRef
   ) => {
@@ -301,6 +303,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                 isDeletedChatroom={isDeleted}
                 otherUserName={otherUserName ?? ''}
                 selfUserId={selfId}
+                usermatchType={usermatchType}
                 data={{
                   type: 'dateStamp',
                   time: item?.createdAt ?? 0,
@@ -317,12 +320,13 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                 isDeletedChatroom={isDeleted}
                 otherUserName={otherUserName ?? ''}
                 selfUserId={selfId}
+                usermatchType={usermatchType}
                 onClickAppAction={onClickAppAction}
                 onPressReply={pressReply}
                 onReportProfile={openReportSheets}
                 onRetry={onRetry}
               />
-              {jsonMessage.type === 'matchCompatibility' ? (
+              {jsonMessage.type === 'matchCompatibility' && showAiPickupline ? (
                 <PickupLineIntervention onPress={openPickupLineSheet} />
               ) : null}
               <Show
@@ -394,12 +398,13 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
               isDeletedChatroom={isDeleted}
               otherUserName={otherUserName ?? ''}
               selfUserId={selfId}
+              usermatchType={usermatchType}
               onClickAppAction={onClickAppAction}
               onPressReply={pressReply}
               onReportProfile={openReportSheets}
               onRetry={onRetry}
             />
-            {jsonMessage.type === 'matchCompatibility' ? (
+            {jsonMessage.type === 'matchCompatibility' && showAiPickupline ? (
               <PickupLineIntervention onPress={openPickupLineSheet} />
             ) : null}
             <Show
@@ -470,7 +475,9 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
         chatRoomId,
         isDeleted,
         otherUserName,
+        usermatchType,
         openReportSheets,
+        showAiPickupline,
         openPickupLineSheet,
         onPressReply,
         lastReadTime,
@@ -665,6 +672,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                     isDeletedChatroom={isDeleted ?? false}
                     otherUserName={otherUserName ?? ''}
                     selfUserId={selfId}
+                    usermatchType={usermatchType}
                     onReportProfile={openReportSheets}
                     onClickAppAction={() => {
                       console.log('on retry');

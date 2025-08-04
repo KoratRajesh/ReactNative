@@ -78,4 +78,7 @@ export enum MetaInfoStorageKeys {
   InstallEventSent = 'meta.installEventSent',
   MatchRecData = 'meta.matchRecData',
   MatchRecTimestamp = 'meta.matchRecTimestamp',
+  ProfileRecOpenDate = 'meta.profileRecOpenDate',
+  MemesExhaustedEventDate = 'meta.memesExhaustedEventDate',
+  Memes2xExhaustedEventDate = 'meta.Memes2xExhaustedEventDate',
 }

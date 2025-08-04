@@ -12,6 +12,7 @@ const HighlightedText = ({
   normalColor = colors.typography.vampireBlack,
   backgroundColor = colors.common.transparent,
   exactMatch = false,
+  numberOfLines,
 }: Props) => {
   const getHighlightedText = () => {
     if (!coloredWords || coloredWords.length === 0) {
@@ -51,7 +52,11 @@ const HighlightedText = ({
     });
   };
 
-  return <StyledText style={style}>{getHighlightedText()}</StyledText>;
+  return (
+    <StyledText numberOfLines={numberOfLines} style={style}>
+      {getHighlightedText()}
+    </StyledText>
+  );
 };
 
 export default HighlightedText;

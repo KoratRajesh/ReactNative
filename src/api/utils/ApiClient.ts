@@ -1,10 +1,10 @@
 /* eslint-disable */
 import { AnalyticsManager, EventEnum } from '@managers';
+import { NetworkError, NetworkErrorHandler } from '@utils';
 /* eslint-disable no-control-regex */
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { NetworkError, NetworkErrorHandler } from '@utils';
 import { StorageKeys, keychainStorage, primitiveStorage } from '@storage';
-import axios, { AxiosHeaders, AxiosInstance, AxiosRequestConfig } from 'axios';
+import axios, { AxiosHeaders, AxiosRequestConfig } from 'axios';
 
 import Constants from 'expo-constants';
 import CryptoJS from 'crypto-js';
@@ -306,6 +306,7 @@ const ApiClient = async <TResponse>(
     if (remoteBaseUrl && remoteBaseUrl.includes('https://')) {
       baseUrl = remoteBaseUrl;
     }
+
     apiPath = `${apiOrigin ?? baseUrl}${path}`;
 
     const isPreLoginPath = PRE_LOGIN_API_PATHS.some((preLoginPath) =>
