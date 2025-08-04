@@ -225,6 +225,15 @@ const postOfferTriggerLimits = async ({
   };
 };
 
+const fetchFlowProducts = async ({ flowName }: { flowName: string }) => {
+  const data = await fetcher(
+    `${PATH_PREFIX}/all-new?flow_name=${flowName}`,
+    {},
+    API_ORIGIN
+  );
+  return data;
+};
+
 export {
   cancelSubscription,
   fetchAllProducts,
@@ -234,4 +243,5 @@ export {
   getOfferTriggerLimits,
   postOfferTriggerLimits,
   saveOfferInteraction,
+  fetchFlowProducts,
 };
