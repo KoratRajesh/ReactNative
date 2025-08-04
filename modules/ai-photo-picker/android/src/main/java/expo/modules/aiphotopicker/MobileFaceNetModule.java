@@ -459,31 +459,6 @@ public class MobileFaceNetModule  {
             }
         }
     }
-
-    private String generateMd5(String s) {
-        try {
-            // Create MD5 Hash
-            MessageDigest digest = java.security.MessageDigest.getInstance("MD5");
-            digest.update(s.getBytes());
-            byte messageDigest[] = digest.digest();
-
-            // Create Hex String
-            StringBuilder hexString = new StringBuilder();
-            for (byte aMessageDigest : messageDigest) {
-                String h = Integer.toHexString(0xFF & aMessageDigest);
-                while (h.length() < 2)
-                    h = "0" + h;
-                hexString.append(h);
-            }
-            return hexString.toString();
-
-        } catch (java.security.NoSuchAlgorithmException e) {
-            e.printStackTrace();
-        }
-        // Fallback to a sanitized version if MD5 fails
-        return s.replaceAll("[^a-zA-Z0-9]", "_");
-    }
-
     public List<ImagePathWithTimestamp> getTopImagePaths(Context context) {
         List<ImagePathWithTimestamp> imagePaths = new ArrayList<>();
         Set<String> processedPaths = new HashSet<>();
@@ -509,7 +484,6 @@ public class MobileFaceNetModule  {
 
         int totalCount = 0;
         int skippedCount = 0;
-        int exifFailedCount = 0;
 
         // Query both external and internal storage
         Uri[] collections = {
@@ -551,13 +525,10 @@ public class MobileFaceNetModule  {
                         }
 
                         // Get timestamp - prefer EXIF, then DATE_TAKEN, then DATE_MODIFIED
-                        long timestamp = getExifTimestamp(context, filePath, uri);
-                        if (timestamp == 0) {
-                            exifFailedCount++;
-                            if (dateTakenColumn >= 0 && !cursor.isNull(dateTakenColumn)) {
-                                timestamp = cursor.getLong(dateTakenColumn);
-                                System.out.println("Using DATE_TAKEN for " + filePath + ": " + timestamp);
-                            }
+                        long timestamp = 0;
+                        if (dateTakenColumn >= 0 && !cursor.isNull(dateTakenColumn)) {
+                            timestamp = cursor.getLong(dateTakenColumn);
+                            System.out.println("Using DATE_TAKEN for " + filePath + ": " + timestamp);
                         }
                         if (timestamp == 0 && dateModifiedColumn >= 0 && !cursor.isNull(dateModifiedColumn)) {
                             timestamp = cursor.getLong(dateModifiedColumn) * 1000; // Convert to milliseconds
@@ -577,7 +548,7 @@ public class MobileFaceNetModule  {
             }
         }
 
-        System.out.println("Total loaded " + totalCount + " images, skipped " + skippedCount + " unwanted images, EXIF failed for " + exifFailedCount + " images");
+        System.out.println("Total loaded " + totalCount + " images, skipped " + skippedCount + " unwanted images, total: " + (totalCount + skippedCount) + " images");
         System.out.println(">>sizeBefore" + imagePaths.size());
 
         List<ImagePathWithTimestamp> filteredImagePaths = new ArrayList<>();
@@ -597,73 +568,6 @@ public class MobileFaceNetModule  {
         filteredImagePaths.sort((img1, img2) -> Long.compare(img2.timestamp, img1.timestamp));
         return filteredImagePaths;
     }
-    private long getExifTimestamp(Context context, String filePath, Uri uri) {
-        try {
-            // Try file path first
-            File file = new File(filePath);
-            ExifInterface exif;
-            if (file.exists() && file.canRead()) {
-                exif = new ExifInterface(filePath);
-                System.out.println("Using file path for EXIF: " + filePath);
-            } else {
-                System.out.println("File inaccessible: " + filePath + ", trying Uri");
-                try (InputStream is = context.getContentResolver().openInputStream(uri)) {
-                    if (is == null) {
-                        System.out.println("Failed to open InputStream for Uri: " + uri);
-                        return 0;
-                    }
-                    exif = new ExifInterface(is);
-                    System.out.println("Using Uri for EXIF: " + uri);
-                }
-            }
-
-            // Try DateTimeOriginal first
-            String dateTime = exif.getAttribute(ExifInterface.TAG_DATETIME_ORIGINAL);
-            if (dateTime == null) {
-                // Fallback to DateTime
-                dateTime = exif.getAttribute(ExifInterface.TAG_DATETIME);
-            }
-
-            if (dateTime == null) {
-                System.out.println("No EXIF date found for " + filePath);
-                return 0;
-            }
-
-            // Try multiple date formats
-            String[] dateFormats = {
-                    "yyyy:MM:dd HH:mm:ss",
-                    "yyyy-MM-dd HH:mm:ss",
-                    "yyyy/MM/dd HH:mm:ss",
-                    "yyyy:MM:dd'T'HH:mm:ss",
-                    "yyyy-MM-dd'T'HH:mm:ss"
-            };
-
-            for (String format : dateFormats) {
-                try {
-                    SimpleDateFormat sdf = new SimpleDateFormat(format, Locale.US);
-                    sdf.setLenient(false); // Strict parsing
-                    long timestamp = sdf.parse(dateTime).getTime();
-                    System.out.println("Parsed EXIF date for " + filePath + ": " + dateTime + " -> " + timestamp);
-                    return timestamp;
-                } catch (ParseException e) {
-                    // Continue to next format
-                }
-            }
-
-            System.out.println("Invalid EXIF date format for " + filePath + ": " + dateTime);
-            return 0;
-
-        } catch (IOException e) {
-            System.out.println("IOException reading EXIF for " + filePath + ": " + e.getMessage());
-            return 0;
-        } catch (Exception e) {
-            System.out.println("Unexpected error reading EXIF for " + filePath + ": " + e.getMessage());
-            return 0;
-        }
-    }
-    /**
-     * Check if the file should be skipped (screenshots, WhatsApp media, etc.)
-     */
     private static boolean shouldSkipImage(String filePath) {
         if (filePath == null) {
             return true;
