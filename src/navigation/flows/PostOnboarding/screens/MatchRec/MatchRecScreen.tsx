@@ -201,7 +201,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   });
 
   const show2XBlocker = useMemo(() => {
-    return profileId !== undefined && twoxProfileDays < 1;
+    return twoxProfileDays <= 0 && profileId !== undefined;
   }, [profileId, twoxProfileDays]);
 
   const [twoXMemeProfile, setTwoXMemeProfile] = useState<MatchProfile>();
@@ -228,22 +228,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   };
 
   const common2xProfileEventProperties = useMemo(() => {
-    // reaction: schmooze / snooze / supervibe / add compliment
-    // myUserId: user_id of the person reacting
-    // otherUserId: user_id of the profile rec
-    // myGender:
-    // otherUserGender:
-    // profile_completion: percentage as whole number
-    // profile_verified: true / false
-    // photo_count:
-    // prompt_count:
-    // profile_likeness: percentage as whole number
-    // reactions_on_profile: total number of reactions till then
-    // time_spent: total time spent viewing the profile in seconds
-    // is_popular_profile: true / false
-
     const profileData =
-      localMatchData?.otherUserProfile ?? matchProfileData?.otherUserProfile;
+      localMatchData?.otherUserProfile ?? twoXMemeProfile?.otherUserProfile;
     if (!profileData) return {};
     return {
       myUserId: userDetails?.userId ?? -1,
@@ -265,7 +251,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   }, [
     complimentCount,
     localMatchData?.otherUserProfile,
-    matchProfileData?.otherUserProfile,
+    twoXMemeProfile?.otherUserProfile,
     nudgePrompted,
     superLikeCount,
     userDetails?.gender,
@@ -303,18 +289,16 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const onPressGetTwoXProfiles = useCallback(() => {
     log2xProfileEvent('Clicked Buy CTA on Paywall BS');
     setIsGet2xModalVisible(false);
-    //TODO:
     navigation.navigate('Monetization', {
       screen: 'Pricing',
       params: {
         groupType: 'TWO_X_MEMES',
         isSwipeable: false,
         onSuccess: onPaymentSuccess,
-        // source: 'Empty Schmoozed You Tab',
+        source: 'Memes Exhaustion',
       },
     });
   }, [log2xProfileEvent, navigation, onPaymentSuccess]);
-
   //
 
   const [isFreeComModalVisible, setIsFreeComModalVisible] = useState(false);
@@ -707,12 +691,15 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           ? Date.now() - screenStartTimeRef.current
           : 0;
       const timeSpent = Math.max(rawTimeSpent - totalBackgroundTime, 0);
-      setMatchFeedbackNudge({
-        name: localMatchData?.otherUserProfile.firstName ?? '',
-        photoUrl: localMatchData?.otherUserProfile.userMedia[0].photoUrl ?? '',
-        userId: localMatchData?.otherUserProfile.userId ?? -1,
-        itsSchmooze: type !== 'snooze',
-      });
+      if (localMatchData) {
+        setMatchFeedbackNudge({
+          name: localMatchData?.otherUserProfile.firstName ?? '',
+          photoUrl:
+            localMatchData?.otherUserProfile.userMedia[0].photoUrl ?? '',
+          userId: localMatchData?.otherUserProfile.userId ?? -1,
+          itsSchmooze: type !== 'snooze',
+        });
+      }
       if (
         localMatchData &&
         !isPopularOrFreeModalShown.current &&
@@ -735,7 +722,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       }
 
       setAction(type);
-      if (config && matchProfileData) {
+      if (config && (matchProfileData || localMatchData)) {
         primitiveStorage.set(
           MetaInfoStorageKeys.LatestReactionOnMatchRec,
           type
@@ -767,7 +754,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         const nudgeShown = localComplimentMeta?.nudgeShown;
 
         mutate({
-          matchId: matchProfileData.otherUserProfile.userId,
+          matchId:
+            matchProfileData?.otherUserProfile?.userId ??
+            localMatchData?.otherUserProfile?.userId ??
+            -1,
           isVerified:
             localMatchData?.otherUserProfile.isProfileVerified ?? false,
           payload: {
@@ -1038,22 +1028,25 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     });
     if (matchProfileData) {
       setLocalMatchData(matchProfileData);
+    } else if (profileId && twoXMemeProfile) {
+      setLocalMatchData(twoXMemeProfile);
     }
-  }, [matchProfileData]);
+  }, [matchProfileData, profileId, twoXMemeProfile]);
 
   useEffect(() => {
-    if (matchProfileData) {
+    const userId = matchProfileData?.otherUserProfile?.userId ?? profileId;
+    if (userId) {
       viewProfileMutate({
         payload: {
           flow_name:
             route.params.type === 'pending'
               ? 'MATCH_REC_VIEW'
               : 'U1_MATCH_REC_VIEW',
-          other_user_ids: [matchProfileData.otherUserProfile.userId],
+          other_user_ids: [userId],
         },
       });
     }
-  }, [matchProfileData, route.params.type, viewProfileMutate]);
+  }, [matchProfileData, profileId, route.params.type, viewProfileMutate]);
 
   useFocusEffect(() => {
     handleComplimentNudge();

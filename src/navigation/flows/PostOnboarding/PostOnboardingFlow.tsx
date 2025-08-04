@@ -52,13 +52,7 @@ import {
   NotificationManager,
 } from '@managers';
 
-import {
-  BottomModal,
-  BottomModalRef,
-  BottomSheet,
-  BottomSheetProvider,
-  BottomSheetRef,
-} from '@components';
+import { BottomSheet, BottomSheetProvider, BottomSheetRef } from '@components';
 import { AppState, AppStateStatus, Modal, Platform, View } from 'react-native';
 
 import {
@@ -393,7 +387,6 @@ const screenConfig = [
 ] as const;
 
 const PostOnboardingFlow = () => {
-  const twoXMemeModalRef = useRef<BottomModalRef>(null);
   const surpriseGiftRef = useRef<BottomSheetRef>(null);
   const couponDetailsRef = useRef<BottomSheetRef>(null);
   const [showCouponModal, setShowCouponModal] = useState(false);
@@ -434,6 +427,7 @@ const PostOnboardingFlow = () => {
 
   const { mutate: initMutate } = useInitDataMutation();
   const [showResetModal, setShowResetModal] = useState(false);
+  const [showTwoXMemeModal, setShowTwoXMemeModal] = useState(false);
   const [showForceVerifyModal, setShowForceVerifyModal] = useState(false);
   const { mutate: androidPendingMutate } =
     useVerifyPendingAndroidPurchasesMutation({});
@@ -2701,7 +2695,7 @@ const PostOnboardingFlow = () => {
               }
             } else if (interventionData.type === 'TWO_X_MEMES') {
               if (interventionData.subtype === 'ACTIVATED') {
-                twoXMemeModalRef.current?.present();
+                setShowTwoXMemeModal(true);
               }
             } else if (interventionData.type === 'EDIT_PROFILE') {
               if (
@@ -3196,11 +3190,16 @@ const PostOnboardingFlow = () => {
             }}
           />
         </Modal>
-        <BottomModal ref={twoXMemeModalRef}>
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={showTwoXMemeModal}
+        >
           <TwoxProfilesActivatedModal
-            onDismiss={() => twoXMemeModalRef.current?.dismiss()}
+            onDismiss={() => setShowTwoXMemeModal(false)}
           />
-        </BottomModal>
+        </Modal>
         <BottomSheet
           ref={forceUpdateRef}
           autoClose={false}
