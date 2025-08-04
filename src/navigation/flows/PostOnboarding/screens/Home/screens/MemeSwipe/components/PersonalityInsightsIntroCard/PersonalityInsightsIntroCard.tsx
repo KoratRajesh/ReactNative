@@ -40,24 +40,26 @@ const PersonalityInsightsIntroCard = ({ isFirst }: Props) => {
 
   return (
     <View style={styles.mainWrapper}>
-      <View style={styles.wrapper}>
-        <FastImage
-          source={require('@images/meme-personality-insights/pi_card_bg.webp')}
-          style={styles.bgImage}
-        />
-        <View style={styles.contentWrapper}>
-          <StyledText style={styles.title} variant="b-ultra">
-            Meme science at work, decoding your personality...
-          </StyledText>
-          <AnimatedLottieView
-            cacheComposition
-            hardwareAccelerationAndroid
-            autoPlay={isFirst}
-            loop={false}
-            source={require('@lottie/personality-insights/countdown.json')}
-            style={styles.lottie}
-            onAnimationFinish={onAnimationFinish}
+      <View style={styles.mainWrapper}>
+        <View style={styles.wrapper}>
+          <FastImage
+            source={require('@images/meme-personality-insights/pi_card_bg.webp')}
+            style={styles.bgImage}
           />
+          <View style={styles.contentWrapper}>
+            <StyledText style={styles.title} variant="b-ultra">
+              Meme science at work, decoding your personality...
+            </StyledText>
+            <AnimatedLottieView
+              cacheComposition
+              hardwareAccelerationAndroid
+              autoPlay={isFirst}
+              loop={false}
+              source={require('@lottie/personality-insights/countdown.json')}
+              style={styles.lottie}
+              onAnimationFinish={onAnimationFinish}
+            />
+          </View>
         </View>
       </View>
     </View>
