@@ -81,7 +81,19 @@ public class MobileFaceNetModule  {
     private int newlySavedImages = 0;
     private Context context;
     private ImageProcessingDbHelper dbHelper; // Single instance for the module
-    private final Object dbHelperLock = new Object(); // For thread-safe database operations    
+    private final Object dbHelperLock = new Object(); // For thread-safe database operations
+    
+    // Variables to track ongoing comparison operations
+    private final AtomicBoolean isComparisonRunning = new AtomicBoolean(false);
+    private final AtomicBoolean shouldCancelComparison = new AtomicBoolean(false);
+    private ExecutorService currentProducerExecutor;
+    private ExecutorService currentConsumerExecutor;
+    private ExecutorService currentEmbeddingExecutor;
+    private List<CompletableFuture<Void>> currentProducerFutures;
+    private List<CompletableFuture<Void>> currentConsumerFutures;
+    private CompletableFuture<Void> currentResultProcessorFuture;
+    private BlockingQueue<ImageProcessingTask> currentTaskQueue;
+    private BlockingQueue<ProcessingResult> currentResultQueue;    
     // Producer-Consumer Architecture Data Structures
     public static class ImageProcessingTask {
         public final String imagePath;
@@ -780,6 +792,16 @@ public class MobileFaceNetModule  {
             promise.reject("MODEL_NOT_INITIALIZED", "MobileFaceNet model failed to initialize. Please check logs for initialization errors.", null);
             return;
         }
+        
+        // Check if comparison is already running
+        if (!isComparisonRunning.compareAndSet(false, true)) {
+            promise.reject("COMPARISON_RUNNING", "Face comparison is already in progress. Please wait for it to complete or call stopComparison() to cancel.", null);
+            return;
+        }
+        
+        // Reset cancellation flag
+        shouldCancelComparison.set(false);
+        
         previouslySavedImages = 0;
         newlySavedImages = 0;
         // String tableName = "processed_" + generateMd5(providedImagePath);
@@ -834,13 +856,13 @@ public class MobileFaceNetModule  {
             ProgressTracker progressTracker = new ProgressTracker(imagePaths.size());
 
             // Setup queues with bounded capacity for backpressure
-            BlockingQueue<ImageProcessingTask> taskQueue = new ArrayBlockingQueue<>(config.taskQueueSize);
-            BlockingQueue<ProcessingResult> resultQueue = new ArrayBlockingQueue<>(config.resultQueueSize);
+            currentTaskQueue = new ArrayBlockingQueue<>(config.taskQueueSize);
+            currentResultQueue = new ArrayBlockingQueue<>(config.resultQueueSize);
 
             // Setup thread pools
-            ExecutorService producerExecutor = Executors.newFixedThreadPool(config.numProducers);
-            ExecutorService consumerExecutor = Executors.newFixedThreadPool(config.numConsumers);
-            ExecutorService embeddingExecutor = Executors.newFixedThreadPool(config.numEmbeddingWorkers);
+            currentProducerExecutor = Executors.newFixedThreadPool(config.numProducers);
+            currentConsumerExecutor = Executors.newFixedThreadPool(config.numConsumers);
+            currentEmbeddingExecutor = Executors.newFixedThreadPool(config.numEmbeddingWorkers);
 
             // Emit initial progress event
             WritableMap initialProgressData = Arguments.createMap();
@@ -854,25 +876,25 @@ public class MobileFaceNetModule  {
 
             try {
                 // Start producers
-                List<CompletableFuture<Void>> producerFutures = startProducers(
-                        imagePaths, taskQueue, config);
-                CompletableFuture<Void> allProducersDone = CompletableFuture.allOf(producerFutures.toArray(new CompletableFuture[0]));
+                currentProducerFutures = startProducers(
+                        imagePaths, currentTaskQueue, config);
+                CompletableFuture<Void> allProducersDone = CompletableFuture.allOf(currentProducerFutures.toArray(new CompletableFuture[0]));
 
                 // Start consumers
-                List<CompletableFuture<Void>> consumerFutures = startConsumers(
-                        taskQueue, resultQueue, consumerExecutor, embeddingExecutor, progressTracker, config, providedFaceEmbeddings);
-                CompletableFuture<Void> allConsumersDone = CompletableFuture.allOf(consumerFutures.toArray(new CompletableFuture[0]));
+                currentConsumerFutures = startConsumers(
+                        currentTaskQueue, currentResultQueue, currentConsumerExecutor, currentEmbeddingExecutor, progressTracker, config, providedFaceEmbeddings);
+                CompletableFuture<Void> allConsumersDone = CompletableFuture.allOf(currentConsumerFutures.toArray(new CompletableFuture[0]));
 
                 // Start result processor
-                CompletableFuture<Void> resultProcessorFuture = startResultProcessor(
-                        resultQueue, embeddingExecutor, progressTracker, providedFaceEmbeddings, config);
+                currentResultProcessorFuture = startResultProcessor(
+                        currentResultQueue, currentEmbeddingExecutor, progressTracker, providedFaceEmbeddings, config);
 
                 // Wait for producers to finish and then send poison pills to consumers
                 allProducersDone.thenRun(() -> {
                     try {
                         System.out.println(">> All producers have finished. Posting poison pills for consumers.");
                         for (int i = 0; i < config.numConsumers; i++) {
-                            taskQueue.put(new ImageProcessingTask(null, -1, -1)); // Poison pill
+                            currentTaskQueue.put(new ImageProcessingTask(null, -1, -1)); // Poison pill
                         }
                     } catch (InterruptedException e) {
                         Thread.currentThread().interrupt();
@@ -883,14 +905,14 @@ public class MobileFaceNetModule  {
                 allConsumersDone.thenRun(() -> {
                     try {
                         System.out.println(">> All consumers have finished. Posting poison pill for result processor.");
-                        resultQueue.put(new ProcessingResult(null, -1, null, null, 0, false, "POISON_PILL", 0, 0));
+                        currentResultQueue.put(new ProcessingResult(null, -1, null, null, 0, false, "POISON_PILL", 0, 0));
                     } catch (InterruptedException e) {
                         Thread.currentThread().interrupt();
                     }
                 });
 
                 // Wait for the entire pipeline to complete
-                resultProcessorFuture.get(600, TimeUnit.SECONDS);
+                currentResultProcessorFuture.get(600, TimeUnit.SECONDS);
 
                 System.out.println(
                         ">>compare--Producer-consumer processing completed for " + imagePaths.size() + " images");
@@ -900,7 +922,9 @@ public class MobileFaceNetModule  {
                 e.printStackTrace();
             } finally {
                 // Shutdown executors
-                shutdownExecutors(producerExecutor, consumerExecutor, embeddingExecutor);
+                shutdownExecutors(currentProducerExecutor, currentConsumerExecutor, currentEmbeddingExecutor);
+                // Reset comparison state
+                isComparisonRunning.set(false);
             }
 
             // Get final results
@@ -974,6 +998,9 @@ public class MobileFaceNetModule  {
             errorData.putString("error", e.getMessage());
             emitProgressEvent("FaceComparisonError", errorData);
             promise.reject("COMPARISON_ERROR", e.getMessage(), e);
+        } finally {
+            // Ensure comparison state is reset even if there was an error
+            isComparisonRunning.set(false);
         }
     }
 
@@ -990,6 +1017,12 @@ public class MobileFaceNetModule  {
             CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
                 try {
                     for (int j = producerId; j < imagePaths.size(); j += config.numProducers) {
+                        // Check for cancellation
+                        if (shouldCancelComparison.get() || Thread.currentThread().isInterrupted()) {
+                            System.out.println("Producer " + producerId + " cancelled");
+                            break;
+                        }
+                        
                         ImagePathWithTimestamp imagePathWithTimestamp = imagePaths.get(j);
                         ImageProcessingTask task = new ImageProcessingTask(
                                 imagePathWithTimestamp.imagePath, j, imagePathWithTimestamp.timestamp);
@@ -1026,6 +1059,12 @@ public class MobileFaceNetModule  {
             CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
                 try {
                     while (true) {
+                        // Check for cancellation before processing
+                        if (shouldCancelComparison.get() || Thread.currentThread().isInterrupted()) {
+                            System.out.println("Consumer " + consumerId + " cancelled");
+                            break;
+                        }
+                        
                         ImageProcessingTask task;
                         try {
                             // Block until a task is available
@@ -1080,6 +1119,12 @@ public class MobileFaceNetModule  {
         return CompletableFuture.runAsync(() -> {
             try {
                 while (true) {
+                    // Check for cancellation before processing
+                    if (shouldCancelComparison.get() || Thread.currentThread().isInterrupted()) {
+                        System.out.println("Result processor cancelled");
+                        break;
+                    }
+                    
                     ProcessingResult result;
                     try {
                         result = resultQueue.take();
@@ -1140,6 +1185,12 @@ public class MobileFaceNetModule  {
         Bitmap matchedFaceBitmap = null;
 
         System.out.println(">>Starting to process image task: " + task.imagePath);
+
+        // Check for cancellation before processing
+        if (shouldCancelComparison.get() || Thread.currentThread().isInterrupted()) {
+            return new ProcessingResult(task.imagePath, task.index, null, null,
+                    System.currentTimeMillis() - startTime, false, "Processing cancelled", 0.0f, task.photoTimestamp);
+        }
 
         try {
             // Step 1: Load image
@@ -1956,6 +2007,9 @@ public class MobileFaceNetModule  {
     // @ReactMethod
     public void cleanup() {
         try {
+            // Stop any ongoing comparison first
+            stopComparison();
+            
             // Cleanup face detector
             cleanupFaceDetector();
 
@@ -1973,6 +2027,109 @@ public class MobileFaceNetModule  {
             System.out.println("MobileFaceNetModule cleanup completed");
         } catch (Exception e) {
             System.err.println("Error during cleanup: " + e.getMessage());
+        }
+    }
+    
+    /**
+     * Check if face comparison is currently running
+     */
+    public boolean isComparisonRunning() {
+        return isComparisonRunning.get();
+    }
+    
+    /**
+     * Stops all ongoing operations started by the compare method
+     */
+    public void stopComparison() {
+        System.out.println(">>stopComparison called - attempting to cancel all ongoing operations");
+        
+        try {
+            // Set cancellation flag
+            shouldCancelComparison.set(true);
+            
+            // Cancel all futures
+            if (currentProducerFutures != null) {
+                System.out.println(">>Cancelling " + currentProducerFutures.size() + " producer futures");
+                for (CompletableFuture<Void> future : currentProducerFutures) {
+                    if (future != null && !future.isDone()) {
+                        future.cancel(true);
+                    }
+                }
+            }
+            
+            if (currentConsumerFutures != null) {
+                System.out.println(">>Cancelling " + currentConsumerFutures.size() + " consumer futures");
+                for (CompletableFuture<Void> future : currentConsumerFutures) {
+                    if (future != null && !future.isDone()) {
+                        future.cancel(true);
+                    }
+                }
+            }
+            
+            if (currentResultProcessorFuture != null && !currentResultProcessorFuture.isDone()) {
+                System.out.println(">>Cancelling result processor future");
+                currentResultProcessorFuture.cancel(true);
+            }
+            
+            // Shutdown executors immediately
+            if (currentProducerExecutor != null && !currentProducerExecutor.isShutdown()) {
+                System.out.println(">>Shutting down producer executor");
+                currentProducerExecutor.shutdownNow();
+            }
+            
+            if (currentConsumerExecutor != null && !currentConsumerExecutor.isShutdown()) {
+                System.out.println(">>Shutting down consumer executor");
+                currentConsumerExecutor.shutdownNow();
+            }
+            
+            if (currentEmbeddingExecutor != null && !currentEmbeddingExecutor.isShutdown()) {
+                System.out.println(">>Shutting down embedding executor");
+                currentEmbeddingExecutor.shutdownNow();
+            }
+            
+            // Clear queues to unblock any waiting threads
+            if (currentTaskQueue != null) {
+                System.out.println(">>Clearing task queue (" + currentTaskQueue.size() + " items)");
+                currentTaskQueue.clear();
+                // Add poison pills to unblock consumers
+                try {
+                    for (int i = 0; i < 10; i++) { // Add multiple poison pills to ensure all consumers get one
+                        currentTaskQueue.offer(new ImageProcessingTask(null, -1, -1));
+                    }
+                } catch (Exception e) {
+                    System.err.println(">>Error adding poison pills to task queue: " + e.getMessage());
+                }
+            }
+            
+            if (currentResultQueue != null) {
+                System.out.println(">>Clearing result queue (" + currentResultQueue.size() + " items)");
+                currentResultQueue.clear();
+                // Add poison pill to unblock result processor
+                try {
+                    currentResultQueue.offer(new ProcessingResult(null, -1, null, null, 0, false, "POISON_PILL", 0, 0));
+                } catch (Exception e) {
+                    System.err.println(">>Error adding poison pill to result queue: " + e.getMessage());
+                }
+            }
+            
+            // Reset state
+            isComparisonRunning.set(false);
+            
+            // Emit cancellation event
+            WritableMap cancelData = Arguments.createMap();
+            cancelData.putString("status", "cancelled");
+            cancelData.putString("message", "Face comparison was cancelled");
+            emitProgressEvent("FaceComparisonCancelled", cancelData);
+            
+            System.out.println(">>stopComparison completed successfully");
+            
+        } catch (Exception e) {
+            System.err.println(">>Error in stopComparison: " + e.getMessage());
+            e.printStackTrace();
+        } finally {
+            // Ensure state is reset even if there was an error
+            isComparisonRunning.set(false);
+            shouldCancelComparison.set(false);
         }
     }
     public void getFilePath(String uriString, Promise promise) {

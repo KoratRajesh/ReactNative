@@ -48,6 +48,14 @@ public class MobileFaceNetImpl: NSObject {
   private var resultQueue: DispatchQueue?
   private var processingGroup: DispatchGroup?
   private var shouldStopProcessing = false
+  
+  // MARK: - Cancellation and State Tracking
+  private var _isComparisonRunning = false
+  private var shouldCancelComparison = false
+  private let comparisonStateLock = NSLock()
+  private var currentProducerTasks: [DispatchWorkItem] = []
+  private var currentConsumerTasks: [DispatchWorkItem] = []
+  private var currentResultProcessorTask: DispatchWorkItem?
 
 
 
@@ -210,7 +218,108 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
             print(">>Error clearing ObjectBox database: \(error)")
         }
     }
+    
+    // MARK: - Comparison Control Methods
+    
+    /**
+     * Check if face comparison is currently running
+     */
+    func isComparisonRunning() -> Bool {
+        comparisonStateLock.lock()
+        defer { comparisonStateLock.unlock() }
+        return _isComparisonRunning
+    }
+    
+    /**
+     * Stops all ongoing operations started by the compare method
+     */
+    func stopComparison() {
+        print(">>stopComparison called - attempting to cancel all ongoing operations")
+        
+        comparisonStateLock.lock()
+        defer { comparisonStateLock.unlock() }
+        
+        // Set cancellation flags
+        shouldCancelComparison = true
+        shouldStopProcessing = true
+        
+        // Cancel all current dispatch work items
+        currentProducerTasks.forEach { workItem in
+            if !workItem.isCancelled {
+                workItem.cancel()
+            }
+        }
+        
+        currentConsumerTasks.forEach { workItem in
+            if !workItem.isCancelled {
+                workItem.cancel()
+            }
+        }
+        
+        if let resultProcessorTask = currentResultProcessorTask, !resultProcessorTask.isCancelled {
+            resultProcessorTask.cancel()
+        }
+        
+        // Clear work item arrays
+        currentProducerTasks.removeAll()
+        currentConsumerTasks.removeAll()
+        currentResultProcessorTask = nil
+        
+        // Clear queues to unblock waiting operations
+        taskQueue?.clear()
+        
+        // Signal all semaphores to unblock waiting threads
+        for _ in 0..<10 { // Signal multiple times to ensure all waiters are unblocked
+            taskAvailableSemaphore.signal()
+            resultAvailableSemaphore.signal()
+        }
+        
+        // Reset state
+        _isComparisonRunning = false
+        
+        // Emit cancellation event
+        let cancelData: [String: Any] = [
+            "status": "cancelled",
+            "message": "Face comparison was cancelled"
+        ]
+        emitProgressEvent(eventName: "FaceComparisonCancelled", data: cancelData)
+        
+        print(">>stopComparison completed successfully")
+    }
+    
+    /**
+     * Reset cancellation state (called at start of new comparison)
+     */
+    private func resetCancellationState() {
+        comparisonStateLock.lock()
+        defer { comparisonStateLock.unlock() }
+        
+        shouldCancelComparison = false
+        shouldStopProcessing = false
+        currentProducerTasks.removeAll()
+        currentConsumerTasks.removeAll()
+        currentResultProcessorTask = nil
+    }
   func compare(providedImagePath: String) -> [String: Any] {
+      // Check if comparison is already running
+      comparisonStateLock.lock()
+      if _isComparisonRunning {
+          comparisonStateLock.unlock()
+          return buildErrorResponse(error: "Face comparison is already in progress. Please wait for it to complete or call stopComparison() to cancel.")
+      }
+      _isComparisonRunning = true
+      comparisonStateLock.unlock()
+      
+      // Ensure state is reset when function exits (equivalent to finally)
+      defer {
+          comparisonStateLock.lock()
+          _isComparisonRunning = false
+          comparisonStateLock.unlock()
+      }
+      
+      // Reset cancellation state
+      resetCancellationState()
+      
       do {
           let startTime = Date()
           
@@ -319,10 +428,18 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
   ) {
       guard let processingGroup = processingGroup else { return }
       
+      // Clear previous work items
+      comparisonStateLock.lock()
+      currentProducerTasks.removeAll()
+      currentConsumerTasks.removeAll()
+      currentResultProcessorTask = nil
+      comparisonStateLock.unlock()
+      
       // Start producers
       for i in 0..<config.numProducers {
           processingGroup.enter()
-          DispatchQueue.global(qos: .userInitiated).async {
+          let producerWorkItem = DispatchWorkItem { [weak self] in
+              guard let self = self else { return }
               self.produceTasks2(
                   imagePathsWithTimestamps: imagePathsWithTimestamps,
                   producerId: i,
@@ -331,12 +448,19 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
               print("producer \(i) completed leaving")
               processingGroup.leave()
           }
+          
+          comparisonStateLock.lock()
+          currentProducerTasks.append(producerWorkItem)
+          comparisonStateLock.unlock()
+          
+          DispatchQueue.global(qos: .userInitiated).async(execute: producerWorkItem)
       }
       
       // Start consumers
       for i in 0..<config.numConsumers {
           processingGroup.enter()
-          DispatchQueue.global(qos: .userInitiated).async {
+          let consumerWorkItem = DispatchWorkItem { [weak self] in
+              guard let self = self else { return }
               self.consumeTasks2(
                   consumerId: i,
                   providedFaceEmbeddings: providedFaceEmbeddings
@@ -344,15 +468,28 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
               print("consumer \(i) completed leaving")
               processingGroup.leave()
           }
+          
+          comparisonStateLock.lock()
+          currentConsumerTasks.append(consumerWorkItem)
+          comparisonStateLock.unlock()
+          
+          DispatchQueue.global(qos: .userInitiated).async(execute: consumerWorkItem)
       }
       
       // Start result processor
       processingGroup.enter()
-      DispatchQueue.global(qos: .userInitiated).async {
-        print("processing results")
+      let resultProcessorWorkItem = DispatchWorkItem { [weak self] in
+          guard let self = self else { return }
+          print("processing results")
           self.processResults(providedFaceEmbeddings: providedFaceEmbeddings)
           processingGroup.leave()
       }
+      
+      comparisonStateLock.lock()
+      currentResultProcessorTask = resultProcessorWorkItem
+      comparisonStateLock.unlock()
+      
+      DispatchQueue.global(qos: .userInitiated).async(execute: resultProcessorWorkItem)
   }
   
   private func produceTasks2(
@@ -362,8 +499,9 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
 ) {
     
     for i in stride(from: producerId, to: imagePathsWithTimestamps.count, by: numProducers) {
-        guard !shouldStopProcessing || !(totalImagesProcessed >= totalImagesToProcess) else { 
-            print("Producer \(producerId) stopped due to shouldStopProcessing")
+        // Check for cancellation
+        if shouldCancelComparison || shouldStopProcessing || totalImagesProcessed >= totalImagesToProcess {
+            print("Producer \(producerId) stopped due to cancellation or completion")
             break 
         }
         
@@ -398,12 +536,18 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
 
 private func consumeTasks2(consumerId: Int, providedFaceEmbeddings: [Float]) {
     
-    while !shouldStopProcessing {
+    while !shouldStopProcessing && !shouldCancelComparison {
+        // Check for cancellation before processing
+        if shouldCancelComparison || shouldStopProcessing {
+            print("Consumer \(consumerId) stopped due to cancellation")
+            break
+        }
+        
         // Get task from bounded queue with timeout
         guard let task = taskQueue?.dequeue(timeout: .now() + 1.0) else {
             print("totalImagesProcessed", totalImagesProcessed,totalImagesToProcess)
             
-            if shouldStopProcessing || totalImagesProcessed >= totalImagesToProcess {
+            if shouldStopProcessing || shouldCancelComparison || totalImagesProcessed >= totalImagesToProcess {
                 break
             }
             continue
@@ -868,11 +1012,17 @@ private func processImageTask2(_ task: ImageProcessingTask, providedFaceEmbeddin
   }
   
   private func processResults(providedFaceEmbeddings: [Float]) {
-      while !shouldStopProcessing  {
+      while !shouldStopProcessing && !shouldCancelComparison {
+          // Check for cancellation before processing
+          if shouldCancelComparison || shouldStopProcessing {
+              print("Result processor stopped due to cancellation")
+              break
+          }
+          
           // Wait for available result
           if resultAvailableSemaphore.wait(timeout: .now() + 1.0) == .timedOut {
               // Check if we should stop
-              if shouldStopProcessing || totalImagesProcessed >= totalImagesToProcess {
+              if shouldStopProcessing || shouldCancelComparison || totalImagesProcessed >= totalImagesToProcess {
                   print("result processor stopped due to shouldStopProcessing or totalImagesProcessed >= totalImagesToProcess")
                   break
               }
@@ -1165,5 +1315,16 @@ final class BoundedBlockingQueue<T> {
             result = queue.isEmpty
         }
         return result
+    }
+    
+    func clear() {
+        accessQueue.async(flags: .barrier) {
+            let itemCount = self.queue.count
+            self.queue.removeAll()
+            // Signal space semaphore for each removed item
+            for _ in 0..<itemCount {
+                self.spaceSemaphore.signal()
+            }
+        }
     }
 }

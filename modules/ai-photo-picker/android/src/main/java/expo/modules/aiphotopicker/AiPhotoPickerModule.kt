@@ -150,8 +150,16 @@ class AiPhotoPickerModule : Module() {
        
        module.compare(image1, promise)
     }
-
-
+    
+    AsyncFunction("stopComparison") {
+      val module = getMobileFaceNetModule()
+      module.stopComparison()
+    }
+    
+    AsyncFunction("isComparisonRunning") { promise: Promise ->
+      val module = getMobileFaceNetModule()
+      promise.resolve(module.isComparisonRunning())
+    }
 
   }
 }

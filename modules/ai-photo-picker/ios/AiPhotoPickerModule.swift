@@ -44,6 +44,14 @@ public class AiPhotoPickerModule: Module {
     AsyncFunction("clearObjectBoxDatabase") {
         mobileFaceNet.clearObjectBoxDatabase()
     }
+    
+    AsyncFunction("stopComparison") {
+        mobileFaceNet.stopComparison()
+    }
+    
+    AsyncFunction("isComparisonRunning") { () -> Bool in
+        return mobileFaceNet.isComparisonRunning()
+    }
 
   }
 }

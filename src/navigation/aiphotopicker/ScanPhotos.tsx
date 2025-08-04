@@ -312,6 +312,12 @@ const usePhotoProcessing = (referenceImage: string) => {
       }
     };
     getPhotos();
+    return async () => {
+      const isComparisonRunning = await AiPhotoPickerModule.isComparisonRunning();
+      if (isComparisonRunning) {
+        AiPhotoPickerModule.stopComparison();
+      }
+    }
   }, [referenceImage, firstEventReceived]);
 
   return {
@@ -1092,6 +1098,9 @@ const GridComponent = React.memo(({
 
   const navigateToMediaPicker = useCallback(async () => {
     try {
+      if (await AiPhotoPickerModule.isComparisonRunning()) {
+        AiPhotoPickerModule.stopComparison();
+      }
       const assets = await Promise.all(
         selectedPhotos.map(async photo => {
           const dimensions = await Image.getSize(photo);

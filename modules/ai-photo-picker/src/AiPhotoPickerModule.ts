@@ -41,6 +41,8 @@ declare class AiPhotoPickerModule extends NativeModule<AiPhotoPickerModuleEvents
   expirePhotoPickerCache: () => void;
   clearObjectBoxDatabase: () => void;
   saveBitmapTolocal: (image: string) => Promise<string>;
+  stopComparison: () => Promise<void>;
+  isComparisonRunning: () => Promise<boolean>;
 }
 
 // This call loads the native module object from the JSI.
