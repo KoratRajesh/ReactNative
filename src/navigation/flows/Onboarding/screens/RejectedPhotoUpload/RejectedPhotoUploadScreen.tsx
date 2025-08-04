@@ -11,7 +11,7 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
   });
 
   const navigateToCSChatRoom = (rejectedMessageText: string) => {
-    navigation.navigate('CsAdminMessages', {
+    navigation.navigate('CsAdminMessagesOnboarding', {
       messageList: [{ type: 'text', content: rejectedMessageText }],
     });
   };

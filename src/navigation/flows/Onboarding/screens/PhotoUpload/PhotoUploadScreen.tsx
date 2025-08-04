@@ -11,7 +11,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
     onSelectPhotos,
     isOnboarding,
   }) => {
-    navigation.navigate('MediaPicker', {
+    navigation.navigate('MediaPickerOnboarding', {
       maxLimit,
       onSelectPhotos,
       isOnboarding,
@@ -42,7 +42,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
   };
 
   const navigateToCameraCapture = (callback: (uri: string) => void) => {
-    navigation.navigate('CameraCapture', { callback: callback });
+    navigation.navigate('CameraCaptureOnboarding', { callback: callback });
   };
 
   return (

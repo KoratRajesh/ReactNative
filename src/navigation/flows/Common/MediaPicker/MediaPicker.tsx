@@ -578,6 +578,7 @@ const MediaPicker = () => {
                 data={assets}
                 fetchMoreItems={fetchMoreItems}
                 isFetchingNextPage={isFetchingNextPage}
+                isOnboarding={isOnboarding}
                 maxLimit={maxLimit}
                 selectedItems={selectedItems}
                 setAlbum={setSelectedAlbum}

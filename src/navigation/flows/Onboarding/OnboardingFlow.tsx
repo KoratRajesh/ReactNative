@@ -4,12 +4,14 @@ import {
   AddPromptsScreen,
   AgeBlockerScreen,
   AgeFormScreen,
+  AppIntroVideoScreen,
   ArtistPreferencesScreen,
   CameraCaptureScreen,
   CsAdminMessagesScreen,
   DatingIntentionScreen,
   GenderFormScreen,
   IncognitoScreen,
+  IntroVibeCheckScreen,
   LocationBlockerScreen,
   MatchPreferencesInitScreen,
   MatchPreferencesScreen,
@@ -28,11 +30,9 @@ import {
   ProfessionScreen,
   PromptsScreen,
   RejectedPhotoUploadScreen,
+  SchmoozeIntroScreen,
   SchmoozerScreen,
   WatchlistPreferencesScreen,
-  SchmoozeIntroScreen,
-  IntroVibeCheckScreen,
-  AppIntroVideoScreen,
 } from './screens';
 import { AlbumPickerScreen, MediaPicker } from '../Common';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -164,9 +164,9 @@ const OnboardingFlow = ({ onComplete }: Props) => {
             }, 1000);
             const routesToNavigateToPhotoUpload = [
               'RejectedPhotoUpload',
-              'CameraCapture',
-              'MediaPicker',
-              'AlbumPicker',
+              'CameraCaptureOnboarding',
+              'MediaPickerOnboarding',
+              'AlbumPickerOnboarding',
             ];
             if (routesToNavigateToPhotoUpload.includes(lastRouteName)) {
               navigation.navigate('PhotoUpload', {
@@ -259,7 +259,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
             />
             <OnboardingFlowStack.Screen
               component={CameraCaptureScreen}
-              name="CameraCapture"
+              name="CameraCaptureOnboarding"
             />
             <OnboardingFlowStack.Screen
               component={LocationBlockerScreen}
@@ -353,11 +353,11 @@ const OnboardingFlow = ({ onComplete }: Props) => {
             />
             <OnboardingFlowStack.Screen
               component={MediaPicker}
-              name="MediaPicker"
+              name="MediaPickerOnboarding"
             />
             <OnboardingFlowStack.Screen
               component={AlbumPickerScreen}
-              name="AlbumPicker"
+              name="AlbumPickerOnboarding"
             />
             <OnboardingFlowStack.Screen
               component={PromptsScreen}
@@ -365,7 +365,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
             />
             <OnboardingFlowStack.Screen
               component={AddPromptsScreen}
-              name="AddPrompts"
+              name="AddPromptsOnboarding"
             />
             <OnboardingFlowStack.Screen
               component={SchmoozeIntroScreen}
@@ -388,7 +388,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
 
             <OnboardingFlowStack.Screen
               component={CsAdminMessagesScreen}
-              name="CsAdminMessages"
+              name="CsAdminMessagesOnboarding"
             />
 
             <OnboardingFlowStack.Screen

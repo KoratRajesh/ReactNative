@@ -30,7 +30,7 @@ const PromptsScreen = ({ navigation }: Props) => {
   const totalPrompts = userDetails?.prompts.length ?? 0;
   const buttonLabel = totalPrompts > 0 ? 'Continue' : 'Skip';
   const onPressEdit = (item: Prompt, index: number) => {
-    navigation.navigate('AddPrompts', {
+    navigation.navigate('AddPromptsOnboarding', {
       promt: item.prompt,
       index: index,
       response: item.response,
@@ -56,7 +56,7 @@ const PromptsScreen = ({ navigation }: Props) => {
           action: 'add_prompt',
         },
       });
-      navigation.navigate('AddPrompts', {
+      navigation.navigate('AddPromptsOnboarding', {
         promt: '',
         index: totalPrompts > 0 ? index : 0,
         response: '',

@@ -132,7 +132,6 @@ const DeepLinking = ({ children }: Props) => {
     const sessionId = AnalyticsManager.sessionId;
     const previousRouteName = routeNameRef.current?.name;
     const currentRouteName = navigationRef.current.getCurrentRoute()?.name;
-
     if (__DEV__ && screenFlowMap && !screenFlowMap[currentRouteName || '']) {
       console.error(
         `🚨 CRASH: Invalid route name "${currentRouteName}" - App will crash for debugging`

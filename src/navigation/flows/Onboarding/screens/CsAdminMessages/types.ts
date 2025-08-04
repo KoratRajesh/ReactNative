@@ -1,10 +1,10 @@
-import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
 import { CompositeScreenProps } from '@react-navigation/native';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { CsScreenStackParamList } from '../../types';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
 
 export type Props = CompositeScreenProps<
-  NativeStackScreenProps<CsScreenStackParamList, 'CsAdminMessages'>,
+  NativeStackScreenProps<CsScreenStackParamList, 'CsAdminMessagesOnboarding'>,
   NativeStackScreenProps<PostOnboardingFlowStackParamList>
 >;
 

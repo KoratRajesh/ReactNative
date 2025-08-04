@@ -31,6 +31,7 @@ import { FlatList } from 'react-native-gesture-handler';
 import { GalleryMediaItem } from '@hooks';
 import { Image } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { OnboardingFlowStackParamList } from '@navigation/flows/Onboarding/types';
 import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
 import { ReduceMotion } from 'react-native-reanimated';
 import { convertBase100ToHex } from '@utils';
@@ -49,6 +50,7 @@ type Props = {
     croppedUri?: string;
     scale?: number;
   };
+  isOnboarding: boolean;
 };
 
 interface ComponentProps {
@@ -188,7 +190,9 @@ const Component = memo<ComponentProps>(
   }
 );
 
-type NavProps = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
+type NavProps = NativeStackScreenProps<
+  PostOnboardingFlowStackParamList | OnboardingFlowStackParamList
+>;
 type NavigationProp = NavProps['navigation'];
 
 const COLOR = '#0D476E';
@@ -202,6 +206,7 @@ const MediaBottomSheet = ({
   currentSelectedItem,
   isFetchingNextPage,
   onSelectItem,
+  isOnboarding,
 }: Props) => {
   const bottomSheetIndex = useRef(0);
   const navigation = useNavigation<NavigationProp>();
@@ -285,12 +290,15 @@ const MediaBottomSheet = ({
               flex: 1,
             }}
             onPress={() => {
-              navigation.navigate('AlbumPicker', {
-                onSelectAlbum: (albumId, name) => {
-                  setAlbum(albumId);
-                  setAlbumName(name);
-                },
-              });
+              navigation.navigate(
+                isOnboarding ? 'AlbumPickerOnboarding' : 'AlbumPicker',
+                {
+                  onSelectAlbum: (albumId, name) => {
+                    setAlbum(albumId);
+                    setAlbumName(name);
+                  },
+                }
+              );
             }}
           >
             <StyledText

@@ -1,6 +1,7 @@
+import { Dispatch, SetStateAction } from 'react';
+
 import { CustomerSupportMessageList } from '@hooks/notificationCenter/useNotificationCenterQuery/types';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Dispatch, SetStateAction } from 'react';
 
 export interface Props {
   onComplete: () => void;
@@ -19,8 +20,8 @@ export const OnboardingFlowRoutes = [
   'AgeForm',
   'Profession',
   'PhotoUpload',
-  'MediaPicker',
-  'AlbumPicker',
+  'MediaPickerOnboarding',
+  'AlbumPickerOnboarding',
   'RejectedPhotoUpload',
   'Incognito',
   'ArtistPreferences',
@@ -30,7 +31,7 @@ export const OnboardingFlowRoutes = [
   'MatchPreferences',
   'DatingIntention',
   'Prompts',
-  'AddPrompts',
+  'AddPromptsOnboarding',
   'MemeVibe',
   'MemeLanguage',
   'MemePreferenceResults',
@@ -45,7 +46,9 @@ export const OnboardingFlowRoutes = [
 export type OnboardingFlowRoute = typeof OnboardingFlowRoutes[number];
 
 export type OnboardingFlowStackParamList = {
-  AlbumPicker: { onSelectAlbum: (albumId: string, albumName: string) => void };
+  AlbumPickerOnboarding: {
+    onSelectAlbum: (albumId: string, albumName: string) => void;
+  };
   AgeForm: undefined;
   AgeBlocker: {
     dobTs: string;
@@ -57,7 +60,7 @@ export type OnboardingFlowStackParamList = {
   Incognito: undefined;
   MatchPreferences: undefined;
   MatchPreferencesInit: undefined;
-  MediaPicker: {
+  MediaPickerOnboarding: {
     maxLimit: number;
     onSelectPhotos: (photos: string[]) => void;
     isOnboarding: boolean;
@@ -66,7 +69,7 @@ export type OnboardingFlowStackParamList = {
   MemePreferenceResults: undefined;
   DatingIntention: undefined;
   Prompts: undefined;
-  AddPrompts: {
+  AddPromptsOnboarding: {
     promt: string;
     response: string;
     index: number;
@@ -83,7 +86,7 @@ export type OnboardingFlowStackParamList = {
     header: string;
     city: string;
   };
-  CsAdminMessages: {
+  CsAdminMessagesOnboarding: {
     messageList: CustomerSupportMessageList;
   };
   OnboardingInit: undefined;
@@ -105,5 +108,5 @@ export type OnboardingFlowStackParamList = {
   AppIntroVideo: undefined;
   UnderageBlockerScreen: undefined;
   NotificationPermission: undefined;
-  CameraCapture: { callback: (uri: string) => void };
+  CameraCaptureOnboarding: { callback: (uri: string) => void };
 };
