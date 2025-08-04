@@ -10,9 +10,14 @@ import {
   useEffect,
   useMemo,
   useRef,
-  useState
+  useState,
 } from 'react';
-import { Animated, Dimensions, View } from 'react-native';
+import { Dimensions, View } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+} from 'react-native-reanimated';
 
 import { ProfileRatingIntroCard } from '@navigation/flows/PostOnboarding/screens/BehaviorScore/components';
 import type { MemeSwipeableItem, PromoSwipeableItem } from '@types';
@@ -51,121 +56,132 @@ export interface SwipeableHandle {
   doubleTap: () => void;
 }
 
-const CardStack = memo(({
-  list,
-  onSwipe,
-  onSharePress,
-  hideButtons,
-  onLongPress,
-  onTapHandleName,
-  openReferralSheet,
-  onPressMemeOfficerCard,
-}: Props) => {
-  const [isInitialRenderDone, setIsInitialRenderDone] = useState(false);
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      setIsInitialRenderDone(true);
-    }, 0);
-    return () => clearTimeout(timeout);
-  }, []);
-  const maxRenderedCardsCount = Math.min(list.length, MAX_RENDERED_MEMES);
-  const swipeHandlerData = useContext(SwipeHandlerProviderValueContext);
-  const playbackTimeMap = useRef(new Map<number, number>());
-  const swipeableRefs = useRef<
-    Record<string, React.RefObject<SwipeableHandle | null>>
-  >({});
+const CardStack = memo(
+  ({
+    list,
+    onSwipe,
+    onSharePress,
+    hideButtons,
+    onLongPress,
+    onTapHandleName,
+    openReferralSheet,
+    onPressMemeOfficerCard,
+  }: Props) => {
+    const [isInitialRenderDone, setIsInitialRenderDone] = useState(false);
+    useEffect(() => {
+      const timeout = setTimeout(() => {
+        setIsInitialRenderDone(true);
+      }, 0);
+      return () => clearTimeout(timeout);
+    }, []);
+    const maxRenderedCardsCount = Math.min(list.length, MAX_RENDERED_MEMES);
+    const swipeHandlerData = useContext(SwipeHandlerProviderValueContext);
+    const playbackTimeMap = useRef(new Map<number, number>());
+    const swipeableRefs = useRef<
+      Record<string, React.RefObject<SwipeableHandle | null>>
+    >({});
 
-  // Memoize callback generators to prevent recreation on each render
-  const createHandlers = useCallback((itemData: MemeSwipeableItem | PromoSwipeableItem) => {
-    const sharePressHandler = (showShareTextValue: boolean, showBlackBgShare: boolean) => {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.FeedScreen,
-        eventName: 'Share Button',
-        properties: {
-          memeId: itemData.id,
-          screen: 'Feed Screen',
-          showBlackBgShare,
-          showShareTextValue,
+    // Memoize callback generators to prevent recreation on each render
+    const createHandlers = useCallback(
+      (itemData: MemeSwipeableItem | PromoSwipeableItem) => {
+        const sharePressHandler = (
+          showShareTextValue: boolean,
+          showBlackBgShare: boolean
+        ) => {
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.FeedScreen,
+            eventName: 'Share Button',
+            properties: {
+              memeId: itemData.id,
+              screen: 'Feed Screen',
+              showBlackBgShare,
+              showShareTextValue,
+            },
+          });
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+          if (!itemData.isPromo) {
+            onSharePress({ ...itemData, screen: 'Feed Screen', flow: 'post' });
+          }
+        };
+
+        const onHandleNamePress = () => {
+          if (onTapHandleName && !itemData.isPromo) {
+            onTapHandleName(itemData);
+          }
+        };
+
+        const onPressKnowMore = () => {
+          if (onPressMemeOfficerCard && !itemData.isPromo) {
+            onPressMemeOfficerCard(itemData);
+          }
+        };
+
+        const longPressHandler = () => {
+          if (onLongPress && !itemData.isPromo) {
+            onLongPress(itemData);
+          }
+        };
+
+        const setTotalPlayBackTime = (time: number) => {
+          playbackTimeMap.current.set(itemData.id, time);
+        };
+
+        return {
+          sharePressHandler,
+          onHandleNamePress,
+          onPressKnowMore,
+          longPressHandler,
+          setTotalPlayBackTime,
+        };
+      },
+      [onSharePress, onTapHandleName, onPressMemeOfficerCard, onLongPress]
+    );
+
+    // Memoize button handlers to avoid recreation
+    const firstCardId = list[0]?.id;
+    const buttonHandlers = useMemo(
+      () => ({
+        onLolPress: () => {
+          swipeableRefs.current[firstCardId]?.current?.swipeRight();
         },
-      });
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      if (!itemData.isPromo) {
-        onSharePress({ ...itemData, screen: 'Feed Screen', flow: 'post' });
-      }
-    };
+        onMehPress: () => {
+          swipeableRefs.current[firstCardId]?.current?.swipeLeft();
+        },
+        onRelatePress: () => {
+          swipeableRefs.current[firstCardId]?.current?.doubleTap();
+        },
+      }),
+      [firstCardId]
+    );
 
-    const onHandleNamePress = () => {
-      if (onTapHandleName && !itemData.isPromo) {
-        onTapHandleName(itemData);
-      }
-    };
-
-    const onPressKnowMore = () => {
-      if (onPressMemeOfficerCard && !itemData.isPromo) {
-        onPressMemeOfficerCard(itemData);
-      }
-    };
-
-    const longPressHandler = () => {
-      if (onLongPress && !itemData.isPromo) {
-        onLongPress(itemData);
-      }
-    };
-
-    const setTotalPlayBackTime = (time: number) => {
-      playbackTimeMap.current.set(itemData.id, time);
-    };
-
-    return {
-      sharePressHandler,
-      onHandleNamePress,
-      onPressKnowMore,
-      longPressHandler,
-      setTotalPlayBackTime,
-    };
-  }, [onSharePress, onTapHandleName, onPressMemeOfficerCard, onLongPress]);
-
-  // Memoize button handlers to avoid recreation
-  const firstCardId = list[0]?.id;
-  const buttonHandlers = useMemo(() => ({
-    onLolPress: () => {
-      swipeableRefs.current[firstCardId]?.current?.swipeRight();
-    },
-    onMehPress: () => {
-      swipeableRefs.current[firstCardId]?.current?.swipeLeft();
-    },
-    onRelatePress: () => {
-      swipeableRefs.current[firstCardId]?.current?.doubleTap();
-    },
-  }), [firstCardId]);
-
-  // Memoize the slice of cards to render
-  const cardsToRender = useMemo(() =>
-    list.slice(0, maxRenderedCardsCount),
-    [list, maxRenderedCardsCount]
-  );
-  return (
-    <View style={styles.wrapper}>
-      {cardsToRender.map((itemData, index) => (
-        <MemoizedCard
-          key={itemData.id}
-          buttonHandlers={buttonHandlers}
-          createHandlers={createHandlers}
-          hideButtons={hideButtons ?? false}
-          index={index}
-          isFirstCard={Boolean(isInitialRenderDone && index === 0)}
-          itemData={itemData}
-          maxRenderedCardsCount={maxRenderedCardsCount}
-          openReferralSheet={openReferralSheet}
-          playbackTimeMap={playbackTimeMap}
-          swipeHandlerData={swipeHandlerData ?? { isSwiping: false }}
-          swipeableRefs={swipeableRefs}
-          onSwipe={onSwipe}
-        />
-      ))}
-    </View>
-  );
-});
+    // Memoize the slice of cards to render
+    const cardsToRender = useMemo(
+      () => list.slice(0, maxRenderedCardsCount),
+      [list, maxRenderedCardsCount]
+    );
+    return (
+      <View style={styles.wrapper}>
+        {cardsToRender.map((itemData, index) => (
+          <MemoizedCard
+            key={itemData.id}
+            buttonHandlers={buttonHandlers}
+            createHandlers={createHandlers}
+            hideButtons={hideButtons ?? false}
+            index={index}
+            isFirstCard={Boolean(isInitialRenderDone && index === 0)}
+            itemData={itemData}
+            maxRenderedCardsCount={maxRenderedCardsCount}
+            openReferralSheet={openReferralSheet}
+            playbackTimeMap={playbackTimeMap}
+            swipeHandlerData={swipeHandlerData ?? { isSwiping: false }}
+            swipeableRefs={swipeableRefs}
+            onSwipe={onSwipe}
+          />
+        ))}
+      </View>
+    );
+  }
+);
 
 const CardStackWithSwipeHandler = (props: Props) => {
   return (
@@ -178,197 +194,246 @@ const CardStackWithSwipeHandler = (props: Props) => {
 export default CardStackWithSwipeHandler;
 
 // Memoized individual card component to prevent re-rendering
-const MemoizedCard = memo(({
-  itemData,
-  index,
-  isFirstCard,
-  hideButtons,
-  swipeHandlerData,
-  buttonHandlers,
-  openReferralSheet,
-  onSwipe,
-  playbackTimeMap,
-  swipeableRefs,
-  maxRenderedCardsCount,
-  createHandlers,
-}: {
-  itemData: MemeSwipeableItem | PromoSwipeableItem;
-  index: number;
-  isFirstCard: boolean;
-  hideButtons: boolean;
-  swipeHandlerData: { isSwiping?: boolean };
-  buttonHandlers: { onLolPress: () => void; onMehPress: () => void; onRelatePress: () => void };
-  openReferralSheet: () => void;
-  onSwipe: (args: { action: MemeSwipeAction; data: MemeSwipeableItem | PromoSwipeableItem; shownAt: Date; videoPlaybackTime?: number }) => void;
-  playbackTimeMap: React.MutableRefObject<Map<number, number>>;
-  swipeableRefs: React.MutableRefObject<Record<string, React.RefObject<SwipeableHandle | null>>>;
-  maxRenderedCardsCount: number;
-  createHandlers: (itemData: MemeSwipeableItem | PromoSwipeableItem) => { sharePressHandler: (a: boolean, b: boolean) => void; onHandleNamePress: () => void; onPressKnowMore: () => void; longPressHandler: () => void; setTotalPlayBackTime: (time: number) => void };
-}) => {
-  const handlers = useMemo(() => createHandlers(itemData), [createHandlers, itemData]);
-  const { sharePressHandler, onHandleNamePress, onPressKnowMore, longPressHandler, setTotalPlayBackTime } = handlers;
+const MemoizedCard = memo(
+  ({
+    itemData,
+    index,
+    isFirstCard,
+    hideButtons,
+    swipeHandlerData,
+    buttonHandlers,
+    openReferralSheet,
+    onSwipe,
+    playbackTimeMap,
+    swipeableRefs,
+    maxRenderedCardsCount,
+    createHandlers,
+  }: {
+    itemData: MemeSwipeableItem | PromoSwipeableItem;
+    index: number;
+    isFirstCard: boolean;
+    hideButtons: boolean;
+    swipeHandlerData: { isSwiping?: boolean };
+    buttonHandlers: {
+      onLolPress: () => void;
+      onMehPress: () => void;
+      onRelatePress: () => void;
+    };
+    openReferralSheet: () => void;
+    onSwipe: (args: {
+      action: MemeSwipeAction;
+      data: MemeSwipeableItem | PromoSwipeableItem;
+      shownAt: Date;
+      videoPlaybackTime?: number;
+    }) => void;
+    playbackTimeMap: React.MutableRefObject<Map<number, number>>;
+    swipeableRefs: React.MutableRefObject<
+      Record<string, React.RefObject<SwipeableHandle | null>>
+    >;
+    maxRenderedCardsCount: number;
+    createHandlers: (
+      itemData: MemeSwipeableItem | PromoSwipeableItem
+    ) => {
+      sharePressHandler: (a: boolean, b: boolean) => void;
+      onHandleNamePress: () => void;
+      onPressKnowMore: () => void;
+      longPressHandler: () => void;
+      setTotalPlayBackTime: (time: number) => void;
+    };
+  }) => {
+    const handlers = useMemo(
+      () => createHandlers(itemData),
+      [createHandlers, itemData]
+    );
+    const {
+      sharePressHandler,
+      onHandleNamePress,
+      onPressKnowMore,
+      longPressHandler,
+      setTotalPlayBackTime,
+    } = handlers;
 
-  const { enableAfterDelay, isSwipeDisabled, renderedCard } = useMemo(() => {
-    let enableAfterDelay = false;
-    let isSwipeDisabled = memeExhaustBucketList.includes(itemData.bucket) || index !== 0;
-    let renderedCard: ReactNode;
+    const { enableAfterDelay, isSwipeDisabled, renderedCard } = useMemo(() => {
+      let enableAfterDelay = false;
+      let isSwipeDisabled =
+        memeExhaustBucketList.includes(itemData.bucket) || index !== 0;
+      let renderedCard: ReactNode;
 
-    switch (itemData.bucket) {
-      case 'two_x_memes_exhausted':
-        renderedCard = <TwoXExhaustedCard isFirstCard={isFirstCard} />;
-        break;
-      case 'exhaustion_prompt_for_purchase':
-      case 'exhaustion_with_enough_profiles':
-      case 'exhaustion_without_profiles':
-      case 'user_per_day_exhaustion':
-        renderedCard = (
-          <LastMemeCard
-            key={itemData.id}
-            isFirstCard={isFirstCard}
-            variant={itemData.bucket}
-          />
-        );
-        break;
-      case 'promote_profile_completion':
-        renderedCard = <CompleteProfileCard />;
-        break;
-      case 'promote_referral_card':
-        renderedCard = <PromoteReferralCard onPressButton={openReferralSheet} />;
-        break;
-      case 'sexual_wellness_discovery_card':
-        renderedCard = <SexualWellnessCard />;
-        break;
-      case 'first_insight_reveal':
-        isSwipeDisabled = true;
-        renderedCard = <PersonalityInsightsIntroCard isFirst={isFirstCard} />;
-        break;
-      case 'meme_officer_discovery_card':
-        isSwipeDisabled = true;
-        enableAfterDelay = true;
-        renderedCard = (
-          <MemeOfficerHiringCard
-            isFirstCard={isFirstCard}
-            onPressKnowMore={onPressKnowMore}
-          />
-        );
-        break;
-      case 'free_compliment_card':
-        isSwipeDisabled = true;
-        enableAfterDelay = true;
-        renderedCard = <FreeComplimentsCard isFirstCard={isFirstCard} />;
-        break;
-      case 'profile_rating_intro_card':
-        isSwipeDisabled = true;
-        enableAfterDelay = true;
-        renderedCard = <ProfileRatingIntroCard isFirstCard={isFirstCard} />;
-        break;
-      default:
-        isSwipeDisabled = itemData.bucket === 'exhaustion';
-        renderedCard = (
-          <MemeCard
-            data={itemData as MemeSwipeableItem}
-            hideButtons={hideButtons}
-            isFirst={isFirstCard}
-            isSwiping={swipeHandlerData?.isSwiping ?? false}
-            setTotalPlayBackTime={setTotalPlayBackTime}
-            swipeCutoffX={X_CUTOFF}
-            swipeCutoffY={Y_CUTOFF}
-            onLolPress={buttonHandlers.onLolPress}
-            onLongPress={longPressHandler}
-            onMehPress={buttonHandlers.onMehPress}
-            onRelatePress={buttonHandlers.onRelatePress}
-            onSharePress={sharePressHandler}
-            onTapHandleName={onHandleNamePress}
-          />
-        );
-        break;
-    }
+      switch (itemData.bucket) {
+        case 'two_x_memes_exhausted':
+          renderedCard = <TwoXExhaustedCard isFirstCard={isFirstCard} />;
+          break;
+        case 'exhaustion_prompt_for_purchase':
+        case 'exhaustion_with_enough_profiles':
+        case 'exhaustion_without_profiles':
+        case 'user_per_day_exhaustion':
+          renderedCard = (
+            <LastMemeCard
+              key={itemData.id}
+              isFirstCard={isFirstCard}
+              variant={itemData.bucket}
+            />
+          );
+          break;
+        case 'promote_profile_completion':
+          renderedCard = <CompleteProfileCard />;
+          break;
+        case 'promote_referral_card':
+          renderedCard = (
+            <PromoteReferralCard onPressButton={openReferralSheet} />
+          );
+          break;
+        case 'sexual_wellness_discovery_card':
+          renderedCard = <SexualWellnessCard />;
+          break;
+        case 'first_insight_reveal':
+          isSwipeDisabled = true;
+          renderedCard = <PersonalityInsightsIntroCard isFirst={isFirstCard} />;
+          break;
+        case 'meme_officer_discovery_card':
+          isSwipeDisabled = true;
+          enableAfterDelay = true;
+          renderedCard = (
+            <MemeOfficerHiringCard
+              isFirstCard={isFirstCard}
+              onPressKnowMore={onPressKnowMore}
+            />
+          );
+          break;
+        case 'free_compliment_card':
+          isSwipeDisabled = true;
+          enableAfterDelay = true;
+          renderedCard = <FreeComplimentsCard isFirstCard={isFirstCard} />;
+          break;
+        case 'profile_rating_intro_card':
+          isSwipeDisabled = true;
+          enableAfterDelay = true;
+          renderedCard = <ProfileRatingIntroCard isFirstCard={isFirstCard} />;
+          break;
+        default:
+          isSwipeDisabled = itemData.bucket === 'exhaustion';
+          renderedCard = (
+            <MemeCard
+              data={itemData as MemeSwipeableItem}
+              hideButtons={hideButtons}
+              isFirst={isFirstCard}
+              isSwiping={swipeHandlerData?.isSwiping ?? false}
+              setTotalPlayBackTime={setTotalPlayBackTime}
+              swipeCutoffX={X_CUTOFF}
+              swipeCutoffY={Y_CUTOFF}
+              onLolPress={buttonHandlers.onLolPress}
+              onLongPress={longPressHandler}
+              onMehPress={buttonHandlers.onMehPress}
+              onRelatePress={buttonHandlers.onRelatePress}
+              onSharePress={sharePressHandler}
+              onTapHandleName={onHandleNamePress}
+            />
+          );
+          break;
+      }
 
-    return { enableAfterDelay, isSwipeDisabled, renderedCard };
-  }, [itemData, index, isFirstCard, hideButtons, swipeHandlerData, buttonHandlers, openReferralSheet, longPressHandler, onHandleNamePress, onPressKnowMore, setTotalPlayBackTime, sharePressHandler]);
+      return { enableAfterDelay, isSwipeDisabled, renderedCard };
+    }, [
+      itemData,
+      index,
+      isFirstCard,
+      hideButtons,
+      swipeHandlerData,
+      buttonHandlers,
+      openReferralSheet,
+      longPressHandler,
+      onHandleNamePress,
+      onPressKnowMore,
+      setTotalPlayBackTime,
+      sharePressHandler,
+    ]);
 
-  const swipeHandler = useCallback((action: MemeSwipeAction) => {
-    onSwipe({
-      action,
-      data: itemData,
-      shownAt: new Date(),
-      videoPlaybackTime: playbackTimeMap.current.get(itemData.id),
-    });
-  }, [onSwipe, itemData, playbackTimeMap]);
+    const swipeHandler = useCallback(
+      (action: MemeSwipeAction) => {
+        onSwipe({
+          action,
+          data: itemData,
+          shownAt: new Date(),
+          videoPlaybackTime: playbackTimeMap.current.get(itemData.id),
+        });
+      },
+      [onSwipe, itemData, playbackTimeMap]
+    );
 
-  const swipeableRef = useMemo(() => {
-    if (!swipeableRefs.current[itemData.id]) {
-      swipeableRefs.current[itemData.id] = createRef<SwipeableHandle>();
-    }
-    return swipeableRefs.current[itemData.id];
-  }, [itemData.id, swipeableRefs]);
+    const swipeableRef = useMemo(() => {
+      if (!swipeableRefs.current[itemData.id]) {
+        swipeableRefs.current[itemData.id] = createRef<SwipeableHandle>();
+      }
+      return swipeableRefs.current[itemData.id];
+    }, [itemData.id, swipeableRefs]);
 
-  return (
-    <Swipeable
-      key={itemData.id}
-      ref={swipeableRef}
-      enableAfterDelay={enableAfterDelay}
-      isEnabled={!isSwipeDisabled}
-      isFirstCard={isFirstCard}
-      isRelateDisabled={hideButtons}
-      position={index}
-      totalCards={maxRenderedCardsCount}
-      xCutoff={X_CUTOFF}
-      yCutoff={Y_CUTOFF}
-      onSwipe={swipeHandler}
-    >
-      <AnimatedCardWrapper isFirstCard={isFirstCard}>
-        {itemData.isPromo ? (
-          <PromoCard data={itemData} isFirst={isFirstCard} />
-        ) : (
-          renderedCard
-        )}
-      </AnimatedCardWrapper>
-    </Swipeable>
-  );
-}, (prevProps, nextProps) => {
-  return (
-    prevProps.itemData.id === nextProps.itemData.id &&
-    prevProps.isFirstCard === nextProps.isFirstCard &&
-    prevProps.hideButtons === nextProps.hideButtons &&
-    prevProps.swipeHandlerData?.isSwiping === nextProps.swipeHandlerData?.isSwiping
-  );
-});
+    return (
+      <Swipeable
+        key={itemData.id}
+        ref={swipeableRef}
+        enableAfterDelay={enableAfterDelay}
+        isEnabled={!isSwipeDisabled}
+        isFirstCard={isFirstCard}
+        isRelateDisabled={hideButtons}
+        position={index}
+        totalCards={maxRenderedCardsCount}
+        xCutoff={X_CUTOFF}
+        yCutoff={Y_CUTOFF}
+        onSwipe={swipeHandler}
+      >
+        <AnimatedCardWrapper isFirstCard={isFirstCard}>
+          {itemData.isPromo ? (
+            <PromoCard data={itemData} isFirst={isFirstCard} />
+          ) : (
+            renderedCard
+          )}
+        </AnimatedCardWrapper>
+      </Swipeable>
+    );
+  },
+  (prevProps, nextProps) => {
+    return (
+      prevProps.itemData.id === nextProps.itemData.id &&
+      prevProps.isFirstCard === nextProps.isFirstCard &&
+      prevProps.hideButtons === nextProps.hideButtons &&
+      prevProps.swipeHandlerData?.isSwiping ===
+        nextProps.swipeHandlerData?.isSwiping
+    );
+  }
+);
 
 MemoizedCard.displayName = 'MemoizedCard';
 
-const AnimatedCardWrapper = memo(({
-  isFirstCard,
-  children,
-}: {
-  isFirstCard: boolean;
-  children: React.ReactNode;
-}) => {
-  const scaleValue = useRef(new Animated.Value(isFirstCard ? 1 : 0.85)).current;
-  const lastIsFirstCard = useRef(isFirstCard);
+const AnimatedCardWrapper = memo(
+  ({
+    isFirstCard,
+    children,
+  }: {
+    isFirstCard: boolean;
+    children: React.ReactNode;
+  }) => {
+    const scaleValue = useSharedValue(isFirstCard ? 1 : 0.85);
 
-  useEffect(() => {
-    if (lastIsFirstCard.current !== isFirstCard) {
-      lastIsFirstCard.current = isFirstCard;
-      Animated.timing(scaleValue, {
-        toValue: isFirstCard ? 1 : 0.85,
-        duration: 150,
-        useNativeDriver: true,
-      }).start();
-    }
-  }, [isFirstCard, scaleValue]);
+    useEffect(() => {
+      scaleValue.value = withSpring(isFirstCard ? 1 : 0.85, {
+        damping: 15,
+        stiffness: 150,
+        mass: 0.8,
+      });
+    }, [isFirstCard, scaleValue]);
 
-  const animatedStyle = useMemo(() => ({
-    transform: [{ scale: scaleValue }],
-  }), [scaleValue]);
+    const animatedStyle = useAnimatedStyle(
+      () => ({
+        transform: [{ scale: scaleValue.value }],
+      }),
+      [scaleValue]
+    );
 
-  return (
-    <Animated.View style={animatedStyle}>
-      {children}
-    </Animated.View>
-  );
-}, (prevProps, nextProps) => {
-  return prevProps.isFirstCard === nextProps.isFirstCard;
-});
+    return <Animated.View style={animatedStyle}>{children}</Animated.View>;
+  },
+  (prevProps, nextProps) => {
+    return prevProps.isFirstCard === nextProps.isFirstCard;
+  }
+);
 
 AnimatedCardWrapper.displayName = 'AnimatedCardWrapper';
