@@ -644,11 +644,19 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             section: 'PHOTO_DUMP',
             flow: from === 'FREE_MODAL' ? 'normal' : 'popular-nudge',
             nudgePrompted,
+            profileID: profileId,
           });
         }, 100);
       }
     },
-    [config, localMatchData, navigation, nudgePrompted, totalBackgroundTime]
+    [
+      config,
+      localMatchData,
+      navigation,
+      nudgePrompted,
+      profileId,
+      totalBackgroundTime,
+    ]
   );
 
   const onPressComplimentButton = () => {
@@ -950,6 +958,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             screenStartTimeRef.current - totalBackgroundTime,
             0
           ),
+          profileID: profileId,
         });
       } else {
         pengingMatchRef.current?.navigateToPricing('COMPLIMENT');
@@ -959,6 +968,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     complimentCount,
     localComplimentMeta?.complimentSection,
     navigation,
+    profileId,
     totalBackgroundTime,
   ]);
 
@@ -1113,14 +1123,19 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
               ref={pengingMatchRef}
               isOnTop
               backgroundTime={totalBackgroundTime}
-              data={matchProfileData ? matchProfileData : twoXMemeProfile}
               matchType={route.params.type}
               openUgcSheet={openUgcSheet}
               openVerifiedSheet={openVerifiedSheet}
+              profileID={profileId}
               profileNudgePrompted={nudgePrompted}
               show2xBlocker={show2XBlocker}
               startTime={screenStartTimeRef.current}
               variant="green"
+              data={
+                matchProfileData
+                  ? matchProfileData
+                  : localMatchData ?? twoXMemeProfile
+              }
               switchToCustomState={
                 widgetState?.widgetDetails.reactedSchmooze?.switchToCustomState
               }

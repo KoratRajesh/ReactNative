@@ -78,6 +78,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       onPressCompliment,
       show2xBlocker,
       onSupervibePress,
+      profileID,
     },
     ref
   ) => {
@@ -568,6 +569,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             matchType={matchType}
             openUgcSheet={openUgcSheet}
             openVerifiedSheet={openVerifiedSheet}
+            profileID={profileID}
             profileNudgePrompted={profileNudgePrompted}
             schmoozeMatch={() => schmoozeMatch(false)}
             scrollPercent={scrollPercent}

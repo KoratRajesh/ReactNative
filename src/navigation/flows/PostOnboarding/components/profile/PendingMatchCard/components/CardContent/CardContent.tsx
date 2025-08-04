@@ -61,6 +61,7 @@ const CardContent = ({
   backgroundTime = 0,
   onPressCompliment,
   show2xBlocker = false,
+  profileID,
 }: Props) => {
   const {
     matchDetails,
@@ -179,6 +180,7 @@ const CardContent = ({
         index: meta ? meta.index : itemIndex,
         nudgePrompted: profileNudgePrompted,
         flow: 'normal',
+        profileID,
       });
     },
     [
@@ -187,6 +189,7 @@ const CardContent = ({
       logAddComplimentsEvent,
       navigation,
       onPressCompliment,
+      profileID,
       profileNudgePrompted,
       show2xBlocker,
       startTime,
@@ -210,6 +213,7 @@ const CardContent = ({
       matchType: show2xBlocker ? 'schmooze' : 'pending',
       profileNudgePrompted,
       startTime: Math.max(startTime - backgroundTime, 0),
+      profileID,
     });
   };
 
@@ -363,6 +367,7 @@ const CardContent = ({
               matchType={matchType}
               otherUserId={otherUserProfile.userId}
               ownerName={otherUserProfile.firstName}
+              profileID={profileID}
               profileNudgePrompted={profileNudgePrompted}
               show2xBlocker={show2xBlocker}
               startTime={startTime}

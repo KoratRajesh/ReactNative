@@ -16,4 +16,5 @@ export interface Props {
   startTime?: number;
   backgroundTime?: number;
   show2xBlocker?: boolean;
+  profileID?: number;
 }

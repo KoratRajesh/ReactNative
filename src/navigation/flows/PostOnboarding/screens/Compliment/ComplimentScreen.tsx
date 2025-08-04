@@ -46,10 +46,17 @@ import { SchmoozedYouSheet } from '../MatchRec/components';
 import { ReactToMatchData } from '@api/v1/matches/types';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
+import { TwoXMemeMatchQueryData } from '@hooks/matchData/useTwoXMemePendingMatches';
 
 const ComplimentScreen = ({ navigation, route }: Props) => {
   const scrollRef = useRef<ScrollView>(null);
-  const { index, section: selectedSection, memes, startTime } = route.params;
+  const {
+    index,
+    section: selectedSection,
+    memes,
+    startTime,
+    profileID,
+  } = route.params;
   const { data: availableItems, checkForSubscriptionOfferEligibility } =
     useFetchAvailableItems();
   const successSheetRef = useRef<BottomSheetRef>(null);
@@ -144,9 +151,21 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     notifyOnChangeProps: ['data'],
   });
   const localMatch = useMemo(() => {
-    if (!matchList) return null;
-    return matchList[0];
-  }, [matchList]);
+    if (matchList && matchList.length > 0) {
+      return matchList[0];
+    } else if (profileID) {
+      const twoXMemePendingMatchs =
+        queryClient.getQueryData<TwoXMemeMatchQueryData>(
+          QueryKeyGenerator.TwoXMemePendingMatches()
+        );
+      const list = twoXMemePendingMatchs?.pendingMatchList ?? [];
+      const selectedProfile = list.find((user) => {
+        return user?.otherUserProfile?.userId === profileID;
+      });
+      return selectedProfile;
+    }
+    return null;
+  }, [matchList, profileID, queryClient]);
 
   const povList = useMemo(() => {
     const povArray = localMatch?.matchCompatibility?.pov ?? [];
@@ -563,6 +582,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
             }}
           >
             <RenderedCompliment
+              profileID={profileID}
               initialParams={{
                 index,
                 section: selectedSection,

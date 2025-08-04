@@ -22,4 +22,5 @@ export interface Props {
   backgroundTime?: number;
   onPressCompliment?: () => void;
   show2xBlocker?: boolean;
+  profileID?: number;
 }

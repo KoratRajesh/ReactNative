@@ -24,6 +24,7 @@ const AllUgcMemesSheet = ({
   startTime = 0,
   backgroundTime = 0,
   show2xBlocker = false,
+  profileID,
 }: Props) => {
   const [imageDimensions, setImageDimensions] = useState({
     height: 0,
@@ -70,6 +71,7 @@ const AllUgcMemesSheet = ({
             : 'schmooze',
           profileNudgePrompted,
           startTime: Math.max(startTime - backgroundTime, 0),
+          profileID,
         });
       }
     },
@@ -78,6 +80,7 @@ const AllUgcMemesSheet = ({
       flow,
       navigation,
       otherUserId,
+      profileID,
       profileNudgePrompted,
       show2xBlocker,
       startTime,

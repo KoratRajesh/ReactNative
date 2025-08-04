@@ -36,6 +36,7 @@ export interface Props {
   onPressCompliment?: () => void;
   show2xBlocker?: boolean;
   onSupervibePress?: () => void;
+  profileID?: number;
 }
 
 export type PendingMatchRef = {
