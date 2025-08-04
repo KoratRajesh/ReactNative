@@ -33,6 +33,9 @@ export interface Props {
   onReportPress?: () => void;
   startTime?: number;
   backgroundTime?: number;
+  onPressCompliment?: () => void;
+  show2xBlocker?: boolean;
+  onSupervibePress?: () => void;
 }
 
 export type PendingMatchRef = {

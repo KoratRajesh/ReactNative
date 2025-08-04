@@ -5,6 +5,7 @@ import { PrimaryButton, StyledText, UnlockIcon } from '@components';
 import { colors, dimensions } from '@foundation';
 import { Props } from './types';
 import styles from './styles';
+import { useEffect, useRef } from 'react';
 
 const gradientColors = [
   'rgba(0, 0, 0, 0)',
@@ -17,8 +18,17 @@ const Get2xprofilesModal = ({
   name,
   onDismiss,
   onPressGetTwoXProfiles,
+  onOpenModal,
 }: Props) => {
   const title = `Oops! You are out of likes for today. Upgrade to Schmooze ${name} now`;
+  const callEvent = useRef(false);
+
+  useEffect(() => {
+    if (!callEvent.current) {
+      callEvent.current = true;
+      onOpenModal();
+    }
+  }, [onOpenModal]);
 
   return (
     <View style={styles.wrapper}>

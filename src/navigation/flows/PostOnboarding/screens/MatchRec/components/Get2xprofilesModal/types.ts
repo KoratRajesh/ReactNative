@@ -3,4 +3,5 @@ export type Props = {
   onDismiss: () => void;
   uri: string;
   name: string;
+  onOpenModal: () => void;
 };

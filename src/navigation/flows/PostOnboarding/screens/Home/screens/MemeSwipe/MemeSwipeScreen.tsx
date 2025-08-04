@@ -54,6 +54,7 @@ import { dimensions } from '@foundation';
 import styles from './styles';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { TwoxProfilesActivatedModal } from '../../../MatchRec/components';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -438,6 +439,10 @@ const MemeSwipeScreen = () => {
     otherUserId: selectedUserId,
   });
 
+  //TODO: when 200 free meme finish and start paid meme
+  const [is2xMemeStartModalVisible, setIs2xMemeStartModalVisible] =
+    useState(false);
+
   const onPressHelpUsKnowType = async () => {
     whatDidYouLikeSheetRef.current?.dismiss();
     const currentId = matchFeedbackNudgeData?.profile?.userId ?? selectedUserId;
@@ -745,6 +750,16 @@ const MemeSwipeScreen = () => {
             setIsRushedSwipesDetected(false);
             openBehaviorScore();
           }}
+        />
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={is2xMemeStartModalVisible}
+      >
+        <TwoxProfilesActivatedModal
+          onDismiss={() => setIs2xMemeStartModalVisible(false)}
         />
       </Modal>
     </MemeShareSheetProvider>

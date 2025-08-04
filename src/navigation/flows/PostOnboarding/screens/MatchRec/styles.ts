@@ -6,8 +6,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background.tidalGreen,
     borderColor: colors.primary.yaleBlue,
     borderRadius: borderRadii.full,
-    borderWidth: borderWidths.normal,
-    padding: 8,
+    borderWidth: borderWidths.thick,
+    bottom: 6,
+    left: 20,
+    padding: 6,
+    position: 'absolute',
   },
   headerWrapper: {
     alignItems: 'center',

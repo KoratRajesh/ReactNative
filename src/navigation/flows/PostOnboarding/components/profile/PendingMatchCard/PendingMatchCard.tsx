@@ -75,6 +75,9 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       profileNudgePrompted = false,
       startTime = 0,
       backgroundTime = 0,
+      onPressCompliment,
+      show2xBlocker,
+      onSupervibePress,
     },
     ref
   ) => {
@@ -297,6 +300,10 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
 
     const superVibeMatch = useCallback(
       async (floatingButton: boolean) => {
+        if (show2xBlocker && onSupervibePress) {
+          onSupervibePress();
+          return;
+        }
         logMatchEvent('Superlike Button', {
           isFloatingButton: floatingButton,
           has_superlike_balance:
@@ -315,8 +322,10 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         logMatchEvent,
         navigateToPricing,
         onAction,
+        onSupervibePress,
         profileNudgePrompted,
         purchasedItemsDetails?.itemsAvailable?.superlike,
+        show2xBlocker,
       ]
     );
 
@@ -564,10 +573,12 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             scrollPercent={scrollPercent}
             setActionButtonY={setActionButtonY}
             setPovCardDimensions={setPovCardDimensions}
+            show2xBlocker={show2xBlocker}
             snoozeMatch={() => snoozeMatch(false)}
             startTime={startTime}
             superVibeMatch={() => superVibeMatch(false)}
             variant={variant}
+            onPressCompliment={onPressCompliment}
             onPressMatchRec={onPressMatchRec}
             onReportPress={onReportPress}
           />

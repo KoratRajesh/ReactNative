@@ -59,6 +59,8 @@ const CardContent = ({
   setActionButtonY,
   startTime = 0,
   backgroundTime = 0,
+  onPressCompliment,
+  show2xBlocker = false,
 }: Props) => {
   const {
     matchDetails,
@@ -161,6 +163,10 @@ const CardContent = ({
 
   const handleComplimentPress = useCallback(
     (section: SectionType, meta?: { index: number }) => {
+      if (onPressCompliment) {
+        onPressCompliment();
+        if (show2xBlocker) return;
+      }
       logAddComplimentsEvent(section);
       const itemIndex =
         section === 'ARTISTS' || section === 'WATCHLIST'
@@ -180,7 +186,9 @@ const CardContent = ({
       indexToCompliment,
       logAddComplimentsEvent,
       navigation,
+      onPressCompliment,
       profileNudgePrompted,
+      show2xBlocker,
       startTime,
     ]
   );
@@ -199,7 +207,7 @@ const CardContent = ({
       field,
       data: data,
       index,
-      matchType,
+      matchType: show2xBlocker ? 'schmooze' : 'pending',
       profileNudgePrompted,
       startTime: Math.max(startTime - backgroundTime, 0),
     });
@@ -356,6 +364,7 @@ const CardContent = ({
               otherUserId={otherUserProfile.userId}
               ownerName={otherUserProfile.firstName}
               profileNudgePrompted={profileNudgePrompted}
+              show2xBlocker={show2xBlocker}
               startTime={startTime}
               variant={variant}
               totalCount={
@@ -415,6 +424,7 @@ const CardContent = ({
           <PaddedWrapper>
             <ActionSection
               matchType={matchType}
+              show2xBlocker={show2xBlocker}
               variant={variant}
               onReportPress={onReportPress}
               onSchmooze={schmoozeMatch}

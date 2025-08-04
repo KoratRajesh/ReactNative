@@ -140,6 +140,7 @@ type PostOnboardingFlowStackParamList = {
     type: 'pending' | 'schmooze';
     parent: 'meme-swipe' | 'match-fue';
     exhaustionProfileId?: number;
+    onPressSnooze?: () => void;
   };
   MatchFUE: undefined;
   MediaPicker: {

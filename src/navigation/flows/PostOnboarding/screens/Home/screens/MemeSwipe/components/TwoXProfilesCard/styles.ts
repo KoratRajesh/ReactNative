@@ -1,8 +1,8 @@
-import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import { Dimensions, StyleSheet } from 'react-native';
 
 const screenWidth = Dimensions.get('screen').width;
-const itemWidth = screenWidth * 0.64;
+const itemWidth = screenWidth * 0.68;
 const sideSpacing = (screenWidth - itemWidth) / 2;
 
 const styles = StyleSheet.create({
@@ -12,11 +12,13 @@ const styles = StyleSheet.create({
     gap: 20,
   },
   cardWrap: {
-    borderRadius: borderRadii.lg,
-    borderWidth: borderWidths.normal,
+    height: '100%',
+    width: '100%',
+  },
+  frameWrap: {
     height: '100%',
     marginLeft: sideSpacing,
-    overflow: 'hidden',
+    maxWidth: itemWidth,
     width: itemWidth,
   },
   gradient: {

@@ -9,26 +9,20 @@ const styles = StyleSheet.create({
     backgroundColor: colors.common.black,
     opacity: 0.75,
   },
-  gradient: {
-    ...StyleSheet.absoluteFillObject,
-  },
   infoView: {
-    bottom: 0,
     gap: dimensions[2],
-    left: 0,
-    paddingBottom: dimensions[4],
-    paddingHorizontal: dimensions[4],
-    paddingTop: dimensions[6],
-    position: 'absolute',
-    right: 0,
   },
   innerWrapper: {
     backgroundColor: colors.common.white,
     borderRadius: borderRadii.lg,
+    gap: dimensions[6],
     overflow: 'hidden',
-    padding: dimensions[4],
+    paddingBottom: dimensions[6],
+    paddingHorizontal: dimensions[4],
+    paddingTop: dimensions[5],
   },
   leftInfo: {
+    alignSelf: 'center',
     backgroundColor: colors.greenShades.gShadesGreen_8,
     borderColor: colors.greenShades.greenDull2,
     borderRadius: borderRadii.full,
@@ -36,7 +30,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[2],
     paddingVertical: 1,
   },
-  profileImage: { aspectRatio: 3 / 4, width: '100%' },
   twoXTag: {
     alignSelf: 'center',
     aspectRatio: 1.6,
@@ -45,7 +38,7 @@ const styles = StyleSheet.create({
   wrapper: {
     flex: 1,
     justifyContent: 'flex-end',
-    paddingBottom: dimensions[6],
+    paddingBottom: dimensions[8],
     paddingHorizontal: dimensions[5],
   },
 });
