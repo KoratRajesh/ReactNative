@@ -312,7 +312,8 @@ const usePhotoProcessing = (referenceImage: string) => {
       }
     };
     getPhotos();
-  }, [referenceImage, firstEventReceived]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [referenceImage]);
 
   return {
     processedPhotos,
@@ -1310,7 +1311,7 @@ const GridComponent = React.memo(({
           <BaseButton
             icon={<ArrowIcon color={colors.background.white} size={dimensions[3]} />}
             iconPosition="right"
-            isDisabled={showLoadingFooter}
+            isDisabled={false}
             label={`${selectedPhotos.length}/${maxLimit}`}
             size="md"
             onPress={navigateToMediaPicker}

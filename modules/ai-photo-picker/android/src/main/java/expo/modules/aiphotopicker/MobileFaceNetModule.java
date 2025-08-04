@@ -774,6 +774,41 @@ public class MobileFaceNetModule  {
             promise.reject("FACE_NOT_DETECTED", "failed to detect face", null);
         }
    }
+    private WritableMap sendEventIfCacheAvailable(float[] providedFaceEmbeddings) {
+        WritableMap data = Arguments.createMap();
+        WritableArray res = Arguments.createArray();
+        try {
+            List<ObjectWithScore<ImageEmbeddingsObjectBox>> temp = mobileFaceNet
+                    .getStoredEmbeddings(providedFaceEmbeddings, 10);
+
+            if (temp != null) {
+                for (ObjectWithScore<ImageEmbeddingsObjectBox> objectWithScore : temp) {
+                    WritableMap embeddingsResult = Arguments.createMap();
+
+                    ImageEmbeddingsObjectBox imageEmbeddingsObjectBox = objectWithScore.get();
+                    double score = objectWithScore.getScore();
+                    if(score > THERSHOLD){
+                        continue;
+                    }
+                    embeddingsResult.putString("matchedImagePath", imageEmbeddingsObjectBox.galleryImagePath);
+                    embeddingsResult.putString("score", String.valueOf(score));
+                    embeddingsResult.putString("timeTakenToProcessEachImageInSec",
+                            String.valueOf(imageEmbeddingsObjectBox.timeTakenToProcessEachImage));
+                    embeddingsResult.putString("photoTimestamp", String.valueOf(imageEmbeddingsObjectBox.photoTimestamp));
+//                    embeddingsResult.putMap("photoQuality", Arguments.createMap()); // Placeholder
+
+                    res.pushMap(embeddingsResult);
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Error getting stored embeddings for progress: " + e.getMessage());
+        }
+
+        WritableMap dataMap = Arguments.createMap();
+        dataMap.putArray("results", res);
+        data.putMap("data", dataMap);
+        return data;
+    }
     // @ReactMethod
     public void compare(String providedImagePath, Promise promise) {
         if (mobileFaceNet == null) {
@@ -842,15 +877,9 @@ public class MobileFaceNetModule  {
             ExecutorService consumerExecutor = Executors.newFixedThreadPool(config.numConsumers);
             ExecutorService embeddingExecutor = Executors.newFixedThreadPool(config.numEmbeddingWorkers);
 
-            // Emit initial progress event
-            WritableMap initialProgressData = Arguments.createMap();
-            initialProgressData.putInt("totalImages", imagePaths.size());
-            initialProgressData.putInt("numProducers", config.numProducers);
-            initialProgressData.putInt("numConsumers", config.numConsumers);
-            initialProgressData.putInt("taskQueueSize", config.taskQueueSize);
-            initialProgressData.putInt("resultQueueSize", config.resultQueueSize);
-            initialProgressData.putString("status", "started");
-            emitProgressEvent("FaceComparisonStarted", initialProgressData);
+            // Emit initial progress event data might be available in cache
+            WritableMap initialProgressData = sendEventIfCacheAvailable(providedFaceEmbeddings);
+            emitProgressEvent("FaceComparisonProgress", initialProgressData);
 
             try {
                 // Start producers

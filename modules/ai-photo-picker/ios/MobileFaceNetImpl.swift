@@ -241,6 +241,11 @@ private func emitProgressEvent(eventName: String, data: [String: Any]) {
           referenceFaceEmbeddings = providedFaceEmbeddings
           print(">>compare>> providedFaceEmbeddings", providedFaceEmbeddings)
          
+          // Emit initial progress event with cached data if available
+          let initialProgressData = sendEventIfCacheAvailable(providedFaceEmbeddings: providedFaceEmbeddings)
+          print("eventSent")
+          emitProgressEvent(eventName: "FaceComparisonProgress", data: initialProgressData)
+         
           // Get gallery images
           let galleryScanStartTime = Date()
           let imagePathsWithTimestamps = getTopImagePaths()
@@ -828,6 +833,47 @@ private func processImageTask2(_ task: ImageProcessingTask, providedFaceEmbeddin
       let validExtensions = [".heic", ".jpg", ".jpeg", ".png"]
       return validExtensions.contains { fileName.lowercased().hasSuffix($0) }
   }
+  
+  // MARK: - Cache Event Emission
+  private func sendEventIfCacheAvailable(providedFaceEmbeddings: [Float]) -> [String: Any] {
+      var data: [String: Any] = [:]
+      var results: [[String: Any]] = []
+      
+      do {
+          // Get similar embeddings from cache with threshold
+          let similarEmbeddings = try SharedObjectBoxManager.findSimilarImageEmbeddings(
+              to: providedFaceEmbeddings,
+              maxResults: 10,
+              scoreThreshold: 0.35
+          )
+          
+          if !similarEmbeddings.isEmpty {
+              for (embedding, score) in similarEmbeddings {
+                  // Filter by threshold (similar to Android THRESHOLD check)
+                  if score > 0.35 {
+                      continue
+                  }
+                  
+                  let embeddingResult: [String: Any] = [
+                      "matchedImagePath": embedding.galleryImagePath,
+                      "score": String(score),
+                      "timeTakenToProcessEachImageInSec": "0.0", // Placeholder as it's cached
+                      "photoTimestamp": embedding.photoTimestamp
+                  ]
+                  
+                  results.append(embeddingResult)
+              }
+          }
+      } catch {
+          print("Error getting stored embeddings for initial progress: \(error)")
+      }
+      
+      let dataMap: [String: Any] = ["results": results]
+      data["data"] = dataMap
+      
+      return data
+  }
+  
   // MARK: - Progress Tracking
   private func buildProgressData(_ tracker: ProgressTracker) -> [String: Any] {
       var progressData: [String: Any] = [

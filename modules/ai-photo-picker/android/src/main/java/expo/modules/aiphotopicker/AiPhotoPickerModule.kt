@@ -70,86 +70,98 @@ class AiPhotoPickerModule : Module() {
     }
 
     AsyncFunction("getPhotos") { image1: String, promise: Promise ->
-       val module = getMobileFaceNetModule()
-       module.setProgressCallback(object : MobileFaceNetModule.ProgressCallback {
-         override fun onProgress(eventName: String, data: com.facebook.react.bridge.WritableMap) {
-           // Convert React Native WritableMap to Expo modules compatible map
-           val eventData = mutableMapOf<String, Any?>()
-           
-           try {
-             if (data.hasKey("status")) eventData["status"] = data.getString("status")
-             if (data.hasKey("totalImages")) eventData["totalImages"] = data.getInt("totalImages")
-             if (data.hasKey("totalProcessed")) eventData["totalProcessed"] = data.getInt("totalProcessed")
-             if (data.hasKey("progressPercent")) eventData["progressPercent"] = data.getDouble("progressPercent")
-             if (data.hasKey("successfulProcessed")) eventData["successfulProcessed"] = data.getInt("successfulProcessed")
-             if (data.hasKey("failedProcessed")) eventData["failedProcessed"] = data.getInt("failedProcessed")
-             if (data.hasKey("remainingImages")) eventData["remainingImages"] = data.getInt("remainingImages")
-             if (data.hasKey("elapsedTimeMs")) eventData["elapsedTimeMs"] = data.getLong("elapsedTimeMs")
-             if (data.hasKey("estimatedTimeRemainingMs")) eventData["estimatedTimeRemainingMs"] = data.getLong("estimatedTimeRemainingMs")
-             if (data.hasKey("error")) eventData["error"] = data.getString("error")
-             
-             // Handle data field separately with better error handling
-             if (data.hasKey("data")) {
-               try {
-                 println("Data field exists, type: ${data.getType("data")}")
-                 val dataMap = data.getMap("data")
-                 
-                 // Convert WritableMap to regular Map for proper serialization
-                 val convertedData = mutableMapOf<String, Any>()
-                 if (dataMap?.hasKey("results") == true) {
-                   val resultsArray = dataMap.getArray("results")
-                   val resultsList = mutableListOf<Map<String, Any>>()
-                   
-                   resultsArray?.let { array ->
-                     for (i in 0 until array.size()) {
-                       val resultMap = array.getMap(i)
-                       val convertedResult = mutableMapOf<String, Any>()
-                       
-                       resultMap?.let { map ->
-                         // Convert each field from WritableMap to regular Map
-                         listOf("providedFacePath", "matchedFacePath", "providedImagePath", 
-                               "matchedImagePath", "score", "timeTakenToProcessEachImageInSec", 
-                               "photoTimestamp").forEach { key ->
-                           if (map.hasKey(key)) {
-                             convertedResult[key] = map.getString(key) ?: ""
-                           }
-                         }
-                         if (map.hasKey("photoQuality")) {
-                           convertedResult["photoQuality"] = emptyMap<String, Any>()
-                         }
-                       }
-                       
-                       resultsList.add(convertedResult)
-                     }
-                   }
-                   
-                   convertedData["results"] = resultsList
-                 } else {
-                   convertedData["results"] = emptyList<Map<String, Any>>()
-                 }
-                 
-                 eventData["data"] = convertedData
-                 println("Successfully converted and set data map with ${(convertedData["results"] as List<*>).size} results")
-               } catch (e: Exception) {
-                 println("Error getting data map: ${e.message}")
-                 e.printStackTrace()
-                 // Provide fallback empty data structure
-                 eventData["data"] = mapOf("results" to emptyList<Any>())
-               }
-             } else {
-               println("Data field does not exist in WritableMap")
-               eventData["data"] = mapOf("results" to emptyList<Any>())
-             }
-           } catch (e: Exception) {
-             eventData["message"] = "Progress update: $eventName"
-             eventData["error"] = e.message
-           }
-           sendEvent(eventName, eventData)
-         }
-       })
-       
-       module.compare(image1, promise)
-    }
+      val module = getMobileFaceNetModule()
+      
+      // Run on background thread to avoid blocking other method calls
+      Thread {
+        try {
+          module.setProgressCallback(object : MobileFaceNetModule.ProgressCallback {
+            override fun onProgress(eventName: String, data: com.facebook.react.bridge.WritableMap) {
+              // Convert React Native WritableMap to Expo modules compatible map
+              val eventData = mutableMapOf<String, Any?>()
+              
+              try {
+                if (data.hasKey("status")) eventData["status"] = data.getString("status")
+                if (data.hasKey("totalImages")) eventData["totalImages"] = data.getInt("totalImages")
+                if (data.hasKey("totalProcessed")) eventData["totalProcessed"] = data.getInt("totalProcessed")
+                if (data.hasKey("progressPercent")) eventData["progressPercent"] = data.getDouble("progressPercent")
+                if (data.hasKey("successfulProcessed")) eventData["successfulProcessed"] = data.getInt("successfulProcessed")
+                if (data.hasKey("failedProcessed")) eventData["failedProcessed"] = data.getInt("failedProcessed")
+                if (data.hasKey("remainingImages")) eventData["remainingImages"] = data.getInt("remainingImages")
+                if (data.hasKey("elapsedTimeMs")) eventData["elapsedTimeMs"] = data.getLong("elapsedTimeMs")
+                if (data.hasKey("estimatedTimeRemainingMs")) eventData["estimatedTimeRemainingMs"] = data.getLong("estimatedTimeRemainingMs")
+                if (data.hasKey("error")) eventData["error"] = data.getString("error")
+                
+                // Handle data field separately with better error handling
+                if (data.hasKey("data")) {
+                  try {
+                    println("Data field exists, type: ${data.getType("data")}")
+                    val dataMap = data.getMap("data")
+                    
+                    // Convert WritableMap to regular Map for proper serialization
+                    val convertedData = mutableMapOf<String, Any>()
+                    if (dataMap?.hasKey("results") == true) {
+                      val resultsArray = dataMap.getArray("results")
+                      val resultsList = mutableListOf<Map<String, Any>>()
+                      
+                      resultsArray?.let { array ->
+                        for (i in 0 until array.size()) {
+                          val resultMap = array.getMap(i)
+                          val convertedResult = mutableMapOf<String, Any>()
+                          
+                          resultMap?.let { map ->
+                            // Convert each field from WritableMap to regular Map
+                            listOf("providedFacePath", "matchedFacePath", "providedImagePath", 
+                                  "matchedImagePath", "score", "timeTakenToProcessEachImageInSec", 
+                                  "photoTimestamp").forEach { key ->
+                              if (map.hasKey(key)) {
+                                convertedResult[key] = map.getString(key) ?: ""
+                              }
+                            }
+                            if (map.hasKey("photoQuality")) {
+                              convertedResult["photoQuality"] = emptyMap<String, Any>()
+                            }
+                          }
+                          
+                          resultsList.add(convertedResult)
+                        }
+                      }
+                      
+                      convertedData["results"] = resultsList
+                    } else {
+                      convertedData["results"] = emptyList<Map<String, Any>>()
+                    }
+                    
+                    eventData["data"] = convertedData
+                    println("Successfully converted and set data map with ${(convertedData["results"] as List<*>).size} results")
+                  } catch (e: Exception) {
+                    println("Error getting data map: ${e.message}")
+                    e.printStackTrace()
+                    // Provide fallback empty data structure
+                    eventData["data"] = mapOf("results" to emptyList<Any>())
+                  }
+                } else {
+                  println("Data field does not exist in WritableMap")
+                  eventData["data"] = mapOf("results" to emptyList<Any>())
+                }
+              } catch (e: Exception) {
+                eventData["message"] = "Progress update: $eventName"
+                eventData["error"] = e.message
+              }
+              
+              // Send event
+              sendEvent(eventName, eventData)
+            }
+          })
+          
+          // Call compare method
+          module.compare(image1, promise)
+        } catch (e: Exception) {
+          promise.reject("COMPARISON_ERROR", "Error during photo comparison: ${e.message}", e)
+        }
+      }.start()
+   }
+   
 
 
 
