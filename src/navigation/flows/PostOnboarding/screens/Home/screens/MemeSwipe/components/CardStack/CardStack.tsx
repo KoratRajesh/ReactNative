@@ -30,6 +30,7 @@ import TwoXExhaustedCard from '../TwoXExhaustedCard';
 import styles from './styles';
 import FreeComplimentsCard from '../FreeComplimentsCard';
 import { ProfileRatingIntroCard } from '@navigation/flows/PostOnboarding/screens/BehaviorScore/components';
+import { ShortcutIntroCard } from '../../../Shortcut/components';
 
 const memeExhaustBucketList: string[] = [
   'exhaustion_prompt_for_purchase',
@@ -185,6 +186,9 @@ const CardStack = ({
         isSwipeDisabled = true;
         enableAfterDelay = true;
         renderedCard = <ProfileRatingIntroCard isFirstCard={isFirstCard} />;
+        break;
+      case 'shortcut_intro_card':
+        renderedCard = <ShortcutIntroCard isFirstCard={isFirstCard} />;
         break;
       default:
         isSwipeDisabled = itemData.bucket === 'exhaustion';
