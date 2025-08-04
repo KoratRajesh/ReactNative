@@ -7,13 +7,13 @@ import {
 import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from '../auth';
 
-import { fetchAllProducts } from '@api';
+import { fetchFlowProducts } from '@api';
 
-type APIResponse = Awaited<ReturnType<typeof fetchAllProducts>>;
+type APIResponse = Awaited<ReturnType<typeof fetchFlowProducts>>;
 type QueryData = {
   data: APIResponse['data'];
-  freePremiumData: APIResponse['data'];
-  cardMeta: APIResponse['cardMeta'];
+  //   freePremiumData: APIResponse['data'];
+  //   cardMeta: APIResponse['cardMeta'];
 };
 interface Options<TData>
   extends Omit<
@@ -21,24 +21,24 @@ interface Options<TData>
     'queryKey' | 'queryFn' | 'cacheTime' | 'select'
   > {
   select?: (data: QueryData) => TData;
+  flowName: string;
 }
 
-const useFetchProductsQuery = <T = QueryData>({
-  onError,
-  ...options
-}: Options<T> = {}) => {
+const useFetchProductsQuery = <T = QueryData>(
+  { flowName, onError, ...options }: Options<T> = { flowName: '' }
+) => {
   const { isSignedIn } = useSignInStatus();
   const authToken = useAuth((auth) => auth.token);
 
   const fetchProductQuery = useQuery({
-    queryKey: QueryKeyGenerator.AllProducts(),
+    queryKey: QueryKeyGenerator.FlowProducts(flowName),
     queryFn: async () => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
 
-      const data = await fetchAllProducts({
-        authToken,
+      const data = await fetchFlowProducts({
+        flowName,
       });
       return data;
     },

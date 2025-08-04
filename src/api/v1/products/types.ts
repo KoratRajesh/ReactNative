@@ -173,3 +173,36 @@ export type FetchOfferLimitsResponseRaw = {
 export type AIConsumptionData = CamelCasedPropertiesDeep<AIConsumptionDataRaw>;
 export type FetchOfferLimitsResponse =
   CamelCasedPropertiesDeep<FetchOfferLimitsResponseRaw>;
+
+export type FetchFlowProductsRawResponse = {
+  success: boolean;
+  data: {
+    [key: string]: {
+      template_details: {
+        template_id: string;
+        label: string;
+        icon_url: string;
+      };
+      product_details: {
+        sku_id: string;
+        base_plan_identifier: string;
+        type: string;
+        validity_type: string;
+        validity_count: number;
+        price_before_discount: number;
+        discount_percentage: number;
+        is_popular: false;
+        items: { item_limit_type: string; item_limit: number; name: string }[];
+        is_disabled: boolean;
+        price_per_unit: number;
+        price_per_unit_before_discount: number;
+        is_offer: false;
+        offer_identifier: string;
+      }[];
+    }[];
+  };
+};
+
+export type FetchFlowProductsResponse = CamelCasedPropertiesDeep<
+  FetchFlowProductsRawResponse['data']
+>;

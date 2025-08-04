@@ -306,6 +306,7 @@ const ApiClient = async <TResponse>(
     if (remoteBaseUrl && remoteBaseUrl.includes('https://')) {
       baseUrl = remoteBaseUrl;
     }
+    baseUrl = 'https://vhagar.schmooze.tech';
 
     apiPath = `${apiOrigin ?? baseUrl}${path}`;
 

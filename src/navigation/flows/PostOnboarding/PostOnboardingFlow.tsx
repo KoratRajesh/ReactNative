@@ -112,6 +112,7 @@ import {
   useAvailableCommunitiesQuery,
   useBehaviourScore,
   useFetchAvailableItems,
+  useFetchFlowProducts,
   useFetchInitData,
   useFetchOfferProducts,
   useFetchProducts,
@@ -420,7 +421,10 @@ const PostOnboardingFlow = () => {
   const { data: navigationState } = useNavigationStateQuery({
     select: (data) => data.state,
   });
-
+  const { data: flowProducts } = useFetchFlowProducts({
+    flowName: 'purchase_screen',
+  });
+  console.log('flowProducts', flowProducts);
   const { mutateAsync } = useVerifyPendingPurchasesMutation({});
   const { updateMatchesData } = useUpdateSchmoozedYouMatches();
   const { mutateAsync: snapchatMutate } = useSendSnapchatEventMutation({});

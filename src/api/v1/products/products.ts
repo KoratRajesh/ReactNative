@@ -4,6 +4,7 @@ import {
   CancelSubscriptionPayload,
   FetchAvailableItemsResponse,
   FetchConsumedAIProductsResponse,
+  FetchFlowProductsRawResponse,
   FetchOfferLimitsPayload,
   FetchOfferLimitsResponseRaw,
   FetchOfferProductsResponse,
@@ -21,7 +22,9 @@ import {
   transformProductData,
 } from './utils';
 
-const API_ORIGIN = 'https://iron-bank.schmooze.tech';
+import { transformFlowProducts } from './utils/transformFlowProductsData';
+
+const API_ORIGIN = 'https://vhagar.schmooze.tech';
 const PATH_PREFIX = '/v1/products';
 
 /**
@@ -226,12 +229,15 @@ const postOfferTriggerLimits = async ({
 };
 
 const fetchFlowProducts = async ({ flowName }: { flowName: string }) => {
-  const data = await fetcher(
+  const data = await fetcher<FetchFlowProductsRawResponse>(
     `${PATH_PREFIX}/all-new?flow_name=${flowName}`,
     {},
     API_ORIGIN
   );
-  return data;
+  return {
+    success: data.success,
+    data: transformFlowProducts(data.data),
+  };
 };
 
 export {
