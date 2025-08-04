@@ -6,7 +6,7 @@ import {
   NavigationContainer,
   useNavigationContainerRef,
 } from '@react-navigation/native';
-import { ReactNode, useCallback, useEffect, useRef } from 'react';
+import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import {
   TimeTrackerQueryData,
   useFetchInitData,
@@ -19,6 +19,7 @@ import { QueryKeyGenerator } from '@utils';
 import { logTimeOnMixpanel } from './helpers';
 import { useEmbrace } from '@embrace-io/react-native';
 import { useQueryClient } from '@providers';
+import useScreenFlowMapQuery from '@hooks/useScreenFlowMapQuery';
 
 // import Constants from 'expo-constants';
 // import { Linking as RNLinking } from 'react-native';
@@ -55,8 +56,13 @@ const DeepLinking = ({ children }: Props) => {
   });
   const navigationRefVal = useNavigationContainerRef();
   const navigationRef = useRef(navigationRefVal);
+  const { data: screenFlowMap } = useScreenFlowMapQuery({});
+
   const queryClient = useQueryClient();
   const routeNameRef = useRef<TimeRef>({ name: '', time: 0 });
+
+  const [hasError, setHasError] = useState(false);
+
   const { data } = useFetchInitData();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const appState = useRef(AppState.currentState);
@@ -100,6 +106,12 @@ const DeepLinking = ({ children }: Props) => {
       onReady,
     ]
   );
+
+  useEffect(() => {
+    if (hasError) {
+      throw new Error('🚨 CRASH: Route name not registered. Please check logs');
+    }
+  }, [hasError]);
   useEffect(() => {
     const listener = AppState.addEventListener('change', handleAppStateChange);
     primitiveStorage.set(
@@ -120,6 +132,13 @@ const DeepLinking = ({ children }: Props) => {
     const sessionId = AnalyticsManager.sessionId;
     const previousRouteName = routeNameRef.current?.name;
     const currentRouteName = navigationRef.current.getCurrentRoute()?.name;
+
+    if (__DEV__ && screenFlowMap && !screenFlowMap[currentRouteName || '']) {
+      console.error(
+        `🚨 CRASH: Invalid route name "${currentRouteName}" - App will crash for debugging`
+      );
+      setHasError(true);
+    }
 
     // currenly used for schmoozed you tab visit, since we need to read it on component mount, currentRouteName will give previous route name
     primitiveStorage.set(
@@ -156,7 +175,7 @@ const DeepLinking = ({ children }: Props) => {
       name: currentRouteName || '',
       time: new Date().getTime(),
     };
-  }, [queryClient]);
+  }, [queryClient, screenFlowMap]);
 
   return (
     <NavigationContainer

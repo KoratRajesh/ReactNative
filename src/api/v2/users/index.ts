@@ -7,4 +7,5 @@ export * from './reset';
 export * from './session';
 export * from './underage';
 export * from './behaviourScore';
+export * from './app-screen';
 export { getNoAuthForceUpdateVersion } from './users';

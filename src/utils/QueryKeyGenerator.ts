@@ -72,6 +72,7 @@ const QueryKeyGenerator = {
   ],
   SchmoozedYouLocalData: () => ['match', 'schmoozedYou', 'localData'],
   ScmYouMatches: () => ['match', 'scmYou'],
+  ScreenFlowMap: () => ['screen', 'flow', 'map'],
   PendingMatches: () => ['match', 'pending'],
   OtherUser: (userId: number) => ['users', userId],
   SelfUser: () => ['users', 'self'],

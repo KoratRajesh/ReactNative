@@ -27,6 +27,7 @@ import {
 import { type InterventionQueryData } from './useInterventionData';
 import { Adjust } from 'react-native-adjust';
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
+import useScreenFlowMapQuery from './useScreenFlowMapQuery';
 
 const GIPHY_API_KEY: string = Constants.expoConfig?.extra?.giphyApiKey;
 
@@ -39,6 +40,7 @@ const useInit = () => {
   const initCompleted = useRef(false);
   const sentAppOpenEvent = useRef(false);
   const queryClient = useQueryClient();
+  useScreenFlowMapQuery({});
   const restoreData = useAuth((auth) => auth.restoreData);
   const authToken = primitiveStorage.getString(StorageKeys.AuthToken);
 
