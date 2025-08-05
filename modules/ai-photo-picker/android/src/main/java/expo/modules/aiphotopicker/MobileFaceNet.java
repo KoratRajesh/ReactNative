@@ -8,6 +8,7 @@ import android.graphics.ColorMatrix;
 import android.graphics.ColorMatrixColorFilter;
 import android.graphics.Paint;
 import android.graphics.RectF;
+import android.os.Build;
 
 import org.tensorflow.lite.Interpreter;
 import org.tensorflow.lite.gpu.GpuDelegate;
@@ -22,6 +23,7 @@ import java.util.Queue;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import io.objectbox.Box;
 import io.objectbox.BoxStore;
@@ -46,7 +48,7 @@ public class MobileFaceNet {
         options.setUseNNAPI(true);
         options.addDelegate(gpuDelegate);
         interpreter = new Interpreter(loadModelFile(assetManager, MODEL_FILE), options);
-        
+
         BoxStore boxStore = ObjectBox.get();
         if (boxStore != null) {
             embeddingsBox = boxStore.boxFor(ImageEmbeddingsObjectBox.class);
@@ -89,36 +91,39 @@ public class MobileFaceNet {
             System.err.println(">>storeEmbedding - Exception: " + e.getMessage());
             e.printStackTrace();
         }
-       
+
     }
-    public List<ObjectWithScore<ImageEmbeddingsObjectBox>> getStoredEmbeddings(float[] embedding, int maxResultCount) {
+    public List<ObjectWithScore<ImageEmbeddingsObjectBox>> getStoredEmbeddings(float[] embedding, double THERSHOLD) {
         if(embeddingsBox == null){
             System.err.println(">>getStoredEmbeddings - embeddingsBox is null, cannot retrieve embeddings");
             System.err.println(">>getStoredEmbeddings - ObjectBox state: " + ObjectBox.get());
             return new ArrayList<>(); // Return empty list instead of null
         }
-        
-        List<ImageEmbeddingsObjectBox> allEmbeddings = embeddingsBox.query().build().find();
-        
-        List<ObjectWithScore<ImageEmbeddingsObjectBox>> scoredResults = embeddingsBox.query()
-                .nearestNeighbors(ImageEmbeddingsObjectBox_.embeddings, embedding, Integer.MAX_VALUE)
-                .build()
-                .findWithScores();
-        
-        Map<Long, Double> idToScoreMap = new HashMap<>();
-        for (ObjectWithScore<ImageEmbeddingsObjectBox> scoredResult : scoredResults) {
-            idToScoreMap.put(scoredResult.get().id, scoredResult.getScore());
+
+
+        List<ObjectWithScore<ImageEmbeddingsObjectBox>> scoredResults = null;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            scoredResults = embeddingsBox.query()
+                    .nearestNeighbors(ImageEmbeddingsObjectBox_.embeddings, embedding, Integer.MAX_VALUE)
+                    .build()
+                    .findWithScores()
+                    .stream()
+                    .unordered()
+                    .filter(result -> result.getScore() <= THERSHOLD)
+            .toList();
+        }else{
+            scoredResults = embeddingsBox.query()
+                    .nearestNeighbors(ImageEmbeddingsObjectBox_.embeddings, embedding, Integer.MAX_VALUE)
+                    .build()
+                    .findWithScores()
+                    .stream()
+                    .unordered()
+                    .filter(result -> result.getScore() <= THERSHOLD)
+                    .collect(Collectors.toList());
         }
-        
-        List<ObjectWithScore<ImageEmbeddingsObjectBox>> resultsWithScores = new ArrayList<>();
-        for (ImageEmbeddingsObjectBox storedEmbedding : allEmbeddings) {
-            Double score = idToScoreMap.get(storedEmbedding.id);
-            if (score != null) {
-                resultsWithScores.add(new ObjectWithScore<>(storedEmbedding, score));
-            }
-        }
-        
-        return resultsWithScores;
+
+
+        return scoredResults;
     }
 
     public void removeEmbeddings(){
@@ -136,13 +141,13 @@ public class MobileFaceNet {
         if (embedding1 == null || embedding2 == null || embedding1.length != embedding2.length) {
             return 0.0f;
         }
-        
+
         // Calculate dot product (since vectors are L2-normalized, this equals cosine similarity)
         float dotProduct = 0.0f;
         for (int i = 0; i < embedding1.length; i++) {
             dotProduct += embedding1[i] * embedding2[i];
         }
-        
+
         return dotProduct;
     }*/
 
@@ -228,4 +233,4 @@ public class MobileFaceNet {
             interpreter.close();
         }
     }
-} 
+}

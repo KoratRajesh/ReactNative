@@ -73,7 +73,7 @@ import java.util.Locale;
 // @ReactModule(name = MobileFaceNetModule.NAME)
 public class MobileFaceNetModule  {
     // public static final String NAME = "MobileFaceNet";
-    private final Double THERSHOLD = 0.35;
+    private final double THERSHOLD = 0.35;
     private MobileFaceNet mobileFaceNet;
     private int previouslySavedImages = 0;
     private int newlySavedImages = 0;
@@ -631,7 +631,7 @@ public class MobileFaceNetModule  {
         WritableArray res = Arguments.createArray();
         try {
             List<ObjectWithScore<ImageEmbeddingsObjectBox>> temp = mobileFaceNet
-                    .getStoredEmbeddings(providedFaceEmbeddings, 10);
+                    .getStoredEmbeddings(providedFaceEmbeddings, THERSHOLD);
 
             if (temp != null) {
                 for (ObjectWithScore<ImageEmbeddingsObjectBox> objectWithScore : temp) {
@@ -639,9 +639,7 @@ public class MobileFaceNetModule  {
 
                     ImageEmbeddingsObjectBox imageEmbeddingsObjectBox = objectWithScore.get();
                     double score = objectWithScore.getScore();
-                    if(score > THERSHOLD){
-                        continue;
-                    }
+
                     embeddingsResult.putString("matchedImagePath", imageEmbeddingsObjectBox.galleryImagePath);
                     embeddingsResult.putString("score", String.valueOf(score));
                     embeddingsResult.putString("timeTakenToProcessEachImageInSec",
@@ -785,7 +783,7 @@ public class MobileFaceNetModule  {
             // Get final results
             long gettingDataFromDb = System.currentTimeMillis();
             List<ObjectWithScore<ImageEmbeddingsObjectBox>> temp = mobileFaceNet
-                    .getStoredEmbeddings(providedFaceEmbeddings, 10);
+                    .getStoredEmbeddings(providedFaceEmbeddings, THERSHOLD);
             long gotDataFromDb = System.currentTimeMillis();
             long timeToGetDataFromDb = gotDataFromDb - gettingDataFromDb;
             double timeTakenToGetDataFromDbInSec = (double) timeToGetDataFromDb / 1000;
@@ -805,9 +803,7 @@ public class MobileFaceNetModule  {
 
                 ImageEmbeddingsObjectBox imageEmbeddingsObjectBox = objectWithScore.get();
                 double score = objectWithScore.getScore();
-                if(score > THERSHOLD){
-                    continue;
-                }
+
                 embeddingsResult.putString("matchedImagePath", imageEmbeddingsObjectBox.galleryImagePath);
                 embeddingsResult.putString("score", String.valueOf(score));
                 embeddingsResult.putString("timeTakenToProcessEachImageInSec",
@@ -1113,7 +1109,7 @@ public class MobileFaceNetModule  {
         WritableArray res = Arguments.createArray();
         try {
             List<ObjectWithScore<ImageEmbeddingsObjectBox>> temp = mobileFaceNet
-            .getStoredEmbeddings(providedFaceEmbeddings, 10);
+            .getStoredEmbeddings(providedFaceEmbeddings, THERSHOLD);
             
             if (temp != null) {
                 for (ObjectWithScore<ImageEmbeddingsObjectBox> objectWithScore : temp) {
@@ -1121,9 +1117,6 @@ public class MobileFaceNetModule  {
 
                     ImageEmbeddingsObjectBox imageEmbeddingsObjectBox = objectWithScore.get();
                     double score = objectWithScore.getScore();
-                    if(score > THERSHOLD){
-                        continue;
-                    }
                     embeddingsResult.putString("matchedImagePath", imageEmbeddingsObjectBox.galleryImagePath);
                     embeddingsResult.putString("score", String.valueOf(score));
                     embeddingsResult.putString("timeTakenToProcessEachImageInSec",

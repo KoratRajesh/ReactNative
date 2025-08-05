@@ -53,13 +53,15 @@
     }
   ],
   "lastEntityId": "1:2502031714516752097",
-  "lastIndexId": "2:4217858418335873295",
+  "lastIndexId": "3:832875066264127974",
   "lastRelationId": "0:0",
   "lastSequenceId": "0:0",
   "modelVersion": 5,
   "modelVersionParserMinimum": 5,
   "retiredEntityUids": [],
-  "retiredIndexUids": [],
+  "retiredIndexUids": [
+    832875066264127974
+  ],
   "retiredPropertyUids": [
     8692186798123828665,
     8677420067951727801,

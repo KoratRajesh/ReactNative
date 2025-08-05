@@ -9,6 +9,7 @@ import io.objectbox.BoxStore;
 import io.objectbox.annotation.Entity;
 import io.objectbox.annotation.HnswIndex;
 import io.objectbox.annotation.Id;
+import io.objectbox.annotation.Index;
 import io.objectbox.annotation.Unique;
 import io.objectbox.annotation.VectorDistanceType;
 

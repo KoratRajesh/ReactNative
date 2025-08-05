@@ -329,7 +329,7 @@ const useProgressAnimation = (firstEventReceived: boolean, isOnboarding: boolean
   useEffect(() => {
     Animated.timing(progressValue, {
       toValue: 90,
-      duration: 5000,
+      duration: 5000 * 2,
       useNativeDriver: false,
     }).start();
   }, [progressValue]);
