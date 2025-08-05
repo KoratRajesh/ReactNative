@@ -1156,18 +1156,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         >
           <PopularProfileModal
             freeComplimentAvailable={isFreeComplimentAvailable}
-            name={localMatchData?.otherUserProfile.firstName ?? ''}
+            gender={localMatchData?.otherUserProfile.gender}
             uri={selfProfilePhoto}
-            userId={localMatchData?.otherUserProfile.userId ?? 0}
-            metaText={{
-              body:
-                localMatchData?.otherUserProfile.popularProfileMeta.body ?? '',
-              header:
-                localMatchData?.otherUserProfile.popularProfileMeta.nudgeFor ===
-                'SUPERLIKE'
-                  ? 'Supervibe and stand out'
-                  : 'Compliment and stand out',
-            }}
+            isVerified={
+              localMatchData?.otherUserProfile.isProfileVerified ?? false
+            }
             onDismiss={onDismissPopularProfileModal}
             onPressCompliment={onPressCompliment}
             onPressFreeCompliment={onPressFreeCompliment}

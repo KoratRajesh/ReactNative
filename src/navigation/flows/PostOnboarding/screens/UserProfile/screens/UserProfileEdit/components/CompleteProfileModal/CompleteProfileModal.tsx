@@ -216,7 +216,7 @@ export default CompleteProfileModal;
 const Header = ({ showButton, gender }: HeaderProps) => {
   const copies = {
     Male: {
-      message: `Complete your profile and get more likes than ususal`,
+      message: `Complete your profile and get more likes than usual`,
       highlightedWords: ['get more likes than ususal'],
     },
     Female: {
