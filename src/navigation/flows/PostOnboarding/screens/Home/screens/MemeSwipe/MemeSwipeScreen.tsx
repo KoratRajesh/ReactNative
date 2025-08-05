@@ -54,6 +54,7 @@ import { dimensions } from '@foundation';
 import styles from './styles';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { TwoxProfilesActivatedModal } from '../../../MatchRec/components';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -206,6 +207,7 @@ const MemeSwipeScreen = () => {
     navigation.navigate('BehaviorScore', { screen: 'BehaviorScoreHome' });
   };
 
+  const navigation = useNavigation<NavigationProp>();
   useEffect(() => {
     if (interventionData?.showWeekendOffer) {
       navigation.navigate('Monetization', {
@@ -217,6 +219,17 @@ const MemeSwipeScreen = () => {
           return {
             ...data,
             showWeekendOffer: false,
+          };
+        }
+      );
+    } else if (interventionData?.showTwoXMemeModalActive) {
+      setShowTwoXMemeModal(true);
+      queryClient.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showTwoXMemeModalActive: false,
           };
         }
       );
@@ -260,6 +273,7 @@ const MemeSwipeScreen = () => {
     queryClient,
     navigation,
     interventionData?.showWeekendOffer,
+    interventionData?.showTwoXMemeModalActive,
   ]);
   //Finish Behavior Score Logic
 
@@ -416,7 +430,6 @@ const MemeSwipeScreen = () => {
     }, 600);
   }, [currentMeme?.id, queryClient]);
 
-  const navigation = useNavigation<NavigationProp>();
   const openMemeInsights = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     navigation.navigate('MemePersonalityInsights', {
@@ -437,6 +450,7 @@ const MemeSwipeScreen = () => {
   const { refetch: checkMatch } = useShouldShowMatchFeedback({
     otherUserId: selectedUserId,
   });
+  const [showTwoXMemeModal, setShowTwoXMemeModal] = useState(false);
 
   const onPressHelpUsKnowType = async () => {
     whatDidYouLikeSheetRef.current?.dismiss();
@@ -745,6 +759,16 @@ const MemeSwipeScreen = () => {
             setIsRushedSwipesDetected(false);
             openBehaviorScore();
           }}
+        />
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showTwoXMemeModal}
+      >
+        <TwoxProfilesActivatedModal
+          onDismiss={() => setShowTwoXMemeModal(false)}
         />
       </Modal>
     </MemeShareSheetProvider>

@@ -108,6 +108,7 @@ export { default as ComplimentStrokeIcon } from './ComplimentStrokeIcon';
 export { default as PremiumIcon } from './Premium';
 export { default as VerifyIcon } from './Verify';
 export { default as SupervibeIcon } from './Supervibe';
+export { default as SwipeIcon } from './Swipe';
 export { default as InsightIcon } from './Insight';
 export type { Props as IconProps } from './types';
 
