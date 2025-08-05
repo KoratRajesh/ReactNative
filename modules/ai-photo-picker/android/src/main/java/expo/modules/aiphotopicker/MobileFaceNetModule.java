@@ -54,9 +54,7 @@ import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicBoolean;
-import android.database.sqlite.SQLiteDatabase;
-import android.database.sqlite.SQLiteOpenHelper;
-import android.content.ContentValues;
+
 import java.security.MessageDigest;
 import android.media.ExifInterface;
 import android.graphics.Matrix;
@@ -79,9 +77,7 @@ public class MobileFaceNetModule  {
     private MobileFaceNet mobileFaceNet;
     private int previouslySavedImages = 0;
     private int newlySavedImages = 0;
-    private Context context;
-    private ImageProcessingDbHelper dbHelper; // Single instance for the module
-    private final Object dbHelperLock = new Object(); // For thread-safe database operations    
+    private Context context;    
     // Producer-Consumer Architecture Data Structures
     public static class ImageProcessingTask {
         public final String imagePath;
@@ -130,7 +126,7 @@ public class MobileFaceNetModule  {
         private final long startTime;
         private final List<ProcessingResult> processedResults = new ArrayList<>();
         private final Object resultsLock = new Object();
-        private int lastEmittedPercent = -1;
+        private long lastEmittedEventTimestamp = 0;
 
         public ProgressTracker(int totalImages) {
             this.totalImages = totalImages;
@@ -159,13 +155,13 @@ public class MobileFaceNetModule  {
         }
 
         public boolean shouldEmitProgress(int previouslySavedImages, int newlySavedImages) {
-            return Math.abs(previouslySavedImages-newlySavedImages)>=5;
-//            int currentPercent = (int) getProgressPercent();
-//            if (currentPercent > lastEmittedPercent) {
-//                lastEmittedPercent = currentPercent;
-//                return true;
-//            }
-//            return false;
+            long fifteenSecsInMs = 15000;
+            long currentTimeInMs = System.currentTimeMillis();
+            boolean shouldEmit =  Math.abs(previouslySavedImages-newlySavedImages)>=5 && currentTimeInMs-lastEmittedEventTimestamp>= fifteenSecsInMs;
+            if(shouldEmit){
+                lastEmittedEventTimestamp = currentTimeInMs;
+            }
+            return shouldEmit;
         }
 
         public double getProgressPercent() {
@@ -397,68 +393,8 @@ public class MobileFaceNetModule  {
         }
     }
 
-    // SQLite helper for processed images
-    public static class ImageProcessingDbHelper extends SQLiteOpenHelper {
-        private static final String DATABASE_NAME = "image_processing.db";
-        private static final int DATABASE_VERSION = 1;
-        private final String tableName="processed_images";
-        private static final String COLUMN_IMAGE_PATH = "image_path";
-        private static final String COLUMN_TIMESTAMP = "timestamp";
 
-        public ImageProcessingDbHelper(Context context, String tableName) {
-            super(context, DATABASE_NAME, null, DATABASE_VERSION);
-            // this.tableName = tableName;
-        }
 
-        @Override
-        public void onCreate(SQLiteDatabase db) {
-            System.out.println(">>tableName: " + tableName);
-            String CREATE_TABLE = "CREATE TABLE IF NOT EXISTS " + tableName + " (" +
-                    COLUMN_IMAGE_PATH + " TEXT PRIMARY KEY, " +
-                    COLUMN_TIMESTAMP + " INTEGER)";
-            db.execSQL(CREATE_TABLE);
-        }
-
-        @Override
-        public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-            db.execSQL("DROP TABLE IF EXISTS " + tableName);
-            onCreate(db);
-        }
-
-        public void insertProcessedImage(String imagePath, long timestamp) {
-            try {
-                SQLiteDatabase db = this.getWritableDatabase();
-                ContentValues values = new ContentValues();
-                values.put(COLUMN_IMAGE_PATH, imagePath);
-                values.put(COLUMN_TIMESTAMP, timestamp);
-                long result = db.insertWithOnConflict(tableName, null, values, SQLiteDatabase.CONFLICT_REPLACE);
-                System.out.println(">>Image inserting to db: " + imagePath + ", result: " + result);
-                db.close();
-            } catch (Exception e) {
-                System.err.println(">>Error inserting image to database: " + imagePath + ", error: " + e.getMessage());
-                e.printStackTrace();
-            }
-        }
-
-        public boolean isImageProcessed(String imagePath) {
-            try {
-                SQLiteDatabase db = this.getReadableDatabase();
-                String query = "SELECT 1 FROM " + tableName + " WHERE " + COLUMN_IMAGE_PATH + " = ?";
-                android.database.Cursor cursor = db.rawQuery(query, new String[]{imagePath});
-                boolean exists = cursor.moveToFirst();
-                cursor.close();
-                db.close();
-                if(exists){
-                    System.out.println(">>Image already processed: " + imagePath);
-                }
-                return exists;
-            } catch (Exception e) {
-                System.err.println(">>Error checking if image is processed: " + imagePath + ", error: " + e.getMessage());
-                e.printStackTrace();
-                return false; // Assume not processed if there's an error
-            }
-        }
-    }
     public List<ImagePathWithTimestamp> getTopImagePaths(Context context) {
         List<ImagePathWithTimestamp> imagePaths = new ArrayList<>();
         Set<String> processedPaths = new HashSet<>();
@@ -551,15 +487,27 @@ public class MobileFaceNetModule  {
         System.out.println("Total loaded " + totalCount + " images, skipped " + skippedCount + " unwanted images, total: " + (totalCount + skippedCount) + " images");
         System.out.println(">>sizeBefore" + imagePaths.size());
 
+        Set<String> processedImagePaths = new HashSet<>();
+        try {
+            if (mobileFaceNet != null && mobileFaceNet.embeddingsBox != null) {
+                List<ImageEmbeddingsObjectBox> allEmbeddings = mobileFaceNet.embeddingsBox.getAll();
+                for (ImageEmbeddingsObjectBox embedding : allEmbeddings) {
+                    processedImagePaths.add(embedding.galleryImagePath);
+                }
+                System.out.println(">>Found " + processedImagePaths.size() + " already processed images in ObjectBox");
+            }
+        } catch (Exception e) {
+            System.err.println(">>Error getting processed images from ObjectBox: " + e.getMessage());
+            e.printStackTrace();
+        }
+
         List<ImagePathWithTimestamp> filteredImagePaths = new ArrayList<>();
         int alreadyProcessedCount = 0;
-        synchronized (dbHelperLock) {
-            for (ImagePathWithTimestamp img : imagePaths) {
-                if (!dbHelper.isImageProcessed(img.imagePath)) {
-                    filteredImagePaths.add(img);
-                } else {
-                    alreadyProcessedCount++;
-                }
+        for (ImagePathWithTimestamp img : imagePaths) {
+            if (!processedImagePaths.contains(img.imagePath)) {
+                filteredImagePaths.add(img);
+            } else {
+                alreadyProcessedCount++;
             }
         }
         System.out.println(">>sizeAfter" + filteredImagePaths.size() + ", already processed: " + alreadyProcessedCount);
@@ -721,8 +669,6 @@ public class MobileFaceNetModule  {
         }
         previouslySavedImages = 0;
         newlySavedImages = 0;
-        // String tableName = "processed_" + generateMd5(providedImagePath);
-        this.dbHelper = new ImageProcessingDbHelper(context, "");
         
 //        mobileFaceNet.removeEmbeddings();
 
@@ -1050,10 +996,6 @@ public class MobileFaceNetModule  {
                         
                     } else {
                         System.out.println(">>Processing failed for image: " + result.imagePath + ", success: " + result.success + ", embeddings null: " + (result.embeddings == null));
-                    }
-                    
-                    synchronized (dbHelperLock) {
-                        dbHelper.insertProcessedImage(result.imagePath, result.photoTimestamp);
                     }
                 }
 
@@ -1897,11 +1839,7 @@ public class MobileFaceNetModule  {
                 mobileFaceNet.close();
             }
 
-            // Cleanup database helper
-            if (dbHelper != null) {
-                dbHelper.close();
-                System.out.println(">>Database helper closed successfully");
-            }
+
 
             System.out.println("MobileFaceNetModule cleanup completed");
         } catch (Exception e) {
@@ -1952,7 +1890,6 @@ public class MobileFaceNetModule  {
     public void expirePhotoPickerCache() {
         
         mobileFaceNet.removeEmbeddings();
-        clearProcessedImagesTable();
     }
     
     /**
@@ -1961,30 +1898,6 @@ public class MobileFaceNetModule  {
     public void clearObjectBoxDatabase() {
         if (context != null) {
             clearObjectBoxDatabase(context);
-        }
-    }
-    
-    public void clearProcessedImagesTable() {
-        try {
-            synchronized (dbHelperLock) {
-                if (dbHelper != null) {
-                    SQLiteDatabase db = dbHelper.getWritableDatabase();
-                    db.delete(dbHelper.tableName, null, null);
-                    db.close();
-                    System.out.println(">>Processed images table cleared successfully");
-                } else {
-                    System.out.println(">>Database helper is null, creating new instance to clear table");
-                    ImageProcessingDbHelper tempDbHelper = new ImageProcessingDbHelper(context, "");
-                    SQLiteDatabase db = tempDbHelper.getWritableDatabase();
-                    db.delete(tempDbHelper.tableName, null, null);
-                    db.close();
-                    tempDbHelper.close();
-                    System.out.println(">>Processed images table cleared successfully using temporary helper");
-                }
-            }
-        } catch (Exception e) {
-            System.err.println(">>Error clearing processed images table: " + e.getMessage());
-            e.printStackTrace();
         }
     }
 }
