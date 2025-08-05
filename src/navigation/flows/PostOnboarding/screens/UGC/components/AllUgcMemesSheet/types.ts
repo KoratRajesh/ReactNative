@@ -6,4 +6,6 @@ export type Props = {
   profileNudgePrompted?: boolean; // not related to ugc
   startTime?: number;
   backgroundTime?: number;
+  show2xBlocker?: boolean;
+  profileID?: number;
 };

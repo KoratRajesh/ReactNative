@@ -1,10 +1,21 @@
 import { Dimensions, StyleSheet } from 'react-native';
-import { dimensions } from '@foundation';
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
+  closeButton: {
+    backgroundColor: colors.background.tidalGreen,
+    borderColor: colors.primary.yaleBlue,
+    borderRadius: borderRadii.full,
+    borderWidth: borderWidths.thick,
+    bottom: 6,
+    left: 20,
+    padding: 6,
+    position: 'absolute',
+  },
   headerWrapper: {
     alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: 'row',
+    gap: dimensions[3],
     paddingBottom: dimensions[3],
     paddingHorizontal: dimensions[5],
   },
@@ -16,7 +27,6 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     flex: 1,
-    gap: dimensions[4],
   },
 });
 

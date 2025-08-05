@@ -21,6 +21,7 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
     profileNudgePrompted,
     otherUserId,
     startTime,
+    profileID,
   } = route.params;
 
   const onTapClose = () => {
@@ -74,9 +75,17 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
         nudgePrompted: profileNudgePrompted ?? false,
         flow: 'normal',
         startTime: Math.max(startTime - totalBackgroundTime, 0),
+        profileID: profileID,
       });
     },
-    [field, navigation, profileNudgePrompted, startTime, totalBackgroundTime]
+    [
+      field,
+      navigation,
+      profileID,
+      profileNudgePrompted,
+      startTime,
+      totalBackgroundTime,
+    ]
   );
 
   return (

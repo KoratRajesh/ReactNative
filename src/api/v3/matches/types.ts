@@ -22,6 +22,14 @@ export interface GetPendingMatchAPIResponse {
     match_equation?: number[];
   };
 }
+export interface GetTwoXMemePendingMatchAPIResponse {
+  success: boolean;
+  data: {
+    match_widget: MatchWidgetRaw;
+    pending_matches: MatchRaw[];
+    match_equation?: number[];
+  };
+}
 
 export interface GetSchmoozedYouAPIPayload {
   abortSignal?: AbortSignal;
