@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
-const Tag_Heigt = dimensions[15];
+const Tag_Height = dimensions[15];
 
 const styles = StyleSheet.create({
   bgWrapper: {
@@ -33,7 +33,7 @@ const styles = StyleSheet.create({
   twoXTag: {
     alignSelf: 'center',
     aspectRatio: 1.6,
-    height: Tag_Heigt,
+    height: Tag_Height,
   },
   wrapper: {
     flex: 1,

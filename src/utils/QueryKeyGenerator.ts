@@ -212,7 +212,6 @@ const QueryKeyGenerator = {
   UgcFcLeaderboard: () => ['ugc', 'fc', 'leaderboard'],
   ShowMatchFeedback: () => ['show', 'match', 'feedback'],
   NavigationState: () => ['navigation', 'state'],
-  NotifyOnLimitsRenewal: () => ['notify', 'on-limits-renewal'],
 } as const;
 
 export default QueryKeyGenerator;
