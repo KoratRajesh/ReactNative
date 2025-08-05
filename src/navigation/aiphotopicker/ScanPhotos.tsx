@@ -228,6 +228,7 @@ const usePhotoProcessing = (referenceImage: string) => {
   const [firstEventReceived, setFirstEventReceived] = useState(false);
   const [showLoadingFooter, setShowLoadingFooter] = useState(false);
   const getPhotosLoading = useRef(false);
+  const previouslySavedImages = useRef<PhotoData[]>([]);
 
   useEffect(() => {
     const subscriptions: Array<{ remove?: () => void }> = [];
@@ -239,7 +240,13 @@ const usePhotoProcessing = (referenceImage: string) => {
         const progressSub = moduleWithEvents.addListener(
           'FaceComparisonProgress',
           (data: EventResponse) => {
-            if (Array.isArray(data?.data?.results)) {
+            if (Array.isArray(data?.data?.results) && data.data.results.length > 0) {
+              if (previouslySavedImages.current.length === 0) {
+                previouslySavedImages.current = data.data!.results;
+              } else {
+                previouslySavedImages.current = [...previouslySavedImages.current, ...data.data!.results];
+                data.data!.results = previouslySavedImages.current;
+              }
               if (Platform.OS === 'ios') {
                 data.data!.results = data.data!.results.map((item) => {
                   if (item.matchedImagePath.startsWith('ph://')) {
