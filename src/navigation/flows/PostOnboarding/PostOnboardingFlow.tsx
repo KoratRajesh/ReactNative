@@ -422,7 +422,7 @@ const PostOnboardingFlow = () => {
     select: (data) => data.state,
   });
   const { data: flowProducts } = useFetchFlowProducts({
-    flowName: 'purchase_screen',
+    flowName: 'purchase_flow',
   });
   console.log('flowProducts', flowProducts);
   const { mutateAsync } = useVerifyPendingPurchasesMutation({});
