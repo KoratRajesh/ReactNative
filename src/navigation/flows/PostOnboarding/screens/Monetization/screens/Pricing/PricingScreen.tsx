@@ -33,6 +33,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useFetchAvailableItems,
+  useFetchFlowProducts,
   useFetchInitData,
   useFetchOfferProducts,
   useFetchProducts,
@@ -43,6 +44,7 @@ import { useOfferUtils, usePurchaseHandler } from '../../hooks';
 import AnimatedLottieView from 'lottie-react-native';
 import { PauseInfoModal } from '@navigation/flows/Common';
 import PricingItem from './components/PricingItem';
+import { ProductDetails } from '@api/v1/products/types';
 import { Timer } from '../Offersnew';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -139,6 +141,11 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const [errorMessage, setErrorMessage] = useState<string>();
   const [errorCode, setErrorCode] = useState<string>();
 
+  const { data: flowProducts } = useFetchFlowProducts({
+    flowName: 'purchase_flow',
+  });
+
+  console.log('flowProducts', flowProducts);
   const { data: initData, refetch: refetchInitData } = useFetchInitData({
     select: (data) => ({
       showPriceWhilePurchase: data.showPriceWhilePurchase,
@@ -343,6 +350,22 @@ const PricingScreen = ({ navigation, route }: Props) => {
     isOfferActive,
   ]);
 
+  const flowProductsList = useMemo(() => {
+    if (!flowProducts) return [];
+    const grouped = flowProducts.data['purchase_flow'].productDetails.reduce(
+      (acc, product) => {
+        acc[product.groupType] = [...(acc[product.groupType] || []), product];
+        return acc;
+      },
+      {} as Record<string, ProductDetails[]>
+    );
+    const listToReturn: ProductDetails[][] = [];
+    Object.entries(grouped).forEach(([, products]) => {
+      listToReturn.push(products);
+    });
+    return listToReturn;
+  }, [flowProducts]);
+
   const initialIndex = useMemo(() => {
     return orderedList.length > 0
       ? orderedList.findIndex(
@@ -509,7 +532,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
         <Carousel
           ref={carouselRef}
           pagingEnabled
-          data={orderedList}
+          data={flowProductsList}
           defaultIndex={initialIndex >= 0 ? initialIndex : 0}
           enabled={isCarouselSwipeable}
           vertical={false}
