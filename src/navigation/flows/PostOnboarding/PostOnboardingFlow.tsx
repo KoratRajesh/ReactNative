@@ -183,7 +183,6 @@ import Offersnew from './screens/Monetization/screens/Offersnew';
 import { PaymentErrorModal } from './screens/Monetization/screens/Pricing/components';
 import PreferencesScreen from './screens/Preferences';
 import { PreferenceTypes } from './screens/Preferences/types';
-import { TwoxProfilesActivatedModal } from './screens/MatchRec/components';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
 const hideSYSuccessToast = [
@@ -427,7 +426,6 @@ const PostOnboardingFlow = () => {
 
   const { mutate: initMutate } = useInitDataMutation();
   const [showResetModal, setShowResetModal] = useState(false);
-  const [showTwoXMemeModal, setShowTwoXMemeModal] = useState(false);
   const [showForceVerifyModal, setShowForceVerifyModal] = useState(false);
   const { mutate: androidPendingMutate } =
     useVerifyPendingAndroidPurchasesMutation({});
@@ -2695,7 +2693,15 @@ const PostOnboardingFlow = () => {
               }
             } else if (interventionData.type === 'TWO_X_MEMES') {
               if (interventionData.subtype === 'ACTIVATED') {
-                setShowTwoXMemeModal(true);
+                client.setQueryData(
+                  QueryKeyGenerator.Intervention(),
+                  (data: InterventionQueryData) => {
+                    return {
+                      ...data,
+                      showTwoXMemeModalActive: true,
+                    };
+                  }
+                );
               }
             } else if (interventionData.type === 'EDIT_PROFILE') {
               if (
@@ -3188,16 +3194,6 @@ const PostOnboardingFlow = () => {
             onPressSelectVibe={() => {
               onPressSelectVibe();
             }}
-          />
-        </Modal>
-        <Modal
-          statusBarTranslucent
-          transparent
-          animationType="fade"
-          visible={showTwoXMemeModal}
-        >
-          <TwoxProfilesActivatedModal
-            onDismiss={() => setShowTwoXMemeModal(false)}
           />
         </Modal>
         <BottomSheet

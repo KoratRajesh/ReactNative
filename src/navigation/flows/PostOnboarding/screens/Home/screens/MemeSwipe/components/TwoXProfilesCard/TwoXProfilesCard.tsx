@@ -229,12 +229,13 @@ const TwoXProfilesCard = ({ isFirstCard }: Props) => {
                 You’re out of profiles for today
               </StyledText>
               <StyledText style={styles.infoText} variant="b2-m">
-                We’ve got more people that match your energy. See them today?
+                We’ve got more people that match your energy. See them today
+                with 2x profiles.
               </StyledText>
             </View>
             <PrimaryButton
               icon={<UnlockIcon color={colors.common.white} size={16} />}
-              label={'Unlock more profiles'}
+              label={'Get 2x profiles'}
               onPress={onPressUnlockMoreProfiles}
             />
           </View>
