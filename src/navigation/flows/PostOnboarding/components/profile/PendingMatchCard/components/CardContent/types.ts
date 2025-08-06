@@ -20,4 +20,7 @@ export interface Props {
   isPovCardVisible: boolean;
   startTime?: number;
   backgroundTime?: number;
+  onPressCompliment?: () => void;
+  show2xBlocker?: boolean;
+  profileID?: number;
 }

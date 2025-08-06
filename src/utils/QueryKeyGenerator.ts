@@ -73,6 +73,7 @@ const QueryKeyGenerator = {
   SchmoozedYouLocalData: () => ['match', 'schmoozedYou', 'localData'],
   ScmYouMatches: () => ['match', 'scmYou'],
   PendingMatches: () => ['match', 'pending'],
+  TwoXMemePendingMatches: () => ['twoXMeme', 'pending', 'match'],
   OtherUser: (userId: number) => ['users', userId],
   SelfUser: () => ['users', 'self'],
   SelfUserMemeSeeds: () => ['users', 'self', 'seeds'],

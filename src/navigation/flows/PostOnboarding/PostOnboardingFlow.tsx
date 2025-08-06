@@ -52,13 +52,7 @@ import {
   NotificationManager,
 } from '@managers';
 
-import {
-  BottomModal,
-  BottomModalRef,
-  BottomSheet,
-  BottomSheetProvider,
-  BottomSheetRef,
-} from '@components';
+import { BottomSheet, BottomSheetProvider, BottomSheetRef } from '@components';
 import { AppState, AppStateStatus, Modal, Platform, View } from 'react-native';
 
 import {
@@ -180,7 +174,6 @@ import RNAnimated from 'react-native-reanimated';
 import Toast from 'react-native-toast-message';
 import { rejectedMessageText } from '../Common/ScreenWrappers/RejectedPhotoWrapper/RejectedPhotoWrapper';
 import navigatorOptions from '../navigatorOptions';
-import { TwoXMemeIntervention } from './components';
 import {
   BehaviorScoreToastProvider,
   behaviorScoreToast,
@@ -393,7 +386,6 @@ const screenConfig = [
 ] as const;
 
 const PostOnboardingFlow = () => {
-  const twoXMemeModalRef = useRef<BottomModalRef>(null);
   const surpriseGiftRef = useRef<BottomSheetRef>(null);
   const couponDetailsRef = useRef<BottomSheetRef>(null);
   const [showCouponModal, setShowCouponModal] = useState(false);
@@ -995,11 +987,6 @@ const PostOnboardingFlow = () => {
     showModal: false,
     body1: '',
     body2: '',
-  });
-
-  const [twoXData, setTwoXData] = useState({
-    body1: '',
-    title: '',
   });
 
   const [externalChatroomData, setExternalChatroomData] = useState<{
@@ -2706,11 +2693,15 @@ const PostOnboardingFlow = () => {
               }
             } else if (interventionData.type === 'TWO_X_MEMES') {
               if (interventionData.subtype === 'ACTIVATED') {
-                twoXMemeModalRef.current?.present();
-                setTwoXData({
-                  body1: interventionData.modal_meta.body_1,
-                  title: interventionData.modal_meta.title,
-                });
+                client.setQueryData(
+                  QueryKeyGenerator.Intervention(),
+                  (data: InterventionQueryData) => {
+                    return {
+                      ...data,
+                      showTwoXMemeModalActive: true,
+                    };
+                  }
+                );
               }
             } else if (interventionData.type === 'EDIT_PROFILE') {
               if (
@@ -3205,13 +3196,6 @@ const PostOnboardingFlow = () => {
             }}
           />
         </Modal>
-        <BottomModal ref={twoXMemeModalRef}>
-          <TwoXMemeIntervention
-            body1={twoXData.body1}
-            title={twoXData.title}
-            onClose={() => twoXMemeModalRef.current?.dismiss()}
-          />
-        </BottomModal>
         <BottomSheet
           ref={forceUpdateRef}
           autoClose={false}
