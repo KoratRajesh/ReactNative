@@ -512,6 +512,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const reactToMatch = useCallback(
     async (type: MatchReaction) => {
       if (!config) return;
+      primitiveStorage.delete(MetaInfoStorageKeys.MatchRecData);
       if (config.matchRecCount < 2) {
         initMutation.mutate({
           matchRecCount:
