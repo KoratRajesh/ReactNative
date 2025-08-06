@@ -7,4 +7,5 @@ export type Props = {
     index: number;
     memes?: MatchUgcMemes[];
   };
+  profileID?: number;
 };

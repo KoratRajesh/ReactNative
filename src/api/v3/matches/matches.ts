@@ -1,6 +1,7 @@
 import type {
   GetAllMatchesAPIPayload,
   GetAllMatchesAPIResponse,
+  GetTwoXMemePendingMatchAPIResponse,
   GetPendingMatchAPIResponse,
   GetPendingMatchedPayload,
   GetSchmoozedYouAPIPayload,
@@ -80,4 +81,27 @@ const getPendingMatches = async ({
   };
 };
 
-export { getAllMatches, getSchmoozedYouMatches, getPendingMatches };
+const getTwoXMemePendingMatches = async ({
+  abortSignal,
+  authToken,
+}: GetPendingMatchedPayload) => {
+  const { data } = await fetcher<GetTwoXMemePendingMatchAPIResponse>(
+    `${PATH_PREFIX}/pending-match/meme-exhaustion`,
+    {
+      headers: getHeaders({ authToken }),
+      signal: abortSignal,
+    }
+  );
+  return {
+    matchWidget: transformWidgetState(data.match_widget),
+    pendingMatchList: transformMatchList(data.pending_matches),
+    matchEquation: data.match_equation,
+  };
+};
+
+export {
+  getAllMatches,
+  getSchmoozedYouMatches,
+  getPendingMatches,
+  getTwoXMemePendingMatches,
+};

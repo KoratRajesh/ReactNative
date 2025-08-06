@@ -13,8 +13,11 @@ import Playlist from '../Playlist';
 import PovMemes from '../PovMemes';
 import Prompt from '../Prompt';
 import type { Props } from './types';
+import { queryClient } from '@providers';
+import { TwoXMemeMatchQueryData } from '@hooks/matchData/useTwoXMemePendingMatches';
+import { QueryKeyGenerator } from '@utils';
 
-const RenderedComponent = ({ initialParams }: Props) => {
+const RenderedComponent = ({ initialParams, profileID }: Props) => {
   const { data: excludeComplimentOnPovCardTypes } = useFetchInitData({
     select: (data) => data.excludeComplimentOnPovCardTypes,
   });
@@ -26,9 +29,21 @@ const RenderedComponent = ({ initialParams }: Props) => {
   });
 
   const localMatch = useMemo(() => {
-    if (!matchList) return null;
-    return matchList[0];
-  }, [matchList]);
+    if (matchList && matchList.length > 0) {
+      return matchList[0];
+    } else if (profileID) {
+      const twoXMemePendingMatchs =
+        queryClient.getQueryData<TwoXMemeMatchQueryData>(
+          QueryKeyGenerator.TwoXMemePendingMatches()
+        );
+      const list = twoXMemePendingMatchs?.pendingMatchList ?? [];
+      const selectedProfile = list.find((user) => {
+        return user?.otherUserProfile?.userId === profileID;
+      });
+      return selectedProfile;
+    }
+    return null;
+  }, [matchList, profileID]);
 
   const { index, section, memes } = initialParams;
 

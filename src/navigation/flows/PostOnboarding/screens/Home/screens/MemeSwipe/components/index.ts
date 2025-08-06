@@ -21,3 +21,4 @@ export { default as LockedInsightsBottomSheet } from './LockedInsightsBottomShee
 export { default as LockedInsightsWidget } from './LockedInsightsWidget';
 export { default as MemeFailReloadCard } from './MemeFailReloadCard';
 export { default as InsightTooltip } from './InsightTooltip';
+export { default as TwoXProfilesCard } from './TwoXProfilesCard';
