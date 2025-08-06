@@ -43,19 +43,29 @@ const InsightIcon = ({ color = colors.primary.yaleBlue, size = 20 }: Props) => {
       </Svg>
       {
         <Show when={isUnreadInsight}>
-          <View
-            style={{
-              position: 'absolute',
-              backgroundColor: colors.semantics.cinnamonRed,
-              borderColor: colors.background.white,
-              borderWidth: 1.2,
-              height: dimensions[3],
-              width: dimensions[3],
-              borderRadius: borderRadii['full'],
-              top: -3,
-              right: -3,
-            }}
-          />
+          <Show when={isUnreadInsight}>
+            <View
+              style={{
+                position: 'absolute',
+                backgroundColor: colors.greenShades.gShadesGreen_9,
+                borderRadius: borderRadii.full,
+                padding: 1.6,
+                height: dimensions[3],
+                width: dimensions[3],
+                right: -3,
+                top: -3,
+              }}
+            >
+              <View
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  borderRadius: borderRadii.full,
+                  backgroundColor: colors.semantics.cinnamonRed,
+                }}
+              />
+            </View>
+          </Show>
         </Show>
       }
     </View>

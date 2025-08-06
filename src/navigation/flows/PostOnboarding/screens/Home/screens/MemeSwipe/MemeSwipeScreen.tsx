@@ -39,7 +39,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 
 import Constants from 'expo-constants';
-import { InsightIntroduction } from '@navigation/flows/PostOnboarding/components/InsightIntroduction';
+import {
+  InsightIntroduction,
+  ShortcutIntroduction,
+} from '@navigation/flows/PostOnboarding/components';
 import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
 import { MemeShareSheetProvider } from './providers';
 import type { MemeSwipeableItem } from '@types';
@@ -501,8 +504,8 @@ const MemeSwipeScreen = () => {
   }, [matchFeedbackNudgeData]);
   // Feedback logic end
 
-  //Insight Tab Introduction
   const { mutate: initData } = useInitDataMutation();
+  //Insight Tab Introduction
   const insightIntroKey = QueryKeyGenerator.FirstInsightGenerated();
   const [showInsightIntroduction, setShowInsightIntroduction] = useState(false);
   const triggered = useRef(false);
@@ -529,6 +532,28 @@ const MemeSwipeScreen = () => {
     });
   }, [navigation]);
 
+  //Shortcut Tab Introduction
+  // const insightIntroKey = QueryKeyGenerator.FirstInsightGenerated();
+  const [showShortcutIntroduction, setShowShortcutIntroduction] =
+    useState(false);
+  const triggeredShortcutIntro = useRef(false);
+  useEffect(() => {
+    // const showInsightTabIntro = config?.shownInsightTabIntro ?? true;
+    // const showFirstInsightIntro =
+    //   queryClient.getQueryData<boolean>(insightIntroKey) ?? false;
+    // if (!triggeredShortcutIntro.current && !showInsightTabIntro && showFirstInsightIntro) {
+    triggeredShortcutIntro.current = true;
+    setShowShortcutIntroduction(true);
+    // initData({ shownInsightTabIntro: true });
+    // }
+  }, []);
+
+  const onPressShortcutTab = () => {
+    setShowInsightIntroduction(false);
+    navigation.navigate('Home', {
+      screen: 'Shortcut',
+    });
+  };
   const { data: appconfig } = useFetchInitData();
   const addBehaviorScoreCard = useCallback(() => {
     const bsData = appconfig?.userAppConfig?.behaviorScore;
@@ -723,6 +748,17 @@ const MemeSwipeScreen = () => {
         <InsightIntroduction
           onClose={() => setShowInsightIntroduction(false)}
           onPressInsightTab={onPressInsightTab}
+        />
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showShortcutIntroduction}
+      >
+        <ShortcutIntroduction
+          onClose={() => setShowInsightIntroduction(false)}
+          onPressShortcutTab={onPressShortcutTab}
         />
       </Modal>
       <Modal

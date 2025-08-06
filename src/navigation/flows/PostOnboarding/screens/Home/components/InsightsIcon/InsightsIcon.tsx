@@ -3,8 +3,10 @@ import { borderRadii, colors, dimensions } from '@foundation';
 import { usePaginatedMemeInsightsQuery } from '@hooks';
 import { View } from 'react-native';
 import { Show } from '@components';
+import { TabBarIconProps } from '../types';
 
-const InsightsIcon = () => {
+const InsightsIcon = ({ isActive }: TabBarIconProps) => {
+  console.log(isActive);
   const { data } = usePaginatedMemeInsightsQuery({
     insights_type: 'ALL',
     enabled: true,

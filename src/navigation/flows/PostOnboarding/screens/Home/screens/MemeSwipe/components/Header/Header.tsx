@@ -65,6 +65,15 @@ const Header = () => {
     });
   };
 
+  const navigateToInsightsScreen = () => {
+    navigation.navigate('MemePersonalityInsights', {
+      screen: 'PersonalityInsightsHome',
+      params: {
+        section: 'All',
+      },
+    });
+  };
+
   const [hasUnreadNotifications, setHasUnreadNotifications] = useState(false);
 
   const { data: userId } = useUserDetailsQuery({
@@ -185,7 +194,10 @@ const Header = () => {
             </Show>
           }
         >
-          <Pressable style={{ justifyContent: 'center' }}>
+          <Pressable
+            style={{ justifyContent: 'center' }}
+            onPress={navigateToInsightsScreen}
+          >
             <InsightIcon />
           </Pressable>
         </Show>

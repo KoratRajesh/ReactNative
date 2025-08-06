@@ -7,8 +7,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { colors } from '@foundation';
 import { convertBase100ToHex } from '@utils';
 import styles from './styles';
-import { usePaginatedMemeInsightsQuery } from '@hooks';
-import { useState } from 'react';
+import { usePaginatedMemeInsightsQuery, useUserDetailsQuery } from '@hooks';
+import { useMemo, useState } from 'react';
 
 const FIXED_HEIGHT = 60;
 
@@ -19,6 +19,12 @@ const InsightIntroduction = ({
   onClose?: () => void;
   onPressInsightTab?: () => void;
 }) => {
+  const { data: userInfo } = useUserDetailsQuery();
+  const isMale = useMemo(() => {
+    return userInfo?.gender === 'Male';
+  }, [userInfo?.gender]);
+  console.log(isMale);
+
   const { data: insights } = usePaginatedMemeInsightsQuery({
     insights_type: 'ALL',
     enabled: true,
@@ -33,6 +39,7 @@ const InsightIntroduction = ({
     setImageWidth(calculatedWidth);
   };
 
+  if (allInsights.length === 0) return null;
   return (
     <View style={styles.wrapper}>
       <Pressable style={styles.backgroundWrapper} onPress={onClose} />
