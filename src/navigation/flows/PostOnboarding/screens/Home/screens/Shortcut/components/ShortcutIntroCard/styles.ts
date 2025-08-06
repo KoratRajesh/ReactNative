@@ -5,12 +5,25 @@ import { StyleSheet } from 'react-native';
 const newTextColor = '#0E3148';
 
 const styles = StyleSheet.create({
+  arcWrap: {
+    height: dimensions[14],
+    width: '100%',
+  },
   bgImage: {
     bottom: 0,
     left: 0,
     position: 'absolute',
     right: 0,
     top: 0,
+  },
+  cardTopWrap: {
+    gap: 12,
+    height: '44%',
+    justifyContent: 'flex-end',
+    width: '100%',
+  },
+  headerImage: {
+    height: dimensions[32],
   },
   imageWrap: {
     alignItems: 'center',
@@ -22,17 +35,15 @@ const styles = StyleSheet.create({
     width: 108,
   },
   infoText: {
-    bottom: 0,
     color: colors.background.white,
-    position: 'absolute',
     textAlign: 'center',
   },
   infoWrap: {
-    width: '100%',
-  },
-  insideWrapper: {
     alignItems: 'center',
-    gap: dimensions[10],
+    gap: dimensions[8],
+    height: '56%',
+    justifyContent: 'center',
+    paddingHorizontal: dimensions[5],
   },
   lockOverlay: {
     backgroundColor: colors.typography.vampireBlack + convertBase100ToHex(60),
@@ -88,12 +99,14 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     position: 'relative',
   },
+  shortCutTitle: {
+    color: colors.background.tidalGreen,
+  },
+  topGradientBg: StyleSheet.absoluteFillObject,
   wrapper: {
-    // borderRadius: borderRadii.lg,
-    // flex: 1,
-    // justifyContent: 'center',
-    // overflow: 'hidden',
-    // paddingHorizontal: dimensions[5],
+    alignItems: 'center',
+    backgroundColor: colors.common.black,
+    flex: 1,
   },
 });
 
