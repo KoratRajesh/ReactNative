@@ -294,6 +294,7 @@ const usePhotoProcessing = (referenceImage: string) => {
       try {
         const res = await AiPhotoPickerModule.getPhotos(referenceImage);
         if (Array.isArray(res?.data)) {
+          res!.data = [...res.data, ...(previouslySavedImages.current || [])];
           if (Platform.OS === 'ios') {
             res.data = res.data.map((item) => {
               if (item.matchedImagePath.startsWith('ph://')) {

@@ -21,24 +21,57 @@ import java.util.Date;
 import java.util.List;
 import java.util.Queue;
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.Collections;
+import java.util.Comparator;
 
-import io.objectbox.Box;
-import io.objectbox.BoxStore;
-import io.objectbox.annotation.VectorDistanceType;
-import io.objectbox.query.ObjectWithScore;
-import io.objectbox.query.Query;
+class EmbeddingData {
+    public long id;
+    public String name;
+    public String galleryImagePath;
+    public float[] embeddings;
+    public Date createdAt;
+    public long timeTakenToProcessEachImage;
+    public long photoTimestamp;
+
+    public EmbeddingData(long id, String name, String galleryImagePath, float[] embeddings,
+            Date createdAt, long timeTakenToProcessEachImage, long photoTimestamp) {
+        this.id = id;
+        this.name = name;
+        this.galleryImagePath = galleryImagePath;
+        this.embeddings = embeddings.clone();
+        this.createdAt = createdAt;
+        this.timeTakenToProcessEachImage = timeTakenToProcessEachImage;
+        this.photoTimestamp = photoTimestamp;
+    }
+}
+
+class EmbeddingWithScore {
+    private final EmbeddingData data;
+    private final double score;
+
+    public EmbeddingWithScore(EmbeddingData data, double score) {
+        this.data = data;
+        this.score = score;
+    }
+
+    public EmbeddingData get() {
+        return data;
+    }
+
+    public double getScore() {
+        return score;
+    }
+}
 
 public class MobileFaceNet {
     private static final String MODEL_FILE = "facenet_512.tflite";
 
     public static final int INPUT_IMAGE_SIZE = 160;
-    private long lastProcessedId = -1; // Track highest database ID processed
-
+    private long lastProcessedId = -1;
+    private long nextId = 1;
     private final Interpreter interpreter;
-    public Box<ImageEmbeddingsObjectBox> embeddingsBox;
+    private final List<EmbeddingData> embeddingsList;
 
     public MobileFaceNet(AssetManager assetManager) throws IOException {
         GpuDelegate gpuDelegate = new GpuDelegate();
@@ -48,16 +81,10 @@ public class MobileFaceNet {
         options.addDelegate(gpuDelegate);
         interpreter = new Interpreter(loadModelFile(assetManager, MODEL_FILE), options);
 
-        BoxStore boxStore = ObjectBox.get();
-        if (boxStore != null) {
-            embeddingsBox = boxStore.boxFor(ImageEmbeddingsObjectBox.class);
-            System.out.println(">>MobileFaceNet constructor - ObjectBox initialized successfully: " + boxStore);
-            System.out.println(">>MobileFaceNet constructor - EmbeddingsBox created: " + embeddingsBox);
-        } else {
-            System.err
-                    .println(">>MobileFaceNet constructor - ObjectBox.get() returned null! ObjectBox not initialized.");
-        }
-        System.out.println(">>MobileFaceNet constructor completed with boxStore: " + boxStore);
+        // Initialize in-memory storage
+        embeddingsList = Collections.synchronizedList(new ArrayList<>());
+        System.out.println(">>MobileFaceNet constructor - In-memory storage initialized successfully");
+        System.out.println(">>MobileFaceNet constructor completed with in-memory storage");
     }
 
     public static MappedByteBuffer loadModelFile(AssetManager assetManager, String modelPath) throws IOException {
@@ -69,174 +96,167 @@ public class MobileFaceNet {
         return fileChannel.map(FileChannel.MapMode.READ_ONLY, startOffset, declaredLength);
     }
 
+    private double calculateDotProductDistance(float[] embedding1, float[] embedding2) {
+        if (embedding1 == null || embedding2 == null || embedding1.length != embedding2.length) {
+            return Double.MAX_VALUE; // Return maximum distance for invalid inputs
+        }
+
+        double dotProduct = 0.0;
+        for (int i = 0; i < embedding1.length; i++) {
+            dotProduct += embedding1[i] * embedding2[i];
+        }
+        return 1.0 - dotProduct;
+    }
+
     public void storeEmbedding(String name, String galleryImagePath, float[] embedding,
             long timeTakenToProcessEachImage, long photoTimestamp) {
-        if (embeddingsBox == null) {
+        if (embeddingsList == null) {
             System.err.println(
-                    ">>storeEmbedding - embeddingsBox is null, cannot store embedding for: " + galleryImagePath);
-            System.err.println(">>storeEmbedding - ObjectBox state: " + ObjectBox.get());
+                    ">>storeEmbedding - embeddingsList is null, cannot store embedding for: " + galleryImagePath);
             return;
         }
 
-        ImageEmbeddingsObjectBox embeddingEntity = new ImageEmbeddingsObjectBox();
-        embeddingEntity.name = name;
-        embeddingEntity.galleryImagePath = galleryImagePath;
-        embeddingEntity.embeddings = embedding.clone();
-        embeddingEntity.createdAt = new Date();
-        embeddingEntity.timeTakenToProcessEachImage = timeTakenToProcessEachImage;
-        embeddingEntity.photoTimestamp = photoTimestamp;
-        try {
-            embeddingsBox.put(embeddingEntity);
-        } catch (Exception e) {
-            System.err.println(">>storeEmbedding - Error storing embedding for: " + galleryImagePath);
-            System.err.println(">>storeEmbedding - Exception: " + e.getMessage());
-            e.printStackTrace();
-        }
+        synchronized (embeddingsList) {
+            for (EmbeddingData existing : embeddingsList) {
+                if (existing.galleryImagePath.equals(galleryImagePath)) {
+                    System.out.println(">>storeEmbedding - Duplicate path found, skipping: " + galleryImagePath);
+                    return;
+                }
+            }
 
+            EmbeddingData embeddingData = new EmbeddingData(
+                    nextId++,
+                    name,
+                    galleryImagePath,
+                    embedding,
+                    new Date(),
+                    timeTakenToProcessEachImage,
+                    photoTimestamp);
+
+            try {
+                embeddingsList.add(embeddingData);
+
+                System.out.println(">>storeEmbedding - Successfully stored embedding for: " + galleryImagePath +
+                        " with ID: " + embeddingData.id);
+            } catch (Exception e) {
+                System.err.println(">>storeEmbedding - Error storing embedding for: " + galleryImagePath);
+                System.err.println(">>storeEmbedding - Exception: " + e.getMessage());
+                e.printStackTrace();
+            }
+        }
     }
 
-    public List<ObjectWithScore<ImageEmbeddingsObjectBox>> getStoredEmbeddings(float[] embedding, double THERSHOLD) {
-        if (embeddingsBox == null) {
-            System.err.println(">>getStoredEmbeddings - embeddingsBox is null, cannot retrieve embeddings");
-            System.err.println(">>getStoredEmbeddings - ObjectBox state: " + ObjectBox.get());
-            return new ArrayList<>(); // Return empty list instead of null
-        }
-
-        List<ObjectWithScore<ImageEmbeddingsObjectBox>> scoredResults = null;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            scoredResults = embeddingsBox.query()
-                    .nearestNeighbors(ImageEmbeddingsObjectBox_.embeddings, embedding, Integer.MAX_VALUE)
-                    .build()
-                    .findWithScores()
-                    .stream()
-                    .filter(result -> result.getScore() <= THERSHOLD)
-                    .sorted((a, b) -> Long.compare(b.get().photoTimestamp, a.get().photoTimestamp)) // Sort by
-                                                                                                    // photoTimestamp
-                                                                                                    // descending
-                                                                                                    // (newest first)
-                    .toList();
-        } else {
-            scoredResults = embeddingsBox.query()
-                    .nearestNeighbors(ImageEmbeddingsObjectBox_.embeddings, embedding, Integer.MAX_VALUE)
-                    .build()
-                    .findWithScores()
-                    .stream()
-                    .filter(result -> result.getScore() <= THERSHOLD)
-                    .sorted((a, b) -> Long.compare(b.get().photoTimestamp, a.get().photoTimestamp)) // Sort by
-                                                                                                    // photoTimestamp
-                                                                                                    // descending
-                                                                                                    // (newest first)
-                    .collect(Collectors.toList());
-        }
-
-        return scoredResults;
-    }
-
-    /**
-     * Gets newly stored embeddings (based on database ID) sorted by photoTimestamp
-     * This ensures no newly stored photos are missed regardless of their timestamp
-     */
-    public List<ObjectWithScore<ImageEmbeddingsObjectBox>> getNewlyStoredEmbeddings(float[] embedding,
-            double THERSHOLD) {
-        if (embeddingsBox == null) {
-            System.err.println(">>getNewlyStoredEmbeddings - embeddingsBox is null, cannot retrieve embeddings");
-            System.err.println(">>getNewlyStoredEmbeddings - ObjectBox state: " + ObjectBox.get());
+    public List<EmbeddingWithScore> getStoredEmbeddings(float[] embedding, double THRESHOLD) {
+        if (embeddingsList == null) {
+            System.err.println(">>getStoredEmbeddings - embeddingsList is null, cannot retrieve embeddings");
             return new ArrayList<>();
         }
 
-        if (lastProcessedId == -1) {
-            // First call - get all results and track the highest ID
-            List<ObjectWithScore<ImageEmbeddingsObjectBox>> allResults = getStoredEmbeddings(embedding, THERSHOLD);
-            if (!allResults.isEmpty()) {
-                // Find the highest ID to track
-                long maxId = allResults.stream()
-                        .mapToLong(result -> result.get().id)
-                        .max()
-                        .orElse(-1);
-                lastProcessedId = maxId;
-                System.out.println(">>getNewlyStoredEmbeddings - First call, tracked highest ID: " + lastProcessedId);
+        List<EmbeddingWithScore> scoredResults = new ArrayList<>();
+
+        synchronized (embeddingsList) {
+            for (EmbeddingData data : embeddingsList) {
+                double distance = calculateDotProductDistance(embedding, data.embeddings);
+                if (distance <= THRESHOLD) {
+                    scoredResults.add(new EmbeddingWithScore(data, distance));
+                }
             }
-            return allResults; // Already sorted by photoTimestamp in getStoredEmbeddings
         }
 
-        // Get only newly stored embeddings (ID > lastProcessedId)
-        List<ObjectWithScore<ImageEmbeddingsObjectBox>> newResults = null;
+        // Sort by photoTimestamp descending (newest first)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            newResults = embeddingsBox.query()
-                    .greater(ImageEmbeddingsObjectBox_.id, lastProcessedId)
-                    .nearestNeighbors(ImageEmbeddingsObjectBox_.embeddings, embedding, Integer.MAX_VALUE)
-                    .build()
-                    .findWithScores()
-                    .stream()
-                    .filter(result -> result.getScore() <= THERSHOLD)
-                    .sorted((a, b) -> Long.compare(b.get().photoTimestamp, a.get().photoTimestamp)) // Sort by
-                                                                                                    // photoTimestamp
-                                                                                                    // descending
+            scoredResults = scoredResults.stream()
+                    .sorted((a, b) -> Long.compare(b.get().photoTimestamp, a.get().photoTimestamp))
                     .toList();
         } else {
-            newResults = embeddingsBox.query()
-                    .greater(ImageEmbeddingsObjectBox_.id, lastProcessedId)
-                    .nearestNeighbors(ImageEmbeddingsObjectBox_.embeddings, embedding, Integer.MAX_VALUE)
-                    .build()
-                    .findWithScores()
-                    .stream()
-                    .filter(result -> result.getScore() <= THERSHOLD)
-                    .sorted((a, b) -> Long.compare(b.get().photoTimestamp, a.get().photoTimestamp)) // Sort by
-                                                                                                    // photoTimestamp
-                                                                                                    // descending
+            scoredResults = scoredResults.stream()
+                    .sorted((a, b) -> Long.compare(b.get().photoTimestamp, a.get().photoTimestamp))
                     .collect(Collectors.toList());
         }
 
-        // Update tracking to highest ID from this batch
-        if (!newResults.isEmpty()) {
-            long maxId = newResults.stream()
-                    .mapToLong(result -> result.get().id)
+        System.out.println(
+                ">>getStoredEmbeddings - Found " + scoredResults.size() + " matches with threshold " + THRESHOLD);
+        return scoredResults;
+    }
+
+    public List<EmbeddingWithScore> getNewlyStoredEmbeddings(float[] embedding, double THRESHOLD) {
+        if (embeddingsList == null) {
+            System.err.println(">>getNewlyStoredEmbeddings - embeddingsList is null, cannot retrieve embeddings");
+            return new ArrayList<>();
+        }
+
+        // Always process only embeddings with ID > lastProcessedId
+        // When lastProcessedId == -1, this means process all embeddings (id > -1)
+
+        List<EmbeddingWithScore> newResults = new ArrayList<>();
+
+        synchronized (embeddingsList) {
+            for (EmbeddingData data : embeddingsList) {
+                if (data.id > lastProcessedId) {
+                    double distance = calculateDotProductDistance(embedding, data.embeddings);
+                    if (distance <= THRESHOLD) {
+                        newResults.add(new EmbeddingWithScore(data, distance));
+                    }
+                }
+            }
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            newResults = newResults.stream()
+                    .sorted((a, b) -> Long.compare(b.get().photoTimestamp, a.get().photoTimestamp))
+                    .toList();
+        } else {
+            newResults = newResults.stream()
+                    .sorted((a, b) -> Long.compare(b.get().photoTimestamp, a.get().photoTimestamp))
+                    .collect(Collectors.toList());
+        }
+
+        // Update lastProcessedId to track progress
+        if (!embeddingsList.isEmpty()) {
+            long maxIdInStorage = embeddingsList.stream()
+                    .mapToLong(data -> data.id)
                     .max()
                     .orElse(lastProcessedId);
-            lastProcessedId = maxId;
-            System.out.println(">>getNewlyStoredEmbeddings - Found " + newResults.size() +
-                    " new matches, updated lastProcessedId to: " + lastProcessedId);
+            lastProcessedId = maxIdInStorage;
         }
+
+        System.out.println(">>getNewlyStoredEmbeddings - Found " + newResults.size() +
+                " new matches, updated lastProcessedId to: " + lastProcessedId);
 
         return newResults;
     }
 
-    /**
-     * Resets the ID tracking for fresh start
-     */
     public void resetProcessingTracking() {
         System.out.println(">>resetProcessingTracking - Resetting lastProcessedId");
         lastProcessedId = -1;
     }
 
     public void removeEmbeddings() {
-        if (embeddingsBox != null) {
+        if (embeddingsList != null) {
             System.out.println(">>removeEmbeddings - removing all embeddings");
-            embeddingsBox.removeAll();
-            resetProcessingTracking(); // Reset tracking when removing all embeddings
+            synchronized (embeddingsList) {
+                embeddingsList.clear();
+                nextId = 1;
+            }
+            resetProcessingTracking();
         } else {
-            System.err.println(">>removeEmbeddings - embeddingsBox is null, cannot remove embeddings");
-            System.err.println(">>removeEmbeddings - ObjectBox state: " + ObjectBox.get());
+            System.err.println(">>removeEmbeddings - embeddingsList is null, cannot remove embeddings");
         }
     }
 
-    /*
-     * public float getSimilarityScore(float[] embedding1, float[] embedding2) {
-     * if (embedding1 == null || embedding2 == null || embedding1.length !=
-     * embedding2.length) {
-     * return 0.0f;
-     * }
-     * 
-     * // Calculate dot product (since vectors are L2-normalized, this equals cosine
-     * similarity)
-     * float dotProduct = 0.0f;
-     * for (int i = 0; i < embedding1.length; i++) {
-     * dotProduct += embedding1[i] * embedding2[i];
-     * }
-     * 
-     * return dotProduct;
-     * }
+    /**
+     * Get all stored embedding data
      */
+    public List<EmbeddingData> getAllEmbeddings() {
+        if (embeddingsList == null) {
+            System.err.println(">>getAllEmbeddings - embeddingsList is null");
+            return new ArrayList<>();
+        }
+
+        synchronized (embeddingsList) {
+            return new ArrayList<>(embeddingsList);
+        }
+    }
 
     public float[] getEmbeddings(Bitmap bitmap) {
         Bitmap scaledBitmap = Bitmap.createScaledBitmap(bitmap, INPUT_IMAGE_SIZE, INPUT_IMAGE_SIZE, true);
@@ -252,21 +272,6 @@ public class MobileFaceNet {
         return embedding[0];
     }
 
-    /*
-     * public float[] getEmbeddings(Bitmap bitmap1, Bitmap bitmap2) {
-     * 
-     * Bitmap bitmapScale1 = Bitmap.createScaledBitmap(bitmap1, INPUT_IMAGE_SIZE,
-     * INPUT_IMAGE_SIZE, true);
-     * Bitmap bitmapScale2 = Bitmap.createScaledBitmap(bitmap2, INPUT_IMAGE_SIZE,
-     * INPUT_IMAGE_SIZE, true);
-     * float[][][][] datasets = getTwoImageDatasets(bitmapScale1, bitmapScale2);
-     * float[][] embeddings = new float[2][512];
-     * interpreter.run(datasets, embeddings);
-     * l2Normalize(embeddings, 1e-10);
-     * 
-     * return embeddings[0];
-     * }
-     */
     public static void l2Normalize(float[][] embeddings, double epsilon) {
         for (int i = 0; i < embeddings.length; i++) {
             double squareSum = 0;
@@ -279,21 +284,6 @@ public class MobileFaceNet {
             }
         }
     }
-
-    /*
-     * private float[][][][] getTwoImageDatasets(Bitmap bitmap1, Bitmap bitmap2) {
-     * Bitmap[] bitmaps = {bitmap1, bitmap2};
-     * 
-     * int[] ddims = {bitmaps.length, INPUT_IMAGE_SIZE, INPUT_IMAGE_SIZE, 3};
-     * float[][][][] datasets = new float[ddims[0]][ddims[1]][ddims[2]][ddims[3]];
-     * 
-     * for (int i = 0; i < ddims[0]; i++) {
-     * Bitmap bitmap = bitmaps[i];
-     * datasets[i] = normalizeImage(bitmap);
-     * }
-     * return datasets;
-     * }
-     */
 
     public static float[][][] normalizeImage(Bitmap bitmap) {
         int h = bitmap.getHeight();

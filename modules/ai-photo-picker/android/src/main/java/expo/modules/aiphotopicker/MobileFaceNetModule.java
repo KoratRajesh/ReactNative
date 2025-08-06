@@ -46,8 +46,6 @@ import com.facebook.react.bridge.WritableMap;
 import com.facebook.react.bridge.Arguments;
 import java.io.File;
 import expo.modules.kotlin.Promise;
-import io.objectbox.query.ObjectWithScore;
-import schmooze.modules.aiphotopicker.ObjectBox;
 
 // Producer-Consumer Architecture Imports
 import java.util.concurrent.BlockingQueue;
@@ -495,15 +493,15 @@ public class MobileFaceNetModule {
 
         Set<String> processedImagePaths = new HashSet<>();
         try {
-            if (mobileFaceNet != null && mobileFaceNet.embeddingsBox != null) {
-                List<ImageEmbeddingsObjectBox> allEmbeddings = mobileFaceNet.embeddingsBox.getAll();
-                for (ImageEmbeddingsObjectBox embedding : allEmbeddings) {
+            if (mobileFaceNet != null) {
+                List<EmbeddingData> allEmbeddings = mobileFaceNet.getAllEmbeddings();
+                for (EmbeddingData embedding : allEmbeddings) {
                     processedImagePaths.add(embedding.galleryImagePath);
                 }
-                System.out.println(">>Found " + processedImagePaths.size() + " already processed images in ObjectBox");
+                System.out.println(">>Found " + processedImagePaths.size() + " already processed images in storage");
             }
         } catch (Exception e) {
-            System.err.println(">>Error getting processed images from ObjectBox: " + e.getMessage());
+            System.err.println(">>Error getting processed images from storage: " + e.getMessage());
             e.printStackTrace();
         }
 
@@ -639,22 +637,22 @@ public class MobileFaceNetModule {
         WritableMap data = Arguments.createMap();
         WritableArray res = Arguments.createArray();
         try {
-            List<ObjectWithScore<ImageEmbeddingsObjectBox>> temp = mobileFaceNet
-                    .getStoredEmbeddings(providedFaceEmbeddings, THERSHOLD);
+            List<EmbeddingWithScore> temp = mobileFaceNet
+                    .getNewlyStoredEmbeddings(providedFaceEmbeddings, THERSHOLD);
 
             if (temp != null) {
-                for (ObjectWithScore<ImageEmbeddingsObjectBox> objectWithScore : temp) {
+                for (EmbeddingWithScore embeddingWithScore : temp) {
                     WritableMap embeddingsResult = Arguments.createMap();
 
-                    ImageEmbeddingsObjectBox imageEmbeddingsObjectBox = objectWithScore.get();
-                    double score = objectWithScore.getScore();
+                    EmbeddingData embeddingData = embeddingWithScore.get();
+                    double score = embeddingWithScore.getScore();
 
-                    embeddingsResult.putString("matchedImagePath", imageEmbeddingsObjectBox.galleryImagePath);
+                    embeddingsResult.putString("matchedImagePath", embeddingData.galleryImagePath);
                     embeddingsResult.putString("score", String.valueOf(score));
                     embeddingsResult.putString("timeTakenToProcessEachImageInSec",
-                            String.valueOf(imageEmbeddingsObjectBox.timeTakenToProcessEachImage));
+                            String.valueOf(embeddingData.timeTakenToProcessEachImage));
                     embeddingsResult.putString("photoTimestamp",
-                            String.valueOf(imageEmbeddingsObjectBox.photoTimestamp));
+                            String.valueOf(embeddingData.photoTimestamp));
                     // embeddingsResult.putMap("photoQuality", Arguments.createMap()); //
                     // Placeholder
 
@@ -799,8 +797,8 @@ public class MobileFaceNetModule {
 
             // Get final results
             long gettingDataFromDb = System.currentTimeMillis();
-            List<ObjectWithScore<ImageEmbeddingsObjectBox>> temp = mobileFaceNet
-                    .getStoredEmbeddings(providedFaceEmbeddings, THERSHOLD);
+            List<EmbeddingWithScore> temp = mobileFaceNet
+                    .getNewlyStoredEmbeddings(providedFaceEmbeddings, THERSHOLD);
             long gotDataFromDb = System.currentTimeMillis();
             long timeToGetDataFromDb = gotDataFromDb - gettingDataFromDb;
             double timeTakenToGetDataFromDbInSec = (double) timeToGetDataFromDb / 1000;
@@ -815,17 +813,17 @@ public class MobileFaceNetModule {
             WritableArray res = Arguments.createArray();
             WritableMap data = Arguments.createMap();
 
-            for (ObjectWithScore<ImageEmbeddingsObjectBox> objectWithScore : temp) {
+            for (EmbeddingWithScore embeddingWithScore : temp) {
                 WritableMap embeddingsResult = Arguments.createMap();
 
-                ImageEmbeddingsObjectBox imageEmbeddingsObjectBox = objectWithScore.get();
-                double score = objectWithScore.getScore();
+                EmbeddingData embeddingData = embeddingWithScore.get();
+                double score = embeddingWithScore.getScore();
 
-                embeddingsResult.putString("matchedImagePath", imageEmbeddingsObjectBox.galleryImagePath);
+                embeddingsResult.putString("matchedImagePath", embeddingData.galleryImagePath);
                 embeddingsResult.putString("score", String.valueOf(score));
                 embeddingsResult.putString("timeTakenToProcessEachImageInSec",
-                        String.valueOf(imageEmbeddingsObjectBox.timeTakenToProcessEachImage));
-                embeddingsResult.putString("photoTimestamp", String.valueOf(imageEmbeddingsObjectBox.photoTimestamp));
+                        String.valueOf(embeddingData.timeTakenToProcessEachImage));
+                embeddingsResult.putString("photoTimestamp", String.valueOf(embeddingData.photoTimestamp));
                 // embeddingsResult.putMap("photoQuality", Arguments.createMap()); //
                 // Placeholder
 
@@ -1132,21 +1130,21 @@ public class MobileFaceNetModule {
 
         WritableArray res = Arguments.createArray();
         try {
-            List<ObjectWithScore<ImageEmbeddingsObjectBox>> temp = mobileFaceNet
+            List<EmbeddingWithScore> temp = mobileFaceNet
                     .getNewlyStoredEmbeddings(providedFaceEmbeddings, THERSHOLD);
 
             if (temp != null) {
-                for (ObjectWithScore<ImageEmbeddingsObjectBox> objectWithScore : temp) {
+                for (EmbeddingWithScore embeddingWithScore : temp) {
                     WritableMap embeddingsResult = Arguments.createMap();
 
-                    ImageEmbeddingsObjectBox imageEmbeddingsObjectBox = objectWithScore.get();
-                    double score = objectWithScore.getScore();
-                    embeddingsResult.putString("matchedImagePath", imageEmbeddingsObjectBox.galleryImagePath);
+                    EmbeddingData embeddingData = embeddingWithScore.get();
+                    double score = embeddingWithScore.getScore();
+                    embeddingsResult.putString("matchedImagePath", embeddingData.galleryImagePath);
                     embeddingsResult.putString("score", String.valueOf(score));
                     embeddingsResult.putString("timeTakenToProcessEachImageInSec",
-                            String.valueOf(imageEmbeddingsObjectBox.timeTakenToProcessEachImage));
+                            String.valueOf(embeddingData.timeTakenToProcessEachImage));
                     embeddingsResult.putString("photoTimestamp",
-                            String.valueOf(imageEmbeddingsObjectBox.photoTimestamp));
+                            String.valueOf(embeddingData.photoTimestamp));
                     // embeddingsResult.putMap("photoQuality", Arguments.createMap()); //
                     // Placeholder
 
