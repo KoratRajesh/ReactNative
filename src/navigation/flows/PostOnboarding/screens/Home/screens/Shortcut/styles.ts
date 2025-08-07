@@ -12,13 +12,44 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     width: '100%',
   },
+  closeButton: {
+    bottom: 14,
+    left: 20,
+    position: 'absolute',
+  },
+  gradient: {
+    ...StyleSheet.absoluteFillObject,
+    transform: [{ rotate: '180deg' }],
+  },
   gradientText: {
     overflow: 'visible',
   },
-  headerImage: {
+  header: {
+    backgroundColor: colors.background.arcticBlue,
+    flexDirection: 'row',
+    gap: dimensions[3],
+    paddingBottom: dimensions[3],
+    paddingHorizontal: dimensions[5],
+    width: '100%',
+  },
+  headerEmptyImage: {
     bottom: 28,
     height: dimensions[40],
   },
+  headerImage: {
+    height: dimensions[15],
+  },
+  headingWrapper: {
+    alignItems: 'center',
+    flex: 1,
+  },
+  infoHeader: {
+    gap: dimensions[3],
+    paddingBottom: dimensions[2],
+    paddingHorizontal: dimensions[5],
+    paddingTop: dimensions[3],
+  },
+  infoHeaderText: { color: colors.typography.onyx, textAlign: 'center' },
   infoText: {
     color: colors.typography.vampireBlack,
     textAlign: 'center',
@@ -32,6 +63,13 @@ const styles = StyleSheet.create({
   introducing: {
     color: colors.typography.blueDisabled_2,
     textAlign: 'center',
+  },
+  listWrap: {
+    paddingHorizontal: dimensions[5],
+  },
+  profileImage: {
+    height: '100%',
+    width: '100%',
   },
   shortcutCenterLogo: {
     alignSelf: 'center',

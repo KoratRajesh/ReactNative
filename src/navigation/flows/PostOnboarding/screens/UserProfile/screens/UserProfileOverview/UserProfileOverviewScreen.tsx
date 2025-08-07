@@ -76,10 +76,14 @@ const CARDS_MAP = {
 };
 const PREMIUM_MAP: PremiumMap = [
   {
-    title: 'Premium',
-    icon: require('@images/user-profile/PremiumCrown.webp'),
-    key: 'SUBSCRIPTION',
-    discountAvailable: true,
+    title: 'Shortcut',
+    icon: require('@images/shortcut/purchase-shortcut.webp'),
+    key: 'SHORTCUT',
+  },
+  {
+    icon: require('@images/user-profile/ThunderCircle.webp'),
+    key: 'COMPLIMENT',
+    title: 'Compliments',
   },
   {
     title: 'Supervibes',
@@ -87,9 +91,10 @@ const PREMIUM_MAP: PremiumMap = [
     key: 'SUPERLIKE',
   },
   {
-    icon: require('@images/user-profile/ThunderCircle.webp'),
-    key: 'COMPLIMENT',
-    title: 'Compliments',
+    title: 'Premium',
+    icon: require('@images/user-profile/PremiumCrown.webp'),
+    key: 'SUBSCRIPTION',
+    discountAvailable: true,
   },
   {
     icon: require('@images/user-profile/two-x-profile.webp'),

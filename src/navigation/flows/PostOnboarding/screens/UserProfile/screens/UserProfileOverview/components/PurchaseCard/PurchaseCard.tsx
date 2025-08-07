@@ -31,9 +31,9 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
       {
         id: 0,
         label: `${Math.max(data.itemsAvailable.superlike, 0)} left`,
-        source: require('@images/user-profile/SuperlikeCircle.webp'),
+        source: require('@images/shortcut/purchase-shortcut.webp'),
         groupType: 'SUPERLIKE',
-        isVisible: data.itemsAvailable.superlike > 0,
+        isVisible: true, //TODO: data.itemsAvailable.superlike > 0,
       },
       {
         id: 1,
@@ -44,13 +44,20 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
       },
       {
         id: 2,
+        label: `${Math.max(data.itemsAvailable.superlike, 0)} left`,
+        source: require('@images/user-profile/SuperlikeCircle.webp'),
+        groupType: 'SUPERLIKE',
+        isVisible: data.itemsAvailable.superlike > 0,
+      },
+      {
+        id: 3,
         groupType: 'TWO_X_MEMES',
         label: twoXMemes,
         source: require('@images/user-profile/two-x-profile.webp'),
         isVisible: data.itemsAvailable.twoXMemes > 0,
       },
       {
-        id: 3,
+        id: 4,
         groupType: 'READ_RECEIPT',
         label: `${Math.max(data.itemsAvailable.readReceipt, 0)} left`,
         source: require('@images/common/read-receipt-icon.webp'),

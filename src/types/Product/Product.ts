@@ -14,6 +14,7 @@ export type NormalPurchasableGroupTypes =
   | 'READ_RECEIPT'
   | 'SUBSCRIPTION'
   | 'SUPERLIKE'
+  | 'SHORTCUT'
   | 'TWO_X_MEMES';
 export type PurchasableGroupTypes =
   | NormalPurchasableGroupTypes
