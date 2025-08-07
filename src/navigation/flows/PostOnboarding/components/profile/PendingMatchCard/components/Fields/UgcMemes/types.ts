@@ -15,4 +15,6 @@ export interface Props {
   onTapPreview?: (index: number) => void;
   startTime?: number;
   backgroundTime?: number;
+  show2xBlocker?: boolean;
+  profileID?: number;
 }

@@ -35,6 +35,7 @@ import PromoteReferralCard from '../PromoteReferralCard';
 import SexualWellnessCard from '../SexualWellnessCard';
 import Swipeable from '../Swipeable';
 import TwoXExhaustedCard from '../TwoXExhaustedCard';
+import TwoXProfilesCard from '../TwoXProfilesCard';
 import styles from './styles';
 import type { Props } from './types';
 
@@ -265,8 +266,10 @@ const MemoizedCard = memo(
         case 'two_x_memes_exhausted':
           renderedCard = <TwoXExhaustedCard isFirstCard={isFirstCard} />;
           break;
-        case 'exhaustion_prompt_for_purchase':
         case 'exhaustion_with_enough_profiles':
+          renderedCard = <TwoXProfilesCard isFirstCard={isFirstCard} />;
+          break;
+        case 'exhaustion_prompt_for_purchase':
         case 'exhaustion_without_profiles':
         case 'user_per_day_exhaustion':
           renderedCard = (

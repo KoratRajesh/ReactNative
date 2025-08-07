@@ -4,11 +4,7 @@ export type Props = {
   onPressFreeCompliment: () => void;
   onDismiss: () => void;
   uri: string;
-  name: string;
-  userId: number;
+  gender: 'Male' | 'Female' | 'Non-Binary' | undefined;
   freeComplimentAvailable: boolean;
-  metaText: {
-    header: string;
-    body: string;
-  };
+  isVerified: boolean;
 };

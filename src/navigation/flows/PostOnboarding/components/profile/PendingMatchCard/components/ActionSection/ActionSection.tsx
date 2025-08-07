@@ -17,6 +17,7 @@ const ActionSection = ({
   variant,
   fromGuideModal,
   matchType,
+  show2xBlocker = false,
 }: Props) => {
   const isAMatchRec = variant == 'green' && matchType === 'pending';
   const borderColor =
@@ -91,7 +92,7 @@ const ActionSection = ({
           </Pressable>
         </Show>
       </View>
-      <Show when={!fromGuideModal}>
+      <Show when={!fromGuideModal && !show2xBlocker}>
         <Pressable
           style={{ alignSelf: 'center', paddingHorizontal: 12 }}
           onPress={() => {

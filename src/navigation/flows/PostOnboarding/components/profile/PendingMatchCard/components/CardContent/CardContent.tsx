@@ -59,6 +59,9 @@ const CardContent = ({
   setActionButtonY,
   startTime = 0,
   backgroundTime = 0,
+  onPressCompliment,
+  show2xBlocker = false,
+  profileID,
 }: Props) => {
   const {
     matchDetails,
@@ -161,6 +164,10 @@ const CardContent = ({
 
   const handleComplimentPress = useCallback(
     (section: SectionType, meta?: { index: number }) => {
+      if (onPressCompliment) {
+        onPressCompliment();
+        if (show2xBlocker) return;
+      }
       logAddComplimentsEvent(section);
       const itemIndex =
         section === 'ARTISTS' || section === 'WATCHLIST'
@@ -173,6 +180,7 @@ const CardContent = ({
         index: meta ? meta.index : itemIndex,
         nudgePrompted: profileNudgePrompted,
         flow: 'normal',
+        profileID,
       });
     },
     [
@@ -180,7 +188,10 @@ const CardContent = ({
       indexToCompliment,
       logAddComplimentsEvent,
       navigation,
+      onPressCompliment,
+      profileID,
       profileNudgePrompted,
+      show2xBlocker,
       startTime,
     ]
   );
@@ -199,9 +210,10 @@ const CardContent = ({
       field,
       data: data,
       index,
-      matchType,
+      matchType: show2xBlocker ? 'schmooze' : 'pending',
       profileNudgePrompted,
       startTime: Math.max(startTime - backgroundTime, 0),
+      profileID,
     });
   };
 
@@ -355,7 +367,9 @@ const CardContent = ({
               matchType={matchType}
               otherUserId={otherUserProfile.userId}
               ownerName={otherUserProfile.firstName}
+              profileID={profileID}
               profileNudgePrompted={profileNudgePrompted}
+              show2xBlocker={show2xBlocker}
               startTime={startTime}
               variant={variant}
               totalCount={
@@ -415,6 +429,7 @@ const CardContent = ({
           <PaddedWrapper>
             <ActionSection
               matchType={matchType}
+              show2xBlocker={show2xBlocker}
               variant={variant}
               onReportPress={onReportPress}
               onSchmooze={schmoozeMatch}
