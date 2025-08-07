@@ -15,17 +15,27 @@ type QueryData = {
   //   freePremiumData: APIResponse['data'];
   //   cardMeta: APIResponse['cardMeta'];
 };
+
+export type FlowProducts = Awaited<
+  ReturnType<typeof fetchFlowProducts>
+>['data'];
 interface Options<TData>
   extends Omit<
     UseQueryOptions<QueryData, unknown, TData, string[]>,
     'queryKey' | 'queryFn' | 'cacheTime' | 'select'
   > {
   select?: (data: QueryData) => TData;
-  flowName: string;
+  flowName: ProductFlow;
+}
+
+export enum ProductFlow {
+  PurchaseFlow = 'purchase_flow',
 }
 
 const useFetchProductsQuery = <T = QueryData>(
-  { flowName, onError, ...options }: Options<T> = { flowName: '' }
+  { flowName, onError, ...options }: Options<T> = {
+    flowName: ProductFlow.PurchaseFlow,
+  }
 ) => {
   const { isSignedIn } = useSignInStatus();
   const authToken = useAuth((auth) => auth.token);

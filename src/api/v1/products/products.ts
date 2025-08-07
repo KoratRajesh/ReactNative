@@ -234,6 +234,7 @@ const fetchFlowProducts = async ({ flowName }: { flowName: string }) => {
     {},
     API_ORIGIN
   );
+  console.log('data=>>>>>>', JSON.stringify(data, null, 2));
   return {
     success: data.success,
     data: transformFlowProducts(data.data),

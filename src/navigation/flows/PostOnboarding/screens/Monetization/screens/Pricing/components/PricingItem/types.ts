@@ -1,4 +1,4 @@
-import { Baseplan, PurchasableGroupTypes, SKU } from '@types';
+import { Baseplan, PurchasableGroupTypes } from '@types';
 
 import { ProductDetails } from '@api/v1/products/types';
 import { SelectedPlan } from '../../types';
@@ -6,7 +6,11 @@ import { SelectedPlan } from '../../types';
 export type Props = {
   skus: ProductDetails[];
   setHeight: (height: number) => void;
-  onSelectPlan: (plan: Baseplan, label: string, sku: SKU) => void;
+  onSelectPlan: (
+    plan: ProductDetails,
+    label: string,
+    sku: ProductDetails
+  ) => void;
   isPremiumNudgeVisible: boolean;
   onPressNudge: () => void;
   selectedIndex: number;

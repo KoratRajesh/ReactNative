@@ -191,6 +191,7 @@ import Offersnew from './screens/Monetization/screens/Offersnew';
 import { PaymentErrorModal } from './screens/Monetization/screens/Pricing/components';
 import PreferencesScreen from './screens/Preferences';
 import { PreferenceTypes } from './screens/Preferences/types';
+import { ProductFlow } from '@hooks/products/useFetchFlowProducts';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
 const hideSYSuccessToast = [
@@ -422,7 +423,7 @@ const PostOnboardingFlow = () => {
     select: (data) => data.state,
   });
   const { data: flowProducts } = useFetchFlowProducts({
-    flowName: 'purchase_flow',
+    flowName: ProductFlow.PurchaseFlow,
   });
   console.log('flowProducts', flowProducts);
   const { mutateAsync } = useVerifyPendingPurchasesMutation({});

@@ -184,7 +184,7 @@ export type FetchFlowProductsRawResponse = {
         icon_url: string;
       };
       product_details: ProductDetailsRaw[];
-    };
+    }[];
   };
 };
 
@@ -202,8 +202,11 @@ export type ProductDetailsRaw = {
   price_per_unit: number;
   price_per_unit_before_discount: number;
   is_offer: false;
+  price: number;
   offer_identifier: string;
-  group_type: string;
+  item_desc_url: string;
+  label: string;
+  group_type: PurchasableGroupTypes;
 };
 
 export type ProductDetails = CamelCasedPropertiesDeep<ProductDetailsRaw>;

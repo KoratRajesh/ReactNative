@@ -8,7 +8,7 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { Baseplan, OfferVisibleOn, SKU } from '@types';
+import { Baseplan, OfferVisibleOn } from '@types';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { Dimensions, Modal, Platform, Pressable, View } from 'react-native';
 import {
@@ -24,12 +24,7 @@ import {
 import { IapIosSk2, getProducts } from 'react-native-iap';
 import type { Props, SelectedPlan } from './types';
 import { colors, dimensions } from '@foundation';
-import {
-  getMetricsFromLabel,
-  getPopularPlanIds,
-  getUniqueSkus,
-  sortPlansByPopularity,
-} from '../../utils';
+import { getMetricsFromLabel, getUniqueSkusForFlow } from '../../utils';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useFetchAvailableItems,
@@ -45,7 +40,9 @@ import AnimatedLottieView from 'lottie-react-native';
 import { PauseInfoModal } from '@navigation/flows/Common';
 import PricingItem from './components/PricingItem';
 import { ProductDetails } from '@api/v1/products/types';
+import { ProductFlow } from '@hooks/products/useFetchFlowProducts';
 import { Timer } from '../Offersnew';
+import getPopularPlanIdsForFlow from '../../utils/getPopularPlanIdsForFlow';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSendAdEvents } from './hooks';
@@ -105,6 +102,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const { data, refetch: refetchProducts } = useFetchProducts({});
   const { data: offerProducts, refetch: refetchOfferProducts } =
     useFetchOfferProducts({});
+  console.log('offerProducts======', JSON.stringify(offerProducts, null, 2));
   const { data: hasPremium } = useFetchAvailableItems({
     select: (data) => data.hasPremium,
   });
@@ -142,10 +140,10 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const [errorCode, setErrorCode] = useState<string>();
 
   const { data: flowProducts } = useFetchFlowProducts({
-    flowName: 'purchase_flow',
+    flowName: ProductFlow.PurchaseFlow,
   });
 
-  console.log('flowProducts', flowProducts);
+  console.log('flowProducts======', JSON.stringify(flowProducts, null, 2));
   const { data: initData, refetch: refetchInitData } = useFetchInitData({
     select: (data) => ({
       showPriceWhilePurchase: data.showPriceWhilePurchase,
@@ -213,7 +211,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   const isPremiumNudgeVisible = useMemo(() => {
     return !isCarouselSwipeable && !hasPremium && selectedPlans[index]
-      ? selectedPlans[index]?.sku?.groupType !== 'READ_RECEIPT'
+      ? selectedPlans[index]?.productDetails?.groupType !== 'READ_RECEIPT'
       : false;
   }, [hasPremium, index, isCarouselSwipeable, selectedPlans]);
 
@@ -226,7 +224,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
         if (pending) {
           setPendingModalVisivle(true);
           logErrorEvents('Payment pending', {
-            groupType: selectedPlans[index]?.sku?.groupType,
+            groupType: selectedPlans[index]?.productDetails?.groupType,
             reason: error ?? '',
             errorCode,
           });
@@ -235,7 +233,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
         setErrorMessage(error);
         setErrorCode(errorCode);
         logErrorEvents('Appeared', {
-          groupType: selectedPlans[index]?.sku?.groupType,
+          groupType: selectedPlans[index]?.productDetails?.groupType,
           reason: error ?? '',
           errorCode,
         });
@@ -266,7 +264,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
       properties: {
         validityCount,
         validityType,
-        groupType: selectedPlans[index]?.sku?.groupType,
+        groupType: selectedPlans[index]?.productDetails?.groupType,
       },
     });
     openSuccessModal();
@@ -288,8 +286,12 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const { initiatePurchase, initiateSubscription } = usePurchaseHandler(
     {
       baseplanId: selectedPlans[index] ? selectedPlans[index].id : '',
-      skuId: selectedPlans[index] ? selectedPlans[index]?.sku?.skuId : '',
-      skuType: selectedPlans[index] ? selectedPlans[index]?.sku?.type : '',
+      skuId: selectedPlans[index]
+        ? selectedPlans[index]?.productDetails?.productSkuId
+        : '',
+      skuType: selectedPlans[index]
+        ? selectedPlans[index]?.productDetails?.type
+        : '',
     },
     isOfferActive ? 'offer' : 'normal',
     onSuccess,
@@ -304,7 +306,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
     if (navigation.canGoBack()) {
       if (route.params.onSuccess) {
         route.params.onSuccess(
-          selectedPlans[index]?.sku?.groupType,
+          selectedPlans[index]?.productDetails?.groupType,
           `You bought ${selectedPlans[index]?.label?.slice(4)}`,
           purchaseTrackerRef.current
         );
@@ -313,46 +315,9 @@ const PricingScreen = ({ navigation, route }: Props) => {
     }
   }, [index, navigation, route.params, selectedPlans]);
 
-  const orderedList: SKU[][] = useMemo(() => {
-    if (!data) return [];
-    const listToReturn: SKU[][] = [];
-
-    const subscriptions = data.data['SUBSCRIPTION'];
-
-    const offerLifetime = offerProducts?.data['SUBSCRIPTION']?.find(
-      (item) => item.type === 'CONSUMABLE'
-    );
-    const normalLifeTimeIndex = subscriptions.findIndex(
-      (item) => item.type === 'CONSUMABLE'
-    );
-
-    if (
-      initData?.isWomensDayCampaignActive &&
-      offerLifetime &&
-      normalLifeTimeIndex !== -1
-    ) {
-      subscriptions[normalLifeTimeIndex] = offerLifetime;
-    } else if (isOfferActive) {
-      subscriptions[normalLifeTimeIndex] = offerLifetime;
-    }
-
-    listToReturn.push(sortPlansByPopularity(subscriptions));
-
-    listToReturn.push(sortPlansByPopularity(data.data['SUPERLIKE']));
-    listToReturn.push(sortPlansByPopularity(data.data['COMPLIMENT']));
-    listToReturn.push(sortPlansByPopularity(data.data['TWO_X_MEMES']));
-    listToReturn.push(sortPlansByPopularity(data.data['READ_RECEIPT']));
-    return listToReturn;
-  }, [
-    data,
-    initData?.isWomensDayCampaignActive,
-    offerProducts?.data,
-    isOfferActive,
-  ]);
-
   const flowProductsList = useMemo(() => {
     if (!flowProducts) return [];
-    const grouped = flowProducts.data['purchase_flow'].productDetails.reduce(
+    const grouped = flowProducts.data['purchase_screen'].reduce(
       (acc, product) => {
         acc[product.groupType] = [...(acc[product.groupType] || []), product];
         return acc;
@@ -367,14 +332,12 @@ const PricingScreen = ({ navigation, route }: Props) => {
   }, [flowProducts]);
 
   const initialIndex = useMemo(() => {
-    return orderedList.length > 0
-      ? orderedList.findIndex(
-          (group) =>
-            group[0]?.groupType === route.params.groupType &&
-            group[0].availableOn != 'FREE_PREMIUM'
+    return flowProductsList.length > 0
+      ? flowProductsList.findIndex(
+          (group) => group[0]?.groupType === route.params.groupType
         )
       : -1;
-  }, [orderedList, route.params.groupType]);
+  }, [flowProductsList, route.params.groupType]);
 
   // Set initial index for buying a particular item [compliment,read-receipt etc]
   useEffect(() => {
@@ -384,31 +347,34 @@ const PricingScreen = ({ navigation, route }: Props) => {
   }, [initialIndex]);
 
   useEffect(() => {
-    const { popularPlanIds } = getPopularPlanIds(orderedList);
+    const { popularPlanIds } = getPopularPlanIdsForFlow(flowProductsList);
 
     if (!isDataTransformed.current) {
       setSelectedPlans(popularPlanIds);
       isDataTransformed.current = true;
     }
-  }, [orderedList]);
+  }, [flowProductsList]);
 
   useEffect(() => {
-    if (data && !itemsFetchRef.current) {
-      const uniqueSkus = getUniqueSkus(data.data);
+    if (flowProducts?.data && !itemsFetchRef.current) {
+      const uniqueSkus = getUniqueSkusForFlow(
+        flowProducts?.data,
+        ProductFlow.PurchaseFlow
+      );
       getProducts({ skus: uniqueSkus.consumable });
       itemsFetchRef.current = true;
     }
-  }, [data]);
+  }, [flowProducts?.data]);
 
   const onSelectPlan = useCallback(
-    (plan: Baseplan, label: string, sku: SKU) => {
+    (plan: Baseplan, label: string, productDetails: ProductDetails) => {
       const { validityCount, validityType } = getMetricsFromLabel(label);
       if (selectedPlans.length > 0)
         logPurchaseScreenEvents('Option Selected', {
           validityCount,
           validityType,
-          groupType: selectedPlans[index]?.sku?.groupType,
-          product_sku_id: sku?.skuId,
+          groupType: selectedPlans[index]?.productDetails?.groupType,
+          product_sku_id: productDetails?.productSkuId ?? '',
           base_pkan_identifier: plan.id,
         });
       setSelectedPlans((prevData) => {
@@ -416,7 +382,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
         newData[index] = {
           id: plan.id,
           label,
-          sku,
+          productDetails,
           isDisabled: plan.isDisabled,
           price: plan.price,
           selectedOfferId: plan.selectedOfferId, // If we are rendering offers, we always select the offer
@@ -430,9 +396,9 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const label = useMemo(() => {
     return selectedPlans
       ? selectedPlans[index]
-        ? selectedPlans[index]?.sku?.baseplans[0]?.label === 'Days'
+        ? selectedPlans[index]?.productDetails?.baseplans[0]?.label === 'Days'
           ? `Days of 2x Memes`
-          : selectedPlans[index]?.sku?.baseplans[0]?.label
+          : selectedPlans[index]?.productDetails?.baseplans[0]?.label
         : ''
       : '';
   }, [index, selectedPlans]);
@@ -446,7 +412,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
   }, [userData?.pauseStatus]);
 
   const onPressPurchase = useCallback(async () => {
-    const { sku, id } = selectedPlans[index];
+    const { productDetails, id } = selectedPlans[index];
     setHasInitiatedPurchase(true);
     // setIsPlanChanged(true);
     const { validityCount, validityType } = getMetricsFromLabel(
@@ -455,29 +421,31 @@ const PricingScreen = ({ navigation, route }: Props) => {
     const offerId = selectedPlans[index]?.selectedOfferId;
 
     logPurchaseScreenEvents('Buy Button', {
-      groupType: selectedPlans[index]?.sku?.groupType,
+      groupType: selectedPlans[index]?.productDetails?.groupType,
       validityCount,
       validityType,
-      product_sku_id: sku?.skuId,
+      product_sku_id: selectedPlans[index]?.productDetails?.productSkuId,
       base_pkan_identifier: id,
     });
     startLoading();
-    const isEligible = await checkIfEligibleForIntroOffer(sku?.skuId);
+    const isEligible = await checkIfEligibleForIntroOffer(
+      productDetails?.productSkuId
+    );
     const iosOfferDetails =
       Platform.OS === 'ios' && offerSignatures && offerId
         ? offerSignatures[offerId]
         : undefined;
     const currentPlan = selectedPlans[index];
 
-    if (currentPlan?.sku?.type === 'SUBSCRIPTION') {
+    if (currentPlan?.productDetails?.type === 'SUBSCRIPTION') {
       initiateSubscription(
-        currentPlan?.sku?.skuId,
+        currentPlan?.productDetails?.productSkuId,
         currentPlan?.id,
         currentPlan?.selectedOfferId ?? undefined,
         isEligible ? undefined : iosOfferDetails
       );
     } else {
-      initiatePurchase(currentPlan?.sku?.skuId);
+      initiatePurchase(currentPlan?.productDetails?.productSkuId);
     }
   }, [
     index,
@@ -492,7 +460,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   const onPressPremiumNudge = useCallback(() => {
     logPurchaseScreenEvents('Open Premium Purchase Screen V2', {
-      via: selectedPlans[index]?.sku?.groupType,
+      via: selectedPlans[index]?.productDetails?.groupType,
     });
     setIsCarouselSwipeable(true);
     carouselRef.current?.scrollTo({ index: 0 });
@@ -549,11 +517,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
               selectedState={selectedPlans}
               setHeight={setHeight}
               skus={item}
-              discountPercentage={
-                item?.offers && item.offers.length > 0
-                  ? item.offers[0]?.discountPercentage
-                  : 0
-              }
               onPressNudge={onPressPremiumNudge}
               onSelectPlan={onSelectPlan}
             />
@@ -582,12 +545,13 @@ const PricingScreen = ({ navigation, route }: Props) => {
                 position: 'absolute',
                 left:
                   Dimensions.get('window').width / 2 -
-                  orderedList.length * ((orderedList.length - 1) * 1.5),
+                  flowProductsList.length *
+                    ((flowProductsList.length - 1) * 1.5),
                 top: bulletYOffset - 25,
               },
             ]}
           >
-            {Array.from({ length: orderedList.length }, (_, k) => k).map(
+            {Array.from({ length: flowProductsList.length }, (_, k) => k).map(
               (num, i) => (
                 <Pagination
                   key={num}
@@ -603,22 +567,16 @@ const PricingScreen = ({ navigation, route }: Props) => {
       <View style={styles.buttonWrapper}>
         {offerEndTime > Date.now() &&
         isOfferActive &&
-        selectedPlans[index]?.sku?.groupType === 'SUBSCRIPTION' ? (
+        selectedPlans[index]?.productDetails?.groupType === 'SUBSCRIPTION' ? (
           <Timer
             timeInMs={offerEndTime - Date.now()}
             onTimeEnd={invalidateProducts}
           />
         ) : null}
         <BaseButton
+          icon={<ShareIcon color={colors.common.white} strokeWidth={3} />}
           isLoading={loading}
           label={buttonLabel ?? ''}
-          icon={
-            selectedPlans[index] ? (
-              selectedPlans[index]?.sku?.availableOn === 'FREE_PREMIUM' ? (
-                <ShareIcon color={colors.common.white} strokeWidth={3} />
-              ) : null
-            ) : null
-          }
           isDisabled={
             loading || selectedPlans[index]
               ? selectedPlans[index].isDisabled
@@ -630,7 +588,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
           <Show
             when={
               selectedPlans[index]
-                ? selectedPlans[index]?.sku?.type === 'SUBSCRIPTION'
+                ? selectedPlans[index]?.productDetails?.type === 'SUBSCRIPTION'
                 : false
             }
           >
@@ -652,7 +610,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
             }
             when={
               selectedPlans[index]
-                ? selectedPlans[index]?.sku?.groupType === 'READ_RECEIPT'
+                ? selectedPlans[index]?.productDetails?.groupType ===
+                  'READ_RECEIPT'
                 : false
             }
           >
@@ -681,7 +640,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
         onShow={() => pendingLottieRef.current?.play()}
         onClose={() => {
           logErrorEvents('Pending, okay button', {
-            groupType: selectedPlans[index]?.sku?.groupType,
+            groupType: selectedPlans[index]?.productDetails?.groupType,
           });
           // setIsPlanChanged(false);
           setPendingModalVisivle(false);
@@ -699,7 +658,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
         onShow={() => errorLottieRef.current?.play()}
         onClose={() => {
           logErrorEvents('Retry Button', {
-            groupType: selectedPlans[index]?.sku?.groupType,
+            groupType: selectedPlans[index]?.productDetails?.groupType,
             reason: errorMessage as string,
             errorCode: errorCode ?? '',
           });

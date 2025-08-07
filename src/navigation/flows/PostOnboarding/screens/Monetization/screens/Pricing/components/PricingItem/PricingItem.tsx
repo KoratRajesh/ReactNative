@@ -1,20 +1,19 @@
+import { Pressable, View } from 'react-native';
 import { Show, StyledText } from '@components';
 import { colors, dimensions, gradients } from '@foundation';
-import { Baseplan } from '@types';
 import { useMemo, useState } from 'react';
-import { Pressable, View } from 'react-native';
 
-import FastImage from '@d11/react-native-fast-image';
-import { useFetchInitData } from '@hooks';
-import { LinearGradient } from 'expo-linear-gradient';
-import { ScrollView } from 'react-native-gesture-handler';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ConsumableCard from '../ConsumableCard';
+import FastImage from '@d11/react-native-fast-image';
 import FreePremiumCard from '../FreePremiumCard';
+import { LinearGradient } from 'expo-linear-gradient';
 import PopularChip from '../PopularChip';
 import PriceCard from '../PriceCard';
-import styles from './styles';
 import type { Props } from './types';
+import { ScrollView } from 'react-native-gesture-handler';
+import styles from './styles';
+import { useFetchInitData } from '@hooks';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const selectionText = {
   SUBSCRIPTION: { title: 'Select a subscription', metaText: '' },
@@ -51,13 +50,12 @@ const PricingItem = ({
   selectedState,
   isPremiumNudgeVisible,
   onPressNudge,
-  getSubscriptionOfferBaseplans,
   isOfferActive,
 }: Props) => {
-  const normalBaseplans = useMemo(() => {
-    const baseplans = skus.flatMap((item) => item.baseplans);
-    return baseplans;
-  }, [skus]);
+  // const normalBaseplans = useMemo(() => {
+  //   const baseplans = skus.flatMap((item) => item.baseplans);
+  //   return baseplans;
+  // }, [skus]);
 
   const { data: isWomensDayCampaignActive } = useFetchInitData({
     select: (data) => data.isWomensDayCampaignActive,
@@ -68,36 +66,30 @@ const PricingItem = ({
   const type = skus[0].type;
   const groupType = useMemo(() => skus[0].groupType, [skus]);
 
-  const subscriptionOfferBaseplans = useMemo(() => {
-    return getSubscriptionOfferBaseplans('SUBSCRIPTION', false);
-  }, [getSubscriptionOfferBaseplans]);
+  // const subscriptionOfferBaseplans = useMemo(() => {
+  //   return getSubscriptionOfferBaseplans('SUBSCRIPTION', false);
+  // }, [getSubscriptionOfferBaseplans]);
 
-  const baseplans = useMemo(() => {
-    const basePlansToRender: Baseplan[] = [];
-    const shouldUseOffers =
-      (isWomensDayCampaignActive || isOfferActive) &&
-      groupType === 'SUBSCRIPTION';
+  // const baseplans = useMemo(() => {
+  //   const basePlansToRender: Baseplan[] = [];
+  //   const shouldUseOffers =
+  //     (isWomensDayCampaignActive || isOfferActive) &&
+  //     groupType === 'SUBSCRIPTION';
 
-    if (!shouldUseOffers) {
-      basePlansToRender.push(...normalBaseplans);
-    } else {
-      basePlansToRender.push(...subscriptionOfferBaseplans);
-      const normalLifetimePlan = normalBaseplans.find(
-        (plan) => plan.validityType === 'LIFETIME'
-      );
-      if (normalLifetimePlan?.offers.length == 0) {
-        basePlansToRender.push(normalLifetimePlan);
-      }
-    }
+  //   if (!shouldUseOffers) {
+  //     basePlansToRender.push(...normalBaseplans);
+  //   } else {
+  //     basePlansToRender.push(...subscriptionOfferBaseplans);
+  //     const normalLifetimePlan = normalBaseplans.find(
+  //       (plan) => plan.validityType === 'LIFETIME'
+  //     );
+  //     if (normalLifetimePlan?.offers.length == 0) {
+  //       basePlansToRender.push(normalLifetimePlan);
+  //     }
+  //   }
 
-    return basePlansToRender;
-  }, [
-    isWomensDayCampaignActive,
-    isOfferActive,
-    groupType,
-    subscriptionOfferBaseplans,
-    normalBaseplans,
-  ]);
+  //   return basePlansToRender;
+  // }, [isWomensDayCampaignActive, isOfferActive, groupType, subscriptionOfferBaseplans]);
 
   const gradientColors =
     groupType === 'SUBSCRIPTION'
@@ -130,24 +122,20 @@ const PricingItem = ({
     );
   };
 
-  const renderedPlans = baseplans.map((item) => {
-    const isItemSelected = selectedState.some((plan) => plan.id === item.id);
+  const renderedPlans = skus.map((item) => {
+    const isItemSelected = selectedState.some(
+      (plan) => plan.productDetails.productSkuId === item.productSkuId
+    );
     return (
-      <View key={item.id}>
+      <View key={item.productSkuId}>
         <PriceCard
+          discountPercentage={item.discountPercentage}
           flow="pricing"
           groupType={groupType}
           isSelected={isItemSelected}
           offerTextComponent={offerTextNode(isItemSelected)}
           plan={item}
           type={type}
-          discountPercentage={
-            groupType === 'SUBSCRIPTION'
-              ? item?.offers && item.offers.length > 0
-                ? item.offers[0]?.discountPercentage
-                : 0
-              : undefined
-          }
           isOfferActive={
             groupType === 'SUBSCRIPTION' ? isOfferActive : undefined
           }
@@ -155,7 +143,7 @@ const PricingItem = ({
             onSelectPlan(
               plan,
               label,
-              skus.filter((item) => item?.skuId === plan?.skuId)[0]
+              skus.filter((sku) => sku.productSkuId === plan.productSkuId)[0]
             );
           }}
         />
@@ -168,7 +156,7 @@ const PricingItem = ({
     );
   });
   const selectedplan = selectedState.filter(
-    (item) => item?.sku?.groupType === groupType
+    (item) => item?.productDetails?.groupType === groupType
   );
 
   return (
@@ -195,7 +183,7 @@ const PricingItem = ({
               resizeMode="contain"
               style={{ flex: 1, borderRadius: 12 }}
               source={{
-                uri: selectedplan[0]?.sku?.baseplans[0]?.itemDescUrl ?? '',
+                uri: selectedplan[0]?.productDetails?.itemDescUrl ?? '',
                 cache: 'immutable',
               }}
             />
