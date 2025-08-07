@@ -56,132 +56,137 @@ export interface SwipeableHandle {
   doubleTap: () => void;
 }
 
-const CardStack = memo(
-  ({
-    list,
-    onSwipe,
-    onSharePress,
-    hideButtons,
-    onLongPress,
-    onTapHandleName,
-    openReferralSheet,
-    onPressMemeOfficerCard,
-  }: Props) => {
-    const [isInitialRenderDone, setIsInitialRenderDone] = useState(false);
-    useEffect(() => {
-      const timeout = setTimeout(() => {
-        setIsInitialRenderDone(true);
-      }, 0);
-      return () => clearTimeout(timeout);
-    }, []);
-    const maxRenderedCardsCount = Math.min(list.length, MAX_RENDERED_MEMES);
-    const swipeHandlerData = useContext(SwipeHandlerProviderValueContext);
-    const playbackTimeMap = useRef(new Map<number, number>());
-    const swipeableRefs = useRef<
-      Record<string, React.RefObject<SwipeableHandle | null>>
-    >({});
+const CardStack = ({
+  list,
+  onSwipe,
+  onSharePress,
+  hideButtons,
+  onLongPress,
+  onTapHandleName,
+  openReferralSheet,
+  onPressMemeOfficerCard,
+}: Props) => {
+  const [isInitialRenderDone, setIsInitialRenderDone] = useState(false);
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      setIsInitialRenderDone(true);
+    }, 0);
+    return () => clearTimeout(timeout);
+  }, []);
+  const maxRenderedCardsCount = Math.min(list.length, MAX_RENDERED_MEMES);
+  const swipeHandlerData = useContext(SwipeHandlerProviderValueContext);
+  const playbackTimeMap = useRef(new Map<number, number>());
+  const swipeableRefs = useRef<
+    Record<string, React.RefObject<SwipeableHandle | null>>
+  >({});
 
-    // Memoize callback generators to prevent recreation on each render
-    const createHandlers = useCallback(
-      (itemData: MemeSwipeableItem | PromoSwipeableItem) => {
-        const sharePressHandler = (
-          showShareTextValue: boolean,
-          showBlackBgShare: boolean
-        ) => {
-          AnalyticsManager.logEvent({
-            eventType: EventEnum.FeedScreen,
-            eventName: 'Share Button',
-            properties: {
-              memeId: itemData.id,
-              screen: 'Feed Screen',
-              showBlackBgShare,
-              showShareTextValue,
-            },
-          });
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-          if (!itemData.isPromo) {
-            onSharePress({ ...itemData, screen: 'Feed Screen', flow: 'post' });
-          }
-        };
+  // Memoize callback generators to prevent recreation on each render
+  const createHandlers = useCallback(
+    (itemData: MemeSwipeableItem | PromoSwipeableItem) => {
+      const sharePressHandler = (
+        showShareTextValue: boolean,
+        showBlackBgShare: boolean
+      ) => {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.FeedScreen,
+          eventName: 'Share Button',
+          properties: {
+            memeId: itemData.id,
+            screen: 'Feed Screen',
+            showBlackBgShare,
+            showShareTextValue,
+          },
+        });
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        if (!itemData.isPromo) {
+          onSharePress({ ...itemData, screen: 'Feed Screen', flow: 'post' });
+        }
+      };
 
-        const onHandleNamePress = () => {
-          if (onTapHandleName && !itemData.isPromo) {
-            onTapHandleName(itemData);
-          }
-        };
+      const onHandleNamePress = () => {
+        if (onTapHandleName && !itemData.isPromo) {
+          onTapHandleName(itemData);
+        }
+      };
 
-        const onPressKnowMore = () => {
-          if (onPressMemeOfficerCard && !itemData.isPromo) {
-            onPressMemeOfficerCard(itemData);
-          }
-        };
+      const onPressKnowMore = () => {
+        if (onPressMemeOfficerCard && !itemData.isPromo) {
+          onPressMemeOfficerCard(itemData);
+        }
+      };
 
-        const longPressHandler = () => {
-          if (onLongPress && !itemData.isPromo) {
-            onLongPress(itemData);
-          }
-        };
+      const longPressHandler = () => {
+        if (onLongPress && !itemData.isPromo) {
+          onLongPress(itemData);
+        }
+      };
 
-        const setTotalPlayBackTime = (time: number) => {
-          playbackTimeMap.current.set(itemData.id, time);
-        };
+      const setTotalPlayBackTime = (time: number) => {
+        playbackTimeMap.current.set(itemData.id, time);
+      };
 
-        return {
-          sharePressHandler,
-          onHandleNamePress,
-          onPressKnowMore,
-          longPressHandler,
-          setTotalPlayBackTime,
-        };
+      return {
+        sharePressHandler,
+        onHandleNamePress,
+        onPressKnowMore,
+        longPressHandler,
+        setTotalPlayBackTime,
+      };
+    },
+    [onSharePress, onTapHandleName, onPressMemeOfficerCard, onLongPress]
+  );
+
+  // Memoize button handlers to avoid recreation
+  const firstCardId = list[0]?.id;
+  const buttonHandlers = useMemo(
+    () => ({
+      onLolPress: () => {
+        swipeableRefs.current[firstCardId]?.current?.swipeRight();
       },
-      [onSharePress, onTapHandleName, onPressMemeOfficerCard, onLongPress]
-    );
+      onMehPress: () => {
+        swipeableRefs.current[firstCardId]?.current?.swipeLeft();
+      },
+      onRelatePress: () => {
+        swipeableRefs.current[firstCardId]?.current?.doubleTap();
+      },
+    }),
+    [firstCardId]
+  );
 
-    // Memoize button handlers to avoid recreation
-    const firstCardId = list[0]?.id;
-    const buttonHandlers = useMemo(
-      () => ({
-        onLolPress: () => {
-          swipeableRefs.current[firstCardId]?.current?.swipeRight();
-        },
-        onMehPress: () => {
-          swipeableRefs.current[firstCardId]?.current?.swipeLeft();
-        },
-        onRelatePress: () => {
-          swipeableRefs.current[firstCardId]?.current?.doubleTap();
-        },
-      }),
-      [firstCardId]
-    );
+  // Memoize the slice of cards to render
+  const cardsToRender = useMemo(
+    () => list.slice(0, maxRenderedCardsCount),
+    [list, maxRenderedCardsCount]
+  );
 
-    // Memoize the slice of cards to render
-    const cardsToRender = useMemo(
-      () => list.slice(0, maxRenderedCardsCount),
-      [list, maxRenderedCardsCount]
-    );
-    return (
-      <View style={styles.wrapper}>
-        {cardsToRender.map((itemData, index) => (
-          <MemoizedCard
-            key={itemData.id}
-            buttonHandlers={buttonHandlers}
-            createHandlers={createHandlers}
-            hideButtons={hideButtons ?? false}
-            index={index}
-            isFirstCard={Boolean(isInitialRenderDone && index === 0)}
-            itemData={itemData}
-            maxRenderedCardsCount={maxRenderedCardsCount}
-            openReferralSheet={openReferralSheet}
-            playbackTimeMap={playbackTimeMap}
-            swipeHandlerData={swipeHandlerData ?? { isSwiping: false }}
-            swipeableRefs={swipeableRefs}
-            onSwipe={onSwipe}
-          />
-        ))}
-      </View>
-    );
-  }
-);
+  cardsToRender.forEach((itemData) => {
+    if (!swipeableRefs.current[itemData.id]) {
+      swipeableRefs.current[itemData.id] = createRef<SwipeableHandle>();
+    }
+  });
+
+  return (
+    <View style={styles.wrapper}>
+      {cardsToRender.map((itemData, index) => (
+        <MemoizedCard
+          key={itemData.id}
+          buttonHandlers={buttonHandlers}
+          createHandlers={createHandlers}
+          hideButtons={hideButtons ?? false}
+          index={index}
+          isFirstCard={Boolean(isInitialRenderDone && index === 0)}
+          itemData={itemData}
+          maxRenderedCardsCount={maxRenderedCardsCount}
+          openReferralSheet={openReferralSheet}
+          playbackTimeMap={playbackTimeMap}
+          swipeHandlerData={swipeHandlerData ?? { isSwiping: false }}
+          swipeableRefs={swipeableRefs}
+          onSwipe={onSwipe}
+        />
+      ))}
+    </View>
+  );
+};
 
 const CardStackWithSwipeHandler = (props: Props) => {
   return (
@@ -193,7 +198,6 @@ const CardStackWithSwipeHandler = (props: Props) => {
 
 export default CardStackWithSwipeHandler;
 
-// Memoized individual card component to prevent re-rendering
 const MemoizedCard = memo(
   ({
     itemData,
@@ -231,9 +235,7 @@ const MemoizedCard = memo(
       Record<string, React.RefObject<SwipeableHandle | null>>
     >;
     maxRenderedCardsCount: number;
-    createHandlers: (
-      itemData: MemeSwipeableItem | PromoSwipeableItem
-    ) => {
+    createHandlers: (itemData: MemeSwipeableItem | PromoSwipeableItem) => {
       sharePressHandler: (a: boolean, b: boolean) => void;
       onHandleNamePress: () => void;
       onPressKnowMore: () => void;
@@ -360,17 +362,10 @@ const MemoizedCard = memo(
       [onSwipe, itemData, playbackTimeMap]
     );
 
-    const swipeableRef = useMemo(() => {
-      if (!swipeableRefs.current[itemData.id]) {
-        swipeableRefs.current[itemData.id] = createRef<SwipeableHandle>();
-      }
-      return swipeableRefs.current[itemData.id];
-    }, [itemData.id, swipeableRefs]);
-
     return (
       <Swipeable
         key={itemData.id}
-        ref={swipeableRef}
+        ref={swipeableRefs.current[itemData.id]}
         enableAfterDelay={enableAfterDelay}
         isEnabled={!isSwipeDisabled}
         isFirstCard={isFirstCard}
@@ -390,18 +385,8 @@ const MemoizedCard = memo(
         </AnimatedCardWrapper>
       </Swipeable>
     );
-  },
-  (prevProps, nextProps) => {
-    return (
-      prevProps.itemData.id === nextProps.itemData.id &&
-      prevProps.isFirstCard === nextProps.isFirstCard &&
-      prevProps.hideButtons === nextProps.hideButtons &&
-      prevProps.swipeHandlerData?.isSwiping ===
-        nextProps.swipeHandlerData?.isSwiping
-    );
   }
 );
-
 MemoizedCard.displayName = 'MemoizedCard';
 
 const AnimatedCardWrapper = memo(

@@ -74,9 +74,9 @@ const Swipeable = forwardRef(
       doubleTapOffsetY,
     });
 
-    const gesture = Gesture.Race(
-      doubleTapGesture.enabled(isCardEnabled),
-      swipeGesture
+    const gesture = Gesture.Exclusive(
+      swipeGesture,
+      doubleTapGesture.enabled(isCardEnabled)
     );
 
     useImperativeHandle(ref, () => ({
