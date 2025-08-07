@@ -1,5 +1,5 @@
 import { AnalyticsManager, EventEnum } from '@managers';
-import { LockIcon, PrimaryButton, StyledText } from '@components';
+import { PrimaryButton, StyledText, UnlockIcon } from '@components';
 import { Modal, Platform, View } from 'react-native';
 import type { NavigationProp, Props } from './types';
 import { OfferVisibleOn, PurchasableGroupTypes } from '@types';
@@ -22,7 +22,7 @@ import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
 import { useQueryClient } from '@providers';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import { useFeatureValue } from '@growthbook/growthbook-react';
+import remoteConfig from '@react-native-firebase/remote-config';
 
 /**
  1. For two_x_memes_activated, we will keep one modal
@@ -83,12 +83,11 @@ const LastMemeCard = ({ variant, isFirstCard }: Props) => {
   }, [assets, gender]);
   const queryClient = useQueryClient();
 
-  const userType = useFeatureValue('exhaustion-meme-card', 0);
-
+  const userType = remoteConfig().getString('meme_exhaustion_variation') || 'A';
   const exhaustionEnoughProfiles =
     variant === 'exhaustion_with_enough_profiles';
   const variantKey = exhaustionEnoughProfiles
-    ? `${variant}_${userType === 0 ? 'A' : 'B'}`
+    ? `${variant}_${userType}`
     : variant;
   const { metaText, title, gradientColors } = MEMEDATA[variantKey];
   const navigation = useNavigation<NavigationProp>();
@@ -169,7 +168,7 @@ const LastMemeCard = ({ variant, isFirstCard }: Props) => {
   };
 
   const buttonTitle = exhaustionEnoughProfiles
-    ? userType === 0
+    ? userType === 'A'
       ? 'Unlock more profiles'
       : 'Get 2x profiles'
     : 'Get 2x Memes';
@@ -225,15 +224,9 @@ const LastMemeCard = ({ variant, isFirstCard }: Props) => {
                 </StyledText>
               </View>
               <PrimaryButton
+                icon={<UnlockIcon color={colors.primary.yaleBlue} size={16} />}
                 label={buttonTitle}
                 variant="white"
-                icon={
-                  <LockIcon
-                    color={colors.primary.yaleBlue}
-                    size={16}
-                    strokeWidth={2}
-                  />
-                }
                 onPress={onPressHandler}
               />
             </View>

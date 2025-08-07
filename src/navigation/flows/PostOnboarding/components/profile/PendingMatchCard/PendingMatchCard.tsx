@@ -74,6 +74,11 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       matchType,
       profileNudgePrompted = false,
       startTime = 0,
+      backgroundTime = 0,
+      onPressCompliment,
+      show2xBlocker,
+      onSupervibePress,
+      profileID,
     },
     ref
   ) => {
@@ -276,7 +281,11 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     const logMatchEvent = useCallback(
       (eventName: string, properties?: Record<string, unknown>) => {
         const time_spent =
-          startTime > 0 ? Math.floor((Date.now() - startTime) / 1000) : 0;
+          startTime > 0
+            ? Math.floor(
+                Math.max(Date.now() - startTime - backgroundTime, 0) / 1000
+              )
+            : 0;
         AnalyticsManager.logEvent({
           eventType: EventEnum.MatchRecCard,
           eventName: eventName,
@@ -287,11 +296,15 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           },
         });
       },
-      [commonMixPanelProperties, startTime]
+      [backgroundTime, commonMixPanelProperties, startTime]
     );
 
     const superVibeMatch = useCallback(
       async (floatingButton: boolean) => {
+        if (show2xBlocker && onSupervibePress) {
+          onSupervibePress();
+          return;
+        }
         logMatchEvent('Superlike Button', {
           isFloatingButton: floatingButton,
           has_superlike_balance:
@@ -310,8 +323,10 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         logMatchEvent,
         navigateToPricing,
         onAction,
+        onSupervibePress,
         profileNudgePrompted,
         purchasedItemsDetails?.itemsAvailable?.superlike,
+        show2xBlocker,
       ]
     );
 
@@ -460,18 +475,22 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     }, [matchRecBottomSheetRef]);
 
     const freeComplimentAddedSheetRef = useRef<BottomSheetRef>(null);
-    const { data: config } = useFetchInitData({
-      select: (data) => data.userAppConfig,
-      notifyOnChangeProps: ['data'],
-    });
+    const { data: config } = useFetchInitData();
     const { mutate: initData } = useInitDataMutation();
 
-    const haveFreeCompliment: boolean =
-      (config?.isFreeComplimentAvailable ?? false) &&
-      !(config?.shownFreeComplimentAddedHeader ?? false) &&
-      variant === 'green';
-    const [showFreeCompliment, setShowFreeCompliment] =
-      useState(haveFreeCompliment);
+    const showHeader = useMemo(() => {
+      return (
+        (config?.userAppConfig?.isFreeComplimentAvailable ?? false) &&
+        !(config?.userAppConfig?.shownFreeComplimentAddedHeader ?? false)
+      );
+    }, [
+      config?.userAppConfig?.isFreeComplimentAvailable,
+      config?.userAppConfig?.shownFreeComplimentAddedHeader,
+    ]);
+    const [showFreeCompliment, setShowFreeCompliment] = useState(false);
+    useEffect(() => {
+      setShowFreeCompliment(variant === 'green' && showHeader);
+    }, [showHeader, variant]);
 
     const onPressCloseFreeComp = () => {
       setShowFreeCompliment(false);
@@ -544,20 +563,24 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           onTouchStart={hideActionModal}
         >
           <CardContent
+            backgroundTime={backgroundTime}
             data={data}
             isPovCardVisible={isPovCardVisible}
             matchType={matchType}
             openUgcSheet={openUgcSheet}
             openVerifiedSheet={openVerifiedSheet}
+            profileID={profileID}
             profileNudgePrompted={profileNudgePrompted}
             schmoozeMatch={() => schmoozeMatch(false)}
             scrollPercent={scrollPercent}
             setActionButtonY={setActionButtonY}
             setPovCardDimensions={setPovCardDimensions}
+            show2xBlocker={show2xBlocker}
             snoozeMatch={() => snoozeMatch(false)}
             startTime={startTime}
             superVibeMatch={() => superVibeMatch(false)}
             variant={variant}
+            onPressCompliment={onPressCompliment}
             onPressMatchRec={onPressMatchRec}
             onReportPress={onReportPress}
           />

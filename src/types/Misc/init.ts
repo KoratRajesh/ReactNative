@@ -1,6 +1,6 @@
 import { CamelCasedPropertiesDeep } from 'type-fest';
-import { NormalPurchasableGroupTypes } from '../Product';
 import { MsUploadSources } from '../Profile';
+import { NormalPurchasableGroupTypes } from '../Product';
 interface Init_Raw {
   ugc_creator_faq_data: {
     guidelines: string;
@@ -197,6 +197,11 @@ interface Init_Raw {
       offer_validity_date?: Date;
       discount?: number;
       image_url?: string;
+      single_offer_screen_meta?: {
+        product_sku_id: string;
+        base_plan_identifier: string;
+        offer_identifier: string;
+      };
     };
   };
   ai_bot_data: {
@@ -319,6 +324,7 @@ interface UserAppConfig {
   shownInsightTabTooltip: boolean;
   shownInsightTabIntro: boolean;
   isFreeComplimentAvailable: boolean;
+  freeComplimentExpiryTime: number;
   shownFreeComplimentAddedHeader: boolean;
   freeComplimentCardShownCount: number;
   freeComplimentCardShownDate: string;
@@ -327,6 +333,7 @@ interface UserAppConfig {
     cardShownDate: string;
     cardShownCount: number;
   };
+  shownAskAiTooltipInNewMatch: boolean;
 }
 
 interface Chat {
@@ -447,6 +454,11 @@ type InitData = CamelCasedPropertiesDeep<
       offerValidityDate?: Date;
       discount?: number;
       imageUrl?: string;
+      singleOfferScreenMeta?: {
+        productSkuId: string;
+        basePlanIdentifier: string;
+        offerIdentifier: string;
+      };
     };
   };
 };

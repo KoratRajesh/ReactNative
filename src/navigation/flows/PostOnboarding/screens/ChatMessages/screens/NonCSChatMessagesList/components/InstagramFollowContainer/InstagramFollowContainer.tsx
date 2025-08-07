@@ -1,4 +1,4 @@
-import { StyledText } from '@components';
+import { PrimaryButton, StyledText } from '@components';
 import { colors } from '@foundation';
 import { useAppAssets, useFetchInitData } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -39,17 +39,30 @@ const InstagramFollowContainer = () => {
             @schmooze.or.snooze
           </StyledText>
         </View>
-        <Pressable style={styles.followButton} onPress={onPressFollow}>
-          <StyledText style={{ color: colors.common.white }} variant="b2-m">
-            Follow
-          </StyledText>
-          <StyledText
-            style={{ color: colors.typography.blueDisabled }}
-            variant="b2"
-          >
-            {count}
-          </StyledText>
-        </Pressable>
+        <PrimaryButton
+          label=""
+          size="xl"
+          customChild={
+            <View
+              style={{
+                paddingHorizontal: 10,
+                paddingVertical: 4,
+                alignItems: 'center',
+              }}
+            >
+              <StyledText style={{ color: colors.common.white }} variant="b2-m">
+                Follow
+              </StyledText>
+              <StyledText
+                style={{ color: colors.typography.blueDisabled }}
+                variant="b2-m"
+              >
+                {count}
+              </StyledText>
+            </View>
+          }
+          onPress={onPressFollow}
+        />
       </View>
     </Pressable>
   );

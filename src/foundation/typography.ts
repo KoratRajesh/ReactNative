@@ -168,6 +168,12 @@ const textVariants = {
     letterSpacing: 0,
     lineHeight: 40,
   },
+  'h-xxl': {
+    fontSize: 48,
+    fontFamily: GTMaruFont.Bold,
+    letterSpacing: 0,
+    lineHeight: 50,
+  },
 } as const satisfies Record<string, Typeface>;
 
 export { textVariants, GTMaruFont, GTMaruFontWeight, Typeface };

@@ -26,4 +26,5 @@ export interface Props {
   onReportProfile?: (data: ReportFnProps, meta?: BlockUserMeta) => void;
   openPickupLineSheet: () => void;
   usermatchType?: MatchActionType;
+  showAiPickupline?: boolean;
 }

@@ -16,7 +16,6 @@ import { sortChatRoomList, useAppAssets, useUserDetailsQuery } from '@hooks';
 import { useEffect, useRef, useState } from 'react';
 
 import type { ChatListScreenNavigationProp } from '../../../../types';
-import ComplimentPrompt from '../ComplimentPrompt';
 import ErrorFallback from '../ErrorFallback';
 import { FlashList } from '@shopify/flash-list';
 import { InfiniteData } from '@tanstack/react-query';
@@ -34,10 +33,7 @@ import { useRealm } from '@realm/react';
 import { useUpdateLastReadTimeMutation } from '@hooks';
 import FastImage from '@d11/react-native-fast-image';
 
-const ConversationsSection = ({
-  maxVisibleCount,
-  navigateToCompliments,
-}: Props) => {
+const ConversationsSection = ({ maxVisibleCount }: Props) => {
   const { data: userId } = useUserDetailsQuery({
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
@@ -286,17 +282,6 @@ const ConversationsSection = ({
                 />
               </Show>
 
-              <Show
-                when={
-                  chatrooms.length === 1 && chatrooms[0].type === 'OUTREACH'
-                }
-              >
-                <View style={{ paddingHorizontal: 20, marginTop: 20 }}>
-                  <ComplimentPrompt
-                    navigateToCompliments={navigateToCompliments}
-                  />
-                </View>
-              </Show>
               <Show when={hasMoreThan10Rooms}>
                 <SeeMoreButton />
               </Show>

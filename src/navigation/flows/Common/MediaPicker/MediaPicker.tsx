@@ -16,13 +16,14 @@ import {
   ForwardIcon,
   Show,
   StyledText,
-  TopNavIconButton,
 } from '@components';
 import { GalleryMediaItem, useAlbumMediaQuery } from '@hooks';
+import { SaveFormat, manipulateAsync } from 'expo-image-manipulator';
 import { colors, dimensions, gridSystem } from '@foundation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigation, useRoute } from '@react-navigation/native';
 
+import { CroppedData } from './Components/CropperComponent/types';
 import { CropperComponent } from './Components/CropperComponent';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { MediaBottomSheet } from './Components';
@@ -31,7 +32,6 @@ import ViewShot from 'react-native-view-shot';
 // import { getMediaPermissionStatus } from '@utils';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { CroppedData } from './Components/CropperComponent/types';
 
 export type Props = {
   maxLimit: number;
@@ -170,6 +170,27 @@ const MediaPicker = () => {
     getAlbum();
   }, [getAlbum]);
 
+  const isAutoSelectFirstPhoto = useRef(false);
+  const [placeholderItem, setPlaceholderItem] = useState<
+    | {
+        uri?: string;
+        height?: number;
+        width?: number;
+      }
+    | undefined
+  >();
+  useEffect(() => {
+    if (!isAutoSelectFirstPhoto.current && assets.length) {
+      const [firstImage] = assets;
+      setPlaceholderItem({
+        uri: firstImage.uri,
+        height: firstImage.height,
+        width: firstImage.width,
+      });
+      isAutoSelectFirstPhoto.current = true;
+    }
+  }, [assets]);
+
   const memoChild = useMemo(
     () => (
       <CropperComponent
@@ -186,9 +207,13 @@ const MediaPicker = () => {
         viewShotRef={viewShotRef}
         width={WIDTH}
         image={{
-          height: selectedItem ? selectedItem.height : 1,
-          width: selectedItem ? selectedItem.width : 1,
-          uri: selectedItem ? selectedItem.uri : '',
+          height: selectedItem
+            ? selectedItem.height
+            : placeholderItem?.height ?? 1,
+          width: selectedItem
+            ? selectedItem.width
+            : placeholderItem?.width ?? 1,
+          uri: selectedItem ? selectedItem.uri : placeholderItem?.uri ?? '',
         }}
         onCropped={(data) => {
           onCropped(data);
@@ -197,6 +222,9 @@ const MediaPicker = () => {
     ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
+      placeholderItem?.height,
+      placeholderItem?.width,
+      placeholderItem?.uri,
       selectedItem?.id,
       selectedItem?.uri,
       selectedItem?.scale,
@@ -309,6 +337,18 @@ const MediaPicker = () => {
       .map((item) => item.croppedURI || item.uri)
       .filter(Boolean);
 
+    const convertedUrls = await Promise.all(
+      urls.map(async (url) => {
+        if (url.toLowerCase().endsWith('.heic')) {
+          const res = await manipulateAsync(url, [], {
+            format: SaveFormat.JPEG,
+          });
+          return res.uri;
+        }
+        return url;
+      })
+    );
+
     AnalyticsManager.logEvent({
       eventType: isOnboarding
         ? EventEnum.OnboardingPictures
@@ -319,7 +359,7 @@ const MediaPicker = () => {
       },
     });
 
-    onSelectImages([...urls]);
+    onSelectImages([...convertedUrls]);
     navigation.goBack();
   }, [selectedItems, isOnboarding, onSelectImages, navigation]);
 
@@ -366,17 +406,9 @@ const MediaPicker = () => {
           >
             <>
               <View style={styles.header}>
-                <TopNavIconButton
-                  colorScheme="white"
-                  size="md"
-                  icon={
-                    <CrossIcon
-                      color={colors.common.white}
-                      size={dimensions[6]}
-                    />
-                  }
-                  onPress={handleGoBack}
-                />
+                <Pressable style={styles.closeButton} onPress={handleGoBack}>
+                  <CrossIcon color={colors.common.white} size={dimensions[5]} />
+                </Pressable>
                 <StyledText
                   variant="h3"
                   style={{

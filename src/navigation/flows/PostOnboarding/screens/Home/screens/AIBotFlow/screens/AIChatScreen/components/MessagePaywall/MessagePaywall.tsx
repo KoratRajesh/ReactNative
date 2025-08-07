@@ -27,6 +27,7 @@ import { AnalyticsManager } from '@managers';
 import { EventEnum } from '@managers';
 import FastImage from '@d11/react-native-fast-image';
 import { StyleSheet } from 'react-native';
+import { borderRadii } from '@foundation/borders';
 import colors from '@foundation/colors';
 import { convertBase100ToHex } from '@utils';
 import { getProducts } from 'react-native-iap';
@@ -37,6 +38,7 @@ const personaVisibleOnMap = {
   rant: 'RANT_AI_PAYWALL',
   roast: 'ROAST_AI_PAYWALL',
   cupid: 'CUPID_AI_PAYWALL',
+  sexualWellness: 'SEXUAL_WELLNESS_AI_PAYWALL',
 };
 
 export interface MessagePaywallRef {
@@ -55,6 +57,7 @@ interface Props {
   onPurchaseStart: () => void;
   onPurchaseSuccess: (type: string) => void;
   paywallSkuIds: string[];
+  botImage: string;
 }
 
 const MessagePaywall = forwardRef<MessagePaywallRef, Props>(
@@ -65,6 +68,7 @@ const MessagePaywall = forwardRef<MessagePaywallRef, Props>(
       onPurchaseStart,
       onPurchaseSuccess,
       paywallSkuIds,
+      botImage,
     },
     ref
   ) => {
@@ -76,6 +80,28 @@ const MessagePaywall = forwardRef<MessagePaywallRef, Props>(
     const animateTransition = useCallback((toExpanded: boolean) => {
       setExpanded(toExpanded);
     }, []);
+
+    const botDescription = useMemo(() => {
+      switch (currentPersona) {
+        case 'rant':
+          return 'Your ranting session on pause. Recharge and pour your heart out';
+        case 'roast':
+          return 'Out of jokes! Recharge RoastAI to get roasted again';
+        case 'sexualWellness':
+          return 'Get honest answers to your most awkward questions, with recharge';
+      }
+    }, [currentPersona]);
+
+    const collapsedBotDescription = useMemo(() => {
+      switch (currentPersona) {
+        case 'rant':
+          return 'Need more vent time? Power up Rant AI';
+        case 'roast':
+          return "RoastAI's out of fire. Charge it up!";
+        case 'sexualWellness':
+          return 'Need more real talk? Recharge';
+      }
+    }, [currentPersona]);
 
     useImperativeHandle(
       ref,
@@ -176,33 +202,34 @@ const MessagePaywall = forwardRef<MessagePaywallRef, Props>(
                 alignItems: 'center',
               }}
             >
-              <FastImage
-                source={{
-                  uri: baseplans.length > 0 ? baseplans[0].itemDescUrl : '',
-                }}
+              <View
                 style={{
-                  height: 60,
                   width: 60,
+                  height: 60,
+                  backgroundColor: colors.primary.blueShadesBlue_10,
+                  borderRadius: borderRadii.full,
+                  justifyContent: 'center',
+                  alignContent: 'center',
+                  alignItems: 'center',
                 }}
-              />
-
+              >
+                <FastImage
+                  source={{
+                    uri: botImage,
+                  }}
+                  style={{
+                    height: 60,
+                    width: 60,
+                  }}
+                />
+              </View>
               <StyledText
                 style={{
                   textAlign: 'center',
                   marginTop: 12,
                 }}
               >
-                {paywallSkuIds.length > 1
-                  ? `Re-charge ${
-                      currentPersona.substring(0, 1).toUpperCase() +
-                      currentPersona.substring(1)
-                    } AI to continue`
-                  : `Re-charge ${
-                      currentPersona.substring(0, 1).toUpperCase() +
-                      currentPersona.substring(1)
-                    } AI for the next ${
-                      baseplans[0].items[0].itemLimit
-                    } messages`}
+                {botDescription}
               </StyledText>
             </Animated.View>
 
@@ -261,31 +288,33 @@ const MessagePaywall = forwardRef<MessagePaywallRef, Props>(
                   gap: 8,
                 }}
               >
-                <FastImage
-                  source={{
-                    uri: baseplans.length > 0 ? baseplans[0].itemDescUrl : '',
-                  }}
+                <View
                   style={{
-                    height: 40,
-                    width: 40,
+                    width: 36,
+                    height: 36,
+                    backgroundColor: colors.primary.blueShadesBlue_10,
+                    borderRadius: borderRadii.full,
+                    justifyContent: 'center',
+                    alignContent: 'center',
+                    alignItems: 'center',
                   }}
-                />
+                >
+                  <FastImage
+                    source={{
+                      uri: botImage,
+                    }}
+                    style={{
+                      height: 40,
+                      width: 40,
+                    }}
+                  />
+                </View>
                 <StyledText
                   style={{
                     flex: 1,
                   }}
                 >
-                  {paywallSkuIds.length > 1
-                    ? `Re-charge ${
-                        currentPersona.substring(0, 1).toUpperCase() +
-                        currentPersona.substring(1)
-                      } AI to continue`
-                    : `Re-charge ${
-                        currentPersona.substring(0, 1).toUpperCase() +
-                        currentPersona.substring(1)
-                      } AI for the next ${
-                        baseplans[0].items[0].itemLimit
-                      } messages`}
+                  {collapsedBotDescription}
                 </StyledText>
                 <IconButton
                   icon={
@@ -352,14 +381,13 @@ interface PlanOptionProps {
 const PlanOption = ({ messageCount, price, onPress }: PlanOptionProps) => {
   return (
     <Pressable style={styles.container} onPress={onPress}>
-      <BaseButton label={price} size="sm" onPress={onPress} />
-
       <StyledText style={styles.messageCount} variant="b2-m">
         {messageCount}
       </StyledText>
       <StyledText style={styles.label} variant="b2-m">
         Messages
       </StyledText>
+      <BaseButton label={price} size="sm" onPress={onPress} />
     </Pressable>
   );
 };
@@ -379,9 +407,9 @@ const styles = StyleSheet.create({
   },
   label: {
     color: colors.typography.onyx,
+    marginBottom: 16,
   },
   messageCount: {
-    marginTop: 16,
     textAlign: 'center',
   },
   wrapper: {

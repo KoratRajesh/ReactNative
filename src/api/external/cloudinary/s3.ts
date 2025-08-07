@@ -3,6 +3,8 @@ import 'react-native-url-polyfill/auto';
 
 import * as Crypto from 'expo-crypto';
 
+import { SaveFormat, manipulateAsync } from 'expo-image-manipulator';
+
 import { Buffer } from 'buffer';
 import Constants from 'expo-constants';
 import RNFetchBlob from 'rn-fetch-blob';
@@ -42,9 +44,31 @@ const uploadImageToS3 = async ({
     UGC_MEME: 'schoomzeApp/ugc-memes',
     SCHMOOZE_INSIGHTS: 'schmooze-insights',
   };
+
   const folder = mapping[type];
   const uriParts = filePath.split('.');
-  const fileType = uriParts[uriParts.length - 1];
+  let fileType = uriParts[uriParts.length - 1];
+
+  const isPhotoLibraryPath = filePath.includes('ph://');
+
+  const isAssetLibraryPath = filePath.includes('assets-library://');
+
+  if (isPhotoLibraryPath) {
+    const result = await manipulateAsync(filePath, [], {
+      format: SaveFormat.JPEG,
+    });
+    filePath = result.uri;
+    fileType = 'jpeg';
+  }
+
+  if (isAssetLibraryPath) {
+    const result = await manipulateAsync(filePath, [], {
+      format: SaveFormat.JPEG,
+    });
+    filePath = result.uri;
+    fileType = 'jpeg';
+  }
+
   const stream = await RNFetchBlob.fs.readFile(
     filePath.replace('file://', ''),
     'base64'

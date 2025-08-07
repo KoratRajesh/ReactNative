@@ -85,6 +85,7 @@ import Toast from 'react-native-toast-message';
 import firestore from '@react-native-firebase/firestore';
 import styles from './styles';
 import { useBothUserDetails } from './hooks';
+import useHideReadReceiptSecondNudgeMutation from '@hooks/chatData/useHideReadReceiptSecondNudgeMutation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
@@ -163,6 +164,17 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const maxLimitPerUser = swiggyCampaign?.maxLimitPerUser ?? 0;
   // const maxLimitPerDay = swiggyCampaign?.maxLimitPerDay ?? 0;
   const today = useMemo(() => new Date().toISOString().split('T')[0], []); // Memoized Today's date in YYYY-MM-DD format
+
+  const openSchmoozeAI = route.params.openSchmoozeAI ?? false;
+  const fromRouteOpenSchmoozeAI = useRef(false);
+
+  useEffect(() => {
+    if (!fromRouteOpenSchmoozeAI.current && openSchmoozeAI) {
+      fromRouteOpenSchmoozeAI.current = true;
+      Keyboard.dismiss();
+      pickupLineBottomSheetRef.current?.present();
+    }
+  }, [openSchmoozeAI]);
 
   // const getMessageCount = async () => {
   //   try {
@@ -287,7 +299,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const { mutate: weMetMutate } = useWeMetMutation();
   const { mutate: hideReadReceiptContainerMutate } =
     useHideReadReceiptContainerMutation();
-
+  const { mutate: hideReadReceiptSecondNudgeMutate } =
+    useHideReadReceiptSecondNudgeMutation();
   const [isDateSafetyModalVisible, setIsDateSafetyModalVisible] =
     useState(false);
 
@@ -302,6 +315,17 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const selfUserData = userList?.filter(
     (user) => user.userId === selfData?.userId
   ) as ChatRoomUser[];
+
+  const selfUserInfo = selfUserData?.[0];
+  const isFirstTimeOpen =
+    !selfUserInfo ||
+    !selfUserInfo.lastReadTime ||
+    selfUserInfo.lastReadTime <= 0;
+  const isMatchFirstTimeOpen = useRef(isFirstTimeOpen);
+  const showAiPickupline = useMemo(
+    () => !isMatchFirstTimeOpen.current && (data?.isEmpty ?? false),
+    [data?.isEmpty]
+  );
 
   const selfUserId = selfData?.userId ?? -1;
   const name = otherUserData?.firstName ?? '';
@@ -320,6 +344,18 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     !data?.shownReadReceiptPrompt?.includes(selfUserId) &&
     !!data?.lastMessageDetails &&
     !isReadReceiptEnabled;
+
+  const showSecondReadReceiptNudge =
+    !!data &&
+    canBuyReadReceipt &&
+    !data?.shownReadReceiptSecondNudge?.includes(selfUserId) &&
+    !!data?.lastMessageDetails &&
+    data.lastMessageDetails.senderId === selfUserId &&
+    Date.now() - data.lastMessageDetails.createdAt > 1000 * 60 * 60 * 1 &&
+    !isReadReceiptEnabled &&
+    !showReadReceiptContainer &&
+    Date.now() - (data?.readReceiptPromptTimestamps?.[selfUserId] ?? 0) >
+      1000 * 60 * 60 * 24;
 
   const navigateToPrevScreen = () => {
     lastReadMutate({
@@ -892,11 +928,18 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     hideReadReceiptContainerMutate({ chatRoomId: chatRoomId });
   };
 
+  const hideReadReceiptSecondNudge = () => {
+    hideReadReceiptSecondNudgeMutate({ chatRoomId: chatRoomId });
+  };
+
   const onPressReadReceiptCross = () => {
     // logChatroomEvents({
     //   eventName: 'Dismiss Read Receipts',
     // });
     hideReadReceiptContainer();
+    if (showSecondReadReceiptNudge) {
+      hideReadReceiptSecondNudge();
+    }
     if (userAppConfig && userAppConfig.showReadReceiptGuide) {
       setReadReceiptGuideVisible(true);
       initDataMutate({
@@ -939,9 +982,14 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     }, 1000);
   };
   const onPressGetReadReceipt = () => {
-    logChatroomEvents({
-      eventName: 'Get Read Receipts - Floating v2',
-    });
+    if (showSecondReadReceiptNudge) {
+      logChatroomEvents({
+        eventName: 'Get Read Receipts - Second Nudge',
+      });
+    } else
+      logChatroomEvents({
+        eventName: 'Get Read Receipts - Floating v2',
+      });
 
     hideReadReceiptContainer();
     onPressActivateReadReceipt();
@@ -1110,6 +1158,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
               otherUserName={otherUserData?.firstName ?? ''}
               scrollToIndexOrOffset={scrollToIndexOrOffset}
               selfId={selfUserId}
+              showAiPickupline={showAiPickupline}
               usermatchType={route.params.usermatchType}
               openPickupLineSheet={() => {
                 Keyboard.dismiss();
@@ -1169,13 +1218,21 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                 }
               >
                 <View style={{ marginBottom: 4 }}>
-                  <Show when={showReadReceiptContainer}>
+                  <Show
+                    when={
+                      showReadReceiptContainer || showSecondReadReceiptNudge
+                    }
+                  >
                     <ReadReceiptContainer
                       onPressCrossIcon={onPressReadReceiptCross}
                       onPressGetReadReceipt={onPressGetReadReceipt}
                     />
                   </Show>
-                  <Show when={!showReadReceiptContainer}>
+                  <Show
+                    when={
+                      !showReadReceiptContainer && !showSecondReadReceiptNudge
+                    }
+                  >
                     <SchmoozeSafetyBox
                       navigateToCsChatroom={navigateToCsChatroom}
                     />

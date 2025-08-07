@@ -35,6 +35,7 @@ export type QueryData = {
     oldScore: number;
   };
   showWeekendOffer: boolean;
+  showTwoXMemeModalActive: boolean;
 };
 interface Options<TData>
   extends Omit<

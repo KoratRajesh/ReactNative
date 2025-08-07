@@ -5,4 +5,7 @@ export type Props = {
   flow: 'match' | 'edit-profile' | 'self-profile';
   profileNudgePrompted?: boolean; // not related to ugc
   startTime?: number;
+  backgroundTime?: number;
+  show2xBlocker?: boolean;
+  profileID?: number;
 };

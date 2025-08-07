@@ -52,6 +52,9 @@ const UgcMemesField = ({
   likeSectionButton,
   onTapPreview,
   startTime = 0,
+  backgroundTime = 0,
+  show2xBlocker,
+  profileID,
 }: Props) => {
   const showPreview = likeSectionButton ? false : true;
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
@@ -243,9 +246,12 @@ const UgcMemesField = ({
       </Show>
       <BottomSheet ref={allMemesSheet} snapPoints={['90%']}>
         <AllUgcMemesSheet
+          backgroundTime={backgroundTime}
           flow={flow}
           otherUserId={otherUserId}
+          profileID={profileID}
           profileNudgePrompted={profileNudgePrompted}
+          show2xBlocker={show2xBlocker}
           startTime={startTime}
           title={sheetTitle}
           variant={variant}

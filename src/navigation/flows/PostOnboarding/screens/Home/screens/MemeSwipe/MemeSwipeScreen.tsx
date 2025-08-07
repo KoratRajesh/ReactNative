@@ -1,6 +1,24 @@
 import * as Haptics from 'expo-haptics';
 
+import {
+  AnalyticsManager,
+  EventEnum,
+  MemeSwipeCountManager,
+  NotificationManager,
+} from '@managers';
+import { AppState, Modal, View } from 'react-native';
 import { BottomSheet, BottomSheetRef, ScreenFrame } from '@components';
+import {
+  ContentContainer,
+  Header,
+  InsightTooltip,
+  MemeCreatorInfoBottomSheet,
+  MemeReasonBottomSheet,
+  MemeShareSheet,
+  MemeSourceInfoBottomSheet,
+  MoreOptionsBottomSheet,
+  ReportPostBottomSheet,
+} from './components';
 import {
   InterventionQueryData,
   PendingMatchQueryData,
@@ -15,45 +33,28 @@ import {
   useUserDetailsQuery,
   useViewProfileMutation,
 } from '@hooks';
-import {
-  AnalyticsManager,
-  EventEnum,
-  MemeSwipeCountManager,
-  NotificationManager,
-} from '@managers';
-import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { QueryKeyGenerator, getCanFetchMoreMatches } from '@utils';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, Modal, View } from 'react-native';
-import {
-  ContentContainer,
-  Header,
-  InsightTooltip,
-  MemeCreatorInfoBottomSheet,
-  MemeReasonBottomSheet,
-  MemeShareSheet,
-  MemeSourceInfoBottomSheet,
-  MoreOptionsBottomSheet,
-  ReportPostBottomSheet,
-} from './components';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 
-import { dimensions } from '@foundation';
-import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
-import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
-import { InsightIntroduction } from '@navigation/flows/PostOnboarding/components/InsightIntroduction';
-import { useQueryClient } from '@providers';
-import type { MemeSwipeableItem } from '@types';
 import Constants from 'expo-constants';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { InsightIntroduction } from '@navigation/flows/PostOnboarding/components/InsightIntroduction';
+import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
+import { MemeShareSheetProvider } from './providers';
+import type { MemeSwipeableItem } from '@types';
+import { NavigationProp } from './types';
+import { NewInsightSnackbar } from '../../../MemePersonalityInsights/components';
+import RushedSwipesDetected from '../../../BehaviorScore/components/RushedSwipesDetected';
+import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 import Toast from 'react-native-toast-message';
 import { UniDirectionalSwipeDetected } from '../../../BehaviorScore/components';
-import RushedSwipesDetected from '../../../BehaviorScore/components/RushedSwipesDetected';
-import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
-import { NewInsightSnackbar } from '../../../MemePersonalityInsights/components';
-import { MemeShareSheetProvider } from './providers';
+import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
+import { dimensions } from '@foundation';
 import styles from './styles';
-import { NavigationProp } from './types';
+import { useQueryClient } from '@providers';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { TwoxProfilesActivatedModal } from '../../../MatchRec/components';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -206,15 +207,29 @@ const MemeSwipeScreen = () => {
     navigation.navigate('BehaviorScore', { screen: 'BehaviorScoreHome' });
   };
 
+  const navigation = useNavigation<NavigationProp>();
   useEffect(() => {
     if (interventionData?.showWeekendOffer) {
-      navigation.navigate('Offersnew');
+      navigation.navigate('Monetization', {
+        screen: 'WeekendOffer',
+      });
       queryClient.setQueryData(
         QueryKeyGenerator.Intervention(),
         (data: InterventionQueryData) => {
           return {
             ...data,
             showWeekendOffer: false,
+          };
+        }
+      );
+    } else if (interventionData?.showTwoXMemeModalActive) {
+      setShowTwoXMemeModal(true);
+      queryClient.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showTwoXMemeModalActive: false,
           };
         }
       );
@@ -258,6 +273,7 @@ const MemeSwipeScreen = () => {
     queryClient,
     navigation,
     interventionData?.showWeekendOffer,
+    interventionData?.showTwoXMemeModalActive,
   ]);
   //Finish Behavior Score Logic
 
@@ -414,7 +430,6 @@ const MemeSwipeScreen = () => {
     }, 600);
   }, [currentMeme?.id, queryClient]);
 
-  const navigation = useNavigation<NavigationProp>();
   const openMemeInsights = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     navigation.navigate('MemePersonalityInsights', {
@@ -435,6 +450,7 @@ const MemeSwipeScreen = () => {
   const { refetch: checkMatch } = useShouldShowMatchFeedback({
     otherUserId: selectedUserId,
   });
+  const [showTwoXMemeModal, setShowTwoXMemeModal] = useState(false);
 
   const onPressHelpUsKnowType = async () => {
     whatDidYouLikeSheetRef.current?.dismiss();
@@ -743,6 +759,16 @@ const MemeSwipeScreen = () => {
             setIsRushedSwipesDetected(false);
             openBehaviorScore();
           }}
+        />
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showTwoXMemeModal}
+      >
+        <TwoxProfilesActivatedModal
+          onDismiss={() => setShowTwoXMemeModal(false)}
         />
       </Modal>
     </MemeShareSheetProvider>

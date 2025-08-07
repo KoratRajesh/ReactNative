@@ -14,4 +14,7 @@ export interface Props {
   likeSectionButton?: (id: number) => JSX.Element;
   onTapPreview?: (index: number) => void;
   startTime?: number;
+  backgroundTime?: number;
+  show2xBlocker?: boolean;
+  profileID?: number;
 }

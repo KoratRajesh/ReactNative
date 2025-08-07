@@ -1,8 +1,16 @@
-import { borderRadii, dimensions } from '@foundation';
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import { Dimensions, StyleSheet } from 'react-native';
 const flip_bg = `rgba(69, 69, 69, 0.45)`;
 const styles = StyleSheet.create({
   camera: { aspectRatio: 3 / 4, width: Dimensions.get('screen').width },
+  closeButton: {
+    backgroundColor: colors.common.black,
+    borderColor: colors.primary.yaleBlue,
+    borderRadius: borderRadii.full,
+    borderWidth: borderWidths.normal,
+    padding: dimensions[1.5],
+    transform: [{ scaleX: -1 }],
+  },
   flipWrapper: {
     alignItems: 'center',
     aspectRatio: 1,
@@ -22,6 +30,7 @@ const styles = StyleSheet.create({
     height: dimensions[13],
   },
   header: {
+    alignItems: 'flex-start',
     paddingBottom: dimensions[3],
     paddingHorizontal: dimensions[5],
   },

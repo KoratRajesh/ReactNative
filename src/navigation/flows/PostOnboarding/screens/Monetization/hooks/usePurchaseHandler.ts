@@ -1,12 +1,3 @@
-import {
-  useFetchOfferProducts,
-  useFetchProducts,
-  useFinishTransactionMutation,
-  useUserDetailsQuery,
-  useVerifyPurchaseAppStoreMutation,
-  useVerifyPurchasePlayStoreMutation,
-} from '@hooks';
-import { useCallback, useEffect, useRef, useState } from 'react';
 import { EmitterSubscription, Platform } from 'react-native';
 import {
   ErrorCode,
@@ -20,10 +11,19 @@ import {
   purchaseUpdatedListener,
   useIAP,
 } from 'react-native-iap';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useFetchOfferProducts,
+  useFetchProducts,
+  useFinishTransactionMutation,
+  useUserDetailsQuery,
+  useVerifyPurchaseAppStoreMutation,
+  useVerifyPurchasePlayStoreMutation,
+} from '@hooks';
 
 import { OfferSignature } from '@api/v1/iap/types';
-import { getDeviceKey } from '@utils';
 import { errorMessages } from './constants';
+import { getDeviceKey } from '@utils';
 
 type SelectedPlan = {
   baseplanId: string;

@@ -302,6 +302,8 @@ const transformInitData = (rawData: Init_Raw) => {
         rawData.user_app_config.shownFreeComplimentAddedHeader ?? false,
       isFreeComplimentAvailable:
         rawData.user_app_config.isFreeComplimentAvailable ?? false,
+      freeComplimentExpiryTime:
+        rawData.user_app_config.freeComplimentExpiryTime ?? 0,
       memeVibeModalShown: rawData.user_app_config.memeVibeModalShown ?? false,
       swiggyCampaignShownDate:
         rawData.user_app_config.swiggyCampaignShownDate ?? '',
@@ -380,6 +382,8 @@ const transformInitData = (rawData: Init_Raw) => {
         rawData.user_app_config.shownInsightTabTooltip ?? false,
       shownInsightTabIntro:
         rawData.user_app_config.shownInsightTabIntro ?? false,
+      shownAskAiTooltipInNewMatch:
+        rawData.user_app_config.shownAskAiTooltipInNewMatch ?? false,
     },
     cancelSubscription: rawData.cancel_subscription,
     isInstagramConnectEnabled: rawData.is_instagram_connect_enabled ?? false,
@@ -439,6 +443,16 @@ const transformPurchaseScreenOffersMap = (
         : null,
       discount: rawData[key]?.discount || 0,
       imageUrl: rawData[key]?.image_url || '',
+      singleOfferScreenMeta: rawData[key]?.single_offer_screen_meta
+        ? {
+            productSkuId:
+              rawData[key]?.single_offer_screen_meta?.product_sku_id,
+            basePlanIdentifier:
+              rawData[key]?.single_offer_screen_meta?.base_plan_identifier,
+            offerIdentifier:
+              rawData[key]?.single_offer_screen_meta?.offer_identifier,
+          }
+        : null,
     };
   }
   return transformedData;

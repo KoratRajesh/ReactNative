@@ -22,6 +22,9 @@ const AllUgcMemesSheet = ({
   profileNudgePrompted = false,
   flow,
   startTime = 0,
+  backgroundTime = 0,
+  show2xBlocker = false,
+  profileID,
 }: Props) => {
   const [imageDimensions, setImageDimensions] = useState({
     height: 0,
@@ -61,13 +64,28 @@ const AllUgcMemesSheet = ({
           otherUserId,
           field: 'UGC_MEMES',
           index,
-          matchType: variant === 'green' ? 'pending' : 'schmooze',
+          matchType: show2xBlocker
+            ? 'schmooze'
+            : variant === 'green'
+            ? 'pending'
+            : 'schmooze',
           profileNudgePrompted,
-          startTime: startTime,
+          startTime: Math.max(startTime - backgroundTime, 0),
+          profileID,
         });
       }
     },
-    [flow, navigation, otherUserId, profileNudgePrompted, startTime, variant]
+    [
+      backgroundTime,
+      flow,
+      navigation,
+      otherUserId,
+      profileID,
+      profileNudgePrompted,
+      show2xBlocker,
+      startTime,
+      variant,
+    ]
   );
 
   const handleLoadMore = useCallback(() => {

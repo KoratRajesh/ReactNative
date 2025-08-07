@@ -8,7 +8,7 @@ import { HeaderProfileButton } from '@navigation/flows/PostOnboarding/screens/Ho
 const FreePremiumCard = () => {
   const { data } = useUserDetailsQuery();
   const copies = {
-    Male: `Complete your profile and get more likes than ususal`,
+    Male: `Complete your profile and get more likes than usual`,
     Female: `Complete your profile so the perfect match doesn’t slip away`,
     'Non-Binary': `Complete your profile so the perfect match doesn’t slip away`,
   };

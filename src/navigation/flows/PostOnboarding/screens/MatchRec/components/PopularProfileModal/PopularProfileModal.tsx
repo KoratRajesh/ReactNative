@@ -6,6 +6,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import {
   ComplimentStrokeIcon,
   PrimaryButton,
+  Show,
   StyledText,
   UptrendIcon,
 } from '@components';
@@ -22,16 +23,19 @@ const PopularProfileModal = ({
   onPressSupervibe,
   onPressFreeCompliment,
   uri,
-  name,
+  gender,
   onDismiss,
   freeComplimentAvailable,
+  isVerified,
 }: Props) => {
+  const pronouns =
+    gender === 'Non-Binary' ? 'them' : gender === 'Female' ? 'her' : 'him';
   const title = freeComplimentAvailable
     ? `You’ve got free compliment today`
-    : `${name} is getting lot of attention`;
+    : `Give ${pronouns} special treatment`;
   const subTitle = freeComplimentAvailable
     ? `Use your charm and win them over`
-    : `Stand out amongst 100s of matches`;
+    : `5X your chance of matching`;
 
   return (
     <View style={styles.wrapper}>
@@ -44,16 +48,26 @@ const PopularProfileModal = ({
             style={styles.profileImage}
           />
           <View style={styles.popularTagWrap}>
-            <UptrendIcon
-              color={colors.background.tidalGreen}
-              size={16}
-              strokeWidth={2}
-            />
+            <Show
+              when={isVerified}
+              fallback={
+                <UptrendIcon
+                  color={colors.background.tidalGreen}
+                  size={16}
+                  strokeWidth={2}
+                />
+              }
+            >
+              <FastImage
+                source={require('@images/profile-verification-screen/verified-icon.webp')}
+                style={styles.supervibeIcon}
+              />
+            </Show>
             <StyledText
               style={{ color: colors.background.tidalGreen }}
               variant="b2-m"
             >
-              Popular
+              {isVerified ? `Verified` : `Popular`}
             </StyledText>
           </View>
           <View style={styles.infoView}>
@@ -109,7 +123,7 @@ const PopularProfileModal = ({
                 onPress={onPressSupervibe}
               >
                 <FastImage
-                  source={require('@assets/images/match-recommendation-screen/supervibe.webp')}
+                  source={require('@images/match-recommendation-screen/supervibe.webp')}
                   style={styles.supervibeIcon}
                 />
                 <StyledText style={{ color: colors.primary.blueShadesBlue_6 }}>

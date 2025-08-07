@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Keyboard, Modal, Platform, View } from 'react-native';
+import {
+  AppState,
+  AppStateStatus,
+  Keyboard,
+  Modal,
+  Platform,
+  View,
+} from 'react-native';
 import { StackActions } from '@react-navigation/native';
 import { ScrollView } from 'react-native-gesture-handler';
 import Toast from 'react-native-toast-message';
@@ -39,10 +46,17 @@ import { SchmoozedYouSheet } from '../MatchRec/components';
 import { ReactToMatchData } from '@api/v1/matches/types';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
+import { TwoXMemeMatchQueryData } from '@hooks/matchData/useTwoXMemePendingMatches';
 
 const ComplimentScreen = ({ navigation, route }: Props) => {
   const scrollRef = useRef<ScrollView>(null);
-  const { index, section: selectedSection, memes, startTime } = route.params;
+  const {
+    index,
+    section: selectedSection,
+    memes,
+    startTime,
+    profileID,
+  } = route.params;
   const { data: availableItems, checkForSubscriptionOfferEligibility } =
     useFetchAvailableItems();
   const successSheetRef = useRef<BottomSheetRef>(null);
@@ -60,6 +74,38 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   const { data: hasOffers } = useFetchOfferProducts({
     select: (data) => data.hasOffers,
   });
+
+  const appState = useRef(AppState.currentState);
+  const backgroundStartTime = useRef<number | null>(null);
+  const [totalBackgroundTime, setTotalBackgroundTime] = useState(0);
+  useEffect(() => {
+    const handleAppStateChange = (nextAppState: AppStateStatus) => {
+      if (
+        appState.current.match(/active|inactive/) &&
+        nextAppState === 'background'
+      ) {
+        backgroundStartTime.current = Date.now();
+      }
+      if (
+        appState.current === 'background' &&
+        nextAppState.match(/active|inactive/)
+      ) {
+        if (backgroundStartTime.current) {
+          const timeSpent = Date.now() - backgroundStartTime.current;
+          setTotalBackgroundTime((prev) => prev + timeSpent);
+          backgroundStartTime.current = null;
+        }
+      }
+      appState.current = nextAppState;
+    };
+    const subscription = AppState.addEventListener(
+      'change',
+      handleAppStateChange
+    );
+    return () => {
+      subscription.remove();
+    };
+  }, [totalBackgroundTime]);
 
   const { mutate } = useReactToMatchMutation({
     onSuccess: (data) => {
@@ -88,13 +134,13 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   });
 
   const { mutate: initMutate } = useInitDataMutation();
-  const { data: config } = useFetchInitData({
-    select: (data) => data.userAppConfig,
-    notifyOnChangeProps: ['data'],
-  });
+  const { data: config } = useFetchInitData();
   const updateFreeComplimentState = () => {
-    if (config?.isFreeComplimentAvailable ?? false) {
-      initMutate({ isFreeComplimentAvailable: false });
+    if (config?.userAppConfig?.isFreeComplimentAvailable) {
+      initMutate({
+        isFreeComplimentAvailable: false,
+        freeComplimentExpiryTime: 0,
+      });
     }
   };
 
@@ -105,9 +151,21 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     notifyOnChangeProps: ['data'],
   });
   const localMatch = useMemo(() => {
-    if (!matchList) return null;
-    return matchList[0];
-  }, [matchList]);
+    if (matchList && matchList.length > 0) {
+      return matchList[0];
+    } else if (profileID) {
+      const twoXMemePendingMatchs =
+        queryClient.getQueryData<TwoXMemeMatchQueryData>(
+          QueryKeyGenerator.TwoXMemePendingMatches()
+        );
+      const list = twoXMemePendingMatchs?.pendingMatchList ?? [];
+      const selectedProfile = list.find((user) => {
+        return user?.otherUserProfile?.userId === profileID;
+      });
+      return selectedProfile;
+    }
+    return null;
+  }, [matchList, profileID, queryClient]);
 
   const povList = useMemo(() => {
     const povArray = localMatch?.matchCompatibility?.pov ?? [];
@@ -240,7 +298,11 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   const logComplementEvents = useCallback(
     (eventName: string, properties?: Record<string, unknown>) => {
       const time_spent =
-        startTime > 0 ? Math.floor((Date.now() - startTime) / 1000) : 0;
+        startTime > 0
+          ? Math.floor(
+              Math.max(Date.now() - startTime - totalBackgroundTime, 0) / 1000
+            )
+          : 0;
       AnalyticsManager.logEvent({
         eventType: EventEnum.RizzCenter,
         eventName,
@@ -251,7 +313,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         },
       });
     },
-    [commonMixPanelProperties, startTime]
+    [commonMixPanelProperties, startTime, totalBackgroundTime]
   );
 
   const logEvents = useCallback(
@@ -412,18 +474,21 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   const onDismissSuccessModal = () => {
     const nudgePrompted = route.params.nudgePrompted ?? false;
     const complimentedFromPopularNudge = route.params.flow === 'popular-nudge';
-    const nudgeShown = queryClient.getQueryData<LocalComplimentData>(
+    const compData = queryClient.getQueryData<LocalComplimentData>(
       QueryKeyGenerator.LocalComplimentData()
-    )?.meta?.nudgeShown;
+    );
     logComplementEvents('Complement sent', {
-      // complimented_field: compliment.section,
+      complimented_field: compData?.currentCompliment?.id ?? 'NA',
     });
 
-    const timeSpent = startTime > 0 ? Date.now() - startTime : 0;
+    const rawTimeSpent = startTime > 0 ? Date.now() - startTime : 0;
+    const timeSpent = Math.max(rawTimeSpent - totalBackgroundTime, 0);
     const complimentPayload: ReactToMatchData = {
       status: 'compliment',
       matchReaction: 'compliment',
-      complimentBuyDropOffNudgeMeta: { nudgeShown: nudgeShown ?? false },
+      complimentBuyDropOffNudgeMeta: {
+        nudgeShown: compData?.meta?.nudgeShown ?? false,
+      },
 
       screenType: 'PENDING_MATCH',
       screenTimeMs: timeSpent,
@@ -517,6 +582,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
             }}
           >
             <RenderedCompliment
+              profileID={profileID}
               initialParams={{
                 index,
                 section: selectedSection,

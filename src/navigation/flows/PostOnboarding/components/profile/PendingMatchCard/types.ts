@@ -32,6 +32,11 @@ export interface Props {
   openVerifiedSheet: () => void;
   onReportPress?: () => void;
   startTime?: number;
+  backgroundTime?: number;
+  onPressCompliment?: () => void;
+  show2xBlocker?: boolean;
+  onSupervibePress?: () => void;
+  profileID?: number;
 }
 
 export type PendingMatchRef = {

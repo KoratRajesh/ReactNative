@@ -58,6 +58,10 @@ const CardContent = ({
   isPovCardVisible,
   setActionButtonY,
   startTime = 0,
+  backgroundTime = 0,
+  onPressCompliment,
+  show2xBlocker = false,
+  profileID,
 }: Props) => {
   const {
     matchDetails,
@@ -105,18 +109,21 @@ const CardContent = ({
   const hasMoreSections = hasValueNotUndefined(moreSections);
   const { compliments, isSuperliked } = matchUserActions;
 
-  const { data: config } = useFetchInitData({
-    select: (data) => data.userAppConfig,
-    notifyOnChangeProps: ['data'],
-  });
-  const haveFreeCompliment = config?.isFreeComplimentAvailable ?? false;
+  const { data: config } = useFetchInitData();
+  const haveFreeCompliment = useMemo(() => {
+    return config?.userAppConfig.isFreeComplimentAvailable ?? false;
+  }, [config?.userAppConfig.isFreeComplimentAvailable]);
 
   const { data: userDetails } = useUserDetailsQuery({});
   const { data: availableItems } = useFetchAvailableItems();
   const logAddComplimentsEvent = useCallback(
     (section: SectionType) => {
       const time_spent =
-        startTime > 0 ? Math.floor((Date.now() - startTime) / 1000) : 0;
+        startTime > 0
+          ? Math.floor(
+              Math.max(Date.now() - startTime - backgroundTime, 0) / 1000
+            )
+          : 0;
       const profileData = data?.otherUserProfile;
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchRecCard,
@@ -145,6 +152,7 @@ const CardContent = ({
     },
     [
       availableItems?.itemsAvailable?.compliment,
+      backgroundTime,
       data?.otherUserProfile,
       haveFreeCompliment,
       profileNudgePrompted,
@@ -156,6 +164,10 @@ const CardContent = ({
 
   const handleComplimentPress = useCallback(
     (section: SectionType, meta?: { index: number }) => {
+      if (onPressCompliment) {
+        onPressCompliment();
+        if (show2xBlocker) return;
+      }
       logAddComplimentsEvent(section);
       const itemIndex =
         section === 'ARTISTS' || section === 'WATCHLIST'
@@ -163,18 +175,23 @@ const CardContent = ({
           : indexToCompliment;
 
       navigation.navigate('Compliment', {
-        startTime,
+        startTime: Math.max(startTime - backgroundTime, 0),
         section,
         index: meta ? meta.index : itemIndex,
         nudgePrompted: profileNudgePrompted,
         flow: 'normal',
+        profileID,
       });
     },
     [
+      backgroundTime,
       indexToCompliment,
       logAddComplimentsEvent,
       navigation,
+      onPressCompliment,
+      profileID,
       profileNudgePrompted,
+      show2xBlocker,
       startTime,
     ]
   );
@@ -193,9 +210,10 @@ const CardContent = ({
       field,
       data: data,
       index,
-      matchType,
+      matchType: show2xBlocker ? 'schmooze' : 'pending',
       profileNudgePrompted,
-      startTime,
+      startTime: Math.max(startTime - backgroundTime, 0),
+      profileID,
     });
   };
 
@@ -343,12 +361,15 @@ const CardContent = ({
         >
           <PaddedWrapper>
             <UgcMemesField
+              backgroundTime={backgroundTime}
               data={otherUserProfile.ugcUserData.profileUgcMemes.items}
               flow="match"
               matchType={matchType}
               otherUserId={otherUserProfile.userId}
               ownerName={otherUserProfile.firstName}
+              profileID={profileID}
               profileNudgePrompted={profileNudgePrompted}
+              show2xBlocker={show2xBlocker}
               startTime={startTime}
               variant={variant}
               totalCount={
@@ -408,6 +429,7 @@ const CardContent = ({
           <PaddedWrapper>
             <ActionSection
               matchType={matchType}
+              show2xBlocker={show2xBlocker}
               variant={variant}
               onReportPress={onReportPress}
               onSchmooze={schmoozeMatch}

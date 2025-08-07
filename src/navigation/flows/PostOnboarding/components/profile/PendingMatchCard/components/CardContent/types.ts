@@ -19,4 +19,8 @@ export interface Props {
   setActionButtonY: React.Dispatch<React.SetStateAction<number>>;
   isPovCardVisible: boolean;
   startTime?: number;
+  backgroundTime?: number;
+  onPressCompliment?: () => void;
+  show2xBlocker?: boolean;
+  profileID?: number;
 }
