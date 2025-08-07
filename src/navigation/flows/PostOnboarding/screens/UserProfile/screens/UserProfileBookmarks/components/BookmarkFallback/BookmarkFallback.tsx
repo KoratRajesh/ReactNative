@@ -1,6 +1,6 @@
-import { View } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import AnimatedLottieView from 'lottie-react-native';
+import { View } from 'react-native';
 
 import { BaseButton, StyledText } from '@components';
 import { styles } from './styles';
@@ -17,8 +17,9 @@ const BookmarkFallback = ({ navigateToHomeScreen }: Props) => {
         />
         <AnimatedLottieView
           autoPlay
+          cacheComposition
+          hardwareAccelerationAndroid
           loop
-          cacheComposition={false}
           source={require('@assets/lottie/common/tapToNavigate.json')}
           style={styles.lottie}
         />

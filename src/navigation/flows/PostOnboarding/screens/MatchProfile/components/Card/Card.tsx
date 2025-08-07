@@ -1,3 +1,9 @@
+import { ScrollIndicator, Show } from '@components';
+import {
+  useOtherUserDetailsQuery,
+  usePromptNudge,
+  useScrollPercent,
+} from '@hooks';
 import {
   BasicUserDetails,
   ProfilePicTile,
@@ -15,21 +21,15 @@ import {
   UgcMemesField,
 } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields';
 import type { CardWithDataProps, Props } from './types';
-import { ScrollIndicator, Show } from '@components';
-import {
-  useOtherUserDetailsQuery,
-  usePromptNudge,
-  useScrollPercent,
-} from '@hooks';
 
-import Animated from 'react-native-reanimated';
-import AnimatedLottieView from 'lottie-react-native';
-import { View } from 'react-native';
 import { dimensions } from '@foundation';
 import { getAge } from '@utils';
+import AnimatedLottieView from 'lottie-react-native';
+import { useMemo, useState } from 'react';
+import { View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { getHasData } from '../../utils';
 import styles from './styles';
-import { useMemo, useState } from 'react';
 
 const Card = ({ userId }: CardWithDataProps) => {
   const { data } = useOtherUserDetailsQuery({ userId });
@@ -43,8 +43,9 @@ const Card = ({ userId }: CardWithDataProps) => {
         <View style={styles.lottieView}>
           <AnimatedLottieView
             autoPlay
+            cacheComposition
+            hardwareAccelerationAndroid
             loop
-            cacheComposition={false}
             source={require('@lottie/common/loader.json')}
             style={styles.lottie}
           />

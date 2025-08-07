@@ -1,8 +1,8 @@
+import { StyledText } from '@components';
+import FastImage from '@d11/react-native-fast-image';
 import AnimatedLottieView from 'lottie-react-native';
 import { View } from 'react-native';
 import styles from './styles';
-import { StyledText } from '@components';
-import FastImage from '@d11/react-native-fast-image';
 
 const MemeLoadingFallback = () => {
   return (
@@ -28,8 +28,9 @@ const MemeLoadingFallback = () => {
       </View>
       <AnimatedLottieView
         autoPlay
+        cacheComposition
+        hardwareAccelerationAndroid
         loop
-        cacheComposition={false}
         source={require('@lottie/meme-swipe/pulling_memes.json')}
         style={styles.lottie}
       />

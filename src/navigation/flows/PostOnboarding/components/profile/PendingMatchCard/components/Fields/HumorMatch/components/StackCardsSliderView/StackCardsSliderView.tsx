@@ -1,18 +1,15 @@
 import { AnimatedText, Show } from '@components';
-import { View } from 'react-native';
-import styles from './styles';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import AnimatedLottieView from 'lottie-react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Pressable, View } from 'react-native';
 import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withTiming,
   runOnJS,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming
 } from 'react-native-reanimated';
-import * as RN from 'react-native';
+import styles from './styles';
 import { Props } from './types';
-import { Pressable } from 'react-native';
-import { AnalyticsManager, EventEnum } from '@managers';
 
 const SPACING = 8;
 const SCALE_DIFF = 0.05;
@@ -28,18 +25,18 @@ const StackCardsSliderView = ({
   version,
   onPress,
   isPovCardVisible,
-  isCardLongPressed,
   setCurrentInsight,
-  variant,
 }: Props) => {
+  // Refs for avoiding unnecessary re-renders
   const prevIsPovVisibleRef = useRef(isPovCardVisible);
-  const [stopAnimation, setStopAnimation] = useState(!isPovCardVisible);
   const cycleRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const progressRef = useRef<AnimatedLottieView>(null);
   const currentIndexRef = useRef(0);
-  const bgColorRef = useRef<string | null>(null);
-  const hapticTriggeredRef = useRef(true);
+  const isVisibleRef = useRef(isPovCardVisible);
+  const cardsLengthRef = useRef(0);
+  const cleanupRef = useRef<(() => void)[]>([]);
 
+  // Memoized data to prevent recalculations
   const listToRender = useMemo(() => {
     const modifiedList = [...povDetails];
     if (version === 0) {
@@ -54,13 +51,24 @@ const StackCardsSliderView = ({
       )
       .flatMap((item) => item.prompt);
   }, [povDetails, version]);
-  const progressAnim = useRef(new RN.Animated.Value(100)).current;
-  const [cards, setCards] = useState(listToRender);
-  const animation = useSharedValue(0);
+
+  // State management with minimal re-renders
+  const [cards, setCards] = useState(() => listToRender);
   const [topCardId, setTopCardId] = useState(() =>
     listToRender.length > 0 ? listToRender[0] : ''
   );
   const [startTyping, setStartTyping] = useState(isPovCardVisible);
+  const [isPaused, setIsPaused] = useState(false);
+
+  // Shared values for animations
+  const animation = useSharedValue(0);
+  const progressValue = useSharedValue(1);
+
+  // Update refs
+  cardsLengthRef.current = cards.length;
+  isVisibleRef.current = isPovCardVisible;
+
+  // Optimized animated styles
   const style0 = useAnimatedStyle(() => {
     return {
       transform: [
@@ -70,11 +78,6 @@ const StackCardsSliderView = ({
       zIndex: MAX_CARDS,
     };
   });
-
-  const cardsLengthRef = useRef(cards.length);
-  cardsLengthRef.current = cards.length;
-  const isVisibleRef = useRef(isPovCardVisible);
-  isVisibleRef.current = isPovCardVisible;
 
   const style1 = useAnimatedStyle(() => {
     const offsetY = -SPACING;
@@ -102,95 +105,98 @@ const StackCardsSliderView = ({
 
   const animatedStyles = [style0, style1, style2];
 
-  const logEvent = useCallback(
-    (isForLoading: boolean) => {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.POV2,
-        eventName: isForLoading ? 'insight loading' : 'insight generated',
-        properties: {
-          from: variant === 'green' ? 'PR' : 'SY',
-        },
-      });
-    },
-    [variant]
-  );
-
+  // Optimized card cycling with proper cleanup
   const moveCardToBack = useCallback(() => {
     setCards((prev) => {
       const updated = [...prev];
       const first = updated.shift();
       if (first) updated.push(first);
       if (updated.length > 0) setTopCardId(updated[0]);
-      bgColorRef.current = null;
-      currentIndexRef.current =
-        (currentIndexRef.current + 1) % listToRender.length;
+      currentIndexRef.current = (currentIndexRef.current + 1) % listToRender.length;
       setCurrentInsight(currentIndexRef.current);
-      setTimeout(() => {
-        logEvent(false);
+
+      // Delay typing start to avoid animation conflicts
+      const timeout = setTimeout(() => {
         setStartTyping(true);
       }, 300);
+
+      cleanupRef.current.push(() => clearTimeout(timeout));
       return updated;
     });
-  }, [listToRender.length, logEvent, setCurrentInsight]);
+  }, [listToRender.length, setCurrentInsight]);
 
+  // Optimized progress animation using shared values
+  const startProgressAnimation = useCallback(() => {
+    progressValue.value = 1;
+    progressValue.value = withTiming(0, { duration: PROGRESS_DURATION });
+  }, [progressValue]);
+
+  // Centralized cycle management
   const startCycle = useCallback(() => {
-    if (
-      cycleRef.current ||
-      !isVisibleRef.current ||
-      cardsLengthRef.current <= 1
-    )
+    if (cycleRef.current || !isVisibleRef.current || cardsLengthRef.current <= 1) {
       return;
+    }
+
     cycleRef.current = setInterval(() => {
-      bgColorRef.current = cardColors[cardColors.length - 1];
+      if (isPaused) return;
+
       setStartTyping(false);
-      logEvent(true);
-      progressAnim.setValue(100);
-      RN.Animated.timing(progressAnim, {
-        toValue: 0,
-        duration: PROGRESS_DURATION,
-        useNativeDriver: false,
-      }).start();
-      animation.value = withTiming(1, { duration: RESET_DURATION }, () => {
-        runOnJS(moveCardToBack)();
+      startProgressAnimation();
+
+      animation.value = withTiming(1, { duration: RESET_DURATION }, (finished) => {
+        if (finished) {
+          runOnJS(moveCardToBack)();
+        }
       });
-      setTimeout(() => {
+
+      const resetTimeout = setTimeout(() => {
         animation.value = 0;
       }, RESET_DURATION);
+
+      cleanupRef.current.push(() => clearTimeout(resetTimeout));
     }, CARD_CHANGE_TIME);
-  }, [logEvent, progressAnim, animation, moveCardToBack]);
+  }, [isPaused, startProgressAnimation, animation, moveCardToBack]);
 
-  useEffect(() => {
-    if (!stopAnimation && cards.length > 1) {
-      startCycle();
+  // Cleanup function
+  const cleanup = useCallback(() => {
+    if (cycleRef.current) {
+      clearInterval(cycleRef.current);
+      cycleRef.current = null;
     }
-    return () => {
-      if (cycleRef.current) {
-        clearInterval(cycleRef.current);
-        cycleRef.current = null;
-      }
-    };
-  }, [stopAnimation, cards.length, startCycle]);
 
+    cleanupRef.current.forEach(fn => fn());
+    cleanupRef.current = [];
+
+    if (progressRef.current) {
+      progressRef.current.reset();
+    }
+  }, []);
+
+  // Effect for managing visibility changes
   useEffect(() => {
     if (prevIsPovVisibleRef.current !== isPovCardVisible) {
       prevIsPovVisibleRef.current = isPovCardVisible;
+
       if (!isPovCardVisible) {
         setStartTyping(false);
-        if (progressRef.current) {
-          progressRef.current.reset();
-        }
-        if (cycleRef.current) {
-          clearInterval(cycleRef.current);
-          cycleRef.current = null;
-        }
+        cleanup();
       } else {
-        logEvent(false);
         setStartTyping(true);
         startCycle();
       }
     }
-  }, [isPovCardVisible, logEvent, startCycle]);
+  }, [isPovCardVisible, startCycle, cleanup]);
 
+  // Effect for starting/stopping animation cycle
+  useEffect(() => {
+    if (isPovCardVisible && cards.length > 1 && !isPaused) {
+      startCycle();
+    }
+
+    return cleanup;
+  }, [isPovCardVisible, cards.length, isPaused, startCycle, cleanup]);
+
+  // Memoized card indices
   const cardIndices = useMemo(() => {
     if (cards.length >= 3) return [0, 1, 2];
     if (cards.length === 2) return [0, 1];
@@ -198,96 +204,89 @@ const StackCardsSliderView = ({
     return [];
   }, [cards.length]);
 
-  const onTypingDone = () => {
-    // if (!hapticTriggeredRef.current) {
-    //   hapticTriggeredRef.current = true;
-    // }
-  };
-
-  const onHoldCard = () => {
-    setStopAnimation(true);
+  // Optimized interaction handlers
+  const handlePressIn = useCallback(() => {
+    setIsPaused(true);
     progressRef.current?.pause();
-  };
-  const onReleaseCard = () => {
-    setStopAnimation(false);
-    progressRef.current?.play();
-  };
+  }, []);
 
-  const prevCardLongPressed = useRef<boolean>(false);
-  useEffect(() => {
-    if (prevCardLongPressed.current !== isCardLongPressed) {
-      prevCardLongPressed.current = isCardLongPressed;
-      if (isCardLongPressed) {
-        onHoldCard();
-      } else {
-        onReleaseCard();
-      }
-    }
-  }, [isCardLongPressed]);
+  const handlePressOut = useCallback(() => {
+    setIsPaused(false);
+    progressRef.current?.play();
+  }, []);
+
+  const handlePress = useCallback((index: number) => {
+    onPress(index);
+  }, [onPress]);
+
+  // Memoized progress bar component to prevent unnecessary re-renders
+  const ProgressBar = useMemo(() => {
+    if (cards.length <= 1) return null;
+
+    return (
+      <AnimatedLottieView
+        ref={progressRef}
+        cacheComposition
+        hardwareAccelerationAndroid
+        autoPlay={false}
+        loop={false}
+        source={require('@lottie/common/progress.json')}
+        style={styles.progressBar}
+      />
+    );
+  }, [cards.length]);
+
+  // Memoized shimmer component
+  const ShimmerAnimation = useMemo(() => (
+    <AnimatedLottieView
+      autoPlay
+      cacheComposition
+      hardwareAccelerationAndroid
+      loop
+      resizeMode="contain"
+      source={require('@lottie/match-recommendation/pov-green-shimmer.json')}
+      style={styles.shimmerLottie}
+    />
+  ), []);
 
   return (
     <View style={styles.container}>
       {cardIndices.map((index) => {
-        const backgroundColor = bgColorRef.current || cardColors[index];
+        const backgroundColor = cardColors[index];
+        const isTopCard = topCardId === cards[index];
+
         return (
           <Animated.View
-            key={`card-${index}-${cards[index]?.substring(0, 3)}`}
+            key={`card-${index}-${cards[index]?.substring(0, 10)}`}
             style={[animatedStyles[index], styles.cardsWrap]}
           >
             <Pressable
               style={[
                 styles.card,
-                {
-                  backgroundColor:
-                    index === 1 && bgColorRef.current
-                      ? cardColors[0]
-                      : backgroundColor,
-                },
+                { backgroundColor },
               ]}
-              onLongPress={onHoldCard}
-              onPress={() => onPress(index)}
-              onPressIn={onHoldCard}
-              onPressOut={onReleaseCard}
+              onPress={() => handlePress(index)}
+              onPressIn={handlePressIn}
+              onPressOut={handlePressOut}
             >
               <View style={styles.progressContainer}>
-                <Show
-                  when={
-                    cards.length > 1 &&
-                    topCardId === cards[index] &&
-                    startTyping
-                  }
-                >
-                  <AnimatedLottieView
-                    ref={progressRef}
-                    autoPlay
-                    loop={false}
-                    source={require('@lottie/common/progress.json')}
-                    style={styles.progressBar}
-                  />
+                <Show when={isTopCard ? startTyping : null}>
+                  {ProgressBar}
                 </Show>
               </View>
+
               <Show
-                when={topCardId === cards[index] && startTyping}
-                fallback={
-                  <AnimatedLottieView
-                    autoPlay
-                    loop
-                    cacheComposition={false}
-                    source={require('@lottie/match-recommendation/pov-green-shimmer.json')}
-                    style={styles.shimmerLottie}
-                  />
-                }
+                fallback={ShimmerAnimation}
+                when={isTopCard ? startTyping : null}
               >
                 <View style={styles.animatedTextWrap}>
                   <AnimatedText
                     forPovCard
                     containerStyle={styles.animatedContainerStyle}
                     content={cards[index]}
-                    disableHaptics={hapticTriggeredRef.current}
                     duration={500}
                     style={styles.text}
                     variant="h3-i"
-                    onFinish={onTypingDone}
                   />
                 </View>
               </Show>

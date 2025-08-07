@@ -1,12 +1,3 @@
-import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  Animated,
-  Dimensions,
-  Easing,
-  Pressable,
-  StyleSheet,
-  View,
-} from 'react-native';
 import {
   ArrowIcon,
   CrossIcon,
@@ -17,26 +8,34 @@ import {
   UnMuteIcon,
   VideoContent,
 } from '@components';
-import { ResizeMode, VideoRef } from 'react-native-video';
 import { colors, dimensions } from '@foundation';
-import { useMemo, useRef, useState } from 'react';
 import useVideoPlayQuery, {
   VideoPlayQueryData,
 } from '@hooks/useVideoPlayQuery';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { useMemo, useRef, useState } from 'react';
+import {
+  Animated,
+  Dimensions,
+  Easing,
+  Pressable,
+  StyleSheet,
+  View,
+} from 'react-native';
+import { ResizeMode, VideoRef } from 'react-native-video';
 
-import AnimatedLottieView from 'lottie-react-native';
-import { Blurhash } from 'react-native-blurhash';
-import { BothVibeGradientHeader } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields/HumorMatch/components';
-import Carousel from 'react-native-reanimated-carousel';
 import FastImage from '@d11/react-native-fast-image';
-import { ICarouselInstance } from 'react-native-reanimated-carousel';
-import { Image } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
-import type { Props } from './types';
-import { QueryKeyGenerator } from '@utils';
-import styles from './styles';
+import { BothVibeGradientHeader } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields/HumorMatch/components';
 import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
+import { LinearGradient } from 'expo-linear-gradient';
+import AnimatedLottieView from 'lottie-react-native';
+import { Image } from 'react-native';
+import { Blurhash } from 'react-native-blurhash';
+import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import styles from './styles';
+import type { Props } from './types';
 
 const BG_COLORS = ['#194649', '#13233B'];
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -161,8 +160,9 @@ const PovCards = ({
               <View style={styles.loaderWrapper}>
                 <AnimatedLottieView
                   autoPlay
+                  cacheComposition
+                  hardwareAccelerationAndroid
                   loop
-                  cacheComposition={false}
                   source={require('@lottie/common/loader.json')}
                   style={styles.lottie}
                 />
@@ -276,9 +276,8 @@ const PovCards = ({
             <CrossIcon color={colors.background.white} size={dimensions[6]} />
           </Pressable>
           <Show when={listToRender.length > 1}>
-            <StyledText style={styles.insightsCount} variant="b2-m">{`${
-              currentIndex + 1
-            }/${listToRender.length}`}</StyledText>
+            <StyledText style={styles.insightsCount} variant="b2-m">{`${currentIndex + 1
+              }/${listToRender.length}`}</StyledText>
           </Show>
         </View>
       </View>

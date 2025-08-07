@@ -1,15 +1,15 @@
+import { Show, StyledText } from '@components';
+import { dimensions } from '@foundation';
+import AnimatedLottieView from 'lottie-react-native';
 import { View } from 'react-native';
 import Animated, {
   interpolate,
   useAnimatedStyle,
 } from 'react-native-reanimated';
-import { Show, StyledText } from '@components';
-import GradientOverlay from '../GradientOverlay';
 import { useCardOffset } from '../../providers';
+import GradientOverlay from '../GradientOverlay';
 import styles from './styles';
-import AnimatedLottieView from 'lottie-react-native';
 import type { Props } from './types';
-import { dimensions } from '@foundation';
 
 const ANIMATION_CUTOFF = 0;
 const LEFT_BUTTON_WIDTH = 136;
@@ -130,7 +130,8 @@ const CardContentOverlay = ({
             <Animated.View style={styles.relateLottieWrapper}>
               <AnimatedLottieView
                 autoPlay
-                cacheComposition={false}
+                cacheComposition
+                hardwareAccelerationAndroid
                 source={require('@lottie/meme-swipe/relate.json')}
                 style={styles.lottie}
               />
@@ -207,7 +208,8 @@ const CardContentOverlay = ({
             >
               <AnimatedLottieView
                 autoPlay
-                cacheComposition={false}
+                cacheComposition
+                hardwareAccelerationAndroid
                 source={require('@lottie/meme-swipe/lol.json')}
                 style={styles.selectedLottie}
               />
@@ -243,7 +245,8 @@ const CardContentOverlay = ({
               </StyledText>
               <AnimatedLottieView
                 autoPlay
-                cacheComposition={false}
+                cacheComposition
+                hardwareAccelerationAndroid
                 source={require('@lottie/meme-swipe/meh.json')}
                 style={styles.selectedLottie}
               />

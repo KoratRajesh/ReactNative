@@ -1,6 +1,5 @@
 import * as Haptics from 'expo-haptics';
 
-import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
 import {
   BottomSheet,
   BottomSheetRef,
@@ -9,23 +8,18 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { CardContent, Fab, FreeComplimentSheet } from './components';
-import type { PendingMatchRef, Props } from './types';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import {
-  Modal,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
-  Platform,
-  Pressable,
-  View,
-} from 'react-native';
+  useFetchAvailableItems,
+  useFetchInitData,
+  useFetchOfferLimits,
+  useInitDataMutation,
+  useSchmoozedYouCache,
+  useScrollPercent,
+  useUserDetailsQuery,
+} from '@hooks';
+import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { OfferVisibleOn, PurchasableGroupTypes } from '@types';
-import Reanimated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
 import {
   forwardRef,
   useCallback,
@@ -37,27 +31,33 @@ import {
   useState,
 } from 'react';
 import {
-  useFetchAvailableItems,
-  useFetchInitData,
-  useFetchOfferLimits,
-  useInitDataMutation,
-  useSchmoozedYouCache,
-  useScrollPercent,
-  useUserDetailsQuery,
-} from '@hooks';
+  Modal,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  Platform,
+  Pressable,
+  View,
+} from 'react-native';
+import Reanimated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
+import { CardContent, Fab, FreeComplimentSheet } from './components';
+import type { PendingMatchRef, Props } from './types';
 
-import { ActionModal } from './components';
-import AnimatedPicTileHeader from '../AnimatedPicTileHeader';
-import { EventEmitter } from 'events';
 import FastImage from '@d11/react-native-fast-image';
-import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
-import { PaymentInvoiceModal } from '../../monetization';
+import { colors } from '@foundation';
 import { ScrollHandlerProvider } from '@navigation/flows/PostOnboarding/providers';
 import { ScrollHandlerProviderValueContext } from '@navigation/flows/PostOnboarding/providers/ScrollHandlerProvider/ScrollHandlerProvider';
-import { ScrollView } from 'react-native-gesture-handler';
-import { colors } from '@foundation';
-import styles from './styles';
+import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
 import { useNavigation } from '@react-navigation/native';
+import { EventEmitter } from 'events';
+import { ScrollView } from 'react-native-gesture-handler';
+import { PaymentInvoiceModal } from '../../monetization';
+import AnimatedPicTileHeader from '../AnimatedPicTileHeader';
+import { ActionModal } from './components';
+import styles from './styles';
 
 export const pendingMatchCardScrollEventEmitter = new EventEmitter();
 
@@ -242,24 +242,43 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       height: 0,
     });
     const [actionButtonY, setActionButtonY] = useState(0);
+
+    const povCardThresholds = useMemo(
+      () => ({
+        notVisible: povCardDimensions.y + povCardDimensions.height * 0.7,
+        minHeight: povCardDimensions.height * 0.65 + povCardDimensions.y,
+      }),
+      [povCardDimensions.y, povCardDimensions.height]
+    );
+
+    const prevPovCardVisible = useRef(isPovCardVisible);
+    const prevFloatingButtonVisible = useRef(true);
+
     const { scrollPercent, updateScrollPercent } = useScrollPercent({
       onUpdate: (percent, _, offsetY) => {
-        const notVisible = povCardDimensions.y + povCardDimensions.height * 0.7;
-        const minHeight = povCardDimensions.height * 0.65;
-        if (offsetY > notVisible) {
-          setIsPovCardVisible(false);
-        } else if (contentHeight + offsetY > minHeight + povCardDimensions.y) {
-          setIsPovCardVisible(true);
-        } else {
-          setIsPovCardVisible(false);
+        const shouldShowPovCard =
+          offsetY <= povCardThresholds.notVisible &&
+          contentHeight + offsetY > povCardThresholds.minHeight;
+
+        if (shouldShowPovCard !== prevPovCardVisible.current) {
+          setIsPovCardVisible(shouldShowPovCard);
+          prevPovCardVisible.current = shouldShowPovCard;
         }
-        const isVisible = contentHeight + offsetY < actionButtonY;
-        floatingButtonOpacity.value = withTiming(isVisible ? 1 : 0, {
-          duration: 100,
-        });
+
+        const shouldShowFloatingButton =
+          contentHeight + offsetY < actionButtonY;
+
+        if (shouldShowFloatingButton !== prevFloatingButtonVisible.current) {
+          floatingButtonOpacity.value = withTiming(
+            shouldShowFloatingButton ? 1 : 0,
+            {
+              duration: 100,
+            }
+          );
+          prevFloatingButtonVisible.current = shouldShowFloatingButton;
+        }
       },
     });
-
     const navigateToPricing = useCallback(
       (groupType: PurchasableGroupTypes) => {
         navigate('Monetization', {
@@ -439,13 +458,14 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     const onMomentumScrollEnd = useCallback(
       (e: NativeSyntheticEvent<NativeScrollEvent>) => {
         pendingMatchCardScrollEventEmitter.emit('scrollEnd', e);
-        setYOffset(Math.max(e.nativeEvent.contentOffset.y, 0));
+        yOffset != Math.max(e.nativeEvent.contentOffset.y, 0) &&
+          setYOffset(Math.max(e.nativeEvent.contentOffset.y, 0));
         const yScroll = e.nativeEvent.contentOffset.y;
         if (yScroll <= 0) {
           scrollFunctions?.expandHeader();
         }
       },
-      [scrollFunctions]
+      [scrollFunctions, yOffset]
     );
 
     const onPressFab = () => {
