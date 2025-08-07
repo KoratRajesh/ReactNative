@@ -927,11 +927,14 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     const shouldNudge =
       localMatchData?.otherUserProfile.complimentBuyDropOffNudgeMeta
         ?.shouldNudge;
+    const isPopularProfile =
+      localMatchData?.otherUserProfile?.popularProfileMeta?.isPopularProfile ??
+      false;
     const hasId = localComplimentMeta?.nudgeMatchIds.has(
       localMatchData?.otherUserProfile.userId ?? -1
     );
 
-    if (showComplimentNudge && shouldNudge && !hasId) {
+    if (showComplimentNudge && shouldNudge && !hasId && !isPopularProfile) {
       complimentNudgeRef.current?.present();
       queryClient.setQueryData(
         QueryKeyGenerator.LocalComplimentData(),
