@@ -1,24 +1,6 @@
 import * as Haptics from 'expo-haptics';
 
-import {
-  AnalyticsManager,
-  EventEnum,
-  MemeSwipeCountManager,
-  NotificationManager,
-} from '@managers';
-import { AppState, Modal, View } from 'react-native';
 import { BottomSheet, BottomSheetRef, ScreenFrame } from '@components';
-import {
-  ContentContainer,
-  Header,
-  InsightTooltip,
-  MemeCreatorInfoBottomSheet,
-  MemeReasonBottomSheet,
-  MemeShareSheet,
-  MemeSourceInfoBottomSheet,
-  MoreOptionsBottomSheet,
-  ReportPostBottomSheet,
-} from './components';
 import {
   InterventionQueryData,
   PendingMatchQueryData,
@@ -33,28 +15,46 @@ import {
   useUserDetailsQuery,
   useViewProfileMutation,
 } from '@hooks';
+import {
+  AnalyticsManager,
+  EventEnum,
+  MemeSwipeCountManager,
+  NotificationManager,
+} from '@managers';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { QueryKeyGenerator, getCanFetchMoreMatches } from '@utils';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useIsFocused, useNavigation } from '@react-navigation/native';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AppState, Modal, View } from 'react-native';
+import {
+  ContentContainer,
+  Header,
+  InsightTooltip,
+  MemeCreatorInfoBottomSheet,
+  MemeReasonBottomSheet,
+  MemeShareSheet,
+  MemeSourceInfoBottomSheet,
+  MoreOptionsBottomSheet,
+  ReportPostBottomSheet,
+} from './components';
 
-import Constants from 'expo-constants';
-import { InsightIntroduction } from '@navigation/flows/PostOnboarding/components/InsightIntroduction';
-import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
-import { MemeShareSheetProvider } from './providers';
-import type { MemeSwipeableItem } from '@types';
-import { NavigationProp } from './types';
-import { NewInsightSnackbar } from '../../../MemePersonalityInsights/components';
-import RushedSwipesDetected from '../../../BehaviorScore/components/RushedSwipesDetected';
+import { dimensions } from '@foundation';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
+import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
+import { InsightIntroduction } from '@navigation/flows/PostOnboarding/components/InsightIntroduction';
+import { useQueryClient } from '@providers';
+import type { MemeSwipeableItem } from '@types';
+import Constants from 'expo-constants';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import { UniDirectionalSwipeDetected } from '../../../BehaviorScore/components';
-import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
-import { dimensions } from '@foundation';
-import styles from './styles';
-import { useQueryClient } from '@providers';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import RushedSwipesDetected from '../../../BehaviorScore/components/RushedSwipesDetected';
+import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
 import { TwoxProfilesActivatedModal } from '../../../MatchRec/components';
+import { NewInsightSnackbar } from '../../../MemePersonalityInsights/components';
+import { MemeShareSheetProvider } from './providers';
+import styles from './styles';
+import { NavigationProp } from './types';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -373,7 +373,7 @@ const MemeSwipeScreen = () => {
     logFeaturedCreatorEvent('Meme Bottom Sheet');
     memeCreatorInfoSheetRef.current?.present();
   };
-  const onTapHandleName = (item: MemeSwipeableItem) => {
+  const onTapHandleName = useCallback((item: MemeSwipeableItem) => {
     if (item.isPromo) {
       return;
     }
@@ -393,9 +393,9 @@ const MemeSwipeScreen = () => {
     } else {
       memeSourceInfoSheetRef.current?.present();
     }
-  };
+  }, []);
 
-  const onLongPressMeme = (item: MemeSwipeableItem) => {
+  const onLongPressMeme = useCallback((item: MemeSwipeableItem) => {
     if (item.isPromo) {
       return;
     }
@@ -409,7 +409,7 @@ const MemeSwipeScreen = () => {
       },
     });
     memeOptionsSheetRef.current?.present();
-  };
+  }, []);
 
   const onPressReport = useCallback(() => {
     memeOptionsSheetRef.current?.dismiss();
@@ -589,6 +589,10 @@ const MemeSwipeScreen = () => {
     addBehaviorScoreCard();
   }, [addBehaviorScoreCard]);
 
+  const closeOptionsBottomSheet = useCallback(() => {
+    memeOptionsSheetRef.current?.dismiss();
+  }, []);
+
   return (
     <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
       <ScreenFrame>
@@ -596,11 +600,9 @@ const MemeSwipeScreen = () => {
           <Header />
           <View style={styles.contentWrapper}>
             <ContentContainer
+              closeOptionsBottomSheet={closeOptionsBottomSheet}
               residualTime={residualTime}
               trackingTime={trackingTime}
-              closeOptionsBottomSheet={() =>
-                memeOptionsSheetRef.current?.dismiss()
-              }
               onLongPress={onLongPressMeme}
               onTapHandleName={onTapHandleName}
             />
@@ -775,4 +777,4 @@ const MemeSwipeScreen = () => {
   );
 };
 
-export default MemeSwipeScreen;
+export default memo(MemeSwipeScreen);

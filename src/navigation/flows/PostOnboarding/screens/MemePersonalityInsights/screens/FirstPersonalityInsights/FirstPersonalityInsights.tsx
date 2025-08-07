@@ -353,14 +353,16 @@ const FirstPersonalityInsights = ({ navigation }: Props) => {
         animationType="fade"
         visible={showAddInsightModal}
       >
-        <AddInsightInProfileModal
-          from={'FTUE'}
-          gradient={allInsights[0].gradient}
-          graphic={allInsights[0].graphic}
-          insightText={allInsights[0].insightText}
-          onClose={() => setShowAddInsightModal(false)}
-          onTapAdd={() => onPressAddInsight(allInsights[0])}
-        />
+        {!!allInsights?.length && (
+          <AddInsightInProfileModal
+            from={'FTUE'}
+            gradient={allInsights[0]?.gradient}
+            graphic={allInsights[0]?.graphic}
+            insightText={allInsights[0]?.insightText}
+            onClose={() => setShowAddInsightModal(false)}
+            onTapAdd={() => onPressAddInsight(allInsights[0])}
+          />
+        )}
       </Modal>
     </ScreenFrame>
   );
