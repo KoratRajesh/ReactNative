@@ -13,6 +13,13 @@ export interface GetPendingMatchedPayload {
   authToken: string;
 }
 
+export type GetShortcutPendingMatchedPayload = {
+  abortSignal?: AbortSignal;
+  authToken: string;
+  after?: number;
+  limit?: number;
+};
+
 export interface GetPendingMatchAPIResponse {
   success: boolean;
   data: {
@@ -28,6 +35,14 @@ export interface GetTwoXMemePendingMatchAPIResponse {
     match_widget: MatchWidgetRaw;
     pending_matches: MatchRaw[];
     match_equation?: number[];
+  };
+}
+export interface GetShortcutPendingMatchAPIResponse {
+  success: boolean;
+  data: {
+    pending_matches: MatchRaw[];
+    pending_matches_total_count: number;
+    show_blurred: boolean;
   };
 }
 
@@ -98,6 +113,7 @@ export interface CustomStateDetailsRaw {
 }
 
 export interface MatchRaw {
+  created_at_cache?: number;
   other_user_profile: OtherUserProfileRaw;
   invite_your_crush_details: InviteYourCrushDetailsRaw | null;
   match_details: MatchDetailsRaw;

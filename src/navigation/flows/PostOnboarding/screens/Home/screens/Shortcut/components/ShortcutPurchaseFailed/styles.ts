@@ -10,13 +10,22 @@ const styles = StyleSheet.create({
   closeButton: {
     alignSelf: 'flex-end',
     position: 'absolute',
-    right: 16,
-    top: 16,
+    right: dimensions[4],
+    top: dimensions[4],
   },
+  infoIcon: { top: dimensions[1] },
   infoText: {
     color: colors.greenShades.gShadesGreen_3,
   },
-  infoWrap: { gap: 24 },
+  infoWrap: {
+    backgroundColor: colors.greenShades.gShadesGreen_8,
+    borderColor: colors.greenShades.matchRecCard,
+    borderRadius: dimensions[2],
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: dimensions[2],
+    padding: dimensions[2],
+  },
   innerWrapper: {
     backgroundColor: colors.common.white,
     borderRadius: borderRadii.lg,
@@ -31,6 +40,7 @@ const styles = StyleSheet.create({
     aspectRatio: 1.6,
     height: dimensions[20],
   },
+  titleText: { textAlign: 'center' },
   wrapper: {
     flex: 1,
     justifyContent: 'flex-end',

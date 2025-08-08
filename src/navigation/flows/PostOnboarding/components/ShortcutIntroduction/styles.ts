@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
   },
   shortcutImage: {
     aspectRatio: 1,
-    height: dimensions[5],
+    height: dimensions[11],
   },
   subTitle: {
     color: colors.typography.onyx,

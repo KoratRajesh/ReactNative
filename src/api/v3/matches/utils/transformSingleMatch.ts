@@ -5,6 +5,7 @@ import { matchUgcMemesTransformer } from '@api/v2/users/profiles/utils';
 const transformSingleMatch = (match: MatchRaw): MatchProfile => {
   const { match_details, match_user_actions, other_user_profile } = match;
   const transformedMatch: MatchProfile = {
+    createdAtCache: match?.created_at_cache,
     inviteYourCrushDetails: match.invite_your_crush_details
       ? {
           description: match.invite_your_crush_details.description,

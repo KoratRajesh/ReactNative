@@ -1,6 +1,8 @@
 import { colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
+const SHADOW_COLOR = '#82a6bf';
+
 const styles = StyleSheet.create({
   arcWrap: {
     height: dimensions[14],
@@ -25,11 +27,20 @@ const styles = StyleSheet.create({
     overflow: 'visible',
   },
   header: {
+    alignItems: 'center',
     backgroundColor: colors.background.arcticBlue,
+    elevation: 4,
     flexDirection: 'row',
     gap: dimensions[3],
     paddingBottom: dimensions[3],
     paddingHorizontal: dimensions[5],
+    shadowColor: SHADOW_COLOR,
+    shadowOffset: {
+      width: 0,
+      height: 0,
+    },
+    shadowOpacity: 0.32,
+    shadowRadius: 8,
     width: '100%',
   },
   headerEmptyImage: {
@@ -40,7 +51,6 @@ const styles = StyleSheet.create({
     height: dimensions[15],
   },
   headingWrapper: {
-    alignItems: 'center',
     flex: 1,
   },
   infoHeader: {
@@ -64,6 +74,7 @@ const styles = StyleSheet.create({
     color: colors.typography.blueDisabled_2,
     textAlign: 'center',
   },
+  listSeparator: { height: 24 },
   listWrap: {
     paddingHorizontal: dimensions[5],
   },

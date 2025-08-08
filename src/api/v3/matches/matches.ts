@@ -6,6 +6,8 @@ import type {
   GetPendingMatchedPayload,
   GetSchmoozedYouAPIPayload,
   GetSchmoozedYouAPIResponse,
+  GetShortcutPendingMatchAPIResponse,
+  GetShortcutPendingMatchedPayload,
 } from './types';
 import { fetcher, getHeaders } from '../../utils';
 import { transformMatchList, transformWidgetState } from './utils';
@@ -99,9 +101,33 @@ const getTwoXMemePendingMatches = async ({
   };
 };
 
+const getShortcutPendingMatches = async ({
+  abortSignal,
+  authToken,
+  after,
+  limit = 10,
+}: GetShortcutPendingMatchedPayload) => {
+  const params = new URLSearchParams({
+    limit: String(limit),
+    ...(after && { after: String(after) }),
+  });
+  const url = `${PATH_PREFIX}/pending-match/shortcut?${params.toString()}`;
+  const { data } = await fetcher<GetShortcutPendingMatchAPIResponse>(url, {
+    headers: getHeaders({ authToken }),
+    signal: abortSignal,
+  });
+
+  return {
+    pendingMatchList: transformMatchList(data.pending_matches),
+    pendingMatchesTotalCount: data.pending_matches_total_count ?? 0,
+    showBlurred: data.show_blurred ?? 0,
+  };
+};
+
 export {
   getAllMatches,
   getSchmoozedYouMatches,
   getPendingMatches,
   getTwoXMemePendingMatches,
+  getShortcutPendingMatches,
 };

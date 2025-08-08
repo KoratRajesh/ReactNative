@@ -113,6 +113,7 @@ import {
   useInitDataMutation,
   useNotificationChannelQuery,
   useNotificationReadMutation,
+  usePaginatedShortcutMatchQuery,
   usePendingMatches,
   useSchmoozedYouMatchesV2,
   useSendFacebookEventMutation,
@@ -2728,6 +2729,11 @@ const PostOnboardingFlow = () => {
                 title: interventionData.modal_meta.title,
               });
             } else if (
+              interventionData.type === 'SHORTCUT' &&
+              interventionData.subtype === 'CREATED'
+            ) {
+              shortcutActivity();
+            } else if (
               interventionData.type === 'ENGAGEMENT' &&
               interventionData.subtype === 'FREE_COMPLIMENT'
             ) {
@@ -2890,6 +2896,50 @@ const PostOnboardingFlow = () => {
       )),
     []
   );
+
+  //Shortcut
+  const { refetch: refetchProfiles } = usePaginatedShortcutMatchQuery({
+    enabled: true,
+  });
+  const { refetch: getInitData } = useFetchInitData({});
+
+  const shortcutActivity = () => {
+    getInitData();
+    refetchProfiles();
+    const shortcutIntroCard: MemeSwipeableItem = {
+      id: -16,
+      hasAudio: false,
+      meta: '',
+      score: 0,
+      type: 'image',
+      tags: [],
+      bucket: 'shortcut_intro_card',
+      thumbnailUrl: '',
+      blurhash: '',
+      contentUrl: '',
+      isLastItem: false,
+      shareThumbnailUrl: '',
+      shareUrl: '',
+      isPromo: false,
+    };
+    client.setQueryData(
+      QueryKeyGenerator.SwipeableMemes(),
+      (oldData: SwipeableContentQueryData) => {
+        if (!oldData) return oldData;
+        const updatedList = oldData.list.filter(
+          (item) => item.bucket !== 'shortcut_intro_card'
+        );
+        return {
+          ...oldData,
+          list: [shortcutIntroCard, ...updatedList],
+        };
+      }
+    );
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.freeComplimentCard,
+    //   eventName: 'Appeared',
+    // });
+  };
 
   // Behaviour score intervention logic start
   const sendEvent = (event: string) => {

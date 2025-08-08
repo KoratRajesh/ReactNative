@@ -374,6 +374,8 @@ const ContentContainer = ({
           action: action,
         },
       });
+    } else if (bucket === 'shortcut_intro_card') {
+      //TODO: add event if needed
     }
     queryClient.setQueryData(
       QueryKeyGenerator.SwipeableMemes(),
@@ -408,7 +410,8 @@ const ContentContainer = ({
     const fireCommonMutation = () => {
       if (
         args.data.bucket === 'free_compliment_card' ||
-        args.data.bucket === 'profile_rating_intro_card'
+        args.data.bucket === 'profile_rating_intro_card' ||
+        args.data.bucket === 'shortcut_intro_card'
       ) {
         handleLocalMemeCard(args.action, args.data.bucket);
       } else {

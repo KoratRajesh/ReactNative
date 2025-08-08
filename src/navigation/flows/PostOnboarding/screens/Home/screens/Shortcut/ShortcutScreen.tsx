@@ -8,27 +8,27 @@ import {
   ScreenFrame,
   Show,
   StyledText,
-  InfoIcon,
   LockIcon,
   OutlinedText,
 } from '@components';
 import Svg, { Path } from 'react-native-svg';
 import FastImage from '@d11/react-native-fast-image';
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
   withTiming,
 } from 'react-native-reanimated';
 import styles from './styles';
-// import { useNavigation } from '@react-navigation/native';
-// import { ShortcutScreenNavigationProp } from './types';
-import { View, FlatList, ActivityIndicator, Image, Modal } from 'react-native';
-import { convertBase100ToHex } from '@utils';
+import { View, FlatList, Image, Modal } from 'react-native';
+import { convertBase100ToHex, getAge } from '@utils';
 import { PurchasableGroupTypes } from '@types';
-import ShortcutIcon from '../../components/ShortcutIcon';
 import { ShortcutPurchaseFailed, ShortcutPurchaseSuccess } from './components';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
+import { useFetchInitData, usePaginatedShortcutMatchQuery } from '@hooks';
+import { MatchProfile } from '@api/v3/matches/types';
+// import { useNavigation } from '@react-navigation/native';
+// import { ShortcutScreenNavigationProp } from './types';
 
 const height = 20;
 const gradientColors = [
@@ -41,19 +41,14 @@ const gradientColors = [
 
 const ShortcutScreen = () => {
   // const navigation = useNavigation<ShortcutScreenNavigationProp>();
-  const [isEligible, setIsEligible] = useState(true);
-
-  useEffect(() => {
-    setIsEligible(true);
-  }, []);
-
-  // const onPressProfile = () => {
-  //   navigation.navigate('MemeSwipe');
-  // };
+  const { data: configData } = useFetchInitData({});
+  const isEligibleForShortcut: boolean = useMemo(() => {
+    return configData?.isEligibleForShortcut ?? false;
+  }, [configData?.isEligibleForShortcut]);
 
   return (
     <ScreenFrame>
-      <Show fallback={<ShortcutIntroView />} when={isEligible}>
+      <Show fallback={<ShortcutIntroView />} when={isEligibleForShortcut}>
         <ShortcutProfilesScreen />
       </Show>
     </ScreenFrame>
@@ -125,7 +120,6 @@ const ShortcutIntroView = () => {
           >
             SHORTCUT
           </GradientText>
-          {/* </View> */}
         </View>
         <StyledText style={styles.infoText} variant={'h2-r'}>
           Skip the meme swiping. Directly see profile suggestions
@@ -157,10 +151,55 @@ const ShortcutIntroView = () => {
 const ShortcutProfilesScreen = () => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
-  const isPaidForProfile = true;
+  const [type, setType] = useState<PurchasableGroupTypes | ''>('');
+  const [invoiceTitle, setInvoiceTitle] = useState('');
+  const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
+  const [isPaymentFailedVisible, setIsPaymentFailedVisible] = useState(false);
+
+  // const [loading, setLoading] = useState(false);
+  // const [hasMore, setHasMore] = useState(true);
+  // const [page, setPage] = useState(1);
+  // const paginatedData = fullStringList.slice(0, page * PAGE_SIZE);
+
+  // const loadMore1 = useCallback(() => {
+  //   if (page * PAGE_SIZE >= fullStringList.length) return;
+  //   setPage((prev) => prev + 1);
+  // }, [fullStringList.length, page, setPage]);
+
+  // const onPressClose = () => {
+  //   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+  //   onClose();
+  // };
+
+  const {
+    // refetch: refetchProfiles,
+    data: profilesList,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = usePaginatedShortcutMatchQuery({
+    enabled: true,
+  });
+
+  const showBlurred: boolean = useMemo(() => {
+    const data = profilesList?.pages;
+    if (!data) return false;
+    return data[data.length - 1].showBlurred;
+  }, [profilesList]);
+
+  const filteredData: MatchProfile[] = useMemo(() => {
+    if (!profilesList?.pages?.length) return [];
+    return profilesList.pages.flatMap((page) => page.pendingMatchList ?? []);
+  }, [profilesList]);
+
+  const totalProfiles: number = useMemo(() => {
+    const data = profilesList?.pages;
+    if (!data) return 0;
+    return data[data.length - 1].pendingMatchesTotalCount;
+  }, [profilesList]);
 
   const renderHeader = () => {
-    if (!isPaidForProfile) return null;
+    if (showBlurred) return null;
     return (
       <View
         style={{
@@ -170,124 +209,109 @@ const ShortcutProfilesScreen = () => {
           alignItems: 'center',
         }}
       >
-        <ShortcutIcon isActive />
-        <StyledText>Your shortcut profiles</StyledText>
+        <FastImage
+          source={require('@images/shortcut/shortcut-heading-icon.webp')}
+          style={{ height: 20, aspectRatio: 1 }}
+        />
+        <StyledText variant="h4">Your shortcut profiles</StyledText>
       </View>
     );
   };
 
-  const renderFooter = () =>
-    loading ? (
-      <ActivityIndicator style={{ margin: 16 }} />
-    ) : hasMore ? (
-      <View
-        style={{
-          backgroundColor: colors.background.white,
-          padding: 12,
-          marginVertical: 16,
-          borderRadius: 16,
-          alignItems: 'center',
-          gap: 12,
-        }}
-      >
-        <View style={{ gap: 12, flexDirection: 'row', alignItems: 'center' }}>
-          <InfoIcon color={colors.red} size={32} />
-          <StyledText
-            style={{ color: colors.typography.onyx, flex: 1 }}
-            variant="b2-m"
-          >
-            Liking the Shortcut? Top up for more curated profiles.
-          </StyledText>
-        </View>
-        <View>
-          <StyledText
-            style={{
-              color: colors.primary.yaleBlue,
-              paddingHorizontal: 12,
-              paddingVertical: 8,
-              backgroundColor: colors.primary.blueShadesBlue_11,
-              borderRadius: borderRadii.full,
-              borderWidth: 1.2,
-            }}
-          >
-            See more profiles
-          </StyledText>
-        </View>
+  const renderFooter = () => (
+    <View
+      style={{
+        backgroundColor: colors.background.white,
+        padding: 12,
+        marginVertical: 16,
+        borderRadius: 16,
+        alignItems: 'center',
+        gap: 12,
+      }}
+    >
+      <View style={{ gap: 12, flexDirection: 'row', alignItems: 'center' }}>
+        <FastImage
+          resizeMode="contain"
+          source={require('@images/shortcut/shortcut-tooltip-icon.webp')}
+          style={{ height: 32, aspectRatio: 1 }}
+        />
+        <StyledText
+          style={{ color: colors.typography.onyx, flex: 1 }}
+          variant="b2-m"
+        >
+          Liking the Shortcut? Top up for more curated profiles.
+        </StyledText>
       </View>
-    ) : (
-      <StyledText style={{ textAlign: 'center', margin: 16 }}>
-        No more data
-      </StyledText>
-    );
+      <View>
+        <StyledText
+          style={{
+            color: colors.primary.yaleBlue,
+            paddingHorizontal: 12,
+            paddingVertical: 8,
+            backgroundColor: colors.primary.blueShadesBlue_11,
+            borderRadius: borderRadii.full,
+            borderWidth: 1.2,
+            borderColor: colors.primary.yaleBlue,
+          }}
+        >
+          See more profiles
+        </StyledText>
+      </View>
+    </View>
+  );
+  // isFetchingNextPage ? (
+  //   <ActivityIndicator style={{ margin: 16 }} />
+  // ) : hasNextPage ? (
+  //   //
+  // ) : (
+  //   <StyledText style={{ textAlign: 'center', margin: 16 }}>
+  //     No more data
+  //   </StyledText>
+  // );
 
   const onPressGetShortcut = () => {};
-  // const onPressClose = () => {
-  //   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-  //   onClose();
-  // };
 
-  const profileImage1 =
-    'https://drogon.schmooze.tech/v1/third-party/s3/schmooze-media/user-media_9390f1a5-6e8e-4638-a592-74fddbe3e97f.jpg';
-  const profileImage2 =
-    'https://drogon.schmooze.tech/v1/third-party/s3/schmooze-media/user-media_92bcf8cf-5206-497d-b700-4dc1e4b991a9.jpg';
-  const fullStringList = [
-    profileImage1,
-    profileImage2,
-    profileImage1,
-    profileImage2,
-    profileImage1,
-    profileImage2,
-    profileImage1,
-    profileImage2,
-    profileImage1,
-    profileImage2,
-    profileImage1,
-    profileImage2,
-    profileImage1,
-    profileImage2,
-  ];
-
-  const [type, setType] = useState<PurchasableGroupTypes | ''>('');
-  const [invoiceTitle, setInvoiceTitle] = useState('');
-  const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
-  const [isPaymentFailedVisible, setIsPaymentFailedVisible] = useState(false);
-
-  const PAGE_SIZE = 5;
-  const [page, setPage] = useState(1);
-  const [loading, setLoading] = useState(false);
-  const [hasMore, setHasMore] = useState(true);
-  const paginatedData = fullStringList.slice(0, page * PAGE_SIZE);
-
-  const loadMore = useCallback(() => {
-    if (page * PAGE_SIZE >= fullStringList.length) return;
-    setPage((prev) => prev + 1);
-  }, [fullStringList.length, page, setPage]);
+  const loadMore = () => {
+    console.log('======> load more', hasNextPage, isFetchingNextPage);
+    if (hasNextPage && !isFetchingNextPage) {
+      fetchNextPage();
+    }
+  };
 
   //TODO: remove
   useEffect(() => {
-    setLoading(false);
-    setHasMore(true);
+    // setLoading(false);
+    // setHasMore(true);
     setIsPaymentFailedVisible(false);
     setInvoiceTitle('');
     setType('');
   }, []);
 
-  const renderItem = ({ item }: { item: string }) => {
+  // const renderedPronouns = pronouns?.map((item) => (
+  //   <PronounChip key={item} pronoun={item} />
+  // ));
+
+  const renderItem = ({ item }: { item: MatchProfile }) => {
+    const nameAge = `${item.otherUserProfile?.firstName ?? ''}, ${
+      getAge(new Date(item.otherUserProfile?.dob)) ?? 0
+    }`;
     return (
       <View
         style={{
           aspectRatio: 3 / 4,
-          borderRadius: isPaidForProfile ? 16 : 12,
+          borderRadius: showBlurred ? 12 : 16,
           overflow: 'hidden',
         }}
       >
         <Show
-          when={isPaidForProfile}
+          when={!showBlurred}
           fallback={
             <>
               <Image
                 blurRadius={40}
-                source={{ uri: item }}
+                source={{
+                  uri: item?.otherUserProfile?.userMedia[0]?.photoUrl ?? '',
+                }}
                 style={{
                   flex: 1,
                   width: '100%',
@@ -318,8 +342,10 @@ const ShortcutProfilesScreen = () => {
           <>
             <FastImage
               resizeMode="contain"
-              source={{ uri: item }}
               style={styles.profileImage}
+              source={{
+                uri: item?.otherUserProfile?.userMedia[0]?.photoUrl ?? '',
+              }}
             />
             <View
               style={{
@@ -346,16 +372,22 @@ const ShortcutProfilesScreen = () => {
                 }}
               >
                 <StyledText style={{ color: colors.common.white }} variant="h3">
-                  Roshni, 22
+                  {nameAge}
                 </StyledText>
                 <StyledText
                   style={{ color: colors.background.tidalGreen }}
                   variant="h3"
                 >
-                  78% match
+                  {`${item?.matchDetails?.humorMatchPercentage ?? 0}% match`}
                 </StyledText>
               </View>
             </View>
+            {/* <View style={styles.pronounWrapper}>
+              {renderedPronouns}
+              <Show when={distance ? distance <= 10 && distance >= 0 : false}>
+                <PronounChip pronoun={`< ${distance} km away`} />
+              </Show>
+            </View> */}
           </>
         </Show>
       </View>
@@ -365,14 +397,32 @@ const ShortcutProfilesScreen = () => {
     <ScreenFrame>
       <View style={styles.wrapper}>
         <View style={[styles.header, wrapperStyle]}>
-          <View style={styles.headingWrapper}>
+          <View
+            style={[
+              styles.headingWrapper,
+              { alignItems: totalProfiles > 0 ? 'flex-start' : 'center' },
+            ]}
+          >
             <OutlinedText variant="h2-pro">Shortcut</OutlinedText>
           </View>
-          {/* <Pressable style={styles.closeButton} onPress={onPressClose}>
-            <CrossIcon color={colors.primary.yaleBlue} size={dimensions[6]} />
-          </Pressable> */}
+          <Show when={totalProfiles > 0}>
+            <View
+              style={{
+                backgroundColor: colors.common.white,
+                paddingVertical: 4,
+                paddingHorizontal: 8,
+                borderRadius: borderRadii.full,
+                borderWidth: 1.2,
+                borderColor: colors.divider.dividerBlueDiv,
+              }}
+            >
+              <StyledText
+                style={{ color: colors.typography.onyx }}
+              >{`${totalProfiles} profiles left`}</StyledText>
+            </View>
+          </Show>
         </View>
-        <Show when={!isPaidForProfile}>
+        <Show when={showBlurred}>
           <View style={styles.infoHeader}>
             <FastImage
               resizeMode="contain"
@@ -393,13 +443,14 @@ const ShortcutProfilesScreen = () => {
           </View>
         </Show>
         <FlatList
-          ItemSeparatorComponent={() => <View style={{ height: 24 }} />}
+          ItemSeparatorComponent={() => <View style={styles.listSeparator} />}
           ListFooterComponent={renderFooter}
           ListHeaderComponent={renderHeader}
           contentContainerStyle={styles.listWrap}
-          data={paginatedData}
+          data={filteredData}
           keyExtractor={(item, index) => `${item}-${index}`}
           renderItem={renderItem}
+          showsVerticalScrollIndicator={false}
           onEndReached={loadMore}
           onEndReachedThreshold={0.8}
         />

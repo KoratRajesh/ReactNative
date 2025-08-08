@@ -39,21 +39,11 @@ const ShortcutPurchaseFailed = ({ onDismiss }: Props) => {
           color={colors.semantics.cinnamonRed}
           coloredWords={['Shortcut']}
           normalColor={colors.typography.onyx}
-          style={{ textAlign: 'center' }}
+          style={styles.titleText}
           text={title}
         />
-        <View
-          style={{
-            backgroundColor: colors.greenShades.gShadesGreen_8,
-            padding: 8,
-            gap: 8,
-            flexDirection: 'row',
-            borderColor: colors.greenShades.matchRecCard,
-            borderWidth: 1,
-            borderRadius: 8,
-          }}
-        >
-          <View style={{ top: 4 }}>
+        <View style={styles.infoWrap}>
+          <View style={styles.infoIcon}>
             <InfoIcon color={colors.typography.onyx} size={12} />
           </View>
           <StyledText style={styles.infoText}>

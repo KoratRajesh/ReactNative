@@ -543,7 +543,7 @@ const MemeSwipeScreen = () => {
     //   queryClient.getQueryData<boolean>(insightIntroKey) ?? false;
     // if (!triggeredShortcutIntro.current && !showInsightTabIntro && showFirstInsightIntro) {
     triggeredShortcutIntro.current = true;
-    setShowShortcutIntroduction(true);
+    setShowShortcutIntroduction(false);
     // initData({ shownInsightTabIntro: true });
     // }
   }, []);

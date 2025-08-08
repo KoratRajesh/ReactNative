@@ -22,7 +22,8 @@ const ShortcutIntroduction = ({
       <View style={styles.innerWrap}>
         <Pressable style={styles.innerWrapper} onPress={onPressShortcutTab}>
           <FastImage
-            source={require('@images/common/dustbin.webp')}
+            resizeMode="contain"
+            source={require('@images/shortcut/shortcut-tooltip-icon.webp')}
             style={styles.shortcutImage}
           />
           <View style={styles.titleWrap}>

@@ -3,6 +3,7 @@ import { InitData, InitDataPublic, InitDataPublicRaw, Init_Raw } from '@types';
 const transformInitData = (rawData: Init_Raw) => {
   const { delete_profile, ugc_terms_and_conditions } = rawData;
   const transformedData: InitData = {
+    isEligibleForShortcut: rawData.is_eligible_for_shortcut ?? false,
     freeComplimentScreenMaxView: rawData.free_compliment_screen_max_view ?? 0,
     matchFeedbackConfig: {
       isMatchFeedbackEnabled:
