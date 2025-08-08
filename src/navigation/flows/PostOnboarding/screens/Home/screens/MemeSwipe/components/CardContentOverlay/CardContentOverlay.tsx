@@ -13,7 +13,7 @@ import { dimensions } from '@foundation';
 
 const ANIMATION_CUTOFF = 0;
 const LEFT_BUTTON_WIDTH = 136;
-const RIGHT_BUTTON_WIDTH = 126;
+const RIGHT_BUTTON_WIDTH = 136;
 
 const CardContentOverlay = ({
   children,
@@ -68,7 +68,7 @@ const CardContentOverlay = ({
     return {
       transform: [
         {
-          translateX: progress * (LEFT_BUTTON_WIDTH * 2),
+          translateX: progress * (LEFT_BUTTON_WIDTH * 1.8),
         },
       ],
     };
@@ -79,7 +79,7 @@ const CardContentOverlay = ({
     return {
       transform: [
         {
-          translateX: -progress * (RIGHT_BUTTON_WIDTH * 2),
+          translateX: -progress * (RIGHT_BUTTON_WIDTH * 1.8),
         },
       ],
     };
