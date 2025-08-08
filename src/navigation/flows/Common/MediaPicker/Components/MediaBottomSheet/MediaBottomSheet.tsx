@@ -380,7 +380,14 @@ const MediaBottomSheet = ({
                       />
                     }
                   >
-                    <View style={styles.limitedAccessContainer}>
+                    <View
+                      style={[
+                        styles.limitedAccessContainer,
+                        bottomSheetIndex.current == 0
+                          ? { height: 550, justifyContent: 'flex-start' }
+                          : {},
+                      ]}
+                    >
                       <StyledText
                         variant="h4"
                         style={{
