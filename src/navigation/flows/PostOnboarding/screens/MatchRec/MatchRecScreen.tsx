@@ -1,6 +1,5 @@
 import * as Haptics from 'expo-haptics';
 
-import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BottomModal,
   BottomModalRef,
@@ -12,31 +11,7 @@ import {
   ScreenFrame,
   Show,
 } from '@components';
-import {
-  ComplimentNudgeSheet,
-  FreeComplimentModal,
-  Get2xprofilesModal,
-  PopularProfileModal,
-  SchmoozedYouSheet,
-  TwoxProfilePurchaseSuccessModal,
-  UgcProfileSheet,
-  VerifiedBottomSheet,
-} from './components';
-import {
-  AppState,
-  AppStateStatus,
-  Dimensions,
-  Keyboard,
-  Modal,
-  Pressable,
-  View,
-} from 'react-native';
-import type {
-  InitData,
-  Interest,
-  MatchReaction,
-  PurchasableGroupTypes,
-} from '@types';
+import { colors, dimensions } from '@foundation';
 import {
   InterventionQueryData,
   LocalComplimentData,
@@ -54,28 +29,53 @@ import {
   useUserDetailsQuery,
   useViewProfileMutation,
 } from '@hooks';
-import type { MatchWidget, Props } from './types';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { AnalyticsManager, EventEnum } from '@managers';
 import ReportProfileSheets, {
   ReportFnProps,
   ReportSheetRef,
 } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
 import { StackActions, useFocusEffect } from '@react-navigation/native';
-import { colors, dimensions } from '@foundation';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import type {
+  InitData,
+  Interest,
+  MatchReaction,
+  PurchasableGroupTypes,
+} from '@types';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  AppState,
+  AppStateStatus,
+  Dimensions,
+  Keyboard,
+  Modal,
+  Pressable,
+  View,
+} from 'react-native';
+import {
+  ComplimentNudgeSheet,
+  FreeComplimentModal,
+  Get2xprofilesModal,
+  PopularProfileModal,
+  SchmoozedYouSheet,
+  TwoxProfilePurchaseSuccessModal,
+  UgcProfileSheet,
+  VerifiedBottomSheet,
+} from './components';
+import type { MatchWidget, Props } from './types';
 
-import FastImage from '@d11/react-native-fast-image';
 import { MatchProfile } from '@api/v3/matches/types';
-import { MatchSuccessModal } from '../ReactToMatch/components';
+import FastImage from '@d11/react-native-fast-image';
+import { TwoXMemeMatchQueryData } from '@hooks/matchData/useTwoXMemePendingMatches';
+import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
 import { PaymentInvoiceModal, PendingMatchCard } from '../../components';
 import { PendingMatchRef } from '../../components/profile/PendingMatchCard/types';
-import { QueryKeyGenerator } from '@utils';
-import Toast from 'react-native-toast-message';
-import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
+import { MatchSuccessModal } from '../ReactToMatch/components';
 import styles from './styles';
-import { useQueryClient } from '@providers';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { TwoXMemeMatchQueryData } from '@hooks/matchData/useTwoXMemePendingMatches';
 
 const BACKGROUND = [colors.background.tidalGreen, colors.background.tidalGreen];
 
@@ -728,7 +728,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           return;
         }
       }
-
+      primitiveStorage.delete(MetaInfoStorageKeys.MatchRecData);
       setAction(type);
       if (config && (matchProfileData || localMatchData)) {
         primitiveStorage.set(
@@ -927,11 +927,14 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     const shouldNudge =
       localMatchData?.otherUserProfile.complimentBuyDropOffNudgeMeta
         ?.shouldNudge;
+    const isPopularProfile =
+      localMatchData?.otherUserProfile?.popularProfileMeta?.isPopularProfile ??
+      false;
     const hasId = localComplimentMeta?.nudgeMatchIds.has(
       localMatchData?.otherUserProfile.userId ?? -1
     );
 
-    if (showComplimentNudge && shouldNudge && !hasId) {
+    if (showComplimentNudge && shouldNudge && !hasId && !isPopularProfile) {
       complimentNudgeRef.current?.present();
       queryClient.setQueryData(
         QueryKeyGenerator.LocalComplimentData(),
