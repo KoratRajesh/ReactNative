@@ -1,4 +1,5 @@
 import { AnalyticsManager, EventEnum } from '@managers';
+import { JSX, createContext, useCallback, useMemo, useState } from 'react';
 import {
   BingeListField,
   HumorMatchCard,
@@ -11,26 +12,25 @@ import {
   PromptAnswerField,
   UgcMemesField,
 } from '../Fields';
-import { createContext, JSX, useCallback, useMemo, useState } from 'react';
 
-import ActionSection from '../ActionSection';
-import BasicUserDetails from '../../../BasicUserDetails';
-import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
-import ProfilePicTile from '../../../ProfilePicTile';
-import type { Props } from './types';
-import { SectionType } from '../../types';
 import { Show } from '@components';
-import { View } from 'react-native';
 import { dimensions } from '@foundation';
-import { getAge } from '@utils';
-import styles from './styles';
-import { useNavigation } from '@react-navigation/native';
 import {
   useFetchAvailableItems,
   useFetchInitData,
   usePromptNudge,
   useUserDetailsQuery,
 } from '@hooks';
+import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
+import { useNavigation } from '@react-navigation/native';
+import { getAge } from '@utils';
+import { LayoutChangeEvent, View } from 'react-native';
+import BasicUserDetails from '../../../BasicUserDetails';
+import ProfilePicTile from '../../../ProfilePicTile';
+import { SectionType } from '../../types';
+import ActionSection from '../ActionSection';
+import styles from './styles';
+import type { Props } from './types';
 
 const getHasData = (field?: string | Array<unknown>) => {
   return !!field && field.length > 0;
@@ -121,8 +121,8 @@ const CardContent = ({
       const time_spent =
         startTime > 0
           ? Math.floor(
-              Math.max(Date.now() - startTime - backgroundTime, 0) / 1000
-            )
+            Math.max(Date.now() - startTime - backgroundTime, 0) / 1000
+          )
           : 0;
       const profileData = data?.otherUserProfile;
       AnalyticsManager.logEvent({
@@ -239,7 +239,9 @@ const CardContent = ({
   const onTapUgcMemes = (index: number) => {
     openPreviewScreen(index, 'UGC_MEMES');
   };
-
+  const _setPovCardDimensions = useCallback((e: LayoutChangeEvent) => {
+    setPovCardDimensions(e.nativeEvent.layout);
+  }, [setPovCardDimensions]);
   return (
     <ComplimentSectionContext.Provider value={handleComplimentPress}>
       <View style={styles.wrapper}>
@@ -276,7 +278,7 @@ const CardContent = ({
           </ProfilePicTile>
         </PaddedWrapper>
         <Show when={matchCompatibility.showCard}>
-          <View onLayout={(e) => setPovCardDimensions(e.nativeEvent.layout)}>
+          <View onLayout={_setPovCardDimensions}>
             <HumorMatchCard
               humorScore={matchDetails.humorMatchPercentage.toString()}
               isPovCardVisible={isPovCardVisible}
