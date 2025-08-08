@@ -1,30 +1,34 @@
-import { Platform, View } from 'react-native';
-import styles from './styles';
-import FastImage from '@d11/react-native-fast-image';
 import { OutlinedText, StyledText } from '@components';
+import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
-import { Props } from './types';
 import { useUserDetailsQuery } from '@hooks';
+import { useCallback, useEffect, useMemo } from 'react';
+import { Platform, View } from 'react-native';
 import Animated, {
-  useSharedValue,
   useAnimatedStyle,
+  useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { useEffect } from 'react';
+import styles from './styles';
+import { Props } from './types';
+
+// Memoized asset map to prevent recreation on every render
 const assetMap = {
   blue: {
     compatibilityImage: require('@images/match-recommendation-screen/humor-comp-blue.webp'),
     background: require('@images/match-recommendation-screen/blue-bg-doodle.webp'),
     borderColor: colors.divider.dividerBlueDiv,
     backgroundColor: colors.background.arcticBlue,
+    wrapperBackgroundColor: colors.common.white,
   },
   green: {
     compatibilityImage: require('@images/match-recommendation-screen/humor-comp-green.webp'),
     background: require('@images/match-recommendation-screen/green-bg-doodle.webp'),
     borderColor: colors.greenShades.greenDull2,
     backgroundColor: '#DBF49F',
+    wrapperBackgroundColor: colors.common.transparent,
   },
-};
+} as const;
 const PercentageContainer = ({
   variant,
   matchProfilePhoto,
@@ -32,106 +36,118 @@ const PercentageContainer = ({
   isPovCardVisible,
   isEmptyData,
 }: Props) => {
-  const formatted = parseFloat(humorScore).toFixed(1);
+  const formatted = useMemo(() => parseFloat(humorScore).toFixed(1), [humorScore]);
+
+  const currentAsset = useMemo(() => assetMap[variant], [variant]);
+
   const { data: selfPhoto } = useUserDetailsQuery({
     select: (data) => data.userMedia,
     notifyOnChangeProps: ['data'],
   });
 
-  // Slide-up shared values
-  const selfPhotoY = useSharedValue(isEmptyData ? 0 : 28);
-  const matchPhotoY = useSharedValue(isEmptyData ? 0 : 28);
-  // Trigger slide-up when card becomes visible
+  const selfPhotoUrl = useMemo(() => selfPhoto?.[0]?.photoUrl ?? '', [selfPhoto]);
+
+  const initialOffset = isEmptyData ? 0 : 28;
+  const selfPhotoY = useSharedValue(initialOffset);
+  const matchPhotoY = useSharedValue(initialOffset);
+
+  const triggerAnimation = useCallback(() => {
+    'worklet';
+    selfPhotoY.value = withTiming(0, { duration: 600 });
+    matchPhotoY.value = withTiming(0, { duration: 600 });
+  }, [selfPhotoY, matchPhotoY]);
+
   useEffect(() => {
-    if (isPovCardVisible) {
-      selfPhotoY.value = withTiming(0, { duration: 600 });
-      matchPhotoY.value = withTiming(0, { duration: 600 });
+    if (isPovCardVisible && !isEmptyData) {
+      triggerAnimation();
     }
-  }, [isPovCardVisible, matchPhotoY, selfPhotoY]);
+  }, [isPovCardVisible, isEmptyData, triggerAnimation]);
+
   const selfPhotoStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: selfPhotoY.value }],
-  }));
+  }), [selfPhotoY]);
+
   const matchPhotoStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: matchPhotoY.value }],
-  }));
+  }), [matchPhotoY]);
+
+  const wrapperStyle = useMemo(() => [
+    styles.wrapper,
+    {
+      borderColor: currentAsset.borderColor,
+      backgroundColor: currentAsset.wrapperBackgroundColor,
+    },
+  ], [currentAsset]);
+
+  const backgroundViewStyle = useMemo(() => [
+    styles.backgroundView,
+    { backgroundColor: currentAsset.backgroundColor },
+  ], [currentAsset]);
+
+  const selfAvatarStyle = useMemo(() => [
+    styles.avatar,
+    {
+      position: 'relative' as const,
+      transform: [{ rotate: '-10deg' }],
+      borderColor: currentAsset.backgroundColor,
+    },
+  ], [currentAsset]);
+
+  const matchAvatarStyle = useMemo(() => [
+    styles.avatar,
+    {
+      transform: [{ rotate: '10deg' }],
+      borderColor: currentAsset.backgroundColor,
+    },
+  ], [currentAsset]);
+
+  const scoreWrapStyle = useMemo(() => [
+    styles.scoreWrap,
+    { borderColor: currentAsset.borderColor },
+  ], [currentAsset]);
+
+  const textVariant = useMemo(() => Platform.OS === 'ios' ? 'b1-m' : 'b2-m', []);
+
+  const scoreText = useMemo(() => `${formatted}% `, [formatted]);
 
   return (
-    <View
-      style={[
-        styles.wrapper,
-        { borderColor: assetMap[variant].borderColor },
-        {
-          backgroundColor:
-            variant === 'blue'
-              ? colors.common.white
-              : colors.common.transparent,
-        },
-      ]}
-    >
-      <View
-        style={[
-          styles.backgroundView,
-          { backgroundColor: assetMap[variant].backgroundColor },
-        ]}
-      />
+    <View style={wrapperStyle}>
+      <View style={backgroundViewStyle} />
       <FastImage
         resizeMode="cover"
-        source={assetMap[variant].background}
+        source={currentAsset.background}
         style={styles.backgroundImage}
       />
 
       <View style={styles.vibeMatchWrap}>
         <StyledText
           style={styles.vibeMatchText}
-          variant={Platform.OS === 'ios' ? 'b1-m' : 'b2-m'}
+          variant={textVariant}
         >
           You both are
         </StyledText>
-        <View style={{ alignItems: 'center' }}>
+        <View style={styles.centerContainer}>
           <View style={styles.avatarWrapper}>
             <Animated.View style={selfPhotoStyle}>
               <FastImage
-                source={{ uri: selfPhoto?.[0]?.photoUrl ?? '' }}
-                style={[
-                  styles.avatar,
-                  {
-                    position: 'relative',
-                    transform: [{ rotate: '-10deg' }],
-                    borderColor: assetMap[variant].backgroundColor,
-                  },
-                ]}
+                source={{ uri: selfPhotoUrl }}
+                style={selfAvatarStyle}
               />
             </Animated.View>
             <Animated.View style={matchPhotoStyle}>
               <FastImage
                 source={{ uri: matchProfilePhoto }}
-                style={[
-                  styles.avatar,
-                  {
-                    transform: [{ rotate: '10deg' }],
-                    borderColor: assetMap[variant].backgroundColor,
-                  },
-                ]}
+                style={matchAvatarStyle}
               />
             </Animated.View>
           </View>
-          <View
-            style={[
-              styles.scoreWrap,
-              {
-                borderColor:
-                  variant === 'blue'
-                    ? colors.divider.dividerBlueDiv
-                    : colors.greenShades.greenDull2,
-              },
-            ]}
-          >
-            <OutlinedText variant="h3-pro">{formatted + '% '}</OutlinedText>
+          <View style={scoreWrapStyle}>
+            <OutlinedText variant="h3-pro">{scoreText}</OutlinedText>
           </View>
         </View>
         <StyledText
           style={styles.vibeMatchText}
-          variant={Platform.OS === 'ios' ? 'b1-m' : 'b2-m'}
+          variant={textVariant}
         >
           Vibe match
         </StyledText>
