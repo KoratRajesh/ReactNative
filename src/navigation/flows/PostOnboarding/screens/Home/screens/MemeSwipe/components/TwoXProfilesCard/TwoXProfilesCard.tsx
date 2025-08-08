@@ -27,6 +27,7 @@ import { PurchasableGroupTypes } from '@types';
 import { TwoxProfilePurchaseSuccessModal } from '@navigation/flows/PostOnboarding/screens/MatchRec/components';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import { useQueryClient } from '@providers';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 const screenWidth = Dimensions.get('screen').width;
 
@@ -47,6 +48,29 @@ const TwoXProfilesCard = ({ isFirstCard }: Props) => {
 
   const initialAutoScroll = useRef(false);
   useEffect(() => {
+    if (!isFirstCard) return;
+    const todayDate = new Date().toISOString().split('T')[0];
+    const eventDate = primitiveStorage.getString(
+      MetaInfoStorageKeys.Memes2xProfileExhaustedEventDate
+    );
+    const isNewDay = todayDate !== eventDate;
+    if (isNewDay) {
+      primitiveStorage.set(
+        MetaInfoStorageKeys.Memes2xProfileExhaustedEventDate,
+        todayDate
+      );
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MemeExhaustion,
+        eventName: 'Get 2x profiles v2 card appeared',
+        properties: {
+          enough_profiles: true,
+          cta_variant: 'Get 2x profiles',
+        },
+      });
+    }
+  }, [isFirstCard]);
+
+  useEffect(() => {
     if (!isFirstCard || initialAutoScroll.current) return;
     const timeout = setTimeout(() => {
       if (pendingMatchList.length > 0 && currentIndex === 0) {
@@ -60,13 +84,17 @@ const TwoXProfilesCard = ({ isFirstCard }: Props) => {
   }, [currentIndex, isFirstCard, pendingMatchList.length]);
 
   const onPressUnlockMoreProfiles = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MemeExhaustion,
+      eventName: 'Clicked Get 2x profiles CTA on v2 card',
+    });
     navigation.navigate('Monetization', {
       screen: 'Pricing',
       params: {
         groupType: 'TWO_X_MEMES',
         isSwipeable: false,
         onSuccess: onPaymentSuccess,
-        // source: 'Empty Schmoozed You Tab',
+        source: 'TwoX Profiles Card',
       },
     });
   };
