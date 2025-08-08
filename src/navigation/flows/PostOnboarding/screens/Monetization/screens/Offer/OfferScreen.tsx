@@ -38,6 +38,7 @@ const purchasableGroupTypesMap = {
   TWO_X_MEMES: 'twoXMemes',
   SUBSCRIPTION: 'subscription',
   READ_RECEIPT: 'readReceipt',
+  SHORTCUT_PROFILE: 'shortcutProfile',
 };
 
 const OfferScreen = ({ navigation, route }: Props) => {

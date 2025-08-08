@@ -1,17 +1,24 @@
 import { StyledText } from '@components';
-import { dimensions } from '@foundation';
-import { useSchmoozedYouMatchesV2 } from '@hooks';
+import { useSchmoozedYouMatchesV2, useUserDetailsQuery } from '@hooks';
 import { getAge } from '@utils';
 import FastImage from '@d11/react-native-fast-image';
-import AnimatedLottieView from 'lottie-react-native';
-import { Platform, Pressable, View } from 'react-native';
+import { Dimensions, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HeartIcon } from '../../screens/Home/components';
 import { useMemo } from 'react';
 import styles from './styles';
 
+const { width } = Dimensions.get('window');
+const SIZE = (width - 64) / 5;
+const paddingLeft = SIZE + 12;
+
 const SchmoozedYouIntroduction = ({ onPressSchmoozeTab, onClose }) => {
   const { data } = useSchmoozedYouMatchesV2();
+
+  const { data: userInfo } = useUserDetailsQuery();
+  const isMale = useMemo(() => {
+    return userInfo?.gender === 'Male';
+  }, [userInfo?.gender]);
 
   const { bottom } = useSafeAreaInsets();
 
@@ -20,83 +27,61 @@ const SchmoozedYouIntroduction = ({ onPressSchmoozeTab, onClose }) => {
     return data.bucketedSyMatches.flatMap((bucket) => bucket.matches);
   }, [data]);
 
-  if (!schmoozedYouMatchList || schmoozedYouMatchList.length <= 0) {
-    return <View />;
-  }
+  if (!schmoozedYouMatchList || schmoozedYouMatchList.length <= 0) return null;
 
   return (
     <View style={styles.wrapper}>
       <Pressable style={styles.backgroundWrapper} onPress={onClose} />
-      <Pressable style={styles.innerWrapper} onPress={onPressSchmoozeTab}>
-        <StyledText style={styles.title} variant="h3">
-          See who likes you in ♥️ tab
-        </StyledText>
-        <FastImage
-          resizeMode="contain"
-          source={require('@images/interventions/bg-rim.webp')}
-          style={{
-            flex: 1,
-            aspectRatio: 1,
-            justifyContent: 'center',
-          }}
-        />
-        <View style={styles.imageWrapper}>
+      <View style={[styles.innerWrapper, { bottom }]}>
+        <Pressable style={styles.innerWrap} onPress={onPressSchmoozeTab}>
+          <StyledText style={styles.title} variant="h3">
+            See who likes you in ♥️ tab
+          </StyledText>
           <FastImage
-            source={{
-              uri: schmoozedYouMatchList[0].otherUserProfile.userMedia[0]
-                .photoUrl,
-            }}
+            resizeMode="contain"
+            source={require('@images/interventions/bg-rim.webp')}
             style={{
+              flex: 1,
               aspectRatio: 1,
-              borderRadius: 8,
+              justifyContent: 'center',
             }}
           />
-          <StyledText variant="b2-m">
-            {schmoozedYouMatchList[0].otherUserProfile.firstName},{' '}
-            {getAge(new Date(schmoozedYouMatchList[0].otherUserProfile.dob))}
+          <View style={styles.imageWrapper}>
+            <FastImage
+              source={{
+                uri: schmoozedYouMatchList[0].otherUserProfile.userMedia[0]
+                  .photoUrl,
+              }}
+              style={{
+                aspectRatio: 1,
+                borderRadius: 8,
+              }}
+            />
+            <StyledText variant="b2-m">
+              {schmoozedYouMatchList[0].otherUserProfile.firstName},{' '}
+              {getAge(new Date(schmoozedYouMatchList[0].otherUserProfile.dob))}
+            </StyledText>
+          </View>
+          <View style={styles.divider} />
+          <StyledText
+            variant="b2-m"
+            style={{
+              textAlign: 'center',
+            }}
+          >
+            Check out their profile and Schmooze them back if you like them too!
           </StyledText>
+        </Pressable>
+        <View style={isMale ? { alignItems: 'center' } : { left: paddingLeft }}>
+          <FastImage
+            source={require('@images/interventions/tooltip.webp')}
+            style={[styles.tooltip, isMale && { left: 0 }]}
+          />
+          <Pressable style={styles.heartIcon} onPress={onPressSchmoozeTab}>
+            <HeartIcon isActive={false} />
+          </Pressable>
         </View>
-        <View style={styles.divider} />
-        <StyledText
-          variant="b2-m"
-          style={{
-            textAlign: 'center',
-          }}
-        >
-          Check out their profile and Schmooze them back if you like them too!
-        </StyledText>
-      </Pressable>
-      <AnimatedLottieView
-        autoPlay
-        cacheComposition={false}
-        source={require('@lottie/common/pulse-wave.json')}
-        style={styles.lottie}
-      />
-      <FastImage
-        source={require('@images/interventions/tooltip.webp')}
-        style={styles.tooltip}
-      />
-      <Pressable
-        style={[
-          styles.heartIcon,
-          {
-            bottom: Math.max(
-              0,
-              Math.max(
-                bottom,
-                Platform.select({
-                  android: dimensions[6],
-                  ios: dimensions[8],
-                  default: dimensions[6],
-                })
-              ) - 4
-            ),
-          },
-        ]}
-        onPress={onPressSchmoozeTab}
-      >
-        <HeartIcon isActive={false} />
-      </Pressable>
+      </View>
     </View>
   );
 };

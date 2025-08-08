@@ -137,6 +137,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
   const matchProfileData = matchList.length > 0 ? matchList[0] : null;
 
+  // const { data: profilesList } = usePaginatedShortcutMatchQuery({
+  //   enabled: false,
+  // });
+
   useEffect(() => {
     if (matchList.length > 0 && route.params.type === 'pending') {
       primitiveStorage.set(
@@ -772,7 +776,9 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             matchReaction: type,
             screenType:
               route.params.type === 'pending'
-                ? 'PENDING_MATCH'
+                ? route.params.item
+                  ? 'SHORTCUT'
+                  : 'PENDING_MATCH'
                 : 'PENDING_MATCH_SCM_YOU_REC',
             complimentBuyDropOffNudgeMeta: { nudgeShown: nudgeShown ?? false },
             status: type,
@@ -1043,8 +1049,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       setLocalMatchData(matchProfileData);
     } else if (profileId && twoXMemeProfile) {
       setLocalMatchData(twoXMemeProfile);
+    } else if (route.params.item) {
+      setLocalMatchData(route.params.item);
     }
-  }, [matchProfileData, profileId, twoXMemeProfile]);
+  }, [matchProfileData, profileId, route.params.item, twoXMemeProfile]);
 
   useEffect(() => {
     const userId = matchProfileData?.otherUserProfile?.userId ?? profileId;
@@ -1093,7 +1101,9 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   }, [navigation, matchList, queryClient, onDismissSchmoozedYouSheet]);
 
   // useScreenCapture();
-  const showPendingMatch = !!matchProfileData || !!twoXMemeProfile;
+  const showPendingMatch =
+    !!matchProfileData || !!twoXMemeProfile || !!localMatchData;
+  const showCloseButton = route.params.item !== undefined || !!profileId;
 
   return (
     <BottomSheetProvider>
@@ -1112,7 +1122,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
                 style={styles.image}
               />
             </View>
-            <Show when={!!profileId}>
+            <Show when={showCloseButton}>
               <Pressable style={styles.closeButton} onPress={onTapClose}>
                 <CrossIcon color={colors.primary.yaleBlue} size={20} />
               </Pressable>

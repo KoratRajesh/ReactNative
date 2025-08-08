@@ -38,6 +38,11 @@ const selectionText = {
     metaText: '',
     highlightedText: '',
   },
+  SHORTCUT_PROFILE: {
+    title: 'Select numbers of profile',
+    metaText: '',
+    highlightedText: '',
+  },
 };
 /**
  * TODO: Current offer display logic is hardcoded for Valentine's campaign.

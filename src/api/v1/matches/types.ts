@@ -21,7 +21,11 @@ interface BaseAPIResponse {
 
 interface ReactToMatchData {
   status: MatchReaction;
-  screenType: 'SCHMOOZED_YOU' | 'PENDING_MATCH' | 'PENDING_MATCH_SCM_YOU_REC';
+  screenType:
+    | 'SCHMOOZED_YOU'
+    | 'PENDING_MATCH'
+    | 'PENDING_MATCH_SCM_YOU_REC'
+    | 'SHORTCUT';
   matchReaction: MatchReaction;
   popularProfileNudgeMeta?: {
     nudgedFor: 'COMPLIMENT' | 'SUPERLIKE' | 'NA' | 'ALL'; // The action for which the user was nudged
@@ -71,7 +75,11 @@ interface ReactToMatchAPIRawPayload {
     compliments?: ComplimentRaw[];
     is_superliked?: boolean;
   };
-  screen_type: 'SCHMOOZED_YOU' | 'PENDING_MATCH' | 'PENDING_MATCH_SCM_YOU_REC';
+  screen_type:
+    | 'SCHMOOZED_YOU'
+    | 'PENDING_MATCH'
+    | 'PENDING_MATCH_SCM_YOU_REC'
+    | 'SHORTCUT';
   match_reaction: MatchReaction;
   nudge_to_verify_meta?: { is_nudged: boolean };
   /*

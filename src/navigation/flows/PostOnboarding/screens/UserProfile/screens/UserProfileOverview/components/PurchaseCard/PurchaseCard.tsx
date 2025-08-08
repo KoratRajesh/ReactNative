@@ -30,10 +30,10 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
     const chips = [
       {
         id: 0,
-        label: `${Math.max(data.itemsAvailable.superlike, 0)} left`,
+        groupType: 'SHORTCUT_PROFILE',
+        label: `${Math.max(data.itemsAvailable.shortcutProfile, 0)} left`,
         source: require('@images/shortcut/purchase-shortcut.webp'),
-        groupType: 'SUPERLIKE',
-        isVisible: true, //TODO: data.itemsAvailable.superlike > 0,
+        isVisible: data.itemsAvailable.shortcutProfile > 0,
       },
       {
         id: 1,

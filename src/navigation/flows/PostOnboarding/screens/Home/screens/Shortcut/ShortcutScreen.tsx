@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
-import { borderRadii, colors, dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   GradientText,
@@ -13,22 +13,22 @@ import {
 } from '@components';
 import Svg, { Path } from 'react-native-svg';
 import FastImage from '@d11/react-native-fast-image';
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
   withTiming,
 } from 'react-native-reanimated';
 import styles from './styles';
-import { View, FlatList, Image, Modal } from 'react-native';
-import { convertBase100ToHex, getAge } from '@utils';
+import { View, FlatList, Image, Modal, Pressable } from 'react-native';
+import { getAge } from '@utils';
 import { PurchasableGroupTypes } from '@types';
-import { ShortcutPurchaseFailed, ShortcutPurchaseSuccess } from './components';
+import { ShortcutPurchaseSuccess } from './components';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import { useFetchInitData, usePaginatedShortcutMatchQuery } from '@hooks';
 import { MatchProfile } from '@api/v3/matches/types';
-// import { useNavigation } from '@react-navigation/native';
-// import { ShortcutScreenNavigationProp } from './types';
+import { useNavigation } from '@react-navigation/native';
+import { ShortcutScreenNavigationProp } from './types';
 
 const height = 20;
 const gradientColors = [
@@ -40,8 +40,8 @@ const gradientColors = [
 ] as const;
 
 const ShortcutScreen = () => {
-  // const navigation = useNavigation<ShortcutScreenNavigationProp>();
   const { data: configData } = useFetchInitData({});
+
   const isEligibleForShortcut: boolean = useMemo(() => {
     return configData?.isEligibleForShortcut ?? false;
   }, [configData?.isEligibleForShortcut]);
@@ -112,11 +112,8 @@ const ShortcutIntroView = () => {
           </StyledText>
           <GradientText
             gradientColors={['#0E5E91', '#0D3B5C']}
+            style={styles.gradientText}
             variant={'h-bold'}
-            style={{
-              alignSelf: 'center',
-              width: 220,
-            }}
           >
             SHORTCUT
           </GradientText>
@@ -124,7 +121,7 @@ const ShortcutIntroView = () => {
         <StyledText style={styles.infoText} variant={'h2-r'}>
           Skip the meme swiping. Directly see profile suggestions
         </StyledText>
-        <View style={{ alignItems: 'center', gap: 12 }}>
+        <View style={styles.getProfilesWrap}>
           <PrimaryButton
             borderWidth={0}
             isDisabled={showSwipeInfo}
@@ -134,10 +131,7 @@ const ShortcutIntroView = () => {
           />
           <Animated.View style={animatedStyle}>
             <Show when={showSwipeInfo}>
-              <StyledText
-                style={{ color: colors.typography.onyx }}
-                variant="b2-i"
-              >
+              <StyledText style={styles.swipeMore} variant="b2-i">
                 Swipe some more memes to unlock this feature!
               </StyledText>
             </Show>
@@ -154,22 +148,9 @@ const ShortcutProfilesScreen = () => {
   const [type, setType] = useState<PurchasableGroupTypes | ''>('');
   const [invoiceTitle, setInvoiceTitle] = useState('');
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
-  const [isPaymentFailedVisible, setIsPaymentFailedVisible] = useState(false);
+  // const [isPaymentFailedVisible, setIsPaymentFailedVisible] = useState(false);
 
-  // const [loading, setLoading] = useState(false);
-  // const [hasMore, setHasMore] = useState(true);
-  // const [page, setPage] = useState(1);
-  // const paginatedData = fullStringList.slice(0, page * PAGE_SIZE);
-
-  // const loadMore1 = useCallback(() => {
-  //   if (page * PAGE_SIZE >= fullStringList.length) return;
-  //   setPage((prev) => prev + 1);
-  // }, [fullStringList.length, page, setPage]);
-
-  // const onPressClose = () => {
-  //   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-  //   onClose();
-  // };
+  const navigation = useNavigation<ShortcutScreenNavigationProp>();
 
   const {
     // refetch: refetchProfiles,
@@ -201,17 +182,10 @@ const ShortcutProfilesScreen = () => {
   const renderHeader = () => {
     if (showBlurred) return null;
     return (
-      <View
-        style={{
-          paddingVertical: 16,
-          flexDirection: 'row',
-          gap: 8,
-          alignItems: 'center',
-        }}
-      >
+      <View style={styles.listHeader}>
         <FastImage
           source={require('@images/shortcut/shortcut-heading-icon.webp')}
-          style={{ height: 20, aspectRatio: 1 }}
+          style={styles.listHeaderIcon}
         />
         <StyledText variant="h4">Your shortcut profiles</StyledText>
       </View>
@@ -219,89 +193,78 @@ const ShortcutProfilesScreen = () => {
   };
 
   const renderFooter = () => (
-    <View
-      style={{
-        backgroundColor: colors.background.white,
-        padding: 12,
-        marginVertical: 16,
-        borderRadius: 16,
-        alignItems: 'center',
-        gap: 12,
-      }}
-    >
-      <View style={{ gap: 12, flexDirection: 'row', alignItems: 'center' }}>
+    <View style={styles.listFooter}>
+      <View style={styles.listFooterInside}>
         <FastImage
           resizeMode="contain"
           source={require('@images/shortcut/shortcut-tooltip-icon.webp')}
-          style={{ height: 32, aspectRatio: 1 }}
+          style={styles.tooltipIcon}
         />
-        <StyledText
-          style={{ color: colors.typography.onyx, flex: 1 }}
-          variant="b2-m"
-        >
+        <StyledText style={styles.footerInfo} variant="b2-m">
           Liking the Shortcut? Top up for more curated profiles.
         </StyledText>
       </View>
       <View>
-        <StyledText
-          style={{
-            color: colors.primary.yaleBlue,
-            paddingHorizontal: 12,
-            paddingVertical: 8,
-            backgroundColor: colors.primary.blueShadesBlue_11,
-            borderRadius: borderRadii.full,
-            borderWidth: 1.2,
-            borderColor: colors.primary.yaleBlue,
-          }}
-        >
+        <StyledText style={styles.seeMoreProfiles}>
           See more profiles
         </StyledText>
       </View>
     </View>
   );
-  // isFetchingNextPage ? (
-  //   <ActivityIndicator style={{ margin: 16 }} />
-  // ) : hasNextPage ? (
-  //   //
-  // ) : (
-  //   <StyledText style={{ textAlign: 'center', margin: 16 }}>
-  //     No more data
-  //   </StyledText>
-  // );
 
-  const onPressGetShortcut = () => {};
+  const onPressGetShortcut = () => {
+    navigation.navigate('Monetization', {
+      screen: 'Pricing',
+      params: {
+        groupType: 'SHORTCUT_PROFILE',
+        isSwipeable: false,
+        onSuccess: onPaymentSuccess,
+        source: 'Shortcut screen',
+      },
+    });
+  };
+
+  const onPaymentSuccess = (
+    type: PurchasableGroupTypes | '',
+    label: string,
+    ifDidBuySomething: boolean
+  ) => {
+    if (ifDidBuySomething) {
+      setType(type);
+      setInvoiceTitle(label);
+      setIsInvoiceModalVisible(true);
+    }
+  };
+
+  const onPressProfile = (item: MatchProfile) => {
+    navigation.navigate('MatchSuggestion', {
+      type: 'pending',
+      parent: 'meme-swipe',
+      item: item,
+    });
+  };
 
   const loadMore = () => {
-    console.log('======> load more', hasNextPage, isFetchingNextPage);
     if (hasNextPage && !isFetchingNextPage) {
       fetchNextPage();
     }
   };
 
-  //TODO: remove
-  useEffect(() => {
-    // setLoading(false);
-    // setHasMore(true);
-    setIsPaymentFailedVisible(false);
-    setInvoiceTitle('');
-    setType('');
-  }, []);
-
-  // const renderedPronouns = pronouns?.map((item) => (
-  //   <PronounChip key={item} pronoun={item} />
-  // ));
-
   const renderItem = ({ item }: { item: MatchProfile }) => {
+    const distance = item.matchDetails?.distance;
+    const pronouns = item.otherUserProfile?.pronouns;
     const nameAge = `${item.otherUserProfile?.firstName ?? ''}, ${
       getAge(new Date(item.otherUserProfile?.dob)) ?? 0
     }`;
+    const renderedPronouns = pronouns?.map((item) => (
+      <PronounChip key={item} pronoun={item} />
+    ));
+    const photoUrl = item?.otherUserProfile?.userMedia[0]?.photoUrl ?? '';
+
     return (
-      <View
-        style={{
-          aspectRatio: 3 / 4,
-          borderRadius: showBlurred ? 12 : 16,
-          overflow: 'hidden',
-        }}
+      <Pressable
+        style={styles.cardWrapper}
+        onPress={() => onPressProfile(item)}
       >
         <Show
           when={!showBlurred}
@@ -309,88 +272,53 @@ const ShortcutProfilesScreen = () => {
             <>
               <Image
                 blurRadius={40}
+                style={styles.blurredImage}
                 source={{
-                  uri: item?.otherUserProfile?.userMedia[0]?.photoUrl ?? '',
-                }}
-                style={{
-                  flex: 1,
-                  width: '100%',
-                  borderTopLeftRadius: dimensions[3],
-                  borderTopRightRadius: dimensions[3],
-                  overflow: 'hidden',
-                  borderBottomLeftRadius: dimensions[3],
-                  borderBottomRightRadius: dimensions[3],
+                  uri: photoUrl,
                 }}
               />
-              <View
-                style={{
-                  position: 'absolute',
-                  alignSelf: 'center',
-                  top: '40%',
-                  backgroundColor:
-                    colors.common.black + convertBase100ToHex(35),
-                  aspectRatio: 1,
-                  padding: 8,
-                  borderRadius: borderRadii.full,
-                }}
-              >
+              <View style={styles.lockIconWrap}>
                 <LockIcon size={20} />
               </View>
             </>
           }
         >
-          <>
+          <View>
             <FastImage
               resizeMode="contain"
               style={styles.profileImage}
               source={{
-                uri: item?.otherUserProfile?.userMedia[0]?.photoUrl ?? '',
+                uri: photoUrl,
               }}
             />
-            <View
-              style={{
-                position: 'absolute',
-                left: 0,
-                right: 0,
-                top: 0,
-                bottom: 0,
-              }}
-            >
+            <View style={styles.imageOverlay}>
               <LinearGradient
                 colors={gradientColors}
                 locations={[0, 0.11, 0.21, 0.28, 1]}
                 style={styles.gradient}
               />
-              <View
-                style={{
-                  position: 'absolute',
-                  bottom: 16,
-                  left: 12,
-                  right: 12,
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                }}
-              >
-                <StyledText style={{ color: colors.common.white }} variant="h3">
-                  {nameAge}
-                </StyledText>
-                <StyledText
-                  style={{ color: colors.background.tidalGreen }}
-                  variant="h3"
-                >
-                  {`${item?.matchDetails?.humorMatchPercentage ?? 0}% match`}
-                </StyledText>
+              <View style={styles.profileInfoWrap}>
+                <View style={styles.nameMatchInfo}>
+                  <StyledText style={styles.nameText} variant="h3">
+                    {nameAge}
+                  </StyledText>
+                  <StyledText style={styles.matchText} variant="h3">
+                    {`${item?.matchDetails?.humorMatchPercentage ?? 0}% match`}
+                  </StyledText>
+                </View>
+                <View style={styles.pronounWrapper}>
+                  {renderedPronouns}
+                  <Show
+                    when={distance ? distance <= 10 && distance >= 0 : false}
+                  >
+                    <PronounChip pronoun={`< ${distance} km away`} />
+                  </Show>
+                </View>
               </View>
             </View>
-            {/* <View style={styles.pronounWrapper}>
-              {renderedPronouns}
-              <Show when={distance ? distance <= 10 && distance >= 0 : false}>
-                <PronounChip pronoun={`< ${distance} km away`} />
-              </Show>
-            </View> */}
-          </>
+          </View>
         </Show>
-      </View>
+      </Pressable>
     );
   };
   return (
@@ -406,18 +334,9 @@ const ShortcutProfilesScreen = () => {
             <OutlinedText variant="h2-pro">Shortcut</OutlinedText>
           </View>
           <Show when={totalProfiles > 0}>
-            <View
-              style={{
-                backgroundColor: colors.common.white,
-                paddingVertical: 4,
-                paddingHorizontal: 8,
-                borderRadius: borderRadii.full,
-                borderWidth: 1.2,
-                borderColor: colors.divider.dividerBlueDiv,
-              }}
-            >
+            <View style={styles.profileLeftChip}>
               <StyledText
-                style={{ color: colors.typography.onyx }}
+                style={styles.profileLeftText}
               >{`${totalProfiles} profiles left`}</StyledText>
             </View>
           </Show>
@@ -432,7 +351,7 @@ const ShortcutProfilesScreen = () => {
             <StyledText style={styles.infoHeaderText}>
               Your Shortcut is ready, don’t miss this chance to see all profiles
             </StyledText>
-            <View style={{ alignItems: 'center', gap: 12 }}>
+            <View style={styles.getShortcut}>
               <PrimaryButton
                 borderWidth={0}
                 label="Get Shortcut"
@@ -473,7 +392,7 @@ const ShortcutProfilesScreen = () => {
           />
         )}
       </Modal>
-      <Modal
+      {/* <Modal
         statusBarTranslucent
         transparent
         animationType="fade"
@@ -482,8 +401,18 @@ const ShortcutProfilesScreen = () => {
         <ShortcutPurchaseFailed
           onDismiss={() => setIsInvoiceModalVisible(false)}
         />
-      </Modal>
+      </Modal> */}
     </ScreenFrame>
+  );
+};
+
+const PronounChip = ({ pronoun }: { pronoun: string }) => {
+  return (
+    <View style={styles.buttonWrapper}>
+      <StyledText style={styles.chipText} variant="b2-m">
+        {pronoun}
+      </StyledText>
+    </View>
   );
 };
 

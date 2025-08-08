@@ -62,6 +62,9 @@ const titleMap = [
   {
     title: 'Read receipts',
   },
+  {
+    title: 'Shortcut',
+  },
 ];
 
 const PricingScreen = ({ navigation, route }: Props) => {
@@ -308,6 +311,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   const orderedList: SKU[][] = useMemo(() => {
     if (!data) return [];
+    console.log(JSON.stringify(data));
     const listToReturn: SKU[][] = [];
 
     const subscriptions = data.data['SUBSCRIPTION'];
@@ -335,6 +339,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
     listToReturn.push(sortPlansByPopularity(data.data['COMPLIMENT']));
     listToReturn.push(sortPlansByPopularity(data.data['TWO_X_MEMES']));
     listToReturn.push(sortPlansByPopularity(data.data['READ_RECEIPT']));
+    listToReturn.push(sortPlansByPopularity(data.data['SHORTCUT_PROFILE']));
     return listToReturn;
   }, [
     data,

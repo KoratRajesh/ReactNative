@@ -1,12 +1,31 @@
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
+import { convertBase100ToHex } from '@utils';
 import { StyleSheet } from 'react-native';
 
 const SHADOW_COLOR = '#82a6bf';
+const bg_color = 'rgba(91, 91, 91, 0.35)';
 
 const styles = StyleSheet.create({
   arcWrap: {
     height: dimensions[14],
     width: '100%',
+  },
+  blurredImage: {
+    borderBottomLeftRadius: dimensions[3],
+    borderBottomRightRadius: dimensions[3],
+    borderTopLeftRadius: dimensions[3],
+    borderTopRightRadius: dimensions[3],
+    flex: 1,
+    overflow: 'hidden',
+    width: '100%',
+  },
+  buttonWrapper: {
+    alignItems: 'center',
+    backgroundColor: bg_color,
+    borderRadius: borderRadii['full'],
+    justifyContent: 'center',
+    paddingHorizontal: dimensions[2],
+    paddingVertical: dimensions[1.5],
   },
   cardTopWrap: {
     gap: 12,
@@ -14,17 +33,23 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     width: '100%',
   },
-  closeButton: {
-    bottom: 14,
-    left: 20,
-    position: 'absolute',
+  cardWrapper: {
+    aspectRatio: 3 / 4,
+    // borderRadius: showBlurred ? 12 : 16,
+    borderRadius: 16,
+    overflow: 'hidden',
   },
+  chipText: { color: colors.monoVariants.chillGrey_5 },
+  footerInfo: { color: colors.typography.onyx, flex: 1 },
+  getProfilesWrap: { alignItems: 'center', gap: 12 },
+  getShortcut: { alignItems: 'center', gap: 12 },
   gradient: {
     ...StyleSheet.absoluteFillObject,
     transform: [{ rotate: '180deg' }],
   },
   gradientText: {
-    overflow: 'visible',
+    alignSelf: 'center',
+    width: 220,
   },
   header: {
     alignItems: 'center',
@@ -53,6 +78,13 @@ const styles = StyleSheet.create({
   headingWrapper: {
     flex: 1,
   },
+  imageOverlay: {
+    bottom: 0,
+    left: 0,
+    position: 'absolute',
+    right: 0,
+    top: 0,
+  },
   infoHeader: {
     gap: dimensions[3],
     paddingBottom: dimensions[2],
@@ -74,13 +106,75 @@ const styles = StyleSheet.create({
     color: colors.typography.blueDisabled_2,
     textAlign: 'center',
   },
+  listFooter: {
+    alignItems: 'center',
+    backgroundColor: colors.background.white,
+    borderRadius: 16,
+    gap: 12,
+    marginVertical: 16,
+    padding: 12,
+  },
+  listFooterInside: { alignItems: 'center', flexDirection: 'row', gap: 12 },
+  listHeader: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 8,
+    paddingVertical: 16,
+  },
+  listHeaderIcon: { aspectRatio: 1, height: 20 },
   listSeparator: { height: 24 },
   listWrap: {
     paddingHorizontal: dimensions[5],
   },
+  lockIconWrap: {
+    alignSelf: 'center',
+    aspectRatio: 1,
+    backgroundColor: colors.common.black + convertBase100ToHex(35),
+    borderRadius: borderRadii.full,
+    padding: 8,
+    position: 'absolute',
+    top: '40%',
+  },
+  matchText: { color: colors.background.tidalGreen },
+  nameMatchInfo: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  nameText: { color: colors.common.white },
   profileImage: {
     height: '100%',
     width: '100%',
+  },
+  profileInfoWrap: {
+    bottom: 16,
+    gap: 8,
+    left: 12,
+    position: 'absolute',
+    right: 12,
+  },
+  profileLeftChip: {
+    backgroundColor: colors.common.white,
+    borderColor: colors.divider.dividerBlueDiv,
+    borderRadius: borderRadii.full,
+    borderWidth: 1.2,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
+  profileLeftText: {
+    color: colors.typography.onyx,
+  },
+  pronounWrapper: {
+    flexDirection: 'row',
+    gap: dimensions[2],
+  },
+  seeMoreProfiles: {
+    backgroundColor: colors.primary.blueShadesBlue_11,
+    borderColor: colors.primary.yaleBlue,
+    borderRadius: borderRadii.full,
+    borderWidth: 1.2,
+    color: colors.primary.yaleBlue,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
   },
   shortcutCenterLogo: {
     alignSelf: 'center',
@@ -92,7 +186,9 @@ const styles = StyleSheet.create({
     height: dimensions[22],
     position: 'absolute',
   },
+  swipeMore: { color: colors.typography.onyx },
   titleInfo: { gap: 12, width: '100%' },
+  tooltipIcon: { aspectRatio: 1, height: 32 },
   topGradientBg: StyleSheet.absoluteFillObject,
   wrapper: {
     flex: 1,

@@ -11,8 +11,10 @@ import {
   useUserDetailsQuery,
 } from '@hooks';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const InsightTooltip = () => {
+  const { top } = useSafeAreaInsets();
   const { mutate: initData } = useInitDataMutation();
   const [visible, setVisible] = useState(false);
   const { data: config } = useFetchInitData({
@@ -22,6 +24,7 @@ const InsightTooltip = () => {
   const { data: gender } = useUserDetailsQuery({
     select: (data) => data.gender,
   });
+  const isMale = useMemo(() => gender === 'Male', [gender]);
   const { data } = usePaginatedMemeInsightsQuery({
     insights_type: 'ALL',
     enabled: true,
@@ -68,10 +71,14 @@ const InsightTooltip = () => {
     <Animated.View
       entering={FadeIn.duration(500)}
       exiting={FadeOut.duration(150)}
-      style={styles.tooltipWrapper}
+      style={[styles.tooltipWrapper, isMale && { top: top + 52 }]}
     >
-      <View style={styles.tipWrapper}>
-        <Tip color={colors.common.black} size={8} tipPosition="down" />
+      <View style={[styles.tipWrapper, isMale && { top: -12, right: 42 }]}>
+        <Tip
+          color={colors.common.black}
+          size={8}
+          tipPosition={isMale ? 'up' : 'down'}
+        />
       </View>
       <View style={styles.toolTipTextWrapper}>
         <StyledText style={styles.tooltipText} variant="b2-m">

@@ -78,7 +78,7 @@ const PREMIUM_MAP: PremiumMap = [
   {
     title: 'Shortcut',
     icon: require('@images/shortcut/purchase-shortcut.webp'),
-    key: 'SHORTCUT',
+    key: 'SHORTCUT_PROFILE',
   },
   {
     icon: require('@images/user-profile/ThunderCircle.webp'),
