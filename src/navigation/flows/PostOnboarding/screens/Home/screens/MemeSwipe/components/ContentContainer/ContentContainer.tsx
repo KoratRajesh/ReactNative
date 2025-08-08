@@ -1,6 +1,4 @@
-import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
 import { BottomSheetRef, Show } from '@components';
-import type { InitData, MemeSwipeableItem, PromoSwipeableItem } from '@types';
 import {
   InterventionQueryData,
   PendingMatchQueryData,
@@ -16,30 +14,31 @@ import {
   useSwipeableContent,
   useUserDetailsQuery,
 } from '@hooks';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import { QueryKeyGenerator, getCanFetchMoreMatches } from '@utils';
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import type { InitData, MemeSwipeableItem, PromoSwipeableItem } from '@types';
+import { QueryKeyGenerator, getCanFetchMoreMatches } from '@utils';
+import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
 
+import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
+import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
-import { AppState } from 'react-native';
-import CardStack from '../CardStack';
-import Constants from 'expo-constants';
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
+import { useQueryClient } from '@tanstack/react-query';
+import Constants from 'expo-constants';
+import { AppState } from 'react-native';
+import { addScreenshotListener } from 'react-native-detector';
+import { useMemeShareSheet } from '../../providers';
+import { MemeSwipeAction, NavigationProp } from '../../types';
+import CardStack from '../CardStack';
 import LockedInsightsBottomSheet from '../LockedInsightsBottomSheet';
 import LockedInsightsWidget from '../LockedInsightsWidget';
 import MatchWidget from '../MatchWidget';
 import MatchWidgetVisibilityDetector from '../MatchWidgetVisibilityDetector';
 import MemeFailReloadCard from '../MemeFailReloadCard';
 import MemeLoadingFallback from '../MemeLoadingFallback';
-import { MemeSwipeAction } from '../../types';
-import { NavigationProp } from '../../types';
 import { Props } from './types';
-import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
-import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
-import { addScreenshotListener } from 'react-native-detector';
-import { useMemeShareSheet } from '../../providers';
-import { useQueryClient } from '@tanstack/react-query';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -390,7 +389,7 @@ const ContentContainer = ({
     );
   };
 
-  const swipeHandler = async (args: {
+  const swipeHandler = useCallback(async (args: {
     action: MemeSwipeAction;
     data: MemeSwipeableItem | PromoSwipeableItem;
     shownAt: Date;
@@ -417,8 +416,8 @@ const ContentContainer = ({
             args.action === 'SCHMOOZE'
               ? 'right'
               : args.action === 'RELATE'
-              ? 'relate'
-              : 'left',
+                ? 'relate'
+                : 'left',
           bucket: args.data.bucket,
           isPromoItem: args.data.isPromo,
           memeId: args.data.id,
@@ -480,11 +479,11 @@ const ContentContainer = ({
         }, 50);
       }
     }
-  };
+  }, [checkAndNavigateToMatchRec, closeOptionsBottomSheet, dataList.length, isFetching, matchEquationData?.equation, mutate, queryClient, refetch, residualTime, showMemeShareSheet, trackingTime, handleLocalMemeCard, registerAdEventForMemeSwipe]);
 
-  const onPressInsightWidget = () => {
+  const onPressInsightWidget = useCallback(() => {
     lockedInsightsBottomSheetRef.current?.present();
-  };
+  }, []);
 
   useEffect(() => {
     if (checkedForStoragePendingMatch.current && !pendingMatchData) return;
@@ -498,10 +497,9 @@ const ContentContainer = ({
     }
   }, [checkAndNavigateToMatchRec, pendingMatchData]);
 
-  const onPressRetry = () => {
+  const onPressRetry = useCallback(() => {
     refetch();
-  };
-
+  }, [refetch]);
   return (
     <>
       {/* <PiHeaderView /> */}
@@ -515,6 +513,7 @@ const ContentContainer = ({
       >
         <Show fallback={<MemeLoadingFallback />} when={!isEmptyAndLoading}>
           <CardStack
+            hideButtons={false}
             list={dataList}
             openReferralSheet={openReferralSheet}
             onLongPress={onLongPress}
@@ -534,4 +533,4 @@ const ContentContainer = ({
   );
 };
 
-export default ContentContainer;
+export default memo(ContentContainer);
