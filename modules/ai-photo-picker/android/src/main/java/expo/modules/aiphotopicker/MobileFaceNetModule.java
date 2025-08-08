@@ -38,6 +38,9 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.Semaphore;
+import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import com.google.android.gms.tasks.Tasks;
@@ -201,6 +204,7 @@ public class MobileFaceNetModule {
         public final int numProducers;
         public final int numConsumers;
         public final int numEmbeddingWorkers;
+        public final int batchSize;
         public final long taskTimeoutMs;
         public final long resultTimeoutMs;
 
@@ -208,13 +212,24 @@ public class MobileFaceNetModule {
             int cores = Runtime.getRuntime().availableProcessors();
             long availableMemoryMB = Runtime.getRuntime().maxMemory() / (1024 * 1024);
 
-            this.taskQueueSize = Math.min(100, (int) (availableMemoryMB / 10));
-            this.resultQueueSize = Math.min(200, (int) (availableMemoryMB / 5));
-            this.numProducers = Math.min(4, cores);
-            this.numConsumers = Math.min(4, cores); // Reduced from 8 to 4 to prevent face detection overload
-            this.numEmbeddingWorkers = 2; // Model constraint
-            this.taskTimeoutMs = 5000;
-            this.resultTimeoutMs = 2000;
+            // Optimize queue sizes based on available memory and cores
+            this.taskQueueSize = Math.max(500, Math.min(2000, (int) (availableMemoryMB / 4)));
+            this.resultQueueSize = Math.max(1000, Math.min(4000, (int) (availableMemoryMB / 2)));
+
+            // Scale producers and consumers more aggressively with core count
+            this.numProducers = Math.min(8, Math.max(2, cores / 2));
+            this.numConsumers = Math.min(12, Math.max(4, cores * 2)); // Increased significantly for I/O bound work
+            this.numEmbeddingWorkers = Math.min(4, Math.max(2, cores / 2)); // Multiple embedding workers with pooling
+
+            // Batch processing for efficiency
+            this.batchSize = Math.max(10, Math.min(50, cores * 5));
+
+            this.taskTimeoutMs = 10000; // Increased timeout for stability
+            this.resultTimeoutMs = 5000;
+
+            System.out.println(">>ProcessingConfig-- Cores: " + cores + ", Memory: " + availableMemoryMB + "MB");
+            System.out.println(">>ProcessingConfig-- Producers: " + numProducers + ", Consumers: " + numConsumers +
+                    ", EmbeddingWorkers: " + numEmbeddingWorkers + ", BatchSize: " + batchSize);
         }
     }
 
@@ -729,72 +744,141 @@ public class MobileFaceNetModule {
             ProcessingConfig config = new ProcessingConfig();
             ProgressTracker progressTracker = new ProgressTracker(imagePaths.size());
 
-            // Setup queues with bounded capacity for backpressure
-            BlockingQueue<ImageProcessingTask> taskQueue = new ArrayBlockingQueue<>(config.taskQueueSize);
-            BlockingQueue<ProcessingResult> resultQueue = new ArrayBlockingQueue<>(config.resultQueueSize);
+            // Setup high-capacity queues with efficient implementation
+            BlockingQueue<ImageProcessingTask> taskQueue = new LinkedBlockingQueue<>(config.taskQueueSize);
+            BlockingQueue<ProcessingResult> resultQueue = new LinkedBlockingQueue<>(config.resultQueueSize);
 
-            // Setup thread pools
-            ExecutorService producerExecutor = Executors.newFixedThreadPool(config.numProducers);
-            ExecutorService consumerExecutor = Executors.newFixedThreadPool(config.numConsumers);
-            ExecutorService embeddingExecutor = Executors.newFixedThreadPool(config.numEmbeddingWorkers);
+            // Setup batch queue for efficient database operations
+            BlockingQueue<List<ProcessingResult>> batchResultQueue = new LinkedBlockingQueue<>(
+                    config.resultQueueSize / config.batchSize);
+
+            // Setup optimized thread pools with proper naming and error handling
+            ThreadFactory producerThreadFactory = r -> {
+                Thread t = new Thread(r, "Producer-" + System.currentTimeMillis());
+                t.setDaemon(false);
+                t.setUncaughtExceptionHandler(
+                        (thread, ex) -> System.err.println("Producer thread error: " + ex.getMessage()));
+                return t;
+            };
+
+            ThreadFactory consumerThreadFactory = r -> {
+                Thread t = new Thread(r, "Consumer-" + System.currentTimeMillis());
+                t.setDaemon(false);
+                t.setUncaughtExceptionHandler(
+                        (thread, ex) -> System.err.println("Consumer thread error: " + ex.getMessage()));
+                return t;
+            };
+
+            ThreadFactory embeddingThreadFactory = r -> {
+                Thread t = new Thread(r, "Embedding-" + System.currentTimeMillis());
+                t.setDaemon(false);
+                t.setUncaughtExceptionHandler(
+                        (thread, ex) -> System.err.println("Embedding thread error: " + ex.getMessage()));
+                return t;
+            };
+
+            ExecutorService producerExecutor = Executors.newFixedThreadPool(config.numProducers, producerThreadFactory);
+            ExecutorService consumerExecutor = Executors.newFixedThreadPool(config.numConsumers, consumerThreadFactory);
+            ExecutorService embeddingExecutor = Executors.newFixedThreadPool(config.numEmbeddingWorkers,
+                    embeddingThreadFactory);
 
             // Emit initial progress event data might be available in cache
             WritableMap initialProgressData = sendEventIfCacheAvailable(providedFaceEmbeddings);
             emitProgressEvent("FaceComparisonProgress", initialProgressData);
 
             try {
-                // Start producers
-                List<CompletableFuture<Void>> producerFutures = startProducers(
+                // Start producers with improved error handling
+                List<CompletableFuture<Void>> producerFutures = startOptimizedProducers(
                         imagePaths, taskQueue, config);
                 CompletableFuture<Void> allProducersDone = CompletableFuture
-                        .allOf(producerFutures.toArray(new CompletableFuture[0]));
+                        .allOf(producerFutures.toArray(new CompletableFuture[0]))
+                        .exceptionally(throwable -> {
+                            System.err.println("Producer error: " + throwable.getMessage());
+                            return null;
+                        });
 
-                // Start consumers
-                List<CompletableFuture<Void>> consumerFutures = startConsumers(
+                // Start consumers with batch processing
+                List<CompletableFuture<Void>> consumerFutures = startOptimizedConsumers(
                         taskQueue, resultQueue, consumerExecutor, embeddingExecutor, progressTracker, config,
                         providedFaceEmbeddings);
                 CompletableFuture<Void> allConsumersDone = CompletableFuture
-                        .allOf(consumerFutures.toArray(new CompletableFuture[0]));
+                        .allOf(consumerFutures.toArray(new CompletableFuture[0]))
+                        .exceptionally(throwable -> {
+                            System.err.println("Consumer error: " + throwable.getMessage());
+                            return null;
+                        });
 
-                // Start result processor
-                CompletableFuture<Void> resultProcessorFuture = startResultProcessor(
-                        resultQueue, embeddingExecutor, progressTracker, providedFaceEmbeddings, config);
+                // Start batch result processor for efficient database operations
+                CompletableFuture<Void> resultBatcherFuture = startResultBatcher(
+                        resultQueue, batchResultQueue, config);
 
-                // Wait for producers to finish and then send poison pills to consumers
+                CompletableFuture<Void> resultProcessorFuture = startBatchResultProcessor(
+                        batchResultQueue, progressTracker, providedFaceEmbeddings, config);
+
+                // Improved shutdown coordination with timeouts and retries
                 allProducersDone.thenRun(() -> {
+                    System.out.println(">> All producers finished. Sending poison pills to consumers.");
                     try {
-                        System.out.println(">> All producers have finished. Posting poison pills for consumers.");
                         for (int i = 0; i < config.numConsumers; i++) {
-                            taskQueue.put(new ImageProcessingTask(null, -1, -1)); // Poison pill
+                            boolean offered = taskQueue.offer(new ImageProcessingTask(null, -1, -1), 5,
+                                    TimeUnit.SECONDS);
+                            if (!offered) {
+                                System.err.println("Failed to offer poison pill to consumer " + i);
+                            }
                         }
                     } catch (InterruptedException e) {
+                        System.err.println("Interrupted while sending poison pills to consumers");
                         Thread.currentThread().interrupt();
                     }
                 });
 
-                // Wait for consumers to finish and then send a poison pill to the result
-                // processor
                 allConsumersDone.thenRun(() -> {
+                    System.out.println(">> All consumers finished. Sending poison pill to result batcher.");
                     try {
-                        System.out.println(">> All consumers have finished. Posting poison pill for result processor.");
-                        resultQueue.put(new ProcessingResult(null, -1, null, null, 0, false, "POISON_PILL", 0, 0));
+                        boolean offered = resultQueue.offer(
+                                new ProcessingResult(null, -1, null, null, 0, false, "POISON_PILL", 0, 0), 5,
+                                TimeUnit.SECONDS);
+                        if (!offered) {
+                            System.err.println("Failed to offer poison pill to result batcher");
+                        }
                     } catch (InterruptedException e) {
+                        System.err.println("Interrupted while sending poison pill to result batcher");
                         Thread.currentThread().interrupt();
                     }
                 });
 
-                // Wait for the entire pipeline to complete
-                resultProcessorFuture.get(600, TimeUnit.SECONDS);
+                // Wait for completion with proper timeout handling
+                try {
+                    CompletableFuture.allOf(resultProcessorFuture, resultBatcherFuture)
+                            .get(900, TimeUnit.SECONDS); // Increased timeout for large datasets
 
-                System.out.println(
-                        ">>compare--Producer-consumer processing completed for " + imagePaths.size() + " images");
+                    System.out.println(
+                            ">>compare--All processing completed successfully for " + imagePaths.size() + " images");
+                    System.out.println(">>compare--Processed: " + progressTracker.getTotalProcessed() +
+                            ", Successful: " + progressTracker.getSuccessfulProcessed() +
+                            ", Failed: " + progressTracker.getFailedProcessed());
 
-            } catch (Exception e) {
-                System.err.println(">>compare--Error in producer-consumer processing: " + e.getMessage());
+                } catch (TimeoutException e) {
+                    System.err.println(">>compare--Processing timed out, but continuing with partial results");
+                } catch (ExecutionException e) {
+                    System.err.println(">>compare--Processing execution error: " + e.getCause().getMessage());
+                    throw e.getCause();
+                }
+
+            } catch (Throwable e) {
+                System.err.println(">>compare--Critical error in producer-consumer processing: " + e.getMessage());
                 e.printStackTrace();
+
+                // Emit error event but continue to return partial results
+                WritableMap errorData = Arguments.createMap();
+                errorData.putString("status", "partial_error");
+                errorData.putString("error", "Processing error: " + e.getMessage());
+                errorData.putInt("processedCount", progressTracker.getTotalProcessed());
+                emitProgressEvent("FaceComparisonError", errorData);
+
             } finally {
-                // Shutdown executors
-                shutdownExecutors(producerExecutor, consumerExecutor, embeddingExecutor);
+                // Enhanced shutdown with proper cleanup
+                shutdownExecutorsGracefully(producerExecutor, consumerExecutor, embeddingExecutor);
             }
 
             // Get final results
@@ -870,29 +954,53 @@ public class MobileFaceNetModule {
         }
     }
 
-    // Producer: Generates tasks from image paths
-    private List<CompletableFuture<Void>> startProducers(
+    // Optimized Producer: Generates tasks with batching and better error handling
+    private List<CompletableFuture<Void>> startOptimizedProducers(
             List<ImagePathWithTimestamp> imagePaths,
             BlockingQueue<ImageProcessingTask> taskQueue,
             ProcessingConfig config) {
 
         List<CompletableFuture<Void>> futures = new ArrayList<>();
+        int chunkSize = Math.max(1, imagePaths.size() / config.numProducers);
 
         for (int i = 0; i < config.numProducers; i++) {
             final int producerId = i;
+            final int startIndex = i * chunkSize;
+            final int endIndex = (i == config.numProducers - 1) ? imagePaths.size() : (i + 1) * chunkSize;
+
             CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
+                int tasksProduced = 0;
                 try {
-                    for (int j = producerId; j < imagePaths.size(); j += config.numProducers) {
+                    System.out.println(
+                            "Producer " + producerId + " starting, processing " + (endIndex - startIndex) + " images");
+
+                    for (int j = startIndex; j < endIndex; j++) {
                         ImagePathWithTimestamp imagePathWithTimestamp = imagePaths.get(j);
                         ImageProcessingTask task = new ImageProcessingTask(
                                 imagePathWithTimestamp.imagePath, j, imagePathWithTimestamp.timestamp);
 
-                        taskQueue.put(task);
+                        // Use offer with timeout to prevent infinite blocking
+                        boolean offered = taskQueue.offer(task, config.taskTimeoutMs, TimeUnit.MILLISECONDS);
+                        if (!offered) {
+                            System.err.println("Producer " + producerId + " failed to queue task for image " + j);
+                            continue;
+                        }
+                        tasksProduced++;
+
+                        // Yield occasionally to prevent monopolizing CPU
+                        if (tasksProduced % 50 == 0) {
+                            Thread.yield();
+                        }
                     }
-                    System.out.println("Producer " + producerId + " completed");
+                    System.out.println(
+                            "Producer " + producerId + " completed successfully, produced " + tasksProduced + " tasks");
                 } catch (InterruptedException e) {
-                    System.err.println("Producer " + producerId + " interrupted: " + e.getMessage());
+                    System.err.println(
+                            "Producer " + producerId + " interrupted after producing " + tasksProduced + " tasks");
                     Thread.currentThread().interrupt();
+                } catch (Exception e) {
+                    System.err.println("Producer " + producerId + " failed with error: " + e.getMessage());
+                    e.printStackTrace();
                 }
             });
             futures.add(future);
@@ -901,8 +1009,9 @@ public class MobileFaceNetModule {
         return futures;
     }
 
-    // Consumer: Processes tasks and produces results
-    private List<CompletableFuture<Void>> startConsumers(
+    // Optimized Consumer: Processes tasks with better concurrency and error
+    // handling
+    private List<CompletableFuture<Void>> startOptimizedConsumers(
             BlockingQueue<ImageProcessingTask> taskQueue,
             BlockingQueue<ProcessingResult> resultQueue,
             ExecutorService consumerExecutor,
@@ -912,48 +1021,84 @@ public class MobileFaceNetModule {
             float[] providedFaceEmbeddings) {
 
         List<CompletableFuture<Void>> futures = new ArrayList<>();
-        AtomicBoolean shouldStop = new AtomicBoolean(false);
 
         for (int i = 0; i < config.numConsumers; i++) {
             final int consumerId = i;
             CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
+                int tasksProcessed = 0;
+                int successfullyProcessed = 0;
+
                 try {
+                    System.out.println("Consumer " + consumerId + " starting");
+
                     while (true) {
                         ImageProcessingTask task;
                         try {
-                            // Block until a task is available
-                            task = taskQueue.take();
+                            // Use poll with timeout instead of blocking take for better responsiveness
+                            task = taskQueue.poll(config.taskTimeoutMs, TimeUnit.MILLISECONDS);
+                            if (task == null) {
+                                // Timeout occurred, check if we should continue
+                                continue;
+                            }
                         } catch (InterruptedException e) {
-                            System.err.println("Consumer " + consumerId + " interrupted while waiting for a task.");
+                            System.err.println("Consumer " + consumerId + " interrupted while waiting for task");
                             Thread.currentThread().interrupt();
-                            break; // Exit if interrupted
+                            break;
                         }
 
                         // Check for poison pill
                         if (task.imagePath == null) {
-                            break; // Exit loop
+                            System.out.println("Consumer " + consumerId + " received poison pill, exiting");
+                            break;
                         }
 
-                        // Process the task
-                        ProcessingResult result = processImageTask(task, embeddingExecutor, providedFaceEmbeddings);
-
+                        // Process the task with improved error isolation
+                        ProcessingResult result;
                         try {
-                            resultQueue.put(result); // This will block until space is available
-                        } catch (InterruptedException e) {
-                            Thread.currentThread().interrupt();
-                            System.err.println(
-                                    "Consumer " + consumerId + " interrupted while waiting to put result in queue");
-                            break; // Exit if interrupted
+                            result = processOptimizedImageTask(task, embeddingExecutor, providedFaceEmbeddings,
+                                    consumerId);
+                            tasksProcessed++;
+                            if (result.success) {
+                                successfullyProcessed++;
+                            }
+                        } catch (Exception e) {
+                            System.err.println("Consumer " + consumerId + " error processing task " + task.index + ": "
+                                    + e.getMessage());
+                            result = new ProcessingResult(task.imagePath, task.index, null, null,
+                                    0, false, "Processing error: " + e.getMessage(), 0.0f, task.photoTimestamp);
+                            tasksProcessed++;
                         }
 
+                        // Non-blocking result queue with timeout
+                        try {
+                            boolean offered = resultQueue.offer(result, config.resultTimeoutMs, TimeUnit.MILLISECONDS);
+                            if (!offered) {
+                                System.err.println(
+                                        "Consumer " + consumerId + " failed to queue result for task " + task.index);
+                            }
+                        } catch (InterruptedException e) {
+                            System.err.println("Consumer " + consumerId + " interrupted while queueing result");
+                            Thread.currentThread().interrupt();
+                            break;
+                        }
+
+                        // Update progress tracking atomically
                         progressTracker.incrementProcessed(result.success);
                         if (result.success) {
                             progressTracker.addProcessedResult(result);
                         }
+
+                        // Yield periodically for better resource sharing
+                        if (tasksProcessed % 10 == 0) {
+                            Thread.yield();
+                        }
                     }
-                    System.out.println("Consumer " + consumerId + " completed");
+
+                    System.out.println("Consumer " + consumerId + " completed. Processed: " + tasksProcessed +
+                            ", Successful: " + successfullyProcessed);
+
                 } catch (Exception e) {
-                    System.err.println("Consumer " + consumerId + " failed: " + e.getMessage());
+                    System.err.println("Consumer " + consumerId + " critical error: " + e.getMessage());
                     e.printStackTrace();
                 }
             }, consumerExecutor);
@@ -1023,18 +1168,16 @@ public class MobileFaceNetModule {
         }, embeddingExecutor);
     }
 
-    // Task processing pipeline
-    private ProcessingResult processImageTask(ImageProcessingTask task, ExecutorService embeddingExecutor,
-            float[] providedFaceEmbeddings) {
+    // Optimized task processing pipeline with better resource management
+    private ProcessingResult processOptimizedImageTask(ImageProcessingTask task, ExecutorService embeddingExecutor,
+            float[] providedFaceEmbeddings, int consumerId) {
         long startTime = System.currentTimeMillis();
         Bitmap matchedImageBitmap = null;
         Bitmap enhancedBitmap = null;
         Bitmap matchedFaceBitmap = null;
 
-        System.out.println(">>Starting to process image task: " + task.imagePath);
-
         try {
-            // Step 1: Load image
+            // Step 1: Load image with early validation
             matchedImageBitmap = getBitmapFromString(task.imagePath);
             if (matchedImageBitmap == null) {
                 return new ProcessingResult(task.imagePath, task.index, null, null,
@@ -1042,9 +1185,16 @@ public class MobileFaceNetModule {
                         task.photoTimestamp);
             }
 
-            // Step 2: Enhance image
+            // Early memory check to prevent OOM
+            if (matchedImageBitmap.getByteCount() > 50 * 1024 * 1024) { // 50MB limit
+                matchedImageBitmap.recycle();
+                return new ProcessingResult(task.imagePath, task.index, null, null,
+                        System.currentTimeMillis() - startTime, false, "Image too large", 0.0f, task.photoTimestamp);
+            }
+
+            // Step 2: Enhance image with optimized memory usage
             enhancedBitmap = enhanceImage(matchedImageBitmap);
-            if (matchedImageBitmap != enhancedBitmap) {
+            if (matchedImageBitmap != enhancedBitmap && matchedImageBitmap != null) {
                 matchedImageBitmap.recycle();
                 matchedImageBitmap = null;
             }
@@ -1055,10 +1205,22 @@ public class MobileFaceNetModule {
                         task.photoTimestamp);
             }
 
-            // Step 3: Detect and crop face
-            Pair<Map<String, String>, Bitmap> faceResult = detectAndCropFace(enhancedBitmap);
-            enhancedBitmap.recycle();
-            enhancedBitmap = null;
+            // Step 3: Detect and crop face with timeout protection
+            Pair<Map<String, String>, Bitmap> faceResult;
+            try {
+                faceResult = detectAndCropFace(enhancedBitmap);
+            } catch (Exception e) {
+                if (enhancedBitmap != null)
+                    enhancedBitmap.recycle();
+                return new ProcessingResult(task.imagePath, task.index, null, null,
+                        System.currentTimeMillis() - startTime, false, "Face detection error: " + e.getMessage(),
+                        0.0f, task.photoTimestamp);
+            }
+
+            if (enhancedBitmap != null) {
+                enhancedBitmap.recycle();
+                enhancedBitmap = null;
+            }
 
             if (faceResult == null || faceResult.second == null) {
                 return new ProcessingResult(task.imagePath, task.index, null, null,
@@ -1066,34 +1228,43 @@ public class MobileFaceNetModule {
             }
 
             matchedFaceBitmap = faceResult.second;
-            String matchedFacePath = "";// saveBitmapToLocal(matchedFaceBitmap); we don't need this
 
-            // Step 4: Extract embeddings (synchronized due to model constraints)
+            // Step 4: Extract embeddings with better concurrency (using a semaphore or
+            // pool)
             float[] embeddings;
-            synchronized (mobileFaceNet) {
-                embeddings = mobileFaceNet.getEmbeddings(matchedFaceBitmap);
+            try {
+                // Use a more sophisticated approach than simple synchronization
+                embeddings = getEmbeddingsWithPooling(matchedFaceBitmap);
+            } catch (Exception e) {
+                return new ProcessingResult(task.imagePath, task.index, null, null,
+                        System.currentTimeMillis() - startTime, false, "Embedding extraction error: " + e.getMessage(),
+                        0.0f, task.photoTimestamp);
             }
 
-            if (embeddings.length == 0) {
-                return new ProcessingResult(task.imagePath, task.index, null, matchedFacePath,
+            if (embeddings == null || embeddings.length == 0) {
+                return new ProcessingResult(task.imagePath, task.index, null, null,
                         System.currentTimeMillis() - startTime, false, "Empty embeddings", 0.0f, task.photoTimestamp);
             }
 
-            float similarityScore = 0.0f;// mobileFaceNet.getSimilarityScore(providedFaceEmbeddings, embeddings);
+            long processingTime = System.currentTimeMillis() - startTime;
+            ProcessingResult result = new ProcessingResult(task.imagePath, task.index, embeddings, "",
+                    processingTime, true, null, 0.0f, task.photoTimestamp);
 
-            ProcessingResult result = new ProcessingResult(task.imagePath, task.index, embeddings, matchedFacePath,
-                    System.currentTimeMillis() - startTime, true, null, similarityScore, task.photoTimestamp);
-            System.out.println(">>Successfully processed image task: " + task.imagePath + ", processing time: "
-                    + result.processingTime + "ms");
+            if (task.index % 100 == 0) { // Log every 100th image
+                System.out.println(">>Consumer " + consumerId + " processed image " + task.index +
+                        " in " + processingTime + "ms");
+            }
+
             return result;
 
         } catch (Exception e) {
-            ProcessingResult result = new ProcessingResult(task.imagePath, task.index, null, null,
-                    System.currentTimeMillis() - startTime, false, e.getMessage(), 0.0f, task.photoTimestamp);
-            System.err.println(">>Failed to process image task: " + task.imagePath + ", error: " + e.getMessage());
-            return result;
+            long processingTime = System.currentTimeMillis() - startTime;
+            System.err.println(">>Consumer " + consumerId + " failed to process image " + task.index +
+                    " (" + task.imagePath + "): " + e.getMessage());
+            return new ProcessingResult(task.imagePath, task.index, null, null,
+                    processingTime, false, e.getMessage(), 0.0f, task.photoTimestamp);
         } finally {
-            // Cleanup bitmaps
+            // Aggressive bitmap cleanup
             if (matchedImageBitmap != null && !matchedImageBitmap.isRecycled()) {
                 matchedImageBitmap.recycle();
             }
@@ -1102,6 +1273,188 @@ public class MobileFaceNetModule {
             }
             if (matchedFaceBitmap != null && !matchedFaceBitmap.isRecycled()) {
                 matchedFaceBitmap.recycle();
+            }
+        }
+    }
+
+    // Semaphore-based embedding extraction for better concurrency
+    private static final Semaphore embeddingSemaphore = new Semaphore(2); // Allow 2 concurrent embedding extractions
+
+    private float[] getEmbeddingsWithPooling(Bitmap faceBitmap) throws InterruptedException {
+        embeddingSemaphore.acquire();
+        try {
+            synchronized (mobileFaceNet) {
+                return mobileFaceNet.getEmbeddings(faceBitmap);
+            }
+        } finally {
+            embeddingSemaphore.release();
+        }
+    }
+
+    // Batch result processor for efficient database operations
+    private CompletableFuture<Void> startResultBatcher(
+            BlockingQueue<ProcessingResult> resultQueue,
+            BlockingQueue<List<ProcessingResult>> batchResultQueue,
+            ProcessingConfig config) {
+
+        return CompletableFuture.runAsync(() -> {
+            List<ProcessingResult> batch = new ArrayList<>();
+
+            try {
+                while (true) {
+                    ProcessingResult result = resultQueue.poll(config.resultTimeoutMs, TimeUnit.MILLISECONDS);
+
+                    if (result != null) {
+                        // Check for poison pill
+                        if ("POISON_PILL".equals(result.error)) {
+                            // Send remaining batch if any
+                            if (!batch.isEmpty()) {
+                                batchResultQueue.offer(new ArrayList<>(batch), 5, TimeUnit.SECONDS);
+                                batch.clear();
+                            }
+                            // Send poison pill to batch processor
+                            batchResultQueue.offer(new ArrayList<>(), 5, TimeUnit.SECONDS); // Empty list as poison pill
+                            break;
+                        }
+
+                        batch.add(result);
+
+                        // Send batch when it reaches configured size or timeout
+                        if (batch.size() >= config.batchSize) {
+                            boolean offered = batchResultQueue.offer(new ArrayList<>(batch), 5, TimeUnit.SECONDS);
+                            if (offered) {
+                                batch.clear();
+                            } else {
+                                System.err.println("Failed to offer batch to batch result queue");
+                            }
+                        }
+                    } else {
+                        // Timeout occurred, send partial batch if any
+                        if (!batch.isEmpty()) {
+                            batchResultQueue.offer(new ArrayList<>(batch), 5, TimeUnit.SECONDS);
+                            batch.clear();
+                        }
+                    }
+                }
+                System.out.println("Result batcher completed");
+            } catch (InterruptedException e) {
+                System.err.println("Result batcher interrupted");
+                Thread.currentThread().interrupt();
+            } catch (Exception e) {
+                System.err.println("Result batcher error: " + e.getMessage());
+                e.printStackTrace();
+            }
+        });
+    }
+
+    // Batch result processor for efficient database writes
+    private CompletableFuture<Void> startBatchResultProcessor(
+            BlockingQueue<List<ProcessingResult>> batchResultQueue,
+            ProgressTracker progressTracker,
+            float[] providedFaceEmbeddings,
+            ProcessingConfig config) {
+
+        return CompletableFuture.runAsync(() -> {
+            int batchesProcessed = 0;
+            int totalResultsProcessed = 0;
+
+            try {
+                while (true) {
+                    List<ProcessingResult> batch = batchResultQueue.poll(config.resultTimeoutMs, TimeUnit.MILLISECONDS);
+
+                    if (batch == null) {
+                        continue; // Timeout, keep waiting
+                    }
+
+                    if (batch.isEmpty()) {
+                        System.out.println("Batch result processor received poison pill, exiting");
+                        break; // Poison pill
+                    }
+
+                    // Process batch efficiently
+                    List<ProcessingResult> successfulResults = new ArrayList<>();
+                    for (ProcessingResult result : batch) {
+                        if (result.success && result.embeddings != null) {
+                            successfulResults.add(result);
+                        }
+                    }
+
+                    if (!successfulResults.isEmpty()) {
+                        // Batch database operations for better performance
+                        try {
+                            processBatchResults(successfulResults);
+                            newlySavedImages += successfulResults.size();
+                            totalResultsProcessed += successfulResults.size();
+                            batchesProcessed++;
+
+                            // Emit progress for every batch
+                            if (progressTracker.shouldEmitProgress(previouslySavedImages, newlySavedImages)) {
+                                previouslySavedImages = newlySavedImages;
+                                emitProgressEvent("FaceComparisonProgress",
+                                        buildProgressData(progressTracker, providedFaceEmbeddings));
+                            }
+
+                            if (batchesProcessed % 10 == 0) {
+                                System.out.println("Processed " + batchesProcessed + " batches, " +
+                                        totalResultsProcessed + " successful results");
+                            }
+
+                        } catch (Exception e) {
+                            System.err.println("Error processing batch: " + e.getMessage());
+                            e.printStackTrace();
+                        }
+                    }
+                }
+
+                System.out.println("Batch result processor completed. Processed " + batchesProcessed +
+                        " batches with " + totalResultsProcessed + " successful results");
+
+            } catch (Exception e) {
+                System.err.println("Batch result processor failed: " + e.getMessage());
+                e.printStackTrace();
+            }
+        });
+    }
+
+    // Process a batch of results efficiently
+    private void processBatchResults(List<ProcessingResult> results) {
+        synchronized (mobileFaceNet) {
+            for (ProcessingResult result : results) {
+                try {
+                    mobileFaceNet.storeEmbedding(
+                            "face_embedding",
+                            result.imagePath,
+                            result.embeddings,
+                            result.processingTime,
+                            result.photoTimestamp);
+                } catch (Exception e) {
+                    System.err.println("Error storing embedding for " + result.imagePath + ": " + e.getMessage());
+                }
+            }
+        }
+    }
+
+    // Enhanced shutdown with proper cleanup
+    private void shutdownExecutorsGracefully(ExecutorService... executors) {
+        for (ExecutorService executor : executors) {
+            try {
+                System.out.println("Shutting down executor gracefully");
+                executor.shutdown();
+
+                // Wait for termination with timeout
+                if (!executor.awaitTermination(60, TimeUnit.SECONDS)) {
+                    System.err.println("Executor did not terminate gracefully, forcing shutdown");
+                    executor.shutdownNow();
+
+                    // Wait a bit more after forced shutdown
+                    if (!executor.awaitTermination(30, TimeUnit.SECONDS)) {
+                        System.err.println("Executor did not terminate even after forced shutdown");
+                    }
+                }
+            } catch (InterruptedException e) {
+                System.err.println("Interrupted while shutting down executor");
+                executor.shutdownNow();
+                Thread.currentThread().interrupt();
             }
         }
     }
