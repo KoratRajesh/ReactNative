@@ -15,7 +15,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
     paddingVertical: 12,
   },
-  labelText: { color: colors.typography.onyx },
+  labelText: { color: colors.typography.onyx, textAlign: 'center' },
   originalPrice: {
     color: colors.typography.tDisabled,
     textDecorationLine: 'line-through',
