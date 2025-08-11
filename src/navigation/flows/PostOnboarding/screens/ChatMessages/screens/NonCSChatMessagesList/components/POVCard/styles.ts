@@ -1,5 +1,5 @@
-import { Dimensions, StyleSheet } from 'react-native';
 import { borderRadii, colors, dimensions } from '@foundation';
+import { Dimensions, StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   avatar: {
@@ -27,6 +27,9 @@ const styles = StyleSheet.create({
     height: 1.2,
     marginVertical: 12,
     width: '100%',
+  },
+  fallbackContainer: {
+    paddingTop: 16,
   },
   header: {
     alignItems: 'center',
@@ -81,6 +84,10 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     marginHorizontal: dimensions[3],
+  },
+  sparkIcon: {
+    aspectRatio: 1,
+    height: 12,
   },
   wrapper: {
     gap: dimensions[2],

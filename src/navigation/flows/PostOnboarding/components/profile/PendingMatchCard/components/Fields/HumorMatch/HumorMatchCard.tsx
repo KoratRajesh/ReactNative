@@ -1,9 +1,12 @@
-import { useContext, useMemo, useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { BottomSheet, BottomSheetRef, Show, StyledText } from '@components';
+import FastImage from '@d11/react-native-fast-image';
+import { colors } from '@foundation';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { LinearGradient } from 'expo-linear-gradient';
 import AnimatedLottieView from 'lottie-react-native';
-import { BottomSheet, BottomSheetRef, Show, StyledText } from '@components';
-import { colors } from '@foundation';
+import { useCallback, useContext, useMemo, useRef, useState } from 'react';
+import { Pressable, View } from 'react-native';
+import { ComplimentSectionContext } from '../../CardContent/CardContent';
 import ComplimentSection from '../../ComplimentSection';
 import {
   BothVibeGradientHeader,
@@ -12,13 +15,22 @@ import {
   PovCardsPreview,
   StackCardsSliderView,
 } from './components';
-import type { Props } from './types';
 import { styles } from './styles';
-import FastImage from '@d11/react-native-fast-image';
-import { ComplimentSectionContext } from '../../CardContent/CardContent';
-import { AnalyticsManager, EventEnum } from '@managers';
+import type { Props } from './types';
 
 const POV_INFO_BG = ['#194649', '#13233B'];
+const assetMap = {
+  blue: {
+    background: require('@images/match-recommendation-screen/humor-blue-gradient.webp'),
+    vibecheckShimmer: require('@lottie/match-recommendation/vibe-check-blue.json'),
+    arc: require('@images/match-recommendation-screen/blue-arc.webp'),
+  },
+  green: {
+    background: require('@images/match-recommendation-screen/humor-green-gradient.webp'),
+    vibecheckShimmer: require('@lottie/match-recommendation/vibe-check-green.json'),
+    arc: require('@images/match-recommendation-screen/green-arc.webp'),
+  },
+};
 const HumorMatchCard = ({
   variant,
   humorScore,
@@ -35,6 +47,7 @@ const HumorMatchCard = ({
 }: Props) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const showPreview = likeSectionButton ? false : true;
+  const [currentInsight, setCurrentInsight] = useState(0);
   const listToRender = useMemo(() => {
     const modifiedList = [...povDetails];
     if (version == 0) {
@@ -43,29 +56,17 @@ const HumorMatchCard = ({
     return modifiedList.filter((item) => item.cardType === 'schmooze_predicts');
   }, [povDetails, version]);
 
-  const assetMap = {
-    blue: {
-      background: require('@images/match-recommendation-screen/humor-blue-gradient.webp'),
-      vibecheckShimmer: require('@lottie/match-recommendation/vibe-check-blue.json'),
-      arc: require('@images/match-recommendation-screen/blue-arc.webp'),
-    },
-    green: {
-      background: require('@images/match-recommendation-screen/humor-green-gradient.webp'),
-      vibecheckShimmer: require('@lottie/match-recommendation/vibe-check-green.json'),
-      arc: require('@images/match-recommendation-screen/green-arc.webp'),
-    },
-  };
   const showComplimentSection = variant === 'green' && matchType === 'pending';
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
-  const closePreview = () => {
+  const closePreview = useCallback(() => {
     bottomSheetRef.current?.dismiss();
     setTimeout(() => {
       setIsPreviewOpen(false);
     }, 100);
-  };
+  }, []);
 
-  const onTapStackCard = () => {
+  const onTapStackCard = useCallback(() => {
     if (!showPreview) return;
     if (onTapPreview) {
       onTapPreview(currentInsight);
@@ -75,9 +76,9 @@ const HumorMatchCard = ({
       }, 350);
       bottomSheetRef.current?.present();
     }
-  };
+  }, [onTapPreview, showPreview, bottomSheetRef, currentInsight]);
 
-  const onTapCommonMeme = () => {
+  const onTapCommonMeme = useCallback(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.POV2,
       eventName: 'insight CTA',
@@ -93,24 +94,26 @@ const HumorMatchCard = ({
       }, 350);
       bottomSheetRef.current?.present();
     }
-  };
+  }, [onTapPreview, currentInsight, bottomSheetRef, setIsPreviewOpen, variant]);
 
   const section = 'POV_MEMES';
   const handleComplimentPress = useContext(ComplimentSectionContext);
-  const onPressCompliment = (index: number) => {
-    handleComplimentPress(section, { index });
-  };
-  const [currentInsight, setCurrentInsight] = useState(0);
+  const onPressCompliment = useCallback(
+    (index: number) => {
+      handleComplimentPress(section, { index });
+    },
+    [handleComplimentPress, section]
+  );
 
   const [isCardLongPressed, setIsCardLongPressed] = useState(false);
-  const onHoldCard = () => {
+  const onHoldCard = useCallback(() => {
     setIsCardLongPressed(true);
-  };
-  const onReleaseCard = () => {
+  }, [setIsCardLongPressed]);
+  const onReleaseCard = useCallback(() => {
     setIsCardLongPressed(false);
-  };
+  }, [setIsCardLongPressed]);
 
-  const onTapLockedInsight = () => {
+  const onTapLockedInsight = useCallback(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.POV2,
       eventName: 'insight locked',
@@ -118,9 +121,9 @@ const HumorMatchCard = ({
         from: variant === 'green' ? 'PR' : 'SY',
       },
     });
-  };
+  }, [variant]);
 
-  const onTapExternalCompliment = () => {
+  const onTapExternalCompliment = useCallback(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.POV2,
       eventName: 'compliment CTA clicked',
@@ -128,7 +131,7 @@ const HumorMatchCard = ({
         from: variant === 'green' ? 'PR' : 'SY',
       },
     });
-  };
+  }, [variant]);
 
   return (
     <>

@@ -1,6 +1,5 @@
 import * as Haptics from 'expo-haptics';
 
-import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
 import {
   BottomSheet,
   BottomSheetRef,
@@ -9,23 +8,18 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { CardContent, Fab, FreeComplimentSheet } from './components';
-import type { PendingMatchRef, Props } from './types';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import {
-  Modal,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
-  Platform,
-  Pressable,
-  View,
-} from 'react-native';
+  useFetchAvailableItems,
+  useFetchInitData,
+  useFetchOfferLimits,
+  useInitDataMutation,
+  useSchmoozedYouCache,
+  useScrollPercent,
+  useUserDetailsQuery,
+} from '@hooks';
+import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { OfferVisibleOn, PurchasableGroupTypes } from '@types';
-import Reanimated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
 import {
   forwardRef,
   useCallback,
@@ -37,27 +31,34 @@ import {
   useState,
 } from 'react';
 import {
-  useFetchAvailableItems,
-  useFetchInitData,
-  useFetchOfferLimits,
-  useInitDataMutation,
-  useSchmoozedYouCache,
-  useScrollPercent,
-  useUserDetailsQuery,
-} from '@hooks';
+  LayoutChangeEvent,
+  Modal,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  Platform,
+  Pressable,
+  View,
+} from 'react-native';
+import Reanimated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
+import { CardContent, Fab, FreeComplimentSheet } from './components';
+import type { PendingMatchRef, Props } from './types';
 
-import { ActionModal } from './components';
-import AnimatedPicTileHeader from '../AnimatedPicTileHeader';
-import { EventEmitter } from 'events';
 import FastImage from '@d11/react-native-fast-image';
-import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
-import { PaymentInvoiceModal } from '../../monetization';
+import { colors } from '@foundation';
 import { ScrollHandlerProvider } from '@navigation/flows/PostOnboarding/providers';
 import { ScrollHandlerProviderValueContext } from '@navigation/flows/PostOnboarding/providers/ScrollHandlerProvider/ScrollHandlerProvider';
-import { ScrollView } from 'react-native-gesture-handler';
-import { colors } from '@foundation';
-import styles from './styles';
+import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
 import { useNavigation } from '@react-navigation/native';
+import { EventEmitter } from 'events';
+import { ScrollView } from 'react-native-gesture-handler';
+import { PaymentInvoiceModal } from '../../monetization';
+import AnimatedPicTileHeader from '../AnimatedPicTileHeader';
+import { ActionModal } from './components';
+import styles from './styles';
 
 export const pendingMatchCardScrollEventEmitter = new EventEmitter();
 
@@ -247,11 +248,11 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         const notVisible = povCardDimensions.y + povCardDimensions.height * 0.7;
         const minHeight = povCardDimensions.height * 0.65;
         if (offsetY > notVisible) {
-          setIsPovCardVisible(false);
+          !!isPovCardVisible && setIsPovCardVisible(false);
         } else if (contentHeight + offsetY > minHeight + povCardDimensions.y) {
-          setIsPovCardVisible(true);
+          !isPovCardVisible && setIsPovCardVisible(true);
         } else {
-          setIsPovCardVisible(false);
+          isPovCardVisible && setIsPovCardVisible(false);
         }
         const isVisible = contentHeight + offsetY < actionButtonY;
         floatingButtonOpacity.value = withTiming(isVisible ? 1 : 0, {
@@ -507,6 +508,10 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       pendingMatchCardScrollEventEmitter.emit('scrollStart');
     }, []);
 
+    const _setContentHeight = useCallback((e: LayoutChangeEvent) => {
+      setContentHeight(e.nativeEvent.layout.height);
+    }, []);
+
     return (
       <Reanimated.View
         style={[
@@ -554,7 +559,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           bounces={false}
           scrollEventThrottle={8}
           showsVerticalScrollIndicator={false}
-          onLayout={(e) => setContentHeight(e.nativeEvent.layout.height)}
+          onLayout={_setContentHeight}
           onMomentumScrollBegin={onMomentumScrollBegin}
           onMomentumScrollEnd={onMomentumScrollEnd}
           onScroll={updateScrollPercent}

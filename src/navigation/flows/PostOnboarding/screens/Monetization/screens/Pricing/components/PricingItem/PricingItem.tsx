@@ -1,20 +1,19 @@
+import { Pressable, View } from 'react-native';
 import { Show, StyledText } from '@components';
 import { colors, dimensions, gradients } from '@foundation';
-import { Baseplan } from '@types';
 import { useMemo, useState } from 'react';
-import { Pressable, View } from 'react-native';
 
+import { Baseplan } from '@types';
 import FastImage from '@d11/react-native-fast-image';
-import { useFetchInitData } from '@hooks';
-import { LinearGradient } from 'expo-linear-gradient';
-import { ScrollView } from 'react-native-gesture-handler';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import ConsumableCard from '../ConsumableCard';
 import FreePremiumCard from '../FreePremiumCard';
+import { LinearGradient } from 'expo-linear-gradient';
 import PopularChip from '../PopularChip';
 import PriceCard from '../PriceCard';
-import styles from './styles';
 import type { Props } from './types';
+import { ScrollView } from 'react-native-gesture-handler';
+import styles from './styles';
+import { useFetchInitData } from '@hooks';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const selectionText = {
   SUBSCRIPTION: { title: 'Select a subscription', metaText: '' },
@@ -191,7 +190,24 @@ const PricingItem = ({
             <View
               onLayout={(e) => setPremiumHeight(e.nativeEvent.layout.height)}
             >
-              <ConsumableCard groupType={groupType} />
+              <View
+                style={[
+                  styles.premiumImage,
+                  {
+                    height: premiumHeight,
+                    backgroundColor: colors.common.transparent,
+                  },
+                ]}
+              >
+                <FastImage
+                  resizeMode="contain"
+                  style={{ flex: 1, borderRadius: 12 }}
+                  source={{
+                    uri: selectedplan[0]?.sku?.baseplans[0]?.itemDescUrl ?? '',
+                    cache: 'immutable',
+                  }}
+                />
+              </View>
             </View>
           }
         >
