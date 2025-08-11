@@ -104,12 +104,12 @@ const getTwoXMemePendingMatches = async ({
 const getShortcutPendingMatches = async ({
   abortSignal,
   authToken,
-  after,
+  offset,
   limit = 10,
 }: GetShortcutPendingMatchedPayload) => {
   const params = new URLSearchParams({
     limit: String(limit),
-    ...(after && { after: String(after) }),
+    ...(offset && { offset: String(offset) }),
   });
   const url = `${PATH_PREFIX}/pending-match/shortcut?${params.toString()}`;
   const { data } = await fetcher<GetShortcutPendingMatchAPIResponse>(url, {

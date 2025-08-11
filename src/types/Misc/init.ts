@@ -335,6 +335,7 @@ interface UserAppConfig {
     cardShownCount: number;
   };
   shownAskAiTooltipInNewMatch: boolean;
+  shownShortcutTooltip: boolean;
 }
 
 interface Chat {

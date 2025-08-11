@@ -18,6 +18,11 @@ class MemeSwipeCountManager {
     const updatedSwipeCount = this.#swipeCount + 1;
     this.#swipeCount = updatedSwipeCount;
     primitiveStorage.set(MetaInfoStorageKeys.MemeSwipes, updatedSwipeCount);
+
+    //LOGIC FOR SHORTCUT FEATURE TOOLTIP
+    const key = MetaInfoStorageKeys.SwipeCountAfterShortcutEnable;
+    const count = primitiveStorage.getNumber(key);
+    if (count !== undefined && count < 2) primitiveStorage.set(key, count + 1);
   }
 
   static reset() {

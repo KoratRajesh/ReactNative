@@ -33,7 +33,7 @@ const ShortcutIntroCard = ({ isFirstCard }: Props) => {
     return () => progressAnim.stopAnimation();
   }, [isFirstCard, progressAnim]);
 
-  const onPressCheckOutNow = () => {
+  const onPressSeeProfiles = () => {
     // AnalyticsManager.logEvent({
     //   eventType: EventEnum.IntroProfileRating,
     //   eventName: 'Check your rating',
@@ -75,12 +75,12 @@ const ShortcutIntroCard = ({ isFirstCard }: Props) => {
             SHORTCUT
           </StyledText>
           <StyledText style={styles.infoText} variant={'h3-m'}>
-            You’ve unlocked this feature, go check them out!
+            You’ve unlocked 10 profiles, go check them out!
           </StyledText>
           <PrimaryButton
-            label="Check out now"
+            label="See 10 profiles"
             size="lg"
-            onPress={onPressCheckOutNow}
+            onPress={onPressSeeProfiles}
           />
         </View>
       </View>

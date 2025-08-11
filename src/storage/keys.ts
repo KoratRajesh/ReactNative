@@ -82,4 +82,5 @@ export enum MetaInfoStorageKeys {
   MemesExhaustedEventDate = 'meta.memesExhaustedEventDate',
   Memes2xExhaustedEventDate = 'meta.Memes2xExhaustedEventDate',
   Memes2xProfileExhaustedEventDate = 'meta.Memes2xProfileExhaustedEventDate',
+  ShortcutTooltipShown = 'meta.shortcutTooltipShown',
 }

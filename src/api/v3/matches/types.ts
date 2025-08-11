@@ -16,7 +16,7 @@ export interface GetPendingMatchedPayload {
 export type GetShortcutPendingMatchedPayload = {
   abortSignal?: AbortSignal;
   authToken: string;
-  after?: number;
+  offset?: number;
   limit?: number;
 };
 

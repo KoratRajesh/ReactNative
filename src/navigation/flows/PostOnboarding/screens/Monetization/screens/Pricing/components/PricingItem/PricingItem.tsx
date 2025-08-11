@@ -38,7 +38,7 @@ const selectionText = {
     highlightedText: '',
   },
   SHORTCUT_PROFILE: {
-    title: 'Select numbers of profile',
+    title: 'Select a quantity',
     metaText: '',
     highlightedText: '',
   },
