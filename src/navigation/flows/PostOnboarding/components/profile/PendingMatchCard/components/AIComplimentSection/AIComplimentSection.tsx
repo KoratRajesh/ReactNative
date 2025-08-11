@@ -1,19 +1,23 @@
+import { BaseButton, RefreshIcon, Show, StyledText } from '@components';
 import { Dimensions, StyleSheet, View } from 'react-native';
-import { PrimaryButton, Show, StyledText } from '@components';
 
-import { AIResponseLoadingContainer } from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/components/AIDatingCoach/DatingCoachResponseBottomSheet/Components';
 import { BlurView } from 'expo-blur';
+import Bullets from '@components/oasis/Carousel/Bullets';
 import FastImage from '@d11/react-native-fast-image';
 import { colors } from '@foundation';
 import { convertBase100ToHex } from '@utils';
+import { useSharedValue } from 'react-native-reanimated';
 
+const CONTAINER_BG_COLOR = '#1818183D';
+const DIVIDER_COLOR = '#2F583D';
 const AIComplimentSection = ({
   matchAge,
   matchName,
   matchProfilePhoto,
   isVerified,
 }) => {
-  const CONTAINER_BG_COLOR = '#1818183D';
+  const sharedActiveIndex = useSharedValue(0);
+
   return (
     <View
       style={{
@@ -69,24 +73,13 @@ const AIComplimentSection = ({
           />
         </Show>
       </View>
-      <AIResponseLoadingContainer />
+
       <View
         style={{
           borderRadius: 16,
         }}
       >
-        <BlurView
-          intensity={100}
-          tint="default"
-          style={{
-            borderTopLeftRadius: 16,
-            borderTopRightRadius: 16,
-            borderBottomLeftRadius: 16,
-            borderBottomRightRadius: 16,
-            overflow: 'hidden',
-            width: Dimensions.get('window').width - 40,
-          }}
-        >
+        <BlurView intensity={100} style={styles.blurContainer} tint="default">
           <View
             style={{
               flexDirection: 'row',
@@ -105,6 +98,37 @@ const AIComplimentSection = ({
             </StyledText>
           </View>
           <View
+            style={{
+              gap: 12,
+              alignItems: 'center',
+              backgroundColor: colors.common.white + convertBase100ToHex(80),
+              padding: 4,
+            }}
+          >
+            <StyledText
+              style={{
+                textAlign: 'center',
+              }}
+            >{`Oh you like diljit as well! Wanna be my fsfjkkaslfj to my sjdkasj kdjkas `}</StyledText>
+            <Bullets
+              activeIndex={sharedActiveIndex}
+              color={colors.primary.yaleBlue}
+              count={3}
+            />
+            <View style={styles.divider} />
+            <View style={styles.retryContainer}>
+              <RefreshIcon color={colors.primary.yaleBlue} size={20} />
+              <StyledText
+                style={{
+                  color: colors.primary.yaleBlue,
+                }}
+              >
+                Retry
+              </StyledText>
+              <BaseButton label="Use this" size="sm" onPress={() => {}} />
+            </View>
+          </View>
+          {/* <View
             style={{
               backgroundColor: colors.common.white + convertBase100ToHex(80),
               padding: 12,
@@ -126,19 +150,11 @@ const AIComplimentSection = ({
                 onPress={() => {}}
               />
             </View>
-          </View>
+          </View> */}
         </BlurView>
+        {/* <LoadingContainer /> */}
       </View>
-      <View
-        style={{
-          backgroundColor: CONTAINER_BG_COLOR,
-          padding: 12,
-          borderRadius: 12,
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 8,
-        }}
-      >
+      <View style={styles.infoContainer}>
         <FastImage
           source={require('@images/meme-swipe-screen/bulb.webp')}
           style={{
@@ -151,5 +167,38 @@ const AIComplimentSection = ({
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  blurContainer: {
+    borderBottomLeftRadius: 16,
+    borderBottomRightRadius: 16,
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
+    overflow: 'hidden',
+    width: Dimensions.get('window').width - 40,
+  },
+  divider: {
+    backgroundColor: DIVIDER_COLOR,
+    height: 1,
+    width: '100%',
+  },
+  infoContainer: {
+    alignItems: 'center',
+    backgroundColor: CONTAINER_BG_COLOR,
+    borderRadius: 12,
+    flexDirection: 'row',
+    gap: 8,
+    padding: 12,
+  },
+  retryContainer: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 8,
+    justifyContent: 'flex-end',
+    marginBottom: 12,
+    padding: 8,
+    width: '100%',
+  },
+});
 
 export default AIComplimentSection;
