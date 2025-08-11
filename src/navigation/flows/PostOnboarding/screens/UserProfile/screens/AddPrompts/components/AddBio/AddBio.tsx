@@ -38,6 +38,7 @@ const AddBio = ({
   initialAnswer,
   onTipsClick,
   showFeedbackButton = false,
+  isOnboarding,
 }: AnswerFormProps) => {
   const selectedPrompt = 'Bio';
   const bioTipsSheetRef = useRef<BottomSheetRef>(null);
@@ -244,6 +245,7 @@ const AddBio = ({
               aiFeedback={aiFeedback}
               getFeedback={getFeedback}
               isFeedbackLoading={isFeedbackLoading}
+              isOnboarding={isOnboarding}
               prompt={selectedPrompt}
               response={bioText}
               showFeedbackButton={showFeedbackButton}

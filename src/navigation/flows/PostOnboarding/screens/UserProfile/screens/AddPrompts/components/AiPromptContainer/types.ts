@@ -3,4 +3,5 @@ export type Props = {
   prompt: string;
   response: string;
   onPressUseThis: () => void;
+  isOnboarding?: boolean;
 };
