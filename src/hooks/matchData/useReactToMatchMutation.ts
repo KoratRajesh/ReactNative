@@ -7,6 +7,7 @@ import {
 } from '@utils';
 import {
   PendingMatchQueryData,
+  ShortcutProfilesQueryData,
   SYFiltersData,
   useAuth,
   useFetchInitData,
@@ -113,6 +114,33 @@ const useReactToMatchMutation = ({
     }));
   };
 
+  const updateShortcutMatches = (matchId: number) => {
+    queryClient.setQueryData<ShortcutProfilesQueryData>(
+      QueryKeyGenerator.ShortcutPendingMatches(),
+      (oldData) => {
+        if (!oldData) return oldData;
+        return {
+          ...oldData,
+          pages: oldData.pages.map((page) => {
+            const filteredPending = page.pendingMatchList.filter(
+              (match) => match.otherUserProfile.userId !== matchId
+            );
+            const removedCount =
+              page.pendingMatchList.length - filteredPending.length;
+            return {
+              ...page,
+              pendingMatchList: filteredPending,
+              pendingMatchesTotalCount: Math.max(
+                0,
+                page.pendingMatchesTotalCount - removedCount
+              ),
+            };
+          }),
+        };
+      }
+    );
+  };
+
   const updateSchmoozedYouData = (matchId: number, isVerified: boolean) => {
     queryClient.setQueryData<SchmoozedYouMatchesV2QueryData>(
       QueryKeyGenerator.SchmoozedYouBucketedMatches(),
@@ -197,7 +225,9 @@ const useReactToMatchMutation = ({
     },
 
     onMutate: (variables) => {
-      if (variables.payload.screenType === 'PENDING_MATCH') {
+      if (variables.payload.screenType === 'SHORTCUT') {
+        updateShortcutMatches(variables.matchId);
+      } else if (variables.payload.screenType === 'PENDING_MATCH') {
         primitiveStorage.delete(MetaInfoStorageKeys.MatchRecData);
         primitiveStorage.delete(MetaInfoStorageKeys.MatchRecTimestamp);
         updateMatchesCache('PENDING_MATCH', 'pendingMatches', variables);

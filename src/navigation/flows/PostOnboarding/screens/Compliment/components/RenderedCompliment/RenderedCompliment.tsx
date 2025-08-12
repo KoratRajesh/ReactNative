@@ -18,7 +18,11 @@ import PovMemes from '../PovMemes';
 import Prompt from '../Prompt';
 import type { Props } from './types';
 
-const RenderedComponent = ({ initialParams, profileID }: Props) => {
+const RenderedComponent = ({
+  initialParams,
+  profileID,
+  userProfile,
+}: Props) => {
   const { data: initData } = useFetchInitData();
   const { data: localComplimentData } = useLocalComplimentData();
   const { data: matchList } = usePendingMatches({
@@ -30,7 +34,7 @@ const RenderedComponent = ({ initialParams, profileID }: Props) => {
     if (matchList && matchList.length > 0) {
       return matchList[0];
     }
-
+    if (userProfile) return userProfile;
     if (profileID) {
       const twoXMemePendingMatches =
         queryClient.getQueryData<TwoXMemeMatchQueryData>(
@@ -46,7 +50,7 @@ const RenderedComponent = ({ initialParams, profileID }: Props) => {
     }
 
     return null;
-  }, [matchList, profileID]);
+  }, [matchList, userProfile, profileID]);
 
   const selectedSection = useMemo(
     () => localComplimentData?.currentCompliment.id ?? 'PHOTO_DUMP',

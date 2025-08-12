@@ -13,7 +13,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { colors } from '@foundation';
 import { convertBase100ToHex } from '@utils';
 import styles from './styles';
-import { usePaginatedMemeInsightsQuery, useUserDetailsQuery } from '@hooks';
+import { useFetchInitData, usePaginatedMemeInsightsQuery } from '@hooks';
 import { useMemo, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -27,10 +27,10 @@ const InsightIntroduction = ({
   onPressInsightTab?: () => void;
 }) => {
   const { top } = useSafeAreaInsets();
-  const { data: userInfo } = useUserDetailsQuery();
-  const isMale = useMemo(() => {
-    return userInfo?.gender === 'Male';
-  }, [userInfo?.gender]);
+  const { data: intiData } = useFetchInitData();
+  const shortcutTabVisible = useMemo(() => {
+    return intiData?.userAppConfig.shortcutTabVisible;
+  }, [intiData?.userAppConfig.shortcutTabVisible]);
 
   const { data: insights } = usePaginatedMemeInsightsQuery({
     insights_type: 'ALL',
@@ -108,7 +108,7 @@ const InsightIntroduction = ({
     <View style={styles.wrapper}>
       <Pressable style={styles.backgroundWrapper} onPress={onClose} />
       <Show
-        when={isMale}
+        when={shortcutTabVisible}
         fallback={
           <View style={styles.innerWrap}>
             {insightInfo()}

@@ -9,6 +9,12 @@ import { getShortcutPendingMatches } from '@api';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from '../auth';
 
+type APIResponse = Awaited<ReturnType<typeof getShortcutPendingMatches>>;
+export type ShortcutProfilesQueryData = {
+  pageParams: unknown[];
+  pages: APIResponse[];
+};
+
 const usePaginatedShortcutMatchQuery = () => {
   const { isSignedIn } = useSignInStatus();
   const authToken = useAuth((auth) => auth.token);

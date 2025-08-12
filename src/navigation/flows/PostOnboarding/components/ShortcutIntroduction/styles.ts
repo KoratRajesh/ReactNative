@@ -20,7 +20,6 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   toolTipWrapper: {
-    // backgroundColor: colors.red,
     left: paddingLeft,
     position: 'absolute',
   },

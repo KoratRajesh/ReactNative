@@ -8,7 +8,13 @@ const bg_color = 'rgba(91, 91, 91, 0.35)';
 const styles = StyleSheet.create({
   arcWrap: {
     height: dimensions[14],
+    position: 'absolute',
     width: '100%',
+  },
+  blurListWrap: {
+    paddingBottom: dimensions[5],
+    paddingHorizontal: dimensions[5],
+    paddingTop: dimensions[5],
   },
   blurredImage: {
     borderBottomLeftRadius: dimensions[3],
@@ -35,8 +41,8 @@ const styles = StyleSheet.create({
   },
   cardWrapper: {
     aspectRatio: 3 / 4,
-    // borderRadius: showBlurred ? 12 : 16,
     borderRadius: 16,
+    justifyContent: 'center',
     overflow: 'hidden',
   },
   chipText: { color: colors.monoVariants.chillGrey_5 },
@@ -86,15 +92,18 @@ const styles = StyleSheet.create({
     right: 0,
     top: 0,
   },
-  infoHeader: {
-    gap: dimensions[3],
-    paddingBottom: dimensions[2],
-    paddingHorizontal: dimensions[5],
-    paddingTop: dimensions[3],
-  },
-  infoHeaderText: { color: colors.typography.onyx, textAlign: 'center' },
-  infoText: {
+  infoHeaderText: {
     color: colors.typography.vampireBlack,
+    paddingHorizontal: dimensions[5],
+    textAlign: 'center',
+  },
+  infoHeaderWrap: {
+    gap: dimensions[4],
+    paddingBottom: dimensions[2],
+    paddingTop: dimensions[4],
+  },
+  infoText: {
+    color: colors.typography.onyx,
     textAlign: 'center',
   },
   infoWrap: {
@@ -125,6 +134,7 @@ const styles = StyleSheet.create({
   listHeaderIcon: { aspectRatio: 1, height: 20 },
   listSeparator: { height: 24 },
   listWrap: {
+    paddingBottom: dimensions[5],
     paddingHorizontal: dimensions[5],
   },
   lockIconWrap: {
@@ -132,9 +142,8 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     backgroundColor: colors.common.black + convertBase100ToHex(35),
     borderRadius: borderRadii.full,
-    padding: 8,
+    padding: 10,
     position: 'absolute',
-    top: '40%',
   },
   matchRecToolTip: {
     aspectRatio: 1,
@@ -146,6 +155,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   nameText: { color: colors.common.white },
+  notifyMeWrap: { alignSelf: 'center', width: 180 },
   profileImage: {
     height: '100%',
     width: '100%',

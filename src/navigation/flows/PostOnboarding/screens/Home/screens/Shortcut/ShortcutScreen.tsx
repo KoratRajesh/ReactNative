@@ -20,7 +20,14 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import styles from './styles';
-import { View, FlatList, Image, Modal, Pressable } from 'react-native';
+import {
+  View,
+  FlatList,
+  Image,
+  Modal,
+  Pressable,
+  RefreshControl,
+} from 'react-native';
 import { getAge } from '@utils';
 import { PurchasableGroupTypes } from '@types';
 import { ShortcutPurchaseSuccess } from './components';
@@ -28,7 +35,7 @@ import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components
 import { useFetchInitData, usePaginatedShortcutMatchQuery } from '@hooks';
 import { MatchProfile } from '@api/v3/matches/types';
 import { useNavigation } from '@react-navigation/native';
-import { ShortcutScreenNavigationProp } from './types';
+import { IntroProps, ShortcutScreenNavigationProp } from './types';
 import AnimatedLottieView from 'lottie-react-native';
 
 const height = 20;
@@ -47,22 +54,33 @@ const ShortcutScreen = () => {
     return configData?.isEligibleForShortcut ?? false;
   }, [configData?.isEligibleForShortcut]);
 
+  const isShortcutMatchAvailable: boolean = useMemo(() => {
+    return configData?.isShortcutMatchAvailable ?? false;
+  }, [configData?.isShortcutMatchAvailable]);
+
   return (
     <ScreenFrame>
-      <Show fallback={<ShortcutIntroView />} when={isEligibleForShortcut}>
+      <Show
+        when={isEligibleForShortcut || !isShortcutMatchAvailable}
+        fallback={
+          <ShortcutIntroView matchAvailable={isShortcutMatchAvailable} />
+        }
+      >
         <ShortcutProfilesScreen />
       </Show>
     </ScreenFrame>
   );
 };
 
-const ShortcutIntroView = () => {
+const ShortcutIntroView = ({ matchAvailable }: IntroProps) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
   const translateY = useSharedValue(-height);
 
   const [showSwipeInfo, setShowSwipeInfo] = useState(false);
-  const onPressSeeProfiles = () => {
+  const onPressNotifyMe = () => {};
+
+  const onPressGetProfiles = () => {
     setShowSwipeInfo(true);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     translateY.value = withTiming(showSwipeInfo ? -height : 0, {
@@ -106,39 +124,61 @@ const ShortcutIntroView = () => {
           style={styles.shortcutCenterLogo}
         />
       </View>
-      <View style={styles.infoWrap}>
-        <View style={styles.titleInfo}>
-          <StyledText style={styles.introducing} variant={'b1'}>
-            Introducing
+      <Show
+        when={matchAvailable}
+        fallback={
+          <View style={styles.infoWrap}>
+            <StyledText style={styles.infoHeaderText} variant={'h2'}>
+              You’re out of Shortcuts
+            </StyledText>
+            <StyledText style={styles.infoText}>
+              Swipe more memes to unlock fresh profiles that match your vibe
+            </StyledText>
+            <View style={styles.notifyMeWrap}>
+              <PrimaryButton
+                borderWidth={0}
+                isDisabled={showSwipeInfo}
+                label="Notify me"
+                onPress={onPressNotifyMe}
+              />
+            </View>
+          </View>
+        }
+      >
+        <View style={styles.infoWrap}>
+          <View style={styles.titleInfo}>
+            <StyledText style={styles.introducing} variant={'b1'}>
+              Introducing
+            </StyledText>
+            <GradientText
+              gradientColors={['#0E5E91', '#0D3B5C']}
+              style={styles.gradientText}
+              variant={'h-bold'}
+            >
+              SHORTCUT
+            </GradientText>
+          </View>
+          <StyledText style={styles.infoHeaderText} variant={'h2-r'}>
+            Skip the meme swiping. Directly see profile suggestions
           </StyledText>
-          <GradientText
-            gradientColors={['#0E5E91', '#0D3B5C']}
-            style={styles.gradientText}
-            variant={'h-bold'}
-          >
-            SHORTCUT
-          </GradientText>
+          <View style={styles.getProfilesWrap}>
+            <PrimaryButton
+              borderWidth={0}
+              isDisabled={showSwipeInfo}
+              label="Get profiles now"
+              size="md"
+              onPress={onPressGetProfiles}
+            />
+            <Animated.View style={animatedStyle}>
+              <Show when={showSwipeInfo}>
+                <StyledText style={styles.swipeMore} variant="b2-i">
+                  Swipe some more memes to unlock this feature!
+                </StyledText>
+              </Show>
+            </Animated.View>
+          </View>
         </View>
-        <StyledText style={styles.infoText} variant={'h2-r'}>
-          You’ve unlocked 10 profiles, go check them out!
-        </StyledText>
-        <View style={styles.getProfilesWrap}>
-          <PrimaryButton
-            borderWidth={0}
-            isDisabled={showSwipeInfo}
-            label="See 10 profiles"
-            size="md"
-            onPress={onPressSeeProfiles}
-          />
-          <Animated.View style={animatedStyle}>
-            <Show when={showSwipeInfo}>
-              <StyledText style={styles.swipeMore} variant="b2-i">
-                Swipe some more memes to unlock this feature!
-              </StyledText>
-            </Show>
-          </Animated.View>
-        </View>
-      </View>
+      </Show>
     </View>
   );
 };
@@ -154,27 +194,29 @@ const ShortcutProfilesScreen = () => {
   const navigation = useNavigation<ShortcutScreenNavigationProp>();
 
   const {
-    // refetch: refetchProfiles,
+    refetch: refetchProfiles,
     data: profilesList,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
+    isRefetching,
   } = usePaginatedShortcutMatchQuery();
 
-  // const showBlurred: boolean = useMemo(() => {
-  //   const data = profilesList?.pages;
-  //   if (!data) return false;
-  //   return data[data.length - 1].showBlurred;
-  // }, [profilesList]);
-  const showBlurred: boolean = useMemo(() => {
-    const data = profilesList?.pages;
-    if (!data) return false;
-    return data[data.length - 1].showBlurred;
+  const blurredData: string[] = useMemo(() => {
+    if (!profilesList?.pages?.length) return [];
+    return profilesList.pages.flatMap((page) => page.blurredPhotos ?? []);
   }, [profilesList]);
 
   const filteredData: MatchProfile[] = useMemo(() => {
     if (!profilesList?.pages?.length) return [];
-    return profilesList.pages.flatMap((page) => page.pendingMatchList ?? []);
+    const seen = new Set<number>();
+    return profilesList.pages
+      .flatMap((p) => p.pendingMatchList ?? [])
+      .filter(
+        (m) =>
+          !seen.has(m.otherUserProfile.userId) &&
+          seen.add(m.otherUserProfile.userId)
+      );
   }, [profilesList]);
 
   const totalProfiles: number = useMemo(() => {
@@ -184,7 +226,6 @@ const ShortcutProfilesScreen = () => {
   }, [profilesList]);
 
   const renderHeader = () => {
-    if (showBlurred) return null;
     return (
       <View style={styles.listHeader}>
         <FastImage
@@ -242,12 +283,12 @@ const ShortcutProfilesScreen = () => {
   };
 
   const onPressProfile = (item: MatchProfile) => {
-    //TODO: check condition
     navigation.navigate('MatchSuggestion', {
       type: 'pending',
       parent: 'meme-swipe',
-      item: item,
+      userProfile: item,
     });
+    //TODO: check condition
     // navigation.navigate('ReactToMatch', {
     //   from: 'shortcut',
     //   item: item,
@@ -261,6 +302,23 @@ const ShortcutProfilesScreen = () => {
     }
   };
 
+  const renderImages = ({ item }: { item: string }) => {
+    return (
+      <View style={styles.cardWrapper}>
+        <Image
+          blurRadius={40}
+          style={styles.blurredImage}
+          source={{
+            uri: item,
+          }}
+        />
+        <View style={styles.lockIconWrap}>
+          <LockIcon size={20} />
+        </View>
+      </View>
+    );
+  };
+
   const renderItem = ({ item }: { item: MatchProfile }) => {
     const distance = item.matchDetails?.distance;
     const pronouns = item.otherUserProfile?.pronouns;
@@ -271,7 +329,8 @@ const ShortcutProfilesScreen = () => {
       <PronounChip key={item} pronoun={item} />
     ));
     const photoUrl = item?.otherUserProfile?.userMedia[0]?.photoUrl ?? '';
-    const showTag = true;
+
+    const showTag = false;
     const isSuperLiked = true;
     const isCompliment = false;
     const tagTitle = 'Complimented you!'; //Supervibed you! //Schmoozed you!
@@ -281,110 +340,90 @@ const ShortcutProfilesScreen = () => {
         style={styles.cardWrapper}
         onPress={() => onPressProfile(item)}
       >
-        <Show
-          when={!showBlurred}
-          fallback={
-            <>
-              <Image
-                blurRadius={40}
-                style={styles.blurredImage}
-                source={{
-                  uri: photoUrl,
-                }}
-              />
-              <View style={styles.lockIconWrap}>
-                <LockIcon size={20} />
-              </View>
-            </>
-          }
-        >
-          <View>
-            <FastImage
-              resizeMode="contain"
-              style={styles.profileImage}
-              source={{
-                uri: photoUrl,
-              }}
+        <View>
+          <FastImage
+            resizeMode="contain"
+            style={styles.profileImage}
+            source={{
+              uri: photoUrl,
+            }}
+          />
+          <View style={styles.imageOverlay}>
+            <LinearGradient
+              colors={gradientColors}
+              locations={[0, 0.11, 0.21, 0.28, 1]}
+              style={styles.gradient}
             />
-            <View style={styles.imageOverlay}>
-              <LinearGradient
-                colors={gradientColors}
-                locations={[0, 0.11, 0.21, 0.28, 1]}
-                style={styles.gradient}
-              />
-              <View style={styles.profileInfoWrap}>
-                <View style={styles.nameMatchInfo}>
-                  <StyledText style={styles.nameText} variant="h3">
-                    {nameAge}
-                  </StyledText>
-                  <StyledText style={styles.matchText}>
-                    {`${item?.matchDetails?.humorMatchPercentage ?? 0}% match`}
-                  </StyledText>
-                </View>
-                <View style={styles.pronounWrapper}>
-                  {renderedPronouns}
-                  <Show
-                    when={distance ? distance <= 10 && distance >= 0 : false}
-                  >
-                    <PronounChip pronoun={`< ${distance} km away`} />
-                  </Show>
-                </View>
+            <View style={styles.profileInfoWrap}>
+              <View style={styles.nameMatchInfo}>
+                <StyledText style={styles.nameText} variant="h3">
+                  {nameAge}
+                </StyledText>
+                <StyledText style={styles.matchText}>
+                  {`${item?.matchDetails?.humorMatchPercentage ?? 0}% match`}
+                </StyledText>
               </View>
-              <Show when={showTag}>
-                <View style={styles.schmoozedYouTag}>
-                  <LinearGradient
-                    style={styles.gradientBg}
-                    colors={
-                      isCompliment || isSuperLiked
-                        ? ['#0C6267', '#05252C']
-                        : ['#5FD8A0', '#5FD8A0']
-                    }
-                  />
-                  <Show
-                    when={isSuperLiked}
-                    fallback={
-                      <Show
-                        when={isCompliment}
-                        fallback={
-                          <AnimatedLottieView
-                            autoPlay
-                            loop
-                            source={require('@assets/lottie/match-recommendation/sy-nudge.json')}
-                            speed={0.65}
-                            style={styles.matchRecToolTip}
-                          />
-                        }
-                      >
-                        <FastImage
-                          resizeMode="contain"
-                          source={require('@images/common/Thunder3D.webp')}
-                          style={{ height: 16, aspectRatio: 1 }}
-                        />
-                      </Show>
-                    }
-                  >
-                    <FastImage
-                      resizeMode="contain"
-                      source={require('@images/common/YellowStar.webp')}
-                      style={{ height: 16, aspectRatio: 1 }}
-                    />
-                  </Show>
-                  <StyledText
-                    variant="b2-b"
-                    style={{
-                      color:
-                        isCompliment || isSuperLiked
-                          ? colors.background.tidalGreen
-                          : colors.typography.vampireBlack,
-                    }}
-                  >
-                    {tagTitle}
-                  </StyledText>
-                </View>
-              </Show>
+              <View style={styles.pronounWrapper}>
+                {renderedPronouns}
+                <Show when={distance ? distance <= 10 && distance >= 0 : false}>
+                  <PronounChip pronoun={`< ${distance} km away`} />
+                </Show>
+              </View>
             </View>
+            <Show when={showTag}>
+              <View style={styles.schmoozedYouTag}>
+                <LinearGradient
+                  style={styles.gradientBg}
+                  colors={
+                    isCompliment || isSuperLiked
+                      ? ['#0C6267', '#05252C']
+                      : ['#5FD8A0', '#5FD8A0']
+                  }
+                />
+                <Show
+                  when={isSuperLiked}
+                  fallback={
+                    <Show
+                      when={isCompliment}
+                      fallback={
+                        <AnimatedLottieView
+                          autoPlay
+                          loop
+                          source={require('@assets/lottie/match-recommendation/sy-nudge.json')}
+                          speed={0.65}
+                          style={styles.matchRecToolTip}
+                        />
+                      }
+                    >
+                      <FastImage
+                        resizeMode="contain"
+                        source={require('@images/common/Thunder3D.webp')}
+                        style={{ height: 16, aspectRatio: 1 }}
+                      />
+                    </Show>
+                  }
+                >
+                  <FastImage
+                    resizeMode="contain"
+                    source={require('@images/common/YellowStar.webp')}
+                    style={{ height: 16, aspectRatio: 1 }}
+                  />
+                </Show>
+                <StyledText
+                  variant="b2-b"
+                  style={{
+                    color:
+                      isCompliment || isSuperLiked
+                        ? colors.background.tidalGreen
+                        : colors.typography.vampireBlack,
+                  }}
+                >
+                  {tagTitle}
+                </StyledText>
+              </View>
+            </Show>
           </View>
-        </Show>
+        </View>
       </Pressable>
     );
   };
@@ -408,8 +447,12 @@ const ShortcutProfilesScreen = () => {
             </View>
           </Show>
         </View>
-        <Show when={showBlurred}>
-          <View style={styles.infoHeader}>
+        <Show when={totalProfiles === 0}>
+          <View style={styles.infoHeaderWrap}>
+            <LinearGradient
+              colors={['#EDF6FF', '#B5DDF7']}
+              style={styles.topGradientBg}
+            />
             <FastImage
               resizeMode="contain"
               source={require('@images/shortcut/purchase-shortcut.webp')}
@@ -428,18 +471,56 @@ const ShortcutProfilesScreen = () => {
             </View>
           </View>
         </Show>
-        <FlatList
-          ItemSeparatorComponent={() => <View style={styles.listSeparator} />}
-          ListFooterComponent={renderFooter}
-          ListHeaderComponent={renderHeader}
-          contentContainerStyle={styles.listWrap}
-          data={filteredData}
-          keyExtractor={(item, index) => `${item}-${index}`}
-          renderItem={renderItem}
-          showsVerticalScrollIndicator={false}
-          onEndReached={loadMore}
-          onEndReachedThreshold={0.8}
-        />
+        <Show
+          when={totalProfiles > 0}
+          fallback={
+            <View>
+              <FlatList
+                contentContainerStyle={styles.blurListWrap}
+                data={blurredData}
+                keyExtractor={(item, index) => `${item}-${index}`}
+                renderItem={renderImages}
+                showsVerticalScrollIndicator={false}
+                ItemSeparatorComponent={() => (
+                  <View style={styles.listSeparator} />
+                )}
+              />
+              <View style={styles.arcWrap}>
+                <Svg
+                  height="100%"
+                  preserveAspectRatio="none"
+                  viewBox="0 0 1 1"
+                  width="100%"
+                >
+                  <Path
+                    d="M 0,0 H 1 V 1 H 0 Z M 0,1 Q 0.5,0 1,1 Z"
+                    fill={'#B6DDF7'}
+                    fillRule="evenodd"
+                  />
+                </Svg>
+              </View>
+            </View>
+          }
+        >
+          <FlatList
+            ItemSeparatorComponent={() => <View style={styles.listSeparator} />}
+            ListFooterComponent={renderFooter}
+            ListHeaderComponent={renderHeader}
+            contentContainerStyle={styles.listWrap}
+            data={filteredData}
+            keyExtractor={(item, index) => `${item}-${index}`}
+            renderItem={renderItem}
+            showsVerticalScrollIndicator={false}
+            refreshControl={
+              <RefreshControl
+                refreshing={isRefetching}
+                onRefresh={refetchProfiles}
+              />
+            }
+            onEndReached={loadMore}
+            onEndReachedThreshold={0.6}
+          />
+        </Show>
       </View>
       <Modal
         statusBarTranslucent

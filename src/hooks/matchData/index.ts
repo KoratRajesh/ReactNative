@@ -28,3 +28,4 @@ export * from './useLocalComplimentData';
 export * from './useLocalPremiumIntervention';
 export * from './useSchmoozedYouCache';
 export * from './useFetchSYFilters';
+export * from './usePaginatedShortcutMatchQuery';

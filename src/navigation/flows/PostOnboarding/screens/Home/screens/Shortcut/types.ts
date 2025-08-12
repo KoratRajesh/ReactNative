@@ -12,3 +12,7 @@ type Props = CompositeScreenProps<
 type ShortcutScreenNavigationProp = Props['navigation'];
 
 export type { ShortcutScreenNavigationProp, Props };
+
+export interface IntroProps {
+  matchAvailable: boolean;
+}

@@ -2728,11 +2728,8 @@ const PostOnboardingFlow = () => {
                 showModal: true,
                 title: interventionData.modal_meta.title,
               });
-            } else if (
-              interventionData.type === 'SHORTCUT_MATCH' &&
-              interventionData.subtype === 'UPDATED'
-            ) {
-              shortcutActivity();
+            } else if (interventionData.type === 'SHORTCUT_MATCH') {
+              shortcutActivity(interventionData.subtype === 'CREATED');
             } else if (
               interventionData.type === 'ENGAGEMENT' &&
               interventionData.subtype === 'FREE_COMPLIMENT'
@@ -2898,46 +2895,61 @@ const PostOnboardingFlow = () => {
   );
 
   //Shortcut Logic Start
+  useEffect(() => {
+    const isVisible = configData?.userAppConfig.shortcutTabVisible;
+    if (!isVisible && configData?.isShortcutMatchAvailable) {
+      initMutate({ shortcutTabVisible: true });
+    }
+  }, [
+    configData?.isShortcutMatchAvailable,
+    configData?.userAppConfig.shortcutTabVisible,
+    initMutate,
+  ]);
+
   const { refetch: refetchProfiles } = usePaginatedShortcutMatchQuery();
   const { refetch: refetchProducts } = useFetchProducts({});
-
-  const shortcutActivity = () => {
-    primitiveStorage.set(MetaInfoStorageKeys.ShortcutTooltipShown, false);
+  const shortcutActivity = (isForCreate: boolean) => {
     refetchProducts();
     refetchProfiles();
-    const shortcutIntroCard: MemeSwipeableItem = {
-      id: -16,
-      hasAudio: false,
-      meta: '',
-      score: 0,
-      type: 'image',
-      tags: [],
-      bucket: 'shortcut_intro_card',
-      thumbnailUrl: '',
-      blurhash: '',
-      contentUrl: '',
-      isLastItem: false,
-      shareThumbnailUrl: '',
-      shareUrl: '',
-      isPromo: false,
-    };
-    client.setQueryData(
-      QueryKeyGenerator.SwipeableMemes(),
-      (oldData: SwipeableContentQueryData) => {
-        if (!oldData) return oldData;
-        const updatedList = oldData.list.filter(
-          (item) => item.bucket !== 'shortcut_intro_card'
-        );
-        return {
-          ...oldData,
-          list: [shortcutIntroCard, ...updatedList],
-        };
-      }
-    );
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.freeComplimentCard,
-    //   eventName: 'Appeared',
-    // });
+    if (isForCreate) {
+      primitiveStorage.set(
+        MetaInfoStorageKeys.SwipeCountAfterShortcutEnable,
+        0
+      );
+      const shortcutIntroCard: MemeSwipeableItem = {
+        id: -16,
+        hasAudio: false,
+        meta: '',
+        score: 0,
+        type: 'image',
+        tags: [],
+        bucket: 'shortcut_intro_card',
+        thumbnailUrl: '',
+        blurhash: '',
+        contentUrl: '',
+        isLastItem: false,
+        shareThumbnailUrl: '',
+        shareUrl: '',
+        isPromo: false,
+      };
+      client.setQueryData(
+        QueryKeyGenerator.SwipeableMemes(),
+        (oldData: SwipeableContentQueryData) => {
+          if (!oldData) return oldData;
+          const updatedList = oldData.list.filter(
+            (item) => item.bucket !== 'shortcut_intro_card'
+          );
+          return {
+            ...oldData,
+            list: [shortcutIntroCard, ...updatedList],
+          };
+        }
+      );
+      // AnalyticsManager.logEvent({
+      //   eventType: EventEnum.freeComplimentCard,
+      //   eventName: 'Appeared',
+      // });
+    }
   };
   //Shortcut Logic End
 

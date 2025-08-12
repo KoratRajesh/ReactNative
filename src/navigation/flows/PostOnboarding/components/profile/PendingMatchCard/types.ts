@@ -37,6 +37,7 @@ export interface Props {
   show2xBlocker?: boolean;
   onSupervibePress?: () => void;
   profileID?: number;
+  forShortcut?: boolean;
 }
 
 export type PendingMatchRef = {

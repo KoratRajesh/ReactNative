@@ -80,6 +80,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       show2xBlocker,
       onSupervibePress,
       profileID,
+      forShortcut = false,
     },
     ref
   ) => {
@@ -570,6 +571,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           <CardContent
             backgroundTime={backgroundTime}
             data={data}
+            forShortcut={forShortcut}
             isPovCardVisible={isPovCardVisible}
             matchType={matchType}
             openUgcSheet={openUgcSheet}

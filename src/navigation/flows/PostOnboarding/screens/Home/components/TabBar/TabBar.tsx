@@ -1,7 +1,7 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { FC, useMemo } from 'react';
 import { Pressable, View, ViewStyle } from 'react-native';
-import { useAIBotFeatureQuery, useUserDetailsQuery } from '@hooks';
+import { useAIBotFeatureQuery, useFetchInitData } from '@hooks';
 
 import BotIcon from '../BotIcon';
 import ChatIcon from '../ChatIcon';
@@ -30,10 +30,10 @@ const BUTTON_HEIGHT = dimensions[8];
 const TabBar = ({ navigation, state }: Props) => {
   const { data } = useAIBotFeatureQuery({});
 
-  const { data: userInfo } = useUserDetailsQuery();
-  const isMale = useMemo(() => {
-    return userInfo?.gender === 'Male';
-  }, [userInfo?.gender]);
+  const { data: intiData } = useFetchInitData();
+  const shortcutTabVisible = useMemo(() => {
+    return intiData?.userAppConfig.shortcutTabVisible;
+  }, [intiData?.userAppConfig.shortcutTabVisible]);
 
   const { bottom } = useSafeAreaInsets();
   const footerStyle: ViewStyle = {
@@ -163,7 +163,7 @@ const TabBar = ({ navigation, state }: Props) => {
     currentIndex === index && !getCurrentAIBotScreen(index);
 
   if (isOnReactToMatch) return null;
-  if (isMale) {
+  if (shortcutTabVisible) {
     // Tabs: MemeSwipe, Shortcut, SchmoozedYou, AIBot, ChatList (AIBot is at index 3)
     if (isOnAIBot(3)) return null;
   } else {

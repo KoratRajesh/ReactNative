@@ -108,6 +108,7 @@ type PostOnboardingFlowStackParamList = {
     memes?: MatchUgcMemes[];
     startTime: number;
     profileID?: number;
+    userProfile?: MatchProfile;
   };
 
   Delete: NavigatorScreenParams<DeleteFlowStackParamList>;
@@ -142,6 +143,7 @@ type PostOnboardingFlowStackParamList = {
     parent: 'meme-swipe' | 'match-fue';
     exhaustionProfileId?: number;
     onPressSnooze?: () => void;
+    userProfile?: MatchProfile;
   };
   MatchFUE: undefined;
   MediaPicker: {
@@ -219,6 +221,7 @@ type PostOnboardingFlowStackParamList = {
     profileNudgePrompted?: boolean;
     startTime: number;
     profileID?: number;
+    userProfile?: MatchProfile;
   };
   BehaviorScore: NavigatorScreenParams<BehaviorScoreScreenStackParamList>;
 };

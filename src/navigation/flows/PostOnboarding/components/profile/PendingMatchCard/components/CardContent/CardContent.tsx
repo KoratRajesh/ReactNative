@@ -62,6 +62,7 @@ const CardContent = ({
   onPressCompliment,
   show2xBlocker = false,
   profileID,
+  forShortcut = false,
 }: Props) => {
   const {
     matchDetails,
@@ -181,10 +182,13 @@ const CardContent = ({
         nudgePrompted: profileNudgePrompted,
         flow: 'normal',
         profileID,
+        userProfile: forShortcut ? data : undefined,
       });
     },
     [
       backgroundTime,
+      data,
+      forShortcut,
       indexToCompliment,
       logAddComplimentsEvent,
       navigation,
@@ -214,6 +218,7 @@ const CardContent = ({
       profileNudgePrompted,
       startTime: Math.max(startTime - backgroundTime, 0),
       profileID,
+      userProfile: forShortcut ? data : undefined,
     });
   };
 
@@ -376,6 +381,7 @@ const CardContent = ({
               profileNudgePrompted={profileNudgePrompted}
               show2xBlocker={show2xBlocker}
               startTime={startTime}
+              userProfile={forShortcut ? data : undefined}
               variant={variant}
               totalCount={
                 otherUserProfile.ugcUserData.profileUgcMemes.totalCount

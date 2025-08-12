@@ -94,7 +94,6 @@ const MemeSwipeScreen = () => {
   const { data: percentComplete = 10 } = useUserDetailsQuery({
     select: (data) => data.profileCompletionPercentage,
   });
-  const { data: userInfo } = useUserDetailsQuery();
 
   const client = useQueryClient();
 
@@ -594,9 +593,10 @@ const MemeSwipeScreen = () => {
   }, [addBehaviorScoreCard]);
 
   //Shortcut Tab Introduction
-  const isMale = useMemo(() => {
-    return userInfo?.gender === 'Male';
-  }, [userInfo?.gender]);
+  const { data: intiData } = useFetchInitData();
+  const shortcutTabVisible = useMemo(() => {
+    return intiData?.userAppConfig.shortcutTabVisible;
+  }, [intiData?.userAppConfig.shortcutTabVisible]);
 
   const [showShortcutIntroduction, setShowShortcutIntroduction] =
     useState(false);
@@ -610,15 +610,22 @@ const MemeSwipeScreen = () => {
   };
 
   useEffect(() => {
-    if (appconfig?.userAppConfig?.shownShortcutTooltip) return;
+    if (!shortcutTabVisible || appconfig?.userAppConfig?.shownShortcutTooltip)
+      return;
     const count =
-      primitiveStorage.getNumber(MetaInfoStorageKeys.ShortcutTooltipShown) ?? 0;
-    if (!triggeredShortcutIntro.current && count >= 2 && isMale) {
+      primitiveStorage.getNumber(
+        MetaInfoStorageKeys.SwipeCountAfterShortcutEnable
+      ) ?? 0;
+    if (!triggeredShortcutIntro.current && count >= 2) {
       triggeredShortcutIntro.current = true;
       setShowShortcutIntroduction(true);
       initData({ shownShortcutTooltip: true });
     }
-  }, [appconfig?.userAppConfig?.shownShortcutTooltip, isMale, initData]);
+  }, [
+    appconfig?.userAppConfig?.shownShortcutTooltip,
+    initData,
+    shortcutTabVisible,
+  ]);
 
   const closeOptionsBottomSheet = useCallback(() => {
     memeOptionsSheetRef.current?.dismiss();

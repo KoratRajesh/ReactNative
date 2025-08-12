@@ -241,6 +241,7 @@ interface Init_Raw {
   };
   free_compliment_screen_max_view: number;
   is_eligible_for_shortcut: boolean;
+  is_shortcut_match_available: boolean;
 }
 
 interface UgcPublishSection {

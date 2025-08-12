@@ -1,5 +1,5 @@
 import { StyledText } from '@components';
-import { useSchmoozedYouMatchesV2, useUserDetailsQuery } from '@hooks';
+import { useFetchInitData, useSchmoozedYouMatchesV2 } from '@hooks';
 import { getAge } from '@utils';
 import FastImage from '@d11/react-native-fast-image';
 import { Dimensions, Pressable, View } from 'react-native';
@@ -15,10 +15,10 @@ const paddingLeft = SIZE + 12;
 const SchmoozedYouIntroduction = ({ onPressSchmoozeTab, onClose }) => {
   const { data } = useSchmoozedYouMatchesV2();
 
-  const { data: userInfo } = useUserDetailsQuery();
-  const isMale = useMemo(() => {
-    return userInfo?.gender === 'Male';
-  }, [userInfo?.gender]);
+  const { data: intiData } = useFetchInitData();
+  const shortcutTabVisible = useMemo(() => {
+    return intiData?.userAppConfig.shortcutTabVisible;
+  }, [intiData?.userAppConfig.shortcutTabVisible]);
 
   const { bottom } = useSafeAreaInsets();
 
@@ -72,10 +72,16 @@ const SchmoozedYouIntroduction = ({ onPressSchmoozeTab, onClose }) => {
             Check out their profile and Schmooze them back if you like them too!
           </StyledText>
         </Pressable>
-        <View style={isMale ? { alignItems: 'center' } : { left: paddingLeft }}>
+        <View
+          style={
+            shortcutTabVisible
+              ? { alignItems: 'center' }
+              : { left: paddingLeft }
+          }
+        >
           <FastImage
             source={require('@images/interventions/tooltip.webp')}
-            style={[styles.tooltip, isMale && { left: 0 }]}
+            style={[styles.tooltip, shortcutTabVisible && { left: 0 }]}
           />
           <Pressable style={styles.heartIcon} onPress={onPressSchmoozeTab}>
             <HeartIcon isActive={false} />

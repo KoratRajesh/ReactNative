@@ -304,10 +304,6 @@ const HomeScreen = ({ navigation }: Props) => {
   const isProfileNotCompleted =
     (userInfo?.profileCompletionPercentage ?? 0) < 80;
 
-  const isMale = useMemo(() => {
-    return userInfo?.gender === 'Male';
-  }, [userInfo?.gender]);
-
   useEffect(() => {
     updateFCMToken();
   }, [updateFCMToken]);
@@ -504,11 +500,15 @@ const HomeScreen = ({ navigation }: Props) => {
     });
   };
 
+  const { data: intiData } = useFetchInitData();
+  const shortcutTabVisible = useMemo(() => {
+    return intiData?.userAppConfig.shortcutTabVisible;
+  }, [intiData?.userAppConfig.shortcutTabVisible]);
   return (
     <>
       <BottomSheetProvider>
         <ScreenFrame>
-          {isMale ? (
+          {shortcutTabVisible ? (
             <HomeScreenTabs.Navigator
               initialRouteName="MemeSwipe"
               // sceneContainerStyle={styles.wrapper}
