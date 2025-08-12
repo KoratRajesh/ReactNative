@@ -14,12 +14,12 @@ import type { MemeSwipeAction } from '../types';
 
 const SCREEN_WIDTH = Dimensions.get('screen').width;
 const SCREEN_HEIGHT = Dimensions.get('screen').height;
-const SWIPE_THRESHOLD_X = SCREEN_WIDTH * 0.2;
-const SWIPE_THRESHOLD_Y = 60;
+const SWIPE_THRESHOLD_X = SCREEN_WIDTH * 0.1;
+const SWIPE_THRESHOLD_Y = 30;
 const EXIT_DISTANCE_X = SCREEN_WIDTH * 1.5;
 const EXIT_DISTANCE_Y = SCREEN_HEIGHT * 1.5;
 
-const timingConfig = { duration: 500 };
+const timingConfig = { duration: 300 };
 const springConfig = {
   stiffness: 120,
   damping: 10,

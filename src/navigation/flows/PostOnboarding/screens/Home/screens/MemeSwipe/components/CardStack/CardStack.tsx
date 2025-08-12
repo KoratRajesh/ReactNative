@@ -47,8 +47,8 @@ const memeExhaustBucketList: string[] = [
   'user_per_day_exhaustion',
 ];
 const SCREEN_WIDTH = Dimensions.get('screen').width;
-const X_CUTOFF = SCREEN_WIDTH * 0.2;
-const Y_CUTOFF = 60;
+const X_CUTOFF = SCREEN_WIDTH * 0.1;
+const Y_CUTOFF = 30;
 
 const MAX_RENDERED_MEMES = 3;
 export interface SwipeableHandle {
