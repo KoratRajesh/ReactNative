@@ -10,7 +10,6 @@ const paddingRight = SIZE + SIZE / 2 - 12;
 const styles = StyleSheet.create({
   backgroundWrapper: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: colors.common.black,
     opacity: 0.6,
   },
   bgImage: {

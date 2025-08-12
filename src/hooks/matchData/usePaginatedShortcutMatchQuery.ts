@@ -9,22 +9,11 @@ import { getShortcutPendingMatches } from '@api';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from '../auth';
 
-type APIResponse = Awaited<ReturnType<typeof getShortcutPendingMatches>>;
-
-export type MemeInsightQueryData = {
-  pageParams: unknown[];
-  pages: APIResponse[];
-};
-
-const usePaginatedShortcutMatchQuery = ({
-  enabled = true,
-}: {
-  enabled?: boolean;
-}) => {
+const usePaginatedShortcutMatchQuery = () => {
   const { isSignedIn } = useSignInStatus();
   const authToken = useAuth((auth) => auth.token);
 
-  const limit = 3;
+  const limit = 10;
   if (!authToken) {
     throw new Error('User not authenticated!');
   }
@@ -34,7 +23,7 @@ const usePaginatedShortcutMatchQuery = ({
     queryFn: async ({ pageParam }) => {
       const response = await getShortcutPendingMatches({
         authToken,
-        after: pageParam ?? undefined,
+        offset: pageParam ?? undefined,
         limit: limit,
       });
       return response;
@@ -48,11 +37,9 @@ const usePaginatedShortcutMatchQuery = ({
       if (totalFetched >= totalAvailable) {
         return undefined;
       }
-      const lastItem =
-        lastPage.pendingMatchList?.[lastPage.pendingMatchList.length - 1];
-      return lastItem?.createdAtCache ?? undefined;
+      return totalFetched ?? undefined;
     },
-    enabled: enabled && isSignedIn,
+    enabled: isSignedIn,
     staleTime: Infinity,
     cacheTime: Infinity,
     refetchOnReconnect: false,

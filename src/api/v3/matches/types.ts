@@ -42,8 +42,12 @@ export interface GetShortcutPendingMatchAPIResponse {
   data: {
     pending_matches: MatchRaw[];
     pending_matches_total_count: number;
-    show_blurred: boolean;
+    blurred_photos: string[];
+    gratification_meta: GratificationMetaRaw[];
   };
+}
+export interface GratificationMetaRaw {
+  profile_photo: string;
 }
 
 export interface GetSchmoozedYouAPIPayload {
@@ -270,6 +274,7 @@ export interface WatchlistRaw {
   type: 'movies' | 'tv_shows';
 }
 
+export type GratificationMeta = CamelCasedPropertiesDeep<GratificationMetaRaw>;
 export type MatchUserActions = CamelCasedPropertiesDeep<MatchUserActionsRaw>;
 export type MatchProfile = CamelCasedPropertiesDeep<MatchRaw>;
 export type IPov = CamelCasedPropertiesDeep<PovRaw>;

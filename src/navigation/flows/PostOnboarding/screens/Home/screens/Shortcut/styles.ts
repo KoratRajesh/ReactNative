@@ -47,6 +47,7 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
     transform: [{ rotate: '180deg' }],
   },
+  gradientBg: StyleSheet.absoluteFillObject,
   gradientText: {
     alignSelf: 'center',
     width: 220,
@@ -135,6 +136,10 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: '40%',
   },
+  matchRecToolTip: {
+    aspectRatio: 1,
+    height: 16,
+  },
   matchText: { color: colors.background.tidalGreen },
   nameMatchInfo: {
     flexDirection: 'row',
@@ -166,6 +171,18 @@ const styles = StyleSheet.create({
   pronounWrapper: {
     flexDirection: 'row',
     gap: dimensions[2],
+  },
+  schmoozedYouTag: {
+    backgroundColor: colors.semantics.aquaGreenGreen_1,
+    borderRadius: borderRadii.full,
+    flexDirection: 'row',
+    gap: dimensions[1],
+    overflow: 'hidden',
+    paddingHorizontal: dimensions[2],
+    paddingVertical: dimensions[1],
+    position: 'absolute',
+    right: dimensions[2],
+    top: dimensions[2],
   },
   seeMoreProfiles: {
     backgroundColor: colors.primary.blueShadesBlue_11,

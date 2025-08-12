@@ -29,6 +29,7 @@ import { useFetchInitData, usePaginatedShortcutMatchQuery } from '@hooks';
 import { MatchProfile } from '@api/v3/matches/types';
 import { useNavigation } from '@react-navigation/native';
 import { ShortcutScreenNavigationProp } from './types';
+import AnimatedLottieView from 'lottie-react-native';
 
 const height = 20;
 const gradientColors = [
@@ -61,7 +62,7 @@ const ShortcutIntroView = () => {
   const translateY = useSharedValue(-height);
 
   const [showSwipeInfo, setShowSwipeInfo] = useState(false);
-  const onPressCheckOutNow = () => {
+  const onPressSeeProfiles = () => {
     setShowSwipeInfo(true);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     translateY.value = withTiming(showSwipeInfo ? -height : 0, {
@@ -119,15 +120,15 @@ const ShortcutIntroView = () => {
           </GradientText>
         </View>
         <StyledText style={styles.infoText} variant={'h2-r'}>
-          Skip the meme swiping. Directly see profile suggestions
+          You’ve unlocked 10 profiles, go check them out!
         </StyledText>
         <View style={styles.getProfilesWrap}>
           <PrimaryButton
             borderWidth={0}
             isDisabled={showSwipeInfo}
-            label="Get profiles now"
+            label="See 10 profiles"
             size="md"
-            onPress={onPressCheckOutNow}
+            onPress={onPressSeeProfiles}
           />
           <Animated.View style={animatedStyle}>
             <Show when={showSwipeInfo}>
@@ -158,10 +159,13 @@ const ShortcutProfilesScreen = () => {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-  } = usePaginatedShortcutMatchQuery({
-    enabled: true,
-  });
+  } = usePaginatedShortcutMatchQuery();
 
+  // const showBlurred: boolean = useMemo(() => {
+  //   const data = profilesList?.pages;
+  //   if (!data) return false;
+  //   return data[data.length - 1].showBlurred;
+  // }, [profilesList]);
   const showBlurred: boolean = useMemo(() => {
     const data = profilesList?.pages;
     if (!data) return false;
@@ -192,25 +196,26 @@ const ShortcutProfilesScreen = () => {
     );
   };
 
-  const renderFooter = () => (
-    <View style={styles.listFooter}>
-      <View style={styles.listFooterInside}>
-        <FastImage
-          resizeMode="contain"
-          source={require('@images/shortcut/shortcut-tooltip-icon.webp')}
-          style={styles.tooltipIcon}
-        />
-        <StyledText style={styles.footerInfo} variant="b2-m">
-          Liking the Shortcut? Top up for more curated profiles.
-        </StyledText>
+  const renderFooter = () =>
+    totalProfiles === filteredData.length ? (
+      <View style={styles.listFooter}>
+        <View style={styles.listFooterInside}>
+          <FastImage
+            resizeMode="contain"
+            source={require('@images/shortcut/shortcut-tooltip-icon.webp')}
+            style={styles.tooltipIcon}
+          />
+          <StyledText style={styles.footerInfo} variant="b2-m">
+            Liking the Shortcut? Top up for more curated profiles.
+          </StyledText>
+        </View>
+        <Pressable onPress={onPressGetShortcut}>
+          <StyledText style={styles.seeMoreProfiles}>
+            See more profiles
+          </StyledText>
+        </Pressable>
       </View>
-      <View>
-        <StyledText style={styles.seeMoreProfiles}>
-          See more profiles
-        </StyledText>
-      </View>
-    </View>
-  );
+    ) : null;
 
   const onPressGetShortcut = () => {
     navigation.navigate('Monetization', {
@@ -237,11 +242,17 @@ const ShortcutProfilesScreen = () => {
   };
 
   const onPressProfile = (item: MatchProfile) => {
+    //TODO: check condition
     navigation.navigate('MatchSuggestion', {
       type: 'pending',
       parent: 'meme-swipe',
       item: item,
     });
+    // navigation.navigate('ReactToMatch', {
+    //   from: 'shortcut',
+    //   item: item,
+    //   indexOfMatch: 0,
+    // });
   };
 
   const loadMore = () => {
@@ -260,6 +271,10 @@ const ShortcutProfilesScreen = () => {
       <PronounChip key={item} pronoun={item} />
     ));
     const photoUrl = item?.otherUserProfile?.userMedia[0]?.photoUrl ?? '';
+    const showTag = true;
+    const isSuperLiked = true;
+    const isCompliment = false;
+    const tagTitle = 'Complimented you!'; //Supervibed you! //Schmoozed you!
 
     return (
       <Pressable
@@ -302,7 +317,7 @@ const ShortcutProfilesScreen = () => {
                   <StyledText style={styles.nameText} variant="h3">
                     {nameAge}
                   </StyledText>
-                  <StyledText style={styles.matchText} variant="h3">
+                  <StyledText style={styles.matchText}>
                     {`${item?.matchDetails?.humorMatchPercentage ?? 0}% match`}
                   </StyledText>
                 </View>
@@ -315,6 +330,58 @@ const ShortcutProfilesScreen = () => {
                   </Show>
                 </View>
               </View>
+              <Show when={showTag}>
+                <View style={styles.schmoozedYouTag}>
+                  <LinearGradient
+                    style={styles.gradientBg}
+                    colors={
+                      isCompliment || isSuperLiked
+                        ? ['#0C6267', '#05252C']
+                        : ['#5FD8A0', '#5FD8A0']
+                    }
+                  />
+                  <Show
+                    when={isSuperLiked}
+                    fallback={
+                      <Show
+                        when={isCompliment}
+                        fallback={
+                          <AnimatedLottieView
+                            autoPlay
+                            loop
+                            source={require('@assets/lottie/match-recommendation/sy-nudge.json')}
+                            speed={0.65}
+                            style={styles.matchRecToolTip}
+                          />
+                        }
+                      >
+                        <FastImage
+                          resizeMode="contain"
+                          source={require('@images/common/Thunder3D.webp')}
+                          style={{ height: 16, aspectRatio: 1 }}
+                        />
+                      </Show>
+                    }
+                  >
+                    <FastImage
+                      resizeMode="contain"
+                      source={require('@images/common/YellowStar.webp')}
+                      style={{ height: 16, aspectRatio: 1 }}
+                    />
+                  </Show>
+                  <StyledText
+                    variant="b2-b"
+                    style={{
+                      color:
+                        isCompliment || isSuperLiked
+                          ? colors.background.tidalGreen
+                          : colors.typography.vampireBlack,
+                    }}
+                  >
+                    {tagTitle}
+                  </StyledText>
+                </View>
+              </Show>
             </View>
           </View>
         </Show>

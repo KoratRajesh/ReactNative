@@ -2729,8 +2729,8 @@ const PostOnboardingFlow = () => {
                 title: interventionData.modal_meta.title,
               });
             } else if (
-              interventionData.type === 'SHORTCUT' &&
-              interventionData.subtype === 'CREATED'
+              interventionData.type === 'SHORTCUT_MATCH' &&
+              interventionData.subtype === 'UPDATED'
             ) {
               shortcutActivity();
             } else if (
@@ -2897,14 +2897,13 @@ const PostOnboardingFlow = () => {
     []
   );
 
-  //Shortcut
-  const { refetch: refetchProfiles } = usePaginatedShortcutMatchQuery({
-    enabled: true,
-  });
-  const { refetch: getInitData } = useFetchInitData({});
+  //Shortcut Logic Start
+  const { refetch: refetchProfiles } = usePaginatedShortcutMatchQuery();
+  const { refetch: refetchProducts } = useFetchProducts({});
 
   const shortcutActivity = () => {
-    getInitData();
+    primitiveStorage.set(MetaInfoStorageKeys.ShortcutTooltipShown, false);
+    refetchProducts();
     refetchProfiles();
     const shortcutIntroCard: MemeSwipeableItem = {
       id: -16,
@@ -2940,6 +2939,7 @@ const PostOnboardingFlow = () => {
     //   eventName: 'Appeared',
     // });
   };
+  //Shortcut Logic End
 
   // Behaviour score intervention logic start
   const sendEvent = (event: string) => {

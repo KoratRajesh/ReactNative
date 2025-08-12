@@ -41,7 +41,6 @@ import {
 import { dimensions } from '@foundation';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
-import { InsightIntroduction } from '@navigation/flows/PostOnboarding/components/InsightIntroduction';
 import { useQueryClient } from '@providers';
 import type { MemeSwipeableItem } from '@types';
 import Constants from 'expo-constants';
@@ -55,6 +54,10 @@ import { NewInsightSnackbar } from '../../../MemePersonalityInsights/components'
 import { MemeShareSheetProvider } from './providers';
 import styles from './styles';
 import { NavigationProp } from './types';
+import {
+  InsightIntroduction,
+  ShortcutIntroduction,
+} from '@navigation/flows/PostOnboarding/components';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -91,6 +94,7 @@ const MemeSwipeScreen = () => {
   const { data: percentComplete = 10 } = useUserDetailsQuery({
     select: (data) => data.profileCompletionPercentage,
   });
+  const { data: userInfo } = useUserDetailsQuery();
 
   const client = useQueryClient();
 
@@ -589,6 +593,33 @@ const MemeSwipeScreen = () => {
     addBehaviorScoreCard();
   }, [addBehaviorScoreCard]);
 
+  //Shortcut Tab Introduction
+  const isMale = useMemo(() => {
+    return userInfo?.gender === 'Male';
+  }, [userInfo?.gender]);
+
+  const [showShortcutIntroduction, setShowShortcutIntroduction] =
+    useState(false);
+  const triggeredShortcutIntro = useRef(false);
+
+  const onPressShortcutTab = () => {
+    setShowShortcutIntroduction(false);
+    navigation.navigate('Home', {
+      screen: 'Shortcut',
+    });
+  };
+
+  useEffect(() => {
+    if (appconfig?.userAppConfig?.shownShortcutTooltip) return;
+    const count =
+      primitiveStorage.getNumber(MetaInfoStorageKeys.ShortcutTooltipShown) ?? 0;
+    if (!triggeredShortcutIntro.current && count >= 2 && isMale) {
+      triggeredShortcutIntro.current = true;
+      setShowShortcutIntroduction(true);
+      initData({ shownShortcutTooltip: true });
+    }
+  }, [appconfig?.userAppConfig?.shownShortcutTooltip, isMale, initData]);
+
   const closeOptionsBottomSheet = useCallback(() => {
     memeOptionsSheetRef.current?.dismiss();
   }, []);
@@ -725,6 +756,17 @@ const MemeSwipeScreen = () => {
         <InsightIntroduction
           onClose={() => setShowInsightIntroduction(false)}
           onPressInsightTab={onPressInsightTab}
+        />
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showShortcutIntroduction}
+      >
+        <ShortcutIntroduction
+          onClose={() => setShowShortcutIntroduction(false)}
+          onPressShortcutTab={onPressShortcutTab}
         />
       </Modal>
       <Modal

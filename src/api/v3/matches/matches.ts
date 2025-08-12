@@ -120,7 +120,12 @@ const getShortcutPendingMatches = async ({
   return {
     pendingMatchList: transformMatchList(data.pending_matches),
     pendingMatchesTotalCount: data.pending_matches_total_count ?? 0,
-    showBlurred: data.show_blurred ?? 0,
+    blurredPhotos: data.blurred_photos ?? [],
+    gratificationMeta: data.gratification_meta.map((meta) => {
+      return {
+        profilePhoto: meta.profile_photo,
+      };
+    }),
   };
 };
 
