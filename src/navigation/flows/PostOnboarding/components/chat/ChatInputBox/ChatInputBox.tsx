@@ -1,5 +1,14 @@
-import type { ChatInputboxRef, Props } from './types';
 import { InnerShadowView, Show } from '@components';
+import { colors, innerShadows } from '@foundation';
+import {
+  forwardRef,
+  isValidElement,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react';
 import {
   NativeSyntheticEvent,
   Platform,
@@ -9,19 +18,11 @@ import {
   TextInputFocusEventData,
   View,
 } from 'react-native';
-import { colors, innerShadows } from '@foundation';
-import {
-  forwardRef,
-  isValidElement,
-  useEffect,
-  useImperativeHandle,
-  useRef,
-  useState,
-} from 'react';
+import type { ChatInputboxRef, Props } from './types';
 
 import FastImage from '@d11/react-native-fast-image';
-import styles from './styles';
 import { useReply } from '@navigation/flows/PostOnboarding/screens/ChatMessages/providers';
+import styles from './styles';
 
 const ChatInputBox = forwardRef<ChatInputboxRef, Props>(
   (
@@ -54,6 +55,15 @@ const ChatInputBox = forwardRef<ChatInputboxRef, Props>(
         textInputRef.current?.focus();
       }
     }, [replyDetails]);
+
+    // Cleanup debounce timer on unmount
+    useEffect(() => {
+      return () => {
+        if (debounceTimerRef.current) {
+          clearTimeout(debounceTimerRef.current);
+        }
+      };
+    }, []);
     const blurHandler = (
       event: NativeSyntheticEvent<TextInputFocusEventData>
     ) => {
@@ -79,7 +89,6 @@ const ChatInputBox = forwardRef<ChatInputboxRef, Props>(
     ): void => {
       textChangeHandler(e.nativeEvent.text);
       setValue(e.nativeEvent.text);
-      // Do something with the new value
     };
 
     const hasHeader = isValidElement(children);
@@ -90,16 +99,22 @@ const ChatInputBox = forwardRef<ChatInputboxRef, Props>(
       : innerShadows['sm'];
 
     const textInputRef = useRef<TextInput>(null);
+    const debounceTimerRef = useRef<number | null>(null);
 
-    const sendTextMessage = () => {
-      if (textInputRef.current && textValueRef?.current?.trim()?.length > 0) {
-        // textInputRef.current.blur();
-        setIsTextEmpty(true);
-
-        textInputRef.current.clear();
-        onSend(textValueRef.current.trim());
+    const sendTextMessage = useCallback(() => {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
       }
-    };
+
+      debounceTimerRef.current = setTimeout(() => {
+        if (textInputRef.current && textValueRef?.current?.trim()?.length > 0) {
+          textInputRef.current.clear();
+          setIsTextEmpty(true);
+          setValue('');
+          onSend(textValueRef.current.trim());
+        }
+      }, 300);
+    }, [onSend]);
 
     const BORDER_COLOR = '#11759d';
 
