@@ -1,3 +1,5 @@
+import * as Haptics from 'expo-haptics';
+import { useContext } from 'react';
 import { Dimensions } from 'react-native';
 import { Gesture } from 'react-native-gesture-handler';
 import {
@@ -7,10 +9,8 @@ import {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
-import type { MemeSwipeAction } from '../types';
-import * as Haptics from 'expo-haptics';
 import { SwipeHandlerProviderSetterContext } from '../providers/SwipeHandlerProvider/SwipeHandlerProvider';
-import { useContext } from 'react';
+import type { MemeSwipeAction } from '../types';
 
 const SCREEN_WIDTH = Dimensions.get('screen').width;
 const SCREEN_HEIGHT = Dimensions.get('screen').height;
@@ -180,43 +180,48 @@ const useCardSwipeGesture = ({
         runOnJS(setSwipeHandlerData)({ isSwiping: true });
     })
     .onUpdate((e) => {
+      'worklet';
       let newX = e.translationX;
-      let newY = e.translationY;
+      let newY = e.translationY > 0 ? 0 : e.translationY; // Block downward swipe immediately
 
-      // **Block downward swipe from the start**
-      if (newY > 0) {
-        newY = 0; // ✅ Completely restrict downward movement
-      }
-      // Detect initial direction
+      // Early direction detection with fewer calculations
+      const absX = Math.abs(newX);
+      const absY = Math.abs(newY);
+
+      // Fix direction detection - allow vertical swipe detection when there's upward movement
       if (!isHorizontalSwipe.value && !isVerticalSwipe.value) {
-        if (Math.abs(newX) > Math.abs(newY)) {
-          isHorizontalSwipe.value = true; // Lock to horizontal swipe
-        } else if (newY < 0) {
-          isVerticalSwipe.value = true; // Lock to upward swipe
+        if (absX > absY && absX > 5) {
+          // Reduced threshold for horizontal detection
+          isHorizontalSwipe.value = true;
+        } else if (absY >= absX && newY < -5) {
+          // More sensitive vertical detection
+          isVerticalSwipe.value = true;
         }
       }
 
-      // **Restrict movement based on detected swipe type**
+      // Optimize movement restrictions with fewer conditionals
       if (isHorizontalSwipe.value) {
-        newY = 0; // No vertical movement when swiping left/right
-        if (Math.abs(newX) > SWIPE_THRESHOLD_X)
-          newX = SWIPE_THRESHOLD_X * Math.sign(newX);
+        newY = 0;
+        if (absX > SWIPE_THRESHOLD_X) {
+          newX = SWIPE_THRESHOLD_X * (newX > 0 ? 1 : -1);
+        }
       } else if (isVerticalSwipe.value) {
-        newX = 0; // No horizontal movement when swiping up
-        newY = Math.min(newY, 0); // ✅ Prevent moving down (only allow negative values)
-        if (newY < -SWIPE_THRESHOLD_Y) newY = -SWIPE_THRESHOLD_Y; // Cap upward swipe limit
+        newX = 0;
+        if (newY < -SWIPE_THRESHOLD_Y) {
+          newY = -SWIPE_THRESHOLD_Y;
+        }
       }
 
       translationX.value = newX;
       translationY.value = newY;
 
-      // **Trigger haptic feedback at threshold**
+      // Optimize haptic trigger check
       if (
         !hasTriggeredHaptic.value &&
-        (Math.abs(newX) >= SWIPE_THRESHOLD_X || newY <= -SWIPE_THRESHOLD_Y)
+        (absX >= SWIPE_THRESHOLD_X || newY <= -SWIPE_THRESHOLD_Y)
       ) {
-        runOnJS(triggerHapticFeedback)();
         hasTriggeredHaptic.value = true;
+        runOnJS(triggerHapticFeedback)();
       }
     })
     .onEnd(() => {
@@ -242,19 +247,21 @@ const useCardSwipeGesture = ({
 
         translationY.value = withTiming(translationY.value * 0.5, timingConfig);
       } else if (isBeyondYCutoff && onSwipe && !isRelateDisabled) {
-        const animationEndCallback = (hasFinished: boolean) => {
-          if (hasFinished) {
-            runOnJS(onSwipe)(yDirection > 0 ? 'SHARE' : 'RELATE');
-          }
-        };
-
+        // For upward swipe (negative Y), trigger RELATE action
         if (yDirection < 0) {
+          const animationEndCallback = (hasFinished: boolean) => {
+            if (hasFinished) {
+              runOnJS(onSwipe)('RELATE');
+            }
+          };
+
           translationY.value = withTiming(
             yDirection * EXIT_DISTANCE_Y,
             timingConfig,
             animationEndCallback
           );
         } else {
+          // This shouldn't happen since we block downward swipes, but reset if it does
           translationX.value = withSpring(0, springConfig);
           translationY.value = withSpring(0, springConfig);
         }

@@ -1,6 +1,4 @@
-import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
 import { BottomSheetRef, Show } from '@components';
-import type { InitData, MemeSwipeableItem, PromoSwipeableItem } from '@types';
 import {
   InterventionQueryData,
   PendingMatchQueryData,
@@ -16,30 +14,31 @@ import {
   useSwipeableContent,
   useUserDetailsQuery,
 } from '@hooks';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import { QueryKeyGenerator, getCanFetchMoreMatches } from '@utils';
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import type { InitData, MemeSwipeableItem, PromoSwipeableItem } from '@types';
+import { QueryKeyGenerator, getCanFetchMoreMatches } from '@utils';
+import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
 
+import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
+import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { AdjustEventTokenEnum } from '@managers/AnalyticsManager';
-import { AppState } from 'react-native';
-import CardStack from '../CardStack';
-import Constants from 'expo-constants';
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
+import { useQueryClient } from '@tanstack/react-query';
+import Constants from 'expo-constants';
+import { AppState } from 'react-native';
+import { addScreenshotListener } from 'react-native-detector';
+import { useMemeShareSheet } from '../../providers';
+import { MemeSwipeAction, NavigationProp } from '../../types';
+import CardStack from '../CardStack';
 import LockedInsightsBottomSheet from '../LockedInsightsBottomSheet';
 import LockedInsightsWidget from '../LockedInsightsWidget';
 import MatchWidget from '../MatchWidget';
 import MatchWidgetVisibilityDetector from '../MatchWidgetVisibilityDetector';
 import MemeFailReloadCard from '../MemeFailReloadCard';
 import MemeLoadingFallback from '../MemeLoadingFallback';
-import { MemeSwipeAction } from '../../types';
-import { NavigationProp } from '../../types';
 import { Props } from './types';
-import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
-import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
-import { addScreenshotListener } from 'react-native-detector';
-import { useMemeShareSheet } from '../../providers';
-import { useQueryClient } from '@tanstack/react-query';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -214,7 +213,7 @@ const ContentContainer = ({
     };
   }, [data, screenshotMutate, isFocused]);
 
-  const registerAdEventForMemeSwipe = async () => {
+  const registerAdEventForMemeSwipe = useCallback(async () => {
     const swipeCount = primitiveStorage.getNumber('swipeCount') ?? 0;
 
     if (config && !config.adEvents['First Meme Swipe']) {
@@ -305,7 +304,14 @@ const ContentContainer = ({
       }
     }
     primitiveStorage.set('swipeCount', swipeCount + 1);
-  };
+  }, [
+    config,
+    facebookMutate,
+    mutateAsync,
+    queryClient,
+    snapchatMutate,
+    user?.gender,
+  ]);
 
   const appState = useRef(AppState.currentState);
   const referralBottomSheetRef = useRef<BottomSheetRef>(null);
@@ -357,134 +363,151 @@ const ContentContainer = ({
   const isEmptyAndLoading =
     ((dataList?.length ?? 0) === 0 && isFetching) || matchEquationFetching;
 
-  const handleLocalMemeCard = (action: MemeSwipeAction, bucket: string) => {
-    if (bucket === 'free_compliment_card') {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.freeComplimentCard,
-        eventName: 'reacted',
-        properties: {
-          action: action,
-        },
-      });
-    } else if (bucket === 'profile_rating_intro_card') {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.IntroProfileRating,
-        eventName: 'reacted',
-        properties: {
-          action: action,
-        },
-      });
-    }
-    queryClient.setQueryData(
-      QueryKeyGenerator.SwipeableMemes(),
-      (oldData: SwipeableContentQueryData) => {
-        if (!oldData) return oldData;
-        const updatedList = oldData.list.filter(
-          (item) => item.bucket !== bucket
-        );
-        return {
-          ...oldData,
-          list: updatedList,
-        };
-      }
-    );
-  };
-
-  const swipeHandler = async (args: {
-    action: MemeSwipeAction;
-    data: MemeSwipeableItem | PromoSwipeableItem;
-    shownAt: Date;
-    videoPlaybackTime?: number;
-  }) => {
-    registerAdEventForMemeSwipe();
-    closeOptionsBottomSheet();
-    const time =
-      residualTime.current +
-      (new Date().getTime() - trackingTime.current.getTime());
-    const timeInSec = time / 1000;
-    residualTime.current = 0;
-    trackingTime.current = new Date();
-
-    const fireCommonMutation = () => {
-      if (
-        args.data.bucket === 'free_compliment_card' ||
-        args.data.bucket === 'profile_rating_intro_card'
-      ) {
-        handleLocalMemeCard(args.action, args.data.bucket);
-      } else {
-        mutate({
-          action:
-            args.action === 'SCHMOOZE'
-              ? 'right'
-              : args.action === 'RELATE'
-              ? 'relate'
-              : 'left',
-          bucket: args.data.bucket,
-          isPromoItem: args.data.isPromo,
-          memeId: args.data.id,
-          meta: args.data.meta,
-          screenTime: args.videoPlaybackTime ?? timeInSec,
-          tags: args.data.tags,
-          playbackDuration: args.data.playbackDuration,
+  const handleLocalMemeCard = useCallback(
+    (action: MemeSwipeAction, bucket: string) => {
+      if (bucket === 'free_compliment_card') {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.freeComplimentCard,
+          eventName: 'reacted',
+          properties: {
+            action: action,
+          },
         });
-      }
-      if (args.data.bucket === 'two_x_memes_activated') {
-        queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
-        queryClient.invalidateQueries({
-          queryKey: QueryKeyGenerator.SwipeableMemes(),
+      } else if (bucket === 'profile_rating_intro_card') {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.IntroProfileRating,
+          eventName: 'reacted',
+          properties: {
+            action: action,
+          },
         });
       }
       queryClient.setQueryData(
-        QueryKeyGenerator.MemeVideoPlay(),
-        (oldData: VideoPlayQueryData) => {
+        QueryKeyGenerator.SwipeableMemes(),
+        (oldData: SwipeableContentQueryData) => {
+          if (!oldData) return oldData;
+          const updatedList = oldData.list.filter(
+            (item) => item.bucket !== bucket
+          );
           return {
             ...oldData,
-            playVideo: true,
+            list: updatedList,
           };
         }
       );
-    };
+    },
+    [queryClient]
+  );
 
-    switch (args.action) {
-      // TODO: Handle bookmark case.
-      case 'SCHMOOZE':
-        fireCommonMutation();
-        break;
-      case 'SNOOZE':
-        fireCommonMutation();
-        break;
-      case 'RELATE':
-        fireCommonMutation();
-        break;
+  const swipeHandler = useCallback(
+    async (args: {
+      action: MemeSwipeAction;
+      data: MemeSwipeableItem | PromoSwipeableItem;
+      shownAt: Date;
+      videoPlaybackTime?: number;
+    }) => {
+      registerAdEventForMemeSwipe();
+      closeOptionsBottomSheet();
+      const time =
+        residualTime.current +
+        (new Date().getTime() - trackingTime.current.getTime());
+      const timeInSec = time / 1000;
+      residualTime.current = 0;
+      trackingTime.current = new Date();
 
-      case 'SHARE':
-        if (!args.data.isPromo) {
-          showMemeShareSheet({
-            id: args.data.id,
-            shareUrl: args.data.shareUrl,
-            type: args.data.type,
-            screen: 'Feed Screen',
-            flow: 'post',
-            shareThumbnailUrl: args.data.shareThumbnailUrl,
+      const fireCommonMutation = () => {
+        if (
+          args.data.bucket === 'free_compliment_card' ||
+          args.data.bucket === 'profile_rating_intro_card'
+        ) {
+          handleLocalMemeCard(args.action, args.data.bucket);
+        } else {
+          mutate({
+            action:
+              args.action === 'SCHMOOZE'
+                ? 'right'
+                : args.action === 'RELATE'
+                ? 'relate'
+                : 'left',
+            bucket: args.data.bucket,
+            isPromoItem: args.data.isPromo,
+            memeId: args.data.id,
+            meta: args.data.meta,
+            screenTime: args.videoPlaybackTime ?? timeInSec,
+            tags: args.data.tags,
+            playbackDuration: args.data.playbackDuration,
           });
         }
-        break;
-    }
-    if (args.action === 'SNOOZE' || args.action === 'SCHMOOZE') {
-      const shouldShowMatch =
-        MemeSwipeCountManager.swipeCount >=
-        (matchEquationData?.equation[0] ?? 10);
-      if (shouldShowMatch) {
-        setTimeout(() => {
-          checkAndNavigateToMatchRec();
-        }, 50);
-      }
-    }
-  };
+        if (args.data.bucket === 'two_x_memes_activated') {
+          queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
+          queryClient.invalidateQueries({
+            queryKey: QueryKeyGenerator.SwipeableMemes(),
+          });
+        }
+        queryClient.setQueryData(
+          QueryKeyGenerator.MemeVideoPlay(),
+          (oldData: VideoPlayQueryData) => {
+            return {
+              ...oldData,
+              playVideo: true,
+            };
+          }
+        );
+      };
 
-  const onPressInsightWidget = () => {
+      switch (args.action) {
+        // TODO: Handle bookmark case.
+        case 'SCHMOOZE':
+          fireCommonMutation();
+          break;
+        case 'SNOOZE':
+          fireCommonMutation();
+          break;
+        case 'RELATE':
+          fireCommonMutation();
+          break;
+
+        case 'SHARE':
+          if (!args.data.isPromo) {
+            showMemeShareSheet({
+              id: args.data.id,
+              shareUrl: args.data.shareUrl,
+              type: args.data.type,
+              screen: 'Feed Screen',
+              flow: 'post',
+              shareThumbnailUrl: args.data.shareThumbnailUrl,
+            });
+          }
+          break;
+      }
+      if (args.action === 'SNOOZE' || args.action === 'SCHMOOZE') {
+        const shouldShowMatch =
+          MemeSwipeCountManager.swipeCount >=
+          (matchEquationData?.equation[0] ?? 10);
+        if (shouldShowMatch) {
+          setTimeout(() => {
+            checkAndNavigateToMatchRec();
+          }, 50);
+        }
+      }
+    },
+    [
+      checkAndNavigateToMatchRec,
+      closeOptionsBottomSheet,
+      matchEquationData?.equation,
+      mutate,
+      queryClient,
+      residualTime,
+      showMemeShareSheet,
+      trackingTime,
+      handleLocalMemeCard,
+      registerAdEventForMemeSwipe,
+    ]
+  );
+
+  const onPressInsightWidget = useCallback(() => {
     lockedInsightsBottomSheetRef.current?.present();
-  };
+  }, []);
 
   useEffect(() => {
     if (checkedForStoragePendingMatch.current && !pendingMatchData) return;
@@ -498,10 +521,9 @@ const ContentContainer = ({
     }
   }, [checkAndNavigateToMatchRec, pendingMatchData]);
 
-  const onPressRetry = () => {
+  const onPressRetry = useCallback(() => {
     refetch();
-  };
-
+  }, [refetch]);
   return (
     <>
       {/* <PiHeaderView /> */}
@@ -515,6 +537,7 @@ const ContentContainer = ({
       >
         <Show fallback={<MemeLoadingFallback />} when={!isEmptyAndLoading}>
           <CardStack
+            hideButtons={false}
             list={dataList}
             openReferralSheet={openReferralSheet}
             onLongPress={onLongPress}
@@ -534,4 +557,4 @@ const ContentContainer = ({
   );
 };
 
-export default ContentContainer;
+export default memo(ContentContainer);

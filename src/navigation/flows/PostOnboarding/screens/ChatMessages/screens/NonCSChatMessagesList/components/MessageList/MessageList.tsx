@@ -49,7 +49,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
     },
     listRef
   ) => {
-    const { data, fetchNextPage, isFetching, hasNextPage } =
+    const { data, fetchNextPage, isFetching, hasNextPage, isLoading } =
       useChatMessagesQuery({
         chatRoomId,
       });
@@ -597,7 +597,16 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
         contentsize.height - paddingtobottom
       );
     };
-
+    if (isLoading) {
+      return (
+        <View style={{ flex: 1 }}>
+          <ActivityIndicator
+            color={colors.typography.vampireBlack}
+            style={styles.spinnerWrapper}
+          />
+        </View>
+      );
+    }
     return (
       <>
         <Show
