@@ -5,9 +5,27 @@ import { colors, dimensions } from '@foundation';
 import FastImage, { Source } from '@d11/react-native-fast-image';
 import { View } from 'react-native';
 import styles from './styles';
-import { useMemo } from 'react';
+import React, { useMemo } from 'react';
 
-// import { parseLastMessageTime } from '@utils';
+
+const SCHMOOZE_STORIES_USER_ID = 18868;
+const NEWLINE_REGEX = /(\r\n|\n|\r)/gm;
+
+const getMediaTypeLabel = (contentType: string): string => {
+  switch (contentType) {
+    case 'gif':
+      return 'GIF';
+    case 'video':
+      return 'Video';
+    case 'image/b64':
+    case 'image':
+      return 'Photo';
+    default:
+      return 'Photo';
+  }
+};
+
+const sanitizeText = (text: string): string => text.replace(NEWLINE_REGEX, '');
 
 const ChatRoomTile = ({
   // createdAtTimestamp,
@@ -28,74 +46,55 @@ const ChatRoomTile = ({
    * 2. Ask a Question
    * 3. Meme drop
    */
-  let lastMessageLabel = 'Start your chat :)';
 
-  if (lastMessageDetails) {
+  const lastMessageLabel = useMemo(() => {
+    if (isDeleted) {
+      return 'left the chat';
+    }
+
+    if (lastMessageDetails?.isDeleted) {
+      return 'This message was deleted';
+    }
+
+    if (!lastMessageDetails) {
+      return 'Start your chat :)';
+    }
+
     switch (lastMessageDetails.type) {
       case 'media':
       case 'mediaReply':
-        lastMessageLabel =
-          lastMessageDetails.content[0].type === 'gif'
-            ? 'GIF'
-            : lastMessageDetails.content[0].type === 'video'
-            ? 'Video'
-            : lastMessageDetails.content[0].type === 'image/b64'
-            ? 'Photo'
-            : 'Photo';
-        break;
+        return getMediaTypeLabel(lastMessageDetails.content[0].type);
+
       case 'text':
       case 'textReply':
-        lastMessageLabel = lastMessageDetails.content.replace(
-          /(\r\n|\n|\r)/gm,
-          ''
-        );
-        break;
       case 'clickableLink':
-        lastMessageLabel = lastMessageDetails.content.replace(
-          /(\r\n|\n|\r)/gm,
-          ''
-        );
-        break;
+        return sanitizeText(lastMessageDetails.content);
+
       case 'povReply':
-        lastMessageLabel =
-          typeof lastMessageDetails.content === 'string'
-            ? lastMessageDetails.content.replace(/(\r\n|\n|\r)/gm, '')
-            : lastMessageDetails.content[0].type === 'gif'
-            ? 'GIF'
-            : lastMessageDetails.content[0].type === 'video'
-            ? 'Video'
-            : lastMessageDetails.content[0].type === 'image/b64'
-            ? 'Photo'
-            : 'Photo';
-        break;
+        return typeof lastMessageDetails.content === 'string'
+          ? sanitizeText(lastMessageDetails.content)
+          : getMediaTypeLabel(lastMessageDetails.content[0].type);
+
+      default:
+        return 'Start your chat :)';
     }
-  }
-  if (lastMessageDetails?.isDeleted) {
-    lastMessageLabel = 'This message was deleted';
-  }
+  }, [lastMessageDetails, isDeleted]);
 
-  // const renderedTimestamp = parseLastMessageTime(
-  //   lastMessageDetails?.updatedAt ?? createdAtTimestamp
-  // );
+  const tagConfig = useMemo(() => {
+    if (isDeleted || otherUserId === SCHMOOZE_STORIES_USER_ID) {
+      return { isVisible: false, color: 'blue' as const, label: 'New' };
+    }
 
-  if (isDeleted) {
-    lastMessageLabel = 'left the chat';
-  }
+    if (!lastMessageDetails) {
+      return { isVisible: true, color: 'blue' as const, label: 'New' };
+    }
 
-  let isTagVisible = false;
-  let tagColor: 'green' | 'lightBlue' | 'red' | 'blue' = 'blue';
-  let tagLabel = 'New';
-  if (!lastMessageDetails) {
-    isTagVisible = true;
-  } else if (!!lastMessageDetails && !isMessageSentBySelf) {
-    isTagVisible = true;
-    tagColor = 'lightBlue';
-    tagLabel = 'Reply';
-  }
+    if (!isMessageSentBySelf) {
+      return { isVisible: true, color: 'lightBlue' as const, label: 'Reply' };
+    }
 
-  if (isDeleted || otherUserId === 18868) {
-    isTagVisible = false;
-  }
+    return { isVisible: false, color: 'blue' as const, label: 'New' };
+  }, [lastMessageDetails, isMessageSentBySelf, isDeleted, otherUserId]);
 
   const badgeSource: Source | undefined = useMemo(() => {
     switch (matchtype) {
@@ -108,20 +107,34 @@ const ChatRoomTile = ({
     }
   }, [matchtype]);
 
+  const profileImageSource = useMemo(() => ({
+    uri: profilePicUrl?.includes('cloudinary')
+      ? `https://drogon.schmooze.tech/v1/third-party/s3/cloudinary-ex/?source=chatlist&url=${encodeURIComponent(
+          profilePicUrl
+        )}`
+      : profilePicUrl,
+    cache: 'web' as const,
+  }), [profilePicUrl]);
+
+  const displayName = useMemo(() => 
+    otherUserId === SCHMOOZE_STORIES_USER_ID ? 'Schmooze Stories' : name,
+    [otherUserId, name]
+  );
+
+  const messageTextStyle = useMemo(() => 
+    isUnread 
+      ? { color: colors.typography.vampireBlack }
+      : styles.message,
+    [isUnread]
+  );
+
   return (
     <View style={styles.wrapper}>
       <View>
         <FastImage
           resizeMode="cover"
+          source={profileImageSource}
           style={styles.avatar}
-          source={{
-            uri: profilePicUrl?.includes('cloudinary')
-              ? `https://drogon.schmooze.tech/v1/third-party/s3/cloudinary-ex/?source=chatlist&url=${encodeURIComponent(
-                  profilePicUrl
-                )}`
-              : profilePicUrl,
-            cache: 'web',
-          }}
         />
         <Show
           when={!!isCatfish}
@@ -148,7 +161,7 @@ const ChatRoomTile = ({
       <View style={styles.detailsWrapper}>
         <View style={styles.nameMessageWrapper}>
           <StyledText style={styles.name} variant={'h4'}>
-            {otherUserId === 18868 ? 'Schmooze Stories' : name}
+            {displayName}
           </StyledText>
           <View style={styles.messageWrapper}>
             <Show when={!!lastMessageDetails}>
@@ -157,15 +170,10 @@ const ChatRoomTile = ({
                 lastMessageDetails={lastMessageDetails!}
               />
             </Show>
-            {/* TODO: Show text in vampire black if message is unread. */}
             <StyledText
               numberOfLines={1}
+              style={messageTextStyle}
               variant={isUnread ? 'b2-m' : 'b2'}
-              style={
-                isUnread
-                  ? { color: colors.typography.vampireBlack }
-                  : styles.message
-              }
             >
               {lastMessageLabel}
             </StyledText>
@@ -174,7 +182,7 @@ const ChatRoomTile = ({
 
         <View style={styles.timeTagWrapper}>
           <Show
-            when={otherUserId !== 18868}
+            when={otherUserId !== SCHMOOZE_STORIES_USER_ID}
             fallback={
               <View
                 style={[
@@ -189,11 +197,11 @@ const ChatRoomTile = ({
               </View>
             }
           >
-            <View style={isTagVisible ? null : styles.hiddenTagWrapper}>
+            <View style={tagConfig.isVisible ? null : styles.hiddenTagWrapper}>
               <Tag
-                colorScheme={tagColor}
+                colorScheme={tagConfig.color}
                 fontVariant="c1-m"
-                label={tagLabel}
+                label={tagConfig.label}
                 size="md"
               />
             </View>
@@ -204,49 +212,56 @@ const ChatRoomTile = ({
   );
 };
 
-const MessageIconsRow = ({
+const MessageIconsRow = React.memo(({
   isSentBySelf,
   lastMessageDetails,
 }: MessageIconsRowProps) => {
-  const isMediaMessage =
-    !!lastMessageDetails &&
-    (lastMessageDetails.type === 'media' ||
-      lastMessageDetails.type === 'mediaReply');
-  const isImageMessage =
-    isMediaMessage &&
-    (lastMessageDetails.content[0].type === 'image' ||
-      lastMessageDetails.content[0].type === 'image/b64');
+  const messageInfo = useMemo(() => {
+    const isMediaMessage = 
+      lastMessageDetails.type === 'media' || 
+      lastMessageDetails.type === 'mediaReply';
+    
+    const isImageMessage = isMediaMessage &&
+      (lastMessageDetails.content[0].type === 'image' ||
+       lastMessageDetails.content[0].type === 'image/b64');
+
+    return { isMediaMessage, isImageMessage };
+  }, [lastMessageDetails]);
+
+  const shouldShowIcons = isSentBySelf || messageInfo.isMediaMessage;
+
+  if (!shouldShowIcons) {
+    return null;
+  }
 
   return (
-    <Show when={isSentBySelf || isMediaMessage}>
-      <View style={styles.iconRow}>
-        <Show when={isSentBySelf}>
-          <View style={styles.replyIcon}>
-            <ReplyFillIcon
-              color={colors.typography.onyx}
-              size={dimensions[3]}
-            />
-          </View>
-        </Show>
-        <Show when={isMediaMessage}>
-          <Show
-            when={isImageMessage}
-            fallback={
-              <FastImage
-                source={require('@images/common/video-icon.webp')}
-                style={styles.messageTextIcon}
-              />
-            }
-          >
+    <View style={styles.iconRow}>
+      <Show when={isSentBySelf}>
+        <View style={styles.replyIcon}>
+          <ReplyFillIcon
+            color={colors.typography.onyx}
+            size={dimensions[3]}
+          />
+        </View>
+      </Show>
+      <Show when={messageInfo.isMediaMessage}>
+        <Show
+          when={messageInfo.isImageMessage}
+          fallback={
             <FastImage
-              source={require('@images/common/image-icon.webp')}
+              source={require('@images/common/video-icon.webp')}
               style={styles.messageTextIcon}
             />
-          </Show>
+          }
+        >
+          <FastImage
+            source={require('@images/common/image-icon.webp')}
+            style={styles.messageTextIcon}
+          />
         </Show>
-      </View>
-    </Show>
+      </Show>
+    </View>
   );
-};
+});
 
-export default ChatRoomTile;
+export default React.memo(ChatRoomTile);
