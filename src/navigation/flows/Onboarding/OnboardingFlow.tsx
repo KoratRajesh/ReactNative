@@ -4,12 +4,14 @@ import {
   AddPromptsScreen,
   AgeBlockerScreen,
   AgeFormScreen,
+  AppIntroVideoScreen,
   ArtistPreferencesScreen,
   CameraCaptureScreen,
   CsAdminMessagesScreen,
   DatingIntentionScreen,
   GenderFormScreen,
   IncognitoScreen,
+  IntroVibeCheckScreen,
   LocationBlockerScreen,
   MatchPreferencesInitScreen,
   MatchPreferencesScreen,
@@ -28,11 +30,9 @@ import {
   ProfessionScreen,
   PromptsScreen,
   RejectedPhotoUploadScreen,
+  SchmoozeIntroScreen,
   SchmoozerScreen,
   WatchlistPreferencesScreen,
-  SchmoozeIntroScreen,
-  IntroVibeCheckScreen,
-  AppIntroVideoScreen,
 } from './screens';
 import { AlbumPickerScreen, MediaPicker } from '../Common';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -54,7 +54,6 @@ import NetInfo from '@react-native-community/netinfo';
 import { ReplyProvider } from '../PostOnboarding/screens/ChatMessages/providers';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import navigatorOptions from '../navigatorOptions';
-import { preloadImages } from '@utils';
 import { progressMap } from './hooks/progressMap';
 import { useProfileProgress } from './hooks';
 
@@ -116,28 +115,28 @@ const OnboardingFlow = ({ onComplete }: Props) => {
 
   useEffect(() => {
     if (!assets) return;
-    preloadImages(
-      [
-        assets.gifs['age-blocker'],
-        assets.gifs['meme-vibe-min'],
-        assets.gifs['onboarding-hi-min'],
-        assets.gifs['working'],
-        assets.gifs['studying'],
-        assets.gifs['notification'],
-        assets.gifs['dating-min'],
-        assets.gifs['people'],
-        assets.gifs['underage-denied'],
-        assets.gifs['waiting'],
-        assets.other['underage-blocker'],
-        assets.other['match_preference'],
-        assets.other['meme_preference'],
-        assets.other['user-placeholder'],
-        assets.other['music-loading'],
-        assets.other['movies-loading'],
-        assets.other['user-placeholder'],
-      ],
-      'high'
-    );
+    // preloadImages(
+    //   [
+    //     assets.gifs['age-blocker'],
+    //     assets.gifs['meme-vibe-min'],
+    //     assets.gifs['onboarding-hi-min'],
+    //     assets.gifs['working'],
+    //     assets.gifs['studying'],
+    //     assets.gifs['notification'],
+    //     assets.gifs['dating-min'],
+    //     assets.gifs['people'],
+    //     assets.gifs['underage-denied'],
+    //     assets.gifs['waiting'],
+    //     assets.other['underage-blocker'],
+    //     assets.other['match_preference'],
+    //     assets.other['meme_preference'],
+    //     assets.other['user-placeholder'],
+    //     assets.other['music-loading'],
+    //     assets.other['movies-loading'],
+    //     assets.other['user-placeholder'],
+    //   ],
+    //   'high'
+    // );
   }, [assets]);
 
   useEffect(() => {
