@@ -1,4 +1,3 @@
-import { AnalyticsManager, EventEnum } from '@managers';
 import {
   AnimatedText,
   BaseButton,
@@ -7,20 +6,23 @@ import {
   Show,
   StyledText,
 } from '@components';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { useRef, useState } from 'react';
 
 import FastImage from '@d11/react-native-fast-image';
-import PromptFedbackSheet from '../PromptFedbackSheet';
-import type { Props } from './types';
-import Toast from 'react-native-toast-message';
+import { colors } from '@foundation';
 import { View } from 'react-native';
+import Toast from 'react-native-toast-message';
+import PromptFedbackSheet from '../PromptFedbackSheet';
 import styles from './styles';
+import type { Props } from './types';
 
 const AiPromptContainer = ({
   prompt,
   response,
   suggestionText,
   onPressUseThis,
+  isOnboarding,
 }: Props) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
 
@@ -60,7 +62,16 @@ const AiPromptContainer = ({
   };
 
   return (
-    <View style={styles.wrapper}>
+    <View
+      style={[
+        styles.wrapper,
+        {
+          backgroundColor: isOnboarding
+            ? colors.background.white
+            : colors.monoVariants.chillGrey_1,
+        },
+      ]}
+    >
       <View style={styles.textWrapper}>
         <View style={styles.titleWrapper}>
           <FastImage

@@ -579,6 +579,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
             keyboardShouldPersistTaps={'always'}
             contentContainerStyle={{
               flexGrow: 1,
+              flex: 1,
             }}
           >
             <RenderedCompliment
