@@ -7,6 +7,7 @@ import {
   ArrowIcon,
   ForwardIcon,
   IconButton,
+  PrimaryButton,
   ScreenFrame,
   StyledText,
   TopNavIconButton,
@@ -22,11 +23,12 @@ import { useRef, useState } from 'react';
 import { ArtistPreferenceForm } from '@navigation/flows/PostOnboarding/components/ArtistPreferenceForm';
 import { ArtistPreferenceRef } from '@navigation/flows/PostOnboarding/components/ArtistPreferenceForm/types';
 import SearchTermProvider from './providers/SearchTermValueContext';
-import { useOnboardingStepsCompletion, useUserDetailsMutation } from '@hooks';
+import { useOnboardingStepsCompletion, useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 const ArtistPreferencesScreen = ({ navigation }: Props) => {
   const { mutate } = useUserDetailsMutation();
+  const { data: userData } = useUserDetailsQuery();
   const artistRef = useRef<ArtistPreferenceRef>(null);
   const { top } = useSafeAreaInsets();
   const [watchlistLength, setWatchlistLength] = useState(0);
@@ -37,7 +39,10 @@ const ArtistPreferencesScreen = ({ navigation }: Props) => {
 
   const onUploadSuccess = () => {
     increaseProgress();
-    navigation.navigate('WatchlistPreferences');
+    navigation.navigate('PhotoUpload', {
+      incognitoStatus: !!userData?.incognitoStatus,
+      showPicker: false,
+    });
   };
   const { setSuccessStatus } = useOnboardingStepsCompletion();
   const onDataUploadSuccess = () => {
@@ -74,7 +79,7 @@ const ArtistPreferencesScreen = ({ navigation }: Props) => {
       <ScreenFrame screenName="Onboarding">
         <View style={{ flex: 1 }}>
           <View style={[styles.wrapper, wrapperStyle]}>
-            <ProfileProgressBar progress={7} />
+            <ProfileProgressBar progress={6} />
             <ArtistPreferenceForm
               ref={artistRef}
               flow="onboarding"
@@ -82,8 +87,16 @@ const ArtistPreferencesScreen = ({ navigation }: Props) => {
               onSuccess={onDataUploadSuccess}
             />
           </View>
-          <View style={styles.buttonWrapper}>
-            <View style={styles.leftIcon}>
+          <View style={[styles.buttonWrapper,{flexDirection:"column",flex:1}]}>
+          <StyledText>{watchlistLength} of 4 selected</StyledText>
+          <View style={{width:"100%",marginTop:dimensions[3]}}>
+          <PrimaryButton
+            label="Continue"
+            size='xl'
+            onPress={onPressContinue}
+          />
+          </View>
+            {/* <View style={styles.leftIcon}>
               <IconButton
                 isDisabled
                 icon={<ForwardIcon size={20} />}
@@ -97,7 +110,7 @@ const ArtistPreferencesScreen = ({ navigation }: Props) => {
               icon={<ArrowIcon color={colors.common.white} size={20} />}
               size="xl"
               onPress={onPressContinue}
-            />
+            /> */}
           </View>
         </View>
       </ScreenFrame>

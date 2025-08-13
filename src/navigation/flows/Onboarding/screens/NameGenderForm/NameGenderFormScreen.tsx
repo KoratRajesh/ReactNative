@@ -6,6 +6,7 @@ import { colors, dimensions } from '@foundation';
 
 import {
   ArrowIcon,
+  PrimaryButton,
   ScreenFrame,
   StyledText,
   TopNavIconButton,
@@ -27,7 +28,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 const NameGenderFormScreen = ({ navigation }: Props) => {
-  const { top } = useSafeAreaInsets();
+  const { top,bottom } = useSafeAreaInsets();
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
 
   const { setSuccessStatus, storeStepStatusLocally } =
@@ -144,7 +145,32 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
               />
             </View>
           </View>
-          <View style={styles.buttonContainer}>
+          <View
+          style={{
+            flexDirection: 'row',
+            alignSelf: 'center',
+            gap: 8,
+            position: 'absolute',
+            bottom: 0,
+            left:0,
+            right:0,
+            backgroundColor: colors.common.white,
+            borderRadius: 12,
+            padding: 12,
+            paddingBottom:0,
+            flexWrap: 'wrap',
+          }}
+        >
+          <View style={{flex:1,paddingBottom:bottom}}>
+          <PrimaryButton
+            isDisabled={isDisabled}
+            isLoading={!isPaused && isLoading}
+            label="Continue"
+            onPress={onProceed}
+          />
+          </View>
+          </View>
+          {/* <View style={styles.buttonContainer}>
             <TopNavIconButton
               withBackground
               colorScheme="blue"
@@ -163,7 +189,7 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
               }
               onPress={onProceed}
             />
-          </View>
+          </View> */}
         </View>
       </ScreenFrame>
     </KeyboardAwareScrollView>

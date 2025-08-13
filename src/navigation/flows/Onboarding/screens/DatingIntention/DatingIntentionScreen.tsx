@@ -87,7 +87,7 @@ const DatingIntentionScreen = ({ navigation }: Props) => {
       <View style={[styles.wrapper, wrapperStyle]}>
         <View style={styles.innerWrapper}>
           <View style={{ marginBottom: 4 }}>
-            <ProfileProgressBar progress={8} />
+            <ProfileProgressBar progress={9} />
           </View>
           <View style={{ gap: dimensions[2], marginVertical: 4 }}>
             <StyledText variant="h3">💌 What are your dating goals?</StyledText>

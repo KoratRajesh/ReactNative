@@ -810,7 +810,7 @@ const PhotoUploadScreen = ({
       <ScreenFrame screenName="Onboarding">
         <View style={[styles.contentWrapper, contentWrapperStyle]}>
           <View style={styles.progressWrapper}>
-            <ProfileProgressBar progress={5} />
+            <ProfileProgressBar progress={7} />
           </View>
           <ScrollView
             bounces={false}

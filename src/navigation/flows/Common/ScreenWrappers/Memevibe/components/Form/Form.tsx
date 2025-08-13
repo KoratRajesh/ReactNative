@@ -3,7 +3,7 @@ import { FlatList, Pressable, View } from 'react-native';
 import Constants from 'expo-constants';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ArrowIcon, TopNavIconButton, Show, StyledText } from '@components';
+import { ArrowIcon, TopNavIconButton, Show, StyledText, PrimaryButton } from '@components';
 
 import {
   useMemeSeedsQueryV2,
@@ -318,7 +318,7 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
   return (
     <View style={styles.wrapper}>
       <View style={styles.headerWrapper}>
-        <ProfileProgressBar progress={9} />
+        <ProfileProgressBar progress={10} />
         <View style={styles.header}>
           <StyledText variant="h3">😆 Pick your meme vibe</StyledText>
           <StyledText style={styles.headerDescription} variant="b2-m">
@@ -335,32 +335,45 @@ const Form = ({ onSubmit, flow, hideLoading }: Props) => {
         />
       </View>
       <Show when={selectedTopics.length > 0}>
-        <View style={[styles.bottomMenu, bottomMenuStyle]}>
-          <View style={styles.bottomMenuLeftPlaceholder} />
-          <StyledText>
-            {selectedTopics.length < MIN_MEME_VIBE_SELECTIONS
-              ? `${selectedTopics.length} of ${MIN_MEME_VIBE_SELECTIONS} Selected`
-              : `${selectedTopics.length} Selected`}
-          </StyledText>
-          <View style={styles.saveButton}>
-            <TopNavIconButton
-              withBackground
-              colorScheme="blue"
-              isDisabled={isDisabled}
-              size="xl"
-              icon={
-                <ArrowIcon
-                  size={dimensions[5]}
-                  color={
-                    isDisabled
-                      ? colors.divider.dividerBlueDiv
-                      : colors.common.white
-                  }
-                />
-              }
-              onPress={saveMemeSeeds}
-            />
+        <View style={[styles.bottomMenu, bottomMenuStyle,{flexDirection:"column"}]}>
+        <StyledText>
+              {selectedTopics.length < MIN_MEME_VIBE_SELECTIONS
+                ? `${selectedTopics.length} of ${MIN_MEME_VIBE_SELECTIONS} Selected`
+                : `${selectedTopics.length} Selected`}
+            </StyledText>
+          <View style={{width:"100%",marginTop:dimensions[3]}}>
+          <PrimaryButton
+            isDisabled={isDisabled}
+            label="Continue"
+            size='xl'
+            onPress={saveMemeSeeds}
+          />
           </View>
+            {/* <View style={styles.bottomMenuLeftPlaceholder} />
+            <StyledText>
+              {selectedTopics.length < MIN_MEME_VIBE_SELECTIONS
+                ? `${selectedTopics.length} of ${MIN_MEME_VIBE_SELECTIONS} Selected`
+                : `${selectedTopics.length} Selected`}
+            </StyledText>
+            <View style={styles.saveButton}>
+              <TopNavIconButton
+                withBackground
+                colorScheme="blue"
+                isDisabled={isDisabled}
+                size="xl"
+                icon={
+                  <ArrowIcon
+                    size={dimensions[5]}
+                    color={
+                      isDisabled
+                        ? colors.divider.dividerBlueDiv
+                        : colors.common.white
+                    }
+                  />
+                }
+                onPress={saveMemeSeeds}
+              />
+            </View> */}
         </View>
       </Show>
     </View>
