@@ -15,4 +15,6 @@ export type { ShortcutScreenNavigationProp, Props };
 
 export interface IntroProps {
   matchAvailable: boolean;
+  canScheduleReminder: boolean;
+  isEligibleForShortcut: boolean;
 }

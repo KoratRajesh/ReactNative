@@ -161,6 +161,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       (availableItems?.itemsAvailable.compliment ?? 0) > 0 ||
       (availableItems?.itemsAvailable.superlike ?? 0) > 0 ||
       (availableItems?.itemsAvailable.readReceipt ?? 0) > 0 ||
+      (availableItems?.itemsAvailable.shortcutProfile ?? 0) > 0 ||
       (availableItems?.itemsAvailable.twoXMemes ?? 0) > 0
     );
   }, [
@@ -168,6 +169,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     availableItems?.itemsAvailable.compliment,
     availableItems?.itemsAvailable.superlike,
     availableItems?.itemsAvailable.readReceipt,
+    availableItems?.itemsAvailable.shortcutProfile,
     availableItems?.itemsAvailable.twoXMemes,
   ]);
 
@@ -644,15 +646,52 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
                 </>
               }
             >
-              <View style={styles.purchaseCardWrap}>
-                <StyledText style={styles.yoursubscriptionTitle} variant="h4">
-                  Your subscription
-                </StyledText>
-                <PurchaseCard
-                  navigateToSubscriptionDetails={onPressPremiumCard}
-                  onSuccess={onPaymentSuccess}
-                />
-              </View>
+              <Show
+                fallback={
+                  <View style={styles.purchaseCardWrap}>
+                    <StyledText
+                      style={styles.yoursubscriptionTitle}
+                      variant="h4"
+                    >
+                      Your subscription
+                    </StyledText>
+                    <PurchaseCard
+                      navigateToSubscriptionDetails={onPressPremiumCard}
+                      onSuccess={onPaymentSuccess}
+                    />
+                  </View>
+                }
+                when={
+                  !!allProducts?.data['SHORTCUT_PROFILE'] &&
+                  (availableItems?.itemsAvailable.shortcutProfile ?? 0) === 0
+                }
+              >
+                <ScrollView
+                  horizontal
+                  contentContainerStyle={{ flexDirection: 'row' }}
+                >
+                  <MonetizationCard
+                    key={'SHORTCUT_PROFILE'}
+                    icon={require('@images/shortcut/purchase-shortcut.webp')}
+                    title={'Shortcut'}
+                    onPress={() =>
+                      navigateToPricing('SHORTCUT_PROFILE', undefined)
+                    }
+                  />
+                  <View style={styles.purchaseCardWrap}>
+                    <StyledText
+                      style={styles.yoursubscriptionTitle}
+                      variant="h4"
+                    >
+                      Your subscription
+                    </StyledText>
+                    <PurchaseCard
+                      navigateToSubscriptionDetails={onPressPremiumCard}
+                      onSuccess={onPaymentSuccess}
+                    />
+                  </View>
+                </ScrollView>
+              </Show>
             </Show>
             {cardList}
             <FooterCard />

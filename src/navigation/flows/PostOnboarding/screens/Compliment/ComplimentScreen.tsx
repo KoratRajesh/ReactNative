@@ -619,6 +619,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         onDismiss={onDismissSuccessModal}
       >
         <SchmoozedYouSheet
+          forShortcut={userProfile !== undefined}
           metaText={`Compliment sent! It’s their turn now :)`}
           name={localMatch ? localMatch.otherUserProfile.firstName : ''}
           userId={localMatch.otherUserProfile.userId}

@@ -35,6 +35,7 @@ import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components
 import {
   useAuth,
   useFetchInitData,
+  useInitDataMutation,
   usePaginatedShortcutMatchQuery,
   useShortcutNotifyMe,
 } from '@hooks';
@@ -43,7 +44,6 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { IntroProps, ShortcutScreenNavigationProp } from './types';
 import AnimatedLottieView from 'lottie-react-native';
 import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 const height = 20;
 const gradientColors = [
@@ -58,25 +58,47 @@ const ShortcutScreen = () => {
   const { data: configData } = useFetchInitData({});
   const { data: profilesList } = usePaginatedShortcutMatchQuery();
 
-  const isEligibleForShortcut: boolean = useMemo(() => {
-    const data = profilesList?.pages;
-    if (data) {
-      // const rr = data[data.length - 1].isEligibleForShortcut;
-    }
-    const conf = configData?.isEligibleForShortcut;
-    return conf ?? false;
-  }, [configData?.isEligibleForShortcut, profilesList?.pages]);
+  const { lastPage } = useMemo(() => {
+    const pages = profilesList?.pages ?? [];
+    return { lastPage: pages.length ? pages[pages.length - 1] : undefined };
+  }, [profilesList?.pages]);
 
-  const isShortcutMatchAvailable: boolean = useMemo(() => {
-    return configData?.isShortcutMatchAvailable ?? false;
-  }, [configData?.isShortcutMatchAvailable]);
+  const isEligibleForShortcut = useMemo(() => {
+    return (
+      lastPage?.isEligibleForShortcut ??
+      configData?.isEligibleForShortcut ??
+      false
+    );
+  }, [lastPage?.isEligibleForShortcut, configData?.isEligibleForShortcut]);
+
+  const isShortcutMatchAvailable = useMemo(() => {
+    return !!lastPage?.isShortcutMatchAvailable;
+  }, [lastPage?.isShortcutMatchAvailable]);
+
+  const showShortcutIntro = useMemo(() => {
+    return configData?.userAppConfig.showShortcutIntro;
+  }, [configData?.userAppConfig.showShortcutIntro]);
+
+  const canScheduleReminder = useMemo(() => {
+    return !!lastPage?.canScheduleReminder;
+  }, [lastPage?.canScheduleReminder]);
+
+  const showListState = useMemo(
+    () =>
+      isShortcutMatchAvailable && isEligibleForShortcut && !showShortcutIntro,
+    [isEligibleForShortcut, isShortcutMatchAvailable, showShortcutIntro]
+  );
 
   return (
     <ScreenFrame>
       <Show
-        when={isEligibleForShortcut || !isShortcutMatchAvailable}
+        when={showListState}
         fallback={
-          <ShortcutIntroView matchAvailable={isShortcutMatchAvailable} />
+          <ShortcutIntroView
+            canScheduleReminder={canScheduleReminder}
+            isEligibleForShortcut={isEligibleForShortcut}
+            matchAvailable={isShortcutMatchAvailable}
+          />
         }
       >
         <ShortcutProfilesScreen />
@@ -85,7 +107,12 @@ const ShortcutScreen = () => {
   );
 };
 
-const ShortcutIntroView = ({ matchAvailable }: IntroProps) => {
+const ShortcutIntroView = ({
+  matchAvailable,
+  canScheduleReminder,
+  isEligibleForShortcut,
+}: IntroProps) => {
+  const { mutate: initMutate } = useInitDataMutation();
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
   const translateY = useSharedValue(-height);
@@ -94,10 +121,7 @@ const ShortcutIntroView = ({ matchAvailable }: IntroProps) => {
 
   const [showSwipeInfo, setShowSwipeInfo] = useState(false);
   const authToken = useAuth((auth) => auth.token);
-  const [isNotifyClicked, setIsNotifyClicked] = useState(
-    primitiveStorage.getBoolean(MetaInfoStorageKeys.NotifyMeOnOutOfShortcuts) ??
-      false
-  );
+  const [isNotifyClicked, setIsNotifyClicked] = useState(canScheduleReminder);
   const { mutateAsync } = useShortcutNotifyMe({});
 
   useFocusEffect(
@@ -119,7 +143,6 @@ const ShortcutIntroView = ({ matchAvailable }: IntroProps) => {
   const handleGrant = async () => {
     await mutateAsync({});
     setIsNotifyClicked(true);
-    primitiveStorage.set(MetaInfoStorageKeys.NotifyMeOnOutOfShortcuts, true);
   };
 
   const onPressNotify = async () => {
@@ -150,11 +173,15 @@ const ShortcutIntroView = ({ matchAvailable }: IntroProps) => {
       eventType: EventEnum.Shortcut,
       eventName: 'Intro CTA clicked',
     });
-    setShowSwipeInfo(true);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    translateY.value = withTiming(showSwipeInfo ? -height : 0, {
-      duration: 300,
-    });
+    if (isEligibleForShortcut) {
+      initMutate({ showShortcutIntro: false });
+    } else {
+      setShowSwipeInfo(true);
+      translateY.value = withTiming(showSwipeInfo ? -height : 0, {
+        duration: 400,
+      });
+    }
   };
 
   const animatedStyle = useAnimatedStyle(() => ({
@@ -206,17 +233,19 @@ const ShortcutIntroView = ({ matchAvailable }: IntroProps) => {
         when={matchAvailable}
         fallback={
           <View style={styles.infoWrap}>
-            <StyledText style={styles.infoHeaderText} variant={'h2'}>
-              You’re out of Shortcuts
-            </StyledText>
-            <StyledText style={styles.infoText}>
-              Swipe more memes to unlock fresh profiles that match your vibe
-            </StyledText>
+            <View style={{ gap: 12 }}>
+              <StyledText style={styles.infoHeaderText} variant={'h2'}>
+                You’re out of Shortcuts
+              </StyledText>
+              <StyledText style={styles.infoText}>
+                Swipe more memes to unlock fresh profiles that match your vibe
+              </StyledText>
+            </View>
             <View style={styles.notifyMeWrap}>
               <PrimaryButton
                 borderWidth={0}
                 isDisabled={isNotifyClicked}
-                label="Notify me"
+                label={isNotifyClicked ? 'Will notify you' : 'Notify me'}
                 onPress={onPressNotifyMe}
               />
             </View>
@@ -635,39 +664,6 @@ const ShortcutProfilesScreen = () => {
                   />
                 </View>
               </View>
-              {/* <View style={styles.matchTypeInfoCard}>
-      <View
-        style={{
-          alignItems: 'center',
-          height: 62,
-        }}
-      >
-        <View style={styles.avatarWrapper}>
-          <FastImage
-            source={{ uri: userMedia?.[0]?.photoUrl ?? '' }}
-            style={[styles.avatar, styles.photo1]}
-          />
-          <FastImage
-            source={{ uri: matchProfilePhoto }}
-            style={[styles.avatar, styles.photo2]}
-          />
-        </View>
-        <Show when={badgeSource !== undefined}>
-          <FastImage
-            resizeMode="contain"
-            source={badgeSource}
-            style={styles.iconWrap}
-          />
-        </Show>
-      </View>
-      <View
-        style={{
-          justifyContent: 'center',
-        }}
-      >
-        <StyledText style={styles.youConnect}>{infoTitle}</StyledText>
-      </View>
-    </View> */}
               <View>
                 <FlatList
                   contentContainerStyle={[styles.blurListWrap]}
@@ -725,6 +721,7 @@ const ShortcutProfilesScreen = () => {
       >
         {type === 'SHORTCUT_PROFILE' ? (
           <ShortcutPurchaseSuccess
+            label={invoiceTitle}
             onDismiss={() => setIsInvoiceModalVisible(false)}
           />
         ) : (
@@ -735,16 +732,6 @@ const ShortcutProfilesScreen = () => {
           />
         )}
       </Modal>
-      {/* <Modal
-        statusBarTranslucent
-        transparent
-        animationType="fade"
-        visible={isPaymentFailedVisible}
-      >
-        <ShortcutPurchaseFailed
-          onDismiss={() => setIsInvoiceModalVisible(false)}
-        />
-      </Modal> */}
     </ScreenFrame>
   );
 };

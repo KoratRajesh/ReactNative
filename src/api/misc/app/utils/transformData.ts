@@ -389,6 +389,7 @@ const transformInitData = (rawData: Init_Raw) => {
       shownShortcutTooltip:
         rawData.user_app_config.shownShortcutTooltip ?? false,
       shortcutTabVisible: rawData.user_app_config.shortcutTabVisible ?? false,
+      showShortcutIntro: rawData.user_app_config.showShortcutIntro ?? false,
     },
     cancelSubscription: rawData.cancel_subscription,
     isInstagramConnectEnabled: rawData.is_instagram_connect_enabled ?? false,

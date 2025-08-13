@@ -1283,14 +1283,18 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       >
         <SchmoozedYouSheet
           action={action}
+          forShortcut={route.params.userProfile !== undefined}
           metaText={`It's their turn now!`}
           name={localMatchData ? localMatchData.otherUserProfile.firstName : ''}
           photoUrl={selfProfilePhoto}
           showClose={route.params.userProfile !== undefined}
           userId={localMatchData ? localMatchData.otherUserProfile.userId : -1}
           navigateToSwipeMemes={
-            (primitiveStorage.getNumber(MetaInfoStorageKeys.MatchRecCount) ??
-              0) <= 2
+            route.params.userProfile !== undefined
+              ? navigateBack
+              : (primitiveStorage.getNumber(
+                  MetaInfoStorageKeys.MatchRecCount
+                ) ?? 0) <= 2
               ? navigateToSwipeMemes
               : undefined
           }

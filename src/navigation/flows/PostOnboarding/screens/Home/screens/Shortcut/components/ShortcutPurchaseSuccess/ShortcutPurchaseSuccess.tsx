@@ -5,12 +5,8 @@ import { colors } from '@foundation';
 import { Props } from './types';
 import styles from './styles';
 
-const ShortcutPurchaseSuccess = ({ onDismiss }: Props) => {
-  // const { data: availableItems } = useFetchAvailableItems();
-  // const totalDays = useMemo(() => {
-  //   return availableItems?.itemsAvailable?.twoXMemes ?? 0;
-  // }, [availableItems?.itemsAvailable?.twoXMemes]);
-  const title = `You bought <20> Shortcut profiles. Start exploring now`;
+const ShortcutPurchaseSuccess = ({ onDismiss, label }: Props) => {
+  const title = `${label}. Start exploring now`;
 
   return (
     <View style={styles.wrapper}>

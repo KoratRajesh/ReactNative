@@ -22,7 +22,7 @@ const premiumColors = ['rgba(250, 242, 194, 1)', 'rgba(255, 255, 255, 1)'];
 const metaData = {
   SHORTCUT_PROFILE: {
     source: require('@images/shortcut/purchase-shortcut.webp'),
-    metaText: `You bought Shortcut profiles. Start exploring now`,
+    metaText: `Your Shortcut is ready, don’t miss this chance to see all profiles`,
   },
   SUPERLIKE: {
     source: require('@images/user-profile/SuperlikeCircle.webp'),

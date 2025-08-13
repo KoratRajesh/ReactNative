@@ -13,7 +13,7 @@ const styles = StyleSheet.create({
   },
   closeButton: {
     backgroundColor: colors.background.tidalGreen,
-    borderColor: colors.primary.yaleBlue,
+    borderColor: colors.greenShades.greenDull2,
     borderRadius: borderRadii.full,
     borderWidth: borderWidths.thick,
     bottom: 6,

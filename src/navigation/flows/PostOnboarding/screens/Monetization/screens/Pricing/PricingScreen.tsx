@@ -36,6 +36,7 @@ import {
   useFetchInitData,
   useFetchOfferProducts,
   useFetchProducts,
+  usePaginatedShortcutMatchQuery,
   useUserDetailsQuery,
 } from '@hooks';
 import { useOfferUtils, usePurchaseHandler } from '../../hooks';
@@ -72,6 +73,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const wrapperStyles = {
     paddingTop: Math.max(top, dimensions[12]),
   };
+
+  const { refetch: refetchProfiles } = usePaginatedShortcutMatchQuery();
 
   const { offerSignatures, getSubscriptionOfferBaseplans } = useOfferUtils({
     parentScreen: OfferVisibleOn.PURCHASE_SCREEN,
@@ -256,6 +259,11 @@ const PricingScreen = ({ navigation, route }: Props) => {
     [index, logErrorEvents, selectedPlans, stopLoading]
   );
 
+  const refetchShortcutRelatedAPIs = useCallback(async () => {
+    await refetchProfiles();
+    await refetchProducts();
+  }, [refetchProducts, refetchProfiles]);
+
   const onSuccess = useCallback(() => {
     stopLoading();
     const { validityCount, validityType } = getMetricsFromLabel(
@@ -273,7 +281,17 @@ const PricingScreen = ({ navigation, route }: Props) => {
       },
     });
     openSuccessModal();
-  }, [index, openSuccessModal, selectedPlans, sendEvents, stopLoading]);
+    if (selectedPlans[index]?.sku?.groupType === 'SHORTCUT_PROFILE') {
+      refetchShortcutRelatedAPIs();
+    }
+  }, [
+    index,
+    openSuccessModal,
+    refetchShortcutRelatedAPIs,
+    selectedPlans,
+    sendEvents,
+    stopLoading,
+  ]);
 
   const onSuccessAnimationFinish = () => {
     closeSuccessModal();

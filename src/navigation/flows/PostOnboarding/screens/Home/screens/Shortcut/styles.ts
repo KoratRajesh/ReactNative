@@ -1,6 +1,6 @@
 import { borderRadii, colors, dimensions } from '@foundation';
 import { convertBase100ToHex } from '@utils';
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 
 const SHADOW_COLOR = '#82a6bf';
 const bg_color = '#5B5B5B';
@@ -12,9 +12,9 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   blurListWrap: {
-    paddingBottom: dimensions[5],
+    paddingBottom: 600,
     paddingHorizontal: dimensions[5],
-    paddingTop: dimensions[15],
+    paddingTop: dimensions[18],
   },
   blurredImage: {
     borderBottomLeftRadius: dimensions[3],
@@ -48,7 +48,7 @@ const styles = StyleSheet.create({
   },
   chipText: { color: colors.monoVariants.chillGrey_5 },
   footerInfo: { color: colors.typography.onyx, flex: 1 },
-  getProfilesWrap: { alignItems: 'center', gap: 12 },
+  getProfilesWrap: { alignItems: 'center', gap: 12, height: 80 },
   getShortcut: { alignItems: 'center', gap: 12 },
   gradient: {
     ...StyleSheet.absoluteFillObject,
@@ -110,10 +110,10 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   infoWrap: {
-    gap: dimensions[3],
+    gap: Platform.OS === 'android' ? dimensions[5] : dimensions[8],
     height: '56%',
-    justifyContent: 'center',
     paddingHorizontal: dimensions[5],
+    top: 64,
   },
   introducing: {
     color: colors.typography.blueDisabled_2,

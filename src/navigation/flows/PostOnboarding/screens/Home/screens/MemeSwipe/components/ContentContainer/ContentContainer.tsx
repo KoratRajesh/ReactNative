@@ -438,6 +438,13 @@ const ContentContainer = ({
             playbackDuration: args.data.playbackDuration,
           });
         }
+        //LOGIC FOR SHORTCUT FEATURE TOOLTIP
+        const key = QueryKeyGenerator.SwipeAfterShortcutEnable();
+        const count = queryClient.getQueryData<number>(key);
+        if (count !== undefined && count < 2) {
+          queryClient.setQueryData(key, count + 1);
+        }
+
         if (args.data.bucket === 'two_x_memes_activated') {
           queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
           queryClient.invalidateQueries({

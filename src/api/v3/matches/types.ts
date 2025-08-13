@@ -46,6 +46,7 @@ export interface GetShortcutPendingMatchAPIResponse {
     gratification_meta: GratificationMetaRaw[];
     is_eligible_for_shortcut: boolean;
     is_shortcut_match_available: boolean;
+    can_schedule_reminder: boolean;
   };
 }
 export interface GratificationMetaRaw {

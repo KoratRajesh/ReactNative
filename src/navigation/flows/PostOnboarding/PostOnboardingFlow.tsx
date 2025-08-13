@@ -2905,9 +2905,13 @@ const PostOnboardingFlow = () => {
 
   useEffect(() => {
     const isVisible = configData?.userAppConfig.shortcutTabVisible;
-    if (!isVisible) return;
+    if (isVisible) return;
     if (configData?.isShortcutMatchAvailable || isShortcutMatchAvailable) {
-      initMutate({ shortcutTabVisible: true });
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.Shortcut,
+        eventName: 'Tab appear',
+      });
+      initMutate({ shortcutTabVisible: true, showShortcutIntro: true });
     }
   }, [
     configData?.isShortcutMatchAvailable,
@@ -2916,15 +2920,10 @@ const PostOnboardingFlow = () => {
     isShortcutMatchAvailable,
   ]);
 
-  const { refetch: refetchProducts } = useFetchProducts({});
   const shortcutActivity = async (isForCreate: boolean) => {
     await refetchProfiles();
-    await refetchProducts();
     if (isForCreate) {
-      primitiveStorage.set(
-        MetaInfoStorageKeys.SwipeCountAfterShortcutEnable,
-        0
-      );
+      client.setQueryData(QueryKeyGenerator.SwipeAfterShortcutEnable(), 0);
       const shortcutIntroCard: MemeSwipeableItem = {
         id: -16,
         hasAudio: false,
@@ -2954,10 +2953,6 @@ const PostOnboardingFlow = () => {
           };
         }
       );
-      // AnalyticsManager.logEvent({
-      //   eventType: EventEnum.freeComplimentCard,
-      //   eventName: 'Appeared',
-      // });
     }
   };
   //Shortcut Logic End

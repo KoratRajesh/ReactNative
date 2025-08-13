@@ -28,7 +28,7 @@ const styles = StyleSheet.create({
   shortcutIcon: {
     alignSelf: 'center',
     aspectRatio: 1.6,
-    height: dimensions[20],
+    height: dimensions[15],
   },
   wrapper: {
     flex: 1,

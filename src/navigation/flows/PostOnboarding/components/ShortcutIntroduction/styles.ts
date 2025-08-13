@@ -12,7 +12,7 @@ const styles = StyleSheet.create({
     height: 40,
     left: 22,
   },
-  tipWrapper: { left: 36 },
+  tipWrapper: { left: 36, top: -4 },
   toolTipTextWrapper: {
     backgroundColor: colors.common.black,
     borderRadius: borderRadii.sm,

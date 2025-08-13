@@ -9,10 +9,10 @@ import Animated from 'react-native-reanimated';
 import FastImage from '@d11/react-native-fast-image';
 
 import {
-  BaseButton,
   CircularProgress,
   CrossIcon,
   OutlinedText,
+  PrimaryButton,
   ScreenFrame,
   Show,
   StyledText,
@@ -36,6 +36,7 @@ const SchmoozedYouSheet = ({
   userId,
   showClose,
   onClose,
+  forShortcut,
 }: Props) => {
   const wrapperStyles = { paddingTop: dimensions[8] };
   const opacity = useRef(new RnAnimated.Value(0));
@@ -92,11 +93,6 @@ const SchmoozedYouSheet = ({
             {action === 'superlike' ? 'Supervibed' : 'Schmoozed'}
           </OutlinedText>
         </View>
-        {/* <View style={styles.headerWrapper}>
-          <OutlinedText shadowVariant="lg" variant="h2-pro">
-            {action === 'superlike' ? 'Supervibed' : 'Schmoozed'}
-          </OutlinedText>
-        </View> */}
         <Show
           fallback={<ActivityIndicator animating size={'large'} />}
           when={!!(name && photoUrl)}
@@ -152,10 +148,9 @@ const SchmoozedYouSheet = ({
         </Show>
         <Show when={!!navigateToSwipeMemes}>
           <View style={{ flex: 1 }}>
-            <BaseButton
-              label="Swipe Memes"
+            <PrimaryButton
+              label={forShortcut ? 'See next profile' : 'Swipe Memes'}
               size="lg"
-              variant="gradientBlue"
               onPress={navigateToMemes}
             />
           </View>

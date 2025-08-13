@@ -127,18 +127,26 @@ const useReactToMatchMutation = ({
             );
             const removedCount =
               page.pendingMatchList.length - filteredPending.length;
+            const restCount = page.pendingMatchesTotalCount - removedCount;
+            if (restCount === 0) {
+              refetchShortcuts();
+            }
             return {
               ...page,
               pendingMatchList: filteredPending,
-              pendingMatchesTotalCount: Math.max(
-                0,
-                page.pendingMatchesTotalCount - removedCount
-              ),
+              pendingMatchesTotalCount: Math.max(0, restCount),
             };
           }),
         };
       }
     );
+  };
+
+  const refetchShortcuts = () => {
+    queryClient.setQueryData(QueryKeyGenerator.ShortcutPendingMatches(), null);
+    queryClient.invalidateQueries({
+      queryKey: QueryKeyGenerator.ShortcutPendingMatches(),
+    });
   };
 
   const updateSchmoozedYouData = (matchId: number, isVerified: boolean) => {

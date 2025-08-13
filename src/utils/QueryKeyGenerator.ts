@@ -213,6 +213,7 @@ const QueryKeyGenerator = {
   ShowMatchFeedback: () => ['show', 'match', 'feedback'],
   NavigationState: () => ['navigation', 'state'],
   ShortcutPendingMatches: () => ['shortcut', 'match', 'pending'],
+  SwipeAfterShortcutEnable: () => ['swipe', 'after', 'shortcut', 'enable'],
 } as const;
 
 export default QueryKeyGenerator;

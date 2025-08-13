@@ -620,12 +620,12 @@ const MemeSwipeScreen = () => {
   };
 
   useEffect(() => {
+    const count =
+      queryClient.getQueryData<number>(
+        QueryKeyGenerator.SwipeAfterShortcutEnable()
+      ) ?? 0;
     if (!shortcutTabVisible || appconfig?.userAppConfig?.shownShortcutTooltip)
       return;
-    const count =
-      primitiveStorage.getNumber(
-        MetaInfoStorageKeys.SwipeCountAfterShortcutEnable
-      ) ?? 0;
     if (!triggeredShortcutIntro.current && count >= 2) {
       triggeredShortcutIntro.current = true;
       setShowShortcutIntroduction(true);
@@ -634,6 +634,7 @@ const MemeSwipeScreen = () => {
   }, [
     appconfig?.userAppConfig?.shownShortcutTooltip,
     initData,
+    queryClient,
     shortcutTabVisible,
   ]);
 

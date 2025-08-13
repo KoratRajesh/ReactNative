@@ -338,6 +338,7 @@ interface UserAppConfig {
   shownAskAiTooltipInNewMatch: boolean;
   shownShortcutTooltip: boolean;
   shortcutTabVisible: boolean;
+  showShortcutIntro: boolean;
 }
 
 interface Chat {

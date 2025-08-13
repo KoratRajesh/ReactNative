@@ -7,4 +7,5 @@ export type Props = {
   userId: number;
   showClose: boolean;
   onClose?: () => void;
+  forShortcut: boolean;
 };
