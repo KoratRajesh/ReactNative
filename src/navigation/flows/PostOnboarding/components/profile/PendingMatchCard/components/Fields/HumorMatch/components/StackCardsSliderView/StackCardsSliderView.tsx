@@ -169,19 +169,21 @@ const StackCardsSliderView = ({
       logEvent(true);
       progressAnim.setValue(100);
 
-      // Start progress animation
+      // Use requestAnimationFrame for better performance
       RN.Animated.timing(progressAnim, PROGRESS_ANIMATION_CONFIG).start();
 
-      // Delay card animation to prevent overlap
-      setTimeout(() => {
+      // Use requestAnimationFrame instead of setTimeout for smoother animations
+      requestAnimationFrame(() => {
         animation.value = withTiming(1, TIMING_CONFIG, (finished) => {
           if (finished) {
             runOnJS(moveCardToBack)();
             // Reset animation value after completion
-            animation.value = 0;
+            requestAnimationFrame(() => {
+              animation.value = 0;
+            });
           }
         });
-      }, 100);
+      });
     }, CARD_CHANGE_TIME);
   }, [logEvent, progressAnim, animation, moveCardToBack]);
 
@@ -288,6 +290,7 @@ const StackCardsSliderView = ({
                   <AnimatedLottieView
                     ref={progressRef}
                     autoPlay
+                    cacheComposition
                     loop={false}
                     source={require('@lottie/common/progress.json')}
                     style={styles.progressBar}

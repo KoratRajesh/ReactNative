@@ -145,8 +145,8 @@ const HumorMatchCard = ({
         />
         <AnimatedLottieView
           autoPlay
+          cacheComposition
           loop
-          cacheComposition={false}
           source={assetMap[variant].vibecheckShimmer}
           style={styles.vibeCheckLottie}
         />

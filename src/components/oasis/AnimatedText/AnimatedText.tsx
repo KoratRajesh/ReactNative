@@ -83,12 +83,9 @@ const AnimatedText = ({
       }
     });
 
+    // Trigger haptic only once at the start, not for every word
     if (!disableHaptics) {
-      wordsArr.forEach(() => {
-        requestAnimationFrame(() => {
-          triggerHaptic();
-        });
-      });
+      triggerHaptic();
     }
 
     return () => {
@@ -96,7 +93,7 @@ const AnimatedText = ({
         cancelAnimationFrame(rafId.current);
       }
     };
-  }, [wordsArr, duration, onFinish, triggerHaptic, disableHaptics]);
+  }, [duration, onFinish, triggerHaptic, disableHaptics]);
 
   useEffect(() => {
     if (hasAnimatedOnce.current) return;
