@@ -12,6 +12,7 @@ import { colors, dimensions } from '@foundation';
 import {
   useFetchAvailableItems,
   useFetchInitData,
+  useFetchProducts,
   useFetchUgcProfile,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -75,11 +76,6 @@ const CARDS_MAP = {
   TWO_X_MEMES: 0,
 };
 const PREMIUM_MAP: PremiumMap = [
-  {
-    title: 'Shortcut',
-    icon: require('@images/shortcut/purchase-shortcut.webp'),
-    key: 'SHORTCUT_PROFILE',
-  },
   {
     icon: require('@images/user-profile/ThunderCircle.webp'),
     key: 'COMPLIMENT',
@@ -246,7 +242,10 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     (groupType: PurchasableGroupTypes | 'ALL', type?: string) => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.MyProfileScreen,
-        eventName: groupType.toLowerCase(),
+        eventName:
+          groupType === 'SHORTCUT_PROFILE'
+            ? 'Shortcut'
+            : groupType.toLowerCase(),
         properties: { clicked_on: 'Card', groupType },
       });
       if (!initData?.isMonetizationEnabled) {
@@ -543,6 +542,24 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       )?.getTime() || 0
     );
   }, [initData]);
+
+  const { data: allProducts } = useFetchProducts({});
+  useEffect(() => {
+    const hasShortcutInApi = !!allProducts?.data['SHORTCUT_PROFILE'];
+    const shortcutIndex = PREMIUM_MAP.findIndex(
+      (item) => item.key === 'SHORTCUT_PROFILE'
+    );
+    if (hasShortcutInApi && shortcutIndex === -1) {
+      PREMIUM_MAP.unshift({
+        title: 'Shortcut',
+        icon: require('@images/shortcut/purchase-shortcut.webp'),
+        key: 'SHORTCUT_PROFILE',
+      });
+    } else if (!hasShortcutInApi && shortcutIndex !== -1) {
+      PREMIUM_MAP.splice(shortcutIndex, 1);
+    }
+  }, [allProducts?.data]);
+
   return (
     <BottomSheetProvider>
       <ScreenFrame>

@@ -2895,18 +2895,27 @@ const PostOnboardingFlow = () => {
   );
 
   //Shortcut Logic Start
+  const { refetch: refetchProfiles, data: shortcutData } =
+    usePaginatedShortcutMatchQuery();
+  const isShortcutMatchAvailable: boolean = useMemo(() => {
+    const data = shortcutData?.pages;
+    if (!data) return false;
+    return data[data.length - 1].isShortcutMatchAvailable;
+  }, [shortcutData?.pages]);
+
   useEffect(() => {
     const isVisible = configData?.userAppConfig.shortcutTabVisible;
-    if (!isVisible && configData?.isShortcutMatchAvailable) {
+    if (!isVisible) return;
+    if (configData?.isShortcutMatchAvailable || isShortcutMatchAvailable) {
       initMutate({ shortcutTabVisible: true });
     }
   }, [
     configData?.isShortcutMatchAvailable,
     configData?.userAppConfig.shortcutTabVisible,
     initMutate,
+    isShortcutMatchAvailable,
   ]);
 
-  const { refetch: refetchProfiles } = usePaginatedShortcutMatchQuery();
   const { refetch: refetchProducts } = useFetchProducts({});
   const shortcutActivity = (isForCreate: boolean) => {
     refetchProducts();
@@ -3240,6 +3249,7 @@ const PostOnboardingFlow = () => {
           />
         </Modal>
         <Modal
+          statusBarTranslucent
           transparent
           animationType="fade"
           visible={showSchmoozedYouIntroduction}

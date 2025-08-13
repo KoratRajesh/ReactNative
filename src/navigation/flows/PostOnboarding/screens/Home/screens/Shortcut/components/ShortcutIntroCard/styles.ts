@@ -23,7 +23,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   headerImage: {
-    height: dimensions[32],
+    height: dimensions[34],
   },
   imageWrap: {
     alignItems: 'center',
@@ -40,7 +40,7 @@ const styles = StyleSheet.create({
   },
   infoWrap: {
     alignItems: 'center',
-    gap: dimensions[8],
+    gap: dimensions[10],
     height: '56%',
     justifyContent: 'center',
     paddingHorizontal: dimensions[5],

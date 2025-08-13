@@ -178,6 +178,7 @@ type PostOnboardingFlowStackParamList = {
   ReactToMatch: {
     item: MatchProfile;
     indexOfMatch: number;
+    from?: 'schmoozedYou' | 'shortcut';
   };
 
   SchmoozeGuide: { guideType: 'meme' | 'match' | 'schmooze' };

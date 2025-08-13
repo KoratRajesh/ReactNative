@@ -121,6 +121,8 @@ const getShortcutPendingMatches = async ({
     pendingMatchList: transformMatchList(data.pending_matches),
     pendingMatchesTotalCount: data.pending_matches_total_count ?? 0,
     blurredPhotos: data.blurred_photos ?? [],
+    isEligibleForShortcut: data.is_eligible_for_shortcut,
+    isShortcutMatchAvailable: data.is_shortcut_match_available,
     gratificationMeta: data.gratification_meta.map((meta) => {
       return {
         profilePhoto: meta.profile_photo,

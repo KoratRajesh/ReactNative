@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 
-import { BottomSheet, BottomSheetRef, ScreenFrame } from '@components';
+import { BottomSheet, BottomSheetRef, ScreenFrame, Show } from '@components';
 import {
   InterventionQueryData,
   PendingMatchQueryData,
@@ -56,6 +56,7 @@ import styles from './styles';
 import { NavigationProp } from './types';
 import {
   InsightIntroduction,
+  InsightIntroTooltip,
   ShortcutIntroduction,
 } from '@navigation/flows/PostOnboarding/components';
 
@@ -520,6 +521,17 @@ const MemeSwipeScreen = () => {
     }
   }, [config?.shownInsightTabIntro, initData, insightIntroKey, queryClient]);
 
+  const onPressInsightIcon = () => {
+    setShowInsightIntroduction(false);
+    Toast.hide();
+    navigation.navigate('MemePersonalityInsights', {
+      screen: 'PersonalityInsightsHome',
+      params: {
+        section: 'All',
+      },
+    });
+  };
+
   const onPressInsightTab = () => {
     setShowInsightIntroduction(false);
     Toast.hide();
@@ -603,6 +615,10 @@ const MemeSwipeScreen = () => {
   const triggeredShortcutIntro = useRef(false);
 
   const onPressShortcutTab = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MemeFeed,
+      eventName: 'SC Tooltip clicked',
+    });
     setShowShortcutIntroduction(false);
     navigation.navigate('Home', {
       screen: 'Shortcut',
@@ -630,6 +646,14 @@ const MemeSwipeScreen = () => {
   const closeOptionsBottomSheet = useCallback(() => {
     memeOptionsSheetRef.current?.dismiss();
   }, []);
+
+  const showInsightIntroToolTip = useMemo(() => {
+    return shortcutTabVisible && showInsightIntroduction;
+  }, [shortcutTabVisible, showInsightIntroduction]);
+
+  const showInsightIntroView = useMemo(() => {
+    return !shortcutTabVisible && showInsightIntroduction;
+  }, [shortcutTabVisible, showInsightIntroduction]);
 
   return (
     <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
@@ -754,11 +778,17 @@ const MemeSwipeScreen = () => {
         />
       </BottomSheet>
       <InsightTooltip />
+      <Show when={showInsightIntroToolTip}>
+        <InsightIntroTooltip
+          onClose={() => setShowInsightIntroduction(false)}
+          onPressInsightTab={onPressInsightIcon}
+        />
+      </Show>
       <Modal
         statusBarTranslucent
         transparent
         animationType="fade"
-        visible={showInsightIntroduction}
+        visible={showInsightIntroView}
       >
         <InsightIntroduction
           onClose={() => setShowInsightIntroduction(false)}

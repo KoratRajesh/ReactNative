@@ -2,12 +2,9 @@ import { borderRadii, colors, dimensions } from '@foundation';
 import { convertBase100ToHex } from '@utils';
 import { Dimensions, Platform, StyleSheet } from 'react-native';
 
-const iconBg = '#D9D9D9';
-
 const styles = StyleSheet.create({
   backgroundWrapper: {
     ...StyleSheet.absoluteFillObject,
-    // backgroundColor: colors.common.black,
     opacity: 0.6,
   },
   divider: {
@@ -19,7 +16,7 @@ const styles = StyleSheet.create({
   heartIcon: {
     alignItems: 'center',
     aspectRatio: 1,
-    backgroundColor: iconBg,
+    backgroundColor: colors.greenShades.gShadesGreen_9,
     borderRadius: borderRadii.full,
     bottom: -12,
     height: 46,
@@ -44,6 +41,7 @@ const styles = StyleSheet.create({
     gap: dimensions[5],
     paddingHorizontal: 20,
     paddingVertical: 20,
+    top: 6,
     width: Dimensions.get('screen').width - 40,
   },
   innerWrapper: {
@@ -68,7 +66,6 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     height: 20,
     left: 12,
-    top: -6,
   },
   wrapper: {
     backgroundColor: colors.common.black + convertBase100ToHex(70),

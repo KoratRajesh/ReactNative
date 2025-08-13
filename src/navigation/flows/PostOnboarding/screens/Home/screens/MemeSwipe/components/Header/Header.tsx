@@ -29,10 +29,9 @@ import { PreferenceTypes } from '@navigation/flows/PostOnboarding/screens/Prefer
 
 const Header = () => {
   const { data: initData } = useFetchInitData();
-  const { data: userData } = useUserDetailsQuery();
-  const isMale = useMemo(() => {
-    return userData?.gender === 'Male';
-  }, [userData?.gender]);
+  const shortcutTabVisible = useMemo(() => {
+    return initData?.userAppConfig.shortcutTabVisible;
+  }, [initData?.userAppConfig.shortcutTabVisible]);
 
   useNotificationCenterQuery();
   const navigation = useNavigation<NavigationProp>();
@@ -161,7 +160,7 @@ const Header = () => {
       </View>
       <View style={styles.headerButtons}>
         <Show
-          when={isMale}
+          when={shortcutTabVisible}
           fallback={
             <Show
               when={

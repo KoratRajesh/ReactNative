@@ -8,7 +8,7 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { Baseplan, OfferVisibleOn, SKU } from '@types';
+import { Baseplan, OfferVisibleOn, PurchasableGroupTypes, SKU } from '@types';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { Dimensions, Modal, Platform, Pressable, View } from 'react-native';
 import {
@@ -208,9 +208,16 @@ const PricingScreen = ({ navigation, route }: Props) => {
   );
 
   const isPremiumNudgeVisible = useMemo(() => {
-    return !isCarouselSwipeable && !hasPremium && selectedPlans[index]
-      ? selectedPlans[index]?.sku?.groupType !== 'READ_RECEIPT'
-      : false;
+    const excludedNudgeGroupTypes: PurchasableGroupTypes[] = [
+      'SHORTCUT_PROFILE',
+      'READ_RECEIPT',
+    ];
+    return (
+      !isCarouselSwipeable &&
+      !hasPremium &&
+      selectedPlans[index] &&
+      !excludedNudgeGroupTypes.includes(selectedPlans[index]?.sku?.groupType)
+    );
   }, [hasPremium, index, isCarouselSwipeable, selectedPlans]);
 
   const { sendEvents } = useSendAdEvents();
@@ -311,7 +318,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   const orderedList: SKU[][] = useMemo(() => {
     if (!data) return [];
-    console.log(JSON.stringify(data));
     const listToReturn: SKU[][] = [];
 
     const subscriptions = data.data['SUBSCRIPTION'];
@@ -333,13 +339,14 @@ const PricingScreen = ({ navigation, route }: Props) => {
       subscriptions[normalLifeTimeIndex] = offerLifetime;
     }
 
+    const shortcutData = data.data['SHORTCUT_PROFILE'];
     listToReturn.push(sortPlansByPopularity(subscriptions));
 
     listToReturn.push(sortPlansByPopularity(data.data['SUPERLIKE']));
     listToReturn.push(sortPlansByPopularity(data.data['COMPLIMENT']));
     listToReturn.push(sortPlansByPopularity(data.data['TWO_X_MEMES']));
     listToReturn.push(sortPlansByPopularity(data.data['READ_RECEIPT']));
-    listToReturn.push(sortPlansByPopularity(data.data['SHORTCUT_PROFILE']));
+    if (shortcutData) listToReturn.push(sortPlansByPopularity(shortcutData));
     return listToReturn;
   }, [
     data,

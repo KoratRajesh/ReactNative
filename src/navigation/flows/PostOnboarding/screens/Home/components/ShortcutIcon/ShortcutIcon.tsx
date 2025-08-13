@@ -7,17 +7,19 @@ import Animated, {
   useAnimatedProps,
 } from 'react-native-reanimated';
 import { useTabBarIconAnimation } from '../../hooks';
-import { useEffect, useState } from 'react';
+import { useMemo } from 'react';
 import { Show } from '@components';
+import { usePaginatedShortcutMatchQuery } from '@hooks';
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
 const ShortcutIcon = ({ isActive }: TabBarIconProps) => {
-  console.log(isActive);
   const activeAnimation = useTabBarIconAnimation({ isActive });
-  const [isUnread, setIsUnread] = useState(false);
-  useEffect(() => {
-    setIsUnread(false);
-  }, []);
+  const { data: profilesList } = usePaginatedShortcutMatchQuery();
+  const totalProfiles: number = useMemo(() => {
+    const data = profilesList?.pages;
+    if (!data) return 0;
+    return data[data.length - 1].pendingMatchesTotalCount;
+  }, [profilesList]);
 
   const shapeProps = useAnimatedProps(() => {
     return {
@@ -77,7 +79,7 @@ const ShortcutIcon = ({ isActive }: TabBarIconProps) => {
           strokeWidth={4}
         />
       </Svg>
-      <Show when={isUnread}>
+      <Show when={totalProfiles > 0}>
         <View
           style={{
             position: 'absolute',

@@ -12,6 +12,7 @@ import FastImage from '@d11/react-native-fast-image';
 import { Props } from './types';
 import { NavigationProp } from '../../../MemeSwipe/types';
 import styles from './styles';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const duration = 3000;
 const ShortcutIntroCard = ({ isFirstCard }: Props) => {
@@ -21,6 +22,10 @@ const ShortcutIntroCard = ({ isFirstCard }: Props) => {
 
   useEffect(() => {
     if (isFirstCard) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MemeCard,
+        eventName: 'Shortcut appeared',
+      });
       Animated.timing(progressAnim, {
         toValue: 0,
         duration: duration,
@@ -34,10 +39,10 @@ const ShortcutIntroCard = ({ isFirstCard }: Props) => {
   }, [isFirstCard, progressAnim]);
 
   const onPressSeeProfiles = () => {
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.IntroProfileRating,
-    //   eventName: 'Check your rating',
-    // });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MemeCard,
+      eventName: 'SC Clicked CTA',
+    });
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     navigation.navigate('Shortcut');
   };
@@ -71,12 +76,14 @@ const ShortcutIntroCard = ({ isFirstCard }: Props) => {
           </View>
         </View>
         <View style={styles.infoWrap}>
-          <StyledText style={styles.shortCutTitle} variant={'h-bold'}>
-            SHORTCUT
-          </StyledText>
-          <StyledText style={styles.infoText} variant={'h3-m'}>
-            You’ve unlocked 10 profiles, go check them out!
-          </StyledText>
+          <View style={{ gap: 20, alignItems: 'center' }}>
+            <StyledText style={styles.shortCutTitle} variant={'h-bold'}>
+              SHORTCUT
+            </StyledText>
+            <StyledText style={styles.infoText} variant={'h3-m'}>
+              You’ve unlocked 10 profiles, go check them out!
+            </StyledText>
+          </View>
           <PrimaryButton
             label="See 10 profiles"
             size="lg"

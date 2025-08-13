@@ -1,21 +1,14 @@
-import { Animated, Pressable, View } from 'react-native';
-import {
-  CrossIcon,
-  HighlightedText,
-  InsightIcon,
-  Show,
-  StyledText,
-} from '@components';
-
+import { Pressable, View } from 'react-native';
+import { CrossIcon, HighlightedText, Show, StyledText } from '@components';
+import Animated from 'react-native-reanimated';
 import FastImage from '@d11/react-native-fast-image';
 import { InsightsIcon } from '../../screens/Home/components';
 import { LinearGradient } from 'expo-linear-gradient';
 import { colors } from '@foundation';
 import { convertBase100ToHex } from '@utils';
 import styles from './styles';
-import { useFetchInitData, usePaginatedMemeInsightsQuery } from '@hooks';
-import { useMemo, useState } from 'react';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { usePaginatedMemeInsightsQuery } from '@hooks';
+import { useState } from 'react';
 
 const FIXED_HEIGHT = 60;
 
@@ -26,12 +19,6 @@ const InsightIntroduction = ({
   onClose?: () => void;
   onPressInsightTab?: () => void;
 }) => {
-  const { top } = useSafeAreaInsets();
-  const { data: intiData } = useFetchInitData();
-  const shortcutTabVisible = useMemo(() => {
-    return intiData?.userAppConfig.shortcutTabVisible;
-  }, [intiData?.userAppConfig.shortcutTabVisible]);
-
   const { data: insights } = usePaginatedMemeInsightsQuery({
     insights_type: 'ALL',
     enabled: true,
@@ -107,42 +94,16 @@ const InsightIntroduction = ({
   return (
     <View style={styles.wrapper}>
       <Pressable style={styles.backgroundWrapper} onPress={onClose} />
-      <Show
-        when={shortcutTabVisible}
-        fallback={
-          <View style={styles.innerWrap}>
-            {insightInfo()}
-            <FastImage
-              source={require('@images/interventions/tooltip.webp')}
-              style={styles.tooltip}
-            />
-            <Pressable style={styles.insightIcon} onPress={onPressInsightTab}>
-              <InsightsIcon isActive={false} />
-            </Pressable>
-          </View>
-        }
-      >
-        <View style={[styles.innerWrap, { top: Math.max(top, 48) }]}>
-          <Pressable
-            style={[styles.insightIcon, { right: 26, top: -6 }]}
-            onPress={onPressInsightTab}
-          >
-            <InsightIcon />
-          </Pressable>
-          <FastImage
-            source={require('@images/interventions/tooltip.webp')}
-            style={[
-              styles.tooltip,
-              {
-                top: 6,
-                right: 40,
-                transform: [{ rotate: `180deg` }],
-              },
-            ]}
-          />
-          {insightInfo()}
-        </View>
-      </Show>
+      <View style={styles.innerWrap}>
+        {insightInfo()}
+        <FastImage
+          source={require('@images/interventions/tooltip.webp')}
+          style={styles.tooltip}
+        />
+        <Pressable style={styles.insightIcon} onPress={onPressInsightTab}>
+          <InsightsIcon isActive={false} />
+        </Pressable>
+      </View>
     </View>
   );
 };

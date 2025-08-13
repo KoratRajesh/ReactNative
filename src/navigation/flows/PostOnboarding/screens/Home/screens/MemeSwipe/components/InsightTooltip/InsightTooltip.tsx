@@ -24,7 +24,12 @@ const InsightTooltip = () => {
   const { data: gender } = useUserDetailsQuery({
     select: (data) => data.gender,
   });
-  const isMale = useMemo(() => gender === 'Male', [gender]);
+
+  const { data: intiData } = useFetchInitData();
+  const shortcutTabVisible = useMemo(() => {
+    return intiData?.userAppConfig.shortcutTabVisible;
+  }, [intiData?.userAppConfig.shortcutTabVisible]);
+
   const { data } = usePaginatedMemeInsightsQuery({
     insights_type: 'ALL',
     enabled: true,
@@ -71,13 +76,18 @@ const InsightTooltip = () => {
     <Animated.View
       entering={FadeIn.duration(500)}
       exiting={FadeOut.duration(150)}
-      style={[styles.tooltipWrapper, isMale && { top: top + 52 }]}
+      style={[styles.tooltipWrapper, shortcutTabVisible && { top: top + 52 }]}
     >
-      <View style={[styles.tipWrapper, isMale && { top: -12, right: 42 }]}>
+      <View
+        style={[
+          styles.tipWrapper,
+          shortcutTabVisible && { top: -12, right: 42 },
+        ]}
+      >
         <Tip
           color={colors.common.black}
           size={8}
-          tipPosition={isMale ? 'up' : 'down'}
+          tipPosition={shortcutTabVisible ? 'up' : 'down'}
         />
       </View>
       <View style={styles.toolTipTextWrapper}>

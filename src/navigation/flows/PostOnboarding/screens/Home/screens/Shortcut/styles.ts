@@ -3,7 +3,7 @@ import { convertBase100ToHex } from '@utils';
 import { StyleSheet } from 'react-native';
 
 const SHADOW_COLOR = '#82a6bf';
-const bg_color = 'rgba(91, 91, 91, 0.35)';
+const bg_color = '#5B5B5B';
 
 const styles = StyleSheet.create({
   arcWrap: {
@@ -14,7 +14,7 @@ const styles = StyleSheet.create({
   blurListWrap: {
     paddingBottom: dimensions[5],
     paddingHorizontal: dimensions[5],
-    paddingTop: dimensions[5],
+    paddingTop: dimensions[15],
   },
   blurredImage: {
     borderBottomLeftRadius: dimensions[3],
@@ -25,10 +25,11 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     width: '100%',
   },
+  bottomInfo: { alignItems: 'center', gap: 32 },
   buttonWrapper: {
     alignItems: 'center',
-    backgroundColor: bg_color,
-    borderRadius: borderRadii['full'],
+    backgroundColor: bg_color + convertBase100ToHex(55),
+    borderRadius: borderRadii.full,
     justifyContent: 'center',
     paddingHorizontal: dimensions[2],
     paddingVertical: dimensions[1.5],
@@ -73,7 +74,6 @@ const styles = StyleSheet.create({
     },
     shadowOpacity: 0.32,
     shadowRadius: 8,
-    width: '100%',
   },
   headerEmptyImage: {
     bottom: 28,
@@ -81,6 +81,10 @@ const styles = StyleSheet.create({
   },
   headerImage: {
     height: dimensions[15],
+  },
+  headerNoBg: {
+    alignItems: 'center',
+    paddingBottom: dimensions[3],
   },
   headingWrapper: {
     flex: 1,
@@ -100,14 +104,13 @@ const styles = StyleSheet.create({
   infoHeaderWrap: {
     gap: dimensions[4],
     paddingBottom: dimensions[2],
-    paddingTop: dimensions[4],
   },
   infoText: {
     color: colors.typography.onyx,
     textAlign: 'center',
   },
   infoWrap: {
-    gap: dimensions[7],
+    gap: dimensions[3],
     height: '56%',
     justifyContent: 'center',
     paddingHorizontal: dimensions[5],
@@ -162,7 +165,7 @@ const styles = StyleSheet.create({
   },
   profileInfoWrap: {
     bottom: 16,
-    gap: 8,
+    gap: 12,
     left: 12,
     position: 'absolute',
     right: 12,
@@ -183,6 +186,7 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
   },
   schmoozedYouTag: {
+    alignItems: 'center',
     backgroundColor: colors.semantics.aquaGreenGreen_1,
     borderRadius: borderRadii.full,
     flexDirection: 'row',
@@ -213,7 +217,12 @@ const styles = StyleSheet.create({
     height: dimensions[22],
     position: 'absolute',
   },
-  swipeMore: { color: colors.typography.onyx },
+  shortcutIntroLottie: {
+    bottom: dimensions[29],
+    height: dimensions[40],
+    width: '100%',
+  },
+  swipeMore: { color: colors.typography.onyx, textAlign: 'center' },
   titleInfo: { gap: 12, width: '100%' },
   tooltipIcon: { aspectRatio: 1, height: 32 },
   topGradientBg: StyleSheet.absoluteFillObject,

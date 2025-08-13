@@ -13,7 +13,7 @@ import {
 } from '@components';
 import Svg, { Path } from 'react-native-svg';
 import FastImage from '@d11/react-native-fast-image';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef, useCallback } from 'react';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -34,9 +34,11 @@ import { ShortcutPurchaseSuccess } from './components';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import { useFetchInitData, usePaginatedShortcutMatchQuery } from '@hooks';
 import { MatchProfile } from '@api/v3/matches/types';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { IntroProps, ShortcutScreenNavigationProp } from './types';
 import AnimatedLottieView from 'lottie-react-native';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 const height = 20;
 const gradientColors = [
@@ -49,10 +51,16 @@ const gradientColors = [
 
 const ShortcutScreen = () => {
   const { data: configData } = useFetchInitData({});
+  const { data: profilesList } = usePaginatedShortcutMatchQuery();
 
   const isEligibleForShortcut: boolean = useMemo(() => {
-    return configData?.isEligibleForShortcut ?? false;
-  }, [configData?.isEligibleForShortcut]);
+    const data = profilesList?.pages;
+    if (data) {
+      // const rr = data[data.length - 1].isEligibleForShortcut;
+    }
+    const conf = configData?.isEligibleForShortcut;
+    return conf ?? false;
+  }, [configData?.isEligibleForShortcut, profilesList?.pages]);
 
   const isShortcutMatchAvailable: boolean = useMemo(() => {
     return configData?.isShortcutMatchAvailable ?? false;
@@ -76,11 +84,37 @@ const ShortcutIntroView = ({ matchAvailable }: IntroProps) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
   const translateY = useSharedValue(-height);
+  const [isSecondPlay, setIsSecondPlay] = useState(false);
+  const introLottieRef = useRef<AnimatedLottieView>(null);
 
   const [showSwipeInfo, setShowSwipeInfo] = useState(false);
-  const onPressNotifyMe = () => {};
+  const [isNotifyClicked, setIsNotifyClicked] = useState(
+    primitiveStorage.getBoolean(MetaInfoStorageKeys.NotifyMeOnOutOfShortcuts) ??
+      false
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      setIsSecondPlay(false);
+      introLottieRef.current?.play();
+    }, [])
+  );
+
+  const onPressNotifyMe = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    primitiveStorage.set(MetaInfoStorageKeys.NotifyMeOnOutOfShortcuts, true);
+    setIsNotifyClicked(true);
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Shortcut,
+      eventName: 'Notify CTA clicked',
+    });
+  };
 
   const onPressGetProfiles = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Shortcut,
+      eventName: 'Intro CTA clicked',
+    });
     setShowSwipeInfo(true);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     translateY.value = withTiming(showSwipeInfo ? -height : 0, {
@@ -99,10 +133,19 @@ const ShortcutIntroView = ({ matchAvailable }: IntroProps) => {
           colors={['#EDF6FF', '#B5DDF7']}
           style={styles.topGradientBg}
         />
-        <FastImage
-          resizeMode="contain"
-          source={require('@images/shortcut/shortcut-intro-card-top.webp')}
-          style={styles.headerEmptyImage}
+        <AnimatedLottieView
+          ref={introLottieRef}
+          autoPlay
+          cacheComposition={false}
+          loop={false}
+          source={require('@lottie/shortcut/shortcut-intro.json')}
+          style={styles.shortcutIntroLottie}
+          onAnimationFinish={() => {
+            if (!isSecondPlay) {
+              setIsSecondPlay(true);
+              introLottieRef.current?.play(0, 70);
+            }
+          }}
         />
         <View style={styles.arcWrap}>
           <Svg
@@ -137,7 +180,7 @@ const ShortcutIntroView = ({ matchAvailable }: IntroProps) => {
             <View style={styles.notifyMeWrap}>
               <PrimaryButton
                 borderWidth={0}
-                isDisabled={showSwipeInfo}
+                isDisabled={isNotifyClicked}
                 label="Notify me"
                 onPress={onPressNotifyMe}
               />
@@ -158,24 +201,26 @@ const ShortcutIntroView = ({ matchAvailable }: IntroProps) => {
               SHORTCUT
             </GradientText>
           </View>
-          <StyledText style={styles.infoHeaderText} variant={'h2-r'}>
-            Skip the meme swiping. Directly see profile suggestions
-          </StyledText>
-          <View style={styles.getProfilesWrap}>
-            <PrimaryButton
-              borderWidth={0}
-              isDisabled={showSwipeInfo}
-              label="Get profiles now"
-              size="md"
-              onPress={onPressGetProfiles}
-            />
-            <Animated.View style={animatedStyle}>
-              <Show when={showSwipeInfo}>
-                <StyledText style={styles.swipeMore} variant="b2-i">
-                  Swipe some more memes to unlock this feature!
-                </StyledText>
-              </Show>
-            </Animated.View>
+          <View style={styles.bottomInfo}>
+            <StyledText style={styles.infoHeaderText} variant={'h2-r'}>
+              Skip the meme swiping. Directly see profile suggestions
+            </StyledText>
+            <View style={styles.getProfilesWrap}>
+              <PrimaryButton
+                borderWidth={0}
+                isDisabled={showSwipeInfo}
+                label="Get profiles now"
+                size="md"
+                onPress={onPressGetProfiles}
+              />
+              <Animated.View style={animatedStyle}>
+                <Show when={showSwipeInfo}>
+                  <StyledText style={styles.swipeMore} variant="b2-i">
+                    Swipe some more memes to unlock this feature!
+                  </StyledText>
+                </Show>
+              </Animated.View>
+            </View>
           </View>
         </View>
       </Show>
@@ -185,6 +230,7 @@ const ShortcutIntroView = ({ matchAvailable }: IntroProps) => {
 
 const ShortcutProfilesScreen = () => {
   const { top } = useSafeAreaInsets();
+  // const bottomMenuStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
   const [type, setType] = useState<PurchasableGroupTypes | ''>('');
   const [invoiceTitle, setInvoiceTitle] = useState('');
@@ -206,6 +252,12 @@ const ShortcutProfilesScreen = () => {
     if (!profilesList?.pages?.length) return [];
     return profilesList.pages.flatMap((page) => page.blurredPhotos ?? []);
   }, [profilesList]);
+
+  // const gratificationMeta: GratificationMeta[] = useMemo(() => {
+  //   const data = profilesList?.pages;
+  //   if (!data) return 0;
+  //   return data[data.length - 1].gratificationMeta;
+  // }, [profilesList]);
 
   const filteredData: MatchProfile[] = useMemo(() => {
     if (!profilesList?.pages?.length) return [];
@@ -238,6 +290,7 @@ const ShortcutProfilesScreen = () => {
   };
 
   const renderFooter = () =>
+    //TODO: rk check condition if profile available then show && Last profile and there is no more profile then dont show next in continuos flow
     totalProfiles === filteredData.length ? (
       <View style={styles.listFooter}>
         <View style={styles.listFooterInside}>
@@ -250,7 +303,7 @@ const ShortcutProfilesScreen = () => {
             Liking the Shortcut? Top up for more curated profiles.
           </StyledText>
         </View>
-        <Pressable onPress={onPressGetShortcut}>
+        <Pressable onPress={onPressSeeMoreProfiles}>
           <StyledText style={styles.seeMoreProfiles}>
             See more profiles
           </StyledText>
@@ -258,7 +311,23 @@ const ShortcutProfilesScreen = () => {
       </View>
     ) : null;
 
+  const onPressSeeMoreProfiles = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Shortcut,
+      eventName: 'Buy again CTA',
+    });
+    openPaymentScreen();
+  };
+
   const onPressGetShortcut = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Shortcut,
+      eventName: 'Get Shortcut Clicked',
+    });
+    openPaymentScreen();
+  };
+
+  const openPaymentScreen = () => {
     navigation.navigate('Monetization', {
       screen: 'Pricing',
       params: {
@@ -283,17 +352,35 @@ const ShortcutProfilesScreen = () => {
   };
 
   const onPressProfile = (item: MatchProfile) => {
-    navigation.navigate('MatchSuggestion', {
-      type: 'pending',
-      parent: 'meme-swipe',
-      userProfile: item,
+    const isComplimented = item?.matchUserActions?.compliments.length > 0;
+    const isSuperLiked = item?.matchUserActions?.isSuperliked;
+    const isSchmooze = item.matchDetails.otherUserStatus ?? false;
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Shortcut,
+      eventName: 'Clicked profile',
+      properties: {
+        type: isSuperLiked
+          ? 'Supervibed'
+          : isComplimented
+          ? 'Complimented'
+          : isSchmooze
+          ? 'Schmoozed'
+          : 'normal',
+      },
     });
-    //TODO: check condition
-    // navigation.navigate('ReactToMatch', {
-    //   from: 'shortcut',
-    //   item: item,
-    //   indexOfMatch: 0,
-    // });
+    if (isSchmooze) {
+      navigation.navigate('ReactToMatch', {
+        from: 'shortcut',
+        item: item,
+        indexOfMatch: 0,
+      });
+    } else {
+      navigation.navigate('MatchSuggestion', {
+        type: 'pending',
+        parent: 'meme-swipe',
+        userProfile: item,
+      });
+    }
   };
 
   const loadMore = () => {
@@ -302,20 +389,32 @@ const ShortcutProfilesScreen = () => {
     }
   };
 
-  const renderImages = ({ item }: { item: string }) => {
+  const onPressBlurProfiles = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Shortcut,
+      eventName: 'Blurred profile Clicked',
+    });
+    openPaymentScreen();
+  };
+
+  const renderImages = ({ item, index }: { item: string; index: number }) => {
+    console.log(index);
+    // const showGratification = gratificationMeta.length > 0;
     return (
-      <View style={styles.cardWrapper}>
-        <Image
-          blurRadius={40}
-          style={styles.blurredImage}
-          source={{
-            uri: item,
-          }}
-        />
-        <View style={styles.lockIconWrap}>
-          <LockIcon size={20} />
+      <Pressable onPress={onPressBlurProfiles}>
+        <View style={styles.cardWrapper}>
+          <Image
+            blurRadius={40}
+            style={styles.blurredImage}
+            source={{
+              uri: item,
+            }}
+          />
+          <View style={styles.lockIconWrap}>
+            <LockIcon size={20} />
+          </View>
         </View>
-      </View>
+      </Pressable>
     );
   };
 
@@ -330,10 +429,16 @@ const ShortcutProfilesScreen = () => {
     ));
     const photoUrl = item?.otherUserProfile?.userMedia[0]?.photoUrl ?? '';
 
-    const showTag = false;
-    const isSuperLiked = true;
-    const isCompliment = false;
-    const tagTitle = 'Complimented you!'; //Supervibed you! //Schmoozed you!
+    const isComplimented = item?.matchUserActions?.compliments.length > 0;
+    const isSuperLiked = item?.matchUserActions?.isSuperliked;
+    const isSchmooze = item.matchDetails.otherUserStatus ?? false;
+    const isVerified = item.otherUserProfile.isProfileVerified ?? false;
+    const showTag = isComplimented || isSuperLiked || isSchmooze;
+    const tagTitle = isSuperLiked
+      ? 'Supervibed you!'
+      : isComplimented
+      ? 'Complimented you!'
+      : 'Schmoozed you!';
 
     return (
       <Pressable
@@ -356,9 +461,22 @@ const ShortcutProfilesScreen = () => {
             />
             <View style={styles.profileInfoWrap}>
               <View style={styles.nameMatchInfo}>
-                <StyledText style={styles.nameText} variant="h3">
-                  {nameAge}
-                </StyledText>
+                <View
+                  style={{ gap: 8, flexDirection: 'row', alignItems: 'center' }}
+                >
+                  <StyledText style={styles.nameText} variant="h3">
+                    {nameAge}
+                  </StyledText>
+                  <Show when={isVerified}>
+                    <FastImage
+                      source={require('@assets/images/profile-verification-screen/verified-icon.webp')}
+                      style={{
+                        height: 16,
+                        aspectRatio: 1,
+                      }}
+                    />
+                  </Show>
+                </View>
                 <StyledText style={styles.matchText}>
                   {`${item?.matchDetails?.humorMatchPercentage ?? 0}% match`}
                 </StyledText>
@@ -375,7 +493,7 @@ const ShortcutProfilesScreen = () => {
                 <LinearGradient
                   style={styles.gradientBg}
                   colors={
-                    isCompliment || isSuperLiked
+                    isComplimented || isSuperLiked
                       ? ['#0C6267', '#05252C']
                       : ['#5FD8A0', '#5FD8A0']
                   }
@@ -384,7 +502,7 @@ const ShortcutProfilesScreen = () => {
                   when={isSuperLiked}
                   fallback={
                     <Show
-                      when={isCompliment}
+                      when={isComplimented}
                       fallback={
                         <AnimatedLottieView
                           autoPlay
@@ -410,10 +528,10 @@ const ShortcutProfilesScreen = () => {
                   />
                 </Show>
                 <StyledText
-                  variant="b2-b"
+                  variant={isSchmooze ? 'b2-b' : 'b2-m'}
                   style={{
                     color:
-                      isCompliment || isSuperLiked
+                      isComplimented || isSuperLiked
                         ? colors.background.tidalGreen
                         : colors.typography.vampireBlack,
                   }}
@@ -430,74 +548,116 @@ const ShortcutProfilesScreen = () => {
   return (
     <ScreenFrame>
       <View style={styles.wrapper}>
-        <View style={[styles.header, wrapperStyle]}>
-          <View
-            style={[
-              styles.headingWrapper,
-              { alignItems: totalProfiles > 0 ? 'flex-start' : 'center' },
-            ]}
-          >
-            <OutlinedText variant="h2-pro">Shortcut</OutlinedText>
-          </View>
-          <Show when={totalProfiles > 0}>
-            <View style={styles.profileLeftChip}>
-              <StyledText
-                style={styles.profileLeftText}
-              >{`${totalProfiles} profiles left`}</StyledText>
+        <Show when={totalProfiles > 0}>
+          <View style={[styles.header, wrapperStyle]}>
+            <View
+              style={[
+                styles.headingWrapper,
+                { alignItems: totalProfiles > 0 ? 'flex-start' : 'center' },
+              ]}
+            >
+              <OutlinedText variant="h2-pro">Shortcut</OutlinedText>
             </View>
-          </Show>
-        </View>
-        <Show when={totalProfiles === 0}>
-          <View style={styles.infoHeaderWrap}>
-            <LinearGradient
-              colors={['#EDF6FF', '#B5DDF7']}
-              style={styles.topGradientBg}
-            />
-            <FastImage
-              resizeMode="contain"
-              source={require('@images/shortcut/purchase-shortcut.webp')}
-              style={styles.headerImage}
-            />
-            <StyledText style={styles.infoHeaderText}>
-              Your Shortcut is ready, don’t miss this chance to see all profiles
-            </StyledText>
-            <View style={styles.getShortcut}>
-              <PrimaryButton
-                borderWidth={0}
-                label="Get Shortcut"
-                size="md"
-                onPress={onPressGetShortcut}
-              />
-            </View>
+            <Show when={totalProfiles > 0}>
+              <View style={styles.profileLeftChip}>
+                <StyledText
+                  style={styles.profileLeftText}
+                  variant="c1-m"
+                >{`${totalProfiles} profile${
+                  totalProfiles > 1 ? 's' : ''
+                } left`}</StyledText>
+              </View>
+            </Show>
           </View>
         </Show>
         <Show
           when={totalProfiles > 0}
           fallback={
             <View>
-              <FlatList
-                contentContainerStyle={styles.blurListWrap}
-                data={blurredData}
-                keyExtractor={(item, index) => `${item}-${index}`}
-                renderItem={renderImages}
-                showsVerticalScrollIndicator={false}
-                ItemSeparatorComponent={() => (
-                  <View style={styles.listSeparator} />
-                )}
-              />
-              <View style={styles.arcWrap}>
-                <Svg
-                  height="100%"
-                  preserveAspectRatio="none"
-                  viewBox="0 0 1 1"
-                  width="100%"
-                >
-                  <Path
-                    d="M 0,0 H 1 V 1 H 0 Z M 0,1 Q 0.5,0 1,1 Z"
-                    fill={'#B6DDF7'}
-                    fillRule="evenodd"
+              <View style={styles.infoHeaderWrap}>
+                <LinearGradient
+                  colors={['#EDF6FF', '#B5DDF7']}
+                  style={styles.topGradientBg}
+                />
+                <View style={[styles.headerNoBg, wrapperStyle]}>
+                  <OutlinedText variant="h1-pro">Shortcut</OutlinedText>
+                </View>
+                <FastImage
+                  resizeMode="contain"
+                  source={require('@images/shortcut/purchase-shortcut.webp')}
+                  style={styles.headerImage}
+                />
+                <StyledText style={styles.infoHeaderText}>
+                  Your Shortcut is ready, don’t miss this chance to see all
+                  profiles
+                </StyledText>
+                <View style={styles.getShortcut}>
+                  <PrimaryButton
+                    borderWidth={0}
+                    label="Get Shortcut"
+                    size="md"
+                    onPress={onPressGetShortcut}
                   />
-                </Svg>
+                </View>
+              </View>
+              {/* <View style={styles.matchTypeInfoCard}>
+      <View
+        style={{
+          alignItems: 'center',
+          height: 62,
+        }}
+      >
+        <View style={styles.avatarWrapper}>
+          <FastImage
+            source={{ uri: userMedia?.[0]?.photoUrl ?? '' }}
+            style={[styles.avatar, styles.photo1]}
+          />
+          <FastImage
+            source={{ uri: matchProfilePhoto }}
+            style={[styles.avatar, styles.photo2]}
+          />
+        </View>
+        <Show when={badgeSource !== undefined}>
+          <FastImage
+            resizeMode="contain"
+            source={badgeSource}
+            style={styles.iconWrap}
+          />
+        </Show>
+      </View>
+      <View
+        style={{
+          justifyContent: 'center',
+        }}
+      >
+        <StyledText style={styles.youConnect}>{infoTitle}</StyledText>
+      </View>
+    </View> */}
+              <View>
+                <FlatList
+                  contentContainerStyle={[styles.blurListWrap]}
+                  data={blurredData}
+                  keyExtractor={(item, index) => `${item}-${index}`}
+                  renderItem={renderImages}
+                  showsVerticalScrollIndicator={false}
+                  ItemSeparatorComponent={() => (
+                    <View style={styles.listSeparator} />
+                  )}
+                />
+                <View style={styles.arcWrap}>
+                  <Svg
+                    height="100%"
+                    preserveAspectRatio="none"
+                    viewBox="0 0 1 1"
+                    width="100%"
+                  >
+                    <Path
+                      d="M 0,0 H 1 V 1 H 0 Z M 0,1 Q 0.5,0 1,1 Z"
+                      fill={'#B6DDF7'}
+                      fillRule="evenodd"
+                    />
+                  </Svg>
+                </View>
               </View>
             </View>
           }
@@ -528,7 +688,7 @@ const ShortcutProfilesScreen = () => {
         animationType="fade"
         visible={isInvoiceModalVisible}
       >
-        {type === 'TWO_X_MEMES' ? (
+        {type === 'SHORTCUT_PROFILE' ? (
           <ShortcutPurchaseSuccess
             onDismiss={() => setIsInvoiceModalVisible(false)}
           />
@@ -557,7 +717,7 @@ const ShortcutProfilesScreen = () => {
 const PronounChip = ({ pronoun }: { pronoun: string }) => {
   return (
     <View style={styles.buttonWrapper}>
-      <StyledText style={styles.chipText} variant="b2-m">
+      <StyledText style={styles.chipText} variant="c1-m">
         {pronoun}
       </StyledText>
     </View>

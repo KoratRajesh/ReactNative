@@ -32,7 +32,7 @@ const SchmoozedYouIntroduction = ({ onPressSchmoozeTab, onClose }) => {
   return (
     <View style={styles.wrapper}>
       <Pressable style={styles.backgroundWrapper} onPress={onClose} />
-      <View style={[styles.innerWrapper, { bottom }]}>
+      <View style={[styles.innerWrapper, { bottom: Math.max(bottom, 20) }]}>
         <Pressable style={styles.innerWrap} onPress={onPressSchmoozeTab}>
           <StyledText style={styles.title} variant="h3">
             See who likes you in ♥️ tab

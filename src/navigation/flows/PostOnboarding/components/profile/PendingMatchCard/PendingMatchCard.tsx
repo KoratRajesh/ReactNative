@@ -548,7 +548,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
               style={styles.complimentIcon}
             />
             <StyledText style={styles.freeComplimentText} variant="b2-m">
-              1 free compliment added
+              Use your free compliment
             </StyledText>
             <Pressable style={styles.crossIcon} onPress={onPressCloseFreeComp}>
               <CrossIcon color={colors.common.white} size={20} />

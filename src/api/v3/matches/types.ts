@@ -44,6 +44,8 @@ export interface GetShortcutPendingMatchAPIResponse {
     pending_matches_total_count: number;
     blurred_photos: string[];
     gratification_meta: GratificationMetaRaw[];
+    is_eligible_for_shortcut: boolean;
+    is_shortcut_match_available: boolean;
   };
 }
 export interface GratificationMetaRaw {

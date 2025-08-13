@@ -11,11 +11,13 @@ interface PurchasedItemDetailsRaw {
     compliment: number;
     superlike: number;
     two_x_memes: number;
+    shortcut_profile: number;
   };
   items_available: {
     superlike: number;
     compliment: number;
     two_x_memes: number;
+    shortcut_profile: number;
   };
   premium_details: {
     validity_type: string;

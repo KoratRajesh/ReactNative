@@ -1,11 +1,17 @@
 import { useEffect, useRef } from 'react';
-import { ActivityIndicator, View, Animated as RnAnimated } from 'react-native';
+import {
+  ActivityIndicator,
+  View,
+  Animated as RnAnimated,
+  Pressable,
+} from 'react-native';
 import Animated from 'react-native-reanimated';
 import FastImage from '@d11/react-native-fast-image';
 
 import {
   BaseButton,
   CircularProgress,
+  CrossIcon,
   OutlinedText,
   ScreenFrame,
   Show,
@@ -28,6 +34,8 @@ const SchmoozedYouSheet = ({
   metaText,
   action,
   userId,
+  showClose,
+  onClose,
 }: Props) => {
   const wrapperStyles = { paddingTop: dimensions[8] };
   const opacity = useRef(new RnAnimated.Value(0));
@@ -67,12 +75,28 @@ const SchmoozedYouSheet = ({
 
   return (
     <ScreenFrame colors={BACKGROUND}>
-      <View style={[styles.wrapper, wrapperStyles]}>
-        <View style={styles.headerWrapper}>
+      <View style={styles.wrapper}>
+        <View style={[styles.headerWrapper, wrapperStyles]}>
+          <View style={styles.topHearts}>
+            <FastImage
+              source={require('@images/match-recommendation-screen/hearts.webp')}
+              style={{ flex: 1 }}
+            />
+          </View>
+          <Show when={showClose}>
+            <Pressable style={styles.closeButton} onPress={onClose}>
+              <CrossIcon color={colors.primary.yaleBlue} size={20} />
+            </Pressable>
+          </Show>
           <OutlinedText shadowVariant="lg" variant="h2-pro">
             {action === 'superlike' ? 'Supervibed' : 'Schmoozed'}
           </OutlinedText>
         </View>
+        {/* <View style={styles.headerWrapper}>
+          <OutlinedText shadowVariant="lg" variant="h2-pro">
+            {action === 'superlike' ? 'Supervibed' : 'Schmoozed'}
+          </OutlinedText>
+        </View> */}
         <Show
           fallback={<ActivityIndicator animating size={'large'} />}
           when={!!(name && photoUrl)}
