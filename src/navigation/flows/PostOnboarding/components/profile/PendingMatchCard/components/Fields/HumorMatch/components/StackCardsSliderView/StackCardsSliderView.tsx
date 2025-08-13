@@ -80,13 +80,16 @@ const StackCardsSliderView = ({
   cardsLengthRef.current = cards.length;
   isVisibleRef.current = isPovCardVisible;
 
-  const style0 = useAnimatedStyle(() => ({
-    transform: [
-      { translateY: animation.value * ((MAX_CARDS - 1) * SPACING) },
-      { scale: 1 },
-    ],
-    zIndex: MAX_CARDS,
-  }), [animation]);
+  const style0 = useAnimatedStyle(
+    () => ({
+      transform: [
+        { translateY: animation.value * ((MAX_CARDS - 1) * SPACING) },
+        { scale: 1 },
+      ],
+      zIndex: MAX_CARDS,
+    }),
+    [animation]
+  );
 
   const style1 = useAnimatedStyle(() => {
     const offsetY = -SPACING;
@@ -112,11 +115,17 @@ const StackCardsSliderView = ({
     };
   }, [animation]);
 
-  const animatedStyles = useMemo(() => [style0, style1, style2], [style0, style1, style2]);
+  const animatedStyles = useMemo(
+    () => [style0, style1, style2],
+    [style0, style1, style2]
+  );
 
-  const analyticsProperties = useMemo(() => ({
-    from: variant === 'green' ? 'PR' : 'SY',
-  }), [variant]);
+  const analyticsProperties = useMemo(
+    () => ({
+      from: variant === 'green' ? 'PR' : 'SY',
+    }),
+    [variant]
+  );
 
   const logEvent = useCallback(
     (isForLoading: boolean) => {
@@ -215,8 +224,7 @@ const StackCardsSliderView = ({
     return [];
   }, [cards.length]);
 
-  const onTypingDone = useCallback(() => {
-  }, []);
+  const onTypingDone = useCallback(() => {}, []);
 
   const onHoldCard = useCallback(() => {
     setStopAnimation(true);
@@ -239,88 +247,98 @@ const StackCardsSliderView = ({
     }
   }, [isCardLongPressed, onHoldCard, onReleaseCard]);
 
-  const handleCardPress = useCallback((index: number) => {
-    onPress(index);
-  }, [onPress]);
+  const handleCardPress = useCallback(
+    (index: number) => {
+      onPress(index);
+    },
+    [onPress]
+  );
 
-  const renderedCards = useMemo(() =>
-    cardIndices.map((index) => {
-      const backgroundColor = bgColorRef.current || cardColors[index];
-      const cardContent = cards[index];
-      const isTopCard = topCardId === cardContent;
-      const shouldShowProgress = cards.length > 1 && isTopCard && startTyping;
-      const shouldShowTyping = isTopCard && startTyping;
+  const renderedCards = useMemo(
+    () =>
+      cardIndices.map((index) => {
+        const backgroundColor = bgColorRef.current || cardColors[index];
+        const cardContent = cards[index];
+        const isTopCard = topCardId === cardContent;
+        const shouldShowProgress = cards.length > 1 && isTopCard && startTyping;
+        const shouldShowTyping = isTopCard && startTyping;
 
-      const cardStyle = [
-        styles.card,
-        {
-          backgroundColor:
-            index === 1 && bgColorRef.current
-              ? cardColors[0]
-              : backgroundColor,
-        },
-      ];
+        const cardStyle = [
+          styles.card,
+          {
+            backgroundColor:
+              index === 1 && bgColorRef.current
+                ? cardColors[0]
+                : backgroundColor,
+          },
+        ];
 
-      return (
-        <Animated.View
-          key={`card-${index}-${cardContent?.substring(0, 3)}`}
-          style={[animatedStyles[index], styles.cardsWrap]}
-        >
-          <Pressable
-            style={cardStyle}
-            onLongPress={onHoldCard}
-            onPress={() => handleCardPress(index)}
-            onPressIn={onHoldCard}
-            onPressOut={onReleaseCard}
+        return (
+          <Animated.View
+            key={`card-${index}-${cardContent?.substring(0, 3)}`}
+            style={[animatedStyles[index], styles.cardsWrap]}
           >
-            <View style={styles.progressContainer}>
-              <Show when={shouldShowProgress}>
-                <AnimatedLottieView
-                  ref={progressRef}
-                  autoPlay
-                  loop={false}
-                  source={require('@lottie/common/progress.json')}
-                  style={styles.progressBar}
-                />
-              </Show>
-            </View>
-            <Show
-              when={shouldShowTyping}
-              fallback={
-                <AnimatedLottieView
-                  autoPlay
-                  loop
-                  cacheComposition={false}
-                  source={require('@lottie/match-recommendation/pov-green-shimmer.json')}
-                  style={styles.shimmerLottie}
-                />
-              }
+            <Pressable
+              style={cardStyle}
+              onLongPress={onHoldCard}
+              onPress={() => handleCardPress(index)}
+              onPressIn={onHoldCard}
+              onPressOut={onReleaseCard}
             >
-              <View style={styles.animatedTextWrap}>
-                <AnimatedText
-                  forPovCard
-                  containerStyle={styles.animatedContainerStyle}
-                  content={cardContent}
-                  disableHaptics={hapticTriggeredRef.current}
-                  duration={500}
-                  style={styles.text}
-                  variant="h3-i"
-                  onFinish={onTypingDone}
-                />
+              <View style={styles.progressContainer}>
+                <Show when={shouldShowProgress}>
+                  <AnimatedLottieView
+                    ref={progressRef}
+                    autoPlay
+                    loop={false}
+                    source={require('@lottie/common/progress.json')}
+                    style={styles.progressBar}
+                  />
+                </Show>
               </View>
-            </Show>
-          </Pressable>
-        </Animated.View>
-      );
-    }),
-    [cardIndices, cards, topCardId, startTyping, animatedStyles, onHoldCard, onReleaseCard, handleCardPress, onTypingDone]
+              <Show
+                when={shouldShowTyping}
+                fallback={
+                  <AnimatedLottieView
+                    autoPlay
+                    loop
+                    cacheComposition={false}
+                    source={require('@lottie/match-recommendation/pov-green-shimmer.json')}
+                    style={styles.shimmerLottie}
+                  />
+                }
+              >
+                <View style={styles.animatedTextWrap}>
+                  <AnimatedText
+                    forPovCard
+                    containerStyle={styles.animatedContainerStyle}
+                    content={cardContent}
+                    disableHaptics={hapticTriggeredRef.current}
+                    duration={500}
+                    style={styles.text}
+                    variant="h3-i"
+                    onFinish={onTypingDone}
+                  />
+                </View>
+              </Show>
+            </Pressable>
+          </Animated.View>
+        );
+      }),
+    [
+      cardIndices,
+      cards,
+      topCardId,
+      startTyping,
+      animatedStyles,
+      onHoldCard,
+      onReleaseCard,
+      handleCardPress,
+      onTypingDone,
+    ]
   );
 
-  return (
-    <View style={styles.container}>
-      {renderedCards}
-    </View>
-  );
+  return <View style={styles.container}>{renderedCards}</View>;
 };
 
 export default StackCardsSliderView;

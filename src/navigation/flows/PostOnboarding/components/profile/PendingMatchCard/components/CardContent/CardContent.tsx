@@ -62,6 +62,7 @@ const CardContent = ({
   onPressCompliment,
   show2xBlocker = false,
   profileID,
+  forShortcut = false,
 }: Props) => {
   const {
     matchDetails,
@@ -121,8 +122,8 @@ const CardContent = ({
       const time_spent =
         startTime > 0
           ? Math.floor(
-            Math.max(Date.now() - startTime - backgroundTime, 0) / 1000
-          )
+              Math.max(Date.now() - startTime - backgroundTime, 0) / 1000
+            )
           : 0;
       const profileData = data?.otherUserProfile;
       AnalyticsManager.logEvent({
@@ -181,10 +182,13 @@ const CardContent = ({
         nudgePrompted: profileNudgePrompted,
         flow: 'normal',
         profileID,
+        userProfile: forShortcut ? data : undefined,
       });
     },
     [
       backgroundTime,
+      data,
+      forShortcut,
       indexToCompliment,
       logAddComplimentsEvent,
       navigation,
@@ -214,6 +218,7 @@ const CardContent = ({
       profileNudgePrompted,
       startTime: Math.max(startTime - backgroundTime, 0),
       profileID,
+      userProfile: forShortcut ? data : undefined,
     });
   };
 
@@ -239,9 +244,12 @@ const CardContent = ({
   const onTapUgcMemes = (index: number) => {
     openPreviewScreen(index, 'UGC_MEMES');
   };
-  const _setPovCardDimensions = useCallback((e: LayoutChangeEvent) => {
-    setPovCardDimensions(e.nativeEvent.layout);
-  }, [setPovCardDimensions]);
+  const _setPovCardDimensions = useCallback(
+    (e: LayoutChangeEvent) => {
+      setPovCardDimensions(e.nativeEvent.layout);
+    },
+    [setPovCardDimensions]
+  );
   return (
     <ComplimentSectionContext.Provider value={handleComplimentPress}>
       <View style={styles.wrapper}>
@@ -373,6 +381,7 @@ const CardContent = ({
               profileNudgePrompted={profileNudgePrompted}
               show2xBlocker={show2xBlocker}
               startTime={startTime}
+              userProfile={forShortcut ? data : undefined}
               variant={variant}
               totalCount={
                 otherUserProfile.ugcUserData.profileUgcMemes.totalCount

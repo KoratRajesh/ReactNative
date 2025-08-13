@@ -22,6 +22,7 @@ const styles = StyleSheet.create({
   },
   tooltipText: { color: colors.common.white },
   tooltipWrapper: {
+    alignItems: 'flex-end',
     bottom: bottom,
     left: 20,
     position: 'absolute',

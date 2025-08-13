@@ -113,6 +113,7 @@ import {
   useInitDataMutation,
   useNotificationChannelQuery,
   useNotificationReadMutation,
+  usePaginatedShortcutMatchQuery,
   usePendingMatches,
   useSchmoozedYouMatchesV2,
   useSendFacebookEventMutation,
@@ -2727,6 +2728,8 @@ const PostOnboardingFlow = () => {
                 showModal: true,
                 title: interventionData.modal_meta.title,
               });
+            } else if (interventionData.type === 'SHORTCUT_MATCH') {
+              shortcutActivity(interventionData.subtype === 'CREATED');
             } else if (
               interventionData.type === 'ENGAGEMENT' &&
               interventionData.subtype === 'FREE_COMPLIMENT'
@@ -2890,6 +2893,69 @@ const PostOnboardingFlow = () => {
       )),
     []
   );
+
+  //Shortcut Logic Start
+  const { refetch: refetchProfiles, data: shortcutData } =
+    usePaginatedShortcutMatchQuery();
+  const isShortcutMatchAvailable: boolean = useMemo(() => {
+    const data = shortcutData?.pages;
+    if (!data) return false;
+    return data[data.length - 1].isShortcutMatchAvailable;
+  }, [shortcutData?.pages]);
+
+  useEffect(() => {
+    const isVisible = configData?.userAppConfig.shortcutTabVisible;
+    if (isVisible) return;
+    if (configData?.isShortcutMatchAvailable || isShortcutMatchAvailable) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.Shortcut,
+        eventName: 'Tab appear',
+      });
+      initMutate({ shortcutTabVisible: true, showShortcutIntro: true });
+    }
+  }, [
+    configData?.isShortcutMatchAvailable,
+    configData?.userAppConfig.shortcutTabVisible,
+    initMutate,
+    isShortcutMatchAvailable,
+  ]);
+
+  const shortcutActivity = async (isForCreate: boolean) => {
+    await refetchProfiles();
+    if (isForCreate) {
+      client.setQueryData(QueryKeyGenerator.SwipeAfterShortcutEnable(), 0);
+      const shortcutIntroCard: MemeSwipeableItem = {
+        id: -16,
+        hasAudio: false,
+        meta: '',
+        score: 0,
+        type: 'image',
+        tags: [],
+        bucket: 'shortcut_intro_card',
+        thumbnailUrl: '',
+        blurhash: '',
+        contentUrl: '',
+        isLastItem: false,
+        shareThumbnailUrl: '',
+        shareUrl: '',
+        isPromo: false,
+      };
+      client.setQueryData(
+        QueryKeyGenerator.SwipeableMemes(),
+        (oldData: SwipeableContentQueryData) => {
+          if (!oldData) return oldData;
+          const updatedList = oldData.list.filter(
+            (item) => item.bucket !== 'shortcut_intro_card'
+          );
+          return {
+            ...oldData,
+            list: [shortcutIntroCard, ...updatedList],
+          };
+        }
+      );
+    }
+  };
+  //Shortcut Logic End
 
   // Behaviour score intervention logic start
   const sendEvent = (event: string) => {
@@ -3178,6 +3244,7 @@ const PostOnboardingFlow = () => {
           />
         </Modal>
         <Modal
+          statusBarTranslucent
           transparent
           animationType="fade"
           visible={showSchmoozedYouIntroduction}

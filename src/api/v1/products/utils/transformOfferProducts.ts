@@ -71,6 +71,7 @@ const transformOfferProducts = (product: OfferProductsRaw) => {
       subscription: cardMetaTransformer(product.card_meta.subscription),
       superlike: cardMetaTransformer(product.card_meta.superlike),
       twoXMemes: cardMetaTransformer(product.card_meta.two_x_memes),
+      shortcutProfile: cardMetaTransformer(product.card_meta.shortcut_profile),
     },
     hasOffers: hasOffers(
       product,

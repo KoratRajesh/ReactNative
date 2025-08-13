@@ -7,7 +7,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     flexDirection: 'row',
     gap: 4,
-    paddingVertical: dimensions[3],
+    paddingVertical: dimensions[2],
   },
   managePremiumWrap: {
     alignItems: 'center',
@@ -18,14 +18,14 @@ const styles = StyleSheet.create({
   },
   scrollWrapper: {
     gap: 8,
-    paddingBottom: dimensions[4],
+    paddingBottom: dimensions[3],
     paddingLeft: 12,
     paddingRight: 12,
-    paddingTop: dimensions[4],
+    paddingTop: dimensions[3],
   },
   wrapper: {
     backgroundColor: colors.common.white,
-    borderRadius: dimensions[5],
+    borderRadius: dimensions[3],
   },
 });
 

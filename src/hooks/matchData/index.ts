@@ -16,6 +16,8 @@ export { default as useShouldShowMatchFeedback } from './useShouldShowMatchFeedb
 export { default as useMatchFeedbackMutation } from './useMatchFeedbackMutation';
 export { default as useMatchFeedbackNudge } from './useMatchFeedbackNudge';
 export { default as useTwoXMemePendingMatches } from './useTwoXMemePendingMatches';
+export { default as usePaginatedShortcutMatchQuery } from './usePaginatedShortcutMatchQuery';
+export { default as useShortcutNotifyMe } from './useShortcutNotifyMe';
 
 export * from './useMatchEquationQuery';
 export * from './useMatchSuggestionsQuery';
@@ -27,3 +29,4 @@ export * from './useLocalComplimentData';
 export * from './useLocalPremiumIntervention';
 export * from './useSchmoozedYouCache';
 export * from './useFetchSYFilters';
+export * from './usePaginatedShortcutMatchQuery';

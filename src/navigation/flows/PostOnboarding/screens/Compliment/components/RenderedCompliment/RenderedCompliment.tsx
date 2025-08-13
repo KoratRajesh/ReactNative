@@ -18,7 +18,11 @@ import PovMemes from '../PovMemes';
 import Prompt from '../Prompt';
 import type { Props } from './types';
 
-const RenderedComponent = ({ initialParams, profileID }: Props) => {
+const RenderedComponent = ({
+  initialParams,
+  profileID,
+  userProfile,
+}: Props) => {
   const { data: initData } = useFetchInitData();
   const { data: localComplimentData } = useLocalComplimentData();
   const { data: matchList } = usePendingMatches({
@@ -30,7 +34,7 @@ const RenderedComponent = ({ initialParams, profileID }: Props) => {
     if (matchList && matchList.length > 0) {
       return matchList[0];
     }
-
+    if (userProfile) return userProfile;
     if (profileID) {
       const twoXMemePendingMatches =
         queryClient.getQueryData<TwoXMemeMatchQueryData>(
@@ -39,36 +43,45 @@ const RenderedComponent = ({ initialParams, profileID }: Props) => {
       const list = twoXMemePendingMatches?.pendingMatchList;
       if (!list?.length) return null;
 
-      return list.find((user) =>
-        user?.otherUserProfile?.userId === profileID
-      ) ?? null;
+      return (
+        list.find((user) => user?.otherUserProfile?.userId === profileID) ??
+        null
+      );
     }
 
     return null;
-  }, [matchList, profileID]);
+  }, [matchList, userProfile, profileID]);
 
   const selectedSection = useMemo(
     () => localComplimentData?.currentCompliment.id ?? 'PHOTO_DUMP',
     [localComplimentData]
   );
 
-  const excludeComplimentOnPovCardTypes = initData?.excludeComplimentOnPovCardTypes;
+  const excludeComplimentOnPovCardTypes =
+    initData?.excludeComplimentOnPovCardTypes;
 
   const filteredPovMemes = useMemo(() => {
     if (!localMatch?.matchCompatibility?.pov) return [];
 
     return localMatch.matchCompatibility.pov
       .filter((p) => !excludeComplimentOnPovCardTypes?.includes(p.cardType))
-      .filter((item) =>
-        item.cardType === 'schmooze_predicts' &&
-        item.prompt !== undefined &&
-        item.prompt.length > 0
+      .filter(
+        (item) =>
+          item.cardType === 'schmooze_predicts' &&
+          item.prompt !== undefined &&
+          item.prompt.length > 0
       );
   }, [localMatch?.matchCompatibility?.pov, excludeComplimentOnPovCardTypes]);
 
-  const ugcMemes = useMemo(() =>
-    initialParams.memes ?? localMatch?.otherUserProfile?.ugcUserData?.profileUgcMemes?.items ?? [],
-    [initialParams.memes, localMatch?.otherUserProfile?.ugcUserData?.profileUgcMemes?.items]
+  const ugcMemes = useMemo(
+    () =>
+      initialParams.memes ??
+      localMatch?.otherUserProfile?.ugcUserData?.profileUgcMemes?.items ??
+      [],
+    [
+      initialParams.memes,
+      localMatch?.otherUserProfile?.ugcUserData?.profileUgcMemes?.items,
+    ]
   );
 
   if (!localMatch) return null;
@@ -79,8 +92,11 @@ const RenderedComponent = ({ initialParams, profileID }: Props) => {
     case 'WATCHLIST':
       return (
         <Bingelist
-          bingeList={(localMatch.otherUserProfile.watchlist ?? []) as RegisteredWatchlistItem[]}
           index={section === 'WATCHLIST' ? index : 0}
+          bingeList={
+            (localMatch.otherUserProfile.watchlist ??
+              []) as RegisteredWatchlistItem[]
+          }
         />
       );
 
@@ -118,10 +134,7 @@ const RenderedComponent = ({ initialParams, profileID }: Props) => {
 
     case 'UGC_MEMES':
       return (
-        <Memes
-          index={section === 'UGC_MEMES' ? index : 0}
-          memes={ugcMemes}
-        />
+        <Memes index={section === 'UGC_MEMES' ? index : 0} memes={ugcMemes} />
       );
 
     case 'USER_MEME_INSIGHTS':

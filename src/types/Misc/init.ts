@@ -240,6 +240,8 @@ interface Init_Raw {
     empty_state_images: string[];
   };
   free_compliment_screen_max_view: number;
+  is_eligible_for_shortcut: boolean;
+  is_shortcut_match_available: boolean;
 }
 
 interface UgcPublishSection {
@@ -334,6 +336,9 @@ interface UserAppConfig {
     cardShownCount: number;
   };
   shownAskAiTooltipInNewMatch: boolean;
+  shownShortcutTooltip: boolean;
+  shortcutTabVisible: boolean;
+  showShortcutIntro: boolean;
 }
 
 interface Chat {

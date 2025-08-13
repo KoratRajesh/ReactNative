@@ -3,6 +3,8 @@ import { InitData, InitDataPublic, InitDataPublicRaw, Init_Raw } from '@types';
 const transformInitData = (rawData: Init_Raw) => {
   const { delete_profile, ugc_terms_and_conditions } = rawData;
   const transformedData: InitData = {
+    isEligibleForShortcut: rawData.is_eligible_for_shortcut ?? false,
+    isShortcutMatchAvailable: rawData.is_shortcut_match_available ?? false,
     freeComplimentScreenMaxView: rawData.free_compliment_screen_max_view ?? 0,
     matchFeedbackConfig: {
       isMatchFeedbackEnabled:
@@ -384,6 +386,10 @@ const transformInitData = (rawData: Init_Raw) => {
         rawData.user_app_config.shownInsightTabIntro ?? false,
       shownAskAiTooltipInNewMatch:
         rawData.user_app_config.shownAskAiTooltipInNewMatch ?? false,
+      shownShortcutTooltip:
+        rawData.user_app_config.shownShortcutTooltip ?? false,
+      shortcutTabVisible: rawData.user_app_config.shortcutTabVisible ?? false,
+      showShortcutIntro: rawData.user_app_config.showShortcutIntro ?? false,
     },
     cancelSubscription: rawData.cancel_subscription,
     isInstagramConnectEnabled: rawData.is_instagram_connect_enabled ?? false,

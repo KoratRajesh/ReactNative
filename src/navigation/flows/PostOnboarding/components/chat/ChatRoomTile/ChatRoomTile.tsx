@@ -7,7 +7,6 @@ import { View } from 'react-native';
 import styles from './styles';
 import React, { useMemo } from 'react';
 
-
 const SCHMOOZE_STORIES_USER_ID = 18868;
 const NEWLINE_REGEX = /(\r\n|\n|\r)/gm;
 
@@ -107,24 +106,27 @@ const ChatRoomTile = ({
     }
   }, [matchtype]);
 
-  const profileImageSource = useMemo(() => ({
-    uri: profilePicUrl?.includes('cloudinary')
-      ? `https://drogon.schmooze.tech/v1/third-party/s3/cloudinary-ex/?source=chatlist&url=${encodeURIComponent(
-          profilePicUrl
-        )}`
-      : profilePicUrl,
-    cache: 'web' as const,
-  }), [profilePicUrl]);
+  const profileImageSource = useMemo(
+    () => ({
+      uri: profilePicUrl?.includes('cloudinary')
+        ? `https://drogon.schmooze.tech/v1/third-party/s3/cloudinary-ex/?source=chatlist&url=${encodeURIComponent(
+            profilePicUrl
+          )}`
+        : profilePicUrl,
+      cache: 'web' as const,
+    }),
+    [profilePicUrl]
+  );
 
-  const displayName = useMemo(() => 
-    otherUserId === SCHMOOZE_STORIES_USER_ID ? 'Schmooze Stories' : name,
+  const displayName = useMemo(
+    () =>
+      otherUserId === SCHMOOZE_STORIES_USER_ID ? 'Schmooze Stories' : name,
     [otherUserId, name]
   );
 
-  const messageTextStyle = useMemo(() => 
-    isUnread 
-      ? { color: colors.typography.vampireBlack }
-      : styles.message,
+  const messageTextStyle = useMemo(
+    () =>
+      isUnread ? { color: colors.typography.vampireBlack } : styles.message,
     [isUnread]
   );
 
@@ -212,56 +214,56 @@ const ChatRoomTile = ({
   );
 };
 
-const MessageIconsRow = React.memo(({
-  isSentBySelf,
-  lastMessageDetails,
-}: MessageIconsRowProps) => {
-  const messageInfo = useMemo(() => {
-    const isMediaMessage = 
-      lastMessageDetails.type === 'media' || 
-      lastMessageDetails.type === 'mediaReply';
-    
-    const isImageMessage = isMediaMessage &&
-      (lastMessageDetails.content[0].type === 'image' ||
-       lastMessageDetails.content[0].type === 'image/b64');
+const MessageIconsRow = React.memo(
+  ({ isSentBySelf, lastMessageDetails }: MessageIconsRowProps) => {
+    const messageInfo = useMemo(() => {
+      const isMediaMessage =
+        lastMessageDetails.type === 'media' ||
+        lastMessageDetails.type === 'mediaReply';
 
-    return { isMediaMessage, isImageMessage };
-  }, [lastMessageDetails]);
+      const isImageMessage =
+        isMediaMessage &&
+        (lastMessageDetails.content[0].type === 'image' ||
+          lastMessageDetails.content[0].type === 'image/b64');
 
-  const shouldShowIcons = isSentBySelf || messageInfo.isMediaMessage;
+      return { isMediaMessage, isImageMessage };
+    }, [lastMessageDetails]);
 
-  if (!shouldShowIcons) {
-    return null;
-  }
+    const shouldShowIcons = isSentBySelf || messageInfo.isMediaMessage;
 
-  return (
-    <View style={styles.iconRow}>
-      <Show when={isSentBySelf}>
-        <View style={styles.replyIcon}>
-          <ReplyFillIcon
-            color={colors.typography.onyx}
-            size={dimensions[3]}
-          />
-        </View>
-      </Show>
-      <Show when={messageInfo.isMediaMessage}>
-        <Show
-          when={messageInfo.isImageMessage}
-          fallback={
+    if (!shouldShowIcons) {
+      return null;
+    }
+
+    return (
+      <View style={styles.iconRow}>
+        <Show when={isSentBySelf}>
+          <View style={styles.replyIcon}>
+            <ReplyFillIcon
+              color={colors.typography.onyx}
+              size={dimensions[3]}
+            />
+          </View>
+        </Show>
+        <Show when={messageInfo.isMediaMessage}>
+          <Show
+            when={messageInfo.isImageMessage}
+            fallback={
+              <FastImage
+                source={require('@images/common/video-icon.webp')}
+                style={styles.messageTextIcon}
+              />
+            }
+          >
             <FastImage
-              source={require('@images/common/video-icon.webp')}
+              source={require('@images/common/image-icon.webp')}
               style={styles.messageTextIcon}
             />
-          }
-        >
-          <FastImage
-            source={require('@images/common/image-icon.webp')}
-            style={styles.messageTextIcon}
-          />
+          </Show>
         </Show>
-      </Show>
-    </View>
-  );
-});
+      </View>
+    );
+  }
+);
 
 export default React.memo(ChatRoomTile);

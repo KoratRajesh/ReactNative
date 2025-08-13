@@ -7,7 +7,7 @@ import {
   NotificationManager,
 } from '@managers';
 import { AppState, Modal, View } from 'react-native';
-import { BottomSheet, BottomSheetRef, ScreenFrame } from '@components';
+import { BottomSheet, BottomSheetRef, ScreenFrame, Show } from '@components';
 import {
   ContentContainer,
   Header,
@@ -38,7 +38,10 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 
 import Constants from 'expo-constants';
-import { InsightIntroduction } from '@navigation/flows/PostOnboarding/components/InsightIntroduction';
+import {
+  InsightIntroduction,
+  InsightIntroTooltip,
+} from '@navigation/flows/PostOnboarding/components/InsightIntroduction';
 import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
 import { MemeShareSheetProvider } from './providers';
 import type { MemeSwipeableItem } from '@types';
@@ -54,6 +57,7 @@ import { dimensions } from '@foundation';
 import styles from './styles';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ShortcutIntroduction } from '@navigation/flows/PostOnboarding/components';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -511,6 +515,17 @@ const MemeSwipeScreen = () => {
     }
   }, [config?.shownInsightTabIntro, initData, insightIntroKey, queryClient]);
 
+  const onPressInsightIcon = () => {
+    setShowInsightIntroduction(false);
+    Toast.hide();
+    navigation.navigate('MemePersonalityInsights', {
+      screen: 'PersonalityInsightsHome',
+      params: {
+        section: 'All',
+      },
+    });
+  };
+
   const onPressInsightTab = () => {
     setShowInsightIntroduction(false);
     Toast.hide();
@@ -583,9 +598,57 @@ const MemeSwipeScreen = () => {
     addBehaviorScoreCard();
   }, [addBehaviorScoreCard]);
 
+  //Shortcut Tab Introduction
+  const { data: intiData } = useFetchInitData();
+  const shortcutTabVisible = useMemo(() => {
+    return intiData?.userAppConfig.shortcutTabVisible;
+  }, [intiData?.userAppConfig.shortcutTabVisible]);
+
+  const [showShortcutIntroduction, setShowShortcutIntroduction] =
+    useState(false);
+  const triggeredShortcutIntro = useRef(false);
+
+  const onPressShortcutTab = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MemeFeed,
+      eventName: 'SC Tooltip clicked',
+    });
+    setShowShortcutIntroduction(false);
+    navigation.navigate('Home', {
+      screen: 'Shortcut',
+    });
+  };
+
+  useEffect(() => {
+    const count =
+      queryClient.getQueryData<number>(
+        QueryKeyGenerator.SwipeAfterShortcutEnable()
+      ) ?? 0;
+    if (!shortcutTabVisible || appconfig?.userAppConfig?.shownShortcutTooltip)
+      return;
+    if (!triggeredShortcutIntro.current && count >= 2) {
+      triggeredShortcutIntro.current = true;
+      setShowShortcutIntroduction(true);
+      initData({ shownShortcutTooltip: true });
+    }
+  }, [
+    appconfig?.userAppConfig?.shownShortcutTooltip,
+    initData,
+    queryClient,
+    shortcutTabVisible,
+  ]);
+
   const closeOptionsBottomSheet = useCallback(() => {
     memeOptionsSheetRef.current?.dismiss();
   }, []);
+
+  const showInsightIntroToolTip = useMemo(() => {
+    return shortcutTabVisible && showInsightIntroduction;
+  }, [shortcutTabVisible, showInsightIntroduction]);
+
+  const showInsightIntroView = useMemo(() => {
+    return !shortcutTabVisible && showInsightIntroduction;
+  }, [shortcutTabVisible, showInsightIntroduction]);
 
   return (
     <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
@@ -710,15 +773,32 @@ const MemeSwipeScreen = () => {
         />
       </BottomSheet>
       <InsightTooltip />
+      <Show when={showInsightIntroToolTip}>
+        <InsightIntroTooltip
+          onClose={() => setShowInsightIntroduction(false)}
+          onPressInsightTab={onPressInsightIcon}
+        />
+      </Show>
       <Modal
         statusBarTranslucent
         transparent
         animationType="fade"
-        visible={showInsightIntroduction}
+        visible={showInsightIntroView}
       >
         <InsightIntroduction
           onClose={() => setShowInsightIntroduction(false)}
           onPressInsightTab={onPressInsightTab}
+        />
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showShortcutIntroduction}
+      >
+        <ShortcutIntroduction
+          onClose={() => setShowShortcutIntroduction(false)}
+          onPressShortcutTab={onPressShortcutTab}
         />
       </Modal>
       <Modal

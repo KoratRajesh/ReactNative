@@ -1,7 +1,7 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { FC, useMemo } from 'react';
 import { Pressable, View, ViewStyle } from 'react-native';
-import { useAIBotFeatureQuery } from '@hooks';
+import { useAIBotFeatureQuery, useFetchInitData } from '@hooks';
 
 import BotIcon from '../BotIcon';
 import ChatIcon from '../ChatIcon';
@@ -14,6 +14,7 @@ import type { TabBarIconProps } from '../types';
 import { dimensions } from '@foundation';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import ShortcutIcon from '../ShortcutIcon';
 
 const pathIconMap: Record<HomeScreenRoute, FC<TabBarIconProps>> = {
   ChatList: ChatIcon,
@@ -21,12 +22,19 @@ const pathIconMap: Record<HomeScreenRoute, FC<TabBarIconProps>> = {
   SchmoozedYou: HeartIcon,
   AIBot: BotIcon,
   Insights: InsightsIcon,
+  Shortcut: ShortcutIcon,
 } as const;
 
 const BUTTON_HEIGHT = dimensions[8];
 
 const TabBar = ({ navigation, state }: Props) => {
   const { data } = useAIBotFeatureQuery({});
+
+  const { data: intiData } = useFetchInitData();
+  const shortcutTabVisible = useMemo(() => {
+    return intiData?.userAppConfig.shortcutTabVisible;
+  }, [intiData?.userAppConfig.shortcutTabVisible]);
+
   const { bottom } = useSafeAreaInsets();
   const footerStyle: ViewStyle = {
     ...styles.tabBar,
@@ -150,14 +158,17 @@ const TabBar = ({ navigation, state }: Props) => {
     return lastRouteName === 'ReactToMatch';
   }, [navigation]);
 
-  if (
-    isOnReactToMatch ||
-    (state.index === 2 &&
-      data?.isFeatureEnabled &&
-      !getCurrentAIBotScreen(2)) ||
-    state.index == 3
-  ) {
-    return null;
+  const currentIndex = state.index;
+  const isOnAIBot = (index: number) =>
+    currentIndex === index && !getCurrentAIBotScreen(index);
+
+  if (isOnReactToMatch) return null;
+  if (shortcutTabVisible) {
+    // Tabs: MemeSwipe, Shortcut, SchmoozedYou, AIBot, ChatList (AIBot is at index 3)
+    if (isOnAIBot(3)) return null;
+  } else {
+    // Tabs: MemeSwipe, SchmoozedYou, AIBot, Insights, ChatList (AIBot is at index 2)
+    if (isOnAIBot(2) || currentIndex === 3) return null;
   }
   return (
     <View style={[styles.wrapper, footerStyle]}>

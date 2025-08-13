@@ -378,6 +378,10 @@ const ContentContainer = ({
             action: action,
           },
         });
+      } else if (bucket === 'shortcut_intro_card') {
+        if (configData?.userAppConfig.showShortcutIntro) {
+          mutateAsync({ showShortcutIntro: false });
+        }
       }
       queryClient.setQueryData(
         QueryKeyGenerator.SwipeableMemes(),
@@ -393,7 +397,7 @@ const ContentContainer = ({
         }
       );
     },
-    [queryClient]
+    [configData?.userAppConfig.showShortcutIntro, mutateAsync, queryClient]
   );
 
   const swipeHandler = useCallback(
@@ -415,7 +419,8 @@ const ContentContainer = ({
       const fireCommonMutation = () => {
         if (
           args.data.bucket === 'free_compliment_card' ||
-          args.data.bucket === 'profile_rating_intro_card'
+          args.data.bucket === 'profile_rating_intro_card' ||
+          args.data.bucket === 'shortcut_intro_card'
         ) {
           handleLocalMemeCard(args.action, args.data.bucket);
         } else {
@@ -435,6 +440,13 @@ const ContentContainer = ({
             playbackDuration: args.data.playbackDuration,
           });
         }
+        //LOGIC FOR SHORTCUT FEATURE TOOLTIP
+        const key = QueryKeyGenerator.SwipeAfterShortcutEnable();
+        const count = queryClient.getQueryData<number>(key);
+        if (count !== undefined && count < 2) {
+          queryClient.setQueryData(key, count + 1);
+        }
+
         if (args.data.bucket === 'two_x_memes_activated') {
           queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
           queryClient.invalidateQueries({

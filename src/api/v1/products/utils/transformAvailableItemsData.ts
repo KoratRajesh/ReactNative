@@ -18,6 +18,7 @@ const transformAvailableItemsData = (
       tissueBox: rawData.items_allocated?.tissue_box ?? -1,
       aiMessage: rawData.items_allocated?.ai_message ?? -1,
       rose: rawData.items_allocated?.rose ?? -1,
+      shortcutProfile: rawData.items_allocated?.shortcut_profile ?? -1,
     },
     itemsAvailable: {
       superlike: rawData.items_available?.superlike ?? -1,
@@ -33,6 +34,7 @@ const transformAvailableItemsData = (
       tissueBox: rawData.items_available?.tissue_box ?? -1,
       aiMessage: rawData.items_available?.ai_message ?? -1,
       rose: rawData.items_available?.rose ?? -1,
+      shortcutProfile: rawData.items_available?.shortcut_profile ?? -1,
     },
     premiumDetails: {
       availableOn: rawData.premium_details?.available_on ?? '',

@@ -8,6 +8,8 @@ export * from './referral';
 export * from './modals';
 export * from './faq';
 export * from './email-security';
+export * from './InsightIntroduction';
+export * from './ShortcutIntroduction';
 
 export { default as FueWrapper } from './FueWrapper';
 export { default as TwoXMemeIntervention } from './TwoXMemeIntervention';

@@ -81,22 +81,31 @@ const CardContent = ({ userData }: Props) => {
   });
   const variant = useMemo(() => 'blue', []);
   const isBFF = useMemo(() => matchDetails.isBffMatch, [matchDetails]);
-  const profession = useMemo(() => ({
-    Work: otherUserProfile.work,
-    College: otherUserProfile.school,
-    'Languages I know': otherUserProfile.languages?.join(', '),
-    occupationalStatus: otherUserProfile.occupationalStatus,
-  }), [otherUserProfile]);
-  const moreSections = useMemo(() => ({
-    datingIntentions: otherUserProfile.datingIntentions,
-    religiousBelief: otherUserProfile.religiousBelief,
-    height: otherUserProfile.height,
-    drinkingHabit: otherUserProfile.drinkingHabit,
-    smokingHabit: otherUserProfile.smokingHabit,
-  }), [otherUserProfile]);
-  const hasValueNotUndefined = useMemo(() => (
-    obj: Record<string, string | undefined>
-  ): boolean => Object.values(obj).some((value) => value != null), []);
+  const profession = useMemo(
+    () => ({
+      Work: otherUserProfile.work,
+      College: otherUserProfile.school,
+      'Languages I know': otherUserProfile.languages?.join(', '),
+      occupationalStatus: otherUserProfile.occupationalStatus,
+    }),
+    [otherUserProfile]
+  );
+  const moreSections = useMemo(
+    () => ({
+      datingIntentions: otherUserProfile.datingIntentions,
+      religiousBelief: otherUserProfile.religiousBelief,
+      height: otherUserProfile.height,
+      drinkingHabit: otherUserProfile.drinkingHabit,
+      smokingHabit: otherUserProfile.smokingHabit,
+    }),
+    [otherUserProfile]
+  );
+  const hasValueNotUndefined = useMemo(
+    () =>
+      (obj: Record<string, string | undefined>): boolean =>
+        Object.values(obj).some((value) => value != null),
+    []
+  );
 
   const { getDynamicMessage, shouldShowPromptNudge } = usePromptNudge({
     beforeMatch: false,
@@ -111,11 +120,14 @@ const CardContent = ({ userData }: Props) => {
   );
   const hasMoreSections = hasValueNotUndefined(moreSections);
   const _setPovCardDimensions = useCallback((e: LayoutChangeEvent) => {
-    povCardDimensions.height !== e.nativeEvent.layout.height || povCardDimensions.y !== e.nativeEvent.layout.y && setPovCardDimensions(e.nativeEvent.layout);
+    povCardDimensions.height !== e.nativeEvent.layout.height ||
+      (povCardDimensions.y !== e.nativeEvent.layout.y &&
+        setPovCardDimensions(e.nativeEvent.layout));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const _setContentHeight = useCallback((e: LayoutChangeEvent) => {
-    e.nativeEvent.layout.height !== contentHeight && setContentHeight(e.nativeEvent.layout.height);
+    e.nativeEvent.layout.height !== contentHeight &&
+      setContentHeight(e.nativeEvent.layout.height);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return isBFF ? (
