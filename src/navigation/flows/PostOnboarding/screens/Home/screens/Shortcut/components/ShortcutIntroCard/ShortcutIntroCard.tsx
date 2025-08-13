@@ -13,9 +13,11 @@ import { Props } from './types';
 import { NavigationProp } from '../../../MemeSwipe/types';
 import styles from './styles';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { useInitDataMutation } from '@hooks';
 
 const duration = 3000;
 const ShortcutIntroCard = ({ isFirstCard }: Props) => {
+  const { mutate: initMutate } = useInitDataMutation();
   const progressAnim = useRef(new Animated.Value(100)).current;
   const lottieRef = useRef<AnimatedLottieView>(null);
   const navigation = useNavigation<NavigationProp>();
@@ -44,6 +46,7 @@ const ShortcutIntroCard = ({ isFirstCard }: Props) => {
       eventName: 'SC Clicked CTA',
     });
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    initMutate({ showShortcutIntro: false });
     navigation.navigate('Shortcut');
   };
 

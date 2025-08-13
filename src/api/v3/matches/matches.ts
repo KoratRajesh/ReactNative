@@ -125,6 +125,10 @@ const getShortcutPendingMatches = async ({
     isEligibleForShortcut: data.is_eligible_for_shortcut,
     isShortcutMatchAvailable: data.is_shortcut_match_available,
     canScheduleReminder: data.can_schedule_reminder,
+    shortcutProducts: {
+      ios: data.shortcut_products.ios,
+      android: data.shortcut_products.android,
+    },
     gratificationMeta: data.gratification_meta.map((meta) => {
       return {
         profilePhoto: meta.profile_photo,

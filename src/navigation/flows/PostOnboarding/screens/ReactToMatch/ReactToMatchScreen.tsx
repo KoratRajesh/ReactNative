@@ -304,7 +304,6 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
   const onReportPress = () => reportProfileRef.current?.openL1Sheet();
 
   const navigateToChatScreen = () => {
-    if (from === 'shortcut') return;
     if (!currentMatch?.matchDetails.chatroomId) return;
     navigation.replace('ChatMessages', {
       screen: 'NonCSChatMessagesList',
@@ -447,6 +446,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
         }}
       >
         <MatchSuccessModal
+          forShortcut={from === 'shortcut'}
           navigateToChatScreen={navigateToChatScreen}
           navigateToPrevScreen={navigateToPrevScreen}
           routeParams={{

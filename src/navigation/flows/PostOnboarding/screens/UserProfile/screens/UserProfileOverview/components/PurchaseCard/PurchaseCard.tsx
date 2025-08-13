@@ -1,6 +1,6 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Divider, Show, StyledText } from '@components';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Platform, Pressable, ScrollView, View } from 'react-native';
 import { colors, newColors } from '@foundation';
 import { useCallback, useMemo } from 'react';
 
@@ -9,7 +9,7 @@ import { NavigationProp } from '../../types';
 import PremiumChip from '../PremiumChip';
 import ProductChip from '../ProductChip';
 import styles from './styles';
-import { useFetchAvailableItems } from '@hooks';
+import { useFetchAvailableItems, usePaginatedShortcutMatchQuery } from '@hooks';
 import { useNavigation } from '@react-navigation/native';
 
 const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
@@ -67,8 +67,18 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
     return chips;
   }, [data]);
 
+  const { data: profilesList } = usePaginatedShortcutMatchQuery();
+  const shortcutProducts: string[] = useMemo(() => {
+    const data = profilesList?.pages;
+    if (!data) return [];
+    const skuList = data[data.length - 1].shortcutProducts;
+    return Platform.OS === 'ios' ? skuList.ios : skuList.android;
+  }, [profilesList]);
+
   const navigateToPricing = useCallback(
     (groupType) => {
+      if (groupType === 'SHORTCUT_PROFILE' && shortcutProducts.length === 0)
+        return;
       navigation.navigate('Monetization', {
         screen: 'Pricing',
         params: {
@@ -88,7 +98,7 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
         },
       });
     },
-    [navigation, onSuccess]
+    [navigation, onSuccess, shortcutProducts.length]
   );
 
   const renderProductChips = chipsData.map((chip) => (
@@ -109,8 +119,25 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
         showsHorizontalScrollIndicator={false}
         style={{ alignSelf: 'center' }}
       >
+        {shortcutProducts.length > 0 &&
+        (data?.itemsAvailable.shortcutProfile ?? 0) === 0 ? (
+          <PremiumChip
+            forShortcut
+            onPress={() => {
+              navigation.navigate('Monetization', {
+                screen: 'Pricing',
+                params: {
+                  groupType: 'SHORTCUT_PROFILE',
+                  isSwipeable: false,
+                  source: 'Profile Landing Page',
+                },
+              });
+            }}
+          />
+        ) : null}
         {!hasPremium ? (
           <PremiumChip
+            forShortcut={false}
             onPress={() => {
               navigation.navigate('Monetization', {
                 screen: 'Pricing',

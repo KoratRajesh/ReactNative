@@ -47,7 +47,12 @@ export interface GetShortcutPendingMatchAPIResponse {
     is_eligible_for_shortcut: boolean;
     is_shortcut_match_available: boolean;
     can_schedule_reminder: boolean;
+    shortcut_products: ShortcutProductsRaw;
   };
+}
+export interface ShortcutProductsRaw {
+  ios: string[];
+  android: string[];
 }
 export interface GratificationMetaRaw {
   profile_photo: string;

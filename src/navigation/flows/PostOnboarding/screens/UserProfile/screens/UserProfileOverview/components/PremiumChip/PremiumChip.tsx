@@ -5,7 +5,7 @@ import { Pressable } from 'react-native';
 
 import FastImage from '@d11/react-native-fast-image';
 
-const PremiumChip = ({ onPress }) => {
+const PremiumChip = ({ onPress, forShortcut }) => {
   return (
     <Pressable onPress={onPress}>
       <LinearGradient
@@ -20,7 +20,11 @@ const PremiumChip = ({ onPress }) => {
         }}
       >
         <FastImage
-          source={require('@images/common/golden-crown.webp')}
+          source={
+            forShortcut
+              ? require('@images/shortcut/purchase-shortcut.webp')
+              : require('@images/common/golden-crown.webp')
+          }
           style={{
             height: 16,
             width: 16,
@@ -32,7 +36,7 @@ const PremiumChip = ({ onPress }) => {
             color: colors.common.white,
           }}
         >
-          Get Premium
+          {forShortcut ? `Shortcut` : `Get Premium`}
         </StyledText>
       </LinearGradient>
     </Pressable>

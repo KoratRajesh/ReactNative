@@ -12,8 +12,8 @@ import { colors, dimensions } from '@foundation';
 import {
   useFetchAvailableItems,
   useFetchInitData,
-  useFetchProducts,
   useFetchUgcProfile,
+  usePaginatedShortcutMatchQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
@@ -545,9 +545,16 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     );
   }, [initData]);
 
-  const { data: allProducts } = useFetchProducts({});
+  const { data: profilesList } = usePaginatedShortcutMatchQuery();
+  const shortcutProducts: string[] = useMemo(() => {
+    const data = profilesList?.pages;
+    if (!data) return [];
+    const skuList = data[data.length - 1].shortcutProducts;
+    return Platform.OS === 'ios' ? skuList.ios : skuList.android;
+  }, [profilesList]);
+
   useEffect(() => {
-    const hasShortcutInApi = !!allProducts?.data['SHORTCUT_PROFILE'];
+    const hasShortcutInApi = shortcutProducts.length > 0;
     const shortcutIndex = PREMIUM_MAP.findIndex(
       (item) => item.key === 'SHORTCUT_PROFILE'
     );
@@ -560,7 +567,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     } else if (!hasShortcutInApi && shortcutIndex !== -1) {
       PREMIUM_MAP.splice(shortcutIndex, 1);
     }
-  }, [allProducts?.data]);
+  }, [shortcutProducts.length]);
 
   return (
     <BottomSheetProvider>
@@ -662,35 +669,34 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
                   </View>
                 }
                 when={
-                  !!allProducts?.data['SHORTCUT_PROFILE'] &&
-                  (availableItems?.itemsAvailable.shortcutProfile ?? 0) === 0
+                  shortcutProducts.length > 0 &&
+                  (availableItems?.itemsAvailable.shortcutProfile ?? 0) === 0 &&
+                  (availableItems?.hasPremium ?? false) === false
                 }
               >
-                <ScrollView
-                  horizontal
-                  contentContainerStyle={{ flexDirection: 'row' }}
-                >
-                  <MonetizationCard
-                    key={'SHORTCUT_PROFILE'}
-                    icon={require('@images/shortcut/purchase-shortcut.webp')}
-                    title={'Shortcut'}
-                    onPress={() =>
-                      navigateToPricing('SHORTCUT_PROFILE', undefined)
-                    }
-                  />
-                  <View style={styles.purchaseCardWrap}>
-                    <StyledText
-                      style={styles.yoursubscriptionTitle}
-                      variant="h4"
-                    >
-                      Your subscription
-                    </StyledText>
-                    <PurchaseCard
-                      navigateToSubscriptionDetails={onPressPremiumCard}
-                      onSuccess={onPaymentSuccess}
+                <View style={{ paddingHorizontal: 20, paddingTop: 24 }}>
+                  <StyledText style={styles.yoursubscriptionTitle} variant="h4">
+                    Your subscription
+                  </StyledText>
+                  <ScrollView
+                    horizontal
+                    contentContainerStyle={{ flexDirection: 'row' }}
+                    showsHorizontalScrollIndicator={false}
+                  >
+                    <MonetizationCard
+                      key={'SHORTCUT_PROFILE'}
+                      icon={require('@images/shortcut/purchase-shortcut.webp')}
+                      title={'Shortcut'}
+                      onPress={() => navigateToPricing('SHORTCUT_PROFILE')}
                     />
-                  </View>
-                </ScrollView>
+                    <View style={styles.purchaseCardWrap}>
+                      <PurchaseCard
+                        navigateToSubscriptionDetails={onPressPremiumCard}
+                        onSuccess={onPaymentSuccess}
+                      />
+                    </View>
+                  </ScrollView>
+                </View>
               </Show>
             </Show>
             {cardList}

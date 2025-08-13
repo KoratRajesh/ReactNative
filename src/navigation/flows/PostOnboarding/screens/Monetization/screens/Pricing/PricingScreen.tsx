@@ -74,7 +74,14 @@ const PricingScreen = ({ navigation, route }: Props) => {
     paddingTop: Math.max(top, dimensions[12]),
   };
 
-  const { refetch: refetchProfiles } = usePaginatedShortcutMatchQuery();
+  const { refetch: refetchProfiles, data: profilesList } =
+    usePaginatedShortcutMatchQuery();
+  const shortcutProducts: string[] = useMemo(() => {
+    const data = profilesList?.pages;
+    if (!data) return [];
+    const skuList = data[data.length - 1].shortcutProducts;
+    return Platform.OS === 'ios' ? skuList.ios : skuList.android;
+  }, [profilesList]);
 
   const { offerSignatures, getSubscriptionOfferBaseplans } = useOfferUtils({
     parentScreen: OfferVisibleOn.PURCHASE_SCREEN,
@@ -259,13 +266,11 @@ const PricingScreen = ({ navigation, route }: Props) => {
     [index, logErrorEvents, selectedPlans, stopLoading]
   );
 
-  const refetchShortcutRelatedAPIs = useCallback(async () => {
-    await refetchProfiles();
-    await refetchProducts();
-  }, [refetchProducts, refetchProfiles]);
-
   const onSuccess = useCallback(() => {
     stopLoading();
+    if (selectedPlans[index]?.sku?.groupType === 'SHORTCUT_PROFILE') {
+      refetchProfiles();
+    }
     const { validityCount, validityType } = getMetricsFromLabel(
       selectedPlans[index].label
     );
@@ -281,13 +286,10 @@ const PricingScreen = ({ navigation, route }: Props) => {
       },
     });
     openSuccessModal();
-    if (selectedPlans[index]?.sku?.groupType === 'SHORTCUT_PROFILE') {
-      refetchShortcutRelatedAPIs();
-    }
   }, [
     index,
     openSuccessModal,
-    refetchShortcutRelatedAPIs,
+    refetchProfiles,
     selectedPlans,
     sendEvents,
     stopLoading,
@@ -357,20 +359,24 @@ const PricingScreen = ({ navigation, route }: Props) => {
       subscriptions[normalLifeTimeIndex] = offerLifetime;
     }
 
-    const shortcutData = data.data['SHORTCUT_PROFILE'];
+    const shortcutData = data.data['SHORTCUT_PROFILE']?.filter((item) =>
+      shortcutProducts.includes(item.skuId)
+    );
     listToReturn.push(sortPlansByPopularity(subscriptions));
 
     listToReturn.push(sortPlansByPopularity(data.data['SUPERLIKE']));
     listToReturn.push(sortPlansByPopularity(data.data['COMPLIMENT']));
     listToReturn.push(sortPlansByPopularity(data.data['TWO_X_MEMES']));
     listToReturn.push(sortPlansByPopularity(data.data['READ_RECEIPT']));
-    if (shortcutData) listToReturn.push(sortPlansByPopularity(shortcutData));
+    if (shortcutData.length > 0)
+      listToReturn.push(sortPlansByPopularity(shortcutData));
     return listToReturn;
   }, [
     data,
-    initData?.isWomensDayCampaignActive,
     offerProducts?.data,
+    initData?.isWomensDayCampaignActive,
     isOfferActive,
+    shortcutProducts,
   ]);
 
   const initialIndex = useMemo(() => {

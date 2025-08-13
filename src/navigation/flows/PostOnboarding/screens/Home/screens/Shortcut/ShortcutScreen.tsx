@@ -27,6 +27,7 @@ import {
   Modal,
   Pressable,
   RefreshControl,
+  Platform,
 } from 'react-native';
 import { getAge, openNotificationSettings } from '@utils';
 import { PurchasableGroupTypes } from '@types';
@@ -83,10 +84,23 @@ const ShortcutScreen = () => {
     return !!lastPage?.canScheduleReminder;
   }, [lastPage?.canScheduleReminder]);
 
+  const totalProfiles: number = useMemo(() => {
+    const data = profilesList?.pages;
+    if (!data) return 0;
+    return data[data.length - 1].pendingMatchesTotalCount;
+  }, [profilesList]);
+
   const showListState = useMemo(
     () =>
-      isShortcutMatchAvailable && isEligibleForShortcut && !showShortcutIntro,
-    [isEligibleForShortcut, isShortcutMatchAvailable, showShortcutIntro]
+      isEligibleForShortcut &&
+      !showShortcutIntro &&
+      (isShortcutMatchAvailable || totalProfiles > 0),
+    [
+      isEligibleForShortcut,
+      isShortcutMatchAvailable,
+      showShortcutIntro,
+      totalProfiles,
+    ]
   );
 
   return (
@@ -312,6 +326,13 @@ const ShortcutProfilesScreen = () => {
     isRefetching,
   } = usePaginatedShortcutMatchQuery();
 
+  const shortcutProducts: string[] = useMemo(() => {
+    const data = profilesList?.pages;
+    if (!data) return [];
+    const skuList = data[data.length - 1].shortcutProducts;
+    return Platform.OS === 'ios' ? skuList.ios : skuList.android;
+  }, [profilesList]);
+
   const blurredData: string[] = useMemo(() => {
     if (!profilesList?.pages?.length) return [];
     return profilesList.pages.flatMap((page) => page.blurredPhotos ?? []);
@@ -354,8 +375,7 @@ const ShortcutProfilesScreen = () => {
   };
 
   const renderFooter = () =>
-    //TODO: rk check condition if profile available then show && Last profile and there is no more profile then dont show next in continuos flow
-    totalProfiles === filteredData.length ? (
+    shortcutProducts.length > 0 && totalProfiles === filteredData.length ? (
       <View style={styles.listFooter}>
         <View style={styles.listFooterInside}>
           <FastImage
@@ -392,6 +412,7 @@ const ShortcutProfilesScreen = () => {
   };
 
   const openPaymentScreen = () => {
+    if (shortcutProducts.length === 0) return;
     navigation.navigate('Monetization', {
       screen: 'Pricing',
       params: {
