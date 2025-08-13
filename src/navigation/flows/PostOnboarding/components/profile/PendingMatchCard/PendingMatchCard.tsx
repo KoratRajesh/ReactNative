@@ -139,19 +139,19 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         tag_name: isRecentMatch
           ? 'new_match'
           : profileData?.activityStatus
-            ? 'active_match'
-            : undefined,
+          ? 'active_match'
+          : undefined,
         premium_interaction: data?.matchUserActions?.isSuperliked
           ? 'superliked'
           : data?.matchUserActions?.compliments?.length > 0
-            ? 'complimented'
-            : undefined,
+          ? 'complimented'
+          : undefined,
         matchType:
           variant == 'blue'
             ? 'schmoozed_you'
             : matchType === 'pending'
-              ? 'match_rec'
-              : 'u1_match_rec',
+            ? 'match_rec'
+            : 'u1_match_rec',
       };
     }, [
       recentMatches,
@@ -247,17 +247,18 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       onUpdate: (percent, _, offsetY) => {
         const notVisible = povCardDimensions.y + povCardDimensions.height * 0.7;
         const minHeight = povCardDimensions.height * 0.65;
-        if (offsetY > notVisible) {
-          !!isPovCardVisible && setIsPovCardVisible(false);
-        } else if (contentHeight + offsetY > minHeight + povCardDimensions.y) {
-          !isPovCardVisible && setIsPovCardVisible(true);
-        } else {
-          isPovCardVisible && setIsPovCardVisible(false);
+        const shouldBeVisible =
+          notVisible >= offsetY &&
+          contentHeight + offsetY > minHeight + povCardDimensions.y;
+        if (shouldBeVisible != isPovCardVisible) {
+          setIsPovCardVisible(shouldBeVisible);
         }
         const isVisible = contentHeight + offsetY < actionButtonY;
-        floatingButtonOpacity.value = withTiming(isVisible ? 1 : 0, {
-          duration: 100,
-        });
+        if (isVisible) {
+          floatingButtonOpacity.value = withTiming(1, {
+            duration: 100,
+          });
+        }
       },
     });
 
@@ -284,8 +285,8 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         const time_spent =
           startTime > 0
             ? Math.floor(
-              Math.max(Date.now() - startTime - backgroundTime, 0) / 1000
-            )
+                Math.max(Date.now() - startTime - backgroundTime, 0) / 1000
+              )
             : 0;
         AnalyticsManager.logEvent({
           eventType: EventEnum.MatchRecCard,
