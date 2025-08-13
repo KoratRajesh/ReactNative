@@ -345,6 +345,13 @@ const UserSentMessageWithGesture = ({
   };
 
   const onRetry = useCallback(async () => {
+    if (
+      message.sendStatus === 'sending' ||
+      message.sendStatus === 'autoResending'
+    ) {
+      console.warn('Message is already being sent, retry prevented');
+      return;
+    }
     if (isBotChatroom) {
       await aiBotMutate({
         chatRoomId: chatRoomId,

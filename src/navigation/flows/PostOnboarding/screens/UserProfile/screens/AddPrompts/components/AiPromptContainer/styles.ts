@@ -27,7 +27,6 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
   },
   wrapper: {
-    backgroundColor: colors.monoVariants.chillGrey_1,
     borderRadius: dimensions[3],
     gap: dimensions[2],
     padding: dimensions[4],

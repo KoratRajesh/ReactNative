@@ -1055,16 +1055,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     );
   };
 
-  // const [keyboardVisible, setKeyboardVisible] = useState(false);
-
-  const onHideKeyboard = () => {
-    // setKeyboardVisible(false);
-  };
-
-  const onShowKeyboard = () => {
-    // setKeyboardVisible(true);
-  };
-
   useEffect(() => {
     const listener = BackHandler.addEventListener('hardwareBackPress', () => {
       navigation.dispatch(StackActions.pop(2));
@@ -1241,9 +1231,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                     chatRoomId={chatRoomId}
                     scrollToBottom={scrollToBottom}
                     selfUserId={selfUserId}
-                    onHideKeyboard={onHideKeyboard}
                     onPressChatAssistant={onPressChatAssistant}
-                    onShowKeyboard={onShowKeyboard}
                   />
                   {/* <Show
                     when={

@@ -1,31 +1,13 @@
 import * as Haptics from 'expo-haptics';
 
-import { BottomSheet, BottomSheetRef, ScreenFrame, Show } from '@components';
-import {
-  InterventionQueryData,
-  PendingMatchQueryData,
-  useFetchInitData,
-  useInitDataMutation,
-  useInterventionDataQuery,
-  useMatchEquationQuery,
-  useMatchFeedbackNudge,
-  useShouldShowMatchFeedback,
-  useSwipeContentMutation,
-  useSwipeableContent,
-  useUserDetailsQuery,
-  useViewProfileMutation,
-} from '@hooks';
 import {
   AnalyticsManager,
   EventEnum,
   MemeSwipeCountManager,
   NotificationManager,
 } from '@managers';
-import { useIsFocused, useNavigation } from '@react-navigation/native';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import { QueryKeyGenerator, getCanFetchMoreMatches } from '@utils';
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, Modal, View } from 'react-native';
+import { BottomSheet, BottomSheetRef, ScreenFrame, Show } from '@components';
 import {
   ContentContainer,
   Header,
@@ -37,28 +19,45 @@ import {
   MoreOptionsBottomSheet,
   ReportPostBottomSheet,
 } from './components';
+import {
+  InterventionQueryData,
+  useFetchInitData,
+  useInitDataMutation,
+  useInterventionDataQuery,
+  useMatchEquationQuery,
+  useMatchFeedbackNudge,
+  useShouldShowMatchFeedback,
+  useSwipeContentMutation,
+  useSwipeableContent,
+  useUserDetailsQuery,
+  useViewProfileMutation,
+} from '@hooks';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { QueryKeyGenerator, getCanFetchMoreMatches } from '@utils';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 
-import { dimensions } from '@foundation';
-import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
-import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
-import { useQueryClient } from '@providers';
-import type { MemeSwipeableItem } from '@types';
 import Constants from 'expo-constants';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Toast from 'react-native-toast-message';
-import { UniDirectionalSwipeDetected } from '../../../BehaviorScore/components';
-import RushedSwipesDetected from '../../../BehaviorScore/components/RushedSwipesDetected';
-import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
-import { TwoxProfilesActivatedModal } from '../../../MatchRec/components';
-import { NewInsightSnackbar } from '../../../MemePersonalityInsights/components';
-import { MemeShareSheetProvider } from './providers';
-import styles from './styles';
-import { NavigationProp } from './types';
 import {
   InsightIntroduction,
   InsightIntroTooltip,
-  ShortcutIntroduction,
-} from '@navigation/flows/PostOnboarding/components';
+} from '@navigation/flows/PostOnboarding/components/InsightIntroduction';
+import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
+import { MemeShareSheetProvider } from './providers';
+import type { MemeSwipeableItem } from '@types';
+import { NavigationProp } from './types';
+import { NewInsightSnackbar } from '../../../MemePersonalityInsights/components';
+import RushedSwipesDetected from '../../../BehaviorScore/components/RushedSwipesDetected';
+import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
+import Toast from 'react-native-toast-message';
+import { TwoxProfilesActivatedModal } from '../../../MatchRec/components';
+import { UniDirectionalSwipeDetected } from '../../../BehaviorScore/components';
+import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
+import { dimensions } from '@foundation';
+import styles from './styles';
+import { useQueryClient } from '@providers';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ShortcutIntroduction } from '@navigation/flows/PostOnboarding/components';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -343,13 +342,8 @@ const MemeSwipeScreen = () => {
         MemeSwipeCountManager.swipeCount + 1,
         matchEquationData?.equation ?? [10, 10]
       );
-      const pendingMatches = queryClient.getQueryData<PendingMatchQueryData>(
-        QueryKeyGenerator.PendingMatches()
-      );
-      if (
-        isEquationSatisfied &&
-        pendingMatches?.pendingMatchList.length === 0
-      ) {
+
+      if (isEquationSatisfied) {
         queryClient.invalidateQueries({
           exact: true,
           queryKey: QueryKeyGenerator.PendingMatches(),

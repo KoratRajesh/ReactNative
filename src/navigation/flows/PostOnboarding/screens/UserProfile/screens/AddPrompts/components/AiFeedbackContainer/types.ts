@@ -11,6 +11,7 @@ export type Props = {
   response: string;
   showFeedbackButton?: boolean;
   onPressUseThis: () => void;
+  isOnboarding?: boolean;
 };
 
 export type AiFeedbackContainerRef = {

@@ -1,17 +1,6 @@
 import * as Haptics from 'expo-haptics';
 
-import type { DBMessage, Message } from '@types';
-import {
-  InfiniteData,
-  UseMutationOptions,
-  useMutation,
-} from '@tanstack/react-query';
-import {
-  Logger,
-  QueryKeyGenerator,
-  retryCondition,
-  retryDelayCondition,
-} from '@utils';
+import { sendMessage, uploadImageToS3 } from '@api';
 import {
   addMessageToRealm,
   addOrUpdateMessageToRealm,
@@ -19,17 +8,29 @@ import {
   getRealmMessageById,
 } from '@db';
 import {
+  InfiniteData,
+  UseMutationOptions,
+  useMutation,
+} from '@tanstack/react-query';
+import type { DBMessage, Message } from '@types';
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
+import {
   addNewMessageToPages,
   deleteMessageFromPages,
   findMessageInPages,
   updateMessageInPages,
 } from './utils';
-import { sendMessage, uploadImageToS3 } from '@api';
 
-import Toast from 'react-native-toast-message';
-import { useAuth } from '../auth';
 import { useQueryClient } from '@providers';
 import { useRealm } from '@realm/react';
+import { useRef } from 'react';
+import Toast from 'react-native-toast-message';
+import { useAuth } from '../auth';
 
 // import { forceAddMessageToDB } from './useChatListQuery';
 
@@ -58,6 +59,9 @@ const useSendMessageMutation = ({
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
   const realm = useRealm();
+
+  const inFlightMessages = useRef(new Set<string>());
+  const messageTimeouts = useRef(new Map<string, NodeJS.Timeout>());
   const uploadImage = async (localPath: string) => {
     const data = await uploadImageToS3({
       type: 'CHAT_IMAGE',
@@ -73,6 +77,15 @@ const useSendMessageMutation = ({
         throw new Error('User not authenticated!');
       }
       if (!chatRoomId) return;
+
+      if (!isRetry && inFlightMessages.current.has(message.messageId)) {
+        console.warn(
+          `Duplicate send attempt prevented for message: ${message.messageId}`
+        );
+        return;
+      }
+
+      inFlightMessages.current.add(message.messageId);
       if (message.type === 'mediaReply' || message.type === 'textReply') {
         const parentMessageId = message.reply.messageId;
 
@@ -215,6 +228,42 @@ const useSendMessageMutation = ({
     },
     onMutate: async ({ chatRoomId, message, isAutoResending, isRetry }) => {
       const query = QueryKeyGenerator.ChatMessages(chatRoomId);
+
+      if (!isRetry) {
+        const currentData =
+          queryClient.getQueryData<InfiniteData<Message[]>>(query);
+        if (currentData) {
+          const { messageIndex } = findMessageInPages(
+            message.messageId,
+            currentData.pages
+          );
+          if (messageIndex !== -1) {
+            console.warn(
+              `Duplicate message prevented in cache: ${message.messageId}`
+            );
+            return;
+          }
+        }
+
+        try {
+          const existingMessage = getRealmMessageById({
+            realm,
+            messageId: message.messageId,
+          });
+          if (existingMessage && existingMessage.status !== 'failed') {
+            console.warn(
+              `Duplicate message prevented in Realm: ${message.messageId}`
+            );
+            return;
+          }
+        } catch (error) {
+          console.error(
+            'Error checking for duplicate message in Realm:',
+            error
+          );
+        }
+      }
+
       if (isAutoResending) {
         message.sendStatus = 'autoResending';
         message.updatedAt = message.updatedAt + 10;
@@ -245,63 +294,81 @@ const useSendMessageMutation = ({
 
         return { ...data, pages: updatedPages };
       });
-      setTimeout(() => {
-        const data = queryClient.getQueryData<InfiniteData<Message[]>>(query);
-        if (!data) return;
-        const { pageIndex, messageIndex } = findMessageInPages(
-          message.messageId,
-          data.pages
-        );
-        if (pageIndex === -1 || messageIndex === -1) return;
-        const pageMessage = data.pages[pageIndex][messageIndex];
-        if (pageMessage.type === 'dateStamp') return;
-        if (pageMessage.sendStatus === 'sending') {
-          // forceAddMessageToDB({
-          //   message: newMessage,
-          //   chatroomId: chatRoomId,
-          //   database: database,
-          //   messagesRef: undefined,
-          // });
-          addOrUpdateMessageToRealm({
-            realm,
-            message: {
-              chatMessage: JSON.stringify({ ...message, sendStatus: 'failed' }),
-              chatroomId: chatRoomId,
-              createdAt: message.createdAt,
-              messageId: message.messageId,
-              status: 'failed',
-              type: message.type,
-              updatedAt: message.updatedAt,
-            },
-          });
-          queryClient.setQueryData<InfiniteData<Message[]>>(query, (data) => {
-            if (!data) {
-              return;
-            }
 
-            const updatedPages = [...data.pages];
-            updatedPages[0] = data.pages[0].map((storedMessage) => {
-              if (storedMessage.type === 'dateStamp') {
-                return storedMessage;
-              }
-              if (storedMessage.messageId === message.messageId) {
-                return {
-                  ...storedMessage,
+      // Clear any existing timeout for this message
+      const existingTimeout = messageTimeouts.current.get(message.messageId);
+      if (existingTimeout) {
+        clearTimeout(existingTimeout);
+      }
+
+      const timeoutId = setTimeout(() => {
+        if (inFlightMessages.current.has(message.messageId)) {
+          const data = queryClient.getQueryData<InfiniteData<Message[]>>(query);
+          if (!data) return;
+          const { pageIndex, messageIndex } = findMessageInPages(
+            message.messageId,
+            data.pages
+          );
+          if (pageIndex === -1 || messageIndex === -1) return;
+          const pageMessage = data.pages[pageIndex][messageIndex];
+          if (pageMessage.type === 'dateStamp') return;
+
+          if (pageMessage.sendStatus === 'sending') {
+            addOrUpdateMessageToRealm({
+              realm,
+              message: {
+                chatMessage: JSON.stringify({
+                  ...message,
                   sendStatus: 'failed',
-                };
-              }
-              return storedMessage;
+                }),
+                chatroomId: chatRoomId,
+                createdAt: message.createdAt,
+                messageId: message.messageId,
+                status: 'failed',
+                type: message.type,
+                updatedAt: message.updatedAt,
+              },
             });
-            return { ...data, pages: updatedPages };
-          });
+            queryClient.setQueryData<InfiniteData<Message[]>>(query, (data) => {
+              if (!data) {
+                return;
+              }
+
+              const updatedPages = [...data.pages];
+              updatedPages[0] = data.pages[0].map((storedMessage) => {
+                if (storedMessage.type === 'dateStamp') {
+                  return storedMessage;
+                }
+                if (storedMessage.messageId === message.messageId) {
+                  return {
+                    ...storedMessage,
+                    sendStatus: 'failed',
+                  };
+                }
+                return storedMessage;
+              });
+              return { ...data, pages: updatedPages };
+            });
+          }
         }
+        messageTimeouts.current.delete(message.messageId);
       }, 15000);
+
+      messageTimeouts.current.set(message.messageId, timeoutId);
       if (onMutate) {
         onMutate({ chatRoomId, message });
       }
     },
     onSuccess: async (data, { chatRoomId, message }) => {
       const query = QueryKeyGenerator.ChatMessages(chatRoomId);
+
+      inFlightMessages.current.delete(message.messageId);
+      const timeoutId = messageTimeouts.current.get(message.messageId);
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+        messageTimeouts.current.delete(message.messageId);
+      }
+
       if (!data) return;
       if (data.msg_failure_reason !== 'PARENT_DOCUMENT_MISSING') return;
 
@@ -364,6 +431,15 @@ const useSendMessageMutation = ({
     },
     onError: async (error, { chatRoomId, message }, context) => {
       const query = QueryKeyGenerator.ChatMessages(chatRoomId);
+
+      // Clean up tracking
+      inFlightMessages.current.delete(message.messageId);
+      const timeoutId = messageTimeouts.current.get(message.messageId);
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+        messageTimeouts.current.delete(message.messageId);
+      }
+
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       message.sendStatus = 'failed';
 
