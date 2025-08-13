@@ -28,16 +28,21 @@ import {
   Pressable,
   RefreshControl,
 } from 'react-native';
-import { getAge } from '@utils';
+import { getAge, openNotificationSettings } from '@utils';
 import { PurchasableGroupTypes } from '@types';
 import { ShortcutPurchaseSuccess } from './components';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
-import { useFetchInitData, usePaginatedShortcutMatchQuery } from '@hooks';
+import {
+  useAuth,
+  useFetchInitData,
+  usePaginatedShortcutMatchQuery,
+  useShortcutNotifyMe,
+} from '@hooks';
 import { MatchProfile } from '@api/v3/matches/types';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { IntroProps, ShortcutScreenNavigationProp } from './types';
 import AnimatedLottieView from 'lottie-react-native';
-import { AnalyticsManager, EventEnum } from '@managers';
+import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 const height = 20;
@@ -88,10 +93,12 @@ const ShortcutIntroView = ({ matchAvailable }: IntroProps) => {
   const introLottieRef = useRef<AnimatedLottieView>(null);
 
   const [showSwipeInfo, setShowSwipeInfo] = useState(false);
+  const authToken = useAuth((auth) => auth.token);
   const [isNotifyClicked, setIsNotifyClicked] = useState(
     primitiveStorage.getBoolean(MetaInfoStorageKeys.NotifyMeOnOutOfShortcuts) ??
       false
   );
+  const { mutateAsync } = useShortcutNotifyMe({});
 
   useFocusEffect(
     useCallback(() => {
@@ -102,12 +109,40 @@ const ShortcutIntroView = ({ matchAvailable }: IntroProps) => {
 
   const onPressNotifyMe = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    primitiveStorage.set(MetaInfoStorageKeys.NotifyMeOnOutOfShortcuts, true);
-    setIsNotifyClicked(true);
     AnalyticsManager.logEvent({
       eventType: EventEnum.Shortcut,
       eventName: 'Notify CTA clicked',
     });
+    onPressNotify();
+  };
+
+  const handleGrant = async () => {
+    await mutateAsync({});
+    setIsNotifyClicked(true);
+    primitiveStorage.set(MetaInfoStorageKeys.NotifyMeOnOutOfShortcuts, true);
+  };
+
+  const onPressNotify = async () => {
+    try {
+      const currentStatus = await NotificationManager.getPermissionStatus();
+      if (currentStatus === 'GRANTED') {
+        return handleGrant();
+      }
+      if (authToken && currentStatus === 'NOT_PROMPTED') {
+        const status = await NotificationManager.requestPermission();
+        await NotificationManager.updatePreferencesOnServer({
+          isNotificationEnabled: status === 'GRANTED',
+          authToken,
+        });
+        if (status === 'GRANTED') {
+          return handleGrant();
+        }
+        return;
+      }
+      openNotificationSettings();
+    } catch (error) {
+      // Logger.error({ error });
+    }
   };
 
   const onPressGetProfiles = () => {

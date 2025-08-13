@@ -2917,9 +2917,9 @@ const PostOnboardingFlow = () => {
   ]);
 
   const { refetch: refetchProducts } = useFetchProducts({});
-  const shortcutActivity = (isForCreate: boolean) => {
-    refetchProducts();
-    refetchProfiles();
+  const shortcutActivity = async (isForCreate: boolean) => {
+    await refetchProfiles();
+    await refetchProducts();
     if (isForCreate) {
       primitiveStorage.set(
         MetaInfoStorageKeys.SwipeCountAfterShortcutEnable,

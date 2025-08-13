@@ -13,6 +13,7 @@ import { fetcher, getHeaders } from '../../utils';
 import { transformMatchList, transformWidgetState } from './utils';
 
 import { transformSchmoozedYouData } from './utils/transformSchmoozedYouData';
+import { BasePayload } from '@api/misc/app/types';
 
 const PATH_PREFIX = '/v4/matches';
 
@@ -131,10 +132,22 @@ const getShortcutPendingMatches = async ({
   };
 };
 
+const sendShortcutsNotifyMe = async ({ authToken }: BasePayload) => {
+  const { success } = await fetcher<{ success: boolean }>(
+    `${PATH_PREFIX}/pending-match/shortcut/notify-me`,
+    {
+      method: 'POST',
+      headers: getHeaders({ authToken }),
+    }
+  );
+  return success;
+};
+
 export {
   getAllMatches,
   getSchmoozedYouMatches,
   getPendingMatches,
   getTwoXMemePendingMatches,
   getShortcutPendingMatches,
+  sendShortcutsNotifyMe,
 };
