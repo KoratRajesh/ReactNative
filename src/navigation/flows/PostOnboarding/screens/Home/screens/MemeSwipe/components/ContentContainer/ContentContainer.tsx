@@ -379,7 +379,9 @@ const ContentContainer = ({
           },
         });
       } else if (bucket === 'shortcut_intro_card') {
-        //TODO: add event if needed
+        if (configData?.userAppConfig.showShortcutIntro) {
+          mutateAsync({ showShortcutIntro: false });
+        }
       }
       queryClient.setQueryData(
         QueryKeyGenerator.SwipeableMemes(),
@@ -395,7 +397,7 @@ const ContentContainer = ({
         }
       );
     },
-    [queryClient]
+    [configData?.userAppConfig.showShortcutIntro, mutateAsync, queryClient]
   );
 
   const swipeHandler = useCallback(

@@ -653,7 +653,16 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
                 </>
               }
             >
-              <Show
+              <View style={styles.purchaseCardWrap}>
+                <StyledText style={styles.yoursubscriptionTitle} variant="h4">
+                  Your subscription
+                </StyledText>
+                <PurchaseCard
+                  navigateToSubscriptionDetails={onPressPremiumCard}
+                  onSuccess={onPaymentSuccess}
+                />
+              </View>
+              {/* <Show
                 fallback={
                   <View style={styles.purchaseCardWrap}>
                     <StyledText
@@ -669,9 +678,9 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
                   </View>
                 }
                 when={
+                  availableItems?.hasPremium === false &&
                   shortcutProducts.length > 0 &&
-                  (availableItems?.itemsAvailable.shortcutProfile ?? 0) === 0 &&
-                  (availableItems?.hasPremium ?? false) === false
+                  (availableItems?.itemsAvailable.shortcutProfile ?? 0) === 0 
                 }
               >
                 <View style={{ paddingHorizontal: 20, paddingTop: 24 }}>
@@ -697,7 +706,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
                     </View>
                   </ScrollView>
                 </View>
-              </Show>
+              </Show> */}
             </Show>
             {cardList}
             <FooterCard />
