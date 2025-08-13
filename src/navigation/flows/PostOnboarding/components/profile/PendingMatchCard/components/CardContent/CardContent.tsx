@@ -435,6 +435,10 @@ const CardContent = ({
           matchAge={getAge(new Date(otherUserProfile.dob)) ?? 0}
           matchName={otherUserProfile.firstName}
           matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
+          matchUserId={otherUserProfile.userId}
+          navigateToComplimentScreen={() => {
+            handleComplimentPress('PHOTO_DUMP');
+          }}
         />
         <View onLayout={(e) => setActionButtonY(e.nativeEvent.layout.y)}>
           <PaddedWrapper>
