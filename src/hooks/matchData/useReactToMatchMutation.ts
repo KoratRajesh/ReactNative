@@ -313,6 +313,10 @@ const useReactToMatchMutation = ({
         (oldData: FetchItemsApiResponse['data'] | undefined) => {
           if (!oldData) return data;
           const itemsAllocated = {
+            shortcutProfile:
+              data.itemsAllocated?.shortcutProfile >= 0
+                ? data.itemsAllocated?.shortcutProfile
+                : oldData.itemsAllocated?.shortcutProfile,
             compliment:
               data.itemsAllocated?.compliment >= 0
                 ? data.itemsAllocated?.compliment
@@ -367,6 +371,10 @@ const useReactToMatchMutation = ({
                 : oldData.itemsAllocated?.rose,
           };
           const itemsAvailable = {
+            shortcutProfile:
+              data.itemsAvailable?.shortcutProfile >= 0
+                ? data.itemsAvailable?.shortcutProfile
+                : oldData.itemsAvailable?.shortcutProfile,
             compliment:
               data.itemsAvailable?.compliment >= 0
                 ? data.itemsAvailable?.compliment
