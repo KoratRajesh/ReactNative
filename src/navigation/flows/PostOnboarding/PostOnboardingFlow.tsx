@@ -119,6 +119,7 @@ import {
   useSendFacebookEventMutation,
   useSendSnapchatEventMutation,
   useSessionStartMutation,
+  useShortcutTooltipNudge,
   useSwiggyRewardRegisterActionMutation,
   useUserDetailsQuery,
   useVerifyPendingAndroidPurchasesMutation,
@@ -2895,35 +2896,13 @@ const PostOnboardingFlow = () => {
   );
 
   //Shortcut Logic Start
-  const { refetch: refetchProfiles, data: shortcutData } =
-    usePaginatedShortcutMatchQuery();
-  const isShortcutMatchAvailable: boolean = useMemo(() => {
-    const data = shortcutData?.pages;
-    if (!data) return false;
-    return data[data.length - 1].isShortcutMatchAvailable;
-  }, [shortcutData?.pages]);
-
-  useEffect(() => {
-    const isVisible = configData?.userAppConfig.shortcutTabVisible;
-    if (isVisible) return;
-    if (configData?.isShortcutMatchAvailable || isShortcutMatchAvailable) {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.Shortcut,
-        eventName: 'Tab appear',
-      });
-      initMutate({ shortcutTabVisible: true, showShortcutIntro: true });
-    }
-  }, [
-    configData?.isShortcutMatchAvailable,
-    configData?.userAppConfig.shortcutTabVisible,
-    initMutate,
-    isShortcutMatchAvailable,
-  ]);
+  const { refetch: refetchProfiles } = usePaginatedShortcutMatchQuery();
+  const { startTrackingShortcutTooltip } = useShortcutTooltipNudge();
 
   const shortcutActivity = async (isForCreate: boolean) => {
     await refetchProfiles();
     if (isForCreate) {
-      client.setQueryData(QueryKeyGenerator.SwipeAfterShortcutEnable(), 0);
+      startTrackingShortcutTooltip();
       const shortcutIntroCard: MemeSwipeableItem = {
         id: -16,
         hasAudio: false,

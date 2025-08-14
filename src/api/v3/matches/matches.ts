@@ -122,8 +122,9 @@ const getShortcutPendingMatches = async ({
     pendingMatchList: transformMatchList(data.pending_matches),
     pendingMatchesTotalCount: data.pending_matches_total_count ?? 0,
     blurredPhotos: data.blurred_photos ?? [],
-    isEligibleForShortcut: data.is_eligible_for_shortcut,
+    isEligibleForShortcutV2: data.is_eligible_for_shortcut_v2,
     isShortcutMatchAvailable: data.is_shortcut_match_available,
+    isShortcutMinPostsInteracted: data.is_shortcut_min_posts_interacted,
     canScheduleReminder: data.can_schedule_reminder,
     shortcutProducts: {
       ios: data.shortcut_products.ios,

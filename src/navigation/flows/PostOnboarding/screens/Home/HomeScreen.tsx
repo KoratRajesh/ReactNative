@@ -47,6 +47,7 @@ import {
   useInterventionDataQuery,
   useMemeSeedsQueryV2,
   useSchmoozedYouCache,
+  useShortcutTabVisible,
   useUserDetailsQuery,
 } from '@hooks';
 import { TabBar, TabBarProps, VerifiedFilterModal } from './components';
@@ -500,10 +501,7 @@ const HomeScreen = ({ navigation }: Props) => {
     });
   };
 
-  const { data: intiData } = useFetchInitData();
-  const shortcutTabVisible = useMemo(() => {
-    return intiData?.userAppConfig.shortcutTabVisible;
-  }, [intiData?.userAppConfig.shortcutTabVisible]);
+  const shortcutTabVisible = useShortcutTabVisible();
   return (
     <>
       <BottomSheetProvider>

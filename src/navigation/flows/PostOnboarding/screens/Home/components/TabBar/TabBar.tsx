@@ -1,7 +1,7 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { FC, useMemo } from 'react';
 import { Pressable, View, ViewStyle } from 'react-native';
-import { useAIBotFeatureQuery, useFetchInitData } from '@hooks';
+import { useAIBotFeatureQuery, useShortcutTabVisible } from '@hooks';
 
 import BotIcon from '../BotIcon';
 import ChatIcon from '../ChatIcon';
@@ -29,11 +29,7 @@ const BUTTON_HEIGHT = dimensions[8];
 
 const TabBar = ({ navigation, state }: Props) => {
   const { data } = useAIBotFeatureQuery({});
-
-  const { data: intiData } = useFetchInitData();
-  const shortcutTabVisible = useMemo(() => {
-    return intiData?.userAppConfig.shortcutTabVisible;
-  }, [intiData?.userAppConfig.shortcutTabVisible]);
+  const shortcutTabVisible = useShortcutTabVisible();
 
   const { bottom } = useSafeAreaInsets();
   const footerStyle: ViewStyle = {

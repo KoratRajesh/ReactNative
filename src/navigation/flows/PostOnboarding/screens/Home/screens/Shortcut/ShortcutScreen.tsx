@@ -64,13 +64,9 @@ const ShortcutScreen = () => {
     return { lastPage: pages.length ? pages[pages.length - 1] : undefined };
   }, [profilesList?.pages]);
 
-  const isEligibleForShortcut = useMemo(() => {
-    return (
-      lastPage?.isEligibleForShortcut ??
-      configData?.isEligibleForShortcut ??
-      false
-    );
-  }, [lastPage?.isEligibleForShortcut, configData?.isEligibleForShortcut]);
+  const isShortcutMinPostsInteracted = useMemo(() => {
+    return lastPage?.isShortcutMinPostsInteracted ?? false;
+  }, [lastPage?.isShortcutMinPostsInteracted]);
 
   const isShortcutMatchAvailable = useMemo(() => {
     return !!lastPage?.isShortcutMatchAvailable;
@@ -92,11 +88,11 @@ const ShortcutScreen = () => {
 
   const showListState = useMemo(
     () =>
-      isEligibleForShortcut &&
+      isShortcutMinPostsInteracted &&
       !showShortcutIntro &&
       (isShortcutMatchAvailable || totalProfiles > 0),
     [
-      isEligibleForShortcut,
+      isShortcutMinPostsInteracted,
       isShortcutMatchAvailable,
       showShortcutIntro,
       totalProfiles,
@@ -110,7 +106,7 @@ const ShortcutScreen = () => {
         fallback={
           <ShortcutIntroView
             canScheduleReminder={canScheduleReminder}
-            isEligibleForShortcut={isEligibleForShortcut}
+            isEligibleForShortcut={isShortcutMinPostsInteracted}
             matchAvailable={isShortcutMatchAvailable}
           />
         }
@@ -524,6 +520,9 @@ const ShortcutProfilesScreen = () => {
       : isComplimented
       ? 'Complimented you!'
       : 'Schmoozed you!';
+    const formatted = parseFloat(
+      (item?.matchDetails?.humorMatchPercentage ?? 0).toString()
+    ).toFixed(1);
 
     return (
       <Pressable
@@ -563,7 +562,7 @@ const ShortcutProfilesScreen = () => {
                   </Show>
                 </View>
                 <StyledText style={styles.matchText}>
-                  {`${item?.matchDetails?.humorMatchPercentage ?? 0}% match`}
+                  {`${formatted}% match`}
                 </StyledText>
               </View>
               <View style={styles.pronounWrapper}>

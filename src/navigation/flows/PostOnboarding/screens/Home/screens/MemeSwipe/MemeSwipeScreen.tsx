@@ -26,6 +26,8 @@ import {
   useInterventionDataQuery,
   useMatchEquationQuery,
   useMatchFeedbackNudge,
+  useShortcutTabVisible,
+  useShortcutTooltipNudge,
   useShouldShowMatchFeedback,
   useSwipeContentMutation,
   useSwipeableContent,
@@ -599,10 +601,8 @@ const MemeSwipeScreen = () => {
   }, [addBehaviorScoreCard]);
 
   //Shortcut Tab Introduction
-  const { data: intiData } = useFetchInitData();
-  const shortcutTabVisible = useMemo(() => {
-    return intiData?.userAppConfig.shortcutTabVisible;
-  }, [intiData?.userAppConfig.shortcutTabVisible]);
+  const shortcutTabVisible = useShortcutTabVisible();
+  const { memeSwipeCountAfterShortcut } = useShortcutTooltipNudge();
 
   const [showShortcutIntroduction, setShowShortcutIntroduction] =
     useState(false);
@@ -620,13 +620,9 @@ const MemeSwipeScreen = () => {
   };
 
   useEffect(() => {
-    const count =
-      queryClient.getQueryData<number>(
-        QueryKeyGenerator.SwipeAfterShortcutEnable()
-      ) ?? 0;
     if (!shortcutTabVisible || appconfig?.userAppConfig?.shownShortcutTooltip)
       return;
-    if (!triggeredShortcutIntro.current && count >= 2) {
+    if (!triggeredShortcutIntro.current && memeSwipeCountAfterShortcut >= 2) {
       triggeredShortcutIntro.current = true;
       setShowShortcutIntroduction(true);
       initData({ shownShortcutTooltip: true });
@@ -634,7 +630,7 @@ const MemeSwipeScreen = () => {
   }, [
     appconfig?.userAppConfig?.shownShortcutTooltip,
     initData,
-    queryClient,
+    memeSwipeCountAfterShortcut,
     shortcutTabVisible,
   ]);
 
