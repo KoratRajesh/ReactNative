@@ -2951,6 +2951,8 @@ const PostOnboardingFlow = () => {
       interventionData.subtype === 'RAGE_SWIPE_WARNING' ||
       interventionData.subtype === 'UNIDIRECTIONAL_SWIPE_WARNING'
     ) {
+      // const showNudge =
+      //   interventionData.modal_meta.other_meta?.show_shortcut_nudge;
       sendEvent(
         interventionData.subtype === 'RAGE_SWIPE_WARNING'
           ? 'rage swipe warning appeared'

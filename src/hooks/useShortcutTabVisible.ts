@@ -43,7 +43,6 @@ const useShortcutTabVisible = (): boolean => {
     if (!visible && isEligibleForShortcut) {
       setStorageValue(MetaInfoStorageKeys.isEligibleForShortcut, true);
       setVisible(true);
-      initMutate({ showShortcutIntro: true });
       AnalyticsManager.logEvent({
         eventType: EventEnum.Shortcut,
         eventName: 'Tab appear',

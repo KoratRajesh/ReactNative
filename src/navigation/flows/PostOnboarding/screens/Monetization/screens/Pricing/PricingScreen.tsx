@@ -48,6 +48,8 @@ import { Timer } from '../Offersnew';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSendAdEvents } from './hooks';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
 
 const titleMap = [
   { title: 'Schmooze Premium' },
@@ -74,8 +76,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
     paddingTop: Math.max(top, dimensions[12]),
   };
 
-  const { refetch: refetchProfiles, data: profilesList } =
-    usePaginatedShortcutMatchQuery();
+  const { data: profilesList } = usePaginatedShortcutMatchQuery();
   const shortcutProducts: string[] = useMemo(() => {
     const data = profilesList?.pages;
     if (!data) return [];
@@ -265,6 +266,14 @@ const PricingScreen = ({ navigation, route }: Props) => {
     },
     [index, logErrorEvents, selectedPlans, stopLoading]
   );
+
+  const queryClient = useQueryClient();
+  const refetchProfiles = useCallback(() => {
+    queryClient.setQueryData(QueryKeyGenerator.ShortcutPendingMatches(), null);
+    queryClient.invalidateQueries({
+      queryKey: QueryKeyGenerator.ShortcutPendingMatches(),
+    });
+  }, [queryClient]);
 
   const onSuccess = useCallback(() => {
     stopLoading();

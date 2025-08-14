@@ -89,7 +89,7 @@ const ShortcutScreen = () => {
   const showListState = useMemo(
     () =>
       isShortcutMinPostsInteracted &&
-      !showShortcutIntro &&
+      showShortcutIntro &&
       (isShortcutMatchAvailable || totalProfiles > 0),
     [
       isShortcutMinPostsInteracted,
@@ -122,6 +122,7 @@ const ShortcutIntroView = ({
   canScheduleReminder,
   isEligibleForShortcut,
 }: IntroProps) => {
+  const { data: configData } = useFetchInitData({});
   const { mutate: initMutate } = useInitDataMutation();
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
@@ -184,6 +185,9 @@ const ShortcutIntroView = ({
       eventName: 'Intro CTA clicked',
     });
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    if (configData?.userAppConfig?.showShortcutIntro !== true) {
+      mutateAsync({ showShortcutIntro: true });
+    }
     if (isEligibleForShortcut) {
       initMutate({ showShortcutIntro: false });
     } else {

@@ -39,5 +39,6 @@ export interface ModalMeta {
     direction?: string;
     highlighted_words?: string[];
     expiry_time?: number;
+    show_shortcut_nudge?: boolean;
   };
 }
