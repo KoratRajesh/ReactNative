@@ -141,11 +141,13 @@ const useReactToMatchMutation = ({
             );
             const removedCount =
               page.pendingMatchList.length - filteredPending.length;
-            const restCount = page.pendingMatchesTotalCount - removedCount;
             return {
               ...page,
               pendingMatchList: filteredPending,
-              pendingMatchesTotalCount: Math.max(0, restCount),
+              pendingMatchesTotalCount: Math.max(
+                0,
+                page.pendingMatchesTotalCount - removedCount
+              ),
             };
           }),
         };

@@ -620,9 +620,12 @@ const MemeSwipeScreen = () => {
   };
 
   useEffect(() => {
-    if (!shortcutTabVisible || appconfig?.userAppConfig?.shownShortcutTooltip)
-      return;
-    if (!triggeredShortcutIntro.current && memeSwipeCountAfterShortcut >= 2) {
+    if (
+      !triggeredShortcutIntro.current &&
+      shortcutTabVisible &&
+      appconfig?.userAppConfig?.shownShortcutTooltip === false &&
+      memeSwipeCountAfterShortcut >= 2
+    ) {
       triggeredShortcutIntro.current = true;
       setShowShortcutIntroduction(true);
       initData({ shownShortcutTooltip: true });
