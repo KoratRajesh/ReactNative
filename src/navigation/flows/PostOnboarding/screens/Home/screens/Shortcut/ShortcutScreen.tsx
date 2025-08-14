@@ -106,7 +106,6 @@ const ShortcutScreen = () => {
         fallback={
           <ShortcutIntroView
             canScheduleReminder={canScheduleReminder}
-            isEligibleForShortcut={isShortcutMinPostsInteracted}
             matchAvailable={isShortcutMatchAvailable}
           />
         }
@@ -120,7 +119,6 @@ const ShortcutScreen = () => {
 const ShortcutIntroView = ({
   matchAvailable,
   canScheduleReminder,
-  isEligibleForShortcut,
 }: IntroProps) => {
   const { data: configData } = useFetchInitData({});
   const { mutate: initMutate } = useInitDataMutation();
@@ -185,11 +183,8 @@ const ShortcutIntroView = ({
       eventName: 'Intro CTA clicked',
     });
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    if (configData?.userAppConfig?.showShortcutIntro !== true) {
-      mutateAsync({ showShortcutIntro: true });
-    }
-    if (isEligibleForShortcut) {
-      initMutate({ showShortcutIntro: false });
+    if (configData?.userAppConfig?.showShortcutIntro === false) {
+      initMutate({ showShortcutIntro: true });
     } else {
       setShowSwipeInfo(true);
       translateY.value = withTiming(showSwipeInfo ? -height : 0, {

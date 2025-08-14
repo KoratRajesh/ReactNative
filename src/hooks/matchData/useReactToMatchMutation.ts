@@ -154,7 +154,6 @@ const useReactToMatchMutation = ({
   };
 
   const refetchShortcuts = () => {
-    queryClient.setQueryData(QueryKeyGenerator.ShortcutPendingMatches(), null);
     queryClient.invalidateQueries({
       queryKey: QueryKeyGenerator.ShortcutPendingMatches(),
     });

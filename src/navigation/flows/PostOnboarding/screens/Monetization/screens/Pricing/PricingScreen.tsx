@@ -269,7 +269,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   const queryClient = useQueryClient();
   const refetchProfiles = useCallback(() => {
-    queryClient.setQueryData(QueryKeyGenerator.ShortcutPendingMatches(), null);
     queryClient.invalidateQueries({
       queryKey: QueryKeyGenerator.ShortcutPendingMatches(),
     });
