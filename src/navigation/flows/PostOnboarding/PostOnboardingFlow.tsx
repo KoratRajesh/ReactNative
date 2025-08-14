@@ -150,7 +150,6 @@ import {
 
 import { MemeInsight } from '@api/v2/meme-insights/types';
 import { VerificationState } from '@api/v2/users/profiles/types';
-import FastImage from '@d11/react-native-fast-image';
 import { useDevCycleClient } from '@devcycle/react-native-client-sdk';
 import { setUserIdentifier } from '@embrace-io/react-native';
 import { transformRawChatRoom } from '@hooks/chatData/utils';
@@ -904,7 +903,7 @@ const PostOnboardingFlow = () => {
 
   useEffect(() => {
     const listener = AppState.addEventListener('memoryWarning', () => {
-      FastImage.clearMemoryCache();
+      // FastImage.clearMemoryCache();
     });
     return () => listener.remove();
   }, []);
