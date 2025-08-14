@@ -80,7 +80,7 @@ const SchmoozedYouSheet = ({
         <View style={[styles.headerWrapper, wrapperStyles]}>
           <View style={styles.topHearts}>
             <FastImage
-              source={require('@images/match-recommendation-screen/hearts.webp')}
+              source={require('@images/match-recommendation-screen/Hearts.webp')}
               style={{ flex: 1 }}
             />
           </View>

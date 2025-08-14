@@ -1164,7 +1164,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           <View>
             <FastImage
               resizeMode="contain"
-              source={require('@images/match-recommendation-screen/hearts.webp')}
+              source={require('@images/match-recommendation-screen/Hearts.webp')}
               style={[styles.image, { top: 20 }]}
             />
             <View style={[styles.headerWrapper, wrapperStyles]}>

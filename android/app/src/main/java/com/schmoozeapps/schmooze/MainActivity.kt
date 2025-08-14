@@ -73,8 +73,28 @@ class MainActivity : ReactActivity() {
    */
   override fun getMainComponentName(): String = "main"
   override fun onNewIntent(intent: Intent) {
-    super.onNewIntent(intent)
-    setIntent(intent)
+    try {
+      // Set the intent first to ensure it's available
+      setIntent(intent)
+      
+      // Only call super.onNewIntent if the activity is in a valid state
+      // This prevents null pointer exceptions when the delegate is not ready
+      if (!isFinishing && !isDestroyed) {
+        super.onNewIntent(intent)
+      } else {
+        Log.w("MainActivity", "Activity is finishing/destroyed, skipping onNewIntent")
+      }
+    } catch (e: Exception) {
+      // Log the exception and handle gracefully
+      Log.e("MainActivity", "Error in onNewIntent: ${e.message}", e)
+      
+      // Attempt to handle the intent in a safe way
+      try {
+        setIntent(intent)
+      } catch (innerE: Exception) {
+        Log.e("MainActivity", "Failed to set intent: ${innerE.message}", innerE)
+      }
+    }
   }
 
   /**
@@ -82,16 +102,18 @@ class MainActivity : ReactActivity() {
    * which allows you to enable New Architecture with a single boolean flags [fabricEnabled]
    */
   override fun createReactActivityDelegate(): ReactActivityDelegate {
-    Log.d("MainActivity", fabricEnabled.toString())
-    Log.d("MainActivity", BuildConfig.IS_NEW_ARCHITECTURE_ENABLED.toString())
-    return ReactActivityDelegateWrapper(
-      this,
-      BuildConfig.IS_NEW_ARCHITECTURE_ENABLED,
-      object : DefaultReactActivityDelegate(
+    return try {
+      Log.d("MainActivity", "Creating ReactActivityDelegate - fabricEnabled: $fabricEnabled")
+      Log.d("MainActivity", "IS_NEW_ARCHITECTURE_ENABLED: ${BuildConfig.IS_NEW_ARCHITECTURE_ENABLED}")
+      
+      ReactActivityDelegateWrapper(
         this,
-        mainComponentName,
-        fabricEnabled
-      ) {
+        BuildConfig.IS_NEW_ARCHITECTURE_ENABLED,
+        object : DefaultReactActivityDelegate(
+          this,
+          mainComponentName,
+          fabricEnabled
+        ) {
         override fun onCreate(savedInstanceState: Bundle?) {
           super.onCreate(savedInstanceState)
 
@@ -138,6 +160,19 @@ class MainActivity : ReactActivity() {
         }
       }
     )
+    } catch (e: Exception) {
+      Log.e("MainActivity", "Failed to create ReactActivityDelegate: ${e.message}", e)
+      // Fallback: create a basic ReactActivityDelegate
+      DefaultReactActivityDelegate(this, mainComponentName, fabricEnabled)
+    }
+  }
+
+  override fun onResume() {
+    try {
+      super.onResume()
+    } catch (e: Exception) {
+      Log.e("MainActivity", "Error in onResume: ${e.message}", e)
+    }
   }
 
   /**
