@@ -234,7 +234,7 @@ const ShortcutIntroView = ({
         </View>
         <FastImage
           resizeMode="contain"
-          source={require('@images/shortcut/shortcut-with-bg.webp')}
+          source={require('@images/shortcut/shortcut-Icon.webp')}
           style={styles.shortcutCenterLogo}
         />
       </View>
@@ -375,7 +375,7 @@ const ShortcutProfilesScreen = () => {
         <View style={styles.listFooterInside}>
           <FastImage
             resizeMode="contain"
-            source={require('@images/shortcut/shortcut-tooltip-icon.webp')}
+            source={require('@images/shortcut/purchase-shortcut.webp')}
             style={styles.tooltipIcon}
           />
           <StyledText style={styles.footerInfo} variant="b2-m">

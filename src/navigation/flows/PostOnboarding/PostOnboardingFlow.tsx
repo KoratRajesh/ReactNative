@@ -2944,6 +2944,20 @@ const PostOnboardingFlow = () => {
     });
   };
 
+  // const showNudgeShortcutIntervention = () => {
+  //   setTimeout(() => {
+  //     client.setQueryData(
+  //       QueryKeyGenerator.Intervention(),
+  //       (data: InterventionQueryData) => {
+  //         return {
+  //           ...data,
+  //           showNudgeShortcutIntervention: true,
+  //         };
+  //       }
+  //     );
+  //   }, 10000);
+  // };
+
   const { data: scoreData, refetch: updateScore } = useBehaviourScore();
   const showBehaviourScoreToast = async (interventionData: Intervention) => {
     const oldScore = scoreData?.userBehaviourScore ?? 0;
@@ -2951,8 +2965,11 @@ const PostOnboardingFlow = () => {
       interventionData.subtype === 'RAGE_SWIPE_WARNING' ||
       interventionData.subtype === 'UNIDIRECTIONAL_SWIPE_WARNING'
     ) {
-      // const showNudge =
-      //   interventionData.modal_meta.other_meta?.show_shortcut_nudge;
+      const showNudge =
+        interventionData.modal_meta.other_meta?.show_shortcut_nudge;
+      if (showNudge) {
+        // showNudgeShortcutIntervention();
+      }
       sendEvent(
         interventionData.subtype === 'RAGE_SWIPE_WARNING'
           ? 'rage swipe warning appeared'
@@ -2978,6 +2995,8 @@ const PostOnboardingFlow = () => {
         await updateScore();
       } else if (interventionData.subtype === 'RAGE_SWIPE_DETECTED') {
         await updateScore();
+        const showNudge =
+          interventionData.modal_meta.other_meta?.show_shortcut_nudge;
         client.setQueryData(
           QueryKeyGenerator.Intervention(),
           (data: InterventionQueryData) => {
@@ -2986,6 +3005,7 @@ const PostOnboardingFlow = () => {
               showRushedSwipesDetected: {
                 showIntervention: true,
                 oldScore: oldScore,
+                showShortcutNudge: showNudge,
               },
             };
           }

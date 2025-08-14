@@ -22,7 +22,7 @@ const PremiumChip = ({ onPress, forShortcut }) => {
         <FastImage
           source={
             forShortcut
-              ? require('@images/shortcut/purchase-shortcut.webp')
+              ? require('@images/shortcut/purchase-chip.webp')
               : require('@images/common/golden-crown.webp')
           }
           style={{

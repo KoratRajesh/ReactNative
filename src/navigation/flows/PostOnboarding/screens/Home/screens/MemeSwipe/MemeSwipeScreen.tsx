@@ -200,6 +200,7 @@ const MemeSwipeScreen = () => {
   const [isUniDirectionalSwipeDetected, setIsUniDirectionalSwipeDetected] =
     useState(false);
   const [isRushedSwipesDetected, setIsRushedSwipesDetected] = useState(false);
+  // const [showNudgeShortcut, setShowNudgeShortcut] = useState(false);
   const [swipeDirection, setSwipeDirection] = useState<
     'left' | 'right' | 'relate'
   >('right');
@@ -238,6 +239,17 @@ const MemeSwipeScreen = () => {
           };
         }
       );
+      // } else if (interventionData?.showNudgeShortcutIntervention) {
+      //   setShowNudgeShortcut(true);
+      //   queryClient.setQueryData(
+      //     QueryKeyGenerator.Intervention(),
+      //     (data: InterventionQueryData) => {
+      //       return {
+      //         ...data,
+      //         showNudgeShortcutIntervention: false,
+      //       };
+      //     }
+      //   );
     } else if (interventionData?.showRushedSwipesDetected?.showIntervention) {
       setOldScore(interventionData?.showRushedSwipesDetected.oldScore);
       setIsRushedSwipesDetected(true);
@@ -279,6 +291,7 @@ const MemeSwipeScreen = () => {
     navigation,
     interventionData?.showWeekendOffer,
     interventionData?.showTwoXMemeModalActive,
+    // interventionData?.showNudgeShortcutIntervention,
   ]);
   //Finish Behavior Score Logic
 

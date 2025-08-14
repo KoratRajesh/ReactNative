@@ -60,6 +60,19 @@ const ShortcutIntroCard = ({ isFirstCard }: Props) => {
             source={require('@images/shortcut/shortcut-intro-card-top.webp')}
             style={styles.headerImage}
           />
+          <View style={styles.progressContainer}>
+            <Animated.View
+              style={[
+                styles.progressBar,
+                {
+                  width: progressAnim.interpolate({
+                    inputRange: [0, 100],
+                    outputRange: ['0%', '100%'],
+                  }),
+                },
+              ]}
+            />
+          </View>
           <View style={styles.arcWrap}>
             <Svg
               height="100%"

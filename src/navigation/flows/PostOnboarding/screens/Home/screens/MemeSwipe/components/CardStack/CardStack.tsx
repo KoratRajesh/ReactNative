@@ -12,7 +12,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Dimensions, View } from 'react-native';
+import { Dimensions, Platform, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -39,6 +39,10 @@ import TwoXProfilesCard from '../TwoXProfilesCard';
 import styles from './styles';
 import type { Props } from './types';
 import { ShortcutIntroCard } from '../../../Shortcut/components';
+import { ShortcutProfilesQueryData } from '@hooks';
+import { QueryKeyGenerator } from '@utils';
+import { useQueryClient } from '@providers';
+import MemeExhaustionShortcutCard from '../MemeExhaustionShortcutCard';
 
 const memeExhaustBucketList: string[] = [
   'exhaustion_prompt_for_purchase',
@@ -257,6 +261,7 @@ const MemoizedCard = memo(
       setTotalPlayBackTime,
     } = handlers;
 
+    const queryClient = useQueryClient();
     const { enableAfterDelay, isSwipeDisabled, renderedCard } = useMemo(() => {
       let enableAfterDelay = false;
       let isSwipeDisabled =
@@ -265,7 +270,24 @@ const MemoizedCard = memo(
 
       switch (itemData.bucket) {
         case 'two_x_memes_exhausted':
-          renderedCard = <TwoXExhaustedCard isFirstCard={isFirstCard} />;
+          {
+            let list: string[] = [];
+            const previousData =
+              queryClient.getQueryData<ShortcutProfilesQueryData>(
+                QueryKeyGenerator.ShortcutPendingMatches()
+              );
+            const data = previousData?.pages;
+            if (data) {
+              const skuList = data[data.length - 1].shortcutProducts;
+              list = Platform.OS === 'ios' ? skuList.ios : skuList.android;
+            }
+            renderedCard =
+              list.length > 0 ? (
+                <MemeExhaustionShortcutCard isFirstCard={isFirstCard} />
+              ) : (
+                <TwoXExhaustedCard isFirstCard={isFirstCard} />
+              );
+          }
           break;
         case 'exhaustion_with_enough_profiles':
           renderedCard = <TwoXProfilesCard isFirstCard={isFirstCard} />;
@@ -317,6 +339,8 @@ const MemoizedCard = memo(
           renderedCard = <ProfileRatingIntroCard isFirstCard={isFirstCard} />;
           break;
         case 'shortcut_intro_card':
+          isSwipeDisabled = true;
+          enableAfterDelay = true;
           renderedCard = <ShortcutIntroCard isFirstCard={isFirstCard} />;
           break;
         default:
@@ -346,15 +370,18 @@ const MemoizedCard = memo(
       itemData,
       index,
       isFirstCard,
-      hideButtons,
-      swipeHandlerData,
-      buttonHandlers,
       openReferralSheet,
-      longPressHandler,
-      onHandleNamePress,
       onPressKnowMore,
+      hideButtons,
+      swipeHandlerData?.isSwiping,
       setTotalPlayBackTime,
+      buttonHandlers.onLolPress,
+      buttonHandlers.onMehPress,
+      buttonHandlers.onRelatePress,
+      longPressHandler,
       sharePressHandler,
+      onHandleNamePress,
+      queryClient,
     ]);
 
     const swipeHandler = useCallback(
