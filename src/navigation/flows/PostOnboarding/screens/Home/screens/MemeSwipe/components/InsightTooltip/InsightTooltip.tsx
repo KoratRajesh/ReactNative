@@ -8,6 +8,7 @@ import {
   useFetchInitData,
   useInitDataMutation,
   usePaginatedMemeInsightsQuery,
+  useShortcutTabVisible,
   useUserDetailsQuery,
 } from '@hooks';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -25,10 +26,7 @@ const InsightTooltip = () => {
     select: (data) => data.gender,
   });
 
-  const { data: intiData } = useFetchInitData();
-  const shortcutTabVisible = useMemo(() => {
-    return intiData?.userAppConfig.shortcutTabVisible;
-  }, [intiData?.userAppConfig.shortcutTabVisible]);
+  const shortcutTabVisible = useShortcutTabVisible();
 
   const { data } = usePaginatedMemeInsightsQuery({
     insights_type: 'ALL',

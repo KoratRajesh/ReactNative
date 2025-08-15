@@ -42,7 +42,7 @@ const styles = StyleSheet.create({
   },
   cardWrapper: {
     aspectRatio: 3 / 4,
-    borderRadius: 16,
+    borderRadius: 20,
     justifyContent: 'center',
     overflow: 'hidden',
   },
@@ -80,7 +80,7 @@ const styles = StyleSheet.create({
     height: dimensions[40],
   },
   headerImage: {
-    height: dimensions[15],
+    height: 66,
   },
   headerNoBg: {
     alignItems: 'center',
@@ -210,9 +210,6 @@ const styles = StyleSheet.create({
   shortcutCenterLogo: {
     alignSelf: 'center',
     aspectRatio: 1,
-    borderColor: colors.background.arcticBlue,
-    borderRadius: 24,
-    borderWidth: 6,
     bottom: -24,
     height: dimensions[22],
     position: 'absolute',

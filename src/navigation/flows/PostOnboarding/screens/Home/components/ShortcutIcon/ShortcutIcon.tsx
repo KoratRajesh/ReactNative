@@ -48,35 +48,20 @@ const ShortcutIcon = ({ isActive }: TabBarIconProps) => {
 
   return (
     <View style={{ aspectRatio: 1, width: 24 }}>
-      <Svg fill="none" height="100%" viewBox="0 0 80 80" width="100%">
+      <Svg fill="none" height="100%" viewBox="0 0 25 24" width="100%">
+        <AnimatedPath
+          animatedProps={props}
+          d="M11.5 6V2.90422C11.5 2.55696 11.9121 2.37465 12.1691 2.60825L22.1744 11.704C22.349 11.8627 22.349 12.1373 22.1744 12.296L12.1691 21.3918C11.9121 21.6253 11.5 21.443 11.5 21.0958V18"
+          stroke="#6A8F00"
+          strokeLinecap="round"
+          strokeWidth={1.2}
+        />
         <AnimatedPath
           animatedProps={shapeProps}
-          d="M35.0649 10C41.5659 30.1544 20.7621 36.6558 17.5117 49.0085C13.5583 64.0326 24.0992 70.0756 36.1284 76.6667C14.3893 50.5797 68.0125 49.1304 44.8183 76.6667C63.2184 68.4874 69.4239 57.3569 59.7703 37.306C57.3415 42.9284 53.4356 46.1433 49.7453 46.3629C46.7349 46.5421 44.1301 43.9791 43.6015 41.0101C42.7766 36.3778 45.4672 31.3013 45.4672 24.3031C44.8176 17.1516 41.3343 13.9833 35.0649 10Z"
-          strokeWidth={4}
-        />
-        <AnimatedPath
-          animatedProps={props}
-          d="M66.6665 3.3335V16.6668"
-          strokeLinecap="round"
-          strokeWidth={4}
-        />
-        <AnimatedPath
-          animatedProps={props}
-          d="M60 10H73.3333"
-          strokeLinecap="round"
-          strokeWidth={4}
-        />
-        <AnimatedPath
-          animatedProps={props}
-          d="M8.66553 26.6665V37.3332"
-          strokeLinecap="round"
-          strokeWidth={4}
-        />
-        <AnimatedPath
-          animatedProps={props}
-          d="M3.3335 32H14.0002"
-          strokeLinecap="round"
-          strokeWidth={4}
+          d="M3.69922 19.7314V4.26859C3.69922 3.97342 4.04952 3.81846 4.26793 4.01701L12.7725 11.7484C12.9209 11.8833 12.9209 12.1167 12.7725 12.2516L4.26793 19.983C4.04952 20.1815 3.69922 20.0266 3.69922 19.7314Z"
+          fill="#EDFAC5"
+          stroke="#6A8F00"
+          strokeWidth={1.2}
         />
       </Svg>
       <Show when={totalProfiles > 0}>

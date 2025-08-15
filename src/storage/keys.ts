@@ -81,7 +81,10 @@ export enum MetaInfoStorageKeys {
   ProfileRecOpenDate = 'meta.profileRecOpenDate',
   MemesExhaustedEventDate = 'meta.memesExhaustedEventDate',
   Memes2xExhaustedEventDate = 'meta.Memes2xExhaustedEventDate',
+  Memes2xExhaustedShortcutDate = 'meta.Memes2xExhaustedShortcutDate',
   Memes2xProfileExhaustedEventDate = 'meta.Memes2xProfileExhaustedEventDate',
   SwipeCountAfterShortcutEnable = 'meta.SwipeCountAfterShortcutEnable',
   NotifyMeOnOutOfShortcuts = 'meta.NotifyMeOnOutOfShortcuts',
+  isEligibleForShortcut = 'meta.isEligibleForShortcut',
+  SwipeAfterShortcutEnable = 'meta.SwipeAfterShortcutEnable',
 }

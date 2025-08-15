@@ -64,13 +64,9 @@ const ShortcutScreen = () => {
     return { lastPage: pages.length ? pages[pages.length - 1] : undefined };
   }, [profilesList?.pages]);
 
-  const isEligibleForShortcut = useMemo(() => {
-    return (
-      lastPage?.isEligibleForShortcut ??
-      configData?.isEligibleForShortcut ??
-      false
-    );
-  }, [lastPage?.isEligibleForShortcut, configData?.isEligibleForShortcut]);
+  const isShortcutMinPostsInteracted = useMemo(() => {
+    return lastPage?.isShortcutMinPostsInteracted ?? false;
+  }, [lastPage?.isShortcutMinPostsInteracted]);
 
   const isShortcutMatchAvailable = useMemo(() => {
     return !!lastPage?.isShortcutMatchAvailable;
@@ -92,11 +88,11 @@ const ShortcutScreen = () => {
 
   const showListState = useMemo(
     () =>
-      isEligibleForShortcut &&
-      !showShortcutIntro &&
+      isShortcutMinPostsInteracted &&
+      showShortcutIntro &&
       (isShortcutMatchAvailable || totalProfiles > 0),
     [
-      isEligibleForShortcut,
+      isShortcutMinPostsInteracted,
       isShortcutMatchAvailable,
       showShortcutIntro,
       totalProfiles,
@@ -110,7 +106,6 @@ const ShortcutScreen = () => {
         fallback={
           <ShortcutIntroView
             canScheduleReminder={canScheduleReminder}
-            isEligibleForShortcut={isEligibleForShortcut}
             matchAvailable={isShortcutMatchAvailable}
           />
         }
@@ -124,8 +119,8 @@ const ShortcutScreen = () => {
 const ShortcutIntroView = ({
   matchAvailable,
   canScheduleReminder,
-  isEligibleForShortcut,
 }: IntroProps) => {
+  const { data: configData } = useFetchInitData({});
   const { mutate: initMutate } = useInitDataMutation();
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
@@ -188,8 +183,8 @@ const ShortcutIntroView = ({
       eventName: 'Intro CTA clicked',
     });
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    if (isEligibleForShortcut) {
-      initMutate({ showShortcutIntro: false });
+    if (configData?.userAppConfig?.showShortcutIntro === false) {
+      initMutate({ showShortcutIntro: true });
     } else {
       setShowSwipeInfo(true);
       translateY.value = withTiming(showSwipeInfo ? -height : 0, {
@@ -239,7 +234,7 @@ const ShortcutIntroView = ({
         </View>
         <FastImage
           resizeMode="contain"
-          source={require('@images/shortcut/shortcut-with-bg.webp')}
+          source={require('@images/shortcut/shortcut-Icon.webp')}
           style={styles.shortcutCenterLogo}
         />
       </View>
@@ -380,7 +375,7 @@ const ShortcutProfilesScreen = () => {
         <View style={styles.listFooterInside}>
           <FastImage
             resizeMode="contain"
-            source={require('@images/shortcut/shortcut-tooltip-icon.webp')}
+            source={require('@images/shortcut/purchase-shortcut.webp')}
             style={styles.tooltipIcon}
           />
           <StyledText style={styles.footerInfo} variant="b2-m">
@@ -524,6 +519,9 @@ const ShortcutProfilesScreen = () => {
       : isComplimented
       ? 'Complimented you!'
       : 'Schmoozed you!';
+    const formatted = parseFloat(
+      (item?.matchDetails?.humorMatchPercentage ?? 0).toString()
+    ).toFixed(1);
 
     return (
       <Pressable
@@ -563,7 +561,7 @@ const ShortcutProfilesScreen = () => {
                   </Show>
                 </View>
                 <StyledText style={styles.matchText}>
-                  {`${item?.matchDetails?.humorMatchPercentage ?? 0}% match`}
+                  {`${formatted}% match`}
                 </StyledText>
               </View>
               <View style={styles.pronounWrapper}>

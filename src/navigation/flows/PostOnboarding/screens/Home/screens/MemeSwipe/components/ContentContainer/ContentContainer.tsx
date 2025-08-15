@@ -12,6 +12,7 @@ import {
   useScreenshotMemeMutation,
   useSendFacebookEventMutation,
   useSendSnapchatEventMutation,
+  useShortcutTooltipNudge,
   useSwipeContentMutation,
   useSwipeableContent,
   useUserDetailsQuery,
@@ -69,6 +70,8 @@ const ContentContainer = ({
   }, [data]);
   const queryClient = useQueryClient();
 
+  const { updateMemeSwipeShortcutCount, memeSwipeCountAfterShortcut } =
+    useShortcutTooltipNudge();
   //Free compliment logic start
   const todayDateString = new Date().toISOString().split('T')[0];
   const { data: configData } = useFetchInitData({});
@@ -379,9 +382,7 @@ const ContentContainer = ({
           },
         });
       } else if (bucket === 'shortcut_intro_card') {
-        if (configData?.userAppConfig.showShortcutIntro) {
-          mutateAsync({ showShortcutIntro: false });
-        }
+        //
       }
       queryClient.setQueryData(
         QueryKeyGenerator.SwipeableMemes(),
@@ -397,7 +398,7 @@ const ContentContainer = ({
         }
       );
     },
-    [configData?.userAppConfig.showShortcutIntro, mutateAsync, queryClient]
+    [queryClient]
   );
 
   const swipeHandler = useCallback(
@@ -440,11 +441,9 @@ const ContentContainer = ({
             playbackDuration: args.data.playbackDuration,
           });
         }
-        //LOGIC FOR SHORTCUT FEATURE TOOLTIP
-        const key = QueryKeyGenerator.SwipeAfterShortcutEnable();
-        const count = queryClient.getQueryData<number>(key);
-        if (count !== undefined && count < 2) {
-          queryClient.setQueryData(key, count + 1);
+        //Logic for shortcut feature tooltip
+        if (memeSwipeCountAfterShortcut < 2) {
+          updateMemeSwipeShortcutCount(memeSwipeCountAfterShortcut + 1);
         }
 
         if (args.data.bucket === 'two_x_memes_activated') {
@@ -501,16 +500,17 @@ const ContentContainer = ({
       }
     },
     [
-      checkAndNavigateToMatchRec,
-      closeOptionsBottomSheet,
-
-      mutate,
-      queryClient,
-      residualTime,
-      showMemeShareSheet,
-      trackingTime,
-      handleLocalMemeCard,
       registerAdEventForMemeSwipe,
+      closeOptionsBottomSheet,
+      residualTime,
+      trackingTime,
+      memeSwipeCountAfterShortcut,
+      queryClient,
+      handleLocalMemeCard,
+      mutate,
+      updateMemeSwipeShortcutCount,
+      showMemeShareSheet,
+      checkAndNavigateToMatchRec,
     ]
   );
 

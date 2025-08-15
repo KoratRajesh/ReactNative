@@ -12,6 +12,7 @@ import {
   useAvailableNotificationCentreTopics,
   useFetchInitData,
   useNotificationCenterQuery,
+  useShortcutTabVisible,
   useUserDetailsQuery,
 } from '@hooks';
 import { useEffect, useMemo, useState } from 'react';
@@ -29,9 +30,7 @@ import { PreferenceTypes } from '@navigation/flows/PostOnboarding/screens/Prefer
 
 const Header = () => {
   const { data: initData } = useFetchInitData();
-  const shortcutTabVisible = useMemo(() => {
-    return initData?.userAppConfig.shortcutTabVisible;
-  }, [initData?.userAppConfig.shortcutTabVisible]);
+  const shortcutTabVisible = useShortcutTabVisible();
 
   useNotificationCenterQuery();
   const navigation = useNavigation<NavigationProp>();
