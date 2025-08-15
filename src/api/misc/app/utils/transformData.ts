@@ -430,6 +430,7 @@ const transformInitData = (rawData: Init_Raw) => {
       emptyStateText: rawData.insights_config?.empty_state_text,
       emptyStateImages: rawData.insights_config?.empty_state_images,
     },
+    isAiComplimentEnabled: rawData.is_ai_compliment_enabled ?? false,
   };
   return transformedData;
 };

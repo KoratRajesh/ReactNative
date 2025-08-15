@@ -1,5 +1,4 @@
 import { AnalyticsManager, EventEnum } from '@managers';
-import { JSX, createContext, useCallback, useMemo, useState } from 'react';
 import {
   BingeListField,
   HumorMatchCard,
@@ -12,25 +11,27 @@ import {
   PromptAnswerField,
   UgcMemesField,
 } from '../Fields';
-
-import { Show } from '@components';
-import { dimensions } from '@foundation';
+import { JSX, createContext, useCallback, useMemo, useState } from 'react';
+import { LayoutChangeEvent, View } from 'react-native';
 import {
   useFetchAvailableItems,
   useFetchInitData,
   usePromptNudge,
   useUserDetailsQuery,
 } from '@hooks';
-import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
-import { useNavigation } from '@react-navigation/native';
-import { getAge } from '@utils';
-import { LayoutChangeEvent, View } from 'react-native';
-import BasicUserDetails from '../../../BasicUserDetails';
-import ProfilePicTile from '../../../ProfilePicTile';
-import { SectionType } from '../../types';
+
+import AIComplimentSection from '../AIComplimentSection';
 import ActionSection from '../ActionSection';
-import styles from './styles';
+import BasicUserDetails from '../../../BasicUserDetails';
+import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
+import ProfilePicTile from '../../../ProfilePicTile';
 import type { Props } from './types';
+import { SectionType } from '../../types';
+import { Show } from '@components';
+import { dimensions } from '@foundation';
+import { getAge } from '@utils';
+import styles from './styles';
+import { useNavigation } from '@react-navigation/native';
 
 const getHasData = (field?: string | Array<unknown>) => {
   return !!field && field.length > 0;
@@ -435,7 +436,19 @@ const CardContent = ({
             />
           </PaddedWrapper>
         </Show>
-
+        {otherUserProfile.gender === 'Female' &&
+        (config?.isAiComplimentEnabled ?? false) ? (
+          <AIComplimentSection
+            isVerified={otherUserProfile.isProfileVerified}
+            matchAge={getAge(new Date(otherUserProfile.dob)) ?? 0}
+            matchName={otherUserProfile.firstName}
+            matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
+            matchUserId={otherUserProfile.userId}
+            navigateToComplimentScreen={() => {
+              handleComplimentPress('PHOTO_DUMP');
+            }}
+          />
+        ) : null}
         <View onLayout={(e) => setActionButtonY(e.nativeEvent.layout.y)}>
           <PaddedWrapper>
             <ActionSection

@@ -212,6 +212,7 @@ const QueryKeyGenerator = {
   UgcFcLeaderboard: () => ['ugc', 'fc', 'leaderboard'],
   ShowMatchFeedback: () => ['show', 'match', 'feedback'],
   NavigationState: () => ['navigation', 'state'],
+  AICompliment: (otherUserId: number) => ['ai', 'compliment', otherUserId],
   ShortcutPendingMatches: () => ['shortcut', 'match', 'pending'],
 } as const;
 

@@ -16,6 +16,7 @@ export { default as useShouldShowMatchFeedback } from './useShouldShowMatchFeedb
 export { default as useMatchFeedbackMutation } from './useMatchFeedbackMutation';
 export { default as useMatchFeedbackNudge } from './useMatchFeedbackNudge';
 export { default as useTwoXMemePendingMatches } from './useTwoXMemePendingMatches';
+export { default as useGetAIComplimentQuery } from './useGetAIComplimentQuery';
 export { default as usePaginatedShortcutMatchQuery } from './usePaginatedShortcutMatchQuery';
 export { default as useShortcutNotifyMe } from './useShortcutNotifyMe';
 
