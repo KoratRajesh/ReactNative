@@ -1,12 +1,13 @@
+import { colors, dimensions } from '@foundation';
 import { Dimensions, Pressable, View } from 'react-native';
 import { ForwardIcon, RestoreIcon } from '../Icon';
-import { colors, dimensions } from '@foundation';
 
-import FastImage from '@d11/react-native-fast-image';
 import { Show } from '@components';
-import StyledText from '../StyledText';
-import { TextButton } from '../Button';
+import FastImage from '@d11/react-native-fast-image';
+import { useAuth } from '@hooks';
 import { ToastConfig } from 'react-native-toast-message';
+import { TextButton } from '../Button';
+import StyledText from '../StyledText';
 import styles from './toastStyles';
 
 const toastConfig: ToastConfig = {
@@ -116,59 +117,64 @@ const toastConfig: ToastConfig = {
       </StyledText>
     </View>
   ),
-  schmoozedYouToast: ({ props }) => (
-    <Pressable
-      style={styles.schmoozedYouWrapper}
-      onPress={() => props.onPressView()}
-    >
-      <FastImage
-        source={{
-          uri: props.profilePicUrl as string,
-        }}
-        style={{
-          height: '100%',
-          aspectRatio: 1,
-          borderBottomLeftRadius: 10,
-          borderTopLeftRadius: 10,
-        }}
-      />
-      <View
-        style={{
-          gap: 4,
-          paddingVertical: 12,
-
-          justifyContent: 'center',
-        }}
+  schmoozedYouToast: ({ props }) => {
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    const auth = useAuth();
+    if (!auth.token) return null;
+    return (
+      <Pressable
+        style={styles.schmoozedYouWrapper}
+        onPress={() => props.onPressView()}
       >
-        <StyledText variant="b2-m">{props.name} schmoozed you</StyledText>
-        <TextButton
-          label="View now"
-          size="md"
-          icon={
-            <ForwardIcon
-              color={colors.primary.yaleBlue}
-              size={dimensions[2.5]}
-              strokeWidth={2}
-            />
-          }
-          onPress={() => {
-            props.onPressView();
+        <FastImage
+          source={{
+            uri: props.profilePicUrl as string,
+          }}
+          style={{
+            height: '100%',
+            aspectRatio: 1,
+            borderBottomLeftRadius: 10,
+            borderTopLeftRadius: 10,
           }}
         />
-      </View>
+        <View
+          style={{
+            gap: 4,
+            paddingVertical: 12,
 
-      <FastImage
-        resizeMode="contain"
-        source={require('@images/toast/schmoozed-stars.webp')}
-        style={{
-          height: '100%',
-          width: 32,
-          marginRight: dimensions[2],
-          marginLeft: 'auto',
-        }}
-      />
-    </Pressable>
-  ),
+            justifyContent: 'center',
+          }}
+        >
+          <StyledText variant="b2-m">{props.name} schmoozed you</StyledText>
+          <TextButton
+            label="View now"
+            size="md"
+            icon={
+              <ForwardIcon
+                color={colors.primary.yaleBlue}
+                size={dimensions[2.5]}
+                strokeWidth={2}
+              />
+            }
+            onPress={() => {
+              props.onPressView();
+            }}
+          />
+        </View>
+
+        <FastImage
+          resizeMode="contain"
+          source={require('@images/toast/schmoozed-stars.webp')}
+          style={{
+            height: '100%',
+            width: 32,
+            marginRight: dimensions[2],
+            marginLeft: 'auto',
+          }}
+        />
+      </Pressable>
+    );
+  },
   infoToast: ({ props }) => {
     return (
       <View

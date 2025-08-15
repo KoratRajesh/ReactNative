@@ -1,5 +1,4 @@
 import { View, Modal, Pressable } from 'react-native';
-
 import { styles } from './styles';
 import type { Props } from './types';
 import AnimatedLottieView from 'lottie-react-native';

@@ -16,6 +16,7 @@ import {
   InterventionQueryData,
   LocalComplimentData,
   PendingMatchQueryData,
+  ShortcutProfilesQueryData,
   useBlockUserMutation,
   useFetchAvailableItems,
   useFetchInitData,
@@ -199,6 +200,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const { data: twoxProfileDays = -1 } = useFetchAvailableItems({
     select: (data) => data.itemsAvailable.twoXMemes,
   });
+  const shortcutProfile = route.params.userProfile;
 
   const show2XBlocker = useMemo(() => {
     return twoxProfileDays <= 0 && profileId !== undefined;
@@ -426,6 +428,40 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     });
   }, [navigateBack, queryClient]);
 
+  const updateShortcutMatches = (matchId?: number) => {
+    queryClient.setQueryData<ShortcutProfilesQueryData>(
+      QueryKeyGenerator.ShortcutPendingMatches(),
+      (oldData) => {
+        if (!oldData) return oldData;
+        return {
+          ...oldData,
+          pages: oldData.pages.map((page) => {
+            const filteredPending = page.pendingMatchList.filter(
+              (match) => match.otherUserProfile.userId !== matchId
+            );
+            const removedCount =
+              page.pendingMatchList.length - filteredPending.length;
+            const restCount = page.pendingMatchesTotalCount - removedCount;
+            if (restCount === 0) {
+              refetchShortcuts();
+            }
+            return {
+              ...page,
+              pendingMatchList: filteredPending,
+              pendingMatchesTotalCount: Math.max(0, restCount),
+            };
+          }),
+        };
+      }
+    );
+  };
+
+  const refetchShortcuts = () => {
+    queryClient.invalidateQueries({
+      queryKey: QueryKeyGenerator.ShortcutPendingMatches(),
+    });
+  };
+
   const { mutateAsync: unmatchMutate } = useBlockUserMutation({
     onMutate: () => {
       Keyboard.dismiss();
@@ -452,6 +488,9 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           }
         }
       );
+      if (shortcutProfile) {
+        updateShortcutMatches(matchId);
+      }
       navigateToPrevScreen();
       return true;
     },
@@ -466,8 +505,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   });
 
   const commonMixPanelProperties = useMemo(() => {
-    const profileData =
-      localMatchData?.otherUserProfile ?? matchProfileData?.otherUserProfile;
+    const profileData = shortcutProfile
+      ? shortcutProfile?.otherUserProfile
+      : profileId && twoXMemeProfile
+      ? twoXMemeProfile?.otherUserProfile
+      : matchProfileData?.otherUserProfile;
     if (!profileData) return {};
     return {
       myUserId: userDetails?.userId ?? -1,
@@ -488,10 +530,12 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     };
   }, [
     complimentCount,
-    localMatchData?.otherUserProfile,
     matchProfileData?.otherUserProfile,
     nudgePrompted,
+    profileId,
+    shortcutProfile,
     superLikeCount,
+    twoXMemeProfile,
     userDetails?.gender,
     userDetails?.userId,
   ]);
@@ -526,19 +570,19 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
   const reportProfile = useCallback(
     (data: ReportFnProps) => {
-      if (matchProfileData) {
-        logEvent(EventEnum.MatchRecCard, 'Report Profile', {
-          ...data,
-          matchType:
-            route.params.type === 'pending' ? 'match_rec' : 'u1_match_rec',
-        });
-      }
+      // if (matchProfileData) {
+      logEvent(EventEnum.MatchRecCard, 'Report Profile', {
+        ...data,
+        matchType:
+          route.params.type === 'pending' ? 'match_rec' : 'u1_match_rec',
+      });
+      // }
       primitiveStorage.delete(MetaInfoStorageKeys.MatchRecData);
       primitiveStorage.delete(MetaInfoStorageKeys.MatchRecTimestamp);
       unmatchMutate({
         userId: localMatchData?.otherUserProfile.userId ?? -1,
         isReport: data.isReport ?? true,
-        reportedFromFlow: 'match',
+        reportedFromFlow: shortcutProfile ? 'shortcut_match' : 'match',
         reportReason: data.l1Reason,
         reportSubReason: data.l2Reason,
         reportReasonMoreText: data.otherReason,
@@ -549,8 +593,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       localMatchData?.otherUserProfile.isProfileVerified,
       localMatchData?.otherUserProfile.userId,
       logEvent,
-      matchProfileData,
       route.params.type,
+      shortcutProfile,
       unmatchMutate,
     ]
   );
@@ -645,6 +689,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             flow: from === 'FREE_MODAL' ? 'normal' : 'popular-nudge',
             nudgePrompted,
             profileID: profileId,
+            userProfile: shortcutProfile,
           });
         }, 100);
       }
@@ -655,6 +700,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       navigation,
       nudgePrompted,
       profileId,
+      shortcutProfile,
       totalBackgroundTime,
     ]
   );
@@ -730,7 +776,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       }
       primitiveStorage.delete(MetaInfoStorageKeys.MatchRecData);
       setAction(type);
-      if (config && (matchProfileData || localMatchData)) {
+      if (config && (localMatchData || matchProfileData)) {
         primitiveStorage.set(
           MetaInfoStorageKeys.LatestReactionOnMatchRec,
           type
@@ -763,8 +809,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
         mutate({
           matchId:
-            matchProfileData?.otherUserProfile?.userId ??
             localMatchData?.otherUserProfile?.userId ??
+            matchProfileData?.otherUserProfile?.userId ??
             -1,
           isVerified:
             localMatchData?.otherUserProfile.isProfileVerified ?? false,
@@ -772,7 +818,9 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             matchReaction: type,
             screenType:
               route.params.type === 'pending'
-                ? 'PENDING_MATCH'
+                ? shortcutProfile
+                  ? 'SHORTCUT'
+                  : 'PENDING_MATCH'
                 : 'PENDING_MATCH_SCM_YOU_REC',
             complimentBuyDropOffNudgeMeta: { nudgeShown: nudgeShown ?? false },
             status: type,
@@ -816,6 +864,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       openPopularModal,
       route.params,
       setMatchFeedbackNudge,
+      shortcutProfile,
       shouldNudgeToVerify,
       show2XBlocker,
       totalBackgroundTime,
@@ -962,6 +1011,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             0
           ),
           profileID: profileId,
+          userProfile: shortcutProfile,
         });
       } else {
         pengingMatchRef.current?.navigateToPricing('COMPLIMENT');
@@ -972,6 +1022,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     localComplimentMeta?.complimentSection,
     navigation,
     profileId,
+    shortcutProfile,
     totalBackgroundTime,
   ]);
 
@@ -1035,31 +1086,46 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   }, []);
 
   useEffect(() => {
-    if (matchProfileData) {
+    if (profileId && twoXMemeProfile) {
+      setLocalMatchData(twoXMemeProfile);
+    } else if (shortcutProfile) {
+      setLocalMatchData(shortcutProfile);
+    } else if (matchProfileData) {
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchRecCard,
         eventName: 'Opened Pending Match Card',
       });
       setLocalMatchData(matchProfileData);
-    } else if (profileId && twoXMemeProfile) {
-      setLocalMatchData(twoXMemeProfile);
     }
-  }, [matchProfileData, profileId, twoXMemeProfile]);
+  }, [matchProfileData, profileId, shortcutProfile, twoXMemeProfile]);
 
+  const callViewProfile = useRef(false);
   useEffect(() => {
-    const userId = matchProfileData?.otherUserProfile?.userId ?? profileId;
-    if (userId) {
+    const userId =
+      shortcutProfile?.otherUserProfile?.userId ??
+      profileId ??
+      matchProfileData?.otherUserProfile?.userId;
+    if (!callViewProfile.current && userId) {
       viewProfileMutate({
         payload: {
           flow_name:
             route.params.type === 'pending'
-              ? 'MATCH_REC_VIEW'
+              ? shortcutProfile
+                ? 'SHORTCUT_FULL_VIEW'
+                : 'MATCH_REC_VIEW'
               : 'U1_MATCH_REC_VIEW',
           other_user_ids: [userId],
         },
       });
     }
-  }, [matchProfileData, profileId, route.params.type, viewProfileMutate]);
+  }, [
+    localMatchData?.otherUserProfile?.userId,
+    matchProfileData,
+    profileId,
+    route.params.type,
+    shortcutProfile,
+    viewProfileMutate,
+  ]);
 
   useFocusEffect(() => {
     handleComplimentNudge();
@@ -1093,39 +1159,37 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   }, [navigation, matchList, queryClient, onDismissSchmoozedYouSheet]);
 
   // useScreenCapture();
-  const showPendingMatch = !!matchProfileData || !!twoXMemeProfile;
+  const showPendingMatch =
+    !!matchProfileData || !!twoXMemeProfile || !!localMatchData;
+  const showCloseButton = shortcutProfile !== undefined || !!profileId;
 
   return (
     <BottomSheetProvider>
       <ScreenFrame colors={BACKGROUND} screenName="Match Suggestion screen">
         <View style={styles.wrapper}>
-          <View
-            style={[
-              styles.headerWrapper,
-              wrapperStyles,
-              { justifyContent: 'center' },
-            ]}
-          >
-            <View style={[styles.topHearts, { top: top }]}>
-              <FastImage
-                source={require('@images/match-recommendation-screen/hearts.webp')}
-                style={styles.image}
-              />
+          <View>
+            <FastImage
+              resizeMode="contain"
+              source={require('@images/match-recommendation-screen/hearts-header.webp')}
+              style={[styles.image, { top: 20 }]}
+            />
+            <View style={[styles.headerWrapper, wrapperStyles]}>
+              <Show when={showCloseButton}>
+                <Pressable style={styles.closeButton} onPress={onTapClose}>
+                  <CrossIcon color={colors.primary.yaleBlue} size={20} />
+                </Pressable>
+              </Show>
+              <OutlinedText shadowVariant="sm" variant="h2-pro">
+                #profilerec
+              </OutlinedText>
             </View>
-            <Show when={!!profileId}>
-              <Pressable style={styles.closeButton} onPress={onTapClose}>
-                <CrossIcon color={colors.primary.yaleBlue} size={20} />
-              </Pressable>
-            </Show>
-            <OutlinedText shadowVariant="sm" variant="h2-pro">
-              #profilerec
-            </OutlinedText>
           </View>
           <Show when={showPendingMatch}>
             <PendingMatchCard
               ref={pengingMatchRef}
               isOnTop
               backgroundTime={totalBackgroundTime}
+              forShortcut={shortcutProfile !== undefined}
               matchType={route.params.type}
               openUgcSheet={openUgcSheet}
               openVerifiedSheet={openVerifiedSheet}
@@ -1264,16 +1328,22 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       >
         <SchmoozedYouSheet
           action={action}
+          forShortcut={shortcutProfile !== undefined}
           metaText={`It's their turn now!`}
           name={localMatchData ? localMatchData.otherUserProfile.firstName : ''}
           photoUrl={selfProfilePhoto}
+          showClose={shortcutProfile !== undefined}
           userId={localMatchData ? localMatchData.otherUserProfile.userId : -1}
           navigateToSwipeMemes={
-            (primitiveStorage.getNumber(MetaInfoStorageKeys.MatchRecCount) ??
-              0) <= 2
+            shortcutProfile !== undefined
+              ? navigateBack
+              : (primitiveStorage.getNumber(
+                  MetaInfoStorageKeys.MatchRecCount
+                ) ?? 0) <= 2
               ? navigateToSwipeMemes
               : undefined
           }
+          onClose={navigateBack}
         />
       </BottomSheet>
 

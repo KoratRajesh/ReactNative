@@ -5,17 +5,16 @@ import {
   Show,
   StyledText,
 } from '@components';
-import {
-  Keyboard,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  View,
-} from 'react-native';
+import FastImage from '@d11/react-native-fast-image';
 import { gradients } from '@foundation';
-import { Props } from './types';
-import styles from './styles';
+import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { Prompt } from '@types';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Keyboard, Platform, Pressable, View } from 'react-native';
+import Toast from 'react-native-toast-message';
+import AddPromptSheetContent from '../UserProfileEdit/components/Fields/Prompts/components/AddPromptSheetContent';
+import { BioPromtType } from '../UserProfileEdit/components/Fields/Prompts/components/AddPromptSheetContent/types';
 import {
   AddBio,
   AddPromptsHeader,
@@ -23,14 +22,9 @@ import {
   CreateOwnPrompt,
   PickPromptRandomly,
 } from './components';
-import AddPromptSheetContent from '../UserProfileEdit/components/Fields/Prompts/components/AddPromptSheetContent';
-import { BioPromtType } from '../UserProfileEdit/components/Fields/Prompts/components/AddPromptSheetContent/types';
-import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import AddPromtAnswer from './components/AddPromtAnswer';
-import { Prompt } from '@types';
-import { AnalyticsManager, EventEnum } from '@managers';
-import FastImage from '@d11/react-native-fast-image';
-import Toast from 'react-native-toast-message';
+import styles from './styles';
+import { Props } from './types';
 
 const AddPromptsScreen = ({ navigation, route }: Props) => {
   const {
@@ -47,6 +41,8 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
   const isPromtSave = useRef(false);
   const promtTypeRef = useRef<BioPromtType | null>(null);
   const [currentPromtType, setCurrentPromtType] = useState(type ?? '');
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
 
   const [localPrompt, setLocalPrompt] = useState<Prompt>({
     prompt: promt,
@@ -225,6 +221,30 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
     onSelectPromt,
   ]);
 
+  // Keyboard listeners
+  useEffect(() => {
+    const keyboardDidShowListener = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
+      (event) => {
+        setKeyboardHeight(event.endCoordinates.height);
+        setIsKeyboardVisible(true);
+      }
+    );
+
+    const keyboardDidHideListener = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
+      () => {
+        setKeyboardHeight(0);
+        setIsKeyboardVisible(false);
+      }
+    );
+
+    return () => {
+      keyboardDidShowListener.remove();
+      keyboardDidHideListener.remove();
+    };
+  }, []);
+
   useEffect(() => {
     const listener = navigation.addListener('beforeRemove', (e) => {
       if (!isPromtSave.current && promtTypeRef.current !== null) {
@@ -240,9 +260,11 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
   }, [navigation, onPromtSave]);
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      style={styles.keyboardAvoidingView}
+    <View
+      style={[
+        styles.keyboardAvoidingView,
+        isKeyboardVisible && { paddingBottom: keyboardHeight },
+      ]}
     >
       <ScreenFrame shouldCloseKeyboard colors={gradients.primaryWhite}>
         <View style={styles.wrapper}>
@@ -271,7 +293,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
           />
         </BottomSheet>
       </ScreenFrame>
-    </KeyboardAvoidingView>
+    </View>
   );
 };
 

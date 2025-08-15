@@ -39,6 +39,7 @@ export enum EventEnum {
   ApiFailed = 'API_FAILED',
   FailedToFetchAlbumItems = 'FAILED_TO_FETCH_ALBUM_ITEMS',
   AIPromptFeedback = 'AI Prompt Feedback',
+  AICompliment = 'AI Compliment',
   // app
   AppOpen = 'App Open',
 
@@ -310,4 +311,12 @@ export enum EventEnum {
 
   PopularProfile = 'Popular Profile V6',
   Get2xProfilesV2 = 'Get 2x profiles v2',
+
+  //Shortcut
+  Shortcut = 'Shortcut',
+  MemeCard = 'Meme card',
+  MemeFeed = 'Meme Feed',
+  // Shortcut: Gratification Nudge {“Which” : “single” , “multiple”}
+  // Match Success Screen : CTA clicked {“type” : “Next profile” , “Start chatting” }
+  // Match Success Screen : CTA clicked {“type” : “Next profile” , “Start chatting” }
 }

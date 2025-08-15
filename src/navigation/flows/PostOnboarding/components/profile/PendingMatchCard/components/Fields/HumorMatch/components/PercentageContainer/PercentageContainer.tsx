@@ -36,7 +36,10 @@ const PercentageContainer = ({
   isPovCardVisible,
   isEmptyData,
 }: Props) => {
-  const formatted = useMemo(() => parseFloat(humorScore).toFixed(1), [humorScore]);
+  const formatted = useMemo(
+    () => parseFloat(humorScore).toFixed(1),
+    [humorScore]
+  );
 
   const currentAsset = useMemo(() => assetMap[variant], [variant]);
 
@@ -45,7 +48,10 @@ const PercentageContainer = ({
     notifyOnChangeProps: ['data'],
   });
 
-  const selfPhotoUrl = useMemo(() => selfPhoto?.[0]?.photoUrl ?? '', [selfPhoto]);
+  const selfPhotoUrl = useMemo(
+    () => selfPhoto?.[0]?.photoUrl ?? '',
+    [selfPhoto]
+  );
 
   const initialOffset = isEmptyData ? 0 : 28;
   const selfPhotoY = useSharedValue(initialOffset);
@@ -63,50 +69,71 @@ const PercentageContainer = ({
     }
   }, [isPovCardVisible, isEmptyData, triggerAnimation]);
 
-  const selfPhotoStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: selfPhotoY.value }],
-  }), [selfPhotoY]);
+  const selfPhotoStyle = useAnimatedStyle(
+    () => ({
+      transform: [{ translateY: selfPhotoY.value }],
+    }),
+    [selfPhotoY]
+  );
 
-  const matchPhotoStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: matchPhotoY.value }],
-  }), [matchPhotoY]);
+  const matchPhotoStyle = useAnimatedStyle(
+    () => ({
+      transform: [{ translateY: matchPhotoY.value }],
+    }),
+    [matchPhotoY]
+  );
 
-  const wrapperStyle = useMemo(() => [
-    styles.wrapper,
-    {
-      borderColor: currentAsset.borderColor,
-      backgroundColor: currentAsset.wrapperBackgroundColor,
-    },
-  ], [currentAsset]);
+  const wrapperStyle = useMemo(
+    () => [
+      styles.wrapper,
+      {
+        borderColor: currentAsset.borderColor,
+        backgroundColor: currentAsset.wrapperBackgroundColor,
+      },
+    ],
+    [currentAsset]
+  );
 
-  const backgroundViewStyle = useMemo(() => [
-    styles.backgroundView,
-    { backgroundColor: currentAsset.backgroundColor },
-  ], [currentAsset]);
+  const backgroundViewStyle = useMemo(
+    () => [
+      styles.backgroundView,
+      { backgroundColor: currentAsset.backgroundColor },
+    ],
+    [currentAsset]
+  );
 
-  const selfAvatarStyle = useMemo(() => [
-    styles.avatar,
-    {
-      position: 'relative' as const,
-      transform: [{ rotate: '-10deg' }],
-      borderColor: currentAsset.backgroundColor,
-    },
-  ], [currentAsset]);
+  const selfAvatarStyle = useMemo(
+    () => [
+      styles.avatar,
+      {
+        position: 'relative' as const,
+        transform: [{ rotate: '-10deg' }],
+        borderColor: currentAsset.backgroundColor,
+      },
+    ],
+    [currentAsset]
+  );
 
-  const matchAvatarStyle = useMemo(() => [
-    styles.avatar,
-    {
-      transform: [{ rotate: '10deg' }],
-      borderColor: currentAsset.backgroundColor,
-    },
-  ], [currentAsset]);
+  const matchAvatarStyle = useMemo(
+    () => [
+      styles.avatar,
+      {
+        transform: [{ rotate: '10deg' }],
+        borderColor: currentAsset.backgroundColor,
+      },
+    ],
+    [currentAsset]
+  );
 
-  const scoreWrapStyle = useMemo(() => [
-    styles.scoreWrap,
-    { borderColor: currentAsset.borderColor },
-  ], [currentAsset]);
+  const scoreWrapStyle = useMemo(
+    () => [styles.scoreWrap, { borderColor: currentAsset.borderColor }],
+    [currentAsset]
+  );
 
-  const textVariant = useMemo(() => Platform.OS === 'ios' ? 'b1-m' : 'b2-m', []);
+  const textVariant = useMemo(
+    () => (Platform.OS === 'ios' ? 'b1-m' : 'b2-m'),
+    []
+  );
 
   const scoreText = useMemo(() => `${formatted}% `, [formatted]);
 
@@ -120,10 +147,7 @@ const PercentageContainer = ({
       />
 
       <View style={styles.vibeMatchWrap}>
-        <StyledText
-          style={styles.vibeMatchText}
-          variant={textVariant}
-        >
+        <StyledText style={styles.vibeMatchText} variant={textVariant}>
           You both are
         </StyledText>
         <View style={styles.centerContainer}>
@@ -145,10 +169,7 @@ const PercentageContainer = ({
             <OutlinedText variant="h3-pro">{scoreText}</OutlinedText>
           </View>
         </View>
-        <StyledText
-          style={styles.vibeMatchText}
-          variant={textVariant}
-        >
+        <StyledText style={styles.vibeMatchText} variant={textVariant}>
           Vibe match
         </StyledText>
       </View>

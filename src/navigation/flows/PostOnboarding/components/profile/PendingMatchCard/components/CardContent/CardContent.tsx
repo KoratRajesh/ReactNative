@@ -63,6 +63,7 @@ const CardContent = ({
   onPressCompliment,
   show2xBlocker = false,
   profileID,
+  forShortcut = false,
 }: Props) => {
   const {
     matchDetails,
@@ -182,10 +183,13 @@ const CardContent = ({
         nudgePrompted: profileNudgePrompted,
         flow: 'normal',
         profileID,
+        userProfile: forShortcut ? data : undefined,
       });
     },
     [
       backgroundTime,
+      data,
+      forShortcut,
       indexToCompliment,
       logAddComplimentsEvent,
       navigation,
@@ -215,6 +219,7 @@ const CardContent = ({
       profileNudgePrompted,
       startTime: Math.max(startTime - backgroundTime, 0),
       profileID,
+      userProfile: forShortcut ? data : undefined,
     });
   };
 
@@ -377,6 +382,7 @@ const CardContent = ({
               profileNudgePrompted={profileNudgePrompted}
               show2xBlocker={show2xBlocker}
               startTime={startTime}
+              userProfile={forShortcut ? data : undefined}
               variant={variant}
               totalCount={
                 otherUserProfile.ugcUserData.profileUgcMemes.totalCount
@@ -430,16 +436,19 @@ const CardContent = ({
             />
           </PaddedWrapper>
         </Show>
-        <AIComplimentSection
-          isVerified={otherUserProfile.isProfileVerified}
-          matchAge={getAge(new Date(otherUserProfile.dob)) ?? 0}
-          matchName={otherUserProfile.firstName}
-          matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
-          matchUserId={otherUserProfile.userId}
-          navigateToComplimentScreen={() => {
-            handleComplimentPress('PHOTO_DUMP');
-          }}
-        />
+        {otherUserProfile.gender === 'Female' &&
+        (config?.isAiComplimentEnabled ?? false) ? (
+          <AIComplimentSection
+            isVerified={otherUserProfile.isProfileVerified}
+            matchAge={getAge(new Date(otherUserProfile.dob)) ?? 0}
+            matchName={otherUserProfile.firstName}
+            matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
+            matchUserId={otherUserProfile.userId}
+            navigateToComplimentScreen={() => {
+              handleComplimentPress('PHOTO_DUMP');
+            }}
+          />
+        ) : null}
         <View onLayout={(e) => setActionButtonY(e.nativeEvent.layout.y)}>
           <PaddedWrapper>
             <ActionSection

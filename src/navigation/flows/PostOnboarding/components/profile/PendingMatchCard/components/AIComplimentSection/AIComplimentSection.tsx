@@ -1,3 +1,4 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BaseButton,
   PrimaryButton,
@@ -13,13 +14,13 @@ import {
   View,
 } from 'react-native';
 import { QueryKeyGenerator, convertBase100ToHex } from '@utils';
+import { borderRadii, colors } from '@foundation';
 import { useMemo, useRef, useState } from 'react';
 
 import { BlurView } from 'expo-blur';
 import Bullets from '@components/oasis/Carousel/Bullets';
 import FastImage from '@d11/react-native-fast-image';
 import LoadingContainer from './components/LoadingContainer';
-import { colors } from '@foundation';
 import { useGetAIComplimentQuery } from '@hooks';
 import { useQueryClient } from '@providers';
 import { useSharedValue } from 'react-native-reanimated';
@@ -57,6 +58,15 @@ const AIComplimentSection = ({
 
   const onPressRetryCompliment = () => {
     const count = retryCount + 1;
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.AICompliment,
+      eventName: 'Retry Button',
+      properties: {
+        otherUserId: matchUserId,
+        compliment: complimentList[sharedActiveIndex.value]?.trim(),
+        retryCount: count,
+      },
+    });
     setRetryCount((prev) => prev + 1);
     setTimeout(() => {
       const indexCount = count;
@@ -95,6 +105,7 @@ const AIComplimentSection = ({
         style={{
           flexDirection: 'row',
           gap: 8,
+          alignItems: 'center',
         }}
       >
         <FastImage
@@ -211,22 +222,44 @@ const AIComplimentSection = ({
                 }
               />
               <View style={styles.divider} />
-              <Pressable
-                style={styles.retryContainer}
-                onPress={onPressRetryCompliment}
+              <View
+                style={{
+                  flexDirection: 'row',
+                  gap: 8,
+                  width: '100%',
+                  justifyContent: 'flex-end',
+                  paddingVertical: 8,
+                  paddingHorizontal: 8,
+                }}
               >
-                <RefreshIcon color={colors.primary.yaleBlue} size={20} />
-                <StyledText
-                  style={{
-                    color: colors.primary.yaleBlue,
-                  }}
-                >
-                  Retry
-                </StyledText>
+                {retryCount < 2 && (
+                  <Pressable
+                    style={styles.retryContainer}
+                    onPress={onPressRetryCompliment}
+                  >
+                    <RefreshIcon color={colors.primary.yaleBlue} size={20} />
+                    <StyledText
+                      style={{
+                        color: colors.primary.yaleBlue,
+                      }}
+                    >
+                      Retry
+                    </StyledText>
+                  </Pressable>
+                )}
                 <BaseButton
                   label="Use this"
                   size="sm"
                   onPress={() => {
+                    AnalyticsManager.logEvent({
+                      eventType: EventEnum.AICompliment,
+                      eventName: 'Use this',
+                      properties: {
+                        otherUserId: matchUserId,
+                        compliment:
+                          complimentList[sharedActiveIndex.value]?.trim(),
+                      },
+                    });
                     queryClient.setQueryData(
                       QueryKeyGenerator.PopulateChatInput(),
                       () => {
@@ -238,7 +271,7 @@ const AIComplimentSection = ({
                     navigateToComplimentScreen();
                   }}
                 />
-              </Pressable>
+              </View>
             </View>
           ) : null}
           {!enabled && !isRefetching && (
@@ -308,6 +341,29 @@ const AIComplimentSection = ({
           likely to get a match!
         </StyledText>
       </View>
+      <View
+        style={{
+          position: 'absolute',
+          top: -14,
+          alignSelf: 'center',
+          backgroundColor: colors.common.black,
+          borderColor: colors.greenShades.matchRecCard,
+          paddingVertical: 4,
+          borderWidth: 1.2,
+
+          paddingHorizontal: 8,
+          borderRadius: borderRadii.full,
+        }}
+      >
+        <StyledText
+          variant="b1-m"
+          style={{
+            color: colors.greenShades.matchRecCard,
+          }}
+        >
+          NEW
+        </StyledText>
+      </View>
     </View>
   );
 };
@@ -335,13 +391,10 @@ const styles = StyleSheet.create({
     padding: 12,
   },
   retryContainer: {
-    alignItems: 'center',
     flexDirection: 'row',
     gap: 8,
-    justifyContent: 'flex-end',
     marginBottom: 8,
     padding: 8,
-    width: '100%',
   },
 });
 

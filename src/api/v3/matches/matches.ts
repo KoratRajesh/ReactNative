@@ -6,11 +6,14 @@ import type {
   GetPendingMatchedPayload,
   GetSchmoozedYouAPIPayload,
   GetSchmoozedYouAPIResponse,
+  GetShortcutPendingMatchAPIResponse,
+  GetShortcutPendingMatchedPayload,
 } from './types';
 import { fetcher, getHeaders } from '../../utils';
 import { transformMatchList, transformWidgetState } from './utils';
 
 import { transformSchmoozedYouData } from './utils/transformSchmoozedYouData';
+import { BasePayload } from '@api/misc/app/types';
 
 const PATH_PREFIX = '/v4/matches';
 
@@ -99,9 +102,58 @@ const getTwoXMemePendingMatches = async ({
   };
 };
 
+const getShortcutPendingMatches = async ({
+  abortSignal,
+  authToken,
+  offset,
+  limit = 10,
+}: GetShortcutPendingMatchedPayload) => {
+  const params = new URLSearchParams({
+    limit: String(limit),
+    ...(offset && { offset: String(offset) }),
+  });
+  const url = `${PATH_PREFIX}/pending-match/shortcut?${params.toString()}`;
+  const { data } = await fetcher<GetShortcutPendingMatchAPIResponse>(url, {
+    headers: getHeaders({ authToken }),
+    signal: abortSignal,
+  });
+
+  return {
+    pendingMatchList: transformMatchList(data.pending_matches),
+    pendingMatchesTotalCount: data.pending_matches_total_count ?? 0,
+    blurredPhotos: data.blurred_photos ?? [],
+    isEligibleForShortcutV2: data.is_eligible_for_shortcut_v2,
+    isShortcutMatchAvailable: data.is_shortcut_match_available,
+    isShortcutMinPostsInteracted: data.is_shortcut_min_posts_interacted,
+    canScheduleReminder: data.can_schedule_reminder,
+    shortcutProducts: {
+      ios: data.shortcut_products.ios,
+      android: data.shortcut_products.android,
+    },
+    gratificationMeta: data.gratification_meta.map((meta) => {
+      return {
+        profilePhoto: meta.profile_photo,
+      };
+    }),
+  };
+};
+
+const sendShortcutsNotifyMe = async ({ authToken }: BasePayload) => {
+  const { success } = await fetcher<{ success: boolean }>(
+    `${PATH_PREFIX}/pending-match/shortcut/notify-me`,
+    {
+      method: 'POST',
+      headers: getHeaders({ authToken }),
+    }
+  );
+  return success;
+};
+
 export {
   getAllMatches,
   getSchmoozedYouMatches,
   getPendingMatches,
   getTwoXMemePendingMatches,
+  getShortcutPendingMatches,
+  sendShortcutsNotifyMe,
 };

@@ -2,15 +2,14 @@ import { borderRadii, colors, dimensions } from '@foundation';
 import { convertBase100ToHex } from '@utils';
 import { Dimensions, Platform, StyleSheet } from 'react-native';
 
-const iconBg = '#D9D9D9';
 const { width } = Dimensions.get('window');
 const SIZE = (width - 64) / 5;
 const paddingRight = SIZE + SIZE / 2 - 12;
 
 const styles = StyleSheet.create({
   backgroundWrapper: {
+    backgroundColor: colors.common.black + convertBase100ToHex(70),
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: colors.common.black,
     opacity: 0.6,
   },
   bgImage: {
@@ -31,6 +30,11 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     padding: dimensions[4],
     zIndex: 1,
+  },
+  iconTab: {
+    aspectRatio: 1,
+    height: 40,
+    right: Platform.OS === 'ios' ? 16 : 20,
   },
   infoWrap: {
     gap: dimensions[4],
@@ -53,7 +57,7 @@ const styles = StyleSheet.create({
   insightIcon: {
     alignItems: 'center',
     aspectRatio: 1,
-    backgroundColor: iconBg,
+    backgroundColor: colors.greenShades.gShadesGreen_9,
     borderRadius: borderRadii.full,
     height: 46,
     justifyContent: 'center',
@@ -74,6 +78,7 @@ const styles = StyleSheet.create({
   suggestionTextWrap: {
     paddingTop: dimensions[8],
   },
+  tipWrapper: { right: Platform.OS === 'ios' ? 28 : 34 },
   title: {
     color: colors.typography.vampireBlack,
   },
@@ -83,14 +88,25 @@ const styles = StyleSheet.create({
     gap: dimensions[1],
     justifyContent: 'space-between',
   },
+  toolTipTextWrapper: {
+    backgroundColor: colors.common.black,
+    borderRadius: borderRadii.sm,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  toolTipWrapper: {
+    alignItems: 'flex-end',
+    position: 'absolute',
+    right: SIZE / 2,
+  },
   tooltip: {
     aspectRatio: 1,
     height: 20,
     right: paddingRight,
     top: -6,
   },
+  tooltipBgWrapper: StyleSheet.absoluteFillObject,
   wrapper: {
-    backgroundColor: colors.common.black + convertBase100ToHex(70),
     height: '100%',
     width: '100%',
   },

@@ -5,10 +5,10 @@ import React from 'react';
 import { Image, Pressable, View } from 'react-native';
 import styles from './styles';
 import { Props } from './types';
-const COLOR = ['#152D3F', '#194548', '#3F8EA1'] as const
-const end = { x: 1, y: 0 }
-const locations = [0, 0.5, 1] as const
-const start = { x: 0, y: 0 }
+const COLOR = ['#152D3F', '#194548', '#3F8EA1'] as const;
+const end = { x: 1, y: 0 };
+const locations = [0, 0.5, 1] as const;
+const start = { x: 0, y: 0 };
 const CommonMemeStack = ({ images, onTapCommonMeme }: Props) => {
   return (
     <LinearGradient

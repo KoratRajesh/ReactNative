@@ -22,6 +22,7 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
     otherUserId,
     startTime,
     profileID,
+    userProfile,
   } = route.params;
 
   const onTapClose = () => {
@@ -76,11 +77,13 @@ const MediaPreviewsScreen = ({ navigation, route }: Props) => {
         flow: 'normal',
         startTime: Math.max(startTime - totalBackgroundTime, 0),
         profileID: profileID,
+        userProfile: userProfile,
       });
     },
     [
       field,
       navigation,
+      userProfile,
       profileID,
       profileNudgePrompted,
       startTime,

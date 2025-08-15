@@ -28,6 +28,7 @@ export type QueryData = {
   showRushedSwipesDetected: {
     showIntervention: boolean;
     oldScore: number;
+    showShortcutNudge: boolean;
   };
   showUnidirectionalSwipeDetected: {
     showIntervention: boolean;
@@ -36,6 +37,7 @@ export type QueryData = {
   };
   showWeekendOffer: boolean;
   showTwoXMemeModalActive: boolean;
+  showNudgeShortcutIntervention: boolean;
 };
 interface Options<TData>
   extends Omit<

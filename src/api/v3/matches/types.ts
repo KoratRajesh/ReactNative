@@ -13,6 +13,13 @@ export interface GetPendingMatchedPayload {
   authToken: string;
 }
 
+export type GetShortcutPendingMatchedPayload = {
+  abortSignal?: AbortSignal;
+  authToken: string;
+  offset?: number;
+  limit?: number;
+};
+
 export interface GetPendingMatchAPIResponse {
   success: boolean;
   data: {
@@ -29,6 +36,27 @@ export interface GetTwoXMemePendingMatchAPIResponse {
     pending_matches: MatchRaw[];
     match_equation?: number[];
   };
+}
+export interface GetShortcutPendingMatchAPIResponse {
+  success: boolean;
+  data: {
+    pending_matches: MatchRaw[];
+    pending_matches_total_count: number;
+    blurred_photos: string[];
+    gratification_meta: GratificationMetaRaw[];
+    is_eligible_for_shortcut_v2: boolean;
+    is_shortcut_match_available: boolean;
+    is_shortcut_min_posts_interacted: boolean;
+    can_schedule_reminder: boolean;
+    shortcut_products: ShortcutProductsRaw;
+  };
+}
+export interface ShortcutProductsRaw {
+  ios: string[];
+  android: string[];
+}
+export interface GratificationMetaRaw {
+  profile_photo: string;
 }
 
 export interface GetSchmoozedYouAPIPayload {
@@ -98,6 +126,7 @@ export interface CustomStateDetailsRaw {
 }
 
 export interface MatchRaw {
+  created_at_cache?: number;
   other_user_profile: OtherUserProfileRaw;
   invite_your_crush_details: InviteYourCrushDetailsRaw | null;
   match_details: MatchDetailsRaw;
@@ -254,6 +283,7 @@ export interface WatchlistRaw {
   type: 'movies' | 'tv_shows';
 }
 
+export type GratificationMeta = CamelCasedPropertiesDeep<GratificationMetaRaw>;
 export type MatchUserActions = CamelCasedPropertiesDeep<MatchUserActionsRaw>;
 export type MatchProfile = CamelCasedPropertiesDeep<MatchRaw>;
 export type IPov = CamelCasedPropertiesDeep<PovRaw>;

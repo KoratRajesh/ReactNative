@@ -32,7 +32,7 @@ const AnimatedText = ({
     if (disableHaptics) return;
 
     if (Platform.OS === 'ios') {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => { });
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     } else {
       Vibration.cancel();
       Vibration.vibrate(10);

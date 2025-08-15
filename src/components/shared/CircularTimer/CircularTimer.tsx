@@ -7,7 +7,15 @@ import styles from './styles';
 import { CircularTimerProps } from './types';
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
-const CircularTimer = ({ onClose, seconds, onTimeout }: CircularTimerProps) => {
+const CircularTimer = ({
+  onClose,
+  seconds,
+  onTimeout,
+  crossIconColor = colors.common.white,
+  circleFillColor = colors.common.black,
+  progressColor = colors.background.tidalGreen,
+  progressBgColor = colors.typography.onyx,
+}: CircularTimerProps) => {
   const [secondsLeft, setSecondsLeft] = useState(seconds);
   const [showCloseIcon, setShowCloseIcon] = useState(false);
   const animatedProgress = useRef(new Animated.Value(0)).current;
@@ -34,7 +42,7 @@ const CircularTimer = ({ onClose, seconds, onTimeout }: CircularTimerProps) => {
       return () => clearInterval(interval);
     } else {
       setShowCloseIcon(true);
-      onTimeout();
+      if (onTimeout) onTimeout();
     }
   }, [onTimeout, secondsLeft]);
 
@@ -46,7 +54,7 @@ const CircularTimer = ({ onClose, seconds, onTimeout }: CircularTimerProps) => {
   if (showCloseIcon) {
     return (
       <Pressable onPress={onClose}>
-        <CrossIcon color={colors.background.white} size={dimensions[6]} />
+        <CrossIcon color={crossIconColor} size={dimensions[6]} />
       </Pressable>
     );
   }
@@ -57,9 +65,9 @@ const CircularTimer = ({ onClose, seconds, onTimeout }: CircularTimerProps) => {
         <Circle
           cx={size / 2}
           cy={size / 2}
-          fill={colors.common.black}
+          fill={circleFillColor}
           r={radius}
-          stroke={colors.background.tidalGreen}
+          stroke={progressColor}
           strokeWidth={strokeWidth}
         />
         <AnimatedCircle
@@ -69,14 +77,20 @@ const CircularTimer = ({ onClose, seconds, onTimeout }: CircularTimerProps) => {
           origin={`${size / 2}, ${size / 2}`}
           r={radius}
           rotation="-90"
-          stroke={colors.typography.onyx}
+          stroke={progressBgColor}
           strokeDasharray={circumference}
           strokeDashoffset={strokeDashoffset}
           strokeLinecap="round"
           strokeWidth={strokeWidth}
         />
       </Svg>
-      <StyledText style={styles.timerText} variant="b1-m">
+      <StyledText
+        variant="b1-m"
+        style={{
+          color: progressColor,
+          position: 'absolute',
+        }}
+      >
         {secondsLeft}
       </StyledText>
     </View>
