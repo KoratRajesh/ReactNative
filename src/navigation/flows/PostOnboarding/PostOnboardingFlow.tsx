@@ -2944,19 +2944,19 @@ const PostOnboardingFlow = () => {
     });
   };
 
-  // const showNudgeShortcutIntervention = () => {
-  //   setTimeout(() => {
-  //     client.setQueryData(
-  //       QueryKeyGenerator.Intervention(),
-  //       (data: InterventionQueryData) => {
-  //         return {
-  //           ...data,
-  //           showNudgeShortcutIntervention: true,
-  //         };
-  //       }
-  //     );
-  //   }, 10000);
-  // };
+  const showNudgeShortcutIntervention = () => {
+    setTimeout(() => {
+      client.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showNudgeShortcutIntervention: true,
+          };
+        }
+      );
+    }, 8000);
+  };
 
   const { data: scoreData, refetch: updateScore } = useBehaviourScore();
   const showBehaviourScoreToast = async (interventionData: Intervention) => {
@@ -2968,7 +2968,7 @@ const PostOnboardingFlow = () => {
       const showNudge =
         interventionData.modal_meta.other_meta?.show_shortcut_nudge;
       if (showNudge) {
-        // showNudgeShortcutIntervention();
+        showNudgeShortcutIntervention();
       }
       sendEvent(
         interventionData.subtype === 'RAGE_SWIPE_WARNING'

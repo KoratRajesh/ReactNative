@@ -60,6 +60,7 @@ import styles from './styles';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ShortcutIntroduction } from '@navigation/flows/PostOnboarding/components';
+import ShortcutNudgeModal from '../Shortcut/components/ShortcutNudgeModal';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -200,7 +201,6 @@ const MemeSwipeScreen = () => {
   const [isUniDirectionalSwipeDetected, setIsUniDirectionalSwipeDetected] =
     useState(false);
   const [isRushedSwipesDetected, setIsRushedSwipesDetected] = useState(false);
-  // const [showNudgeShortcut, setShowNudgeShortcut] = useState(false);
   const [swipeDirection, setSwipeDirection] = useState<
     'left' | 'right' | 'relate'
   >('right');
@@ -211,6 +211,40 @@ const MemeSwipeScreen = () => {
   };
   const openBehaviorScore = () => {
     navigation.navigate('BehaviorScore', { screen: 'BehaviorScoreHome' });
+  };
+
+  const [showNudgeShortcut, setShowNudgeShortcut] = useState(false);
+  const [shortcutNudgeTimerSecond, setShortcutNudgeTimerSecond] = useState(0);
+  const onCloseRushSwipeModal = () => {
+    setIsRushedSwipesDetected(false);
+    setTimeout(() => {
+      if (interventionData?.showRushedSwipesDetected?.showShortcutNudge) {
+        setShortcutNudgeTimerSecond(0);
+        setShowNudgeShortcut(true);
+        queryClient.setQueryData(
+          QueryKeyGenerator.Intervention(),
+          (data: InterventionQueryData) => {
+            return {
+              ...data,
+              showRushedSwipesDetected: {
+                ...data.showRushedSwipesDetected,
+                showShortcutNudge: false,
+              },
+            };
+          }
+        );
+      }
+    }, 500);
+  };
+  const openShortcutScreen = () => {
+    setShowNudgeShortcut(false);
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Shortcut,
+      eventName: 'Nudge CTA',
+    });
+    navigation.navigate('Home', {
+      screen: 'Shortcut',
+    });
   };
 
   const navigation = useNavigation<NavigationProp>();
@@ -239,17 +273,18 @@ const MemeSwipeScreen = () => {
           };
         }
       );
-      // } else if (interventionData?.showNudgeShortcutIntervention) {
-      //   setShowNudgeShortcut(true);
-      //   queryClient.setQueryData(
-      //     QueryKeyGenerator.Intervention(),
-      //     (data: InterventionQueryData) => {
-      //       return {
-      //         ...data,
-      //         showNudgeShortcutIntervention: false,
-      //       };
-      //     }
-      //   );
+    } else if (interventionData?.showNudgeShortcutIntervention) {
+      setShortcutNudgeTimerSecond(5);
+      setShowNudgeShortcut(true);
+      queryClient.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showNudgeShortcutIntervention: false,
+          };
+        }
+      );
     } else if (interventionData?.showRushedSwipesDetected?.showIntervention) {
       setOldScore(interventionData?.showRushedSwipesDetected.oldScore);
       setIsRushedSwipesDetected(true);
@@ -259,6 +294,7 @@ const MemeSwipeScreen = () => {
           return {
             ...data,
             showRushedSwipesDetected: {
+              ...data.showRushedSwipesDetected,
               showIntervention: false,
             },
           };
@@ -291,7 +327,7 @@ const MemeSwipeScreen = () => {
     navigation,
     interventionData?.showWeekendOffer,
     interventionData?.showTwoXMemeModalActive,
-    // interventionData?.showNudgeShortcutIntervention,
+    interventionData?.showNudgeShortcutIntervention,
   ]);
   //Finish Behavior Score Logic
 
@@ -840,12 +876,24 @@ const MemeSwipeScreen = () => {
       >
         <RushedSwipesDetected
           oldScore={oldScore}
-          onClose={() => {
-            setIsRushedSwipesDetected(false);
-          }}
+          onClose={onCloseRushSwipeModal}
           onPressProgress={() => {
             setIsRushedSwipesDetected(false);
             openBehaviorScore();
+          }}
+        />
+      </Modal>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showNudgeShortcut ? isFocused : false}
+      >
+        <ShortcutNudgeModal
+          timerSeconds={shortcutNudgeTimerSecond}
+          onClickTakeShortcut={openShortcutScreen}
+          onClose={() => {
+            setShowNudgeShortcut(false);
           }}
         />
       </Modal>
