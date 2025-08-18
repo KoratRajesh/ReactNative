@@ -624,14 +624,13 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
   const closeShortcutModal = () => setIsShortcutNudgeModalVisible(false);
 
-  const onOpemShortcutModal = useCallback(() => {
+  const onOpenShortcutModal = useCallback(() => {
     logEvent(EventEnum.Shortcut, 'Impress nudge appear');
-    shortcutNudgeRef.current = true;
     setIsShortcutNudgeModalVisible(true);
+    shortcutNudgeRef.current = true;
     initAppConfigMutation({
       showShortcutNudgeModal: true,
     });
-    closeShortcutModal();
   }, [initAppConfigMutation, logEvent]);
 
   const onDismissShortcutModal = useCallback(() => {
@@ -644,14 +643,32 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       action: 'Compliment',
     });
     closeShortcutModal();
-  }, [logEvent]);
+    navigation.navigate('Monetization', {
+      screen: 'Pricing',
+      params: {
+        groupType: 'COMPLIMENT',
+        isSwipeable: false,
+        onSuccess: onPaymentSuccess,
+        source: 'Shortcut Nudge',
+      },
+    });
+  }, [logEvent, navigation, onPaymentSuccess]);
 
   const onPressSendSupervibe = useCallback(() => {
     logEvent(EventEnum.Shortcut, 'Impress nudge CTA', {
       action: 'Supervibe',
     });
+    navigation.navigate('Monetization', {
+      screen: 'Pricing',
+      params: {
+        groupType: 'SUPERLIKE',
+        isSwipeable: false,
+        onSuccess: onPaymentSuccess,
+        source: 'Shortcut Nudge',
+      },
+    });
     closeShortcutModal();
-  }, [logEvent]);
+  }, [logEvent, navigation, onPaymentSuccess]);
 
   //Free compliment
   const openFreeCompModal = useCallback(() => {
@@ -776,11 +793,11 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       }
       if (!config) return;
       if (
-        shortcutNudgeRef.current === false &&
         shortcutProfile !== undefined &&
+        !shortcutNudgeRef.current &&
         !showShortcutNudgeModal
       ) {
-        onOpemShortcutModal();
+        onOpenShortcutModal();
         return;
       }
       if (config.matchRecCount < 2) {
@@ -909,7 +926,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       mutate,
       navigation,
       nudgePrompted,
-      onOpemShortcutModal,
+      onOpenShortcutModal,
       openFreeCompModal,
       openPopularModal,
       route.params,
