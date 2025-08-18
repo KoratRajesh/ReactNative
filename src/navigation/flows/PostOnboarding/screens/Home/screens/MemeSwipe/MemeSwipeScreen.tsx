@@ -842,7 +842,7 @@ const MemeSwipeScreen = () => {
         statusBarTranslucent
         transparent
         animationType="fade"
-        visible={showShortcutIntroduction}
+        visible={showShortcutIntroduction ? isFocused : false}
       >
         <ShortcutIntroduction
           onClose={() => setShowShortcutIntroduction(false)}

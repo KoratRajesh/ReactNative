@@ -1,13 +1,16 @@
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import Svg, { Path, Defs, LinearGradient, Stop } from 'react-native-svg';
 import { Props } from '../types';
 
-const SupervibeIcon = ({ size = dimensions[4] }: Props) => {
+const SupervibeIcon = ({
+  size = dimensions[4],
+  color = colors.common.white,
+}: Props) => {
   return (
     <Svg fill="none" height={size} viewBox="0 0 16 16" width={size}>
       <Path
         d="M7.73926 2.4668C7.81246 2.28125 8.07523 2.28124 8.14844 2.4668L9.37207 5.56836C9.57448 6.08091 10.0554 6.42993 10.6055 6.46387L13.9326 6.66895C14.1316 6.68123 14.2132 6.93159 14.0596 7.05859L11.4873 9.18066C11.0625 9.53148 10.8791 10.0964 11.0166 10.6299L11.8496 13.8584C11.8994 14.0515 11.6868 14.2057 11.5186 14.0986L8.70605 12.3086C8.24109 12.0128 7.64663 12.0129 7.18164 12.3086L4.36914 14.0986C4.20085 14.2057 3.98825 14.0515 4.03809 13.8584L4.87109 10.6299C5.00865 10.0962 4.82448 9.53145 4.39941 9.18066L1.82812 7.05859C1.67433 6.93162 1.756 6.68123 1.95508 6.66895L5.28223 6.46387C5.8323 6.42993 6.31323 6.08094 6.51562 5.56836L7.73926 2.4668Z"
-        stroke="white"
+        stroke={color}
         strokeWidth={1.2}
       />
       <Path

@@ -106,7 +106,7 @@ const getShortcutPendingMatches = async ({
   abortSignal,
   authToken,
   offset,
-  limit = 10,
+  limit = 50,
 }: GetShortcutPendingMatchedPayload) => {
   const params = new URLSearchParams({
     limit: String(limit),

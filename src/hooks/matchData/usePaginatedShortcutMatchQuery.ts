@@ -19,7 +19,7 @@ const usePaginatedShortcutMatchQuery = () => {
   const { isSignedIn } = useSignInStatus();
   const authToken = useAuth((auth) => auth.token);
 
-  const limit = 10;
+  const limit = 50;
   if (!authToken) {
     throw new Error('User not authenticated!');
   }
