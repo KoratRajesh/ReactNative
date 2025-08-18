@@ -59,6 +59,7 @@ import {
   Get2xprofilesModal,
   PopularProfileModal,
   SchmoozedYouSheet,
+  ShortcutNudgeModal,
   TwoxProfilePurchaseSuccessModal,
   UgcProfileSheet,
   VerifiedBottomSheet,
@@ -612,6 +613,46 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
   const closePopularModal = () => setIsPopularModalVisible(false);
 
+  //Shortcut Nudge
+  const { mutate: initAppConfigMutation } = useInitDataMutation();
+  const shortcutNudgeRef = useRef<boolean>(false);
+  const showShortcutNudgeModal = useMemo(() => {
+    return initConfig?.userAppConfig?.showShortcutNudgeModal ?? false;
+  }, [initConfig?.userAppConfig?.showShortcutNudgeModal]);
+  const [isShortcutNudgeModalVisible, setIsShortcutNudgeModalVisible] =
+    useState(false);
+
+  const closeShortcutModal = () => setIsShortcutNudgeModalVisible(false);
+
+  const onOpemShortcutModal = useCallback(() => {
+    logEvent(EventEnum.Shortcut, 'Impress nudge appear');
+    shortcutNudgeRef.current = true;
+    setIsShortcutNudgeModalVisible(true);
+    initAppConfigMutation({
+      showShortcutNudgeModal: true,
+    });
+    closeShortcutModal();
+  }, [initAppConfigMutation, logEvent]);
+
+  const onDismissShortcutModal = useCallback(() => {
+    logEvent(EventEnum.Shortcut, 'Impress nudge dismissed');
+    closeShortcutModal();
+  }, [logEvent]);
+
+  const onPressSendCompliment = useCallback(() => {
+    logEvent(EventEnum.Shortcut, 'Impress nudge CTA', {
+      action: 'Compliment',
+    });
+    closeShortcutModal();
+  }, [logEvent]);
+
+  const onPressSendSupervibe = useCallback(() => {
+    logEvent(EventEnum.Shortcut, 'Impress nudge CTA', {
+      action: 'Supervibe',
+    });
+    closeShortcutModal();
+  }, [logEvent]);
+
   //Free compliment
   const openFreeCompModal = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -734,6 +775,14 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         }
       }
       if (!config) return;
+      if (
+        shortcutNudgeRef.current === false &&
+        shortcutProfile !== undefined &&
+        !showShortcutNudgeModal
+      ) {
+        onOpemShortcutModal();
+        return;
+      }
       if (config.matchRecCount < 2) {
         initMutation.mutate({
           matchRecCount:
@@ -860,6 +909,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       mutate,
       navigation,
       nudgePrompted,
+      onOpemShortcutModal,
       openFreeCompModal,
       openPopularModal,
       route.params,
@@ -867,6 +917,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       shortcutProfile,
       shouldNudgeToVerify,
       show2XBlocker,
+      showShortcutNudgeModal,
       totalBackgroundTime,
       updateInitData,
     ]
@@ -1245,6 +1296,20 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             onDismiss={onDismissFreeComplimentModal}
             onPressSchmoozeAnyway={onPressSchmoozeAnyway}
             onPressUseFreeCompliment={onPressUseFreeCompliment}
+          />
+        </Modal>
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={isShortcutNudgeModalVisible}
+        >
+          <ShortcutNudgeModal
+            availableCompliment={complimentCount}
+            availableSupervibe={superLikeCount}
+            onDismiss={onDismissShortcutModal}
+            onPressCompliment={onPressSendCompliment}
+            onPressSupervibe={onPressSendSupervibe}
           />
         </Modal>
         <Modal
