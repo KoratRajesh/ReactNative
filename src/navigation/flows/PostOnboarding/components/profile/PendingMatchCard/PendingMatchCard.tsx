@@ -80,6 +80,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       show2xBlocker,
       onSupervibePress,
       profileID,
+      forShortcut = false,
     },
     ref
   ) => {
@@ -139,19 +140,19 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         tag_name: isRecentMatch
           ? 'new_match'
           : profileData?.activityStatus
-            ? 'active_match'
-            : undefined,
+          ? 'active_match'
+          : undefined,
         premium_interaction: data?.matchUserActions?.isSuperliked
           ? 'superliked'
           : data?.matchUserActions?.compliments?.length > 0
-            ? 'complimented'
-            : undefined,
+          ? 'complimented'
+          : undefined,
         matchType:
           variant == 'blue'
             ? 'schmoozed_you'
             : matchType === 'pending'
-              ? 'match_rec'
-              : 'u1_match_rec',
+            ? 'match_rec'
+            : 'u1_match_rec',
       };
     }, [
       recentMatches,
@@ -284,8 +285,8 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         const time_spent =
           startTime > 0
             ? Math.floor(
-              Math.max(Date.now() - startTime - backgroundTime, 0) / 1000
-            )
+                Math.max(Date.now() - startTime - backgroundTime, 0) / 1000
+              )
             : 0;
         AnalyticsManager.logEvent({
           eventType: EventEnum.MatchRecCard,
@@ -547,7 +548,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
               style={styles.complimentIcon}
             />
             <StyledText style={styles.freeComplimentText} variant="b2-m">
-              1 free compliment added
+              Use your free compliment
             </StyledText>
             <Pressable style={styles.crossIcon} onPress={onPressCloseFreeComp}>
               <CrossIcon color={colors.common.white} size={20} />
@@ -570,6 +571,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           <CardContent
             backgroundTime={backgroundTime}
             data={data}
+            forShortcut={forShortcut}
             isPovCardVisible={isPovCardVisible}
             matchType={matchType}
             openUgcSheet={openUgcSheet}

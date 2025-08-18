@@ -42,6 +42,19 @@ const textVariants = {
     letterSpacing: 0.4,
     lineHeight: 28,
   },
+  'h2-r': {
+    fontSize: 20,
+    fontFamily: GTMaruFont.Regular,
+    letterSpacing: 0,
+    lineHeight: 28,
+  },
+  'h3-m': {
+    fontSize: 18,
+    fontFamily: GTMaruFont.Medium,
+    letterSpacing: 0,
+    lineHeight: 28,
+  },
+
   h3: {
     fontSize: 17,
     fontFamily: GTMaruFont.Bold,
@@ -161,6 +174,12 @@ const textVariants = {
     fontFamily: GTMaruFont.Black,
     letterSpacing: 0,
     lineHeight: 40,
+  },
+  'h-bold': {
+    fontSize: 36,
+    fontFamily: GTMaruFont.Bold,
+    letterSpacing: 0,
+    lineHeight: 52,
   },
   'h-ultra-max': {
     fontSize: 40,

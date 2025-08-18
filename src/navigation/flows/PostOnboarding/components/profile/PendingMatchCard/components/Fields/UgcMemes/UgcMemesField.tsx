@@ -55,6 +55,7 @@ const UgcMemesField = ({
   backgroundTime = 0,
   show2xBlocker,
   profileID,
+  userProfile,
 }: Props) => {
   const showPreview = likeSectionButton ? false : true;
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
@@ -254,6 +255,7 @@ const UgcMemesField = ({
           show2xBlocker={show2xBlocker}
           startTime={startTime}
           title={sheetTitle}
+          userProfile={userProfile}
           variant={variant}
         />
       </BottomSheet>

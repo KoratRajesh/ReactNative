@@ -1,6 +1,7 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BellIcon,
+  InsightIcon,
   OutlinedText,
   PreferenceIcon,
   Show,
@@ -11,6 +12,7 @@ import {
   useAvailableNotificationCentreTopics,
   useFetchInitData,
   useNotificationCenterQuery,
+  useShortcutTabVisible,
   useUserDetailsQuery,
 } from '@hooks';
 import { useEffect, useMemo, useState } from 'react';
@@ -18,7 +20,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { DBNotificationItem } from '@types';
 import { HeaderProfileButton } from '../../../../components';
 import { NavigationProp } from '../../types';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import firestore from '@react-native-firebase/firestore';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
@@ -28,6 +30,7 @@ import { PreferenceTypes } from '@navigation/flows/PostOnboarding/screens/Prefer
 
 const Header = () => {
   const { data: initData } = useFetchInitData();
+  const shortcutTabVisible = useShortcutTabVisible();
 
   useNotificationCenterQuery();
   const navigation = useNavigation<NavigationProp>();
@@ -57,6 +60,15 @@ const Header = () => {
   const navigateToMemePreferencesScreen = () => {
     navigation.navigate('Preferences', {
       preference: PreferenceTypes.MEME_PREFERENCE,
+    });
+  };
+
+  const navigateToInsightsScreen = () => {
+    navigation.navigate('MemePersonalityInsights', {
+      screen: 'PersonalityInsightsHome',
+      params: {
+        section: 'All',
+      },
     });
   };
 
@@ -147,33 +159,45 @@ const Header = () => {
       </View>
       <View style={styles.headerButtons}>
         <Show
-          when={
-            initData?.isNotificationCentreEnabled ? hasNotifications : false
+          when={shortcutTabVisible}
+          fallback={
+            <Show
+              when={
+                initData?.isNotificationCentreEnabled ? hasNotifications : false
+              }
+            >
+              <TopNavIconButton
+                icon={
+                  <View>
+                    <BellIcon color={colors.primary.yaleBlue} size={20} />
+                    <Show when={hasUnreadNotifications}>
+                      <View
+                        style={{
+                          position: 'absolute',
+                          backgroundColor: colors.semantics.cinnamonRed,
+                          borderColor: colors.background.white,
+                          borderWidth: 1.2,
+                          height: dimensions[3],
+                          width: dimensions[3],
+                          borderRadius: borderRadii['full'],
+                          top: -3,
+                          right: -3,
+                        }}
+                      />
+                    </Show>
+                  </View>
+                }
+                onPress={navigateToNotificationCenter}
+              />
+            </Show>
           }
         >
-          <TopNavIconButton
-            icon={
-              <View>
-                <BellIcon color={colors.primary.yaleBlue} size={20} />
-                <Show when={hasUnreadNotifications}>
-                  <View
-                    style={{
-                      position: 'absolute',
-                      backgroundColor: colors.semantics.cinnamonRed,
-                      borderColor: colors.background.white,
-                      borderWidth: 1.2,
-                      height: dimensions[3],
-                      width: dimensions[3],
-                      borderRadius: borderRadii['full'],
-                      top: -3,
-                      right: -3,
-                    }}
-                  />
-                </Show>
-              </View>
-            }
-            onPress={navigateToNotificationCenter}
-          />
+          <Pressable
+            style={{ justifyContent: 'center' }}
+            onPress={navigateToInsightsScreen}
+          >
+            <InsightIcon />
+          </Pressable>
         </Show>
 
         <TopNavIconButton

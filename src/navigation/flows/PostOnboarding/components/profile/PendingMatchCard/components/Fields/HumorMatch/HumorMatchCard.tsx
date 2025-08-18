@@ -98,9 +98,12 @@ const HumorMatchCard = ({
 
   const section = 'POV_MEMES';
   const handleComplimentPress = useContext(ComplimentSectionContext);
-  const onPressCompliment = useCallback((index: number) => {
-    handleComplimentPress(section, { index });
-  }, [handleComplimentPress, section]);
+  const onPressCompliment = useCallback(
+    (index: number) => {
+      handleComplimentPress(section, { index });
+    },
+    [handleComplimentPress, section]
+  );
 
   const [isCardLongPressed, setIsCardLongPressed] = useState(false);
   const onHoldCard = useCallback(() => {

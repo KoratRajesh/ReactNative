@@ -384,6 +384,11 @@ const transformInitData = (rawData: Init_Raw) => {
         rawData.user_app_config.shownInsightTabIntro ?? false,
       shownAskAiTooltipInNewMatch:
         rawData.user_app_config.shownAskAiTooltipInNewMatch ?? false,
+      shownShortcutTooltip:
+        rawData.user_app_config.shownShortcutTooltip ?? false,
+      showShortcutIntro: rawData.user_app_config.showShortcutIntro ?? false,
+      showShortcutNudgeModal:
+        rawData.user_app_config.showShortcutNudgeModal ?? false,
     },
     cancelSubscription: rawData.cancel_subscription,
     isInstagramConnectEnabled: rawData.is_instagram_connect_enabled ?? false,
@@ -427,6 +432,7 @@ const transformInitData = (rawData: Init_Raw) => {
       emptyStateText: rawData.insights_config?.empty_state_text,
       emptyStateImages: rawData.insights_config?.empty_state_images,
     },
+    isAiComplimentEnabled: rawData.is_ai_compliment_enabled ?? false,
   };
   return transformedData;
 };

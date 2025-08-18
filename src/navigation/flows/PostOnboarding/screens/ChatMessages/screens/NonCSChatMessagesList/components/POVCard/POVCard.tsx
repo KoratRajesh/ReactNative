@@ -22,7 +22,7 @@ const POVCard = ({
   usermatchType = 'NORMAL',
   matchName,
 }: // onOpenFullScreen,
-  Props) => {
+Props) => {
   const [currentInofCardIndex, setCurrentInofCardIndex] = useState(0);
   const renderInfoCardItem = ({ item }) => {
     return item === 'MatchInfo' ? (
@@ -113,53 +113,47 @@ const POVInfoCard = ({
     }
   }, [listToRender]);
 
-  const renderItem = useCallback(({ item: povItem }) => {
-    return (
-      <Pressable style={styles.povItemWrap} onPress={onTapPOVCard}>
-        <StyledText style={styles.insightText}>{povItem.prompt}</StyledText>
-      </Pressable>
-    );
-  }, [onTapPOVCard]);
+  const renderItem = useCallback(
+    ({ item: povItem }) => {
+      return (
+        <Pressable style={styles.povItemWrap} onPress={onTapPOVCard}>
+          <StyledText style={styles.insightText}>{povItem.prompt}</StyledText>
+        </Pressable>
+      );
+    },
+    [onTapPOVCard]
+  );
 
   const closePreview = useCallback(() => {
     bottomSheetRef.current?.dismiss();
   }, []);
 
-  const headerText = useMemo(() =>
-    listToRender.length > 0 ? "HERE'S HOW BOTH VIBE!" : 'VIBE MATCH!',
+  const headerText = useMemo(
+    () => (listToRender.length > 0 ? "HERE'S HOW BOTH VIBE!" : 'VIBE MATCH!'),
     [listToRender.length]
   );
 
-  const fallbackText = useMemo(() =>
-    `You both are ${humorScore}% vibe matched!`,
+  const fallbackText = useMemo(
+    () => `You both are ${humorScore}% vibe matched!`,
     [humorScore]
   );
 
-  const aiSparkSource = useMemo(() =>
-    require('@assets/images/chat-screen/ai-spark.webp'),
+  const aiSparkSource = useMemo(
+    () => require('@assets/images/chat-screen/ai-spark.webp'),
     []
   );
 
-  const carouselWidth = useMemo(() =>
-    Dimensions.get('screen').width - 40,
-    []
-  );
+  const carouselWidth = useMemo(() => Dimensions.get('screen').width - 40, []);
 
   return (
     <>
       <Pressable style={styles.card} onPress={onTapPOVCard}>
         <View style={styles.header}>
-          <FastImage
-            source={aiSparkSource}
-            style={styles.sparkIcon}
-          />
+          <FastImage source={aiSparkSource} style={styles.sparkIcon} />
           <StyledText style={styles.povHeaderText} variant="b2-m">
             {headerText}
           </StyledText>
-          <FastImage
-            source={aiSparkSource}
-            style={styles.sparkIcon}
-          />
+          <FastImage source={aiSparkSource} style={styles.sparkIcon} />
         </View>
         <Show
           when={listToRender.length > 0}
@@ -217,7 +211,7 @@ const POVInfoCard = ({
           variant="blue"
           version={version}
           onClose={closePreview}
-          onTapCompliment={() => { }}
+          onTapCompliment={() => {}}
         />
       </BottomSheet>
     </>
@@ -249,8 +243,8 @@ const MatchTypeInfoCard = ({
     usermatchType === 'SUPERLIKE'
       ? 'Supervibe made you connect. It’s a match!'
       : usermatchType === 'COMPLIMENT'
-        ? `Compliment has worked its magic 🪄 It's a match with ${matchName}!`
-        : '';
+      ? `Compliment has worked its magic 🪄 It's a match with ${matchName}!`
+      : '';
 
   return (
     <View style={styles.matchTypeInfoCard}>

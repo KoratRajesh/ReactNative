@@ -1,5 +1,4 @@
 import { AnalyticsManager, EventEnum } from '@managers';
-import { JSX, createContext, useCallback, useMemo, useState } from 'react';
 import {
   BingeListField,
   HumorMatchCard,
@@ -12,25 +11,27 @@ import {
   PromptAnswerField,
   UgcMemesField,
 } from '../Fields';
-
-import { Show } from '@components';
-import { dimensions } from '@foundation';
+import { JSX, createContext, useCallback, useMemo, useState } from 'react';
+import { LayoutChangeEvent, View } from 'react-native';
 import {
   useFetchAvailableItems,
   useFetchInitData,
   usePromptNudge,
   useUserDetailsQuery,
 } from '@hooks';
-import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
-import { useNavigation } from '@react-navigation/native';
-import { getAge } from '@utils';
-import { LayoutChangeEvent, View } from 'react-native';
-import BasicUserDetails from '../../../BasicUserDetails';
-import ProfilePicTile from '../../../ProfilePicTile';
-import { SectionType } from '../../types';
+
+import AIComplimentSection from '../AIComplimentSection';
 import ActionSection from '../ActionSection';
-import styles from './styles';
+import BasicUserDetails from '../../../BasicUserDetails';
+import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
+import ProfilePicTile from '../../../ProfilePicTile';
 import type { Props } from './types';
+import { SectionType } from '../../types';
+import { Show } from '@components';
+import { dimensions } from '@foundation';
+import { getAge } from '@utils';
+import styles from './styles';
+import { useNavigation } from '@react-navigation/native';
 
 const getHasData = (field?: string | Array<unknown>) => {
   return !!field && field.length > 0;
@@ -62,6 +63,7 @@ const CardContent = ({
   onPressCompliment,
   show2xBlocker = false,
   profileID,
+  forShortcut = false,
 }: Props) => {
   const {
     matchDetails,
@@ -121,8 +123,8 @@ const CardContent = ({
       const time_spent =
         startTime > 0
           ? Math.floor(
-            Math.max(Date.now() - startTime - backgroundTime, 0) / 1000
-          )
+              Math.max(Date.now() - startTime - backgroundTime, 0) / 1000
+            )
           : 0;
       const profileData = data?.otherUserProfile;
       AnalyticsManager.logEvent({
@@ -181,10 +183,13 @@ const CardContent = ({
         nudgePrompted: profileNudgePrompted,
         flow: 'normal',
         profileID,
+        userProfile: forShortcut ? data : undefined,
       });
     },
     [
       backgroundTime,
+      data,
+      forShortcut,
       indexToCompliment,
       logAddComplimentsEvent,
       navigation,
@@ -214,6 +219,7 @@ const CardContent = ({
       profileNudgePrompted,
       startTime: Math.max(startTime - backgroundTime, 0),
       profileID,
+      userProfile: forShortcut ? data : undefined,
     });
   };
 
@@ -239,9 +245,12 @@ const CardContent = ({
   const onTapUgcMemes = (index: number) => {
     openPreviewScreen(index, 'UGC_MEMES');
   };
-  const _setPovCardDimensions = useCallback((e: LayoutChangeEvent) => {
-    setPovCardDimensions(e.nativeEvent.layout);
-  }, [setPovCardDimensions]);
+  const _setPovCardDimensions = useCallback(
+    (e: LayoutChangeEvent) => {
+      setPovCardDimensions(e.nativeEvent.layout);
+    },
+    [setPovCardDimensions]
+  );
   return (
     <ComplimentSectionContext.Provider value={handleComplimentPress}>
       <View style={styles.wrapper}>
@@ -373,6 +382,7 @@ const CardContent = ({
               profileNudgePrompted={profileNudgePrompted}
               show2xBlocker={show2xBlocker}
               startTime={startTime}
+              userProfile={forShortcut ? data : undefined}
               variant={variant}
               totalCount={
                 otherUserProfile.ugcUserData.profileUgcMemes.totalCount
@@ -426,7 +436,20 @@ const CardContent = ({
             />
           </PaddedWrapper>
         </Show>
-
+        {otherUserProfile.gender === 'Female' &&
+        userDetails?.gender === 'Male' &&
+        (config?.isAiComplimentEnabled ?? false) ? (
+          <AIComplimentSection
+            isVerified={otherUserProfile.isProfileVerified}
+            matchAge={getAge(new Date(otherUserProfile.dob)) ?? 0}
+            matchName={otherUserProfile.firstName}
+            matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
+            matchUserId={otherUserProfile.userId}
+            navigateToComplimentScreen={() => {
+              handleComplimentPress('PHOTO_DUMP');
+            }}
+          />
+        ) : null}
         <View onLayout={(e) => setActionButtonY(e.nativeEvent.layout.y)}>
           <PaddedWrapper>
             <ActionSection

@@ -9,6 +9,7 @@ const HomeScreenRoutes = [
   'SchmoozedYou',
   'AIBot',
   'Insights',
+  'Shortcut',
 ] as const;
 type HomeScreenRoute = typeof HomeScreenRoutes[number];
 
@@ -18,6 +19,7 @@ type HomeScreenTabParamList = {
   SchmoozedYou: undefined;
   AIBot: undefined;
   Insights: undefined;
+  Shortcut: undefined;
 };
 
 type Props = NativeStackScreenProps<PostOnboardingFlowStackParamList, 'Home'>;

@@ -7,14 +7,14 @@ import {
 import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 
 import { ChatRoom } from '@types';
-import { blockAndReportUser } from '@api';
+import { blockAndReportUser, fetchAvailableItems } from '@api';
 import { useAuth } from '../auth';
 import { useQueryClient } from '@providers';
 import useReactToMatchMutation from '../matchData/useReactToMatchMutation';
 type BlockUserApi = typeof blockAndReportUser;
 type ApiParams = Parameters<BlockUserApi>[0];
 type ApiReturnType = ReturnType<BlockUserApi>;
-
+type FetchItemsApiResponse = Awaited<ReturnType<typeof fetchAvailableItems>>;
 type MutationArgs = Omit<ApiParams, 'abortSignal' | 'authToken'> & {
   isVerified?: boolean;
 };
@@ -97,6 +97,33 @@ const useBlockUserMutation = ({
     onSuccess: (data, variables, context) => {
       if (onSuccess) {
         onSuccess(data, variables, context);
+      }
+      if (data) {
+        queryClient.setQueryData(
+          QueryKeyGenerator.AvailableItems(),
+          (oldData: FetchItemsApiResponse['data'] | undefined) => {
+            if (!oldData) return data;
+            const itemsAllocated = {
+              ...oldData.itemsAllocated,
+              shortcutProfile:
+                data.itemsAllocated?.shortcutProfile >= 0
+                  ? data.itemsAllocated?.shortcutProfile
+                  : oldData.itemsAllocated?.shortcutProfile,
+            };
+            const itemsAvailable = {
+              ...oldData.itemsAvailable,
+              shortcutProfile:
+                data.itemsAvailable?.shortcutProfile >= 0
+                  ? data.itemsAvailable?.shortcutProfile
+                  : oldData.itemsAvailable?.shortcutProfile,
+            };
+            return {
+              ...oldData,
+              itemsAvailable: itemsAvailable,
+              itemsAllocated: itemsAllocated,
+            };
+          }
+        );
       }
     },
     onError: (error, data, deletedMessages) => {

@@ -1,3 +1,4 @@
+import { AvailableItemRaw } from '@api/v1/products/types';
 import { UserSentMessage } from '@types';
 
 export type BlockReportPayload = {
@@ -15,4 +16,11 @@ export type BlockUserMeta = {
   messageId: string;
   message_text: string;
   message_type?: UserSentMessage['type'];
+};
+
+export type ReportMatchAPIResponse = {
+  success: boolean;
+  data: {
+    purchased_item_details?: AvailableItemRaw;
+  };
 };

@@ -16,6 +16,7 @@ import {
   Tooltip,
   Show,
   ProgressBar,
+  PrimaryButton,
 } from '@components';
 
 import { useFetchAvailableItems, useUserDetailsQuery } from '@hooks';
@@ -33,6 +34,7 @@ const MatchSuccessModal = ({
   navigateToPrevScreen,
   navigateToChatScreen,
   routeParams,
+  forShortcut = false,
 }: Props) => {
   const { data: availableItems } = useFetchAvailableItems();
   const { data: dob = '' } = useUserDetailsQuery({
@@ -85,11 +87,11 @@ const MatchSuccessModal = ({
   useEffect(() => {
     // Start the progress animation
     progress.value = withTiming(0, { duration: 4000 }, (isFinished) => {
-      if (isFinished && chatRoomExists) {
+      if (isFinished && chatRoomExists && !forShortcut) {
         runOnJS(navigateToChatScreen)();
       }
     });
-  }, [progress, chatRoomExists, navigateToChatScreen]);
+  }, [progress, chatRoomExists, navigateToChatScreen, forShortcut]);
 
   useEffect(() => {
     // Check chatroom existence
@@ -158,13 +160,15 @@ const MatchSuccessModal = ({
               />
             </Show>
           </View>
-          <ProgressBar
-            backgroundColor={colors.common.white}
-            borderRadius={0}
-            isDamped={false}
-            progress={progress}
-            variant="xs"
-          />
+          <Show when={!forShortcut}>
+            <ProgressBar
+              backgroundColor={colors.common.white}
+              borderRadius={0}
+              isDamped={false}
+              progress={progress}
+              variant="xs"
+            />
+          </Show>
         </View>
         <Show when={routeParams.action === 'superlike'}>
           <View
@@ -188,7 +192,6 @@ const MatchSuccessModal = ({
               variant={routeParams.variant}
             />
           </AnimatedRings>
-
           <View style={styles.contentWrapper}>
             <StyledText style={styles.caption} variant="h4">
               {`Don't let your ${
@@ -220,6 +223,29 @@ const MatchSuccessModal = ({
               </StyledText>
             </View>
           </View>
+          <Show when={forShortcut}>
+            <View
+              style={{
+                alignSelf: 'center',
+                marginBottom: 20,
+              }}
+            >
+              <PrimaryButton
+                label="Start Chatting"
+                size="lg"
+                icon={
+                  <FastImage
+                    source={require('@images/common/chat-icon-white.webp')}
+                    style={{
+                      height: 20,
+                      aspectRatio: 1,
+                    }}
+                  />
+                }
+                onPress={navigateToChatScreen}
+              />
+            </View>
+          </Show>
         </View>
       </View>
     </ScreenFrame>

@@ -1,8 +1,8 @@
 import { AnalyticsManager, EventEnum } from '@managers';
-import { PrimaryButton, Show, StyledText, TextField } from '@components';
 import { Logger, getDeviceKey } from '@utils';
 import { LoginFormRef, PhoneNumberNavProp } from '../../types';
 import { Platform, Pressable, View } from 'react-native';
+import { PrimaryButton, Show, StyledText, TextField } from '@components';
 import { forwardRef, useCallback, useImperativeHandle, useState } from 'react';
 import {
   signInFirebaseWithApple,

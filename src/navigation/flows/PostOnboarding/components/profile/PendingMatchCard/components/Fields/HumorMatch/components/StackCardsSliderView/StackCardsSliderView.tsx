@@ -262,6 +262,14 @@ const StackCardsSliderView = ({
         const isTopCard = topCardId === cardContent;
         const shouldShowProgress = cards.length > 1 && isTopCard && startTyping;
         const shouldShowTyping = isTopCard && startTyping;
+  const renderedCards = useMemo(
+    () =>
+      cardIndices.map((index) => {
+        const backgroundColor = bgColorRef.current || cardColors[index];
+        const cardContent = cards[index];
+        const isTopCard = topCardId === cardContent;
+        const shouldShowProgress = cards.length > 1 && isTopCard && startTyping;
+        const shouldShowTyping = isTopCard && startTyping;
 
         const cardStyle = [
           styles.card,

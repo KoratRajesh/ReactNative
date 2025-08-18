@@ -56,6 +56,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     memes,
     startTime,
     profileID,
+    userProfile,
   } = route.params;
   const { data: availableItems, checkForSubscriptionOfferEligibility } =
     useFetchAvailableItems();
@@ -153,6 +154,8 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   const localMatch = useMemo(() => {
     if (matchList && matchList.length > 0) {
       return matchList[0];
+    } else if (userProfile) {
+      return userProfile;
     } else if (profileID) {
       const twoXMemePendingMatchs =
         queryClient.getQueryData<TwoXMemeMatchQueryData>(
@@ -165,7 +168,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       return selectedProfile;
     }
     return null;
-  }, [matchList, profileID, queryClient]);
+  }, [matchList, userProfile, profileID, queryClient]);
 
   const povList = useMemo(() => {
     const povArray = localMatch?.matchCompatibility?.pov ?? [];
@@ -490,7 +493,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         nudgeShown: compData?.meta?.nudgeShown ?? false,
       },
 
-      screenType: 'PENDING_MATCH',
+      screenType: userProfile !== undefined ? 'SHORTCUT' : 'PENDING_MATCH',
       screenTimeMs: timeSpent,
       popularProfileNudgeMeta: {
         nudgedFor: complimentedFromPopularNudge ? 'COMPLIMENT' : 'NA',
@@ -584,6 +587,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           >
             <RenderedCompliment
               profileID={profileID}
+              userProfile={userProfile}
               initialParams={{
                 index,
                 section: selectedSection,
@@ -615,6 +619,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         onDismiss={onDismissSuccessModal}
       >
         <SchmoozedYouSheet
+          forShortcut={userProfile !== undefined}
           metaText={`Compliment sent! It’s their turn now :)`}
           name={localMatch ? localMatch.otherUserProfile.firstName : ''}
           userId={localMatch.otherUserProfile.userId}

@@ -1,6 +1,6 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Divider, Show, StyledText } from '@components';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Platform, Pressable, ScrollView, View } from 'react-native';
 import { colors, newColors } from '@foundation';
 import { useCallback, useMemo } from 'react';
 
@@ -9,7 +9,7 @@ import { NavigationProp } from '../../types';
 import PremiumChip from '../PremiumChip';
 import ProductChip from '../ProductChip';
 import styles from './styles';
-import { useFetchAvailableItems } from '@hooks';
+import { useFetchAvailableItems, usePaginatedShortcutMatchQuery } from '@hooks';
 import { useNavigation } from '@react-navigation/native';
 
 const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
@@ -30,10 +30,10 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
     const chips = [
       {
         id: 0,
-        label: `${Math.max(data.itemsAvailable.superlike, 0)} left`,
-        source: require('@images/user-profile/SuperlikeCircle.webp'),
-        groupType: 'SUPERLIKE',
-        isVisible: data.itemsAvailable.superlike > 0,
+        groupType: 'SHORTCUT_PROFILE',
+        label: `${Math.max(data.itemsAvailable.shortcutProfile, 0)} left`,
+        source: require('@images/shortcut/purchase-shortcut.webp'),
+        isVisible: data.itemsAvailable.shortcutProfile > 0,
       },
       {
         id: 1,
@@ -44,13 +44,20 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
       },
       {
         id: 2,
+        label: `${Math.max(data.itemsAvailable.superlike, 0)} left`,
+        source: require('@images/user-profile/SuperlikeCircle.webp'),
+        groupType: 'SUPERLIKE',
+        isVisible: data.itemsAvailable.superlike > 0,
+      },
+      {
+        id: 3,
         groupType: 'TWO_X_MEMES',
         label: twoXMemes,
         source: require('@images/user-profile/two-x-profile.webp'),
         isVisible: data.itemsAvailable.twoXMemes > 0,
       },
       {
-        id: 3,
+        id: 4,
         groupType: 'READ_RECEIPT',
         label: `${Math.max(data.itemsAvailable.readReceipt, 0)} left`,
         source: require('@images/common/read-receipt-icon.webp'),
@@ -60,8 +67,18 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
     return chips;
   }, [data]);
 
+  const { data: profilesList } = usePaginatedShortcutMatchQuery();
+  const shortcutProducts: string[] = useMemo(() => {
+    const data = profilesList?.pages;
+    if (!data) return [];
+    const skuList = data[data.length - 1].shortcutProducts;
+    return Platform.OS === 'ios' ? skuList.ios : skuList.android;
+  }, [profilesList]);
+
   const navigateToPricing = useCallback(
     (groupType) => {
+      if (groupType === 'SHORTCUT_PROFILE' && shortcutProducts.length === 0)
+        return;
       navigation.navigate('Monetization', {
         screen: 'Pricing',
         params: {
@@ -81,7 +98,7 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
         },
       });
     },
-    [navigation, onSuccess]
+    [navigation, onSuccess, shortcutProducts.length]
   );
 
   const renderProductChips = chipsData.map((chip) => (
@@ -102,8 +119,25 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
         showsHorizontalScrollIndicator={false}
         style={{ alignSelf: 'center' }}
       >
+        {shortcutProducts.length > 0 &&
+        (data?.itemsAvailable.shortcutProfile ?? 0) === 0 ? (
+          <PremiumChip
+            forShortcut
+            onPress={() => {
+              navigation.navigate('Monetization', {
+                screen: 'Pricing',
+                params: {
+                  groupType: 'SHORTCUT_PROFILE',
+                  isSwipeable: false,
+                  source: 'Profile Landing Page',
+                },
+              });
+            }}
+          />
+        ) : null}
         {!hasPremium ? (
           <PremiumChip
+            forShortcut={false}
             onPress={() => {
               navigation.navigate('Monetization', {
                 screen: 'Pricing',

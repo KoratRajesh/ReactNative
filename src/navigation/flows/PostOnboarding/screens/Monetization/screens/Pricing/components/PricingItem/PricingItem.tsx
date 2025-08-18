@@ -37,6 +37,11 @@ const selectionText = {
     metaText: '',
     highlightedText: '',
   },
+  SHORTCUT_PROFILE: {
+    title: 'Select a quantity',
+    metaText: '',
+    highlightedText: '',
+  },
 };
 /**
  * TODO: Current offer display logic is hardcoded for Valentine's campaign.
