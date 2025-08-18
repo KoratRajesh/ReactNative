@@ -795,7 +795,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       if (
         shortcutProfile !== undefined &&
         !shortcutNudgeRef.current &&
-        !showShortcutNudgeModal
+        !showShortcutNudgeModal &&
+        (type === 'schmooze' || type === 'snooze')
       ) {
         onOpenShortcutModal();
         return;
