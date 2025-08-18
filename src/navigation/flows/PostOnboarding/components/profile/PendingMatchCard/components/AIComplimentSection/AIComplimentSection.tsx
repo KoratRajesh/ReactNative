@@ -141,7 +141,12 @@ const AIComplimentSection = ({
           borderRadius: 16,
         }}
       >
-        <BlurView intensity={100} style={styles.blurContainer} tint="default">
+        <BlurView
+          experimentalBlurMethod="dimezisBlurView"
+          intensity={100}
+          style={styles.blurContainer}
+          tint="default"
+        >
           {!isRefetching && (
             <View
               style={{
@@ -287,6 +292,7 @@ const AIComplimentSection = ({
                 aksjdh askjdh askjdh kash daskjh dk
               </StyledText>
               <BlurView
+                experimentalBlurMethod="dimezisBlurView"
                 intensity={20}
                 style={{
                   position: 'absolute',

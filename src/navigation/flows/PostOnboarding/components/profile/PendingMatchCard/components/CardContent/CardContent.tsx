@@ -437,6 +437,7 @@ const CardContent = ({
           </PaddedWrapper>
         </Show>
         {otherUserProfile.gender === 'Female' &&
+        userDetails?.gender === 'Male' &&
         (config?.isAiComplimentEnabled ?? false) ? (
           <AIComplimentSection
             isVerified={otherUserProfile.isProfileVerified}

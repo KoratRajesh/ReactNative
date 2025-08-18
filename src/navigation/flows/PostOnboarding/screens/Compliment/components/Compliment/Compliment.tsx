@@ -86,11 +86,12 @@ const Compliment = ({ onPressSend }: Props) => {
   useEffect(() => {
     if (inputText) {
       setComplimentText(inputText.text);
+      complimentTextSetter(inputText.text);
       queryClient.setQueryData(QueryKeyGenerator.PopulateChatInput(), () => {
         return null;
       });
     }
-  }, [inputText, queryClient]);
+  }, [complimentTextSetter, inputText, queryClient]);
 
   return (
     <View style={styles.wrapper}>
