@@ -4,7 +4,7 @@ import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 const styles = StyleSheet.create({
   closeButton: {
     backgroundColor: colors.background.tidalGreen,
-    borderColor: colors.primary.yaleBlue,
+    borderColor: colors.greenShades.greenDull2,
     borderRadius: borderRadii.full,
     borderWidth: borderWidths.thick,
     bottom: 6,
@@ -16,10 +16,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[3],
+    justifyContent: 'center',
     paddingBottom: dimensions[3],
     paddingHorizontal: dimensions[5],
   },
-  image: { flex: 1 },
+  image: StyleSheet.absoluteFillObject,
   topHearts: {
     height: dimensions[18],
     position: 'absolute',

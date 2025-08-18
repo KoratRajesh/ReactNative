@@ -1,19 +1,20 @@
-import type { ReactNode } from 'react';
-import { View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   withTiming,
 } from 'react-native-reanimated';
-
-import styles from './styles';
+import type { BulletProps, Props } from './types';
 import { colors, dimensions } from '@foundation';
 
-import type { BulletProps, Props } from './types';
+import type { ReactNode } from 'react';
+import { View } from 'react-native';
+import styles from './styles';
+
 const whiteOpacityColor = 'rgba(255,255,255,0.32)';
 
 const Bullets = ({
   activeIndex,
   count,
+  disabledColor = whiteOpacityColor,
   color = colors.common.black,
 }: Props) => {
   const renderedBullets: ReactNode[] = [];
@@ -23,6 +24,7 @@ const Bullets = ({
         key={index}
         activeIndex={activeIndex}
         color={color}
+        disabledColor={disabledColor}
         index={index}
       />
     );
@@ -35,10 +37,11 @@ const Bullet = ({
   activeIndex,
   index,
   color = colors.common.white,
+  disabledColor = whiteOpacityColor,
 }: BulletProps) => {
   const style = useAnimatedStyle(() => {
     const isActive = activeIndex.value === index;
-    const backgroundColor = isActive ? color : whiteOpacityColor;
+    const backgroundColor = isActive ? color : disabledColor;
 
     return {
       backgroundColor: withTiming(backgroundColor),

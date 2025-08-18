@@ -121,6 +121,7 @@ const transformProductData = (product: ProductsRaw) => {
       subscription: transformCardMeta(product.card_meta.subscription),
       superlike: transformCardMeta(product.card_meta.superlike),
       twoXMemes: transformCardMeta(product.card_meta.two_x_memes),
+      shortcutProfile: transformCardMeta(product.card_meta.shortcut_profile),
     },
   };
   const groupedData = groupBy(

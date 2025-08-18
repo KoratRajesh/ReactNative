@@ -1,5 +1,5 @@
 import { SectionType } from '../../types';
-import { MatchUgcMemes } from '@api/v3/matches/types';
+import { MatchProfile, MatchUgcMemes } from '@api/v3/matches/types';
 
 export type Props = {
   initialParams: {
@@ -8,4 +8,5 @@ export type Props = {
     memes?: MatchUgcMemes[];
   };
   profileID?: number;
+  userProfile?: MatchProfile;
 };

@@ -8,7 +8,14 @@ import type {
 } from '@types';
 import { Linking, Platform, Pressable, View } from 'react-native';
 import { PlayIcon, Show, StyledText } from '@components';
-import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import React, {
+  ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
 import { useAuth, useLinkPreviewData } from '@hooks';
 
@@ -66,6 +73,7 @@ const BubbleContent = ({
 }: Props) => {
   // TODO: Handle messages based on `sendStatus` key.
   let renderedMessage: ReactNode | null = null;
+  const realm = useRealm();
 
   const [imageSize, setImageSize] = useState<{ height: number; width: number }>(
     { height: 0, width: 0 }
@@ -83,53 +91,56 @@ const BubbleContent = ({
   });
 
   // Function to split and highlight text
-  const highlightText = (text: string) => {
-    // Regular expressions for email and phone number
+  const highlightText = useCallback(
+    (text: string) => {
+      // Regular expressions for email and phone number
 
-    const phoneRegex = /\b(?:\d{1,3}[-.]?){2,}\d{4,}\b/g;
-    const emailRegex = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z|a-z]{2,}\b/gi;
-    // Find all matches
+      const phoneRegex = /\b(?:\d{1,3}[-.]?){2,}\d{4,}\b/g;
+      const emailRegex = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z|a-z]{2,}\b/gi;
+      // Find all matches
 
-    const phoneMatches = text.match(phoneRegex) || [];
-    const emailMatches = text.match(emailRegex) || [];
-    // Combine matches and sort by index
-    const allMatches = [...emailMatches, ...phoneMatches].sort(
-      (a, b) => text.indexOf(a) - text.indexOf(b)
-    );
-
-    // Split text into segments
-    let lastIndex = 0;
-    const segments = [] as React.JSX.Element[];
-
-    allMatches.forEach((match) => {
-      const offset = text.indexOf(match, lastIndex);
-      segments.push(
-        <StyledText variant="b2-m">{text.slice(lastIndex, offset)}</StyledText>
+      const phoneMatches = text.match(phoneRegex) || [];
+      const emailMatches = text.match(emailRegex) || [];
+      // Combine matches and sort by index
+      const allMatches = [...emailMatches, ...phoneMatches].sort(
+        (a, b) => text.indexOf(a) - text.indexOf(b)
       );
-      segments.push(
-        <Pressable
-          onPress={() => {
-            if (match.match(phoneRegex)) {
-              if (isCommunityChat) return;
-              Linking.openURL(`tel:${match}`);
-            }
-          }}
-        >
-          <StyledText key={offset} style={styles.highlighted} variant="b2-m">
-            {match}
+
+      // Split text into segments
+      let lastIndex = 0;
+      const segments = [] as React.JSX.Element[];
+
+      allMatches.forEach((match) => {
+        const offset = text.indexOf(match, lastIndex);
+        segments.push(
+          <StyledText variant="b2-m">
+            {text.slice(lastIndex, offset)}
           </StyledText>
-        </Pressable>
+        );
+        segments.push(
+          <Pressable
+            onPress={() => {
+              if (match.match(phoneRegex)) {
+                if (isCommunityChat) return;
+                Linking.openURL(`tel:${match}`);
+              }
+            }}
+          >
+            <StyledText key={offset} style={styles.highlighted} variant="b2-m">
+              {match}
+            </StyledText>
+          </Pressable>
+        );
+        lastIndex = offset + match.length;
+      });
+
+      segments.push(
+        <StyledText variant="b2-m">{text.slice(lastIndex)}</StyledText>
       );
-      lastIndex = offset + match.length;
-    });
-
-    segments.push(
-      <StyledText variant="b2-m">{text.slice(lastIndex)}</StyledText>
-    );
-    return segments;
-  };
-
-  const realm = useRealm();
+      return segments;
+    },
+    [isCommunityChat]
+  );
 
   const messageObject = realm
     .objects('ChatMessageMedia')
@@ -137,11 +148,6 @@ const BubbleContent = ({
 
   const getUrlWithoutCloudinary = useCallback((url: string) => {
     return url;
-    return url.includes('cloudinary')
-      ? `https://drogon.schmooze.tech/v1/third-party/s3/cloudinary-ex/?source=chat&url=${encodeURIComponent(
-          url
-        )}`
-      : url;
   }, []);
 
   const handleImageLoad = useCallback(
@@ -165,10 +171,6 @@ const BubbleContent = ({
           resizeMode="cover"
           source={{
             uri: `data:image/png;base64,${messageContent.base64}`,
-            headers:
-              Platform.OS == 'android'
-                ? { Authorization: authToken ?? '' }
-                : {},
           }}
           style={
             imageSize.height > 0 && aspectRatio !== 0
@@ -184,7 +186,7 @@ const BubbleContent = ({
         />
       );
     },
-    [authToken]
+    []
   );
 
   const renderFastImage = useCallback(
@@ -214,6 +216,27 @@ const BubbleContent = ({
     },
     [getUrlWithoutCloudinary]
   );
+  const isSentBySelf = useMemo(
+    () => message.senderId === selfId,
+    [message.senderId, selfId]
+  );
+  const isReplyVisible = useMemo(
+    () =>
+      message.type === 'mediaReply' ||
+      (message.type === 'textReply' && !message.reply.isDeleted) ||
+      message.type === 'povReply',
+    [message]
+  );
+  const repliedToMessageSenderName = useMemo(() => {
+    if (!isReplyVisible) return '';
+    return message.type === 'povReply'
+      ? 'Schmooze'
+      : message.reply.senderId === selfId
+      ? 'You'
+      : message.reply.senderMeta
+      ? message.reply.senderMeta.handle
+      : otherUserName;
+  }, [isReplyVisible, message, selfId, otherUserName]);
 
   useEffect(() => {
     if (messageObject.length > 0 && !imageSizeRead.current) {
@@ -227,32 +250,44 @@ const BubbleContent = ({
     }
   }, [messageObject]);
 
-  const saveImageSizeToDb = ({ height, width }) => {
-    realm.write(() => {
-      realm.create(
-        'ChatMessageMedia',
-        {
-          messageId: message.messageId,
-          height,
-          width,
-        },
-        UpdateMode.Never
-      );
-    });
-  };
+  const saveImageSizeToDb = useCallback(
+    ({ height, width }) => {
+      realm.write(() => {
+        realm.create(
+          'ChatMessageMedia',
+          {
+            messageId: message.messageId,
+            height,
+            width,
+          },
+          UpdateMode.Never
+        );
+      });
+    },
+    [message.messageId, realm]
+  );
 
-  const onLinkClick = async (url, text) => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.Chatroom,
-      eventName: 'Message link clicked',
-      properties: {
-        url,
-        text,
-      },
-    });
-    if (isCommunityChat) return;
-    await Linking.openURL(url);
-  };
+  const onLinkClick = useCallback(
+    async (url, text) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.Chatroom,
+        eventName: 'Message link clicked',
+        properties: {
+          url,
+          text,
+        },
+      });
+      if (isCommunityChat) return;
+      await Linking.openURL(url);
+    },
+    [isCommunityChat]
+  );
+  const onPressReplyPOV = useCallback(() => {
+    if (message.type !== 'povReply') return;
+    const povMessageId =
+      message.type === 'povReply' ? message.meta.povMessageId : '';
+    onPressPOVReply(povMessageId, message.meta.memeIndex);
+  }, [message, onPressPOVReply]);
 
   if (message.type === 'clickableLink') {
     renderedMessage = (
@@ -1003,29 +1038,6 @@ const BubbleContent = ({
     }
   }
 
-  const isSentBySelf = message.senderId === selfId;
-
-  let repliedToMessageSenderName = '';
-  const isReplyVisible =
-    message.type === 'mediaReply' ||
-    (message.type === 'textReply' && !message.reply.isDeleted) ||
-    message.type === 'povReply';
-  if (isReplyVisible) {
-    repliedToMessageSenderName =
-      message.type === 'povReply'
-        ? 'Schmooze'
-        : message.reply.senderId === selfId
-        ? 'You'
-        : message.reply.senderMeta
-        ? message.reply.senderMeta.handle
-        : otherUserName;
-  }
-  const onPressReplyPOV = () => {
-    if (message.type !== 'povReply') return;
-    const povMessageId =
-      message.type === 'povReply' ? message.meta.povMessageId : '';
-    onPressPOVReply(povMessageId, message.meta.memeIndex);
-  };
   return (
     <View style={styles.contentWrapper}>
       <Show when={isReplyVisible}>

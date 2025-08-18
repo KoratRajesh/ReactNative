@@ -1,3 +1,9 @@
+import { ScrollIndicator, Show } from '@components';
+import {
+  useOtherUserDetailsQuery,
+  usePromptNudge,
+  useScrollPercent,
+} from '@hooks';
 import {
   BasicUserDetails,
   ProfilePicTile,
@@ -15,21 +21,15 @@ import {
   UgcMemesField,
 } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields';
 import type { CardWithDataProps, Props } from './types';
-import { ScrollIndicator, Show } from '@components';
-import {
-  useOtherUserDetailsQuery,
-  usePromptNudge,
-  useScrollPercent,
-} from '@hooks';
 
-import Animated from 'react-native-reanimated';
-import AnimatedLottieView from 'lottie-react-native';
-import { View } from 'react-native';
 import { dimensions } from '@foundation';
 import { getAge } from '@utils';
+import AnimatedLottieView from 'lottie-react-native';
+import { useCallback, useMemo, useState } from 'react';
+import { LayoutChangeEvent, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { getHasData } from '../../utils';
 import styles from './styles';
-import { useMemo, useState } from 'react';
 
 const Card = ({ userId }: CardWithDataProps) => {
   const { data } = useOtherUserDetailsQuery({ userId });
@@ -71,32 +71,41 @@ const CardContent = ({ userData }: Props) => {
       const notVisible = povCardDimensions.y + povCardDimensions.height * 0.7;
       const minHeight = povCardDimensions.height * 0.65;
       if (offsetY > notVisible) {
-        setIsPovCardVisible(false);
+        !!isPovCardVisible && setIsPovCardVisible(false);
       } else if (contentHeight + offsetY > minHeight + povCardDimensions.y) {
-        setIsPovCardVisible(true);
+        !isPovCardVisible && setIsPovCardVisible(true);
       } else {
-        setIsPovCardVisible(false);
+        !!isPovCardVisible && setIsPovCardVisible(false);
       }
     },
   });
-  const variant = 'blue';
-  const isBFF = matchDetails.isBffMatch;
-  const profession = {
-    Work: otherUserProfile.work,
-    College: otherUserProfile.school,
-    'Languages I know': otherUserProfile.languages?.join(', '),
-    occupationalStatus: otherUserProfile.occupationalStatus,
-  };
-  const moreSections = {
-    datingIntentions: otherUserProfile.datingIntentions,
-    religiousBelief: otherUserProfile.religiousBelief,
-    height: otherUserProfile.height,
-    drinkingHabit: otherUserProfile.drinkingHabit,
-    smokingHabit: otherUserProfile.smokingHabit,
-  };
-  const hasValueNotUndefined = (
-    obj: Record<string, string | undefined>
-  ): boolean => Object.values(obj).some((value) => value != null);
+  const variant = useMemo(() => 'blue', []);
+  const isBFF = useMemo(() => matchDetails.isBffMatch, [matchDetails]);
+  const profession = useMemo(
+    () => ({
+      Work: otherUserProfile.work,
+      College: otherUserProfile.school,
+      'Languages I know': otherUserProfile.languages?.join(', '),
+      occupationalStatus: otherUserProfile.occupationalStatus,
+    }),
+    [otherUserProfile]
+  );
+  const moreSections = useMemo(
+    () => ({
+      datingIntentions: otherUserProfile.datingIntentions,
+      religiousBelief: otherUserProfile.religiousBelief,
+      height: otherUserProfile.height,
+      drinkingHabit: otherUserProfile.drinkingHabit,
+      smokingHabit: otherUserProfile.smokingHabit,
+    }),
+    [otherUserProfile]
+  );
+  const hasValueNotUndefined = useMemo(
+    () =>
+      (obj: Record<string, string | undefined>): boolean =>
+        Object.values(obj).some((value) => value != null),
+    []
+  );
 
   const { getDynamicMessage, shouldShowPromptNudge } = usePromptNudge({
     beforeMatch: false,
@@ -110,6 +119,17 @@ const CardContent = ({ userData }: Props) => {
     [getDynamicMessage]
   );
   const hasMoreSections = hasValueNotUndefined(moreSections);
+  const _setPovCardDimensions = useCallback((e: LayoutChangeEvent) => {
+    povCardDimensions.height !== e.nativeEvent.layout.height ||
+      (povCardDimensions.y !== e.nativeEvent.layout.y &&
+        setPovCardDimensions(e.nativeEvent.layout));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const _setContentHeight = useCallback((e: LayoutChangeEvent) => {
+    e.nativeEvent.layout.height !== contentHeight &&
+      setContentHeight(e.nativeEvent.layout.height);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return isBFF ? (
     <View style={styles.wrapper}>
       <PaddedWrapper>
@@ -143,7 +163,7 @@ const CardContent = ({ userData }: Props) => {
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
         style={styles.card}
-        onLayout={(e) => setContentHeight(e.nativeEvent.layout.height)}
+        onLayout={_setContentHeight}
         onScroll={updateScrollPercent}
       >
         <PaddedWrapper>
@@ -173,7 +193,7 @@ const CardContent = ({ userData }: Props) => {
 
         {/* TODO: Add "X factor card" card, give dummy values later */}
         <Show when={matchCompatibility.showCard}>
-          <View onLayout={(e) => setPovCardDimensions(e.nativeEvent.layout)}>
+          <View onLayout={_setPovCardDimensions}>
             <HumorMatchCard
               humorScore={matchDetails.humorMatchPercentage.toString()}
               isPovCardVisible={isPovCardVisible}

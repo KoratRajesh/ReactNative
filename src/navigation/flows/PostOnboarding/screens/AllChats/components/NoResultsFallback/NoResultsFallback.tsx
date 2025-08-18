@@ -5,6 +5,7 @@ import FastImage from '@d11/react-native-fast-image';
 import { StyledText } from '@components';
 
 import styles from './styles';
+import React from 'react';
 
 const NoResultsFallback = () => {
   return (
@@ -18,4 +19,4 @@ const NoResultsFallback = () => {
   );
 };
 
-export default NoResultsFallback;
+export default React.memo(NoResultsFallback);

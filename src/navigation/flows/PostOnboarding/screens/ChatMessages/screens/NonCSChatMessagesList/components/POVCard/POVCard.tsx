@@ -1,18 +1,18 @@
-import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
-import { Dimensions, Keyboard, Pressable, View } from 'react-native';
 import { BottomSheet, BottomSheetRef, Show, StyledText } from '@components';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Dimensions, Keyboard, Pressable, View } from 'react-native';
+import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 
 // import CompatibleCategories from './CompatibleCategories';
 import FastImage, { Source } from '@d11/react-native-fast-image';
 import LottieView from 'lottie-react-native';
 // import MemeCarousel from './MemeCarousel';
-import Pagination from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components/Pagination';
-import { InfoCardType, MatchInfoProps, POVInfoProps, Props } from './types';
 import { colors } from '@foundation';
-import styles from './styles';
 import { useUserDetailsQuery } from '@hooks';
 import { PovCardsPreview } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields/HumorMatch/components';
+import Pagination from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components/Pagination';
+import styles from './styles';
+import { InfoCardType, MatchInfoProps, POVInfoProps, Props } from './types';
 
 const POVCard = ({
   humorScore,
@@ -104,121 +104,91 @@ const POVInfoCard = ({
     return modifiedList.filter((item) => item.cardType === 'schmooze_predicts');
   }, [povDetails, version]);
 
-  const renderItem = ({ item: povItem }) => {
-    return (
-      <Pressable style={styles.povItemWrap} onPress={onTapPOVCard}>
-        <StyledText style={styles.insightText}>{povItem.prompt}</StyledText>
-      </Pressable>
-    );
-  };
-
-  const closePreview = () => {
-    bottomSheetRef.current?.dismiss();
-  };
-
-  const onTapPOVCard = () => {
+  const onTapPOVCard = useCallback(() => {
     if (listToRender.length > 0) {
       if (Keyboard.isVisible()) {
         Keyboard.dismiss();
       }
       bottomSheetRef.current?.present();
     }
-  };
+  }, [listToRender]);
+
+  const renderItem = useCallback(
+    ({ item: povItem }) => {
+      return (
+        <Pressable style={styles.povItemWrap} onPress={onTapPOVCard}>
+          <StyledText style={styles.insightText}>{povItem.prompt}</StyledText>
+        </Pressable>
+      );
+    },
+    [onTapPOVCard]
+  );
+
+  const closePreview = useCallback(() => {
+    bottomSheetRef.current?.dismiss();
+  }, []);
+
+  const headerText = useMemo(
+    () => (listToRender.length > 0 ? "HERE'S HOW BOTH VIBE!" : 'VIBE MATCH!'),
+    [listToRender.length]
+  );
+
+  const fallbackText = useMemo(
+    () => `You both are ${humorScore}% vibe matched!`,
+    [humorScore]
+  );
+
+  const aiSparkSource = useMemo(
+    () => require('@assets/images/chat-screen/ai-spark.webp'),
+    []
+  );
+
+  const carouselWidth = useMemo(() => Dimensions.get('screen').width - 40, []);
 
   return (
     <>
       <Pressable style={styles.card} onPress={onTapPOVCard}>
         <View style={styles.header}>
-          <FastImage
-            source={require('@assets/images/chat-screen/ai-spark.webp')}
-            style={{ height: 12, aspectRatio: 1 }}
-          />
+          <FastImage source={aiSparkSource} style={styles.sparkIcon} />
           <StyledText style={styles.povHeaderText} variant="b2-m">
-            {listToRender.length > 0 ? `HERE’S HOW BOTH VIBE!` : 'VIBE MATCH!'}
+            {headerText}
           </StyledText>
-          <FastImage
-            source={require('@assets/images/chat-screen/ai-spark.webp')}
-            style={{ height: 12, aspectRatio: 1 }}
-          />
+          <FastImage source={aiSparkSource} style={styles.sparkIcon} />
         </View>
         <Show
           when={listToRender.length > 0}
           fallback={
-            <View style={{ paddingTop: 16 }}>
-              <StyledText>{`You both are ${
-                humorScore + '% '
-              }vibe matched!`}</StyledText>
+            <View style={styles.fallbackContainer}>
+              <StyledText>{fallbackText}</StyledText>
             </View>
           }
         >
-          <>
-            <View style={styles.carouselWrap}>
-              <Carousel
-                ref={carouselRef}
-                // data={version === 0 ? ['1'] : ['1', '2']}
-                // enabled={version !== 0}
-                vertical
-                autoPlay={listToRender.length > 1}
-                autoPlayInterval={3000}
-                data={listToRender}
-                enabled={false}
-                height={52}
-                renderItem={renderItem}
-                width={Dimensions.get('screen').width - 40}
-                onSnapToItem={(index) => setCurrentIndex(index)}
-              />
-            </View>
-            {/* {listToRender?.length > 1 && (
-              <View
-                style={{
-                  flexDirection: 'row',
-                  gap: 4,
-                  alignContent: 'center',
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  marginTop: 8,
-                }}
-              >
-                {Array.from({ length: listToRender.length }, (_, k) => k).map(
-                  (num, i) => (
-                    <Pagination
-                      key={num}
-                      backgroundColor={colors.primary.yaleBlue}
-                      currentIndex={currentIndex}
-                      index={i}
-                    />
-                  )
-                )}
-              </View>
-            )} */}
-            <View style={styles.divider} />
-            <Pressable
-              onPress={() => {
-                // onOpenFullScreen();
-                onTapPOVCard();
-              }}
-            >
-              <LottieView
-                autoPlay
-                renderMode="HARDWARE"
-                resizeMode="cover"
-                source={require('@lottie/match-recommendation/memes-in-common.json')}
-                style={styles.lottie}
-              />
-            </Pressable>
-          </>
+          <View style={styles.carouselWrap}>
+            <Carousel
+              ref={carouselRef}
+              vertical
+              autoPlay={listToRender.length > 1}
+              autoPlayInterval={3000}
+              data={listToRender}
+              enabled={false}
+              height={52}
+              renderItem={renderItem}
+              width={carouselWidth}
+              onSnapToItem={setCurrentIndex}
+            />
+          </View>
+          <View style={styles.divider} />
+          <Pressable onPress={onTapPOVCard}>
+            <LottieView
+              autoPlay
+              hardwareAccelerationAndroid
+              renderMode="HARDWARE"
+              resizeMode="cover"
+              source={require('@lottie/match-recommendation/memes-in-common.json')}
+              style={styles.lottie}
+            />
+          </Pressable>
         </Show>
-        {/* <StyledText
-          variant="b2"
-          style={{
-            marginVertical: 12,
-            color: colors.typography.onyx,
-          }}
-        >
-          {currentIndex === 0 && version === 2
-            ? 'Top compatible categories are'
-            : 'Top compatible memes are'}
-        </StyledText> */}
       </Pressable>
       <BottomSheet
         ref={bottomSheetRef}
@@ -232,13 +202,13 @@ const POVInfoCard = ({
       >
         <PovCardsPreview
           humorScore={humorScore}
-          matchName={''}
+          matchName=""
           matchProfilePhoto={matchProfilePhoto}
-          matchType={'schmooze'}
+          matchType="schmooze"
           povDetails={povDetails}
           selectedIndex={currentIndex}
           showComplimentSection={false}
-          variant={'blue'}
+          variant="blue"
           version={version}
           onClose={closePreview}
           onTapCompliment={() => {}}

@@ -23,4 +23,5 @@ export interface Props {
   onPressCompliment?: () => void;
   show2xBlocker?: boolean;
   profileID?: number;
+  forShortcut?: boolean;
 }

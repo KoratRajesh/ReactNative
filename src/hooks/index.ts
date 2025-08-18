@@ -66,3 +66,5 @@ export { default as useReactionSheetQuery } from './useReactionSheet';
 export * from './customer-support';
 
 export { default as useBehaviourScore } from './useBehaviourScore';
+export { default as useShortcutTabVisible } from './useShortcutTabVisible';
+export { default as useShortcutTooltipNudge } from './useShortcutTooltipNudge';

@@ -12,14 +12,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: dimensions[2],
     paddingVertical: dimensions[1.5],
-    // overflow: 'hidden',
   },
   name: { color: colors.common.white },
   namePronounsWrapper: { gap: dimensions[1] },
   nameWrapper: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: dimensions[1],
+    gap: dimensions[2],
   },
   pronounWrapper: {
     flexDirection: 'row',

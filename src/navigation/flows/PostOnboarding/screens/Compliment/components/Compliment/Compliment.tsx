@@ -1,17 +1,18 @@
-import { TextInput, View } from 'react-native';
 import {
   ComplimentItemData,
   LocalComplimentData,
   useLocalComplimentData,
+  usePopulateChatInputQuery,
 } from '@hooks';
 import { QueryKeyGenerator, debounce } from '@utils';
 import { Show, StyledText } from '@components';
-import { colors } from '@foundation';
+import { TextInput, View } from 'react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { Props } from './types';
 import { SectionType } from '../../types';
 import TextArea from '../TextArea';
+import { colors } from '@foundation';
 import styles from './styles';
 import { useQueryClient } from '@providers';
 
@@ -30,7 +31,7 @@ export const textMap = {
 const Compliment = ({ onPressSend }: Props) => {
   const { data: localComplimentData } = useLocalComplimentData();
   const queryClient = useQueryClient();
-
+  const { data: inputText } = usePopulateChatInputQuery();
   const initialText = useMemo(() => {
     if (!localComplimentData) return '';
     const text = localComplimentData.currentCompliment.complimentDraft;
@@ -81,6 +82,15 @@ const Compliment = ({ onPressSend }: Props) => {
   useEffect(() => {
     setComplimentText(initialText);
   }, [initialText]);
+
+  useEffect(() => {
+    if (inputText) {
+      setComplimentText(inputText.text);
+      queryClient.setQueryData(QueryKeyGenerator.PopulateChatInput(), () => {
+        return null;
+      });
+    }
+  }, [inputText, queryClient]);
 
   return (
     <View style={styles.wrapper}>

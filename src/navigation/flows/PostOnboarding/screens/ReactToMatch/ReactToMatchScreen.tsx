@@ -55,7 +55,7 @@ const snapPercent = ((width + 44 + 65) * 100) / height;
 
 const ReactToMatchScreen = ({ route, navigation }: Props) => {
   const { top } = useSafeAreaInsets();
-  const { indexOfMatch, item: currentMatch } = route.params;
+  const { indexOfMatch, item: currentMatch, from } = route.params;
 
   const ugcRef = useRef<BottomSheetRef>(null);
   const reportProfileRef = useRef<ReportSheetRef>(null);
@@ -237,7 +237,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
         isVerified: currentMatch?.otherUserProfile.isProfileVerified ?? false,
         payload: {
           matchReaction: type,
-          screenType: 'SCHMOOZED_YOU',
+          screenType: from === 'shortcut' ? 'SHORTCUT' : 'SCHMOOZED_YOU',
           status: type,
           userActions: { isSuperliked: type === 'superlike' },
           screenTimeMs: timeSpent,
@@ -249,6 +249,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       currentMatch?.otherUserProfile.isProfileVerified,
       currentMatch?.otherUserProfile.userId,
       currentMatch?.otherUserProfile.userMedia,
+      from,
       mutate,
       queryClient,
       setMatchFeedbackNudge,
@@ -445,6 +446,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
         }}
       >
         <MatchSuccessModal
+          forShortcut={from === 'shortcut'}
           navigateToChatScreen={navigateToChatScreen}
           navigateToPrevScreen={navigateToPrevScreen}
           routeParams={{

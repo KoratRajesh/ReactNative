@@ -26,6 +26,11 @@ const cardData = {
     metaText: 'Know when your messages have been read with Read Receipts.',
     source: require('@images/common/read-receipt-icon.webp'),
   },
+  SHORTCUT_PROFILE: {
+    title: 'Stay up to date',
+    metaText: 'Know when your messages have been read with Read Receipts.',
+    source: require('@images/common/read-receipt-icon.webp'),
+  },
 };
 
 const ConsumableCard = ({ groupType }: Props) => {

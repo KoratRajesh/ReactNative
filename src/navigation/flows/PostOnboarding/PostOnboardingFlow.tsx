@@ -113,11 +113,13 @@ import {
   useInitDataMutation,
   useNotificationChannelQuery,
   useNotificationReadMutation,
+  usePaginatedShortcutMatchQuery,
   usePendingMatches,
   useSchmoozedYouMatchesV2,
   useSendFacebookEventMutation,
   useSendSnapchatEventMutation,
   useSessionStartMutation,
+  useShortcutTooltipNudge,
   useSwiggyRewardRegisterActionMutation,
   useUserDetailsQuery,
   useVerifyPendingAndroidPurchasesMutation,
@@ -148,7 +150,6 @@ import {
 
 import { MemeInsight } from '@api/v2/meme-insights/types';
 import { VerificationState } from '@api/v2/users/profiles/types';
-import FastImage from '@d11/react-native-fast-image';
 import { useDevCycleClient } from '@devcycle/react-native-client-sdk';
 import { setUserIdentifier } from '@embrace-io/react-native';
 import { transformRawChatRoom } from '@hooks/chatData/utils';
@@ -903,7 +904,7 @@ const PostOnboardingFlow = () => {
 
   useEffect(() => {
     const listener = AppState.addEventListener('memoryWarning', () => {
-      FastImage.clearMemoryCache();
+      // FastImage.clearMemoryCache();
     });
     return () => listener.remove();
   }, []);
@@ -2728,6 +2729,8 @@ const PostOnboardingFlow = () => {
                 showModal: true,
                 title: interventionData.modal_meta.title,
               });
+            } else if (interventionData.type === 'SHORTCUT_MATCH') {
+              shortcutActivity(interventionData.subtype === 'CREATED');
             } else if (
               interventionData.type === 'ENGAGEMENT' &&
               interventionData.subtype === 'FREE_COMPLIMENT'
@@ -2892,12 +2895,67 @@ const PostOnboardingFlow = () => {
     []
   );
 
+  //Shortcut Logic Start
+  const { refetch: refetchProfiles } = usePaginatedShortcutMatchQuery();
+  const { startTrackingShortcutTooltip } = useShortcutTooltipNudge();
+
+  const shortcutActivity = async (isForCreate: boolean) => {
+    await refetchProfiles();
+    if (isForCreate) {
+      startTrackingShortcutTooltip();
+      const shortcutIntroCard: MemeSwipeableItem = {
+        id: -16,
+        hasAudio: false,
+        meta: '',
+        score: 0,
+        type: 'image',
+        tags: [],
+        bucket: 'shortcut_intro_card',
+        thumbnailUrl: '',
+        blurhash: '',
+        contentUrl: '',
+        isLastItem: false,
+        shareThumbnailUrl: '',
+        shareUrl: '',
+        isPromo: false,
+      };
+      client.setQueryData(
+        QueryKeyGenerator.SwipeableMemes(),
+        (oldData: SwipeableContentQueryData) => {
+          if (!oldData) return oldData;
+          const updatedList = oldData.list.filter(
+            (item) => item.bucket !== 'shortcut_intro_card'
+          );
+          return {
+            ...oldData,
+            list: [shortcutIntroCard, ...updatedList],
+          };
+        }
+      );
+    }
+  };
+  //Shortcut Logic End
+
   // Behaviour score intervention logic start
   const sendEvent = (event: string) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.BSTrigger,
       eventName: event,
     });
+  };
+
+  const showNudgeShortcutIntervention = () => {
+    setTimeout(() => {
+      client.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showNudgeShortcutIntervention: true,
+          };
+        }
+      );
+    }, 8000);
   };
 
   const { data: scoreData, refetch: updateScore } = useBehaviourScore();
@@ -2908,6 +2966,11 @@ const PostOnboardingFlow = () => {
       interventionData.subtype === 'RAGE_SWIPE_WARNING' ||
       interventionData.subtype === 'UNIDIRECTIONAL_SWIPE_WARNING'
     ) {
+      const showNudge =
+        interventionData.modal_meta.other_meta?.show_shortcut_nudge;
+      if (showNudge) {
+        showNudgeShortcutIntervention();
+      }
       sendEvent(
         interventionData.subtype === 'RAGE_SWIPE_WARNING'
           ? 'rage swipe warning appeared'
@@ -2937,6 +3000,8 @@ const PostOnboardingFlow = () => {
         await updateScore();
       } else if (interventionData.subtype === 'RAGE_SWIPE_DETECTED') {
         await updateScore();
+        const showNudge =
+          interventionData.modal_meta.other_meta?.show_shortcut_nudge;
         client.setQueryData(
           QueryKeyGenerator.Intervention(),
           (data: InterventionQueryData) => {
@@ -2945,6 +3010,7 @@ const PostOnboardingFlow = () => {
               showRushedSwipesDetected: {
                 showIntervention: true,
                 oldScore: oldScore,
+                showShortcutNudge: showNudge,
               },
             };
           }
@@ -3180,6 +3246,7 @@ const PostOnboardingFlow = () => {
           />
         </Modal>
         <Modal
+          statusBarTranslucent
           transparent
           animationType="fade"
           visible={showSchmoozedYouIntroduction}

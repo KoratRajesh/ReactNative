@@ -1,13 +1,12 @@
 import { Alert, Linking, Platform } from 'react-native';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { Logger, QueryKeyGenerator } from '@utils';
 
-import { InitData } from '@types';
 import { LocationPermissionScreen } from './screens';
+import { Logger } from '@utils';
 import type { Props } from './types';
 import { Show } from '@components';
+import { useFetchInitData } from '@hooks';
 import { useLocation } from './hooks';
-import { useQueryClient } from '@providers';
 
 const BlockersFlow = ({ children }: Props) => {
   const {
@@ -15,8 +14,7 @@ const BlockersFlow = ({ children }: Props) => {
     enableLocation,
     isDeviceGpsOn,
   } = useLocation();
-  const client = useQueryClient();
-  const data = client.getQueryData<InitData>(QueryKeyGenerator.InitData());
+  const { data } = useFetchInitData();
   const locationEnableHandler = async () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.LocationBlocker,

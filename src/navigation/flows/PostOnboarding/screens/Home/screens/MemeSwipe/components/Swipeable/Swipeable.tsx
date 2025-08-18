@@ -1,20 +1,19 @@
-import { GestureDetector, Gesture } from 'react-native-gesture-handler';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
 
 import { CardOffsetProvider } from '../../providers';
 
 import {
+  useCardDoubleTapStyle,
   useCardStyle,
   useCardSwipeGesture,
   useCardSwipeStyle,
-  useCardDoubleTapStyle,
 } from '../../hooks';
 
 import styles from './styles';
 
+import { forwardRef, useEffect, useImperativeHandle, useState } from 'react';
 import type { Props } from './types';
-import { useEffect, useState } from 'react';
-import { forwardRef, useImperativeHandle } from 'react';
 
 const ENABLE_SWIPE_DELAY = 3000;
 const Swipeable = forwardRef(

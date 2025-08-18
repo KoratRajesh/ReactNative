@@ -14,6 +14,7 @@ export type NormalPurchasableGroupTypes =
   | 'READ_RECEIPT'
   | 'SUBSCRIPTION'
   | 'SUPERLIKE'
+  | 'SHORTCUT_PROFILE'
   | 'TWO_X_MEMES';
 export type PurchasableGroupTypes =
   | NormalPurchasableGroupTypes
@@ -34,6 +35,7 @@ export interface ProductsRaw {
     compliment?: ProductCardMetaRaw;
     two_x_memes?: ProductCardMetaRaw;
     read_receipt?: ProductCardMetaRaw;
+    shortcut_profile?: ProductCardMetaRaw;
   };
 }
 export type ProductCardMetaRaw = {
@@ -48,6 +50,7 @@ export interface OfferProductsRaw {
     subscription?: CardMetaItemRaw;
     two_x_memes?: CardMetaItemRaw;
     read_receipt?: CardMetaItemRaw;
+    shortcut_profile?: CardMetaItemRaw;
   };
 }
 
