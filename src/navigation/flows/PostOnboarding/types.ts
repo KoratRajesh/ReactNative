@@ -61,6 +61,7 @@ const PostOnboardingFlowRoutes = [
   'MatchProfile',
   'MatchSuccess',
   'MatchSuggestion',
+  'ShortcutMatch',
   'Shared',
   'UserProfile',
   'ProfileVerification',
@@ -139,6 +140,13 @@ type PostOnboardingFlowStackParamList = {
     action: string;
   };
   MatchSuggestion: {
+    type: 'pending' | 'schmooze';
+    parent: 'meme-swipe' | 'match-fue';
+    exhaustionProfileId?: number;
+    onPressSnooze?: () => void;
+    userProfile?: MatchProfile;
+  };
+  ShortcutMatch: {
     type: 'pending' | 'schmooze';
     parent: 'meme-swipe' | 'match-fue';
     exhaustionProfileId?: number;

@@ -1,4 +1,5 @@
 export type Props = {
+  navigateToShortcutNextProfile?: () => void;
   navigateToPrevScreen: () => void;
   navigateToChatScreen: () => void;
   forShortcut?: boolean;

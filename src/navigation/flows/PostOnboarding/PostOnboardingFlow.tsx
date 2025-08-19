@@ -269,6 +269,13 @@ const screenConfig = [
     },
   },
   {
+    name: 'ShortcutMatch',
+    component: SuggestionScreen,
+    options: {
+      gestureEnabled: false,
+    },
+  },
+  {
     name: 'Preferences',
     component: PreferencesScreen,
     options: { gestureEnabled: false },

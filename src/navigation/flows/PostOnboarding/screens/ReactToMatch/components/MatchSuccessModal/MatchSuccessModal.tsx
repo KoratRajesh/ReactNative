@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FastImage from '@d11/react-native-fast-image';
@@ -35,6 +35,7 @@ const MatchSuccessModal = ({
   navigateToChatScreen,
   routeParams,
   forShortcut = false,
+  navigateToShortcutNextProfile,
 }: Props) => {
   const { data: availableItems } = useFetchAvailableItems();
   const { data: dob = '' } = useUserDetailsQuery({
@@ -44,6 +45,7 @@ const MatchSuccessModal = ({
   const isUnderage = age ? age < 18 : false;
 
   const progress = useSharedValue(100);
+  const callNextAction = useRef(false);
 
   const background_gradient =
     routeParams.variant === 'blue'
@@ -87,11 +89,21 @@ const MatchSuccessModal = ({
   useEffect(() => {
     // Start the progress animation
     progress.value = withTiming(0, { duration: 4000 }, (isFinished) => {
-      if (isFinished && chatRoomExists && !forShortcut) {
-        runOnJS(navigateToChatScreen)();
+      if (isFinished) {
+        if (forShortcut && !callNextAction.current) {
+          if (navigateToShortcutNextProfile) navigateToShortcutNextProfile();
+        } else if (chatRoomExists) {
+          runOnJS(navigateToChatScreen)();
+        }
       }
     });
-  }, [progress, chatRoomExists, navigateToChatScreen, forShortcut]);
+  }, [
+    progress,
+    chatRoomExists,
+    navigateToChatScreen,
+    forShortcut,
+    navigateToShortcutNextProfile,
+  ]);
 
   useEffect(() => {
     // Check chatroom existence
@@ -160,15 +172,13 @@ const MatchSuccessModal = ({
               />
             </Show>
           </View>
-          <Show when={!forShortcut}>
-            <ProgressBar
-              backgroundColor={colors.common.white}
-              borderRadius={0}
-              isDamped={false}
-              progress={progress}
-              variant="xs"
-            />
-          </Show>
+          <ProgressBar
+            backgroundColor={colors.common.white}
+            borderRadius={0}
+            isDamped={false}
+            progress={progress}
+            variant="xs"
+          />
         </View>
         <Show when={routeParams.action === 'superlike'}>
           <View
@@ -242,7 +252,10 @@ const MatchSuccessModal = ({
                     }}
                   />
                 }
-                onPress={navigateToChatScreen}
+                onPress={() => {
+                  callNextAction.current = true;
+                  navigateToChatScreen();
+                }}
               />
             </View>
           </Show>

@@ -455,7 +455,7 @@ const ShortcutProfilesScreen = () => {
         indexOfMatch: 0,
       });
     } else {
-      navigation.navigate('MatchSuggestion', {
+      navigation.navigate('ShortcutMatch', {
         type: 'pending',
         parent: 'meme-swipe',
         userProfile: item,
