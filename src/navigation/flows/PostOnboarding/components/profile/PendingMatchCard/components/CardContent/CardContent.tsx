@@ -438,6 +438,7 @@ const CardContent = ({
         </Show>
         {otherUserProfile.gender === 'Female' &&
         userDetails?.gender === 'Male' &&
+        matchType === 'pending' &&
         (config?.isAiComplimentEnabled ?? false) ? (
           <AIComplimentSection
             isVerified={otherUserProfile.isProfileVerified}
@@ -445,8 +446,8 @@ const CardContent = ({
             matchName={otherUserProfile.firstName}
             matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
             matchUserId={otherUserProfile.userId}
-            navigateToComplimentScreen={() => {
-              handleComplimentPress('PHOTO_DUMP');
+            navigateToComplimentScreen={(section) => {
+              handleComplimentPress(section as SectionType);
             }}
           />
         ) : null}
