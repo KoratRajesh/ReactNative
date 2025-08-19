@@ -29,9 +29,10 @@ import { styles } from './styles';
 import { useProfileProgress } from '../../hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
+import { View } from 'react-native';
 
 const AgeFormScreen = ({ navigation }: Props) => {
-  const { top,bottom } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
 
   const { setSuccessStatus, getFailedKeysWithValues, storeStepStatusLocally } =
@@ -174,8 +175,7 @@ const AgeFormScreen = ({ navigation }: Props) => {
   }, []);
 
   return (
-    <KeyboardAdjustableFrame
-    >
+    <KeyboardAdjustableFrame>
       <ScreenFrame screenName="Onboarding" shouldCloseKeyboard={false}>
         <View style={[styles.contentWrapper, contentWrapperStyle]}>
           <ProfileProgressBar progress={3} />
@@ -197,28 +197,28 @@ const AgeFormScreen = ({ navigation }: Props) => {
             setAgeData={setAgeData}
           />
           <View
-          style={{
-            flexDirection: 'row',
-            alignSelf: 'center',
-            gap: 8,
-            position: 'absolute',
-            bottom: 0,
-            left:0,
-            right:0,
-            backgroundColor: colors.common.white,
-            borderRadius: 12,
-            padding: 12,
-            flexWrap: 'wrap',
-          }}
-        >
-          <View style={{flex:1,paddingBottom:bottom}}>
-          <PrimaryButton
-              isDisabled={isDisabled}
-              isLoading={isLoading}
-            label="Continue"
-            onPress={onSubmit}
-          />
-          </View>
+            style={{
+              flexDirection: 'row',
+              alignSelf: 'center',
+              gap: 8,
+              position: 'absolute',
+              bottom: 0,
+              left: 0,
+              right: 0,
+              backgroundColor: colors.common.white,
+              borderRadius: 12,
+              padding: 12,
+              flexWrap: 'wrap',
+            }}
+          >
+            <View style={{ flex: 1, paddingBottom: bottom }}>
+              <PrimaryButton
+                isDisabled={isDisabled}
+                isLoading={isLoading}
+                label="Continue"
+                onPress={onSubmit}
+              />
+            </View>
           </View>
           {/* <View style={styles.buttonContainer}>
             <TopNavIconButton

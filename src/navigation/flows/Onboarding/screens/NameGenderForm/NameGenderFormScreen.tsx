@@ -4,11 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, dimensions } from '@foundation';
 
-import {
-  PrimaryButton,
-  ScreenFrame,
-  StyledText,
-} from '@components';
+import { PrimaryButton, ScreenFrame, StyledText } from '@components';
 import { ProfileProgressBar } from '../../components';
 
 import type { FieldRef, FormFieldRef, Props } from './types';
@@ -26,7 +22,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
 
 const NameGenderFormScreen = ({ navigation }: Props) => {
-  const { top,bottom } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
 
   const { setSuccessStatus, storeStepStatusLocally } =
@@ -119,8 +115,7 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
 
   const isDisabled = (isLoading && !isPaused) || disabled;
   return (
-    <KeyboardAdjustableFrame
-    >
+    <KeyboardAdjustableFrame>
       <ScreenFrame screenName="Onboarding">
         <View style={[styles.contentWrapper, contentWrapperStyle]}>
           <ProfileProgressBar progress={1} />
@@ -142,28 +137,29 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
             </View>
           </View>
           <View
-          style={{
-            flexDirection: 'row',
-            alignSelf: 'center',
-            gap: 8,
-            position: 'absolute',
-            bottom: 0,
-            left:0,
-            right:0,
-            backgroundColor: colors.common.white,
-            borderRadius: 12,
-            padding: 12,
-            flexWrap: 'wrap',
-          }}
-        >
-           <View style={{flex:1,paddingBottom:bottom}}>
-          <PrimaryButton
-            isDisabled={isDisabled}
-            isLoading={!isPaused && isLoading}
-            label="Continue"
-            onPress={onProceed}
-          />
-          </View>
+            style={{
+              flexDirection: 'row',
+              alignSelf: 'center',
+              gap: 8,
+              position: 'absolute',
+              bottom: 0,
+              left: 0,
+              right: 0,
+              backgroundColor: colors.common.white,
+              borderRadius: 12,
+              padding: 12,
+              paddingBottom: 0,
+              flexWrap: 'wrap',
+            }}
+          >
+            <View style={{ flex: 1, paddingBottom: bottom + dimensions[4] }}>
+              <PrimaryButton
+                isDisabled={isDisabled}
+                isLoading={!isPaused && isLoading}
+                label="Continue"
+                onPress={onProceed}
+              />
+            </View>
           </View>
           {/* <View style={styles.buttonContainer}>
             <TopNavIconButton

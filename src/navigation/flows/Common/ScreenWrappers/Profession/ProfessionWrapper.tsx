@@ -7,6 +7,7 @@ import { colors, dimensions } from '@foundation';
 import { ProfileProgressBar } from '@navigation/flows/Onboarding/components';
 import { styles } from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { View } from 'react-native';
 
 const renderProfessions: RenderProfessions = [
   { id: 1, name: 'Studying' },
@@ -22,7 +23,7 @@ const ProfessionWrapper = ({
   onSubmit,
   setSelectedProfession,
 }: Props) => {
-  const { top,bottom } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
   const isNameEmpty = !name.school && !name.work;
   const buttonLabel = isNameEmpty ? 'Skip' : 'Continue';
@@ -51,7 +52,6 @@ const ProfessionWrapper = ({
   });
   return (
     <ScreenFrame screenName="Onboarding">
-
       <View style={[styles.contentWrapper, contentWrapperStyle]}>
         <ProfileProgressBar progress={4} />
         <View style={styles.metaText}>
@@ -65,15 +65,20 @@ const ProfessionWrapper = ({
           name={selectedProfession == 'Studying' ? name.school : name.work}
           selectedProfession={selectedProfession}
           setName={nameSetter}
-          />
+        />
         <Show when={!!selectedProfession}>
-          <View style={[styles.buttonWrapper,{paddingBottom:bottom+dimensions[4]}]}>
+          <View
+            style={[
+              styles.buttonWrapper,
+              { paddingBottom: bottom + dimensions[4] },
+            ]}
+          >
             <PrimaryButton
               isDisabled={isLoading}
               isLoading={!isPaused && isLoading}
               label={buttonLabel}
               onPress={onSubmit}
-              />
+            />
           </View>
         </Show>
       </View>
