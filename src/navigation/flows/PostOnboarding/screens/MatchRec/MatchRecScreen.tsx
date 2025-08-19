@@ -1,5 +1,4 @@
 import * as Haptics from 'expo-haptics';
-
 import {
   BottomModal,
   BottomModalRef,
@@ -43,7 +42,15 @@ import type {
   MatchReaction,
   PurchasableGroupTypes,
 } from '@types';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  lazy,
+  Suspense,
+} from 'react';
 import {
   AppState,
   AppStateStatus,
@@ -53,18 +60,7 @@ import {
   Pressable,
   View,
 } from 'react-native';
-import {
-  ComplimentNudgeSheet,
-  FreeComplimentModal,
-  Get2xprofilesModal,
-  PopularProfileModal,
-  SchmoozedYouSheet,
-  TwoxProfilePurchaseSuccessModal,
-  UgcProfileSheet,
-  VerifiedBottomSheet,
-} from './components';
 import type { MatchWidget, Props } from './types';
-
 import { MatchProfile } from '@api/v3/matches/types';
 import FastImage from '@d11/react-native-fast-image';
 import { TwoXMemeMatchQueryData } from '@hooks/matchData/useTwoXMemePendingMatches';
@@ -73,20 +69,66 @@ import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
-import { PaymentInvoiceModal, PendingMatchCard } from '../../components';
+import { PendingMatchCard } from '../../components';
 import { PendingMatchRef } from '../../components/profile/PendingMatchCard/types';
-import { MatchSuccessModal } from '../ReactToMatch/components';
 import styles from './styles';
 
 const BACKGROUND = [colors.background.tidalGreen, colors.background.tidalGreen];
+const TIME_SPENT_THRESHOLD = 20000; // 20 seconds
 
-const TIME_SPENT_THRESHOLD = 20000; //20 seconds
+const PopularProfileModal = lazy(() =>
+  import('./components').then((module) => ({
+    default: module.PopularProfileModal,
+  }))
+);
+const FreeComplimentModal = lazy(() =>
+  import('./components').then((module) => ({
+    default: module.FreeComplimentModal,
+  }))
+);
+const Get2xprofilesModal = lazy(() =>
+  import('./components').then((module) => ({
+    default: module.Get2xprofilesModal,
+  }))
+);
+const TwoxProfilePurchaseSuccessModal = lazy(() =>
+  import('./components').then((module) => ({
+    default: module.TwoxProfilePurchaseSuccessModal,
+  }))
+);
+const UgcProfileSheet = lazy(() =>
+  import('./components').then((module) => ({ default: module.UgcProfileSheet }))
+);
+const VerifiedBottomSheet = lazy(() =>
+  import('./components').then((module) => ({
+    default: module.VerifiedBottomSheet,
+  }))
+);
+const SchmoozedYouSheet = lazy(() =>
+  import('./components').then((module) => ({
+    default: module.SchmoozedYouSheet,
+  }))
+);
+const ComplimentNudgeSheet = lazy(() =>
+  import('./components').then((module) => ({
+    default: module.ComplimentNudgeSheet,
+  }))
+);
+const PaymentInvoiceModal = lazy(() =>
+  import('../../components').then((module) => ({
+    default: module.PaymentInvoiceModal,
+  }))
+);
+const MatchSuccessModal = lazy(() =>
+  import('../ReactToMatch/components').then((module) => ({
+    default: module.MatchSuccessModal,
+  }))
+);
 
 const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   // this hook is just called here just to prepare the initial empty compliment data
   useLocalComplimentData();
 
-  const { top } = useSafeAreaInsets();
   const { width, height } = Dimensions.get('screen');
   const snapPercent = ((width + 44 + 65) * 100) / height;
 
@@ -136,7 +178,12 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   });
   const { canShowMemeSwipeEditProfile } = useMemeSwipeEditProfileHandler();
 
-  const matchProfileData = matchList.length > 0 ? matchList[0] : null;
+  const matchProfileData = useMemo(() => {
+    if (matchList.length > 0) {
+      return matchList[0];
+    }
+    return null;
+  }, [matchList]);
 
   useEffect(() => {
     if (matchList.length > 0 && route.params.type === 'pending') {
@@ -221,13 +268,13 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     }
   }, [navigation, profileId, queryClient, route.params.exhaustionProfileId]);
 
-  const onDismissGetTwoXProfilesModal = () => {
+  const onDismissGetTwoXProfilesModal = useCallback(() => {
     setIsGet2xModalVisible(false);
-  };
+  }, []);
 
-  const onTapClose = () => {
+  const onTapClose = useCallback(() => {
     navigation.goBack();
-  };
+  }, [navigation]);
 
   const common2xProfileEventProperties = useMemo(() => {
     const profileData =
@@ -428,39 +475,41 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     });
   }, [navigateBack, queryClient]);
 
-  const updateShortcutMatches = (matchId?: number) => {
-    queryClient.setQueryData<ShortcutProfilesQueryData>(
-      QueryKeyGenerator.ShortcutPendingMatches(),
-      (oldData) => {
-        if (!oldData) return oldData;
-        return {
-          ...oldData,
-          pages: oldData.pages.map((page) => {
-            const filteredPending = page.pendingMatchList.filter(
-              (match) => match.otherUserProfile.userId !== matchId
-            );
-            const removedCount =
-              page.pendingMatchList.length - filteredPending.length;
-            const restCount = page.pendingMatchesTotalCount - removedCount;
-            if (restCount === 0) {
-              refetchShortcuts();
-            }
-            return {
-              ...page,
-              pendingMatchList: filteredPending,
-              pendingMatchesTotalCount: Math.max(0, restCount),
-            };
-          }),
-        };
-      }
-    );
-  };
-
-  const refetchShortcuts = () => {
+  const refetchShortcuts = useCallback(() => {
     queryClient.invalidateQueries({
       queryKey: QueryKeyGenerator.ShortcutPendingMatches(),
     });
-  };
+  }, [queryClient]);
+  const updateShortcutMatches = useCallback(
+    (matchId?: number) => {
+      queryClient.setQueryData<ShortcutProfilesQueryData>(
+        QueryKeyGenerator.ShortcutPendingMatches(),
+        (oldData) => {
+          if (!oldData) return oldData;
+          return {
+            ...oldData,
+            pages: oldData.pages.map((page) => {
+              const filteredPending = page.pendingMatchList.filter(
+                (match) => match.otherUserProfile.userId !== matchId
+              );
+              const removedCount =
+                page.pendingMatchList.length - filteredPending.length;
+              const restCount = page.pendingMatchesTotalCount - removedCount;
+              if (restCount === 0) {
+                refetchShortcuts();
+              }
+              return {
+                ...page,
+                pendingMatchList: filteredPending,
+                pendingMatchesTotalCount: Math.max(0, restCount),
+              };
+            }),
+          };
+        }
+      );
+    },
+    [queryClient, refetchShortcuts]
+  );
 
   const { mutateAsync: unmatchMutate } = useBlockUserMutation({
     onMutate: () => {
@@ -610,115 +659,16 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     setIsPopularModalVisible(true);
   }, [isFreeComplimentAvailable, logEvent]);
 
-  const closePopularModal = () => setIsPopularModalVisible(false);
-
-  //Free compliment
+  const closePopularModal = useCallback(
+    () => setIsPopularModalVisible(false),
+    []
+  );
   const openFreeCompModal = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     logEvent(EventEnum.FreeComplimentNudge, 'Appeared');
     isPopularOrFreeModalShown.current = true;
     setIsFreeComModalVisible(true);
   }, [logEvent]);
-
-  const closeFreeCompModal = () => setIsFreeComModalVisible(false);
-
-  const onDismissFreeComplimentModal = () => {
-    logEvent(EventEnum.FreeComplimentNudge, 'Dismissed');
-    closeFreeCompModal();
-  };
-
-  const onPressSchmoozeAnyway = () => {
-    logEvent(EventEnum.FreeComplimentNudge, 'Clicked Schmooze anyway');
-    closeFreeCompModal();
-    setTimeout(() => {
-      reactToMatch('schmooze');
-    }, 100);
-  };
-
-  const onPressUseFreeCompliment = () => {
-    logEvent(EventEnum.FreeComplimentNudge, 'Clicked Use Free Compliment');
-    closeFreeCompModal();
-    navigateToCompliment('FREE_MODAL');
-  };
-
-  //Popular profile
-  const onDismissPopularProfileModal = () => {
-    logEvent(EventEnum.PopularProfile, 'Nudge dismissed');
-    closePopularModal();
-  };
-
-  const onPressCompliment = () => {
-    logEvent(EventEnum.PopularProfile, 'compliment', {
-      has_balance: complimentCount > 0,
-    });
-    closePopularModal();
-    navigateToCompliment('POPULAR_MODAL');
-  };
-
-  const onPressFreeCompliment = () => {
-    logEvent(EventEnum.PopularProfile, 'Use Free Compliment');
-    closePopularModal();
-    navigateToCompliment('POPULAR_MODAL');
-  };
-
-  const onPressSupervibe = () => {
-    logEvent(EventEnum.PopularProfile, 'superlike', {
-      has_balance: superLikeCount > 0,
-    });
-    closePopularModal();
-    if (!config) return;
-    if (localMatchData) {
-      setTimeout(() => {
-        pengingMatchRef.current?.supervibeMatch();
-      }, 100);
-    }
-  };
-
-  const navigateToCompliment = useCallback(
-    (from: 'FREE_MODAL' | 'POPULAR_MODAL') => {
-      if (!config) return;
-      if (localMatchData) {
-        setTimeout(() => {
-          navigation.navigate('Compliment', {
-            startTime: Math.max(
-              screenStartTimeRef.current - totalBackgroundTime,
-              0
-            ),
-            index: 0,
-            section: 'PHOTO_DUMP',
-            flow: from === 'FREE_MODAL' ? 'normal' : 'popular-nudge',
-            nudgePrompted,
-            profileID: profileId,
-            userProfile: shortcutProfile,
-          });
-        }, 100);
-      }
-    },
-    [
-      config,
-      localMatchData,
-      navigation,
-      nudgePrompted,
-      profileId,
-      shortcutProfile,
-      totalBackgroundTime,
-    ]
-  );
-
-  const onPressComplimentButton = () => {
-    if (show2XBlocker) {
-      setIsGet2xModalVisible(true);
-      return;
-    }
-  };
-
-  const onSupervibePress = useCallback(() => {
-    if (show2XBlocker) {
-      setIsGet2xModalVisible(true);
-      return;
-    }
-  }, [show2XBlocker]);
-
   const reactToMatch = useCallback(
     async (type: MatchReaction) => {
       if (show2XBlocker) {
@@ -871,8 +821,108 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       updateInitData,
     ]
   );
+  const navigateToCompliment = useCallback(
+    (from: 'FREE_MODAL' | 'POPULAR_MODAL') => {
+      if (!config) return;
+      if (localMatchData) {
+        setTimeout(() => {
+          navigation.navigate('Compliment', {
+            startTime: Math.max(
+              screenStartTimeRef.current - totalBackgroundTime,
+              0
+            ),
+            index: 0,
+            section: 'PHOTO_DUMP',
+            flow: from === 'FREE_MODAL' ? 'normal' : 'popular-nudge',
+            nudgePrompted,
+            profileID: profileId,
+            userProfile: shortcutProfile,
+          });
+        }, 100);
+      }
+    },
+    [
+      config,
+      localMatchData,
+      navigation,
+      nudgePrompted,
+      profileId,
+      shortcutProfile,
+      totalBackgroundTime,
+    ]
+  );
+  //Free compliment
 
-  const wrapperStyles = { paddingTop: Math.max(top, dimensions[14]) };
+  const closeFreeCompModal = useCallback(
+    () => setIsFreeComModalVisible(false),
+    []
+  );
+
+  const onDismissFreeComplimentModal = useCallback(() => {
+    logEvent(EventEnum.FreeComplimentNudge, 'Dismissed');
+    closeFreeCompModal();
+  }, [closeFreeCompModal, logEvent]);
+
+  const onPressSchmoozeAnyway = useCallback(() => {
+    logEvent(EventEnum.FreeComplimentNudge, 'Clicked Schmooze anyway');
+    closeFreeCompModal();
+    setTimeout(() => {
+      reactToMatch('schmooze');
+    }, 100);
+  }, [closeFreeCompModal, logEvent, reactToMatch]);
+
+  const onPressUseFreeCompliment = useCallback(() => {
+    logEvent(EventEnum.FreeComplimentNudge, 'Clicked Use Free Compliment');
+    closeFreeCompModal();
+    navigateToCompliment('FREE_MODAL');
+  }, [closeFreeCompModal, logEvent, navigateToCompliment]);
+
+  //Popular profile
+  const onDismissPopularProfileModal = useCallback(() => {
+    logEvent(EventEnum.PopularProfile, 'Nudge dismissed');
+    closePopularModal();
+  }, [closePopularModal, logEvent]);
+
+  const onPressCompliment = useCallback(() => {
+    logEvent(EventEnum.PopularProfile, 'compliment', {
+      has_balance: complimentCount > 0,
+    });
+    closePopularModal();
+    navigateToCompliment('POPULAR_MODAL');
+  }, [closePopularModal, complimentCount, logEvent, navigateToCompliment]);
+
+  const onPressFreeCompliment = useCallback(() => {
+    logEvent(EventEnum.PopularProfile, 'Use Free Compliment');
+    closePopularModal();
+    navigateToCompliment('POPULAR_MODAL');
+  }, [closePopularModal, logEvent, navigateToCompliment]);
+
+  const onPressSupervibe = useCallback(() => {
+    logEvent(EventEnum.PopularProfile, 'superlike', {
+      has_balance: superLikeCount > 0,
+    });
+    closePopularModal();
+    if (!config) return;
+    if (localMatchData) {
+      setTimeout(() => {
+        pengingMatchRef.current?.supervibeMatch();
+      }, 100);
+    }
+  }, [closePopularModal, config, localMatchData, logEvent, superLikeCount]);
+
+  const onPressComplimentButton = useCallback(() => {
+    if (show2XBlocker) {
+      setIsGet2xModalVisible(true);
+      return;
+    }
+  }, [show2XBlocker]);
+
+  const onSupervibePress = useCallback(() => {
+    if (show2XBlocker) {
+      setIsGet2xModalVisible(true);
+      return;
+    }
+  }, [show2XBlocker]);
 
   const openUgcSheet = useCallback(() => {
     if (localMatchData) {
@@ -912,7 +962,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     }
   }, [navigateBack, navigation, queryClient]);
 
-  const openVerifiedSheet = () => {
+  const openVerifiedSheet = useCallback(() => {
     if (show2XBlocker) return;
     AnalyticsManager.logEvent({
       eventType: EventEnum.MatchRecCard,
@@ -923,7 +973,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       },
     });
     verifiedRef.current?.present();
-  };
+  }, [route.params.type, show2XBlocker]);
 
   const navigateToSwipeMemes = useCallback(() => {
     allowBackActionRef.current = true;
@@ -1064,7 +1114,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     );
   }, [localMatchData?.otherUserProfile.userId, queryClient]);
 
-  const navigateToChatScreen = () => {
+  const navigateToChatScreen = useCallback(() => {
     const chatroomId = localMatchData?.matchDetails.chatroomId;
     if (!chatroomId) return;
 
@@ -1075,7 +1125,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       },
     });
     successMatchRef.current?.dismiss();
-  };
+  }, [localMatchData?.matchDetails.chatroomId, navigation]);
 
   useEffect(() => {
     const todayDateString = new Date().toISOString().split('T')[0];
@@ -1159,31 +1209,20 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   }, [navigation, matchList, queryClient, onDismissSchmoozedYouSheet]);
 
   // useScreenCapture();
-  const showPendingMatch =
-    !!matchProfileData || !!twoXMemeProfile || !!localMatchData;
-  const showCloseButton = shortcutProfile !== undefined || !!profileId;
+  const showPendingMatch = useMemo(
+    () => !!matchProfileData || !!twoXMemeProfile || !!localMatchData,
+    [matchProfileData, twoXMemeProfile, localMatchData]
+  );
+  const showCloseButton = useMemo(
+    () => shortcutProfile !== undefined || !!profileId,
+    [profileId, shortcutProfile]
+  );
 
   return (
     <BottomSheetProvider>
       <ScreenFrame colors={BACKGROUND} screenName="Match Suggestion screen">
         <View style={styles.wrapper}>
-          <View>
-            <FastImage
-              resizeMode="contain"
-              source={require('@images/match-recommendation-screen/hearts-header.webp')}
-              style={[styles.image, { top: 20 }]}
-            />
-            <View style={[styles.headerWrapper, wrapperStyles]}>
-              <Show when={showCloseButton}>
-                <Pressable style={styles.closeButton} onPress={onTapClose}>
-                  <CrossIcon color={colors.primary.yaleBlue} size={20} />
-                </Pressable>
-              </Show>
-              <OutlinedText shadowVariant="sm" variant="h2-pro">
-                #profilerec
-              </OutlinedText>
-            </View>
-          </View>
+          <Header showCloseButton={showCloseButton} onTapClose={onTapClose} />
           <Show when={showPendingMatch}>
             <PendingMatchCard
               ref={pengingMatchRef}
@@ -1215,72 +1254,29 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             />
           </Show>
         </View>
-        <Modal
-          statusBarTranslucent
-          transparent
-          animationType="fade"
-          visible={isPopularModalVisible}
-        >
-          <PopularProfileModal
-            freeComplimentAvailable={isFreeComplimentAvailable}
-            gender={localMatchData?.otherUserProfile.gender}
-            uri={selfProfilePhoto}
-            isVerified={
-              localMatchData?.otherUserProfile.isProfileVerified ?? false
-            }
-            onDismiss={onDismissPopularProfileModal}
-            onPressCompliment={onPressCompliment}
-            onPressFreeCompliment={onPressFreeCompliment}
-            onPressSupervibe={onPressSupervibe}
-          />
-        </Modal>
-        <Modal
-          statusBarTranslucent
-          transparent
-          animationType="fade"
-          visible={isFreeComModalVisible}
-        >
-          <FreeComplimentModal
-            uri={selfProfilePhoto}
-            onDismiss={onDismissFreeComplimentModal}
-            onPressSchmoozeAnyway={onPressSchmoozeAnyway}
-            onPressUseFreeCompliment={onPressUseFreeCompliment}
-          />
-        </Modal>
-        <Modal
-          statusBarTranslucent
-          transparent
-          animationType="fade"
-          visible={isGet2xModalVisible}
-        >
-          <Get2xprofilesModal
-            name={twoXMemeProfile?.otherUserProfile.firstName ?? ''}
-            uri={
-              twoXMemeProfile?.otherUserProfile?.userMedia[0]?.photoUrl ?? ''
-            }
-            onDismiss={onDismissGetTwoXProfilesModal}
-            onOpenModal={onOpen2xModal}
-            onPressGetTwoXProfiles={onPressGetTwoXProfiles}
-          />
-        </Modal>
-        <Modal
-          statusBarTranslucent
-          transparent
-          animationType="fade"
-          visible={isInvoiceModalVisible}
-        >
-          {type === 'TWO_X_MEMES' ? (
-            <TwoxProfilePurchaseSuccessModal
-              onDismiss={() => setIsInvoiceModalVisible(false)}
-            />
-          ) : (
-            <PaymentInvoiceModal
-              title={invoiceTitle}
-              type={type}
-              onClose={() => setIsInvoiceModalVisible(false)}
-            />
-          )}
-        </Modal>
+        <ModalProvider
+          invoiceTitle={invoiceTitle}
+          isFreeComModalVisible={isFreeComModalVisible}
+          isFreeComplimentAvailable={isFreeComplimentAvailable}
+          isGet2xModalVisible={isGet2xModalVisible}
+          isInvoiceModalVisible={isInvoiceModalVisible}
+          isPopularModalVisible={isPopularModalVisible}
+          localMatchData={localMatchData}
+          selfProfilePhoto={selfProfilePhoto}
+          twoXMemeProfile={twoXMemeProfile}
+          type={type}
+          onDismissFreeComplimentModal={onDismissFreeComplimentModal}
+          onDismissGetTwoXProfilesModal={onDismissGetTwoXProfilesModal}
+          onDismissInvoiceModal={() => setIsInvoiceModalVisible(false)}
+          onDismissPopularProfileModal={onDismissPopularProfileModal}
+          onOpen2xModal={onOpen2xModal}
+          onPressCompliment={onPressCompliment}
+          onPressFreeCompliment={onPressFreeCompliment}
+          onPressGetTwoXProfiles={onPressGetTwoXProfiles}
+          onPressSchmoozeAnyway={onPressSchmoozeAnyway}
+          onPressSupervibe={onPressSupervibe}
+          onPressUseFreeCompliment={onPressUseFreeCompliment}
+        />
       </ScreenFrame>
       <BottomSheet
         ref={ugcRef}
@@ -1298,23 +1294,25 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         <View />
       </BottomSheet>
       <BottomSheet ref={verifiedRef}>
-        <VerifiedBottomSheet
-          onPressVerify={() => {
-            AnalyticsManager.logEvent({
-              eventType: EventEnum.MatchRecCard,
-              eventName: 'Pressed verify from bottom sheet',
-              properties: {
-                matchType:
-                  route.params.type === 'pending'
-                    ? 'match_rec'
-                    : 'u1_match_rec',
-              },
-            });
-            navigation.navigate('ProfileVerification', {
-              screen: 'PoseVerificationInstructions',
-            });
-          }}
-        />
+        <Suspense fallback={<View />}>
+          <VerifiedBottomSheet
+            onPressVerify={() => {
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.MatchRecCard,
+                eventName: 'Pressed verify from bottom sheet',
+                properties: {
+                  matchType:
+                    route.params.type === 'pending'
+                      ? 'match_rec'
+                      : 'u1_match_rec',
+                },
+              });
+              navigation.navigate('ProfileVerification', {
+                screen: 'PoseVerificationInstructions',
+              });
+            }}
+          />
+        </Suspense>
       </BottomSheet>
       <BottomSheet
         ref={schmoozedYouRef}
@@ -1326,25 +1324,31 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           backgroundColor: colors.background.tidalGreen,
         }}
       >
-        <SchmoozedYouSheet
-          action={action}
-          forShortcut={shortcutProfile !== undefined}
-          metaText={`It's their turn now!`}
-          name={localMatchData ? localMatchData.otherUserProfile.firstName : ''}
-          photoUrl={selfProfilePhoto}
-          showClose={shortcutProfile !== undefined}
-          userId={localMatchData ? localMatchData.otherUserProfile.userId : -1}
-          navigateToSwipeMemes={
-            shortcutProfile !== undefined
-              ? navigateBack
-              : (primitiveStorage.getNumber(
-                  MetaInfoStorageKeys.MatchRecCount
-                ) ?? 0) <= 2
-              ? navigateToSwipeMemes
-              : undefined
-          }
-          onClose={navigateBack}
-        />
+        <Suspense fallback={<View />}>
+          <SchmoozedYouSheet
+            action={action}
+            forShortcut={shortcutProfile !== undefined}
+            metaText={`It's their turn now!`}
+            photoUrl={selfProfilePhoto}
+            showClose={shortcutProfile !== undefined}
+            name={
+              localMatchData ? localMatchData.otherUserProfile.firstName : ''
+            }
+            navigateToSwipeMemes={
+              shortcutProfile !== undefined
+                ? navigateBack
+                : (primitiveStorage.getNumber(
+                    MetaInfoStorageKeys.MatchRecCount
+                  ) ?? 0) <= 2
+                ? navigateToSwipeMemes
+                : undefined
+            }
+            userId={
+              localMatchData ? localMatchData.otherUserProfile.userId : -1
+            }
+            onClose={navigateBack}
+          />
+        </Suspense>
       </BottomSheet>
 
       <BottomSheet
@@ -1357,19 +1361,21 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           backgroundColor: colors.background.tidalGreen,
         }}
       >
-        <MatchSuccessModal
-          navigateToChatScreen={navigateToChatScreen}
-          navigateToPrevScreen={navigateToPrevScreen}
-          routeParams={{
-            matchId: localMatchData?.otherUserProfile.userId ?? -1,
-            matchName: localMatchData?.otherUserProfile.firstName ?? '',
-            chatRoomId: localMatchData?.matchDetails.chatroomId ?? '',
-            matchProfilePicUrl:
-              localMatchData?.otherUserProfile.userMedia?.[0]?.photoUrl ?? '',
-            variant: 'green',
-            action,
-          }}
-        />
+        <Suspense fallback={<View />}>
+          <MatchSuccessModal
+            navigateToChatScreen={navigateToChatScreen}
+            navigateToPrevScreen={navigateToPrevScreen}
+            routeParams={{
+              matchId: localMatchData?.otherUserProfile.userId ?? -1,
+              matchName: localMatchData?.otherUserProfile.firstName ?? '',
+              chatRoomId: localMatchData?.matchDetails.chatroomId ?? '',
+              matchProfilePicUrl:
+                localMatchData?.otherUserProfile.userMedia?.[0]?.photoUrl ?? '',
+              variant: 'green',
+              action,
+            }}
+          />
+        </Suspense>
       </BottomSheet>
 
       <ReportProfileSheets
@@ -1382,14 +1388,177 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         ref={complimentNudgeRef}
         onDismiss={onDismissComplimentNudge}
       >
-        <ComplimentNudgeSheet
-          commonItems={commonItems}
-          selfProfilePhoto={selfProfilePhoto}
-          onPressCompliment={onPressComplimentNudgeCTA}
-        />
+        <Suspense fallback={<View />}>
+          <ComplimentNudgeSheet
+            commonItems={commonItems}
+            selfProfilePhoto={selfProfilePhoto}
+            onPressCompliment={onPressComplimentNudgeCTA}
+          />
+        </Suspense>
       </BottomModal>
     </BottomSheetProvider>
   );
 };
 
 export default MatchSuggestionsScreen;
+
+const Header = React.memo(
+  ({
+    showCloseButton,
+    onTapClose,
+  }: {
+    showCloseButton: boolean;
+    onTapClose: () => void;
+  }) => {
+    const { top } = useSafeAreaInsets();
+    const wrapperStyles = useMemo(() => {
+      return { paddingTop: Math.max(top, dimensions[14]) };
+    }, [top]);
+    return (
+      <View>
+        <FastImage
+          resizeMode="contain"
+          source={require('@images/match-recommendation-screen/hearts-header.webp')}
+          style={[styles.image, { top: 20 }]}
+        />
+        <View style={[styles.headerWrapper, wrapperStyles]}>
+          <Show when={showCloseButton}>
+            <Pressable style={styles.closeButton} onPress={onTapClose}>
+              <CrossIcon color={colors.primary.yaleBlue} size={20} />
+            </Pressable>
+          </Show>
+          <OutlinedText shadowVariant="sm" variant="h2-pro">
+            #profilerec
+          </OutlinedText>
+        </View>
+      </View>
+    );
+  }
+);
+
+const ModalProvider = React.memo(
+  ({
+    isPopularModalVisible,
+    isFreeComModalVisible,
+    isGet2xModalVisible,
+    isInvoiceModalVisible,
+    isFreeComplimentAvailable,
+    onDismissPopularProfileModal,
+    onDismissFreeComplimentModal,
+    onDismissGetTwoXProfilesModal,
+    onOpen2xModal,
+    onPressGetTwoXProfiles,
+    onPressCompliment,
+    onPressFreeCompliment,
+    onPressSupervibe,
+    localMatchData,
+    selfProfilePhoto,
+    invoiceTitle,
+    type,
+    onPressSchmoozeAnyway,
+    onPressUseFreeCompliment,
+    onDismissInvoiceModal,
+    twoXMemeProfile,
+  }: {
+    isPopularModalVisible: boolean;
+    isFreeComModalVisible: boolean;
+    isGet2xModalVisible: boolean;
+    isInvoiceModalVisible: boolean;
+    isFreeComplimentAvailable: boolean;
+    onDismissPopularProfileModal: () => void;
+    onDismissFreeComplimentModal: () => void;
+    onDismissGetTwoXProfilesModal: () => void;
+    onOpen2xModal: () => void;
+    onPressGetTwoXProfiles: () => void;
+    onPressCompliment: () => void;
+    onPressFreeCompliment: () => void;
+    onPressSupervibe: () => void;
+    localMatchData: MatchProfile | undefined;
+    selfProfilePhoto: string;
+    invoiceTitle: string;
+    type: PurchasableGroupTypes | '';
+    onPressSchmoozeAnyway: () => void;
+    onPressUseFreeCompliment: () => void;
+    onDismissInvoiceModal: () => void;
+    twoXMemeProfile: MatchProfile | undefined;
+  }) => {
+    return (
+      <>
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={isPopularModalVisible}
+        >
+          <Suspense fallback={<View />}>
+            <PopularProfileModal
+              freeComplimentAvailable={isFreeComplimentAvailable}
+              gender={localMatchData?.otherUserProfile.gender}
+              uri={selfProfilePhoto}
+              isVerified={
+                localMatchData?.otherUserProfile.isProfileVerified ?? false
+              }
+              onDismiss={onDismissPopularProfileModal}
+              onPressCompliment={onPressCompliment}
+              onPressFreeCompliment={onPressFreeCompliment}
+              onPressSupervibe={onPressSupervibe}
+            />
+          </Suspense>
+        </Modal>
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={isFreeComModalVisible}
+        >
+          <Suspense fallback={<View />}>
+            <FreeComplimentModal
+              uri={selfProfilePhoto}
+              onDismiss={onDismissFreeComplimentModal}
+              onPressSchmoozeAnyway={onPressSchmoozeAnyway}
+              onPressUseFreeCompliment={onPressUseFreeCompliment}
+            />
+          </Suspense>
+        </Modal>
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={isGet2xModalVisible}
+        >
+          <Suspense fallback={<View />}>
+            <Get2xprofilesModal
+              name={twoXMemeProfile?.otherUserProfile.firstName ?? ''}
+              uri={
+                twoXMemeProfile?.otherUserProfile?.userMedia[0]?.photoUrl ?? ''
+              }
+              onDismiss={onDismissGetTwoXProfilesModal}
+              onOpenModal={onOpen2xModal}
+              onPressGetTwoXProfiles={onPressGetTwoXProfiles}
+            />
+          </Suspense>
+        </Modal>
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={isInvoiceModalVisible}
+        >
+          <Suspense fallback={<View />}>
+            {type === 'TWO_X_MEMES' ? (
+              <TwoxProfilePurchaseSuccessModal
+                onDismiss={onDismissInvoiceModal}
+              />
+            ) : (
+              <PaymentInvoiceModal
+                title={invoiceTitle}
+                type={type}
+                onClose={onDismissInvoiceModal}
+              />
+            )}
+          </Suspense>
+        </Modal>
+      </>
+    );
+  }
+);
