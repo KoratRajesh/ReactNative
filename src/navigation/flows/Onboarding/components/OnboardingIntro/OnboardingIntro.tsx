@@ -4,8 +4,11 @@ import styles from './styles';
 import { useAppAssets } from '@hooks';
 import FastImage from '@d11/react-native-fast-image';
 import { Props } from './types';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { dimensions } from '@foundation';
 
 const OnboardingIntro = ({ text, imageType, onPress, isLoading }: Props) => {
+  const { bottom } = useSafeAreaInsets();
   const { data: onboardingPicture } = useAppAssets({
     select: (data) => data.other[imageType],
   });
@@ -24,7 +27,7 @@ const OnboardingIntro = ({ text, imageType, onPress, isLoading }: Props) => {
             style={styles.image}
           />
         </View>
-        <View style={styles.buttonWrapper}>
+        <View style={[styles.buttonWrapper,{paddingBottom:bottom+dimensions[4]}]}>
           <PrimaryButton
             isDisabled={isLoading}
             isLoading={isLoading}

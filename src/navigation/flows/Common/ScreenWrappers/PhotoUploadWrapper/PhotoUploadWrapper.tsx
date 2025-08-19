@@ -79,7 +79,7 @@ const PhotoUploadScreen = ({
   flow,
 }: Props) => {
   const queryClient = useQueryClient();
-  const { top } = useSafeAreaInsets();
+  const { top,bottom } = useSafeAreaInsets();
   const isFocused = useIsFocused();
   const { mutateAsync, isLoading, isPaused } = useUserMediaMutation({});
   const { mutateAsync: userMutation } = useUserDetailsMutation({
@@ -810,7 +810,7 @@ const PhotoUploadScreen = ({
       <ScreenFrame screenName="Onboarding">
         <View style={[styles.contentWrapper, contentWrapperStyle]}>
           <View style={styles.progressWrapper}>
-            <ProfileProgressBar progress={5} />
+            <ProfileProgressBar progress={7} />
           </View>
           <ScrollView
             bounces={false}
@@ -843,7 +843,7 @@ const PhotoUploadScreen = ({
           <Show when={selectedPhotos.size > 0}>
             <CheckOutTips onPress={onPressTips} />
           </Show>
-          <View style={styles.buttonWrapper}>
+          <View style={[styles.buttonWrapper,{paddingBottom:bottom+dimensions[4]}]}>
             <PrimaryButton
               isDisabled={isDisabled}
               isLoading={isLoading ? !isPaused : false}

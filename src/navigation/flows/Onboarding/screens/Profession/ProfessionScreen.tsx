@@ -96,10 +96,7 @@ const ProfessionScreen = ({ navigation }: Props) => {
       ...storedValues,
     });
 
-    navigation.navigate('PhotoUpload', {
-      incognitoStatus: !!userData?.incognitoStatus,
-      showPicker: false,
-    });
+    navigation.navigate('WatchlistPreferences');
   };
 
   useEffect(() => {
