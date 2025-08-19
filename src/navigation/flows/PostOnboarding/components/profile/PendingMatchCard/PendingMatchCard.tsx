@@ -254,11 +254,9 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           setIsPovCardVisible(shouldBeVisible);
         }
         const isVisible = contentHeight + offsetY < actionButtonY;
-        if (isVisible) {
-          floatingButtonOpacity.value = withTiming(1, {
-            duration: 100,
-          });
-        }
+        floatingButtonOpacity.value = withTiming(isVisible ? 1 : 0, {
+          duration: 100,
+        });
       },
     });
 
