@@ -69,19 +69,13 @@ const PercentageContainer = ({
     }
   }, [isPovCardVisible, isEmptyData, triggerAnimation]);
 
-  const selfPhotoStyle = useAnimatedStyle(
-    () => ({
-      transform: [{ translateY: selfPhotoY.value }],
-    }),
-    [selfPhotoY]
-  );
+  const selfPhotoStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: selfPhotoY.value }],
+  }));
 
-  const matchPhotoStyle = useAnimatedStyle(
-    () => ({
-      transform: [{ translateY: matchPhotoY.value }],
-    }),
-    [matchPhotoY]
-  );
+  const matchPhotoStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: matchPhotoY.value }],
+  }));
 
   const wrapperStyle = useMemo(
     () => [
