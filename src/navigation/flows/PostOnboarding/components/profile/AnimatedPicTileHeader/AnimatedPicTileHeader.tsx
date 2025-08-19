@@ -1,6 +1,8 @@
 import { useCallback, useContext, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import Animated, {
+  Easing,
+  runOnJS,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
@@ -22,7 +24,10 @@ import { AnalyticsManager, EventEnum } from '@managers';
 const duration = 500;
 const horizontalMargin = 16;
 const charPerLine = 32;
-
+const animationConfig = {
+  duration,
+  easing: Easing.bezier(0.4, 0, 0.2, 1),
+};
 const AnimatedPicTileHeader = ({
   compliment,
   isSuperliked,
@@ -81,11 +86,14 @@ const AnimatedPicTileHeader = ({
   const expandHeader = useCallback(() => {
     if (topSectionHeight.value) return;
     setIsDividerVisible(true);
-    topSectionHeight.value = withTiming(estimatedHeight, { duration });
-    topSectionBottomMargin.value = withTiming(20, { duration });
-    topSectionOpacity.value = withTiming(1, { duration });
-    topSectionHorizontalMargin.value = withTiming(0, { duration });
-    contentOpacity.value = withTiming(1, { duration: duration * 3 });
+    topSectionHeight.value = withTiming(estimatedHeight, animationConfig);
+    topSectionBottomMargin.value = withTiming(20, animationConfig);
+    topSectionOpacity.value = withTiming(1, animationConfig);
+    topSectionHorizontalMargin.value = withTiming(0, animationConfig);
+    contentOpacity.value = withTiming(1, {
+      duration: duration * 3,
+      easing: Easing.bezier(0.4, 0, 0.2, 1),
+    });
   }, [
     contentOpacity,
     estimatedHeight,
@@ -112,10 +120,10 @@ const AnimatedPicTileHeader = ({
     topSectionHorizontalMargin,
     topSectionOpacity,
   ]);
-
   const toggleHeader = useCallback(() => {
     if (!isComplimented) return;
     if (isDividerVisible) {
+      runOnJS(setIsDividerVisible)(false);
       collapseHeader();
     } else {
       AnalyticsManager.logEvent({
@@ -153,7 +161,6 @@ const AnimatedPicTileHeader = ({
   );
 
   useIconAnimation(isComplimented, expandIcon, collapseIcon);
-
   const animatedStyle = useAnimatedStyle(() => {
     return {
       opacity: topSectionOpacity.value,
@@ -163,8 +170,9 @@ const AnimatedPicTileHeader = ({
           ? colors.greenShades.matchRecCard
           : colors.common.white,
       marginBottom: topSectionBottomMargin.value,
+      overflow: 'hidden',
     };
-  });
+  }, [variant]);
 
   const borderStyle = useMemo(
     () =>
