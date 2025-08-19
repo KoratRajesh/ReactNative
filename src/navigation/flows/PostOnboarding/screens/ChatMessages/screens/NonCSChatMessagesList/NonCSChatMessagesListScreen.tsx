@@ -272,7 +272,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     setTimeout(() => {
       couponDetailsRef.current?.present();
     }, 400);
-  },[])
+  }, []);
 
   const onDismissTapToRevealSheet = useCallback(() => {
     Toast.show({
@@ -283,7 +283,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       },
       text1: 'Your Swiggy coupon is saved in the chats section.',
     });
-  },[])
+  }, []);
 
   const [sessionId, setSessionId] = useState(
     Crypto?.randomUUID() || Math.random().toString()
@@ -305,17 +305,28 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     useState(false);
 
   const { selfData, userList } = useBothUserDetails(chatRoomId);
-  const otherChatroomUser = useMemo(() => userList?.filter(
-    (user) => user.userId !== selfData?.userId
-  ) as ChatRoomUser[], [userList, selfData])
-  const otherUserData =useMemo(() =>
-    otherChatroomUser && otherChatroomUser.length > 0
-      ? otherChatroomUser[0]
-      : null, [otherChatroomUser])
-  const selfUserData = useMemo(() => userList?.filter(
-    (user) => user.userId === selfData?.userId
-  ) as ChatRoomUser[], [userList, selfData])
-  const selfUserInfo = useMemo(() => selfUserData?.[0], [selfUserData])
+  const otherChatroomUser = useMemo(
+    () =>
+      userList?.filter(
+        (user) => user.userId !== selfData?.userId
+      ) as ChatRoomUser[],
+    [userList, selfData]
+  );
+  const otherUserData = useMemo(
+    () =>
+      otherChatroomUser && otherChatroomUser.length > 0
+        ? otherChatroomUser[0]
+        : null,
+    [otherChatroomUser]
+  );
+  const selfUserData = useMemo(
+    () =>
+      userList?.filter(
+        (user) => user.userId === selfData?.userId
+      ) as ChatRoomUser[],
+    [userList, selfData]
+  );
+  const selfUserInfo = useMemo(() => selfUserData?.[0], [selfUserData]);
 
   const isFirstTimeOpen =
     !selfUserInfo ||
@@ -357,30 +368,30 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     Date.now() - (data?.readReceiptPromptTimestamps?.[selfUserId] ?? 0) >
       1000 * 60 * 60 * 24;
 
-      const markSeenPickupLineNudge = useCallback(async () => {
-        const chatRoomQuery = firestore()
-          .collection('chatrooms_v2')
-          .doc(chatRoomId);
-        const roomDataDoc = await chatRoomQuery.get();
-    
-        const roomData = roomDataDoc.data();
-        if (!roomData) {
-          throw new Error(
-            'Last read time: failed to query chatroom from Firestore.'
-          );
-        }
-    
-        const seenPickupLineNudge =
-          (roomData.seen_pickup_line_nudge as number[]) || [];
-        if (!seenPickupLineNudge.includes(selfUserId)) {
-          seenPickupLineNudge.push(selfUserId);
-        }
-    
-        chatRoomQuery.set(
-          { seen_pickup_line_nudge: seenPickupLineNudge },
-          { merge: true }
-        );
-      }, [chatRoomId, selfUserId]);
+  const markSeenPickupLineNudge = useCallback(async () => {
+    const chatRoomQuery = firestore()
+      .collection('chatrooms_v2')
+      .doc(chatRoomId);
+    const roomDataDoc = await chatRoomQuery.get();
+
+    const roomData = roomDataDoc.data();
+    if (!roomData) {
+      throw new Error(
+        'Last read time: failed to query chatroom from Firestore.'
+      );
+    }
+
+    const seenPickupLineNudge =
+      (roomData.seen_pickup_line_nudge as number[]) || [];
+    if (!seenPickupLineNudge.includes(selfUserId)) {
+      seenPickupLineNudge.push(selfUserId);
+    }
+
+    chatRoomQuery.set(
+      { seen_pickup_line_nudge: seenPickupLineNudge },
+      { merge: true }
+    );
+  }, [chatRoomId, selfUserId]);
   const navigateToPrevScreen = useCallback(() => {
     lastReadMutate({
       chatRoomId: chatRoomId,
@@ -394,17 +405,26 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         navigation.goBack();
       }
     }
-  },[chatRoomId,lastReadMutate,route.params.fromSchmoozedYou,navigation,markSeenPickupLineNudge])
+  }, [
+    chatRoomId,
+    lastReadMutate,
+    route.params.fromSchmoozedYou,
+    navigation,
+    markSeenPickupLineNudge,
+  ]);
 
-  const logChatroomEvents = useCallback(({ eventName }) => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.Chatroom,
-      eventName,
-      properties: {
-        chatroomId: chatRoomId,
-      },
-    });
-  },[chatRoomId])
+  const logChatroomEvents = useCallback(
+    ({ eventName }) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.Chatroom,
+        eventName,
+        properties: {
+          chatroomId: chatRoomId,
+        },
+      });
+    },
+    [chatRoomId]
+  );
 
   useEffect(() => {
     const snapshot = firestore()
@@ -423,15 +443,25 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     };
   }, [otherUserData?.userId]);
 
-  const type = useMemo(() => data?.type, [data])
-  const isArchived = useMemo(() => data?.archived?.includes(selfUserId) ?? false, [data,selfUserId])
-  const chatroomType = useMemo(() => isArchived
-    ? 'archived'
-    : type === 'MATCH' || type === 'OUTREACH'
-    ? 'matchesAndOutreach'
-    : 'friends', [type,isArchived])
+  const type = useMemo(() => data?.type, [data]);
+  const isArchived = useMemo(
+    () => data?.archived?.includes(selfUserId) ?? false,
+    [data, selfUserId]
+  );
+  const chatroomType = useMemo(
+    () =>
+      isArchived
+        ? 'archived'
+        : type === 'MATCH' || type === 'OUTREACH'
+        ? 'matchesAndOutreach'
+        : 'friends',
+    [type, isArchived]
+  );
 
-  const roomType = useMemo(() => data?.lastMessageDetails != null ? 'nonEmpty' : 'empty', [data])
+  const roomType = useMemo(
+    () => (data?.lastMessageDetails != null ? 'nonEmpty' : 'empty'),
+    [data]
+  );
 
   const shownWeMet = useRef(false);
 
@@ -441,73 +471,96 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     listRef.current?.scrollToOffset({ offset: 0, animated: true });
   };
 
-  const onPressArchive = useCallback((from?: 'Bottom Sheet' | 'Top bar') => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.Chatroom,
-      eventName: 'Archive Button',
-      properties: { chatRoomId, openedVia: from?from: "Bottom Sheet" },
-    });
-    bottomMenuSheetRef.current?.dismiss();
-    deletedBottomMenuSheetRef.current?.dismiss();
-    archiveMutate({
-      chatRoomId: chatRoomId,
-      chatRoomType: chatroomType,
-      chatType: isArchived ? 'both' : roomType,
-    });
-    if (!isArchived)
-      Toast.show({
-        type: 'successToast',
-        text1: 'Chat archived',
-        text2: 'You can find it in the Archived chats section',
+  const onPressArchive = useCallback(
+    (from?: 'Bottom Sheet' | 'Top bar') => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.Chatroom,
+        eventName: 'Archive Button',
+        properties: { chatRoomId, openedVia: from ? from : 'Bottom Sheet' },
       });
-    else {
-      Toast.show({
-        type: 'successToast',
-        text1: 'Chat restored',
-        text2: 'You can find it in the Chats section',
+      bottomMenuSheetRef.current?.dismiss();
+      deletedBottomMenuSheetRef.current?.dismiss();
+      archiveMutate({
+        chatRoomId: chatRoomId,
+        chatRoomType: chatroomType,
+        chatType: isArchived ? 'both' : roomType,
       });
-    }
-    // if (navigation.canGoBack()) {
-    //   navigation.goBack();
-    // }
-  },[chatRoomId,chatroomType,roomType,isArchived,bottomMenuSheetRef,deletedBottomMenuSheetRef,archiveMutate])
+      if (!isArchived)
+        Toast.show({
+          type: 'successToast',
+          text1: 'Chat archived',
+          text2: 'You can find it in the Archived chats section',
+        });
+      else {
+        Toast.show({
+          type: 'successToast',
+          text1: 'Chat restored',
+          text2: 'You can find it in the Chats section',
+        });
+      }
+      // if (navigation.canGoBack()) {
+      //   navigation.goBack();
+      // }
+    },
+    [
+      chatRoomId,
+      chatroomType,
+      roomType,
+      isArchived,
+      bottomMenuSheetRef,
+      deletedBottomMenuSheetRef,
+      archiveMutate,
+    ]
+  );
   const onPressReport = useCallback(() => {
     bottomMenuSheetRef.current?.dismiss();
     deletedBottomMenuSheetRef.current?.dismiss();
     reportProfileRef.current?.openL1Sheet();
-  },[])
+  }, []);
   const onPressUnmatch = useCallback(() => {
     bottomMenuSheetRef.current?.dismiss();
     unmatchSheetRef.current?.present();
-  },[])
+  }, []);
 
-  const onUnmatch = useCallback(async ({ isDelete }) => {
-    let otherUserId = otherUserData?.userId;
-    if (!otherUserId) {
-      const otherUserData = data?.userList.filter(
-        (user) => user.userId !== selfData?.userId
-      );
-      if (otherUserData && otherUserData?.length > 0) {
-        otherUserId = otherUserData[0].userId;
+  const onUnmatch = useCallback(
+    async ({ isDelete }) => {
+      let otherUserId = otherUserData?.userId;
+      if (!otherUserId) {
+        const otherUserData = data?.userList.filter(
+          (user) => user.userId !== selfData?.userId
+        );
+        if (otherUserData && otherUserData?.length > 0) {
+          otherUserId = otherUserData[0].userId;
+        }
       }
-    }
-    await unmatchMutate({
-      chatroomId: chatRoomId,
-      chatroomType: chatroomType,
-      userId: otherUserId ?? -1,
-      isReport: false,
-      roomType: roomType,
-      reportedFromFlow: 'chat',
-    });
-  
-    Toast.show({
-      type: 'successToast',
-      text1: isDelete
-        ? `You deleted ${otherUserData?.firstName ?? ''}`
-        : `You unmatched ${otherUserData?.firstName ?? ''}`,
-      text2: `You won't see this user again`,
-    });
-  },[chatRoomId, chatroomType, data?.userList, otherUserData?.firstName, otherUserData?.userId, roomType, selfData?.userId, unmatchMutate])
+      await unmatchMutate({
+        chatroomId: chatRoomId,
+        chatroomType: chatroomType,
+        userId: otherUserId ?? -1,
+        isReport: false,
+        roomType: roomType,
+        reportedFromFlow: 'chat',
+      });
+
+      Toast.show({
+        type: 'successToast',
+        text1: isDelete
+          ? `You deleted ${otherUserData?.firstName ?? ''}`
+          : `You unmatched ${otherUserData?.firstName ?? ''}`,
+        text2: `You won't see this user again`,
+      });
+    },
+    [
+      chatRoomId,
+      chatroomType,
+      data?.userList,
+      otherUserData?.firstName,
+      otherUserData?.userId,
+      roomType,
+      selfData?.userId,
+      unmatchMutate,
+    ]
+  );
 
   const weMetQuestionSheetRef = useRef<BottomSheetRef>(null);
   const notMetSheetRef = useRef<BottomSheetRef>(null);
@@ -580,62 +633,65 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         });
       }
     }, 500);
-  },[chatRoomId, initDataMutate, userAppConfig, weMetMutate, weMetVariant]);
+  }, [chatRoomId, initDataMutate, userAppConfig, weMetMutate, weMetVariant]);
 
-  const onPressMetFeedback = useCallback((answer: 'YES' | 'NO') => {
-    respondedToWeMet.current = true;
-    weMetQuestionSheetRef.current?.dismiss();
+  const onPressMetFeedback = useCallback(
+    (answer: 'YES' | 'NO') => {
+      respondedToWeMet.current = true;
+      weMetQuestionSheetRef.current?.dismiss();
 
-    const chatroomId = chatRoomId;
-    AnalyticsManager.logEvent({
-      eventType:
-        weMetVariant === 'normal'
-          ? EventEnum.WeMetPrompt
-          : EventEnum.WeMetLikeToSeeAgain,
-      eventName: `${answer} Button`,
-      properties: {
-        chatroomId: chatroomId,
-      },
-    });
-    const mutateData = {
-      chatroomId,
+      const chatroomId = chatRoomId;
+      AnalyticsManager.logEvent({
+        eventType:
+          weMetVariant === 'normal'
+            ? EventEnum.WeMetPrompt
+            : EventEnum.WeMetLikeToSeeAgain,
+        eventName: `${answer} Button`,
+        properties: {
+          chatroomId: chatroomId,
+        },
+      });
+      const mutateData = {
+        chatroomId,
 
-      ...(weMetVariant === 'metFeedback'
-        ? { wouldLikeToSeeAgain: answer }
-        : { action: answer }),
-    };
+        ...(weMetVariant === 'metFeedback'
+          ? { wouldLikeToSeeAgain: answer }
+          : { action: answer }),
+      };
 
-    const presentSheet = (sheetRef, delay = 1000) => {
-      setTimeout(() => {
-        sheetRef.current?.present();
-      }, delay);
-    };
+      const presentSheet = (sheetRef, delay = 1000) => {
+        setTimeout(() => {
+          sheetRef.current?.present();
+        }, delay);
+      };
 
-    if (answer === 'NO') {
-      if (weMetVariant === 'normal') {
-        presentSheet(notMetSheetRef, 2000);
-      } else presentSheet(metFeedbackSheetRef, 2000);
+      if (answer === 'NO') {
+        if (weMetVariant === 'normal') {
+          presentSheet(notMetSheetRef, 2000);
+        } else presentSheet(metFeedbackSheetRef, 2000);
+        setTimeout(() => {
+          weMetMutate({ ...mutateData, source: 'IN_CR' });
+        }, 1000);
+        return;
+      }
       setTimeout(() => {
         weMetMutate({ ...mutateData, source: 'IN_CR' });
       }, 1000);
-      return;
-    }
-    setTimeout(() => {
-      weMetMutate({ ...mutateData, source: 'IN_CR' });
-    }, 1000);
 
-    if (weMetVariant === 'metFeedback') {
-      setTimeout(() => {
-        setWeMetVariant('normal');
-      }, 1500);
-      presentSheet(pauseAccountSheetRef, 2000);
-    } else {
-      setTimeout(() => {
-        setWeMetVariant('metFeedback');
-      }, 1500);
-      presentSheet(weMetQuestionSheetRef, 2000);
-    }
-  },[chatRoomId, weMetMutate, weMetVariant]);
+      if (weMetVariant === 'metFeedback') {
+        setTimeout(() => {
+          setWeMetVariant('normal');
+        }, 1500);
+        presentSheet(pauseAccountSheetRef, 2000);
+      } else {
+        setTimeout(() => {
+          setWeMetVariant('metFeedback');
+        }, 1500);
+        presentSheet(weMetQuestionSheetRef, 2000);
+      }
+    },
+    [chatRoomId, weMetMutate, weMetVariant]
+  );
 
   const onPressWeMet = useCallback(() => {
     AnalyticsManager.logEvent({
@@ -652,7 +708,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     setTimeout(() => {
       weMetQuestionSheetRef.current?.present();
     }, 300);
-  },[chatRoomId, initDataMutate]);
+  }, [chatRoomId, initDataMutate]);
 
   const onNotMetDismissed = useCallback(() => {
     // AnalyticsManager.logEvent({
@@ -662,7 +718,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     //     chatroomId: chatRoomId,
     //   },
     // });
-  },[])
+  }, []);
 
   const onDismissNotMet = useCallback(() => {
     AnalyticsManager.logEvent({
@@ -675,11 +731,11 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     setTimeout(() => {
       notMetSheetRef.current?.dismiss();
     }, 200);
-  },[chatRoomId])
+  }, [chatRoomId]);
 
   const onDismissMetFeedback = useCallback(() => {
     metFeedbackSheetRef.current?.dismiss();
-  },[]);
+  }, []);
 
   const onDismissPause = useCallback(() => {
     AnalyticsManager.logEvent({
@@ -690,7 +746,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       },
     });
     pauseAccountSheetRef.current?.dismiss();
-  },[chatRoomId]);
+  }, [chatRoomId]);
   const onPauseDismissed = useCallback(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.WeMetPauseAccount,
@@ -699,7 +755,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         chatroomId: chatRoomId,
       },
     });
-  },[chatRoomId]);
+  }, [chatRoomId]);
 
   const onPressPreferences = useCallback(() => {
     AnalyticsManager.logEvent({
@@ -714,7 +770,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       preference: PreferenceTypes.MATCH_PREFERENCE,
       scrollToPauseAccount: true,
     });
-  },[chatRoomId, navigation]);
+  }, [chatRoomId, navigation]);
 
   const onReportCatfish = useCallback(async () => {
     await unmatchMutate({
@@ -726,7 +782,13 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       reportedFromFlow: 'catfish_alert',
       reportReason: '',
     });
-  },[chatRoomId, chatroomType, otherUserData?.userId, roomType, unmatchMutate]);
+  }, [
+    chatRoomId,
+    chatroomType,
+    otherUserData?.userId,
+    roomType,
+    unmatchMutate,
+  ]);
 
   const navigateToMatchProfileScreen = useCallback(() => {
     bottomMenuSheetRef.current?.dismiss();
@@ -742,48 +804,58 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
           userId: otherUserData.userId,
         });
     }
-  },[otherUserData,navigation,chatRoomId,data?.isInputDisabled])
+  }, [otherUserData, navigation, chatRoomId, data?.isInputDisabled]);
 
-  const onReportCallback = useCallback(async (
-    data: ReportFnProps,
-    flow: 'profile' | 'message',
-    metaData?: BlockUserMeta
-  ) => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.Chatroom,
-      eventName: 'Report Button',
-      properties: {
-        chatRoomId,
-        reason: data.l1Reason,
-      },
-    });
-    const reportedFromFlow = flow === 'message' ? 'chat_message' : 'chat';
-    const meta = flow === 'message' ? metaData : undefined;
-    await unmatchMutate({
-      chatroomId: chatRoomId,
-      chatroomType: chatroomType,
-      userId: otherUserData?.userId ?? -1,
-      isReport: data.isReport ?? true,
-      roomType: roomType,
-      reportReason: data.l1Reason,
-      reportSubReason: data.l2Reason,
-      reportReasonMoreText: data.otherReason,
-      reportedFromFlow,
-      meta,
-    });
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    Toast.show({
-      type: 'successToast',
-      text1: `You reported ${otherUserData?.firstName ?? ''}`,
-      text2: `We will review this profile`,
-    });
-  },[chatRoomId, chatroomType, otherUserData?.firstName, otherUserData?.userId, roomType, unmatchMutate]);
+  const onReportCallback = useCallback(
+    async (
+      data: ReportFnProps,
+      flow: 'profile' | 'message',
+      metaData?: BlockUserMeta
+    ) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.Chatroom,
+        eventName: 'Report Button',
+        properties: {
+          chatRoomId,
+          reason: data.l1Reason,
+        },
+      });
+      const reportedFromFlow = flow === 'message' ? 'chat_message' : 'chat';
+      const meta = flow === 'message' ? metaData : undefined;
+      await unmatchMutate({
+        chatroomId: chatRoomId,
+        chatroomType: chatroomType,
+        userId: otherUserData?.userId ?? -1,
+        isReport: data.isReport ?? true,
+        roomType: roomType,
+        reportReason: data.l1Reason,
+        reportSubReason: data.l2Reason,
+        reportReasonMoreText: data.otherReason,
+        reportedFromFlow,
+        meta,
+      });
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      Toast.show({
+        type: 'successToast',
+        text1: `You reported ${otherUserData?.firstName ?? ''}`,
+        text2: `We will review this profile`,
+      });
+    },
+    [
+      chatRoomId,
+      chatroomType,
+      otherUserData?.firstName,
+      otherUserData?.userId,
+      roomType,
+      unmatchMutate,
+    ]
+  );
 
   const onClickIgnore = useCallback(() => {
     ignoreMutate({
       chatroomId: chatRoomId,
     });
-  },[chatRoomId, ignoreMutate]);
+  }, [chatRoomId, ignoreMutate]);
 
   const navigateToCsChatroom = useCallback(() => {
     navigation.navigate('CustomerSupport', { screen: 'CsFaq' });
@@ -791,16 +863,16 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     //   eventType: EventEnum.Chatroom,
     //   eventName: 'Opened chatroom through safety box',
     // });
-  },[navigation]);
+  }, [navigation]);
   const scrollToIndexOrOffset = useCallback(({ index, offset }) => {
     if (index) listRef.current?.scrollToIndex({ index, animated: true });
     else if (offset)
       listRef.current?.scrollToOffset({ offset, animated: true });
-  },[]);
+  }, []);
   const onCloseDateSafetyModal = useCallback(() => {
     setIsDateSafetyModalVisible(false);
     initDataMutate({ isDateSafetyModalShown: true });
-  },[initDataMutate]);
+  }, [initDataMutate]);
 
   const onPaymentSuccess = useCallback(async (type, label, didBuyAnything) => {
     // await activateReadReceipts({ chatroomId: chatRoomId });
@@ -815,7 +887,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     //     purchasedItems?.itemsAvailable.readReceipt - 1
     //   } left`,
     // });
-  },[]);
+  }, []);
 
   const onPressPickupLineBottomSheetBack = useCallback(() => {
     resetSessionRef.current = false;
@@ -826,7 +898,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     setTimeout(() => {
       resetSessionRef.current = true;
     }, 1300);
-  },[]);
+  }, []);
 
   const onPressAskMeAnything = useCallback(() => {
     coachBottomSheetRef.current?.close();
@@ -842,7 +914,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       },
     });
     // aiAssistantResponseBottomSheetRef.current?.present();
-  },[chatRoomId]);
+  }, [chatRoomId]);
 
   const resetSessionRef = useRef(true);
 
@@ -863,7 +935,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     setTimeout(() => {
       resetSessionRef.current = true;
     }, 1300);
-  },[]);
+  }, [chatRoomId]);
 
   const onPressChatAssistant = useCallback(() => {
     markSeenPickupLineNudge();
@@ -875,7 +947,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         chatroomId: chatRoomId,
       },
     });
-  },[]);
+  }, [chatRoomId, markSeenPickupLineNudge]);
 
   const onPressActivateReadReceipt = useCallback(async () => {
     setShowPaymentModal(false);
@@ -917,19 +989,28 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       });
       setShowReadReceiptUnavailableModal(true);
     }
-  },[activateReadReceipts, canBuyReadReceipt, chatRoomId, isReadReceiptEnabled, logChatroomEvents, navigation, onPaymentSuccess, purchasedItems?.itemsAvailable.readReceipt]);
+  }, [
+    activateReadReceipts,
+    canBuyReadReceipt,
+    chatRoomId,
+    isReadReceiptEnabled,
+    logChatroomEvents,
+    navigation,
+    onPaymentSuccess,
+    purchasedItems?.itemsAvailable.readReceipt,
+  ]);
 
   const onDismissReadReceiptUnavailableModal = useCallback(() => {
     setShowReadReceiptUnavailableModal(false);
-  },[]);
+  }, []);
 
   const hideReadReceiptContainer = useCallback(() => {
     hideReadReceiptContainerMutate({ chatRoomId: chatRoomId });
-  },[chatRoomId, hideReadReceiptContainerMutate]);
+  }, [chatRoomId, hideReadReceiptContainerMutate]);
 
   const hideReadReceiptSecondNudge = useCallback(() => {
     hideReadReceiptSecondNudgeMutate({ chatRoomId: chatRoomId });
-  },[chatRoomId, hideReadReceiptSecondNudgeMutate]);
+  }, [chatRoomId, hideReadReceiptSecondNudgeMutate]);
 
   const onPressReadReceiptCross = useCallback(() => {
     // logChatroomEvents({
@@ -945,7 +1026,13 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         showReadReceiptGuide: false,
       });
     }
-  },[hideReadReceiptContainer, hideReadReceiptSecondNudge, initDataMutate, showSecondReadReceiptNudge, userAppConfig]);
+  }, [
+    hideReadReceiptContainer,
+    hideReadReceiptSecondNudge,
+    initDataMutate,
+    showSecondReadReceiptNudge,
+    userAppConfig,
+  ]);
 
   const { mutateAsync: aiAssistantMutate, isLoading } =
     useAskAssistantMutation();
@@ -955,31 +1042,40 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     sessionId: aiAssistantSessionId,
   });
 
-  const onSendAssistantMessage = useCallback(async (message: string) => {
-    aiAssistantMutate({
-      chatroomId: chatRoomId,
-      content: {
-        text: message,
-      },
-      sessionId: aiAssistantSessionId,
-      otherUserId: otherUserData?.userId ?? 0,
-      previousMessages: aiAssistantResponse
-        ? aiAssistantResponse
-            ?.map((a) => {
-              return {
-                content: a.content,
-                sender: a.sender,
-              };
-            })
-            .reverse()
-        : [],
-    });
-    textInputBottomSheetRef.current?.dismiss();
-    Keyboard.dismiss();
-    setTimeout(() => {
-      aiAssistantResponseBottomSheetRef.current?.present();
-    }, 1000);
-  },[aiAssistantMutate, aiAssistantResponse, aiAssistantSessionId, chatRoomId, otherUserData?.userId]);
+  const onSendAssistantMessage = useCallback(
+    async (message: string) => {
+      aiAssistantMutate({
+        chatroomId: chatRoomId,
+        content: {
+          text: message,
+        },
+        sessionId: aiAssistantSessionId,
+        otherUserId: otherUserData?.userId ?? 0,
+        previousMessages: aiAssistantResponse
+          ? aiAssistantResponse
+              ?.map((a) => {
+                return {
+                  content: a.content,
+                  sender: a.sender,
+                };
+              })
+              .reverse()
+          : [],
+      });
+      textInputBottomSheetRef.current?.dismiss();
+      Keyboard.dismiss();
+      setTimeout(() => {
+        aiAssistantResponseBottomSheetRef.current?.present();
+      }, 1000);
+    },
+    [
+      aiAssistantMutate,
+      aiAssistantResponse,
+      aiAssistantSessionId,
+      chatRoomId,
+      otherUserData?.userId,
+    ]
+  );
   const onPressGetReadReceipt = useCallback(() => {
     if (showSecondReadReceiptNudge) {
       logChatroomEvents({
@@ -992,7 +1088,12 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
 
     hideReadReceiptContainer();
     onPressActivateReadReceipt();
-  },[hideReadReceiptContainer, logChatroomEvents, onPressActivateReadReceipt, showSecondReadReceiptNudge]);
+  }, [
+    hideReadReceiptContainer,
+    logChatroomEvents,
+    onPressActivateReadReceipt,
+    showSecondReadReceiptNudge,
+  ]);
 
   useEffect(() => {
     AnalyticsManager.logEvent({
@@ -1052,7 +1153,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         },
       ]
     );
-  },[aiAssistantSessionId, chatRoomId]);
+  }, [aiAssistantSessionId, chatRoomId]);
 
   useEffect(() => {
     const listener = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -1075,28 +1176,28 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         chatroom_id: chatRoomId,
       },
     });
-  },[chatRoomId])
+  }, [chatRoomId]);
 
   const onNavIconPress = useCallback(() => {
-      Keyboard.dismiss();
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.Chatroom,
-        eventName: 'More options button',
-      });
-      setTimeout(() => {
-        isDeleted
-          ? deletedBottomMenuSheetRef.current?.present()
-          : bottomMenuSheetRef.current?.present();
-      }, 300);
-  },[isDeleted])
+    Keyboard.dismiss();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Chatroom,
+      eventName: 'More options button',
+    });
+    setTimeout(() => {
+      isDeleted
+        ? deletedBottomMenuSheetRef.current?.present()
+        : bottomMenuSheetRef.current?.present();
+    }, 300);
+  }, [isDeleted]);
   const _onProfilePress = useCallback(() => {
     if (!isDeleted) {
       navigateToMatchProfileScreen();
     }
-  },[isDeleted,navigateToMatchProfileScreen])
+  }, [isDeleted, navigateToMatchProfileScreen]);
   const onPressDelete = useCallback(() => {
     onUnmatch({ isDelete: true });
-  },[onUnmatch])
+  }, [onUnmatch]);
   return (
     <BottomSheetProvider>
       <ScreenFrame screenName="Chatroom screen" shouldCloseKeyboard={false}>
