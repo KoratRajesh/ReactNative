@@ -3,7 +3,7 @@ import { FlatList, Pressable, View } from 'react-native';
 import Constants from 'expo-constants';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ArrowIcon, TopNavIconButton, Show, StyledText, PrimaryButton } from '@components';
+import { ArrowIcon, Show, StyledText, PrimaryButton } from '@components';
 
 import {
   useMemeSeedsQueryV2,
@@ -27,7 +27,7 @@ const MIN_MEME_VIBE_SELECTIONS: number =
 
 const Form = ({ onSubmit, flow, hideLoading }: Props) => {
   const { bottom } = useSafeAreaInsets();
-  const bottomMenuStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
+  const bottomMenuStyle = { paddingBottom: bottom+dimensions[4] };
   const [selectedSeeds, setSelectedSeeds] = useState<number[]>([]);
   const [selectedTopics, setSelectedTopics] = useState<number[]>([]);
   const [selectedSubTopics, setSelectedSubTopics] = useState<number[]>([]);

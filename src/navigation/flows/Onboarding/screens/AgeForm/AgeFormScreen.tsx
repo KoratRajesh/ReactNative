@@ -4,17 +4,14 @@ import { AgeInput } from './components';
 import type { AgeRefProps, Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
-  ArrowIcon,
   BirthdayIcon,
   CenterModal,
   CenterModalRef,
-  TopNavIconButton,
   ScreenFrame,
   StyledText,
   PrimaryButton,
 } from '@components';
 import { ConfirmationModal, ProfileProgressBar } from '../../components';
-import { KeyboardAvoidingView, Platform, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -31,6 +28,7 @@ import { getAge } from '@utils';
 import { styles } from './styles';
 import { useProfileProgress } from '../../hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
 
 const AgeFormScreen = ({ navigation }: Props) => {
   const { top,bottom } = useSafeAreaInsets();
@@ -176,9 +174,7 @@ const AgeFormScreen = ({ navigation }: Props) => {
   }, []);
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      style={styles.keyboardAvoidingView}
+    <KeyboardAdjustableFrame
     >
       <ScreenFrame screenName="Onboarding" shouldCloseKeyboard={false}>
         <View style={[styles.contentWrapper, contentWrapperStyle]}>
@@ -212,7 +208,6 @@ const AgeFormScreen = ({ navigation }: Props) => {
             backgroundColor: colors.common.white,
             borderRadius: 12,
             padding: 12,
-            paddingBottom:0,
             flexWrap: 'wrap',
           }}
         >
@@ -257,7 +252,7 @@ const AgeFormScreen = ({ navigation }: Props) => {
           />
         </CenterModal>
       </ScreenFrame>
-    </KeyboardAvoidingView>
+    </KeyboardAdjustableFrame>
   );
 };
 

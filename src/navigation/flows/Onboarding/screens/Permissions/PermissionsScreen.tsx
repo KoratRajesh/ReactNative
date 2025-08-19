@@ -12,12 +12,13 @@ import { ContactsTile, NotificationsTile, MediaTile } from './components';
 import styles from './styles';
 import { useUserDetailsQuery } from '@hooks';
 import { Props } from './types';
-import { colors } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const PermissionsScreen = ({ navigation }: Props) => {
   const { refetch } = useUserDetailsQuery();
-
+  const { bottom } = useSafeAreaInsets();
   useEffect(() => {
     refetch();
   }, [refetch]);
@@ -75,7 +76,7 @@ const PermissionsScreen = ({ navigation }: Props) => {
           </View>
         </View>
       </View>
-      <View style={styles.buttonWrapper}>
+      <View style={[styles.buttonWrapper,{paddingBottom:bottom+dimensions[4]}]}>
         <PrimaryButton label="Get started" onPress={onPressSchmooze} />
       </View>
     </ScreenFrame>

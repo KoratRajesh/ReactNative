@@ -5,11 +5,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, dimensions } from '@foundation';
 
 import {
-  ArrowIcon,
   PrimaryButton,
   ScreenFrame,
   StyledText,
-  TopNavIconButton,
 } from '@components';
 import { ProfileProgressBar } from '../../components';
 
@@ -25,7 +23,7 @@ import { QueryKeyGenerator } from '@utils';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { OldUnderAgeDetails } from '@api/v1/auth/types';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
 
 const NameGenderFormScreen = ({ navigation }: Props) => {
   const { top,bottom } = useSafeAreaInsets();
@@ -121,9 +119,7 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
 
   const isDisabled = (isLoading && !isPaused) || disabled;
   return (
-    <KeyboardAwareScrollView
-      contentContainerStyle={{ flexGrow: 1 }}
-      keyboardShouldPersistTaps="handled"
+    <KeyboardAdjustableFrame
     >
       <ScreenFrame screenName="Onboarding">
         <View style={[styles.contentWrapper, contentWrapperStyle]}>
@@ -157,11 +153,10 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
             backgroundColor: colors.common.white,
             borderRadius: 12,
             padding: 12,
-            paddingBottom:0,
             flexWrap: 'wrap',
           }}
         >
-          <View style={{flex:1,paddingBottom:bottom}}>
+           <View style={{flex:1,paddingBottom:bottom}}>
           <PrimaryButton
             isDisabled={isDisabled}
             isLoading={!isPaused && isLoading}
@@ -192,7 +187,7 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
           </View> */}
         </View>
       </ScreenFrame>
-    </KeyboardAwareScrollView>
+    </KeyboardAdjustableFrame>
   );
 };
 
