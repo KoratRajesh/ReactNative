@@ -2973,7 +2973,11 @@ const PostOnboardingFlow = () => {
           );
           return {
             ...oldData,
-            list: [shortcutIntroCard, ...updatedList],
+            list: [
+              ...updatedList.slice(0, 1),
+              shortcutIntroCard,
+              ...updatedList.slice(1),
+            ],
           };
         }
       );
