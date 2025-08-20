@@ -28,6 +28,7 @@ import AnimatedRings from '../AnimatedRings';
 import TileFrame from '../TileFrame';
 import type { Props } from './types';
 import { getAge } from '@utils';
+import { AnalyticsManager, EventEnum } from '@managers';
 const MIN_BOTTOM_PADDING = dimensions[5];
 
 const MatchSuccessModal = ({
@@ -253,6 +254,13 @@ const MatchSuccessModal = ({
                   />
                 }
                 onPress={() => {
+                  AnalyticsManager.logEvent({
+                    eventType: EventEnum.MatchSuccessScreen,
+                    eventName: 'CTA clicked',
+                    properties: {
+                      type: 'Start chatting',
+                    },
+                  });
                   callNextAction.current = true;
                   navigateToChatScreen();
                 }}
