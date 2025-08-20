@@ -78,6 +78,7 @@ import { PaymentInvoiceModal, PendingMatchCard } from '../../components';
 import { PendingMatchRef } from '../../components/profile/PendingMatchCard/types';
 import { MatchSuccessModal } from '../ReactToMatch/components';
 import styles from './styles';
+import { ShortcutNudgeModalInfo } from '../Home/screens/Shortcut/types';
 
 const BACKGROUND = [colors.background.tidalGreen, colors.background.tidalGreen];
 
@@ -690,22 +691,72 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   //Shortcut Nudge
   const { mutate: initAppConfigMutation } = useInitDataMutation();
   const shortcutNudgeRef = useRef<boolean>(false);
-  const showShortcutNudgeModal = useMemo(() => {
-    return initConfig?.userAppConfig?.showShortcutNudgeModal ?? false;
-  }, [initConfig?.userAppConfig?.showShortcutNudgeModal]);
+
+  const todayDateString = new Date().toISOString().split('T')[0];
+
+  const shortcutNudgeDate = useMemo(() => {
+    return initConfig?.userAppConfig?.shortcutNudgeModal?.modalShownDate ?? '';
+  }, [initConfig?.userAppConfig?.shortcutNudgeModal?.modalShownDate]);
+
+  const shortcutNudgeCount = useMemo(() => {
+    return initConfig?.userAppConfig?.shortcutNudgeModal?.modalShownCount ?? 0;
+  }, [initConfig?.userAppConfig?.shortcutNudgeModal?.modalShownCount]);
+
+  const isNotHaveCompSupervibe = useMemo(() => {
+    return superLikeCount === 0 || complimentCount === 0;
+  }, [complimentCount, superLikeCount]);
+
   const [isShortcutNudgeModalVisible, setIsShortcutNudgeModalVisible] =
     useState(false);
 
   const closeShortcutModal = () => setIsShortcutNudgeModalVisible(false);
+  const checkShortcutNudgeLogic = useCallback(
+    (type: MatchReaction) => {
+      if (
+        (type === 'schmooze' || type === 'snooze') &&
+        shortcutProfile !== undefined
+      ) {
+        ShortcutNudgeModalInfo.hasShownNudge = true;
+      }
+    },
+    [shortcutProfile]
+  );
 
   const onOpenShortcutModal = useCallback(() => {
+    if (shortcutNudgeRef.current) return;
     logEvent(EventEnum.Shortcut, 'Impress nudge appear');
     setIsShortcutNudgeModalVisible(true);
     shortcutNudgeRef.current = true;
     initAppConfigMutation({
-      showShortcutNudgeModal: true,
+      shortcutNudgeModal: {
+        modalShownCount: shortcutNudgeCount + 1,
+        modalShownDate: todayDateString,
+      },
     });
-  }, [initAppConfigMutation, logEvent]);
+  }, [initAppConfigMutation, logEvent, shortcutNudgeCount, todayDateString]);
+
+  const hasRunRef = useRef(false);
+  useEffect(() => {
+    if (hasRunRef.current) return;
+    const shouldShowNudge =
+      ShortcutNudgeModalInfo.hasShownNudge &&
+      shortcutProfile &&
+      shortcutNudgeCount < 2 &&
+      isNotHaveCompSupervibe &&
+      shortcutNudgeDate !== todayDateString;
+
+    if (shouldShowNudge) {
+      onOpenShortcutModal();
+      hasRunRef.current = true;
+    }
+  }, [
+    isNotHaveCompSupervibe,
+    onOpenShortcutModal,
+    shortcutNudgeCount,
+    shortcutNudgeDate,
+    shortcutProfile,
+    todayDateString,
+  ]);
 
   const onDismissShortcutModal = useCallback(() => {
     logEvent(EventEnum.Shortcut, 'Impress nudge dismissed');
@@ -866,15 +917,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         }
       }
       if (!config) return;
-      if (
-        shortcutProfile !== undefined &&
-        !shortcutNudgeRef.current &&
-        !showShortcutNudgeModal &&
-        (type === 'schmooze' || type === 'snooze')
-      ) {
-        onOpenShortcutModal();
-        return;
-      }
+      checkShortcutNudgeLogic(type);
       if (config.matchRecCount < 2) {
         initMutation.mutate({
           matchRecCount:
@@ -1007,14 +1050,13 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       show2XBlocker,
       config,
       shortcutProfile,
-      showShortcutNudgeModal,
+      checkShortcutNudgeLogic,
       totalBackgroundTime,
       localMatchData,
       matchProfileData,
       log2xProfileEvent,
       route.params,
       navigation,
-      onOpenShortcutModal,
       initMutation,
       setMatchFeedbackNudge,
       isFreeComplimentAvailable,

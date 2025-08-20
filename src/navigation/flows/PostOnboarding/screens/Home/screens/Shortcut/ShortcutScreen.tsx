@@ -39,10 +39,15 @@ import {
   useInitDataMutation,
   usePaginatedShortcutMatchQuery,
   useShortcutNotifyMe,
+  useUserDetailsQuery,
 } from '@hooks';
-import { MatchProfile } from '@api/v3/matches/types';
+import { GratificationMeta, MatchProfile } from '@api/v3/matches/types';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import { IntroProps, ShortcutScreenNavigationProp } from './types';
+import {
+  GratificationViewProps,
+  IntroProps,
+  ShortcutScreenNavigationProp,
+} from './types';
 import AnimatedLottieView from 'lottie-react-native';
 import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 
@@ -303,13 +308,10 @@ const ShortcutIntroView = ({
 
 const ShortcutProfilesScreen = () => {
   const { top } = useSafeAreaInsets();
-  // const bottomMenuStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
   const [type, setType] = useState<PurchasableGroupTypes | ''>('');
   const [invoiceTitle, setInvoiceTitle] = useState('');
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
-  // const [isPaymentFailedVisible, setIsPaymentFailedVisible] = useState(false);
-
   const navigation = useNavigation<ShortcutScreenNavigationProp>();
 
   const {
@@ -333,11 +335,17 @@ const ShortcutProfilesScreen = () => {
     return profilesList.pages.flatMap((page) => page.blurredPhotos ?? []);
   }, [profilesList]);
 
-  // const gratificationMeta: GratificationMeta[] = useMemo(() => {
-  //   const data = profilesList?.pages;
-  //   if (!data) return 0;
-  //   return data[data.length - 1].gratificationMeta;
-  // }, [profilesList]);
+  const gratificationMeta: GratificationMeta[] = useMemo(() => {
+    // return [
+    //   {
+    //     profilePhoto:
+    //       'https://drogon.schmooze.tech/v1/third-party/s3/schmooze-media/static-assets/app-assets/shortcut/blurred-profile/female-40.webp',
+    //   },
+    // ];
+    const data = profilesList?.pages;
+    if (!data) return [];
+    return data[data.length - 1].gratificationMeta;
+  }, [profilesList?.pages]);
 
   const filteredData: MatchProfile[] = useMemo(() => {
     if (!profilesList?.pages?.length) return [];
@@ -477,24 +485,43 @@ const ShortcutProfilesScreen = () => {
     openPaymentScreen();
   };
 
+  const onPressGratification = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Shortcut,
+      eventName: 'Gratification Nudge',
+      properties: {
+        which: gratificationMeta.length > 1 ? 'multiple' : 'single',
+      },
+    });
+    navigation.navigate('ChatList', {
+      tab: 'Matches',
+    });
+  };
+
   const renderImages = ({ item, index }: { item: string; index: number }) => {
-    console.log(index);
-    // const showGratification = gratificationMeta.length > 0;
     return (
-      <Pressable onPress={onPressBlurProfiles}>
-        <View style={styles.cardWrapper}>
-          <Image
-            blurRadius={40}
-            style={styles.blurredImage}
-            source={{
-              uri: item,
-            }}
-          />
-          <View style={styles.lockIconWrap}>
-            <LockIcon size={20} />
+      <>
+        <Pressable onPress={onPressBlurProfiles}>
+          <View style={styles.cardWrapper}>
+            <Image
+              blurRadius={40}
+              style={styles.blurredImage}
+              source={{
+                uri: item,
+              }}
+            />
+            <View style={styles.lockIconWrap}>
+              <LockIcon size={20} />
+            </View>
           </View>
-        </View>
-      </Pressable>
+        </Pressable>
+        <Show when={index === 4 && gratificationMeta.length > 0}>
+          <GratificationView
+            gratificationMeta={gratificationMeta}
+            onPressGratification={onPressGratification}
+          />
+        </Show>
+      </>
     );
   };
 
@@ -762,6 +789,77 @@ const PronounChip = ({ pronoun }: { pronoun: string }) => {
         {pronoun}
       </StyledText>
     </View>
+  );
+};
+
+const GratificationView = ({
+  gratificationMeta,
+  onPressGratification,
+}: GratificationViewProps) => {
+  const { data: userMedia } = useUserDetailsQuery({
+    select: (data) => data.userMedia,
+    notifyOnChangeProps: ['data'],
+  });
+
+  const userPhotos = useMemo(() => {
+    return gratificationMeta.map((photo, index) => (
+      <FastImage
+        key={photo.profilePhoto}
+        // source={{ uri: photo.profilePhoto }}
+        source={{
+          uri: 'https://drogon.schmooze.tech/v1/third-party/s3/schmooze-media/user-media_f85bb3ff-69ac-49b6-9187-c4adf214ec73.jpg',
+        }}
+        style={[
+          styles.avatarCircle,
+          { transform: [{ translateX: -index * 12 }] },
+        ]}
+      />
+    ));
+  }, [gratificationMeta]);
+
+  return (
+    <Pressable style={styles.gratification} onPress={onPressGratification}>
+      <Show
+        when={gratificationMeta.length === 1}
+        fallback={
+          <View
+            style={[
+              styles.avatarRow,
+              { marginRight: -(gratificationMeta.length - 1) * 4 },
+            ]}
+          >
+            {userPhotos}
+          </View>
+        }
+      >
+        <View style={styles.gratificationAvtar}>
+          <View style={styles.avatarWrapper}>
+            <FastImage
+              // source={{ uri: gratificationMeta[0].profilePhoto }}
+              style={[styles.avatar, styles.photo1]}
+              source={{
+                uri: 'https://drogon.schmooze.tech/v1/third-party/s3/schmooze-media/user-media_f85bb3ff-69ac-49b6-9187-c4adf214ec73.jpg',
+              }}
+            />
+            <FastImage
+              source={{ uri: userMedia?.[0]?.photoUrl ?? '' }}
+              style={[styles.avatar, styles.photo2]}
+            />
+          </View>
+          <FastImage
+            resizeMode="contain"
+            source={require('@images/shortcut/purchase-shortcut.webp')}
+            style={styles.iconWrap}
+          />
+        </View>
+      </Show>
+
+      <StyledText style={{ flex: 1 }} variant="b2-m">
+        {gratificationMeta.length > 1
+          ? `Shortcut made these matches happen✨`
+          : `Shortcut made this match happen✨`}
+      </StyledText>
+    </Pressable>
   );
 };
 
