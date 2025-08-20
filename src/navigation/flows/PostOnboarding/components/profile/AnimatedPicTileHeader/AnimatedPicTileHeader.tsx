@@ -1,4 +1,4 @@
-import { useCallback, useContext, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import Animated, {
   Easing,
@@ -11,7 +11,6 @@ import FastImage from '@d11/react-native-fast-image';
 
 import { Divider, Show, StyledText } from '@components';
 
-import { ScrollHandlerProviderSetterContext } from '@navigation/flows/PostOnboarding/providers/ScrollHandlerProvider/ScrollHandlerProvider';
 import { ComplimentCard } from '../PendingMatchCard/components';
 import AnimatedLottieView from 'lottie-react-native';
 import styles from './styles';
@@ -59,7 +58,7 @@ const AnimatedPicTileHeader = ({
 
   const [isDividerVisible, setIsDividerVisible] = useState(false);
 
-  const setOnScrollDragFn = useContext(ScrollHandlerProviderSetterContext);
+  // const setOnScrollDragFn = useContext(ScrollHandlerProviderSetterContext);
 
   const rootElementData = useMemo(() => {
     if (isSuperliked) {
@@ -156,7 +155,7 @@ const AnimatedPicTileHeader = ({
     isComplimented,
     collapseHeader,
     expandHeader,
-    setOnScrollDragFn,
+    null,
     variant
   );
 
