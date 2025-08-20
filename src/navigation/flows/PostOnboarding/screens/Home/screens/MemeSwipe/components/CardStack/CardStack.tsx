@@ -43,6 +43,7 @@ import { ShortcutProfilesQueryData } from '@hooks';
 import { QueryKeyGenerator } from '@utils';
 import { useQueryClient } from '@providers';
 import MemeExhaustionShortcutCard from '../MemeExhaustionShortcutCard';
+import ExpandMatchFilterCard from '../ExpandMatchFilterCard';
 
 const memeExhaustBucketList: string[] = [
   'exhaustion_prompt_for_purchase',
@@ -342,6 +343,11 @@ const MemoizedCard = memo(
           isSwipeDisabled = true;
           enableAfterDelay = true;
           renderedCard = <ShortcutIntroCard isFirstCard={isFirstCard} />;
+          break;
+        case 'expand_match_filter_card':
+          isSwipeDisabled = true;
+          enableAfterDelay = true;
+          renderedCard = <ExpandMatchFilterCard isFirstCard={isFirstCard} />;
           break;
         default:
           isSwipeDisabled = itemData.bucket === 'exhaustion';

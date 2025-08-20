@@ -2737,6 +2737,8 @@ const PostOnboardingFlow = () => {
               });
             } else if (interventionData.type === 'SHORTCUT_MATCH') {
               shortcutActivity(interventionData.subtype === 'CREATED');
+            } else if (interventionData.type === 'MATCH_EXHAUSTED') {
+              addExpandMatchFilterCard();
             } else if (
               interventionData.type === 'ENGAGEMENT' &&
               interventionData.subtype === 'FREE_COMPLIMENT'
@@ -2900,6 +2902,43 @@ const PostOnboardingFlow = () => {
       )),
     []
   );
+
+  //Expand match filter Logic
+  const addExpandMatchFilterCard = useCallback(() => {
+    const expandMatchFilterCard: MemeSwipeableItem = {
+      id: -16,
+      hasAudio: false,
+      meta: '',
+      score: 0,
+      type: 'image',
+      tags: [],
+      bucket: 'expand_match_filter_card',
+      thumbnailUrl: '',
+      blurhash: '',
+      contentUrl: '',
+      isLastItem: false,
+      shareThumbnailUrl: '',
+      shareUrl: '',
+      isPromo: false,
+    };
+    client.setQueryData(
+      QueryKeyGenerator.SwipeableMemes(),
+      (oldData: SwipeableContentQueryData) => {
+        if (!oldData?.list) return oldData;
+        const updatedList = oldData.list.filter(
+          (item) => item.bucket !== 'expand_match_filter_card'
+        );
+        return {
+          ...oldData,
+          list: [
+            ...updatedList.slice(0, 1),
+            expandMatchFilterCard,
+            ...updatedList.slice(1),
+          ],
+        };
+      }
+    );
+  }, [client]);
 
   //Shortcut Logic Start
   const { refetch: refetchProfiles } = usePaginatedShortcutMatchQuery();

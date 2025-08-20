@@ -383,6 +383,8 @@ const ContentContainer = ({
         });
       } else if (bucket === 'shortcut_intro_card') {
         //
+      } else if (bucket === 'expand_match_filter_card') {
+        //
       }
       queryClient.setQueryData(
         QueryKeyGenerator.SwipeableMemes(),
@@ -421,7 +423,8 @@ const ContentContainer = ({
         if (
           args.data.bucket === 'free_compliment_card' ||
           args.data.bucket === 'profile_rating_intro_card' ||
-          args.data.bucket === 'shortcut_intro_card'
+          args.data.bucket === 'shortcut_intro_card' ||
+          args.data.bucket === 'expand_match_filter_card'
         ) {
           handleLocalMemeCard(args.action, args.data.bucket);
         } else {

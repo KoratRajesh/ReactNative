@@ -248,12 +248,11 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       onUpdate: (percent, _, offsetY) => {
         const notVisible = povCardDimensions.y + povCardDimensions.height * 0.7;
         const minHeight = povCardDimensions.height * 0.65;
-        if (offsetY > notVisible) {
-          !!isPovCardVisible && setIsPovCardVisible(false);
-        } else if (contentHeight + offsetY > minHeight + povCardDimensions.y) {
-          !isPovCardVisible && setIsPovCardVisible(true);
-        } else {
-          isPovCardVisible && setIsPovCardVisible(false);
+        const shouldBeVisible =
+          notVisible >= offsetY &&
+          contentHeight + offsetY > minHeight + povCardDimensions.y;
+        if (shouldBeVisible != isPovCardVisible) {
+          setIsPovCardVisible(shouldBeVisible);
         }
         const isVisible = contentHeight + offsetY < actionButtonY;
         floatingButtonOpacity.value = withTiming(isVisible ? 1 : 0, {

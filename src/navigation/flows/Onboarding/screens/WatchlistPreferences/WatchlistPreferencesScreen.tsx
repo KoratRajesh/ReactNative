@@ -1,15 +1,12 @@
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, dimensions } from '@foundation';
+import {  dimensions } from '@foundation';
 
 import {
-  ArrowIcon,
-  ForwardIcon,
-  IconButton,
+  PrimaryButton,
   ScreenFrame,
   StyledText,
-  TopNavIconButton,
 } from '@components';
 import { ProfileProgressBar } from '../../components';
 
@@ -28,7 +25,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 const WatchlistPreferencesScreen = ({ navigation }: Props) => {
   const { mutate } = useUserDetailsMutation();
   const watchListRef = useRef<WatchlistPreferenceRef>(null);
-  const { top } = useSafeAreaInsets();
+  const { top,bottom } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
   const [watchlistLength, setWatchlistLength] = useState(0);
   const increaseProgress = useProfileProgress(
@@ -36,7 +33,7 @@ const WatchlistPreferencesScreen = ({ navigation }: Props) => {
   );
   const onUploadSuccess = () => {
     increaseProgress();
-    navigation.navigate('Prompts');
+    navigation.navigate('ArtistPreferences');
   };
   const { setSuccessStatus } = useOnboardingStepsCompletion();
   const onDataUploadSuccess = () => {
@@ -71,7 +68,7 @@ const WatchlistPreferencesScreen = ({ navigation }: Props) => {
     <ScreenFrame screenName="Onboarding">
       <View style={{ flex: 1 }}>
         <View style={[styles.wrapper, wrapperStyle]}>
-          <ProfileProgressBar progress={6} />
+          <ProfileProgressBar progress={5} />
           <WatchlistPreferencesForm
             ref={watchListRef}
             flow="onboarding"
@@ -79,8 +76,16 @@ const WatchlistPreferencesScreen = ({ navigation }: Props) => {
             onSuccess={onDataUploadSuccess}
           />
         </View>
-        <View style={styles.buttonWrapper}>
-          <View style={styles.leftIcon}>
+        <View style={[styles.buttonWrapper,{flexDirection:"column",flex:1,paddingBottom:bottom+dimensions[4]}]}>
+        <StyledText>{watchlistLength} of 4 selected</StyledText>
+          <View style={{width:"100%",marginTop:dimensions[3]}}>
+          <PrimaryButton
+            label="Continue"
+            size='xl'
+            onPress={onPressContinue}
+          />
+          </View>
+          {/* <View style={styles.leftIcon}>
             <IconButton isDisabled icon={<ForwardIcon size={20} />} size="xl" />
           </View>
           <StyledText>{watchlistLength} of 4 selected</StyledText>
@@ -90,7 +95,7 @@ const WatchlistPreferencesScreen = ({ navigation }: Props) => {
             icon={<ArrowIcon color={colors.common.white} size={20} />}
             size="xl"
             onPress={onPressContinue}
-          />
+          /> */}
         </View>
       </View>
     </ScreenFrame>
