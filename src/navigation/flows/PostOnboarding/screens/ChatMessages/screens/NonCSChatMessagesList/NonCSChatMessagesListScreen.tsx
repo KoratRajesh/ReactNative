@@ -1287,13 +1287,27 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   onReportCallback(data, 'message', meta)
                 }
               />
-              <NewGenieView />
+              <NewGenieView 
+                chatRoomId={chatRoomId}
+                lastMessage={lastMessage} 
+                 otherUserData={otherUserData} 
+                 selectedTab={selectedTab} 
+                 selfId={selfUserId}
+                 avatarUrl={
+                  isDeleted
+                    ? icon ?? ''
+                    : avatarUrl.includes('cloudinary')
+                      ? `https://drogon.schmooze.tech/v1/third-party/s3/cloudinary-ex/?source=chatlist&url=${encodeURIComponent(
+                        avatarUrl
+                      )}`
+                      : avatarUrl
+                }
+                 />
             </PagerView>
-
             <Show when={otherUserData?.userId === 18868}>
               <InstagramFollowContainer />
             </Show>
-            <Show
+           {!selectedTab && <Show
               fallback={
                 <StyledText
                   style={{
@@ -1357,32 +1371,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                     selfUserId={selfUserId}
                     onPressChatAssistant={onPressChatAssistant}
                   />
-                  {/* <Show
-                    when={
-                      !!data &&
-                      !data?.seenPickupLineNudge?.includes(selfUserId) &&
-                      !keyboardVisible &&
-                      !data.lastMessageDetails
-                    }
-                  >
-                    <GenieTooltip
-                      onDismiss={markSeenPickupLineNudge}
-                      onPress={() => {
-                        markSeenPickupLineNudge();
-                        coachBottomSheetRef.current?.present();
-                        AnalyticsManager.logEvent({
-                          eventName: 'Ask Genie - Tool tip button',
-                          eventType: EventEnum.Chatroom,
-                          properties: {
-                            chatroom_id: chatRoomId,
-                          },
-                        });
-                      }}
-                    />
-                  </Show> */}
                 </View>
               </Show>
-            </Show>
+            </Show>}
           </KeyboardAdjustableFrame>
         </View>
         <BottomModal ref={bottomMenuSheetRef}>

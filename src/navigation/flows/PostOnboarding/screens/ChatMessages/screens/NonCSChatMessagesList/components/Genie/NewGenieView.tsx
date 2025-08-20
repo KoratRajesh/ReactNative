@@ -1,87 +1,204 @@
-import { BottomModal, BottomModalRef, EditPen, StyledText } from "@components";
-import { TouchableOpacity, View } from "react-native";
-import { AskAiBottomSheetProps,ActionType } from "./types";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { BotIcon, BottomModal, BottomModalRef, CrossIcon, LockIcon, StyledText } from "@components";
+import { FlatList, TouchableOpacity, View } from "react-native";
+import { AskAiBottomSheetProps, ActionType, NewGenieViewProps, FooterViewProps, AiListHeaderProps } from "./types";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { borderRadii, colors, dimensions } from "@foundation";
+import MagicWand from "@components/oasis/Icon/MagicWand";
+import { useRealm } from "@realm/react";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import FastImage from "@d11/react-native-fast-image";
+import { BlurView } from "expo-blur";
 
-const NewGenieView = () => {
+const NewGenieView = ({ chatRoomId, lastMessage, selfId, selectedTab, otherUserData, avatarUrl }: NewGenieViewProps) => {
     const askAiBottomSheetRef = useRef<BottomModalRef>(undefined);
-    const [notRepliedToPreviousMesssage,setNotRepliedToPreviousMesssage] = useState(false);
+    const [notRepliedToPreviousMesssage, setNotRepliedToPreviousMesssage] = useState(false);
+    const [aiMessages, setAiMessages] = useState([]);
+    const realm = useRealm();
+    const [messages, setMessages] = useState([] as DBMessage[]);
     useEffect(() => {
-        setTimeout(() => {
+        console.log(">>selectedTab", selectedTab)
+        if (selectedTab == 1 && !aiMessages.length) {
             askAiBottomSheetRef.current?.present()
-        })
-    }, [])
-    const onActionSelected = useCallback((type:ActionType) => {
+        }
+    }, [selectedTab, aiMessages])
+
+
+    useEffect(() => {
+        const messageObject = realm.objects('Message');
+        const filteredObjects = messageObject
+            .filtered('chatroomId == $0', chatRoomId)
+            .sorted('createdAt', true);
+
+        setMessages(filteredObjects as unknown as DBMessage[]);
+        filteredObjects.addListener((collection) => {
+            setMessages(collection as unknown as DBMessage[]);
+        });
+        return () => filteredObjects.removeAllListeners();
+    }, [chatRoomId, realm]);
+    useEffect(() => {
+        try {
+            if (lastMessage && lastMessage.senderId != selfId && notRepliedToPreviousMesssage == false) {
+                setNotRepliedToPreviousMesssage(true)
+            }
+        } catch (e) {
+            //TODO send event to mixpanel
+            console.log(e)
+        }
+    }, [lastMessage, notRepliedToPreviousMesssage, selfId])
+    const onActionSelected = useCallback((type: ActionType) => {
         //TODO: Implement action selected
+        console.log(type)
         askAiBottomSheetRef.current?.dismiss()
-    },[])
+    }, [])
+    const keyExtractor = useCallback((item: DBMessage) => {
+        //todo revisit after api
+        return item.messageId
+    }, [])
+    const renderItem = useCallback(() => {
+        //Todo revisit after api
+        return null
+    }, [])
     return <View style={{ flex: 1 }}>
-        <AskAiBottomSheet ref={askAiBottomSheetRef} notRepliedToPreviousMesssage={notRepliedToPreviousMesssage} onActionSelected={onActionSelected} />
+        <AiListHeader avatarUrl={avatarUrl} otherUserData={otherUserData} />
+        <FlatList
+            inverted
+            data={aiMessages}
+            keyExtractor={keyExtractor}
+            keyboardShouldPersistTaps="handled"
+            maxToRenderPerBatch={30}
+            renderItem={renderItem}
+            scrollEventThrottle={16}
+            showsVerticalScrollIndicator={false}
+        />
+        <AskAiBottomSheet ref={askAiBottomSheetRef} disableOverlayPress={!aiMessages.length} notRepliedToPreviousMesssage={notRepliedToPreviousMesssage} onActionSelected={onActionSelected} />
+        <FooterView bottomSheetRef={askAiBottomSheetRef} />
     </View>
 };
 
 export default NewGenieView;
 
+const AiListHeader = React.memo(({ otherUserData, avatarUrl }: AiListHeaderProps) => {
+    return <View style={{ width: "100%",marginTop:dimensions[2] }}>
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center" }}>
+            <FastImage source={{ uri: avatarUrl }} style={{ width: dimensions[5], height: dimensions[5], borderRadius: borderRadii.full }} />
+            <View style={{ padding: dimensions[1], borderRadius: dimensions[4], marginLeft: dimensions[1] * -1, backgroundColor: colors.background.white }}>
+                <BotIcon color={colors.primary.yaleBlue} size={dimensions[3]} />
+            </View>
+            {!!otherUserData?.firstName && <>
+                <View style={{ width: dimensions[1] }} />
+                <View style={{ paddingHorizontal: dimensions[2], paddingVertical: dimensions[0.5], overflow: "hidden", borderRadius: borderRadii.md}}>
+                    <BlurView
+                        intensity={20}
+                        style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, zIndex: -1 }}
+                        tint="dark"
+                    />
+                    <StyledText style={{ color: colors.typography.onyx }}>
+                        For {otherUserData.firstName}
+                    </StyledText>
+                </View>
+            </>}
+        </View>
+        <View style={{paddingVertical:dimensions[2],flexDirection:"row",alignItems:"center",justifyContent:"center",marginTop:dimensions[3],backgroundColor:colors.primary.blueShadesBlue_10,marginHorizontal:dimensions[4],borderRadius:borderRadii.sm}}>
+            <LockIcon color={colors.primary.yaleBlue} size={dimensions[3]}/>
+            <View style={{width:dimensions[1]}}/>
+            <StyledText style={{color:colors.typography.onyx}} variant="c1-m">
+                This AI chatroom is visible only to you
+            </StyledText>
+        </View>
+    </View>
+})
+const FooterView = React.memo(({ bottomSheetRef }: FooterViewProps) => {
+    const { bottom } = useSafeAreaInsets();
+    const onPress = useCallback(() => {
+        bottomSheetRef?.current?.present()
+    }, [bottomSheetRef])
+    return <TouchableOpacity
+        activeOpacity={0.8}
+        disabled={!bottomSheetRef?.current}
+        hitSlop={dimensions[3]}
+        style={{
+            position: "absolute", bottom: bottom, left: dimensions[4], right: dimensions[4], padding: dimensions[4], backgroundColor: colors.background.white, borderRadius: borderRadii.md, borderWidth: 1, borderColor: colors.primary.yaleBlue, flexDirection: "row", alignItems: "center",
+            justifyContent: "center",
+        }}
+        onPress={onPress}>
+        <BotIcon color={colors.primary.yaleBlue} size={dimensions[4]} />
+        <View style={{ width: dimensions[1] }} />
+        <StyledText style={{ color: colors.primary.yaleBlue }} variant="h4">
+            Ask Schmooze AI
+        </StyledText>
+    </TouchableOpacity>
+})
 
-const AskAiBottomSheet = ({ ref, userName,notRepliedToPreviousMesssage,onActionSelected }: AskAiBottomSheetProps) => {
-    return <BottomModal ref={ref}>
+const AskAiBottomSheet = ({ ref, userName, notRepliedToPreviousMesssage, onActionSelected, disableOverlayPress }: AskAiBottomSheetProps) => {
+    const dismissModal = useCallback(() => {
+        ref?.current?.dismiss()
+    }, [ref])
+    return <BottomModal ref={ref} disableOverlayPress={disableOverlayPress}>
         <View style={{ padding: dimensions[4], paddingTop: dimensions[52 / 4] }}>
             <StyledText variant="h4">
                 How can I help you talk to {userName}?
             </StyledText>
             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: dimensions[4], width: "100%" }}>
                 <TouchableOpacity
-                style={{ height:118,flex: 1, borderRadius: borderRadii.md, borderWidth: 1, borderColor: colors.divider.dividerBlueDiv,padding:dimensions[4] }}
-                onPress={()=>onActionSelected?.(ActionType.START_CONVERSATION)} >
-                    <StyledText style={{color:colors.primary.yaleBlue}} variant="b1-m">
-                    Start a conversation
+                    style={{ height: 118, flex: 1, borderRadius: borderRadii.md, borderWidth: 1, borderColor: colors.divider.dividerBlueDiv, padding: dimensions[4] }}
+                    onPress={() => onActionSelected?.(ActionType.START_CONVERSATION)} >
+                    <StyledText style={{ color: colors.primary.yaleBlue }} variant="b1-m">
+                        Start a conversation
                     </StyledText>
-                    <View style={{flex:1,alignItems:"space-between"}}>
-                    <View style={{flex:1}}/>
-                        <EditPen color={colors.primary.yaleBlue}/>
+                    <View style={{ flex: 1, alignItems: "space-between" }}>
+                        <View style={{ flex: 1 }} />
+                        <MagicWand showBackground fillColor={colors.background.white} strokeColor={colors.background.white} />
                     </View>
                 </TouchableOpacity>
-                <View style={{width:dimensions[4]}}/>
-                <TouchableOpacity 
-                style={{ height:118,flex: 1, borderRadius: borderRadii.md, borderWidth: 1, borderColor: colors.divider.dividerBlueDiv,padding:dimensions[4] }}
-                onPress={()=>onActionSelected?.(ActionType.PERSONALIZE_TEXT)} >
-                    <StyledText style={{color:colors.primary.yaleBlue}} variant="b1-m">
-                    Personalize text for her
+                <View style={{ width: dimensions[4] }} />
+                <TouchableOpacity
+                    style={{ height: 118, flex: 1, borderRadius: borderRadii.md, borderWidth: 1, borderColor: colors.divider.dividerBlueDiv, padding: dimensions[4] }}
+                    onPress={() => onActionSelected?.(ActionType.PERSONALIZE_TEXT)} >
+                    <StyledText style={{ color: colors.primary.yaleBlue }} variant="b1-m">
+                        Personalize text for her
                     </StyledText>
-                    <View style={{flex:1,alignItems:"space-between"}}>
-                        <View style={{flex:1}}/>
-                        <EditPen color={colors.primary.yaleBlue}/>
+                    <View style={{ flex: 1, alignItems: "space-between" }}>
+                        <View style={{ flex: 1 }} />
+                        <MagicWand showBackground fillColor={colors.background.white} strokeColor={colors.background.white} />
                     </View>
                 </TouchableOpacity>
             </View>
-            <View style={{opacity:notRepliedToPreviousMesssage?1:0.5, flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: dimensions[4], width: "100%",marginTop:dimensions[4] }}>
-                <TouchableOpacity 
-                disabled={!notRepliedToPreviousMesssage}
-                style={{ height:118,flex: 1, borderRadius: borderRadii.md, borderWidth: 1, borderColor: colors.divider.dividerBlueDiv,padding:dimensions[4] }}
-                onPress={()=>onActionSelected?.(ActionType.EXPLAIN_MESSAGE)} >
-                    <StyledText style={{color:colors.primary.yaleBlue}} variant="b1-m">
-                    Explain her message
+            <View style={{ opacity: notRepliedToPreviousMesssage ? 1 : 0.3, flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: dimensions[4], width: "100%", marginTop: dimensions[4] }}>
+                <TouchableOpacity
+                    disabled={!notRepliedToPreviousMesssage}
+                    style={{ height: 118, flex: 1, borderRadius: borderRadii.md, borderWidth: 1, borderColor: colors.divider.dividerBlueDiv, padding: dimensions[4] }}
+                    onPress={() => onActionSelected?.(ActionType.EXPLAIN_MESSAGE)} >
+                    <StyledText style={{ color: colors.primary.yaleBlue }} variant="b1-m">
+                        Explain her message
                     </StyledText>
-                    <View style={{flex:1,alignItems:"space-between"}}>
-                    <View style={{flex:1}}/>
-                        <EditPen color={colors.primary.yaleBlue}/>
+                    <View style={{ flex: 1, alignItems: "space-between" }}>
+                        <View style={{ flex: 1 }} />
+                        <MagicWand showBackground fillColor={colors.background.white} strokeColor={colors.primary.yaleBlue} strokeColor={colors.background.white} />
                     </View>
                 </TouchableOpacity>
-                <View style={{width:dimensions[4]}}/>
-                <TouchableOpacity 
-                disabled={!notRepliedToPreviousMesssage}
-                style={{ height:118,flex: 1, borderRadius: borderRadii.md, borderWidth: 1, borderColor: colors.divider.dividerBlueDiv,padding:dimensions[4] }}
-                onPress={()=>onActionSelected?.(ActionType.REPLY_TO_MESSAGE)} >
-                    <StyledText style={{color:colors.primary.yaleBlue}} variant="b1-m">
-                    Reply to her message
+                <View style={{ width: dimensions[4] }} />
+                <TouchableOpacity
+                    disabled={!notRepliedToPreviousMesssage}
+                    style={{ height: 118, flex: 1, borderRadius: borderRadii.md, borderWidth: 1, borderColor: colors.divider.dividerBlueDiv, padding: dimensions[4] }}
+                    onPress={() => onActionSelected?.(ActionType.REPLY_TO_MESSAGE)} >
+                    <StyledText style={{ color: colors.primary.yaleBlue }} variant="b1-m">
+                        Reply to her message
                     </StyledText>
-                    <View style={{flex:1,alignItems:"space-between"}}>
-                        <View style={{flex:1}}/>
-                        <EditPen color={colors.primary.yaleBlue}/>
+                    <View style={{ flex: 1, alignItems: "space-between" }}>
+                        <View style={{ flex: 1 }} />
+                        <MagicWand showBackground fillColor={colors.background.white} strokeColor={colors.background.white} />
                     </View>
                 </TouchableOpacity>
             </View>
         </View>
+        {<TouchableOpacity
+            style={{ flexDirection: "row", borderRadius: borderRadii.md, borderWidth: 1, borderColor: colors.primary.yaleBlue, paddingHorizontal: dimensions[2.5], paddingVertical: dimensions[2], margin: dimensions[4], alignItems: "center", justifyContent: "center", alignSelf: "center" }}
+            onPress={dismissModal}>
+            <CrossIcon color={colors.primary.yaleBlue} size={dimensions[4]} />
+            <View style={{ width: dimensions[2] }} />
+            <StyledText style={{ color: colors.primary.yaleBlue }} variant="b1-m">
+                Close
+            </StyledText>
+        </TouchableOpacity>}
     </BottomModal>
 }
