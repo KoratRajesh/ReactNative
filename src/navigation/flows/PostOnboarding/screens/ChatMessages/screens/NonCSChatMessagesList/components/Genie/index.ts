@@ -1,0 +1,1 @@
+export { default as NewGenieView } from './NewGenieView';

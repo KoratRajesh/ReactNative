@@ -18,7 +18,7 @@ import {
   UnmatchBottomSheetContent,
   WeMetGuide,
 } from './components';
-import { Alert, BackHandler, Keyboard, Modal, View } from 'react-native';
+import { Alert, BackHandler, Keyboard, Modal, TouchableOpacity, View } from 'react-native';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BottomModal,
@@ -87,6 +87,8 @@ import styles from './styles';
 import { useBothUserDetails } from './hooks';
 import useHideReadReceiptSecondNudgeMutation from '@hooks/chatData/useHideReadReceiptSecondNudgeMutation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { NewGenieView } from './components/Genie';
+import PagerView, { PagerViewOnPageSelectedEvent } from 'react-native-pager-view';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
 const MS_IN_HOUR = 3600000;
@@ -94,6 +96,7 @@ const MS_IN_TWO_DAYS = 2 * 24 * MS_IN_HOUR;
 
 // TODO: Handle case of archived/deleted chatrooms.
 const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
+  const pagerRef = useRef<PagerView>(null);
   const { bottom, top } = useSafeAreaInsets();
   const wrapperStyle = {
     paddingBottom: Math.max(MIN_BOTTOM_PADDING, bottom),
@@ -123,6 +126,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const pickupLineBottomSheetRef = useRef<BottomSheetRef>(null);
   const textInputBottomSheetRef = useRef<BottomSheetRef>(null);
   const aiAssistantResponseBottomSheetRef = useRef<BottomSheetRef>(null);
+  const inititalTab = useRef(0);
+  const [selectedTab, setSelectedTab] = useState(inititalTab.current);
 
   const { mutateAsync: unmatchMutate } = useBlockUserMutation({
     onMutate: () => {
@@ -366,7 +371,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     !isReadReceiptEnabled &&
     !showReadReceiptContainer &&
     Date.now() - (data?.readReceiptPromptTimestamps?.[selfUserId] ?? 0) >
-      1000 * 60 * 60 * 24;
+    1000 * 60 * 60 * 24;
 
   const markSeenPickupLineNudge = useCallback(async () => {
     const chatRoomQuery = firestore()
@@ -453,8 +458,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       isArchived
         ? 'archived'
         : type === 'MATCH' || type === 'OUTREACH'
-        ? 'matchesAndOutreach'
-        : 'friends',
+          ? 'matchesAndOutreach'
+          : 'friends',
     [type, isArchived]
   );
 
@@ -963,9 +968,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         setShowLoadingModal(false);
         Toast.show({
           type: 'successToast',
-          text1: `Activated read receipts for this chatroom. ${
-            (purchasedItems?.itemsAvailable.readReceipt ?? 0) - 1
-          } left`,
+          text1: `Activated read receipts for this chatroom. ${(purchasedItems?.itemsAvailable.readReceipt ?? 0) - 1
+            } left`,
         });
       } else {
         logChatroomEvents({
@@ -1053,13 +1057,13 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         otherUserId: otherUserData?.userId ?? 0,
         previousMessages: aiAssistantResponse
           ? aiAssistantResponse
-              ?.map((a) => {
-                return {
-                  content: a.content,
-                  sender: a.sender,
-                };
-              })
-              .reverse()
+            ?.map((a) => {
+              return {
+                content: a.content,
+                sender: a.sender,
+              };
+            })
+            .reverse()
           : [],
       });
       textInputBottomSheetRef.current?.dismiss();
@@ -1198,6 +1202,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const onPressDelete = useCallback(() => {
     onUnmatch({ isDelete: true });
   }, [onUnmatch]);
+  const onPageChange = (e: PagerViewOnPageSelectedEvent) => {
+    setSelectedTab(e.nativeEvent.position);
+  };
   return (
     <BottomSheetProvider>
       <ScreenFrame screenName="Chatroom screen" shouldCloseKeyboard={false}>
@@ -1209,17 +1216,17 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   isDeleted
                     ? icon ?? ''
                     : avatarUrl.includes('cloudinary')
-                    ? `https://drogon.schmooze.tech/v1/third-party/s3/cloudinary-ex/?source=chatlist&url=${encodeURIComponent(
+                      ? `https://drogon.schmooze.tech/v1/third-party/s3/cloudinary-ex/?source=chatlist&url=${encodeURIComponent(
                         avatarUrl
                       )}`
-                    : avatarUrl
+                      : avatarUrl
                 }
                 name={
                   otherUserData?.userId === 18868 ? 'Schmooze Stories' : name
                 }
                 rightButton={
                   otherUserData?.userId === 18868 ||
-                  (data?.isInputDisabled ?? false) ? null : (
+                    (data?.isInputDisabled ?? false) ? null : (
                     <View style={styles.moreButton}>
                       <TopNavIconButton
                         size="md"
@@ -1255,23 +1262,33 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
               source={require('@images/common/doodle-black.webp')}
               style={styles.doodle}
             />
-            <MessageList
-              ref={listRef}
-              avatarUrl={otherUserData?.profilePicUrl ?? ''}
-              chatRoomId={chatRoomId}
-              isReadReceiptEnabled={isReadReceiptEnabled ?? false}
-              lastMessage={lastMessage}
-              lastReadTime={otherUserData?.lastReadTime ?? 0}
-              openPickupLineSheet={_openPickupLineSheet}
-              otherUserName={otherUserData?.firstName ?? ''}
-              scrollToIndexOrOffset={scrollToIndexOrOffset}
-              selfId={selfUserId}
-              showAiPickupline={showAiPickupline}
-              usermatchType={route.params.usermatchType}
-              onReportProfile={(data, meta) =>
-                onReportCallback(data, 'message', meta)
-              }
-            />
+            <PagerViewHeader pagerRef={pagerRef} selectedTab={selectedTab} />
+            <PagerView
+              ref={pagerRef}
+              initialPage={0}
+              style={{ flex: 1 }}
+              onPageSelected={onPageChange}
+            >
+
+              <MessageList
+                ref={listRef}
+                avatarUrl={otherUserData?.profilePicUrl ?? ''}
+                chatRoomId={chatRoomId}
+                isReadReceiptEnabled={isReadReceiptEnabled ?? false}
+                lastMessage={lastMessage}
+                lastReadTime={otherUserData?.lastReadTime ?? 0}
+                openPickupLineSheet={_openPickupLineSheet}
+                otherUserName={otherUserData?.firstName ?? ''}
+                scrollToIndexOrOffset={scrollToIndexOrOffset}
+                selfId={selfUserId}
+                showAiPickupline={showAiPickupline}
+                usermatchType={route.params.usermatchType}
+                onReportProfile={(data, meta) =>
+                  onReportCallback(data, 'message', meta)
+                }
+              />
+              <NewGenieView />
+            </PagerView>
 
             <Show when={otherUserData?.userId === 18868}>
               <InstagramFollowContainer />
@@ -1376,11 +1393,11 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
             showWeMet={
               selfUserData && selfUserData.length > 0
                 ? !!selfUserData[0]?.weMetState &&
-                  ![
-                    'NOT_ELIGIBLE',
-                    'RESPONDED_IN_CR_YES',
-                    'RESPONDED_NOT_IN_CR_YES',
-                  ].includes(selfUserData[0]?.weMetState)
+                ![
+                  'NOT_ELIGIBLE',
+                  'RESPONDED_IN_CR_YES',
+                  'RESPONDED_NOT_IN_CR_YES',
+                ].includes(selfUserData[0]?.weMetState)
                 : false
             }
             onPressActivateReadReceipt={onPressActivateReadReceipt}
@@ -1576,7 +1593,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         onDismiss={onDismissTapToRevealSheet}
       >
         <TapToRevealSheet
-          onDismiss={() => {}}
+          onDismiss={() => { }}
           onHowToRedeemPress={onHowToRedeemPress}
           onPressCopyCouponCode={() => {
             AnalyticsManager.logEvent({
@@ -1597,3 +1614,17 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
 };
 
 export default NonCSChatMessagesListScreen;
+
+
+const PagerViewHeader = ({ pagerRef, selectedTab }: { pagerRef: React.RefObject<PagerView>, selectedTab: number }) => {
+  return (
+    <View style={{ width: "100%", borderBottomWidth: 2, borderBottomColor: colors.divider.dividerBlueDiv, flexDirection: "row", alignItems: "center", justifyContent: "space-evenly" }}>
+      <TouchableOpacity style={{ paddingHorizontal: dimensions[3],paddingBottom:dimensions[3], borderBottomWidth: selectedTab === 0 ? 2 : 0, borderBottomColor: colors.primary.yaleBlue,marginBottom:-2 }} onPress={() => pagerRef.current?.setPage(0)}>
+        <StyledText style={{ color: selectedTab === 0 ? colors.primary.yaleBlue : colors.typography.onyx }}>Chat</StyledText>
+      </TouchableOpacity>
+      <TouchableOpacity style={{ paddingHorizontal: dimensions[3],paddingBottom:dimensions[3], borderBottomWidth: selectedTab === 1 ? 2 : 0, borderBottomColor: colors.primary.yaleBlue,marginBottom:-2  }} onPress={() => pagerRef.current?.setPage(1)}>
+        <StyledText style={{ color: selectedTab === 1 ? colors.primary.yaleBlue : colors.typography.onyx }}>Ask AI</StyledText>
+      </TouchableOpacity>
+    </View>
+  );
+};

@@ -25,6 +25,7 @@ const BottomModal = forwardRef<BottomModalRef, Props>(
       [dismiss]
     );
     const onClose = () => {
+      console.log(">>here")
       dismiss();
     };
     return (
