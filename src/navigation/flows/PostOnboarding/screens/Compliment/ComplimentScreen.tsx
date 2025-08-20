@@ -478,31 +478,40 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     }
   };
 
+  //Shortcut Continuous Flow
   const [shortcutProfileIndex, setShortcutProfileIndex] = useState<
     number | null
   >(null);
-
+  const callNextProfileAction = useRef(false);
   const findShortcutProfileIndex = useCallback(() => {
+    if (shortcutProfileIndex !== null) return;
     const profilesList = queryClient.getQueryData<ShortcutProfilesQueryData>(
       QueryKeyGenerator.ShortcutPendingMatches()
     );
     const filterList = getDedupedPendingMatches(profilesList);
-    const currentIndex = filterList.findIndex(
+    if (filterList.length === 0) return;
+    const liveIndex = filterList.findIndex(
       (p) => p.otherUserProfile.userId === userProfile?.otherUserProfile?.userId
     );
-    setShortcutProfileIndex(currentIndex >= 0 ? currentIndex : 0);
-  }, [queryClient, userProfile?.otherUserProfile?.userId]);
+    setShortcutProfileIndex(liveIndex >= 0 ? liveIndex : null);
+  }, [
+    queryClient,
+    shortcutProfileIndex,
+    userProfile?.otherUserProfile?.userId,
+  ]);
 
   useEffect(() => {
-    if (shortcutProfileIndex !== null) return;
+    if (userProfile === undefined) return;
     findShortcutProfileIndex();
-  }, [findShortcutProfileIndex, shortcutProfileIndex]);
+  }, [findShortcutProfileIndex, userProfile]);
 
   const navigateBack = useCallback(() => {
     navigation.dispatch(StackActions.popToTop());
   }, [navigation]);
 
   const navigateToShortcutNextProfile = useCallback(() => {
+    if (callNextProfileAction.current) return;
+    callNextProfileAction.current = true;
     const profilesList = queryClient.getQueryData<ShortcutProfilesQueryData>(
       QueryKeyGenerator.ShortcutPendingMatches()
     );
@@ -510,11 +519,18 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     if (filterList.length === 0) {
       return navigateBack();
     }
-    const currentIndex = filterList.findIndex(
+    const liveIndex = filterList.findIndex(
       (p) => p.otherUserProfile.userId === userProfile?.otherUserProfile?.userId
     );
-    const nextIndex =
-      currentIndex >= 0 ? currentIndex + 1 : shortcutProfileIndex ?? 0;
+    let nextIndex: number = 0;
+    if (liveIndex >= 0) {
+      nextIndex = liveIndex + 1;
+    } else if (shortcutProfileIndex) {
+      nextIndex = shortcutProfileIndex;
+    }
+    if (nextIndex >= filterList.length) {
+      nextIndex = 0;
+    }
     if (nextIndex >= filterList.length) {
       return navigateBack();
     }

@@ -100,7 +100,11 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
           firstSchmoozedYouMatchShown: true,
         });
       }
-      handlePostMatchAction();
+      if (from === 'shortcut') {
+        navigateToShortcutNextProfile();
+      } else {
+        handlePostMatchAction();
+      }
     },
     onSuccess: () => {
       checkForRefetch();
@@ -393,27 +397,28 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     });
   }, [route.params, viewProfileMutate]);
 
+  //Shortcut Continuous Flow
   const [shortcutProfileIndex, setShortcutProfileIndex] = useState<
     number | null
   >(null);
+  const callNextProfileAction = useRef(false);
   const findShortcutProfileIndex = useCallback(() => {
+    if (shortcutProfileIndex !== null) return;
     const profilesList = queryClient.getQueryData<ShortcutProfilesQueryData>(
       QueryKeyGenerator.ShortcutPendingMatches()
     );
     const filterList = getDedupedPendingMatches(profilesList);
-    const currentIndex = filterList.findIndex(
+    if (filterList.length === 0) return;
+    const liveIndex = filterList.findIndex(
       (p) =>
         p.otherUserProfile.userId === currentMatch?.otherUserProfile?.userId
     );
-    setShortcutProfileIndex(currentIndex >= 0 ? currentIndex : 0);
-  }, [currentMatch?.otherUserProfile?.userId, queryClient]);
-
-  useEffect(() => {
-    if (shortcutProfileIndex !== null) return;
-    findShortcutProfileIndex();
-  }, [findShortcutProfileIndex, shortcutProfileIndex]);
+    setShortcutProfileIndex(liveIndex >= 0 ? liveIndex : null);
+  }, [queryClient, currentMatch, shortcutProfileIndex]);
 
   const navigateToShortcutNextProfile = useCallback(() => {
+    if (callNextProfileAction.current) return;
+    callNextProfileAction.current = true;
     const profilesList = queryClient.getQueryData<ShortcutProfilesQueryData>(
       QueryKeyGenerator.ShortcutPendingMatches()
     );
@@ -421,12 +426,19 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     if (filterList.length === 0) {
       return navigateToPrevScreen();
     }
-    const currentIndex = filterList.findIndex(
+    const liveIndex = filterList.findIndex(
       (p) =>
         p.otherUserProfile.userId === currentMatch?.otherUserProfile?.userId
     );
-    const nextIndex =
-      currentIndex >= 0 ? currentIndex + 1 : shortcutProfileIndex ?? 0;
+    let nextIndex: number = 0;
+    if (liveIndex >= 0) {
+      nextIndex = liveIndex + 1;
+    } else if (shortcutProfileIndex) {
+      nextIndex = shortcutProfileIndex;
+    }
+    if (nextIndex >= filterList.length) {
+      nextIndex = 0;
+    }
     if (nextIndex >= filterList.length) {
       return navigateToPrevScreen();
     }
@@ -458,6 +470,12 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     queryClient,
     shortcutProfileIndex,
   ]);
+
+  useEffect(() => {
+    if (from === 'shortcut') {
+      findShortcutProfileIndex();
+    }
+  }, [findShortcutProfileIndex, from]);
 
   return (
     <BottomSheetProvider>

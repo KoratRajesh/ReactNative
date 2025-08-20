@@ -415,7 +415,25 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     select: (data) => data.hasOffers,
   });
 
+  //Shortcut Continuous Flow
+  const callNextProfileAction = useRef(false);
+  const findShortcutProfileIndex = useCallback(() => {
+    if (shortcutProfileIndex !== null) return;
+    const profilesList = queryClient.getQueryData<ShortcutProfilesQueryData>(
+      QueryKeyGenerator.ShortcutPendingMatches()
+    );
+    const filterList = getDedupedPendingMatches(profilesList);
+    if (filterList.length === 0) return;
+    const liveIndex = filterList.findIndex(
+      (p) =>
+        p.otherUserProfile.userId === shortcutProfile?.otherUserProfile?.userId
+    );
+    setShortcutProfileIndex(liveIndex >= 0 ? liveIndex : null);
+  }, [queryClient, shortcutProfile, shortcutProfileIndex]);
+
   const navigateToShortcutNextProfile = useCallback(() => {
+    if (callNextProfileAction.current) return;
+    callNextProfileAction.current = true;
     const profilesList = queryClient.getQueryData<ShortcutProfilesQueryData>(
       QueryKeyGenerator.ShortcutPendingMatches()
     );
@@ -423,12 +441,19 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     if (filterList.length === 0) {
       return navigateBack();
     }
-    const currentIndex = filterList.findIndex(
+    const liveIndex = filterList.findIndex(
       (p) =>
         p.otherUserProfile.userId === shortcutProfile?.otherUserProfile?.userId
     );
-    const nextIndex =
-      currentIndex >= 0 ? currentIndex + 1 : shortcutProfileIndex ?? 0;
+    let nextIndex: number = 0;
+    if (liveIndex >= 0) {
+      nextIndex = liveIndex + 1;
+    } else if (shortcutProfileIndex) {
+      nextIndex = shortcutProfileIndex;
+    }
+    if (nextIndex >= filterList.length) {
+      nextIndex = 0;
+    }
     if (nextIndex >= filterList.length) {
       return navigateBack();
     }
@@ -924,6 +949,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           }
         } else {
           if (type !== 'snooze') {
+            findShortcutProfileIndex();
             if (route.params.type === 'pending') {
               schmoozedYouRef.current?.present();
             } else {
@@ -978,28 +1004,29 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       }
     },
     [
-      config,
-      navigateToShortcutNextProfile,
-      initMutation,
-      isFreeComplimentAvailable,
-      localComplimentMeta?.nudgeShown,
-      localMatchData,
-      log2xProfileEvent,
-      matchProfileData,
-      mutate,
-      navigation,
-      nudgePrompted,
-      onOpenShortcutModal,
-      openFreeCompModal,
-      openPopularModal,
-      route.params,
-      setMatchFeedbackNudge,
-      shortcutProfile,
-      shouldNudgeToVerify,
       show2XBlocker,
+      config,
+      shortcutProfile,
       showShortcutNudgeModal,
       totalBackgroundTime,
+      localMatchData,
+      matchProfileData,
+      log2xProfileEvent,
+      route.params,
+      navigation,
+      onOpenShortcutModal,
+      initMutation,
+      setMatchFeedbackNudge,
+      isFreeComplimentAvailable,
+      openPopularModal,
+      openFreeCompModal,
+      localComplimentMeta?.nudgeShown,
+      mutate,
+      shouldNudgeToVerify,
+      nudgePrompted,
       updateInitData,
+      findShortcutProfileIndex,
+      navigateToShortcutNextProfile,
     ]
   );
 
@@ -1216,28 +1243,10 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     );
   }, []);
 
-  const findShortcutProfileIndex = useCallback(() => {
-    if (shortcutProfileIndex !== null) return;
-    const profilesList = queryClient.getQueryData<ShortcutProfilesQueryData>(
-      QueryKeyGenerator.ShortcutPendingMatches()
-    );
-    const filterList = getDedupedPendingMatches(profilesList);
-    const currentIndex = filterList.findIndex(
-      (p) =>
-        p.otherUserProfile.userId === shortcutProfile?.otherUserProfile?.userId
-    );
-    setShortcutProfileIndex(currentIndex >= 0 ? currentIndex : 0);
-  }, [
-    queryClient,
-    shortcutProfile?.otherUserProfile?.userId,
-    shortcutProfileIndex,
-  ]);
-
   useEffect(() => {
     if (profileId && twoXMemeProfile) {
       setLocalMatchData(twoXMemeProfile);
     } else if (shortcutProfile) {
-      findShortcutProfileIndex();
       setLocalMatchData(shortcutProfile);
     } else if (matchProfileData) {
       AnalyticsManager.logEvent({
@@ -1246,13 +1255,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       });
       setLocalMatchData(matchProfileData);
     }
-  }, [
-    findShortcutProfileIndex,
-    matchProfileData,
-    profileId,
-    shortcutProfile,
-    twoXMemeProfile,
-  ]);
+  }, [matchProfileData, profileId, shortcutProfile, twoXMemeProfile]);
 
   const callViewProfile = useRef(false);
   useEffect(() => {

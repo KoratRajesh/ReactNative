@@ -50,12 +50,10 @@ const SchmoozedYouSheet = ({
 
   const { data: availableItems } = useFetchAvailableItems();
   const progress = useSharedValue(100);
-  const callNextAction = useRef(false);
 
   const navigateToMemes = () => {
     if (forShortcut) {
       if (navigateToShortcutNextProfile) {
-        callNextAction.current = true;
         AnalyticsManager.logEvent({
           eventType: EventEnum.MatchSuccessScreen,
           eventName: 'CTA clicked',
@@ -100,12 +98,7 @@ const SchmoozedYouSheet = ({
   useEffect(() => {
     // Start the progress animation
     progress.value = withTiming(0, { duration: 4000 }, (isFinished) => {
-      if (
-        isFinished &&
-        forShortcut &&
-        navigateToShortcutNextProfile &&
-        !callNextAction.current
-      ) {
+      if (isFinished && forShortcut && navigateToShortcutNextProfile) {
         runOnJS(navigateToShortcutNextProfile)();
       }
     });
@@ -195,7 +188,7 @@ const SchmoozedYouSheet = ({
             <StyledText variant="b1-m">Supervibe left</StyledText>
           </View>
         </Show>
-        <Show when={!!navigateToSwipeMemes}>
+        <Show when={!!navigateToSwipeMemes || !!navigateToShortcutNextProfile}>
           <View style={{ flex: 1 }}>
             <PrimaryButton
               iconPosition="right"
