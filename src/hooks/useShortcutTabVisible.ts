@@ -31,7 +31,7 @@ const useShortcutTabVisible = (): boolean => {
   // Compute eligibility
   const isEligibleForShortcut = useMemo(() => {
     const lastPage = shortcutData?.pages?.[shortcutData.pages.length - 1];
-    if (!lastPage) return false;
+    if (!lastPage) return undefined;
     return (
       lastPage.isEligibleForShortcutV2 ||
       (lastPage.pendingMatchesTotalCount ?? 0) > 0
@@ -40,6 +40,7 @@ const useShortcutTabVisible = (): boolean => {
 
   // Sync state & storage
   useEffect(() => {
+    if (isEligibleForShortcut === undefined) return;
     if (!visible && isEligibleForShortcut) {
       setStorageValue(MetaInfoStorageKeys.isEligibleForShortcut, true);
       setVisible(true);
