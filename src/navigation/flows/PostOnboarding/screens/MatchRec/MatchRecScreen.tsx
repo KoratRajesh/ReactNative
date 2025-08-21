@@ -60,6 +60,11 @@ import {
   Pressable,
   View,
 } from 'react-native';
+import {
+
+  ShortcutNudgeModal,
+
+} from './components';
 import type { MatchWidget, Props } from './types';
 import { MatchProfile } from '@api/v3/matches/types';
 import FastImage from '@d11/react-native-fast-image';
@@ -663,6 +668,65 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     () => setIsPopularModalVisible(false),
     []
   );
+
+  //Shortcut Nudge
+  const { mutate: initAppConfigMutation } = useInitDataMutation();
+  const shortcutNudgeRef = useRef<boolean>(false);
+  const showShortcutNudgeModal = useMemo(() => {
+    return initConfig?.userAppConfig?.showShortcutNudgeModal ?? false;
+  }, [initConfig?.userAppConfig?.showShortcutNudgeModal]);
+  const [isShortcutNudgeModalVisible, setIsShortcutNudgeModalVisible] =
+    useState(false);
+
+  const closeShortcutModal = () => setIsShortcutNudgeModalVisible(false);
+
+  const onOpenShortcutModal = useCallback(() => {
+    logEvent(EventEnum.Shortcut, 'Impress nudge appear');
+    setIsShortcutNudgeModalVisible(true);
+    shortcutNudgeRef.current = true;
+    initAppConfigMutation({
+      showShortcutNudgeModal: true,
+    });
+  }, [initAppConfigMutation, logEvent]);
+
+  const onDismissShortcutModal = useCallback(() => {
+    logEvent(EventEnum.Shortcut, 'Impress nudge dismissed');
+    closeShortcutModal();
+  }, [logEvent]);
+
+  const onPressSendCompliment = useCallback(() => {
+    logEvent(EventEnum.Shortcut, 'Impress nudge CTA', {
+      action: 'Compliment',
+    });
+    closeShortcutModal();
+    navigation.navigate('Monetization', {
+      screen: 'Pricing',
+      params: {
+        groupType: 'COMPLIMENT',
+        isSwipeable: false,
+        onSuccess: onPaymentSuccess,
+        source: 'Shortcut Nudge',
+      },
+    });
+  }, [logEvent, navigation, onPaymentSuccess]);
+
+  const onPressSendSupervibe = useCallback(() => {
+    logEvent(EventEnum.Shortcut, 'Impress nudge CTA', {
+      action: 'Supervibe',
+    });
+    navigation.navigate('Monetization', {
+      screen: 'Pricing',
+      params: {
+        groupType: 'SUPERLIKE',
+        isSwipeable: false,
+        onSuccess: onPaymentSuccess,
+        source: 'Shortcut Nudge',
+      },
+    });
+    closeShortcutModal();
+  }, [logEvent, navigation, onPaymentSuccess]);
+
+  //Free compliment
   const openFreeCompModal = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     logEvent(EventEnum.FreeComplimentNudge, 'Appeared');
@@ -684,6 +748,15 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         }
       }
       if (!config) return;
+      if (
+        shortcutProfile !== undefined &&
+        !shortcutNudgeRef.current &&
+        !showShortcutNudgeModal &&
+        (type === 'schmooze' || type === 'snooze')
+      ) {
+        onOpenShortcutModal();
+        return;
+      }
       if (config.matchRecCount < 2) {
         initMutation.mutate({
           matchRecCount:
@@ -810,6 +883,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       mutate,
       navigation,
       nudgePrompted,
+      onOpenShortcutModal,
       openFreeCompModal,
       openPopularModal,
       route.params,
@@ -817,6 +891,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       shortcutProfile,
       shouldNudgeToVerify,
       show2XBlocker,
+      showShortcutNudgeModal,
       totalBackgroundTime,
       updateInitData,
     ]
@@ -1277,6 +1352,21 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           onPressSupervibe={onPressSupervibe}
           onPressUseFreeCompliment={onPressUseFreeCompliment}
         />
+       
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={isShortcutNudgeModalVisible}
+        >
+          <ShortcutNudgeModal
+            availableCompliment={complimentCount}
+            availableSupervibe={superLikeCount}
+            onDismiss={onDismissShortcutModal}
+            onPressCompliment={onPressSendCompliment}
+            onPressSupervibe={onPressSendSupervibe}
+          />
+        </Modal>
       </ScreenFrame>
       <BottomSheet
         ref={ugcRef}

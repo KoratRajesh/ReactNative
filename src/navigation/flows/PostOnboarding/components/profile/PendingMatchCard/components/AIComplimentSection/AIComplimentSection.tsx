@@ -34,13 +34,20 @@ const AIComplimentSection = ({
   isVerified,
   matchUserId,
   navigateToComplimentScreen,
+}: {
+  matchAge: number;
+  matchName: string;
+  matchProfilePhoto: string;
+  isVerified: boolean;
+  matchUserId: number;
+  navigateToComplimentScreen: (section: string) => void;
 }) => {
   const [enabled, setEnabled] = useState(false);
   const sharedActiveIndex = useSharedValue(0);
   const queryClient = useQueryClient();
-  const { data, refetch, isRefetching } = useGetAIComplimentQuery({
+  const { data, isFetching } = useGetAIComplimentQuery({
     otherUserId: matchUserId,
-    enabled: true,
+    enabled: enabled,
   });
 
   const flatListRef = useRef<FlatList>(null);
@@ -49,9 +56,16 @@ const AIComplimentSection = ({
 
   const onPressGenerateCompliment = () => {
     setEnabled(true);
-    refetch();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.AICompliment,
+      eventName: 'Generate Compliment',
+      properties: {
+        otherUserId: matchUserId,
+      },
+    });
+    // refetch();
   };
-  console.log(data);
+
   const complimentList = useMemo(() => {
     return data?.compliments.slice(0, retryCount + 1) ?? [];
   }, [data, retryCount]);
@@ -63,7 +77,7 @@ const AIComplimentSection = ({
       eventName: 'Retry Button',
       properties: {
         otherUserId: matchUserId,
-        compliment: complimentList[sharedActiveIndex.value]?.trim(),
+        compliment: complimentList[sharedActiveIndex.value]?.message?.trim(),
         retryCount: count,
       },
     });
@@ -141,8 +155,13 @@ const AIComplimentSection = ({
           borderRadius: 16,
         }}
       >
-        <BlurView intensity={100} style={styles.blurContainer} tint="default">
-          {!isRefetching && (
+        <BlurView
+          experimentalBlurMethod="dimezisBlurView"
+          intensity={100}
+          style={styles.blurContainer}
+          tint="default"
+        >
+          {!isFetching && (
             <View
               style={{
                 flexDirection: 'row',
@@ -178,7 +197,7 @@ const AIComplimentSection = ({
               </StyledText>
             </View>
           )}
-          {enabled && complimentList.length > 0 && !isRefetching ? (
+          {enabled && complimentList.length > 0 && !isFetching ? (
             <View
               style={{
                 gap: 12,
@@ -201,7 +220,7 @@ const AIComplimentSection = ({
                       paddingHorizontal: 10,
                     }}
                   >
-                    <StyledText>{item}</StyledText>
+                    <StyledText>{item.message}</StyledText>
                   </View>
                 )}
                 onMomentumScrollEnd={({ nativeEvent }) => {
@@ -257,50 +276,56 @@ const AIComplimentSection = ({
                       properties: {
                         otherUserId: matchUserId,
                         compliment:
-                          complimentList[sharedActiveIndex.value]?.trim(),
+                          complimentList[
+                            sharedActiveIndex.value
+                          ]?.message?.trim(),
                       },
                     });
                     queryClient.setQueryData(
                       QueryKeyGenerator.PopulateChatInput(),
                       () => {
                         return {
-                          text: complimentList[sharedActiveIndex.value]?.trim(),
+                          text: complimentList[
+                            sharedActiveIndex.value
+                          ]?.message?.trim(),
                         };
                       }
                     );
-                    navigateToComplimentScreen();
+                    navigateToComplimentScreen(
+                      complimentList[sharedActiveIndex.value]?.section ??
+                        'PHOTO_DUMP'
+                    );
                   }}
                 />
               </View>
             </View>
           ) : null}
-          {!enabled && !isRefetching && (
+          {!enabled && !isFetching && (
             <View
               style={{
                 backgroundColor: colors.common.white + convertBase100ToHex(80),
-                padding: 12,
+                // padding: 12,
               }}
             >
-              <StyledText>
+              {/* <StyledText>
                 saldfj lasfjlsdafjlsd sdlkfjsdlf jsldkjf lsdkjlsdkf sdlkfj
                 sdlkfj sdlkfj sldkfjlk sdfklj sdklfj lsdjflsdj lksdj fl sajkdh
                 aksjdh askjdh askjdh kash daskjh dk
-              </StyledText>
-              <BlurView
-                intensity={20}
+              </StyledText> */}
+              <FastImage
+                source={require('@images/match-recommendation-screen/compliment-blur.webp')}
                 style={{
-                  position: 'absolute',
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
+                  height: 120,
+                  width: '100%',
                 }}
               />
+
               <View
                 style={{
                   width: '80%',
                   position: 'absolute',
-                  top: '50%',
+                  // top: '40%',
+                  top: 40,
                   alignSelf: 'center',
                 }}
               >
@@ -313,7 +338,7 @@ const AIComplimentSection = ({
             </View>
           )}
         </BlurView>
-        {isRefetching ? <LoadingContainer /> : null}
+        {isFetching ? <LoadingContainer /> : null}
       </View>
       <View style={styles.infoContainer}>
         <FastImage

@@ -34,11 +34,11 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
     });
   };
   const navigateToNextScreen = () => {
-    if (configData?.isMovieTvMusicEnabledInOnboarding) {
+   /* if (configData?.isMovieTvMusicEnabledInOnboarding) {
       navigation.navigate('ArtistPreferences');
     } else {
-      navigation.navigate('Prompts');
-    }
+    }*/
+    navigation.navigate('Prompts');
   };
 
   const navigateToCameraCapture = (callback: (uri: string) => void) => {

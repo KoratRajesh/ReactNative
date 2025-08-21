@@ -68,14 +68,16 @@ const CardContent = ({ userData }: Props) => {
   });
   const { scrollPercent, updateScrollPercent } = useScrollPercent({
     onUpdate: (percent, _, offsetY) => {
+      if (povCardDimensions.height === 0) return;
+
       const notVisible = povCardDimensions.y + povCardDimensions.height * 0.7;
       const minHeight = povCardDimensions.height * 0.65;
-      if (offsetY > notVisible) {
-        !!isPovCardVisible && setIsPovCardVisible(false);
-      } else if (contentHeight + offsetY > minHeight + povCardDimensions.y) {
-        !isPovCardVisible && setIsPovCardVisible(true);
-      } else {
-        !!isPovCardVisible && setIsPovCardVisible(false);
+      const shouldBeVisible =
+        offsetY <= notVisible &&
+        contentHeight + offsetY > minHeight + povCardDimensions.y;
+
+      if (shouldBeVisible !== isPovCardVisible) {
+        setIsPovCardVisible(shouldBeVisible);
       }
     },
   });

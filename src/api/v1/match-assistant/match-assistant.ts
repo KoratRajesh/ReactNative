@@ -1,7 +1,11 @@
-import { GetComplimentForMatchRawResponse } from './types';
+import {
+  GetComplimentForMatchRawResponse,
+  GetComplimentForMatchV2RawResponse,
+} from './types';
+
 import { fetcher } from '@api/utils';
 
-const BASE_PATH = `/ai-bot/v1/match-assistant`;
+const BASE_PATH = `/ai-bot/v2/match-assistant`;
 
 const getComplimentForMatch = async ({
   otherUserId,
@@ -16,8 +20,25 @@ const getComplimentForMatch = async ({
       body: JSON.stringify({ other_user_id: otherUserId }),
     }
   );
-  console.log(typeof data);
+
   return data;
 };
 
-export { getComplimentForMatch };
+const getComplimentForMatchV2 = async ({
+  otherUserId,
+}: {
+  otherUserId: number;
+}) => {
+  const { data } = await fetcher<GetComplimentForMatchV2RawResponse>(
+    `${BASE_PATH}/compliment/generate`,
+    {
+      method: 'POST',
+
+      body: JSON.stringify({ other_user_id: otherUserId }),
+    }
+  );
+
+  return data;
+};
+
+export { getComplimentForMatch, getComplimentForMatchV2 };

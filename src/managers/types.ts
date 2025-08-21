@@ -311,6 +311,7 @@ export enum EventEnum {
 
   PopularProfile = 'Popular Profile V6',
   Get2xProfilesV2 = 'Get 2x profiles v2',
+  MatchExhaustionCard = 'Match Exhaustion Card',
 
   //Shortcut
   Shortcut = 'Shortcut',
