@@ -101,7 +101,14 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
         });
       }
       if (from === 'shortcut') {
-        navigateToShortcutNextProfile();
+        if (
+          actionRef.current === 'schmooze' ||
+          actionRef.current === 'superlike'
+        ) {
+          successMatchRef.current?.present();
+        } else {
+          navigateToShortcutNextProfile();
+        }
       } else {
         handlePostMatchAction();
       }
