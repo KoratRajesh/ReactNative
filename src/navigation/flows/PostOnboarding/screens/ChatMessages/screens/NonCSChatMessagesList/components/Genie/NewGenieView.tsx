@@ -8,7 +8,8 @@ import { useRealm } from "@realm/react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import FastImage from "@d11/react-native-fast-image";
 import { BlurView } from "expo-blur";
-
+import { LOTTIE_URI } from "@navigation/flows/PostOnboarding/screens/Monetization/hooks/constants";
+import AnimatedLottieView from 'lottie-react-native';
 const NewGenieView = ({ chatRoomId, lastMessage, selfId, selectedTab, otherUserData, avatarUrl }: NewGenieViewProps) => {
     const askAiBottomSheetRef = useRef<BottomModalRef>(undefined);
     const [notRepliedToPreviousMesssage, setNotRepliedToPreviousMesssage] = useState(false);
@@ -135,6 +136,14 @@ const AskAiBottomSheet = ({ ref, userName, notRepliedToPreviousMesssage, onActio
     }, [ref])
     return <BottomModal ref={ref} disableOverlayPress={disableOverlayPress}>
         <View style={{ padding: dimensions[4], paddingTop: dimensions[52 / 4] }}>
+        <AnimatedLottieView
+
+                autoPlay
+                loop
+                cacheComposition={false}
+                source={{uri:LOTTIE_URI}}
+                style={{position:"absolute",top:-30,width:60,height:60,alignSelf:"center"}}
+              />
             <StyledText variant="h4">
                 How can I help you talk to {userName}?
             </StyledText>

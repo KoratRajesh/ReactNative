@@ -3,7 +3,7 @@ import {
   ChatInputBoxReplyTag,
 } from '../../../../../../components';
 import { GifSendButton, ImageSendButton } from '../../../../components';
-import { Keyboard, Platform, View } from 'react-native';
+import { Keyboard, LayoutChangeEvent, Modal, Platform, Pressable, View } from 'react-native';
 import type {
   MediaMessage,
   POVReplyMessage,
@@ -15,25 +15,26 @@ import {
   convertCamelToSnake,
   createTextMessage,
 } from '@utils';
-import { colors, gridSystem } from '@foundation';
+import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
 import {
   useChatAssistantDetailsQuery,
   usePopulateChatInputQuery,
   useSendAIBotMessageMutation,
   useSendMessageMutation,
 } from '@hooks';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { ChatInputboxRef } from '@navigation/flows/PostOnboarding/components/chat/ChatInputBox/types';
 import { NavigationProp } from '../../types';
 import type { Props } from './types';
-import { BotIcon, Show, TopNavIconButton } from '@components';
+import { BotIcon, Show, StyledText, TopNavIconButton, Triangle } from '@components';
 import { createMediaMessage } from '../../../../utils';
 import { createPovReplyMessage } from '@utils/createPovReplyMessage';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
 import { useQueryClient } from '@providers';
 import { useReply } from '../../../../providers';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -57,6 +58,9 @@ const InputBox = ({
   const [replyDetails, dispatchReply] = useReply();
   const hasReply = Object.keys(replyDetails).length > 0;
   const [isAIAssistantVisible, setIsAIAssistantVisible] = useState(true);
+  const [showNudge, setShowNudge] = useState(false);
+  const aiRef = useRef<View>(null)
+  const nudgeY = useRef(0)
   const client = useQueryClient();
   const clearReply = () => dispatchReply({ type: 'clear' });
   const wrapperStyle = {
@@ -76,6 +80,23 @@ const InputBox = ({
       textInputRef.current?.focus();
     }
   }, [client, data]);
+  useEffect(()=>{
+    const checkNudge = async()=>{
+      const res = await AsyncStorage.getItem("showNudge")
+      aiRef.current?.measure((x,y,width,height,pageX,pageY)=>{
+        nudgeY.current = pageY - (height*2)
+        if(!res){
+          setShowNudge(true)
+        }
+      })
+    }
+    const timeOut = setTimeout(()=>{
+      checkNudge()
+    },2000)
+    return ()=>{
+      clearTimeout(timeOut)
+    }
+  },[])
 
   const { mutate } = useSendMessageMutation({
     onMutate: clearReply,
@@ -208,7 +229,14 @@ const InputBox = ({
       if (hideListener) hideListener.remove();
     };
   }, [onHideKeyboard, onShowKeyboard]);
-
+  const removeNudge = useCallback(async()=>{
+    await AsyncStorage.setItem("showNudge","true")
+    setShowNudge(false)
+  },[])
+  const removeNudgeAndOpenAiChat = useCallback(()=>{
+    removeNudge()
+    onPressChatAssistant?.()
+  },[onPressChatAssistant, removeNudge])
   const renderedReplyTag = hasReply ? (
     <View style={styles.replyAndDividerWrapper}>
       <ChatInputBoxReplyTag
@@ -222,6 +250,7 @@ const InputBox = ({
 
   return (
     <View
+    ref={aiRef}
       style={[
         styles.wrapper,
         wrapperStyle,
@@ -230,21 +259,6 @@ const InputBox = ({
           : { backgroundColor: colors.background.arcticBlue },
       ]}
     >
-      <Show
-        when={
-          isAIAssistantVisible && featureDetails
-            ? featureDetails?.isFeatureEnabled
-            : false
-        }
-      >
-        <TopNavIconButton
-          withBackground
-          colorScheme="blue"
-          icon={<BotIcon size={24} />}
-          size="xl"
-          onPress={onPressChatAssistant}
-        />
-      </Show>
       <ChatInputBox
         ref={textInputRef}
         otherRenderedMessageOptions={
@@ -264,6 +278,53 @@ const InputBox = ({
       >
         {renderedReplyTag}
       </ChatInputBox>
+      <Show
+        when={
+          isAIAssistantVisible && featureDetails
+            ? featureDetails?.isFeatureEnabled
+            : false
+        }
+      >
+       
+        <TopNavIconButton
+        withBackground
+          colorScheme="blue"
+          icon={<BotIcon size={24} />}
+          size="xl"
+          onPress={onPressChatAssistant}
+        />
+      </Show>
+        <Modal transparent animationType="fade" visible={showNudge} onRequestClose={removeNudge} >
+        <Pressable style={{flex:1,backgroundColor:colors.common.lowOpacityBlack}} onPress={removeNudge}>
+        <View style = {{position:"absolute", top:nudgeY.current, left:dimensions[4],right:dimensions[4]}}>
+
+          <View style={{backgroundColor:colors.greenShades.gShadesGreen_10,borderRadius:borderRadii.sm, paddingVertical:dimensions[3],paddingHorizontal:dimensions[4]}}>
+            <StyledText variant='b2-m' >
+            Not sure how to initiate a conversation? Take <StyledText style={{color:colors.primary.yaleBlue}} variant='b2-m' onPress={removeNudgeAndOpenAiChat}>
+            AI help {" "}
+              </StyledText>for this chatroom!
+            </StyledText>
+          </View>
+          <View style={{transform: [{rotate: '180deg'}],marginRight:dimensions[2],marginTop:dimensions[1]*-1}}>
+
+            <Triangle color={colors.greenShades.gShadesGreen_10} size={10} />
+            
+          </View>
+          <View style={{alignItems:"flex-end"}}>
+        <View style={{borderWidth:2,borderColor:colors.common.white,borderRadius:borderRadii.full,}}>
+
+            <TopNavIconButton
+          withBackground
+            colorScheme="blue"
+            icon={<BotIcon size={24} />}
+            size="xl"
+            onPress={removeNudgeAndOpenAiChat}
+          />
+        </View>
+        </View>
+          </View>
+        </Pressable>
+        </Modal>
     </View>
   );
 };

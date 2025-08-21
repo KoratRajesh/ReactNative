@@ -33,3 +33,6 @@ export const errorMessages: Record<ErrorCode, string> = {
   [ErrorCode.E_IAP_NOT_AVAILABLE]:
     'In-app purchases are not available on your device.',
 };
+
+
+export const LOTTIE_URI = "https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/lotties/genie-lottie.json"

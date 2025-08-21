@@ -40,6 +40,7 @@ type InternalChatMessagesScreenStackParamList = {
     createdOn?: number;
     usermatchType?: MatchActionType;
     openSchmoozeAI?: boolean;
+    selectedTab?: number;
   };
   SelectedChatMessage: {
     chatRoomId: string;
@@ -55,6 +56,7 @@ type InternalChatMessagesScreenStackParamList = {
     onPressFeedback?: () => void;
     onReportProfile?: (mesasgeId: string) => void;
     isCommunityChat?: boolean;
+    enableNewLongPressUi?: boolean;
   };
   WebView: {
     url: string;

@@ -54,6 +54,7 @@ const Message = ({
   onReportProfile,
   isCommunityChat,
   usermatchType,
+  enableNewLongPressUi,
   ...props
 }: Props) => {
   // const navigation = useNavigation<NavigationProp>();
@@ -73,6 +74,7 @@ const Message = ({
       return (
         <UserSentMessageWithGesture
           chatRoomId={chatRoomId}
+          enableNewLongPressUi={enableNewLongPressUi}
           isBotChatroom={isAIBotChatroom}
           isCommunityChat={isCommunityChat}
           message={data}
@@ -137,6 +139,7 @@ const Message = ({
           <UserSentMessageWithGesture
             chatRoomId={chatRoomId}
             chatroomIdentifier={chatroomIdentifier}
+            enableNewLongPressUi={enableNewLongPressUi}
             isDeletedChatroom={isDeletedChatroom}
             matchProfilePhoto={avatarUrl}
             message={data}
@@ -227,6 +230,7 @@ const UserSentMessageWithGesture = ({
   isDeletedChatroom,
   matchProfilePhoto,
   message,
+  enableNewLongPressUi,
   onClickAppAction,
   onPressFeedback,
   onPressReply,
@@ -263,6 +267,7 @@ const UserSentMessageWithGesture = ({
             navigation.navigate('SelectedChatMessage', {
               chatRoomId,
               message,
+              enableNewLongPressUi,
               otherUserName,
               chatroomIdentifier,
               isAIBotChatroom: isBotChatroom,
@@ -279,17 +284,7 @@ const UserSentMessageWithGesture = ({
         );
       }
     }, 300);
-  }, [
-    chatRoomId,
-    chatroomIdentifier,
-    isBotChatroom,
-    isCommunityChat,
-    message,
-    navigation,
-    onPressFeedback,
-    onReportProfile,
-    otherUserName,
-  ]);
+  }, [chatRoomId, chatroomIdentifier, enableNewLongPressUi, isBotChatroom, isCommunityChat, message, navigation, onPressFeedback, onReportProfile, otherUserName]);
 
   const onGenerateLinkPreview = useCallback(
     (message: UMessage) => {

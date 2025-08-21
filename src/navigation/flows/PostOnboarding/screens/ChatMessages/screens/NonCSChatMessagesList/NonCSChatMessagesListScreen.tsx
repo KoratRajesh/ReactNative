@@ -126,7 +126,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const pickupLineBottomSheetRef = useRef<BottomSheetRef>(null);
   const textInputBottomSheetRef = useRef<BottomSheetRef>(null);
   const aiAssistantResponseBottomSheetRef = useRef<BottomSheetRef>(null);
-  const inititalTab = useRef(0);
+  const inititalTab = useRef(route.params.selectedTab ?? 0);
   const [selectedTab, setSelectedTab] = useState(inititalTab.current);
 
   const { mutateAsync: unmatchMutate } = useBlockUserMutation({
@@ -943,8 +943,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   }, [chatRoomId]);
 
   const onPressChatAssistant = useCallback(() => {
-    markSeenPickupLineNudge();
-    coachBottomSheetRef.current?.present();
+    pagerRef.current?.setPage(1)
+    // markSeenPickupLineNudge();
+    // coachBottomSheetRef.current?.present();
     AnalyticsManager.logEvent({
       eventType: EventEnum.Chatroom,
       eventName: 'Dating AI Coach Button',
@@ -952,7 +953,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         chatroomId: chatRoomId,
       },
     });
-  }, [chatRoomId, markSeenPickupLineNudge]);
+  }, [chatRoomId]);
 
   const onPressActivateReadReceipt = useCallback(async () => {
     setShowPaymentModal(false);
@@ -1265,7 +1266,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
             <PagerViewHeader pagerRef={pagerRef} selectedTab={selectedTab} />
             <PagerView
               ref={pagerRef}
-              initialPage={0}
+              initialPage={inititalTab.current}
               style={{ flex: 1 }}
               onPageSelected={onPageChange}
             >

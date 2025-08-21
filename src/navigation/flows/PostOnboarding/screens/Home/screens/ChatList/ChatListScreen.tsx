@@ -1,7 +1,7 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { ScreenFrame, Show, StyledText } from '@components';
 import { CommunityTab, FriendsTab, MatchesTab, getChatTabs } from './tabs';
-import { ReactNode, useEffect, useMemo, useState } from 'react';
+import  { ReactNode, useEffect, useMemo, useState } from 'react';
 import {
   useAvailableCommunitiesQuery,
   useUpdateLastReadTimeMutation,
@@ -12,7 +12,7 @@ import FastImage from '@d11/react-native-fast-image';
 import { Header } from './components';
 import type { Props } from './types';
 import { Pressable, View } from 'react-native';
-import { dimensions } from '@foundation';
+import {  dimensions } from '@foundation';
 import firestore from '@react-native-firebase/firestore';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -181,3 +181,4 @@ const ChatListScreen = ({ navigation, route }: Props) => {
 };
 
 export default ChatListScreen;
+

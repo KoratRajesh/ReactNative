@@ -6,6 +6,7 @@ const colors = {
     white: '#FFFFFF',
     black: '#000000',
     transparent: 'transparent',
+    lowOpacityBlack: '#00000099',
   },
   others: {
     paleBlue: '#D9EEFB',
@@ -33,6 +34,7 @@ const colors = {
     blueDisabled: '#9CC3DE',
     blueDisabled_2: '#7DAECE',
     typoWhite: '#FFFFFF',
+    blueDivText: "#4080AA"
   },
   divider: {
     dividerWhiteDiv: '#E1EDF4',

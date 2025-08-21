@@ -21,6 +21,7 @@ import type { Reaction } from '@types';
 import styles from './styles';
 import { useCallback } from 'react';
 import { useUserDetailsQuery } from '@hooks';
+import { AIHelperCallbackEnum } from './components/ReportMenuOption/types';
 
 const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
   const { data = { userId: -1, isVerified: false } } = useUserDetailsQuery({
@@ -41,6 +42,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
     onReportProfile,
     height,
     isCommunityChat,
+    enableNewLongPressUi,
   } = route.params;
 
   const screenHeight = Dimensions.get('screen').height;
@@ -76,7 +78,6 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
 
   let isLikedMessage = false;
   let reactionId: Reaction['reactionId'] | null = null;
-  console.log(reactionId);
   if (!isSentBySelf) {
     message.reactions.forEach((reaction) => {
       isLikedMessage = reaction.sender === data.userId;
@@ -205,7 +206,14 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
       </>
     );
   };
-
+  const aiHelperCallback = (type: AIHelperCallbackEnum) => {
+    //TODO amir complete this
+    if(type === AIHelperCallbackEnum.EXPLAIN_TEXT){
+      console.log("aiHelperCallback", type);
+    }else if(type === AIHelperCallbackEnum.REPLY_TO_MESSAGE){
+      console.log("aiHelperCallback", type);
+    }
+  }
   return (
     <Pressable style={styles.wrapper} onPress={dismissScreen}>
       <View
@@ -247,7 +255,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
           </Animated.View>
         ) : (
           <Animated.View style={menuStyle}>
-            {!isSentBySelf ? (
+            {!isSentBySelf && !enableNewLongPressUi ? (
               <ReactionContent
                 chatroomId={chatRoomId}
                 chatroomIdentifier={chatroomIdentifier}
@@ -291,7 +299,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
                       <View style={styles.divider} />
                     ) : null
                   ) : (
-                    <View style={styles.divider} />
+                    null
                   )}
                   {isCommunityChat ? (
                     data.isVerified ? (
@@ -319,6 +327,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
                       isCommunityChat={isCommunityChat ?? false}
                       message={message}
                       messageSenderName={senderName}
+                      onCopy = {enableNewLongPressUi ? copyMessage : undefined}
                       onReply={() => {
                         // AnalyticsManager.logEvent({
                         //   eventType: EventEnum.Chatroom,
@@ -351,6 +360,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
                     }
                   >
                     <ReportMenuOption
+                      aiHelperCallback={aiHelperCallback}
                       label={isCommunityChat ? 'Report' : 'Report & unmatch'}
                       onPressReport={() => {
                         // AnalyticsManager.logEvent({
@@ -370,6 +380,18 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
                 </>
               </Show>
             </View>
+            {!isSentBySelf && enableNewLongPressUi ? (
+              <ReactionContent
+                chatroomId={chatRoomId}
+                chatroomIdentifier={chatroomIdentifier}
+                isCommunityMessage={!!isCommunityChat}
+                messageId={message.messageId}
+                reactions={message.reactions}
+                onSendReaction={() => {
+                  navigation.goBack();
+                }}
+              />
+            ) : null}
           </Animated.View>
         )}
       </View>

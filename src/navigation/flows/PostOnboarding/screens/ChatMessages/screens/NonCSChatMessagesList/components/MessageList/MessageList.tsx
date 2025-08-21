@@ -298,6 +298,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
           return (
             <View style={messageWrapperStyle}>
               <Message
+                enableNewLongPressUi
                 avatarUrl={avatarUrl}
                 chatRoomId={chatRoomId}
                 isDeletedChatroom={isDeleted}
@@ -314,6 +315,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                 onRetry={onRetry}
               />
               <Message
+                enableNewLongPressUi
                 avatarUrl={avatarUrl}
                 chatRoomId={chatRoomId}
                 data={jsonMessage}
@@ -392,6 +394,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
         return (
           <View style={messageWrapperStyle}>
             <Message
+              enableNewLongPressUi
               avatarUrl={avatarUrl}
               chatRoomId={chatRoomId}
               data={jsonMessage}

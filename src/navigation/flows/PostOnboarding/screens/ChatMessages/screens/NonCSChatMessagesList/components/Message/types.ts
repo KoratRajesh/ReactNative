@@ -22,12 +22,14 @@ interface Props {
   isCommunityChat?: boolean;
   chatroomIdentifier?: string;
   usermatchType?: MatchActionType;
+  enableNewLongPressUi?: boolean;
 }
 
 interface UserSentMessageWithGestureProps extends UserSentMessageProps {
   chatRoomId: ChatRoom['chatRoomId'];
   chatroomIdentifier?: string;
   isDeletedChatroom?: boolean;
+  enableNewLongPressUi?: boolean;
 }
 
 type NavigationProp = CompositeScreenProps<
