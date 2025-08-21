@@ -805,10 +805,7 @@ const GratificationView = ({
     return gratificationMeta.map((photo, index) => (
       <FastImage
         key={photo.profilePhoto}
-        // source={{ uri: photo.profilePhoto }}
-        source={{
-          uri: 'https://drogon.schmooze.tech/v1/third-party/s3/schmooze-media/user-media_f85bb3ff-69ac-49b6-9187-c4adf214ec73.jpg',
-        }}
+        source={{ uri: photo.profilePhoto }}
         style={[
           styles.avatarCircle,
           { transform: [{ translateX: -index * 12 }] },
@@ -820,37 +817,36 @@ const GratificationView = ({
   return (
     <Pressable style={styles.gratification} onPress={onPressGratification}>
       <Show
-        when={gratificationMeta.length === 1}
+        when={gratificationMeta.length > 1}
         fallback={
-          <View
-            style={[
-              styles.avatarRow,
-              { marginRight: -(gratificationMeta.length - 1) * 4 },
-            ]}
-          >
-            {userPhotos}
-          </View>
+          <Show when={gratificationMeta.length === 1}>
+            <View style={styles.gratificationAvtar}>
+              <View style={styles.avatarWrapper}>
+                <FastImage
+                  source={{ uri: gratificationMeta[0].profilePhoto }}
+                  style={[styles.avatar, styles.photo1]}
+                />
+                <FastImage
+                  source={{ uri: userMedia?.[0]?.photoUrl ?? '' }}
+                  style={[styles.avatar, styles.photo2]}
+                />
+              </View>
+              <FastImage
+                resizeMode="contain"
+                source={require('@images/shortcut/purchase-shortcut.webp')}
+                style={styles.iconWrap}
+              />
+            </View>
+          </Show>
         }
       >
-        <View style={styles.gratificationAvtar}>
-          <View style={styles.avatarWrapper}>
-            <FastImage
-              // source={{ uri: gratificationMeta[0].profilePhoto }}
-              style={[styles.avatar, styles.photo1]}
-              source={{
-                uri: 'https://drogon.schmooze.tech/v1/third-party/s3/schmooze-media/user-media_f85bb3ff-69ac-49b6-9187-c4adf214ec73.jpg',
-              }}
-            />
-            <FastImage
-              source={{ uri: userMedia?.[0]?.photoUrl ?? '' }}
-              style={[styles.avatar, styles.photo2]}
-            />
-          </View>
-          <FastImage
-            resizeMode="contain"
-            source={require('@images/shortcut/purchase-shortcut.webp')}
-            style={styles.iconWrap}
-          />
+        <View
+          style={[
+            styles.avatarRow,
+            { marginRight: -(gratificationMeta.length - 1) * 4 },
+          ]}
+        >
+          {userPhotos}
         </View>
       </Show>
 
