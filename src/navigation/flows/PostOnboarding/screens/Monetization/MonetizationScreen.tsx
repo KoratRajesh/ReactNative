@@ -38,6 +38,14 @@ const MonetizationFlow = () => {
           animationDuration: 300,
         }}
       />
+      <MonetizationFlowStack.Screen
+        component={MonetizationScreens.OffersScreen}
+        name="OffersScreen"
+        options={{
+          animation: 'fade',
+          animationDuration: 300,
+        }}
+      />
     </MonetizationFlowStack.Navigator>
   );
 };

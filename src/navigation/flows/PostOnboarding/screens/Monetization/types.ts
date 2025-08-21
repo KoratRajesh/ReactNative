@@ -23,6 +23,7 @@ type MonetizationFlowStackParamList = {
     source?: string;
   };
   WeekendOffer: undefined;
+  OffersScreen: undefined;
 };
 
 export { MonetizationFlowRoutes };
