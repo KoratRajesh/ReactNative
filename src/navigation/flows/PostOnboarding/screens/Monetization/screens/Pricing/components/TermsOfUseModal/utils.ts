@@ -41,7 +41,7 @@ export const getLifetimeText = (price: number) => {
 
 export const getConsumableText = (price: number, label: string) => {
   const points = [
-    `When you purchase or receive ${label} virtual items, you do not own the ${label} virtual items. Rather, you receive a limited right to use such virtual items for services on Schmooze such as Compliments / Supervibes / 2x memes.`,
+    `When you purchase or receive ${label} virtual items, you do not own the ${label} virtual items. Rather, you receive a limited right to use such virtual items for services on Schmooze such as Compliments / Supervibes / 2x memes / Shortcut.`,
     `Purchase of ${label} virtual items is non-refundable.`,
     `We may change the purchase price for ${label} virtual items at any time as well as the ways that you can use them. We also reserve the right to stop issuing ${label} virtual items. ${label} virtual items included are not redeemable for any sum of money or monetary value from us unless we agree otherwise in writing.`,
     `If you delete your account or if your account is terminated by Schmooze due to breach of the general Schmooze terms and conditions, you will lose any accumulated Supervibes virtual items.`,
@@ -53,7 +53,7 @@ export const getConsumableText = (price: number, label: string) => {
     } virtual items is specific to a Schmooze profile and can be used only on this Schmooze application. Your next payment on Schmooze will be offered with the same pre-authorised Google Wallet account you originally used to get this service. You can make changes to your pre-authorised payment method at any time in your payment settings.`,
     `By continuing with this purchase you accept and agree to Schmooze’s terms & conditions. US Payments are processed by Ranga Media Inc. Non-US Payments are processed by Schmooze Private Limited.`,
   ];
-  const text = `By completing this payment, you authorise Schmooze Private Limited to charge your authorised payment method through ${storeText}  ₹${price} for ${label}, virtual items provided as part of subscription (Services such as Compliments / Supervibes / 2x memes are collectively known as ‘Virtual items’), for use on Schmooze applications and accept the terms for items outlined below.\nBy completing this payment you are expressly consenting to immediate performance of the contract and you acknowledge that your cancellation rights for ${label} will be lost once you have received your virtual items from Schmooze.\n\nTerms for ${label} virtual items -`;
+  const text = `By completing this payment, you authorise Schmooze Private Limited to charge your authorised payment method through ${storeText}  ₹${price} for ${label}, virtual items provided as part of subscription (Services such as Compliments / Supervibes / 2x memes / Shortcut are collectively known as ‘Virtual items’), for use on Schmooze applications and accept the terms for items outlined below.\nBy completing this payment you are expressly consenting to immediate performance of the contract and you acknowledge that your cancellation rights for ${label} will be lost once you have received your virtual items from Schmooze.\n\nTerms for ${label} virtual items -`;
 
   return { text, points };
 };
