@@ -31,6 +31,7 @@ import {
   useInitDataMutation,
   useUserDetailsQuery,
   ShortcutProfilesQueryData,
+  usePopulateChatInputQuery,
 } from '@hooks';
 
 import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
@@ -69,6 +70,8 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   const queryClient = useQueryClient();
   const { data: offerLimits } = useFetchOfferLimits();
   const { setMatchFeedbackNudge } = useMatchFeedbackNudge();
+  const { data: inputText } = usePopulateChatInputQuery();
+  const aiComplimentString = useRef<string>('');
 
   const { data: isOffersFlowEnabled } = useFetchInitData({
     select: (data) => data.isOffersFlowEnabled,
@@ -77,6 +80,12 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   const { data: hasOffers } = useFetchOfferProducts({
     select: (data) => data.hasOffers,
   });
+
+  useEffect(() => {
+    if (inputText) {
+      aiComplimentString.current = inputText.text;
+    }
+  }, [inputText, queryClient]);
 
   const appState = useRef(AppState.currentState);
   const backgroundStartTime = useRef<number | null>(null);
@@ -426,7 +435,9 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       } else {
         if (compliment.message.length > 0) {
           const compliments: Compliment[] = [];
-
+          if (aiComplimentString.current) {
+            compliment.aiMessage = aiComplimentString.current;
+          }
           compliments.push(compliment);
           Keyboard.dismiss();
           successSheetRef.current?.present();
