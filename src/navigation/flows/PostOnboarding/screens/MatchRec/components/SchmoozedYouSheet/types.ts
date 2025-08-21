@@ -1,4 +1,5 @@
 export type Props = {
+  navigateToShortcutNextProfile?: () => void;
   navigateToSwipeMemes?: () => void;
   name: string;
   photoUrl: string;

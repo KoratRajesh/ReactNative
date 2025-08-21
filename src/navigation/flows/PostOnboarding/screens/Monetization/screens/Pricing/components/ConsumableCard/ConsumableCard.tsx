@@ -19,7 +19,7 @@ const cardData = {
   TWO_X_MEMES: {
     title: 'Swipe 2x memes from today',
     metaText: 'Swipe double the memes everyday till 12AM & see more profiles',
-    source: require('@images/user-profile/two-x-profile.webp'),
+    source: require('@images/match-recommendation-screen/two-x-profile.webp'),
   },
   READ_RECEIPT: {
     title: 'Stay up to date',

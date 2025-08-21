@@ -30,6 +30,7 @@ import {
   useMatchFeedbackNudge,
   useInitDataMutation,
   useUserDetailsQuery,
+  ShortcutProfilesQueryData,
 } from '@hooks';
 
 import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
@@ -47,6 +48,7 @@ import { ReactToMatchData } from '@api/v1/matches/types';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { TwoXMemeMatchQueryData } from '@hooks/matchData/useTwoXMemePendingMatches';
+import { getDedupedPendingMatches } from '../MatchRec/MatchRecScreen';
 
 const ComplimentScreen = ({ navigation, route }: Props) => {
   const scrollRef = useRef<ScrollView>(null);
@@ -428,9 +430,11 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           compliments.push(compliment);
           Keyboard.dismiss();
           successSheetRef.current?.present();
-          setTimeout(() => {
-            navigation.dispatch(StackActions.popToTop());
-          }, 2500);
+          if (userProfile === undefined) {
+            setTimeout(() => {
+              navigation.dispatch(StackActions.popToTop());
+            }, 2500);
+          }
           setCompliments(compliments);
         }
       }
@@ -442,6 +446,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       navigation,
       onPaymentSuccess,
       route.params.nudgePrompted,
+      userProfile,
     ]
   );
 
@@ -473,7 +478,91 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     }
   };
 
-  //TODO: get complimented_field from queryClient
+  //Shortcut Continuous Flow
+  const [shortcutProfileIndex, setShortcutProfileIndex] = useState<
+    number | null
+  >(null);
+  const callNextProfileAction = useRef(false);
+  const findShortcutProfileIndex = useCallback(() => {
+    if (shortcutProfileIndex !== null) return;
+    const profilesList = queryClient.getQueryData<ShortcutProfilesQueryData>(
+      QueryKeyGenerator.ShortcutPendingMatches()
+    );
+    const filterList = getDedupedPendingMatches(profilesList);
+    if (filterList.length === 0) return;
+    const liveIndex = filterList.findIndex(
+      (p) => p.otherUserProfile.userId === userProfile?.otherUserProfile?.userId
+    );
+    setShortcutProfileIndex(liveIndex >= 0 ? liveIndex : null);
+  }, [
+    queryClient,
+    shortcutProfileIndex,
+    userProfile?.otherUserProfile?.userId,
+  ]);
+
+  useEffect(() => {
+    if (userProfile === undefined) return;
+    findShortcutProfileIndex();
+  }, [findShortcutProfileIndex, userProfile]);
+
+  const navigateBack = useCallback(() => {
+    navigation.dispatch(StackActions.popToTop());
+  }, [navigation]);
+
+  const navigateToShortcutNextProfile = useCallback(() => {
+    if (callNextProfileAction.current) return;
+    callNextProfileAction.current = true;
+    const profilesList = queryClient.getQueryData<ShortcutProfilesQueryData>(
+      QueryKeyGenerator.ShortcutPendingMatches()
+    );
+    const filterList = getDedupedPendingMatches(profilesList);
+    if (filterList.length === 0) {
+      return navigateBack();
+    }
+    const liveIndex = filterList.findIndex(
+      (p) => p.otherUserProfile.userId === userProfile?.otherUserProfile?.userId
+    );
+    let nextIndex: number = 0;
+    if (liveIndex >= 0) {
+      nextIndex = liveIndex + 1;
+    } else if (shortcutProfileIndex) {
+      nextIndex = shortcutProfileIndex;
+    }
+    if (nextIndex >= filterList.length) {
+      nextIndex = 0;
+    }
+    if (nextIndex >= filterList.length) {
+      return navigateBack();
+    }
+    const nextMatch = filterList[nextIndex];
+    const isSameProfile =
+      nextMatch?.otherUserProfile?.userId ===
+      userProfile?.otherUserProfile?.userId;
+    if (!nextMatch || isSameProfile) {
+      return navigateBack();
+    }
+    const isSchmooze = nextMatch.matchDetails.otherUserStatus ?? false;
+    if (isSchmooze) {
+      navigation.replace('ReactToMatch', {
+        from: 'shortcut',
+        item: nextMatch,
+        indexOfMatch: nextIndex,
+      });
+    } else {
+      navigation.replace('ShortcutMatch', {
+        type: 'pending',
+        parent: 'meme-swipe',
+        userProfile: nextMatch,
+      });
+    }
+  }, [
+    navigateBack,
+    navigation,
+    queryClient,
+    shortcutProfileIndex,
+    userProfile?.otherUserProfile?.userId,
+  ]);
+
   const onDismissSuccessModal = () => {
     const nudgePrompted = route.params.nudgePrompted ?? false;
     const complimentedFromPopularNudge = route.params.flow === 'popular-nudge';
@@ -622,6 +711,8 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           forShortcut={userProfile !== undefined}
           metaText={`Compliment sent! It’s their turn now :)`}
           name={localMatch ? localMatch.otherUserProfile.firstName : ''}
+          navigateToShortcutNextProfile={navigateToShortcutNextProfile}
+          showClose={userProfile !== undefined}
           userId={localMatch.otherUserProfile.userId}
           photoUrl={
             localMatch ? localMatch.otherUserProfile.userMedia[0].photoUrl : ''
