@@ -1,5 +1,15 @@
 import * as Haptics from 'expo-haptics';
 
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  AppState,
+  AppStateStatus,
+  Dimensions,
+  Keyboard,
+  Modal,
+  Pressable,
+  View,
+} from 'react-native';
 import {
   BottomModal,
   BottomModalRef,
@@ -11,7 +21,23 @@ import {
   ScreenFrame,
   Show,
 } from '@components';
-import { colors, dimensions } from '@foundation';
+import {
+  ComplimentNudgeSheet,
+  FreeComplimentModal,
+  Get2xprofilesModal,
+  PopularProfileModal,
+  SchmoozedYouSheet,
+  ShortcutNudgeModal,
+  TwoxProfilePurchaseSuccessModal,
+  UgcProfileSheet,
+  VerifiedBottomSheet,
+} from './components';
+import type {
+  InitData,
+  Interest,
+  MatchReaction,
+  PurchasableGroupTypes,
+} from '@types';
 import {
   InterventionQueryData,
   LocalComplimentData,
@@ -30,54 +56,28 @@ import {
   useUserDetailsQuery,
   useViewProfileMutation,
 } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
+import type { MatchWidget, Props } from './types';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { PaymentInvoiceModal, PendingMatchCard } from '../../components';
 import ReportProfileSheets, {
   ReportFnProps,
   ReportSheetRef,
 } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
 import { StackActions, useFocusEffect } from '@react-navigation/native';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import type {
-  InitData,
-  Interest,
-  MatchReaction,
-  PurchasableGroupTypes,
-} from '@types';
+import { colors, dimensions } from '@foundation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  AppState,
-  AppStateStatus,
-  Dimensions,
-  Keyboard,
-  Modal,
-  Pressable,
-  View,
-} from 'react-native';
-import {
-  ComplimentNudgeSheet,
-  FreeComplimentModal,
-  Get2xprofilesModal,
-  PopularProfileModal,
-  SchmoozedYouSheet,
-  ShortcutNudgeModal,
-  TwoxProfilePurchaseSuccessModal,
-  UgcProfileSheet,
-  VerifiedBottomSheet,
-} from './components';
-import type { MatchWidget, Props } from './types';
 
-import { MatchProfile } from '@api/v3/matches/types';
 import FastImage from '@d11/react-native-fast-image';
+import { MatchProfile } from '@api/v3/matches/types';
+import { MatchSuccessModal } from '../ReactToMatch/components';
+import { PendingMatchRef } from '../../components/profile/PendingMatchCard/types';
+import { QueryKeyGenerator } from '@utils';
+import Toast from 'react-native-toast-message';
 import { TwoXMemeMatchQueryData } from '@hooks/matchData/useTwoXMemePendingMatches';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
-import { useQueryClient } from '@providers';
-import { QueryKeyGenerator } from '@utils';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Toast from 'react-native-toast-message';
-import { PaymentInvoiceModal, PendingMatchCard } from '../../components';
-import { PendingMatchRef } from '../../components/profile/PendingMatchCard/types';
-import { MatchSuccessModal } from '../ReactToMatch/components';
 import styles from './styles';
+import { useQueryClient } from '@providers';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const BACKGROUND = [colors.background.tidalGreen, colors.background.tidalGreen];
 

@@ -105,12 +105,15 @@ import {
   useAuth,
   useAvailableCommunitiesQuery,
   useBehaviourScore,
+  useCurrentIntervention,
   useFetchAvailableItems,
   useFetchInitData,
   useFetchOfferProducts,
   useFetchProducts,
   useForceUpdateQuery,
   useInitDataMutation,
+  useInterventionFirebaseListener,
+  useInterventionQueue,
   useNotificationChannelQuery,
   useNotificationReadMutation,
   usePaginatedShortcutMatchQuery,
@@ -2334,6 +2337,13 @@ const PostOnboardingFlow = () => {
       return;
     },
   });
+
+  useInterventionQueue(user?.userId ?? 0);
+  const { currentIntervention, queueSize } = useCurrentIntervention();
+
+  useInterventionFirebaseListener(user?.userId ?? 0);
+  console.log('>>currentIntervention', currentIntervention);
+  console.log('>>queueSize', queueSize);
   const timeoutRef = useRef<NodeJS.Timeout>(null);
   useEffect(() => {
     const userId = user?.userId ?? 0;
