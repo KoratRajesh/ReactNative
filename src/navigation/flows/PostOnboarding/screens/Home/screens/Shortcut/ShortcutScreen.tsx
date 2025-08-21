@@ -511,7 +511,7 @@ const ShortcutProfilesScreen = () => {
         </Pressable>
         <Show when={index === 4 && gratificationMeta.length > 0}>
           <GratificationView
-            gratificationMeta={gratificationMeta}
+            gratificationMeta={gratificationMeta.slice(0, 3)}
             onPressGratification={onPressGratification}
           />
         </Show>
@@ -837,13 +837,12 @@ const GratificationView = ({
         <View
           style={[
             styles.avatarRow,
-            { marginRight: -(gratificationMeta.length - 1) * 4 },
+            { marginRight: -(gratificationMeta.length - 1) * 12 },
           ]}
         >
           {userPhotos}
         </View>
       </Show>
-
       <StyledText style={{ flex: 1 }} variant="b2-m">
         {gratificationMeta.length > 1
           ? `Shortcut made these matches happen✨`

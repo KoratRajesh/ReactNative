@@ -92,7 +92,8 @@ const MatchSuccessModal = ({
     progress.value = withTiming(0, { duration: 4000 }, (isFinished) => {
       if (isFinished) {
         if (forShortcut && !callNextAction.current) {
-          if (navigateToShortcutNextProfile) navigateToShortcutNextProfile();
+          if (navigateToShortcutNextProfile)
+            runOnJS(navigateToShortcutNextProfile)();
         } else if (chatRoomExists) {
           runOnJS(navigateToChatScreen)();
         }
