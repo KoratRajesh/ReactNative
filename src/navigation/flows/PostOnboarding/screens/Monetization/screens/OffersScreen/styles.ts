@@ -9,6 +9,8 @@ import { StyleSheet } from 'react-native';
 
 const DIVIDER_COLOR = '#5C616685';
 const BORDER_COLOR = '#212224';
+const PRICE_TEXT = '#8B8B8B';
+const SELECTED_CARD = '#272727';
 
 const styles = StyleSheet.create({
   bottomContainer: {
@@ -122,10 +124,12 @@ const styles = StyleSheet.create({
     top: -11,
   },
   planCardSelected: {
+    backgroundColor: SELECTED_CARD,
     borderColor: colors.background.tidalGreen,
     borderWidth: 0.8,
   },
   planCardWrap: {
+    backgroundColor: colors.typography.vampireBlack,
     borderColor: BORDER_COLOR,
     borderRadius: borderRadii.md,
     borderWidth: 1.2,
@@ -143,6 +147,11 @@ const styles = StyleSheet.create({
   },
   premiumText: {
     color: colors.semantics.cosmicYellowYellow_1,
+  },
+  priceCardOriginalPrice: {
+    color: PRICE_TEXT,
+    textAlign: 'center',
+    textDecorationLine: 'line-through',
   },
   welcomeOffer: {
     color: colors.divider.dividerGreenDiv,

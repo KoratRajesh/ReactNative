@@ -351,7 +351,7 @@ const PriceInfoCard = ({
         <StyledText style={styles.whiteText} variant="h2">
           {`₹${offerPrice}`}
         </StyledText>
-        <StyledText style={styles.offeringTitle} variant="b2-m">
+        <StyledText style={styles.priceCardOriginalPrice} variant="b2-m">
           {`₹${originalPrice}`}
         </StyledText>
       </View>
