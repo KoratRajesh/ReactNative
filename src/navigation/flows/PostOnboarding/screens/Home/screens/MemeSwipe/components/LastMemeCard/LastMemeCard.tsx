@@ -211,7 +211,7 @@ const LastMemeCard = ({ variant, isFirstCard }: Props) => {
           <View style={[styles.sectionWrapper, styles.bottomWrapper]}>
             <FastImage
               resizeMode="contain"
-              source={require('@images/user-profile/two-x-profile.webp')}
+              source={require('@images/match-recommendation-screen/two-x-profile.webp')}
               style={styles.logo}
             />
             <View style={styles.bottomContentWrapper}>
