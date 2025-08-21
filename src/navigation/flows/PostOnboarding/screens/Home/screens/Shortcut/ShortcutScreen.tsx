@@ -336,15 +336,9 @@ const ShortcutProfilesScreen = () => {
   }, [profilesList]);
 
   const gratificationMeta: GratificationMeta[] = useMemo(() => {
-    // return [
-    //   {
-    //     profilePhoto:
-    //       'https://drogon.schmooze.tech/v1/third-party/s3/schmooze-media/static-assets/app-assets/shortcut/blurred-profile/female-40.webp',
-    //   },
-    // ];
     const data = profilesList?.pages;
-    if (!data) return [];
-    return data[data.length - 1].gratificationMeta;
+    if (!data?.length) return [];
+    return data[data.length - 1]?.gratificationMeta ?? [];
   }, [profilesList?.pages]);
 
   const filteredData: MatchProfile[] = useMemo(() => {
