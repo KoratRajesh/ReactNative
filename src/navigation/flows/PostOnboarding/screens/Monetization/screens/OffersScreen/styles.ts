@@ -1,7 +1,14 @@
-import { borderWidths, colors, dimensions, GTMaruFont } from '@foundation';
+import {
+  borderRadii,
+  borderWidths,
+  colors,
+  dimensions,
+  GTMaruFont,
+} from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const DIVIDER_COLOR = '#5C616685';
+const BORDER_COLOR = '#212224';
 
 const styles = StyleSheet.create({
   bottomContainer: {
@@ -10,6 +17,9 @@ const styles = StyleSheet.create({
     paddingBottom: dimensions[10],
     paddingHorizontal: dimensions[5],
     paddingTop: dimensions[3],
+  },
+  buttonWrap: {
+    marginTop: 11,
   },
   crossIcon: {
     alignItems: 'center',
@@ -74,6 +84,63 @@ const styles = StyleSheet.create({
   offText: {
     color: colors.common.white,
   },
+  offeringIcon: {
+    aspectRatio: 1,
+    height: dimensions[6],
+  },
+  offeringInfoWrap: {
+    alignItems: 'center',
+    gap: 8,
+  },
+  offeringTitle: {
+    color: colors.typography.tDisabled,
+    textAlign: 'center',
+  },
+  offerings: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: '100%',
+  },
+  originalPricePrice: {
+    color: colors.typography.blueDisabled,
+    textDecorationLine: 'line-through',
+  },
+  originalPriceTitle: {
+    color: colors.typography.blueDisabled,
+    textAlign: 'center',
+  },
+  originalPriceWrapper: {
+    alignSelf: 'center',
+    backgroundColor: colors.typography.vampireBlack,
+    borderColor: colors.primary.yaleBlue,
+    borderRadius: 11,
+    borderWidth: 1,
+    height: 22,
+    justifyContent: 'center',
+    paddingHorizontal: dimensions[2],
+    position: 'absolute',
+    top: -11,
+  },
+  planCardSelected: {
+    borderColor: colors.background.tidalGreen,
+    borderWidth: 0.8,
+  },
+  planCardWrap: {
+    borderColor: BORDER_COLOR,
+    borderRadius: borderRadii.md,
+    borderWidth: 1.2,
+    flex: 1,
+    gap: dimensions[2],
+    height: 112,
+    justifyContent: 'center',
+    paddingHorizontal: dimensions[1],
+  },
+  plansWrap: {
+    flexDirection: 'row',
+    gap: dimensions[4],
+    justifyContent: 'space-between',
+    width: '100%',
+  },
   premiumText: {
     color: colors.semantics.cosmicYellowYellow_1,
   },
@@ -83,6 +150,10 @@ const styles = StyleSheet.create({
     fontSize: 17,
     letterSpacing: 1.5,
     lineHeight: 24,
+  },
+  whiteText: {
+    color: colors.common.white,
+    textAlign: 'center',
   },
   wrapper: {
     backgroundColor: colors.typography.vampireBlack,

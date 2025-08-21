@@ -18,21 +18,32 @@ import { useFetchInitData, useFetchProducts } from '@hooks';
 import AnimatedLottieView from 'lottie-react-native';
 import FastImage from '@d11/react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { OfferingInfoProps, Props } from './types';
+import { OfferingInfoProps, PriceCardInfoProps, Props } from './types';
 import { Timer } from '../Offersnew';
 import { usePurchaseHandler } from '../../hooks';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+const metaData = {
+  SUPERLIKE: {
+    title: '5 Supervibes\n/ week',
+    source: require('@assets/images/monetization/supervibes_black.webp'),
+  },
+  COMPLIMENT: {
+    title: '2 Compliments\n/ week',
+    source: require('@assets/images/monetization/compliments_black.webp'),
+  },
+  TWO_X_MEMES: {
+    title: '2x profiles\neveryday',
+    source: require('@assets/images/monetization/profiles_black.webp'),
+  },
+};
+
 const OffersScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
 
-  const { data: initData } = useFetchInitData({
-    select: (data) => ({
-      purchaseScreenOffersMap: data.purchaseScreenOffersMap,
-    }),
-  });
+  const { data: initData } = useFetchInitData();
   const pendingLottieRef = useRef<AnimatedLottieView>(null);
   const successLottieRef = useRef<AnimatedLottieView>(null);
 
@@ -154,6 +165,10 @@ const OffersScreen = ({ navigation }: Props) => {
     //
   };
 
+  const [selectedPlan, setSelectedPlan] = useState<
+    'Week' | 'Month' | 'Lifetime'
+  >('Week');
+
   const offPercentage = `${
     initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.discount || 10
   }% OFF`;
@@ -208,46 +223,66 @@ const OffersScreen = ({ navigation }: Props) => {
           </LinearGradient>
         </View>
         <View style={styles.bottomContainer}>
-          <View
-            style={{
-              justifyContent: 'space-between',
-              width: '100%',
-              flexDirection: 'row',
-            }}
-          >
+          <View style={styles.offerings}>
             <OfferingInfo type="SUPERLIKE" />
             <View style={styles.divider} />
             <OfferingInfo type="COMPLIMENT" />
             <View style={styles.divider} />
             <OfferingInfo type="TWO_X_MEMES" />
           </View>
-          <StyledText
-            style={{
-              color: colors.primary.blueShadesBlue_6,
-              textAlign: 'center',
-            }}
-          >
-            Normal price{' '}
-            <StyledText
-              style={{
-                textDecorationLine: 'line-through',
-                color: colors.primary.blueShadesBlue_6,
+          <View style={styles.plansWrap}>
+            <PriceInfoCard
+              duration="Week"
+              isSelected={selectedPlan === 'Week'}
+              offerPrice={99}
+              originalPrice={125}
+              title="1"
+              onPressCard={() => {
+                setSelectedPlan('Week');
               }}
-            >
-              ₹{weeklyProduct?.priceBeforeDiscount}
-            </StyledText>
-          </StyledText>
-          <PrimaryButton
-            isLoading={loading}
-            label={`Upgrade for ₹${weeklyProduct?.price} per week`}
-            icon={
-              <FastImage
-                source={require('@images/monetization/crown-white.webp')}
-                style={styles.crownIcon}
-              />
-            }
-            onPress={onPressBuyButton}
-          />
+            />
+            <PriceInfoCard
+              duration="Month"
+              isSelected={selectedPlan === 'Month'}
+              offerPrice={299}
+              originalPrice={375}
+              title="1"
+              onPressCard={() => {
+                setSelectedPlan('Month');
+              }}
+            />
+            <PriceInfoCard
+              duration="Lifetime"
+              isSelected={selectedPlan === 'Lifetime'}
+              offerPrice={999}
+              originalPrice={1250}
+              title="∞"
+              onPressCard={() => {
+                setSelectedPlan('Lifetime');
+              }}
+            />
+          </View>
+          <View style={styles.buttonWrap}>
+            <PrimaryButton
+              isLoading={loading}
+              label={`Upgrade for ₹${weeklyProduct?.price} per week`}
+              icon={
+                <FastImage
+                  source={require('@images/monetization/crown-white.webp')}
+                  style={styles.crownIcon}
+                />
+              }
+              onPress={onPressBuyButton}
+            />
+            <View style={styles.originalPriceWrapper}>
+              <StyledText style={styles.originalPriceTitle} variant="c1-m">
+                Original price ₹
+                <StyledText style={styles.originalPricePrice} variant="c1-m">
+                  {weeklyProduct?.priceBeforeDiscount}
+                </StyledText>
+              </StyledText>
+            </View>
+          </View>
           <Timer
             color={colors.common.white}
             timeInMs={offerEndTime - Date.now()}
@@ -282,46 +317,46 @@ const OffersScreen = ({ navigation }: Props) => {
 
 const OfferingInfo = ({ type }: OfferingInfoProps) => {
   return (
-    <View
-      style={{
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
-      <FastImage
-        source={metaData[type].source}
-        style={{
-          marginBottom: dimensions[1],
-          width: dimensions[6],
-          height: dimensions[6],
-        }}
-      />
-      <StyledText
-        variant="b2-m"
-        style={{
-          textAlign: 'center',
-          color: colors.typography.tDisabled,
-        }}
-      >
+    <View style={styles.offeringInfoWrap}>
+      <FastImage source={metaData[type].source} style={styles.offeringIcon} />
+      <StyledText style={styles.offeringTitle} variant="b2-m">
         {metaData[type].title}
       </StyledText>
     </View>
   );
 };
 
-const metaData = {
-  SUPERLIKE: {
-    title: '5 Supervibes\n/ week',
-    source: require('@assets/images/monetization/supervibes_black.webp'),
-  },
-  COMPLIMENT: {
-    title: '2 Compliments\n/ week',
-    source: require('@assets/images/monetization/compliments_black.webp'),
-  },
-  TWO_X_MEMES: {
-    title: '2x profiles\neveryday',
-    source: require('@assets/images/monetization/profiles_black.webp'),
-  },
+const PriceInfoCard = ({
+  title,
+  duration,
+  isSelected,
+  offerPrice,
+  originalPrice,
+  onPressCard,
+}: PriceCardInfoProps) => {
+  return (
+    <Pressable
+      style={[styles.planCardWrap, isSelected && styles.planCardSelected]}
+      onPress={onPressCard}
+    >
+      <View>
+        <StyledText style={styles.whiteText} variant="h2">
+          {title}
+        </StyledText>
+        <StyledText style={styles.offeringTitle} variant="b2-m">
+          {duration}
+        </StyledText>
+      </View>
+      <View>
+        <StyledText style={styles.whiteText} variant="h2">
+          {`₹${offerPrice}`}
+        </StyledText>
+        <StyledText style={styles.offeringTitle} variant="b2-m">
+          {`₹${originalPrice}`}
+        </StyledText>
+      </View>
+    </Pressable>
+  );
 };
 
 export default OffersScreen;
