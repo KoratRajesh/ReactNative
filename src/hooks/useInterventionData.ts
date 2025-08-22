@@ -32,7 +32,9 @@ export type QueryData = {
   };
   showUnidirectionalSwipeDetected: {
     showIntervention: boolean;
-    direction: 'left' | 'right' | 'relate';
+    title: string;
+    info: string;
+    highlightedWords: string[];
     oldScore: number;
   };
   showWeekendOffer: boolean;
