@@ -153,7 +153,7 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
             <View style={[styles.validityWrapper, styles.twoXValidity]}>
               <FastImage
                 resizeMode="contain"
-                source={require('@images/user-profile/two-x-profile.webp')}
+                source={require('@images/match-recommendation-screen/two-x-profile.webp')}
                 style={{ aspectRatio: 1, height: 32 }}
               />
               <StyledText

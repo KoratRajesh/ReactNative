@@ -337,7 +337,10 @@ interface UserAppConfig {
   shownAskAiTooltipInNewMatch: boolean;
   shownShortcutTooltip: boolean;
   showShortcutIntro: boolean;
-  showShortcutNudgeModal: boolean;
+  shortcutNudgeModal: {
+    modalShownCount: number;
+    modalShownDate: string;
+  };
 }
 
 interface Chat {

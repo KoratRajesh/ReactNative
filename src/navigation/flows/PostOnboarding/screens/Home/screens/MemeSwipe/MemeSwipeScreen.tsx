@@ -20,6 +20,10 @@ import {
   ReportPostBottomSheet,
 } from './components';
 import {
+  InsightIntroTooltip,
+  InsightIntroduction,
+} from '@navigation/flows/PostOnboarding/components/InsightIntroduction';
+import {
   InterventionQueryData,
   useFetchInitData,
   useInitDataMutation,
@@ -40,27 +44,24 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 
 import Constants from 'expo-constants';
-import {
-  InsightIntroduction,
-  InsightIntroTooltip,
-} from '@navigation/flows/PostOnboarding/components/InsightIntroduction';
 import { MatchRecFeedbackSheet } from '../../../MatchFeedback/components';
 import { MemeShareSheetProvider } from './providers';
 import type { MemeSwipeableItem } from '@types';
 import { NavigationProp } from './types';
 import { NewInsightSnackbar } from '../../../MemePersonalityInsights/components';
 import RushedSwipesDetected from '../../../BehaviorScore/components/RushedSwipesDetected';
+import { ShortcutIntroduction } from '@navigation/flows/PostOnboarding/components';
+import ShortcutNudgeModal from '../Shortcut/components/ShortcutNudgeModal';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 import Toast from 'react-native-toast-message';
 import { TwoxProfilesActivatedModal } from '../../../MatchRec/components';
 import { UniDirectionalSwipeDetected } from '../../../BehaviorScore/components';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { dimensions } from '@foundation';
+import remoteConfig from '@react-native-firebase/remote-config';
 import styles from './styles';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ShortcutIntroduction } from '@navigation/flows/PostOnboarding/components';
-import ShortcutNudgeModal from '../Shortcut/components/ShortcutNudgeModal';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -250,9 +251,25 @@ const MemeSwipeScreen = () => {
   const navigation = useNavigation<NavigationProp>();
   useEffect(() => {
     if (interventionData?.showWeekendOffer) {
-      navigation.navigate('Monetization', {
-        screen: 'WeekendOffer',
+      AnalyticsManager.registerAdsEvent('trigger_weekend_offer');
+      const variant =
+        remoteConfig().getString('offer_screen_variant') || 'SINGLE_PRODUCT';
+
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.PremiumOfferScreen,
+        eventName: 'Offer triggered',
+        properties: {
+          variant,
+        },
       });
+      if (variant === 'SINGLE_PRODUCT') {
+        navigation.navigate('Monetization', {
+          screen: 'WeekendOffer',
+        });
+      } else {
+        navigation.navigate('Offersnew');
+      }
+
       queryClient.setQueryData(
         QueryKeyGenerator.Intervention(),
         (data: InterventionQueryData) => {
