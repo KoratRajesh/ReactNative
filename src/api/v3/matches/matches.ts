@@ -130,11 +130,10 @@ const getShortcutPendingMatches = async ({
       ios: data.shortcut_products.ios,
       android: data.shortcut_products.android,
     },
-    gratificationMeta: data.gratification_meta.map((meta) => {
-      return {
+    gratificationMeta:
+      data.gratification_meta?.map((meta) => ({
         profilePhoto: meta.profile_photo,
-      };
-    }),
+      })) ?? [],
   };
 };
 

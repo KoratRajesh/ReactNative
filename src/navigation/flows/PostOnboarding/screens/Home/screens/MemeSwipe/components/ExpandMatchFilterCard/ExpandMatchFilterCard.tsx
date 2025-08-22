@@ -37,6 +37,10 @@ const ExpandMatchFilterCard = ({ isFirstCard }: Props) => {
   }, [isFirstCard]);
 
   const onPressChangePreference = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchExhaustionCard,
+      eventName: 'Change my preferences',
+    });
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     navigation.navigate('Preferences', {
       preference: PreferenceTypes.MATCH_PREFERENCE,

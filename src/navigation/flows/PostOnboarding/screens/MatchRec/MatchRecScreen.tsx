@@ -60,11 +60,7 @@ import {
   Pressable,
   View,
 } from 'react-native';
-import {
-
-  ShortcutNudgeModal,
-
-} from './components';
+import { ShortcutNudgeModal } from './components';
 import type { MatchWidget, Props } from './types';
 import { MatchProfile } from '@api/v3/matches/types';
 import FastImage from '@d11/react-native-fast-image';
@@ -77,6 +73,7 @@ import Toast from 'react-native-toast-message';
 import { PendingMatchCard } from '../../components';
 import { PendingMatchRef } from '../../components/profile/PendingMatchCard/types';
 import styles from './styles';
+import { ShortcutNudgeModalInfo } from '../Home/screens/Shortcut/types';
 
 const BACKGROUND = [colors.background.tidalGreen, colors.background.tidalGreen];
 const TIME_SPENT_THRESHOLD = 20000; // 20 seconds
@@ -253,6 +250,9 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     select: (data) => data.itemsAvailable.twoXMemes,
   });
   const shortcutProfile = route.params.userProfile;
+  const [shortcutProfileIndex, setShortcutProfileIndex] = useState<
+    number | null
+  >(null);
 
   const show2XBlocker = useMemo(() => {
     return twoxProfileDays <= 0 && profileId !== undefined;
@@ -463,6 +463,77 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     select: (data) => data.hasOffers,
   });
 
+  //Shortcut Continuous Flow
+  const callNextProfileAction = useRef(false);
+  const findShortcutProfileIndex = useCallback(() => {
+    if (shortcutProfileIndex !== null) return;
+    const profilesList = queryClient.getQueryData<ShortcutProfilesQueryData>(
+      QueryKeyGenerator.ShortcutPendingMatches()
+    );
+    const filterList = getDedupedPendingMatches(profilesList);
+    if (filterList.length === 0) return;
+    const liveIndex = filterList.findIndex(
+      (p) =>
+        p.otherUserProfile.userId === shortcutProfile?.otherUserProfile?.userId
+    );
+    setShortcutProfileIndex(liveIndex >= 0 ? liveIndex : null);
+  }, [queryClient, shortcutProfile, shortcutProfileIndex]);
+
+  const navigateToShortcutNextProfile = useCallback(() => {
+    if (callNextProfileAction.current) return;
+    callNextProfileAction.current = true;
+    const profilesList = queryClient.getQueryData<ShortcutProfilesQueryData>(
+      QueryKeyGenerator.ShortcutPendingMatches()
+    );
+    const filterList = getDedupedPendingMatches(profilesList);
+    if (filterList.length === 0) {
+      return navigateBack();
+    }
+    const liveIndex = filterList.findIndex(
+      (p) =>
+        p.otherUserProfile.userId === shortcutProfile?.otherUserProfile?.userId
+    );
+    let nextIndex: number = 0;
+    if (liveIndex >= 0) {
+      nextIndex = liveIndex + 1;
+    } else if (shortcutProfileIndex) {
+      nextIndex = shortcutProfileIndex;
+    }
+    if (nextIndex >= filterList.length) {
+      nextIndex = 0;
+    }
+    if (nextIndex >= filterList.length) {
+      return navigateBack();
+    }
+    const nextMatch = filterList[nextIndex];
+    const isSameProfile =
+      nextMatch?.otherUserProfile?.userId ===
+      shortcutProfile?.otherUserProfile?.userId;
+    if (!nextMatch || isSameProfile) {
+      return navigateBack();
+    }
+    const isSchmooze = nextMatch.matchDetails.otherUserStatus ?? false;
+    if (isSchmooze) {
+      navigation.replace('ReactToMatch', {
+        from: 'shortcut',
+        item: nextMatch,
+        indexOfMatch: nextIndex,
+      });
+    } else {
+      navigation.replace('ShortcutMatch', {
+        type: 'pending',
+        parent: 'meme-swipe',
+        userProfile: nextMatch,
+      });
+    }
+  }, [
+    navigateBack,
+    navigation,
+    queryClient,
+    shortcutProfile?.otherUserProfile?.userId,
+    shortcutProfileIndex,
+  ]);
+
   const updateInitData = useCallback(() => {
     allowBackActionRef.current = true;
     navigateBack();
@@ -672,22 +743,72 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   //Shortcut Nudge
   const { mutate: initAppConfigMutation } = useInitDataMutation();
   const shortcutNudgeRef = useRef<boolean>(false);
-  const showShortcutNudgeModal = useMemo(() => {
-    return initConfig?.userAppConfig?.showShortcutNudgeModal ?? false;
-  }, [initConfig?.userAppConfig?.showShortcutNudgeModal]);
+
+  const todayDateString = new Date().toISOString().split('T')[0];
+
+  const shortcutNudgeDate = useMemo(() => {
+    return initConfig?.userAppConfig?.shortcutNudgeModal?.modalShownDate ?? '';
+  }, [initConfig?.userAppConfig?.shortcutNudgeModal?.modalShownDate]);
+
+  const shortcutNudgeCount = useMemo(() => {
+    return initConfig?.userAppConfig?.shortcutNudgeModal?.modalShownCount ?? 0;
+  }, [initConfig?.userAppConfig?.shortcutNudgeModal?.modalShownCount]);
+
+  const isNotHaveCompSupervibe = useMemo(() => {
+    return superLikeCount === 0 || complimentCount === 0;
+  }, [complimentCount, superLikeCount]);
+
   const [isShortcutNudgeModalVisible, setIsShortcutNudgeModalVisible] =
     useState(false);
 
   const closeShortcutModal = () => setIsShortcutNudgeModalVisible(false);
+  const checkShortcutNudgeLogic = useCallback(
+    (type: MatchReaction) => {
+      if (
+        (type === 'schmooze' || type === 'snooze') &&
+        shortcutProfile !== undefined
+      ) {
+        ShortcutNudgeModalInfo.hasShownNudge = true;
+      }
+    },
+    [shortcutProfile]
+  );
 
   const onOpenShortcutModal = useCallback(() => {
+    if (shortcutNudgeRef.current) return;
     logEvent(EventEnum.Shortcut, 'Impress nudge appear');
     setIsShortcutNudgeModalVisible(true);
     shortcutNudgeRef.current = true;
     initAppConfigMutation({
-      showShortcutNudgeModal: true,
+      shortcutNudgeModal: {
+        modalShownCount: shortcutNudgeCount + 1,
+        modalShownDate: todayDateString,
+      },
     });
-  }, [initAppConfigMutation, logEvent]);
+  }, [initAppConfigMutation, logEvent, shortcutNudgeCount, todayDateString]);
+
+  const hasRunRef = useRef(false);
+  useEffect(() => {
+    if (hasRunRef.current) return;
+    const shouldShowNudge =
+      ShortcutNudgeModalInfo.hasShownNudge &&
+      shortcutProfile &&
+      shortcutNudgeCount < 2 &&
+      isNotHaveCompSupervibe &&
+      shortcutNudgeDate !== todayDateString;
+
+    if (shouldShowNudge) {
+      onOpenShortcutModal();
+      hasRunRef.current = true;
+    }
+  }, [
+    isNotHaveCompSupervibe,
+    onOpenShortcutModal,
+    shortcutNudgeCount,
+    shortcutNudgeDate,
+    shortcutProfile,
+    todayDateString,
+  ]);
 
   const onDismissShortcutModal = useCallback(() => {
     logEvent(EventEnum.Shortcut, 'Impress nudge dismissed');
@@ -748,15 +869,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
         }
       }
       if (!config) return;
-      if (
-        shortcutProfile !== undefined &&
-        !shortcutNudgeRef.current &&
-        !showShortcutNudgeModal &&
-        (type === 'schmooze' || type === 'snooze')
-      ) {
-        onOpenShortcutModal();
-        return;
-      }
+      checkShortcutNudgeLogic(type);
       if (config.matchRecCount < 2) {
         initMutation.mutate({
           matchRecCount:
@@ -804,29 +917,42 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           MetaInfoStorageKeys.LatestReactionOnMatchRec,
           type
         );
-        if (type !== 'snooze') {
-          if (route.params.type === 'pending') {
-            let matchRecCount =
-              primitiveStorage.getNumber(MetaInfoStorageKeys.MatchRecCount) ??
-              0;
-            primitiveStorage.set(
-              MetaInfoStorageKeys.MatchRecCount,
-              (matchRecCount ?? 0) + 1
-            );
-            matchRecCount =
-              primitiveStorage.getNumber(MetaInfoStorageKeys.MatchRecCount) ??
-              0;
-            if (matchRecCount > 2) {
-              setTimeout(() => {
-                updateInitData();
-              }, 2500);
+        if (shortcutProfile === undefined) {
+          if (type !== 'snooze') {
+            if (route.params.type === 'pending') {
+              let matchRecCount =
+                primitiveStorage.getNumber(MetaInfoStorageKeys.MatchRecCount) ??
+                0;
+              primitiveStorage.set(
+                MetaInfoStorageKeys.MatchRecCount,
+                (matchRecCount ?? 0) + 1
+              );
+              matchRecCount =
+                primitiveStorage.getNumber(MetaInfoStorageKeys.MatchRecCount) ??
+                0;
+              if (matchRecCount > 2) {
+                setTimeout(() => {
+                  updateInitData();
+                }, 2500);
+              }
+              schmoozedYouRef.current?.present();
+            } else {
+              successMatchRef.current?.present();
             }
-            schmoozedYouRef.current?.present();
           } else {
-            successMatchRef.current?.present();
+            updateInitData();
           }
         } else {
-          updateInitData();
+          if (type !== 'snooze') {
+            findShortcutProfileIndex();
+            if (route.params.type === 'pending') {
+              schmoozedYouRef.current?.present();
+            } else {
+              successMatchRef.current?.present();
+            }
+          } else {
+            navigateToShortcutNextProfile();
+          }
         }
         const nudgeShown = localComplimentMeta?.nudgeShown;
 
@@ -873,27 +999,28 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       }
     },
     [
-      config,
-      initMutation,
-      isFreeComplimentAvailable,
-      localComplimentMeta?.nudgeShown,
-      localMatchData,
-      log2xProfileEvent,
-      matchProfileData,
-      mutate,
-      navigation,
-      nudgePrompted,
-      onOpenShortcutModal,
-      openFreeCompModal,
-      openPopularModal,
-      route.params,
-      setMatchFeedbackNudge,
-      shortcutProfile,
-      shouldNudgeToVerify,
       show2XBlocker,
-      showShortcutNudgeModal,
+      config,
+      shortcutProfile,
+      checkShortcutNudgeLogic,
       totalBackgroundTime,
+      localMatchData,
+      matchProfileData,
+      log2xProfileEvent,
+      route.params,
+      navigation,
+      initMutation,
+      setMatchFeedbackNudge,
+      isFreeComplimentAvailable,
+      openPopularModal,
+      openFreeCompModal,
+      localComplimentMeta?.nudgeShown,
+      mutate,
+      shouldNudgeToVerify,
+      nudgePrompted,
       updateInitData,
+      findShortcutProfileIndex,
+      navigateToShortcutNextProfile,
     ]
   );
   const navigateToCompliment = useCallback(
@@ -1352,7 +1479,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
           onPressSupervibe={onPressSupervibe}
           onPressUseFreeCompliment={onPressUseFreeCompliment}
         />
-       
+
         <Modal
           statusBarTranslucent
           transparent
@@ -1419,6 +1546,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
             action={action}
             forShortcut={shortcutProfile !== undefined}
             metaText={`It's their turn now!`}
+            navigateToShortcutNextProfile={navigateToShortcutNextProfile}
             photoUrl={selfProfilePhoto}
             showClose={shortcutProfile !== undefined}
             name={
@@ -1652,3 +1780,17 @@ const ModalProvider = React.memo(
     );
   }
 );
+
+export const getDedupedPendingMatches = (
+  profilesList?: ShortcutProfilesQueryData
+) => {
+  if (!profilesList?.pages?.length) return [];
+  const seen = new Set<number>();
+  return profilesList.pages
+    .flatMap((p) => p.pendingMatchList ?? [])
+    .filter(
+      (m) =>
+        !seen.has(m.otherUserProfile.userId) &&
+        seen.add(m.otherUserProfile.userId)
+    );
+};

@@ -445,7 +445,7 @@ const ContentContainer = ({
           });
         }
         //Logic for shortcut feature tooltip
-        if (memeSwipeCountAfterShortcut < 2) {
+        if (memeSwipeCountAfterShortcut < 3) {
           updateMemeSwipeShortcutCount(memeSwipeCountAfterShortcut + 1);
         }
 

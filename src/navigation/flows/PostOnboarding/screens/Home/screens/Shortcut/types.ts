@@ -3,6 +3,7 @@ import type { CompositeScreenProps } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { HomeScreenTabParamList } from '../../types';
 import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
+import { GratificationMeta } from '@api/v3/matches/types';
 
 type Props = CompositeScreenProps<
   BottomTabScreenProps<HomeScreenTabParamList, 'Shortcut'>,
@@ -17,3 +18,12 @@ export interface IntroProps {
   matchAvailable: boolean;
   canScheduleReminder: boolean;
 }
+
+export interface GratificationViewProps {
+  gratificationMeta: GratificationMeta[];
+  onPressGratification: () => void;
+}
+
+export const ShortcutNudgeModalInfo = {
+  hasShownNudge: false,
+};

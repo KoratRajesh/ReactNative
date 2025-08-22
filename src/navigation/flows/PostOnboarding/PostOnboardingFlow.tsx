@@ -269,6 +269,13 @@ const screenConfig = [
     },
   },
   {
+    name: 'ShortcutMatch',
+    component: SuggestionScreen,
+    options: {
+      gestureEnabled: false,
+    },
+  },
+  {
     name: 'Preferences',
     component: PreferencesScreen,
     options: { gestureEnabled: false },
@@ -2966,7 +2973,11 @@ const PostOnboardingFlow = () => {
           );
           return {
             ...oldData,
-            list: [shortcutIntroCard, ...updatedList],
+            list: [
+              ...updatedList.slice(0, 1),
+              shortcutIntroCard,
+              ...updatedList.slice(1),
+            ],
           };
         }
       );

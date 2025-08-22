@@ -93,7 +93,7 @@ const PREMIUM_MAP: PremiumMap = [
     discountAvailable: true,
   },
   {
-    icon: require('@images/user-profile/two-x-profile.webp'),
+    icon: require('@images/match-recommendation-screen/two-x-profile.webp'),
     key: 'TWO_X_MEMES',
     title: '2x profiles',
   },

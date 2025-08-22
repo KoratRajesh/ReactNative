@@ -1,25 +1,6 @@
-import { BaseButton, Show, StyledText } from '@components';
-import FastImage from '@d11/react-native-fast-image';
-import { borderRadii, colors, dimensions } from '@foundation';
-import { useFeatureValue } from '@growthbook/growthbook-react';
-import {
-  useFetchAvailableItems,
-  useFetchInitData,
-  useFetchOfferProducts,
-  useFetchProducts,
-} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { useNavigation } from '@react-navigation/native';
+import { BaseButton, Show, StyledText } from '@components';
 import type { Baseplan, SKU } from '@types';
-import { OfferVisibleOn } from '@types';
-import AnimatedLottieView from 'lottie-react-native';
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
 import {
   Dimensions,
   Image,
@@ -29,21 +10,40 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { getProducts, IapIosSk2 } from 'react-native-iap';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import useOfferUtils from '../hooks/useOfferUtils/useOfferUtils';
-import usePurchaseHandler from '../hooks/usePurchaseHandler';
-import {
-  getMetricsFromLabel,
-  getPurchaseButtonLabel,
-  getUniqueSkus,
-} from './Pricing/../../utils';
+import { IapIosSk2, getProducts } from 'react-native-iap';
 import {
   PaymentPendingModal,
   PaymentSuccessModal,
   PopularChip,
   PriceCard,
 } from './Pricing/components';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { borderRadii, colors, dimensions } from '@foundation';
+import {
+  getMetricsFromLabel,
+  getPurchaseButtonLabel,
+  getUniqueSkus,
+} from './Pricing/../../utils';
+import {
+  useFetchAvailableItems,
+  useFetchInitData,
+  useFetchOfferProducts,
+  useFetchProducts,
+} from '@hooks';
+
+import AnimatedLottieView from 'lottie-react-native';
+import FastImage from '@d11/react-native-fast-image';
+import { OfferVisibleOn } from '@types';
+import { useNavigation } from '@react-navigation/native';
+import useOfferUtils from '../hooks/useOfferUtils/useOfferUtils';
+import usePurchaseHandler from '../hooks/usePurchaseHandler';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const WINDOW_WIDTH = Dimensions.get('window').width;
 
@@ -88,7 +88,7 @@ const Offersnew = () => {
   const { top } = useSafeAreaInsets();
   const discount =
     (initData?.purchaseScreenOffersMap?.SUBSCRIPTION?.discount || 10) + '%';
-  const userType = useFeatureValue('subscription-offers', 0);
+  const userType = 0;
 
   // Purchase flow states
   const [loading, setLoading] = useState(false);
