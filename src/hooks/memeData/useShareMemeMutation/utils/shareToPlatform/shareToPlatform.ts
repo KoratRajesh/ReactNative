@@ -1,13 +1,14 @@
 import * as FileSystem from 'expo-file-system';
+import { convertToProxy } from '@utils';
 
 import { SMSShareMethodArgs, ShareMethodArgs } from './types';
 import Share, { Social } from 'react-native-share';
 
 import { Platform } from 'react-native';
-import RNFetchBlob from 'rn-fetch-blob';
 import { getContentUriAsync } from 'expo-file-system';
 import { getLocalMediaData } from '@utils';
 import { sendSMSAsync } from 'expo-sms';
+import { SaveFormat, manipulateAsync } from 'expo-image-manipulator';
 
 const openNativeShareSheet = async ({
   url,
@@ -217,16 +218,12 @@ const shareToInstagramStory = async ({
   }
   if (type === 'video') {
     try {
-      const cache = await RNFetchBlob.config({
-        fileCache: true,
-        appendExt: 'mp4',
-      }).fetch('GET', url);
-
+      const localPath = await convertToProxy(url);
       await Share.shareSingle({
         social: Share.Social.INSTAGRAM_STORIES as Social.InstagramStories,
         appId: instaAppId ?? '',
         forceDialog: true,
-        backgroundVideo: 'file://' + cache.path(),
+        backgroundVideo: localPath,
       });
     } catch (error) {
       console.error('Instagram Story Share Error (Video):', error);
@@ -234,18 +231,15 @@ const shareToInstagramStory = async ({
     }
   } else {
     try {
-      const { base64 } = await getLocalMediaData({
-        url,
-        type,
-        includeBase64: true,
+      const _filePath = await manipulateAsync(url, [], {
+        format: SaveFormat.JPEG,
       });
-      console.log('Media prepared for Instagram Story');
       await Share.shareSingle({
         social: Share.Social.INSTAGRAM_STORIES as Social.InstagramStories,
         appId: instaAppId ?? '',
         forceDialog: true,
         type: 'image/png',
-        backgroundImage: Platform.OS === 'ios' ? url : base64,
+        backgroundImage: _filePath.uri,
       });
     } catch (error) {
       console.error('Instagram Story Share Error (Image):', error);
