@@ -177,3 +177,63 @@ export type FetchOfferLimitsResponseRaw = {
 export type AIConsumptionData = CamelCasedPropertiesDeep<AIConsumptionDataRaw>;
 export type FetchOfferLimitsResponse =
   CamelCasedPropertiesDeep<FetchOfferLimitsResponseRaw>;
+
+export type FetchFlowProductsRawResponse = {
+  success: boolean;
+  data: {
+    [key: string]: FlowScreenProductsResponseRaw[];
+  };
+};
+
+export type FlowScreenProductsResponseRaw = {
+  screen_name: string;
+  template_details: TemplateDetailsRaw;
+  product_details: ProductDetailsRaw[];
+};
+
+type TemplateId = 'PURCHASE_FLOW_TEMPLATE' | 'AI_GIFT_TEMPLATE' | string;
+
+export type TemplateDetailsRaw = {
+  template_id: TemplateId;
+  header_text: string;
+  other_meta: {
+    item_selector_text: string;
+  };
+};
+
+export type ProductDetailsRaw = {
+  product_sku_id: string;
+  base_plan_identifier: string;
+  type: 'CONSUMABLE' | 'SUBSCRIPTION' | 'NON_CONSUMABLE';
+  group_type: PurchasableGroupTypes;
+  validity_type: string;
+  validity_count: number;
+  discount_text: string;
+  label: string;
+  label_count: string;
+  item_desc_url: string;
+  items: { item_limit_type: string; item_limit: number; name: string }[];
+  price: number;
+  price_per_unit: number;
+  price_per_unit_suffix: string;
+  price_before_discount: number;
+  price_per_unit_before_discount: number;
+  discount_percentage: number;
+  is_popular: false;
+  is_disabled: boolean;
+  is_default_selected: boolean;
+  is_offer: false;
+  offer_identifier: string;
+  offer_code: string;
+  offer_expires_at: string;
+  available_on: string;
+};
+
+export type FlowScreenProductsResponse =
+  CamelCasedPropertiesDeep<FlowScreenProductsResponseRaw>;
+export type ProductDetails = CamelCasedPropertiesDeep<ProductDetailsRaw>;
+export type TemplateDetails = CamelCasedPropertiesDeep<TemplateDetailsRaw>;
+
+export type FetchFlowProductsResponse = CamelCasedPropertiesDeep<
+  FetchFlowProductsRawResponse['data']
+>;

@@ -25,6 +25,24 @@ const AIPurchaseSheet = ({
   onPurchaseSuccess,
 }: Props) => {
   const { data: productsData } = useFetchProducts({});
+  // const { data: rentAiPlans } = useFetchFlowProducts({
+  //   flowName: ProductFlow.RantAiGift,
+  // });
+  // const { data: roastAiPlans } = useFetchFlowProducts({
+  //   flowName: ProductFlow.RoastAiGift,
+  // });
+  // const { data: sexualWellnessPlans } = useFetchFlowProducts({
+  //   flowName: ProductFlow.SexualWellnessAiGift,
+  // });
+  // console.log(JSON.stringify(rentAiPlans?.data));
+  // console.log(JSON.stringify(roastAiPlans?.data));
+  // console.log(JSON.stringify(sexualWellnessPlans?.data));
+
+  // const rentAiProducts: FlowScreenProductsResponse[] = useMemo(() => {
+  //   if (!rentAiPlans?.data) return [];
+  //   const flowData = rentAiPlans.data[ProductFlow.RantAiGift];
+  //   return Array.isArray(flowData) ? flowData : flowData ? [flowData] : [];
+  // }, [rentAiPlans?.data]);
 
   const { data: aiBotData } = useFetchInitData({
     select: (data) => data.aiBotData,

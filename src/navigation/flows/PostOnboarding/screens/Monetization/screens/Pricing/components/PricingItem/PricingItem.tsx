@@ -1,9 +1,7 @@
 import { Pressable, View } from 'react-native';
 import { Show, StyledText } from '@components';
 import { colors, dimensions, gradients } from '@foundation';
-import { useMemo, useState } from 'react';
-
-import { Baseplan } from '@types';
+import { useMemo } from 'react';
 import FastImage from '@d11/react-native-fast-image';
 import FreePremiumCard from '../FreePremiumCard';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -55,53 +53,14 @@ const PricingItem = ({
   selectedState,
   isPremiumNudgeVisible,
   onPressNudge,
-  getSubscriptionOfferBaseplans,
   isOfferActive,
+  templateDetails,
 }: Props) => {
-  const normalBaseplans = useMemo(() => {
-    const baseplans = skus.flatMap((item) => item.baseplans);
-    return baseplans;
-  }, [skus]);
-
   const { data: isWomensDayCampaignActive } = useFetchInitData({
     select: (data) => data.isWomensDayCampaignActive,
   });
-
-  const [premiumHeight, setPremiumHeight] = useState(190);
-
   const type = skus[0].type;
   const groupType = useMemo(() => skus[0].groupType, [skus]);
-
-  const subscriptionOfferBaseplans = useMemo(() => {
-    return getSubscriptionOfferBaseplans('SUBSCRIPTION', false);
-  }, [getSubscriptionOfferBaseplans]);
-
-  const baseplans = useMemo(() => {
-    const basePlansToRender: Baseplan[] = [];
-    const shouldUseOffers =
-      (isWomensDayCampaignActive || isOfferActive) &&
-      groupType === 'SUBSCRIPTION';
-
-    if (!shouldUseOffers) {
-      basePlansToRender.push(...normalBaseplans);
-    } else {
-      basePlansToRender.push(...subscriptionOfferBaseplans);
-      const normalLifetimePlan = normalBaseplans.find(
-        (plan) => plan.validityType === 'LIFETIME'
-      );
-      if (normalLifetimePlan?.offers.length == 0) {
-        basePlansToRender.push(normalLifetimePlan);
-      }
-    }
-
-    return basePlansToRender;
-  }, [
-    isWomensDayCampaignActive,
-    isOfferActive,
-    groupType,
-    subscriptionOfferBaseplans,
-    normalBaseplans,
-  ]);
 
   const gradientColors =
     groupType === 'SUBSCRIPTION'
@@ -134,24 +93,20 @@ const PricingItem = ({
     );
   };
 
-  const renderedPlans = baseplans.map((item) => {
-    const isItemSelected = selectedState.some((plan) => plan.id === item.id);
+  const renderedPlans = skus.map((item) => {
+    const isItemSelected = selectedState.some(
+      (plan) => plan.id === item.basePlanIdentifier
+    );
     return (
-      <View key={item.id}>
+      <View key={item.productSkuId}>
         <PriceCard
+          discountPercentage={item.discountPercentage}
           flow="pricing"
           groupType={groupType}
           isSelected={isItemSelected}
           offerTextComponent={offerTextNode(isItemSelected)}
           plan={item}
           type={type}
-          discountPercentage={
-            groupType === 'SUBSCRIPTION'
-              ? item?.offers && item.offers.length > 0
-                ? item.offers[0]?.discountPercentage
-                : 0
-              : undefined
-          }
           isOfferActive={
             groupType === 'SUBSCRIPTION' ? isOfferActive : undefined
           }
@@ -159,7 +114,9 @@ const PricingItem = ({
             onSelectPlan(
               plan,
               label,
-              skus.filter((item) => item?.skuId === plan?.skuId)[0]
+              skus.filter(
+                (item) => item?.productSkuId === plan?.productSkuId
+              )[0]
             );
           }}
         />
@@ -171,9 +128,14 @@ const PricingItem = ({
       </View>
     );
   });
+
   const selectedplan = selectedState.filter(
-    (item) => item?.sku?.groupType === groupType
+    (item) => item?.productDetails?.groupType === groupType
   );
+  const selectedplanHeaderImage =
+    selectedplan.length > 0
+      ? selectedplan[0]?.productDetails.itemDescUrl ?? ''
+      : '';
 
   return (
     <>
@@ -184,51 +146,28 @@ const PricingItem = ({
           setHeight(event.nativeEvent.layout.height);
         }}
       >
-        <Show
-          when={groupType === 'SUBSCRIPTION'}
-          fallback={
-            <View
-              onLayout={(e) => setPremiumHeight(e.nativeEvent.layout.height)}
-            >
-              <View
-                style={[
-                  styles.premiumImage,
-                  {
-                    height: premiumHeight,
-                    backgroundColor: colors.common.transparent,
-                  },
-                ]}
-              >
-                <FastImage
-                  resizeMode="contain"
-                  style={{ flex: 1, borderRadius: 12 }}
-                  source={{
-                    uri: selectedplan[0]?.sku?.baseplans[0]?.itemDescUrl ?? '',
-                    cache: 'immutable',
-                  }}
-                />
-              </View>
-            </View>
-          }
+        <View
+          style={[
+            styles.premiumImage,
+            {
+              backgroundColor: colors.common.transparent,
+            },
+          ]}
         >
-          <View style={[styles.premiumImage, { height: premiumHeight + 6 }]}>
-            <FastImage
-              resizeMode="contain"
-              style={{ flex: 1, borderRadius: 12 }}
-              source={{
-                uri: selectedplan[0]?.sku?.baseplans[0]?.itemDescUrl ?? '',
-                cache: 'immutable',
-              }}
-            />
-          </View>
-        </Show>
+          <FastImage
+            resizeMode="contain"
+            style={{ flex: 1, borderRadius: 12 }}
+            source={{
+              uri: selectedplanHeaderImage,
+              cache: 'immutable',
+            }}
+          />
+        </View>
       </LinearGradient>
       <ScrollView contentContainerStyle={{ paddingBottom: 20 }}>
         <View style={styles.innerWrapper}>
           <View style={{ paddingHorizontal: 20 }}>
-            <StyledText variant="h4">
-              {selectionText[groupType]['title']}
-            </StyledText>
+            <StyledText variant="h4">{templateDetails.headerText}</StyledText>
           </View>
           <ScrollView
             bounces

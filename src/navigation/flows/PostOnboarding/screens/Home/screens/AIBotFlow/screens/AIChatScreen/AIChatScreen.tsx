@@ -325,6 +325,8 @@ const AIChatScreen = ({ navigation, route }: Props) => {
       bottomModalRef.current?.present();
     }, 10);
   };
+  purchasesSheetRef.current?.present();
+
   const onPressGift = (flow: 'floating' | 'bottom') => {
     Keyboard.dismiss();
     AnalyticsManager.logEvent({

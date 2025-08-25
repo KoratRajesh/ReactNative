@@ -257,9 +257,10 @@ const MessagePaywall = forwardRef<MessagePaywallRef, Props>(
                     key={plan.id}
                     price={'₹' + plan.price}
                     messageCount={
-                      plan.items[0].itemLimitType === 'UNLIMITED'
-                        ? 'Unlimited'
-                        : plan.items[0].itemLimit
+                      `${plan.validityCount}`
+                      // plan.items[0].itemLimitType === 'UNLIMITED'
+                      //   ? 'Unlimited'
+                      //   : plan.items[0].itemLimit
                     }
                     onPress={() => startPurchase(plan)}
                   />
@@ -357,9 +358,10 @@ const MessagePaywall = forwardRef<MessagePaywallRef, Props>(
                     key={plan.id}
                     price={'₹' + plan.price}
                     messageCount={
-                      plan.items[0].itemLimitType === 'UNLIMITED'
-                        ? 'Unlimited'
-                        : plan.items[0].itemLimit
+                      `${plan.validityCount}`
+                      // plan.items[0].itemLimitType === 'UNLIMITED'
+                      //   ? 'Unlimited'
+                      //   : plan.items[0].itemLimit
                     }
                     onPress={() => startPurchase(plan)}
                   />

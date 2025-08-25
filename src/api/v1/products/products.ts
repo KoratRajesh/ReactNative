@@ -4,6 +4,7 @@ import {
   CancelSubscriptionPayload,
   FetchAvailableItemsResponse,
   FetchConsumedAIProductsResponse,
+  FetchFlowProductsRawResponse,
   FetchOfferLimitsPayload,
   FetchOfferLimitsResponseRaw,
   FetchOfferProductsResponse,
@@ -16,6 +17,7 @@ import { fetcher, getHeaders } from '../../utils';
 import {
   transformAvailableItemsData,
   transformConsumedAIProducts,
+  transformFlowProducts,
   transformOfferLimits,
   transformOfferProducts,
   transformProductData,
@@ -225,6 +227,18 @@ const postOfferTriggerLimits = async ({
   };
 };
 
+const fetchFlowProducts = async ({ flowName }: { flowName: string }) => {
+  const data = await fetcher<FetchFlowProductsRawResponse>(
+    `${PATH_PREFIX}/all-new?flow_name=${flowName}`,
+    {},
+    API_ORIGIN
+  );
+  return {
+    success: data.success,
+    data: transformFlowProducts(data.data),
+  };
+};
+
 export {
   cancelSubscription,
   fetchAllProducts,
@@ -234,4 +248,5 @@ export {
   getOfferTriggerLimits,
   postOfferTriggerLimits,
   saveOfferInteraction,
+  fetchFlowProducts,
 };
