@@ -17,6 +17,7 @@ import AnimatedLottieView from 'lottie-react-native';
 import { emitDeepLink } from '@utils/deepLinkingUtils';
 import { LOTTIE_URI } from '@navigation/flows/PostOnboarding/screens/Monetization/hooks/constants';
 const MatchesTab = ({ maxVisibleConversations }: Props) => {
+  const [showAskAiFloatingButton,setShowAskAiFloatingButton] = useState(false)
   const chatRoomSheetRef = useRef<BottomModalRef>(undefined);
   const [chatRoomBooleans, setChatRoomBooleans] = useState({
     hasMatches: false,
@@ -81,6 +82,11 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
   const openChatRoomsSheet = useCallback(() => {
     chatRoomSheetRef.current?.present()
   }, [])
+  const _setShowAskAiFloatingButton = useCallback((value: boolean)=>{
+    if(value !== showAskAiFloatingButton){
+      setShowAskAiFloatingButton(true)
+    }
+  },[showAskAiFloatingButton])
   return (
     <Show
       when={chatRoomBooleans.hasMatches}
@@ -98,9 +104,10 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
         <NewMatchesSection />
         <ConversationsSection maxVisibleCount={maxVisibleConversations} />
       </ScrollView>
-      <AskAiFloatingButton onPress={openChatRoomsSheet} />
+      {!!showAskAiFloatingButton && <AskAiFloatingButton onPress={openChatRoomsSheet} />}
       <ChatRoomSheet
         ref={chatRoomSheetRef}
+        setShowAskAiFloatingButton={_setShowAskAiFloatingButton}
       />
     </Show>
   );
@@ -108,7 +115,7 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
 
 export default MatchesTab;
 const filterId = 18868;
-const ChatRoomSheet = React.memo(({ ref }: { ref: React.RefObject<BottomModalRef> }) => {
+const ChatRoomSheet = React.memo(({ ref,setShowAskAiFloatingButton }: { ref: React.RefObject<BottomModalRef>,setShowAskAiFloatingButton: (value: boolean) => void }) => {
   const { data: userId = -1 } = useUserDetailsQuery({
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
@@ -145,7 +152,15 @@ const ChatRoomSheet = React.memo(({ ref }: { ref: React.RefObject<BottomModalRef
         )
       );
     });
+
   }, [realm]);
+  useEffect(()=>{
+    if(chatrooms.length){
+      setShowAskAiFloatingButton(true)
+    }else{
+      setShowAskAiFloatingButton(false)
+    }
+  },[chatrooms.length, setShowAskAiFloatingButton])
   const keyExtractor = (item: ChatRoom) => item.chatRoomId.toString();
    const profileImageSource = useMemo(
     () => (profilePicUrl: string) => profilePicUrl?.includes('cloudinary')
@@ -215,7 +230,6 @@ const ChatRoomSheet = React.memo(({ ref }: { ref: React.RefObject<BottomModalRef
 const AskAiFloatingButton = React.memo(({ onPress }: { onPress: () => void }) => {
   return (
     <TouchableOpacity
-
       hitSlop={dimensions[4]}
       style={{ paddingVertical: dimensions[1.5], paddingHorizontal: dimensions[3], position: 'absolute', bottom: dimensions[4], right: dimensions[4], backgroundColor: colors.primary.yaleBlue, borderRadius: borderRadii.md, flexDirection: 'row', alignItems: 'center', gap: dimensions[2] }} onPress={onPress}>
       <BotIcon color={colors.common.white} size={dimensions[4]} />

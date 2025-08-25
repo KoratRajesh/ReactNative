@@ -32,4 +32,10 @@ export type AiListHeaderProps = {
 export type FooterViewProps = {
     bottomSheetRef:BottomModalRef;
 }
+export type AskAiLanguageBottomSheetProps = {
+    ref:BottomModalRef;
+    onLanguageListChage?:(languages:string[])=>void;
+    selectedLanguages?:string[];
+    onLangugageSave?:()=>void;
+}
 export type { AskAiBottomSheetProps };

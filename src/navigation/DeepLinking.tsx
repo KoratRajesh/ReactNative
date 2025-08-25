@@ -177,6 +177,12 @@ const DeepLinking = ({ children }: Props) => {
             },
           });
         }
+      }else if(data?.type === 'GenieSettings'){
+        if (navigationRef.current) {
+          const navigation = navigationRef.current;
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          (navigation as any).navigate('GenieSettings', {});
+        }
       }
     });
 

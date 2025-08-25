@@ -184,6 +184,7 @@ import Offersnew from './screens/Monetization/screens/Offersnew';
 import { PaymentErrorModal } from './screens/Monetization/screens/Pricing/components';
 import PreferencesScreen from './screens/Preferences';
 import { PreferenceTypes } from './screens/Preferences/types';
+import { GenieSettingsScreen } from './screens/ChatMessages/screens/NonCSChatMessagesList/components/Genie';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
 const hideSYSuccessToast = [
@@ -383,6 +384,10 @@ const screenConfig = [
     options: {
       animation: 'slide_from_bottom',
     },
+  },
+  {
+    name: 'GenieSettings',
+    component: GenieSettingsScreen,
   },
 ] as const;
 

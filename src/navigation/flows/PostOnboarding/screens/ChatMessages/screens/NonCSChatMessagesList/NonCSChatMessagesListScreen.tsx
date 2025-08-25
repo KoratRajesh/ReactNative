@@ -29,6 +29,7 @@ import {
   LoadingModal,
   MenuHorizontalIcon,
   ScreenFrame,
+  SettingsIcon,
   Show,
   StyledText,
   TimerIcon,
@@ -69,7 +70,7 @@ import {
   useUpdateLastReadTimeMutation,
   useWeMetMutation,
 } from '@hooks';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { BlockUserMeta } from '@api/v1/users/block/types';
 import { BottomMenuSheetContent } from './components';
@@ -89,6 +90,7 @@ import useHideReadReceiptSecondNudgeMutation from '@hooks/chatData/useHideReadRe
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NewGenieView } from './components/Genie';
 import PagerView, { PagerViewOnPageSelectedEvent } from 'react-native-pager-view';
+import { emitDeepLink } from '@utils';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
 const MS_IN_HOUR = 3600000;
@@ -1206,6 +1208,11 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const onPageChange = (e: PagerViewOnPageSelectedEvent) => {
     setSelectedTab(e.nativeEvent.position);
   };
+ const onSettingsPress = useCallback(()=>{
+  emitDeepLink({
+    type: 'GenieSettings',
+  });
+ },[])
   return (
     <BottomSheetProvider>
       <ScreenFrame screenName="Chatroom screen" shouldCloseKeyboard={false}>
@@ -1232,12 +1239,16 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                       <TopNavIconButton
                         size="md"
                         icon={
-                          <MenuHorizontalIcon
+                         !selectedTab? <MenuHorizontalIcon
+                            color={colors.primary.yaleBlue}
+                            size={dimensions[5]}
+                          /> :
+                          <SettingsIcon
                             color={colors.primary.yaleBlue}
                             size={dimensions[5]}
                           />
                         }
-                        onPress={onNavIconPress}
+                        onPress={!selectedTab ? onNavIconPress :onSettingsPress}
                       />
                     </View>
                   )
@@ -1608,7 +1619,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
 export default NonCSChatMessagesListScreen;
 
 
-const PagerViewHeader = ({ pagerRef, selectedTab }: { pagerRef: React.RefObject<PagerView>, selectedTab: number }) => {
+const PagerViewHeader = React.memo(({ pagerRef, selectedTab }: { pagerRef: React.RefObject<PagerView>, selectedTab: number }) => {
   return (
     <View style={{ width: "100%", borderBottomWidth: 2, borderBottomColor: colors.divider.dividerBlueDiv, flexDirection: "row", alignItems: "center", justifyContent: "space-evenly" }}>
       <TouchableOpacity style={{ paddingHorizontal: dimensions[3],paddingBottom:dimensions[3], borderBottomWidth: selectedTab === 0 ? 2 : 0, borderBottomColor: colors.primary.yaleBlue,marginBottom:-2 }} onPress={() => pagerRef.current?.setPage(0)}>
@@ -1619,4 +1630,4 @@ const PagerViewHeader = ({ pagerRef, selectedTab }: { pagerRef: React.RefObject<
       </TouchableOpacity>
     </View>
   );
-};
+});

@@ -1,6 +1,6 @@
-import { BotIcon, BottomModal, BottomModalRef, CrossIcon, LockIcon, StyledText } from "@components";
+import { ArrowIcon, BaseButton, BotIcon, BottomModal, BottomModalRef, Chip, CrossIcon, LockIcon, StyledText } from "@components";
 import { FlatList, TouchableOpacity, View } from "react-native";
-import { AskAiBottomSheetProps, ActionType, NewGenieViewProps, FooterViewProps, AiListHeaderProps } from "./types";
+import { AskAiBottomSheetProps, ActionType, NewGenieViewProps, FooterViewProps, AiListHeaderProps, AskAiLanguageBottomSheetProps } from "./types";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { borderRadii, colors, dimensions } from "@foundation";
 import MagicWand from "@components/oasis/Icon/MagicWand";
@@ -10,14 +10,19 @@ import FastImage from "@d11/react-native-fast-image";
 import { BlurView } from "expo-blur";
 import { LOTTIE_URI } from "@navigation/flows/PostOnboarding/screens/Monetization/hooks/constants";
 import AnimatedLottieView from 'lottie-react-native';
+import { useFetchInitData, useUserDetailsQuery } from "@hooks";
 const NewGenieView = ({ chatRoomId, lastMessage, selfId, selectedTab, otherUserData, avatarUrl }: NewGenieViewProps) => {
     const askAiBottomSheetRef = useRef<BottomModalRef>(undefined);
+    const askAiLanguageBottomSheetRef = useRef<BottomModalRef>(undefined);
     const [notRepliedToPreviousMesssage, setNotRepliedToPreviousMesssage] = useState(false);
     const [aiMessages, setAiMessages] = useState([]);
     const realm = useRealm();
     const [messages, setMessages] = useState([] as DBMessage[]);
+    const { data: _selectedLanguages = [] } = useUserDetailsQuery({
+        select: (data) => data.languages,
+    });
+    const [selectedLanguages, setSelectedLanguages] = useState<string[]>(_selectedLanguages);
     useEffect(() => {
-        console.log(">>selectedTab", selectedTab)
         if (selectedTab == 1 && !aiMessages.length) {
             askAiBottomSheetRef.current?.present()
         }
@@ -59,6 +64,9 @@ const NewGenieView = ({ chatRoomId, lastMessage, selfId, selectedTab, otherUserD
         //Todo revisit after api
         return null
     }, [])
+    const onLangugageSave = useCallback(() => {
+        console.log("onLangugageSave", selectedLanguages)
+    }, [selectedLanguages])
     return <View style={{ flex: 1 }}>
         <AiListHeader avatarUrl={avatarUrl} otherUserData={otherUserData} />
         <FlatList
@@ -71,7 +79,8 @@ const NewGenieView = ({ chatRoomId, lastMessage, selfId, selectedTab, otherUserD
             scrollEventThrottle={16}
             showsVerticalScrollIndicator={false}
         />
-        <AskAiBottomSheet ref={askAiBottomSheetRef} disableOverlayPress={!aiMessages.length} notRepliedToPreviousMesssage={notRepliedToPreviousMesssage} onActionSelected={onActionSelected} />
+        <AskAiLanguageBottomSheet ref={askAiLanguageBottomSheetRef} selectedLanguages={selectedLanguages} onLanguageListChage={setSelectedLanguages} />
+        <AskAiBottomSheet ref={askAiBottomSheetRef} disableOverlayPress={!aiMessages.length} notRepliedToPreviousMesssage={notRepliedToPreviousMesssage} onActionSelected={onActionSelected} onLangugageSave={onLangugageSave} />
         <FooterView bottomSheetRef={askAiBottomSheetRef} />
     </View>
 };
@@ -79,7 +88,7 @@ const NewGenieView = ({ chatRoomId, lastMessage, selfId, selectedTab, otherUserD
 export default NewGenieView;
 
 const AiListHeader = React.memo(({ otherUserData, avatarUrl }: AiListHeaderProps) => {
-    return <View style={{ width: "100%",marginTop:dimensions[2] }}>
+    return <View style={{ width: "100%", marginTop: dimensions[2] }}>
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center" }}>
             <FastImage source={{ uri: avatarUrl }} style={{ width: dimensions[5], height: dimensions[5], borderRadius: borderRadii.full }} />
             <View style={{ padding: dimensions[1], borderRadius: dimensions[4], marginLeft: dimensions[1] * -1, backgroundColor: colors.background.white }}>
@@ -87,7 +96,7 @@ const AiListHeader = React.memo(({ otherUserData, avatarUrl }: AiListHeaderProps
             </View>
             {!!otherUserData?.firstName && <>
                 <View style={{ width: dimensions[1] }} />
-                <View style={{ paddingHorizontal: dimensions[2], paddingVertical: dimensions[0.5], overflow: "hidden", borderRadius: borderRadii.md}}>
+                <View style={{ paddingHorizontal: dimensions[2], paddingVertical: dimensions[0.5], overflow: "hidden", borderRadius: borderRadii.md }}>
                     <BlurView
                         intensity={20}
                         style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, zIndex: -1 }}
@@ -99,10 +108,10 @@ const AiListHeader = React.memo(({ otherUserData, avatarUrl }: AiListHeaderProps
                 </View>
             </>}
         </View>
-        <View style={{paddingVertical:dimensions[2],flexDirection:"row",alignItems:"center",justifyContent:"center",marginTop:dimensions[3],backgroundColor:colors.primary.blueShadesBlue_10,marginHorizontal:dimensions[4],borderRadius:borderRadii.sm}}>
-            <LockIcon color={colors.primary.yaleBlue} size={dimensions[3]}/>
-            <View style={{width:dimensions[1]}}/>
-            <StyledText style={{color:colors.typography.onyx}} variant="c1-m">
+        <View style={{ paddingVertical: dimensions[2], flexDirection: "row", alignItems: "center", justifyContent: "center", marginTop: dimensions[3], backgroundColor: colors.primary.blueShadesBlue_10, marginHorizontal: dimensions[4], borderRadius: borderRadii.sm }}>
+            <LockIcon color={colors.primary.yaleBlue} size={dimensions[3]} />
+            <View style={{ width: dimensions[1] }} />
+            <StyledText style={{ color: colors.typography.onyx }} variant="c1-m">
                 This AI chatroom is visible only to you
             </StyledText>
         </View>
@@ -130,20 +139,20 @@ const FooterView = React.memo(({ bottomSheetRef }: FooterViewProps) => {
     </TouchableOpacity>
 })
 
-const AskAiBottomSheet = ({ ref, userName, notRepliedToPreviousMesssage, onActionSelected, disableOverlayPress }: AskAiBottomSheetProps) => {
+const AskAiBottomSheet = React.memo(({ ref, userName, notRepliedToPreviousMesssage, onActionSelected, disableOverlayPress }: AskAiBottomSheetProps) => {
     const dismissModal = useCallback(() => {
         ref?.current?.dismiss()
     }, [ref])
     return <BottomModal ref={ref} disableOverlayPress={disableOverlayPress}>
         <View style={{ padding: dimensions[4], paddingTop: dimensions[52 / 4] }}>
-        <AnimatedLottieView
+            <AnimatedLottieView
 
                 autoPlay
                 loop
                 cacheComposition={false}
-                source={{uri:LOTTIE_URI}}
-                style={{position:"absolute",top:-30,width:60,height:60,alignSelf:"center"}}
-              />
+                source={{ uri: LOTTIE_URI }}
+                style={{ position: "absolute", top: -30, width: 60, height: 60, alignSelf: "center" }}
+            />
             <StyledText variant="h4">
                 How can I help you talk to {userName}?
             </StyledText>
@@ -210,4 +219,59 @@ const AskAiBottomSheet = ({ ref, userName, notRepliedToPreviousMesssage, onActio
             </StyledText>
         </TouchableOpacity>}
     </BottomModal>
-}
+})
+
+const AskAiLanguageBottomSheet = React.memo(({ ref, onLanguageListChage, selectedLanguages, onLangugageSave }: AskAiLanguageBottomSheetProps) => {
+    const { data: frequentlySelectedLanguages = [] } = useFetchInitData({
+        select: (data) => data.frequentlySelectedLanguages,
+    });
+    return <BottomModal ref={ref}>
+        <View style={{ paddingHorizontal: dimensions[4], paddingTop: dimensions[52 / 4],paddingBottom:dimensions[25] }}>
+            <AnimatedLottieView
+
+                autoPlay
+                loop
+                cacheComposition={false}
+                source={{ uri: LOTTIE_URI }}
+                style={{ position: "absolute", top: -30, width: 60, height: 60, alignSelf: "center" }}
+            />
+            <View style={{flexDirection:"row",alignItems:"center"}}>
+            <FastImage source={require("@assets/images/user-profile-edit-screen/language.webp")} style={{width:dimensions[4],height:dimensions[4],marginRight:dimensions[2]}}/>
+            <StyledText style={{color:colors.primary.yaleBlue}} variant="h4">
+                Which languages do you talk in?
+            </StyledText>
+            </View>
+            <View style={{ marginTop: dimensions[4],flexDirection: 'row', flexWrap: 'wrap', gap: 12  }}>
+                {frequentlySelectedLanguages.map((language) => {
+                    const isSelected = selectedLanguages?.includes(language);
+                    return <Chip
+                        key={language}
+                        isSelected={isSelected || false}
+                        label={language}
+                        onPress={() => {
+                            const newSelectedLanguages = selectedLanguages?.includes(language) ? selectedLanguages.filter((lang) => lang != language) : [...(selectedLanguages || []), language];
+                            onLanguageListChage?.(newSelectedLanguages);
+                        }}
+                    />
+                })}
+            </View>
+        </View>
+        <View style={{
+            alignSelf: 'center',
+            bottom: dimensions[8],
+            position: 'absolute',
+            left:dimensions[4],
+            right:dimensions[4]
+        }}>
+            <BaseButton
+                icon={<ArrowIcon color={colors.background.white} size={dimensions[4]} />}
+                iconPosition="right"
+                isDisabled={false}
+                isLoading={false}
+                label="Save language"
+                onPress={onLangugageSave}
+            />
+        </View>
+    </BottomModal>
+})
+
