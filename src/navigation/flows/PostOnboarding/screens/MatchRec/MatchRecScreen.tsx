@@ -650,6 +650,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       is_popular_profile:
         profileData?.popularProfileMeta?.isPopularProfile ?? false,
       popular_profile_nudge_shown: nudgePrompted,
+      from_shortcut: shortcutProfile !== undefined,
       has_compliment_balance: complimentCount > 0,
       has_supervibe_balance: superLikeCount > 0,
     };

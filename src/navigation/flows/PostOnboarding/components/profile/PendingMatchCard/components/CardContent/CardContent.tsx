@@ -146,6 +146,7 @@ const CardContent = ({
           is_popular_profile:
             profileData?.popularProfileMeta?.isPopularProfile ?? false,
           popular_profile_nudge_shown: profileNudgePrompted,
+          from_shortcut: forShortcut,
           time_spent,
           has_compliment_balance:
             (availableItems?.itemsAvailable?.compliment ?? 0) > 0,
@@ -156,6 +157,7 @@ const CardContent = ({
       availableItems?.itemsAvailable?.compliment,
       backgroundTime,
       data?.otherUserProfile,
+      forShortcut,
       haveFreeCompliment,
       profileNudgePrompted,
       startTime,
