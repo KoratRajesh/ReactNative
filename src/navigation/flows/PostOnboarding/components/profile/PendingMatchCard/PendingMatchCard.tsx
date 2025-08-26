@@ -352,6 +352,10 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       [hideActionModal, logMatchEvent, onAction, switchToCustomState]
     );
 
+    const complimentMatch = async (floatingButton: boolean) => {
+      console.log(floatingButton);
+    };
+
     const snoozeMatch = async (floatingButton: boolean) => {
       logMatchEvent('Snooze Button', {
         isFloatingButton: floatingButton,
@@ -606,6 +610,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             isPendingMatchRec={variant === 'green' && matchType === 'pending'}
             opacity={actionModalOpacity}
             onClose={hideActionModal}
+            onComplimentPress={() => complimentMatch(true)}
             onSchmoozePress={() => schmoozeMatch(true)}
             onSnoozePress={() => snoozeMatch(true)}
             onSupervibePress={() => superVibeMatch(true)}

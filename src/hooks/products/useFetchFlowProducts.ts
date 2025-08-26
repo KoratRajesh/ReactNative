@@ -18,6 +18,7 @@ export enum ProductFlow {
   ExhaustionFlowSupervibe = 'exhaustion_supervibe',
   ExhaustionFlowCompliment = 'exhaustion_compliment',
   PurchaseDropOffFlow = 'purchase_drop_off_flow',
+  WelcomeOffer = 'welcome_offer',
 }
 
 type APIResponse = Awaited<ReturnType<typeof fetchFlowProducts>>;

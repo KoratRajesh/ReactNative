@@ -1,7 +1,10 @@
-import { dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet, Dimensions } from 'react-native';
 const height = Dimensions.get('screen').height;
 const styles = StyleSheet.create({
+  bgGradient: {
+    ...StyleSheet.absoluteFillObject,
+  },
   btnWrapper: {
     alignItems: 'flex-end',
     alignSelf: 'center',
@@ -9,7 +12,72 @@ const styles = StyleSheet.create({
     gap: 32,
     paddingHorizontal: 32,
   },
-  icon: { aspectRatio: 1, height: dimensions[20] },
+  buttonTitle: { color: colors.greenShades.gShadesGreen_8 },
+  buttonWrap: {
+    borderColor: colors.background.arcticBlue,
+    borderRadius: borderRadii.sm,
+    borderWidth: 1.2,
+    gap: dimensions[4],
+    padding: dimensions[2],
+    width: dimensions[30],
+  },
+  buttonsRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  compSuperWrap: {
+    backgroundColor: colors.common.white,
+    borderRadius: borderRadii.lg,
+    gap: dimensions[2],
+    marginBottom: 80,
+    marginLeft: 'auto',
+    marginRight: dimensions[4],
+    padding: dimensions[2],
+  },
+  floatingButton: {
+    backgroundColor: colors.typography.vampireBlack,
+    borderBottomLeftRadius: dimensions[4],
+    borderTopStartRadius: dimensions[4],
+    bottom: 0,
+    paddingLeft: dimensions[1],
+    paddingRight: dimensions[3],
+    paddingVertical: dimensions[1],
+    position: 'absolute',
+    right: 0,
+  },
+  floatingButtonIcon: {
+    aspectRatio: 1,
+    height: dimensions[6],
+  },
+  icon: { aspectRatio: 1, height: dimensions[6] },
+  makeImpressWrap: {
+    borderRadius: borderRadii.md,
+    gap: dimensions[2],
+    overflow: 'hidden',
+    paddingBottom: dimensions[2],
+    paddingHorizontal: dimensions[2],
+    paddingTop: dimensions[3],
+  },
+  menuIcon: {
+    alignItems: 'center',
+    aspectRatio: 1,
+    backgroundColor: colors.common.white,
+    borderRadius: dimensions[3],
+    height: dimensions[15],
+    justifyContent: 'center',
+  },
+  pendingMatchRecWrap: {
+    paddingBottom: 16,
+    width: '100%',
+  },
+  pendingWrapper: {
+    backgroundColor: colors.red,
+    bottom: 0,
+    justifyContent: 'flex-end',
+    paddingBottom: 32,
+    position: 'absolute',
+    width: '100%',
+  },
   superbiveIcon: { aspectRatio: 1, height: dimensions[23] },
   wrapper: {
     bottom: 0,
