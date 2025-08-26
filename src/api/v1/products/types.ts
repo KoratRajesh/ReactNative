@@ -191,10 +191,10 @@ export type FlowScreenProductsResponseRaw = {
   product_details: ProductDetailsRaw[];
 };
 
-type TemplateId = 'PURCHASE_FLOW_TEMPLATE' | 'AI_GIFT_TEMPLATE' | string;
+// type TemplateId = 'PURCHASE_FLOW_TEMPLATE' | 'AI_GIFT_TEMPLATE' | string;
 
 export type TemplateDetailsRaw = {
-  template_id: TemplateId;
+  template_id: string;
   header_text: string;
   other_meta: {
     item_selector_text: string;

@@ -27,10 +27,6 @@ type QueryData = {
   //   cardMeta: APIResponse['cardMeta'];
 };
 
-export type FlowProducts = Awaited<
-  ReturnType<typeof fetchFlowProducts>
->['data'];
-
 interface Options<TData>
   extends Omit<
     UseQueryOptions<QueryData, unknown, TData, string[]>,
@@ -56,7 +52,7 @@ const useFetchFlowProducts = <T = QueryData>(
       }
 
       const data = await fetchFlowProducts({
-        flowName,
+        flowNames: [flowName],
       });
       return data;
     },

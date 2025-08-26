@@ -227,9 +227,10 @@ const postOfferTriggerLimits = async ({
   };
 };
 
-const fetchFlowProducts = async ({ flowName }: { flowName: string }) => {
+const fetchFlowProducts = async ({ flowNames }: { flowNames: string[] }) => {
+  const queryParams = flowNames.map((f) => `flow_name=${f}`).join('&');
   const data = await fetcher<FetchFlowProductsRawResponse>(
-    `${PATH_PREFIX}/all-new?flow_name=${flowName}`,
+    `${PATH_PREFIX}/all-new?${queryParams}`,
     {},
     API_ORIGIN
   );

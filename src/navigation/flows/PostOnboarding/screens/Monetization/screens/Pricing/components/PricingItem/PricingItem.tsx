@@ -156,7 +156,7 @@ const PricingItem = ({
         >
           <FastImage
             resizeMode="contain"
-            style={{ flex: 1, borderRadius: 12 }}
+            style={{ flex: 1, borderRadius: 16 }}
             source={{
               uri: selectedplanHeaderImage,
               cache: 'immutable',

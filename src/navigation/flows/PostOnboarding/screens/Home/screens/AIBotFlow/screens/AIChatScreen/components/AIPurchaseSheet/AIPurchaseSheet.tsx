@@ -1,21 +1,22 @@
 import { AnalyticsManager, EventEnum } from '@managers';
-import { Baseplan, SKU, VisibleOn } from '@types';
 import { Pressable, View } from 'react-native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useFetchInitData, useFetchProducts } from '@hooks';
+import { useFetchFlowProducts, useFetchInitData } from '@hooks';
 
 import FastImage from '@d11/react-native-fast-image';
 import { Props } from './types';
 import { StyledText } from '@components';
-import { getProducts } from 'react-native-iap';
 import styles from './styles';
 import { usePurchaseHandler } from '@navigation/flows/PostOnboarding/screens/Monetization/hooks';
+import { ProductDetails } from '@api/v1/products/types';
+import { ProductFlow } from '@hooks/products/useFetchFlowProducts';
+import { getProducts } from 'react-native-iap';
 
-const personaVisibleOnMap = {
-  rant: 'RANT_AI',
-  roast: 'ROAST_AI',
-  cupid: 'CUPID_AI',
-  sexualWellness: 'SEXUAL_WELLNESS_AI',
+const flowNameMap = {
+  rant: ProductFlow.RantAiGift,
+  roast: ProductFlow.RoastAiGift,
+  sexualWellness: ProductFlow.SexualWellnessAiGift,
+  //cupid: 'CUPID_AI',
 };
 
 const AIPurchaseSheet = ({
@@ -24,84 +25,54 @@ const AIPurchaseSheet = ({
   onPurchaseStart,
   onPurchaseSuccess,
 }: Props) => {
-  const { data: productsData } = useFetchProducts({});
-  // const { data: rentAiPlans } = useFetchFlowProducts({
-  //   flowName: ProductFlow.RantAiGift,
-  // });
-  // const { data: roastAiPlans } = useFetchFlowProducts({
-  //   flowName: ProductFlow.RoastAiGift,
-  // });
-  // const { data: sexualWellnessPlans } = useFetchFlowProducts({
-  //   flowName: ProductFlow.SexualWellnessAiGift,
-  // });
-  // console.log(JSON.stringify(rentAiPlans?.data));
-  // console.log(JSON.stringify(roastAiPlans?.data));
-  // console.log(JSON.stringify(sexualWellnessPlans?.data));
-
-  // const rentAiProducts: FlowScreenProductsResponse[] = useMemo(() => {
-  //   if (!rentAiPlans?.data) return [];
-  //   const flowData = rentAiPlans.data[ProductFlow.RantAiGift];
-  //   return Array.isArray(flowData) ? flowData : flowData ? [flowData] : [];
-  // }, [rentAiPlans?.data]);
+  const { data: aiPlans } = useFetchFlowProducts({
+    flowName: flowNameMap[currentPersona],
+  });
+  const aiProducts = useMemo(() => {
+    if (!aiPlans?.data) return null;
+    const screen = aiPlans.data[flowNameMap[currentPersona]];
+    return screen?.length > 0 ? screen[0].productDetails : null;
+  }, [aiPlans?.data, currentPersona]);
 
   const { data: aiBotData } = useFetchInitData({
     select: (data) => data.aiBotData,
   });
 
-  const [currentPlan, setCurrentPlan] = useState<Baseplan>();
+  const [currentPlan, setCurrentPlan] = useState<ProductDetails>();
 
   const { initiatePurchase } = usePurchaseHandler(
     {
-      baseplanId: currentPlan?.id ?? '',
-      skuId: currentPlan?.skuId ?? '',
+      baseplanId: currentPlan?.basePlanIdentifier ?? '',
+      skuId: currentPlan?.productSkuId ?? '',
       skuType: 'CONSUMABLE',
     },
     'ai',
-    () => onPurchaseSuccess(getGroupTypeFromSkuId(currentPlan?.skuId ?? '')),
+    () =>
+      onPurchaseSuccess(getGroupTypeFromSkuId(currentPlan?.productSkuId ?? '')),
     onPurchaseFailure
   );
 
-  const chatroomProducts: SKU[] = useMemo(() => {
-    if (!productsData || !currentPersona) return [];
-    const selectedPersona: VisibleOn = personaVisibleOnMap[currentPersona];
-    if (!selectedPersona) return [];
-    const skus = Object.values(productsData.data)
-      .flat()
-      .filter((item) => item.visibleOn.includes(selectedPersona));
-
-    return skus;
-  }, [currentPersona, productsData]);
-
   useEffect(() => {
-    if (productsData && chatroomProducts) {
-      getProducts({ skus: chatroomProducts.map((item) => item.skuId) });
+    if (aiProducts) {
+      getProducts({ skus: aiProducts.map((item) => item.productSkuId) });
     }
-  }, [chatroomProducts, productsData]);
-
-  const baseplans = useMemo(() => {
-    if (!chatroomProducts) return [];
-    const allPlans = chatroomProducts
-      .map((product) => product.baseplans)
-      .flat()
-      .sort((a, b) => a.price - b.price);
-    return allPlans;
-  }, [chatroomProducts]);
+  }, [aiProducts, currentPersona]);
 
   const getGroupTypeFromSkuId = useCallback(
     (skuId: string) => {
-      const sku = chatroomProducts.find((item) => item.skuId === skuId);
+      const sku = aiProducts?.find((item) => item.productSkuId === skuId);
       if (!sku) return '';
       return sku.groupType;
     },
-    [chatroomProducts]
+    [aiProducts]
   );
   const startPurchase = useCallback(
-    async (plan: Baseplan) => {
+    async (plan: ProductDetails) => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.AIGiftOptionBottomSheet,
         eventName: 'Purchase option selected',
         properties: {
-          ai_gift_option: plan.id,
+          ai_gift_option: plan.basePlanIdentifier,
           type_of_chat: currentPersona,
           source: 'AI chatbot',
         },
@@ -109,16 +80,16 @@ const AIPurchaseSheet = ({
       onPurchaseStart();
       setCurrentPlan(plan);
       setTimeout(() => {
-        initiatePurchase(plan.skuId);
+        initiatePurchase(plan.productSkuId);
       }, 100);
     },
     [currentPersona, initiatePurchase, onPurchaseStart]
   );
 
-  const renderedProducts = baseplans.map((plan) => {
+  const renderedProducts = aiProducts?.map((plan) => {
     return (
       <Pressable
-        key={plan.id}
+        key={plan.basePlanIdentifier}
         style={styles.plan}
         onPress={() => startPurchase(plan)}
       >

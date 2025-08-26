@@ -1,0 +1,74 @@
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
+import { UseQueryOptions, useQuery } from '@tanstack/react-query';
+import { useAuth, useSignInStatus } from '../auth';
+
+import { fetchFlowProducts } from '@api';
+import { ProductFlow } from './useFetchFlowProducts';
+
+type APIResponse = Awaited<ReturnType<typeof fetchFlowProducts>>;
+type QueryData = {
+  data: APIResponse['data'];
+};
+
+export type FlowProducts = Awaited<
+  ReturnType<typeof fetchFlowProducts>
+>['data'];
+
+interface Options<TData>
+  extends Omit<
+    UseQueryOptions<QueryData, unknown, TData, string[]>,
+    'queryKey' | 'queryFn' | 'cacheTime' | 'select'
+  > {
+  select?: (data: QueryData) => TData;
+  flowNames: ProductFlow[];
+}
+
+const useFetchAllFlowsProducts = <T = QueryData>(
+  { flowNames, onError, ...options }: Options<T> = {
+    flowNames: [ProductFlow.PurchaseFlow],
+  }
+) => {
+  const { isSignedIn } = useSignInStatus();
+  const authToken = useAuth((auth) => auth.token);
+
+  const fetchProductQuery = useQuery({
+    queryKey: QueryKeyGenerator.AllFlowProducts(),
+    queryFn: async () => {
+      if (!authToken) {
+        throw new Error('User not authenticated!');
+      }
+      const data = await fetchFlowProducts({
+        flowNames: flowNames,
+      });
+      return data;
+    },
+    enabled: isSignedIn,
+    refetchOnReconnect: false,
+    refetchOnWindowFocus: false,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
+    staleTime: Infinity,
+    cacheTime: Infinity,
+    onError: (error) => {
+      if (onError) {
+        onError(error);
+      }
+
+      Logger.error({ error: error as Error });
+    },
+    ...options,
+  });
+
+  return fetchProductQuery;
+};
+
+export default useFetchAllFlowsProducts;
