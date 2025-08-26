@@ -28,6 +28,7 @@ export type ComplimentPovRaw = {
 export interface ComplimentRaw {
   message: string;
   ai_message?: string;
+  ai_message_similarity_score?: number;
   section: ComplimentSections;
   complimented_on_asset: ComplimentedOnAsset;
   version?: number;

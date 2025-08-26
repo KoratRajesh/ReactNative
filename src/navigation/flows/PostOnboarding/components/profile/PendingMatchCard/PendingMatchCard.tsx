@@ -153,6 +153,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             : matchType === 'pending'
             ? 'match_rec'
             : 'u1_match_rec',
+        from_shortcut: forShortcut,
       };
     }, [
       recentMatches,
@@ -164,6 +165,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       userDetails?.gender,
       profileNudgePrompted,
       matchType,
+      forShortcut,
     ]);
 
     const onOfferPaymentSuccess = useCallback(

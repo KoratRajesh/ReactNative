@@ -69,6 +69,7 @@ const transformData = (data: ReactToMatchData) => {
           },
           message: compliment.message,
           ai_message: compliment.aiMessage,
+          ai_message_similarity_score: compliment.aiMessageSimilarityScore,
           version: compliment.version,
           meta: {
             artists: compliment.meta?.artists,
