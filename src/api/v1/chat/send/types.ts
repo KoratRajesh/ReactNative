@@ -113,6 +113,30 @@ type SendReactionAPIPayload = {
 
 type SendReactionAPIResponse = { success: boolean };
 
+type SendGenieMessageParams = {
+  chatroom_id:string;
+  message:GenieMessageModel;
+  message_type:BotType;
+  parent_message_id?:string;
+  message_id:string;
+  other_user_id:number;
+}
+type BotType = 'EXPLAIN_MESSAGE' | 'CONVERSATION_STARTER' | 'PERSONALISED_MESSAGE' | 'REPLY_MESSAGE'
+type GenieMessageModel = {
+  messageId: string;
+  heading?: string;
+  messages:string[];
+  type?:string;
+}
+type CreateGenieChatRoomParams = {
+  matchChatRoomId:string;
+}
+type CreateGenieChatRoomResponse = {
+  success:boolean;
+  data:{
+    chatroom_id:string;
+  }
+}
 export {
   ContentTypeRaw,
   MetaTypeRaw,
@@ -123,4 +147,8 @@ export {
   SendReactionAPIPayload,
   SendReactionAPIRawPayload,
   SendReactionAPIResponse,
+  SendGenieMessageParams,
+  CreateGenieChatRoomParams,
+  CreateGenieChatRoomResponse,
+  GenieMessageModel
 };

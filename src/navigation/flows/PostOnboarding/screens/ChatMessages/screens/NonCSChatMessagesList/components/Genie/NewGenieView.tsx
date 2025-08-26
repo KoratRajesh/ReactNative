@@ -4,43 +4,36 @@ import { AskAiBottomSheetProps, ActionType, NewGenieViewProps, FooterViewProps, 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { borderRadii, colors, dimensions } from "@foundation";
 import MagicWand from "@components/oasis/Icon/MagicWand";
-import { useRealm } from "@realm/react";
+// import { useRealm } from "@realm/react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import FastImage from "@d11/react-native-fast-image";
 import { BlurView } from "expo-blur";
 import { LOTTIE_URI } from "@navigation/flows/PostOnboarding/screens/Monetization/hooks/constants";
 import AnimatedLottieView from 'lottie-react-native';
 import { useFetchInitData, useUserDetailsQuery } from "@hooks";
+import { useCreateGenieChatRoomMutation, useSendGenieMessageMutation } from "@hooks/genie";
+import { getMessageModel } from "@utils/utility";
+import { useGenieChatMessagesQuery } from "@hooks/genie/useGenieMessagesQuery";
+import { GenieMessageModel } from "@api/v1/chat/send/types";
 const NewGenieView = ({ chatRoomId, lastMessage, selfId, selectedTab, otherUserData, avatarUrl }: NewGenieViewProps) => {
     const askAiBottomSheetRef = useRef<BottomModalRef>(undefined);
     const askAiLanguageBottomSheetRef = useRef<BottomModalRef>(undefined);
     const [notRepliedToPreviousMesssage, setNotRepliedToPreviousMesssage] = useState(false);
-    const [aiMessages, setAiMessages] = useState([]);
-    const realm = useRealm();
-    const [messages, setMessages] = useState([] as DBMessage[]);
+    const [createdChatRoomId, setCreatedChatRoomId] = useState<string>('');
+    const { data: aiMessages, hasNextPage, fetchNextPage, isFetching } = useGenieChatMessagesQuery({ chatRoomId: createdChatRoomId })
+    const createChatRoomMutation = useCreateGenieChatRoomMutation();
+    const sendGenieMessageMutation = useSendGenieMessageMutation();
     const { data: _selectedLanguages = [] } = useUserDetailsQuery({
         select: (data) => data.languages,
     });
     const [selectedLanguages, setSelectedLanguages] = useState<string[]>(_selectedLanguages);
     useEffect(() => {
-        if (selectedTab == 1 && !aiMessages.length) {
+        if (selectedTab == 1 && !aiMessages?.pages?.flat()?.length) {
             askAiBottomSheetRef.current?.present()
         }
+
     }, [selectedTab, aiMessages])
 
-
-    useEffect(() => {
-        const messageObject = realm.objects('Message');
-        const filteredObjects = messageObject
-            .filtered('chatroomId == $0', chatRoomId)
-            .sorted('createdAt', true);
-
-        setMessages(filteredObjects as unknown as DBMessage[]);
-        filteredObjects.addListener((collection) => {
-            setMessages(collection as unknown as DBMessage[]);
-        });
-        return () => filteredObjects.removeAllListeners();
-    }, [chatRoomId, realm]);
     useEffect(() => {
         try {
             if (lastMessage && lastMessage.senderId != selfId && notRepliedToPreviousMesssage == false) {
@@ -51,12 +44,60 @@ const NewGenieView = ({ chatRoomId, lastMessage, selfId, selectedTab, otherUserD
             console.log(e)
         }
     }, [lastMessage, notRepliedToPreviousMesssage, selfId])
-    const onActionSelected = useCallback((type: ActionType) => {
-        //TODO: Implement action selected
-        console.log(type)
-        askAiBottomSheetRef.current?.dismiss()
-    }, [])
-    const keyExtractor = useCallback((item: DBMessage) => {
+    const createGenieChatRoom = useCallback(async () => {
+        try {
+            const result = await createChatRoomMutation.mutateAsync({
+                matchChatRoomId: chatRoomId
+            });
+
+            if (result?.chatroom_id) {
+                setCreatedChatRoomId(result.chatroom_id);
+                console.log('Created chat room with ID:', result.chatroom_id);
+                return result.chatroom_id;
+            }
+            return null;
+        } catch (error) {
+            console.error('Error creating genie chat room:', error);
+            return null;
+        }
+    }, [chatRoomId, createChatRoomMutation]);
+
+    const sendMessage = useCallback((type: ActionType) => {
+        let message = ''
+        switch (type) {
+            case ActionType.START_CONVERSATION:
+                message = 'Hey, can you suggest conversation starter ideas for ' + otherUserData?.firstName
+                break;
+            case ActionType.PERSONALIZE_TEXT:
+                message = `Can you suggest a personalised text ideas ${otherUserData?.firstName} profile`
+                break;
+            case ActionType.EXPLAIN_MESSAGE:
+                message = `I didn’t understand the selected message. Can you explain it in simple words?`
+                break;
+            case ActionType.REPLY_TO_MESSAGE:
+                message = `Can you suggest a few ideas on how to reply to ${otherUserData?.firstName} recent text`
+                break;
+            default:
+                break;
+        }
+        const messageWithModel = getMessageModel(message, type)
+        sendGenieMessageMutation.mutate({
+            otherUserId: otherUserData?.userId || 0,
+            message: messageWithModel,
+            botType: type,
+            chatRoomId: createdChatRoomId,
+            messageId: messageWithModel.messageId,
+            parentMessageId: lastMessage?.messageId || '',
+            isRetry: false,
+        })
+    }, [createdChatRoomId, lastMessage?.messageId, otherUserData?.firstName, otherUserData?.userId, sendGenieMessageMutation])
+    const onActionSelected = useCallback(async (type: ActionType) => {
+        await createGenieChatRoom();
+        askAiBottomSheetRef.current?.dismiss();
+        sendMessage(type,);
+
+    }, [createGenieChatRoom, sendMessage])
+    const keyExtractor = useCallback((item: GenieMessageModel) => {
         //todo revisit after api
         return item.messageId
     }, [])
@@ -64,23 +105,30 @@ const NewGenieView = ({ chatRoomId, lastMessage, selfId, selectedTab, otherUserD
         //Todo revisit after api
         return null
     }, [])
+    console.log(">>createdChatRoomId", createdChatRoomId)
     const onLangugageSave = useCallback(() => {
         console.log("onLangugageSave", selectedLanguages)
     }, [selectedLanguages])
+    const onEndReached = useCallback(() => {
+        if (hasNextPage && !isFetching) {
+            fetchNextPage()
+        }
+    }, [fetchNextPage, hasNextPage, isFetching])
     return <View style={{ flex: 1 }}>
         <AiListHeader avatarUrl={avatarUrl} otherUserData={otherUserData} />
         <FlatList
             inverted
-            data={aiMessages}
+            data={aiMessages?.pages.flat() || []}
             keyExtractor={keyExtractor}
             keyboardShouldPersistTaps="handled"
             maxToRenderPerBatch={30}
             renderItem={renderItem}
             scrollEventThrottle={16}
             showsVerticalScrollIndicator={false}
+            onEndReached={onEndReached}
         />
         <AskAiLanguageBottomSheet ref={askAiLanguageBottomSheetRef} selectedLanguages={selectedLanguages} onLanguageListChage={setSelectedLanguages} />
-        <AskAiBottomSheet ref={askAiBottomSheetRef} disableOverlayPress={!aiMessages.length} notRepliedToPreviousMesssage={notRepliedToPreviousMesssage} onActionSelected={onActionSelected} onLangugageSave={onLangugageSave} />
+        <AskAiBottomSheet ref={askAiBottomSheetRef} disableOverlayPress={!aiMessages?.pages?.flat()?.length} notRepliedToPreviousMesssage={notRepliedToPreviousMesssage} onActionSelected={onActionSelected} onLangugageSave={onLangugageSave} />
         <FooterView bottomSheetRef={askAiBottomSheetRef} />
     </View>
 };
@@ -226,7 +274,7 @@ const AskAiLanguageBottomSheet = React.memo(({ ref, onLanguageListChage, selecte
         select: (data) => data.frequentlySelectedLanguages,
     });
     return <BottomModal ref={ref}>
-        <View style={{ paddingHorizontal: dimensions[4], paddingTop: dimensions[52 / 4],paddingBottom:dimensions[25] }}>
+        <View style={{ paddingHorizontal: dimensions[4], paddingTop: dimensions[52 / 4], paddingBottom: dimensions[25] }}>
             <AnimatedLottieView
 
                 autoPlay
@@ -235,13 +283,13 @@ const AskAiLanguageBottomSheet = React.memo(({ ref, onLanguageListChage, selecte
                 source={{ uri: LOTTIE_URI }}
                 style={{ position: "absolute", top: -30, width: 60, height: 60, alignSelf: "center" }}
             />
-            <View style={{flexDirection:"row",alignItems:"center"}}>
-            <FastImage source={require("@assets/images/user-profile-edit-screen/language.webp")} style={{width:dimensions[4],height:dimensions[4],marginRight:dimensions[2]}}/>
-            <StyledText style={{color:colors.primary.yaleBlue}} variant="h4">
-                Which languages do you talk in?
-            </StyledText>
+            <View style={{ flexDirection: "row", alignItems: "center" }}>
+                <FastImage source={require("@assets/images/user-profile-edit-screen/language.webp")} style={{ width: dimensions[4], height: dimensions[4], marginRight: dimensions[2] }} />
+                <StyledText style={{ color: colors.primary.yaleBlue }} variant="h4">
+                    Which languages do you talk in?
+                </StyledText>
             </View>
-            <View style={{ marginTop: dimensions[4],flexDirection: 'row', flexWrap: 'wrap', gap: 12  }}>
+            <View style={{ marginTop: dimensions[4], flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
                 {frequentlySelectedLanguages.map((language) => {
                     const isSelected = selectedLanguages?.includes(language);
                     return <Chip
@@ -260,8 +308,8 @@ const AskAiLanguageBottomSheet = React.memo(({ ref, onLanguageListChage, selecte
             alignSelf: 'center',
             bottom: dimensions[8],
             position: 'absolute',
-            left:dimensions[4],
-            right:dimensions[4]
+            left: dimensions[4],
+            right: dimensions[4]
         }}>
             <BaseButton
                 icon={<ArrowIcon color={colors.background.white} size={dimensions[4]} />}

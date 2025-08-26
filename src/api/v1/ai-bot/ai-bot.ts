@@ -1,7 +1,10 @@
 import {
+  SendGenieMessageParams,
   SendMessageAPIPayload,
   SendMessageAPIRawPayload,
   SendMessageAPIResponse,
+  CreateGenieChatRoomParams,
+  CreateGenieChatRoomResponse,
 } from '../chat/send/types';
 import { fetcher, getHeaders } from '@api/utils';
 import {
@@ -276,6 +279,25 @@ export const getUserPromptFeedback = async ({
   return data;
 };
 
+const sendGenieMessage = async (payload:SendGenieMessageParams) => {
+  const {success,data} = await fetcher('/ai-bot/v1/genie/chatroom/send',{
+    method:'POST',
+    body:JSON.stringify(payload),
+  })
+  console.log(">>data",data,success)
+  return data;
+}
+
+const createChatRoom = async({
+  matchChatRoomId,
+}:CreateGenieChatRoomParams) => {
+  const {success,data} = await fetcher<CreateGenieChatRoomResponse>('/ai-bot/v1/genie/chatroom/create',{
+    method:'POST',
+    body:JSON.stringify({match_chatroom_id:matchChatRoomId}),
+  })
+  console.log(">>data",data,success)
+  return data;
+}
 export {
   sendFeedback,
   sendMessageToBot,
@@ -285,4 +307,6 @@ export {
   clearConversation,
   createAIBotChatroom,
   initBotApi,
+  sendGenieMessage,
+  createChatRoom
 };

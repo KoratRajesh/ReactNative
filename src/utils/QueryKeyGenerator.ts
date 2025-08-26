@@ -40,7 +40,10 @@ const QueryKeyGenerator = {
     chatRoomId,
     conversationId,
   ],
-
+  GenieChatMessages: (chatRoomId: string) => [
+    'genieChatMessages',
+    chatRoomId,
+  ],
   AIFlirtData: (chatroomId: string, sessionId: string) => [
     'ai',
     'flirt',

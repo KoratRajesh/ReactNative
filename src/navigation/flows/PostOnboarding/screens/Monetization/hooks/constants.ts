@@ -36,3 +36,5 @@ export const errorMessages: Record<ErrorCode, string> = {
 
 
 export const LOTTIE_URI = "https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/lotties/genie-lottie.json"
+export const LONG_PRESS_LOTTIE_URI = 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/lotties/long-press-chat-intro.json'
+export const SHOW_COPILOT_VIEW_KEY = 'SHOW_COPILOT_VIEW_KEY'

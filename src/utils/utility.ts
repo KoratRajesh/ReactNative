@@ -1,4 +1,5 @@
 // videoCache.js
+import { Message } from '@types';
 import * as FileSystem from 'expo-file-system';
 
 // Helper function to generate a safe file name from a URL
@@ -26,5 +27,15 @@ export const convertToProxy = async (url: string) => {
     return url; // Fallback to original URL if caching fails
   }
 };
+
+export const getMessageModel = (message: string, type:string)=>{
+  const messageWithModel: Message = {
+    heading: '',
+    messageId: crypto.randomUUID(),
+    messages: [message],
+    type: type
+  }
+  return messageWithModel;
+}
 
 export default convertToProxy;

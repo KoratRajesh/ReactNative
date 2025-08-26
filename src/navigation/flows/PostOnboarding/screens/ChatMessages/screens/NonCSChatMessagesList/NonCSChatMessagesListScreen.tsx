@@ -18,7 +18,7 @@ import {
   UnmatchBottomSheetContent,
   WeMetGuide,
 } from './components';
-import { Alert, BackHandler, Keyboard, Modal, TouchableOpacity, View } from 'react-native';
+import { Alert, BackHandler, Dimensions, Keyboard, Modal, TouchableOpacity, View } from 'react-native';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BottomModal,
@@ -26,6 +26,7 @@ import {
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
+  CenterModal,
   LoadingModal,
   MenuHorizontalIcon,
   ScreenFrame,
@@ -52,7 +53,7 @@ import {
   ReportFnProps,
   ReportSheetRef,
 } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
-import { colors, dimensions } from '@foundation';
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import {
   useAIChatAssistantMessagesQuery,
   useActivateChatroomReadReceiptMutation,
@@ -91,7 +92,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NewGenieView } from './components/Genie';
 import PagerView, { PagerViewOnPageSelectedEvent } from 'react-native-pager-view';
 import { emitDeepLink } from '@utils';
-
+import AnimatedLottieView from 'lottie-react-native';
+import { LONG_PRESS_LOTTIE_URI, SHOW_COPILOT_VIEW_KEY } from '../../../Monetization/hooks/constants';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 const MIN_BOTTOM_PADDING = dimensions[5];
 const MS_IN_HOUR = 3600000;
 const MS_IN_TWO_DAYS = 2 * 24 * MS_IN_HOUR;
@@ -1612,6 +1615,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
           }}
         />
       </BottomSheet>
+      <LongPressCopilotView/>
     </BottomSheetProvider>
   );
 };
@@ -1631,3 +1635,50 @@ const PagerViewHeader = React.memo(({ pagerRef, selectedTab }: { pagerRef: React
     </View>
   );
 });
+
+
+
+
+const LongPressCopilotView = React.memo(()=>{
+  const ref = useRef(null);
+  useEffect(()=>{
+    
+    setTimeout(()=>{
+      const showCopilotView = AsyncStorage.getItem(SHOW_COPILOT_VIEW_KEY)
+      if(!showCopilotView){
+        ref.current?.present()
+      }
+    },1000)
+  },[])
+  return <CenterModal
+  ref={ref} dismissible={false}
+  style={{alignItems:'center',justifyContent:'center'}}
+  >
+              <AnimatedLottieView
+
+autoPlay
+loop
+cacheComposition={false}
+source={{ uri: LONG_PRESS_LOTTIE_URI }}
+style={{ width:Dimensions.get('window').width*0.7,height:369}}
+/>
+<TouchableOpacity
+style={{
+  alignItems: 'center',
+  borderColor: colors.primary.yaleBlue,
+  borderRadius: borderRadii['full'],
+  borderWidth: borderWidths['medium'],
+  height: 36,
+  justifyContent: 'center',
+  alignSelf:'center',
+  paddingHorizontal:dimensions[3],
+}}
+onPress={()=>{
+  AsyncStorage.setItem(SHOW_COPILOT_VIEW_KEY, 'true')
+  ref.current?.dismiss()
+}}
+>
+<StyledText style={{ color: colors.primary.yaleBlue }} variant='b1-m'>Ok, got it</StyledText>
+</TouchableOpacity>
+  </CenterModal>
+})
