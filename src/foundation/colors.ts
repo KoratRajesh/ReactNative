@@ -38,6 +38,7 @@ const colors = {
     dividerWhiteDiv: '#E1EDF4',
     dividerBlueDiv: '#BDD5E5',
     dividerDark: '#4080AA',
+    dividerGreenDiv: '#E5EEC8',
   },
   greenShades: {
     matchRecCard: '#D7EB9B',

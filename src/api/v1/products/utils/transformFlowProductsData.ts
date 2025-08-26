@@ -18,6 +18,10 @@ const transformFlowProducts = (
           otherMeta: {
             itemSelectorText:
               item.template_details?.other_meta?.item_selector_text,
+            footerText: item.template_details?.other_meta?.footer_text,
+            offerExpiryPosition:
+              item.template_details?.other_meta?.offer_expiry_position,
+            body: item.template_details?.other_meta?.body,
           },
         },
         productDetails: item.product_details.map(

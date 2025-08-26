@@ -197,7 +197,10 @@ export type TemplateDetailsRaw = {
   template_id: string;
   header_text: string;
   other_meta: {
+    body: string;
     item_selector_text: string;
+    footer_text: string;
+    offer_expiry_position: string;
   };
 };
 
