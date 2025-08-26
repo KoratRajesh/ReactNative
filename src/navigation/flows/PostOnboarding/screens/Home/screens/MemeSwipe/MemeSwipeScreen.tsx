@@ -202,9 +202,11 @@ const MemeSwipeScreen = () => {
   const [isUniDirectionalSwipeDetected, setIsUniDirectionalSwipeDetected] =
     useState(false);
   const [isRushedSwipesDetected, setIsRushedSwipesDetected] = useState(false);
-  const [swipeDirection, setSwipeDirection] = useState<
-    'left' | 'right' | 'relate'
-  >('right');
+  const [unidirectionalInfo, setUnidirectionalInfo] = useState<{
+    title: string;
+    info: string;
+    highlightedWords: string[];
+  }>({ title: '', info: '', highlightedWords: [] });
   const [oldScore, setOldScore] = useState(0);
   const openHowToUseSchmooze = () => {
     setIsUniDirectionalSwipeDetected(false);
@@ -320,9 +322,12 @@ const MemeSwipeScreen = () => {
     } else if (
       interventionData?.showUnidirectionalSwipeDetected?.showIntervention
     ) {
-      setSwipeDirection(
-        interventionData?.showUnidirectionalSwipeDetected.direction
-      );
+      setUnidirectionalInfo({
+        title: interventionData?.showUnidirectionalSwipeDetected.title,
+        info: interventionData?.showUnidirectionalSwipeDetected.info,
+        highlightedWords:
+          interventionData?.showUnidirectionalSwipeDetected.highlightedWords,
+      });
       setOldScore(interventionData?.showUnidirectionalSwipeDetected.oldScore);
       setIsUniDirectionalSwipeDetected(true);
       queryClient.setQueryData(
@@ -873,8 +878,10 @@ const MemeSwipeScreen = () => {
         visible={isUniDirectionalSwipeDetected ? isFocused : false}
       >
         <UniDirectionalSwipeDetected
-          direction={swipeDirection}
+          highlightedWords={unidirectionalInfo.highlightedWords}
+          info={unidirectionalInfo.info}
           oldScore={oldScore}
+          title={unidirectionalInfo.title}
           onPressHowToUse={openHowToUseSchmooze}
           onClose={() => {
             setIsUniDirectionalSwipeDetected(false);

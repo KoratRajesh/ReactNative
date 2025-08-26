@@ -19,13 +19,14 @@ import { useBehaviourScore } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 const UniDirectionalSwipeDetected = ({
-  direction,
+  title,
+  info,
   oldScore,
   onClose,
   onPressHowToUse,
   onPressProgress,
+  highlightedWords,
 }: Props) => {
-  const dire = direction === 'relate' ? 'up' : direction;
   const [isCloseEnable, setIsCloseEnable] = useState(false);
   const onTapOutside = () => {
     if (isCloseEnable) onClose();
@@ -65,13 +66,13 @@ const UniDirectionalSwipeDetected = ({
           </View>
         </View>
         <View style={styles.infoWrap}>
-          <StyledText variant="h3">{`Only ${dire} swipe detected`}</StyledText>
+          <StyledText variant="h3">{title}</StyledText>
           <HighlightedText
             color={colors.primary.blueShadesBlue_4}
-            coloredWords={['Lol', 'Meh', 'Relate']}
+            coloredWords={highlightedWords}
             normalColor={colors.typography.vampireBlack}
             style={{ textAlign: 'center' }}
-            text={`Use all 3 swipes Lol ➡️, Meh ⬅️, Relate ⬆️ to help us learn your vibe for better matching.`}
+            text={info}
           />
           <Pressable style={styles.seeHowToUseWrap} onPress={onPressHowToUse}>
             <StyledText style={styles.seeHowToUse} variant="h4">

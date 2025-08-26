@@ -3060,7 +3060,6 @@ const PostOnboardingFlow = () => {
           }
         );
       } else if (interventionData.subtype === 'UNIDIRECTIONAL_SWIPE_DETECTED') {
-        const direction = interventionData.modal_meta.other_meta?.direction;
         await updateScore();
         client.setQueryData(
           QueryKeyGenerator.Intervention(),
@@ -3068,7 +3067,11 @@ const PostOnboardingFlow = () => {
             return {
               ...data,
               showUnidirectionalSwipeDetected: {
-                direction: direction,
+                title: interventionData.modal_meta.title,
+                info: interventionData.modal_meta.body_1,
+                highlightedWords:
+                  interventionData.modal_meta?.other_meta?.highlighted_words ??
+                  [],
                 showIntervention: true,
                 oldScore: oldScore,
               },

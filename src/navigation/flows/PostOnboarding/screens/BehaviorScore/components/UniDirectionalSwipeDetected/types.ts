@@ -1,5 +1,7 @@
 export interface Props {
-  direction: 'right' | 'left' | 'relate';
+  title: string;
+  info: string;
+  highlightedWords: string[];
   oldScore: number;
   onClose: () => void;
   onPressHowToUse: () => void;

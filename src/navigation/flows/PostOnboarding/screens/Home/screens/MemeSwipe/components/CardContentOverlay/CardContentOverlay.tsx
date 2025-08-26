@@ -7,9 +7,9 @@ import { Show, StyledText } from '@components';
 import GradientOverlay from '../GradientOverlay';
 import { useCardOffset } from '../../providers';
 import styles from './styles';
-import AnimatedLottieView from 'lottie-react-native';
 import type { Props } from './types';
 import { dimensions } from '@foundation';
+import FastImage from '@d11/react-native-fast-image';
 
 const ANIMATION_CUTOFF = 0;
 const LEFT_BUTTON_WIDTH = 136;
@@ -79,7 +79,7 @@ const CardContentOverlay = ({
     return {
       transform: [
         {
-          translateX: -progress * (RIGHT_BUTTON_WIDTH * 1.8),
+          translateX: -progress * (RIGHT_BUTTON_WIDTH * 1.6),
         },
       ],
     };
@@ -128,14 +128,13 @@ const CardContentOverlay = ({
             ]}
           >
             <Animated.View style={styles.relateLottieWrapper}>
-              <AnimatedLottieView
-                autoPlay
-                cacheComposition={false}
-                source={require('@lottie/meme-swipe/relate.json')}
-                style={styles.lottie}
+              <FastImage
+                resizeMode="contain"
+                source={require('@assets/images/meme-swipe-screen/love-it.webp')}
+                style={styles.selectedIcon}
               />
               <StyledText style={styles.reactionText} variant="h3">
-                Relate
+                Love it!
               </StyledText>
             </Animated.View>
           </GradientOverlay>
@@ -205,14 +204,13 @@ const CardContentOverlay = ({
                 styles.reactionLottieWrapper,
               ]}
             >
-              <AnimatedLottieView
-                autoPlay
-                cacheComposition={false}
-                source={require('@lottie/meme-swipe/lol.json')}
-                style={styles.selectedLottie}
+              <FastImage
+                resizeMode="contain"
+                source={require('@assets/images/meme-swipe-screen/like.webp')}
+                style={styles.selectedIcon}
               />
               <StyledText style={styles.reactionText} variant={'h3'}>
-                Lol
+                Like
               </StyledText>
             </Animated.View>
           </View>
@@ -239,13 +237,12 @@ const CardContentOverlay = ({
               style={[styles.snoozeLottieWrapper, styles.reactionLottieWrapper]}
             >
               <StyledText style={styles.reactionText} variant={'h3'}>
-                Meh
+                Dislike
               </StyledText>
-              <AnimatedLottieView
-                autoPlay
-                cacheComposition={false}
-                source={require('@lottie/meme-swipe/meh.json')}
-                style={styles.selectedLottie}
+              <FastImage
+                resizeMode="contain"
+                source={require('@assets/images/meme-swipe-screen/dislike.webp')}
+                style={styles.selectedIcon}
               />
             </Animated.View>
           </View>
