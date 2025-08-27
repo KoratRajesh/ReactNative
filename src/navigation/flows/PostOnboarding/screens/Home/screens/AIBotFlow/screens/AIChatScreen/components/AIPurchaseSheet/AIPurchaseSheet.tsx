@@ -29,8 +29,10 @@ const AIPurchaseSheet = ({
     flowName: flowNameMap[currentPersona],
   });
   const aiProducts = useMemo(() => {
-    if (!aiPlans?.data) return null;
-    const screen = aiPlans.data[flowNameMap[currentPersona]];
+    const data = aiPlans?.data?.flowDetails;
+    if (!data) return null;
+    const flow = flowNameMap[currentPersona];
+    const screen = data[flow];
     return screen?.length > 0 ? screen[0].productDetails : null;
   }, [aiPlans?.data, currentPersona]);
 

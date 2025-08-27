@@ -7,9 +7,21 @@ import {
 const transformFlowProducts = (
   data: FetchFlowProductsRawResponse['data']
 ): FetchFlowProductsResponse => {
-  const transformedData: FetchFlowProductsResponse = {};
-  Object.entries(data).forEach(([key, value]) => {
-    transformedData[key] = value.map((item) => {
+  const { premium_offer_bubble_meta } = data?.profile_landing_config ?? {};
+  const transformedData: FetchFlowProductsResponse = {
+    profileLandingConfig: {
+      premiumOfferBubbleMeta: premium_offer_bubble_meta
+        ? {
+            show: premium_offer_bubble_meta.show,
+            discountPercentage: premium_offer_bubble_meta.discount_percentage,
+            offerExpiresAt: premium_offer_bubble_meta.offer_expires_at,
+          }
+        : undefined,
+    },
+    flowDetails: {},
+  };
+  Object.entries(data.flow_details).forEach(([key, value]) => {
+    transformedData.flowDetails[key] = value.map((item) => {
       return {
         screenName: item.screen_name,
         abExperiment: item.ab_experiment

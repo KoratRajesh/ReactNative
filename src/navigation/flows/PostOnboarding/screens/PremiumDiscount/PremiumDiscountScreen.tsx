@@ -49,9 +49,11 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
     flowName: flowNameMap[route.params.groupType],
   });
   const purchaseProducts: FlowScreenProductsResponse | null = useMemo(() => {
-    if (!products?.data) return null;
-    const flowData = products.data[flowNameMap[route.params.groupType]];
-    return flowData?.[0] ?? null;
+    const flowData = products?.data?.flowDetails;
+    if (!flowData) return null;
+    const flow = flowNameMap[route.params.groupType];
+    const flowDetails = flowData[flow];
+    return flowDetails?.[0] ?? null;
   }, [products?.data, route.params.groupType]);
 
   const { mutateAsync: markOfferAsReadMutation } = useOfferLimitMutation({});

@@ -428,16 +428,7 @@ const PostOnboardingFlow = () => {
     flowName: ProductFlow.PurchaseFlow,
   });
   useFetchAllFlowsProducts({
-    flowNames: [
-      ProductFlow.PurchaseFlow,
-      ProductFlow.ExhaustionFlowCompliment,
-      ProductFlow.ExhaustionFlowSupervibe,
-      ProductFlow.PurchaseDropOffFlow,
-      ProductFlow.RantAiGift,
-      ProductFlow.RoastAiGift,
-      ProductFlow.SexualWellnessAiGift,
-      ProductFlow.WelcomeOffer,
-    ],
+    flowNames: [ProductFlow.RantAiGift, ProductFlow.RoastAiGift],
   });
   // useFetchProducts();
 

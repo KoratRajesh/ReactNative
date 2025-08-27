@@ -93,9 +93,10 @@ const PricingScreen = ({ navigation, route }: Props) => {
   });
 
   const purchaseProducts: FlowScreenProductsResponse[] = useMemo(() => {
-    if (!products?.data) return [];
-    const flowData = products.data[ProductFlow.PurchaseFlow];
-    return Array.isArray(flowData) ? flowData : flowData ? [flowData] : [];
+    const flowData = products?.data?.flowDetails;
+    if (!flowData) return [];
+    const flowDetails = flowData[ProductFlow.PurchaseFlow];
+    return flowDetails;
   }, [products?.data]);
 
   // const flowProductsList = useMemo(() => {

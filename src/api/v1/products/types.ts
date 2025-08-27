@@ -181,7 +181,18 @@ export type FetchOfferLimitsResponse =
 export type FetchFlowProductsRawResponse = {
   success: boolean;
   data: {
-    [key: string]: FlowScreenProductsResponseRaw[];
+    profile_landing_config?: ProfileLandingConfigRaw;
+    flow_details: {
+      [key: string]: FlowScreenProductsResponseRaw[];
+    };
+  };
+};
+
+export type ProfileLandingConfigRaw = {
+  premium_offer_bubble_meta?: {
+    show: boolean;
+    discount_percentage: number;
+    offer_expires_at: number;
   };
 };
 
